@@ -1,0 +1,32 @@
+/* OVERHUMAN — shell
+   Router, tabs, sheets, toasts — the chrome every screen sits in.
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* ---------- tiny view helpers ---------- */
+const $=s=>document.querySelector(s);
+const V=()=>$('#view');
+let TAB='train', NAV=[], SHEET=null;
+function go(screen,params){NAV.push({screen,params:params||{}});render()}
+function back(){if(NAV.length){NAV.pop();render()}}
+function setTab(t){TAB=t;NAV=[];render();window.scrollTo(0,0)}
+function toast(msg){
+  const el=document.createElement('div');el.className='toast';el.textContent=tr(msg);
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2600);
+}
+function sheet(html){SHEET=html;renderSheet()}
+function closeSheet(){SHEET=null;renderSheet()}
+function renderSheet(){
+  let s=$('#scrim'); if(s)s.remove();
+  if(!SHEET)return;
+  const d=document.createElement('div');d.className='scrim';d.id='scrim';
+  d.innerHTML='<div class="sheet"><div class="grab"></div>'+tr(SHEET)+'</div>';
+  d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
+  document.body.appendChild(d);
+}
+function confirmSheet(title,body,okLabel,fn){
+  window.__ok=fn;
+  sheet('<h3>'+esc(title)+'</h3><p class="muted sm">'+esc(body)+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">Скасувати</button>'+
+    '<button class="btn danger grow" onclick="var f=window.__ok;closeSheet();f()">'+esc(okLabel)+'</button></div>');
+}

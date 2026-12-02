@@ -1,8 +1,35 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png'];
+const CACHE = 'overhuman-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png',
+  './js/core/dates.js',
+  './js/core/store.js',
+  './js/domain/muscles.js',
+  './js/domain/catalog.js',
+  './js/domain/meso.js',
+  './js/domain/records.js',
+  './js/domain/training.js',
+  './js/domain/food.js',
+  './js/domain/nutrition.js',
+  './js/domain/activities.js',
+  './js/domain/coach.js',
+  './js/data/i18n.js',
+  './js/data/api.js',
+  './js/data/hevy.js',
+  './js/ui/shell.js',
+  './js/ui/charts.js',
+  './js/ui/tabs.js',
+  './js/ui/screen-train.js',
+  './js/ui/screen-exercise.js',
+  './js/ui/screen-meso.js',
+  './js/ui/screen-food.js',
+  './js/ui/screen-checkin.js',
+  './js/ui/screen-activities.js',
+  './js/ui/screen-progress.js',
+  './js/ui/screen-profile.js',
+  './js/ui/demo.js',
+  './js/app.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

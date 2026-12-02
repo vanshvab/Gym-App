@@ -1,0 +1,348 @@
+/* OVERHUMAN — cloud client
+   Account, sync and crew. Training works without any of it.
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* ============================================================
+   OVERHUMAN — cloud layer: account, sync, crew
+   Training works offline; the account adds friends, feed and invites.
+   ============================================================ */
+function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; return ST.cloud }
+
+async function api(path,opts){
+  opts=opts||{};
+  const h=Object.assign({},opts.headers||{});
+  if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
+  if(CL().token)h.authorization='Bearer '+CL().token;
+  const res=await fetch('/api/'+path,Object.assign({},opts,{headers:h}));
+  let data={}; try{data=await res.json()}catch(e){}
+  if(res.status===401&&CL().token){CL().token=null;CL().user=null;save()}
+  if(!res.ok)throw new Error(data.error||('Помилка '+res.status));
+  return data;
+}
+const signedIn=()=>!!(CL().token&&CL().user);
+
+/* ---------- sign in ---------- */
+function authSheet(){
+  const e=CL().email||'';
+  sheet('<h3>Вхід</h3>'+
+    '<p class="muted sm">Пароля немає. Надішлемо код на пошту — лист сам нікого не впускає, '+
+    'у ньому лише кнопка, що відкриє сторінку з кодом.</p>'+
+    '<label class="field" style="margin-top:14px"><span>Пошта</span>'+
+    '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com"></label>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
+    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>');
+}
+async function authRequest(){
+  const email=($('#au_mail').value||'').trim().toLowerCase();
+  if(!email){toast('Введи пошту');return}
+  CL().email=email;save();
+  $('#au_msg').textContent='Надсилаю…';
+  try{
+    await api('auth/request',{method:'POST',body:{email}});
+    sheet('<h3>Код надіслано</h3>'+
+      '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Відкрий його, натисни «Показати код» — '+
+      'відкриється сторінка з шістьма цифрами. Введи їх тут.</p>'+
+      '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+
+      '<input type="number" id="au_code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" '+
+      'style="font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums"></label>'+
+      '<button class="btn block primary" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
+      '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
+      '<button class="btn block ghost sm" style="margin-top:10px" onclick="authSheet()">Інша адреса</button>');
+  }catch(err){$('#au_msg').textContent=err.message}
+}
+async function authVerify(){
+  const code=($('#au_code').value||'').trim();
+  if(code.length<6){toast('Код із шести цифр');return}
+  $('#au_msg').textContent='Перевіряю…';
+  try{
+    const r=await api('auth/verify',{method:'POST',body:{email:CL().email,code}});
+    CL().token=r.token;CL().user=r.user;save();closeSheet();
+    toast('Вітаю, '+(r.user.name||r.user.handle));
+    cloudPush().then(()=>render());render();
+  }catch(err){$('#au_msg').textContent=err.message}
+}
+async function signOut(){
+  try{await api('auth/logout',{method:'POST',body:{}})}catch(e){}
+  CL().token=null;CL().user=null;CL().synced={};save();render();
+}
+function editAccount(){
+  const u=CL().user;
+  sheet('<h3>Акаунт</h3>'+
+    '<label class="field"><span>Нікнейм</span><input type="text" id="ac_h" value="'+esc(u.handle)+'"></label>'+
+    '<p class="tiny dim" style="margin:6px 0 0">За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм.</p>'+
+    '<label class="field" style="margin-top:12px"><span>Імʼя</span><input type="text" id="ac_n" value="'+esc(u.name||'')+'"></label>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="saveAccount()">Зберегти</button>'+
+    '<div id="ac_msg" class="tiny muted center" style="margin-top:10px"></div>');
+}
+async function saveAccount(){
+  try{
+    const r=await api('me',{method:'POST',body:{handle:$('#ac_h').value,name:$('#ac_n').value}});
+    CL().user=r.user;save();closeSheet();render();
+  }catch(err){$('#ac_msg').textContent=err.message}
+}
+
+/* ---------- sync ---------- */
+function toPayload(s){
+  const st=sessionStats(s);
+  return{id:s.id,date:s.date,title:s.dayName||'Тренування',
+    meso:(ST.mesos.find(m=>m.id===s.mesoId)||{}).name||'',week:s.week||0,
+    duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
+    payload:{exercises:s.entries.map(e=>({name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+}
+async function cloudPush(force){
+  if(!signedIn())return;
+  const todo=ST.sessions.filter(s=>force||!CL().synced[s.id]).slice(0,40);
+  if(!todo.length)return;
+  try{
+    await api('workouts',{method:'POST',body:{workouts:todo.map(toPayload)}});
+    todo.forEach(s=>CL().synced[s.id]=1);save();
+  }catch(e){/* offline — next time */}
+}
+
+/* ============================================================
+   SCREEN: crew
+   ============================================================ */
+let CREW='feed', CREWDATA={}, CREWBUSY={}, CHAT=null;
+function viewCrew(){
+  if(!signedIn())return'<div class="empty"><b>Потрібен акаунт</b>'+
+    '<p class="sm">Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки, '+
+    'повідомлень і спільних тренувань.</p>'+
+    '<button class="btn primary" style="margin-top:16px" onclick="authSheet()">Увійти поштою</button></div>';
+  if(CHAT)return viewChat();
+  let h='<div class="row wrap" style="margin-bottom:16px">'+
+    [['feed','Стрічка'],['friends','Друзі'],['invites','Разом'],['chats','Повідомлення']].map(([k,l])=>
+    '<button class="pill '+(CREW===k?'acc':'')+'" onclick="setCrew(\''+k+'\')">'+l+'</button>').join('')+'</div>';
+  const d=CREWDATA[CREW];
+  if(d===undefined){
+    if(!CREWBUSY[CREW]){CREWBUSY[CREW]=1;setTimeout(loadCrew,0)}
+    return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
+  }
+  if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку з сервером.</p>';
+  if(CREW==='feed')return h+renderFeed(d);
+  if(CREW==='friends')return h+renderFriends(d);
+  if(CREW==='invites')return h+renderInvites(d);
+  return h+renderChats(d);
+}
+function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;render()}
+async function loadCrew(){
+  const k=CREW;
+  const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
+  try{CREWDATA[k]=await api(route)}catch(e){CREWDATA[k]=null}
+  delete CREWBUSY[k];
+  if(CREW===k)render();
+}
+
+/* ---------- feed ---------- */
+function renderFeed(d){
+  const f=d.feed||[];
+  if(!f.length)return'<div class="empty"><b>Стрічка порожня</b>'+
+    '<p class="sm">Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».</p></div>';
+  return f.map(w=>
+    '<div class="card" style="margin-bottom:12px">'+
+      '<div class="spread"><div><b class="sm">'+esc(w.name)+'</b>'+
+      (w.mine?' <span class="pill">ти</span>':'')+
+      '<div class="tiny dim">@'+esc(w.handle)+' · '+fmtD(w.date)+'</div></div>'+
+      (w.meso?'<span class="pill cool">'+esc(w.meso)+(w.week?' W'+w.week:'')+'</span>':'')+'</div>'+
+      '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:10px">'+esc(w.title||'Тренування')+'</div>'+
+      '<div class="row tiny muted" style="gap:18px;margin-top:8px">'+
+      '<span>Час <b class="num">'+(w.duration_min||0)+' хв</b></span>'+
+      '<span>Обʼєм <b class="num">'+Math.round(w.volume_kg||0)+' кг</b></span>'+
+      '<span>Сети <b class="num">'+(w.sets||0)+'</b></span></div>'+
+      (w.exercises&&w.exercises.length?'<div class="tiny dim" style="margin-top:8px">'+
+        w.exercises.map(e=>esc(e.sets+' × '+e.name)).join(' · ')+'</div>':'')+
+      '<div class="row" style="margin-top:12px">'+
+      '<button class="btn sm" onclick="toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')" '+
+      'style="'+(w.liked?'background:var(--accent);color:var(--accent-ink);border-color:transparent':'')+'">'+
+      (w.liked?'Лайк':'Лайкнути')+(w.likes?' · '+w.likes:'')+'</button>'+
+      (w.mine?'':'<button class="btn sm ghost" onclick="openChat(\''+esc(w.handle)+'\')">Написати</button>')+
+      '</div></div>').join('');
+}
+async function toggleLike(id,on){
+  try{
+    await api('likes',{method:on?'POST':'DELETE',body:{workout_id:id}});
+    const w=(CREWDATA.feed.feed||[]).find(x=>x.id===id);
+    if(w){w.liked=on;w.likes=(w.likes||0)+(on?1:-1);if(w.likes<0)w.likes=0}
+    render();
+  }catch(e){toast(e.message)}
+}
+
+/* ---------- friends ---------- */
+function renderFriends(d){
+  const fr=d.friends||[];
+  const inc=fr.filter(f=>f.status==='pending'&&f.incoming);
+  const out=fr.filter(f=>f.status==='pending'&&!f.incoming);
+  const ok=fr.filter(f=>f.status==='accepted');
+  let h='<div class="card"><div class="spread"><div class="grow">'+
+    '<div class="tiny dim">Твій нікнейм</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
+    '<button class="btn sm" onclick="addFriendPrompt()">Додати</button></div>'+
+    '<p class="tiny muted" style="margin:10px 0 0">Передай нікнейм другові — інакше тебе не знайти. '+
+    'Списку людей і пошуку в застосунку немає.</p></div>';
+  if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div><div class="card">'+
+    inc.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
+      '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
+      '<button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
+      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button></div>').join('')+'</div>';
+  if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div><div class="card">'+
+    ok.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
+      '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
+      '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
+      '<button class="tiny" style="color:var(--bad)" onclick="respondFriend(\''+esc(f.handle)+'\',false)">✕</button></div>').join('')+'</div>';
+  if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div><div class="card">'+
+    out.map(f=>'<div class="lrow"><span class="grow sm">@'+esc(f.handle)+'</span>'+
+      '<span class="pill">чекає</span></div>').join('')+'</div>';
+  if(!fr.length)h+='<div class="empty"><b>Друзів ще немає</b><p class="sm">Додай когось за нікнеймом.</p></div>';
+  return h;
+}
+function addFriendPrompt(){
+  sheet('<h3>Додати друга</h3><label class="field"><span>Нікнейм</span>'+
+    '<input type="text" id="fr_h" placeholder="ivan" autocapitalize="off"></label>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="addFriend()">Надіслати запит</button>'+
+    '<div id="fr_msg" class="tiny muted center" style="margin-top:10px"></div>');
+}
+async function addFriend(){
+  try{
+    await api('friends/request',{method:'POST',body:{handle:$('#fr_h').value}});
+    closeSheet();toast('Запит надіслано');setCrew('friends');
+  }catch(e){$('#fr_msg').textContent=e.message}
+}
+async function respondFriend(handle,accept){
+  try{await api('friends/respond',{method:'POST',body:{handle,accept}});setCrew('friends')}
+  catch(e){toast(e.message)}
+}
+
+/* ---------- messages ---------- */
+function renderChats(d){
+  const t=(d.threads||[]).filter(x=>x.last_at||true);
+  if(!t.length)return'<div class="empty"><b>Нема з ким листуватись</b><p class="sm">Додай друзів.</p></div>';
+  return'<div class="card">'+t.map(x=>
+    '<div class="lrow"><button class="grow" style="text-align:left" onclick="openChat(\''+esc(x.handle)+'\')">'+
+    '<span class="nm sm">'+esc(x.name||x.handle)+'</span>'+
+    '<div class="tiny dim">'+(x.last_body?esc(String(x.last_body).slice(0,52)):'—')+'</div></button>'+
+    (x.unread?'<span class="pill acc">'+x.unread+'</span>':'')+'</div>').join('')+'</div>';
+}
+async function openChat(handle){
+  CHAT={handle,data:undefined};TAB='crew';NAV=[];render();
+  try{CHAT.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){CHAT.data=null}
+  render();
+}
+function closeChat(){CHAT=null;setCrew('chats')}
+function viewChat(){
+  const d=CHAT.data;
+  let h='<button class="btn sm ghost" onclick="closeChat()">‹ Назад</button>';
+  if(d===undefined)return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
+  if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку.</p>';
+  h+='<h2 style="font-size:20px;margin:12px 0 4px">'+esc(d.with.name)+'</h2>'+
+     '<p class="tiny dim">@'+esc(d.with.handle)+'</p>';
+  h+='<div class="stack" style="margin-top:16px;gap:8px">';
+  if(!d.messages.length)h+='<p class="muted sm center" style="padding:16px">Поки тиша.</p>';
+  d.messages.forEach(m=>{
+    h+='<div style="align-self:'+(m.mine?'flex-end':'flex-start')+';max-width:80%;'+
+      'background:'+(m.mine?'var(--accent)':'var(--bg-2)')+';color:'+(m.mine?'var(--accent-ink)':'var(--fg)')+';'+
+      'border:1px solid '+(m.mine?'transparent':'var(--line)')+';border-radius:12px;padding:9px 13px;font-size:14px">'+
+      esc(m.body)+'</div>';
+  });
+  h+='</div>';
+  h+='<div class="row" style="margin-top:16px"><input type="text" id="msg_in" class="grow" placeholder="Повідомлення" '+
+     'onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="btn primary" onclick="sendMsg()">→</button></div>';
+  return h;
+}
+async function sendMsg(){
+  const el=$('#msg_in'),body=(el.value||'').trim();
+  if(!body)return;
+  el.value='';
+  try{
+    await api('messages',{method:'POST',body:{to:CHAT.handle,body}});
+    CHAT.data=await api('messages?with='+encodeURIComponent(CHAT.handle));render();
+  }catch(e){toast(e.message)}
+}
+
+/* ---------- joint sessions ---------- */
+function renderInvites(d){
+  const inv=d.invites||[];
+  let h='<button class="btn block primary" onclick="newInvite()">Покликати на тренування</button>';
+  if(!inv.length)return h+'<div class="empty"><b>Запрошень немає</b>'+
+    '<p class="sm">Признач час, місце — і поклич друзів. Кожен відповідає окремо.</p></div>';
+  h+='<div style="height:16px"></div>';
+  inv.forEach(i=>{
+    const dt=new Date(i.starts_at);
+    const when=dt.toLocaleDateString(LOC(),{weekday:'short',day:'2-digit',month:'short'})+
+      ' · '+dt.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+    const going=i.guests.filter(g=>g.status==='going');
+    h+='<div class="card" style="margin-bottom:12px">'+
+      '<div class="spread"><div><div class="tiny dim">'+(i.is_host?'Ти кличеш':'Кличе @'+esc(i.host))+'</div>'+
+      '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:4px">'+esc(when)+'</div></div>'+
+      (i.my_status==='going'?'<span class="pill ok">йду</span>':
+       i.my_status==='declined'?'<span class="pill bad">не йду</span>':
+       i.is_host?'<span class="pill cool">host</span>':'<span class="pill warn">чекає</span>')+'</div>'+
+      (i.place?'<div class="sm" style="margin-top:8px">'+esc(i.place)+'</div>':'')+
+      (i.note?'<p class="tiny muted" style="margin:6px 0 0">'+esc(i.note)+'</p>':'')+
+      '<div class="tiny dim" style="margin-top:9px">'+
+        (going.length?'Йдуть: '+going.map(g=>esc(g.name||g.handle)).join(', '):'Поки ніхто не підтвердив')+
+        ' · запрошено '+i.guests.length+'</div>';
+    if(i.is_host)h+='<button class="btn sm ghost danger" style="margin-top:10px" onclick="cancelInvite(\''+i.id+'\')">Скасувати</button>';
+    else h+='<div class="row" style="margin-top:10px">'+
+      '<button class="btn sm primary grow" onclick="respondInvite(\''+i.id+'\',\'going\')">Йду</button>'+
+      '<button class="btn sm grow" onclick="respondInvite(\''+i.id+'\',\'declined\')">Не зможу</button></div>';
+    h+='</div>';
+  });
+  return h;
+}
+async function newInvite(){
+  if(!CREWDATA.friends){try{CREWDATA.friends=await api('friends')}catch(e){}}
+  const fr=((CREWDATA.friends||{}).friends||[]).filter(f=>f.status==='accepted');
+  if(!fr.length){toast('Спочатку додай друзів');setCrew('friends');return}
+  const d=new Date(Date.now()+86400000); d.setMinutes(0,0,0);
+  const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  sheet('<h3>Спільне тренування</h3>'+
+    '<label class="field"><span>Коли</span><input type="datetime-local" id="iv_at" value="'+local+'"></label>'+
+    '<label class="field" style="margin-top:10px"><span>Де</span><input type="text" id="iv_pl" placeholder="Sky Fitness"></label>'+
+    '<label class="field" style="margin-top:10px"><span>Нотатка</span><input type="text" id="iv_nt" placeholder="Ноги, важкий день"></label>'+
+    '<div class="sectitle" style="margin-top:16px">Кого кличеш</div><div id="iv_g">'+
+    fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="false" '+
+      'onclick="var b=this;b.setAttribute(\'aria-checked\',b.getAttribute(\'aria-checked\')===\'true\'?\'false\':\'true\')">✓</button>'+
+      '<span class="grow sm">'+esc(f.name||f.handle)+' <span class="dim">@'+esc(f.handle)+'</span></span></div>').join('')+'</div>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="createInvite()">Надіслати запрошення</button>'+
+    '<div id="iv_msg" class="tiny muted center" style="margin-top:10px"></div>');
+}
+async function createInvite(){
+  const at=$('#iv_at').value; if(!at){toast('Обери час');return}
+  const guests=[];
+  Array.prototype.forEach.call($('#iv_g').querySelectorAll('.chk'),b=>{
+    if(b.getAttribute('aria-checked')==='true')guests.push(b.id.slice(2));
+  });
+  if(!guests.length){$('#iv_msg').textContent='Обери хоча б одного';return}
+  try{
+    await api('invites',{method:'POST',body:{starts_at:new Date(at).getTime(),
+      place:$('#iv_pl').value,note:$('#iv_nt').value,guests}});
+    closeSheet();toast('Запрошення надіслано');setCrew('invites');
+  }catch(e){$('#iv_msg').textContent=e.message}
+}
+async function respondInvite(id,status){
+  try{await api('invites/respond',{method:'POST',body:{id,status}});setCrew('invites')}
+  catch(e){toast(e.message)}
+}
+function cancelInvite(id){
+  confirmSheet('Скасувати тренування?','Запрошені побачать, що його більше немає.','Скасувати',async function(){
+    try{await api('invites/cancel',{method:'POST',body:{id}});setCrew('invites')}catch(e){toast(e.message)}
+  });
+}
+
+/* ---------- account card for the profile tab ---------- */
+function accountCard(){
+  if(!signedIn())return'<div class="card" style="border-color:var(--signal)">'+
+    '<div class="spread"><div class="grow"><b class="sm">Акаунт не підключений</b>'+
+    '<div class="tiny muted" style="margin-top:4px">Тренування зберігаються на цьому пристрої. '+
+    'Акаунт додає друзів, стрічку й синхронізацію.</div></div></div>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="authSheet()">Увійти поштою</button></div>';
+  const u=CL().user,n=ST.sessions.filter(s=>!CL().synced[s.id]).length;
+  return'<div class="card"><div class="spread"><div class="grow">'+
+    '<b class="sm">'+esc(u.name||u.handle)+'</b>'+
+    '<div class="tiny dim">@'+esc(u.handle)+' · '+esc(CL().email||'')+'</div></div>'+
+    '<button class="btn sm" onclick="editAccount()">Змінити</button></div>'+
+    '<div class="tiny muted" style="margin-top:10px">'+
+    (n?'Не синхронізовано тренувань: <b class="num">'+n+'</b>':'Усі тренування синхронізовані')+'</div>'+
+    '<div class="row" style="margin-top:10px">'+
+    '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Синхронізовано\');render()})">Синхронізувати</button>'+
+    '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';
+}

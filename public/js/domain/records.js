@@ -1,0 +1,47 @@
+/* OVERHUMAN — records
+   Personal records and per-session aggregates.
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* ---------- personal records ---------- */
+function prs(exId){
+  let hw=0,hwD='',b1=0,b1D='',bsv=0,bsvS='',bses=0,bsesD='';
+  const byReps={};
+  ST.sessions.forEach(s=>{
+    const en=s.entries.find(e=>e.exId===exId); if(!en)return;
+    let sv=0;
+    (en.sets||[]).forEach(x=>{
+      if(!x.done||!x.reps||x.warm)return;
+      sv+=(x.w||0)*x.reps;
+      if(x.w>hw){hw=x.w;hwD=s.date}
+      const e=e1rm(x.w,x.reps,x.rir); if(e>b1){b1=e;b1D=s.date}
+      const v=(x.w||0)*x.reps; if(v>bsv){bsv=v;bsvS=x.w+' кг × '+x.reps}
+      if(!byReps[x.reps]||x.w>byReps[x.reps])byReps[x.reps]=x.w;
+    });
+    if(sv>bses){bses=sv;bsesD=s.date}
+  });
+  return{hw,hwD,b1,b1D,bsv,bsvS,bses,bsesD,byReps};
+}
+function isPR(exId,set,beforeId){
+  if(!set.w||!set.reps||set.warm)return false;
+  let best=0;
+  ST.sessions.forEach(s=>{if(s.id===beforeId)return;
+    const en=s.entries.find(e=>e.exId===exId);if(!en)return;
+    (en.sets||[]).forEach(x=>{if(x.done&&!x.warm&&x.reps===set.reps&&x.w>best)best=x.w})});
+  return set.w>best&&best>0;
+}
+function sessionStats(sess){
+  let vol=0,sets=0;
+  (sess.entries||[]).forEach(en=>(en.sets||[]).forEach(x=>{if(x.done&&!x.warm){vol+=(x.w||0)*(x.reps||0);sets++}}));
+  return{vol:Math.round(vol),sets};
+}
+function sessionMuscles(sess){
+  const out={};
+  (sess.entries||[]).forEach(en=>{
+    const ex=exById(en.exId);if(!ex)return;
+    const n=(en.sets||[]).filter(x=>x.done&&!x.warm&&x.reps>0).length;
+    ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
+    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*0.5);
+  });
+  return out;
+}
