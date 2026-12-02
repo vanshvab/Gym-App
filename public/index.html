@@ -279,7 +279,10 @@ nav.tabbar button[aria-current="page"]{color:var(--accent)}
    ============================================================ */
 const KEY='overhuman.v1';
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
-const iso=d=>new Date(d).toISOString().slice(0,10);
+const pad2=n=>String(n).padStart(2,'0');
+/* Local date, never UTC: toISOString shifts the day for every zone east of
+   Greenwich, which made addDays return the same date and hang any loop. */
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate())};
 const today=()=>iso(new Date());
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const r25=n=>Math.round(n/2.5)*2.5;
@@ -616,7 +619,10 @@ function coach(){
       t:'Білок: '+Math.round(ap)+' г/день у середньому',
       p:bw?('Це '+(ap/bw.kg).toFixed(1)+' г на кг ваги. Орієнтир 1.6–2.2 г/кг.'):('Ціль '+ST.food.goals.p+' г. Внеси вагу в профіль для розрахунку на кг.')});
   }
-  // 7. frequency
+  // 7. nutrition against training
+  nutritionCoach().forEach(x=>out.push(x));
+
+  // 8. frequency
   const wh=weekHistory(4).filter(w=>w.n>0);
   if(wh.length>=2){
     const a=avg(wh.map(w=>w.n));
@@ -1639,7 +1645,7 @@ function accountCard(){
 
 <script>
 /* i18n: the UI is authored in Ukrainian; English is applied to rendered output. */
-const DICT={"сетів до відмови. На накопичувальних тижнях відмова доречна на 1 останньому сеті вправи, не більше. Інакше втома ріже об’єм раніше, ніж приходить адаптація.": "sets taken to failure. During accumulation weeks failure belongs on the last set of an exercise, no more. Otherwise fatigue cuts volume before adaptation arrives.", "3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.": "3+ sessions with no e1RM growth. The cause is usually one of three: accumulated fatigue, too few calories, or form drifting. Check in that order.", "% сетів нижче цільового RIR тижня. Тиждень 1–2 має відчуватись майже легко — запас потрібен, щоб було куди рости.": "% of sets below the week's target RIR. Weeks 1–2 should feel almost easy — the reserve is what leaves room to grow.", ". Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.": ". Fine if the week isn't over. If it is, those groups got maintenance at best, not growth.", "Для гіпертрофії кожна група має отримувати стимул 2 рази на тиждень. На такій частоті це важко зібрати.": "For hypertrophy every group needs stimulus twice a week. At this frequency that is hard to fit.", "Сети по тижнях. Міняй вручну — або лишай, і вони самі підлаштуються з твого фідбеку після тренувань.": "Sets by week. Change them by hand — or leave them, and they adjust themselves from your feedback after sessions.", "Без нього не рахується ні прогресія сетів, ні делоад. Створи перший — 4 тижні накопичення + делоад.": "Without one neither set progression nor the deload is counted. Create the first — 4 accumulation weeks + deload.", "Вправи в суперсеті йдуть підряд без відпочинку. Таймер стартує тільки після останньої в групі.": "Exercises in a superset run back to back with no rest. The timer starts only after the last one in the group.", "Без мезоциклу прогресія сетів і делоад не рахуються. Створи його на вкладці Тренування.": "Without a mesocycle, set progression and the deload are not counted. Create one on the Training tab.", "Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.": "Camera unavailable. Open the page over https and allow access, or enter the code by hand.", "Половина сетів, ~68% робочої ваги, RIR 4–5. Делоад — частина програми, не пауза в ній.": "Half the sets, ~68% of working weight, RIR 4–5. The deload is part of the programme, not a pause in it.", "За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм.": "It is how friends find you. There is no people search in the app — only an exact handle.", "Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».": "Your workouts and your friends' will appear here. Add someone on the Friends tab.", "кг. На сушці ціль — 0.3–0.7% ваги за тиждень. Калорії треба різати, не тренування.": "kg. On a cut the target is 0.3–0.7% of bodyweight a week. Cut calories, not training.", "тижнів автоматично додається тиждень делоаду: половина сетів, ~68% ваги, RIR 4–5.": "weeks a deload week is added automatically: half the sets, ~68% of the weight, RIR 4–5.", "Від цього залежить, скільки сетів буде наступного тижня. Це замінює оцінку 0–10.": "This decides how many sets you get next week. It replaces the 0–10 rating.", "Проведи 2–3 тренування — аналіз почне працювати на твоїх цифрах, а не на теорії.": "Do 2–3 sessions — the analysis starts working on your numbers, not on theory.", "Делоад — частина програми. Вага ~68% від робочої, половина сетів, RIR 4–5.": "The deload is part of the programme. Weight ~68% of working, half the sets, RIR 4–5.", "Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.": "All data lives in this browser only. Export it before changing phones.", ". Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.": ". That is no longer stimulus, it is recovery debt. Cut 2–4 sets or run a deload.", "Open Food Facts недоступна. Перевір інтернет, або додай продукт вручну.": "Open Food Facts is unreachable. Check your connection, or add the food by hand.", "Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.": "Scan a barcode, search the Open Food Facts database, or add your own food.", "Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки,": "Training is logged without one. An account is for friends, the feed,", "Пароля немає. Надішлемо код на пошту — лист сам нікого не впускає,": "There is no password. We will email a code — the message itself lets nobody in,", "кг/тиждень. Нижче −0.8 кг/тиждень починає йти м’яз. Додай калорій.": "kg/week. Below −0.8 kg/week muscle starts going. Add calories.", "Буде стерто всі тренування, їжу й налаштування. Дію не відмінити.": "Every workout, food entry and setting will be erased. This cannot be undone.", "Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.": "Nothing found. Try another name or add your own food.", "кг/тиждень — більша частина приросту піде в жир. Зріж надлишок.": "kg/week — most of that gain goes to fat. Cut the surplus.", "Признач час, місце — і поклич друзів. Кожен відповідає окремо.": "Set a time and a place, then call your friends. Each one answers separately.", "Риски: MEV · MAV · MRV. Допоміжні мʼязи рахуються як пів сету.": "Marks: MEV · MAV · MRV. Secondary muscles count as half a set.", "Історія тренувань залишиться, але вправа зникне зі списку.": "The training history stays, but the exercise leaves the list.", ". Далі делоад — не продовжуй накопичення «бо йде добре».": ". Deload next — do not extend accumulation because it is going well.", "Вибери файл резервної копії. Поточні дані буде замінено.": "Pick a backup file. Current data will be replaced.", "кг. Для набору треба +0.2–0.4 кг/тиждень. Додай калорій.": "kg. A gain needs +0.2–0.4 kg/week. Add calories.", "відкриється сторінка з шістьма цифрами. Введи їх тут.": "a page with six digits opens. Enter them here.", "Скільки повторів лишалось у запасі. 0 = до відмови.": "How many reps were left in reserve. 0 = to failure.", "у ньому лише кнопка, що відкриє сторінку з кодом.": "it holds only a button that opens a page with the code.", "Не вдалось зберегти — пам’ять браузера заповнена": "Could not save — browser storage is full", "Передай нікнейм другові — інакше тебе не знайти.": "Give your handle to a friend — otherwise you cannot be found.", "Такого коду немає в базі. Додай продукт вручну.": "That code is not in the database. Add the food by hand.", "Додай ще одну вправу, щоб було що обʼєднувати.": "Add one more exercise so there is something to pair with.", "Оновлення встановлено — перезапусти застосунок": "Update installed — restart the app", "Акаунт додає друзів, стрічку й синхронізацію.": "An account adds friends, the feed and sync.", "г. Внеси вагу в профіль для розрахунку на кг.": "g. Enter your weight in the profile for a per-kg figure.", "% сетів до відмови за 28 днів. Так і тримай.": "% of sets to failure over 28 days. Keep it there.", "Збережені тренування залишаться в історії.": "Saved workouts stay in the history.", "Тренування зберігаються на цьому пристрої.": "Workouts are stored on this device.", "Запрошені побачать, що його більше немає.": "Guests will see that it is gone.", "Сканер не завантажився. Введи код вручну.": "Scanner failed to load. Enter the code by hand.", "Списку людей і пошуку в застосунку немає.": "There is no people list or search in the app.", ". Відкрий його, натисни «Показати код» —": ". Open it, tap “Show code” —", "Запис зникне з історії та зі статистики.": "The record leaves the history and the statistics.", "Цільовий м’яз — 1 сет, допоміжний — 0.5.": "Target muscle — 1 set, secondary — 0.5.", "Сканер не запустився. Введи код вручну.": "Scanner did not start. Enter the code by hand.", "Немає звʼязку з базою Open Food Facts.": "No connection to Open Food Facts.", "г на кг ваги. Орієнтир 1.6–2.2 г/кг.": "g per kg of bodyweight. Aim for 1.6–2.2 g/kg.", "Спочатку заверши поточне тренування": "Finish the current workout first", "Делоад: ~68% від робочої, RIR 4–5": "Deload: ~68% of working weight, RIR 4–5", "Обʼєм 1-го тижня проти орієнтирів": "Week 1 volume against the landmarks", "повідомлень і спільних тренувань.": "messages and joint sessions.", "Відпочинок за замовчуванням, сек": "Default rest, seconds", "Напр.: стеля RPE 8, не чіпати PR": "e.g. RPE ceiling 8, do not touch the PR", "Останній накопичувальний тиждень": "Last accumulation week", "У цілі — та сама вага, +1 повтор": "On target — same weight, +1 rep", "Крепатура перед цим тренуванням": "Soreness before this session", "Усі внесені сети буде втрачено.": "Every set entered will be lost.", "Нещодавніх продуктів ще немає.": "No recent foods yet.", "кг/тиждень за останні 2 тижні.": "kg/week over the last 2 weeks.", ") — тримай вагу, додай повтор": ") — hold the weight, add a rep", "Напр.: Neck Harness Extension": "e.g. Neck Harness Extension", "Працюєш важче за цільовий RIR": "Working harder than the target RIR", "Усі тренування синхронізовані": "All workouts synced", "Запланований обʼєм · тиждень": "Planned volume · week", "Не синхронізовано тренувань:": "Workouts not synced:", "Потрібно щонайменше 2 записи": "At least 2 records needed", "Пошук у базі Open Food Facts": "Search Open Food Facts", "Рекорд на кількість повторів": "Record by rep count", "· останній, далі відпочинок": "· last one, rest follows", "Допоміжний (не обовʼязково)": "Secondary (optional)", "RIR — на 2+ вище цілі, +5%": "RIR — 2+ above target, +5%", "Активного тренування немає": "No active workout", "Додай когось за нікнеймом.": "Add someone by handle.", "Забагато сетів до відмови:": "Too many sets to failure:", "Наведи камеру на штрихкод.": "Point the camera at a barcode.", "Жодного сету не відмічено": "No set marked", "Найбільший обʼєм за сесію": "Best session volume", "Немає активного мезоциклу": "No active mesocycle", "Немає звʼязку з сервером.": "No connection to the server.", "Сети до відмови · 28 днів": "Sets to failure · 28 days", "Ще немає виконаних сетів.": "No completed sets yet.", "повтори на робочих сетах.": "reps on working sets.", "Додай хоча б одну вправу": "Add at least one exercise", "Незавершене тренування ·": "Unfinished workout ·", "Поки ніхто не підтвердив": "Nobody has confirmed yet", "Було важче за ціль (RIR": "Harder than target (RIR", "Експорт резервної копії": "Export backup", "Покликати на тренування": "Call to a session", "RIR — вище цілі, +2.5%": "RIR — above target, +2.5%", "· далі одразу наступна": "· next one follows immediately", "Введи цифри з упаковки": "Enter the digits from the pack", "Нема з ким листуватись": "Nobody to message", "Акаунт не підключений": "No account connected", "Додати в наявну групу": "Add to an existing group", "Заповнити демо-даними": "Fill with demo data", "Минулого разу залишив": "Last time you left", "Немає звʼязку з базою": "No connection to the database", "Нижче MEV цього тижня": "Below MEV this week", "Скасувати тренування?": "Cancel the workout?", "Спочатку додай друзів": "Add friends first", "Видалити тренування?": "Delete the workout?", "Внеси вагу і повтори": "Enter weight and reps", "Запрошення надіслано": "Invitation sent", "Мезоцикл не створено": "No mesocycle yet", "Надіслати запрошення": "Send invitation", "Налаштувати суперсет": "Superset settings", "Нижче цільового RIR:": "Below target RIR:", "Прибрати з суперсету": "Remove from superset", "Скасувати тренування": "Cancel workout", "Скидаєш надто швидко": "Losing weight too fast", "Тренування збережено": "Workout saved", "Тренувань по місяцях": "Workouts by month", "половина сетів · 68%": "half the sets · 68%", "Вага стоїть на масі": "Weight is stuck on a bulk", "Зберегти тренування": "Save workout", "Напр.: kyllingfilet": "e.g. kyllingfilet", "Обʼєднати з вправою": "Pair with an exercise", "Обери хоча б одного": "Pick at least one", "Редагувати мезоцикл": "Edit mesocycle", "Темп набору в нормі": "Gain rate on track", "Тренувань ще немає.": "No workouts yet.", "Ще не виконувалась.": "Not performed yet.", "г/день у середньому": "g/day on average", "Видалити мезоцикл?": "Delete the mesocycle?", "Вправу не знайдено": "Exercise not found", "Значення на 100 г.": "Values per 100 g.", "Калорії за тиждень": "Calories this week", "Прогрес по вправах": "Progress by exercise", "Розподіл по м’язах": "Muscle distribution", "Сканувати штрихкод": "Scan barcode", "Спільне тренування": "Joint session", "Темп сушки в нормі": "Cut rate on track", "Тижнів накопичення": "Accumulation weeks", "RIR на 1-му тижні": "RIR in week 1", "RIR на останньому": "RIR in the last week", "RIR під контролем": "RIR under control", "Ввести код вручну": "Enter code by hand", "Видалити мезоцикл": "Delete mesocycle", "Додати в суперсет": "Add to superset", "Записів ще немає.": "No records yet.", "Зворотний звʼязок": "Feedback", "Код із шести цифр": "The code is six digits", "Мезоцикл створено": "Mesocycle created", "Нещодавні та свої": "Recent and your own", "Ноги, важкий день": "Legs, heavy day", "Обʼєм цього тижня": "Volume this week", "Створити мезоцикл": "Create mesocycle", "Тоннаж по місяцях": "Tonnage by month", "Файл не читається": "File unreadable", "тренувань/тиждень": "sessions/week", "Вага не йде вниз": "Weight is not going down", "Видалити вправу?": "Delete the exercise?", "Демо-дані додано": "Demo data added", "Зберегти продукт": "Save food", "Надіслані запити": "Sent requests", "Стоїть на місці:": "Stalled:", "Тоннаж по тижнях": "Tonnage by week", "ккал / 100 г · Б": "kcal / 100 g · P", "+ Додати вправу": "+ Add exercise", "Вправу створено": "Exercise created", "Дані відновлено": "Data restored", "Друзів ще немає": "No friends yet", "Замінити вправу": "Replace exercise", "Запит надіслано": "Request sent", "Запрошень немає": "No invitations", "Набираєш швидко": "Gaining too fast", "Надіслати запит": "Send request", "Орієнтовний 1ПМ": "Estimated 1RM", "Потрібен акаунт": "Account needed", "Прибрати вправу": "Remove exercise", "Стрічка порожня": "Feed is empty", "Тиждень делоаду": "Deload week", "Вибрати вправу": "Pick an exercise", "Даних ще немає": "No data yet", "Запити до тебе": "Requests to you", "Назви мезоцикл": "Name the mesocycle", "Найбільша вага": "Heaviest weight", "Немає звʼязку.": "No connection.", "Новий мезоцикл": "New mesocycle", "Обʼєм за сесію": "Session volume", "Останні 7 днів": "Last 7 days", "Передні дельти": "Front delts", "Пройшла вчасно": "Healed on time", "Середні дельти": "Side delts", "Сети по тижнях": "Sets by week", "Синхронізувати": "Sync", "Файл збережено": "File saved", "RIR для сетів": "RIR for sets", "Біцепс стегна": "Hamstrings", "Додай друзів.": "Add friends.", "Код надіслано": "Code sent", "Лист пішов на": "Mail sent to", "Надіслати код": "Send code", "Найкращий 1ПМ": "Best 1RM", "Найкращий сет": "Best set", "Новий рекорд:": "New record:", "Очистити все?": "Erase everything?", "Поки порожньо": "Nothing here yet", "Увійти поштою": "Sign in by email", "Цільовий м’яз": "Target muscle", "+ Додати їжу": "+ Add food", "· Допоміжні:": "· Secondary:", "Вуглеводи, г": "Carbs, g", "Додати друга": "Add friend", "Задні дельти": "Rear delts", "Навантаження": "Workload", "Очистити все": "Erase everything", "Повідомлення": "Messages", "Пройшла рано": "Healed early", "Свій продукт": "Own food", "Твій нікнейм": "Your handle", "ккал / 100 г": "kcal / 100 g", "ккал · білок": "kcal · protein", "· запрошено": "· invited", "Інша адреса": "Another address", "Введи назву": "Enter a name", "Введи пошту": "Enter your email", "Вкажи грами": "Enter grams", "Відпочинок:": "Rest:", "За 2 тижні:": "Over 2 weeks:", "Завантажую…": "Loading…", "Кого кличеш": "Who you are calling", "Код доступу": "Access code", "Не знайдено": "Not found", "Немає даних": "No data", "Передпліччя": "Forearms", "Робочі сети": "Working sets", "Розминковий": "Warm-up", "Своя вправа": "Own exercise", "кг/тиждень.": "kg/week.", ", ціль RIR": ", target RIR", "Введи вагу": "Enter weight", "Ввести код": "Enter code", "Відпочинок": "Rest", "Денні цілі": "Daily goals", "Додати їжу": "Add food", "За 2 тижні": "Over 2 weeks", "За 28 днів": "Over 28 days", "Квадрицепс": "Quads", "Обладнання": "Equipment", "Перевіряю…": "Checking…", "По місяцях": "By month", "Поки тиша.": "Quiet so far.", "Продовжити": "Continue", "Пропустити": "Skip", "Редагувати": "Edit", "Сканування": "Scanning", "Стерти все": "Erase all", "Тоннаж, кг": "Tonnage, kg", "Тренування": "Training", "Харчування": "Nutrition", "до відмови": "to failure", "кг/тиждень": "kg/week", "+ Нотатка": "+ Note", "Вага тіла": "Bodyweight", "Введи код": "Enter code", "Вуглеводи": "Carbs", "Завершити": "Finish", "На 100 г:": "Per 100 g:", "Надсилаю…": "Sending…", "Не боліло": "Never sore", "Нормально": "Good", "Обери час": "Pick a time", "По тижнях": "By week", "Підтримка": "Maintain", "Скасувати": "Cancel", "Ти кличеш": "You are calling", "Тренувань": "Workouts", "Ще боліло": "Still sore", "% сетів.": "% of sets.", "+ Вправа": "+ Exercise", "Білок, г": "Protein, g", "Видалити": "Delete", "Вище MRV": "Above MRV", "ДО ВІДМ.": "FAILURE", "Динаміка": "Trend", "Забагато": "Too much", "Записати": "Log", "Зберегти": "Save", "Лайкнути": "Like", "Написати": "Message", "Не зможу": "Can't make it", "Прийняти": "Accept", "Середнє:": "Average:", "Сніданок": "Breakfast", "Створити": "Create", "Суперсет": "Superset", "Сьогодні": "Today", "Сідничні": "Glutes", "Трапеції": "Traps", "Ціль RIR": "Target RIR", "Цільові:": "Primary:", "Штрихкод": "Barcode", "ккал · Б": "kcal · P", "лишилось": "left", "Історія": "History", "Жири, г": "Fat, g", "Залишив": "Left", "Змінити": "Change", "Калорії": "Calories", "Кличе @": "Called by @", "На межі": "At the limit", "Нотатка": "Note", "Нікнейм": "Handle", "Перекус": "Snack", "Помилка": "Error", "Прогрес": "Progress", "Профіль": "Profile", "Рекорди": "Records", "Стрічка": "Feed", "Тиждень": "Week", "Трицепс": "Triceps", "Частота": "Frequency", "вправ ·": "exercises ·", "сетів ·": "sets ·", "‹ Назад": "‹ Back", "+ День": "+ Day", "+ Своя": "+ Own", "Імпорт": "Import", "Акаунт": "Account", "Аналіз": "Analysis", "Білок:": "Protein:", "Біцепс": "Biceps", "Вечеря": "Dinner", "Вправи": "Exercises", "Вітаю,": "Welcome,", "Готово": "Done", "Грамів": "Grams", "Графік": "Chart", "ДЕЛОАД": "DELOAD", "Делоад": "Deload", "Додати": "Add", "Знайти": "Find", "Йдуть:": "Going:", "Прийом": "Meal", "Тоннаж": "Tonnage", "Увійти": "Sign in", "Шукати": "Search", "Шукаю…": "Searching…", "не йду": "not going", "+ Сет": "+ Set", "Білок": "Protein", "Вгору": "Up", "Вийти": "Sign out", "Груди": "Chest", "Група": "Group", "Друзі": "Friends", "Запас": "Reserve", "Легко": "Easy", "Литки": "Calves", "М’язи": "Muscles", "Назва": "Name", "Обʼєм": "Volume", "Повт.": "Reps", "Пошта": "Email", "Пошук": "Search", "Після": "After", "Разом": "Together", "Спина": "Back", "Старт": "Start", "Сушка": "Cut", "повт.": "reps", "понад": "over", "сесій": "sessions", "сетів": "sets", "чекає": "pending", "· ще": "· +", "Імʼя": "Name", "Вага": "Weight", "Вниз": "Down", "Вхід": "Sign in", "Дані": "Data", "Жири": "Fat", "Ккал": "Kcal", "Коли": "When", "Лайк": "Liked", "Лише": "Only", "Маса": "Bulk", "Обід": "Lunch", "Прес": "Abs", "Сети": "Sets", "Ціль": "Goal", "Цілі": "Goals", "кг ·": "kg ·", "кг ×": "kg ×", "ккал": "kcal", "повт": "reps", "1ПМ": "1RM", "· В": "· C", "· Ж": "· F", "Їжа": "Food", "Дні": "Days", "Йду": "Going", "Код": "Code", "Сет": "Set", "Час": "Time", "Шия": "Neck", "г ·": "g ·", "йду": "going", "Де": "Where", "Ні": "No", "Це": "This", "кг": "kg", "ти": "you", "хв": "min", "із": "of", "Б": "P", "В": "C", "Ж": "F", "г": "g", "з": "of", "т": "t"};
+const DICT={"сетів до відмови. На накопичувальних тижнях відмова доречна на 1 останньому сеті вправи, не більше. Інакше втома ріже об’єм раніше, ніж приходить адаптація.": "sets taken to failure. During accumulation weeks failure belongs on the last set of an exercise, no more. Otherwise fatigue cuts volume before adaptation arrives.", "3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.": "3+ sessions with no e1RM growth. The cause is usually one of three: accumulated fatigue, too few calories, or form drifting. Check in that order.", "% сетів нижче цільового RIR тижня. Тиждень 1–2 має відчуватись майже легко — запас потрібен, щоб було куди рости.": "% of sets below the week's target RIR. Weeks 1–2 should feel almost easy — the reserve is what leaves room to grow.", ". Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.": ". Fine if the week isn't over. If it is, those groups got maintenance at best, not growth.", "Для гіпертрофії кожна група має отримувати стимул 2 рази на тиждень. На такій частоті це важко зібрати.": "For hypertrophy every group needs stimulus twice a week. At this frequency that is hard to fit.", "Сети по тижнях. Міняй вручну — або лишай, і вони самі підлаштуються з твого фідбеку після тренувань.": "Sets by week. Change them by hand — or leave them, and they adjust themselves from your feedback after sessions.", "Без нього не рахується ні прогресія сетів, ні делоад. Створи перший — 4 тижні накопичення + делоад.": "Without one neither set progression nor the deload is counted. Create the first — 4 accumulation weeks + deload.", "Вправи в суперсеті йдуть підряд без відпочинку. Таймер стартує тільки після останньої в групі.": "Exercises in a superset run back to back with no rest. The timer starts only after the last one in the group.", "Без мезоциклу прогресія сетів і делоад не рахуються. Створи його на вкладці Тренування.": "Without a mesocycle, set progression and the deload are not counted. Create one on the Training tab.", "Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.": "Camera unavailable. Open the page over https and allow access, or enter the code by hand.", "Половина сетів, ~68% робочої ваги, RIR 4–5. Делоад — частина програми, не пауза в ній.": "Half the sets, ~68% of working weight, RIR 4–5. The deload is part of the programme, not a pause in it.", "За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм.": "It is how friends find you. There is no people search in the app — only an exact handle.", "Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».": "Your workouts and your friends' will appear here. Add someone on the Friends tab.", "кг. На сушці ціль — 0.3–0.7% ваги за тиждень. Калорії треба різати, не тренування.": "kg. On a cut the target is 0.3–0.7% of bodyweight a week. Cut calories, not training.", "тижнів автоматично додається тиждень делоаду: половина сетів, ~68% ваги, RIR 4–5.": "weeks a deload week is added automatically: half the sets, ~68% of the weight, RIR 4–5.", "Від цього залежить, скільки сетів буде наступного тижня. Це замінює оцінку 0–10.": "This decides how many sets you get next week. It replaces the 0–10 rating.", "Проведи 2–3 тренування — аналіз почне працювати на твоїх цифрах, а не на теорії.": "Do 2–3 sessions — the analysis starts working on your numbers, not on theory.", "Делоад — частина програми. Вага ~68% від робочої, половина сетів, RIR 4–5.": "The deload is part of the programme. Weight ~68% of working, half the sets, RIR 4–5.", "Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.": "All data lives in this browser only. Export it before changing phones.", ". Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.": ". That is no longer stimulus, it is recovery debt. Cut 2–4 sets or run a deload.", "Open Food Facts недоступна. Перевір інтернет, або додай продукт вручну.": "Open Food Facts is unreachable. Check your connection, or add the food by hand.", "Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.": "Scan a barcode, search the Open Food Facts database, or add your own food.", "Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки,": "Training is logged without one. An account is for friends, the feed,", "Пароля немає. Надішлемо код на пошту — лист сам нікого не впускає,": "There is no password. We will email a code — the message itself lets nobody in,", "кг/тиждень. Нижче −0.8 кг/тиждень починає йти м’яз. Додай калорій.": "kg/week. Below −0.8 kg/week muscle starts going. Add calories.", "Буде стерто всі тренування, їжу й налаштування. Дію не відмінити.": "Every workout, food entry and setting will be erased. This cannot be undone.", "Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.": "Nothing found. Try another name or add your own food.", "кг/тиждень — більша частина приросту піде в жир. Зріж надлишок.": "kg/week — most of that gain goes to fat. Cut the surplus.", "Признач час, місце — і поклич друзів. Кожен відповідає окремо.": "Set a time and a place, then call your friends. Each one answers separately.", "Риски: MEV · MAV · MRV. Допоміжні мʼязи рахуються як пів сету.": "Marks: MEV · MAV · MRV. Secondary muscles count as half a set.", "Історія тренувань залишиться, але вправа зникне зі списку.": "The training history stays, but the exercise leaves the list.", ". Далі делоад — не продовжуй накопичення «бо йде добре».": ". Deload next — do not extend accumulation because it is going well.", "Вибери файл резервної копії. Поточні дані буде замінено.": "Pick a backup file. Current data will be replaced.", "кг. Для набору треба +0.2–0.4 кг/тиждень. Додай калорій.": "kg. A gain needs +0.2–0.4 kg/week. Add calories.", "відкриється сторінка з шістьма цифрами. Введи їх тут.": "a page with six digits opens. Enter them here.", "Скільки повторів лишалось у запасі. 0 = до відмови.": "How many reps were left in reserve. 0 = to failure.", "у ньому лише кнопка, що відкриє сторінку з кодом.": "it holds only a button that opens a page with the code.", "Не вдалось зберегти — пам’ять браузера заповнена": "Could not save — browser storage is full", "Передай нікнейм другові — інакше тебе не знайти.": "Give your handle to a friend — otherwise you cannot be found.", "Такого коду немає в базі. Додай продукт вручну.": "That code is not in the database. Add the food by hand.", "Додай ще одну вправу, щоб було що обʼєднувати.": "Add one more exercise so there is something to pair with.", "Оновлення встановлено — перезапусти застосунок": "Update installed — restart the app", "Акаунт додає друзів, стрічку й синхронізацію.": "An account adds friends, the feed and sync.", "г. Внеси вагу в профіль для розрахунку на кг.": "g. Enter your weight in the profile for a per-kg figure.", "% сетів до відмови за 28 днів. Так і тримай.": "% of sets to failure over 28 days. Keep it there.", "Збережені тренування залишаться в історії.": "Saved workouts stay in the history.", "Тренування зберігаються на цьому пристрої.": "Workouts are stored on this device.", "Запрошені побачать, що його більше немає.": "Guests will see that it is gone.", "Сканер не завантажився. Введи код вручну.": "Scanner failed to load. Enter the code by hand.", "Списку людей і пошуку в застосунку немає.": "There is no people list or search in the app.", ". Відкрий його, натисни «Показати код» —": ". Open it, tap “Show code” —", "Запис зникне з історії та зі статистики.": "The record leaves the history and the statistics.", "Цільовий м’яз — 1 сет, допоміжний — 0.5.": "Target muscle — 1 set, secondary — 0.5.", "Сканер не запустився. Введи код вручну.": "Scanner did not start. Enter the code by hand.", "Немає звʼязку з базою Open Food Facts.": "No connection to Open Food Facts.", "г на кг ваги. Орієнтир 1.6–2.2 г/кг.": "g per kg of bodyweight. Aim for 1.6–2.2 g/kg.", "Спочатку заверши поточне тренування": "Finish the current workout first", "Делоад: ~68% від робочої, RIR 4–5": "Deload: ~68% of working weight, RIR 4–5", "Обʼєм 1-го тижня проти орієнтирів": "Week 1 volume against the landmarks", "повідомлень і спільних тренувань.": "messages and joint sessions.", "Відпочинок за замовчуванням, сек": "Default rest, seconds", "Напр.: стеля RPE 8, не чіпати PR": "e.g. RPE ceiling 8, do not touch the PR", "Останній накопичувальний тиждень": "Last accumulation week", "У цілі — та сама вага, +1 повтор": "On target — same weight, +1 rep", "Крепатура перед цим тренуванням": "Soreness before this session", "Усі внесені сети буде втрачено.": "Every set entered will be lost.", "Нещодавніх продуктів ще немає.": "No recent foods yet.", "кг/тиждень за останні 2 тижні.": "kg/week over the last 2 weeks.", ") — тримай вагу, додай повтор": ") — hold the weight, add a rep", "Напр.: Neck Harness Extension": "e.g. Neck Harness Extension", "Працюєш важче за цільовий RIR": "Working harder than the target RIR", "Усі тренування синхронізовані": "All workouts synced", "Запланований обʼєм · тиждень": "Planned volume · week", "Не синхронізовано тренувань:": "Workouts not synced:", "Потрібно щонайменше 2 записи": "At least 2 records needed", "Пошук у базі Open Food Facts": "Search Open Food Facts", "Рекорд на кількість повторів": "Record by rep count", "· останній, далі відпочинок": "· last one, rest follows", "Допоміжний (не обовʼязково)": "Secondary (optional)", "RIR — на 2+ вище цілі, +5%": "RIR — 2+ above target, +5%", "Активного тренування немає": "No active workout", "Додай когось за нікнеймом.": "Add someone by handle.", "Забагато сетів до відмови:": "Too many sets to failure:", "Наведи камеру на штрихкод.": "Point the camera at a barcode.", "Жодного сету не відмічено": "No set marked", "Найбільший обʼєм за сесію": "Best session volume", "Немає активного мезоциклу": "No active mesocycle", "Немає звʼязку з сервером.": "No connection to the server.", "Сети до відмови · 28 днів": "Sets to failure · 28 days", "Ще немає виконаних сетів.": "No completed sets yet.", "повтори на робочих сетах.": "reps on working sets.", "Додай хоча б одну вправу": "Add at least one exercise", "Незавершене тренування ·": "Unfinished workout ·", "Поки ніхто не підтвердив": "Nobody has confirmed yet", "Було важче за ціль (RIR": "Harder than target (RIR", "Експорт резервної копії": "Export backup", "Покликати на тренування": "Call to a session", "RIR — вище цілі, +2.5%": "RIR — above target, +2.5%", "· далі одразу наступна": "· next one follows immediately", "Введи цифри з упаковки": "Enter the digits from the pack", "Нема з ким листуватись": "Nobody to message", "Акаунт не підключений": "No account connected", "Додати в наявну групу": "Add to an existing group", "Заповнити демо-даними": "Fill with demo data", "Минулого разу залишив": "Last time you left", "Немає звʼязку з базою": "No connection to the database", "Нижче MEV цього тижня": "Below MEV this week", "Скасувати тренування?": "Cancel the workout?", "Спочатку додай друзів": "Add friends first", "Видалити тренування?": "Delete the workout?", "Внеси вагу і повтори": "Enter weight and reps", "Запрошення надіслано": "Invitation sent", "Мезоцикл не створено": "No mesocycle yet", "Надіслати запрошення": "Send invitation", "Налаштувати суперсет": "Superset settings", "Нижче цільового RIR:": "Below target RIR:", "Прибрати з суперсету": "Remove from superset", "Скасувати тренування": "Cancel workout", "Скидаєш надто швидко": "Losing weight too fast", "Тренування збережено": "Workout saved", "Тренувань по місяцях": "Workouts by month", "половина сетів · 68%": "half the sets · 68%", "Вага стоїть на масі": "Weight is stuck on a bulk", "Зберегти тренування": "Save workout", "Напр.: kyllingfilet": "e.g. kyllingfilet", "Обʼєднати з вправою": "Pair with an exercise", "Обери хоча б одного": "Pick at least one", "Редагувати мезоцикл": "Edit mesocycle", "Темп набору в нормі": "Gain rate on track", "Тренувань ще немає.": "No workouts yet.", "Ще не виконувалась.": "Not performed yet.", "г/день у середньому": "g/day on average", "Видалити мезоцикл?": "Delete the mesocycle?", "Вправу не знайдено": "Exercise not found", "Значення на 100 г.": "Values per 100 g.", "Калорії за тиждень": "Calories this week", "Прогрес по вправах": "Progress by exercise", "Розподіл по м’язах": "Muscle distribution", "Сканувати штрихкод": "Scan barcode", "Спільне тренування": "Joint session", "Темп сушки в нормі": "Cut rate on track", "Тижнів накопичення": "Accumulation weeks", "RIR на 1-му тижні": "RIR in week 1", "RIR на останньому": "RIR in the last week", "RIR під контролем": "RIR under control", "Ввести код вручну": "Enter code by hand", "Видалити мезоцикл": "Delete mesocycle", "Додати в суперсет": "Add to superset", "Записів ще немає.": "No records yet.", "Зворотний звʼязок": "Feedback", "Код із шести цифр": "The code is six digits", "Мезоцикл створено": "Mesocycle created", "Нещодавні та свої": "Recent and your own", "Ноги, важкий день": "Legs, heavy day", "Обʼєм цього тижня": "Volume this week", "Створити мезоцикл": "Create mesocycle", "Тоннаж по місяцях": "Tonnage by month", "Файл не читається": "File unreadable", "тренувань/тиждень": "sessions/week", "Вага не йде вниз": "Weight is not going down", "Видалити вправу?": "Delete the exercise?", "Демо-дані додано": "Demo data added", "Зберегти продукт": "Save food", "Надіслані запити": "Sent requests", "Стоїть на місці:": "Stalled:", "Тоннаж по тижнях": "Tonnage by week", "ккал / 100 г · Б": "kcal / 100 g · P", "+ Додати вправу": "+ Add exercise", "Вправу створено": "Exercise created", "Дані відновлено": "Data restored", "Друзів ще немає": "No friends yet", "Замінити вправу": "Replace exercise", "Запит надіслано": "Request sent", "Запрошень немає": "No invitations", "Набираєш швидко": "Gaining too fast", "Надіслати запит": "Send request", "Орієнтовний 1ПМ": "Estimated 1RM", "Потрібен акаунт": "Account needed", "Прибрати вправу": "Remove exercise", "Стрічка порожня": "Feed is empty", "Тиждень делоаду": "Deload week", "Вибрати вправу": "Pick an exercise", "Даних ще немає": "No data yet", "Запити до тебе": "Requests to you", "Назви мезоцикл": "Name the mesocycle", "Найбільша вага": "Heaviest weight", "Немає звʼязку.": "No connection.", "Новий мезоцикл": "New mesocycle", "Обʼєм за сесію": "Session volume", "Останні 7 днів": "Last 7 days", "Передні дельти": "Front delts", "Пройшла вчасно": "Healed on time", "Середні дельти": "Side delts", "Сети по тижнях": "Sets by week", "Синхронізувати": "Sync", "Файл збережено": "File saved", "RIR для сетів": "RIR for sets", "Біцепс стегна": "Hamstrings", "Додай друзів.": "Add friends.", "Код надіслано": "Code sent", "Лист пішов на": "Mail sent to", "Надіслати код": "Send code", "Найкращий 1ПМ": "Best 1RM", "Найкращий сет": "Best set", "Новий рекорд:": "New record:", "Очистити все?": "Erase everything?", "Поки порожньо": "Nothing here yet", "Увійти поштою": "Sign in by email", "Цільовий м’яз": "Target muscle", "+ Додати їжу": "+ Add food", "· Допоміжні:": "· Secondary:", "Вуглеводи, г": "Carbs, g", "Додати друга": "Add friend", "Задні дельти": "Rear delts", "Навантаження": "Workload", "Очистити все": "Erase everything", "Повідомлення": "Messages", "Пройшла рано": "Healed early", "Свій продукт": "Own food", "Твій нікнейм": "Your handle", "ккал / 100 г": "kcal / 100 g", "ккал · білок": "kcal · protein", "· запрошено": "· invited", "Інша адреса": "Another address", "Введи назву": "Enter a name", "Введи пошту": "Enter your email", "Вкажи грами": "Enter grams", "Відпочинок:": "Rest:", "За 2 тижні:": "Over 2 weeks:", "Завантажую…": "Loading…", "Кого кличеш": "Who you are calling", "Код доступу": "Access code", "Не знайдено": "Not found", "Немає даних": "No data", "Передпліччя": "Forearms", "Робочі сети": "Working sets", "Розминковий": "Warm-up", "Своя вправа": "Own exercise", "кг/тиждень.": "kg/week.", ", ціль RIR": ", target RIR", "Введи вагу": "Enter weight", "Ввести код": "Enter code", "Відпочинок": "Rest", "Денні цілі": "Daily goals", "Додати їжу": "Add food", "За 2 тижні": "Over 2 weeks", "За 28 днів": "Over 28 days", "Квадрицепс": "Quads", "Обладнання": "Equipment", "Перевіряю…": "Checking…", "По місяцях": "By month", "Поки тиша.": "Quiet so far.", "Продовжити": "Continue", "Пропустити": "Skip", "Редагувати": "Edit", "Сканування": "Scanning", "Стерти все": "Erase all", "Тоннаж, кг": "Tonnage, kg", "Тренування": "Training", "Харчування": "Nutrition", "до відмови": "to failure", "кг/тиждень": "kg/week", "+ Нотатка": "+ Note", "Вага тіла": "Bodyweight", "Введи код": "Enter code", "Вуглеводи": "Carbs", "Завершити": "Finish", "На 100 г:": "Per 100 g:", "Надсилаю…": "Sending…", "Не боліло": "Never sore", "Нормально": "Good", "Обери час": "Pick a time", "По тижнях": "By week", "Підтримка": "Maintain", "Скасувати": "Cancel", "Ти кличеш": "You are calling", "Тренувань": "Workouts", "Ще боліло": "Still sore", "% сетів.": "% of sets.", "+ Вправа": "+ Exercise", "Білок, г": "Protein, g", "Видалити": "Delete", "Вище MRV": "Above MRV", "ДО ВІДМ.": "FAILURE", "Динаміка": "Trend", "Забагато": "Too much", "Записати": "Log", "Зберегти": "Save", "Лайкнути": "Like", "Написати": "Message", "Не зможу": "Can't make it", "Прийняти": "Accept", "Середнє:": "Average:", "Сніданок": "Breakfast", "Створити": "Create", "Суперсет": "Superset", "Сьогодні": "Today", "Сідничні": "Glutes", "Трапеції": "Traps", "Ціль RIR": "Target RIR", "Цільові:": "Primary:", "Штрихкод": "Barcode", "ккал · Б": "kcal · P", "лишилось": "left", "Історія": "History", "Жири, г": "Fat, g", "Залишив": "Left", "Змінити": "Change", "Калорії": "Calories", "Кличе @": "Called by @", "На межі": "At the limit", "Нотатка": "Note", "Нікнейм": "Handle", "Перекус": "Snack", "Помилка": "Error", "Прогрес": "Progress", "Профіль": "Profile", "Рекорди": "Records", "Стрічка": "Feed", "Тиждень": "Week", "Трицепс": "Triceps", "Частота": "Frequency", "вправ ·": "exercises ·", "сетів ·": "sets ·", "‹ Назад": "‹ Back", "+ День": "+ Day", "+ Своя": "+ Own", "Імпорт": "Import", "Акаунт": "Account", "Аналіз": "Analysis", "Білок:": "Protein:", "Біцепс": "Biceps", "Вечеря": "Dinner", "Вправи": "Exercises", "Вітаю,": "Welcome,", "Готово": "Done", "Грамів": "Grams", "Графік": "Chart", "ДЕЛОАД": "DELOAD", "Делоад": "Deload", "Додати": "Add", "Знайти": "Find", "Йдуть:": "Going:", "Прийом": "Meal", "Тоннаж": "Tonnage", "Увійти": "Sign in", "Шукати": "Search", "Шукаю…": "Searching…", "не йду": "not going", "+ Сет": "+ Set", "Білок": "Protein", "Вгору": "Up", "Вийти": "Sign out", "Груди": "Chest", "Група": "Group", "Друзі": "Friends", "Запас": "Reserve", "Легко": "Easy", "Литки": "Calves", "М’язи": "Muscles", "Назва": "Name", "Обʼєм": "Volume", "Повт.": "Reps", "Пошта": "Email", "Пошук": "Search", "Після": "After", "Разом": "Together", "Спина": "Back", "Старт": "Start", "Сушка": "Cut", "повт.": "reps", "понад": "over", "сесій": "sessions", "сетів": "sets", "чекає": "pending", "· ще": "· +", "Імʼя": "Name", "Вага": "Weight", "Вниз": "Down", "Вхід": "Sign in", "Дані": "Data", "Жири": "Fat", "Ккал": "Kcal", "Коли": "When", "Лайк": "Liked", "Лише": "Only", "Маса": "Bulk", "Обід": "Lunch", "Прес": "Abs", "Сети": "Sets", "Ціль": "Goal", "Цілі": "Goals", "кг ·": "kg ·", "кг ×": "kg ×", "ккал": "kcal", "повт": "reps", "1ПМ": "1RM", "· В": "· C", "· Ж": "· F", "Їжа": "Food", "Дні": "Days", "Йду": "Going", "Код": "Code", "Сет": "Set", "Час": "Time", "Шия": "Neck", "г ·": "g ·", "йду": "going", "Де": "Where", "Ні": "No", "Це": "This", "кг": "kg", "ти": "you", "хв": "min", "із": "of", "Б": "P", "В": "C", "Ж": "F", "г": "g", "з": "of", "т": "t", "Час чек-іну": "Time to check in", "Перерахую цілі з витрат за 14 днів": "Targets recalculated from 14-day expenditure", "Відкрити": "Open", "Чек-ін": "Check-in", "Швидко": "Quick", "Швидко додати": "Quick add", "Коли продукту в базі немає, а цифри з етикетки є.": "When the food isn't in the database but the label is in your hand.", "Обід у кафе": "Lunch out", "Швидкий запис": "Quick entry", "Вкажи калорії": "Enter calories", "Тиждень по БЖВ": "Weekly nutrition", "Спожито": "Consumed", "Лишилось": "Remaining", "Аналітика": "Analytics", "Витрати": "Expenditure", "Тренд ваги": "Weight trend", "Енергобаланс": "Energy balance", "Прогрес до цілі": "Goal progress", "темп проти плану": "rate against plan", "за 14 днів": "over 14 days", "ккал/день": "kcal/day", "ккал профіцит": "kcal surplus", "ккал дефіцит": "kcal deficit", "Даних замало": "Not enough data", "Потрібно 7+ днів записаної їжі та зважувань.": "Needs 7+ days of logged food and weigh-ins.", "Потрібно більше зважувань.": "Needs more weigh-ins.", "проти": "against", "Звички": "Habits", "Зважування": "Weigh-in", "Записи їжі": "Food logging", "за 30 днів": "over 30 days", "цього тижня": "this week", "Нові цілі": "New targets", "Прийняти цілі": "Accept targets", "Лишити як є": "Keep as is", "ккал витрати": "kcal expenditure", "Вага за трендом": "Trend weight", "Цілі оновлено": "Targets updated", "Витрати пораховані з твого харчування і руху ваги за 14 днів, не з формули.": "Expenditure is computed from your intake and weight movement over 14 days, not from a formula.", "Потрібно щонайменше 7 днів записаної їжі та зважувань": "Needs at least 7 days of logged food and weigh-ins", "за останні 2 тижні. Без них витрати порахувати нема з чого — і цифри були б вигадані.": "over the last 2 weeks. Without them expenditure has nothing to stand on, and the numbers would be invented.", "Вуглеводи по днях тренувань": "Carbs by training day", "Переносити": "Shift them", "Однаково щодня": "Same every day", "день тренування": "a training day", "день відпочинку": "a rest day", "делоад": "deload", "Сьогодні ": "Today is ", "Маса без профіциту": "Bulking with no surplus", "Дефіцит плюс обʼєм вище MAV": "Deficit on top of volume above MAV", "Білок не тягне такий обʼєм": "Protein is short for this volume", "Делоад і профіцит одночасно": "Deload and surplus at once", "Ціль ": "Target ", "вуглеводів": "carbs", "Тижнева сума та сама — вуглеводи просто стоять там, де ти працюєш.": "The weekly total is unchanged — the carbs simply sit where the work is.", "Імпорт із Hevy": "Import from Hevy", "Імпорт завершено": "Import finished", "Додано": "Added", "Вже було": "Already there", "Нових вправ": "New exercises", "Читаю файл…": "Reading the file…", "Не вдалось розібрати файл: ": "Could not parse the file: ", "це не схоже на експорт Hevy": "this doesn't look like a Hevy export", "файл порожній": "the file is empty", "Збережи файл і вибери його тут. Нічого не перезапишеться — тренування, яких ще немає, просто додадуться.": "Save the file and pick it here. Nothing is overwritten — workouts you don't have yet are simply added.", "Поки він не вказаний, вони не рахуються в обʼємі проти MEV/MAV/MRV — історія ваг і повторів ціла.": "Until one is set they are left out of volume against MEV/MAV/MRV; the weight and rep history is intact."};
 let TRRE=null;
 
 function LANGUAGE(){ return (ST.settings&&ST.settings.lang)||'uk' }
@@ -1660,55 +1666,536 @@ function setLang(l){ ST.settings.lang=l; save(); document.documentElement.lang=l
 
 <script>
 /* ============================================================
-   SCREEN: food
+   Nutrition engine — trend weight, adaptive expenditure, check-in
+   Intake and weight change together give expenditure; expenditure
+   and the goal rate give the targets. Nothing is assumed from
+   height, age or an activity multiplier.
    ============================================================ */
-let FDAY=null;
+const KCAL_PER_KG = 7700;     // energy in a kilogram of body mass
+
+/* Exponentially weighted trend, the same idea as a smoothed scale weight:
+   daily noise (water, food in the gut) is damped, direction survives. */
+function trendSeries(days){
+  const bw=ST.profile.bw.slice().reverse();                 // oldest first
+  if(!bw.length)return [];
+  const from=addDays(today(),-(days||120));
+  const out=[]; let t=null;
+  const a=0.25;                                             // ~9-day half life
+  let cur=bw[0].date, guard=0;
+  const byDate={}; bw.forEach(b=>byDate[b.date]=b.kg);
+  while(cur<=today()&&guard++<2000){
+    const v=byDate[cur];
+    if(v!=null) t = t==null ? v : t+a*(v-t);
+    if(t!=null&&cur>=from)out.push({date:cur,kg:v!=null?v:null,trend:Math.round(t*100)/100});
+    cur=addDays(cur,1);
+  }
+  return out;
+}
+const trendAt=(s,d)=>{const r=s.filter(x=>x.date<=d);return r.length?r[r.length-1].trend:null};
+
+/* Expenditure over a window: what you ate, corrected by what the trend did. */
+function expenditure(days){
+  days=days||14;
+  const from=addDays(today(),-days), s=trendSeries(days+40);
+  const t0=trendAt(s,from), t1=trendAt(s,today());
+  if(t0==null||t1==null)return null;
+  const fed=[]; for(let i=0;i<days;i++){const d=addDays(today(),-i);const k=dayTotals(d).kcal;if(k>0)fed.push(k)}
+  if(fed.length<Math.max(5,Math.round(days*0.5)))return null;   // too sparse to mean anything
+  const intake=avg(fed);
+  const dKg=t1-t0;
+  const tdee=intake-(dKg*KCAL_PER_KG)/days;
+  return {tdee:Math.round(tdee),intake:Math.round(intake),dKg:Math.round(dKg*100)/100,
+          days,logged:fed.length,rate:Math.round((dKg/days*7)*100)/100};
+}
+function energyBalance(days){
+  const e=expenditure(days); if(!e)return null;
+  return {diff:Math.round(e.intake-e.tdee),tdee:e.tdee,intake:e.intake};
+}
+
+/* Target rate of change per week, as a share of bodyweight. */
+const GOAL_RATE={cut:-0.005,bulk:0.0025,maintain:0};
+function goalRate(){ return GOAL_RATE[ST.profile.goal]!==undefined?GOAL_RATE[ST.profile.goal]:0 }
+
+/* What to eat, given measured expenditure and the goal. */
+function proposeTargets(){
+  const e=expenditure(14); if(!e)return null;
+  const s=trendSeries(30), w=trendAt(s,today());
+  if(!w)return null;
+  const perWeek=w*goalRate();                       // kg/week
+  const kcal=Math.round((e.tdee+perWeek*KCAL_PER_KG/7)/10)*10;
+  const p=Math.round(w*2.0);                        // 2 g/kg, the upper-middle of the evidence
+  const f=Math.round(kcal*0.25/9);
+  const c=Math.round((kcal-p*4-f*9)/4);
+  return {kcal,p,c,f,tdee:e.tdee,perWeek:Math.round(perWeek*100)/100,w:Math.round(w*10)/10};
+}
+
+/* Logging habits — the grid of days actually recorded. */
+function habit(days,fn){
+  const out=[];for(let i=days-1;i>=0;i--){const d=addDays(today(),-i);out.push({date:d,hit:fn(d)})}
+  return out;
+}
+const loggedFood=d=>dayTotals(d).kcal>0;
+const loggedWeight=d=>ST.profile.bw.some(b=>b.date===d);
+
+/* ---------- check-in ---------- */
+function checkInDue(){
+  const last=ST.food.lastCheckIn;
+  return !last || last<addDays(today(),-7);
+}
+function checkInSheet(){
+  const t=proposeTargets();
+  if(!t){
+    sheet('<h3>Чек-ін</h3><p class="muted sm">Потрібно щонайменше 7 днів записаної їжі та зважувань '+
+      'за останні 2 тижні. Без них витрати порахувати нема з чого — і цифри були б вигадані.</p>');
+    return;
+  }
+  const g=ST.food.goals, d=(a,b)=>b-a;
+  sheet('<h3>Чек-ін</h3>'+
+    '<p class="muted sm">Витрати пораховані з твого харчування і руху ваги за 14 днів, не з формули.</p>'+
+    '<div class="card" style="margin-top:14px"><div class="readout"><b class="num">'+t.tdee+'</b><span>ккал витрати</span></div>'+
+    '<div class="tiny muted" style="margin-top:8px">Вага за трендом '+t.w+' кг · ціль '+(t.perWeek>0?'+':'')+t.perWeek+' кг/тиждень</div></div>'+
+    '<div class="sectitle" style="margin-top:18px">Нові цілі</div><div class="card">'+
+    [['Калорії',g.kcal,t.kcal,'ккал'],['Білок',g.p,t.p,'г'],['Вуглеводи',g.c,t.c,'г'],['Жири',g.f,t.f,'г']]
+      .map(([l,o,n,u])=>'<div class="lrow"><span class="grow sm">'+l+'</span>'+
+        '<span class="num tiny dim">'+o+'</span>'+
+        '<span class="num sm" style="color:var(--accent);min-width:64px;text-align:right">'+n+' '+u+'</span>'+
+        '<span class="tiny '+(d(o,n)>0?'':'dim')+'" style="min-width:42px;text-align:right">'+(d(o,n)>0?'+':'')+d(o,n)+'</span></div>').join('')+
+    '</div>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="applyTargets('+t.kcal+','+t.p+','+t.c+','+t.f+')">Прийняти цілі</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="skipCheckIn()">Лишити як є</button>');
+}
+function applyTargets(kcal,p,c,f){
+  ST.food.goals={kcal,p,c,f};
+  ST.food.lastCheckIn=today(); save(); closeSheet();
+  toast('Цілі оновлено'); render();
+}
+function skipCheckIn(){ ST.food.lastCheckIn=today(); save(); closeSheet(); render() }
+</script>
+<script>
+/* ============================================================
+   Nutrition tied to training
+   Expenditure already contains your training, because it is measured
+   from intake and weight. What the plan adds is WHEN those calories
+   land: carbohydrate follows the days you actually lift.
+   ============================================================ */
+function trainedOn(d){
+  return ST.sessions.some(s=>s.date===d) || !!(ST.draft&&ST.draft.date===d);
+}
+function trainDaysPerWeek(){
+  const h=weekHistory(4).filter(w=>w.n>0);
+  if(!h.length)return 4;
+  return clamp(Math.round(avg(h.map(w=>w.n))),1,6);
+}
+/* Targets for one day. The weekly total is unchanged — carbohydrate is
+   moved off rest days onto training days, where it is of use. */
+function dayTargets(d){
+  const g=ST.food.goals;
+  if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
+  const n=trainDaysPerWeek(), rest=7-n;
+  if(n<=0||rest<=0)return Object.assign({},g,{kind:'flat'});
+
+  const m=ST.mesos.find(x=>x.active);
+  const deload=m&&isDeload(m,mesoWeek(m));
+  const shift=Math.round(g.c*0.22);                  // carbs taken off each rest day
+  const t=trainedOn(d);
+  let c=t ? g.c+Math.round(shift*rest/n) : g.c-shift;
+  if(deload)c=Math.round(c*0.92);                    // less work, less fuel
+  const kcal=g.kcal+(c-g.c)*4;
+  return {kcal,p:g.p,f:g.f,c,kind:deload?'deload':(t?'train':'rest')};
+}
+const DAYKIND={train:'день тренування',rest:'день відпочинку',deload:'делоад',flat:''};
+
+/* ---------- coach rules that need both sides ---------- */
+function nutritionCoach(){
+  const out=[], e=expenditure(14), s=trendSeries(30), w=trendAt(s,today());
+  const wk=weekStart(today()), v=weeklyVol(wk);
+  const sets=sum(Object.values(v));
+  const fd=foodDays(7).filter(x=>x.kcal>0);
+  const g=ST.profile.goal;
+
+  if(e&&g==='bulk'&&e.intake<=e.tdee+50)
+    out.push({k:'bad',t:'Маса без профіциту',
+      p:'Їси '+e.intake+' ккал при витратах '+e.tdee+'. Це підтримка, не набір. Тренування без надлишку енергії дають менше, ніж можуть.'});
+
+  if(e&&g==='cut'&&sets>0){
+    let over=0; Object.keys(MUS).forEach(k=>{if(volStatus(k,v[k]||0)==='over'||volStatus(k,v[k]||0)==='above')over++});
+    if(over>=3&&e.intake<e.tdee-500)
+      out.push({k:'bad',t:'Дефіцит плюс обʼєм вище MAV',
+        p:over+' груп працюють вище MAV при дефіциті '+(e.tdee-e.intake)+' ккал. На сушці відновлення вже обмежене — або ріж обʼєм, або зменшуй дефіцит.'});
+  }
+
+  if(fd.length>=3&&w){
+    const p=avg(fd.map(x=>x.p))/w;
+    if(sets>60&&p<1.6)
+      out.push({k:'warn',t:'Білок не тягне такий обʼєм',
+        p:p.toFixed(1)+' г/кг при '+Math.round(sets)+' сетах на тиждень. Що більший обʼєм, то вище потреба — тримай 1.8–2.2 г/кг.'});
+  }
+
+  const m=ST.mesos.find(x=>x.active);
+  if(m&&isDeload(m,mesoWeek(m))&&e&&e.intake>e.tdee+300&&g==='cut')
+    out.push({k:'warn',t:'Делоад і профіцит одночасно',
+      p:'На делоаді витрати падають. Якщо їси як на важкому тижні, тиждень відновлення коштуватиме жиру.'});
+
+  const td=dayTargets(today());
+  if(td.kind==='train'||td.kind==='rest')
+    out.push({k:'cool',t:'Сьогодні '+DAYKIND[td.kind],
+      p:'Ціль '+td.kcal+' ккал, вуглеводів '+td.c+' г. Тижнева сума та сама — вуглеводи просто стоять там, де ти працюєш.'});
+
+  return out;
+}
+</script>
+
+<script>
+/* ============================================================
+   Food tab — day log, weekly grid, insights, habits
+   ============================================================ */
+let WGMODE='consumed';
+
 function viewFood(){
-  const d=FDAY||today(), t=dayTotals(d), g=ST.food.goals;
-  let h='<div class="spread"><div>'+
-    '<h2 style="font-size:22px">Харчування</h2>'+
+  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d);
+  let h='<div class="spread"><div><h2 style="font-size:22px">Харчування</h2>'+
     '<div class="tiny muted">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
 
-  const pct=Math.min(100,t.kcal/(g.kcal||1)*100), left=g.kcal-t.kcal;
-  h+='<div class="card" style="margin-top:14px"><div class="spread">'+
+  if(checkInDue()&&expenditure(14))
+    h+='<button class="card" style="margin-top:14px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
+       '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
+       '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
+       '<span class="pill acc">Відкрити</span></div></button>';
+
+  h+=dayCard(t,g);
+
+  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addFoodSheet()">+ Додати їжу</button>'+
+     '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
+     '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
+
+  h+=dayItems(d);
+  h+=weeklyGrid();
+  h+=insights();
+  h+=habits();
+  return h;
+}
+
+function dayCard(t,g){
+  const left=g.kcal-t.kcal, pct=Math.min(100,t.kcal/(g.kcal||1)*100);
+  let h='<div class="card" style="margin-top:14px"><div class="spread">'+
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
-    '<span class="pill '+(left<0?'bad':'ok')+'">'+(left<0?'+'+(-left):left)+' '+(left<0?'понад':'лишилось')+'</span></div>'+
+    '<span class="pill '+(left<0?'bad':'ok')+'">'+(left<0?'+'+(-left)+' понад':left+' лишилось')+'</span></div>'+
     '<div class="mtrack" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--accent)')+'"></div></div>';
-  [['Б','p',g.p,'var(--ok)'],['В','c',g.c,'var(--cool)'],['Ж','f',g.f,'var(--warn)']].forEach(([l,k,gv,c])=>{
+  [['Б','p',g.p,'var(--accent)'],['В','c',g.c,'var(--cool)'],['Ж','f',g.f,'var(--warn)']].forEach(([l,k,gv,c])=>{
     h+='<div class="macro" style="margin-top:9px"><span class="dim">'+l+'</span>'+
       '<span class="mtrack"><span class="mfill" style="width:'+Math.min(100,t[k]/(gv||1)*100)+'%;background:'+c+'"></span></span>'+
       '<span class="num tiny" style="text-align:right">'+t[k]+' / '+gv+' г</span></div>';
   });
-  h+='</div>';
+  return h+'</div>';
+}
 
-  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addFoodSheet()">+ Додати їжу</button>'+
-     '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
-
+function dayItems(d){
   const items=dayFood(d);
-  if(!items.length){
-    h+='<div class="empty" style="padding:26px 10px"><b>Поки порожньо</b><p class="sm">Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.</p></div>';
-  } else {
-    const meals={};items.forEach(i=>(meals[i.meal]=meals[i.meal]||[]).push(i));
-    Object.keys(meals).forEach(mk=>{
-      const mt=meals[mk].reduce((a,i)=>a+i.per.kcal*i.g/100,0);
-      h+='<div class="sectitle" style="margin-top:18px">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
-      meals[mk].forEach(i=>{
-        h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
-          '<div class="tiny dim num">'+i.g+' г · '+Math.round(i.per.kcal*i.g/100)+' ккал · Б '+Math.round(i.per.p*i.g/100)+'</div></div>'+
-          '<button class="tiny" style="color:var(--bad)" onclick="rmFood(\''+i.id+'\')">✕</button></div>';
-      });
-      h+='</div>';
+  if(!items.length)return'<div class="empty" style="padding:26px 10px"><b>Поки порожньо</b>'+
+    '<p class="sm">Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.</p></div>';
+  const meals={}; items.forEach(i=>(meals[i.meal]=meals[i.meal]||[]).push(i));
+  let h='';
+  Object.keys(meals).forEach(mk=>{
+    const mt=meals[mk].reduce((a,i)=>a+i.per.kcal*i.g/100,0);
+    h+='<div class="sectitle" style="margin-top:18px">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
+    meals[mk].forEach(i=>{
+      h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
+        '<div class="tiny dim num">'+(i.g?i.g+' г · ':'')+Math.round(i.per.kcal*i.g/100)+' ккал · Б '+Math.round(i.per.p*i.g/100)+'</div></div>'+
+        '<button class="tiny" style="color:var(--bad)" onclick="rmFood(\''+i.id+'\')">✕</button></div>';
     });
-  }
-
-  const wk=foodDays(7);
-  h+='<div class="sectitle" style="margin-top:20px">Останні 7 днів</div><div class="card"><div class="chartbox">'+
-     barChart(wk.map(x=>({l:fmtD(x.date).split(' ')[0],v:x.kcal})),{label:'Калорії за тиждень'})+'</div>'+
-     '<div class="tiny muted center" style="margin-top:6px">Середнє: <b class="num">'+Math.round(avg(wk.filter(x=>x.kcal).map(x=>x.kcal))||0)+'</b> ккал · білок <b class="num">'+Math.round(avg(wk.filter(x=>x.kcal).map(x=>x.p))||0)+'</b> г</div></div>';
+    h+='</div>';
+  });
   return h;
 }
+
+/* ---------- weekly grid, consumed or remaining ---------- */
+function weeklyGrid(){
+  const ws=weekStart(today()), g=ST.food.goals;
+  const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
+  const rows=[['kcal',g.kcal,'var(--accent)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
+  const lab={kcal:'ккал',p:'Б',f:'Ж',c:'В'};
+  let h='<div class="sectitle" style="margin-top:22px">Тиждень по БЖВ</div><div class="card">';
+  rows.forEach(([k,goal,col])=>{
+    h+='<div style="display:grid;grid-template-columns:repeat(7,1fr) 74px;gap:4px;align-items:end;margin-bottom:10px">';
+    days.forEach(x=>{
+      const val=k==='kcal'?x.t.kcal:x.t[k];
+      const shown=WGMODE==='consumed'?val:Math.max(0,goal-val);
+      const pct=goal?Math.min(100,shown/goal*100):0;
+      const isToday=x.d===today();
+      h+='<div style="height:38px;border-radius:3px;background:var(--bg-3);position:relative;overflow:hidden;'+
+        (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+'">'+
+        '<div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+(val?col:'var(--line)')+'"></div></div>';
+    });
+    const tot=k==='kcal'?dayTotals(today()).kcal:dayTotals(today())[k];
+    h+='<div style="text-align:right"><b class="num sm">'+(WGMODE==='consumed'?tot:Math.max(0,goal-tot))+'</b>'+
+       '<div class="tiny dim num">'+(WGMODE==='consumed'?'з '+goal:'з '+goal)+'</div></div></div>';
+  });
+  h+='<div class="row" style="justify-content:center;margin-top:4px">'+
+     '<button class="pill '+(WGMODE==='consumed'?'acc':'')+'" onclick="WGMODE=\'consumed\';render()">Спожито</button>'+
+     '<button class="pill '+(WGMODE==='left'?'acc':'')+'" onclick="WGMODE=\'left\';render()">Лишилось</button></div>';
+  return h+'</div>';
+}
+
+/* ---------- insight cards ---------- */
+function insightCard(title,sub,body,value,unit){
+  return'<div class="card"><b class="sm">'+title+'</b><div class="tiny dim">'+sub+'</div>'+
+    '<div style="margin:10px 0 8px">'+body+'</div>'+
+    '<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:21px">'+value+'</b>'+
+    '<span class="tiny dim">'+unit+'</span></div></div>';
+}
+function spark(vals,col){
+  if(vals.length<2)return'<div class="tiny dim">Даних замало</div>';
+  const mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals), r=(mx-mn)||1;
+  const W=120,H=30;
+  const pts=vals.map((v,i)=>(i*(W/(vals.length-1))).toFixed(1)+','+(H-((v-mn)/r)*H).toFixed(1)).join(' ');
+  return'<svg viewBox="0 0 '+W+' '+H+'" class="chart" style="height:30px" aria-hidden="true">'+
+    '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
+function insights(){
+  const e=expenditure(14), s=trendSeries(28), eb=energyBalance(14);
+  const tw=s.filter(x=>x.trend!=null).slice(-14).map(x=>x.trend);
+  let h='<div class="sectitle" style="margin-top:22px">Аналітика</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
+
+  h+=e ? insightCard('Витрати','за 14 днів',
+        spark(foodDays(14).map(x=>x.kcal).filter(x=>x>0),'var(--accent)'),e.tdee,'ккал/день')
+      : insightCard('Витрати','за 14 днів','<div class="tiny dim">Потрібно 7+ днів записаної їжі та зважувань.</div>','—','');
+
+  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),tw[tw.length-1],'кг')
+      : insightCard('Тренд ваги','за 14 днів','<div class="tiny dim">Потрібно більше зважувань.</div>','—','');
+
+  h+=eb ? insightCard('Енергобаланс','за 14 днів',
+        '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,Math.abs(eb.diff)/600*100)+'%;background:'+(eb.diff>0?'var(--warn)':'var(--cool)')+'"></div></div>',
+        (eb.diff>0?'+':'')+eb.diff,(eb.diff>0?'ккал профіцит':'ккал дефіцит'))
+      : insightCard('Енергобаланс','за 14 днів','<div class="tiny dim">Даних замало</div>','—','');
+
+  h+=goalProgressCard(e,s);
+  return h+'</div>';
+}
+function goalProgressCard(e,s){
+  if(!e)return insightCard('Прогрес до цілі','темп проти плану','<div class="tiny dim">Даних замало</div>','—','');
+  const w=trendAt(s,today())||0, want=w*goalRate(), got=e.rate;
+  const pct=want===0?(Math.abs(got)<0.15?100:0):clamp(Math.round(got/want*100),0,150);
+  return insightCard('Прогрес до цілі','темп проти плану',
+    '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,pct)+'%;background:'+
+    (pct>=80&&pct<=130?'var(--ok)':'var(--warn)')+'"></div></div>'+
+    '<div class="tiny dim num" style="margin-top:5px">'+(got>0?'+':'')+got+' проти '+(want>0?'+':'')+Math.round(want*100)/100+' кг/тиждень</div>',
+    pct,'%');
+}
+
+/* ---------- habits ---------- */
+function habitGrid(days){
+  return'<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px">'+
+    days.map(x=>'<div title="'+x.date+'" style="aspect-ratio:1;border-radius:2px;background:'+
+      (x.hit?'var(--ok)':'var(--bg-3)')+'"></div>').join('')+'</div>';
+}
+function habits(){
+  const w=habit(30,loggedWeight), f=habit(30,loggedFood);
+  const wk=d=>d.slice(-7).filter(x=>x.hit).length;
+  return'<div class="sectitle" style="margin-top:22px">Звички</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+    '<div class="card"><b class="sm">Зважування</b><div class="tiny dim">за 30 днів</div>'+
+    '<div style="margin:10px 0 8px">'+habitGrid(w)+'</div>'+
+    '<b class="num sm">'+wk(w)+'/7</b> <span class="tiny dim">цього тижня</span></div>'+
+    '<div class="card"><b class="sm">Записи їжі</b><div class="tiny dim">за 30 днів</div>'+
+    '<div style="margin:10px 0 8px">'+habitGrid(f)+'</div>'+
+    '<b class="num sm">'+wk(f)+'/7</b> <span class="tiny dim">цього тижня</span></div></div>';
+}
+
+/* ---------- quick add: numbers without a product ---------- */
+function quickAddSheet(){
+  sheet('<h3>Швидко додати</h3><p class="muted sm">Коли продукту в базі немає, а цифри з етикетки є.</p>'+
+    '<label class="field" style="margin-top:12px"><span>Назва</span><input type="text" id="qa_n" placeholder="Обід у кафе"></label>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="number" id="qa_k" inputmode="numeric"></label>'+
+    '<label class="field grow"><span>Білок</span><input type="number" id="qa_p" inputmode="numeric"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи</span><input type="number" id="qa_c" inputmode="numeric"></label>'+
+    '<label class="field grow"><span>Жири</span><input type="number" id="qa_f" inputmode="numeric"></label></div>'+
+    '<label class="field" style="margin-top:10px"><span>Прийом</span><select id="qa_m">'+
+    ['Сніданок','Обід','Вечеря','Перекус'].map(m=>'<option>'+m+'</option>').join('')+'</select></label>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="saveQuickAdd()">Додати</button>');
+}
+function saveQuickAdd(){
+  const k=+$('#qa_k').value||0;
+  if(!k){toast('Вкажи калорії');return}
+  addFood({date:FDAY||today(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
+    per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
+    meal:$('#qa_m').value});
+  closeSheet();render();
+}
+</script>
+
+<script>
+/* ============================================================
+   Hevy import — the CSV from Hevy › Settings › Export Data
+   Columns: title, start_time, end_time, description, exercise_title,
+   superset_id, exercise_notes, set_index, set_type, weight_kg, reps,
+   distance_km, duration_seconds, rpe
+   ============================================================ */
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(q){
+      if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++} else q=false }
+      else cell+=ch;
+    } else if(ch==='"') q=true;
+    else if(ch===','){ row.push(cell); cell='' }
+    else if(ch==='\n'){ row.push(cell); rows.push(row); row=[]; cell='' }
+    else if(ch!=='\r') cell+=ch;
+  }
+  if(cell.length||row.length){ row.push(cell); rows.push(row) }
+  return rows.filter(r=>r.length>1);
+}
+
+/* Hevy writes names like "Bench Press (Barbell)" — the catalog does not. */
+function normName(s){
+  return String(s||'').replace(/\([^)]*\)/g,' ').replace(/[^a-zа-яїієґ0-9 ]/gi,' ')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
+const MUSCLE_HINTS=[
+  [/bench|chest|pec|fly|dip|push ?up/,'chest'],
+  [/squat|leg press|leg extension|lunge|hack|quad/,'quads'],
+  [/deadlift|rdl|romanian|leg curl|ham/,'hams'],
+  [/hip thrust|glute/,'glutes'],
+  [/calf/,'calves'],
+  [/row|pulldown|pull ?up|chin ?up|lat |pullover/,'back'],
+  [/shrug|trap/,'traps'],
+  [/neck/,'neck'],
+  [/lateral raise|side delt/,'sdelt'],
+  [/rear delt|face pull|reverse (pec|fly)/,'rdelt'],
+  [/overhead press|shoulder press|military|front raise/,'fdelt'],
+  [/curl/,'biceps'],
+  [/tricep|pushdown|skull|extension.*(tricep|overhead)/,'triceps'],
+  [/wrist|forearm/,'forearm'],
+  [/crunch|plank|ab |abs|leg raise|hanging/,'abs'],
+];
+function guessMuscle(name){
+  const n=normName(name);
+  for(const [re,m] of MUSCLE_HINTS) if(re.test(n)) return m;
+  return null;
+}
+function resolveExercise(title,made){
+  const n=normName(title);
+  const hit=allEx().find(e=>normName(e.name)===n);
+  if(hit)return hit.id;
+  const m=guessMuscle(title);
+  const ex={id:'u_'+uid(),name:String(title).trim(),pri:m?[m]:[],sec:[],
+            eq:'other',t:'isolation',custom:true,imported:true};
+  ST.customEx.push(ex); made.push(ex);
+  return ex.id;
+}
+function hevyDate(s){
+  s=String(s||'').trim();
+  let d=new Date(s);
+  if(isNaN(d)){                                  // "1 Dec 2026, 18:30"
+    d=new Date(s.replace(',',''));
+  }
+  return isNaN(d)?null:d;
+}
+
+function importHevySheet(){
+  sheet('<h3>Імпорт із Hevy</h3>'+
+    '<p class="muted sm">У Hevy: Profile → Settings → Export Data → надійде CSV на пошту. '+
+    'Збережи файл і вибери його тут. Нічого не перезапишеться — тренування, яких ще немає, просто додадуться.</p>'+
+    '<input type="file" accept=".csv,text/csv" id="hv_f" style="margin-top:14px" onchange="doHevyImport(this)">'+
+    '<div id="hv_msg" class="tiny muted" style="margin-top:12px"></div>');
+}
+function doHevyImport(inp){
+  const f=inp.files[0]; if(!f)return;
+  const msg=()=>$('#hv_msg');
+  if(msg())msg().textContent='Читаю файл…';
+  const r=new FileReader();
+  r.onload=()=>{
+    try{ hevyImport(r.result) }
+    catch(e){ if(msg())msg().textContent='Не вдалось розібрати файл: '+e.message }
+  };
+  r.readAsText(f);
+}
+function hevyImport(text){
+  const rows=parseCSV(text);
+  if(rows.length<2)throw new Error('файл порожній');
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const col=n=>head.indexOf(n);
+  const iTitle=col('title'), iStart=col('start_time'), iEnd=col('end_time'),
+        iEx=col('exercise_title'), iSS=col('superset_id'), iNote=col('exercise_notes'),
+        iType=col('set_type'), iW=col('weight_kg'), iR=col('reps'), iRpe=col('rpe');
+  if(iStart<0||iEx<0)throw new Error('це не схоже на експорт Hevy');
+
+  const made=[], byStart={};
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i]; if(!r[iStart]||!r[iEx])continue;
+    (byStart[r[iStart]]=byStart[r[iStart]]||[]).push(r);
+  }
+  const have={}; ST.sessions.forEach(s=>{ if(s.hevy)have[s.hevy]=1 });
+  let added=0, skipped=0;
+
+  Object.keys(byStart).forEach(start=>{
+    if(have[start]){skipped++;return}
+    const rs=byStart[start], d=hevyDate(start);
+    if(!d)return;
+    const end=iEnd>=0?hevyDate(rs[0][iEnd]):null;
+    const entries=[], order=[];
+    rs.forEach(r=>{
+      const name=r[iEx];
+      if(order.indexOf(name)<0){
+        order.push(name);
+        entries.push({exId:resolveExercise(name,made),sets:[],
+          note:(iNote>=0?r[iNote]:'')||'',rest:ST.settings.rest,fb:null,
+          ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null});
+      }
+      const en=entries[order.indexOf(name)];
+      const type=(iType>=0?r[iType]:'').toLowerCase();
+      const w=parseFloat(r[iW])||0, reps=parseInt(r[iR])||0;
+      if(!reps&&!w)return;
+      const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
+      en.sets.push({w,reps,
+        rir:isNaN(rpe)?'':clamp(Math.round(10-rpe),0,5),
+        done:true, warm:type.indexOf('warm')>=0,
+        fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)});
+    });
+    const clean=entries.filter(e=>e.sets.length);
+    if(!clean.length)return;
+    ST.sessions.push({id:uid(),hevy:start,date:iso(d),started:d.getTime(),
+      mesoId:null,week:0,dayIdx:0,
+      dayName:(iTitle>=0?rs[0][iTitle]:'')||'Hevy',
+      durationMin:end?Math.max(0,Math.round((end-d)/60000)):0,
+      entries:clean});
+    added++;
+  });
+
+  ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
+  save();
+  const noMuscle=made.filter(e=>!e.pri.length);
+  let h='<h3>Імпорт завершено</h3>'+
+    '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
+    '<div><div class="tiny dim">Додано</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+added+'</b></div>'+
+    '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+skipped+'</b></div>'+
+    '<div><div class="tiny dim">Нових вправ</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+made.length+'</b></div></div></div>';
+  if(noMuscle.length){
+    h+='<p class="muted sm" style="margin-top:14px">Для '+noMuscle.length+' вправ не вдалось визначити мʼяз. '+
+      'Поки він не вказаний, вони не рахуються в обʼємі проти MEV/MAV/MRV — історія ваг і повторів ціла.</p>'+
+      '<div class="card" style="margin-top:10px">'+noMuscle.slice(0,12).map(e=>
+      '<div class="lrow"><span class="grow sm">'+esc(e.name)+'</span>'+
+      '<select onchange="setExMuscle(\''+e.id+'\',this.value)" style="width:auto">'+
+      '<option value="">—</option>'+Object.keys(MUS).map(k=>'<option value="'+k+'">'+mn(k)+'</option>').join('')+
+      '</select></div>').join('')+'</div>';
+  }
+  h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
+  sheet(h);
+}
+function setExMuscle(id,m){
+  const e=ST.customEx.find(x=>x.id===id); if(!e)return;
+  e.pri=m?[m]:[]; save();
+}
+</script>
+
+<script>
+/* ============================================================
+   SCREEN: food
+   ============================================================ */
+let FDAY=null;
 function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>today())FDAY=today();render()}
 function rmFood(id){ST.food.log=ST.food.log.filter(f=>f.id!==id);save();render()}
 function goalsSheet(){
@@ -1960,7 +2447,8 @@ function viewMe(){
   });
 
   h+='<div class="sectitle" style="margin-top:18px">Дані</div><div class="card">'+
-    '<div class="row wrap"><button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
+    '<div class="row wrap"><button class="btn sm" onclick="importHevySheet()">Імпорт із Hevy</button>'+
+    '<button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
     '<button class="btn sm" onclick="importSheet()">Імпорт</button>'+
     '<button class="btn sm danger" onclick="wipe()">Очистити все</button></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p></div>';
@@ -1977,6 +2465,8 @@ function profileSheet(){
     '<label class="field" style="margin-top:10px"><span>Ціль</span><select id="p_g">'+
     [['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']].map(([v,l])=>
       '<option value="'+v+'"'+(p.goal===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+    '<label class="field" style="margin-top:10px"><span>Вуглеводи по днях тренувань</span><select id="p_cc">'+
+    [['on','Переносити'],['off','Однаково щодня']].map(function(o){return '<option value="'+o[0]+'"'+((ST.settings.cycleCarbs===false?'off':'on')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="field" style="margin-top:10px"><span>Мова · Language</span><select id="p_l">'+
     [['uk','Українська'],['en','English']].map(function(o){return '<option value="'+o[0]+'"'+(LANGUAGE()===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="field" style="margin-top:10px"><span>Відпочинок за замовчуванням, сек</span>'+
@@ -1988,6 +2478,7 @@ function saveProfile(){
   ST.profile.goal=$('#p_g').value;
   ST.settings.rest=+$('#p_r').value||150;
   ST.settings.lang=$('#p_l').value;
+  ST.settings.cycleCarbs=$('#p_cc').value==='on';
   document.documentElement.lang=ST.settings.lang;
   save();closeSheet();render();
 }
