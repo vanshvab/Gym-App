@@ -14,10 +14,10 @@ database_name = "overhuman"
 database_id = "PASTE_DATABASE_ID_HERE"
 
 [vars]
-# Sender address. The resend.dev sandbox only delivers to the Resend account
-# owner's own inbox — swap this for an address on a verified domain before
-# anyone else signs up.
-MAIL_FROM = "OVERHUMAN <onboarding@resend.dev>"
+# Works only once overhuman.app shows "verified" in Resend. Until then swap in
+# the sandbox line below, which delivers to the Resend account owner only.
+MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
+# MAIL_FROM = "OVERHUMAN <onboarding@resend.dev>"
 
 # RESEND_API_KEY is a secret, never a var:
 #   npx wrangler secret put RESEND_API_KEY

@@ -41,11 +41,27 @@ npx wrangler secret put RESEND_API_KEY
 Поки ключ не заданий, код входу не надсилається, а пишеться в лог Worker'а
 (`npx wrangler tail`) — цього досить, щоб розробляти.
 
-Відправник за замовчуванням — пісочниця `onboarding@resend.dev`. Вона
-безкоштовна й не потребує нічого, але доставляє **тільки на адресу власника
-акаунта Resend**. Для інших людей потрібен домен, який ти контролюєш: додаєш
-його в Resend, Resend дає SPF і DKIM записи, ти ставиш їх у DNS. Після
-верифікації міняєш `MAIL_FROM` у `wrangler.toml`.
+Відправник — `no-reply@overhuman.app`. Домен уже доданий у Resend
+(регіон eu-west-1), лишилось додати чотири DNS-записи в Cloudflare.
+**Усі — DNS only, сіра хмарка.** Cloudflare проксіює CNAME за замовчуванням,
+а проксійований запис Resend не побачить.
+
+| Тип | Імʼя | Значення | Пріоритет |
+|---|---|---|---|
+| TXT | `resend._domainkey` | `p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCuSwxQPQImq4MJG+3ln9MWBAHmWzGLKW+C2p6ZFbkYN5K8TOzxJGYJEeFvhty5i2ATmV//E73i4pMnOV6OA0xQW1HeNlTkgJzio3XmrjLLIWGpUi0VMrWevRnd+AsjoDv1en1iSVRJm8/3SrsgtW+RLq9wcTOu2GXxQL9LCMcA2QIDAQAB` | — |
+| MX | `send` | `feedback-smtp.eu-west-1.amazonses.com` | 10 |
+| TXT | `send` | `v=spf1 include:amazonses.com ~all` | — |
+| CNAME | `rsend` | `send.forge.rmta.net` | — |
+
+Поки домен не верифіковано, постав у `wrangler.toml` закоментований рядок
+із пісочницею `onboarding@resend.dev` — вона доставляє тільки на адресу
+власника акаунта Resend.
+
+## 4. Свій домен для застосунку
+
+Після `wrangler deploy`: Workers & Pages → overhuman → Settings → Domains &
+Routes → Add → Custom domain → `overhuman.app`. Сертифікат Cloudflare
+випустить сам.
 
 ## Ліміти безкоштовних тарифів
 
