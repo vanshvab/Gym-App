@@ -11,7 +11,7 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "overhuman"
-database_id = "PASTE_DATABASE_ID_HERE"
+database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
 
 [vars]
 # Works only once overhuman.app shows "verified" in Resend. Until then swap in
