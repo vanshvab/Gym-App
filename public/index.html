@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OVERHUMAN</title>
-<meta name="theme-color" content="#0A0A0B">
+<meta name="theme-color" content="#09090A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OVERHUMAN">
@@ -14,15 +14,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* OVERHUMAN — bento. Near-black ground, tiles that float on it with deep
-   corners, and the number as the hero of every tile. Copper is the only
-   colour that is not data. Display: Jost. Data: Inter, tabular. */
+/* OVERHUMAN — bento, monochrome. Near-black ground, tiles that float on it
+   with deep corners, the number as the hero of each one. White is the only
+   emphasis; colour is reserved for what the data means.
+   Display: Jost. Data: Inter, tabular. */
 :root{
-  --bg:#0A0A0B; --tile:#141416; --tile-2:#1B1B1E; --line:rgba(255,255,255,.06);
-  --fg:#F3F2F1; --fg-2:#8B8A90; --fg-3:#5A595F;
-  --accent:#B8734E; --accent-ink:#0A0A0B; --accent-dim:rgba(184,115,78,.14);
-  --signal:#D8C7B3;
-  --ok:#7FA96B; --warn:#D9A05B; --bad:#C1554A; --cool:#8E93A8;
+  --bg:#09090A; --tile:#141416; --tile-2:#1D1D20; --line:rgba(255,255,255,.07);
+  --fg:#F5F5F6; --fg-2:#8E8E95; --fg-3:#5B5B62;
+  --accent:#FFFFFF; --accent-ink:#09090A; --accent-dim:rgba(255,255,255,.10);
+  --signal:#B9B9C0;
+  --ok:#7D9E86; --warn:#A9966B; --bad:#B4716B; --cool:#7E8495;
   --font-display:'Jost','Helvetica Neue',Arial,sans-serif;
   --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --r:22px; --r-sm:14px; --tab-h:64px;
@@ -30,18 +31,18 @@
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F2F1EF; --tile:#FFFFFF; --tile-2:#F7F6F4; --line:rgba(0,0,0,.07);
-    --fg:#111013; --fg-2:#63616A; --fg-3:#95939B;
-    --accent:#9A5530; --accent-ink:#FFFFFF; --accent-dim:rgba(154,85,48,.12);
-    --signal:#6B4A2E; --ok:#4F7A3A; --warn:#A3711F; --bad:#A33A2E; --cool:#6A6E80;
+    --bg:#F1F1F2; --tile:#FFFFFF; --tile-2:#F6F6F7; --line:rgba(0,0,0,.08);
+    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#92929A;
+    --accent:#0E0E10; --accent-ink:#FFFFFF; --accent-dim:rgba(0,0,0,.07);
+    --signal:#4A4A52; --ok:#4A7257; --warn:#7D6A3C; --bad:#8C4A44; --cool:#565C6B;
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#F2F1EF; --tile:#FFFFFF; --tile-2:#F7F6F4; --line:rgba(0,0,0,.07);
-  --fg:#111013; --fg-2:#63616A; --fg-3:#95939B;
-  --accent:#9A5530; --accent-ink:#FFFFFF; --accent-dim:rgba(154,85,48,.12);
-  --signal:#6B4A2E; --ok:#4F7A3A; --warn:#A3711F; --bad:#A33A2E; --cool:#6A6E80;
+  --bg:#F1F1F2; --tile:#FFFFFF; --tile-2:#F6F6F7; --line:rgba(0,0,0,.08);
+    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#92929A;
+    --accent:#0E0E10; --accent-ink:#FFFFFF; --accent-dim:rgba(0,0,0,.07);
+    --signal:#4A4A52; --ok:#4A7257; --warn:#7D6A3C; --bad:#8C4A44; --cool:#565C6B;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -86,7 +87,7 @@ main{padding-block:4px 28px;
 .bento .w2{grid-column:span 2}
 .tile{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .tile.tall{min-height:158px}
-.tile.acc{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 26%,var(--tile)),var(--tile) 70%)}
+.tile.acc{background:linear-gradient(150deg,#26262A,var(--tile) 72%)}
 .tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0}
 .tile .sub{font-size:12px;color:var(--fg-3);margin-top:2px}
 .tile .big{font-family:var(--font-display);font-weight:400;font-size:42px;line-height:.95;
@@ -209,7 +210,7 @@ nav.tabbar button svg{width:23px;height:23px;stroke:currentColor;fill:none;strok
   stroke-linecap:round;stroke-linejoin:round}
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
 nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;bottom:9px;width:4px;height:4px;
-  border-radius:50%;background:var(--accent)}
+  border-radius:50%;background:var(--fg)}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:#000c;display:grid;align-items:end}
@@ -247,7 +248,7 @@ nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;botto
 .wordmark{font-family:var(--font-display);font-weight:300;font-size:30px;letter-spacing:.3em;
   text-indent:.3em;color:var(--fg);line-height:1}
 .tagline{font-family:var(--font-display);font-size:11px;font-weight:400;letter-spacing:.26em;
-  text-indent:.26em;text-transform:uppercase;color:var(--accent);margin-top:14px}
+  text-indent:.26em;text-transform:uppercase;color:var(--fg-2);margin-top:14px}
 .philosophy{font-size:12px;color:var(--fg-3);margin-top:7px}
 
 .coach{border-left:2px solid var(--line);padding:2px 0 2px 14px}

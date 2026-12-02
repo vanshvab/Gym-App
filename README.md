@@ -5,7 +5,7 @@
 Гіпертрофійний трекер за системою RP (Renaissance Periodization) + трекер харчування.
 Один файл, без бекенду, працює офлайн як PWA на iPhone.
 
-**Live:** https://vanshvab.github.io/Gym-App/
+**Live:** https://vanshvab.github.io/Gym-App/ · овершуман.app після деплою
 
 ## Що вміє
 
