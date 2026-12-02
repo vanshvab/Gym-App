@@ -1,8 +1,11 @@
-const CACHE = 'cutmeso-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
+/* Mesocycle service worker.
+   Network-first for the page so a new deploy lands immediately;
+   cache is the fallback when the gym has no signal. */
+const CACHE = 'mesocycle-v1';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -13,29 +16,21 @@ self.addEventListener('activate', e => {
   );
 });
 
-// The app shell (HTML/JS) changes with every release, so it must always be
-// fetched from the network first — cache-first here is what left some users
-// stuck on a stale build indefinitely. Only the network-first path updates
-// the cache; a failed fetch (offline) falls back to whatever was cached.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  const isNavigation = e.request.mode === 'navigate' || e.request.destination === 'document';
-  if (isNavigation) {
-    e.respondWith(
-      fetch(e.request).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return res;
-      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
-    );
-    return;
-  }
-  // Static assets (icons, manifest): cache-first is fine, they rarely change.
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // Open Food Facts and fonts go straight to the network, never cached here.
+  if (url.origin !== self.location.origin) return;
+
   e.respondWith(
-    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }))
+    fetch(req)
+      .then(res => {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
 });

@@ -1,0 +1,13 @@
+{
+  "name": "Mesocycle",
+  "short_name": "Mesocycle",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1319",
+  "theme_color": "#0f1319",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
