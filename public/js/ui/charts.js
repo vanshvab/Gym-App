@@ -42,3 +42,45 @@ function barChart(items,opt){
   }).join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+g+bars+'</svg>';
 }
+
+/* ---------- bento components ---------- */
+
+/* Progress ring with the figure inside it. pct is 0..100. */
+function ring(pct,label,col){
+  const r=26, C=2*Math.PI*r, p=clamp(pct,0,100);
+  return'<div class="ring"><svg viewBox="0 0 62 62" width="62" height="62" aria-hidden="true">'+
+    '<circle cx="31" cy="31" r="'+r+'" fill="none" stroke="var(--tile-2)" stroke-width="4"/>'+
+    '<circle cx="31" cy="31" r="'+r+'" fill="none" stroke="'+(col||'var(--accent)')+'" stroke-width="4"'+
+    ' stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/>'+
+    '</svg><b>'+esc(label)+'</b></div>';
+}
+
+/* Three months of activity as a dot grid: one dot per day, four rows. */
+function dotMonths(n){
+  const now=new Date(), out=[];
+  for(let m=n-1;m>=0;m--){
+    const d=new Date(now.getFullYear(),now.getMonth()-m,1);
+    const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    let cells='';
+    for(let day=1;day<=days;day++){
+      const ds=iso(new Date(d.getFullYear(),d.getMonth(),day));
+      const lifted=ST.sessions.some(s=>s.date===ds);
+      const moved=typeof acts==='function'&&acts().some(a=>a.date===ds);
+      cells+='<i class="'+(lifted?'on':(moved?'acc':''))+'" title="'+ds+'"></i>';
+    }
+    out.push('<div class="dotmo"><div class="mo">'+
+      d.toLocaleDateString(LOC(),{month:'short'})+'</div><div class="dotgrid">'+cells+'</div></div>');
+  }
+  return'<div class="dots">'+out.join('')+'</div>';
+}
+
+/* One bento tile: a number with its caption. */
+function tile(opt){
+  return'<div class="tile '+(opt.cls||'')+'"'+(opt.onclick?' onclick="'+opt.onclick+'" role="button" tabindex="0"':'')+'>'+
+    '<div class="tilehead"><div class="grow"><div class="cap">'+esc(opt.cap)+'</div>'+
+    (opt.sub?'<div class="sub">'+esc(opt.sub)+'</div>':'')+'</div>'+(opt.aside||'')+'</div>'+
+    (opt.body||'')+
+    (opt.value!==undefined?'<div style="margin-top:14px"><span class="big num'+(opt.small?' sm':'')+'">'+
+      esc(opt.value)+'</span>'+(opt.unit?'<span class="unit">'+esc(opt.unit)+'</span>':'')+'</div>':'')+
+    '</div>';
+}

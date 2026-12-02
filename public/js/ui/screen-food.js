@@ -144,9 +144,9 @@ function goalProgressCard(e,s){
 
 /* ---------- habits ---------- */
 function habitGrid(days){
-  return'<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:3px">'+
-    days.map(x=>'<div title="'+x.date+'" style="aspect-ratio:1;border-radius:2px;background:'+
-      (x.hit?'var(--ok)':'var(--bg-3)')+'"></div>').join('')+'</div>';
+  return'<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">'+
+    days.map(x=>'<div title="'+x.date+'" style="aspect-ratio:1;border-radius:50%;background:'+
+      (x.hit?'var(--fg)':'var(--tile-2)')+'"></div>').join('')+'</div>';
 }
 function habits(){
   const w=habit(30,loggedWeight), f=habit(30,loggedFood);

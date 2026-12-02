@@ -28,7 +28,9 @@ function viewTrainBody(m){
     '<div style="margin-top:10px"><button class="btn ghost sm" onclick="seedDemo()">Заповнити демо-даними</button></div></div>';
 
   const w=m.viewWeek||mesoWeek(m), dl=isDeload(m,w);
-  let h='<div class="weeks" role="tablist">';
+  let h=trainBento(m,w);
+  h+='<div class="sectitle">Мезоцикл</div>';
+  h+='<div class="weeks" role="tablist">';
   for(let i=1;i<=totalWeeks(m);i++){
     const d=i>m.weeks;
     h+='<button class="'+(d?'dl':'')+'" role="tab" aria-current="'+(i===w)+'" onclick="pickWeek(\''+m.id+'\','+i+')">'+
@@ -36,12 +38,9 @@ function viewTrainBody(m){
   }
   h+='</div>';
 
-  h+='<div class="card" style="margin-top:12px"><div class="spread">'+
-     '<div><div class="sectitle" style="margin:0">'+esc(m.name)+'</div>'+
-     '<div class="readout" style="margin-top:4px"><b>'+(dl?'Делоад':'Тиждень '+w)+'</b><span>'+(dl?'половина сетів · 68%':'з '+m.weeks)+'</span></div></div>'+
-     '<span class="pill '+(dl?'cool':'acc')+'">RIR '+rirFor(m,w)+'</span></div>';
-  if(dl)h+='<p class="tiny muted" style="margin:10px 0 0">Делоад — частина програми. Вага ~68% від робочої, половина сетів, RIR 4–5.</p>';
-  h+='</div>';
+  if(dl)h+='<div class="card" style="margin-top:12px"><b class="sm">Тиждень делоаду</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">Вага ~68% від робочої, половина сетів, RIR 4–5. '+
+    'Делоад — частина програми, не пауза в ній.</p></div>';
 
   h+='<div class="sectitle" style="margin-top:18px">Дні</div><div class="stack">';
   m.days.forEach((d,i)=>{
@@ -62,6 +61,35 @@ function viewTrainBody(m){
   return h;
 }
 function pickWeek(id,w){const m=ST.mesos.find(x=>x.id===id);m.viewWeek=w;save();render()}
+
+
+/* The tab opens on what matters today, in tiles, before any list. */
+function trainBento(m,w){
+  const wk=weekStart(today());
+  const done=ST.sessions.filter(s=>s.date>=wk);
+  const planned=m?m.days.length:0;
+  const ton=sum(done.map(s=>sessionStats(s).vol));
+  const bw=ST.profile.bw[0];
+  const bt=bwTrend(14);
+  const nextIdx=m?m.days.findIndex((d,i)=>!ST.sessions.some(s=>s.mesoId===m.id&&s.week===w&&s.dayIdx===i)):-1;
+  const next=nextIdx>=0?m.days[nextIdx]:null;
+  const pct=planned?Math.round(Math.min(done.length,planned)/planned*100):0;
+
+  let h='<div class="bento">';
+  h+=tile({cap:next?next.name:'Тиждень закрито',
+    sub:next?('D'+(nextIdx+1)+' · далі'):'усі дні зроблено',
+    cls:'tall'+(next?' acc':''),
+    aside:ring(pct,done.length+'/'+(planned||0)),
+    onclick:next?("startDay('"+m.id+"',"+nextIdx+","+w+")"):''});
+  h+=tile({cap:'Вага тіла',sub:bt?((bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг за 2 тижні'):'запиши в профілі',
+    cls:'tall',value:bw?bw.kg:'—',unit:bw?'кг':''});
+  h+=tile({cap:'Обʼєм',sub:'цього тижня',cls:'w2',
+    value:Math.round(ton).toLocaleString(LOC()),unit:'кг'});
+  h+='<div class="tile w2"><div class="cap">Активність</div>'+
+     '<div class="sub" style="margin-bottom:12px">3 місяці</div>'+dotMonths(3)+'</div>';
+  h+='</div>';
+  return h;
+}
 
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
