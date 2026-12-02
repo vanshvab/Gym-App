@@ -1,0 +1,97 @@
+-- OVERHUMAN — D1 schema
+
+CREATE TABLE IF NOT EXISTS users (
+  id          TEXT PRIMARY KEY,
+  email       TEXT UNIQUE NOT NULL,
+  handle      TEXT UNIQUE NOT NULL,
+  name        TEXT,
+  created_at  INTEGER NOT NULL,
+  last_seen   INTEGER
+);
+
+-- One row per login attempt. The emailed link carries token_hash's token and
+-- only ever renders a page; signing in needs the code, posted explicitly.
+CREATE TABLE IF NOT EXISTS login_codes (
+  id          TEXT PRIMARY KEY,
+  email       TEXT NOT NULL,
+  code        TEXT NOT NULL,      -- plaintext, single-use, 10-minute life: the page must show it
+  token_hash  TEXT NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  expires_at  INTEGER NOT NULL,
+  used_at     INTEGER,
+  created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_codes_email ON login_codes(email, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_codes_token ON login_codes(token_hash);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash  TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  created_at  INTEGER NOT NULL,
+  expires_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS workouts (
+  id           TEXT PRIMARY KEY,
+  user_id      TEXT NOT NULL,
+  date         TEXT NOT NULL,
+  title        TEXT,
+  meso         TEXT,
+  week         INTEGER,
+  duration_min INTEGER,
+  volume_kg    REAL,
+  sets         INTEGER,
+  payload      TEXT NOT NULL,
+  created_at   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_workouts_user ON workouts(user_id, date DESC);
+
+-- Symmetric: an accepted friendship is two rows.
+CREATE TABLE IF NOT EXISTS friends (
+  user_id      TEXT NOT NULL,
+  friend_id    TEXT NOT NULL,
+  status       TEXT NOT NULL,          -- 'pending' | 'accepted'
+  requested_by TEXT NOT NULL,
+  created_at   INTEGER NOT NULL,
+  PRIMARY KEY (user_id, friend_id)
+);
+
+CREATE TABLE IF NOT EXISTS likes (
+  workout_id TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (workout_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id         TEXT PRIMARY KEY,
+  from_id    TEXT NOT NULL,
+  to_id      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  read_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_msg_from ON messages(from_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_msg_to   ON messages(to_id, created_at DESC);
+
+-- A session two or more people agree to train at a set time.
+CREATE TABLE IF NOT EXISTS invites (
+  id           TEXT PRIMARY KEY,
+  host_id      TEXT NOT NULL,
+  starts_at    INTEGER NOT NULL,
+  place        TEXT,
+  note         TEXT,
+  created_at   INTEGER NOT NULL,
+  cancelled_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_invites_host ON invites(host_id, starts_at);
+
+CREATE TABLE IF NOT EXISTS invite_guests (
+  invite_id    TEXT NOT NULL,
+  user_id      TEXT NOT NULL,
+  status       TEXT NOT NULL,          -- 'pending' | 'going' | 'declined'
+  responded_at INTEGER,
+  PRIMARY KEY (invite_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_guests_user ON invite_guests(user_id, status);

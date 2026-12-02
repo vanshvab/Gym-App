@@ -1,0 +1,510 @@
+/* OVERHUMAN — Cloudflare Worker: API + static app.
+   Sign-in is passwordless and deliberately two-step. The emailed button only
+   opens a page (a GET, safe for the scanners that follow every link in an
+   inbox). Signing in needs the code posted from that page or typed into the
+   app — an action no scanner takes. */
+
+const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
+const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
+const SESSION_TTL = 180 * 24 * 3600 * 1000;
+const MAX_ATTEMPTS = 5;
+
+const now = () => Date.now();
+const uid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+const json = (data, status = 200, extra) =>
+  new Response(JSON.stringify(data), { status, headers: { ...JSON_H, ...(extra || {}) } });
+const bad = (msg, status = 400) => json({ error: msg }, status);
+
+async function sha256(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function randomHex(bytes) {
+  const a = new Uint8Array(bytes); crypto.getRandomValues(a);
+  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function sixDigits() {
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  return String(a[0] % 1000000).padStart(6, '0');
+}
+const normEmail = e => String(e || '').trim().toLowerCase();
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function handleFromEmail(email) {
+  const base = email.split('@')[0].replace(/[^a-z0-9_]/gi, '').toLowerCase().slice(0, 16) || 'athlete';
+  return base + randomHex(2);
+}
+const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
+
+/* ---------- auth ---------- */
+async function currentUser(req, env) {
+  const auth = req.headers.get('authorization') || '';
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  if (!m) return null;
+  const th = await sha256(m[1]);
+  const row = await env.DB.prepare(
+    `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ?1 AND s.expires_at > ?2`
+  ).bind(th, now()).first();
+  if (row) env.DB.prepare('UPDATE users SET last_seen = ?1 WHERE id = ?2').bind(now(), row.id).run();
+  return row || null;
+}
+
+async function sendLoginEmail(env, email, code, token, origin) {
+  const key = env.RESEND_API_KEY;
+  const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
+  const url = `${origin}/login?t=${token}`;
+  // The button is a plain link to a page that only displays. Nothing here signs anyone in.
+  const html = `<!doctype html><html><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+<table role="presentation" width="100%" style="max-width:440px" cellpadding="0" cellspacing="0">
+<tr><td style="color:#F2F6FB;font-size:20px;font-weight:800;letter-spacing:.14em">OVERHUMAN</td></tr>
+<tr><td style="color:#9FC4FF;font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding-top:8px">Built, not born</td></tr>
+<tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">Запит на вхід</td></tr>
+<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">
+Натисни кнопку — відкриється сторінка з кодом доступу. Сам лист нікого не впускає.
+</td></tr>
+<tr><td style="padding-top:24px">
+<a href="${url}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
+padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px">Показати код</a>
+</td></tr>
+<tr><td style="color:#515C6B;font-size:12px;line-height:1.6;padding-top:24px">
+Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.
+</td></tr>
+</table></td></tr></table></body></html>`;
+
+  if (!key) { console.log('RESEND_API_KEY missing; login code for', email, 'is', code); return; }
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from, to: [email], subject: 'OVERHUMAN — код доступу', html }),
+  });
+  if (!res.ok) console.log('resend failed', res.status, await res.text());
+}
+
+/* The page the emailed button opens. Renders the code; signing in is a POST. */
+function loginPage(code, token, msg) {
+  const body = code
+    ? `<p class="lead">Твій код доступу:</p>
+       <div class="code">${esc(code)}</div>
+       <p class="hint">Введи його у застосунку OVERHUMAN. Або увійди просто тут, у цьому браузері.</p>
+       <form method="POST" action="/api/auth/browser-login">
+         <input type="hidden" name="t" value="${esc(token)}">
+         <input type="hidden" name="code" value="${esc(code)}">
+         <button type="submit">Увійти в цьому браузері</button>
+       </form>`
+    : `<p class="lead">${esc(msg || 'Посилання недійсне або застаріле.')}</p>
+       <p class="hint">Запроси новий код у застосунку.</p>`;
+  return new Response(`<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OVERHUMAN — код доступу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#06080C;--bg2:#0C1016;--line:#1F2835;--fg:#F2F6FB;--fg2:#8694A8;--fg3:#515C6B;--sig:#9FC4FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 'Inter',-apple-system,sans-serif;
+ min-height:100vh;display:grid;place-items:center;padding:32px max(18px,env(safe-area-inset-left,0px))}
+.wrap{width:100%;max-width:420px;text-align:center}
+.mark{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:125%;font-size:26px;letter-spacing:.14em}
+.tag{font-family:'Archivo',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.3em;
+ text-transform:uppercase;color:var(--sig);margin-top:9px}
+.lead{color:var(--fg2);font-size:14px;margin:34px 0 0}
+.code{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:118%;font-size:46px;
+ letter-spacing:.22em;margin:16px 0 0;font-variant-numeric:tabular-nums;text-indent:.22em}
+.hint{color:var(--fg3);font-size:13px;margin:18px 0 0}
+form{margin-top:26px}
+button{width:100%;background:#fff;color:var(--bg);border:0;border-radius:9px;padding:15px;
+ font-family:'Archivo',Arial,sans-serif;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+ font-size:13px;cursor:pointer}
+.ok{color:var(--sig);font-size:15px;margin-top:26px}
+</style></head><body><div class="wrap">
+<div class="mark">OVERHUMAN</div><div class="tag">Built, not born</div>
+${body}
+</div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+async function createSession(env, userId) {
+  const token = randomHex(32);
+  await env.DB.prepare(
+    'INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?1,?2,?3,?4)'
+  ).bind(await sha256(token), userId, now(), now() + SESSION_TTL).run();
+  return token;
+}
+
+async function consumeCode(env, email, code) {
+  const row = await env.DB.prepare(
+    `SELECT * FROM login_codes WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2
+     ORDER BY created_at DESC LIMIT 1`
+  ).bind(email, now()).first();
+  if (!row) return { error: 'Код не знайдено або він застарів' };
+  if (row.attempts >= MAX_ATTEMPTS) return { error: 'Забагато спроб. Запроси новий код' };
+  if (row.code !== String(code).trim()) {
+    await env.DB.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?1').bind(row.id).run();
+    return { error: 'Код не збігається' };
+  }
+  await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2').bind(now(), row.id).run();
+  return { ok: true };
+}
+
+async function userForEmail(env, email) {
+  let u = await env.DB.prepare('SELECT * FROM users WHERE email = ?1').bind(email).first();
+  if (u) return u;
+  const id = uid();
+  let handle = handleFromEmail(email);
+  for (let i = 0; i < 5; i++) {
+    const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
+    if (!taken) break;
+    handle = handleFromEmail(email);
+  }
+  await env.DB.prepare(
+    'INSERT INTO users (id, email, handle, name, created_at) VALUES (?1,?2,?3,?4,?5)'
+  ).bind(id, email, handle, null, now()).run();
+  return await env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first();
+}
+
+const pub = u => ({ id: u.id, handle: u.handle, name: u.name || u.handle, last_seen: u.last_seen });
+
+/* ---------- friends ---------- */
+async function friendIds(env, userId) {
+  const { results } = await env.DB.prepare(
+    `SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted'`
+  ).bind(userId).all();
+  return (results || []).map(r => r.friend_id);
+}
+async function areFriends(env, a, b) {
+  const r = await env.DB.prepare(
+    `SELECT 1 FROM friends WHERE user_id = ?1 AND friend_id = ?2 AND status = 'accepted'`
+  ).bind(a, b).first();
+  return !!r;
+}
+
+/* ---------- router ---------- */
+async function api(req, env, url) {
+  const p = url.pathname.replace(/^\/api\//, '');
+  const method = req.method;
+  const body = method === 'POST' || method === 'DELETE'
+    ? await req.json().catch(() => ({})) : {};
+
+  /* --- public --- */
+  if (p === 'auth/request' && method === 'POST') {
+    const email = normEmail(body.email);
+    if (!validEmail(email)) return bad('Вкажи робочу адресу пошти');
+    const recent = await env.DB.prepare(
+      'SELECT COUNT(*) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2'
+    ).bind(email, now() - 15 * 60 * 1000).first();
+    if (recent && recent.n >= 5) return bad('Забагато запитів. Спробуй за 15 хвилин', 429);
+
+    const code = sixDigits(), token = randomHex(24);
+    await env.DB.prepare(
+      `INSERT INTO login_codes (id, email, code, token_hash, expires_at, created_at)
+       VALUES (?1,?2,?3,?4,?5,?6)`
+    ).bind(uid(), email, code, await sha256(token), now() + CODE_TTL, now()).run();
+    await sendLoginEmail(env, email, code, token, url.origin);
+    return json({ sent: true });
+  }
+
+  if (p === 'auth/verify' && method === 'POST') {
+    const email = normEmail(body.email);
+    if (!validEmail(email)) return bad('Вкажи адресу пошти');
+    const r = await consumeCode(env, email, body.code);
+    if (r.error) return bad(r.error, 401);
+    const u = await userForEmail(env, email);
+    return json({ token: await createSession(env, u.id), user: pub(u) });
+  }
+
+  /* --- everything below needs a session --- */
+  const me = await currentUser(req, env);
+  if (!me) return bad('Потрібен вхід', 401);
+
+  if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
+
+  if (p === 'me' && method === 'POST') {
+    const name = (body.name || '').trim().slice(0, 40) || null;
+    let handle = (body.handle || '').trim().toLowerCase();
+    if (handle && handle !== me.handle) {
+      if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
+      const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
+      if (taken) return bad('Цей нікнейм уже зайнятий');
+    } else handle = me.handle;
+    await env.DB.prepare('UPDATE users SET handle = ?1, name = ?2 WHERE id = ?3')
+      .bind(handle, name, me.id).run();
+    return json({ user: { ...pub(me), handle, name: name || handle } });
+  }
+
+  if (p === 'auth/logout' && method === 'POST') {
+    const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i);
+    if (m) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(await sha256(m[1])).run();
+    return json({ ok: true });
+  }
+
+  /* --- workouts --- */
+  if (p === 'workouts' && method === 'POST') {
+    const list = Array.isArray(body.workouts) ? body.workouts.slice(0, 50) : [];
+    const stmt = env.DB.prepare(
+      `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
+       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
+       ON CONFLICT(id) DO UPDATE SET date=excluded.date, title=excluded.title, meso=excluded.meso,
+         week=excluded.week, duration_min=excluded.duration_min, volume_kg=excluded.volume_kg,
+         sets=excluded.sets, payload=excluded.payload`
+    );
+    const batch = list.filter(w => w && w.id && w.date).map(w => stmt.bind(
+      String(w.id).slice(0, 40), me.id, String(w.date).slice(0, 10),
+      (w.title || '').slice(0, 120), (w.meso || '').slice(0, 60),
+      w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
+      JSON.stringify(w.payload || {}).slice(0, 200000), now()
+    ));
+    if (batch.length) await env.DB.batch(batch);
+    return json({ saved: batch.length });
+  }
+
+  if (p === 'feed' && method === 'GET') {
+    const ids = await friendIds(env, me.id);
+    const all = [me.id, ...ids];
+    const ph = all.map((_, i) => '?' + (i + 1)).join(',');
+    const { results } = await env.DB.prepare(
+      `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
+              w.payload, u.handle, u.name,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?${all.length + 1}) AS liked
+       FROM workouts w JOIN users u ON u.id = w.user_id
+       WHERE w.user_id IN (${ph})
+       ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
+    ).bind(...all, me.id).all();
+    return json({
+      feed: (results || []).map(r => ({
+        id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle,
+        date: r.date, title: r.title, meso: r.meso, week: r.week,
+        duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
+        likes: r.likes, liked: !!r.liked,
+        exercises: (() => { try { return (JSON.parse(r.payload).exercises || []).slice(0, 6); } catch { return []; } })(),
+      })),
+    });
+  }
+
+  if (p === 'likes' && (method === 'POST' || method === 'DELETE')) {
+    const wid = String(body.workout_id || '');
+    const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
+    if (!w) return bad('Тренування не знайдено', 404);
+    if (w.user_id !== me.id && !(await areFriends(env, me.id, w.user_id)))
+      return bad('Це тренування тобі не видно', 403);
+    if (method === 'POST')
+      await env.DB.prepare('INSERT OR IGNORE INTO likes (workout_id,user_id,created_at) VALUES (?1,?2,?3)')
+        .bind(wid, me.id, now()).run();
+    else
+      await env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1 AND user_id = ?2').bind(wid, me.id).run();
+    const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM likes WHERE workout_id = ?1').bind(wid).first();
+    return json({ likes: c.n, liked: method === 'POST' });
+  }
+
+  /* --- friends --- */
+  if (p === 'friends' && method === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen
+       FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?1`
+    ).bind(me.id).all();
+    return json({
+      friends: (results || []).map(r => ({
+        handle: r.handle, name: r.name || r.handle, status: r.status,
+        incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
+      })),
+    });
+  }
+
+  if (p === 'friends/request' && method === 'POST') {
+    const h = String(body.handle || '').trim().toLowerCase();
+    if (h === me.handle) return bad('Це ти');
+    const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
+    if (!other) return bad('Такого нікнейма немає', 404);
+    const existing = await env.DB.prepare('SELECT status FROM friends WHERE user_id = ?1 AND friend_id = ?2')
+      .bind(me.id, other.id).first();
+    if (existing) return json({ status: existing.status });
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
+                      VALUES (?1,?2,'pending',?3,?4)`).bind(me.id, other.id, me.id, now()),
+      env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
+                      VALUES (?1,?2,'pending',?3,?4)`).bind(other.id, me.id, me.id, now()),
+    ]);
+    return json({ status: 'pending' });
+  }
+
+  if (p === 'friends/respond' && method === 'POST') {
+    const h = String(body.handle || '').trim().toLowerCase();
+    const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
+    if (!other) return bad('Користувача не знайдено', 404);
+    if (body.accept) {
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
+        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
+      ]);
+      return json({ status: 'accepted' });
+    }
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(me.id, other.id),
+      env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(other.id, me.id),
+    ]);
+    return json({ status: 'none' });
+  }
+
+  if (p === 'friends' && method === 'DELETE') {
+    const h = String(body.handle || '').trim().toLowerCase();
+    const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
+    if (!other) return bad('Користувача не знайдено', 404);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(me.id, other.id),
+      env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(other.id, me.id),
+    ]);
+    return json({ status: 'none' });
+  }
+
+  /* --- messages --- */
+  if (p === 'messages' && method === 'GET') {
+    const h = (url.searchParams.get('with') || '').trim().toLowerCase();
+    if (!h) {
+      const { results } = await env.DB.prepare(
+        `SELECT u.handle, u.name,
+                (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                 ORDER BY m.created_at DESC LIMIT 1) AS last_body,
+                (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                 ORDER BY m.created_at DESC LIMIT 1) AS last_at,
+                (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND m.to_id=?1 AND m.read_at IS NULL) AS unread
+         FROM friends f JOIN users u ON u.id=f.friend_id
+         WHERE f.user_id=?1 AND f.status='accepted'`
+      ).bind(me.id).all();
+      return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+    }
+    const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
+    if (!other) return bad('Користувача не знайдено', 404);
+    if (!(await areFriends(env, me.id, other.id))) return bad('Листування доступне лише друзям', 403);
+    const { results } = await env.DB.prepare(
+      `SELECT id, from_id, body, created_at FROM messages
+       WHERE (from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)
+       ORDER BY created_at DESC LIMIT 100`
+    ).bind(me.id, other.id).all();
+    await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
+      .bind(now(), other.id, me.id).run();
+    return json({
+      with: { handle: other.handle, name: other.name || other.handle },
+      messages: (results || []).reverse().map(m => ({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at })),
+    });
+  }
+
+  if (p === 'messages' && method === 'POST') {
+    const h = String(body.to || '').trim().toLowerCase();
+    const text = String(body.body || '').trim().slice(0, 2000);
+    if (!text) return bad('Порожнє повідомлення');
+    const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
+    if (!other) return bad('Користувача не знайдено', 404);
+    if (!(await areFriends(env, me.id, other.id))) return bad('Писати можна лише друзям', 403);
+    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
+      .bind(uid(), me.id, other.id, text, now()).run();
+    return json({ ok: true });
+  }
+
+  /* --- joint sessions --- */
+  if (p === 'invites' && method === 'GET') {
+    const { results } = await env.DB.prepare(
+      `SELECT i.*, u.handle AS host_handle, u.name AS host_name
+       FROM invites i JOIN users u ON u.id = i.host_id
+       WHERE i.cancelled_at IS NULL AND i.starts_at > ?1
+         AND (i.host_id = ?2 OR EXISTS (SELECT 1 FROM invite_guests g WHERE g.invite_id=i.id AND g.user_id=?2))
+       ORDER BY i.starts_at ASC LIMIT 30`
+    ).bind(now() - 6 * 3600 * 1000, me.id).all();
+    const out = [];
+    for (const i of results || []) {
+      const g = await env.DB.prepare(
+        `SELECT u.handle, u.name, g.status FROM invite_guests g JOIN users u ON u.id=g.user_id
+         WHERE g.invite_id = ?1`
+      ).bind(i.id).all();
+      const mine = (g.results || []).find(x => x.handle === me.handle);
+      out.push({
+        id: i.id, host: i.host_handle, host_name: i.host_name || i.host_handle,
+        is_host: i.host_id === me.id, starts_at: i.starts_at, place: i.place, note: i.note,
+        guests: g.results || [], my_status: i.host_id === me.id ? 'host' : (mine ? mine.status : 'pending'),
+      });
+    }
+    return json({ invites: out });
+  }
+
+  if (p === 'invites' && method === 'POST') {
+    const at = +body.starts_at;
+    if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
+    const handles = (Array.isArray(body.guests) ? body.guests : []).slice(0, 20)
+      .map(h => String(h).trim().toLowerCase());
+    if (!handles.length) return bad('Обери, кого кличеш');
+    const id = uid();
+    const stmts = [env.DB.prepare(
+      'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
+    ).bind(id, me.id, at, (body.place || '').slice(0, 80) || null, (body.note || '').slice(0, 200) || null, now())];
+    for (const h of handles) {
+      const o = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
+      if (!o || !(await areFriends(env, me.id, o.id))) continue;
+      stmts.push(env.DB.prepare(
+        `INSERT OR IGNORE INTO invite_guests (invite_id,user_id,status) VALUES (?1,?2,'pending')`
+      ).bind(id, o.id));
+    }
+    if (stmts.length === 1) return bad('Ніхто з названих не є твоїм другом');
+    await env.DB.batch(stmts);
+    return json({ id });
+  }
+
+  if (p === 'invites/respond' && method === 'POST') {
+    const st = body.status === 'going' ? 'going' : 'declined';
+    await env.DB.prepare(
+      'UPDATE invite_guests SET status=?1, responded_at=?2 WHERE invite_id=?3 AND user_id=?4'
+    ).bind(st, now(), String(body.id || ''), me.id).run();
+    return json({ status: st });
+  }
+
+  if (p === 'invites/cancel' && method === 'POST') {
+    await env.DB.prepare('UPDATE invites SET cancelled_at=?1 WHERE id=?2 AND host_id=?3')
+      .bind(now(), String(body.id || ''), me.id).run();
+    return json({ ok: true });
+  }
+
+  return bad('Невідомий запит', 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+
+    if (url.pathname === '/login' && req.method === 'GET') {
+      const t = url.searchParams.get('t') || '';
+      if (!t) return loginPage(null, null, 'Посилання неповне.');
+      const row = await env.DB.prepare(
+        'SELECT * FROM login_codes WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2'
+      ).bind(await sha256(t), now()).first();
+      if (!row) return loginPage(null, null, 'Посилання вже використане або застаріле.');
+      // The code is shown, never acted on: a scanner's GET leaves the login unused.
+      return loginPage(row.code, t);
+    }
+
+    if (url.pathname === '/api/auth/browser-login' && req.method === 'POST') {
+      const form = await req.formData();
+      const t = String(form.get('t') || ''), code = String(form.get('code') || '');
+      const row = await env.DB.prepare(
+        'SELECT * FROM login_codes WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2'
+      ).bind(await sha256(t), now()).first();
+      if (!row) return loginPage(null, null, 'Посилання вже використане або застаріле.');
+      const r = await consumeCode(env, row.email, code);
+      if (r.error) return loginPage(null, null, r.error);
+      const u = await userForEmail(env, row.email);
+      const token = await createSession(env, u.id);
+      return new Response(null, {
+        status: 303,
+        headers: { location: '/#signed-in', 'set-cookie': `oh_token=${token}; Path=/; Max-Age=${SESSION_TTL / 1000}; HttpOnly; Secure; SameSite=Lax` },
+      });
+    }
+
+    if (url.pathname.startsWith('/api/')) {
+      try { return await api(req, env, url); }
+      catch (e) { console.log('api error', e && e.stack || e); return bad('Внутрішня помилка', 500); }
+    }
+
+    return env.ASSETS.fetch(req);
+  },
+};
+

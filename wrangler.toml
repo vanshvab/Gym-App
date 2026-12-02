@@ -1,0 +1,23 @@
+name = "overhuman"
+main = "worker/index.js"
+compatibility_date = "2026-09-01"
+
+# The Worker serves /api/* and /login; everything else is the static app.
+[assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "overhuman"
+database_id = "PASTE_DATABASE_ID_HERE"
+
+[vars]
+# Sender address. The resend.dev sandbox only delivers to the Resend account
+# owner's own inbox — swap this for an address on a verified domain before
+# anyone else signs up.
+MAIL_FROM = "OVERHUMAN <onboarding@resend.dev>"
+
+# RESEND_API_KEY is a secret, never a var:
+#   npx wrangler secret put RESEND_API_KEY
