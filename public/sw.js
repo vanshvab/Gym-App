@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v3';
+const CACHE = 'overhuman-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png',
   './js/core/dates.js',
   './js/core/store.js',
@@ -29,7 +29,21 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/ui/screen-progress.js',
   './js/ui/screen-profile.js',
   './js/ui/demo.js',
-  './js/app.js'];
+  './js/app.js',
+  './fonts/inter-cyrillic-400.woff2',
+  './fonts/inter-cyrillic-500.woff2',
+  './fonts/inter-cyrillic-600.woff2',
+  './fonts/inter-cyrillic-700.woff2',
+  './fonts/inter-latin-400.woff2',
+  './fonts/inter-latin-500.woff2',
+  './fonts/inter-latin-600.woff2',
+  './fonts/inter-latin-700.woff2',
+  './fonts/jost-cyrillic-300.woff2',
+  './fonts/jost-cyrillic-400.woff2',
+  './fonts/jost-cyrillic-500.woff2',
+  './fonts/jost-latin-300.woff2',
+  './fonts/jost-latin-400.woff2',
+  './fonts/jost-latin-500.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
