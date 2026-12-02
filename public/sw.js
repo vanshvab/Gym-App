@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v1';
+const CACHE = 'overhuman-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Open Food Facts and fonts go straight to the network, never cached here.
   if (url.origin !== self.location.origin) return;
+  // Neither does anything that depends on who is signed in.
+  if (url.pathname.startsWith('/api/') || url.pathname === '/login') return;
 
   e.respondWith(
     fetch(req)

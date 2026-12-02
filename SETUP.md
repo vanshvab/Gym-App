@@ -35,6 +35,9 @@ deploy command `npx wrangler deploy`.
 npx wrangler secret put RESEND_API_KEY
 ```
 
+Ключ для цього проєкту вже створений у Resend під назвою `OVERHUMAN`
+(права лише на відправку). Якщо загубиться — створи новий там же, старий відклич.
+
 Поки ключ не заданий, код входу не надсилається, а пишеться в лог Worker'а
 (`npx wrangler tail`) — цього досить, щоб розробляти.
 
