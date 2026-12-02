@@ -1,6 +1,7 @@
 {
-  "name": "Mesocycle",
-  "short_name": "Mesocycle",
+  "name": "OVERHUMAN",
+  "short_name": "OVERHUMAN",
+  "description": "Built, not born — RP hypertrophy and nutrition tracker",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f1319",

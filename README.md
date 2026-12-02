@@ -1,4 +1,6 @@
-# Mesocycle
+# OVERHUMAN
+
+> Built, not born
 
 Гіпертрофійний трекер за системою RP (Renaissance Periodization) + трекер харчування.
 Один файл, без бекенду, працює офлайн як PWA на iPhone.

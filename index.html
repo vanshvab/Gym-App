@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mesocycle</title>
+<title>OVERHUMAN</title>
 <meta name="theme-color" content="#0f1319">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mesocycle">
+<meta name="apple-mobile-web-app-title" content="OVERHUMAN">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -225,6 +225,8 @@ nav.tabbar button[aria-current="page"]{color:var(--accent)}
 
 .empty{text-align:center;padding:30px 16px;color:var(--fg-2)}
 .empty b{display:block;font-family:var(--font-display);font-size:19px;color:var(--fg);margin-bottom:5px}
+.wordmark{font-family:var(--font-display);font-weight:700;font-size:34px;letter-spacing:.14em;color:var(--fg);line-height:1}
+.tagline{font-family:var(--font-display);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-top:7px}
 
 .coach{border-left:3px solid var(--line);padding:2px 0 2px 12px}
 .coach.ok{border-color:var(--ok)} .coach.warn{border-color:var(--warn)}
@@ -239,7 +241,7 @@ nav.tabbar button[aria-current="page"]{color:var(--accent)}
 <body>
 <header class="appbar">
   <div class="grow">
-    <h1 id="barTitle">Mesocycle</h1>
+    <h1 id="barTitle">OVERHUMAN</h1>
     <div class="sub" id="barSub">—</div>
   </div>
   <div class="right">
@@ -254,7 +256,7 @@ nav.tabbar button[aria-current="page"]{color:var(--accent)}
 /* ============================================================
    Mesocycle — core: storage, catalog, RP engine, analytics
    ============================================================ */
-const KEY='meso.v1';
+const KEY='overhuman.v1';
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const iso=d=>new Date(d).toISOString().slice(0,10);
 const today=()=>iso(new Date());
@@ -355,7 +357,11 @@ function blank(){return{
   friends:[]
 }}
 let ST=blank();
-function load(){try{const r=localStorage.getItem(KEY);if(r)ST=Object.assign(blank(),JSON.parse(r))}catch(e){}}
+function load(){try{
+  let r=localStorage.getItem(KEY);
+  if(!r){const old=localStorage.getItem('meso.v1');if(old){r=old;localStorage.setItem(KEY,old)}}
+  if(r)ST=Object.assign(blank(),JSON.parse(r));
+}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast('Не вдалось зберегти — пам’ять браузера заповнена')}}
 
 const allEx=()=>CAT.concat(ST.customEx);
@@ -747,7 +753,9 @@ function draftBanner(){
     '<button class="btn primary sm" onclick="go(\'log\')">Продовжити</button></div></div>';
 }
 function viewTrainBody(m){
-  if(!m)return'<div class="empty"><b>Мезоцикл не створено</b>'+
+  if(!m)return'<div class="empty"><div class="wordmark">OVERHUMAN</div>'+
+    '<div class="tagline">Built, not born</div>'+
+    '<b style="margin-top:26px">Мезоцикл не створено</b>'+
     '<p class="sm">Без нього не рахується ні прогресія сетів, ні делоад. Створи перший — 4 тижні накопичення + делоад.</p>'+
     '<button class="btn primary" style="margin-top:14px" onclick="go(\'mesoNew\')">Створити мезоцикл</button>'+
     '<div style="margin-top:10px"><button class="btn ghost sm" onclick="seedDemo()">Заповнити демо-даними</button></div></div>';
@@ -1641,7 +1649,7 @@ function rmFriend(i){ST.friends.splice(i,1);save();render()}
 function exportData(){
   const blob=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='mesocycle-'+today()+'.json';
+  a.href=URL.createObjectURL(blob);a.download='overhuman-'+today()+'.json';
   document.body.appendChild(a);a.click();a.remove();
   toast('Файл збережено');
 }
@@ -1705,7 +1713,7 @@ function seedDemo(){
 function render(){
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const m=ST.mesos.find(x=>x.active);
-  let title='Mesocycle',sub='—';
+  let title='OVERHUMAN',sub='—';
   if(m){const w=m.viewWeek||mesoWeek(m);sub=m.name+' · '+(isDeload(m,w)?'ДЕЛОАД':'Тиждень '+w+'/'+m.weeks)+' · RIR '+rirFor(m,w)}
   else sub='Мезоцикл не створено';
   if(cur&&cur.screen==='log'){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
