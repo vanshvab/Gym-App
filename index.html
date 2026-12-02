@@ -863,13 +863,13 @@ function viewLog(){
        '<button class="pill" onclick="editRest('+ei+')">Відпочинок: '+fmtDur(en.rest)+'</button>'+
        '<button class="pill" onclick="editNote('+ei+')">'+(en.note?'Нотатка':'+ Нотатка')+'</button></div>';
     if(en.note)h+='<p class="tiny muted" style="margin:8px 0 0">'+esc(en.note)+'</p>';
-    if(en.hint)h+='<p class="tiny" style="margin:6px 0 0;color:var(--accent)">'+esc(en.hint)+'</p>';
+    if(en.hint)h+='<p class="tiny" style="margin:6px 0 0;color:var(--signal)">'+esc(en.hint)+'</p>';
 
     h+='<div class="sets" style="margin-top:10px"><div class="sethead"><span>#</span><span>Вага</span><span>Повт.</span><span>RIR</span><span></span></div>';
     en.sets.forEach((s,si)=>{
       const pv=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si].w+'×'+prev.entry.sets[si].reps:'';
       h+='<div class="setrow '+(s.done?'done':'')+'">'+
-        '<button class="n" onclick="toggleWarm('+ei+','+si+')" title="Розминковий">'+(s.warm?'<span style="color:var(--accent)">W</span>':(si+1-en.sets.slice(0,si).filter(x=>x.warm).length))+'</button>'+
+        '<button class="n" onclick="toggleWarm('+ei+','+si+')" title="Розминковий">'+(s.warm?'<span style="color:var(--signal)">W</span>':(si+1-en.sets.slice(0,si).filter(x=>x.warm).length))+'</button>'+
         '<input type="number" inputmode="decimal" step="0.5" value="'+(s.w===''?'':s.w)+'" placeholder="'+(pv?pv.split('×')[0]:'кг')+'" onchange="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" value="'+(s.reps===''?'':s.reps)+'" placeholder="'+(pv?pv.split('×')[1]:'повт')+'" onchange="setVal('+ei+','+si+',\'reps\',this.value)">'+
         '<button class="fbtn" aria-pressed="'+(!!s.fail)+'" onclick="toggleFail('+ei+','+si+')">'+(s.fail?'ДО ВІДМ.':(s.rir===''?'RIR':s.rir))+'</button>'+
@@ -1132,7 +1132,7 @@ function viewEx(p){
   return h;
 }
 function prRow(l,v,d){
-  return'<div class="lrow"><span class="grow sm">'+l+'</span><div style="text-align:right"><b class="num sm" style="color:var(--accent)">'+v+'</b>'+
+  return'<div class="lrow"><span class="grow sm">'+l+'</span><div style="text-align:right"><b class="num sm" style="color:var(--signal)">'+v+'</b>'+
     (d?'<div class="tiny dim">'+fmtD(d)+'</div>':'')+'</div></div>';
 }
 
@@ -1566,7 +1566,7 @@ function viewMe(){
   if(bwp.length>1)h+='<div class="chartbox" style="margin-top:12px">'+
     lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'})+'</div>';
   const bt=bwTrend(14);
-  if(bt)h+='<p class="tiny muted" style="margin:8px 0 0">За 2 тижні: <b class="num" style="color:'+(bt.delta<0?'var(--cool)':'var(--accent)')+'">'+
+  if(bt)h+='<p class="tiny muted" style="margin:8px 0 0">За 2 тижні: <b class="num" style="color:'+(bt.delta<0?'var(--cool)':'var(--signal)')+'">'+
     (bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+(bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>';
   h+='</div>';
 
