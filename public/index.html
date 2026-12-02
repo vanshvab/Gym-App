@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OVERHUMAN</title>
-<meta name="theme-color" content="#06080C">
+<meta name="theme-color" content="#0B0B0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OVERHUMAN">
@@ -12,39 +12,39 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* OVERHUMAN — minimal, futurist, sporting.
-   Achromatic ground with light itself as the accent; colour is reserved for
-   what the data means (landmarks, states), never for decoration.
-   Display: Archivo at expanded width. Data and UI: Inter, tabular. */
+/* OVERHUMAN — premium, restrained, warm. Matte black ground, espresso
+   surfaces, copper as the single accent, sand for type. Colour carries
+   meaning only where data demands it. Display: Jost, wide and tracked out.
+   Data and UI: Inter, tabular. */
 :root{
-  --bg:#06080C; --bg-2:#0C1016; --bg-3:#151B24; --line:#1F2835;
-  --fg:#F2F6FB; --fg-2:#8694A8; --fg-3:#515C6B;
-  --accent:#FFFFFF; --accent-ink:#06080C;
-  --signal:#9FC4FF;
-  --ok:#5BD6A4; --warn:#E8B059; --bad:#FF5368; --cool:#7FA8FF;
-  --font-display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --bg:#0B0B0B; --bg-2:#141010; --bg-3:#201612; --line:#3A241A;
+  --fg:#D8C7B3; --fg-2:#9A8773; --fg-3:#6B5A4A;
+  --accent:#B8734E; --accent-ink:#0B0B0B;
+  --signal:#D8C7B3;
+  --ok:#8FA978; --warn:#D9A05B; --bad:#C1554A; --cool:#A88C6E;
+  --font-display:'Jost','Helvetica Neue',Arial,sans-serif;
   --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --r:10px; --tab-h:62px;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F7F8FA; --bg-2:#FFFFFF; --bg-3:#EDF0F4; --line:#DCE1E8;
-    --fg:#080B10; --fg-2:#5A6676; --fg-3:#8894A4;
-    --accent:#080B10; --accent-ink:#FFFFFF;
-    --signal:#3F6DC4;
-    --ok:#1E9E6A; --warn:#B57415; --bad:#D32340; --cool:#3F6DC4;
+    --bg:#F5EFE7; --bg-2:#FFFDFA; --bg-3:#EBE2D6; --line:#D6C7B5;
+    --fg:#2A1A12; --fg-2:#6B5A4A; --fg-3:#9A8773;
+    --accent:#9A5530; --accent-ink:#FFFDFA;
+    --signal:#6B4A2E;
+    --ok:#4F7A3A; --warn:#A3711F; --bad:#A33A2E; --cool:#7A6349;
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#F7F8FA; --bg-2:#FFFFFF; --bg-3:#EDF0F4; --line:#DCE1E8;
-  --fg:#080B10; --fg-2:#5A6676; --fg-3:#8894A4;
-  --accent:#080B10; --accent-ink:#FFFFFF;
-  --signal:#3F6DC4;
-  --ok:#1E9E6A; --warn:#B57415; --bad:#D32340; --cool:#3F6DC4;
+  --bg:#F5EFE7; --bg-2:#FFFDFA; --bg-3:#EBE2D6; --line:#D6C7B5;
+  --fg:#2A1A12; --fg-2:#6B5A4A; --fg-3:#9A8773;
+  --accent:#9A5530; --accent-ink:#FFFDFA;
+  --signal:#6B4A2E;
+  --ok:#4F7A3A; --warn:#A3711F; --bad:#A33A2E; --cool:#7A6349;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -55,8 +55,8 @@ body{
   -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent;
   padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
 }
-h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:700;line-height:1.04;
-  font-stretch:112%;text-wrap:balance}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:500;line-height:1.08;
+  letter-spacing:.02em;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--signal);outline-offset:2px}
@@ -72,7 +72,7 @@ button{background:none;border:0;cursor:pointer}
   display:flex; align-items:center; gap:12px;
 }
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
-.appbar h1{font-size:19px;font-weight:800;font-stretch:125%;letter-spacing:.14em}
+.appbar h1{font-size:17px;font-weight:400;letter-spacing:.3em}
 .appbar .sub{font-size:10px;color:var(--fg-2);letter-spacing:.14em;text-transform:uppercase;margin-top:5px;font-weight:500}
 .appbar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .iconbtn{width:34px;height:34px;border-radius:8px;background:var(--bg-3);display:grid;place-items:center;font-size:15px;color:var(--fg-2)}
@@ -94,7 +94,7 @@ main{
 
 .card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .card.flat{background:transparent;border-style:dashed}
-.sectitle{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.2em;
+.sectitle{font-family:var(--font-display);font-size:10px;font-weight:500;letter-spacing:.24em;
   text-transform:uppercase;color:var(--fg-3);margin-bottom:10px}
 
 .btn{
@@ -103,7 +103,7 @@ main{
   font-weight:600;font-size:14px;border:1px solid var(--line);
 }
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;
-  font-family:var(--font-display);font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px;font-stretch:110%}
+  font-family:var(--font-display);font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px;}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--bad)}
 .btn.block{width:100%}
@@ -129,8 +129,8 @@ label.field>span{display:block;font-size:10px;letter-spacing:.14em;text-transfor
 .pill.acc{background:var(--accent);color:var(--accent-ink)}
 
 .readout{display:flex;align-items:baseline;gap:7px}
-.readout b{font-family:var(--font-display);font-size:40px;font-weight:800;font-stretch:118%;
-  font-variant-numeric:tabular-nums;line-height:.92;letter-spacing:-.01em}
+.readout b{font-family:var(--font-display);font-size:38px;font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:.01em}
 .readout span{font-size:10px;color:var(--fg-2);text-transform:uppercase;letter-spacing:.14em;font-weight:600}
 
 /* week strip — the mesocycle spine */
@@ -139,7 +139,7 @@ label.field>span{display:block;font-size:10px;letter-spacing:.14em;text-transfor
   flex:0 0 auto;scroll-snap-align:start;min-width:62px;padding:10px 7px;border-radius:8px;
   background:var(--bg-2);border:1px solid var(--line);text-align:center;
 }
-.weeks button b{display:block;font-family:var(--font-display);font-size:16px;font-weight:800;font-stretch:118%;letter-spacing:.06em}
+.weeks button b{display:block;font-family:var(--font-display);font-size:16px;font-weight:800;letter-spacing:.06em}
 .weeks button i{display:block;font-style:normal;font-size:9px;color:var(--fg-3);letter-spacing:.1em;margin-top:3px;font-weight:600}
 .weeks button[aria-current="true"]{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
 .weeks button[aria-current="true"] i{color:var(--accent-ink);opacity:.65}
@@ -149,7 +149,7 @@ label.field>span{display:block;font-size:10px;letter-spacing:.14em;text-transfor
 /* day list */
 .daycard{display:flex;align-items:center;gap:14px;background:var(--bg-2);border:1px solid var(--line);
   border-radius:var(--r);padding:15px 16px;width:100%;text-align:left}
-.daycard .idx{font-family:var(--font-display);font-size:17px;font-weight:800;font-stretch:118%;color:var(--fg-3);min-width:30px;letter-spacing:.04em}
+.daycard .idx{font-family:var(--font-display);font-size:17px;font-weight:800;color:var(--fg-3);min-width:30px;letter-spacing:.04em}
 .daycard .nm{font-weight:600}
 .daycard.done{border-left:2px solid var(--ok)}
 .daycard.today{border-color:var(--accent)}
@@ -171,7 +171,7 @@ label.field>span{display:block;font-size:10px;letter-spacing:.14em;text-transfor
   font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--fg-3)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
 .setrow .ck{width:36px;height:40px;border-radius:8px;background:var(--bg-3);border:1px solid var(--line);display:grid;place-items:center;color:var(--fg-3)}
-.setrow.done .ck{background:var(--ok);color:#04150D;border-color:transparent}
+.setrow.done .ck{background:var(--ok);color:#0B0B0B;border-color:transparent}
 
 /* volume bars */
 .vbar{display:grid;grid-template-columns:96px 1fr 50px;gap:10px;align-items:center;font-size:13px}
@@ -197,9 +197,9 @@ nav.tabbar{
   display:grid;grid-template-columns:repeat(5,1fr);
 }
 nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  color:var(--fg-3);font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-family:var(--font-display)}
+  color:var(--fg-3);font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;font-family:var(--font-display)}
 nav.tabbar button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-nav.tabbar button[aria-current="page"]{color:var(--fg)}
+nav.tabbar button[aria-current="page"]{color:var(--accent)}
 
 /* sheet */
 .scrim{position:fixed;inset:0;z-index:40;background:#000b;display:grid;align-items:end}
@@ -213,7 +213,7 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
   padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
 }
 .grab{width:34px;height:3px;border-radius:2px;background:var(--line);margin:0 auto 14px}
-.sheet h3{font-size:18px;font-weight:800;font-stretch:112%;margin-bottom:10px}
+.sheet h3{font-size:18px;font-weight:800;margin-bottom:10px}
 
 /* list rows */
 .lrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -231,7 +231,7 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .resttimer{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 14px);z-index:35;
   background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:10px 18px;
-  font-family:var(--font-display);font-size:19px;font-weight:800;font-stretch:112%;
+  font-family:var(--font-display);font-size:19px;font-weight:800;
   font-variant-numeric:tabular-nums;box-shadow:0 8px 30px #000a;display:flex;align-items:center;gap:12px}
 .resttimer button{color:var(--accent-ink);font-weight:700;font-size:12px;opacity:.65;letter-spacing:.06em}
 
@@ -241,11 +241,12 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
   padding:11px 17px;font-size:13px;box-shadow:0 10px 32px #000a}
 
 .empty{text-align:center;padding:38px 16px;color:var(--fg-2)}
-.empty b{display:block;font-family:var(--font-display);font-size:19px;font-weight:800;font-stretch:112%;color:var(--fg);margin-bottom:6px}
-.wordmark{font-family:var(--font-display);font-weight:900;font-size:33px;font-stretch:125%;
-  letter-spacing:.1em;color:var(--fg);line-height:1}
-.tagline{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.3em;
-  text-transform:uppercase;color:var(--signal);margin-top:11px}
+.empty b{display:block;font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--fg);margin-bottom:6px}
+.monogram{width:88px;height:88px;border-radius:21px;display:block;margin:0 auto 22px;box-shadow:0 10px 34px #0009}
+.wordmark{font-family:var(--font-display);font-weight:300;font-size:30px;
+  letter-spacing:.3em;text-indent:.3em;color:var(--fg);line-height:1}
+.tagline{font-family:var(--font-display);font-size:11px;font-weight:400;letter-spacing:.26em;
+  text-indent:.26em;text-transform:uppercase;color:var(--accent);margin-top:14px}
 .philosophy{font-size:12px;color:var(--fg-3);margin-top:7px;letter-spacing:.02em}
 
 .coach{border-left:2px solid var(--line);padding:2px 0 2px 13px}
@@ -287,7 +288,7 @@ const avg=a=>a.length?sum(a)/a.length:0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function weekStart(s){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
-function fmtD(s){return new Date(s+'T00:00:00').toLocaleDateString('uk-UA',{day:'2-digit',month:'short'})}
+function fmtD(s){return new Date(s+'T00:00:00').toLocaleDateString(LOC(),{day:'2-digit',month:'short'})}
 function fmtDur(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
 
 /* ---------- RP volume landmarks (weekly sets per muscle) ---------- */
@@ -492,7 +493,7 @@ function monthHistory(n){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
     const a=iso(d),b=iso(new Date(d.getFullYear(),d.getMonth()+1,1));
     const ss=ST.sessions.filter(s=>s.date>=a&&s.date<b);
-    out.push({label:d.toLocaleDateString('uk-UA',{month:'short'}),a,n:ss.length,
+    out.push({label:d.toLocaleDateString(LOC(),{month:'short'}),a,n:ss.length,
       ton:sum(ss.map(s=>sum(s.entries.map(volOf)))),
       sets:sum(ss.map(s=>sum(s.entries.map(e=>(e.sets||[]).filter(x=>x.done).length))))});
   }
@@ -684,7 +685,7 @@ function go(screen,params){NAV.push({screen,params:params||{}});render()}
 function back(){if(NAV.length){NAV.pop();render()}}
 function setTab(t){TAB=t;NAV=[];render();window.scrollTo(0,0)}
 function toast(msg){
-  const el=document.createElement('div');el.className='toast';el.textContent=msg;
+  const el=document.createElement('div');el.className='toast';el.textContent=tr(msg);
   document.body.appendChild(el);setTimeout(()=>el.remove(),2600);
 }
 function sheet(html){SHEET=html;renderSheet()}
@@ -693,7 +694,7 @@ function renderSheet(){
   let s=$('#scrim'); if(s)s.remove();
   if(!SHEET)return;
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
-  d.innerHTML='<div class="sheet"><div class="grab"></div>'+SHEET+'</div>';
+  d.innerHTML='<div class="sheet"><div class="grab"></div>'+tr(SHEET)+'</div>';
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
 }
@@ -756,7 +757,7 @@ function renderTabs(){
   const t=[['train','Тренування'],['food','Їжа'],['crew','Разом'],['prog','Прогрес'],['me','Профіль']];
   $('#tabbar').innerHTML=t.map(([k,l])=>
     '<button onclick="setTab(\''+k+'\')" '+(TAB===k?'aria-current="page"':'')+'>'+
-    '<svg viewBox="0 0 24 24">'+ICONS[k]+'</svg>'+l+'</button>').join('');
+    '<svg viewBox="0 0 24 24">'+ICONS[k]+'</svg>'+tr(l)+'</button>').join('');
 }
 
 /* ============================================================
@@ -774,7 +775,8 @@ function draftBanner(){
     '<button class="btn primary sm" onclick="go(\'log\')">Продовжити</button></div></div>';
 }
 function viewTrainBody(m){
-  if(!m)return'<div class="empty"><div class="wordmark">OVERHUMAN</div>'+
+  if(!m)return'<div class="empty"><img class="monogram" src="icon.png" alt="OVERHUMAN" width="88" height="88">'+
+    '<div class="wordmark">OVERHUMAN</div>'+
     '<div class="tagline">Built, not born</div>'+
     '<div class="philosophy">Human is just the beginning.</div>'+
     '<b style="margin-top:26px">Мезоцикл не створено</b>'+
@@ -1431,7 +1433,7 @@ function renderFeed(d){
       (w.mine?' <span class="pill">ти</span>':'')+
       '<div class="tiny dim">@'+esc(w.handle)+' · '+fmtD(w.date)+'</div></div>'+
       (w.meso?'<span class="pill cool">'+esc(w.meso)+(w.week?' W'+w.week:'')+'</span>':'')+'</div>'+
-      '<div style="font-family:var(--font-display);font-weight:800;font-stretch:112%;font-size:17px;margin-top:10px">'+esc(w.title||'Тренування')+'</div>'+
+      '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:10px">'+esc(w.title||'Тренування')+'</div>'+
       '<div class="row tiny muted" style="gap:18px;margin-top:8px">'+
       '<span>Час <b class="num">'+(w.duration_min||0)+' хв</b></span>'+
       '<span>Обʼєм <b class="num">'+Math.round(w.volume_kg||0)+' кг</b></span>'+
@@ -1553,12 +1555,12 @@ function renderInvites(d){
   h+='<div style="height:16px"></div>';
   inv.forEach(i=>{
     const dt=new Date(i.starts_at);
-    const when=dt.toLocaleDateString('uk-UA',{weekday:'short',day:'2-digit',month:'short'})+
-      ' · '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+    const when=dt.toLocaleDateString(LOC(),{weekday:'short',day:'2-digit',month:'short'})+
+      ' · '+dt.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
     const going=i.guests.filter(g=>g.status==='going');
     h+='<div class="card" style="margin-bottom:12px">'+
       '<div class="spread"><div><div class="tiny dim">'+(i.is_host?'Ти кличеш':'Кличе @'+esc(i.host))+'</div>'+
-      '<div style="font-family:var(--font-display);font-weight:800;font-stretch:112%;font-size:17px;margin-top:4px">'+esc(when)+'</div></div>'+
+      '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:4px">'+esc(when)+'</div></div>'+
       (i.my_status==='going'?'<span class="pill ok">йду</span>':
        i.my_status==='declined'?'<span class="pill bad">не йду</span>':
        i.is_host?'<span class="pill cool">host</span>':'<span class="pill warn">чекає</span>')+'</div>'+
@@ -1633,6 +1635,27 @@ function accountCard(){
     '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Синхронізовано\');render()})">Синхронізувати</button>'+
     '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';
 }
+</script>
+
+<script>
+/* i18n: the UI is authored in Ukrainian; English is applied to rendered output. */
+const DICT={"сетів до відмови. На накопичувальних тижнях відмова доречна на 1 останньому сеті вправи, не більше. Інакше втома ріже об’єм раніше, ніж приходить адаптація.": "sets taken to failure. During accumulation weeks failure belongs on the last set of an exercise, no more. Otherwise fatigue cuts volume before adaptation arrives.", "3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.": "3+ sessions with no e1RM growth. The cause is usually one of three: accumulated fatigue, too few calories, or form drifting. Check in that order.", "% сетів нижче цільового RIR тижня. Тиждень 1–2 має відчуватись майже легко — запас потрібен, щоб було куди рости.": "% of sets below the week's target RIR. Weeks 1–2 should feel almost easy — the reserve is what leaves room to grow.", ". Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.": ". Fine if the week isn't over. If it is, those groups got maintenance at best, not growth.", "Для гіпертрофії кожна група має отримувати стимул 2 рази на тиждень. На такій частоті це важко зібрати.": "For hypertrophy every group needs stimulus twice a week. At this frequency that is hard to fit.", "Сети по тижнях. Міняй вручну — або лишай, і вони самі підлаштуються з твого фідбеку після тренувань.": "Sets by week. Change them by hand — or leave them, and they adjust themselves from your feedback after sessions.", "Без нього не рахується ні прогресія сетів, ні делоад. Створи перший — 4 тижні накопичення + делоад.": "Without one neither set progression nor the deload is counted. Create the first — 4 accumulation weeks + deload.", "Вправи в суперсеті йдуть підряд без відпочинку. Таймер стартує тільки після останньої в групі.": "Exercises in a superset run back to back with no rest. The timer starts only after the last one in the group.", "Без мезоциклу прогресія сетів і делоад не рахуються. Створи його на вкладці Тренування.": "Without a mesocycle, set progression and the deload are not counted. Create one on the Training tab.", "Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.": "Camera unavailable. Open the page over https and allow access, or enter the code by hand.", "Половина сетів, ~68% робочої ваги, RIR 4–5. Делоад — частина програми, не пауза в ній.": "Half the sets, ~68% of working weight, RIR 4–5. The deload is part of the programme, not a pause in it.", "За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм.": "It is how friends find you. There is no people search in the app — only an exact handle.", "Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».": "Your workouts and your friends' will appear here. Add someone on the Friends tab.", "кг. На сушці ціль — 0.3–0.7% ваги за тиждень. Калорії треба різати, не тренування.": "kg. On a cut the target is 0.3–0.7% of bodyweight a week. Cut calories, not training.", "тижнів автоматично додається тиждень делоаду: половина сетів, ~68% ваги, RIR 4–5.": "weeks a deload week is added automatically: half the sets, ~68% of the weight, RIR 4–5.", "Від цього залежить, скільки сетів буде наступного тижня. Це замінює оцінку 0–10.": "This decides how many sets you get next week. It replaces the 0–10 rating.", "Проведи 2–3 тренування — аналіз почне працювати на твоїх цифрах, а не на теорії.": "Do 2–3 sessions — the analysis starts working on your numbers, not on theory.", "Делоад — частина програми. Вага ~68% від робочої, половина сетів, RIR 4–5.": "The deload is part of the programme. Weight ~68% of working, half the sets, RIR 4–5.", "Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.": "All data lives in this browser only. Export it before changing phones.", ". Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.": ". That is no longer stimulus, it is recovery debt. Cut 2–4 sets or run a deload.", "Open Food Facts недоступна. Перевір інтернет, або додай продукт вручну.": "Open Food Facts is unreachable. Check your connection, or add the food by hand.", "Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.": "Scan a barcode, search the Open Food Facts database, or add your own food.", "Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки,": "Training is logged without one. An account is for friends, the feed,", "Пароля немає. Надішлемо код на пошту — лист сам нікого не впускає,": "There is no password. We will email a code — the message itself lets nobody in,", "кг/тиждень. Нижче −0.8 кг/тиждень починає йти м’яз. Додай калорій.": "kg/week. Below −0.8 kg/week muscle starts going. Add calories.", "Буде стерто всі тренування, їжу й налаштування. Дію не відмінити.": "Every workout, food entry and setting will be erased. This cannot be undone.", "Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.": "Nothing found. Try another name or add your own food.", "кг/тиждень — більша частина приросту піде в жир. Зріж надлишок.": "kg/week — most of that gain goes to fat. Cut the surplus.", "Признач час, місце — і поклич друзів. Кожен відповідає окремо.": "Set a time and a place, then call your friends. Each one answers separately.", "Риски: MEV · MAV · MRV. Допоміжні мʼязи рахуються як пів сету.": "Marks: MEV · MAV · MRV. Secondary muscles count as half a set.", "Історія тренувань залишиться, але вправа зникне зі списку.": "The training history stays, but the exercise leaves the list.", ". Далі делоад — не продовжуй накопичення «бо йде добре».": ". Deload next — do not extend accumulation because it is going well.", "Вибери файл резервної копії. Поточні дані буде замінено.": "Pick a backup file. Current data will be replaced.", "кг. Для набору треба +0.2–0.4 кг/тиждень. Додай калорій.": "kg. A gain needs +0.2–0.4 kg/week. Add calories.", "відкриється сторінка з шістьма цифрами. Введи їх тут.": "a page with six digits opens. Enter them here.", "Скільки повторів лишалось у запасі. 0 = до відмови.": "How many reps were left in reserve. 0 = to failure.", "у ньому лише кнопка, що відкриє сторінку з кодом.": "it holds only a button that opens a page with the code.", "Не вдалось зберегти — пам’ять браузера заповнена": "Could not save — browser storage is full", "Передай нікнейм другові — інакше тебе не знайти.": "Give your handle to a friend — otherwise you cannot be found.", "Такого коду немає в базі. Додай продукт вручну.": "That code is not in the database. Add the food by hand.", "Додай ще одну вправу, щоб було що обʼєднувати.": "Add one more exercise so there is something to pair with.", "Оновлення встановлено — перезапусти застосунок": "Update installed — restart the app", "Акаунт додає друзів, стрічку й синхронізацію.": "An account adds friends, the feed and sync.", "г. Внеси вагу в профіль для розрахунку на кг.": "g. Enter your weight in the profile for a per-kg figure.", "% сетів до відмови за 28 днів. Так і тримай.": "% of sets to failure over 28 days. Keep it there.", "Збережені тренування залишаться в історії.": "Saved workouts stay in the history.", "Тренування зберігаються на цьому пристрої.": "Workouts are stored on this device.", "Запрошені побачать, що його більше немає.": "Guests will see that it is gone.", "Сканер не завантажився. Введи код вручну.": "Scanner failed to load. Enter the code by hand.", "Списку людей і пошуку в застосунку немає.": "There is no people list or search in the app.", ". Відкрий його, натисни «Показати код» —": ". Open it, tap “Show code” —", "Запис зникне з історії та зі статистики.": "The record leaves the history and the statistics.", "Цільовий м’яз — 1 сет, допоміжний — 0.5.": "Target muscle — 1 set, secondary — 0.5.", "Сканер не запустився. Введи код вручну.": "Scanner did not start. Enter the code by hand.", "Немає звʼязку з базою Open Food Facts.": "No connection to Open Food Facts.", "г на кг ваги. Орієнтир 1.6–2.2 г/кг.": "g per kg of bodyweight. Aim for 1.6–2.2 g/kg.", "Спочатку заверши поточне тренування": "Finish the current workout first", "Делоад: ~68% від робочої, RIR 4–5": "Deload: ~68% of working weight, RIR 4–5", "Обʼєм 1-го тижня проти орієнтирів": "Week 1 volume against the landmarks", "повідомлень і спільних тренувань.": "messages and joint sessions.", "Відпочинок за замовчуванням, сек": "Default rest, seconds", "Напр.: стеля RPE 8, не чіпати PR": "e.g. RPE ceiling 8, do not touch the PR", "Останній накопичувальний тиждень": "Last accumulation week", "У цілі — та сама вага, +1 повтор": "On target — same weight, +1 rep", "Крепатура перед цим тренуванням": "Soreness before this session", "Усі внесені сети буде втрачено.": "Every set entered will be lost.", "Нещодавніх продуктів ще немає.": "No recent foods yet.", "кг/тиждень за останні 2 тижні.": "kg/week over the last 2 weeks.", ") — тримай вагу, додай повтор": ") — hold the weight, add a rep", "Напр.: Neck Harness Extension": "e.g. Neck Harness Extension", "Працюєш важче за цільовий RIR": "Working harder than the target RIR", "Усі тренування синхронізовані": "All workouts synced", "Запланований обʼєм · тиждень": "Planned volume · week", "Не синхронізовано тренувань:": "Workouts not synced:", "Потрібно щонайменше 2 записи": "At least 2 records needed", "Пошук у базі Open Food Facts": "Search Open Food Facts", "Рекорд на кількість повторів": "Record by rep count", "· останній, далі відпочинок": "· last one, rest follows", "Допоміжний (не обовʼязково)": "Secondary (optional)", "RIR — на 2+ вище цілі, +5%": "RIR — 2+ above target, +5%", "Активного тренування немає": "No active workout", "Додай когось за нікнеймом.": "Add someone by handle.", "Забагато сетів до відмови:": "Too many sets to failure:", "Наведи камеру на штрихкод.": "Point the camera at a barcode.", "Жодного сету не відмічено": "No set marked", "Найбільший обʼєм за сесію": "Best session volume", "Немає активного мезоциклу": "No active mesocycle", "Немає звʼязку з сервером.": "No connection to the server.", "Сети до відмови · 28 днів": "Sets to failure · 28 days", "Ще немає виконаних сетів.": "No completed sets yet.", "повтори на робочих сетах.": "reps on working sets.", "Додай хоча б одну вправу": "Add at least one exercise", "Незавершене тренування ·": "Unfinished workout ·", "Поки ніхто не підтвердив": "Nobody has confirmed yet", "Було важче за ціль (RIR": "Harder than target (RIR", "Експорт резервної копії": "Export backup", "Покликати на тренування": "Call to a session", "RIR — вище цілі, +2.5%": "RIR — above target, +2.5%", "· далі одразу наступна": "· next one follows immediately", "Введи цифри з упаковки": "Enter the digits from the pack", "Нема з ким листуватись": "Nobody to message", "Акаунт не підключений": "No account connected", "Додати в наявну групу": "Add to an existing group", "Заповнити демо-даними": "Fill with demo data", "Минулого разу залишив": "Last time you left", "Немає звʼязку з базою": "No connection to the database", "Нижче MEV цього тижня": "Below MEV this week", "Скасувати тренування?": "Cancel the workout?", "Спочатку додай друзів": "Add friends first", "Видалити тренування?": "Delete the workout?", "Внеси вагу і повтори": "Enter weight and reps", "Запрошення надіслано": "Invitation sent", "Мезоцикл не створено": "No mesocycle yet", "Надіслати запрошення": "Send invitation", "Налаштувати суперсет": "Superset settings", "Нижче цільового RIR:": "Below target RIR:", "Прибрати з суперсету": "Remove from superset", "Скасувати тренування": "Cancel workout", "Скидаєш надто швидко": "Losing weight too fast", "Тренування збережено": "Workout saved", "Тренувань по місяцях": "Workouts by month", "половина сетів · 68%": "half the sets · 68%", "Вага стоїть на масі": "Weight is stuck on a bulk", "Зберегти тренування": "Save workout", "Напр.: kyllingfilet": "e.g. kyllingfilet", "Обʼєднати з вправою": "Pair with an exercise", "Обери хоча б одного": "Pick at least one", "Редагувати мезоцикл": "Edit mesocycle", "Темп набору в нормі": "Gain rate on track", "Тренувань ще немає.": "No workouts yet.", "Ще не виконувалась.": "Not performed yet.", "г/день у середньому": "g/day on average", "Видалити мезоцикл?": "Delete the mesocycle?", "Вправу не знайдено": "Exercise not found", "Значення на 100 г.": "Values per 100 g.", "Калорії за тиждень": "Calories this week", "Прогрес по вправах": "Progress by exercise", "Розподіл по м’язах": "Muscle distribution", "Сканувати штрихкод": "Scan barcode", "Спільне тренування": "Joint session", "Темп сушки в нормі": "Cut rate on track", "Тижнів накопичення": "Accumulation weeks", "RIR на 1-му тижні": "RIR in week 1", "RIR на останньому": "RIR in the last week", "RIR під контролем": "RIR under control", "Ввести код вручну": "Enter code by hand", "Видалити мезоцикл": "Delete mesocycle", "Додати в суперсет": "Add to superset", "Записів ще немає.": "No records yet.", "Зворотний звʼязок": "Feedback", "Код із шести цифр": "The code is six digits", "Мезоцикл створено": "Mesocycle created", "Нещодавні та свої": "Recent and your own", "Ноги, важкий день": "Legs, heavy day", "Обʼєм цього тижня": "Volume this week", "Створити мезоцикл": "Create mesocycle", "Тоннаж по місяцях": "Tonnage by month", "Файл не читається": "File unreadable", "тренувань/тиждень": "sessions/week", "Вага не йде вниз": "Weight is not going down", "Видалити вправу?": "Delete the exercise?", "Демо-дані додано": "Demo data added", "Зберегти продукт": "Save food", "Надіслані запити": "Sent requests", "Стоїть на місці:": "Stalled:", "Тоннаж по тижнях": "Tonnage by week", "ккал / 100 г · Б": "kcal / 100 g · P", "+ Додати вправу": "+ Add exercise", "Вправу створено": "Exercise created", "Дані відновлено": "Data restored", "Друзів ще немає": "No friends yet", "Замінити вправу": "Replace exercise", "Запит надіслано": "Request sent", "Запрошень немає": "No invitations", "Набираєш швидко": "Gaining too fast", "Надіслати запит": "Send request", "Орієнтовний 1ПМ": "Estimated 1RM", "Потрібен акаунт": "Account needed", "Прибрати вправу": "Remove exercise", "Стрічка порожня": "Feed is empty", "Тиждень делоаду": "Deload week", "Вибрати вправу": "Pick an exercise", "Даних ще немає": "No data yet", "Запити до тебе": "Requests to you", "Назви мезоцикл": "Name the mesocycle", "Найбільша вага": "Heaviest weight", "Немає звʼязку.": "No connection.", "Новий мезоцикл": "New mesocycle", "Обʼєм за сесію": "Session volume", "Останні 7 днів": "Last 7 days", "Передні дельти": "Front delts", "Пройшла вчасно": "Healed on time", "Середні дельти": "Side delts", "Сети по тижнях": "Sets by week", "Синхронізувати": "Sync", "Файл збережено": "File saved", "RIR для сетів": "RIR for sets", "Біцепс стегна": "Hamstrings", "Додай друзів.": "Add friends.", "Код надіслано": "Code sent", "Лист пішов на": "Mail sent to", "Надіслати код": "Send code", "Найкращий 1ПМ": "Best 1RM", "Найкращий сет": "Best set", "Новий рекорд:": "New record:", "Очистити все?": "Erase everything?", "Поки порожньо": "Nothing here yet", "Увійти поштою": "Sign in by email", "Цільовий м’яз": "Target muscle", "+ Додати їжу": "+ Add food", "· Допоміжні:": "· Secondary:", "Вуглеводи, г": "Carbs, g", "Додати друга": "Add friend", "Задні дельти": "Rear delts", "Навантаження": "Workload", "Очистити все": "Erase everything", "Повідомлення": "Messages", "Пройшла рано": "Healed early", "Свій продукт": "Own food", "Твій нікнейм": "Your handle", "ккал / 100 г": "kcal / 100 g", "ккал · білок": "kcal · protein", "· запрошено": "· invited", "Інша адреса": "Another address", "Введи назву": "Enter a name", "Введи пошту": "Enter your email", "Вкажи грами": "Enter grams", "Відпочинок:": "Rest:", "За 2 тижні:": "Over 2 weeks:", "Завантажую…": "Loading…", "Кого кличеш": "Who you are calling", "Код доступу": "Access code", "Не знайдено": "Not found", "Немає даних": "No data", "Передпліччя": "Forearms", "Робочі сети": "Working sets", "Розминковий": "Warm-up", "Своя вправа": "Own exercise", "кг/тиждень.": "kg/week.", ", ціль RIR": ", target RIR", "Введи вагу": "Enter weight", "Ввести код": "Enter code", "Відпочинок": "Rest", "Денні цілі": "Daily goals", "Додати їжу": "Add food", "За 2 тижні": "Over 2 weeks", "За 28 днів": "Over 28 days", "Квадрицепс": "Quads", "Обладнання": "Equipment", "Перевіряю…": "Checking…", "По місяцях": "By month", "Поки тиша.": "Quiet so far.", "Продовжити": "Continue", "Пропустити": "Skip", "Редагувати": "Edit", "Сканування": "Scanning", "Стерти все": "Erase all", "Тоннаж, кг": "Tonnage, kg", "Тренування": "Training", "Харчування": "Nutrition", "до відмови": "to failure", "кг/тиждень": "kg/week", "+ Нотатка": "+ Note", "Вага тіла": "Bodyweight", "Введи код": "Enter code", "Вуглеводи": "Carbs", "Завершити": "Finish", "На 100 г:": "Per 100 g:", "Надсилаю…": "Sending…", "Не боліло": "Never sore", "Нормально": "Good", "Обери час": "Pick a time", "По тижнях": "By week", "Підтримка": "Maintain", "Скасувати": "Cancel", "Ти кличеш": "You are calling", "Тренувань": "Workouts", "Ще боліло": "Still sore", "% сетів.": "% of sets.", "+ Вправа": "+ Exercise", "Білок, г": "Protein, g", "Видалити": "Delete", "Вище MRV": "Above MRV", "ДО ВІДМ.": "FAILURE", "Динаміка": "Trend", "Забагато": "Too much", "Записати": "Log", "Зберегти": "Save", "Лайкнути": "Like", "Написати": "Message", "Не зможу": "Can't make it", "Прийняти": "Accept", "Середнє:": "Average:", "Сніданок": "Breakfast", "Створити": "Create", "Суперсет": "Superset", "Сьогодні": "Today", "Сідничні": "Glutes", "Трапеції": "Traps", "Ціль RIR": "Target RIR", "Цільові:": "Primary:", "Штрихкод": "Barcode", "ккал · Б": "kcal · P", "лишилось": "left", "Історія": "History", "Жири, г": "Fat, g", "Залишив": "Left", "Змінити": "Change", "Калорії": "Calories", "Кличе @": "Called by @", "На межі": "At the limit", "Нотатка": "Note", "Нікнейм": "Handle", "Перекус": "Snack", "Помилка": "Error", "Прогрес": "Progress", "Профіль": "Profile", "Рекорди": "Records", "Стрічка": "Feed", "Тиждень": "Week", "Трицепс": "Triceps", "Частота": "Frequency", "вправ ·": "exercises ·", "сетів ·": "sets ·", "‹ Назад": "‹ Back", "+ День": "+ Day", "+ Своя": "+ Own", "Імпорт": "Import", "Акаунт": "Account", "Аналіз": "Analysis", "Білок:": "Protein:", "Біцепс": "Biceps", "Вечеря": "Dinner", "Вправи": "Exercises", "Вітаю,": "Welcome,", "Готово": "Done", "Грамів": "Grams", "Графік": "Chart", "ДЕЛОАД": "DELOAD", "Делоад": "Deload", "Додати": "Add", "Знайти": "Find", "Йдуть:": "Going:", "Прийом": "Meal", "Тоннаж": "Tonnage", "Увійти": "Sign in", "Шукати": "Search", "Шукаю…": "Searching…", "не йду": "not going", "+ Сет": "+ Set", "Білок": "Protein", "Вгору": "Up", "Вийти": "Sign out", "Груди": "Chest", "Група": "Group", "Друзі": "Friends", "Запас": "Reserve", "Легко": "Easy", "Литки": "Calves", "М’язи": "Muscles", "Назва": "Name", "Обʼєм": "Volume", "Повт.": "Reps", "Пошта": "Email", "Пошук": "Search", "Після": "After", "Разом": "Together", "Спина": "Back", "Старт": "Start", "Сушка": "Cut", "повт.": "reps", "понад": "over", "сесій": "sessions", "сетів": "sets", "чекає": "pending", "· ще": "· +", "Імʼя": "Name", "Вага": "Weight", "Вниз": "Down", "Вхід": "Sign in", "Дані": "Data", "Жири": "Fat", "Ккал": "Kcal", "Коли": "When", "Лайк": "Liked", "Лише": "Only", "Маса": "Bulk", "Обід": "Lunch", "Прес": "Abs", "Сети": "Sets", "Ціль": "Goal", "Цілі": "Goals", "кг ·": "kg ·", "кг ×": "kg ×", "ккал": "kcal", "повт": "reps", "1ПМ": "1RM", "· В": "· C", "· Ж": "· F", "Їжа": "Food", "Дні": "Days", "Йду": "Going", "Код": "Code", "Сет": "Set", "Час": "Time", "Шия": "Neck", "г ·": "g ·", "йду": "going", "Де": "Where", "Ні": "No", "Це": "This", "кг": "kg", "ти": "you", "хв": "min", "із": "of", "Б": "P", "В": "C", "Ж": "F", "г": "g", "з": "of", "т": "t"};
+let TRRE=null;
+
+function LANGUAGE(){ return (ST.settings&&ST.settings.lang)||'uk' }
+function LOC(){ return LANGUAGE()==='en'?'en-GB':'uk-UA' }
+function buildTR(){
+  const ks=Object.keys(DICT).sort((a,b)=>b.length-a.length)
+    .map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  try{ TRRE=new RegExp('(?<![\\p{L}\\d])(?:'+ks.join('|')+')(?![\\p{L}\\d])','gu') }
+  catch(e){ TRRE=new RegExp('(?:'+ks.join('|')+')','gu') }
+}
+function tr(s){
+  if(s==null||LANGUAGE()!=='en')return s;
+  if(!TRRE)buildTR();
+  return String(s).replace(TRRE,m=>DICT[m]!==undefined?DICT[m]:m);
+}
+function setLang(l){ ST.settings.lang=l; save(); document.documentElement.lang=l; render(); }
 </script>
 
 <script>
@@ -1954,6 +1977,8 @@ function profileSheet(){
     '<label class="field" style="margin-top:10px"><span>Ціль</span><select id="p_g">'+
     [['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']].map(([v,l])=>
       '<option value="'+v+'"'+(p.goal===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+    '<label class="field" style="margin-top:10px"><span>Мова · Language</span><select id="p_l">'+
+    [['uk','Українська'],['en','English']].map(function(o){return '<option value="'+o[0]+'"'+(LANGUAGE()===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="field" style="margin-top:10px"><span>Відпочинок за замовчуванням, сек</span>'+
     '<input type="number" id="p_r" value="'+ST.settings.rest+'"></label>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
@@ -1962,6 +1987,8 @@ function saveProfile(){
   ST.profile.name=$('#p_n').value.trim();
   ST.profile.goal=$('#p_g').value;
   ST.settings.rest=+$('#p_r').value||150;
+  ST.settings.lang=$('#p_l').value;
+  document.documentElement.lang=ST.settings.lang;
   save();closeSheet();render();
 }
 function delSession(id){
@@ -2042,7 +2069,7 @@ function render(){
   if(m){const w=m.viewWeek||mesoWeek(m);sub=m.name+' · '+(isDeload(m,w)?'ДЕЛОАД':'Тиждень '+w+'/'+m.weeks)+' · RIR '+rirFor(m,w)}
   else sub='Мезоцикл не створено';
   if(cur&&cur.screen==='log'){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
-  $('#barTitle').textContent=title;$('#barSub').textContent=sub;
+  $('#barTitle').textContent=title;$('#barSub').textContent=tr(sub);
 
   let html='';
   if(cur){
@@ -2058,7 +2085,7 @@ function render(){
     else if(TAB==='prog')html=viewProg();
     else html=viewMe();
   }
-  V().innerHTML=html;
+  V().innerHTML=tr(html);
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   renderTabs();
 }
@@ -2074,6 +2101,7 @@ $('#themeBtn').onclick=function(){
 window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
 
 load();applyTheme();
+document.documentElement.lang=LANGUAGE();
 if(CL().token)cloudPush();
 if(ST.draft)NAV=[{screen:'log'}];
 render();
