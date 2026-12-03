@@ -19,12 +19,55 @@ function newBuilder(mode,from){
     kind:from?from.kind:(mode==='rp'?'rp':'custom'),tpl:from?from.tpl:null,focus:from?from.focus:null,
     days:from?from.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
 }
-function openBuilder(mode,from){newBuilder(mode,from);go('mesoNew')}
+function openBuilder(mode,from){newBuilder(mode,from);mbKeep();go('mesoNew')}
+
+/* ---------- a plan you have not finished ----------
+   The builder used to live only in the page: "‹ Назад" threw the work away
+   without asking, and so did closing the app or reloading. A half-built
+   mesocycle is twenty minutes of thinking, so it is kept.
+
+   Written on every redraw of the builder, which is every structural change
+   and every field the lifter leaves — not on every keystroke, because saving
+   the whole state to storage per key is what makes a form feel slow. */
+function mbKeep(){
+  if(!MB)return;
+  ST.planDraft={at:Date.now(),mb:JSON.parse(JSON.stringify(MB))};
+  save();
+}
+function mbDrop(){ST.planDraft=null;MB=null;save()}
+function mbResume(){
+  const d=ST.planDraft;
+  if(!d||!d.mb)return false;
+  MB=d.mb;
+  if(!MB.days||!MB.days.length)MB.days=[{name:'День 1',slots:[]}];
+  return true;
+}
+/* Leaving is not discarding. The draft stays; the screen simply closes. */
+function mbLater(){mbKeep();MB=null;toast('План збережено — знайдеш його там, де починав');back()}
+function mbDiscardSheet(){
+  sheet('<h3>Видалити чернетку?</h3>'+
+    '<p class="muted sm" style="margin-top:8px">'+esc(((ST.planDraft||{}).mb||{}).name||'План без назви')+
+    ' зникне назовсім. Скасувати це не вийде.</p>'+
+    '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDrop();closeSheet();NAV=[];render()">Видалити</button>');
+}
+/* Shown wherever a plan is started, so the draft is findable without
+   remembering it exists. */
+function planDraftCard(){
+  const d=ST.planDraft; if(!d||!d.mb)return'';
+  const mb=d.mb, ex=(mb.days||[]).reduce((n,x)=>n+(x.slots?x.slots.length:0),0);
+  return'<div class="card" style="margin-bottom:12px"><div class="spread"><div>'+
+    '<b class="sm">'+esc(mb.name||'План без назви')+'</b>'+
+    '<div class="tiny muted" style="margin-top:4px">Незавершений · '+dayWord((mb.days||[]).length)+' · вправ: '+ex+'</div></div>'+
+    '<button class="btn sm" onclick="mbResume()&&go(\'mesoNew\')">Продовжити</button></div>'+
+    '<button class="btn block ghost sm" style="margin-top:10px" onclick="mbDiscardSheet()">Видалити чернетку</button></div>';
+}
 function mbWeeks(){return MB.weeks||rampForecast(MB.days).weeks}
 function viewMesoNew(){
-  if(!MB)newBuilder('custom');
+  if(!MB&&!mbResume())newBuilder('custom');
   const rp=MB.mode==='rp', fc=rampForecast(MB.days), has=MB.days.some(d=>d.slots.length);
-  let h='<button class="btn sm ghost" onclick="MB=null;back()">‹ Назад</button>'+
+  mbKeep();
+  let h='<button class="btn sm ghost" onclick="mbLater()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0">'+(rp?'Новий мезоцикл':'Свій план')+'</h2>';
   if(rp)h+='<p class="muted sm" style="margin:0 0 12px">Мезоцикл — блок із кількох тижнів, де навантаження росте, і тижня розвантаження в кінці. '+
     'Старт близько до мінімального обʼєму, далі сети додаються, поки тіло встигає відновлюватись.</p>';
@@ -77,7 +120,9 @@ function viewMesoNew(){
       fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>';
     h+=forecastCard(fc,mbWeeks(),rp);
   }
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">'+(rp?'Створити мезоцикл':'Почати план')+'</button>';
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">'+(rp?'Створити мезоцикл':'Почати план')+'</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbLater()">Продовжити пізніше</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDiscardSheet()">Видалити чернетку</button>';
   return h;
 }
 /* ---------- days a week ---------- */
@@ -174,7 +219,7 @@ function createMeso(){
   const m=newMeso({name:MB.name.trim(),weeks:mbWeeks(),startRIR:MB.startRIR,endRIR:MB.endRIR,days:MB.days,
     kind:MB.kind,tpl:MB.tpl,focus:MB.focus});
   activateMeso(m);onboard().done=true;save();
-  MB=null;VW=null;NAV=[];TAB='train';toast('План готовий');render();
+  ST.planDraft=null;MB=null;VW=null;NAV=[];TAB='train';save();toast('План готовий');render();
 }
 function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);

@@ -97,7 +97,8 @@ function viewHow(first){
   return(first?'':'<button class="btn sm ghost" style="margin-bottom:12px" onclick="back()">‹ Назад</button>')+
     '<h2 style="font-size:22px">Як будемо тренуватися?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Що б ти не обрав, далі однаково: записуєш сети, після тренування відповідаєш, як відновився, — і наступний тиждень підлаштовується.</p>'+
-    '<div class="stack" style="margin-top:16px">'+
+    '<div style="margin-top:16px"></div>'+planDraftCard()+
+    '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги, спеціалізація на одній зоні. Обрав — і тренуєшся сьогодні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder('custom')")+
     opt('Блок за системою RP','Для тих, хто знає метод Renaissance Periodization: сам задаєш довжину блоку й запас до відмови по тижнях.',"openBuilder('rp')")+

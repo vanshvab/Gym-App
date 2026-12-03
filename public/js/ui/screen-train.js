@@ -25,7 +25,10 @@ function brandBlock(){
     '<div class="philosophy">Human is just the beginning.</div>';
 }
 function viewTrainBody(m){
-  if(!m)return'<div class="empty">'+brandBlock()+
+  /* An unfinished plan is the most likely thing the lifter came back for,
+     so it sits above the invitation to start another one. */
+  if(!m)return(ST.planDraft?planDraftCard():'')+
+    '<div class="empty">'+brandBlock()+
     '<b style="margin-top:26px">Програму не обрано</b>'+
     '<p class="sm">Обери готову програму або склади свою — сети, запас до відмови й розвантаження далі веде застосунок.</p>'+
     '<button class="btn primary" style="margin-top:14px" onclick="go(\'how\')">Обрати програму</button>'+

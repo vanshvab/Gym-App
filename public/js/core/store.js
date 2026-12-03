@@ -17,6 +17,9 @@ function blank(){return{
   /* Every import, so that any one of them can be taken back whole.
      A file picked by mistake used to be unrecoverable. */
   imports:[],
+  /* A plan being built but not yet started. Kept so that leaving the
+     builder, or closing the app, does not throw the work away. */
+  planDraft:null,
   food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[]},
   friends:[],
   onboard:null
