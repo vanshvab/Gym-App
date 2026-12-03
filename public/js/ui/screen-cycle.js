@@ -23,8 +23,9 @@
      - it sets the measurement window to the last cycle's length.
 
    Privacy: everything here lives in the separate store (core/private.js),
-   never in a backup, and only the first days are kept — no temperature, no
-   tests, nothing else. See SECURITY.md.
+   never in a backup. Kept: first days, and per day what the person chose to
+   log — flow, pain, energy, mood, sleep, symptoms. No temperature, no tests.
+   See SECURITY.md.
 
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
@@ -87,23 +88,67 @@ function cycleCard(){
   return h+'</div>';
 }
 
-/* Record: a first day, and today's pain and flow. */
+/* Record a day, the way Apple Health's cycle log does it: pick the day from
+   the last week, mark it as a first day or not, then flow, pain, energy,
+   mood, sleep and symptoms — each a row of labelled choices, never a bare
+   0–3 that has to be decoded. */
+let CYD=null;
+const CY_FLOW=[['Немає',0],['Легка',1],['Помірна',2],['Сильна',3]];
+const CY_PAIN=['Немає','Легкий','Помірний','Сильний'];
+const CY_ENERGY=['Виснаження','Втома','Норма','Бадьорість','Повна сила'];
+const CY_MOOD=[['calm','Спокійний'],['up','Піднесений'],['irritable','Дратівливий'],['anxious','Тривожний'],['low','Пригнічений'],['tearful','Плаксивий']];
+const CY_SLEEP=['Погано','Нормально','Добре'];
+const CY_SYM=[['cramps','Спазми'],['back','Біль у спині'],['head','Головний біль'],['bloat','Здуття'],['breast','Чутливість грудей'],
+  ['crave','Тяга до їжі'],['acne','Висипання'],['nausea','Нудота'],['insomnia','Безсоння']];
 function cycleSheet(){
-  const rec=privDay(today())||{};
-  const scale=function(name,cur,fn){
-    let s='<div class="scale" role="group">';
-    for(let i=0;i<=3;i++)
-      s+='<button aria-pressed="'+(cur===i)+'" onclick="'+fn+'('+i+')">'+i+'</button>';
-    return s+'</div>';
-  };
-  sheet('<h3>Цикл</h3>'+
-    '<button class="btn block primary" onclick="cycleFirstDay()">Сьогодні перший день</button>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Записується лише дата. Ні температура, ні тести, ні будь-що інше — і це сховище не потрапляє в резервну копію.</p>'+
-    '<div class="sectitle" style="margin-top:18px">Сьогодні</div>'+
-    '<div class="setrow2"><span>Кровотеча</span>'+scale('flow',rec.flow,'cycleSet(\'flow\',')+'</div>'+
-    '<div class="setrow2"><span>Біль</span>'+scale('pain',rec.pain,'cycleSet(\'pain\',')+'</div>'+
-    cycleList());
+  if(!CYD||CYD>today())CYD=today();
+  const rec=privDay(CYD)||{}, isStart=(PRIV.periods||[]).indexOf(CYD)>=0;
+  const d=cycleDay(), lens=cycleLens(), avg=lens.length?Math.round(lens.reduce((a,x)=>a+x.n,0)/lens.length):28;
+  /* The last seven days, today last: the day being logged is picked here. */
+  let days='';
+  for(let i=6;i>=0;i--){
+    const dt=addDays(today(),-i), r=privDay(dt)||{}, st=(PRIV.periods||[]).indexOf(dt)>=0;
+    const has=r.flow>0||r.pain>0||r.energy!=null||r.mood||r.sleep!=null||(r.sym&&r.sym.length);
+    days+='<button class="cyday'+(dt===CYD?' on':'')+(st?' start':'')+'" onclick="CYD=\''+dt+'\';cycleSheet()">'+
+      '<span>'+esc(new Date(dt+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>'+
+      '<b class="num">'+new Date(dt+'T00:00:00').getDate()+'</b><i class="'+(r.flow>0?'flow':has?'dot':'')+'"></i></button>';
+  }
+  const R=30,C=2*Math.PI*R,f=d?Math.min(1,d/avg):0;
+  const seg=(items,cur,fn)=>'<div class="cyseg">'+items.map((t,i)=>'<button aria-pressed="'+(cur===i)+'" onclick="'+fn+'('+i+')">'+t+'</button>').join('')+'</div>';
+  const drops=n=>{let x='';for(let i=0;i<3;i++)x+='<i class="'+(i<n?'f':'')+'">'+icon('drop',13,0,i<n)+'</i>';return'<span class="cydrops">'+x+'</span>'};
+  const chip=(k,t,on,fn)=>'<button class="cychip" aria-pressed="'+on+'" onclick="'+fn+'(\''+k+'\')">'+esc(tr(t))+'</button>';
+  let h='<h3>Цикл</h3>'+
+    '<div class="cyhero"><span class="cyring"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="'+R+'" class="t"/>'+
+      (d?'<circle cx="36" cy="36" r="'+R+'" class="a" style="stroke-dasharray:'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg>'+
+      '<b class="num">'+(d||'—')+'</b><small>'+esc(tr('день'))+'</small></span>'+
+      '<div class="grow"><b>'+(d?esc(tr('День'))+' '+d+' '+esc(tr('циклу')):esc(tr('Перший день ще не записано')))+'</b>'+
+      '<span>'+(lens.length?esc(tr('Середня довжина'))+' ~'+avg+' '+esc(tr('дн.')):esc(tr('Довжина зʼявиться після двох перших днів')))+'</span></div></div>'+
+    '<div class="cydays">'+days+'</div>'+
+    '<button class="cystart'+(isStart?' on':'')+'" onclick="cyStart()">'+icon(isStart?'check':'drop',18)+
+      '<span>'+esc(tr(isStart?'Перший день циклу':'Позначити як перший день'))+'</span></button>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Кровотеча'))+'</div><div class="cyseg">'+CY_FLOW.map(([t,n])=>
+      '<button aria-pressed="'+((rec.flow||0)===n&&(n>0||rec.flow!=null))+'" onclick="cySet(\'flow\','+n+')">'+drops(n)+'<span>'+esc(tr(t))+'</span></button>').join('')+'</div></div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Біль'))+'</div>'+seg(CY_PAIN.map(t=>esc(tr(t))),rec.pain,'cySetPain')+'</div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Енергія'))+'<span>'+(rec.energy!=null?esc(tr(CY_ENERGY[rec.energy])):'')+'</span></div>'+
+      '<div class="cyen">'+CY_ENERGY.map((t,i)=>'<button aria-pressed="'+(rec.energy!=null&&i<=rec.energy)+'" aria-label="'+esc(tr(t))+'" onclick="cySet(\'energy\','+i+')"><i style="height:'+(30+i*14)+'%"></i></button>').join('')+'</div>'+
+      '<div class="cyends"><span>'+esc(tr('Виснаження'))+'</span><span>'+esc(tr('Повна сила'))+'</span></div></div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Настрій'))+'</div><div class="cychips">'+CY_MOOD.map(([k,t])=>chip(k,t,rec.mood===k,'cyMood')).join('')+'</div></div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(t=>esc(tr(t))),rec.sleep,'cySetSleep')+'</div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Симптоми'))+'</div><div class="cychips">'+CY_SYM.map(([k,t])=>chip(k,t,(rec.sym||[]).indexOf(k)>=0,'cySym')).join('')+'</div></div>'+
+    '<p class="tiny muted" style="margin:16px 2px 0">'+esc(tr('Усе це лежить в окремому сховищі на цьому телефоні й не потрапляє в резервну копію.'))+'</p>'+
+    cycleList();
+  sheet(h);
 }
+function cyStart(){
+  if((PRIV.periods||[]).indexOf(CYD)>=0)removePeriod(CYD);
+  else{addPeriod(CYD);setPrivDay(CYD,{flow:Math.max(1,(privDay(CYD)||{}).flow||1)})}
+  cycleSheet();render();
+}
+function cySet(k,v){const r={};r[k]=((privDay(CYD)||{})[k]===v&&k!=='flow')?null:v;setPrivDay(CYD,r);cycleSheet();render()}
+function cySetPain(i){cySet('pain',i)}
+function cySetSleep(i){cySet('sleep',i)}
+function cyMood(k){setPrivDay(CYD,{mood:(privDay(CYD)||{}).mood===k?null:k});cycleSheet()}
+function cySym(k){const s=((privDay(CYD)||{}).sym||[]).slice(),i=s.indexOf(k);if(i>=0)s.splice(i,1);else s.push(k);setPrivDay(CYD,{sym:s});cycleSheet()}
 function cycleList(){
   const ps=(PRIV.periods||[]).slice().sort().reverse();
   if(!ps.length)return'';

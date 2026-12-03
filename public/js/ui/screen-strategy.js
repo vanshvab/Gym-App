@@ -14,6 +14,7 @@
 function viewStrategy(){
   let h='<h2 class="ptitle">Стратегія</h2>'+
     '<div class="psub">План, звідки він узявся і що модель уже вивчила</div>';
+  h+=stratShortcuts();
   h+=stratProgram();
   h+=stratTargets();
   h+=stratGoal();
@@ -72,6 +73,46 @@ function stratProgram(){
      '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
      '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
   return h+'</div>';
+}
+
+/* ---------- shortcuts ----------
+   The things done on this tab, one tap away at the top instead of at the
+   end of a long read: the weekly check-in, logging the cycle, changing the
+   goal, setting targets by hand. */
+function stratShortcuts(){
+  /* Each tile draws its own state instead of carrying a generic glyph: the
+     week to the check-in as seven days, the cycle as a ring, the goal as
+     the rate it moves weight at, the targets as the day's macro split. */
+  const tiles=[];
+  { // check-in: the seven days since the last one
+    const last=foodState().lastCheckIn, since=last?Math.min(7,dayGap(last,today())):7, due=checkInDue();
+    let d='';for(let i=0;i<7;i++)d+='<i class="'+(i<since?'f':'')+'"></i>';
+    tiles.push(['Чек-ін',due?(last?'Час для чек-іну':'Перший чек-ін'):tr('Через')+' '+(7-since)+' '+plural3(7-since,'день','дні','днів'),
+      '<span class="vis vweek'+(due?' due':'')+'">'+d+'</span>','checkInSheet()',due]);
+  }
+  if(typeof hasCycle==='function'&&hasCycle()){ // cycle: a ring, today marked
+    const d=typeof cycleDay==='function'?cycleDay():null, lens=typeof cycleLens==='function'?cycleLens():[];
+    const avg=lens.length?Math.round(lens.reduce((a,x)=>a+x.n,0)/lens.length):28, R=17, C=2*Math.PI*R, f=d?Math.min(1,d/avg):0;
+    tiles.push(['Цикл',d?tr('День')+' '+d+' '+tr('з')+' ~'+avg:'Записати перший день',
+      '<span class="vis vcyc"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="'+R+'" class="t"/>'+
+      (d?'<circle cx="22" cy="22" r="'+R+'" class="a" style="stroke-dasharray:'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+
+      '</svg><b class="num">'+(d||'—')+'</b></span>','cycleSheet()']);
+  }
+  { // goal: the weekly rate, with its direction
+    const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), sign=dietSign(ph.kind);
+    const ar=sign>0?'trendUp':sign<0?'trendDown':'minus';
+    tiles.push(['Ціль',DIET_KIND_N[ph.kind]||'',
+      '<span class="vis vgoal">'+icon(ar,22,0,true)+'<b class="num">'+(sign?(sign>0?'+':'−')+(Math.round(pre.pct*100)/100)+'%':'±0')+'</b></span>','phaseSheet()']);
+  }
+  { // targets: the split of the day's energy
+    const g=foodState().goals, P=(g.p||0)*4, F=(g.f||0)*9, Cc=(g.c||0)*4, T=P+F+Cc;
+    const seg=T?'<i style="flex:'+P+';background:var(--mp)"></i><i style="flex:'+F+';background:var(--mf)"></i><i style="flex:'+Cc+';background:var(--mc)"></i>'
+      :'<i style="flex:1;background:var(--zone-0)"></i>';
+    tiles.push(['Цілі на день',g.kcal>0?fnum(g.kcal)+' '+tr('ккал'):'Задати вручну',
+      '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','goalsSheet()']);
+  }
+  return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
+    '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
 }
 
 /* ---------- daily targets ----------
