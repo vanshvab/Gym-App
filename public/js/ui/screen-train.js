@@ -214,19 +214,19 @@ function trainBento(m,w){
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
-  h+=tile({cap:'Стимулюючі повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
+  h+=tile({cap:'Стим. повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   /* The figures under the map, which is how the reference cards carry a
      heat map: the picture, and three numbers saying what it adds up to. */
   const a90=activityStats(90);
   h+='<div class="tile w2" style="align-items:stretch">'+
      '<div class="cap" style="margin-top:0">Активність</div>'+
-     '<div class="sub" style="margin-bottom:12px">3 місяці</div>'+dotMonths(3)+
+     '<div class="sub">3 місяці</div>'+
      '<div class="stats">'+
-       '<div><b class="num">'+a90.lifted+'</b><span>тренувань</span></div>'+
-       '<div><b class="num">'+a90.moved+'</b><span>днів руху</span></div>'+
-       '<div><b class="num">'+a90.streak+'</b><span>'+plural3(a90.streak,'тиждень','тижні','тижнів')+' поспіль</span></div>'+
-     '</div></div>';
+       '<div><span>Серія</span><b class="num">'+a90.streak+' '+plural3(a90.streak,'тиж','тиж','тиж')+'</b></div>'+
+       '<div><span>Тренувань</span><b class="num">'+a90.lifted+'</b></div>'+
+       '<div><span>Днів руху</span><b class="num">'+a90.moved+'</b></div>'+
+     '</div>'+dotMonths(3)+'</div>';
   h+='</div>';
   return h;
 }

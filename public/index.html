@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>OVERHUMAN</title>
-<meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme:dark)">
-<meta name="theme-color" content="#EFE9E1" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#090909" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#F2F2F4" media="(prefers-color-scheme:light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OVERHUMAN">
@@ -14,66 +14,64 @@
 <style>
 /* Typefaces ship with the app: a phone in a basement has no network,
    and no request leaves for a third party. 167 KB for both families. */
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:300;font-display:swap;src:url('fonts/montserrat-latin-300.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:300;font-display:swap;src:url('fonts/montserrat-cyrillic-300.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/montserrat-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/montserrat-cyrillic-400.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/montserrat-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/montserrat-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/montserrat-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/montserrat-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/montserrat-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/montserrat-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/inter-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/inter-cyrillic-400.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/inter-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/inter-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
-/* OVERHUMAN — the brand palette, not a greyscale.
-   Espresso #3A241A · Copper #B8734E · Sand #D8C7B3 · Matte Black #0B0B0B:
-   a restrained premium look, no aggressive sports aesthetic. The app had
-   been built in pure neutral grey with white as its only accent, which is
-   a default rather than a decision and read as having no design at all.
+/* OVERHUMAN — matte black, neutral cards, one electric accent.
+   The warm espresso-and-copper direction came off a brand sheet, not from
+   the screens that were actually being pointed at; on a phone it read as
+   brown, and brown is what was rejected. These are the colours the
+   reference screens use: a near-black ground, cards in neutral grey, and a
+   single cool accent spent on the primary action, the live state and the
+   habit map.
 
-   Matte black is the ground. The tiles are espresso mixed into it rather
-   than grey, so the whole surface is warm. Text is sand-tinted white, not
-   white. Copper is the accent and is spent sparingly: the primary action,
-   the live tab, the line on a chart.
+   Measured against the card they sit on, dark: body 16.3:1, secondary 7.7,
+   tertiary 5.1, accent-as-text 6.3, white on an accent fill 4.4 (a button
+   label is large and bold, where the bar is 3). Light: 19.4 / 6.8 / 5.4 /
+   6.5. The floor for text is 4.5.
 
-   Every value below was measured against the tile it sits on, not judged
-   by eye. On the dark tile: body 15.3:1, secondary 8.3, tertiary 5.1,
-   copper 5.0, and near-black ink on a copper button 5.2. On the light
-   tile the same roles run 18.5 / 8.2 / 6.5 / 6.8, and white on the deeper
-   copper 6.8. The floor is 4.5. */
+   --accent fills; --accent-2 is the same colour pitched for TEXT on the
+   dark ground, where the fill colour itself is 4.2 and would fail. */
 :root{
-  --bg:#0B0B0B; --tile:#17120E; --tile-2:#221A14; --line:rgba(216,199,179,.10);
-  --fg:#F0E8DE; --fg-2:#BCAB97; --fg-3:#94836F;
-  --accent:#B8734E; --accent-ink:#140C07; --accent-dim:rgba(184,115,78,.16);
-  --signal:#D8C7B3;
-  --ok:#7F9A6E; --warn:#C09256; --bad:#C0695C; --cool:#96897A;
-  --zone-0:rgba(240,232,222,.05); --zone-1:rgba(127,154,110,.28); --zone-2:rgba(127,154,110,.44); --zone-3:rgba(192,105,92,.09);
-  /* One family in both roles. Hierarchy comes from weight, size and tracking
-     rather than from a second typeface — with a geometric sans that reads
-     more deliberate than a pairing, and it halves what has to be downloaded
-     before the first screen. Montserrat carries Latin and Cyrillic in the
-     same design, which is not optional in an app that is Ukrainian first. */
-  --font-display:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
-  --font-ui:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --bg:#090909; --tile:#151517; --tile-2:#1F1F22; --line:rgba(255,255,255,.08);
+  --fg:#F2F2F4; --fg-2:#A8A8B2; --fg-3:#86868F;
+  --accent:#7C5CFF; --accent-2:#9C86FF; --accent-ink:#FFFFFF; --accent-dim:rgba(124,92,255,.16);
+  --signal:#C9C9D2;
+  --ok:#4FC08D; --warn:#E0B15C; --bad:#FF6B6B; --cool:#8A8A99;
+  --zone-0:rgba(242,242,244,.05); --zone-1:rgba(79,192,141,.22); --zone-2:rgba(79,192,141,.38); --zone-3:rgba(255,107,107,.10);
+  /* Inter, in every role. Montserrat is a geometric display face: wide, open
+     and loose at interface sizes, with a Cyrillic that was never its point —
+     which is why Ukrainian lines looked slack and uneven. Inter was drawn for
+     screens at 12-16px, its Cyrillic is drawn to the same standard as its
+     Latin, and it has real tabular figures. Hierarchy comes from weight,
+     size and tracking rather than from a second typeface. */
+  --font-display:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --r:26px; --r-sm:14px; --tab-h:60px;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#EFE9E1; --tile:#FFFFFF; --tile-2:#F6F1E9; --line:rgba(58,36,26,.12);
-    --fg:#1A1209; --fg-2:#5E4C3D; --fg-3:#6E5B4A;
-    --accent:#8A4A24; --accent-ink:#FFFFFF; --accent-dim:rgba(138,74,36,.10);
-    --signal:#6B5847; --ok:#4C6F46; --warn:#7D5A24; --bad:#8A4038; --cool:#6A6052;
-    --zone-0:rgba(26,18,9,.05); --zone-1:rgba(76,111,70,.22); --zone-2:rgba(76,111,70,.38); --zone-3:rgba(138,64,56,.09);
+    --bg:#F2F2F4; --tile:#FFFFFF; --tile-2:#F5F5F7; --line:rgba(0,0,0,.08);
+    --fg:#0D0D10; --fg-2:#5A5A64; --fg-3:#6A6A74;
+    --accent:#5B3FE0; --accent-2:#5B3FE0; --accent-ink:#FFFFFF; --accent-dim:rgba(91,63,224,.10);
+    --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
+    --zone-0:rgba(13,13,16,.05); --zone-1:rgba(47,125,85,.20); --zone-2:rgba(47,125,85,.34); --zone-3:rgba(163,58,58,.09);
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#EFE9E1; --tile:#FFFFFF; --tile-2:#F6F1E9; --line:rgba(58,36,26,.12);
-  --fg:#1A1209; --fg-2:#5E4C3D; --fg-3:#6E5B4A;
-  --accent:#8A4A24; --accent-ink:#FFFFFF; --accent-dim:rgba(138,74,36,.10);
-  --signal:#6B5847; --ok:#4C6F46; --warn:#7D5A24; --bad:#8A4038; --cool:#6A6052;
-  --zone-0:rgba(26,18,9,.05); --zone-1:rgba(76,111,70,.22); --zone-2:rgba(76,111,70,.38); --zone-3:rgba(138,64,56,.09);
+  --bg:#F2F2F4; --tile:#FFFFFF; --tile-2:#F5F5F7; --line:rgba(0,0,0,.08);
+  --fg:#0D0D10; --fg-2:#5A5A64; --fg-3:#6A6A74;
+  --accent:#5B3FE0; --accent-2:#5B3FE0; --accent-ink:#FFFFFF; --accent-dim:rgba(91,63,224,.10);
+  --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
+  --zone-0:rgba(13,13,16,.05); --zone-1:rgba(47,125,85,.20); --zone-2:rgba(47,125,85,.34); --zone-3:rgba(163,58,58,.09);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -83,7 +81,7 @@ html,body{margin:0;padding:0}
    look lit rather than switched off. */
 body::before{content:"";position:fixed;left:50%;top:-180px;width:560px;height:420px;
   transform:translateX(-50%);pointer-events:none;z-index:0;
-  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%)}
 .appbar,main,nav.tabbar{position:relative;z-index:1}
 body{background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
@@ -175,7 +173,7 @@ main{padding-block:8px 44px;
 .tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .tile.tall{min-height:150px;justify-content:flex-end}
 /* A hint of espresso lifting off the tile, not a grey wash. */
-.tile.acc{background:linear-gradient(150deg,#2E2017,var(--tile) 74%)}
+.tile.acc{background:linear-gradient(150deg,#201C2E,var(--tile) 74%)}
 .tile .cap{font-size:13.5px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
 .tile .sub{font-size:12px;color:var(--fg-3);margin-top:1px}
 .tile .big{font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1;
@@ -193,11 +191,15 @@ main{padding-block:8px 44px;
   color:var(--fg);margin:32px 0 12px}
 /* The three-up strip of figures the reference cards carry: the number, and
    under it in grey what it is. */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}
-.stats>div{background:var(--tile-2);border-radius:14px;padding:11px 12px;min-width:0}
-.stats b{display:block;font-family:var(--font-display);font-size:19px;font-weight:600;
-  font-variant-numeric:tabular-nums;line-height:1.1}
-.stats span{display:block;font-size:11.5px;color:var(--fg-3);margin-top:3px}
+/* Figures stated, not boxed: the label small and grey, the number under it
+   in full weight, side by side. Three grey boxes under the map put a frame
+   around numbers that needed none and pushed the card taller than the thing
+   it was showing. */
+.stats{display:flex;flex-wrap:wrap;gap:26px;margin:14px 0 16px}
+.stats>div{min-width:0}
+.stats span{display:block;font-size:11.5px;color:var(--fg-3);margin-bottom:3px}
+.stats b{display:block;font-family:var(--font-display);font-size:21px;font-weight:600;
+  font-variant-numeric:tabular-nums;line-height:1.05;letter-spacing:-.01em}
 /* A round glyph chip at the head of a card, as every reference draws it. */
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
@@ -283,13 +285,16 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 
 /* ---- month dot grid ---- */
 .dots{overflow-x:auto;padding-bottom:2px}
+.dotwrap{display:flex;gap:7px;align-items:flex-end}
+.dotside{display:grid;grid-template-rows:repeat(7,13px);gap:4px;padding-bottom:0}
+.dotside span{font-size:10px;color:var(--fg-3);line-height:13px;text-align:right}
 .molabels{display:grid;margin-bottom:6px}
 .molabels .mo{font-size:11px;color:var(--fg-3);white-space:nowrap;text-align:center}
 .dotgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
-  grid-template-rows:repeat(7,11px);gap:4px}
+  grid-template-rows:repeat(7,13px);gap:4px}
 /* An empty day was --tile-2 on --tile: two greys four points apart, so the
    grid the dots sit in could not be seen and the filled ones floated. */
-.dotgrid i{width:100%;max-width:17px;height:11px;border-radius:3px;display:block;justify-self:center;
+.dotgrid i{width:100%;max-width:19px;height:13px;border-radius:4px;display:block;justify-self:center;
   background:color-mix(in srgb,var(--fg) 11%,transparent)}
 .dotgrid i.gap{background:none}
 /* The map is drawn in the accent, the way every reference draws its own:
@@ -410,7 +415,7 @@ nav.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;strok
    speck of dirt rather than as a state. */
 /* Copper marks the live tab. Spending the accent here and on the primary
    action is the whole of it — the palette calls for copper used sparingly. */
-nav.tabbar button[aria-current="page"]{color:var(--accent);font-weight:600}
+nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:#000c;display:grid;align-items:end}

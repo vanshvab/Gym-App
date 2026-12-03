@@ -113,7 +113,7 @@ function dotMonths(n){
     /* One label per month, over the column where that month starts. */
     const m=w.find(d=>d.getDate()<=7);
     if(m&&m.getMonth()!==seen){seen=m.getMonth();
-      labs+='<div class="mo">'+m.toLocaleDateString(LOC(),{month:'short'})+'</div>'}
+      labs+='<div class="mo">'+m.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</div>'}
     else labs+='<div class="mo"></div>';
     for(let i=0;i<7;i++){
       const d=w[i];
@@ -122,9 +122,16 @@ function dotMonths(n){
       cells+='<i class="'+(days[ds]?'on':(moved[ds]?'mv':''))+'" title="'+ds+'"></i>';
     }
   });
+  /* The weekday column down the left, the way the reference cards carry it:
+     without it the rows are seven anonymous stripes and the pattern — which
+     days of the week this person actually trains — cannot be read off. */
+  const WD=['Пн','','Ср','','Пт','','Нд'];
+  const side=WD.map(x=>'<span>'+(x?esc(tr(x)):'')+'</span>').join('');
   const cols='repeat('+weeks.length+',1fr)';
-  return'<div class="dots"><div class="molabels" style="grid-template-columns:'+cols+'">'+labs+'</div>'+
-    '<div class="dotgrid">'+cells+'</div></div>';
+  return'<div class="dots"><div class="dotwrap">'+
+    '<div class="dotside">'+side+'</div>'+
+    '<div><div class="molabels" style="grid-template-columns:'+cols+'">'+labs+'</div>'+
+    '<div class="dotgrid">'+cells+'</div></div></div></div>';
 }
 
 /* One bento tile. The number comes first and large, the name under it, the

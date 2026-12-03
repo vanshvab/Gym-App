@@ -4,8 +4,8 @@
   "description": "Built, not born — RP hypertrophy and nutrition tracker",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0B0B0B",
-  "theme_color": "#0B0B0B",
+  "background_color": "#090909",
+  "theme_color": "#090909",
   "orientation": "portrait",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
