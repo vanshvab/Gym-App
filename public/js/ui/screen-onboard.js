@@ -102,7 +102,19 @@ function viewHow(first){
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги, спеціалізація на одній зоні. Обрав — і тренуєшся сьогодні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder('custom')")+
     opt('Блок за системою RP','Для тих, хто знає метод Renaissance Periodization: сам задаєш довжину блоку й запас до відмови по тижнях.',"openBuilder('rp')")+
-    '</div>';
+    '</div>'+
+    /* The way past. The first two steps each had one — "продовжити без
+       акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
+       did not want to build a plan right now was held here with the tab bar
+       hidden and no menu to escape to. The training tab already knows how to
+       stand with no plan: it says so and offers to pick one. */
+    (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
+}
+/* Ends the first run with no plan. The training tab is built for exactly this
+   state: it says no plan is chosen and offers to pick one. */
+function obSkipPlan(){
+  onboard().done=true;save();
+  NAV=[];TAB='train';render();window.scrollTo(0,0);
 }
 
 /* ---------- library ----------
