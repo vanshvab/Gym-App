@@ -514,6 +514,8 @@ Object.assign(DICT,{
   "Верх / низ зі спеціалізацією": "Upper / lower with specialization",
   "Штовхай / тягни / ноги": "Push / pull / legs",
   "Спліт по групах": "Body-part split",
+  "Пропущено назв, яких немає на картинці": "Names not visible in the picture, skipped",
+  "Решту звірено з тим, що видно": "The rest was checked against what is visible",
   "Ліміт помічника на сьогодні вичерпано": "The assistant's limit for today is used up",
   "Стовпці доведеться вибрати вручну — усе інше працює як завжди": "You will have to pick the columns by hand — everything else works as always",
   "Читаю на телефоні — трохи гірше, але працює": "Reading on the phone — a little worse, but it works",

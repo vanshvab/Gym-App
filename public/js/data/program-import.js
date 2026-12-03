@@ -121,7 +121,8 @@ function piThin(prog){
    returns goes through the same reader as a paste, and the better of the two
    results is kept rather than the newer one. */
 async function readImageSmart(file,onProgress){
-  const own=parseProgramText(await readImageText(file,onProgress));
+  const ocrText=await readImageText(file,onProgress);
+  const own=parseProgramText(ocrText);
   if(!piThin(own))return own;
   try{
     const b64=await new Promise(function(res,rej){
@@ -132,9 +133,14 @@ async function readImageSmart(file,onProgress){
       toast('Ліміт помічника на сьогодні вичерпано',
         {kind:'info',sub:'Читаю на телефоні — трохи гірше, але працює'});
     if(r&&r.text){
-      const alt=parseProgramText(r.text);
-      const count=function(p){let n=0;(p&&p.days||[]).forEach(function(d){n+=(d.items||[]).length});return n};
-      if(count(alt)>count(own))return alt;
+      /* Not "the better of two" but one made of both: structure from the
+         model, words from the reader. An exercise the OCR never saw does
+         not enter the program — see domain/read-merge.js. */
+      const m=mergeReads(ocrText,own,parseProgramText(r.text));
+      if(m.dropped&&typeof toast==='function')
+        toast(tr('Пропущено назв, яких немає на картинці')+': '+m.dropped,
+          {kind:'info',sub:tr('Решту звірено з тим, що видно')});
+      return m.prog;
     }
   }catch(e){}
   return own;

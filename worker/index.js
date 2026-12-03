@@ -762,20 +762,26 @@ const AI_VISION_PROMPT =
 
 async function aiReadProgramImage(env, dataUrl) {
   if (!env || !env.AI) return null;
-  const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
-  if (!m) return null;
-  const bin = atob(m[1]);
-  /* Eight megabytes of base64 is not a screenshot of a program. */
-  if (bin.length > 6 * 1024 * 1024) return null;
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const url = String(dataUrl || '');
+  if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)) return null;
+  /* Six megabytes of base64 is not a screenshot of a program. Measured on the
+     string: decoding it only to measure would cost the memory this is
+     guarding against. */
+  if (url.length > 8 * 1024 * 1024) return null;
   try {
+    /* The data URL goes as it is. Cloudflare's own example passes a base64
+       string in `image`, and the alternative — decoding to a Uint8Array and
+       spreading it into a plain array — builds a JS array of several million
+       numbers inside a Worker to say the same thing. */
     const r = await env.AI.run(AI_VISION_MODEL, {
-      image: [...bytes],
+      image: url,
       prompt: AI_VISION_PROMPT,
       max_tokens: 2048
     });
-    const text = (r && (r.response || r.description || r.text)) || '';
+    /* The documented field is `response`; `result` and `description` appear
+       in older examples of the same model, so all three are read rather than
+       assuming which one this account's version returns. */
+    const text = (r && (r.response || r.result || r.description || r.text)) || '';
     return typeof text === 'string' && text.trim().length > 20 ? text : null;
   } catch (e) { return null; }
 }
