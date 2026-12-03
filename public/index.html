@@ -23,72 +23,68 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
-/* OVERHUMAN — matte black, neutral cards, one electric accent.
-   The warm espresso-and-copper direction came off a brand sheet, not from
-   the screens that were actually being pointed at; on a phone it read as
-   brown, and brown is what was rejected. These are the colours the
-   reference screens use: a near-black ground, cards in neutral grey, and a
-   single cool accent spent on the primary action, the live state and the
-   habit map.
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/manrope-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/manrope-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/manrope-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/manrope-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/manrope-latin-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/manrope-cyrillic-800.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
-   Measured against the card they sit on, dark: body 16.3:1, secondary 7.7,
-   tertiary 5.1, accent-as-text 6.3, white on an accent fill 4.4 (a button
-   label is large and bold, where the bar is 3). Light: 19.4 / 6.8 / 5.4 /
-   6.5. The floor for text is 4.5.
+/* OVERHUMAN — a black instrument.
+   Achromatic: the interface is black, white and greys, and the primary action
+   is simply the brightest thing on the screen. One cool blue, --hi, is kept
+   for data — chart lines, bars, fills — so that colour always means "this is
+   a measurement" and never decoration. Status colours (ok / warn / bad) are
+   the only other hues, and they appear only when something needs attention.
 
-   --accent fills; --accent-2 is the same colour pitched for TEXT on the
-   dark ground, where the fill colour itself is 4.2 and would fail. */
+   Type: Manrope for headings, figures and the wordmark (geometric, drawn with
+   a full Cyrillic, tight at large sizes); Inter for running text and data.
+   Eight sizes, no more: 11 · 13 · 15 · 16 (fields) · 17 · 22 · 28 · 40.
+
+   Contrast on the card: dark — body 17.6:1, secondary 7.4, tertiary 5.2,
+   --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
-  --bg:#090909; --tile:#151517; --tile-2:#1F1F22; --line:rgba(255,255,255,.08);
-  --fg:#F2F2F4; --fg-2:#A8A8B2; --fg-3:#86868F;
-  --accent:#7C5CFF; --accent-2:#9C86FF; --accent-ink:#FFFFFF; --accent-dim:rgba(124,92,255,.16);
+  --bg:#08080A; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
+  --fg:#F5F5F7; --fg-2:#A3A3AD; --fg-3:#8B8B95;
+  --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
+  --hi:#5C9DFF;
   --signal:#C9C9D2;
   --ok:#4FC08D; --warn:#E0B15C; --bad:#FF6B6B; --cool:#8A8A99;
-  --zone-0:rgba(242,242,244,.05); --zone-1:rgba(79,192,141,.22); --zone-2:rgba(79,192,141,.38); --zone-3:rgba(255,107,107,.10);
-  /* An unlit muscle on the body map. --tile-2 is a card colour and in the
-     light theme it is four points from white: the body vanished there. */
-  --body-rest:rgba(242,242,244,.15);
-  /* Inter, in every role. Montserrat is a geometric display face: wide, open
-     and loose at interface sizes, with a Cyrillic that was never its point —
-     which is why Ukrainian lines looked slack and uneven. Inter was drawn for
-     screens at 12-16px, its Cyrillic is drawn to the same standard as its
-     Latin, and it has real tabular figures. Hierarchy comes from weight,
-     size and tracking rather than from a second typeface. */
-  --font-display:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --zone-0:rgba(245,245,247,.06); --zone-1:rgba(92,157,255,.28); --zone-2:rgba(92,157,255,.50); --zone-3:rgba(255,107,107,.12);
+  --font-display:'Manrope','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  /* An unlit muscle on the body map. */
+  --body-rest:rgba(245,245,247,.15);
   --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
-  --r:26px; --r-sm:14px; --tab-h:60px;
+  --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
+  --r:20px; --r-sm:12px; --tab-h:62px;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F2F2F4; --tile:#FFFFFF; --tile-2:#F5F5F7; --line:rgba(0,0,0,.08);
-    --fg:#0D0D10; --fg-2:#5A5A64; --fg-3:#6A6A74;
-    --accent:#5B3FE0; --accent-2:#5B3FE0; --accent-ink:#FFFFFF; --accent-dim:rgba(91,63,224,.10);
+    --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+    --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
+    --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
+    --hi:#1F62D6;
     --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
-    --zone-0:rgba(13,13,16,.05); --zone-1:rgba(47,125,85,.20); --zone-2:rgba(47,125,85,.34); --zone-3:rgba(163,58,58,.09);
+    --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     --body-rest:rgba(13,13,16,.16);
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
-  --bg:#F2F2F4; --tile:#FFFFFF; --tile-2:#F5F5F7; --line:rgba(0,0,0,.08);
-  --fg:#0D0D10; --fg-2:#5A5A64; --fg-3:#6A6A74;
-  --accent:#5B3FE0; --accent-2:#5B3FE0; --accent-ink:#FFFFFF; --accent-dim:rgba(91,63,224,.10);
+  --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+  --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
+  --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
+  --hi:#1F62D6;
   --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
-  --zone-0:rgba(13,13,16,.05); --zone-1:rgba(47,125,85,.20); --zone-2:rgba(47,125,85,.34); --zone-3:rgba(163,58,58,.09);
+  --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   --body-rest:rgba(13,13,16,.16);
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-/* One soft warm light behind the top of the page. The reference screens are
-   not flat black — they have a light source, and that is most of why they
-   look lit rather than switched off. */
-body::before{content:"";position:fixed;left:50%;top:-180px;width:560px;height:420px;
-  transform:translateX(-50%);pointer-events:none;z-index:0;
-  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%)}
 .appbar,main,nav.tabbar{position:relative;z-index:1}
-body{background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--font-ui);
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
   padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
   /* An app, not a document. touch-action kills the double-tap zoom; the two
@@ -101,7 +97,7 @@ body{background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--font-ui);
    mid-word: the cursor will not move and the magnifier never appears. */
 input,textarea,select,[contenteditable]{
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:500;line-height:1.08;letter-spacing:.01em;text-wrap:balance}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:700;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 /* Something has to happen under the finger. Every control in the app gave
    no response at all to a press, so a tap that took fifteen milliseconds to
@@ -141,9 +137,17 @@ main.nav{animation:screenIn .17s cubic-bezier(.22,.61,.36,1)}
 /* The app bar title IS the wordmark, so it is set the way the wordmark is
    set: light weight, wide tracking, no bold. The brand sheet draws it wide
    and thin; it was rendering as a heavy 27px headline instead. */
-.appbar h1{font-size:19px;font-weight:400;letter-spacing:.22em;text-indent:.22em}
-.appbar .sub{font-size:11px;color:var(--fg-2);letter-spacing:.1em;text-transform:uppercase;margin-top:5px;font-weight:500}
+.appbar h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em}
+.appbar h1.mark{font-size:var(--fs-lg);font-weight:800;letter-spacing:.14em}
+.appbar.hide{display:none}
+/* With the bar hidden the screen's own title is the large title, and it has
+   to clear the status bar and the Dynamic Island itself. */
+.appbar.hide+main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.ptitle{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.03em}
+.appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
+.backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
+  font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
 .iconbtn{width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center;
   font-size:15px;color:var(--fg-2)}
 
@@ -157,7 +161,7 @@ main{padding-block:8px 44px;
 .spread{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .grow{flex:1;min-width:0}
 .muted{color:var(--fg-2)} .dim{color:var(--fg-3)}
-.tiny{font-size:12px} .sm{font-size:13.5px} .center{text-align:center}
+.tiny{font-size:13px} .sm{font-size:13px} .center{text-align:center}
 
 /* ---- the tile is the unit of the whole interface ---- */
 .card,.tile{background:var(--tile);border:0;border-radius:var(--r);padding:20px}
@@ -170,6 +174,12 @@ main{padding-block:8px 44px;
 /* Two equal columns for a short row of secondary actions. They used to be
    pills in a wrapping row, which at this width came out 3 + 1 and looked
    like something had gone wrong rather than like a set of four. */
+.menu{background:var(--tile);border-radius:var(--r);overflow:hidden}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;
+  padding:0 18px;text-align:left;font-size:var(--fs-md);font-weight:500;border-bottom:1px solid var(--line)}
+.menu button:last-child{border-bottom:0}
+.menu button i{font-style:normal;color:var(--fg-3);font-size:var(--fs-xl);line-height:1}
+.menu button:active{transform:none;background:var(--tile-2)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bento .w2{grid-column:span 2}
 /* Number first, name under it. The tile used to space its contents apart
@@ -178,12 +188,12 @@ main{padding-block:8px 44px;
 .tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .tile.tall{min-height:150px;justify-content:flex-end}
 /* A hint of espresso lifting off the tile, not a grey wash. */
-.tile.acc{background:linear-gradient(150deg,#201C2E,var(--tile) 74%)}
-.tile .cap{font-size:13.5px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
-.tile .sub{font-size:12px;color:var(--fg-3);margin-top:1px}
-.tile .big{font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1;
-  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.tile .big.sm{font-size:30px}
+.tile.acc{background:var(--tile)}
+.tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
+.tile .sub{font-size:13px;color:var(--fg-3);margin-top:1px}
+.tile .big{font-family:var(--font-display);font-weight:700;font-size:var(--fs-3xl);line-height:1;
+  letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.tile .big.sm{font-size:28px}
 .tile .unit{font-size:13px;font-weight:400;color:var(--fg-3);margin-left:4px;letter-spacing:0}
 .tile .gear{position:absolute;top:14px;right:14px;color:var(--fg-3);font-size:13px;opacity:.8}
 .tilehead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -192,8 +202,8 @@ main{padding-block:8px 44px;
    wide-tracked uppercase in the secondary colour, which reads as texture
    rather than as a word — every reference sets these as plain bold white
    text at body-plus size, and they land as headings instead of as labels. */
-.sectitle{font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:-.01em;
-  color:var(--fg);margin:32px 0 12px}
+.sectitle{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;
+  color:var(--fg);margin:28px 0 12px}
 /* The three-up strip of figures the reference cards carry: the number, and
    under it in grey what it is. */
 /* Figures stated, not boxed: the label small and grey, the number under it
@@ -202,8 +212,8 @@ main{padding-block:8px 44px;
    it was showing. */
 .stats{display:flex;flex-wrap:wrap;gap:26px;margin:14px 0 16px}
 .stats>div{min-width:0}
-.stats span{display:block;font-size:11.5px;color:var(--fg-3);margin-bottom:3px}
-.stats b{display:block;font-family:var(--font-display);font-size:21px;font-weight:600;
+.stats span{display:block;font-size:11px;color:var(--fg-3);margin-bottom:3px}
+.stats b{display:block;font-family:var(--font-display);font-size:22px;font-weight:600;
   font-variant-numeric:tabular-nums;line-height:1.05;letter-spacing:-.01em}
 /* A round glyph chip at the head of a card, as every reference draws it. */
 /* The body map. Square, because the model's viewBox is, with the front and
@@ -215,14 +225,15 @@ main{padding-block:8px 44px;
 
 /* ---- controls ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:13px 18px;border-radius:999px;background:var(--tile);font-weight:500;font-size:14px;border:0}
+  padding:13px 18px;border-radius:999px;background:var(--tile-2);font-weight:600;font-size:var(--fs-md);border:0}
 .btn.primary{background:var(--accent);color:var(--accent-ink);font-family:var(--font-display);
-  font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+  font-weight:700;letter-spacing:-.005em;font-size:var(--fs-md)}
+.btn.primary.block{padding:16px 18px}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
 .btn.danger{color:var(--bad)}
 .btn.block{width:100%}
 .btn.sm{padding:9px 14px;font-size:13px}
-.btn.primary.sm{font-size:11px;padding:10px 16px}
+.btn.primary.sm{font-size:var(--fs-sm);padding:10px 16px}
 .btn:disabled{opacity:.4}
 /* 16px is not a taste. Safari on iOS zooms the whole page in when a field it
    is about to focus has text under 16px, and it does not zoom back out: the
@@ -257,11 +268,10 @@ label.field{display:block}
    with the last line of a label that wrapped, instead of floating between its
    two lines. */
 .fieldrow>label.field>span{display:flex;align-items:flex-end;min-height:3em}
-label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--fg-3);margin-bottom:7px;font-weight:500}
+label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:7px;font-weight:500}
 
 .pill{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;
-  font-size:12px;font-weight:500;background:var(--tile-2);color:var(--fg-2)}
+  font-size:13px;font-weight:500;background:var(--tile-2);color:var(--fg-2)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
@@ -282,21 +292,21 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 .choice .pill{padding:4px 10px;font-size:11px}
 
 .readout{display:flex;align-items:baseline;gap:7px}
-.readout b{font-family:var(--font-display);font-size:42px;font-weight:400;
+.readout b{font-family:var(--font-display);font-size:40px;font-weight:400;
   font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:-.015em}
-.readout span{font-size:12px;color:var(--fg-3)}
+.readout span{font-size:13px;color:var(--fg-3)}
 
 /* ---- ring ---- */
 .ring{position:relative;width:62px;height:62px;flex:0 0 auto}
 .ring svg{transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);
-  font-size:19px;font-weight:400;font-variant-numeric:tabular-nums}
+  font-size:22px;font-weight:400;font-variant-numeric:tabular-nums}
 
 /* ---- month dot grid ---- */
 .dots{overflow-x:auto;padding-bottom:2px}
 .dotwrap{display:flex;gap:7px;align-items:flex-end}
 .dotside{display:grid;grid-template-rows:repeat(7,13px);gap:4px;padding-bottom:0}
-.dotside span{font-size:10px;color:var(--fg-3);line-height:13px;text-align:right}
+.dotside span{font-size:11px;color:var(--fg-3);line-height:13px;text-align:right}
 .molabels{display:grid;margin-bottom:6px}
 .molabels .mo{font-size:11px;color:var(--fg-3);white-space:nowrap;text-align:center}
 .dotgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
@@ -311,7 +321,7 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
    picture of a habit. Movement is the same colour at half strength —
    lifting and moving were both white and looked identical. */
 .dotgrid i.on{background:var(--accent)}
-.dotgrid i.mv{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.dotgrid i.mv{background:var(--hi)}
 
 /* ---- week strip ---- */
 .weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
@@ -325,13 +335,13 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 
 .daycard{display:flex;align-items:center;gap:14px;background:var(--tile);border-radius:var(--r);
   padding:18px 20px;width:100%;text-align:left}
-.daycard .idx{font-family:var(--font-display);font-size:17px;color:var(--fg-3);min-width:30px}
+.daycard .idx{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:700;color:var(--fg-3);min-width:30px}
 .daycard .nm{font-weight:500}
-.daycard.done{box-shadow:inset 3px 0 0 var(--ok)}
-.daycard.today{box-shadow:inset 3px 0 0 var(--accent)}
+.daycard.done .idx{color:var(--ok)}
+.daycard.today{box-shadow:inset 0 0 0 1.5px var(--fg)}
 
 .ss{box-shadow:inset 3px 0 0 var(--signal)}
-.sstag{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--signal);margin-bottom:9px}
+.sstag{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--signal);margin-bottom:9px}
 .sstag b{display:grid;place-items:center;width:19px;height:19px;border-radius:7px;background:var(--signal);
   color:var(--bg);font-size:11px;font-family:var(--font-display)}
 
@@ -424,7 +434,7 @@ nav.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;strok
    speck of dirt rather than as a state. */
 /* Copper marks the live tab. Spending the accent here and on the primary
    action is the whole of it — the palette calls for copper used sparingly. */
-nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
+nav.tabbar button[aria-current="page"]{color:var(--fg)}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:#000c;display:grid;align-items:end}
@@ -452,7 +462,7 @@ nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
 .wheel .wpad{height:70px}
 .wheel button{display:block;width:100%;height:40px;line-height:40px;scroll-snap-align:center;
   font-size:17px;color:var(--dim);transition:color .12s,font-weight .12s}
-.wheel button[aria-selected="true"]{color:var(--fg);font-weight:600;font-size:21px}
+.wheel button[aria-selected="true"]{color:var(--fg);font-weight:600;font-size:22px}
 /* The band the selected value sits in, so the centre is obvious at rest. */
 .wheelbox{position:relative}
 .wheelbox::before{content:"";position:absolute;left:0;right:0;top:70px;height:40px;
@@ -460,7 +470,7 @@ nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
 .sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .sheet.dragging{transition:none}
 .scrim{transition:background .22s linear}
-.sheet h3{font-size:21px;margin-bottom:10px}
+.sheet h3{font-size:22px;margin-bottom:10px}
 
 .lrow{display:flex;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid var(--line)}
 .lrow:last-child{border-bottom:0}
@@ -472,9 +482,9 @@ nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
 .resttimer{position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 14px);z-index:35;
   background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 20px;
-  font-family:var(--font-display);font-size:20px;font-variant-numeric:tabular-nums;
+  font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums;
   box-shadow:0 10px 36px rgba(0,0,0,.5);display:flex;align-items:center;gap:13px}
-.resttimer button{color:var(--accent-ink);font-size:12px;opacity:.7}
+.resttimer button{color:var(--accent-ink);font-size:13px;opacity:.7}
 
 /* ---- the running workout, on every screen but the logger ---- */
 :root{--wk-h:58px}
@@ -489,10 +499,10 @@ nav.tabbar button[aria-current="page"]{color:var(--accent-2)}
 .wkdot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--ok);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
 .wktxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.wktxt b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wktxt b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wktxt i{font-style:normal;font-size:11px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wktime{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.wktime b{font-family:var(--font-display);font-weight:400;font-size:21px;line-height:1}
+.wktime b{font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1}
 .wktime i{font-style:normal;font-size:11px;color:var(--warn)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
@@ -504,12 +514,12 @@ body.haswk .toast{bottom:calc(var(--tab-h) + var(--wk-h) + env(safe-area-inset-b
 .setrow input.oddin,.setrow .fbtn.oddin,.setrow.done input.oddin{border-color:var(--warn);
   box-shadow:0 0 0 1px var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--tile-2))}
 .odd{display:flex;align-items:flex-start;gap:8px;border-radius:var(--r-sm);padding:9px 10px;
-  background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--fg);font-size:12.5px;line-height:1.4}
+  background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--fg);font-size:13px;line-height:1.4}
 .odd svg{flex:0 0 auto;color:var(--warn);margin-top:1px}
 .odd.solo{margin-top:8px}
 .oddmsg{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;text-align:left}
 .oddmsg i{font-style:normal;color:var(--warn);font-weight:600}
-.oddok{flex:0 0 auto;align-self:center;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:500;
+.oddok{flex:0 0 auto;align-self:center;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:500;
   background:var(--tile);border:1px solid var(--line);white-space:nowrap}
 
 /* ---- finishing a workout ---- */
@@ -527,14 +537,14 @@ textarea{resize:vertical;min-height:76px}
   box-shadow:0 10px 32px rgba(0,0,0,.5)}
 
 .empty{text-align:center;padding:40px 16px;color:var(--fg-2)}
-.empty b{display:block;font-family:var(--font-display);font-size:21px;font-weight:500;color:var(--fg);margin-bottom:7px}
+.empty b{display:block;font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--fg);margin-bottom:7px}
 .monogram{width:84px;height:84px;border-radius:24px;display:block;margin:0 auto 22px;
   box-shadow:0 14px 40px rgba(0,0,0,.55)}
-.wordmark{font-family:var(--font-display);font-weight:300;font-size:30px;letter-spacing:.3em;
-  text-indent:.3em;color:var(--fg);line-height:1}
-.tagline{font-family:var(--font-display);font-size:11px;font-weight:400;letter-spacing:.26em;
-  text-indent:.26em;text-transform:uppercase;color:var(--fg-2);margin-top:14px}
-.philosophy{font-size:12px;color:var(--fg-3);margin-top:7px}
+.wordmark{font-family:var(--font-display);font-weight:800;font-size:var(--fs-2xl);letter-spacing:.12em;
+  text-indent:.12em;color:var(--fg);line-height:1}
+.tagline{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:600;letter-spacing:.02em;
+  color:var(--fg-2);margin-top:12px}
+.philosophy{font-size:13px;color:var(--fg-3);margin-top:7px}
 
 /* A note from the coach. Six of these in a column all looked the same: the
    only thing carrying severity was a 2px rule in a colour that is nearly
@@ -563,8 +573,8 @@ textarea{resize:vertical;min-height:76px}
    warnings; the ones below the first few are context, and context that is
    always open stops being read. */
 .morenotes{width:100%;padding:11px 14px;border-radius:14px;background:var(--tile-2);
-  color:var(--fg-2);font-size:13.5px;text-align:left}
-.coach b{display:block;font-size:14.5px;margin-bottom:6px;font-weight:600;line-height:1.3}
+  color:var(--fg-2);font-size:13px;text-align:left}
+.coach b{display:block;font-size:15px;margin-bottom:6px;font-weight:600;line-height:1.3}
 .coach p{margin:0;font-size:13px;line-height:1.6;color:var(--fg-2)}
 /* A note that is not urgent opens on a tap. Six paragraphs of explanation,
    all open, is a wall nobody reads to the end of — and the ones that matter

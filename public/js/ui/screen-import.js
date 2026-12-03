@@ -36,7 +36,7 @@ function fmtSpan(a,b){
   return(en?'from ':'з ')+fmtLong(a,a.slice(0,4)!==b.slice(0,4))+(en?' to ':' по ')+fmtLong(b,true);
 }
 const fmtShort=d=>new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'2-digit'}).replace(/\s*р\.$/,'');
-const bigNum=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+n+'</b></div>';
+const bigNum=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:28px">'+n+'</b></div>';
 /* A sheet redrawn in place keeps its scroll: the mapper is long, and jumping
    to the top after every answer loses the question that was just answered. */
 function resheet(html){

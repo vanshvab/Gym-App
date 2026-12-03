@@ -61,7 +61,7 @@ function viewTrainBody(m){
      which is the third real way someone arrives here. */
   if(!m)return(ST.planDraft?planDraftCard():'')+
     '<div class="card" style="margin-top:4px">'+
-    '<h2 style="font-size:20px">З чого почнемо</h2>'+
+    '<h2 class="ptitle">З чого почнемо</h2>'+
     '<p class="muted sm" style="margin:10px 0 0">Далі сети, запас до відмови й розвантаження веде застосунок.</p>'+
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
     '<button class="btn block ghost" style="margin-top:10px" onclick="openBuilder();go(\'mesoNew\')">Скласти свою</button>'+
@@ -101,11 +101,14 @@ function viewTrainBody(m){
   if(!fin&&w===cur&&doneN>0&&doneN<m.days.length)
     h+='<button class="btn sm ghost block" style="margin-top:10px" onclick="skipWeekRest(\''+m.id+'\','+w+')">Закрити тиждень без решти днів</button>';
 
-  h+='<div class="g2" style="margin-top:16px">'+
-     '<button class="btn sm" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">План і обʼєм</button>'+
-     '<button class="btn sm" onclick="go(\'how\')">Інша програма</button>'+
-     '<button class="btn sm" onclick="go(\'exList\')">Вправи</button>'+
-     '<button class="btn sm" onclick="go(\'acts\')">Активності</button></div>';
+  /* The rest of the training section as one grouped list, the way iOS lays
+     out "more places to go": four pill buttons in a 2x2 grid read as a pile
+     of leftovers rather than as navigation. */
+  h+='<div class="menu" style="margin-top:16px">'+
+     '<button onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})"><span>План і обʼєм</span><i>›</i></button>'+
+     '<button onclick="go(\'exList\')"><span>Вправи</span><i>›</i></button>'+
+     '<button onclick="go(\'acts\')"><span>Активності</span><i>›</i></button>'+
+     '<button onclick="go(\'how\')"><span>Інша програма</span><i>›</i></button></div>';
   return h;
 }
 function skipWeekRest(id,w){
@@ -193,7 +196,7 @@ function trainBento(m,w){
     const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
     h+='<div class="hero">'+
       '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · RIR '+rirLabel(m,w)+'</div>'+
-      '<h3 style="margin:4px 0 0;font-size:24px">'+esc(next.name)+'</h3>'+
+      '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
@@ -225,7 +228,8 @@ function trainBento(m,w){
      '<div class="stats">'+
        '<div><span>Серія</span><b class="num">'+a90.streak+' '+plural3(a90.streak,'тиж','тиж','тиж')+'</b></div>'+
        '<div><span>Тренувань</span><b class="num">'+a90.lifted+'</b></div>'+
-       '<div><span>Днів руху</span><b class="num">'+a90.moved+'</b></div>'+
+       /* A zero next to nine sessions read as a bug. Shown once there is any. */
+       (a90.moved?'<div><span>Днів руху</span><b class="num">'+a90.moved+'</b></div>':'')+
      '</div>'+dotMonths(3)+'</div>';
   h+='</div>';
   return h;
@@ -286,7 +290,7 @@ function viewLog(){
   if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
   const m=ST.mesos.find(x=>x.id===d.mesoId), st=sessionStats(d);
   const dur=elapsedSec(d.started,Date.now()), odd={};
-  const big='font-family:var(--font-display);font-size:19px';
+  const big='font-family:var(--font-display);font-size:22px';
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
      the tabs, and the same bar brings the lifter back here. */
@@ -633,7 +637,7 @@ function showMuscles(){
   const mx=Math.max.apply(null,ks.map(k=>mus[k]).concat([1]));
   sheet('<h3>Розподіл по м’язах</h3><p class="tiny muted">Цільовий м’яз — 1 сет, допоміжний — 0.5.</p>'+
     (ks.length?ks.map(k=>'<div class="vbar" style="margin-top:8px"><span class="sm">'+mn(k)+'</span>'+
-      '<span class="vtrack"><span class="vfill" style="width:'+(mus[k]/mx*100)+'%;background:var(--accent)"></span></span>'+
+      '<span class="vtrack"><span class="vfill" style="width:'+(mus[k]/mx*100)+'%;background:var(--hi)"></span></span>'+
       '<span class="num sm" style="text-align:right">'+mus[k]+'</span></div>').join(''):'<p class="muted sm">Ще немає виконаних сетів.</p>'));
 }
 

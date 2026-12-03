@@ -113,8 +113,8 @@ function viewMesoNew(){
   if(!MB&&!mbResume())newBuilder();
   const has=MB.days.some(d=>d.slots.length);
   mbKeep();
-  let h='<button class="btn sm ghost" onclick="mbLater()">‹ Назад</button>'+
-    '<h2 style="font-size:20px;margin:12px 0">Свій план</h2>'+
+  let h='<button class="backlink" onclick="mbLater()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
     '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
   if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
   h+=fixesNote(MB.fixes);
@@ -321,10 +321,10 @@ function mbNext(){
 }
 function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);
-  if(!m)return'<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
+  if(!m)return'<button class="backlink" onclick="back()">‹ Назад</button>';
   const w=viewWeek(m), ref="ST.mesos.find(x=>x.id==='"+m.id+"')";
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:20px;margin:12px 0">'+esc(m.name)+'</h2>'+
+  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0">'+esc(m.name)+'</h2>'+
     '<p class="muted sm">'+(isDeload(m,w)?'Сети на тиждень розвантаження':'Сети на тиждень '+w)+'. Міняй вручну — або лишай: після кожного тренування вони підлаштовуються самі, окремо для кожної групи мʼязів.</p>';
   m.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';

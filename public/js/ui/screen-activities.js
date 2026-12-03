@@ -27,8 +27,8 @@ function saveAct(){
 /* ---------- screen ---------- */
 function viewActs(){
   const list=acts();
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0"><h2 style="font-size:20px">Активності</h2>'+
+  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
+    '<div class="spread" style="margin:12px 0"><h2 class="ptitle">Активності</h2>'+
     '<button class="btn sm primary" onclick="actSheet()">+ Записати</button></div>';
 
   const w=actWeek(1)[0], sess=ST.sessions.filter(s=>s.date>=weekStart(today())).length;
@@ -72,7 +72,7 @@ function triCard(){
   let h='<div class="sectitle">Тріатлон · 90 днів</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
     TRI.map(t=>'<div><div class="tiny dim">'+names[t]+'</div>'+
-      '<b class="num" style="font-family:var(--font-display);font-size:19px">'+(Math.round(by[t].dist*10)/10||0)+'</b>'+
+      '<b class="num" style="font-family:var(--font-display);font-size:22px">'+(Math.round(by[t].dist*10)/10||0)+'</b>'+
       '<span class="tiny dim"> км</span><div class="tiny dim num">'+by[t].n+' разів</div></div>').join('')+'</div>';
   h+='<p class="tiny muted" style="margin:12px 0 0">'+
     (missing.length?'Не закрито: '+missing.map(t=>names[t]).join(', ')+'. Тріатлон рахується, коли є всі три.'

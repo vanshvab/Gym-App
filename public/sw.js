@@ -1,15 +1,22 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v14';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png',
+const CACHE = 'overhuman-v16';
+const SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.png',
+  './icon-180.png',
   './js/core/dates.js',
   './js/core/store.js',
+  './js/core/private.js',
   './js/domain/muscles.js',
   './js/domain/catalog.js',
   './js/domain/exercise-names.js',
   './js/domain/exercise-search.js',
   './js/domain/exercise-detail.js',
+  './js/domain/load.js',
   './js/domain/stimulus.js',
   './js/domain/meso.js',
   './js/domain/session.js',
@@ -35,6 +42,7 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/data/photos.js',
   './js/ui/shell.js',
   './js/ui/charts.js',
+  './js/ui/body.js',
   './js/ui/icons.js',
   './js/ui/tabs.js',
   './js/ui/workout-bar.js',
@@ -50,16 +58,20 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/ui/screen-profile.js',
   './js/ui/screen-import.js',
   './js/app.js',
-'./fonts/montserrat-latin-300.woff2',
-  './fonts/montserrat-cyrillic-300.woff2',
-  './fonts/montserrat-latin-400.woff2',
-  './fonts/montserrat-cyrillic-400.woff2',
-  './fonts/montserrat-latin-500.woff2',
-  './fonts/montserrat-cyrillic-500.woff2',
-  './fonts/montserrat-latin-600.woff2',
-  './fonts/montserrat-cyrillic-600.woff2',
-  './fonts/montserrat-latin-700.woff2',
-  './fonts/montserrat-cyrillic-700.woff2'];
+  './fonts/inter-cyrillic-400.woff2',
+  './fonts/inter-cyrillic-500.woff2',
+  './fonts/inter-cyrillic-600.woff2',
+  './fonts/inter-cyrillic-700.woff2',
+  './fonts/inter-latin-400.woff2',
+  './fonts/inter-latin-500.woff2',
+  './fonts/inter-latin-600.woff2',
+  './fonts/inter-latin-700.woff2',
+  './fonts/manrope-cyrillic-600.woff2',
+  './fonts/manrope-cyrillic-700.woff2',
+  './fonts/manrope-cyrillic-800.woff2',
+  './fonts/manrope-latin-600.woff2',
+  './fonts/manrope-latin-700.woff2',
+  './fonts/manrope-latin-800.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

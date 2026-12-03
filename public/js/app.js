@@ -49,6 +49,14 @@ function render(){
   else sub='Програму не обрано';
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
+  /* The bar is the Training tab's own header, not chrome over every screen.
+     Every other screen names itself in its first line, and a second, global
+     title above it cost ~120px of a phone screen to repeat the block name.
+     The first run keeps only its step counter: the wordmark is on the page. */
+  const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
+  const bar=$('.appbar'), bt=$('#barTitle');
+  if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
+  if(bt&&bt.classList){bt.style.display=ob?'none':'';bt.classList.toggle('mark',title==='OVERHUMAN')}
 
   /* One screen failing must not take the app with it: the tab bar is drawn
      below, and without it there is no way off a screen that cannot be drawn. */

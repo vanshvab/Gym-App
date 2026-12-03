@@ -8,7 +8,7 @@
    ============================================================ */
 let PRANGE='w';
 function viewProg(){
-  let h='<h2 style="font-size:20px">Прогрес</h2>';
+  let h='<h2 class="ptitle">Прогрес</h2>';
 
   const c=coach();
   h+='<div class="sectitle">Аналіз</div>'+
@@ -31,13 +31,13 @@ function viewProg(){
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+
       barChart(h12.map(x=>({l:fmtD(x.ws),v:x.stim})),{label:'Стимулюючі повтори по тижнях'})+'</div>'+
       '<div class="tiny dim" style="margin:12px 0 4px">Робочі сети</div><div class="chartbox">'+
-      barChart(h12.map(x=>({l:fmtD(x.ws),v:x.sets,c:'color-mix(in srgb,var(--accent) 50%,transparent)'})),{label:'Сети по тижнях'})+'</div>';
+      barChart(h12.map(x=>({l:fmtD(x.ws),v:x.sets,c:'color-mix(in srgb,var(--hi) 55%,transparent)'})),{label:'Сети по тижнях'})+'</div>';
   } else {
     const mh=monthHistory(6);
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+
       barChart(mh.map(x=>({l:x.label,v:x.stim})),{label:'Стимулюючі повтори по місяцях'})+'</div>'+
       '<div class="tiny dim" style="margin:12px 0 4px">Тренувань</div><div class="chartbox">'+
-      barChart(mh.map(x=>({l:x.label,v:x.n,c:'color-mix(in srgb,var(--accent) 50%,transparent)'})),{label:'Тренувань по місяцях'})+'</div>';
+      barChart(mh.map(x=>({l:x.label,v:x.n,c:'color-mix(in srgb,var(--hi) 55%,transparent)'})),{label:'Тренувань по місяцях'})+'</div>';
   }
   h+='<p class="tiny muted" style="margin:10px 0 0">Стимулюючі повтори — останні пʼять перед відмовою в кожному сеті, пораховані з RIR. '+
      'Сети без RIR у це число не входять.</p></div>';

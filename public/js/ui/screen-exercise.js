@@ -87,8 +87,8 @@ function viewEx(p){
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
-  h+='<h2 style="font-size:24px;margin:12px 0 4px">'+esc(exShown(ex))+'</h2>'+sub;
+  let h='<button class="backlink" onclick="back()">‹ Назад</button>';
+  h+='<h2 style="font-size:28px;margin:12px 0 4px">'+esc(exShown(ex))+'</h2>'+sub;
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */
   h+='<div class="card" style="margin-top:12px"><div class="row" style="align-items:flex-start;gap:14px">'+
@@ -148,7 +148,7 @@ function viewEx(p){
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+fmtD(s.date)+'</b>'+
       '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
       '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+x.w+'×'+x.reps+(x.fail?' <span style="color:var(--bad)">ДО ВІДМ.</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
+        (x.warm?'<span class="dim">W </span>':'')+x.w+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
       ).join(' · ')+'</div></div>';
   });
 
@@ -216,8 +216,8 @@ function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
   const q=window.__exq||'', m=window.__exm||'';
   const list=exFilter(q,m), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0"><h2 style="font-size:20px">Вправи</h2>'+
+  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
+    '<div class="spread" style="margin:12px 0"><h2 class="ptitle">Вправи</h2>'+
     '<button class="btn sm primary" onclick="newExSheet()">+ Своя</button></div>'+
     '<input type="text" id="exq" placeholder="Пошук" autocomplete="off">'+
     '<div class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+muscleChips(m,'exSetM')+'</div>';

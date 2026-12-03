@@ -90,7 +90,7 @@ function hydrateBodies(){
   list.forEach(function(el){el.setAttribute('data-on','1')});
   bodyLoad().then(function(){
     const cs=getComputedStyle(document.documentElement);
-    const accent=cs.getPropertyValue('--accent').trim()||'#7C5CFF';
+    const accent=cs.getPropertyValue('--hi').trim()||'#5C9DFF';
     const rest=cs.getPropertyValue('--body-rest').trim()||'rgba(242,242,244,.15)';
     list.forEach(function(el){
       let w={};

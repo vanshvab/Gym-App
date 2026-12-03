@@ -52,10 +52,10 @@ function checkInDraw(){
     [['Калорії',g.kcal,c.kcal,'ккал'],['Білок',g.p,c.p,'г'],['Вуглеводи',g.c,c.c,'г'],['Жири',g.f,c.f,'г']]
       .map(([l,o,n,u])=>'<div class="lrow"><span class="grow sm">'+l+'</span>'+
         '<span class="num tiny dim">'+fnum(o)+'</span>'+
-        '<span class="num sm" style="color:var(--accent);min-width:64px;text-align:right">'+fnum(n)+' '+u+'</span>'+
+        '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fnum(n)+' '+u+'</span>'+
         '<span class="num tiny '+(d(o,n)>0?'':'dim')+'" style="min-width:42px;text-align:right">'+sgn(d(o,n))+'</span></div>').join('')+
     '<div class="lrow"><span class="grow sm">Клітковина</span>'+
-      '<span class="num sm" style="color:var(--accent);min-width:64px;text-align:right">'+fnum(c.fib)+' г</span>'+
+      '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fnum(c.fib)+' г</span>'+
       '<span class="tiny dim" style="min-width:42px;text-align:right">мін.</span></div>'+
     '</div>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInWhy()">'+(CKWHY?'Сховати розрахунок':'Звідки ці числа')+'</button>'+

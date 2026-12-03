@@ -29,7 +29,7 @@ function viewOnboard(step){
   return obBack('imp')+viewHow(true);
 }
 function obBack(k){
-  return'<button class="btn sm ghost" style="margin-bottom:12px" onclick="onboard().'+k+'=false;save();render()">‹ Назад</button>';
+  return'<button class="backlink" onclick="onboard().'+k+'=false;save();render()">‹ Назад</button>';
 }
 
 /* Step 1 — registration. Asked first; the app still works without it, so a
@@ -37,7 +37,7 @@ function obBack(k){
 function obAuth(){
   const e=CL().email||'';
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
-    '<h2 style="font-size:20px">Спочатку — акаунт</h2>'+
+    '<h2 class="ptitle">Спочатку — акаунт</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.</p>'+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
@@ -70,7 +70,7 @@ function obYou(){
   const p=ST.profile, sx=SEX(), yr=p.born||'';
   const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
   return (signedIn()?'':obBack('auth'))+
-    '<h2 style="font-size:20px">Трохи про тебе</h2>'+
+    '<h2 class="ptitle">Трохи про тебе</h2>'+
     /* The reasoning — that there is no evidence volume or frequency should
        differ — belongs in this comment, not on the screen. */
     '<p class="muted sm" style="margin:8px 0 16px">Впливає лише на харчування. Програму тренувань не міняє.</p>'+
@@ -99,7 +99,7 @@ function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
 function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
   let h=(signedIn()?'':obBack('auth'))+
-    '<h2 style="font-size:20px">Є прогрес в інших застосунках?</h2>'+
+    '<h2 class="ptitle">Є прогрес в інших застосунках?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Рекорди й підказки ваги працюватимуть з першого дня.</p>';
   /* With history already in, the step used to offer only "next" and "add
      another file". Both move forward. A file picked by mistake had no way
@@ -161,8 +161,8 @@ function viewHow(first){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
   const mine=ST.mesos.slice(-3).reverse();
-  return(first?'':'<button class="btn sm ghost" style="margin-bottom:12px" onclick="back()">‹ Назад</button>')+
-    '<h2 style="font-size:20px">Що тренуємо?</h2>'+
+  return(first?'':'<button class="backlink" onclick="back()">‹ Назад</button>')+
+    '<h2 class="ptitle">Що тренуємо?</h2>'+
     /* What happens afterwards is the same either way and will be obvious
        the first time it happens; it did not need forty words here, in front
        of a person who has not chosen anything yet. */
@@ -254,7 +254,7 @@ function runDerived(){
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return'<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
+  if(!RUN)return'<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p></div>';
   const P=RUN, meso=P.run!=='plain', first=!!onboardStep();
   const days=P.days.filter(d=>d.slots.length), setsOf=d=>sum(d.slots.map(s=>+s.sets||0));
@@ -263,8 +263,8 @@ function viewRun(){
     (tag?'<span class="pill">'+tag+'</span>':'')+'</span>'+sub+'</span></button>';
   const para=(t,top)=>'<p class="muted sm" style="margin:'+(top==null?10:top)+'px 0 0">'+t+'</p>';
 
-  let h='<button class="btn sm ghost" onclick="runBack()">‹ Назад</button>'+
-    '<h2 style="font-size:20px;margin:12px 0 4px">Як вести цей план?</h2>'+
+  let h='<button class="backlink" onclick="runBack()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">Як вести цей план?</h2>'+
     '<p class="muted sm" style="margin:8px 0 14px">Що тренуємо — вирішено. Лишилось одне: як вести план із тижня в тиждень.</p>';
 
   /* The plan itself, so the question is asked about something visible. */
@@ -375,8 +375,8 @@ function focusBaseLine(r){
 function viewLib(){
   const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
   const list=PROGRAMS.filter(x=>!x.spec).sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:20px;margin:12px 0 4px">Готові програми</h2>'+
+  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
     /* Nothing is said until a number is picked: with the pills right above
@@ -436,8 +436,8 @@ function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
   const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
   const days=plan.days, fc=rampForecast(days), fq=programFrequency(days);
-  let h='<button class="btn sm ghost" onclick="libBack()">‹ Назад</button>'+
-    '<h2 style="font-size:20px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
+  let h='<button class="backlink" onclick="libBack()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
     '<p class="muted sm">'+P.who+'</p>';
   /* A focus is written three times over — for three, four and six days — so
      no single number is "as written" and the pills carry no such mark; the

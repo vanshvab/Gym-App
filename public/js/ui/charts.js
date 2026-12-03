@@ -9,7 +9,11 @@ function lineChart(pts,opt){
   if(pts.length<2)return'<p class="muted sm center" style="padding:18px 0">Потрібно щонайменше 2 записи</p>';
   const W=320,H=130,L=38,R=8,T=12,B=22;
   const vals=pts.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
-  const hi=mx===mn?mx+1:mx, lo=mx===mn?mx-1:mn, pad=(hi-lo)*0.12;
+  /* The axis never spans less than 6% of the values it shows. Fitted tight
+     to the data, a 1% rise in an e1RM filled the whole height and read as a
+     breakthrough; the slope has to be honest about how big the change is. */
+  const mid=(mx+mn)/2, minSpan=Math.max(Math.abs(mid)*0.06,1);
+  const span=Math.max(mx-mn,minSpan), lo=mid-span/2, hi=mid+span/2, pad=span*0.12;
   const y0=lo-pad,y1=hi+pad;
   const X=i=>L+i*(W-L-R)/(pts.length-1);
   const Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
@@ -21,14 +25,14 @@ function lineChart(pts,opt){
   const dec=(y1-y0)>=6?0:((y1-y0)>=1.2?1:2);
   let g='';[0,.5,1].forEach(f=>{const v=y0+(y1-y0)*f,y=Y(v).toFixed(1);
     g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="8" text-anchor="end" fill="currentColor" opacity=".55">'+v.toFixed(dec)+'</text>'});
+       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">'+v.toFixed(dec)+'</text>'});
   let lbl='';[0,pts.length-1].forEach(i=>{if(pts.length<2)return;
-    lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="8" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
-  const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--accent)"/>').join('');
+    lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
+  const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--hi)"/>').join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+
     g+/* A flat slab under the line read as a bar; the line is the data. */
-    '<path d="'+area+'" fill="var(--accent)" opacity=".06"/>'+
-    '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
+    '<path d="'+area+'" fill="var(--hi)" opacity=".06"/>'+
+    '<path d="'+d+'" fill="none" stroke="var(--hi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
 }
 /* A column chart that can be read at arm's length on a phone.
    What was wrong with the old one, all of it a matter of size: a 320x120
@@ -71,7 +75,7 @@ function barChart(items,opt){
     const cx=x+bw/2, anch=i===0&&cx<22?'start':(i===n-1&&cx>W-22?'end':'middle');
     const lx=anch==='start'?L:(anch==='end'?W-R:cx);
     return'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+
-      '" rx="3" fill="'+(it.c||'var(--accent)')+'"/>'+lab+
+      '" rx="3" fill="'+(it.c||'var(--hi)')+'"/>'+lab+
       (show?'<text x="'+lx.toFixed(1)+'" y="'+(H-7)+'" font-size="10.5" text-anchor="'+anch+'" fill="currentColor" opacity=".6">'+esc(it.l)+'</text>':'');
   }).join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+g+bars+'</svg>';
@@ -84,7 +88,7 @@ function ring(pct,label,col){
   const r=26, C=2*Math.PI*r, p=clamp(pct,0,100);
   return'<div class="ring"><svg viewBox="0 0 62 62" width="62" height="62" aria-hidden="true">'+
     '<circle cx="31" cy="31" r="'+r+'" fill="none" stroke="var(--tile-2)" stroke-width="4"/>'+
-    '<circle cx="31" cy="31" r="'+r+'" fill="none" stroke="'+(col||'var(--accent)')+'" stroke-width="4"'+
+    '<circle cx="31" cy="31" r="'+r+'" fill="none" stroke="'+(col||'var(--hi)')+'" stroke-width="4"'+
     ' stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/>'+
     '</svg><b>'+esc(label)+'</b></div>';
 }

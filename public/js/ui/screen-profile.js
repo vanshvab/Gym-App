@@ -10,7 +10,7 @@ function viewMe(){
   const p=ST.profile,bw=p.bw[0];
   const total=ST.sessions.length, st28=stimIn(addDays(today(),-27),addDays(today(),1));
   const big='font-family:var(--font-display);font-size:22px';
-  let h='<div class="spread"><h2 style="font-size:20px">'+esc(p.name||'Профіль')+'</h2>'+
+  let h='<div class="spread"><h2 class="ptitle">'+esc(p.name||'Профіль')+'</h2>'+
     '<button class="btn sm" onclick="profileSheet()">Редагувати</button></div>';
 
   h+='<div style="margin-top:14px">'+accountCard()+'</div>';

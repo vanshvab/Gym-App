@@ -21,7 +21,7 @@ function coachLines(list){
 
 function viewFood(){
   const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
-  let h='<div class="spread"><div><h2 style="font-size:20px">Харчування</h2>'+
+  let h='<div class="spread"><div><h2 class="ptitle">Харчування</h2>'+
     '<div class="tiny muted">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
@@ -38,7 +38,7 @@ function viewFood(){
      '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
 
   if(checkInDue()&&ck)
-    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
+    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
        '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
        '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
        '<span class="pill acc">Відкрити</span></div></button>';
@@ -46,8 +46,16 @@ function viewFood(){
   h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
-  h+=weeklyGrid();
-  h+=insights(ck);
+  /* The week grid and the analytics are made of logged days. With none in the
+     last two weeks they were six cards each saying "not enough data" — a wall
+     of empty states in front of someone who has not started yet. They appear
+     with the first logged day; the single empty state above says what to do. */
+  let logged=false;
+  for(let i=0;i<14&&!logged;i++)logged=dayFood(addDays(today(),-i)).length>0;
+  if(logged){
+    h+=weeklyGrid();
+    h+=insights(ck);
+  }
   h+=habits();
   return h;
 }
@@ -178,8 +186,8 @@ function dayCard(t,g){
   let h='<div class="card" style="margin-top:14px"><div class="spread">'+
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
     '<span class="pill '+(left<0?'bad':'ok')+'">'+(left<0?'+'+(-left)+' понад':left+' лишилось')+'</span></div>'+
-    '<div class="mtrack" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--accent)')+'"></div></div>';
-  [['Б','p',g.p,'var(--accent)'],['В','c',g.c,'var(--cool)'],['Ж','f',g.f,'var(--warn)']].forEach(([l,k,gv,c])=>{
+    '<div class="mtrack" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--hi)')+'"></div></div>';
+  [['Б','p',g.p,'var(--hi)'],['В','c',g.c,'var(--cool)'],['Ж','f',g.f,'var(--warn)']].forEach(([l,k,gv,c])=>{
     h+='<div class="macro" style="margin-top:9px"><span class="dim">'+l+'</span>'+
       '<span class="mtrack"><span class="mfill" style="width:'+Math.min(100,t[k]/(gv||1)*100)+'%;background:'+c+'"></span></span>'+
       '<span class="num tiny" style="text-align:right">'+t[k]+' / '+gv+' г</span></div>';
@@ -211,7 +219,7 @@ function dayItems(d){
   const items=dayFood(d);
   /* On its own ground. An empty state with no card under it floated in the
      page between two cards and read as something that had failed to load. */
-  if(!items.length)return'<div class="card empty" style="padding:26px 14px"><b>Поки порожньо</b>'+
+  if(!items.length)return'<div class="card empty" style="padding:26px 14px;margin-top:12px"><b>Поки порожньо</b>'+
     '<p class="sm">Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.</p></div>';
   const meals={}; items.forEach(i=>(meals[i.meal]=meals[i.meal]||[]).push(i));
   let h='';
@@ -232,7 +240,7 @@ function dayItems(d){
 function weeklyGrid(){
   const ws=weekStart(today()), g0=ST.food.goals, g={kcal:fnum(g0.kcal),p:fnum(g0.p),c:fnum(g0.c),f:fnum(g0.f)};
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
-  const rows=[['kcal',g.kcal,'var(--accent)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
+  const rows=[['kcal',g.kcal,'var(--hi)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
   const lab={kcal:'ккал',p:'Б',f:'Ж',c:'В'};
   /* Four rows of columns with nothing naming them: the `lab` table above was
      written and then never used, so the only words on the block were "0" and
@@ -282,7 +290,7 @@ function insightCard(title,sub,body,value,unit){
   const has=value!=null&&value!==''&&value!=='—';
   return'<div class="card"><b class="sm">'+title+'</b><div class="tiny dim">'+sub+'</div>'+
     '<div style="margin:10px 0 '+(has?'8px':'0')+'">'+body+'</div>'+
-    (has?'<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:21px">'+value+'</b>'+
+    (has?'<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:22px">'+value+'</b>'+
     '<span class="tiny dim">'+unit+'</span></div>':'')+'</div>';
 }
 function spark(vals,col){
@@ -303,7 +311,7 @@ function insights(ck){
      measurement, what exactly is missing instead of a number. */
   const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0;
   h+=e ? insightCard('Витрати','за 14 днів'+(se?' · ±'+se+' ккал':''),
-        spark(measureNeeds(14).fed.slice().reverse(),'var(--accent)'),fnum(e.tdee),'ккал/день')
+        spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),'ккал/день')
       : insightCard('Витрати','за 14 днів','<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||'Потрібно 7+ днів записаної їжі та зважувань.')+'</div>','—','');
 
   h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fnum(tw[tw.length-1],2),'кг')
