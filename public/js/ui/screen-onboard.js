@@ -170,7 +170,7 @@ function viewHow(first){
     '<div style="margin-top:16px"></div>'+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
-    opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder()")+
+    opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+
     opt('Перенести програму','З Hevy, PDF, фото, таблиці чи тексту.',"go('progImport')")+
     '</div>'+
     (mine.length?'<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
@@ -317,6 +317,14 @@ function runStart(){
   const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,
     weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
+  /* A day added to a plan that was already running replaces it rather than
+     standing beside it: two plans with the same name, one of them a day
+     longer, is not what "add a day" means. The history stays — only the
+     plan itself is swapped. */
+  if(P.onto){
+    ST.mesos=(ST.mesos||[]).filter(function(m){return m.id!==P.onto});
+    save();
+  }
   /* A plan that came through the builder was its draft; it is a plan now. */
   if(P===MB){ST.planDraft=null;MB=null;save()}
   RUN=null;VW=null;NAV=[];TAB='train';
@@ -430,7 +438,7 @@ function viewLib(){
 
   /* From nothing: still here, and plainly the exception. */
   h+='<div class="sectitle">Без програми</div>'+
-    '<button class="btn block ghost" onclick="openBuilder();window.scrollTo(0,0)">Зібрати з нуля</button>'+
+    '<button class="btn block ghost" onclick="mbQuick()">Зібрати з нуля</button>'+
     '<p class="tiny muted" style="margin:8px 2px 0">Порожній план: дні, вправи й сети додаєш самостійно.</p>';
   return h;
 }

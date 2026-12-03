@@ -64,7 +64,7 @@ function viewTrainBody(m){
     '<h2 class="ptitle">З чого почнемо</h2>'+
     '<p class="muted sm" style="margin:10px 0 0">Далі сети, запас до відмови й розвантаження веде застосунок.</p>'+
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
-    '<button class="btn block ghost" style="margin-top:10px" onclick="openBuilder();go(\'mesoNew\')">Скласти свою</button>'+
+    '<button class="btn block ghost" style="margin-top:10px" onclick="mbQuick()">Скласти свою</button>'+
     '</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>';
 

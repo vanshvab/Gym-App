@@ -372,7 +372,10 @@ function viewMesoEdit(p){
     '<b class="sm">Без блоку</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+abbr('RIR','RIR '+rirFor(m,w))+' щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.</p>'+
     '<button class="btn sm block ghost" style="margin-top:12px" onclick="runFromPlan(\''+m.id+'\')">Почати на цьому плані мезоцикл</button></div>';
-  h+='<button class="btn block ghost danger" style="margin-top:16px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
+  /* Another day, built the same way, onto this plan rather than beside it.
+     See mbAddDay in ui/screen-mbquick.js. */
+  h+='<button class="btn block" style="margin-top:16px" onclick="mbAddDay()">+ '+esc(tr('Додати день'))+'</button>';
+  h+='<button class="btn block ghost danger" style="margin-top:10px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }
 function delMeso(id){

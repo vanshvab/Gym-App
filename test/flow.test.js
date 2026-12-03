@@ -26,7 +26,8 @@ function app(mem){
   const els={}, toasts=[];
   const el=id=>els[id]||(els[id]={id,innerHTML:'',textContent:'',value:'',style:{},className:'',
     classList:{add(){},remove(){},toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
-    remove(){},appendChild(){},scrollIntoView(){},focus(){},querySelectorAll(){return[]}});
+    remove(){},appendChild(){},scrollIntoView(){},focus(){},
+    querySelectorAll(){return[]},querySelector(){return null}});
   const REAL=['view','barTitle','barSub','tabbar'];
   const document={
     querySelector:s=>s[0]==='#'&&REAL.indexOf(s.slice(1))>=0?el(s.slice(1)):null,
@@ -81,6 +82,18 @@ function app(mem){
   };
   return A;
 }
+
+/* "Build your own" now asks four questions before the editor: how the plan
+   runs, its name, the phase it belongs to, and how many days. These tests
+   are about what happens AFTER that, so they answer it the way a person
+   would and go on. The quick start has its own test below. */
+function ownPlan(a,o){
+  o=o||{};
+  a.tap(o.label||'Свій план');
+  a.js('MQ.run="'+(o.run||'meso')+'";MQ.goal="'+(o.goal||'bulk')+'";MQ.per='+(o.per||1));
+  a.js('mqApply()');
+}
+
 
 let pass=0,fail=0;
 const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -184,7 +197,7 @@ t('first run, a focus program, simply: the other choice says what it keeps and w
 
 t('first run, own plan from nothing, mesocycle with weeks and RIR set by hand',()=>{
   const a=atWhat();
-  a.tap('Свій план');is([a.top,a.sub],['mesoNew','Крок 4 із 5']);
+  ownPlan(a);is([a.top,a.sub],['mesoNew','Крок 4 із 5']);
   ok(a.view.indexOf('Тижнів росту')<0&&a.view.indexOf('RIR на старті')<0,'the builder asks what, not how');
   a.tap('Далі: як вести план');
   is(a.top,'mesoNew','an empty plan does not go on');is(a.toasts.slice(-1),['Додай хоча б одну вправу']);
@@ -212,7 +225,7 @@ t('first run, own plan from nothing, mesocycle with weeks and RIR set by hand',(
 
 t('first run, own plan, simply',()=>{
   const a=atWhat();
-  a.tap('Свій план');
+  ownPlan(a);
   a.js("mbAdd(0,'s_lat_pulldown')");
   a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
   const m=usable(a,'own/plain');
@@ -239,7 +252,7 @@ t('the first run can be left at every step, and going back never strands anyone'
   a.tap('‹ Назад');is(a.sub,'Крок 3 із 5');
 
   /* a plan half built, left for later: kept, found again, and its answer to "how" with it */
-  a=atWhat();a.tap('Свій план');
+  a=atWhat();ownPlan(a);
   a.js("mbAdd(0,'s_bench_press')");
   a.tap('Далі: як вести план').tap('Просто тренуватись').tap('‹ Назад').tap('Продовжити пізніше');
   is([a.top,a.sub],[null,'Крок 4 із 5']);
@@ -262,7 +275,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   a.tap('Інша програма');is(a.top,'how');
   ok(a.view.indexOf('Крок')<0&&a.tabs,'not the first run any more');
   ok(a.view.indexOf('Твої плани')>=0&&a.has('Верх / низ'),'the plan already there is offered');
-  a.tap('Свій план');a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
+  ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.tap('Продовжити пізніше');is(a.top,'how');
   a.tap('Готова програма').tap('Спліт по групах').tap('Обрати цю програму');
   is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
@@ -287,13 +300,64 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   is([m.name,m.plain,m.tpl,m.kind],['Спліт по групах · 2',undefined,'bro5','library']);
 
   /* from the bottom of the library, for whoever found nothing in it */
-  a.tap('Інша програма').tap('Готова програма').tap('Зібрати з нуля');
+  a.tap('Інша програма').tap('Готова програма');
+  ownPlan(a,{label:'Зібрати з нуля'});
   is(a.top,'mesoNew');is(a.js('MB.days.map(d=>d.slots.length)'),[0]);
+});
+
+t('building your own asks four questions before the hardest screen in the app',()=>{
+  /* It used to open the full editor straight away: a name, a row of day
+     pills and empty days. Everything was there and nothing was decided. */
+  const a=atWhat();
+  a.tap('Свій план');
+  ok(a.top!=='mesoNew','still on the question — the editor has not opened yet');
+  ok(a.has('Мезоцикл')&&a.has('Простий план'),'first: how the plan runs');
+  /* the sheet is not in a.view, so each step is read by what it offers */
+  a.js('mqGo(1)');a.type('mq_name','Руки');is(a.js('MQ.name'),'Руки','then its name');
+  a.js('mqGo(1)');ok(a.has('Маса')&&a.has('Сушка'),'then the phase it belongs to');
+  a.js('mqGo(1)');ok(a.has('3 дні')||a.has('3 дн'),'then how many days');
+  a.js('mqApply()');
+  is(a.top,'mesoNew','and only then the editor');
+});
+
+t('the four answers are what the editor starts from',()=>{
+  const a=atWhat();
+  ownPlan(a,{run:'plain',goal:'cut',per:3});
+  is(a.js('MB.run'),'plain','the philosophy was chosen first, not after the days were built');
+  is(a.js('MB.days.length'),3,'three days, as asked');
+  is(a.js('ST.profile.goal'),'cut','and training now knows which phase it belongs to');
+  /* The phase is pointed at, not started: starting one would invent calorie
+     targets out of nothing, which the nutrition side refuses to do. */
+  is(a.js('(ST.food&&ST.food.plan)||null'),null,'no targets were invented');
+});
+
+t('a name left empty is a name, not a refusal',()=>{
+  const a=atWhat();
+  ownPlan(a);
+  a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  is(a.js('ST.mesos[ST.mesos.length-1].name'),'Мій план');
+});
+
+t('another day goes onto the plan that is running, not beside it',()=>{
+  const a=atWhat();
+  ownPlan(a,{per:1});
+  a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  const before=a.js('ST.mesos.length'), id=a.js('ST.mesos[ST.mesos.length-1].id');
+  a.js('mbAddDay()');
+  is(a.top,'mesoNew','the same editor, with the running plan in it');
+  is(a.js('MB.days.length'),2,'one more day than the plan had');
+  is(a.js('MB.onto'),id,'and it knows which plan it replaces');
+  a.js("mbAdd(1,'s_barbell_curl')");
+  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  is(a.js('ST.mesos.length'),before,'still one plan, not two with the same name');
+  is(a.js('ST.mesos[ST.mesos.length-1].days.length'),2,'and it has the new day');
 });
 
 t('a plan run without a block, trained from the tab: the next week is there, and the finish asks how it went',()=>{
   const a=atWhat();
-  a.tap('Свій план');a.js("mbAdd(0,'s_bench_press')");
+  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
   a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
   const done=()=>{a.js("ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=60;s.reps=8;s.rir=2;s.done=true})})");
     a.tap('Завершити');is(a.top,'finish');};
