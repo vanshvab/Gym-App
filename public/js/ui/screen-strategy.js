@@ -15,6 +15,7 @@ function viewStrategy(){
   let h='<h2 class="ptitle">Стратегія</h2>'+
     '<div class="tiny muted" style="margin-top:-2px">План, звідки він узявся і що модель уже вивчила</div>';
   h+=stratProgram();
+  h+=stratTargets();
   h+=stratGoal();
   h+=stratDesign();
   h+=stratInputs();
@@ -68,6 +69,23 @@ function stratProgram(){
      '<button class="btn grow" onclick="phaseSheet()">Змінити фазу</button>'+
      '<button class="btn primary grow" onclick="checkInSheet()">Чек-ін</button></div>';
   return h+'</div>';
+}
+
+/* ---------- daily targets ----------
+   Where the day's numbers are set, the way MacroFactor keeps them under
+   Strategy rather than on the food log: the log is for eating, this is for
+   deciding. The model's figures by default; a hand-set line overrides them
+   until the next check-in offers its own. */
+function stratTargets(){
+  const g=foodState().goals, has=g.kcal>0, man=has&&!ST.food.plan;
+  const cell=(v,u,l,c)=>'<div class="sttc"><i style="background:'+c+'"></i><b class="num">'+(v>0?fnum(v)+'<small>'+u+'</small>':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
+  return'<div class="sectitle">'+esc(tr('Цілі на день'))+'</div><div class="card">'+
+    '<div class="sttg">'+cell(g.kcal,' '+tr('ккал'),'Калорії','var(--fg)')+cell(g.p,' '+tr('г'),'Білок','var(--mp)')+
+      cell(g.f,' '+tr('г'),'Жири','var(--mf)')+cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)')+'</div>'+
+    '<p class="tiny muted" style="margin:12px 0 0">'+esc(tr(!has?'Ще не розраховані: модель почне, коли буде тиждень їжі й два тижні зважувань. Можна задати вручну.':
+      man?'Задано вручну. Наступний чек-ін запропонує цифри моделі.':'Розраховано моделлю на чек-іні.'))+'</p>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="goalsSheet()">'+esc(tr('Задати вручну'))+'</button>'+
+    '<button class="btn primary grow" onclick="checkInSheet()">'+esc(tr('Порахувати'))+'</button></div></div>';
 }
 
 /* ---------- the goal ---------- */

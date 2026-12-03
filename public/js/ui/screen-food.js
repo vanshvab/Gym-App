@@ -35,8 +35,7 @@ function viewFood(){
   h+=dayJudgeNote(d,t);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ Додати їжу</button>'+
-     '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
-     '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
+     '<button class="btn" onclick="quickAddSheet()">Швидко</button></div>';
 
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
