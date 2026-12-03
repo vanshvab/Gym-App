@@ -13,7 +13,7 @@
 
 function viewStrategy(){
   let h='<h2 class="ptitle">Стратегія</h2>'+
-    '<div class="tiny muted" style="margin-top:-2px">План, звідки він узявся і що модель уже вивчила</div>';
+    '<div class="psub">План, звідки він узявся і що модель уже вивчила</div>';
   h+=stratProgram();
   h+=stratTargets();
   h+=stratGoal();

@@ -22,7 +22,7 @@ function coachLines(list){
 function viewFood(){
   const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
   let h='<div class="spread"><div><h2 class="ptitle">Харчування</h2>'+
-    '<div class="tiny muted">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
+    '<div class="psub">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
 
