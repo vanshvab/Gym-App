@@ -16,7 +16,196 @@ function addFood(o){
     .concat(ST.food.recent.filter(x=>x.name!==o.name)).slice(0,40);
   save();
 }
+/* `counted` is false for a day judged incomplete (below). Whoever averages
+   these days must skip such a day exactly as it skips an empty one. */
 function foodDays(n){
-  const out=[];for(let i=n-1;i>=0;i--){const d=addDays(today(),-i);out.push(Object.assign({date:d},dayTotals(d)))}
+  const out=[];for(let i=n-1;i>=0;i--){const d=addDays(today(),-i),t=dayTotals(d);out.push(Object.assign({date:d,counted:dayCounted(d,t.kcal)},t))}
   return out;
+}
+
+/* ============================================================
+   Is a logged day a whole day?
+
+   A food log that came from another app carries the days its owner tracked
+   properly and the days he logged breakfast and forgot the rest. The second
+   kind is not a day of low intake; it is a day with most of its food missing.
+   Averaged in as intake it drags measured expenditure down by exactly what
+   was not written, and the engine's one claim is that it measures.
+
+   So every imported day is judged, the judgement is stored with its reason in
+   ST.food.days, and a day judged incomplete takes no part in any statistic:
+   it is treated exactly as a day with nothing logged. It is not deleted. The
+   judgement is a guess, deleting cannot be undone, and leaving the day out of
+   the arithmetic gives the same figures as deleting it would.
+
+   THE RULE. A day is compared with what a full day looks like for this person
+   at that time of the year — never with a table, a formula or a calorie
+   target:
+
+     ref   the upper quartile of the logged days nearest to it: up to DAY_POOL
+           days, none further than DAY_NEAR days away, the day itself included.
+           The upper quartile and not the median, because the error only goes
+           one way: forgetting removes food and never adds it. In the weeks
+           someone drifts away from tracking, half of the days are fragments
+           and the median is a fragment too; the upper quartile still stands
+           when up to three days in four are short.
+     low   total below DAY_LOW of ref: more than two fifths of a normal day is
+           not there.
+     one   everything was logged in one sitting (within SITTING_MIN minutes)
+           and the total is below DAY_ONE of ref. A day entered in one go is
+           either a day planned in advance, and then it comes out at the usual
+           level, or it is one meal. Only for sources that carry a time.
+
+   Fewer than DAY_MIN logged days nearby: no reference, no judgement, the day
+   counts ("noref"). Such a day cannot reach the expenditure maths anyway —
+   that needs seven logged days in fourteen, and seven is more than DAY_MIN.
+
+   WHAT IT GETS WRONG, and it is not a little:
+   - A real low day — ill, travelling, fasting on purpose — looks the same as
+     a day half-logged, and is left out. For someone who weighs food and hits
+     a target (day-to-day spread around 5-10 %) that almost never happens: 60 %
+     of ref is four or more standard deviations down. For someone who eats by
+     appetite (spread around 23 %, Beaton 1979) about one honest day in eleven
+     falls under the line, and leaving those out pushes mean intake up by
+     roughly 4 %.
+   - A day missing one meal of four sits near 75 % of ref and passes. The rule
+     catches the day that is mostly missing, not the forgotten snack. What it
+     lets through is left to the check-in, which holds the plan when the scale
+     contradicts the log (diet.js, `contra`).
+   - When tracking was abandoned for good, the last days have no full day near
+     them to be compared with, and several fragments in a row can pass for a
+     low-intake week.
+   That is why the person can overrule any single day, in either direction,
+   and why the screens that show a judged day say it is a judgement.
+
+   On the one real history this was set against (MacroFactor, 77 days) the
+   days fall into two groups with nothing between them: seven at or below
+   51 % of ref — or logged in one sitting at 81 % — and seventy at 74 % or
+   above. Any DAY_LOW from 0.52 to 0.73 draws the same line there.
+   ============================================================ */
+const DAY_LOW=0.6, DAY_ONE=0.85, DAY_NEAR=28, DAY_POOL=14, DAY_MIN=5, SITTING_MIN=60;
+
+/* Whole days since 1970 for a 'YYYY-MM-DD' — arithmetic on the parts, no
+   clock and no time zone. */
+function dayNum(d){const p=String(d).split('-');return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000)}
+function quantile(sorted,q){
+  if(!sorted.length)return 0;
+  const i=(sorted.length-1)*q, lo=Math.floor(i), hi=Math.ceil(i);
+  return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo);
+}
+/* {date: kcal} -> {date: ref or null}. Pure. */
+function typicalDays(totals){
+  const ds=Object.keys(totals).filter(d=>totals[d]>0).map(d=>({d:d,n:dayNum(d),k:totals[d]})).sort((a,b)=>a.n-b.n);
+  const out={};
+  ds.forEach((x,i)=>{
+    const near=[];
+    for(let j=i;j>=0&&x.n-ds[j].n<=DAY_NEAR;j--)near.push(ds[j]);
+    for(let j=i+1;j<ds.length&&ds[j].n-x.n<=DAY_NEAR;j++)near.push(ds[j]);
+    near.sort((a,b)=>Math.abs(a.n-x.n)-Math.abs(b.n-x.n));
+    const pool=near.slice(0,DAY_POOL).map(y=>y.k).sort((a,b)=>a-b);
+    out[x.d]=pool.length>=DAY_MIN?Math.round(quantile(pool,0.75)):null;
+  });
+  return out;
+}
+/* 'HH:MM' -> minutes, or null. */
+function clockMin(t){const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null}
+/* Sittings: an entry belongs to the sitting that began no more than
+   SITTING_MIN minutes before it. Anchored on the first entry, not chained —
+   chained, an evening of snacks every forty minutes is one three-hour meal.
+   Returns the anchor (in minutes) of each time given, in the order given;
+   null in, null out. */
+function sittings(mins){
+  const order=mins.map((m,i)=>[m,i]).filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0]);
+  const out=mins.map(()=>null); let anchor=null;
+  order.forEach(x=>{if(anchor==null||x[0]-anchor>SITTING_MIN)anchor=x[0];out[x[1]]=anchor});
+  return out;
+}
+function sittingCount(mins){
+  const a=sittings(mins).filter(x=>x!=null);
+  if(!a.length)return null;
+  const seen={};a.forEach(x=>seen[x]=1);return Object.keys(seen).length;
+}
+function judgeDay(kcal,sits,ref){
+  if(!(ref>0))return{ok:true,why:'noref'};
+  if(kcal<ref*DAY_LOW)return{ok:false,why:'low'};
+  if(sits===1&&kcal<ref*DAY_ONE)return{ok:false,why:'one'};
+  return{ok:true,why:null};
+}
+/* Judge a set of days against a pool. `days` is {date:{kcal,sits}}; `pool`
+   is {date:kcal} of everything logged around them. Pure — the import uses it
+   to say what it will exclude before anything is written. */
+function judgeDays(days,pool){
+  const ref=typicalDays(pool), out={};
+  Object.keys(days).forEach(d=>{
+    const x=days[d], j=judgeDay(x.kcal,x.sits,ref[d]);
+    out[d]={ok:j.ok,why:j.why,kcal:Math.round(x.kcal),ref:ref[d]||null,n:x.sits==null?null:x.sits};
+  });
+  return out;
+}
+/* Re-judge every imported day in the log. Called after an import and after an
+   undo: a new source changes what "a full day nearby" is. The person's own
+   word on a day (by:'me') is never touched. Today is neither judged nor part
+   of anybody's reference — it is still being eaten. */
+function judgeFoodDays(){
+  const f=ST.food, t=today(), old=(f.days&&typeof f.days==='object')?f.days:{};
+  const tot={}, mins={}, src={};
+  f.log.forEach(x=>{
+    if(!x||!x.per||x.date>=t)return;
+    tot[x.date]=(tot[x.date]||0)+(+x.per.kcal||0)*(+x.g||0)/100;
+    (mins[x.date]=mins[x.date]||[]).push(clockMin(x.t));
+    if(x.src)src[x.date]=x.src;
+  });
+  const pool={};
+  Object.keys(tot).forEach(d=>{const m=old[d];if(!(m&&m.by==='me'&&!m.ok))pool[d]=tot[d]});
+  const days={};
+  Object.keys(src).forEach(d=>{if(!(old[d]&&old[d].by==='me'))days[d]={kcal:tot[d],sits:sittingCount(mins[d])}});
+  const next=judgeDays(days,pool);
+  Object.keys(next).forEach(d=>{next[d].by='rule';next[d].src=src[d]});
+  Object.keys(old).forEach(d=>{if(old[d]&&old[d].by==='me'&&tot[d]>0)next[d]=old[d]});
+  f.days=next;
+  return next;
+}
+/* Does this day take part in the statistics? The one question every average
+   and every count of logged days has to ask. A day with no judgement counts,
+   as it always did. One judged by the rule and then changed by hand — a meal
+   added, an entry removed — is measured again against the same reference
+   instead of being held to a verdict about food that is no longer the food. */
+function dayCounted(d,kcal){
+  const m=ST.food.days&&ST.food.days[d];
+  if(!m)return true;
+  if(m.by==='me')return !!m.ok;
+  if(kcal==null)kcal=dayTotals(d).kcal;
+  if(m.ref>0&&Math.abs(kcal-m.kcal)>1)return kcal>=m.ref*DAY_LOW;
+  return !!m.ok;
+}
+/* The person's word on one day, either way. */
+function setDayCounted(d,yes){
+  const f=ST.food; if(!f.days||typeof f.days!=='object')f.days={};
+  const m=f.days[d]||{kcal:dayTotals(d).kcal,ref:null,n:null,why:null};
+  f.days[d]=Object.assign({},m,{ok:!!yes,by:'me'});
+  return save();
+}
+/* Back to the rule's own judgement. */
+function clearDayMark(d){
+  if(ST.food.days&&ST.food.days[d])delete ST.food.days[d];
+  judgeFoodDays();
+  return save();
+}
+/* Days that are in the log and out of the statistics, newest first. The
+   totals are added up in one pass: every imported day has a judgement, and
+   asking dayTotals() for each walks the whole log once per day. */
+function excludedDays(){
+  const m=ST.food.days||{}, t=today(), tot={};
+  ST.food.log.forEach(x=>{if(x&&x.per&&m[x.date])tot[x.date]=(tot[x.date]||0)+(+x.per.kcal||0)*(+x.g||0)/100});
+  return Object.keys(m).filter(d=>d<t&&tot[d]>0&&!dayCounted(d,Math.round(tot[d]))).sort().reverse()
+    .map(d=>Object.assign({date:d},m[d],{kcal:Math.round(tot[d])}));
+}
+/* Delete whole days from the log. Not undoable, and the caller says so. */
+function dropFoodDays(dates){
+  const D={}; dates.forEach(d=>D[d]=1);
+  const before=ST.food.log.length;
+  ST.food.log=ST.food.log.filter(x=>!D[x.date]);
+  dates.forEach(d=>{if(ST.food.days)delete ST.food.days[d]});
+  judgeFoodDays(); save();
+  return{days:dates.length,items:before-ST.food.log.length};
 }

@@ -20,7 +20,12 @@ function blank(){return{
   /* A plan being built but not yet started. Kept so that leaving the
      builder, or closing the app, does not throw the work away. */
   planDraft:null,
-  food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[]},
+  /* File formats the lifter taught the import: a column signature and what
+     each column means. The second file of that shape is recognised on sight. */
+  importMaps:[],
+  /* food.days: the completeness judgement of every imported day — see
+     domain/food.js. A day judged incomplete takes no part in any statistic. */
+  food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[],days:{}},
   friends:[],
   onboard:null
 }}
@@ -45,13 +50,24 @@ function load(){
     try{localStorage.setItem(KEY+'.broken',r);localStorage.removeItem(KEY)}catch(e2){}
   }
 }
-/* Returns false when the browser refused the write; the UI reports it. */
-function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();return false}}
+/* Returns false when the browser refused the write; the UI reports it.
+   An import writes thousands of records through the same small functions a
+   single entry uses, and each of them saves. Serialising the whole state once
+   per record turned a two-second import into minutes, so a bulk write holds
+   the save and makes one at the end. Nothing else may hold it. */
+let SAVEHOLD=0;
+function bulkWrite(fn){
+  SAVEHOLD++;
+  let r; try{r=fn()}catch(e){SAVEHOLD--;throw e}   // a failed bulk write saves nothing: the caller puts the state back
+  SAVEHOLD--; if(!SAVEHOLD)save();
+  return r;
+}
+function save(){if(SAVEHOLD)return true;try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();return false}}
 
 /* First run. Whoever already has a plan or a logged session is past it;
    an import alone does not count, because it happens inside the flow. */
 function onboard(){
-  if(!ST.onboard)ST.onboard={done:!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy)),auth:false,imp:false};
+  if(!ST.onboard)ST.onboard={done:!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp)),auth:false,imp:false};
   return ST.onboard;
 }
 

@@ -45,7 +45,7 @@ function obAuth(){
 /* Step 2 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
 function obImport(){
-  const n=ST.sessions.filter(s=>s.hevy).length;
+  const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
   let h=(signedIn()?'':obBack('auth'))+
     '<h2 style="font-size:22px">Є прогрес в інших застосунках?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Перенесемо історію — тоді рекорди, графіки й підказки ваги працюють із першого дня, а не з нуля.</p>';
@@ -54,19 +54,19 @@ function obImport(){
      back and no way past: the lifter was stuck with it. These three are the
      ways out, and the dangerous one asks first. */
   const last=typeof lastImport==='function'?lastImport('workouts'):null;
-  if(n)h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+n+'</b><span>тренувань перенесено з Hevy</span></div>'+
+  if(n)h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+n+'</b><span>тренувань перенесено</span></div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="obSet(\'imp\')">Далі</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="importHevySheet()">Додати ще файл</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="importFilesSheet()">Додати ще файл</button>'+
     (last?'<button class="btn block ghost sm" style="margin-top:8px" onclick="obRedoImport()">Обрати інший файл</button>'+
           '<button class="btn block ghost sm" style="margin-top:8px" onclick="obUndoImport()">Скасувати імпорт</button>':'')+
     '</div>'+
     '<button class="btn block ghost sm" style="margin-top:10px" onclick="obSet(\'imp\')">Зроблю пізніше</button>';
   else h+='<div class="stack" style="margin-top:16px">'+
-    '<button class="card" style="width:100%;text-align:left" onclick="importHevySheet()"><div class="spread"><div>'+
-      '<b>Так, у Hevy</b><div class="tiny muted" style="margin-top:4px">Файл CSV з експорту: тренування, сети, розминки, суперсети, RPE.</div></div>'+
+    '<button class="card" style="width:100%;text-align:left" onclick="importFilesSheet()"><div class="spread"><div>'+
+      '<b>Так, маю файли</b><div class="tiny muted" style="margin-top:4px">Hevy, MacroFactor чи будь-який інший експорт у CSV — один файл або кілька одразу: тренування, вага, заміри, їжа.</div></div>'+
       '<span class="dim">›</span></div></button>'+
     '<div class="card flat"><b class="sm">Strava · Garmin</b>'+
-      '<div class="tiny muted" style="margin-top:4px">Ще не підключаються. Зʼявляться — знайдеш у профілі, в інтеграціях.</div></div>'+
+      '<div class="tiny muted" style="margin-top:4px">Напряму ще не підключаються. Файл експорту з них можна імпортувати вже зараз.</div></div>'+
     '<button class="btn block" onclick="obSet(\'imp\')">Ні, починаю з нуля</button></div>';
   return h;
 }
@@ -85,7 +85,7 @@ function obUndoImport(){
 function obRedoImport(){
   const b=lastImport('workouts'); if(!b)return;
   undoImport(b.id);
-  importHevySheet();
+  importFilesSheet();
 }
 
 /* ============================================================

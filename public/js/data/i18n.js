@@ -687,6 +687,23 @@ Object.assign(DICT,{
   "Звідки ці числа": "Where these numbers come from"
 });
 
+/* The import, the completeness of a logged day, coverage. */
+Object.assign(DICT,{
+  "Ще": "Another",
+  "записано не повністю, і в розрахунок вони не йдуть.": "were logged incompletely and are left out of the calculation.",
+  "Ти позначив цей день як неповний.": "You marked this day as incomplete.",
+  "Ти позначив цей день як повний.": "You marked this day as complete.",
+  "Записано": "Logged",
+  "а звичний повний день тоді — близько": "while a usual full day at that time was about",
+  "і все внесено за один раз": "and everything was entered in one sitting",
+  "Схоже, записано не все. Це оцінка: так само виглядає день, коли ти справді мало їв.": "It looks as if not everything was logged. This is a judgement: a day when you really ate little looks the same.",
+  "Цей день не йде в розрахунки": "This day is left out of the calculations",
+  "Це весь день — рахувати": "This is the whole day — count it",
+  "Повернути оцінку": "Restore the judgement",
+  "Записав не все?": "Not everything logged?",
+  "Не рахувати цей день": "Leave this day out"
+});
+
 /* The built-in movements. Their Ukrainian names (domain/exercise-names.js) go
    back to the catalogue's own names, so a name written there reads in both
    languages with no line of its own here. */

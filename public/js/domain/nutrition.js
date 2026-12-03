@@ -61,18 +61,22 @@ const dayGap=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))
    trend simply stands still, and "weight did not move" would be an invention. */
 function measureNeeds(days){
   days=days||14;
-  const fed=[]; for(let i=1;i<=days;i++){const k=dayTotals(addDays(today(),-i)).kcal;if(k>0)fed.push(k)}
+  /* A day judged incomplete (domain/food.js) is not intake: it is left out
+     exactly as an empty day is, and counted apart so the screen can say so. */
+  const fed=[]; let part=0;
+  for(let i=1;i<=days;i++){const d=addDays(today(),-i),k=dayTotals(d).kcal;if(k>0){if(dayCounted(d,k))fed.push(k);else part++}}
   const needFood=Math.max(5,Math.round(days*0.5));
   const from=addDays(today(),-days), mid=addDays(from,Math.floor(days/2)), t=today();
   let a=0,b=0,before=false;
   ST.profile.bw.forEach(x=>{if(x.date<=from)before=true;if(x.date<from||x.date>t)return;if(x.date<mid)a++;else b++});
-  return{days,fed,food:fed.length,needFood,weighA:a,weighB:b,needWeigh:2,before,
+  return{days,fed,food:fed.length,partial:part,needFood,weighA:a,weighB:b,needWeigh:2,before,
     ok:fed.length>=needFood&&a>=2&&b>=2&&before};
 }
 /* The same, in words, for the screen that has to say why there is no number. */
 function measureNeedsText(n){
   n=n||measureNeeds(14); const out=[];
-  if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.');
+  if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.'+
+    (n.partial?' Ще '+n.partial+' записано не повністю, і в розрахунок вони не йдуть.':''));
   if(!n.before)out.push('Немає зважування на початок двотижневого вікна: рух ваги нема від чого відміряти.');
   else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за перший тиждень вікна: '+n.weighA+', за другий: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
   return out;
@@ -439,7 +443,7 @@ function habit(days,fn){
   const out=[];for(let i=days-1;i>=0;i--){const d=addDays(today(),-i);out.push({date:d,hit:fn(d)})}
   return out;
 }
-const loggedFood=d=>dayTotals(d).kcal>0;
+const loggedFood=d=>{const k=dayTotals(d).kcal;return k>0&&dayCounted(d,k)};
 const loggedWeight=d=>ST.profile.bw.some(b=>b.date===d);
 
 /* ============================================================
@@ -486,7 +490,7 @@ function nutritionCoach(){
   const out=[], e=expenditure(14), s=trendSeries(30), w=trendAt(s,today());
   const wk=weekStart(today()), v=weeklyVol(wk);
   const sets=sum(Object.values(v));
-  const fd=foodDays(7).filter(x=>x.kcal>0);
+  const fd=foodDays(7).filter(x=>x.kcal>0&&x.counted);
   const g=ST.profile.goal;
 
   /* The phase first: its pace, its stops, its length. */
