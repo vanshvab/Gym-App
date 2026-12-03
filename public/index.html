@@ -127,6 +127,14 @@ main{padding-block:4px 28px;
 .btn.sm{padding:9px 14px;font-size:13px}
 .btn.primary.sm{font-size:11px;padding:10px 16px}
 .btn:disabled{opacity:.4}
+/* 16px is not a taste. Safari on iOS zooms the whole page in when a field it
+   is about to focus has text under 16px, and it does not zoom back out: the
+   header ends up off the top and the page has to be pinched back by hand. The
+   body runs at 15px, so every control has to say 16 for itself. The number
+   boxes in a set row are the same story even though they are narrow.
+   maximum-scale=1 in the viewport would also stop it, by taking pinch-zoom
+   away from everyone for good — not a trade worth making. */
+input,select,textarea{font-size:16px}
 input[type=text],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
   width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line)}
 input[type=number]{font-variant-numeric:tabular-nums}

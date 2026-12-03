@@ -135,7 +135,17 @@ function viewMesoNew(){
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
       const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId));
-      h+='<div class="lrow" style="flex-wrap:wrap"><span class="grow sm" style="flex-basis:100%">'+esc(exTitle(s.exId))+'</span>'+
+      /* The name was a span. Nothing in the builder could open a movement to
+         read what it trains or how it is done, and nothing could swap one out
+         — the only way past a choice you did not like was to delete the row
+         and add another, losing its sets and reps. The name now opens the
+         movement and the swap button keeps the numbers. */
+      h+='<div class="lrow" style="flex-wrap:wrap">'+
+        '<div class="row" style="flex-basis:100%;gap:6px;align-items:center">'+
+          '<button class="grow sm" style="text-align:left;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px" '+
+            'onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+esc(exTitle(s.exId))+'</button>'+
+          '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',16)+'</button>'+
+        '</div>'+
         '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
         '<span class="tiny dim">сетів ×</span>'+
         '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
@@ -215,6 +225,21 @@ function mbDays(n){
   if(lib)MB.lib=MB.baseSig;
   MB.weeks=null;render();
 }
+/* Replace one movement with another and keep the row's sets and reps: the
+   numbers were a decision of their own and a swap should not throw them away.
+   The rep range follows only when it was never touched, so a range set by
+   hand survives and a default follows the new movement. */
+function mbSwap(di,si){
+  const slot=MB.days[di]&&MB.days[di].slots[si]; if(!slot)return;
+  const old=repRange(exById(slot.exId));
+  pickExercise(function(id){
+    const def=slot.repLow===old[0]&&slot.repHigh===old[1], rr=repRange(exById(id));
+    slot.exId=id;
+    if(def||slot.repLow==null){slot.repLow=rr[0];slot.repHigh=rr[1]}
+    closeSheet();render();
+  });
+}
+
 function mbAdd(di,id){
   const rr=repRange(exById(id));
   MB.days[di].slots.push({exId:id,sets:3,repLow:rr[0],repHigh:rr[1]});closeSheet();render();

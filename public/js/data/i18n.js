@@ -36,10 +36,30 @@ function buildTR(){
       (edge.test(k[k.length-1])?'(?![\\p{L}\\d])':'')).join('|')+')','gu') }
   catch(e){ TRRE=new RegExp('(?:'+ks.map(esc).join('|')+')','gu') }
 }
+/* iOS offers to fill in a saved password, a credit card or an address above
+   the keyboard whenever it cannot tell what a field is for. A field with no
+   name and a label reading "Name" looks exactly like a contact field to it,
+   so the builder's day name was being offered the lifter's card. The only
+   thing that turns it off is saying so on the tag, and the one place every
+   piece of markup passes through on its way to the screen is here.
+
+   autocorrect and spellcheck go with it: an exercise name is not English
+   prose and iOS should not be rewriting it. A tag that already states its own
+   autocomplete is left alone — the profile may one day want a real one.
+
+   The type stays where it was written. Inserting ahead of it would have put
+   the attributes between the tag and its type, which reads worse and which
+   anything matching on the markup — the flow test does — would no longer
+   recognise. */
+const NOFILL=/<input(\s+type=["']?[a-z-]+["']?)?(?![^>]*\bautocomplete=)/gi;
+const noFill=s=>String(s).replace(NOFILL,(m,ty)=>'<input'+(ty||'')+' autocomplete="off" autocorrect="off" spellcheck="false"');
+
+/* The render pass: the language, then the attributes the platform needs.
+   Everything drawn goes through it, which is the point. */
 function tr(s){
-  if(s==null||LANGUAGE()!=='en')return s;
-  if(!TRRE)buildTR();
-  return String(s).replace(TRRE,m=>DICT[m]!==undefined?DICT[m]:m);
+  if(s==null)return s;
+  const out=LANGUAGE()!=='en'?String(s):(TRRE||buildTR(),String(s).replace(TRRE,m=>DICT[m]!==undefined?DICT[m]:m));
+  return out.indexOf('<input')<0?out:noFill(out);
 }
 /* Everything on screen is redrawn in the new language, not only the view:
    an open sheet and the rest timer too, and a toast worded in the old one goes. */
