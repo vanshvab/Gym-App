@@ -122,7 +122,8 @@ const HEVY_ALIAS={
   'back extension weighted hyperextension':'Weighted Back Extension',
   'decline crunch weighted':'Decline Crunch',
   'triceps kickback cable':'Cable Kickback',
-  'triceps rope pushdown':['Triceps Pushdown',{handle:'rope'}]
+  'triceps rope pushdown':['Triceps Pushdown',{handle:'rope'}],
+  'torso rotation':'Rotary Torso Machine'
 };
 
 /* "Warm Up" is a row Hevy writes for a block that is not a movement. It is
