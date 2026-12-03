@@ -236,7 +236,7 @@ function viewProgReview(){
   const dr=PIMP&&PIMP.draft;
   if(!dr)return'<button class="backlink" onclick="back()">‹ Назад</button><div class="empty"><b>Нічого не прочитано</b></div>';
   const all=[].concat.apply([],dr.days.map(d=>d.items));
-  const need=all.filter(it=>it.on&&it.how!=='exact').length;
+  const need=all.filter(it=>it.on&&it.how==='guess').length;
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 class="ptitle" style="margin-top:4px">Перевір програму</h2>'+
     '<label class="field" style="margin-top:14px"><span>Назва</span><input type="text" value="'+esc(dr.name)+'" oninput="PIMP.draft.name=this.value"></label>'+
@@ -253,16 +253,16 @@ function viewProgReview(){
     d.items.forEach((it,ii)=>{
       const ex=it.exId?exById(it.exId):null;
       const st=!it.on?'off':it.how;
-      const sub=!it.on?tr('не переноситься'):it.how==='exact'?'':ex?tr('Перевір')+' · '+tr('прочитано:')+' «'+it.name+'»':tr('Обери вправу')+' · «'+it.name+'»';
+      const sub=!it.on?tr('не переноситься'):it.how==='exact'?'':ex?tr('Перевір')+' · '+tr('прочитано:')+' «'+it.name+'»':tr('Нова вправа — додам як твою');
       h+='<button class="pirow '+st+'" onclick="piEdit('+di+','+ii+')">'+
         '<span class="grow"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+
         '<span class="pirx num">'+it.sets+' × '+it.repLow+(it.repHigh>it.repLow?'–'+it.repHigh:'')+'</span><i>›</i></button>';
     });
     h+='</div>';
   });
-  const ready=all.filter(it=>it.on&&it.exId).length, missing=all.filter(it=>it.on&&!it.exId).length;
+  const ready=all.filter(it=>it.on).length, missing=all.filter(it=>it.on&&!it.exId).length;
   h+='<button class="btn block primary" style="margin-top:22px" '+(ready?'':'disabled')+' onclick="piBuild()">Відкрити в конструкторі</button>'+
-    (missing?'<p class="tiny muted center" style="margin-top:8px">'+missing+' '+plural3(missing,'вправа','вправи','вправ')+' без відповідника не перенесеться</p>':'');
+    (missing?'<p class="tiny muted center" style="margin-top:8px">'+missing+' '+plural3(missing,'вправу','вправи','вправ')+' немає в каталозі — додам як твої власні</p>':'');
   return h;
 }
 function piItem(di,ii){return PIMP.draft.days[di].items[ii]}
@@ -299,7 +299,9 @@ function piChoose(di,ii){
 }
 function piToggle(di,ii){const it=piItem(di,ii);it.on=!it.on;render()}
 function piBuild(){
+  const made=piMakeMissing(PIMP.draft);
   const plan=draftToPlan(PIMP.draft);
+  if(made.length)toast(tr('Додано нових вправ')+': '+made.length,{kind:'ok',sub:made.map(e=>e.name).slice(0,3).join(', ')});
   if(!plan.days.length){toast('Немає жодної вправи для переносу');return}
   PIMP=null;
   NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');

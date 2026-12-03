@@ -239,7 +239,7 @@ function piFit(name,ex){
     const sc=a.size===1?hit:hit/Math.max(a.size,b.size||1)-(b.size>a.size?(b.size-a.size)*0.02:0);if(sc>best)best=sc});
   return best;
 }
-function resolveExercise(name){
+function piResolveExercise(name){
   const n=String(name||'').trim(); if(!n)return{how:'none',ex:null};
   /* Hevy writes "Bench Press (Barbell)"; coaches write "Barbell Bench Press".
      Both are tried against Hevy's table and the catalogue. */
@@ -263,12 +263,26 @@ function resolveExercise(name){
 /* The draft the review screen edits: every item with its match. */
 function programDraft(prog){
   return{name:prog.name||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
-    const r=resolveExercise(it.name);
+    const r=piResolveExercise(it.name);
     return{name:it.name,exId:r.ex?r.ex.id:null,how:r.how,on:!(it.bare&&r.how!=='exact'),
       sets:it.sets||3,repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets,note:it.note||''};
   })}))};
 }
 /* The reviewed draft as what the plan builder starts from. */
+/* A movement the catalogue does not have becomes the lifter's own exercise
+   rather than falling out of the program: the same path the Hevy history
+   import uses (hevy.js), which also reuses one made earlier under the same
+   name and guesses the muscle from the words. Returns how many were made. */
+function piMakeMissing(dr){
+  const made=[];
+  dr.days.forEach(d=>d.items.forEach(it=>{
+    if(!it.on||it.exId||!String(it.name||'').trim())return;
+    const r=resolveExercise(it.name,made);
+    if(r&&r.exId){it.exId=r.exId;it.how='new'}
+  }));
+  if(made.length)save();
+  return made;
+}
 function draftToPlan(dr){
   return{name:dr.name||'',kind:'custom',src:'import',
     days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId).map(it=>{

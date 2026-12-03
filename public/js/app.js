@@ -125,6 +125,15 @@ ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to b
 ST.draft=normalizeDraft(ST.draft);
 document.documentElement.lang=LANGUAGE();
 try{refreshEstimate()}catch(e){}
+/* From 3 to 4 December a name clash made the Hevy history import write
+   exercises with no id: the workouts are there, the movements are not. They
+   cannot be recovered from the record, so the person is told once how to
+   redo it — undo that import and bring the file in again. */
+try{
+  const broken=ST.sessions.filter(x=>(x.entries||[]).some(e=>!e.exId)).length;
+  if(broken&&!ST.settings.brokenImportTold){ST.settings.brokenImportTold=1;save();
+    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:tr('Скасуй той імпорт в «Імпорт і дані» й імпортуй файл ще раз'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];render();dataSheet()}}})},1500)}
+}catch(e){}
 if(CL().token)cloudPush();
 restoreUI();
 render();
