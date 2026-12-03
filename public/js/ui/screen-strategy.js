@@ -26,46 +26,88 @@ function viewStrategy(){
 }
 
 /* ---------- the week as it is planned ----------
-   Seven columns, each the target for that day. They are not all the same:
-   dayTargets moves carbohydrate onto training days and off rest days, so the
-   block that is tallest on Monday is shorter on Sunday — which is the
-   training plan showing up inside the nutrition plan, and the clearest place
-   in the app to see that the two are joined. */
+   Seven columns, each the day's target, each macro a block whose height is
+   the energy it carries, so a column is the day's calories and the columns
+   compare by eye. A dashed line is the daily goal: training days stand above
+   it, rest days below, and the week averages out on it — the training plan
+   showing up inside the nutrition plan.
+
+   A tap on a column opens that day underneath: its calories against the
+   goal, each macro in grams and share, and for a day still to come, a switch
+   between training and rest. The extra carbohydrate moves with it, so the
+   week's total never changes. */
+let PSEL=null;
 function stratProgram(){
   const ph=curPhase(), g=foodState().goals;
-  const ws=weekStart(today());
+  const ws=weekStart(today()), t0=today();
   const days=[];
-  for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d:d,t:dayTargets(d)})}
-  const mx=Math.max.apply(null,days.map(function(x){return (x.t.p||0)*4+(x.t.f||0)*9+(x.t.c||0)*4}))||1;
-  let h='<div class="sectitle">Програма</div><div class="card">'+
-    '<div class="spread"><div><b>'+esc(DIET_KIND_N[ph.kind]||'')+'</b>'+
-    '<div class="tiny dim">'+(ph.start?fmtD(ph.start):'початок не задано')+
-    (ph.weeks?' · '+ph.weeks+' тиж':'')+'</div></div>'+
-    (g.kcal>0?'<span class="pill">'+fnum(g.kcal)+' ккал</span>':'<span class="pill">цілі ще немає</span>')+'</div>';
+  for(let i=0;i<7;i++){const d=addDays(ws,i),t=dayTargets(d);days.push({d:d,t:t,kcal:Math.round(t.kcal||((t.p||0)*4+(t.f||0)*9+(t.c||0)*4))})}
+  let h='<div class="sectitle">Програма</div><div class="card pgcard">'+
+    '<div class="pghead"><div><b>'+esc(DIET_KIND_N[ph.kind]||'')+'</b>'+
+    '<span>'+(ph.start?fmtD(ph.start):esc(tr('початок не задано')))+(ph.weeks?' · '+ph.weeks+' '+esc(tr('тиж')):'')+'</span></div>'+
+    (g.kcal>0?'<div class="pgavg"><b class="num">'+fnum(g.kcal)+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
   if(!(g.kcal>0))
     return h+'<p class="tiny muted" style="margin:12px 0 0">Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого. Записуй їжу і зважуйся — на це треба тиждень їжі й чотири зважування.</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
-  /* Each macro is a block whose height is the energy it carries, so the three
-     together make the day's calories and the columns can be compared by eye
-     the way the reference does it. */
-  h+='<div class="prow">'+days.map(function(x){
-    const t=x.t, kcal=(t.p||0)*4+(t.f||0)*9+(t.c||0)*4;
-    const isT=x.d===today();
-    const blk=function(v,kcg,col,lab){
-      const share=kcal?Math.max(9,(v*kcg)/mx*100):0;
-      return'<span class="pblk" style="height:'+share.toFixed(1)+'%;background:'+col+'">'+fnum(v)+'\u2009'+lab+'</span>';
-    };
-    return'<span class="pcol'+(isT?' on':'')+'">'+
-      '<span class="pkc">'+fnum(Math.round(kcal))+'</span>'+
-      '<span class="pstack">'+
-        blk(t.p,4,'var(--mp)',macroL('p'))+blk(t.f,9,'var(--mf)',macroL('f'))+blk(t.c,4,'var(--mc)',macroL('c'))+
-      '</span>'+
-      '<span class="pday">'+esc(new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span></span>';
+
+  const flat=days.every(function(x){return x.t.kind==='flat'});
+  const mx=Math.max(g.kcal,Math.max.apply(null,days.map(function(x){return x.kcal})))*1.06||1;
+  const H=168, pct=function(k){return (k/mx*100).toFixed(2)};
+  const sel=days.find(function(x){return x.d===PSEL})||days.find(function(x){return x.d===t0})||days[0];
+  const wd=function(d,o){return new Date(d+'T00:00:00').toLocaleDateString(LOC(),o).replace(/\.$/,'')};
+
+  h+='<div class="pgchart" style="height:'+H+'px">'+
+    '<div class="pgline" style="bottom:'+pct(g.kcal)+'%"></div>';
+  days.forEach(function(x){
+    const t=x.t, on=x.d===sel.d, isT=t.kind==='train'||(t.kind==='deload'&&weekTrainPlan(ws)[x.d]);
+    const seg=function(v,k,col){const e=(v||0)*k;return e>0?'<i style="flex:'+e+' 0 0;background:'+col+'"></i>':''};
+    h+='<button class="pgcol'+(on?' on':'')+(x.d===t0?' today':'')+(x.d<t0?' past':'')+'" onclick="PSEL=\''+x.d+'\';render()" aria-label="'+esc(wd(x.d,{weekday:'long'}))+'">'+
+      '<span class="pgk num">'+fnum(x.kcal)+'</span>'+
+      '<span class="pgbar" style="height:'+pct(x.kcal)+'%">'+seg(t.p,4,'var(--mp)')+seg(t.f,9,'var(--mf)')+seg(t.c,4,'var(--mc)')+'</span>'+
+      '</button>';
+  });
+  h+='</div><div class="pgdays">'+days.map(function(x){
+    const isT=!!weekTrainPlan(ws)[x.d]&&!flat;
+    return'<span class="'+(x.d===sel.d?'on':'')+(x.d===t0?' today':'')+'"><b>'+esc(wd(x.d,{weekday:'short'}))+'</b>'+
+      '<em>'+(isT?icon('train',14):'')+'</em></span>';
   }).join('')+'</div>';
-  h+='<p class="tiny dim" style="margin:10px 0 0">'+
-    (days.some(function(x){return x.t.kind!=='flat'})
-      ? 'Вуглеводи зсунуто на тренувальні дні: калорії за тиждень ті самі, розкладені під навантаження.'
-      : 'Однаково щодня: або тренувальних днів ще не задано, або циклювання вуглеводів вимкнено.')+'</p>';
+
+  /* the day underneath */
+  const t=sel.t, d=sel.kcal-g.kcal, src=planSource(sel.d), isT=!!weekTrainPlan(ws)[sel.d];
+  const kindN=flat?'':(t.kind==='deload'?'Делоад':(isT?'Тренування':'Відпочинок'));
+  h+='<div class="pgday">'+
+    '<div class="pgdh"><div><span class="pgdn">'+esc(wd(sel.d,{weekday:'long',day:'numeric',month:'long'}))+'</span>'+
+      '<b class="num">'+fnum(sel.kcal)+'<small> '+esc(tr('ккал'))+'</small></b>'+
+      (flat||!d?'':'<span class="pgdd '+(d>0?'up':'down')+'">'+(d>0?'+':'−')+fnum(Math.abs(d))+' '+esc(tr('до середнього'))+'</span>')+'</div>'+
+      (kindN?'<span class="pgkind'+(isT?' t':'')+'">'+(isT?icon('train',14):icon('sleep',14))+esc(tr(kindN))+'</span>':'')+'</div>';
+  const tot=sel.kcal||1;
+  [['p','Білок',4,'var(--mp)'],['f','Жири',9,'var(--mf)'],['c','Вуглеводи',4,'var(--mc)']].forEach(function(r){
+    const v=t[r[0]]||0, e=v*r[2], sh=Math.round(e/tot*100), base=g[r[0]]||0, dv=v-base;
+    h+='<div class="pgm"><span class="pgmd" style="background:'+r[3]+'"></span><span class="pgmn">'+esc(tr(r[1]))+'</span>'+
+      '<span class="pgmb"><i style="width:'+sh+'%;background:'+r[3]+'"></i></span>'+
+      '<b class="num">'+fnum(v)+'<small> '+esc(tr('г'))+'</small></b>'+
+      '<span class="pgms num">'+(dv&&!flat?(dv>0?'+':'−')+fnum(Math.abs(dv)):sh+'%')+'</span></div>';
+  });
+  if(!flat){
+    if(src==='past'||src==='done')
+      h+='<p class="tiny dim pgnote">'+esc(tr(src==='done'?'Тренування вже записане — день лишається тренувальним.':(isT?'Минулий день: тренування було.':'Минулий день: тренування не було.')))+'</p>';
+    else
+      h+='<div class="seg pgseg"><button aria-pressed="'+isT+'" onclick="planSet(\''+sel.d+'\',1)">'+icon('train',16)+esc(tr('Тренування'))+'</button>'+
+        '<button aria-pressed="'+(!isT)+'" onclick="planSet(\''+sel.d+'\',0)">'+icon('sleep',16)+esc(tr('Відпочинок'))+'</button></div>'+
+        '<p class="tiny dim pgnote">'+esc(tr(src==='set'?'Позначено вручну.':'Взято зі звички: дні, коли тренуєшся найчастіше.'))+
+        (src==='set'?' <button class="linkbtn" onclick="planAuto(\''+sel.d+'\')">'+esc(tr('Повернути авто'))+'</button>':'')+'</p>';
+  }
+  h+='</div>';
+
+  /* the week in one line */
+  const nT=Object.keys(weekTrainPlan(ws)).filter(function(k){return weekTrainPlan(ws)[k]}).length;
+  const wk=days.reduce(function(a,x){return a+x.kcal},0);
+  h+='<div class="pgweek"><div><b class="num">'+fnum(wk)+'</b><span>'+esc(tr('ккал за тиждень'))+'</span></div>'+
+    '<div><b class="num">'+(flat?'—':nT)+'</b><span>'+esc(tr('тренувальних днів'))+'</span></div>'+
+    '<div><b class="num">'+fnum(g.p)+'</b><span>'+esc(tr('г білка щодня'))+'</span></div></div>';
+  h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr(flat
+      ? 'Однаково щодня: циклювання вуглеводів вимкнено або тренувальних днів ще не видно.'
+      : 'Вуглеводи переходять з днів відпочинку на тренувальні: білок і жири щодня ті самі, тиждень у сумі той самий.'))+'</p>';
   /* Кнопка дії. Поки програми немає, складання з нуля — головне, що тут
      можна зробити. Щойно вона є, «Нова програма» головною бути перестає:
      найпомітніша кнопка на екрані, яка пропонує створити те, що вже
@@ -91,6 +133,8 @@ function stratProgram(){
   }
   return h+'</div>';
 }
+function planSet(d,v){setPlanDay(d,!!v);save();render()}
+function planAuto(d){clearPlanDay(d);save();render()}
 
 /* Складання з нуля поверх наявної програми. Питається, бо це не те саме, що
    «змінити ціль»: майстер перезадає фазу, темп і цілі, а поточна програма з

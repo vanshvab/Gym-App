@@ -138,4 +138,64 @@ export async function dropSub(env, userId, endpoint) {
   await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?1 AND user_id = ?2').bind(String(endpoint || ''), userId).run();
 }
 
-export const _test = { encrypt, b64u, ub64u };
+/* ---------- reminders ----------
+   The measurement check-in. The app tells the server the due date, the hour
+   and the time zone; a cron every hour sends the push at that local hour on
+   the due day, twice more that day four hours apart, then once a day for two
+   more days — five at most — and stops as soon as the app reports a new due
+   date (which it does when the tape is written). Quiet between 22:00 and 8:00. */
+let RREADY = false;
+async function remindTables(env) {
+  if (RREADY) return;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS reminders (
+    user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, due TEXT NOT NULL,
+    hour INTEGER NOT NULL, tz TEXT NOT NULL, sends INTEGER NOT NULL DEFAULT 0, last_sent INTEGER,
+    PRIMARY KEY (user_id, kind))`).run();
+  RREADY = true;
+}
+const REMIND_MAX = 5;
+export async function saveReminder(env, userId, b) {
+  await remindTables(env);
+  const kind = b.kind === 'measure' ? 'measure' : null;
+  if (!kind || !/^\d{4}-\d\d-\d\d$/.test(String(b.due || ''))) return false;
+  let tz = String(b.tz || 'UTC').slice(0, 64);
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
+  const hour = Math.max(6, Math.min(21, Math.round(+b.hour || 9)));
+  const cur = await env.DB.prepare('SELECT due FROM reminders WHERE user_id=?1 AND kind=?2').bind(userId, kind).first();
+  /* A new due date starts a new round; the same one keeps its count. */
+  const reset = !cur || cur.due !== b.due;
+  await env.DB.prepare(`INSERT INTO reminders (user_id,kind,on_,due,hour,tz,sends,last_sent) VALUES (?1,?2,?3,?4,?5,?6,0,NULL)
+    ON CONFLICT(user_id,kind) DO UPDATE SET on_=?3, due=?4, hour=?5, tz=?6` + (reset ? ', sends=0, last_sent=NULL' : ''))
+    .bind(userId, kind, b.on ? 1 : 0, b.due, hour, tz).run();
+  return true;
+}
+function localNow(tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: p.year + '-' + p.month + '-' + p.day, hour: +p.hour };
+}
+/* Whether this hour is one to send in. Pure, so it can be tested. */
+function remindNow(r, L, now) {
+  if (!r.on_ || r.sends >= REMIND_MAX) return false;
+  if (L.date < r.due || L.hour < Math.max(8, r.hour) || L.hour >= 22) return false;
+  const gap = r.sends < 3 ? 4 * 3600e3 - 5 * 60e3 : 20 * 3600e3;
+  if (r.last_sent && now - r.last_sent < gap) return false;
+  /* The round is over when the due day is more than two days behind. */
+  return Math.round((Date.parse(L.date) - Date.parse(r.due)) / 864e5) <= 2;
+}
+export async function runReminders(env, origin) {
+  await remindTables(env);
+  const { results } = await env.DB.prepare('SELECT * FROM reminders WHERE on_=1 AND sends<?1').bind(REMIND_MAX).all();
+  const now = Date.now();
+  for (const r of results || []) {
+    let L; try { L = localNow(r.tz); } catch (e) { continue; }
+    if (!remindNow(r, L, now)) continue;
+    await notify(env, r.user_id, {
+      kind: 'measure', title: r.sends ? 'Заміри ще чекають' : 'Час замірів',
+      body: 'Сантиметр і три фото — дві хвилини.', tag: 'measure', url: '/?open=measure',
+    }, origin);
+    await env.DB.prepare('UPDATE reminders SET sends=sends+1, last_sent=?1 WHERE user_id=?2 AND kind=?3').bind(now, r.user_id, r.kind).run();
+  }
+}
+
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow };

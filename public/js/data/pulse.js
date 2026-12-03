@@ -13,7 +13,7 @@
    redrawn — the box being typed into is left alone. */
 
 let PULSE={requests:0,unread:0,invites:0,last:null}, PULSEPRIMED=false, PULSELASTID=null;
-const pulseTotal=()=>signedIn()?PULSE.requests+PULSE.unread+PULSE.invites:0;
+const pulseTotal=()=>(signedIn()?PULSE.requests+PULSE.unread+PULSE.invites:0)+(typeof msIsDue==='function'&&!(typeof onboardStep==='function'&&onboardStep())&&msIsDue()&&msSet().on?1:0);
 const pulseOf=k=>signedIn()?({chats:PULSE.unread,friends:PULSE.requests,invites:PULSE.invites}[k]||0):0;
 /* A count as a badge: nothing at zero, "9+" past nine. */
 function badge(n,cls){return n>0?'<span class="badge'+(cls?' '+cls:'')+'">'+(n>9?'9+':n)+'</span>':''}
@@ -102,14 +102,16 @@ function openFromUrl(){
   history.replaceState(null,'',location.pathname+location.hash);
 }
 function openTarget(v){
-  if(!v||!signedIn())return;
+  if(!v)return;
+  if(!signedIn()&&!/^(body|measure)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
+  if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
   if(c){openChat(c[1].toLowerCase());return}
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&signedIn()){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

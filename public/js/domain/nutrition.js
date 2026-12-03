@@ -702,12 +702,78 @@ function trainDaysPerWeek(){
   if(!h.length)return 4;
   return clamp(Math.round(avg(h.map(w=>w.n))),1,6);
 }
+/* ---------- which days of a week are training days ----------
+   Carbohydrate follows training, so the plan has to know the training days
+   before they happen — asking only "was there a session on this date" put
+   the extra carbohydrate on days already gone and left every day still to
+   come at the rest-day figure, so the week came out short of its own total.
+
+   A week is decided day by day:
+     · a day already past is what happened: a session or none;
+     · today or a later day with a session logged is a training day;
+     · a later day the person marked (planDays) is what they marked;
+     · the rest are filled up to the usual number of sessions a week, on
+       the weekdays they have trained on most over the last six weeks
+       (Mon, Wed, Fri, Tue, Thu, Sat, Sun when there is no history yet).
+   Weekday index: 0 = Monday. */
+const WD_ORDER=[0,2,4,1,3,5,6];
+const wdOf=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
+function weekdayHabit(){
+  const ws=weekStart(today()), from=addDays(ws,-42), cnt=[0,0,0,0,0,0,0];
+  const seen={};
+  ST.sessions.forEach(function(x){if(x.date>=from&&x.date<ws&&!seen[x.date]){seen[x.date]=1;cnt[wdOf(x.date)]++}});
+  return cnt;
+}
+function planMarks(){const f=ST.food||(ST.food={});return f.planDays||(f.planDays={})}
+let WTP_K=null,WTP_V=null;
+function weekTrainPlan(ws){
+  /* Asked many times per screen; the answer only moves when sessions, marks,
+     the day or the draft do. */
+  const k=ws+'|'+today()+'|'+ST.sessions.length+'|'+(ST.sessions[0]&&ST.sessions[0].date)+'|'+JSON.stringify(planMarks())+'|'+(ST.draft&&ST.draft.date||'');
+  if(k===WTP_K)return WTP_V;
+  WTP_K=k; WTP_V=weekTrainPlanRaw(ws); return WTP_V;
+}
+function weekTrainPlanRaw(ws){
+  const n=trainDaysPerWeek(), t=today(), ov=planMarks(), cnt=weekdayHabit();
+  const days=[];for(let i=0;i<7;i++)days.push(addDays(ws,i));
+  const on={}; let fixed=0;
+  days.forEach(function(d){
+    if(d<t)on[d]=trainedOn(d);
+    else if(trainedOn(d))on[d]=true;
+    else if(Object.prototype.hasOwnProperty.call(ov,d))on[d]=!!ov[d];
+    else on[d]=null;
+    if(on[d])fixed++;
+  });
+  let left=Math.max(0,n-fixed);
+  days.filter(function(d){return on[d]===null})
+    .sort(function(a,b){const ia=wdOf(a),ib=wdOf(b);return (cnt[ib]-cnt[ia])||(WD_ORDER.indexOf(ia)-WD_ORDER.indexOf(ib))})
+    .forEach(function(d){on[d]=left>0;if(left>0)left--});
+  return on;
+}
+/* How a day's plan was arrived at, for the screen: 'done' (it happened),
+   'set' (marked by hand), 'auto' (filled from habit), 'past'. */
+function planSource(d){
+  if(d<today())return'past';
+  if(trainedOn(d))return'done';
+  return Object.prototype.hasOwnProperty.call(planMarks(),d)?'set':'auto';
+}
+/* Marks a coming day as a training or rest day. Old marks are dropped so
+   the store does not grow forever. */
+function setPlanDay(d,isTrain){
+  const m=planMarks(), cut=addDays(today(),-14);
+  Object.keys(m).forEach(function(k){if(k<cut)delete m[k]});
+  m[d]=!!isTrain;
+}
+function clearPlanDay(d){delete planMarks()[d]}
+
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
-   moved off rest days onto training days, where it is of use. */
+   moved off the week's rest days onto its training days, in proportion, so
+   seven days still add up to seven times the daily goal. */
 function dayTargets(d){
   const g=foodState().goals;
   if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
-  const n=trainDaysPerWeek(), rest=7-n;
+  const plan=weekTrainPlan(weekStart(d));
+  const n=Object.keys(plan).filter(function(k){return plan[k]}).length, rest=7-n;
   if(n<=0||rest<=0)return Object.assign({},g,{kind:'flat'});
 
   const m=ST.mesos.find(x=>x.active);
@@ -719,7 +785,7 @@ function dayTargets(d){
   let shift=Math.round(g.c*0.22);                    // carbs taken off each rest day
   if(fl)shift=Math.min(shift,Math.floor((g.kcal-fl)/4));
   if(shift<=0)return Object.assign({},g,{kind:'flat'});
-  const t=trainedOn(d);
+  const t=!!plan[d];
   let c=t ? g.c+Math.round(shift*rest/n) : g.c-shift;
   if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;

@@ -33,7 +33,8 @@ function viewMe(){
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
-    ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',pulseTotal()],
+    ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
+    ['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],

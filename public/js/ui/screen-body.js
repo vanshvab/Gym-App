@@ -1,0 +1,216 @@
+/* OVERHUMAN — screen: body
+   Weight, the tape and progress photos in one place. Weight is a number a
+   day and feeds the expenditure maths; the tape and the photos are a
+   check-in every week or two that a person reads. Both were stored before
+   this screen existed, but the only way in was a chart button and an import.
+
+   The check-in has a day of the week the person picks. When it comes the
+   app marks it (a badge on More and on the tile, a card at the top here, a
+   banner once a day) and the server sends a push: at the chosen hour, twice
+   more that day four hours apart, then once on each of the next two days,
+   and never again for that round once the tape has been written.
+
+   Photos never leave the device: IndexedDB, as workout photos (photos.js).
+   Layer rule: files under domain/ and core/ never touch the DOM.          */
+
+const BP_POSES=[['front','Спереду'],['side','Збоку'],['back','Ззаду']];
+const MS_MAIN=['waist','chest','hips','shoulder','bicepR','thighR'];
+const WD_NAMES=['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'];
+
+/* ---------- when the check-in is due ---------- */
+function msSet(){
+  const s=ST.settings;
+  return {day:typeof s.msDay==='number'?s.msDay:6, hour:typeof s.msHour==='number'?s.msHour:9,
+    every:s.msEvery===2?2:1, on:s.msRemind!==false};
+}
+const msLast=()=>{const a=(ST.profile.ms||[]);return a.length?a[0].date:null};
+const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
+/* The check-in date this round: the chosen weekday, once the interval has
+   nearly run since the last one (three days of slack either way, so a
+   Saturday check-in done on Sunday does not push the next one a week). */
+function msDue(){
+  const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
+  let d=last?addDays(last,s.every*7-3):addDays(today(),-6);
+  while(((new Date(d+'T00:00:00').getDay()+6)%7)!==s.day)d=addDays(d,1);
+  return d;
+}
+const msIsDue=()=>msDue()<=today();
+
+/* ---------- the screen ---------- */
+function viewBody(){
+  let h='<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Тіло')+'</h2>';
+  const due=msIsDue(), s=msSet();
+  if(due)h+='<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
+    '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
+    '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
+  h+=bodyWeight()+bodyTape()+bodyPhotos()+bodyRemind();
+  return h;
+}
+
+function bodyWeight(){
+  const bw=ST.profile.bw||[], last=bw[0], bt=bwTrend(14), pts=bw.slice(0,60).reverse();
+  let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+
+    '<div class="bhead"><div><b class="num">'+(last?String(last.kg).replace('.',LOC()==='uk-UA'?',':'.'):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
+    '<span>'+(last?esc(fmtD(last.date))+(bt?' · '+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' '+esc(tr('кг за 2 тижні')):''):esc(tr('ще не записано')))+'</span></div></div>'+
+    '<div class="bwin"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(last?last.kg:'—')+'">'+
+    '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
+  if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>';
+  else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
+  return h+'</div>';
+}
+function bodyBW(){
+  const v=+String($('#bwin').value).replace(',','.');
+  if(!(v>25&&v<350)){toast('Введи вагу');return}
+  addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();
+}
+
+function bodyTape(){
+  const ms=ST.profile.ms||[], cur=ms[0], prev=ms[1];
+  let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
+  if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
+    '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
+  h+='<div class="bhead"><div><span>'+esc(tr('Останні'))+' · '+esc(fmtD(cur.date))+'</span></div><button class="btn sm" onclick="msSheet(\''+cur.date+'\')">'+esc(tr('Змінити'))+'</button></div>';
+  h+='<div class="msgrid">'+MS_MAIN.filter(k=>cur[k]!=null).map(function(k){
+    const v=+cur[k], p=prev&&prev[k]!=null?+prev[k]:null, d=p==null?null:Math.round((v-p)*10)/10;
+    return'<div><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+v+'<small> '+esc(tr('см'))+'</small></b>'+
+      (d?'<em class="'+(d>0?'up':'down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</em>':'<em>&nbsp;</em>')+'</div>';
+  }).join('')+'</div>';
+  const rest=MEASURE_KEYS.filter(k=>MS_MAIN.indexOf(k)<0&&cur[k]!=null);
+  if(rest.length)h+='<details class="msmore"><summary>'+esc(tr('Усі заміри'))+' · '+rest.length+'</summary>'+rest.map(function(k){
+    const p=prev&&prev[k]!=null?Math.round((cur[k]-prev[k])*10)/10:null;
+    return'<div class="msline"><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+cur[k]+' '+esc(tr('см'))+'</b><em>'+(p?(p>0?'+':'−')+Math.abs(p):'')+'</em></div>';
+  }).join('')+'</details>';
+  if(ms.length>1)h+='<details class="msmore"><summary>'+esc(tr('Історія'))+' · '+ms.length+'</summary>'+ms.slice(0,24).map(r=>
+    '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+r.waist:'')+'</b><em>›</em></button>').join('')+'</details>';
+  h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button>';
+  return h+'</div>';
+}
+
+/* One sheet for a whole check-in: the date, every site with the last value
+   as its placeholder, and the three photos underneath. Only what is typed is
+   written — a day where only the waist was measured keeps the rest blank. */
+function msSheet(date){
+  const d=date||today(), ms=ST.profile.ms||[], row=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
+  let h='<h3>'+esc(tr(date?'Заміри':'Нові заміри'))+'</h3>'+
+    '<label class="field"><span>'+esc(tr('Дата'))+'</span><input type="date" id="ms_d" value="'+d+'" max="'+today()+'"></label>'+
+    '<p class="tiny dim" style="margin:8px 0 12px">'+esc(tr('Зранку, до їжі, стрічка щільно, але без затискання. Обидві сторони окремо.'))+'</p>'+
+    '<div class="msform">'+MEASURE.map(function(m){
+      const k=m[0];
+      return'<label><span>'+esc(tr(m[1]))+'</span><input type="number" step="0.1" inputmode="decimal" id="ms_'+k+'" value="'+(row[k]!=null?row[k]:'')+'" placeholder="'+(prev[k]!=null?prev[k]:'—')+'"><i>'+esc(tr('см'))+'</i></label>';
+    }).join('')+
+    '<label><span>'+esc(tr('Жир, %'))+'</span><input type="number" step="0.1" inputmode="decimal" id="ms_fat" value="'+(row.fat!=null?row.fat:'')+'" placeholder="'+(prev.fat!=null?prev.fat:'—')+'"><i>%</i></label></div>'+
+    '<div class="sectitle" style="margin-top:18px">'+esc(tr('Фото'))+'</div>'+bpSlots(d)+
+    '<button class="btn block primary" style="margin-top:16px" onclick="msSave()">'+esc(tr('Зберегти'))+'</button>';
+  sheet(h);hydratePhotos();
+}
+function msSave(){
+  const d=$('#ms_d').value||today(), rec={date:d}; let n=0;
+  MEASURE_KEYS.concat(['fat']).forEach(function(k){
+    const el=$('#ms_'+k); if(!el||el.value==='')return;
+    const v=+String(el.value).replace(',','.'); if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}
+  });
+  const hasPh=bpList().some(x=>x.date===d);
+  if(!n&&!hasPh){toast('Введи хоча б один замір');return}
+  if(n)addMeasure(rec);
+  save();closeSheet();toast(tr('Заміри збережено'));
+  if(typeof remindSync==='function')remindSync();
+  render();
+}
+
+/* ---------- progress photos ---------- */
+const bpId=(d,p)=>'bp-'+d+'-'+p;
+function bpSlots(d){
+  const r=bpList().find(x=>x.date===d)||{poses:[]};
+  return'<div class="bpslots">'+BP_POSES.map(function(p){
+    const has=r.poses.indexOf(p[0])>=0;
+    return'<label class="bpslot'+(has?' has':'')+'">'+(has?'<img data-photo="'+bpId(d,p[0])+'" alt="">':icon('camera',22))+
+      '<span>'+esc(tr(p[1]))+'</span><input type="file" accept="image/*" capture="environment" onchange="bpTake(this,\''+d+'\',\''+p[0]+'\')"></label>';
+  }).join('')+'</div>';
+}
+async function bpTake(input,d,pose){
+  const f=input.files&&input.files[0]; if(!f)return;
+  const dEl=$('#ms_d'); if(dEl&&dEl.value)d=dEl.value;
+  try{
+    const blob=await photoShrink(f); await photoPut(bpId(d,pose),blob);
+    const l=bpList(); let r=l.find(x=>x.date===d);
+    if(!r){r={date:d,poses:[]};l.push(r);l.sort((a,b)=>a.date<b.date?1:-1)}
+    if(r.poses.indexOf(pose)<0)r.poses.push(pose);
+    save();
+    const slot=input.closest('.bpslot'); if(slot){slot.classList.add('has');const u=URL.createObjectURL(blob);
+      slot.querySelector('svg')&&slot.querySelector('svg').remove();
+      let img=slot.querySelector('img'); if(!img){img=document.createElement('img');slot.prepend(img)} img.src=u;}
+    if(!$('#ms_d'))render();
+  }catch(e){toast('Не вдалось зберегти фото')}
+}
+let BPCMP=null;
+function bodyPhotos(){
+  const l=bpList();
+  let h='<div class="sectitle">'+esc(tr('Фото'))+'</div><div class="card">';
+  if(!l.length)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Три кадри — спереду, збоку, ззаду — при тому самому світлі й місці. Через місяць саме вони покажуть, що змінилось.'))+'</p>'+
+    '<button class="btn block primary" onclick="msSheet()">'+icon('camera',18)+esc(tr('Перші фото'))+'</button></div>';
+  const a=l[0], b=l.length>1?(l.find(x=>x.date===BPCMP)||l[l.length-1]):null;
+  h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b.date))+' → '+esc(fmtD(a.date)):esc(fmtD(a.date)))+'</span></div>'+
+    (l.length>1?'<button class="btn sm" onclick="bpPick()">'+esc(tr('Порівняти з'))+'</button>':'')+'</div>';
+  h+='<div class="bpcmp">'+BP_POSES.map(function(p){
+    const cell=r=>r&&r.poses.indexOf(p[0])>=0?'<img data-photo="'+bpId(r.date,p[0])+'" alt="" onclick="bpOpen(\''+r.date+'\',\''+p[0]+'\')">':'<span class="bpno">—</span>';
+    return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(tr(p[1]))+'</span></div>';
+  }).join('')+'</div>';
+  h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('camera',18)+esc(tr('Нові фото'))+'</button>';
+  return h+'</div>';
+}
+function bpPick(){
+  const l=bpList().slice(1);
+  sheet('<h3>'+esc(tr('Порівняти з'))+'</h3><div class="menu">'+l.map(r=>
+    '<button onclick="BPCMP=\''+r.date+'\';closeSheet();render()"><span class="grow">'+esc(fmtD(r.date))+'</span><span class="dim">'+r.poses.length+' '+esc(tr('фото'))+'</span></button>').join('')+'</div>');
+}
+function bpOpen(d,p){
+  sheet('<h3>'+esc(fmtD(d))+' · '+esc(tr((BP_POSES.find(x=>x[0]===p)||[])[1]||''))+'</h3>'+
+    '<img class="bpbig" data-photo="'+bpId(d,p)+'" alt="">'+
+    '<button class="btn block danger" style="margin-top:14px" onclick="bpDel(\''+d+'\',\''+p+'\')">'+esc(tr('Видалити фото'))+'</button>');
+  hydratePhotos();
+}
+function bpDel(d,p){
+  photoDel(bpId(d,p));
+  const l=bpList(), r=l.find(x=>x.date===d);
+  if(r){r.poses=r.poses.filter(x=>x!==p);if(!r.poses.length)ST.profile.bp=l.filter(x=>x!==r)}
+  save();closeSheet();render();
+}
+
+/* ---------- the reminder ---------- */
+function bodyRemind(){
+  const s=msSet(), due=msDue();
+  return'<div class="sectitle">'+esc(tr('Нагадування'))+'</div><div class="card setcard">'+
+    '<div class="setrow2"><span>'+esc(tr('День замірів'))+'</span><div class="wdpick">'+WD_NAMES.map((n,i)=>
+      '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
+    pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
+    '<div class="setrow2 setinline"><span>'+esc(tr('Година'))+'</span><b class="num">'+String(s.hour).padStart(2,'0')+':00</b>'+
+      '<span class="istep"><button aria-label="−" onclick="msSetHour(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="msSetHour(1)">'+icon('plus',18)+'</button></span></div>'+
+    pillRow('Нагадувати',[['1','Так'],['0','Ні']],s.on?'1':'0','msSetOn')+
+    '<p class="tiny dim" style="margin:6px 0 8px">'+esc(tr('Наступні'))+': <b>'+esc(tr(WD_NAMES[(new Date(due+'T00:00:00').getDay()+6)%7]))+', '+esc(fmtD(due).replace(/\.$/,''))+'</b>. '+
+      esc(tr('Нагадаю тричі того дня, потім ще два дні — доки заміри не записано.'))+
+      (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p></div>';
+}
+function msSetDay(i){ST.settings.msDay=i;save();remindSync();render()}
+function msSetEvery(v){ST.settings.msEvery=v==='2'?2:1;save();remindSync();render()}
+function msSetHour(d){const h=msSet().hour;ST.settings.msHour=clamp(h+d,6,21);save();remindSync();render()}
+function msSetOn(v){ST.settings.msRemind=v==='1';save();remindSync();render()}
+
+/* The server sends the push, so it is told the plan: the due date, the hour,
+   the time zone. Recomputed after every check-in, so a written tape stops
+   the reminders for that round. */
+async function remindSync(){
+  if(!signedIn())return;
+  const s=msSet();
+  try{await api('reminders',{method:'POST',body:{kind:'measure',on:s.on,due:msDue(),hour:s.hour,
+    tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC')}})}catch(e){}
+}
+/* Once a day inside the app, the first time it is opened on or after the
+   due date. */
+function remindBanner(){
+  if(typeof onboardStep==='function'&&onboardStep())return;
+  if(!msIsDue()||!msSet().on)return;
+  if(ST.settings.msNagged===today())return;
+  ST.settings.msNagged=today();save();
+  setTimeout(function(){toast(tr('Час замірів'),{kind:'info',sub:tr('Сантиметр і три фото'),action:{label:tr('Почати'),fn:function(){TAB='me';NAV=[{screen:'body',params:{}}];render();msSheet()}}})},1200);
+}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{remindBanner();remindSync()}catch(e){}},0)});

@@ -29,3 +29,8 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 # app works without the AI layer).
 [ai]
 binding = "AI"
+
+# Hourly: measurement reminders (worker/push.js runReminders). The worker
+# decides per person, in their own time zone, whether this hour is the one.
+[triggers]
+crons = ["7 * * * *"]

@@ -4,7 +4,7 @@
    inbox). Signing in needs the code posted from that page or typed into the
    app — an action no scanner takes. */
 
-import { notify, saveSub, dropSub, vapidPublic } from './push.js';
+import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders } from './push.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -685,6 +685,10 @@ async function api(req, env, url, ctx) {
     if (!(await saveSub(env, me.id, body.sub))) return bad('Неповна підписка');
     return json({ ok: true });
   }
+  if (p === 'reminders' && method === 'POST') {
+    if (!(await saveReminder(env, me.id, body))) return bad('Неповне нагадування');
+    return json({ ok: true });
+  }
   if (p === 'push/sub' && method === 'DELETE') { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); }
 
   if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
@@ -1009,6 +1013,10 @@ async function api(req, env, url, ctx) {
 }
 
 export default {
+  /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runReminders(env, env.APP_ORIGIN || 'https://overhuman.app'));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
 

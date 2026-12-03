@@ -39,5 +39,19 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(plain&&new TextDecoder().decode(plain.slice(0,-1))===msg,'and reads back the same text, Cyrillic and emoji included');
   const rec2=await T.encrypt({p256dh:T.b64u(uaPub),auth:T.b64u(auth)},msg);
   ok(T.b64u(rec2.slice(0,16))!==T.b64u(salt),'every push gets a fresh salt');
+  /* reminders: when the hour is one to send in */
+  const R=(o)=>Object.assign({on_:1,due:'2026-12-06',hour:9,sends:0,last_sent:null},o), H=3600e3, now=Date.parse('2026-12-06T12:00:00Z');
+  ok(!T.remindNow(R(),{date:'2026-12-05',hour:10},now),'not before the due day');
+  ok(!T.remindNow(R(),{date:'2026-12-06',hour:8},now),'not before the chosen hour');
+  ok(T.remindNow(R(),{date:'2026-12-06',hour:9},now),'at the chosen hour on the due day');
+  ok(!T.remindNow(R({sends:1,last_sent:now-2*H}),{date:'2026-12-06',hour:11},now),'not again two hours later');
+  ok(T.remindNow(R({sends:1,last_sent:now-4*H}),{date:'2026-12-06',hour:13},now),'again four hours later');
+  ok(!T.remindNow(R({sends:3,last_sent:now-10*H}),{date:'2026-12-06',hour:21},now),'after three, not the same evening');
+  ok(T.remindNow(R({sends:3,last_sent:now-21*H}),{date:'2026-12-07',hour:9},now),'the next day once');
+  ok(!T.remindNow(R({sends:5}),{date:'2026-12-08',hour:9},now),'five at most');
+  ok(!T.remindNow(R(),{date:'2026-12-09',hour:9},now),'the round ends two days after the due day');
+  ok(!T.remindNow(R(),{date:'2026-12-06',hour:22},now),'quiet after 22:00');
+  ok(!T.remindNow(R({on_:0}),{date:'2026-12-06',hour:9},now),'off means off');
+  ok(T.localNow('Europe/Oslo').date.length===10,'local date in the person\'s own time zone');
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();
