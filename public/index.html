@@ -47,6 +47,10 @@
   --fg:#F5F5F7; --fg-2:#A3A3AD; --fg-3:#8B8B95;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  /* Notification material: the Island is black, a banner is glass — lighter
+     than the page, blurring what is under it, edged so it never sinks in. */
+  --isl-bg:rgba(50,50,56,.96); --isl-fg:#FFFFFF; --isl-sub:rgba(255,255,255,.66); --isl-well:rgba(255,255,255,.16);
+  --isl-act:#000; --isl-edge:rgba(255,255,255,.16); --isl-shadow:.55;
   --ctl:rgba(255,255,255,.10); --ctl-press:rgba(255,255,255,.16); --line-strong:rgba(255,255,255,.16); --seg-on:#3A3A41;
   --signal:#C9C9D2;
   --ok:#4FC08D; --warn:#E0B15C; --bad:#FF6B6B; --cool:#8A8A99;
@@ -66,6 +70,7 @@
     --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
+    --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
     --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
@@ -78,6 +83,7 @@
   --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
+  --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
   --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
@@ -369,32 +375,33 @@ details.why[open] summary::after{transform:rotate(-90deg)}
 details.why p{margin:0 0 12px;font-size:var(--fs-sm);line-height:1.45}
 details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin-top:3px}
 .island,.resttimer{position:fixed;left:50%;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);
-  transform:translateX(-50%);width:min(calc(100vw - 24px),400px);background:#000;color:#fff;border-radius:30px;
+  transform:translateX(-50%);width:min(calc(100vw - 24px),400px);background:var(--isl-bg);color:var(--isl-fg);border-radius:30px;
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   display:flex;align-items:center;gap:14px;padding:14px 16px 14px 14px;min-height:72px;
-  box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.09);transform-origin:50% 0;
+  box-shadow:0 18px 50px rgba(0,0,0,var(--isl-shadow)),inset 0 0 0 1px var(--isl-edge);transform-origin:50% 0;
   animation:islandIn .5s cubic-bezier(.32,1.4,.5,1) both}
 @keyframes islandIn{0%{opacity:0;transform:translateX(-50%) scale(.32,.5)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes islandOut{to{opacity:0;transform:translateX(-50%) scale(.32,.5)}}
 .island.out{animation:islandOut .24s cubic-bezier(.5,0,.75,0) forwards}
-.iwell{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.iwell{width:44px;height:44px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--isl-well);color:var(--isl-fg)}
 .island.k-ok .iwell{background:#30D158;color:#000}
 .island .iwell svg{width:22px;height:22px}
 .island.k-warn .iwell{background:#FFD60A;color:#000}
 .island.k-bad .iwell{background:#FF453A;color:#fff}
 .itext{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.itext b{font-size:var(--fs-md);font-weight:600;line-height:1.25;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.itext span{font-size:var(--fs-sm);color:rgba(255,255,255,.62);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.iact{flex:0 0 auto;min-height:40px;padding:0 18px;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:var(--fs-sm)}
+.itext b{font-size:var(--fs-md);font-weight:600;line-height:1.25;color:var(--isl-fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.itext span{font-size:var(--fs-sm);color:var(--isl-sub);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.iact{flex:0 0 auto;min-height:40px;padding:0 18px;border-radius:999px;background:var(--isl-fg);color:var(--isl-act);font-weight:700;font-size:var(--fs-sm)}
 body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .resttimer{gap:14px;overflow:hidden;padding-bottom:18px}
 .iwell.rw{background:rgba(255,159,10,.2);color:#FF9F0A}
 .rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:rgba(255,159,10,.2);overflow:hidden}
 .rbar i{display:block;height:100%;width:100%;background:#FF9F0A;border-radius:2px;transition:width 1s linear}
 .rtext{flex:1;min-width:0;display:flex;flex-direction:column}
-.rtext span{font-size:var(--fs-xs);color:rgba(255,255,255,.6)}
+.rtext span{font-size:var(--fs-xs);color:var(--isl-sub)}
 .rtext b{font-family:var(--font-brand);font-size:26px;font-weight:700;color:#FF9F0A;line-height:1.05}
 .rkey{width:48px;height:48px;flex:0 0 auto;border-radius:50%;background:rgba(255,159,10,.18);color:#FF9F0A;font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
-.rkey.skip{background:rgba(255,255,255,.14);color:#fff}
+.rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
 .setrow2{padding:14px 0;border-bottom:1px solid var(--line)}
 .setrow2:last-child{border-bottom:0}
 .setrow2>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:8px;font-weight:500}
