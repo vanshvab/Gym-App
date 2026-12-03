@@ -1357,6 +1357,34 @@ t('the energy-availability stop: no target below the per-sex floor',()=>{
     ok(x.kcal>=fl||(x.stop&&x.stop.code==='noroom'),'under the floor with room to spare: '+JSON.stringify(x));
   }
 });
+/* ---------- the load step ---------- */
+t('the five per cent cap survives the rounding, and the step comes from the log',()=>{
+  const {api:B}=boot();
+  const S2=(w,reps,rir)=>S(w,reps,rir);
+  const ex=id('Lateral Raise');
+  const sess=(date,w,reps,rir)=>({id:'s'+date,date,week:1,dayIdx:0,entries:[{exId:ex,sets:[S2(w,reps,rir)]}]});
+  /* The defect: the cap is five per cent of the load, but the rounding ran
+     after it. At 25 kg the ceiling is 26.25 and the nearest 2.5 kg is 27.5 —
+     ten per cent, double what was asked for. Below about 50 kg this happened
+     on every suggestion, which is every upper-body movement for most people
+     and nearly everything for a smaller lifter. */
+  B.ST.sessions=[sess('2026-02-01',25,10,4)];
+  const r=B.suggestLoad(ex,null,1,{date:'2026-02-01',lo:8,hi:20});
+  ok(r.w<=26.25+1e-9,'the suggestion stayed inside the cap, got '+r.w);
+  is([r.w,r.k],[25,'reps'],'the plate is too big a step, so the rep goes up instead — which is what the engine says when it cannot move the bar');
+  is(B.roundLoad(26.25),27.5,'nearest-plate rounding on its own still walks past it');
+  is(B.floorLoad(26.25),25,'which is why anywhere a cap must hold, it rounds down');
+  /* And the step itself is the gym's, not an assumed rack. Three different
+     loads are needed before the log is believed: two points fit any step. */
+  is(B.loadStep(20),2.5,'the default above 20 kg');
+  is(B.loadStep(20,2),2,'a 2 kg rack');
+  is(B.loadStep(8),1,'and 1 kg under 20');
+  B.ST.sessions=[sess('2026-01-18',16,10,2),sess('2026-01-25',18,10,2),sess('2026-02-01',20,12,3)];
+  const top=B.suggestLoad(ex,null,1,{date:'2026-02-01',lo:8,hi:12});
+  is(top.k,'top','at the top of the rep range the engine adds weight');
+  is(top.w,22,'and it adds this gym\'s 2 kg, not an assumed 2.5');
+});
+
 /* ---------- the app no longer assumes a man ---------- */
 t('the energy-availability floor is per sex, and a woman can cut at all',()=>{
   /* The number everyone quotes is 30, and the app put 30 on INTAKE — which is

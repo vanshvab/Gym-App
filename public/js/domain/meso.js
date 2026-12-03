@@ -251,8 +251,20 @@ function firstWeekTop(m,exId){
 
    capped at +5 % and -10 %, then rounded to what can be loaded (2.5 kg, or
    1 kg under 20 kg). If rounding lands on the same load, reps move instead.  */
-const roundLoad=w=>w<20?Math.round(w):r25(w);
-const stepUp=w=>w<20?w+1:w+2.5;
+/* What the gym actually offers, in kilograms. 2.5 above 20 kg and 1 below is
+   the default guess; `step` is this movement's own, taken from the log — the
+   largest increment every load ever logged is a multiple of (validate.js).
+   A lifter whose dumbbells go up in 2 kg, or whose stack moves in 5, gets
+   suggestions on their own equipment instead of on an assumed rack. */
+const loadStep=(w,step)=>step>0?step:(w<20?1:2.5);
+const roundLoad=(w,step)=>{const q=loadStep(w,step);return Math.round(w/q)*q};
+const stepUp=(w,step)=>w+loadStep(w,step);
+/* Round DOWN to what the gym offers. The cap on a week's jump is five per
+   cent, and rounding to the nearest plate can walk straight past it: at 25 kg
+   the ceiling is 26.25 and the nearest 2.5 is 27.5, which is ten per cent.
+   Below about 50 kg that happened on every single suggestion. So anywhere a
+   cap has to hold, the rounding goes down and never up. */
+const floorLoad=(w,step)=>{const q=loadStep(w,step);return Math.floor(w/q+1e-9)*q};
 const LOADWHY={
   up:'Запас був більший за ціль тижня — додай вагу, повтори ті самі',
   down:'Минулого разу запас був менший за ціль — трохи менше ваги, щоб його повернути',
@@ -286,11 +298,14 @@ function suggestLoad(exId,m,w,o){
      pull-up. */
   const day=o.date||today();
   const L0=(b.L!=null?b.L:loadOf(b,exId,p.date)) , asst=exAsst(exId);
-  const W=L=>roundLoad(extFor(L,exId,day));
+  /* The increment this movement has actually moved in, when the log shows one.
+     o.step lets a caller pass it; otherwise it is read here. */
+  const q=o.step!=null?o.step:(typeof exProfile==='function'?(exProfile(exId,o.beforeId)||{}).step:null);
+  const W=L=>roundLoad(extFor(L,exId,day),q);
   const Lof=lw=>loadOf({w:lw},exId,day);
   /* One step UP in load, as a number to log. On an assisted machine that is
      one step DOWN the stack: less help is more load. */
-  const stepUpW=lw=>asst?Math.max(0,lw<20?lw-1:lw-2.5):stepUp(lw);
+  const stepUpW=lw=>asst?Math.max(0,lw-loadStep(lw,q)):stepUp(lw,q);
 
   /* [GUIDE] recovery session: half the planned sets, half the reps, half the
      load. On a movement that carries the lifter, half the load is below what
@@ -336,8 +351,19 @@ function suggestLoad(exId,m,w,o){
   }
   const cap=b.reps+rir;                            // reps to failure at the last load
   let reps=clamp(b.reps,lo,hi);
-  const raw=clamp(L0*(30+cap)/(30+reps+t),L0*0.9,L0*1.05);
+  const hi5=L0*1.05, lo9=L0*0.9;
+  const raw=clamp(L0*(30+cap)/(30+reps+t),lo9,hi5);
   let nw=W(raw);
+  /* The cap is five per cent of the LOAD, and it has to survive the rounding.
+     Nearest-plate rounding can land above it — at 25 kg the ceiling is 26.25
+     and the nearest 2.5 is 27.5 — so when it does, the next number down is
+     taken instead. On an assisted machine "down in load" is up the stack,
+     which is why this is written in load and not in the logged number. */
+  if(Lof(nw)>hi5+1e-9){
+    const alt=asst?Math.ceil(extFor(hi5,exId,day)/loadStep(nw,q)-1e-9)*loadStep(nw,q)
+                  :floorLoad(extFor(hi5,exId,day),q);
+    if(Lof(alt)<=hi5+1e-9)nw=alt;
+  }
   /* Up and down are decided in load, never in the logged number: on an
      assisted machine a smaller number on the stack is a heavier set. */
   let Ln=Lof(nw);
