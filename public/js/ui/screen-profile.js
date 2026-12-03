@@ -188,8 +188,7 @@ function profileSheet(){
      sheet's edge. */
   const keep=window.__pkeep; window.__pkeep=null;
   PREST=keep?keep.rest:(ST.settings.rest||150);
-  sheet('<h3>Профіль</h3>'+
-    '<label class="field"><span>Імʼя</span><input type="text" id="p_n" value="'+esc(keep?keep.name:p.name)+'"></label>'+
+  sheet('<h3>Профіль</h3>'+meIdentity(keep)+
     '<div class="sectitle">Вуглеводи по днях тренувань</div>'+
     '<div class="seg" id="p_cc" data-v="'+cc+'">'+[['on','Переносити'],['off','Однаково щодня']].map(o=>
       '<button aria-pressed="'+(cc===o[0])+'" onclick="segPick(this,\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
@@ -205,6 +204,46 @@ function profileSheet(){
     '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
     '<button class="iconbtn" aria-label="Більше" onclick="restStep(1)">'+icon('plus',18)+'</button></div>'+
     '<button class="btn block primary" style="margin-top:20px" onclick="saveProfile()">Зберегти</button>');
+}
+/* ---------- who you are ----------
+   The account's identity, each line with its own rule: the name can change
+   once in half a year, the email and sex are set once and kept for good,
+   the year of birth (age is worked out from it, so it moves on its own) is
+   changed only on request. Locked lines say so and say why, rather than
+   just refusing the tap. */
+const NAME_EVERY=182, SUPPORT_MAIL='vanshvab@gmail.com';
+function nameFreeFrom(){const a=ST.profile.nameAt;return a?addDays(a,NAME_EVERY):null}
+function nameLocked(){const f=nameFreeFrom();return!!(f&&f>today())}
+function meIdentity(keep){
+  const p=ST.profile, acc=signedIn()?CL():null, sx=SEX(), by=BORN();
+  const lock='<span class="idlock">'+icon('check',12)+'</span>';
+  let h='<div class="menu idlist">';
+  /* name */
+  h+=nameLocked()
+    ?'<div class="idrow"><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b><small>'+esc(tr('Наступна зміна з'))+' '+fmtD(nameFreeFrom())+'</small></span></div>'
+    :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'">'+
+      '<small>'+esc(tr('Змінити можна раз на пів року'))+'</small></span></label>';
+  /* email */
+  h+='<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv">'+
+    (acc&&acc.email?'<b>'+esc(acc.email)+'</b><small>'+esc(tr('Привʼязана назавжди'))+'</small>':
+      '<button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button><small>'+esc(tr('Після входу не змінюється'))+'</small>')+'</span></div>';
+  /* sex */
+  h+='<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv">'+
+    (sx?'<b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b><small>'+esc(tr('Задано назавжди'))+'</small>':
+      '<span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span>'+
+      '<small>'+esc(tr('Обирається один раз: від неї залежать формули й норми'))+'</small>')+'</span></div>';
+  /* year of birth */
+  h+='<div class="idrow"><span class="idk">'+esc(tr('Вік'))+'</span><span class="idv">'+
+    (by?'<b>'+(ageNow()||'—')+' <span class="dim">· '+by+'</span></b><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
+      '<input type="number" id="p_by" inputmode="numeric" min="1920" max="2020" placeholder="'+esc(tr('Рік народження'))+'"><small>'+esc(tr('Вік рахується з року народження'))+'</small>')+'</span></div>';
+  return h+'</div>';
+}
+function ageRequest(){
+  const acc=signedIn()?CL():null;
+  confirmSheet('Змінити рік народження?','Рік змінюється за запитом: відкриється лист у пошті — напиши правильний рік, і його оновлять.','Написати',function(){
+    location.href='mailto:'+SUPPORT_MAIL+'?subject='+encodeURIComponent(tr('OVERHUMAN: зміна року народження'))+
+      '&body='+encodeURIComponent((acc&&acc.user?'@'+acc.user.handle+'\n':'')+tr('Зараз')+': '+BORN()+'\n'+tr('Правильний рік')+': ');
+  });
 }
 let PREST=150;
 function fmtRest(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
@@ -223,7 +262,16 @@ function setEffort(k){
   save();profileSheet();render();
 }
 function saveProfile(){
-  ST.profile.name=$('#p_n').value.trim();
+  const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx'), byEl=$('#p_by');
+  if(n&&!nameLocked()){const v=n.value.trim();if(v&&v!==p.name){p.name=v;p.nameAt=today()}}
+  if(byEl&&byEl.value){const y=+byEl.value;if(y>=1920&&y<=2020)p.born=y}
+  const sx=sxEl&&sxEl.dataset.v;
+  if(sx==='m'||sx==='f'){
+    /* Kept for good, so it is asked to be confirmed before it is written. */
+    ST.settings.rest=PREST||150;ST.settings.cycleCarbs=$('#p_cc').dataset.v==='on';save();
+    return confirmSheet(tr('Стать')+': '+tr(sx==='m'?'Чоловік':'Жінка')+'?','Змінити її потім не можна.','Підтвердити',function(){
+      p.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();closeSheet();render()});
+  }
   ST.settings.rest=PREST||150;
   ST.settings.cycleCarbs=$('#p_cc').dataset.v==='on';
   save();closeSheet();render();

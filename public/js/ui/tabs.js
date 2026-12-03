@@ -20,7 +20,7 @@ function renderTabs(){
   $('#tabbar').innerHTML=t.map(([k,l,ic])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
     (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'</button>').join('');
-  pinTabbar();
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(pinTabbar);
 }
 
 /* The bar is `position:fixed; bottom:0`, which on a desktop browser is the
@@ -38,8 +38,24 @@ function renderTabs(){
    has to move, in either direction. Where there is no visualViewport (every
    desktop browser that matters supports it, but still) the difference is zero
    and nothing happens. */
-/* The bar is pinned by CSS alone (fixed, bottom 0, body at least the full
-   dynamic viewport tall). An earlier script moved it by the visualViewport
-   offset, and iOS reports that offset during the rubber-band overscroll too,
-   so the bar was dragged up the screen with the page. */
-function pinTabbar(){const n=$('#tabbar');if(n&&n.style)n.style.transform=''}
+/* Two failures to steer between. In an iOS home-screen app a short page can
+   leave the fixed bar floating above the bottom with a band of background
+   under it, so the bar is told where the visible bottom is. But the visible
+   rectangle also moves while the page is pulled past its end (the rubber
+   band), and following that dragged the bar up the screen. So the bar is
+   measured against the visible HEIGHT only — never its offset — and only on
+   a resize, a rotation or a redraw, never on scroll. */
+function pinTabbar(){
+  const n=$('#tabbar'); if(!n||!n.getBoundingClientRect)return;
+  const vv=typeof window!=='undefined'&&window.visualViewport;
+  if(!vv||n.style.display==='none'){n.style.transform='';return}
+  n.style.transform='';
+  const d=Math.round(vv.height-n.getBoundingClientRect().bottom);
+  if(Math.abs(d)>1&&Math.abs(d)<240)n.style.transform='translateY('+d+'px)';
+}
+if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
+  const again=function(){requestAnimationFrame(function(){requestAnimationFrame(pinTabbar)})};
+  window.visualViewport.addEventListener('resize',again);
+  window.addEventListener('orientationchange',function(){setTimeout(pinTabbar,300)});
+  window.addEventListener('pageshow',again);
+}
