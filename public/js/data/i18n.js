@@ -165,6 +165,11 @@ function setLang(l){
    Keys are whole phrases as they are rendered: a key must begin and end at a
    word edge, so none starts or ends with a space. */
 Object.assign(DICT,{
+  "Це папка, а не програма": "This is a folder, not a program",
+  "Тут є назви днів і скільки в кожному вправ — самих вправ Hevy на сторінці папки не показує. Звідки їх узяти:": "It has the day names and how many movements each holds — Hevy does not show the movements themselves on a folder page. Where to get them:",
+  "Скриншот кожної програми окремо": "A screenshot of each routine on its own",
+  "Відкрий у Hevy один день — там видно вправи, сети й повтори. Скриншот кожного дня, по одному. Їх можна додавати один за одним.": "Open one day in Hevy — the exercises, sets and reps are there. Screenshot each day, one at a time; they can be added one after another.",
+  "Уся папка за раз, з усіма вправами. Hevy → Settings → Developer, потрібен Hevy Pro.": "The whole folder at once, with every exercise. Hevy → Settings → Developer, needs Hevy Pro.",
   "Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Найшвидше так:": "The page was opened in a real browser, but the exercises in it could not be picked apart. The quickest way:",
   "Сервер не може відкрити цю сторінку. Найшвидше так:": "The server cannot open this page. The quickest way:",
   "Скриншот — два дотики": "A screenshot — two taps",

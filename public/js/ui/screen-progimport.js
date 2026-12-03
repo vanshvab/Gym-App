@@ -130,6 +130,17 @@ function piLinkHelp(u){
       '<span>'+esc(tr('Усі папки й програми за раз. Hevy → Settings → Developer, потрібен Hevy Pro. Ключ — у те саме поле.'))+'</span></div></div>'+
     '<button class="btn block" style="margin-top:18px" onclick="closeSheet();var e=$(\'#pi_in\');if(e){e.value=\'\';piSense(\'\');e.focus()}">'+esc(tr('Зрозуміло'))+'</button>');
 }
+/* What a folder gives, and where the exercises actually live. */
+function piFolderHelp(){
+  sheet('<h3>'+esc(tr('Це папка, а не програма'))+'</h3>'+
+    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr('Тут є назви днів і скільки в кожному вправ — самих вправ Hevy на сторінці папки не показує. Звідки їх узяти:'))+'</p>'+
+    '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скриншот кожної програми окремо'))+'</strong>'+
+      '<span>'+esc(tr('Відкрий у Hevy один день — там видно вправи, сети й повтори. Скриншот кожного дня, по одному. Їх можна додавати один за одним.'))+'</span>'+
+      '<button class="btn sm primary" onclick="closeSheet();piPickFile()">'+esc(tr('Обрати файл'))+'</button></div></div>'+
+    '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Ключ API Hevy'))+'</strong>'+
+      '<span>'+esc(tr('Уся папка за раз, з усіма вправами. Hevy → Settings → Developer, потрібен Hevy Pro.'))+'</span></div></div>'+
+    '<button class="btn block" style="margin-top:18px" onclick="closeSheet()">'+esc(tr('Зрозуміло'))+'</button>');
+}
 /* File names like "IMG_0082" or "program" are not program names. */
 function piName(read,file,p){
   const junk=/^(img|image|scan|screenshot|photo|program|programme|routine|workout|hevy[-_ ]?routine|untitled|document|sheet\d*|аркуш\d*|\d+)[\s_-]*\d*$/i;
@@ -139,7 +150,14 @@ function piName(read,file,p){
   return p.days.length===1&&p.days[0].name?p.days[0].name:tr('Імпортована програма');
 }
 function piGot(progs){
+  /* A folder, not a program. Hevy's folder page and the image it saves list
+     the days and how many movements each holds — "11 exercises" — and never
+     the movements themselves. There is nothing to import from that, and
+     saying "no exercises found" sends the reader back to try the same thing
+     again. Say what it actually was, and what does hold the exercises. */
+  const folder=(progs||[]).some(p=>p&&p.counts>0&&p.days&&p.days.length&&!p.days.some(d=>d.items.length));
   progs=(progs||[]).filter(p=>p.days&&p.days.some(d=>d.items.length));
+  if(!progs.length&&folder)return piFolderHelp();
   progs.forEach(p=>{p.name=piName(p.name,p._file,p);delete p._file});
   if(!progs.length){closeSheet();toast('Вправ не знайдено',{kind:'warn',sub:'Перевір, що в джерелі є назви вправ, сети й повтори'});return}
   PIMP={progs};

@@ -143,7 +143,12 @@ function parseProgramText(text){
        (/[.,;!]/.test(l)||/^(?:rpe|rir|note|нотатка|примітка|tempo|темп)\b/i.test(l)||l.split(/\s+/).length>5)){
       last.note=(last.note?last.note+' ':'')+l;continue;
     }
-    if(PT_COUNT.test(l)){continue}
+    /* "11 exercises" with no exercise under it is the shape of a FOLDER
+       page: Hevy's folder image and folder link list the days and how many
+       movements each holds, and nothing else. Worth remembering, because
+       the screen that gets an empty program out of this should say that
+       rather than "no exercises found". */
+    if(PT_COUNT.test(l)){out.counts=(out.counts||0)+1;continue}
     const rest=ptRest(l);
     const sr=ptSetsReps(l);
     if(sr&&isSROnly(l)){                                   // "4 sets · 8-15 reps" under a name
