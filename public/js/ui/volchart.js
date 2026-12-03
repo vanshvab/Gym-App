@@ -43,7 +43,7 @@ function volChart(data,ind,keys,opts){
   const chip=(n,c,t)=>n?'<span class="vcchip"><i style="background:'+c+'"></i><b class="num">'+n+'</b> '+esc(tr(t))+'</span>':'';
   let h='<div class="vchart">';
   if(opts.head)h+=opts.head;
-  h+='<div class="vcchips">'+chip(cnt.prod,'var(--hi)','у зоні росту')+chip(cnt.need,'var(--fg-2)','треба додати')+
+  h+='<div class="vcchips">'+infoBtn('MEV')+chip(cnt.prod,'var(--hi)','у зоні росту')+chip(cnt.need,'var(--fg-2)','треба додати')+
     chip(cnt.over,'var(--warn)','біля стелі')+chip(cnt.above,'var(--bad)','понад MRV')+'</div>';
   let grid='';for(let v=0;v<=M;v+=step)grid+='<span style="bottom:'+H(v)+'"><em class="num">'+v+'</em></span>';
   h+='<div class="vcplot"><div class="vcgrid">'+grid+'</div><div class="vcscroll" id="vcscroll">';
@@ -72,9 +72,9 @@ function vcDetail(k){
       '<span class="vcsm" style="left:'+P(L.mrv)+'"></span>'+
       '<span class="vcsf" style="width:'+P(n)+';background:'+col+'"></span>'+
       '<span class="vcsp" style="left:'+P(n)+';border-color:'+col+'"></span></div>'+
-    '<div class="vcticks"><span style="left:'+P(L.mev)+'"><b class="num">'+L.mev+'</b>MEV</span>'+
-      '<span style="left:'+P(L.mav)+'"><b class="num">'+L.mav+'</b>MAV</span>'+
-      '<span style="left:'+P(L.mrv)+'" class="r"><b class="num">'+L.mrv+'</b>MRV</span></div>'+
+    '<div class="vcticks"><span style="left:'+P(L.mev)+'"><b class="num">'+L.mev+'</b>'+abbr('MEV')+'</span>'+
+      '<span style="left:'+P(L.mav)+'"><b class="num">'+L.mav+'</b>'+abbr('MAV')+'</span>'+
+      '<span style="left:'+P(L.mrv)+'" class="r"><b class="num">'+L.mrv+'</b>'+abbr('MRV')+'</span></div>'+
     '<p class="vcadv">'+esc(vcAdvice(k,n))+'</p>';
 }
 function vcPick(k){

@@ -291,8 +291,8 @@ function viewRun(){
     if(P.tune){
       h+='<div class="sectitle">Тижні й RIR</div><div class="card"><div class="fieldrow">'+
         '<label class="field"><span>Тижнів росту</span><input type="number" inputmode="numeric" id="run_weeks" min="3" max="8" value="'+planWeeks(P)+'" oninput="RUN.weeks=clamp(+this.value||0,3,8)" onchange="this.value=planWeeks(RUN);runDerived()"></label>'+
-        '<label class="field"><span>RIR на старті</span><input type="number" inputmode="numeric" min="1" max="4" value="'+P.startRIR+'" oninput="RUN.startRIR=clamp(+this.value||0,0,4)" onchange="this.value=RUN.startRIR;runDerived()"></label>'+
-        '<label class="field"><span>RIR у кінці</span><input type="number" inputmode="numeric" min="0" max="2" value="'+P.endRIR+'" oninput="RUN.endRIR=clamp(+this.value||0,0,3)" onchange="this.value=RUN.endRIR;runDerived()"></label></div>'+
+        '<label class="field"><span>'+abbr('RIR')+' '+tr('на старті')+'</span><input type="number" inputmode="numeric" min="1" max="4" value="'+P.startRIR+'" oninput="RUN.startRIR=clamp(+this.value||0,0,4)" onchange="this.value=RUN.startRIR;runDerived()"></label>'+
+        '<label class="field"><span>'+abbr('RIR')+' '+tr('у кінці')+'</span><input type="number" inputmode="numeric" min="0" max="2" value="'+P.endRIR+'" oninput="RUN.endRIR=clamp(+this.value||0,0,3)" onchange="this.value=RUN.endRIR;runDerived()"></label></div>'+
         '<p class="tiny muted" id="run_rirs" style="margin:10px 0 0">'+runRirLine()+'</p></div>'+
         '<div id="run_fc">'+forecastCard(rampForecast(P.days),planWeeks(P),true)+'</div>';
     } else h+='<button class="btn block ghost sm" style="margin-top:12px" onclick="RUN.tune=true;runKeep();render()">Задати тижні й RIR самому</button>';

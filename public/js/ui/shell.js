@@ -8,6 +8,26 @@ const $=s=>document.querySelector(s);
 const V=()=>$('#view');
 let TAB='train', NAV=[], SHEET=null;
 function go(screen,params){NAV.push({screen,params:params||{}});render()}
+/* ---------- abbreviations ----------
+   The RP terms are kept — they are what every coach and video uses — but
+   each one can be tapped for a plain explanation. One sheet holds them all,
+   with the one asked about first. */
+const ABBR={
+  MEV:['Мінімальний ефективний обʼєм','Найменше сетів на тиждень, від якого мʼяз уже росте. Нижче — лише підтримка.'],
+  MAV:['Максимальний адаптивний обʼєм','Верхня межа зони росту. Між MEV і MAV — найкращий приріст на вкладені сети.'],
+  MRV:['Максимальний відновлюваний обʼєм','Стеля: більше сетів мʼяз уже не встигає відновити, і результати падають. Перевищувати не варто.'],
+  RIR:['Повтори в запасі','Скільки повторів лишається в запасі на момент зупинки. RIR 2 — ще два можна було зробити, RIR 0 — відмова.'],
+  RPE:['Оцінка зусилля','Шкала 1–10, обернена до RIR: RPE 8 — це приблизно RIR 2.'],
+  DL:['Розвантаження','Легкий тиждень у кінці мезоциклу: половина сетів, менша вага, щоб зняти втому.']
+};
+function abbrSheet(k){
+  const ks=[k].concat(Object.keys(ABBR).filter(x=>x!==k));
+  sheet('<h3>'+esc(tr('Що означають скорочення'))+'</h3>'+ks.map(x=>'<div class="abrow'+(x===k?' on':'')+'"><b>'+x+'</b><div><strong>'+esc(tr(ABBR[x][0]))+'</strong><span>'+esc(tr(ABBR[x][1]))+'</span></div></div>').join(''));
+}
+/* "MEV ⓘ": the term stays, the circle says it can be explained. */
+const abbr=(k,label)=>'<button class="abbr" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Що таке'))+' '+k+'">'+(label==null?k:label)+'<i>i</i></button>';
+const infoBtn=k=>'<button class="infob" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Пояснення'))+'">'+icon('info',16)+'</button>';
+
 /* Any exercise name anywhere opens that exercise's card. From inside a sheet
    the sheet closes first, so back returns to the screen under it. */
 function openEx(id){if(!id||!exById(id))return;if(SHEET)closeSheet();go('ex',{id:id});window.scrollTo(0,0)}

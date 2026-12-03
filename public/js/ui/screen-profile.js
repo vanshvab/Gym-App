@@ -171,8 +171,7 @@ function landmarksCard(){
   if(!ks.length)return'';
   const G={bulk:'Маса',cut:'Сушка',maintain:'Підтримка'};
   return'<div class="sectitle">Мої межі</div><div class="card">'+
-    '<p class="tiny muted" style="margin:0 0 6px">MRV, знайдений на твоїх тренуваннях: обʼєм, після якого двічі поспіль не вдалось повторити повтори. '+
-    'Діє лише для тієї цілі, за якої знайдений.</p>'+
+    '<p class="tiny muted" style="margin:0 0 6px">'+abbr('MRV')+' — '+esc(tr('знайдений на твоїх тренуваннях: обʼєм, після якого двічі поспіль не вдалось повторити повтори. Діє лише для тієї цілі, за якої знайдений.'))+'</p>'+
     ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
       '<div class="tiny dim">'+fmtD(own[k].date)+' · '+esc(own[k].meso||'')+' · '+(G[own[k].goal]||'')+'</div></div>'+
       '<b class="num sm">'+own[k].mrv+' сетів</b>'+

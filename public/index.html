@@ -562,6 +562,17 @@ main{padding-block:8px 44px;
 .hsheet .hhead{margin-top:4px;padding-right:44px}
 .hexd{padding:12px 0;border-bottom:1px solid var(--line)}
 .hexd:last-of-type{border-bottom:0}
+.abbr{display:inline-flex;align-items:center;gap:3px;padding:0;font:inherit;color:inherit;vertical-align:baseline}
+.abbr i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1.2px solid currentColor;
+  font:italic 700 8.5px/1 Georgia,serif;opacity:.6;transform:translateY(-1px)}
+.abbr:active{opacity:.55}
+.infob{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ctl);color:var(--fg-2);flex:0 0 auto}
+.vcchips .infob{order:9;margin-left:auto}
+.abrow{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.abrow>b{flex:0 0 52px;font-family:var(--font-brand);font-size:var(--fs-md);font-weight:800}
+.abrow strong{display:block;font-size:var(--fs-md);font-weight:600}
+.abrow span{display:block;margin-top:3px;font-size:var(--fs-sm);color:var(--fg-3);line-height:1.4}
+.abrow.on>b{color:var(--hi)}
 .exlink{display:inline;padding:0;text-align:left;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 25%,transparent);text-underline-offset:3px}
 .exlink:active{opacity:.55}
 .exlink.sm{font-size:var(--fs-sm)}
@@ -934,7 +945,7 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 .vcsf{position:absolute;left:0;top:3px;bottom:3px;border-radius:3px;opacity:.9}
 .vcsp{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tile);border:3px solid}
 .vcticks{position:relative;height:30px}
-.vcticks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10px;color:var(--fg-3);line-height:1.2}
+.vcticks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10.5px;color:var(--fg-3);line-height:1.2}
 .vcticks span.r{color:var(--bad)}
 .vcticks b{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
 .vcticks span.r b{color:var(--bad)}

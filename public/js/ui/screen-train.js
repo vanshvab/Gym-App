@@ -70,7 +70,7 @@ function viewTrainBody(m){
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=trainSignals(m)+trainBento(m,w);
-  h+='<div class="sectitle">Тижні</div>';
+  h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks" role="tablist">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
      block has no shape to show and no last week, so its strip is a window —
@@ -195,7 +195,7 @@ function trainBento(m,w){
     const ex=(next.slots||[]).length;
     const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
     h+='<div class="hero">'+
-      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · RIR '+rirLabel(m,w)+'</div>'+
+      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
       '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
