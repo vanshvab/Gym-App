@@ -94,6 +94,7 @@ function bodyFig(fig,side,w){
        goes from grey towards the highlight. */
     take(id,fig[side][id],mus,'');
     if(best)take(id,fig[side][id],lit,
+      (best.c?' fill="'+best.c+'"':'')+
       ' fill-opacity="'+best.o+'"'+
       /* Past MRV is not more of the same colour. It is the one band that
          means stop, so it is outlined in the colour the rest of the app
@@ -115,6 +116,10 @@ function bodyFig(fig,side,w){
    nothing to do with landmarks. */
 function bodyState(v){
   if(typeof v==='string'){
+    /* What hurts is not a quantity of anything, so it does not belong on the
+       volume scale: it gets the colour the rest of the app uses for a stop. */
+    if(v==='hurt')return{k:'hurt',o:0.9,c:'var(--bad)'};
+    if(v==='near')return{k:'near',o:0.4,c:'var(--bad)'};
     for(let i=0;i<BODY_BANDS.length;i++)if(BODY_BANDS[i].k===v)return BODY_BANDS[i];
     return null;
   }
@@ -176,5 +181,19 @@ function bodyForEx(ex){
   const w={};
   (ex.sec||[]).forEach(function(k){w[k]=0.42});
   (ex.pri||[]).forEach(function(k){w[k]=1});
+  return w;
+}
+
+/* What hurts, for the map. The area's own muscles are marked; the ones it
+   sits next to are marked faintly, because that is exactly the distinction
+   the planner makes — a tear takes the neighbours out of the plan too, a
+   tweak does not. */
+function bodyForInjuries(){
+  const w={};
+  (typeof injuries==='function'?injuries():[]).forEach(function(x){
+    const a=(typeof INJURY_AREAS!=='undefined')&&INJURY_AREAS[x.area]; if(!a)return;
+    (a.near||[]).forEach(function(k){if(!w[k])w[k]='near'});
+    (a.pri||[]).forEach(function(k){w[k]='hurt'});
+  });
   return w;
 }

@@ -29,10 +29,23 @@ function lineChart(pts,opt){
   let lbl='';[0,pts.length-1].forEach(i=>{if(pts.length<2)return;
     lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
   const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--hi)"/>').join('');
+  /* Marks: a vertical line at the points named in opt.mark, by index. The
+     cycle uses them to put the first day of a period on the weight chart,
+     which is the only honest way to show the relation — the reader sees the
+     bump land on the mark, or sees that it does not, rather than being told
+     a number the evidence does not support. */
+  let mk='';
+  (opt.mark||[]).forEach(function(m){
+    const i=typeof m==='number'?m:m.i;
+    if(!(i>=0&&i<pts.length))return;
+    const x=X(i).toFixed(1);
+    mk+='<line x1="'+x+'" y1="'+T+'" x2="'+x+'" y2="'+(H-B)+'" stroke="'+(m.c||'var(--bad)')+
+      '" stroke-width="1" stroke-dasharray="2 3" opacity=".75"/>';
+  });
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+
     g+/* A flat slab under the line read as a bar; the line is the data. */
     '<path d="'+area+'" fill="var(--hi)" opacity=".06"/>'+
-    '<path d="'+d+'" fill="none" stroke="var(--hi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
+    mk+'<path d="'+d+'" fill="none" stroke="var(--hi)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
 }
 /* A column chart that can be read at arm's length on a phone.
    What was wrong with the old one, all of it a matter of size: a 320x120

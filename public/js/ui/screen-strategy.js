@@ -18,6 +18,7 @@ function viewStrategy(){
   h+=stratGoal();
   h+=stratDesign();
   h+=stratInputs();
+  h+=(typeof cycleCard==='function'?cycleCard():'');
   h+=stratCheckins();
   return h;
 }

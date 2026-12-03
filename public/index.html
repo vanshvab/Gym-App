@@ -258,6 +258,20 @@ main{padding-block:8px 44px;
 .exframe img:last-child{animation-delay:1.2s}
 @keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.exframe img{animation:none}.exframe img:last-child{opacity:0}}
+/* a dot in a legend line */
+.lgd{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:-1px;margin-right:3px}
+.lgd.hurt{background:var(--bad)}
+.lgd.near{background:color-mix(in srgb,var(--bad) 40%,transparent)}
+
+/* ---- the cycle ----
+   A strip of the cycle so far, one cell a day from the recorded first day.
+   Nothing past today is drawn: a predicted next period would be a number the
+   app does not have. */
+.cstrip{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
+.cc{width:11px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.cc.bleed{background:var(--bad)}
+.cc.now{outline:1.5px solid var(--fg);outline-offset:1.5px}
+
 /* ---- water ----
    A bottle that fills, a row of glasses and the week under it. The bottle
    carries the day at a glance; the glasses say how many servings that is,
@@ -1222,6 +1236,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
+<script src="js/ui/screen-cycle.js"></script>
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/screen-progress.js"></script>

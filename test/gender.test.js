@@ -86,6 +86,8 @@ const CASES=[
   {frag:'Якщо тиждень ще не закінчився',word:'закінчився',why:'subject: тиждень'},
   {frag:'план витрат лишився як був',word:'лишився',why:'subject: план'},
   {frag:'План, звідки він узявся',word:'узявся',why:'subject: план'},
+  {frag:'рушій бачить сам',word:'сам',why:'subject: рушій, not the reader'},
+  {frag:'Сам цикл вести',word:'сам',why:'сам qualifies цикл, not the reader'},
   {frag:'поки рушій не виміряв',word:'виміряв',why:'subject: рушій'},
   {frag:'план не чіпав',word:'чіпав',why:'subject: план'},
   {frag:'зсув обмеженим кроком',word:'зсув',why:'a noun: a shift. The -ув rule cannot tell a noun from a verb'},

@@ -48,7 +48,12 @@ function bwSheet(){
   sheet('<h3>Вага тіла</h3>'+
     '<div class="row"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
     '<button class="btn primary" onclick="logBW();bwSheet()">Записати</button></div>'+
-    (bwp.length>1?'<div class="chartbox" style="margin-top:14px">'+lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'})+'</div>':'')+
+    (bwp.length>1?'<div class="chartbox" style="margin-top:14px">'+
+      /* The first days of a period are marked on the line: water peaks on
+         day one, and the measurement reads it as fat. Seeing the bump land
+         on the mark is worth more than being told a number. */
+      lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),
+        {label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(bwp):[])})+'</div>':'')+
     (bt?'<p class="tiny muted" style="margin:10px 0 0">За 2 тижні: <b class="num">'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+
       (bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>':''));
 }
@@ -58,7 +63,17 @@ function setSheet(){
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>'+
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div>'+
+    /* Off by default: a panel that is empty every day teaches the reader to
+       ignore the screen it sits on. */
+    pillRow('Вода',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+
+    /* Asked only of someone it can concern, and the answer is already
+       intimate: it decides the measurement window and whether the long-cycle
+       signal exists at all. SEX-AND-CYCLE.md, the three questions. */
+    (SEX()!=='m'?pillRow('Менструальний цикл',
+      [['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'):'')+
+    '</div>'+
+    (SEX()!=='m'&&hasCycle()?'<p class="tiny muted" style="margin:10px 2px 0">Від цього залежить довжина вікна, за яким вимірюються витрати. Сам цикл вести необовʼязково — картка на вкладці Стратегія.</p>':'')+
     '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();profileSheet()"><span>Профіль і тренування</span><i>›</i></button></div>');
 }
 function setGoalS(g){setGoal(g);setSheet()}
@@ -92,14 +107,11 @@ function settingsCard(){
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div>'+
-    /* Off by default: a panel that is empty every day teaches the reader to
-       ignore the screen it sits on. */
-    pillRow('Вода',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWater')+
-    '</div>';
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
 function setGoal(g){ST.profile.goal=g;save();render()}
-function setWater(v){setWaterOn(v==='1');render()}
+function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
+function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
 function integrationsCard(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
@@ -302,6 +314,16 @@ function gymSheet(){
 
   h+='<div class="sectitle" style="margin-bottom:8px">Травми й біль</div>';
   const inj=injuries();
+  /* The list says what hurts; the figure says WHERE, and in one look shows
+     how much of the body the planner is working around. The area's own
+     muscles are solid, the ones it sits next to are faint — which is the
+     distinction the planner itself makes. */
+  if(inj.length)
+    h+='<div class="card" style="margin-bottom:10px"><div style="width:76%;margin:0 auto">'+
+      bodyMap(bodyForInjuries(),{sex:SEX()})+'</div>'+
+      '<div class="row" style="justify-content:center;gap:14px;margin-top:4px">'+
+      '<span class="tiny dim"><i class="lgd hurt"></i> болить</span>'+
+      '<span class="tiny dim"><i class="lgd near"></i> поруч</span></div></div>';
   h+=inj.length?inj.map(function(x,i){
       const a=INJURY_AREAS[x.area]||{n:x.area}, how=INJURY_HOW[x.how||'tweak']||{};
       return'<div class="card flat" style="margin-bottom:8px"><div class="lrow" style="padding:0">'+
