@@ -125,7 +125,7 @@ async function saveAccount(){
     /* A 200 with a body that is not the user — a captive portal, a proxy, a
        stray HTML page — would otherwise set the account to undefined and look
        exactly like being signed out. */
-    if(!r||!r.user||!r.user.handle)throw new Error('Сервер відповів не тим. Спробуй ще раз.');
+    if(!r||!r.user||!r.user.handle)throw new Error('Неочікувана відповідь сервера. Спробуй ще раз.');
     CL().user=r.user;save();closeSheet();render();toast('Збережено');
   }catch(err){
     if(b){b.disabled=false;b.textContent=tr('Зберегти')}

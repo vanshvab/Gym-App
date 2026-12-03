@@ -640,7 +640,7 @@ Object.assign(DICT,{
   "Тільки латинські літери, цифри та _": "Latin letters, digits and _ only",
   "Зберігаю…": "Saving\u2026",
   "Не вдалось зберегти — немає звʼязку. Спробуй ще раз.": "Could not save \u2014 no connection. Try again.",
-  "Сервер відповів не тим. Спробуй ще раз.": "The server answered with something else. Try again.",
+  "Неочікувана відповідь сервера. Спробуй ще раз.": "Unexpected answer from the server. Try again.",
   "Від 3 до 20 символів: латинські літери, цифри, _": "3 to 20 characters: Latin letters, digits, _",
   "Що звідки": "What came from where",
   "Яке джерело які дати покриває, де прогалини": "Which source covers which dates, and where the gaps are",
