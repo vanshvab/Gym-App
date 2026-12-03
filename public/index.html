@@ -12,23 +12,21 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/unbounded-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/unbounded-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/unbounded-latin-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/unbounded-cyrillic-800.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/onest-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/onest-cyrillic-400.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/onest-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/onest-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/onest-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/onest-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/onest-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/onest-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 /* Typefaces ship with the app: a phone in a basement has no network,
    and no request leaves for a third party. 167 KB for both families. */
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/inter-latin-400.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/inter-cyrillic-400.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/inter-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/inter-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/inter-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/inter-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
-@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/manrope-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/manrope-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/manrope-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/manrope-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/manrope-latin-800.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/manrope-cyrillic-800.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
 /* OVERHUMAN — a black instrument.
    Achromatic: the interface is black, white and greys, and the primary action
@@ -37,8 +35,9 @@
    a measurement" and never decoration. Status colours (ok / warn / bad) are
    the only other hues, and they appear only when something needs attention.
 
-   Type: Manrope for headings, figures and the wordmark (geometric, drawn with
-   a full Cyrillic, tight at large sizes); Inter for running text and data.
+   Type: Unbounded for the wordmark and hero figures only — wide, engineered,
+   the brand voice. Onest for everything else: drawn for screens with a native
+   Cyrillic, tabular figures, and calm at 13-17px.
    Eight sizes, no more: 11 · 13 · 15 · 16 (fields) · 17 · 22 · 28 · 40.
 
    Contrast on the card: dark — body 17.6:1, secondary 7.4, tertiary 5.2,
@@ -48,13 +47,15 @@
   --fg:#F5F5F7; --fg-2:#A3A3AD; --fg-3:#8B8B95;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  --ctl:rgba(255,255,255,.10); --ctl-press:rgba(255,255,255,.16); --line-strong:rgba(255,255,255,.16); --seg-on:#3A3A41;
   --signal:#C9C9D2;
   --ok:#4FC08D; --warn:#E0B15C; --bad:#FF6B6B; --cool:#8A8A99;
   --zone-0:rgba(245,245,247,.06); --zone-1:rgba(92,157,255,.28); --zone-2:rgba(92,157,255,.50); --zone-3:rgba(255,107,107,.12);
-  --font-display:'Manrope','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --font-brand:'Unbounded','Onest',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-display:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   /* An unlit muscle on the body map. */
   --body-rest:rgba(245,245,247,.15);
-  --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+  --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:62px;
   color-scheme:dark;
@@ -65,6 +66,7 @@
     --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
+    --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
     --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     --body-rest:rgba(13,13,16,.16);
@@ -76,6 +78,7 @@
   --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
+  --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
   --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   --body-rest:rgba(13,13,16,.16);
@@ -138,7 +141,7 @@ main.nav{animation:screenIn .17s cubic-bezier(.22,.61,.36,1)}
    set: light weight, wide tracking, no bold. The brand sheet draws it wide
    and thin; it was rendering as a heavy 27px headline instead. */
 .appbar h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em}
-.appbar h1.mark{font-size:var(--fs-lg);font-weight:800;letter-spacing:.14em}
+.appbar h1.mark{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:800;letter-spacing:.06em}
 .appbar.hide{display:none}
 /* With the bar hidden the screen's own title is the large title, and it has
    to clear the status bar and the Dynamic Island itself. */
@@ -148,7 +151,7 @@ main.nav{animation:screenIn .17s cubic-bezier(.22,.61,.36,1)}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
   font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
-.iconbtn{width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center;
+.iconbtn{width:40px;height:40px;border-radius:50%;background:var(--ctl);display:grid;place-items:center;
   font-size:15px;color:var(--fg-2)}
 
 main{padding-block:8px 44px;
@@ -191,8 +194,8 @@ main{padding-block:8px 44px;
 .tile.acc{background:var(--tile)}
 .tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
 .tile .sub{font-size:13px;color:var(--fg-3);margin-top:1px}
-.tile .big{font-family:var(--font-display);font-weight:700;font-size:var(--fs-3xl);line-height:1;
-  letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.tile .big{font-family:var(--font-brand);font-weight:700;font-size:36px;line-height:1;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tile .big.sm{font-size:28px}
 .tile .unit{font-size:13px;font-weight:400;color:var(--fg-3);margin-left:4px;letter-spacing:0}
 .tile .gear{position:absolute;top:14px;right:14px;color:var(--fg-3);font-size:13px;opacity:.8}
@@ -223,18 +226,57 @@ main{padding-block:8px 44px;
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
 
-/* ---- controls ---- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:13px 18px;border-radius:999px;background:var(--tile-2);font-weight:600;font-size:var(--fs-md);border:0}
-.btn.primary{background:var(--accent);color:var(--accent-ink);font-family:var(--font-display);
-  font-weight:700;letter-spacing:-.005em;font-size:var(--fs-md)}
-.btn.primary.block{padding:16px 18px}
-.btn.ghost{background:transparent;border:1px solid var(--line)}
-.btn.danger{color:var(--bad)}
+/* ---- controls ----
+   Everything that can be pressed looks pressable, on any surface. The old
+   buttons were filled with the card colour, so inside a sheet (which IS the
+   card colour) they vanished into plain text. Controls now sit on --ctl, a
+   translucent layer that reads on the page, on a card and in a sheet alike.
+   Hierarchy: primary = solid, the brightest thing; default = --ctl plate;
+   ghost = outline; danger = red text on a red-tinted plate. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:0 20px;border-radius:14px;background:var(--ctl);color:var(--fg);
+  font-family:var(--font-display);font-weight:600;font-size:var(--fs-md);border:0;
+  white-space:nowrap;transition:background .12s,transform .09s}
+.btn:active{background:var(--ctl-press)}
+.btn svg{flex:0 0 auto}
+.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.primary:active{background:var(--accent);opacity:.85}
+.btn.primary.block{min-height:54px;border-radius:16px;font-size:var(--fs-lg)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.btn.danger{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .btn.block{width:100%}
-.btn.sm{padding:9px 14px;font-size:13px}
-.btn.primary.sm{font-size:var(--fs-sm);padding:10px 16px}
+.btn.sm{min-height:38px;padding:0 14px;font-size:var(--fs-sm);border-radius:11px}
+.btn.primary.sm{font-size:var(--fs-sm)}
 .btn:disabled{opacity:.4}
+/* A row of actions shares the width instead of hugging their labels. */
+.row>.btn{flex:1 1 auto}
+.link{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--line-strong);min-height:32px}
+/* A choice of two to four: a segmented control, the way iOS draws one. */
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--ctl);width:100%}
+.seg button{flex:1 1 0;min-height:36px;padding:0 10px;border-radius:9px;font-size:var(--fs-sm);font-weight:600;
+  color:var(--fg-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.searchrow{display:flex;gap:8px;align-items:stretch}
+.searchrow .btn{flex:0 0 auto}
+.searchbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;
+  background:var(--ctl);color:var(--fg-3)}
+.searchbox input{border:0!important;background:transparent!important;padding:13px 0!important;min-width:0;color:var(--fg)}
+.searchbox input:focus{outline:none}
+.searchbox:focus-within{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.acts3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;
+  padding:12px 8px;border-radius:16px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;line-height:1.25;text-align:center}
+.acts3 button:active{transform:scale(.97);background:var(--ctl-press)}
+.sublabel{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin:20px 0 8px}
+.sheet .menu{background:var(--ctl)}
+.foodrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.foodrow:last-child{border-bottom:0}
+.foodrow .nm{font-weight:600;font-size:var(--fs-md)}
+.addic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:0 0 auto}
+.setrow2{padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow2:last-child{border-bottom:0}
+.setrow2>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:8px;font-weight:500}
 /* 16px is not a taste. Safari on iOS zooms the whole page in when a field it
    is about to focus has text under 16px, and it does not zoom back out: the
    header ends up off the top and the page has to be pinched back by hand. The
@@ -270,8 +312,8 @@ label.field{display:block}
 .fieldrow>label.field>span{display:flex;align-items:flex-end;min-height:3em}
 label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:7px;font-weight:500}
 
-.pill{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;
-  font-size:13px;font-weight:500;background:var(--tile-2);color:var(--fg-2)}
+.pill{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 14px;border-radius:999px;
+  font-size:var(--fs-sm);font-weight:600;background:var(--ctl);color:var(--fg-2)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
@@ -427,8 +469,7 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
 nav.tabbar button{display:flex;align-items:center;justify-content:center;
   color:var(--fg-3);position:relative}
-nav.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.8;
-  stroke-linecap:round;stroke-linejoin:round}
+nav.tabbar button svg{width:26px;height:26px}
 /* Colour marks the tab. There used to be a 4px dot pinned 9px from the
    bottom as well, which landed on the label's descenders and read as a
    speck of dirt rather than as a state. */
@@ -470,11 +511,22 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .sheet.dragging{transition:none}
 .scrim{transition:background .22s linear}
-.sheet h3{font-size:22px;margin-bottom:10px}
+.sheet h3{font-size:var(--fs-xl);margin:0 44px 16px 0}
+.sheetx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:var(--ctl);
+  display:grid;place-items:center;color:var(--fg-2);z-index:2}
+.sheet{position:relative}
+/* A list row that opens or adds something: the whole row is the button. */
+.lrow.tap{width:100%;text-align:left;min-height:56px}
+.lrow.tap::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);line-height:1;padding-left:8px}
 
 .lrow{display:flex;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid var(--line)}
 .lrow:last-child{border-bottom:0}
-.lrow .nm{font-weight:500}
+.lrow .nm{font-weight:600}
+/* A row whose body is a button opens or picks something: it gets the full
+   row as its target and a chevron, so it reads as tappable, not as text. */
+.lrow>button.grow{min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  font-size:var(--fs-md);font-weight:500}
+.lrow:has(>button.grow:only-child)::after{content:"›";color:var(--fg-3);font-size:var(--fs-xl);line-height:1}
 .chk{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;
   flex:0 0 auto;color:transparent}
 .chk[aria-checked="true"]{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
@@ -540,8 +592,8 @@ textarea{resize:vertical;min-height:76px}
 .empty b{display:block;font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--fg);margin-bottom:7px}
 .monogram{width:84px;height:84px;border-radius:24px;display:block;margin:0 auto 22px;
   box-shadow:0 14px 40px rgba(0,0,0,.55)}
-.wordmark{font-family:var(--font-display);font-weight:800;font-size:var(--fs-2xl);letter-spacing:.12em;
-  text-indent:.12em;color:var(--fg);line-height:1}
+.wordmark{font-family:var(--font-brand);font-weight:800;font-size:var(--fs-2xl);letter-spacing:.04em;
+  text-indent:.04em;color:var(--fg);line-height:1}
 .tagline{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:600;letter-spacing:.02em;
   color:var(--fg-2);margin-top:12px}
 .philosophy{font-size:13px;color:var(--fg-3);margin-top:7px}

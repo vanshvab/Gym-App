@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v16';
+const CACHE = 'overhuman-v17';
 const SHELL = [
   './',
   './index.html',
@@ -58,20 +58,18 @@ const SHELL = [
   './js/ui/screen-profile.js',
   './js/ui/screen-import.js',
   './js/app.js',
-  './fonts/inter-cyrillic-400.woff2',
-  './fonts/inter-cyrillic-500.woff2',
-  './fonts/inter-cyrillic-600.woff2',
-  './fonts/inter-cyrillic-700.woff2',
-  './fonts/inter-latin-400.woff2',
-  './fonts/inter-latin-500.woff2',
-  './fonts/inter-latin-600.woff2',
-  './fonts/inter-latin-700.woff2',
-  './fonts/manrope-cyrillic-600.woff2',
-  './fonts/manrope-cyrillic-700.woff2',
-  './fonts/manrope-cyrillic-800.woff2',
-  './fonts/manrope-latin-600.woff2',
-  './fonts/manrope-latin-700.woff2',
-  './fonts/manrope-latin-800.woff2'];
+  './fonts/onest-cyrillic-400.woff2',
+  './fonts/onest-cyrillic-500.woff2',
+  './fonts/onest-cyrillic-600.woff2',
+  './fonts/onest-cyrillic-700.woff2',
+  './fonts/onest-latin-400.woff2',
+  './fonts/onest-latin-500.woff2',
+  './fonts/onest-latin-600.woff2',
+  './fonts/onest-latin-700.woff2',
+  './fonts/unbounded-cyrillic-700.woff2',
+  './fonts/unbounded-cyrillic-800.woff2',
+  './fonts/unbounded-latin-700.woff2',
+  './fonts/unbounded-latin-800.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

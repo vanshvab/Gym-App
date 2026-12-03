@@ -51,10 +51,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Jost and Inter — fonts
+## Unbounded and Onest — fonts
 
-`public/fonts/` holds subsets of Jost and Inter, both under the SIL Open Font
-License 1.1. The licence travels with the fonts; the subsets are unmodified
+`public/fonts/` holds the Latin and Cyrillic subsets of Unbounded (Copyright
+2022 The Unbounded Project Authors) and Onest (Copyright 2021 The Onest Project
+Authors), both under the SIL Open Font License 1.1. The licence travels with the fonts; the subsets are unmodified
 in outline and reduced only in character coverage.
 
 ## ZXing — barcode decoding
@@ -102,3 +103,13 @@ MIT License
 Copyright (c) 2025 Luca Wahlen
 https://github.com/LucaWahlen/human-muscle-anatomy
 ```
+
+## Phosphor Icons
+
+The glyphs in `public/js/ui/icons.js` are Phosphor Icons (regular and fill
+weights), inlined as SVG paths. MIT License, Copyright (c) 2020 Phosphor Icons.
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files, to deal in the Software
+without restriction, subject to the condition that the copyright notice and
+this permission notice are included in all copies or substantial portions.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

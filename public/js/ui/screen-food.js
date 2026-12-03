@@ -211,9 +211,9 @@ function dayJudgeNote(d,t){
   }
   if(m&&m.by==='me')
     return'<div class="tiny dim" style="margin-top:10px">Цей день позначено як повний вручну. '+
-      '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
+      '<button class="tiny link" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
   return'<div class="tiny dim" style="margin-top:10px">Записано не все? '+
-    '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
+    '<button class="tiny link" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
 }
 function dayItems(d){
   const items=dayFood(d);
@@ -229,7 +229,7 @@ function dayItems(d){
     meals[mk].forEach(i=>{
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
         '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="rmFood(\''+safeId(i.id)+'\')">✕</button></div>';
+        '<button class="btn sm danger" onclick="rmFood(\''+safeId(i.id)+'\')">✕</button></div>';
     });
     h+='</div>';
   });
@@ -413,21 +413,26 @@ function saveGoals(){
 
 /* ---------- add food ---------- */
 function addFoodSheet(){
+  /* Search first — it is what this sheet is used for nine times in ten —
+     then the three other ways in as real tiles with icons, then what was
+     eaten recently, each row with its own add button. */
   sheet('<h3>Додати їжу</h3>'+
-    '<div class="row wrap"><button class="btn sm" onclick="scanSheet()">Сканувати штрихкод</button>'+
-    '<button class="btn sm" onclick="codeSheet()">Ввести код</button>'+
-    '<button class="btn sm" onclick="newFoodSheet()">Свій продукт</button></div>'+
-    '<label class="field" style="margin-top:12px"><span>Пошук у базі Open Food Facts</span>'+
-    '<input type="text" id="fq" placeholder="Напр.: kyllingfilet" onkeydown="if(event.key===\'Enter\')searchFood()"></label>'+
-    '<button class="btn block sm" style="margin-top:8px" onclick="searchFood()">Шукати</button>'+
-    '<div id="fres" style="margin-top:12px">'+recentList()+'</div>');
+    '<div class="searchrow"><label class="searchbox">'+icon('search',18)+
+    '<input type="text" id="fq" placeholder="Пошук у базі Open Food Facts" aria-label="Пошук у базі Open Food Facts" onkeydown="if(event.key===\'Enter\')searchFood()"></label>'+
+    '<button class="btn primary" onclick="searchFood()">Шукати</button></div>'+
+    '<div class="acts3">'+
+      '<button onclick="scanSheet()">'+icon('scan',24)+'<span>Сканувати штрихкод</span></button>'+
+      '<button onclick="codeSheet()">'+icon('edit',24)+'<span>Ввести код</span></button>'+
+      '<button onclick="newFoodSheet()">'+icon('plus',24)+'<span>Свій продукт</span></button></div>'+
+    '<div id="fres" style="margin-top:8px">'+recentList()+'</div>');
 }
 function recentList(){
   const r=ST.food.recent.concat(ST.food.custom);
   if(!r.length)return'<p class="muted sm">Нещодавніх продуктів ще немає.</p>';
-  return'<div class="sectitle">Нещодавні та свої</div>'+r.slice(0,20).map((x,i)=>
-    '<div class="lrow"><button class="grow" style="text-align:left" onclick="portionSheet('+i+')">'+
-    '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+fnum(x.per.kcal)+' ккал / 100 г</div></button></div>').join('');
+  return'<div class="sublabel">Нещодавні та свої</div><div class="menu">'+r.slice(0,20).map((x,i)=>
+    '<button class="foodrow" onclick="portionSheet('+i+')"><span class="grow"><span class="nm">'+esc(x.name)+'</span>'+
+    '<span class="tiny dim num" style="display:block">'+fnum(x.per.kcal)+' ккал / 100 г</span></span>'+
+    '<span class="addic">'+icon('plus',18)+'</span></button>').join('')+'</div>';
 }
 function portionSheet(i){
   const r=ST.food.recent.concat(ST.food.custom)[i];openPortion(r);
@@ -498,8 +503,9 @@ function searchFood(){
       window.__sr=ps.map(p=>({name:[p.brands,p.product_name].filter(Boolean).join(' · '),code:p.code,
         per:{kcal:Math.round(p.nutriments['energy-kcal_100g']),p:+(p.nutriments.proteins_100g||0),
              c:+(p.nutriments.carbohydrates_100g||0),f:+(p.nutriments.fat_100g||0)}}));
-      $('#fres').innerHTML=tr(window.__sr.map((x,i)=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="openPortion(window.__sr['+i+'])">'+
-        '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+fnum(x.per.kcal)+' ккал / 100 г · Б '+fnum(x.per.p,1)+'</div></button></div>').join(''));
+      $('#fres').innerHTML=tr('<div class="sublabel">Знайдено</div><div class="menu">'+window.__sr.map((x,i)=>'<button class="foodrow" onclick="openPortion(window.__sr['+i+'])">'+
+        '<span class="grow"><span class="nm">'+esc(x.name)+'</span><span class="tiny dim num" style="display:block">'+fnum(x.per.kcal)+' ккал / 100 г · Б '+fnum(x.per.p,1)+'</span></span>'+
+        '<span class="addic">'+icon('plus',18)+'</span></button>').join('')+'</div>');
     }).catch(()=>{$('#fres').innerHTML=tr('<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>')});
 }
 /* ---------- barcode camera scan ---------- */

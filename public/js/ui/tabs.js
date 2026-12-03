@@ -13,5 +13,5 @@ function renderTabs(){
   const t=[['train','Тренування'],['food','Їжа'],['crew','Разом'],['prog','Прогрес'],['me','Профіль']];
   $('#tabbar').innerHTML=t.map(([k,l])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
-    (TAB===k?'aria-current="page"':'')+'>'+icon(k,25,1.8)+'</button>').join('');
+    (TAB===k?'aria-current="page"':'')+'>'+icon(k,26,0,TAB===k)+'</button>').join('');
 }

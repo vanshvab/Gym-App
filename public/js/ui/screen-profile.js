@@ -55,7 +55,7 @@ function viewMe(){
         (s.entries.length>3?' · ще '+(s.entries.length-3):'')+'</div>'+
       ((s.place||s.note)?'<div class="tiny muted" style="margin-top:6px">'+(s.place?esc(s.place):'')+(s.place&&s.note?' · ':'')+(s.note?esc(s.note):'')+'</div>':'')+
       (s.photo?'<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">':'')+
-      '<button class="tiny" style="margin-top:8px;color:var(--bad)" onclick="delSession(\''+s.id+'\')">Видалити</button></div>';
+      '<button class="btn sm danger" style="margin-top:8px;" onclick="delSession(\''+s.id+'\')">Видалити</button></div>';
   });
 
   h+='<div class="sectitle">Дані</div><div class="card">'+
@@ -66,17 +66,19 @@ function viewMe(){
   return h;
 }
 /* Everything the first run does not ask about lives here. */
+/* A setting with two to four answers is a segmented control: one track, the
+   chosen answer raised. Loose pills read as tags, not as a choice. */
 function pillRow(label,opts,cur,fn){
-  return'<div class="lrow" style="flex-wrap:wrap"><span class="grow sm">'+label+'</span><div class="row wrap">'+
-    opts.map(o=>'<button class="pill '+(cur===o[0]?'acc':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>';
+  return'<div class="setrow2"><span>'+label+'</span><div class="seg" role="group" aria-label="'+esc(label)+'">'+
+    opts.map(o=>'<button aria-pressed="'+(cur===o[0])+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>';
 }
 function settingsCard(){
   return'<div class="sectitle">Налаштування</div><div class="card">'+
     pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoal')+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
-    '<div class="lrow"><span class="grow sm">Одиниці</span><span class="pill acc">кг</span>'+
-    '<span class="tiny dim">фунти — пізніше</span></div></div>';
+    '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
 function setGoal(g){ST.profile.goal=g;save();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
@@ -111,7 +113,7 @@ function landmarksCard(){
     ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
       '<div class="tiny dim">'+fmtD(own[k].date)+' · '+esc(own[k].meso||'')+' · '+(G[own[k].goal]||'')+'</div></div>'+
       '<b class="num sm">'+own[k].mrv+' сетів</b>'+
-      '<button class="tiny" style="color:var(--bad)" onclick="dropLandmark(\''+k+'\')">✕</button></div>').join('')+'</div>';
+      '<button class="btn sm danger" onclick="dropLandmark(\''+k+'\')">✕</button></div>').join('')+'</div>';
 }
 function dropLandmark(k){if(ST.profile.lm)delete ST.profile.lm[k];save();render()}
 function logBW(){
@@ -258,7 +260,7 @@ function gymSheet(){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+
         esc((LIMB_OUT[x.limb]||{n:x.limb}).n)+(x.side?' · '+(x.side==='l'?'ліва':'права'):'')+'</span>'+
         '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+'</span></span>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="limbDrop('+i+')">✕</button></div>';
+        '<button class="btn sm danger" onclick="limbDrop('+i+')">✕</button></div>';
     }).join(''):'';
   h+='<div class="row wrap">'+
     [['arm','l','Ліва рука'],['arm','r','Права рука'],['leg','l','Ліва нога'],['leg','r','Права нога']]
@@ -276,7 +278,7 @@ function gymSheet(){
         '<span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
         '<span class="tiny dim" style="display:block">'+esc(how.n||'')+' · з '+esc(x.since||'—')+
         (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="injDrop('+i+')">✕</button></div>'+
+        '<button class="btn sm danger" onclick="injDrop('+i+')">✕</button></div>'+
         '<div class="row wrap tiny" style="margin-top:8px">'+
           Object.keys(INJURY_HOW).filter(k=>k!=='out').map(function(k){
             return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
@@ -303,7 +305,7 @@ function gymSheet(){
   h+=ev.length?ev.map(function(x,i){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(EVENT_KINDS[x.kind]||x.kind)+'</span>'+
         '<span class="tiny dim" style="display:block">з '+esc(x.date)+(x.note?' · '+esc(x.note):'')+'</span></span>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="evDrop('+i+')">✕</button></div>';
+        '<button class="btn sm danger" onclick="evDrop('+i+')">✕</button></div>';
     }).join(''):'';
   h+='<div class="row wrap" style="margin-top:6px">'+
     Object.keys(EVENT_KINDS).map(function(k){

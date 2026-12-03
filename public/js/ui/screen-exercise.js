@@ -228,7 +228,7 @@ function viewExList(){
   }
   h+=exCount(shown.length,list.length)+'<div class="card">'+
     shown.map(e=>exRowHTML(e,'go(\'ex\',{id:\''+esc(e.id)+'\'})',e.custom?
-      '<button class="tiny" style="color:var(--bad)" data-id="'+esc(e.id)+'" onclick="delEx(this.dataset.id)">Видалити</button>':'')).join('')+'</div>';
+      '<button class="btn sm danger" data-id="'+esc(e.id)+'" onclick="delEx(this.dataset.id)">Видалити</button>':'')).join('')+'</div>';
   if(shown.length<list.length)h+='<button class="btn sm block" style="margin-top:10px" onclick="exMore()">Показати ще</button>';
   return h;
 }

@@ -36,7 +36,10 @@ function renderSheet(){
   let s=$('#scrim'); if(s)s.remove();
   if(!SHEET)return;
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
-  d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+tr(SHEET)+'</div>';
+  /* Every sheet gets a visible way out, top right. The backdrop and the drag
+     still close it, but neither is something a person can see. */
+  d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
+    '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button>'+tr(SHEET)+'</div>';
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
   dragToClose(d);

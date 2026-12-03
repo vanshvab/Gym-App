@@ -1233,6 +1233,7 @@ Object.assign(DICT,{
   "Поки що тут порожньо: ні імпортованого, ні записаного.": "Nothing here yet: nothing imported, nothing logged.",
   "Імпортувати файли": "Import files",
   "Закрити": "Close",
+  "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",
   "; порожнє місце — прогалина.": "; an empty stretch is a gap.",
   "дн.": "days",

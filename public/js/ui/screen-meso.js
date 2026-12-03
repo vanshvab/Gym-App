@@ -156,7 +156,7 @@ function viewMesoNew(){
         '<span class="tiny dim">–</span>'+
         '<input class="numbox" type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
         '<span class="tiny dim grow">повт.</span>'+
-        '<button class="tiny" style="color:var(--bad);padding:4px 6px" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div></div>';
+        '<button class="btn sm danger" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div></div>';
     });
     h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
   });
