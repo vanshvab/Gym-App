@@ -59,7 +59,7 @@ function viewFinish(){
   const ks=plansNextWeek(m,d.week)?feedbackMuscles(sess):[];
   if(ks.length){
     const perf=perfByMuscle(m,sess);
-    h+='<div class="sectitle">Як відновився і як зайшло</div><div class="card">'+
+    h+='<div class="sectitle">Відновлення і як зайшло</div><div class="card">'+
       '<p class="muted sm" style="margin:0">Від цього залежить, скільки сетів буде наступного тижня — окремо для кожної групи. '+
       'Повтори питати не треба: їх видно із записаних сетів.</p>';
     ks.forEach(k=>{
@@ -99,7 +99,7 @@ function viewFinish(){
     h+='<div class="sectitle">Програму змінено під час тренування</div><div class="card">'+
       ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
       '<p class="sm" style="margin:14px 0 0"><b>Що робити з програмою далі?</b></p>'+
-      '<p class="tiny muted" style="margin:6px 0 0">Тренування збережеться в обох випадках таким, як ти його зробив. '+
+      '<p class="tiny muted" style="margin:6px 0 0">Тренування збережеться в обох випадках без змін. '+
       'Вага сюди не входить: наступна ціль рахується із записаних сетів сама.</p>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(false)">Зберегти, програму не чіпати</button>'+
       '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде таким, як у плані.</p>'+

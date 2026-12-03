@@ -64,7 +64,7 @@ function mbResume(){
   return true;
 }
 /* Leaving is not discarding. The draft stays; the screen simply closes. */
-function mbLater(){mbKeep();MB=null;toast('План збережено — знайдеш його там, де починав');libBack()}
+function mbLater(){mbKeep();MB=null;toast('План збережено — знайдеш його там, де створюєш плани');libBack()}
 function mbDiscardSheet(){
   sheet('<h3>Видалити чернетку?</h3>'+
     '<p class="muted sm" style="margin-top:8px">'+esc(((ST.planDraft||{}).mb||{}).name||'План без назви')+
@@ -180,7 +180,7 @@ function rebuildNote(r){
     (r.padded?'Днів у плані: '+dayWord(got):'Перебудовано: було '+dayWord(r.from)+', стало '+dayWord(r.n))+'</b>';
   if(r.padded)h+='<p class="tiny muted" style="margin:8px 0 0">Наявні вправи вдалось розкласти на '+dayWord(r.n)+
     ' — щоб заповнити '+dayWord(got)+', роботи в плані поки замало. Решта днів порожні: додай у них вправи.</p>';
-  else if(r.asked&&r.asked!==r.n)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Ти просив '+dayWord(r.asked)+
+  else if(r.asked&&r.asked!==r.n)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Запитано '+dayWord(r.asked)+
     ', вийшло '+dayWord(r.n)+'.</p>';
   if(r.padded){}
   else if(!r.trimmed.length)h+='<p class="tiny muted" style="margin:8px 0 0">Тижневий обʼєм кожної групи той самий — сетів на тиждень: '+r.sets[1]+'. Змінився тільки розклад по днях.</p>';
@@ -252,7 +252,7 @@ function forecastCard(fc,weeks,rp){
     '<p class="tiny muted" style="margin:10px 0 0">Розрахунок: якщо відновлення дозволяє додавати сет на групу щотренування, '+
     'до тижня '+fc.raw+' половина груп дійде до зони, де відновлення вже на межі. Далі накопичувати нема куди. '+
     'Довжина тримається в межах '+MESO_MIN+'–'+MESO_MAX+' тижнів.</p>';
-  if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Розрахункова довжина — '+fc.weeks+' тижнів; ти поставив '+weeks+'.</p>';
+  if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Розрахункова довжина — '+fc.weeks+' тижнів; у плані — '+weeks+'.</p>';
   /* Name over figures, not beside them. Three things on one line — a muscle,
      "8 сетів, +2 на тиждень" and a pill — do not fit a phone: the longer
      names ran under the figures or broke in two, and the rows sat ragged. */
@@ -314,7 +314,7 @@ function viewMesoEdit(p){
     const fc=mesoForecast(m);
     h+='<div class="sectitle" style="margin-top:18px">Темп до межі</div><div class="card">'+
       '<p class="tiny muted" style="margin:0 0 6px">Коли група дійде до зони, де відновлення на межі, якщо сети ростимуть тим темпом, яким росли. '+
-      'Справжню межу показує не розрахунок, а повтори: двічі поспіль не повторив — це вона.</p>'+
+      'Справжню межу показує не розрахунок, а повтори: двічі поспіль не вдалося повторити — це вона.</p>'+
       fc.slice().sort((a,b)=>a.zone-b.zone).map(r=>
         '<div class="lrow" style="padding:8px 0"><span class="grow sm">'+mn(r.k)+'</span>'+
         '<span class="tiny dim num">'+r.start+' → '+r.now+' сетів</span>'+

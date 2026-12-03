@@ -218,7 +218,7 @@ function viewLog(){
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
-    'RIR 3: зупинись, коли міг би зробити ще три. Запиши вагу й повтори, постав галочку, а RIR — кнопкою біля сету.</p>';
+    'RIR 3: зупинись, коли до відмови лишилось ще три повтори. Запиши вагу й повтори, постав галочку, а RIR — кнопкою біля сету.</p>';
 
   d.entries.forEach((en,ei)=>{
     const prev=lastPerf(en.exId,d.id), tl=targetLine(en);
@@ -516,7 +516,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)tick
    performance is measured from the sets just logged and only shown. */
 const SORE=['Не боліло','Пройшла заздалегідь','Пройшла якраз вчасно','Ще болить'];
 const PUMP=['Слабкий','Добрий','Максимальний'];
-const PERF=[['Легше, ніж план','ok'],['За планом','ok'],['На межі','warn'],['Не дотягнув','bad']];
+const PERF=[['Легше, ніж план','ok'],['За планом','ok'],['На межі','warn'],['Не вийшло','bad']];
 function draftDone(){
   const d=ST.draft;
   return Object.assign({},d,{entries:d.entries.map(en=>Object.assign({},en,{sets:en.sets.filter(s=>s.done)})).filter(en=>en.sets.length)});
