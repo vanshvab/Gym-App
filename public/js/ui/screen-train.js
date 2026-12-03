@@ -202,7 +202,7 @@ function viewLog(){
      the tabs, and the same bar brings the lifter back here. */
   let h='<div class="card" style="position:sticky;top:0;z-index:10;margin-bottom:14px">'+
     '<div class="spread"><button class="iconbtn" style="background:var(--tile-2)" onclick="minimizeLog()" aria-label="Згорнути тренування" title="Згорнути тренування">'+
-    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    ''+icon('down',18)+'</button>'+
     '<div class="grow"><b>'+esc(d.dayName)+'</b>'+
     '<div class="tiny muted">'+(m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'—')+'</div></div>'+
     '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
@@ -321,7 +321,7 @@ function setVal(ei,si,k,v){
    a coloured edge and one sentence under the row. Nothing is refused: the set
    can be ticked and saved exactly as typed, and "Все вірно" silences the flag
    for those numbers. */
-const ODDICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
+const ODDICON=''+icon('warn',16)+'';
 function oddLine(v,ei,si){
   if(!v)return'';
   return'<div class="odd" role="status"><button class="oddmsg" onclick="oddSheet('+ei+','+si+')">'+ODDICON+

@@ -86,7 +86,7 @@ function viewFinish(){
     (f.photo?'<div class="finphoto"><img data-photo="'+esc(f.photo)+'" alt="Фото тренування">'+
         '<button class="btn sm ghost danger" onclick="finPhotoDrop()">Прибрати фото</button></div>'
       :'<label class="finadd"><input type="file" accept="image/*" hidden onchange="finPhoto(this)">'+
-        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'+
+        ''+icon('camera',22,1.7)+''+
         '<span>Додати фото</span></label>'+
         '<p class="tiny muted" style="margin:8px 0 0">Фото лишається на цьому пристрої.</p>')+'</div></div>';
 
