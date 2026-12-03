@@ -687,6 +687,11 @@ function searchFood(){
     }).catch(()=>{$('#fres').innerHTML=tr('<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>')});
 }
 /* ---------- barcode camera scan ---------- */
+/* What is actually on food. EAN-13 is the European grocery barcode, EAN-8
+   the short one on small packets, UPC the American pair, ITF-14 the one
+   printed on a multipack or a case. One list, so the still-photo path and
+   the live camera cannot read different things. */
+const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
 function scanSheet(){
   sheet('<h3>Сканування</h3><video id="scanvideo" playsinline muted></video>'+
     '<p class="tiny muted" id="scanmsg" style="margin-top:8px">Наведи камеру на штрихкод.</p>'+
@@ -712,18 +717,41 @@ function scanPhoto(input){
   const img=new Image();
   img.onload=()=>{
     if('BarcodeDetector' in window){
-      new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})
+      new window.BarcodeDetector({formats:SCAN_FORMATS})
         .detect(img).then(r=>{(r&&r.length)?done(r[0].rawValue):fail()}).catch(fail);
       return;
     }
     loadZXing().then(Z=>{
-      try{ new Z.BrowserMultiFormatReader().decodeFromImageElement(img)
+      try{ new Z.BrowserMultiFormatReader(zxHints(Z)).decodeFromImageElement(img)
             .then(res=>done(res.getText())).catch(fail) }
       catch(e){fail()}
     }).catch(()=>{URL.revokeObjectURL(url);msg('Сканер не завантажився. Введи код вручну.')});
   };
   img.onerror=fail;
   img.src=url;
+}
+/* ZXing with TRY_HARDER on. Without it the reader takes one pass down the
+   middle of the frame and gives up; with it, it rotates the image and scans
+   more lines. That is the whole difference between a barcode held square to
+   the lens and one on a tin lying on its side in a basket — which is how
+   people actually hold things. It costs milliseconds per frame, and the
+   frames are free; a scan that fails costs the person a trip to the manual
+   entry sheet.
+
+   A 1D barcode is not a QR code, though, and no hint changes that: the bars
+   carry the data across their width, so a photograph taken at a steep angle
+   compresses them past reading. Rotation in the plane is fine; perspective
+   is not. */
+function zxHints(Z){
+  const h=new Map();
+  try{
+    h.set(Z.DecodeHintType.TRY_HARDER,true);
+    h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[
+      Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,
+      Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,
+      Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.ITF]);
+  }catch(e){}
+  return h;
 }
 let SCAN=null;
 /* The decoder, loaded once and kept.
@@ -756,7 +784,7 @@ function startScan(){
     v.setAttribute('playsinline','');v.muted=true;
     v.srcObject=stream; const p=v.play(); if(p&&p.catch)p.catch(()=>{});
     if('BarcodeDetector' in window){
-      const det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      const det=new window.BarcodeDetector({formats:SCAN_FORMATS});
       SCAN.t=setInterval(()=>{det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue)}).catch(()=>{})},400);
       return;
     }
@@ -764,7 +792,7 @@ function startScan(){
     loadZXing().then(Z=>{
       if(!SCAN)return;                                   // closed while it loaded
       msg('Наведи камеру на штрихкод.');
-      const rd=new Z.BrowserMultiFormatReader();
+      const rd=new Z.BrowserMultiFormatReader(zxHints(Z));
       SCAN.reader=rd;
       /* decodeFromStream, not decodeFromVideoElement: the stream is already
          ours, and handing the element over without it made the reader wait
