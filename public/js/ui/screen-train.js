@@ -219,18 +219,7 @@ function trainBento(m,w){
      blank and the screen read as a layout that had failed. */
   h+=tile({cap:'Стим. повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
-  /* The figures under the map, which is how the reference cards carry a
-     heat map: the picture, and three numbers saying what it adds up to. */
-  const a90=activityStats(90);
-  h+='<div class="tile w2" style="align-items:stretch">'+
-     '<div class="cap" style="margin-top:0">Активність</div>'+
-     '<div class="sub">3 місяці</div>'+
-     '<div class="stats">'+
-       '<div><span>Серія</span><b class="num">'+a90.streak+' '+plural3(a90.streak,'тиж','тиж','тиж')+'</b></div>'+
-       '<div><span>Тренувань</span><b class="num">'+a90.lifted+'</b></div>'+
-       /* A zero next to nine sessions read as a bug. Shown once there is any. */
-       (a90.moved?'<div><span>Днів руху</span><b class="num">'+a90.moved+'</b></div>':'')+
-     '</div>'+dotMonths(3)+'</div>';
+  h+=activityCard();
   h+='</div>';
   return h;
 }
@@ -294,23 +283,17 @@ function viewLog(){
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
      the tabs, and the same bar brings the lifter back here. */
-  let h='<div class="card" style="position:sticky;top:0;z-index:10;margin-bottom:14px">'+
-    '<div class="spread"><button class="iconbtn" style="background:var(--tile-2)" onclick="minimizeLog()" aria-label="Згорнути тренування" title="Згорнути тренування">'+
-    ''+icon('down',18)+'</button>'+
-    /* The day name is NOT repeated here. It is already two lines above in the
-       page's own sub-header, and squeezing it between a collapse button and
-       a Finish button broke it after "Heavy" and left "· W4" stranded on a
-       line of its own. The card's job is the week's target and the running
-       totals; the title is the page's. */
-    '<div class="grow" style="min-width:0"><b style="display:block">'+
-      (m?(isDeload(m,d.week)?'Розвантаження':'Ціль: RIR '+rirFor(m,d.week)):'Без блоку')+'</b>'+
-    '<div class="tiny muted">'+(m?('тиждень '+d.week+(isDeload(m,d.week)?' · далеко від відмови':'')):'вага й повтори, без ramp')+'</div></div>'+
-    '<button class="btn primary sm" style="flex:none" onclick="finishPrompt()">Завершити</button></div>'+
-    '<div class="row" style="margin-top:12px;gap:18px">'+
-    '<div><div class="tiny dim">Час</div><b class="num" id="durv" style="'+big+'">'+fmtClock(dur)+'</b></div>'+
-    '<div><div class="tiny dim">Стим. повт.</div><b class="num" style="'+big+'">'+st.stim+'</b></div>'+
-    '<div><div class="tiny dim">Сети</div><b class="num" style="'+big+'">'+st.sets+'</b></div>'+
-    '<button class="btn ghost sm" style="margin-left:auto" onclick="showMuscles()">М’язи</button></div></div>';
+  /* The running totals as one flat bar, the way Hevy carries them: collapse,
+     three figures with their names under them, Finish. No card around it —
+     a box inside the page made the logger read as a stack of panels. */
+  const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'Без блоку';
+  let h='<div class="logbar">'+
+    '<button class="iconbtn" onclick="minimizeLog()" aria-label="Згорнути тренування">'+icon('down',18)+'</button>'+
+    '<div class="logstat"><b class="num" id="durv">'+fmtClock(dur)+'</b><span>Час</span></div>'+
+    '<div class="logstat"><b class="num">'+st.sets+'</b><span>Сети</span></div>'+
+    '<div class="logstat"><b class="num">'+st.stim+'</b><span>Стим. повт.</span></div>'+
+    '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
+    '<div class="logsub"><span>'+tgt+'</span><button class="link tiny" onclick="showMuscles()">М’язи за сесію</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -318,23 +301,19 @@ function viewLog(){
 
   d.entries.forEach((en,ei)=>{
     const prev=lastPerf(en.exId,d.id), tl=targetLine(en);
-    h+='<div class="card '+(en.ss?'ss':'')+'" style="margin-bottom:'+(en.ss&&d.entries[ei+1]&&d.entries[ei+1].ss===en.ss?'6px':'12px')+'">';
+    h+='<section class="exblock '+(en.ss?'ss':'')+'">';
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
-    h+='<div class="spread"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+
-       '<b style="font-size:16px">'+esc(exTitle(en.exId))+'</b></button>'+
-       '<button class="iconbtn" onclick="exMenu('+ei+')">⋯</button></div>';
-    h+='<div class="row wrap tiny" style="margin-top:8px">'+
-       (en.rec?'<span class="pill warn">Відновлювальна</span>':'')+
-       '<button class="pill" onclick="editRest('+ei+')">Відпочинок: '+fmtDur(en.rest)+'</button>'+
-       '<button class="pill" onclick="editNote('+ei+')">'+(en.note?'Нотатка':'+ Нотатка')+'</button></div>';
-    if(en.note)h+='<p class="tiny muted" style="margin:8px 0 0">'+esc(en.note)+'</p>';
-    if(tl)h+='<p class="tiny" style="margin:8px 0 0"><b class="num">'+tl+'</b></p>';
-    if(en.hint)h+='<p class="tiny" style="margin:4px 0 0;color:var(--signal)">'+esc(en.hint)+'</p>';
+    h+='<div class="exhead"><button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
+       '<button class="iconbtn" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',20)+'</button></div>';
+    if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
+    h+='<button class="exnote'+(en.note?' has':'')+'" onclick="editNote('+ei+')">'+(en.note?esc(en.note):'Додати нотатку')+'</button>';
+    h+='<button class="exrest" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>';
+    if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
 
     const eff=effortScale()!=='off';
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
-       '<span>#</span><span>Було</span><span>Вага</span><span>Повт.</span>'+
+       '<span>Сет</span><span>Минуле</span><span>кг</span><span>Повт.</span>'+
        (eff?'<span>'+effortName()+'</span>':'')+'<span></span></div>';
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
@@ -354,18 +333,17 @@ function viewLog(){
         '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
         (eff?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
-          (s.fail?'ДО ВІДМ.':(s.rir===''?effortName():effortLabel(rirToShown(s.rir))))+'</button>':'')+
-        '<button class="ck" onclick="doneSet('+ei+','+si+')">✓</button></div>'+
+          (s.fail?'ДО ВІДМ.':(s.rir===''?'—':effortLabel(rirToShown(s.rir))))+'</button>':'')+
+        '<button class="ck" onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
     });
     h+='</div>';
-    h+='<div class="row" style="margin-top:9px"><button class="btn sm grow" onclick="addSet('+ei+')">+ Сет</button>'+
-       (en.sets.length>1?'<button class="btn sm" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+
-       (eff?'<button class="btn sm" onclick="rirPad('+ei+')">'+effortName()+'</button>':'')+'</div>';
-    h+='</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
+       (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+'</div>';
+    h+='</section>';
   });
-  h+='<button class="btn block" onclick="pickExercise(function(id){addEntry(id)})">+ Додати вправу</button>';
-  h+='<div style="height:10px"></div><button class="btn block ghost danger" onclick="cancelDraft()">Скасувати тренування</button>';
+  h+='<button class="btn block primary" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';
+  h+='<div style="height:10px"></div><button class="btn block danger" onclick="cancelDraft()">Скасувати тренування</button>';
   return h;
 }
 /* ---------- supersets ---------- */
@@ -753,4 +731,115 @@ function finishSession(update){
     sheet(h);
   }
   cloudPush();
+}
+
+/* ---------- activity ----------
+   One card, the period chosen by the lifter rather than fixed at three months:
+   a week as bars (how hard each day was), a month as a calendar (which days),
+   three months as a heat map (the habit), a year as months (the trend). Each
+   view is the shape that answers its own question; one grid stretched over
+   all four answers none of them. Week and month page back with the arrows. */
+let ACTOFF=0;
+const ACT_RANGES=[['w','Тиждень'],['m','Місяць'],['q','3 міс'],['y','Рік']];
+function actRange(){return (ST.settings&&ST.settings.actRange)||'m'}
+function setActRange(r){ST.settings.actRange=r;ACTOFF=0;save();render()}
+function actShift(n){ACTOFF=Math.min(0,ACTOFF+n);render()}
+function actDays(){
+  const sets={},move={};
+  ST.sessions.forEach(s=>{
+    let n=0;(s.entries||[]).forEach(e=>(e.sets||[]).forEach(x=>{if(x.done&&!x.warm)n++}));
+    sets[s.date]=(sets[s.date]||0)+Math.max(n,1);
+  });
+  if(typeof acts==='function')acts().forEach(a=>{move[a.date]=1});
+  return{sets,move};
+}
+function actWindow(r){
+  const t=today();
+  if(r==='w'){const ws=addDays(weekStart(t),7*ACTOFF);return{from:ws,to:addDays(ws,6)}}
+  if(r==='m'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()+ACTOFF);
+    const f=iso(d);d.setMonth(d.getMonth()+1);d.setDate(0);return{from:f,to:iso(d)}}
+  if(r==='q')return{from:addDays(weekStart(t),-7*12),to:addDays(weekStart(t),6)};
+  const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-11);return{from:iso(d),to:t};
+}
+function activityCard(){
+  const r=actRange(), W=actWindow(r), D=actDays(), t=today();
+  let lifted=0,active=0;
+  for(let d=W.from;d<=W.to&&d<=t;d=addDays(d,1)){if(D.sets[d])lifted++;if(D.sets[d]||D.move[d])active++}
+  const span=Math.max(1,(Math.min(+new Date(W.to),+new Date(t))-new Date(W.from))/864e5+1);
+  const avg=lifted/(span/7);
+  const st=activityStats(1);
+  let title='';
+  if(r==='w')title=fmtD(W.from)+' – '+fmtD(W.to);
+  else if(r==='m')title=new Date(W.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+  else if(r==='q')title='Останні 3 місяці';
+  else title='Останні 12 місяців';
+  const nav=(r==='w'||r==='m')?'<div class="row" style="gap:6px">'+
+    '<button class="iconbtn sm" aria-label="'+esc(tr('Назад'))+'" onclick="actShift(-1)">'+icon('back',16)+'</button>'+
+    '<button class="iconbtn sm" aria-label="'+esc(tr('Далі'))+'" '+(ACTOFF>=0?'disabled':'')+' onclick="actShift(1)">'+icon('fwd',16)+'</button></div>':'';
+  let body='';
+  if(r==='w')body=actWeekBars(W,D);
+  else if(r==='m')body=actCalendar(W,D);
+  else if(r==='q')body=actHeat(W,D);
+  else body=actYear(W,D);
+  return'<div class="tile w2 act">'+
+    '<div class="spread" style="width:100%"><div class="cap" style="margin-top:0">Активність</div></div>'+
+    '<div class="seg" style="margin-top:12px">'+ACT_RANGES.map(([k,l])=>
+      '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+l+'</button>').join('')+'</div>'+
+    '<div class="spread acthead"><b>'+esc(title)+'</b>'+nav+'</div>'+
+    '<div class="actstats">'+
+      '<div><b class="num">'+lifted+'</b><span>тренувань</span></div>'+
+      '<div><b class="num">'+active+'</b><span>активних днів</span></div>'+
+      (r==='w'?'':'<div><b class="num">'+fnum(avg,1)+'</b><span>на тиждень</span></div>')+
+      '<div><b class="num">'+st.streak+'</b><span>'+plural3(st.streak,'тиждень поспіль','тижні поспіль','тижнів поспіль')+'</span></div>'+
+    '</div>'+body+'</div>';
+}
+function actLevel(n,mx){if(!n)return 0;const k=n/Math.max(mx,1);return k>0.75?4:k>0.5?3:k>0.25?2:1}
+const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+function actWeekBars(W,D){
+  const t=today(); let mx=0; const ds=[];
+  for(let i=0;i<7;i++){const d=addDays(W.from,i);ds.push(d);mx=Math.max(mx,D.sets[d]||0)}
+  mx=Math.max(mx,12);
+  return'<div class="actweek">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>t;
+    const h=n?Math.max(10,n/mx*100):0;
+    return'<div class="'+(d===t?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
+      '<span class="bar"><i style="height:'+h.toFixed(0)+'%"></i>'+(D.move[d]&&!n?'<u></u>':'')+'</span>'+
+      '<small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>'+
+    '<div class="actlegend"><span>Робочі сети за день</span>'+(Object.keys(D.move).length?'<span><u class="mvk"></u>Інша активність</span>':'')+'</div>';
+}
+function actCalendar(W,D){
+  const t=today(), lead=(new Date(W.from+'T12:00:00').getDay()+6)%7;
+  let c=WD7.map(x=>'<span class="wd">'+tr(x)+'</span>').join('');
+  for(let i=0;i<lead;i++)c+='<span></span>';
+  for(let d=W.from;d<=W.to;d=addDays(d,1)){
+    const cls=(D.sets[d]?'on':(D.move[d]?'mv':''))+(d===t?' today':'')+(d>t?' fut':'');
+    c+='<span class="day '+cls+'">'+(+d.slice(8))+'</span>';
+  }
+  return'<div class="actcal">'+c+'</div>'+
+    '<div class="actlegend"><span><u class="onk"></u>Тренування</span><span><u class="mvk"></u>Інша активність</span></div>';
+}
+function actHeat(W,D){
+  const t=today(); let mx=0; Object.keys(D.sets).forEach(d=>{if(d>=W.from)mx=Math.max(mx,D.sets[d])});
+  let cols='',labs='',seen=-1;
+  for(let ws=W.from;ws<=W.to;ws=addDays(ws,7)){
+    const m=new Date(ws+'T12:00:00'); const mm=new Date(addDays(ws,6)+'T12:00:00');
+    if(mm.getDate()<=7&&mm.getMonth()!==seen){seen=mm.getMonth();labs+='<span>'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
+    else labs+='<span></span>';
+    let col='';
+    for(let i=0;i<7;i++){const d=addDays(ws,i);
+      col+='<i class="'+(d>t?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):(D.move[d]?'mv':'')))+'" title="'+d+'"></i>'}
+    cols+='<div>'+col+'</div>';
+  }
+  const side=WD7.map((x,i)=>'<span>'+(i%2?'':tr(x))+'</span>').join('');
+  return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div><div class="cols">'+cols+'</div></div></div>'+
+    '<div class="actlegend"><span class="scale">Менше <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Більше</span>'+
+    (Object.keys(D.move).length?'<span><u class="mvk"></u>Інша активність</span>':'')+'</div>';
+}
+function actYear(W,D){
+  const ms=[]; const d=new Date(W.from+'T12:00:00');
+  for(let i=0;i<12;i++){const k=iso(d).slice(0,7);ms.push({k,l:d.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'').slice(0,3),n:0});d.setMonth(d.getMonth()+1)}
+  Object.keys(D.sets).forEach(x=>{const m=ms.find(m=>m.k===x.slice(0,7));if(m)m.n++});
+  const mx=Math.max(8,...ms.map(m=>m.n)), cur=today().slice(0,7);
+  return'<div class="actweek year">'+ms.map(m=>'<div class="'+(m.k===cur?'today':'')+'"><em class="num">'+(m.n||'')+'</em>'+
+    '<span class="bar"><i style="height:'+(m.n?Math.max(8,m.n/mx*100):0).toFixed(0)+'%"></i></span><small>'+esc(m.l)+'</small></div>').join('')+'</div>'+
+    '<div class="actlegend"><span>Тренувань за місяць</span></div>';
 }

@@ -42,20 +42,23 @@ function viewMe(){
 
   h+='<div class="sectitle">Історія</div>';
   if(!ST.sessions.length)h+='<p class="muted sm">Тренувань ще немає.</p>';
+  /* A workout in the history reads like a receipt: what it was and when,
+     three figures with their names under them, then the exercises one per
+     line with the number of working sets. "Час 62 хв · Сети 14 · Стим. повт.
+     32 · 4 × Тяга…" was a run-on line of labels and numbers nobody parsed. */
   ST.sessions.slice(0,15).forEach(s=>{
-    const st=sessionStats(s);
-    h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+esc(s.dayName||'Тренування')+'</b>'+
-      '<span class="tiny dim">'+fmtD(s.date)+'</span></div>'+
-      '<div class="row tiny muted" style="gap:16px;margin-top:6px">'+
-      '<span>Час <b class="num">'+(s.durationMin||0)+' хв</b></span>'+
-      '<span>Сети <b class="num">'+st.sets+'</b></span>'+
-      '<span>Стим. повт. <b class="num">'+st.stim+'</b></span></div>'+
-      '<div class="tiny dim" style="margin-top:6px">'+s.entries.slice(0,3).map(e=>
-        e.sets.filter(x=>!x.warm).length+' × '+esc(exTitle(e.exId))).join(' · ')+
-        (s.entries.length>3?' · ще '+(s.entries.length-3):'')+'</div>'+
-      ((s.place||s.note)?'<div class="tiny muted" style="margin-top:6px">'+(s.place?esc(s.place):'')+(s.place&&s.note?' · ':'')+(s.note?esc(s.note):'')+'</div>':'')+
-      (s.photo?'<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">':'')+
-      '<button class="btn sm danger" style="margin-top:8px;" onclick="delSession(\''+s.id+'\')">Видалити</button></div>';
+    const st=sessionStats(s), nm=(s.dayName||'Тренування').replace(/^D\d+\s*·\s*/,'').replace(/\s*·\s*W\d+$/,'');
+    const ex=s.entries.slice(0,4).map(e=>'<li><b class="num">'+e.sets.filter(x=>!x.warm).length+'</b><span>'+esc(exTitle(e.exId))+'</span></li>').join('');
+    h+='<div class="card hist"><div class="hhead"><div class="grow"><b>'+esc(nm)+'</b>'+
+      '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+'</span></div>'+
+      delBtn('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.',()=>{if(s.photo)photoDel(s.photo);ST.sessions=ST.sessions.filter(x=>x.id!==s.id);save();render()})+'</div>'+
+      '<div class="hstats"><div><b class="num">'+(s.durationMin||0)+'</b><span>хв</span></div>'+
+      '<div><b class="num">'+st.sets+'</b><span>робочих сетів</span></div>'+
+      '<div><b class="num">'+st.stim+'</b><span>стим. повторів</span></div></div>'+
+      '<ul class="hex">'+ex+'</ul>'+
+      (s.entries.length>4?'<div class="tiny dim" style="margin-top:6px">і ще '+(s.entries.length-4)+' '+plural3(s.entries.length-4,'вправа','вправи','вправ')+'</div>':'')+
+      ((s.place||s.note)?'<div class="tiny muted" style="margin-top:8px">'+(s.place?esc(s.place):'')+(s.place&&s.note?' · ':'')+(s.note?esc(s.note):'')+'</div>':'')+
+      (s.photo?'<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">':'')+'</div>';
   });
 
   h+='<div class="sectitle">Дані</div><div class="card">'+
@@ -113,7 +116,7 @@ function landmarksCard(){
     ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
       '<div class="tiny dim">'+fmtD(own[k].date)+' · '+esc(own[k].meso||'')+' · '+(G[own[k].goal]||'')+'</div></div>'+
       '<b class="num sm">'+own[k].mrv+' сетів</b>'+
-      '<button class="btn sm danger" onclick="dropLandmark(\''+k+'\')">✕</button></div>').join('')+'</div>';
+      delBtn('Скинути орієнтир?','Повернеться значення за замовчуванням.',()=>dropLandmark(k))+'</div>').join('')+'</div>';
 }
 function dropLandmark(k){if(ST.profile.lm)delete ST.profile.lm[k];save();render()}
 function logBW(){
@@ -121,40 +124,51 @@ function logBW(){
   addBW(v);render();
 }
 function profileSheet(){
-  const p=ST.profile;
+  const p=ST.profile, cc=ST.settings.cycleCarbs===false?'off':'on';
+  /* One block per question, each in the control that fits it: a text field,
+     a segmented choice, a list of radio cards, a stepper. The rest time was a
+     scroll wheel under a heading the size of a page title, cut off by the
+     sheet's edge. */
+  const keep=window.__pkeep; window.__pkeep=null;
+  PREST=keep?keep.rest:(ST.settings.rest||150);
   sheet('<h3>Профіль</h3>'+
-    '<label class="field"><span>Імʼя</span><input type="text" id="p_n" value="'+esc(p.name)+'"></label>'+
-    '<label class="field" style="margin-top:10px"><span>Вуглеводи по днях тренувань</span><select id="p_cc">'+
-    [['on','Переносити'],['off','Однаково щодня']].map(function(o){return '<option value="'+o[0]+'"'+((ST.settings.cycleCarbs===false?'off':'on')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-    /* Was a number box labelled "seconds", which asked a person to do
-       arithmetic to answer a question they think about in minutes. */
-    /* Three ways of saying the same thing, with what each one means written
-       under it — a setting that changes what a screen asks for, offered with
-       no explanation, is a setting nobody will touch. */
-    '<div class="sectitle" style="margin-bottom:6px">Як питати про зусилля</div>'+
+    '<label class="field"><span>Імʼя</span><input type="text" id="p_n" value="'+esc(keep?keep.name:p.name)+'"></label>'+
+    '<div class="sectitle">Вуглеводи по днях тренувань</div>'+
+    '<div class="seg" id="p_cc" data-v="'+cc+'">'+[['on','Переносити'],['off','Однаково щодня']].map(o=>
+      '<button aria-pressed="'+(cc===o[0])+'" onclick="segPick(this,\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
+    '<div class="sectitle">Як питати про зусилля</div><div class="stack" style="gap:8px">'+
     Object.keys(EFFORT_SCALES).map(function(k){
       const on=effortScale()===k;
-      return'<button class="lrow" style="width:100%;text-align:left;align-items:flex-start" onclick="setEffort(\''+k+'\')">'+
-        '<span class="grow"><span class="nm sm">'+EFFORT_SCALES[k].n+'</span>'+
-        '<span class="tiny dim" style="display:block;margin-top:2px">'+EFFORT_SCALES[k].d+'</span></span>'+
-        (on?'<span class="tiny" style="color:var(--ok);flex:none;margin-left:8px">✓</span>':'')+'</button>';
-    }).join('')+
-    '<div class="sectitle" style="margin-bottom:4px">Відпочинок за замовчуванням</div>'+
-    wheelHTML('p_rest',REST_STEPS,ST.settings.rest||150,'Відпочинок за замовчуванням')+
-    '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
-  wheelInit('p_rest');
+      return'<button class="choice" role="radio" aria-checked="'+on+'" onclick="setEffort(\''+k+'\')">'+
+        '<span class="dot"></span><span class="grow"><b>'+EFFORT_SCALES[k].n+'</b>'+
+        '<span class="tiny dim" style="display:block;margin-top:3px">'+EFFORT_SCALES[k].d+'</span></span></button>';
+    }).join('')+'</div>'+
+    '<div class="sectitle">Відпочинок між сетами</div>'+
+    '<div class="stepper"><button class="iconbtn" aria-label="Менше" onclick="restStep(-1)">'+icon('minus',18)+'</button>'+
+    '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
+    '<button class="iconbtn" aria-label="Більше" onclick="restStep(1)">'+icon('plus',18)+'</button></div>'+
+    '<button class="btn block primary" style="margin-top:20px" onclick="saveProfile()">Зберегти</button>');
 }
-/* Saved at once, not on "Save": the explanation under each option describes
-   what the logger will ask for, and the point of tapping one is to see the
-   choice take. */
+let PREST=150;
+function fmtRest(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+function restStep(d){
+  const i=REST_STEPS.indexOf(PREST), j=i<0?REST_STEPS.findIndex(x=>x>=PREST):i;
+  PREST=REST_STEPS[clamp(j+d,0,REST_STEPS.length-1)];
+  const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
+}
+function segPick(btn,v){
+  const g=btn.parentNode; g.dataset.v=v;
+  Array.prototype.forEach.call(g.children,b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+}
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
+  const n=$('#p_n'); window.__pkeep={rest:PREST,name:n?n.value:ST.profile.name};
   save();profileSheet();render();
 }
 function saveProfile(){
   ST.profile.name=$('#p_n').value.trim();
-  ST.settings.rest=wheelVal('p_rest')||150;
-  ST.settings.cycleCarbs=$('#p_cc').value==='on';
+  ST.settings.rest=PREST||150;
+  ST.settings.cycleCarbs=$('#p_cc').dataset.v==='on';
   save();closeSheet();render();
 }
 function delSession(id){
@@ -260,7 +274,7 @@ function gymSheet(){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+
         esc((LIMB_OUT[x.limb]||{n:x.limb}).n)+(x.side?' · '+(x.side==='l'?'ліва':'права'):'')+'</span>'+
         '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+'</span></span>'+
-        '<button class="btn sm danger" onclick="limbDrop('+i+')">✕</button></div>';
+        delBtn('Видалити запис?','Обмеження зникне з налаштувань тренувань.',()=>limbDrop(i))+'</div>';
     }).join(''):'';
   h+='<div class="row wrap">'+
     [['arm','l','Ліва рука'],['arm','r','Права рука'],['leg','l','Ліва нога'],['leg','r','Права нога']]
@@ -278,7 +292,7 @@ function gymSheet(){
         '<span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
         '<span class="tiny dim" style="display:block">'+esc(how.n||'')+' · з '+esc(x.since||'—')+
         (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
-        '<button class="btn sm danger" onclick="injDrop('+i+')">✕</button></div>'+
+        delBtn('Видалити травму?','Програма більше не враховуватиме її.',()=>injDrop(i))+'</div>'+
         '<div class="row wrap tiny" style="margin-top:8px">'+
           Object.keys(INJURY_HOW).filter(k=>k!=='out').map(function(k){
             return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
@@ -305,7 +319,7 @@ function gymSheet(){
   h+=ev.length?ev.map(function(x,i){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(EVENT_KINDS[x.kind]||x.kind)+'</span>'+
         '<span class="tiny dim" style="display:block">з '+esc(x.date)+(x.note?' · '+esc(x.note):'')+'</span></span>'+
-        '<button class="btn sm danger" onclick="evDrop('+i+')">✕</button></div>';
+        delBtn('Видалити подію?','Запис зникне з історії.',()=>evDrop(i))+'</div>';
     }).join(''):'';
   h+='<div class="row wrap" style="margin-top:6px">'+
     Object.keys(EVENT_KINDS).map(function(k){

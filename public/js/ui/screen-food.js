@@ -127,22 +127,30 @@ const PHASE_LEN={bulk:'RP радить набирати 8–16 тижнів по
   maintain:'Після сушки RP радить підтримку приблизно на дві третини її тривалості. Без терміну — теж нормально.'};
 function phaseDraw(){
   const w=trendAt(trendSeries(30),today());
-  let h='<h3>Фаза</h3><div class="row wrap">'+DIET_KINDS.map(k=>'<button class="pill '+(PH.kind===k?'acc':'')+
+  /* Three questions, three blocks: which phase (a segmented control), how
+     fast (one radio card per pace: the kg/week figure is the headline, the %
+     and the trade-off under it, sources folded away), and the details. The
+     old version printed every source for every option at once and labelled
+     the recommended pace "Рекомендований" twice. */
+  let h='<h3>Фаза</h3><div class="seg">'+DIET_KINDS.map(k=>'<button aria-pressed="'+(PH.kind===k)+
     '" onclick="phaseKind(\''+k+'\')">'+DIET_KIND_N[k]+'</button>').join('')+'</div>'+
-    '<div class="sectitle">Темп зміни ваги</div>';
+    '<div class="sectitle">Темп</div><div class="stack" style="gap:8px">';
   dietPresets(PH.kind).forEach(p=>{
-    const on=p.id===PH.preset;
-    h+='<button class="card'+(on?'':' flat')+'" style="width:100%;text-align:left;margin-bottom:8px'+(on?';background:var(--tile-2)':'')+
-      '" aria-pressed="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
-      '<div class="spread"><b class="sm">'+esc(p.n)+'</b>'+(p.rec?'<span class="pill ok">рекомендований</span>':'')+'</div>'+
-      '<div class="tiny num" style="margin-top:4px">'+ratePct(PH.kind,p)+
-        (p.pct?' · '+fnum(dietPerMonth(p.lo),1)+'–'+fnum(dietPerMonth(p.hi),1)+'% на місяць':'')+'</div>'+
-      (w?'<div class="tiny num">'+rateKg(PH.kind,p,w)+'</div>':'')+
-      '<div class="tiny muted" style="margin-top:6px">'+esc(p.cost)+'</div>'+
-      (on?p.why.map(y=>'<div class="tiny" style="margin-top:8px">'+esc(y.t)+
-        '<div class="dim">'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</div></div>').join(''):'')+
-      '</button>';
+    const on=p.id===PH.preset, kg=w?rateKg(PH.kind,p,w):'';
+    const badge=p.rec&&!/рекоменд/i.test(p.n)?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">рекомендовано</span>':'';
+    h+='<button class="choice" role="radio" aria-checked="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
+      '<span class="dot"></span><span class="grow">'+
+      '<span class="spread"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
+      (kg?'<span class="num" style="display:block;font-weight:600;margin-top:4px">'+kg+'</span>':'')+
+      '<span class="tiny dim num" style="display:block;margin-top:2px">'+ratePct(PH.kind,p)+'</span>'+
+      (on?'<span class="tiny muted" style="display:block;margin-top:8px">'+esc(p.cost)+'</span>':'')+
+      '</span></button>';
   });
+  h+='</div>';
+  const cur=dietPresets(PH.kind).find(p=>p.id===PH.preset);
+  if(cur&&cur.why&&cur.why.length)
+    h+='<details class="why"><summary>Звідки ці цифри</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
+      '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
   h+='<div class="sectitle">Тривалість</div>'+
     '<div class="row"><label class="field grow"><span>Тижнів</span><input type="number" id="ph_w" inputmode="numeric" min="1" max="104" value="'+esc(PH.weeks)+'" placeholder="—"></label>'+
     '<label class="field grow"><span>Початок</span><input type="date" id="ph_s" value="'+esc(PH.start)+'" max="'+today()+'"></label></div>'+
@@ -229,7 +237,7 @@ function dayItems(d){
     meals[mk].forEach(i=>{
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
         '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
-        '<button class="btn sm danger" onclick="rmFood(\''+safeId(i.id)+'\')">✕</button></div>';
+        delBtn('Видалити запис?','Продукт зникне з цього дня.',()=>rmFood(safeId(i.id)))+'</div>';
     });
     h+='</div>';
   });

@@ -284,6 +284,80 @@ main{padding-block:8px 44px;
 .foodrow:last-child{border-bottom:0}
 .foodrow .nm{font-weight:600;font-size:var(--fs-md)}
 .addic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:0 0 auto}
+.iconbtn.sm{width:34px;height:34px}
+.iconbtn:disabled{opacity:.3}
+.act{align-items:stretch}
+.acthead{margin:18px 0 12px}
+.acthead b{font-size:var(--fs-md);font-weight:600}
+.acthead b::first-letter{text-transform:uppercase}
+.actstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px;margin-bottom:18px}
+.actstats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
+.actstats span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:3px;line-height:1.25}
+.actweek{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px}
+.actweek.year{grid-template-columns:repeat(12,1fr);gap:5px}
+.actweek>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.actweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
+.actweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
+.actweek .bar i{display:block;width:100%;background:var(--fg);border-radius:8px}
+.actweek .bar u{position:absolute;left:50%;bottom:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--hi)}
+.actweek small{font-size:var(--fs-xs);color:var(--fg-3)}
+.actweek .today small{color:var(--fg);font-weight:700}
+.actweek .fut .bar{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.actcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.actcal .wd{font-size:var(--fs-xs);color:var(--fg-3);text-align:center;padding-bottom:2px}
+.actcal .day{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:var(--fs-sm);font-weight:600;
+  background:var(--zone-0);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.actcal .day.on{background:var(--fg);color:var(--bg)}
+.actcal .day.mv{background:transparent;box-shadow:inset 0 0 0 2px var(--hi);color:var(--fg)}
+.actcal .day.today{outline:2px solid var(--fg);outline-offset:2px}
+.actcal .day.fut{background:transparent;color:var(--fg-3);opacity:.55}
+.actheat{display:flex;gap:6px}
+.actheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:10px;color:var(--fg-3)}
+.actheat .side span{display:flex;align-items:center}
+.actheat .main{flex:1;min-width:0}
+.actheat .mos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:14px;font-size:var(--fs-xs);color:var(--fg-3);margin-bottom:4px}
+.actheat .mos span{white-space:nowrap;overflow:visible}
+.actheat .cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.actheat .cols>div{display:grid;grid-template-rows:repeat(7,1fr);gap:4px}
+.actheat i,.actlegend .scale i{display:block;aspect-ratio:1;border-radius:4px;background:var(--zone-0)}
+.actheat i.l1,.actlegend i.l1{background:color-mix(in srgb,var(--fg) 30%,transparent)}
+.actheat i.l2,.actlegend i.l2{background:color-mix(in srgb,var(--fg) 52%,transparent)}
+.actheat i.l3,.actlegend i.l3{background:color-mix(in srgb,var(--fg) 76%,transparent)}
+.actheat i.l4,.actlegend i.l4{background:var(--fg)}
+.actheat i.mv{background:var(--hi)}
+.actheat i.fut{background:transparent}
+.actlegend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;margin-top:14px;font-size:var(--fs-xs);color:var(--fg-3)}
+.actlegend>span{display:inline-flex;align-items:center;gap:6px}
+.actlegend .scale i{width:11px}
+.actlegend u{display:inline-block;width:11px;height:11px;border-radius:3px}
+.actlegend u.onk{background:var(--fg)} .actlegend u.mvk{background:var(--hi)}
+.iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
+.iconbtn.del:active{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.hist{margin-bottom:10px}
+.hhead{display:flex;align-items:flex-start;gap:12px}
+.hhead b{display:block;font-size:var(--fs-lg);font-weight:700}
+.hhead .tiny{display:block;margin-top:2px}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hstats b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700}
+.hstats span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.hex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.hex li{display:flex;gap:10px;align-items:baseline;font-size:var(--fs-sm)}
+.hex li b{min-width:22px;color:var(--fg-2);font-weight:600}
+.hex li b::after{content:"×";margin-left:2px;color:var(--fg-3);font-weight:400}
+.hex li span{color:var(--fg)}
+.sheet .sectitle{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin:22px 0 8px;letter-spacing:0}
+.choice b{font-size:var(--fs-md);font-weight:700}
+.sheet .choice{background:var(--ctl)}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:16px;background:var(--ctl)}
+.stepper b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700}
+.stepper .iconbtn{width:44px;height:44px;background:var(--tile)}
+details.why{margin-top:12px;border-radius:14px;background:var(--ctl);padding:0 14px}
+details.why summary{min-height:46px;display:flex;align-items:center;font-size:var(--fs-sm);font-weight:600;cursor:pointer;list-style:none}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);transform:rotate(90deg)}
+details.why[open] summary::after{transform:rotate(-90deg)}
+details.why p{margin:0 0 12px;font-size:var(--fs-sm);line-height:1.45}
+details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin-top:3px}
 .setrow2{padding:14px 0;border-bottom:1px solid var(--line)}
 .setrow2:last-child{border-bottom:0}
 .setrow2>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:8px;font-weight:500}
@@ -398,7 +472,7 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
   color:var(--bg);font-size:11px;font-family:var(--font-display)}
 
 /* ---- set table ---- */
-.sets{display:flex;flex-direction:column;gap:7px}
+.sets{display:flex;flex-direction:column;gap:2px}
 /* Six columns now, not five: what was done last time has a column of its own
    instead of being a placeholder inside the weight box. A placeholder vanishes
    the moment anything is typed, which is exactly when it is wanted — you type
@@ -406,11 +480,11 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 /* The weight column is wider than the reps column because the numbers are:
    a weight can be 107.5 and reps are almost never more than two digits.
    Equal columns clipped the weight on every heavy lift. */
-.sethead,.setrow{display:grid;grid-template-columns:26px 50px minmax(0,1.45fr) minmax(0,1fr) 50px 34px;gap:5px;align-items:center}
+.sethead,.setrow{display:grid;grid-template-columns:30px 70px minmax(0,1fr) minmax(0,1fr) 52px 38px;gap:4px;align-items:center}
 /* With the effort question turned off the column goes, rather than standing
    empty: a blank cell in every row reads as something that failed to load. */
-.sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:26px 54px minmax(0,1.5fr) minmax(0,1fr) 38px}
-.setrow .prev{font-size:11px;color:var(--fg-3);text-align:center;line-height:1.15;
+.sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:30px 76px minmax(0,1fr) minmax(0,1fr) 38px}
+.setrow .prev{font-size:var(--fs-sm);color:var(--fg-3);text-align:center;line-height:1.15;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .setrow .prev .x{opacity:.55}
 /* The set-type marker. A letter rather than a colour alone, so it survives a
@@ -418,18 +492,24 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 .setrow .n[data-t="W"]{color:var(--signal)}
 .setrow .n[data-t="F"]{color:var(--bad)}
 .setrow .n[data-t="D"]{color:var(--cool)}
-.sethead{font-size:11px;color:var(--fg-3);padding:0 2px}
+.sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sethead span:nth-child(n+3){text-align:center}
 /* 4px, not 8: at 16px type — which every field must state so that Safari
    does not zoom the page on focus — eight each side left 32px of content in a
    50px column, and "90" needs 37. The text is centred, so the padding was
    doing nothing but clipping. */
-.setrow input{padding:12px 4px;text-align:center;font-weight:500;border-radius:var(--r-sm)}
+.setrow{min-height:46px;padding:0 4px;border-radius:12px;transition:background .15s}
+.setrow:nth-child(odd){background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.setrow input{padding:10px 2px!important;text-align:center;font-weight:600;border-radius:9px!important;
+  background:transparent!important;border:0!important;font-size:17px!important}
+.setrow input:focus{background:var(--ctl)!important;outline:none}
+.setrow input::placeholder{color:var(--fg-3);font-weight:500}
 .setrow .n{font-family:var(--font-display);font-size:15px;color:var(--fg-3);text-align:center}
-.setrow.done input{background:color-mix(in srgb,var(--ok) 11%,var(--tile-2));border-color:transparent}
-.setrow .fbtn{width:100%;height:44px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line);
-  font-size:11px;font-weight:500;color:var(--fg-3)}
+.setrow.done{background:color-mix(in srgb,var(--ok) 20%,transparent)!important}
+.setrow .fbtn{width:100%;height:34px;border-radius:9px;background:var(--ctl);
+  font-size:var(--fs-xs);font-weight:600;color:var(--fg-2)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
-.setrow .ck{width:100%;height:44px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line);
+.setrow .ck{width:36px;height:34px;justify-self:end;border-radius:9px;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
 .setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
 
@@ -571,7 +651,23 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 body.haswk .toast{bottom:calc(var(--tab-h) + var(--wk-h) + env(safe-area-inset-bottom,0px) + 22px)}
 
 /* ---- a set that does not make sense: highlighted, explained, never refused ---- */
-.setwrap{display:flex;flex-direction:column;gap:6px}
+.setwrap{display:flex;flex-direction:column;gap:4px}
+.logbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px 0 12px;
+  background:var(--bg);border-bottom:1px solid var(--line)}
+.logbar .btn{margin-left:auto;flex:0 0 auto}
+.logstat b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1}
+.logstat span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.logsub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 4px;font-size:var(--fs-sm);color:var(--fg-2)}
+.exblock{padding:18px 0 16px;border-bottom:1px solid var(--line)}
+.exblock.ss{box-shadow:inset 3px 0 0 var(--signal);padding-left:12px}
+.exhead{display:flex;align-items:center;gap:8px}
+.exname{flex:1;min-width:0;text-align:left;font-family:var(--font-display);font-size:var(--fs-lg);font-weight:700;line-height:1.25}
+.exnote{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 0;font-size:var(--fs-sm);color:var(--fg-3)}
+.exnote.has{color:var(--fg-2)}
+.exrest{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--fs-sm);font-weight:600;color:var(--hi)}
+.extarget{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--ctl);font-size:var(--fs-sm)}
+.extarget b{display:block}
+.extarget span{display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}
 .setrow input.oddin,.setrow .fbtn.oddin,.setrow.done input.oddin{border-color:var(--warn);
   box-shadow:0 0 0 1px var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--tile-2))}

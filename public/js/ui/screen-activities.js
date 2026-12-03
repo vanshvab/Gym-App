@@ -47,7 +47,7 @@ function viewActs(){
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
       '<div class="grow"><b class="sm">'+ACT[a.type].n+'</b>'+
       '<div class="tiny dim">'+fmtD(a.date)+(a.source==='strava'?' · Strava':'')+'</div></div>'+
-      '<button class="btn sm danger" onclick="rmAct(\''+a.id+'\')">✕</button></div>'+
+      delBtn('Видалити активність?','Запис зникне з історії.',()=>{rmAct(a.id);render()})+'</div>'+
       '<div class="row tiny muted wrap" style="gap:16px;margin-top:8px">'+
       (a.dist?'<span>Дистанція <b class="num">'+a.dist+' км</b></span>':'')+
       '<span>Час <b class="num">'+fmtDur((a.dur||0)*60)+'</b></span>'+

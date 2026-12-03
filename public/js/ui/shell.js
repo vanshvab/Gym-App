@@ -123,6 +123,18 @@ function dropBrokenDraft(){
     ST.draft=null;save();NAV=[];TAB='train';render();
   });
 }
+/* Delete is an icon, and every delete asks first. The words "Видалити" in red
+   under every card read as part of the card's text; a bin in a round button
+   reads as an action, and the question that follows is what keeps a thumb
+   that slipped from costing a workout. delBtn(title, body, fn): fn runs
+   only after the confirmation. */
+const DELQ={};let DELN=0;
+function delBtn(title,body,fn){
+  const k='d'+(++DELN); DELQ[k]={title,body,fn};
+  if(DELN>4000){for(const x in DELQ)delete DELQ[x];DELN=0;DELQ[k]={title,body,fn}}
+  return'<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+k+'\')">'+icon('trash',18)+'</button>';
+}
+function askDel(k){const q=DELQ[k];if(q)confirmSheet(q.title,q.body,'Видалити',q.fn)}
 function confirmSheet(title,body,okLabel,fn){
   window.__ok=fn;
   sheet('<h3>'+esc(title)+'</h3><p class="muted sm">'+esc(body)+'</p>'+
