@@ -10,10 +10,9 @@ let PRANGE='w';
 function viewProg(){
   let h='<h2 style="font-size:22px">Прогрес</h2>';
 
-  h+='<div class="sectitle" style="margin-top:16px">Аналіз</div><div class="card stack">';
   const c=coach();
-  c.forEach(x=>h+='<div class="coach '+x.k+'"><b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>');
-  h+='</div>';
+  h+='<div class="sectitle" style="margin-top:16px">Аналіз</div>'+
+     coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
   const wk=weekStart(today()),v=weeklyVol(wk),vi=weeklyInd(wk);
   const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
@@ -27,9 +26,9 @@ function viewProg(){
   if(PRANGE==='w'){
     const h12=weekHistory(10);
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+
-      barChart(h12.map(x=>({l:fmtD(x.ws).split(' ')[0],v:x.stim})),{label:'Стимулюючі повтори по тижнях'})+'</div>'+
+      barChart(h12.map(x=>({l:fmtD(x.ws),v:x.stim})),{label:'Стимулюючі повтори по тижнях'})+'</div>'+
       '<div class="tiny dim" style="margin:12px 0 4px">Робочі сети</div><div class="chartbox">'+
-      barChart(h12.map(x=>({l:fmtD(x.ws).split(' ')[0],v:x.sets,c:'var(--cool)'})),{label:'Сети по тижнях'})+'</div>';
+      barChart(h12.map(x=>({l:fmtD(x.ws),v:x.sets,c:'var(--cool)'})),{label:'Сети по тижнях'})+'</div>';
   } else {
     const mh=monthHistory(6);
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+

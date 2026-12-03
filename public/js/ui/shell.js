@@ -304,3 +304,48 @@ const effortLabel=v=>effortScale()==='rpe'
   ? (v===6?'≤6':String(v))
   : (v===5?'5+':String(v));
 const effortName=()=>effortScale()==='rpe'?'RPE':'RIR';
+
+/* ---------- a note from the coach ----------
+   Six of these in a column all looked alike: severity was a 2px rule in a
+   colour that is nearly invisible on black, so "you are training through a
+   limit" read exactly like "the week went fine". Three things changed, and
+   they are three because one would not have been enough.
+
+   ORDER. Worst first. The engine produces notes in the order its rules run,
+   which is an implementation detail, and it was putting the thing that
+   needed doing underneath four paragraphs that did not.
+
+   WEIGHT. A dot in the severity colour, and a tinted ground for the two
+   kinds that are asking for something, so the eye finds them before reading.
+
+   LENGTH. Anything that is not asking for something opens on a tap. Six
+   paragraphs of explanation, all open, is a wall nobody reaches the end of. */
+const COACH_RANK={bad:0,warn:1,cool:2,ok:3};
+/* How many are shown before the rest go behind a line. Three, because that
+   is about what a person acts on: a coach who opens with six warnings has
+   given none of them. */
+const COACH_SHOW=3;
+let NOTESOPEN=false;
+function coachNotes(list,o){
+  o=o||{};
+  const c=(list||[]).slice().sort((a,b)=>(COACH_RANK[a.k]==null?9:COACH_RANK[a.k])-(COACH_RANK[b.k]==null?9:COACH_RANK[b.k]));
+  if(!c.length)return o.empty||'';
+  const one=function(x,i){
+    const urgent=x.k==='bad'||x.k==='warn';
+    /* The first note is always open even when it is not urgent, so the
+       section never opens as a column of closed titles saying nothing. */
+    const open=urgent||i===0;
+    return'<div class="coach '+esc(x.k||'')+(urgent?'':' fold')+'"'+(open?' open':'')+
+      (urgent?'':' onclick="this.toggleAttribute(\'open\')"')+'>'+
+      '<b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>';
+  };
+  const head=c.slice(0,COACH_SHOW), tail=c.slice(COACH_SHOW);
+  let h='<div class="notes">'+head.map(one).join('');
+  if(tail.length){
+    if(NOTESOPEN)h+=tail.map(function(x){return one(x,1)}).join('')+
+      '<button class="morenotes" onclick="NOTESOPEN=false;render()">Згорнути</button>';
+    else h+='<button class="morenotes" onclick="NOTESOPEN=true;render()">Ще '+tail.length+
+      ' · '+esc(tail.map(x=>x.t).join(', ')).slice(0,70)+'…</button>';
+  }
+  return h+'</div>';
+}

@@ -25,20 +25,44 @@ function lineChart(pts,opt){
     g+'<path d="'+area+'" fill="var(--accent)" opacity=".10"/>'+
     '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
 }
+/* A column chart that can be read at arm's length on a phone.
+   What was wrong with the old one, all of it a matter of size: a 320x120
+   viewBox stretched to 358px wide renders 8px type at about 9px, and ten
+   x-labels on a 320-unit axis collide into a grey smear. The reader could
+   see that something went up and could not tell by how much or when.
+
+   So: taller, type at a size that survives the scaling, labels thinned to
+   what fits rather than all of them, and the value written on the bar —
+   because the question is almost always "how many" and reading it off an
+   axis is work the chart can do instead. */
 function barChart(items,opt){
   opt=opt||{};
   if(!items.length)return'<p class="muted sm center">Немає даних</p>';
-  const W=320,H=120,L=34,R=6,T=10,B=20,n=items.length;
+  const n=items.length;
+  const W=320,H=opt.h||150,L=30,R=6,T=16,B=26;
   const mx=Math.max.apply(null,items.map(i=>i.v))||1;
-  const bw=(W-L-R)/n*0.62, step=(W-L-R)/n;
-  let g='';[0,.5,1].forEach(f=>{const y=(T+(1-f)*(H-T-B)).toFixed(1);
-    g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="8" text-anchor="end" fill="currentColor" opacity=".55">'+Math.round(mx*f)+'</text>'});
+  const step=(W-L-R)/n, bw=Math.min(step*0.7,26);
+  const y0=H-B, span=y0-T;
+  /* Two gridlines, not three: the top and the middle. A line at zero is the
+     axis, and labelling it adds nothing. */
+  let g='<line x1="'+L+'" y1="'+y0+'" x2="'+(W-R)+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".25"/>';
+  [0.5,1].forEach(f=>{const y=(T+(1-f)*span).toFixed(1);
+    g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".14"/>'+
+       '<text x="'+(L-5)+'" y="'+(+y+3.6)+'" font-size="9.5" text-anchor="end" fill="currentColor" opacity=".6">'+Math.round(mx*f)+'</text>'});
+  /* Every label if they fit, otherwise every second, third... The first and
+     the last are always kept: those are the ends of the period. */
+  const everyN=Math.max(1,Math.ceil(n/6));
   const bars=items.map((it,i)=>{
-    const h=(it.v/mx)*(H-T-B), x=L+i*step+(step-bw)/2, y=H-B-h;
+    const h=Math.max(it.v>0?2:0,(it.v/mx)*span), x=L+i*step+(step-bw)/2, y=y0-h;
+    const show=i===0||i===n-1||i%everyN===0;
+    /* The value goes above the bar when there is room for it, inside when
+       the bar is tall enough to hold it, and is left off when it is zero. */
+    const lab=it.v>0&&(opt.values!==false)
+      ? '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".85">'+it.v+'</text>'
+      : '';
     return'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+
-      '" rx="2" fill="'+(it.c||'var(--accent)')+'"/>'+
-      '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-6)+'" font-size="8" text-anchor="middle" fill="currentColor" opacity=".55">'+esc(it.l)+'</text>';
+      '" rx="3" fill="'+(it.c||'var(--accent)')+'"/>'+lab+
+      (show?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".6">'+esc(it.l)+'</text>':'');
   }).join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+g+bars+'</svg>';
 }

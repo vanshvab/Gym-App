@@ -115,6 +115,19 @@ function startRepeat(id){
 }
 
 /* The tab opens on what matters today, in tiles, before any list. */
+/* Ukrainian counts in threes: 1 вправа, 2 вправи, 5 вправ. Getting this
+   wrong is the kind of small thing that makes an app read as translated. */
+function plural3(n,one,few,many){
+  const a=Math.abs(n)%100, b=a%10;
+  if(a>10&&a<20)return many;
+  if(b>1&&b<5)return few;
+  if(b===1)return one;
+  return many;
+}
+const exWord=n=>plural3(n,'вправа','вправи','вправ');
+const setWord=n=>plural3(n,'сет','сети','сетів');
+const dlNow=(m,w)=>!!(m&&isDeload(m,w));
+
 function trainBento(m,w){
   const wk=weekStart(today());
   const done=ST.sessions.filter(s=>s.date>=wk);
@@ -128,13 +141,37 @@ function trainBento(m,w){
   const next=nextIdx>=0?m.days[nextIdx]:null;
   const pct=planned?Math.round(inWeek/planned*100):0;
 
-  let h='<div class="bento">';
-  h+=tile({cap:next?next.name:(fin?'Блок завершено':'Тиждень закрито'),
-    sub:next?('D'+(nextIdx+1)+' · далі'):(fin?'час на новий':'усі дні зроблено'),
-    cls:'tall'+(next?' acc':''),
-    aside:ring(pct,inWeek+'/'+(planned||0)),
-    onclick:next?("startDay('"+m.id+"',"+nextIdx+","+w+")"):''});
-  h+=tile({cap:'Вага тіла',sub:bt?((bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг за 2 тижні'):'запиши в профілі',
+  /* The next session, as the thing the screen is for rather than as one tile
+     among six. It used to be a square in a grid: tappable, but nothing about
+     it said "this is what you came here to do", and the name wrapped to two
+     lines inside a 150px box next to a progress ring nobody could read. A
+     person opening this app in a gym wants one button. */
+  let h='';
+  if(next){
+    /* A slot in a block does not carry a set count: the number for this week
+       comes from its ramp (plannedSets), and reading slot.sets gave zero on
+       every screen it was shown. */
+    const ex=(next.slots||[]).length;
+    const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
+    h+='<div class="hero">'+
+      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · RIR '+rirLabel(m,w)+'</div>'+
+      '<h3 style="margin:4px 0 0;font-size:24px">'+esc(next.name)+'</h3>'+
+      '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
+        ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
+      '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
+      '</div>';
+  }else{
+    h+='<div class="hero">'+
+      '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
+      '<div class="tiny muted" style="margin-top:5px">'+(fin?'Час зібрати наступний.':'Усі '+planned+' '+exWord(planned)+' цього тижня зроблено.')+'</div>'+
+      (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
+      '</div>';
+  }
+  h+='<div class="bento">';
+  /* "−0.0 кг" is a signed zero shown to a person: the weight did not move,
+     and the minus sign reads as a loss that is not there. */
+  const dw=bt?Math.round(bt.delta*10)/10:null;
+  h+=tile({cap:'Вага тіла',sub:bt?(dw===0?'без змін за 2 тижні':((dw>0?'+':'')+dw.toFixed(1)+' кг за 2 тижні')):'запиши в профілі',
     cls:'tall',value:bw?bw.kg:'—',unit:bw?'кг':''});
   h+=tile({cap:'Стимулюючі повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'w2',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});

@@ -285,16 +285,18 @@ function forecastCard(fc,weeks,rp){
    bar and never drawn into it. */
 function volBar(k,n,ind){
   const L=lm(k),st=volStatus(k,n),mx=L.mrv*1.25;
-  const col={below:'var(--fg-3)',prod:'var(--ok)',over:'var(--warn)',above:'var(--bad)',none:'var(--fg-3)'}[st];
-  return'<div class="vbar" style="margin-bottom:7px"><span class="sm">'+mn(k)+(L.prov?' *':'')+'</span>'+
-    '<span class="vtrack"><span class="vfill" style="width:'+Math.min(100,n/mx*100)+'%;background:'+col+'"></span>'+
-    '<span class="vmark" style="left:'+(L.mev/mx*100)+'%"></span>'+
-    '<span class="vmark" style="left:'+(L.mav/mx*100)+'%"></span>'+
-    '<span class="vmark mrv" style="left:'+(L.mrv/mx*100)+'%"></span></span>'+
+  const col={below:'var(--signal)',prod:'var(--ok)',over:'var(--warn)',above:'var(--bad)',none:'var(--fg-3)'}[st];
+  const pc=x=>Math.max(0,Math.min(100,x/mx*100));
+  return'<div class="vbar" style="margin-bottom:9px"><span class="sm">'+mn(k)+(L.prov?' *':'')+'</span>'+
+    '<span class="vtrack'+(n?'':' zero')+'" title="MEV '+L.mev+' · MAV '+L.mav+' · MRV '+L.mrv+'">'+
+    /* The productive band, drawn once, instead of two ticks to decode. */
+    '<span class="vzone" style="left:'+pc(L.mev)+'%;right:'+(100-pc(L.mrv))+'%"></span>'+
+    '<span class="vfill" style="width:'+pc(n)+'%;background:'+col+'"></span>'+
+    '<span class="vmark" style="left:'+pc(L.mrv)+'%"></span></span>'+
     '<span class="num sm" style="text-align:right">'+n+(ind?'<span class="dim"> +'+ind+'</span>':'')+'</span></div>';
 }
 function volLegend(keys){
-  return'<p class="tiny muted" style="margin:0 0 10px">Прямі сети; риски: MEV · MAV · MRV. Сіре «+» — непрямі, по пів сету, з орієнтирами не порівнюються.'+
+  return'<p class="tiny muted" style="margin:0 0 12px">Прямі сети за тиждень. Зелена смуга — зона росту (від MEV до MRV), червона риска — стеля MRV. Сіре «+» — непрямі сети, по пів сету, з орієнтирами не порівнюються.'+
     (keys.some(k=>MUS[k]&&MUS[k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>';
 }
 /* The plan is built; the next screen asks how it is run and is where it is

@@ -108,6 +108,10 @@ main{padding-block:4px 28px;
 
 /* ---- the tile is the unit of the whole interface ---- */
 .card,.tile{background:var(--tile);border:0;border-radius:var(--r);padding:18px}
+/* The one thing the screen is for. Full width, its own weight, and a button
+   that is a button — not a tile in a grid of six that happened to be
+   tappable. */
+.hero{background:var(--tile);border-radius:var(--r);padding:20px;margin-bottom:12px}
 .card.flat{background:transparent;border:1px dashed var(--line)}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .bento .w2{grid-column:span 2}
@@ -263,11 +267,23 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 .setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
 
 /* ---- bars ---- */
-.vbar{display:grid;grid-template-columns:96px 1fr 48px;gap:10px;align-items:center;font-size:13px}
-.vtrack{position:relative;height:10px;border-radius:999px;background:var(--tile-2);overflow:hidden}
-.vfill{position:absolute;inset:0 auto 0 0;border-radius:999px}
-.vmark{position:absolute;top:0;bottom:0;width:1px;background:var(--fg-2);opacity:.45}
-.vmark.mrv{background:var(--bad);opacity:.8}
+/* A muscle's week against its landmarks.
+   The old bar put three 1px ticks at 45 % opacity on a 10px track and left
+   the reader to work out which was which — and since "below MEV" is the
+   commonest state and its fill was the same dim grey as the page, most bars
+   looked simply empty.
+
+   What the question actually is: am I in the zone where growth happens. So
+   the zone is drawn as a zone — a lighter band from MEV to MRV — and the
+   only line kept is MRV, which is the one that matters because crossing it
+   is a decision rather than a shade. */
+.vbar{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;font-size:13px}
+.vtrack{position:relative;height:16px;border-radius:8px;background:var(--tile-2);overflow:hidden}
+.vzone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 38%,transparent)}
+.vfill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;min-width:3px}
+.vmark{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.85}
+/* An empty week should look empty on purpose, not look broken. */
+.vtrack.zero .vfill{background:var(--fg-3);opacity:.35}
 .macro{display:grid;grid-template-columns:28px 1fr 84px;gap:10px;align-items:center;font-size:13px}
 .mtrack{height:8px;border-radius:999px;background:var(--tile-2);overflow:hidden}
 .mfill{height:100%;border-radius:999px}
@@ -402,11 +418,44 @@ textarea{resize:vertical;min-height:76px}
   text-indent:.26em;text-transform:uppercase;color:var(--fg-2);margin-top:14px}
 .philosophy{font-size:12px;color:var(--fg-3);margin-top:7px}
 
-.coach{border-left:2px solid var(--line);padding:2px 0 2px 14px}
-.coach.ok{border-color:var(--ok)} .coach.warn{border-color:var(--warn)}
-.coach.bad{border-color:var(--bad)} .coach.cool{border-color:var(--cool)}
-.coach b{display:block;font-size:14px;margin-bottom:3px;font-weight:500}
-.coach p{margin:0;font-size:13px;color:var(--fg-2)}
+/* A note from the coach. Six of these in a column all looked the same: the
+   only thing carrying severity was a 2px rule in a colour that is nearly
+   invisible on black, so a warning about training through a limit read
+   exactly like a remark that the week went fine.
+
+   Now severity is carried three ways at once, because one is never enough:
+   a dot you can see, a tinted ground for the two that matter, and whether
+   the note opens by itself. */
+.coach{position:relative;padding:12px 14px 12px 36px;border-radius:14px;
+  background:var(--tile-2);border:1px solid transparent}
+.coach::before{content:"";position:absolute;left:14px;top:15px;width:8px;height:8px;
+  border-radius:50%;background:var(--line)}
+.coach.ok::before{background:var(--ok)}
+.coach.cool::before{background:var(--cool)}
+.coach.warn::before{background:var(--warn)}
+.coach.bad::before{background:var(--bad)}
+/* The two that are asking for something get a ground of their own, so the
+   eye finds them without reading. */
+.coach.warn{background:color-mix(in srgb,var(--warn) 18%,var(--tile-2));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.coach.bad {background:color-mix(in srgb,var(--bad) 20%,var(--tile-2));border-color:color-mix(in srgb,var(--bad) 52%,transparent)}
+/* The rest of the notes, behind one line. A coach does not open with six
+   warnings; the ones below the first few are context, and context that is
+   always open stops being read. */
+.morenotes{width:100%;padding:11px 14px;border-radius:14px;background:var(--tile-2);
+  color:var(--fg-2);font-size:13.5px;text-align:left}
+.coach b{display:block;font-size:15px;margin-bottom:5px;font-weight:600;line-height:1.25}
+.coach p{margin:0;font-size:13.5px;line-height:1.5;color:var(--fg-2)}
+/* A note that is not urgent opens on a tap. Six paragraphs of explanation,
+   all open, is a wall nobody reads to the end of — and the ones that matter
+   were at the bottom of it. */
+.coach.fold{cursor:pointer}
+.coach.fold p{display:none}
+.coach.fold[open] p{display:block}
+.coach.fold b::after{content:"⌄";float:right;color:var(--fg-3);font-weight:400;margin-left:8px;transform:translateY(-2px)}
+.coach.fold[open] b::after{content:"⌃"}
+/* Notes are their own cards now, so the page stacks them directly rather
+   than nesting them inside one — one fewer box, and the full width. */
+.notes{display:flex;flex-direction:column;gap:10px}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
