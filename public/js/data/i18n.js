@@ -669,7 +669,7 @@ Object.assign(DICT,{
   "Поки нема що сказати: мало даних.": "Nothing to say yet: not enough data.",
   "Згорнути": "Collapse",
   "Ще ": "Another ",
-  "Прямі сети за тиждень. Зелена смуга \u2014 зона росту (від MEV до MRV), червона риска \u2014 стеля MRV. Сіре «+» \u2014 непрямі сети, по пів сету, з орієнтирами не порівнюються.": "Direct sets a week. The green band is the growth zone (MEV to MRV), the red line is the MRV ceiling. Grey \u201c+\u201d is indirect sets, half a set each, which are not compared with the landmarks.",
+  "Прямі сети за тиждень. Зелена смуга \u2014 зона росту (MEV\u2013MRV), червона риска \u2014 стеля. Сіре «+» \u2014 непрямі сети, по пів сету.": "Direct sets a week. The green band is the growth zone (MEV\u2013MRV), the red line is the ceiling. Grey \u201c+\u201d is indirect sets, half a set each.",
   "Щось змінилось": "Something changed",
   "Рушій міряє витрати з їжі та руху ваги. Коли звичайний режим різко міняється, старі дні більше його не описують \u2014 і я рахую заново з цієї дати, а не усереднюю «до» і «після».": "The engine measures expenditure from your food and the movement of your weight. If your ordinary day changed sharply, the older days no longer describe it \u2014 so I measure again from that date instead of averaging across it.",
   "Рухаюсь значно менше або більше": "I move much less, or much more",

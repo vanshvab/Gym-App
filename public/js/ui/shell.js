@@ -330,13 +330,15 @@ function coachNotes(list,o){
   o=o||{};
   const c=(list||[]).slice().sort((a,b)=>(COACH_RANK[a.k]==null?9:COACH_RANK[a.k])-(COACH_RANK[b.k]==null?9:COACH_RANK[b.k]));
   if(!c.length)return o.empty||'';
+  /* Every note folds, the first one open. Leaving the urgent ones permanently
+     open sounded right and was wrong in practice: in a bad week most notes
+     ARE urgent, so three paragraphs opened at once and the screen began with
+     a wall of text. Severity is still visible while closed — the dot, the
+     border, and being at the top — and the title says what it is about, so
+     nothing is hidden, only folded. */
   const one=function(x,i){
-    const urgent=x.k==='bad'||x.k==='warn';
-    /* The first note is always open even when it is not urgent, so the
-       section never opens as a column of closed titles saying nothing. */
-    const open=urgent||i===0;
-    return'<div class="coach '+esc(x.k||'')+(urgent?'':' fold')+'"'+(open?' open':'')+
-      (urgent?'':' onclick="this.toggleAttribute(\'open\')"')+'>'+
+    return'<div class="coach fold '+esc(x.k||'')+'"'+(i===0?' open':'')+
+      ' onclick="this.toggleAttribute(\'open\')">'+
       '<b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>';
   };
   const head=c.slice(0,COACH_SHOW), tail=c.slice(COACH_SHOW);

@@ -39,30 +39,35 @@ function barChart(items,opt){
   opt=opt||{};
   if(!items.length)return'<p class="muted sm center">Немає даних</p>';
   const n=items.length;
-  const W=320,H=opt.h||150,L=30,R=6,T=16,B=26;
+  /* No left gutter any more. The y-axis used to carry its own numbers, which
+     said the same thing as the number written on top of each bar and cost 30
+     units of a 320-unit width to say it. The bars got that width instead. */
+  const W=320,H=opt.h||148,L=2,R=2,T=18,B=22;
   const mx=Math.max.apply(null,items.map(i=>i.v))||1;
-  const step=(W-L-R)/n, bw=Math.min(step*0.7,26);
+  const step=(W-L-R)/n, bw=Math.min(step*0.64,22);
   const y0=H-B, span=y0-T;
-  /* Two gridlines, not three: the top and the middle. A line at zero is the
-     axis, and labelling it adds nothing. */
-  let g='<line x1="'+L+'" y1="'+y0+'" x2="'+(W-R)+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".25"/>';
+  let g='<line x1="'+L+'" y1="'+y0+'" x2="'+(W-R)+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".22"/>';
   [0.5,1].forEach(f=>{const y=(T+(1-f)*span).toFixed(1);
-    g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".14"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.6)+'" font-size="9.5" text-anchor="end" fill="currentColor" opacity=".6">'+Math.round(mx*f)+'</text>'});
-  /* Every label if they fit, otherwise every second, third... The first and
-     the last are always kept: those are the ends of the period. */
-  const everyN=Math.max(1,Math.ceil(n/6));
+    g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".11"/>'});
+  /* Labels are thinned from the RIGHT, not the left. Keeping the first and
+     the last and then every Nth from the start put a label next to the last
+     one whenever n-1 was not a multiple of N, and the two collided into a
+     smear — "23 лис30 лист." is what that looks like. Anchoring the run at
+     the last bar cannot produce a neighbour. */
+  const everyN=Math.max(1,Math.ceil(n/(W/58)));
   const bars=items.map((it,i)=>{
     const h=Math.max(it.v>0?2:0,(it.v/mx)*span), x=L+i*step+(step-bw)/2, y=y0-h;
-    const show=i===0||i===n-1||i%everyN===0;
-    /* The value goes above the bar when there is room for it, inside when
-       the bar is tall enough to hold it, and is left off when it is zero. */
+    const show=(n-1-i)%everyN===0;
     const lab=it.v>0&&(opt.values!==false)
-      ? '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".85">'+it.v+'</text>'
+      ? '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".9">'+it.v+'</text>'
       : '';
+    /* The end labels are pulled inside the box so they are not half cut off
+       by it: the first hangs off the left edge and the last off the right. */
+    const cx=x+bw/2, anch=i===0&&cx<22?'start':(i===n-1&&cx>W-22?'end':'middle');
+    const lx=anch==='start'?L:(anch==='end'?W-R:cx);
     return'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+
       '" rx="3" fill="'+(it.c||'var(--accent)')+'"/>'+lab+
-      (show?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-8)+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".6">'+esc(it.l)+'</text>':'');
+      (show?'<text x="'+lx.toFixed(1)+'" y="'+(H-7)+'" font-size="10.5" text-anchor="'+anch+'" fill="currentColor" opacity=".6">'+esc(it.l)+'</text>':'');
   }).join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+g+bars+'</svg>';
 }

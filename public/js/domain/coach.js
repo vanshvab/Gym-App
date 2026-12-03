@@ -64,8 +64,16 @@ function coach(){
     const first=t[0].e1rm,last=t[t.length-1].e1rm;
     if(first>0&&last<=first*1.005)stalled.push(ex.name);
   });
-  if(stalled.length)out.push({k:'warn',t:'Стоїть на місці: '+stalled.slice(0,4).join(', '),
-    p:'3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.'});
+  /* Two names in the title, the rest in the body. Four names ran the heading
+     onto three lines, and a note the person has not opened yet is just a
+     heading — it has to stay one or two lines long. */
+  if(stalled.length)out.push({k:'warn',
+    /* "+2" rather than "and 2 more": a short Ukrainian phrase like that one
+       would collide inside longer sentences in the phrase dictionary, and a
+       plus sign needs no translating. */
+    t:'Стоїть на місці: '+stalled.slice(0,2).join(', ')+(stalled.length>2?' +'+(stalled.length-2):''),
+    p:(stalled.length>2?stalled.join(', ')+'. ':'')+
+      '3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.'});
 
   // 5. bodyweight vs goal. The diet phase judges its own pace, against the
   //    rate that was chosen (nutritionCoach, below); the fixed bands here are

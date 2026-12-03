@@ -285,10 +285,17 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
    the zone is drawn as a zone — a lighter band from MEV to MRV — and the
    only line kept is MRV, which is the one that matters because crossing it
    is a decision rather than a shade. */
-.vbar{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;font-size:13px}
-.vtrack{position:relative;height:16px;border-radius:8px;background:var(--tile-2);overflow:hidden}
-.vzone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 38%,transparent)}
-.vfill{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;min-width:3px}
+/* The name column was 92px, which is narrower than "Середні дельти" at this
+   size, so three of the thirteen rows broke onto a second line and the
+   column sat ragged. The name takes what it needs now and the track, which
+   is a gauge read at a glance and has its number beside it, takes the rest. */
+.vbar{display:grid;grid-template-columns:1fr 104px 58px;gap:8px;align-items:center;font-size:13px}
+.vbar>:last-child{white-space:nowrap}
+.vtrack{position:relative;height:14px;border-radius:7px;background:var(--tile-2);overflow:hidden}
+/* The growth band was a solid green block that outweighed the bar drawn on
+   top of it: the eye read the band as the value. It is a ground now. */
+.vzone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 24%,transparent)}
+.vfill{position:absolute;top:2px;bottom:2px;left:0;border-radius:999px;min-width:3px}
 .vmark{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.85}
 /* An empty week should look empty on purpose, not look broken. */
 .vtrack.zero .vfill{background:var(--fg-3);opacity:.35}
@@ -444,8 +451,11 @@ textarea{resize:vertical;min-height:76px}
 .coach.bad::before{background:var(--bad)}
 /* The two that are asking for something get a ground of their own, so the
    eye finds them without reading. */
-.coach.warn{background:color-mix(in srgb,var(--warn) 18%,var(--tile-2));border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
-.coach.bad {background:color-mix(in srgb,var(--bad) 20%,var(--tile-2));border-color:color-mix(in srgb,var(--bad) 52%,transparent)}
+   The tint used to be 18-20%, which on black came out as a muddy olive wash
+   over the whole card and made the text sit in mud. The dot and the border
+   carry the colour; the ground only needs a hint of it. */
+.coach.warn{background:color-mix(in srgb,var(--warn) 7%,var(--tile-2));border-color:color-mix(in srgb,var(--warn) 38%,transparent)}
+.coach.bad {background:color-mix(in srgb,var(--bad) 8%,var(--tile-2));border-color:color-mix(in srgb,var(--bad) 46%,transparent)}
 /* The rest of the notes, behind one line. A coach does not open with six
    warnings; the ones below the first few are context, and context that is
    always open stops being read. */
@@ -459,8 +469,12 @@ textarea{resize:vertical;min-height:76px}
 .coach.fold{cursor:pointer}
 .coach.fold p{display:none}
 .coach.fold[open] p{display:block}
-.coach.fold b::after{content:"⌄";float:right;color:var(--fg-3);font-weight:400;margin-left:8px;transform:translateY(-2px)}
-.coach.fold[open] b::after{content:"⌃"}
+.coach.fold b{padding-right:20px}
+.coach.fold:not([open]) b{margin-bottom:0}
+.coach.fold b::after{content:"";position:absolute;right:14px;top:16px;width:7px;height:7px;
+  border-right:1.6px solid var(--fg-3);border-bottom:1.6px solid var(--fg-3);
+  transform:rotate(45deg);transition:transform .15s}
+.coach.fold[open] b::after{top:19px;transform:rotate(-135deg)}
 /* Notes are their own cards now, so the page stacks them directly rather
    than nesting them inside one — one fewer box, and the full width. */
 .notes{display:flex;flex-direction:column;gap:10px}
