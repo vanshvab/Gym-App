@@ -221,6 +221,16 @@ main{padding-block:8px 44px;
 /* A round glyph chip at the head of a card, as every reference draws it. */
 /* The body map. Square, because the model's viewBox is, with the front and
    the back standing side by side inside it. */
+/* The two frames of a movement, crossfading: the start and the finish are
+   all the pictures there are, and alternating them reads as the movement
+   rather than as two photographs. */
+.exframe{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r-sm);
+  overflow:hidden;background:var(--tile-2)}
+.exframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  animation:exfade 2.4s infinite}
+.exframe img:last-child{animation-delay:1.2s}
+@keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.exframe img{animation:none}.exframe img:last-child{opacity:0}}
 .bodymap{width:100%;aspect-ratio:1/1;display:block}
 .bodymap human-muscle{display:block;width:100%;height:100%}
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
@@ -702,6 +712,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
 <script src="js/ui/shell.js"></script>
+<script src="js/data/ex-images.js"></script>
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>

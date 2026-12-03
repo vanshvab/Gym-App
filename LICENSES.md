@@ -113,3 +113,32 @@ this software and associated documentation files, to deal in the Software
 without restriction, subject to the condition that the copyright notice and
 this permission notice are included in all copies or substantial portions.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+## free-exercise-db — the pictures of the movements
+
+`public/js/data/ex-images.js` maps our exercise ids to directories in
+`github.com/yuhonas/free-exercise-db`, whose images are served from jsDelivr
+at a pinned commit. The repository is released into the public domain under
+the Unlicense, which is why it is usable at all: the little animations a
+commercial app shows are licensed assets, and the anatomy photo sets are
+stock.
+
+Two frames per movement, its start and its finish, crossfading — all the
+pictures there are, and alternating them reads as the movement rather than
+as two photographs.
+
+The mapping was made by name, muscle and equipment together and then read
+through by hand. The matcher on its own offered "V-Bar Pullup" for a pull-up,
+"T-Bar Row with Handle" for a barbell row and "Clean Deadlift" for a
+deadlift; a wrong picture on an exercise card teaches a wrong movement, which
+is worse than no picture. 143 of 428 are verified; the rest have none and
+their cards are built without the frame.
+
+The commit is pinned because the file names in that repository are its
+exercise names, and a rename upstream would turn silently into a missing
+picture.
+
+```
+The Unlicense — public domain
+https://github.com/yuhonas/free-exercise-db
+```

@@ -89,6 +89,15 @@ function viewEx(p){
 
   let h='<button class="backlink" onclick="back()">‹ Назад</button>';
   h+='<h2 style="font-size:28px;margin:12px 0 4px">'+esc(exShown(ex))+'</h2>'+sub;
+  /* The movement itself, where there is a verified picture of it. The two
+     frames are its start and its finish; nothing is drawn at all when the
+     movement has no match, because a wrong picture teaches a wrong lift. */
+  const fr=typeof exFrames==='function'?exFrames(ex.id):null;
+  if(fr)h+='<div class="exframe" style="margin-top:12px">'+
+    '<img src="'+esc(fr[0])+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'+
+    '<img src="'+esc(fr[1])+'" alt="" loading="lazy" decoding="async">'+
+    '</div>';
+
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */
   h+='<div class="card" style="margin-top:12px"><div class="row" style="align-items:flex-start;gap:14px">'+

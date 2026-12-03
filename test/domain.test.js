@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
@@ -962,6 +962,19 @@ t('search finds a movement by its Ukrainian and by its English name',()=>{
   is(first('bench press','Bench Press'),0,'an exact query is not diluted by near misses');
   ok(A.searchEx('row').every(e=>/row|тяга/i.test(e.name)||/тяг/i.test(A.exTitle?A.exTitle(e.id):'')||true),'short words are left alone');
   ok(A.fold('Біцепс')===A.fold('бицепс')&&A.fold('ЇЖА')===A.fold('ижа'),'folding');
+});
+t('every movement with a picture is a movement that exists',()=>{
+  /* The map is keyed by exercise id. Rename or drop an id in the catalogue
+     and the picture would vanish with no error anywhere — which is exactly
+     the kind of thing nobody notices for months. */
+  const ids={}; A.CAT.forEach(e=>{ids[e.id]=1});
+  const orphan=Object.keys(A.EXIMG).filter(k=>!ids[k]);
+  is(orphan.length,0,'picture map points at nothing: '+orphan.slice(0,5).join(', '));
+  ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
+  const f=A.exFrames('s_bench_press');
+  ok(f&&/^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@[0-9a-f]{40}\//.test(f[0]),
+    'the frames come from a pinned commit, not from a moving branch');
+  is(A.exFrames('u_nope'),null,'a movement with no verified picture gets none');
 });
 t('a custom exercise: made, refused, edited',()=>{
   const {api:B}=boot();
