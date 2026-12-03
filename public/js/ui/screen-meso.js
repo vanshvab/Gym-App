@@ -85,7 +85,7 @@ function rebuildNote(r){
   let h='<div class="card" style="margin-top:12px"><b class="sm">Перебудовано: було '+dayWord(r.from)+', стало '+dayWord(r.n)+'</b>';
   if(!r.trimmed.length)h+='<p class="tiny muted" style="margin:8px 0 0">Тижневий обʼєм кожної групи той самий — сетів на тиждень: '+r.sets[1]+'. Змінився тільки розклад по днях.</p>';
   else{
-    h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">У '+dayWord(r.n)+' увесь обʼєм не влазить: стеля — '+SESSION_SETS+' сетів на тренування. Сетів на тиждень: '+r.sets[0]+' → '+r.sets[1]+'.</p>'+
+    h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Увесь обʼєм не влазить у '+dayWord(r.n)+': стеля — '+SESSION_SETS+' сетів на тренування. Сетів на тиждень: '+r.sets[0]+' → '+r.sets[1]+'.</p>'+
       '<p class="tiny muted" style="margin:6px 0 0">'+r.trimmed.map(t=>mn(t.k)+' '+t.from+' → '+t.to).join(' · ')+'</p>';
     if(!r.below.length&&!r.dropped.length)h+='<p class="tiny muted" style="margin:6px 0 0">Жодна група не опустилась нижче свого мінімуму для росту (MEV).</p>';
   }

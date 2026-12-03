@@ -328,5 +328,425 @@ t('addDays moves the day in a zone east of Greenwich',()=>{
   is(A.addDays('2026-12-31',1),'2027-01-01');is(A.weekStart('2026-12-02'),'2026-11-30');
 });
 
+/* ============================================================
+   the clock and the rest timer  (domain/session.js)
+   Pure time maths: every figure is the gap between a stored timestamp and the
+   moment it is asked for, so a locked phone, a sleeping tab and an app that
+   was killed and reopened all read the same number. No UI here.
+   ============================================================ */
+const T0=Date.UTC(2026,11,3,18,0,0);                   // an arbitrary wall clock
+t('the session clock is a difference between timestamps, not a counter',()=>{
+  is(A.elapsedSec(T0,T0),0);
+  is(A.elapsedSec(T0,T0+7400),7,'truncated to whole seconds');
+  is(A.elapsedSec(T0,T0+90*60000),5400,'an hour and a half of locked screen');
+  is(A.elapsedSec(T0,T0+11*3600*1000),39600,'a tab asleep overnight still reads true');
+  is(A.elapsedSec(0,T0),0,'no start: nothing to count');
+  is(A.elapsedSec(T0,T0-60000),0,'a clock moved backwards never runs negative');
+});
+t('an hour gets its own field',()=>{
+  is(A.fmtClock(0),'0:00');is(A.fmtClock(7),'0:07');is(A.fmtClock(760),'12:40');
+  is(A.fmtClock(3725),'1:02:05','not 62:05');is(A.fmtClock(-5),'0:00');is(A.fmtClock(null),'0:00');
+});
+t('the rest timer is an end time, so it survives a reload and a hard kill',()=>{
+  const r=A.restStart(150,T0,2);
+  is(r,{end:T0+150000,total:150,ex:2});
+  is(A.restLeft(r,T0),150);
+  is(A.restLeft(r,T0+100000),50);
+  is(A.restLeft(r,T0+149100),1,'rounded up: never shows 0 while it is still resting');
+  is(A.restLeft(r,T0+150000),0);
+  is(A.restLeft(r,T0+4*3600*1000),0,'woken up hours later: the rest is simply over');
+  is(A.restLeft(null,T0),0);
+  is(A.restStart(0,T0,1),null,'no rest asked for, no timer');
+  is(A.restStart(150,T0).ex,-1,'an exercise is optional');
+});
+t('+15 and -15; taking away more than is left ends the rest',()=>{
+  const r=A.restStart(60,T0,0);
+  is(A.restBump(r,15,T0),{end:T0+75000,total:75,ex:0});
+  is(A.restBump(r,-15,T0),{end:T0+45000,total:45,ex:0});
+  is(A.restBump(r,-15,T0+50000),null,'10 s left, 15 taken off');
+  is(A.restBump(r,15,T0+60000),null,'already finished: nothing to bump');
+  is(A.restBump(null,15,T0),null);
+});
+t('session minutes: the clock, unless a duration was typed at the finish',()=>{
+  const d={started:T0,entries:[]};
+  is(A.sessionMinutes(d,T0+74*60000),74);
+  is(A.sessionMinutes({started:T0,fin:{dur:52}},T0+74*60000),52,'the typed figure wins');
+  is(A.sessionMinutes({started:T0,fin:{dur:0}},T0+74*60000),0,'including zero');
+  is(A.sessionMinutes({started:T0,fin:{dur:null}},T0+74*60000),74,'but not a cleared one');
+});
+t('the cursor is the first set still open',()=>{
+  const en=(exId,n,done)=>({exId,sets:Array.from({length:n},(_,i)=>({done:i<done}))});
+  is(A.draftCursor({entries:[en('a',3,3),en('b',3,1)]}),{ei:1,si:1,exId:'b',of:3});
+  is(A.draftCursor({entries:[en('a',2,2)]}),{ei:0,si:-1,exId:'a',of:2},'all ticked');
+  is(A.draftCursor({entries:[]}),null);
+  is(A.draftCursor(null),null,'a draft with nothing in it does not throw');
+});
+
+/* ============================================================
+   routine changes  (domain/session.js)
+   The question "update the program?" is asked only when the day really moved,
+   and it names what moved.
+   ============================================================ */
+function liveDraft(){
+  const {api:B}=boot();
+  const m=B.newMeso({name:'R',weeks:4,days:[{name:'Upper',slots:[
+    {exId:id('Bench Press'),sets:3,repLow:6,repHigh:10},
+    {exId:id('Lat Pulldown'),sets:3,repLow:8,repHigh:12},
+    {exId:id('Cable Curl'),sets:2,repLow:10,repHigh:15}]}]});
+  B.activateMeso(m);
+  const entries=m.days[0].slots.map((sl,si)=>({exId:sl.exId,src:si,note:sl.note||'',rest:sl.rest,ss:null,rec:false,
+    sets:Array.from({length:sl.ws[0]},()=>({w:60,reps:8,rir:2,done:true,warm:false,fail:false}))}));
+  const d={id:'d1',date:B.today(),started:T0,mesoId:m.id,week:1,dayIdx:0,dayName:'Upper',fb:{},
+    entries,plan:B.planSnapshot(entries),rest:null,fin:{}};
+  B.ST.draft=d;
+  return{B,m,d};
+}
+t('a day trained as written asks nothing',()=>{
+  const {B,d}=liveDraft();
+  is(B.routineChanges(d),[],'no diff, no prompt');
+  is(B.routineChanges({entries:[{exId:'x',sets:[]}]}),[],'a draft with no plan asks nothing either');
+});
+t('every kind of change is seen, and the words match what moved',()=>{
+  const {B,d}=liveDraft();
+  d.entries[0].sets.push({w:60,reps:8,rir:2,done:true,warm:false,fail:false});   // 3 -> 4 sets
+  d.entries[1].rest=300;                                                        // rest
+  d.entries[2].note='slow eccentric';                                           // note
+  const ch=B.routineChanges(d);
+  is(ch.map(c=>c.t).sort(),['note','rest','sets']);
+  is(ch.find(c=>c.t==='sets'),{t:'sets',exId:id('Bench Press'),src:0,from:3,to:4});
+  is(B.changeText(ch.find(c=>c.t==='sets')),'Bench Press — сетів: 3 → 4');
+  is(B.changeText(ch.find(c=>c.t==='rest')),'Lat Pulldown — відпочинок: 2:30 → 5:00');
+  is(B.changeText(ch.find(c=>c.t==='note')),'Cable Curl — нотатку змінено');
+});
+t('warm-up sets are not a change to the program',()=>{
+  const {B,d}=liveDraft();
+  d.entries[0].sets.unshift({w:20,reps:12,rir:'',done:true,warm:true,fail:false});
+  is(B.routineChanges(d),[],'a warm-up is not a working set');
+});
+t('an exercise added, removed, swapped or moved is named',()=>{
+  const {B,d}=liveDraft();
+  d.entries.splice(1,1);                                                        // remove the pulldown
+  d.entries.push({exId:id('Cable Fly'),src:null,note:'',rest:150,ss:null,
+    sets:[{w:12,reps:15,rir:1,done:true,warm:false,fail:false}]});              // added in the gym
+  d.entries[0].exId=id('Dumbbell Bench Press');                                 // swapped
+  const ch=B.routineChanges(d);
+  is(ch.filter(c=>c.t==='add').length,1);is(ch.filter(c=>c.t==='remove').length,1);
+  is(B.changeText(ch.find(c=>c.t==='add')),'Додано вправу: Cable Fly — сетів: 1');
+  is(B.changeText(ch.find(c=>c.t==='remove')),'Прибрано вправу: Lat Pulldown');
+  is(B.changeText(ch.find(c=>c.t==='swap')),'Замінено вправу: Bench Press → Dumbbell Bench Press');
+});
+t('reordering the day is a change on its own',()=>{
+  const {B,d}=liveDraft();
+  const x=d.entries.splice(2,1)[0];d.entries.unshift(x);
+  ok(B.routineChanges(d).some(c=>c.t==='order'),'order');
+  is(B.changeText({t:'order'}),'Змінено порядок вправ');
+});
+t('saving without the answer leaves the plan exactly as it was',()=>{
+  const {B,m,d}=liveDraft();
+  d.entries[0].sets.push({w:60,reps:8,rir:2,done:true,warm:false,fail:false});
+  const before=JSON.stringify(m.days);
+  const res=B.commitSession(d,{updateRoutine:false,now:T0+3600000});
+  is(res.routine,0,'nothing written');
+  is(res.changes.length,1,'but the change was reported back');
+  is(JSON.stringify(m.days),before,'the program is untouched');
+});
+t('saving with the answer writes the shape from this week on, and leaves the past alone',()=>{
+  const {B,m,d}=liveDraft();
+  d.week=2;d.entries[0].sets.push({w:60,reps:8,rir:2,done:true,warm:false,fail:false});
+  d.entries[1].rest=300;d.entries.splice(2,1);
+  const res=B.commitSession(d,{updateRoutine:true,now:T0+3600000});
+  ok(res.routine>0,'written');
+  is(m.days[0].slots.length,2,'the dropped movement left the plan');
+  is(m.days[0].slots[0].ws,[3,4,4,4],'week 1 keeps what it had; week 2 on carries the new count');
+  is(m.days[0].slots[1].rest,300);
+  is(m.days[0].slots[0].repLow,6,'the rep range the slot already had survives');
+});
+t('a movement added in the gym counts zero sets in the weeks before it existed',()=>{
+  const {B,m,d}=liveDraft();
+  d.week=3;
+  d.entries.push({exId:id('Cable Fly'),src:null,note:'',rest:150,ss:null,tgt:{lo:12,hi:20},
+    sets:[{w:12,reps:15,rir:1,done:true,warm:false,fail:false},{w:12,reps:15,rir:1,done:true,warm:false,fail:false}]});
+  B.commitSession(d,{updateRoutine:true,now:T0+3600000});
+  const sl=m.days[0].slots.find(s=>s.exId===id('Cable Fly'));
+  is(sl.ws,[0,0,2,2],'it was not there in weeks 1 and 2');
+});
+
+/* ============================================================
+   strange data  (domain/validate.js)
+   Never refuses. The limits are the lifter's own history of that one
+   movement; while the history is thin only coarse physiological bounds apply.
+   ============================================================ */
+const H=(date,sets,easy)=>({date,easy:!!easy,sets});
+const sorted=o=>{const r={};Object.keys(o).sort().forEach(k=>r[k]=o[k]);return r};
+/* a bench log that has seen nothing heavier than 100 kg and nothing longer
+   than 8 reps, in steps of 2.5 kg */
+const BENCH=A.profileOf([
+  H('2026-11-02',[S(95,8,2),S(95,8,1),S(97.5,7,0)]),
+  H('2026-11-09',[S(97.5,8,2),S(97.5,8,1),S(100,7,0)]),
+  H('2026-11-16',[S(100,8,2),S(100,8,1),S(100,7,0)]),
+  H('2026-11-23',[S(100,8,2),S(100,8,1),S(100,8,0)])]);
+const THIN=A.profileOf([H('2026-11-23',[S(100,8,2)])]);
+const judge=(s,ctx)=>A.judgeSet(s,Object.assign({p:BENCH,i:0,eq:'barbell',others:[]},ctx||{}));
+const codes=v=>v?v.flags.map(f=>f.code):null;
+
+t('a verdict is a verdict: it never blocks the entry',()=>{
+  const v=judge(S(100,125,null));
+  is(Object.keys(v).sort(),['flags','sig','thin'],'no refusal of any kind in the shape');
+  ok(v.flags.every(f=>typeof f.msg==='string'&&f.msg.length>0),'every flag says what is wrong');
+  ok(v.flags.every(f=>['w','reps','rir'].indexOf(f.field)>=0),'and which box to highlight');
+  ok(v.flags.every(f=>f.fix===null||f.fix==='swap'||f.fix==='warm'),'a fix is an offer, not an order');
+  /* and the same set still commits, flagged, exactly as it was typed */
+  const {B,m,d}=liveDraft();
+  d.entries[0].sets=[{w:100,reps:125,rir:'',done:true,warm:false,fail:false}];
+  B.commitSession(d,{updateRoutine:false,now:T0+3600000});
+  const saved=B.ST.sessions[0].entries[0].sets[0];
+  is([saved.w,saved.reps],[100,125],'saved as typed');
+  is(saved.odd,['reps_hi'],'with the flag kept beside it');
+});
+t('reps outside a reasonable range',()=>{
+  is(codes(judge(S(100,125,null))),['reps_hi'],"Ivan's example: 100 kg x 125");
+  is(codes(judge(S(100,8,2))),null,'a normal set is quiet');
+  is(codes(judge(S(100,20,null))),['reps_hi'],'20 reps where the log has never passed 8');
+  is(codes(judge(S(0,200,null),{eq:'bodyweight',p:THIN})),['reps_hi'],'150 is the line with no load');
+  is(codes(judge(S(0,120,null),{eq:'bodyweight',p:THIN})),null,'120 push-ups is believable');
+  is(codes(judge(S(100,2,0))),['reps_lo'],'a double where the log never goes under 7');
+});
+t('weight and reps entered the wrong way round — the commonest slip',()=>{
+  const v=judge(S(8,100,null));
+  is(codes(v),['swap']);is(v.flags[0].fix,'swap');is(v.flags[0].field,'reps');
+  ok(/100 кг × 8/.test(v.flags[0].msg),'it offers the reading that makes sense: '+v.flags[0].msg);
+  is(codes(judge(S(10,60,null),{p:THIN,tgt:{w:60,lo:8,hi:12}})),['swap'],'thin log: the plan is the reference');
+  is(codes(judge(S(100,8,2))),null,'the right way round is not a transposition');
+  ok((codes(judge(S(100,100,null)))||[]).indexOf('swap')<0,'equal numbers cannot be swapped');
+  /* a transposition silences the flags it would otherwise set off */
+  ok(judge(S(8,100,null)).flags.length===1,'one headline, not a pile');
+});
+t('a weight that jumps against this exercise own history',()=>{
+  is(codes(judge(S(130,8,null))),['jump'],'130 x 8 after a best of 100 x 8');
+  is(codes(judge(S(102.5,8,2))),null,'the ordinary step up is not a jump');
+  is(codes(judge(S(120,3,0))),null,'more weight for fewer reps is the same strength, not a jump');
+  is(codes(judge(S(130,8,null),{p:THIN})),null,'with a thin log there is nothing to jump against');
+  is(codes(judge(S(600,8,null))),['load_hi'],'past what anyone lifts on a bar');
+  is(codes(judge(S(200,8,null),{eq:'dumbbell',p:THIN})),['load_hi'],'the coarse cap is by equipment');
+  is(codes(judge(S(200,8,null),{eq:'machine',p:THIN})),null,'a plate-loaded machine goes higher');
+});
+t('a weight the plates or the machine cannot make',()=>{
+  is(codes(judge(S(101,8,2))),['step'],'the bench has only ever moved in 2.5 kg steps');
+  is(codes(judge(S(102.5,8,2))),null,'on the step');
+  is(codes(judge(S(100.1,8,2),{p:THIN})),['step'],'thin log: nothing moves in steps under 0.25 kg');
+  is(codes(judge(S(100.25,8,2),{p:THIN})),null,'micro plates exist');
+});
+t('a set that contradicts the others of the same exercise today',()=>{
+  const peer=i=>Object.assign({i},S(100,8,2));
+  is(codes(judge(S(40,8,2),{i:1,others:[peer(0)]})),['today_w'],'half the weight of the rest of the day');
+  is(judge(S(40,8,2),{i:1,others:[peer(0)]}).flags[0].fix,'warm','and one tap calls it a warm-up');
+  is(codes(judge(S(100,8,2),{i:1,others:[peer(0)]})),null,'the same as its peers is quiet');
+  /* fatigue takes reps away between sets, it does not hand them out */
+  const long=A.profileOf([H('2026-11-02',[S(60,30,2),S(60,28,1),S(60,25,0)]),
+    H('2026-11-09',[S(60,30,2),S(60,28,1),S(60,25,0)]),
+    H('2026-11-16',[S(60,30,2),S(60,28,1),S(60,25,0)])]);
+  const first=Object.assign({i:0,done:true},S(60,12,1));
+  is(codes(judge(S(60,25,null),{p:long,i:1,others:[first]})),['today_reps'],
+    '12 reps with one left, then 25 at the same weight');
+  is(codes(judge(S(60,11,null),{p:long,i:1,others:[first]})),null,'fewer than before is normal');
+});
+t('an RIR that does not square with what was performed',()=>{
+  const long=A.profileOf([H('2026-11-02',[S(60,20,2),S(60,18,1),S(60,15,0)]),
+    H('2026-11-09',[S(60,20,2),S(60,18,1),S(60,15,0)]),
+    H('2026-11-16',[S(60,20,2),S(60,18,1),S(60,15,0)])]);
+  const first=Object.assign({i:0,done:true},S(60,12,1));                 // 12 reps, one left: a ceiling of 13
+  const v=judge(S(60,12,5),{p:long,i:1,others:[first]});
+  is(codes(v),['rir']);is(v.flags[0].field,'rir');
+  is(codes(judge(S(60,12,1),{p:long,i:1,others:[first]})),null,'the same reserve as the set before is fine');
+  /* and the reserve claimed would make the set a record it plainly is not */
+  is(codes(judge(S(120,8,4))),['rir'],'120 x 8 claiming four in reserve, after a best of 100 x 8');
+  is(codes(judge(S(120,8,0))),null,'the same bar to failure is only a good day, not a contradiction');
+});
+t('while the history is thin only the coarse bounds apply, and the verdict says so',()=>{
+  is(THIN.thin,true);is(BENCH.thin,false);
+  is(A.profileOf([]).thin,true,'no history at all');
+  is(judge(S(100,125,null),{p:THIN}).thin,true,'the verdict carries it, so the UI can explain');
+  is(judge(S(100,125,null)).thin,false);
+  /* the very same set: strange for one lifter, ordinary for another */
+  const high=A.profileOf([H('2026-11-02',[S(60,30,2),S(60,28,1)]),H('2026-11-09',[S(60,30,2),S(60,28,1)]),
+    H('2026-11-16',[S(60,30,2),S(60,28,1)])]);
+  is(codes(judge(S(60,30,2),{p:BENCH})),['reps_hi'],'30 reps is odd for a lifter who never passes 8');
+  is(codes(judge(S(60,30,2),{p:high})),null,'and ordinary for one who lives there');
+  is(codes(judge(S(60,30,2),{p:THIN})),null,'and unjudgeable while the log is thin');
+});
+t('a deliberately light session is not read as strange',()=>{
+  is(codes(judge(S(40,8,2),{easy:true})),null,'a deload is light on purpose');
+  is(codes(judge(S(40,8,2))),['light'],'the same load on an ordinary day is not');
+  is(codes(judge(S(40,8,2,{warm:true}))),null,'nor is a set marked as a warm-up');
+});
+t('a set still being typed is not judged, and "it is correct" silences the numbers it was said about',()=>{
+  is(judge({w:100,reps:'',rir:'',done:false,warm:false}),null,'half typed');
+  is(judge({w:'',reps:125,rir:'',done:false,warm:false}),null);
+  const s={w:100,reps:125,rir:'',done:true,warm:false,fail:false};
+  s.ok=A.setSig(s);
+  const {B,d}=liveDraft();
+  d.entries[0].sets=[s];
+  is(A.draftVerdict(d,0,0),null,'confirmed');
+  s.reps=126;
+  ok(A.draftVerdict(d,0,0),'and the confirmation lapses the moment a number changes');
+});
+t('the limits are read from the log of this one movement, and a flagged set is not evidence',()=>{
+  const {api:B}=boot();
+  const sess=(date,sets)=>({id:date,date,entries:[{exId:id('Bench Press'),sets}]});
+  B.ST.sessions=[sess('2026-11-23',[S(100,8,2),S(100,8,1),S(100,8,0)]),
+                 sess('2026-11-16',[S(100,8,2),S(100,8,1),S(100,8,0)]),
+                 sess('2026-11-09',[S(100,8,2),S(100,8,1),S(100,8,0)])];
+  let p=B.exProfile(id('Bench Press'));
+  is([p.sessions,p.sets,p.thin,p.maxW,p.typW,p.repMax],[3,9,false,100,100,8]);
+  is(B.judgeSet(S(100,8,2),{p,i:0,eq:'barbell'}),null);
+  ok(B.judgeSet(S(100,30,null),{p,i:0,eq:'barbell'}),'30 reps is new for this lifter');
+  /* a set that was flagged and never confirmed does not become the new normal */
+  B.ST.sessions[0].entries[0].sets.push(Object.assign(S(300,8,0),{odd:['load_hi']}));
+  p=B.exProfile(id('Bench Press'));
+  is(p.maxW,100,'the 300 kg typo is left out of the history');
+  /* the session being judged is excluded from its own history */
+  is(B.exProfile(id('Bench Press'),'2026-11-23').sessions,2);
+  /* and a deload is real work, but not "the usual load" */
+  const m=B.newMeso({name:'D',weeks:2,days:[{name:'U',slots:[{exId:id('Bench Press'),sets:3}]}]});
+  B.activateMeso(m);
+  B.ST.sessions.unshift(Object.assign(sess('2026-11-30',[S(60,8,4)]),{mesoId:m.id,week:3}));
+  is(B.isDeload(m,3),true,'week 3 of a 2-week block is the deload');
+  is(B.exProfile(id('Bench Press')).typW,100,'the deload does not drag the usual load down');
+});
+t('an unfinished workout and its rest timer round-trip through storage',()=>{
+  const {api:B,mem}=boot();
+  const r=B.restStart(150,T0,1);
+  B.ST.draft={id:'d',date:B.today(),started:T0,mesoId:'m',week:1,dayIdx:0,dayName:'U',fb:{},rest:r,
+    entries:[{exId:id('Bench Press'),src:0,rest:150,note:'',sets:[{w:100,reps:8,rir:2,done:true,warm:false,fail:false}]}]};
+  ok(B.save(),'written');
+  B.ST=B.blank();B.load();
+  is(B.ST.draft.started,T0,'the start timestamp, not a counter');
+  is(B.ST.draft.rest,r,'and the rest timer as an end time');
+  is(B.elapsedSec(B.ST.draft.started,T0+45*60000),2700,'so the clock is right after a restart');
+  is(B.restLeft(B.ST.draft.rest,T0+60000),90);
+  is(B.restLeft(B.ST.draft.rest,T0+9*3600*1000),0,'killed and reopened the next morning');
+});
+t('a workout left open overnight is the commonest wrong duration',()=>{
+  is(A.durationVerdict(120),null);is(A.durationVerdict(240),null);
+  const v=A.durationVerdict(600);
+  is(v.flags[0].code,'long');is(v.flags[0].field,'dur');is(v.flags[0].fix,null);
+});
+
+/* ============================================================
+   a program on a different number of days  (domain/rebuild.js)
+   What makes a week of training what it is are the direct sets each muscle
+   gets. Those are what the rebuild holds still — not the days.
+   ============================================================ */
+const direct=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const e=A.exById(s.exId);
+  if(e)e.pri.forEach(k=>o[k]=(o[k]||0)+(s.sets||0))}));return o};
+function ceilings(r,tag){
+  r.days.forEach((d,i)=>{
+    const per={};let tot=0;
+    d.slots.forEach(s=>{const e=A.exById(s.exId);per[e.pri[0]]=(per[e.pri[0]]||0)+s.sets;tot+=s.sets;
+      ok(s.sets<=A.SLOT_MAX,tag+' day '+i+' '+e.name+' '+s.sets+' sets of one movement')});
+    ok(tot<=A.SESSION_SETS,tag+' day '+i+' holds '+tot+' sets');
+    Object.keys(per).forEach(k=>ok(per[k]<=A.MUSCLE_DAY_MAX,tag+' day '+i+' '+k+' '+per[k]+' sets in a session'));
+  });
+}
+t('3, 4, 5 and 6 days keep every muscle weekly volume, and the landmarks with it',()=>{
+  ['fb3','ul4','bro5','ppl6'].forEach(pid=>{
+    const src=A.programDays(pid), before=direct(src), week=A.sum(Object.keys(before).map(k=>before[k]));
+    [3,4,5,6].forEach(n=>{
+      const tag=pid+'->'+n, r=A.rebuildDays(src,n);
+      is(r.n,n,tag+' days');
+      is(sorted(r.after),sorted(direct(r.days)),tag+' the report matches the plan it produced');
+      ceilings(r,tag);
+      /* A week of work that fits into n sessions is moved, never cut. */
+      if(r.sets[0]<=A.SESSION_SETS*n){
+        is(sorted(direct(r.days)),sorted(before),tag+' weekly direct sets per muscle');
+        is(r.trimmed,[],tag+' nothing had to be given up');is(r.below,[],tag);is(r.dropped,[],tag);
+        /* and so every muscle is on the same side of its landmarks as before */
+        Object.keys(before).forEach(k=>{const L=A.MUS[k];if(!L)return;
+          is(before[k]>=L.mev,(r.after[k]||0)>=L.mev,tag+' '+k+' side of MEV');
+          is(before[k]<=L.mav,(r.after[k]||0)<=L.mav,tag+' '+k+' side of MAV')});
+      } else {
+        /* It does not fit. Only the overflow goes, and the report names it. */
+        ok(A.sum(r.perDay)>=A.SESSION_SETS*n-r.n,tag+' cut further than the ceiling required');
+        const lost=Object.keys(before).filter(k=>(r.after[k]||0)<before[k]).sort();
+        is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
+        Object.keys(before).forEach(k=>{const L=A.MUS[k];
+          if(L&&!L.opt&&before[k]>=L.mev&&(r.after[k]||0)<L.mev)ok(r.below.indexOf(k)>=0,tag+' '+k+' fell under MEV unreported')});
+      }
+    });
+  });
+});
+t('it is a rebuild, not a truncation: the days are laid out again',()=>{
+  const src=A.programDays('ppl6'), r=A.rebuildDays(src,3);
+  is(r.days.length,3);
+  ok(r.days.every(d=>d.slots.length),'no empty day');
+  /* truncating would have left push/pull/legs; a rebuild trains everything */
+  const f=A.programFrequency(r.days);
+  ['chest','back','quads','hams','sdelt','biceps','triceps','calves'].forEach(k=>
+    ok(f[k]>=2,k+' trained '+(f[k]||0)+'x a week after the rebuild'));
+  ok(r.days.every(d=>d.name),'every day is named');
+});
+t('rebuilding up raises frequency and keeps the work',()=>{
+  const src=A.programDays('fb3'), r=A.rebuildDays(src,6);
+  is(sorted(direct(r.days)),sorted(direct(src)),'same weekly sets');
+  is(r.sets[0],r.sets[1],'same total');
+  const f0=A.programFrequency(src), f1=A.programFrequency(r.days);
+  ok(Math.max.apply(null,r.perDay)<Math.max.apply(null,src.map(d=>A.sum(d.slots.map(s=>s.sets)))),
+    'six sessions are shorter than three');
+  ok(Object.keys(f0).every(k=>(f1[k]||0)>=1),'nothing lost its direct work');
+  ceilings(r,'fb3->6');
+});
+t('asking for the number of days the plan already has returns it untouched',()=>{
+  [['fb3',3],['ul4',4],['bro5',5],['ppl6',6]].forEach(([pid,n])=>{
+    const src=A.programDays(pid), r=A.rebuildDays(src,n);
+    is(r.same,true,pid);is(r.n,n);is(sorted(direct(r.days)),sorted(direct(src)));
+    is(JSON.stringify(r.days),JSON.stringify(src),pid+' identical');
+  });
+});
+t('fewer days than the plan has muscle groups: it reports every set it had to give up',()=>{
+  const src=A.programDays('bro5'), before=direct(src);     // five days, one body part each
+  const r=A.rebuildDays(src,2);
+  is(r.n,2);is(r.whole,true,'two days cannot be a split: whole-body sessions');
+  ceilings(r,'bro5->2');
+  ok(r.sets[1]<r.sets[0],'two sessions genuinely cannot hold five days of work');
+  /* and every single lost set is named, never quietly dropped */
+  const lost=Object.keys(before).filter(k=>(r.after[k]||0)<before[k]);
+  is(lost.sort(),r.trimmed.map(x=>x.k).sort(),'the trimmed list is the whole truth');
+  r.trimmed.forEach(x=>{is(x.from,before[x.k],x.k+' from');is(x.to,r.after[x.k]||0,x.k+' to')});
+  is(r.dropped.sort(),Object.keys(before).filter(k=>!(r.after[k]>0)).sort(),'and so is the dropped list');
+  /* what is cut is cut from the muscles with the most room above MEV */
+  r.below.forEach(k=>{ok(before[k]>=A.MUS[k].mev&&r.after[k]<A.MUS[k].mev,k+' listed below MEV wrongly')});
+  Object.keys(before).forEach(k=>{const L=A.MUS[k];
+    if(L&&!L.opt&&before[k]>=L.mev&&(r.after[k]||0)<L.mev)ok(r.below.indexOf(k)>=0,k+' fell under MEV unreported')});
+});
+t('the rebuild never invents a movement',()=>{
+  const src=A.programDays('ul4'), had={};
+  src.forEach(d=>d.slots.forEach(s=>had[s.exId]=1));
+  [2,3,5,6].forEach(n=>A.rebuildDays(src,n).days.forEach(d=>d.slots.forEach(s=>
+    ok(had[s.exId],'day '+n+' introduced '+A.exName(s.exId)))));
+});
+t('the asked-for number is held inside the range the splits are written for',()=>{
+  const src=A.programDays('ul4');
+  is(A.rebuildDays(src,1).n,2,'below the floor');
+  is(A.rebuildDays(src,9).n,6,'above the ceiling');
+  is(A.rebuildDays([],4).n,0,'nothing to rebuild');
+  is(A.rebuildDays(null,4).same,true,'and nothing thrown');
+});
+t('a plan that cannot fill a split falls back to whole-body sessions',()=>{
+  const upperOnly=[{name:'U',slots:[
+    {exId:id('Bench Press'),sets:4,repLow:6,repHigh:10},
+    {exId:id('Lat Pulldown'),sets:4,repLow:8,repHigh:12},
+    {exId:id('Lateral Raise'),sets:4,repLow:12,repHigh:20},
+    {exId:id('Cable Curl'),sets:4,repLow:10,repHigh:15}]}];
+  const r=A.rebuildDays(upperOnly,4);
+  is(r.whole,true,'no legs to fill a lower day with');
+  is(sorted(direct(r.days)),sorted(direct(upperOnly)),'and the work is all still there');
+  ok(r.days.every(d=>d.slots.length),'no empty day');
+});
+t('the session-time estimate reads as a range',()=>{
+  is(A.sessionTime([20,20]),'50–60');
+  is(A.sessionTime([]),'');
+  is(A.sessionTime([0,0]),'');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

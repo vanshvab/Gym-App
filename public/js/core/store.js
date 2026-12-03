@@ -19,11 +19,26 @@ function blank(){return{
   onboard:null
 }}
 let ST=blank();
-function load(){try{
-  let r=localStorage.getItem(KEY);
-  if(!r){const old=localStorage.getItem('meso.v1');if(old){r=old;localStorage.setItem(KEY,old)}}
-  if(r)ST=Object.assign(blank(),JSON.parse(r));
-}catch(e){}}
+/* Set when there was stored state and it could not be read. The UI says so:
+   starting silently on a blank slate looks exactly like losing everything,
+   and the save() a second later would make that true. */
+let LOADBROKEN=false;
+function load(){
+  let r=null;
+  try{
+    r=localStorage.getItem(KEY);
+    if(!r){const old=localStorage.getItem('meso.v1');if(old){r=old;localStorage.setItem(KEY,old)}}
+  }catch(e){return}                      // storage blocked entirely: run from memory
+  if(!r)return;
+  try{ST=Object.assign(blank(),JSON.parse(r))}
+  catch(e){
+    /* Unreadable. Move it aside rather than let the next write bury it: it is
+       the only copy of the lifter's training, and a later version — or a
+       person — may still get something out of it. */
+    LOADBROKEN=true;
+    try{localStorage.setItem(KEY+'.broken',r);localStorage.removeItem(KEY)}catch(e2){}
+  }
+}
 /* Returns false when the browser refused the write; the UI reports it. */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();return false}}
 

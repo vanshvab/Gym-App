@@ -17,4 +17,6 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)}
 function weekStart(s){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
 function fmtD(s){return new Date(s+'T00:00:00').toLocaleDateString(LOC(),{day:'2-digit',month:'short'})}
-function fmtDur(sec){const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+/* Rest in m:ss. Coerced first: a draft written by an older version has no
+   rest on its entries, and "NaN:NaN" on the screen is worse than "0:00". */
+function fmtDur(sec){sec=Math.max(0,Math.round(+sec||0));const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
