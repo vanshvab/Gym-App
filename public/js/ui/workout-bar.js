@@ -25,7 +25,8 @@ function restoreUI(){
   let u=null;
   try{u=JSON.parse(localStorage.getItem(UIKEY)||'null')}catch(e){}
   if(!u){NAV=[{screen:'log',params:{}}];return}
-  if(['train','food','crew','prog','me'].indexOf(u.tab)>=0)TAB=u.tab;
+  if(['train','food','prog','me'].indexOf(u.tab)>=0)TAB=u.tab;
+  else if(u.tab==='crew'){TAB='me';NAV=[{screen:'crew',params:{}}]}
   LOGY=+u.y||0;
   NAV=u.at?[{screen:'log',params:{}}]:[];
   if(u.at==='finish')NAV.push({screen:'finish',params:{}});

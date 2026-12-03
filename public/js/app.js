@@ -19,6 +19,7 @@ function viewFor(cur,ob){
     if(cur.screen==='strategy')return viewStrategy();
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
+    if(cur.screen==='crew')return '<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Друзі')+'</h2>'+viewCrew();
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);

@@ -6,48 +6,78 @@
 /* ============================================================
    SCREEN: profile
    ============================================================ */
+/* "More": who you are at the top, three figures, then everything else as
+   tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
+   profile both settled on. The old page stacked every card of settings,
+   integrations, weight and data one under another, a scroll of forms. */
 function viewMe(){
-  const p=ST.profile,bw=p.bw[0];
-  const total=ST.sessions.length, st28=stimIn(addDays(today(),-27),addDays(today(),1));
-  const big='font-family:var(--font-display);font-size:22px';
-  let h='<div class="spread"><h2 class="ptitle">'+esc(p.name||'Профіль')+'</h2>'+
-    '<button class="btn sm" onclick="profileSheet()">Редагувати</button></div>';
-
-  h+='<div style="margin-top:14px">'+accountCard()+'</div>';
-  /* Three equal columns, and captions short enough to stay on one line. As
-     a flex row with a 22px gap, the middle caption wrapped and the last
-     number pushed its unit onto a second line, so the three sat at three
-     different heights. */
-  const stat=(cap,val,unit)=>'<div style="min-width:0"><div class="tiny dim">'+cap+'</div>'+
-    '<b class="num" style="'+big+';white-space:nowrap">'+val+
-    (unit?'<span class="tiny dim" style="margin-left:3px">'+unit+'</span>':'')+'</b></div>';
-  h+='<div class="card" style="margin-top:14px">'+
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start">'+
-    stat('Тренувань',total,'')+
-    stat('Повт. за 28 днів',st28.stim,'')+
-    stat('Вага',bw?bw.kg:'—',bw?'кг':'')+'</div></div>';
-
-  const bwp=p.bw.slice(0,30).reverse();
-  h+='<div class="sectitle">Вага тіла</div><div class="card">'+
-    '<div class="row"><input type="number" step="0.1" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
-    '<button class="btn primary" onclick="logBW()">Записати</button></div>';
-  if(bwp.length>1)h+='<div class="chartbox" style="margin-top:12px">'+
-    lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'})+'</div>';
-  const bt=bwTrend(14);
-  if(bt)h+='<p class="tiny muted" style="margin:8px 0 0">За 2 тижні: <b class="num" style="color:'+(bt.delta<0?'var(--cool)':'var(--signal)')+'">'+
-    (bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+(bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>';
-  h+='</div>';
-
-  h+=settingsCard()+integrationsCard()+landmarksCard();
-
+  const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
+  const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
+  const ini=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
+  const first=ST.sessions.length?ST.sessions[ST.sessions.length-1].date:null;
+  const wk=ST.sessions.filter(x=>x.date>=addDays(today(),-6)).reduce((t,x)=>t+(x.durationMin||0),0);
+  let h='<div class="mehead"><span class="meava">'+esc(ini)+'</span>'+
+    '<div class="grow"><b>'+esc(name)+'</b><span>'+
+      (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
+    '<button class="iconbtn" aria-label="Редагувати" onclick="profileSheet()">'+icon('edit',20)+'</button></div>';
+  h+='<div class="mestats">'+
+    '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
+    '<div><b class="num">'+(wk>=60?(Math.round(wk/6)/10).toLocaleString(LOC())+'<small>'+esc(tr('год'))+'</small>':wk+'<small>'+esc(tr('хв'))+'</small>')+'</b><span>'+esc(tr('за 7 днів'))+'</span></div>'+
+    '<div><b class="num">'+(bw?bw.kg+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
+  if(!acc)h+='<button class="mebanner" onclick="authSheet()"><span class="grow"><b>'+esc(tr('Увійти поштою'))+'</b>'+
+    '<span>'+esc(tr('Друзі, стрічка й спільні тренування'))+'</span></span><i>›</i></button>';
+  const own=Object.keys(ST.profile.lm||{}).filter(k=>MUS[k]).length;
+  const inj=injuries().length;
+  const T=[
+    ['history','calendar','Історія',ST.sessions.length?ST.sessions.length+' '+plural3(ST.sessions.length,'тренування','тренування','тренувань'):'Порожньо',"go('history')"],
+    ['bw','weight','Вага тіла',bw?bw.kg+' кг · '+fmtD(bw.date):'Не записано','bwSheet()'],
+    ['crew','crew','Друзі',acc?'Стрічка й повідомлення':'Потрібен акаунт',"go('crew')"],
+    ['gym','barbell','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    ['imp','download','Імпорт','Програми й історія',"go('progImport')"],
+    ['set','settings','Налаштування',({bulk:'Маса',cut:'Сушка',maintain:'Підтримка'})[ST.profile.goal]||'Ціль, тема, мова','setSheet()'],
+    ['lm','meso','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
+    ['data','upload','Дані','Копія й відновлення','dataSheet()']
+  ];
+  h+='<div class="metiles">'+T.map(([k,ic,t,sub,fn])=>'<button class="metile" onclick="'+fn+'">'+
+    '<span class="metic">'+icon(ic,20)+'</span><b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=historyStrip();
-
-  h+='<div class="sectitle">Дані</div><div class="card">'+
-    '<div class="row wrap"><button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
-    '<button class="btn sm" onclick="importSheet()">Імпорт</button>'+
-    '<button class="btn sm danger" onclick="wipe()">Очистити все</button></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p></div>';
   return h;
+}
+function bwSheet(){
+  const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),bt=bwTrend(14);
+  sheet('<h3>Вага тіла</h3>'+
+    '<div class="row"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
+    '<button class="btn primary" onclick="logBW();bwSheet()">Записати</button></div>'+
+    (bwp.length>1?'<div class="chartbox" style="margin-top:14px">'+lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'})+'</div>':'')+
+    (bt?'<p class="tiny muted" style="margin:10px 0 0">За 2 тижні: <b class="num">'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+
+      (bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>':''));
+}
+function setSheet(){
+  sheet('<h3>Налаштування</h3><div class="card" style="background:var(--tile-2)">'+
+    pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoalS')+
+    pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
+    pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
+    '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>'+
+    '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();profileSheet()"><span>Профіль і тренування</span><i>›</i></button></div>');
+}
+function setGoalS(g){setGoal(g);setSheet()}
+function setThemeS(t){setTheme(t);setSheet()}
+function setLangS(l){setLang(l);setSheet()}
+function lmSheet(){
+  const c=landmarksCard();
+  sheet('<h3>Мої межі</h3>'+(c?c.replace(/^<div class="sectitle">[^<]*<\/div>/,''):
+    '<p class="muted sm">MRV з’явиться тут, коли блок знайде обʼєм, після якого двічі поспіль не вдалось повторити повтори.</p>'));
+}
+function dataSheet(){
+  const has=ST.sessions.some(x=>x.imp||x.hevy)||(ST.imports||[]).length;
+  sheet('<h3>Дані</h3>'+
+    '<div class="menu"><button onclick="exportData()"><span>Експорт резервної копії</span>'+icon('upload',18)+'</button>'+
+    '<button onclick="closeSheet();importSheet()"><span>Відновити з копії</span>'+icon('download',18)+'</button></div>'+
+    '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();importFilesSheet()"><span>Історія з інших застосунків</span><i>›</i></button>'+
+    (has?'<button onclick="closeSheet();coverageSheet()"><span>Що звідки перенесено</span><i>›</i></button>':'')+'</div>'+
+    '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>'+
+    '<button class="pioff" onclick="closeSheet();wipe()">Очистити все</button>');
 }
 /* Everything the first run does not ask about lives here. */
 /* A setting with two to four answers is a segmented control: one track, the

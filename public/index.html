@@ -96,6 +96,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100dvh}
 .appbar,main,nav.tabbar{position:relative;z-index:1}
 body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
@@ -469,6 +471,28 @@ main{padding-block:8px 44px;
 .iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
 .iconbtn.del:active{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .hist{margin-bottom:10px}
+.mehead{display:flex;align-items:center;gap:16px;margin-top:6px}
+.meava{width:72px;height:72px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);
+  font-family:var(--font-brand);font-size:26px;font-weight:800;letter-spacing:-.02em}
+.mehead .grow{min-width:0}
+.mehead b{display:block;font-size:var(--fs-xl);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mehead .grow>span{display:block;margin-top:3px;font-size:var(--fs-sm);color:var(--fg-3)}
+.mestats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mestats div{padding-left:2px}
+.mestats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
+.mestats small{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;color:var(--fg-3);margin-left:3px}
+.mestats span{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--fg-3)}
+.mebanner{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:var(--r);background:var(--tile);text-align:left}
+.mebanner b{display:block;font-size:var(--fs-md);font-weight:600}
+.mebanner .grow>span{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
+.mebanner i{font-style:normal;color:var(--fg-3);font-size:var(--fs-xl)}
+.metiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.metile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:108px;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.metile:active{transform:scale(.96)}
+.metic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--ctl);color:var(--fg);margin-bottom:auto}
+.metile b{font-size:var(--fs-md);font-weight:600;margin-top:12px}
+.metile>span:last-child{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sechead{display:flex;align-items:baseline;justify-content:space-between}
 .seclink{color:var(--fg-2);font-size:var(--fs-md);font-weight:600;padding:8px 0 8px 12px}
 .seclink:active{opacity:.5}
@@ -842,7 +866,7 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   padding-right:max(0px,env(safe-area-inset-right,0px));
   background:color-mix(in srgb,var(--bg) 84%,transparent);
   backdrop-filter:saturate(160%) blur(20px);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
 /* Icons sit near the top of the bar, the way iOS places them, with the
    home-indicator strip below left empty. Centred in the whole bar they
    floated in the middle of a tall band, closer to the line above than to

@@ -10,10 +10,12 @@
    a day. The name stays on the button as its accessible label, so nothing
    is lost to a screen reader. */
 function renderTabs(){
-  const t=[['train','Тренування'],['food','Їжа'],['crew','Разом'],['prog','Прогрес'],['me','Профіль']];
-  $('#tabbar').innerHTML=t.map(([k,l])=>
+  /* Four tabs. Friends, history, settings and the rest live behind "More",
+     the way MacroFactor and Hevy keep the bar for what is done daily. */
+  const t=[['train','Тренування','train'],['food','Їжа','food'],['prog','Прогрес','prog'],['me','Більше','more']];
+  $('#tabbar').innerHTML=t.map(([k,l,ic])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
-    (TAB===k?'aria-current="page"':'')+'>'+icon(k,26,0,TAB===k)+'</button>').join('');
+    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'</button>').join('');
   pinTabbar();
 }
 
@@ -32,23 +34,8 @@ function renderTabs(){
    has to move, in either direction. Where there is no visualViewport (every
    desktop browser that matters supports it, but still) the difference is zero
    and nothing happens. */
-function pinTabbar(){
-  const n=$('#tabbar'); if(!n||!n.getBoundingClientRect)return;
-  const vv=typeof window!=='undefined'&&window.visualViewport;
-  if(!vv||n.style.display==='none'){n.style.transform='';return}
-  n.style.transform='';
-  const r=n.getBoundingClientRect();
-  const d=Math.round((vv.offsetTop+vv.height)-r.bottom);
-  /* A pixel either way is rounding, not a gap, and moving for it would make
-     the bar twitch through every scroll. */
-  if(Math.abs(d)>1)n.style.transform='translateY('+d+'px)';
-}
-if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
-  /* Both events, because the toolbar changing height fires resize and the
-     keyboard opening fires scroll — and iOS reports the new numbers a frame
-     late, so the reading is taken after the browser has settled. */
-  const again=function(){requestAnimationFrame(pinTabbar)};
-  window.visualViewport.addEventListener('resize',again);
-  window.visualViewport.addEventListener('scroll',again);
-  window.addEventListener('orientationchange',function(){setTimeout(pinTabbar,250)});
-}
+/* The bar is pinned by CSS alone (fixed, bottom 0, body at least the full
+   dynamic viewport tall). An earlier script moved it by the visualViewport
+   offset, and iOS reports that offset during the rubber-band overscroll too,
+   so the bar was dragged up the screen with the page. */
+function pinTabbar(){const n=$('#tabbar');if(n&&n.style)n.style.transform=''}

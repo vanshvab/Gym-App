@@ -63,7 +63,7 @@ const ok=(c,what)=>is(!!c,true,what);
   /* ---------- it works ---------- */
   await root('train');
   is(await after(()=>swipe(200,400,-150,0)),'food','left moves to the next tab');
-  is(await after(()=>swipe(200,400,-150,0)),'crew','and on to the one after');
+  is(await after(()=>swipe(200,400,-150,0)),'prog','and on to the one after');
   is(await after(()=>swipe(200,400,150,0)),'food','right moves back');
 
   /* ---------- the ends do not wrap ----------

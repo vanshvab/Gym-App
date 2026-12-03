@@ -276,7 +276,7 @@ function renderChats(d){
     (x.unread?'<span class="pill acc">'+x.unread+'</span>':'')+'</div>').join('')+'</div>';
 }
 async function openChat(handle){
-  CHAT={handle,data:undefined};TAB='crew';NAV=[];render();
+  CHAT={handle,data:undefined};TAB='me';NAV=[{screen:'crew',params:{}}];render();
   try{CHAT.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){CHAT.data=null}
   render();
 }
