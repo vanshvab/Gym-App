@@ -15,16 +15,9 @@ function pickWeek(id,w){const m=ST.mesos.find(x=>x.id===id);VW=(m&&w!==mesoWeek(
 
 function viewTrain(){
   const m=ST.mesos.find(x=>x.active);
-  if(ST.draft)return draftBanner()+viewTrainBody(m);
   return viewTrainBody(m);
 }
 function stimLine(st){return st.stim+' стим. повт.'+(st.unrated?' · без RIR: '+st.unrated:'')}
-function draftBanner(){
-  const d=ST.draft,s=sessionStats(d);
-  return'<div class="card" style="border-color:var(--accent);margin-bottom:14px">'+
-    '<div class="spread"><div><b>'+esc(d.dayName)+'</b><div class="tiny muted">Незавершене тренування · '+s.sets+' сетів · '+stimLine(s)+'</div></div>'+
-    '<button class="btn primary sm" onclick="go(\'log\')">Продовжити</button></div></div>';
-}
 function brandBlock(){
   return'<img class="monogram" src="icon.png" alt="OVERHUMAN" width="88" height="88">'+
     '<div class="wordmark">OVERHUMAN</div>'+
@@ -155,7 +148,7 @@ function stimSheet(){
 
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
-  if(ST.draft){toast('Спочатку заверши поточне тренування');go('log');return}
+  if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
   const m=ST.mesos.find(x=>x.id===mesoId);
   if(dayDone(m,week,dayIdx)){
     confirmSheet('Цей день уже записано','Почати його ще раз? У тижні зʼявиться друге тренування цього дня.','Почати ще раз',function(){beginDay(m,dayIdx,week)});
@@ -164,7 +157,7 @@ function startDay(mesoId,dayIdx,week){
   beginDay(m,dayIdx,week);
 }
 function beginDay(m,dayIdx,week){
-  const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{};
+  const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
   const entries=day.slots.map((sl,si)=>{
     const ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
@@ -174,18 +167,19 @@ function beginDay(m,dayIdx,week){
     const rir=rec||dl?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push({w:sg?sg.w:'',reps:'',rir:'',done:false,warm:false,fail:false});
-    return{exId:sl.exId,sets,note:sl.note||'',rest:sl.rest||ST.settings.rest,hint:sg?sg.why:null,ss:null,rec,
+    return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest||ST.settings.rest,hint:sg?sg.why:null,ss:groups[si],rec,
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:sl.repLow||null,hi:sl.repHigh||null}};
   });
+  /* `plan` is the plan's side of this day as it stood at the start; the finish
+     compares the session with it (domain/session.js). */
   ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:{},
-    dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),entries};
-  VW=null;save();go('log');
+    dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),entries,plan:planSnapshot(entries),rest:null,fin:{}};
+  VW=null;LOGY=0;save();openLog();
 }
 
 /* ============================================================
    SCREEN: logger
    ============================================================ */
-let REST={end:0,ex:-1,t:null};
 function targetLine(en){
   const t=en.tgt; if(!t)return'';
   const a=[];
@@ -198,15 +192,19 @@ function viewLog(){
   const d=ST.draft;
   if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
   const m=ST.mesos.find(x=>x.id===d.mesoId), st=sessionStats(d);
-  const dur=Math.floor((Date.now()-d.started)/1000);
+  const dur=elapsedSec(d.started,Date.now()), odd={};
   const big='font-family:var(--font-display);font-size:19px';
 
+  /* Leaving this screen ends nothing: the workout carries on in the bar above
+     the tabs, and the same bar brings the lifter back here. */
   let h='<div class="card" style="position:sticky;top:0;z-index:10;margin-bottom:14px">'+
-    '<div class="spread"><div class="grow"><b>'+esc(d.dayName)+'</b>'+
+    '<div class="spread"><button class="iconbtn" style="background:var(--tile-2)" onclick="minimizeLog()" aria-label="Згорнути тренування" title="Згорнути тренування">'+
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    '<div class="grow"><b>'+esc(d.dayName)+'</b>'+
     '<div class="tiny muted">'+(m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'—')+'</div></div>'+
     '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
     '<div class="row" style="margin-top:12px;gap:18px">'+
-    '<div><div class="tiny dim">Час</div><b class="num" id="durv" style="'+big+'">'+fmtDur(dur)+'</b></div>'+
+    '<div><div class="tiny dim">Час</div><b class="num" id="durv" style="'+big+'">'+fmtClock(dur)+'</b></div>'+
     '<div><div class="tiny dim">Стим. повт.</div><b class="num" style="'+big+'">'+st.stim+'</b></div>'+
     '<div><div class="tiny dim">Сети</div><b class="num" style="'+big+'">'+st.sets+'</b></div>'+
     '<button class="btn ghost sm" style="margin-left:auto" onclick="showMuscles()">М’язи</button></div></div>';
@@ -235,15 +233,21 @@ function viewLog(){
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
-      h+='<div class="setrow '+(s.done?'done':'')+'">'+
+      /* Saved on every keystroke, not on leaving the field: a value half typed
+         when the lifter taps another tab — or when iOS kills the app — is
+         already in the draft. */
+      const v=draftVerdict(d,ei,si,odd), bad=f=>v&&v.flags.some(x=>x.field===f)?' class="oddin"':'';
+      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'">'+
         '<button class="n" onclick="toggleWarm('+ei+','+si+')" title="Розминковий">'+(s.warm?'<span style="color:var(--signal)">W</span>':(si+1-en.sets.slice(0,si).filter(x=>x.warm).length))+'</button>'+
-        '<input type="number" inputmode="decimal" step="0.5" value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" onchange="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="number" inputmode="numeric" value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" onchange="setVal('+ei+','+si+',\'reps\',this.value)">'+
-        '<button class="fbtn" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+(s.fail?'ДО ВІДМ.':(s.rir===''?'RIR':(s.rir>=5?'5+':s.rir)))+'</button>'+
-        '<button class="ck" onclick="doneSet('+ei+','+si+')">✓</button></div>';
+        '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
+        '<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+(s.fail?'ДО ВІДМ.':(s.rir===''?'RIR':(s.rir>=5?'5+':s.rir)))+'</button>'+
+        '<button class="ck" onclick="doneSet('+ei+','+si+')">✓</button></div>'+
+        '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
     });
     h+='</div>';
     h+='<div class="row" style="margin-top:9px"><button class="btn sm grow" onclick="addSet('+ei+')">+ Сет</button>'+
+       (en.sets.length>1?'<button class="btn sm" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+
        '<button class="btn sm" onclick="rirPad('+ei+')">RIR</button></div>';
     h+='</div>';
   });
@@ -305,9 +309,56 @@ function ssLeave(ei){
 }
 
 function setVal(ei,si,k,v){
-  const s=ST.draft.entries[ei].sets[si];
-  s[k]=v===''?'':parseFloat(v);
-  save();updateHeader();
+  const s=ST.draft.entries[ei].sets[si], n=parseFloat(v);
+  s[k]=(v===''||isNaN(n))?'':n;
+  save();updateHeader();refreshOdd(ei);
+}
+/* ---------- strange data ----------
+   The judgement is domain/validate.js; this only draws it. A flagged box gets
+   a coloured edge and one sentence under the row. Nothing is refused: the set
+   can be ticked and saved exactly as typed, and "Все вірно" silences the flag
+   for those numbers. */
+const ODDICON='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
+function oddLine(v,ei,si){
+  if(!v)return'';
+  return'<div class="odd" role="status"><button class="oddmsg" onclick="oddSheet('+ei+','+si+')">'+ODDICON+
+    '<span>'+esc(v.flags[0].msg)+(v.flags.length>1?' <i>+'+(v.flags.length-1)+'</i>':'')+'</span></button>'+
+    '<button class="oddok" onclick="oddKeep('+ei+','+si+')">Все вірно</button></div>';
+}
+/* Redraw the flags of one movement without rebuilding the screen, so typing
+   keeps its focus. All of its rows: a set is also judged against its siblings. */
+function refreshOdd(ei){
+  const d=ST.draft,en=d&&d.entries[ei]; if(!en)return;
+  const cache={};
+  en.sets.forEach((s,si)=>{
+    const slot=$('#odd_'+ei+'_'+si); if(!slot)return;
+    const v=draftVerdict(d,ei,si,cache), has=f=>!!v&&v.flags.some(x=>x.field===f);
+    slot.innerHTML=tr(oddLine(v,ei,si));
+    [['sw_','w'],['sr_','reps'],['sf_','rir']].forEach(([pre,f])=>{const el=$('#'+pre+ei+'_'+si);if(el)el.classList.toggle('oddin',has(f))});
+  });
+}
+function oddSheet(ei,si){
+  const d=ST.draft,en=d.entries[ei],s=en.sets[si],v=draftVerdict(d,ei,si);
+  if(!v){closeSheet();return}
+  const fix=v.flags.map(f=>f.fix).filter(Boolean)[0];
+  let h='<h3>Перевір цей сет</h3>'+
+    '<p class="sm"><b>'+esc(exName(en.exId))+'</b> · <span class="num">'+s.w+' кг × '+s.reps+'</span></p>'+
+    v.flags.map(f=>'<div class="odd solo">'+ODDICON+'<span>'+esc(f.msg)+'</span></div>').join('')+
+    '<p class="tiny muted" style="margin:12px 0 0">'+(v.thin?'Історії цієї вправи ще мало — перевіряю лише грубі межі.':'Межі взято з твоєї історії цієї вправи.')+
+    ' Якщо число справжнє — лишай: сет збережеться як є.</p>';
+  if(fix==='swap')h+='<button class="btn block primary" style="margin-top:14px" onclick="oddSwap('+ei+','+si+')">Поміняти місцями: '+s.reps+' кг × '+s.w+'</button>';
+  if(fix==='warm')h+='<button class="btn block primary" style="margin-top:14px" onclick="oddWarm('+ei+','+si+')">Позначити розминковим</button>';
+  h+='<button class="btn block" style="margin-top:10px" onclick="closeSheet();oddFocus('+ei+','+si+',\''+v.flags[0].field+'\')">Виправити число</button>'+
+     '<button class="btn block ghost" style="margin-top:10px" onclick="oddKeep('+ei+','+si+')">Все вірно, лишити як є</button>';
+  sheet(h);
+}
+function oddKeep(ei,si){const s=ST.draft.entries[ei].sets[si];s.ok=setSig(s);save();closeSheet();render()}
+function oddSwap(ei,si){const s=ST.draft.entries[ei].sets[si],w=s.w;s.w=s.reps;s.reps=w;save();closeSheet();render()}
+function oddWarm(ei,si){ST.draft.entries[ei].sets[si].warm=true;save();closeSheet();render()}
+function oddFocus(ei,si,f){
+  if(!onLog())openLog();
+  const el=$('#'+(f==='w'?'sw_':'sr_')+ei+'_'+si); if(!el)return;
+  el.scrollIntoView({block:'center'});el.focus();if(el.select)el.select();
 }
 function doneSet(ei,si){
   const en=ST.draft.entries[ei],s=en.sets[si];
@@ -343,9 +394,18 @@ function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
   en.sets.push({w:last?last.w:'',reps:'',rir:'',done:false,warm:false,fail:false});save();render();
 }
+/* Takes the last set off: one still open if there is one, otherwise the last. */
+function dropSet(ei){
+  const en=ST.draft.entries[ei]; if(en.sets.length<2)return;
+  let i=-1;en.sets.forEach((s,j)=>{if(!s.done)i=j});
+  if(i<0)i=en.sets.length-1;
+  const go=function(){en.sets.splice(i,1);save();render()};
+  if(en.sets[i].done)confirmSheet('Прибрати виконаний сет?','Сет '+(i+1)+' уже відмічено. Він не потрапить у тренування.','Прибрати сет',go);
+  else go();
+}
 function addEntry(id){
   const sg=suggestLoad(id,null,0,{}), rr=repRange(exById(id));
-  ST.draft.entries.push({exId:id,sets:[{w:sg?sg.w:'',reps:'',rir:'',done:false,warm:false,fail:false}],
+  ST.draft.entries.push({exId:id,src:null,sets:[{w:sg?sg.w:'',reps:'',rir:'',done:false,warm:false,fail:false}],
     note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
   save();closeSheet();render();
 }
@@ -376,7 +436,7 @@ function moveEntry(ei,d){
 function rmEntry(ei){ST.draft.entries.splice(ei,1);save();closeSheet();render()}
 function editNote(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR">'+esc(en.note)+'</textarea>'+
+  sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR" oninput="ST.draft.entries['+ei+'].note=this.value;save()">'+esc(en.note)+'</textarea>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="saveNote('+ei+')">Зберегти</button>');
 }
 function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
@@ -387,13 +447,22 @@ function editRest(ei){
 }
 function setRest(ei,v){ST.draft.entries[ei].rest=v;save();closeSheet();render()}
 function cancelDraft(){
-  confirmSheet('Скасувати тренування?','Усі внесені сети буде втрачено.','Скасувати тренування',function(){
-    ST.draft=null;save();NAV=[];skipRest();render();
+  if(!ST.draft)return;
+  const n=sessionStats(draftDone()).sets;
+  confirmSheet('Відхилити тренування?',n?'Виконаних сетів: '+n+'. Їх буде втрачено, і повернути це не можна.':'Тренування буде закрито без запису.','Відхилити тренування',function(){
+    const d=ST.draft;
+    if(d&&d.fin&&d.fin.photo)photoDel(d.fin.photo);
+    ST.draft=null;save();
+    NAV=NAV.filter(x=>x.screen!=='log'&&x.screen!=='finish');
+    render();
   });
+}
+function minimizeLog(){
+  if(NAV.length>1)back();else{NAV=[];render()}
 }
 function updateHeader(){
   const d=ST.draft;if(!d)return;
-  const el=$('#durv');if(el)el.textContent=fmtDur(Math.floor((Date.now()-d.started)/1000));
+  const el=$('#durv');if(el)el.textContent=fmtClock(elapsedSec(d.started,Date.now()));
 }
 function showMuscles(){
   const mus=sessionMuscles(ST.draft);
@@ -405,19 +474,35 @@ function showMuscles(){
       '<span class="num sm" style="text-align:right">'+mus[k]+'</span></div>').join(''):'<p class="muted sm">Ще немає виконаних сетів.</p>'));
 }
 
-/* ---------- rest timer ---------- */
-function startRest(sec,ei){REST={end:Date.now()+sec*1000,ex:ei};drawRest()}
+/* ---------- rest timer ----------
+   The timer is an end time kept in the draft, so it is saved with the sets
+   and reads the same after a reload. On the logger it is the pill with its
+   controls; on any other screen the workout bar carries the countdown. */
+function startRest(sec,ei){if(!ST.draft)return;ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest()}
 function drawRest(){
-  let el=$('#rest');
-  const left=Math.ceil((REST.end-Date.now())/1000);
-  if(left<=0){if(el)el.remove();REST.end=0;return}
-  if(!el){el=document.createElement('div');el.className='resttimer';el.id='rest';document.body.appendChild(el)}
-  el.innerHTML='<button onclick="bumpRest(-15)">−15</button><span class="num">'+fmtDur(left)+'</span>'+
-    '<button onclick="bumpRest(15)">+15</button><button onclick="skipRest()">'+tr('Пропустити')+'</button>';
+  const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
+  const el=$('#rest');
+  if(d&&d.rest&&!left){d.rest=null;save()}
+  if(!left||!onLog()){if(el)el.remove();return left}
+  let pill=el;
+  if(!pill){pill=document.createElement('div');pill.className='resttimer';pill.id='rest';
+    pill.innerHTML='<button onclick="bumpRest(-15)">−15</button><span class="num" id="restv"></span>'+
+      '<button onclick="bumpRest(15)">+15</button><button onclick="skipRest()" id="restskip"></button>';
+    document.body.appendChild(pill)}
+  $('#restv').textContent=fmtClock(left);$('#restskip').textContent=tr('Пропустити');
+  return left;
 }
-function bumpRest(n){REST.end+=n*1000;drawRest()}
-function skipRest(){REST.end=0;const el=$('#rest');if(el)el.remove()}
-setInterval(function(){if(REST.end)drawRest();if(ST.draft&&NAV.length&&NAV[NAV.length-1].screen==='log')updateHeader()},1000);
+function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar()}
+function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const el=$('#rest');if(el)el.remove();renderWorkoutBar()}
+/* One tick for everything that shows time. Each reading is taken from the
+   stored timestamps, so a tick that never came — the phone was locked, the
+   tab asleep — costs nothing: the next one is right again. */
+function tickWorkout(){
+  if(!ST.draft){const el=$('#rest');if(el)el.remove();return}
+  drawRest();updateHeader();tickWorkoutBar();
+}
+setInterval(tickWorkout,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tickWorkout()});
 
 /* ---------- finish: feedback belongs to the muscle group ----------
    RP reads soreness, pump and performance per muscle group. Two are asked;
@@ -436,33 +521,9 @@ function feedbackMuscles(sess){
   return ks;
 }
 function finishPrompt(){
-  const d=ST.draft;
-  const any=d.entries.some(e=>e.sets.some(s=>s.done));
-  if(!any){toast('Жодного сету не відмічено');return}
-  const m=ST.mesos.find(x=>x.id===d.mesoId), sess=draftDone();
-  /* Asked only while there is a next accumulation week for the answers to move. */
-  const ks=(m&&d.week<m.weeks)?feedbackMuscles(sess):[];
-  if(!ks.length){
-    sheet('<h3>Завершити тренування?</h3><p class="muted sm">Невідмічені сети не збережуться.</p>'+
-      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession()">Зберегти тренування</button>');
-    return;
-  }
-  const perf=perfByMuscle(m,sess);
-  let h='<h3>Як відновився і як зайшло</h3>'+
-    '<p class="muted sm">Від цього залежить, скільки сетів буде наступного тижня — окремо для кожної групи. '+
-    'Повтори питати не треба: їх видно із записаних сетів.</p>';
-  ks.forEach(k=>{
-    const before=ST.sessions.some(s=>s.mesoId===m.id&&s.week>=1&&s.entries.some(e=>{const x=exById(e.exId);return x&&x.pri.indexOf(k)>=0}));
-    const p=perf[k]?PERF[perf[k].score]:null, f=d.fb&&d.fb[k]||{};
-    h+='<div style="margin-top:16px"><div class="spread"><b class="sm">'+mn(k)+'</b>'+
-      (p?'<span class="pill '+p[1]+'">Повтори: '+p[0]+'</span>':'<span class="pill">Повтори: нема з чим порівняти</span>')+'</div>';
-    if(before)h+='<div class="tiny dim" style="margin:8px 0 4px">Крепатура після минулого разу</div><div class="row wrap">'+
-      SORE.map((l,v)=>'<button class="btn sm" id="fs_'+k+'_'+v+'" style="'+(f.sore===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'sore\','+v+')">'+l+'</button>').join('')+'</div>';
-    h+='<div class="tiny dim" style="margin:8px 0 4px">Памп сьогодні</div><div class="row wrap">'+
-      PUMP.map((l,v)=>'<button class="btn sm" id="fp_'+k+'_'+v+'" style="'+(f.pump===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'pump\','+v+')">'+l+'</button>').join('')+'</div></div>';
-  });
-  h+='<button class="btn block primary" style="margin-top:18px" onclick="finishSession()">Зберегти тренування</button>';
-  sheet(h);
+  const d=ST.draft; if(!d)return;
+  if(!d.entries.some(e=>e.sets.some(s=>s.done))){toast('Жодного сету не відмічено');return}
+  go('finish');
 }
 const FBON='background:var(--accent);color:var(--accent-ink);border-color:transparent';
 function fbSet(k,q,v){
@@ -485,10 +546,17 @@ const FBWHY={
   last:'останній тиждень накопичення — далі розвантаження',
   recovered:'далі — сетів посередині між стартом і межею, RIR 2'
 };
-function finishSession(){
-  const res=commitSession(ST.draft), m=res.meso;
+/* `update` is the lifter's answer to "update the program?" — true only when
+   that button was pressed. */
+function finishSession(update){
+  const d=ST.draft; if(!d)return;
+  /* The place is remembered: most people train in one gym. */
+  d.fin=d.fin||{};
+  if(d.fin.place==null)d.fin.place=ST.settings.place||'';
+  d.fin.place=d.fin.place.trim();ST.settings.place=d.fin.place;
+  const res=commitSession(d,{updateRoutine:!!update}), m=res.meso;
   closeSheet();NAV=[];skipRest();
-  render();
+  render();window.scrollTo(0,0);
   /* The sheet appears when there is something to say. A first session has no
      earlier week to compare with, the last week has no next one to plan, and a
      session left unanswered changes nothing. */
@@ -496,9 +564,10 @@ function finishSession(){
   const rows=res.report.filter(r=>r.why!=='deload'&&r.why!=='first'&&r.why!=='last');
   const say=!!m&&rows.some(r=>!quiet[r.why]);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
-  else if(!say)toast('Тренування збережено');
+  else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
-    let h='<h3>Тренування збережено</h3><div class="sectitle" style="margin-top:6px">Наступного тижня</div>';
+    let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
+      '<div class="sectitle" style="margin-top:6px">Наступного тижня</div>';
     rows.forEach(r=>{
       let tag,cls='';
       if(r.why==='mrv'){tag='MRV';cls='bad'}

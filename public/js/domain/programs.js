@@ -191,21 +191,29 @@ const PROGRAMS=[
 ];
 const progById=id=>PROGRAMS.find(p=>p.id===id)||null;
 
-/* Days of a program, with real movements chosen. */
-function programDays(id,focus){
+/* Days of a program, with real movements chosen — as written, or laid out
+   again over `per` days a week (rebuild.js). */
+function programDays(id,focus,per){
   const raw=id==='fb3'?P_FB3:id==='ul4'?P_UL4:id==='ppl6'?P_PPL6:id==='bro5'?P_BRO5:specDays(focus);
   const used={};
-  return raw.map(d=>({name:d[0],slots:d.slice(1).map(s=>{
+  const days=raw.map(d=>({name:d[0],slots:d.slice(1).map(s=>{
     const ex=pickEx(s[0],used);
     return ex?{exId:ex.id,sets:s[1],repLow:s[2],repHigh:s[3]}:null;
   }).filter(Boolean)}));
+  return per&&per!==days.length?rebuildDays(days,per).days:days;
+}
+/* The same with the account of what the rebuild did. */
+function programPlan(id,focus,per){
+  const p=progById(id); if(!p)return null;
+  const f=p.spec?(FOCUS[focus]?focus:'necktraps'):null;
+  return rebuildDays(programDays(id,f),per||p.per);
 }
 /* A program as a working plan: same object the builder makes, so the engine
    takes it from here. The length comes from the ramp forecast, not a guess. */
-function programMeso(id,focus){
+function programMeso(id,focus,per){
   const p=progById(id); if(!p)return null;
   const f=p.spec?(FOCUS[focus]?focus:'necktraps'):null;
-  const days=programDays(id,f);
+  const days=programDays(id,f,per);
   return newMeso({name:p.n.split(' · ')[0]+(f?' · '+FOCUS[f].n:''),days,weeks:rampForecast(days).weeks,
     startRIR:3,endRIR:0,kind:'library',tpl:id,focus:f});
 }

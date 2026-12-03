@@ -1,0 +1,127 @@
+/* OVERHUMAN — screen: finishing a workout
+   A screen of its own, not a sheet over the logger: what was done, what is
+   still odd about it, how it went for each muscle, a note, the date, the
+   place, a photo — and, when the day was changed in the gym, the plain
+   question of what to do with the program.
+*/
+
+/* What is typed here lives in the draft (d.fin), so leaving this screen or
+   losing the app does not lose it. */
+function finSet(k,v){
+  const d=ST.draft; if(!d)return;
+  d.fin=d.fin||{};
+  if(v==null)delete d.fin[k];else d.fin[k]=v;
+  save();
+}
+function finDur(v){
+  const n=parseInt(v,10);
+  finSet('dur',isNaN(n)||n<0?null:n);render();
+}
+function finTile(cap,val,unit){
+  return'<div class="tile"><div class="cap">'+cap+'</div><div style="margin-top:14px"><span class="big sm">'+val+'</span>'+
+    (unit?'<span class="unit">'+unit+'</span>':'')+'</div></div>';
+}
+function viewFinish(){
+  const d=ST.draft;
+  if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
+  const f=d.fin=d.fin||{}, m=ST.mesos.find(x=>x.id===d.mesoId), sess=draftDone(), st=sessionStats(sess);
+  const min=sessionMinutes(d,Date.now()), open=sum(d.entries.map(en=>en.sets.filter(s=>!s.done).length));
+  const odd=draftOdd(d,true), dv=durationVerdict(min), ch=m?routineChanges(d):[];
+
+  let h='<button class="btn sm ghost" onclick="back()">‹ До тренування</button>'+
+    '<h2 style="font-size:24px;margin:14px 0 4px">Підсумок тренування</h2>'+
+    '<p class="muted sm" style="margin:0 0 14px">'+esc(d.dayName)+'</p>';
+
+  h+='<div class="bento">'+
+    finTile('Тривалість',min,'хв')+
+    finTile('Обʼєм',st.vol.toLocaleString(LOC()),'кг')+
+    finTile('Сети',st.sets,'')+
+    finTile('Стимулюючі повтори',st.stim,st.unrated?'· без RIR: '+st.unrated:'')+'</div>';
+
+  if(dv)h+='<div class="odd solo" style="margin-top:12px">'+ODDICON+'<span>'+esc(dv.flags[0].msg)+'</span></div>';
+  if(open)h+='<p class="tiny muted" style="margin:12px 2px 0">Невідмічених сетів: '+open+'. Вони не збережуться.</p>';
+
+  /* Sets that still look wrong. They are saved either way; this is the last
+     moment to put a typo right before it becomes history. */
+  if(odd.length){
+    h+='<div class="sectitle">Варто перевірити</div><div class="card">'+
+      odd.map(o=>{const s=d.entries[o.ei].sets[o.si];
+        return'<div class="lrow"><button class="grow" style="text-align:left" onclick="oddFromFinish('+o.ei+','+o.si+')">'+
+          '<span class="nm sm">'+esc(exName(o.exId))+' · <span class="num">'+s.w+' кг × '+s.reps+'</span></span>'+
+          '<div class="odd solo" style="margin-top:6px">'+ODDICON+'<span>'+esc(o.v.flags[0].msg)+'</span></div></button>'+
+          '<button class="oddok" onclick="oddKeep('+o.ei+','+o.si+')">Все вірно</button></div>'}).join('')+
+      '<p class="tiny muted" style="margin:10px 0 0">Зберегти можна й так: дивне число може бути правдою.</p></div>';
+  }
+
+  /* Soreness and pump, per muscle — asked only while there is a next
+     accumulation week for the answers to move. */
+  const ks=(m&&d.week<m.weeks)?feedbackMuscles(sess):[];
+  if(ks.length){
+    const perf=perfByMuscle(m,sess);
+    h+='<div class="sectitle">Як відновився і як зайшло</div><div class="card">'+
+      '<p class="muted sm" style="margin:0">Від цього залежить, скільки сетів буде наступного тижня — окремо для кожної групи. '+
+      'Повтори питати не треба: їх видно із записаних сетів.</p>';
+    ks.forEach(k=>{
+      const before=ST.sessions.some(s=>s.mesoId===m.id&&s.week>=1&&s.entries.some(e=>{const x=exById(e.exId);return x&&x.pri.indexOf(k)>=0}));
+      const p=perf[k]?PERF[perf[k].score]:null, fb=d.fb&&d.fb[k]||{};
+      h+='<div style="margin-top:16px"><div class="spread"><b class="sm">'+mn(k)+'</b>'+
+        (p?'<span class="pill '+p[1]+'">Повтори: '+p[0]+'</span>':'<span class="pill">Повтори: нема з чим порівняти</span>')+'</div>';
+      if(before)h+='<div class="tiny dim" style="margin:8px 0 4px">Крепатура після минулого разу</div><div class="row wrap">'+
+        SORE.map((l,v)=>'<button class="btn sm" id="fs_'+k+'_'+v+'" style="'+(fb.sore===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'sore\','+v+')">'+l+'</button>').join('')+'</div>';
+      h+='<div class="tiny dim" style="margin:8px 0 4px">Памп сьогодні</div><div class="row wrap">'+
+        PUMP.map((l,v)=>'<button class="btn sm" id="fp_'+k+'_'+v+'" style="'+(fb.pump===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'pump\','+v+')">'+l+'</button>').join('')+'</div></div>';
+    });
+    h+='</div>';
+  }
+
+  h+='<div class="sectitle">Запис</div><div class="card">'+
+    '<label class="field"><span>Нотатка</span>'+
+    '<textarea id="fin_note" rows="3" placeholder="Як пройшло, що запамʼятати на наступний раз" oninput="finSet(\'note\',this.value)">'+esc(f.note||'')+'</textarea></label>'+
+    '<div class="row" style="margin-top:12px;align-items:flex-end">'+
+    '<label class="field grow"><span>Дата</span><input type="date" id="fin_date" max="'+today()+'" value="'+esc(f.date||d.date)+'" onchange="finSet(\'date\',this.value)"></label>'+
+    '<label class="field" style="width:118px"><span>Тривалість, хв</span><input type="number" id="fin_dur" inputmode="numeric" min="0" value="'+min+'" onchange="finDur(this.value)"></label></div>'+
+    '<label class="field" style="margin-top:12px"><span>Місце</span>'+
+    '<input type="text" id="fin_place" value="'+esc(f.place!=null?f.place:(ST.settings.place||''))+'" placeholder="Зал, дім, вулиця" oninput="finSet(\'place\',this.value)"></label>'+
+    '<div style="margin-top:14px"><div class="tiny dim" style="letter-spacing:.1em;text-transform:uppercase;font-weight:500;margin-bottom:7px">Фото</div>'+
+    (f.photo?'<div class="finphoto"><img data-photo="'+esc(f.photo)+'" alt="Фото тренування">'+
+        '<button class="btn sm ghost danger" onclick="finPhotoDrop()">Прибрати фото</button></div>'
+      :'<label class="finadd"><input type="file" accept="image/*" hidden onchange="finPhoto(this)">'+
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'+
+        '<span>Додати фото</span></label>'+
+        '<p class="tiny muted" style="margin:8px 0 0">Фото лишається на цьому пристрої.</p>')+'</div></div>';
+
+  /* The program question. Asked only when the day really was changed, and it
+     lists what changed. There is no default answer: each button says what it
+     will do, and nothing touches the plan unless the second one is pressed. */
+  if(ch.length){
+    const wk=m&&isDeload(m,d.week);
+    h+='<div class="sectitle">Програму змінено під час тренування</div><div class="card">'+
+      ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
+      '<p class="sm" style="margin:14px 0 0"><b>Що робити з програмою далі?</b></p>'+
+      '<p class="tiny muted" style="margin:6px 0 0">Тренування збережеться в обох випадках таким, як ти його зробив. '+
+      'Вага сюди не входить: наступна ціль рахується із записаних сетів сама.</p>'+
+      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(false)">Зберегти, програму не чіпати</button>'+
+      '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде таким, як у плані.</p>'+
+      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(true)">Зберегти й оновити програму</button>'+
+      '<p class="tiny muted center" style="margin:6px 0 0">'+(wk?'Ці зміни стануть частиною цього дня програми.':'Ці зміни будуть у цьому дні з цього тижня й далі.')+'</p></div>';
+  } else h+='<button class="btn block primary" style="margin-top:18px" onclick="finishSession(false)">Зберегти тренування</button>';
+
+  h+='<div class="findiscard"><button class="btn block ghost danger" onclick="cancelDraft()">Відхилити тренування</button></div>';
+  return h;
+}
+function oddFromFinish(ei,si){
+  const v=draftVerdict(ST.draft,ei,si);
+  back();oddFocus(ei,si,v?v.flags[0].field:'reps');
+}
+function finPhoto(inp){
+  const file=inp.files&&inp.files[0], d=ST.draft; if(!file||!d)return;
+  const id='w_'+d.id;
+  photoShrink(file).then(b=>photoPut(id,b)).then(function(){
+    if(ST.draft!==d)return;
+    finSet('photo',id);render();
+  }).catch(function(){toast('Не вдалось зберегти фото')});
+}
+function finPhotoDrop(){
+  const d=ST.draft; if(!d||!d.fin||!d.fin.photo)return;
+  photoDel(d.fin.photo);finSet('photo',null);render();
+}

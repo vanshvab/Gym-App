@@ -8,8 +8,8 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/stimulus.js',
-  'domain/meso.js','domain/records.js','domain/training.js','domain/food.js','domain/nutrition.js',
-  'domain/activities.js','domain/programs.js','domain/coach.js'];
+  'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/nutrition.js',
+  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
 function boot(){
   const mem={};

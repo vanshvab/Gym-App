@@ -1,0 +1,150 @@
+/* OVERHUMAN — the running workout
+   The session clock, the rest timer, and the comparison between what the plan
+   handed out at the start and what was actually trained.
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* ---------- time ----------
+   Nothing here counts. Every figure is the difference between a stored
+   timestamp and the moment it is asked for, so a backgrounded tab, a locked
+   phone and an app that was killed and reopened all read the same clock.
+   `now` is always passed in: the arithmetic can be tested without waiting.   */
+function elapsedSec(started,now){
+  if(!(started>0))return 0;
+  return Math.max(0,Math.floor((now-started)/1000));
+}
+/* 0:07 · 12:40 · 1:02:05 — an hour gets its own field instead of "62:05". */
+function fmtClock(sec){
+  sec=Math.max(0,Math.floor(sec||0));
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return h?h+':'+pad2(m)+':'+pad2(s):m+':'+pad2(s);
+}
+/* The rest timer is its end time, stored in the draft beside the sets. */
+function restStart(sec,now,ex){
+  sec=Math.max(0,Math.round(sec||0));
+  return sec?{end:now+sec*1000,total:sec,ex:ex==null?-1:ex}:null;
+}
+function restLeft(rest,now){
+  if(!rest||!(rest.end>now))return 0;
+  return Math.ceil((rest.end-now)/1000);
+}
+/* +15 / -15. Taking away more than is left ends the rest. */
+function restBump(rest,delta,now){
+  if(!restLeft(rest,now))return null;
+  const end=rest.end+delta*1000;
+  if(end<=now)return null;
+  return{end,total:Math.max(1,(rest.total||0)+delta),ex:rest.ex};
+}
+/* Minutes the session lasted: the figure typed at the finish if there is one,
+   otherwise the clock. */
+function sessionMinutes(d,now){
+  const f=d&&d.fin;
+  if(f&&typeof f.dur==='number'&&f.dur>=0)return Math.round(f.dur);
+  return Math.round(elapsedSec(d&&d.started,now)/60);
+}
+/* Where the lifter is: the first movement with a set still open. */
+function draftCursor(d){
+  const en=(d&&d.entries)||[];
+  for(let i=0;i<en.length;i++){
+    const j=en[i].sets.findIndex(s=>!s.done);
+    if(j>=0)return{ei:i,si:j,exId:en[i].exId,of:en[i].sets.length};
+  }
+  return en.length?{ei:en.length-1,si:-1,exId:en[en.length-1].exId,of:en[en.length-1].sets.length}:null;
+}
+
+/* ---------- what the plan handed out, and what was done with it ----------
+   When a day starts, the plan's side of it is copied into the draft: one row
+   per slot. Every entry remembers the slot it came from (`src`); an exercise
+   added in the gym has none. At the finish the two are compared, so the
+   question "update the program?" is asked only when something really moved,
+   and names exactly what.
+
+   Load is not in this list on purpose. The plan stores no weights: the next
+   target is worked out from the sets just logged (suggestLoad), so a heavier
+   bar today carries forward by itself whichever answer is given.            */
+const liveSets=en=>((en&&en.sets)||[]).filter(s=>!s.warm).length;
+function planSnapshot(entries){
+  return entries.map(en=>({exId:en.exId,sets:liveSets(en),rest:en.rest,note:en.note||'',ss:en.ss||null,rec:!!en.rec}));
+}
+/* Superset grouping as a pattern: 0 for a movement on its own, otherwise the
+   order in which its group first appears. Group ids differ between the plan
+   and the session, the pattern does not. */
+function ssPattern(keys){
+  const n={};keys.forEach(k=>{if(k)n[k]=(n[k]||0)+1});
+  const seen=[];
+  return keys.map(k=>{if(!k||n[k]<2)return 0;if(seen.indexOf(k)<0)seen.push(k);return seen.indexOf(k)+1});
+}
+/* One row per difference:
+     add · remove · swap · sets · rest · note · order · ss                    */
+function routineChanges(d){
+  const plan=d&&d.plan, out=[]; if(!plan||!d.entries)return out;
+  const used={};
+  d.entries.forEach((en,i)=>{
+    const p=en.src!=null?plan[en.src]:null;
+    if(!p){out.push({t:'add',exId:en.exId,sets:Math.max(1,liveSets(en)),at:i});return}
+    used[en.src]=1;
+    const n=liveSets(en);
+    if(en.exId!==p.exId)out.push({t:'swap',from:p.exId,to:en.exId,src:en.src});
+    /* A recovery session is halved by the engine for one day only; its set
+       count is not the plan's and is never written back. */
+    if(!p.rec&&n>0&&n!==p.sets)out.push({t:'sets',exId:en.exId,src:en.src,from:p.sets,to:n});
+    if((en.rest||0)!==(p.rest||0))out.push({t:'rest',exId:en.exId,src:en.src,from:p.rest||0,to:en.rest||0});
+    if((en.note||'')!==(p.note||''))out.push({t:'note',exId:en.exId,src:en.src,from:p.note||'',to:en.note||''});
+  });
+  plan.forEach((p,i)=>{if(!used[i])out.push({t:'remove',exId:p.exId,src:i})});
+  const kept=d.entries.filter(en=>en.src!=null&&plan[en.src]).map(en=>en.src);
+  if(kept.some((s,i)=>i&&s<kept[i-1]))out.push({t:'order'});
+  const was=ssPattern(d.entries.map(en=>(en.src!=null&&plan[en.src])?plan[en.src].ss:null));
+  const now=ssPattern(d.entries.map(en=>en.ss));
+  if(was.join()!==now.join())out.push({t:'ss'});
+  return out;
+}
+/* The same row in words. The UI passes it through tr(). */
+function changeText(c){
+  const nm=id=>exName(id);
+  if(c.t==='add')return'Додано вправу: '+nm(c.exId)+' — сетів: '+c.sets;
+  if(c.t==='remove')return'Прибрано вправу: '+nm(c.exId);
+  if(c.t==='swap')return'Замінено вправу: '+nm(c.from)+' → '+nm(c.to);
+  if(c.t==='sets')return nm(c.exId)+' — сетів: '+c.from+' → '+c.to;
+  if(c.t==='rest')return nm(c.exId)+' — відпочинок: '+fmtDur(c.from)+' → '+fmtDur(c.to);
+  if(c.t==='note')return nm(c.exId)+' — '+(c.to?'нотатку змінено':'нотатку прибрано');
+  if(c.t==='order')return'Змінено порядок вправ';
+  if(c.t==='ss')return'Змінено суперсети';
+  return'';
+}
+/* Write the session's shape into the plan's day, from this week on. Weeks
+   already trained keep what they had; a movement new to the plan counts zero
+   sets in them, because it was not there. Returns the number of differences
+   written. The caller saves. */
+function applyRoutineChanges(m,d){
+  const day=m&&m.days&&m.days[d.dayIdx], plan=d&&d.plan;
+  if(!day||!plan)return 0;
+  const ch=routineChanges(d); if(!ch.length)return 0;
+  const w=d.week, old=day.slots, deload=w>m.weeks;
+  const pat=ssPattern(d.entries.map(en=>en.ss));
+  day.slots=d.entries.map((en,i)=>{
+    const p=en.src!=null?plan[en.src]:null;
+    let sl=(p&&old[en.src]&&old[en.src].exId===p.exId)?old[en.src]:null;
+    const n=clamp(liveSets(en)||1,1,SLOT_MAX);
+    if(!sl){
+      const rr=repRange(exById(en.exId)), t=en.tgt||{};
+      sl={exId:en.exId,repLow:t.lo||rr[0],repHigh:t.hi||rr[1],note:'',rest:en.rest,
+        ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),dl:deload?n:Math.max(1,Math.round(n/2))};
+    } else {
+      sl.exId=en.exId;
+      if(!p.rec&&liveSets(en)>0&&n!==p.sets){
+        if(deload){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
+        else for(let j=w;j<=m.weeks&&j<=sl.ws.length;j++)sl.ws[j-1]=n;
+      }
+    }
+    sl.rest=en.rest;sl.note=en.note||'';
+    if(pat[i])sl.ss='g'+pat[i];else delete sl.ss;
+    return sl;
+  });
+  return ch.length;
+}
+/* Superset groups a day carries, ready for a new draft: a group needs two. */
+function slotGroups(slots){
+  const pat=ssPattern(slots.map(s=>s.ss||null));
+  return pat.map(g=>g?'g'+g:null);
+}

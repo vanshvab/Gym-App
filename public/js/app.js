@@ -6,8 +6,12 @@
 /* ============================================================
    router + boot
    ============================================================ */
+let SCREEN=null;                                  // the screen drawn last time
 function render(){
   const cur=NAV.length?NAV[NAV.length-1]:null;
+  const was=SCREEN, now=cur?cur.screen:null;
+  /* Leaving the logger remembers how far down it was scrolled. */
+  if(was==='log'&&now!=='log')LOGY=window.scrollY;
   const m=ST.mesos.find(x=>x.active);
   const ob=onboardStep();                       // null once the first run is over
   let title='OVERHUMAN',sub='—';
@@ -16,12 +20,13 @@ function render(){
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
     isDeload(m,w)?'Розвантаження':'Тиждень '+w+'/'+m.weeks+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
-  if(cur&&cur.screen==='log'){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
+  if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
 
   let html='';
   if(cur){
     if(cur.screen==='log')html=viewLog();
+    else if(cur.screen==='finish')html=viewFinish();
     else if(cur.screen==='ex')html=viewEx(cur.params);
     else if(cur.screen==='exList')html=viewExList();
     else if(cur.screen==='acts')html=viewActs();
@@ -44,6 +49,11 @@ function render(){
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob?'none':'';
   renderTabs();
+  /* The running workout follows the lifter to every screen but its own. */
+  renderWorkoutBar();drawRest();hydratePhotos();
+  if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
+  else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
+  SCREEN=now;saveUI();
 }
 function applyTheme(){
   const t=ST.settings.theme;
@@ -56,7 +66,7 @@ load();applyTheme();
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 document.documentElement.lang=LANGUAGE();
 if(CL().token)cloudPush();
-if(ST.draft)NAV=[{screen:'log'}];
+restoreUI();
 render();
 
 if('serviceWorker' in navigator)window.addEventListener('load',function(){

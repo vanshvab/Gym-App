@@ -78,8 +78,10 @@ function newMeso(o){
     kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
     days:o.days.filter(d=>d.slots.length).map(d=>({name:d.name,slots:d.slots.map(s=>{
       const rr=repRange(exById(s.exId)), n=clamp(Math.round(s.sets)||3,1,SLOT_MAX);
-      return{exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
+      const sl={exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
         rest:s.rest||ST.settings.rest,ws:Array(weeks).fill(n),dl:Math.max(1,Math.round(n/2))};
+      if(s.ss)sl.ss=s.ss;
+      return sl;
     })}))};
 }
 function activateMeso(m){ST.mesos.forEach(x=>x.active=false);m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);return save()}
@@ -453,16 +455,38 @@ function applyFeedback(m,sess){
   return out;
 }
 
-/* Store a finished session. Everything the UI needs back is returned. */
-function commitSession(d){
-  const m=ST.mesos.find(x=>x.id===d.mesoId);
-  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done)});
+/* Store a finished session. Everything the UI needs back is returned.
+   o.updateRoutine  write the session's shape into the plan (session.js) —
+                    only ever on the lifter's explicit answer; the default
+                    leaves the plan exactly as it was.
+   o.now            the moment of saving, for the duration.
+   What was typed at the finish (d.fin: date, duration, note, place, photo)
+   is folded into the session; what only the running workout needed — the
+   plan snapshot, the rest timer — is dropped. A set still carrying a flag
+   nobody answered keeps it (`odd`), so it is not later read as normal.      */
+function commitSession(d,o){
+  o=o||{};
+  const m=ST.mesos.find(x=>x.id===d.mesoId), now=o.now||Date.now(), f=d.fin||{};
+  const changes=m?routineChanges(d):[];
+  const routine=(o.updateRoutine&&m)?applyRoutineChanges(m,d):0;
+  const odd=draftOdd(d,true);
+  d.entries.forEach(en=>en.sets.forEach(s=>{delete s.odd}));
+  odd.forEach(x=>{d.entries[x.ei].sets[x.si].odd=x.v.flags.map(fl=>fl.code)});
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done);en.sets.forEach(s=>{delete s.ok});delete en.src});
   d.entries=d.entries.filter(en=>en.sets.length);
-  d.durationMin=Math.round((Date.now()-d.started)/60000);
-  ST.sessions.unshift(d);
+  d.durationMin=sessionMinutes(d,now);
+  if(f.date&&/^\d{4}-\d{2}-\d{2}$/.test(f.date))d.date=f.date;
+  if(f.note)d.note=f.note;
+  if(f.place)d.place=f.place;
+  if(f.photo)d.photo=f.photo;
+  d.ended=now;
+  delete d.plan;delete d.rest;delete d.fin;
+  /* Newest first, also when the date was moved back. */
+  let at=ST.sessions.findIndex(s=>s.date<=d.date); if(at<0)at=ST.sessions.length;
+  ST.sessions.splice(at,0,d);
   const report=m?applyFeedback(m,d):[];
   ST.draft=null;
-  return{report,saved:save(),meso:m||null};
+  return{report,saved:save(),meso:m||null,routine,changes};
 }
 
 /* ---------- when accumulation ends ----------
@@ -543,8 +567,10 @@ function mesoForecast(m){
 /* The same days again as a fresh block: back to week-1 sets, as RP restarts
    near MEV after a deload. */
 function repeatMeso(m){
-  const days=m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws[0],
-    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest}))}));
+  /* A movement added mid-block counts zero sets in the weeks before it came:
+     its first real count is where it starts next time. */
+  const days=m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.find(n=>n>0)||sl.ws[0],
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss}))}));
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   return newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,

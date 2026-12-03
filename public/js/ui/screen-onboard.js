@@ -78,33 +78,47 @@ function viewHow(first){
     '</div>';
 }
 
-/* ---------- library ---------- */
+/* ---------- library ----------
+   The number of days is the lifter's, not the program's. Any program can be
+   laid out over two to six days; the ones written for the chosen number are
+   listed first and shown exactly as written. */
 let LIBDAYS=0;
+function libDays(n){LIBDAYS=LIBDAYS===n?0:n;render()}
+function progPer(P){return LIBDAYS||P.per}
+function freqLabel(r){
+  const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean);
+  if(!f.length)return'';
+  const lo=Math.min.apply(null,f),hi=Math.max.apply(null,f);
+  return'кожна група '+(lo===hi?lo:lo+'–'+hi)+'× на тиждень';
+}
 function viewLib(){
-  const list=PROGRAMS.filter(p=>!LIBDAYS||p.per===LIBDAYS);
+  const n=LIBDAYS, list=PROGRAMS.slice().sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
-    '<div class="row wrap" style="margin:12px 0 16px">'+
-    [[0,'Усі']].concat([3,4,5,6].map(n=>[n,n+(n>4?' днів':' дні')])).map(([n,l])=>
-      '<button class="pill '+(LIBDAYS===n?'acc':'')+'" onclick="LIBDAYS='+n+';render()">'+l+'</button>').join('')+'</div>';
-  h+='<div class="stack">'+list.map(p=>
-    '<button class="card" style="width:100%;text-align:left" onclick="go(\'prog\',{id:\''+p.id+'\'})"><div class="spread"><div class="grow">'+
-    '<b>'+p.n+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
+    '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
+    '<p class="tiny muted" style="margin:0 2px 16px">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>';
+  h+='<div class="stack">'+list.map(p=>{
+    const per=progPer(p), r=programPlan(p.id,p.spec?PFOCUS:null,per), own=r.same;
+    return'<button class="card" style="width:100%;text-align:left" onclick="go(\'prog\',{id:\''+p.id+'\'})"><div class="spread"><div class="grow">'+
+    '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
     '<div class="row wrap tiny" style="margin-top:10px">'+
-    '<span class="pill">'+p.time+' хв</span>'+
-    '<span class="pill '+(p.weak?'warn':'ok')+'">кожна група '+p.freq+'× на тиждень</span></div></div>'+
-    '<span class="dim">›</span></div></button>').join('')+'</div>';
-  if(!list.length)h+='<p class="muted sm center" style="padding:20px">На стільки днів готової програми немає — склади свою.</p>';
+    (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
+    '<span class="pill">'+(own?p.time:sessionTime(r.perDay))+' хв</span>'+
+    '<span class="pill '+(p.weak&&own?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
+    (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div></div>'+
+    '<span class="dim">›</span></div></button>'}).join('')+'</div>';
   return h;
 }
 let PFOCUS='necktraps';
 function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
-  const focus=P.spec?PFOCUS:null, days=programDays(P.id,focus), fc=rampForecast(days), fq=programFrequency(days);
+  const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
+  const days=plan.days, fc=rampForecast(days), fq=programFrequency(days);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">'+P.n+'</h2>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">'+P.n.split(' · ')[0]+' · '+dayWord(plan.n)+'</h2>'+
     '<p class="muted sm">'+P.who+'</p>';
+  h+='<div class="sectitle" style="margin-top:16px">Днів на тиждень</div>'+dayPills(plan.n,P.per,'progDays')+rebuildNote(plan);
   if(P.spec){
     h+='<div class="sectitle" style="margin-top:16px">Що ростимо</div><div class="row wrap">'+
       Object.keys(FOCUS).map(k=>'<button class="pill '+(PFOCUS===k?'acc':'')+'" onclick="PFOCUS=\''+k+'\';render()">'+FOCUS[k].n+'</button>').join('')+'</div>';
@@ -112,7 +126,7 @@ function viewProgram(p){
       'Обʼєм на старті малий: нетренована шия дуже болить.</p>';
   }
   h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+fc.weeks+'</b><span>тижнів росту + тиждень розвантаження</span></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">'+P.why+'</p></div>';
+    '<p class="tiny muted" style="margin:10px 0 0">'+(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+'</p></div>';
 
   h+='<div class="sectitle" style="margin-top:18px">Тиждень</div>';
   days.forEach((d,i)=>{
@@ -134,12 +148,13 @@ function viewProgram(p){
      '<button class="btn block ghost" style="margin-top:8px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>';
   return h;
 }
+function progDays(n){LIBDAYS=n;render()}
 function startProgram(id){
-  const P=progById(id), m=programMeso(id,P&&P.spec?PFOCUS:null); if(!m)return;
+  const P=progById(id), m=programMeso(id,P&&P.spec?PFOCUS:null,P?progPer(P):0); if(!m)return;
   activateMeso(m);onboard().done=true;save();
   VW=null;NAV=[];TAB='train';toast('Програму розпочато');render();window.scrollTo(0,0);
 }
 function editProgram(id){
   const P=progById(id), f=P.spec?PFOCUS:null;
-  openBuilder('custom',{name:P.n.split(' · ')[0]+(f?' · '+FOCUS[f].n:''),days:programDays(id,f),kind:'library',tpl:id,focus:f});
+  openBuilder('custom',{name:P.n.split(' · ')[0]+(f?' · '+FOCUS[f].n:''),days:programDays(id,f,progPer(P)),kind:'library',tpl:id,focus:f});
 }
