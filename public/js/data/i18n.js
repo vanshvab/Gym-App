@@ -165,6 +165,8 @@ function setLang(l){
    Keys are whole phrases as they are rendered: a key must begin and end at a
    word edge, so none starts or ends with a space. */
 Object.assign(DICT,{
+  "На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:": "Today's browser time for reading links is used up. Try again in a minute, or use one of these:",
+  "Hevy малює цю сторінку в браузері, а браузер для сервера ще не налаштований (SETUP.md). Способи, що працюють:": "Hevy draws this page in a browser, and the server has no browser configured yet (SETUP.md). Ways that work:",
   "болить": "hurts",
   " поруч": " nearby",
   "Цикл": "Cycle",

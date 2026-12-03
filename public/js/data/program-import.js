@@ -99,13 +99,17 @@ async function readProgramFile(file,onProgress){
 }
 
 /* ---------- Hevy ---------- */
+/* Why the last link failed, so the sheet can say the true thing:
+   limit — the edge browser's free quota for today; parse — it rendered and
+   held nothing we could read; none — there is no browser configured. */
+let HEVY_WHY='none';
 async function readHevyAccount(key){
   const r=await api('import/hevy',{method:'POST',body:{key:String(key||'').trim()}});
   return parseHevyRoutines(r.routines,r.folders);
 }
 async function readHevyLink(url){
   const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
-  if(r.unreadable)return null;
+  if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':'none');return null}
   /* The page opened in a real browser on the edge, but its data was not in a
      shape the reader could pick apart — so the server sent the words on the
      page instead. That is exactly what a person who selected all and copied

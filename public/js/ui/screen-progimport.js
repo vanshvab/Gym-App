@@ -101,7 +101,10 @@ async function piLink(u){
    the Worker (SETUP.md). Everything it offers still works. */
 function piLinkHelp(u){
   sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
-    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr('Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Способи, що працюють:'))+'</p>'+
+    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr(
+      HEVY_WHY==='limit'?'На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:'
+      :HEVY_WHY==='parse'?'Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Способи, що працюють:'
+      :'Hevy малює цю сторінку в браузері, а браузер для сервера ще не налаштований (SETUP.md). Способи, що працюють:'))+'</p>'+
     '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
       '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
       '<button class="btn sm" onclick="window.open(\''+esc(u).replace(/'/g,'%27')+'\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+

@@ -450,9 +450,14 @@ async function renderPage(env, url) {
         rejectResourceTypes: ['image', 'media', 'font']
       })
     });
+    /* 429 is the free plan's two limits: ten minutes of browser time a day,
+       and one of these calls every ten seconds. Worth telling apart from a
+       page that rendered and could not be read — one is "wait a moment",
+       the other is "this link will never work". */
+    if (res.status === 429) return { limited: true };
     if (!res.ok) return null;
     const d = await res.json().catch(() => null);
-    return d && d.success && typeof d.result === 'string' ? d.result : null;
+    return d && d.success && typeof d.result === 'string' ? { html: d.result } : null;
   } catch (e) { return null; }
 }
 async function hevyLink(body, env) {
@@ -467,16 +472,17 @@ async function hevyLink(body, env) {
   } catch (e) {}
   if (found.length) return json({ folders: [], routines: found });
   /* 2. the same page in a real browser */
-  const rendered = await renderPage(env, target);
-  if (rendered) {
-    found = hevyRoutinesIn(rendered);
+  const r = await renderPage(env, target);
+  if (r && r.limited) return json({ unreadable: true, limited: true });
+  if (r && r.html) {
+    found = hevyRoutinesIn(r.html);
     if (found.length) return json({ folders: [], routines: found, rendered: true });
     /* 3. and if its data has moved somewhere this cannot see, the words on
        the page — which is what the person would have copied by hand. */
-    const text = htmlText(rendered);
+    const text = htmlText(r.html);
     if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true });
   }
-  return json({ unreadable: true });
+  return json({ unreadable: true, rendered: !!(r && r.html) });
 }
 
 async function api(req, env, url) {
