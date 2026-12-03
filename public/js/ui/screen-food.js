@@ -26,14 +26,10 @@ function viewFood(){
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
 
-  h+=phaseCard(ck);
-
-  if(checkInDue()&&ck)
-    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
-       '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
-       '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
-       '<span class="pill acc">Відкрити</span></div></button>';
-
+  /* The day's own numbers first. The phase card is reference — the rate
+     band, the week of the phase, why the targets are what they are — and it
+     was standing between the reader and the one thing they opened the screen
+     for, which is how much is left today. */
   h+=dayCard(t,g);
   h+=dayJudgeNote(d,t);
 
@@ -41,6 +37,13 @@ function viewFood(){
      '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
      '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
 
+  if(checkInDue()&&ck)
+    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
+       '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
+       '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
+       '<span class="pill acc">Відкрити</span></div></button>';
+
+  h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
   h+=weeklyGrid();
@@ -66,15 +69,24 @@ function phaseCard(ck){
     :(wk?'<span class="pill">Тиждень '+fnum(wk)+(ph.weeks?' з '+fnum(ph.weeks):'')+'</span>':'<span class="pill">початок не задано</span>');
   /* Until the first check-in is accepted the targets on this screen are not
      the model's: either the ones the app starts with, or typed in by hand. */
-  const dflt=blank().food.goals, g=ST.food.goals, typical=['kcal','p','c','f'].every(k=>+g[k]===dflt[k]);
+  /* The goals no longer start at an invented 3000, so zero means "nothing
+     measured yet" rather than "the defaults". Saying "the targets are
+     typical for now" over a row of zeros was describing a state that no
+     longer exists. */
+  const g=ST.food.goals, unset=!(+g.kcal>0);
   const origin=ST.food.plan?'':(ck?'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'
-    :(typical?'Цілі поки типові, не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
+    :(unset?'Цілі ще не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
       ' Модель почне рахувати, коли буде тиждень записаної їжі й два тижні зважувань.');
+  /* The title and the pill used to share one row, and a long pill squeezed
+     "Маса · Рекомендований" into two lines broken after the separator. They
+     wrap now, and the rate detail sits under both. */
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
-    '<div class="spread"><div class="grow"><div class="tiny dim">Фаза</div>'+
-    '<b class="sm">'+DIET_KIND_N[ph.kind]+(ph.kind==='maintain'?'':' · '+esc(pre.n))+'</b>'+
-    '<div class="tiny muted num" style="margin-top:3px">'+ratePct(ph.kind,pre)+'</div>'+
-    (w?'<div class="tiny muted num">'+rateKg(ph.kind,pre,w)+'</div>':'')+'</div>'+when+'</div>'+
+    '<div class="tiny dim">Фаза</div>'+
+    '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
+      '<b class="sm" style="font-size:15px">'+DIET_KIND_N[ph.kind]+(ph.kind==='maintain'?'':' · '+esc(pre.n))+'</b>'+
+      when+'</div>'+
+    '<div class="tiny muted num" style="margin-top:6px">'+ratePct(ph.kind,pre)+
+      (w?' · '+rateKg(ph.kind,pre,w):'')+'</div>'+
     (origin?'<div class="tiny dim" style="margin-top:10px">'+origin+'</div>':'')+
     '</button>';
 }
@@ -152,6 +164,16 @@ function phaseSave(){
 
 function dayCard(t,g){
   g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
+  /* No target yet is a state of its own. Printing "0 of 0 kcal" next to three
+     empty bars reads as something that failed to load, when what is true is
+     that the engine has not measured enough to set one — the goals no longer
+     start at an invented 3000. */
+  if(!(g.kcal>0))
+    return'<div class="card" style="margin-top:14px">'+
+      '<div class="readout"><b class="num">'+t.kcal+'</b><span>ккал сьогодні</span></div>'+
+      '<p class="tiny muted" style="margin:10px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги, і числа зʼявляться, коли даних стане досить. Записуй їжу — це і є ті дані.</p>'+
+      (t.p||t.c||t.f?'<div class="tiny dim" style="margin-top:8px">Б '+t.p+' · В '+t.c+' · Ж '+t.f+' г</div>':'')+
+      '</div>';
   const left=g.kcal-t.kcal, pct=Math.min(100,t.kcal/(g.kcal||1)*100);
   let h='<div class="card" style="margin-top:14px"><div class="spread">'+
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
