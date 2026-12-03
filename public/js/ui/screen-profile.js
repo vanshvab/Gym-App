@@ -144,7 +144,10 @@ function exportData(){
 }
 function importSheet(){
   sheet('<h3>Імпорт</h3><p class="muted sm">Вибери файл резервної копії. Поточні дані буде замінено.</p>'+
-    '<input type="file" accept="application/json" id="imf" style="margin-top:12px" onchange="doImport(this)">');
+    '<input type="file" accept="application/json" id="imf" '+
+      'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="doImport(this)">'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="var i=$(\'#imf\');if(i)i.click()">Обрати файл</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
 }
 function doImport(inp){
   const f=inp.files[0];if(!f)return;

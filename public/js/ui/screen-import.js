@@ -47,7 +47,13 @@ function importFilesSheet(){
   sheet('<h3>Імпорт з інших застосунків</h3>'+
     '<p class="muted sm">Вибери один файл або кілька одразу — тренування, вага, заміри, їжа, з будь-яких застосунків і за будь-які роки. '+
     'Спершу покажу, що в них знайшов і де джерела перетинаються. Нічого не запишеться, доки не погодишся.</p>'+
-    '<input type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/plain" id="imp_f" style="margin-top:14px" onchange="importPicked(this)">'+
+    /* The browser's own file control is a small grey box labelled in English
+       that does not look like a button. On a phone it reads as nothing at
+       all. It stays, because it is the only thing that can open the picker,
+       but it is hidden behind a real one. */
+    '<input type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/plain" id="imp_f" '+
+      'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
     '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
     'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю сам.</p>'+
@@ -58,6 +64,9 @@ function importFilesSheet(){
     ((ST.imports||[]).length?'<button class="btn block ghost sm" style="margin-top:14px" onclick="coverageSheet()">Що вже імпортовано</button>':'')+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
 }
+/* Opening the picker from our own button. */
+function importPick(){const i=$('#imp_f'); if(i)i.click()}
+
 function importForget(i){
   const m=(ST.importMaps||[])[i]; if(!m)return;
   forgetMapping(m.sig); importFilesSheet();
