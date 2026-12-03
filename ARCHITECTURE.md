@@ -92,6 +92,7 @@ grep -rE "document\.|\\\$\(|render\(\)|sheet\(|toast\(" public/js/core public/js
 | `domain/food.js` | Оцінка повноти дня їжі (`judgeDays`, `dayCounted`) |
 | `data/import.js` | Реєстр адаптерів, маршрутизатор, запис із відкатом |
 | `data/hevy.js` | Запис тренувань, зіставлення назв вправ, журнал імпортів і скасування |
+| `data/import-ai.js` | Єдиний шов до ШІ. Вимкнений |
 | `ui/screen-import.js` | Листи: вибір, зіставлення стовпців, підтвердження, підсумок, покриття |
 
 **Адаптер** — це `{id, app, kind, level, sniff(head, rows), read(table), run(text, batch)}`.

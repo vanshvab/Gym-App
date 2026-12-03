@@ -13,7 +13,7 @@ const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog
  'domain/exercise-search.js','domain/exercise-detail.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js',
- 'domain/import-formats.js','domain/imports.js','data/import.js','data/hevy.js'];
+ 'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 let SENT=[],REPLY=null;
 function boot(){
@@ -572,6 +572,30 @@ t('coverage shows the stretches and the gaps between sources',()=>{
   const food=A.importCoverage().kinds.find(k=>k.kind==='food');
   is(food.rows.map(r=>[r.src,r.from,r.to,r.n]),[['MacroFactor','2025-01-01','2025-01-10',10],['Yazio','2025-03-01','2025-03-02',2],['OVERHUMAN','2025-03-10','2025-03-10',1]]);
   is(food.gaps[0],{from:'2025-01-11',to:'2025-02-28',days:49},'the hole between the two apps: ');
+});
+
+/* ---------- the assistant's seam ---------- */
+t('the AI seam is off, and when it is on only column names and bare numbers would leave',async()=>{
+  const A=boot(); SENT=[]; REPLY={cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name',kg:'Not A Column',bogus:'Date'},app:'Some App',why:'бо так'};
+  const cols=['Date','Time','Food Name','Calories (kcal)','Notes'];
+  const rows=[['2026-03-15','10:00 AM','Banana, Fresh','88',''],['2026-03-15','8:24 PM','Grandma\'s soup','310','felt sick today'],
+              ['1 Dec 2026, 18:30','20:15','4korn','342','x'],['2026-03-16','','secret fourth row','1','']];
+  is(await A.aiSuggestMapping(cols,rows),null,'shipped off: null, and the mapper stands alone — ');
+  is(SENT.length,0,'nothing was sent anywhere: ');
+  const p=A.aiImportPayload(cols,rows);
+  is(p.columns,cols);
+  is(p.samples.length,3,'three rows at most: ');
+  is(p.samples[0],['2026-03-15','10:00 AM','‹text 13›','88','']);
+  is(p.samples[1],['2026-03-15','8:24 PM','‹text 14›','310','‹text 15›'],'a food name and a note are replaced by their length: ');
+  is(p.samples[2],['1 Dec 2026, 18:30','20:15','‹text 5›','342','‹text 1›'],'even one that begins with a digit: ');
+  ok(JSON.stringify(p).indexOf('Banana')<0&&JSON.stringify(p).indexOf('soup')<0&&JSON.stringify(p).indexOf('sick')<0);
+  /* switched on, the reply is somebody else's text: only what fits is kept */
+  A.AI_IMPORT.on=true;
+  const s=await A.aiSuggestMapping(cols,rows);
+  is(SENT.length,1); is(SENT[0].path,'import/suggest'); is(SENT[0].body,p,'exactly the redacted payload is what goes: ');
+  is(s,{cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name'},app:'Some App',why:'бо так'},'unknown fields and columns that are not in the file are dropped: ');
+  REPLY={off:true}; is(await A.aiSuggestMapping(cols,rows),null,'a Worker with no key answers off: ');
+  A.AI_IMPORT.on=false;
 });
 
 Promise.all(LATER).then(()=>{

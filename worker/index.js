@@ -190,6 +190,80 @@ async function areFriends(env, a, b) {
 }
 
 /* ---------- router ---------- */
+/* ---------- the import assistant ----------
+   One question for one model: "which column of this file is which?" Off until
+   AI_IMPORT_KEY (a secret) and AI_IMPORT_MODEL (a var) are both set; without
+   them the route answers {off:true} and the app's own mapper stands alone.
+
+   What it accepts is column names and at most three rows of cells that are a
+   number, a date or a time. The browser already replaces every other cell —
+   a food name, a note — with a mark of its length (public/js/data/import-ai.js).
+   The same pattern is enforced again here: a request with any cell that does
+   not fit is refused, not trimmed, so a client that forgot to redact gets an
+   error instead of sending somebody's food diary to a third party.
+
+   The upstream is fixed in this file. Nothing in the request chooses where it
+   goes (SECURITY.md: a proxy, never a relay). */
+const AI_UPSTREAM = 'https://api.anthropic.com/v1/messages';
+const AI_CELL = /^(?:[\d\s.,:\/\-+%TZ]*(?:[ap]m)?|\d{1,2} [a-z]{3,9} \d{4}(?:, \d{1,2}:\d{2})?|‹text \d{1,6}›)$/i;
+const AI_FIELDS = ['date','time','kg','fat','kcal','p','c','f','name','meal','g','qty',
+  'ex','w','reps','title','rpe','type','note','ss','end',
+  'neck','shoulder','chest','bicepL','bicepR','forearmL','forearmR','abdomen','waist','hips',
+  'thighL','thighR','calfL','calfR'];
+const AI_PER_HOUR = 30;
+
+async function importSuggest(env, me, body) {
+  if (!env.AI_IMPORT_KEY || !env.AI_IMPORT_MODEL) return json({ off: true });
+  const cols = Array.isArray(body.columns) ? body.columns : null;
+  const rows = Array.isArray(body.samples) ? body.samples : [];
+  const okCol = c => typeof c === 'string' && c.length <= 60;
+  const okCell = c => typeof c === 'string' && c.length <= 24 && AI_CELL.test(c);
+  if (!cols || !cols.length || cols.length > 80 || rows.length > 3 || !cols.every(okCol) ||
+      !rows.every(r => Array.isArray(r) && r.length <= 80 && r.every(okCell)))
+    return bad('Запит не схожий на перелік стовпців');
+
+  /* a stolen session must not be able to burn the key's budget */
+  const recent = await env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM ai_calls WHERE user_id = ?1 AND created_at > ?2'
+  ).bind(me.id, now() - 3600 * 1000).first();
+  if (recent && recent.n >= AI_PER_HOUR) return bad('Забагато запитів до помічника. Спробуй за годину', 429);
+  await env.DB.prepare('INSERT INTO ai_calls (id, user_id, kind, created_at) VALUES (?1,?2,?3,?4)')
+    .bind(uid(), me.id, 'import', now()).run();
+
+  const prompt =
+    'A CSV export from a fitness or nutrition app. Decide which column holds which field.\n' +
+    'Fields: ' + AI_FIELDS.join(', ') + '.\n' +
+    'date = day or start of a workout; kg = body weight; fat = body fat percent; kcal, p, c, f = energy and macros eaten; ' +
+    'name = food name; meal = meal name; g = amount eaten in grams; qty = serving multiplier; ex = exercise name; ' +
+    'w = load lifted; reps; title = workout name; the rest are tape measurements in cm.\n' +
+    'Cells shown as ‹text N› are text that was withheld. Map only columns you are confident about.\n' +
+    'Columns: ' + JSON.stringify(cols) + '\nSample rows: ' + JSON.stringify(rows) + '\n' +
+    'Answer with JSON only: {"app": the app this export is from or null, "cols": {field: exact column name}, ' +
+    '"why": one or two sentences in Ukrainian for the person who will confirm the mapping}';
+  let text = '';
+  try {
+    const res = await fetch(AI_UPSTREAM, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.AI_IMPORT_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: env.AI_IMPORT_MODEL, max_tokens: 600, messages: [{ role: 'user', content: prompt }] }),
+    });
+    if (!res.ok) return json({ off: true });
+    const data = await res.json();
+    text = ((data.content || []).find(x => x.type === 'text') || {}).text || '';
+  } catch (e) { return json({ off: true }); }
+
+  /* the reply is somebody else's text: only what fits the shape goes back */
+  let out = null;
+  try { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}
+  if (!out || typeof out.cols !== 'object' || !out.cols) return json({ off: true });
+  const clean = {};
+  for (const k of Object.keys(out.cols))
+    if (AI_FIELDS.includes(k) && cols.includes(out.cols[k])) clean[k] = out.cols[k];
+  return json({ cols: clean,
+    app: typeof out.app === 'string' ? out.app.slice(0, 40) : '',
+    why: typeof out.why === 'string' ? out.why.slice(0, 400) : '' });
+}
+
 async function api(req, env, url) {
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
@@ -228,6 +302,8 @@ async function api(req, env, url) {
   if (!me) return bad('Потрібен вхід', 401);
 
   if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
+
+  if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
 
   if (p === 'me' && method === 'POST') {
     const name = (body.name || '').trim().slice(0, 40) || null;
