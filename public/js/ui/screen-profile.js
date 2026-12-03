@@ -116,13 +116,16 @@ function profileSheet(){
     '<label class="field"><span>Імʼя</span><input type="text" id="p_n" value="'+esc(p.name)+'"></label>'+
     '<label class="field" style="margin-top:10px"><span>Вуглеводи по днях тренувань</span><select id="p_cc">'+
     [['on','Переносити'],['off','Однаково щодня']].map(function(o){return '<option value="'+o[0]+'"'+((ST.settings.cycleCarbs===false?'off':'on')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-    '<label class="field" style="margin-top:10px"><span>Відпочинок за замовчуванням, сек</span>'+
-    '<input type="number" id="p_r" value="'+ST.settings.rest+'"></label>'+
+    /* Was a number box labelled "seconds", which asked a person to do
+       arithmetic to answer a question they think about in minutes. */
+    '<div class="sectitle" style="margin:16px 0 4px">Відпочинок за замовчуванням</div>'+
+    wheelHTML('p_rest',REST_STEPS,ST.settings.rest||150,'Відпочинок за замовчуванням')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
+  wheelInit('p_rest');
 }
 function saveProfile(){
   ST.profile.name=$('#p_n').value.trim();
-  ST.settings.rest=+$('#p_r').value||150;
+  ST.settings.rest=wheelVal('p_rest')||150;
   ST.settings.cycleCarbs=$('#p_cc').value==='on';
   save();closeSheet();render();
 }

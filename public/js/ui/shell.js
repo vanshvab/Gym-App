@@ -126,3 +126,74 @@ function confirmSheet(title,body,okLabel,fn){
     '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">Скасувати</button>'+
     '<button class="btn danger grow" onclick="var f=window.__ok;closeSheet();f()">'+esc(okLabel)+'</button></div>');
 }
+
+/* ---------- a wheel of values ----------
+   "Default rest, seconds: 150" asked a person to do arithmetic to answer a
+   question they think about in minutes. This is the control a phone uses for
+   a duration: a column that scrolls, with the value in the middle selected.
+
+   Deliberately a native scroller with CSS snap points rather than a gesture
+   handler of its own — it then works with a thumb, a trackpad, a mouse wheel
+   and the keyboard, and it scrolls at the speed the platform scrolls at,
+   which no hand-written version ever quite matches. */
+const REST_STEPS=(()=>{const a=[];for(let s=15;s<=600;s+=15)a.push(s);return a})();
+/* "2 хв 45 с", and seconds alone under a minute. Not 2:45 — the thing being
+   chosen is a length of time, not a clock reading.
+
+   The language is read here rather than left to the dictionary, the same way
+   fmtDur() and fmtD() do it. A label assembled from " хв" and " с" would need
+   those two as dictionary keys, and " с" is one letter: it would match inside
+   words all over the app. Built this way the English label contains no
+   Cyrillic to translate in the first place. */
+function restLabel(sec){
+  const en=(typeof LANGUAGE==='function'&&LANGUAGE()==='en');
+  const m=Math.floor(sec/60), s=sec%60;
+  const S=en?' s':' с', M=en?' min':' хв';
+  if(!m)return s+S;
+  return m+M+(s?' '+s+S:'');
+}
+/* `id` names the wheel; `onpick` is called with the value whenever it lands. */
+function wheelHTML(id,values,cur,label,onpick){
+  const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
+  return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
+    (onpick?' data-onpick="'+esc(onpick)+'"':'')+' role="listbox" aria-label="'+esc(label||'')+'"'+
+    ' onscroll="wheelScrolled(\''+id+'\')">'+
+    '<div class="wpad"></div>'+
+    values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
+      ' onclick="wheelGo(\''+id+'\','+v+')">'+esc(restLabel(v))+'</button>').join('')+
+    '<div class="wpad"></div></div></div>';
+}
+/* Put the current value under the band once the sheet is in the document.
+   Without this the wheel opens at the top and the chosen value is off-screen,
+   which reads as the control having forgotten it. */
+function wheelInit(id){
+  const w=$('#'+id); if(!w)return;
+  const b=w.querySelector('button[aria-selected="true"]')||w.querySelector('button');
+  if(b)w.scrollTop=b.offsetTop-w.offsetTop-70;
+}
+function wheelGo(id,v){
+  const w=$('#'+id); if(!w)return;
+  const b=w.querySelector('button[data-v="'+v+'"]'); if(!b)return;
+  w.scrollTo({top:b.offsetTop-w.offsetTop-70,behavior:'smooth'});
+}
+/* Which option is under the band. Debounced, because a scroll fires this
+   dozens of times a second and the callback may redraw. */
+let WHEELT=null;
+function wheelScrolled(id){
+  const w=$('#'+id); if(!w)return;
+  const mid=w.scrollTop+90;                       // the band sits 70px down, 40px tall
+  let best=null,bd=1e9;
+  w.querySelectorAll('button').forEach(b=>{
+    const c=b.offsetTop-w.offsetTop+b.offsetHeight/2, d=Math.abs(c-mid);
+    if(d<bd){bd=d;best=b}
+  });
+  if(!best)return;
+  w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b===best));
+  const v=+best.dataset.v;
+  if(+w.dataset.val===v)return;
+  w.dataset.val=v;
+  clearTimeout(WHEELT);
+  const fn=w.dataset.onpick;
+  if(fn)WHEELT=setTimeout(()=>{try{new Function('v',fn)(v)}catch(e){}},140);
+}
+const wheelVal=id=>{const w=$('#'+id);return w?+w.dataset.val:null};

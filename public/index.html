@@ -284,6 +284,23 @@ nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;botto
    page would otherwise start scrolling as soon as the finger moved. */
 .grabwrap{padding:4px 0 12px;margin:-4px 0 4px;touch-action:none;cursor:grab}
 .grab{width:38px;height:4px;border-radius:999px;background:var(--line);margin:0 auto}
+/* A wheel of values, the way a phone asks for a duration. Typing 150 into a
+   box labelled "seconds" makes a person do arithmetic to answer a question
+   they think about in minutes. This is a native scroller with snap points —
+   no library, and it works with a thumb, a mouse wheel and a keyboard. */
+.wheel{position:relative;height:180px;overflow-y:auto;scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);
+  -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel .wpad{height:70px}
+.wheel button{display:block;width:100%;height:40px;line-height:40px;scroll-snap-align:center;
+  font-size:17px;color:var(--dim);transition:color .12s,font-weight .12s}
+.wheel button[aria-selected="true"]{color:var(--fg);font-weight:600;font-size:21px}
+/* The band the selected value sits in, so the centre is obvious at rest. */
+.wheelbox{position:relative}
+.wheelbox::before{content:"";position:absolute;left:0;right:0;top:70px;height:40px;
+  border-radius:12px;background:var(--tile-2);pointer-events:none}
 .sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .sheet.dragging{transition:none}
 .scrim{transition:background .22s linear}

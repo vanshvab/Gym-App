@@ -448,8 +448,11 @@ function editNote(ei){
 function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet();render()}
 function editRest(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>Відпочинок</h3><div class="row wrap">'+
-    [60,90,120,150,180,210,240,300].map(v=>'<button class="btn sm" onclick="setRest('+ei+','+v+')">'+fmtDur(v)+'</button>').join('')+'</div>');
+  const cur=en.rest||ST.settings.rest||150;
+  sheet('<h3>Відпочинок</h3>'+
+    wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
+    '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\'))">Готово</button>');
+  wheelInit('w_rest');
 }
 function setRest(ei,v){ST.draft.entries[ei].rest=v;save();closeSheet();render()}
 function cancelDraft(){

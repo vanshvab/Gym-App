@@ -42,11 +42,44 @@ const SCREENS=[
   ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
+/* Sheets are drawn over a screen and are easy to forget. Each one added here
+   has caught something: the profile sheet was showing "REST ЗА
+   ЗАМОВЧУВАННЯМ", a dictionary key matching the first word of a heading and
+   leaving the rest of it in Ukrainian. */
+/* Every sheet the app can draw with no arguments. Sheets are drawn over a
+   screen and are the easiest thing to forget, which is why this list is now
+   derived from what exists rather than kept by hand: three of the four
+   entries it used to hold were names that no longer existed —
+   `checkinSheet` for `checkInSheet`, and two that were renamed when the
+   import was rebuilt — so they had been reporting SKIP, and a skipped check
+   is a check that is not running.
+
+   A sheet that needs state to open is still listed. It is counted as a skip
+   with its reason printed, so the gap is visible rather than silent. */
 const SHEETS=[
-  ['import',   'importFilesSheet'],
-  ['check-in', 'checkinSheet'],
-  ['hevy',     'importHevySheet'],
-  ['measures', 'importMeasureSheet']
+  ['account',        'editAccount'],
+  ['activity',       'actSheet'],
+  ['add food',       'addFoodSheet'],
+  ['sign in',        'authSheet'],
+  ['check-in',       'checkInSheet'],
+  ['enter code',     'codeSheet'],
+  ['coverage',       'coverageSheet'],
+  ['goals',          'goalsSheet'],
+  ['import files',   'importFilesSheet'],
+  ['import',         'importSheet'],
+  ['new exercise',   'newExSheet'],
+  ['new food',       'newFoodSheet'],
+  ['odd data',       'oddSheet'],
+  ['partial days',   'partialDaysSheet'],
+  ['phase',          'phaseSheet'],
+  ['portion',        'portionSheet'],
+  ['profile',        'profileSheet'],
+  ['quick add',      'quickAddSheet'],
+  ['scan',           'scanSheet'],
+  ['superset',       'ssSheet'],
+  ['stimulus',       'stimSheet'],
+  ['undo import',    'undoImportSheet'],
+  ['discard draft',  'mbDiscardSheet']
 ];
 
 const CYR=/[Ѐ-ӿ]/;
@@ -126,16 +159,25 @@ const CYR=/[Ѐ-ӿ]/;
       report('screen: '+name, await strings());
     }catch(e){ fail++; console.log('FAIL screen: '+name+' — would not draw: '+String(e).slice(0,90)) }
   }
+  let skipped=[];
   for(const [name,fn] of SHEETS){
+    const there=await p.evaluate(f=>{try{return typeof eval(f)==='function'}catch(e){return false}},fn);
+    if(!there){
+      /* A name that is not a function at all is a stale entry in this list,
+         and that is a failure of the list, not a sheet that cannot be drawn. */
+      fail++;console.log('FAIL sheet: '+name+' — no function called '+fn+' exists');
+      continue;
+    }
     try{
-      const there=await p.evaluate(f=>typeof window[f]==='function'||typeof eval(f)==='function',fn);
-      if(!there){console.log('SKIP sheet: '+name+' (not in this build)');continue}
       await p.evaluate(f=>{TAB='me';NAV=[];render();eval(f+'()')},fn);
       await p.waitForTimeout(320);
+      const open=await p.evaluate(()=>!!document.querySelector('#scrim'));
+      if(!open){skipped.push(name+' (needs state to open)');continue}
       report('sheet: '+name, await strings());
       await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet()});
-    }catch(e){ console.log('SKIP sheet: '+name+' — '+String(e).slice(0,70)) }
+    }catch(e){ skipped.push(name+' — '+String(e).slice(0,60)) }
   }
+  if(skipped.length)console.log('\nSheets not drawn (each is a gap in this check):\n  '+skipped.join('\n  '));
 
   if(crashes.length){fail++;console.log('FAIL the English build threw: '+crashes[0])}
   else{pass++;console.log('PASS nothing threw while drawing in English')}
