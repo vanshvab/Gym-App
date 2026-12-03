@@ -102,7 +102,12 @@ body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-ui);
      selection rules kill the long-press magnifier and the Copy / Look Up /
      Share bubble that lands on top of whatever was being read. */
   touch-action:manipulation;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  /* Nothing scrolls sideways. This is the backstop, not the fix: whatever is
+     too wide is still too wide, and test/fit checks for that. It is clip and
+     not hidden because hidden would make the body a scroll container and
+     break every position:sticky header in the app. */
+  overflow-x:clip}
 /* …except where there is something to edit. Selection has to come back by
    name, because a field inside an unselectable page cannot be corrected
    mid-word: the cursor will not move and the magnifier never appears. */
@@ -507,7 +512,19 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
    away from everyone for good — not a trade worth making. */
 input,select,textarea{font-size:16px}
 input[type=text],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
-  width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line)}
+  width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line);
+  /* A form control carries an intrinsic minimum width of its own, and inside
+     a flex or grid child that minimum wins over width:100%. The field then
+     sticks out of its column and the page scrolls sideways. */
+  min-width:0}
+/* The date field, specifically. Safari lays the native widget out at the
+   width of the formatted date and will not take width:100% below it — on an
+   iPhone, "3 Dec 2026" made the Start field about 45px wider than its half of
+   the row, which pushed the whole phase sheet off the right of the screen and
+   let the page be swiped sideways. Dropping the native appearance makes it a
+   text box that obeys its column; tapping it still opens the picker. */
+input[type=date],input[type=datetime-local],input[type=time],input[type=month]{
+  -webkit-appearance:none;appearance:none}
 input[type=number]{font-variant-numeric:tabular-nums}
 /* A compact number box, for the rows where several sit side by side with
    their labels. The builder was using full-size fields — 58px wide, 11px of

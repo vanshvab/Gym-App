@@ -68,7 +68,10 @@ function ratePct(kind,pre){
 }
 function rateKg(kind,pre,w){
   const sign=dietSign(kind); if(!w)return'';
-  return sign?sgn(sign*pre.lo/100*w,2)+'…'+sgn(sign*pre.hi/100*w,2)+' кг/тиждень'
+  /* One sign in front and an en dash between the ends, the way a range is
+     written — the line under it already says "0.5–0.75%", and the two were
+     reading as different kinds of number on the same card. */
+  return sign?sgn(sign*pre.lo/100*w,2)+'–'+fnum(Math.abs(sign*pre.hi/100*w),2).toFixed(2)+' кг/тиждень'
     :'±'+fnum(DIET.MAINT_BAND/100*w,2).toFixed(2)+' кг/тиждень';
 }
 function phaseCard(ck){
