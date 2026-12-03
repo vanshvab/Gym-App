@@ -47,7 +47,12 @@ async function authRequest(){
       '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Відкрий його, натисни «Показати код» — '+
       'відкриється сторінка з шістьма цифрами. Введи їх тут.</p>'+
       '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+
-      '<input type="number" id="au_code" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" '+
+      /* type=text, not number: a number input refuses iOS one-time-code autofill
+         and eats a leading zero. maxlength and the oninput filter keep it to six
+         digits, and a full code submits itself — one less tap at the gym. */
+      '<input type="text" id="au_code" inputmode="numeric" pattern="[0-9]*" maxlength="6" '+
+      'autocomplete="one-time-code" placeholder="000000" '+
+      'oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)authVerify()" '+
       'style="font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums"></label>'+
       '<button class="btn block primary" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
       '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
@@ -351,3 +356,32 @@ function accountCard(){
     '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Надіслано\');render()})">Надіслати у стрічку</button>'+
     '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';
 }
+
+/* ---------- sign-in handed over from the /login page ----------
+   That page signs in with a POST and sets an HttpOnly cookie. The app cannot
+   read that cookie — it carries its own bearer token — so the Worker also puts
+   the token in the hash. Consume it once, strip it from the URL immediately so
+   it does not sit in history, and fetch the account it belongs to. */
+async function authFromHash(){
+  const m=/^#t=([a-f0-9]{16,})$/.exec(location.hash||'');
+  if(!m)return false;
+  const token=m[1];
+  history.replaceState(null,'',location.pathname+location.search);
+  CL().token=token;save();
+  try{
+    const r=await api('me');
+    CL().user=r.user; if(r.email)CL().email=r.email;
+    save();
+    return true;
+  }catch(err){
+    CL().token=null;CL().user=null;save();
+    return false;
+  }
+}
+document.addEventListener('DOMContentLoaded',function(){
+  if(!/^#t=/.test(location.hash||''))return;
+  authFromHash().then(function(ok){
+    if(typeof render==='function')render();
+    if(ok&&typeof toast==='function')toast('Ти увійшов');
+  });
+});

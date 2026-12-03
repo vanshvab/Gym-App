@@ -64,11 +64,19 @@ async function sendLoginEmail(env, email, code, token, origin) {
 <tr><td style="color:#9FC4FF;font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding-top:8px">Built, not born</td></tr>
 <tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">Запит на вхід</td></tr>
 <tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">
-Натисни кнопку — відкриється сторінка з кодом доступу. Сам лист нікого не впускає.
+Твій код доступу. Введи його у застосунку:
 </td></tr>
-<tr><td style="padding-top:24px">
+<tr><td style="padding-top:18px">
+<div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
+padding:18px 28px;color:#F2F6FB;font-size:38px;font-weight:800;letter-spacing:.22em;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(code)}</div>
+</td></tr>
+<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:26px">
+Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком:
+</td></tr>
+<tr><td style="padding-top:14px">
 <a href="${url}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
-padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px">Показати код</a>
+padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px">Увійти без коду</a>
 </td></tr>
 <tr><td style="color:#515C6B;font-size:12px;line-height:1.6;padding-top:24px">
 Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.
@@ -498,9 +506,13 @@ export default {
       if (r.error) return loginPage(null, null, r.error);
       const u = await userForEmail(env, row.email);
       const token = await createSession(env, u.id);
+      // The cookie is HttpOnly, so the app's own fetch layer cannot read it —
+      // it authenticates with a bearer token it holds itself. Without handing
+      // the token over here, signing in on this page left the app still signed
+      // out and the button looked broken. The app strips the hash on arrival.
       return new Response(null, {
         status: 303,
-        headers: { location: '/#signed-in', 'set-cookie': `oh_token=${token}; Path=/; Max-Age=${SESSION_TTL / 1000}; HttpOnly; Secure; SameSite=Lax` },
+        headers: { location: '/#t=' + token, 'set-cookie': `oh_token=${token}; Path=/; Max-Age=${SESSION_TTL / 1000}; HttpOnly; Secure; SameSite=Lax` },
       });
     }
 
