@@ -101,7 +101,7 @@ function mbDerivedHtml(){
   const fc=rampForecast(MB.days);
   return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень. Риски: MEV · MAV · MRV. Старт має лежати між першими двома.</p>'+
-    fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>';
+    '<div class="vgrid">'+fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div></div>';
 }
 function mbDerived(){
   const d=$('#mb_derived');
@@ -292,24 +292,37 @@ function forecastCard(fc,weeks,rp){
    hard end, past MRV) in warm neutral tints, and a single thin bar in the
    text colour carries the amount. Only going past MRV recolours the bar,
    because that is the one state worth a colour of its own. */
+/* Weekly volume per muscle as rings, the way Apple's Activity rings read:
+   one glance, the ring is how full the week is. A full ring is MRV, the most
+   that can be recovered from; two notches mark MEV (where growth starts) and
+   MAV (where the top end begins). The ring takes the colour of where the
+   week sits and the word under the name says it outright, so nothing needs a
+   legend to decode. The old bullet bars — three pale bands, a black stub and
+   a red tick per row — were a chart that needed reading lessons. */
+const VSTAT={none:['var(--fg-3)','немає сетів'],below:['var(--fg-2)','нижче MEV'],prod:['var(--hi)','зона росту'],
+  over:['var(--warn)','верхній край'],above:['var(--bad)','понад MRV']};
 function volBar(k,n,ind){
-  const L=lm(k),st=volStatus(k,n),mx=L.mrv*1.25;
-  const pc=x=>Math.max(0,Math.min(100,x/mx*100));
-  const band=(a,b,c)=>'<span class="vz" style="left:'+pc(a)+'%;right:'+(100-pc(b))+'%;background:'+c+'"></span>';
-  return'<div class="vbar" style="padding:5px 0"><span class="sm">'+mn(k)+(L.prov?' *':'')+'</span>'+
-    '<span class="vtrack'+(n?'':' zero')+'" title="MEV '+L.mev+' · MAV '+L.mav+' · MRV '+L.mrv+'">'+
-    band(L.mev,L.mav,'var(--zone-1)')+band(L.mav,L.mrv,'var(--zone-2)')+band(L.mrv,mx,'var(--zone-3)')+
-    '<span class="vfill'+(st==='above'?' over':'')+'" style="width:'+pc(n)+'%"></span>'+
-    '<span class="vmark" style="left:'+pc(L.mrv)+'%"></span></span>'+
-    '<span class="num sm" style="text-align:right">'+n+(ind?'<span class="dim"> +'+ind+'</span>':'')+'</span></div>';
+  n=Math.round((+n||0)*10)/10;
+  const L=lm(k),st=volStatus(k,n),[col,word]=VSTAT[st];
+  const R=27,C=2*Math.PI*R,f=Math.max(0,Math.min(1,n/L.mrv));
+  /* The target band, MEV to MAV, is painted into the track itself: where to
+     aim is visible before a single set is done. */
+  const z0=L.mev/L.mrv, z1=L.mav/L.mrv;
+  const R2=34.5,C2=2*Math.PI*R2;
+  const zone='<circle cx="32" cy="32" r="'+R2+'" class="vrz" style="stroke-dasharray:'+(C2*(z1-z0)).toFixed(1)+' '+C2.toFixed(1)+';stroke-dashoffset:'+(-C2*z0).toFixed(1)+'"/>';
+  const sub=st==='below'?word+' · '+tr('ще')+' '+Math.ceil(L.mev-n):word;
+  return'<div class="vring'+(n>0||ind?'':' vzero')+'" title="MEV '+L.mev+' · MAV '+L.mav+' · MRV '+L.mrv+'">'+
+    '<span class="vrsvg"><svg viewBox="0 0 64 64" aria-hidden="true">'+
+      '<circle cx="32" cy="32" r="'+R+'" class="vrt"/>'+zone+
+      (n>0?'<circle cx="32" cy="32" r="'+R+'" class="vra" style="stroke:'+col+';stroke-dasharray:'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+
+      '</svg>'+
+      '<b class="num">'+n+'</b>'+(ind?'<i class="num">+'+ind+'</i>':'')+'</span>'+
+    '<span class="vrname">'+mn(k)+(L.prov?' *':'')+'</span>'+
+    '<span class="vrst" style="color:'+(st==='none'||st==='below'?'var(--fg-3)':col)+'">'+esc(sub)+'</span></div>';
 }
 function volLegend(keys){
-  /* Three swatches and two words each, in place of a forty-word sentence
-     that had to be read before the first row made sense. */
-  const sw=(c,t)=>'<span class="vkey"><i style="background:'+c+'"></i>'+t+'</span>';
-  return'<div class="vlegend tiny dim">'+sw('var(--zone-1)','зона росту')+sw('var(--zone-2)','верхній край')+
-    sw('var(--bad)','стеля MRV')+'</div>'+
-    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:0 0 10px">* Для шиї орієнтирів RP немає — це обережна стеля.</p>':'');
+  return'<p class="vlegend tiny dim">'+esc(tr('Тонка дуга навколо — зона росту, від MEV до MAV. Повне кільце — MRV. «+» — непрямі сети, по пів.'))+'</p>'+
+    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:-6px 0 10px">* Для шиї орієнтирів RP немає — це обережна стеля.</p>':'');
 }
 /* The plan is built; the next screen asks how it is run and is where it is
    started. Nothing is created here, so "back" from there returns to these
@@ -339,7 +352,7 @@ function viewMesoEdit(p){
   });
   const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
   h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volLegend(ks)+
-    ks.map(k=>volBar(k,pv[k],pi[k])).join('')+'</div>';
+    '<div class="vgrid">'+ks.map(k=>volBar(k,pv[k],pi[k])).join('')+'</div></div>';
 
   if(!isDeload(m,w)&&!mesoFinished(m)){
     const fc=mesoForecast(m);

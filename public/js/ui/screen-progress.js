@@ -20,7 +20,7 @@ function viewProg(){
      actually been spent on, readable without going down the list. */
   h+='<div class="sectitle">Обʼєм цього тижня</div>'+
      '<div class="card"><div style="width:72%;margin:0 auto 6px">'+bodyMap(bodyForWeek(v,vi),{sex:SEX()})+'</div>'+
-     volLegend(ks)+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div>';
+     volLegend(ks)+'<div class="vgrid">'+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div></div>';
 
   h+='<div class="sectitle">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+

@@ -477,7 +477,7 @@ function viewProgram(p){
     '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень; риски: MEV · MAV · MRV. '+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
     (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+
-    fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>volBar(r.k,r.start)).join('')+
+    '<div class="vgrid">'+fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>volBar(r.k,r.start)).join('')+'</div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 
   /* The program is the "what". Taking it leads to the "how": a mesocycle of
