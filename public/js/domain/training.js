@@ -47,9 +47,43 @@ function exTrend(exId,lim){
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
       const en=s.entries.find(e=>e.exId===exId),t=topSet(en);
       return{date:s.date,e1rm:t?t.e1rm:0,w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
-        vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,
+        vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
     }).reverse();
+}
+/* One movement, period by period: how much of it was done, by week or by month.
+   Every period in the window is returned, the empty ones with sets 0, so a
+   table keeps its rhythm and a chart can leave the gaps out. `top` is the
+   heaviest working weight, `e1rm` the best estimated one-rep max of the period,
+   `vol` the tonnage (comparable only within the one movement) and `stim` the
+   stimulating reps (stimulus.js). */
+function exSeries(exId,by,n){
+  const month=by==='month', cnt=n||12, out=[];
+  const t0=today(), now=new Date();
+  for(let i=cnt-1;i>=0;i--){
+    let a,b,label,y;
+    if(month){
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      a=iso(d);b=iso(new Date(d.getFullYear(),d.getMonth()+1,1));
+      label=d.toLocaleDateString(LOC(),{month:'short'});y=d.getFullYear();
+    }else{
+      a=addDays(weekStart(t0),-7*i);b=addDays(a,7);label=fmtD(a);y=+a.slice(0,4);
+    }
+    const row={a,b,label,y,n:0,sets:0,reps:0,vol:0,stim:0,unrated:0,top:0,e1rm:0};
+    ST.sessions.forEach(s=>{
+      if(s.date<a||s.date>=b)return;
+      const en=(s.entries||[]).find(e=>e.exId===exId); if(!en)return;
+      const ws=workSets(en); if(!ws.length)return;
+      row.n++;row.sets+=ws.length;
+      ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
+      row.vol+=volOf(en);
+      const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
+      const ts=topSet(en);if(ts&&ts.e1rm>row.e1rm)row.e1rm=ts.e1rm;
+    });
+    row.vol=Math.round(row.vol);row.e1rm=Math.round(row.e1rm*10)/10;
+    out.push(row);
+  }
+  return out;
 }
 function weekHistory(n){
   const st=weekStart(today()),out=[];

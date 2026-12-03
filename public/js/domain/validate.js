@@ -25,7 +25,7 @@
      plates no bar, stack or dumbbell moves in steps finer than 0.25 kg.       */
 const ODD_SESSIONS=3, ODD_SETS=6;
 const ODD_REPS=50, ODD_REPS_BW=150;
-const ODD_LOAD={barbell:500,dumbbell:120,machine:700,cable:300,plate:200,bodyweight:300,other:700};
+const ODD_LOAD={barbell:500,dumbbell:120,machine:700,cable:300,plate:200,bodyweight:300,smith:500,kettlebell:120,band:100,other:700};
 const ODD_JUMP=1.2;          // a set 20 % stronger than the best ever logged
 const ODD_JUMP_KG=5;         // …and by at least this much, so 5 -> 6 kg dumbbells stay quiet
 

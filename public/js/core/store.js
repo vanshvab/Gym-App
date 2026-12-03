@@ -13,7 +13,7 @@ function blank(){return{
   v:2,
   profile:{name:'',goal:'bulk',height:181,bw:[],lm:{}},
   settings:{rest:150,theme:'',unit:'kg'},
-  customEx:[], mesos:[], sessions:[], draft:null,
+  customEx:[], exNotes:{}, mesos:[], sessions:[], draft:null,
   food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[]},
   friends:[],
   onboard:null
@@ -50,5 +50,12 @@ function onboard(){
 }
 
 const allEx=()=>CAT.concat(ST.customEx);
-const exById=id=>allEx().find(e=>e.id===id)||null;
+/* The built-in catalogue is fixed, so it is indexed once; the lifter's own list
+   is short and read as it stands. A Map, not an object: an id from an import
+   can be any string, and "constructor" is a string. */
+const _CATIDX=new Map();
+function exById(id){
+  if(!_CATIDX.size)CAT.forEach(e=>_CATIDX.set(e.id,e));
+  return _CATIDX.get(id)||ST.customEx.find(e=>e.id===id)||null;
+}
 const exName=id=>{const e=exById(id);return e?e.name:'—'};
