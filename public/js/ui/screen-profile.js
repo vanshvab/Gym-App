@@ -35,7 +35,7 @@ function viewMe(){
   const T=[
     ['crew','Друзі',acc?'Стрічка й повідомлення':'Увійти поштою',acc?"go('crew')":'authSheet()'],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
-    ['settings','Налаштування',({bulk:'Маса',cut:'Сушка',maintain:'Підтримка'})[ST.profile.goal]||'Ціль, тема, мова','setSheet()'],
+    ['settings','Налаштування','Тема, мова, одиниці','setSheet()'],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
@@ -90,7 +90,6 @@ function bwSheet(){
 }
 function setSheet(){
   sheet('<h3>Налаштування</h3><div class="card" style="background:var(--tile-2)">'+
-    pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoalS')+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
@@ -135,7 +134,6 @@ function pillRow(label,opts,cur,fn){
 }
 function settingsCard(){
   return'<div class="sectitle">Налаштування</div><div class="card">'+
-    pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoal')+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+

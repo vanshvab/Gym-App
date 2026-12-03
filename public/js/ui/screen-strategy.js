@@ -43,7 +43,7 @@ function stratProgram(){
     (g.kcal>0?'<span class="pill">'+fnum(g.kcal)+' ккал</span>':'<span class="pill">цілі ще немає</span>')+'</div>';
   if(!(g.kcal>0))
     return h+'<p class="tiny muted" style="margin:12px 0 0">Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого. Записуй їжу і зважуйся — на це треба тиждень їжі й чотири зважування.</p>'+
-      '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати фазу</button></div></div>';
+      '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
   /* Each macro is a block whose height is the energy it carries, so the three
      together make the day's calories and the columns can be compared by eye
      the way the reference does it. */
@@ -66,7 +66,7 @@ function stratProgram(){
       ? 'Вуглеводи зсунуто на тренувальні дні: калорії за тиждень ті самі, розкладені під навантаження.'
       : 'Однаково щодня: або тренувальних днів ще не задано, або циклювання вуглеводів вимкнено.')+'</p>';
   h+='<div class="row" style="margin-top:12px">'+
-     '<button class="btn grow" onclick="phaseSheet()">Змінити фазу</button>'+
+     '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
      '<button class="btn primary grow" onclick="checkInSheet()">Чек-ін</button></div>';
   return h+'</div>';
 }
