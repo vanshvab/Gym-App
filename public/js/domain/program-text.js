@@ -139,7 +139,11 @@ function parseProgramText(text){
     if(PT_END.test(l))break;
     /* A sentence right under an exercise is its note ("RPE ceiling 7-8. Stop
        2 reps shy."), not another exercise. */
-    if(last&&!last.skip&&last.sets!=null&&!ptSetsReps(l)&&!isSROnly(next)&&
+    /* ...unless it is the next day's heading. "D3 / CUT MESO1 W1 / Upper
+       Light / RIR 3" is eight words with no digits that read as sets, so the
+       sentence rule claimed it, and five of six days vanished into a note on
+       somebody's lateral raise. A heading is never a note. */
+    if(last&&!last.skip&&last.sets!=null&&!ptSetsReps(l)&&!isSROnly(next)&&!ptLooksHeader(l)&&
        (/[.,;!]/.test(l)||/^(?:rpe|rir|note|нотатка|примітка|tempo|темп)\b/i.test(l)||l.split(/\s+/).length>5)){
       last.note=(last.note?last.note+' ':'')+l;continue;
     }

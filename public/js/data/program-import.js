@@ -71,13 +71,40 @@ async function readSheetRows(file){
   });
   return out;
 }
+/* How many columns the last picture turned out to have, so the sheet can
+   say what it did rather than silently re-ordering someone's page. */
+let PI_COLS=1;
 async function readImageText(file,onProgress){
   const T=await loadScript(PI_OCR,'Tesseract');
   const base=new URL('js/vendor/tesseract/',location.href).href;
   const w=await T.createWorker(['eng','ukr'],1,{
     workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
     workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
-  try{const r=await w.recognize(file);return r.data.text||''}
+  try{
+    /* Word boxes, not just the string: Tesseract builds its string by
+       sweeping each band of the page left to right, which is the reading
+       order of a one-column screenshot and nobody's reading order on a
+       Hevy "save as image", where six days sit in three columns. The words
+       are put back into reading order in domain/ocr-columns.js. */
+    const r=await w.recognize(file,{},{text:true,blocks:true});
+    const words=[];
+    (r.data.blocks||[]).forEach(function(b){
+      (b.paragraphs||[]).forEach(function(p){
+        (p.lines||[]).forEach(function(l){
+          (l.words||[]).forEach(function(x){
+            const bb=x.bbox||{};
+            if(x.text&&bb.x1>bb.x0)words.push({text:x.text,x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1});
+          });
+        });
+      });
+    });
+    /* No boxes — an older core, or a picture it could not lay out — leaves
+       the flat text, which is what this did before and is right for the
+       single-column case either way. */
+    if(words.length<2)return r.data.text||'';
+    PI_COLS=ocrColumnCount(words);
+    return ocrReadingOrder(words)||r.data.text||'';
+  }
   finally{w.terminate()}
 }
 async function readProgramFile(file,onProgress){
