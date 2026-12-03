@@ -414,13 +414,22 @@ function histOpen(id){
     '</div>'+
     '<div class="hstats"><div><b class="num">'+(s.durationMin||0)+'</b><span>хв</span></div>'+
     '<div><b class="num">'+st.sets+'</b><span>робочих сетів</span></div>'+
-    '<div><b class="num">'+histVol(st.vol).replace(/ (кг|т)$/,'')+'</b><span>'+(st.vol>=10000?'т':'кг')+' об’єм</span></div></div>';
+    '<div><b class="num">'+histVol(st.vol).replace(/ (кг|т)$/,'')+'</b><span>'+(st.vol>=1000?'т об’єм':'кг об’єм')+'</span></div></div>';
+  /* Every set as it was done, numbered like the logger: W for warm-ups,
+     D for drops, F for failure. Real sets differ — 12, 11, 9 — and the list
+     shows exactly that; RIR on the right when it was rated. */
   s.entries.forEach(e=>{
-    const ws=e.sets.filter(x=>!x.warm);
-    /* Six identical sets read as one line with a count, not six pills. */
-    const runs=[];ws.forEach(x=>{const k=(x.w||0)+'|'+(x.reps||0),l=runs[runs.length-1];if(l&&l.k===k)l.n++;else runs.push({k,w:x.w,reps:x.reps||0,n:1})});
-    h+='<div class="hexd"><b>'+esc(exTitle(e.exId))+'</b><div class="hsets">'+
-      runs.map(r=>'<span class="num">'+(r.w?(+r.w).toLocaleString(LOC())+' кг × ':'')+r.reps+(r.n>1?'<em>'+r.n+' '+plural3(r.n,'сет','сети','сетів')+'</em>':'')+'</span>').join('')+'</div></div>';
+    const done=(e.sets||[]).filter(x=>x.done!==false&&(x.reps||x.w));
+    if(!done.length)return;
+    h+='<div class="hexd"><b>'+esc(exTitle(e.exId))+'</b><div class="hsl">';
+    done.forEach(x=>{
+      const si=e.sets.indexOf(x), mk=setMark(x,e,si), kind=x.warm?'w':(x.fail||x.rir===0||x.rir==='0')?'f':x.drop?'d':'';
+      const rir=x.warm||kind==='f'||x.rir===''||x.rir==null?'':'RIR '+x.rir;
+      h+='<div class="hsr'+(kind?' '+kind:'')+'"><span class="hsm">'+mk+'</span>'+
+        '<span class="num grow">'+(x.w?(+x.w).toLocaleString(LOC())+' кг × ':'')+(x.reps||0)+'</span>'+
+        (rir?'<span class="hsrir num">'+rir+'</span>':'')+'</div>';
+    });
+    h+='</div></div>';
   });
   if(s.note)h+='<p class="sm muted" style="margin:14px 0 0">'+esc(s.note)+'</p>';
   if(s.photo)h+='<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">';

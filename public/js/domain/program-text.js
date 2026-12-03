@@ -98,7 +98,9 @@ function ptName(line,sr){
   s=s.replace(/\s*\(?\s*rir\s*\d+(?:\s*-\s*\d+)?\s*\)?\s*$/i,'').replace(/\s*@\s*rpe\s*[\d.]+\s*$/i,'');
   return s.replace(/\s+/g,' ').trim();
 }
-function ptHead(line){return ptNorm(line).replace(/^#+\s*/,'').replace(/\s*:$/,'').trim()}
+/* OCR reads "RIR 3" off a screenshot as "BIB 3" or Cyrillic "ВІВ 3". */
+function ptHead(line){return ptNorm(line).replace(/^#+\s*/,'').replace(/\s*:$/,'')
+  .replace(/(^|[\s\/])(?:BIB|RIB|BIR|PIR|ВІВ|ВІR|RІR|РІР)\s*(\d)/gi,'$1RIR $2').trim()}
 function ptLooksHeader(line){
   const s=ptNorm(line);
   return PT_HEADER.test(s)||/:$/.test(s)&&s.length<60;
