@@ -10,44 +10,75 @@
    tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
    profile both settled on. The old page stacked every card of settings,
    integrations, weight and data one under another, a scroll of forms. */
+let MECH='dur';   // which figure the chart on "More" shows
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
   const ini=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   const first=ST.sessions.length?ST.sessions[ST.sessions.length-1].date:null;
-  const wk=ST.sessions.filter(x=>x.date>=addDays(today(),-6)).reduce((t,x)=>t+(x.durationMin||0),0);
+  /* Weeks in a row with at least one workout, counting this week only once
+     it has one, so a Monday does not read as a broken streak. */
+  let streak=0;{let w=weekStart(today());const has=w0=>ST.sessions.some(x=>x.date>=w0&&x.date<addDays(w0,7));
+    if(!has(w))w=addDays(w,-7);while(has(w)){streak++;w=addDays(w,-7)}}
   let h='<div class="mehead"><span class="meava">'+esc(ini)+'</span>'+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
     '<button class="iconbtn" aria-label="Редагувати" onclick="profileSheet()">'+icon('edit',20)+'</button></div>';
   h+='<div class="mestats">'+
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
-    '<div><b class="num">'+(wk>=60?(Math.round(wk/6)/10).toLocaleString(LOC())+'<small>'+esc(tr('год'))+'</small>':wk+'<small>'+esc(tr('хв'))+'</small>')+'</b><span>'+esc(tr('за 7 днів'))+'</span></div>'+
+    '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?bw.kg+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
-  if(!acc)h+='<button class="mebanner" onclick="authSheet()"><span class="grow"><b>'+esc(tr('Увійти поштою'))+'</b>'+
-    '<span>'+esc(tr('Друзі, стрічка й спільні тренування'))+'</span></span><i>›</i></button>';
-  const own=Object.keys(ST.profile.lm||{}).filter(k=>MUS[k]).length;
-  const inj=injuries().length;
+  h+=meChart();
+  const own=Object.keys(ST.profile.lm||{}).filter(k=>MUS[k]).length, inj=injuries().length;
+  /* Each thing in one place only. History is the strip below, weight is in
+     the chart above, editing the profile is the pencil. */
   const T=[
-    ['history','calendar','Історія',ST.sessions.length?ST.sessions.length+' '+plural3(ST.sessions.length,'тренування','тренування','тренувань'):'Порожньо',"go('history')"],
-    ['bw','weight','Вага тіла',bw?bw.kg+' кг · '+fmtD(bw.date):'Не записано','bwSheet()'],
-    ['crew','crew','Друзі',acc?'Стрічка й повідомлення':'Потрібен акаунт',"go('crew')"],
-    ['gym','barbell','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
-    ['imp','download','Імпорт','Програми й історія',"go('progImport')"],
-    ['set','settings','Налаштування',({bulk:'Маса',cut:'Сушка',maintain:'Підтримка'})[ST.profile.goal]||'Ціль, тема, мова','setSheet()'],
-    ['lm','meso','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
-    ['data','upload','Дані','Копія й відновлення','dataSheet()']
+    ['crew','Друзі',acc?'Стрічка й повідомлення':'Увійти поштою',acc?"go('crew')":'authSheet()'],
+    ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
+    ['settings','Налаштування',({bulk:'Маса',cut:'Сушка',maintain:'Підтримка'})[ST.profile.goal]||'Ціль, тема, мова','setSheet()'],
+    ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
+    ['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ];
-  h+='<div class="metiles">'+T.map(([k,ic,t,sub,fn])=>'<button class="metile" onclick="'+fn+'">'+
+  h+='<div class="metiles">'+T.map(([ic,t,sub,fn])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+icon(ic,20)+'</span><b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=historyStrip();
+  return h;
+}
+/* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
+   a time, picked under it. Bodyweight is one of the figures, with its own
+   button to log today's weight, so it has no second home. */
+function meChart(){
+  const W=12,w0=weekStart(today()),wk=[];
+  for(let i=W-1;i>=0;i--){const a=addDays(w0,-7*i),ss=ST.sessions.filter(x=>x.date>=a&&x.date<addDays(a,7));
+    wk.push({a,dur:ss.reduce((t,x)=>t+(x.durationMin||0),0),vol:ss.reduce((t,x)=>t+sessionStats(x).vol,0),sets:ss.reduce((t,x)=>t+sessionStats(x).sets,0)})}
+  const cur=wk[wk.length-1];
+  const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
+    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[MECH];
+  let h='<div class="card mechart"><div class="mech">';
+  let body='';
+  if(MECH==='bw'){
+    const bwp=ST.profile.bw.slice(0,40).reverse(),bt=bwTrend(14),last=ST.profile.bw[0];
+    h+='<div><b class="num">'+(last?last.kg+' '+tr('кг'):'—')+'</b>'+
+      (bt?'<span>'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' '+tr('кг за 2 тижні')+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
+      '<button class="btn sm primary" onclick="bwSheet()">'+icon('plus',14)+' '+esc(tr('Вага'))+'</button>';
+    body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
+  }else{
+    h+='<div><b class="num">'+esc(head)+'</b><span>'+esc(tr('цього тижня'))+'</span></div><span class="tiny dim">'+esc(tr('12 тижнів'))+'</span>';
+    const k=MECH, f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
+    body=barChart(wk.map((x,i)=>({l:fmtD(x.a),v:f(k==='dur'?Math.round(x.dur/6)/10:x[k]),c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),
+      {h:170,values:false,label:tr('За тижнями')});
+  }
+  h+='</div><div class="mebody">'+body+'</div>'+
+    '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].map(([k,t])=>
+      '<button aria-pressed="'+(MECH===k)+'" onclick="MECH=\''+k+'\';render()">'+esc(tr(t))+'</button>').join('')+'</div></div>';
   return h;
 }
 function bwSheet(){
   const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),bt=bwTrend(14);
   sheet('<h3>Вага тіла</h3>'+
     '<div class="row"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
-    '<button class="btn primary" onclick="logBW();bwSheet()">Записати</button></div>'+
+    '<button class="btn primary" onclick="logBW();closeSheet();render()">Записати</button></div>'+
     (bwp.length>1?'<div class="chartbox" style="margin-top:14px">'+
       /* The first days of a period are marked on the line: water peaks on
          day one, and the measurement reads it as fat. Seeing the bump land
@@ -74,7 +105,7 @@ function setSheet(){
       [['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'):'')+
     '</div>'+
     (SEX()!=='m'&&hasCycle()?'<p class="tiny muted" style="margin:10px 2px 0">Від цього залежить довжина вікна, за яким вимірюються витрати. Сам цикл вести необовʼязково — картка на вкладці Стратегія.</p>':'')+
-    '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();profileSheet()"><span>Профіль і тренування</span><i>›</i></button></div>');
+    '');
 }
 function setGoalS(g){setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);setSheet()}
@@ -89,7 +120,8 @@ function dataSheet(){
   sheet('<h3>Дані</h3>'+
     '<div class="menu"><button onclick="exportData()"><span>Експорт резервної копії</span>'+icon('upload',18)+'</button>'+
     '<button onclick="closeSheet();importSheet()"><span>Відновити з копії</span>'+icon('download',18)+'</button></div>'+
-    '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();importFilesSheet()"><span>Історія з інших застосунків</span><i>›</i></button>'+
+    '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();go(\'progImport\')"><span>Перенести програму</span><i>›</i></button>'+
+      '<button onclick="closeSheet();importFilesSheet()"><span>Історія з інших застосунків</span><i>›</i></button>'+
     (has?'<button onclick="closeSheet();coverageSheet()"><span>Що звідки перенесено</span><i>›</i></button>':'')+'</div>'+
     '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>'+
     '<button class="pioff" onclick="closeSheet();wipe()">Очистити все</button>');
@@ -478,7 +510,7 @@ function histOpen(id){
   s.entries.forEach(e=>{
     const done=(e.sets||[]).filter(x=>x.done!==false&&(x.reps||x.w));
     if(!done.length)return;
-    h+='<div class="hexd"><b>'+esc(exTitle(e.exId))+'</b><div class="hsl">';
+    h+='<div class="hexd">'+exLink(e.exId,'hexn')+'<div class="hsl">';
     done.forEach(x=>{
       const si=e.sets.indexOf(x), mk=setMark(x,e,si), kind=x.warm?'w':(x.fail||x.rir===0||x.rir==='0')?'f':x.drop?'d':'';
       const rir=x.warm||kind==='f'||x.rir===''||x.rir==null?'':'RIR '+x.rir;

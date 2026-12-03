@@ -181,7 +181,8 @@ function piEdit(di,ii){
     '<button aria-label="+" onclick="piStep('+di+','+ii+',\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
   sheet('<div class="pihead"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+
       (it.how!=='exact'||!ex?'<span>'+esc(tr('прочитано:'))+' «'+esc(it.name)+'»</span>':'')+'</div>'+
-    '<div class="menu"><button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
+    '<div class="menu">'+(ex?'<button onclick="openEx(\''+ex.id+'\')"><span>'+esc(tr('Картка вправи'))+'</span><i>›</i></button>':'')+
+      '<button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
     '<div class="menu" style="margin-top:12px">'+step('sets','Сети')+step('repLow','Повтори від')+step('repHigh','Повтори до')+'</div>'+
     (ex?'<button class="btn block primary" style="margin-top:20px" onclick="piDone('+di+','+ii+')">Готово</button>':'')+
     '<button class="pioff" onclick="piToggle('+di+','+ii+');closeSheet()">'+(it.on?'Не переносити цю вправу':'Переносити цю вправу')+'</button>');

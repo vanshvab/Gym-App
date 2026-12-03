@@ -342,7 +342,7 @@ function viewMesoEdit(p){
   m.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';
     d.slots.forEach((s,si)=>{
-      h+='<div class="lrow"><div class="grow"><span class="sm">'+esc(exTitle(s.exId))+'</span>'+
+      h+='<div class="lrow"><div class="grow">'+exLink(s.exId,'sm')+
         '<div class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт.</div></div>'+
         '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')-1);render()">−</button>'+
         '<b class="num" style="min-width:22px;text-align:center">'+plannedSets(m,di,si,w)+'</b>'+

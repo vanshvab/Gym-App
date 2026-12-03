@@ -8,6 +8,10 @@ const $=s=>document.querySelector(s);
 const V=()=>$('#view');
 let TAB='train', NAV=[], SHEET=null;
 function go(screen,params){NAV.push({screen,params:params||{}});render()}
+/* Any exercise name anywhere opens that exercise's card. From inside a sheet
+   the sheet closes first, so back returns to the screen under it. */
+function openEx(id){if(!id||!exById(id))return;if(SHEET)closeSheet();go('ex',{id:id});window.scrollTo(0,0)}
+const exLink=(id,cls)=>'<button class="exlink'+(cls?' '+cls:'')+'" onclick="event.stopPropagation();openEx(\''+id+'\')">'+esc(exTitle(id))+'</button>';
 function back(){if(NAV.length){NAV.pop();render()}}
 function setTab(t){TAB=t;NAV=[];render();window.scrollTo(0,0)}
 /* The logger is a place to come back to, not a page to open again: if it is
