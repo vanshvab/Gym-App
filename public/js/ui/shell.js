@@ -197,3 +197,75 @@ function wheelScrolled(id){
   if(fn)WHEELT=setTimeout(()=>{try{new Function('v',fn)(v)}catch(e){}},140);
 }
 const wheelVal=id=>{const w=$('#'+id);return w?+w.dataset.val:null};
+
+/* ---------- swipe sideways between tabs ----------
+   Five tabs side by side in the bar, so sideways is the direction the eye
+   already expects them to move in.
+
+   Most of this function is about where the gesture must NOT fire, because
+   each of those cases is somewhere the swipe would be stealing a gesture
+   that already belongs to something:
+
+     a sheet is open            the sheet owns the screen and its own drag is
+                                vertical; changing the page behind an open
+                                dialog is never what was meant
+     not at a tab root          inside a plan, an exercise or the logger the
+                                back stack is the way out, and a stray flick
+                                must not throw away where you are
+     the first run              it is a sequence with its own next and back
+     a sideways scroller        the muscle chips, the picker rows, the wheel:
+                                the finger is scrolling that, not the page
+     a control                  an input, a button, a chart — something is
+                                already listening
+     from the screen edge       iOS reads a swipe that starts at the very edge
+                                as browser back, and a page that fights that
+                                leaves people unable to leave it
+
+   It also has to be clearly horizontal, or every slightly slanted scroll
+   would change the tab under the reader. */
+const SWIPE_TABS=['train','food','crew','prog','me'];
+const SWIPE_MIN=60;      // px across before it is a swipe at all
+const SWIPE_EDGE=28;     // px at either edge that belong to the browser
+const SWIPE_SLOPE=1.7;   // how much more horizontal than vertical it must be
+
+function swipeBlocked(el){
+  for(let n=el;n&&n!==document.body;n=n.parentElement){
+    if(n.matches&&n.matches('input,textarea,select,button,a,canvas,svg,[contenteditable]'))return true;
+    const ox=getComputedStyle(n).overflowX;
+    if((ox==='auto'||ox==='scroll')&&n.scrollWidth>n.clientWidth+4)return true;
+  }
+  return false;
+}
+function tabSwipe(){
+  let x0=null,y0=null,t0=0;
+  document.addEventListener('touchstart',e=>{
+    x0=null;
+    if(!e.touches||e.touches.length!==1)return;
+    if($('#scrim'))return;
+    if(NAV.length)return;
+    if(typeof onboardStep==='function'&&onboardStep())return;
+    const t=e.touches[0];
+    if(t.clientX<SWIPE_EDGE||t.clientX>window.innerWidth-SWIPE_EDGE)return;
+    if(swipeBlocked(e.target))return;
+    x0=t.clientX;y0=t.clientY;t0=Date.now();
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0==null)return;
+    const sx=x0,sy=y0; x0=null;
+    const t=e.changedTouches&&e.changedTouches[0]; if(!t)return;
+    const dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Math.abs(dx)<SWIPE_MIN)return;
+    if(Math.abs(dx)<Math.abs(dy)*SWIPE_SLOPE)return;
+    /* A flick that took five seconds is a slow drag someone changed their
+       mind about, not a swipe. */
+    if(Date.now()-t0>800)return;
+    const i=SWIPE_TABS.indexOf(TAB); if(i<0)return;
+    const j=i+(dx<0?1:-1);
+    /* The ends do not wrap. Wrapping from the last tab to the first makes a
+       flick at the edge land somewhere unrelated, and there is no bar
+       animation here to show that it happened. */
+    if(j<0||j>=SWIPE_TABS.length)return;
+    setTab(SWIPE_TABS[j]);
+  },{passive:true});
+}
+tabSwipe();
