@@ -597,7 +597,8 @@ async function api(req, env, url) {
       `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
               w.payload, u.handle, u.name,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
-              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?${all.length + 1}) AS liked
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?${all.length + 1}) AS liked,
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
        WHERE w.user_id IN (${ph})
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
@@ -609,13 +610,58 @@ async function api(req, env, url) {
           id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle,
           date: r.date, title: r.title, meso: r.meso, week: r.week,
           duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
-          likes: r.likes, liked: !!r.liked,
+          likes: r.likes, liked: !!r.liked, comments: r.comments,
           // Stimulating reps travel in the payload; rows written before them have none.
           stim: Number.isFinite(p.stim) ? p.stim : null,
           exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
         };
       }),
     });
+  }
+
+  /* A word under someone's workout. Readable by exactly whoever can see the
+     workout itself, which is the same rule likes run on, so the check lives
+     in one place: a comment must never be the thing that leaks a session. */
+  if (p === 'comments') {
+    const wid = String((method === 'GET' ? url.searchParams.get('workout_id') : body.workout_id) || '');
+    const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
+    if (!w) return bad('Тренування не знайдено', 404);
+    if (w.user_id !== me.id && !(await areFriends(env, me.id, w.user_id)))
+      return bad('Це тренування тобі не видно', 403);
+
+    if (method === 'GET') {
+      const { results } = await env.DB.prepare(
+        `SELECT c.id, c.user_id, c.body, c.created_at, u.handle, u.name
+           FROM comments c JOIN users u ON u.id = c.user_id
+          WHERE c.workout_id = ?1 ORDER BY c.created_at LIMIT 200`
+      ).bind(wid).all();
+      return json({
+        comments: (results || []).map(r => ({
+          id: r.id, mine: r.user_id === me.id, handle: r.handle,
+          name: r.name || r.handle, body: r.body, at: r.created_at,
+        })),
+      });
+    }
+    if (method === 'POST') {
+      const text = String(body.body || '').trim().slice(0, 500);
+      if (!text) return bad('Порожній коментар');
+      const id = crypto.randomUUID();
+      await env.DB.prepare(
+        'INSERT INTO comments (id,workout_id,user_id,body,created_at) VALUES (?1,?2,?3,?4,?5)'
+      ).bind(id, wid, me.id, text, now()).run();
+      return json({ id });
+    }
+    if (method === 'DELETE') {
+      /* Your own word, or anything under your own workout: the author of a
+         session stays able to clear what was written under it. */
+      const cid = String(body.id || '');
+      const c = await env.DB.prepare('SELECT user_id, workout_id FROM comments WHERE id = ?1').bind(cid).first();
+      if (!c || c.workout_id !== wid) return bad('Коментар не знайдено', 404);
+      if (c.user_id !== me.id && w.user_id !== me.id) return bad('Не твій коментар', 403);
+      await env.DB.prepare('DELETE FROM comments WHERE id = ?1').bind(cid).run();
+      return json({ deleted: 1 });
+    }
+    return bad('Метод не підтримано', 405);
   }
 
   if (p === 'likes' && (method === 'POST' || method === 'DELETE')) {

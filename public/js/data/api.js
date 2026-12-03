@@ -205,13 +205,102 @@ function renderFeed(d){
         :'<span>Обʼєм <b class="num">'+Math.round(w.volume_kg||0)+' кг</b></span>')+'</div>'+
       (w.exercises&&w.exercises.length?'<div class="tiny dim" style="margin-top:8px">'+
         w.exercises.map(e=>esc(e.sets+' × '+e.name)).join(' · ')+'</div>':'')+
-      '<div class="row" style="margin-top:12px">'+
-      '<button class="btn sm" onclick="toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')" '+
-      'style="'+(w.liked?'background:var(--accent);color:var(--accent-ink);border-color:transparent':'')+'">'+
-      (w.liked?'Лайк':'Лайкнути')+(w.likes?' · '+w.likes:'')+'</button>'+
-      (w.mine?'':'<button class="btn sm ghost" onclick="openChat(\''+esc(w.handle)+'\')">Написати</button>')+
-      '</div></div>').join('');
+      feedActions(w)+
+      '</div>').join('');
 }
+/* The row under a workout. Icons, not worded buttons: three full-width
+   buttons stacked under every card turned a feed into a column of calls to
+   action, and a heart needs no label in any language. The count sits beside
+   the glyph and is absent at zero, so an untouched card stays quiet.
+
+   The liked heart is not filled. Nothing in this icon set is (see ui/icons.js):
+   a filled glyph beside outlined ones reads as another family, so the pressed
+   state is carried the same way the live tab carries it — full colour and a
+   heavier stroke. */
+function feedAct(on,name,n,label,call,colour){
+  return'<button class="fact'+(on?' on':'')+'" aria-pressed="'+(on?'true':'false')+'" '+
+    'aria-label="'+esc(tr(label))+'" onclick="'+call+'"'+
+    (on&&colour?' style="color:'+colour+'"':'')+'>'+
+    icon(name,21,0,on)+(n?'<span class="num tiny">'+n+'</span>':'')+'</button>';
+}
+function feedActions(w){
+  return'<div class="facts">'+
+    feedAct(w.liked,'heart',w.likes,'Лайк','toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')','var(--bad)')+
+    feedAct(false,'comment',w.comments,'Коментарі','openComments(\''+w.id+'\')')+
+    (w.mine?'':feedAct(false,'send',0,'Написати','openChat(\''+esc(w.handle)+'\')'))+
+    '</div>';
+}
+/* ---------- comments ---------- */
+/* Held open while the sheet is: the list is fetched once per opening and the
+   sheet redraws from COMM, so typing does not re-request. */
+let COMM=null;
+async function openComments(id){
+  COMM={id,list:undefined,draft:''};
+  commDraw();
+  try{COMM.list=(await api('comments?workout_id='+encodeURIComponent(id))).comments||[]}
+  catch(e){COMM.list=null;COMM.err=e.message}
+  if(COMM&&COMM.id===id)commDraw();
+}
+function commDraw(){
+  const c=COMM; if(!c)return;
+  let h='<h3>Коментарі</h3>';
+  if(c.list===undefined)h+='<p class="muted sm center" style="padding:20px">Завантажую…</p>';
+  else if(c.list===null)h+='<p class="muted sm center" style="padding:20px">'+esc(c.err||'Немає звʼязку.')+'</p>';
+  else if(!c.list.length)h+='<p class="muted sm" style="margin:10px 0 0">Ще нічого не написано. Будь першим.</p>';
+  else h+='<div class="stack" style="margin-top:12px;gap:14px">'+c.list.map(function(m){
+    return'<div class="spread" style="align-items:flex-start;gap:10px"><div class="grow">'+
+      '<b class="sm">'+usr(m.name)+'</b>'+(m.mine?' <span class="pill">ти</span>':'')+
+      '<div class="tiny dim" style="margin-top:1px">@'+usr(m.handle)+' · '+esc(commWhen(m.at))+'</div>'+
+      '<div class="sm" style="margin-top:5px;white-space:pre-wrap">'+usr(m.body)+'</div></div>'+
+      (m.mine?'<button class="fact" aria-label="'+esc(tr('Видалити'))+'" onclick="delComment(\''+m.id+'\')">'+icon('trash',17)+'</button>':'')+
+    '</div>';
+  }).join('')+'</div>';
+  /* The field is live even while the list loads: there is nothing to read
+     first before you can write, and a disabled box would only say "wait". */
+  h+='<div class="row" style="margin-top:16px">'+
+    '<input type="text" id="comm_in" class="grow" maxlength="500" placeholder="'+esc(tr('Написати коментар'))+'" '+
+    'value="'+esc(c.draft||'')+'" oninput="if(COMM)COMM.draft=this.value" '+
+    'onkeydown="if(event.key===\'Enter\')sendComment()">'+
+    '<button class="btn primary send" aria-label="'+esc(tr('Надіслати'))+'" onclick="sendComment()">'+icon('send',18)+'</button></div>';
+  sheet(h);
+}
+/* "щойно / 14 хв / 3 год", then the date. A clock time under every line in a
+   thread of four is noise; the age is what the reader wants. */
+function commWhen(ts){
+  const s=Math.max(0,(Date.now()-ts)/1000);
+  if(s<90)return'щойно';
+  if(s<3600)return Math.round(s/60)+' хв';
+  if(s<86400)return Math.round(s/3600)+' год';
+  return fmtD(new Date(ts).toISOString().slice(0,10));
+}
+async function sendComment(){
+  const c=COMM; if(!c)return;
+  const el=$('#comm_in'), body=((el&&el.value)||c.draft||'').trim();
+  if(!body)return;
+  c.draft='';if(el)el.value='';
+  try{
+    await api('comments',{method:'POST',body:{workout_id:c.id,body:body}});
+    c.list=(await api('comments?workout_id='+encodeURIComponent(c.id))).comments||[];
+    commCount(c.id,c.list.length);
+    commDraw();render();
+  }catch(e){c.draft=body;toast(e.message)}
+}
+async function delComment(cid){
+  const c=COMM; if(!c)return;
+  try{
+    await api('comments',{method:'DELETE',body:{workout_id:c.id,id:cid}});
+    c.list=(c.list||[]).filter(function(m){return m.id!==cid});
+    commCount(c.id,c.list.length);
+    commDraw();render();
+  }catch(e){toast(e.message)}
+}
+/* Keep the number under the card in step with the sheet without refetching
+   the whole feed for one word. */
+function commCount(id,n){
+  const w=((CREWDATA.feed||{}).feed||[]).find(function(x){return x.id===id});
+  if(w)w.comments=n;
+}
+
 async function toggleLike(id,on){
   try{
     await api('likes',{method:on?'POST':'DELETE',body:{workout_id:id}});
@@ -230,8 +319,9 @@ function renderFriends(d){
   let h='<div class="card"><div class="spread"><div class="grow">'+
     '<div class="tiny dim">Твій нікнейм</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
     '<button class="btn sm" onclick="addFriendPrompt()">Додати</button></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Передай нікнейм другові — інакше тебе не знайти. '+
-    'Списку людей і пошуку в застосунку немає.</p></div>';
+    '<button class="btn block" style="margin-top:12px" onclick="shareInvite()">'+icon('send',18)+'Поділитися лінком</button>'+
+    '<p class="tiny muted" style="margin:10px 0 0">Лінк відкриє застосунок із уже вписаним нікнеймом. '+
+    'Списку людей і пошуку в застосунку немає — інакше тебе не знайти.</p></div>';
   if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div><div class="card">'+
     inc.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
@@ -248,11 +338,53 @@ function renderFriends(d){
   if(!fr.length)h+='<div class="empty"><b>Друзів ще немає</b><p class="sm">Додай когось за нікнеймом.</p></div>';
   return h;
 }
-function addFriendPrompt(){
+function addFriendPrompt(pre){
   sheet('<h3>Додати друга</h3><label class="field"><span>Нікнейм</span>'+
-    '<input type="text" id="fr_h" placeholder="ivan" autocapitalize="off"></label>'+
+    '<input type="text" id="fr_h" placeholder="ivan" autocapitalize="off" value="'+esc(pre||'')+'"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="addFriend()">Надіслати запит</button>'+
     '<div id="fr_msg" class="tiny muted center" style="margin-top:10px"></div>');
+}
+/* ---------- invite by link ----------
+   A nickname typed from memory is one letter away from a request sent to a
+   stranger. A link carries it exactly, and opens the app on the request with
+   the field already filled. */
+function inviteLink(handle){
+  return location.origin+'/?add='+encodeURIComponent(handle||(CL().user||{}).handle||'');
+}
+async function shareInvite(){
+  const h=(CL().user||{}).handle; if(!h)return;
+  const url=inviteLink(h);
+  const data={title:'OVERHUMAN',text:tr('Додай мене в OVERHUMAN: @')+h,url:url};
+  /* The system sheet where there is one: it reaches the messenger the two of
+     them actually use, which no in-app list could guess. Clipboard otherwise,
+     and the link shown in plain text if even that is refused, so the invite
+     is never a button that silently does nothing. */
+  try{ if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return} }
+  catch(e){ if(e&&e.name==='AbortError')return }
+  try{ await navigator.clipboard.writeText(url); toast('Лінк скопійовано'); return }catch(e){}
+  sheet('<h3>Твій лінк</h3><p class="sm muted">Скопіюй і передай другові.</p>'+
+    '<input type="text" class="block" readonly onclick="this.select()" value="'+esc(url)+'" style="margin-top:12px">');
+}
+/* A link opened on this device: ?add=handle. Consumed once and stripped from
+   the URL, so a reload does not reopen the sheet, and held until there is an
+   account to send the request from. */
+let ADDWANT=null;
+function inviteFromUrl(){
+  const m=/[?&]add=([^&]+)/.exec(location.search||'');
+  if(!m)return;
+  let h=''; try{h=decodeURIComponent(m[1])}catch(e){h=m[1]}
+  h=String(h).trim().replace(/^@/,'').toLowerCase();
+  history.replaceState(null,'',location.pathname+location.hash);
+  if(!/^[a-z0-9_.-]{2,32}$/.test(h))return;
+  ADDWANT=h;
+}
+/* Called from the render loop: the sheet needs an account, and that may only
+   arrive after the sign-in round trip. */
+function inviteFlush(){
+  if(!ADDWANT||!CL().token||!CL().user)return;
+  const h=ADDWANT; ADDWANT=null;
+  if(h===(CL().user.handle||'').toLowerCase()){toast('Це твій власний лінк');return}
+  TAB='me';setCrew('friends');addFriendPrompt(h);
 }
 async function addFriend(){
   try{
@@ -278,37 +410,99 @@ function renderChats(d){
 async function openChat(handle){
   CHAT={handle,data:undefined};TAB='me';NAV=[{screen:'crew',params:{}}];render();
   try{CHAT.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){CHAT.data=null}
-  render();
+  render();chatToEnd(false);
 }
 function closeChat(){CHAT=null;setCrew('chats')}
+/* ---------- a thread ----------
+   Drawn the way a phone draws one: a run of messages from one person is one
+   block with a single tail, a time appears where a run ends rather than
+   under every line, and the day is named once above the first message of it.
+   Anything else turns four words into four cards. */
+function chatWhen(ts){
+  return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+}
+function chatDay(ts){
+  const d=new Date(ts), t=new Date(), y=new Date(Date.now()-86400000);
+  const same=(a,b)=>a.toDateString()===b.toDateString();
+  if(same(d,t))return'Сьогодні';
+  if(same(d,y))return'Вчора';
+  return d.toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+}
+/* Two messages belong to the same run when the same person sent them close
+   enough together that a second timestamp would say nothing. */
+const CHAT_RUN=5*60*1000;
+function chatRuns(ms){
+  return ms.map(function(m,i){
+    const pv=ms[i-1], nx=ms[i+1];
+    const openerOf=function(a,b){return!a||a.mine!==b.mine||(b.at-a.at)>CHAT_RUN};
+    const first=openerOf(pv,m), last=!nx||openerOf(m,nx);
+    return{m:m,first:first,last:last,
+      day:(!pv||new Date(pv.at).toDateString()!==new Date(m.at).toDateString())?chatDay(m.at):null};
+  });
+}
 function viewChat(){
   const d=CHAT.data;
   let h='<button class="btn sm ghost" onclick="closeChat()">‹ Назад</button>';
   if(d===undefined)return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
   if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку.</p>';
-  h+='<h2 style="font-size:20px;margin:12px 0 4px">'+esc(d.with.name)+'</h2>'+
-     '<p class="tiny dim">@'+esc(d.with.handle)+'</p>';
-  h+='<div class="stack" style="margin-top:16px;gap:8px">';
-  if(!d.messages.length)h+='<p class="muted sm center" style="padding:16px">Поки тиша.</p>';
-  d.messages.forEach(m=>{
-    h+='<div style="align-self:'+(m.mine?'flex-end':'flex-start')+';max-width:80%;'+
-      'background:'+(m.mine?'var(--accent)':'var(--bg-2)')+';color:'+(m.mine?'var(--accent-ink)':'var(--fg)')+';'+
-      'border:1px solid '+(m.mine?'transparent':'var(--line)')+';border-radius:12px;padding:9px 13px;font-size:14px">'+
-      esc(m.body)+'</div>';
+  h+='<h2 style="font-size:20px;margin:12px 0 2px">'+usr(d.with.name)+'</h2>'+
+     '<p class="tiny dim">@'+usr(d.with.handle)+'</p>';
+  /* Messages still on their way out are shown in place, greyed, so the thread
+     answers immediately and a slow network is visible rather than silent. */
+  const all=(d.messages||[]).concat(CHAT.pending||[]);
+  h+='<div class="thread" id="thread">';
+  if(!all.length)h+='<p class="muted sm center" style="padding:24px 0">Поки тиша.</p>';
+  chatRuns(all).forEach(function(r){
+    if(r.day)h+='<div class="bubt">'+esc(tr(r.day))+'</div>';
+    const side=r.m.mine?'me':'you';
+    const pos=r.first&&r.last?'solo':(r.first?'top':(r.last?'end':'mid'));
+    h+='<div class="bub '+side+' '+pos+(r.first?' first':'')+(r.last?' tail':'')+'"'+
+      (r.m.pending?' style="opacity:.55"':'')+'>'+usr(r.m.body)+'</div>';
+    if(r.last)h+='<div class="bubw'+(r.m.mine?'':' you')+(r.m.pending?' pend':'')+'">'+
+      (r.m.pending?esc(tr('Надсилаю…')):esc(chatWhen(r.m.at)))+'</div>';
   });
   h+='</div>';
-  h+='<div class="row" style="margin-top:16px"><input type="text" id="msg_in" class="grow" placeholder="Повідомлення" '+
-     'onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="btn primary" onclick="sendMsg()">→</button></div>';
+  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" '+
+     'placeholder="'+esc(tr('Напиши повідомлення'))+'" oninput="chatGrow(this)" '+
+     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
+     esc(CHAT.draft||'')+'</textarea>'+
+     '<button class="btn primary send" aria-label="'+esc(tr('Надіслати'))+'" onclick="sendMsg()">'+
+     icon('send',18)+'</button></div>';
   return h;
 }
+/* The box grows with the text instead of scrolling a single line. */
+function chatGrow(el){
+  if(CHAT)CHAT.draft=el.value;
+  el.style.height='auto';
+  el.style.height=Math.min(120,el.scrollHeight)+'px';
+}
+/* A thread opens at its end, the way every messenger does. Called after the
+   render that drew it; `instant` on open, smooth once the thread is on screen. */
+function chatToEnd(smooth){
+  const t=$('#thread'); if(!t)return;
+  const go=function(){window.scrollTo({top:document.body.scrollHeight,behavior:smooth?'smooth':'auto'})};
+  go(); requestAnimationFrame(go);
+}
 async function sendMsg(){
-  const el=$('#msg_in'),body=(el.value||'').trim();
+  if(!CHAT)return;
+  const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();
   if(!body)return;
-  el.value='';
+  /* Shown before the round trip, and taken back if the send fails: the draft
+     returns to the box rather than the words being lost. */
+  const tmp={id:'p'+Date.now(),mine:true,body:body,at:Date.now(),pending:true};
+  CHAT.pending=(CHAT.pending||[]).concat([tmp]);
+  CHAT.draft='';if(el){el.value='';chatGrow(el)}
+  render();chatToEnd(true);
   try{
-    await api('messages',{method:'POST',body:{to:CHAT.handle,body}});
-    CHAT.data=await api('messages?with='+encodeURIComponent(CHAT.handle));render();
-  }catch(e){toast(e.message)}
+    await api('messages',{method:'POST',body:{to:CHAT.handle,body:body}});
+    const fresh=await api('messages?with='+encodeURIComponent(CHAT.handle));
+    CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
+    CHAT.data=fresh;render();chatToEnd(true);
+  }catch(e){
+    CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
+    CHAT.draft=body;render();
+    toast(e.message);
+  }
 }
 
 /* ---------- joint sessions ---------- */
@@ -426,8 +620,13 @@ async function authFromHash(){
   }
 }
 document.addEventListener('DOMContentLoaded',function(){
+  inviteFromUrl();
+  if(ADDWANT&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
   if(!/^#t=/.test(location.hash||''))return;
   authFromHash().then(function(ok){
+    /* A link opened while signed out lands here: the request sheet waits for
+       the account rather than being dropped on the way through sign-in. */
+    if(ok)inviteFlush();
     if(typeof render==='function')render();
     if(ok&&typeof toast==='function')toast('Вхід виконано');
   });
