@@ -460,7 +460,7 @@ function historyStrip(){
   let h='<div class="sechead"><div class="sectitle">Історія</div>'+
     (all.length>HIST_STRIP?'<button class="seclink" onclick="go(\'history\')">Усі '+all.length+'</button>':'')+'</div>';
   if(!all.length)return h+'<div class="card"><p class="muted sm" style="margin:0">Тренувань ще немає. Перше з’явиться тут, щойно його завершиш.</p></div>';
-  h+='<div class="hstrip">';
+  h+='<div class="hstrip" id="hstrip">';
   all.slice(0,HIST_STRIP).forEach(s=>{
     const st=sessionStats(s), ex=s.entries.map(e=>exTitle(e.exId));
     h+='<button class="hcard" onclick="histOpen(\''+s.id+'\')">'+

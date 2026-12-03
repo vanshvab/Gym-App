@@ -35,7 +35,7 @@ function viewFood(){
   h+=dayJudgeNote(d,t);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ Додати їжу</button>'+
-     '<button class="btn" onclick="quickAddSheet()">Швидко</button></div>';
+     '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' Ккал вручну</button></div>';
 
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
@@ -513,7 +513,7 @@ function habits(){
 
 /* ---------- quick add: numbers without a product ---------- */
 function quickAddSheet(){
-  sheet('<h3>Швидко додати</h3><p class="muted sm">Коли продукту в базі немає, а цифри з етикетки є.</p>'+
+  sheet('<h3>Калорії вручну</h3><p class="muted sm">Без пошуку продукту: просто цифри — з етикетки, з меню кафе чи на око.</p>'+
     '<label class="field" style="margin-top:12px"><span>Назва</span><input type="text" id="qa_n" placeholder="Обід у кафе"></label>'+
     '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="number" id="qa_k" inputmode="numeric"></label>'+
     '<label class="field grow"><span>Білок</span><input type="number" id="qa_p" inputmode="numeric"></label></div>'+

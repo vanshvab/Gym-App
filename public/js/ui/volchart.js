@@ -85,6 +85,8 @@ function vcPick(k){
 /* Bring the open column into view once the strip is on screen. */
 function vcReveal(){
   const s=$('#vcscroll'),b=s&&s.querySelector&&s.querySelector('.vccol.on');
-  if(s&&b&&b.offsetLeft>s.clientWidth-80)s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.clientWidth/2;
+  if(!s||!b)return;
+  const l=b.offsetLeft-s.scrollLeft;
+  if(l<0||l+b.clientWidth>s.clientWidth-20)s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.clientWidth/2;
 }
 function vcWeek(d){VWK=Math.max(0,VWK+d);render()}

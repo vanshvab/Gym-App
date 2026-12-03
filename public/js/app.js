@@ -72,6 +72,11 @@ function render(){
      reads as the page scrolling by itself. Only a redraw of the SAME screen
      keeps the position; going somewhere new is handled below. */
   const keepY=(now===was&&now!=null)?window.scrollY:null;
+  /* The same holds sideways: a swiped slider (the food dashboard, the volume
+     chart, the history strip) stays on the card it was on when something
+     inside it is tapped. Kept by id, for a redraw of the same screen only. */
+  const keepX={};
+  if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
@@ -88,6 +93,7 @@ function render(){
   }
   NAVDEPTH=NAV.length;
   if(keepY)window.scrollTo(0,keepY);
+  Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   try{afterRenderEx()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
