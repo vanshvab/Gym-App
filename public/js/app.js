@@ -17,6 +17,7 @@ function viewFor(cur,ob){
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='how')return viewHow();
     if(cur.screen==='progImport')return viewProgImport();
+    if(cur.screen==='history')return viewHistory();
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);

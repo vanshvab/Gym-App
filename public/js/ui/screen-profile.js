@@ -40,26 +40,7 @@ function viewMe(){
 
   h+=settingsCard()+integrationsCard()+landmarksCard();
 
-  h+='<div class="sectitle">Історія</div>';
-  if(!ST.sessions.length)h+='<p class="muted sm">Тренувань ще немає.</p>';
-  /* A workout in the history reads like a receipt: what it was and when,
-     three figures with their names under them, then the exercises one per
-     line with the number of working sets. "Час 62 хв · Сети 14 · Стим. повт.
-     32 · 4 × Тяга…" was a run-on line of labels and numbers nobody parsed. */
-  ST.sessions.slice(0,15).forEach(s=>{
-    const st=sessionStats(s), nm=(s.dayName||'Тренування').replace(/^D\d+\s*·\s*/,'').replace(/\s*·\s*W\d+$/,'');
-    const ex=s.entries.slice(0,4).map(e=>'<li><b class="num">'+e.sets.filter(x=>!x.warm).length+'</b><span>'+esc(exTitle(e.exId))+'</span></li>').join('');
-    h+='<div class="card hist"><div class="hhead"><div class="grow"><b>'+esc(nm)+'</b>'+
-      '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+'</span></div>'+
-      delBtn('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.',()=>{if(s.photo)photoDel(s.photo);ST.sessions=ST.sessions.filter(x=>x.id!==s.id);save();render()})+'</div>'+
-      '<div class="hstats"><div><b class="num">'+(s.durationMin||0)+'</b><span>хв</span></div>'+
-      '<div><b class="num">'+st.sets+'</b><span>робочих сетів</span></div>'+
-      '<div><b class="num">'+st.stim+'</b><span>стим. повторів</span></div></div>'+
-      '<ul class="hex">'+ex+'</ul>'+
-      (s.entries.length>4?'<div class="tiny dim" style="margin-top:6px">і ще '+(s.entries.length-4)+' '+plural3(s.entries.length-4,'вправа','вправи','вправ')+'</div>':'')+
-      ((s.place||s.note)?'<div class="tiny muted" style="margin-top:8px">'+(s.place?esc(s.place):'')+(s.place&&s.note?' · ':'')+(s.note?esc(s.note):'')+'</div>':'')+
-      (s.photo?'<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">':'')+'</div>';
-  });
+  h+=historyStrip();
 
   h+='<div class="sectitle">Дані</div><div class="card">'+
     '<div class="row wrap"><button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
@@ -378,4 +359,77 @@ function exHurts(exId,area){
   if(!x.off)x.off=[];
   if(x.off.indexOf(exId)<0)x.off.push(exId);
   save();
+}
+
+/* ── History ───────────────────────────────────────────────────────────
+   The profile shows the latest workouts as a strip of small cards that
+   swipes sideways, like Apple's Fitness summaries; a tap opens the whole
+   workout in a sheet. Everything older lives on its own screen, by month.
+   A wall of fifteen full receipts pushed the data settings off the page. */
+const HIST_STRIP=6;
+function histName(s){return (s.dayName||'Тренування').replace(/^D\d+\s*·\s*/,'').replace(/\s*·\s*W\d+$/,'')}
+function histVol(v){return v>=1000?(Math.round(v/100)/10).toLocaleString(LOC())+' т':v.toLocaleString(LOC())+' кг'}
+function historyStrip(){
+  const all=ST.sessions;
+  let h='<div class="sechead"><div class="sectitle">Історія</div>'+
+    (all.length>HIST_STRIP?'<button class="seclink" onclick="go(\'history\')">Усі '+all.length+'</button>':'')+'</div>';
+  if(!all.length)return h+'<div class="card"><p class="muted sm" style="margin:0">Тренувань ще немає. Перше з’явиться тут, щойно його завершиш.</p></div>';
+  h+='<div class="hstrip">';
+  all.slice(0,HIST_STRIP).forEach(s=>{
+    const st=sessionStats(s), ex=s.entries.map(e=>exTitle(e.exId));
+    h+='<button class="hcard" onclick="histOpen(\''+s.id+'\')">'+
+      '<span class="hdate">'+fmtD(s.date)+'</span>'+
+      '<b class="hname">'+esc(histName(s))+'</b>'+
+      '<span class="hmeta"><span><b class="num">'+(s.durationMin||0)+'</b> хв</span><span><b class="num">'+st.sets+'</b> '+plural3(st.sets,'сет','сети','сетів')+'</span></span>'+
+      '<span class="hex2">'+esc(ex.slice(0,3).join(' · '))+(ex.length>3?' +'+(ex.length-3):'')+'</span></button>';
+  });
+  if(all.length>HIST_STRIP)h+='<button class="hcard hmore" onclick="go(\'history\')">'+icon('fwd',20)+'<b>Усі тренування</b><span class="tiny dim">'+all.length+'</span></button>';
+  return h+'</div>';
+}
+/* The whole history, newest first, one compact row per workout under its
+   month. Rows open the same sheet as the cards. */
+let HISTN=30;
+function viewHistory(){
+  const all=ST.sessions;
+  let h='<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin-top:4px">Історія</h2><p class="muted sm" style="margin:4px 0 0">'+all.length+' '+plural3(all.length,'тренування','тренування','тренувань')+'</p>';
+  if(!all.length)return h+'<p class="muted sm">Тренувань ще немає.</p>';
+  let month='';
+  all.slice(0,HISTN).forEach(s=>{
+    const d=new Date(s.date+'T00:00:00'), m=d.getFullYear()===new Date().getFullYear()
+      ?d.toLocaleDateString(LOC(),{month:'long'}):d.toLocaleDateString(LOC(),{month:'long',year:'numeric'}).replace(/\s*р\.$/,'');
+    if(m!==month){if(month)h+='</div>';month=m;h+='<div class="sectitle">'+esc(m.charAt(0).toUpperCase()+m.slice(1))+'</div><div class="menu">'}
+    const st=sessionStats(s);
+    h+='<button class="hrow" onclick="histOpen(\''+s.id+'\')"><span class="hday num">'+new Date(s.date+'T00:00:00').getDate()+'</span>'+
+      '<span class="grow"><b>'+esc(histName(s))+'</b><span class="tiny dim">'+(s.durationMin||0)+' хв · '+st.sets+' '+plural3(st.sets,'сет','сети','сетів')+' · '+histVol(st.vol)+'</span></span><i>›</i></button>';
+  });
+  h+='</div>';
+  if(all.length>HISTN)h+='<button class="btn block" style="margin-top:16px" onclick="HISTN+=30;render()">Показати ще</button>';
+  return h;
+}
+function histOpen(id){
+  const s=ST.sessions.find(x=>x.id===id);if(!s)return;
+  const st=sessionStats(s);
+  let h='<div class="hsheet"><div class="hhead"><div class="grow"><b>'+esc(histName(s))+'</b>'+
+    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+'</span></div>'+
+    '</div>'+
+    '<div class="hstats"><div><b class="num">'+(s.durationMin||0)+'</b><span>хв</span></div>'+
+    '<div><b class="num">'+st.sets+'</b><span>робочих сетів</span></div>'+
+    '<div><b class="num">'+histVol(st.vol).replace(/ (кг|т)$/,'')+'</b><span>'+(st.vol>=10000?'т':'кг')+' об’єм</span></div></div>';
+  s.entries.forEach(e=>{
+    const ws=e.sets.filter(x=>!x.warm);
+    /* Six identical sets read as one line with a count, not six pills. */
+    const runs=[];ws.forEach(x=>{const k=(x.w||0)+'|'+(x.reps||0),l=runs[runs.length-1];if(l&&l.k===k)l.n++;else runs.push({k,w:x.w,reps:x.reps||0,n:1})});
+    h+='<div class="hexd"><b>'+esc(exTitle(e.exId))+'</b><div class="hsets">'+
+      runs.map(r=>'<span class="num">'+(r.w?(+r.w).toLocaleString(LOC())+' кг × ':'')+r.reps+(r.n>1?'<em>'+r.n+' '+plural3(r.n,'сет','сети','сетів')+'</em>':'')+'</span>').join('')+'</div></div>';
+  });
+  if(s.note)h+='<p class="sm muted" style="margin:14px 0 0">'+esc(s.note)+'</p>';
+  if(s.photo)h+='<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">';
+  h+='<button class="btn block danger" style="margin-top:22px" onclick="histDel(\''+s.id+'\')">Видалити тренування</button>';
+  sheet(h+'</div>');
+  try{hydratePhotos()}catch(e){}
+}
+function histDel(id){
+  confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.','Видалити',()=>{
+    const s=ST.sessions.find(x=>x.id===id);if(s&&s.photo)photoDel(s.photo);
+    ST.sessions=ST.sessions.filter(x=>x.id!==id);save();closeSheet();render()});
 }
