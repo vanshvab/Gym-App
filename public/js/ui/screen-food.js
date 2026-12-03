@@ -173,16 +173,16 @@ function dayJudgeNote(d,t){
   if(d>=today()||!(t.kcal>0))return'';
   const m=(ST.food.days||{})[d], id=safeId(d);
   if(!dayCounted(d,t.kcal)){
-    const why=m&&m.by==='me'?'Ти позначив цей день як неповний.'
+    const why=m&&m.by==='me'?'Цей день позначено як неповний вручну.'
       :'Записано '+fnum(t.kcal)+' ккал'+(m&&m.ref?', а звичний повний день тоді — близько '+fnum(m.ref):'')+
-       (m&&m.why==='one'?', і все внесено за один раз':'')+'. Схоже, записано не все. Це оцінка: так само виглядає день, коли ти справді мало їв.';
+       (m&&m.why==='one'?', і все внесено за один раз':'')+'. Схоже, записано не все. Це оцінка: так само виглядає день, коли справді мало їси.';
     return'<div class="card" style="margin-top:12px"><div class="coach warn"><b>Цей день не йде в розрахунки</b><p>'+esc(why)+'</p></div>'+
       '<button class="btn block sm" style="margin-top:12px" onclick="setDayCounted(\''+id+'\',true);render()">Це весь день — рахувати</button></div>';
   }
   if(m&&m.by==='me')
-    return'<div class="tiny dim" style="margin-top:10px">Ти позначив цей день як повний. '+
+    return'<div class="tiny dim" style="margin-top:10px">Цей день позначено як повний вручну. '+
       '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
-  return'<div class="tiny dim" style="margin-top:10px">Записав не все? '+
+  return'<div class="tiny dim" style="margin-top:10px">Записано не все? '+
     '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
 }
 function dayItems(d){

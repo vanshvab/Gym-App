@@ -201,7 +201,7 @@ function judgeSet(s,ctx){
   if(w>0&&!swapped&&!flags.some(f=>f.field==='w')){
     const c=Math.round(w*100);
     if(p.step&&c%Math.round(p.step*100)!==0)
-      add('step','w',kgStr(w)+' кг не лягає на крок '+kgStr(p.step)+' кг, яким ти досі вантажив цю вправу.');
+      add('step','w',kgStr(w)+' кг не лягає на крок '+kgStr(p.step)+' кг, яким досі змінювалась вага в цій вправі.');
     else if(c%25!==0)
       add('step','w',kgStr(w)+' кг — звичайними млинцями й кроком тренажера таку вагу не скласти.');
   }
@@ -237,5 +237,5 @@ function draftOdd(d,doneOnly){
 const LONG_SESSION_MIN=240;
 function durationVerdict(min){
   if(!(min>LONG_SESSION_MIN))return null;
-  return{flags:[{code:'long',field:'dur',msg:'Тренування триває вже '+Math.floor(min/60)+' год '+(min%60)+' хв. Якщо забув завершити — виправ тривалість.',fix:null}]};
+  return{flags:[{code:'long',field:'dur',msg:'Тренування триває вже '+Math.floor(min/60)+' год '+(min%60)+' хв. Якщо його не завершено — виправ тривалість.',fix:null}]};
 }

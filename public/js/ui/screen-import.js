@@ -46,7 +46,7 @@ function importFilesSheet(){
   const maps=ST.importMaps||[];
   sheet('<h3>Імпорт з інших застосунків</h3>'+
     '<p class="muted sm">Вибери один файл або кілька одразу — тренування, вага, заміри, їжа, з будь-яких застосунків і за будь-які роки. '+
-    'Спершу покажу, що в них знайшов і де джерела перетинаються. Нічого не запишеться, доки не погодишся.</p>'+
+    'Спершу покажу, що в них є і де джерела перетинаються. Нічого не запишеться, доки не погодишся.</p>'+
     /* The browser's own file control is a small grey box labelled in English
        that does not look like a button. On a phone it reads as nothing at
        all. It stays, because it is the only thing that can open the picker,
@@ -56,8 +56,8 @@ function importFilesSheet(){
     '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
     '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
-    'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю сам.</p>'+
-    (maps.length?'<div class="sectitle" style="margin-top:16px">Формати, яких ти мене навчив</div><div class="card">'+
+    'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю.</p>'+
+    (maps.length?'<div class="sectitle" style="margin-top:16px">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
         '<button class="btn sm ghost" onclick="importForget('+i+')">Забути</button></div>').join('')+'</div>':'')+
@@ -166,16 +166,16 @@ const MAP_ERR={
   nothing:'Не вказано жодного стовпця з даними: ваги, калорій чи обхвату.',
   reps:'Для тренувань потрібні і вправа, і повтори.',
   twice:'Один стовпець вказано для двох різних полів.',
-  order:'Не відповів, як записано дату.',
-  wUnit:'Не відповів, у чому вага — у кілограмах чи фунтах.',
-  eUnit:'Не відповів, у чому енергія — у кілокалоріях чи кілоджоулях.',
-  basis:'Не відповів, до чого стосуються калорії — до зʼїденого чи до 100 г.',
+  order:'Не вибрано, як записано дату.',
+  wUnit:'Не вибрано, у чому вага — у кілограмах чи фунтах.',
+  eUnit:'Не вибрано, у чому енергія — у кілокалоріях чи кілоджоулях.',
+  basis:'Не вибрано, до чого стосуються калорії — до зʼїденого чи до 100 г.',
   app:'Напиши, з якого застосунку цей файл: так він буде підписаний в історії.'
 };
 function mapDone(){
   const f=mapKeep(); if(!f)return;
   const m=f.map, left=Object.keys(m.cols).filter(k=>m.cols[k]&&m.proposed[k]===m.cols[k]&&!m.sure[k]);
-  if(left.length){m.err=['Підтвердь кожне поле, яке я заповнив сам. Лишилось: '+left.map(mapLabel).join(', ')+'.'];mapSheet();return}
+  if(left.length){m.err=['Підтвердь кожне поле, заповнене мною. Лишилось: '+left.map(mapLabel).join(', ')+'.'];mapSheet();return}
   const bad=importUseMapping(f,{app:m.app,cols:Object.assign({},m.cols),order:m.order,wUnit:m.wUnit,eUnit:m.eUnit,basis:m.basis});
   if(bad.length){
     const seen={};
@@ -213,11 +213,11 @@ function mapSheet(){
   const f=IMP.files[IMP.at], m=f.map, tbl=f.tbl, confirm=f.status==='confirm';
   let h=confirm
     ?'<h3>Схоже на '+esc(f.app)+' — '+KIND_N[f.kind]+'</h3>'+
-     '<div class="coach warn"><b>Справжнього файла з цього застосунку я ще не бачив</b>'+
-     '<p>Формат узято з опису, а не з перевіреного експорту. Нижче — як я розклав стовпці. Перевір і підтвердь кожне поле; доки не підтвердиш, нічого не запишеться.</p></div>'
+     '<div class="coach warn"><b>Справжнього файла з цього застосунку в мене ще не було</b>'+
+     '<p>Формат узято з опису, а не з перевіреного експорту. Нижче — як розкладено стовпці. Перевір і підтвердь кожне поле; доки не підтвердиш, нічого не запишеться.</p></div>'
     :(f.status==='guess'
       ?'<h3>Не знаю, з якого це застосунку</h3>'+
-       '<p class="muted sm">Але назви стовпців зрозумілі, тож я розклав їх сам. Перевір кожне поле: вгадане — не знане.</p>'
+       '<p class="muted sm">Але назви стовпців зрозумілі, тож стовпці розкладено за назвами. Перевір кожне поле: вгадане — не знане.</p>'
       :'<h3>Не впізнаю цей файл</h3>'+
        '<p class="muted sm">Покажи, що в якому стовпці, — і я його прочитаю. Достатньо дати й хоча б одного стовпця з даними.</p>');
   h+='<div class="tiny dim" style="margin-top:8px">'+esc(f.name)+' · рядків: '+tbl.rows.length+' · стовпців: '+tbl.head.length+'</div>';
@@ -244,7 +244,7 @@ function mapSheet(){
   }).join('')+'</div>';
   h+=mapQuestions(f);
   if(m.err&&m.err.length)h+='<div class="coach bad" style="margin-top:12px">'+m.err.map(e=>'<p>'+esc(e)+'</p>').join('')+'</div>';
-  h+='<p class="tiny dim" style="margin-top:12px">Відповідність запамʼятаю, щойно імпорт буде прийнято: наступний файл із такими самими стовпцями впізнаю вже сам.</p>'+
+  h+='<p class="tiny dim" style="margin-top:12px">Відповідність запамʼятаю, щойно імпорт буде прийнято: наступний файл із такими самими стовпцями впізнаю вже автоматично.</p>'+
      '<button class="btn block primary" style="margin-top:12px" onclick="mapDone()">Далі</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="mapSkip()">Пропустити цей файл</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="importCancel()">Скасувати імпорт</button>';
@@ -267,24 +267,24 @@ function fileLine(f){
     if(n.items)bits.push('записів їжі: '+n.items);
     det=bits.join(' · ');
   }
-  return{head:(f.adapter.level==='learned'?'Формат, якого ти мене навчив: ':'Схоже на ')+'<b>'+esc(f.app)+'</b> — '+KIND_N[f.kind]+', '+what+', '+fmtSpan(p.from,p.to)+'.',det:det};
+  return{head:(f.adapter.level==='learned'?'Формат, який я вже знаю: ':'Схоже на ')+'<b>'+esc(f.app)+'</b> — '+KIND_N[f.kind]+', '+what+', '+fmtSpan(p.from,p.to)+'.',det:det};
 }
 function overlapText(o){
   const old=esc(srcName(o.old)), neu=esc(srcName(o.neu)), win=o.choice==='new'?neu:old, lose=o.choice==='new'?old:neu;
   let h='';
   if(o.kind==='bw'){
     h='<b>'+nDays(o.n)+' ваги є і в '+old+', і в '+neu+'</b><p>Числа різняться, в середньому на '+fnumI(o.diff,1)+' кг. За день вага одна, тож лишиться одне з двох. ';
-    if(o.why==='denser')h+='Зважувань за цей період: '+neu+' — '+o.b.n+', '+old+' — '+o.a.n+'. Де зважувались частіше, тим і користувались щодня, тому я обрав би '+(o.def==='new'?neu:old)+'.';
-    else if(o.why==='sameapp')h+='Це той самий застосунок, два файли: різниця — правка, зроблена після першого експорту. Я обрав би новий файл.';
-    else h+='Зважувань порівну, і котре число правильне — я не знаю. Без підстав нічого не міняю: лишається '+old+'. Якщо знаєш, де зважувався насправді, — перемкни.';
+    if(o.why==='denser')h+='Зважувань за цей період: '+neu+' — '+o.b.n+', '+old+' — '+o.a.n+'. Де зважувались частіше, тим і користувались щодня, тому раджу взяти '+(o.def==='new'?neu:old)+'.';
+    else if(o.why==='sameapp')h+='Це той самий застосунок, два файли: різниця — правка, зроблена після першого експорту. Раджу взяти новий файл.';
+    else h+='Зважувань порівну, і котре число правильне — я не знаю. Без підстав нічого не міняю: лишається '+old+'. Якщо точно знаєш, яке число правильне, — перемкни.';
   }else if(o.kind==='food'){
     h='<b>'+nDays(o.n)+' їжі є і в '+old+', і в '+neu+'</b><p>Скласти їх не можна: два записи одного дня разом — це день, якого ніхто не їв. День лишається за одним джерелом. ';
-    if(o.why==='fuller')h+='У ці дні в середньому: '+neu+' — '+o.b.kcal+' ккал, '+old+' — '+o.a.kcal+'. Забути можна лише записати, тож повніший запис ближчий до зʼїденого, і я обрав би '+(o.def==='new'?neu:old)+'.';
-    else if(o.why==='sameapp')h+='Це той самий застосунок, два файли: різниця — правка після першого експорту. Я обрав би новий файл.';
+    if(o.why==='fuller')h+='У ці дні в середньому: '+neu+' — '+o.b.kcal+' ккал, '+old+' — '+o.a.kcal+'. Забути можна лише записати, тож повніший запис ближчий до зʼїденого, і раджу взяти '+(o.def==='new'?neu:old)+'.';
+    else if(o.why==='sameapp')h+='Це той самий застосунок, два файли: різниця — правка після першого експорту. Раджу взяти новий файл.';
     else h+='Обидва записи майже однакові за калоріями ('+o.b.kcal+' і '+o.a.kcal+' ккал), і котрий точніший — я не знаю. Лишається '+old+'.';
   }else{
     h='<b>Заміри тіла за '+nDays(o.n)+' є і в '+old+', і в '+neu+'</b><p>Значень, що різняться: '+o.a.n+'. ';
-    if(o.why==='sameapp')h+='Це той самий застосунок, два файли: я обрав би новий.';
+    if(o.why==='sameapp')h+='Це той самий застосунок, два файли: раджу взяти новий.';
     else h+='Дві стрічки не порівняєш, і котра точніша — я не знаю. Лишається '+old+'.';
   }
   h+='</p><div class="row wrap" style="margin-top:8px">'+
@@ -303,7 +303,7 @@ function importPreviewSheet(){
   if(!IMP)return;
   const plan=importPlan(IMP.files,IMP.choices); IMP.plan=plan;
   const ready=plan.ordered, rest=IMP.files.filter(f=>ready.indexOf(f)<0);
-  let h='<h3>Що я знайшов</h3>', news=0;
+  let h='<h3>Що знайдено</h3>', news=0;
   ready.forEach((f,i)=>{
     const pf=plan.files[i], n=pf.n, L=fileLine(f), p=f.parcel;
     const add=[], had=[];
@@ -374,8 +374,8 @@ function partialRows(list,limit){
 }
 /* The rule and its error, said on the screen and not only in a comment. */
 const PARTIAL_NOTE='Ці дні записані, але не беруть участі в жодному розрахунку — ні у витратах, ні в середніх. '+
-  'Це оцінка, а не факт: я порівнюю день із тим, скільки ти зазвичай записував у сусідні тижні, і виключаю той, де записано менше ніж 60% від цього, '+
-  'або де все внесено за один раз і вийшло менше ніж 85%. Так само виглядає день, коли ти справді мало їв — хворів, був у дорозі, голодував навмисно. '+
+  'Це оцінка, а не факт: я порівнюю день із тим, скільки зазвичай записано в сусідні тижні, і виключаю той, де записано менше ніж 60% від цього, '+
+  'або де все внесено за один раз і вийшло менше ніж 85%. Так само виглядає день, коли справді мало їси: через хворобу, дорогу чи навмисне голодування. '+
   'Такий день поверни кнопкою «Рахувати». А день, де бракує одного прийому з чотирьох, я, навпаки, не помічу.';
 function importDoneSheet(){
   const R=IMPDONE; if(!R){closeSheet();return}
@@ -403,8 +403,8 @@ function importDoneSheet(){
     h+='<div class="sectitle" style="margin-top:18px">Де джерела перетнулись</div><div class="card tiny">'+R.overlaps.map(o=>{
       const what=o.kind==='bw'?nDays(o.n)+' ваги':(o.kind==='food'?nDays(o.n)+' їжі':'заміри тіла за '+nDays(o.n));
       return'<div class="lrow"><span class="grow">'+what+' є і в '+esc(srcName(o.old))+', і в '+esc(srcName(o.neu))+'; '+
-        (o.choice==='new'?'взяв ':'лишив ')+'<b>'+esc(srcName(o.choice==='new'?o.neu:o.old))+'</b>'+
-        (o.choice!==o.def?' — так вирішив ти':'')+'</span></div>'}).join('')+'</div>';
+        (o.choice==='new'?'взято ':'залишено ')+'<b>'+esc(srcName(o.choice==='new'?o.neu:o.old))+'</b>'+
+        (o.choice!==o.def?' — за твоїм вибором':'')+'</span></div>'}).join('')+'</div>';
   }
   const part=R.partial.filter(d=>!dayCounted(d.date));
   if(part.length){
@@ -481,7 +481,7 @@ function partialDaysSheet(){
   h+=list.length?'<div class="card" style="margin-top:12px">'+partialRows(list,60)+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="partialDropAsk(0)">Видалити всі '+nDays(list.length)+'</button>'
     :'<div class="card flat" style="margin-top:12px"><span class="sm muted">Зараз таких днів немає.</span></div>';
-  if(kept.length)h+='<div class="sectitle" style="margin-top:18px">Ти повернув у розрахунки</div><div class="card">'+kept.slice(0,40).map(d=>
+  if(kept.length)h+='<div class="sectitle" style="margin-top:18px">Повернуто в розрахунки</div><div class="card">'+kept.slice(0,40).map(d=>
     '<div class="lrow"><span class="grow sm num">'+fmtShort(d)+' · '+fnumI(dayTotals(d).kcal)+' ккал</span>'+
     '<button class="btn sm ghost" onclick="clearDayMark(\''+safeId(d)+'\');partialDaysSheet();render()">Повернути оцінку</button></div>').join('')+'</div>';
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';

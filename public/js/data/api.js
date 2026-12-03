@@ -382,6 +382,6 @@ document.addEventListener('DOMContentLoaded',function(){
   if(!/^#t=/.test(location.hash||''))return;
   authFromHash().then(function(ok){
     if(typeof render==='function')render();
-    if(ok&&typeof toast==='function')toast('Ти увійшов');
+    if(ok&&typeof toast==='function')toast('Вхід виконано');
   });
 });
