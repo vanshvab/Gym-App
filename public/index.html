@@ -530,6 +530,7 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .pipaste{display:flex;align-items:flex-end;gap:8px;text-align:left}
 .pipaste textarea{flex:1;min-height:44px;max-height:180px;border:0!important;border-radius:12px!important;background:var(--ctl)!important;
   padding:11px 12px!important;resize:none;font-size:var(--fs-md);line-height:1.4;box-shadow:none!important;outline:0}
+.pipaste textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pipbtn{flex:0 0 auto;height:44px;padding:0 16px;border-radius:12px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:700}
 .pipbtn.on{background:var(--accent);color:var(--accent-ink)}
 .pipbtn:active{transform:scale(.96)}
