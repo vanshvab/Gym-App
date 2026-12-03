@@ -10,24 +10,38 @@ let PIMP=null;   // {progs:[...], draft, busy, msg}
    hold: a file is read by its type, and whatever is pasted is sorted into a
    link, an account key or plain text. Hevy is one app among many. */
 function viewProgImport(){
+  const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
   return'<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 class="ptitle" style="margin-top:4px">Перенести програму</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">З будь-якого застосунку, від тренера чи з інтернету. Спершу покажу прочитане — ти перевіриш.</p>'+
-    '<button class="pidrop" onclick="piPickFile()">'+
-      '<span class="iwell2">'+icon('upload',24)+'</span>'+
-      '<b>Обрати файл</b>'+
-      '<span>Скриншот, фото, PDF, Excel, CSV чи текст</span></button>'+
+    /* One card, two ways in: a file, or whatever was copied. The fanned
+       tiles say "anything goes" before a word is read. */
+    '<div class="pihero">'+
+      '<div class="pifan" aria-hidden="true"><span>'+icon('camera',22)+'</span><span>'+icon('note',24)+'</span><span>'+icon('meso',22)+'</span></div>'+
+      '<b>Фото, файл чи посилання</b>'+
+      '<p>Розпізнаю дні, вправи, сети й повтори</p>'+
+      '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файл</button>'+
+      '<div class="pichips">'+chip('camera','Скриншот')+chip('note','PDF')+chip('meso','Excel · CSV')+'</div>'+
+      '<div class="pisep"></div>'+
+      '<div class="pipaste">'+
+        '<textarea id="pi_in" rows="1" placeholder="'+esc(tr('Посилання чи текст'))+'" oninput="piSense(this.value)"></textarea>'+
+        '<button class="pipbtn" id="pi_go" onclick="piPasteOrRead()">'+esc(tr('Вставити'))+'</button></div>'+
+      '<span id="pi_kind" class="pikind"></span>'+
+    '</div>'+
     '<input type="file" id="pi_file" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" '+
       'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="piFile(this)">'+
-    '<div class="pior"><span>або</span></div>'+
-    '<div class="pipaste">'+
-      '<textarea id="pi_in" rows="4" placeholder="'+esc(tr('Посилання або текст програми'))+'" oninput="piSense(this.value)"></textarea>'+
-      '<div class="pipbar"><span id="pi_kind" class="tiny dim"></span>'+
-      '<button class="btn sm primary" onclick="piPaste()">Прочитати</button></div></div>'+
-    '<p class="tiny muted" style="margin:10px 2px 0">Наприклад, у Hevy: програма → Share → Copy Link чи Save as Image.</p>'+
+    '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>'+
     '<div class="sectitle">Не програма, а історія?</div>'+
     '<div class="menu"><button onclick="importFilesSheet()"><span>Тренування, вага, заміри з файлів</span><i>›</i></button>'+
     '<button onclick="importSheet()"><span>Відновити резервну копію</span><i>›</i></button></div>';
+}
+/* Empty field: the button pastes from the clipboard. Something in it: the
+   same button reads it. One control, never a dead one. */
+async function piPasteOrRead(){
+  const el=$('#pi_in'); if(!el)return;
+  if(el.value.trim())return piPaste();
+  try{const t=await navigator.clipboard.readText(); if(t){el.value=t;piSense(t);return}}catch(e){}
+  el.focus();
 }
 const PI_KEY=/^[A-Za-z0-9]{8}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{12}$/;
 function piWhat(v){
@@ -37,7 +51,11 @@ function piWhat(v){
   return'text';
 }
 function piSense(v){
-  const k=piWhat(v), el=$('#pi_kind'); if(!el)return;
+  const k=piWhat(v), el=$('#pi_kind'), btn=$('#pi_go'), ta=$('#pi_in');
+  if(btn)btn.textContent=tr(k?'Прочитати':'Вставити');
+  if(btn&&btn.classList)btn.classList.toggle('on',!!k);
+  if(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,180)+'px'}
+  if(!el)return;
   el.textContent=k==='link'?tr('Посилання'):k==='key'?tr('Ключ API Hevy'):k==='text'?tr('Текст програми'):'';
 }
 function piPaste(){
@@ -137,21 +155,23 @@ function viewProgReview(){
   return h;
 }
 function piItem(di,ii){return PIMP.draft.days[di].items[ii]}
+/* Edit one exercise. Laid out like an iOS settings sheet: what it is at the
+   top, the swap as a row, each number with its value and a native-style
+   − | + stepper on the right, and one clear way out. "Готово" also confirms
+   a guessed match — leaving the sheet as it is means "yes, this one". */
 function piEdit(di,ii){
   const it=piItem(di,ii), ex=it.exId?exById(it.exId):null;
-  const step=(k,lo,hi)=>'<div class="pistep"><button class="iconbtn sm" aria-label="−" onclick="piStep('+di+','+ii+',\''+k+'\',-1)">'+icon('minus',16)+'</button>'+
-    '<b class="num" id="pis_'+k+'">'+it[k]+'</b><button class="iconbtn sm" aria-label="+" onclick="piStep('+di+','+ii+',\''+k+'\',1)">'+icon('plus',16)+'</button></div>';
-  sheet('<h3 style="padding-right:44px">'+esc(ex?exTitle(ex):it.name)+'</h3>'+
-    (it.how!=='exact'||!ex?'<p class="muted sm" style="margin:4px 0 0">'+esc(tr('прочитано:'))+' «'+esc(it.name)+'»</p>':'')+
-    '<div class="menu" style="margin-top:16px">'+
-      (it.how==='guess'&&ex?'<button onclick="piConfirm('+di+','+ii+')"><span>'+esc(tr('Так, це вона'))+'</span>'+icon('check',18)+'</button>':'')+
-      '<button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
-    '<div class="menu" style="margin-top:12px">'+
-      '<div class="pisrow"><span>Сети</span>'+step('sets')+'</div>'+
-      '<div class="pisrow"><span>Повтори від</span>'+step('repLow')+'</div>'+
-      '<div class="pisrow"><span>Повтори до</span>'+step('repHigh')+'</div></div>'+
-    '<button class="btn block '+(it.on?'danger':'')+'" style="margin-top:16px" onclick="piToggle('+di+','+ii+');closeSheet()">'+(it.on?'Не переносити':'Переносити')+'</button>');
+  const step=(k,label)=>'<div class="pisrow"><span>'+label+'</span><b class="num" id="pis_'+k+'">'+it[k]+'</b>'+
+    '<span class="istep"><button aria-label="−" onclick="piStep('+di+','+ii+',\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
+    '<button aria-label="+" onclick="piStep('+di+','+ii+',\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
+  sheet('<div class="pihead"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+
+      (it.how!=='exact'||!ex?'<span>'+esc(tr('прочитано:'))+' «'+esc(it.name)+'»</span>':'')+'</div>'+
+    '<div class="menu"><button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
+    '<div class="menu" style="margin-top:12px">'+step('sets','Сети')+step('repLow','Повтори від')+step('repHigh','Повтори до')+'</div>'+
+    (ex?'<button class="btn block primary" style="margin-top:20px" onclick="piDone('+di+','+ii+')">Готово</button>':'')+
+    '<button class="pioff" onclick="piToggle('+di+','+ii+');closeSheet()">'+(it.on?'Не переносити цю вправу':'Переносити цю вправу')+'</button>');
 }
+function piDone(di,ii){const it=piItem(di,ii);if(it.exId){it.how='exact';it.on=true}closeSheet();render()}
 function piStep(di,ii,k,d){
   const it=piItem(di,ii), max={sets:10,repLow:50,repHigh:60}[k];
   it[k]=Math.max(1,Math.min(max,(it[k]||1)+d));
