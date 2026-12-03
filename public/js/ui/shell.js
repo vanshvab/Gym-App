@@ -40,6 +40,22 @@ function renderSheet(){
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
 }
+/* A screen that could not be drawn. The cause is almost always state written
+   by an older version; the consequence used to be worse than the cause, since
+   a throw here left the page blank with no tab bar and no way to reach the
+   control that would clear it. This is that way back. */
+function viewBroken(e){
+  return'<div class="empty"><b>Не вдалось показати екран</b>'+
+    '<p class="sm">Щось у збережених даних не читається цією версією. Решта даних на місці.</p>'+
+    (ST.draft?'<button class="btn primary" style="margin-top:14px" onclick="dropBrokenDraft()">Відхилити незавершене тренування</button>':'')+
+    '<button class="btn ghost sm" style="margin-top:10px" onclick="NAV=[];TAB=\'train\';render()">На початок</button>'+
+    '<p class="tiny dim" style="margin-top:16px">'+esc(String((e&&e.message)||e||''))+'</p></div>';
+}
+function dropBrokenDraft(){
+  confirmSheet('Відхилити тренування?','Тренування буде закрито без запису.','Відхилити тренування',function(){
+    ST.draft=null;save();NAV=[];TAB='train';render();
+  });
+}
 function confirmSheet(title,body,okLabel,fn){
   window.__ok=fn;
   sheet('<h3>'+esc(title)+'</h3><p class="muted sm">'+esc(body)+'</p>'+

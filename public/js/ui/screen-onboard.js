@@ -85,11 +85,14 @@ function viewHow(first){
 let LIBDAYS=0;
 function libDays(n){LIBDAYS=LIBDAYS===n?0:n;render()}
 function progPer(P){return LIBDAYS||P.per}
+/* Sessions a week, over the muscles the library is written around. "Кожна"
+   would be a lie about a rebuild that stopped training a muscle altogether,
+   so a plan that dropped one says "решта груп" and the note below names them. */
 function freqLabel(r){
   const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean);
   if(!f.length)return'';
   const lo=Math.min.apply(null,f),hi=Math.max.apply(null,f);
-  return'кожна група '+(lo===hi?lo:lo+'–'+hi)+'× на тиждень';
+  return(r.dropped&&r.dropped.length?'решта груп ':'кожна група ')+(lo===hi?lo:lo+'–'+hi)+'× на тиждень';
 }
 function viewLib(){
   const n=LIBDAYS, list=PROGRAMS.slice().sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
@@ -105,7 +108,7 @@ function viewLib(){
     '<div class="row wrap tiny" style="margin-top:10px">'+
     (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
     '<span class="pill">'+(own?p.time:sessionTime(r.perDay))+' хв</span>'+
-    '<span class="pill '+(p.weak&&own?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
+    '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
     (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div></div>'+
     '<span class="dim">›</span></div></button>'}).join('')+'</div>';
   return h;

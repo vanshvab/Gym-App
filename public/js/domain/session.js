@@ -52,6 +52,34 @@ function draftCursor(d){
   return en.length?{ei:en.length-1,si:-1,exId:en[en.length-1].exId,of:en[en.length-1].sets.length}:null;
 }
 
+/* A draft read back from storage, made safe to draw.
+   It was written by some earlier version of the app, or by a write that did
+   not finish, so nothing in it is taken on trust. This is not tidiness: the
+   logger is the first screen a lifter with an open workout sees, and a shape
+   it cannot draw throws before the tab bar is rendered — a blank page with no
+   way back to the button that would throw the workout away.
+   Returns the draft, repaired in place, or null when nothing is left of it. */
+function normalizeDraft(d){
+  if(!d||typeof d!=='object')return null;
+  if(!Array.isArray(d.entries))d.entries=[];
+  d.entries=d.entries.filter(en=>en&&typeof en==='object'&&en.exId);
+  const rest=(ST.settings&&ST.settings.rest)||150;
+  d.entries.forEach(en=>{
+    en.sets=Array.isArray(en.sets)?en.sets.filter(s=>s&&typeof s==='object'):[];
+    if(!(en.rest>0))en.rest=rest;
+    if(typeof en.note!=='string')en.note='';
+  });
+  if(!(d.started>0))d.started=Date.now();
+  if(!d.id)d.id=uid();
+  if(typeof d.dayName!=='string')d.dayName='—';
+  if(typeof d.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))d.date=today();
+  if(!d.fb||typeof d.fb!=='object')d.fb={};
+  if(!d.fin||typeof d.fin!=='object')d.fin={};
+  if(d.plan&&!Array.isArray(d.plan))delete d.plan;
+  if(!restLeft(d.rest,Date.now()))d.rest=null;
+  return d;
+}
+
 /* ---------- what the plan handed out, and what was done with it ----------
    When a day starts, the plan's side of it is copied into the draft: one row
    per slot. Every entry remembers the slot it came from (`src`); an exercise

@@ -423,5 +423,12 @@ Object.assign(DICT,{
   "Частота після перебудови:": "Frequency after the rebuild:",
   "Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).": "Two sessions per group a week is the frequency below which growth was smaller in the meta-analysis (Schoenfeld et al., 2016).",
   "Все тіло B": "Full body B",
-  "Все тіло C": "Full body C"
+  "Все тіло C": "Full body C",
+  "решта груп": "the rest of the groups",
+
+  "Не вдалось показати екран": "That screen could not be drawn",
+  "Щось у збережених даних не читається цією версією. Решта даних на місці.": "Something in the stored data cannot be read by this version. The rest of your data is where it was.",
+  "Відхилити незавершене тренування": "Discard the unfinished workout",
+  "На початок": "Back to the start",
+  "Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.": "The stored data cannot be read. The app opened empty; the damaged record was left where it was."
 });

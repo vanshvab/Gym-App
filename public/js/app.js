@@ -7,6 +7,27 @@
    router + boot
    ============================================================ */
 let SCREEN=null;                                  // the screen drawn last time
+function viewFor(cur,ob){
+  if(cur){
+    if(cur.screen==='log')return viewLog();
+    if(cur.screen==='finish')return viewFinish();
+    if(cur.screen==='ex')return viewEx(cur.params);
+    if(cur.screen==='exList')return viewExList();
+    if(cur.screen==='acts')return viewActs();
+    if(cur.screen==='how')return viewHow();
+    if(cur.screen==='lib')return viewLib();
+    if(cur.screen==='prog')return viewProgram(cur.params);
+    if(cur.screen==='mesoNew')return viewMesoNew();
+    if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
+    return '';
+  }
+  if(ob)return viewOnboard(ob);
+  if(TAB==='train')return viewTrain();
+  if(TAB==='food')return viewFood();
+  if(TAB==='crew')return viewCrew();
+  if(TAB==='prog')return viewProg();
+  return viewMe();
+}
 function render(){
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
@@ -23,34 +44,17 @@ function render(){
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
 
+  /* One screen failing must not take the app with it: the tab bar is drawn
+     below, and without it there is no way off a screen that cannot be drawn. */
   let html='';
-  if(cur){
-    if(cur.screen==='log')html=viewLog();
-    else if(cur.screen==='finish')html=viewFinish();
-    else if(cur.screen==='ex')html=viewEx(cur.params);
-    else if(cur.screen==='exList')html=viewExList();
-    else if(cur.screen==='acts')html=viewActs();
-    else if(cur.screen==='how')html=viewHow();
-    else if(cur.screen==='lib')html=viewLib();
-    else if(cur.screen==='prog')html=viewProgram(cur.params);
-    else if(cur.screen==='mesoNew')html=viewMesoNew();
-    else if(cur.screen==='mesoEdit')html=viewMesoEdit(cur.params);
-  } else if(ob){
-    html=viewOnboard(ob);
-  } else {
-    if(TAB==='train')html=viewTrain();
-    else if(TAB==='food')html=viewFood();
-    else if(TAB==='crew')html=viewCrew();
-    else if(TAB==='prog')html=viewProg();
-    else html=viewMe();
-  }
+  try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob?'none':'';
   renderTabs();
   /* The running workout follows the lifter to every screen but its own. */
-  renderWorkoutBar();drawRest();hydratePhotos();
+  try{renderWorkoutBar();drawRest();hydratePhotos()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
   SCREEN=now;saveUI();
@@ -64,10 +68,14 @@ window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
 
 load();applyTheme();
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
+/* Whatever an earlier version left in the draft, the logger has to be able to
+   draw it — otherwise the first screen after a restart is a blank page. */
+ST.draft=normalizeDraft(ST.draft);
 document.documentElement.lang=LANGUAGE();
 if(CL().token)cloudPush();
 restoreUI();
 render();
+if(LOADBROKEN)toast('Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.');
 
 if('serviceWorker' in navigator)window.addEventListener('load',function(){
   navigator.serviceWorker.register('./sw.js').then(function(r){
