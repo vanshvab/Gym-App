@@ -57,7 +57,7 @@ function importFilesSheet(){
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
     '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
     'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю.</p>'+
-    (maps.length?'<div class="sectitle" style="margin-top:16px">Формати, які я вже знаю</div><div class="card">'+
+    (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
         '<button class="btn sm ghost" onclick="importForget('+i+')">Забути</button></div>').join('')+'</div>':'')+
@@ -330,7 +330,7 @@ function importPreviewSheet(){
       '<div class="tiny muted" style="margin-top:4px">'+(f.skip?'Пропущено на твоє прохання.':'Не імпортую: '+esc(f.err||'не вдалося прочитати')+'.')+'</div></div>';
   });
   if(plan.overlaps.length){
-    h+='<div class="sectitle" style="margin-top:18px">Де джерела перетинаються</div>';
+    h+='<div class="sectitle">Де джерела перетинаються</div>';
     plan.overlaps.forEach((o,i)=>{o.idx=i;h+=overlapText(o)});
   }
   if(!ready.length)
@@ -381,7 +381,7 @@ function importDoneSheet(){
   const R=IMPDONE; if(!R){closeSheet();return}
   let h='<h3>Імпорт завершено</h3>';
   R.results.forEach(r=>{
-    h+='<div class="sectitle" style="margin-top:16px;overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
+    h+='<div class="sectitle" style="overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
     if(r.kind==='workouts')h+=workoutsResultHtml(r);
     else{
       const n=r.n, cells=[];
@@ -400,7 +400,7 @@ function importDoneSheet(){
     }
   });
   if(R.overlaps.length){
-    h+='<div class="sectitle" style="margin-top:18px">Де джерела перетнулись</div><div class="card tiny">'+R.overlaps.map(o=>{
+    h+='<div class="sectitle">Де джерела перетнулись</div><div class="card tiny">'+R.overlaps.map(o=>{
       const what=o.kind==='bw'?nDays(o.n)+' ваги':(o.kind==='food'?nDays(o.n)+' їжі':'заміри тіла за '+nDays(o.n));
       return'<div class="lrow"><span class="grow">'+what+' є і в '+esc(srcName(o.old))+', і в '+esc(srcName(o.neu))+'; '+
         (o.choice==='new'?'взято ':'залишено ')+'<b>'+esc(srcName(o.choice==='new'?o.neu:o.old))+'</b>'+
@@ -409,14 +409,14 @@ function importDoneSheet(){
   const part=R.partial.filter(d=>!dayCounted(d.date));
   if(part.length){
     const items=ST.food.log.filter(x=>part.some(d=>d.date===x.date)).length;
-    h+='<div class="sectitle" style="margin-top:18px">Дні, схожі на неповні: '+part.length+'</div>'+
+    h+='<div class="sectitle">Дні, схожі на неповні: '+part.length+'</div>'+
       '<p class="muted sm">'+PARTIAL_NOTE+'</p>'+
       '<div class="card" style="margin-top:10px">'+partialRows(part,12)+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="partialDropAsk(1)">Видалити ці '+nDays(part.length)+' — записів їжі: '+items+'</button>';
   }
   const frag=R.frag.filter(x=>ST.sessions.some(s=>s.id===x.id&&!sessionCounted(s)));
   if(frag.length){
-    h+='<div class="sectitle" style="margin-top:18px">Тренування, схожі на уривки: '+frag.length+'</div>'+
+    h+='<div class="sectitle">Тренування, схожі на уривки: '+frag.length+'</div>'+
       '<p class="muted sm">Менше трьох робочих сетів — це радше початок тренування, ніж тренування. Сети лишаються в історії вправ і в обʼємі, '+
       'але в кількість тренувань ці записи не йдуть. Якщо то був один важкий підхід і це справді все тренування — поверни його.</p>'+
       '<div class="card" style="margin-top:10px">'+frag.slice(0,12).map(x=>
@@ -481,7 +481,7 @@ function partialDaysSheet(){
   h+=list.length?'<div class="card" style="margin-top:12px">'+partialRows(list,60)+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="partialDropAsk(0)">Видалити всі '+nDays(list.length)+'</button>'
     :'<div class="card flat" style="margin-top:12px"><span class="sm muted">Зараз таких днів немає.</span></div>';
-  if(kept.length)h+='<div class="sectitle" style="margin-top:18px">Повернуто в розрахунки</div><div class="card">'+kept.slice(0,40).map(d=>
+  if(kept.length)h+='<div class="sectitle">Повернуто в розрахунки</div><div class="card">'+kept.slice(0,40).map(d=>
     '<div class="lrow"><span class="grow sm num">'+fmtShort(d)+' · '+fnumI(dayTotals(d).kcal)+' ккал</span>'+
     '<button class="btn sm ghost" onclick="clearDayMark(\''+safeId(d)+'\');partialDaysSheet();render()">Повернути оцінку</button></div>').join('')+'</div>';
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
@@ -508,7 +508,7 @@ function coverageSheet(){
   const excl=excludedDays().length;
   c.kinds.forEach(k=>{
     if(!k.rows.length)return;
-    h+='<div class="sectitle" style="margin-top:18px">'+COVER_N[k.kind]+'</div><div class="card">';
+    h+='<div class="sectitle">'+COVER_N[k.kind]+'</div><div class="card">';
     k.rows.forEach(r=>{
       h+='<div style="padding:8px 0"><div class="spread"><span class="nm sm">'+esc(srcName(r.src))+'</span>'+
         '<span class="tiny dim num">'+fmtShort(r.from)+' — '+fmtShort(r.to)+' · '+r.n+' дн.</span></div>'+
@@ -525,7 +525,7 @@ function coverageSheet(){
   });
   const imps=ST.imports||[];
   if(imps.length){
-    h+='<div class="sectitle" style="margin-top:18px">Імпортовані файли</div><div class="card">'+imps.map(b=>
+    h+='<div class="sectitle">Імпортовані файли</div><div class="card">'+imps.map(b=>
       '<div class="lrow"><div class="grow"><span class="nm sm" style="overflow-wrap:anywhere">'+esc(b.name)+'</span>'+
       '<div class="tiny dim">'+esc(b.app||'')+(b.app?' · ':'')+new Date(b.at).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})+'</div></div>'+
       '<button class="btn sm ghost" onclick="undoImportAsk(\''+safeId(b.id)+'\')">Скасувати</button></div>').join('')+'</div>';

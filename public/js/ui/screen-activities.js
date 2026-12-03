@@ -28,7 +28,7 @@ function saveAct(){
 function viewActs(){
   const list=acts();
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0"><h2 style="font-size:22px">Активності</h2>'+
+    '<div class="spread" style="margin:12px 0"><h2 style="font-size:20px">Активності</h2>'+
     '<button class="btn sm primary" onclick="actSheet()">+ Записати</button></div>';
 
   const w=actWeek(1)[0], sess=ST.sessions.filter(s=>s.date>=weekStart(today())).length;
@@ -39,7 +39,7 @@ function viewActs(){
 
   h+=triCard();
 
-  h+='<div class="sectitle" style="margin-top:20px">Історія</div>';
+  h+='<div class="sectitle">Історія</div>';
   if(!list.length)h+='<div class="empty"><b>Поки нічого</b>'+
     '<p class="sm">Силові тренування пишуться на вкладці Тренування. Тут — усе інше: біг, плавання, вело, гори.</p></div>';
   list.slice(0,40).forEach(a=>{
@@ -69,7 +69,7 @@ function triCard(){
   });
   const names={swim:'Плавання',bike:'Велосипед',run:'Біг'};
   const missing=TRI.filter(t=>!by[t].n);
-  let h='<div class="sectitle" style="margin-top:20px">Тріатлон · 90 днів</div><div class="card">'+
+  let h='<div class="sectitle">Тріатлон · 90 днів</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
     TRI.map(t=>'<div><div class="tiny dim">'+names[t]+'</div>'+
       '<b class="num" style="font-family:var(--font-display);font-size:19px">'+(Math.round(by[t].dist*10)/10||0)+'</b>'+

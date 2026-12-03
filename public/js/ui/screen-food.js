@@ -21,7 +21,7 @@ function coachLines(list){
 
 function viewFood(){
   const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
-  let h='<div class="spread"><div><h2 style="font-size:22px">Харчування</h2>'+
+  let h='<div class="spread"><div><h2 style="font-size:20px">Харчування</h2>'+
     '<div class="tiny muted">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
@@ -121,7 +121,7 @@ function phaseDraw(){
   const w=trendAt(trendSeries(30),today());
   let h='<h3>Фаза</h3><div class="row wrap">'+DIET_KINDS.map(k=>'<button class="pill '+(PH.kind===k?'acc':'')+
     '" onclick="phaseKind(\''+k+'\')">'+DIET_KIND_N[k]+'</button>').join('')+'</div>'+
-    '<div class="sectitle" style="margin-top:18px">Темп зміни ваги</div>';
+    '<div class="sectitle">Темп зміни ваги</div>';
   dietPresets(PH.kind).forEach(p=>{
     const on=p.id===PH.preset;
     h+='<button class="card'+(on?'':' flat')+'" style="width:100%;text-align:left;margin-bottom:8px'+(on?';background:var(--tile-2)':'')+
@@ -135,11 +135,11 @@ function phaseDraw(){
         '<div class="dim">'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</div></div>').join(''):'')+
       '</button>';
   });
-  h+='<div class="sectitle" style="margin-top:14px">Тривалість</div>'+
+  h+='<div class="sectitle">Тривалість</div>'+
     '<div class="row"><label class="field grow"><span>Тижнів</span><input type="number" id="ph_w" inputmode="numeric" min="1" max="104" value="'+esc(PH.weeks)+'" placeholder="—"></label>'+
     '<label class="field grow"><span>Початок</span><input type="date" id="ph_s" value="'+esc(PH.start)+'" max="'+today()+'"></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
-    '<div class="sectitle" style="margin-top:14px">Для розрахунку</div>'+
+    '<div class="sectitle">Для розрахунку</div>'+
     '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="number" id="ph_bf" step="0.5" min="3" max="60" inputmode="decimal" value="'+esc(PH.bf)+'" placeholder="—"></label>'+
     '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
@@ -217,7 +217,7 @@ function dayItems(d){
   let h='';
   Object.keys(meals).forEach(mk=>{
     const mt=meals[mk].reduce((a,i)=>a+i.per.kcal*i.g/100,0);
-    h+='<div class="sectitle" style="margin-top:18px">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
+    h+='<div class="sectitle">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
     meals[mk].forEach(i=>{
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
         '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
@@ -239,7 +239,7 @@ function weeklyGrid(){
      "з 0" and it could not be read at all. Each row says what it is, and the
      week has its days along the top. */
   const GRID='display:grid;grid-template-columns:34px repeat(7,1fr) 58px;gap:4px;align-items:end';
-  let h='<div class="sectitle" style="margin-top:22px">Тиждень по БЖВ</div><div class="card">';
+  let h='<div class="sectitle">Тиждень по БЖВ</div><div class="card">';
   /* The weekday names come from the date, not from a list of Ukrainian
      abbreviations: a two-letter dictionary key is exactly the kind that
      matches inside a longer word, and the browser already knows these. */
@@ -294,7 +294,7 @@ function spark(vals,col){
 function insights(ck){
   const e=ck?ck.measured:expenditure(14), s=trendSeries(28), eb=e?{diff:Math.round(e.intake-e.tdee)}:null;
   const tw=s.filter(x=>x.trend!=null).slice(-14).map(x=>x.trend);
-  let h='<div class="sectitle" style="margin-top:22px">Аналітика</div>'+
+  let h='<div class="sectitle">Аналітика</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
 
   /* The measured figure with the width of its own doubt beside it; with no
@@ -345,7 +345,7 @@ function habitGrid(days){
 function habits(){
   const w=habit(30,loggedWeight), f=habit(30,loggedFood);
   const wk=d=>d.slice(-7).filter(x=>x.hit).length;
-  return'<div class="sectitle" style="margin-top:22px">Звички</div>'+
+  return'<div class="sectitle">Звички</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
     '<div class="card"><b class="sm">Зважування</b><div class="tiny dim">за 30 днів</div>'+
     '<div style="margin:10px 0 8px">'+habitGrid(w)+'</div>'+

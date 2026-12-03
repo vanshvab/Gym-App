@@ -99,7 +99,7 @@ const planWeeks=P=>P.weeks||rampForecast(P.days).weeks;
 function mbDerivedHtml(){
   if(!MB.days.some(d=>d.slots.length))return'';
   const fc=rampForecast(MB.days);
-  return'<div class="sectitle" style="margin-top:18px">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
+  return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень. Риски: MEV · MAV · MRV. Старт має лежати між першими двома.</p>'+
     fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>';
 }
@@ -114,7 +114,7 @@ function viewMesoNew(){
   const has=MB.days.some(d=>d.slots.length);
   mbKeep();
   let h='<button class="btn sm ghost" onclick="mbLater()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
+    '<h2 style="font-size:20px;margin:12px 0">Свій план</h2>'+
     '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
   if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
   h+=fixesNote(MB.fixes);
@@ -128,10 +128,10 @@ function viewMesoNew(){
      that already hold movements made the selection jump to a number the
      lifter never pressed, and on a plan with empty days it highlighted
      nothing at all. */
-  h+='<div class="sectitle" style="margin-top:18px">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
+  h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
     (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
 
-  h+='<div class="sectitle" style="margin-top:18px">Дні</div>';
+  h+='<div class="sectitle">Дні</div>';
   MB.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
       '<input type="text" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
@@ -264,7 +264,7 @@ function mbAdd(di,id){
 /* Why the block is as long as it is: the ramp, muscle by muscle. */
 function forecastCard(fc,weeks,rp){
   const late=fc.rows.filter(r=>r.st==='over'||r.st==='above'), low=fc.rows.filter(r=>r.st==='below'&&!lm(r.k).opt);
-  let h='<div class="sectitle" style="margin-top:18px">Довжина блоку</div><div class="card">'+
+  let h='<div class="sectitle">Довжина блоку</div><div class="card">'+
     '<div class="readout"><b class="num">'+weeks+'</b><span>тижнів росту + тиждень розвантаження</span></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Розрахунок: якщо відновлення дозволяє додавати сет на групу щотренування, '+
     'до тижня '+fc.raw+' половина груп дійде до зони, де відновлення вже на межі. Далі накопичувати нема куди. '+
@@ -312,7 +312,7 @@ function viewMesoEdit(p){
   if(!m)return'<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
   const w=viewWeek(m), ref="ST.mesos.find(x=>x.id==='"+m.id+"')";
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">'+esc(m.name)+'</h2>'+
+    '<h2 style="font-size:20px;margin:12px 0">'+esc(m.name)+'</h2>'+
     '<p class="muted sm">'+(isDeload(m,w)?'Сети на тиждень розвантаження':'Сети на тиждень '+w)+'. Міняй вручну — або лишай: після кожного тренування вони підлаштовуються самі, окремо для кожної групи мʼязів.</p>';
   m.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';
@@ -326,12 +326,12 @@ function viewMesoEdit(p){
     h+='</div>';
   });
   const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
-  h+='<div class="sectitle" style="margin-top:18px">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volLegend(ks)+
+  h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volLegend(ks)+
     ks.map(k=>volBar(k,pv[k],pi[k])).join('')+'</div>';
 
   if(!isDeload(m,w)&&!mesoFinished(m)){
     const fc=mesoForecast(m);
-    h+='<div class="sectitle" style="margin-top:18px">Темп до межі</div><div class="card">'+
+    h+='<div class="sectitle">Темп до межі</div><div class="card">'+
       '<p class="tiny muted" style="margin:0 0 6px">Коли група дійде до зони, де відновлення на межі, якщо сети ростимуть тим темпом, яким росли. '+
       'Справжню межу показує не розрахунок, а повтори: двічі поспіль не вдалося повторити — це вона.</p>'+
       fc.slice().sort((a,b)=>a.zone-b.zone).map(r=>
@@ -344,7 +344,7 @@ function viewMesoEdit(p){
   /* How this plan is run, where the lifter looks at the plan — and, for one
      run without a block, the way to the other choice. It was promised when
      that choice was made. */
-  if(m.plain)h+='<div class="sectitle" style="margin-top:18px">Як ведеться</div><div class="card">'+
+  if(m.plain)h+='<div class="sectitle">Як ведеться</div><div class="card">'+
     '<b class="sm">Без блоку</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">RIR '+rirFor(m,w)+' щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.</p>'+
     '<button class="btn sm block ghost" style="margin-top:12px" onclick="runFromPlan(\''+m.id+'\')">Почати на цьому плані мезоцикл</button></div>';

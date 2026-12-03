@@ -77,7 +77,7 @@ function exTechHTML(d){
   let h='<div class="card" style="margin-top:10px">';
   if(d.setup.length)h+='<div class="sectitle">Підготовка</div>'+d.setup.map((t,i)=>exNum(i+1,t)).join('');
   if(d.steps.length)h+='<div class="sectitle"'+(d.setup.length?' style="margin-top:14px"':'')+'>Виконання</div>'+d.steps.map((t,i)=>exNum(i+1,t)).join('');
-  if(d.mistakes.length)h+='<div class="sectitle" style="margin-top:14px">Типові помилки</div>'+d.mistakes.map(exBullet).join('');
+  if(d.mistakes.length)h+='<div class="sectitle">Типові помилки</div>'+d.mistakes.map(exBullet).join('');
   if(d.safety)h+='<p class="tiny muted" style="margin-top:14px">'+esc(d.safety)+'</p>';
   return h+'</div>';
 }
@@ -104,7 +104,7 @@ function viewEx(p){
   }
 
   /* progression */
-  h+='<div class="sectitle" style="margin-top:18px">Прогресія</div><div class="card" style="margin-top:8px">'+
+  h+='<div class="sectitle">Прогресія</div><div class="card" style="margin-top:8px">'+
     '<div class="row wrap tiny" style="margin-bottom:8px">'+
       Object.keys(EXPERS).map(k=>'<button class="pill '+(EXPER===k?'acc':'')+'" onclick="EXPER=\''+k+'\';render()">'+EXPERS[k]+'</button>').join('')+'</div>'+
     '<div class="row wrap tiny" style="margin-bottom:8px">'+
@@ -113,7 +113,7 @@ function viewEx(p){
   const tb=exTable(rows);
   if(tb)h+='<div class="card" style="margin-top:10px">'+tb+'</div>';
 
-  h+='<div class="sectitle" style="margin-top:18px">Рекорди</div><div class="card">'+
+  h+='<div class="sectitle">Рекорди</div><div class="card">'+
      prRow('Найбільша вага',P.hw?P.hw+' кг':'—',P.hwD)+
      prRow('Найкращий 1ПМ',P.b1?P.b1.toFixed(1)+' кг':'—',P.b1D)+
      prRow('Найкращий сет',P.bsv?P.bsvS:'—','')+
@@ -121,19 +121,19 @@ function viewEx(p){
 
   const reps=Object.keys(P.byReps).map(Number).sort((a,b)=>a-b);
   if(reps.length){
-    h+='<div class="sectitle" style="margin-top:18px">Рекорд на кількість повторів</div><div class="card">'+
+    h+='<div class="sectitle">Рекорд на кількість повторів</div><div class="card">'+
       reps.map(r=>'<div class="lrow"><span class="grow num sm">'+r+' повт.</span><b class="num sm">'+P.byReps[r]+' кг</b></div>').join('')+'</div>';
   }
 
   /* notes: the text is put in after the draw (afterRenderEx), because the
      translation layer rewrites whatever is in the markup. */
   const nt=ST.exNotes&&ST.exNotes[id];
-  h+='<div class="sectitle" style="margin-top:18px">Нотатки</div><div class="card">'+
+  h+='<div class="sectitle">Нотатки</div><div class="card">'+
     '<textarea id="exnote" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
       'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
     '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
 
-  h+='<div class="sectitle" style="margin-top:18px">Історія</div>';
+  h+='<div class="sectitle">Історія</div>';
   const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
   if(!hist.length)h+='<p class="muted sm">Ще не виконувалась.</p>';
   hist.forEach(s=>{
@@ -210,7 +210,7 @@ function viewExList(){
   const q=window.__exq||'', m=window.__exm||'';
   const list=exFilter(q,m), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0"><h2 style="font-size:22px">Вправи</h2>'+
+    '<div class="spread" style="margin:12px 0"><h2 style="font-size:20px">Вправи</h2>'+
     '<button class="btn sm primary" onclick="newExSheet()">+ Своя</button></div>'+
     '<input type="text" id="exq" placeholder="Пошук" autocomplete="off">'+
     '<div class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+muscleChips(m,'exSetM')+'</div>';
@@ -340,8 +340,8 @@ function fillPick(){
   let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:window.__pick,q:1})">+ Створити свою вправу</button>';
   if(!q.trim()&&!m){
     const rec=recentEx(8);
-    if(rec.length)h+='<div class="sectitle" style="margin-top:12px">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
-      '<div class="sectitle" style="margin-top:12px">Усі вправи</div>';
+    if(rec.length)h+='<div class="sectitle">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
+      '<div class="sectitle">Усі вправи</div>';
   }
   if(!list.length)h+='<p class="muted sm" style="margin-top:10px">Нічого не знайдено.</p>';
   else h+=exCount(shown.length,list.length)+'<div>'+shown.map(pickRow).join('')+'</div>'+

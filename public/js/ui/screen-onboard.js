@@ -37,7 +37,7 @@ function obBack(k){
 function obAuth(){
   const e=CL().email||'';
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
-    '<h2 style="font-size:22px">Спочатку — акаунт</h2>'+
+    '<h2 style="font-size:20px">Спочатку — акаунт</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Пароля немає: на пошту прийде код. Акаунт потрібен для друзів, стрічки та спільних тренувань. '+
     'Самі тренування зберігаються на цьому пристрої.</p>'+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
@@ -71,7 +71,7 @@ function obYou(){
   const p=ST.profile, sx=SEX(), yr=p.born||'';
   const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
   return (signedIn()?'':obBack('auth'))+
-    '<h2 style="font-size:22px">Трохи про тебе</h2>'+
+    '<h2 style="font-size:20px">Трохи про тебе</h2>'+
     '<p class="muted sm" style="margin:8px 0 16px">Від цього залежать нижня межа калорій, пороги відсотка жиру й мінімум клітковини. '+
     'Це єдине, на що впливає ця відповідь: програму тренувань вона не міняє — доказів, що обсяг чи частота мають відрізнятись, немає.</p>'+
     '<div class="card">'+
@@ -99,7 +99,7 @@ function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
 function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
   let h=(signedIn()?'':obBack('auth'))+
-    '<h2 style="font-size:22px">Є прогрес в інших застосунках?</h2>'+
+    '<h2 style="font-size:20px">Є прогрес в інших застосунках?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Перенесемо історію — тоді рекорди, графіки й підказки ваги працюють із першого дня, а не з нуля.</p>';
   /* With history already in, the step used to offer only "next" and "add
      another file". Both move forward. A file picked by mistake had no way
@@ -162,7 +162,7 @@ function viewHow(first){
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
   const mine=ST.mesos.slice(-3).reverse();
   return(first?'':'<button class="btn sm ghost" style="margin-bottom:12px" onclick="back()">‹ Назад</button>')+
-    '<h2 style="font-size:22px">Що тренуємо?</h2>'+
+    '<h2 style="font-size:20px">Що тренуємо?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Яким би не був твій вибір, далі однаково: записуєш сети, після тренування відповідаєш, як відновлюєшся, — і наступний тиждень підлаштовується. '+
     'Як вести план із тижня в тиждень, спитаю наступним кроком — коли план уже буде перед очима.</p>'+
     '<div style="margin-top:16px"></div>'+planDraftCard()+
@@ -262,7 +262,7 @@ function viewRun(){
   const para=(t,top)=>'<p class="muted sm" style="margin:'+(top==null?10:top)+'px 0 0">'+t+'</p>';
 
   let h='<button class="btn sm ghost" onclick="runBack()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">Як вести цей план?</h2>'+
+    '<h2 style="font-size:20px;margin:12px 0 4px">Як вести цей план?</h2>'+
     '<p class="muted sm" style="margin:8px 0 14px">Що тренуємо — вирішено. Лишилось одне: як вести план із тижня в тиждень.</p>';
 
   /* The plan itself, so the question is asked about something visible. */
@@ -374,7 +374,7 @@ function viewLib(){
   const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
   const list=PROGRAMS.filter(x=>!x.spec).sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
+    '<h2 style="font-size:20px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
     '<p class="tiny muted" style="margin:0 2px 0">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>'+
@@ -431,17 +431,17 @@ function viewProgram(p){
   const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
   const days=plan.days, fc=rampForecast(days), fq=programFrequency(days);
   let h='<button class="btn sm ghost" onclick="libBack()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
+    '<h2 style="font-size:20px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
     '<p class="muted sm">'+P.who+'</p>';
   /* A focus is written three times over — for three, four and six days — so
      no single number is "as written" and the pills carry no such mark; the
      line under them says which week this one stands on. */
-  h+='<div class="sectitle" style="margin-top:16px">Днів на тиждень</div>'+dayPills(plan.n,P.spec?0:P.per,'progDays')+
+  h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(plan.n,P.spec?0:P.per,'progDays')+
     (P.spec&&plan.same?'<p class="tiny muted" style="margin:10px 2px 0">'+focusBaseLine(plan)+' На 3, 4 і 6 днів фокус написано окремо; на 2 і 5 — перебудовано.</p>':'')+
     rebuildNote(plan);
   if(P.spec){
     const ff=focusFreq(focus,days);
-    h+='<div class="sectitle" style="margin-top:16px">Що ростимо</div><div class="row wrap">'+
+    h+='<div class="sectitle">Що ростимо</div><div class="row wrap">'+
       Object.keys(FOCUS).map(k=>'<button class="pill '+(PFOCUS===k?'acc':'')+'" aria-pressed="'+(PFOCUS===k)+'" onclick="PFOCUS=\''+k+'\';render()">'+FOCUS[k].n+'</button>').join('')+'</div>'+
       '<p class="tiny muted" style="margin:10px 2px 0">'+ff.text+'.</p>';
     /* The method is three visits a week or more. Two days cannot give that,
@@ -457,7 +457,7 @@ function viewProgram(p){
   h+='<div class="card" style="margin-top:16px">'+
     '<p class="tiny muted" style="margin:0">'+(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+'</p></div>';
 
-  h+='<div class="sectitle" style="margin-top:18px">Тиждень</div>';
+  h+='<div class="sectitle">Тиждень</div>';
   days.forEach((d,i)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">D'+(i+1)+' · '+d.name+'</b>'+
       '<span class="tiny dim num">'+sum(d.slots.map(s=>s.sets))+' сетів</span></div>'+
@@ -466,7 +466,7 @@ function viewProgram(p){
   });
 
   const F=focus?FOCUS[focus].mus:[];
-  h+='<div class="sectitle" style="margin-top:18px">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
+  h+='<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень; риски: MEV · MAV · MRV. '+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
     (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+

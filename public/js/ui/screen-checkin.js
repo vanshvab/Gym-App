@@ -48,7 +48,7 @@ function checkInDraw(){
   const lines=[c.note].concat(c.paceLine?[c.paceLine]:[]).concat(c.flags.filter(x=>x!==c.note));
   h+='<div class="card stack" style="margin-top:10px">'+coachLines(lines)+checkInSplit(c)+'</div>';
 
-  h+='<div class="sectitle" style="margin-top:18px">Нові цілі</div><div class="card">'+
+  h+='<div class="sectitle">Нові цілі</div><div class="card">'+
     [['Калорії',g.kcal,c.kcal,'ккал'],['Білок',g.p,c.p,'г'],['Вуглеводи',g.c,c.c,'г'],['Жири',g.f,c.f,'г']]
       .map(([l,o,n,u])=>'<div class="lrow"><span class="grow sm">'+l+'</span>'+
         '<span class="num tiny dim">'+fnum(o)+'</span>'+

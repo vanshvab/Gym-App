@@ -222,8 +222,8 @@ t('the first run can be left at every step, and going back never strands anyone'
   /* later, from the first question */
   let a=atWhat();a.tap('Пізніше — покажи застосунок');
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top],[true,0,true,null]);
-  ok(a.view.indexOf('Програму не обрано')>=0&&a.has('Обрати програму'),'the tab stands with no plan and says how to get one');
-  a.tap('Обрати програму');ok(a.view.indexOf('Що тренуємо?')>=0&&a.has('‹ Назад'),'and the same question is one tap away');
+  ok(a.view.indexOf('З чого почнемо')>=0&&a.has('Обрати готову програму'),'the tab stands with no plan and says how to get one');
+  a.tap('Обрати готову програму');ok(a.view.indexOf('Що тренуємо?')>=0&&a.has('‹ Назад'),'and the same question is one tap away');
 
   /* later, from the second question */
   a=atWhat();a.tap('Готова програма').tap('Все тіло').tap('Обрати цю програму').tap('Пізніше — покажи застосунок');

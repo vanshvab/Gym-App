@@ -68,7 +68,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-ui);
+body{background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
   padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
   /* An app, not a document. touch-action kills the double-tap zoom; the two
@@ -88,37 +88,43 @@ button{background:none;border:0;cursor:pointer}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 
 /* ---- app bar ---- */
+/* The status bar and the Dynamic Island sit over the page: the viewport is
+   declared viewport-fit=cover, and nothing in the stylesheet ever read
+   env(safe-area-inset-top), so the title was drawn underneath them and the
+   top of the app was unreadable on the phone it is built for. The bar pays
+   the inset out of its own top padding, so its background fills that strip
+   and the title starts below it. */
 .appbar{position:sticky;top:0;z-index:20;background:var(--bg);
-  padding-block:16px 12px;
+  padding-block:calc(16px + env(safe-area-inset-top,0px)) 12px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   display:flex;align-items:center;gap:12px}
-.appbar h1{font-size:27px;font-weight:500;letter-spacing:.015em}
+.appbar h1{font-size:24px;font-weight:500;letter-spacing:.015em}
 .appbar .sub{font-size:11px;color:var(--fg-2);letter-spacing:.1em;text-transform:uppercase;margin-top:5px;font-weight:500}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
 .iconbtn{width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center;
   font-size:15px;color:var(--fg-2)}
 
-main{padding-block:4px 28px;
+main{padding-block:8px 44px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
   max-width:720px;margin:0 auto}
-.stack{display:flex;flex-direction:column;gap:12px}
+.stack{display:flex;flex-direction:column;gap:14px}
 .row{display:flex;gap:10px;align-items:center}
 .row.wrap{flex-wrap:wrap}
 .spread{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .grow{flex:1;min-width:0}
 .muted{color:var(--fg-2)} .dim{color:var(--fg-3)}
-.tiny{font-size:12.5px} .sm{font-size:14px} .center{text-align:center}
+.tiny{font-size:12px} .sm{font-size:13.5px} .center{text-align:center}
 
 /* ---- the tile is the unit of the whole interface ---- */
-.card,.tile{background:var(--tile);border:0;border-radius:var(--r);padding:18px}
+.card,.tile{background:var(--tile);border:0;border-radius:var(--r);padding:20px}
 /* The one thing the screen is for. Full width, its own weight, and a button
    that is a button — not a tile in a grid of six that happened to be
    tappable. */
 .hero{background:var(--tile);border-radius:var(--r);padding:20px;margin-bottom:12px}
 .card.flat{background:transparent;border:1px dashed var(--line)}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
 /* Two equal columns for a short row of secondary actions. They used to be
    pills in a wrapping row, which at this width came out 3 + 1 and looked
    like something had gone wrong rather than like a set of four. */
@@ -129,9 +135,9 @@ main{padding-block:4px 28px;
 .tile.acc{background:linear-gradient(150deg,#26262A,var(--tile) 72%)}
 .tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0}
 .tile .sub{font-size:12px;color:var(--fg-3);margin-top:2px}
-.tile .big{font-family:var(--font-display);font-weight:400;font-size:42px;line-height:.95;
+.tile .big{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:.95;
   letter-spacing:-.015em;font-variant-numeric:tabular-nums}
-.tile .big.sm{font-size:30px}
+.tile .big.sm{font-size:26px}
 .tile .unit{font-size:13px;color:var(--fg-3);margin-left:5px}
 .tile .gear{position:absolute;top:16px;right:16px;color:var(--fg-3);font-size:13px;opacity:.75}
 .tilehead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -140,7 +146,7 @@ main{padding-block:4px 28px;
    on the screen: 12px, the lowest-contrast colour, tracked wide enough to
    read as texture rather than as a word. */
 .sectitle{font-family:var(--font-display);font-size:12.5px;font-weight:600;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--fg-2);margin:28px 0 12px}
+  text-transform:uppercase;color:var(--fg-2);margin:32px 0 12px}
 
 /* ---- controls ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -238,7 +244,7 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 .weeks button.dl{outline:1px dashed var(--line);outline-offset:-1px}
 
 .daycard{display:flex;align-items:center;gap:14px;background:var(--tile);border-radius:var(--r);
-  padding:17px 18px;width:100%;text-align:left}
+  padding:18px 20px;width:100%;text-align:left}
 .daycard .idx{font-family:var(--font-display);font-size:17px;color:var(--fg-3);min-width:30px}
 .daycard .nm{font-weight:500}
 .daycard.done{box-shadow:inset 3px 0 0 var(--ok)}
@@ -326,13 +332,14 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   background:color-mix(in srgb,var(--bg) 84%,transparent);
   backdrop-filter:saturate(160%) blur(20px);
   border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
-nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  color:var(--fg-3);font-size:9px;letter-spacing:.06em;font-weight:500;position:relative}
+nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  color:var(--fg-3);font-size:10px;letter-spacing:.02em;font-weight:500;position:relative}
 nav.tabbar button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round}
-nav.tabbar button[aria-current="page"]{color:var(--fg)}
-nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;bottom:9px;width:4px;height:4px;
-  border-radius:50%;background:var(--fg)}
+/* Colour marks the tab. There used to be a 4px dot pinned 9px from the
+   bottom as well, which landed on the label's descenders and read as a
+   speck of dirt rather than as a state. */
+nav.tabbar button[aria-current="page"]{color:var(--fg);font-weight:600}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:#000c;display:grid;align-items:end}
@@ -370,7 +377,7 @@ nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;botto
 .scrim{transition:background .22s linear}
 .sheet h3{font-size:21px;margin-bottom:10px}
 
-.lrow{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.lrow{display:flex;align-items:center;gap:10px;padding:15px 0;border-bottom:1px solid var(--line)}
 .lrow:last-child{border-bottom:0}
 .lrow .nm{font-weight:500}
 .chk{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;
@@ -452,7 +459,7 @@ textarea{resize:vertical;min-height:76px}
    Now severity is carried three ways at once, because one is never enough:
    a dot you can see, a tinted ground for the two that matter, and whether
    the note opens by itself. */
-.coach{position:relative;padding:12px 14px 12px 36px;border-radius:14px;
+.coach{position:relative;padding:14px 16px 14px 36px;border-radius:14px;
   background:var(--tile-2);border:1px solid transparent}
 .coach::before{content:"";position:absolute;left:14px;top:15px;width:8px;height:8px;
   border-radius:50%;background:var(--line)}
@@ -472,8 +479,8 @@ textarea{resize:vertical;min-height:76px}
    always open stops being read. */
 .morenotes{width:100%;padding:11px 14px;border-radius:14px;background:var(--tile-2);
   color:var(--fg-2);font-size:13.5px;text-align:left}
-.coach b{display:block;font-size:15px;margin-bottom:5px;font-weight:600;line-height:1.25}
-.coach p{margin:0;font-size:13.5px;line-height:1.5;color:var(--fg-2)}
+.coach b{display:block;font-size:14.5px;margin-bottom:6px;font-weight:600;line-height:1.3}
+.coach p{margin:0;font-size:13px;line-height:1.6;color:var(--fg-2)}
 /* A note that is not urgent opens on a tap. Six paragraphs of explanation,
    all open, is a wall nobody reads to the end of — and the ones that matter
    were at the bottom of it. */
@@ -488,7 +495,7 @@ textarea{resize:vertical;min-height:76px}
 .coach.fold[open] b::after{top:19px;transform:rotate(-135deg)}
 /* Notes are their own cards now, so the page stacks them directly rather
    than nesting them inside one — one fewer box, and the full width. */
-.notes{display:flex;flex-direction:column;gap:10px}
+.notes{display:flex;flex-direction:column;gap:12px}
 /* A five-point answer in one row. Five word-labels per question wrapped to
    two lines each, so "four taps" filled a screen; the words are still there,
    but only the chosen one is spelled out. */

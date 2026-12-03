@@ -8,18 +8,18 @@
    ============================================================ */
 let PRANGE='w';
 function viewProg(){
-  let h='<h2 style="font-size:22px">Прогрес</h2>';
+  let h='<h2 style="font-size:20px">Прогрес</h2>';
 
   const c=coach();
-  h+='<div class="sectitle" style="margin-top:16px">Аналіз</div>'+
+  h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
   const wk=weekStart(today()),v=weeklyVol(wk),vi=weeklyInd(wk);
   const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
-  h+='<div class="sectitle" style="margin-top:20px">Обʼєм цього тижня</div>'+
+  h+='<div class="sectitle">Обʼєм цього тижня</div>'+
      '<div class="card">'+volLegend(ks)+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div>';
 
-  h+='<div class="sectitle" style="margin-top:20px">Динаміка</div>'+
+  h+='<div class="sectitle">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+
      '<button class="pill '+(PRANGE==='w'?'acc':'')+'" onclick="PRANGE=\'w\';render()">По тижнях</button>'+
      '<button class="pill '+(PRANGE==='m'?'acc':'')+'" onclick="PRANGE=\'m\';render()">По місяцях</button></div>';
@@ -40,7 +40,7 @@ function viewProg(){
      'Сети без RIR у це число не входять.</p></div>';
 
   const used=allEx().filter(e=>ST.sessions.some(s=>s.entries.some(x=>x.exId===e.id)));
-  h+='<div class="sectitle" style="margin-top:20px">Прогрес по вправах</div>';
+  h+='<div class="sectitle">Прогрес по вправах</div>';
   if(!used.length)h+='<p class="muted sm">Записів ще немає.</p>';
   else{
     h+='<div class="card">'+used.map(e=>{
@@ -54,7 +54,7 @@ function viewProg(){
   }
 
   const fa=failAudit(28);
-  if(fa.tot)h+='<div class="sectitle" style="margin-top:20px">Сети до відмови · 28 днів</div><div class="card">'+
+  if(fa.tot)h+='<div class="sectitle">Сети до відмови · 28 днів</div><div class="card">'+
     '<div class="spread"><div class="readout"><b class="num">'+Math.round(fa.pf)+'%</b><span>до відмови</span></div>'+
     '<div class="readout"><b class="num">'+fa.fail+'</b><span>з '+fa.tot+' сетів</span></div></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Нижче цільового RIR: '+Math.round(fa.po)+'% сетів.'+

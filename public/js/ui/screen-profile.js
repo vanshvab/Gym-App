@@ -10,17 +10,25 @@ function viewMe(){
   const p=ST.profile,bw=p.bw[0];
   const total=ST.sessions.length, st28=stimIn(addDays(today(),-27),addDays(today(),1));
   const big='font-family:var(--font-display);font-size:22px';
-  let h='<div class="spread"><h2 style="font-size:22px">'+esc(p.name||'Профіль')+'</h2>'+
+  let h='<div class="spread"><h2 style="font-size:20px">'+esc(p.name||'Профіль')+'</h2>'+
     '<button class="btn sm" onclick="profileSheet()">Редагувати</button></div>';
 
   h+='<div style="margin-top:14px">'+accountCard()+'</div>';
-  h+='<div class="card" style="margin-top:14px"><div class="row" style="gap:22px">'+
-    '<div><div class="tiny dim">Тренувань</div><b class="num" style="'+big+'">'+total+'</b></div>'+
-    '<div><div class="tiny dim">Стим. повт. · 28 днів</div><b class="num" style="'+big+'">'+st28.stim+'</b></div>'+
-    '<div><div class="tiny dim">Вага</div><b class="num" style="'+big+'">'+(bw?bw.kg+' кг':'—')+'</b></div></div></div>';
+  /* Three equal columns, and captions short enough to stay on one line. As
+     a flex row with a 22px gap, the middle caption wrapped and the last
+     number pushed its unit onto a second line, so the three sat at three
+     different heights. */
+  const stat=(cap,val,unit)=>'<div style="min-width:0"><div class="tiny dim">'+cap+'</div>'+
+    '<b class="num" style="'+big+';white-space:nowrap">'+val+
+    (unit?'<span class="tiny dim" style="margin-left:3px">'+unit+'</span>':'')+'</b></div>';
+  h+='<div class="card" style="margin-top:14px">'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start">'+
+    stat('Тренувань',total,'')+
+    stat('Повт. за 28 днів',st28.stim,'')+
+    stat('Вага',bw?bw.kg:'—',bw?'кг':'')+'</div></div>';
 
   const bwp=p.bw.slice(0,30).reverse();
-  h+='<div class="sectitle" style="margin-top:18px">Вага тіла</div><div class="card">'+
+  h+='<div class="sectitle">Вага тіла</div><div class="card">'+
     '<div class="row"><input type="number" step="0.1" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
     '<button class="btn primary" onclick="logBW()">Записати</button></div>';
   if(bwp.length>1)h+='<div class="chartbox" style="margin-top:12px">'+
@@ -32,7 +40,7 @@ function viewMe(){
 
   h+=settingsCard()+integrationsCard()+landmarksCard();
 
-  h+='<div class="sectitle" style="margin-top:18px">Історія</div>';
+  h+='<div class="sectitle">Історія</div>';
   if(!ST.sessions.length)h+='<p class="muted sm">Тренувань ще немає.</p>';
   ST.sessions.slice(0,15).forEach(s=>{
     const st=sessionStats(s);
@@ -50,7 +58,7 @@ function viewMe(){
       '<button class="tiny" style="margin-top:8px;color:var(--bad)" onclick="delSession(\''+s.id+'\')">Видалити</button></div>';
   });
 
-  h+='<div class="sectitle" style="margin-top:18px">Дані</div><div class="card">'+
+  h+='<div class="sectitle">Дані</div><div class="card">'+
     '<div class="row wrap"><button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
     '<button class="btn sm" onclick="importSheet()">Імпорт</button>'+
     '<button class="btn sm danger" onclick="wipe()">Очистити все</button></div>'+
@@ -63,7 +71,7 @@ function pillRow(label,opts,cur,fn){
     opts.map(o=>'<button class="pill '+(cur===o[0]?'acc':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>';
 }
 function settingsCard(){
-  return'<div class="sectitle" style="margin-top:18px">Налаштування</div><div class="card">'+
+  return'<div class="sectitle">Налаштування</div><div class="card">'+
     pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoal')+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
@@ -83,7 +91,7 @@ function integrationsCard(){
     '<div class="tiny dim">Пряме підключення ще не працює. Файл експорту — через імпорт вище</div></div><span class="pill">скоро</span></div>';
   /* One way in for every app and every file. Which file is which is the
      import's job to work out, not the lifter's to know in advance. */
-  return gymCard()+'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
+  return gymCard()+'<div class="sectitle">Інтеграції</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Імпорт з інших застосунків</span>'+
     '<div class="tiny dim">'+(bits.length?'Перенесено — '+bits.join(', '):'Hevy, MacroFactor і будь-який інший файл CSV: тренування, вага, заміри, їжа')+'</div></div>'+
     '<button class="btn sm" onclick="importFilesSheet()">Обрати файли</button></div>'+
@@ -97,7 +105,7 @@ function landmarksCard(){
   const own=ST.profile.lm||{}, ks=Object.keys(own).filter(k=>MUS[k]);
   if(!ks.length)return'';
   const G={bulk:'Маса',cut:'Сушка',maintain:'Підтримка'};
-  return'<div class="sectitle" style="margin-top:18px">Мої межі</div><div class="card">'+
+  return'<div class="sectitle">Мої межі</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 6px">MRV, знайдений на твоїх тренуваннях: обʼєм, після якого двічі поспіль не вдалось повторити повтори. '+
     'Діє лише для тієї цілі, за якої знайдений.</p>'+
     ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
@@ -121,7 +129,7 @@ function profileSheet(){
     /* Three ways of saying the same thing, with what each one means written
        under it — a setting that changes what a screen asks for, offered with
        no explanation, is a setting nobody will touch. */
-    '<div class="sectitle" style="margin:16px 0 6px">Як питати про зусилля</div>'+
+    '<div class="sectitle" style="margin-bottom:6px">Як питати про зусилля</div>'+
     Object.keys(EFFORT_SCALES).map(function(k){
       const on=effortScale()===k;
       return'<button class="lrow" style="width:100%;text-align:left;align-items:flex-start" onclick="setEffort(\''+k+'\')">'+
@@ -129,7 +137,7 @@ function profileSheet(){
         '<span class="tiny dim" style="display:block;margin-top:2px">'+EFFORT_SCALES[k].d+'</span></span>'+
         (on?'<span class="tiny" style="color:var(--ok);flex:none;margin-left:8px">✓</span>':'')+'</button>';
     }).join('')+
-    '<div class="sectitle" style="margin:16px 0 4px">Відпочинок за замовчуванням</div>'+
+    '<div class="sectitle" style="margin-bottom:4px">Відпочинок за замовчуванням</div>'+
     wheelHTML('p_rest',REST_STEPS,ST.settings.rest||150,'Відпочинок за замовчуванням')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
   wheelInit('p_rest');
@@ -204,7 +212,7 @@ function gymCard(){
   if(no)bits.push('тренажерів немає: '+no);
   if(inj.length)bits.push('травм: '+inj.length);
   if(limbsOut().length)bits.push('кінцівка не робоча: '+limbsOut().length);
-  return'<div class="sectitle" style="margin-top:18px">Зал і стан</div><div class="card">'+
+  return'<div class="sectitle">Зал і стан</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Що обходити</span>'+
     '<div class="tiny dim">'+(bits.length?esc(bits.join(' · ')):'Чого немає в залі, що болить — програми підлаштуються самі')+'</div></div>'+
     '<button class="btn sm" onclick="gymSheet()">Налаштувати</button></div></div>';
@@ -235,7 +243,7 @@ function gymSheet(){
     }).join('')+'</div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Згасле — цього в залі немає.</p>';
 
-  h+='<div class="sectitle" style="margin:18px 0 8px">Тренажерів немає</div>';
+  h+='<div class="sectitle" style="margin-bottom:8px">Тренажерів немає</div>';
   h+=pick.length?'<div class="row wrap">'+pick.map(function(e){
       const off=g.no.indexOf(e.id)>=0;
       return'<button class="pill '+(off?'bad':'')+'" onclick="gymNo(\''+e.id+'\')">'+esc(e.name)+'</button>';
@@ -244,7 +252,7 @@ function gymSheet(){
 
   /* A limb out of action comes first because it is the bluntest thing a
      person can say and the one that changes the most. */
-  h+='<div class="sectitle" style="margin:18px 0 8px">Кінцівка не робоча</div>';
+  h+='<div class="sectitle" style="margin-bottom:8px">Кінцівка не робоча</div>';
   const lo=limbsOut();
   h+=lo.length?lo.map(function(x,i){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+
@@ -260,7 +268,7 @@ function gymSheet(){
     }).join('')+'</div>';
   if(lo.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Застосунок знає, які мʼязи працюють у русі, але не знає, що рух вимагає: чи треба тримати гриф, стояти на двох ногах, упиратись. Тому він прибирає з запасом. Перевіряй, що лишилось, очима.</p>';
 
-  h+='<div class="sectitle" style="margin:18px 0 8px">Травми й біль</div>';
+  h+='<div class="sectitle" style="margin-bottom:8px">Травми й біль</div>';
   const inj=injuries();
   h+=inj.length?inj.map(function(x,i){
       const a=INJURY_AREAS[x.area]||{n:x.area}, how=INJURY_HOW[x.how||'tweak']||{};
@@ -289,7 +297,7 @@ function gymSheet(){
   /* What changed in the life, which is what the expenditure measurement has
      to be told about. A limb going out of action files itself; the rest is
      the person's to add. */
-  h+='<div class="sectitle" style="margin:18px 0 8px">Щось змінилось</div>'+
+  h+='<div class="sectitle" style="margin-bottom:8px">Щось змінилось</div>'+
      '<p class="tiny muted" style="margin:0 0 8px">Рушій міряє витрати з їжі та руху ваги. Коли звичайний режим різко міняється, старі дні більше його не описують — і я рахую заново з цієї дати, а не усереднюю «до» і «після».</p>';
   const ev=lifeEvents();
   h+=ev.length?ev.map(function(x,i){

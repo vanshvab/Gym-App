@@ -15,14 +15,19 @@ function lineChart(pts,opt){
   const Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
   const d=pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
   const area=d+' L '+X(pts.length-1).toFixed(1)+' '+(H-B)+' L '+L+' '+(H-B)+' Z';
+  /* Enough decimals to tell the three gridlines apart. Bodyweight over two
+     weeks spans about a kilogram, and rounding to whole numbers printed
+     "85 / 84 / 84" — two labels claiming the same value at two heights. */
+  const dec=(y1-y0)>=6?0:((y1-y0)>=1.2?1:2);
   let g='';[0,.5,1].forEach(f=>{const v=y0+(y1-y0)*f,y=Y(v).toFixed(1);
     g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="8" text-anchor="end" fill="currentColor" opacity=".55">'+Math.round(v)+'</text>'});
+       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="8" text-anchor="end" fill="currentColor" opacity=".55">'+v.toFixed(dec)+'</text>'});
   let lbl='';[0,pts.length-1].forEach(i=>{if(pts.length<2)return;
     lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="8" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
   const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--accent)"/>').join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+
-    g+'<path d="'+area+'" fill="var(--accent)" opacity=".10"/>'+
+    g+/* A flat slab under the line read as a bar; the line is the data. */
+    '<path d="'+area+'" fill="var(--accent)" opacity=".06"/>'+
     '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lbl+'</svg>';
 }
 /* A column chart that can be read at arm's length on a phone.

@@ -18,20 +18,30 @@ function viewTrain(){
   return viewTrainBody(m);
 }
 function stimLine(st){return st.stim+' стим. повт.'+(st.unrated?' · без RIR: '+st.unrated:'')}
+/* The wordmark, once. This used to be four brand elements stacked — the
+   monogram tile, the wordmark, "Built, not born" and "Human is just the
+   beginning." — on a screen whose app bar already says OVERHUMAN at the top.
+   Five sightings of the same name before a single word of content. The
+   monogram belongs on the home screen icon, which is where it already is. */
 function brandBlock(){
-  return'<img class="monogram" src="icon.png" alt="OVERHUMAN" width="88" height="88">'+
-    '<div class="wordmark">OVERHUMAN</div>'+
-    '<div class="tagline">Built, not born</div>'+
-    '<div class="philosophy">Human is just the beginning.</div>';
+  return'<div class="wordmark">OVERHUMAN</div>'+
+    '<div class="tagline">Built, not born</div>';
 }
 function viewTrainBody(m){
   /* An unfinished plan is the most likely thing the lifter came back for,
      so it sits above the invitation to start another one. */
+  /* No brand, no second copy of the app bar's own subtitle, no centred
+     column of slogans: a person with no plan needs to know what to tap.
+     Two routes in, and the one that imports a history from another app,
+     which is the third real way someone arrives here. */
   if(!m)return(ST.planDraft?planDraftCard():'')+
-    '<div class="empty">'+brandBlock()+
-    '<b style="margin-top:26px">Програму не обрано</b>'+
-    '<p class="sm">Обери готову програму або склади свою — сети, запас до відмови й розвантаження далі веде застосунок.</p>'+
-    '<button class="btn primary" style="margin-top:14px" onclick="go(\'how\')">Обрати програму</button>'+'</div>';
+    '<div class="card" style="margin-top:4px">'+
+    '<h2 style="font-size:20px">З чого почнемо</h2>'+
+    '<p class="muted sm" style="margin:10px 0 0">Далі сети, запас до відмови й розвантаження веде застосунок.</p>'+
+    '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
+    '<button class="btn block ghost" style="margin-top:10px" onclick="openBuilder();go(\'mesoNew\')">Скласти свою</button>'+
+    '</div>'+
+    '<button class="btn block ghost" style="margin-top:12px" onclick="importSheet()">Перенести з іншого застосунку</button>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=trainSignals(m)+trainBento(m,w);
@@ -52,7 +62,7 @@ function viewTrainBody(m){
     '<p class="tiny muted" style="margin:7px 0 0">Половина сетів і повторів, вага першого тижня; у другій половині тижня — половина ваги. '+
     'Розвантаження — частина програми, не пауза в ній.</p></div>';
 
-  h+='<div class="sectitle" style="margin-top:18px">Дні</div><div class="stack">';
+  h+='<div class="sectitle">Дні</div><div class="stack">';
   let doneN=0;
   m.days.forEach((d,i)=>{
     const done=dayDone(m,w,i); if(done)doneN++;
@@ -332,7 +342,7 @@ function ssSheet(ei){
   let h='<h3>Суперсет</h3><p class="muted sm">Вправи в суперсеті йдуть підряд без відпочинку. Таймер стартує тільки після останньої в групі.</p>';
   const gs=ssGroups().filter(g=>g!==en.ss);
   if(gs.length){
-    h+='<div class="sectitle" style="margin-top:14px">Додати в наявну групу</div>';
+    h+='<div class="sectitle">Додати в наявну групу</div>';
     gs.forEach(g=>{
       const names=a.filter(x=>x.ss===g).map(x=>exTitle(x.exId)).join(' + ');
       h+='<div class="lrow"><button class="grow" style="text-align:left" onclick="ssJoin('+ei+',\''+g+'\')">'+
@@ -341,7 +351,7 @@ function ssSheet(ei){
   }
   const others=a.map((x,i)=>({x,i})).filter(o=>o.i!==ei&&!o.x.ss);
   if(others.length){
-    h+='<div class="sectitle" style="margin-top:14px">Обʼєднати з вправою</div>'+
+    h+='<div class="sectitle">Обʼєднати з вправою</div>'+
       others.map(o=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="ssPair('+ei+','+o.i+')">'+
       '<span class="nm sm">'+esc(exTitle(o.x.exId))+'</span></button></div>').join('');
   }
@@ -683,7 +693,7 @@ function finishSession(update){
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
     let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+
-      '<div class="sectitle" style="margin-top:6px">Наступного тижня</div>';
+      '<div class="sectitle">Наступного тижня</div>';
     rows.forEach(r=>{
       let tag,cls='';
       if(r.why==='mrv'){tag='MRV';cls='bad'}
