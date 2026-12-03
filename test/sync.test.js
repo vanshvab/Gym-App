@@ -98,13 +98,32 @@ const ids=X=>X.ST.sessions.map(s=>s.id).sort();
 
   t('an empty field on the account never beats a filled one here',async()=>{
     const W=await world(), A=W.dev();
-    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);
-    const B=W.dev();                      // never synced: the account wins every setting
+    A.ST.sessions=[sess('a1','2026-11-01')];
+    A.ST.profile.goal='maintain';         // an answer, not the value blank() starts at
+    A.save(); await A.syncNow(true);
+    const B=W.dev();                      // never synced: the account wins every ANSWER
     B.ST.sessions=[sess('b1','2026-11-02')];
     B.ST.profile.name='\u0406\u0432\u0430\u043d'; B.ST.profile.goal='cut'; B.save();
     await B.syncNow(true);
     is(B.ST.profile.name,'\u0406\u0432\u0430\u043d','an empty name on the account overwrote a real one');
-    is(B.ST.profile.goal,'bulk','a real answer on the account still wins a real answer here');
+    is(B.ST.profile.goal,'maintain','a real answer on the account still wins a real answer here');
+  });
+
+  t('the phase and the targets survive the first pull',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);   // the account: no phase, no targets
+    const B=W.dev();                                                            // this phone: a phase chosen, nothing else
+    B.ST.food.phase={kind:'cut',preset:'rec',pct:0.625,start:'2026-12-01',weeks:8,startW:84};
+    B.ST.food.goals={kcal:2922,p:215,c:295,f:97};
+    B.ST.profile.goal='cut';
+    B.save();
+    await B.syncNow(true);
+    is((B.ST.food.phase||{}).kind,'cut','the phase was taken off the device');
+    is(B.ST.food.goals.kcal,2922,'the targets were taken off the device');
+    is(B.ST.profile.goal,'cut','the goal was taken off the device');
+    await A.syncNow(true);
+    is((A.ST.food.phase||{}).kind,'cut','and none of it reached the other device');
+    is(A.ST.food.goals.kcal,2922);
   });
 
   t('a change on one device reaches the other, and so does a deletion',async()=>{

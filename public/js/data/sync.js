@@ -63,7 +63,18 @@ function syncKey(x){
   if(x.name!=null)return'n:'+x.name;                    // a recent food
   return'j:'+JSON.stringify(x);
 }
-function syncMerge(a,b){
+/* a wins, b fills the gaps — except that a DEFAULT is not an answer.
+
+   The third argument is the matching slice of blank(): the value this field
+   has when nobody has touched it. Without it the merge could only tell apart
+   null and undefined, and everything else counted as a decision — so an
+   account nobody had filled in beat the device where the lifter had just
+   filled it in. The name was '' and won; the targets were 0, which is how
+   store.js says "not measured yet", and won; the goal was 'bulk', which is
+   simply what blank() starts at, and won over a cut chosen a minute ago.
+   Compared with the default, all three are the same bug and this is the
+   whole of the fix. */
+function syncMerge(a,b,d){
   if(a===undefined||a===null)return b;
   if(b===undefined||b===null)return a;
   if(Array.isArray(a)&&Array.isArray(b)){
@@ -73,15 +84,14 @@ function syncMerge(a,b){
     return out;
   }
   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
-    const out={};
+    const out={}, dd=(d&&typeof d==='object'&&!Array.isArray(d))?d:null;
     Object.keys(b).forEach(k=>out[k]=b[k]);
-    Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k]));
+    Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k],dd?dd[k]:undefined));
     return out;
   }
-  /* An empty string is not an answer, it is the absence of one. The guard at
-     the top catches null and undefined; '' went straight through, and since
-     blank() fills every text field with '', an account that had never been
-     given a name overwrote the name typed on this device. */
+  if(d!==undefined&&a===d&&b!==d)return b;
+  /* And an empty string loses even where there is no default to compare
+     with: it is the absence of an answer in every field it can appear in. */
   if(a===''&&typeof b==='string'&&b!=='')return b;
   return a;
 }
@@ -102,8 +112,8 @@ function syncApply(state){
    not overwrite the real one. Synced before and both changed: this device
    wins the settings, and the records are joined. */
 function syncCombine(server){
-  const local=syncSnapshot(), fresh=!CL().rev;
-  return syncTidy(fresh?syncMerge(server,local):syncMerge(local,server));
+  const local=syncSnapshot(), fresh=!CL().rev, d=blank();
+  return syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -112,11 +122,21 @@ function syncCombine(server){
    the account's copy was taken whole and took the name with it. Anything the
    person has told the app is something on the device. */
 function syncEmpty(s){
-  const p=s.profile||{};
+  const p=s.profile||{}, f=s.food||{}, w=s.water||{};
+  /* Anything the person has told the app. The profile answers, the diet
+     phase and its targets, a check-in, the water tracker — none of these is
+     a "record" in the sense of a workout or a weigh-in, and all of them used
+     to count for nothing, so a phone where a phase had just been chosen
+     counted as a blank device and had the account's emptiness copied over
+     it. That is the whole of the bug behind "it does not remember my
+     strategy". */
   const told=!!(p.name||p.sex||p.born||p.height)||!!(p.bw||[]).length||
-    !!(p.ms||[]).length||!!(p.bf||[]).length;
+    !!(p.ms||[]).length||!!(p.bf||[]).length||
+    !!f.phase||!!(f.phases||[]).length||!!(f.checkins||[]).length||
+    !!((f.goals||{}).kcal>0)||!!f.plan||
+    !!(w.on||w.goal>0||Object.keys(w.log||{}).length);
   return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
-    !((s.food||{}).log||[]).length&&!(s.customEx||[]).length;
+    !(f.log||[]).length&&!(s.customEx||[]).length;
 }
 
 /* ---------- the two directions ---------- */
