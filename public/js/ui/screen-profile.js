@@ -236,17 +236,39 @@ function meIdentity(keep){
     (sx?'<b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b><small>'+esc(tr('Задано назавжди'))+'</small>':
       '<span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span>'+
       '<small>'+esc(tr('Обирається один раз: від неї залежать формули й норми'))+'</small>')+'</span></div>';
-  /* date of birth: set once; a year from onboarding can be completed with
-     the day once, inside that same year; after that, only on request */
+  /* date of birth: set once, confirmed on the spot (no separate save to
+     forget), then changed only on request. The age beside it is worked out
+     from it every time, so it moves on the birthday by itself. */
   const bd=BDAY();
   h+='<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv">'+
-    (bd?'<b>'+fmtD(bd)+' <span class="dim">· '+(ageNow()||'—')+' '+esc(tr('р.'))+'</span></b><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
-      '<input type="date" id="p_bd" '+(by?'min="'+by+'-01-01" max="'+by+'-12-31"':'min="1920-01-01" max="2015-12-31"')+'>'+
-      '<small>'+esc(tr(by?'Рік уже задано — додай день і місяць, один раз':'Вказується один раз, далі вік рахується автоматично'))+'</small>')+'</span></div>';
+    (bd?'<b>'+bdayLong(bd)+'</b><small>'+esc(tr('Вік'))+': '+(ageNow()||'—')+' · '+esc(tr('змінюється за запитом'))+'</small><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
+      '<label class="idpick">'+icon('calendar',16)+'<span>'+esc(tr('Вказати дату'))+'</span>'+
+      '<input type="date" id="p_bd" min="1920-01-01" max="'+addDays(today(),-365*10)+'" onchange="bdayPick(this.value)"></label>'+
+      '<small>'+esc(by?tr('Зараз відомий лише рік')+' — '+by+'. '+tr('Вказується один раз'):tr('Вказується один раз, далі вік рахується автоматично'))+'</small>')+'</span></div>';
   /* height: a measurement, not an identity line, so it changes freely */
   const ht=HEIGHT();
   h+='<label class="idrow"><span class="idk">'+esc(tr('Зріст'))+'</span><span class="idv idnum"><input type="number" id="p_ht" inputmode="numeric" min="120" max="230" value="'+(keep&&keep.height!=null?esc(keep.height):(ht||''))+'" placeholder="—" onchange="setHeight(this.value)"><i>'+esc(tr('см'))+'</i></span></label>';
   return h+'</div>';
+}
+function bdayLong(d){return new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')}
+function ageAt(d){const n=new Date(),y=+d.slice(0,4),m=+d.slice(5,7)-1,dd=+d.slice(8,10);let a=n.getFullYear()-y;if(n.getMonth()<m||(n.getMonth()===m&&n.getDate()<dd))a--;return a}
+/* Kept for good, so it is read back before it is written: the date in words
+   and the age it gives, which is where a wrong year shows at once. */
+function bdayPick(v){
+  if(!/^\d{4}-\d\d-\d\d$/.test(v||''))return;
+  const a=ageAt(v);
+  if(a<10||a>100){toast(tr('Перевір дату'),{kind:'warn'});return}
+  window.__bd=v;
+  sheet('<h3>'+esc(tr('Дата народження'))+'</h3>'+
+    '<div class="bdconf"><b>'+bdayLong(v)+'</b><span>'+esc(tr('Вік'))+': '+a+'</span></div>'+
+    '<p class="muted sm">'+esc(tr('Дату вказують один раз. Змінити її потім можна лише за запитом.'))+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
+    '<button class="btn primary grow" onclick="bdaySave()">'+esc(tr('Підтвердити'))+'</button></div>');
+}
+function bdaySave(){
+  const v=window.__bd; window.__bd=null; if(!v)return;
+  ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
+  toast(tr('Дату народження збережено'));setSheet();render();
 }
 function setHeight(v){const h=Math.round(+v);ST.profile.height=(h>=120&&h<=230)?h:null;save()}
 function ageRequest(){
@@ -273,20 +295,21 @@ function setEffort(k){
   const n=$('#p_n'); window.__pkeep={rest:PREST,name:n?n.value:ST.profile.name};
   save();setSheet();render();
 }
+function sexSave(){
+  const sx=window.__sx; window.__sx=null; if(sx!=='m'&&sx!=='f')return;
+  ST.profile.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();setSheet();render();
+}
 function saveProfile(){
   const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx');
   if(n&&!nameLocked()){const v=n.value.trim();if(v&&v!==p.name){p.name=v;p.nameAt=today()}}
-  const bdEl=$('#p_bd');
-  if(bdEl&&/^\d{4}-\d\d-\d\d$/.test(bdEl.value)){
-    const y=+bdEl.value.slice(0,4), by=BORN();
-    if((!by&&y>=1920&&y<=2015)||y===by){p.born=y;p.bday=bdEl.value}
-  }
   const sx=sxEl&&sxEl.dataset.v;
   if(sx==='m'||sx==='f'){
     /* Kept for good, so it is asked to be confirmed before it is written. */
     save();
-    return confirmSheet(tr('Стать')+': '+tr(sx==='m'?'Чоловік':'Жінка')+'?','Змінити її потім не можна.','Підтвердити',function(){
-      p.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();setSheet();render()});
+    window.__sx=sx;
+    return sheet('<h3>'+esc(tr('Стать'))+': '+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'?</h3><p class="muted sm">'+esc(tr('Змінити її потім не можна.'))+'</p>'+
+      '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
+      '<button class="btn primary grow" onclick="sexSave()">'+esc(tr('Підтвердити'))+'</button></div>');
   }
   save();toast(tr('Профіль збережено'),{kind:'ok'});setSheet();render();
 }
