@@ -165,6 +165,10 @@ function setLang(l){
    Keys are whole phrases as they are rendered: a key must begin and end at a
    word edge, so none starts or ends with a space. */
 Object.assign(DICT,{
+  "Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Найшвидше так:": "The page was opened in a real browser, but the exercises in it could not be picked apart. The quickest way:",
+  "Сервер не може відкрити цю сторінку. Найшвидше так:": "The server cannot open this page. The quickest way:",
+  "Скриншот — два дотики": "A screenshot — two taps",
+  "Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Читається на телефоні за секунду, нічого налаштовувати не треба.": "Take a screenshot of the program in Hevy (or Share → Save as Image) and hand it over here. It reads on the phone in about a second, with nothing to configure.",
   "На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:": "Today's browser time for reading links is used up. Try again in a minute, or use one of these:",
   "Hevy малює цю сторінку в браузері, а браузер для сервера ще не налаштований (SETUP.md). Способи, що працюють:": "Hevy draws this page in a browser, and the server has no browser configured yet (SETUP.md). Ways that work:",
   "болить": "hurts",

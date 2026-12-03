@@ -36,7 +36,7 @@ function blank(){return{
      measurement — about +900 a day for a 60 kg woman. The engine measures
      expenditure and sets these itself; until it can, no number is better than
      an invented one. */
-  food:{goals:{kcal:0,p:0,c:0,f:0},log:[],custom:[],recent:[],days:{}},
+  food:{goals:{kcal:0,p:0,c:0,f:0},log:[],custom:[],recent:[],days:{},style:'auto'},
   /* Water. Off until switched on, and no goal until one is set or a weight
      exists to work a suggestion from — see domain/water.js. */
   water:{on:false,goal:0,serve:250,log:{}},

@@ -106,25 +106,29 @@ async function piLink(u){
   if(p&&p.length)return piGot(p);
   piLinkHelp(u);
 }
-/* The last resort, and it should now be rare. The Worker opens the link in a
-   real browser on Cloudflare's edge and reads either the routine's own JSON
-   or the words on the rendered page; this sheet is what is left when both
-   come back empty, or when the rendering credentials are not configured on
-   the Worker (SETUP.md). Everything it offers still works. */
+/* What is left when the link cannot be read. The order is how likely each
+   one is to work RIGHT NOW, which is not the order they were in: copying a
+   page's text is five steps on a phone and was first, while a screenshot is
+   two taps and reads in about a second, and it was last.
+
+   The screenshot path needs nothing configured, nothing installed and no
+   Hevy Pro — the reader runs on the phone. So it leads, with the button that
+   opens the picker right in the row. */
 function piLinkHelp(u){
   sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
     '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr(
       HEVY_WHY==='limit'?'На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:'
-      :HEVY_WHY==='parse'?'Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Способи, що працюють:'
-      :'Hevy малює цю сторінку в браузері, а браузер для сервера ще не налаштований (SETUP.md). Способи, що працюють:'))+'</p>'+
-    '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
+      :HEVY_WHY==='parse'?'Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Найшвидше так:'
+      :'Сервер не може відкрити цю сторінку. Найшвидше так:'))+'</p>'+
+    '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скриншот — два дотики'))+'</strong>'+
+      '<span>'+esc(tr('Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Читається на телефоні за секунду, нічого налаштовувати не треба.'))+'</span>'+
+      '<button class="btn sm primary" onclick="closeSheet();piPickFile()">'+esc(tr('Обрати файл'))+'</button></div></div>'+
+    '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
       '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
-      '<button class="btn sm" onclick="window.open(\''+esc(u).replace(/'/g,'%27')+'\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+
-    '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Ключ API Hevy'))+'</strong>'+
+      '<button class="btn sm" onclick="window.open(\'' + "'+esc(u).replace(/'/g,'%27')+'" + '\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+
+    '<div class="pihelp"><b>3</b><div><strong>'+esc(tr('Ключ API Hevy'))+'</strong>'+
       '<span>'+esc(tr('Усі папки й програми за раз. Hevy → Settings → Developer, потрібен Hevy Pro. Ключ — у те саме поле.'))+'</span></div></div>'+
-    '<div class="pihelp"><b>3</b><div><strong>'+esc(tr('Скриншот'))+'</strong>'+
-      '<span>'+esc(tr('Share → Save as Image і «Обрати файл».'))+'</span></div></div>'+
-    '<button class="btn block primary" style="margin-top:18px" onclick="closeSheet();var e=$(\'#pi_in\');if(e){e.value=\'\';piSense(\'\');e.focus()}">'+esc(tr('Зрозуміло'))+'</button>');
+    '<button class="btn block" style="margin-top:18px" onclick="closeSheet();var e=$(\'#pi_in\');if(e){e.value=\'\';piSense(\'\');e.focus()}">'+esc(tr('Зрозуміло'))+'</button>');
 }
 /* File names like "IMG_0082" or "program" are not program names. */
 function piName(read,file,p){

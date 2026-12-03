@@ -321,7 +321,8 @@ function retarget(){
   const f=foodState(), plan=f.plan, ph=curPhase(), w=trendAt(trendSeries(30),today());
   if(!plan||!(plan.tdee>0)||!w)return null;
   const x=targetsFor(plan.tdee,ph,w,leanMass()), m=x.m;
-  f.goals={kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib};
+  const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
+  if(g)f.goals=g;
   plan.kcal=m.kcal;plan.phase=ph.id;plan.floor=cutFloor(ph,w);
   logTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,tdee:Math.round(plan.tdee),why:'phase',kind:ph.kind,preset:ph.preset});
   return Object.assign({stop:x.t.stop},f.goals);
@@ -437,11 +438,51 @@ function phaseNotes(ph,lean){
     lastCut:last&&ph.kind==='cut'&&ph.start?{weeks:cutWeeks(last),daysAgo:dayGap(last.end,ph.start)}:null});
 }
 
+/* ---------- who sets the targets ----------
+   Three styles, and they are not a label on the same behaviour:
+
+     auto    the engine sets all four. What the app has always done.
+     macros  the lifter fixes protein and fat and keeps them; the engine
+             moves calories, and carbohydrate takes the difference. This is
+             for someone who knows what they want to eat and wants the
+             measurement to handle the energy.
+     manual  the lifter sets all four and the engine never overwrites them.
+             It still measures and still says what it found at a check-in —
+             declining to change the targets is not declining to be told.
+
+   Anything that writes targets goes through here. */
+const DIET_STYLES=['auto','macros','manual'];
+function dietStyle(){
+  const v=(ST.food||{}).style;
+  return DIET_STYLES.indexOf(v)>=0?v:'auto';
+}
+function setDietStyle(v){
+  foodState().style=DIET_STYLES.indexOf(v)>=0?v:'auto';
+  return save();
+}
+/* The targets to actually write, given what the engine worked out and what
+   is already in force. Returns null when nothing should be written at all. */
+function styleTargets(next){
+  const st=dietStyle(), cur=foodState().goals||{};
+  if(st==='manual')return null;
+  if(st==='macros'&&cur.p>0&&cur.f>0){
+    /* Protein and fat stay where the lifter put them; carbohydrate absorbs
+       the change, and never goes below zero — if the energy will not fit
+       around the fixed macros, the targets are left alone and the check-in
+       says so rather than printing a negative. */
+    const c=Math.round((next.kcal-cur.p*4-cur.f*9)/4);
+    if(!(c>=0))return null;
+    return{kcal:next.kcal,p:cur.p,c:c,f:cur.f,fib:next.fib};
+  }
+  return next;
+}
+
 /* Accept a proposal: the targets, and the plan they now rest on. */
 function acceptCheckIn(c){
   if(!c||!(c.kcal>0))return false;
   const f=foodState(), old=f.plan||{};
-  f.goals={kcal:c.kcal,p:c.p,c:c.c,f:c.f,fib:c.fib};
+  const g=styleTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,fib:c.fib});
+  if(g)f.goals=g;
   f.plan={tdee:Math.round(c.cor.tdee),n:c.cor.n,held:c.cor.held,
     date:c.moved?today():(old.date||today()),last:c.moved?c.cor.why:(old.last||null),
     kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w)};
