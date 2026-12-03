@@ -307,14 +307,15 @@ function viewLog(){
     h+='<div class="exhead"><button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
        '<button class="iconbtn" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',20)+'</button></div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
-    h+='<button class="exnote'+(en.note?' has':'')+'" onclick="editNote('+ei+')">'+(en.note?esc(en.note):'Додати нотатку')+'</button>';
-    h+='<button class="exrest" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>';
+    h+='<div class="exchips"><button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>'+
+       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button></div>';
+    if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
 
     const eff=effortScale()!=='off';
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>кг</span><span>Повт.</span>'+
-       (eff?'<span>'+effortName()+'</span>':'')+'<span></span></div>';
+       (eff?'<span>'+effortName()+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
@@ -333,7 +334,7 @@ function viewLog(){
         '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
         (eff?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
-          (s.fail?'ДО ВІДМ.':(s.rir===''?'—':effortLabel(rirToShown(s.rir))))+'</button>':'')+
+          (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
     });
@@ -478,23 +479,28 @@ function setMark(s,en,si){
   return String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
 }
 function setTypeSheet(ei,si){
-  const s=ST.draft.entries[ei].sets[si];
-  const row=(mark,cls,name,why,on,fn)=>
-    '<button class="lrow" style="width:100%;text-align:left" onclick="'+fn+'">'+
-      '<b style="width:26px;flex:none;text-align:center;'+cls+'">'+mark+'</b>'+
-      '<span class="grow"><span class="nm sm">'+name+'</span>'+
-      '<span class="tiny dim" style="display:block">'+why+'</span></span>'+
-      (on?'<span class="tiny" style="color:var(--ok)">✓</span>':'')+'</button>';
-  sheet('<h3>Тип сета</h3>'+
-    row('W','color:var(--signal)','Розминковий','Не рахується в обʼєм і не йде в стимул',
-        !!s.warm,'setType('+ei+','+si+',\'warm\')')+
-    row('1','','Робочий','Звичайний сет: рахується повністю',
-        !s.warm&&!s.drop&&!(s.fail||s.rir===0),'setType('+ei+','+si+',\'work\')')+
-    row('F','color:var(--bad)','До відмови','Ставить запас 0 — те саме поле, що й RIR, щоб не було двох правд',
-        !!(s.fail||s.rir===0),'setType('+ei+','+si+',\'fail\')')+
-    row('D','color:var(--cool)','Дроп-сет','Одразу після попереднього з меншою вагою, без відпочинку',
-        !!s.drop,'setType('+ei+','+si+',\'drop\')')+
-    '<button class="btn block ghost sm danger" style="margin-top:12px" onclick="dropSetAt('+ei+','+si+')">Прибрати сет</button>');
+  /* The same sheet Hevy uses, because it is the right one: one grouped list,
+     the letter in its colour, the name, a line on what it does, a tick on the
+     current type, and removing the set as the last row in red. */
+  const s=ST.draft.entries[ei].sets[si], en=ST.draft.entries[ei];
+  const row=(mark,k,name,why,on)=>
+    '<button class="typerow" onclick="setType('+ei+','+si+',\''+k+'\')">'+
+      '<b class="mk" data-t="'+mark+'">'+mark+'</b>'+
+      '<span class="grow"><span class="nm">'+name+'</span><span class="tiny dim">'+why+'</span></span>'+
+      (on?'<span class="tick">'+icon('check',18)+'</span>':'')+'</button>';
+  const n=String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
+  sheet('<h3>Тип сета</h3><div class="menu">'+
+    row('W','warm','Розминковий','Не рахується в обʼєм і стимул',!!s.warm)+
+    row(s.warm?'1':n,'work','Робочий','Звичайний сет, рахується повністю',!s.warm&&!s.drop&&!(s.fail||s.rir===0))+
+    row('F','fail','До відмови','Запас 0 повторів',!!(s.fail||s.rir===0))+
+    row('D','drop','Дроп-сет','Одразу після попереднього, менша вага',!!s.drop)+
+    '<button class="typerow danger" onclick="askDropSet('+ei+','+si+')"><b class="mk">'+icon('close',18)+'</b>'+
+      '<span class="grow"><span class="nm">Прибрати сет</span></span></button></div>');
+}
+function askDropSet(ei,si){
+  const x=ST.draft.entries[ei].sets[si];
+  if(x&&(x.done||x.w!==''||x.reps!==''))confirmSheet('Прибрати сет?','Внесені вага й повтори зникнуть.','Прибрати',()=>dropSetAt(ei,si));
+  else dropSetAt(ei,si);
 }
 function setType(ei,si,k){
   const s=ST.draft.entries[ei].sets[si];

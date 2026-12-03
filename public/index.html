@@ -489,22 +489,25 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 .setrow .prev .x{opacity:.55}
 /* The set-type marker. A letter rather than a colour alone, so it survives a
    greyscale screen and a colour-blind reader. */
-.setrow .n[data-t="W"]{color:var(--signal)}
-.setrow .n[data-t="F"]{color:var(--bad)}
-.setrow .n[data-t="D"]{color:var(--cool)}
+.setrow .n[data-t="W"],.mk[data-t="W"]{color:var(--warn)}
+.setrow .n[data-t="F"],.mk[data-t="F"]{color:var(--bad)}
+.setrow .n[data-t="D"],.mk[data-t="D"]{color:var(--hi)}
 .sethead{font-size:var(--fs-xs);color:var(--fg-3);padding:0 4px 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .sethead span:nth-child(n+3){text-align:center}
+.sethead span:last-child{display:flex;justify-content:flex-end;padding-right:9px}
 /* 4px, not 8: at 16px type — which every field must state so that Safari
    does not zoom the page on focus — eight each side left 32px of content in a
    50px column, and "90" needs 37. The text is centred, so the padding was
    doing nothing but clipping. */
 .setrow{min-height:46px;padding:0 4px;border-radius:12px;transition:background .15s}
-.setrow:nth-child(odd){background:color-mix(in srgb,var(--fg) 3%,transparent)}
-.setrow input{padding:10px 2px!important;text-align:center;font-weight:600;border-radius:9px!important;
-  background:transparent!important;border:0!important;font-size:17px!important}
+
+.setrow input{padding:7px 2px!important;text-align:center;font-weight:600;border-radius:9px!important;
+  background:transparent!important;border:1.5px solid var(--line-strong)!important;font-size:17px!important}
+.setrow.done input{border-color:transparent!important}
 .setrow input:focus{background:var(--ctl)!important;outline:none}
 .setrow input::placeholder{color:var(--fg-3);font-weight:500}
-.setrow .n{font-family:var(--font-display);font-size:15px;color:var(--fg-3);text-align:center}
+.setrow .n{width:34px;height:34px;border-radius:9px;background:var(--ctl);font-family:var(--font-display);
+  font-size:var(--fs-md);font-weight:700;color:var(--fg);display:grid;place-items:center}
 .setrow.done{background:color-mix(in srgb,var(--ok) 20%,transparent)!important}
 .setrow .fbtn{width:100%;height:34px;border-radius:9px;background:var(--ctl);
   font-size:var(--fs-xs);font-weight:600;color:var(--fg-2)}
@@ -652,6 +655,18 @@ body.haswk .toast{bottom:calc(var(--tab-h) + var(--wk-h) + env(safe-area-inset-b
 
 /* ---- a set that does not make sense: highlighted, explained, never refused ---- */
 .setwrap{display:flex;flex-direction:column;gap:4px}
+.exchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;background:var(--ctl);
+  font-size:var(--fs-sm);font-weight:600}
+.exnote{display:flex!important;align-items:flex-start;gap:8px}
+.exnote svg{flex:0 0 auto;margin-top:2px}
+.typerow{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.typerow:last-child{border-bottom:0}
+.typerow .mk{width:28px;text-align:center;font-family:var(--font-display);font-size:var(--fs-xl);font-weight:800;display:grid;place-items:center}
+.typerow .nm{display:block;font-weight:600;font-size:var(--fs-md)}
+.typerow .tiny{display:block;margin-top:2px}
+.typerow .tick{color:var(--fg)}
+.typerow.danger,.typerow.danger .mk{color:var(--bad)}
 .logbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px 0 12px;
   background:var(--bg);border-bottom:1px solid var(--line)}
 .logbar .btn{margin-left:auto;flex:0 0 auto}
