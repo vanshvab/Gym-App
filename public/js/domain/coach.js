@@ -70,18 +70,29 @@ function coach(){
   // 5. bodyweight vs goal. The diet phase judges its own pace, against the
   //    rate that was chosen (nutritionCoach, below); the fixed bands here are
   //    only for when it has nothing to measure with.
+  /* The bands used to be absolute kilograms: −0.8 kg a week as "muscle starts
+     going", +0.2-0.4 as the surplus. A kilogram means a different thing on a
+     different body — −0.8 is 0.9 % a week for an 85 kg lifter and 1.3 % for a
+     60 kg one, which is the difference between the recommended rate and one
+     past every source's ceiling. The presets in diet.js have always been
+     shares of bodyweight for exactly this reason; these fallback bands now
+     are too, and they are converted back to kilograms for the sentence,
+     because what the lifter sees on the scale is kilograms. */
   const bt=phasePace()?null:bwTrend(14);
-  if(bt){
-    const d=bt.delta,g=ST.profile.goal;
+  const bw=ST.profile.bw&&ST.profile.bw.length?ST.profile.bw[0].kg:null;
+  if(bt&&bw>0){
+    const d=bt.delta, g=ST.profile.goal;
     const wk2=(d/2).toFixed(2);
+    const pct=(d/2)/bw*100;                       // per cent of bodyweight a week
+    const kg=p=>dietFix(bw*p/100,2);              // and back, for the sentence
     if(g==='cut'){
-      if(d>-0.1)out.push({k:'bad',t:'Вага не йде вниз',p:'За 2 тижні '+(d>0?'+':'')+d.toFixed(1)+' кг. На сушці ціль — 0.3–0.7% ваги за тиждень. Калорії треба різати, не тренування.'});
-      else if(d<-1.6)out.push({k:'warn',t:'Скидаєш надто швидко',p:wk2+' кг/тиждень. Нижче −0.8 кг/тиждень починає йти м’яз. Додай калорій.'});
-      else out.push({k:'ok',t:'Темп сушки в нормі',p:wk2+' кг/тиждень за останні 2 тижні.'});
+      if(pct>-0.1)out.push({k:'bad',t:'Вага не йде вниз',p:'За 2 тижні '+(d>0?'+':'')+d.toFixed(1)+' кг. На сушці ціль — 0.3–0.7% ваги за тиждень, для тебе це '+kg(0.3)+'–'+kg(0.7)+' кг. Калорії треба різати, не тренування.'});
+      else if(pct<-0.95)out.push({k:'warn',t:'Скидаєш надто швидко',p:wk2+' кг/тиждень — це '+dietFix(Math.abs(pct),2)+'% ваги. Швидше за 0.95% на тиждень втрата дедалі більше йде з мʼяза. Для тебе межа — '+kg(0.95)+' кг. Додай калорій.'});
+      else out.push({k:'ok',t:'Темп сушки в нормі',p:wk2+' кг/тиждень за останні 2 тижні — '+dietFix(Math.abs(pct),2)+'% ваги.'});
     } else if(g==='bulk'){
-      if(d<0.1)out.push({k:'warn',t:'Вага стоїть на масі',p:'За 2 тижні '+d.toFixed(1)+' кг. Для набору треба +0.2–0.4 кг/тиждень. Додай калорій.'});
-      else if(d>1.2)out.push({k:'warn',t:'Набираєш швидко',p:wk2+' кг/тиждень — більша частина приросту піде в жир. Зріж надлишок.'});
-      else out.push({k:'ok',t:'Темп набору в нормі',p:wk2+' кг/тиждень.'});
+      if(pct<0.1)out.push({k:'warn',t:'Вага стоїть на масі',p:'За 2 тижні '+d.toFixed(1)+' кг. Для набору треба 0.25–0.5% ваги за тиждень, для тебе це '+kg(0.25)+'–'+kg(0.5)+' кг. Додай калорій.'});
+      else if(pct>0.7)out.push({k:'warn',t:'Набираєш швидко',p:wk2+' кг/тиждень — це '+dietFix(pct,2)+'% ваги, більша частина приросту піде в жир. Зріж надлишок.'});
+      else out.push({k:'ok',t:'Темп набору в нормі',p:wk2+' кг/тиждень — '+dietFix(pct,2)+'% ваги.'});
     }
   }
   // 6. protein

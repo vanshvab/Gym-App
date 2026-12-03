@@ -1159,7 +1159,7 @@ t('every rate preset gives sane calories at 80 kg, and carries a band, a cost an
       if(i)ok(Math.abs(p.lo-list[i-1].hi)<1e-9,kind+'/'+p.id+': the bands meet, no gap and no overlap');
       ok(p.n&&p.cost.length>40&&p.why.length>=1,kind+'/'+p.id+' has its consequence and its reasons');
       p.why.forEach(y=>y.src.forEach(k=>ok(A.DIET_SRC[k],kind+'/'+p.id+' cites an unknown source '+k)));
-      const x=A.dietTarget({tdee,weight:w,kind,pct:p.pct,ffm});
+      const x=A.dietTarget({tdee,weight:w,kind,pct:p.pct,ffm,sex:'m'});
       kcal[kind+'/'+p.id]=x.kcal;
       is(Math.abs(x.perWeek),A.dietKgWeek(p.pct,w),'kg a week is the share of bodyweight');
       ok(x.kcal>=1900&&x.kcal<=3300,kind+'/'+p.id+' '+x.kcal+' kcal');
@@ -1176,7 +1176,7 @@ t('every rate preset gives sane calories at 80 kg, and carries a band, a cost an
 
 /* ---------- macros ---------- */
 t('protein is anchored per kilogram and goes up in a deficit',()=>{
-  const at=(kind,o)=>A.dietMacros(Object.assign({kcal:kind==='cut'?2270:2950,weight:80,kind,pct:0.6,meals:4},o||{}));
+  const at=(kind,o)=>A.dietMacros(Object.assign({sex:'m',kcal:kind==='cut'?2270:2950,weight:80,kind,pct:0.6,meals:4},o||{}));
   const bulk=at('bulk'), cut=at('cut',{ffm:68,bf:15});
   is([bulk.p,bulk.perKg.p,bulk.bind.p],[160,2,'base']);
   is(at('maintain').p,160);
@@ -1185,23 +1185,30 @@ t('protein is anchored per kilogram and goes up in a deficit',()=>{
   ok(at('cut',{ffm:68,bf:15,pct:0.875}).p>cut.p,'a harder deficit asks for more');
   ok(at('cut',{ffm:72,bf:10}).perKg.pFFM>at('cut',{ffm:64,bf:20}).perKg.pFFM,'and so does a leaner lifter');
   is([at('cut').p,at('cut').bind.p],[176,'bwcut'],'no body-fat estimate: 2.2 g per kg of bodyweight');
-  const heavy=A.dietMacros({kcal:2400,weight:110,ffm:72,bf:34.5,kind:'cut',pct:0.375,meals:4});
+  const heavy=A.dietMacros({sex:'m',kcal:2400,weight:110,ffm:72,bf:34.5,kind:'cut',pct:0.375,meals:4});
   is([heavy.p,heavy.bind.p],[220,'bw'],'a deficit never asks for less than a surplus would');
   is([bulk.meal,bulk.perKg.meal,at('bulk',{meals:5}).meal],[40,0.5,32],'per meal');
   [bulk,cut].forEach(m=>['p','meal','f','c','fib'].forEach(k=>
     ok(m.why[k].calc&&m.why[k].text.length&&m.why[k].src.length&&m.why[k].src.every(s=>A.DIET_SRC[s]),'the figure for '+k+' can explain itself')));
 });
-t('fat has two floors and the higher one binds; carbohydrate is the remainder; fibre follows calories',()=>{
-  const bulk=A.dietMacros({kcal:2950,weight:80,kind:'bulk',meals:4});
-  const cut=A.dietMacros({kcal:2270,weight:80,ffm:68,bf:15,kind:'cut',pct:0.6,meals:4});
-  const low=A.dietMacros({kcal:1700,weight:84,ffm:70,bf:17,kind:'cut',pct:0.6,meals:4});
+t('fat has two floors and the higher one binds; carbohydrate is the remainder; fibre follows the per-sex least',()=>{
+  const bulk=A.dietMacros({sex:'m',kcal:2950,weight:80,kind:'bulk',meals:4});
+  const cut=A.dietMacros({sex:'m',kcal:2270,weight:80,ffm:68,bf:15,kind:'cut',pct:0.6,meals:4});
+  const low=A.dietMacros({sex:'m',kcal:1700,weight:84,ffm:70,bf:17,kind:'cut',pct:0.6,meals:4});
   is([bulk.f,bulk.bind.f],[82,'pct'],'a quarter of calories');
   is([cut.f,cut.bind.f],[50,'pct'],'a fifth of calories on a cut');
   is([low.f,low.bind.f],[42,'perkg'],'0.5 g/kg when a fifth of calories would give less');
   [bulk,cut,low].forEach(m=>ok(Math.abs(m.kcal-(m.p*4+m.f*9+m.c*4))<=2,'protein, fat and carbohydrate add up to the calories'));
   is([bulk.c,bulk.perKg.c,bulk.thin,low.thin],[393,4.9,false,true],'under 3 g/kg is said');
-  is([bulk.fib,cut.fib,low.fib],[37,28,25],'3 g per megajoule, never under 25 g');
-  const starved=A.dietMacros({kcal:800,weight:84,kind:'cut',meals:4});
+  /* NNR 2023 asks at least 3 g per megajoule, and at least 35 g a day for a
+     man, 25 for a woman. The app used to apply 25 to everyone — the women's
+     figure, silently, to a man: on a cut at 2400 kcal it told him 30 when NNR
+     says 35. The per-MJ rule only reaches 35 on its own at 2790 kcal. */
+  is([bulk.fib,cut.fib,low.fib],[37,35,35],'3 g per megajoule, never under the 35 g a man is asked for');
+  const her=o=>A.dietMacros(Object.assign({sex:'f',kcal:1800,weight:64,ffm:47,bf:26,kind:'cut',pct:0.5,meals:4},o||{}));
+  is(her().fib,25,'and 25 for a woman, which is what NNR actually says');
+  is(A.dietMacros({kcal:1800,weight:64,kind:'cut',pct:0.5,meals:4}).fib,25,'sex not stated keeps the lower least: over-asking is the worse error here');
+  const starved=A.dietMacros({sex:'m',kcal:800,weight:84,kind:'cut',meals:4});
   is([starved.c,starved.bind.c,starved.over>0],[0,'none',true],'carbohydrate cannot go below nothing, and the overrun is reported');
 });
 t('carbohydrate cycling keeps the weekly total, and on a cut no single day goes under the floor',()=>{
@@ -1227,7 +1234,7 @@ t('carbohydrate cycling keeps the weekly total, and on a cut no single day goes 
 t('the correction: a share of the gap, never past the bound, never down on evidence that cannot be believed',()=>{
   const L=A.DIET.LOOP, wk={daysSince:7,daysIn:60,se:140,rateSe:0.13};
   const run=(plan,measured,o)=>A.dietCorrect(Object.assign({plan,measured,intake:measured+160,got:0.15},wk,o||{}));
-  is([L.bound,L.gainFloor,L.holdMax,L.minDays,L.settleDays,A.DIET.EA.floor],[0.04,3,2,7,14,30],
+  is([L.bound,L.gainFloor,L.holdMax,L.minDays,L.settleDays,A.DIET.SEX.m.ea+A.DIET.EA.allowance],[0.04,3,2,7,14,30],
     'the sentences on screen and NUTRITION.md name these numbers: change the words with them');
   is(run(null,2900),{tdee:2900,step:0,why:'first',n:1,held:0,gap:0,bound:0},'the first measurement is all there is');
   is([1,2,3,9].map(n=>run({tdee:2900,n},3020).step),[60,40,40,40],'then a half, then a third of each gap');
@@ -1330,29 +1337,96 @@ t('a real change in expenditure is followed within weeks, not swallowed at once'
 });
 
 /* ---------- the stops ---------- */
-t('the energy-availability stop: no target below 30 kcal per kilogram of fat-free mass',()=>{
-  const cut=o=>A.dietTarget(Object.assign({tdee:2800,weight:84,kind:'cut',pct:0.875,ffm:70},o||{}));
+t('the energy-availability stop: no target below the per-sex floor',()=>{
+  const cut=o=>A.dietTarget(Object.assign({sex:'m',tdee:2800,weight:84,kind:'cut',pct:0.875,ffm:70},o||{}));
   const x=cut();
   is([x.asked,x.kcal,x.stop.code,x.stop.floor,x.stop.pct],[1992,2100,'ea',2100,0.76],'the rate asked for 1992; the floor gave 2100 and says what rate is left');
   is(cut({pct:0.375}).stop,null,'a cut that stays above the floor is left alone');
-  is([A.dietFloor({ffm:70,weight:84}).kcal,A.dietFloor({ffm:70,weight:84,exKcal:300}).kcal],[2100,2400],'a measured cost of exercise raises it');
-  is(((f)=>[f.kcal,f.known])(A.dietFloor({weight:84})),[2520,false],'no body-fat estimate: the whole bodyweight, the strictest bound there is');
+  is([A.dietFloor({ffm:70,weight:84,sex:'m'}).kcal,A.dietFloor({ffm:70,weight:84,sex:'m',exKcal:300}).kcal],[2100,2050],'a measured cost of exercise replaces the allowance, it does not stack on it');
+  is(((f)=>[f.kcal,f.known])(A.dietFloor({weight:84,sex:'m'})),[2520,false],'no body-fat estimate: the whole bodyweight, the strictest bound there is');
   is(((s)=>[s.stop.code,s.kcal,s.stop.pct])(cut({tdee:2050,pct:0.6})),['noroom',2050,0],'expenditure under the floor: no cut at all');
   is(cut({tdee:2150,pct:0.6}).stop.code,'noroom','room for under 0.1 % a week is not room');
   ok(cut({tdee:2300,pct:0.6}).kcal<=2300,'the floor never lifts a target above expenditure');
   is(((s)=>[s.asked,s.kcal,s.stop])(cut({tdee:2440,pct:0.375,ffm:69.7})),[2094,2100,null],'and rounding to ten is not a way under it: the floor here is 2091');
-  is([A.dietTarget({tdee:1900,weight:84,kind:'bulk',pct:0.175,ffm:70}).stop,A.dietTarget({tdee:1900,weight:84,kind:'maintain',pct:0,ffm:70}).stop],[null,null],'it limits a deficit and nothing else');
+  is([A.dietTarget({tdee:1900,weight:84,kind:'bulk',pct:0.175,ffm:70,sex:'m'}).stop,A.dietTarget({tdee:1900,weight:84,kind:'maintain',pct:0,ffm:70,sex:'m'}).stop],[null,null],'it limits a deficit and nothing else');
   const g=lcg(9), u=()=>Math.abs(g())%1;
   for(let i=0;i<3000;i++){                                 // any lifter, any expenditure, any rate
     const w=55+u()*70, ffm=w*(0.6+u()*0.35), tdee=1500+u()*2500;
-    const x=A.dietTarget({tdee,weight:w,kind:'cut',pct:u(),ffm}), fl=A.dietFloor({ffm,weight:w}).kcal;
+    const x=A.dietTarget({tdee,weight:w,kind:'cut',pct:u(),ffm,sex:'m'}), fl=A.dietFloor({ffm,weight:w,sex:'m'}).kcal;
     ok(x.kcal<=tdee+10,'a cut above expenditure: '+JSON.stringify(x));
     ok(x.kcal>=fl||(x.stop&&x.stop.code==='noroom'),'under the floor with room to spare: '+JSON.stringify(x));
   }
 });
+/* ---------- the app no longer assumes a man ---------- */
+t('the energy-availability floor is per sex, and a woman can cut at all',()=>{
+  /* The number everyone quotes is 30, and the app put 30 on INTAKE — which is
+     not the same number, because the cost of exercise is not measured and was
+     taken as zero. For a man at 30 on intake with 300-400 kcal of training the
+     real availability is about 25; the same arithmetic on a smaller fat-free
+     mass gives a woman about 24. So the two halves are separated and the floor
+     is (availability + allowance) x mass. */
+  is(A.dietFloor({ffm:72.3,weight:85,sex:'m'}).kcal,2169,'a man: the same 30 on intake as before');
+  is(A.dietFloor({ffm:47.4,weight:64,sex:'f'}).kcal,1659,'a woman: 35 on intake, not 30');
+  is(A.dietFloor({ffm:47.4,weight:64}).kcal,1659,'sex not stated takes the stricter reading');
+  /* What that was doing to her. With no body-fat estimate the whole
+     bodyweight stands in for fat-free mass, which over-states a woman by far
+     more than a man — and the research found she then could not cut at all. */
+  const her=o=>A.dietTarget(Object.assign({sex:'f',tdee:2150,weight:64,ffm:47.4,kind:'cut'},o||{}));
+  is(her({pct:0.25}).stop,null,'a careful cut goes through');
+  is(her({pct:0.5}).stop,null,'and so does the recommended rate');
+  is(her({pct:1.0}).stop.code,'ea','an aggressive one is stopped, which is where the harm actually is');
+  /* And the stop says what it is. 30 is the lowest availability that can be
+     defended for a deficit, not a safe level: bone formation is suppressed at
+     30 and risk rises across the whole range. */
+  ok(A.dietFloor({ffm:47.4,weight:64,sex:'f'}).ea===30,'the availability aimed at is 30');
+  ok(A.dietFloor({ffm:47.4,weight:64,sex:'f'}).perKg===35,'what lands on intake is 35');
+  ok(A.dietFloor({ffm:47.4,weight:64,sex:'f',exKcal:300}).perKg===30,'with exercise measured the allowance goes');
+});
+t('body-fat notes are per sex, and say nothing when sex is not stated',()=>{
+  const codes=(sex,o)=>A.dietPhaseFlags(Object.assign({sex},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
+  /* The research ran these two and found both answers wrong for a woman:
+     bulking at 22 % got the red ceiling, cutting at 19 % got nothing. */
+  is(codes('f',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(22)}),[],'22 % is mid-range for a woman, not the ceiling');
+  is(codes('m',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(22)}),['bfCeiling'],'and still the ceiling for a man');
+  is(codes('f',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(24)}),['bfHigh'],'her soft threshold is 23');
+  is(codes('f',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),['bfCeiling'],'and her ceiling is 28');
+  is(codes('f',{kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)}),['bfLow'],'19 % used to pass in silence; 17 does not');
+  /* With no sex the thresholds are not guessed. Advice with no data under it
+     is the one thing this coach does not do — but the notes that do NOT rest
+     on sex are still shown. */
+  is(codes('',{kind:'bulk',preset:'rec',weeksIn:10,bf:bf(29)}),[],'no sex: no threshold note');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat'],'but the sex-free notes stay');
+  is(codes('',{kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'and so does the length of the phase');
+  /* And what she is told at low body fat is not the men's sentence. */
+  const low=A.dietPhaseFlags({sex:'f',kind:'cut',preset:'rec',weeksIn:3,bf:bf(17)})[0];
+  ok(/цикл і кістка/.test(low.p),'the first cost named is the cycle and the bone');
+  ok(!/дорожчає/.test(low.p),"not the men's framing about muscle");
+});
+t('sex is a parameter, is remembered, and cannot be invented from a bad backup',()=>{
+  const {api:B}=boot();
+  is([B.SEX(),B.BORN(),B.ageNow()],['',null,null],'nothing is assumed about a new person');
+  B.ST.profile.sex='f';B.ST.profile.born=2001;
+  is(B.SEX(),'f');
+  ok(B.ageNow()>=20&&B.ageNow()<=40,'age is worked out from the year, got '+B.ageNow());
+  /* A year, not an age: an age written down once starts lying on the next
+     birthday. And anything that is not a sex is not a sex. */
+  B.ST.profile.sex='male'; is(B.SEX(),'','an old or corrupt value is not read as a sex');
+  B.ST.profile.born=12; is(B.ageNow(),null,'a number that is not a year is not a year');
+  /* Height and the food goals are no longer invented. 3000 kcal and 175 g of
+     protein were a guess about a man of a particular size, shown as a target
+     to everyone — about +900 a day for a 60 kg woman. */
+  const fresh=B.blank();
+  is([fresh.profile.height,fresh.profile.sex,fresh.profile.born],[null,'',null]);
+  is(fresh.food.goals,{kcal:0,p:0,c:0,f:0},'no target until something is measured');
+});
+
 t('the stop fires through the whole engine, and says so',()=>{
   const {api:B}=boot();
   weigh(B,()=>84);feed(B,2545);
+  /* This case always described a man; now it has to say so. With no sex the
+     floor is the stricter 35 kcal/kg, which is the deliberate new behaviour
+     for someone who has not answered — see DIET.SEX. */
+  B.ST.profile.sex='m';
   B.ST.profile.goal='cut';B.setBodyFat(17);
   B.startPhase({preset:'fast',start:B.addDays(B.today(),-30)});
   const c=B.checkIn();
@@ -1374,7 +1448,7 @@ t('the stop fires through the whole engine, and says so',()=>{
   ok(B.checkIn().flags.some(f=>f.code==='goalBelowFloor'),'a target typed in by hand is held to the same floor, out loud');
 });
 t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
-  const codes=o=>A.dietPhaseFlags(o).map(f=>f.code), bf=pct=>({pct,ageDays:3});
+  const codes=o=>A.dietPhaseFlags(Object.assign({sex:'m'},o)).map(f=>f.code), bf=pct=>({pct,ageDays:3});
   is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
   is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
   is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
@@ -1384,9 +1458,9 @@ t('a phase says when it has run its course, and where the evidence for that is t
   is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
   is(codes({kind:'bulk',preset:'rec',weeksIn:17,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
   is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
-  const top=A.dietPhaseFlags({kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
+  const top=A.dietPhaseFlags({sex:'m',kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
   ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
-  is(A.dietPhaseFlags({kind:'cut',preset:'rec',weeksIn:15,bf:bf(16)})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
+  is(A.dietPhaseFlags({sex:'m',kind:'cut',preset:'rec',weeksIn:15,bf:bf(16),sex:'m'})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
 });
 
 /* ---------- phases ---------- */

@@ -257,8 +257,8 @@ function logTargets(o){
 
 /* Targets for a given expenditure under the phase that is running. */
 function targetsFor(tdee,ph,w,lean){
-  const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null});
-  const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,
+  const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null,sex:SEX()});
+  const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,sex:SEX(),
     kind:ph.kind,pct:ph.pct,meals:mealsPerDay()});
   return{t,m};
 }
@@ -278,7 +278,7 @@ function retarget(){
 function cutFloor(ph,w){
   if(ph.kind!=='cut'||!w)return null;
   const lean=leanMass();
-  return dietFloor({ffm:lean?lean.ffm:null,weight:w}).kcal;
+  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal;
 }
 
 /* ---------- the weekly check-in ----------
@@ -317,9 +317,15 @@ function checkIn(){
      on. Only with an estimate — without one the floor is a bound on the model's
      own proposals, not a fact about this lifter, and the phase asks for it. */
   if(ph.kind==='cut'&&lean&&f.goals.kcal>0){
-    const fl=dietFloor({ffm:lean.ffm,weight:w});
-    if(f.goals.kcal<fl.kcal&&f.goals.kcal<e.tdee)flags.push({k:'bad',code:'goalBelowFloor',t:'Твоя ціль нижча за безпечну межу',
-      p:'Ціль '+f.goals.kcal+' ккал, а межа — '+fl.kcal+' ккал: 30 ккал на кілограм безжирової маси. Модель так низько не опускається: таку ціль або задано вручну, або пораховано до нинішньої оцінки відсотка жиру.'});
+    const fl=dietFloor({ffm:lean.ffm,weight:w,sex:SEX()});
+    /* The number in this sentence used to be the literal 30. It is now
+       whatever the floor actually used, because that differs by sex and by
+       whether the cost of exercise is known — printing 30 at someone whose
+       floor was built on 35 is telling them the wrong thing twice. And it is
+       not called safe: 30 is the lowest availability that can still be
+       defended for a deficit, not a level at which nothing is happening. */
+    if(f.goals.kcal<fl.kcal&&f.goals.kcal<e.tdee)flags.push({k:'bad',code:'goalBelowFloor',t:'Твоя ціль нижча за розрахункову межу',
+      p:'Ціль '+f.goals.kcal+' ккал, а межа — '+fl.kcal+' ккал: '+fl.perKg+' ккал на кілограм безжирової маси'+(fl.ex?' плюс виміряні витрати на тренування':' (з них '+DIET.EA.allowance+' — запас на тренування, поки їх ніхто не виміряв)')+'. Модель так низько не опускається: таку ціль або задано вручну, або пораховано до нинішньої оцінки відсотка жиру.'});
   }
   phaseNotes(ph,lean).forEach(n=>flags.push(n));
 
@@ -373,7 +379,7 @@ function stopNote(st){
 /* Length and body fat, for the phase that is running. */
 function phaseNotes(ph,lean){
   const last=foodState().phases.find(p=>p.kind==='cut'&&isDay(p.end));
-  return dietPhaseFlags({kind:ph.kind,preset:ph.preset,weeksIn:phaseWeek(ph),
+  return dietPhaseFlags({kind:ph.kind,preset:ph.preset,weeksIn:phaseWeek(ph),sex:SEX(),
     bf:lean?{pct:lean.pct,date:lean.date,ageDays:lean.ageDays}:null,
     lastCut:last&&ph.kind==='cut'&&ph.start?{weeks:cutWeeks(last),daysAgo:dayGap(last.end,ph.start)}:null});
 }
@@ -432,7 +438,7 @@ function trainingLimits(){
   let atFloor=false;
   if(ph.kind==='cut'){
     const lean=leanMass(), w=trendAt(trendSeries(30),today());
-    if(w)atFloor=g.kcal<=dietFloor({ffm:lean?lean.ffm:null,weight:w}).kcal+50;
+    if(w)atFloor=g.kcal<=dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal+50;
   }
   return Object.assign(dietTraining({kind:ph.kind,pct:ph.pct,deficit:e?e.tdee-e.intake:null,atFloor}),
     {weeksIn:phaseWeek(ph),measured:!!e,atFloor});

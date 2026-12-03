@@ -91,9 +91,14 @@ function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
 /* A new lifter, past the account and the import, at the third step. */
 function atWhat(){
   const a=app();
-  is(a.sub,'Крок 1 із 4');
-  a.tap('Продовжити без акаунта');is(a.sub,'Крок 2 із 4');
-  a.tap('Ні, починаю з нуля');is(a.sub,'Крок 3 із 4');
+  is(a.sub,'Крок 1 із 5');
+  /* Step 2 is new: which set of reference numbers to use, and the year of
+     birth. The third answer — not stating a sex — is a real state, and this
+     walk takes it deliberately, so that the rest of the flow is exercised the
+     way it runs for someone who declined to say. */
+  a.tap('Продовжити без акаунта');is(a.sub,'Крок 2 із 5');
+  a.tap('Не вказувати');a.tap('Далі');is(a.sub,'Крок 3 із 5');
+  a.tap('Ні, починаю з нуля');is(a.sub,'Крок 4 із 5');
   return a;
 }
 /* The plan the app ends up on. */
@@ -127,12 +132,12 @@ t('the first question offers what to train, twice — and no way of running it a
 
 t('first run, ready program, mesocycle: the advice is chosen already and explained next to the plan',()=>{
   const a=atWhat();
-  a.tap('Готова програма');is([a.top,a.sub],['lib','Крок 3 із 4']);
+  a.tap('Готова програма');is([a.top,a.sub],['lib','Крок 4 із 5']);
   ok(a.view.indexOf('Новий мезоцикл')<0,'the library has one face');
   a.tap('Верх / низ');is(a.top,'prog');
   ok(!a.has('Задати тижні й RIR самому'),'weeks and RIR are no longer a button on the program');
   a.tap('Обрати цю програму');
-  is([a.top,a.sub],['run','Крок 4 із 4'],'how it is run is a step of its own');
+  is([a.top,a.sub],['run','Крок 5 із 5'],'how it is run is a step of its own');
   ok(a.view.indexOf('Як вести цей план?')>=0);
   /* the plan is on the screen */
   is(a.js('document.querySelector("#view").innerHTML.match(/id="run_name" value="([^"]*)"/)[1]'),'Верх / низ');
@@ -178,14 +183,14 @@ t('first run, a focus program, simply: the other choice says what it keeps and w
 
 t('first run, own plan from nothing, mesocycle with weeks and RIR set by hand',()=>{
   const a=atWhat();
-  a.tap('Свій план');is([a.top,a.sub],['mesoNew','Крок 3 із 4']);
+  a.tap('Свій план');is([a.top,a.sub],['mesoNew','Крок 4 із 5']);
   ok(a.view.indexOf('Тижнів росту')<0&&a.view.indexOf('RIR на старті')<0,'the builder asks what, not how');
   a.tap('Далі: як вести план');
   is(a.top,'mesoNew','an empty plan does not go on');is(a.toasts.slice(-1),['Додай хоча б одну вправу']);
   a.type('mb_name','CUT MESO2');
   a.js("mbAdd(0,'s_bench_press');mbAdd(0,'s_barbell_row');MB.days.push({name:'День 2',slots:[]});mbAdd(1,'s_back_squat')");
   a.tap('Далі: як вести план');
-  is([a.top,a.sub],['run','Крок 4 із 4']);
+  is([a.top,a.sub],['run','Крок 5 із 5']);
   ok(a.view.indexOf('2 дні · вправ: 3')>=0,'the plan just built is what the question is about');
   /* back loses nothing */
   a.tap('‹ Назад');is(a.top,'mesoNew');
@@ -228,18 +233,18 @@ t('the first run can be left at every step, and going back never strands anyone'
   a=atWhat();a.tap('Готова програма').tap('Штовхай / тягни / ноги').tap('Обрати цю програму');
   a.tap('‹ Назад');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
   a.tap('‹ Назад');is(a.top,'lib');
-  a.tap('‹ Назад');is([a.top,a.sub],[null,'Крок 3 із 4']);
+  a.tap('‹ Назад');is([a.top,a.sub],[null,'Крок 4 із 5']);
   ok(a.has('Пізніше — покажи застосунок')&&!a.st.onboard.done,'at the first question again, still in the first run');
-  a.tap('‹ Назад');is(a.sub,'Крок 2 із 4');
+  a.tap('‹ Назад');is(a.sub,'Крок 3 із 5');
 
   /* a plan half built, left for later: kept, found again, and its answer to "how" with it */
   a=atWhat();a.tap('Свій план');
   a.js("mbAdd(0,'s_bench_press')");
   a.tap('Далі: як вести план').tap('Просто тренуватись').tap('‹ Назад').tap('Продовжити пізніше');
-  is([a.top,a.sub],[null,'Крок 3 із 4']);
+  is([a.top,a.sub],[null,'Крок 4 із 5']);
   ok(a.view.indexOf('Незавершений')>=0,'the draft is shown where a plan is started');
   const b=app(a.mem);                                   // the app closed and opened again
-  is(b.sub,'Крок 3 із 4');
+  is(b.sub,'Крок 4 із 5');
   b.tap('Продовжити');is(b.top,'mesoNew');
   b.tap('Далі: як вести план');
   ok(b.checked()[0].indexOf('Просто тренуватись')===0,'what was chosen is still chosen');

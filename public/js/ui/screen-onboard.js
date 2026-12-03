@@ -12,17 +12,19 @@
 /* 'run' is never returned by onboardStep(): it is the screen the third step
    leads to, listed so that the bar can count it — "крок 4 із 4" — instead of
    calling two different questions one step. */
-const OBSTEPS=['auth','import','train','run'];
+const OBSTEPS=['auth','you','import','train','run'];
 function onboardStep(){
   const o=onboard();
   if(o.done)return null;
   if(!signedIn()&&!o.auth)return'auth';
+  if(!o.you)return'you';
   if(!o.imp)return'import';
   return'train';
 }
 function obSet(k){onboard()[k]=true;save();NAV=[];render();window.scrollTo(0,0)}
 function viewOnboard(step){
   if(step==='auth')return obAuth();
+  if(step==='you')return obYou();
   if(step==='import')return obImport();
   return obBack('imp')+viewHow(true);
 }
@@ -47,7 +49,53 @@ function obAuth(){
     '<div class="center" style="margin-top:18px"><button class="btn ghost sm" onclick="seedDemo()">Заповнити демо-даними</button></div>';
 }
 
-/* Step 2 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
+/* Step 2 — who is using this.
+   "A woman or a man" is really three questions and they must not be merged.
+   This step asks the first, and only the first.
+
+   What it is for, said on the screen rather than hidden: the lower calorie
+   limit, the body-fat thresholds, the fibre minimum and the tape formula all
+   differ, and the app had one set of numbers — the men's for three of them
+   and, in the case of fibre, the women's applied silently to a man. There is
+   a third answer, and it is a real state: with no sex stated the app takes the
+   stricter calorie floor and shows no note that rests on a sex-dependent
+   threshold, and it says so in words rather than quietly guessing.
+
+   The year of birth is here too because it is the same kind of thing — a
+   parameter, kept in ST, not an intimate record. A year and not an age:
+   an age written down once starts lying on the next birthday.
+
+   The second question (is there a cycle) and the third (keep it in the app)
+   are NOT here. The second is already intimate data, it is only asked of
+   someone it can concern, and it belongs after this answer exists. */
+function obYou(){
+  const p=ST.profile, sx=SEX(), yr=p.born||'';
+  const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
+  return (signedIn()?'':obBack('auth'))+
+    '<h2 style="font-size:22px">Трохи про тебе</h2>'+
+    '<p class="muted sm" style="margin:8px 0 16px">Від цього залежать нижня межа калорій, пороги відсотка жиру й мінімум клітковини. '+
+    'Це єдине, на що впливає ця відповідь: програму тренувань вона не міняє — доказів, що обсяг чи частота мають відрізнятись, немає.</p>'+
+    '<div class="card">'+
+      '<div class="sectitle" style="margin:0 0 10px">Орієнтири для розрахунків</div>'+
+      '<div class="row wrap">'+opt('f','Жіночі')+opt('m','Чоловічі')+opt('','Не вказувати')+'</div>'+
+      '<p class="tiny muted" style="margin:10px 0 0">'+
+        (sx===''?'Без відповіді беру суворішу межу калорій і не показую зауважень, що залежать від статі: порада без даних під нею — не порада.':
+         sx==='f'?'Межа калорій — 35 ккал на кг безжирової маси, пороги жиру 18 / 23 / 28 %, клітковина від 25 г. Пороги жиру — практика, а не доведений поріг.':
+                  'Межа калорій — 30 ккал на кг безжирової маси, пороги жиру 10 / 15 / 20 %, клітковина від 35 г. Пороги жиру — практика, а не доведений поріг.')+
+      '</p>'+
+    '</div>'+
+    '<div class="card" style="margin-top:12px">'+
+      '<label class="field"><span>Рік народження</span>'+
+      '<input type="number" inputmode="numeric" min="1920" max="2020" value="'+esc(yr)+'" placeholder="—" '+
+      'oninput="obBorn(this.value)"></label>'+
+      '<p class="tiny muted" style="margin:10px 0 0">Рік, а не вік: вік, записаний один раз, бреше наступного дня народження. Можна пропустити.</p>'+
+    '</div>'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="obSet(\'you\')">Далі</button>';
+}
+function obSex(v){ST.profile.sex=(v==='m'||v==='f')?v:'';save();render()}
+function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
+
+/* Step 3 — progress made elsewhere. Only Hevy is real; Strava and Garmin are
    named as not built, never offered as if they worked. */
 function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;

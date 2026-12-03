@@ -67,8 +67,30 @@ const CYR=/[Ѐ-ӿ]/;
   p.on('pageerror',e=>crashes.push(String(e).slice(0,120)));
   await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
   await p.waitForTimeout(900);
+  /* The first run comes FIRST, before anything is marked done: it is where a
+     new person meets the app, English is the default, and a missing phrase
+     there is the worst place to have one. The sweep used to skip it entirely
+     by marking the onboarding complete on the very first line. */
+  let obPass=0,obFail=0;
+  for(const step of ['auth','you','import','train']){
+    await p.evaluate(s=>{
+      ST.onboard={done:false,auth:s!=='auth',imp:s==='train',you:s==='import'||s==='train'};
+      ST.settings.lang='en';save();NAV=[];render();
+    },step);
+    await p.waitForTimeout(260);
+    const found=await p.evaluate(()=>{
+      const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let n;while(n=w.nextNode()){const t=n.nodeValue.trim();
+        if(t&&/[\u0400-\u04FF]/.test(t)&&out.indexOf(t)<0)out.push(t)}
+      return out;
+    });
+    if(!found.length){obPass++;console.log('PASS first run: '+step)}
+    else{obFail++;console.log('FAIL first run: '+step+': '+found.length+' Ukrainian string(s) with no English');
+      found.slice(0,4).forEach(x=>console.log('       \u00b7 '+x.slice(0,72)));}
+  }
+
   await p.evaluate(()=>{
-    ST.onboard={done:true,auth:true,imp:true};
+    ST.onboard={done:true,auth:true,imp:true,you:true};
     ST.settings.lang='en';
     save();
     if(typeof seedDemo==='function')seedDemo();      // something on every screen
@@ -84,7 +106,7 @@ const CYR=/[Ѐ-ӿ]/;
     return out;
   });
 
-  let pass=0,fail=0;
+  let pass=obPass,fail=obFail;
   const report=(what,found)=>{
     if(!found.length){pass++;console.log('PASS '+what)}
     else{fail++;console.log('FAIL '+what+': '+found.length+' Ukrainian string(s) with no English');

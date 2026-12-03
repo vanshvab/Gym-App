@@ -42,7 +42,12 @@ const DIET_SRC={
   byrne2018:'Byrne et al. 2018, Int J Obes 42:129 (MATADOR)',
   roth2022:'Roth, Schoenfeld, Behringer 2022, Eur J Appl Physiol 122:1129',
   muller2015:'Müller et al. 2015, Am J Clin Nutr 102:807',
-  cheuvront2013:'Cheuvront et al. 2013, Am J Clin Nutr 97:455'
+  cheuvront2013:'Cheuvront et al. 2013, Am J Clin Nutr 97:455',
+  loucks1998:'Loucks & Thuma 2003, J Clin Endocrinol Metab 88:297 (energy availability and LH pulsatility)',
+  lieberman2018:'Lieberman et al. 2018, Med Sci Sports Exerc 50:551',
+  gallagher2000:'Gallagher et al. 2000, Am J Clin Nutr 72:694 (healthy body-fat ranges by sex and age)',
+  morganBf:'Morgan — rippedbody.com, body-fat ranges for women (practice, no sources given)',
+  hulmi2017:'Hulmi et al. 2017, Front Physiol 7:689 (DXA vs BIA vs calliper in the same women)'
 };
 
 /* Every constant of the model in one place. Nothing below is tuned by feel:
@@ -61,8 +66,35 @@ const DIET={
     perKg:0.5               // g/kg bodyweight, the absolute floor [iraki2019]
   },
   CARB:{thinPerKg:3},       // below this hard training tends to suffer [iraki2019]
-  FIBRE:{perMJ:3, min:25},  // g per megajoule, and the least per day [nnr2023]
-  EA:{floor:30},            // kcal per kg of fat-free mass per day [ioc2023][fagerberg2018]
+  FIBRE:{perMJ:3},          // g per megajoule [nnr2023]; the daily least is per sex, below
+  /* Energy availability: intake minus the cost of exercise, over fat-free
+     mass. The number everyone quotes is 30, and the app used to put 30 on
+     INTAKE — which is not the same thing, because the cost of exercise is not
+     measured and was taken as zero. NUTRITION.md already knew this for a man:
+     at 30 on intake with 300-400 kcal of training he is really at about 25.
+     The same arithmetic is worse for a woman, because the same training
+     calories divide by a smaller fat-free mass: about 24.
+
+     So the two halves are separated. `ea` is the availability actually aimed
+     at; `allowance` is what is set aside for training until the app measures
+     it, and 5 kcal/kg of fat-free mass is the same 300-400 kcal assumption
+     NUTRITION.md already makes. Intake floor = (ea + allowance) x mass, or,
+     once exercise IS measured, ea x mass + exercise.
+
+     For a man this is the same 30 on intake as before — nothing moves, the
+     number simply gets an honest name. For a woman it becomes 35 on intake,
+     which is what stops her being pushed to an availability of 24.
+
+     Why the woman's target is 30 and not 45 or 35: in the zone model the IOC
+     quotes (while warning it is not diagnostic) 45 is maintenance and fat
+     loss is possible between 30 and 45. 30 is the bottom of that, and below
+     it there is direct evidence of harm in women [loucks1998]. It is not a
+     safe level — bone formation is already suppressed at 30, and risk rises
+     across the whole range [lieberman2018] — it is the lowest that can still
+     be defended for a deficit, and the stop text says exactly that rather
+     than "safe". Sex not stated takes the woman's number: the same strictest
+     reading dietFloor() already uses when fat-free mass is unknown. */
+  EA:{allowance:5},
   LOOP:{
     window:14,              // days the expenditure is measured over
     minDays:7,              // a correction is weekly, never more often
@@ -75,11 +107,46 @@ const DIET={
     hugeSe:2.5,             // ...and it must clear the noise of the comparison too
     holdMax:2               // check-ins an unbelievable drop is held for before it is believed
   },
-  BF:{low:10, soft:15, hard:20, staleDays:42},   // body fat, per cent [nippardLean][nippardRecomp][rpMinicut]
+  BF:{staleDays:42},        // how old a body-fat estimate may be; the thresholds are per sex, below
+  /* Everything that differs by sex, in one table.
+
+     Body fat. The men's numbers are themselves practice rather than a
+     threshold — NUTRITION.md says so outright. For women there is less: the
+     population difference is 12-14 points [gallagher2000], the difference in
+     essential fat about 8, and the only published rule for choosing between
+     bulking and cutting is "add about eight to the men's numbers"
+     [morganBf], which cites nothing but that difference. So: men 10/15/20,
+     women 18/23/28, and the notes say it is practice in both cases. Sex not
+     stated gets no thresholds at all and the notes that depend on them are
+     not shown: advice with no data under it is the one thing this coach does
+     not do.
+
+     Worth keeping in view: in Hulmi 2017 the same women on the same day
+     measured 12.7 % by DXA, 11.6 % by BIA and 18.3 % by calliper. Six or
+     seven points between methods is more than the distance between any two
+     sensible thresholds, so "body fat below N %" means little without the
+     method named.
+
+     Fibre. NNR 2023 asks at least 3 g per megajoule, which for adults means
+     at least 25 g a day for women and 35 for men. The app had 25 for
+     everyone — the women's figure applied silently to a man. The per-MJ rule
+     only reaches 35 g at 2790 kcal, so on a cut at 2400 the engine was
+     telling him 30 when NNR says 35. Sex not stated keeps 25: the floor only
+     binds at low intake, and over-asking is worse than under-asking here. */
+  SEX:{
+    m :{ea:25, bf:{low:10, soft:15, hard:20}, fibre:35},
+    f :{ea:30, bf:{low:18, soft:23, hard:28}, fibre:25},
+    '':{ea:30, bf:null,                       fibre:25}
+  },
   LEN:{cutMax:12, fastCutMax:6, bulkReview:16, maintAfterCut:2/3},   // weeks [rpLoss][rpMinicut][rpGain][rpMaint]
   MAINT_BAND:0.1,           // per cent of bodyweight a week that still counts as holding
   DEFICIT_HARD:500          // kcal a day past which lean mass stops being safe [murphy2022]
 };
+
+/* The per-sex row, for a sex that may be missing or may be anything. Missing
+   is a real state and stays one: it is not quietly turned into a man, which is
+   what the app did before by having one set of numbers. */
+const dietSex=x=>DIET.SEX[x==='m'||x==='f'?x:''];
 
 /* ---------- rates of change ----------
    A rate is a share of bodyweight per week, so it stays right as the weight
@@ -170,7 +237,12 @@ function dietNewPhase(kind,o){
    bound, and the strictest one there is.                                    */
 function dietFloor(o){
   const known=o.ffm>0, mass=known?o.ffm:o.weight, ex=o.exKcal>0?o.exKcal:0;
-  return{kcal:Math.round(DIET.EA.floor*mass+ex),perKg:DIET.EA.floor,known,mass:dietFix(mass,1),ex:ex||null};
+  const S=dietSex(o.sex);
+  /* With the cost of exercise measured, the floor is the availability itself
+     plus that cost. Without it, the allowance stands in — see DIET.EA. */
+  const perKg=ex?S.ea:S.ea+DIET.EA.allowance;
+  return{kcal:Math.round(perKg*mass+ex),perKg,ea:S.ea,known,sex:o.sex||'',
+    mass:dietFix(mass,1),ex:ex||null};
 }
 function dietTarget(o){
   const kind=dietKind(o.kind), sign=dietSign(kind), pct=Math.abs(o.pct||0);
@@ -208,7 +280,14 @@ function dietMacros(o){
        of caloric restriction and leanness". The review gives no formula; the
        position in the range here is the mean of two straight lines — rate of
        loss from 0.25 to 1 % a week, body fat from 20 down to 10 %. */
-    const sev=clamp((Math.abs(o.pct||0)-0.25)/0.75,0,1), lean=o.bf>0?clamp((DIET.BF.hard-o.bf)/(DIET.BF.hard-DIET.BF.low),0,1):0.5;
+    /* How lean, as a share of the way from the top of the sensible range to
+       the bottom of it. Those two ends are per sex, so a woman at 24 % is not
+       read as the near-failure a man at 24 % would be. With no sex stated the
+       men's ends are used here and only here, because this is a dial on
+       protein rather than a sentence shown to anyone, and some number has to
+       be picked; 0.5 already stands in when body fat is unknown. */
+    const SB=dietSex(o.sex).bf||DIET.SEX.m.bf;
+    const sev=clamp((Math.abs(o.pct||0)-0.25)/0.75,0,1), lean=o.bf>0?clamp((SB.hard-o.bf)/(SB.hard-SB.low),0,1):0.5;
     k=P.cutLo+(P.cutHi-P.cutLo)*(sev+lean)/2;
     if(k*o.ffm>=base){p=k*o.ffm;bind='ffm'}else{p=base;bind='bw'}
   }else if(kind==='cut'){p=P.cutNoFFM*w;bind='bwcut'}
@@ -253,7 +332,8 @@ function dietMacros(o){
   if(thin)why.c.text.push('Це менше ніж 3 г/кг: важкі тренування можуть просісти.');
 
   /* fibre: from calories */
-  const mj=kcal*4.184/1000, fib=Math.max(DIET.FIBRE.min,Math.round(mj*DIET.FIBRE.perMJ));
+  const fibMin=dietSex(o.sex).fibre;
+  const mj=kcal*4.184/1000, fib=Math.max(fibMin,Math.round(mj*DIET.FIBRE.perMJ));
   why.fib={calc:kcal+' ккал = '+dietFix(mj,1)+' МДж × '+DIET.FIBRE.perMJ+' = '+Math.round(mj*DIET.FIBRE.perMJ)+' г',
     text:['Клітковина — щонайменше 3 г на мегаджоуль їжі й не менше ніж 25 г на день. Щоденник її ще не рахує: це орієнтир, а не лічильник.'],
     src:['nnr2023']};
@@ -375,7 +455,14 @@ function dietPaceLine(pc){
    o: kind, preset, weeksIn (null when the start is unknown),
       bf {pct,date,ageDays} or null, lastCut {weeks,daysAgo} or null          */
 function dietPhaseFlags(o){
-  const out=[], kind=dietKind(o.kind), L=DIET.LEN, B=DIET.BF, wk=o.weeksIn, bf=o.bf&&o.bf.pct>0?o.bf:null;
+  /* B is null when no sex was stated, and then every note that rests on a
+     body-fat threshold is skipped. That is deliberate: those thresholds are
+     practice, they differ by about eight points between the sexes, and a note
+     built on the wrong set is worse than no note. The other notes — length,
+     the stale estimate, the missing estimate — do not depend on sex and are
+     shown to everyone. */
+  const out=[], kind=dietKind(o.kind), L=DIET.LEN, B=dietSex(o.sex).bf, SB=DIET.BF,
+    wk=o.weeksIn, bf=o.bf&&o.bf.pct>0?o.bf:null;
   if(kind==='cut'){
     if(wk!=null&&wk>L.cutMax)out.push({k:'bad',code:'cutLong',t:'Сушка, тиждень '+wk,
       p:'RP ставить межу на 12 тижнях: далі втома від дієти росте швидше за результат. Чесний наступний крок — підтримка приблизно на дві третини цієї тривалості. Тижнів підтримки: '+Math.max(1,Math.round(wk*L.maintAfterCut))+'.'});
@@ -383,21 +470,28 @@ function dietPhaseFlags(o){
       p:'Темп 0.75–1% на тиждень розрахований на короткий відрізок: у RP це мінікат на 2–6 тижнів. Далі — або повільніше, або підтримка.'});
     if(!bf)out.push({k:'warn',code:'noBodyFat',t:'Немає оцінки відсотка жиру',
       p:'Без неї нижню межу калорій рахую від усієї ваги, ніби жиру немає зовсім. Це найсуворіший варіант, і він ріже доступний темп сушки. Білок теж точніше рахувати від безжирової маси. Внеси оцінку в налаштуваннях фази.'});
-    else if(bf.pct<=B.low)out.push({k:'warn',code:'bfLow',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: далі сушка дорожчає',
-      p:'Що менше жиру лишається, то більша частка втрати припадає на мʼязи. Сповільнюй темп або переходь на підтримку.'});
+    /* The men's framing — "from here the cut costs muscle" — is the wrong
+       first thing to say to a woman. What low body fat plus a deficit costs
+       her first is the cycle and the bone, and the note says that instead and
+       points at the cycle signal when one is being kept. */
+    else if(B&&bf.pct<=B.low)out.push(o.sex==='f'
+      ?{k:'warn',code:'bfLow',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: нижній край практичного діапазону',
+        p:'На такому жирі в дефіциті першими платять цикл і кістка, а не мʼязи: утворення кісткової тканини пригнічується вже на доступності енергії 30 ккал на кг безжирової маси. Сповільни темп або перейди на підтримку. Якщо ведеш цикл — довший за 35 днів або три пропущені поспіль це той самий сигнал, тільки виміряний.'}
+      :{k:'warn',code:'bfLow',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: далі сушка дорожчає',
+        p:'Що менше жиру лишається, то більша частка втрати припадає на мʼязи. Сповільнюй темп або переходь на підтримку.'});
     if(o.lastCut&&o.lastCut.weeks>0&&o.lastCut.daysAgo!=null&&o.lastCut.daysAgo<o.lastCut.weeks*7*L.maintAfterCut)
       out.push({k:'warn',code:'maintShort',t:'Нова сушка надто скоро після попередньої',
         p:'RP радить підтримку приблизно на дві третини тривалості сушки, перш ніж різати знову.'});
   }
   if(kind==='bulk'){
-    if(bf&&bf.pct>=B.hard)out.push({k:'bad',code:'bfCeiling',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: верх розумного діапазону',
+    if(B&&bf&&bf.pct>=B.hard)out.push({k:'bad',code:'bfCeiling',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: верх розумного діапазону',
       p:'Ніппард радить триматися в межах 10–20%, RP — закінчувати набір до 15%. Чесний наступний крок — сушка, а не ще місяць набору. Доказів, що вище цієї межі мʼязи ростуть гірше, немає: межа практична — що далі за неї, то довша наступна сушка.'});
-    else if(bf&&bf.pct>=B.soft)out.push({k:'cool',code:'bfHigh',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: зона, де варто думати про сушку',
+    else if(B&&bf&&bf.pct>=B.soft)out.push({k:'cool',code:'bfHigh',t:'Відсоток жиру '+dietFix(bf.pct,1)+'%: зона, де варто думати про сушку',
       p:'Ніппард: із 15–20% головною ціллю стає втрата жиру. RP радить закінчувати набір до 15%. Це порада з практики, а не доведений поріг.'});
     if(wk!=null&&wk>L.bulkReview)out.push({k:'cool',code:'bulkReview',t:'Набір, тиждень '+wk,
       p:'RP радить набирати 8–16 тижнів поспіль, а далі звіритись: оновити оцінку відсотка жиру й вирішити, чи продовжувати.'});
   }
-  if(bf&&bf.ageDays!=null&&bf.ageDays>B.staleDays&&kind!=='maintain')out.push({k:'cool',code:'bfStale',t:'Оцінка відсотка жиру застаріла',
+  if(bf&&bf.ageDays!=null&&bf.ageDays>SB.staleDays&&kind!=='maintain')out.push({k:'cool',code:'bfStale',t:'Оцінка відсотка жиру застаріла',
     p:'Від неї залежать межа калорій і білок на сушці, а на масі — момент, коли час зупинитись. Онови її.'});
   return out;
 }

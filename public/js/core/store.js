@@ -11,7 +11,13 @@ const KEY='overhuman.v1';
 /* ---------- state ---------- */
 function blank(){return{
   v:2,
-  profile:{name:'',goal:'bulk',height:181,bw:[],ms:[],lm:{}},
+  /* sex: 'm', 'f' or '' for not answered, which is a real state and stays
+     one — the engine shows no note that rests on a sex-dependent threshold
+     until it is answered. born: a YEAR, not an age, because an age written
+     down once starts lying on the next birthday. height: null, not 181. A
+     default height is a number the app made up about a person and then used
+     in a body-fat estimate; empty asks once and is honest meanwhile. */
+  profile:{name:'',goal:'bulk',sex:'',born:null,height:null,bw:[],ms:[],lm:{}},
   settings:{rest:150,theme:'',unit:'kg'},
   customEx:[], exNotes:{}, mesos:[], sessions:[], draft:null,
   /* Every import, so that any one of them can be taken back whole.
@@ -25,7 +31,12 @@ function blank(){return{
   importMaps:[],
   /* food.days: the completeness judgement of every imported day — see
      domain/food.js. A day judged incomplete takes no part in any statistic. */
-  food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[],days:{}},
+  /* Goals start empty. 3000 kcal and 175 g of protein were a guess about a
+     man of a particular size, shown as a target to everyone until their first
+     measurement — about +900 a day for a 60 kg woman. The engine measures
+     expenditure and sets these itself; until it can, no number is better than
+     an invented one. */
+  food:{goals:{kcal:0,p:0,c:0,f:0},log:[],custom:[],recent:[],days:{}},
   friends:[],
   onboard:null
 }}
@@ -69,6 +80,20 @@ function save(){if(SAVEHOLD)return true;try{localStorage.setItem(KEY,JSON.string
 function onboard(){
   if(!ST.onboard)ST.onboard={done:!!(ST.mesos.length||ST.sessions.some(s=>!s.hevy&&!s.imp)),auth:false,imp:false};
   return ST.onboard;
+}
+
+/* Sex and year of birth are parameters of a calculation, so unlike cycle
+   records they live here in ST — SECURITY.md explains the line. SEX() returns
+   '' for anything that is not 'm' or 'f', so a corrupt or old backup cannot
+   turn into a sex by accident. */
+const SEX=()=>{const x=ST.profile&&ST.profile.sex;return x==='m'||x==='f'?x:''};
+const BORN=()=>{const y=ST.profile&&+ST.profile.born;return y>1900&&y<2100?y:null};
+/* Age in whole years, or null. Worked out from the year each time it is asked
+   for, which is the point of storing a year. */
+function ageNow(){
+  const y=BORN(); if(!y)return null;
+  const a=new Date().getFullYear()-y;
+  return a>=10&&a<=100?a:null;
 }
 
 const allEx=()=>CAT.concat(ST.customEx);
