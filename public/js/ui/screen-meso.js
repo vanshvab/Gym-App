@@ -281,23 +281,34 @@ function forecastCard(fc,weeks,rp){
   if(low.length)h+='<p class="tiny muted" style="margin:8px 0 0">Нижче MEV на старті: '+low.map(r=>mn(r.k)).join(', ')+'. Це підтримка, не ріст — якщо так задумано, лишай.</p>';
   return h+'</div>';
 }
-/* Direct sets against the landmarks; indirect half-sets are named beside the
-   bar and never drawn into it. */
+/* A bullet chart, which is what this is: one measure read against a scale
+   of bands and a target. It used to be a dark green pill laid over a light
+   green band — two greens of the same hue, the fill rounded at both ends so
+   it read as a slider knob rather than a quantity, one tick for three
+   landmarks the caption promised, and the number marooned at the far right.
+
+   Now the bands behind carry the scale (under MEV, the growth zone, the
+   hard end, past MRV) in warm neutral tints, and a single thin bar in the
+   text colour carries the amount. Only going past MRV recolours the bar,
+   because that is the one state worth a colour of its own. */
 function volBar(k,n,ind){
   const L=lm(k),st=volStatus(k,n),mx=L.mrv*1.25;
-  const col={below:'var(--signal)',prod:'var(--ok)',over:'var(--warn)',above:'var(--bad)',none:'var(--fg-3)'}[st];
   const pc=x=>Math.max(0,Math.min(100,x/mx*100));
+  const band=(a,b,c)=>'<span class="vz" style="left:'+pc(a)+'%;right:'+(100-pc(b))+'%;background:'+c+'"></span>';
   return'<div class="vbar" style="padding:5px 0"><span class="sm">'+mn(k)+(L.prov?' *':'')+'</span>'+
     '<span class="vtrack'+(n?'':' zero')+'" title="MEV '+L.mev+' · MAV '+L.mav+' · MRV '+L.mrv+'">'+
-    /* The productive band, drawn once, instead of two ticks to decode. */
-    '<span class="vzone" style="left:'+pc(L.mev)+'%;right:'+(100-pc(L.mrv))+'%"></span>'+
-    '<span class="vfill" style="width:'+pc(n)+'%;background:'+col+'"></span>'+
+    band(L.mev,L.mav,'var(--zone-1)')+band(L.mav,L.mrv,'var(--zone-2)')+band(L.mrv,mx,'var(--zone-3)')+
+    '<span class="vfill'+(st==='above'?' over':'')+'" style="width:'+pc(n)+'%"></span>'+
     '<span class="vmark" style="left:'+pc(L.mrv)+'%"></span></span>'+
     '<span class="num sm" style="text-align:right">'+n+(ind?'<span class="dim"> +'+ind+'</span>':'')+'</span></div>';
 }
 function volLegend(keys){
-  return'<p class="tiny muted" style="margin:0 0 12px">Прямі сети за тиждень. Зелена смуга — зона росту (MEV–MRV), червона риска — стеля. Сіре «+» — непрямі сети, по пів сету.'+
-    (keys.some(k=>MUS[k]&&MUS[k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>';
+  /* Three swatches and two words each, in place of a forty-word sentence
+     that had to be read before the first row made sense. */
+  const sw=(c,t)=>'<span class="vkey"><i style="background:'+c+'"></i>'+t+'</span>';
+  return'<div class="vlegend tiny dim">'+sw('var(--zone-1)','зона росту')+sw('var(--zone-2)','верхній край')+
+    sw('var(--bad)','стеля MRV')+'</div>'+
+    (keys.some(k=>MUS[k]&&MUS[k].prov)?'<p class="tiny dim" style="margin:0 0 10px">* Для шиї орієнтирів RP немає — це обережна стеля.</p>':'');
 }
 /* The plan is built; the next screen asks how it is run and is where it is
    started. Nothing is created here, so "back" from there returns to these
