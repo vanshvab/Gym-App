@@ -14,7 +14,7 @@
    which is worse than no picture, so a movement with no verified match
    simply has none and the card is built without the frame.
 
-   143 of the catalogue are mapped so far.
+   173 of the catalogue are mapped so far.
 
    The commit is pinned: the file names in that repository are its exercise
    names, and a rename upstream would silently turn into a missing picture.
@@ -163,7 +163,46 @@ const EXIMG={
   s_wide_push_up:"Push-Up_Wide",
   s_wrist_roller:"Wrist_Roller",
   s_zercher_squat:"Zercher_Squats",
-  s_zottman_curl:"Zottman_Curl"
+  s_zottman_curl:"Zottman_Curl",
+  /* Home and bodyweight, added because the home programs shipped with more
+     than half their movements showing no picture at all, and a movement you
+     cannot see is a movement you cannot do. Each of these was read through
+     one at a time against the same rule as the rest of the file: the picture
+     has to show the same movement in the same body position. Where the
+     dataset has nothing that does, the entry is left out and the card is
+     built without a frame — a Bulgarian split squat drawn as a plain split
+     squat, or a diamond push-up drawn with the hands on a dumbbell, teaches
+     the wrong thing, which is worse than teaching nothing. */
+  s_ab_wheel:"Ab_Roller",
+  s_bicycle_crunch:"Air_Bike",
+  s_band_assisted_pull_up:"Band_Assisted_Pull-Up",
+  s_band_face_pull:"Face_Pull",                     /* cable in the picture, same pull */
+  s_bodyweight_lunge:"Bodyweight_Walking_Lunge",
+  s_bodyweight_split_squat:"Split_Squats",
+  s_bodyweight_squat:"Bodyweight_Squat",
+  s_box_jump:"Front_Box_Jump",
+  s_dead_bug:"Dead_Bug",
+  s_dip:"Parallel_Bar_Dip",
+  s_dumbbell_skull_crusher:"Lying_Dumbbell_Tricep_Extension",
+  s_feet_elevated_inverted_row:"Inverted_Row",      /* feet lower in the picture */
+  s_flutter_kick:"Flutter_Kicks",
+  s_glute_bridge:"Butt_Lift_Bridge",
+  s_donkey_kick:"Glute_Kickback",
+  s_hanging_knee_raise:"Hanging_Leg_Raise",         /* legs straight in the picture */
+  s_mountain_climber:"Mountain_Climbers",
+  s_negative_pull_up:"Pullups",                     /* a negative is its lowering half */
+  s_nordic_curl:"Natural_Glute_Ham_Raise",
+  s_overhead_dumbbell_extension:"Seated_Triceps_Press",
+  s_pistol_squat:"Kettlebell_Pistol_Squat",         /* same squat, holding a weight */
+  s_plank:"Plank",
+  s_rear_delt_fly:"Reverse_Flyes",
+  s_russian_twist:"Russian_Twist",
+  s_single_arm_dumbbell_row:"One-Arm_Dumbbell_Row",
+  s_single_leg_glute_bridge:"Single_Leg_Glute_Bridge",
+  s_sissy_squat:"Weighted_Sissy_Squat",             /* same squat, holding a plate */
+  s_stability_ball_leg_curl:"Ball_Leg_Curl",
+  s_dumbbell_step_up:"Step-up_with_Knee_Raise",
+  s_superman:"Superman",
 };
 /* The two frames of one movement, or null where there is no verified match. */
 function exFrames(id){

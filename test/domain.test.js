@@ -383,6 +383,20 @@ t('an unrated set is not booked as a set to failure',()=>{
   const a=B.failAudit(28);is([a.tot,a.fail,a.unrated],[2,1,2]);
 });
 
+t('the home programs are not a library of movements nobody can see',()=>{
+  /* The complaint that put this here: the home programs shipped with more
+     than half their movements showing no picture, and a movement you cannot
+     see is a movement you cannot do. The bar is most of them, not all —
+     some have no honest match in the dataset, and a wrong picture teaches
+     the wrong movement, which is worse than teaching nothing. */
+  const ids=new Set();
+  A.PROGRAMS.filter(p=>p.home).forEach(p=>
+    A.programDays(p.id,null).forEach(d=>d.slots.forEach(s=>ids.add(s.exId))));
+  ok(ids.size>=30,'the home programs use a real spread of movements: '+ids.size);
+  const shown=[...ids].filter(i=>A.EXIMG[i]).length;
+  ok(shown/ids.size>=0.7,'only '+shown+' of '+ids.size+' home movements have a picture');
+});
+
 /* ---------- the program library ---------- */
 t('every program: real catalogue movements, sets between MEV and MAV in week 1',()=>{
   ok(A.PROGRAMS.length>=5,'five programs');

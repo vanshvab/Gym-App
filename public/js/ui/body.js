@@ -132,17 +132,35 @@ let BODYN=0;
    the two at a readable size. The switch is CSS, not script: the container
    query decides, so it is right on the first frame and stays right if the
    card around it changes width. */
+/* Which side to open on. On a narrow screen only one figure is shown, and
+   it used to be the front always — so a Nordic curl, a row, a hip hinge
+   opened on a picture with nothing lit on it at all, and the person had to
+   guess that the answer was behind the other tab. The side showing more of
+   what is lit opens; a tie keeps the front. */
+function bodyBestSide(fig,w){
+  let f=0,b=0;
+  ['f','b'].forEach(function(side){
+    Object.keys(fig[side]||{}).forEach(function(id){
+      const g=BODY_OF[bodyBase(id)]; if(!g)return;
+      const v=w[g]; if(!v)return;
+      const n=typeof v==='object'?1:Math.abs(+v||0);
+      if(side==='f')f+=n; else b+=n;
+    });
+  });
+  return b>f?'b':'f';
+}
 function bodyMap(weights,o){
   o=o||{};
   const fig=bodyData(o.sex), id='bm'+(++BODYN), w=weights||{};
-  return'<div class="bm'+(o.cls?' '+o.cls:'')+'" id="'+id+'" data-side="f">'+
+  const side=o.side||bodyBestSide(fig,w);
+  return'<div class="bm'+(o.cls?' '+o.cls:'')+'" id="'+id+'" data-side="'+side+'">'+
     '<div class="bmrow">'+
       '<div class="bmfig" data-s="f">'+bodyFig(fig,'f',w)+'</div>'+
       '<div class="bmfig" data-s="b">'+bodyFig(fig,'b',w)+'</div>'+
     '</div>'+
     '<div class="bmsw" role="tablist">'+
-      '<button type="button" class="on" onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
-      '<button type="button" onclick="bodyFlip(\''+id+'\',\'b\')">Ззаду</button>'+
+      '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
+      '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\')">Ззаду</button>'+
     '</div></div>';
 }
 function bodyFlip(id,s){
