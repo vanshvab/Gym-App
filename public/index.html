@@ -490,6 +490,23 @@ main{padding-block:8px 44px;
 .fact.on{color:var(--fg)}
 .fact:active{background:var(--ctl-press)}
 
+/* Where a number came from, on the number itself. Three states that read at
+   a glance: yours is filled, measured is outlined, an estimate is dashed —
+   the dash says "not settled yet" without a word. */
+.srcm{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;
+  letter-spacing:.02em;padding:2px 7px;border-radius:7px;line-height:1.4}
+.srcm.you{background:var(--fg);color:var(--bg)}
+.srcm.meas{color:var(--fg-2);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.srcm.est{color:var(--dim);box-shadow:inset 0 0 0 1.5px var(--line);
+  background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)}
+/* The one line that pushes. Set apart from the numbers so it reads as a
+   remark rather than as another figure. */
+.pushrow{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--bg-2)}
+.pushrow.warn{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 45%,transparent)}
+.pushrow.warn b{color:var(--warn)}
+.pushrow.ok{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 40%,transparent)}
+.pushrow .tiny{color:var(--fg-2)}
+
 /* ---------- when to eat ----------
    A band down the left of the hour, not a filled row: the row has to stay
    readable, and the colour is a hint about timing, never a verdict on the

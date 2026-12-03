@@ -397,6 +397,114 @@ t('the home programs are not a library of movements nobody can see',()=>{
   ok(shown/ids.size>=0.7,'only '+shown+' of '+ids.size+' home movements have a picture');
 });
 
+/* ---------- where each number came from ---------- */
+t('the card can say which of the four numbers is the lifter\'s own',()=>{
+  const {api:B}=boot();
+  B.ST.food={style:'manual',goals:{kcal:3000,p:175,c:380,f:90}};
+  is(B.goalSource(),{kcal:'you',p:'you',c:'you',f:'you'},'by hand means all four');
+  /* the shared style: he owns protein and fat, the engine owns the rest —
+     and the old sentence claimed all four either way */
+  B.ST.food={style:'macros',goals:{kcal:3000,p:175,c:380,f:90}};
+  const sh=B.goalSource();
+  is([sh.p,sh.f],['you','you'],'his two');
+  is([sh.kcal,sh.c],['estimate','estimate'],'and the engine\'s two');
+  B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90}};
+  is(B.goalSource(),{kcal:'estimate',p:'estimate',c:'estimate',f:'estimate'});
+});
+
+t('measured and estimated are told apart, because that is the difference that matters',()=>{
+  const {api:B}=boot();
+  B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90}};
+  ok(B.goalsEstimated(),'with no plan behind it, it is a guess');
+  is(B.goalSource().kcal,'estimate');
+  /* once expenditure has actually been measured from logged food and weight.
+     A plan only ever comes from a check-in that had seven logged days and
+     four weigh-ins behind it — the check-in refuses to invent one — so the
+     plan's existence is the measurement. */
+  B.ST.food.plan={tdee:3200,n:3,kcal:3000};
+  is(B.goalSource().kcal,'measured','a fortnight of food beats arithmetic about a stranger');
+  ok(!B.goalsEstimated());
+  /* and a plan carrying no expenditure is not one */
+  B.ST.food.plan={tdee:0,kcal:3000};
+  is(B.goalSource().kcal,'estimate');
+});
+
+/* ---------- the ideal day and the real one ---------- */
+t('nothing is said until there are real days to say it about',()=>{
+  const {api:B}=boot();
+  B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90},log:[]};
+  is(B.realPush(7),null,'no logged days, no verdict');
+  /* two days is not a week */
+  const d=(back,kcal,p)=>({id:'x'+back+Math.random(),date:B.addDays(B.today(),-back),
+    g:100,per:{kcal:kcal,p:p,c:0,f:0}});
+  B.ST.food.log=[d(1,3000,175),d(2,3000,175)];
+  is(B.realPush(7),null,'two days is not evidence');
+});
+
+t('the push is about protein first, because that is what missing costs',()=>{
+  const {api:B}=boot();
+  B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90},log:[]};
+  const day=(back,kcal,p)=>({id:'x'+back,date:B.addDays(B.today(),-back),
+    g:100,per:{kcal:kcal,p:p,c:0,f:0}});
+  /* calories on plan, protein well under */
+  B.ST.food.log=[day(1,3000,120),day(2,3000,118),day(3,3000,125),day(4,3000,115)];
+  const r=B.realPush(7);
+  ok(r&&r.k==='push','it speaks');
+  ok(/[Бб]ілк/.test(r.t),'and it is about protein: '+r.t);
+});
+
+t('a plan that is being held is told so, rather than only ever being nagged',()=>{
+  const {api:B}=boot();
+  B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90},log:[]};
+  const day=(back)=>({id:'y'+back,date:B.addDays(B.today(),-back),
+    g:100,per:{kcal:3000,p:178,c:0,f:0}});
+  B.ST.food.log=[day(1),day(2),day(3),day(4),day(5)];
+  const r=B.realPush(7);
+  ok(r&&r.k==='ok','holding the plan is worth saying: '+JSON.stringify(r));
+});
+
+t('eating over and eating under are different messages, not one scold',()=>{
+  const {api:B}=boot();
+  const run=(kcal)=>{
+    B.ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90},log:[]};
+    B.ST.food.log=[1,2,3,4].map(i=>({id:'z'+i+kcal,date:B.addDays(B.today(),-i),
+      g:100,per:{kcal:kcal,p:180,c:0,f:0}}));
+    return B.realPush(7);
+  };
+  const over=run(3600), under=run(2400);
+  ok(over&&/більше/.test(over.t),'over: '+(over&&over.t));
+  ok(under&&/менше/.test(under.t),'under: '+(under&&under.t));
+  ok(over.t!==under.t,'and they are not the same line');
+});
+
+/* ---------- how much protein ---------- */
+t('the lifter picks the grams per kilogram, and the choice is on the evidence',()=>{
+  const {api:B}=boot();
+  is(B.protLevel(),'best','the engine\'s old number is the default');
+  is(B.PROT_LEVELS.map(l=>l.bw),[1.6,2.0,2.4],'plateau, upper half, above the interval');
+  B.PROT_LEVELS.forEach(l=>{
+    ok(l.cut>l.bw,l.id+': a deficit raises protein, it never lowers it');
+    ok(l.d&&l.d.length>30,l.id+' says what the choice means');
+  });
+  /* the one that buys nothing says so */
+  const sure=B.PROT_LEVELS.filter(l=>l.id==='sure')[0];
+  ok(/не дає|certainty|певність/.test(sure.d),'"with margin" admits it buys no muscle: '+sure.d);
+});
+
+t('a choice that does nothing until some future event is a broken setting',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:B.today(),kg:84.5}];
+  B.ST.food={style:'auto',goals:{kcal:3000,p:169,c:380,f:90},
+    plan:{tdee:3200,n:4,kcal:3000},log:[]};
+  const before=B.foodState().goals.p;
+  B.setProtLevel('sure');
+  is(B.protLevel(),'sure');
+  ok(B.foodState().goals.p>before,'the number in force moved at once: '+before+' -> '+B.foodState().goals.p);
+  B.setProtLevel('min');
+  ok(B.foodState().goals.p<before,'and back down');
+  ok(!B.setProtLevel('whatever'),'an unknown level is refused');
+});
+
 /* ---------- the program library ---------- */
 t('every program: real catalogue movements, sets between MEV and MAV in week 1',()=>{
   ok(A.PROGRAMS.length>=5,'five programs');

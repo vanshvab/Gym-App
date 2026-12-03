@@ -120,16 +120,61 @@ function stratShortcuts(){
    Strategy rather than on the food log: the log is for eating, this is for
    deciding. The model's figures by default; a hand-set line overrides them
    until the next check-in offers its own. */
+/* Each number says where it came from, on the number itself. "Set by hand"
+   was one sentence under four figures and it could not say WHICH — on the
+   shared style two of them are his and two are the engine's, and the
+   sentence claimed all four either way. A mark per figure can be read
+   without reading, which is what was asked for. */
+const SRC_MARK={
+  you:{t:'Твоє',cls:'you'},
+  measured:{t:'Виміряно',cls:'meas'},
+  estimate:{t:'Оцінка',cls:'est'}
+};
 function stratTargets(){
-  const g=foodState().goals, has=g.kcal>0, man=has&&!ST.food.plan;
-  const cell=(v,u,l,c)=>'<div class="sttc"><i style="background:'+c+'"></i><b class="num">'+(v>0?fnum(v)+'<small>'+u+'</small>':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
-  return'<div class="sectitle">'+esc(tr('Цілі на день'))+'</div><div class="card">'+
-    '<div class="sttg">'+cell(g.kcal,' '+tr('ккал'),'Калорії','var(--fg)')+cell(g.p,' '+tr('г'),'Білок','var(--mp)')+
-      cell(g.f,' '+tr('г'),'Жири','var(--mf)')+cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)')+'</div>'+
-    (has?'<p class="tiny muted" style="margin:12px 0 0">'+esc(tr(man?'Задано вручну. Наступний чек-ін запропонує цифри моделі.':'Розраховано моделлю на чек-іні.'))+'</p>':stratNeeds())+
-    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="goalsSheet()">'+esc(tr('Задати вручну'))+'</button>'+
-    '<button class="btn primary grow" onclick="checkInSheet()">'+esc(tr('Порахувати'))+'</button></div></div>';
+  const g=foodState().goals, has=g.kcal>0;
+  const src=goalSource();
+  const cell=function(v,u,l,c,k){
+    const m=SRC_MARK[src[k]]||SRC_MARK.estimate;
+    return'<div class="sttc"><i style="background:'+c+'"></i>'+
+      '<b class="num">'+(v>0?fnum(v)+'<small>'+u+'</small>':'—')+'</b>'+
+      '<span>'+esc(tr(l))+'</span>'+
+      (has?'<span class="srcm '+m.cls+'">'+esc(tr(m.t))+'</span>':'')+'</div>';
+  };
+  let h='<div class="sectitle">'+esc(tr('Цілі на день'))+'</div><div class="card">'+
+    '<div class="sttg">'+cell(g.kcal,' '+tr('ккал'),'Калорії','var(--fg)','kcal')+
+      cell(g.p,' '+tr('г'),'Білок','var(--mp)','p')+
+      cell(g.f,' '+tr('г'),'Жири','var(--mf)','f')+
+      cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)','c')+'</div>';
+  if(!has)h+=stratNeeds();
+  else if(goalsEstimated())h+='<p class="tiny" style="margin:12px 0 0;color:var(--warn)">'+
+    esc(tr('Поки що це оцінка, а не вимір. Записуй їжу й зважуйся — на чек-іні числа стануть твоїми власними.'))+'</p>';
+  /* The gap between the plan and the week that actually happened. It is the
+     only line here that pushes, and it stays quiet when there is nothing to
+     push about. */
+  const push=(typeof realPush==='function')?realPush(7):null;
+  if(push)h+='<div class="pushrow '+(push.k==='ok'?'ok':'warn')+'">'+
+    '<b class="sm">'+esc(tr(push.t))+'</b>'+
+    '<div class="tiny" style="margin-top:3px">'+esc(tr(push.d))+'</div></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn grow" onclick="goalsSheet()">'+esc(tr('Задати вручну'))+'</button>'+
+    '<button class="btn primary grow" onclick="checkInSheet()">'+esc(tr('Порахувати'))+'</button></div>';
+  h+='<button class="btn block ghost" style="margin-top:8px" onclick="protSheet()">'+
+    esc(tr('Скільки білка'))+' · '+protPerKg(curPhase().kind).toFixed(1)+' '+esc(tr('г/кг'))+'</button>';
+  return h+'</div>';
 }
+/* The lifter's own choice of protein, with what each one actually buys. */
+function protSheet(){
+  const cur=protLevel(), kind=curPhase().kind;
+  sheet('<h3>'+esc(tr('Скільки білка'))+'</h3>'+
+    '<p class="tiny muted" style="margin:-10px 0 14px">'+esc(tr('Усі три — на тих самих даних. Вище за «ідеально» більше мʼязів не буде; буде менше місця для вуглеводів.'))+'</p>'+
+    '<div class="stack" style="gap:8px">'+PROT_LEVELS.map(function(l){
+      const g=dietKind(kind)==='cut'?l.cut:l.bw;
+      return'<button class="choice" role="radio" aria-checked="'+(cur===l.id)+'" onclick="protPickS(\''+l.id+'\')">'+
+        '<span class="dot"></span><span class="grow"><b>'+esc(tr(l.n))+' · '+g.toFixed(1)+' '+esc(tr('г/кг'))+'</b>'+
+        '<span class="tiny dim" style="display:block;margin-top:3px">'+esc(tr(l.d))+'</span></span></button>';
+    }).join('')+'</div>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">'+esc(tr('Готово'))+'</button>');
+}
+function protPickS(v){setProtLevel(v);protSheet();render()}
 
 /* What the model still needs before it can give a first target, counted
    live, so "not yet" comes with how far there is to go. The rule is the

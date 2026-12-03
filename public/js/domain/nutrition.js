@@ -312,7 +312,7 @@ function logTargets(o){
 function targetsFor(tdee,ph,w,lean){
   const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null,sex:SEX()});
   const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,sex:SEX(),
-    kind:ph.kind,pct:ph.pct,meals:mealsPerDay()});
+    kind:ph.kind,pct:ph.pct,meals:mealsPerDay(),perKg:protPerKg(ph.kind)});
   return{t,m};
 }
 /* After the phase changed: the same planned expenditure, the new rate.
@@ -475,6 +475,148 @@ function styleTargets(next){
     return{kcal:next.kcal,p:cur.p,c:c,f:cur.f,fib:next.fib};
   }
   return next;
+}
+
+/* ---------- where each number came from ----------
+   "Set by hand" was a sentence under four numbers, and it could not say
+   WHICH of the four. On the shared style the lifter owns protein and fat and
+   the engine owns calories and carbs; the sentence claimed all four either
+   way, so the honest answer to "did I set this or did it?" was not on the
+   screen at all.
+
+   Three provenances, and they are not opinions — each is derivable from
+   state that already exists:
+
+     you       the lifter typed it, and nothing overwrites it
+     measured  the engine worked it out from expenditure it MEASURED from
+               logged food and the movement of weight
+     estimate  the engine worked it out, but from a starting guess rather
+               than a measurement, because there is not yet enough logged
+               to measure anything
+
+   The difference between the last two is the one that matters most and was
+   never shown: a number resting on four weigh-ins and a fortnight of food
+   deserves more trust than one resting on arithmetic about a stranger. */
+function goalSource(){
+  const st=dietStyle(), f=foodState();
+  /* A plan exists only after a check-in that had enough to measure from —
+     seven logged days and four weigh-ins; the check-in refuses to invent one
+     otherwise. So the plan's existence IS the measurement. (`n` is not the
+     test: foodState() normalises it to at least 1, so it can never be 0.) */
+  const measured=!!(f.plan&&f.plan.tdee>0);
+  const eng=measured?'measured':'estimate';
+  if(st==='manual')return{kcal:'you',p:'you',c:'you',f:'you'};
+  if(st==='macros')return{kcal:eng,p:'you',c:eng,f:'you'};
+  return{kcal:eng,p:eng,c:eng,f:eng};
+}
+/* True when any number on the card is still resting on a guess. */
+function goalsEstimated(){
+  const s=goalSource();
+  return s.kcal==='estimate'||s.p==='estimate'||s.c==='estimate'||s.f==='estimate';
+}
+
+/* ---------- the ideal day and the real one ----------
+   Targets describe a day nobody has. What the lifter actually did is in the
+   log, and the gap between the two is the only thing worth pushing on —
+   pushing on a target they already hit is nagging, and pushing on a day they
+   missed by 40 kcal is noise.
+
+   The rule for opening its mouth at all: a week of real days, a miss that is
+   large enough to matter, and one line about it. Never a scold, never a
+   streak to protect, and never about weight — only about what they control. */
+const REAL_DAYS=7;
+const REAL_PROT=0.85;   /* under this share of the protein target, often */
+const REAL_KCAL=0.12;   /* this far off calories, in either direction */
+function realVsPlan(days){
+  const f=foodState(), g=f.goals||{};
+  if(!(g.kcal>0))return null;
+  const n=Math.max(3,Math.min(28,Math.round(days)||REAL_DAYS));
+  const out=[];
+  for(let i=0;i<n;i++){
+    const d=addDays(today(),-i-1), t=dayTotals(d);
+    if(t.kcal>0)out.push(t);
+  }
+  if(out.length<3)return null;           /* three real days before a verdict */
+  const avg=function(k){return out.reduce(function(s,t){return s+t[k]},0)/out.length};
+  const kcal=avg('kcal'), p=avg('p');
+  return{days:out.length,kcal:Math.round(kcal),p:Math.round(p),
+    kcalOff:(kcal-g.kcal)/g.kcal,
+    protHit:g.p>0?p/g.p:1,
+    /* how many of the days cleared the protein bar at all */
+    protDays:g.p>0?out.filter(function(t){return t.p>=g.p*REAL_PROT}).length:out.length};
+}
+/* One line, or nothing. Nothing is the common answer and that is correct. */
+function realPush(days){
+  const r=realVsPlan(days);
+  if(!r)return null;
+  const g=foodState().goals||{};
+  /* Protein first: it is the one macro where missing actually costs muscle,
+     and the one most often missed. */
+  if(r.protHit<REAL_PROT)return{k:'push',
+    t:'Білка стабільно менше, ніж у плані',
+    d:'За '+r.days+' дн. у середньому '+r.p+' г замість '+g.p+'. Це та частина, де недобір справді коштує мʼязів — калорії пробач собі, білок ні.'};
+  if(r.protDays<=Math.floor(r.days/2))return{k:'push',
+    t:'Білок тримається через день',
+    d:'Норму взято в '+r.protDays+' з '+r.days+' днів. Рівно — працює краще, ніж ривками.'};
+  if(r.kcalOff>REAL_KCAL)return{k:'push',
+    t:'Їси більше, ніж плановано',
+    d:'У середньому '+r.kcal+' проти '+g.kcal+' ккал. Якщо вага йде як треба — на чекапі план це наздожене. Якщо ні — ось причина.'};
+  if(r.kcalOff<-REAL_KCAL)return{k:'push',
+    t:'Їси менше, ніж плановано',
+    d:'У середньому '+r.kcal+' проти '+g.kcal+' ккал. На масі це просто відсутність маси.'};
+  /* Earned, so it is said. */
+  return{k:'ok',t:'Тримаєш план',
+    d:'За '+r.days+' дн. білок і калорії в межах. Це і є та частина, яку видно на вазі через місяць.'};
+}
+
+/* ---------- how much protein, by the lifter's own choice ----------
+   The engine had one number and it was defensible, but it was also a
+   decision taken away from the person whose food it is. Three positions on
+   the same evidence, all of them honest:
+
+     min   1.6 g/kg — where the gains stop rising. Morton et al. (2018) put
+           the plateau here; past it the meta-analysis finds nothing more.
+     best  2.0 g/kg — the upper half of that interval, which is what the
+           engine used before this existed and what Nippard names.
+     sure  2.4 g/kg — above the confidence interval's own top of 2.2.
+           Nothing in the data says this adds muscle. What it buys is being
+           certain you are not under, and what it costs is room for carbs.
+
+   A deficit raises all three: protein is the one macro that goes UP when
+   calories come down (Helms et al.). The band for a cut is the same choice
+   shifted, not a separate setting to get wrong.
+
+   Said plainly rather than hidden: a person who picks "sure" is told that
+   the extra grams buy certainty, not growth. That is the difference between
+   offering a choice and flattering one. */
+const PROT_LEVELS=[
+  {id:'min', n:'Мінімум',    bw:1.6, cut:2.0,
+   d:'Там, де приріст виходить на плато (Morton та ін., 2018). Менше — вже втрати.'},
+  {id:'best',n:'Ідеально',   bw:2.0, cut:2.2,
+   d:'Верхня половина того самого інтервалу. Запас є, місце для вуглеводів теж.'},
+  {id:'sure',n:'З запасом',  bw:2.4, cut:2.6,
+   d:'Вище за верх довірчого інтервалу. Більше мʼязів це не дає — дає певність, що точно не замало. Платиш місцем для вуглеводів.'}
+];
+const protLevel=()=>{
+  const v=(ST.food||{}).prot;
+  return PROT_LEVELS.some(function(l){return l.id===v})?v:'best';
+};
+const protPick=()=>PROT_LEVELS.filter(function(l){return l.id===protLevel()})[0];
+function setProtLevel(v){
+  if(!PROT_LEVELS.some(function(l){return l.id===v}))return false;
+  foodState().prot=v;
+  /* The number in force changes with the choice rather than at the next
+     check-in: a setting that does nothing until some future event is a
+     setting the person will believe is broken. retarget() rebuilds the four
+     from the plan already measured, and leaves them alone when there is no
+     plan yet — there is nothing to recompute from. */
+  retarget();
+  return save();
+}
+/* The grams per kilogram this choice means right now, deficit included. */
+function protPerKg(kind){
+  const l=protPick();
+  return dietKind(kind)==='cut'?l.cut:l.bw;
 }
 
 /* Accept a proposal: the targets, and the plan they now rest on. */
