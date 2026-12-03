@@ -1,0 +1,125 @@
+/* OVERHUMAN — water
+   A tracker, and that is the whole of it.
+
+   The note I had written here first said that water inside the normal range
+   barely moves hypertrophy or fat loss, and proposed an explanation instead
+   of a tracker. That was wrong in the way it was reasoned: "barely matters
+   inside the normal range" is a statement about people who are inside it,
+   and a tracker is for the person who is not. Ivan's words: everyone's
+   normal is different and it has to be hit. A tracker is a tracker.
+
+   Off until switched on. A panel that is empty every day teaches the reader
+   to ignore the screen, and whoever turns it on has already decided they are
+   going to log water.
+
+   One place it does touch the engine, and this is an addition to the tracker
+   rather than a replacement for it: the app's main measurement is trend
+   weight, and a day short of water followed by a day of catching up is a
+   visible part of the daily noise that makes a check-in say "the scale does
+   not agree with the food you logged". When water IS being logged and the
+   weight has not added up, the app can name that as one candidate.
+
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* 35 ml per kg of bodyweight, which is the middle of the range the usual
+   references give for an adult who trains (EFSA's adequate intake works out
+   near 30 for a sedentary adult; training and sweat push it up). It is a
+   STARTING POINT shown as a suggestion, never a target set behind the
+   lifter's back: the goal is whatever he says it is. */
+const WATER_PER_KG=35;
+const WATER_SERVE=250;                 /* a glass, in millilitres */
+const WATER_MAX=10000;                 /* above this it is a typo, not a day */
+
+function waterState(){
+  const w=ST.water&&typeof ST.water==='object'?ST.water:(ST.water={});
+  if(typeof w.on!=='boolean')w.on=false;
+  const n=v=>{const x=+v;return isFinite(x)&&x>0?Math.round(x):0};
+  w.goal=n(w.goal);
+  w.serve=n(w.serve)||WATER_SERVE;
+  if(!w.log||typeof w.log!=='object')w.log={};
+  Object.keys(w.log).forEach(function(d){
+    const v=n(w.log[d]);
+    if(!v||!isDay(d))delete w.log[d]; else w.log[d]=Math.min(v,WATER_MAX);
+  });
+  return w;
+}
+const waterOn=()=>waterState().on;
+function setWaterOn(on){const w=waterState();w.on=!!on;save();return w.on}
+
+/* The suggestion, from the trend weight when there is one. Null rather than
+   a number when there is no weight to work from: a default litre-and-a-half
+   is a figure the app made up about a person. */
+function waterSuggest(){
+  const s=typeof trendSeries==='function'?trendSeries(30):null;
+  const w=s&&typeof trendAt==='function'?trendAt(s,today()):null;
+  const bw=w||((ST.profile.bw||[]).length?ST.profile.bw[ST.profile.bw.length-1].kg:0);
+  if(!(bw>0))return null;
+  return Math.round(bw*WATER_PER_KG/50)*50;      /* to the nearest 50 ml */
+}
+/* The goal in force: his own if he set one, otherwise the suggestion. */
+function waterGoal(){
+  const w=waterState();
+  return w.goal>0?w.goal:(waterSuggest()||0);
+}
+function setWaterGoal(ml){
+  const w=waterState(), v=Math.round(+ml||0);
+  w.goal=(v>0&&v<=WATER_MAX)?v:0;                /* 0 means "use the suggestion" */
+  save(); return w.goal;
+}
+function setWaterServe(ml){
+  const w=waterState(), v=Math.round(+ml||0);
+  w.serve=(v>0&&v<=2000)?v:WATER_SERVE;
+  save(); return w.serve;
+}
+
+const waterOf=d=>waterState().log[d||today()]||0;
+/* Add or take away. Never goes below zero, and never above the cap: the
+   undo button and a mis-tap must not be able to leave a day in a state the
+   rest of the app has to guard against. */
+function addWater(ml,d){
+  const w=waterState(), day=d||today(), v=Math.round(+ml||0);
+  if(!v)return waterOf(day);
+  const next=Math.max(0,Math.min(WATER_MAX,(w.log[day]||0)+v));
+  if(next)w.log[day]=next; else delete w.log[day];
+  save();
+  return next;
+}
+function clearWater(d){const w=waterState();delete w.log[d||today()];save()}
+
+/* The last n days, oldest first, each with what the goal was that day. The
+   goal is today's: the app does not keep a history of goals, and inventing
+   one would make an old day look hit or missed on a rule that was not in
+   force then. Said once here rather than in three screens. */
+function waterDays(n){
+  const g=waterGoal(), out=[];
+  for(let i=(n||7)-1;i>=0;i--){
+    const d=addDays(today(),-i);
+    out.push({date:d,ml:waterOf(d),goal:g});
+  }
+  return out;
+}
+/* How many days of the last n hit the goal. Null when there is no goal: a
+   streak against nothing is not a streak. */
+function waterHits(n){
+  const g=waterGoal(); if(!(g>0))return null;
+  return waterDays(n||7).filter(function(x){return x.ml>=g}).length;
+}
+/* Is water being logged well enough to be worth naming as a candidate when
+   the scale does not agree with the food? Four of the last seven days with
+   anything in them — below that the log itself is the gap, not the water. */
+function waterTracked(){
+  if(!waterOn())return false;
+  return waterDays(7).filter(function(x){return x.ml>0}).length>=4;
+}
+/* The day with the largest gap to the goal, for that same note. */
+function waterShortfall(){
+  const g=waterGoal(); if(!(g>0)||!waterTracked())return null;
+  const days=waterDays(7).filter(function(x){return x.ml>0});
+  let worst=null;
+  days.forEach(function(x){
+    const gap=g-x.ml;
+    if(gap>g*0.25&&(!worst||gap>worst.gap))worst={date:x.date,gap:Math.round(gap),ml:x.ml};
+  });
+  return worst;
+}

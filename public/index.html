@@ -258,6 +258,24 @@ main{padding-block:8px 44px;
 .exframe img:last-child{animation-delay:1.2s}
 @keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.exframe img{animation:none}.exframe img:last-child{opacity:0}}
+/* ---- water ----
+   A bottle that fills, a row of glasses and the week under it. The bottle
+   carries the day at a glance; the glasses say how many servings that is,
+   which is the unit a person actually drinks in. */
+.wrow{display:flex;gap:14px;align-items:center}
+.wleft{flex:0 0 auto}
+.wbot{display:block;width:64px;height:auto}
+.wglasses{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.wg{width:15px;height:22px;border-radius:3px 3px 6px 6px;border:1.5px solid var(--line-strong);
+  display:flex;align-items:flex-end;overflow:hidden}
+.wgf{display:block;width:100%;background:var(--hi)}
+.wweek{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:14px;align-items:end}
+.wd{display:flex;flex-direction:column;align-items:center;gap:5px}
+.wdt{width:100%;height:46px;border-radius:5px;background:color-mix(in srgb,var(--fg) 8%,transparent);
+  display:flex;align-items:flex-end;overflow:hidden}
+.wdf{display:block;width:100%;background:var(--line-strong);border-radius:5px}
+.wdf.hit{background:var(--hi)}
+
 /* ---- the strategy screen ----
    The planned week: one column a day, each macro a block whose height is the
    energy it carries, so the columns compare by eye and a training day is
@@ -871,7 +889,10 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   padding-right:max(0px,env(safe-area-inset-right,0px));
   background:color-mix(in srgb,var(--bg) 84%,transparent);
   backdrop-filter:saturate(160%) blur(20px);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+  /* Columns from the buttons, not a number written here: the bar has gone
+     from five to four to five again this evening, and each time a hardcoded
+     count left a tab off the end or a gap where one used to be. */
+  border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 /* Icons sit near the top of the bar, the way iOS places them, with the
    home-indicator strip below left empty. Centred in the whole bar they
    floated in the middle of a tall band, closer to the line above than to
@@ -1114,6 +1135,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/food.js"></script>
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
+<script src="js/domain/water.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/programs.js"></script>
@@ -1147,6 +1169,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-food.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
+<script src="js/ui/screen-water.js"></script>
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-profile.js"></script>

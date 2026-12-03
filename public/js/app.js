@@ -31,6 +31,7 @@ function viewFor(cur,ob){
   if(ob)return viewOnboard(ob);
   if(TAB==='train')return viewTrain();
   if(TAB==='food')return viewFood();
+  if(TAB==='strat')return viewStrategy();
   if(TAB==='crew')return viewCrew();
   if(TAB==='prog')return viewProg();
   return viewMe();

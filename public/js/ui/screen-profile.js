@@ -92,9 +92,14 @@ function settingsCard(){
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div>'+
+    /* Off by default: a panel that is empty every day teaches the reader to
+       ignore the screen it sits on. */
+    pillRow('Вода',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWater')+
+    '</div>';
 }
 function setGoal(g){ST.profile.goal=g;save();render()}
+function setWater(v){setWaterOn(v==='1');render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
 function integrationsCard(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;

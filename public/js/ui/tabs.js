@@ -10,9 +10,13 @@
    a day. The name stays on the button as its accessible label, so nothing
    is lost to a screen reader. */
 function renderTabs(){
-  /* Four tabs. Friends, history, settings and the rest live behind "More",
-     the way MacroFactor and Hevy keep the bar for what is done daily. */
-  const t=[['train','Тренування','train'],['food','Їжа','food'],['prog','Прогрес','prog'],['me','Більше','more']];
+  /* Five. Four of them are the other session's: friends, history and
+     settings moved behind "More", the way MacroFactor and Hevy keep the bar
+     for what is done daily. Strategy is the fifth, and it belongs in the bar
+     rather than behind More for the reason the question came in: it was
+     reachable only through the phase card on the food tab, which is to say
+     it was not reachable. */
+  const t=[['train','Тренування','train'],['food','Їжа','food'],['strat','Стратегія','meso'],['prog','Прогрес','prog'],['me','Більше','more']];
   $('#tabbar').innerHTML=t.map(([k,l,ic])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
     (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'</button>').join('');

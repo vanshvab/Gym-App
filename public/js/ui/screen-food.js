@@ -44,6 +44,7 @@ function viewFood(){
        '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
        '<span class="pill acc">Відкрити</span></div></button>';
 
+  h+=waterCard();
   h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
