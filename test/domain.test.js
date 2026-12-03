@@ -400,20 +400,50 @@ t('every program: real catalogue movements, sets between MEV and MAV in week 1',
       Object.keys(per).forEach(k=>ok(per[k]<=12,tag+' '+k+' '+per[k]+' sets in one session'));
     });
     const F=focus?A.FOCUS[focus].mus:[];
+    /* A gap is a muscle the equipment cannot train — bare bars give no lateral
+       raise. The program may fall short there, but only if it says so out loud
+       in its own `cover` text, so the field cannot quietly excuse thin work. */
+    const G=p.gap||[], P=p.part||[];
+    /* `part` is the softer admission: trained, and at or above MEV, but less
+       often than the program's headline frequency, because the only movement
+       available needs more recovery than the schedule allows. */
+    G.concat(P).forEach(k=>{
+      ok(p.cover&&p.cover.toLowerCase().indexOf(A.MUS[k].n.toLowerCase())>=0,
+        tag+' '+k+' is excused but not named in its own cover text');
+    });
     Object.keys(dir).forEach(k=>{
       const L=A.MUS[k],n=dir[k];
       ok(n<=L.mav,tag+' '+k+' '+n+' above MAV '+L.mav);
+      if(G.indexOf(k)>=0)return;
       if(focus&&F.indexOf(k)<0){ok(n>=L.mv,tag+' '+k+' '+n+' below maintenance '+L.mv);return}
       if(!L.opt||F.indexOf(k)>=0)ok(n>=Math.max(L.mev,1),tag+' '+k+' '+n+' below MEV '+L.mev);
     });
     F.forEach(k=>{ok(dir[k]>0,tag+' focus '+k+' untrained');ok(freq[k]>=3,tag+' focus '+k+' only '+freq[k]+'x a week')});
-    if(!focus)['chest','back','quads','hams','sdelt','biceps','triceps','calves'].forEach(k=>
-      is(freq[k],p.freq,tag+' '+k+' frequency'));
+    if(!focus)['chest','back','quads','hams','sdelt','biceps','triceps','calves'].forEach(k=>{
+      if(G.indexOf(k)>=0)return;
+      /* a declared part-cover muscle may come under the headline frequency,
+         but never under twice a week, which is the floor the meta-analysis
+         draws (Schoenfeld et al., 2016) */
+      if(P.indexOf(k)>=0){ok(freq[k]>=Math.min(2,p.freq),tag+' '+k+' only '+freq[k]+'x a week');return}
+      is(freq[k],p.freq,tag+' '+k+' frequency');
+    });
     const m=A.programMeso(pid,focus);
     ok(m.weeks>=4&&m.weeks<=6&&m.rirs.length===m.weeks&&m.rirs[0]===3&&m.rirs[m.weeks-1]===0,tag+' block');
     ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks&&s.dl>=1)),tag+' slots');
   };
-  ['fb3','ul4','ppl6','bro5'].forEach(p=>check(p));
+  /* Every program in the library, not a list that silently stops growing with
+     it: a new program that nobody added here used to pass by being invisible. */
+  const plain=A.PROGRAMS.filter(p=>!p.spec).map(p=>p.id);
+  ok(plain.length>=8,'the loop sees the whole library, not a hardcoded few: '+plain.length);
+  ok(A.PROGRAMS.filter(p=>p.home).length>=4,'home programs are in the library');
+  /* Every card in the library prints these. A missing one reached the screen
+     once as the literal word "undefined", so it is asserted, not assumed. */
+  A.PROGRAMS.forEach(p=>{
+    ['n','who','why','time'].forEach(k=>ok(typeof p[k]==='string'&&p[k],p.id+' has no '+k));
+    ok(/^\d+[–-]\d+$/.test(p.time),p.id+' time is not a range of minutes: '+p.time);
+    if(p.home)ok(typeof p.cover==='string'&&p.cover.length>40,p.id+' is a home program with no cover text');
+  });
+  plain.forEach(p=>check(p));
   Object.keys(A.FOCUS).forEach(f=>check('uls',f));
 });
 t('the library prefers movements with evidence at long muscle length',()=>{

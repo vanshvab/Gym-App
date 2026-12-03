@@ -373,9 +373,28 @@ function focusBaseLine(r){
   return r.same?'Основа: '+progById(focusBase(r.n)).n.split(' · ')[0]+'.'
     :'Окремо на '+dayWord(r.n)+' не написано — перебудовано: було '+dayWord(r.from)+'.';
 }
+/* One line of the library. Shared by the gym list and the home list so the
+   two cannot drift apart in what they show. */
+function libCard(p){
+  const per=progPer(p), r=programPlan(p.id,null,per), own=r.same;
+  return'<button class="card" style="width:100%;text-align:left" onclick="libPick(\''+p.id+'\')"><div class="spread"><div class="grow">'+
+    '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
+    '<div class="row wrap tiny" style="margin-top:10px">'+
+    (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
+    '<span class="pill">'+(own?p.time:sessionTime(r.perDay))+' хв</span>'+
+    '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
+    (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div>'+
+    (p.cover?'<div class="tiny dim" style="margin-top:8px">'+p.cover+'</div>':'')+
+    '</div><span class="dim">›</span></div></button>';
+}
 function viewLib(){
   const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
-  const list=PROGRAMS.filter(x=>!x.spec).sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
+  /* Split by equipment, not by split: what separates these from the rest is
+     the gym, and a lifter without one should not have to read nine cards to
+     find the four that apply to him. */
+  const srt=(a,b)=>n?((b.per===n)-(a.per===n)):0;
+  const list=PROGRAMS.filter(x=>!x.spec&&!x.home).sort(srt);
+  const home=PROGRAMS.filter(x=>x.home).sort(srt);
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
@@ -389,16 +408,14 @@ function viewLib(){
        says, before any scrolling, that they exist and which zones they are. */
     '<button class="tiny muted" style="display:block;text-align:left;margin:12px 2px 0;padding:0" onclick="libToFocus()">'+
     '<span style="text-decoration:underline;color:var(--fg)">Програми з фокусом — нижче</span>: '+Object.keys(FOCUS).map(k=>FOCUS[k].n).join(' · ')+'</button>';
-  h+='<div class="sectitle">Усе тіло рівномірно</div><div class="stack">'+list.map(p=>{
-    const per=progPer(p), r=programPlan(p.id,null,per), own=r.same;
-    return'<button class="card" style="width:100%;text-align:left" onclick="libPick(\''+p.id+'\')"><div class="spread"><div class="grow">'+
-    '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
-    '<div class="row wrap tiny" style="margin-top:10px">'+
-    (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
-    '<span class="pill">'+(own?p.time:sessionTime(r.perDay))+' хв</span>'+
-    '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
-    (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div></div>'+
-    '<span class="dim">›</span></div></button>'}).join('')+'</div>';
+  h+='<div class="sectitle">У залі</div><div class="stack">'+list.map(libCard).join('')+'</div>';
+
+  /* Without a gym. The `cover` line is shown, not hidden behind the card:
+     the honest thing about a bodyweight program is what it cannot train, and
+     that belongs where the choice is made, not after it. */
+  if(home.length)h+='<div class="sectitle">Вдома й на майданчику</div>'+
+    '<p class="tiny muted" style="margin:0 2px 10px">Без залу. Під кожною програмою написано, що вона тренує і чого не тренує.</p>'+
+    '<div class="stack">'+home.map(libCard).join('')+'</div>';
 
   /* The focus programs, on the lifter's number of days. */
   const fper=progPer(S), any=programPlan(S.id,null,fper);

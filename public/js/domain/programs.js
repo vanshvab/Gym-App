@@ -60,7 +60,37 @@ const ROLE={
   neckf:  ['Neck Curl'],
   bicep:  ['Preacher Curl','Incline Dumbbell Curl','Barbell Curl','Hammer Curl','Cable Curl','Dumbbell Curl'],
   tricep: ['Overhead Cable Extension','Triceps Pushdown','Skull Crusher'],
-  abs:    ['Cable Crunch','Hanging Leg Raise','Ab Wheel']
+  abs:    ['Cable Crunch','Hanging Leg Raise','Ab Wheel'],
+  /* ---- home and the yard ----
+     The same idea as the roles above — a family of movements, best first —
+     but the first choice is one that needs no gym. Kept apart rather than
+     added to the lists above so that a gym program never silently turns
+     into press-ups because a machine was missing. */
+  hpull:  ['Pull Up','Chin Up','Negative Pull Up'],
+  hrow:   ['Inverted Row','Feet Elevated Inverted Row'],
+  hdip:   ['Dip','Bench Dip'],
+  hpush:  ['Push Up','Deficit Push Up','Ring Push Up','Knee Push Up'],
+  hohp:   ['Pike Push Up'],
+  htri:   ['Diamond Push Up','Bench Dip','Bodyweight Triceps Extension'],
+  hsquat: ['Bulgarian Split Squat','Bodyweight Split Squat','Bodyweight Lunge'],
+  hquad:  ['Reverse Nordic Curl','Sissy Squat'],
+  hham:   ['Nordic Curl'],
+  hglute: ['Single Leg Hip Thrust','Single Leg Glute Bridge','Glute Bridge'],
+  hcalf:  ['Single Leg Calf Raise','Bodyweight Calf Raise'],
+  habs:   ['Hanging Leg Raise','Hanging Knee Raise','Plank'],
+  derect: ['Back Extension'],
+  /* dumbbells at home: exactly the movements bodyweight cannot reach */
+  dlat:   ['Lateral Raise','Seated Lateral Raise'],
+  dcurl:  ['Dumbbell Curl','Hammer Curl','Incline Dumbbell Curl'],
+  drear:  ['Rear Delt Fly','Seated Rear Delt Fly'],
+  dshrug: ['Dumbbell Shrug'],
+  drow:   ['Single Arm Dumbbell Row','Bent Over Dumbbell Row'],
+  drdl:   ['Single Leg Romanian Deadlift','Dumbbell Romanian Deadlift'],
+  dsplit: ['Bulgarian Split Squat','Dumbbell Split Squat'],
+  dtri:   ['Overhead Dumbbell Extension','Dumbbell Skull Crusher'],
+  dpress: ['Dumbbell Bench Press','Dumbbell Floor Press'],
+  dohp:   ['Seated Dumbbell Press','Dumbbell Shoulder Press'],
+  dcalf:  ['Dumbbell Calf Raise','Single Leg Calf Raise']
 };
 const exByName=n=>CAT.find(e=>e.name===n)||null;
 function pickEx(role,used){
@@ -304,6 +334,35 @@ function specDays(focus,base){
   });
 }
 
+/* ---------- вдома і на майданчику ----------
+   HOME-TRAINING.md §11. Спільне для всіх: слот називає родину руху з
+   драбиною, вікно повторів належить сходинці, і кожна програма відкрито
+   каже, чого вона НЕ тренує. Дірки тут фізичні, а не недогляд: без заліза
+   немає махів у сторони, а без гантелі чи гумки — прямих згинань на біцепс.
+   Прикидатись, що вони є, гірше, ніж назвати їх. */
+const P_YARD3=[
+  ['Все тіло A',['hpull',4,5,10],['hdip',3,6,12],['hsquat',3,8,15],['hrow',3,8,15],['hham',2,5,10],['habs',2,8,15],['hcalf',2,10,20],['htri',2,8,15]],
+  ['Все тіло B',['hpull',3,6,12],['hpush',3,8,15],['hsquat',3,10,20],['hrow',3,8,15],['hglute',2,10,20],['habs',2,10,20],['hcalf',2,12,25],['htri',2,10,20]],
+  ['Все тіло C',['hrow',3,10,20],['hpull',3,8,15],['hdip',3,8,15],['hsquat',3,12,25],['hham',2,6,12],['habs',2,12,25],['hcalf',2,15,25],['htri',2,12,25]]
+];
+const P_YARD4=[
+  ['Тягни A',['hpull',4,5,10],['hrow',4,8,15],['hham',3,5,10],['habs',3,8,15]],
+  ['Штовхай A',['hdip',4,6,12],['hpush',3,8,15],['hsquat',3,8,15],['htri',3,8,15],['hcalf',3,10,20]],
+  ['Тягни B',['hpull',3,8,15],['hrow',4,10,20],['hham',3,6,12],['hglute',3,10,20],['habs',3,12,25]],
+  ['Штовхай B',['hpush',4,10,20],['hdip',3,8,15],['hsquat',3,12,25],['htri',3,12,25],['hcalf',3,12,25]]
+];
+const P_DB4=[
+  ['Верх A',['dpress',4,6,12],['drow',5,8,12],['dlat',4,12,20],['dcurl',5,10,15],['dtri',3,10,15],['drear',2,15,25]],
+  ['Низ A',['dsplit',4,8,12],['drdl',3,8,12],['dcalf',3,10,15],['habs',3,10,20]],
+  ['Верх B',['hpush',4,8,15],['drow',5,10,15],['dlat',4,15,25],['dcurl',5,12,20],['dtri',3,12,20],['dshrug',2,10,15]],
+  ['Низ B',['dsplit',4,10,15],['hham',3,6,12],['dcalf',3,12,20],['habs',3,12,25]]
+];
+const P_BW3=[
+  ['Все тіло A',['hrow',4,8,15],['hpush',4,8,15],['hsquat',3,8,15],['hham',2,5,10],['habs',3,8,15],['hcalf',2,10,20],['htri',2,8,15]],
+  ['Все тіло B',['hrow',4,10,20],['hpush',4,10,20],['hsquat',3,10,20],['hglute',3,10,20],['habs',3,10,20],['hcalf',2,12,25],['htri',2,10,20]],
+  ['Все тіло C',['hrow',3,12,25],['hpush',3,12,25],['hsquat',3,12,25],['hham',2,6,12],['habs',3,12,25],['hcalf',2,15,25],['htri',2,12,25]]
+];
+
 const PROGRAMS=[
   {id:'fb3',n:'Все тіло · 3 дні',per:3,freq:3,time:'70–80',
    who:'Три дні на тиждень, кожна група на кожному тренуванні.',
@@ -317,6 +376,22 @@ const PROGRAMS=[
   {id:'uls',n:'Фокус на одній зоні · 4 дні',per:4,freq:2,time:'55–70',spec:1,
    who:'Одна обрана зона росте, решта тримається.',
    why:'Спеціалізація за RP: обрана зона тренується 3–4 рази на тиждень і першою в сесії; решта стоїть на підтримувальному обʼємі, щоб відновлення йшло туди, де воно потрібне.'},
+  {id:'yard3',n:'Майданчик · все тіло · 3 дні',per:3,freq:3,time:'60–70',home:1,gap:['sdelt','biceps'],part:['hams'],
+   who:'Турнік і бруси. Три дні, кожна група на кожному тренуванні.',
+   why:'Два найкращі рухи без залу — підтягування й бруси — тут основні. Прогрес іде сходинками руху, а не кілограмами: до відмови без ваги ріст такий самий, як із залізом (Lasevicius та ін., 2018).',
+   cover:'Прямо: спина, груди, квадрицепс, сідничні, литки, прес, трицепс. Непрямо: біцепс, передні й задні дельти, трапеції. Біцепс стегна — двічі на тиждень, не тричі: без обтяження його тягне лише нордик, а нордик дає стільки руйнування, що третій такий день за тиждень не встигає відновитись. Не тренує середні дельти — закривається гумкою або будь-яким вантажем.'},
+  {id:'yard4',n:'Майданчик · тягни й штовхай · 4 дні',per:4,freq:2,time:'40–50',home:1,gap:['sdelt','biceps'],
+   who:'Той самий майданчик, але чотири коротші тренування.',
+   why:'Верх ділиться на тягу й жим, ноги розкладено по обох днях: окремий день ніг на майданчику виходить коротким і бідним.',
+   cover:'Покриття те саме, що в програмі на три дні: біцепс працює непрямо в підтягуваннях і тягах, прямих згинань немає. Не тренує середні дельти.'},
+  {id:'db4',n:'Гантелі вдома · верх і низ · 4 дні',per:4,freq:2,home:1,time:'50–60',
+   who:'Пара гантелей. Найближча до залової програма без великих дір.',
+   why:'Гантелі закривають рівно те, чого не може власна вага: махи, згинання, розведення, шраги. Ноги — на одній нозі, щоб помірної ваги вистачало.',
+   cover:'Без перекладини вертикальної тяги немає: спина тільки тягами в нахилі. Якщо перекладина є — став підтягування замість однієї тяги.'},
+  {id:'bw3',n:'Власна вага · все тіло · 3 дні',per:3,freq:3,time:'45–55',home:1,gap:['sdelt','biceps'],part:['hams'],
+   who:'Нічого, крім підлоги й місця, за що потягнути: петлі, кільця або край столу.',
+   why:'Без точки для тяги це була б програма без спини зовсім. Тяга в горизонталі її закриває; решта — драбина віджимань, одна нога, нордик і прес.',
+   cover:'Прямо: груди, спина, квадрицепс, сідничні, литки, прес, трицепс. Біцепс стегна — двічі на тиждень, не тричі: без обтяження його тягне лише нордик, а нордик надто руйнівний, щоб ставити його третій раз. Не тренує середні дельти й не дає прямих згинань на біцепс — перше закривається гумкою, друге перекладиною.'},
   {id:'bro5',n:'Спліт по групах · 5 днів',per:5,freq:1,time:'45–60',weak:1,
    who:'Один день — одна зона. Звичний спліт із залу.',
    why:'Кожна група — раз на тиждень. Це слабший варіант: за рівного обʼєму дві сесії на тиждень дали більше росту, ніж одна (Schoenfeld та ін., 2016). Пізніші аналізи бачать меншу різницю (Pelland та ін., 2024). Бери його, якщо так зручніше жити, а не тому, що так краще росте.'}
@@ -333,7 +408,8 @@ const progById=id=>PROGRAMS.find(p=>p.id===id)||null;
    visits where the whole-body week would leave it at three or fewer.
    The other ids are a base named outright, and take a focus when SPEC_BASE
    has a maintenance week for them. */
-const RAW={fb3:P_FB3,ul4:P_UL4,ppl6:P_PPL6,bro5:P_BRO5};
+const RAW={fb3:P_FB3,ul4:P_UL4,ppl6:P_PPL6,bro5:P_BRO5,
+  yard3:P_YARD3,yard4:P_YARD4,db4:P_DB4,bw3:P_BW3};
 const focusBase=per=>per<=3?'fb3':per>=6?'ppl6':'ul4';
 function progSource(id,focus,per){
   const p=progById(id); if(!p)return null;
