@@ -19,9 +19,40 @@ function openLog(){
   if(i>=0)NAV.length=i+1;else NAV.push({screen:'log',params:{}});
   render();
 }
-function toast(msg){
-  const el=document.createElement('div');el.className='toast';el.textContent=tr(msg);
-  document.body.appendChild(el);setTimeout(()=>el.remove(),2600);
+/* Notifications live where iOS puts its own: in a black capsule that grows
+   out of the Dynamic Island at the top of the screen — an icon in a round
+   well, the message, and an action when there is one to take. Black in both
+   themes, because the Island is black in both. One at a time; a new one
+   replaces the last.
+   toast(msg, {kind:'ok'|'warn'|'bad'|'info', sub, action:{label, fn}})   */
+let TOASTT=0;
+function toastKind(m){
+  if(/Не вдалось|Помилка|недоступн|Немає зв|не читається|не завантаж|не запуст|Не знайдено/i.test(m))return'bad';
+  if(/^Спочатку|^Введи|^Вкажи|^Обери|^Додай хоча|Потрібн|^Жодного/i.test(m))return'warn';
+  return'ok';
+}
+function toast(msg,opt){
+  opt=opt||{};
+  const kind=opt.kind||toastKind(msg), ic={ok:'check',warn:'warn',bad:'warn',info:'info'}[kind]||'info';
+  let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
+  el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role','status');
+  el.innerHTML='<span class="iwell">'+icon(ic,18)+'</span>'+
+    '<span class="itext"><b>'+esc(tr(msg))+'</b>'+(opt.sub?'<span>'+esc(tr(opt.sub))+'</span>':'')+'</span>'+
+    (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'');
+  if(opt.action)el.querySelector('.iact').onclick=function(){el.remove();opt.action.fn()};
+  el.onclick=function(e){if(!e.target.closest||!e.target.closest('.iact'))hide()};
+  /* Flick it up into the Island to dismiss, as on iOS. */
+  let y0=null;
+  if(el.addEventListener){
+    el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+    el.addEventListener('touchmove',e=>{if(y0==null)return;const dy=Math.min(0,e.touches[0].clientY-y0);
+      el.style.transform='translateX(-50%) translateY('+dy+'px) scale('+(1+dy/600)+')'},{passive:true});
+    el.addEventListener('touchend',e=>{if(y0==null)return;const dy=(e.changedTouches[0]||{}).clientY-y0;y0=null;
+      if(dy<-24)hide();else el.style.transform=''});
+  }
+  document.body.appendChild(el);
+  function hide(){el.classList.add('out');setTimeout(()=>el.remove(),260)}
+  TOASTT=setTimeout(hide,opt.action?7000:2800);
 }
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
@@ -32,8 +63,10 @@ function onSaveFailed(){
 }
 function sheet(html){SHEET=html;renderSheet()}
 function closeSheet(){SHEET=null;renderSheet()}
+function sheetState(on){if(document.body&&document.body.classList)document.body.classList.toggle('sheet-open',!!on)}
 function renderSheet(){
   let s=$('#scrim'); if(s)s.remove();
+  sheetState(!!SHEET);
   if(!SHEET)return;
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
   /* Every sheet gets a visible way out, top right. The backdrop and the drag
@@ -83,7 +116,7 @@ function dragToClose(scrim){
     /* The backdrop fades with the drag, so the gesture looks like it is doing
        something rather than sliding a panel over an unchanged screen. */
     const k=Math.max(0,1-dy/(sh.offsetHeight||600));
-    scrim.style.background='rgba(0,0,0,'+(0.8*k).toFixed(3)+')';
+    scrim.style.background='rgba(0,0,0,'+(0.45*k).toFixed(3)+')';
   };
   const end=()=>{
     if(y0==null)return;

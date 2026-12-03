@@ -112,14 +112,24 @@ button:active{transform:scale(.975);opacity:.9}
 .btn.block:active,.daycard:active{transform:scale(.99)}
 /* And something has to happen between screens. Content was swapped in with
    no motion, which reads as a jump rather than as an arrival. */
-@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-main.nav{animation:screenIn .17s cubic-bezier(.22,.61,.36,1)}
-@keyframes sheetIn{from{transform:translateY(16px)}to{transform:none}}
+@keyframes pushIn{from{opacity:.4;transform:translateX(36%)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:.4;transform:translateX(-24%)}to{opacity:1;transform:none}}
+@keyframes tabIn{from{opacity:0}to{opacity:1}}
+main.nav.push{animation:pushIn .34s cubic-bezier(.2,.9,.25,1)}
+main.nav.pop{animation:popIn .3s cubic-bezier(.2,.9,.25,1)}
+main.nav.tab{animation:tabIn .18s ease}
+/* A sheet pulls the page back the way iOS stacks a card: the screen behind
+   recedes and dims, so the sheet reads as above it rather than pasted on. */
+main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease,border-radius .38s}
+body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7);border-radius:18px;overflow:hidden}
+body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7)}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
 @keyframes scrimIn{from{opacity:0}to{opacity:1}}
 .scrim{animation:scrimIn .14s ease}
-.scrim .sheet{animation:sheetIn .22s cubic-bezier(.22,.61,.36,1)}
+.scrim .sheet{animation:sheetIn .42s cubic-bezier(.2,.95,.25,1)}
 @media (prefers-reduced-motion:reduce){
-  button,main.nav,.scrim,.scrim .sheet{transition:none;animation:none}
+  button,main.nav,.scrim,.scrim .sheet,main,.appbar,.island,.resttimer{transition:none;animation:none}
+  body.sheet-open main,body.sheet-open .appbar{transform:none}
   button:active{transform:none}
 }
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -358,6 +368,33 @@ details.why summary::after{content:"›";margin-left:auto;color:var(--fg-3);font
 details.why[open] summary::after{transform:rotate(-90deg)}
 details.why p{margin:0 0 12px;font-size:var(--fs-sm);line-height:1.45}
 details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin-top:3px}
+.island,.resttimer{position:fixed;left:50%;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);
+  transform:translateX(-50%);width:min(calc(100vw - 20px),400px);background:#000;color:#fff;border-radius:30px;
+  display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.09);transform-origin:50% 0;
+  animation:islandIn .5s cubic-bezier(.32,1.4,.5,1) both}
+@keyframes islandIn{0%{opacity:0;transform:translateX(-50%) scale(.32,.5)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes islandOut{to{opacity:0;transform:translateX(-50%) scale(.32,.5)}}
+.island.out{animation:islandOut .24s cubic-bezier(.5,0,.75,0) forwards}
+.iwell{width:40px;height:40px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.island.k-ok .iwell{background:#30D158;color:#000}
+.island.k-warn .iwell{background:#FFD60A;color:#000}
+.island.k-bad .iwell{background:#FF453A;color:#fff}
+.itext{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.itext b{font-size:var(--fs-md);font-weight:600;line-height:1.25;color:#fff}
+.itext span{font-size:var(--fs-sm);color:rgba(255,255,255,.62);line-height:1.3}
+.iact{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:var(--fs-sm)}
+body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 82px)}
+.resttimer{padding:8px 8px 8px 10px;gap:10px}
+.rring{position:relative;width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;color:#FF9F0A}
+.rring svg{position:absolute;inset:0;width:40px;height:40px;transform:rotate(-90deg)}
+.rring circle{fill:none;stroke-width:3;stroke:rgba(255,159,10,.25)}
+.rring #rarc{stroke:#FF9F0A;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.rtext{flex:1;min-width:0;display:flex;flex-direction:column}
+.rtext span{font-size:var(--fs-xs);color:rgba(255,255,255,.6)}
+.rtext b{font-family:var(--font-brand);font-size:26px;font-weight:700;color:#FF9F0A;line-height:1.05}
+.rkey{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:rgba(255,159,10,.18);color:#FF9F0A;font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.rkey.skip{background:rgba(255,255,255,.14);color:#fff}
 .setrow2{padding:14px 0;border-bottom:1px solid var(--line)}
 .setrow2:last-child{border-bottom:0}
 .setrow2>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:8px;font-weight:500}
@@ -575,7 +612,7 @@ nav.tabbar button svg{width:26px;height:26px}
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
 
 /* ---- sheet ---- */
-.scrim{position:fixed;inset:0;z-index:40;background:#000c;display:grid;align-items:end}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
 .sheet{background:var(--tile);border-radius:26px 26px 0 0;max-height:88vh;overflow-y:auto;
   padding-block:10px 22px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
@@ -628,12 +665,6 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
   flex:0 0 auto;color:transparent}
 .chk[aria-checked="true"]{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 
-.resttimer{position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 14px);z-index:35;
-  background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 20px;
-  font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums;
-  box-shadow:0 10px 36px rgba(0,0,0,.5);display:flex;align-items:center;gap:13px}
-.resttimer button{color:var(--accent-ink);font-size:13px;opacity:.7}
 
 /* ---- the running workout, on every screen but the logger ---- */
 :root{--wk-h:58px}
@@ -655,7 +686,6 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .wktime i{font-style:normal;font-size:11px;color:var(--warn)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
-body.haswk .toast{bottom:calc(var(--tab-h) + var(--wk-h) + env(safe-area-inset-bottom,0px) + 22px)}
 
 /* ---- a set that does not make sense: highlighted, explained, never refused ---- */
 .setwrap{display:flex;flex-direction:column;gap:4px}
@@ -708,10 +738,6 @@ body.haswk .toast{bottom:calc(var(--tab-h) + var(--wk-h) + env(safe-area-inset-b
 .findiscard{margin-top:44px;padding-top:18px;border-top:1px solid var(--line)}
 .histphoto{width:100%;max-height:220px;object-fit:cover;border-radius:var(--r-sm);margin-top:10px;display:block}
 textarea{resize:vertical;min-height:76px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + 78px);
-  z-index:50;background:var(--tile-2);border-radius:999px;padding:12px 20px;font-size:13px;
-  box-shadow:0 10px 32px rgba(0,0,0,.5)}
 
 .empty{text-align:center;padding:40px 16px;color:var(--fg-2)}
 .empty b{display:block;font-family:var(--font-display);font-size:22px;font-weight:500;color:var(--fg);margin-bottom:7px}

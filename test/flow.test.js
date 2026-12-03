@@ -32,7 +32,7 @@ function app(mem){
     querySelector:s=>s[0]==='#'&&REAL.indexOf(s.slice(1))>=0?el(s.slice(1)):null,
     querySelectorAll:()=>[],addEventListener(){},hidden:false,activeElement:null,
     documentElement:el('html'),
-    body:{appendChild(n){if(n.className==='toast')toasts.push(n.textContent);if(n.id==='scrim')els.scrim=n},classList:{add(){},remove(){},toggle(){}}},
+    body:{appendChild(n){if(/^island/.test(n.className))toasts.push(n.msg);if(n.id==='scrim')els.scrim=n},classList:{add(){},remove(){},toggle(){}}},
     createElement:()=>{const n=el('n'+Math.random());n.remove=()=>{if(els.scrim===n)delete els.scrim};return n}};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Map,Set,Promise,parseFloat,parseInt,isNaN,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},

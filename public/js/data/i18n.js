@@ -126,7 +126,7 @@ function tr(s){
    an open sheet and the rest timer too, and a toast worded in the old one goes. */
 function setLang(l){
   ST.settings.lang=l; save(); document.documentElement.lang=l;
-  Array.prototype.forEach.call(document.querySelectorAll('.toast'),e=>e.remove());
+  Array.prototype.forEach.call(document.querySelectorAll('.toast,#island'),e=>e.remove());
   render();
   if(typeof renderSheet==='function')renderSheet();
   if(typeof tickWorkout==='function')tickWorkout();
@@ -1296,6 +1296,9 @@ Object.assign(DICT,{
   "Одразу після попереднього, менша вага": "Straight after the previous one, lighter",
   "Прибрати": "Remove",
   "Прибрати сет?": "Remove the set?",
+  "Оновлення встановлено": "Update installed",
+  "Перезапусти, щоб побачити нове": "Restart to see what is new",
+  "Оновити": "Update",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

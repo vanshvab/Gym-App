@@ -30,6 +30,7 @@ function viewFor(cur,ob){
   if(TAB==='prog')return viewProg();
   return viewMe();
 }
+let NAVDEPTH=0;
 function render(){
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
@@ -72,8 +73,14 @@ function render(){
      already on does not — animating every keystroke in the plan builder would
      be a flicker, not a transition. */
   if(now!==was||TAB!==SCREENTAB){
-    const v=V(); v.classList.remove('nav'); void v.offsetWidth; v.classList.add('nav');
+    /* The iOS grammar of motion: a screen pushed onto the stack slides in from
+       the right, going back slides in from the left, switching tabs is a
+       plain cross-fade. One rise for all three said nothing about where the
+       person had gone. */
+    const v=V(), dir=NAV.length>NAVDEPTH?'push':(NAV.length<NAVDEPTH?'pop':'tab');
+    v.classList.remove('nav','push','pop','tab'); void v.offsetWidth; v.classList.add('nav',dir);
   }
+  NAVDEPTH=NAV.length;
   if(keepY)window.scrollTo(0,keepY);
   try{afterRenderEx()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
@@ -109,7 +116,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){
     r.addEventListener('updatefound',function(){
       var w=r.installing; if(!w)return;
       w.addEventListener('statechange',function(){
-        if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Оновлення встановлено — перезапусти застосунок');
+        if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Оновлення встановлено',{kind:'info',sub:'Перезапусти, щоб побачити нове',action:{label:'Оновити',fn:()=>location.reload()}});
       });
     });
   }).catch(function(){});
