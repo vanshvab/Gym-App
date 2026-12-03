@@ -244,8 +244,25 @@ function addAt(h){FHOUR=(h==null?null:+h);addFoodSheet()}
    when the sheet was opened from the page's own button. */
 function pickTime(){return FHOUR==null?null:FHOUR*60}
 
-function hourRow(label,items,hour){
-  let h='<div class="hrow'+(items.length?' has':'')+'">'+
+/* What the colours mean, said once above the day rather than guessed at.
+   Three of them, and the fourth state — asleep — is simply dimmed. */
+function mealLegend(win){
+  const has=function(k){return win.some(function(h){return h.kind===k})};
+  const dot=function(k,t){return has(k)?'<span class="wkey w-'+k+'"><i></i>'+esc(tr(t))+'</span>':''};
+  return'<div class="wlegend">'+
+    dot('best','Навколо тренування')+
+    dot('good','За планом прийомів')+
+    dot('avoid','Перед сном')+
+    '<button class="wkey lnk" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button></div>';
+}
+function hourRow(label,items,hour,win){
+  /* The band down the left of the hour. It carries its reason as a title and
+     as the label a screen reader gets, because a colour on its own teaches
+     nothing — and this particular colour is making a claim about training
+     that deserves to be readable. */
+  const k=win?win.kind:'';
+  let h='<div class="hrow'+(items.length?' has':'')+(k?' w-'+k:'')+'"'+
+    (win&&win.why?' title="'+esc(tr(win.why))+'"':'')+'>'+
     '<div class="hlab"><span class="hh">'+esc(label)+'</span>'+
     (hour==null?'':'<button class="hadd" type="button" aria-label="'+esc(tr('Додати їжу'))+
       '" onclick="addAt('+hour+')">'+icon('plus',16)+'</button>')+'</div>'+
@@ -270,12 +287,27 @@ function dayItems(d){
   const f=hourFood(d), t=dayTotals(d);
   let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">Щоденник</div>'+
     '<span class="tiny dim num">'+t.kcal+' ккал</span></div>';
+  /* The windows, when the person has asked for them. Off by default: an
+     unexplained colour down the side of a day is noise, and this one is
+     making a claim that has to be earned. */
+  const win=(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
+  if(win)h+=mealLegend(win);
   h+='<div class="hours">';
-  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null);
+  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null,null);
   for(let i=0;i<24;i++){
-    h+=hourRow(hourLabel(i),f.by[i]||[],i);
+    h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null);
   }
-  return h+'</div>';
+  h+='</div>';
+  /* A gap of five waking hours without protein is the one thing on this
+     screen that is about muscle rather than about habit, so it is said in
+     words under the timeline rather than left to a colour. */
+  const gaps=(typeof mealGaps==='function')?mealGaps(foodState().log,d):[];
+  if(gaps.length)h+='<p class="tiny" style="margin:10px 2px 0;color:var(--warn)">'+
+    esc(tr('Проміжок без їжі'))+': '+gaps.map(function(g){
+      return hourLabel(Math.floor(g.from/60))+'–'+hourLabel(Math.floor(g.to/60))+
+        ' ('+fnum(g.hours,1)+' '+tr('год')+')';
+    }).join(', ')+'</p>';
+  return h;
 }
 
 /* ---------- the dashboard ----------

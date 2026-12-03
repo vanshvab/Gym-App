@@ -1,0 +1,207 @@
+/* When to eat.
+
+   The thing worth guarding here is restraint: this file must not grow into
+   an anabolic-window machine. Every window it draws has to come from the
+   person's own wake, sleep and training time, and the only hour it ever
+   discourages is the one at lights-out — and for sleep, not for muscle. */
+const fs=require('fs'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','meal-windows.js'),'utf8');
+let SAVED=0;
+const ST={settings:{}};
+const A=new Function('ST','save','mealsPerDay','fnum','return (function(){'+src+
+  ';return{MW_LONG,MW_NEAR,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
+  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS}})()')(
+  ST,function(){SAVED++},function(){return 4},function(n){return String(n)});
+
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
+  if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
+const hhmm=m=>(m/60|0)+':'+String(m%60).padStart(2,'0');
+/* first meal, last meal, training — the three things a person can answer
+   without thinking. Bedtime only places the one discouraged hour. */
+function reset(first,last,tr,sleep){ST.settings={meal:{on:true,breakfast:first<11*60,
+  first:first,last:last,sleep:sleep===undefined?23*60:sleep,train:tr===undefined?null:tr}}}
+
+t('off until it is asked for: no colours on a timeline nobody configured',()=>{
+  ST.settings={};
+  ok(!A.mwOn(),'a colour nobody asked for is noise');
+  is(A.mealReminders([], '2026-12-03'),[],'and nothing is scheduled either');
+});
+
+t('the eating day runs between the two meals the person named, past midnight included',()=>{
+  reset(8*60,21*60);
+  is(A.mwAwake(A.mwState()),[[480,1260]]);
+  is(A.mwAwakeLen(A.mwState()),780,'13 hours');
+  reset(12*60,1*60,null,2*60);            // night shift: eats noon to 01:00
+  is(A.mwAwake(A.mwState()),[[720,1440],[0,60]]);
+  is(A.mwAwakeLen(A.mwState()),780,'the same 13 hours, shifted');
+  ok(A.mwIsAwake(A.mwState(),30),'half past midnight is inside this person\'s day');
+  ok(!A.mwIsAwake(A.mwState(),8*60),'and eight in the morning is not');
+});
+
+t('the hours the person named are kept exactly; the rest are proposed',()=>{
+  reset(8*60,21*60);
+  const g=A.mwMeals(A.mwState(),4);
+  is(hhmm(g[0]),'8:00','breakfast is at the hour he said, not where an even split prefers');
+  is(hhmm(g[3]),'21:00','and so is the last one');
+  const gaps=[g[1]-g[0],g[2]-g[1],g[3]-g[2]];
+  ok(Math.max.apply(null,gaps)-Math.min.apply(null,gaps)<=1,'the proposed ones are even: '+gaps.join(','));
+});
+
+t('everyone has a different schedule, so nothing is held to be a good hour',()=>{
+  /* The same four meals for three people who live differently: no clock hour
+     appears in all three plans by virtue of being a "good" hour. */
+  reset(6*60,19*60);          const early=A.mwMeals(A.mwState(),4).map(hhmm);
+  reset(12*60,1*60,null,2*60);const night=A.mwMeals(A.mwState(),4).map(hhmm);
+  reset(10*60,22*60);         const late =A.mwMeals(A.mwState(),4).map(hhmm);
+  is(early[0],'6:00'); is(night[0],'12:00'); is(late[0],'10:00');
+  const shared=early.filter(h=>night.indexOf(h)>=0&&late.indexOf(h)>=0);
+  is(shared,[],'no hour is special in itself: '+JSON.stringify([early,night,late]));
+});
+
+t('skipping breakfast moves the first meal instead of arguing about it',()=>{
+  reset(8*60,21*60);
+  A.setMwBreakfast(false);
+  ok(A.mwState().first>=11*60,'the day now starts at midday, editable');
+  const adv=A.mealAdvice({meals:4,bw:80});
+  ok(adv.some(a=>/Сніданку немає/.test(a.t)),'and it is not treated as a mistake');
+  A.setMwBreakfast(true);
+  is(A.mwState().first,8*60,'turning it back on restores a morning hour');
+});
+
+t('more meals means shorter gaps, which is the whole point of the setting',()=>{
+  reset(7*60,23*60);
+  const gap=n=>{const m=A.mwMeals(A.mwState(),n);return m[1]-m[0]};
+  ok(gap(6)<gap(4),'six meals sit closer than four');
+  ok(gap(3)>gap(5),'and three further apart than five');
+  is(A.mwMeals(A.mwState(),99).length,8,'clamped at eight');
+  is(A.mwMeals(A.mwState(),1).length,2,'and at two');
+});
+
+t('hours outside the eating day are not a bad time to eat',()=>{
+  reset(8*60,21*60);
+  const w=A.mealWindows({meals:4});
+  is(w[3].kind,'off','three in the morning is not "avoid"');
+  is(w[4].kind,'off');
+  ok(w.filter(h=>h.kind==='off').length>=7,'the night is marked off');
+});
+
+t('training moves the best hours, and nothing else does',()=>{
+  reset(8*60,21*60);
+  const noTrain=A.mealWindows({meals:4,train:null});
+  is(noTrain.filter(h=>h.kind==='best').length,0,'no training time, no best hours');
+  const w=A.mealWindows({meals:4,train:18*60});
+  is(w[17].kind,'best','the hour before');
+  is(w[19].kind,'best','and after');
+  ok(w[17].why.length>10,'with a reason, not just a colour');
+  /* and if he trains in the morning the colours move with him */
+  const am=A.mealWindows({meals:4,train:9*60});
+  is(am[10].kind,'best','morning training colours the morning');
+  is(am[17].kind==='best',false,'and leaves the evening alone');
+});
+
+t('the only discouraged hour is lights-out, and it says why',()=>{
+  reset(8*60,21*60);
+  const w=A.mealWindows({meals:4,train:18*60});
+  is(w[22].kind,'avoid','the last waking hour, not the hour spent asleep');
+  is(w[23].kind,'off','23:00 with a 23:00 bedtime is an hour nobody is in');
+  ok(/сон/i.test(w[22].why),'the reason is sleep, not muscle: '+w[22].why);
+  ok(w.filter(h=>h.kind==='avoid').length<=1,'never more than one discouraged hour');
+  /* and it follows the bedtime rather than sitting on a fixed clock hour */
+  /* his own last meal always wins the hour it is in — being told not to eat
+     at the hour you just said you eat is not advice. The discouraged hour is
+     the one AFTER it, still awake. */
+  reset(12*60,23*60,null,2*60);
+  const late=A.mealWindows({meals:4});
+  is(late[1].kind,'avoid','to bed at 02:00 puts it at 01:00');
+  is(late[23].kind,'good','and leaves his stated last meal alone');
+});
+
+t('a long gap between meals is reported, a normal one is not',()=>{
+  reset(8*60,21*60);
+  const log=[{date:'2026-12-03',min:8*60},{date:'2026-12-03',min:11*60},
+             {date:'2026-12-03',min:18*60}];
+  const g=A.mealGaps(log,'2026-12-03');
+  is(g.length,1,'one gap worth seeing');
+  is(g[0].from,11*60); is(g[0].to,18*60); is(g[0].hours,7);
+  is(A.mealGaps([{date:'2026-12-03',min:8*60},{date:'2026-12-03',min:11*60}],'2026-12-03').length,0,
+    'three hours is not a gap');
+});
+
+t('a gap that is mostly sleep is not a gap',()=>{
+  reset(8*60,21*60);
+  /* last night's late meal to this morning's breakfast crosses the night */
+  const log=[{date:'2026-12-03',min:20*60},{date:'2026-12-03',min:1*60}];
+  is(A.mealGaps(log,'2026-12-03').length,0,'the night is not a missed meal');
+});
+
+t('a reminder is only for a meal that was not eaten near its time',()=>{
+  reset(8*60,21*60);
+  const plan=A.mwMeals(A.mwState(),4);
+  const all=A.mealReminders([],'2026-12-03',{meals:4});
+  is(all.length,4,'nothing logged, every meal still due');
+  /* eating within the grace period clears it, even half an hour off plan */
+  const near=A.mealReminders([{date:'2026-12-03',min:plan[0]+40}],'2026-12-03',{meals:4});
+  is(near.length,3,'a meal half an hour off plan is on plan');
+  const far=A.mealReminders([{date:'2026-12-03',min:plan[0]+A.MW_NEAR+10}],'2026-12-03',{meals:4});
+  is(far.length,4,'and one well outside it is not');
+});
+
+t('a reminder never points at an hour the timeline did not mark',()=>{
+  reset(12*60,1*60,19*60,2*60);
+  const w=A.mealWindows({meals:5,train:19*60});
+  A.mealReminders([],'2026-12-03',{meals:5}).forEach(m=>{
+    const k=w[Math.floor(m/60)].kind;
+    ok(k!=='off'&&k!=='avoid','reminder at '+hhmm(m)+' lands on a "'+k+'" hour');
+  });
+});
+
+t('a time outside the clock is folded, not stored as nonsense',()=>{
+  reset(8*60,21*60);
+  A.setMwTime('first',25*60);  is(A.mwState().first,60,'25:00 is 01:00');
+  A.setMwTime('first',-60);    is(A.mwState().first,23*60,'-01:00 is 23:00');
+  A.setMwTime('train','');    is(A.mwState().train,null,'cleared, not zeroed');
+  A.setMwTime('nonsense',5);  ok(!('nonsense' in A.mwState()),'unknown keys are refused');
+});
+
+t('a day too short to plan meals in returns none rather than nonsense',()=>{
+  reset(8*60,9*60);           // an hour between first and last
+  is(A.mwMeals(A.mwState(),4),[],'no plan from an hour');
+  is(A.mealReminders([],'2026-12-03',{meals:4}),[]);
+});
+
+t('only the two nutrient claims that hold up are drawn',()=>{
+  reset(8*60,21*60,18*60);
+  const w=A.mealWindows({meals:4,train:18*60});
+  const tips=w.filter(h=>h.tip).map(h=>h.hour+':'+h.tip);
+  /* dairy last — Res 2012, Snijders 2015 */
+  is(w[21].tip,'casein','the last meal is the milk one');
+  /* carbs near training — for the session, not for growth */
+  ok(w.filter(h=>h.tip==='carbs').length>0,'training hours ask for carbs: '+tips.join(' '));
+  /* and the one with no evidence behind it is simply absent */
+  ok(!w.some(h=>h.tip==='fat'),'no "fat early in the day" anywhere');
+  ok(Object.keys(A.MW_TIPS).sort().join(',')==='carbs,casein,protein','three tips, no more');
+});
+
+t('the advice says out loud which timing claim it refused, and why',()=>{
+  reset(8*60,21*60,18*60);
+  const adv=A.mealAdvice({meals:4,bw:80});
+  const nut=adv.filter(a=>/нутрієнт/i.test(a.t))[0];
+  ok(nut,'the nutrient-timing line is there');
+  ok(/доказ/i.test(nut.d),'and it names what has no evidence: '+nut.d);
+  /* the protein dose is concrete when the weight is known */
+  ok(adv.some(a=>/32/.test(a.t)),'0.4 g/kg of 80 kg is 32 g per sitting');
+});
+
+t('with no training time the app does not invent one',()=>{
+  reset(8*60,21*60,null);
+  const w=A.mealWindows({meals:4,train:null});
+  ok(!w.some(h=>h.tip==='carbs'),'no training, no carb window');
+  ok(A.mealAdvice({meals:4,bw:80}).some(a=>/час тренування/i.test(a.t)),'it asks for it instead');
+});
+
+console.log('');
+console.log(pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);

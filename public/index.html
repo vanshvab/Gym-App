@@ -489,6 +489,28 @@ main{padding-block:8px 44px;
 .fact.on{color:var(--fg)}
 .fact:active{background:var(--ctl-press)}
 
+/* ---------- when to eat ----------
+   A band down the left of the hour, not a filled row: the row has to stay
+   readable, and the colour is a hint about timing, never a verdict on the
+   food in it. Asleep hours are dimmed rather than coloured — being asleep is
+   not a bad time to eat, it is no time at all. */
+.hrow{position:relative}
+.hrow.w-best,.hrow.w-good,.hrow.w-avoid{padding-left:10px}
+.hrow.w-best::before,.hrow.w-good::before,.hrow.w-avoid::before{
+  content:"";position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:3px}
+.hrow.w-best::before{background:var(--ok)}
+.hrow.w-good::before{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.hrow.w-avoid::before{background:var(--warn)}
+.hrow.w-off{opacity:.42}
+.wlegend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 2px 10px}
+.wkey{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-tiny);color:var(--dim)}
+.wkey i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.wkey.w-best i{background:var(--ok)}
+.wkey.w-good i{background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.wkey.w-avoid i{background:var(--warn)}
+.wkey.lnk{margin-left:auto;background:none;border:0;color:var(--fg);
+  text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0}
+
 /* ---------- messages, the way a phone draws a thread ----------
    Bubbles on the side of whoever wrote them, runs from one person pulled
    tight with a tail only on the last of the run, a time only where a run
@@ -1428,6 +1450,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/water.js"></script>
+<script src="js/domain/meal-windows.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/avoid.js"></script>
 <script src="js/domain/programs.js"></script>
@@ -1464,6 +1487,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-checkin.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
+<script src="js/ui/screen-meals.js"></script>
 <script src="js/ui/screen-cycle.js"></script>
 <script src="js/ui/screen-wizard.js"></script>
 <script src="js/ui/screen-activities.js"></script>

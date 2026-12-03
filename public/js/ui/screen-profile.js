@@ -112,7 +112,14 @@ function setSheet(){
     '</div>';
   h+=sec('Харчування')+'<div class="card setcard">'+
     pillRow('Вуглеводи по днях тренувань',[['on','Переносити'],['off','Однаково щодня']],cc,'setCCS')+
-    pillRow('Трекер води',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+'</div>';
+    pillRow('Трекер води',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+
+    /* The hours themselves are asked in a sheet of their own: four questions
+       with the proposed plan under them reads as help, four more fields in a
+       column of settings reads as homework. */
+    '<div class="setrow2 setinline"><span>'+esc(tr('Коли їсти'))+'</span>'+
+      '<button class="btn sm" onclick="mealSheet()">'+
+      esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
+    '</div>';
   if(signedIn())h+=sec('Сповіщення')+'<div class="card setcard">'+pushRow()+'</div>';
   h+=sec('Застосунок')+'<div class="card setcard">'+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+

@@ -1,0 +1,296 @@
+/* OVERHUMAN — when to eat
+
+   WHAT THIS IS NOT. There is no anabolic window. The idea that a meal must
+   land within half an hour of the last set does not survive the evidence:
+   Schoenfeld, Aragon and Krieger (2013) found the effect disappears once
+   total daily protein is matched, and the practical window around training
+   is hours wide, not minutes. Anything here that pretended otherwise would
+   be decoration pretending to be coaching.
+
+   WHAT DOES HOLD UP, and is all this file encodes:
+
+     - Distribution. Roughly 0.4 g of protein per kg of bodyweight per meal,
+       four or five times across the waking day, beats the same total eaten
+       in two sittings (Areta et al. 2013; Schoenfeld and Aragon 2018). So
+       the windows are spread, and a gap longer than about five waking hours
+       is worth seeing.
+     - Proximity to training, loosely. Eating within a couple of hours
+       either side of a session is sensible for performance and recovery and
+       costs nothing. It is a preference, not a requirement.
+     - Before sleep. Protein in the last hour or two before bed is used
+       overnight (Res et al. 2012; Snijders et al. 2015). Worth marking.
+     - Sleep itself. Eating in the hour before bed is fine for muscle and
+       poor for sleep in people with reflux; a large meal right at lights-out
+       is the one thing worth discouraging outright, and the only "avoid"
+       this file ever draws.
+
+   Everything is computed from what the person actually told us — when they
+   wake, when they sleep, when they train, how many meals they eat — and
+   never from a clock hour held to be good in itself. A window has a reason
+   attached because a colour without a reason teaches nothing.
+
+   Layer rule: files under domain/ and core/ never touch the DOM.             */
+
+/* The kinds a window can be, worst to best, so a later rule can override an
+   earlier one without the caller caring about order. */
+const MW_RANK={off:-2,avoid:-1,none:0,ok:1,good:2,best:3};
+
+/* The person names the anchors; the app proposes everything between them.
+   Asking "when do you have breakfast" is a question someone can answer
+   without thinking; asking them to design a feeding schedule is not. */
+const MW_DEFAULTS={
+  on:false,         /* off until asked for: an unexplained colour is noise */
+  breakfast:true,   /* false = skips it, and the day starts at `first` anyway */
+  first:8*60,       /* the first meal, in minutes from midnight */
+  last:21*60,       /* the last one */
+  sleep:23*60,      /* only to place the one discouraged hour */
+  train:null        /* when training usually starts; null = unknown */
+};
+
+function mwState(){
+  const s=ST.settings||(ST.settings={});
+  if(!s.meal)s.meal=Object.assign({},MW_DEFAULTS);
+  else for(const k in MW_DEFAULTS)if(s.meal[k]===undefined)s.meal[k]=MW_DEFAULTS[k];
+  return s.meal;
+}
+function mwOn(){return !!mwState().on}
+function setMwOn(v){mwState().on=!!v;save()}
+function setMwBreakfast(v){
+  const s=mwState();
+  s.breakfast=!!v;
+  /* Dropping breakfast moves the first meal rather than leaving it at an
+     hour the person just said they do not eat at. Midday is the usual
+     answer and it stays editable. */
+  if(!s.breakfast&&s.first<11*60)s.first=12*60;
+  if(s.breakfast&&s.first>=11*60)s.first=8*60;
+  save();
+}
+function setMwTime(k,v){
+  const s=mwState();
+  if(k!=='first'&&k!=='last'&&k!=='sleep'&&k!=='train')return;
+  if(v===null||v===''||v===undefined){if(k==='train')s.train=null;save();return}
+  const n=Math.round(+v);
+  if(!isFinite(n))return;
+  s[k]=((n%1440)+1440)%1440;
+  save();
+}
+function setMwSpread(v){mwState().spread=!!v;save()}
+
+/* The eating day: from the first meal to the last, wrapping past midnight
+   for anyone whose last meal is after it. Everything else is built on this,
+   so there is one definition of "the day" rather than two. */
+function mwAwake(st){
+  const w=st.first, s=st.last;
+  return w<s?[[w,s]]:[[w,1440],[0,s]];
+}
+function mwIsAwake(st,min){
+  return mwAwake(st).some(function(r){return min>=r[0]&&min<r[1]});
+}
+/* How long the person is awake, in minutes. */
+function mwAwakeLen(st){
+  return mwAwake(st).reduce(function(n,r){return n+(r[1]-r[0])},0);
+}
+
+/* The meals themselves: `n` of them, the first shortly after waking and the
+   last before bed, evenly spaced through the waking day. Evenly, because
+   that is the finding — not because a particular hour is special. */
+function mwMeals(st,n){
+  n=Math.max(2,Math.min(8,Math.round(n)||4));
+  const len=mwAwakeLen(st);
+  if(len<120)return [];
+  /* The two the person gave are kept exactly: their breakfast is at the hour
+     they said it is, not at the hour an even division would prefer. The rest
+     are spread evenly between them. */
+  const step=n>1?len/(n-1):0;
+  const out=[];
+  for(let i=0;i<n;i++)out.push(mwAt(st,Math.round(step*i)));
+  return out;
+}
+/* A point `off` minutes into the waking day, as minutes from midnight. */
+function mwAt(st,off){
+  let left=off;
+  const rs=mwAwake(st);
+  for(let i=0;i<rs.length;i++){
+    const len=rs[i][1]-rs[i][0];
+    if(left<len)return (rs[i][0]+left)%1440;
+    left-=len;
+  }
+  return st.last;
+}
+
+/* What belongs in a meal, where there is something true to say — and only
+   there. Three claims get made about nutrient timing and only two of them
+   survive contact with the evidence:
+
+     carbs around training — real, but for the session, not for growth.
+       Having something to work with helps the work; it does not add muscle
+       on its own once daily totals match.
+     dairy last — real. Casein digests slowly and protein taken in the
+       hour before sleep is used overnight (Res et al. 2012; Snijders et
+       al. 2015). Milk, cottage cheese, yoghurt, casein powder.
+     fat and carbs "early in the day" — not real. There is no body
+       composition finding behind it. It is not in this table, and the
+       advice says so out loud rather than leaving the person to wonder
+       why the app ignored it.                                             */
+const MW_TIPS={
+  protein:{t:'Білок',d:'Рівна доза білка. Решта — як зручно.'},
+  carbs:{t:'Вуглеводи',d:'Ближче до тренування — щоб було чим працювати. На ріст це не впливає, на саме тренування — так.'},
+  casein:{t:'Молочне',d:'Казеїн із молочного засвоюється повільно й працює вночі (Res та ін., 2012). Сир, йогурт, молоко, казеїн.'}
+};
+function mwNear(a,b,within){let d=Math.abs(a-b);if(d>720)d=1440-d;return d<=within}
+
+/* The whole day as 24 hours, each with a kind and the reason for it. This is
+   what the screen draws and what a reminder is scheduled from, so there is
+   one answer rather than two that can drift apart. */
+function mealWindows(opt){
+  opt=opt||{};
+  const st=mwState();
+  const meals=opt.meals||(typeof mealsPerDay==='function'?mealsPerDay():4);
+  const train=opt.train!==undefined?opt.train:st.train;
+  const out=[];
+  for(let h=0;h<24;h++)out.push({hour:h,kind:'none',why:'',tip:''});
+
+  const tip=function(h,k){const i=((h%24)+24)%24;if(!out[i].tip)out[i].tip=k};
+  const put=function(h,kind,why){
+    const i=((h%24)+24)%24, cur=out[i];
+    if(MW_RANK[kind]>MW_RANK[cur.kind]||cur.kind==='none'){cur.kind=kind;cur.why=why}
+  };
+
+  /* Asleep hours are simply outside the day; they are not "bad". */
+  for(let h=0;h<24;h++)if(!mwIsAwake(st,h*60+30))out[h].kind='off';
+
+  /* The planned meals. Each carries what is worth putting IN it, where
+     there is something true to say — see MW_TIPS. */
+  const plan=mwMeals(st,meals);
+  plan.forEach(function(m,i){
+    tip(Math.floor(m/60),
+      i===plan.length-1?'casein'
+      :(train!=null&&isFinite(train)&&mwNear(m,train,150))?'carbs'
+      :'protein');
+    put(Math.floor(m/60),'good',
+      i===0?(st.breakfast?'Сніданок — твоя власна година':'Перший прийом — твоя власна година')
+      :i===plan.length-1?'Останній прийом — білок перед сном іде в роботу вночі'
+      :'Рівний розподіл білка: приблизно кожні '+mwGapWord(plan));
+  });
+
+  /* Around training, loosely: the hour before and the two hours after. */
+  if(train!=null&&isFinite(train)){
+    const t=Math.floor(train/60);
+    tip(t-1,'carbs'); tip(t+1,'carbs');
+    put(t-1,'best','За годину до тренування — є чим його відпрацювати');
+    put(t+1,'best','Після тренування — вікно широке, година-дві це вже добре');
+    put(t+2,'best','Після тренування — вікно широке, година-дві це вже добре');
+  }
+
+  /* The one thing worth discouraging: a full meal at lights-out. Not for
+     muscle — for sleep. It is the last hour the person is AWAKE, not the
+     hour the alarm says they are asleep: at 23:00 bedtime that is 22:00,
+     and marking 23:00 marked an hour nobody is in.
+     It never overrides a planned meal, because eating then is fine — it is
+     eating HEAVILY then that costs sleep. */
+  const lastAwake=Math.floor((((st.sleep-1)%1440)+1440)%1440/60);
+  put(lastAwake,'avoid','Щільна їжа перед самим сном псує сон, а не ріст');
+
+  return out;
+}
+/* "3 год" — the spacing the plan actually came out at, said once rather than
+   recomputed in the reason of every meal. */
+function mwGapWord(plan){
+  if(plan.length<2)return '3 год';
+  let gap=plan[1]-plan[0]; if(gap<0)gap+=1440;
+  const hrs=gap/60;
+  return (Math.round(hrs*10)/10).toString().replace(/\.0$/,'')+' год';
+}
+
+/* What to say about the plan the person just described. Advice, not rules:
+   each line is something that changes what they would do, and nothing is
+   said that the evidence does not carry. Silence is a valid answer — a plan
+   with nothing wrong with it gets no lecture. */
+function mealAdvice(opt){
+  opt=opt||{};
+  const st=mwState();
+  const meals=opt.meals||(typeof mealsPerDay==='function'?mealsPerDay():4);
+  const plan=mwMeals(st,meals);
+  const out=[];
+  if(!plan.length)return out;
+
+  let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
+  const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);
+
+  /* Protein per sitting is the one number that makes the case for the whole
+     plan, so it is given concretely when the weight is known. */
+  if(bw>0)out.push({k:'info',
+    t:'Приблизно '+fnum(Math.round(bw*0.4))+' г білка за прийом',
+    d:'0,4 г на кг ваги за раз, '+meals+' рази на день. Це та доза, після якої синтез білка вже не росте (Schoenfeld, Aragon, 2018).'});
+
+  if(gap>=5*60)out.push({k:'warn',
+    t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
+    d:'Рівномірніше виходить при '+(meals<5?(meals+1):meals)+' прийомах. Різниця невелика, але вона на твою користь.'});
+  if(gap>0&&gap<2*60)out.push({k:'warn',
+    t:'Прийоми майже впритул',
+    d:'При проміжку менше двох годин сенсу в окремому прийомі мало. Менше прийомів, більші порції.'});
+
+  /* Said before he asks why the app ignored half of what he had heard. */
+  out.push({k:'info',
+    t:'Що по розподілу нутрієнтів',
+    d:'Вуглеводи ближче до тренування — має сенс, але для самого тренування, не для росту. Молочне останнім прийомом — має: казеїн працює вночі. А от «жири й вуглеводи на початку дня» доказів не має, тому цього тут немає.'});
+
+  if(!st.breakfast)out.push({k:'info',
+    t:'Сніданку немає — і це нормально',
+    d:'Пропущений сніданок не шкодить росту, якщо денна норма білка й калорій набрана. Просто день коротший, тому порції більші.'});
+
+  if(st.train!=null&&isFinite(st.train)){
+    const near=plan.some(function(m){let d=Math.abs(m-st.train);if(d>720)d=1440-d;return d<=150});
+    if(!near)out.push({k:'warn',
+      t:'Навколо тренування порожньо',
+      d:'Прийом за годину-дві до або після — питання самопочуття й сил, а не анаболічного вікна. Воно широке.'});
+  }else out.push({k:'info',
+    t:'Вкажи час тренування',
+    d:'Тоді години навколо нього теж будуть позначені. Без цього рушій їх не вигадує.'});
+
+  let toBed=st.sleep-plan[plan.length-1]; if(toBed<0)toBed+=1440;
+  if(toBed<60)out.push({k:'warn',
+    t:'Останній прийом майже перед сном',
+    d:'Білок перед сном — це добре (Res та ін., 2012). Щільна вечеря за кілька хвилин до вимкнення світла — ні, але через сон, а не через ріст.'});
+
+  return out;
+}
+
+/* The gaps that run long. Five waking hours without protein is the thing
+   worth seeing on a timeline; it is also the only "warning" here that is
+   about muscle rather than about sleep. */
+const MW_LONG=5*60;
+function mealGaps(log,date,opt){
+  const st=mwState();
+  if(!mwOn())return [];
+  const mins=(log||[]).filter(function(e){return e.date===date&&e.min!=null})
+    .map(function(e){return e.min}).sort(function(a,b){return a-b});
+  if(!mins.length)return [];
+  const out=[];
+  for(let i=1;i<mins.length;i++){
+    const a=mins[i-1], b=mins[i];
+    if(b-a>=MW_LONG&&mwIsAwake(st,a)&&mwIsAwake(st,b))
+      out.push({from:a,to:b,hours:Math.round((b-a)/6)/10});
+  }
+  return out;
+}
+
+/* When a reminder should fire: the planned meals that have not been eaten
+   near, in minutes from midnight. The screen and the scheduler both read
+   this, so a reminder can never point at an hour the timeline did not mark.
+   `near` is generous on purpose — a meal half an hour off plan is on plan. */
+const MW_NEAR=75;
+function mealReminders(log,date,opt){
+  if(!mwOn())return [];
+  const st=mwState();
+  const meals=(opt&&opt.meals)||(typeof mealsPerDay==='function'?mealsPerDay():4);
+  const eaten=(log||[]).filter(function(e){return e.date===date&&e.min!=null})
+    .map(function(e){return e.min});
+  return mwMeals(st,meals).filter(function(m){
+    return !eaten.some(function(e){return Math.abs(e-m)<=MW_NEAR});
+  });
+}
+
+if(typeof module!=='undefined'&&module.exports)
+  module.exports={MW_DEFAULTS,MW_LONG,MW_NEAR,MW_TIPS,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mealAdvice,
+    mwAwake,mwIsAwake,mwAwakeLen,mwMeals,mwAt,mealWindows,mealGaps,mealReminders};
