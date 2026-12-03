@@ -343,7 +343,7 @@ function renderFriends(d){
 }
 function addFriendPrompt(pre){
   sheet('<h3>Додати друга</h3><label class="field"><span>Нікнейм</span>'+
-    '<input type="text" id="fr_h" placeholder="ivan" autocapitalize="off" value="'+esc(pre||'')+'"></label>'+
+    '<input type="text" id="fr_h" placeholder="нікнейм" autocapitalize="off" value="'+esc(pre||'')+'"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="addFriend()">Надіслати запит</button>'+
     '<div id="fr_msg" class="tiny muted center" style="margin-top:10px"></div>');
 }
@@ -566,8 +566,8 @@ async function newInvite(){
   const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   sheet('<h3>Спільне тренування</h3>'+
     '<label class="field"><span>Коли</span><input type="datetime-local" id="iv_at" value="'+local+'"></label>'+
-    '<label class="field" style="margin-top:10px"><span>Де</span><input type="text" id="iv_pl" placeholder="Sky Fitness"></label>'+
-    '<label class="field" style="margin-top:10px"><span>Нотатка</span><input type="text" id="iv_nt" placeholder="Ноги, важкий день"></label>'+
+    '<label class="field" style="margin-top:10px"><span>Де</span><input type="text" id="iv_pl" placeholder="Назва залу"></label>'+
+    '<label class="field" style="margin-top:10px"><span>Нотатка</span><input type="text" id="iv_nt" placeholder="Що тренуємо"></label>'+
     '<div class="sectitle" style="margin-top:16px">Кого кличеш</div><div id="iv_g">'+
     fr.map(f=>'<div class="lrow"><button class="chk" id="g_'+esc(f.handle)+'" aria-checked="false" '+
       'onclick="var b=this;b.setAttribute(\'aria-checked\',b.getAttribute(\'aria-checked\')===\'true\'?\'false\':\'true\')">✓</button>'+

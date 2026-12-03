@@ -461,8 +461,8 @@ function checkInNote(cor){
 }
 /* The energy-availability stop, in words. */
 function stopNote(st){
-  const bound=st.known?'':' Межу пораховано від усієї ваги, бо оцінки відсотка жиру немає: з нею межа стане нижчою.';
-  if(st.code==='noroom'&&!st.known)return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
+  const bound=st.known?'':(st.assumed?' Оцінки відсотка жиру немає, тож межу пораховано з припущення худорлявої статури; зі своєю оцінкою вона стане точнішою.':' Межу пораховано від усієї ваги, бо оцінки відсотка жиру немає: з нею межа стане нижчою.');
+  if(st.code==='noroom'&&!st.known&&!st.assumed)return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
     p:'Виміряні витрати — '+st.tdee+' ккал, а межа — '+st.floor+' ккал: без оцінки відсотка жиру вона рахується від усієї ваги, ніби жиру немає зовсім. Місця для дефіциту між ними немає. Внеси оцінку відсотка жиру в налаштуваннях фази — межа стане нижчою, і сушка порахується. Поки що ціль лишається на рівні витрат.'};
   if(st.code==='noroom')return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
     p:'Виміряні витрати — '+st.tdee+' ккал, а межа в 30 ккал на кілограм безжирової маси — '+st.floor+' ккал. Місця для дефіциту між ними немає. У людини, що тренується, такі низькі витрати найчастіше означають, що в щоденнику бракує їжі. Поки це так, сушку не рахую: ціль лишається на рівні витрат.'};
@@ -751,9 +751,10 @@ function trainDaysPerWeek(){
      · a day already past is what happened: a session or none;
      · today or a later day with a session logged is a training day;
      · a later day the person marked (planDays) is what they marked;
-     · the rest are filled up to the usual number of sessions a week, on
-       the weekdays they have trained on most over the last six weeks
-       (Mon, Wed, Fri, Tue, Thu, Sat, Sun when there is no history yet).
+     · any other day still to come is a training day when its weekday is
+       one of the usual ones: the most trained weekdays over the last six
+       weeks, as many as the usual number of sessions a week (Mon, Wed, Fri,
+       Tue, Thu, Sat, Sun when there is no history yet).
    Weekday index: 0 = Monday. */
 const WD_ORDER=[0,2,4,1,3,5,6];
 const wdOf=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
@@ -775,18 +776,19 @@ function weekTrainPlan(ws){
 function weekTrainPlanRaw(ws){
   const n=trainDaysPerWeek(), t=today(), ov=planMarks(), cnt=weekdayHabit();
   const days=[];for(let i=0;i<7;i++)days.push(addDays(ws,i));
-  const on={}; let fixed=0;
+  const on={};
   days.forEach(function(d){
     if(d<t)on[d]=trainedOn(d);
     else if(trainedOn(d))on[d]=true;
     else if(Object.prototype.hasOwnProperty.call(ov,d))on[d]=!!ov[d];
     else on[d]=null;
-    if(on[d])fixed++;
   });
-  let left=Math.max(0,n-fixed);
-  days.filter(function(d){return on[d]===null})
-    .sort(function(a,b){const ia=wdOf(a),ib=wdOf(b);return (cnt[ib]-cnt[ia])||(WD_ORDER.indexOf(ia)-WD_ORDER.indexOf(ib))})
-    .forEach(function(d){on[d]=left>0;if(left>0)left--});
+  /* The usual weekdays: the n most trained, ties by WD_ORDER. A day still to
+     come is a training day when it is one of them. A session missed earlier
+     in the week is not made up by piling the rest onto the weekend: the week
+     simply has fewer training days, and the shift is spread over those. */
+  const usual=[0,1,2,3,4,5,6].sort(function(a,b){return (cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}).slice(0,n);
+  days.forEach(function(d){if(on[d]===null)on[d]=usual.indexOf(wdOf(d))>=0});
   return on;
 }
 /* How a day's plan was arrived at, for the screen: 'done' (it happened),
@@ -811,7 +813,14 @@ function clearPlanDay(d){delete planMarks()[d]}
 function dayTargets(d){
   const g=foodState().goals;
   if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
-  const plan=weekTrainPlan(weekStart(d));
+  /* Nothing to go on — no session in four weeks and no day marked — means
+     no schedule to follow: guessing training days for someone who has not
+     trained yet would move food around for nothing. */
+  const ws0=weekStart(d), from=addDays(ws0,-28), marks=planMarks();
+  const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
+    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)});
+  if(!known)return Object.assign({},g,{kind:'flat'});
+  const plan=weekTrainPlan(ws0);
   const n=Object.keys(plan).filter(function(k){return plan[k]}).length, rest=7-n;
   if(n<=0||rest<=0)return Object.assign({},g,{kind:'flat'});
 

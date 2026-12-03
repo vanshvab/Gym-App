@@ -109,7 +109,7 @@ const CYR=/[Ѐ-ӿ]/;
      business on a screen a real person opens. It lives here now and is
      injected into the page for the sweep, which still needs something on
      every screen to draw. */
-  await p.addScriptTag({path:path.join(__dirname,'demo.js')});
+  await p.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
   /* The first run comes FIRST, before anything is marked done: it is where a
      new person meets the app, English is the default, and a missing phrase
      there is the worst place to have one. The sweep used to skip it entirely

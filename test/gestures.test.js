@@ -41,7 +41,7 @@ const ok=(c,what)=>is(!!c,true,what);
   const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,140)));
   await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
   await p.waitForTimeout(800);
-  await p.addScriptTag({path:path.join(__dirname,'demo.js')});
+  await p.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
   await p.evaluate(()=>{ST.onboard={done:true,auth:true,imp:true,you:true};save();seedDemo()});
   await p.waitForTimeout(500);
 

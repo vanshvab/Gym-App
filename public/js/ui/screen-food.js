@@ -546,7 +546,7 @@ function habits(){
 /* ---------- quick add: numbers without a product ---------- */
 function quickAddSheet(){
   sheet('<h3>Калорії вручну</h3><p class="muted sm">Без пошуку продукту: просто цифри — з етикетки, з меню кафе чи на око.</p>'+
-    '<label class="field" style="margin-top:12px"><span>Назва</span><input type="text" id="qa_n" placeholder="Обід у кафе"></label>'+
+    '<label class="field" style="margin-top:12px"><span>Назва</span><input type="text" id="qa_n" placeholder="Назва"></label>'+
     '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="number" id="qa_k" inputmode="numeric"></label>'+
     '<label class="field grow"><span>Білок</span><input type="number" id="qa_p" inputmode="numeric"></label></div>'+
     '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи</span><input type="number" id="qa_c" inputmode="numeric"></label>'+
@@ -652,7 +652,7 @@ function saveNewFood(){
 }
 function codeSheet(){
   sheet('<h3>Штрихкод</h3><label class="field"><span>Введи цифри з упаковки</span>'+
-    '<input type="number" id="bc" inputmode="numeric" placeholder="7035620004735"></label>'+
+    '<input type="number" id="bc" inputmode="numeric" placeholder="13 цифр зі штрихкоду"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="lookupCode($(\'#bc\').value)">Знайти</button>');
 }
 /* Open Food Facts — відкрита база. Працює на https (GitHub Pages), не у файлі з диска. */

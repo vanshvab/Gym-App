@@ -698,6 +698,19 @@ function applyFeedback(m,sess){
     const c=setChange(row.sore,row.perf,row.pump);
     row.why=c.why;
     if(!c.d)return;
+    /* The diet has a say in adding sets (dietTraining, via trainingLimits):
+       on a hard cut — a deficit past 500 kcal, a rate past 0.75 %/week, or a
+       target on the energy floor — no sets are added at all; on any cut the
+       weekly volume of a muscle does not climb past its MAV. Taking sets
+       away is never the diet's call: that stays with measured MRV. */
+    if(c.d>0&&typeof trainingLimits==='function'){
+      const L=trainingLimits();
+      if(L&&L.addSets===false){row.why='diethold';return}
+      if(L&&L.ceiling==='mav'){
+        const lk=typeof lm==='function'?lm(k):null, vol=plannedDirect(m,w+1)[k]||0;
+        if(lk&&lk.mav&&vol>=lk.mav){row.why='dietcap';return}
+      }
+    }
     row.d=changeMuscleSets(m,d,k,w+1,c.d);
     if(c.d>0&&!row.d)row.why='cap';
   });

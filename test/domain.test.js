@@ -1554,7 +1554,8 @@ t('the energy-availability stop: no target below the per-sex floor',()=>{
   is([x.asked,x.kcal,x.stop.code,x.stop.floor,x.stop.pct],[1992,2100,'ea',2100,0.76],'the rate asked for 1992; the floor gave 2100 and says what rate is left');
   is(cut({pct:0.375}).stop,null,'a cut that stays above the floor is left alone');
   is([A.dietFloor({ffm:70,weight:84,sex:'m'}).kcal,A.dietFloor({ffm:70,weight:84,sex:'m',exKcal:300}).kcal],[2100,2050],'a measured cost of exercise replaces the allowance, it does not stack on it');
-  is(((f)=>[f.kcal,f.known])(A.dietFloor({weight:84,sex:'m'})),[2520,false],'no body-fat estimate: the whole bodyweight, the strictest bound there is');
+  is(((f)=>[f.kcal,f.known,f.assumed])(A.dietFloor({weight:84,sex:'m'})),[2142,false,true],'no body-fat estimate: a lean 15 % assumed, not fat counted as muscle');
+  is(A.dietFloor({weight:84,sex:''}).kcal,2940,'sex not stated: the whole bodyweight at the stricter per-kg, the strictest bound there is');
   is(((s)=>[s.stop.code,s.kcal,s.stop.pct])(cut({tdee:2050,pct:0.6})),['noroom',2050,0],'expenditure under the floor: no cut at all');
   is(cut({tdee:2150,pct:0.6}).stop.code,'noroom','room for under 0.1 % a week is not room');
   ok(cut({tdee:2300,pct:0.6}).kcal<=2300,'the floor never lifts a target above expenditure');
@@ -1904,7 +1905,7 @@ t('the stop fires through the whole engine, and says so',()=>{
 
   B.ST.profile.bf=[];
   const blind=B.checkIn();
-  is([blind.stop.code,blind.stop.known,blind.stop.floor,blind.kcal],['noroom',false,2520,2550],'with no estimate the bound is total bodyweight');
+  is([blind.stop.code,blind.stop.known,blind.stop.floor,blind.kcal],['ea',false,2142,2150],'with no estimate the bound is a lean 15 %, not the whole bodyweight');
   ok(blind.flags.some(f=>f.code==='noBodyFat'),'and the missing estimate is asked for');
   B.ST.food.goals.kcal=1500;B.setBodyFat(17);
   ok(B.checkIn().flags.some(f=>f.code==='goalBelowFloor'),'a target typed in by hand is held to the same floor, out loud');
@@ -2452,6 +2453,43 @@ t('the first run completes down every path, and each ends in a state that can be
   const two=started({run:'plain'}), second=two.B.startPlan({name:'Другий',days:TWO_DAYS()}).meso;
   is(two.B.ST.mesos.map(x=>[x.name,x.active,!!x.plain]),[['T',false,true],['Другий',true,false]]);
   ok(second.weeks>=A.MESO_MIN);
+});
+
+/* ---------- the week's training days, planned ahead ---------- */
+t('carb cycling plans the coming training days from habit, and the week adds up',()=>{
+  const {api:B}=boot();
+  B.ST.food.goals={kcal:2500,p:180,c:300,f:70,fib:30};
+  const ws=B.weekStart(B.today());
+  /* five weeks of Mon/Tue/Thu/Sat */
+  for(let w=1;w<=5;w++)[0,1,3,5].forEach(o=>{const d=B.addDays(ws,-7*w+o);B.ST.sessions.push({id:'s'+w+o,date:d,entries:[]})});
+  B.ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
+  const plan=B.weekTrainPlanRaw(ws), wd=d=>(new Date(d+'T00:00:00').getDay()+6)%7;
+  const on=Object.keys(plan).filter(d=>plan[d]&&d>=B.today()).map(wd);
+  ok(on.every(i=>[0,1,3,5].indexOf(i)>=0),'coming training days are the habitual weekdays: '+on);
+  let sum=0;for(let i=0;i<7;i++)sum+=B.dayTargets(B.addDays(ws,i)).kcal;
+  ok(Math.abs(sum-2500*7)<=7*4,'seven days add up to seven goals, within a gram of carbohydrate a day: '+sum);
+  const k=[0,1,2,3,4,5,6].map(i=>B.dayTargets(B.addDays(ws,i)).kcal), sw=Math.max(...k)-Math.min(...k);
+  ok(sw<=Math.round(300*0.35)*4+Math.round(300*0.35)*4,'the swing between days stays bounded: '+sw);
+});
+t('no training history and nothing marked: every day the same',()=>{
+  const {api:B}=boot();
+  B.ST.food.goals={kcal:2500,p:180,c:300,f:70,fib:30};
+  const ws=B.weekStart(B.today());
+  ok([0,1,2,3,4,5,6].every(i=>B.dayTargets(B.addDays(ws,i)).kind==='flat'),'flat without a schedule to follow');
+  const fut=[6,5,4,3,2,1,0].map(i=>B.addDays(ws,i)).find(d=>d>=B.today());
+  B.setPlanDay(fut,true);
+  ok(B.dayTargets(fut).kind==='train','a day marked by hand starts the cycling: '+B.dayTargets(fut).kind);
+});
+t('a starting estimate before any measurement, from the body, at the phase rate',()=>{
+  const {api:B}=boot();
+  B.ST.profile.sex='m';B.ST.profile.born=2000;B.ST.profile.height=181;
+  weigh(B,()=>84.3,14);
+  B.ST.food.goals={kcal:3000,p:175,c:380,f:90};
+  B.startPhase({kind:'cut',start:B.today()});
+  const g=B.ST.food.goals, est=B.ST.food.estTdee;
+  ok(est>2700&&est<3000,'Mifflin x 1.55 for 84 kg, 181 cm, 26 y: '+est);
+  ok(g.kcal<est-400&&g.kcal>est-700,'the cut sits about 0.6 %/week under it: '+g.kcal);
+  is(B.goalSource().kcal,'estimate','and says it is an estimate');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

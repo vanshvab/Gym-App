@@ -257,13 +257,24 @@ function dietNewPhase(kind,o){
    most lenient reading, and the stop is still this strict. With no body-fat
    estimate the whole bodyweight stands in for fat-free mass: not a guess but a
    bound, and the strictest one there is.                                    */
+/* Energy availability is per kilogram of FAT-FREE mass. Without a body-fat
+   estimate the whole bodyweight used to stand in for it, which counts fat as
+   muscle: for an 84 kg man that put the floor at 2520 kcal — above what an
+   ordinary 0.5 %/week cut needs — so every cut without a body-fat figure
+   quietly became a near-maintenance diet. A lean assumption takes its place
+   (15 % for a man, 22 % for a woman): on the lean side on purpose, because a
+   leaner guess means more fat-free mass and so a HIGHER floor — still the
+   cautious direction, just not an impossible one. Sex unknown keeps the
+   whole bodyweight, the strictest reading. */
+const FFM_ASSUME={m:0.85,f:0.78};
 function dietFloor(o){
-  const known=o.ffm>0, mass=known?o.ffm:o.weight, ex=o.exKcal>0?o.exKcal:0;
+  const known=o.ffm>0, assume=!known&&FFM_ASSUME[o.sex]?FFM_ASSUME[o.sex]:1;
+  const mass=known?o.ffm:o.weight*assume, ex=o.exKcal>0?o.exKcal:0;
   const S=dietSex(o.sex);
   /* With the cost of exercise measured, the floor is the availability itself
      plus that cost. Without it, the allowance stands in — see DIET.EA. */
   const perKg=ex?S.ea:S.ea+DIET.EA.allowance;
-  return{kcal:Math.round(perKg*mass+ex),perKg,ea:S.ea,known,sex:o.sex||'',
+  return{kcal:Math.round(perKg*mass+ex),perKg,ea:S.ea,known,assumed:!known&&assume<1,sex:o.sex||'',
     mass:dietFix(mass,1),ex:ex||null};
 }
 function dietTarget(o){
@@ -278,7 +289,7 @@ function dietTarget(o){
          by this model's own band that is maintenance, and it is called so. */
       const room=Math.max(0,o.tdee-fl.kcal), left=room*7/KCAL_PER_KG/o.weight*100, none=left<DIET.MAINT_BAND;
       kcal=none?dietRound10(o.tdee):Math.ceil(fl.kcal/10)*10;
-      stop={code:none?'noroom':'ea',floor:fl.kcal,asked:Math.round(asked),known:fl.known,mass:fl.mass,
+      stop={code:none?'noroom':'ea',floor:fl.kcal,asked:Math.round(asked),known:fl.known,assumed:!!fl.assumed,mass:fl.mass,
         tdee:Math.round(o.tdee),room:Math.round(room),pct:none?0:dietFix(left,2)};
     }else if(kcal<fl.kcal)kcal=Math.ceil(fl.kcal/10)*10;       // rounding to ten is not a way under the floor
   }
