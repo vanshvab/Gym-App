@@ -265,6 +265,98 @@ const stepUp=(w,step)=>w+loadStep(w,step);
    Below about 50 kg that happened on every single suggestion. So anywhere a
    cap has to hold, the rounding goes down and never up. */
 const floorLoad=(w,step)=>{const q=loadStep(w,step);return Math.floor(w/q+1e-9)*q};
+/* ---------- how fast THIS lift is allowed to climb ----------
+   The ceiling on a week's jump was five per cent for everyone and for every
+   movement. A lifter who has added 2.5 kg to a bench every week for three
+   months has demonstrated that their ceiling is somewhere else, and the
+   engine was ignoring the demonstration. [GUIDE] asked for this twice.
+
+   It follows the shape the expenditure loop already uses, because that shape
+   is what keeps a learned number from becoming a guess that moves faster
+   than the evidence: a floor on how many observations are needed before it
+   moves at all, a share of the gap taken per update rather than the whole
+   gap, and hard bounds either side.
+
+   WHAT COUNTS AS EVIDENCE. Every week-on-week step in the top set's real
+   load (load.js, so a weighted pull-up counts the lifter), paired with what
+   happened at the new load: a step that was followed by a session scoring a
+   drop is evidence the step was too big; one that was not is evidence it was
+   not. Only sessions that can be compared count — no deloads, no recovery
+   sessions, nothing where the reserve was never logged.
+
+   IT CAN GO DOWN. Someone who fails after every five per cent step has a
+   lower ceiling, and that is exactly as personal a fact as a higher one.
+   Learning only upward would be flattery with arithmetic attached.
+
+   Computed from the log rather than stored as a running number. The history
+   is small enough, it is reproducible, and a log corrected later corrects
+   the rate — a stored EWMA would carry the mistake forever. */
+const LIFT={
+  obs:6,          // week-on-week steps before the ceiling moves from the default at all
+  cap0:0.05,      // where everyone starts: RP's five per cent
+  capMin:0.025,   // and the lowest it can be driven to by repeated failure
+  capMax:0.10,    // a ceiling that keeps rising is not a ceiling
+  gain:1/6,       // the share of the gap taken per observation past the floor
+  move:0.02       // and the most it may differ from the default in either direction per lift
+};
+/* Every comparable week-on-week change of the top set for one movement.
+   [{pct, dropped}] oldest first. */
+function liftSteps(exId){
+  const ss=ST.sessions.filter(s=>{
+    const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+    if(mm&&isDeload(mm,s.week))return false;
+    return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
+  }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:0)).reverse();
+  const out=[];
+  for(let i=1;i<ss.length;i++){
+    const a=topSet(ss[i-1].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[i-1].date);
+    const b=topSet(ss[i].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[i].date);
+    if(!a||!b||!(a.L>0)||!(b.L>0))continue;
+    const pct=(b.L-a.L)/a.L;
+    if(pct<=0.001)continue;                       // only steps up say anything about a ceiling
+    /* Did the new load hold? Scored by the same rule as the week-on-week
+       performance, but read against a different question, so the bar is
+       different. The volume rule asks "did this muscle go backwards" and
+       rightly counts only a 3. This asks "was that step bigger than this
+       lifter absorbs", and a 2 — matched, but only by going to failure —
+       already answers yes: the reserve the plan asked for was spent paying
+       for the jump. Counting only 3 here made a six per cent step that cost
+       three reps look like a step that held. */
+    const dropped=perfOfSet(a,b,2,{exId,date:ss[i-1].date},{exId,date:ss[i].date})>=2;
+    out.push({pct,dropped,date:ss[i].date});
+  }
+  return out;
+}
+/* The ceiling for this movement, and how sure of it. */
+function liftCap(exId){
+  const st=liftSteps(exId), n=st.length;
+  if(n<LIFT.obs)return{cap:LIFT.cap0,n,learned:false};
+  const ok=st.filter(x=>!x.dropped).map(x=>x.pct);
+  const bad=st.filter(x=>x.dropped).map(x=>x.pct);
+  const hiOk=ok.length?Math.max.apply(null,ok):0;
+  const loBad=bad.length?Math.min.apply(null,bad):0;
+  /* Where the evidence points. Between the biggest step that held and the
+     smallest that did not, when there is both; otherwise a little past the
+     one side that exists. */
+  let want;
+  if(hiOk&&loBad)want=(hiOk+loBad)/2;
+  else if(hiOk)want=hiOk*1.1;
+  else if(loBad)want=loBad*0.8;
+  else return{cap:LIFT.cap0,n,learned:false};
+  /* The ceiling only comes DOWN on evidence of failure. Someone who has been
+     adding three per cent a week because that is what the plan asked for has
+     demonstrated nothing about their limit — and lowering the ceiling to
+     match would lock them out of ever finding it. Absence of a big step is
+     not evidence that a big step would fail. */
+  if(!bad.length)want=Math.max(want,LIFT.cap0);
+  /* A share of the gap, not the gap, and never far from the default. */
+  const gain=Math.min(1,LIFT.gain*(n-LIFT.obs+1));
+  let cap=LIFT.cap0+(want-LIFT.cap0)*gain;
+  cap=clamp(cap,LIFT.cap0-LIFT.move,LIFT.cap0+LIFT.move);
+  cap=clamp(cap,LIFT.capMin,LIFT.capMax);
+  return{cap:Math.round(cap*1000)/1000,n,learned:true,ok:ok.length,bad:bad.length};
+}
+
 const LOADWHY={
   up:'Запас був більший за ціль тижня — додай вагу, повтори ті самі',
   down:'Минулого разу запас був менший за ціль — трохи менше ваги, щоб його повернути',
@@ -282,7 +374,7 @@ function suggestLoad(exId,m,w,o){
   o=o||{};
   const p=lastPerf(exId,o.beforeId); if(!p||!p.top)return null;
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
-  const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k]});
+  const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k],cap:lcOf()});
 
   /* The arithmetic below works in LOAD and answers in the number to log, and
      on a weighted pull-up those are not the same thing. The engine's step is
@@ -296,6 +388,10 @@ function suggestLoad(exId,m,w,o){
      it is today's bodyweight that will be lifted. Rounding goes on the logged
      number, because that is what comes in plates — nobody rounds a 97.3 kg
      pull-up. */
+  /* Worked out once, up here, so that every answer this function can give
+     carries the ceiling it was judged against — including the recovery and
+     deload branches, which return before the arithmetic below. */
+  const lc=liftCap(exId); const lcOf=()=>lc;
   const day=o.date||today();
   const L0=(b.L!=null?b.L:loadOf(b,exId,p.date)) , asst=exAsst(exId);
   /* The increment this movement has actually moved in, when the log shows one.
@@ -351,7 +447,8 @@ function suggestLoad(exId,m,w,o){
   }
   const cap=b.reps+rir;                            // reps to failure at the last load
   let reps=clamp(b.reps,lo,hi);
-  const hi5=L0*1.05, lo9=L0*0.9;
+  /* The ceiling is this movement's own once the log has enough to say so. */
+  const hi5=L0*(1+lc.cap), lo9=L0*0.9;
   const raw=clamp(L0*(30+cap)/(30+reps+t),lo9,hi5);
   let nw=W(raw);
   /* The cap is five per cent of the LOAD, and it has to survive the rounding.

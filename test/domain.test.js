@@ -1578,6 +1578,56 @@ t('the five per cent cap survives the rounding, and the step comes from the log'
   is(top.w,22,'and it adds this gym\'s 2 kg, not an assumed 2.5');
 });
 
+/* ---------- the engine learns each lift's own ceiling ---------- */
+t('the weekly load ceiling is learned per movement, and only moves on evidence',()=>{
+  const {api:B}=boot();
+  const ex=id('Bench Press');
+  const S2=(w,r,rir)=>S(Math.round(w*10)/10,r,rir);
+  const run=(n,pct,repsAt,rir)=>{
+    B.ST.sessions=[]; let w=100,d='2026-01-05';
+    for(let i=0;i<n;i++){
+      B.ST.sessions.push({id:'s'+i,date:d,week:1,dayIdx:0,entries:[{exId:ex,sets:[S2(w,repsAt(i),rir)]}]});
+      w*=1+pct; d=B.addDays(d,7);
+    }
+  };
+  /* Nothing is learned from thin data: six week-on-week steps before the
+     ceiling moves from RP's five per cent at all. */
+  run(4,0.08,()=>8,2);
+  is(B.liftCap(ex).learned,false,'four steps is not evidence');
+  is(B.liftCap(ex).cap,B.LIFT.cap0,'and the default stands');
+
+  /* Someone adding eight per cent a week and holding their reps has shown
+     their ceiling is above five. It moves, bounded. */
+  run(10,0.08,()=>8,2);
+  const up=B.liftCap(ex);
+  is(up.learned,true);
+  ok(up.cap>B.LIFT.cap0&&up.cap<=B.LIFT.cap0+B.LIFT.move,'it rises, within bounds: '+up.cap);
+
+  /* And it comes down, which is the half that makes it a measurement rather
+     than flattery: steps that cost reps every time are evidence the ceiling
+     is too high. */
+  run(10,0.05,i=>(8-i*0.4|0),0);
+  const down=B.liftCap(ex);
+  ok(down.cap<B.LIFT.cap0,'it falls on repeated failure: '+down.cap);
+  ok(down.cap>=B.LIFT.capMin,'but not past the floor');
+
+  /* The case that was wrong in the first version. Someone progressing at
+     three per cent because that is what the plan asked has demonstrated
+     nothing about their limit, and lowering the ceiling to match would lock
+     them out of ever finding it. Absence of a big step is not evidence that
+     a big step would fail. */
+  run(10,0.03,()=>10,3);
+  is(B.liftCap(ex).cap,B.LIFT.cap0,'going slowly on purpose does not lower the ceiling');
+
+  /* And what counts as a failed step is a different question from what
+     counts as a failed session. The volume rule asks "did this muscle go
+     backwards" and counts only a 3; this asks "was the step bigger than the
+     lifter absorbs", and matching only by going to failure already answers
+     yes — the reserve the plan asked for was spent paying for the jump. */
+  run(10,0.06,i=>(i%2?5:8),0);
+  ok(B.liftSteps(ex).some(x=>x.dropped),'a step that costs three reps is counted as too big');
+});
+
 /* ---------- the app no longer assumes a man ---------- */
 t('the energy-availability floor is per sex, and a woman can cut at all',()=>{
   /* The number everyone quotes is 30, and the app put 30 on INTAKE — which is
