@@ -99,3 +99,31 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){
     });
   }).catch(function(){});
 });
+
+/* ---------- the page does not zoom ----------
+   The viewport meta asks for this, and the installed app honours it. Safari
+   in a tab does not: since iOS 10 it ignores maximum-scale and user-scalable
+   on purpose, so that a badly built page cannot trap anyone. A pinch there has
+   to be refused by hand, and these are the three events it arrives as.
+
+   Refusing a pinch is not the same as making text unreadable: the type is
+   sized for a phone, every field states 16px so that focus does not zoom
+   either, and the system text-size setting still applies. What goes away is
+   the accidental pinch that leaves the header off the top of the screen with
+   no way back — which is what this was reported as. */
+['gesturestart','gesturechange','gestureend'].forEach(function(n){
+  document.addEventListener(n,function(e){e.preventDefault()},{passive:false});
+});
+/* A pinch on a browser that has no gesture events at all. Two fingers down is
+   never a scroll, so refusing it costs no scrolling. */
+document.addEventListener('touchmove',function(e){
+  if(e.touches&&e.touches.length>1)e.preventDefault();
+},{passive:false});
+/* Double-tap zoom on older WebKit, which touch-action alone does not reach.
+   A second tap within 300ms on something that is not a field is swallowed. */
+var LASTTAP=0;
+document.addEventListener('touchend',function(e){
+  var t=Date.now(), el=e.target;
+  if(t-LASTTAP<300&&!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable]')))e.preventDefault();
+  LASTTAP=t;
+},{passive:false});
