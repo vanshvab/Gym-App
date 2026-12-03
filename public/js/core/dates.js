@@ -20,3 +20,28 @@ function fmtD(s){return new Date(s+'T00:00:00').toLocaleDateString(LOC(),{day:'2
 /* Rest in m:ss. Coerced first: a draft written by an older version has no
    rest on its entries, and "NaN:NaN" on the screen is worse than "0:00". */
 function fmtDur(sec){sec=Math.max(0,Math.round(+sec||0));const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+
+/* ---------- a number somebody typed ----------
+   The decimal separator on a Ukrainian or Norwegian keypad is a comma. iOS
+   shows that comma on the numeric keypad it draws for inputmode="decimal",
+   and <input type="number"> then refuses it: the element reports its value
+   as the empty string, so the digits are gone before any code can look at
+   them. One screen already tried to fix this with .replace(',','.') on the
+   way out and could never have worked — by then there was nothing to
+   replace.
+
+   So a field that takes a fraction is text, with inputmode="decimal" for the
+   keypad, and it is read through decNum(). Whole numbers keep type="number":
+   no separator, no problem.                                                */
+function decNum(v){
+  const s=String(v==null?'':v).trim().replace(/\s+/g,'').replace(',','.');
+  if(!s||!/^-?\d*\.?\d*$/.test(s))return null;
+  const n=parseFloat(s);
+  return isFinite(n)?n:null;
+}
+/* The markup, so the nine places that need it cannot drift apart. `a` is any
+   extra attributes; id and placeholder are the usual ones. */
+function decField(a){
+  return'<input type="text" inputmode="decimal" autocomplete="off" '+
+    'pattern="[0-9]*[.,]?[0-9]*" '+(a||'')+'>';
+}

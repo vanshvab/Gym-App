@@ -77,7 +77,7 @@ function meChart(){
 function bwSheet(){
   const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),bt=bwTrend(14);
   sheet('<h3>Вага тіла</h3>'+
-    '<div class="row"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
+    '<div class="row"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" placeholder="'+(bw?bw.kg:'84.0')+'" class="grow">'+
     '<button class="btn primary" onclick="logBW();closeSheet();render()">Записати</button></div>'+
     (bwp.length>1?'<div class="chartbox" style="margin-top:14px">'+
       /* The first days of a period are marked on the line: water peaks on
@@ -207,7 +207,7 @@ function landmarksCard(){
 }
 function dropLandmark(k){if(ST.profile.lm)delete ST.profile.lm[k];save();render()}
 function logBW(){
-  const v=+$('#bwin').value; if(!v){toast('Введи вагу');return}
+  const v=decNum($('#bwin').value); if(!v){toast('Введи вагу');return}
   addBW(v);render();
 }
 /* ---------- who you are ----------

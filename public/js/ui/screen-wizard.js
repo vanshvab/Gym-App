@@ -121,8 +121,8 @@ function wizGoal(){
   }
   return'<div class="row">'+
     '<label class="field grow"><span>Цільова вага, кг</span>'+
-      '<input type="number" step="0.1" inputmode="decimal" value="'+esc(SW.goalW||'')+
-      '" placeholder="'+(w?fnum(w,1):'—')+'" oninput="SW.goalW=+this.value||null"></label>'+
+      '<input type="text" inputmode="decimal" autocomplete="off" step="0.1"  value="'+esc(SW.goalW||'')+
+      '" placeholder="'+(w?fnum(w,1):'—')+'" oninput="SW.goalW=decNum(this.value)||null"></label>'+
     '<label class="field grow"><span>Тижнів</span>'+
       '<input type="number" inputmode="numeric" min="1" max="104" value="'+esc(SW.weeks||'')+
       '" placeholder="8" oninput="SW.weeks=+this.value||null"></label></div>'+
@@ -133,7 +133,7 @@ function wizGoal(){
 function wizCalc(){
   return'<div class="row">'+
     '<label class="field grow"><span>Відсоток жиру, %</span>'+
-      '<input type="number" step="0.5" min="3" max="60" inputmode="decimal" value="'+esc(SW.bf)+
+      '<input type="text" inputmode="decimal" autocomplete="off" step="0.5" min="3" max="60"  value="'+esc(SW.bf)+
       '" placeholder="—" oninput="SW.bf=this.value"></label>'+
     '<label class="field grow"><span>Прийомів їжі</span>'+
       '<select onchange="SW.meals=+this.value">'+
@@ -152,7 +152,7 @@ function wizApply(){
   setTimeout(function(){
     setDietStyle(SW.style);
     if(SW.bf!==''&&SW.bf!=null){
-      const bf=+SW.bf;
+      const bf=decNum(SW.bf);
       if(bf>=3&&bf<=60){const lean=leanMass();if(!lean||lean.pct!==bf)setBodyFat(bf)}
     }
     ST.settings.meals=clamp(Math.round(+SW.meals)||4,2,8);

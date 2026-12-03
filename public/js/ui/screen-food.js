@@ -164,7 +164,7 @@ function phaseDraw(){
     '<label class="field grow"><span>Початок</span><input type="date" id="ph_s" value="'+esc(PH.start)+'" max="'+today()+'"></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
     '<div class="sectitle">Для розрахунку</div>'+
-    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="number" id="ph_bf" step="0.5" min="3" max="60" inputmode="decimal" value="'+esc(PH.bf)+'" placeholder="—"></label>'+
+    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0.5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
     '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
     '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">Зберегти фазу</button>';
@@ -173,7 +173,7 @@ function phaseDraw(){
 function phaseSave(){
   phaseRead();
   if(PH.bf!==''&&PH.bf!=null){
-    const bf=+PH.bf, lean=leanMass();
+    const bf=decNum(PH.bf), lean=leanMass();
     if(!(bf>=3&&bf<=60)){toast('Відсоток жиру — число від 3 до 60');return}
     if(!lean||lean.pct!==bf)setBodyFat(bf);
   }

@@ -331,7 +331,7 @@ function viewLog(){
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'">'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
         '<div class="prev">'+prevCell+'</div>'+
-        '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
         (eff?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -401,8 +401,11 @@ function ssLeave(ei){
 }
 
 function setVal(ei,si,k,v){
-  const s=ST.draft.entries[ei].sets[si], n=parseFloat(v);
-  s[k]=(v===''||isNaN(n))?'':n;
+  /* The weight box is text so that a comma survives being typed; decNum
+     reads either separator. Reps stay a plain number — no separator, no
+     problem. */
+  const s=ST.draft.entries[ei].sets[si], n=k==='w'?decNum(v):parseFloat(v);
+  s[k]=(v===''||n===null||isNaN(n))?'':n;
   save();updateHeader();refreshOdd(ei);
 }
 /* ---------- strange data ----------

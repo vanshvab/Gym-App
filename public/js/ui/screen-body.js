@@ -52,14 +52,14 @@ function bodyWeight(){
   let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+
     '<div class="bhead"><div><b class="num">'+(last?String(last.kg).replace('.',LOC()==='uk-UA'?',':'.'):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
     '<span>'+(last?esc(fmtD(last.date))+(bt?' · '+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' '+esc(tr('кг за 2 тижні')):''):esc(tr('ще не записано')))+'</span></div></div>'+
-    '<div class="bwin"><input type="number" step="0.1" inputmode="decimal" id="bwin" placeholder="'+(last?last.kg:'—')+'">'+
+    '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" placeholder="'+(last?last.kg:'—')+'">'+
     '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
   if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>';
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
   return h+'</div>';
 }
 function bodyBW(){
-  const v=+String($('#bwin').value).replace(',','.');
+  const v=decNum($('#bwin').value);
   if(!(v>25&&v<350)){toast('Введи вагу');return}
   addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();
 }
@@ -96,9 +96,9 @@ function msSheet(date){
     '<p class="tiny dim" style="margin:8px 0 12px">'+esc(tr('Зранку, до їжі, стрічка щільно, але без затискання. Обидві сторони окремо.'))+'</p>'+
     '<div class="msform">'+MEASURE.map(function(m){
       const k=m[0];
-      return'<label><span>'+esc(tr(m[1]))+'</span><input type="number" step="0.1" inputmode="decimal" id="ms_'+k+'" value="'+(row[k]!=null?row[k]:'')+'" placeholder="'+(prev[k]!=null?prev[k]:'—')+'"><i>'+esc(tr('см'))+'</i></label>';
+      return'<label><span>'+esc(tr(m[1]))+'</span><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="ms_'+k+'" value="'+(row[k]!=null?row[k]:'')+'" placeholder="'+(prev[k]!=null?prev[k]:'—')+'"><i>'+esc(tr('см'))+'</i></label>';
     }).join('')+
-    '<label><span>'+esc(tr('Жир, %'))+'</span><input type="number" step="0.1" inputmode="decimal" id="ms_fat" value="'+(row.fat!=null?row.fat:'')+'" placeholder="'+(prev.fat!=null?prev.fat:'—')+'"><i>%</i></label></div>'+
+    '<label><span>'+esc(tr('Жир, %'))+'</span><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="ms_fat" value="'+(row.fat!=null?row.fat:'')+'" placeholder="'+(prev.fat!=null?prev.fat:'—')+'"><i>%</i></label></div>'+
     '<div class="sectitle" style="margin-top:18px">'+esc(tr('Фото'))+'</div>'+bpSlots(d)+
     '<button class="btn block primary" style="margin-top:16px" onclick="msSave()">'+esc(tr('Зберегти'))+'</button>';
   sheet(h);hydratePhotos();
@@ -107,7 +107,7 @@ function msSave(){
   const d=$('#ms_d').value||today(), rec={date:d}; let n=0;
   MEASURE_KEYS.concat(['fat']).forEach(function(k){
     const el=$('#ms_'+k); if(!el||el.value==='')return;
-    const v=+String(el.value).replace(',','.'); if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}
+    const v=decNum(el.value); if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}
   });
   const hasPh=bpList().some(x=>x.date===d);
   if(!n&&!hasPh){toast('Введи хоча б один замір');return}

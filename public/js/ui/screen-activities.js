@@ -13,13 +13,13 @@ function actSheet(type){
       '<button class="pill '+(ACTTYPE===k?'acc':'')+'" onclick="actSheet(\''+k+'\')">'+ACT[k].n+'</button>').join('')+'</div>'+
     '<label class="field"><span>Дата</span><input type="date" id="a_d" value="'+today()+'" max="'+today()+'"></label>'+
     f.map(k=>'<label class="field" style="margin-top:10px"><span>'+FIELD[k][0]+', '+FIELD[k][1]+'</span>'+
-      '<input type="number" inputmode="decimal" id="a_'+k+'" step="'+(k==='dist'?'0.01':'1')+'"></label>').join('')+
+      '<input type="text" inputmode="decimal" autocomplete="off"  id="a_'+k+'" step="'+(k==='dist'?'0.01':'1')+'"></label>').join('')+
     '<label class="field" style="margin-top:10px"><span>Нотатка</span><input type="text" id="a_note" placeholder="Myrkdalen, свіжий сніг"></label>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveAct()">Зберегти</button>');
 }
 function saveAct(){
   const a={type:ACTTYPE,date:$('#a_d').value||today(),note:($('#a_note').value||'').trim()};
-  ACT[ACTTYPE].f.forEach(k=>{const el=$('#a_'+k);if(el&&el.value!=='')a[k]=parseFloat(el.value)});
+  ACT[ACTTYPE].f.forEach(k=>{const el=$('#a_'+k);if(!el||el.value==='')return;const v=decNum(el.value);if(v!==null)a[k]=v});
   if(!a.dur){toast('Вкажи тривалість');return}
   addAct(a); closeSheet(); toast('Активність записана'); render();
 }
