@@ -14,13 +14,16 @@ function viewProg(){
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
-  const wk=weekStart(today()),v=weeklyVol(wk),vi=weeklyInd(wk);
+  const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
   const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
   /* The same numbers as the bars under it, as a picture: what this week has
      actually been spent on, readable without going down the list. */
-  h+='<div class="sectitle">Обʼєм цього тижня</div>'+
-     '<div class="card"><div style="width:72%;margin:0 auto 6px">'+bodyMap(bodyForWeek(v,vi),{sex:SEX()})+'</div>'+
-     volLegend(ks)+'<div class="vgrid">'+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div></div>';
+  const wl=VWK?fmtD(wk)+' – '+fmtD(addDays(wk,6)):tr('Цей тиждень');
+  const head='<div class="vcweek"><button class="iconbtn sm" aria-label="Попередній тиждень" onclick="vcWeek(1)">'+icon('back',16)+'</button>'+
+    '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" onclick="vcWeek(-1)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
+  h+='<div class="sectitle">Обʼєм за тиждень</div>'+
+     '<div class="card">'+volChart(v,vi,ks,{head})+
+     '<div class="vcbody">'+bodyMap(bodyForWeek(v,vi),{sex:SEX()})+'</div></div>';
 
   h+='<div class="sectitle">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+
