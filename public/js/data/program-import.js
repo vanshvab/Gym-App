@@ -128,6 +128,9 @@ async function readImageSmart(file,onProgress){
       const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file);
     });
     const r=await api('import/vision',{method:'POST',body:{image:b64}});
+    if(r&&r.off&&r.reason==='limit'&&typeof toast==='function')
+      toast('Ліміт помічника на сьогодні вичерпано',
+        {kind:'info',sub:'Читаю на телефоні — трохи гірше, але працює'});
     if(r&&r.text){
       const alt=parseProgramText(r.text);
       const count=function(p){let n=0;(p&&p.days||[]).forEach(function(d){n+=(d.items||[]).length});return n};

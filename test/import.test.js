@@ -575,13 +575,20 @@ t('coverage shows the stretches and the gaps between sources',()=>{
 });
 
 /* ---------- the assistant's seam ---------- */
-t('the AI seam is off, and when it is on only column names and bare numbers would leave',async()=>{
+t('only column names and bare numbers ever leave, and off is still a normal answer',async()=>{
   const A=boot(); SENT=[]; REPLY={cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name',kg:'Not A Column',bogus:'Date'},app:'Some App',why:'бо так'};
   const cols=['Date','Time','Food Name','Calories (kcal)','Notes'];
   const rows=[['2026-03-15','10:00 AM','Banana, Fresh','88',''],['2026-03-15','8:24 PM','Grandma\'s soup','310','felt sick today'],
               ['1 Dec 2026, 18:30','20:15','4korn','342','x'],['2026-03-16','','secret fourth row','1','']];
-  is(await A.aiSuggestMapping(cols,rows),null,'shipped off: null, and the mapper stands alone — ');
+  /* The seam ships ON now — it was switched on together with the spending
+     ceilings, in one commit. What this test guards is unchanged and is the
+     part that matters: what leaves the device, and that a Worker with
+     nothing configured still leaves the app whole. */
+  is(A.AI_IMPORT.on,true,'on, with ceilings above it in worker/index.js');
+  A.AI_IMPORT.on=false;
+  is(await A.aiSuggestMapping(cols,rows),null,'switched off: null, and the mapper stands alone — ');
   is(SENT.length,0,'nothing was sent anywhere: ');
+  A.AI_IMPORT.on=true;
   const p=A.aiImportPayload(cols,rows);
   is(p.columns,cols);
   is(p.samples.length,3,'three rows at most: ');
@@ -589,13 +596,16 @@ t('the AI seam is off, and when it is on only column names and bare numbers woul
   is(p.samples[1],['2026-03-15','8:24 PM','‹text 14›','310','‹text 15›'],'a food name and a note are replaced by their length: ');
   is(p.samples[2],['1 Dec 2026, 18:30','20:15','‹text 5›','342','‹text 1›'],'even one that begins with a digit: ');
   ok(JSON.stringify(p).indexOf('Banana')<0&&JSON.stringify(p).indexOf('soup')<0&&JSON.stringify(p).indexOf('sick')<0);
-  /* switched on, the reply is somebody else's text: only what fits is kept */
-  A.AI_IMPORT.on=true;
+  /* the reply is somebody else's text: only what fits is kept */
   const s=await A.aiSuggestMapping(cols,rows);
   is(SENT.length,1); is(SENT[0].path,'import/suggest'); is(SENT[0].body,p,'exactly the redacted payload is what goes: ');
   is(s,{cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name'},app:'Some App',why:'бо так'},'unknown fields and columns that are not in the file are dropped: ');
-  REPLY={off:true}; is(await A.aiSuggestMapping(cols,rows),null,'a Worker with no key answers off: ');
-  A.AI_IMPORT.on=false;
+  REPLY={off:true,reason:'unset'};
+  is(await A.aiSuggestMapping(cols,rows),null,'a Worker with no key answers off: ');
+  /* and a ceiling reached is the same answer to the caller: the mapper
+     carries on by itself, which is the whole point of the fallback */
+  REPLY={off:true,reason:'limit',limit:'userDay'};
+  is(await A.aiSuggestMapping(cols,rows),null,'a ceiling reached is also just null: ');
 });
 
 Promise.all(LATER).then(()=>{

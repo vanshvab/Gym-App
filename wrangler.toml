@@ -22,6 +22,36 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 # RESEND_API_KEY is a secret, never a var:
 #   npx wrangler secret put RESEND_API_KEY
 
+# ---- the AI layer ----------------------------------------------------------
+# Order of providers. First one that has both its key and its model set gets
+# the question; the next takes over on 429, 5xx or a timeout. Swapping them is
+# a deploy, not an edit. A provider with no key is skipped, which is how the
+# whole layer stays optional.
+AI_PROVIDERS   = "claude,deepseek"
+# Both models live here rather than only in the dashboard: `wrangler deploy`
+# replaces the Worker's variables with this file's, so a model set only in the
+# dashboard disappears on the next deploy - and a provider whose model is
+# missing is skipped, which would have quietly demoted Claude to nothing.
+AI_IMPORT_MODEL = "claude-haiku-5-5"
+DEEPSEEK_MODEL = "deepseek-flash"
+
+# Ceilings. Three of them, because they fail differently: a stolen session
+# cannot run up a bill overnight (day), nor slowly over weeks (month), and a
+# loop in our own code cannot either (the dollar budget for the whole app).
+# AI_DAY_USD at 0.50 is roughly 1,250 mapper calls a day on Haiku 5.5 - about
+# sixty times what fifty people actually use, and still a ceiling a runaway
+# hits within minutes.
+AI_USER_DAY    = "20"
+AI_USER_MONTH  = "150"
+AI_DAY_USD     = "0.50"
+AI_MAX_TOKENS  = "600"
+AI_IN_CHARS    = "8000"
+AI_IMG_CACHE_D = "30"
+
+# DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
+#   npx wrangler secret put DEEPSEEK_API_KEY
+
+
 # Workers AI. A binding, not a key: nothing to put in `wrangler secret`, and
 # it is what lets a screenshot be read by a vision model when the OCR on the
 # phone comes back thin. The app works without it — the binding simply is not

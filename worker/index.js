@@ -198,6 +198,198 @@ async function areFriends(env, a, b) {
   return !!r;
 }
 
+/* ---------- the AI layer: who answers, and what it is allowed to cost ----------
+
+   Two providers behind one shape. The domain never learns which answered:
+   aiAsk() takes a prompt and returns text, or null, and a caller that cared
+   would be a caller that breaks the day the order in AI_PROVIDERS changes.
+
+   ORDER is a variable, not code. AI_PROVIDERS = "claude,deepseek" means
+   Claude first; swapping them needs a deploy, not an edit. A provider with
+   no key is skipped silently — that is how the whole layer stays optional
+   and how the app keeps working with nothing configured at all.
+
+   WHAT COUNTS AS "TRY THE NEXT ONE": no key, 429, any 5xx, a timeout, or a
+   reply that is not JSON. A 400 does NOT: a request this provider refused as
+   malformed will be refused by the next one too, and retrying it only spends
+   money twice to get the same answer.
+
+   MONEY. Three independent ceilings, because they fail differently:
+     per user per day    a stolen session cannot run up a bill overnight
+     per user per month  nor slowly over weeks
+     the whole app, in dollars a day   a loop in our own code cannot either
+   Each is a variable. When any is hit the answer is {off:true,reason:'limit'}
+   and the app falls back to the reader that runs on the phone — the same
+   thing that happens when nothing is configured, which is why that path is
+   already tested.
+
+   KEYS never leave this file: not to the client, not into a log line, not
+   into an error message. The upstreams are fixed constants here; nothing in
+   a request chooses where it goes (SECURITY.md: a proxy, never a relay). */
+
+const AI_UP = {
+  claude:   { url: 'https://api.anthropic.com/v1/messages', key: 'AI_IMPORT_KEY',    model: 'AI_IMPORT_MODEL' },
+  deepseek: { url: 'https://api.deepseek.com/chat/completions', key: 'DEEPSEEK_API_KEY', model: 'DEEPSEEK_MODEL' },
+};
+/* Prices per 1M tokens, only to keep a running total against the day's
+   budget. They are not billing: a number here that drifts from the real
+   price makes the ceiling a little early or a little late, never wrong in a
+   way that charges anyone. Claude Haiku 5.5 is the under-100k tier, which is
+   the only tier our prompts can reach. */
+const AI_PRICE = {
+  'claude-haiku-5-5':  { in: 0.10, out: 0.50 },
+  'claude-sonnet-5-5': { in: 2.00, out: 10.00 },
+  'deepseek-flash':    { in: 0.30, out: 1.20 },
+  'deepseek-v4-pro':   { in: 1.32, out: 3.96 },
+};
+const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assumed dear */
+const AI_TIMEOUT = 20000;
+
+const aiNum = (v, d) => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; };
+function aiLimits(env) {
+  return {
+    userDay:   aiNum(env.AI_USER_DAY, 20),
+    userMonth: aiNum(env.AI_USER_MONTH, 150),
+    dayUsd:    aiNum(env.AI_DAY_USD, 0.50),
+    maxTokens: Math.round(aiNum(env.AI_MAX_TOKENS, 600)),
+    inChars:   Math.round(aiNum(env.AI_IN_CHARS, 8000)),
+    imgDays:   Math.round(aiNum(env.AI_IMG_CACHE_D, 30)),
+  };
+}
+function aiProviders(env) {
+  return String(env.AI_PROVIDERS || 'claude,deepseek').split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(p => AI_UP[p] && env[AI_UP[p].key] && env[AI_UP[p].model]);
+}
+function aiCost(model, tin, tout) {
+  const p = AI_PRICE[model] || AI_PRICE_FALLBACK;
+  return (tin / 1e6) * p.in + (tout / 1e6) * p.out;
+}
+
+/* The ledger. Columns beyond the original four are added on first use, so a
+   database made before this existed needs no migration run by hand. */
+let aiReady = false;
+async function aiTables(env) {
+  if (aiReady) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_calls (
+      id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ai_calls_at ON ai_calls(created_at)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_cache (
+      hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+  ]);
+  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL'])
+    await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
+  aiReady = true;
+}
+/* Is there room for another call? Checked before spending, never after. */
+async function aiRoom(env, me) {
+  const L = aiLimits(env), t = now();
+  const day = t - 24 * 3600 * 1000, month = t - 30 * 24 * 3600 * 1000;
+  const mine = await env.DB.prepare(
+    'SELECT SUM(created_at > ?2) AS d, COUNT(*) AS m FROM ai_calls WHERE user_id = ?1 AND created_at > ?3'
+  ).bind(me.id, day, month).first();
+  if (mine && (mine.d || 0) >= L.userDay) return 'userDay';
+  if (mine && (mine.m || 0) >= L.userMonth) return 'userMonth';
+  const spent = await env.DB.prepare(
+    'SELECT COALESCE(SUM(usd),0) AS usd FROM ai_calls WHERE created_at > ?1'
+  ).bind(day).first();
+  if (spent && (spent.usd || 0) >= L.dayUsd) return 'budget';
+  return null;
+}
+async function aiLog(env, me, kind, r) {
+  await env.DB.prepare(
+    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)'
+  ).bind(uid(), me.id, kind, now(), r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0).run();
+}
+
+/* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
+   the next provider should be tried instead. */
+async function aiCall(env, name, prompt, maxTokens) {
+  const up = AI_UP[name], model = env[up.model];
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT);
+  try {
+    const claude = name === 'claude';
+    const res = await fetch(up.url, {
+      method: 'POST',
+      signal: ctl.signal,
+      headers: claude
+        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
+        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
+      body: JSON.stringify(claude
+        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }
+        : { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+    });
+    /* 429 and 5xx are this provider having a bad day; 4xx is our request,
+       and the next provider would refuse it the same way. */
+    if (res.status === 429 || res.status >= 500) throw { retry: true };
+    if (!res.ok) throw { retry: false };
+    const d = await res.json();
+    const text = claude
+      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
+      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    const u = d.usage || {};
+    return {
+      text: String(text || ''),
+      tin: u.input_tokens || u.prompt_tokens || 0,
+      tout: u.output_tokens || u.completion_tokens || 0,
+      model, provider: name,
+    };
+  } catch (e) {
+    if (e && e.retry === false) throw e;
+    throw { retry: true };          /* abort, network, bad JSON: try the next */
+  } finally { clearTimeout(timer); }
+}
+
+/* The only way anything in this Worker asks a model a question.
+   Returns {text,...} on success, or {off:true,reason} — never a key, never
+   an upstream's own error text. */
+async function aiAsk(env, me, kind, prompt, opt) {
+  opt = opt || {};
+  const L = aiLimits(env);
+  const order = aiProviders(env);
+  if (!order.length) return { off: true, reason: 'unset' };
+  await aiTables(env);
+
+  /* The same picture, asked twice, is one answer. Checked before the
+     ceilings: a cached reply costs nothing, so it must not be refused for
+     being over a budget it does not touch. */
+  if (opt.hash) {
+    const hit = await env.DB.prepare(
+      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
+    ).bind(opt.hash, now() - L.imgDays * 24 * 3600 * 1000).first();
+    if (hit && hit.text) return { text: hit.text, cached: true };
+  }
+
+  const no = await aiRoom(env, me);
+  if (no) return { off: true, reason: 'limit', limit: no };
+
+  const body = String(prompt || '').slice(0, L.inChars);
+  for (const name of order) {
+    try {
+      const r = await aiCall(env, name, body, opt.maxTokens || L.maxTokens);
+      r.usd = aiCost(r.model, r.tin, r.tout);
+      await aiLog(env, me, kind, r);
+      if (opt.hash && r.text) await env.DB.prepare(
+        'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+      ).bind(opt.hash, kind, r.text, now()).run();
+      return r;
+    } catch (e) {
+      if (e && e.retry === false) return { off: true, reason: 'refused' };
+      /* try the next provider */
+    }
+  }
+  return { off: true, reason: 'down' };
+}
+/* SHA-256 of whatever is being asked about, for the cache key. */
+async function aiHash(s) {
+  const b = new TextEncoder().encode(String(s));
+  const d = await crypto.subtle.digest('SHA-256', b);
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
 /* ---------- router ---------- */
 /* ---------- the import assistant ----------
    One question for one model: "which column of this file is which?" Off until
@@ -213,16 +405,14 @@ async function areFriends(env, a, b) {
 
    The upstream is fixed in this file. Nothing in the request chooses where it
    goes (SECURITY.md: a proxy, never a relay). */
-const AI_UPSTREAM = 'https://api.anthropic.com/v1/messages';
 const AI_CELL = /^(?:[\d\s.,:\/\-+%TZ]*(?:[ap]m)?|\d{1,2} [a-z]{3,9} \d{4}(?:, \d{1,2}:\d{2})?|‹text \d{1,6}›)$/i;
 const AI_FIELDS = ['date','time','kg','fat','kcal','p','c','f','name','meal','g','qty',
   'ex','w','reps','title','rpe','type','note','ss','end',
   'neck','shoulder','chest','bicepL','bicepR','forearmL','forearmR','abdomen','waist','hips',
   'thighL','thighR','calfL','calfR'];
-const AI_PER_HOUR = 30;
 
 async function importSuggest(env, me, body) {
-  if (!env.AI_IMPORT_KEY || !env.AI_IMPORT_MODEL) return json({ off: true });
+  if (!aiProviders(env).length) return json({ off: true, reason: 'unset' });
   const cols = Array.isArray(body.columns) ? body.columns : null;
   const rows = Array.isArray(body.samples) ? body.samples : [];
   const okCol = c => typeof c === 'string' && c.length <= 60;
@@ -231,40 +421,27 @@ async function importSuggest(env, me, body) {
       !rows.every(r => Array.isArray(r) && r.length <= 80 && r.every(okCell)))
     return bad('Запит не схожий на перелік стовпців');
 
-  /* a stolen session must not be able to burn the key's budget */
-  const recent = await env.DB.prepare(
-    'SELECT COUNT(*) AS n FROM ai_calls WHERE user_id = ?1 AND created_at > ?2'
-  ).bind(me.id, now() - 3600 * 1000).first();
-  if (recent && recent.n >= AI_PER_HOUR) return bad('Забагато запитів до помічника. Спробуй за годину', 429);
-  await env.DB.prepare('INSERT INTO ai_calls (id, user_id, kind, created_at) VALUES (?1,?2,?3,?4)')
-    .bind(uid(), me.id, 'import', now()).run();
-
   const prompt =
     'A CSV export from a fitness or nutrition app. Decide which column holds which field.\n' +
     'Fields: ' + AI_FIELDS.join(', ') + '.\n' +
     'date = day or start of a workout; kg = body weight; fat = body fat percent; kcal, p, c, f = energy and macros eaten; ' +
     'name = food name; meal = meal name; g = amount eaten in grams; qty = serving multiplier; ex = exercise name; ' +
     'w = load lifted; reps; title = workout name; the rest are tape measurements in cm.\n' +
-    'Cells shown as ‹text N› are text that was withheld. Map only columns you are confident about.\n' +
+    'Cells shown as \u2039text N\u203a are text that was withheld. Map only columns you are confident about.\n' +
     'Columns: ' + JSON.stringify(cols) + '\nSample rows: ' + JSON.stringify(rows) + '\n' +
     'Answer with JSON only: {"app": the app this export is from or null, "cols": {field: exact column name}, ' +
     '"why": one or two sentences in Ukrainian for the person who will confirm the mapping}';
-  let text = '';
-  try {
-    const res = await fetch(AI_UPSTREAM, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.AI_IMPORT_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: env.AI_IMPORT_MODEL, max_tokens: 600, messages: [{ role: 'user', content: prompt }] }),
-    });
-    if (!res.ok) return json({ off: true });
-    const data = await res.json();
-    text = ((data.content || []).find(x => x.type === 'text') || {}).text || '';
-  } catch (e) { return json({ off: true }); }
+
+  /* The same export, mapped twice, is one answer: the header of a file does
+     not change between two attempts at importing it. */
+  const r = await aiAsk(env, me, 'import', prompt,
+    { hash: await aiHash('import:' + JSON.stringify(cols) + JSON.stringify(rows)) });
+  if (r.off) return json(r);
 
   /* the reply is somebody else's text: only what fits the shape goes back */
   let out = null;
-  try { out = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {}
-  if (!out || typeof out.cols !== 'object' || !out.cols) return json({ off: true });
+  try { out = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1)); } catch (e) {}
+  if (!out || typeof out.cols !== 'object' || !out.cols) return json({ off: true, reason: 'shape' });
   const clean = {};
   for (const k of Object.keys(out.cols))
     if (AI_FIELDS.includes(k) && cols.includes(out.cols[k])) clean[k] = out.cols[k];
@@ -616,8 +793,30 @@ async function api(req, env, url, ctx) {
      same program reader as everything else — a model that invents an
      exercise gets no more trust than a person who typed one. */
   if (p === 'import/vision' && method === 'POST') {
-    if (!env.AI) return json({ off: true });
+    if (!env.AI) return json({ off: true, reason: 'unset' });
+    await aiTables(env);
+    /* The same picture, imported twice, is read once. Checked before the
+       ceilings: a cached answer spends nothing, so refusing it for being
+       over a budget it does not touch would be wrong. */
+    const hash = await aiHash('vision:' + String(body.image || '').slice(0, 200000));
+    const L = aiLimits(env);
+    const hit = await env.DB.prepare(
+      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
+    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
+    if (hit && hit.text) return json({ text: hit.text, cached: true });
+
+    const no = await aiRoom(env, me);
+    if (no) return json({ off: true, reason: 'limit', limit: no });
+
     const text = await aiReadProgramImage(env, body.image);
+    /* Workers AI is billed in neurons against the account's own allowance
+       rather than per token, so there is no dollar figure to add to the
+       day's total — but the call still counts against the per-user
+       ceilings, which is what stops a loop here. */
+    await aiLog(env, me, 'vision', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
+    if (text) await env.DB.prepare(
+      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+    ).bind(hash, 'vision', text, now()).run();
     return json({ text: text || '' });
   }
 

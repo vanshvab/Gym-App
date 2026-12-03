@@ -123,13 +123,36 @@ CREATE INDEX IF NOT EXISTS idx_guests_user ON invite_guests(user_id, status);
 
 -- One row per call a signed-in user makes to a route that spends a paid key.
 -- Counted per hour to cap what one session can burn (SECURITY.md).
+-- One row per question put to a model. It is the ledger the ceilings are
+-- counted from, so it carries what a ceiling needs: who asked, when, which
+-- provider and model answered, how many tokens each way, and what that is
+-- worth in dollars. The Worker adds the later columns to an older database
+-- on first use (aiTables in worker/index.js), so no migration is run by hand.
 CREATE TABLE IF NOT EXISTS ai_calls (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
   kind TEXT NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  provider TEXT,
+  model TEXT,
+  tok_in INTEGER,
+  tok_out INTEGER,
+  usd REAL
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
+-- the whole app's spending for a day is a scan over time alone
+CREATE INDEX IF NOT EXISTS idx_ai_calls_at ON ai_calls(created_at);
+
+-- The same question, asked twice, is answered once: a screenshot re-imported
+-- or a file header mapped again costs nothing the second time. Keyed by the
+-- SHA-256 of what was asked about, and read before any ceiling is checked,
+-- because a cached answer spends nothing.
+CREATE TABLE IF NOT EXISTS ai_cache (
+  hash TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 
 -- The account's own data: one snapshot of the app's state per account, so a
 -- second device starts where the first one is. The Worker also creates these

@@ -61,6 +61,23 @@ npx wrangler secret put CF_BROWSER_TOKEN
 
 ```
 npx wrangler secret put RESEND_API_KEY
+
+# --- помічник імпорту (необовʼязково) ---------------------------------------
+# Без цих ключів маршрути відповідають {off:true}, а застосунок працює на
+# розпізнавачі, що живе на телефоні. Ключі в клієнт не потрапляють ніколи.
+npx wrangler secret put AI_IMPORT_KEY        # Claude
+npx wrangler secret put DEEPSEEK_API_KEY     # запасний
+
+# Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
+#   AI_PROVIDERS="claude,deepseek"  AI_IMPORT_MODEL="claude-haiku-5-5"
+#   DEEPSEEK_MODEL="deepseek-flash"
+#   AI_USER_DAY="20"  AI_USER_MONTH="150"  AI_DAY_USD="0.50"
+#
+# Перевірити, що й скільки коштувало:
+#   npx wrangler d1 execute overhuman --remote --command \
+#     "SELECT provider, model, COUNT(*) n, ROUND(SUM(usd),4) usd FROM ai_calls \
+#      WHERE created_at > strftime('%s','now','-1 day')*1000 GROUP BY 1,2"
+
 ```
 
 Ключ для цього проєкту вже створений у Resend під назвою `OVERHUMAN`

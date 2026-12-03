@@ -4,15 +4,15 @@
    which?" The answer only pre-fills the mapper; the person still confirms
    every field, exactly as with a mapping guessed from the column names.
 
-   SHIPPED OFF. AI_IMPORT.on is false and the Worker holds no key, so
-   aiSuggestMapping() resolves to null and the mapper asks its questions on
-   its own. The app loses no function without this file, only a pre-filled
-   form (SECURITY.md: the app works without the AI layer).
+   ON, and still optional. With no key on the Worker the route answers
+   {off:true} and aiSuggestMapping() resolves to null, so the mapper asks its
+   questions on its own exactly as before. The app loses no function without
+   this file, only a pre-filled form (SECURITY.md: the app works without the
+   AI layer).
 
-   To switch it on later — configuration, not a rewrite:
-     1. wrangler secret put AI_IMPORT_KEY      (the key never reaches a browser)
-     2. set AI_IMPORT_MODEL in wrangler.toml [vars]
-     3. AI_IMPORT.on = true below
+   It was switched on together with the spending ceilings, in one commit, and
+   not before: a paid call with no ceiling above it is the shape every runaway
+   bill has. See the AI layer in worker/index.js.
 
    WHAT MAY LEAVE THE DEVICE, and nothing else:
      - the column names;
@@ -25,7 +25,7 @@
    same pattern again and refuses the request if one does not fit, so a
    mistake here cannot quietly become a leak there.
 */
-const AI_IMPORT={on:false,path:'import/suggest',rows:3,cols:80,head:60,cell:24};
+const AI_IMPORT={on:true,path:'import/suggest',rows:3,cols:80,head:60,cell:24};
 /* A number, a date, a time — with the punctuation those are written in. */
 const AI_CELL=/^(?:[\d\s.,:\/\-+%TZ]*(?:[ap]m)?|\d{1,2} [a-z]{3,9} \d{4}(?:, \d{1,2}:\d{2})?)$/i;
 function aiRedactCell(v){
@@ -46,6 +46,14 @@ async function aiSuggestMapping(columns,sampleRows){
   try{
     const sent=aiImportPayload(columns,sampleRows);
     const r=await api(AI_IMPORT.path,{method:'POST',body:sent});
+    /* A ceiling was reached. Said once, plainly, because silence here looks
+       like a broken feature: the person pressed a thing and nothing happened.
+       The mapper carries on by itself either way. */
+    if(r&&r.off&&r.reason==='limit'){
+      if(typeof toast==='function')toast('Ліміт помічника на сьогодні вичерпано',
+        {kind:'info',sub:'Стовпці доведеться вибрати вручну — усе інше працює як завжди'});
+      return null;
+    }
     if(!r||r.off||!r.cols||typeof r.cols!=='object')return null;
     const known={}; IMPORT_FIELDS.forEach(f=>known[f[0]]=1); MEASURE_KEYS.forEach(k=>known[k]=1);
     const cols={};
