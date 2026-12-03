@@ -49,6 +49,7 @@ function render(){
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
+  try{afterRenderEx()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob?'none':'';

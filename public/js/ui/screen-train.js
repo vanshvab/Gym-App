@@ -219,7 +219,7 @@ function viewLog(){
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
     h+='<div class="spread"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+
-       '<b style="font-size:16px">'+esc(exName(en.exId))+'</b></button>'+
+       '<b style="font-size:16px">'+esc(exTitle(en.exId))+'</b></button>'+
        '<button class="iconbtn" onclick="exMenu('+ei+')">⋯</button></div>';
     h+='<div class="row wrap tiny" style="margin-top:8px">'+
        (en.rec?'<span class="pill warn">Відновлювальна</span>':'')+
@@ -272,7 +272,7 @@ function ssSheet(ei){
   if(gs.length){
     h+='<div class="sectitle" style="margin-top:14px">Додати в наявну групу</div>';
     gs.forEach(g=>{
-      const names=a.filter(x=>x.ss===g).map(x=>exName(x.exId)).join(' + ');
+      const names=a.filter(x=>x.ss===g).map(x=>exTitle(x.exId)).join(' + ');
       h+='<div class="lrow"><button class="grow" style="text-align:left" onclick="ssJoin('+ei+',\''+g+'\')">'+
         '<span class="nm sm">Група '+ssLetter(g)+'</span><div class="tiny dim">'+esc(names)+'</div></button></div>';
     });
@@ -281,7 +281,7 @@ function ssSheet(ei){
   if(others.length){
     h+='<div class="sectitle" style="margin-top:14px">Обʼєднати з вправою</div>'+
       others.map(o=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="ssPair('+ei+','+o.i+')">'+
-      '<span class="nm sm">'+esc(exName(o.x.exId))+'</span></button></div>').join('');
+      '<span class="nm sm">'+esc(exTitle(o.x.exId))+'</span></button></div>').join('');
   }
   if(en.ss)h+='<button class="btn block ghost danger" style="margin-top:14px" onclick="ssLeave('+ei+')">Прибрати з суперсету</button>';
   else if(!gs.length&&!others.length)h+='<p class="muted sm" style="margin-top:12px">Додай ще одну вправу, щоб було що обʼєднувати.</p>';
@@ -342,7 +342,7 @@ function oddSheet(ei,si){
   if(!v){closeSheet();return}
   const fix=v.flags.map(f=>f.fix).filter(Boolean)[0];
   let h='<h3>Перевір цей сет</h3>'+
-    '<p class="sm"><b>'+esc(exName(en.exId))+'</b> · <span class="num">'+s.w+' кг × '+s.reps+'</span></p>'+
+    '<p class="sm"><b>'+esc(exTitle(en.exId))+'</b> · <span class="num">'+s.w+' кг × '+s.reps+'</span></p>'+
     v.flags.map(f=>'<div class="odd solo">'+ODDICON+'<span>'+esc(f.msg)+'</span></div>').join('')+
     '<p class="tiny muted" style="margin:12px 0 0">'+(v.thin?'Історії цієї вправи ще мало — перевіряю лише грубі межі.':'Межі взято з твоєї історії цієї вправи.')+
     ' Якщо число справжнє — лишай: сет збережеться як є.</p>';
@@ -411,7 +411,7 @@ function addEntry(id){
 }
 function exMenu(ei){
   const en=ST.draft.entries[ei];
-  sheet('<h3>'+esc(exName(en.exId))+'</h3>'+
+  sheet('<h3>'+esc(exTitle(en.exId))+'</h3>'+
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="moveEntry('+ei+',-1)">Вгору</button></div>'+
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="moveEntry('+ei+',1)">Вниз</button></div>'+
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="closeSheet();pickExercise(function(id){swapEntry('+ei+',id)})">Замінити вправу</button></div>'+

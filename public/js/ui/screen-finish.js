@@ -47,7 +47,7 @@ function viewFinish(){
     h+='<div class="sectitle">Варто перевірити</div><div class="card">'+
       odd.map(o=>{const s=d.entries[o.ei].sets[o.si];
         return'<div class="lrow"><button class="grow" style="text-align:left" onclick="oddFromFinish('+o.ei+','+o.si+')">'+
-          '<span class="nm sm">'+esc(exName(o.exId))+' · <span class="num">'+s.w+' кг × '+s.reps+'</span></span>'+
+          '<span class="nm sm">'+esc(exTitle(o.exId))+' · <span class="num">'+s.w+' кг × '+s.reps+'</span></span>'+
           '<div class="odd solo" style="margin-top:6px">'+ODDICON+'<span>'+esc(o.v.flags[0].msg)+'</span></div></button>'+
           '<button class="oddok" onclick="oddKeep('+o.ei+','+o.si+')">Все вірно</button></div>'}).join('')+
       '<p class="tiny muted" style="margin:10px 0 0">Зберегти можна й так: дивне число може бути правдою.</p></div>';

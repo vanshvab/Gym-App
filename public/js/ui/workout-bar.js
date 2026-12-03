@@ -57,7 +57,7 @@ function renderWorkoutBar(){
   el.innerHTML=tr(
     '<button class="wkmain" onclick="openLog()" aria-label="Повернутись до тренування">'+
       '<span class="wkdot" aria-hidden="true"></span>'+
-      '<span class="wktxt"><b>'+esc(c?exName(c.exId):d.dayName)+'</b>'+
+      '<span class="wktxt"><b>'+esc(c?exTitle(c.exId):d.dayName)+'</b>'+
       '<i>'+where+' · '+esc(d.dayName)+'</i></span>'+
       '<span class="wktime"><b class="num" id="wkclock"></b><i class="num" id="wkrest"></i></span>'+
     '</button>'+
