@@ -31,8 +31,7 @@ function viewTrainBody(m){
     '<div class="empty">'+brandBlock()+
     '<b style="margin-top:26px">Програму не обрано</b>'+
     '<p class="sm">Обери готову програму або склади свою — сети, запас до відмови й розвантаження далі веде застосунок.</p>'+
-    '<button class="btn primary" style="margin-top:14px" onclick="go(\'how\')">Обрати програму</button>'+
-    '<div style="margin-top:10px"><button class="btn ghost sm" onclick="seedDemo()">Заповнити демо-даними</button></div></div>';
+    '<button class="btn primary" style="margin-top:14px" onclick="go(\'how\')">Обрати програму</button>'+'</div>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=trainSignals(m)+trainBento(m,w);

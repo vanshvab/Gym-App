@@ -45,8 +45,7 @@ function obAuth(){
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
     '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div></div>'+
-    '<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>'+
-    '<div class="center" style="margin-top:18px"><button class="btn ghost sm" onclick="seedDemo()">Заповнити демо-даними</button></div>';
+    '<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>';
 }
 
 /* Step 2 — who is using this.

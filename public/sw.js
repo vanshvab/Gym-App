@@ -47,7 +47,6 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/ui/screen-progress.js',
   './js/ui/screen-profile.js',
   './js/ui/screen-import.js',
-  './js/ui/demo.js',
   './js/app.js',
 './fonts/montserrat-latin-300.woff2',
   './fonts/montserrat-cyrillic-300.woff2',

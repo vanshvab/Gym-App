@@ -67,6 +67,12 @@ const CYR=/[Ѐ-ӿ]/;
   p.on('pageerror',e=>crashes.push(String(e).slice(0,120)));
   await p.goto('http://localhost:'+port+'/',{waitUntil:'networkidle'});
   await p.waitForTimeout(900);
+  /* The demo data is test scaffolding and is no longer part of the app: a
+     button offering to fill a training log with invented sessions has no
+     business on a screen a real person opens. It lives here now and is
+     injected into the page for the sweep, which still needs something on
+     every screen to draw. */
+  await p.addScriptTag({path:path.join(__dirname,'demo.js')});
   /* The first run comes FIRST, before anything is marked done: it is where a
      new person meets the app, English is the default, and a missing phrase
      there is the worst place to have one. The sweep used to skip it entirely
@@ -93,7 +99,7 @@ const CYR=/[Ѐ-ӿ]/;
     ST.onboard={done:true,auth:true,imp:true,you:true};
     ST.settings.lang='en';
     save();
-    if(typeof seedDemo==='function')seedDemo();      // something on every screen
+    seedDemo();                                     // something on every screen
   });
   await p.waitForTimeout(900);
 
