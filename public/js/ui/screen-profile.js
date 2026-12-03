@@ -23,7 +23,7 @@ function viewMe(){
   let h='<div class="mehead" role="button" onclick="setSheet()"><span class="meava">'+esc(ini)+'</span>'+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
-    '</div>';
+    '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
   h+='<div class="mestats">'+
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
@@ -31,11 +31,10 @@ function viewMe(){
   h+=meChart();
   const own=Object.keys(ST.profile.lm||{}).filter(k=>MUS[k]).length, inj=injuries().length;
   /* Each thing in one place only. History is the strip below, weight is in
-     the chart above, editing the profile is the pencil. */
+     the chart above, settings are the gear in the header. */
   const T=[
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',pulseTotal()],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
-    ['settings','Налаштування','Профіль, тренування, харчування','setSheet()'],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
@@ -106,8 +105,8 @@ function setSheet(){
       Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
       '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(EFFORT_SCALES[eff].d))+'</p></div>'+
     '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
-      '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span>'+
-      '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b></div>'+
+      '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
+      '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
     (typeof asksWellbeing==='function'?pillRow('Питання «Як день» після тренування',[['1','Питати'],['0','Не питати']],asksWellbeing()?'1':'0','setWellS'):'')+
     '</div>';
   h+=sec('Харчування')+'<div class="card setcard">'+
