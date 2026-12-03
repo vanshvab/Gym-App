@@ -282,17 +282,33 @@ main{padding-block:8px 44px;
    which is the unit a person actually drinks in. */
 .wrow{display:flex;gap:14px;align-items:center}
 .wleft{flex:0 0 auto}
-.wbot{display:block;width:64px;height:auto}
-.wglasses{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.wg{width:15px;height:22px;border-radius:3px 3px 6px 6px;border:1.5px solid var(--line-strong);
-  display:flex;align-items:flex-end;overflow:hidden}
-.wgf{display:block;width:100%;background:var(--hi)}
+.wbot{display:block;width:76px;height:auto;overflow:visible}
+.wbcap{fill:var(--fg-2)}
+.wbrid{stroke:var(--tile);stroke-width:1.4;stroke-linecap:round;opacity:.5}
+.wbneck{fill:color-mix(in srgb,var(--fg) 14%,transparent)}
+.wbglass{fill:color-mix(in srgb,#7cc4ff 10%,var(--ctl))}
+.wbline{fill:none;stroke:color-mix(in srgb,var(--fg) 22%,transparent);stroke-width:1.6}
+.wbtick line{stroke:color-mix(in srgb,var(--fg) 30%,transparent);stroke-width:1.4;stroke-linecap:round}
+.wbwave{animation:wbw 3.2s linear infinite}
+.wbwave.b{animation-duration:4.8s;animation-direction:reverse}
+@keyframes wbw{from{transform:translateX(0)}to{transform:translateX(40px)}}
+@media (prefers-reduced-motion:reduce){.wbwave{animation:none}}
+.wbok{fill:var(--tile);stroke:#1f6fe5;stroke-width:2}
+.wbokm{fill:none;stroke:#1f6fe5;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wglasses{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
+.wg{width:16px;height:24px;display:block}
+.wgg{fill:color-mix(in srgb,#7cc4ff 8%,var(--ctl))}
+.wgw{fill:#3b8cf0}.wgw.part{fill:#7cb8f5}
+.wgl{fill:none;stroke:color-mix(in srgb,var(--fg) 25%,transparent);stroke-width:1.3;stroke-linejoin:round}
+.wbtns{display:grid;grid-template-columns:1fr 1fr 48px 48px;gap:8px;margin-top:14px}
+.wbtns .wic{padding:0;display:grid;place-items:center}
+.wbtns .wic:disabled{opacity:.35}
 .wweek{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:14px;align-items:end}
 .wd{display:flex;flex-direction:column;align-items:center;gap:5px}
 .wdt{width:100%;height:46px;border-radius:5px;background:color-mix(in srgb,var(--fg) 8%,transparent);
   display:flex;align-items:flex-end;overflow:hidden}
-.wdf{display:block;width:100%;background:var(--line-strong);border-radius:5px}
-.wdf.hit{background:var(--hi)}
+.wdf{display:block;width:100%;background:color-mix(in srgb,#3b8cf0 40%,transparent);border-radius:5px}
+.wdf.hit{background:linear-gradient(#7cc4ff,#1f6fe5)}
 
 /* ---- the program wizard ----
    One question a screen, with the bar that says how far through it is. */

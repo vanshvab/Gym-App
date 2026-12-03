@@ -6,39 +6,43 @@
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
-/* The bottle. Body, neck and cap drawn once; the water is a rectangle clipped
-   to the body, so it has the bottle's own shoulders rather than being a bar
-   with a picture beside it. */
+/* The bottle: a real silhouette — cap, neck, rounded shoulders — with the
+   water clipped to it, a gradient for depth, a surface that moves, and
+   quarter marks on the glass. The water stays water-coloured past the goal;
+   reaching it is marked with a check, not by turning the water green. */
+const WB_BODY='M31 24 L31 29 C31 35 12 37 12 52 L12 130 Q12 144 26 144 L54 144 Q68 144 68 130 L68 52 C68 37 49 35 49 29 L49 24 Z';
 function waterBottle(ml,goal){
-  const pct=goal>0?Math.max(0,Math.min(1,ml/goal)):0;
-  const B={x:14,y:34,w:52,h:98,r:14};                  /* the body */
-  const top=B.y+B.h*(1-pct);
-  const id='wclip'+(waterBottle.n=(waterBottle.n||0)+1);
-  const over=goal>0&&ml>goal;
-  return'<svg class="wbot" viewBox="0 0 80 142" role="img" aria-label="'+
-    esc(tr('Вода'))+' '+fnum(ml)+' / '+fnum(goal)+'">'+
-    '<defs><clipPath id="'+id+'">'+
-      '<rect x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" rx="'+B.r+'"/>'+
-    '</clipPath></defs>'+
-    /* cap and neck */
-    '<rect x="31" y="2" width="18" height="11" rx="3" fill="var(--fg-3)"/>'+
-    '<rect x="33" y="12" width="14" height="14" fill="var(--line-strong)"/>'+
-    '<path d="M33 26 L26 36 L54 36 L47 26 Z" fill="var(--line-strong)"/>'+
-    /* the body, empty */
-    '<rect x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" rx="'+B.r+
-      '" fill="var(--ctl)"/>'+
-    /* the water */
-    (pct>0?'<g clip-path="url(#'+id+')">'+
-      '<rect x="'+B.x+'" y="'+top.toFixed(1)+'" width="'+B.w+'" height="'+(B.h*pct+2).toFixed(1)+
-        '" fill="'+(over?'var(--ok)':'var(--hi)')+'"/></g>':'')+
-    /* the outline last, over the water */
-    '<rect x="'+B.x+'" y="'+B.y+'" width="'+B.w+'" height="'+B.h+'" rx="'+B.r+
-      '" fill="none" stroke="var(--line-strong)" stroke-width="2"/>'+
+  const pct=goal>0?Math.max(0,Math.min(1,ml/goal)):0, done=goal>0&&ml>=goal;
+  const id='wb'+(waterBottle.n=(waterBottle.n||0)+1);
+  const y0=40, y1=144, top=y1-(y1-y0)*pct;
+  /* one period of the surface is 40 units; the path is drawn over twice the
+     width so sliding it by one period loops seamlessly */
+  let wave='M-40 '+top.toFixed(1);
+  for(let x=-40;x<120;x+=40)wave+=' q10 -3.2 20 0 q10 3.2 20 0';
+  wave+=' L120 150 L-40 150 Z';
+  let ticks='';[.25,.5,.75].forEach(f=>{const y=(y1-(y1-y0)*f).toFixed(1);ticks+='<line x1="60" x2="66" y1="'+y+'" y2="'+y+'"/>'});
+  return'<svg class="wbot" viewBox="0 0 80 150" role="img" aria-label="'+esc(tr('Вода'))+' '+fnum(ml)+' / '+fnum(goal)+'">'+
+    '<defs><clipPath id="'+id+'c"><path d="'+WB_BODY+'"/></clipPath>'+
+      '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1f6fe5"/></linearGradient>'+
+      '<linearGradient id="'+id+'s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
+    /* cap with ridges */
+    '<rect x="29" y="2" width="22" height="14" rx="4" class="wbcap"/>'+
+    '<path d="M33 5v8M37 5v8M41 5v8M45 5v8" class="wbrid"/>'+
+    '<rect x="31" y="15" width="18" height="10" rx="2" class="wbneck"/>'+
+    /* empty glass */
+    '<path d="'+WB_BODY+'" class="wbglass"/>'+
+    /* water */
+    (pct>0?'<g clip-path="url(#'+id+'c)"><path class="wbwave" d="'+wave+'" fill="url(#'+id+'g)"/>'+
+      '<path class="wbwave b" d="'+wave+'" fill="url(#'+id+'g)" opacity=".45"/></g>':'')+
+    /* shine and marks over everything */
+    '<path d="'+WB_BODY+'" fill="url(#'+id+'s)"/>'+
+    '<g class="wbtick">'+ticks+'</g>'+
+    '<path d="'+WB_BODY+'" class="wbline"/>'+
+    (done?'<g transform="translate(52 118)"><circle r="11" class="wbok"/><path d="M-5 0l3.5 3.5L5.5-4" class="wbokm"/></g>':'')+
     '</svg>';
 }
-/* The glasses. One per serving of the goal, filled as they are drunk — the
-   half-finished one is drawn half full rather than rounded away, because
-   "two and a bit" is what actually happened. Over about a dozen the row
+/* The glasses: tumblers, narrower at the foot, each filled to what was
+   drunk of it, the half-finished one half full. Over about a dozen the row
    stops being countable, so past that the bottle carries it alone. */
 function waterGlasses(ml,goal,serve){
   if(!(goal>0)||!(serve>0))return'';
@@ -46,8 +50,11 @@ function waterGlasses(ml,goal,serve){
   if(n>14)return'';
   let h='<div class="wglasses">';
   for(let i=0;i<n;i++){
-    const f=Math.max(0,Math.min(1,(ml-i*serve)/serve));
-    h+='<span class="wg"><span class="wgf" style="height:'+(f*100).toFixed(0)+'%"></span></span>';
+    const f=Math.max(0,Math.min(1,(ml-i*serve)/serve)), y=4+24*(1-f);
+    h+='<svg class="wg" viewBox="0 0 20 30" aria-hidden="true"><defs><clipPath id="wgc'+i+'"><path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z"/></clipPath></defs>'+
+      '<path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z" class="wgg"/>'+
+      (f>0?'<rect x="0" y="'+y.toFixed(1)+'" width="20" height="30" clip-path="url(#wgc'+i+')" class="wgw'+(f<1?' part':'')+'"/>':'')+
+      '<path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z" class="wgl"/></svg>';
   }
   return h+'</div>';
 }
@@ -71,11 +78,11 @@ function waterCard(){
         '<div class="tiny dim" style="margin-top:2px">цілі ще немає</div>')+
       waterGlasses(ml,goal,serve)+
     '</div></div>';
-  h+='<div class="row wrap" style="margin-top:12px">'+
-    '<button class="btn primary grow" onclick="addWater('+serve+');render()">+ '+fnum(serve)+' мл</button>'+
+  h+='<div class="wbtns">'+
+    '<button class="btn primary" onclick="addWater('+serve+');render()">+ '+fnum(serve)+' мл</button>'+
     '<button class="btn" onclick="addWater(500);render()">+ 500</button>'+
-    '<button class="btn" onclick="waterSheet()">'+icon('edit',18)+'</button>'+
-    (ml>0?'<button class="btn" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+');render()">−</button>':'')+
+    '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+');render()" '+(ml>0?'':'disabled')+'>'+icon('undo',18)+'</button>'+
+    '<button class="btn wic" aria-label="'+esc(tr('Налаштувати'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button>'+
     '</div>';
   /* The week, as a row of columns against the goal line. Seven numbers would
      be a table; this says "three good days and four short ones" at a look. */
