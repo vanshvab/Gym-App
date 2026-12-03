@@ -69,7 +69,8 @@ function cycleCard(){
     for(let i=1;i<=Math.min(n,45);i++){
       const date=addDays((PRIV.periods||[]).slice().sort().pop(),i-1);
       const rec=privDay(date)||{};
-      const bleed=rec.flow>0;
+      const o=cyOpen(), inP=o&&o.end&&date>=o.start&&date<=o.end;
+      const bleed=rec.flow>0||inP;
       cells+='<span class="cc'+(bleed?' bleed':'')+(i===d?' now':'')+'" title="'+esc(date)+'"></span>';
     }
     h+='<div class="cstrip">'+cells+'</div>'+
@@ -108,7 +109,7 @@ function cycleSheet(){
   let days='';
   for(let i=6;i>=0;i--){
     const dt=addDays(today(),-i), r=privDay(dt)||{}, st=(PRIV.periods||[]).indexOf(dt)>=0;
-    const has=r.flow>0||r.pain>0||r.energy!=null||r.mood||r.sleep!=null||(r.sym&&r.sym.length);
+    const has=r.flow>0||r.pain>0||r.energy!=null||r.feel||r.sleep!=null||(r.sym&&r.sym.length);
     days+='<button class="cyday'+(dt===CYD?' on':'')+(st?' start':'')+'" onclick="CYD=\''+dt+'\';cycleSheet()">'+
       '<span>'+esc(new Date(dt+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>'+
       '<b class="num">'+new Date(dt+'T00:00:00').getDate()+'</b><i class="'+(r.flow>0?'flow':has?'dot':'')+'"></i></button>';
@@ -124,20 +125,52 @@ function cycleSheet(){
       '<div class="grow"><b>'+(d?esc(tr('День'))+' '+d+' '+esc(tr('циклу')):esc(tr('Перший день ще не записано')))+'</b>'+
       '<span>'+(lens.length?esc(tr('Середня довжина'))+' ~'+avg+' '+esc(tr('дн.')):esc(tr('Довжина зʼявиться після двох перших днів')))+'</span></div></div>'+
     '<div class="cydays">'+days+'</div>'+
-    '<button class="cystart'+(isStart?' on':'')+'" onclick="cyStart()">'+icon(isStart?'check':'drop',18)+
-      '<span>'+esc(tr(isStart?'Перший день циклу':'Позначити як перший день'))+'</span></button>'+
+    '<label class="cyother">'+icon('calendar',16)+'<span>'+esc(CYD===today()?tr('Інший день'):fmtD(CYD))+'</span>'+
+      '<input type="date" max="'+today()+'" value="'+CYD+'" onchange="if(this.value){CYD=this.value;cycleSheet()}"></label>'+
+    cyPeriodBtns(isStart)+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Кровотеча'))+'</div><div class="cyseg">'+CY_FLOW.map(([t,n])=>
       '<button aria-pressed="'+((rec.flow||0)===n&&(n>0||rec.flow!=null))+'" onclick="cySet(\'flow\','+n+')">'+drops(n)+'<span>'+esc(tr(t))+'</span></button>').join('')+'</div></div>'+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Біль'))+'</div>'+seg(CY_PAIN.map(t=>esc(tr(t))),rec.pain,'cySetPain')+'</div>'+
-    '<div class="cyrow"><div class="cyl">'+esc(tr('Енергія'))+'<span>'+(rec.energy!=null?esc(tr(CY_ENERGY[rec.energy])):'')+'</span></div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Енергія'))+'<span>'+(rec.energy!=null?esc(tr(CY_ENERGY[rec.energy]||'')):'')+'</span></div>'+
       '<div class="cyen">'+CY_ENERGY.map((t,i)=>'<button aria-pressed="'+(rec.energy!=null&&i<=rec.energy)+'" aria-label="'+esc(tr(t))+'" onclick="cySet(\'energy\','+i+')"><i style="height:'+(30+i*14)+'%"></i></button>').join('')+'</div>'+
       '<div class="cyends"><span>'+esc(tr('Виснаження'))+'</span><span>'+esc(tr('Повна сила'))+'</span></div></div>'+
-    '<div class="cyrow"><div class="cyl">'+esc(tr('Настрій'))+'</div><div class="cychips">'+CY_MOOD.map(([k,t])=>chip(k,t,rec.mood===k,'cyMood')).join('')+'</div></div>'+
-    '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(t=>esc(tr(t))),rec.sleep,'cySetSleep')+'</div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Настрій'))+'</div><div class="cychips">'+CY_MOOD.map(([k,t])=>chip(k,t,rec.feel===k,'cyMood')).join('')+'</div></div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(t=>esc(tr(t))),rec.sleep==null?null:Math.round(rec.sleep/2),'cySetSleep')+'</div>'+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Симптоми'))+'</div><div class="cychips">'+CY_SYM.map(([k,t])=>chip(k,t,(rec.sym||[]).indexOf(k)>=0,'cySym')).join('')+'</div></div>'+
     '<p class="tiny muted" style="margin:16px 2px 0">'+esc(tr('Усе це лежить в окремому сховищі на цьому телефоні й не потрапляє в резервну копію.'))+'</p>'+
     cycleList();
   sheet(h);
+}
+/* The period as two marks: its first day and its last. The last day is
+   offered while a period is open — started within the last fortnight and not
+   yet closed — and for any day after that start. */
+function cyOpen(){
+  const ps=(PRIV.periods||[]).slice().sort(), st=ps[ps.length-1];
+  if(!st)return null;
+  const ends=PRIV.ends||{};
+  return{start:st,end:ends[st]||null};
+}
+function cyPeriodBtns(isStart){
+  const o=cyOpen(), canEnd=o&&!isStart&&CYD>o.start&&dayGap(o.start,CYD)<=14;
+  const isEnd=o&&o.end===CYD;
+  let h='<div class="cybtns">'+
+    '<button class="cystart'+(isStart?' on':'')+'" onclick="cyStart()">'+icon(isStart?'check':'drop',18)+
+      '<span>'+esc(tr(isStart?'Перший день':'Почались'))+'</span></button>';
+  if(canEnd||isEnd)h+='<button class="cystart end'+(isEnd?' on':'')+'" onclick="cyEnd()">'+icon(isEnd?'check':'close',18)+
+      '<span>'+esc(tr(isEnd?'Останній день':'Закінчились'))+'</span></button>';
+  h+='</div>';
+  if(o&&o.end)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(tr('Останні місячні'))+': '+fmtD(o.start)+' – '+fmtD(o.end)+' · '+(dayGap(o.start,o.end)+1)+' '+esc(tr('дн.'))+'</p>';
+  else if(o&&dayGap(o.start,today())<=14)h+='<p class="tiny dim" style="margin:8px 2px 0">'+esc(tr('Тривають з'))+' '+fmtD(o.start)+' — '+esc(tr('обери день і натисни «Закінчились».'))+'</p>';
+  return h;
+}
+function cyEnd(){
+  const o=cyOpen(); if(!o)return;
+  PRIV.ends=PRIV.ends||{};
+  if(o.end===CYD)delete PRIV.ends[o.start];
+  else{PRIV.ends[o.start]=CYD;
+    /* the days after the end carry no flow */
+    for(let d=addDays(CYD,1);d<=today();d=addDays(d,1)){const r=privDay(d);if(r&&r.flow>0)setPrivDay(d,{flow:0})}}
+  setPrivDay(CYD,{});cycleSheet();render();
 }
 function cyStart(){
   if((PRIV.periods||[]).indexOf(CYD)>=0)removePeriod(CYD);
@@ -146,16 +179,22 @@ function cyStart(){
 }
 function cySet(k,v){const r={};r[k]=((privDay(CYD)||{})[k]===v&&k!=='flow')?null:v;setPrivDay(CYD,r);cycleSheet();render()}
 function cySetPain(i){cySet('pain',i)}
-function cySetSleep(i){cySet('sleep',i)}
-function cyMood(k){setPrivDay(CYD,{mood:(privDay(CYD)||{}).mood===k?null:k});cycleSheet()}
+/* Sleep and energy share the five-step scale (0–4) of the questions after a
+   workout (screen-finish.js), so either screen can write them and Strategy
+   reads them the same. */
+function cySetSleep(i){cySet('sleep',[0,2,4][i])}
+function cyMood(k){setPrivDay(CYD,{feel:(privDay(CYD)||{}).feel===k?null:k});cycleSheet()}
 function cySym(k){const s=((privDay(CYD)||{}).sym||[]).slice(),i=s.indexOf(k);if(i>=0)s.splice(i,1);else s.push(k);setPrivDay(CYD,{sym:s});cycleSheet()}
 function cycleList(){
-  const ps=(PRIV.periods||[]).slice().sort().reverse();
+  const ps=(PRIV.periods||[]).slice().sort().reverse(), ends=PRIV.ends||{};
   if(!ps.length)return'';
-  return'<div class="sectitle" style="margin-top:18px">Записані перші дні</div><div class="card stack">'+
+  /* Each period with its start and end; a tap opens that day to change it. */
+  return'<div class="sectitle" style="margin-top:22px">'+esc(tr('Місячні'))+'</div><div class="menu">'+
     ps.slice(0,12).map(function(d){
-      return'<div class="lrow"><span class="grow tiny">'+fmtD(d)+'</span>'+
-        delBtn('Прибрати дату?','Цей перший день буде видалено.',function(){removePeriod(d);cycleSheet();render()})+'</div>';
+      const e=ends[d];
+      return'<div class="cyper"><button class="grow" onclick="CYD=\''+d+'\';cycleSheet()"><b>'+fmtD(d)+(e?' – '+fmtD(e):'')+'</b>'+
+        '<span>'+(e?(dayGap(d,e)+1)+' '+esc(tr('дн.')):esc(tr('кінець не позначено')))+'</span></button>'+
+        delBtn('Прибрати ці місячні?','Перший і останній день буде видалено.',function(){removePeriod(d);if(PRIV.ends){delete PRIV.ends[d]}setPrivDay(d,{});cycleSheet();render()})+'</div>';
     }).join('')+'</div>';
 }
 function cycleFirstDay(){

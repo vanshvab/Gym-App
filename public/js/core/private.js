@@ -33,6 +33,8 @@ function pblank(){return{
   /* Period first days, as plain dates. Nothing else from an imported file is
      kept: not temperature, not tests, not sexual activity — see SECURITY.md. */
   periods:[],          // ['YYYY-MM-DD', ...]
+  /* The last day of each period, by its first day. */
+  ends:{},             // {'YYYY-MM-DD (first)': 'YYYY-MM-DD (last)'}
   /* Symptoms and the four daily questions, one record per day. */
   days:{},             // {'YYYY-MM-DD': {sleep,energy,calm,mood,pain,flow,note}}
   /* Whether the daily questions are asked at all. Default on, as [GUIDE]
