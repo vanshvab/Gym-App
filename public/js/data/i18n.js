@@ -97,8 +97,23 @@ function buildTR(){
    the attributes between the tag and its type, which reads worse and which
    anything matching on the markup — the flow test does — would no longer
    recognise. */
-const NOFILL=/<input(\s+type=["']?[a-z-]+["']?)?(?![^>]*\bautocomplete=)/gi;
-const noFill=s=>String(s).replace(NOFILL,(m,ty)=>'<input'+(ty||'')+' autocomplete="off" autocorrect="off" spellcheck="false"');
+/* Each attribute is checked on its own. The old rule skipped the whole tag
+   when it already declared an autocomplete of its own — so the exercise
+   search, which sets autocomplete="off" itself, never got autocorrect="off",
+   and iOS quietly turned "Overhead" into "Overheard" and the search answered
+   "nothing found". Autocapitalize goes too: a capital letter at the start of
+   a search box is a nuisance, not a help. */
+const INTAG=/<input\b([^>]*)>/gi;
+function noFill(s){
+  return String(s).replace(INTAG,function(m,at){
+    let add='';
+    if(!/\bautocomplete=/i.test(at))  add+=' autocomplete="off"';
+    if(!/\bautocorrect=/i.test(at))   add+=' autocorrect="off"';
+    if(!/\bspellcheck=/i.test(at))    add+=' spellcheck="false"';
+    if(!/\bautocapitalize=/i.test(at))add+=' autocapitalize="off"';
+    return'<input'+at+add+'>';
+  });
+}
 
 /* The render pass: the language, then the attributes the platform needs.
    Everything drawn goes through it, which is the point. */

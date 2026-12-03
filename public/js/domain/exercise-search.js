@@ -73,8 +73,30 @@ function queryVariants(t){
   return v;
 }
 const starts=(words,v)=>words.some(w=>w.startsWith(v));
-/* Points for one query word against one movement; 0 means it does not match. */
-function wordScore(w,x){
+/* One edit apart: a letter swapped, dropped, added, or two transposed.
+   A phone's autocorrect does this to gym words constantly — "Overhead"
+   becomes "Overheard", which is a real word, so nothing flags it and the
+   search simply finds nothing. Short words are excluded: at three letters
+   one edit reaches too far, and "row" would match "raw" and "bow". */
+function oneEdit(a,b){
+  if(a===b)return true;
+  const la=a.length, lb=b.length;
+  if(la<4||lb<4||Math.abs(la-lb)>1)return false;
+  let i=0,j=0,e=0;
+  while(i<la&&j<lb){
+    if(a.charAt(i)===b.charAt(j)){i++;j++;continue}
+    if(++e>1)return false;
+    if(la===lb){
+      if(a.charAt(i+1)===b.charAt(j)&&a.charAt(i)===b.charAt(j+1)){i+=2;j+=2;continue}
+      i++;j++;
+    } else if(la>lb) i++; else j++;
+  }
+  return e+(la-i)+(lb-j)<=1;
+}
+/* Points for one query word against one movement; 0 means it does not match.
+   The near-miss pass is only reached when the whole query found nothing at
+   all, and it scores low, so a typo never outranks a real match. */
+function wordScore(w,x,fuzzy){
   let best=0;
   queryVariants(w).forEach((v,i)=>{
     const pen=i?4:0;
@@ -83,6 +105,8 @@ function wordScore(w,x){
     else if(starts(x.aliasWords,v))best=Math.max(best,60-pen);
     else if(starts(x.kw,v))best=Math.max(best,25-pen);
   });
+  if(!best&&fuzzy&&w.length>=4&&
+     (x.names.some(n=>oneEdit(n,w))||x.aliasWords.some(n=>oneEdit(n,w))))best=15;
   return best;
 }
 /* Movements matching a query in either language, best first. Every word of the
@@ -91,12 +115,19 @@ function wordScore(w,x){
 function searchEx(q,list){
   const all=list||allEx(), qf=fold(q);
   if(!qf)return all.slice();
+  /* Strict first. Only when that finds nothing does the near-miss pass run,
+     so an exact search is never diluted by words that are merely close, and
+     the cost of comparing letters is paid only on a query that failed. */
+  const hit=searchPass(all,qf,false);
+  return hit.length?hit:searchPass(all,qf,true);
+}
+function searchPass(all,qf,fuzzy){
   const words=qf.split(' '), qc=qf.replace(/ /g,'');
   const out=[];
   all.forEach(e=>{
     const x=exWords(e);
     let sc=0, ok=true;
-    for(let i=0;i<words.length;i++){const s=wordScore(words[i],x);if(!s){ok=false;break}sc+=s}
+    for(let i=0;i<words.length;i++){const s=wordScore(words[i],x,fuzzy);if(!s){ok=false;break}sc+=s}
     if(!ok){
       /* «pullup» for "Pull Up", «хіптраст» for «Хіп-траст» */
       if(qc.length>=4&&x.compact.split('|').some(c=>c.indexOf(qc)>=0))sc=50;

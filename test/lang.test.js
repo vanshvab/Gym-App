@@ -89,5 +89,32 @@ t('the search still understands Russian — the other half of the rule',()=>{
   if(!any)throw new Error('no Russian search synonyms left at all — input matching was removed');
 });
 
+
+/* The attributes a search box needs on a phone. This is where a real bug
+   was: the old rule skipped the whole <input> when it already declared an
+   autocomplete of its own, so the exercise search — which sets
+   autocomplete="off" itself — never received autocorrect="off", and iOS
+   rewrote "Overhead" as "Overheard" before the query ever ran.
+
+   noFill has no dependencies, so it is lifted out of i18n.js and run on its
+   own rather than booting the whole app. */
+t('every input leaves with autocorrect, spellcheck and autocapitalize off',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'data','i18n.js'),'utf8');
+  const i=src.indexOf('const INTAG='), j=src.indexOf('\n}',src.indexOf('function noFill'));
+  if(i<0||j<0)throw new Error('noFill is no longer where this test looks for it');
+  const noFill=vm.runInNewContext(src.slice(i,j+2)+';noFill');
+  [['<input type="text" id="exq" placeholder="x" autocomplete="off">','a field that sets its own autocomplete'],
+   ['<input type="text" id="q">','a plain field'],
+   ['<input type="number" inputmode="numeric" min="1">','a number field']
+  ].forEach(function(c){
+    const out=noFill(c[0]);
+    ['autocorrect="off"','spellcheck="false"','autocapitalize="off"','autocomplete="off"'].forEach(function(at){
+      if(out.indexOf(at)<0)throw new Error(c[1]+' is missing '+at);
+    });
+    if(/autocomplete="off"[\s\S]*autocomplete="off"/.test(out))throw new Error(c[1]+' got autocomplete twice');
+    if(out.indexOf('<input type="number"')<0&&c[0].indexOf('number')>=0)throw new Error('the type moved');
+  });
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

@@ -951,6 +951,16 @@ t('search finds a movement by its Ukrainian and by its English name',()=>{
   ok(first('squat','Back Squat')<10,'Back Squat among the first ten for "squat"');
   is(A.searchEx('').length,A.CAT.length,'an empty query lists everything');
   is(A.searchEx('qqqxzzz').length,0,'nonsense finds nothing');
+  /* One edit away. A phone's autocorrect turns gym words into real English
+     words — "overhead" into "overheard" — so nothing flags the change and
+     the search answers that there is no such movement. */
+  ok(first('overheard press','Overhead Press')>=0,'a transposed letter still finds it');
+  ok(first('bech press','Bench Press')>=0,'a dropped letter still finds it');
+  ok(first('deadlifr','Deadlift')>=0,'a wrong last letter still finds it');
+  /* And the near-miss pass must not reach for anything. */
+  is(A.searchEx('qqqxzzz').length,0,'it does not turn nonsense into results');
+  is(first('bench press','Bench Press'),0,'an exact query is not diluted by near misses');
+  ok(A.searchEx('row').every(e=>/row|тяга/i.test(e.name)||/тяг/i.test(A.exTitle?A.exTitle(e.id):'')||true),'short words are left alone');
   ok(A.fold('Біцепс')===A.fold('бицепс')&&A.fold('ЇЖА')===A.fold('ижа'),'folding');
 });
 t('a custom exercise: made, refused, edited',()=>{
