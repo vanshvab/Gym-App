@@ -449,33 +449,90 @@ function searchFood(){
 function scanSheet(){
   sheet('<h3>Сканування</h3><video id="scanvideo" playsinline muted></video>'+
     '<p class="tiny muted" id="scanmsg" style="margin-top:8px">Наведи камеру на штрихкод.</p>'+
-    '<button class="btn block" style="margin-top:10px" onclick="stopScan();codeSheet()">Ввести код вручну</button>');
+    /* A photo is the way out when the live camera will not focus: a tin in a
+       dim shop, a curved can, a barcode behind cellophane. The phone's own
+       camera app focuses better than a video stream in a web page, and a
+       still picture can be decoded at full resolution with as many attempts
+       as it takes instead of once every 400 ms. */
+    '<label class="btn block" style="margin-top:10px">Сканувати з фото'+
+    '<input type="file" accept="image/*" style="display:none" onchange="scanPhoto(this)"></label>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="stopScan();codeSheet()">Ввести код вручну</button>');
   startScan();
 }
+/* Decode a barcode out of a picture the lifter already has, or takes now. */
+function scanPhoto(input){
+  const f=input&&input.files&&input.files[0]; if(!f)return;
+  const msg=t=>{const m=$('#scanmsg');if(m)m.textContent=tr(t)};
+  msg('Читаю фото…');
+  const url=URL.createObjectURL(f);
+  const done=c=>{URL.revokeObjectURL(url);stopScan();lookupCode(c)};
+  const fail=()=>{URL.revokeObjectURL(url);
+    msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.')};
+  const img=new Image();
+  img.onload=()=>{
+    if('BarcodeDetector' in window){
+      new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']})
+        .detect(img).then(r=>{(r&&r.length)?done(r[0].rawValue):fail()}).catch(fail);
+      return;
+    }
+    loadZXing().then(Z=>{
+      try{ new Z.BrowserMultiFormatReader().decodeFromImageElement(img)
+            .then(res=>done(res.getText())).catch(fail) }
+      catch(e){fail()}
+    }).catch(()=>{URL.revokeObjectURL(url);msg('Сканер не завантажився. Введи код вручну.')});
+  };
+  img.onerror=fail;
+  img.src=url;
+}
 let SCAN=null;
+/* The decoder, loaded once and kept.
+   Safari has no BarcodeDetector, so on an iPhone — which is what this app is
+   mostly used on — the fallback IS the scanner, not a fallback. It used to be
+   fetched from a CDN at the moment of use, which is the wrong shape twice
+   over: a PWA whose whole point is working in a gym with no signal should not
+   need the network to read a barcode, and a failure to load left the camera
+   running under a line that still said "point the camera at a barcode". The
+   library is vendored (Apache 2.0, LICENSES.md) and loaded from here; the
+   service worker caches it on first use, so it is on the phone from then on
+   and is not part of the install for people who never scan. */
+function loadZXing(){
+  if(window.ZXing)return Promise.resolve(window.ZXing);
+  if(!loadZXing._p)loadZXing._p=new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src='js/vendor/zxing-0.21.3.min.js';
+    s.onload=()=>window.ZXing?ok(window.ZXing):no(new Error('no global'));
+    s.onerror=()=>{loadZXing._p=null;no(new Error('load failed'))};
+    document.head.appendChild(s);
+  });
+  return loadZXing._p;
+}
 function startScan(){
-  const msg=()=>$('#scanmsg');
+  const msg=t=>{const m=$('#scanmsg');if(m)m.textContent=tr(t)};
+  const hit=c=>{stopScan();lookupCode(c)};
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
     SCAN={stream};
     const v=$('#scanvideo'); if(!v){stopScan();return}
-    v.srcObject=stream; v.play();
+    v.setAttribute('playsinline','');v.muted=true;
+    v.srcObject=stream; const p=v.play(); if(p&&p.catch)p.catch(()=>{});
     if('BarcodeDetector' in window){
-      const det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
-      SCAN.t=setInterval(()=>{det.detect(v).then(r=>{if(r&&r.length){const c=r[0].rawValue;stopScan();lookupCode(c)}}).catch(()=>{})},400);
-    } else {
-      const s=document.createElement('script');
-      s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-      s.onload=()=>{
-        try{
-          const rd=new window.ZXing.BrowserMultiFormatReader();
-          SCAN.reader=rd;
-          rd.decodeFromVideoElement(v,(res)=>{if(res){const c=res.getText();stopScan();lookupCode(c)}});
-        }catch(e){if(msg())msg().textContent=tr('Сканер не запустився. Введи код вручну.')}
-      };
-      s.onerror=()=>{if(msg())msg().textContent=tr('Сканер не завантажився. Введи код вручну.')};
-      document.head.appendChild(s);
+      const det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      SCAN.t=setInterval(()=>{det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue)}).catch(()=>{})},400);
+      return;
     }
-  }).catch(()=>{const m=msg();if(m)m.textContent=tr('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.')});
+    msg('Готую сканер…');
+    loadZXing().then(Z=>{
+      if(!SCAN)return;                                   // closed while it loaded
+      msg('Наведи камеру на штрихкод.');
+      const rd=new Z.BrowserMultiFormatReader();
+      SCAN.reader=rd;
+      /* decodeFromStream, not decodeFromVideoElement: the stream is already
+         ours, and handing the element over without it made the reader wait
+         for a source it was never given — the camera ran and nothing was
+         ever decoded, which is exactly what this looked like. */
+      rd.decodeFromStream(stream,v,(res,err)=>{if(res)hit(res.getText())})
+        .catch(()=>msg('Сканер не запустився. Введи код вручну.'));
+    }).catch(()=>msg('Сканер не завантажився. Введи код вручну.'));
+  }).catch(()=>msg('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.'));
 }
 function stopScan(){
   if(!SCAN)return;

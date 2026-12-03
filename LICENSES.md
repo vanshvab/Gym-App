@@ -56,3 +56,22 @@ SOFTWARE.
 `public/fonts/` holds subsets of Jost and Inter, both under the SIL Open Font
 License 1.1. The licence travels with the fonts; the subsets are unmodified
 in outline and reduced only in character coverage.
+
+## ZXing — barcode decoding
+
+`public/js/vendor/zxing-0.21.3.min.js` is the UMD build of `@zxing/library`
+0.21.3, unmodified. It is vendored rather than loaded from a CDN for two
+reasons: the app is meant to work in a gym with no signal, and a decoder
+fetched at the moment of use fails exactly when it is needed. It is not in the
+service worker's precache list, so it costs nothing to install for anyone who
+never scans; the first scan fetches it and the service worker keeps it from
+then on.
+
+Why it is needed at all: Safari has no `BarcodeDetector`, so on an iPhone this
+is the scanner, not a fallback.
+
+```
+Apache License, Version 2.0
+Copyright ZXing authors and the @zxing/library contributors
+https://www.apache.org/licenses/LICENSE-2.0
+```
