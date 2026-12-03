@@ -637,6 +637,86 @@ const LEN2={
 Object.keys(LEN1).forEach(g=>LEN1[g].forEach(n=>{
   const e=CAT.find(x=>x.name===n); if(e){e.len=1;e.g=g}
 }));
+
+/* ---------- how much of the lifter is the load ----------
+   A weighted pull-up logs the belt, not the lifter. Comparing 10 kg against
+   15 kg as if those were the whole load says the second set was half again as
+   heavy, which is nonsense: for an 85 kg lifter it was 95 kg against 100 kg,
+   five per cent. Left uncorrected the engine read the step up as "easy, add
+   sets" and the step back down as a failed session, and a failed session is a
+   strike toward the volume ceiling. The same arithmetic divides by the logged
+   load, so at zero — an unweighted set — it could not compare anything at all.
+
+   BWF is the share of bodyweight a movement lifts. ASSIST marks the movements
+   where the logged number REDUCES the load instead of adding to it: on an
+   assisted pull-up machine more weight is more help, and without this the
+   engine reads extra help as extra strength.
+
+   On precision, plainly: these fractions do not have to be exact. They have to
+   be non-zero and stable. The app compares a lifter against themselves, so a
+   fraction that is a few points off shifts every one of their numbers by the
+   same amount and changes no comparison. Zero was what broke it.
+
+   Measured, from force-plate work:
+     push-up            Ebben et al. 2011, J Strength Cond Res 25:2891 — about
+                        69 % of bodyweight in the up position, 75 % down, for a
+                        standard push-up; on the knees about 54 % and 62 %.
+                        0.69 is taken for the standard variants.
+   Segment masses, where no one has put the movement on a plate:
+     Winter, Biomechanics and Motor Control of Human Movement, 4th ed., table
+     4.1 — head 8.1 %, each foot 1.45 %, each shank 4.65 %, each thigh 10.0 %.
+     A squat lifts everything above the knees: 1 - 2(0.0145 + 0.0465) = 0.88.
+     A hanging leg raise lifts both legs: 2(0.10 + 0.0465 + 0.0145) = 0.32.
+     Neck work lifts the head: 0.08.
+   Everything else is geometry and judgement, and is marked `~` in this table
+   rather than dressed up as a measurement.                                   */
+const BWF={
+  /* hanging and pressing on the bars: the whole lifter, less what stays still */
+  s_pull_up:1,s_chin_up:1,s_wide_grip_pull_up:1,s_neutral_grip_pull_up:1,
+  s_weighted_pull_up:1,s_weighted_chin_up:1,s_negative_pull_up:1,s_dead_hang:1,
+  s_dip:1,s_weighted_dip:1,s_triceps_dip:1,s_toes_to_bar:0.32,s_l_sit:0.32,
+  /* assisted: the logged weight is help, not load */
+  s_assisted_pull_up:1,s_assisted_chin_up:1,s_assisted_dip:1,s_band_assisted_pull_up:1,
+  /* push-ups, measured */
+  s_push_up:0.69,s_wide_push_up:0.69,s_diamond_push_up:0.69,s_archer_push_up:0.69,
+  s_ring_push_up:0.69,s_weighted_push_up:0.69,s_deficit_push_up:0.69,
+  s_knee_push_up:0.54,s_incline_push_up:0.55,s_decline_push_up:0.75,
+  s_pike_push_up:0.75,s_bench_dip:0.55,s_bodyweight_triceps_extension:0.55,
+  /* rows under a bar: ~ by angle */
+  s_inverted_row:0.65,s_feet_elevated_inverted_row:0.75,
+  /* everything above the knee */
+  s_bodyweight_squat:0.88,s_heels_elevated_squat:0.88,s_jump_squat:0.88,s_box_jump:0.88,
+  s_pistol_squat:0.88,s_sissy_squat:0.88,s_cossack_squat:0.88,s_wall_sit:0.88,
+  s_bodyweight_lunge:0.88,s_bodyweight_split_squat:0.88,
+  s_single_leg_calf_raise:0.95,s_bodyweight_calf_raise:0.95,s_tibialis_raise:0.3,
+  /* the hinge and the posterior chain: ~ */
+  s_nordic_curl:0.6,s_reverse_nordic_curl:0.6,s_glute_ham_raise:0.6,
+  s_slider_leg_curl:0.35,s_stability_ball_leg_curl:0.35,
+  s_back_extension:0.45,s_glute_focused_back_extension:0.45,s_superman:0.3,
+  s_glute_bridge:0.5,s_single_leg_glute_bridge:0.5,s_single_leg_hip_thrust:0.5,
+  s_frog_pump:0.5,s_donkey_kick:0.16,s_fire_hydrant:0.16,
+  s_side_lying_hip_abduction:0.16,s_adductor_slide:0.16,s_copenhagen_plank:0.5,
+  /* the trunk: legs raised, or trunk raised */
+  s_hanging_leg_raise:0.32,s_hanging_knee_raise:0.2,s_lying_leg_raise:0.32,
+  s_captains_chair_leg_raise:0.32,s_reverse_crunch:0.32,s_flutter_kick:0.32,
+  s_windshield_wiper:0.32,s_v_up:0.5,s_sit_up:0.35,s_decline_sit_up:0.35,
+  s_crunch:0.25,s_decline_crunch:0.25,s_weighted_crunch:0.25,s_oblique_crunch:0.25,
+  s_bicycle_crunch:0.3,s_mountain_climber:0.3,s_ab_wheel:0.5,
+  /* isometrics: held, not repped — kept for completeness */
+  s_plank:0.6,s_side_plank:0.6,s_weighted_plank:0.6,s_weighted_side_plank:0.6,
+  s_hollow_hold:0.5,s_dead_bug:0.2,s_bird_dog:0.2,
+  /* the head */
+  s_neck_curl:0.08,s_neck_extension:0.08,s_neck_lateral_flexion:0.08,
+  s_lying_head_lift:0.08,s_chin_tuck:0.08,s_isometric_neck_hold:0.08,
+  s_neck_harness_extension:0.08,s_partner_neck_flexion:0.08,
+  s_partner_neck_extension:0.08,s_partner_neck_lateral_flexion:0.08,
+  s_band_neck_flexion:0.08,s_band_neck_extension:0.08,s_band_neck_lateral_flexion:0.08,
+  s_cable_neck_flexion:0.08,s_cable_neck_extension:0.08,s_cable_neck_lateral_flexion:0.08,
+  s_neck_flexion_machine:0.08,s_neck_extension_machine:0.08,s_neck_lateral_machine:0.08
+};
+const ASSIST={s_assisted_pull_up:1,s_assisted_chin_up:1,s_assisted_dip:1,s_band_assisted_pull_up:1};
+Object.keys(BWF).forEach(id=>{const e=CAT.find(x=>x.id===id);if(e){e.bwf=BWF[id];if(ASSIST[id])e.asst=1}});
+
 const exLen=id=>{const e=exById(id);return e&&e.len||0};
 
 /* RP's three loading zones: heavy 5-10, moderate 10-20, light 20-30, with about
