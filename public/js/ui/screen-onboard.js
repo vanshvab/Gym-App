@@ -38,8 +38,7 @@ function obAuth(){
   const e=CL().email||'';
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
     '<h2 style="font-size:20px">Спочатку — акаунт</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Пароля немає: на пошту прийде код. Акаунт потрібен для друзів, стрічки та спільних тренувань. '+
-    'Самі тренування зберігаються на цьому пристрої.</p>'+
+    '<p class="muted sm" style="margin:8px 0 0">Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.</p>'+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
@@ -72,22 +71,23 @@ function obYou(){
   const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
   return (signedIn()?'':obBack('auth'))+
     '<h2 style="font-size:20px">Трохи про тебе</h2>'+
-    '<p class="muted sm" style="margin:8px 0 16px">Від цього залежать нижня межа калорій, пороги відсотка жиру й мінімум клітковини. '+
-    'Це єдине, на що впливає ця відповідь: програму тренувань вона не міняє — доказів, що обсяг чи частота мають відрізнятись, немає.</p>'+
+    /* The reasoning — that there is no evidence volume or frequency should
+       differ — belongs in this comment, not on the screen. */
+    '<p class="muted sm" style="margin:8px 0 16px">Впливає лише на харчування. Програму тренувань не міняє.</p>'+
     '<div class="card">'+
       '<div class="sectitle" style="margin:0 0 10px">Орієнтири для розрахунків</div>'+
       '<div class="row wrap">'+opt('f','Жіночі')+opt('m','Чоловічі')+opt('','Не вказувати')+'</div>'+
       '<p class="tiny muted" style="margin:10px 0 0">'+
-        (sx===''?'Без відповіді беру суворішу межу калорій і не показую зауважень, що залежать від статі: порада без даних під нею — не порада.':
-         sx==='f'?'Межа калорій — 35 ккал на кг безжирової маси, пороги жиру 18 / 23 / 28 %, клітковина від 25 г. Пороги жиру — практика, а не доведений поріг.':
-                  'Межа калорій — 30 ккал на кг безжирової маси, пороги жиру 10 / 15 / 20 %, клітковина від 35 г. Пороги жиру — практика, а не доведений поріг.')+
+        (sx===''?'Без відповіді беру суворішу межу калорій і не показую зауважень, що залежать від статі.':
+         sx==='f'?'Калорії — від 35 ккал на кг безжирової маси. Жир 18 / 23 / 28 %, клітковина від 25 г.':
+                  'Калорії — від 30 ккал на кг безжирової маси. Жир 10 / 15 / 20 %, клітковина від 35 г.')+
       '</p>'+
     '</div>'+
     '<div class="card" style="margin-top:12px">'+
       '<label class="field"><span>Рік народження</span>'+
       '<input type="number" inputmode="numeric" min="1920" max="2020" value="'+esc(yr)+'" placeholder="—" '+
       'oninput="obBorn(this.value)"></label>'+
-      '<p class="tiny muted" style="margin:10px 0 0">Рік, а не вік: вік, записаний один раз, бреше наступного дня народження. Можна пропустити.</p>'+
+      '<p class="tiny muted" style="margin:10px 0 0">Можна пропустити.</p>'+
     '</div>'+
     '<button class="btn block primary" style="margin-top:16px" onclick="obSet(\'you\')">Далі</button>';
 }
@@ -100,7 +100,7 @@ function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
   let h=(signedIn()?'':obBack('auth'))+
     '<h2 style="font-size:20px">Є прогрес в інших застосунках?</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Перенесемо історію — тоді рекорди, графіки й підказки ваги працюють із першого дня, а не з нуля.</p>';
+    '<p class="muted sm" style="margin:8px 0 0">Рекорди й підказки ваги працюватимуть з першого дня.</p>';
   /* With history already in, the step used to offer only "next" and "add
      another file". Both move forward. A file picked by mistake had no way
      back and no way past: the lifter was stuck with it. These three are the
@@ -115,7 +115,7 @@ function obImport(){
     '<button class="btn block ghost sm" style="margin-top:10px" onclick="obSet(\'imp\')">Зроблю пізніше</button>';
   else h+='<div class="stack" style="margin-top:16px">'+
     '<button class="card" style="width:100%;text-align:left" onclick="importFilesSheet()"><div class="spread"><div>'+
-      '<b>Так, маю файли</b><div class="tiny muted" style="margin-top:4px">Hevy, MacroFactor чи будь-який інший експорт у CSV — один файл або кілька одразу: тренування, вага, заміри, їжа.</div></div>'+
+      '<b>Так, маю файли</b><div class="tiny muted" style="margin-top:4px">Hevy, MacroFactor, будь-який CSV. Можна кілька одразу.</div></div>'+
       '<span class="dim">›</span></div></button>'+
     '<div class="card flat"><b class="sm">Strava · Garmin</b>'+
       '<div class="tiny muted" style="margin-top:4px">Напряму ще не підключаються. Файл експорту з них можна імпортувати вже зараз.</div></div>'+
@@ -163,11 +163,13 @@ function viewHow(first){
   const mine=ST.mesos.slice(-3).reverse();
   return(first?'':'<button class="btn sm ghost" style="margin-bottom:12px" onclick="back()">‹ Назад</button>')+
     '<h2 style="font-size:20px">Що тренуємо?</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Яким би не був твій вибір, далі однаково: записуєш сети, після тренування відповідаєш, як відновлюєшся, — і наступний тиждень підлаштовується. '+
-    'Як вести план із тижня в тиждень, спитаю наступним кроком — коли план уже буде перед очима.</p>'+
+    /* What happens afterwards is the same either way and will be obvious
+       the first time it happens; it did not need forty words here, in front
+       of a person who has not chosen anything yet. */
+    '<p class="muted sm" style="margin:8px 0 0">Далі однаково: записуєш сети — наступний тиждень підлаштовується.</p>'+
     '<div style="margin-top:16px"></div>'+planDraftCard()+
     '<div class="stack">'+
-    opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — і програми з фокусом на одній зоні: руки, спина, шия і трапеції та інші. Обереш — і тренуєшся сьогодні.',"go('lib')")+
+    opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder()")+
     '</div>'+
     (mine.length?'<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
@@ -377,7 +379,11 @@ function viewLib(){
     '<h2 style="font-size:20px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
-    '<p class="tiny muted" style="margin:0 2px 0">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>'+
+    /* Nothing is said until a number is picked: with the pills right above
+       it, "programs are shown as they were written, pick a number and any of
+       them is rebuilt around it" was a sentence explaining the control the
+       reader was already looking at. */
+    (n?'<p class="tiny muted" style="margin:0 2px">Написані під інше число днів перебудовано.</p>':'')+
     /* The focus programs start below the first screenful. This line is what
        says, before any scrolling, that they exist and which zones they are. */
     '<button class="tiny muted" style="display:block;text-align:left;margin:12px 2px 0;padding:0" onclick="libToFocus()">'+
