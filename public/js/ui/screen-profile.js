@@ -74,12 +74,16 @@ function setGoal(g){ST.profile.goal=g;save();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
 function integrationsCard(){
   const n=ST.sessions.filter(s=>s.hevy).length;
+  const ms=(ST.profile.ms||[]).length;
   const soon=name=>'<div class="lrow"><div class="grow"><span class="nm sm">'+name+'</span>'+
     '<div class="tiny dim">Ще не підключається</div></div><span class="pill">скоро</span></div>';
   return'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Hevy</span>'+
     '<div class="tiny dim">'+(n?'Перенесено тренувань: '+n:'Історія з файла CSV')+'</div></div>'+
-    '<button class="btn sm" onclick="importHevySheet()">Імпорт із Hevy</button></div>'+
+    '<button class="btn sm" onclick="importHevySheet()">Тренування</button></div>'+
+    '<div class="lrow"><div class="grow"><span class="nm sm">Заміри з Hevy</span>'+
+    '<div class="tiny dim">'+(ms?'Днів з обхватами: '+ms:'Вага, жир і обхвати — окремий файл')+'</div></div>'+
+    '<button class="btn sm" onclick="importMeasureSheet()">Заміри</button></div>'+
     soon('Strava')+soon('Garmin')+'</div>';
 }
 /* The lifter's own ceilings, where a block has found them. */

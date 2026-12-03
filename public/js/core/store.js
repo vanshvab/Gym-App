@@ -11,7 +11,7 @@ const KEY='overhuman.v1';
 /* ---------- state ---------- */
 function blank(){return{
   v:2,
-  profile:{name:'',goal:'bulk',height:181,bw:[],lm:{}},
+  profile:{name:'',goal:'bulk',height:181,bw:[],ms:[],lm:{}},
   settings:{rest:150,theme:'',unit:'kg'},
   customEx:[], exNotes:{}, mesos:[], sessions:[], draft:null,
   food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[]},

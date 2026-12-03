@@ -361,6 +361,95 @@ function hevyImport(text){
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
   sheet(h);
 }
+/* ============================================================
+   Measurements — a second, separate export from Hevy
+   Columns: date, weight_kg, fat_percent, neck_cm, shoulder_cm, chest_cm,
+   left_bicep_cm, right_bicep_cm, left_forearm_cm, right_forearm_cm,
+   abdomen_cm, waist_cm, hips_cm, left_thigh_cm, right_thigh_cm,
+   left_calf_cm, right_calf_cm
+
+   Its own file and its own button, because it is its own kind of data: the
+   workout export is a log of what was done, this is a record of what the body
+   is. Most rows carry only a weight; a handful carry the tape. Both shapes are
+   normal and neither overwrites the other.
+   ============================================================ */
+const MEASURE_COL={neck_cm:'neck',shoulder_cm:'shoulder',chest_cm:'chest',
+  left_bicep_cm:'bicepL',right_bicep_cm:'bicepR',
+  left_forearm_cm:'forearmL',right_forearm_cm:'forearmR',
+  abdomen_cm:'abdomen',waist_cm:'waist',hips_cm:'hips',
+  left_thigh_cm:'thighL',right_thigh_cm:'thighR',
+  left_calf_cm:'calfL',right_calf_cm:'calfR'};
+
+function importMeasureSheet(){
+  sheet('<h3>Імпорт замірів</h3>'+
+    '<p class="muted sm">У Hevy це окремий файл: Profile → Settings → Export Data. '+
+    'Крім тренувань надходить <b>measurement_data.csv</b> — вага, відсоток жиру й обхвати. '+
+    'Вибери саме його. Наявні записи не перезаписуються.</p>'+
+    '<input type="file" accept=".csv,text/csv" id="ms_f" style="margin-top:14px" onchange="doMeasureImport(this)">'+
+    '<div id="ms_msg" class="tiny muted" style="margin-top:12px"></div>');
+}
+function doMeasureImport(inp){
+  const f=inp.files[0]; if(!f)return;
+  const msg=()=>$('#ms_msg');
+  if(msg())msg().textContent=tr('Читаю файл…');
+  const r=new FileReader();
+  r.onload=()=>{
+    try{ measureImport(r.result) }
+    catch(e){ if(msg())msg().textContent=tr('Не вдалось розібрати файл: '+e.message) }
+  };
+  r.readAsText(f);
+}
+function measureImport(text){
+  const rows=parseCSV(text);
+  if(rows.length<2)throw new Error('файл порожній');
+  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/^"|"$/g,''));
+  const iDate=head.indexOf('date');
+  if(iDate<0)throw new Error('це не схоже на експорт замірів Hevy');
+  const iW=head.indexOf('weight_kg'), iF=head.indexOf('fat_percent');
+  const cols=Object.keys(MEASURE_COL).map(c=>[head.indexOf(c),MEASURE_COL[c]]).filter(p=>p[0]>=0);
+  if(iW<0&&!cols.length)throw new Error('у файлі немає ні ваги, ні обхватів');
+
+  const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?null:n};
+  let wAdded=0,wHad=0,mAdded=0,bad=0;
+  const haveBW={}; (ST.profile.bw||[]).forEach(b=>haveBW[b.date]=1);
+
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i]; if(!r[iDate])continue;
+    const d=hevyDate(r[iDate]);
+    if(!d){bad++;continue}
+    const date=iso(d);
+    const kg=iW>=0?num(r[iW]):null;
+    if(kg!=null){
+      if(haveBW[date])wHad++;
+      else{addBW(kg,date);haveBW[date]=1;wAdded++}
+    }
+    const rec={date:date};let any=false;
+    cols.forEach(([ix,k])=>{const v=num(r[ix]);if(v!=null){rec[k]=v;any=true}});
+    if(iF>=0){const f=num(r[iF]);if(f!=null){rec.fat=f;any=true}}
+    if(any){addMeasure(rec);mAdded++}
+  }
+  save();
+
+  const oddW=bwOddities(), oddM=measureOddities();
+  let h='<h3>Заміри імпортовано</h3>'+
+    '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
+    '<div><div class="tiny dim">Днів ваги</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+wAdded+'</b></div>'+
+    '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+wHad+'</b></div>'+
+    '<div><div class="tiny dim">Днів з обхватами</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+mAdded+'</b></div></div></div>';
+  if(bad)h+='<p class="muted sm" style="margin-top:12px">Рядків з нечитабельною датою: '+bad+'. Їх пропущено.</p>';
+  const odd=oddW.map(o=>[o.date,Math.round(o.kg*10)/10+' кг — '+o.why])
+         .concat(oddM.map(o=>[o.date,o.why]));
+  if(odd.length){
+    h+='<p class="muted sm" style="margin-top:14px">Числа, які варто перевірити: '+odd.length+'. '+
+       'Нічого не змінено — можливо, вони правдиві. Але мовчати про них не можна.</p>'+
+       '<div class="card tiny" style="margin-top:8px">'+odd.slice(0,10).map(o=>
+       '<div class="lrow"><span class="dim" style="min-width:86px">'+esc(o[0])+'</span><span class="grow">'+esc(o[1])+'</span></div>').join('')+
+       (odd.length>10?'<div class="dim" style="margin-top:6px">…і ще '+(odd.length-10)+'</div>':'')+'</div>';
+  }
+  h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
+  sheet(h);
+}
+
 function setExMuscle(id,m){
   const e=ST.customEx.find(x=>x.id===id); if(!e)return;
   e.pri=m?[m]:[]; save();

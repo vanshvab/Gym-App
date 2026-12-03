@@ -129,6 +129,81 @@ function addBW(kg,d){
   bw.push({date:d||today(),kg});bw.sort((a,b)=>a.date<b.date?1:-1);
   ST.profile.bw=bw;save();
 }
+/* ---------- measurements ----------
+   Kept apart from bodyweight on purpose. Weight is one number a day and drives
+   the expenditure maths; a tape measurement is a handful of numbers every week
+   or two and drives nothing automatically — it is evidence a human reads. The
+   two have different cadences, different error modes and different jobs, so
+   they are stored separately and imported separately.
+
+   Sides are stored apart (bicepL, bicepR) rather than averaged. An average
+   hides the thing worth seeing, which is a difference that grows.          */
+const MEASURE=[
+  ['neck','Шия','Neck'],['shoulder','Плечі','Shoulders'],['chest','Груди','Chest'],
+  ['bicepL','Біцепс лівий','Left bicep'],['bicepR','Біцепс правий','Right bicep'],
+  ['forearmL','Передпліччя ліве','Left forearm'],['forearmR','Передпліччя праве','Right forearm'],
+  ['abdomen','Живіт','Abdomen'],['waist','Талія','Waist'],['hips','Стегна','Hips'],
+  ['thighL','Стегно ліве','Left thigh'],['thighR','Стегно праве','Right thigh'],
+  ['calfL','Литка ліва','Left calf'],['calfR','Литка права','Right calf']
+];
+const MEASURE_KEYS=MEASURE.map(m=>m[0]);
+const mLabel=k=>{const m=MEASURE.find(x=>x[0]===k);return m?m[1]:k};
+
+/* A day's measurements. Only the fields actually present are written, so a day
+   where only the waist was measured does not blank the rest. */
+function addMeasure(rec){
+  if(!ST.profile.ms)ST.profile.ms=[];
+  const d=rec.date||today();
+  let row=ST.profile.ms.find(r=>r.date===d);
+  if(!row){row={date:d};ST.profile.ms.push(row)}
+  MEASURE_KEYS.concat(['fat']).forEach(k=>{if(rec[k]!=null&&rec[k]!=='')row[k]=rec[k]});
+  ST.profile.ms.sort((a,b)=>a.date<b.date?1:-1);
+  save();
+  return row;
+}
+
+/* ---------- is this number believable? ----------
+   Flagging, never blocking: the lifter is allowed a strange number, because it
+   may be true. Silence is what is not allowed.
+
+   Weight: a day that sits more than ODD_BW_KG away from where its neighbours
+   put it. A real cut does not move 3.5 kg down and 4 kg back up in a fortnight;
+   a wrong digit does. Measured against the neighbours rather than against the
+   previous day, so a genuine steady trend never trips it.
+
+   Tape: a jump no tape makes in two weeks, and a left/right gap wide enough
+   that the likelier explanation is that the two sides were measured at
+   different points on the limb.                                            */
+const ODD_BW_KG=2.5, ODD_CM_JUMP=5, ODD_CM_SIDES=4;
+function bwOddities(list){
+  const bw=(list||ST.profile.bw||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
+  const out=[];
+  for(let i=1;i<bw.length-1;i++){
+    const ref=(bw[i-1].kg+bw[i+1].kg)/2;
+    const d=bw[i].kg-ref;
+    if(Math.abs(d)>ODD_BW_KG)out.push({date:bw[i].date,kg:bw[i].kg,off:Math.round(d*10)/10,
+      why:'сусідні дні дають '+(Math.round(ref*10)/10)+' кг'});
+  }
+  return out;
+}
+function measureOddities(list){
+  const ms=(list||ST.profile.ms||[]).slice().sort((a,b)=>a.date>b.date?1:-1);
+  const out=[], prev={};
+  ms.forEach(r=>{
+    MEASURE_KEYS.forEach(k=>{
+      const v=r[k]; if(v==null)return;
+      if(prev[k]!=null&&Math.abs(v-prev[k])>ODD_CM_JUMP)
+        out.push({date:r.date,k,v,why:mLabel(k)+': '+prev[k]+' → '+v+' см'});
+      prev[k]=v;
+    });
+    [['bicepL','bicepR'],['forearmL','forearmR'],['thighL','thighR'],['calfL','calfR']].forEach(p=>{
+      if(r[p[0]]!=null&&r[p[1]]!=null&&Math.abs(r[p[0]]-r[p[1]])>ODD_CM_SIDES)
+        out.push({date:r.date,k:p[0],v:r[p[0]],
+          why:mLabel(p[0])+' і '+mLabel(p[1])+' різняться на '+Math.round(Math.abs(r[p[0]]-r[p[1]])*10)/10+' см'});
+    });
+  });
+  return out;
+}
 function bwTrend(days){
   const bw=ST.profile.bw.filter(b=>b.date>=addDays(today(),-(days||14))).slice().reverse();
   if(bw.length<3)return null;
