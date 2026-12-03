@@ -235,16 +235,22 @@ function viewLog(){
     if(tl)h+='<p class="tiny" style="margin:8px 0 0"><b class="num">'+tl+'</b></p>';
     if(en.hint)h+='<p class="tiny" style="margin:4px 0 0;color:var(--signal)">'+esc(en.hint)+'</p>';
 
-    h+='<div class="sets" style="margin-top:10px"><div class="sethead"><span>#</span><span>Вага</span><span>Повт.</span><span>RIR</span><span></span></div>';
+    h+='<div class="sets" style="margin-top:10px"><div class="sethead"><span>#</span><span>Було</span><span>Вага</span><span>Повт.</span><span>RIR</span><span></span></div>';
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
+      /* Last time, in a column of its own. It used to be the placeholder
+         inside the weight box, which disappears the moment anything is typed
+         — exactly when it is wanted, because you enter the weight and then
+         want to check the reps against last time. */
+      const prevCell=ps?(kgStr(ps.w)+'<span class="x"> × </span>'+ps.reps):'—';
       /* Saved on every keystroke, not on leaving the field: a value half typed
          when the lifter taps another tab — or when iOS kills the app — is
          already in the draft. */
       const v=draftVerdict(d,ei,si,odd), bad=f=>v&&v.flags.some(x=>x.field===f)?' class="oddin"':'';
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'">'+
-        '<button class="n" onclick="toggleWarm('+ei+','+si+')" title="Розминковий">'+(s.warm?'<span style="color:var(--signal)">W</span>':(si+1-en.sets.slice(0,si).filter(x=>x.warm).length))+'</button>'+
+        '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
+        '<div class="prev">'+prevCell+'</div>'+
         '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
         '<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+(s.fail?'ДО ВІДМ.':(s.rir===''?'RIR':(s.rir>=5?'5+':s.rir)))+'</button>'+
@@ -376,7 +382,55 @@ function doneSet(ei,si){
   } else s.done=false;
   save();render();
 }
-function toggleWarm(ei,si){const s=ST.draft.entries[ei].sets[si];s.warm=!s.warm;save();render()}
+/* ---------- what kind of set this is ----------
+   The marker in the first column, and the sheet behind it.
+
+   Four kinds, and one of them is deliberately not stored the way the others
+   are. Warm-up and drop are properties of the set, so they are flags on it.
+   "To failure" is not a kind of set in this engine, it is a reserve of zero —
+   and the reserve is what drives the volume ceiling, so it has exactly one
+   home. Picking "to failure" here writes RIR 0, the same field the RIR pad
+   writes. Two places to say the same thing would eventually disagree, and the
+   engine would believe whichever it read last. */
+function setMark(s,en,si){
+  if(s.warm)return'W';
+  if(s.fail||s.rir===0||s.rir==='0')return'F';
+  if(s.drop)return'D';
+  return String(si+1-en.sets.slice(0,si).filter(x=>x.warm).length);
+}
+function setTypeSheet(ei,si){
+  const s=ST.draft.entries[ei].sets[si];
+  const row=(mark,cls,name,why,on,fn)=>
+    '<button class="lrow" style="width:100%;text-align:left" onclick="'+fn+'">'+
+      '<b style="width:26px;flex:none;text-align:center;'+cls+'">'+mark+'</b>'+
+      '<span class="grow"><span class="nm sm">'+name+'</span>'+
+      '<span class="tiny dim" style="display:block">'+why+'</span></span>'+
+      (on?'<span class="tiny" style="color:var(--ok)">✓</span>':'')+'</button>';
+  sheet('<h3>Тип сета</h3>'+
+    row('W','color:var(--signal)','Розминковий','Не рахується в обʼєм і не йде в стимул',
+        !!s.warm,'setType('+ei+','+si+',\'warm\')')+
+    row('1','','Робочий','Звичайний сет: рахується повністю',
+        !s.warm&&!s.drop&&!(s.fail||s.rir===0),'setType('+ei+','+si+',\'work\')')+
+    row('F','color:var(--bad)','До відмови','Ставить запас 0 — те саме поле, що й RIR, щоб не було двох правд',
+        !!(s.fail||s.rir===0),'setType('+ei+','+si+',\'fail\')')+
+    row('D','color:var(--cool)','Дроп-сет','Одразу після попереднього з меншою вагою, без відпочинку',
+        !!s.drop,'setType('+ei+','+si+',\'drop\')')+
+    '<button class="btn block ghost sm danger" style="margin-top:12px" onclick="dropSetAt('+ei+','+si+')">Прибрати сет</button>');
+}
+function setType(ei,si,k){
+  const s=ST.draft.entries[ei].sets[si];
+  s.warm=k==='warm'; s.drop=k==='drop';
+  if(k==='fail'){s.fail=true;s.rir=0}
+  else if(s.fail||s.rir===0){s.fail=false;s.rir=''}
+  save();closeSheet();render();
+}
+/* Remove one set, not only the last. The row that is wrong is rarely the one
+   at the bottom. */
+function dropSetAt(ei,si){
+  const en=ST.draft.entries[ei];
+  if(en.sets.length<=1){closeSheet();return}
+  en.sets.splice(si,1);save();closeSheet();render();
+}
 /* RIR for every set of a movement in one sheet: one tap per set, and the value
    both the load suggestion and the stimulating-rep count depend on. */
 function rirPad(ei){
