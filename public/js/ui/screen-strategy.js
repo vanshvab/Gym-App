@@ -66,13 +66,41 @@ function stratProgram(){
     (days.some(function(x){return x.t.kind!=='flat'})
       ? 'Вуглеводи зсунуто на тренувальні дні: калорії за тиждень ті самі, розкладені під навантаження.'
       : 'Однаково щодня: або тренувальних днів ще не задано, або циклювання вуглеводів вимкнено.')+'</p>';
-  /* Складання програми з нуля — повний майстер; поруч два дотики до того,
-     що міняють найчастіше. */
-  h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Нова програма</button>'+
-     '<div class="row" style="margin-top:8px">'+
-     '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-     '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
+  /* Кнопка дії. Поки програми немає, складання з нуля — головне, що тут
+     можна зробити. Щойно вона є, «Нова програма» головною бути перестає:
+     найпомітніша кнопка на екрані, яка пропонує створити те, що вже
+     створено, читається як «нічого не збереглося», і людина починає
+     сумніватися, чи застосунок узагалі щось памʼятає. Тоді головне — чек-ін,
+     а складання з нуля стає тим, чим воно є: рідкісною дією, яка стирає
+     поточну програму. */
+  /* curPhase() never comes back empty — it makes a default one when the goal
+     changes — so its existence proves nothing. A phase the person actually
+     started carries the day they started it; the auto-made one carries null.
+     That is the honest test for "is there a program here". */
+  const cph=curPhase(), got=!!(cph&&cph.start);
+  if(!got){
+    h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Скласти програму</button>'+
+       '<div class="row" style="margin-top:8px">'+
+       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
+       '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
+  }else{
+    h+='<button class="btn block primary" style="margin-top:14px" onclick="checkInSheet()">Чек-ін</button>'+
+       '<div class="row" style="margin-top:8px">'+
+       '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
+       '<button class="btn grow ghost" onclick="wizRestartAsk()">Почати заново</button></div>';
+  }
   return h+'</div>';
+}
+
+/* Складання з нуля поверх наявної програми. Питається, бо це не те саме, що
+   «змінити ціль»: майстер перезадає фазу, темп і цілі, а поточна програма з
+   її тижнями зникає. Дія, яку легко натиснути випадково, і важко відкотити. */
+function wizRestartAsk(){
+  const ph=curPhase();
+  if(!ph)return wizStart();
+  confirmSheet('Почати програму заново?',
+    'Поточна програма — '+(DIET_KIND_N[ph.kind]||ph.kind)+' від '+fmtD(ph.start)+' — буде замінена. Записана їжа, вага й тренування лишаться.',
+    'Почати заново',function(){closeSheet();wizStart()});
 }
 
 /* ---------- shortcuts ----------

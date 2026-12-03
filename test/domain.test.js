@@ -505,6 +505,22 @@ t('a choice that does nothing until some future event is a broken setting',()=>{
   ok(!B.setProtLevel('whatever'),'an unknown level is refused');
 });
 
+t('a phase always exists, so its existence cannot mean a program was set up',()=>{
+  const {api:B}=boot();
+  /* curPhase() makes one on demand when the goal changes, so it never comes
+     back empty. A screen that took that as "there is a program here" would
+     be right by accident; one that took it the other way would offer to
+     create what already exists, which reads as "nothing was saved". The
+     honest test is the start date: the auto-made phase has none. */
+  const auto=B.curPhase();
+  ok(auto,'there is always a phase object');
+  is(auto.start,null,'but an auto-made one was never started by anyone');
+  B.startPhase({kind:'cut',preset:'std',weeks:4,start:B.today()});
+  const mine=B.curPhase();
+  ok(mine.start,'a phase the lifter began carries the day they began it');
+  is(mine.kind,'cut');
+});
+
 /* ---------- the program library ---------- */
 t('every program: real catalogue movements, sets between MEV and MAV in week 1',()=>{
   ok(A.PROGRAMS.length>=5,'five programs');
