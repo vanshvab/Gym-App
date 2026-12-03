@@ -82,10 +82,25 @@ function stratTargets(){
   return'<div class="sectitle">'+esc(tr('Цілі на день'))+'</div><div class="card">'+
     '<div class="sttg">'+cell(g.kcal,' '+tr('ккал'),'Калорії','var(--fg)')+cell(g.p,' '+tr('г'),'Білок','var(--mp)')+
       cell(g.f,' '+tr('г'),'Жири','var(--mf)')+cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)')+'</div>'+
-    '<p class="tiny muted" style="margin:12px 0 0">'+esc(tr(!has?'Ще не розраховані: модель почне, коли буде тиждень їжі й два тижні зважувань. Можна задати вручну.':
-      man?'Задано вручну. Наступний чек-ін запропонує цифри моделі.':'Розраховано моделлю на чек-іні.'))+'</p>'+
+    (has?'<p class="tiny muted" style="margin:12px 0 0">'+esc(tr(man?'Задано вручну. Наступний чек-ін запропонує цифри моделі.':'Розраховано моделлю на чек-іні.'))+'</p>':stratNeeds())+
     '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="goalsSheet()">'+esc(tr('Задати вручну'))+'</button>'+
     '<button class="btn primary grow" onclick="checkInSheet()">'+esc(tr('Порахувати'))+'</button></div></div>';
+}
+
+/* What the model still needs before it can give a first target, counted
+   live, so "not yet" comes with how far there is to go. The rule is the
+   engine's own (measureNeeds): over the last 14 days, at least 7 days of
+   food, two weigh-ins in each week, and one weigh-in before the window. */
+function stratNeeds(){
+  const n=measureNeeds(usableWindow());
+  const row=(ok,t,v,of)=>'<div class="stnr'+(ok?' ok':'')+'"><span class="stnc">'+(ok?icon('check',14):'')+'</span>'+
+    '<span class="grow">'+esc(tr(t))+'</span><b class="num">'+v+(of!=null?'<small> / '+of+'</small>':'')+'</b></div>';
+  return'<p class="tiny muted" style="margin:14px 0 8px">'+esc(tr('Перші цілі зʼявляться самі, щойно буде все це:'))+'</p>'+
+    row(n.food>=n.needFood,'Днів із записаною їжею за 2 тижні',n.food,n.needFood)+
+    row(n.weighA>=2,'Зважувань у перший тиждень',n.weighA,2)+
+    row(n.weighB>=2,'Зважувань у другий тиждень',n.weighB,2)+
+    row(n.before,'Зважування до початку цих 2 тижнів',n.before?1:0,1)+
+    '<p class="tiny muted" style="margin:10px 0 0">'+esc(tr('Швидше: перенеси історію з MacroFactor чи Garmin у «Більше → Імпорт і дані» — тоді цілі будуть одразу. Або задай їх вручну.'))+'</p>';
 }
 
 /* ---------- the goal ---------- */
