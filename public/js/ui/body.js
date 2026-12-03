@@ -1,66 +1,162 @@
-/* OVERHUMAN — the body map
-   Which muscles a movement trains, and which ones a week has actually hit.
+/* OVERHUMAN — the body map, drawn
+   The designer's figures from the Figma file "Muscle Map", one vector per
+   muscle, rendered as inline SVG and tinted from the week's volume.
 
-   The alternative was a photograph per muscle group, which is what the
-   reference images are: a stock anatomy series. Twenty of those is tens of
-   megabytes in an app that is currently under one, none of it is licensed
-   for publishing, and a raster cannot be recoloured — the accent changed
-   once already today, and in the light theme the cut-outs would read as
-   pieces of a different app.
+   What this replaced: a vendored 209KB web component with twenty coarse
+   muscle groups, loaded on demand, hydrated a frame late, and carrying
+   shapes its own group list did not cover (which painted black and had to be
+   repainted by hand). The figures here are ours, they are about 60KB of path
+   data for both sexes, they name every muscle the designer drew, and they go
+   into the HTML string with the rest of the screen — so there is no loading
+   state, no hydration pass and nothing to repaint.
 
-   This is @lucawahlen/human-muscle (MIT, vendored in vendor/): one 209KB
-   module carrying a front and a back body with twenty named muscle groups,
-   each of which takes its own fill and opacity. It is loaded on demand, the
-   first time a screen asks for a body, so it costs nothing on the screens
-   that do not.
-
-   Layer rule: files under domain/ and core/ never touch the DOM.
+   The data modules (data/body-male.js, data/body-female.js) hold geometry and
+   nothing else; the layer-to-group dictionary and the volume bands are in
+   domain/body-map.js. This file is the only one that knows about SVG.
 */
 
-/* Our muscle keys against theirs. Twenty of our twenty-one have a shape;
-   the tibialis does not exist in the model, so it is left off the body and
-   stays where it already is, in the volume chart. */
-const BODY_MUS={
-  chest:'chest', back:'lats', traps:'traps', neck:'neck',
-  sdelt:'sideDelts', rdelt:'rearDelts', fdelt:'frontDelts',
-  biceps:'biceps', triceps:'triceps', forearm:'forearms',
-  quads:'quads', hams:'hamstrings', glutes:'glutes',
-  abduct:'abductors', adduct:'adductors', calves:'calves',
-  abs:'abs', obliques:'obliques', erectors:'lowerBack', cuff:'rotatorCuffs'
-};
-let BODYN=0, BODYMOD=null;
-function bodyLoad(){
-  if(BODYMOD)return BODYMOD;
-  /* Resolved against the page, explicitly. A dynamic import inside a classic
-     script takes its base URL from the SCRIPT, not the document, so a plain
-     './vendor/...' here asks for /js/ui/vendor/... and the server answers
-     with index.html — which fails MIME checking and looks like a missing
-     module rather than a wrong path. */
-  const url=new URL('vendor/human-muscle.js',document.baseURI).href;
-  BODYMOD=import(url).catch(function(e){BODYMOD=null;throw e});
-  return BODYMOD;
+/* Which figure. The profile's own answer, and male when it has not been
+   answered — a map has to draw somebody.
+
+   The female figure is used only once its muscle layers are there. Figma's
+   read limit ran out part way through the extraction, so data/body-female.js
+   currently holds the silhouette and nothing else; a female silhouette with
+   male muscles inside it would be worse than a male figure, because the
+   shapes would not sit where the outline says they should. Drop the female
+   groups in and this falls through to them with nothing else to change. */
+function bodyData(sex){
+  const s=sex||(typeof SEX==='function'?SEX():'');
+  const f=(typeof BODY_FEMALE!=='undefined')?BODY_FEMALE:null;
+  const whole=f&&f.f&&f.b&&Object.keys(f.f).length&&Object.keys(f.b).length;
+  return (s==='f'&&whole)?f:BODY_MALE;
 }
 
-/* A placeholder the renderer fills in later. The weights are a map of our
-   muscle keys to 0..1 — how strongly to light that group. */
+/* The frame holds both figures side by side; the front one is the left half.
+   A layer belongs to the figure whose half its own box sits in, which is how
+   the silhouette pieces (two bodies, one group) get sorted without the data
+   having to say which is which. */
+function bodySide(fig,ent){
+  const a=ent.split(','), x=+a[0]+(+a[2])/2;
+  return x<fig.w/2?'f':'b';
+}
+
+/* The extent of one side, silhouette and muscles together. */
+function bodySpan(fig,side){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  ['s',side].forEach(function(p){
+    Object.keys(fig[p]).forEach(function(id){
+      const ent=fig[p][id]; if(bodySide(fig,ent)!==side)return;
+      const a=ent.split(','), x=+a[0], y=+a[1];
+      if(x<x0)x0=x; if(y<y0)y0=y;
+      if(x+(+a[2])>x1)x1=x+(+a[2]); if(y+(+a[3])>y1)y1=y+(+a[3]);
+    });
+  });
+  return [x0,y0,x1-x0,y1-y0];
+}
+/* One box size for both figures, so the two are drawn at the same scale the
+   way they are in the frame: a back that came out a tenth larger than the
+   front reads as a different body, and the switch between them flickers. */
+function bodyScale(fig){
+  if(fig._vb)return fig._vb;
+  const f=bodySpan(fig,'f'), b=bodySpan(fig,'b'), pad=24;
+  return fig._vb=[Math.max(f[2],b[2])+pad*2, Math.max(f[3],b[3])+pad*2];
+}
+
+/* One figure: the silhouette underneath, then its muscles, each tinted by the
+   strongest of the groups that claim it. */
+function bodyFig(fig,side,w){
+  const sil=[], mus=[], lit=[];
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  function take(id,ent,into,attr){
+    if(bodySide(fig,ent)!==side)return;
+    const a=ent.split(','), x=+a[0], y=+a[1], bw=+a[2], bh=+a[3];
+    const d=a.slice(4).join(',');
+    if(x<x0)x0=x; if(y<y0)y0=y;
+    if(x+bw>x1)x1=x+bw; if(y+bh>y1)y1=y+bh;
+    into.push('<path transform="translate('+x+' '+y+')" d="'+d+'"'+(attr||'')+'/>');
+  }
+  Object.keys(fig.s).forEach(function(id){take(id,fig.s[id],sil,'')});
+  Object.keys(fig[side]).forEach(function(id){
+    /* The strongest claim wins: the two deltoid shapes answer to three of our
+       groups and the glute shape to two, so a lateral raise and a press do
+       not have to agree about how bright the shoulder is. */
+    let best=null;
+    bodyGroups(id).forEach(function(g){
+      const v=w&&w[g]; if(v===undefined||v===null)return;
+      const st=bodyState(v);
+      if(st&&(!best||st.o>best.o))best=st;
+    });
+    /* Every muscle is drawn in the base colour first and the lit ones again
+       on top. Painting the highlight at an opacity straight onto the card
+       would blend it towards the card instead: on a dark screen a muscle at
+       a third of the way up would come out DARKER than an untrained one,
+       which says the opposite of what it means. Over the base it only ever
+       goes from grey towards the highlight. */
+    take(id,fig[side][id],mus,'');
+    if(best)take(id,fig[side][id],lit,
+      ' fill-opacity="'+best.o+'"'+
+      /* Past MRV is not more of the same colour. It is the one band that
+         means stop, so it is outlined in the colour the rest of the app
+         uses to say exactly that. */
+      (best.over?' stroke="var(--bad)" stroke-width="9" stroke-linejoin="round"':''));
+  });
+  /* The shared box, centred on this side's own content. */
+  const sc=bodyScale(fig);
+  const vb=[(x0+x1)/2-sc[0]/2,(y0+y1)/2-sc[1]/2,sc[0],sc[1]].join(' ');
+  return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+
+    '<g fill="var(--bm-sil)">'+sil.join('')+'</g>'+
+    '<g fill="var(--bm-base)">'+mus.join('')+'</g>'+
+    '<g fill="var(--bm-hi)">'+lit.join('')+'</g></svg>';
+}
+
+/* A weight into a paint state. Two kinds of caller: a week of training passes
+   a band name from domain/body-map.js, and a single exercise or session
+   passes a plain 0..1 strength, because "this movement trains that" has
+   nothing to do with landmarks. */
+function bodyState(v){
+  if(typeof v==='string'){
+    for(let i=0;i<BODY_BANDS.length;i++)if(BODY_BANDS[i].k===v)return BODY_BANDS[i];
+    return null;
+  }
+  const n=Math.max(0,Math.min(1,+v||0));
+  return n>0?{k:'ex',o:(0.34+0.66*n).toFixed(2)}:null;
+}
+
+let BODYN=0;
+/* Both figures, and under them a switch for the screens too narrow to hold
+   the two at a readable size. The switch is CSS, not script: the container
+   query decides, so it is right on the first frame and stays right if the
+   card around it changes width. */
 function bodyMap(weights,o){
   o=o||{};
-  const id='bm'+(++BODYN);
-  return'<div class="bodymap'+(o.cls?' '+o.cls:'')+'" id="'+id+'" '+
-    'data-w="'+esc(JSON.stringify(weights||{}))+'"'+
-    (o.sex?' data-sex="'+esc(o.sex)+'"':'')+'></div>';
+  const fig=bodyData(o.sex), id='bm'+(++BODYN), w=weights||{};
+  return'<div class="bm'+(o.cls?' '+o.cls:'')+'" id="'+id+'" data-side="f">'+
+    '<div class="bmrow">'+
+      '<div class="bmfig" data-s="f">'+bodyFig(fig,'f',w)+'</div>'+
+      '<div class="bmfig" data-s="b">'+bodyFig(fig,'b',w)+'</div>'+
+    '</div>'+
+    '<div class="bmsw" role="tablist">'+
+      '<button type="button" class="on" onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
+      '<button type="button" onclick="bodyFlip(\''+id+'\',\'b\')">Ззаду</button>'+
+    '</div></div>';
 }
-/* A week against the landmarks: nothing at all is unlit, and everything else
-   runs from a quarter to full as the sets climb towards MRV. The floor is
-   there because one set and twenty sets must not look the same, but one set
-   must still be visible — "I did touch this" is the question the picture is
-   answering. */
+function bodyFlip(id,s){
+  const el=document.getElementById(id); if(!el)return;
+  el.setAttribute('data-side',s);
+  const b=el.querySelectorAll('.bmsw button');
+  b[0].classList.toggle('on',s==='f'); b[1].classList.toggle('on',s==='b');
+}
+
+/* ---------- what to light ----------
+
+   A week against the landmarks. Indirect sets count half, as everywhere else.
+   Nothing trained is left at the base colour: a group that was not touched is
+   a fact worth seeing, and so is one that was touched once. */
 function bodyForWeek(vol,ind){
   const w={};
-  Object.keys(BODY_MUS).forEach(function(k){
-    const n=(vol[k]||0)+((ind&&ind[k])||0)*0.5, L=lm(k);
-    if(!(n>0)||!L)return;
-    w[k]=0.25+0.75*Math.min(1,n/(L.mrv||20));
+  bodyDrawn().forEach(function(k){
+    const n=(vol[k]||0)+((ind&&ind[k])||0)*0.5;
+    const b=bodyBand(k,n); if(b)w[k]=b.k;
   });
   return w;
 }
@@ -75,57 +171,10 @@ function bodyForSets(entries){
   });
   return w;
 }
-
 /* The two weights a movement gets: what it is for, and what it also uses. */
 function bodyForEx(ex){
   const w={};
   (ex.sec||[]).forEach(function(k){w[k]=0.42});
   (ex.pri||[]).forEach(function(k){w[k]=1});
   return w;
-}
-
-function hydrateBodies(){
-  const list=Array.prototype.slice.call(document.querySelectorAll('.bodymap:not([data-on])'));
-  if(!list.length)return;
-  list.forEach(function(el){el.setAttribute('data-on','1')});
-  bodyLoad().then(function(){
-    const cs=getComputedStyle(document.documentElement);
-    const accent=cs.getPropertyValue('--hi').trim()||'#5C9DFF';
-    const rest=cs.getPropertyValue('--body-rest').trim()||'rgba(242,242,244,.15)';
-    list.forEach(function(el){
-      let w={};
-      try{w=JSON.parse(el.getAttribute('data-w')||'{}')}catch(e){}
-      const styles={};
-      Object.keys(w).forEach(function(k){
-        const g=BODY_MUS[k]; if(!g)return;
-        const v=Math.max(0,Math.min(1,+w[k]||0));
-        if(v>0)styles[g]={fill:accent,opacity:0.3+0.7*v};
-      });
-      const n=document.createElement('human-muscle');
-      n.setAttribute('gender',el.getAttribute('data-sex')==='f'?'female':'male');
-      n.setAttribute('background-color',rest);
-      n.setAttribute('default-muscle-color',rest);
-      el.innerHTML='';
-      el.appendChild(n);
-      n.muscleStyles=styles;
-      /* The model has shapes its own list of muscle groups does not cover —
-         "shins" is one, and there is at least one more with no id at all.
-         Nothing ever styles them, so they paint black: two gashes down the
-         shins and a wedge in the lower back. Rather than name them, paint
-         whatever came out black in the colour of an unlit muscle. Elements
-         that carry their own fill are left alone, which is every group the
-         map actually lights. */
-      requestAnimationFrame(function(){
-        const r=n.shadowRoot; if(!r)return;
-        r.querySelectorAll('path,polygon,g').forEach(function(x){
-          if(x.getAttribute('style'))return;
-          if(getComputedStyle(x).fill==='rgb(0, 0, 0)')x.style.fill=rest;
-        });
-      });
-    });
-  }).catch(function(){
-    /* The body is an illustration of something the screen already says in
-       words, so a module that will not load leaves no hole and no message. */
-    list.forEach(function(el){el.remove()});
-  });
 }

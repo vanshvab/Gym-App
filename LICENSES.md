@@ -77,32 +77,19 @@ Copyright ZXing authors and the @zxing/library contributors
 https://www.apache.org/licenses/LICENSE-2.0
 ```
 
-## human-muscle — the body map
+## The body map
 
-`public/vendor/human-muscle.js` is `@lucawahlen/human-muscle` 1.0.0,
-unmodified: a custom element carrying a front and a back body with twenty
-named muscle groups, each of which takes its own fill and opacity.
+`public/js/data/body-male.js` and `public/js/data/body-female.js` are the
+figures from our own Figma file, page "Muscle Map": one vector per muscle,
+exported as path data and nothing else. They are ours, so there is nothing
+to credit here — this section exists to say what used to be in its place.
 
-Why vector rather than the anatomy photographs it replaces. Those are a stock
-series; twenty of them is tens of megabytes in an app that is under one, none
-of it is licensed for publishing, and a raster cannot be recoloured — the
-accent colour changed once in a single afternoon, and in the light theme the
-cut-outs would read as pieces of a different app.
-
-It is loaded on demand, the first time a screen asks for a body, so it costs
-nothing on the screens that never do.
-
-One correction is applied at runtime rather than to the file: the model has
-shapes its own list of muscle groups does not cover — `shins` is one, and
-there is at least one more with no id — which nothing styles and which
-therefore paint black. Anything that comes out black is repainted in the
-colour of an unlit muscle.
-
-```
-MIT License
-Copyright (c) 2025 Luca Wahlen
-https://github.com/LucaWahlen/human-muscle-anatomy
-```
+Until 2026-12 the map was `@lucawahlen/human-muscle` 1.0.0 (MIT, Copyright
+(c) 2025 Luca Wahlen), vendored as `public/vendor/human-muscle.js`: a custom
+element with twenty coarse muscle groups, loaded on demand. It is gone, file
+and all. The figures here name every muscle the designer drew, they go into
+the HTML with the rest of the screen rather than hydrating a frame late, and
+nothing in them paints black and has to be repainted afterwards.
 
 ## Phosphor Icons
 

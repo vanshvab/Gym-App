@@ -57,8 +57,12 @@
   --zone-0:rgba(245,245,247,.06); --zone-1:rgba(92,157,255,.28); --zone-2:rgba(92,157,255,.50); --zone-3:rgba(255,107,107,.12);
   --font-brand:'Unbounded','Onest',-apple-system,BlinkMacSystemFont,sans-serif;
   --font-display:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
-  /* An unlit muscle on the body map. */
-  --body-rest:rgba(245,245,247,.15);
+  /* The body map, straight from the designer's "Muscle Map" variables:
+     silhouette/base, muscle/base and muscle/highlight. The same in both
+     themes — a dark figure reads on a light card as well as on a dark one —
+     and the frame's own black background is left off so the card shows
+     through instead. */
+  --bm-sil:#202226; --bm-base:#9E999E; --bm-hi:#8B5CF6;
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
@@ -74,7 +78,6 @@
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
     --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
-    --body-rest:rgba(13,13,16,.16);
     color-scheme:light;
   }
 }
@@ -87,7 +90,6 @@
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
   --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
-  --body-rest:rgba(13,13,16,.16);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -247,8 +249,29 @@ main{padding-block:8px 44px;
 .exframe img:last-child{animation-delay:1.2s}
 @keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.exframe img{animation:none}.exframe img:last-child{opacity:0}}
-.bodymap{width:100%;aspect-ratio:1/1;display:block}
-.bodymap human-muscle{display:block;width:100%;height:100%}
+/* ---- the body map ----
+   The designer's two figures, side by side the way the Figma frame has them,
+   and one at a time with a switch where the card is too narrow to show both
+   at a readable size. A container query decides, not a media query: the same
+   component sits in a 46% column on one screen and a 72% one on another, and
+   what matters is how wide IT is, not how wide the phone is. */
+.bm{container-type:inline-size;display:block}
+.bmrow{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+.bmfig{flex:1 1 0;min-width:0}
+/* The figure is given a height, not left to take one from its width: at 72%
+   of a phone it would otherwise stand 540px tall and push the switch under
+   the tab bar. preserveAspectRatio keeps it honest inside the box. */
+.bmfig svg{display:block;width:100%;height:var(--bm-h,290px)}
+.bmsw{display:none}
+@container (max-width:300px){
+  .bm[data-side="f"] .bmfig[data-s="b"],
+  .bm[data-side="b"] .bmfig[data-s="f"]{display:none}
+  .bmsw{display:flex;gap:6px;justify-content:center;margin-top:10px}
+  .bmsw button{flex:0 0 auto;min-height:32px;padding:0 12px;border:0;border-radius:10px;
+    background:var(--ctl);color:var(--fg-2);font-family:var(--font-text);
+    font-size:var(--fs-sm);font-weight:500}
+  .bmsw button.on{background:var(--accent);color:var(--accent-ink)}
+}
 .chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
   display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
 
@@ -837,6 +860,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/core/store.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/domain/muscles.js"></script>
+<script src="js/domain/body-map.js"></script>
 <script src="js/domain/catalog.js"></script>
 <script src="js/domain/exercise-names.js"></script>
 <script src="js/domain/exercise-search.js"></script>
@@ -867,6 +891,8 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/data/photos.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/data/ex-images.js"></script>
+<script src="js/data/body-male.js"></script>
+<script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
