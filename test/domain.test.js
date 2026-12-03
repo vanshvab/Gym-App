@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
@@ -1139,9 +1139,18 @@ t('six years of weigh-ins: the trend still reaches today, and says what the whol
 t('the scatter of the scale says how far a measurement can be trusted',()=>{
   const {api:B}=boot(), g=lcg(11);
   weigh(B,()=>Math.round((84+0.5*g())*100)/100,60);       // daily, half a kilogram of noise
-  const n=B.weightNoise();
+  const n=B.weightNoise(28);
   ok(!n.assumed&&Math.abs(n.sd-0.5)<0.15,'recovers the 0.5 kg: '+n.sd);
-  ok(n.tdeeSe>100&&n.tdeeSe<200,'about ±150 kcal on a two-week expenditure: '+n.tdeeSe);
+  /* Halved by the window, and this is the headline the longer window was
+     chosen for. The same half-kilogram of scale noise gave about ±150 kcal
+     over two weeks; over four it is about ±75, because the same uncertainty
+     in the weight change is divided by twice as many days. */
+  /* The window is named rather than left to default: weightNoise() now
+     follows whatever window the measurement can actually use, and this test
+     logs no food, so there is no measurement to follow. */
+  const four=B.weightNoise(28), two=B.weightNoise(14);
+  ok(four.tdeeSe>50&&four.tdeeSe<100,'about \u00b175 kcal over four weeks: '+four.tdeeSe);
+  ok(two.tdeeSe>four.tdeeSe*1.8,'and twice as wide over two: '+two.tdeeSe);
   weigh(B,d=>d%5?null:84,30);
   const few=B.weightNoise();
   is([few.assumed,few.sd],[true,0.84],'too few weigh-ins to measure scatter: the 1 % upper bound, and it says so');
@@ -1318,14 +1327,25 @@ t('a lifter who eats the target: the plan settles on the truth, and nothing ever
 t('one absurd week cannot swing the targets',()=>{
   const wet=lived({days:65,tdee:2900,water:d=>d>=58?2.5:0}), a=wet.log[wet.log.length-2], b=wet.log[wet.log.length-1];
   is([b.day,b.c.cor.why,b.c.cor.step],[64,'held',0],'2.5 kg of water in a week is not believed');
-  ok(b.c.cor.gap<-800,'though the measurement fell by '+(-b.c.cor.gap)+' kcal');
+  /* The threshold was 800 when the window was two weeks. Four weeks spreads
+     the same 2.5 kg over twice as many days, so the same shock moves the
+     measurement by about half as much — 2.5 x 7700 / 28 rather than / 14.
+     That dilution is the robustness the longer window buys, and the verdict
+     is unchanged: held, no step, targets where they were. */
+  ok(b.c.cor.gap<-600,'though the measurement fell by '+(-b.c.cor.gap)+' kcal');
   ok(Math.abs(b.kcal-a.kcal)<=10,'targets as they were: '+a.kcal+' -> '+b.kcal);
   ok(b.c.flags.some(f=>f.code==='underlog'&&f.k==='bad'),'and it is said out loud');
   is(wet.B.ST.food.plan.held,1,'the plan remembers having seen it');
 
   const dry=lived({days:65,tdee:2900,water:d=>d>=58?-2.5:0}), p=dry.log[dry.log.length-2], q=dry.log[dry.log.length-1];
   is([q.c.cor.why,q.c.cor.step],['bounded',Math.round(p.c.tdee*0.04)],'2.5 kg gone in a week: one step of 4 %');
-  ok(q.c.cor.gap>800,'out of a gap of '+q.c.cor.gap+' kcal');
+  /* Not a magnitude: the claim is that the bound is what is binding. The two
+     directions are deliberately not symmetric — a drop the engine cannot
+     believe is held outright, while a rise is taken in bounded steps, so by
+     this check-in part of the gap has already been absorbed by the step
+     before it. What has to be true is that the gap still exceeds the step and
+     the step is the 4 % bound. */
+  ok(q.c.cor.gap>q.c.cor.step,'the bound is still what is binding: gap '+q.c.cor.gap+' kcal against a step of '+q.c.cor.step);
   ok(q.kcal-p.kcal<=Math.round(p.c.tdee*0.04)+10,'targets up by no more than that: '+p.kcal+' -> '+q.kcal);
 });
 t('a real change in expenditure is followed within weeks, not swallowed at once',()=>{
@@ -1357,6 +1377,53 @@ t('the energy-availability stop: no target below the per-sex floor',()=>{
     ok(x.kcal>=fl||(x.stop&&x.stop.code==='noroom'),'under the floor with room to spare: '+JSON.stringify(x));
   }
 });
+/* ---------- how long the measurement window is ---------- */
+t('the window is four weeks, grows into place, and follows a cycle when there is one',()=>{
+  const {api:B}=boot();
+  is(B.DIET.LOOP.window,28,'four weeks, not two');
+  /* Nothing logged at all: the floor, because that is the nearest window that
+     will produce a number and it is what the "what is missing" text is built
+     from. Telling someone six days in that they need fourteen days of food is
+     true of the four-week window and useless to them. */
+  is(B.usableWindow(),14,'with an empty log it aims at the floor first');
+  ok(/14/.test(B.measureNeedsText()[0]),'and the text names the achievable one: '+B.measureNeedsText()[0]);
+  /* Two weeks of data: two weeks, because four is not there yet. */
+  weigh(B,ramp(0),20);feed(B,2700,20);
+  is(B.usableWindow(),14,'a fortnight of log supports a fortnight');
+  is(B.expenditure().days,14,'and that is what the measurement uses');
+  /* A month of data: the full window. */
+  const {api:C}=boot();
+  weigh(C,ramp(0),40);feed(C,2700,40);
+  is(C.usableWindow(),28,'a month of log supports the whole window');
+  is(C.expenditure().days,28);
+});
+t('a cycle, when one is kept, sets the window to its own length',()=>{
+  const {api:B}=boot();
+  weigh(B,ramp(0),40);feed(B,2700,40);
+  is(B.loopWindow(),28,'no cycle: the fixed four weeks');
+  B.setCycle(true);
+  is(B.loopWindow(),28,'a cycle with no dates still gets the fixed four weeks — no dates are needed for most of the gain');
+  /* Two first days 31 days apart. The engine asks for a LENGTH and never for
+     a date: "her window is 31 days" is a period date said in other words. */
+  B.addPeriod('2026-01-01'); B.addPeriod('2026-02-01');
+  is(B.loopWindow(),31,'with dates, the length of the last completed cycle');
+  is(B.lastCycleLen(),31);
+  /* And the dates themselves stay out of ST, where a backup would carry them. */
+  ok(JSON.stringify(B.ST).indexOf('2026-01-01')<0,'the date is not in the exported state');
+  B.setCycle(false);
+  is(B.loopWindow(),28,'answering no puts it back, dates or not');
+});
+t('settling follows the window, so a correction never straddles a phase change',()=>{
+  /* The window has to lie inside the phase before the engine corrects from
+     it. With a fourteen-day settle and a twenty-eight-day window, a
+     correction at day 20 would be measured half from the phase before. */
+  const at=(d,win)=>A.dietCorrect({measured:2600,plan:{tdee:2800,n:3,held:0},se:60,
+    daysIn:d,window:win,daysSince:9,intake:2400,rate:-0.4,rateSe:0.1,got:-0.4}).why;
+  is(at(20,28),'settling','day 20 of a phase with a 28-day window: not yet');
+  ok(at(30,28)!=='settling','day 30: the window lies inside the phase, got '+at(30,28));
+  ok(at(20,14)!=='settling','and with a fourteen-day window day 20 was always fine, got '+at(20,14));
+});
+
 /* ---------- the load step ---------- */
 t('the five per cent cap survives the rounding, and the step comes from the log',()=>{
   const {api:B}=boot();

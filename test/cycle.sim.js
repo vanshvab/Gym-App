@@ -15,9 +15,16 @@
 
    The window is changed without touching the engine: expenditure() and
    weightNoise() are wrapped inside the sandbox so that checkIn() gets a
-   window of another length. Nothing else is altered — in particular
-   LOOP.settleDays stays at 14, which a real change of window would have to
-   move with it. Check-ins before day 58 are left out for that reason.
+   window of another length. Check-ins before day 58 are left out so that the
+   settling rule is past for every row.
+
+   WHAT HAPPENED NEXT. These figures are why the shipped window is now four
+   weeks for everyone rather than two: the gain is not about cycles at all,
+   and it holds for a man with no cycle water. The '14' rows below are
+   therefore history — what the engine used to do — and the '28' rows are what
+   it does now. The 'cycle' rows are what it does for someone who keeps period
+   dates, which only sharpens an answer that is already most of the way
+   there.
 
    The water curve is a model, not a measurement: highest on the first day of
    flow, falling over the first week, then climbing in a straight line to the

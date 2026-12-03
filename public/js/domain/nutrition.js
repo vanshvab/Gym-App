@@ -74,17 +74,53 @@ function measureNeeds(days){
 }
 /* The same, in words, for the screen that has to say why there is no number. */
 function measureNeedsText(n){
-  n=n||measureNeeds(14); const out=[];
+  n=n||measureNeeds(usableWindow()); const out=[];
   if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.'+
     (n.partial?' Ще '+n.partial+' записано не повністю, і в розрахунок вони не йдуть.':''));
-  if(!n.before)out.push('Немає зважування на початок двотижневого вікна: рух ваги нема від чого відміряти.');
-  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за перший тиждень вікна: '+n.weighA+', за другий: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
+  if(!n.before)out.push('Немає зважування на початок вікна: рух ваги нема від чого відміряти.');
+  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за першу половину вікна: '+n.weighA+', за другу: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
   return out;
+}
+
+/* ---------- how long a window ----------
+   One cycle, for someone who has one. The research is in SEX-AND-CYCLE.md;
+   the short version is that water held and released over a cycle moves the
+   weight trend with no tissue behind it, and a window exactly one cycle long
+   contains a whole wave, so it cancels. It needs no period dates — a fixed
+   four weeks already removes nearly all of it — and dates only sharpen it
+   when they happen to be there.
+
+   core/private.js holds those dates, deliberately outside ST, and this is the
+   one place the engine asks. It asks for a LENGTH, never a date: "her window
+   is 31 days" is a period date said in other words, so nothing downstream is
+   told where the number came from. */
+function loopWindow(){
+  const base=DIET.LOOP.window;
+  if(typeof hasCycle==='function'&&hasCycle()){
+    const n=typeof lastCycleLen==='function'?lastCycleLen():null;
+    if(n>0)return n;
+  }
+  return base;
+}
+/* The longest window the log can actually carry, up to the one asked for. A
+   four-week window needs four weeks of weigh-ins; a lifter in their first
+   fortnight has none, and waiting a month for a first target is worse than a
+   noisier first number. So it grows into place a week at a time. */
+function usableWindow(want){
+  want=want||loopWindow();
+  const floor=DIET.LOOP.minWindow;
+  for(let d=want;d>=floor;d-=7)if(measureNeeds(d).ok)return d;
+  /* Nothing is usable yet, so the floor is returned rather than the target.
+     That is what the "what is missing" message is built from, and it should
+     describe the nearest window that will actually produce a number — telling
+     someone six days in that they need fourteen days of food is true of the
+     four-week window and useless to them. */
+  return floor;
 }
 
 /* Expenditure over a window: what you ate, corrected by what the trend did. */
 function expenditure(days){
-  days=days||14;
+  days=days||usableWindow();
   const from=addDays(today(),-days), s=trendSeries(days+40);
   const t0=trendAt(s,from), t1=trendAt(s,today());
   if(t0==null||t1==null)return null;
@@ -112,7 +148,7 @@ function energyBalance(days){
    variation stands in — 1 % of bodyweight (Cheuvront 2013) — and says so.  */
 const trendVar=k=>{const a=TREND_A,q=Math.pow(1-a,2*Math.max(0,k-1));return q+a/(2-a)*(1-q)};
 function weightNoise(days){
-  days=days||14;
+  days=days||usableWindow();
   const s=trendSeries(28), pts=s.filter(x=>x.kg!=null), w=trendAt(s,today());
   if(!w)return null;
   const a=TREND_A, kRes=(1-a)*Math.sqrt(2/(2-a)), from=addDays(today(),-days);
@@ -289,12 +325,12 @@ function cutFloor(ph,w){
    The old shape survives at the top level (kcal, p, c, f, tdee, perWeek, w);
    the rest is the reasoning, for the screen to show rather than hide.      */
 function checkIn(){
-  const e=expenditure(14); if(!e)return null;
+  const e=expenditure(); if(!e)return null;
   const s=trendSeries(40), w=trendAt(s,today()); if(!w)return null;
   const f=foodState(), ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), lean=leanMass(), noise=weightNoise();
   const plan=f.plan&&f.plan.tdee>0?f.plan:null, daysIn=phaseDays(ph);
   const cor=dietCorrect({plan,measured:e.tdee,se:noise?noise.tdeeSe:0,intake:e.intake,got:e.rate,
-    rateSe:noise?noise.rateSe:0,daysIn,daysSince:plan&&plan.date?dayGap(plan.date,today()):null});
+    rateSe:noise?noise.rateSe:0,daysIn,window:e.days,daysSince:plan&&plan.date?dayGap(plan.date,today()):null});
   if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
   const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;
   m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
@@ -303,7 +339,7 @@ function checkIn(){
   if(t.stop)m.why.kcal.text.push('Число обмежене знизу: 30 ккал на кілограм безжирової маси.');
   const from=addDays(today(),-14), target=targetOver(from,today());
   const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
-  const pace=dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:e.rate,rateSe:noise?noise.rateSe:0,daysIn});
+  const pace=dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:e.rate,rateSe:noise?noise.rateSe:0,daysIn,window:e.days});
 
   const flags=[], note=checkInNote(cor);
   if(cor.why==='held'||cor.why==='believed')flags.push(note);
@@ -434,7 +470,7 @@ function nutritionStatus(){
 /* What the diet means for the mesocycle engine. A plain value: this app's
    training side decides what to do with it. Shape in NUTRITION.md. */
 function trainingLimits(){
-  const ph=curPhase(), e=expenditure(14), g=ST.food.goals;
+  const ph=curPhase(), e=expenditure(), g=ST.food.goals;
   let atFloor=false;
   if(ph.kind==='cut'){
     const lean=leanMass(), w=trendAt(trendSeries(30),today());
@@ -493,7 +529,7 @@ const DAYKIND={train:'день тренування',rest:'день відпоч
 
 /* ---------- coach rules that need both sides ---------- */
 function nutritionCoach(){
-  const out=[], e=expenditure(14), s=trendSeries(30), w=trendAt(s,today());
+  const out=[], e=expenditure(), s=trendSeries(30), w=trendAt(s,today());
   const wk=weekStart(today()), v=weeklyVol(wk);
   const sets=sum(Object.values(v));
   const fd=foodDays(7).filter(x=>x.kcal>0&&x.counted);

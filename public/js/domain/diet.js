@@ -96,9 +96,31 @@ const DIET={
      reading dietFloor() already uses when fat-free mass is unknown. */
   EA:{allowance:5},
   LOOP:{
-    window:14,              // days the expenditure is measured over
+    /* Four weeks, not two. The question this answers came out of the cycle
+       research but is not about cycles: `test/cycle.sim.js` runs the real
+       engine over simulated lives and the longer window halves the scatter of
+       the measurement for EVERYONE — 87 kcal a day down to 43 for someone
+       with no cycle water at all, and the share of check-ins where the engine
+       correctly says "on pace" goes from 61 % to 89 %. With a kilogram of
+       cycle water it is the difference between a usable number and none:
+       scatter 250 down to 43, and a third of check-ins claiming the weight
+       disagrees with the food down to none.
+
+       The cost everyone assumes — a slower answer to a real change — barely
+       shows. When expenditure genuinely drops 200 kcal, the two windows are
+       within a few kcal of each other from the second week on and converge
+       by the sixth. It survives a realistic person too: intake wandering
+       250 kcal a day with 200 of it never logged and the scale used four or
+       five mornings a week, scatter is 126 against 82.
+
+       minWindow is the shortest that still measures anything: a four-week
+       window needs four weeks of weigh-ins, and a new lifter waiting a month
+       for a first target is worse than a noisier first number. The window
+       grows into place — see usableWindow() in nutrition.js. */
+    window:28,              // days the expenditure is measured over
+    minWindow:14,           // the shortest it falls back to while the log fills
     minDays:7,              // a correction is weekly, never more often
-    settleDays:14,          // no correction until the window lies inside the phase
+    settleDays:14,          // floor; the window in force wins when it is longer
     staleDays:35,           // a plan older than this is no longer a prior
     gainFloor:3,            // each new measurement counts for a third; the first three are a plain mean
     bound:0.04,             // the largest step, as a share of the planned expenditure
@@ -383,7 +405,9 @@ function dietCorrect(o){
   const big=Math.abs(gap)>=Math.max(P*L.big,2*gapSe);
   const keep=why=>({tdee:P,step:0,why,n:n0,held:h0,gap:Math.round(gap),bound:Math.round(bound),gapSe:Math.round(gapSe),big});
   if(o.daysSince!=null&&o.daysSince<L.minDays)return keep('soon');
-  if(o.daysIn!=null&&o.daysIn<L.settleDays)return keep('settling');
+  /* The window has to lie inside the phase, so settling follows whatever
+     window the measurement actually used, not a fixed fourteen. */
+  if(o.daysIn!=null&&o.daysIn<Math.max(L.settleDays,o.window||L.window))return keep('settling');
   /* What the log and the plan together say the scale should have done. */
   const rs=o.rateSe||0, pred=o.intake>0?(o.intake-P)*7/KCAL_PER_KG:0;
   const contra=gap<0&&n0>=2&&o.got!=null&&pred<0&&pred<=-3*rs&&o.got>=-rs;
@@ -418,7 +442,7 @@ function dietPace(o){
      A verdict that the printed numbers do not bear out is worse than none. */
   const got=dietFix(o.rate,2), lo=dietFix(loPct/100*w,2), hi=dietFix(hiPct/100*w,2), se=dietFix(o.rateSe||0,2);
   const out={kind,preset:p.id,got,lo,hi,se,gotPct:dietFix(o.rate/w*100,2),loPct,hiPct,aim:dietFix(sign*p.pct/100*w,2)};
-  if(o.daysIn!=null&&o.daysIn<DIET.LOOP.settleDays){out.status='early';return out}
+  if(o.daysIn!=null&&o.daysIn<Math.max(DIET.LOOP.settleDays,o.window||DIET.LOOP.window)){out.status='early';return out}
   const off=got<lo?lo-got:(got>hi?got-hi:0);
   if(!off)out.status='on';
   else if(off<=se)out.status='edge';
