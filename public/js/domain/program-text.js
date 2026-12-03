@@ -28,7 +28,10 @@ const PT_REST=/(?:rest|відпочинок|пауза|pause)\s*[:\-–]?\s*(?:(
 const PT_HEADER=/^(?:d|day|день|тренування|workout|session|økt|dag|w\d+d)\s*\d+\b|\b(?:upper|lower|push|pull|legs|full body|верх|низ|ноги|руки|arms|weak points)\b.*(?:\/|·|—|-|:)|\/\s*rir\s*\d|^#+\s/i;
 const PT_COUNT=/^\d+\s*(?:exercises?|вправ\w*|øvelser)$/i;
 /* Lines that are the app's chrome around a shared plan, not the plan. */
-const PT_NOISE=/^(?:share( folder| routine)?|copy( link)?|save( as)? image|print|view more|airdrop|messages|mail|notes|folder|routine|png image.*|\d+\s*\/\s*\d+|page \d+.*|hevy|hevy\.com.*|https?:\/\/\S+|start routine|edit routine|add exercise|\+\s*add.*|set|previous|kg|reps|rpe|✓)$/i;
+const PT_NOISE=/^(?:share( folder| routine)?|copy( link)?|save( as)? image|print|view more|airdrop|messages|mail|notes|folder|routine|png image.*|\d+\s*\/\s*\d+|page \d+.*|hevy|hevy\.com.*|https?:\/\/\S+|start routine|edit routine|add exercise|\+\s*add.*|set|previous|kg|reps|rpe|✓|log in|sign up|sign in|download|get the app)$/i;
+/* Where a copied web page stops being the program: Hevy's share page ends with
+   the author, a save button and a muscle summary. */
+const PT_END=/^(?:created by|copy routine link|save routine|routine summary|total sets|estimated duration)$/i;
 const PT_NOISE_IN=/\b(?:share folder|copy link|save as image|home\s+workout\s+profile|log workout|start routine)\b|^\d{1,2}:\d{2}\s+\D/i;
 const PT_NOT_MOVEMENT=/^(?:warm[\s-]?up|розминка|cool[\s-]?down|заминка|cardio|кардіо|stretch(?:ing)?|розтяжка)$/i;
 
@@ -117,6 +120,13 @@ function parseProgramText(text){
   const isSROnly=l=>{const sr=ptSetsReps(l);return sr&&!ptName(l,sr).replace(/[^a-zа-яіїєґ0-9]/gi,'')};
   for(let i=0;i<raw.length;i++){
     const l=raw[i], next=raw[i+1]||'';
+    if(PT_END.test(l))break;
+    /* A sentence right under an exercise is its note ("RPE ceiling 7-8. Stop
+       2 reps shy."), not another exercise. */
+    if(last&&!last.skip&&last.sets!=null&&!ptSetsReps(l)&&!isSROnly(next)&&
+       (/[.,;!]/.test(l)||/^(?:rpe|rir|note|нотатка|примітка|tempo|темп)\b/i.test(l)||l.split(/\s+/).length>5)){
+      last.note=(last.note?last.note+' ':'')+l;continue;
+    }
     if(PT_COUNT.test(l)){continue}
     const rest=ptRest(l);
     const sr=ptSetsReps(l);

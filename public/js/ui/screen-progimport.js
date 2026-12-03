@@ -89,11 +89,26 @@ async function piHevy(k){
 async function piLink(u){
   if(!/hevy\.com\//i.test(u)){toast('Це посилання не відкривається',{kind:'warn',sub:'Збережи програму як файл чи скриншот'});return}
   piBusy('Відкриваю посилання…');
-  try{
-    const p=await readHevyLink(u);
-    if(!p||!p.length){closeSheet();toast('За посиланням вправ не видно',{kind:'warn',sub:'Збережи програму як зображення і обери файл'});return}
-    piGot(p);
-  }catch(e){closeSheet();toast(e.message||'Не вдалось відкрити посилання')}
+  let p=null;
+  try{p=await readHevyLink(u)}catch(e){}
+  if(p&&p.length)return piGot(p);
+  piLinkHelp(u);
+}
+/* Hevy draws a shared routine in the browser from its own private API, so a
+   server cannot read it from the link. What the browser shows can be copied
+   as text, though, and the reader handles that page exactly — or the
+   official API key brings every folder in one go. */
+function piLinkHelp(u){
+  sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
+    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr('Hevy показує вміст лише в браузері. Два способи, що працюють:'))+'</p>'+
+    '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
+      '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
+      '<button class="btn sm" onclick="window.open(\''+esc(u).replace(/'/g,'%27')+'\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+
+    '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Ключ API Hevy'))+'</strong>'+
+      '<span>'+esc(tr('Усі папки й програми за раз. Hevy → Settings → Developer, потрібен Hevy Pro. Ключ — у те саме поле.'))+'</span></div></div>'+
+    '<div class="pihelp"><b>3</b><div><strong>'+esc(tr('Скриншот'))+'</strong>'+
+      '<span>'+esc(tr('Share → Save as Image і «Обрати файл».'))+'</span></div></div>'+
+    '<button class="btn block primary" style="margin-top:18px" onclick="closeSheet();var e=$(\'#pi_in\');if(e){e.value=\'\';piSense(\'\');e.focus()}">'+esc(tr('Зрозуміло'))+'</button>');
 }
 /* File names like "IMG_0082" or "program" are not program names. */
 function piName(read,file,p){
