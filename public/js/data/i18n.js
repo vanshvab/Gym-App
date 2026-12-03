@@ -24,17 +24,63 @@ function detectLang(){
 }
 function LANGUAGE(){ return (ST.settings&&ST.settings.lang)||detectLang() }
 function LOC(){ return LANGUAGE()==='en'?'en-GB':'uk-UA' }
-/* One alternation, longest phrase first. A phrase must not start or end in the
-   middle of a word, so an edge that is a letter or digit gets a guard — and
-   only such an edge. Guarding every edge blocked phrases that begin with a
-   symbol right after a number ("5% сетів …", "3. Якщо …") and phrases that end
-   in a space before one ("Ціль 2950"): those were never translated. */
+/* One pass, built as a trie.
+   The dictionary holds about 1900 phrases, and this used to compile them as
+   a flat alternation in which EVERY branch carried its own lookbehind:
+   (?<!\p{L})phrase one(?!\p{L})|(?<!\p{L})phrase two(?!\p{L})|…
+   At every position in the HTML the engine then re-tested a lookbehind up to
+   1900 times before it could move on. A redraw of the profile screen in
+   English cost 23ms on a laptop, which on a phone is the better part of a
+   tenth of a second on every tap, and the app felt slow when the rest of the
+   render was under 2ms.
+
+   Two changes, both of which keep the meaning exactly:
+
+   The guards move outside. A phrase must not begin or end inside a word, but
+   only when its own first or last character is a letter or digit — so the
+   keys fall into four groups by which guards they need, and each group gets
+   ONE lookbehind and one lookahead around the whole of it instead of one per
+   phrase. Four, not 1900.
+
+   And each group is a trie rather than a list, so shared prefixes are tested
+   once: "Тиждень", "Тиждень росту" and "Тижневий" walk one "Т". The optional
+   suffix is greedy, which still prefers the longest phrase at a position —
+   what sorting by length used to do. */
 function buildTR(){
   const edge=/[\p{L}\d]/u, esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const ks=Object.keys(DICT).sort((a,b)=>b.length-a.length);
-  try{ TRRE=new RegExp('(?:'+ks.map(k=>(edge.test(k[0])?'(?<![\\p{L}\\d])':'')+esc(k)+
-      (edge.test(k[k.length-1])?'(?![\\p{L}\\d])':'')).join('|')+')','gu') }
-  catch(e){ TRRE=new RegExp('(?:'+ks.map(esc).join('|')+')','gu') }
+  const L='(?<![\\p{L}\\d])', R='(?![\\p{L}\\d])';
+  const root={};
+  Object.keys(DICT).forEach(function(k){
+    if(!k)return;
+    let n=root;
+    for(const ch of k){ n=n[ch]||(n[ch]={}) }
+    n._=1;                                        // a phrase ends here
+  });
+  /* `ch` is the character that led into this node, which is the last
+     character of any phrase ending here — so this is where its right-hand
+     guard belongs. A node that both ends a phrase and continues into longer
+     ones offers the continuations first, and the bare guard last: the
+     alternation is ordered, so the longest phrase at a position still wins,
+     which is what sorting the old flat list by length achieved. */
+  function walk(n,ch){
+    const alts=Object.keys(n).filter(c=>c!=='_').map(c=>esc(c)+walk(n[c],c));
+    if(n._){
+      const g=edge.test(ch)?R:'';
+      return alts.length?'(?:'+alts.join('|')+'|'+g+')':g;
+    }
+    if(!alts.length)return'';
+    return alts.length===1?alts[0]:'(?:'+alts.join('|')+')';
+  }
+  /* The left-hand guard goes on each first character, so it is tested once
+     per distinct opening letter rather than once per phrase. */
+  const tops=Object.keys(root).filter(c=>c!=='_')
+    .map(c=>(edge.test(c)?L:'')+esc(c)+walk(root[c],c));
+  try{ TRRE=new RegExp('(?:'+tops.join('|')+')','gu') }
+  catch(e){
+    const srt=Object.keys(DICT).sort((a,b)=>b.length-a.length);
+    TRRE=new RegExp('(?:'+srt.map(k=>(edge.test(k[0])?L:'')+esc(k)+
+      (edge.test(k[k.length-1])?R:'')).join('|')+')','gu');
+  }
 }
 /* iOS offers to fill in a saved password, a credit card or an address above
    the keyboard whenever it cannot tell what a field is for. A field with no

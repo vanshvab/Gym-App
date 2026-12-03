@@ -7,6 +7,7 @@
    router + boot
    ============================================================ */
 let SCREEN=null;                                  // the screen drawn last time
+let SCREENTAB=null;                               // and which tab it was on
 function viewFor(cur,ob){
   if(cur){
     if(cur.screen==='log')return viewLog();
@@ -59,6 +60,12 @@ function render(){
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
+  /* Arriving somewhere new plays a short rise. A redraw of the screen you are
+     already on does not — animating every keystroke in the plan builder would
+     be a flicker, not a transition. */
+  if(now!==was||TAB!==SCREENTAB){
+    const v=V(); v.classList.remove('nav'); void v.offsetWidth; v.classList.add('nav');
+  }
   if(keepY)window.scrollTo(0,keepY);
   try{afterRenderEx()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
@@ -69,7 +76,7 @@ function render(){
   try{renderWorkoutBar();drawRest();hydratePhotos()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
-  SCREEN=now;saveUI();
+  SCREEN=now;SCREENTAB=TAB;saveUI();
 }
 function applyTheme(){
   const t=ST.settings.theme;

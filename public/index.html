@@ -93,7 +93,26 @@ input,textarea,select,[contenteditable]{
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 h1,h2,h3,h4{margin:0;font-family:var(--font-display);font-weight:500;line-height:1.08;letter-spacing:.01em;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer}
+/* Something has to happen under the finger. Every control in the app gave
+   no response at all to a press, so a tap that took fifteen milliseconds to
+   redraw felt the same as one that had not registered, and the app read as
+   slow when it was not. */
+button{background:none;border:0;cursor:pointer;
+  transition:transform .09s cubic-bezier(.3,.8,.4,1),opacity .09s ease}
+button:active{transform:scale(.975);opacity:.9}
+.btn.block:active,.daycard:active{transform:scale(.99)}
+/* And something has to happen between screens. Content was swapped in with
+   no motion, which reads as a jump rather than as an arrival. */
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+main.nav{animation:screenIn .17s cubic-bezier(.22,.61,.36,1)}
+@keyframes sheetIn{from{transform:translateY(16px)}to{transform:none}}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+.scrim{animation:scrimIn .14s ease}
+.scrim .sheet{animation:sheetIn .22s cubic-bezier(.22,.61,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  button,main.nav,.scrim,.scrim .sheet{transition:none;animation:none}
+  button:active{transform:none}
+}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 
@@ -184,6 +203,16 @@ input,select,textarea{font-size:16px}
 input[type=text],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
   width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line)}
 input[type=number]{font-variant-numeric:tabular-nums}
+/* A compact number box, for the rows where several sit side by side with
+   their labels. The builder was using full-size fields — 58px wide, 11px of
+   vertical padding — so one exercise, which is a name and "4 sets x 6-10
+   reps", took about 120px of a 844px screen. Five of them and the day no
+   longer fits. These are 32px tall and the row they sit in is tight. */
+input.numbox{width:46px;padding:6px 2px;text-align:center;border-radius:10px;-moz-appearance:textfield}
+.exrow{padding:9px 0;border-bottom:1px solid var(--line)}
+.exrow:last-of-type{border-bottom:0}
+.exrow .nums{display:flex;align-items:center;gap:6px;margin-top:7px}
+.exrow .iconbtn{width:30px;height:30px;font-size:13px}
 label.field{display:block}
 /* Three fields side by side whose labels are different lengths. Laid out as a
    row they each take their own height, so the boxes end up on different

@@ -143,19 +143,20 @@ function viewMesoNew(){
          — the only way past a choice you did not like was to delete the row
          and add another, losing its sets and reps. The name now opens the
          movement and the swap button keeps the numbers. */
-      h+='<div class="lrow" style="flex-wrap:wrap">'+
-        '<div class="row" style="flex-basis:100%;gap:6px;align-items:center">'+
-          '<button class="grow sm" style="text-align:left;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px" '+
+      h+='<div class="exrow">'+
+        '<div class="row" style="gap:6px;align-items:center">'+
+          '<button class="grow sm" style="text-align:left;font-weight:500" '+
             'onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+esc(exTitle(s.exId))+'</button>'+
-          '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',16)+'</button>'+
+          '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',15)+'</button>'+
         '</div>'+
-        '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
-        '<span class="tiny dim">сетів ×</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
+        '<div class="nums">'+
+        '<input class="numbox" type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
+        '<span class="tiny dim">×</span>'+
+        '<input class="numbox" type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
         '<span class="tiny dim">–</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" style="'+NUMBOX+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
+        '<input class="numbox" type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
         '<span class="tiny dim grow">повт.</span>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div>';
+        '<button class="tiny" style="color:var(--bad);padding:4px 6px" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div></div>';
     });
     h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
   });
