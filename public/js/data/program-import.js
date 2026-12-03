@@ -107,10 +107,39 @@ async function readImageText(file,onProgress){
   }
   finally{w.terminate()}
 }
+/* Whether a read is worth keeping. A picture that gave one exercise, or
+   none, is a picture that was not read — not a program with one exercise in
+   it. That is the only thing that decides whether the model is asked. */
+function piThin(prog){
+  if(!prog||!prog.days)return true;
+  let n=0, sure=0;
+  prog.days.forEach(function(d){(d.items||[]).forEach(function(i){n++;if(i.sets!=null)sure++})});
+  return n<3||sure<2;
+}
+/* The model gets the picture only after the phone has tried and come back
+   with little. It is a fallback, and it is allowed to lose: whatever it
+   returns goes through the same reader as a paste, and the better of the two
+   results is kept rather than the newer one. */
+async function readImageSmart(file,onProgress){
+  const own=parseProgramText(await readImageText(file,onProgress));
+  if(!piThin(own))return own;
+  try{
+    const b64=await new Promise(function(res,rej){
+      const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file);
+    });
+    const r=await api('import/vision',{method:'POST',body:{image:b64}});
+    if(r&&r.text){
+      const alt=parseProgramText(r.text);
+      const count=function(p){let n=0;(p&&p.days||[]).forEach(function(d){n+=(d.items||[]).length});return n};
+      if(count(alt)>count(own))return alt;
+    }
+  }catch(e){}
+  return own;
+}
 async function readProgramFile(file,onProgress){
   const k=piKind(file);
   if(k==='pdf')return parseProgramText(await readPdfText(file));
-  if(k==='image')return parseProgramText(await readImageText(file,onProgress));
+  if(k==='image')return readImageSmart(file,onProgress);
   if(k==='csv'){const t=parseTable(await file.text());return parseProgramTable([t.raw].concat(t.rows))}
   if(k==='sheet'){
     const sheets=await readSheetRows(file), prog={name:(file.name||'').replace(/\.[^.]+$/,''),days:[]};

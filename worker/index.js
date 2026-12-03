@@ -556,11 +556,66 @@ async function hevyLink(body, env) {
     browser: !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN) });
 }
 
+/* ---------- reading a picture of a program with a vision model ----------
+   The reader on the phone is Tesseract, and Tesseract reads what is written
+   rather than what it means: on a Hevy "save as image" it gets the words but
+   has to be told the page is in columns, and on a photograph of a screen,
+   at an angle, under a lamp, it gets a good deal of nothing.
+
+   This is the second try, not the first. The phone reads every picture; this
+   runs only when that came back thin, because it costs an account's Workers
+   AI allowance and the on-device read costs nothing and is usually right.
+
+   It is a binding, not a key: with no [ai] binding the function returns null
+   and the import carries on with whatever the phone read. The app loses a
+   fallback, not a feature (SECURITY.md: the app works without the AI layer).
+
+   WHAT LEAVES THE DEVICE: the picture the person chose to import, and
+   nothing else — no store, no history, no account. It is sent to the
+   account's own Workers AI, not to a third party.                          */
+const AI_VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+const AI_VISION_PROMPT =
+  'This image is a workout program. List every exercise exactly as written, ' +
+  'one per line, in the form: NAME | SETS | REP RANGE. Keep the day headings ' +
+  'on their own line, written exactly as they appear. Do not translate, do not ' +
+  'rename, do not invent an exercise that is not in the image, and do not add ' +
+  'any commentary. If a value is not shown, leave it out rather than guessing.';
+
+async function aiReadProgramImage(env, dataUrl) {
+  if (!env || !env.AI) return null;
+  const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (!m) return null;
+  const bin = atob(m[1]);
+  /* Eight megabytes of base64 is not a screenshot of a program. */
+  if (bin.length > 6 * 1024 * 1024) return null;
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  try {
+    const r = await env.AI.run(AI_VISION_MODEL, {
+      image: [...bytes],
+      prompt: AI_VISION_PROMPT,
+      max_tokens: 2048
+    });
+    const text = (r && (r.response || r.description || r.text)) || '';
+    return typeof text === 'string' && text.trim().length > 20 ? text : null;
+  } catch (e) { return null; }
+}
+
 async function api(req, env, url) {
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
   const body = method === 'POST' || method === 'DELETE'
     ? await req.json().catch(() => ({})) : {};
+
+  /* Second-chance reading of an imported picture. The phone asks for this
+     only when its own read came back thin, and the answer is parsed by the
+     same program reader as everything else — a model that invents an
+     exercise gets no more trust than a person who typed one. */
+  if (p === 'import/vision' && method === 'POST') {
+    if (!env.AI) return json({ off: true });
+    const text = await aiReadProgramImage(env, body.image);
+    return json({ text: text || '' });
+  }
 
   /* --- public --- */
   if (p === 'auth/request' && method === 'POST') {

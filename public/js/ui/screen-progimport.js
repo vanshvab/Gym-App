@@ -20,7 +20,7 @@ function viewProgImport(){
       '<div class="pifan" aria-hidden="true"><span>'+icon('camera',22)+'</span><span>'+icon('note',24)+'</span><span>'+icon('meso',22)+'</span></div>'+
       '<b>Фото, файл чи посилання</b>'+
       '<p>Розпізнаю дні, вправи, сети й повтори</p>'+
-      '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файл</button>'+
+      '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файли</button>'+
       '<div class="pichips">'+chip('camera','Скриншот')+chip('note','PDF')+chip('meso','Excel · CSV')+'</div>'+
       '<div class="pisep"></div>'+
       '<div class="pipaste">'+
@@ -29,7 +29,7 @@ function viewProgImport(){
       '<span id="pi_kind" class="pikind"></span>'+
     '</div>'+
     '<input type="file" id="pi_file" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" '+
-      'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="piFile(this)">'+
+      'multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="piFile(this)">'+
     '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>'+
     '<div class="sectitle">Не програма, а історія?</div>'+
     '<div class="menu"><button onclick="importFilesSheet()"><span>Тренування, вага, заміри з файлів</span><i>›</i></button>'+
@@ -80,18 +80,62 @@ function piPaste(){
 function piPickFile(){const i=$('#pi_file');if(!i)return;i.value='';i.click()}
 function piBusy(msg){sheet('<h3>'+esc(tr(msg))+'</h3><div class="pibar"><i id="pi_prog"></i></div><p class="tiny muted" style="margin-top:10px">'+
   esc(tr('Усе читається на телефоні.'))+'</p>')}
+/* One file per day is how a phone actually holds a program: Hevy shows one
+   routine per screen, so six days are six screenshots. Reading one at a time
+   and dropping it on day 1 meant five days typed in by hand. They are read in
+   the order they were picked and their days are laid end to end, which is the
+   order the person saw them in. */
 async function piFile(inp){
-  const f=inp.files&&inp.files[0]; if(!f)return;
-  const k=piKind(f);
-  piBusy(k==='image'?'Читаю зображення…':k==='pdf'?'Читаю PDF…':'Читаю файл…');
-  try{
-    const p=await readProgramFile(f,v=>{const b=$('#pi_prog');if(b)b.style.width=Math.round(v*100)+'%'});
-    /* A screenshot often catches the end of the routine above it: a lone
-       exercise before the first real heading is not part of this program. */
-    if(k==='image'&&p.days.length>1&&!p.days[0].name&&p.days[0].items.length<2)p.days.shift();
-    p._file=f.name;
-    piGot([p]);
-  }catch(e){closeSheet();toast('Не вдалось прочитати файл',{sub:k==='image'?'Спробуй чіткіший скриншот':'Перевір формат файлу'})}
+  const files=[].slice.call((inp&&inp.files)||[]); if(!files.length)return;
+  const bar=function(v,i){
+    const b=$('#pi_prog'); if(b)b.style.width=Math.round(((i+(v||0))/files.length)*100)+'%';
+  };
+  const out=[], failed=[];
+  for(let i=0;i<files.length;i++){
+    const f=files[i], k=piKind(f);
+    piBusy(files.length>1
+      ? tr('Читаю')+' '+(i+1)+' '+tr('з')+' '+files.length+'…'
+      : (k==='image'?'Читаю зображення…':k==='pdf'?'Читаю PDF…':'Читаю файл…'));
+    try{
+      const p=await readProgramFile(f,function(v){bar(v,i)});
+      /* A screenshot often catches the end of the routine above it: a lone
+         exercise before the first real heading is not part of this program. */
+      if(k==='image'&&p.days.length>1&&!p.days[0].name&&p.days[0].items.length<2)p.days.shift();
+      p._file=f.name;
+      if(p.days&&p.days.some(function(d){return(d.items||[]).length}))out.push(p);
+      else failed.push(f.name);
+    }catch(e){failed.push(f.name)}
+    bar(1,i);
+  }
+  if(!out.length){
+    closeSheet();
+    toast('Не вдалось прочитати файл',{sub:piKind(files[0])==='image'?'Спробуй чіткіший скриншот':'Перевір формат файлу'});
+    return;
+  }
+  /* Several files are one program, not several: each is a day of it. A file
+     that produced exactly one unnamed day is named after the file, because
+     that is usually "Day 1.png" or "Upper A.jpg" and the person chose it. */
+  if(out.length>1){
+    const days=[];
+    out.forEach(function(p){
+      if(p.days.length===1&&!p.days[0].name)p.days[0].name=piDayName(p._file);
+      p.days.forEach(function(d){days.push(d)});
+    });
+    out.length=1;
+    out[0]={name:'',days:days,_file:files.length+' '+tr('файлів')};
+  }
+  /* Said plainly rather than silently: a file that gave nothing is a file the
+     person will otherwise believe was imported. */
+  if(failed.length)toast(tr('Не прочитано')+': '+failed.join(', '),
+    {kind:'warn',sub:tr('Решту імпортовано')});
+  piGot(out);
+}
+/* "D3 Upper Light.png" -> "D3 Upper Light". A name made of nothing but
+   digits or a camera's own filename says nothing, so it is left off. */
+function piDayName(file){
+  const n=String(file||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+  if(!n||/^(?:img|image|photo|screenshot|фото|знімок)?[\s\d.,:]*$/i.test(n))return '';
+  return n.slice(0,60);
 }
 async function piHevy(k){
   piBusy('Читаю програми з Hevy…');

@@ -21,3 +21,11 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 
 # RESEND_API_KEY is a secret, never a var:
 #   npx wrangler secret put RESEND_API_KEY
+
+# Workers AI. A binding, not a key: nothing to put in `wrangler secret`, and
+# it is what lets a screenshot be read by a vision model when the OCR on the
+# phone comes back thin. The app works without it — the binding simply is not
+# there and the import falls back to the on-device reader (SECURITY.md: the
+# app works without the AI layer).
+[ai]
+binding = "AI"
