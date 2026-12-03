@@ -65,9 +65,12 @@ function stratProgram(){
     (days.some(function(x){return x.t.kind!=='flat'})
       ? 'Вуглеводи зсунуто на тренувальні дні: калорії за тиждень ті самі, розкладені під навантаження.'
       : 'Однаково щодня: або тренувальних днів ще не задано, або циклювання вуглеводів вимкнено.')+'</p>';
-  h+='<div class="row" style="margin-top:12px">'+
+  /* Складання програми з нуля — повний майстер; поруч два дотики до того,
+     що міняють найчастіше. */
+  h+='<button class="btn block primary" style="margin-top:14px" onclick="wizStart()">Нова програма</button>'+
+     '<div class="row" style="margin-top:8px">'+
      '<button class="btn grow" onclick="phaseSheet()">Змінити ціль</button>'+
-     '<button class="btn primary grow" onclick="checkInSheet()">Чек-ін</button></div>';
+     '<button class="btn grow" onclick="checkInSheet()">Чек-ін</button></div>';
   return h+'</div>';
 }
 

@@ -294,6 +294,17 @@ main{padding-block:8px 44px;
 .wdf{display:block;width:100%;background:var(--line-strong);border-radius:5px}
 .wdf.hit{background:var(--hi)}
 
+/* ---- the program wizard ----
+   One question a screen, with the bar that says how far through it is. */
+.wizbar{height:3px;border-radius:2px;background:var(--ctl);overflow:hidden;margin-top:2px}
+.wizbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.wizdots{display:flex;gap:10px;justify-content:center}
+.wizdots i{width:10px;height:10px;border-radius:50%;background:var(--fg-3);animation:wizp 1s infinite ease-in-out}
+.wizdots i:nth-child(2){animation-delay:.15s}
+.wizdots i:nth-child(3){animation-delay:.3s}
+@keyframes wizp{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.wizdots i{animation:none;opacity:.6}}
+
 /* ---- the strategy screen ----
    The planned week: one column a day, each macro a block whose height is the
    energy it carries, so the columns compare by eye and a training day is
@@ -1278,6 +1289,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
 <script src="js/ui/screen-cycle.js"></script>
+<script src="js/ui/screen-wizard.js"></script>
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/screen-progress.js"></script>

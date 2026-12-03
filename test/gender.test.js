@@ -87,6 +87,8 @@ const CASES=[
   {frag:'план витрат лишився як був',word:'лишився',why:'subject: план'},
   {frag:'План, звідки він узявся',word:'узявся',why:'subject: план'},
   {frag:'рушій бачить сам',word:'сам',why:'subject: рушій, not the reader'},
+  {frag:'задає всі чотири числа сам',word:'сам',why:'subject: the engine, not the reader'},
+  {frag:'каже, що намірив',word:'намірив',why:'subject: рушій'},
   {frag:'Сам цикл вести',word:'сам',why:'сам qualifies цикл, not the reader'},
   {frag:'поки рушій не виміряв',word:'виміряв',why:'subject: рушій'},
   {frag:'план не чіпав',word:'чіпав',why:'subject: план'},
