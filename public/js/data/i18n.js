@@ -1999,6 +1999,8 @@ Object.assign(DICT,{
   "Стегно праве": "Right thigh",
   "Литка ліва": "Left calf",
   "Литка права": "Right calf",
+  "Свої сети": "Own sets",
+  "Лише як допоміжний": "Only as secondary",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

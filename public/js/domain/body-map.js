@@ -113,9 +113,9 @@ function bodyGroups(id){ return BODY_OF[bodyBase(id)]||[] }
    same thing — it is the only band that means stop, so it gets a state of
    its own and the renderer outlines it instead of just filling it harder. */
 const BODY_BANDS=[
-  {k:'low',  o:0.34},   /* something, but under MEV */
-  {k:'mev',  o:0.58},   /* MEV .. MAV */
-  {k:'mav',  o:0.82},   /* MAV .. MRV */
+  {k:'low',  o:0.55},   /* something, but under MEV */
+  {k:'mev',  o:0.72},   /* MEV .. MAV */
+  {k:'mav',  o:0.88},   /* MAV .. MRV */
   {k:'over', o:1,  over:1} /* above MRV */
 ];
 

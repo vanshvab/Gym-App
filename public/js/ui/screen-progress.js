@@ -7,6 +7,14 @@
    SCREEN: progress
    ============================================================ */
 let PRANGE='w';
+/* The week drawn on the body, with the muscle open under the chart outlined.
+   Its own function so picking a column can redraw it in place. */
+function progBody(){
+  const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
+  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VSEL})+
+    '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Свої сети'))+'</span><span><i class="s"></i>'+esc(tr('Лише як допоміжний'))+'</span>'+
+    (VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
+}
 function viewProg(){
   let h='<h2 class="ptitle">Прогрес</h2>';
 
@@ -23,7 +31,7 @@ function viewProg(){
     '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" onclick="vcWeek(-1)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
   h+='<div class="sectitle">Обʼєм за тиждень</div>'+
      '<div class="card">'+volChart(v,vi,ks,{head})+
-     '<div class="vcbody">'+bodyMap(bodyForWeek(v,vi),{sex:SEX()})+'</div></div>';
+     '<div class="vcbody">'+progBody()+'</div></div>';
 
   h+='<div class="sectitle">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+

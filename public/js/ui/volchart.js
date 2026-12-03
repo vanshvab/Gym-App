@@ -81,6 +81,7 @@ function vcPick(k){
   VSEL=k;
   document.querySelectorAll('.vccol').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   const d=$('#vcdetail'); if(d)d.innerHTML=vcDetail(k);
+  const b=$('.vcbody'); if(b&&typeof progBody==='function')b.innerHTML=tr(progBody());
 }
 /* Bring the open column into view once the strip is on screen. */
 function vcReveal(){

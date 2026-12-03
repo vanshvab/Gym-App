@@ -42,7 +42,8 @@ function viewFinish(){
      work was done; this says where it went. */
   const done=(sess&&sess.entries)||d.entries;
   h+='<div class="card" style="margin-top:14px"><div class="sectitle" style="margin:0 0 8px">Що зачепили</div>'+
-     '<div style="width:70%;margin:0 auto">'+bodyMap(bodyForSets(done),{sex:SEX()})+'</div></div>';
+     '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX()})+'</div>'+
+     '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   if(dv)h+='<div class="odd solo" style="margin-top:12px">'+ODDICON+'<span>'+esc(dv.flags[0].msg)+'</span></div>';
   if(open)h+='<p class="tiny muted" style="margin:12px 2px 0">Невідмічених сетів: '+open+'. Вони не збережуться.</p>';

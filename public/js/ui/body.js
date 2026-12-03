@@ -80,8 +80,9 @@ function bodyFig(fig,side,w){
     /* The strongest claim wins: the two deltoid shapes answer to three of our
        groups and the glute shape to two, so a lateral raise and a press do
        not have to agree about how bright the shoulder is. */
-    let best=null;
+    let best=null, isSel=false;
     bodyGroups(id).forEach(function(g){
+      if(SELG&&SELG===g)isSel=true;
       const v=w&&w[g]; if(v===undefined||v===null)return;
       const st=bodyState(v);
       if(st&&(!best||st.o>best.o))best=st;
@@ -99,7 +100,8 @@ function bodyFig(fig,side,w){
       /* Past MRV is not more of the same colour. It is the one band that
          means stop, so it is outlined in the colour the rest of the app
          uses to say exactly that. */
-      (best.over?' stroke="var(--bad)" stroke-width="9" stroke-linejoin="round"':''));
+      (best.over?' stroke="var(--bad)" stroke-width="9" stroke-linejoin="round"':(isSel?' stroke="var(--fg)" stroke-width="10" stroke-linejoin="round"':'')));
+    else if(isSel)take(id,fig[side][id],lit,' fill="none" stroke="var(--fg)" stroke-width="10" stroke-linejoin="round" stroke-dasharray="18 14"');
   });
   /* The shared box, centred on this side's own content. */
   const sc=bodyScale(fig);
@@ -120,6 +122,7 @@ function bodyState(v){
        volume scale: it gets the colour the rest of the app uses for a stop. */
     if(v==='hurt')return{k:'hurt',o:0.9,c:'var(--bad)'};
     if(v==='near')return{k:'near',o:0.4,c:'var(--bad)'};
+    if(v==='sec')return{k:'sec',o:0.3};
     for(let i=0;i<BODY_BANDS.length;i++)if(BODY_BANDS[i].k===v)return BODY_BANDS[i];
     return null;
   }
@@ -127,7 +130,7 @@ function bodyState(v){
   return n>0?{k:'ex',o:(0.34+0.66*n).toFixed(2)}:null;
 }
 
-let BODYN=0;
+let BODYN=0, SELG=null;
 /* Both figures, and under them a switch for the screens too narrow to hold
    the two at a readable size. The switch is CSS, not script: the container
    query decides, so it is right on the first frame and stays right if the
@@ -153,10 +156,15 @@ function bodyMap(weights,o){
   o=o||{};
   const fig=bodyData(o.sex), id='bm'+(++BODYN), w=weights||{};
   const side=o.side||bodyBestSide(fig,w);
+  /* One group can be singled out — the muscle opened under the volume chart —
+     and is outlined wherever it is drawn. */
+  SELG=o.sel||null;
+  const f0=bodyFig(fig,'f',w), b0=bodyFig(fig,'b',w);
+  SELG=null;
   return'<div class="bm'+(o.cls?' '+o.cls:'')+'" id="'+id+'" data-side="'+side+'">'+
     '<div class="bmrow">'+
-      '<div class="bmfig" data-s="f">'+bodyFig(fig,'f',w)+'</div>'+
-      '<div class="bmfig" data-s="b">'+bodyFig(fig,'b',w)+'</div>'+
+      '<div class="bmfig" data-s="f">'+f0+'</div>'+
+      '<div class="bmfig" data-s="b">'+b0+'</div>'+
     '</div>'+
     '<div class="bmsw" role="tablist">'+
       '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
@@ -175,11 +183,16 @@ function bodyFlip(id,s){
    A week against the landmarks. Indirect sets count half, as everywhere else.
    Nothing trained is left at the base colour: a group that was not touched is
    a fact worth seeing, and so is one that was touched once. */
+/* Two kinds of "trained": a muscle that got sets of its own is drawn in its
+   volume band, saturated; one that only came along as the secondary muscle
+   of other lifts is drawn faint, whatever those half-sets add up to — the
+   difference between what was trained and what was merely used. */
 function bodyForWeek(vol,ind){
   const w={};
   bodyDrawn().forEach(function(k){
-    const n=(vol[k]||0)+((ind&&ind[k])||0)*0.5;
-    const b=bodyBand(k,n); if(b)w[k]=b.k;
+    const d=vol[k]||0, i=(ind&&ind[k])||0;
+    if(d>0){const b=bodyBand(k,d+i*0.5); if(b)w[k]=b.k}
+    else if(i>0)w[k]='sec';
   });
   return w;
 }
@@ -189,7 +202,7 @@ function bodyForSets(entries){
   const w={};
   (entries||[]).forEach(function(en){
     const ex=exById(en.exId); if(!ex)return;
-    (ex.sec||[]).forEach(function(k){if(!(w[k]>0.42))w[k]=0.42});
+    (ex.sec||[]).forEach(function(k){if(!(w[k]>0.1))w[k]=0.1});
     (ex.pri||[]).forEach(function(k){w[k]=1});
   });
   return w;
@@ -197,7 +210,7 @@ function bodyForSets(entries){
 /* The two weights a movement gets: what it is for, and what it also uses. */
 function bodyForEx(ex){
   const w={};
-  (ex.sec||[]).forEach(function(k){w[k]=0.42});
+  (ex.sec||[]).forEach(function(k){w[k]=0.1});
   (ex.pri||[]).forEach(function(k){w[k]=1});
   return w;
 }

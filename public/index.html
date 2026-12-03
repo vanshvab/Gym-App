@@ -1294,7 +1294,17 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 .vcticks b{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
 .vcticks span.r b{color:var(--bad)}
 .vcadv{margin:10px 0 0;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
-.vcbody{width:62%;margin:18px auto 0}
+.vcbody{margin:18px 0 0;--bm-h:360px}
+.finbody,.exbody{--bm-h:340px}
+.exbody .bm{margin:4px 0 0}
+.exmus{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.exmus>div{display:flex;flex-direction:column;gap:3px}
+.exmus span{display:flex;align-items:center;gap:6px}
+.bmlg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;font-size:var(--fs-xs);color:var(--fg-3)}
+.bmlg span{display:inline-flex;align-items:center;gap:6px}
+.bmlg i,.lgdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bm-hi)}
+.bmlg i.s,.lgdot.s{background:color-mix(in srgb,var(--bm-hi) 30%,var(--bm-base))}
+.bmlg i.o{background:none;box-shadow:inset 0 0 0 2px var(--fg)}
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;margin-top:6px}
 .vring{display:flex;flex-direction:column;align-items:center;padding:8px 2px 12px;text-align:center;min-width:0}
 .vrsvg{position:relative;width:76px;height:76px;display:grid;place-items:center}
