@@ -13,12 +13,16 @@ let IMPDONE=null;    // the last finished one, while its summary is open
 /* ---------- words ---------- */
 const KIND_N={workouts:'тренування',body:'вага й заміри',food:'харчування',mixed:'вага й харчування'};
 const srcName=s=>s===SRC_HERE?'OVERHUMAN':s;
-/* 1 день, 2 дні, 5 днів */
+/* 1 день, 2 дні, 5 днів — and in English 1 day, 21 days. The Ukrainian rule
+   picks the singular for 21, which in English is plural, so the English form
+   is chosen here and not left to the dictionary: one word cannot be both. */
+const enUI=()=>typeof LANGUAGE==='function'&&LANGUAGE()==='en';
 function pl(n,one,few,many){
   n=Math.abs(n); const a=n%10, b=n%100;
   return a===1&&b!==11?one:(a>=2&&a<=4&&(b<12||b>14)?few:many);
 }
-const nDays=n=>n+' '+pl(n,'день','дні','днів');
+const nDays=n=>n+' '+(enUI()?(Math.abs(n)===1?'day':'days'):pl(n,'день','дні','днів'));
+const nSessions=n=>n+' '+(enUI()?(Math.abs(n)===1?'workout':'workouts'):pl(n,'тренування','тренування','тренувань'));
 function fmtLong(d,year){
   const o={day:'numeric',month:'long'}; if(year)o.year='numeric';
   return new Date(d+'T00:00:00').toLocaleDateString(LOC(),o).replace(/\s*р\.$/,'');
@@ -26,7 +30,10 @@ function fmtLong(d,year){
 function fmtSpan(a,b){
   if(!a||!b)return'';
   if(a===b)return fmtLong(a,true);
-  return'з '+fmtLong(a,a.slice(0,4)!==b.slice(0,4))+' по '+fmtLong(b,true);
+  /* "з" and "по" are too short to be dictionary keys: they would match inside
+     every other sentence. Said in the language directly instead. */
+  const en=enUI();
+  return(en?'from ':'з ')+fmtLong(a,a.slice(0,4)!==b.slice(0,4))+(en?' to ':' по ')+fmtLong(b,true);
 }
 const fmtShort=d=>new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'2-digit'}).replace(/\s*р\.$/,'');
 const bigNum=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+n+'</b></div>';
@@ -256,7 +263,7 @@ function mapSheet(){
    ============================================================ */
 function fileLine(f){
   const p=f.parcel, n=p.n||{};
-  const what=f.kind==='workouts'?n.sessions+' '+pl(n.sessions,'тренування','тренування','тренувань')
+  const what=f.kind==='workouts'?nSessions(n.sessions)
     :(f.kind==='food'?nDays(n.food):nDays(p.days));
   let det='';
   if(f.kind==='workouts')det='Сетів: '+n.sets+' · вправ: '+n.ex;
@@ -401,8 +408,8 @@ function importDoneSheet(){
   });
   if(R.overlaps.length){
     h+='<div class="sectitle">Де джерела перетнулись</div><div class="card tiny">'+R.overlaps.map(o=>{
-      const what=o.kind==='bw'?nDays(o.n)+' ваги':(o.kind==='food'?nDays(o.n)+' їжі':'заміри тіла за '+nDays(o.n));
-      return'<div class="lrow"><span class="grow">'+what+' є і в '+esc(srcName(o.old))+', і в '+esc(srcName(o.neu))+'; '+
+      const what=o.kind==='bw'?nDays(o.n)+' ваги є і в ':(o.kind==='food'?nDays(o.n)+' їжі є і в ':'заміри тіла за '+nDays(o.n)+' є і в ');
+      return'<div class="lrow"><span class="grow">'+what+esc(srcName(o.old))+', і в '+esc(srcName(o.neu))+'; '+
         (o.choice==='new'?'взято ':'залишено ')+'<b>'+esc(srcName(o.choice==='new'?o.neu:o.old))+'</b>'+
         (o.choice!==o.def?' — за твоїм вибором':'')+'</span></div>'}).join('')+'</div>';
   }
@@ -547,5 +554,5 @@ function undoImportAsk(id){
     '<p class="muted sm" style="margin-top:8px;overflow-wrap:anywhere">Приберу те, що додав саме файл «'+esc(b.name)+'» — '+(bits.join(', ')||'записів уже немає')+
     '. Усе інше лишиться; те, що цей файл замінив своїм, повернеться.</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="coverageSheet()">Залишити</button>'+
-    '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="undoImportSheet(\''+safeId(b.id)+'\')">Скасувати імпорт</button>');
+    '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="undoImportSheet(\''+safeId(b.id)+'\')">Скасувати цей імпорт</button>');
 }

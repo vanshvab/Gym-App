@@ -132,6 +132,47 @@ const CYR=/[Ѐ-ӿ]/;
       found.slice(0,4).forEach(x=>console.log('       \u00b7 '+x.slice(0,72)));}
   }
 
+  /* A real import, drawn in English. The sweep below opens sheets with no
+     arguments, and with nothing imported the import's preview, its result,
+     the onboarding count and the undo never draw — which is how a result
+     sheet reading "Cancel імпорт" and "Днів of замірами" passed this test.
+     Two Hevy files (a typo in the weights, so the numbers-to-check note shows),
+     a file no format knows (the mapper), and an empty one (a refused file). */
+  const imp=async(what,js)=>{
+    await p.evaluate(js); await p.waitForTimeout(260);
+    const found=await p.evaluate(()=>{
+      const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      let n;while(n=w.nextNode()){const t=n.nodeValue.trim();
+        if(t&&/[Ѐ-ӿ]/.test(t)&&out.indexOf(t)<0)out.push(t)}
+      return out;
+    });
+    if(!found.length){obPass++;console.log('PASS import: '+what)}
+    else{obFail++;console.log('FAIL import: '+what+': '+found.length+' Ukrainian string(s) with no English');
+      found.slice(0,6).forEach(x=>console.log('       · '+x.slice(0,72)));}
+  };
+  await p.evaluate(()=>{
+    const at=(d,t)=>'"'+d+' Mar 2026, '+t+'"';
+    window.__W=['title,start_time,end_time,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,rpe']
+      .concat([1,3,5,8,10].map(d=>['Bench Press (Barbell)','Lat Pulldown (Cable)','Totally Invented Lift']
+        .map((e,i)=>'Day A,'+at(d,'18:00')+','+at(d,'19:00')+','+e+',,,'+i+',normal,'+(60+d)+',8,8').join('\n'))).join('\n');
+    window.__M=['"date","weight_kg","fat_percent","neck_cm","waist_cm","left_bicep_cm","right_bicep_cm"',
+      at(1,'00:00')+',85,,40,84,37,37',at(2,'00:00')+',85.2,,,,,',at(3,'00:00')+',79.0,,,,,',
+      at(4,'00:00')+',85.1,,,,,',at(6,'00:00')+',85.0,,40,83,37,42'].join('\n');
+    ST.onboard={done:false,auth:true,imp:false,you:true}; ST.settings.lang='en'; save(); NAV=[]; render();
+  });
+  await imp('the file picker',"importFilesSheet()");
+  await imp('the mapper, for a file no format knows',
+    "IMP={choices:{},files:[importInspect('mystery.csv','Dato;Vekt;Notat\\n01.03.2026;84,2;x\\n02.03.2026;84,0;y')]};importNext()");
+  await imp('what was found, before writing',
+    "IMP={choices:{},files:[importInspect('workout_data.csv',__W),importInspect('measurement_data.csv',__M),importInspect('empty.csv','')]};importPreviewSheet()");
+  await imp('the result',"importGo()");
+  await imp('first run, after an import',"closeSheet();NAV=[];render()");
+  await imp('undo, asked from the first run',"obUndoImport()");
+  await imp('what came from where',"coverageSheet()");
+  await imp('undo, asked from the list',"undoImportAsk((ST.imports[0]||{}).id)");
+  await imp('undo, done',"undoImportSheet((ST.imports[0]||{}).id)");
+  await p.evaluate(()=>{ if(typeof closeSheet==='function')closeSheet(); ST.imports=[]; ST.sessions=[]; save() });
+
   await p.evaluate(()=>{
     ST.onboard={done:true,auth:true,imp:true,you:true};
     ST.settings.lang='en';

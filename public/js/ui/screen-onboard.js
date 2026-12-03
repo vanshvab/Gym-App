@@ -110,7 +110,7 @@ function obImport(){
     '<button class="btn block primary" style="margin-top:14px" onclick="obSet(\'imp\')">Далі</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="importFilesSheet()">Додати ще файл</button>'+
     (last?'<button class="btn block ghost sm" style="margin-top:8px" onclick="obRedoImport()">Обрати інший файл</button>'+
-          '<button class="btn block ghost sm" style="margin-top:8px" onclick="obUndoImport()">Скасувати імпорт</button>':'')+
+          '<button class="btn block ghost sm" style="margin-top:8px" onclick="obUndoImport()">Скасувати цей імпорт</button>':'')+
     '</div>'+
     '<button class="btn block ghost sm" style="margin-top:10px" onclick="obSet(\'imp\')">Зроблю пізніше</button>';
   else h+='<div class="stack" style="margin-top:16px">'+
@@ -130,7 +130,7 @@ function obUndoImport(){
     '<p class="muted sm" style="margin-top:8px">Приберу '+b.sessions.length+' тренувань і '+b.ex.length+
     ' своїх вправ, які додав саме цей файл. Усе інше лишиться.</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+b.id+'\')">Скасувати імпорт</button>');
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+b.id+'\')">Скасувати цей імпорт</button>');
 }
 /* Picking a different file means taking the wrong one back first, otherwise
    the second file lands on top of the first and both are stuck there. */

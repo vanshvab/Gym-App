@@ -153,6 +153,9 @@ function startRepeat(id){
 /* Ukrainian counts in threes: 1 вправа, 2 вправи, 5 вправ. Getting this
    wrong is the kind of small thing that makes an app read as translated. */
 function plural3(n,one,few,many){
+  /* English has two forms, and its singular is for 1 alone: "21 вправа" is
+     "21 exercises". The dictionary then turns one and many into English. */
+  if(typeof LANGUAGE==='function'&&LANGUAGE()==='en')return Math.abs(n)===1?one:many;
   const a=Math.abs(n)%100, b=a%10;
   if(a>10&&a<20)return many;
   if(b>1&&b<5)return few;
