@@ -34,3 +34,28 @@ binding = "AI"
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
 crons = ["7 * * * *"]
+
+# ---------------------------------------------------------------------------
+# Transitional: the old account (the one with ukks-telegram-bot) still holds
+# overhuman.app — a Cloudflare Registrar domain can move to another account
+# only 10+ days after registration. Until then the old account keeps serving
+# the domain from its own worker and its own D1. Its Workers Builds use the
+# deploy command:   npx wrangler deploy --env legacy
+# The new account keeps the plain `npx wrangler deploy` above. Delete this
+# block once the domain has moved.
+[env.legacy]
+name = "overhuman"
+
+[[env.legacy.d1_databases]]
+binding = "DB"
+database_name = "overhuman"
+database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
+
+[env.legacy.vars]
+MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
+
+[env.legacy.ai]
+binding = "AI"
+
+[env.legacy.triggers]
+crons = ["7 * * * *"]
