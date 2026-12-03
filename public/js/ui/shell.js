@@ -89,7 +89,15 @@ function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
   SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
 }
-function sheet(html){SHEET=html;renderSheet()}
+/* A sheet that is already open is updated in place: same box, same scroll,
+   no slide-in. Re-rendering it from scratch on every tap (a toggle, a chip)
+   replayed the entrance and threw the reader back to the top. */
+function sheet(html){
+  const c=SHEET&&$('#scrim .sheetc');
+  SHEET=html;
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;c.innerHTML=tr(html);sh.scrollTop=y;return}
+  renderSheet();
+}
 function closeSheet(){SHEET=null;renderSheet()}
 function sheetState(on){if(document.body&&document.body.classList)document.body.classList.toggle('sheet-open',!!on)}
 function renderSheet(){
@@ -100,7 +108,7 @@ function renderSheet(){
   /* Every sheet gets a visible way out, top right. The backdrop and the drag
      still close it, but neither is something a person can see. */
   d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
-    '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button>'+tr(SHEET)+'</div>';
+    '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button><div class="sheetc">'+tr(SHEET)+'</div></div>';
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
   dragToClose(d);
