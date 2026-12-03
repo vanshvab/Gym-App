@@ -78,6 +78,11 @@ function syncMerge(a,b){
     Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k]));
     return out;
   }
+  /* An empty string is not an answer, it is the absence of one. The guard at
+     the top catches null and undefined; '' went straight through, and since
+     blank() fills every text field with '', an account that had never been
+     given a name overwrote the name typed on this device. */
+  if(a===''&&typeof b==='string'&&b!=='')return b;
   return a;
 }
 /* One active mesocycle, whichever side had one first. */
@@ -100,9 +105,17 @@ function syncCombine(server){
   const local=syncSnapshot(), fresh=!CL().rev;
   return syncTidy(fresh?syncMerge(server,local):syncMerge(local,server));
 }
-/* A device with nothing on it yet: no sessions, plans, weights or food. */
+/* A device with nothing on it yet: no sessions, plans, weights or food — and
+   nothing answered about the person either. That last part was missing, and
+   it is what made a typed name disappear: someone who had just installed the
+   app, signed in and written their name still counted as an empty device, so
+   the account's copy was taken whole and took the name with it. Anything the
+   person has told the app is something on the device. */
 function syncEmpty(s){
-  return !(s.sessions||[]).length&&!(s.mesos||[]).length&&!((s.profile||{}).bw||[]).length&&
+  const p=s.profile||{};
+  const told=!!(p.name||p.sex||p.born||p.height)||!!(p.bw||[]).length||
+    !!(p.ms||[]).length||!!(p.bf||[]).length;
+  return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
     !((s.food||{}).log||[]).length&&!(s.customEx||[]).length;
 }
 

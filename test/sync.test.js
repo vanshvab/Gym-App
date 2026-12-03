@@ -79,6 +79,34 @@ const ids=X=>X.ST.sessions.map(s=>s.id).sort();
     is(B.ST.settings.lang,'uk','a fresh device keeps the language it was just set to');
   });
 
+  /* The bug behind "my name is not remembered". A device that has typed a
+     name and nothing else looks empty to syncEmpty, which counts records and
+     not the profile — so the account's copy was taken whole and the name went
+     with it. And even when the two are merged, an empty string on the account
+     used to beat a real name here, because the guard in syncMerge only let
+     null and undefined lose. */
+  t('a name typed on a device is not wiped by an account that has none',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);   // the account exists, no name
+    const B=W.dev();                                                            // this phone, nothing on it
+    B.ST.profile.name='\u0406\u0432\u0430\u043d'; B.save();
+    await B.syncNow(true);
+    is(B.ST.profile.name,'\u0406\u0432\u0430\u043d','a device holding only a name is not an empty device');
+    await A.syncNow(true);
+    is(A.ST.profile.name,'\u0406\u0432\u0430\u043d','and the name reaches the other device');
+  });
+
+  t('an empty field on the account never beats a filled one here',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);
+    const B=W.dev();                      // never synced: the account wins every setting
+    B.ST.sessions=[sess('b1','2026-11-02')];
+    B.ST.profile.name='\u0406\u0432\u0430\u043d'; B.ST.profile.goal='cut'; B.save();
+    await B.syncNow(true);
+    is(B.ST.profile.name,'\u0406\u0432\u0430\u043d','an empty name on the account overwrote a real one');
+    is(B.ST.profile.goal,'bulk','a real answer on the account still wins a real answer here');
+  });
+
   t('a change on one device reaches the other, and so does a deletion',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
     A.ST.sessions=[sess('a1','2026-11-01'),sess('a2','2026-11-03')]; A.save(); await A.syncNow(true);
