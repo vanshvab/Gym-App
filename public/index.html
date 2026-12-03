@@ -709,6 +709,24 @@ main{padding-block:8px 44px;
 .mebanner .grow>span{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
 .mebanner i{font-style:normal;color:var(--fg-3);font-size:var(--fs-xl)}
 .metiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+nav.tabbar button{position:relative}
+nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 2px var(--bg)}
+.metile{position:relative}
+.metile>.badge{position:absolute;top:14px;right:14px}
+.crewseg{display:flex;width:100%;margin-bottom:16px}
+.crewseg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.crewseg .badge{height:16px;min-width:16px;font-size:10px;padding:0 4px}
+.pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:10px}
+.lrow .badge{flex:0 0 auto}
+.pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+.pnrow{display:flex;align-items:flex-start;gap:12px}
+.pnrow .metic{flex:0 0 auto}
+.pnrow .iconbtn{flex:0 0 auto;margin:-6px -6px 0 0}
+.hsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hsteps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--tile-2);font-size:var(--fs-sm)}
+.hsteps li svg{flex:0 0 auto;color:var(--fg-2)}
 .metile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:108px;
   transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .metile:active{transform:scale(.96)}
@@ -1421,6 +1439,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/program-text.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
+<script src="js/data/pulse.js"></script>
 <script src="js/data/sync.js"></script>
 <script src="js/data/import.js"></script>
 <script src="js/data/import-ai.js"></script>

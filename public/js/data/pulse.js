@@ -1,0 +1,209 @@
+/* OVERHUMAN — what is waiting, and how it reaches you
+   Three things can be waiting: unread messages, friend requests, invitations
+   to train. One cheap call (/api/pulse) counts all three; the counts drive
+   every badge: the dot on the More tab, the Friends tile, the tabs inside
+   Friends, the app icon on the home screen.
+
+   It is asked for when the app comes to the front, every 20 seconds while it
+   is in front, and right after a push arrives. Never in the background: a
+   closed app is reached by Web Push instead (worker/push.js), which needs the
+   person's permission and, on an iPhone, the app on the home screen.
+
+   An open thread is asked for every 3 seconds, and only the thread itself is
+   redrawn — the box being typed into is left alone. */
+
+let PULSE={requests:0,unread:0,invites:0,last:null}, PULSEPRIMED=false, PULSELASTID=null;
+const pulseTotal=()=>signedIn()?PULSE.requests+PULSE.unread+PULSE.invites:0;
+const pulseOf=k=>signedIn()?({chats:PULSE.unread,friends:PULSE.requests,invites:PULSE.invites}[k]||0):0;
+/* A count as a badge: nothing at zero, "9+" past nine. */
+function badge(n,cls){return n>0?'<span class="badge'+(cls?' '+cls:'')+'">'+(n>9?'9+':n)+'</span>':''}
+
+/* Redraw what shows a count, without pulling the floor from under anyone:
+   the tab bar always, the screen only where a badge is on it and nothing is
+   being typed. */
+function pulsePaint(changed){
+  try{renderTabs()}catch(e){}
+  const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  const top=NAV.length?NAV[NAV.length-1].screen:null;
+  if(changed&&!typing&&!$('#scrim .sheetc')&&!CHAT&&((TAB==='me'&&!top)||top==='crew')){
+    if(top==='crew'&&CREWDATA[CREW]!==undefined)crewQuiet(CREW);
+    else render();
+  }
+  appBadge();
+}
+function appBadge(){
+  try{
+    const n=pulseTotal();
+    if(n&&navigator.setAppBadge)navigator.setAppBadge(n).catch(function(){});
+    else if(!n&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){});
+  }catch(e){}
+}
+/* Reloads one list of the Friends screen in place: the old list stays up
+   until the new one is here, so a refresh is never a flash of "Loading". */
+async function crewQuiet(k){
+  const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
+  try{const d=await api(route);CREWDATA[k]=d;if(CREW===k&&!CHAT)render()}catch(e){}
+}
+
+let PULSEBUSY=false;
+async function pulse(){
+  if(PULSEBUSY||!signedIn()||document.hidden)return;
+  PULSEBUSY=true;
+  let d=null; try{d=await api('pulse')}catch(e){}
+  PULSEBUSY=false;
+  if(!d)return;
+  const was=PULSE;
+  PULSE={requests:d.requests|0,unread:d.unread|0,invites:d.invites|0,last:d.last||null};
+  const changed=was.requests!==PULSE.requests||was.unread!==PULSE.unread||was.invites!==PULSE.invites;
+  /* A banner inside the app for what is new since the last look — but not
+     when a system notification has already said it, and not for the thread
+     that is open on screen. */
+  if(PULSEPRIMED&&!pushLive()){
+    const L=d.last;
+    if(L&&L.id!==PULSELASTID&&!(CHAT&&CHAT.handle===L.handle))
+      toast(L.name,{kind:'info',sub:L.body,action:{label:tr('Відкрити'),fn:function(){openChat(L.handle)}}});
+    else if(PULSE.requests>was.requests)
+      toast(tr('Новий запит у друзі'),{kind:'info',action:{label:tr('Відкрити'),fn:function(){openTarget('friends')}}});
+    else if(PULSE.invites>was.invites)
+      toast(tr('Кличуть на тренування'),{kind:'info',action:{label:tr('Відкрити'),fn:function(){openTarget('invites')}}});
+  }
+  PULSELASTID=d.last?d.last.id:'';PULSEPRIMED=true;
+  pulsePaint(changed);
+}
+
+/* ---------- an open thread, live ---------- */
+let CHATBUSY=false;
+async function chatTick(){
+  if(CHATBUSY||!CHAT||!CHAT.data||document.hidden||!signedIn())return;
+  CHATBUSY=true;
+  const h=CHAT.handle;
+  let fresh=null; try{fresh=await api('messages?with='+encodeURIComponent(h))}catch(e){}
+  CHATBUSY=false;
+  if(!fresh||!CHAT||CHAT.handle!==h)return;
+  const lastId=m=>{const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
+  if(lastId(fresh)===lastId(CHAT.data))return;
+  CHAT.data=fresh;
+  const t=$('#thread'); if(!t){render();return}
+  const nearEnd=window.innerHeight+window.scrollY>=document.body.scrollHeight-160;
+  t.innerHTML=tr(chatThread());
+  if(nearEnd)chatToEnd(true);
+  /* Opening it marked it read on the server; the badge follows at once. */
+  pulse();
+}
+
+/* ---------- where a notification or link points ----------
+   ?open=friends | invites | chats | chat:<handle>, from a tapped push or a
+   link. Held until there is an account, then consumed once. */
+let OPENWANT=null;
+function openFromUrl(){
+  const m=/[?&]open=([^&]+)/.exec(location.search||'');
+  if(!m)return;
+  try{OPENWANT=decodeURIComponent(m[1])}catch(e){OPENWANT=m[1]}
+  history.replaceState(null,'',location.pathname+location.hash);
+}
+function openTarget(v){
+  if(!v||!signedIn())return;
+  closeSheet&&$('#scrim .sheetc')&&closeSheet();
+  const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
+  if(c){openChat(c[1].toLowerCase());return}
+  const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
+  TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
+}
+function openFlush(){if(OPENWANT&&signedIn()){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+
+/* ---------- Web Push: the permission and the subscription ---------- */
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+/* 'on' | 'off' | 'denied' | 'home' (iPhone, not on the home screen yet) | 'none' */
+function pushState(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+    return isIOS()&&!standalone()?'home':'none';
+  if(Notification.permission==='denied')return'denied';
+  return Notification.permission==='granted'&&ST.settings.push?'on':'off';
+}
+const pushLive=()=>pushState()==='on';
+const ub64=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+
+async function pushSubscribe(){
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){
+    const k=await api('push/key');
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
+  }
+  await api('push/sub',{method:'POST',body:{sub:sub.toJSON()}});
+}
+/* Asked from a tap, never on its own: a permission prompt nobody asked for is
+   the one people deny, and a denial cannot be asked again. */
+async function pushOn(){
+  const st=pushState();
+  if(st==='home')return pushHomeSheet();
+  if(st==='none'){toast('Цей браузер не вміє сповіщень');return}
+  if(st==='denied'){toast('Сповіщення заборонені в налаштуваннях телефона',{kind:'warn'});return}
+  let perm='default';
+  try{perm=await Notification.requestPermission()}catch(e){}
+  ST.settings.pushAsked=true;
+  if(perm!=='granted'){save();toast('Без дозволу сповіщення не приходитимуть',{kind:'warn'});pushRedraw();return}
+  try{await pushSubscribe();ST.settings.push=true;save();toast('Сповіщення увімкнено')}
+  catch(e){ST.settings.push=false;save();toast('Не вдалось увімкнути сповіщення')}
+  appBadge();pushRedraw();
+}
+async function pushOff(silent){
+  try{
+    const reg=await navigator.serviceWorker.ready, sub=await reg.pushManager.getSubscription();
+    if(sub){try{await api('push/sub',{method:'DELETE',body:{endpoint:sub.endpoint}})}catch(e){}await sub.unsubscribe()}
+  }catch(e){}
+  ST.settings.push=false;save();
+  if(!silent){toast('Сповіщення вимкнено');pushRedraw()}
+}
+function pushRedraw(){if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
+function pushSet(v){v==='1'?pushOn():pushOff()}
+function pushDismiss(){ST.settings.pushAsked=true;save();render()}
+function pushHomeSheet(){
+  sheet('<h3>Сповіщення на iPhone</h3>'+
+    '<p class="sm muted" style="margin:6px 0 14px">iPhone надсилає сповіщення лише застосункам на головному екрані. Один раз:</p>'+
+    '<ol class="hsteps"><li>'+icon('share',18)+'<span>Поділитися в Safari</span></li>'+
+    '<li>'+icon('plus',18)+'<span>«На початковий екран»</span></li>'+
+    '<li>'+icon('bell',18)+'<span>Відкрий OVERHUMAN з екрана й увімкни тут сповіщення</span></li></ol>'+
+    '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Зрозуміло</button>');
+}
+/* The settings row for it, in the voice of whatever state it is in. */
+function pushRow(){
+  const st=pushState();
+  if(st==='home')return'<div class="setrow2"><span>Сповіщення</span><button class="btn sm" onclick="pushHomeSheet()">Як увімкнути</button></div>'+
+    '<p class="tiny dim" style="margin:4px 0 8px">На iPhone — коли застосунок на головному екрані.</p>';
+  if(st==='none')return'<div class="setrow2"><span>Сповіщення</span><span class="dim sm">Браузер не підтримує</span></div>';
+  if(st==='denied')return'<div class="setrow2"><span>Сповіщення</span><span class="dim sm">Заборонено</span></div>'+
+    '<p class="tiny dim" style="margin:4px 0 8px">Дозволь їх для OVERHUMAN у налаштуваннях телефона.</p>';
+  return pillRow('Повідомлення й запити',[['1','Увімк'],['0','Вимк']],st==='on'?'1':'0','pushSet')+
+    '<p class="tiny dim" style="margin:4px 0 8px">Повідомлення, запити в друзі й запрошення — навіть коли застосунок закрито.</p>';
+}
+/* A one-time card on the Friends screen, where the reason for it is obvious. */
+function pushNudge(){
+  const st=pushState();
+  if(ST.settings.pushAsked||st==='on'||st==='none'||st==='denied')return'';
+  return'<div class="card pushnudge"><div class="pnrow"><span class="metic">'+icon('bell',20)+'</span><div class="grow"><b class="sm">'+esc(tr('Не пропускай повідомлення'))+'</b>'+
+    '<div class="tiny dim">'+esc(tr('Сповіщення про повідомлення, запити й запрошення'))+'</div></div>'+
+    '<button class="iconbtn" aria-label="'+esc(tr('Закрити'))+'" onclick="pushDismiss()">'+icon('close',16)+'</button></div>'+
+    '<button class="btn block primary" onclick="pushOn()">'+esc(tr('Увімкнути сповіщення'))+'</button></div>';
+}
+
+/* ---------- wiring ---------- */
+setInterval(pulse,20000);
+setInterval(chatTick,3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){pulse();chatTick()}});
+window.addEventListener('focus',function(){pulse()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
+  const d=e.data||{};
+  if(d.pulse){pulse();chatTick()}
+  if(d.open)openTarget(String(d.open).replace(/^.*[?&]open=/,'').replace(/&.*$/,'').replace(/%3A/i,':'));
+});
+document.addEventListener('DOMContentLoaded',function(){
+  openFromUrl();
+  setTimeout(function(){
+    openFlush();pulse();
+    /* A subscription can be rotated by the browser; re-sent quietly, so the
+       server always holds the current one. */
+    if(signedIn()&&pushLive())pushSubscribe().catch(function(){});
+  },0);
+});

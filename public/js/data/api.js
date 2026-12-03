@@ -72,7 +72,10 @@ async function authVerify(){
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function signOut(){
-  try{await api('auth/logout',{method:'POST',body:{}})}catch(e){}
+  /* This phone stops getting the account's pushes before the token goes. */
+  if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
+  try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
+  PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
   CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;save();render();
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
@@ -162,10 +165,10 @@ function viewCrew(){
     '<p class="sm">Тренування пишуться й без нього. Акаунт потрібен для друзів, стрічки, '+
     'повідомлень і спільних тренувань.</p>'+
     '<button class="btn primary" style="margin-top:16px" onclick="authSheet()">Увійти поштою</button></div>';
-  if(CHAT)return viewChat();
-  let h='<div class="row wrap" style="margin-bottom:16px">'+
-    [['feed','Стрічка'],['friends','Друзі'],['invites','Разом'],['chats','Повідомлення']].map(([k,l])=>
-    '<button class="pill '+(CREW===k?'acc':'')+'" onclick="setCrew(\''+k+'\')">'+l+'</button>').join('')+'</div>';
+  let h='<div class="seg crewseg">'+
+    [['feed','Стрічка'],['chats','Чати'],['friends','Друзі'],['invites','Разом']].map(([k,l])=>
+    '<button aria-pressed="'+(CREW===k)+'" onclick="setCrew(\''+k+'\')">'+tr(l)+badge(pulseOf(k))+'</button>').join('')+'</div>';
+  h+=pushNudge();
   const d=CREWDATA[CREW];
   if(d===undefined){
     if(!CREWBUSY[CREW]){CREWBUSY[CREW]=1;setTimeout(loadCrew,0)}
@@ -331,7 +334,7 @@ function renderFriends(d){
     ok.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
-      '<button class="tiny" style="color:var(--bad)" onclick="respondFriend(\''+esc(f.handle)+'\',false)">✕</button></div>').join('')+'</div>';
+      '<button class="iconbtn" aria-label="'+esc(tr('Видалити з друзів'))+'" onclick="unfriend(\''+esc(f.handle)+'\',\''+esc(f.name).replace(/'/g,'')+'\')">'+icon('trash',16)+'</button></div>').join('')+'</div>';
   if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div><div class="card">'+
     out.map(f=>'<div class="lrow"><span class="grow sm">@'+esc(f.handle)+'</span>'+
       '<span class="pill">чекає</span></div>').join('')+'</div>';
@@ -388,13 +391,21 @@ function inviteFlush(){
 }
 async function addFriend(){
   try{
-    await api('friends/request',{method:'POST',body:{handle:$('#fr_h').value}});
-    closeSheet();toast('Запит надіслано');setCrew('friends');
+    const r=await api('friends/request',{method:'POST',body:{handle:$('#fr_h').value}});
+    closeSheet();
+    toast(r.status==='accepted'?'Тепер ви друзі':r.status==='pending'?'Запит надіслано':'Ви вже друзі');
+    setCrew('friends');pulse();
   }catch(e){$('#fr_msg').textContent=tr(e.message)}
 }
 async function respondFriend(handle,accept){
-  try{await api('friends/respond',{method:'POST',body:{handle,accept}});setCrew('friends')}
-  catch(e){toast(e.message)}
+  try{
+    const r=await api('friends/respond',{method:'POST',body:{handle,accept}});
+    if(accept&&r.status==='accepted')toast(tr('Тепер ви друзі'));
+    crewQuiet('friends');pulse();
+  }catch(e){toast(e.message)}
+}
+function unfriend(handle,name){
+  confirmSheet(tr('Видалити з друзів?'),'@'+handle+' · '+tr('Листування закриється. Додати знову можна новим запитом.'),'Видалити',function(){respondFriend(handle,false)});
 }
 
 /* ---------- messages ---------- */
@@ -405,14 +416,16 @@ function renderChats(d){
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="openChat(\''+esc(x.handle)+'\')">'+
     '<span class="nm sm">'+esc(x.name||x.handle)+'</span>'+
     '<div class="tiny dim">'+(x.last_body?esc(String(x.last_body).slice(0,52)):'—')+'</div></button>'+
-    (x.unread?'<span class="pill acc">'+x.unread+'</span>':'')+'</div>').join('')+'</div>';
+    badge(x.unread)+'</div>').join('')+'</div>';
 }
 async function openChat(handle){
-  CHAT={handle,data:undefined};TAB='me';NAV=[{screen:'crew',params:{}}];render();
+  CHAT={handle,data:undefined};TAB='me';CREW='chats';
+  NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}];render();
   try{CHAT.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){CHAT.data=null}
   render();chatToEnd(false);
+  if(typeof pulse==='function')pulse();
 }
-function closeChat(){CHAT=null;setCrew('chats')}
+function closeChat(){back()}
 /* ---------- a thread ----------
    Drawn the way a phone draws one: a run of messages from one person is one
    block with a single tail, a time appears where a run ends rather than
@@ -442,15 +455,28 @@ function chatRuns(ms){
 }
 function viewChat(){
   const d=CHAT.data;
-  let h='<button class="btn sm ghost" onclick="closeChat()">‹ Назад</button>';
+  let h='';
   if(d===undefined)return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
   if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку.</p>';
-  h+='<h2 style="font-size:20px;margin:12px 0 2px">'+usr(d.with.name)+'</h2>'+
-     '<p class="tiny dim">@'+usr(d.with.handle)+'</p>';
+  h+='<h2 class="ptitle" style="margin:4px 0 2px">'+usr(d.with.name)+'</h2>'+
+     '<p class="tiny dim" style="margin:0 0 8px">@'+usr(d.with.handle)+'</p>';
   /* Messages still on their way out are shown in place, greyed, so the thread
      answers immediately and a slow network is visible rather than silent. */
-  const all=(d.messages||[]).concat(CHAT.pending||[]);
-  h+='<div class="thread" id="thread">';
+  h+='<div class="thread" id="thread">'+chatThread();
+  h+='</div>';
+  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" '+
+     'placeholder="'+esc(tr('Напиши повідомлення'))+'" oninput="chatGrow(this)" '+
+     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
+     esc(CHAT.draft||'')+'</textarea>'+
+     '<button class="btn primary send" aria-label="'+esc(tr('Надіслати'))+'" onpointerdown="event.preventDefault()" onclick="sendMsg()">'+
+     icon('send',18)+'</button></div>';
+  return h;
+}
+/* The messages alone, so a live update can redraw them without touching the
+   box being typed into. */
+function chatThread(){
+  let h='';
+  const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
   if(!all.length)h+='<p class="muted sm center" style="padding:24px 0">Поки тиша.</p>';
   chatRuns(all).forEach(function(r){
     if(r.day)h+='<div class="bubt">'+esc(tr(r.day))+'</div>';
@@ -461,13 +487,6 @@ function viewChat(){
     if(r.last)h+='<div class="bubw'+(r.m.mine?'':' you')+(r.m.pending?' pend':'')+'">'+
       (r.m.pending?esc(tr('Надсилаю…')):esc(chatWhen(r.m.at)))+'</div>';
   });
-  h+='</div>';
-  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" '+
-     'placeholder="'+esc(tr('Напиши повідомлення'))+'" oninput="chatGrow(this)" '+
-     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
-     esc(CHAT.draft||'')+'</textarea>'+
-     '<button class="btn primary send" aria-label="'+esc(tr('Надіслати'))+'" onclick="sendMsg()">'+
-     icon('send',18)+'</button></div>';
   return h;
 }
 /* The box grows with the text instead of scrolling a single line. */
@@ -483,6 +502,9 @@ function chatToEnd(smooth){
   const go=function(){window.scrollTo({top:document.body.scrollHeight,behavior:smooth?'smooth':'auto'})};
   go(); requestAnimationFrame(go);
 }
+/* Only the thread is redrawn around a send: replacing the box would close
+   the keyboard after every message. */
+function chatRedraw(){const t=$('#thread');if(t)t.innerHTML=tr(chatThread());else render()}
 async function sendMsg(){
   if(!CHAT)return;
   const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();
@@ -492,15 +514,15 @@ async function sendMsg(){
   const tmp={id:'p'+Date.now(),mine:true,body:body,at:Date.now(),pending:true};
   CHAT.pending=(CHAT.pending||[]).concat([tmp]);
   CHAT.draft='';if(el){el.value='';chatGrow(el)}
-  render();chatToEnd(true);
+  chatRedraw();chatToEnd(true);
   try{
     await api('messages',{method:'POST',body:{to:CHAT.handle,body:body}});
     const fresh=await api('messages?with='+encodeURIComponent(CHAT.handle));
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
-    CHAT.data=fresh;render();chatToEnd(true);
+    CHAT.data=fresh;chatRedraw();chatToEnd(true);
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
-    CHAT.draft=body;render();
+    CHAT.draft=body;if(el){el.value=body;chatGrow(el)}chatRedraw();
     toast(e.message);
   }
 }
@@ -626,7 +648,7 @@ document.addEventListener('DOMContentLoaded',function(){
   authFromHash().then(function(ok){
     /* A link opened while signed out lands here: the request sheet waits for
        the account rather than being dropped on the way through sign-in. */
-    if(ok)inviteFlush();
+    if(ok){inviteFlush();if(typeof openFlush==='function')openFlush();if(typeof pulse==='function')pulse()}
     if(typeof render==='function')render();
     if(ok&&typeof toast==='function')toast('Вхід виконано');
   });

@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v57';
+const CACHE = 'overhuman-v58';
 const SHELL = [
   './',
   './index.html',
@@ -38,6 +38,7 @@ const SHELL = [
   './js/domain/program-text.js',
   './js/data/i18n.js',
   './js/data/api.js',
+  './js/data/pulse.js',
   './js/data/sync.js',
   './js/data/import.js',
   './js/data/import-ai.js',
@@ -114,4 +115,36 @@ self.addEventListener('fetch', e => {
       })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
+});
+
+/* ---------- push ----------
+   Every push is shown: Safari withdraws the subscription from a page that
+   receives pushes and shows nothing, and Chrome would draw its own generic
+   notice instead. Open pages are told too, so their badges move at once. */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil((async () => {
+    const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    cl.forEach(c => c.postMessage({ pulse: true }));
+    await self.registration.showNotification(d.title || 'OVERHUMAN', {
+      body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+      icon: '/icon-180.png?v=3', badge: '/icon-180.png?v=3',
+      data: { url: d.url || '/' },
+    });
+  })());
+});
+
+/* A tap opens the app on the thing itself: an open window is brought forward
+   and told where to go; otherwise a new one starts there. */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil((async () => {
+    const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of cl) {
+      if ('focus' in c) { await c.focus(); c.postMessage({ open: url }); return; }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(url);
+  })());
 });

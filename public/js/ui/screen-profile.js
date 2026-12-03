@@ -33,15 +33,15 @@ function viewMe(){
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, editing the profile is the pencil. */
   const T=[
-    ['crew','Друзі',acc?'Стрічка й повідомлення':'Увійти поштою',acc?"go('crew')":'authSheet()'],
+    ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',pulseTotal()],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     ['settings','Налаштування','Профіль, тренування, харчування','setSheet()'],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ];
-  h+='<div class="metiles">'+T.map(([ic,t,sub,fn])=>'<button class="metile" onclick="'+fn+'">'+
-    '<span class="metic">'+icon(ic,20)+'</span><b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
+    '<span class="metic">'+icon(ic,20)+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   h+=historyStrip();
   return h;
 }
@@ -113,6 +113,7 @@ function setSheet(){
   h+=sec('Харчування')+'<div class="card setcard">'+
     pillRow('Вуглеводи по днях тренувань',[['on','Переносити'],['off','Однаково щодня']],cc,'setCCS')+
     pillRow('Трекер води',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+'</div>';
+  if(signedIn())h+=sec('Сповіщення')+'<div class="card setcard">'+pushRow()+'</div>';
   h+=sec('Застосунок')+'<div class="card setcard">'+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+

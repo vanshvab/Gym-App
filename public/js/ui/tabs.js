@@ -19,7 +19,8 @@ function renderTabs(){
   const t=[['train','Тренування','train'],['food','Їжа','food'],['strat','Стратегія','meso'],['prog','Прогрес','prog'],['me','Більше','more']];
   $('#tabbar').innerHTML=t.map(([k,l,ic])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
-    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'</button>').join('');
+    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+
+    (k==='me'&&typeof pulseTotal==='function'?badge(pulseTotal()):'')+'</button>').join('');
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(pinTabbar);
 }
 

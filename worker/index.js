@@ -4,6 +4,8 @@
    inbox). Signing in needs the code posted from that page or typed into the
    app — an action no scanner takes. */
 
+import { notify, saveSub, dropSub, vapidPublic } from './push.js';
+
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -601,7 +603,9 @@ async function aiReadProgramImage(env, dataUrl) {
   } catch (e) { return null; }
 }
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
+  /* Pushes go out after the answer: a slow push service must not slow a send. */
+  const later = pr => { if (ctx && ctx.waitUntil) ctx.waitUntil(pr); else return pr; };
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
   const body = method === 'POST' || method === 'DELETE'
@@ -653,6 +657,35 @@ async function api(req, env, url) {
   if (!me) return bad('Потрібен вхід', 401);
 
   if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
+
+  /* --- what is waiting: the counts behind every badge, in one cheap call --- */
+  if (p === 'pulse' && method === 'GET') {
+    const r = await env.DB.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
+         (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL
+            AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')) AS unread,
+         (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
+            WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`
+    ).bind(me.id, now()).first();
+    const last = await env.DB.prepare(
+      `SELECT m.id, m.body, m.created_at, u.handle, u.name FROM messages m JOIN users u ON u.id=m.from_id
+       WHERE m.to_id=?1 AND m.read_at IS NULL ORDER BY m.created_at DESC LIMIT 1`
+    ).bind(me.id).first();
+    await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
+    return json({
+      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
+      last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
+    });
+  }
+
+  /* --- push subscriptions --- */
+  if (p === 'push/key' && method === 'GET') return json({ key: await vapidPublic(env) });
+  if (p === 'push/sub' && method === 'POST') {
+    if (!(await saveSub(env, me.id, body.sub))) return bad('Неповна підписка');
+    return json({ ok: true });
+  }
+  if (p === 'push/sub' && method === 'DELETE') { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); }
 
   if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
 
@@ -809,13 +842,26 @@ async function api(req, env, url) {
     if (!other) return bad('Такого нікнейма немає', 404);
     const existing = await env.DB.prepare('SELECT status FROM friends WHERE user_id = ?1 AND friend_id = ?2')
       .bind(me.id, other.id).first();
-    if (existing) return json({ status: existing.status });
+    if (existing) {
+      /* They asked first: asking back is saying yes. */
+      const inc = await env.DB.prepare('SELECT requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2').bind(me.id, other.id).first();
+      if (existing.status === 'pending' && inc && inc.requested_by === other.id) {
+        await env.DB.batch([
+          env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
+          env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
+        ]);
+        later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: 'Тепер ви друзі', tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+        return json({ status: 'accepted' });
+      }
+      return json({ status: existing.status });
+    }
     await env.DB.batch([
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(me.id, other.id, me.id, now()),
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(other.id, me.id, me.id, now()),
     ]);
+    later(notify(env, other.id, { kind: 'request', title: me.name || me.handle, body: 'Хоче додати тебе в друзі · @' + me.handle, tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
     return json({ status: 'pending' });
   }
 
@@ -828,6 +874,7 @@ async function api(req, env, url) {
         env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
         env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
       ]);
+      later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: 'Запит у друзі прийнято', tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
       return json({ status: 'accepted' });
     }
     await env.DB.batch([
@@ -889,6 +936,7 @@ async function api(req, env, url) {
     if (!(await areFriends(env, me.id, other.id))) return bad('Писати можна лише друзям', 403);
     await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
       .bind(uid(), me.id, other.id, text, now()).run();
+    later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));
     return json({ ok: true });
   }
 
@@ -927,15 +975,19 @@ async function api(req, env, url) {
     const stmts = [env.DB.prepare(
       'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
     ).bind(id, me.id, at, (body.place || '').slice(0, 80) || null, (body.note || '').slice(0, 200) || null, now())];
+    const guests = [];
     for (const h of handles) {
       const o = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
       if (!o || !(await areFriends(env, me.id, o.id))) continue;
+      guests.push(o.id);
       stmts.push(env.DB.prepare(
         `INSERT OR IGNORE INTO invite_guests (invite_id,user_id,status) VALUES (?1,?2,'pending')`
       ).bind(id, o.id));
     }
     if (stmts.length === 1) return bad('Ніхто з названих не є твоїм другом');
     await env.DB.batch(stmts);
+    const when = new Date(at).toISOString();
+    for (const gid of guests) later(notify(env, gid, { kind: 'invite', title: me.name || me.handle, body: 'Кличе на тренування', at: when, tag: 'inv-' + id, url: '/?open=invites' }, url.origin));
     return json({ id });
   }
 
@@ -957,7 +1009,7 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
 
     if (url.pathname === '/login' && req.method === 'GET') {
@@ -993,7 +1045,7 @@ export default {
     }
 
     if (url.pathname.startsWith('/api/')) {
-      try { return await api(req, env, url); }
+      try { return await api(req, env, url, ctx); }
       catch (e) { console.log('api error', e && e.stack || e); return bad('Внутрішня помилка', 500); }
     }
 
