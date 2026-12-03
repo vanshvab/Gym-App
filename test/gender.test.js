@@ -76,6 +76,8 @@ const LEXICAL={
    subject. The fragment is matched in any file, which keeps it in step with
    the translation-dictionary keys that repeat the same sentence. */
 const CASES=[
+  {frag:'Надрив, розтягнення',word:'надрив',why:'a noun: a tear. The -ив rule cannot tell a noun from a verb'},
+  {frag:'Запишу, що сказав лікар',word:'сказав',why:'subject: лікар, a third party and not the reader'},
   {frag:'мʼяз ще не відновився',word:'відновився',why:'subject: мʼяз'},
   {frag:'які додав саме цей файл',word:'додав',why:'subject: файл'},
   {frag:'те, що додав саме файл',word:'додав',why:'subject: файл'},

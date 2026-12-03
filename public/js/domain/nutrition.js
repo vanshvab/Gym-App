@@ -77,6 +77,9 @@ function measureNeedsText(n){
   n=n||measureNeeds(usableWindow()); const out=[];
   if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.'+
     (n.partial?' Ще '+n.partial+' записано не повністю, і в розрахунок вони не йдуть.':''));
+  const brk=(typeof measureFrom==='function')?measureFrom():null;
+  if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)
+    out.push('Позначено, що з '+brk+' усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине '+DIET.LOOP.minWindow+' днів від тієї дати. Лишилось '+(DIET.LOOP.minWindow-dayGap(brk,today()))+'.');
   if(!n.before)out.push('Немає зважування на початок вікна: рух ваги нема від чого відміряти.');
   else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за першу половину вікна: '+n.weighA+', за другу: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
   return out;
@@ -109,6 +112,15 @@ function loopWindow(){
 function usableWindow(want){
   want=want||loopWindow();
   const floor=DIET.LOOP.minWindow;
+  /* A window never reaches past the day the person said something changed:
+     averaging across a step reports a number that was never true on either
+     side of it. See domain/avoid.js. */
+  const brk=(typeof measureFrom==='function')?measureFrom():null;
+  if(brk){
+    const room=dayGap(brk,today());
+    if(room<floor)return floor;                 // too soon to measure anything
+    want=Math.min(want,room);
+  }
   for(let d=want;d>=floor;d-=7)if(measureNeeds(d).ok)return d;
   /* Nothing is usable yet, so the floor is returned rather than the target.
      That is what the "what is missing" message is built from, and it should
@@ -121,6 +133,11 @@ function usableWindow(want){
 /* Expenditure over a window: what you ate, corrected by what the trend did. */
 function expenditure(days){
   days=days||usableWindow();
+  /* Refuses rather than reports across a step change. A fortnight of saying
+     "no number yet, and here is why" is better than a month of carrying one
+     that stopped being true. */
+  const brk=(typeof measureFrom==='function')?measureFrom():null;
+  if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)return null;
   const from=addDays(today(),-days), s=trendSeries(days+40);
   const t0=trendAt(s,from), t1=trendAt(s,today());
   if(t0==null||t1==null)return null;

@@ -35,15 +35,55 @@
    the point of the movement: those are flagged rather than removed, because
    removing everything that touches a shoulder leaves almost no upper body. */
 const INJURY_AREAS={
-  shoulder:{n:'Плече',      pri:['sdelt','fdelt','rdelt','cuff'], near:['chest','traps','triceps']},
-  elbow:   {n:'Лікоть',     pri:['triceps','biceps'],             near:['chest','back','forearm']},
-  wrist:   {n:'Запʼясток',  pri:['forearm'],                      near:['biceps','triceps','chest']},
-  back:    {n:'Поперек',    pri:['erectors'],                     near:['back','glutes','hams','quads']},
-  neckA:   {n:'Шия',        pri:['neck'],                         near:['traps']},
-  hip:     {n:'Таз',        pri:['glutes','abduct','adduct'],     near:['hams','quads','erectors']},
-  knee:    {n:'Коліно',     pri:['quads'],                        near:['hams','glutes','calves']},
-  ankle:   {n:'Гомілка',    pri:['calves','tibialis'],            near:['quads','hams']}
+  neckA:   {n:'Шия',            pri:['neck'],                         near:['traps','sdelt']},
+  /* [GUIDE]'s own example: a pinch between the shoulder blades after shrugs
+     with bad form. The catalogue has no rhomboid of its own, so this is the
+     traps and the back together, and the file says so rather than implying a
+     precision it does not have. */
+  scap:    {n:'Між лопатками',  pri:['traps','back'],                 near:['rdelt','erectors','biceps']},
+  shoulder:{n:'Плече',          pri:['sdelt','fdelt','rdelt','cuff'], near:['chest','traps','triceps']},
+  chestA:  {n:'Груди, ребра',   pri:['chest'],                        near:['fdelt','triceps','abs']},
+  elbow:   {n:'Лікоть',         pri:['triceps','biceps'],             near:['chest','back','forearm']},
+  wrist:   {n:'Запʼясток, кисть',pri:['forearm'],                     near:['biceps','triceps','chest','back']},
+  back:    {n:'Поперек',        pri:['erectors'],                     near:['back','glutes','hams','quads']},
+  absA:    {n:'Прес, пахвина',  pri:['abs','obliques','adduct'],      near:['erectors','glutes','quads']},
+  hip:     {n:'Таз',            pri:['glutes','abduct','adduct'],     near:['hams','quads','erectors']},
+  knee:    {n:'Коліно',         pri:['quads'],                        near:['hams','glutes','calves']},
+  ham:     {n:'Задня стегна',   pri:['hams'],                         near:['glutes','erectors','calves']},
+  calfA:   {n:'Литка, ахілл',   pri:['calves'],                       near:['hams','quads','tibialis']},
+  ankle:   {n:'Гомілковостоп',  pri:['calves','tibialis'],            near:['quads','hams','glutes']}
 };
+
+/* ---------- a limb out of action ----------
+   Not a region. "My arm is in a cast" and "I rolled my ankle on the street"
+   are not about a muscle hurting under load — the limb is unavailable, and
+   the question becomes what can still be trained with the rest of the body.
+   That is a real and common situation and worth answering well: there are
+   163 movements in the catalogue that use no arm muscle at all and 293 that
+   use no leg muscle.
+
+   WHERE THIS IS BLUNT, and it has to be said rather than papered over. A back
+   squat uses no arm MUSCLE, so by muscles alone it survives an arm out of
+   action — and you still have to hold the bar with both hands. The catalogue
+   records what a movement trains, not what it requires: nothing in it says
+   "needs a grip", "needs both feet", "can be done seated". So a limb out
+   also rules out the equipment classes that need two working hands or two
+   feet under you, which is a guess that errs toward removing too much, and
+   the screen tells the reader to look at what is left rather than trust it.
+
+   The proper fix is a per-movement record of what a movement REQUIRES, for
+   all 428 — the same size of job as adding joints, and it is in BACKLOG.md. */
+const LIMB_OUT={
+  arm:{n:'Рука',  mus:['biceps','triceps','forearm','sdelt','fdelt','rdelt','cuff','chest','back','traps','neck'],
+       eq:['barbell','dumbbell','kettlebell','cable','plate','smith','band']},
+  leg:{n:'Нога',  mus:['quads','hams','glutes','calves','tibialis','abduct','adduct'],
+       eq:['barbell','smith','plate']}
+};
+const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
+/* Obviously one-sided by its own name. Crude, and crude on purpose: the
+   alternative is claiming a precision the catalogue does not carry. It is
+   used only to PREFER a movement, never to promise one is safe. */
+const ONE_SIDED=/single[- ]arm|one[- ]arm|single[- ]leg|one[- ]leg|unilateral|split squat|lunge|pistol|bulgarian|step[- ]?up|suitcase/i;
 
 /* ---------- the two stores ----------
    Both live in ST.profile, not in the intimate store: which machines a gym
@@ -62,6 +102,35 @@ function injuries(){
   if(!p.inj)p.inj=[];
   return p.inj;
 }
+/* How bad, and what each answer does. Three, because three is what changes
+   the behaviour: a tweak that wants the area left alone for a week, something
+   torn that wants it left alone and the neighbours treated carefully, and a
+   limb that is simply not available. */
+const INJURY_HOW={
+  tweak:{n:'Защемило, потягнуло',  d:'Обійду те, що навантажує цю ділянку напряму.'},
+  tear: {n:'Надрив, розтягнення', d:'Обійду і її, і те, що тягне поруч. Повертати навантаження — поступово і не за порадою застосунку.'},
+  out:  {n:'Кінцівка не робоча',  d:'Гіпс, перелом, нога підвернута так, що не стати. Лишиться те, що можна робити рештою тіла.'},
+  dx:   {n:'Є діагноз від лікаря',d:'Запишу, що сказав лікар, і триматиму це перед очима. Тлумачити діагноз і вирішувати, коли обмеження знімати, застосунок не буде.'}
+};
+
+/* ---------- a diagnosis someone was given ----------
+   People arrive from a clinic with words already attached: a disc at L4-L5,
+   rotator cuff tendinopathy, patellofemoral pain. Two rules follow, and they
+   pull in opposite directions from everything else in this file.
+
+   The app does NOT read the words. Turning "tendinopathy" into a set of
+   banned movements by matching strings would be diagnosis by text search,
+   dressed up as a feature. The text is stored as text and shown as text. The
+   movements that are out are the ones the person — or the person's
+   clinician — marks, by area or one at a time, which is the same mechanism
+   as everything else here.
+
+   And the app does not lift it. Every other entry here is something the
+   lifter decided and can undo as casually; a clinician's restriction is not
+   the app's to time out, to quietly expire, or to suggest returning from
+   because weeks have passed. `clinic` marks that, and the only thing that
+   removes it is the person removing it. */
+const hasClinicalNote=()=>injuries().some(x=>x.clinic&&x.dx);
 
 /* Equipment classes. Absent from the map means "I have it": a new lifter has
    answered nothing and should not find half the catalogue missing. */
@@ -79,11 +148,23 @@ function exBlocked(exId){
   const g=gymState();
   if(g.no.indexOf(exId)>=0)return{why:'gone'};            // this machine is not in the gym
   if(!hasEq(e.eq))return{why:'eq',eq:e.eq};
+  const all=(e.pri||[]).concat(e.sec||[]);
+  /* A limb out of action first: it rules out the most and is the least
+     ambiguous thing the person said. */
+  const lo=limbsOut();
+  for(let i=0;i<lo.length;i++){
+    const L=LIMB_OUT[lo[i].limb]; if(!L)continue;
+    if(all.some(k=>L.mus.indexOf(k)>=0))return{why:'limb',limb:lo[i].limb,side:lo[i].side};
+    if(L.eq.indexOf(e.eq)>=0)return{why:'limbEq',limb:lo[i].limb,side:lo[i].side,eq:e.eq};
+  }
   const inj=injuries();
   for(let i=0;i<inj.length;i++){
     const a=INJURY_AREAS[inj[i].area]; if(!a)continue;
     if(inj[i].off&&inj[i].off.indexOf(exId)>=0)return{why:'hurts',area:inj[i].area};
     if(e.pri.some(k=>a.pri.indexOf(k)>=0))return{why:'injury',area:inj[i].area};
+    /* Something torn takes the neighbours too: that is the whole difference
+       between a tweak and a tear, and it is what the person chose. */
+    if(inj[i].how==='tear'&&all.some(k=>a.near.indexOf(k)>=0))return{why:'injury',area:inj[i].area,near:true};
   }
   return null;
 }
@@ -133,10 +214,12 @@ function subFor(exId,used){
   const pool=allEx().filter(x=>
     x.id!==exId && !exBlocked(x.id) && x.t===e.t && x.pri.join('|')===pri && taken.indexOf(x.id)<0);
   if(!pool.length)return null;
+  const oneSided=limbsOut().length>0;
   const score=x=>
     (e.len&&x.len?2:0) +                      // keeps the lengthened property
     (e.g&&x.g===e.g?2:0) +                    // the same movement family
     (x.eq!==e.eq?1:0) +                       // off the equipment that failed
+    (oneSided&&ONE_SIDED.test(x.name)?3:0) +  // the working side can still train
     Math.min(3,(use[x.id]||0)/4);             // something already known
   return pool.slice().sort((a,b)=>score(b)-score(a)||(use[b.id]||0)-(use[a.id]||0))[0].id;
 }
@@ -179,7 +262,7 @@ function fixDay(slots){
       notes.push({from:s.exId,to:alt,why:b.why,area:b.area,eq:b.eq});
       return;
     }
-    if(b.why==='injury'){
+    if(b.why==='injury'||b.why==='limb'||b.why==='limbEq'){
       notes.push({from:s.exId,to:null,drop:true,why:b.why,area:b.area});
       return;                                   // removed, not replaced
     }
@@ -206,3 +289,45 @@ function fixPlan(days){
    screen can say "three movements will be swapped" instead of changing them
    under the reader. */
 const planNeedsFixing=days=>fixPlan(days).notes.length;
+
+/* ---------- something changed ----------
+   A broken leg is one scenario, and [GUIDE] said so: it is one of many. A
+   holiday, an illness, a job that became a desk, a bike that stopped being
+   ridden to work — each is a step change in how much a person moves, and
+   each breaks the one assumption the expenditure measurement rests on, which
+   is that the last few weeks describe the next few.
+
+   The engine must not guess the new number. It measures expenditure from
+   intake against the weight trend, and that is still the right way to find
+   it. What it must not do is average across the step: a window that spans
+   the day a cast went on reports something that was never true on either
+   side of it.
+
+   So an event is a date, and the measurement does not reach past it. The
+   consequence is honest and uncomfortable in the right way: for a fortnight
+   after, the app has no number and says so, instead of carrying an old one
+   that is now wrong. NUTRITION.md calls this out.
+
+   A limb going out of action files one of these by itself, because the
+   person already told us the date. Everything else is theirs to add. */
+const EVENT_KINDS={
+  move:  'Рухаюсь значно менше або більше',
+  trip:  'Відпустка, відрядження',
+  ill:   'Хвороба',
+  work:  'Змінилась робота чи дорога на неї',
+  other: 'Інше, що змінило звичайний день'
+};
+function lifeEvents(){const p=ST.profile;if(!p.events)p.events=[];return p.events}
+function addEvent(kind,date,note){
+  lifeEvents().unshift({kind:EVENT_KINDS[kind]?kind:'other',date:date||today(),note:(note||'').slice(0,160)});
+  lifeEvents().splice(12);
+  save();
+}
+function dropEvent(i){lifeEvents().splice(i,1);save()}
+/* The most recent day the log stopped describing now, or null. */
+function measureFrom(){
+  let d=null;
+  lifeEvents().forEach(e=>{if(e.date&&(!d||e.date>d))d=e.date});
+  limbsOut().forEach(x=>{if(x.since&&(!d||x.since>d))d=x.since});
+  return d;
+}

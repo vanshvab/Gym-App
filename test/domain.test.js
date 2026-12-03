@@ -1491,6 +1491,65 @@ t('nothing is excluded until something is said, and equipment defaults to presen
   is(B.planNeedsFixing([{name:'A',slots:[{exId:id('Leg Press')}]}]),0,'and a plan needs no fixing');
 });
 
+t('a limb out of action, and the scenarios that are not a sore muscle',()=>{
+  const {api:B}=boot();
+  /* [GUIDE]'s own list: a cast, an ankle rolled in the street, a pinch
+     between the shoulder blades after shrugs with bad form. None of those is
+     a muscle hurting under load, and the first version of this file had no
+     answer for any of them. */
+  B.limbsOut().push({limb:'arm',side:'r',since:B.today()});
+  const left=B.allEx().filter(e=>!B.exBlocked(e.id));
+  ok(left.length>40&&left.length<200,'an arm out still leaves a usable programme: '+left.length+' movements');
+  ok(left.every(e=>!(e.pri.concat(e.sec||[]).some(k=>B.LIMB_OUT.arm.mus.indexOf(k)>=0))),
+     'and none of them is arm work');
+  /* The blunt part, stated rather than hidden: a back squat uses no arm
+     MUSCLE and you still have to hold the bar. The catalogue records what a
+     movement trains, not what it requires, so the equipment that needs two
+     hands goes too — erring toward removing too much. */
+  is(B.exBlocked(id('Back Squat')).why,'limbEq','a barbell squat goes, because you must hold the bar');
+  is(B.exBlocked(id('Leg Press')),null,'machine leg work survives');
+  B.limbsOut().length=0;
+
+  /* Between the shoulder blades, and the difference a tear makes. */
+  B.injuries().push({area:'scap',how:'tweak',since:B.today()});
+  is(B.exBlocked(id('Barbell Shrug')).why,'injury','a pinch there takes the shrug out');
+  is(B.exBlocked(id('Barbell Curl')),null,'a tweak leaves the neighbours alone');
+  B.injuries()[0].how='tear';
+  ok(B.exBlocked(id('Barbell Curl')),'a tear takes what pulls nearby too');
+  ok(B.exBlocked(id('Barbell Curl')).near,'and says that is why');
+  is(B.exBlocked(id('Leg Press')),null,'but not the other end of the body');
+});
+t('what a clinician said is kept as words and never read',()=>{
+  const {api:B}=boot();
+  B.injuries().push({area:'back',how:'tweak',since:B.today(),dx:'L4-L5, no axial loading',clinic:true});
+  /* The text changes nothing by itself. Turning "no axial loading" into a
+     set of banned movements by matching strings would be diagnosis by text
+     search dressed up as a feature; what is excluded is what was marked. */
+  is(B.exBlocked(id('Back Squat')),null,'the words alone exclude nothing');
+  is(B.exBlocked(id('Back Extension')).why,'injury','the area that was marked still does');
+  ok(B.hasClinicalNote(),'and the entry is flagged as clinical, so nothing here expires it');
+});
+t('something changing breaks the measurement window instead of averaging across it',()=>{
+  const {api:B}=boot();
+  weigh(B,ramp(0),40);feed(B,2700,40);
+  is(B.expenditure().days,28,'a full month of log measures over a month');
+  /* A broken leg is one scenario of many, and all of them share this: a
+     window that spans the day it happened reports a number that was never
+     true on either side of it. */
+  B.addEvent('move',B.addDays(B.today(),-20));
+  is(B.usableWindow(),20,'the window stops at the day things changed');
+  is(B.expenditure().days,20);
+  B.lifeEvents().length=0;
+  B.addEvent('move',B.addDays(B.today(),-5));
+  is(B.expenditure(),null,'and five days in there is no number at all, rather than a stale one');
+  ok(B.measureNeedsText().some(x=>/5|Лишилось|Left/.test(x)),'the screen says how long is left: '+B.measureNeedsText()[0]);
+  /* A limb out of action files the event by itself: the date is known. */
+  const {api:C}=boot();
+  weigh(C,ramp(0),40);feed(C,2700,40);
+  C.limbsOut().push({limb:'leg',side:'l',since:C.addDays(C.today(),-3)});
+  is(C.expenditure(),null,'a cast on Monday is a new measurement from Monday');
+});
+
 /* ---------- the load step ---------- */
 t('the five per cent cap survives the rounding, and the step comes from the log',()=>{
   const {api:B}=boot();

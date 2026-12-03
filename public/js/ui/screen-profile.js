@@ -203,6 +203,7 @@ function gymCard(){
   if(miss)bits.push('немає обладнання: '+miss);
   if(no)bits.push('тренажерів немає: '+no);
   if(inj.length)bits.push('травм: '+inj.length);
+  if(limbsOut().length)bits.push('кінцівка не робоча: '+limbsOut().length);
   return'<div class="sectitle" style="margin-top:18px">Зал і стан</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Що обходити</span>'+
     '<div class="tiny dim">'+(bits.length?esc(bits.join(' · ')):'Чого немає в залі, що болить — програми підлаштуються самі')+'</div></div>'+
@@ -241,20 +242,66 @@ function gymSheet(){
     }).join('')+'</div>':'<p class="tiny muted">Нічого ще не тренувалось на тренажерах.</p>';
   h+='<button class="btn block sm ghost" style="margin-top:8px" onclick="gymAddNo()">+ Інший тренажер</button>';
 
+  /* A limb out of action comes first because it is the bluntest thing a
+     person can say and the one that changes the most. */
+  h+='<div class="sectitle" style="margin:18px 0 8px">Кінцівка не робоча</div>';
+  const lo=limbsOut();
+  h+=lo.length?lo.map(function(x,i){
+      return'<div class="lrow"><span class="grow"><span class="nm sm">'+
+        esc((LIMB_OUT[x.limb]||{n:x.limb}).n)+(x.side?' · '+(x.side==='l'?'ліва':'права'):'')+'</span>'+
+        '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+'</span></span>'+
+        '<button class="tiny" style="color:var(--bad)" onclick="limbDrop('+i+')">✕</button></div>';
+    }).join(''):'';
+  h+='<div class="row wrap">'+
+    [['arm','l','Ліва рука'],['arm','r','Права рука'],['leg','l','Ліва нога'],['leg','r','Права нога']]
+    .map(function(o){
+      const on=lo.some(x=>x.limb===o[0]&&x.side===o[1]);
+      return on?'':'<button class="pill" onclick="limbAdd(\''+o[0]+'\',\''+o[1]+'\')">+ '+o[2]+'</button>';
+    }).join('')+'</div>';
+  if(lo.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Застосунок знає, які мʼязи працюють у русі, але не знає, що рух вимагає: чи треба тримати гриф, стояти на двох ногах, упиратись. Тому він прибирає з запасом. Перевіряй, що лишилось, очима.</p>';
+
   h+='<div class="sectitle" style="margin:18px 0 8px">Травми й біль</div>';
   const inj=injuries();
   h+=inj.length?inj.map(function(x,i){
-      const a=INJURY_AREAS[x.area]||{n:x.area};
-      return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
-        '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+
+      const a=INJURY_AREAS[x.area]||{n:x.area}, how=INJURY_HOW[x.how||'tweak']||{};
+      return'<div class="card flat" style="margin-bottom:8px"><div class="lrow" style="padding:0">'+
+        '<span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
+        '<span class="tiny dim" style="display:block">'+esc(how.n||'')+' · з '+esc(x.since||'—')+
         (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="injDrop('+i+')">✕</button></div>';
+        '<button class="tiny" style="color:var(--bad)" onclick="injDrop('+i+')">✕</button></div>'+
+        '<div class="row wrap tiny" style="margin-top:8px">'+
+          Object.keys(INJURY_HOW).filter(k=>k!=='out').map(function(k){
+            return'<button class="pill '+((x.how||'tweak')===k?'acc':'')+'" onclick="injHow('+i+',\''+k+'\')">'+INJURY_HOW[k].n+'</button>';
+          }).join('')+'</div>'+
+        '<p class="tiny dim" style="margin:6px 0 0">'+esc((INJURY_HOW[x.how||'tweak']||{}).d||'')+'</p>'+
+        /* What a clinic said, kept as words and never read by the app. */
+        '<label class="field" style="margin-top:8px"><span>Слова лікаря</span>'+
+        '<input type="text" value="'+esc(x.dx||'')+'" placeholder="діагноз, обмеження, словами лікаря" '+
+        'oninput="injDx('+i+',this.value)"></label>'+
+        (x.dx?'<p class="tiny" style="margin:6px 0 0;color:var(--signal)">Це обмеження від лікаря. Застосунок не зніме його без тебе й не вирішить, коли можна назад.</p>':'')+
+      '</div>';
     }).join(''):'<p class="tiny muted">Нічого не позначено.</p>';
   h+='<div class="row wrap" style="margin-top:8px">'+
     Object.keys(INJURY_AREAS).map(function(k){
       const on=inj.some(x=>x.area===k);
       return on?'':'<button class="pill" onclick="injAdd(\''+k+'\')">+ '+INJURY_AREAS[k].n+'</button>';
     }).join('')+'</div>';
+  /* What changed in the life, which is what the expenditure measurement has
+     to be told about. A limb going out of action files itself; the rest is
+     the person's to add. */
+  h+='<div class="sectitle" style="margin:18px 0 8px">Щось змінилось</div>'+
+     '<p class="tiny muted" style="margin:0 0 8px">Рушій міряє витрати з їжі та руху ваги. Коли звичайний режим різко міняється, старі дні більше його не описують — і я рахую заново з цієї дати, а не усереднюю «до» і «після».</p>';
+  const ev=lifeEvents();
+  h+=ev.length?ev.map(function(x,i){
+      return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(EVENT_KINDS[x.kind]||x.kind)+'</span>'+
+        '<span class="tiny dim" style="display:block">з '+esc(x.date)+(x.note?' · '+esc(x.note):'')+'</span></span>'+
+        '<button class="tiny" style="color:var(--bad)" onclick="evDrop('+i+')">✕</button></div>';
+    }).join(''):'';
+  h+='<div class="row wrap" style="margin-top:6px">'+
+    Object.keys(EVENT_KINDS).map(function(k){
+      return'<button class="pill" onclick="evAdd(\''+k+'\')">+ '+EVENT_KINDS[k]+'</button>';
+    }).join('')+'</div>';
+
   /* Said once, plainly, where the decision is made. The app routes around
      things; it does not know what is wrong and must not pretend to. */
   h+='<p class="tiny muted" style="margin:12px 0 0">Застосунок не ставить діагнозів і не лікує. Він обходить ті рухи, які навантажують позначену ділянку, і показує поруч ті, що зачіпають її побічно. Якщо біль гострий, віддає кудись або не минає — це до лікаря, а не до застосунку.</p>';
@@ -276,8 +323,27 @@ function gymNo(id){
 function gymAddNo(){
   pickExercise(function(id){const g=gymState();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
 }
-function injAdd(k){injuries().push({area:k,since:today(),off:[]});save();gymSheet()}
+function injAdd(k){injuries().push({area:k,how:'tweak',since:today(),off:[]});save();gymSheet()}
 function injDrop(i){injuries().splice(i,1);save();gymSheet()}
+function injHow(i,k){const x=injuries()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();gymSheet()}}
+/* Written as typed, read by nobody. A clinic's words make the entry clinical,
+   which is the flag that stops anything here expiring it on its own. */
+function injDx(i,v){
+  const x=injuries()[i]; if(!x)return;
+  x.dx=String(v||'').slice(0,300);
+  x.clinic=!!x.dx;
+  save();
+}
+function evAdd(k){addEvent(k);gymSheet()}
+function evDrop(i){dropEvent(i);gymSheet()}
+/* A limb out of action also files the event, because it IS one and the date
+   is already known — asking twice for the same fact is how a form loses
+   someone. */
+function limbAdd(limb,side){
+  limbsOut().push({limb:limb,side:side,since:today()});
+  save();gymSheet();
+}
+function limbDrop(i){limbsOut().splice(i,1);save();gymSheet()}
 /* Marked from the logger, which is the only signal that is never wrong about
    itself: this movement, this body, it hurts. Recorded against a region so
    the substitution has somewhere to hang, but it blocks the one movement. */
