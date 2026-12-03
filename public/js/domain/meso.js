@@ -194,7 +194,22 @@ function closeWeek(m,w){m.closed=m.closed||{};m.closed[w]=1;plainExtend(m,w+1);r
 
 /* ---------- performance of a set ---------- */
 const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
-const topSet=en=>{let b=null,v=-1;((en&&en.sets)||[]).forEach(s=>{if(!isWork(s))return;const e=e1rm(s.w,s.reps,setRIR(s));if(e>v){v=e;b=Object.assign({},s,{e1rm:e})}});return b};
+/* The best set of one exercise in one session, by estimated 1RM. `date` lets
+   load.js add the lifter's own weight where the movement carries it: without
+   it a weighted pull-up is judged on the belt alone (see load.js). The
+   returned set carries `L`, the load it actually put on the body, so that
+   whatever compares two sessions does not have to work it out again. */
+const topSet=(en,date)=>{
+  let b=null,v=-1;
+  const ctx=en&&en.exId?{exId:en.exId,date:date}:null;
+  ((en&&en.sets)||[]).forEach(s=>{
+    const L=loadIn(s,ctx);
+    if(!isWork(s))return;
+    const e=e1rm(L,s.reps,setRIR(s));
+    if(e>v){v=e;b=Object.assign({},s,{e1rm:e,L:L})}
+  });
+  return b;
+};
 /* Tonnage of one exercise in one session. Kept for the exercise screen only:
    within a single movement it tracks work capacity; across movements, or as a
    measure of stimulus, it means little (see stimulus.js). */
@@ -211,13 +226,13 @@ function lastPerf(exId,beforeId){
   }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
   const s=ss[0],en=s.entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length);
-  return{date:s.date,week:s.week,entry:en,top:topSet(en)};
+  return{date:s.date,week:s.week,entry:en,top:topSet(en,s.date)};
 }
 function firstWeekTop(m,exId){
   const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&
       s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length))
     .sort((a,b)=>(a.week-b.week)||(a.date<b.date?-1:1));
-  return ss.length?topSet(ss[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length)):null;
+  return ss.length?topSet(ss[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length),ss[0].date):null;
 }
 
 /* ---------- load and rep target for the next session ----------
@@ -257,8 +272,32 @@ function suggestLoad(exId,m,w,o){
   const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
   const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k]});
 
-  /* [GUIDE] recovery session: half the planned sets, half the reps, half the load. */
-  if(o.rec)return R(roundLoad(b.w/2),Math.max(1,Math.round(b.reps/2)),null,'rec');
+  /* The arithmetic below works in LOAD and answers in the number to log, and
+     on a weighted pull-up those are not the same thing. The engine's step is
+     five per cent of the load; five per cent of an 85 kg lifter is 4 kg of
+     belt, where five per cent of 10 kg of belt is half a kilo. Working in the
+     logged number would hand back a step the body cannot feel. load.js has
+     both directions; here L0 is what the last top set really weighed and W()
+     turns a wanted load back into a number to put on the belt or the stack.
+
+     The day is the day being planned, not the day of the last performance:
+     it is today's bodyweight that will be lifted. Rounding goes on the logged
+     number, because that is what comes in plates — nobody rounds a 97.3 kg
+     pull-up. */
+  const day=o.date||today();
+  const L0=(b.L!=null?b.L:loadOf(b,exId,p.date)) , asst=exAsst(exId);
+  const W=L=>roundLoad(extFor(L,exId,day));
+  const Lof=lw=>loadOf({w:lw},exId,day);
+  /* One step UP in load, as a number to log. On an assisted machine that is
+     one step DOWN the stack: less help is more load. */
+  const stepUpW=lw=>asst?Math.max(0,lw<20?lw-1:lw-2.5):stepUp(lw);
+
+  /* [GUIDE] recovery session: half the planned sets, half the reps, half the
+     load. On a movement that carries the lifter, half the load is below what
+     bodyweight already is, so W() clamps to no added weight (or to full
+     assistance). That is as light as the movement goes — the honest answer
+     rather than a number that cannot be loaded. */
+  if(o.rec)return R(W(L0/2),Math.max(1,Math.round(b.reps/2)),null,'rec');
 
   /* [GUIDE] deload: week 1's load for the first half of the week and half of
      that load for the second half, at roughly half of week 1's reps. When the
@@ -266,10 +305,10 @@ function suggestLoad(exId,m,w,o){
      stands in for it. Sets: half of week 1's, which is what RP's own worked
      example does (12 sets in week 1, 6 in the deload). */
   if(m&&isDeload(m,w)){
-    const f=firstWeekTop(m,exId), base=f?f.w:b.w*0.9;
+    const f=firstWeekTop(m,exId), base=f?(f.L!=null?f.L:f.w):L0*0.9;
     const reps=Math.max(1,Math.round((f?f.reps:b.reps)/2));
     const late=(o.dayIdx||0)>=Math.ceil(m.days.length/2);
-    return R(roundLoad(late?base/2:base),reps,null,late?'dl2':'dl1');
+    return R(W(late?base/2:base),reps,null,late?'dl2':'dl1');
   }
 
   const t=Math.max(m?targetRIR(m,w,exId):2,o.minRIR||0), rir=setRIR(b);
@@ -282,25 +321,34 @@ function suggestLoad(exId,m,w,o){
      "you can add reps": one more rep at the same load, and from the top of
      the rep range the next plate. */
   const steady=!!(m&&m.plain)&&rir!=null&&rir===t;
-  if(!(b.w>0)){
+  /* No load at all to compute from. Note this is L0, not the logged weight: a
+     pull-up with an empty belt used to land here and could only ever be given
+     another rep, when adding the first 2.5 kg to the belt is a real option.
+     With a weigh-in it now takes the arithmetic below like any other
+     movement. Without one there is still nothing to divide by. */
+  if(!(L0>0)){
     const reps=rir==null||steady?b.reps+1:Math.round(b.reps+rir-t);
     return R(b.w,clamp(reps,1,hi),t,'bw');
   }
   if(rir==null){                                   // distance from failure unknown: nothing to compute from
-    if(b.reps>=hi)return R(stepUp(b.w),clamp(b.reps-2,lo,hi),t,'top');
+    if(b.reps>=hi)return R(stepUpW(b.w),clamp(b.reps-2,lo,hi),t,'top');
     return R(b.w,clamp(b.reps+1,lo,hi),t,'norir');
   }
   const cap=b.reps+rir;                            // reps to failure at the last load
   let reps=clamp(b.reps,lo,hi);
-  const raw=clamp(b.w*(30+cap)/(30+reps+t),b.w*0.9,b.w*1.05);
-  let nw=roundLoad(raw);
-  if(nw>b.w)return R(nw,reps,t,'up');
-  if(nw<b.w)return R(nw,reps,t,'down');
+  const raw=clamp(L0*(30+cap)/(30+reps+t),L0*0.9,L0*1.05);
+  let nw=W(raw);
+  /* Up and down are decided in load, never in the logged number: on an
+     assisted machine a smaller number on the stack is a heavier set. */
+  let Ln=Lof(nw);
+  if(Ln>L0+0.01)return R(nw,reps,t,'up');
+  if(Ln<L0-0.01)return R(nw,reps,t,'down');
   const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
-  if(want>hi){nw=stepUp(b.w);return R(nw,clamp(Math.round((30+cap)*b.w/nw-30-t),lo,hi),t,'top')}
+  const atStep=()=>{const s=stepUpW(b.w);return R(s,clamp(Math.round((30+cap)*L0/Math.max(0.1,Lof(s))-30-t),lo,hi),t,'top')};
+  if(want>hi)return atStep();
   if(want>b.reps)return R(nw,clamp(want,lo,hi),t,'reps');
   if(steady){
-    if(b.reps>=hi){nw=stepUp(b.w);return R(nw,clamp(Math.round((30+cap)*b.w/nw-30-t),lo,hi),t,'top')}
+    if(b.reps>=hi)return atStep();
     return R(nw,clamp(b.reps+1,lo,hi),t,'steady');
   }
   return R(nw,reps,t,'hold');
@@ -333,8 +381,15 @@ function suggestLoad(exId,m,w,o){
    assumed to have followed the plan. That makes a missing RIR count as a drop
    only when the reps fell by more than the whole planned reserve.            */
 const repsAt=(wPrev,rPrev,wNow)=>(wPrev>0&&wNow>0)?(30+rPrev)*wPrev/wNow-30:rPrev;
-function perfOfSet(prev,cur,t){
-  const rir=setRIR(cur), margin=cur.reps+(rir==null?t:rir)-repsAt(prev.w,prev.reps,cur.w);
+/* `pc` and `cc` are {exId,date} for the two sets being compared, and they
+   matter: on a weighted pull-up the logged belt is a small part of the load,
+   so comparing 10 kg with 15 kg as though those were the whole thing reads a
+   five-per-cent step as fifty, scores it "easy, add sets", and scores the step
+   back down as a failed session. load.js turns each set into the load it put
+   on the body first. Called without them the logged weight stands. */
+function perfOfSet(prev,cur,t,pc,cc){
+  const lp=loadIn(prev,pc), lc=loadIn(cur,cc);
+  const rir=setRIR(cur), margin=cur.reps+(rir==null?t:rir)-repsAt(lp,prev.reps,lc);
   if(margin<=-1)return 3;
   if(margin<t)return 2;
   if(margin<t+2)return 1;
@@ -351,7 +406,8 @@ function perfOfEntry(m,sess,en){
   const base=perfBaseline(m,sess,en.exId); if(!base)return null;
   const a=workSets(base.entry), b=workSets(en), n=Math.min(a.length,b.length); if(!n)return null;
   const t=targetRIR(m,sess.week,en.exId), scores=[];
-  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t));
+  const pc={exId:en.exId,date:base.sess.date}, cc={exId:en.exId,date:sess.date};
+  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t,pc,cc));
   return{scores,week:base.sess.week};
 }
 /* One score per muscle: 3 when at least half of its comparable sets fell

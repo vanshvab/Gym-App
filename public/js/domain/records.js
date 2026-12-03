@@ -7,6 +7,12 @@
 function prs(exId){
   let hw=0,hwD='',b1=0,b1D='',bsv=0,bsvS='',bses=0,bsesD='';
   const byReps={};
+  /* Which of these are the logged weight and which are the real load, and why:
+     the heaviest weight, the best single set and the reps table are what the
+     lifter put on the bar or the belt, and they are shown as numbers to go
+     and beat, so they stay as logged — a pull-up record of 97.5 kg would only
+     confuse. The estimated 1RM is a strength claim, so it takes the whole
+     load, the lifter included (see load.js). */
   ST.sessions.forEach(s=>{
     const en=s.entries.find(e=>e.exId===exId); if(!en)return;
     let sv=0;
@@ -14,7 +20,7 @@ function prs(exId){
       if(!x.done||!x.reps||x.warm)return;
       sv+=(x.w||0)*x.reps;
       if(x.w>hw){hw=x.w;hwD=s.date}
-      const e=e1rm(x.w,x.reps,setRIR(x)); if(e>b1){b1=e;b1D=s.date}
+      const e=e1rm(loadOf(x,exId,s.date),x.reps,setRIR(x)); if(e>b1){b1=e;b1D=s.date}
       const v=(x.w||0)*x.reps; if(v>bsv){bsv=v;bsvS=x.w+' кг × '+x.reps}
       if(!byReps[x.reps]||x.w>byReps[x.reps])byReps[x.reps]=x.w;
     });

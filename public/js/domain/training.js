@@ -53,7 +53,7 @@ const countSets=ss=>sum(ss.map(s=>sum((s.entries||[]).map(e=>workSets(e).length)
 function exTrend(exId,lim){
   return ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,lim||18).map(s=>{
-      const en=s.entries.find(e=>e.exId===exId),t=topSet(en);
+      const en=s.entries.find(e=>e.exId===exId),t=topSet(en,s.date);
       return{date:s.date,e1rm:t?t.e1rm:0,w:t?t.w:0,reps:t?t.reps:0,rir:t?setRIR(t):null,
         vol:volOf(en),stim:stimOf(en.sets).stim,sets:workSets(en).length,repsTot:sum(workSets(en).map(x=>x.reps||0)),
         fail:workSets(en).some(x=>x.fail)};
@@ -86,7 +86,7 @@ function exSeries(exId,by,n){
       ws.forEach(x=>{row.reps+=x.reps||0;if((x.w||0)>row.top)row.top=x.w||0});
       row.vol+=volOf(en);
       const st=stimOf(en.sets);row.stim+=st.stim;row.unrated+=st.unrated;
-      const ts=topSet(en);if(ts&&ts.e1rm>row.e1rm)row.e1rm=ts.e1rm;
+      const ts=topSet(en,s.date);if(ts&&ts.e1rm>row.e1rm)row.e1rm=ts.e1rm;
     });
     row.vol=Math.round(row.vol);row.e1rm=Math.round(row.e1rm*10)/10;
     out.push(row);

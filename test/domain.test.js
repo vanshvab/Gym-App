@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
@@ -94,6 +94,115 @@ t('performance score per set (target RIR 2)',()=>{
   is(A.perfOfSet(prev,S(102.5,8,0),2),3,'short at the heavier load');
   is(A.perfOfSet(prev,S(100,10,null),2),1,'no RIR: plan assumed followed');
   is(A.perfOfSet(prev,S(100,7,null),2),3,'no RIR: fell by more than the reserve');
+});
+
+/* ---------- how much of the lifter is the load ----------
+   The defect this was written for: a weighted pull-up logs the belt, and the
+   engine compared belts. Ten kilos against fifteen reads as half again as
+   heavy, so the step up scored "easy, add sets" and the step back down scored
+   a failed session — and a failed session is a strike toward the volume
+   ceiling. load.js puts the lifter back into the load. */
+t('a weighted pull-up is the lifter plus the belt, not the belt',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-02-01',kg:85}];
+  const pu=id('Weighted Pull Up');
+  /* the load itself */
+  ok(Math.abs(B.loadOf(S(10,5,2),pu,'2026-02-01')-95)<0.01,'85 + 10');
+  ok(Math.abs(B.loadOf(S(0,8,2),pu,'2026-02-01')-85)<0.01,'an empty belt still lifts the lifter');
+  /* and the comparison that was broken. 10 kg -> 15 kg at the same reps and
+     the same reserve is a five per cent step: on target, score 1. Read as
+     belt against belt it was a fifty per cent step and scored 0 — "that was
+     easy, add sets". */
+  const c={exId:pu,date:'2026-02-01'};
+  /* 10 -> 15 kg at the same reps and reserve is 95 -> 100 kg of load. Five
+     per cent more for the same five reps: on plan, score 1. */
+  is(B.perfOfSet(S(10,5,2),S(15,5,2),2,c,c),1,'the step up is on plan, not easy');
+  /* And back down, 100 -> 95 kg: five reps on a lighter load is marginally
+     weaker, so score 2 — "matched, but only near failure". Not 3. The
+     difference matters: 3 is a strike toward the muscle's volume ceiling. */
+  is(B.perfOfSet(S(15,5,2),S(10,5,2),2,c,c),2,'a shade weaker, not a failed session');
+  /* What the old arithmetic said, kept so the regression stays visible: a
+     five per cent step read as fifty, and the step back as a failure. */
+  is(B.perfOfSet(S(10,5,2),S(15,5,2),2),0,'belt against belt: scored easy, add sets');
+  is(B.perfOfSet(S(15,5,2),S(10,5,2),2),3,'belt against belt: scored a failed set');
+});
+t('an unweighted set can be compared at all',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-02-01',kg:85}];
+  const c={exId:id('Pull Up'),date:'2026-02-01'};
+  /* Dividing by a logged zero used to make every bodyweight set incomparable:
+     repsAt() fell back to the previous reps and the margin was reps alone. */
+  is(B.perfOfSet(S(0,10,2),S(0,8,0),2,c,c),3,'two reps down at failure is a drop');
+  is(B.perfOfSet(S(0,10,2),S(0,12,2),2,c,c),0,'two reps up at the same reserve is room');
+});
+t('more assistance is less strength, not more',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-02-01',kg:85}];
+  const ap=id('Assisted Pull Up'), c={exId:ap,date:'2026-02-01'};
+  ok(B.exAsst(ap)===1,'flagged as assisted');
+  ok(Math.abs(B.loadOf(S(30,8,2),ap,'2026-02-01')-55)<0.01,'85 - 30');
+  ok(B.loadOf(S(40,8,2),ap,'2026-02-01')<B.loadOf(S(30,8,2),ap,'2026-02-01'),'more help, less load');
+  /* 30 kg of help (55 kg of load) -> 40 kg of help (45 kg) at the same eight
+     reps. Eighteen per cent less load for no more reps is a real drop, and the
+     engine now says so. */
+  is(B.perfOfSet(S(30,8,2),S(40,8,2),2,c,c),3,'more help, same reps: a drop');
+  is(B.perfOfSet(S(40,8,2),S(30,8,2),2,c,c),0,'less help, same reps: room to add');
+  /* The old reading, inverted on both counts: a bigger number on the stack
+     was more strength, so taking more help scored as room to add sets. */
+  is(B.perfOfSet(S(30,8,2),S(40,8,2),2),0,'stack against stack: a drop scored as room');
+});
+t('losing weight shows as progress on a pull-up, and gaining it does not hide',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-03-01',kg:80},{date:'2026-02-01',kg:85}];
+  const pu=id('Pull Up');
+  const feb={exId:pu,date:'2026-02-01'}, mar={exId:pu,date:'2026-03-01'};
+  ok(Math.abs(B.bwOn('2026-02-01')-85)<0.01,'the weigh-in nearest the day');
+  ok(Math.abs(B.bwOn('2026-03-01')-80)<0.01);
+  /* [GUIDE] asked for this outright, and it cuts both ways. Five kilos
+     lighter, the same ten reps are a slightly weaker set, because ten reps at
+     80 kg is less work than ten at 85: score 2. Thirteen reps would be an
+     honest advance. */
+  is(B.perfOfSet(S(0,10,2),S(0,10,2),2,feb,mar),2,'five kilos lighter, same reps: a shade weaker');
+  is(B.perfOfSet(S(0,13,2),S(0,10,2),2,feb,mar),3,'ten reps light is a drop from thirteen heavy');
+  is(B.perfOfSet(S(0,10,2),S(0,13,2),2,feb,mar),1,'thirteen reps five kilos down is an advance, on plan');
+  /* And gaining five kilos while holding the reps is progress, which is what
+     a bulk is for. Without this the engine saw no difference at all. */
+  is(B.perfOfSet(S(0,10,2),S(0,10,2),2,mar,feb),0,'five kilos heavier, same reps: progress');
+  is(B.perfOfSet(S(0,10,2),S(0,10,2),2),1,'with no bodyweight the two days were identical');
+});
+t('the suggested number is a belt, computed from the load',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-02-01',kg:85}];
+  const pu=id('Weighted Pull Up');
+  B.ST.sessions=[{id:'s1',date:'2026-02-01',week:1,dayIdx:0,entries:[
+    {exId:pu,sets:[S(10,5,4)]}]}];
+  const r=B.suggestLoad(pu,null,1,{date:'2026-02-01',lo:3,hi:8});
+  /* Four in reserve at 95 kg: the engine wants more load and its own ceiling
+     is five per cent, so about 99.75 kg -> roughly 15 kg on the belt. The old
+     code applied five per cent to the belt and offered 10.5. */
+  ok(r.w>=12.5&&r.w<=15,'a belt the body will feel, got '+r.w);
+  is(r.k,'up');
+  /* And the recovery session cannot load less than the lifter, so it asks for
+     an empty belt rather than a number that does not exist. */
+  is(B.suggestLoad(pu,null,1,{date:'2026-02-01',rec:true}).w,0,'half the load is below bodyweight');
+});
+t('tonnage and the weight records stay as logged',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[{date:'2026-02-01',kg:85}];
+  const pu=id('Weighted Pull Up');
+  B.ST.sessions=[{id:'s1',date:'2026-02-01',week:1,dayIdx:0,entries:[
+    {exId:pu,sets:[S(10,5,2)]}]}];
+  is(B.volOf({sets:[S(10,5,2)]}),50,'tonnage is what was on the belt');
+  const r=B.prs(pu);
+  is(r.hw,10,'the heaviest weight is a number to go and beat');
+  ok(r.b1>95,'the estimated 1RM is a strength claim and carries the lifter, got '+r.b1);
+});
+t('a movement with no weigh-in behaves as it always did',()=>{
+  const {api:B}=boot();
+  B.ST.profile.bw=[];
+  const c={exId:id('Weighted Pull Up'),date:'2026-02-01'};
+  is(B.loadOf(S(10,5,2),c.exId,c.date),10,'no bodyweight to add');
+  is(B.perfOfSet(S(10,5,2),S(15,5,2),2,c,c),B.perfOfSet(S(10,5,2),S(15,5,2),2),'unchanged');
 });
 
 /* ---------- set progression table ---------- */

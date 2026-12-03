@@ -38,8 +38,15 @@ const kgStr=n=>String(Math.round(n*100)/100);
    `easy` marks a deload week or a recovery session — real sets, deliberately
    light, so they count toward the best set and the plate step but not toward
    "the usual load" or "the fewest reps". */
-function profileOf(rows){
+function profileOf(rows,exId){
   const all=[].concat.apply([],rows.map(r=>r.sets));
+  /* Estimated 1RM is compared against an incoming set to catch a number that
+     cannot be true. On a movement that lifts the lifter, the belt alone is not
+     the strength: a 10 kg pull-up against a 15 kg one looks like a fifty per
+     cent jump and would be flagged, when it is five. load.js supplies the real
+     load; `l` is carried on each set so the comparison downstream can use the
+     same scale. */
+  rows.forEach(r=>r.sets.forEach(x=>{x.l=exId?loadOf(x,exId,r.date):(x.w||0)}));
   const normal=rows.filter(r=>!r.easy);
   const recent=normal.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
   const tops=recent.map(r=>Math.max.apply(null,r.sets.map(s=>s.w||0))).filter(w=>w>0);
@@ -48,7 +55,8 @@ function profileOf(rows){
   return{
     sessions:rows.length,sets:all.length,
     thin:rows.length<ODD_SESSIONS||all.length<ODD_SETS,
-    maxE1:all.reduce((a,s)=>Math.max(a,e1rm(s.w||0,s.reps,setRIR(s)||0)),0),
+    maxE1:all.reduce((a,s)=>Math.max(a,e1rm(s.l||0,s.reps,setRIR(s)||0)),0),
+    exId:exId||null,
     maxW:all.reduce((a,s)=>Math.max(a,s.w||0),0),
     typW:median(tops),
     repMin:nreps.length?Math.min.apply(null,nreps):0,
@@ -73,7 +81,7 @@ function exProfile(exId,beforeId){
       if(sets.length)rows.push({date:s.date,easy:dl||!!en.rec,sets});
     });
   });
-  return profileOf(rows);
+  return profileOf(rows,exId);
 }
 
 /* A set's values as one string. "It is correct" is stored against it, so the
@@ -143,7 +151,7 @@ function judgeSet(s,ctx){
   let jumped=false;
   if(w>cap){jumped=true;add('load_hi','w',kgStr(w)+' кг — більше, ніж піднімають у такому русі навіть на рекордах. Перевір число.')}
   else if(!swapped&&!thin&&w>0&&p.maxE1>0&&!flags.length){
-    const e=e1rm(w,reps,0);
+    const e=e1rm(p.exId?loadOf({w:w},p.exId,ctx.date):w,reps,0);
     if(e>p.maxE1*ODD_JUMP&&e-p.maxE1>=ODD_JUMP_KG){
       jumped=true;
       add('jump',w>p.maxW?'w':'reps','Це сильніше за твій найкращий сет у цій вправі на '+Math.round((e/p.maxE1-1)*100)+' % — так за одне тренування не додають.');
@@ -183,7 +191,7 @@ function judgeSet(s,ctx){
     /* 8b. With the reserve claimed, the set would be a record by a margin the
        load and reps alone do not show. */
     if(!thin&&!jumped&&rir!=null&&rir>0&&w>0&&p.maxE1>0&&!flags.some(f=>f.code==='rir')){
-      const e=e1rm(w,reps,rir);
+      const e=e1rm(p.exId?loadOf({w:w},p.exId,ctx.date):w,reps,rir);
       if(e>p.maxE1*ODD_JUMP&&e-p.maxE1>=ODD_JUMP_KG)
         add('rir','rir','З RIR '+rir+' цей сет виходить на '+Math.round((e/p.maxE1-1)*100)+' % сильнішим за твій найкращий — запас, мабуть, був менший.');
     }
