@@ -127,13 +127,20 @@ function dotMonths(n){
     '<div class="dotgrid">'+cells+'</div></div>';
 }
 
-/* One bento tile: a number with its caption. */
+/* One bento tile. The number comes first and large, the name under it, the
+   aside under that in the dim colour — the order every one of the reference
+   screens uses, and the opposite of what this was doing: a 13px white
+   caption and a grey sub-line at the top with the figure pushed to the
+   bottom of the box, which made the label the loudest thing on a tile whose
+   whole point is the number. */
 function tile(opt){
+  const has=opt.value!==undefined;
   return'<div class="tile '+(opt.cls||'')+'"'+(opt.onclick?' onclick="'+opt.onclick+'" role="button" tabindex="0"':'')+'>'+
-    '<div class="tilehead"><div class="grow"><div class="cap">'+esc(opt.cap)+'</div>'+
-    (opt.sub?'<div class="sub">'+esc(opt.sub)+'</div>':'')+'</div>'+(opt.aside||'')+'</div>'+
+    (opt.aside?'<div class="gear">'+opt.aside+'</div>':'')+
+    (has?'<div class="big num'+(opt.small?' sm':'')+'">'+esc(opt.value)+
+      (opt.unit?'<span class="unit">'+esc(opt.unit)+'</span>':'')+'</div>':'')+
     (opt.body||'')+
-    (opt.value!==undefined?'<div style="margin-top:14px"><span class="big num'+(opt.small?' sm':'')+'">'+
-      esc(opt.value)+'</span>'+(opt.unit?'<span class="unit">'+esc(opt.unit)+'</span>':'')+'</div>':'')+
+    '<div class="cap">'+esc(opt.cap)+'</div>'+
+    (opt.sub?'<div class="sub">'+esc(opt.sub)+'</div>':'')+
     '</div>';
 }

@@ -55,7 +55,7 @@
      same design, which is not optional in an app that is Ukrainian first. */
   --font-display:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --font-ui:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
-  --r:22px; --r-sm:14px; --tab-h:64px;
+  --r:26px; --r-sm:14px; --tab-h:60px;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
@@ -78,6 +78,13 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+/* One soft warm light behind the top of the page. The reference screens are
+   not flat black — they have a light source, and that is most of why they
+   look lit rather than switched off. */
+body::before{content:"";position:fixed;left:50%;top:-180px;width:560px;height:420px;
+  transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.appbar,main,nav.tabbar{position:relative;z-index:1}
 body{background:var(--bg);color:var(--fg);font:400 14px/1.6 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
   padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
@@ -162,24 +169,38 @@ main{padding-block:8px 44px;
    like something had gone wrong rather than like a set of four. */
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bento .w2{grid-column:span 2}
-.tile{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.tile.tall{min-height:158px}
+/* Number first, name under it. The tile used to space its contents apart
+   with the caption pinned to the top and the figure to the bottom; the
+   references all stack them tight, number then name, and let the box end. */
+.tile{position:relative;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.tile.tall{min-height:150px;justify-content:flex-end}
 /* A hint of espresso lifting off the tile, not a grey wash. */
 .tile.acc{background:linear-gradient(150deg,#2E2017,var(--tile) 74%)}
-.tile .cap{font-size:13px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0}
-.tile .sub{font-size:12px;color:var(--fg-3);margin-top:2px}
-.tile .big{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:.95;
-  letter-spacing:-.015em;font-variant-numeric:tabular-nums}
-.tile .big.sm{font-size:26px}
-.tile .unit{font-size:13px;color:var(--fg-3);margin-left:5px}
-.tile .gear{position:absolute;top:16px;right:16px;color:var(--fg-3);font-size:13px;opacity:.75}
+.tile .cap{font-size:13.5px;font-weight:500;color:var(--fg);line-height:1.25;min-width:0;margin-top:9px}
+.tile .sub{font-size:12px;color:var(--fg-3);margin-top:1px}
+.tile .big{font-family:var(--font-display);font-weight:600;font-size:40px;line-height:1;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .big.sm{font-size:30px}
+.tile .unit{font-size:13px;font-weight:400;color:var(--fg-3);margin-left:4px;letter-spacing:0}
+.tile .gear{position:absolute;top:14px;right:14px;color:var(--fg-3);font-size:13px;opacity:.8}
 .tilehead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 
-/* A section title is a landmark on a long page, and it was the dimmest thing
-   on the screen: 12px, the lowest-contrast colour, tracked wide enough to
-   read as texture rather than as a word. */
-.sectitle{font-family:var(--font-display);font-size:12.5px;font-weight:600;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--fg-2);margin:32px 0 12px}
+/* A section title is a landmark on a long page. It used to be 12.5px of
+   wide-tracked uppercase in the secondary colour, which reads as texture
+   rather than as a word — every reference sets these as plain bold white
+   text at body-plus size, and they land as headings instead of as labels. */
+.sectitle{font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:-.01em;
+  color:var(--fg);margin:32px 0 12px}
+/* The three-up strip of figures the reference cards carry: the number, and
+   under it in grey what it is. */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats>div{background:var(--tile-2);border-radius:14px;padding:11px 12px;min-width:0}
+.stats b{display:block;font-family:var(--font-display);font-size:19px;font-weight:600;
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{display:block;font-size:11.5px;color:var(--fg-3);margin-top:3px}
+/* A round glyph chip at the head of a card, as every reference draws it. */
+.chip{width:34px;height:34px;border-radius:12px;background:var(--tile-2);
+  display:grid;place-items:center;color:var(--fg-2);flex:0 0 auto}
 
 /* ---- controls ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -271,10 +292,12 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
 .dotgrid i{width:100%;max-width:17px;height:11px;border-radius:3px;display:block;justify-self:center;
   background:color-mix(in srgb,var(--fg) 11%,transparent)}
 .dotgrid i.gap{background:none}
-.dotgrid i.on{background:var(--fg)}
-/* Movement is not lifting. Both used to be white, so the day you cycled and
-   the day you squatted looked the same. */
-.dotgrid i.mv{background:var(--cool)}
+/* The map is drawn in the accent, the way every reference draws its own:
+   a wall of white squares is a wall; a wall in the brand colour is the
+   picture of a habit. Movement is the same colour at half strength —
+   lifting and moving were both white and looked identical. */
+.dotgrid i.on{background:var(--accent)}
+.dotgrid i.mv{background:color-mix(in srgb,var(--accent) 45%,transparent)}
 
 /* ---- week strip ---- */
 .weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
@@ -378,9 +401,9 @@ nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   background:color-mix(in srgb,var(--bg) 84%,transparent);
   backdrop-filter:saturate(160%) blur(20px);
   border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
-nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  color:var(--fg-3);font-size:10px;letter-spacing:.02em;font-weight:500;position:relative}
-nav.tabbar button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;
+nav.tabbar button{display:flex;align-items:center;justify-content:center;
+  color:var(--fg-3);position:relative}
+nav.tabbar button svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
 /* Colour marks the tab. There used to be a 4px dot pinned 9px from the
    bottom as well, which landed on the label's descenders and read as a

@@ -18,6 +18,31 @@ function viewTrain(){
   return viewTrainBody(m);
 }
 function stimLine(st){return st.stim+' стим. повт.'+(st.unrated?' · без RIR: '+st.unrated:'')}
+/* What the activity map adds up to: sessions, days that had movement of any
+   other kind, and how many weeks in a row have had at least one of either.
+   The streak is counted in weeks, not days: a plan with rest days in it
+   would break a day streak every week by design, and a counter that is
+   designed to break is a counter nobody looks at twice. */
+function activityStats(days){
+  const lift={},move={};
+  ST.sessions.forEach(s=>{lift[s.date]=1});
+  if(typeof acts==='function')acts().forEach(a=>{move[a.date]=1});
+  const from=addDays(today(),-days+1);
+  const inRange=d=>d>=from&&d<=today();
+  let lifted=0,moved=0;
+  Object.keys(lift).forEach(d=>{if(inRange(d))lifted++});
+  Object.keys(move).forEach(d=>{if(inRange(d)&&!lift[d])moved++});
+  let streak=0;
+  for(let w=0;;w++){
+    const ws=addDays(weekStart(today()),-7*w);
+    let any=false;
+    for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=today()&&(lift[d]||move[d])){any=true;break}}
+    if(!any)break;
+    streak++;
+    if(w>520)break;                                  // ten years is enough
+  }
+  return{lifted,moved,streak};
+}
 /* The wordmark, once. This used to be four brand elements stacked — the
    monogram tile, the wordmark, "Built, not born" and "Human is just the
    beginning." — on a screen whose app bar already says OVERHUMAN at the top.
@@ -188,8 +213,17 @@ function trainBento(m,w){
      blank and the screen read as a layout that had failed. */
   h+=tile({cap:'Стимулюючі повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
-  h+='<div class="tile w2"><div class="cap">Активність</div>'+
-     '<div class="sub" style="margin-bottom:12px">3 місяці</div>'+dotMonths(3)+'</div>';
+  /* The figures under the map, which is how the reference cards carry a
+     heat map: the picture, and three numbers saying what it adds up to. */
+  const a90=activityStats(90);
+  h+='<div class="tile w2" style="align-items:stretch">'+
+     '<div class="cap" style="margin-top:0">Активність</div>'+
+     '<div class="sub" style="margin-bottom:12px">3 місяці</div>'+dotMonths(3)+
+     '<div class="stats">'+
+       '<div><b class="num">'+a90.lifted+'</b><span>тренувань</span></div>'+
+       '<div><b class="num">'+a90.moved+'</b><span>днів руху</span></div>'+
+       '<div><b class="num">'+a90.streak+'</b><span>'+plural3(a90.streak,'тиждень','тижні','тижнів')+' поспіль</span></div>'+
+     '</div></div>';
   h+='</div>';
   return h;
 }
