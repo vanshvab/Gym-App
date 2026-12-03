@@ -64,8 +64,10 @@ function coach(){
   if(stalled.length)out.push({k:'warn',t:'Стоїть на місці: '+stalled.slice(0,4).join(', '),
     p:'3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.'});
 
-  // 5. bodyweight vs goal
-  const bt=bwTrend(14);
+  // 5. bodyweight vs goal. The diet phase judges its own pace, against the
+  //    rate that was chosen (nutritionCoach, below); the fixed bands here are
+  //    only for when it has nothing to measure with.
+  const bt=phasePace()?null:bwTrend(14);
   if(bt){
     const d=bt.delta,g=ST.profile.goal;
     const wk2=(d/2).toFixed(2);

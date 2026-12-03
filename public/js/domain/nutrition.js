@@ -1,5 +1,7 @@
 /* OVERHUMAN — nutrition engine
-   Trend weight, measured expenditure, targets, check-in.
+   Trend weight, measured expenditure, the diet phase, targets, the check-in.
+   This file is the half that reads the store: it measures, and hands what it
+   measured to the model in diet.js. NUTRITION.md explains both.
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
@@ -10,18 +12,38 @@
    height, age or an activity multiplier.
    ============================================================ */
 const KCAL_PER_KG = 7700;     // energy in a kilogram of body mass
+const TREND_A = 0.25;         // weight of each new weigh-in in the trend
+const TREND_WARM = 180;       // days the trend is run in before the stretch that was asked for
 
 /* Exponentially weighted trend, the same idea as a smoothed scale weight:
-   daily noise (water, food in the gut) is damped, direction survives. */
+   daily noise (water, food in the gut) is damped, direction survives.
+   With a = 0.25 a weigh-in loses half its weight after 2.4 further weigh-ins
+   (ln 0.5 / ln 0.75), not after nine days as this comment used to say: it is
+   a seven-point average in the usual a = 2/(N+1) sense, and it trails a steady
+   climb by three weigh-ins. The step is per weigh-in, not per day — weighing
+   every other day doubles all of that. NUTRITION.md has the consequences.  */
 function trendSeries(days){
-  const bw=ST.profile.bw.slice().reverse();                 // oldest first
-  if(!bw.length)return [];
-  const from=addDays(today(),-(days||120));
+  days=days||120;
+  /* A weight that arrived as text (an edited backup) is a number again here;
+     one that is not a weight at all, or has no day, is no weigh-in. */
+  const byDate={}; let first=null;
+  ST.profile.bw.forEach(b=>{
+    const k=+b.kg; if(!(k>0)||!isFinite(k)||!isDay(b.date))return;
+    byDate[b.date]=k; if(!first||b.date<first)first=b.date;
+  });
+  if(!first)return [];
+  const from=addDays(today(),-days), warm=addDays(from,-TREND_WARM);
   const out=[]; let t=null;
-  const a=0.25;                                             // ~9-day half life
-  let cur=bw[0].date, guard=0;
-  const byDate={}; bw.forEach(b=>byDate[b.date]=b.kg);
-  while(cur<=today()&&guard++<2000){
+  const a=TREND_A;
+  /* The walk starts half a year before the stretch that was asked for, not at
+     the first weigh-in ever. By then an older reading weighs nothing — 0.75 to
+     the power of its age in weigh-ins — so the result is the same, and a
+     history of several years no longer costs a walk of several years. It used
+     to start at the first weigh-in under a guard of 2000 days: five and a half
+     years into a history the walk stopped short of today and the trend, and
+     with it every measurement here, came back empty. */
+  let cur=first<warm?warm:first, guard=0;
+  while(cur<=today()&&guard++<days+TREND_WARM+5){
     const v=byDate[cur];
     if(v!=null) t = t==null ? v : t+a*(v-t);
     if(t!=null&&cur>=from)out.push({date:cur,kg:v!=null?v:null,trend:Math.round(t*100)/100});
@@ -30,6 +52,31 @@ function trendSeries(days){
   return out;
 }
 const trendAt=(s,d)=>{const r=s.filter(x=>x.date<=d);return r.length?r[r.length-1].trend:null};
+const dayGap=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+
+/* What a measurement has to stand on, and how much of it there is.
+   Food: the last `days` finished days — today is still being eaten, and a
+   breakfast averaged in as a whole day pulled the figure down until dinner.
+   Weight: two weigh-ins in each half of the window. With none inside it the
+   trend simply stands still, and "weight did not move" would be an invention. */
+function measureNeeds(days){
+  days=days||14;
+  const fed=[]; for(let i=1;i<=days;i++){const k=dayTotals(addDays(today(),-i)).kcal;if(k>0)fed.push(k)}
+  const needFood=Math.max(5,Math.round(days*0.5));
+  const from=addDays(today(),-days), mid=addDays(from,Math.floor(days/2)), t=today();
+  let a=0,b=0,before=false;
+  ST.profile.bw.forEach(x=>{if(x.date<=from)before=true;if(x.date<from||x.date>t)return;if(x.date<mid)a++;else b++});
+  return{days,fed,food:fed.length,needFood,weighA:a,weighB:b,needWeigh:2,before,
+    ok:fed.length>=needFood&&a>=2&&b>=2&&before};
+}
+/* The same, in words, for the screen that has to say why there is no number. */
+function measureNeedsText(n){
+  n=n||measureNeeds(14); const out=[];
+  if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.');
+  if(!n.before)out.push('Немає зважування на початок двотижневого вікна: рух ваги нема від чого відміряти.');
+  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за перший тиждень вікна: '+n.weighA+', за другий: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
+  return out;
+}
 
 /* Expenditure over a window: what you ate, corrected by what the trend did. */
 function expenditure(days){
@@ -37,34 +84,354 @@ function expenditure(days){
   const from=addDays(today(),-days), s=trendSeries(days+40);
   const t0=trendAt(s,from), t1=trendAt(s,today());
   if(t0==null||t1==null)return null;
-  const fed=[]; for(let i=0;i<days;i++){const d=addDays(today(),-i);const k=dayTotals(d).kcal;if(k>0)fed.push(k)}
-  if(fed.length<Math.max(5,Math.round(days*0.5)))return null;   // too sparse to mean anything
+  const need=measureNeeds(days), fed=need.fed;
+  if(!need.ok)return null;                                       // too sparse to mean anything
   const intake=avg(fed);
   const dKg=t1-t0;
   const tdee=intake-(dKg*KCAL_PER_KG)/days;
+  if(!(tdee>0)||!isFinite(tdee))return null;                     // not a measurement, whatever went in
   return {tdee:Math.round(tdee),intake:Math.round(intake),dKg:Math.round(dKg*100)/100,
-          days,logged:fed.length,rate:Math.round((dKg/days*7)*100)/100};
+          days,logged:fed.length,rate:Math.round((dKg/days*7)*100)/100,weighIns:need.weighA+need.weighB};
 }
 function energyBalance(days){
   const e=expenditure(days); if(!e)return null;
   return {diff:Math.round(e.intake-e.tdee),tdee:e.tdee,intake:e.intake};
 }
 
-/* Target rate of change per week, as a share of bodyweight. */
-const GOAL_RATE={cut:-0.005,bulk:0.0025,maintain:0};
-function goalRate(){ return GOAL_RATE[ST.profile.goal]!==undefined?GOAL_RATE[ST.profile.goal]:0 }
-
-/* What to eat, given measured expenditure and the goal. */
-function proposeTargets(){
-  const e=expenditure(14); if(!e)return null;
-  const s=trendSeries(30), w=trendAt(s,today());
+/* How far the scale itself can be trusted. The scatter of weigh-ins around the
+   trend gives the day-to-day noise; from it follows how uncertain a two-week
+   expenditure is. For a = 0.25 a residual is 0.80 of the noise. A trend point
+   carries the full noise of one reading when it is the first, and settles at
+   a/(2-a) of its variance after about eight — so the first measurement a new
+   lifter gets is honestly wider than the ones that follow.
+   Too few weigh-ins to measure scatter: the upper bound of normal day-to-day
+   variation stands in — 1 % of bodyweight (Cheuvront 2013) — and says so.  */
+const trendVar=k=>{const a=TREND_A,q=Math.pow(1-a,2*Math.max(0,k-1));return q+a/(2-a)*(1-q)};
+function weightNoise(days){
+  days=days||14;
+  const s=trendSeries(28), pts=s.filter(x=>x.kg!=null), w=trendAt(s,today());
   if(!w)return null;
-  const perWeek=w*goalRate();                       // kg/week
-  const kcal=Math.round((e.tdee+perWeek*KCAL_PER_KG/7)/10)*10;
-  const p=Math.round(w*2.0);                        // 2 g/kg, the upper-middle of the evidence
-  const f=Math.round(kcal*0.25/9);
-  const c=Math.round((kcal-p*4-f*9)/4);
-  return {kcal,p,c,f,tdee:e.tdee,perWeek:Math.round(perWeek*100)/100,w:Math.round(w*10)/10};
+  const a=TREND_A, kRes=(1-a)*Math.sqrt(2/(2-a)), from=addDays(today(),-days);
+  let k0=0,k1=0; ST.profile.bw.forEach(b=>{if(b.date<=today())k1++;if(b.date<=from)k0++});
+  const kGap=Math.sqrt(trendVar(Math.max(1,k0))+trendVar(Math.max(1,k1)));
+  let sd, assumed=false;
+  if(pts.length>=8){
+    const r=pts.map(x=>x.kg-x.trend), m=avg(r);
+    sd=Math.sqrt(sum(r.map(v=>(v-m)*(v-m)))/(r.length-1))/kRes;
+  }else{sd=w*0.01;assumed=true}
+  return{sd:Math.round(sd*100)/100,n:pts.length,assumed,
+    rateSe:Math.round(kGap*sd*7/days*100)/100,                     // kg a week
+    tdeeSe:Math.round(kGap*sd*KCAL_PER_KG/days)};                  // kcal a day
+}
+
+/* ---------- what the store holds for this engine ----------
+   An import, a hand-edited backup or an older version can leave anything in
+   these fields. They are read through here: a value of the wrong shape is
+   dropped, a number that arrived as text is a number again. Nothing in the
+   nutrition engine may throw, or do arithmetic on text, because of them.   */
+const isDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const isRec=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const numOr=(v,d)=>{const n=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?+v:NaN);return isFinite(n)?n:d};
+function foodState(){
+  const f=ST.food, p=ST.profile, pos=v=>Math.max(0,Math.round(numOr(v,0)));
+  if(!isRec(f.goals))f.goals=blank().food.goals;
+  ['kcal','p','c','f'].forEach(k=>{if(typeof f.goals[k]!=='number'||!isFinite(f.goals[k]))f.goals[k]=pos(f.goals[k])});
+  if(f.goals.fib!==undefined&&typeof f.goals.fib!=='number')f.goals.fib=pos(f.goals.fib)||undefined;
+  const kindOk=k=>DIET_KINDS.indexOf(k)>=0, dayOrNone=v=>v==null||isDay(v);
+  if(isRec(f.phase)&&kindOk(f.phase.kind)){
+    const ph=f.phase, pre=dietPreset(ph.kind,ph.preset), wk=numOr(ph.weeks,0), sw=numOr(ph.startW,0);
+    ph.preset=pre.id; ph.pct=pre.pct;                       // the rate is the preset's, not whatever was stored
+    if(!isDay(ph.start))ph.start=null;
+    ph.weeks=wk>0?Math.round(wk):null; ph.startW=sw>0?sw:null;
+  }else if(f.phase!==undefined)delete f.phase;
+  if(isRec(f.plan)&&numOr(f.plan.tdee,0)>0){
+    const pl=f.plan, fl=numOr(pl.floor,0);
+    pl.tdee=numOr(pl.tdee,0); pl.n=Math.max(1,pos(pl.n)); pl.held=pos(pl.held);
+    if(!isDay(pl.date))pl.date=null;
+    pl.kcal=pos(pl.kcal); pl.floor=fl>0?fl:null;
+  }else if(f.plan!==undefined)delete f.plan;
+  const okPhase=x=>isRec(x)&&kindOk(x.kind)&&dayOrNone(x.start)&&dayOrNone(x.end);
+  const okLog=x=>isRec(x)&&isDay(x.date)&&typeof x.kcal==='number';
+  const okBf=x=>isRec(x)&&isDay(x.date)&&typeof x.pct==='number'&&x.pct>=3&&x.pct<=60;
+  if(!Array.isArray(f.phases)||!f.phases.every(okPhase))
+    f.phases=(Array.isArray(f.phases)?f.phases:[]).filter(x=>isRec(x)&&kindOk(x.kind))
+      .map(x=>Object.assign(x,{start:isDay(x.start)?x.start:null,end:isDay(x.end)?x.end:null}));
+  if(!Array.isArray(f.checkins)||!f.checkins.every(okLog))
+    f.checkins=(Array.isArray(f.checkins)?f.checkins:[]).filter(x=>isRec(x)&&isDay(x.date)).map(x=>Object.assign(x,{kcal:pos(x.kcal)}));
+  if(!Array.isArray(p.bf)||!p.bf.every(okBf))
+    p.bf=(Array.isArray(p.bf)?p.bf:[]).filter(isRec).map(x=>Object.assign(x,{pct:numOr(x.pct,0)})).filter(okBf);
+  if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))delete f.lastCheckIn;
+  return f;
+}
+
+/* ---------- body fat, as the lifter estimates it ----------
+   Never derived here: no formula in this app turns height or a tape measure
+   into a body-fat figure. It is entered, with its date. Fat-free mass is fixed
+   at that entry — weight then, times the lean share — and held until the next
+   one: on a cut that keeps the calorie floor from sinking with the scale.  */
+function setBodyFat(pct,d){
+  pct=+pct; if(!(pct>=3&&pct<=60))return false;
+  foodState();
+  const date=isDay(d)?d:today(), list=ST.profile.bf.filter(b=>b.date!==date);
+  list.push({date,pct:Math.round(pct*10)/10}); list.sort((a,b)=>a.date<b.date?1:-1);
+  ST.profile.bf=list; return save();
+}
+function leanMass(){
+  foodState();
+  const b=ST.profile.bf[0]; if(!b||!(b.pct>0))return null;
+  const age=dayGap(b.date,today()), s=trendSeries(Math.max(30,age+3));
+  const now=trendAt(s,today()); if(!now)return null;
+  const then=trendAt(s,b.date)||now;
+  return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then};
+}
+const mealsPerDay=()=>clamp(Math.round(ST.settings.meals)||4,2,8);
+
+/* ---------- the diet phase ----------
+   profile.goal stays the one place that says bulk, cut or maintain — the
+   mesocycle engine and the landmarks read it. The phase adds what a goal
+   alone does not carry: since when, how fast, for how long.
+   If the goal was changed somewhere else (the profile has a switch), the
+   phase is rolled over here the next time anything asks for it, and marked
+   fresh so the screen can ask for a rate instead of assuming one silently. */
+const phaseDays=ph=>ph&&ph.start?dayGap(ph.start,ph.end||today()):null;
+const phaseWeek=ph=>{const d=phaseDays(ph);return d==null?null:Math.floor(Math.max(0,d)/7)+1};
+function curPhase(){
+  const f=foodState(), kind=dietKind(ST.profile.goal);
+  if(!f.phase||f.phase.kind!==kind){
+    const old=f.phase||null, w=trendAt(trendSeries(30),today());
+    if(old){old.end=today();f.phases=[old].concat(f.phases||[]).slice(0,40)}
+    f.phase=dietNewPhase(kind,{id:uid(),start:old?today():null,startW:w,afterCutWeeks:cutWeeks(old)});
+    if(old)f.phase.fresh=true;
+  }
+  return f.phase;
+}
+/* How long a cut really ran, in weeks — 0 when it was not a cut or nobody
+   knows when it began: a length that was only planned is not a length. */
+const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays(ph))/7:0;
+/* Begin a phase, or re-aim the one that is running. Changing only the rate or
+   the length of the same phase archives nothing; a different kind closes the
+   old phase and opens a new one. The measured expenditure carries across —
+   the body did not reset because the goal did — and targets follow at once. */
+function startPhase(o){
+  o=o||{};
+  const f=ST.food, cur=curPhase(), kind=dietKind(o.kind||cur.kind);
+  if(kind===cur.kind){
+    const p=dietPreset(kind,o.preset||cur.preset);
+    cur.preset=p.id;cur.pct=p.pct;
+    if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
+    if(o.start!==undefined)cur.start=isDay(o.start)?o.start:null;
+    delete cur.fresh;
+  }else{
+    cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
+    f.phase=dietNewPhase(kind,{id:uid(),preset:o.preset,weeks:o.weeks,start:isDay(o.start)?o.start:today(),
+      startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
+    ST.profile.goal=kind;
+  }
+  const targets=retarget(); save();
+  return{phase:f.phase,targets};
+}
+const goalRate=()=>{const ph=curPhase();return dietSign(ph.kind)*ph.pct/100};   // share of bodyweight a week, signed
+
+/* The calorie target that was in force, averaged over a stretch of days.
+   null when the history does not reach back that far: no comparison is made
+   against a target nobody recorded. */
+function targetOver(from,to){
+  const h=foodState().checkins.filter(x=>x.kcal>0);
+  if(!h.length)return null;
+  let tot=0,n=0;
+  for(let d=from;d<to;d=addDays(d,1)){
+    const x=h.find(c=>c.date<=d);           // newest first: the first not after d
+    if(!x)return null;
+    tot+=x.kcal;n++;
+  }
+  return n?tot/n:null;
+}
+function logTargets(o){
+  const f=foodState();
+  f.checkins=[Object.assign({date:today()},o)].concat(f.checkins).slice(0,104);
+}
+
+/* Targets for a given expenditure under the phase that is running. */
+function targetsFor(tdee,ph,w,lean){
+  const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null});
+  const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,
+    kind:ph.kind,pct:ph.pct,meals:mealsPerDay()});
+  return{t,m};
+}
+/* After the phase changed: the same planned expenditure, the new rate.
+   Nothing to do when there is no plan yet — that takes a measurement. */
+function retarget(){
+  const f=foodState(), plan=f.plan, ph=curPhase(), w=trendAt(trendSeries(30),today());
+  if(!plan||!(plan.tdee>0)||!w)return null;
+  const x=targetsFor(plan.tdee,ph,w,leanMass()), m=x.m;
+  f.goals={kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib};
+  plan.kcal=m.kcal;plan.phase=ph.id;plan.floor=cutFloor(ph,w);
+  logTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,tdee:Math.round(plan.tdee),why:'phase',kind:ph.kind,preset:ph.preset});
+  return Object.assign({stop:x.t.stop},f.goals);
+}
+/* The calorie floor that goes with the plan — on a cut only. It is kept so
+   that a single day's target (dayTargets) is held to it as well. */
+function cutFloor(ph,w){
+  if(ph.kind!=='cut'||!w)return null;
+  const lean=leanMass();
+  return dietFloor({ffm:lean?lean.ffm:null,weight:w}).kcal;
+}
+
+/* ---------- the weekly check-in ----------
+   Measures, compares with the plan, and proposes. Writes nothing: the lifter
+   accepts or declines. null when there is nothing to measure with — never a
+   number built on less than a week of food and four weigh-ins.
+
+   The old shape survives at the top level (kcal, p, c, f, tdee, perWeek, w);
+   the rest is the reasoning, for the screen to show rather than hide.      */
+function checkIn(){
+  const e=expenditure(14); if(!e)return null;
+  const s=trendSeries(40), w=trendAt(s,today()); if(!w)return null;
+  const f=foodState(), ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), lean=leanMass(), noise=weightNoise();
+  const plan=f.plan&&f.plan.tdee>0?f.plan:null, daysIn=phaseDays(ph);
+  const cor=dietCorrect({plan,measured:e.tdee,se:noise?noise.tdeeSe:0,intake:e.intake,got:e.rate,
+    rateSe:noise?noise.rateSe:0,daysIn,daysSince:plan&&plan.date?dayGap(plan.date,today()):null});
+  if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
+  const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;
+  m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
+    text:['Витрати з плану плюс енергія обраного темпу: '+Math.abs(t.perWeek).toFixed(2)+' кг на тиждень по 7700 ккал за кілограм. Ту саму цифру беру в обидва боки, як MacroFactor: якою б не була справжня енергетична ціна кілограма, петля сходиться на тому самому темпі.'],
+    src:['mfV3']};
+  if(t.stop)m.why.kcal.text.push('Число обмежене знизу: 30 ккал на кілограм безжирової маси.');
+  const from=addDays(today(),-14), target=targetOver(from,today());
+  const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
+  const pace=dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:e.rate,rateSe:noise?noise.rateSe:0,daysIn});
+
+  const flags=[], note=checkInNote(cor);
+  if(cor.why==='held'||cor.why==='believed')flags.push(note);
+  /* A contradiction that was held at the last check-in stays on the screen
+     through the week that follows: that week is when the log gets checked. */
+  else if(cor.why==='soon'&&plan&&plan.last==='held')flags.push({k:'warn',code:'underlogSeen',t:'Вага не сходиться із записаною їжею',
+    p:'Так було на останньому чек-іні, і план витрат лишився як був. До наступного перевір, чи все зʼїдене потрапляє в щоденник: олія, перекуси, вихідні.'});
+  if(t.stop)flags.push(stopNote(t.stop));
+  /* The target in force is held to the same floor, out loud: one typed in by
+     hand, or one worked out before the body-fat estimate the floor now rests
+     on. Only with an estimate — without one the floor is a bound on the model's
+     own proposals, not a fact about this lifter, and the phase asks for it. */
+  if(ph.kind==='cut'&&lean&&f.goals.kcal>0){
+    const fl=dietFloor({ffm:lean.ffm,weight:w});
+    if(f.goals.kcal<fl.kcal&&f.goals.kcal<e.tdee)flags.push({k:'bad',code:'goalBelowFloor',t:'Твоя ціль нижча за безпечну межу',
+      p:'Ціль '+f.goals.kcal+' ккал, а межа — '+fl.kcal+' ккал: 30 ккал на кілограм безжирової маси. Модель так низько не опускається: таку ціль або задано вручну, або пораховано до нинішньої оцінки відсотка жиру.'});
+  }
+  phaseNotes(ph,lean).forEach(n=>flags.push(n));
+
+  return{kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib,tdee:Math.round(cor.tdee),
+    perWeek:Math.round(t.perWeek*100)/100,w:Math.round(w*10)/10,
+    measured:e,noise,cor,note,target:t,stop:t.stop,macros:m,att,pace,paceLine:dietPaceLine(pace),
+    phase:ph,preset:pre,lean,flags,weeksIn:phaseWeek(ph),
+    moved:['soon','settling','thin'].indexOf(cor.why)<0};
+}
+/* Kept under its old name: everything that asked for proposed targets still
+   gets them, now by way of the plan and its bounded step. */
+function proposeTargets(){ return checkIn() }
+
+/* What the correction did, in words. */
+function checkInNote(cor){
+  const sg=n=>(n>0?'+':(n<0?'−':''))+Math.abs(n), gap=sg(cor.gap), step=sg(cor.step);
+  const diff='Виміряні витрати відрізняються від плану на '+gap+' ккал.';
+  if(cor.why==='first')return{k:'cool',code:'first',t:'Перший вимір',
+    p:'Попереднього плану немає: беру виміряні витрати як є. Далі кожен новий вимір зсуватиме їх лише частково.'};
+  if(cor.why==='stale')return{k:'cool',code:'stale',t:'Старий план відкинуто',
+    p:'Йому понад пʼять тижнів — він описує інший місяць. Беру свіжий вимір як є.'};
+  if(cor.why==='soon')return{k:'cool',code:'soon',t:'Витрати в плані без змін',
+    p:'Від останньої корекції не минуло тижня. Частіше план не рухаю: тижневий вимір і так шумить.'};
+  if(cor.why==='settling')return{k:'cool',code:'settling',t:'Витрати в плані без змін',
+    p:'Фаза триває менше двох тижнів, і вікно виміру ще містить сам перехід: воду, глікоген, інший обсяг їжі. Корекція почнеться з третього тижня.'};
+  const wait=' План не чіпаю: урізати їжу через воду чи дірку в записах — класична помилка. Якщо так буде й на третьому чек-іні поспіль, прийму це як нові витрати.';
+  if(cor.why==='held')return cor.doubt==='contra'
+    ?{k:'bad',code:'underlog',t:'Вага не сходиться із записаною їжею',
+      p:'За записами це дефіцит, який мав дати близько '+Math.abs(cor.pred)+' кг на тиждень униз, а вага за 14 днів униз не пішла. Найчастіше це їжа, якої немає в щоденнику: олія, перекуси, вихідні. Рідше — вода, яка ховає втрату й зійде сама.'+wait}
+    :{k:'bad',code:'underlog',t:'Вага не сходиться із записаною їжею',
+      p:'За 14 днів вага пішла так, ніби витрати впали на '+Math.abs(cor.gap)+' ккал на день. Витрати не падають на стільки за два тижні: це або вода, або їжа, якої немає в щоденнику.'+wait};
+  if(cor.why==='believed')return{k:'warn',code:'believed',t:'Розбіжність прийнято як нові витрати',
+    p:diff+' Вона тримається третій чек-ін поспіль, тож це вже не вода. Зсуваю план обмеженим кроком: '+step+' ккал. Якщо причина не у витратах, а в записах, цілі тепер занижені рівно на те, чого бракує в щоденнику.'};
+  const big=cor.big?' Розбіжність велика. Якщо змінилась активність — так і має бути; якщо ні, це вода або записи, і наступний вимір це покаже.':'';
+  if(cor.why==='bounded')return{k:'warn',code:'bounded',t:'Крок корекції обмежено: '+step+' ккал',
+    p:diff+' За один чек-ін план рухається щонайбільше на 4% витрат: один шумний тиждень не повинен перевертати цілі.'+big};
+  const part=cor.gain>=1?'усю різницю':(cor.gain>=0.5?'половину різниці':'третину різниці');
+  return{k:'ok',code:'step',t:cor.step?'Крок корекції: '+step+' ккал':'Витрати в плані без змін',
+    p:diff+' Беру '+part+': один двотижневий вимір шумить сильніше, ніж витрати встигають змінитись за тиждень.'+big};
+}
+/* The energy-availability stop, in words. */
+function stopNote(st){
+  const bound=st.known?'':' Межу пораховано від усієї ваги, бо оцінки відсотка жиру немає: з нею межа стане нижчою.';
+  if(st.code==='noroom'&&!st.known)return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
+    p:'Виміряні витрати — '+st.tdee+' ккал, а межа — '+st.floor+' ккал: без оцінки відсотка жиру вона рахується від усієї ваги, ніби жиру немає зовсім. Місця для дефіциту між ними немає. Внеси оцінку відсотка жиру в налаштуваннях фази — межа стане нижчою, і сушка порахується. Поки що ціль лишається на рівні витрат.'};
+  if(st.code==='noroom')return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
+    p:'Виміряні витрати — '+st.tdee+' ккал, а межа в 30 ккал на кілограм безжирової маси — '+st.floor+' ккал. Місця для дефіциту між ними немає. У людини, що тренується, такі низькі витрати найчастіше означають, що в щоденнику бракує їжі. Поки це так, сушку не рахую: ціль лишається на рівні витрат.'};
+  return{k:'bad',code:'ea',t:'Нижче цієї межі не опускаю',
+    p:'Для обраного темпу вийшло б '+st.asked+' ккал. Це менше ніж 30 ккал на кілограм безжирової маси — '+st.floor+' ккал. Нижче цього порогу описані збої гормонів, втрата мʼязів і проблеми з кістками. Ціль стоїть на межі, і темп вийде близько '+st.pct.toFixed(2)+'% на тиждень. Хочеш швидше — додавай рух, а не забирай їжу.'+bound};
+}
+/* Length and body fat, for the phase that is running. */
+function phaseNotes(ph,lean){
+  const last=foodState().phases.find(p=>p.kind==='cut'&&isDay(p.end));
+  return dietPhaseFlags({kind:ph.kind,preset:ph.preset,weeksIn:phaseWeek(ph),
+    bf:lean?{pct:lean.pct,date:lean.date,ageDays:lean.ageDays}:null,
+    lastCut:last&&ph.kind==='cut'&&ph.start?{weeks:cutWeeks(last),daysAgo:dayGap(last.end,ph.start)}:null});
+}
+
+/* Accept a proposal: the targets, and the plan they now rest on. */
+function acceptCheckIn(c){
+  if(!c||!(c.kcal>0))return false;
+  const f=foodState(), old=f.plan||{};
+  f.goals={kcal:c.kcal,p:c.p,c:c.c,f:c.f,fib:c.fib};
+  f.plan={tdee:Math.round(c.cor.tdee),n:c.cor.n,held:c.cor.held,
+    date:c.moved?today():(old.date||today()),last:c.moved?c.cor.why:(old.last||null),
+    kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w)};
+  logTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,tdee:Math.round(c.cor.tdee),raw:c.measured.tdee,intake:c.measured.intake,
+    rate:c.measured.rate,want:c.perWeek,step:c.cor.step,why:c.cor.why,kind:c.phase.kind,preset:c.phase.preset});
+  delete c.phase.fresh;
+  f.lastCheckIn=today();
+  return save();
+}
+/* Decline it. The targets stay; a contradiction that was seen stays seen —
+   otherwise skipping a check-in would be a way to never have it counted. */
+function declineCheckIn(c){
+  const f=foodState();
+  if(c&&c.cor.why==='held'&&f.plan){f.plan.held=c.cor.held;f.plan.date=today();f.plan.last='held'}
+  f.lastCheckIn=today();
+  return save();
+}
+/* Targets typed in by hand are the lifter's right. They are written into the
+   same history, so next week's comparison is against what was really asked. */
+function setManualTargets(g){
+  const f=foodState(), n=v=>Math.max(0,Math.round(numOr(v,0)));
+  f.goals={kcal:n(g.kcal),p:n(g.p),c:n(g.c),f:n(g.f),fib:f.goals.fib};
+  logTargets({kcal:f.goals.kcal,p:f.goals.p,c:f.goals.c,f:f.goals.f,why:'manual'});
+  return save();
+}
+
+/* The pace of the phase, or null when there is nothing to judge it with. */
+function phasePace(){
+  const c=checkIn(); return c?c.pace:null;
+}
+/* Everything the engine has to say right now, as coach lines. */
+function nutritionStatus(){
+  const ph=curPhase();
+  /* The goal was switched somewhere else and no rate has been confirmed: the
+     targets in force still belong to the phase before. That is the one thing
+     to say — not the verdict on a proposal nobody has been shown yet. */
+  if(ph.fresh)return[{k:'warn',code:'fresh',t:'Фазу змінено — обери темп',
+    p:'Денні цілі ще від попередньої фази. Відкрий картку фази на вкладці їжі, обери темп і збережи.'}];
+  const c=checkIn();
+  if(!c)return phaseNotes(ph,leanMass());
+  return (c.paceLine?[c.paceLine]:[]).concat(c.flags);
+}
+/* What the diet means for the mesocycle engine. A plain value: this app's
+   training side decides what to do with it. Shape in NUTRITION.md. */
+function trainingLimits(){
+  const ph=curPhase(), e=expenditure(14), g=ST.food.goals;
+  let atFloor=false;
+  if(ph.kind==='cut'){
+    const lean=leanMass(), w=trendAt(trendSeries(30),today());
+    if(w)atFloor=g.kcal<=dietFloor({ffm:lean?lean.ffm:null,weight:w}).kcal+50;
+  }
+  return Object.assign(dietTraining({kind:ph.kind,pct:ph.pct,deficit:e?e.tdee-e.intake:null,atFloor}),
+    {weeksIn:phaseWeek(ph),measured:!!e,atFloor});
 }
 
 /* Logging habits — the grid of days actually recorded. */
@@ -92,19 +459,25 @@ function trainDaysPerWeek(){
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off rest days onto training days, where it is of use. */
 function dayTargets(d){
-  const g=ST.food.goals;
+  const g=foodState().goals;
   if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
   const n=trainDaysPerWeek(), rest=7-n;
   if(n<=0||rest<=0)return Object.assign({},g,{kind:'flat'});
 
   const m=ST.mesos.find(x=>x.active);
   const deload=m&&isDeload(m,mesoWeek(m));
-  const shift=Math.round(g.c*0.22);                  // carbs taken off each rest day
+  /* On a cut no single day is taken under the energy-availability floor: the
+     shift off rest days is as large as the room above the floor allows, and
+     when the target already sits on the floor there is no shift at all. */
+  const fl=ST.profile.goal==='cut'&&ST.food.plan&&ST.food.plan.floor>0?ST.food.plan.floor:0;
+  let shift=Math.round(g.c*0.22);                    // carbs taken off each rest day
+  if(fl)shift=Math.min(shift,Math.floor((g.kcal-fl)/4));
+  if(shift<=0)return Object.assign({},g,{kind:'flat'});
   const t=trainedOn(d);
   let c=t ? g.c+Math.round(shift*rest/n) : g.c-shift;
-  if(deload)c=Math.round(c*0.92);                    // less work, less fuel
+  if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
-  return {kcal,p:g.p,f:g.f,c,kind:deload?'deload':(t?'train':'rest')};
+  return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?'train':'rest')};
 }
 const DAYKIND={train:'день тренування',rest:'день відпочинку',deload:'делоад',flat:''};
 
@@ -115,6 +488,9 @@ function nutritionCoach(){
   const sets=sum(Object.values(v));
   const fd=foodDays(7).filter(x=>x.kcal>0);
   const g=ST.profile.goal;
+
+  /* The phase first: its pace, its stops, its length. */
+  nutritionStatus().forEach(x=>out.push(x));
 
   if(e&&g==='bulk'&&e.intake<=e.tdee+50)
     out.push({k:'bad',t:'Маса без профіциту',
@@ -149,6 +525,6 @@ function nutritionCoach(){
 
 /* Whether a week has passed since the last check-in. */
 function checkInDue(){
-  const last=ST.food.lastCheckIn;
+  const last=foodState().lastCheckIn;
   return !last || last<addDays(today(),-7);
 }
