@@ -35,6 +35,7 @@ function viewFood(){
        '<span class="pill acc">Відкрити</span></div></button>';
 
   h+=dayCard(t,g);
+  h+=dayJudgeNote(d,t);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addFoodSheet()">+ Додати їжу</button>'+
      '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
@@ -164,6 +165,26 @@ function dayCard(t,g){
   return h+'</div>';
 }
 
+/* A day the import judged incomplete says so where the day is looked at, with
+   the number that made it look that way — and the person, who was there, can
+   overrule it. Any other past day can be marked incomplete by hand: the same
+   thing happens to a day logged here when dinner never got written down. */
+function dayJudgeNote(d,t){
+  if(d>=today()||!(t.kcal>0))return'';
+  const m=(ST.food.days||{})[d], id=safeId(d);
+  if(!dayCounted(d,t.kcal)){
+    const why=m&&m.by==='me'?'Ти позначив цей день як неповний.'
+      :'Записано '+fnum(t.kcal)+' ккал'+(m&&m.ref?', а звичний повний день тоді — близько '+fnum(m.ref):'')+
+       (m&&m.why==='one'?', і все внесено за один раз':'')+'. Схоже, записано не все. Це оцінка: так само виглядає день, коли ти справді мало їв.';
+    return'<div class="card" style="margin-top:12px"><div class="coach warn"><b>Цей день не йде в розрахунки</b><p>'+esc(why)+'</p></div>'+
+      '<button class="btn block sm" style="margin-top:12px" onclick="setDayCounted(\''+id+'\',true);render()">Це весь день — рахувати</button></div>';
+  }
+  if(m&&m.by==='me')
+    return'<div class="tiny dim" style="margin-top:10px">Ти позначив цей день як повний. '+
+      '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
+  return'<div class="tiny dim" style="margin-top:10px">Записав не все? '+
+    '<button class="tiny" style="text-decoration:underline;color:var(--fg-2)" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
+}
 function dayItems(d){
   const items=dayFood(d);
   if(!items.length)return'<div class="empty" style="padding:26px 10px"><b>Поки порожньо</b>'+

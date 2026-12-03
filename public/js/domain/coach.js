@@ -6,7 +6,7 @@
 /* ---------- coach: rule-based RP analysis ---------- */
 function coach(){
   const out=[],m=ST.mesos.find(x=>x.active),wk=weekStart(today()),v=weeklyVol(wk);
-  const done=ST.sessions.filter(s=>s.date>=wk).length;
+  const done=ST.sessions.filter(s=>s.date>=wk&&sessionCounted(s)).length;
 
   if(!ST.sessions.length){
     out.push({k:'cool',t:'Даних ще немає',p:'Проведи 2–3 тренування — аналіз почне працювати на твоїх цифрах, а не на теорії.'});
@@ -82,7 +82,7 @@ function coach(){
     }
   }
   // 6. protein
-  const fd=foodDays(7).filter(d=>d.kcal>0);
+  const fd=foodDays(7).filter(d=>d.kcal>0&&d.counted);
   if(fd.length>=3){
     const ap=avg(fd.map(d=>d.p)),bw=ST.profile.bw[0];
     out.push({k:ap>=(ST.food.goals.p*0.9)?'ok':'warn',

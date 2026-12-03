@@ -1,29 +1,19 @@
-/* OVERHUMAN — Hevy import
-   Reads the CSV export: sessions, warm-ups, supersets, RPE.
+/* OVERHUMAN — workouts from a file, and the ledger of imports
+   Reads a workout export — Hevy's, and any other the format table or a taught
+   mapping describes: sessions, warm-ups, supersets, RPE. Resolves movement
+   names against the catalogue. Keeps the ledger every import writes into, so
+   that any one of them can be taken back.
+   Which file is which, and the way in, are data/import.js and
+   ui/screen-import.js; reading a table is domain/imports.js.
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
 /* ============================================================
-   Hevy import — the CSV from Hevy › Settings › Export Data
+   Hevy › Settings › Export Data
    Columns: title, start_time, end_time, description, exercise_title,
    superset_id, exercise_notes, set_index, set_type, weight_kg, reps,
    distance_km, duration_seconds, rpe
    ============================================================ */
-function parseCSV(text){
-  const rows=[]; let row=[], cell='', q=false;
-  for(let i=0;i<text.length;i++){
-    const ch=text[i];
-    if(q){
-      if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++} else q=false }
-      else cell+=ch;
-    } else if(ch==='"') q=true;
-    else if(ch===','){ row.push(cell); cell='' }
-    else if(ch==='\n'){ row.push(cell); rows.push(row); row=[]; cell='' }
-    else if(ch!=='\r') cell+=ch;
-  }
-  if(cell.length||row.length){ row.push(cell); rows.push(row) }
-  return rows.filter(r=>r.length>1);
-}
 
 /* Hevy writes names like "Bench Press (Barbell)" — the catalogue does not.
    Two keys are taken from every title, because the bracket is not decoration:
@@ -218,6 +208,7 @@ function resolveExercise(title,made){
   const ex={id:'u_'+uid(),name:String(title).trim(),pri:m?[m]:[],sec:[],
             eq:hevyEquip(title)||'other',t:'isolation',custom:true,imported:true,
             nomus:HEVY_NOT_A_MOVEMENT[fk]?1:0};
+  if(made.app)ex.src=made.app;
   ST.customEx.push(ex); made.push(ex);
   return{exId:ex.id,v:null};
 }
@@ -259,100 +250,155 @@ function hevyDate(s){
   return isNaN(d)?null:d;
 }
 
-/* ---------- taking an import back ----------
-   Every import writes one entry here with the ids it created, so undoing it
-   removes exactly what it added and nothing a later session touched. Without
-   this the wrong file was permanent: the only way back was wiping everything.
-   Kept short — the last few are all anyone needs. */
-function newImportBatch(kind,name){
+/* ---------- the ledger: taking an import back ----------
+   Every imported file writes one entry here with what it created, so undoing
+   it removes exactly that and nothing a later session touched. Without this
+   the wrong file was permanent: the only way back was wiping everything.
+
+   Since several files from several apps can cover the same days, an entry
+   also holds what its file DISPLACED (`was`): the weigh-in, the tape field or
+   the day of food that lost to it. Undoing the file puts those back, so
+   taking one source out leaves the other as it stood before the two met.
+
+   Every record an import writes carries `src` (the app) and `imp` (the id of
+   its entry here). `src` stays for good — it is how the coverage view knows
+   who covers what; `imp` is what undo goes by, so a weigh-in corrected by
+   hand or taken over by a later file is no longer this import's to remove.
+
+   Files chosen together share `group`. Kept to the last thirty files. */
+function newImportBatch(kind,name,o){
+  o=o||{};
   if(!ST.imports)ST.imports=[];
-  const b={id:'i'+uid(),kind:kind,name:String(name||''),at:Date.now(),
-           sessions:[],ex:[],bw:[],ms:[]};
+  const b={id:'i'+uid(),v:2,kind:kind,name:String(name||''),at:Date.now(),
+           app:o.app||'',group:o.group||null,
+           sessions:[],ex:[],bw:[],ms:[],msf:[],food:[],
+           was:{bw:[],ms:[],food:[]}};
   ST.imports.unshift(b);
-  ST.imports=ST.imports.slice(0,8);
+  ST.imports=ST.imports.slice(0,30);
   return b;
 }
 function undoImport(id){
   const b=(ST.imports||[]).find(x=>x.id===id);
   if(!b)return null;
-  const S={},E={},W={},M={};
+  const v2=b.v>=2, was=b.was||{}, TAPE=MEASURE_KEYS.concat(['fat']);
+  const S={},E={},W={},M={},F={};
   b.sessions.forEach(x=>S[x]=1); b.ex.forEach(x=>E[x]=1);
-  b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1);
-  const out={sessions:ST.sessions.filter(x=>S[x.id]).length,
-             ex:ST.customEx.filter(x=>E[x.id]).length,
-             bw:(ST.profile.bw||[]).filter(x=>W[x.date]).length,
-             ms:(ST.profile.ms||[]).filter(x=>M[x.date]).length};
-  ST.sessions=ST.sessions.filter(x=>!S[x.id]);
-  ST.customEx=ST.customEx.filter(x=>!E[x.id]);
-  ST.profile.bw=(ST.profile.bw||[]).filter(x=>!W[x.date]);
-  ST.profile.ms=(ST.profile.ms||[]).filter(x=>!M[x.date]);
+  b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1); (b.food||[]).forEach(x=>F[x]=1);
+  const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0};
+  ST.sessions=ST.sessions.filter(x=>{if(S[x.id]){out.sessions++;return false}return true});
+  ST.customEx=ST.customEx.filter(x=>{if(E[x.id]){out.ex++;return false}return true});
+  /* weight: an entry written before records carried `imp` goes by date, as
+     it always did */
+  ST.profile.bw=(ST.profile.bw||[]).filter(x=>{
+    if(W[x.date]&&(!v2||x.imp===b.id)){out.bw++;return false}return true});
+  (was.bw||[]).forEach(o=>{
+    if(!ST.profile.bw.some(x=>x.date===o.date)){ST.profile.bw.push(o);out.back++}});
+  ST.profile.bw.sort((x,y)=>x.date<y.date?1:-1);
+  /* tape: field by field — a day can hold a waist from one file and a neck
+     from another */
+  let ms=ST.profile.ms||[];
+  if(v2){
+    const hit={};
+    (b.msf||[]).forEach(x=>{
+      const row=ms.find(r=>r.date===x[0]);
+      if(row&&row.imp&&row.imp[x[1]]===b.id){delete row[x[1]];delete row.imp[x[1]];if(row.src)delete row.src[x[1]];hit[x[0]]=1}
+    });
+    out.ms=Object.keys(hit).length;
+    (was.ms||[]).forEach(o=>{
+      let row=ms.find(r=>r.date===o.date); if(!row){row={date:o.date};ms.push(row)}
+      if(row[o.k]!=null)return;
+      row[o.k]=o.v;
+      if(o.src){row.src=row.src||{};row.src[o.k]=o.src}
+      if(o.imp){row.imp=row.imp||{};row.imp[o.k]=o.imp}
+      out.back++;
+    });
+    ms=ms.filter(r=>TAPE.some(k=>r[k]!=null));
+  }else{
+    out.ms=ms.filter(x=>M[x.date]).length;
+    ms=ms.filter(x=>!M[x.date]);
+  }
+  ST.profile.ms=ms.sort((x,y)=>x.date<y.date?1:-1);
+  /* food: this file's entries go; a day it displaced comes back whole, unless
+     another import has since put its own food on that day */
+  const gone={};
+  ST.food.log=ST.food.log.filter(x=>{if(F[x.id]){out.food++;gone[x.date]=1;return false}return true});
+  out.foodDays=Object.keys(gone).length;
+  const taken={}, back={};
+  ST.food.log.forEach(x=>{if(x.imp)taken[x.date]=1});
+  (was.food||[]).forEach(o=>{if(!taken[o.date]){ST.food.log.push(o);back[o.date]=1}});
+  out.back+=Object.keys(back).length;
+
   ST.imports=ST.imports.filter(x=>x.id!==id);
+  /* what other files hold of this one's — records it lost to them — went
+     with it, and must not come back when they are undone in their turn */
+  ST.imports.forEach(o=>{if(o.was)['bw','ms','food'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
+  judgeFoodDays();
   save();
   return out;
+}
+/* Everything chosen together, newest first. */
+function undoImportGroup(group){
+  const ids=(ST.imports||[]).filter(b=>b.group===group).map(b=>b.id);
+  const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0};
+  ids.forEach(id=>{const r=undoImport(id);if(r)Object.keys(tot).forEach(k=>tot[k]+=r[k]||0)});
+  return ids.length?tot:null;
 }
 /* The undone import is described rather than counted, because "скасовано"
    with no numbers under it asks the lifter to trust that the right thing
    went away. */
-function undoImportSheet(id){
-  const r=undoImport(id);
-  if(!r){sheet('<h3>Нема чого скасовувати</h3>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Добре</button>');return}
+function undoBits(r){
   const bits=[];
   if(r.sessions)bits.push('тренувань: '+r.sessions);
   if(r.ex)bits.push('своїх вправ: '+r.ex);
   if(r.bw)bits.push('днів ваги: '+r.bw);
   if(r.ms)bits.push('днів з обхватами: '+r.ms);
+  if(r.food)bits.push('записів їжі: '+r.food+' за '+r.foodDays+' дн.');
+  return bits;
+}
+function undoImportSheet(id,group){
+  const r=group?undoImportGroup(id):undoImport(id);
+  if(!r){sheet('<h3>Нема чого скасовувати</h3>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Добре</button>');return}
+  const bits=undoBits(r);
   sheet('<h3>Імпорт скасовано</h3>'+
     '<p class="muted sm" style="margin-top:8px">Прибрано '+(bits.length?esc(bits.join(', ')):'нічого — записи вже змінені або видалені')+
     '. Решта даних на місці.</p>'+
+    (r.back?'<p class="muted sm" style="margin-top:8px">Повернуто записів, які цей файл був замінив своїми: '+r.back+'.</p>':'')+
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>');
 }
 function lastImport(kind){
   return (ST.imports||[]).find(b=>!kind||b.kind===kind)||null;
 }
 
-function importHevySheet(){
-  sheet('<h3>Імпорт із Hevy</h3>'+
-    '<p class="muted sm">У Hevy: Profile → Settings → Export Data → надійде CSV на пошту. '+
-    'Збережи файл і вибери його тут. Нічого не перезапишеться — тренування, яких ще немає, просто додадуться.</p>'+
-    '<input type="file" accept=".csv,text/csv" id="hv_f" style="margin-top:14px" onchange="doHevyImport(this)">'+
-    '<div id="hv_msg" class="tiny muted" style="margin-top:12px"></div>'+
-    '<button class="btn block ghost sm" style="margin-top:14px" onclick="closeSheet()">Скасувати</button>');
-}
-function doHevyImport(inp){
-  const f=inp.files[0]; if(!f)return;
-  const msg=()=>$('#hv_msg');
-  if(msg())msg().textContent=tr('Читаю файл…');
-  const r=new FileReader();
-  r.onload=()=>{
-    try{ hevyImport(r.result) }
-    catch(e){ if(msg())msg().textContent=tr('Не вдалось розібрати файл: '+e.message) }
-  };
-  r.readAsText(f);
-}
-function hevyImport(text){
-  const rows=parseCSV(text);
-  if(rows.length<2)throw new Error('файл порожній');
-  const head=rows[0].map(h=>h.trim().toLowerCase());
-  const col=n=>head.indexOf(n);
-  const iTitle=col('title'), iStart=col('start_time'), iEnd=col('end_time'),
-        iEx=col('exercise_title'), iSS=col('superset_id'), iNote=col('exercise_notes'),
-        iType=col('set_type'), iW=col('weight_kg'), iR=col('reps'), iRpe=col('rpe');
-  if(iStart<0||iEx<0)throw new Error('це не схоже на експорт Hevy');
+/* ---------- workouts: the writing ----------
+   run() of every workout adapter. `a.map.cols` says which column is which, so
+   the same code reads Hevy and any other app whose export the format table or
+   a taught mapping describes. Returns what it did, as plain values. */
+function workoutsRun(text,batch,a){
+  const tbl=parseTable(text), rows=tbl.rows, map=a.map, c=map.cols||{}, app=a.app;
+  if(!rows.length)throw new Error('файл порожній');
+  const col=k=>c[k]?tbl.head.indexOf(c[k]):-1;
+  const iTitle=col('title'), iStart=col('date'), iEnd=col('end'),
+        iEx=col('ex'), iSS=col('ss'), iNote=col('note'),
+        iType=col('type'), iW=col('w'), iR=col('reps'), iRpe=col('rpe');
+  if(iStart<0||iEx<0)throw new Error('це не схоже на експорт '+app);
+  const lb=map.wUnit==='lb';
 
-  const batch=newImportBatch('workouts','тренування');
-  const made=[], byStart={};
-  for(let i=1;i<rows.length;i++){
+  const made=[], byStart={}; made.app=app;
+  for(let i=0;i<rows.length;i++){
     const r=rows[i]; if(!r[iStart]||!r[iEx])continue;
     (byStart[r[iStart]]=byStart[r[iStart]]||[]).push(r);
   }
-  const have={}; ST.sessions.forEach(s=>{ if(s.hevy)have[s.hevy]=1 });
-  let added=0, skipped=0;
+  const have={}; ST.sessions.forEach(s=>{ if(s.hevy)have[s.hevy]=1; if(s.ext)have[s.ext]=1 });
+  let added=0, skipped=0; const frag=[];
 
   Object.keys(byStart).forEach(start=>{
-    if(have[start]){skipped++;return}
-    const rs=byStart[start], d=hevyDate(start);
-    if(!d)return;
+    const key=workoutKey(app,start);
+    if(have[key]){skipped++;return}
+    const rs=byStart[start], day=parseDay(start,map.order);
+    if(!day)return;
+    let d=hevyDate(start);
+    if(!d||iso(d)!==day)d=new Date(day+'T00:00:00');   // a date the engine reads another way: the day stands
     const end=iEnd>=0?hevyDate(rs[0][iEnd]):null;
     const entries=[], order=[];
     rs.forEach(r=>{
@@ -365,8 +411,9 @@ function hevyImport(text){
           ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null});
       }
       const en=entries[order.indexOf(name)];
-      const type=(iType>=0?r[iType]:'').toLowerCase();
-      const w=parseFloat(r[iW])||0, reps=parseInt(r[iR])||0;
+      const type=String(iType>=0?r[iType]:'').toLowerCase();
+      let w=(iW>=0?parseNum(r[iW]):0)||0; const reps=Math.round((iR>=0?parseNum(r[iR]):0)||0);
+      if(lb)w=Math.round(w*LB*100)/100;
       if(!reps&&!w)return;
       const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
       en.sets.push({w,reps,
@@ -377,12 +424,20 @@ function hevyImport(text){
     const clean=entries.filter(e=>e.sets.length);
     if(!clean.length)return;
     const sid=uid(); batch.sessions.push(sid);
-    ST.sessions.push({id:sid,hevy:start,date:iso(d),started:d.getTime(),
+    const sess={id:sid,date:iso(d),started:d.getTime(),
       mesoId:null,week:0,dayIdx:0,
-      dayName:(iTitle>=0?rs[0][iTitle]:'')||'Hevy',
+      dayName:(iTitle>=0?rs[0][iTitle]:'')||app,
       durationMin:end?Math.max(0,Math.round((end-d)/60000)):0,
-      entries:clean});
-    added++;
+      entries:clean,src:app,imp:batch.id};
+    if(app==='Hevy')sess.hevy=start; else sess.ext=key;
+    /* A session of one or two working sets is more likely the start of a
+       session than a session (FRAG_SETS, domain/training.js). Judged, kept,
+       left out of the counts of training days — and shown, so the lifter can
+       say otherwise or delete it. */
+    const work=sum(clean.map(e=>e.sets.filter(x=>!x.warm).length));
+    if(work<FRAG_SETS){sess.frag={ok:false,why:'sets',n:work,by:'rule'};frag.push({id:sid,date:sess.date,name:sess.dayName,n:work})}
+    ST.sessions.push(sess);
+    have[key]=1; added++;
   });
 
   ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
@@ -394,11 +449,15 @@ function hevyImport(text){
   /* Still worth asking about only if it is a real movement, has no muscle,
      and the relink above did not just fold it into the catalogue. */
   const noMuscle=made.filter(e=>!e.pri.length&&!e.nomus&&ST.customEx.some(c=>c.id===e.id));
-  let h='<h3>Імпорт завершено</h3>'+
-    '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
-    '<div><div class="tiny dim">Додано</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+added+'</b></div>'+
-    '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+skipped+'</b></div>'+
-    '<div><div class="tiny dim">Нових вправ</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+made.length+'</b></div></div></div>';
+  return{added:added,skipped:skipped,made:made.length,fixed:fixed,
+         noMuscle:noMuscle.map(e=>({id:e.id,name:e.name})),frag:frag};
+}
+/* The result of a workout import, as the sheet shows it. */
+function workoutsResultHtml(res){
+  const big=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+n+'</b></div>';
+  let h='<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
+    big('Додано',res.added)+big('Вже було',res.skipped)+big('Нових вправ',res.made)+'</div></div>';
+  const fixed=res.fixed||{moved:[],merged:[]};
   if(fixed.moved.length||fixed.merged.length){
     h+='<p class="muted sm" style="margin-top:14px">Підвʼязано до бази: '+fixed.moved.length+
        (fixed.merged.length?', злито дублів: '+fixed.merged.length:'')+
@@ -408,18 +467,29 @@ function hevyImport(text){
          (fixed.moved.length>14?'<div class="dim" style="margin-top:6px">…і ще '+(fixed.moved.length-14)+'</div>':'')+
        '</div>':'');
   }
-  if(noMuscle.length){
-    h+='<p class="muted sm" style="margin-top:14px">Вправ без визначеного мʼяза: '+noMuscle.length+'. '+
+  if(res.noMuscle.length){
+    h+='<p class="muted sm" style="margin-top:14px">Вправ без визначеного мʼяза: '+res.noMuscle.length+'. '+
       'Поки він не вказаний, вони не рахуються в обʼємі проти MEV/MAV/MRV — історія ваг і повторів ціла.</p>'+
-      '<div class="card" style="margin-top:10px">'+noMuscle.slice(0,12).map(e=>
+      '<div class="card" style="margin-top:10px">'+res.noMuscle.slice(0,12).map(e=>
       '<div class="lrow"><span class="grow sm">'+esc(e.name)+'</span>'+
       '<select onchange="setExMuscle(\''+e.id+'\',this.value)" style="width:auto">'+
       '<option value="">—</option>'+Object.keys(MUS).map(k=>'<option value="'+k+'">'+mn(k)+'</option>').join('')+
       '</select></div>').join('')+'</div>';
   }
-  h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
-  h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>';
-  sheet(h);
+  return h;
+}
+/* One Hevy workout file, straight in: the path the tests and any caller with
+   the text already in hand use. The way in for a person is importFilesSheet(). */
+function hevyImport(text){
+  const a=importAdapter('hevy-workouts'), tbl=parseTable(text);
+  if(!tbl.rows.length)throw new Error('файл порожній');
+  if(a.sniff(tbl.head,tbl.rows)==null)throw new Error('це не схоже на експорт Hevy');
+  const batch=newImportBatch('workouts','тренування',{app:'Hevy'});
+  const res=bulkWrite(()=>a.run(text,batch));
+  sheet('<h3>Імпорт завершено</h3>'+workoutsResultHtml(res)+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>');
+  return res;
 }
 /* ============================================================
    Measurements — a second, separate export from Hevy
@@ -428,89 +498,40 @@ function hevyImport(text){
    abdomen_cm, waist_cm, hips_cm, left_thigh_cm, right_thigh_cm,
    left_calf_cm, right_calf_cm
 
-   Its own file and its own button, because it is its own kind of data: the
-   workout export is a log of what was done, this is a record of what the body
-   is. Most rows carry only a weight; a handful carry the tape. Both shapes are
-   normal and neither overwrites the other.
+   Most rows carry only a weight; a handful carry the tape. Both shapes are
+   normal and neither overwrites the other. Which column is which lives in
+   the format table now (domain/import-formats.js, 'hevy-measures').
    ============================================================ */
-const MEASURE_COL={neck_cm:'neck',shoulder_cm:'shoulder',chest_cm:'chest',
-  left_bicep_cm:'bicepL',right_bicep_cm:'bicepR',
-  left_forearm_cm:'forearmL',right_forearm_cm:'forearmR',
-  abdomen_cm:'abdomen',waist_cm:'waist',hips_cm:'hips',
-  left_thigh_cm:'thighL',right_thigh_cm:'thighR',
-  left_calf_cm:'calfL',right_calf_cm:'calfR'};
-
-function importMeasureSheet(){
-  sheet('<h3>Імпорт замірів</h3>'+
-    '<p class="muted sm">У Hevy це окремий файл: Profile → Settings → Export Data. '+
-    'Крім тренувань надходить <b>measurement_data.csv</b> — вага, відсоток жиру й обхвати. '+
-    'Вибери саме його. Наявні записи не перезаписуються.</p>'+
-    '<input type="file" accept=".csv,text/csv" id="ms_f" style="margin-top:14px" onchange="doMeasureImport(this)">'+
-    '<div id="ms_msg" class="tiny muted" style="margin-top:12px"></div>'+
-    '<button class="btn block ghost sm" style="margin-top:14px" onclick="closeSheet()">Скасувати</button>');
-}
-function doMeasureImport(inp){
-  const f=inp.files[0]; if(!f)return;
-  const msg=()=>$('#ms_msg');
-  if(msg())msg().textContent=tr('Читаю файл…');
-  const r=new FileReader();
-  r.onload=()=>{
-    try{ measureImport(r.result) }
-    catch(e){ if(msg())msg().textContent=tr('Не вдалось розібрати файл: '+e.message) }
-  };
-  r.readAsText(f);
-}
-function measureImport(text){
-  const rows=parseCSV(text);
-  if(rows.length<2)throw new Error('файл порожній');
-  const head=rows[0].map(h=>h.trim().toLowerCase().replace(/^"|"$/g,''));
-  const iDate=head.indexOf('date');
-  if(iDate<0)throw new Error('це не схоже на експорт замірів Hevy');
-  const iW=head.indexOf('weight_kg'), iF=head.indexOf('fat_percent');
-  const cols=Object.keys(MEASURE_COL).map(c=>[head.indexOf(c),MEASURE_COL[c]]).filter(p=>p[0]>=0);
-  if(iW<0&&!cols.length)throw new Error('у файлі немає ні ваги, ні обхватів');
-
-  const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?null:n};
-  const batch=newImportBatch('measures','заміри');
-  let wAdded=0,wHad=0,mAdded=0,bad=0;
-  const haveBW={}; (ST.profile.bw||[]).forEach(b=>haveBW[b.date]=1);
-
-  for(let i=1;i<rows.length;i++){
-    const r=rows[i]; if(!r[iDate])continue;
-    const d=hevyDate(r[iDate]);
-    if(!d){bad++;continue}
-    const date=iso(d);
-    const kg=iW>=0?num(r[iW]):null;
-    if(kg!=null){
-      if(haveBW[date])wHad++;
-      else{addBW(kg,date);haveBW[date]=1;wAdded++;batch.bw.push(date)}
-    }
-    const rec={date:date};let any=false;
-    cols.forEach(([ix,k])=>{const v=num(r[ix]);if(v!=null){rec[k]=v;any=true}});
-    if(iF>=0){const f=num(r[iF]);if(f!=null){rec.fat=f;any=true}}
-    if(any){const had=(ST.profile.ms||[]).some(r2=>r2.date===date);addMeasure(rec);mAdded++;if(!had)batch.ms.push(date)}
-  }
-  save();
-
-  const oddW=bwOddities(), oddM=measureOddities();
-  let h='<h3>Заміри імпортовано</h3>'+
-    '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
-    '<div><div class="tiny dim">Днів ваги</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+wAdded+'</b></div>'+
-    '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+wHad+'</b></div>'+
-    '<div><div class="tiny dim">Днів з обхватами</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+mAdded+'</b></div></div></div>';
-  if(bad)h+='<p class="muted sm" style="margin-top:12px">Рядків з нечитабельною датою: '+bad+'. Їх пропущено.</p>';
-  const odd=oddW.map(o=>[o.date,Math.round(o.kg*10)/10+' кг — '+o.why])
-         .concat(oddM.map(o=>[o.date,o.why]));
-  if(odd.length){
-    h+='<p class="muted sm" style="margin-top:14px">Числа, які варто перевірити: '+odd.length+'. '+
+/* Numbers worth a second look after weights or tape came in. Nothing is
+   changed — they may be true. But silence about them is not allowed. */
+function bodyOddHtml(){
+  const odd=bwOddities().map(o=>[o.date,Math.round(o.kg*10)/10+' кг — '+o.why])
+         .concat(measureOddities().map(o=>[o.date,o.why]));
+  if(!odd.length)return'';
+  return'<p class="muted sm" style="margin-top:14px">Числа, які варто перевірити: '+odd.length+'. '+
        'Нічого не змінено — можливо, вони правдиві. Але мовчати про них не можна.</p>'+
        '<div class="card tiny" style="margin-top:8px">'+odd.slice(0,10).map(o=>
        '<div class="lrow"><span class="dim" style="min-width:86px">'+esc(o[0])+'</span><span class="grow">'+esc(o[1])+'</span></div>').join('')+
        (odd.length>10?'<div class="dim" style="margin-top:6px">…і ще '+(odd.length-10)+'</div>':'')+'</div>';
-  }
+}
+function measureImport(text){
+  const a=importAdapter('hevy-measures'), tbl=parseTable(text);
+  if(!tbl.rows.length)throw new Error('файл порожній');
+  if(tbl.head.indexOf('date')<0)throw new Error('це не схоже на експорт замірів Hevy');
+  if(a.sniff(tbl.head,tbl.rows)==null)throw new Error('у файлі немає ні ваги, ні обхватів');
+  a.read(tbl);                                   // refuses here, before the ledger is touched
+  const batch=newImportBatch('measures','заміри',{app:'Hevy'});
+  const res=a.run(text,batch), n=res.n;
+  const big=(l,v)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+v+'</b></div>';
+  let h='<h3>Заміри імпортовано</h3>'+
+    '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
+    big('Днів ваги',n.bw+n.bwRep)+big('Вже було',n.bwSame+n.bwLost)+big('Днів з обхватами',n.ms)+'</div></div>';
+  if(res.bad)h+='<p class="muted sm" style="margin-top:12px">Рядків з нечитабельною датою: '+res.bad+'. Їх пропущено.</p>';
+  h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
   h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>';
   sheet(h);
+  return res;
 }
 
 function setExMuscle(id,m){

@@ -73,17 +73,23 @@ function settingsCard(){
 function setGoal(g){ST.profile.goal=g;save();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
 function integrationsCard(){
-  const n=ST.sessions.filter(s=>s.hevy).length;
-  const ms=(ST.profile.ms||[]).length;
+  const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
+  const w=(ST.profile.bw||[]).filter(b=>b.src).length;
+  const fd={}; ST.food.log.forEach(x=>{if(x.src)fd[x.date]=1});
+  const f=Object.keys(fd).length, excl=excludedDays().length;
+  const bits=[];
+  if(n)bits.push('тренувань: '+n); if(w)bits.push('днів ваги: '+w); if(f)bits.push('днів їжі: '+f);
   const soon=name=>'<div class="lrow"><div class="grow"><span class="nm sm">'+name+'</span>'+
-    '<div class="tiny dim">Ще не підключається</div></div><span class="pill">скоро</span></div>';
+    '<div class="tiny dim">Пряме підключення ще не працює. Файл експорту — через імпорт вище</div></div><span class="pill">скоро</span></div>';
+  /* One way in for every app and every file. Which file is which is the
+     import's job to work out, not the lifter's to know in advance. */
   return'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
-    '<div class="lrow"><div class="grow"><span class="nm sm">Hevy</span>'+
-    '<div class="tiny dim">'+(n?'Перенесено тренувань: '+n:'Історія з файла CSV')+'</div></div>'+
-    '<button class="btn sm" onclick="importHevySheet()">Тренування</button></div>'+
-    '<div class="lrow"><div class="grow"><span class="nm sm">Заміри з Hevy</span>'+
-    '<div class="tiny dim">'+(ms?'Днів з обхватами: '+ms:'Вага, жир і обхвати — окремий файл')+'</div></div>'+
-    '<button class="btn sm" onclick="importMeasureSheet()">Заміри</button></div>'+
+    '<div class="lrow"><div class="grow"><span class="nm sm">Імпорт з інших застосунків</span>'+
+    '<div class="tiny dim">'+(bits.length?'Перенесено — '+bits.join(', '):'Hevy, MacroFactor і будь-який інший файл CSV: тренування, вага, заміри, їжа')+'</div></div>'+
+    '<button class="btn sm" onclick="importFilesSheet()">Обрати файли</button></div>'+
+    (bits.length||(ST.imports||[]).length?'<div class="lrow"><div class="grow"><span class="nm sm">Що звідки</span>'+
+      '<div class="tiny dim">Яке джерело які дати покриває, де прогалини'+(excl?' · неповних днів їжі: '+excl:'')+'</div></div>'+
+      '<button class="btn sm" onclick="coverageSheet()">Показати</button></div>':'')+
     soon('Strava')+soon('Garmin')+'</div>';
 }
 /* The lifter's own ceilings, where a block has found them. */

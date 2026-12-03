@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v8';
+const CACHE = 'overhuman-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png',
   './js/core/dates.js',
   './js/core/store.js',
@@ -23,8 +23,12 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/domain/programs.js',
   './js/domain/rebuild.js',
   './js/domain/coach.js',
+  './js/domain/import-formats.js',
+  './js/domain/imports.js',
   './js/data/i18n.js',
   './js/data/api.js',
+  './js/data/import.js',
+  './js/data/import-ai.js',
   './js/data/hevy.js',
   './js/data/photos.js',
   './js/ui/shell.js',
@@ -41,6 +45,7 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/ui/screen-activities.js',
   './js/ui/screen-progress.js',
   './js/ui/screen-profile.js',
+  './js/ui/screen-import.js',
   './js/ui/demo.js',
   './js/app.js',
   './fonts/inter-cyrillic-400.woff2',

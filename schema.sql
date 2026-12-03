@@ -95,3 +95,13 @@ CREATE TABLE IF NOT EXISTS invite_guests (
   PRIMARY KEY (invite_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_guests_user ON invite_guests(user_id, status);
+
+-- One row per call a signed-in user makes to a route that spends a paid key.
+-- Counted per hour to cap what one session can burn (SECURITY.md).
+CREATE TABLE IF NOT EXISTS ai_calls (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);

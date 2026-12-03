@@ -24,6 +24,14 @@ function volumeOf(sessions){
   return{dir,ind};
 }
 const weekSessions=ws=>{const end=addDays(ws,7);return ST.sessions.filter(s=>s.date>=ws&&s.date<end)};
+/* An imported session can be a fragment: the app was opened, a set or two
+   logged, and the rest never written. Its sets are real and stay in volume,
+   records and exercise history. What a fragment is not is a training day, so
+   it is left out wherever sessions are COUNTED. The import judges
+   (FRAG_SETS), stores the judgement on the session as `frag`, and the person
+   can overrule it — a single heavy top set is a session too. */
+const FRAG_SETS=3;
+const sessionCounted=s=>!(s&&s.frag&&!s.frag.ok);
 const weeklyVol=ws=>volumeOf(weekSessions(ws)).dir;
 const weeklyInd=ws=>volumeOf(weekSessions(ws)).ind;
 function volStatus(k,n){
@@ -89,7 +97,7 @@ function weekHistory(n){
   const st=weekStart(today()),out=[];
   for(let i=n-1;i>=0;i--){
     const ws=addDays(st,-7*i), ss=weekSessions(ws), x=stimIn(ws,addDays(ws,7));
-    out.push({ws,sets:countSets(ss),stim:x.stim,unrated:x.unrated,n:ss.length,vols:volumeOf(ss).dir});
+    out.push({ws,sets:countSets(ss),stim:x.stim,unrated:x.unrated,n:ss.filter(sessionCounted).length,vols:volumeOf(ss).dir});
   }
   return out;
 }
@@ -99,7 +107,7 @@ function monthHistory(n){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
     const a=iso(d),b=iso(new Date(d.getFullYear(),d.getMonth()+1,1));
     const ss=ST.sessions.filter(s=>s.date>=a&&s.date<b);
-    out.push({label:d.toLocaleDateString(LOC(),{month:'short'}),a,n:ss.length,
+    out.push({label:d.toLocaleDateString(LOC(),{month:'short'}),a,n:ss.filter(sessionCounted).length,
       stim:stimIn(a,b).stim,sets:countSets(ss)});
   }
   return out;
