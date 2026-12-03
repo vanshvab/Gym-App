@@ -29,7 +29,35 @@ npx wrangler deploy
 Builds → Connect → цей репозиторій. Build command лишається порожнім,
 deploy command `npx wrangler deploy`.
 
-## 3. Пошта
+## 3. Посилання Hevy: справжній браузер для Worker'а
+
+Сторінка спільної програми в Hevy малюється в браузері: `fetch()` з Worker'а
+отримує порожню оболонку без жодної вправи. Щоб посилання читалось, Worker
+відкриває ту саму сторінку в **справжньому браузері** на краю Cloudflare
+(Browser Rendering) і бере з результату або JSON програми, або самі слова
+сторінки — те, що людина скопіювала б руками.
+
+Це є на безкоштовному плані Workers: **10 хвилин браузерного часу на добу**,
+3 паралельні браузери. Сторінка встигає за дві-три секунди, тобто близько
+сотні імпортів на день.
+
+Треба два секрети:
+
+```
+npx wrangler secret put CF_ACCOUNT_ID
+npx wrangler secret put CF_BROWSER_TOKEN
+```
+
+- `CF_ACCOUNT_ID` — Account ID з головної сторінки Cloudflare (праворуч,
+  під списком доменів).
+- `CF_BROWSER_TOKEN` — My Profile → API Tokens → Create Token → Custom token,
+  єдине право **Browser Rendering: Edit**, Account Resources — цей акаунт.
+
+Поки їх немає, нічого не ламається: посилання просто не читається, і
+застосунок показує ті самі ручні способи, що й раніше — скопіювати текст
+сторінки, ключ API Hevy або скриншот.
+
+## 4. Пошта
 
 ```
 npx wrangler secret put RESEND_API_KEY
@@ -57,7 +85,7 @@ npx wrangler secret put RESEND_API_KEY
 із пісочницею `onboarding@resend.dev` — вона доставляє тільки на адресу
 власника акаунта Resend.
 
-## 4. Свій домен для застосунку
+## 5. Свій домен для застосунку
 
 Після `wrangler deploy`: Workers & Pages → overhuman → Settings → Domains &
 Routes → Add → Custom domain → `overhuman.app`. Сертифікат Cloudflare

@@ -106,6 +106,14 @@ async function readHevyAccount(key){
 async function readHevyLink(url){
   const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
   if(r.unreadable)return null;
+  /* The page opened in a real browser on the edge, but its data was not in a
+     shape the reader could pick apart — so the server sent the words on the
+     page instead. That is exactly what a person who selected all and copied
+     would have pasted, and the program reader already handles it. */
+  if(r.text&&(!r.routines||!r.routines.length)){
+    const prog=parseProgramText(r.text);
+    return prog&&prog.days&&prog.days.length?[prog]:null;
+  }
   return parseHevyRoutines(r.routines,r.folders);
 }
 

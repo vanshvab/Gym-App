@@ -335,9 +335,15 @@ async function writeState(env, me, body) {
       D1, not in a log. We read their routine folders and routines and hand
       them back; the browser turns them into a plan.
    2. A shared link, hevy.com/routine/… or hevy.com/folder/…. Hevy renders those
-      pages in the browser, so the HTML often carries no routine at all; we
-      look for embedded JSON and, failing that, say plainly that the link could
-      not be read rather than guess. */
+      pages in the browser, so the HTML a server gets is a shell with no
+      routine in it. We ask for the page three times over, each a step more
+      expensive than the last: the plain HTML (free, instant, and right on the
+      day Hevy starts server-rendering), then the same page opened in a REAL
+      browser on Cloudflare's edge, which is what finally makes the link work,
+      and from that browser's result either the embedded JSON or, failing
+      that, the page's own text — which the program reader already handles,
+      because it is exactly what a person copying the page would have pasted.
+      Only when all three come back empty do we say the link cannot be read. */
 const HEVY_API = 'https://api.hevyapp.com/v1/';
 async function hevyGet(key, path) {
   const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' } });
@@ -372,31 +378,105 @@ async function hevyImport(body) {
     return bad('Hevy зараз не відповідає. Спробуй пізніше', 502);
   }
 }
-async function hevyLink(body) {
+/* Anything in a page's scripts shaped like a routine: a title and a list of
+   exercises. Works on the shell's HTML and on a rendered page alike. */
+function hevyRoutinesIn(html) {
+  const found = [];
+  const walk = (o, d) => {
+    if (!o || typeof o !== 'object' || d > 12) return;
+    if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
+    if (Array.isArray(o.exercises) && o.exercises.length && o.exercises.every(e => e && typeof e.title === 'string'))
+      found.push({ title: o.title || o.name || '', folder_id: null, index: found.length,
+        exercises: o.exercises.map(e => ({ title: e.title, rest_seconds: e.rest_seconds, notes: e.notes,
+          sets: (e.sets || []).map(x => ({ type: x.type || x.indicator, reps: x.reps, rep_range: x.rep_range || null })) })) });
+    Object.keys(o).forEach(k => walk(o[k], d + 1));
+  };
+  /* Next.js puts it in one known place; other frameworks put it in any
+     script, so every script that looks like JSON is tried. */
+  const nd = html.match(/<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (nd) { try { walk(JSON.parse(nd[1]), 0); } catch (e) {} }
+  if (!found.length) {
+    const re = /<script[^>]*>([\s\S]{40,400000}?)<\/script>/g;
+    let mm, n = 0;
+    while ((mm = re.exec(html)) && n < 40) {
+      n++;
+      const body = mm[1].trim();
+      const i = body.indexOf('{'), j = body.lastIndexOf('}');
+      if (i < 0 || j <= i) continue;
+      try { walk(JSON.parse(body.slice(i, j + 1)), 0); } catch (e) {}
+      if (found.length) break;
+    }
+  }
+  return found;
+}
+/* The page's own words, in order, the way a person who selected all and
+   copied would have them. Scripts and styles out, every tag a line break,
+   entities back to characters, blank lines collapsed. */
+function htmlText(html) {
+  return String(html || '')
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|li|tr|h[1-6]|section|article)>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n))
+    .split('\n').map(l => l.replace(/[ \t\u00a0]+/g, ' ').trim()).filter(Boolean).join('\n');
+}
+/* The page as a real browser sees it, rendered on Cloudflare's edge.
+
+   This is the answer to "why can't you just open it in a browser": a Worker
+   has no browser, and a page whose content arrives by JavaScript is empty to
+   fetch(). Browser Rendering gives the Worker one. It is on the free plan,
+   ten minutes of browser time a day — a share page settles in two or three
+   seconds, so that is a hundred-odd imports a day, and the only person
+   importing is the one who asked.
+
+   Needs two secrets: CF_ACCOUNT_ID and CF_BROWSER_TOKEN, a token with the
+   Browser Rendering: Edit permission. Without them this returns null and the
+   old behaviour stands, which is why the sheet explaining the manual ways is
+   still there and still correct. */
+async function renderPage(env, url) {
+  const acc = env && env.CF_ACCOUNT_ID, tok = env && env.CF_BROWSER_TOKEN;
+  if (!acc || !tok) return null;
+  try {
+    const res = await fetch('https://api.cloudflare.com/client/v4/accounts/' + acc + '/browser-rendering/content', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok },
+      body: JSON.stringify({
+        url,
+        gotoOptions: { waitUntil: 'networkidle0', timeout: 20000 },
+        /* Pictures and fonts are most of the bytes and none of the meaning,
+           and browser time is the thing being spent. */
+        rejectResourceTypes: ['image', 'media', 'font']
+      })
+    });
+    if (!res.ok) return null;
+    const d = await res.json().catch(() => null);
+    return d && d.success && typeof d.result === 'string' ? d.result : null;
+  } catch (e) { return null; }
+}
+async function hevyLink(body, env) {
   const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
   if (!m) return bad('Це не посилання Hevy на програму чи папку');
+  const target = 'https://hevy.com/' + m[1] + '/' + m[2];
+  /* 1. the plain HTML: free, instant, and right the day Hevy renders on the server */
+  let found = [];
   try {
-    const res = await fetch('https://hevy.com/' + m[1] + '/' + m[2], { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' } });
-    if (!res.ok) return bad('Hevy не віддав цю сторінку', 502);
-    const html = await res.text();
-    const nd = html.match(/<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-    let data = null;
-    if (nd) { try { data = JSON.parse(nd[1]); } catch (e) { data = null; } }
-    /* Collect anything shaped like a routine: a title and a list of exercises. */
-    const found = [];
-    const walk = (o, d) => {
-      if (!o || typeof o !== 'object' || d > 12) return;
-      if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
-      if (Array.isArray(o.exercises) && o.exercises.length && o.exercises.every(e => e && typeof e.title === 'string'))
-        found.push({ title: o.title || o.name || '', folder_id: null, index: found.length,
-          exercises: o.exercises.map(e => ({ title: e.title, rest_seconds: e.rest_seconds, notes: e.notes,
-            sets: (e.sets || []).map(x => ({ type: x.type || x.indicator, reps: x.reps, rep_range: x.rep_range || null })) })) });
-      Object.keys(o).forEach(k => walk(o[k], d + 1));
-    };
-    walk(data, 0);
-    if (!found.length) return json({ unreadable: true });
-    return json({ folders: [], routines: found });
-  } catch (e) { return bad('Не вдалося відкрити посилання', 502); }
+    const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' } });
+    if (res.ok) found = hevyRoutinesIn(await res.text());
+  } catch (e) {}
+  if (found.length) return json({ folders: [], routines: found });
+  /* 2. the same page in a real browser */
+  const rendered = await renderPage(env, target);
+  if (rendered) {
+    found = hevyRoutinesIn(rendered);
+    if (found.length) return json({ folders: [], routines: found, rendered: true });
+    /* 3. and if its data has moved somewhere this cannot see, the words on
+       the page — which is what the person would have copied by hand. */
+    const text = htmlText(rendered);
+    if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true });
+  }
+  return json({ unreadable: true });
 }
 
 async function api(req, env, url) {
@@ -434,7 +514,7 @@ async function api(req, env, url) {
 
   /* Program import from Hevy: no account needed, nothing stored. */
   if (p === 'import/hevy' && method === 'POST') return hevyImport(body);
-  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body);
+  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body, env);
 
   /* --- everything below needs a session --- */
   const me = await currentUser(req, env);

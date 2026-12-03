@@ -94,13 +94,14 @@ async function piLink(u){
   if(p&&p.length)return piGot(p);
   piLinkHelp(u);
 }
-/* Hevy draws a shared routine in the browser from its own private API, so a
-   server cannot read it from the link. What the browser shows can be copied
-   as text, though, and the reader handles that page exactly — or the
-   official API key brings every folder in one go. */
+/* The last resort, and it should now be rare. The Worker opens the link in a
+   real browser on Cloudflare's edge and reads either the routine's own JSON
+   or the words on the rendered page; this sheet is what is left when both
+   come back empty, or when the rendering credentials are not configured on
+   the Worker (SETUP.md). Everything it offers still works. */
 function piLinkHelp(u){
   sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
-    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr('Hevy показує вміст лише в браузері. Два способи, що працюють:'))+'</p>'+
+    '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr('Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Способи, що працюють:'))+'</p>'+
     '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
       '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
       '<button class="btn sm" onclick="window.open(\''+esc(u).replace(/'/g,'%27')+'\',\'_blank\')">'+esc(tr('Відкрити посилання'))+'</button></div></div>'+

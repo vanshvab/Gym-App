@@ -1560,7 +1560,7 @@ Object.assign(DICT,{
   "Історія з інших застосунків": "History from other apps",
   "Що звідки перенесено": "What came from where",
   "Посилання напряму не читається": "The link can't be read directly",
-  "Hevy показує вміст лише в браузері. Два способи, що працюють:": "Hevy only shows the content in a browser. Ways that work:",
+  "Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Способи, що працюють:": "The page was opened in a real browser, but the exercises in it could not be picked apart. Ways that work:",
   "Скопіюй текст сторінки": "Copy the page text",
   "Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.": "Open the link, wait for the exercises, select all and copy. Then tap “Paste” here.",
   "Відкрити посилання": "Open link",
