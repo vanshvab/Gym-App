@@ -111,8 +111,24 @@ function ptLooksHeader(line){
 
 /* Text in, program out. Structure only — no catalogue. An item whose sets
    could not be read keeps sets:null; the import shows it and asks. */
+/* A line that carries a web address is never an exercise. Hevy's own Share
+   button puts "check out my routine folder on Hevy. https://hevy.com/folder/…"
+   on the clipboard, and pasted here that whole sentence became an exercise
+   called exactly that, with somebody else's sets stuck to it. The address
+   comes out and, if what is left is prose rather than a name, the line goes
+   with it: six or more words and not a digit in sight is a sentence, and an
+   exercise is called "Incline Dumbbell Press", not that. */
+const PT_URL=/https?:\/\/\S+|\bwww\.\S+/gi;
+function ptNoUrl(l){
+  if(!PT_URL.test(l))return l;
+  PT_URL.lastIndex=0;
+  const s=l.replace(PT_URL,' ').replace(/\s+/g,' ').trim();
+  const words=s.split(/\s+/).filter(w=>/[a-zа-яіїєґ]/i.test(w));
+  return (words.length>=5&&!/\d/.test(s))?'':s;
+}
 function parseProgramText(text){
   const raw=String(text==null?'':text).split(/\r?\n/).map(ptNorm).filter(l=>l&&!PT_NOISE_IN.test(l))
+    .map(ptNoUrl).filter(Boolean)
     .map(ptClean).filter(Boolean).filter(l=>!PT_NOISE.test(l)&&!PT_NOISE_IN.test(l));
   const out={name:'',days:[]};
   let day=null, last=null;

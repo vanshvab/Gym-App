@@ -44,10 +44,22 @@ async function piPasteOrRead(){
   el.focus();
 }
 const PI_KEY=/^[A-Za-z0-9]{8}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{12}$/;
+/* The address inside a short message, which is what Hevy's Share button
+   actually puts on the clipboard: "check out my routine folder on Hevy."
+   and then the link. Only for a SHORT paste — a copied routine page carries
+   the address too, at the end of thousands of characters, and that one is
+   meant to be read as text. */
+const PI_URL=/https?:\/\/[^\s<>"']+/i;
+function piUrlIn(v){
+  if(String(v).length>400)return'';
+  const m=String(v||'').match(PI_URL);
+  return m?m[0].replace(/[.,;)\]]+$/,''):'';
+}
 function piWhat(v){
   v=String(v||'').trim(); if(!v)return'';
   if(/^https?:\/\/\S+$/i.test(v))return'link';
   if(PI_KEY.test(v))return'key';
+  if(piUrlIn(v))return'link';
   return'text';
 }
 function piSense(v){
@@ -61,7 +73,7 @@ function piSense(v){
 function piPaste(){
   const v=(($('#pi_in')||{}).value||'').trim(), k=piWhat(v);
   if(!k){toast('Додай посилання чи текст');return}
-  if(k==='link')return piLink(v);
+  if(k==='link')return piLink(piUrlIn(v)||v);
   if(k==='key')return piHevy(v);
   piGot([parseProgramText(v)]);
 }

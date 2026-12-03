@@ -64,6 +64,31 @@ CREATE TABLE IF NOT EXISTS likes (
   PRIMARY KEY (workout_id, user_id)
 );
 
+-- A word under someone's workout. The Worker creates this and the photo
+-- table on first use too (feedTables in worker/index.js), so a database made
+-- before they existed does not need a migration run by hand.
+CREATE TABLE IF NOT EXISTS comments (
+  id         TEXT PRIMARY KEY,
+  workout_id TEXT NOT NULL,
+  user_id    TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_comments_w ON comments(workout_id, created_at);
+
+-- One picture per workout, the shrunk JPEG as a data URL. In D1 rather than
+-- object storage because a feed of a few friends is a few megabytes a year
+-- and object storage is one more thing to set up, one more thing to pay for
+-- and one more place for a file to be left behind when a workout is deleted.
+-- It is read by its own request, never in the feed query: the list must stay
+-- light when nobody scrolls far enough to see the pictures.
+CREATE TABLE IF NOT EXISTS workout_photos (
+  workout_id TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  data       TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS messages (
   id         TEXT PRIMARY KEY,
   from_id    TEXT NOT NULL,

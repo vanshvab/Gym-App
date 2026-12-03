@@ -296,6 +296,23 @@ async function stateTables(env) {
   ]);
   stateReady = true;
 }
+/* The feed's two newer tables, created on first use for the same reason as
+   the state tables: the database was made before they existed and nobody
+   should have to run a migration by hand to get a comment. */
+let feedReady = false;
+async function feedTables(env) {
+  if (feedReady) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS comments (
+      id TEXT PRIMARY KEY, workout_id TEXT NOT NULL, user_id TEXT NOT NULL,
+      body TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_comments_w ON comments(workout_id, created_at)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS workout_photos (
+      workout_id TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+      data TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+  ]);
+  feedReady = true;
+}
 async function readState(env, userId) {
   const meta = await env.DB.prepare('SELECT * FROM user_state WHERE user_id = ?1').bind(userId).first();
   if (!meta) return { rev: 0 };

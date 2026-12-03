@@ -1,0 +1,63 @@
+/* OVERHUMAN — reading a program out of plain text
+   What a person pastes is rarely a program: it is a page they copied, a
+   message a coach sent, or whatever the Share button put on the clipboard.
+   The reader has to find the exercises in that and ignore the rest, and the
+   failure that matters is not missing an exercise — it is INVENTING one,
+   because an invented exercise lands in the plan and the engine then counts
+   sets against a muscle for a movement nobody did.
+
+   WHAT THIS CHECKS
+     - Hevy's own share text, which is a sentence and a link, produces no
+       program at all rather than an exercise called "check out my routine
+       folder on Hevy. https://hevy.com/folder/1878922";
+     - a web address anywhere in a line never survives into an exercise name;
+     - prose is not an exercise, and a real exercise with a real address
+       after it still is;
+     - an ordinary program still reads the same.
+*/
+const fs=require('fs'),path=require('path');
+const ROOT=path.join(__dirname,'..','public','js');
+const src=fs.readFileSync(path.join(ROOT,'domain','program-text.js'),'utf8');
+const P=new Function('fold','return (function(){'+src+';return{parseProgramText,ptNoUrl}})()')
+  (s=>String(s).toLowerCase());
+
+let pass=0,fail=0;
+function t(name,fn){try{fn();pass++;console.log('PASS '+name)}
+  catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
+function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+function ok(c,m){if(!c)throw new Error(m||'expected true')}
+const names=p=>p.days.map(d=>d.items.map(i=>i.name));
+
+t("Hevy's share text is not a program",function(){
+  const p=P.parseProgramText('check out my routine folder on Hevy. https://hevy.com/folder/1878922');
+  eq(p.days.length,0,'a sentence and a link became a program');
+});
+t('a link on its own line is not an exercise',function(){
+  const p=P.parseProgramText('Day 1\nhttps://hevy.com/routine/abc123\nBench Press 3 x 8-12');
+  eq(names(p),[['Bench Press']]);
+});
+t('an address after a real exercise leaves the name alone',function(){
+  const p=P.parseProgramText('Day 1\nBench Press 3 x 8-12 https://hevy.com/e/1\n');
+  eq(names(p),[['Bench Press']],'the address stuck to the name');
+});
+t('prose with an address disappears, a short name with one does not',function(){
+  eq(P.ptNoUrl('check out my routine folder on Hevy. https://hevy.com/folder/1'),'',
+     'a sentence with a link survived');
+  eq(P.ptNoUrl('Bench Press https://x.com/1'),'Bench Press','a name with a link was thrown away');
+  eq(P.ptNoUrl('Bench Press'),'Bench Press','a line with no link was touched at all');
+});
+t('an ordinary program still reads the same',function(){
+  const p=P.parseProgramText(
+    'Upper A\nIncline Dumbbell Press 3 x 8-12\nLat Pulldown 4 x 10-15\n\nLower A\nSquat 4 x 5-8\nLeg Curl 3 x 10-15');
+  eq(p.days.length,2);
+  eq(names(p),[['Incline Dumbbell Press','Lat Pulldown'],['Squat','Leg Curl']]);
+  eq(p.days[0].items[0].sets,3); eq(p.days[0].items[0].repLow,8); eq(p.days[0].items[0].repHigh,12);
+});
+t('a note under an exercise is still a note, not an exercise',function(){
+  const p=P.parseProgramText('Day 1\nBench Press 3 x 8-12\nStop two reps shy, control the eccentric.\nRow 3 x 10');
+  eq(names(p),[['Bench Press','Row']]);
+  ok(/two reps shy/.test(p.days[0].items[0].note||''),'the sentence did not become the note');
+});
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
