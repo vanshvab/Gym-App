@@ -99,9 +99,13 @@ function viewHow(first){
     '<p class="muted sm" style="margin:8px 0 0">Що б ти не обрав, далі однаково: записуєш сети, після тренування відповідаєш, як відновився, — і наступний тиждень підлаштовується.</p>'+
     '<div style="margin-top:16px"></div>'+planDraftCard()+
     '<div class="stack">'+
-    opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги, спеціалізація на одній зоні. Обрав — і тренуєшся сьогодні.',"go('lib')")+
+    opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — і програми з фокусом на одній зоні: руки, спина, шия і трапеції та інші. Обрав — і тренуєшся сьогодні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder('custom')")+
-    opt('Блок за системою RP','Для тих, хто знає метод Renaissance Periodization: сам задаєш довжину блоку й запас до відмови по тижнях.',"openBuilder('rp')")+
+    /* A mesocycle is a way of running a program, not a fourth kind of plan,
+       so this asks which program first (viewLib in its `rp` face) and only
+       then shows the knobs. It used to open an empty builder: every exercise
+       by hand, as if a block could not be made of a ready program. */
+    opt('Блок за системою RP','Для тих, хто знає метод Renaissance Periodization: береш готову програму або свій план, а довжину блоку й запас до відмови по тижнях задаєш сам.',"go('lib',{rp:1})")+
     '</div>'+
     /* The way past. The first two steps each had one — "продовжити без
        акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
@@ -120,10 +124,28 @@ function obSkipPlan(){
 /* ---------- library ----------
    The number of days is the lifter's, not the program's. Any program can be
    laid out over two to six days; the ones written for the chosen number are
-   listed first and shown exactly as written. */
+   listed first and shown exactly as written.
+
+   Two lists. The first is the programs that grow the whole body evenly. The
+   second is the same thing with one zone put first — and each zone is its own
+   line, because that is what a lifter looks for: "is there a program for
+   arms". They used to sit behind one card called "specialization", seven
+   chips deep, so from here the library looked as if it had none.
+
+   Lines and not chips: on this screen the chips at the top are already the
+   day count, a filter. A second row of chips under the cards reads as a
+   second filter, not as seven programs. A line with a chevron is what a
+   program looks like everywhere else in the app, and it leaves room to say
+   what the focus does — how often the zone is trained — in the lifter's own
+   number of days.
+
+   The same screen has a second face (`rp`), reached from "Блок за системою
+   RP": there the pick does not open the program, it becomes the days of a
+   new mesocycle in the builder, with the RP controls over them. */
 let LIBDAYS=0;
 function libDays(n){LIBDAYS=LIBDAYS===n?0:n;render()}
 function progPer(P){return LIBDAYS||P.per}
+const libRP=()=>{const c=NAV.length?NAV[NAV.length-1]:null;return!!(c&&c.screen==='lib'&&c.params&&c.params.rp)};
 /* Sessions a week, over the muscles the library is written around. "Кожна"
    would be a lie about a rebuild that stopped training a muscle altogether,
    so a plan that dropped one says "решта груп" and the note below names them. */
@@ -133,16 +155,36 @@ function freqLabel(r){
   const lo=Math.min.apply(null,f),hi=Math.max.apply(null,f);
   return(r.dropped&&r.dropped.length?'решта груп ':'кожна група ')+(lo===hi?lo:lo+'–'+hi)+'× на тиждень';
 }
-function viewLib(){
-  const n=LIBDAYS, list=PROGRAMS.slice().sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
+/* How often the focus itself is trained, muscle by muscle. Counted from the
+   plan in front of the lifter, not quoted from the method: on two days a
+   week the answer is "twice", and the line says so. */
+function focusFreq(k,days){
+  const fq=programFrequency(days), mus=FOCUS[k].mus;
+  return{text:mus.map(m=>mn(m)+' '+(fq[m]||0)+'×').join(' · ')+' на тиждень',
+    lo:Math.min.apply(null,mus.map(m=>fq[m]||0))};
+}
+/* Which written week a focus stands on for this number of days. */
+function focusBaseLine(r){
+  return r.same?'Основа: '+progById(focusBase(r.n)).n.split(' · ')[0]+'.'
+    :'Окремо на '+dayWord(r.n)+' не написано — перебудовано: було '+dayWord(r.from)+'.';
+}
+function viewLib(p){
+  const rp=!!(p&&p.rp), n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
+  const list=PROGRAMS.filter(x=>!x.spec).sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">'+(rp?'Новий мезоцикл':'Готові програми')+'</h2>'+
+    (rp?'<p class="muted sm" style="margin:8px 0 12px">Мезоцикл — не окремий вид плану, а спосіб вести програму: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці. '+
+      'Обери, яку програму так вести. Тижні росту й RIR задаси на наступному кроці.</p>':'')+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
-    '<p class="tiny muted" style="margin:0 2px 16px">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>';
-  h+='<div class="stack">'+list.map(p=>{
-    const per=progPer(p), r=programPlan(p.id,p.spec?PFOCUS:null,per), own=r.same;
-    return'<button class="card" style="width:100%;text-align:left" onclick="go(\'prog\',{id:\''+p.id+'\'})"><div class="spread"><div class="grow">'+
+    '<p class="tiny muted" style="margin:0 2px 0">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>'+
+    /* The focus programs start below the first screenful. This line is what
+       says, before any scrolling, that they exist and which zones they are. */
+    '<button class="tiny muted" style="display:block;text-align:left;margin:12px 2px 0;padding:0" onclick="libToFocus()">'+
+    '<span style="text-decoration:underline;color:var(--fg)">Програми з фокусом — нижче</span>: '+Object.keys(FOCUS).map(k=>FOCUS[k].n).join(' · ')+'</button>';
+  h+='<div class="sectitle">Усе тіло рівномірно</div><div class="stack">'+list.map(p=>{
+    const per=progPer(p), r=programPlan(p.id,null,per), own=r.same;
+    return'<button class="card" style="width:100%;text-align:left" onclick="libPick(\''+p.id+'\')"><div class="spread"><div class="grow">'+
     '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
     '<div class="row wrap tiny" style="margin-top:10px">'+
     (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
@@ -150,20 +192,71 @@ function viewLib(){
     '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
     (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div></div>'+
     '<span class="dim">›</span></div></button>'}).join('')+'</div>';
+
+  /* The focus programs, on the lifter's number of days. */
+  const fper=progPer(S), any=programPlan(S.id,null,fper);
+  h+='<div class="sectitle" id="libfocus" style="scroll-margin-top:96px">З фокусом на одній зоні · '+dayWord(any.n)+'</div>'+
+    '<p class="tiny muted" style="margin:0 2px 10px">'+S.who+' '+focusBaseLine(any)+'</p>'+
+    '<div class="card" style="padding:4px 18px">'+Object.keys(FOCUS).map(k=>{
+      const f=focusFreq(k,programPlan(S.id,k,fper).days);
+      return'<button class="lrow" style="width:100%;text-align:left" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+
+        '<span class="grow"><b>'+FOCUS[k].n+'</b>'+
+        '<span class="tiny'+(f.lo<3?'':' muted')+'" style="display:block;margin-top:3px'+(f.lo<3?';color:var(--warn)':'')+'">'+f.text+'</span></span>'+
+        '<span class="dim">›</span></button>'}).join('')+'</div>';
+
+  if(rp){
+    /* A block is most often made of the plan the lifter is already on. */
+    const mine=ST.mesos.slice(-3).reverse();
+    if(mine.length)h+='<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
+      '<button class="lrow" style="width:100%;text-align:left" onclick="mesoFromPlan(\''+m.id+'\')">'+
+      '<span class="grow"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b><span class="tiny muted" style="display:block;margin-top:3px">'+
+      dayWord(m.days.length)+' · вправ: '+sum(m.days.map(d=>d.slots.length))+'</span></span><span class="dim">›</span></button>').join('')+'</div>';
+    /* From nothing: still here, and plainly the exception. */
+    h+='<div class="sectitle">Без програми</div>'+
+      '<button class="btn block ghost" onclick="openBuilder(\'rp\');window.scrollTo(0,0)">Зібрати з нуля</button>'+
+      '<p class="tiny muted" style="margin:8px 2px 0">Порожній план: дні, вправи й сети додаєш сам.</p>';
+  }
   return h;
+}
+/* A line of the library was pressed. In the ordinary face that opens the
+   program; in the `rp` face the program becomes the days of a new block. */
+function libPick(id,focus){
+  if(focus)PFOCUS=focus;
+  /* Where the library was scrolled to, so that "back" returns to the line that
+     was pressed and not to the top of a two-screen list. */
+  const cur=NAV[NAV.length-1]; if(cur&&cur.screen==='lib')cur.params.y=window.scrollY;
+  if(libRP())mesoFrom(id);else{go('prog',{id:id});window.scrollTo(0,0)}
+}
+function libToFocus(){const e=$('#libfocus');if(e)e.scrollIntoView()}
+/* Back from a program to the library, at the place it was left. */
+function libBack(){
+  back();
+  const cur=NAV[NAV.length-1];
+  if(cur&&cur.screen==='lib'&&cur.params.y)window.scrollTo(0,cur.params.y);
 }
 let PFOCUS='necktraps';
 function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
   const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
   const days=plan.days, fc=rampForecast(days), fq=programFrequency(days);
-  let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">'+P.n.split(' · ')[0]+' · '+dayWord(plan.n)+'</h2>'+
+  let h='<button class="btn sm ghost" onclick="libBack()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
     '<p class="muted sm">'+P.who+'</p>';
-  h+='<div class="sectitle" style="margin-top:16px">Днів на тиждень</div>'+dayPills(plan.n,P.per,'progDays')+rebuildNote(plan);
+  /* A focus is written three times over — for three, four and six days — so
+     no single number is "as written" and the pills carry no such mark; the
+     line under them says which week this one stands on. */
+  h+='<div class="sectitle" style="margin-top:16px">Днів на тиждень</div>'+dayPills(plan.n,P.spec?0:P.per,'progDays')+
+    (P.spec&&plan.same?'<p class="tiny muted" style="margin:10px 2px 0">'+focusBaseLine(plan)+' На 3, 4 і 6 днів фокус написано окремо; на 2 і 5 — перебудовано.</p>':'')+
+    rebuildNote(plan);
   if(P.spec){
+    const ff=focusFreq(focus,days);
     h+='<div class="sectitle" style="margin-top:16px">Що ростимо</div><div class="row wrap">'+
-      Object.keys(FOCUS).map(k=>'<button class="pill '+(PFOCUS===k?'acc':'')+'" onclick="PFOCUS=\''+k+'\';render()">'+FOCUS[k].n+'</button>').join('')+'</div>';
+      Object.keys(FOCUS).map(k=>'<button class="pill '+(PFOCUS===k?'acc':'')+'" aria-pressed="'+(PFOCUS===k)+'" onclick="PFOCUS=\''+k+'\';render()">'+FOCUS[k].n+'</button>').join('')+'</div>'+
+      '<p class="tiny muted" style="margin:10px 2px 0">'+ff.text+'.</p>';
+    /* The method is three visits a week or more. Two days cannot give that,
+       and the screen says so instead of keeping the name and losing the thing. */
+    if(ff.lo<3)h+='<p class="tiny" style="margin:6px 2px 0;color:var(--warn)">Спеціалізація — це 3–4 тренування зони на тиждень, а тут виходить менше. '+
+      'Зона отримує більше обʼєму, ніж решта, але спеціалізацією це вже не є.</p>';
     if(focus==='necktraps')h+='<p class="tiny muted" style="margin:10px 0 0">Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. '+
       'Обʼєм на старті малий: нетренована шия дуже болить.</p>';
   }
@@ -187,7 +280,9 @@ function viewProgram(p){
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 
   h+='<button class="btn block primary" style="margin-top:16px" onclick="startProgram(\''+P.id+'\')">Почати програму</button>'+
-     '<button class="btn block ghost" style="margin-top:8px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>';
+     '<button class="btn block ghost" style="margin-top:8px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>'+
+     '<button class="btn block ghost" style="margin-top:8px" onclick="mesoFrom(\''+P.id+'\')">Задати тижні й RIR самому</button>'+
+     '<p class="tiny muted center" style="margin:8px 2px 0">Останнє — мезоцикл за RP на цій програмі.</p>';
   return h;
 }
 function progDays(n){LIBDAYS=n;render()}
@@ -196,7 +291,22 @@ function startProgram(id){
   activateMeso(m);onboard().done=true;save();
   VW=null;NAV=[];TAB='train';toast('Програму розпочато');render();window.scrollTo(0,0);
 }
-function editProgram(id){
-  const P=progById(id), f=P.spec?PFOCUS:null;
-  openBuilder('custom',{name:P.n.split(' · ')[0]+(f?' · '+FOCUS[f].n:''),days:programDays(id,f,progPer(P)),kind:'library',tpl:id,focus:f});
+/* What the builder is handed when it starts from the library. `lib` marks the
+   days as the library's own, so that a new number of days is answered by the
+   library again (mbDays) for as long as the lifter has not changed them. */
+function progSeed(id,kind){
+  const P=progById(id), f=P.spec?PFOCUS:null, name=programName(id,f);
+  return{name:name,src:name,days:programDays(id,f,progPer(P)),kind:kind,tpl:id,focus:f,lib:true};
+}
+function editProgram(id){openBuilder('custom',progSeed(id,'library'));window.scrollTo(0,0)}
+/* A mesocycle on a ready program: its days, and the RP controls over them. */
+function mesoFrom(id){
+  if(!progById(id))return;
+  openBuilder('rp',progSeed(id,'rp'));window.scrollTo(0,0);
+}
+/* The same on a plan the lifter already has: its days at week-1 sets. */
+function mesoFromPlan(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  openBuilder('rp',{name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:'rp',tpl:m.tpl,focus:m.focus});
+  window.scrollTo(0,0);
 }

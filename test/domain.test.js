@@ -1445,5 +1445,179 @@ t('the nutrition files keep the layering rule, and the model reads neither the s
   ['diet.js','nutrition.js'].forEach(f=>ok(!/fetch\(|XMLHttpRequest|navigator\.|import\s/.test(code(f)),f+' reaches for the network'));
 });
 
+/* ============================================================
+   A focus on more than one base, and a mesocycle on any program
+   A focus is a method — the chosen zone three times a week or more and first
+   in the session, the rest at maintenance — not a property of one split. And
+   a mesocycle is a way of running a program, so it has to be able to start
+   from every one of them and stay whole when the number of days changes.
+   ============================================================ */
+const BASES=['fb3','ul4','ppl6'], BALANCED=['fb3','ul4','ppl6','bro5'];
+const everyPlan=()=>BALANCED.map(p=>[p,null]).concat(Object.keys(A.FOCUS).map(f=>['uls',f]));
+t('a focus rides on whole-body, upper/lower and push/pull/legs — and on nothing else',()=>{
+  is(A.focusBases().slice().sort(),BASES.slice().sort(),'the bases a focus is written on');
+  ok(Object.keys(A.FOCUS).length>=7,'seven focuses');
+  Object.keys(A.FOCUS).forEach(f=>is(Object.keys(A.FOCUS[f].on).sort(),BASES.slice().sort(),f+' is written on every base'));
+  /* the body-part split has no maintenance week to carry one: the focus is ignored, not half-applied */
+  Object.keys(A.FOCUS).forEach(f=>is(JSON.stringify(A.programDays('bro5',f)),JSON.stringify(A.programDays('bro5')),'bro5/'+f));
+  is(A.progSource('bro5','arms'),{base:'bro5',focus:null});
+  is(A.progSource('ppl6','arms'),{base:'ppl6',focus:'arms'});
+  is(A.progSource('ul4','no-such-focus'),{base:'ul4',focus:null},'an unknown focus is no focus');
+});
+t('every focus on every base: a valid week by the same arithmetic as the library',()=>{
+  BASES.forEach(base=>{
+    const P=A.progById(base);
+    Object.keys(A.FOCUS).forEach(focus=>{
+      const tag=base+'/'+focus, days=A.programDays(base,focus), F=A.FOCUS[focus].mus;
+      is(days.length,P.per,tag+' days');
+      is(days.map(d=>d.name),A.SPEC_BASE[base].map(d=>d[0]),tag+' day names are the base\'s');
+      const dir={},freq=A.programFrequency(days);
+      days.forEach(d=>{
+        ok(d.slots.length>=3,tag+' '+d.name+' has too few movements');
+        const per={};let tot=0;
+        d.slots.forEach(s=>{const e=A.exById(s.exId);ok(e&&A.CAT.indexOf(e)>=0,tag+' unknown movement');
+          ok(s.repLow>=5&&s.repHigh<=30&&s.repLow<s.repHigh,tag+' rep range');
+          ok(s.sets>=2&&s.sets<=A.SLOT_MAX,tag+' '+e.name+' '+s.sets+' sets');
+          dir[e.pri[0]]=(dir[e.pri[0]]||0)+s.sets;per[e.pri[0]]=(per[e.pri[0]]||0)+s.sets;tot+=s.sets});
+        ok(tot<=25,tag+' '+d.name+' '+tot+' sets in a session');
+        Object.keys(per).forEach(k=>ok(per[k]<=12,tag+' '+k+' '+per[k]+' sets in one session'));
+      });
+      Object.keys(dir).forEach(k=>{
+        const L=A.MUS[k],n=dir[k];
+        ok(n<=L.mav,tag+' '+k+' '+n+' above MAV '+L.mav);
+        /* the rest of the body: held, not grown and not dropped */
+        if(F.indexOf(k)<0){
+          ok(n>=L.mv,tag+' '+k+' '+n+' below maintenance '+L.mv);
+          if(!L.opt)ok(n<=L.mev,tag+' '+k+' '+n+' is growth volume, not maintenance');
+          return;
+        }
+        ok(n>=Math.max(L.mev,1),tag+' '+k+' '+n+' below MEV '+L.mev);
+      });
+      F.forEach(k=>{ok(dir[k]>0,tag+' focus '+k+' untrained');ok(freq[k]>=3,tag+' focus '+k+' only '+freq[k]+'x a week')});
+      /* nothing the body needs is left out because a zone was put first */
+      ['chest','back','quads','hams','sdelt','biceps','triceps','calves'].forEach(k=>
+        ok(freq[k]>=2,tag+' '+k+' trained '+(freq[k]||0)+'x a week'));
+      /* priority first — and neck last, wherever it is */
+      days.forEach(d=>{
+        const mus=d.slots.map(s=>A.exById(s.exId).pri[0]), neck=mus.indexOf('neck');
+        if(neck>=0)is(neck,mus.length-1,tag+' '+d.name+' neck is not last');
+        const own=mus.map((k,i)=>F.indexOf(k)>=0&&k!=='neck'?i:-1).filter(i=>i>=0);
+        if(own.length)ok(own[0]===0||own[own.length-1]===mus.length-1-(neck>=0?1:0),tag+' '+d.name+' focus work sits in the middle of the day');
+      });
+      const m=A.programMeso(base,focus);
+      ok(m.weeks>=4&&m.weeks<=6&&m.rirs.length===m.weeks&&m.rirs[0]===3&&m.rirs[m.weeks-1]===0,tag+' block');
+      ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks&&s.dl>=1)),tag+' slots');
+      is([m.tpl,m.focus],[base,focus],tag+' the plan remembers what it was made from');
+    });
+  });
+});
+t('the same focus costs the rest of the body the same on every base',()=>{
+  const rest=(base,focus)=>{const d=direct(A.programDays(base,focus)),o={};
+    Object.keys(d).forEach(k=>{if(A.FOCUS[focus].mus.indexOf(k)<0)o[k]=d[k]});return o};
+  Object.keys(A.FOCUS).forEach(f=>{
+    const ul=rest('ul4',f), fb=rest('fb3',f), ppl=rest('ppl6',f);
+    is(sorted(fb),sorted(ul),f+' maintenance on three days');
+    /* on six days the back gets two sets more — a pull day of two back movements (programs.js) */
+    const want=Object.assign({},ul);if('back' in want)want.back+=2;
+    is(sorted(ppl),sorted(want),f+' maintenance on six days');
+  });
+});
+t('the focus program stands on the week written for the number of days',()=>{
+  Object.keys(A.FOCUS).forEach(f=>{
+    [[3,'fb3'],[4,'ul4'],[6,'ppl6']].forEach(([n,base])=>{
+      const r=A.programPlan('uls',f,n), tag='uls/'+f+' on '+n;
+      is([r.n,r.same],[n,true],tag+' is shown as written');
+      is(JSON.stringify(r.days),JSON.stringify(A.programDays(base,f)),tag+' is the '+base+' week');
+      is(JSON.stringify(A.programDays('uls',f,n)),JSON.stringify(r.days),tag+' programDays agrees');
+    });
+    /* no table for two or five: rebuilt, and it says from what */
+    [[2,3],[5,4]].forEach(([n,from])=>{
+      const r=A.programPlan('uls',f,n), tag='uls/'+f+' on '+n;
+      is([r.n,r.same,r.from],[n,false,from],tag);
+      ceilings(r,tag);
+      const before=direct(A.programDays('uls',f,from));
+      const lost=Object.keys(before).filter(k=>(r.after[k]||0)<before[k]).sort();
+      is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
+    });
+    /* five days still give the method its three visits */
+    const fq=A.programFrequency(A.programDays('uls',f,5));
+    A.FOCUS[f].mus.forEach(k=>ok(fq[k]>=3,'uls/'+f+' on 5: '+k+' '+fq[k]+'x a week'));
+    is(A.programDays('uls',f).length,4,'with no number asked it is the upper/lower week');
+  });
+  is(A.programName('uls','arms'),'Фокус · Руки');
+  is(A.programName('ul4'),'Верх / низ');
+  is(A.programName('ppl6','chest'),'Штовхай / тягни / ноги · Груди');
+  is(A.programMeso('uls','arms',6).days.length,6);
+  is(A.programMeso('uls','arms',6).name,'Фокус · Руки');
+});
+t('a mesocycle starts from any program, with its own weeks and RIR',()=>{
+  everyPlan().forEach(([pid,f])=>{
+    const tag=pid+(f?'/'+f:''), days=A.programDays(pid,f);
+    const m=A.newMeso({name:'RP '+tag,days,weeks:5,startRIR:2,endRIR:1,kind:'rp',tpl:pid,focus:f});
+    is([m.kind,m.tpl,m.focus,m.weeks],['rp',pid,f,5],tag);
+    is(m.rirs,A.rirSchedule(5,2,1),tag+' RIR by week');
+    is(m.days.length,days.length,tag+' no day lost');
+    ok(m.days.every(d=>d.slots.length&&d.slots.every(s=>A.exById(s.exId)&&s.ws.length===5&&s.ws.every(n=>n>=1)&&s.dl>=1)),tag+' slots');
+    /* week 1 of the block is the program's own week 1 */
+    is(sorted(A.plannedDirect(m,1)),sorted(direct(days)),tag+' week-1 volume');
+  });
+});
+t('a program-derived mesocycle survives a change of days — by the library, then by hand',()=>{
+  everyPlan().forEach(([pid,f])=>{
+    const src=A.programDays(pid,f), before=direct(src), had={};
+    src.forEach(d=>d.slots.forEach(s=>had[s.exId]=1));
+    [2,3,4,5,6].forEach(n=>{
+      const tag=pid+(f?'/'+f:'')+'->'+n;
+      /* untouched, the builder asks the library */
+      const r=A.programPlan(pid,f,n);
+      is(r.n,n,tag+' days');
+      ok(r.days.every(d=>d.name&&d.slots.length),tag+' every day is named and holds work');
+      ceilings(r,tag);
+      const now=direct(r.days);
+      const from=r.same?now:direct(A.programPlan(pid,f,r.from).days);
+      const lost=Object.keys(from).filter(k=>(now[k]||0)<from[k]).sort();
+      is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
+      Object.keys(now).forEach(k=>ok(now[k]<=from[k],tag+' '+k+' gained sets from nowhere'));
+      if(!f)r.days.forEach(d=>d.slots.forEach(s=>ok(had[s.exId],tag+' introduced '+A.exName(s.exId))));
+      /* and the block made of it is a whole block */
+      const m=A.newMeso({name:tag,days:r.days,weeks:6,startRIR:3,endRIR:0,kind:'rp',tpl:pid,focus:f});
+      is(m.days.length,n,tag+' block days');
+      is(m.rirs,A.rirSchedule(6,3,0),tag+' RIR');
+      is(sorted(A.plannedDirect(m,1)),sorted(now),tag+' block week 1');
+      ok(m.days.every(d=>d.slots.every(s=>s.ws.length===6&&s.dl>=1)),tag+' slots');
+      /* asked twice, the library answers the same: 4 -> 6 -> 4 is not a copy of a copy */
+      is(JSON.stringify(A.programPlan(pid,f,n).days),JSON.stringify(r.days),tag+' is repeatable');
+    });
+    /* touched: one set changed by hand, and from then on the plan is rebuilt as it stands */
+    const mine=A.copyDays(src);mine[0].slots[0].sets+=1;
+    const key=A.exById(mine[0].slots[0].exId).pri[0], mineDir=direct(mine);
+    [2,3,4,5,6].filter(n=>n!==src.length).forEach(n=>{
+      const tag=pid+(f?'/'+f:'')+' edited->'+n, r=A.rebuildDays(mine,n);
+      is(r.n,n,tag);ceilings(r,tag);
+      const now=direct(r.days), lost=Object.keys(mineDir).filter(k=>(now[k]||0)<mineDir[k]).sort();
+      is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
+      if(!r.trimmed.length)is(now[key],mineDir[key],tag+' the set added by hand is still there');
+      r.days.forEach(d=>d.slots.forEach(s=>ok(had[s.exId],tag+' introduced '+A.exName(s.exId))));
+      const m=A.newMeso({name:tag,days:r.days,weeks:4,startRIR:3,endRIR:1,kind:'rp'});
+      is([m.days.length,m.rirs.length],[n,4],tag+' block');
+    });
+    /* back to the number it was written for: exactly the written week */
+    is(JSON.stringify(A.programPlan(pid,f,src.length).days),JSON.stringify(src),pid+(f?'/'+f:'')+' returns to itself');
+  });
+});
+t('a plan already running gives its week-1 days to a new block',()=>{
+  const {api:B}=boot();
+  const m=B.programMeso('uls','arms');
+  const want=direct(B.programDays('uls','arms'));
+  /* the block has climbed: sets were added in later weeks */
+  m.days.forEach(d=>d.slots.forEach(s=>{for(let w=1;w<s.ws.length;w++)s.ws[w]=s.ws[0]+w}));
+  const days=B.weekOneDays(m);
+  is(sorted(direct(days)),sorted(want),'back to week-1 sets');
+  is(days.map(d=>d.name),m.days.map(d=>d.name));
+  const next=B.newMeso({name:'next',days,weeks:5,startRIR:3,endRIR:0,kind:'rp',tpl:m.tpl,focus:m.focus});
+  is(sorted(B.plannedDirect(next,1)),sorted(want),'the new block starts where the old one started');
+  is(JSON.stringify(B.repeatMeso(m).days.map(d=>d.slots.map(s=>s.ws[0]))),JSON.stringify(days.map(d=>d.slots.map(s=>s.sets))),'repeatMeso still restarts from the same days');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

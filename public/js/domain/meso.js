@@ -564,13 +564,17 @@ function mesoForecast(m){
   });
 }
 
-/* The same days again as a fresh block: back to week-1 sets, as RP restarts
-   near MEV after a deload. */
-function repeatMeso(m){
-  /* A movement added mid-block counts zero sets in the weeks before it came:
-     its first real count is where it starts next time. */
-  const days=m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.find(n=>n>0)||sl.ws[0],
+/* A running plan's days as a new block starts from them: back to week-1
+   sets, as RP restarts near MEV after a deload.
+   A movement added mid-block counts zero sets in the weeks before it came:
+   its first real count is where it starts next time. */
+function weekOneDays(m){
+  return m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws.find(n=>n>0)||sl.ws[0],
     repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest,ss:sl.ss}))}));
+}
+/* The same days again as a fresh block. */
+function repeatMeso(m){
+  const days=weekOneDays(m);
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   return newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,

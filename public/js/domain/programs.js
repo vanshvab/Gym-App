@@ -109,64 +109,196 @@ const P_BRO5=[
    MAV; everything else drops to maintenance (at or above MV) so recovery is
    spent where it is wanted.
 
-   The base is an upper/lower week at maintenance. A focus REPLACES the base
-   slots of its own muscles and adds the rest: `first` goes to the top of the
-   day, `last` to the bottom.
+   Nothing in that method names a split. It asks for two things of the week it
+   rides on: that the rest of the body can be held at maintenance, and that
+   the chosen muscles can be visited three times or more. Three of the
+   library's arrangements allow both, so a focus is written on each of them —
+   the base is a maintenance week of that arrangement (SPEC_BASE), with the
+   same weekly maintenance sets on all three:
+
+     fb3   three whole-body days: every day is a day for the focus
+     ul4   upper / lower twice: the focus on its own two days, lighter on the
+           other two
+     ppl6  push / pull / legs twice: the focus on its own two days and on one
+           or two of the others. The maintenance days are short on purpose —
+           the same maintenance sets as on four days, spread over six. The
+           back is the one difference: eight sets instead of six, a row and a
+           pulldown at two sets each, so that a pull day is still a session
+           and not one movement and a curl.
+
+   The body-part split (bro5) does NOT take a focus, and that is the training
+   logic, not the wiring. What defines that split is one zone per day, once a
+   week; a zone that is trained three or four times a week across those days
+   is no longer that split, and the method's other half — everything else at
+   maintenance — would leave each remaining day with one zone at four to six
+   sets. The result is a worse upper/lower. A lifter on five days who wants a
+   focus gets the upper/lower version laid out over five (rebuild.js).
+
+   A focus REPLACES the base slots of its own muscles and adds the rest:
+   `first` goes to the top of the day, `last` to the bottom. Each table is
+   written by hand for its base, day by day, and the test suite holds every
+   one of them to the same arithmetic as the ordinary programs.
+
+   Where the lighter visits sit is a judgement, not a rule from RP: on the
+   days that are not the muscle's own they go last, so they cost the day's
+   main lifts nothing. On three days there is one visit fewer than on four or
+   six, so week 1 starts a set or two lower there and the engine adds from it.
 
    Neck is the one exception to "priority first", and it is a judgement, not an
    RP rule: neck work is placed last, so the neck is never tired under a bar or
    during a heavy row. RP publishes no neck guidance at all; the dose here —
-   two sets, four exposures a week, eight sets in week 1 — sits just under the
-   nine a week of Conley et al. 1997 and starts low because the neck is
-   usually untrained and gets very sore.                                      */
+   two sets a visit, eight sets in week 1 on four and six days and six on
+   three — sits under the nine a week of Conley et al. 1997 and starts low
+   because the neck is usually untrained and gets very sore.                  */
 const P_BASE=[
   ['Верх A',['press',3,6,10],['row',3,6,10],['lateral',3,12,20],['bicep',3,10,15],['tricep',2,10,15]],
   ['Низ A',['squat',3,6,10],['hinge',2,6,10],['calf',2,10,15]],
   ['Верх B',['incline',3,8,12],['pull',3,8,12],['lateral',3,15,25],['bicep',3,10,15],['tricep',2,12,20]],
   ['Низ B',['squat',3,10,15],['legcurl',2,10,15],['calf',2,12,20]]
 ];
+const P_BASE_FB=[
+  ['Все тіло A',['squat',3,6,10],['press',3,6,10],['row',3,8,12],['lateral',2,12,20],['bicep',2,10,15],['calf',2,10,15]],
+  ['Все тіло B',['hinge',2,6,10],['incline',3,8,12],['pull',3,8,12],['lateral',2,15,25],['bicep',2,10,15],['tricep',2,10,15]],
+  ['Все тіло C',['squat',3,10,15],['legcurl',2,10,15],['lateral',2,12,20],['bicep',2,12,20],['tricep',2,12,20],['calf',2,12,20]]
+];
+const P_BASE_PPL=[
+  ['Штовхай A',['press',3,6,10],['lateral',3,12,20],['tricep',2,10,15]],
+  ['Тягни A',['row',2,6,10],['pull',2,8,12],['bicep',3,10,15]],
+  ['Ноги A',['squat',3,6,10],['hinge',2,6,10],['calf',2,10,15]],
+  ['Штовхай B',['incline',3,8,12],['lateral',3,15,25],['tricep',2,12,20]],
+  ['Тягни B',['pull',2,8,12],['row',2,10,15],['bicep',3,10,15]],
+  ['Ноги B',['squat',3,10,15],['legcurl',2,10,15],['calf',2,12,20]]
+];
+/* The programs a focus can ride on, each with its maintenance week. */
+const SPEC_BASE={fb3:P_BASE_FB,ul4:P_BASE,ppl6:P_BASE_PPL};
+const focusBases=()=>Object.keys(SPEC_BASE);
+/* `on` — the focus, day by day, for each base it rides on. */
 const FOCUS={
-  necktraps:{n:'Шия і трапеції',mus:['traps','neck'],days:[
-    {first:[['shrug',3,8,12]],last:[['neckx',2,12,20]]},
-    {last:[['shrug',3,12,20],['neckf',2,12,20]]},
-    {first:[['shrug',3,10,15]],last:[['neckx',2,12,20]]},
-    {last:[['neckf',2,12,20]]}]},
-  chest:{n:'Груди',mus:['chest'],days:[
-    {first:[['press',3,6,10],['fly',2,12,20]]},
-    {last:[['press',2,10,15]]},
-    {first:[['incline',3,8,12],['fly',2,12,20]]},
-    {last:[['fly',2,15,25]]}]},
-  back:{n:'Спина',mus:['back'],days:[
-    {first:[['row',3,6,10],['pull',3,8,12]]},
-    {last:[['lats',2,12,20]]},
-    {first:[['pull',3,8,12],['row',3,10,15]]},
-    {last:[['row',2,10,15]]}]},
-  delts:{n:'Дельти',mus:['sdelt','rdelt'],days:[
-    {first:[['lateral',4,12,20],['rear',3,15,25]]},
-    {last:[['lateral',3,15,25]]},
-    {first:[['lateral',4,15,25],['rear',3,15,25]]},
-    {last:[['lateral',3,12,20],['rear',2,15,25]]}]},
-  arms:{n:'Руки',mus:['biceps','triceps'],days:[
-    {first:[['bicep',4,10,15],['tricep',3,10,15]]},
-    {last:[['bicep',3,12,20],['tricep',3,12,20]]},
-    {first:[['bicep',4,10,15],['tricep',3,12,20]]},
-    {last:[['bicep',3,12,20],['tricep',2,10,15]]}]},
-  legs:{n:'Ноги',mus:['quads','hams'],days:[
-    {last:[['legext',3,12,20]]},
-    {first:[['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
-    {last:[['legcurl',2,12,20]]},
-    {first:[['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25]]}]},
-  glutes:{n:'Сідничні',mus:['glutes'],days:[
-    {last:[['thrust',3,8,12]]},
-    {first:[['thrust',3,8,12]]},
-    {},
-    {first:[['thrust',3,10,15]]}]}
+  necktraps:{n:'Шия і трапеції',mus:['traps','neck'],on:{
+    ul4:[
+      {first:[['shrug',3,8,12]],last:[['neckx',2,12,20]]},
+      {last:[['shrug',3,12,20],['neckf',2,12,20]]},
+      {first:[['shrug',3,10,15]],last:[['neckx',2,12,20]]},
+      {last:[['neckf',2,12,20]]}],
+    fb3:[
+      {first:[['shrug',3,8,12]],last:[['neckx',2,12,20]]},
+      {first:[['shrug',3,12,20]],last:[['neckf',2,12,20]]},
+      {first:[['shrug',3,10,15]],last:[['neckx',2,12,20]]}],
+    ppl6:[
+      {last:[['neckf',2,12,20]]},
+      {first:[['shrug',3,8,12]],last:[['neckx',2,12,20]]},
+      {last:[['shrug',3,12,20]]},
+      {last:[['neckf',2,12,20]]},
+      {first:[['shrug',3,10,15]],last:[['neckx',2,12,20]]},
+      {}]}},
+  chest:{n:'Груди',mus:['chest'],on:{
+    ul4:[
+      {first:[['press',3,6,10],['fly',2,12,20]]},
+      {last:[['press',2,10,15]]},
+      {first:[['incline',3,8,12],['fly',2,12,20]]},
+      {last:[['fly',2,15,25]]}],
+    fb3:[
+      {first:[['press',3,6,10],['fly',2,12,20]]},
+      {first:[['incline',3,8,12],['fly',2,12,20]]},
+      {first:[['press',2,10,15],['fly',2,15,25]]}],
+    ppl6:[
+      {first:[['press',3,6,10],['fly',2,12,20]]},
+      {last:[['press',2,10,15]]},
+      {},
+      {first:[['incline',3,8,12],['fly',2,12,20]]},
+      {last:[['fly',2,15,25]]},
+      {}]}},
+  back:{n:'Спина',mus:['back'],on:{
+    ul4:[
+      {first:[['row',3,6,10],['pull',3,8,12]]},
+      {last:[['lats',2,12,20]]},
+      {first:[['pull',3,8,12],['row',3,10,15]]},
+      {last:[['row',2,10,15]]}],
+    fb3:[
+      {first:[['row',3,6,10],['pull',3,8,12]]},
+      {first:[['pull',3,8,12],['row',3,10,15]]},
+      {first:[['row',2,10,15],['lats',2,12,20]]}],
+    ppl6:[
+      {},
+      {first:[['row',3,6,10],['pull',3,8,12]]},
+      {last:[['lats',2,12,20]]},
+      {},
+      {first:[['pull',3,8,12],['row',3,10,15]]},
+      {last:[['row',2,10,15]]}]}},
+  delts:{n:'Дельти',mus:['sdelt','rdelt'],on:{
+    ul4:[
+      {first:[['lateral',4,12,20],['rear',3,15,25]]},
+      {last:[['lateral',3,15,25]]},
+      {first:[['lateral',4,15,25],['rear',3,15,25]]},
+      {last:[['lateral',3,12,20],['rear',2,15,25]]}],
+    fb3:[
+      {first:[['lateral',4,12,20],['rear',3,15,25]]},
+      {first:[['lateral',4,15,25],['rear',3,15,25]]},
+      {first:[['lateral',4,12,20],['rear',2,15,25]]}],
+    ppl6:[
+      {first:[['lateral',4,12,20]],last:[['rear',2,15,25]]},
+      {first:[['rear',3,15,25]],last:[['lateral',3,15,25]]},
+      {},
+      {first:[['lateral',4,15,25]]},
+      {first:[['rear',3,15,25]],last:[['lateral',3,12,20]]},
+      {}]}},
+  arms:{n:'Руки',mus:['biceps','triceps'],on:{
+    ul4:[
+      {first:[['bicep',4,10,15],['tricep',3,10,15]]},
+      {last:[['bicep',3,12,20],['tricep',3,12,20]]},
+      {first:[['bicep',4,10,15],['tricep',3,12,20]]},
+      {last:[['bicep',3,12,20],['tricep',2,10,15]]}],
+    fb3:[
+      {first:[['bicep',4,10,15],['tricep',3,10,15]]},
+      {first:[['bicep',4,10,15],['tricep',4,12,20]]},
+      {first:[['bicep',4,12,20],['tricep',3,12,20]]}],
+    ppl6:[
+      {first:[['tricep',3,10,15]],last:[['bicep',3,12,20]]},
+      {first:[['bicep',4,10,15]],last:[['tricep',3,12,20]]},
+      {},
+      {first:[['tricep',3,12,20]],last:[['bicep',3,12,20]]},
+      {first:[['bicep',4,10,15]],last:[['tricep',2,10,15]]},
+      {}]}},
+  legs:{n:'Ноги',mus:['quads','hams'],on:{
+    ul4:[
+      {last:[['legext',3,12,20]]},
+      {first:[['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
+      {last:[['legcurl',2,12,20]]},
+      {first:[['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25]]}],
+    fb3:[
+      {first:[['squat',3,6,10],['legcurl',3,10,15]]},
+      {first:[['hinge',3,6,10],['legext',3,12,20]]},
+      {first:[['squat',3,10,15],['legcurl',2,12,20],['legext',2,15,25]]}],
+    ppl6:[
+      {last:[['legext',3,12,20]]},
+      {},
+      {first:[['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15]]},
+      {last:[['legcurl',2,12,20]]},
+      {},
+      {first:[['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25]]}]}},
+  glutes:{n:'Сідничні',mus:['glutes'],on:{
+    ul4:[
+      {last:[['thrust',3,8,12]]},
+      {first:[['thrust',3,8,12]]},
+      {},
+      {first:[['thrust',3,10,15]]}],
+    fb3:[
+      {first:[['thrust',3,8,12]]},
+      {first:[['thrust',3,8,12]]},
+      {first:[['thrust',3,10,15]]}],
+    ppl6:[
+      {last:[['thrust',3,8,12]]},
+      {},
+      {first:[['thrust',3,8,12]]},
+      {},
+      {},
+      {first:[['thrust',3,10,15]]}]}}
 };
 const roleMuscle=r=>{const e=exByName((ROLE[r]||[])[0]);return e?e.pri[0]:null};
-function specDays(focus){
-  const F=FOCUS[focus]||FOCUS.necktraps;
-  return P_BASE.map((d,i)=>{
-    const add=F.days[i]||{};
+function specDays(focus,base){
+  const F=FOCUS[focus]||FOCUS.necktraps, b=SPEC_BASE[base]?base:'ul4';
+  return SPEC_BASE[b].map((d,i)=>{
+    const add=F.on[b][i]||{};
     const keep=d.slice(1).filter(s=>F.mus.indexOf(roleMuscle(s[0]))<0);
     return[d[0]].concat(add.first||[],keep,add.last||[]);
   });
@@ -182,7 +314,7 @@ const PROGRAMS=[
   {id:'ppl6',n:'Штовхай / тягни / ноги · 6 днів',per:6,freq:2,time:'45–55',
    who:'Шість коротших тренувань.',
    why:'Ті самі дві сесії на групу, що й у верх/низ, але розкладені на шість днів — тренування коротші, обʼєм той самий.'},
-  {id:'uls',n:'Верх / низ зі спеціалізацією · 4 дні',per:4,freq:2,time:'55–70',spec:1,
+  {id:'uls',n:'Фокус на одній зоні · 4 дні',per:4,freq:2,time:'55–70',spec:1,
    who:'Одна обрана зона росте, решта тримається.',
    why:'Спеціалізація за RP: обрана зона тренується 3–4 рази на тиждень і першою в сесії; решта стоїть на підтримувальному обʼємі, щоб відновлення йшло туди, де воно потрібне.'},
   {id:'bro5',n:'Спліт по групах · 5 днів',per:5,freq:1,time:'45–60',weak:1,
@@ -191,31 +323,57 @@ const PROGRAMS=[
 ];
 const progById=id=>PROGRAMS.find(p=>p.id===id)||null;
 
-/* Days of a program, with real movements chosen — as written, or laid out
-   again over `per` days a week (rebuild.js). */
-function programDays(id,focus,per){
-  const raw=id==='fb3'?P_FB3:id==='ul4'?P_UL4:id==='ppl6'?P_PPL6:id==='bro5'?P_BRO5:specDays(focus);
-  const used={};
-  const days=raw.map(d=>({name:d[0],slots:d.slice(1).map(s=>{
+/* ---------- which written week a request means ----------
+   `uls` is the focus program. It has no week of its own: it is a focus on
+   whichever base is written for the number of days asked: three on the
+   whole-body base, four on upper/lower, six on push/pull/legs. Two and five
+   have no table of their own and are rebuilt (rebuild.js) from the nearest
+   one that keeps the most of the focus — two from the whole-body week, which
+   has the least to cut; five from upper/lower, which keeps the focus at four
+   visits where the whole-body week would leave it at three or fewer.
+   The other ids are a base named outright, and take a focus when SPEC_BASE
+   has a maintenance week for them. */
+const RAW={fb3:P_FB3,ul4:P_UL4,ppl6:P_PPL6,bro5:P_BRO5};
+const focusBase=per=>per<=3?'fb3':per>=6?'ppl6':'ul4';
+function progSource(id,focus,per){
+  const p=progById(id); if(!p)return null;
+  if(p.spec)return{base:focusBase(per||p.per),focus:FOCUS[focus]?focus:'necktraps'};
+  return{base:id,focus:SPEC_BASE[id]&&FOCUS[focus]?focus:null};
+}
+/* What a program is called once it is a plan. */
+function programName(id,focus){
+  const p=progById(id), src=progSource(id,focus); if(!p)return'';
+  if(p.spec)return'Фокус · '+FOCUS[src.focus].n;
+  return p.n.split(' · ')[0]+(src.focus?' · '+FOCUS[src.focus].n:'');
+}
+/* The written week, with real movements chosen. */
+function writtenDays(src){
+  const raw=src.focus?specDays(src.focus,src.base):RAW[src.base], used={};
+  return raw.map(d=>({name:d[0],slots:d.slice(1).map(s=>{
     const ex=pickEx(s[0],used);
     return ex?{exId:ex.id,sets:s[1],repLow:s[2],repHigh:s[3]}:null;
   }).filter(Boolean)}));
+}
+/* Days of a program — as written, or laid out again over `per` days a week
+   (rebuild.js). */
+function programDays(id,focus,per){
+  const src=progSource(id,focus,per); if(!src)return[];
+  const days=writtenDays(src);
   return per&&per!==days.length?rebuildDays(days,per).days:days;
 }
 /* The same with the account of what the rebuild did. */
 function programPlan(id,focus,per){
   const p=progById(id); if(!p)return null;
-  const f=p.spec?(FOCUS[focus]?focus:'necktraps'):null;
-  return rebuildDays(programDays(id,f),per||p.per);
+  const days=writtenDays(progSource(id,focus,per||p.per));
+  return rebuildDays(days,per||days.length);
 }
 /* A program as a working plan: same object the builder makes, so the engine
    takes it from here. The length comes from the ramp forecast, not a guess. */
 function programMeso(id,focus,per){
   const p=progById(id); if(!p)return null;
-  const f=p.spec?(FOCUS[focus]?focus:'necktraps'):null;
-  const days=programDays(id,f,per);
-  return newMeso({name:p.n.split(' · ')[0]+(f?' · '+FOCUS[f].n:''),days,weeks:rampForecast(days).weeks,
-    startRIR:3,endRIR:0,kind:'library',tpl:id,focus:f});
+  const src=progSource(id,focus,per), days=programDays(id,focus,per);
+  return newMeso({name:programName(id,focus),days,weeks:rampForecast(days).weeks,
+    startRIR:3,endRIR:0,kind:'library',tpl:id,focus:src.focus});
 }
 /* Sessions a week in which each muscle is trained directly. */
 function programFrequency(days){
