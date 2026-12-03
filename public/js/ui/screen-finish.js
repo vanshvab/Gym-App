@@ -75,6 +75,10 @@ function viewFinish(){
     h+='</div>';
   }
 
+  /* Asked here, where the person already is, rather than as a daily form
+     that becomes a chore and then a gap in the data. */
+  h+=wellBlock(f.date||d.date);
+
   h+='<div class="sectitle">Запис</div><div class="card">'+
     '<label class="field"><span>Нотатка</span>'+
     '<textarea id="fin_note" rows="3" placeholder="Як пройшло, що запамʼятати на наступний раз" oninput="finSet(\'note\',this.value)">'+esc(f.note||'')+'</textarea></label>'+
@@ -126,3 +130,61 @@ function finPhotoDrop(){
   const d=ST.draft; if(!d||!d.fin||!d.fin.photo)return;
   photoDel(d.fin.photo);finSet('photo',null);render();
 }
+
+/* ---------- four questions about the day ----------
+   [GUIDE] asked for stress to be asked every day and added "maybe there is a
+   better way to do it". There is, and it is about WHEN rather than what.
+
+   A daily form is a chore, and a chore gets abandoned in a fortnight — after
+   which the app has a feature nobody uses and a gap in the data exactly where
+   the interesting weeks are. So the questions are asked where the person
+   already is: at the end of a session, in four taps, next to everything else
+   they are already answering about that session. A standalone entry exists
+   for days with no training, and it is never nagged for.
+
+   Four, not one, because SEX-AND-CYCLE.md found no validated single-item
+   measure of readiness — and not more than four, because the same review
+   found that none of them predicts performance well enough to earn a fifth
+   question's worth of patience.
+
+   WHAT IT IS NOT FOR. There is no readiness score and no "today you should
+   train lighter". The evidence does not support one, and a number like that
+   would be obeyed far past what it can carry. These answers explain a rep
+   drop after the fact and show the person their own pattern. The volume rule
+   is not loosened or tightened by them.
+
+   The answers live in core/private.js, outside ST, with the cycle: they are
+   about a body and a mood, not a parameter of a calculation. */
+const WELL_Q=[
+  ['sleep', 'Сон',        ['Погано','Так собі','Нормально','Добре','Чудово']],
+  ['energy','Енергія',    ['Порожньо','Мало','Нормально','Добре','Повно']],
+  ['calm',  'Спокій',     ['На межі','Напружено','Нормально','Спокійно','Легко']],
+  ['mood',  'Настрій',    ['Кепсько','Так собі','Нормально','Добре','Чудово']]
+];
+function wellBlock(date){
+  if(typeof asksWellbeing!=='function'||!asksWellbeing())return'';
+  const d=date||today(), rec=privDay(d)||{};
+  let h='<div class="sectitle">Як день</div><div class="card">'+
+    '<p class="muted sm" style="margin:0 0 12px">Чотири дотики. Це не бал готовності — такої шкали немає. Це щоб потім було видно, чому повтори просіли саме того тижня.</p>';
+  WELL_Q.forEach(function(q){
+    const v=rec[q[0]];
+    // The ends sit on the question's own line: a separate row of end-labels under
+    // every scale cost four more lines of height and said nothing new.
+    const hint=v==null?'1 — '+esc(q[2][0])+' · 5 — '+esc(q[2][4]):esc(q[2][v]);
+    h+='<div class="row" style="margin-top:16px;justify-content:space-between;align-items:baseline;gap:10px">'+
+        '<span class="sm">'+q[1]+'</span>'+
+        '<span class="tiny '+(v==null?'dim':'')+'">'+hint+'</span></div>'+
+      '<div class="scale">'+
+      q[2].map(function(lab,i){
+        return'<button aria-pressed="'+(v===i)+'" aria-label="'+esc(lab)+'" onclick="wellSet(\''+d+'\',\''+q[0]+'\','+i+')">'+(i+1)+'</button>';
+      }).join('')+'</div>';
+  });
+  h+='<button class="btn block ghost sm" style="margin-top:14px" onclick="wellOff()">Не питати про це</button>';
+  return h+'</div>';
+}
+function wellSet(d,k,v){
+  const cur=privDay(d)||{}, rec={};
+  rec[k]=cur[k]===v?null:v;                     // tap the same answer again to clear it
+  setPrivDay(d,rec);render();
+}
+function wellOff(){setAskWellbeing(false);render()}

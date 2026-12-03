@@ -464,6 +464,13 @@ textarea{resize:vertical;min-height:76px}
 /* Notes are their own cards now, so the page stacks them directly rather
    than nesting them inside one — one fewer box, and the full width. */
 .notes{display:flex;flex-direction:column;gap:10px}
+/* A five-point answer in one row. Five word-labels per question wrapped to
+   two lines each, so "four taps" filled a screen; the words are still there,
+   but only the chosen one is spelled out. */
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.scale button{height:38px;border-radius:11px;background:var(--tile-2);border:1px solid var(--line);
+  font-size:15px;font-weight:500;color:var(--fg-2)}
+.scale button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

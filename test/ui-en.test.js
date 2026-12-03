@@ -39,7 +39,10 @@ const SCREENS=[
      moved to its own screen. Passing 'rp' here threw, which is this test
      being out of date rather than the app being broken. */
   ['builder',    "openBuilder();NAV=[{screen:'mesoNew',params:{}}]"],
-  ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"]
+  ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"],
+  /* The end of a session: the note, the duration and the four daily
+     questions. It needs a day open to draw anything, hence beginDay. */
+  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"]
 ];
 /* Sheets are drawn over a screen and are easy to forget. */
 /* Sheets are drawn over a screen and are easy to forget. Each one added here
