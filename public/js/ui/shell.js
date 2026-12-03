@@ -10,6 +10,15 @@ let TAB='train', NAV=[], SHEET=null;
 function go(screen,params){NAV.push({screen,params:params||{}});render()}
 function back(){if(NAV.length){NAV.pop();render()}}
 function setTab(t){TAB=t;NAV=[];render();window.scrollTo(0,0)}
+/* The logger is a place to come back to, not a page to open again: if it is
+   already somewhere in the stack, everything above it is closed. */
+const onLog=()=>NAV.length>0&&NAV[NAV.length-1].screen==='log';
+function openLog(){
+  if(!ST.draft)return;
+  const i=NAV.map(x=>x.screen).lastIndexOf('log');
+  if(i>=0)NAV.length=i+1;else NAV.push({screen:'log',params:{}});
+  render();
+}
 function toast(msg){
   const el=document.createElement('div');el.className='toast';el.textContent=tr(msg);
   document.body.appendChild(el);setTimeout(()=>el.remove(),2600);

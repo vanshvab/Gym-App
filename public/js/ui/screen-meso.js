@@ -37,6 +37,11 @@ function viewMesoNew(){
   }
   h+='</div>';
 
+  /* How many days a week. With movements already in the plan, a new number
+     rebuilds it (domain/rebuild.js) instead of cutting days off the end. */
+  h+='<div class="sectitle" style="margin-top:18px">Днів на тиждень</div>'+dayPills(MB.days.filter(d=>d.slots.length).length||MB.days.length,0,'mbDays')+
+    (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
+
   h+='<div class="sectitle" style="margin-top:18px">Дні</div>';
   MB.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
@@ -65,6 +70,40 @@ function viewMesoNew(){
   }
   h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">'+(rp?'Створити мезоцикл':'Почати план')+'</button>';
   return h;
+}
+/* ---------- days a week ---------- */
+const dayWord=n=>n+(n>4?' днів':' дні');
+function dayPills(cur,native,fn){
+  return'<div class="row wrap">'+[2,3,4,5,6].map(n=>
+    '<button class="pill '+(cur===n?'acc':'')+'" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+dayWord(n)+
+    (native===n?' · як задумано':'')+'</button>').join('')+'</div>';
+}
+/* What the rebuild did, said plainly — above all anything it had to give up. */
+function rebuildNote(r){
+  if(!r||r.same)return'';
+  const names=a=>a.map(k=>mn(k)).join(', ');
+  let h='<div class="card" style="margin-top:12px"><b class="sm">Перебудовано: було '+dayWord(r.from)+', стало '+dayWord(r.n)+'</b>';
+  if(!r.trimmed.length)h+='<p class="tiny muted" style="margin:8px 0 0">Тижневий обʼєм кожної групи той самий — сетів на тиждень: '+r.sets[1]+'. Змінився тільки розклад по днях.</p>';
+  else{
+    h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">У '+dayWord(r.n)+' увесь обʼєм не влазить: стеля — '+SESSION_SETS+' сетів на тренування. Сетів на тиждень: '+r.sets[0]+' → '+r.sets[1]+'.</p>'+
+      '<p class="tiny muted" style="margin:6px 0 0">'+r.trimmed.map(t=>mn(t.k)+' '+t.from+' → '+t.to).join(' · ')+'</p>';
+    if(!r.below.length&&!r.dropped.length)h+='<p class="tiny muted" style="margin:6px 0 0">Жодна група не опустилась нижче свого мінімуму для росту (MEV).</p>';
+  }
+  if(r.below.length)h+='<p class="tiny" style="margin:6px 0 0;color:var(--bad)">Нижче MEV, тобто на підтримці, а не на рості: '+names(r.below)+'.</p>';
+  if(r.dropped.length)h+='<p class="tiny" style="margin:6px 0 0;color:var(--bad)">Без прямої роботи лишились: '+names(r.dropped)+'. Вони працюють лише в базових рухах.</p>';
+  if(r.moved.length)h+='<p class="tiny muted" style="margin:6px 0 0">Щоб не різати обʼєм, частину роботи перенесено на інші дні: '+names(r.moved)+'.</p>';
+  return h+'</div>';
+}
+function mbDays(n){
+  if(!MB.days.some(d=>d.slots.length)){
+    MB.days=Array.from({length:n},(_,i)=>({name:'День '+(i+1),slots:[]}));MB.base=null;MB.rb=null;render();return;
+  }
+  /* Rebuilt from the plan as the lifter last shaped it by hand, so going
+     5 -> 3 -> 5 returns exactly what was built, not a copy of a copy. */
+  if(!MB.base||MB.baseSig!==JSON.stringify(MB.days))MB.base=copyDays(MB.days);
+  const r=rebuildDays(MB.base,n);
+  MB.days=r.days;MB.rb=r.same?null:r;MB.baseSig=JSON.stringify(MB.days);
+  MB.weeks=null;render();
 }
 function mbAdd(di,id){
   const rr=repRange(exById(id));

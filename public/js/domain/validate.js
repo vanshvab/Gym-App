@@ -1,0 +1,233 @@
+/* OVERHUMAN — strange data
+   Reads a set as it is typed and says when it does not make sense. Never
+   refuses: a strange number can be true. Returns a verdict; the UI draws it.
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* ---------- where the limits come from ----------
+   Strange is personal. 60 kg for 20 is a warm-up for one lifter and a record
+   for another, so the limits are read from this lifter's own log of this one
+   movement: the best set, the usual load, the reps actually done, the steps
+   the load has moved in. Nothing is compared with a table of "normal" lifts.
+
+   Until there is enough of that log — ODD_SESSIONS sessions and ODD_SETS
+   working sets — the only limits are coarse ones that hold for anybody, and
+   the verdict says so (`thin`) instead of pretending to know the lifter.
+
+   The coarse limits, and why each is safe to call strange:
+     reps   more than 50 under load. RP's lightest zone ends at 30; past 50 the
+            load is too light for the set to be what the log says it is.
+            Without load (push-ups, leg raises) the line is 150.
+     load   by equipment, set above what the strongest people move that way:
+            the heaviest barbell lifts on record are near 500 kg; the heaviest
+            dumbbells made are around 110-120 kg a hand; plate-loaded machines
+            and leg presses do go past 500, so their line is 700.
+     plates no bar, stack or dumbbell moves in steps finer than 0.25 kg.       */
+const ODD_SESSIONS=3, ODD_SETS=6;
+const ODD_REPS=50, ODD_REPS_BW=150;
+const ODD_LOAD={barbell:500,dumbbell:120,machine:700,cable:300,plate:200,bodyweight:300,other:700};
+const ODD_JUMP=1.2;          // a set 20 % stronger than the best ever logged
+const ODD_JUMP_KG=5;         // …and by at least this much, so 5 -> 6 kg dumbbells stay quiet
+
+const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
+const gcdInt=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
+const kgStr=n=>String(Math.round(n*100)/100);
+
+/* What the log knows about one movement. `rows` are sessions:
+     {date, easy, sets:[{w,reps,rir,fail}]}
+   `easy` marks a deload week or a recovery session — real sets, deliberately
+   light, so they count toward the best set and the plate step but not toward
+   "the usual load" or "the fewest reps". */
+function profileOf(rows){
+  const all=[].concat.apply([],rows.map(r=>r.sets));
+  const normal=rows.filter(r=>!r.easy);
+  const recent=normal.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,5);
+  const tops=recent.map(r=>Math.max.apply(null,r.sets.map(s=>s.w||0))).filter(w=>w>0);
+  const nreps=[].concat.apply([],normal.map(r=>r.sets.map(s=>s.reps)));
+  const ws=[];all.forEach(s=>{const c=Math.round((s.w||0)*100);if(c>0&&ws.indexOf(c)<0)ws.push(c)});
+  return{
+    sessions:rows.length,sets:all.length,
+    thin:rows.length<ODD_SESSIONS||all.length<ODD_SETS,
+    maxE1:all.reduce((a,s)=>Math.max(a,e1rm(s.w||0,s.reps,setRIR(s)||0)),0),
+    maxW:all.reduce((a,s)=>Math.max(a,s.w||0),0),
+    typW:median(tops),
+    repMin:nreps.length?Math.min.apply(null,nreps):0,
+    repMax:all.reduce((a,s)=>Math.max(a,s.reps||0),0),
+    /* The step the load has actually moved in: the largest weight every load
+       ever logged is a multiple of. Three different loads before it is
+       trusted — two points fit any step. */
+    step:ws.length>=3?ws.reduce(gcdInt)/100:null
+  };
+}
+/* The same, read from the store. A set that was flagged and never confirmed
+   is not evidence of what is normal, so it is left out. */
+function exProfile(exId,beforeId){
+  const rows=[];
+  ST.sessions.forEach(s=>{
+    if(s.id===beforeId)return;
+    const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+    const dl=!!(mm&&isDeload(mm,s.week));
+    (s.entries||[]).forEach(en=>{
+      if(en.exId!==exId)return;
+      const sets=workSets(en).filter(x=>!x.odd);
+      if(sets.length)rows.push({date:s.date,easy:dl||!!en.rec,sets});
+    });
+  });
+  return profileOf(rows);
+}
+
+/* A set's values as one string. "It is correct" is stored against it, so the
+   confirmation lapses the moment a number changes. */
+const setSig=s=>[s.w,s.reps,s.fail?'f':s.rir,s.warm?1:0].join('|');
+const setFilled=s=>!!s&&s.reps!==''&&s.reps!=null&&s.w!==''&&s.w!=null&&!isNaN(s.reps)&&!isNaN(s.w);
+
+/* ---------- the verdict ----------
+   judgeSet(set, ctx) -> null when nothing is strange, otherwise
+     { flags:[{code, field, msg, fix}], thin, sig }
+   field  'w' | 'reps' | 'rir' — the box to highlight
+   msg    one short sentence, in Ukrainian; the UI translates it
+   fix    'swap' | 'warm' when one tap can put it right
+   The first flag is the headline: the most likely explanation comes first,
+   and a transposition silences the flags it would otherwise set off.
+
+   ctx = { p:      profileOf(...) for this movement,
+           others: the other sets of this movement today, each with its index i,
+           i:      this set's index,
+           eq:     equipment, for the coarse load limit,
+           easy:   deload or recovery session — light on purpose,
+           tgt:    {w, lo, hi} the plan's target, when there is one }         */
+function judgeSet(s,ctx){
+  if(!setFilled(s))return null;
+  ctx=ctx||{};
+  const p=ctx.p||profileOf([]), thin=p.thin, tgt=ctx.tgt||{};
+  const w=+s.w, reps=+s.reps, rir=setRIR(s), flags=[];
+  const add=(code,field,msg,fix)=>{flags.push({code,field,msg,fix:fix||null})};
+  const peers=(ctx.others||[]).filter(o=>!o.warm&&setFilled(o)&&+o.reps>0);
+  const peerW=median(peers.map(o=>+o.w).filter(x=>x>0));
+
+  /* 1. Weight and reps in each other's boxes — the commonest slip there is.
+     It is called only when the numbers read much better the other way round:
+     the reps typed sit on the load expected here, and the load typed is a
+     believable rep count. */
+  const ref=(tgt.w>0?tgt.w:0)||p.typW||peerW;
+  const repTop=Math.max(30,(p.repMax||0)*1.5,(tgt.hi||0)*1.5);
+  const asReps=x=>Number.isInteger(x)&&x>=1&&x<=repTop;
+  let swapped=false;
+  if(w>0&&reps>0&&w!==reps){
+    if(ref>0){
+      const fits=(load,r)=>load>=ref*0.5&&load<=ref*1.5&&asReps(r);
+      if(!fits(w,reps)&&reps>=ref*0.75&&reps<=ref*1.25&&asReps(w)){
+        swapped=true;
+        add('swap','reps','Схоже, вагу й повтори переставлено місцями: мало бути '+kgStr(reps)+' кг × '+w+'?','swap');
+      }
+    } else if(reps>=40&&reps>w&&asReps(w)){
+      swapped=true;
+      add('swap','reps','Можливо, вагу й повтори переставлено місцями: '+kgStr(reps)+' кг × '+w+'?','swap');
+    }
+  }
+
+  /* 2. Reps nobody does, then reps this lifter has never been near. */
+  if(!swapped){
+    if(reps>(w>0?ODD_REPS:ODD_REPS_BW))
+      add('reps_hi','reps',reps+' повт. в одному сеті — стільки '+(w>0?'з вагою ':'')+'не роблять. Перевір число.');
+    else if(!thin&&reps>Math.max(p.repMax*1.5,p.repMax+8))
+      add('reps_hi','reps',reps+' повт. в одному сеті — досі в цій вправі найбільше було '+p.repMax+'.');
+    else if(thin&&tgt.hi&&reps>Math.max(tgt.hi*2,tgt.hi+10))
+      add('reps_hi','reps',reps+' повт. — план на цей сет '+(tgt.lo||1)+'–'+tgt.hi+'.');
+  }
+
+  /* 3. A load past what the equipment allows; then a set far stronger than
+     the best this lifter has logged. Strength is compared as estimated 1RM
+     taken at zero reserve, so more weight for fewer reps is not a "jump". */
+  const cap=ODD_LOAD[ctx.eq]||ODD_LOAD.other;
+  let jumped=false;
+  if(w>cap){jumped=true;add('load_hi','w',kgStr(w)+' кг — більше, ніж піднімають у такому русі навіть на рекордах. Перевір число.')}
+  else if(!swapped&&!thin&&w>0&&p.maxE1>0&&!flags.length){
+    const e=e1rm(w,reps,0);
+    if(e>p.maxE1*ODD_JUMP&&e-p.maxE1>=ODD_JUMP_KG){
+      jumped=true;
+      add('jump',w>p.maxW?'w':'reps','Це сильніше за твій найкращий сет у цій вправі на '+Math.round((e/p.maxE1-1)*100)+' % — так за одне тренування не додають.');
+    }
+  }
+
+  if(!s.warm&&!swapped){
+    /* 4. Against the other sets of this movement today. */
+    if(peerW>0&&w>0&&!jumped&&(w>peerW*1.5||w<peerW*0.5))
+      add('today_w','w','Решта сетів сьогодні — близько '+kgStr(peerW)+' кг, а тут '+kgStr(w)+'.',w<peerW*0.5?'warm':null);
+    /* More reps than an earlier set at the same load had in it at all: fatigue
+       takes reps away between sets, it does not hand them out. An earlier set
+       with no RIR is given two in reserve. */
+    const before=peers.filter(o=>o.i<ctx.i&&o.done&&w>0&&Math.abs(+o.w-w)<=w*0.025);
+    const prev=before.length?before[before.length-1]:null;
+    let repFlag=false;
+    if(prev){
+      const pr=setRIR(prev), ceil=+prev.reps+(pr==null?2:pr);
+      if(reps>ceil+2&&!flags.some(f=>f.field==='reps')){
+        repFlag=true;
+        add('today_reps','reps','На попередньому сеті з цією вагою було '+prev.reps+' повт. — після втоми '+reps+' виглядає дивно.');
+      }
+      /* 8a. The reps are believable but the reserve claimed is not. */
+      if(!repFlag&&rir!=null&&pr!=null&&reps+rir>ceil+2)
+        add('rir','rir','RIR '+rir+' означає стелю '+(reps+rir)+' повт., а попередній сет із цією вагою показав '+ceil+'.');
+    }
+
+    if(!thin&&!ctx.easy){
+      /* 5. Half the usual load and not marked as a warm-up. */
+      if(p.typW>0&&w>0&&w<p.typW*0.5&&!flags.some(f=>f.code==='today_w'))
+        add('light','w','Удвічі легше за твою звичну вагу в цій вправі (близько '+kgStr(p.typW)+' кг). Якщо це розминка — познач сет розминковим.','warm');
+      /* 6. A third of the fewest reps ever done here, at a load that is not a
+         heavy single. */
+      if(p.repMin>=6&&reps*3<=p.repMin&&w<=(p.typW||w)*1.1)
+        add('reps_lo','reps','Лише '+reps+' повт. — зазвичай у цій вправі не менше '+p.repMin+'.');
+    }
+    /* 8b. With the reserve claimed, the set would be a record by a margin the
+       load and reps alone do not show. */
+    if(!thin&&!jumped&&rir!=null&&rir>0&&w>0&&p.maxE1>0&&!flags.some(f=>f.code==='rir')){
+      const e=e1rm(w,reps,rir);
+      if(e>p.maxE1*ODD_JUMP&&e-p.maxE1>=ODD_JUMP_KG)
+        add('rir','rir','З RIR '+rir+' цей сет виходить на '+Math.round((e/p.maxE1-1)*100)+' % сильнішим за твій найкращий — запас, мабуть, був менший.');
+    }
+  }
+
+  /* 7. A load the plates cannot make. */
+  if(w>0&&!swapped&&!flags.some(f=>f.field==='w')){
+    const c=Math.round(w*100);
+    if(p.step&&c%Math.round(p.step*100)!==0)
+      add('step','w',kgStr(w)+' кг не лягає на крок '+kgStr(p.step)+' кг, яким ти досі вантажив цю вправу.');
+    else if(c%25!==0)
+      add('step','w',kgStr(w)+' кг — звичайними млинцями й кроком тренажера таку вагу не скласти.');
+  }
+
+  return flags.length?{flags,thin,sig:setSig(s)}:null;
+}
+
+/* The verdict for one set of the running workout, or null — also null once
+   the lifter has said "it is correct" about these exact numbers. */
+function draftVerdict(d,ei,si,cache){
+  const en=d&&d.entries[ei], s=en&&en.sets[si];
+  if(!s||!setFilled(s)||s.ok===setSig(s))return null;
+  const ex=exById(en.exId), m=ST.mesos.find(x=>x.id===d.mesoId);
+  const key=en.exId, p=(cache&&cache[key])||exProfile(en.exId,d.id);
+  if(cache)cache[key]=p;
+  return judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt:en.tgt,
+    easy:!!en.rec||!!(m&&isDeload(m,d.week)),
+    others:en.sets.map((o,i)=>Object.assign({i},o)).filter(o=>o.i!==si)});
+}
+/* Every set of the draft that still carries a flag. Only sets marked done are
+   reported at the finish: an unticked row is not going to be saved. */
+function draftOdd(d,doneOnly){
+  const out=[],cache={};
+  ((d&&d.entries)||[]).forEach((en,ei)=>en.sets.forEach((s,si)=>{
+    if(doneOnly&&!s.done)return;
+    const v=draftVerdict(d,ei,si,cache);
+    if(v)out.push({ei,si,exId:en.exId,v});
+  }));
+  return out;
+}
+
+/* A workout left open is the commonest wrong duration. */
+const LONG_SESSION_MIN=240;
+function durationVerdict(min){
+  if(!(min>LONG_SESSION_MIN))return null;
+  return{flags:[{code:'long',field:'dur',msg:'Тренування триває вже '+Math.floor(min/60)+' год '+(min%60)+' хв. Якщо забув завершити — виправ тривалість.',fix:null}]};
+}

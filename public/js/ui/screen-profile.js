@@ -45,6 +45,8 @@ function viewMe(){
       '<div class="tiny dim" style="margin-top:6px">'+s.entries.slice(0,3).map(e=>
         e.sets.filter(x=>!x.warm).length+' × '+esc(exName(e.exId))).join(' · ')+
         (s.entries.length>3?' · ще '+(s.entries.length-3):'')+'</div>'+
+      ((s.place||s.note)?'<div class="tiny muted" style="margin-top:6px">'+(s.place?esc(s.place):'')+(s.place&&s.note?' · ':'')+(s.note?esc(s.note):'')+'</div>':'')+
+      (s.photo?'<img class="histphoto" data-photo="'+esc(s.photo)+'" alt="Фото тренування">':'')+
       '<button class="tiny" style="margin-top:8px;color:var(--bad)" onclick="delSession(\''+s.id+'\')">Видалити</button></div>';
   });
 
@@ -116,6 +118,8 @@ function saveProfile(){
 }
 function delSession(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики.','Видалити',function(){
+    const gone=ST.sessions.find(s=>s.id===id);
+    if(gone&&gone.photo)photoDel(gone.photo);
     ST.sessions=ST.sessions.filter(s=>s.id!==id);save();render();
   });
 }
