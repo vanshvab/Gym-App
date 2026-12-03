@@ -324,6 +324,81 @@ async function writeState(env, me, body) {
   return json({ rev, updated_at: at });
 }
 
+
+/* ---------- bringing a program over from Hevy ----------
+   Two ways in, both read-only, both to fixed Hevy addresses — nothing in the
+   request chooses where the Worker connects (SECURITY.md: a proxy, never a
+   relay).
+
+   1. The person's own Hevy API key (Hevy → Settings → Developer, a Pro
+      feature). It is used for this one request and not stored anywhere: not in
+      D1, not in a log. We read their routine folders and routines and hand
+      them back; the browser turns them into a plan.
+   2. A shared link, hevy.com/routine/… or hevy.com/folder/…. Hevy renders those
+      pages in the browser, so the HTML often carries no routine at all; we
+      look for embedded JSON and, failing that, say plainly that the link could
+      not be read rather than guess. */
+const HEVY_API = 'https://api.hevyapp.com/v1/';
+async function hevyGet(key, path) {
+  const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' } });
+  if (res.status === 401 || res.status === 403) throw Object.assign(new Error('key'), { code: 401 });
+  if (!res.ok) throw Object.assign(new Error('upstream'), { code: 502 });
+  return res.json();
+}
+async function hevyImport(body) {
+  const key = typeof body.key === 'string' ? body.key.trim() : '';
+  if (!/^[A-Za-z0-9-]{20,80}$/.test(key)) return bad('Ключ Hevy виглядає не так');
+  try {
+    const folders = [], routines = [];
+    for (let page = 1; page <= 10; page++) {
+      const d = await hevyGet(key, 'routine_folders?page=' + page + '&pageSize=10');
+      (d.routine_folders || []).forEach(f => folders.push({ id: f.id, title: f.title, index: f.index }));
+      if (!d.page_count || page >= d.page_count) break;
+    }
+    for (let page = 1; page <= 30; page++) {
+      const d = await hevyGet(key, 'routines?page=' + page + '&pageSize=10');
+      (d.routines || []).forEach(r => routines.push({
+        id: r.id, title: r.title, folder_id: r.folder_id, index: r.index,
+        exercises: (r.exercises || []).map(e => ({
+          title: e.title, exercise_template_id: e.exercise_template_id, rest_seconds: e.rest_seconds, notes: e.notes,
+          sets: (e.sets || []).map(x => ({ type: x.type, reps: x.reps, rep_range: x.rep_range || null }))
+        }))
+      }));
+      if (!d.page_count || page >= d.page_count) break;
+    }
+    return json({ folders, routines });
+  } catch (e) {
+    if (e.code === 401) return bad('Hevy не прийняв цей ключ', 401);
+    return bad('Hevy зараз не відповідає. Спробуй пізніше', 502);
+  }
+}
+async function hevyLink(body) {
+  const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
+  if (!m) return bad('Це не посилання Hevy на програму чи папку');
+  try {
+    const res = await fetch('https://hevy.com/' + m[1] + '/' + m[2], { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' } });
+    if (!res.ok) return bad('Hevy не віддав цю сторінку', 502);
+    const html = await res.text();
+    const nd = html.match(/<script[^>]+id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    let data = null;
+    if (nd) { try { data = JSON.parse(nd[1]); } catch (e) { data = null; } }
+    /* Collect anything shaped like a routine: a title and a list of exercises. */
+    const found = [];
+    const walk = (o, d) => {
+      if (!o || typeof o !== 'object' || d > 12) return;
+      if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
+      if (Array.isArray(o.exercises) && o.exercises.length && o.exercises.every(e => e && typeof e.title === 'string'))
+        found.push({ title: o.title || o.name || '', folder_id: null, index: found.length,
+          exercises: o.exercises.map(e => ({ title: e.title, rest_seconds: e.rest_seconds, notes: e.notes,
+            sets: (e.sets || []).map(x => ({ type: x.type || x.indicator, reps: x.reps, rep_range: x.rep_range || null })) })) });
+      Object.keys(o).forEach(k => walk(o[k], d + 1));
+    };
+    walk(data, 0);
+    if (!found.length) return json({ unreadable: true });
+    return json({ folders: [], routines: found });
+  } catch (e) { return bad('Не вдалося відкрити посилання', 502); }
+}
+
 async function api(req, env, url) {
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
@@ -356,6 +431,10 @@ async function api(req, env, url) {
     const u = await userForEmail(env, email);
     return json({ token: await createSession(env, u.id), user: pub(u) });
   }
+
+  /* Program import from Hevy: no account needed, nothing stored. */
+  if (p === 'import/hevy' && method === 'POST') return hevyImport(body);
+  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body);
 
   /* --- everything below needs a session --- */
   const me = await currentUser(req, env);

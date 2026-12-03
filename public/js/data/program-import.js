@@ -1,0 +1,167 @@
+/* OVERHUMAN — bringing a training program in from anywhere
+   Six ways a plan arrives, one result: a draft the person checks and then
+   opens in the plan builder, where it becomes an ordinary mesocycle.
+
+     Hevy account   official API with the person's key, every folder and routine
+     Hevy link      hevy.com/routine/… or /folder/…, read where Hevy allows it
+     Picture        a screenshot or "Save as image" — read on the phone (OCR)
+     PDF            the text inside it
+     Spreadsheet    .xlsx / .xls / .csv / .tsv
+     Text           pasted, or a .txt / .md file
+
+   Everything heavy is loaded only when used and kept by the service worker
+   afterwards, the way the barcode reader is: pdf.js, SheetJS and Tesseract are
+   vendored under js/vendor (Apache 2.0 / MIT, LICENSES.md) and nothing is
+   fetched from a CDN. A picture is read on the device: it never leaves it.  */
+
+/* ---------- loading what each reader needs, once ---------- */
+function loadScript(src,global){
+  loadScript._p=loadScript._p||{};
+  if(global&&window[global])return Promise.resolve(window[global]);
+  if(!loadScript._p[src])loadScript._p[src]=new Promise((ok,no)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=()=>(!global||window[global])?ok(window[global]):no(new Error('no global'));
+    s.onerror=()=>{loadScript._p[src]=null;no(new Error('load failed'))};
+    document.head.appendChild(s);
+  });
+  return loadScript._p[src];
+}
+const PI_PDF='js/vendor/pdfjs/pdf-3.11.174.min.js', PI_PDFW='js/vendor/pdfjs/pdf.worker-3.11.174.min.js';
+const PI_XLSX='js/vendor/xlsx-0.18.5.min.js';
+const PI_OCR='js/vendor/tesseract/tesseract-5.1.1.min.js';
+
+/* ---------- readers: a file in, a program out ---------- */
+function piKind(file){
+  const n=(file.name||'').toLowerCase(), t=(file.type||'').toLowerCase();
+  if(/\.pdf$/.test(n)||t==='application/pdf')return'pdf';
+  if(/\.(xlsx|xlsm|xls|ods|numbers)$/.test(n)||/spreadsheet|excel/.test(t))return'sheet';
+  if(/\.(csv|tsv)$/.test(n)||t==='text/csv')return'csv';
+  if(/^image\//.test(t)||/\.(png|jpe?g|heic|heif|webp)$/.test(n))return'image';
+  return'text';
+}
+async function readPdfText(file){
+  const lib=await loadScript(PI_PDF,'pdfjsLib');
+  lib.GlobalWorkerOptions.workerSrc=PI_PDFW;
+  const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const lines=[];
+  for(let p=1;p<=Math.min(doc.numPages,40);p++){
+    const page=await doc.getPage(p), tc=await page.getTextContent();
+    /* pdf.js gives runs of text with positions, not lines: a line is the runs
+       that share a baseline, read left to right. */
+    const rows=new Map();
+    tc.items.forEach(it=>{
+      if(!it.str||!it.str.trim())return;
+      const y=Math.round(it.transform[5]/3)*3, x=it.transform[4];
+      if(!rows.has(y))rows.set(y,[]);
+      rows.get(y).push({x,s:it.str});
+    });
+    [...rows.keys()].sort((a,b)=>b-a).forEach(y=>lines.push(rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')));
+  }
+  return lines.join('\n');
+}
+async function readSheetRows(file){
+  const X=await loadScript(PI_XLSX,'XLSX');
+  const wb=X.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});
+  /* Each sheet is read; a workbook with a sheet per day becomes a day per
+     sheet when the sheet itself has no day column. */
+  const out=[];
+  wb.SheetNames.forEach(nm=>{
+    const rows=X.utils.sheet_to_json(wb.Sheets[nm],{header:1,blankrows:false,defval:''});
+    if(rows.length)out.push({name:nm,rows});
+  });
+  return out;
+}
+async function readImageText(file,onProgress){
+  const T=await loadScript(PI_OCR,'Tesseract');
+  const base=new URL('js/vendor/tesseract/',location.href).href;
+  const w=await T.createWorker(['eng','ukr'],1,{
+    workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
+    workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
+  try{const r=await w.recognize(file);return r.data.text||''}
+  finally{w.terminate()}
+}
+async function readProgramFile(file,onProgress){
+  const k=piKind(file);
+  if(k==='pdf')return parseProgramText(await readPdfText(file));
+  if(k==='image')return parseProgramText(await readImageText(file,onProgress));
+  if(k==='csv'){const t=parseTable(await file.text());return parseProgramTable([t.raw].concat(t.rows))}
+  if(k==='sheet'){
+    const sheets=await readSheetRows(file), prog={name:(file.name||'').replace(/\.[^.]+$/,''),days:[]};
+    sheets.forEach(sh=>{
+      const p=parseProgramTable(sh.rows);
+      /* A sheet that produced one unnamed day is a day named after the sheet. */
+      if(p.days.length===1&&!p.days[0].name&&sheets.length>1)p.days[0].name=sh.name;
+      prog.days=prog.days.concat(p.days);
+    });
+    return prog;
+  }
+  return parseProgramText(await file.text());
+}
+
+/* ---------- Hevy ---------- */
+async function readHevyAccount(key){
+  const r=await api('import/hevy',{method:'POST',body:{key:String(key||'').trim()}});
+  return parseHevyRoutines(r.routines,r.folders);
+}
+async function readHevyLink(url){
+  const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
+  if(r.unreadable)return null;
+  return parseHevyRoutines(r.routines,r.folders);
+}
+
+/* ---------- names to exercises ----------
+   exact: the same exercise by Hevy's table or by name
+   guess: the closest name in the catalogue, shown to the person to confirm
+   none:  nothing close; they pick one or create it                         */
+const PI_EQUIP=['barbell','dumbbell','cable','machine','smith machine','kettlebell','band','bodyweight','ez bar','trap bar'];
+function piWords(s){return fold(String(s||'').replace(/[()\-–,/]/g,' ')).split(/\s+/).filter(w=>w.length>1)}
+/* How well a catalogue entry fits a name: shared words over all words, with
+   a small push for the shorter of two equally fitting names, so "Barbell
+   Bench Press" lands on Bench Press and not on Incline Barbell Bench Press. */
+function piFit(name,ex){
+  const a=new Set(piWords(name)), names=[ex.name].concat(typeof EXN!=='undefined'&&EXN[ex.id]?EXN[ex.id]:[]);
+  let best=0;
+  names.forEach(n=>{const b=new Set(piWords(n));let hit=0;a.forEach(w=>{if(b.has(w))hit++});
+    /* One bare word ("Присідання") says nothing about the variant: every
+       name holding it ties and catalogue order picks the standard lift. */
+    const sc=a.size===1?hit:hit/Math.max(a.size,b.size||1)-(b.size>a.size?(b.size-a.size)*0.02:0);if(sc>best)best=sc});
+  return best;
+}
+function resolveExercise(name){
+  const n=String(name||'').trim(); if(!n)return{how:'none',ex:null};
+  /* Hevy writes "Bench Press (Barbell)"; coaches write "Barbell Bench Press".
+     Both are tried against Hevy's table and the catalogue. */
+  const variants=[n];
+  const lead=PI_EQUIP.find(e=>n.toLowerCase().startsWith(e+' '));
+  if(lead)variants.push(n.slice(lead.length).trim()+' ('+lead.replace(/\b\w/g,c=>c.toUpperCase())+')');
+  for(const v of variants){
+    const hv=typeof matchHevy==='function'?matchHevy(v):null;
+    if(hv&&hv.ex){const own=allEx().find(e=>e.name===hv.ex.name)||hv.ex;return{how:'exact',ex:own}}
+    const byName=findExByName(v); if(byName)return{how:'exact',ex:byName};
+  }
+  let pool=searchPass(allEx(),fold(n),false);
+  if(!pool.length)pool=searchPass(allEx(),fold(n.replace(/\(.*?\)/g,' ')),true);
+  if(!pool.length)return{how:'none',ex:null};
+  /* Equal fits go to the more standard movement: the catalogue is ordered
+     with the common lifts first. */
+  const idx=e=>{const i=CAT.indexOf(e);return i<0?9999:i};
+  const ranked=pool.slice(0,16).map(e=>({e,s:Math.round(piFit(n,e)*20)/20})).sort((x,y)=>y.s-x.s||idx(x.e)-idx(y.e));
+  return ranked[0].s>0.2?{how:'guess',ex:ranked[0].e}:{how:'none',ex:null};
+}
+/* The draft the review screen edits: every item with its match. */
+function programDraft(prog){
+  return{name:prog.name||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
+    const r=resolveExercise(it.name);
+    return{name:it.name,exId:r.ex?r.ex.id:null,how:r.how,on:!(it.bare&&r.how!=='exact'),
+      sets:it.sets||3,repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets,note:it.note||''};
+  })}))};
+}
+/* The reviewed draft as what the plan builder starts from. */
+function draftToPlan(dr){
+  return{name:dr.name||'',kind:'custom',src:'import',
+    days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId).map(it=>{
+      const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
+      if(it.rest)s.rest=it.rest;
+      return s;
+    })})).filter(d=>d.slots.length)};
+}

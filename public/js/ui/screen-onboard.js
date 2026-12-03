@@ -171,6 +171,7 @@ function viewHow(first){
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder()")+
+    opt('Перенести програму','З Hevy, PDF, фото, таблиці чи тексту.',"go('progImport')")+
     '</div>'+
     (mine.length?'<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
       '<button class="lrow" style="width:100%;text-align:left" onclick="runFromPlan(\''+m.id+'\')">'+

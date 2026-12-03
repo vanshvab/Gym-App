@@ -66,7 +66,7 @@ function viewTrainBody(m){
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
     '<button class="btn block ghost" style="margin-top:10px" onclick="openBuilder();go(\'mesoNew\')">Скласти свою</button>'+
     '</div>'+
-    '<button class="btn block ghost" style="margin-top:12px" onclick="importSheet()">Перенести з іншого застосунку</button>';
+    '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=trainSignals(m)+trainBento(m,w);

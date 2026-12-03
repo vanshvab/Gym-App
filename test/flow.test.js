@@ -125,7 +125,8 @@ t('the first question offers what to train, twice — and no way of running it a
   const cards=a.buttons().map(b=>b.label);
   is(cards.filter(l=>/^(Готова програма|Свій план)/.test(l)).length,2,'two choices');
   ok(!cards.some(l=>/RP|Мезоцикл|мезоцикл|Блок/.test(l.split(' ').slice(0,4).join(' '))),'no mesocycle offered as a third kind of plan: '+cards.join(' | '));
-  is(cards.length,4,'back, two choices, the way past — nothing else: '+cards.join(' | '));
+  ok(cards.some(l=>/^Перенести програму/.test(l)),'a plan from elsewhere can be brought in: '+cards.join(' | '));
+  is(cards.length,5,'back, two choices, bringing one in, the way past — nothing else: '+cards.join(' | '));
   ok(a.has('Пізніше — покажи застосунок'),'the way past is still there');
   ok(a.view.indexOf('Твої плани')<0,'nobody on a first run has plans of their own');
 });

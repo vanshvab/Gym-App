@@ -431,6 +431,39 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:#FF9F0A;line-height:1.1;margin-top:2px}
 .rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:rgba(255,159,10,.18);color:#FF9F0A;font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
+.srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.srcgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:132px}
+.srcgrid button:active{transform:scale(.97)}
+.srcgrid b{font-size:var(--fs-md);font-weight:700;margin-top:6px}
+.srcgrid span:last-child{font-size:var(--fs-sm);color:var(--fg-3);line-height:1.35}
+.iwell2{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ctl);color:var(--fg)}
+.pibar{height:6px;border-radius:3px;background:var(--ctl);overflow:hidden;margin-top:8px}
+.pibar i{display:block;height:100%;width:8%;background:var(--fg);border-radius:3px;transition:width .3s}
+.pinote{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:var(--fs-sm);line-height:1.4}
+.pinote svg{flex:0 0 auto;color:var(--warn)}
+.pirow{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;padding:12px 10px 14px 16px;border-bottom:1px solid var(--line)}
+.pirow:last-child{border-bottom:0}
+.menu .pirow .pimain{display:flex;align-items:flex-start;gap:12px;width:auto;min-width:0;min-height:0;padding:2px 0;
+  border:0;background:none;text-align:left;justify-content:flex-start}
+.menu .pirow .pimain:active{background:none;opacity:.6}
+.pimain .grow{min-width:0}
+.pimain b{display:block;font-size:var(--fs-md);font-weight:600;line-height:1.3}
+.pimain .tiny{display:block;margin-top:3px;line-height:1.35}
+.pidot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:7px;background:var(--ok)}
+.pirow.guess .pidot{background:var(--warn)}
+.pirow.none .pidot{background:var(--bad)}
+.pirow.off .pimain,.pirow.off .pinums{opacity:.4}
+.pirow.off .pidot{background:var(--fg-3)}
+.pinums{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin:10px 0 0 20px}
+.pinums input{width:52px!important;height:36px;padding:0!important;text-align:center;border-radius:10px!important;
+  font-size:var(--fs-md)!important;font-weight:600;background:var(--ctl)!important;border:0!important;-moz-appearance:textfield}
+.pinums input::-webkit-outer-spin-button,.pinums input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pinums em{font-style:normal;color:var(--fg-3);font-size:var(--fs-md);width:12px;text-align:center}
+.pinums small{color:var(--fg-3);font-size:var(--fs-sm);margin-left:4px}
+.menu .pirow .pix{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--ctl);
+  color:var(--fg-2);display:grid;place-items:center;align-self:start}
+.menu .pirow .pix:active{background:var(--ctl-press)}
 .setrow2{padding:14px 0;border-bottom:1px solid var(--line)}
 .setrow2:last-child{border-bottom:0}
 .setrow2>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-bottom:8px;font-weight:500}
@@ -882,6 +915,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/coach.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
+<script src="js/domain/program-text.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
 <script src="js/data/sync.js"></script>
@@ -889,6 +923,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/data/import-ai.js"></script>
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
+<script src="js/data/program-import.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/data/ex-images.js"></script>
 <script src="js/data/body-male.js"></script>
@@ -909,6 +944,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-import.js"></script>
+<script src="js/ui/screen-progimport.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
