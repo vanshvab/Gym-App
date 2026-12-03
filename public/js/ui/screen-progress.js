@@ -16,8 +16,11 @@ function viewProg(){
 
   const wk=weekStart(today()),v=weeklyVol(wk),vi=weeklyInd(wk);
   const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
+  /* The same numbers as the bars under it, as a picture: what this week has
+     actually been spent on, readable without going down the list. */
   h+='<div class="sectitle">Обʼєм цього тижня</div>'+
-     '<div class="card">'+volLegend(ks)+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div>';
+     '<div class="card"><div style="width:72%;margin:0 auto 6px">'+bodyMap(bodyForWeek(v,vi),{sex:SEX()})+'</div>'+
+     volLegend(ks)+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div>';
 
   h+='<div class="sectitle">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+

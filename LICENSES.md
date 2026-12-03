@@ -75,3 +75,30 @@ Apache License, Version 2.0
 Copyright ZXing authors and the @zxing/library contributors
 https://www.apache.org/licenses/LICENSE-2.0
 ```
+
+## human-muscle — the body map
+
+`public/vendor/human-muscle.js` is `@lucawahlen/human-muscle` 1.0.0,
+unmodified: a custom element carrying a front and a back body with twenty
+named muscle groups, each of which takes its own fill and opacity.
+
+Why vector rather than the anatomy photographs it replaces. Those are a stock
+series; twenty of them is tens of megabytes in an app that is under one, none
+of it is licensed for publishing, and a raster cannot be recoloured — the
+accent colour changed once in a single afternoon, and in the light theme the
+cut-outs would read as pieces of a different app.
+
+It is loaded on demand, the first time a screen asks for a body, so it costs
+nothing on the screens that never do.
+
+One correction is applied at runtime rather than to the file: the model has
+shapes its own list of muscle groups does not cover — `shins` is one, and
+there is at least one more with no id — which nothing styles and which
+therefore paint black. Anything that comes out black is repainted in the
+colour of an unlit muscle.
+
+```
+MIT License
+Copyright (c) 2025 Luca Wahlen
+https://github.com/LucaWahlen/human-muscle-anatomy
+```

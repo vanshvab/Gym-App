@@ -89,7 +89,14 @@ function viewEx(p){
 
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
   h+='<h2 style="font-size:24px;margin:12px 0 4px">'+esc(exShown(ex))+'</h2>'+sub;
-  h+='<p class="tiny muted" style="margin-top:4px">Цільові: '+esc(musLine(ex))+(ex.sec&&ex.sec.length?' · Допоміжні: '+esc(ex.sec.map(mn).join(', ')):'')+'</p>';
+  /* The names, and the same thing drawn: full strength for what the movement
+     is for, a little under half for what it also uses. */
+  h+='<div class="card" style="margin-top:12px"><div class="row" style="align-items:flex-start;gap:14px">'+
+     '<div style="flex:0 0 46%">'+bodyMap(bodyForEx(ex),{sex:SEX&&SEX()})+'</div>'+
+     '<div class="grow"><div class="tiny dim">Цільові</div><div class="sm" style="margin-top:2px">'+esc(musLine(ex))+'</div>'+
+     (ex.sec&&ex.sec.length?'<div class="tiny dim" style="margin-top:10px">Допоміжні</div>'+
+       '<div class="sm" style="margin-top:2px">'+esc(ex.sec.map(mn).join(', '))+'</div>':'')+
+     '</div></div></div>';
   h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
   h+=exLenNote(ex);
 
