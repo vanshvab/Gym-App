@@ -63,6 +63,8 @@
      and the frame's own black background is left off so the card shows
      through instead. */
   --bm-sil:#202226; --bm-base:#9E999E; --bm-hi:#8B5CF6;
+  /* protein, fat, carbohydrate — the same three wherever a macro is drawn */
+  --mp:#F08A6C; --mf:#EFC45E; --mc:#6BC48E;
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
@@ -254,6 +256,37 @@ main{padding-block:8px 44px;
 .exframe img:last-child{animation-delay:1.2s}
 @keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.exframe img{animation:none}.exframe img:last-child{opacity:0}}
+/* ---- the strategy screen ----
+   The planned week: one column a day, each macro a block whose height is the
+   energy it carries, so the columns compare by eye and a training day is
+   visibly taller in carbohydrate than a rest day. */
+.prow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+.pcol{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.pkc{font-size:10px;text-align:center;color:var(--accent-ink);background:var(--hi);
+  border-radius:999px;padding:2px 0;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.pstack{display:flex;flex-direction:column;justify-content:flex-end;height:190px;gap:3px}
+.pblk{display:flex;align-items:center;justify-content:center;border-radius:5px;
+  font-size:10px;color:#101014;font-weight:600;overflow:hidden;min-height:16px}
+.pday{text-align:center;font-size:var(--fs-xs);color:var(--fg-3);margin-top:6px}
+.pcol.on .pday{color:var(--fg);font-weight:600}
+.pcol.on .pstack{outline:1px solid var(--fg-3);outline-offset:3px;border-radius:7px}
+/* three figures across a card */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.g3 b{display:block;font-size:var(--fs-xl);font-weight:600;line-height:1.1}
+.g3 span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:3px}
+/* the numbered reasoning */
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0;padding-bottom:0}
+.step:first-child{padding-top:0}
+.sn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line-strong);
+  display:grid;place-items:center;font-size:var(--fs-xs);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.sbody{min-width:0}
+/* what feeds the model: a dot that says how ready each stream is */
+.irow{display:flex;gap:10px;align-items:flex-start}
+.idot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--line-strong)}
+.idot.part{background:var(--warn)}
+.idot.on{background:var(--ok)}
+
 /* ---- the nutrition dashboard ----
    Three cards swiped through, the way the reference app carries them. A real
    scroller with snap points, not a script that moves a track: the finger
@@ -1084,6 +1117,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/screen-onboard.js"></script>
 <script src="js/ui/screen-food.js"></script>
 <script src="js/ui/screen-checkin.js"></script>
+<script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-profile.js"></script>

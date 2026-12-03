@@ -92,8 +92,12 @@ function phaseCard(ck){
   /* The title and the pill used to share one row, and a long pill squeezed
      "Маса · Рекомендований" into two lines broken after the separator. They
      wrap now, and the rate detail sits under both. */
-  return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
-    '<div class="tiny dim">Фаза</div>'+
+  /* The card opens the strategy screen now, not the rate sheet: what the plan
+     is and where it came from is the question this card raises, and changing
+     the rate is one button on the screen it opens. */
+  return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
+    '<div class="spread"><div class="tiny dim">Фаза</div>'+
+    '<span class="tiny dim">Стратегія ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
       '<b class="sm" style="font-size:15px">'+DIET_KIND_N[ph.kind]+(ph.kind==='maintain'?'':' · '+esc(pre.n))+'</b>'+
       when+'</div>'+
@@ -369,12 +373,21 @@ function dashEnergy(){
   return h;
 }
 
+/* The one-letter macro marks, chosen by language rather than translated. A
+   single Cyrillic letter is exactly the kind of dictionary key that matches
+   inside a longer word — the same reason the weekday names come from the
+   browser instead of a two-letter table. */
+function macroL(k){
+  const uk={kcal:'ккал',p:'Б',f:'Ж',c:'В'}, en={kcal:'kcal',p:'P',f:'F',c:'C'};
+  return (LANGUAGE()==='en'?en:uk)[k]||k;
+}
+
 /* ---------- weekly grid, consumed or remaining ---------- */
 function dashWeek(){
   const ws=weekStart(today()), g0=ST.food.goals, g={kcal:fnum(g0.kcal),p:fnum(g0.p),c:fnum(g0.c),f:fnum(g0.f)};
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
   const rows=[['kcal',g.kcal,'var(--hi)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
-  const lab={kcal:'ккал',p:'Б',f:'Ж',c:'В'};
+
   /* Four rows of columns with nothing naming them: the `lab` table above was
      written and then never used, so the only words on the block were "0" and
      "з 0" and it could not be read at all. Each row says what it is, and the
@@ -390,7 +403,7 @@ function dashWeek(){
      '<span></span></div>';
   rows.forEach(([k,goal,col])=>{
     h+='<div style="'+GRID+';margin-bottom:10px">'+
-       '<span class="tiny dim" style="padding-bottom:2px">'+lab[k]+'</span>';
+       '<span class="tiny dim" style="padding-bottom:2px">'+macroL(k)+'</span>';
     days.forEach(x=>{
       const val=k==='kcal'?x.t.kcal:x.t[k];
       const shown=WGMODE==='consumed'?val:Math.max(0,goal-val);

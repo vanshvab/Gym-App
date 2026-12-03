@@ -58,6 +58,7 @@ const SHELL = [
   './js/ui/screen-onboard.js',
   './js/ui/screen-food.js',
   './js/ui/screen-checkin.js',
+  './js/ui/screen-strategy.js',
   './js/ui/screen-activities.js',
   './js/ui/screen-progress.js',
   './js/ui/screen-profile.js',
