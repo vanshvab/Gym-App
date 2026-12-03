@@ -243,9 +243,15 @@ function viewLog(){
   let h='<div class="card" style="position:sticky;top:0;z-index:10;margin-bottom:14px">'+
     '<div class="spread"><button class="iconbtn" style="background:var(--tile-2)" onclick="minimizeLog()" aria-label="Згорнути тренування" title="Згорнути тренування">'+
     ''+icon('down',18)+'</button>'+
-    '<div class="grow"><b>'+esc(d.dayName)+'</b>'+
-    '<div class="tiny muted">'+(m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'—')+'</div></div>'+
-    '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
+    /* The day name is NOT repeated here. It is already two lines above in the
+       page's own sub-header, and squeezing it between a collapse button and
+       a Finish button broke it after "Heavy" and left "· W4" stranded on a
+       line of its own. The card's job is the week's target and the running
+       totals; the title is the page's. */
+    '<div class="grow" style="min-width:0"><b style="display:block">'+
+      (m?(isDeload(m,d.week)?'Розвантаження':'Ціль: RIR '+rirFor(m,d.week)):'Без блоку')+'</b>'+
+    '<div class="tiny muted">'+(m?('тиждень '+d.week+(isDeload(m,d.week)?' · далеко від відмови':'')):'вага й повтори, без ramp')+'</div></div>'+
+    '<button class="btn primary sm" style="flex:none" onclick="finishPrompt()">Завершити</button></div>'+
     '<div class="row" style="margin-top:12px;gap:18px">'+
     '<div><div class="tiny dim">Час</div><b class="num" id="durv" style="'+big+'">'+fmtClock(dur)+'</b></div>'+
     '<div><div class="tiny dim">Стим. повт.</div><b class="num" style="'+big+'">'+st.stim+'</b></div>'+
