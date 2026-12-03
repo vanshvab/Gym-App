@@ -1301,6 +1301,7 @@ Object.assign(DICT,{
   "Оновити": "Update",
   "Нова версія": "New version",
   "Готова до запуску": "Ready to launch",
+  "зараз": "now",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

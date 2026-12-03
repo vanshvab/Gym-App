@@ -36,8 +36,14 @@ function toast(msg,opt){
   const kind=opt.kind||toastKind(msg), ic={ok:'check',warn:'warn',bad:'warn',info:'info'}[kind]||'info';
   let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
   el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role','status');
+  /* Composed the way an iOS banner is: an icon tile on the left; then a
+     header line with the app's name and "now"; then the title in semibold
+     and the detail in regular — the same weights the rest of the app uses
+     for a heading and its body. */
+  const title=opt.sub?tr(msg):'', body=opt.sub?tr(opt.sub):tr(msg);
   el.innerHTML='<span class="iwell">'+icon(ic,20,0,true)+'</span>'+
-    '<span class="itext"><b>'+esc(tr(msg))+'</b>'+(opt.sub?'<span>'+esc(tr(opt.sub))+'</span>':'')+'</span>'+
+    '<span class="ihead"><span>OVERHUMAN</span><span>'+esc(tr('зараз'))+'</span></span>'+
+    '<span class="itext">'+(title?'<b>'+esc(title)+'</b>':'')+'<span class="ibody'+(title?'':' solo')+'">'+esc(body)+'</span></span>'+
     (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'');
   if(opt.action)el.querySelector('.iact').onclick=function(){el.remove();opt.action.fn()};
   el.onclick=function(e){if(!e.target.closest||!e.target.closest('.iact'))hide()};
