@@ -269,3 +269,38 @@ function tabSwipe(){
   },{passive:true});
 }
 tabSwipe();
+
+/* ---------- which effort scale is shown ----------
+   Three ways of saying the same thing, and the engine only understands one.
+
+   Reps in reserve is what the model is built on: every landmark, the ramp,
+   the performance score and the volume ceiling are written in RIR, and
+   NUTRITION.md and the mesocycle rules quote it. RPE is the same number
+   upside down — RPE 8 is two reps in reserve — so it is a display, not a
+   second field. It is converted on the way in and on the way out, and
+   nothing below the UI ever learns which scale was shown. The alternative,
+   storing whichever the lifter picked, would mean every rule downstream
+   having to ask, and a log that changes meaning when a setting changes.
+
+   'off' is a real answer too. Someone who does not want to be asked gets
+   weight and reps only; the engine already treats a missing reserve as "the
+   plan was followed" and says so in its own notes, so it degrades into a
+   worse engine rather than a broken one — and the screen says as much. */
+const EFFORT_SCALES={
+  rir:{n:'Запас повторів (RIR)',
+       d:'Скільки повторів лишалось у запасі. 0 — до відмови, 2 — лишалось два. Рушій побудований саме на цьому.'},
+  rpe:{n:'RPE 6–10',
+       d:'Та сама шкала навпаки: RPE 10 — до відмови, RPE 8 — лишалось два. Звична шкала в пауерліфтингу.'},
+  off:{n:'Не питати',
+       d:'Лише вага й повтори. Рушій тоді вважає, що план виконано, і сети ростимуть обережніше — без запасу він не бачить, коли ти близько до межі.'}
+};
+const effortScale=()=>{const x=ST.settings&&ST.settings.effort;return EFFORT_SCALES[x]?x:'rir'};
+/* RIR as the lifter sees it, and back. */
+const rirToShown=v=>effortScale()==='rpe'?10-v:v;
+const shownToRir=v=>effortScale()==='rpe'?10-v:v;
+/* The values offered, in the order they are shown. */
+const effortChoices=()=>effortScale()==='rpe'?[10,9,8,7,6]:[0,1,2,3,4,5];
+const effortLabel=v=>effortScale()==='rpe'
+  ? (v===6?'≤6':String(v))
+  : (v===5?'5+':String(v));
+const effortName=()=>effortScale()==='rpe'?'RPE':'RIR';

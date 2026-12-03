@@ -235,7 +235,10 @@ function viewLog(){
     if(tl)h+='<p class="tiny" style="margin:8px 0 0"><b class="num">'+tl+'</b></p>';
     if(en.hint)h+='<p class="tiny" style="margin:4px 0 0;color:var(--signal)">'+esc(en.hint)+'</p>';
 
-    h+='<div class="sets" style="margin-top:10px"><div class="sethead"><span>#</span><span>Було</span><span>Вага</span><span>Повт.</span><span>RIR</span><span></span></div>';
+    const eff=effortScale()!=='off';
+    h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
+       '<span>#</span><span>Було</span><span>Вага</span><span>Повт.</span>'+
+       (eff?'<span>'+effortName()+'</span>':'')+'<span></span></div>';
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
@@ -253,14 +256,15 @@ function viewLog(){
         '<div class="prev">'+prevCell+'</div>'+
         '<input type="number" inputmode="decimal" step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">'+
-        '<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+(s.fail?'ДО ВІДМ.':(s.rir===''?'RIR':(s.rir>=5?'5+':s.rir)))+'</button>'+
+        (eff?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
+          (s.fail?'ДО ВІДМ.':(s.rir===''?effortName():effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" onclick="doneSet('+ei+','+si+')">✓</button></div>'+
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
     });
     h+='</div>';
     h+='<div class="row" style="margin-top:9px"><button class="btn sm grow" onclick="addSet('+ei+')">+ Сет</button>'+
        (en.sets.length>1?'<button class="btn sm" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+
-       '<button class="btn sm" onclick="rirPad('+ei+')">RIR</button></div>';
+       (eff?'<button class="btn sm" onclick="rirPad('+ei+')">'+effortName()+'</button>':'')+'</div>';
     h+='</div>';
   });
   h+='<button class="btn block" onclick="pickExercise(function(id){addEntry(id)})">+ Додати вправу</button>';
@@ -436,10 +440,13 @@ function dropSetAt(ei,si){
 function rirPad(ei){
   const en=ST.draft.entries[ei];
   const on='background:var(--accent);color:var(--accent-ink);border-color:transparent';
-  let h='<h3>RIR для сетів</h3><p class="muted sm">Скільки повторів лишалось у запасі. 0 = до відмови.</p>';
+  /* The buttons carry whichever scale is set; setRir() is handed the shown
+     number and converts. Nothing below the UI learns which scale it was. */
+  let h='<h3>'+effortName()+' для сетів</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
   en.sets.forEach((s,si)=>{
     h+='<div class="lrow"><span class="grow sm">Сет '+(si+1)+(s.warm?' (W)':'')+'</span>'+
-      [0,1,2,3,4,5].map(v=>'<button class="btn sm" style="padding:9px 11px;'+(s.rir===v?on:'')+'" onclick="setRir('+ei+','+si+','+v+')">'+(v===5?'5+':v)+'</button>').join('')+'</div>';
+      effortChoices().map(v=>'<button class="btn sm" style="padding:9px 11px;'+
+        (s.rir===shownToRir(v)?on:'')+'" onclick="setRir('+ei+','+si+','+shownToRir(v)+')">'+effortLabel(v)+'</button>').join('')+'</div>';
   });
   h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
   sheet(h);

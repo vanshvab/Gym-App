@@ -236,6 +236,9 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
    a weight can be 107.5 and reps are almost never more than two digits.
    Equal columns clipped the weight on every heavy lift. */
 .sethead,.setrow{display:grid;grid-template-columns:26px 50px minmax(0,1.45fr) minmax(0,1fr) 50px 34px;gap:5px;align-items:center}
+/* With the effort question turned off the column goes, rather than standing
+   empty: a blank cell in every row reads as something that failed to load. */
+.sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:26px 54px minmax(0,1.5fr) minmax(0,1fr) 38px}
 .setrow .prev{font-size:11px;color:var(--fg-3);text-align:center;line-height:1.15;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .setrow .prev .x{opacity:.55}

@@ -118,10 +118,28 @@ function profileSheet(){
     [['on','Переносити'],['off','Однаково щодня']].map(function(o){return '<option value="'+o[0]+'"'+((ST.settings.cycleCarbs===false?'off':'on')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     /* Was a number box labelled "seconds", which asked a person to do
        arithmetic to answer a question they think about in minutes. */
+    /* Three ways of saying the same thing, with what each one means written
+       under it — a setting that changes what a screen asks for, offered with
+       no explanation, is a setting nobody will touch. */
+    '<div class="sectitle" style="margin:16px 0 6px">Як питати про зусилля</div>'+
+    Object.keys(EFFORT_SCALES).map(function(k){
+      const on=effortScale()===k;
+      return'<button class="lrow" style="width:100%;text-align:left;align-items:flex-start" onclick="setEffort(\''+k+'\')">'+
+        '<span class="grow"><span class="nm sm">'+EFFORT_SCALES[k].n+'</span>'+
+        '<span class="tiny dim" style="display:block;margin-top:2px">'+EFFORT_SCALES[k].d+'</span></span>'+
+        (on?'<span class="tiny" style="color:var(--ok);flex:none;margin-left:8px">✓</span>':'')+'</button>';
+    }).join('')+
     '<div class="sectitle" style="margin:16px 0 4px">Відпочинок за замовчуванням</div>'+
     wheelHTML('p_rest',REST_STEPS,ST.settings.rest||150,'Відпочинок за замовчуванням')+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
   wheelInit('p_rest');
+}
+/* Saved at once, not on "Save": the explanation under each option describes
+   what the logger will ask for, and the point of tapping one is to see the
+   choice take. */
+function setEffort(k){
+  ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
+  save();profileSheet();render();
 }
 function saveProfile(){
   ST.profile.name=$('#p_n').value.trim();
