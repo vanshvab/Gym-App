@@ -121,6 +121,7 @@ ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to b
    draw it — otherwise the first screen after a restart is a blank page. */
 ST.draft=normalizeDraft(ST.draft);
 document.documentElement.lang=LANGUAGE();
+try{refreshEstimate()}catch(e){}
 if(CL().token)cloudPush();
 restoreUI();
 render();

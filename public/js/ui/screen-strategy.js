@@ -12,6 +12,7 @@
 */
 
 function viewStrategy(){
+  SXI=[];
   let h='<h2 class="ptitle">Стратегія</h2>'+
     '<div class="psub">План, звідки він узявся і що модель уже вивчила</div>';
   h+=stratShortcuts();
@@ -176,12 +177,12 @@ function stratShortcuts(){
     tiles.push(['Ціль',DIET_KIND_N[ph.kind]||'',
       '<span class="vis vgoal">'+icon(ar,22,0,true)+'<b class="num">'+(sign?(sign>0?'+':'−')+(Math.round(pre.pct*100)/100)+'%':'±0')+'</b></span>','phaseSheet()']);
   }
-  { // targets: the split of the day's energy
-    const g=foodState().goals, P=(g.p||0)*4, F=(g.f||0)*9, Cc=(g.c||0)*4, T=P+F+Cc;
+  { // today: the program's target for this very day
+    const g=dayTargets(today()), P=(g.p||0)*4, F=(g.f||0)*9, Cc=(g.c||0)*4, T=P+F+Cc;
     const seg=T?'<i style="flex:'+P+';background:var(--mp)"></i><i style="flex:'+F+';background:var(--mf)"></i><i style="flex:'+Cc+';background:var(--mc)"></i>'
       :'<i style="flex:1;background:var(--zone-0)"></i>';
-    tiles.push(['Цілі на день',g.kcal>0?fnum(g.kcal)+' '+tr('ккал'):'Задати вручну',
-      '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','goalsSheet()']);
+    tiles.push(['Сьогодні',g.kcal>0?fnum(g.kcal)+' '+tr('ккал'):'Цілей ще немає',
+      '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','todaySheet()']);
   }
   return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
     '<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
@@ -197,6 +198,27 @@ function stratShortcuts(){
    shared style two of them are his and two are the engine's, and the
    sentence claimed all four either way. A mark per figure can be read
    without reading, which is what was asked for. */
+/* Today, from the program: what to eat today and why it is that number —
+   not a form. Setting targets by hand is a rare override and sits under it. */
+function todaySheet(){
+  const t=dayTargets(today()), g=foodState().goals, ph=curPhase(), src=goalSource();
+  if(!(g.kcal>0))return goalsSheet();
+  const isT=t.kind==='train', d=Math.round(t.kcal-g.kcal);
+  const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
+  const from=goalsEstimated()?'Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.':
+    (src.kcal==='you'?'Задано вручну — до наступного чек-іну.':'Виміряно на чек-іні з твоєї їжі й ваги.');
+  sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
+    '<div class="tdhead"><div><b class="num">'+fnum(t.kcal)+'<small> '+esc(tr('ккал'))+'</small></b>'+
+      (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fnum(Math.abs(d))+' '+esc(tr('до середнього'))+' '+fnum(g.kcal)+'</span>':'')+'</div>'+
+      (t.kind!=='flat'?'<span class="pgkind'+(isT?' t':'')+'">'+(isT?icon('train',14):icon('sleep',14))+esc(tr(isT?'Тренування':(t.kind==='deload'?'Делоад':'Відпочинок')))+'</span>':'')+'</div>'+
+    '<div class="tdmac">'+[['p','Білок','var(--mp)'],['f','Жири','var(--mf)'],['c','Вуглеводи','var(--mc)']].map(r=>
+      '<div><i style="background:'+r[2]+'"></i><b class="num">'+fnum(t[r[0]])+'<small> '+esc(tr('г'))+'</small></b><span>'+esc(tr(r[1]))+'</span></div>').join('')+'</div>'+
+    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr('З програми'))+' «'+esc(tr(DIET_KIND_N[ph.kind]||''))+'». '+esc(tr(why))+'</p>'+
+    '<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(from))+'</p>'+
+    '<button class="btn block" style="margin-top:16px" onclick="closeSheet();stratGo(\'.pgcard\')">'+esc(tr('Увесь тиждень'))+'</button>'+
+    '<button class="linkbtn" style="display:block;margin:14px auto 0" onclick="goalsSheet()">'+esc(tr('Задати цілі вручну'))+'</button>');
+}
+function stratGo(sel){const e=$(sel);if(e)window.scrollTo({top:e.getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}
 const SRC_MARK={
   you:{t:'Твоє',cls:'you'},
   measured:{t:'Виміряно',cls:'meas'},
@@ -227,10 +249,9 @@ function stratTargets(){
   if(push)h+='<div class="pushrow '+(push.k==='ok'?'ok':'warn')+'">'+
     '<b class="sm">'+esc(tr(push.t))+'</b>'+
     '<div class="tiny" style="margin-top:3px">'+esc(tr(push.d))+'</div></div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn grow" onclick="goalsSheet()">'+esc(tr('Задати вручну'))+'</button>'+
-    '<button class="btn primary grow" onclick="checkInSheet()">'+esc(tr('Порахувати'))+'</button></div>';
-  h+='<button class="btn block ghost" style="margin-top:8px" onclick="protSheet()">'+
-    esc(tr('Скільки білка'))+' · '+protPerKg(curPhase().kind).toFixed(1)+' '+esc(tr('г/кг'))+'</button>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn grow" onclick="protSheet()">'+
+    esc(tr('Білок'))+' · '+protPerKg(curPhase().kind).toFixed(1)+' '+esc(tr('г/кг'))+'</button>'+
+    '<button class="btn grow ghost" onclick="goalsSheet()">'+esc(tr('Вручну'))+'</button></div>';
   return h+'</div>';
 }
 /* The lifter's own choice of protein, with what each one actually buys. */
@@ -287,6 +308,20 @@ function stratGoal(){
   return h+'</div>';
 }
 
+/* ---------- explanations behind a tap ----------
+   The reasoning stays, but out of the way: a tile shows the number, the
+   sheet behind it says where it came from. A screen of paragraphs reads as
+   complicated even when every sentence is right. */
+let SXI=[];
+function sx(title,value,body,src,extra){SXI.push({title:title,value:value,body:body,src:src,extra:extra||''});return SXI.length-1}
+function stratInfo(i){
+  const x=SXI[i]; if(!x)return;
+  sheet('<h3>'+esc(tr(x.title))+'</h3>'+
+    (x.value?'<div class="sxval num">'+esc(x.value)+'</div>':'')+
+    (x.body?'<p class="sm" style="margin:10px 0 0;color:var(--fg-2)">'+esc(tr(x.body))+'</p>':'')+
+    (x.src?'<p class="tiny dim" style="margin:10px 0 0">'+esc(x.src)+'</p>':'')+x.extra);
+}
+
 /* ---------- how the program was designed ----------
    The numbered reasoning, the way the reference lays it out: the measured
    expenditure, then the average target that the rate implies, then each
@@ -303,50 +338,55 @@ function stratStep(n,title,value,body,src){
 }
 function stratDesign(){
   const f=foodState(), plan=f.plan, g=f.goals, c=checkIn();
-  let h='<div class="sectitle">Як складено програму</div><div class="card">';
+  let h='<div class="sectitle">Як складено програму</div>';
   if(!(g.kcal>0)&&!plan)
-    return h+'<p class="tiny muted" style="margin:0">Поки нема чого пояснювати: цілей ще немає. Вони зʼявляться з першим виміром витрат.</p></div>';
-
-  const tdee=plan&&plan.tdee>0?Math.round(plan.tdee):(c?c.measured.tdee:null);
-  h+=stratStep(1,'Виміряні витрати',tdee?fnum(tdee)+' ккал':'—',
-    tdee?'Пораховано з того, скільки ти зʼїв і як за цей час рухалася вага за трендом. Це вимір, а не формула: жодна формула не знає твого NEAT.'
-        :'Ще не виміряно. Треба тиждень записаної їжі й чотири зважування.',
-    tdee?'за '+(c?c.measured.days:14)+' днів':'');
-
-  h+=stratStep(2,'Середня ціль',g.kcal>0?fnum(g.kcal)+' ккал':'—',
-    g.kcal>0?'Витрати мінус (або плюс) твій темп: '+
-      ratePct(curPhase().kind,dietPreset(curPhase().kind,curPhase().preset))+'.':'',
-    '');
-
-  /* The macro reasoning, when a check-in has it. Every line already carries
-     its own arithmetic and its own source in the engine. */
+    return h+'<div class="card"><p class="tiny muted" style="margin:0">Поки нема чого пояснювати: цілей ще немає. Вони зʼявляться з першим виміром витрат.</p></div>';
+  const meas=plan&&plan.tdee>0?Math.round(plan.tdee):(c?c.measured.tdee:null);
+  const est=!meas&&f.estTdee>0?f.estTdee:null, tdee=meas||est;
+  const ph=curPhase();
+  const i1=sx(meas?'Виміряні витрати':'Витрати — оцінка',tdee?fnum(tdee)+' ккал':'—',
+    meas?'Пораховано з того, скільки ти зʼїв і як за цей час рухалася вага за трендом. Це вимір, а не формула: жодна формула не знає твого NEAT.'
+        :(est?'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1.55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.'
+             :'Ще не виміряно. Треба тиждень записаної їжі й чотири зважування.'),
+    meas?'за '+(c?c.measured.days:14)+' днів':'');
+  const i2=sx('Середня ціль',g.kcal>0?fnum(g.kcal)+' ккал':'—',
+    g.kcal>0?'Витрати мінус (або плюс) твій темп: '+ratePct(ph.kind,dietPreset(ph.kind,ph.preset))+'.':'','');
+  let mx='';
   if(c&&c.macros&&c.macros.why){
     const y=c.macros.why;
-    const rows=[['Білок',y.p,c.p+' г'],['Жири',y.f,c.f+' г'],['Вуглеводи',y.c,c.c+' г']];
-    rows.forEach(function(r,i){
+    [['Білок',y.p,c.p+' г'],['Жири',y.f,c.f+' г'],['Вуглеводи',y.c,c.c+' г']].forEach(function(r){
       if(!r[1])return;
-      h+=stratStep(3+i,r[0],r[2],r[1].text&&r[1].text[0]?r[1].text[0]:'',
-        (r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+r[1].src.map(function(k){return DIET_SRC[k]||''}).join(' · '):''));
+      mx+='<div class="sxrow"><b>'+esc(tr(r[0]))+' · '+esc(r[2])+'</b><p>'+esc(r[1].text&&r[1].text[0]?r[1].text[0]:'')+'</p>'+
+        '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+r[1].src.map(function(k){return DIET_SRC[k]||''}).join(' · '):''))+'</span></div>';
     });
-  } else {
-    h+=stratStep(3,'Макроси',g.p?fnum(g.p)+' Б · '+fnum(g.f)+' Ж · '+fnum(g.c)+' В':'—',
-      'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами показує чек-ін.','');
   }
-  return h+'</div>';
+  const i3=sx('Макроси',g.p?fnum(g.p)+' Б · '+fnum(g.f)+' Ж · '+fnum(g.c)+' В':'—',
+    mx?'':'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами показує чек-ін.','',mx);
+  const tile=function(i,lab,val,sub){return'<button class="sxtile" onclick="stratInfo('+i+')"><span>'+esc(tr(lab))+'</span><b class="num">'+val+'</b><em>'+esc(tr(sub))+'</em></button>'};
+  h+='<div class="sxflow">'+
+    tile(i1,'Витрати',tdee?fnum(tdee):'—',meas?'ккал · вимір':(est?'ккал · оцінка':'ще не виміряно'))+
+    '<i>'+icon('fwd',14)+'</i>'+
+    tile(i2,'Ціль',g.kcal>0?fnum(g.kcal):'—','ккал · з темпом')+
+    '<i>'+icon('fwd',14)+'</i>'+
+    tile(i3,'Макроси',g.p?fnum(g.p)+'<small>Б</small>':'—',g.p?fnum(g.f)+' Ж · '+fnum(g.c)+' В':'')+
+    '</div>';
+  return h;
 }
 
 /* ---------- what feeds the model ----------
    The honest part. Four streams go into the plan, each is in a different
    state of readiness, and each changes something different. A row says what
    it has, and what it does — not "connected", which says nothing. */
+let SXOK=[];
 function stratRow(ok,title,value,what){
-  return'<div class="irow"><span class="idot '+(ok===2?'on':(ok===1?'part':''))+'"></span>'+
-    '<div class="grow"><b class="sm">'+esc(title)+'</b>'+
-    '<div class="tiny dim num">'+esc(value)+'</div>'+
-    '<div class="tiny muted" style="margin-top:4px">'+esc(what)+'</div></div></div>';
+  SXOK.push(ok);
+  const i=sx(title,value,what,'');
+  return'<button class="sxin" onclick="stratInfo('+i+')"><span class="idot '+(ok===2?'on':(ok===1?'part':''))+'"></span>'+
+    '<b>'+esc(tr(title))+'</b><em class="num">'+esc(tr(value))+'</em></button>';
 }
 function stratInputs(){
-  let h='<div class="sectitle">Що живить модель</div><div class="card stack">';
+  SXOK=[];
+  let h='<div class="sxgrid">';
 
   /* food */
   let fed=0; for(let i=0;i<14;i++){const d=addDays(today(),-i); if(dayFood(d).length&&dayCounted(d,dayTotals(d).kcal))fed++}
@@ -383,7 +423,8 @@ function stratInputs(){
       n?('сон '+(sl/n).toFixed(1)+' · енергія '+(en/n).toFixed(1)+' з 5, за '+n+' дн.'):'ще немає відповідей',
       'Падіння сну й енергії на тлі того самого обʼєму — перша ознака, що відновлення не встигає. Це не міняє калорій само собою: воно читається разом із результатом у залі, перш ніж додавати сети.');
   }
-  return h+'</div>';
+  const ready=SXOK.filter(function(x){return x===2}).length;
+  return'<div class="sectitle">Що живить модель <span class="sxready">'+ready+' / '+SXOK.length+'</span></div>'+h+'</div>';
 }
 
 /* ---------- what has actually changed ----------
@@ -396,6 +437,7 @@ function stratCheckins(){
     return h+'<div class="card"><p class="tiny muted" style="margin:0">Ще жодного. Перший буде, коли набереться тиждень їжі й чотири зважування — тоді модель уперше зможе порівняти план із тим, що сталось.</p></div>';
   h+='<div class="card stack">';
   hist.slice(0,12).forEach(function(x,i){
+    if(i===3)h+='<details class="ckmore"><summary>'+esc(tr('Раніші чек-іни'))+' · '+(Math.min(12,hist.length)-3)+'</summary>';
     const prev=hist[i+1];
     const d=prev?x.kcal-prev.kcal:0;
     h+='<div class="lrow"><div class="grow"><b class="sm num">'+fnum(x.kcal)+' ккал</b>'+
@@ -404,10 +446,12 @@ function stratCheckins(){
       '</div>'+(prev?'<b class="num tiny" style="color:'+(d?(d>0?'var(--warn)':'var(--hi)'):'var(--fg-3)')+'">'+
         (d?sgn(d):'без змін')+'</b>':'<span class="pill">перший</span>')+'</div>';
   });
+  if(Math.min(12,hist.length)>3)h+='</details>';
   return h+'</div>';
 }
 /* The engine's own reasons, in words. */
 const CK_WHY={
+  estimate:'стартова оцінка — до першого виміру',
   first:'перший вимір — беру як є',
   phase:'змінено фазу',
   believed:'розбіжність тримається — приймаю як нові витрати',

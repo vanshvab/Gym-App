@@ -394,6 +394,39 @@ main{padding-block:8px 44px;
    The planned week: one column a day, each macro a block whose height is the
    energy it carries, so the columns compare by eye and a training day is
    visibly taller in carbohydrate than a rest day. */
+.tdhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tdhead b{display:block;font-family:var(--font-brand);font-size:36px;font-weight:800;line-height:1}
+.tdhead b small{font-size:var(--fs-sm);font-weight:600;color:var(--fg-3)}
+.tdhead span:not(.pgkind){display:block;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
+.tdmac{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tdmac>div{padding:12px;border-radius:12px;background:var(--tile-2)}
+.tdmac i{display:block;width:18px;height:4px;border-radius:2px}
+.tdmac b{display:block;margin-top:8px;font-size:var(--fs-lg);font-weight:700}
+.tdmac b small{font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
+.tdmac span{font-size:var(--fs-xs);color:var(--fg-3)}
+.stsc>.stsct:last-child:nth-child(odd){grid-column:1/-1}
+.sxflow{display:grid;grid-template-columns:1fr 14px 1fr 14px 1fr;align-items:center;gap:4px}
+.sxflow>i{display:flex;justify-content:center;color:var(--fg-3)}
+.sxtile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px 12px;border:0;border-radius:var(--r);background:var(--tile);text-align:left;color:var(--fg);cursor:pointer;min-height:96px}
+.sxtile:active{transform:scale(.97)}
+.sxtile span{font-size:var(--fs-xs);color:var(--fg-3)}
+.sxtile b{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:800;line-height:1.1}
+.sxtile b small{font-size:var(--fs-xs);font-weight:600;color:var(--fg-3);margin-left:2px}
+.sxtile em{font-style:normal;font-size:10px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sxgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sxin{display:grid;grid-template-columns:10px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:14px;border:0;border-radius:var(--r);background:var(--tile);text-align:left;color:var(--fg);cursor:pointer}
+.sxin:active{transform:scale(.97)}
+.sxin .idot{grid-row:1;margin:0}
+.sxin b{font-size:var(--fs-sm);font-weight:600}
+.sxin em{grid-column:2;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxready{float:right;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3);font-family:inherit}
+.sxval{font-family:var(--font-brand);font-size:28px;font-weight:800}
+.sxrow{padding:12px 0;border-top:1px solid var(--line)}
+.sxrow b{font-size:var(--fs-sm)}
+.sxrow p{margin:4px 0 0;font-size:var(--fs-sm);color:var(--fg-2)}
+.sxrow span{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--fg-3)}
+.ckmore summary{padding:12px 0 4px;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);cursor:pointer;list-style:none}
+.ckmore summary::-webkit-details-marker{display:none}
 .pgcard{padding-bottom:16px}
 .pghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .pghead b{display:block;font-size:var(--fs-lg);font-weight:700}
@@ -411,7 +444,9 @@ main{padding-block:8px 44px;
 .pgbar i:first-child{border-radius:8px 8px 2px 2px}
 .pgbar i:last-child{border-radius:2px 2px 8px 8px}
 .pgbar i+i{}
-.pgcol.past:not(.on) .pgbar{opacity:.45}
+.pgcol.past:not(.on) .pgbar i:nth-child(1){background:color-mix(in srgb,var(--fg) 34%,var(--tile))!important}
+.pgcol.past:not(.on) .pgbar i:nth-child(2){background:color-mix(in srgb,var(--fg) 24%,var(--tile))!important}
+.pgcol.past:not(.on) .pgbar i:nth-child(3){background:color-mix(in srgb,var(--fg) 15%,var(--tile))!important}
 .pgcol.on .pgbar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
 .pgcol.on .pgk{color:var(--fg);font-weight:700}
 .pgcol:active .pgbar{transform:scale(.96)}

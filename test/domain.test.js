@@ -1952,7 +1952,8 @@ t('phases: the goal names one, the phase carries since when, how fast and for ho
 t('a change of phase re-aims the targets at once, on the same measured expenditure',()=>{
   const {api:B}=boot();
   weigh(B,()=>84);feed(B,2900);
-  is(B.startPhase({preset:'rec'}).targets,null,'no plan yet: that takes a measurement');
+  { const r=B.startPhase({preset:'rec'}).targets;
+    ok(r&&r.kcal>0&&B.goalSource().kcal==='estimate'&&!B.ST.food.plan,'no measurement yet: a starting estimate, marked as one, and no plan pretending to be measured'); }
   B.acceptCheckIn(B.checkIn());
   is([B.ST.food.plan.tdee,B.ST.food.goals.kcal,B.checkInDue()],[2900,3060,false]);
   B.setBodyFat(17);
@@ -1960,7 +1961,7 @@ t('a change of phase re-aims the targets at once, on the same measured expenditu
   is([r.targets.kcal,B.ST.food.plan.tdee,B.ST.food.plan.n],[2550,2900,1],'2900 less 0.375 % of 84 kg a week');
   ok(B.ST.food.goals.p>168,'and protein goes up with the deficit');
   is(B.checkIn().cor.why,'soon','the plan itself is not touched again inside the week');
-  is(B.ST.food.checkins.map(x=>x.why),['phase','first']);
+  is(B.ST.food.checkins.map(x=>x.why),['phase','first','estimate'],'the starting estimate stays in the history, under the measurement that replaced it');
 });
 t('targets typed in by hand are logged, and a declined check-in still counts what it saw',()=>{
   const {api:B}=boot();

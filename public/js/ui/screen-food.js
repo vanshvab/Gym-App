@@ -575,8 +575,8 @@ const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
 function rmFood(id){ST.food.log=ST.food.log.filter(f=>safeId(f.id)!==id);save();render()}
 function goalsSheet(){
   const g=ST.food.goals;
-  sheet('<h3>Денні цілі</h3>'+
-    '<p class="muted sm">Цілі рахує модель на щотижневому чек-іні. Тут їх можна задати вручну — наступний чек-ін запропонує свої знову.</p>'+
+  sheet('<h3>Цілі вручну</h3>'+
+    '<p class="muted sm">Зазвичай не потрібно: програма сама рахує цілі й щотижня їх уточнює. Числа звідси замінять середні цілі програми до наступного чек-іну — далі модель знову запропонує свої.</p>'+
     '<div class="row" style="margin-top:12px"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" value="'+fnum(g.kcal)+'"></label>'+
     '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" value="'+fnum(g.p)+'"></label></div>'+
     '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" value="'+fnum(g.c)+'"></label>'+

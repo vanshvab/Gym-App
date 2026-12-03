@@ -315,11 +315,50 @@ function targetsFor(tdee,ph,w,lean){
     kind:ph.kind,pct:ph.pct,meals:mealsPerDay(),perKg:protPerKg(ph.kind)});
   return{t,m};
 }
-/* After the phase changed: the same planned expenditure, the new rate.
-   Nothing to do when there is no plan yet — that takes a measurement. */
+/* A starting guess at expenditure, for the weeks before there is anything to
+   measure: Mifflin–St Jeor for resting, times 1.55 for someone who lifts
+   several times a week and walks. It is a stranger's arithmetic and is
+   marked as an estimate everywhere; the first check-in replaces it with the
+   measured figure. Without it the targets sat at whatever was there before —
+   for some people an old default of 3000 kcal, on a cut. */
+const EST_ACTIVITY=1.55;
+/* Keeps the starting guess current until the first measurement: on the
+   first run, over the old 3000/175 default, and when weight, height or age
+   have moved the guess by 50 kcal or more. Never over targets set by hand. */
+function refreshEstimate(){
+  const f=foodState();
+  if(f.plan&&f.plan.tdee>0)return false;
+  if(dietStyle()==='manual')return false;
+  const w=trendAt(trendSeries(30),today()); if(!w)return false;
+  const est=estimateTdee(w), g=f.goals||{};
+  const legacy=g.kcal===3000&&g.p===175;
+  if(!(g.kcal>0)||legacy||!f.estTdee||Math.abs(est-f.estTdee)>=50){retarget();save();return true}
+  return false;
+}
+function estimateTdee(w){
+  if(!(w>0))return null;
+  const sx=SEX(), h=(typeof HEIGHT==='function'&&HEIGHT())||(sx==='f'?164:sx==='m'?178:171);
+  const a=(typeof ageNow==='function'&&ageNow())||30;
+  const bmr=10*w+6.25*h-5*a+(sx==='m'?5:sx==='f'?-161:-78);
+  return Math.round(bmr*EST_ACTIVITY/10)*10;
+}
+/* After the phase changed: the same planned expenditure, the new rate. With
+   no measurement yet, the same arithmetic runs on the starting guess, and
+   the targets say so (goalSource: 'estimate'). */
 function retarget(){
-  const f=foodState(), plan=f.plan, ph=curPhase(), w=trendAt(trendSeries(30),today());
-  if(!plan||!(plan.tdee>0)||!w)return null;
+  const f=foodState(), ph=curPhase(), w=trendAt(trendSeries(30),today());
+  let plan=f.plan;
+  if(!w)return null;
+  if(!plan||!(plan.tdee>0)){
+    if(dietStyle()==='manual')return null;
+    const est=estimateTdee(w); if(!est)return null;
+    const x=targetsFor(est,ph,w,leanMass()), m=x.m;
+    const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
+    if(g)f.goals=g;
+    f.estTdee=est;
+    logTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,tdee:est,why:'estimate',kind:ph.kind,preset:ph.preset});
+    return Object.assign({stop:x.t.stop},f.goals);
+  }
   const x=targetsFor(plan.tdee,ph,w,leanMass()), m=x.m;
   const g=styleTargets({kcal:m.kcal,p:m.p,c:m.c,f:m.f,fib:m.fib});
   if(g)f.goals=g;
@@ -782,11 +821,18 @@ function dayTargets(d){
      shift off rest days is as large as the room above the floor allows, and
      when the target already sits on the floor there is no shift at all. */
   const fl=ST.profile.goal==='cut'&&ST.food.plan&&ST.food.plan.floor>0?ST.food.plan.floor:0;
-  let shift=Math.round(g.c*0.22);                    // carbs taken off each rest day
+  /* Carbohydrate taken off each rest day, and what each training day gains
+     from it. With few training days the gain per day would balloon (two
+     sessions a week would put ~180 g on each), so it is capped at 35% of the
+     day's carbohydrate and the rest-day cut shrinks to match: the week still
+     adds up, the days just swing less. */
+  let shift=Math.round(g.c*0.22);
   if(fl)shift=Math.min(shift,Math.floor((g.kcal-fl)/4));
-  if(shift<=0)return Object.assign({},g,{kind:'flat'});
+  let add=Math.min(Math.round(shift*rest/n),Math.round(g.c*0.35));
+  shift=Math.round(add*n/rest);
+  if(shift<=0||add<=0)return Object.assign({},g,{kind:'flat'});
   const t=!!plan[d];
-  let c=t ? g.c+Math.round(shift*rest/n) : g.c-shift;
+  let c=t ? g.c+add : g.c-shift;
   if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
   return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?'train':'rest')};
