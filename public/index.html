@@ -278,7 +278,15 @@ nav.tabbar button[aria-current="page"]::after{content:"";position:absolute;botto
   padding-right:max(18px,env(safe-area-inset-right,0px));
   max-width:720px;margin:0 auto;width:100%;
   padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
-.grab{width:38px;height:4px;border-radius:999px;background:var(--line);margin:0 auto 16px}
+/* The grab bar is also the handle: a sheet can be dragged down to close. It
+   is padded well past its 4px of ink so there is something to catch with a
+   thumb, and touch-action tells the browser this one gesture is ours — the
+   page would otherwise start scrolling as soon as the finger moved. */
+.grabwrap{padding:4px 0 12px;margin:-4px 0 4px;touch-action:none;cursor:grab}
+.grab{width:38px;height:4px;border-radius:999px;background:var(--line);margin:0 auto}
+.sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.sheet.dragging{transition:none}
+.scrim{transition:background .22s linear}
 .sheet h3{font-size:21px;margin-bottom:10px}
 
 .lrow{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}

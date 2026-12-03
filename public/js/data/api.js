@@ -74,20 +74,64 @@ async function signOut(){
   try{await api('auth/logout',{method:'POST',body:{}})}catch(e){}
   CL().token=null;CL().user=null;CL().synced={};save();render();
 }
+/* What a nickname may be, in one place, so the screen and the check cannot
+   drift apart. The server enforces the same rule; this is here so that the
+   answer arrives before a round trip rather than after one. */
+const HANDLE_RE=/^[A-Za-z0-9_]{3,20}$/;
+const handleBare=h=>String(h||'').trim().replace(/^@+/,'');
+
 function editAccount(){
   const u=CL().user;
+  /* The @ is shown, not typed. It used to be part of the value in the field,
+     so the field arrived holding "@vanshvab" — which the server rejects,
+     every time, for a character the person never entered. */
   sheet('<h3>Акаунт</h3>'+
-    '<label class="field"><span>Нікнейм</span><input type="text" id="ac_h" value="'+esc(u.handle)+'"></label>'+
-    '<p class="tiny dim" style="margin:6px 0 0">За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм.</p>'+
+    '<label class="field"><span>Нікнейм</span>'+
+    '<div class="row" style="gap:0;align-items:stretch">'+
+      '<span class="dim" style="display:flex;align-items:center;padding:0 2px 0 14px;background:var(--tile-2);'+
+        'border:1px solid var(--line);border-right:0;border-radius:var(--r-sm) 0 0 var(--r-sm);font-size:16px">@</span>'+
+      '<input type="text" id="ac_h" class="grow" style="border-radius:0 var(--r-sm) var(--r-sm) 0;padding-left:2px" '+
+      'autocapitalize="off" value="'+esc(handleBare(u.handle))+'" oninput="acCheck()">'+
+    '</div></label>'+
+    '<p class="tiny dim" style="margin:6px 0 0">За ним тебе знаходять друзі. Пошуку людей у застосунку немає — тільки точний нікнейм. '+
+    'Від 3 до 20 символів: латинські літери, цифри, _</p>'+
     '<label class="field" style="margin-top:12px"><span>Імʼя</span><input type="text" id="ac_n" value="'+esc(u.name||'')+'"></label>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="saveAccount()">Зберегти</button>'+
-    '<div id="ac_msg" class="tiny muted center" style="margin-top:10px"></div>');
+    '<button class="btn block primary" id="ac_go" style="margin-top:14px" onclick="saveAccount()">Зберегти</button>'+
+    '<div id="ac_msg" class="tiny center" style="margin-top:10px"></div>');
+}
+/* Say what is wrong while it is being typed, in the one place the eye is
+   already looking. */
+function acCheck(){
+  const f=$('#ac_h'), m=$('#ac_msg'), b=$('#ac_go'); if(!f||!m)return true;
+  const h=handleBare(f.value), ok=HANDLE_RE.test(h);
+  if(b)b.disabled=!ok;
+  if(ok||!h){m.textContent='';m.style.color='';return ok}
+  m.style.color='var(--bad)';
+  m.textContent=tr(h.length<3?'Закороткий нікнейм: від 3 символів.':
+    h.length>20?'Задовгий нікнейм: до 20 символів.':
+    'Тільки латинські літери, цифри та _');
+  return false;
 }
 async function saveAccount(){
+  const b=$('#ac_go'), m=$('#ac_msg');
+  if(!acCheck())return;
+  /* A tap used to do nothing visible for as long as the network took, and a
+     refusal came back looking exactly like the help text under it. Both now
+     say what they are. */
+  if(b){b.disabled=true;b.textContent=tr('Зберігаю…')}
+  if(m){m.textContent='';m.style.color=''}
   try{
-    const r=await api('me',{method:'POST',body:{handle:$('#ac_h').value,name:$('#ac_n').value}});
-    CL().user=r.user;save();closeSheet();render();
-  }catch(err){$('#ac_msg').textContent=tr(err.message)}
+    const r=await api('me',{method:'POST',body:{handle:handleBare($('#ac_h').value),name:$('#ac_n').value}});
+    /* A 200 with a body that is not the user — a captive portal, a proxy, a
+       stray HTML page — would otherwise set the account to undefined and look
+       exactly like being signed out. */
+    if(!r||!r.user||!r.user.handle)throw new Error('Сервер відповів не тим. Спробуй ще раз.');
+    CL().user=r.user;save();closeSheet();render();toast('Збережено');
+  }catch(err){
+    if(b){b.disabled=false;b.textContent=tr('Зберегти')}
+    if(m){m.style.color='var(--bad)';
+      m.textContent=tr(err&&err.message?err.message:'Не вдалось зберегти — немає звʼязку. Спробуй ще раз.')}
+  }
 }
 
 /* ---------- sync ---------- */

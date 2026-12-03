@@ -41,7 +41,11 @@ const {boot,clock,randn,rnd,mean,sd,pct}=H;
    o.vary    the size of the swing changes from cycle to cycle, 0.3x to 1.7x
    o.mode    '14' as shipped · '28' a fixed four weeks · 'cycle' the length of
              the last completed cycle
-   o.tdee    the truth, kcal or fn(day)                                       */
+   o.tdee    the truth, kcal or fn(day)
+   o.slop    kcal/day of honest sloppiness: what is eaten wanders around the
+             target, and what is LOGGED is short of what is eaten by a bias.
+             [amount, bias] — 0 means the idealised eater of the lines above.
+   o.weigh   chance of stepping on the scale on any given day, 1 = daily    */
 function life(o){
   const D=clock('2026-06-01'), B=boot({Date:D}), ctx=B.__ctx;
   const next=()=>o.len==='wide'?24+Math.floor(rnd()*15):(o.len==='usual'?26+Math.floor(rnd()*6):28);
@@ -56,13 +60,21 @@ function life(o){
   B.ST.profile.goal='cut'; B.ST.profile.bf=[{date:B.today(),pct:26}];
   let mass=64; const log=[];
   for(let day=0;day<o.days;day++){now=day;
-    B.ST.profile.bw.unshift({date:B.today(),kg:Math.round((mass+(o.amp?water(day):0)+0.3*randn())*10)/10});
+    if(!o.weigh||rnd()<o.weigh)
+      B.ST.profile.bw.unshift({date:B.today(),kg:Math.round((mass+(o.amp?water(day):0)+0.3*randn())*10)/10});
     if(day>=30&&(day-30)%7===0){
       const c=B.checkIn();
       if(c){B.acceptCheckIn(c);log.push({day,why:c.cor.why,plan:c.tdee,meas:c.measured.tdee,se:c.noise.tdeeSe,pace:c.paceLine?c.paceLine.code:null})}
     }
-    const eaten=B.ST.food.plan?B.ST.food.goals.kcal:1800;
-    B.ST.food.log.push({id:'f'+day,date:B.today(),name:'x',g:100,per:{kcal:eaten,p:0,c:0,f:0},meal:'m'});
+    const want=B.ST.food.plan?B.ST.food.goals.kcal:1800;
+    /* Sloppiness, which is the state everyone outside a metabolic ward is in:
+       what is eaten wanders around the target, and what is written down is
+       short of it by a steady bias — the oil, the handful, the weekend. The
+       engine sees the log, the body sees the food. */
+    const slop=o.slop?o.slop[0]:0, bias=o.slop?o.slop[1]:0;
+    const eaten=want+(slop?slop*randn():0)+bias;
+    const logged=want+(slop?slop*randn():0);
+    B.ST.food.log.push({id:'f'+day,date:B.today(),name:'x',g:100,per:{kcal:logged,p:0,c:0,f:0},meal:'m'});
     mass+=(eaten-(typeof o.tdee==='function'?o.tdee(day):o.tdee))/7700;
     D.advance(1);
   }
@@ -93,6 +105,20 @@ console.log('weighed daily, eats exactly the target. '+N+' lives per line; check
   run('2 kg, cycle 26-31 days',{mode:m[0],amp:2,len:'usual'});
   console.log('');
 });
+/* The lines above have the person eating exactly the target and weighing every
+   morning, which nobody does. Before the window is made longer for EVERYONE —
+   men included, who have no cycle water at all — the win has to survive a
+   realistic person: intake wandering by 250 kcal a day, 200 kcal a day of it
+   never written down, and the scale used four or five mornings a week. */
+console.log('The same, for someone with ordinary discipline: intake wanders ±250 kcal/day,');
+console.log('200 kcal/day never gets logged, weighs in about 4-5 mornings a week.\n');
+[['14','14-day window, as shipped'],['28','28-day window'],['cycle','window = the last completed cycle']].forEach(m=>{
+  console.log(m[1]);
+  run('no cycle water',{mode:m[0],slop:[250,200],weigh:0.65});
+  run('1 kg, cycle 26-31 days',{mode:m[0],amp:1,len:'usual',slop:[250,200],weigh:0.65});
+  console.log('');
+});
+
 console.log('What the longer window costs: expenditure really drops by 200 kcal on day 100, no cycle water.');
 console.log('Mean error of the plan at each check-in after it:');
 [['14','14-day'],['28','28-day']].forEach(m=>{
