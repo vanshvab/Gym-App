@@ -1,7 +1,7 @@
 /* OVERHUMAN — icons
    Lucide line icons (ISC License, Copyright (c) Lucide Contributors) — the
-   open set closest to SF Symbols at their regular weight — and a dumbbell drawn
-   for this app on the same 24 grid with the same round caps. Inline, nothing is fetched.
+   open set closest to SF Symbols at their regular weight — and a level dumbbell
+   drawn for the training tab on the same grid, same stroke, same corners. Inline, nothing is fetched.
 
    Never filled. A filled glyph next to outlined ones reads as a different
    family; the live tab is told apart by a heavier stroke and full colour,
@@ -66,6 +66,6 @@ const ICON={
 };
 function icon(name,size,_w,strong){
   const d=ICON[name]; if(!d)return'';
-  const s=size||20, w=strong?2.3:(s<=16?2:1.75);
+  const s=size||20, w=strong?2:(s<=16?2:1.75);
   return'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 }
