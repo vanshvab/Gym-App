@@ -477,29 +477,83 @@ async function renderPage(env, url) {
     return d && d.success && typeof d.result === 'string' ? { html: d.result } : null;
   } catch (e) { return null; }
 }
+/* What a share link says about itself without anyone opening it.
+   The page is a shell, but its head is filled in on the server for the sake
+   of link previews, and that head carries the routine's real title and how
+   many movements it holds. It is not an import, but it is true, it is free,
+   and it is enough for the screen to say "D1 / CUT MESO1 W1 / Upper Heavy,
+   11 exercises" instead of "could not read this link". */
+function hevyMeta(html) {
+  const pick = (re) => { const m = re.exec(html); return m ? m[1].trim() : ''; };
+  const dec = (t) => String(t || '')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const title = dec(pick(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["']/i)
+    || pick(/<title[^>]*>([^<]*)<\/title>/i));
+  const n = pick(/<meta[^>]+name=["']twitter:data2["'][^>]+content=["']([^"']*)["']/i);
+  const img = dec(pick(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']*)["']/i));
+  const count = /^\d+$/.test(n) ? +n : null;
+  if (!title && !count && !img) return null;
+  return { title, count, image: img };
+}
+
+/* The picture Hevy draws of the routine for those link previews. It is made
+   on their server, so it holds what the page would have shown — and it costs
+   no browser time, no account id and no token, which is the whole trouble
+   with the rendering path. The bytes come back through here rather than
+   being fetched by the browser directly, because the browser would be
+   refused by CORS; this is a proxy to one fixed address, not a relay. */
+async function hevyPreview(url) {
+  if (!/^https:\/\/(?:api\.)?hevyapp\.com\/[A-Za-z0-9/_-]+\.jpg$/.test(url)) return null;
+  try {
+    const res = await fetch(url, { headers: { accept: 'image/jpeg' } });
+    if (!res.ok) return null;
+    const buf = await res.arrayBuffer();
+    /* A preview is a couple of hundred kilobytes; anything far over that is
+       not the picture we asked for. */
+    if (!buf.byteLength || buf.byteLength > 4 * 1024 * 1024) return null;
+    const b = new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return 'data:image/jpeg;base64,' + btoa(s);
+  } catch (e) { return null; }
+}
+
 async function hevyLink(body, env) {
   const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
   if (!m) return bad('Це не посилання Hevy на програму чи папку');
   const target = 'https://hevy.com/' + m[1] + '/' + m[2];
   /* 1. the plain HTML: free, instant, and right the day Hevy renders on the server */
-  let found = [];
+  let found = [], meta = null;
   try {
     const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' } });
-    if (res.ok) found = hevyRoutinesIn(await res.text());
+    if (res.ok) { const html = await res.text(); found = hevyRoutinesIn(html); meta = hevyMeta(html); }
   } catch (e) {}
-  if (found.length) return json({ folders: [], routines: found });
-  /* 2. the same page in a real browser */
+  if (found.length) return json({ folders: [], routines: found, meta: meta });
+  /* 2. the picture Hevy drew of it for link previews — free, and it needs
+     neither an account id nor a token, so it is tried before the browser
+     rather than after it. The reading is done in the browser, where the OCR
+     already lives for imported screenshots. */
+  if (meta && meta.image) {
+    const img = await hevyPreview(meta.image);
+    if (img) return json({ folders: [], routines: [], meta: meta, image: img });
+  }
+  /* 3. the same page in a real browser */
   const r = await renderPage(env, target);
-  if (r && r.limited) return json({ unreadable: true, limited: true });
+  if (r && r.limited) return json({ unreadable: true, limited: true, meta: meta });
   if (r && r.html) {
     found = hevyRoutinesIn(r.html);
-    if (found.length) return json({ folders: [], routines: found, rendered: true });
+    if (found.length) return json({ folders: [], routines: found, rendered: true, meta: meta });
     /* 3. and if its data has moved somewhere this cannot see, the words on
        the page — which is what the person would have copied by hand. */
     const text = htmlText(r.html);
-    if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true });
+    if (text.length > 60) return json({ folders: [], routines: [], text: text.slice(0, 40000), rendered: true, meta: meta });
   }
-  return json({ unreadable: true, rendered: !!(r && r.html) });
+  /* `browser` says whether the rendering step was even possible: with no
+     CF_ACCOUNT_ID and CF_BROWSER_TOKEN set it never ran, and the screen
+     should say that rather than blaming the link. */
+  return json({ unreadable: true, rendered: !!(r && r.html), meta: meta,
+    browser: !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN) });
 }
 
 async function api(req, env, url) {

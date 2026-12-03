@@ -102,7 +102,11 @@ async function piLink(u){
   if(!/hevy\.com\//i.test(u)){toast('Це посилання не відкривається',{kind:'warn',sub:'Збережи програму як файл чи скриншот'});return}
   piBusy('Відкриваю посилання…');
   let p=null;
-  try{p=await readHevyLink(u)}catch(e){}
+  /* Reading the preview picture is OCR on the phone and takes a few seconds,
+     so the wait says what it is doing rather than sitting on one line. */
+  try{p=await readHevyLink(u,function(f){
+    piBusy('Читаю програму з посилання… '+Math.round((f||0)*100)+'%');
+  })}catch(e){}
   if(p&&p.length)return piGot(p);
   piLinkHelp(u);
 }
@@ -118,8 +122,18 @@ function piLinkHelp(u){
   sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
     '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr(
       HEVY_WHY==='limit'?'На сьогодні вичерпано браузерний час на читання посилань. Спробуй за хвилину або один із цих способів:'
-      :HEVY_WHY==='parse'?'Сторінку відкрито в справжньому браузері, але вправ у ній не вийшло розібрати. Найшвидше так:'
+      :HEVY_WHY==='parse'?'Сторінку відкрито, але вправ у ній не вийшло розібрати. Найшвидше так:'
       :'Сервер не може відкрити цю сторінку. Найшвидше так:'))+'</p>'+
+    /* What the link did say about itself. The head of the page carries the
+       routine's real title and how many movements it holds even when
+       nothing could be imported, and saying that is the difference between
+       "we read your link and could not get the exercises out" and "we have
+       no idea what you sent us". */
+    (HEVY_META&&(HEVY_META.title||HEVY_META.count)
+      ? '<div class="card" style="margin:-6px 0 16px;padding:12px 14px">'+
+        (HEVY_META.title?'<b class="sm">'+usr(HEVY_META.title)+'</b>':'')+
+        (HEVY_META.count?'<div class="tiny dim" style="margin-top:3px">'+HEVY_META.count+' '+esc(tr('вправ у програмі'))+'</div>':'')+
+        '</div>':'')+
     '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скриншот — два дотики'))+'</strong>'+
       '<span>'+esc(tr('Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Читається на телефоні за секунду, нічого налаштовувати не треба.'))+'</span>'+
       '<button class="btn sm primary" onclick="closeSheet();piPickFile()">'+esc(tr('Обрати файл'))+'</button></div></div>'+

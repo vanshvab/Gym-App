@@ -130,13 +130,35 @@ async function readProgramFile(file,onProgress){
    limit — the edge browser's free quota for today; parse — it rendered and
    held nothing we could read; none — there is no browser configured. */
 let HEVY_WHY='none';
+/* What the link said about itself even when nothing could be imported: the
+   routine's real title and how many movements it holds, read from the page's
+   head. Free, and true on every link. */
+let HEVY_META=null;
 async function readHevyAccount(key){
   const r=await api('import/hevy',{method:'POST',body:{key:String(key||'').trim()}});
   return parseHevyRoutines(r.routines,r.folders);
 }
-async function readHevyLink(url){
+async function readHevyLink(url,onProgress){
   const r=await api('import/hevy-link',{method:'POST',body:{url:String(url||'').trim()}});
-  if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':'none');return null}
+  HEVY_META=r.meta||null;
+  /* The picture Hevy draws of the routine for link previews. Read with the
+     same OCR as an imported screenshot, which is why this works at all: the
+     page itself is a shell, but Hevy renders that preview on their server. */
+  if(r.image){
+    try{
+      const blob=await (await fetch(r.image)).blob();
+      const prog=parseProgramText(await readImageText(new File([blob],'hevy.jpg',{type:'image/jpeg'}),onProgress));
+      if(prog&&prog.days&&prog.days.length&&prog.days.some(function(d){return(d.items||[]).length})){
+        /* One routine, one day: the link's own title names it better than
+           anything read off the picture. */
+        if(HEVY_META&&HEVY_META.title&&prog.days.length===1&&!prog.days[0].name)
+          prog.days[0].name=HEVY_META.title;
+        if(HEVY_META&&HEVY_META.title&&!prog.name)prog.name=HEVY_META.title;
+        return[prog];
+      }
+    }catch(e){}
+  }
+  if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':(r.browser?'parse':'none'));return null}
   /* The page opened in a real browser on the edge, but its data was not in a
      shape the reader could pick apart — so the server sent the words on the
      page instead. That is exactly what a person who selected all and copied

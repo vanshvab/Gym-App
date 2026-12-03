@@ -9,7 +9,7 @@ function lift(name){
   for(let k=j;k<src.length;k++){if(src[k]==='{')d++;else if(src[k]==='}'){d--;if(!d){j=k;break}}}
   return src.slice(i,j+1);
 }
-const F=new Function(lift('hevyRoutinesIn')+';'+lift('htmlText')+';return{hevyRoutinesIn,htmlText}')();
+const F=new Function(lift('hevyRoutinesIn')+';'+lift('htmlText')+';'+lift('hevyMeta')+';return{hevyRoutinesIn,htmlText,hevyMeta}')();
 let pass=0,fail=0;
 const t=(n,fn)=>{try{fn();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}};
 const eq=(a,b,m)=>{if(a!==b)throw new Error((m||'')+' expected '+JSON.stringify(b)+' got '+JSON.stringify(a))};
@@ -42,5 +42,53 @@ t('the page text comes out the way a person would have copied it',()=>{
   eq(txt.indexOf('Bench Press')>0,true);
   eq(txt.indexOf('Overhead Press')>0,true,'a non-breaking space survived as one');
 });
+/* The head of a real share page, copied from hevy.com/routine/zcGifmKdY6e as
+   it is actually served: a shell with nothing in the body and everything in
+   the head, which is why the link looked unreadable. */
+const HEAD='<html><head><title>D1 / CUT MESO1 W1 / Upper Heavy / RIR 3</title>'+
+  '<link rel="canonical" href="https://hevy.com/routine/zcGifmKdY6e"/>'+
+  '<meta name="description" content="Created by: vanshvab"/>'+
+  '<meta property="og:title" content="D1 / CUT MESO1 W1 / Upper Heavy / RIR 3"/>'+
+  '<meta property="og:image" content="https://api.hevyapp.com/web-app-internal/preview-image/routine/zcGifmKdY6e.jpg"/>'+
+  '<meta name="twitter:label2" content="Number of Exercises"/>'+
+  '<meta name="twitter:data2" content="11"/>'+
+  '</head><body><div id="__next">Loading...</div></body></html>';
+
+t('a share page that holds no routine still says what it is',()=>{
+  eq(F.hevyRoutinesIn(HEAD).length,0,'nothing importable in the shell, as expected');
+  const m=F.hevyMeta(HEAD);
+  eq(m.title,'D1 / CUT MESO1 W1 / Upper Heavy / RIR 3');
+  eq(m.count,11);
+  eq(m.image,'https://api.hevyapp.com/web-app-internal/preview-image/routine/zcGifmKdY6e.jpg');
+});
+
+t('the title falls back to <title>, and a missing count is null not zero',()=>{
+  const m=F.hevyMeta('<html><head><title>Leg Day</title></head><body></body></html>');
+  eq(m.title,'Leg Day');
+  eq(m.count,null,'no count is not a count of none');
+  eq(m.image,'');
+});
+
+t('entities in a title come back as characters',()=>{
+  const m=F.hevyMeta('<head><meta property="og:title" content="Arms &amp; Core &quot;A&quot;"/></head>');
+  eq(m.title,'Arms & Core "A"');
+});
+
+t('a page with nothing to say returns nothing, not an empty shape',()=>{
+  eq(F.hevyMeta('<html><body>hi</body></html>'),null);
+});
+
+t('only Hevy\'s own preview address is ever fetched',()=>{
+  /* hevyPreview is a proxy to one fixed host, never a relay: the regex is
+     the whole guard, so it is checked here rather than trusted. */
+  const re=/^https:\/\/(?:api\.)?hevyapp\.com\/[A-Za-z0-9/_-]+\.jpg$/;
+  const good=['https://api.hevyapp.com/web-app-internal/preview-image/routine/zcGifmKdY6e.jpg'];
+  const bad=['http://api.hevyapp.com/x.jpg','https://evil.com/x.jpg',
+    'https://api.hevyapp.com.evil.com/x.jpg','https://api.hevyapp.com/x.jpg?u=https://evil.com',
+    'https://api.hevyapp.com/../x.jpg','https://api.hevyapp.com/x.svg'];
+  good.forEach(u=>{if(!re.test(u))throw new Error('refused a real preview: '+u)});
+  bad.forEach(u=>{if(re.test(u))throw new Error('would have fetched: '+u)});
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
