@@ -20,10 +20,10 @@ function viewMe(){
      it has one, so a Monday does not read as a broken streak. */
   let streak=0;{let w=weekStart(today());const has=w0=>ST.sessions.some(x=>x.date>=w0&&x.date<addDays(w0,7));
     if(!has(w))w=addDays(w,-7);while(has(w)){streak++;w=addDays(w,-7)}}
-  let h='<div class="mehead"><span class="meava">'+esc(ini)+'</span>'+
+  let h='<div class="mehead" role="button" onclick="setSheet()"><span class="meava">'+esc(ini)+'</span>'+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
-    '<button class="iconbtn" aria-label="Редагувати" onclick="profileSheet()">'+icon('edit',20)+'</button></div>';
+    '</div>';
   h+='<div class="mestats">'+
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
@@ -35,7 +35,7 @@ function viewMe(){
   const T=[
     ['crew','Друзі',acc?'Стрічка й повідомлення':'Увійти поштою',acc?"go('crew')":'authSheet()'],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
-    ['settings','Налаштування','Тема, мова, одиниці','setSheet()'],
+    ['settings','Налаштування','Профіль, тренування, харчування','setSheet()'],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
@@ -88,24 +88,46 @@ function bwSheet(){
     (bt?'<p class="tiny muted" style="margin:10px 0 0">За 2 тижні: <b class="num">'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+
       (bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>':''));
 }
+/* Settings, all in one place and in the order a person looks for them: who
+   they are, how they train, how they eat, how the app looks, what is
+   private. Every switch takes effect on the tap; only the identity lines
+   (name, sex, date of birth) wait for "Зберегти", because two of them are
+   kept for good. The sheet redraws in place, so nothing jumps. */
 function setSheet(){
-  sheet('<h3>Налаштування</h3><div class="card" style="background:var(--tile-2)">'+
+  const keep=window.__pkeep; window.__pkeep=null;
+  PREST=ST.settings.rest||150;
+  const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
+  const eff=effortScale(), cc=ST.settings.cycleCarbs===false?'off':'on';
+  let h='<h3>Налаштування</h3>';
+  h+=sec('Профіль')+meIdentity(keep)+
+    '<button class="btn block" style="margin-top:10px" onclick="saveProfile()">'+esc(tr('Зберегти профіль'))+'</button>';
+  h+=sec('Тренування')+'<div class="card setcard">'+
+    '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
+      Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
+      '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(EFFORT_SCALES[eff].d))+'</p></div>'+
+    '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
+      '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span>'+
+      '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b></div>'+
+    (typeof asksWellbeing==='function'?pillRow('Питання «Як день» після тренування',[['1','Питати'],['0','Не питати']],asksWellbeing()?'1':'0','setWellS'):'')+
+    '</div>';
+  h+=sec('Харчування')+'<div class="card setcard">'+
+    pillRow('Вуглеводи по днях тренувань',[['on','Переносити'],['off','Однаково щодня']],cc,'setCCS')+
+    pillRow('Трекер води',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+'</div>';
+  h+=sec('Застосунок')+'<div class="card setcard">'+
     pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
     pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div>'+
-    /* Off by default: a panel that is empty every day teaches the reader to
-       ignore the screen it sits on. */
-    pillRow('Вода',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+
-    /* Asked only of someone it can concern, and the answer is already
-       intimate: it decides the measurement window and whether the long-cycle
-       signal exists at all. SEX-AND-CYCLE.md, the three questions. */
-    (SEX()!=='m'?pillRow('Менструальний цикл',
-      [['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'):'')+
-    '</div>'+
-    (SEX()!=='m'&&hasCycle()?'<p class="tiny muted" style="margin:10px 2px 0">Від цього залежить довжина вікна, за яким вимірюються витрати. Сам цикл вести необовʼязково — картка на вкладці Стратегія.</p>':'')+
-    '');
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
+  /* Asked only of someone it can concern; the answer is already intimate. */
+  if(SEX()!=='m')h+=sec('Приватне')+'<div class="card setcard">'+
+    pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS')+
+    (hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+  sheet(h);
 }
+const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
+function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
+function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
+function profileSheet(){setSheet()}
 function setGoalS(g){setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);setSheet()}
 function setLangS(l){setLang(l);setSheet()}
@@ -180,31 +202,6 @@ function logBW(){
   const v=+$('#bwin').value; if(!v){toast('Введи вагу');return}
   addBW(v);render();
 }
-function profileSheet(){
-  const p=ST.profile, cc=ST.settings.cycleCarbs===false?'off':'on';
-  /* One block per question, each in the control that fits it: a text field,
-     a segmented choice, a list of radio cards, a stepper. The rest time was a
-     scroll wheel under a heading the size of a page title, cut off by the
-     sheet's edge. */
-  const keep=window.__pkeep; window.__pkeep=null;
-  PREST=keep?keep.rest:(ST.settings.rest||150);
-  sheet('<h3>Профіль</h3>'+meIdentity(keep)+
-    '<div class="sectitle">Вуглеводи по днях тренувань</div>'+
-    '<div class="seg" id="p_cc" data-v="'+cc+'">'+[['on','Переносити'],['off','Однаково щодня']].map(o=>
-      '<button aria-pressed="'+(cc===o[0])+'" onclick="segPick(this,\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>'+
-    '<div class="sectitle">Як питати про зусилля</div><div class="stack" style="gap:8px">'+
-    Object.keys(EFFORT_SCALES).map(function(k){
-      const on=effortScale()===k;
-      return'<button class="choice" role="radio" aria-checked="'+on+'" onclick="setEffort(\''+k+'\')">'+
-        '<span class="dot"></span><span class="grow"><b>'+EFFORT_SCALES[k].n+'</b>'+
-        '<span class="tiny dim" style="display:block;margin-top:3px">'+EFFORT_SCALES[k].d+'</span></span></button>';
-    }).join('')+'</div>'+
-    '<div class="sectitle">Відпочинок між сетами</div>'+
-    '<div class="stepper"><button class="iconbtn" aria-label="Менше" onclick="restStep(-1)">'+icon('minus',18)+'</button>'+
-    '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
-    '<button class="iconbtn" aria-label="Більше" onclick="restStep(1)">'+icon('plus',18)+'</button></div>'+
-    '<button class="btn block primary" style="margin-top:20px" onclick="saveProfile()">Зберегти</button>');
-}
 /* ---------- who you are ----------
    The account's identity, each line with its own rule: the name can change
    once in half a year, the email and sex are set once and kept for good,
@@ -232,17 +229,24 @@ function meIdentity(keep){
     (sx?'<b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b><small>'+esc(tr('Задано назавжди'))+'</small>':
       '<span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span>'+
       '<small>'+esc(tr('Обирається один раз: від неї залежать формули й норми'))+'</small>')+'</span></div>';
-  /* year of birth */
-  h+='<div class="idrow"><span class="idk">'+esc(tr('Вік'))+'</span><span class="idv">'+
-    (by?'<b>'+(ageNow()||'—')+' <span class="dim">· '+by+'</span></b><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
-      '<input type="number" id="p_by" inputmode="numeric" min="1920" max="2020" placeholder="'+esc(tr('Рік народження'))+'"><small>'+esc(tr('Вік рахується з року народження'))+'</small>')+'</span></div>';
+  /* date of birth: set once; a year from onboarding can be completed with
+     the day once, inside that same year; after that, only on request */
+  const bd=BDAY();
+  h+='<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv">'+
+    (bd?'<b>'+fmtD(bd)+' <span class="dim">· '+(ageNow()||'—')+' '+esc(tr('р.'))+'</span></b><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
+      '<input type="date" id="p_bd" '+(by?'min="'+by+'-01-01" max="'+by+'-12-31"':'min="1920-01-01" max="2015-12-31"')+'>'+
+      '<small>'+esc(tr(by?'Рік уже задано — додай день і місяць, один раз':'Вказується один раз, далі вік рахується автоматично'))+'</small>')+'</span></div>';
+  /* height: a measurement, not an identity line, so it changes freely */
+  const ht=HEIGHT();
+  h+='<label class="idrow"><span class="idk">'+esc(tr('Зріст'))+'</span><span class="idv idnum"><input type="number" id="p_ht" inputmode="numeric" min="120" max="230" value="'+(keep&&keep.height!=null?esc(keep.height):(ht||''))+'" placeholder="—" onchange="setHeight(this.value)"><i>'+esc(tr('см'))+'</i></span></label>';
   return h+'</div>';
 }
+function setHeight(v){const h=Math.round(+v);ST.profile.height=(h>=120&&h<=230)?h:null;save()}
 function ageRequest(){
   const acc=signedIn()?CL():null;
-  confirmSheet('Змінити рік народження?','Рік змінюється за запитом: відкриється лист у пошті — напиши правильний рік, і його оновлять.','Написати',function(){
-    location.href='mailto:'+SUPPORT_MAIL+'?subject='+encodeURIComponent(tr('OVERHUMAN: зміна року народження'))+
-      '&body='+encodeURIComponent((acc&&acc.user?'@'+acc.user.handle+'\n':'')+tr('Зараз')+': '+BORN()+'\n'+tr('Правильний рік')+': ');
+  confirmSheet('Змінити дату народження?','Дата змінюється за запитом: відкриється лист у пошті — напиши правильну дату, і її оновлять.','Написати',function(){
+    location.href='mailto:'+SUPPORT_MAIL+'?subject='+encodeURIComponent(tr('OVERHUMAN: зміна дати народження'))+
+      '&body='+encodeURIComponent((acc&&acc.user?'@'+acc.user.handle+'\n':'')+tr('Зараз')+': '+(BDAY()||BORN())+'\n'+tr('Правильна дата')+': ');
   });
 }
 let PREST=150;
@@ -251,6 +255,7 @@ function restStep(d){
   const i=REST_STEPS.indexOf(PREST), j=i<0?REST_STEPS.findIndex(x=>x>=PREST):i;
   PREST=REST_STEPS[clamp(j+d,0,REST_STEPS.length-1)];
   const el=$('#p_rest'); if(el)el.textContent=fmtRest(PREST);
+  ST.settings.rest=PREST; save();
 }
 function segPick(btn,v){
   const g=btn.parentNode; g.dataset.v=v;
@@ -259,22 +264,24 @@ function segPick(btn,v){
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
   const n=$('#p_n'); window.__pkeep={rest:PREST,name:n?n.value:ST.profile.name};
-  save();profileSheet();render();
+  save();setSheet();render();
 }
 function saveProfile(){
-  const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx'), byEl=$('#p_by');
+  const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx');
   if(n&&!nameLocked()){const v=n.value.trim();if(v&&v!==p.name){p.name=v;p.nameAt=today()}}
-  if(byEl&&byEl.value){const y=+byEl.value;if(y>=1920&&y<=2020)p.born=y}
+  const bdEl=$('#p_bd');
+  if(bdEl&&/^\d{4}-\d\d-\d\d$/.test(bdEl.value)){
+    const y=+bdEl.value.slice(0,4), by=BORN();
+    if((!by&&y>=1920&&y<=2015)||y===by){p.born=y;p.bday=bdEl.value}
+  }
   const sx=sxEl&&sxEl.dataset.v;
   if(sx==='m'||sx==='f'){
     /* Kept for good, so it is asked to be confirmed before it is written. */
-    ST.settings.rest=PREST||150;ST.settings.cycleCarbs=$('#p_cc').dataset.v==='on';save();
+    save();
     return confirmSheet(tr('Стать')+': '+tr(sx==='m'?'Чоловік':'Жінка')+'?','Змінити її потім не можна.','Підтвердити',function(){
-      p.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();closeSheet();render()});
+      p.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();setSheet();render()});
   }
-  ST.settings.rest=PREST||150;
-  ST.settings.cycleCarbs=$('#p_cc').dataset.v==='on';
-  save();closeSheet();render();
+  save();toast(tr('Профіль збережено'),{kind:'ok'});setSheet();render();
 }
 function delSession(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики.','Видалити',function(){

@@ -91,11 +91,18 @@ function onboard(){
    turn into a sex by accident. */
 const SEX=()=>{const x=ST.profile&&ST.profile.sex;return x==='m'||x==='f'?x:''};
 const BORN=()=>{const y=ST.profile&&+ST.profile.born;return y>1900&&y<2100?y:null};
+/* The full date of birth, 'YYYY-MM-DD', when it is known; its year is always
+   the same as BORN(). Height in centimetres, or null. */
+const BDAY=()=>{const d=ST.profile&&ST.profile.bday,y=BORN();return typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&+d.slice(0,4)===y?d:null};
+const HEIGHT=()=>{const h=ST.profile&&+ST.profile.height;return h>=120&&h<=230?h:null};
 /* Age in whole years, or null. Worked out from the year each time it is asked
    for, which is the point of storing a year. */
 function ageNow(){
   const y=BORN(); if(!y)return null;
-  const a=new Date().getFullYear()-y;
+  const n=new Date(), d=BDAY();
+  let a=n.getFullYear()-y;
+  /* With the full date the birthday itself is the turning point. */
+  if(d){const m=+d.slice(5,7)-1,dd=+d.slice(8,10);if(n.getMonth()<m||(n.getMonth()===m&&n.getDate()<dd))a--}
   return a>=10&&a<=100?a:null;
 }
 
