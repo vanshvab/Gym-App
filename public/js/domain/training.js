@@ -171,15 +171,26 @@ function addMeasure(rec){
    a wrong digit does. Measured against the neighbours rather than against the
    previous day, so a genuine steady trend never trips it.
 
+   The neighbours are summarised by their MEDIAN, not their mean, and that is
+   the whole difference between a useful warning and noise. Against the mean of
+   the two adjacent days, one mistyped number flags twice: once for itself and
+   once for the innocent day beside it, whose average has been dragged. A
+   median over a few days each side ignores a single bad value entirely, so the
+   wrong day is named and only the wrong day.
+
    Tape: a jump no tape makes in two weeks, and a left/right gap wide enough
    that the likelier explanation is that the two sides were measured at
    different points on the limb.                                            */
-const ODD_BW_KG=2.5, ODD_CM_JUMP=5, ODD_CM_SIDES=4;
+const ODD_BW_KG=2.5, ODD_CM_JUMP=5, ODD_CM_SIDES=4, ODD_WIN=3;
+/* median() lives in validate.js, which loads first — one definition, not two. */
 function bwOddities(list){
   const bw=(list||ST.profile.bw||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
   const out=[];
   for(let i=1;i<bw.length-1;i++){
-    const ref=(bw[i-1].kg+bw[i+1].kg)/2;
+    const near=[];
+    for(let j=Math.max(0,i-ODD_WIN);j<=Math.min(bw.length-1,i+ODD_WIN);j++)if(j!==i)near.push(bw[j].kg);
+    if(!near.length)continue;
+    const ref=median(near);
     const d=bw[i].kg-ref;
     if(Math.abs(d)>ODD_BW_KG)out.push({date:bw[i].date,kg:bw[i].kg,off:Math.round(d*10)/10,
       why:'сусідні дні дають '+(Math.round(ref*10)/10)+' кг'});

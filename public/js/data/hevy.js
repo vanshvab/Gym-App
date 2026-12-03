@@ -259,12 +259,65 @@ function hevyDate(s){
   return isNaN(d)?null:d;
 }
 
+/* ---------- taking an import back ----------
+   Every import writes one entry here with the ids it created, so undoing it
+   removes exactly what it added and nothing a later session touched. Without
+   this the wrong file was permanent: the only way back was wiping everything.
+   Kept short — the last few are all anyone needs. */
+function newImportBatch(kind,name){
+  if(!ST.imports)ST.imports=[];
+  const b={id:'i'+uid(),kind:kind,name:String(name||''),at:Date.now(),
+           sessions:[],ex:[],bw:[],ms:[]};
+  ST.imports.unshift(b);
+  ST.imports=ST.imports.slice(0,8);
+  return b;
+}
+function undoImport(id){
+  const b=(ST.imports||[]).find(x=>x.id===id);
+  if(!b)return null;
+  const S={},E={},W={},M={};
+  b.sessions.forEach(x=>S[x]=1); b.ex.forEach(x=>E[x]=1);
+  b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1);
+  const out={sessions:ST.sessions.filter(x=>S[x.id]).length,
+             ex:ST.customEx.filter(x=>E[x.id]).length,
+             bw:(ST.profile.bw||[]).filter(x=>W[x.date]).length,
+             ms:(ST.profile.ms||[]).filter(x=>M[x.date]).length};
+  ST.sessions=ST.sessions.filter(x=>!S[x.id]);
+  ST.customEx=ST.customEx.filter(x=>!E[x.id]);
+  ST.profile.bw=(ST.profile.bw||[]).filter(x=>!W[x.date]);
+  ST.profile.ms=(ST.profile.ms||[]).filter(x=>!M[x.date]);
+  ST.imports=ST.imports.filter(x=>x.id!==id);
+  save();
+  return out;
+}
+/* The undone import is described rather than counted, because "скасовано"
+   with no numbers under it asks the lifter to trust that the right thing
+   went away. */
+function undoImportSheet(id){
+  const r=undoImport(id);
+  if(!r){sheet('<h3>Нема чого скасовувати</h3>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Добре</button>');return}
+  const bits=[];
+  if(r.sessions)bits.push('тренувань: '+r.sessions);
+  if(r.ex)bits.push('своїх вправ: '+r.ex);
+  if(r.bw)bits.push('днів ваги: '+r.bw);
+  if(r.ms)bits.push('днів з обхватами: '+r.ms);
+  sheet('<h3>Імпорт скасовано</h3>'+
+    '<p class="muted sm" style="margin-top:8px">Прибрано '+(bits.length?esc(bits.join(', ')):'нічого — записи вже змінені або видалені')+
+    '. Решта даних на місці.</p>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>');
+}
+function lastImport(kind){
+  return (ST.imports||[]).find(b=>!kind||b.kind===kind)||null;
+}
+
 function importHevySheet(){
   sheet('<h3>Імпорт із Hevy</h3>'+
     '<p class="muted sm">У Hevy: Profile → Settings → Export Data → надійде CSV на пошту. '+
     'Збережи файл і вибери його тут. Нічого не перезапишеться — тренування, яких ще немає, просто додадуться.</p>'+
     '<input type="file" accept=".csv,text/csv" id="hv_f" style="margin-top:14px" onchange="doHevyImport(this)">'+
-    '<div id="hv_msg" class="tiny muted" style="margin-top:12px"></div>');
+    '<div id="hv_msg" class="tiny muted" style="margin-top:12px"></div>'+
+    '<button class="btn block ghost sm" style="margin-top:14px" onclick="closeSheet()">Скасувати</button>');
 }
 function doHevyImport(inp){
   const f=inp.files[0]; if(!f)return;
@@ -287,6 +340,7 @@ function hevyImport(text){
         iType=col('set_type'), iW=col('weight_kg'), iR=col('reps'), iRpe=col('rpe');
   if(iStart<0||iEx<0)throw new Error('це не схоже на експорт Hevy');
 
+  const batch=newImportBatch('workouts','тренування');
   const made=[], byStart={};
   for(let i=1;i<rows.length;i++){
     const r=rows[i]; if(!r[iStart]||!r[iEx])continue;
@@ -322,7 +376,8 @@ function hevyImport(text){
     });
     const clean=entries.filter(e=>e.sets.length);
     if(!clean.length)return;
-    ST.sessions.push({id:uid(),hevy:start,date:iso(d),started:d.getTime(),
+    const sid=uid(); batch.sessions.push(sid);
+    ST.sessions.push({id:sid,hevy:start,date:iso(d),started:d.getTime(),
       mesoId:null,week:0,dayIdx:0,
       dayName:(iTitle>=0?rs[0][iTitle]:'')||'Hevy',
       durationMin:end?Math.max(0,Math.round((end-d)/60000)):0,
@@ -332,7 +387,10 @@ function hevyImport(text){
 
   ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
   save();
+  batch.ex=made.filter(e=>ST.customEx.some(c=>c.id===e.id)).map(e=>e.id);
   const fixed=relinkImported();
+  batch.ex=batch.ex.filter(id=>ST.customEx.some(c=>c.id===id));  // relinked ones are gone
+  save();
   /* Still worth asking about only if it is a real movement, has no muscle,
      and the relink above did not just fold it into the catalogue. */
   const noMuscle=made.filter(e=>!e.pri.length&&!e.nomus&&ST.customEx.some(c=>c.id===e.id));
@@ -360,6 +418,7 @@ function hevyImport(text){
       '</select></div>').join('')+'</div>';
   }
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
+  h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>';
   sheet(h);
 }
 /* ============================================================
@@ -387,7 +446,8 @@ function importMeasureSheet(){
     'Крім тренувань надходить <b>measurement_data.csv</b> — вага, відсоток жиру й обхвати. '+
     'Вибери саме його. Наявні записи не перезаписуються.</p>'+
     '<input type="file" accept=".csv,text/csv" id="ms_f" style="margin-top:14px" onchange="doMeasureImport(this)">'+
-    '<div id="ms_msg" class="tiny muted" style="margin-top:12px"></div>');
+    '<div id="ms_msg" class="tiny muted" style="margin-top:12px"></div>'+
+    '<button class="btn block ghost sm" style="margin-top:14px" onclick="closeSheet()">Скасувати</button>');
 }
 function doMeasureImport(inp){
   const f=inp.files[0]; if(!f)return;
@@ -411,6 +471,7 @@ function measureImport(text){
   if(iW<0&&!cols.length)throw new Error('у файлі немає ні ваги, ні обхватів');
 
   const num=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isNaN(n)?null:n};
+  const batch=newImportBatch('measures','заміри');
   let wAdded=0,wHad=0,mAdded=0,bad=0;
   const haveBW={}; (ST.profile.bw||[]).forEach(b=>haveBW[b.date]=1);
 
@@ -422,12 +483,12 @@ function measureImport(text){
     const kg=iW>=0?num(r[iW]):null;
     if(kg!=null){
       if(haveBW[date])wHad++;
-      else{addBW(kg,date);haveBW[date]=1;wAdded++}
+      else{addBW(kg,date);haveBW[date]=1;wAdded++;batch.bw.push(date)}
     }
     const rec={date:date};let any=false;
     cols.forEach(([ix,k])=>{const v=num(r[ix]);if(v!=null){rec[k]=v;any=true}});
     if(iF>=0){const f=num(r[iF]);if(f!=null){rec.fat=f;any=true}}
-    if(any){addMeasure(rec);mAdded++}
+    if(any){const had=(ST.profile.ms||[]).some(r2=>r2.date===date);addMeasure(rec);mAdded++;if(!had)batch.ms.push(date)}
   }
   save();
 
@@ -448,6 +509,7 @@ function measureImport(text){
        (odd.length>10?'<div class="dim" style="margin-top:6px">…і ще '+(odd.length-10)+'</div>':'')+'</div>';
   }
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
+  h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>';
   sheet(h);
 }
 

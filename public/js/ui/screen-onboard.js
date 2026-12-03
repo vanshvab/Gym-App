@@ -49,9 +49,18 @@ function obImport(){
   let h=(signedIn()?'':obBack('auth'))+
     '<h2 style="font-size:22px">Є прогрес в інших застосунках?</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">Перенесемо історію — тоді рекорди, графіки й підказки ваги працюють із першого дня, а не з нуля.</p>';
+  /* With history already in, the step used to offer only "next" and "add
+     another file". Both move forward. A file picked by mistake had no way
+     back and no way past: the lifter was stuck with it. These three are the
+     ways out, and the dangerous one asks first. */
+  const last=typeof lastImport==='function'?lastImport('workouts'):null;
   if(n)h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+n+'</b><span>тренувань перенесено з Hevy</span></div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="obSet(\'imp\')">Далі</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="importHevySheet()">Додати ще файл</button></div>';
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="importHevySheet()">Додати ще файл</button>'+
+    (last?'<button class="btn block ghost sm" style="margin-top:8px" onclick="obRedoImport()">Обрати інший файл</button>'+
+          '<button class="btn block ghost sm" style="margin-top:8px" onclick="obUndoImport()">Скасувати імпорт</button>':'')+
+    '</div>'+
+    '<button class="btn block ghost sm" style="margin-top:10px" onclick="obSet(\'imp\')">Зроблю пізніше</button>';
   else h+='<div class="stack" style="margin-top:16px">'+
     '<button class="card" style="width:100%;text-align:left" onclick="importHevySheet()"><div class="spread"><div>'+
       '<b>Так, у Hevy</b><div class="tiny muted" style="margin-top:4px">Файл CSV з експорту: тренування, сети, розминки, суперсети, RPE.</div></div>'+
@@ -60,6 +69,23 @@ function obImport(){
       '<div class="tiny muted" style="margin-top:4px">Ще не підключаються. Зʼявляться — знайдеш у профілі, в інтеграціях.</div></div>'+
     '<button class="btn block" onclick="obSet(\'imp\')">Ні, починаю з нуля</button></div>';
   return h;
+}
+/* Undoing is destructive and the numbers behind it are not visible from here,
+   so it says what will go before it goes. */
+function obUndoImport(){
+  const b=lastImport('workouts'); if(!b)return;
+  sheet('<h3>Скасувати імпорт?</h3>'+
+    '<p class="muted sm" style="margin-top:8px">Приберу '+b.sessions.length+' тренувань і '+b.ex.length+
+    ' своїх вправ, які додав саме цей файл. Усе інше лишиться.</p>'+
+    '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+b.id+'\')">Скасувати імпорт</button>');
+}
+/* Picking a different file means taking the wrong one back first, otherwise
+   the second file lands on top of the first and both are stuck there. */
+function obRedoImport(){
+  const b=lastImport('workouts'); if(!b)return;
+  undoImport(b.id);
+  importHevySheet();
 }
 
 /* ============================================================

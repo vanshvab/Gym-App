@@ -14,6 +14,9 @@ function blank(){return{
   profile:{name:'',goal:'bulk',height:181,bw:[],ms:[],lm:{}},
   settings:{rest:150,theme:'',unit:'kg'},
   customEx:[], exNotes:{}, mesos:[], sessions:[], draft:null,
+  /* Every import, so that any one of them can be taken back whole.
+     A file picked by mistake used to be unrecoverable. */
+  imports:[],
   food:{goals:{kcal:3000,p:175,c:380,f:90},log:[],custom:[],recent:[]},
   friends:[],
   onboard:null
