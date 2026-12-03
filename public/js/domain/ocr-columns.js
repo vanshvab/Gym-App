@@ -163,17 +163,47 @@ function ocrDropGutter(ws){
      What marks a picture misread as a letter is that it stands alone: one or
      two characters, then a hole wider than a line is tall before the text.
      A real first word is as close to the second as any other. */
+  /* The text margin is the x most words start at — not the median line
+     start, because when most rows open with a misread picture that median
+     sits inside the picture strip. Binned to a third of a line height. */
+  const bin=Math.max(2,h/3), cnt={};
+  ws.forEach(function(w){if(ocrAlnum(w.text)>=2){const k=Math.round(w.x0/bin);cnt[k]=(cnt[k]||0)+1}});
+  let best=null;Object.keys(cnt).forEach(function(k){if(best===null||cnt[k]>cnt[best])best=k});
+  const margin0=best===null?-Infinity:best*bin;
   const out=[];
   rows.forEach(function(r){
     const line=r.slice().sort(function(a,b){return a.x0-b.x0});
     let i=0;
     while(i+1<line.length&&ocrAlnum(line[i].text)<=OC_JUNK_CHARS&&line[i+1].x0-line[i].x1>=gap)i++;
+    /* Several fragments in front — "E45", "“2 es", "Pel]" — that all end
+       before the margin, carry a few characters at most, and are cut off from
+       the text by a hole: the picture again, read as more than one letter. */
+    for(let j=Math.max(1,i+1);j<line.length;j++){
+      if(line[j-1].x1>=margin0-h*0.3)break;
+      if(line[j].x0-line[j-1].x1>=gap){
+        let n=0;for(let k=i;k<j;k++)n+=ocrAlnum(line[k].text);
+        if(n<=5)i=j;
+        break;
+      }
+    }
     out.push.apply(out,line.slice(i));
   });
+  /* A picture can also be read as a line of its own — "E45", "hia", "2 2s"
+     between two rows, standing in the strip where the pictures are and
+     reaching nowhere near the text. Such a line ends before the margin most
+     rows start at; a heading starts in that strip too, but runs on far past
+     it. Without this the exercise above the fragment is taken for a heading
+     and the day is cut in two. */
+  const margin=margin0;
+  const keep=ocrRows(out).filter(function(r){
+    const end=Math.max.apply(null,r.map(function(w){return w.x1}));
+    return end>=margin-h*0.5;
+  });
+  const out2=[].concat.apply([],keep);
   /* Taking a quarter of a column means the thing on the left is content and
      this read is wrong, so nothing is taken at all. */
-  if(out.length===ws.length||ws.length-out.length>OC_GUTTER_MAX*ws.length)return ws;
-  return out;
+  if(out2.length===ws.length||ws.length-out2.length>OC_GUTTER_MAX*ws.length)return ws;
+  return out2;
 }
 
 /* The page as text, each column read to its end before the next one starts.

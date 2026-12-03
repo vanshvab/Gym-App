@@ -26,6 +26,7 @@ function t(name,fn){try{fn();pass++;console.log('PASS '+name)}
   catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 function ok(c,m){if(!c)throw new Error(m||'expected true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))}
 const names=p=>p.days.map(d=>d.items.map(i=>i.name));
 
 t("Hevy's share text is not a program",function(){
@@ -97,6 +98,21 @@ t('the model is a second try, and only when the first came back thin',()=>{
   ok(thin(day([ex('A',null),ex('B',null),ex('C',null)])),'names with no sets anywhere');
   ok(!thin(day([ex('A',3),ex('B',4),ex('C',3)])),'a real read is not sent away again');
   ok(!thin({days:[{items:[ex('A',3)]},{items:[ex('B',4)]},{items:[ex('C',3)]}]}),'counted across days');
+});
+
+/* The real thing: Ivan's Hevy "save as image", six days in three columns,
+   read by Tesseract on the phone. The word boxes are the reader's own output
+   for that picture; the columns, the picture junk and the parser all run on
+   them as they would on the phone. */
+t('a six-day Hevy picture in three columns comes back whole and in order',()=>{
+  const W=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures-hevy6-words.json'),'utf8')).map(a=>({text:a[0],x0:a[1],y0:a[2],x1:a[3],y1:a[4]}));
+  const OC=require(path.join(__dirname,'..','public','js','domain','ocr-columns.js'));
+  const prog=P.parseProgramText(OC.ocrReadingOrder(W));
+  is(prog.days.map(d=>d.name),['Upper Heavy','Lower Heavy','Upper Light','Lower Light','Arms & Core','Weak Points'],'six days, named, D1 to D6');
+  is(prog.days.map(d=>d.items.length),[10,7,9,7,8,7],'every exercise on the picture, nothing from the thumbnails');
+  ok(prog.days.every(d=>d.items.every(i=>i.sets>0&&i.repLow>0)),'every one with its sets and reps');
+  const d1=prog.days[0].items;
+  is([d1[1].name,d1[1].sets,d1[1].repLow,d1[1].repHigh],['Bench Press (Dumbbell)',3,10,12],'a row whose count line began with a misread picture keeps its count');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

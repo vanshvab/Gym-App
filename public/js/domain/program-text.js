@@ -102,8 +102,19 @@ function ptName(line,sr){
   return s.replace(/\s+/g,' ').trim();
 }
 /* OCR reads "RIR 3" off a screenshot as "BIB 3" or Cyrillic "ВІВ 3". */
-function ptHead(line){return ptNorm(line).replace(/^#+\s*/,'').replace(/\s*:$/,'')
-  .replace(/(^|[\s\/])(?:BIB|RIB|BIR|PIR|ВІВ|ВІR|RІR|РІР)\s*(\d)/gi,'$1RIR $2').trim()}
+function ptHead(line){return ptDayName(ptNorm(line).replace(/^#+\s*/,'').replace(/\s*:$/,'')
+  .replace(/(^|[\s\/])(?:BIB|BIK|RIK|RIB|BIR|PIR|ВІВ|ВІК|ВІR|RІR|РІР)\s*(\d)/gi,'$1RIR $2').trim())}
+/* Hevy names a day "D1 / CUT MESO1 W1 / Upper Heavy / RIR 3": the day's
+   number, the block, the name, the reserve. Only the name is the name — the
+   rest is the program around it, and on screen it buried the one word that
+   tells the days apart. With fewer than three parts it is left alone. */
+function ptDayName(h){
+  const parts=h.split(/\s*\/\s*/).map(function(x){return x.trim()}).filter(Boolean);
+  if(parts.length<3)return h;
+  const meta=/^(?:D|Day|День)\s*\d+$|^RIR\s*\d|^RPE\s*\d|\bW\s?\??\d|MESO|\bCUT\b|\bBULK\b|\bWEEK\s*\d|^Тиж/i;
+  const keep=parts.filter(function(x){return !meta.test(x)});
+  return keep.length?keep.join(' / '):h;
+}
 function ptLooksHeader(line){
   const s=ptNorm(line);
   return PT_HEADER.test(s)||/:$/.test(s)&&s.length<60;
@@ -181,7 +192,7 @@ function parseProgramText(text){
     /* A bare line directly above an exercise that carries its own numbers is
        that group's heading ("Push Day", then "Bench Press 4x6-8"). */
     const nextSR=ptSetsReps(next), nextIsEx=nextSR&&!isSROnly(next);
-    if(PT_COUNT.test(next)||ptLooksHeader(l)||(nextIsEx&&!(day&&day.items.length&&day.items[day.items.length-1].sets==null))){newDay(ptHead(l));continue}
+    if(PT_COUNT.test(next)||ptLooksHeader(l)||(nextIsEx&&!(day&&day.items.length&&day.items[day.items.length-1].sets==null))){newDay(ptHead(l)).ord=ptDayNum(l);continue}
     if(!out.days.length&&!out.name&&i+1<raw.length&&(ptLooksHeader(next)||PT_COUNT.test(raw[i+2]||''))){out.name=l;continue}
     /* A bare line inside a day: probably an exercise written without numbers.
        Kept, marked unsure; the review screen decides with the person. */
@@ -192,8 +203,24 @@ function parseProgramText(text){
     day.items.push(last);
   }
   out.days=out.days.filter(d=>d.items.length||d.name);
+  /* A picture in columns is read column by column — D1, D3, D2, D4 — so when
+     every day carries its number the days go back into that order. */
+  /* One heading whose number the reader lost ("D1 /" sits where the
+     pictures start and can be read as one): when the others are 2…n, it is
+     the one left over. */
+  const miss=out.days.filter(d=>d.ord==null);
+  if(miss.length===1&&out.days.length>2){
+    const have=out.days.map(d=>d.ord).filter(x=>x!=null), left=[];
+    for(let k=1;k<=out.days.length;k++)if(have.indexOf(k)<0)left.push(k);
+    if(left.length===1)miss[0].ord=left[0];
+  }
+  if(out.days.length>1&&out.days.every(d=>d.ord!=null)&&new Set(out.days.map(d=>d.ord)).size===out.days.length)
+    out.days.sort((a,b)=>a.ord-b.ord);
+  out.days.forEach(d=>{delete d.ord});
   return out;
 }
+/* "D3 / …", "Day 3", "День 3" at the start of a heading. */
+function ptDayNum(l){const m=/^\s*(?:#+\s*)?(?:D|Day|День)\s*(\d{1,2})\b/i.exec(ptNorm(l));return m?+m[1]:null}
 
 /* A table in, program out: rows of a spreadsheet or CSV. Columns are found by
    their header in any of the app's languages; without a header the first text

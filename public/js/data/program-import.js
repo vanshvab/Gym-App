@@ -74,10 +74,10 @@ async function readSheetRows(file){
 /* How many columns the last picture turned out to have, so the sheet can
    say what it did rather than silently re-ordering someone's page. */
 let PI_COLS=1;
-async function readImageText(file,onProgress){
+async function readImageText(file,onProgress,langs){
   const T=await loadScript(PI_OCR,'Tesseract');
   const base=new URL('js/vendor/tesseract/',location.href).href;
-  const w=await T.createWorker(['eng','ukr'],1,{
+  const w=await T.createWorker(langs||['eng'],1,{
     workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
     workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
   try{
@@ -93,7 +93,7 @@ async function readImageText(file,onProgress){
         (p.lines||[]).forEach(function(l){
           (l.words||[]).forEach(function(x){
             const bb=x.bbox||{};
-            if(x.text&&bb.x1>bb.x0)words.push({text:x.text,x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1});
+            if(x.text&&bb.x1>bb.x0)words.push({text:x.text,x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,c:x.confidence});
           });
         });
       });
@@ -120,9 +120,22 @@ function piThin(prog){
    with little. It is a fallback, and it is allowed to lose: whatever it
    returns goes through the same reader as a paste, and the better of the two
    results is kept rather than the newer one. */
+/* How much of a read is usable: exercises that came with a set count. */
+function piScore(prog){let n=0;(prog&&prog.days||[]).forEach(function(d){(d.items||[]).forEach(function(i){if(i.sets!=null)n++})});return n}
 async function readImageSmart(file,onProgress){
-  const ocrText=await readImageText(file,onProgress);
-  const own=parseProgramText(ocrText);
+  /* English first. Reading with the Ukrainian model alongside turned
+     "3 sets" into "зеїв" and "2 sets" into "герб" on an English screenshot —
+     the digit read as a Cyrillic letter — and every such line stopped being
+     a set count. A picture that is in Ukrainian comes back thin from the
+     English pass, and only then is it read again with both. */
+  let ocrText=await readImageText(file,onProgress,['eng']);
+  let own=parseProgramText(ocrText);
+  if(piThin(own)){
+    try{
+      const t2=await readImageText(file,onProgress,['ukr','eng']), p2=parseProgramText(t2);
+      if(piScore(p2)>piScore(own)){ocrText=t2;own=p2}
+    }catch(e){}
+  }
   if(!piThin(own))return own;
   try{
     const b64=await new Promise(function(res,rej){
