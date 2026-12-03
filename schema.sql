@@ -105,3 +105,22 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
+
+-- The account's own data: one snapshot of the app's state per account, so a
+-- second device starts where the first one is. The Worker also creates these
+-- on first use (stateTables in worker/index.js). Parts, because a D1 row holds
+-- at most 2 MB. Cycle and wellbeing records are never part of it.
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id     TEXT PRIMARY KEY,
+  rev         INTEGER NOT NULL,
+  enc         TEXT NOT NULL,          -- 'gzip64' | 'json'
+  parts       INTEGER NOT NULL,
+  bytes       INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_state_parts (
+  user_id     TEXT NOT NULL,
+  part        INTEGER NOT NULL,
+  data        TEXT NOT NULL,
+  PRIMARY KEY (user_id, part)
+);

@@ -72,7 +72,8 @@ padding:18px 28px;color:#F2F6FB;font-size:38px;font-weight:800;letter-spacing:.2
 font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(code)}</div>
 </td></tr>
 <tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:26px">
-Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком:
+Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком.
+Застосунок додано на головний екран? Тоді введи код у ньому: кнопка відкриє браузер, а не застосунок.
 </td></tr>
 <tr><td style="padding-top:14px">
 <a href="${url}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
@@ -87,7 +88,13 @@ padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-tr
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from, to: [email], subject: 'OVERHUMAN — код доступу', html }),
+    /* One subject per letter. With the same subject every time, Gmail and
+       Apple Mail stacked every code into one conversation, the newest buried
+       under the old, expired ones. The code in the subject also lets it be
+       read off the notification. The header is the one Gmail honours for
+       "do not thread this". */
+    body: JSON.stringify({ from, to: [email], subject: `${code} — код входу в OVERHUMAN`, html,
+      headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   });
   if (!res.ok) console.log('resend failed', res.status, await res.text());
 }
@@ -264,6 +271,59 @@ async function importSuggest(env, me, body) {
     why: typeof out.why === 'string' ? out.why.slice(0, 400) : '' });
 }
 
+/* ---------- the account's own data, on every device ----------
+   One snapshot of the app's state per account, with a revision number. A
+   device sends the revision its copy started from; if another device wrote in
+   between, it gets the newer snapshot back (409) instead of overwriting it,
+   merges, and sends again. The intimate store (core/private.js) is not part
+   of the snapshot and never reaches this code — SECURITY.md.
+
+   The snapshot arrives gzip-compressed and base64-encoded by the app, and is
+   stored as text in parts: a D1 row holds at most 2 MB, and years of food
+   logs are more than that. The tables are created here on first use, so no
+   deploy needs a manual migration; schema.sql lists them too. */
+const STATE_PART = 1500000, STATE_MAX = 40 * 1024 * 1024;
+let stateReady = false;
+async function stateTables(env) {
+  if (stateReady) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_state (
+      user_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, enc TEXT NOT NULL,
+      parts INTEGER NOT NULL, bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_state_parts (
+      user_id TEXT NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL,
+      PRIMARY KEY (user_id, part))`),
+  ]);
+  stateReady = true;
+}
+async function readState(env, userId) {
+  const meta = await env.DB.prepare('SELECT * FROM user_state WHERE user_id = ?1').bind(userId).first();
+  if (!meta) return { rev: 0 };
+  const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part')
+    .bind(userId).all();
+  return { rev: meta.rev, enc: meta.enc, updated_at: meta.updated_at, data: (rows.results || []).map(r => r.data).join('') };
+}
+async function writeState(env, me, body) {
+  const base = Number(body.base) || 0, enc = body.enc === 'gzip64' ? 'gzip64' : 'json';
+  const data = typeof body.data === 'string' ? body.data : '';
+  if (!data) return bad('Порожні дані');
+  if (data.length > STATE_MAX) return bad('Забагато даних для синхронізації', 413);
+  const meta = await env.DB.prepare('SELECT rev FROM user_state WHERE user_id = ?1').bind(me.id).first();
+  const cur = meta ? meta.rev : 0;
+  if (cur !== base) return json({ conflict: true, ...(await readState(env, me.id)) }, 409);
+  const parts = [];
+  for (let i = 0; i < data.length; i += STATE_PART) parts.push(data.slice(i, i + STATE_PART));
+  const rev = cur + 1, at = now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
+    ...parts.map((d, i) => env.DB.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?1,?2,?3)').bind(me.id, i, d)),
+    env.DB.prepare(`INSERT INTO user_state (user_id, rev, enc, parts, bytes, updated_at) VALUES (?1,?2,?3,?4,?5,?6)
+      ON CONFLICT(user_id) DO UPDATE SET rev = ?2, enc = ?3, parts = ?4, bytes = ?5, updated_at = ?6`)
+      .bind(me.id, rev, enc, parts.length, data.length, at),
+  ]);
+  return json({ rev, updated_at: at });
+}
+
 async function api(req, env, url) {
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
@@ -304,6 +364,9 @@ async function api(req, env, url) {
   if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
 
   if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
+
+  if (p === 'state' && method === 'GET') { await stateTables(env); return json(await readState(env, me.id)); }
+  if (p === 'state' && method === 'POST') { await stateTables(env); return writeState(env, me, body); }
 
   if (p === 'me' && method === 'POST') {
     const name = (body.name || '').trim().slice(0, 40) || null;

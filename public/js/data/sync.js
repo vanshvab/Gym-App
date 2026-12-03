@@ -1,0 +1,174 @@
+/* OVERHUMAN — the account's data on every device
+   Until now an account carried only the feed: everything else lived in one
+   browser, so a second phone, a laptop or the home-screen app (which on
+   iPhone has storage of its own, apart from Safari) started empty and asked
+   the first-run questions again. Now the whole of ST travels with the
+   account.
+
+   What travels: ST, minus the session token (`cloud`) and a workout in
+   progress (`draft`). What never does: the intimate store, which is not in ST
+   at all (core/private.js, SECURITY.md) — this file cannot send what it
+   cannot see.
+
+   How: the server keeps one snapshot and a revision number. Every change is
+   sent a few seconds later with the revision this copy started from. Used one
+   device after another — the ordinary case — the newer snapshot simply
+   replaces the older, deletions included. If two devices changed things
+   between syncs, the server answers with its copy and the two are merged:
+   records are joined by id, so nothing logged on either side is lost; a
+   record deleted on one side while the other was offline may come back.
+
+   Layer rule: files under domain/ and core/ never touch the DOM or the network.
+*/
+
+const SYNC_SKIP=['cloud','draft'];
+let SYNCT=null, SYNCING=null, SYNCAGAIN=false, LASTPULL=0;
+
+function syncSnapshot(){
+  const o={};
+  Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0)o[k]=ST[k]});
+  return o;
+}
+/* FNV-1a: a cheap fingerprint, so an unchanged state is not sent again. */
+function syncHash(s){
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}
+  return (h>>>0).toString(36)+':'+s.length;
+}
+
+/* ---------- gzip, where the browser has it ---------- */
+async function syncPack(json){
+  if(typeof CompressionStream!=='function')return{enc:'json',data:json};
+  const buf=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const b=new Uint8Array(buf); let bin='';
+  for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  return{enc:'gzip64',data:btoa(bin)};
+}
+async function syncUnpack(enc,data){
+  if(enc!=='gzip64')return JSON.parse(data);
+  const bin=atob(data), b=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+
+/* ---------- merging two copies ----------
+   `a` is the side that wins where both hold the same thing; `b` fills in
+   whatever `a` does not have. Lists of records are joined by their identity,
+   maps key by key, plain values taken from `a`. */
+function syncKey(x){
+  if(!x||typeof x!=='object')return'v:'+JSON.stringify(x);
+  if(x.id!=null)return'i:'+x.id;
+  if(x.sig!=null)return's:'+x.sig;
+  if(x.date!=null&&x.name==null)return'd:'+x.date;     // a day's weight, a day's tape
+  if(x.name!=null)return'n:'+x.name;                    // a recent food
+  return'j:'+JSON.stringify(x);
+}
+function syncMerge(a,b){
+  if(a===undefined||a===null)return b;
+  if(b===undefined||b===null)return a;
+  if(Array.isArray(a)&&Array.isArray(b)){
+    const seen={}, out=[];
+    a.forEach(x=>{seen[syncKey(x)]=out.length;out.push(x)});
+    b.forEach(x=>{const k=syncKey(x);if(!(k in seen)){seen[k]=out.length;out.push(x)}});
+    return out;
+  }
+  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
+    const out={};
+    Object.keys(b).forEach(k=>out[k]=b[k]);
+    Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k]));
+    return out;
+  }
+  return a;
+}
+/* One active mesocycle, whichever side had one first. */
+function syncTidy(s){
+  let seen=false;
+  (s.mesos||[]).forEach(m=>{if(m.active){if(seen)m.active=false;seen=true}});
+  (s.sessions||[]).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
+  return s;
+}
+function syncApply(state){
+  const keep={cloud:ST.cloud,draft:ST.draft};
+  ST=Object.assign(blank(),state,keep);
+  save();
+}
+/* Never synced on this device: what the account holds wins every setting, and
+   this device's records are added to it — a fresh phone's blank profile must
+   not overwrite the real one. Synced before and both changed: this device
+   wins the settings, and the records are joined. */
+function syncCombine(server){
+  const local=syncSnapshot(), fresh=!CL().rev;
+  return syncTidy(fresh?syncMerge(server,local):syncMerge(local,server));
+}
+/* A device with nothing on it yet: no sessions, plans, weights or food. */
+function syncEmpty(s){
+  return !(s.sessions||[]).length&&!(s.mesos||[]).length&&!((s.profile||{}).bw||[]).length&&
+    !((s.food||{}).log||[]).length&&!(s.customEx||[]).length;
+}
+
+/* ---------- the two directions ---------- */
+async function syncPush(){
+  if(!signedIn())return;
+  const json=JSON.stringify(syncSnapshot()), h=syncHash(json);
+  if(h===CL().hash)return;
+  const pk=await syncPack(json);
+  try{
+    const r=await api('state',{method:'POST',body:{base:CL().rev||0,enc:pk.enc,data:pk.data}});
+    CL().rev=r.rev; CL().hash=h; CL().syncedAt=r.updated_at; save();
+  }catch(err){
+    if(err.status===409&&err.data&&err.data.rev){
+      const server=await syncUnpack(err.data.enc,err.data.data);
+      syncApply(syncCombine(server));
+      CL().rev=err.data.rev; CL().hash=null; save();
+      if(typeof render==='function')render();
+      return syncPush();
+    }
+    throw err;
+  }
+}
+async function syncPull(){
+  if(!signedIn())return;
+  LASTPULL=Date.now();
+  const r=await api('state');
+  if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
+  if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
+  const server=await syncUnpack(r.enc,r.data);
+  const local=syncSnapshot();
+  /* Nothing changed here since the last sync, or nothing here at all: the
+     account's copy is simply taken. Otherwise the two are merged and sent. */
+  const pure=(CL().rev&&syncHash(JSON.stringify(local))===CL().hash)||syncEmpty(local);
+  if(pure){
+    if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
+      server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
+    syncApply(server);
+  }else syncApply(syncCombine(server));
+  CL().rev=r.rev; CL().syncedAt=r.updated_at;
+  CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
+  save();
+  if(typeof render==='function')render();
+  return syncPush();
+}
+/* One at a time; a change made while one runs is sent right after it. */
+function syncNow(pull){
+  if(!signedIn())return Promise.resolve();
+  if(SYNCING){SYNCAGAIN=true;return SYNCING}
+  SYNCING=(pull?syncPull():syncPush()).catch(e=>{console.log('sync',e&&e.message)})
+    .then(()=>{SYNCING=null;if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
+  return SYNCING;
+}
+function syncSoon(){
+  if(!signedIn())return;
+  clearTimeout(SYNCT); SYNCT=setTimeout(()=>syncNow(false),4000);
+}
+
+/* Every save schedules a sync. store.js stays ignorant of the network; the
+   hook is put on from here. */
+(function(){
+  const plain=save;
+  save=function(){const ok=plain.apply(this,arguments);syncSoon();return ok};
+})();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
+  if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}
+});
+window.addEventListener('load',()=>{if(signedIn())syncNow(true)});

@@ -17,7 +17,7 @@ async function api(path,opts){
   const res=await fetch('/api/'+path,Object.assign({},opts,{headers:h}));
   let data={}; try{data=await res.json()}catch(e){}
   if(res.status===401&&CL().token){CL().token=null;CL().user=null;save()}
-  if(!res.ok)throw new Error(data.error||('Помилка '+res.status));
+  if(!res.ok){const e=new Error(data.error||('Помилка '+res.status));e.status=res.status;e.data=data;throw e}
   return data;
 }
 const signedIn=()=>!!(CL().token&&CL().user);
@@ -26,8 +26,8 @@ const signedIn=()=>!!(CL().token&&CL().user);
 function authSheet(){
   const e=CL().email||'';
   sheet('<h3>Вхід</h3>'+
-    '<p class="muted sm">Пароля немає. Надішлемо код на пошту — лист сам нікого не впускає, '+
-    'у ньому лише кнопка, що відкриє сторінку з кодом.</p>'+
+    '<p class="muted sm">Пароля немає. Надішлемо на пошту код із шести цифр. '+
+    'Увійди тією самою поштою на кожному пристрої — тренування, програма й профіль будуть усюди однакові.</p>'+
     '<label class="field" style="margin-top:14px"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
@@ -44,8 +44,7 @@ async function authRequest(){
   try{
     await api('auth/request',{method:'POST',body:{email}});
     sheet('<h3>Код надіслано</h3>'+
-      '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Відкрий його, натисни «Показати код» — '+
-      'відкриється сторінка з шістьма цифрами. Введи їх тут.</p>'+
+      '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Код — у темі листа й у ньому самому. Введи його тут.</p>'+
       '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+
       /* type=text, not number: a number input refuses iOS one-time-code autofill
          and eats a leading zero. maxlength and the oninput filter keep it to six
@@ -67,12 +66,14 @@ async function authVerify(){
     const r=await api('auth/verify',{method:'POST',body:{email:CL().email,code}});
     CL().token=r.token;CL().user=r.user;save();closeSheet();
     toast('Вітаю, '+(r.user.name||r.user.handle));
-    cloudPush().then(()=>render());render();
+    /* The account's data first: on a second device this is what fills it. */
+    CL().rev=0;CL().hash=null;save();
+    syncNow(true).then(()=>cloudPush()).then(()=>render());render();
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function signOut(){
   try{await api('auth/logout',{method:'POST',body:{}})}catch(e){}
-  CL().token=null;CL().user=null;CL().synced={};save();render();
+  CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;save();render();
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
    drift apart. The server enforces the same rule; this is here so that the
@@ -415,7 +416,9 @@ async function authFromHash(){
   try{
     const r=await api('me');
     CL().user=r.user; if(r.email)CL().email=r.email;
+    CL().rev=0;CL().hash=null;
     save();
+    await syncNow(true);
     return true;
   }catch(err){
     CL().token=null;CL().user=null;save();

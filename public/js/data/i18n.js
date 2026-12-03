@@ -54,7 +54,7 @@ function buildTR(){
     if(!k)return;
     let n=root;
     for(const ch of k){ n=n[ch]||(n[ch]={}) }
-    n._=1;                                        // a phrase ends here
+    n['']=1;     // a phrase ends here. Not `_`: that is a character phrases contain ("цифри, _"), and it collided
   });
   /* `ch` is the character that led into this node, which is the last
      character of any phrase ending here — so this is where its right-hand
@@ -63,8 +63,8 @@ function buildTR(){
      alternation is ordered, so the longest phrase at a position still wins,
      which is what sorting the old flat list by length achieved. */
   function walk(n,ch){
-    const alts=Object.keys(n).filter(c=>c!=='_').map(c=>esc(c)+walk(n[c],c));
-    if(n._){
+    const alts=Object.keys(n).filter(c=>c!=='').map(c=>esc(c)+walk(n[c],c));
+    if(n['']){
       const g=edge.test(ch)?R:'';
       return alts.length?'(?:'+alts.join('|')+'|'+g+')':g;
     }
@@ -73,7 +73,7 @@ function buildTR(){
   }
   /* The left-hand guard goes on each first character, so it is tested once
      per distinct opening letter rather than once per phrase. */
-  const tops=Object.keys(root).filter(c=>c!=='_')
+  const tops=Object.keys(root).filter(c=>c!=='')
     .map(c=>(edge.test(c)?L:'')+esc(c)+walk(root[c],c));
   try{ TRRE=new RegExp('(?:'+tops.join('|')+')','gu') }
   catch(e){
@@ -1356,7 +1356,12 @@ Object.assign(DICT,{
   "Назва тренування": "Workout name",
   "Тип сету": "Set type",
   "Нотатка до вправи": "Exercise note",
-  "Кінець тренування": "Workout end"
+  "Кінець тренування": "Workout end",
+  "Пароля немає. Надішлемо на пошту код із шести цифр.": "There is no password. We will email you a six-digit code.",
+  "Увійди тією самою поштою на кожному пристрої — тренування, програма й профіль будуть усюди однакові.": "Sign in with the same email on every device — your workouts, program and profile will be the same everywhere.",
+  ". Код — у темі листа й у ньому самому. Введи його тут.": ". The code is in the subject line and in the email itself. Enter it here.",
+  "Порожні дані": "Empty data",
+  "Забагато даних для синхронізації": "Too much data to sync"
 });
 /* Tape measurements: the English is already beside the Ukrainian in MEASURE
    (domain/training.js), so a new one cannot be added without its translation. */
