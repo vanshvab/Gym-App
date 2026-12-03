@@ -55,6 +55,43 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const ids=X=>X.ST.sessions.map(s=>s.id).sort();
 
+
+/* ---------- what arrives must not delete what it does not mention ---------- */
+t('a partial profile from another device does not wipe the weight history',()=>{
+  /* syncApply used Object.assign, which is shallow: a state whose `profile`
+     held only {name, goal} — an older device, a partial write, a hand-made
+     backup — replaced the blank profile outright, and `bw`, `ms` and
+     `events` went with it. Every weigh-in and every measurement vanished,
+     and three tabs stopped drawing because they read arrays that were no
+     longer there. Found by rendering the tabs of an empty account. */
+  const src=fs.readFileSync(path.join(ROOT,'public','js','data','sync.js'),'utf8');
+  const i=src.indexOf('const syncRec=');
+  const j=src.indexOf('function syncApply');
+  const fill=new Function(src.slice(i,j)+';return syncFill')();
+
+  const blank={profile:{name:'',goal:'',bw:[],ms:[],events:[],lm:null},
+               settings:{lang:'uk'},food:{log:[],goals:{}},mesos:[]};
+  const got=fill(blank,{profile:{name:'Ivan',goal:'cut'}});
+  is(got.profile.name,'Ivan','what arrived wins');
+  is(got.profile.goal,'cut');
+  is(got.profile.bw,[],'and what it never mentioned survives');
+  is(got.profile.ms,[]);
+  is(got.profile.events,[]);
+  is(got.settings.lang,'uk','a whole branch it said nothing about is untouched');
+
+  /* An array that DOES arrive is the whole answer: half of somebody's
+     weigh-ins joined to half of this device's is a history neither had. */
+  const two=fill({profile:{bw:[{date:'2026-01-01',kg:90}]}},
+                 {profile:{bw:[{date:'2026-12-01',kg:84}]}});
+  is(two.profile.bw.length,1,'arrays are replaced, never merged');
+  is(two.profile.bw[0].kg,84);
+
+  /* null and 0 and "" are answers too, and must not be read as absence. */
+  const z=fill({profile:{lm:{pct:20},height:181,name:'Ivan'}},
+               {profile:{lm:null,height:0,name:''}});
+  is([z.profile.lm,z.profile.height,z.profile.name],[null,0,''],'a cleared value is a value');
+});
+
 (async()=>{
   const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   async function world(){

@@ -102,9 +102,29 @@ function syncTidy(s){
   (s.sessions||[]).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
   return s;
 }
+/* What arrives is filled in against a blank store, one level down as well as
+   at the top. Object.assign alone is shallow: a state whose `profile` holds
+   only {name, goal} — an older device, a partial write, a hand-made backup —
+   REPLACED the blank profile outright, and with it went `bw`, `ms`, `events`
+   and the rest. The weight history and every measurement vanished, and three
+   tabs stopped drawing because they read arrays that were no longer there.
+
+   Only plain objects are merged like this. An array that arrives is the
+   whole answer — half of somebody's weigh-ins joined to half of this
+   device's would be a history neither of them ever had. */
+const syncRec=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function syncFill(base,inc){
+  if(!syncRec(inc))return inc===undefined?base:inc;
+  const out=Object.assign({},base);
+  for(const k in inc){
+    const a=base?base[k]:undefined, b=inc[k];
+    out[k]=(syncRec(a)&&syncRec(b))?syncFill(a,b):b;
+  }
+  return out;
+}
 function syncApply(state){
   const keep={cloud:ST.cloud,draft:ST.draft};
-  ST=Object.assign(blank(),state,keep);
+  ST=Object.assign(syncFill(blank(),state||{}),keep);
   save();
 }
 /* Never synced on this device: what the account holds wins every setting, and
