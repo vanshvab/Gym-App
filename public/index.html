@@ -31,7 +31,12 @@
    they sit in a column. */
 :root{
   --bg:#09090A; --tile:#141416; --tile-2:#1D1D20; --line:rgba(255,255,255,.07);
-  --fg:#F5F5F6; --fg-2:#8E8E95; --fg-3:#5B5B62;
+  /* Measured, not judged by eye. --fg-3 was #5B5B62, which is 2.7:1 on the
+     tile — below AA at any size, and it carries every section title and
+     every secondary line in the app. #83838C is 4.9:1. --fg-2 goes from
+     5.65 to 7.17, because it holds the body of the coach notes and those
+     are meant to be read rather than glanced at. */
+  --fg:#F5F5F6; --fg-2:#A1A1A9; --fg-3:#83838C;
   --accent:#FFFFFF; --accent-ink:#09090A; --accent-dim:rgba(255,255,255,.10);
   --signal:#B9B9C0;
   --ok:#7D9E86; --warn:#A9966B; --bad:#B4716B; --cool:#7E8495;
@@ -48,7 +53,7 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#F1F1F2; --tile:#FFFFFF; --tile-2:#F6F6F7; --line:rgba(0,0,0,.08);
-    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#92929A;
+    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#6E6E76;
     --accent:#0E0E10; --accent-ink:#FFFFFF; --accent-dim:rgba(0,0,0,.07);
     --signal:#4A4A52; --ok:#4A7257; --warn:#7D6A3C; --bad:#8C4A44; --cool:#565C6B;
     color-scheme:light;
@@ -56,7 +61,7 @@
 }
 :root[data-theme="light"]{
   --bg:#F1F1F2; --tile:#FFFFFF; --tile-2:#F6F6F7; --line:rgba(0,0,0,.08);
-    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#92929A;
+    --fg:#0E0E10; --fg-2:#5E5E66; --fg-3:#6E6E76;
     --accent:#0E0E10; --accent-ink:#FFFFFF; --accent-dim:rgba(0,0,0,.07);
     --signal:#4A4A52; --ok:#4A7257; --warn:#7D6A3C; --bad:#8C4A44; --cool:#565C6B;
   color-scheme:light;
@@ -104,7 +109,7 @@ main{padding-block:4px 28px;
 .spread{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .grow{flex:1;min-width:0}
 .muted{color:var(--fg-2)} .dim{color:var(--fg-3)}
-.tiny{font-size:12px} .sm{font-size:13px} .center{text-align:center}
+.tiny{font-size:12.5px} .sm{font-size:14px} .center{text-align:center}
 
 /* ---- the tile is the unit of the whole interface ---- */
 .card,.tile{background:var(--tile);border:0;border-radius:var(--r);padding:18px}
@@ -127,8 +132,11 @@ main{padding-block:4px 28px;
 .tile .gear{position:absolute;top:16px;right:16px;color:var(--fg-3);font-size:13px;opacity:.75}
 .tilehead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 
-.sectitle{font-family:var(--font-display);font-size:12px;font-weight:500;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--fg-3);margin:26px 0 10px}
+/* A section title is a landmark on a long page, and it was the dimmest thing
+   on the screen: 12px, the lowest-contrast colour, tracked wide enough to
+   read as texture rather than as a word. */
+.sectitle{font-family:var(--font-display);font-size:12.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--fg-2);margin:28px 0 12px}
 
 /* ---- controls ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
