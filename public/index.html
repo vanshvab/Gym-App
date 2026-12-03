@@ -119,6 +119,10 @@ main{padding-block:4px 28px;
 .hero{background:var(--tile);border-radius:var(--r);padding:20px;margin-bottom:12px}
 .card.flat{background:transparent;border:1px dashed var(--line)}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+/* Two equal columns for a short row of secondary actions. They used to be
+   pills in a wrapping row, which at this width came out 3 + 1 and looked
+   like something had gone wrong rather than like a set of four. */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bento .w2{grid-column:span 2}
 .tile{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .tile.tall{min-height:158px}
@@ -208,13 +212,20 @@ label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform
   font-size:19px;font-weight:400;font-variant-numeric:tabular-nums}
 
 /* ---- month dot grid ---- */
-.dots{display:flex;gap:14px;overflow-x:auto;padding-bottom:2px}
-.dotmo{flex:0 0 auto}
-.dotmo .mo{font-size:12px;color:var(--fg-2);margin-bottom:8px;text-align:center}
-.dotgrid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,8px);gap:5px}
-.dotgrid i{width:8px;height:8px;border-radius:50%;background:var(--tile-2);display:block}
+.dots{overflow-x:auto;padding-bottom:2px}
+.molabels{display:grid;margin-bottom:6px}
+.molabels .mo{font-size:11px;color:var(--fg-3);white-space:nowrap;text-align:center}
+.dotgrid{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  grid-template-rows:repeat(7,11px);gap:4px}
+/* An empty day was --tile-2 on --tile: two greys four points apart, so the
+   grid the dots sit in could not be seen and the filled ones floated. */
+.dotgrid i{width:100%;max-width:17px;height:11px;border-radius:3px;display:block;justify-self:center;
+  background:color-mix(in srgb,var(--fg) 11%,transparent)}
+.dotgrid i.gap{background:none}
 .dotgrid i.on{background:var(--fg)}
-.dotgrid i.acc{background:var(--accent)}
+/* Movement is not lifting. Both used to be white, so the day you cycled and
+   the day you squatted looked the same. */
+.dotgrid i.mv{background:var(--cool)}
 
 /* ---- week strip ---- */
 .weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}

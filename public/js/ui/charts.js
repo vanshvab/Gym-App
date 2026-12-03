@@ -85,22 +85,41 @@ function ring(pct,label,col){
 }
 
 /* Three months of activity as a dot grid: one dot per day, four rows. */
+/* The last n months of days, a week to a column and a weekday to a row —
+   the shape every calendar heat map has, because the eye reads the pattern
+   off the rows: training on Mondays and Thursdays looks like two stripes.
+   The old grid packed each month into four rows of its own, which put
+   Tuesday under Friday and made the picture mean nothing. */
 function dotMonths(n){
-  const now=new Date(), out=[];
-  for(let m=n-1;m>=0;m--){
-    const d=new Date(now.getFullYear(),now.getMonth()-m,1);
-    const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
-    let cells='';
-    for(let day=1;day<=days;day++){
-      const ds=iso(new Date(d.getFullYear(),d.getMonth(),day));
-      const lifted=ST.sessions.some(s=>s.date===ds);
-      const moved=typeof acts==='function'&&acts().some(a=>a.date===ds);
-      cells+='<i class="'+(lifted?'on':(moved?'acc':''))+'" title="'+ds+'"></i>';
-    }
-    out.push('<div class="dotmo"><div class="mo">'+
-      d.toLocaleDateString(LOC(),{month:'short'})+'</div><div class="dotgrid">'+cells+'</div></div>');
+  const now=new Date(), end=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const first=new Date(now.getFullYear(),now.getMonth()-(n-1),1);
+  const start=new Date(first); start.setDate(start.getDate()-((start.getDay()+6)%7)); // back to Monday
+  const weeks=[]; let cur=[];
+  for(const d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+    cur.push(new Date(d));
+    if(cur.length===7){weeks.push(cur);cur=[]}
   }
-  return'<div class="dots">'+out.join('')+'</div>';
+  if(cur.length)weeks.push(cur);
+  const days={}, moved={};
+  ST.sessions.forEach(s=>{days[s.date]=1});
+  if(typeof acts==='function')acts().forEach(a=>{moved[a.date]=1});
+  let cells='',labs='',seen=-1;
+  weeks.forEach(function(w){
+    /* One label per month, over the column where that month starts. */
+    const m=w.find(d=>d.getDate()<=7);
+    if(m&&m.getMonth()!==seen){seen=m.getMonth();
+      labs+='<div class="mo">'+m.toLocaleDateString(LOC(),{month:'short'})+'</div>'}
+    else labs+='<div class="mo"></div>';
+    for(let i=0;i<7;i++){
+      const d=w[i];
+      if(!d){cells+='<i class="gap"></i>';continue}
+      const ds=iso(d);
+      cells+='<i class="'+(days[ds]?'on':(moved[ds]?'mv':''))+'" title="'+ds+'"></i>';
+    }
+  });
+  const cols='repeat('+weeks.length+',1fr)';
+  return'<div class="dots"><div class="molabels" style="grid-template-columns:'+cols+'">'+labs+'</div>'+
+    '<div class="dotgrid">'+cells+'</div></div>';
 }
 
 /* One bento tile: a number with its caption. */

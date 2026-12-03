@@ -209,7 +209,9 @@ function dayJudgeNote(d,t){
 }
 function dayItems(d){
   const items=dayFood(d);
-  if(!items.length)return'<div class="empty" style="padding:26px 10px"><b>Поки порожньо</b>'+
+  /* On its own ground. An empty state with no card under it floated in the
+     page between two cards and read as something that had failed to load. */
+  if(!items.length)return'<div class="card empty" style="padding:26px 14px"><b>Поки порожньо</b>'+
     '<p class="sm">Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.</p></div>';
   const meals={}; items.forEach(i=>(meals[i.meal]=meals[i.meal]||[]).push(i));
   let h='';
@@ -232,21 +234,37 @@ function weeklyGrid(){
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
   const rows=[['kcal',g.kcal,'var(--accent)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
   const lab={kcal:'ккал',p:'Б',f:'Ж',c:'В'};
+  /* Four rows of columns with nothing naming them: the `lab` table above was
+     written and then never used, so the only words on the block were "0" and
+     "з 0" and it could not be read at all. Each row says what it is, and the
+     week has its days along the top. */
+  const GRID='display:grid;grid-template-columns:34px repeat(7,1fr) 58px;gap:4px;align-items:end';
   let h='<div class="sectitle" style="margin-top:22px">Тиждень по БЖВ</div><div class="card">';
+  /* The weekday names come from the date, not from a list of Ukrainian
+     abbreviations: a two-letter dictionary key is exactly the kind that
+     matches inside a longer word, and the browser already knows these. */
+  h+='<div style="'+GRID+';margin-bottom:6px"><span></span>'+
+     days.map(x=>'<span class="tiny '+(x.d===today()?'':'dim')+'" style="text-align:center">'+
+       esc(new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>').join('')+
+     '<span></span></div>';
   rows.forEach(([k,goal,col])=>{
-    h+='<div style="display:grid;grid-template-columns:repeat(7,1fr) 74px;gap:4px;align-items:end;margin-bottom:10px">';
+    h+='<div style="'+GRID+';margin-bottom:10px">'+
+       '<span class="tiny dim" style="padding-bottom:2px">'+lab[k]+'</span>';
     days.forEach(x=>{
       const val=k==='kcal'?x.t.kcal:x.t[k];
       const shown=WGMODE==='consumed'?val:Math.max(0,goal-val);
       const pct=goal?Math.min(100,shown/goal*100):0;
       const isToday=x.d===today();
-      h+='<div style="height:38px;border-radius:3px;background:var(--bg-3);position:relative;overflow:hidden;'+
+      /* This was var(--bg-3), which is not a token the app defines, so the
+         empty part of every column was invisible and the block looked like
+         a row of outlines. */
+      h+='<div style="height:38px;border-radius:3px;background:var(--tile-2);position:relative;overflow:hidden;'+
         (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+'">'+
         '<div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+(val?col:'var(--line)')+'"></div></div>';
     });
     const tot=k==='kcal'?dayTotals(today()).kcal:dayTotals(today())[k];
     h+='<div style="text-align:right"><b class="num sm">'+(WGMODE==='consumed'?tot:Math.max(0,goal-tot))+'</b>'+
-       '<div class="tiny dim num">'+(WGMODE==='consumed'?'з '+goal:'з '+goal)+'</div></div></div>';
+       '<div class="tiny dim num">з '+goal+'</div></div></div>';
   });
   h+='<div class="row" style="justify-content:center;margin-top:4px">'+
      '<button class="pill '+(WGMODE==='consumed'?'acc':'')+'" onclick="WGMODE=\'consumed\';render()">Спожито</button>'+
@@ -256,10 +274,14 @@ function weeklyGrid(){
 
 /* ---------- insight cards ---------- */
 function insightCard(title,sub,body,value,unit){
+  /* No figure rather than a dash where the figure goes. A 21px em dash under
+     "Даних замало" looked like a number that had failed to render; the body
+     has already said there is nothing to show. */
+  const has=value!=null&&value!==''&&value!=='—';
   return'<div class="card"><b class="sm">'+title+'</b><div class="tiny dim">'+sub+'</div>'+
-    '<div style="margin:10px 0 8px">'+body+'</div>'+
-    '<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:21px">'+value+'</b>'+
-    '<span class="tiny dim">'+unit+'</span></div></div>';
+    '<div style="margin:10px 0 '+(has?'8px':'0')+'">'+body+'</div>'+
+    (has?'<div class="row" style="gap:5px;align-items:baseline"><b class="num" style="font-family:var(--font-display);font-size:21px">'+value+'</b>'+
+    '<span class="tiny dim">'+unit+'</span></div>':'')+'</div>';
 }
 function spark(vals,col){
   if(vals.length<2)return'<div class="tiny dim">Даних замало</div>';
@@ -313,9 +335,12 @@ function goalProgressCard(ck){
 
 /* ---------- habits ---------- */
 function habitGrid(days){
+  /* A missed day was --tile-2 on --tile: two greys four points apart, so the
+     grid was invisible and the hits floated with nothing to count against.
+     Same treatment, and the same rounded square, as the activity map. */
   return'<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px">'+
-    days.map(x=>'<div title="'+x.date+'" style="aspect-ratio:1;border-radius:50%;background:'+
-      (x.hit?'var(--fg)':'var(--tile-2)')+'"></div>').join('')+'</div>';
+    days.map(x=>'<div title="'+x.date+'" style="aspect-ratio:1;border-radius:3px;background:'+
+      (x.hit?'var(--fg)':'color-mix(in srgb,var(--fg) 11%,transparent)')+'"></div>').join('')+'</div>';
 }
 function habits(){
   const w=habit(30,loggedWeight), f=habit(30,loggedFood);

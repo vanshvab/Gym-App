@@ -66,7 +66,7 @@ function viewTrainBody(m){
   if(!fin&&w===cur&&doneN>0&&doneN<m.days.length)
     h+='<button class="btn sm ghost block" style="margin-top:10px" onclick="skipWeekRest(\''+m.id+'\','+w+')">Закрити тиждень без решти днів</button>';
 
-  h+='<div class="row wrap" style="margin-top:16px">'+
+  h+='<div class="g2" style="margin-top:16px">'+
      '<button class="btn sm" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">План і обʼєм</button>'+
      '<button class="btn sm" onclick="go(\'how\')">Інша програма</button>'+
      '<button class="btn sm" onclick="go(\'exList\')">Вправи</button>'+
@@ -173,7 +173,10 @@ function trainBento(m,w){
   const dw=bt?Math.round(bt.delta*10)/10:null;
   h+=tile({cap:'Вага тіла',sub:bt?(dw===0?'без змін за 2 тижні':((dw>0?'+':'')+dw.toFixed(1)+' кг за 2 тижні')):'запиши в профілі',
     cls:'tall',value:bw?bw.kg:'—',unit:bw?'кг':''});
-  h+=tile({cap:'Стимулюючі повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'w2',
+  /* A pair, not a tile and a half-empty row. The weight tile took one column
+     and the next tile spanned two, so the cell beside the weight stayed
+     blank and the screen read as a layout that had failed. */
+  h+=tile({cap:'Стимулюючі повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   h+='<div class="tile w2"><div class="cap">Активність</div>'+
      '<div class="sub" style="margin-bottom:12px">3 місяці</div>'+dotMonths(3)+'</div>';
