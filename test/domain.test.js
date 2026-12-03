@@ -8,14 +8,16 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/stimulus.js',
-  'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/nutrition.js',
+  'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
-function boot(){
+/* `extra` goes into the sandbox as it stands — the nutrition tests pass a
+   clock of their own (a Date they can move) to live through weeks of check-ins. */
+function boot(extra){
   const mem={};
-  const ctx={console,Math,Date,JSON,Object,Array,String,Number,
+  const ctx=Object.assign({console,Math,Date,JSON,Object,Array,String,Number,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
-    LOC:()=>'uk-UA'};
+    LOC:()=>'uk-UA'},extra||{});
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   // expose every top-level binding so the tests can reach it
@@ -929,6 +931,508 @@ t('the translation layer reaches the Ukrainian names and the long-length texts',
   Object.keys(T.LEN_GEOM).forEach(k=>ok(!CYR.test(T.tr(T.LEN_GEOM[k])),'class '+k+' untranslated'));
   Object.keys(T.LEN2).forEach(k=>ok(!CYR.test(T.tr(T.LEN2[k].says)),'trial '+k+' untranslated'));
   is(T.tr('Присідання зі штангою на спині · 100 кг'),'Back Squat · 100 kg','inside a longer line');
+});
+
+/* ============================================================
+   the nutrition engine  (domain/diet.js, domain/nutrition.js)
+   Expenditure is measured from the lifter's own log, never predicted. The
+   model in diet.js turns it into targets and corrects them week by week.
+   NUTRITION.md argues every number checked here.
+   ============================================================ */
+/* A clock the tests can move: `new Date()` inside the sandbox reads it. */
+function clock(day){
+  let now=new Date(day+'T09:00:00').getTime();
+  class D extends Date{constructor(...a){if(a.length)super(...a);else super(now)} static now(){return now}}
+  D.advance=n=>{now+=n*86400000};
+  return D;
+}
+/* Food on each of the last `days` finished days; weigh-ins from `back` days ago
+   up to this morning. kcal and kg may be functions of the day. */
+function feed(B,kcal,days){
+  for(let i=1;i<=(days||14);i++){const k=typeof kcal==='function'?kcal(i):kcal;
+    if(k>0)B.ST.food.log.push({id:'f'+i+'_'+B.ST.food.log.length,date:B.addDays(B.today(),-i),name:'x',g:100,per:{kcal:k,p:0,c:0,f:0},meal:'m'})}
+}
+function weigh(B,kg,back){
+  B.ST.profile.bw=[];
+  for(let i=(back==null?40:back);i>=0;i--){const v=kg(-i);if(v!=null)B.ST.profile.bw.unshift({date:B.addDays(B.today(),-i),kg:v})}
+}
+const ramp=g=>d=>Math.round((84+g*(d+40))*100)/100;       // a steady climb of g kg a day, to two places
+const lcg=seed=>{let s=seed;const u=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
+  return()=>Math.sqrt(-2*Math.log(u()||1e-9))*Math.cos(2*Math.PI*u())};   // repeatable gaussian noise
+
+/* ---------- measured, not predicted ---------- */
+t('measured expenditure: 2669 kcal in, +0.41 kg of trend in 14 days, 2443 kcal out',()=>{
+  const {api:B}=boot();
+  weigh(B,ramp(0.41/14));
+  feed(B,i=>i<=4?2840:2600);                              // 37360 kcal in 14 days: a mean shown as 2669
+  const e=B.expenditure(14);
+  is([e.intake,e.dKg,e.tdee],[2669,0.41,2443]);
+  is(e.tdee,Math.round(37360/14-0.41*B.KCAL_PER_KG/14),'intake, less the energy of the weight that moved');
+  is([e.logged,e.days,B.energyBalance(14).diff],[14,14,226]);
+  B.ST.profile.height=150;const short=B.expenditure(14).tdee;B.ST.profile.height=205;
+  is(B.expenditure(14).tdee,short,'height is not an input, and neither is anything else about the body');
+});
+t('no number is built on thin data: under a week of food, or a scale nobody stood on',()=>{
+  let {api:B}=boot();
+  weigh(B,ramp(0.03));feed(B,i=>i<=6?2700:0);             // six days of food
+  is(B.expenditure(14),null);is(B.checkIn(),null);is(B.proposeTargets(),null,'null, not a number');
+  is(B.measureNeedsText().length,1);ok(/6/.test(B.measureNeedsText()[0])&&/7/.test(B.measureNeedsText()[0]),'and it says what is missing');
+  ({api:B}=boot());weigh(B,ramp(0.03));feed(B,i=>i<=7?2700:0);
+  ok(B.expenditure(14),'seven days of food and two weeks of weigh-ins: measured');
+
+  ({api:B}=boot());feed(B,2700);B.ST.profile.bw=[{date:B.addDays(B.today(),-30),kg:84}];
+  is(B.expenditure(14),null,'one old weigh-in and none since: "the weight did not move" would be an invention');
+  ok(B.measureNeedsText().length===1);
+  ({api:B}=boot());feed(B,2700);weigh(B,d=>d%7?null:84);  // once a week
+  is(B.expenditure(14),null,'one weigh-in a week is not a trend');
+  ({api:B}=boot());feed(B,2700);weigh(B,d=>d%3?null:84);  // every third day
+  is(B.expenditure(14).tdee,2700,'two a week is the least that is');
+  ({api:B}=boot());feed(B,2700);weigh(B,d=>d>-10?84:null);
+  is(B.expenditure(14),null,'a scale bought ten days ago: nothing to measure the first day from');
+});
+t('today is still being eaten: a breakfast is not averaged in as a whole day',()=>{
+  const {api:B}=boot();weigh(B,ramp(0.02));feed(B,2700);
+  const before=B.expenditure(14).tdee;
+  B.ST.food.log.push({id:'now',date:B.today(),name:'сніданок',g:100,per:{kcal:450,p:0,c:0,f:0},meal:'m'});
+  is(B.expenditure(14).tdee,before);
+});
+t('the trend: a = 0.25 is a half-life of 2.4 weigh-ins, not of nine days',()=>{
+  const {api:B}=boot();
+  weigh(B,d=>d<-9?80:81,30);                              // one kilogram up, ten weigh-ins ago
+  is(B.trendSeries(12).filter(x=>x.kg===81).map(x=>x.trend).slice(0,3),[80.25,80.44,80.58],'half of the step is covered between the 2nd and the 3rd weigh-in');
+  ok(Math.abs(Math.log(0.5)/Math.log(1-B.TREND_A)-2.41)<0.01);
+  ok(Math.abs((1-Math.pow(0.5,1/9))-0.074)<0.001,'nine days would be a = 0.074');
+  is([B.trendVar(1),B.trendVar(2)],[1,0.625],'a trend point is as noisy as one reading when it is the first');
+  ok(Math.abs(B.trendVar(30)-0.25/1.75)<1e-6,'and settles at a/(2-a)');
+});
+t('six years of weigh-ins: the trend still reaches today, and says what the whole history would',()=>{
+  const {api:B}=boot(), g=lcg(21), days=2200;
+  weigh(B,d=>Math.round((78+(d+days)*0.003+0.4*g())*10)/10,days);        // 78 kg to 84.6 kg, noisy
+  const s=B.trendSeries(30);
+  is([s.length,s[s.length-1].date],[31,B.today()],'the walk used to stop 2000 days after the first weigh-in');
+  let full=null;B.ST.profile.bw.slice().reverse().forEach(b=>{full=full==null?b.kg:full+0.25*(b.kg-full)});
+  is(s[s.length-1].trend,Math.round(full*100)/100,'run in over half a year, it equals the trend of all six');
+  feed(B,2900);
+  ok(B.expenditure(14).tdee>2700,'and expenditure is measured as before');
+  B.ST.profile.bw.push({date:'not a day',kg:300},{date:B.addDays(B.today(),-3),kg:'x'});
+  is(B.trendSeries(30).length,31,'an entry with no day, or a weight that is not one, is no weigh-in');
+});
+t('the scatter of the scale says how far a measurement can be trusted',()=>{
+  const {api:B}=boot(), g=lcg(11);
+  weigh(B,()=>Math.round((84+0.5*g())*100)/100,60);       // daily, half a kilogram of noise
+  const n=B.weightNoise();
+  ok(!n.assumed&&Math.abs(n.sd-0.5)<0.15,'recovers the 0.5 kg: '+n.sd);
+  ok(n.tdeeSe>100&&n.tdeeSe<200,'about ±150 kcal on a two-week expenditure: '+n.tdeeSe);
+  weigh(B,d=>d%5?null:84,30);
+  const few=B.weightNoise();
+  is([few.assumed,few.sd],[true,0.84],'too few weigh-ins to measure scatter: the 1 % upper bound, and it says so');
+  B.ST.profile.bw=[];is(B.weightNoise(),null);
+});
+
+/* ---------- rates ---------- */
+t('every rate preset gives sane calories at 80 kg, and carries a band, a cost and its reasons',()=>{
+  const w=80, tdee=2800, ffm=68, kcal={};
+  A.DIET_KINDS.forEach(kind=>{
+    const list=A.dietPresets(kind);
+    is(list.filter(p=>p.rec).length,1,kind+': exactly one recommended');
+    list.forEach((p,i)=>{
+      ok(p.lo<=p.pct&&p.pct<=p.hi&&p.lo<p.hi,kind+'/'+p.id+' aims inside its own band');
+      if(i)ok(Math.abs(p.lo-list[i-1].hi)<1e-9,kind+'/'+p.id+': the bands meet, no gap and no overlap');
+      ok(p.n&&p.cost.length>40&&p.why.length>=1,kind+'/'+p.id+' has its consequence and its reasons');
+      p.why.forEach(y=>y.src.forEach(k=>ok(A.DIET_SRC[k],kind+'/'+p.id+' cites an unknown source '+k)));
+      const x=A.dietTarget({tdee,weight:w,kind,pct:p.pct,ffm});
+      kcal[kind+'/'+p.id]=x.kcal;
+      is(Math.abs(x.perWeek),A.dietKgWeek(p.pct,w),'kg a week is the share of bodyweight');
+      ok(x.kcal>=1900&&x.kcal<=3300,kind+'/'+p.id+' '+x.kcal+' kcal');
+    });
+  });
+  is(kcal,{'bulk/slow':2890,'bulk/rec':2950,'bulk/fast':3110,'maintain/hold':2800,'cut/slow':2470,'cut/rec':2270,'cut/fast':2040});
+  const rec=A.dietPreset('bulk','rec'), sur=(kcal['bulk/rec']-tdee)/tdee;
+  ok(sur>=0.05&&sur<=0.10,'the recommended bulk is a 5–10 % surplus: '+(sur*100).toFixed(1));
+  is([A.dietPerMonth(rec.lo),A.dietPerMonth(rec.hi)],[0.52,1],'0.5–1 % of bodyweight a month');
+  ok(rec.why.length>=3,'the recommended one argues for itself');
+  ok(A.dietTarget({tdee,weight:90,kind:'bulk',pct:rec.pct}).delta>A.dietTarget({tdee,weight:80,kind:'bulk',pct:rec.pct}).delta,'the surplus follows the bodyweight');
+  is([A.dietPreset('cut','nope').id,A.dietPreset('nonsense').id],['rec','hold'],'an unknown preset or goal falls back to the safe one');
+});
+
+/* ---------- macros ---------- */
+t('protein is anchored per kilogram and goes up in a deficit',()=>{
+  const at=(kind,o)=>A.dietMacros(Object.assign({kcal:kind==='cut'?2270:2950,weight:80,kind,pct:0.6,meals:4},o||{}));
+  const bulk=at('bulk'), cut=at('cut',{ffm:68,bf:15});
+  is([bulk.p,bulk.perKg.p,bulk.bind.p],[160,2,'base']);
+  is(at('maintain').p,160);
+  ok(cut.p>bulk.p,'more on a cut than on a bulk: '+cut.p);
+  ok(cut.perKg.pFFM>=2.3&&cut.perKg.pFFM<=3.1,'inside 2.3–3.1 g per kg of fat-free mass: '+cut.perKg.pFFM);
+  ok(at('cut',{ffm:68,bf:15,pct:0.875}).p>cut.p,'a harder deficit asks for more');
+  ok(at('cut',{ffm:72,bf:10}).perKg.pFFM>at('cut',{ffm:64,bf:20}).perKg.pFFM,'and so does a leaner lifter');
+  is([at('cut').p,at('cut').bind.p],[176,'bwcut'],'no body-fat estimate: 2.2 g per kg of bodyweight');
+  const heavy=A.dietMacros({kcal:2400,weight:110,ffm:72,bf:34.5,kind:'cut',pct:0.375,meals:4});
+  is([heavy.p,heavy.bind.p],[220,'bw'],'a deficit never asks for less than a surplus would');
+  is([bulk.meal,bulk.perKg.meal,at('bulk',{meals:5}).meal],[40,0.5,32],'per meal');
+  [bulk,cut].forEach(m=>['p','meal','f','c','fib'].forEach(k=>
+    ok(m.why[k].calc&&m.why[k].text.length&&m.why[k].src.length&&m.why[k].src.every(s=>A.DIET_SRC[s]),'the figure for '+k+' can explain itself')));
+});
+t('fat has two floors and the higher one binds; carbohydrate is the remainder; fibre follows calories',()=>{
+  const bulk=A.dietMacros({kcal:2950,weight:80,kind:'bulk',meals:4});
+  const cut=A.dietMacros({kcal:2270,weight:80,ffm:68,bf:15,kind:'cut',pct:0.6,meals:4});
+  const low=A.dietMacros({kcal:1700,weight:84,ffm:70,bf:17,kind:'cut',pct:0.6,meals:4});
+  is([bulk.f,bulk.bind.f],[82,'pct'],'a quarter of calories');
+  is([cut.f,cut.bind.f],[50,'pct'],'a fifth of calories on a cut');
+  is([low.f,low.bind.f],[42,'perkg'],'0.5 g/kg when a fifth of calories would give less');
+  [bulk,cut,low].forEach(m=>ok(Math.abs(m.kcal-(m.p*4+m.f*9+m.c*4))<=2,'protein, fat and carbohydrate add up to the calories'));
+  is([bulk.c,bulk.perKg.c,bulk.thin,low.thin],[393,4.9,false,true],'under 3 g/kg is said');
+  is([bulk.fib,cut.fib,low.fib],[37,28,25],'3 g per megajoule, never under 25 g');
+  const starved=A.dietMacros({kcal:800,weight:84,kind:'cut',meals:4});
+  is([starved.c,starved.bind.c,starved.over>0],[0,'none',true],'carbohydrate cannot go below nothing, and the overrun is reported');
+});
+t('carbohydrate cycling keeps the weekly total, and on a cut no single day goes under the floor',()=>{
+  const {api:B}=boot(), wk=B.weekStart(B.today()), day=d=>B.dayTargets(B.addDays(wk,d));
+  B.ST.food.goals={kcal:2950,p:160,c:393,f:82,fib:37};
+  [0,1,3,4].forEach(d=>B.ST.sessions.push({id:'s'+d,date:B.addDays(wk,d),entries:[]}));
+  const week=[0,1,2,3,4,5,6].map(day);
+  is(week.map(x=>x.kind),['train','train','rest','train','train','rest','rest']);
+  ok(Math.abs(A.sum(week.map(x=>x.kcal))-7*2950)<=16,'the week adds up to seven days of the target');
+  ok(week.every(x=>x.p===160&&x.f===82&&x.fib===37)&&week[0].c>393&&week[2].c<393,'only carbohydrate moves');
+
+  B.ST.profile.goal='cut';
+  B.ST.food.goals={kcal:2110,p:194,c:228,f:47,fib:26};
+  B.ST.food.plan={tdee:2545,n:2,held:0,date:B.today(),kcal:2110,floor:2109};
+  is([0,1,2,3,4,5,6].map(d=>day(d).kcal),[2110,2110,2110,2110,2110,2110,2110],'a target on the floor is not shifted at all');
+  B.ST.food.goals.kcal=2250;
+  const rest=day(2);
+  ok(rest.kind==='rest'&&rest.kcal>=2109&&rest.kcal<2250,'with room above it, only as far as the floor: '+rest.kcal);
+  B.ST.settings.cycleCarbs=false;is(day(0).kind,'flat');
+});
+
+/* ---------- the weekly correction ---------- */
+t('the correction: a share of the gap, never past the bound, never down on evidence that cannot be believed',()=>{
+  const L=A.DIET.LOOP, wk={daysSince:7,daysIn:60,se:140,rateSe:0.13};
+  const run=(plan,measured,o)=>A.dietCorrect(Object.assign({plan,measured,intake:measured+160,got:0.15},wk,o||{}));
+  is([L.bound,L.gainFloor,L.holdMax,L.minDays,L.settleDays,A.DIET.EA.floor],[0.04,3,2,7,14,30],
+    'the sentences on screen and NUTRITION.md name these numbers: change the words with them');
+  is(run(null,2900),{tdee:2900,step:0,why:'first',n:1,held:0,gap:0,bound:0},'the first measurement is all there is');
+  is([1,2,3,9].map(n=>run({tdee:2900,n},3020).step),[60,40,40,40],'then a half, then a third of each gap');
+
+  const up=run({tdee:2900,n:5},4900);                     // an absurd week: 2000 kcal over the plan
+  is([up.step,up.why,up.tdee,up.bound],[116,'bounded',3016,116],'4 % of the plan, whatever the gap');
+  const down=run({tdee:2900,n:5},1400,{intake:3060,got:1.5});   // and one 1500 under it
+  is([down.step,down.why,down.held,down.doubt,down.tdee],[0,'held',1,'huge',2900],'downward, it is not believed at all');
+  is(((x)=>[x.step,x.held])(run({tdee:2900,n:5,held:1},1400,{intake:3060,got:1.5})),[0,2],'nor the second time');
+  const third=run({tdee:2900,n:5,held:2},1400,{intake:3060,got:1.5});
+  is([third.step,third.why,third.tdee],[-116,'believed',2784],'the third time it is, by one bounded step');
+
+  const flat=run({tdee:2900,n:5},2450,{intake:2450,got:0});      // the log says -0.41 kg a week; the scale says none
+  is([flat.why,flat.doubt,flat.step,flat.pred],['held','contra',0,-0.41]);
+  const slow=run({tdee:2900,n:5},2600,{intake:2350,got:-0.25});
+  is([slow.why,slow.step],['step',-100],'losing, only slower than the log implies: an ordinary step');
+  is(run({tdee:2900,n:1},2450,{intake:2450,got:0}).why,'bounded','a plan that is one measurement old accuses nobody');
+  is(run({tdee:2900,n:5},3500).why,'bounded','nothing is held on the way up');
+
+  is(((x)=>[x.why,x.step,x.tdee])(run({tdee:2900,n:5},3100,{daysSince:3})),['soon',0,2900],'weekly, never more often');
+  is(run({tdee:2900,n:5},3100,{daysIn:9}).why,'settling','not while the window still holds the change of phase');
+  is(((x)=>[x.why,x.tdee,x.n])(run({tdee:2900,n:5},3100,{daysSince:40})),['stale',3100,1],'a plan five weeks old is no longer a prior');
+
+  const g=lcg(3), u=()=>Math.abs(g())%1;
+  for(let i=0;i<3000;i++){
+    const P=1500+u()*2500, m=u()*8000;
+    const c=A.dietCorrect({plan:{tdee:P,n:1+Math.floor(u()*8),held:Math.floor(u()*3)},measured:m,se:u()*400,intake:u()*6000,
+      got:g(),rateSe:u()*0.5,daysSince:7+Math.floor(u()*20),daysIn:u()<0.5?null:Math.floor(u()*200)});
+    ok(Math.abs(c.tdee-P)<=P*L.bound+1e-6,'a step of '+(c.tdee-P)+' on a plan of '+P);
+    if(c.why==='held')ok(c.tdee===P&&m<P,'held only downward');
+  }
+});
+t('a miss in the rate is split exactly between food and expenditure',()=>{
+  is(A.dietAttribute({got:0.31,want:0.15,intake:3170,target:3050,tdee:2829,planTdee:2885}),{rate:176,intake:120,exp:-56,rest:0},
+    'ate 120 over, burned 56 under: 176 kcal a day too much');
+  const floor=A.dietAttribute({got:-0.3,want:-0.5,intake:2110,target:2110,tdee:2440,planTdee:2440});
+  is([floor.rate,floor.intake,floor.exp,floor.rest],[220,0,0,220],'a target held up by the floor shows as the remainder');
+  is(A.dietAttribute({got:0.2,want:0.15,intake:3000,target:null,tdee:2900,planTdee:2900}),null,'no recorded target, no comparison');
+});
+t('the pace of a phase is judged against the band of its preset, in the figures that are shown',()=>{
+  const pace=(kind,rate,o)=>A.dietPace(Object.assign({kind,preset:'rec',weight:84,rate,rateSe:0.05,daysIn:40},o||{})).status;
+  is(['bulk','cut','maintain'].map(k=>{const p=A.dietPace({kind:k,preset:'rec',weight:84,rate:0,daysIn:40});return[p.lo,p.hi]}),
+    [[0.1,0.19],[-0.63,-0.42],[-0.08,0.08]],'kilograms a week at 84 kg');
+  is([0.10,0.15,0.19].map(r=>pace('bulk',r)),['on','on','on']);
+  is([0.22,0.40,0.02,-0.30].map(r=>pace('bulk',r)),['edge','fast','slow','wrong'],'a miss inside the noise of the scale is not a verdict');
+  is([-0.50,-0.90,-0.20,0.30].map(r=>pace('cut',r)),['on','fast','slow','wrong']);
+  is([0.03,0.30,-0.30].map(r=>pace('maintain',r)),['on','up','down']);
+  is([pace('bulk',0.40,{daysIn:9}),pace('bulk',0.40,{daysIn:null})],['early','fast'],'no verdict in the first two weeks of a phase');
+  const line=A.dietPaceLine(A.dietPace({kind:'cut',preset:'rec',weight:84,rate:-0.9,rateSe:0.05,daysIn:40}));
+  is([line.k,line.code],['warn','fast']);ok(/−0\.90/.test(line.p)&&/−0\.42…−0\.63/.test(line.p),'the band reads from its slow edge to its fast one: '+line.p);
+  ok(/\+0\.10…\+0\.19/.test(A.dietPaceLine(A.dietPace({kind:'bulk',preset:'rec',weight:84,rate:0.15,daysIn:40})).p));
+});
+
+/* Weeks lived through the engine against a known truth: weigh in the morning,
+   check in once a week and accept it, eat the target. */
+function lived(o){
+  const D=clock('2026-06-01'), {api:B}=boot({Date:D}), g=lcg(o.seed||5), log=[];
+  B.ST.profile.goal=o.kind||'bulk';
+  if(o.bf)B.ST.profile.bf=[{date:B.today(),pct:o.bf}];
+  let mass=84;
+  for(let day=0;day<o.days;day++){
+    const tdee=typeof o.tdee==='function'?o.tdee(day):o.tdee;
+    B.ST.profile.bw.unshift({date:B.today(),kg:Math.round((mass+(o.water?o.water(day):0)+(o.sigma==null?0.4:o.sigma)*g())*10)/10});
+    if(day>=15&&(day-15)%7===0){const c=B.checkIn();if(c){B.acceptCheckIn(c);log.push({day,c,kcal:B.ST.food.goals.kcal})}}
+    const eaten=B.ST.food.plan?B.ST.food.goals.kcal:(o.first||2950);
+    B.ST.food.log.push({id:'f'+day,date:B.today(),name:'x',g:100,per:{kcal:eaten,p:0,c:0,f:0},meal:'m'});
+    mass+=(eaten+(o.hidden?o.hidden(day):0)-tdee)/7700;
+    D.advance(1);
+  }
+  return{B,log,mass};
+}
+t('a lifter who eats the target: the plan settles on the truth, and nothing ever moves past the bound',()=>{
+  const r=lived({days:127,tdee:2900}), late=r.log.slice(-6);
+  is(r.log.length,16);is(r.log[0].c.cor.why,'first');
+  ok(late.every(x=>Math.abs(x.c.tdee-2900)<130),'planned expenditure near the true 2900: '+late.map(x=>x.c.tdee));
+  ok(r.log.slice(1).every(x=>Math.abs(x.c.cor.step)<=x.c.cor.bound),'every step inside its bound');
+  ok(r.log.every(x=>x.c.cor.why!=='held'),'and an honest log is never accused');
+  const rate=(r.mass-84)/127*7;
+  ok(rate>0.05&&rate<0.30,'the scale went where the rate said, give or take the noise: '+rate.toFixed(2)+' kg a week');
+});
+t('one absurd week cannot swing the targets',()=>{
+  const wet=lived({days:65,tdee:2900,water:d=>d>=58?2.5:0}), a=wet.log[wet.log.length-2], b=wet.log[wet.log.length-1];
+  is([b.day,b.c.cor.why,b.c.cor.step],[64,'held',0],'2.5 kg of water in a week is not believed');
+  ok(b.c.cor.gap<-800,'though the measurement fell by '+(-b.c.cor.gap)+' kcal');
+  ok(Math.abs(b.kcal-a.kcal)<=10,'targets as they were: '+a.kcal+' -> '+b.kcal);
+  ok(b.c.flags.some(f=>f.code==='underlog'&&f.k==='bad'),'and it is said out loud');
+  is(wet.B.ST.food.plan.held,1,'the plan remembers having seen it');
+
+  const dry=lived({days:65,tdee:2900,water:d=>d>=58?-2.5:0}), p=dry.log[dry.log.length-2], q=dry.log[dry.log.length-1];
+  is([q.c.cor.why,q.c.cor.step],['bounded',Math.round(p.c.tdee*0.04)],'2.5 kg gone in a week: one step of 4 %');
+  ok(q.c.cor.gap>800,'out of a gap of '+q.c.cor.gap+' kcal');
+  ok(q.kcal-p.kcal<=Math.round(p.c.tdee*0.04)+10,'targets up by no more than that: '+p.kcal+' -> '+q.kcal);
+});
+t('a real change in expenditure is followed within weeks, not swallowed at once',()=>{
+  const r=lived({days:120,tdee:d=>d<71?2900:3300}), at=d=>r.log.find(x=>x.day===d).c.tdee, base=at(71);
+  const share=d=>(at(d)-base)/400;
+  ok(share(78)<0.35,'one week on: tentative, '+Math.round(share(78)*100)+' %');
+  ok(share(92)>0.3&&share(92)<0.85,'three weeks on: about half, '+Math.round(share(92)*100)+' %');
+  ok(share(113)>0.6,'six weeks on: most of it, '+Math.round(share(113)*100)+' %');
+});
+
+/* ---------- the stops ---------- */
+t('the energy-availability stop: no target below 30 kcal per kilogram of fat-free mass',()=>{
+  const cut=o=>A.dietTarget(Object.assign({tdee:2800,weight:84,kind:'cut',pct:0.875,ffm:70},o||{}));
+  const x=cut();
+  is([x.asked,x.kcal,x.stop.code,x.stop.floor,x.stop.pct],[1992,2100,'ea',2100,0.76],'the rate asked for 1992; the floor gave 2100 and says what rate is left');
+  is(cut({pct:0.375}).stop,null,'a cut that stays above the floor is left alone');
+  is([A.dietFloor({ffm:70,weight:84}).kcal,A.dietFloor({ffm:70,weight:84,exKcal:300}).kcal],[2100,2400],'a measured cost of exercise raises it');
+  is(((f)=>[f.kcal,f.known])(A.dietFloor({weight:84})),[2520,false],'no body-fat estimate: the whole bodyweight, the strictest bound there is');
+  is(((s)=>[s.stop.code,s.kcal,s.stop.pct])(cut({tdee:2050,pct:0.6})),['noroom',2050,0],'expenditure under the floor: no cut at all');
+  is(cut({tdee:2150,pct:0.6}).stop.code,'noroom','room for under 0.1 % a week is not room');
+  ok(cut({tdee:2300,pct:0.6}).kcal<=2300,'the floor never lifts a target above expenditure');
+  is(((s)=>[s.asked,s.kcal,s.stop])(cut({tdee:2440,pct:0.375,ffm:69.7})),[2094,2100,null],'and rounding to ten is not a way under it: the floor here is 2091');
+  is([A.dietTarget({tdee:1900,weight:84,kind:'bulk',pct:0.175,ffm:70}).stop,A.dietTarget({tdee:1900,weight:84,kind:'maintain',pct:0,ffm:70}).stop],[null,null],'it limits a deficit and nothing else');
+  const g=lcg(9), u=()=>Math.abs(g())%1;
+  for(let i=0;i<3000;i++){                                 // any lifter, any expenditure, any rate
+    const w=55+u()*70, ffm=w*(0.6+u()*0.35), tdee=1500+u()*2500;
+    const x=A.dietTarget({tdee,weight:w,kind:'cut',pct:u(),ffm}), fl=A.dietFloor({ffm,weight:w}).kcal;
+    ok(x.kcal<=tdee+10,'a cut above expenditure: '+JSON.stringify(x));
+    ok(x.kcal>=fl||(x.stop&&x.stop.code==='noroom'),'under the floor with room to spare: '+JSON.stringify(x));
+  }
+});
+t('the stop fires through the whole engine, and says so',()=>{
+  const {api:B}=boot();
+  weigh(B,()=>84);feed(B,2545);
+  B.ST.profile.goal='cut';B.setBodyFat(17);
+  B.startPhase({preset:'fast',start:B.addDays(B.today(),-30)});
+  const c=B.checkIn();
+  is([c.measured.tdee,c.lean.ffm,c.stop.code,c.stop.floor,c.kcal],[2545,69.7,'ea',2091,2100]);
+  ok(c.flags.some(f=>f.code==='ea'&&f.k==='bad'&&/2091/.test(f.p)),'the coach line names the floor');
+  ok(c.p>=Math.round(2.3*69.7)&&c.macros.bind.p==='ffm','protein from fat-free mass: '+c.p);
+  B.acceptCheckIn(c);
+  is([B.ST.food.goals.kcal,B.ST.food.plan.floor],[2100,2091]);
+  const wk=B.weekStart(B.today());
+  ok([0,1,2,3,4,5,6].every(d=>B.dayTargets(B.addDays(wk,d)).kcal>=2091),'no day of the week goes under it');
+  const tl=B.trainingLimits();
+  is([tl.phase,tl.recovery,tl.ceiling,tl.addSets,tl.cutSets,tl.expect,tl.atFloor],['cut','low','mav',false,false,'hold',true]);
+
+  B.ST.profile.bf=[];
+  const blind=B.checkIn();
+  is([blind.stop.code,blind.stop.known,blind.stop.floor,blind.kcal],['noroom',false,2520,2550],'with no estimate the bound is total bodyweight');
+  ok(blind.flags.some(f=>f.code==='noBodyFat'),'and the missing estimate is asked for');
+  B.ST.food.goals.kcal=1500;B.setBodyFat(17);
+  ok(B.checkIn().flags.some(f=>f.code==='goalBelowFloor'),'a target typed in by hand is held to the same floor, out loud');
+});
+t('a phase says when it has run its course, and where the evidence for that is thin',()=>{
+  const codes=o=>A.dietPhaseFlags(o).map(f=>f.code), bf=pct=>({pct,ageDays:3});
+  is(codes({kind:'cut',preset:'rec',weeksIn:12,bf:bf(16)}),[]);
+  is(codes({kind:'cut',preset:'rec',weeksIn:13,bf:bf(16)}),['cutLong'],'past twelve weeks');
+  is(codes({kind:'cut',preset:'fast',weeksIn:7,bf:bf(16)}),['fastCutLong'],'an aggressive cut, past six');
+  is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:null}),['noBodyFat']);
+  is(codes({kind:'cut',preset:'rec',weeksIn:3,bf:bf(9.5)}),['bfLow']);
+  is([20,50].map(daysAgo=>codes({kind:'cut',preset:'rec',weeksIn:1,bf:bf(16),lastCut:{weeks:9,daysAgo}})),[['maintShort'],[]],'maintenance for two thirds of the last cut');
+  is([14,16].map(p=>codes({kind:'bulk',preset:'rec',weeksIn:10,bf:bf(p)})),[[],['bfHigh']]);
+  is(codes({kind:'bulk',preset:'rec',weeksIn:17,bf:{pct:21,ageDays:60}}),['bfCeiling','bulkReview','bfStale']);
+  is(codes({kind:'bulk',preset:'rec',weeksIn:null,bf:null}),[],'no start date and no estimate: nothing is claimed');
+  const top=A.dietPhaseFlags({kind:'bulk',preset:'rec',weeksIn:4,bf:bf(21)})[0];
+  ok(top.k==='bad'&&/Доказів.*немає/.test(top.p),'the ceiling is called what it is: practical, not physiological');
+  is(A.dietPhaseFlags({kind:'cut',preset:'rec',weeksIn:15,bf:bf(16)})[0].p.slice(-3),'10.','fifteen weeks of cut: ten of maintenance');
+});
+
+/* ---------- phases ---------- */
+t('phases: the goal names one, the phase carries since when, how fast and for how long',()=>{
+  const {api:B}=boot();
+  let ph=B.curPhase();
+  is([ph.kind,ph.preset,ph.pct,ph.start,ph.weeks,!!ph.fresh],['bulk','rec',0.175,null,16,false],'a goal from before phases existed gets no invented first day');
+  is([+B.goalRate().toFixed(6),B.phaseWeek(ph)],[0.00175,null]);
+  B.startPhase({preset:'slow',start:B.addDays(B.today(),-20)});
+  ph=B.curPhase();
+  is([ph.preset,ph.pct,B.phaseWeek(ph),(B.ST.food.phases||[]).length],['slow',0.1,3,0],'the same phase re-aimed: nothing is archived');
+
+  B.ST.profile.goal='cut';                                // the switch in the profile
+  ph=B.curPhase();
+  is([ph.kind,ph.preset,ph.start,ph.fresh,B.ST.food.phases.length],['cut','rec',B.today(),true,1],'noticed, rolled over, and marked for the screen to ask about');
+  is([B.ST.food.phases[0].kind,B.ST.food.phases[0].end,+B.goalRate().toFixed(6)],['bulk',B.today(),-0.006]);
+  is(B.nutritionStatus().map(x=>x.code),['fresh'],'until a rate is chosen that is the one thing said: the targets are still the old ones');
+
+  ph.start=B.addDays(B.today(),-55);                      // the cut is in its eighth week
+  B.startPhase({kind:'maintain'});
+  ph=B.curPhase();
+  is([ph.kind,ph.weeks,ph.start,B.ST.profile.goal,B.ST.food.phases.length,B.goalRate()],['maintain',5,B.today(),'maintain',2,0],'maintenance for two thirds of the cut');
+  is(B.ST.food.phases.map(p=>p.kind),['cut','bulk'],'newest first');
+  is([9,1.5,0].map(w=>A.dietNewPhase('maintain',{afterCutWeeks:w}).weeks),[6,null,null],'a cut of days, or of unknown length, sets no term');
+  ok(B.nutritionStatus().every(x=>x.code!=='fresh'),'a phase begun on purpose is not asked about again');
+});
+t('a change of phase re-aims the targets at once, on the same measured expenditure',()=>{
+  const {api:B}=boot();
+  weigh(B,()=>84);feed(B,2900);
+  is(B.startPhase({preset:'rec'}).targets,null,'no plan yet: that takes a measurement');
+  B.acceptCheckIn(B.checkIn());
+  is([B.ST.food.plan.tdee,B.ST.food.goals.kcal,B.checkInDue()],[2900,3060,false]);
+  B.setBodyFat(17);
+  const r=B.startPhase({kind:'cut',preset:'slow'});
+  is([r.targets.kcal,B.ST.food.plan.tdee,B.ST.food.plan.n],[2550,2900,1],'2900 less 0.375 % of 84 kg a week');
+  ok(B.ST.food.goals.p>168,'and protein goes up with the deficit');
+  is(B.checkIn().cor.why,'soon','the plan itself is not touched again inside the week');
+  is(B.ST.food.checkins.map(x=>x.why),['phase','first']);
+});
+t('targets typed in by hand are logged, and a declined check-in still counts what it saw',()=>{
+  const {api:B}=boot();
+  weigh(B,()=>84);feed(B,2900);
+  is(B.targetOver(B.addDays(B.today(),-14),B.today()),null,'no recorded target, nothing to compare with');
+  const first=B.checkIn();is(first.att,null);B.acceptCheckIn(first);
+  B.setManualTargets({kcal:'3100',p:180,c:400,f:'x'});
+  is(B.ST.food.goals,{kcal:3100,p:180,c:400,f:0,fib:first.fib});
+  is([B.ST.food.checkins.length,B.ST.food.checkins[0].why,B.targetOver(B.today(),B.addDays(B.today(),1))],[2,'manual',3100]);
+
+  B.ST.food.plan={tdee:2900,n:5,held:0,date:B.addDays(B.today(),-8),kcal:3060};
+  weigh(B,d=>d>-7?86.5:84);                               // 2.5 kg appeared this week
+  const c=B.checkIn();
+  is([c.cor.why,c.kcal],['held',B.checkIn().kcal]);
+  B.declineCheckIn(c);
+  is([B.ST.food.goals.kcal,B.ST.food.plan.held,B.ST.food.plan.date,B.ST.food.plan.tdee,B.checkInDue()],[3100,1,B.today(),2900,false]);
+  const after=B.checkIn();
+  is([after.cor.why,after.flags.filter(f=>f.code==='underlogSeen').length],['soon',1],'and it stays on the screen through the week that follows');
+  ok(B.nutritionStatus().some(f=>f.code==='underlogSeen'&&f.k==='warn'));
+});
+t('body fat is entered, never derived; fat-free mass is fixed at the entry',()=>{
+  const {api:B}=boot();
+  is(B.leanMass(),null,'no estimate, no fat-free mass');
+  weigh(B,d=>Math.round((84-0.05*d)*100)/100);            // 86 kg forty days ago, 84 today
+  is([B.setBodyFat(2),B.setBodyFat(70),B.setBodyFat('abc')],[false,false,false]);
+  ok(B.setBodyFat(18,B.addDays(B.today(),-28)));
+  const l=B.leanMass();
+  is([l.pct,l.ageDays],[18,28]);
+  ok(l.weight>85&&Math.abs(l.ffm-0.82*l.weight)<0.06,'anchored at the weight of that day: '+l.weight);
+  B.setBodyFat(16.5);
+  is([B.leanMass().pct,B.ST.profile.bf.length,B.ST.profile.bf[0].date],[16.5,2,B.today()],'newest first');
+});
+
+t('whatever an import left in the nutrition fields, the engine neither throws nor does arithmetic on text',()=>{
+  const {api:B}=boot();
+  weigh(B,()=>84);feed(B,2900);
+  B.ST.profile.bw.forEach((b,i)=>{if(i%2)b.kg=String(b.kg)});           // every other weight as text
+  B.ST.profile.goal='constructor';                                       // a key off the prototype
+  B.ST.food.phase='bulk';B.ST.food.phases={0:'x'};
+  B.ST.food.plan={tdee:'2900',n:'3',held:'x',date:42,floor:'abc',kcal:'3060'};
+  B.ST.food.checkins=[null,'x',{date:'2026-01-01',kcal:'3000'},{kcal:5}];
+  B.ST.food.goals={kcal:'3000',p:'175',c:null,f:{}};
+  B.ST.profile.bf='18';B.ST.food.lastCheckIn={};B.ST.settings.meals='many';
+  const c=B.checkIn();
+  is([c.phase.kind,c.measured.tdee,c.tdee,c.kcal,c.cor.why,c.cor.step],['maintain',2900,2900,2900,'step',0],'text that was a number is one again');
+  is(B.ST.food.plan,{tdee:2900,n:3,held:0,date:null,floor:null,kcal:3060});
+  is([B.ST.food.phases,B.ST.food.checkins,B.ST.profile.bf],[[],[{date:'2026-01-01',kcal:3000}],[]],'what has no shape is dropped');
+  is(B.ST.food.goals,{kcal:3000,p:175,c:0,f:0});
+  is([typeof B.dayTargets(B.today()).kcal,B.checkInDue(),B.leanMass(),B.mealsPerDay()],['number',true,null,4]);
+  ok(B.acceptCheckIn(c)&&B.ST.food.plan.tdee===2900&&B.ST.food.goals.kcal===2900,'and what is written back is clean');
+  ok(Array.isArray(B.coach())&&B.trainingLimits().phase==='maintain','the coach and the training side read it too');
+
+  B.ST.food.phase={kind:'cut',preset:'__proto__',pct:99,start:'yesterday',weeks:'-3'};B.ST.profile.goal='cut';
+  is(((p)=>[p.preset,p.pct,p.start,p.weeks])(B.curPhase()),['rec',0.6,null,null],'a stored rate is never trusted over the preset');
+  B.ST.profile.bw.forEach(b=>{b.kg='heavy'});
+  is([B.expenditure(14),B.checkIn(),B.proposeTargets()],[null,null,null],'and weights that are not weights are no measurement');
+});
+
+/* ---------- training, the coach, both languages, the layers ---------- */
+t('what the diet means for training is a plain value, not an action',()=>{
+  const T=o=>{const x=A.dietTraining(o);return[x.phase,x.recovery,x.ceiling,x.addSets,x.cutSets,x.expect]};
+  is(T({kind:'bulk',pct:0.175}),['bulk','full','mrv',true,false,'progress']);
+  is(T({kind:'maintain',pct:0}),['maintain','full','mrv',true,false,'progress']);
+  is(T({kind:'cut',pct:0.375,deficit:340}),['cut','reduced','mav',true,false,'hold']);
+  is(T({kind:'cut',pct:0.6,deficit:560}),['cut','low','mav',false,false,'hold'],'past 500 kcal a day');
+  is(T({kind:'cut',pct:0.875,deficit:null}),['cut','low','mav',false,false,'hold'],'past 0.75 % a week');
+  is(T({kind:'cut',pct:0.375,deficit:300,atFloor:true}),['cut','low','mav',false,false,'hold'],'on the floor');
+  const x=A.dietTraining({kind:'cut',pct:0.6,deficit:560});
+  is([x.pct,x.deficit],[-0.6,560]);
+  ok(x.why.length>=3&&x.why.every(y=>y.t&&y.src.length&&y.src.every(s=>A.DIET_SRC[s])),'with its reasons and their sources');
+  const {api:B}=boot();
+  is(((v)=>[v.phase,v.recovery,v.weeksIn,v.measured])(B.trainingLimits()),['bulk','full',null,false],'and it reads the store without needing a measurement');
+});
+t('the coach judges the pace by the phase that was chosen, not by fixed bands',()=>{
+  const {api:B}=boot(), titles=()=>B.coach().map(x=>x.t);
+  B.ST.sessions=[{id:'a',date:B.today(),entries:[{exId:id('Bench Press'),sets:[S(100,8,2)]}]}];
+  weigh(B,ramp(0.012));feed(B,2700);                      // +0.08 kg a week
+  B.startPhase({preset:'slow'});
+  ok(titles().indexOf('Темп у межах цілі')>=0,titles().join(' | '));
+  ok(titles().indexOf('Вага стоїть на масі')<0,'the fixed band would have called a conservative bulk a stall');
+  B.startPhase({preset:'fast'});
+  ok(titles().indexOf('Набираєш повільніше за ціль')>=0,'the same weight, a faster rate asked for');
+  B.ST.food.log=[];
+  ok(titles().indexOf('Темп у межах цілі')<0&&titles().indexOf('Набираєш повільніше за ціль')<0,'with nothing to measure, it claims nothing');
+});
+t('the rules that tie food to training are still there',()=>{
+  const {api:B}=boot(), has=x=>B.nutritionCoach().some(c=>c.t===x);
+  weigh(B,()=>84);feed(B,2900);
+  ok(has('Маса без профіциту'),'eating at maintenance on a bulk');
+  const p=B.proposeTargets();
+  ok(['kcal','p','c','f','tdee','perWeek','w'].every(k=>typeof p[k]==='number'),'proposeTargets keeps its shape');
+  is([p.tdee,p.kcal,p.perWeek,p.w],[2900,3060,0.15,84]);
+});
+t('every Ukrainian string of the nutrition engine has its English',()=>{
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
+    localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
+  vm.createContext(ctx);
+  const src=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+    .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr}',ctx);
+  const tr=ctx.T.tr;
+  /* Every string literal in the four files, comments left out. A sentence that
+     carries numbers is built from literal pieces, so each piece is checked. */
+  const literals=code=>{
+    code=code.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[\s;{}(),])\/\/[^\n]*/g,'$1');
+    const out=[],re=/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g;let m;
+    while((m=re.exec(code))){const s=(m[1]!==undefined?m[1]:m[2]).replace(/\\(['"\\])/g,'$1');if(CYR.test(s))out.push(s)}
+    return[...new Set(out)];
+  };
+  ['domain/diet.js','domain/nutrition.js','ui/screen-food.js','ui/screen-checkin.js'].forEach(f=>{
+    const all=literals(fs.readFileSync(path.join(ROOT,f),'utf8'));
+    ok(all.length>20,f+': the literals were not found');
+    is(all.filter(s=>CYR.test(tr(s))),[],f+' has strings with no English');
+  });
+  is(tr('Тиждень 3 з 16'),'Week 3 of 16');
+  is(tr('Маса · Рекомендований'),'Bulk · Recommended');
+  is(tr('0.12–0.23% ваги на тиждень'),'0.12–0.23% of bodyweight a week');
+  is(tr('2.61 г/кг × 70 кг безжирової маси = 182 г'),'2.61 g/kg × 70 kg of fat-free mass = 182 g');
+  is(tr('Крок корекції: +40 ккал'),'Correction step: +40 kcal');
+  is(tr('Відсоток жиру 21%: верх розумного діапазону'),'Body fat 21%: the top of the sensible range');
+});
+t('the nutrition files keep the layering rule, and the model reads neither the store nor the clock',()=>{
+  const code=f=>fs.readFileSync(path.join(ROOT,'domain',f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  ['diet.js','nutrition.js','food.js'].forEach(f=>
+    ok(!/document\.|\$\(|render\(\)|sheet\(|toast\(|window\./.test(code(f)),f+' touches the screen'));
+  ok(!/\bST\b|today\(\)|new Date|Date\.now|localStorage/.test(code('diet.js')),'diet.js is arithmetic on what it is handed');
+  ['diet.js','nutrition.js'].forEach(f=>ok(!/fetch\(|XMLHttpRequest|navigator\.|import\s/.test(code(f)),f+' reaches for the network'));
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

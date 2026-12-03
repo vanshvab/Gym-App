@@ -1,6 +1,9 @@
 /* OVERHUMAN — screen: food
-   Day log, weekly grid, insights, habits.
-   Layer rule: files under domain/ and core/ never touch the DOM.
+   Day log, the diet phase, weekly grid, insights, habits.
+   The arithmetic lives in domain/diet.js and domain/nutrition.js; this file
+   only draws it. Every string that did not come out of this app's own code —
+   a food name, a meal name, a number read back from storage — is escaped or
+   coerced before it reaches the page (SECURITY.md).
 */
 
 /* ============================================================
@@ -8,15 +11,25 @@
    ============================================================ */
 let WGMODE='consumed';
 
+/* A number for the page: whatever was stored, what is printed is a number. */
+const fnum=(n,d)=>{n=+n;if(!isFinite(n))n=0;const k=Math.pow(10,d||0);return Math.round(n*k)/k};
+const sgn=(n,d)=>{n=fnum(n,d);return(n>0?'+':(n<0?'−':''))+(d?Math.abs(n).toFixed(d):Math.abs(n))};
+/* Lines in the shape the coach uses: {k,t,p}. */
+function coachLines(list){
+  return list.map(x=>'<div class="coach '+esc(x.k)+'">'+(x.t?'<b>'+esc(x.t)+'</b>':'')+'<p>'+esc(x.p)+'</p></div>').join('');
+}
+
 function viewFood(){
-  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d);
+  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
   let h='<div class="spread"><div><h2 style="font-size:22px">Харчування</h2>'+
     '<div class="tiny muted">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
 
-  if(checkInDue()&&expenditure(14))
-    h+='<button class="card" style="margin-top:14px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
+  h+=phaseCard(ck);
+
+  if(checkInDue()&&ck)
+    h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--accent)" onclick="checkInSheet()">'+
        '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
        '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
        '<span class="pill acc">Відкрити</span></div></button>';
@@ -27,14 +40,117 @@ function viewFood(){
      '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
      '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
 
+  h+=modelNotes(ck);
   h+=dayItems(d);
   h+=weeklyGrid();
-  h+=insights();
+  h+=insights(ck);
   h+=habits();
   return h;
 }
 
+/* ---------- the diet phase ---------- */
+/* A rate is a share of bodyweight; the kilograms beside it are what that share
+   comes to at the weight the trend shows today. */
+function ratePct(kind,pre){
+  return dietSign(kind)?pre.lo+'–'+pre.hi+'% ваги на тиждень':'у межах 0.1% ваги на тиждень';
+}
+function rateKg(kind,pre,w){
+  const sign=dietSign(kind); if(!w)return'';
+  return sign?sgn(sign*pre.lo/100*w,2)+'…'+sgn(sign*pre.hi/100*w,2)+' кг/тиждень'
+    :'±'+fnum(DIET.MAINT_BAND/100*w,2).toFixed(2)+' кг/тиждень';
+}
+function phaseCard(ck){
+  const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), w=trendAt(trendSeries(30),today()), wk=phaseWeek(ph);
+  const when=ph.fresh?'<span class="pill acc">Обери темп</span>'
+    :(wk?'<span class="pill">Тиждень '+fnum(wk)+(ph.weeks?' з '+fnum(ph.weeks):'')+'</span>':'<span class="pill">початок не задано</span>');
+  /* Until the first check-in is accepted the targets on this screen are not
+     the model's: either the ones the app starts with, or typed in by hand. */
+  const dflt=blank().food.goals, g=ST.food.goals, typical=['kcal','p','c','f'].every(k=>+g[k]===dflt[k]);
+  const origin=ST.food.plan?'':(ck?'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'
+    :(typical?'Цілі поки типові, не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
+      ' Модель почне рахувати, коли буде тиждень записаної їжі й два тижні зважувань.');
+  return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
+    '<div class="spread"><div class="grow"><div class="tiny dim">Фаза</div>'+
+    '<b class="sm">'+DIET_KIND_N[ph.kind]+(ph.kind==='maintain'?'':' · '+esc(pre.n))+'</b>'+
+    '<div class="tiny muted num" style="margin-top:3px">'+ratePct(ph.kind,pre)+'</div>'+
+    (w?'<div class="tiny muted num">'+rateKg(ph.kind,pre,w)+'</div>':'')+'</div>'+when+'</div>'+
+    (origin?'<div class="tiny dim" style="margin-top:10px">'+origin+'</div>':'')+
+    '</button>';
+}
+/* What the engine needs said on this screen: stops and warnings only. The
+   full list, with the lines that are merely fine, is on the Progress tab. */
+function modelNotes(ck){
+  const list=(ck&&!curPhase().fresh?(ck.paceLine?[ck.paceLine]:[]).concat(ck.flags):nutritionStatus()).filter(x=>x.k==='bad'||x.k==='warn');
+  return list.length?'<div class="card stack" style="margin-top:12px">'+coachLines(list)+'</div>':'';
+}
+
+let PH=null;
+function phaseSheet(){
+  const ph=curPhase(), lean=leanMass();
+  PH={kind:ph.kind,was:ph.kind,preset:ph.preset,weeks:ph.weeks||'',start:ph.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
+  phaseDraw();
+}
+/* The sheet is redrawn when a pill is tapped; what was typed is kept. */
+function phaseRead(){
+  [['ph_w','weeks'],['ph_s','start'],['ph_bf','bf'],['ph_m','meals']].forEach(function(x){const e=$('#'+x[0]);if(e)PH[x[1]]=e.value});
+}
+function phaseKind(k){
+  phaseRead();PH.kind=dietKind(k);
+  const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
+  if(PH.kind!==PH.was)PH.start=today();
+  phaseDraw();
+}
+function phasePick(id){phaseRead();const p=dietPreset(PH.kind,id);PH.preset=p.id;if(p.weeks)PH.weeks=p.weeks;phaseDraw()}
+const PHASE_LEN={bulk:'RP радить набирати 8–16 тижнів поспіль, а далі звіритись. Це точка перевірки, не межа.',
+  cut:'RP: сушка триває 6–12 тижнів і не довше; агресивний темп — до шести.',
+  maintain:'Після сушки RP радить підтримку приблизно на дві третини її тривалості. Без терміну — теж нормально.'};
+function phaseDraw(){
+  const w=trendAt(trendSeries(30),today());
+  let h='<h3>Фаза</h3><div class="row wrap">'+DIET_KINDS.map(k=>'<button class="pill '+(PH.kind===k?'acc':'')+
+    '" onclick="phaseKind(\''+k+'\')">'+DIET_KIND_N[k]+'</button>').join('')+'</div>'+
+    '<div class="sectitle" style="margin-top:18px">Темп зміни ваги</div>';
+  dietPresets(PH.kind).forEach(p=>{
+    const on=p.id===PH.preset;
+    h+='<button class="card'+(on?'':' flat')+'" style="width:100%;text-align:left;margin-bottom:8px'+(on?';background:var(--tile-2)':'')+
+      '" aria-pressed="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
+      '<div class="spread"><b class="sm">'+esc(p.n)+'</b>'+(p.rec?'<span class="pill ok">рекомендований</span>':'')+'</div>'+
+      '<div class="tiny num" style="margin-top:4px">'+ratePct(PH.kind,p)+
+        (p.pct?' · '+fnum(dietPerMonth(p.lo),1)+'–'+fnum(dietPerMonth(p.hi),1)+'% на місяць':'')+'</div>'+
+      (w?'<div class="tiny num">'+rateKg(PH.kind,p,w)+'</div>':'')+
+      '<div class="tiny muted" style="margin-top:6px">'+esc(p.cost)+'</div>'+
+      (on?p.why.map(y=>'<div class="tiny" style="margin-top:8px">'+esc(y.t)+
+        '<div class="dim">'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</div></div>').join(''):'')+
+      '</button>';
+  });
+  h+='<div class="sectitle" style="margin-top:14px">Тривалість</div>'+
+    '<div class="row"><label class="field grow"><span>Тижнів</span><input type="number" id="ph_w" inputmode="numeric" min="1" max="104" value="'+esc(PH.weeks)+'" placeholder="—"></label>'+
+    '<label class="field grow"><span>Початок</span><input type="date" id="ph_s" value="'+esc(PH.start)+'" max="'+today()+'"></label></div>'+
+    '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
+    '<div class="sectitle" style="margin-top:14px">Для розрахунку</div>'+
+    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="number" id="ph_bf" step="0.5" min="3" max="60" inputmode="decimal" value="'+esc(PH.bf)+'" placeholder="—"></label>'+
+    '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+    '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">Зберегти фазу</button>';
+  sheet(h);
+}
+function phaseSave(){
+  phaseRead();
+  if(PH.bf!==''&&PH.bf!=null){
+    const bf=+PH.bf, lean=leanMass();
+    if(!(bf>=3&&bf<=60)){toast('Відсоток жиру — число від 3 до 60');return}
+    if(!lean||lean.pct!==bf)setBodyFat(bf);
+  }
+  ST.settings.meals=clamp(Math.round(+PH.meals)||4,2,8);
+  const wk=Math.round(+PH.weeks), start=/^\d{4}-\d{2}-\d{2}$/.test(PH.start)&&PH.start<=today()?PH.start:null;
+  const r=startPhase({kind:PH.kind,preset:PH.preset,weeks:wk>0?Math.min(wk,104):null,start});
+  closeSheet();render();
+  if(r.targets)toast('Фазу збережено, цілі перераховано');
+  else if(checkIn())checkInSheet();
+  else toast('Фазу збережено. Цілі порахую, коли вистачить даних');
+}
+
 function dayCard(t,g){
+  g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
   const left=g.kcal-t.kcal, pct=Math.min(100,t.kcal/(g.kcal||1)*100);
   let h='<div class="card" style="margin-top:14px"><div class="spread">'+
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
@@ -59,8 +175,8 @@ function dayItems(d){
     h+='<div class="sectitle" style="margin-top:18px">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
     meals[mk].forEach(i=>{
       h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
-        '<div class="tiny dim num">'+(i.g?i.g+' г · ':'')+Math.round(i.per.kcal*i.g/100)+' ккал · Б '+Math.round(i.per.p*i.g/100)+'</div></div>'+
-        '<button class="tiny" style="color:var(--bad)" onclick="rmFood(\''+i.id+'\')">✕</button></div>';
+        '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
+        '<button class="tiny" style="color:var(--bad)" onclick="rmFood(\''+safeId(i.id)+'\')">✕</button></div>';
     });
     h+='</div>';
   });
@@ -69,7 +185,7 @@ function dayItems(d){
 
 /* ---------- weekly grid, consumed or remaining ---------- */
 function weeklyGrid(){
-  const ws=weekStart(today()), g=ST.food.goals;
+  const ws=weekStart(today()), g0=ST.food.goals, g={kcal:fnum(g0.kcal),p:fnum(g0.p),c:fnum(g0.c),f:fnum(g0.f)};
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
   const rows=[['kcal',g.kcal,'var(--accent)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
   const lab={kcal:'ккал',p:'Б',f:'Ж',c:'В'};
@@ -110,36 +226,46 @@ function spark(vals,col){
   return'<svg viewBox="0 0 '+W+' '+H+'" class="chart" style="height:30px" aria-hidden="true">'+
     '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 }
-function insights(){
-  const e=expenditure(14), s=trendSeries(28), eb=energyBalance(14);
+function insights(ck){
+  const e=ck?ck.measured:expenditure(14), s=trendSeries(28), eb=e?{diff:Math.round(e.intake-e.tdee)}:null;
   const tw=s.filter(x=>x.trend!=null).slice(-14).map(x=>x.trend);
   let h='<div class="sectitle" style="margin-top:22px">Аналітика</div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
 
-  h+=e ? insightCard('Витрати','за 14 днів',
-        spark(foodDays(14).map(x=>x.kcal).filter(x=>x>0),'var(--accent)'),e.tdee,'ккал/день')
-      : insightCard('Витрати','за 14 днів','<div class="tiny dim">Потрібно 7+ днів записаної їжі та зважувань.</div>','—','');
+  /* The measured figure with the width of its own doubt beside it; with no
+     measurement, what exactly is missing instead of a number. */
+  const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0;
+  h+=e ? insightCard('Витрати','за 14 днів'+(se?' · ±'+se+' ккал':''),
+        spark(measureNeeds(14).fed.slice().reverse(),'var(--accent)'),fnum(e.tdee),'ккал/день')
+      : insightCard('Витрати','за 14 днів','<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||'Потрібно 7+ днів записаної їжі та зважувань.')+'</div>','—','');
 
-  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),tw[tw.length-1],'кг')
+  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fnum(tw[tw.length-1],2),'кг')
       : insightCard('Тренд ваги','за 14 днів','<div class="tiny dim">Потрібно більше зважувань.</div>','—','');
 
   h+=eb ? insightCard('Енергобаланс','за 14 днів',
         '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,Math.abs(eb.diff)/600*100)+'%;background:'+(eb.diff>0?'var(--warn)':'var(--cool)')+'"></div></div>',
-        (eb.diff>0?'+':'')+eb.diff,(eb.diff>0?'ккал профіцит':'ккал дефіцит'))
+        sgn(eb.diff),(eb.diff>0?'ккал профіцит':'ккал дефіцит'))
       : insightCard('Енергобаланс','за 14 днів','<div class="tiny dim">Даних замало</div>','—','');
 
-  h+=goalProgressCard(e,s);
+  h+=goalProgressCard(ck);
   return h+'</div>';
 }
-function goalProgressCard(e,s){
-  if(!e)return insightCard('Прогрес до цілі','темп проти плану','<div class="tiny dim">Даних замало</div>','—','');
-  const w=trendAt(s,today())||0, want=w*goalRate(), got=e.rate;
-  const pct=want===0?(Math.abs(got)<0.15?100:0):clamp(Math.round(got/want*100),0,150);
+/* The realised rate against the band of the chosen preset: where it sits
+   between the edges, and the verdict in the colour the coach would use. */
+function goalProgressCard(ck){
+  const pc=ck&&ck.pace;
+  if(!pc)return insightCard('Прогрес до цілі','темп проти плану','<div class="tiny dim">Даних замало</div>','—','');
+  /* The track runs from slower to faster, whichever way the phase goes: on a
+     cut the slow edge of the band is the one nearer zero. */
+  const span=(pc.hi-pc.lo)||0.01, cut=pc.kind==='cut';
+  const pos=clamp((cut?pc.hi-pc.got:pc.got-pc.lo)/span,-0.5,1.5), left=clamp((pos+0.5)/2*100,0,100);
+  const good=pc.status==='on'||pc.status==='edge', col=pc.status==='early'?'var(--cool)':(good?'var(--ok)':'var(--warn)');
   return insightCard('Прогрес до цілі','темп проти плану',
-    '<div class="mtrack"><div class="mfill" style="width:'+Math.min(100,pct)+'%;background:'+
-    (pct>=80&&pct<=130?'var(--ok)':'var(--warn)')+'"></div></div>'+
-    '<div class="tiny dim num" style="margin-top:5px">'+(got>0?'+':'')+got+' проти '+(want>0?'+':'')+Math.round(want*100)/100+' кг/тиждень</div>',
-    pct,'%');
+    '<div class="mtrack" style="position:relative;overflow:visible">'+
+      '<div style="position:absolute;left:25%;width:50%;top:0;bottom:0;border-radius:999px;background:var(--accent-dim)"></div>'+
+      '<div style="position:absolute;left:calc('+left.toFixed(1)+'% - 4px);top:-2px;width:8px;height:12px;border-radius:4px;background:'+col+'"></div></div>'+
+    '<div class="tiny dim num" style="margin-top:7px">'+(cut?sgn(pc.hi,2)+'…'+sgn(pc.lo,2):sgn(pc.lo,2)+'…'+sgn(pc.hi,2))+' — ціль</div>',
+    sgn(pc.got,2),'кг/тиждень');
 }
 
 /* ---------- habits ---------- */
@@ -187,19 +313,24 @@ function saveQuickAdd(){
    ============================================================ */
 let FDAY=null;
 function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>today())FDAY=today();render()}
-function rmFood(id){ST.food.log=ST.food.log.filter(f=>f.id!==id);save();render()}
+/* The id rides in an inline handler, where escaping HTML is not enough: it is
+   cut down to the characters an id is made of, on both sides of the compare. */
+const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
+function rmFood(id){ST.food.log=ST.food.log.filter(f=>safeId(f.id)!==id);save();render()}
 function goalsSheet(){
   const g=ST.food.goals;
   sheet('<h3>Денні цілі</h3>'+
-    '<div class="row"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" value="'+g.kcal+'"></label>'+
-    '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" value="'+g.p+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" value="'+g.c+'"></label>'+
-    '<label class="field grow"><span>Жири, г</span><input type="number" id="g_f" value="'+g.f+'"></label></div>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="saveGoals()">Зберегти</button>');
+    '<p class="muted sm">Цілі рахує модель на щотижневому чек-іні. Тут їх можна задати вручну — наступний чек-ін запропонує свої знову.</p>'+
+    '<div class="row" style="margin-top:12px"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" value="'+fnum(g.kcal)+'"></label>'+
+    '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" value="'+fnum(g.p)+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" value="'+fnum(g.c)+'"></label>'+
+    '<label class="field grow"><span>Жири, г</span><input type="number" id="g_f" value="'+fnum(g.f)+'"></label></div>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="saveGoals()">Зберегти</button>'+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">Порахувати з моделі</button>');
 }
 function saveGoals(){
-  ST.food.goals={kcal:+$('#g_k').value||0,p:+$('#g_p').value||0,c:+$('#g_c').value||0,f:+$('#g_f').value||0};
-  save();closeSheet();render();
+  setManualTargets({kcal:$('#g_k').value,p:$('#g_p').value,c:$('#g_c').value,f:$('#g_f').value});
+  closeSheet();render();
 }
 
 /* ---------- add food ---------- */
@@ -218,7 +349,7 @@ function recentList(){
   if(!r.length)return'<p class="muted sm">Нещодавніх продуктів ще немає.</p>';
   return'<div class="sectitle">Нещодавні та свої</div>'+r.slice(0,20).map((x,i)=>
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="portionSheet('+i+')">'+
-    '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+Math.round(x.per.kcal)+' ккал / 100 г</div></button></div>').join('');
+    '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+fnum(x.per.kcal)+' ккал / 100 г</div></button></div>').join('');
 }
 function portionSheet(i){
   const r=ST.food.recent.concat(ST.food.custom)[i];openPortion(r);
@@ -226,12 +357,12 @@ function portionSheet(i){
 let PF=null;
 function openPortion(f){
   PF=f;
-  sheet('<h3>'+esc(f.name)+'</h3><p class="tiny muted num">На 100 г: '+Math.round(f.per.kcal)+' ккал · Б '+f.per.p+' · В '+f.per.c+' · Ж '+f.per.f+'</p>'+
+  sheet('<h3>'+esc(f.name)+'</h3><p class="tiny muted num">На 100 г: '+fnum(f.per.kcal)+' ккал · Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</p>'+
     '<div class="row" style="margin-top:12px"><label class="field grow"><span>Грамів</span><input type="number" id="pf_g" value="100" oninput="pfCalc()"></label>'+
     '<label class="field grow"><span>Прийом</span><select id="pf_m">'+
     ['Сніданок','Обід','Вечеря','Перекус'].map(m=>'<option>'+m+'</option>').join('')+'</select></label></div>'+
-    '<div class="card" style="margin-top:10px"><div class="readout"><b class="num" id="pf_k">'+Math.round(f.per.kcal)+'</b><span>ккал</span></div>'+
-    '<div class="tiny muted num" id="pf_m2">Б '+f.per.p+' · В '+f.per.c+' · Ж '+f.per.f+'</div></div>'+
+    '<div class="card" style="margin-top:10px"><div class="readout"><b class="num" id="pf_k">'+fnum(f.per.kcal)+'</b><span>ккал</span></div>'+
+    '<div class="tiny muted num" id="pf_m2">Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</div></div>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="savePortion()">Додати</button>');
 }
 function pfCalc(){
@@ -290,7 +421,7 @@ function searchFood(){
         per:{kcal:Math.round(p.nutriments['energy-kcal_100g']),p:+(p.nutriments.proteins_100g||0),
              c:+(p.nutriments.carbohydrates_100g||0),f:+(p.nutriments.fat_100g||0)}}));
       $('#fres').innerHTML=tr(window.__sr.map((x,i)=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="openPortion(window.__sr['+i+'])">'+
-        '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+x.per.kcal+' ккал / 100 г · Б '+x.per.p+'</div></button></div>').join(''));
+        '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+fnum(x.per.kcal)+' ккал / 100 г · Б '+fnum(x.per.p,1)+'</div></button></div>').join(''));
     }).catch(()=>{$('#fres').innerHTML=tr('<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>')});
 }
 /* ---------- barcode camera scan ---------- */
