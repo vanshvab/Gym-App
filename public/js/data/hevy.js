@@ -25,12 +25,160 @@ function parseCSV(text){
   return rows.filter(r=>r.length>1);
 }
 
-/* Hevy writes names like "Bench Press (Barbell)" — the catalog does not. */
+/* Hevy writes names like "Bench Press (Barbell)" — the catalogue does not.
+   Two keys are taken from every title, because the bracket is not decoration:
+
+     fullKey  every word, bracket included — "shrug smith machine"
+     normName the bracket thrown away      — "shrug"
+
+   Matching on normName alone is what broke the first import. Four kinds of
+   shrug — Smith, cable, dumbbell, machine — all reduce to "shrug", so the
+   first one imported swallowed the other three and 147 sets of Smith shrugs
+   ended up in one history with cable shrugs. A weight progression read off
+   that history is not wrong by a little; it is meaningless. The same went for
+   the Smith calf raise landing on the machine calf raise, and the barbell
+   preacher curl landing on the machine one.                                */
 function normName(s){
   return String(s||'').replace(/\([^)]*\)/g,' ').replace(/[^a-zа-яїієґ0-9 ]/gi,' ')
     .replace(/\s+/g,' ').trim().toLowerCase();
 }
+function fullKey(s){
+  return String(s||'').replace(/[^a-zа-яїієґ0-9 ]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
+}
+/* What the bracket says about equipment. null means it says something else —
+   "(Weighted)" and "(Assisted)" describe load, not a machine. */
+const HEVY_EQ={barbell:'barbell',dumbbell:'dumbbell',machine:'machine',cable:'cable',
+  smith:'smith','smith machine':'smith',bodyweight:'bodyweight',band:'band',
+  kettlebell:'kettlebell',plate:'plate','machine plates':'machine'};
+function hevyEquip(title){
+  const m=/\(([^)]*)\)/.exec(String(title||''));
+  if(!m)return null;
+  const k=m[1].replace(/[^a-z ]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
+  return HEVY_EQ[k]||null;
+}
+
+/* Hevy's name for a movement, and ours. A value is either the catalogue name
+   or [name, variation]. Keyed by fullKey, so the bracket matters.
+
+   Where Hevy splits a movement by grip or handle and we treat that as a
+   variation of one movement, the variation rides along: the V handle row and
+   the wide bar row are one cable row with two handles, and the history stays
+   in one place while still being splittable.                               */
+const HEVY_ALIAS={
+  'bench press dumbbell':'Dumbbell Bench Press',
+  'front raise barbell':'Barbell Front Raise',
+  'front raise cable':'Cable Front Raise',
+  'lateral raise cable':'Cable Lateral Raise',
+  'reverse curl dumbbell':'Dumbbell Reverse Curl',
+  'behind the back curl cable':'Bayesian Curl',
+  'bench press close grip barbell':'Close Grip Bench Press',
+  'bent over row barbell':'Barbell Row',
+  'bicep curl barbell':'Barbell Curl',
+  'bicep curl cable':'Cable Curl',
+  'bicep curl dumbbell':'Dumbbell Curl',
+  'cable fly crossovers':'Cable Fly',
+  'calf press machine':'Leg Press Calf Raise',
+  'chest dip':'Dip',
+  'chest press machine':'Machine Chest Press',
+  'chest supported incline row dumbbell':'Chest Supported Dumbbell Row',
+  'dumbbell row':'Single Arm Dumbbell Row',
+  'ez bar biceps curl':'EZ Bar Curl',
+  'hip abduction machine':'Hip Abduction Machine',
+  'hip adduction machine':'Hip Adduction Machine',
+  'hip thrust machine':'Machine Hip Thrust',
+  'incline bench press barbell':'Incline Barbell Press',
+  'incline bench press dumbbell':'Incline Dumbbell Press',
+  'incline bench press smith machine':'Smith Machine Incline Press',
+  'lat pulldown close grip cable':'Close Grip Lat Pulldown',
+  'lat pulldown machine':'Iso-Lateral Lat Pulldown',
+  'lying neck curls weighted':'Neck Curl',
+  'lying neck extension weighted':'Neck Extension',
+  'overhead triceps extension cable':'Overhead Cable Extension',
+  'preacher curl barbell':'Barbell Preacher Curl',
+  'pull up assisted':'Assisted Pull Up',
+  'rear delt reverse fly cable':'Cable Rear Delt Fly',
+  'rear delt reverse fly dumbbell':'Rear Delt Fly',
+  'reverse fly single arm cable':'Single Arm Cable Rear Delt Fly',
+  'seated cable row bar wide grip':['Seated Cable Row',{handle:'wide'}],
+  'seated cable row v grip cable':['Seated Cable Row',{handle:'v'}],
+  'seated incline curl dumbbell':'Incline Dumbbell Curl',
+  'seated palms up wrist curl':'Wrist Curl',
+  'seated shoulder press machine':'Machine Shoulder Press',
+  'seated wrist extension barbell':'Barbell Reverse Wrist Curl',
+  'shoulder press dumbbell':'Dumbbell Shoulder Press',
+  'shoulder press machine plates':'Machine Shoulder Press',
+  'shrug cable':'Cable Shrug',
+  'shrug dumbbell':'Dumbbell Shrug',
+  'shrug machine':'Machine Shrug',
+  'shrug smith machine':'Smith Machine Shrug',
+  'single arm lateral raise cable':'Cable Lateral Raise',
+  'single arm triceps pushdown cable':'Single Arm Cable Pushdown',
+  'skullcrusher barbell':'Skull Crusher',
+  'skullcrusher dumbbell':'Dumbbell Skull Crusher',
+  'squat barbell':'Back Squat',
+  'squat smith machine':'Smith Machine Squat',
+  'standing calf raise smith':'Smith Machine Calf Raise',
+  'straight arm lat pulldown cable':'Straight Arm Pulldown',
+  'back extension weighted hyperextension':'Weighted Back Extension',
+  'decline crunch weighted':'Decline Crunch',
+  'triceps kickback cable':'Cable Kickback',
+  'triceps rope pushdown':['Triceps Pushdown',{handle:'rope'}]
+};
+
+/* "Warm Up" is a row Hevy writes for a block that is not a movement. It is
+   kept — the sets are real — but it is not an exercise missing a muscle, and
+   the import must not nag about it. */
+const HEVY_NOT_A_MOVEMENT={'warm up':1,'cardio':1,'stretching':1,'cool down':1};
+
+/* Built once: the catalogue by name, and by name without the bracket. */
+let _byName=null,_byBare=null;
+function catIndex(){
+  if(_byName)return;
+  _byName=new Map(); _byBare=new Map();
+  CAT.forEach(e=>{
+    _byName.set(fullKey(e.name),e);
+    const b=normName(e.name);
+    if(!_byBare.has(b))_byBare.set(b,[]);
+    _byBare.get(b).push(e);
+  });
+}
+/* Returns {ex, v} for a Hevy title, or null when the catalogue has no match
+   we are willing to claim. Order matters: the explicit table first, then the
+   whole name, then the bare name — and the bare name only when equipment does
+   not contradict it, because that is the step that used to merge movements. */
+function matchHevy(title){
+  catIndex();
+  const fk=fullKey(title), eq=hevyEquip(title);
+  const al=HEVY_ALIAS[fk];
+  if(al){
+    const nm=Array.isArray(al)?al[0]:al, v=Array.isArray(al)?al[1]:null;
+    const ex=_byName.get(fullKey(nm));
+    if(ex)return{ex,v};
+  }
+  const whole=_byName.get(fk);
+  if(whole)return{ex:whole,v:null};
+  const bare=_byBare.get(normName(title));
+  if(bare&&bare.length){
+    if(eq){
+      const same=bare.find(e=>e.eq===eq);
+      if(same)return{ex:same,v:null};
+      return null;                 // equipment given and nothing matches it
+    }
+    if(bare.length===1)return{ex:bare[0],v:null};
+    return null;                   // ambiguous without equipment: do not guess
+  }
+  return null;
+}
+/* Read top to bottom, first hit wins, so the specific patterns come first.
+   "Hip adduction" has to be caught before "hip", "external rotation" before
+   "rotation", and "woodchop" before "ab". */
 const MUSCLE_HINTS=[
+  [/hip adduction|adductor|inner thigh|copenhagen|cossack/,'adduct'],
+  [/hip abduction|abductor|clamshell|lateral walk|monster walk/,'abduct'],
+  [/external rotation|internal rotation|rotator|cuff|cuban/,'cuff'],
+  [/oblique|torso rotation|woodchop|russian twist|side bend|pallof|side plank|suitcase/,'obliques'],
+  [/back extension|hyperextension|erector|good morning|superman|bird ?dog/,'erectors'],
+  [/tibialis|dorsiflex|shin/,'tibialis'],
   [/bench|chest|pec|fly|dip|push ?up/,'chest'],
   [/squat|leg press|leg extension|lunge|hack|quad/,'quads'],
   [/deadlift|rdl|romanian|leg curl|ham/,'hams'],
@@ -52,15 +200,54 @@ function guessMuscle(name){
   for(const [re,m] of MUSCLE_HINTS) if(re.test(n)) return m;
   return null;
 }
+/* Returns {exId, v}. A movement the catalogue holds is linked to it, with its
+   technique, its stretch grading and its muscle; only what the catalogue does
+   not have becomes a new exercise of the lifter's own.
+
+   The lifter's own exercises are matched on the WHOLE name, bracket included.
+   Matching them the old way — bracket stripped — is how four shrugs became
+   one. */
 function resolveExercise(title,made){
-  const n=normName(title);
-  const hit=allEx().find(e=>normName(e.name)===n);
-  if(hit)return hit.id;
+  const hit=matchHevy(title);
+  if(hit)return{exId:hit.ex.id,v:hit.v};
+  const fk=fullKey(title);
+  const own=ST.customEx.find(e=>fullKey(e.name)===fk);
+  if(own)return{exId:own.id,v:null};
   const m=guessMuscle(title);
   const ex={id:'u_'+uid(),name:String(title).trim(),pri:m?[m]:[],sec:[],
-            eq:'other',t:'isolation',custom:true,imported:true};
+            eq:hevyEquip(title)||'other',t:'isolation',custom:true,imported:true,
+            nomus:HEVY_NOT_A_MOVEMENT[fk]?1:0};
   ST.customEx.push(ex); made.push(ex);
-  return ex.id;
+  return{exId:ex.id,v:null};
+}
+
+/* Repair, for history imported before the matching above existed.
+   Walks the lifter's own exercises; any that the catalogue can now claim is
+   rewritten into every session that used it and then dropped. Returns what it
+   did, because silently rewriting someone's training history and saying
+   nothing is not acceptable even when the rewrite is right. */
+function relinkImported(){
+  const moved=[],merged=[];
+  const map={};
+  ST.customEx.slice().forEach(e=>{
+    if(!e.imported)return;
+    const hit=matchHevy(e.name);
+    if(hit){map[e.id]={id:hit.ex.id,v:hit.v};moved.push([e.name,hit.ex.name]);return}
+    /* a duplicate of another of the lifter's own, created by the old matcher */
+    const twin=ST.customEx.find(o=>o!==e&&fullKey(o.name)===fullKey(e.name));
+    if(twin&&twin.id<e.id){map[e.id]={id:twin.id,v:null};merged.push(e.name)}
+  });
+  if(!Object.keys(map).length)return{moved:[],merged:[]};
+  ST.sessions.forEach(s=>s.entries.forEach(en=>{
+    const to=map[en.exId];
+    if(to){en.exId=to.id; if(to.v&&!en.v)en.v=to.v}
+  }));
+  (ST.mesos||[]).forEach(m=>(m.days||[]).forEach(d=>(d.ex||[]).forEach(en=>{
+    const to=map[en.exId]; if(to)en.exId=to.id;
+  })));
+  ST.customEx=ST.customEx.filter(e=>!map[e.id]);
+  save();
+  return{moved,merged};
 }
 function hevyDate(s){
   s=String(s||'').trim();
@@ -117,7 +304,8 @@ function hevyImport(text){
       const name=r[iEx];
       if(order.indexOf(name)<0){
         order.push(name);
-        entries.push({exId:resolveExercise(name,made),sets:[],
+        const res=resolveExercise(name,made);
+        entries.push({exId:res.exId,v:res.v||null,sets:[],
           note:(iNote>=0?r[iNote]:'')||'',rest:ST.settings.rest,fb:null,
           ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null});
       }
@@ -143,12 +331,24 @@ function hevyImport(text){
 
   ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
   save();
-  const noMuscle=made.filter(e=>!e.pri.length);
+  const fixed=relinkImported();
+  /* Still worth asking about only if it is a real movement, has no muscle,
+     and the relink above did not just fold it into the catalogue. */
+  const noMuscle=made.filter(e=>!e.pri.length&&!e.nomus&&ST.customEx.some(c=>c.id===e.id));
   let h='<h3>Імпорт завершено</h3>'+
     '<div class="card" style="margin-top:12px"><div class="row" style="gap:20px">'+
     '<div><div class="tiny dim">Додано</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+added+'</b></div>'+
     '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+skipped+'</b></div>'+
     '<div><div class="tiny dim">Нових вправ</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+made.length+'</b></div></div></div>';
+  if(fixed.moved.length||fixed.merged.length){
+    h+='<p class="muted sm" style="margin-top:14px">Підвʼязано до бази: '+fixed.moved.length+
+       (fixed.merged.length?', злито дублів: '+fixed.merged.length:'')+
+       '. Ці вправи були імпортовані раніше як власні й тепер мають опис, техніку та спільну історію.</p>'+
+       (fixed.moved.length?'<div class="card tiny" style="margin-top:8px">'+
+         fixed.moved.slice(0,14).map(m=>'<div class="lrow"><span class="grow">'+esc(m[0])+'</span><span class="dim">→ '+esc(m[1])+'</span></div>').join('')+
+         (fixed.moved.length>14?'<div class="dim" style="margin-top:6px">…і ще '+(fixed.moved.length-14)+'</div>':'')+
+       '</div>':'');
+  }
   if(noMuscle.length){
     h+='<p class="muted sm" style="margin-top:14px">Вправ без визначеного мʼяза: '+noMuscle.length+'. '+
       'Поки він не вказаний, вони не рахуються в обʼємі проти MEV/MAV/MRV — історія ваг і повторів ціла.</p>'+

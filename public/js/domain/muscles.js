@@ -34,12 +34,41 @@
 
    opt   RP's MEV range starts at zero: the muscle can grow on indirect work
          alone, so being under MEV in direct sets is not a fault to report.
-   prov  NOT an RP landmark. RP publishes no neck guide. The only anchor is
-         Conley et al. 1997 (Eur J Appl Physiol, "Specificity of resistance
-         training responses in neck muscle size and strength"): head extension
-         three days a week for 12 weeks grew neck muscle about 13 % while
-         squats, deadlifts and rows without it grew none. So neck has no MEV
-         claim and its mav/mrv are planning ceilings, not measurements.         */
+   prov  NOT an RP landmark. RP publishes no guide for this muscle, so its
+         mav/mrv are planning ceilings — the most the engine will schedule —
+         and not a measured tolerance. A prov muscle never carries an MEV
+         claim, so the coach never reports being under it as a fault.
+
+   The neck's anchor is Conley et al. 1997 (Eur J Appl Physiol, "Specificity
+   of resistance training responses in neck muscle size and strength"): head
+   extension three days a week for 12 weeks grew neck muscle about 13 % while
+   squats, deadlifts and rows without it grew none.
+
+   The six muscles below the neck are provisional for a different reason: RP
+   folds each into a larger group, but folding them here would put a set on
+   the wrong ledger. Counting a hip adduction toward the glutes inflates glute
+   volume and hides the adductors entirely, and that is exactly the mistake
+   the import screen forced on anyone whose gym has the machine.
+
+     adduct    Adductor magnus is a hip extensor and takes heavy indirect work
+               from squats, lunges and every hinge, so direct sets are a small
+               top-up. Ceilings set low on that basis.
+     abduct    Gluteus medius and minimus. RP counts these under glutes, which
+               is anatomically right and practically useless: abduction work
+               and hip thrusts do not interchange. Tracked apart, with low
+               ceilings, because the big glute work is counted as glutes.
+     obliques  RP folds rotation and lateral flexion into abs. Same reasoning:
+               a woodchop is not a crunch. Ceilings follow the abs row, scaled
+               down, since the obliques also work on every carry and squat.
+     erectors  RP's own position is that the erectors are mostly fatigued by
+               compound work rather than trained by direct sets. Low ceilings
+               say so: if the number looks small, that is the point.
+     cuff      Rotator cuff. Trained for shoulder health, not size. The
+               ceiling exists to stop the engine planning it like a muscle
+               group; there is no size claim here at all.
+     tibialis  No RP guide and little literature. Included because the calf
+               raise trains the other side of the shin and nothing else here
+               covers it.                                                      */
 const MUS={
   chest:  {n:'Груди',          mv:4, mev:6,  mav:16, mrv:24},
   back:   {n:'Спина',          mv:6, mev:10, mav:20, mrv:25},
@@ -54,8 +83,14 @@ const MUS={
   quads:  {n:'Квадрицепс',     mv:4, mev:6,  mav:14, mrv:18},
   hams:   {n:'Біцепс стегна',  mv:3, mev:4,  mav:12, mrv:16},
   glutes: {n:'Сідничні',       mv:0, mev:0,  mav:12, mrv:18, opt:1},
+  abduct: {n:'Відвідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
+  adduct: {n:'Привідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   calves: {n:'Литки',          mv:4, mev:6,  mav:16, mrv:24},
-  abs:    {n:'Прес',           mv:0, mev:4,  mav:12, mrv:20, opt:1}
+  tibialis:{n:'Гомілка спереду',mv:0,mev:0,  mav:8,  mrv:12, opt:1, prov:1},
+  abs:    {n:'Прес',           mv:0, mev:4,  mav:12, mrv:20, opt:1},
+  obliques:{n:'Косі',          mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
+  erectors:{n:'Розгиначі спини',mv:0,mev:0,  mav:6,  mrv:10, opt:1, prov:1},
+  cuff:   {n:'Ротатори плеча', mv:0, mev:0,  mav:6,  mrv:10, opt:1, prov:1}
 };
 const mn=k=>MUS[k]?MUS[k].n:k;
 

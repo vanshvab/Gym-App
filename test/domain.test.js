@@ -757,7 +757,8 @@ const CYR=/[а-яіїєґ]/i;
 t('the catalogue is large, and every movement is well formed',()=>{
   ok(A.CAT.length>=400,'only '+A.CAT.length+' movements');
   const keys=Object.keys(A.MUS);
-  is(keys.slice().sort(),['abs','back','biceps','calves','chest','fdelt','forearm','glutes','hams','neck','quads','rdelt','sdelt','traps','triceps'].sort());
+  is(keys.slice().sort(),['abs','abduct','adduct','back','biceps','calves','chest','cuff','erectors','fdelt',
+    'forearm','glutes','hams','neck','obliques','quads','rdelt','sdelt','tibialis','traps','triceps'].sort());
   A.CAT.forEach(e=>{
     ok(e.pri.length>=1&&e.pri.length<=2,e.name+': primary muscles');
     e.pri.concat(e.sec).forEach(k=>ok(keys.indexOf(k)>=0,e.name+': unknown muscle '+k));
@@ -775,7 +776,16 @@ t('no duplicate ids, English names or Ukrainian names',()=>{
 });
 t('every equipment type and every muscle has real coverage',()=>{
   EQS.forEach(q=>ok(A.CAT.filter(e=>e.eq===q).length>=(q==='plate'?1:5),'equipment '+q));
-  Object.keys(A.MUS).forEach(k=>ok(A.CAT.filter(e=>e.pri[0]===k).length>=10,'muscle '+k));
+  /* Ten movements for a muscle RP publishes landmarks for: at that size the
+     lifter has a real choice of equipment and angle. Five for a provisional
+     muscle, because the bar is coverage, not padding — there are not ten
+     distinct tibialis exercises in a gym, and inventing near-duplicates to
+     turn this line green would put filler in the catalogue and call it
+     choice. If a prov muscle ever earns a landmark it comes up to ten. */
+  Object.keys(A.MUS).forEach(k=>{
+    const n=A.CAT.filter(e=>e.pri[0]===k).length, need=A.MUS[k].prov?5:10;
+    ok(n>=need,'muscle '+k+': '+n+' movements, needs '+need);
+  });
 });
 t('loaded neck work keeps its reserve floor',()=>{
   const neck=A.CAT.filter(e=>e.pri.indexOf('neck')>=0);
