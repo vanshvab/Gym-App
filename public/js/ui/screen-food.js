@@ -258,7 +258,9 @@ function weeklyGrid(){
       /* This was var(--bg-3), which is not a token the app defines, so the
          empty part of every column was invisible and the block looked like
          a row of outlines. */
-      h+='<div style="height:38px;border-radius:3px;background:var(--tile-2);position:relative;overflow:hidden;'+
+      /* The empty part of a column has to be visible against the card it sits
+         on; --tile-2 is four points away from --tile and disappeared. */
+      h+='<div style="height:38px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative;overflow:hidden;'+
         (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+'">'+
         '<div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+(val?col:'var(--line)')+'"></div></div>';
     });
