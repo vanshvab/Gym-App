@@ -14,6 +14,13 @@ function toast(msg){
   const el=document.createElement('div');el.className='toast';el.textContent=tr(msg);
   document.body.appendChild(el);setTimeout(()=>el.remove(),2600);
 }
+/* core/store.js calls this when the browser refuses a write. Once a minute at
+   most: a full disk fails every save, and the logger saves on every keystroke. */
+let SAVEWARN=0;
+function onSaveFailed(){
+  if(Date.now()-SAVEWARN<60000)return;
+  SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
+}
 function sheet(html){SHEET=html;renderSheet()}
 function closeSheet(){SHEET=null;renderSheet()}
 function renderSheet(){

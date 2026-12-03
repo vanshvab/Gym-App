@@ -15,11 +15,10 @@ function viewProg(){
   c.forEach(x=>h+='<div class="coach '+x.k+'"><b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>');
   h+='</div>';
 
-  const wk=weekStart(today()),v=weeklyVol(wk);
-  const ks=Object.keys(MUS).filter(k=>v[k]||MUS[k].mev>0);
+  const wk=weekStart(today()),v=weeklyVol(wk),vi=weeklyInd(wk);
+  const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
   h+='<div class="sectitle" style="margin-top:20px">Обʼєм цього тижня</div>'+
-     '<div class="card"><p class="tiny muted" style="margin:0 0 10px">Риски: MEV · MAV · MRV. Допоміжні мʼязи рахуються як пів сету.</p>'+
-     ks.map(k=>volBar(k,v[k]||0)).join('')+'</div>';
+     '<div class="card">'+volLegend(ks)+ks.map(k=>volBar(k,v[k]||0,vi[k])).join('')+'</div>';
 
   h+='<div class="sectitle" style="margin-top:20px">Динаміка</div>'+
      '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+
@@ -27,18 +26,19 @@ function viewProg(){
      '<button class="pill '+(PRANGE==='m'?'acc':'')+'" onclick="PRANGE=\'m\';render()">По місяцях</button></div>';
   if(PRANGE==='w'){
     const h12=weekHistory(10);
-    h+='<div class="tiny dim" style="margin-bottom:4px">Тоннаж, кг</div><div class="chartbox">'+
-      barChart(h12.map(x=>({l:fmtD(x.ws).split(' ')[0],v:Math.round(x.ton)})),{label:'Тоннаж по тижнях'})+'</div>'+
+    h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+
+      barChart(h12.map(x=>({l:fmtD(x.ws).split(' ')[0],v:x.stim})),{label:'Стимулюючі повтори по тижнях'})+'</div>'+
       '<div class="tiny dim" style="margin:12px 0 4px">Робочі сети</div><div class="chartbox">'+
       barChart(h12.map(x=>({l:fmtD(x.ws).split(' ')[0],v:x.sets,c:'var(--cool)'})),{label:'Сети по тижнях'})+'</div>';
   } else {
     const mh=monthHistory(6);
-    h+='<div class="tiny dim" style="margin-bottom:4px">Тоннаж, кг</div><div class="chartbox">'+
-      barChart(mh.map(x=>({l:x.label,v:Math.round(x.ton)})),{label:'Тоннаж по місяцях'})+'</div>'+
+    h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори</div><div class="chartbox">'+
+      barChart(mh.map(x=>({l:x.label,v:x.stim})),{label:'Стимулюючі повтори по місяцях'})+'</div>'+
       '<div class="tiny dim" style="margin:12px 0 4px">Тренувань</div><div class="chartbox">'+
       barChart(mh.map(x=>({l:x.label,v:x.n,c:'var(--cool)'})),{label:'Тренувань по місяцях'})+'</div>';
   }
-  h+='</div>';
+  h+='<p class="tiny muted" style="margin:10px 0 0">Стимулюючі повтори — останні пʼять перед відмовою в кожному сеті, пораховані з RIR. '+
+     'Сети без RIR у це число не входять.</p></div>';
 
   const used=allEx().filter(e=>ST.sessions.some(s=>s.entries.some(x=>x.exId===e.id)));
   h+='<div class="sectitle" style="margin-top:20px">Прогрес по вправах</div>';
@@ -58,6 +58,7 @@ function viewProg(){
   if(fa.tot)h+='<div class="sectitle" style="margin-top:20px">Сети до відмови · 28 днів</div><div class="card">'+
     '<div class="spread"><div class="readout"><b class="num">'+Math.round(fa.pf)+'%</b><span>до відмови</span></div>'+
     '<div class="readout"><b class="num">'+fa.fail+'</b><span>з '+fa.tot+' сетів</span></div></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Нижче цільового RIR: '+Math.round(fa.po)+'% сетів.</p></div>';
+    '<p class="tiny muted" style="margin:10px 0 0">Нижче цільового RIR: '+Math.round(fa.po)+'% сетів.'+
+    (fa.unrated?' Без RIR: '+fa.unrated+' сетів — вони не оцінюються.':'')+'</p></div>';
   return h;
 }

@@ -21,25 +21,37 @@ function coach(){
       p:Math.round(fa.po)+'% сетів нижче цільового RIR тижня. Тиждень 1–2 має відчуватись майже легко — запас потрібен, щоб було куди рости.'});
     else out.push({k:'ok',t:'RIR під контролем',p:'Лише '+Math.round(fa.pf)+'% сетів до відмови за 28 днів. Так і тримай.'});
   }
-  // 2. volume vs landmarks (this week, only if week has data)
+  if(fa.unrated>Math.max(10,fa.tot))out.push({k:'cool',t:'Запас не записаний: '+fa.unrated+' сетів',
+    p:'Без RIR не видно ні відмов, ні стимулюючих повторів, і вага на наступний раз не рахується. Торкнись кнопки RIR біля сету.'});
+
+  // 2. volume vs landmarks: direct sets, the way RP counts them
   if(done>0){
     const below=[],above=[];
     Object.keys(MUS).forEach(k=>{
-      const n=v[k]||0,st=volStatus(k,n);
-      if(MUS[k].mev>0&&(st==='below'||st==='none'))below.push(mn(k)+' '+n);
-      if(st==='above')above.push(mn(k)+' '+n+' (MRV '+MUS[k].mrv+')');
+      const n=v[k]||0,st=volStatus(k,n),L=lm(k);
+      if(!L.opt&&(st==='below'||st==='none'))below.push(mn(k)+' '+n);
+      if(st==='above')above.push(mn(k)+' '+n+' (MRV '+L.mrv+')');
     });
     if(above.length)out.push({k:'bad',t:'Вище MRV',p:above.join(', ')+'. Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.'});
     if(below.length)out.push({k:'warn',t:'Нижче MEV цього тижня',p:below.join(', ')+'. Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.'});
   }
-  // 3. mesocycle position
+  // 3. where the block stands, and what the muscles are saying
   if(m){
-    const w=mesoWeek(m);
-    if(isDeload(m,w))out.push({k:'cool',t:'Тиждень делоаду',p:'Половина сетів, ~68% робочої ваги, RIR 4–5. Делоад — частина програми, не пауза в ній.'});
-    else if(w>=m.weeks)out.push({k:'warn',t:'Останній накопичувальний тиждень',p:'RIR '+rirFor(m,w)+'. Далі делоад — не продовжуй накопичення «бо йде добре».'});
-    else out.push({k:'ok',t:'Тиждень '+w+' з '+m.weeks+', ціль RIR '+rirFor(m,w),p:'Запас '+rirFor(m,w)+' повтори на робочих сетах.'});
+    const w=mesoWeek(m),sg=mesoSignals(m);
+    if(mesoFinished(m))out.push({k:'cool',t:'Блок завершено',p:'Розвантаження позаду. Наступний блок починай знову з малого обʼєму — ріст іде від підйому, не від стелі.'});
+    else if(isDeload(m,w))out.push({k:'cool',t:'Тиждень розвантаження',p:'Половина сетів і повторів, вага першого тижня, у другій половині тижня — половина ваги. Розвантаження — частина програми, не пауза в ній.'});
+    else{
+      if(sg.endNow)out.push({k:'bad',t:'Час на розвантаження',
+        p:'Уперлись у MRV: '+sg.atMRV.map(mn).join(', ')+'. Це половина груп або більше — накопичення варто закінчувати зараз, а не за планом.'});
+      else if(sg.atMRV.length)out.push({k:'warn',t:'MRV: '+sg.atMRV.map(mn).join(', '),
+        p:'Двічі поспіль не вдалось повторити повтори минулого тижня. Наступна сесія для цих груп — відновлювальна, далі сетів менше.'});
+      if(sg.watch.length)out.push({k:'warn',t:'Повтори просіли: '+sg.watch.map(mn).join(', '),
+        p:'Один раз — ще не висновок: сон і стрес дають те саме. Сети не додаю. Якщо повториться наступного разу — це MRV.'});
+      if(w>=m.weeks)out.push({k:'warn',t:'Останній накопичувальний тиждень',p:'RIR '+rirFor(m,w)+'. Далі розвантаження — не продовжуй накопичення «бо йде добре».'});
+      else out.push({k:'ok',t:'Тиждень '+w+' з '+m.weeks+', ціль RIR '+rirFor(m,w),p:'Запас '+rirFor(m,w)+' повтори на робочих сетах.'});
+    }
   } else {
-    out.push({k:'warn',t:'Немає активного мезоциклу',p:'Без мезоциклу прогресія сетів і делоад не рахуються. Створи його на вкладці Тренування.'});
+    out.push({k:'warn',t:'Немає активної програми',p:'Без програми сети, запас і розвантаження ніхто не веде. Обери її на вкладці Тренування.'});
   }
   // 4. stalled exercises
   const stalled=[];
@@ -85,8 +97,4 @@ function coach(){
     if(a<3)out.push({k:'warn',t:'Частота '+a.toFixed(1)+' тренувань/тиждень',p:'Для гіпертрофії кожна група має отримувати стимул 2 рази на тиждень. На такій частоті це важко зібрати.'});
   }
   return out;
-}
-function mesoWeek(m){
-  const diff=Math.floor((new Date(today())-new Date(m.start))/86400000);
-  return clamp(Math.floor(diff/7)+1,1,totalWeeks(m));
 }

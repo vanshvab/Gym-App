@@ -14,7 +14,7 @@ function prs(exId){
       if(!x.done||!x.reps||x.warm)return;
       sv+=(x.w||0)*x.reps;
       if(x.w>hw){hw=x.w;hwD=s.date}
-      const e=e1rm(x.w,x.reps,x.rir); if(e>b1){b1=e;b1D=s.date}
+      const e=e1rm(x.w,x.reps,setRIR(x)); if(e>b1){b1=e;b1D=s.date}
       const v=(x.w||0)*x.reps; if(v>bsv){bsv=v;bsvS=x.w+' кг × '+x.reps}
       if(!byReps[x.reps]||x.w>byReps[x.reps])byReps[x.reps]=x.w;
     });
@@ -30,16 +30,20 @@ function isPR(exId,set,beforeId){
     (en.sets||[]).forEach(x=>{if(x.done&&!x.warm&&x.reps===set.reps&&x.w>best)best=x.w})});
   return set.w>best&&best>0;
 }
+/* A session in three numbers: working sets, stimulating reps, and how many of
+   those sets had no RIR to judge. `vol` (tonnage) stays only because the
+   server's workout row stores it. */
 function sessionStats(sess){
   let vol=0,sets=0;
-  (sess.entries||[]).forEach(en=>(en.sets||[]).forEach(x=>{if(x.done&&!x.warm){vol+=(x.w||0)*(x.reps||0);sets++}}));
-  return{vol:Math.round(vol),sets};
+  (sess.entries||[]).forEach(en=>workSets(en).forEach(x=>{vol+=(x.w||0)*(x.reps||0);sets++}));
+  const st=sessionStim(sess);
+  return{vol:Math.round(vol),sets,stim:st.stim,unrated:st.unrated};
 }
 function sessionMuscles(sess){
   const out={};
   (sess.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
-    const n=(en.sets||[]).filter(x=>x.done&&!x.warm&&x.reps>0).length;
+    const n=workSets(en).length;
     ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
     (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*0.5);
   });

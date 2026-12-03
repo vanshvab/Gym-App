@@ -237,7 +237,7 @@ function openPortion(f){
 function pfCalc(){
   const g=+$('#pf_g').value||0,k=g/100;
   $('#pf_k').textContent=Math.round(PF.per.kcal*k);
-  $('#pf_m2').textContent='Б '+(PF.per.p*k).toFixed(1)+' · В '+(PF.per.c*k).toFixed(1)+' · Ж '+(PF.per.f*k).toFixed(1);
+  $('#pf_m2').textContent=tr('Б '+(PF.per.p*k).toFixed(1)+' · В '+(PF.per.c*k).toFixed(1)+' · Ж '+(PF.per.f*k).toFixed(1));
 }
 function savePortion(){
   const g=+$('#pf_g').value||0; if(!g){toast('Вкажи грами');return}
@@ -280,18 +280,18 @@ function lookupCode(code){
 }
 function searchFood(){
   const q=$('#fq').value.trim(); if(!q)return;
-  $('#fres').innerHTML='<p class="muted sm">Шукаю…</p>';
+  $('#fres').innerHTML=tr('<p class="muted sm">Шукаю…</p>');
   fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
     '&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,brands,nutriments')
     .then(r=>r.json()).then(j=>{
       const ps=(j.products||[]).filter(p=>p.product_name&&(p.nutriments||{})['energy-kcal_100g']);
-      if(!ps.length){$('#fres').innerHTML='<p class="muted sm">Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.</p>';return}
+      if(!ps.length){$('#fres').innerHTML=tr('<p class="muted sm">Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.</p>');return}
       window.__sr=ps.map(p=>({name:[p.brands,p.product_name].filter(Boolean).join(' · '),code:p.code,
         per:{kcal:Math.round(p.nutriments['energy-kcal_100g']),p:+(p.nutriments.proteins_100g||0),
              c:+(p.nutriments.carbohydrates_100g||0),f:+(p.nutriments.fat_100g||0)}}));
-      $('#fres').innerHTML=window.__sr.map((x,i)=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="openPortion(window.__sr['+i+'])">'+
-        '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+x.per.kcal+' ккал / 100 г · Б '+x.per.p+'</div></button></div>').join('');
-    }).catch(()=>{$('#fres').innerHTML='<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>'});
+      $('#fres').innerHTML=tr(window.__sr.map((x,i)=>'<div class="lrow"><button class="grow" style="text-align:left" onclick="openPortion(window.__sr['+i+'])">'+
+        '<span class="nm sm">'+esc(x.name)+'</span><div class="tiny dim num">'+x.per.kcal+' ккал / 100 г · Б '+x.per.p+'</div></button></div>').join(''));
+    }).catch(()=>{$('#fres').innerHTML=tr('<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>')});
 }
 /* ---------- barcode camera scan ---------- */
 function scanSheet(){
@@ -318,12 +318,12 @@ function startScan(){
           const rd=new window.ZXing.BrowserMultiFormatReader();
           SCAN.reader=rd;
           rd.decodeFromVideoElement(v,(res)=>{if(res){const c=res.getText();stopScan();lookupCode(c)}});
-        }catch(e){if(msg())msg().textContent='Сканер не запустився. Введи код вручну.'}
+        }catch(e){if(msg())msg().textContent=tr('Сканер не запустився. Введи код вручну.')}
       };
-      s.onerror=()=>{if(msg())msg().textContent='Сканер не завантажився. Введи код вручну.'};
+      s.onerror=()=>{if(msg())msg().textContent=tr('Сканер не завантажився. Введи код вручну.')};
       document.head.appendChild(s);
     }
-  }).catch(()=>{const m=msg();if(m)m.textContent='Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.'});
+  }).catch(()=>{const m=msg();if(m)m.textContent=tr('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.')});
 }
 function stopScan(){
   if(!SCAN)return;

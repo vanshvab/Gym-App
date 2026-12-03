@@ -8,16 +8,16 @@
    ============================================================ */
 function viewMe(){
   const p=ST.profile,bw=p.bw[0];
-  const total=ST.sessions.length, ton=sum(ST.sessions.map(s=>sessionStats(s).vol));
+  const total=ST.sessions.length, st28=stimIn(addDays(today(),-27),addDays(today(),1));
+  const big='font-family:var(--font-display);font-size:22px';
   let h='<div class="spread"><h2 style="font-size:22px">'+esc(p.name||'Профіль')+'</h2>'+
     '<button class="btn sm" onclick="profileSheet()">Редагувати</button></div>';
 
   h+='<div style="margin-top:14px">'+accountCard()+'</div>';
   h+='<div class="card" style="margin-top:14px"><div class="row" style="gap:22px">'+
-    '<div><div class="tiny dim">Тренувань</div><b class="num" style="font-family:var(--font-display);font-size:22px">'+total+'</b></div>'+
-    '<div><div class="tiny dim">Тоннаж</div><b class="num" style="font-family:var(--font-display);font-size:22px">'+Math.round(ton/1000)+' т</b></div>'+
-    '<div><div class="tiny dim">Вага</div><b class="num" style="font-family:var(--font-display);font-size:22px">'+(bw?bw.kg+' кг':'—')+'</b></div>'+
-    '<div><div class="tiny dim">Ціль</div><b style="font-family:var(--font-display);font-size:22px">'+({bulk:'Маса',cut:'Сушка',maintain:'Підтримка'}[p.goal]||'—')+'</b></div></div></div>';
+    '<div><div class="tiny dim">Тренувань</div><b class="num" style="'+big+'">'+total+'</b></div>'+
+    '<div><div class="tiny dim">Стим. повт. · 28 днів</div><b class="num" style="'+big+'">'+st28.stim+'</b></div>'+
+    '<div><div class="tiny dim">Вага</div><b class="num" style="'+big+'">'+(bw?bw.kg+' кг':'—')+'</b></div></div></div>';
 
   const bwp=p.bw.slice(0,30).reverse();
   h+='<div class="sectitle" style="margin-top:18px">Вага тіла</div><div class="card">'+
@@ -30,6 +30,7 @@ function viewMe(){
     (bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+(bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>';
   h+='</div>';
 
+  h+=settingsCard()+integrationsCard()+landmarksCard();
 
   h+='<div class="sectitle" style="margin-top:18px">Історія</div>';
   if(!ST.sessions.length)h+='<p class="muted sm">Тренувань ще немає.</p>';
@@ -39,8 +40,8 @@ function viewMe(){
       '<span class="tiny dim">'+fmtD(s.date)+'</span></div>'+
       '<div class="row tiny muted" style="gap:16px;margin-top:6px">'+
       '<span>Час <b class="num">'+(s.durationMin||0)+' хв</b></span>'+
-      '<span>Обʼєм <b class="num">'+st.vol+' кг</b></span>'+
-      '<span>Сети <b class="num">'+st.sets+'</b></span></div>'+
+      '<span>Сети <b class="num">'+st.sets+'</b></span>'+
+      '<span>Стим. повт. <b class="num">'+st.stim+'</b></span></div>'+
       '<div class="tiny dim" style="margin-top:6px">'+s.entries.slice(0,3).map(e=>
         e.sets.filter(x=>!x.warm).length+' × '+esc(exName(e.exId))).join(' · ')+
         (s.entries.length>3?' · ще '+(s.entries.length-3):'')+'</div>'+
@@ -48,13 +49,51 @@ function viewMe(){
   });
 
   h+='<div class="sectitle" style="margin-top:18px">Дані</div><div class="card">'+
-    '<div class="row wrap"><button class="btn sm" onclick="importHevySheet()">Імпорт із Hevy</button>'+
-    '<button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
+    '<div class="row wrap"><button class="btn sm" onclick="exportData()">Експорт резервної копії</button>'+
     '<button class="btn sm" onclick="importSheet()">Імпорт</button>'+
     '<button class="btn sm danger" onclick="wipe()">Очистити все</button></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p></div>';
   return h;
 }
+/* Everything the first run does not ask about lives here. */
+function pillRow(label,opts,cur,fn){
+  return'<div class="lrow" style="flex-wrap:wrap"><span class="grow sm">'+label+'</span><div class="row wrap">'+
+    opts.map(o=>'<button class="pill '+(cur===o[0]?'acc':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>';
+}
+function settingsCard(){
+  return'<div class="sectitle" style="margin-top:18px">Налаштування</div><div class="card">'+
+    pillRow('Ціль',[['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']],ST.profile.goal,'setGoal')+
+    pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setTheme')+
+    pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLang')+
+    '<div class="lrow"><span class="grow sm">Одиниці</span><span class="pill acc">кг</span>'+
+    '<span class="tiny dim">фунти — пізніше</span></div></div>';
+}
+function setGoal(g){ST.profile.goal=g;save();render()}
+function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}
+function integrationsCard(){
+  const n=ST.sessions.filter(s=>s.hevy).length;
+  const soon=name=>'<div class="lrow"><div class="grow"><span class="nm sm">'+name+'</span>'+
+    '<div class="tiny dim">Ще не підключається</div></div><span class="pill">скоро</span></div>';
+  return'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
+    '<div class="lrow"><div class="grow"><span class="nm sm">Hevy</span>'+
+    '<div class="tiny dim">'+(n?'Перенесено тренувань: '+n:'Історія з файла CSV')+'</div></div>'+
+    '<button class="btn sm" onclick="importHevySheet()">Імпорт із Hevy</button></div>'+
+    soon('Strava')+soon('Garmin')+'</div>';
+}
+/* The lifter's own ceilings, where a block has found them. */
+function landmarksCard(){
+  const own=ST.profile.lm||{}, ks=Object.keys(own).filter(k=>MUS[k]);
+  if(!ks.length)return'';
+  const G={bulk:'Маса',cut:'Сушка',maintain:'Підтримка'};
+  return'<div class="sectitle" style="margin-top:18px">Мої межі</div><div class="card">'+
+    '<p class="tiny muted" style="margin:0 0 6px">MRV, знайдений на твоїх тренуваннях: обʼєм, після якого двічі поспіль не вдалось повторити повтори. '+
+    'Діє лише для тієї цілі, за якої знайдений.</p>'+
+    ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
+      '<div class="tiny dim">'+fmtD(own[k].date)+' · '+esc(own[k].meso||'')+' · '+(G[own[k].goal]||'')+'</div></div>'+
+      '<b class="num sm">'+own[k].mrv+' сетів</b>'+
+      '<button class="tiny" style="color:var(--bad)" onclick="dropLandmark(\''+k+'\')">✕</button></div>').join('')+'</div>';
+}
+function dropLandmark(k){if(ST.profile.lm)delete ST.profile.lm[k];save();render()}
 function logBW(){
   const v=+$('#bwin').value; if(!v){toast('Введи вагу');return}
   addBW(v);render();
@@ -63,24 +102,16 @@ function profileSheet(){
   const p=ST.profile;
   sheet('<h3>Профіль</h3>'+
     '<label class="field"><span>Імʼя</span><input type="text" id="p_n" value="'+esc(p.name)+'"></label>'+
-    '<label class="field" style="margin-top:10px"><span>Ціль</span><select id="p_g">'+
-    [['bulk','Маса'],['cut','Сушка'],['maintain','Підтримка']].map(([v,l])=>
-      '<option value="'+v+'"'+(p.goal===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
     '<label class="field" style="margin-top:10px"><span>Вуглеводи по днях тренувань</span><select id="p_cc">'+
     [['on','Переносити'],['off','Однаково щодня']].map(function(o){return '<option value="'+o[0]+'"'+((ST.settings.cycleCarbs===false?'off':'on')===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
-    '<label class="field" style="margin-top:10px"><span>Мова · Language</span><select id="p_l">'+
-    [['uk','Українська'],['en','English']].map(function(o){return '<option value="'+o[0]+'"'+(LANGUAGE()===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></label>'+
     '<label class="field" style="margin-top:10px"><span>Відпочинок за замовчуванням, сек</span>'+
     '<input type="number" id="p_r" value="'+ST.settings.rest+'"></label>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveProfile()">Зберегти</button>');
 }
 function saveProfile(){
   ST.profile.name=$('#p_n').value.trim();
-  ST.profile.goal=$('#p_g').value;
   ST.settings.rest=+$('#p_r').value||150;
-  ST.settings.lang=$('#p_l').value;
   ST.settings.cycleCarbs=$('#p_cc').value==='on';
-  document.documentElement.lang=ST.settings.lang;
   save();closeSheet();render();
 }
 function delSession(id){
@@ -106,12 +137,13 @@ function doImport(inp){
   const r=new FileReader();
   r.onload=()=>{try{
     const o=JSON.parse(r.result); if(!o.profile)throw 0;
-    ST=Object.assign(blank(),o);save();closeSheet();NAV=[];toast('Дані відновлено');render();
+    ST=Object.assign(blank(),o);ST.mesos.forEach(function(m){delete m.viewWeek});
+    save();closeSheet();VW=null;NAV=[];applyTheme();toast('Дані відновлено');render();
   }catch(e){toast('Файл не читається')}};
   r.readAsText(f);
 }
 function wipe(){
   confirmSheet('Очистити все?','Буде стерто всі тренування, їжу й налаштування. Дію не відмінити.','Стерти все',function(){
-    ST=blank();save();NAV=[];TAB='train';render();
+    ST=blank();save();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
   });
 }

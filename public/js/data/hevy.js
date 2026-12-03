@@ -81,11 +81,11 @@ function importHevySheet(){
 function doHevyImport(inp){
   const f=inp.files[0]; if(!f)return;
   const msg=()=>$('#hv_msg');
-  if(msg())msg().textContent='Читаю файл…';
+  if(msg())msg().textContent=tr('Читаю файл…');
   const r=new FileReader();
   r.onload=()=>{
     try{ hevyImport(r.result) }
-    catch(e){ if(msg())msg().textContent='Не вдалось розібрати файл: '+e.message }
+    catch(e){ if(msg())msg().textContent=tr('Не вдалось розібрати файл: '+e.message) }
   };
   r.readAsText(f);
 }
@@ -150,7 +150,7 @@ function hevyImport(text){
     '<div><div class="tiny dim">Вже було</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+skipped+'</b></div>'+
     '<div><div class="tiny dim">Нових вправ</div><b class="num" style="font-family:var(--font-display);font-size:24px">'+made.length+'</b></div></div></div>';
   if(noMuscle.length){
-    h+='<p class="muted sm" style="margin-top:14px">Для '+noMuscle.length+' вправ не вдалось визначити мʼяз. '+
+    h+='<p class="muted sm" style="margin-top:14px">Вправ без визначеного мʼяза: '+noMuscle.length+'. '+
       'Поки він не вказаний, вони не рахуються в обʼємі проти MEV/MAV/MRV — історія ваг і повторів ціла.</p>'+
       '<div class="card" style="margin-top:10px">'+noMuscle.slice(0,12).map(e=>
       '<div class="lrow"><span class="grow sm">'+esc(e.name)+'</span>'+

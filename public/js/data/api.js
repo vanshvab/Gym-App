@@ -33,11 +33,14 @@ function authSheet(){
     '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
     '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>');
 }
+/* The sign-in form exists twice: inline on the first-run screen and in a
+   sheet. The one in the open sheet is the one being typed into. */
+const au=id=>document.querySelector('#scrim #'+id)||$('#'+id);
 async function authRequest(){
-  const email=($('#au_mail').value||'').trim().toLowerCase();
+  const email=(au('au_mail').value||'').trim().toLowerCase();
   if(!email){toast('Введи пошту');return}
   CL().email=email;save();
-  $('#au_msg').textContent='Надсилаю…';
+  au('au_msg').textContent=tr('Надсилаю…');
   try{
     await api('auth/request',{method:'POST',body:{email}});
     sheet('<h3>Код надіслано</h3>'+
@@ -49,18 +52,18 @@ async function authRequest(){
       '<button class="btn block primary" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
       '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
       '<button class="btn block ghost sm" style="margin-top:10px" onclick="authSheet()">Інша адреса</button>');
-  }catch(err){$('#au_msg').textContent=err.message}
+  }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function authVerify(){
-  const code=($('#au_code').value||'').trim();
+  const code=(au('au_code').value||'').trim();
   if(code.length<6){toast('Код із шести цифр');return}
-  $('#au_msg').textContent='Перевіряю…';
+  au('au_msg').textContent=tr('Перевіряю…');
   try{
     const r=await api('auth/verify',{method:'POST',body:{email:CL().email,code}});
     CL().token=r.token;CL().user=r.user;save();closeSheet();
     toast('Вітаю, '+(r.user.name||r.user.handle));
     cloudPush().then(()=>render());render();
-  }catch(err){$('#au_msg').textContent=err.message}
+  }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function signOut(){
   try{await api('auth/logout',{method:'POST',body:{}})}catch(e){}
@@ -79,7 +82,7 @@ async function saveAccount(){
   try{
     const r=await api('me',{method:'POST',body:{handle:$('#ac_h').value,name:$('#ac_n').value}});
     CL().user=r.user;save();closeSheet();render();
-  }catch(err){$('#ac_msg').textContent=err.message}
+  }catch(err){$('#ac_msg').textContent=tr(err.message)}
 }
 
 /* ---------- sync ---------- */
@@ -88,7 +91,7 @@ function toPayload(s){
   return{id:s.id,date:s.date,title:s.dayName||'Тренування',
     meso:(ST.mesos.find(m=>m.id===s.mesoId)||{}).name||'',week:s.week||0,
     duration_min:s.durationMin||0,volume_kg:st.vol,sets:st.sets,
-    payload:{exercises:s.entries.map(e=>({name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
+    payload:{stim:st.stim,exercises:s.entries.map(e=>({name:exName(e.exId),sets:e.sets.filter(x=>!x.warm).length}))}};
 }
 async function cloudPush(force){
   if(!signedIn())return;
@@ -147,8 +150,9 @@ function renderFeed(d){
       '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:10px">'+esc(w.title||'Тренування')+'</div>'+
       '<div class="row tiny muted" style="gap:18px;margin-top:8px">'+
       '<span>Час <b class="num">'+(w.duration_min||0)+' хв</b></span>'+
-      '<span>Обʼєм <b class="num">'+Math.round(w.volume_kg||0)+' кг</b></span>'+
-      '<span>Сети <b class="num">'+(w.sets||0)+'</b></span></div>'+
+      '<span>Сети <b class="num">'+(w.sets||0)+'</b></span>'+
+      (w.stim!=null?'<span>Стим. повт. <b class="num">'+w.stim+'</b></span>'
+        :'<span>Обʼєм <b class="num">'+Math.round(w.volume_kg||0)+' кг</b></span>')+'</div>'+
       (w.exercises&&w.exercises.length?'<div class="tiny dim" style="margin-top:8px">'+
         w.exercises.map(e=>esc(e.sets+' × '+e.name)).join(' · ')+'</div>':'')+
       '<div class="row" style="margin-top:12px">'+
@@ -204,7 +208,7 @@ async function addFriend(){
   try{
     await api('friends/request',{method:'POST',body:{handle:$('#fr_h').value}});
     closeSheet();toast('Запит надіслано');setCrew('friends');
-  }catch(e){$('#fr_msg').textContent=e.message}
+  }catch(e){$('#fr_msg').textContent=tr(e.message)}
 }
 async function respondFriend(handle,accept){
   try{await api('friends/respond',{method:'POST',body:{handle,accept}});setCrew('friends')}
@@ -311,12 +315,12 @@ async function createInvite(){
   Array.prototype.forEach.call($('#iv_g').querySelectorAll('.chk'),b=>{
     if(b.getAttribute('aria-checked')==='true')guests.push(b.id.slice(2));
   });
-  if(!guests.length){$('#iv_msg').textContent='Обери хоча б одного';return}
+  if(!guests.length){$('#iv_msg').textContent=tr('Обери хоча б одного');return}
   try{
     await api('invites',{method:'POST',body:{starts_at:new Date(at).getTime(),
       place:$('#iv_pl').value,note:$('#iv_nt').value,guests}});
     closeSheet();toast('Запрошення надіслано');setCrew('invites');
-  }catch(e){$('#iv_msg').textContent=e.message}
+  }catch(e){$('#iv_msg').textContent=tr(e.message)}
 }
 async function respondInvite(id,status){
   try{await api('invites/respond',{method:'POST',body:{id,status}});setCrew('invites')}
@@ -333,7 +337,7 @@ function accountCard(){
   if(!signedIn())return'<div class="card" style="border-color:var(--signal)">'+
     '<div class="spread"><div class="grow"><b class="sm">Акаунт не підключений</b>'+
     '<div class="tiny muted" style="margin-top:4px">Тренування зберігаються на цьому пристрої. '+
-    'Акаунт додає друзів, стрічку й синхронізацію.</div></div></div>'+
+    'Акаунт додає друзів, стрічку й спільні тренування.</div></div></div>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="authSheet()">Увійти поштою</button></div>';
   const u=CL().user,n=ST.sessions.filter(s=>!CL().synced[s.id]).length;
   return'<div class="card"><div class="spread"><div class="grow">'+
@@ -341,8 +345,9 @@ function accountCard(){
     '<div class="tiny dim">@'+esc(u.handle)+' · '+esc(CL().email||'')+'</div></div>'+
     '<button class="btn sm" onclick="editAccount()">Змінити</button></div>'+
     '<div class="tiny muted" style="margin-top:10px">'+
-    (n?'Не синхронізовано тренувань: <b class="num">'+n+'</b>':'Усі тренування синхронізовані')+'</div>'+
+    (n?'Ще не у стрічці: <b class="num">'+n+'</b>':'Усі тренування у стрічці')+
+    '. На сервер іде підсумок для друзів; самі записи лишаються на цьому пристрої.</div>'+
     '<div class="row" style="margin-top:10px">'+
-    '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Синхронізовано\');render()})">Синхронізувати</button>'+
+    '<button class="btn sm grow" onclick="cloudPush(true).then(function(){toast(\'Надіслано\');render()})">Надіслати у стрічку</button>'+
     '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';
 }

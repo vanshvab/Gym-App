@@ -1,58 +1,552 @@
 /* OVERHUMAN — mesocycle engine
-   RIR ramp, set ramp, RP feedback table, deload, load suggestion.
+   Renaissance Periodization's method: RIR ramp, per-muscle set progression
+   from soreness, pump and measured performance, local MRV detection, recovery
+   sessions, deload, load and rep targets.
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
-/* ---------- RP engine ---------- */
-// RIR ramps down linearly across accumulation weeks; deload week = weeks+1
-function rirFor(m,w){
-  if(w>m.weeks) return 4;
-  if(m.weeks<=1) return m.endRIR;
-  const step=(m.startRIR-m.endRIR)/(m.weeks-1);
-  return Math.max(m.endRIR,Math.round((m.startRIR-step*(w-1))*10)/10);
+/* Sources, all Renaissance Periodization unless marked. Text in double quotes
+   below is copied from the page; everything else is a restatement.
+   [SPA]  Set Progression Algorithm — Israetel, Hoffmann, Davis, Feather,
+          "Scientific Principles of Hypertrophy Training" (2021), restated on
+          rpstrength.com, "Training Volume Landmarks for Muscle Growth".
+   [GUIDE] the per-muscle hypertrophy guides, their sections on progression
+          (help.rpstrength.com and rpstrength.com/blogs/articles/…-hypertrophy-training-tips).
+   [PROG] rpstrength.com, "Progressing for Hypertrophy".
+   [APP]  RP Hypertrophy app help, "How does the app determine when to add
+          weight, reps and sets?".                                            */
+
+const MESO_MIN=4, MESO_MAX=6;   // accumulation weeks RP runs before a deload
+const SLOT_MAX=8;               // sets of one exercise in one session
+const MUSCLE_DAY_MAX=12;        // [GUIDE] "8-12 set per muscle per session maximum"
+const DAY_MAX=30;               // second-hand: a published summary of RP's book puts the usual
+                                // session ceiling near 25 sets and calls 30+ suspect. No add past it.
+const DELOAD_RIR=5;             // a deload set is nowhere near failure
+
+/* ---------- RIR across the accumulation phase ----------
+   [GUIDE] "keep reps stable from week to week while letting your RIR decline
+   from a 3 or 4 RIR start until it gets down to 0" — or to 1 on lifts where
+   the bar can come down on the lifter.
+   [PROG] over four weeks: 4 RIR, then "3 RIR, 2 RIR, and finally 1 RIR in the
+   last week before deloading"; in a longer block "you can milk out 3 and 2
+   RIRs for a couple of weeks each", and "not to hang out at 4 RIR too long".
+   So the schedule is whole numbers, one step down per week, and any spare
+   weeks are spent at 2 first, then 3, then 1 — never by repeating the final
+   week, which is the one at or next to failure.                              */
+function rirSchedule(weeks,start,end){
+  weeks=Math.max(1,Math.round(weeks)||1); start=Math.round(start); end=Math.round(end);
+  if(start<end)start=end;
+  if(weeks===1)return[end];
+  const levels=[];for(let r=start;r>=end;r--)levels.push(r);
+  if(weeks<=levels.length){                       // fewer weeks than steps: keep both ends
+    const out=[];for(let w=0;w<weeks;w++)out.push(Math.round(start-(start-end)*w/(weeks-1)));
+    return out;
+  }
+  const cnt={};levels.forEach(r=>cnt[r]=1);
+  let pool=[2,3,1].filter(r=>r<=start&&r>end);
+  if(!pool.length)pool=levels.filter(r=>r!==end);
+  if(!pool.length)pool=[end];
+  for(let extra=weeks-levels.length,i=0;extra>0;extra--,i++)cnt[pool[i%pool.length]]++;
+  const out=[];levels.forEach(r=>{for(let j=0;j<cnt[r];j++)out.push(r)});
+  return out;
 }
 const isDeload=(m,w)=>w>m.weeks;
 const totalWeeks=m=>m.weeks+1;
-
-// set ramp: start sets, +1 every 2nd week, deload = half
-function ramp(start,weeks){
-  const a=[];for(let w=1;w<=weeks;w++)a.push(start+Math.floor((w-1)/2));
-  a.push(Math.max(1,Math.round(start/2)));return a;
+/* Deload week = weeks+1. The schedule is stored on the plan so that ending a
+   block early does not rewrite the targets of weeks already trained. */
+function rirFor(m,w){
+  if(w>m.weeks)return DELOAD_RIR;
+  const s=(m.rirs&&m.rirs.length>=m.weeks)?m.rirs:rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  return s[clamp(w,1,s.length)-1];
 }
-function plannedSets(m,d,s,w){const sl=m.days[d].slots[s];return sl.ws[clamp(w,1,sl.ws.length)-1]}
-function setPlanned(m,d,s,w,n){const sl=m.days[d].slots[s];sl.ws[clamp(w,1,sl.ws.length)-1]=clamp(n,0,12);save()}
-
-// RP feedback → set change for next week
-// soreness 0 none / 1 healed early / 2 healed on time / 3 still sore
-// workload 0 easy / 1 good / 2 pushed limits / 3 too much
-function setDelta(sore,work){
-  if(sore===3||work===3)return -1;
-  if(sore===2&&work>=2)return 0;
-  if(sore===0&&work<=1)return 2;
-  if(sore<=1&&work<=1)return 1;
-  if(work===2)return 0;
-  return 1;
+/* The week's RIR for one movement: never below that movement's own floor. */
+function targetRIR(m,w,exId){
+  const ex=exById(exId), base=m?rirFor(m,w):2;
+  return Math.max(base,(ex&&ex.rirMin)||0);
 }
+
+/* ---------- the plan ----------
+   A slot carries one set count per accumulation week (ws) and its deload count
+   (dl). RP adds sets only when recovery warrants it, so a new plan is flat:
+   week 1's count carried forward, and feedback moves it from there. The old
+   built-in "+1 set every second week" guess is gone.                         */
+function newMeso(o){
+  const weeks=clamp(Math.round(o.weeks)||MESO_MIN,1,12);
+  const sR=o.startRIR==null?3:o.startRIR, eR=o.endRIR==null?0:o.endRIR;
+  return{id:uid(),name:o.name,weeks,start:o.start||today(),goal:o.goal||ST.profile.goal,
+    startRIR:sR,endRIR:eR,rirs:rirSchedule(weeks,sR,eR),active:true,
+    kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
+    days:o.days.filter(d=>d.slots.length).map(d=>({name:d.name,slots:d.slots.map(s=>{
+      const rr=repRange(exById(s.exId)), n=clamp(Math.round(s.sets)||3,1,SLOT_MAX);
+      return{exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
+        rest:s.rest||ST.settings.rest,ws:Array(weeks).fill(n),dl:Math.max(1,Math.round(n/2))};
+    })}))};
+}
+function activateMeso(m){ST.mesos.forEach(x=>x.active=false);m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);return save()}
+
+/* Plans made before the deload count had its own field keep it at the end of ws. */
+function plannedSets(m,d,s,w){
+  const sl=m.days[d].slots[s];
+  if(w>m.weeks)return sl.dl!==undefined?sl.dl:sl.ws[sl.ws.length-1];
+  return sl.ws[clamp(w,1,Math.min(m.weeks,sl.ws.length))-1];
+}
+function setPlanned(m,d,s,w,n){
+  const sl=m.days[d].slots[s]; n=clamp(n,0,SLOT_MAX);
+  if(w>m.weeks){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
+  else sl.ws[clamp(w,1,Math.min(m.weeks,sl.ws.length))-1]=n;
+  return save();
+}
+/* A hand edit carries forward the same way feedback does. */
+function setPlannedFrom(m,d,s,w,n){
+  const sl=m.days[d].slots[s]; n=clamp(n,0,SLOT_MAX);
+  if(w>m.weeks)return setPlanned(m,d,s,w,n);
+  for(let i=w;i<=m.weeks&&i<=sl.ws.length;i++)sl.ws[i-1]=n;
+  return save();
+}
+/* Direct sets per muscle the plan holds for one week — RP's way of counting. */
+function plannedDirect(m,w){
+  const out={};
+  m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
+    const ex=exById(sl.exId);if(!ex)return;
+    const n=plannedSets(m,di,si,w);
+    ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
+  }));
+  return out;
+}
+const dayTotal=(m,d,w)=>m.days[d].slots.reduce((a,_,si)=>a+plannedSets(m,d,si,w),0);
+const muscleSlots=(m,d,k)=>m.days[d].slots.map((sl,si)=>({sl,si,ex:exById(sl.exId)})).filter(o=>o.ex&&o.ex.pri.indexOf(k)>=0);
+
+/* ---------- which week it is ----------
+   Progress, not the calendar. A week is over when every day in it has been
+   trained or the lifter has moved past it; RP's own app advances the same
+   way. Counting days from a start date put anyone who missed a week into
+   loads and RIR they had not earned, and "two sessions in a row" for the MRV
+   rule means sessions, not dates.                                            */
+const dayDone=(m,w,i)=>ST.sessions.some(s=>s.mesoId===m.id&&s.week===w&&s.dayIdx===i);
+/* The latest week with a session in it. Training in a later week is itself the
+   decision to leave the earlier ones, so no flag has to have been stored —
+   which also makes plans written by older versions of the app read correctly. */
+const lastTrained=m=>ST.sessions.reduce((a,s)=>(s.mesoId===m.id&&s.week>a)?s.week:a,0);
+const weekDone=(m,w)=>!!(m.closed&&m.closed[w])||w<lastTrained(m)||m.days.every((d,i)=>dayDone(m,w,i));
+function mesoWeek(m){
+  for(let w=1;w<=totalWeeks(m);w++)if(!weekDone(m,w))return w;
+  return totalWeeks(m);
+}
+const mesoFinished=m=>weekDone(m,totalWeeks(m));
+function closeWeek(m,w){m.closed=m.closed||{};m.closed[w]=1;return save()}
+
+/* ---------- performance of a set ---------- */
 const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
-const topSet=en=>{let b=null,v=-1;(en.sets||[]).forEach(s=>{if(!s.done||!s.reps)return;const e=e1rm(s.w,s.reps,s.rir);if(e>v){v=e;b=Object.assign({},s,{e1rm:e})}});return b};
-const volOf=en=>sum((en.sets||[]).filter(s=>s.done).map(s=>(s.w||0)*(s.reps||0)));
+const topSet=en=>{let b=null,v=-1;((en&&en.sets)||[]).forEach(s=>{if(!isWork(s))return;const e=e1rm(s.w,s.reps,setRIR(s));if(e>v){v=e;b=Object.assign({},s,{e1rm:e})}});return b};
+/* Tonnage of one exercise in one session. Kept for the exercise screen only:
+   within a single movement it tracks work capacity; across movements, or as a
+   measure of stimulus, it means little (see stimulus.js). */
+const volOf=en=>sum(workSets(en).map(s=>(s.w||0)*(s.reps||0)));
 
+/* The last real performance of a movement. A deload week and a recovery
+   session are deliberately easy, so neither is something to progress from. */
 function lastPerf(exId,beforeId){
-  const ss=ST.sessions.filter(s=>s.id!==beforeId&&s.entries.some(e=>e.exId===exId))
-    .sort((a,b)=>a.date<b.date?1:-1);
+  const ss=ST.sessions.filter(s=>{
+    if(s.id===beforeId)return false;
+    const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+    if(mm&&isDeload(mm,s.week))return false;
+    return s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length);
+  }).sort((a,b)=>a.date<b.date?1:(a.date>b.date?-1:(b.started||0)-(a.started||0)));
   if(!ss.length)return null;
-  const s=ss[0],en=s.entries.find(e=>e.exId===exId);
+  const s=ss[0],en=s.entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length);
   return{date:s.date,week:s.week,entry:en,top:topSet(en)};
 }
+function firstWeekTop(m,exId){
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&s.week<=m.weeks&&
+      s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length))
+    .sort((a,b)=>(a.week-b.week)||(a.date<b.date?-1:1));
+  return ss.length?topSet(ss[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length)):null;
+}
 
-function suggestLoad(exId,m,w,beforeId){
-  const p=lastPerf(exId,beforeId);
-  if(!p||!p.top)return null;
-  const t=m?rirFor(m,w):2, b=p.top;
-  if(m&&isDeload(m,w))return{w:r25(b.w*0.68),why:'Делоад: ~68% від робочої, RIR 4–5'};
-  const d=(b.rir||0)-t;
-  if(d>=2)return{w:r25(b.w*1.05),why:'Минулого разу залишив '+b.rir+' RIR — на 2+ вище цілі, +5%'};
-  if(d>=1)return{w:r25(b.w*1.025),why:'Залишив '+b.rir+' RIR — вище цілі, +2.5%'};
-  if(d<=-1)return{w:b.w,why:'Було важче за ціль (RIR '+b.rir+') — тримай вагу, додай повтор'};
-  return{w:b.w,why:'У цілі — та сама вага, +1 повтор'};
+/* ---------- load and rep target for the next session ----------
+   [GUIDE] "The way you keep the reps stable as RIR falls is by adding weight";
+   "If you can't realistically add weight, you can add reps"; leave the rep
+   range and weight is added to get back into it; and jumps stay conservative,
+   "Since getting to failure too soon is MUCH WORSE than getting there a bit
+   slower". [APP] the weight rises "by a few percentage points each week", and
+   where the next plate is too big a jump a rep is added to each set instead.
+
+   Worked from the last top set (load, reps, RIR). reps + RIR is how many reps
+   that load allowed; Epley's 1RM = w(1 + reps/30) then gives the load that
+   allows last week's reps plus this week's reserve:
+
+       next = last x (30 + reps + RIR) / (30 + reps + targetRIR)
+
+   capped at +5 % and -10 %, then rounded to what can be loaded (2.5 kg, or
+   1 kg under 20 kg). If rounding lands on the same load, reps move instead.  */
+const roundLoad=w=>w<20?Math.round(w):r25(w);
+const stepUp=w=>w<20?w+1:w+2.5;
+const LOADWHY={
+  up:'Запас був більший за ціль тижня — додай вагу, повтори ті самі',
+  down:'Минулого разу запас був менший за ціль — трохи менше ваги, щоб його повернути',
+  reps:'Крок ваги завеликий — та сама вага, більше повторів',
+  top:'Верх діапазону повторів — додай вагу',
+  hold:'Минулого разу було важче за ціль — та сама вага і повтори',
+  norir:'Запас минулого разу не записаний — та сама вага, на повтор більше',
+  bw:'Без обтяження — додавай повтори',
+  rec:'Відновлювальна сесія: половина сетів, повторів і ваги',
+  dl1:'Розвантаження: вага першого тижня, половина повторів',
+  dl2:'Розвантаження, друга половина тижня: половина ваги першого тижня, половина повторів'
+};
+function suggestLoad(exId,m,w,o){
+  o=o||{};
+  const p=lastPerf(exId,o.beforeId); if(!p||!p.top)return null;
+  const b=p.top, lo=o.lo||5, hi=Math.max(lo,o.hi||30);
+  const R=(nw,reps,rir,k)=>({w:nw,reps,rir,k,why:LOADWHY[k]});
+
+  /* [GUIDE] recovery session: half the planned sets, half the reps, half the load. */
+  if(o.rec)return R(roundLoad(b.w/2),Math.max(1,Math.round(b.reps/2)),null,'rec');
+
+  /* [GUIDE] deload: week 1's load for the first half of the week and half of
+     that load for the second half, at roughly half of week 1's reps. When the
+     movement has no week-1 record in this block, 90 % of the last top set
+     stands in for it. Sets: half of week 1's, which is what RP's own worked
+     example does (12 sets in week 1, 6 in the deload). */
+  if(m&&isDeload(m,w)){
+    const f=firstWeekTop(m,exId), base=f?f.w:b.w*0.9;
+    const reps=Math.max(1,Math.round((f?f.reps:b.reps)/2));
+    const late=(o.dayIdx||0)>=Math.ceil(m.days.length/2);
+    return R(roundLoad(late?base/2:base),reps,null,late?'dl2':'dl1');
+  }
+
+  const t=Math.max(m?targetRIR(m,w,exId):2,o.minRIR||0), rir=setRIR(b);
+  if(!(b.w>0)){
+    const reps=rir==null?b.reps+1:Math.round(b.reps+rir-t);
+    return R(b.w,clamp(reps,1,hi),t,'bw');
+  }
+  if(rir==null){                                   // distance from failure unknown: nothing to compute from
+    if(b.reps>=hi)return R(stepUp(b.w),clamp(b.reps-2,lo,hi),t,'top');
+    return R(b.w,clamp(b.reps+1,lo,hi),t,'norir');
+  }
+  const cap=b.reps+rir;                            // reps to failure at the last load
+  let reps=clamp(b.reps,lo,hi);
+  const raw=clamp(b.w*(30+cap)/(30+reps+t),b.w*0.9,b.w*1.05);
+  let nw=roundLoad(raw);
+  if(nw>b.w)return R(nw,reps,t,'up');
+  if(nw<b.w)return R(nw,reps,t,'down');
+  const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
+  if(want>hi){nw=stepUp(b.w);return R(nw,clamp(Math.round((30+cap)*b.w/nw-30-t),lo,hi),t,'top')}
+  if(want>b.reps)return R(nw,clamp(want,lo,hi),t,'reps');
+  return R(nw,reps,t,'hold');
+}
+
+/* ---------- performance, read from the log ----------
+   [SPA] scores performance per muscle group; the app asked the lifter nothing
+   about it and ignored it. It is measured here instead.
+
+   Each working set is compared with the same set of the same movement on the
+   same day of the previous accumulation week. RP's four levels:
+     0  hit the target with 2 or more reps to spare beyond the planned reserve
+     1  hit the target as planned
+     2  hit the target only by going past the target RIR
+     3  could not match last week's reps at any RIR
+
+   `repsAt` carries last week's reps to this week's load (Epley, inverted), so
+   a heavier bar is not mistaken for a worse day: 100 x 10 predicts 9.0 reps at
+   102.5. `margin` is how many reps the lifter had in hand over matching that,
+   counting the reserve they reported:
+
+       margin = reps + RIR - repsAt(last, load now)
+
+       margin <= -1          3   a full rep short even at failure
+       margin <  target      2   matched it, but only inside the planned reserve
+       margin <  target + 2  1   as planned
+       otherwise             0
+
+   A set with no RIR logged is given the week's target RIR, i.e. the lifter is
+   assumed to have followed the plan. That makes a missing RIR count as a drop
+   only when the reps fell by more than the whole planned reserve.            */
+const repsAt=(wPrev,rPrev,wNow)=>(wPrev>0&&wNow>0)?(30+rPrev)*wPrev/wNow-30:rPrev;
+function perfOfSet(prev,cur,t){
+  const rir=setRIR(cur), margin=cur.reps+(rir==null?t:rir)-repsAt(prev.w,prev.reps,cur.w);
+  if(margin<=-1)return 3;
+  if(margin<t)return 2;
+  if(margin<t+2)return 1;
+  return 0;
+}
+function perfBaseline(m,sess,exId){
+  const c=ST.sessions.filter(s=>s.id!==sess.id&&s.mesoId===m.id&&s.week>=1&&s.week<sess.week&&
+    !isDeload(m,s.week)&&s.entries.some(e=>e.exId===exId&&!e.rec&&workSets(e).length));
+  if(!c.length)return null;
+  c.sort((a,b)=>(b.week-a.week)||((a.dayIdx===sess.dayIdx?0:1)-(b.dayIdx===sess.dayIdx?0:1))||(a.date<b.date?1:-1));
+  return{sess:c[0],entry:c[0].entries.find(e=>e.exId===exId&&!e.rec&&workSets(e).length)};
+}
+function perfOfEntry(m,sess,en){
+  const base=perfBaseline(m,sess,en.exId); if(!base)return null;
+  const a=workSets(base.entry), b=workSets(en), n=Math.min(a.length,b.length); if(!n)return null;
+  const t=targetRIR(m,sess.week,en.exId), scores=[];
+  for(let i=0;i<n;i++)scores.push(perfOfSet(a[i],b[i],t));
+  return{scores,week:base.sess.week};
+}
+/* One score per muscle: 3 when at least half of its comparable sets fell
+   short, otherwise the mean of the rest. null when there is nothing to compare
+   with — week 1, or a movement new to the plan. */
+function perfByMuscle(m,sess){
+  const acc={};
+  sess.entries.forEach(en=>{
+    if(en.rec)return;
+    const ex=exById(en.exId), p=ex&&perfOfEntry(m,sess,en); if(!p)return;
+    ex.pri.forEach(k=>{acc[k]=(acc[k]||[]).concat(p.scores)});
+  });
+  const out={};
+  Object.keys(acc).forEach(k=>{
+    const s=acc[k], drops=s.filter(x=>x===3).length;
+    out[k]={n:s.length,drops,score:drops*2>=s.length?3:Math.round(avg(s.map(x=>Math.min(x,2))))};
+  });
+  return out;
+}
+
+/* ---------- set progression, per muscle group ----------
+   [SPA] decides sets from two readings per muscle, soreness and performance:
+
+                     perf 0        perf 1        perf 2     perf 3
+     soreness 0      add 1-3       add 0-2       no add     recovery
+     soreness 1      add 1-2       add 0-1       no add     recovery
+     soreness 2      no add        no add        no add     recovery
+     soreness 3      no add        no add        no add     recovery
+
+     soreness  0 never sore · 1 healed well before this session ·
+               2 healed just in time · 3 still sore now
+   The table gives ranges. RP settles them with the pump ([APP]: low pump,
+   barely sore, easy -> more sets; good pump, healing on time -> no change;
+   maximal pump, not healing -> fewer), so pump picks the point in the range:
+   low takes the top, good the middle, maximal the bottom. The top is held at
+   +2 a session, because +3 on every training day of a muscle outruns the
+   2-4 sets a week RP's own examples add.
+   Still sore AND struggling to hit the reps are two failing signals at once;
+   that is the one case that takes a set away.
+
+   sore/pump are asked. perf is measured (above). Without a soreness answer
+   nothing is added: no reading, no change.                                   */
+const ADD={'00':[2,2,1],'01':[2,1,0],'10':[2,1,1],'11':[1,1,0]};   // [soreness][perf] -> by pump 0,1,2
+function setChange(sore,perf,pump){
+  if(perf===3)return{d:0,why:'drop'};
+  if(sore===3)return perf===2?{d:-1,why:'sorehard'}:{d:0,why:'sore'};
+  if(perf===2)return{d:0,why:'hard'};
+  if(sore===2)return{d:0,why:'intime'};
+  if(sore==null||pump==null)return{d:0,why:'nodata'};
+  const d=ADD[''+sore+(perf===0?0:1)][clamp(pump,0,2)];
+  return{d,why:d?'add':'enough'};
+}
+
+/* Move a muscle's sets on one training day, from one week to the end of
+   accumulation. A set goes to the movement carrying the fewest (the one that
+   loads the muscle at length wins a tie) and comes off the one carrying the
+   most. Returns what was actually applied: the ceilings can refuse an add. */
+function capFor(m,k){
+  const L=lm(k), st=m.mus&&m.mus[k];
+  return Math.min(L?L.mrv:99,st&&st.mrv?st.mrv-1:99);
+}
+function changeMuscleSets(m,d,k,fromWeek,delta){
+  const slots=muscleSlots(m,d,k); if(!slots.length||fromWeek>m.weeks)return 0;
+  let done=0;
+  for(let i=0;i<Math.abs(delta);i++){
+    const cur=slots.map(o=>plannedSets(m,d,o.si,fromWeek));
+    let pick=-1;
+    if(delta>0){
+      if(sum(cur)>=MUSCLE_DAY_MAX||dayTotal(m,d,fromWeek)>=DAY_MAX)break;
+      if((plannedDirect(m,fromWeek)[k]||0)>=capFor(m,k))break;
+      cur.forEach((n,j)=>{
+        if(n>=SLOT_MAX)return;
+        if(pick<0||n<cur[pick]||(n===cur[pick]&&(slots[j].ex.len||0)>(slots[pick].ex.len||0)))pick=j;
+      });
+    } else cur.forEach((n,j)=>{if(n>1&&(pick<0||n>cur[pick]))pick=j});
+    if(pick<0)break;
+    const sl=slots[pick].sl, n=cur[pick]+(delta>0?1:-1);
+    for(let w=fromWeek;w<=m.weeks&&w<=sl.ws.length;w++)sl.ws[w-1]=n;
+    done+=delta>0?1:-1;
+  }
+  return done;
+}
+function nextMuscleDay(m,k,w,d){
+  for(let ww=w;ww<=m.weeks;ww++)for(let dd=(ww===w?d+1:0);dd<m.days.length;dd++)
+    if(muscleSlots(m,dd,k).length)return{week:ww,day:dd};
+  return null;
+}
+
+/* ---------- local MRV ----------
+   [GUIDE] "Once you cannot tie previous reps in at least two consecutive
+   sessions" for a muscle group, it has likely reached its local MRV. The next
+   session for that muscle is a recovery session — half the sets, reps and
+   load — and the one after resumes at a set count halfway between the
+   starting sets and the sets at which it broke, at about 2 RIR.
+   A single miss is not acted on: RP's advice when sleep or stress may be the
+   cause is to repeat the volume and see. So one miss holds the sets and is
+   shown as a warning; the second in a row is the MRV.
+
+   The volume that broke performance is one set past what was recoverable, so
+   the lifter's own MRV is recorded as that week's direct sets minus one, and
+   never below the table's MEV: an MRV under the MEV says recovery is being
+   lost somewhere outside the gym, which is not a number to plan around. It is
+   kept with the goal it was found under — a cut lowers MRV, and a ceiling
+   found in a deficit should not govern a gaining block.                      */
+const mrvEstimate=(k,vol)=>Math.max(vol-1,(MUS[k]&&MUS[k].mev)||1);
+function noteMRV(m,k,vol){
+  if(!MUS[k])return;
+  ST.profile.lm=ST.profile.lm||{};
+  ST.profile.lm[k]={mrv:mrvEstimate(k,vol),date:today(),meso:m.name,goal:ST.profile.goal};
+}
+function resumeAfterRecovery(m,k,at,mrvWeek){
+  m.days.forEach((day,dd)=>muscleSlots(m,dd,k).forEach(o=>{
+    const sl=o.sl, mid=Math.max(1,Math.round((sl.ws[0]+sl.ws[clamp(mrvWeek,1,sl.ws.length)-1])/2));
+    for(let w=at.week;w<=m.weeks&&w<=sl.ws.length;w++)if(w>at.week||dd>=at.day)sl.ws[w-1]=mid;
+  }));
+}
+
+/* Read one finished session and move next week's sets. Returns one row per
+   muscle trained directly, saying what was read and what was done, so the UI
+   can show its reasoning instead of changing numbers in silence.
+     why: add · enough · intime · sore · sorehard · hard · nodata · first ·
+          drop (first miss) · mrv (second miss) · recovered · deload · cap · last */
+function applyFeedback(m,sess){
+  const out=[]; if(!m||!(sess.week>=1))return out;
+  m.mus=m.mus||{};
+  const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
+  const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess);
+  const ks=[], rec={};
+  sess.entries.forEach(en=>{
+    const ex=exById(en.exId); if(!ex||!workSets(en).length)return;
+    ex.pri.forEach(k=>{if(MUS[k]&&ks.indexOf(k)<0)ks.push(k);if(en.rec)rec[k]=1});
+  });
+  ks.forEach(k=>{
+    const st=m.mus[k]=m.mus[k]||{strikes:0}, f=fb[k]||{};
+    const row={k,sore:f.sore==null?null:f.sore,pump:f.pump==null?null:f.pump,
+      perf:perf[k]?perf[k].score:null,d:0,why:'nodata'};
+    out.push(row);
+    if(dl){row.why='deload';return}
+    /* First time this muscle is trained in the plan: there is no earlier
+       session to have been sore from and none to compare reps with. */
+    const before=ST.sessions.some(s=>s.id!==sess.id&&s.mesoId===m.id&&s.week>=1&&
+      s.entries.some(e=>{const x=exById(e.exId);return x&&x.pri.indexOf(k)>=0&&workSets(e).length}));
+    if(!before){row.why='first';return}
+    if(st.resume&&st.resume.week===w&&st.resume.day===d)st.resume=null;
+    if(rec[k]){
+      st.rec='done';st.strikes=0;row.why='recovered';
+      const nx=nextMuscleDay(m,k,w,d);
+      if(nx){st.resume=nx;resumeAfterRecovery(m,k,nx,st.mrvWeek||w)}
+      return;
+    }
+    if(row.perf===3){
+      st.strikes=(st.strikes||0)+1;
+      if(st.strikes>=2){
+        const vol=plannedDirect(m,w)[k]||0;
+        st.mrv=vol;st.mrvWeek=w;st.rec='due';st.strikes=0;
+        noteMRV(m,k,vol);row.why='mrv';row.at=vol;row.mrv=mrvEstimate(k,vol);
+      } else row.why='drop';
+      return;
+    }
+    if(row.perf!=null)st.strikes=0;
+    /* The last accumulation week has no next week to plan: the deload follows
+       whatever the answers are, so none are asked for and none are used. */
+    if(w>=m.weeks){row.why='last';return}
+    const c=setChange(row.sore,row.perf,row.pump);
+    row.why=c.why;
+    if(!c.d)return;
+    row.d=changeMuscleSets(m,d,k,w+1,c.d);
+    if(c.d>0&&!row.d)row.why='cap';
+  });
+  return out;
+}
+
+/* Store a finished session. Everything the UI needs back is returned. */
+function commitSession(d){
+  const m=ST.mesos.find(x=>x.id===d.mesoId);
+  d.entries.forEach(en=>{en.sets=en.sets.filter(s=>s.done)});
+  d.entries=d.entries.filter(en=>en.sets.length);
+  d.durationMin=Math.round((Date.now()-d.started)/60000);
+  ST.sessions.unshift(d);
+  const report=m?applyFeedback(m,d):[];
+  ST.draft=null;
+  return{report,saved:save(),meso:m||null};
+}
+
+/* ---------- when accumulation ends ----------
+   [GUIDE] the accumulation phase runs until systemic MRV: once most muscles
+   are hitting their local MRVs, accumulation ends and the deload begins.
+   So the trigger is counted per muscle, not guessed for the whole body: once
+   at least half of the muscles the plan trains directly (and no fewer than
+   two) have reached their local MRV, the block should stop climbing. The
+   engine reports it; the lifter confirms it.                                 */
+function mesoSignals(m){
+  const w=mesoWeek(m), st=m.mus||{};
+  const trained=Object.keys(plannedDirect(m,Math.min(w,m.weeks))).filter(k=>MUS[k]);
+  const live=!isDeload(m,w)&&!mesoFinished(m);
+  const atMRV=trained.filter(k=>st[k]&&st[k].mrv);
+  const watch=live?trained.filter(k=>st[k]&&st[k].strikes===1&&!st[k].mrv):[];
+  const rec=live?trained.filter(k=>st[k]&&st[k].rec==='due'):[];
+  return{week:w,live,trained,atMRV,watch,rec,endNow:live&&atMRV.length>=2&&atMRV.length*2>=trained.length};
+}
+/* Cut the remaining accumulation weeks; the deload becomes the next week. */
+function endAccumulation(m){
+  const w=mesoWeek(m); if(isDeload(m,w))return false;
+  const last=ST.sessions.some(s=>s.mesoId===m.id&&s.week===w)?w:w-1;
+  if(last<1)return false;
+  if(!m.rirs)m.rirs=rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  m.days.forEach(d=>d.slots.forEach(sl=>{if(sl.dl===undefined)sl.dl=sl.ws[sl.ws.length-1]}));
+  m.ended={planned:m.weeks,at:last,date:today()};
+  m.closed=m.closed||{};for(let i=1;i<=last;i++)m.closed[i]=1;
+  m.weeks=last;
+  return save();
+}
+
+/* ---------- how long the block should be ----------
+   The length is not a number to pick blind. [PROG] start at "a volume you can
+   grow from but isn't very hard (MEV)" and "add sets over the weeks until your
+   performance drops (MRV)". How long that takes follows from where the plan
+   starts and how fast it climbs.
+
+   For each muscle trained directly: week-1 sets, and a ramp of one set per
+   training day per week (what the progression above adds when recovery is
+   plainly good). `zone` is the week its sets reach RP's MRV range, `mrv` the
+   week they reach the top of it. Accumulation should stop about when half the
+   muscles are in their MRV range, so the suggested length is the median
+   `zone`, kept inside the 4-6 weeks RP runs — shorter leaves no room for the
+   RIR ramp, and past six it is systemic fatigue, not local volume, that ends
+   the block. This is a forecast under a stated assumption, not a measurement;
+   during the block, measured performance overrides it (mesoSignals).         */
+function rampForecast(days){
+  const start={}, rate={};
+  days.forEach(d=>{
+    const seen={};
+    d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
+      ex.pri.forEach(k=>{start[k]=(start[k]||0)+(s.sets||0);seen[k]=1})});
+    Object.keys(seen).forEach(k=>rate[k]=(rate[k]||0)+1);
+  });
+  const rows=Object.keys(start).filter(k=>MUS[k]&&start[k]>0).map(k=>{
+    const L=lm(k), wk=to=>start[k]>=to?1:1+Math.ceil((to-start[k])/rate[k]);
+    return{k,start:start[k],rate:rate[k],zone:wk(L.mav),mrv:wk(L.mrv),st:volStatus(k,start[k])};
+  });
+  const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
+  const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
+  return{weeks:clamp(raw,MESO_MIN,MESO_MAX),raw,rows};
+}
+/* The same forecast for a running plan, from the sets it holds now and the
+   pace it has actually climbed at. */
+function mesoForecast(m){
+  const w=Math.min(mesoWeek(m),m.weeks), first=plannedDirect(m,1), now=plannedDirect(m,w);
+  const days={};m.days.forEach(d=>{const seen={};d.slots.forEach(sl=>{const ex=exById(sl.exId);if(ex)ex.pri.forEach(k=>seen[k]=1)});
+    Object.keys(seen).forEach(k=>days[k]=(days[k]||0)+1)});
+  return Object.keys(now).filter(k=>MUS[k]&&now[k]>0).map(k=>{
+    const L=lm(k), seen=w>1?(now[k]-(first[k]||0))/(w-1):0, rate=seen>0?seen:days[k];
+    const st=m.mus&&m.mus[k];
+    return{k,start:first[k]||0,now:now[k],rate:Math.round(rate*10)/10,measured:seen>0,
+      zone:now[k]>=L.mav?w:w+Math.ceil((L.mav-now[k])/rate),st:volStatus(k,now[k]),
+      mrv:st&&st.mrv?mrvEstimate(k,st.mrv):null,strikes:st?st.strikes||0:0};
+  });
+}
+
+/* The same days again as a fresh block: back to week-1 sets, as RP restarts
+   near MEV after a deload. */
+function repeatMeso(m){
+  const days=m.days.map(d=>({name:d.name,slots:d.slots.map(sl=>({exId:sl.exId,sets:sl.ws[0],
+    repLow:sl.repLow,repHigh:sl.repHigh,note:sl.note,rest:sl.rest}))}));
+  const mt=/^(.*) · (\d+)$/.exec(m.name);
+  const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
+  return newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
+    kind:m.kind,tpl:m.tpl,focus:m.focus});
 }

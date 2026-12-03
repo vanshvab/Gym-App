@@ -10,12 +10,16 @@ let EXMETRIC='e1rm';
 function viewEx(p){
   const ex=exById(p.id); if(!ex)return'<p>Вправу не знайдено</p>';
   const t=exTrend(p.id,20), P=prs(p.id);
-  const metrics={e1rm:['Орієнтовний 1ПМ',x=>x.e1rm],w:['Найбільша вага',x=>x.w],vol:['Обʼєм за сесію',x=>x.vol]};
+  /* Tonnage stays here and only here: within one movement it follows work
+     capacity from session to session. Stimulating reps sit beside it. */
+  const metrics={e1rm:['Орієнтовний 1ПМ',x=>x.e1rm],w:['Найбільша вага',x=>x.w],stim:['Стимулюючі повтори',x=>x.stim],vol:['Обʼєм за сесію',x=>x.vol]};
   const pts=t.filter(x=>metrics[EXMETRIC][1](x)>0).map(x=>({l:fmtD(x.date),v:Math.round(metrics[EXMETRIC][1](x))}));
 
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
   h+='<h2 style="font-size:24px;margin:12px 0 4px">'+esc(ex.name)+'</h2>';
   h+='<p class="tiny muted">Цільові: '+ex.pri.map(mn).join(', ')+(ex.sec.length?' · Допоміжні: '+ex.sec.map(mn).join(', '):'')+'</p>';
+  if(ex.len===2)h+='<p class="tiny muted" style="margin-top:6px">Навантажує мʼяз у розтягнутому положенні — у дослідженні це дало більше росту, ніж та сама вправа в короткому.</p>';
+  else if(ex.len===1)h+='<p class="tiny muted" style="margin-top:6px">Найважча точка руху — там, де мʼяз розтягнутий. Перевага за геометрією; прямого порівняння в дослідженнях немає.</p>';
 
   h+='<div class="card" style="margin-top:14px"><div class="row wrap tiny" style="margin-bottom:8px">'+
      Object.keys(metrics).map(k=>'<button class="pill '+(EXMETRIC===k?'acc':'')+'" onclick="EXMETRIC=\''+k+'\';render()">'+metrics[k][0]+'</button>').join('')+'</div>'+
@@ -41,7 +45,7 @@ function viewEx(p){
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+fmtD(s.date)+'</b>'+
       '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
       '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+x.w+'×'+x.reps+(x.fail?' <span style="color:var(--bad)">ДО ВІДМ.</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+x.rir+'</span>':''))
+        (x.warm?'<span class="dim">W </span>':'')+x.w+'×'+x.reps+(x.fail?' <span style="color:var(--bad)">ДО ВІДМ.</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
       ).join(' · ')+'</div></div>';
   });
   return h;
@@ -86,7 +90,7 @@ function saveNewEx(){
   const n=$('#nx_name').value.trim(); if(!n){toast('Введи назву');return}
   const sec=$('#nx_sec').value;
   ST.customEx.push({id:'u_'+uid(),name:n,pri:[$('#nx_pri').value],sec:sec?[sec]:[],
-    eq:$('#nx_eq').value,t:'isolation',custom:true});
+    eq:$('#nx_eq').value,t:'isolation',custom:true,len:0});
   save();closeSheet();toast('Вправу створено');render();
 }
 function delEx(id){

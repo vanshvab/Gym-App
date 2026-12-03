@@ -9,11 +9,15 @@
 function render(){
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const m=ST.mesos.find(x=>x.active);
+  const ob=onboardStep();                       // null once the first run is over
   let title='OVERHUMAN',sub='—';
-  if(m){const w=m.viewWeek||mesoWeek(m);sub=m.name+' · '+(isDeload(m,w)?'ДЕЛОАД':'Тиждень '+w+'/'+m.weeks)+' · RIR '+rirFor(m,w)}
-  else sub='Мезоцикл не створено';
+  /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
+  if(ob)sub='Крок '+(OBSTEPS.indexOf(ob)+1)+' із '+OBSTEPS.length;
+  else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
+    isDeload(m,w)?'Розвантаження':'Тиждень '+w+'/'+m.weeks+' · RIR '+rirLabel(m,w))}
+  else sub='Програму не обрано';
   if(cur&&cur.screen==='log'){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
-  $('#barTitle').textContent=title;$('#barSub').textContent=tr(sub);
+  $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
 
   let html='';
   if(cur){
@@ -21,8 +25,13 @@ function render(){
     else if(cur.screen==='ex')html=viewEx(cur.params);
     else if(cur.screen==='exList')html=viewExList();
     else if(cur.screen==='acts')html=viewActs();
+    else if(cur.screen==='how')html=viewHow();
+    else if(cur.screen==='lib')html=viewLib();
+    else if(cur.screen==='prog')html=viewProgram(cur.params);
     else if(cur.screen==='mesoNew')html=viewMesoNew();
     else if(cur.screen==='mesoEdit')html=viewMesoEdit(cur.params);
+  } else if(ob){
+    html=viewOnboard(ob);
   } else {
     if(TAB==='train')html=viewTrain();
     else if(TAB==='food')html=viewFood();
@@ -32,6 +41,8 @@ function render(){
   }
   V().innerHTML=tr(html);
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+  /* The first run is one question at a time: no tabs to wander off into. */
+  $('#tabbar').style.display=ob?'none':'';
   renderTabs();
 }
 function applyTheme(){
@@ -39,13 +50,10 @@ function applyTheme(){
   if(t)document.documentElement.setAttribute('data-theme',t);
   else document.documentElement.removeAttribute('data-theme');
 }
-$('#themeBtn').onclick=function(){
-  const o=['','dark','light'],i=o.indexOf(ST.settings.theme||'');
-  ST.settings.theme=o[(i+1)%3];save();applyTheme();
-};
 window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
 
 load();applyTheme();
+ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 document.documentElement.lang=LANGUAGE();
 if(CL().token)cloudPush();
 if(ST.draft)NAV=[{screen:'log'}];

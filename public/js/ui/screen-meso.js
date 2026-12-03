@@ -1,26 +1,41 @@
-/* OVERHUMAN — screen: mesocycle builder
-   
+/* OVERHUMAN — screen: plan builder
+   One builder, two faces: a plain "own plan" and the RP mesocycle with its
+   knobs showing. Both produce the same plan object for the same engine.
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
 /* ============================================================
-   SCREEN: mesocycle builder
+   SCREEN: plan builder
    ============================================================ */
 let MB=null;
+const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:textfield';   // room for two digits
+function newBuilder(mode,from){
+  MB={mode:mode||'custom',name:from?from.name:'',weeks:null,startRIR:3,endRIR:0,
+    kind:from?from.kind:(mode==='rp'?'rp':'custom'),tpl:from?from.tpl:null,focus:from?from.focus:null,
+    days:from?from.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
+}
+function openBuilder(mode,from){newBuilder(mode,from);go('mesoNew')}
+function mbWeeks(){return MB.weeks||rampForecast(MB.days).weeks}
 function viewMesoNew(){
-  if(!MB)MB={name:'',weeks:4,start:today(),goal:ST.profile.goal||'bulk',startRIR:3,endRIR:0,
-    days:[{name:'Upper Heavy',slots:[]}]};
+  if(!MB)newBuilder('custom');
+  const rp=MB.mode==='rp', fc=rampForecast(MB.days), has=MB.days.some(d=>d.slots.length);
   let h='<button class="btn sm ghost" onclick="MB=null;back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">Новий мезоцикл</h2>';
+    '<h2 style="font-size:22px;margin:12px 0">'+(rp?'Новий мезоцикл':'Свій план')+'</h2>';
+  if(rp)h+='<p class="muted sm" style="margin:0 0 12px">Мезоцикл — блок із кількох тижнів, де навантаження росте, і тижня розвантаження в кінці. '+
+    'Старт близько до мінімального обʼєму, далі сети додаються, поки тіло встигає відновлюватись.</p>';
+  else h+='<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Скільки сетів додавати з тижня в тиждень і коли розвантажитись, застосунок вирішує з твоїх відповідей після тренувань.</p>';
+
   h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="CUT MESO2" onchange="MB.name=this.value"></label>'+
-    '<div class="row" style="margin-top:10px">'+
-    '<label class="field grow"><span>Тижнів накопичення</span><input type="number" min="2" max="8" value="'+MB.weeks+'" onchange="MB.weeks=+this.value;render()"></label>'+
-    '<label class="field grow"><span>Старт</span><input type="date" value="'+MB.start+'" onchange="MB.start=this.value"></label></div>'+
-    '<div class="row" style="margin-top:10px">'+
-    '<label class="field grow"><span>RIR на 1-му тижні</span><input type="number" min="0" max="5" value="'+MB.startRIR+'" onchange="MB.startRIR=+this.value;render()"></label>'+
-    '<label class="field grow"><span>RIR на останньому</span><input type="number" min="0" max="4" value="'+MB.endRIR+'" onchange="MB.endRIR=+this.value;render()"></label></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">Після '+MB.weeks+' тижнів автоматично додається тиждень делоаду: половина сетів, ~68% ваги, RIR 4–5.</p></div>';
+    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="'+(rp?'CUT MESO2':'Мій план')+'" onchange="MB.name=this.value"></label>';
+  if(rp){
+    h+='<div class="row" style="margin-top:10px">'+
+      '<label class="field grow"><span>Тижнів накопичення</span><input type="number" min="3" max="8" value="'+mbWeeks()+'" onchange="MB.weeks=clamp(+this.value||0,3,8);render()"></label>'+
+      '<label class="field grow"><span>RIR на 1-му тижні</span><input type="number" min="1" max="4" value="'+MB.startRIR+'" onchange="MB.startRIR=clamp(+this.value||0,0,4);render()"></label>'+
+      '<label class="field grow"><span>RIR на останньому</span><input type="number" min="0" max="2" value="'+MB.endRIR+'" onchange="MB.endRIR=clamp(+this.value||0,0,3);render()"></label></div>'+
+      '<p class="tiny muted" style="margin:10px 0 0">RIR по тижнях: <b class="num">'+rirSchedule(mbWeeks(),MB.startRIR,MB.endRIR).join(' → ')+'</b>, далі розвантаження.'+
+      (MB.weeks&&has&&MB.weeks!==fc.weeks?' <button class="tiny" style="text-decoration:underline" onclick="MB.weeks=null;render()">Повернути розрахункову довжину</button>':'')+'</p>';
+  }
+  h+='</div>';
 
   h+='<div class="sectitle" style="margin-top:18px">Дні</div>';
   MB.days.forEach((d,di)=>{
@@ -28,72 +43,116 @@ function viewMesoNew(){
       '<input type="text" value="'+esc(d.name)+'" onchange="MB.days['+di+'].name=this.value" style="font-weight:600">'+
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
-      h+='<div class="lrow"><span class="grow sm">'+esc(exName(s.exId))+'</span>'+
-        '<input type="number" min="1" max="8" value="'+s.sets+'" style="width:56px;text-align:center" onchange="MB.days['+di+'].slots['+si+'].sets=+this.value">'+
-        '<span class="tiny dim">сетів</span>'+
+      const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId));
+      h+='<div class="lrow" style="flex-wrap:wrap"><span class="grow sm" style="flex-basis:100%">'+esc(exName(s.exId))+'</span>'+
+        '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" onchange="'+at+'.sets=clamp(+this.value||1,1,8);render()">'+
+        '<span class="tiny dim">сетів ×</span>'+
+        '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" onchange="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
+        '<span class="tiny dim">–</span>'+
+        '<input type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" style="'+NUMBOX+'" onchange="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
+        '<span class="tiny dim grow">повт.</span>'+
         '<button class="tiny" style="color:var(--bad)" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div>';
     });
-    h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){MB.days['+di+'].slots.push({exId:id,sets:3,repLow:8,repHigh:12});closeSheet();render()})">+ Вправа</button></div>';
+    h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
   });
   h+='<button class="btn block" onclick="MB.days.push({name:\'День \'+(MB.days.length+1),slots:[]});render()">+ День</button>';
 
-  // live volume preview against landmarks
-  const pv={};
-  MB.days.forEach(d=>d.slots.forEach(s=>{const ex=exById(s.exId);if(!ex)return;
-    ex.pri.forEach(k=>pv[k]=(pv[k]||0)+s.sets);(ex.sec||[]).forEach(k=>pv[k]=(pv[k]||0)+s.sets*0.5)}));
-  const ks=Object.keys(MUS).filter(k=>pv[k]);
-  if(ks.length){
+  if(has){
     h+='<div class="sectitle" style="margin-top:18px">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
-      ks.map(k=>volBar(k,pv[k])).join('')+'</div>';
+      '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень. Риски: MEV · MAV · MRV. Старт має лежати між першими двома.</p>'+
+      fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>';
+    h+=forecastCard(fc,mbWeeks(),rp);
   }
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">Створити мезоцикл</button>';
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">'+(rp?'Створити мезоцикл':'Почати план')+'</button>';
   return h;
 }
-function volBar(k,n){
-  const L=MUS[k],st=volStatus(k,n),mx=L.mrv*1.25;
+function mbAdd(di,id){
+  const rr=repRange(exById(id));
+  MB.days[di].slots.push({exId:id,sets:3,repLow:rr[0],repHigh:rr[1]});closeSheet();render();
+}
+/* Why the block is as long as it is: the ramp, muscle by muscle. */
+function forecastCard(fc,weeks,rp){
+  const late=fc.rows.filter(r=>r.st==='over'||r.st==='above'), low=fc.rows.filter(r=>r.st==='below'&&!lm(r.k).opt);
+  let h='<div class="sectitle" style="margin-top:18px">Довжина блоку</div><div class="card">'+
+    '<div class="readout"><b class="num">'+weeks+'</b><span>тижнів росту + тиждень розвантаження</span></div>'+
+    '<p class="tiny muted" style="margin:10px 0 0">Розрахунок: якщо відновлення дозволяє додавати сет на групу щотренування, '+
+    'до тижня '+fc.raw+' половина груп дійде до зони, де відновлення вже на межі. Далі накопичувати нема куди. '+
+    'Довжина тримається в межах '+MESO_MIN+'–'+MESO_MAX+' тижнів.</p>';
+  if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Розрахункова довжина — '+fc.weeks+' тижнів; ти поставив '+weeks+'.</p>';
+  h+='<div style="margin-top:10px">'+fc.rows.slice().sort((a,b)=>a.zone-b.zone).map(r=>
+    '<div class="lrow" style="padding:8px 0"><span class="grow sm">'+mn(r.k)+'</span>'+
+    '<span class="tiny dim num">'+r.start+' сетів, +'+r.rate+' на тиждень</span>'+
+    '<span class="pill '+(r.zone<=weeks?'warn':'')+'">тиждень '+r.zone+'</span></div>').join('')+'</div>';
+  if(late.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Уже на старті вище MAV: '+late.map(r=>mn(r.k)).join(', ')+'. Рости буде нікуди — зменш сети.</p>';
+  if(low.length)h+='<p class="tiny muted" style="margin:8px 0 0">Нижче MEV на старті: '+low.map(r=>mn(r.k)).join(', ')+'. Це підтримка, не ріст — якщо так задумано, лишай.</p>';
+  return h+'</div>';
+}
+/* Direct sets against the landmarks; indirect half-sets are named beside the
+   bar and never drawn into it. */
+function volBar(k,n,ind){
+  const L=lm(k),st=volStatus(k,n),mx=L.mrv*1.25;
   const col={below:'var(--fg-3)',prod:'var(--ok)',over:'var(--warn)',above:'var(--bad)',none:'var(--fg-3)'}[st];
-  return'<div class="vbar" style="margin-bottom:7px"><span class="sm">'+mn(k)+'</span>'+
+  return'<div class="vbar" style="margin-bottom:7px"><span class="sm">'+mn(k)+(L.prov?' *':'')+'</span>'+
     '<span class="vtrack"><span class="vfill" style="width:'+Math.min(100,n/mx*100)+'%;background:'+col+'"></span>'+
     '<span class="vmark" style="left:'+(L.mev/mx*100)+'%"></span>'+
     '<span class="vmark" style="left:'+(L.mav/mx*100)+'%"></span>'+
     '<span class="vmark mrv" style="left:'+(L.mrv/mx*100)+'%"></span></span>'+
-    '<span class="num sm" style="text-align:right">'+n+'</span></div>';
+    '<span class="num sm" style="text-align:right">'+n+(ind?'<span class="dim"> +'+ind+'</span>':'')+'</span></div>';
+}
+function volLegend(keys){
+  return'<p class="tiny muted" style="margin:0 0 10px">Прямі сети; риски: MEV · MAV · MRV. Сіре «+» — непрямі, по пів сету, з орієнтирами не порівнюються.'+
+    (keys.some(k=>MUS[k]&&MUS[k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>';
 }
 function createMeso(){
+  if(!MB.name.trim())MB.name=MB.mode==='rp'?'':'Мій план';
   if(!MB.name.trim()){toast('Назви мезоцикл');return}
   if(!MB.days.some(d=>d.slots.length)){toast('Додай хоча б одну вправу');return}
-  const m={id:uid(),name:MB.name.trim(),weeks:MB.weeks,start:MB.start,goal:MB.goal,
-    startRIR:MB.startRIR,endRIR:MB.endRIR,active:true,
-    days:MB.days.filter(d=>d.slots.length).map(d=>({name:d.name,
-      slots:d.slots.map(s=>({exId:s.exId,repLow:s.repLow,repHigh:s.repHigh,note:'',rest:ST.settings.rest,ws:ramp(s.sets,MB.weeks)}))}))};
-  ST.mesos.forEach(x=>x.active=false);
-  ST.mesos.push(m);save();MB=null;NAV=[];toast('Мезоцикл створено');render();
+  const m=newMeso({name:MB.name.trim(),weeks:mbWeeks(),startRIR:MB.startRIR,endRIR:MB.endRIR,days:MB.days,
+    kind:MB.kind,tpl:MB.tpl,focus:MB.focus});
+  activateMeso(m);onboard().done=true;save();
+  MB=null;VW=null;NAV=[];TAB='train';toast('План готовий');render();
 }
 function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);
-  const w=m.viewWeek||mesoWeek(m);
+  if(!m)return'<button class="btn sm ghost" onclick="back()">‹ Назад</button>';
+  const w=viewWeek(m), ref="ST.mesos.find(x=>x.id==='"+m.id+"')";
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0">'+esc(m.name)+'</h2>'+
-    '<p class="muted sm">Сети по тижнях. Міняй вручну — або лишай, і вони самі підлаштуються з твого фідбеку після тренувань.</p>';
+    '<p class="muted sm">'+(isDeload(m,w)?'Сети на тиждень розвантаження':'Сети на тиждень '+w)+'. Міняй вручну — або лишай: після кожного тренування вони підлаштовуються самі, окремо для кожної групи мʼязів.</p>';
   m.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';
     d.slots.forEach((s,si)=>{
-      h+='<div class="lrow"><span class="grow sm">'+esc(exName(s.exId))+'</span>'+
-        '<button class="btn sm" onclick="setPlanned(ST.mesos.find(x=>x.id===\''+m.id+'\'),'+di+','+si+','+w+',plannedSets(ST.mesos.find(x=>x.id===\''+m.id+'\'),'+di+','+si+','+w+')-1);render()">−</button>'+
+      h+='<div class="lrow"><div class="grow"><span class="sm">'+esc(exName(s.exId))+'</span>'+
+        '<div class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт.</div></div>'+
+        '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')-1);render()">−</button>'+
         '<b class="num" style="min-width:22px;text-align:center">'+plannedSets(m,di,si,w)+'</b>'+
-        '<button class="btn sm" onclick="setPlanned(ST.mesos.find(x=>x.id===\''+m.id+'\'),'+di+','+si+','+w+',plannedSets(ST.mesos.find(x=>x.id===\''+m.id+'\'),'+di+','+si+','+w+')+1);render()">+</button></div>';
+        '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')+1);render()">+</button></div>';
     });
     h+='</div>';
   });
-  const pv=plannedWeeklyVol(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
-  h+='<div class="sectitle" style="margin-top:18px">Запланований обʼєм · тиждень '+w+'</div><div class="card">'+ks.map(k=>volBar(k,pv[k])).join('')+'</div>';
-  h+='<button class="btn block ghost danger" style="margin-top:16px" onclick="delMeso(\''+m.id+'\')">Видалити мезоцикл</button>';
+  const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
+  h+='<div class="sectitle" style="margin-top:18px">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volLegend(ks)+
+    ks.map(k=>volBar(k,pv[k],pi[k])).join('')+'</div>';
+
+  if(!isDeload(m,w)&&!mesoFinished(m)){
+    const fc=mesoForecast(m);
+    h+='<div class="sectitle" style="margin-top:18px">Темп до межі</div><div class="card">'+
+      '<p class="tiny muted" style="margin:0 0 6px">Коли група дійде до зони, де відновлення на межі, якщо сети ростимуть тим темпом, яким росли. '+
+      'Справжню межу показує не розрахунок, а повтори: двічі поспіль не повторив — це вона.</p>'+
+      fc.slice().sort((a,b)=>a.zone-b.zone).map(r=>
+        '<div class="lrow" style="padding:8px 0"><span class="grow sm">'+mn(r.k)+'</span>'+
+        '<span class="tiny dim num">'+r.start+' → '+r.now+' сетів</span>'+
+        (r.mrv?'<span class="pill bad">MRV ≈ '+r.mrv+'</span>':
+         r.strikes?'<span class="pill warn">повтори просіли</span>':
+         '<span class="pill '+(r.zone<=m.weeks?'warn':'')+'">тиждень '+r.zone+'</span>')+'</div>').join('')+'</div>';
+  }
+  h+='<button class="btn block ghost danger" style="margin-top:16px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }
 function delMeso(id){
-  confirmSheet('Видалити мезоцикл?','Збережені тренування залишаться в історії.','Видалити',function(){
+  confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){
     ST.mesos=ST.mesos.filter(m=>m.id!==id);
     if(ST.mesos.length&&!ST.mesos.some(m=>m.active))ST.mesos[ST.mesos.length-1].active=true;
-    save();NAV=[];render();
+    save();VW=null;NAV=[];render();
   });
 }

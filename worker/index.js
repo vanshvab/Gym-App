@@ -274,13 +274,18 @@ async function api(req, env, url) {
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(...all, me.id).all();
     return json({
-      feed: (results || []).map(r => ({
-        id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle,
-        date: r.date, title: r.title, meso: r.meso, week: r.week,
-        duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
-        likes: r.likes, liked: !!r.liked,
-        exercises: (() => { try { return (JSON.parse(r.payload).exercises || []).slice(0, 6); } catch { return []; } })(),
-      })),
+      feed: (results || []).map(r => {
+        let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
+        return {
+          id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle,
+          date: r.date, title: r.title, meso: r.meso, week: r.week,
+          duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
+          likes: r.likes, liked: !!r.liked,
+          // Stimulating reps travel in the payload; rows written before them have none.
+          stim: Number.isFinite(p.stim) ? p.stim : null,
+          exercises: (Array.isArray(p.exercises) ? p.exercises : []).slice(0, 6),
+        };
+      }),
     });
   }
 
