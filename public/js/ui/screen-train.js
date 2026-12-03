@@ -640,15 +640,15 @@ function drawRest(){
      around the timer glyph, the time large, and ±15 / skip as round keys. */
   let pill=el;
   if(!pill){pill=document.createElement('div');pill.className='resttimer';pill.id='rest';
-    pill.innerHTML='<span class="rring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle id="rarc" cx="20" cy="20" r="17"/></svg>'+icon('timer',18)+'</span>'+
+    pill.innerHTML='<span class="iwell rw">'+icon('timer',22,0,true)+'</span>'+
       '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
-      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
       '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
-      '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>';
+      '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
+      '<i class="rbar"><i id="rarc"></i></i>';
     document.body.appendChild(pill)}
   $('#restv').textContent=fmtClock(left);
-  const tot=(d.rest&&d.rest.total)||left, C=2*Math.PI*17, arc=$('#rarc');
-  if(arc){arc.style.strokeDasharray=C.toFixed(1);arc.style.strokeDashoffset=(C*(1-left/Math.max(tot,1))).toFixed(1)}
+  const tot=(d.rest&&d.rest.total)||left, arc=$('#rarc');
+  if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';
   return left;
 }
 function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar()}

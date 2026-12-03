@@ -116,7 +116,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',function(){
     r.addEventListener('updatefound',function(){
       var w=r.installing; if(!w)return;
       w.addEventListener('statechange',function(){
-        if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Оновлення встановлено',{kind:'info',sub:'Перезапусти, щоб побачити нове',action:{label:'Оновити',fn:()=>location.reload()}});
+        if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Нова версія',{kind:'info',sub:'Готова до запуску',action:{label:'Оновити',fn:()=>location.reload()}});
       });
     });
   }).catch(function(){});

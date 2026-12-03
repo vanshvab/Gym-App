@@ -36,7 +36,7 @@ function toast(msg,opt){
   const kind=opt.kind||toastKind(msg), ic={ok:'check',warn:'warn',bad:'warn',info:'info'}[kind]||'info';
   let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
   el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role','status');
-  el.innerHTML='<span class="iwell">'+icon(ic,18)+'</span>'+
+  el.innerHTML='<span class="iwell">'+icon(ic,20,0,true)+'</span>'+
     '<span class="itext"><b>'+esc(tr(msg))+'</b>'+(opt.sub?'<span>'+esc(tr(opt.sub))+'</span>':'')+'</span>'+
     (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'');
   if(opt.action)el.querySelector('.iact').onclick=function(){el.remove();opt.action.fn()};
