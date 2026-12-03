@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v11';
+const CACHE = 'overhuman-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-180.png',
   './js/core/dates.js',
   './js/core/store.js',
@@ -62,6 +62,16 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './fonts/jost-cyrillic-500.woff2',
   './fonts/jost-latin-300.woff2',
   './fonts/jost-latin-400.woff2',
+'./fonts/montserrat-latin-300.woff2',
+  './fonts/montserrat-cyrillic-300.woff2',
+  './fonts/montserrat-latin-400.woff2',
+  './fonts/montserrat-cyrillic-400.woff2',
+  './fonts/montserrat-latin-500.woff2',
+  './fonts/montserrat-cyrillic-500.woff2',
+  './fonts/montserrat-latin-600.woff2',
+  './fonts/montserrat-cyrillic-600.woff2',
+  './fonts/montserrat-latin-700.woff2',
+  './fonts/montserrat-cyrillic-700.woff2',
   './fonts/jost-latin-500.woff2'];
 
 self.addEventListener('install', e => {
