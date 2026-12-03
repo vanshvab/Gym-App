@@ -79,7 +79,8 @@ const SHEETS=[
   ['superset',       'ssSheet'],
   ['stimulus',       'stimSheet'],
   ['undo import',    'undoImportSheet'],
-  ['discard draft',  'mbDiscardSheet']
+  ['discard draft',  'mbDiscardSheet'],
+  ['gym and body',   'gymSheet']
 ];
 
 const CYR=/[Ѐ-ӿ]/;

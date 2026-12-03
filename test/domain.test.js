@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
-  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */
@@ -1422,6 +1422,73 @@ t('settling follows the window, so a correction never straddles a phase change',
   is(at(20,28),'settling','day 20 of a phase with a 28-day window: not yet');
   ok(at(30,28)!=='settling','day 30: the window lies inside the phase, got '+at(30,28));
   ok(at(20,14)!=='settling','and with a fourteen-day window day 20 was always fine, got '+at(20,14));
+});
+
+/* ---------- what not to program, and what goes there instead ---------- */
+t('a missing machine is replaced; a hurt region is emptied, not disguised',()=>{
+  const {api:B}=boot();
+  const n=id=>B.exName(id);
+  /* EQUIPMENT. The machine is missing, the muscle still has to be trained,
+     so the slot is filled with something on the same muscles. */
+  B.gymState().no.push(id('Leg Press'));
+  is(B.exBlocked(id('Leg Press')).why,'gone');
+  const alt=B.subFor(id('Leg Press'));
+  ok(alt&&B.exById(alt).pri.join()==='quads'&&B.exById(alt).t==='compound',
+     'same muscles, same kind: '+n(alt));
+  ok(B.exById(alt).eq!=='machine','and off the equipment that failed');
+  /* A whole class gone. */
+  B.gymState().no.length=0; B.gymState().eq.machine=false;
+  is(B.exBlocked(id('Pec Deck')).why,'eq');
+  is(B.exById(B.subFor(id('Pec Deck'))).pri.join(),'chest');
+  is(B.exBlocked(id('Dumbbell Fly')),null,'dumbbells are untouched');
+  B.gymState().eq.machine=true;
+
+  /* AN INJURED REGION. This is where the first version was wrong: subFor()
+     looks for the same primary muscles, so for a hurt shoulder every
+     candidate is also shoulder work. Swapping an overhead press for a
+     lateral raise is not routing around an injury, it is pretending to. The
+     work is removed and the weekly volume for that group genuinely falls,
+     which is the correct answer and the whole point of saying it hurts. */
+  B.injuries().push({area:'shoulder',since:B.today()});
+  is(B.exBlocked(id('Overhead Press')).why,'injury');
+  is(B.subFor(id('Overhead Press')),null,'there is no shoulder press that is not a shoulder press');
+  const day=[id('Bench Press'),id('Overhead Press'),id('Lateral Raise'),id('Barbell Curl')].map(x=>({exId:x,sets:3}));
+  const r=B.fixDay(day);
+  is(r.slots.map(x=>x.exId),[id('Bench Press'),id('Barbell Curl')],'the delt work is gone, the rest stands');
+  is(r.notes.filter(x=>x.drop).length,2,'and both removals are reported');
+  /* Chest work still loads a shoulder, and is flagged rather than removed —
+     taking out everything that touches a shoulder leaves no upper body. */
+  ok(B.exNearInjury(id('Bench Press')),'the bench is flagged as near it');
+
+  /* ONE PAINFUL MOVEMENT is the opposite case, and substitution is exactly
+     right: a barbell curl can hurt a wrist while a cable curl does not. */
+  B.injuries().length=0;
+  B.injuries().push({area:'wrist',since:B.today(),off:[id('Barbell Curl')]});
+  is(B.exBlocked(id('Barbell Curl')).why,'hurts');
+  const sub=B.fixDay([{exId:id('Barbell Curl')}]).slots[0].exId;
+  ok(sub!==id('Barbell Curl')&&B.exById(sub).pri.join()==='biceps','replaced with other biceps work: '+n(sub));
+});
+t('a day is never left empty, and nothing is changed silently',()=>{
+  const {api:B}=boot();
+  B.injuries().push({area:'shoulder'});
+  const r=B.fixDay([{exId:id('Lateral Raise')},{exId:id('Overhead Press')}]);
+  /* A day with nothing in it looks like a bug rather than a decision. */
+  is(r.slots.length,1,'one is kept');
+  ok(r.notes.some(x=>x.kept),'and it is marked as kept rather than as removed');
+  /* Nothing moves without a note against it. */
+  const {api:C}=boot();
+  C.gymState().no.push(id('Leg Press'));
+  const q=C.fixDay([{exId:id('Leg Press')},{exId:id('Bench Press')}]);
+  is(q.notes.length,1,'one change, one note');
+  is(q.notes[0].from,id('Leg Press'));
+  ok(q.notes[0].to,'and the note says what it became');
+  is(C.fixDay([{exId:id('Bench Press')}]).notes.length,0,'an untouched day reports nothing');
+});
+t('nothing is excluded until something is said, and equipment defaults to present',()=>{
+  const {api:B}=boot();
+  ['Leg Press','Bench Press','Cable Fly','Pull Up'].forEach(x=>
+    is(B.exBlocked(id(x)),null,x+' is available to a lifter who has answered nothing'));
+  is(B.planNeedsFixing([{name:'A',slots:[{exId:id('Leg Press')}]}]),0,'and a plan needs no fixing');
 });
 
 /* ---------- the load step ---------- */

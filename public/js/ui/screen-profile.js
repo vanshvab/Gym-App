@@ -83,7 +83,7 @@ function integrationsCard(){
     '<div class="tiny dim">Пряме підключення ще не працює. Файл експорту — через імпорт вище</div></div><span class="pill">скоро</span></div>';
   /* One way in for every app and every file. Which file is which is the
      import's job to work out, not the lifter's to know in advance. */
-  return'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
+  return gymCard()+'<div class="sectitle" style="margin-top:18px">Інтеграції</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Імпорт з інших застосунків</span>'+
     '<div class="tiny dim">'+(bits.length?'Перенесено — '+bits.join(', '):'Hevy, MacroFactor і будь-який інший файл CSV: тренування, вага, заміри, їжа')+'</div></div>'+
     '<button class="btn sm" onclick="importFilesSheet()">Обрати файли</button></div>'+
@@ -192,4 +192,100 @@ function wipe(){
   confirmSheet('Очистити все?','Буде стерто всі тренування, їжу, налаштування й усі записи про цикл і самопочуття. Дію не відмінити.','Стерти все',function(){
     ST=blank();save();wipePrivate();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
   });
+}
+
+/* The one line in the profile that leads to it, saying what it is for in the
+   words the request was made in rather than in the word "exclusions". */
+function gymCard(){
+  const g=gymState(), inj=injuries();
+  const miss=EQ_CLASSES.filter(k=>!hasEq(k[0])).length, no=g.no.length;
+  const bits=[];
+  if(miss)bits.push('немає обладнання: '+miss);
+  if(no)bits.push('тренажерів немає: '+no);
+  if(inj.length)bits.push('травм: '+inj.length);
+  return'<div class="sectitle" style="margin-top:18px">Зал і стан</div><div class="card">'+
+    '<div class="lrow"><div class="grow"><span class="nm sm">Що обходити</span>'+
+    '<div class="tiny dim">'+(bits.length?esc(bits.join(' · ')):'Чого немає в залі, що болить — програми підлаштуються самі')+'</div></div>'+
+    '<button class="btn sm" onclick="gymSheet()">Налаштувати</button></div></div>';
+}
+
+/* ---------- the gym, and what hurts ----------
+   One screen for both, because they are one mechanism (domain/avoid.js) and
+   a person thinks of them together: this is the list of what the app has to
+   work around. Reached from the profile and from the step before a program
+   is chosen. */
+function gymSheet(){
+  const g=gymState();
+  const used={}; ST.sessions.forEach(s=>(s.entries||[]).forEach(e=>{used[e.exId]=(used[e.exId]||0)+1}));
+  /* Which machines to offer. Every machine in the catalogue is 58 questions
+     nobody will answer, so the list is the machines this person's programs
+     and history actually use, most-used first, with a search for the rest. */
+  const mach=allEx().filter(e=>e.eq==='machine')
+    .sort((a,b)=>(used[b.id]||0)-(used[a.id]||0)||a.name.localeCompare(b.name));
+  const pick=mach.filter(e=>used[e.id]||PROG_MACHINES.indexOf(e.id)>=0).slice(0,14);
+  const shown=g.no.map(id=>exById(id)).filter(Boolean);
+  shown.forEach(e=>{if(pick.indexOf(e)<0)pick.unshift(e)});
+
+  let h='<h3>Зал і стан</h3>'+
+    '<p class="muted sm" style="margin:6px 0 14px">Що застосунок має обходити. Програми підлаштуються самі — ручних замін не треба.</p>'+
+    '<div class="sectitle" style="margin:0 0 8px">Що є в залі</div><div class="row wrap">'+
+    EQ_CLASSES.map(function(k){
+      return'<button class="pill '+(hasEq(k[0])?'acc':'')+'" onclick="gymEq(\''+k[0]+'\')">'+k[1]+'</button>';
+    }).join('')+'</div>'+
+    '<p class="tiny muted" style="margin:8px 0 0">Згасле — цього в залі немає.</p>';
+
+  h+='<div class="sectitle" style="margin:18px 0 8px">Тренажерів немає</div>';
+  h+=pick.length?'<div class="row wrap">'+pick.map(function(e){
+      const off=g.no.indexOf(e.id)>=0;
+      return'<button class="pill '+(off?'bad':'')+'" onclick="gymNo(\''+e.id+'\')">'+esc(e.name)+'</button>';
+    }).join('')+'</div>':'<p class="tiny muted">Нічого ще не тренувалось на тренажерах.</p>';
+  h+='<button class="btn block sm ghost" style="margin-top:8px" onclick="gymAddNo()">+ Інший тренажер</button>';
+
+  h+='<div class="sectitle" style="margin:18px 0 8px">Травми й біль</div>';
+  const inj=injuries();
+  h+=inj.length?inj.map(function(x,i){
+      const a=INJURY_AREAS[x.area]||{n:x.area};
+      return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(a.n)+'</span>'+
+        '<span class="tiny dim" style="display:block">з '+esc(x.since||'—')+
+        (x.off&&x.off.length?' · окремих вправ: '+x.off.length:'')+'</span></span>'+
+        '<button class="tiny" style="color:var(--bad)" onclick="injDrop('+i+')">✕</button></div>';
+    }).join(''):'<p class="tiny muted">Нічого не позначено.</p>';
+  h+='<div class="row wrap" style="margin-top:8px">'+
+    Object.keys(INJURY_AREAS).map(function(k){
+      const on=inj.some(x=>x.area===k);
+      return on?'':'<button class="pill" onclick="injAdd(\''+k+'\')">+ '+INJURY_AREAS[k].n+'</button>';
+    }).join('')+'</div>';
+  /* Said once, plainly, where the decision is made. The app routes around
+     things; it does not know what is wrong and must not pretend to. */
+  h+='<p class="tiny muted" style="margin:12px 0 0">Застосунок не ставить діагнозів і не лікує. Він обходить ті рухи, які навантажують позначену ділянку, і показує поруч ті, що зачіпають її побічно. Якщо біль гострий, віддає кудись або не минає — це до лікаря, а не до застосунку.</p>';
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="closeSheet();render()">Готово</button>';
+  sheet(h);
+}
+/* Machines the library programs use, so the list is useful before there is
+   any history at all. */
+const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_extension',
+  's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
+  's_hack_squat','s_seated_calf_raise','s_machine_row','s_assisted_pull_up'];
+
+function gymEq(k){const g=gymState();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
+function gymNo(id){
+  const g=gymState(), i=g.no.indexOf(id);
+  if(i>=0)g.no.splice(i,1); else g.no.push(id);
+  save();gymSheet();
+}
+function gymAddNo(){
+  pickExercise(function(id){const g=gymState();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
+}
+function injAdd(k){injuries().push({area:k,since:today(),off:[]});save();gymSheet()}
+function injDrop(i){injuries().splice(i,1);save();gymSheet()}
+/* Marked from the logger, which is the only signal that is never wrong about
+   itself: this movement, this body, it hurts. Recorded against a region so
+   the substitution has somewhere to hang, but it blocks the one movement. */
+function exHurts(exId,area){
+  const inj=injuries();
+  let x=inj.find(y=>y.area===area);
+  if(!x){x={area:area,since:today(),off:[]};inj.push(x)}
+  if(!x.off)x.off=[];
+  if(x.off.indexOf(exId)<0)x.off.push(exId);
+  save();
 }

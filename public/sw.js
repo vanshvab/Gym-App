@@ -20,6 +20,7 @@ const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.png', './
   './js/domain/diet.js',
   './js/domain/nutrition.js',
   './js/domain/activities.js',
+  './js/domain/avoid.js',
   './js/domain/programs.js',
   './js/domain/rebuild.js',
   './js/domain/coach.js',

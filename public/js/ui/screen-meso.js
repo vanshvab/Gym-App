@@ -31,6 +31,8 @@ function planState(from){
     days:from?from.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
   P.src=from&&from.src?from.src:null;
+  /* What had to change to fit this gym and this body (domain/avoid.js). */
+  P.fixes=from&&from.fixes?from.fixes:null;
   /* The days exactly as the library gave them. While they still read the
      same, a new number of days is the library's to answer (mbDays). */
   P.lib=from&&from.lib?JSON.stringify(P.days):null;
@@ -115,6 +117,7 @@ function viewMesoNew(){
     '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
     '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
   if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
+  h+=fixesNote(MB.fixes);
 
   h+='<div class="card"><label class="field"><span>Назва</span>'+
     '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="Мій план" oninput="MB.name=this.value"></label></div>';
@@ -164,6 +167,20 @@ function viewMesoNew(){
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDiscardSheet()">Видалити чернетку</button>';
   return h;
 }
+/* What was changed to fit the gym and the body, said plainly and once.
+   Shown above the days so it is read before the plan, not discovered in it. */
+function fixesNote(fixes){
+  if(!fixes||!fixes.length)return'';
+  const why=n=>n.drop?'прибрано — травма: '+((INJURY_AREAS[n.area]||{}).n||'')
+    :n.to?('замінено — '+(n.why==='eq'?'немає обладнання':n.why==='gone'?'немає цього тренажера'
+      :n.why==='hurts'?'болить':'травма: '+((INJURY_AREAS[n.area]||{}).n||'')))
+    :'лишено як є — заміни не знайшлось';
+  return'<div class="coach cool" style="margin:0 0 12px"><b>Підлаштовано під твій зал і стан: '+fixes.length+'</b>'+
+    '<div class="tiny" style="margin-top:6px">'+fixes.map(n=>
+      esc(exName(n.from))+(n.to?' → '+esc(exName(n.to)):'')+' <span class="dim">('+why(n)+')</span>').join('<br>')+'</div>'+
+    '<p class="tiny dim" style="margin:8px 0 0">Усе нижче можна змінити вручну. Що саме застосунок обходить — у профілі.</p></div>';
+}
+
 /* ---------- days a week ---------- */
 const dayWord=n=>n+(n===1?' день':n>4?' днів':' дні');
 function dayPills(cur,native,fn){

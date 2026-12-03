@@ -494,9 +494,15 @@ function startProgram(id){
 /* What the builder is handed when it starts from the library. `lib` marks the
    days as the library's own, so that a new number of days is answered by the
    library again (mbDays) for as long as the lifter has not changed them. */
+/* A library program, adapted to the gym and the body it is going into.
+   The substitutions are reported on the plan rather than made silently: a
+   plan that quietly differs from the one that was chosen is a plan nobody
+   trusts, and the person has to be able to see that the leg press became a
+   squat because they said their gym has no leg press. */
 function progSeed(id,kind){
   const P=progById(id), f=P.spec?PFOCUS:null, name=programName(id,f);
-  return{name:name,src:name,days:programDays(id,f,progPer(P)),kind:kind,tpl:id,focus:f,lib:true};
+  const r=fixPlan(programDays(id,f,progPer(P)));
+  return{name:name,src:name,days:r.days,kind:kind,tpl:id,focus:f,lib:true,fixes:r.notes};
 }
 function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0)}
 /* A plan the lifter already has, started again: its days at week-1 sets, and
