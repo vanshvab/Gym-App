@@ -54,8 +54,9 @@ function viewFinish(){
   }
 
   /* Soreness and pump, per muscle — asked only while there is a next
-     accumulation week for the answers to move. */
-  const ks=(m&&d.week<m.weeks)?feedbackMuscles(sess):[];
+     accumulation week for the answers to move. A plan run without a block
+     always has one. */
+  const ks=plansNextWeek(m,d.week)?feedbackMuscles(sess):[];
   if(ks.length){
     const perf=perfByMuscle(m,sess);
     h+='<div class="sectitle">Як відновився і як зайшло</div><div class="card">'+

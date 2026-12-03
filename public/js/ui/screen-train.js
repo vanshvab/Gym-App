@@ -38,8 +38,12 @@ function viewTrainBody(m){
   let h=trainSignals(m)+trainBento(m,w);
   h+='<div class="sectitle">Тижні</div>';
   h+='<div class="weeks" role="tablist">';
-  for(let i=1;i<=totalWeeks(m);i++){
-    const d=i>m.weeks;
+  /* A block shows all of its weeks: that is its shape. A plan run without a
+     block has no shape to show and no last week, so its strip is a window —
+     the week ahead and the four before it — and does not grow by a tile a
+     week for as long as the plan is trained. */
+  for(let i=m.plain?Math.max(1,totalWeeks(m)-4):1;i<=totalWeeks(m);i++){
+    const d=isDeload(m,i);
     h+='<button class="'+(d?'dl':'')+'" role="tab" aria-current="'+(i===w)+'" onclick="pickWeek(\''+m.id+'\','+i+')">'+
       '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></button>';
   }

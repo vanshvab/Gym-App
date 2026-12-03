@@ -1,9 +1,11 @@
 /* OVERHUMAN — screen: plan builder
-   One builder, two faces: a plain "own plan" and the RP mesocycle with its
-   knobs showing. Both produce the same plan object for the same engine.
-   Either face can start from nothing, from a library program or from a plan
-   the lifter already has (`from`): a mesocycle is a way of running a program,
-   so the RP face is normally opened over a program's days, not an empty list.
+   The builder answers one question: WHAT is trained — days, movements, sets
+   and reps. It starts from nothing or from a library program (`from`).
+   HOW the plan is then run — as a mesocycle or without a block — is the next
+   screen (viewRun in screen-onboard.js), asked of every plan whichever way it
+   came to be. The builder used to have a second face with the mesocycle's
+   weeks and RIR at the top of it; they moved to that screen, so the same
+   three fields are no longer asked before there is a plan to ask them about.
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
@@ -17,17 +19,25 @@ let MB=null;
    it is typed, and only redraws the derived cards on the way out. Nothing the
    lifter types can be lost by a redraw. */
 const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:textfield';   // room for two digits
-function newBuilder(mode,from){
-  MB={mode:mode||'custom',name:from?from.name:'',weeks:null,startRIR:3,endRIR:0,
-    kind:from?from.kind:(mode==='rp'?'rp':'custom'),tpl:from?from.tpl:null,focus:from?from.focus:null,
+/* A plan on its way to being started: what is trained (name, days, where the
+   days came from) and how it will be run (`run`: 'meso' or 'plain', and a
+   mesocycle's weeks and two ends of the RIR ramp). One shape for both
+   screens: the builder edits the first half, the run screen the second, and
+   a plan that skips the builder — a library program taken as written — is
+   the same object made here and handed straight to the run screen. */
+function planState(from){
+  const P={name:from?from.name:'',run:'meso',weeks:null,startRIR:3,endRIR:0,
+    kind:from?from.kind:'custom',tpl:from?from.tpl:null,focus:from?from.focus:null,
     days:from?from.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
-  MB.src=from&&from.src?from.src:null;
+  P.src=from&&from.src?from.src:null;
   /* The days exactly as the library gave them. While they still read the
      same, a new number of days is the library's to answer (mbDays). */
-  MB.lib=from&&from.lib?JSON.stringify(MB.days):null;
+  P.lib=from&&from.lib?JSON.stringify(P.days):null;
+  return P;
 }
-function openBuilder(mode,from){newBuilder(mode,from);mbKeep();go('mesoNew')}
+function newBuilder(from){MB=planState(from)}
+function openBuilder(from){newBuilder(from);mbKeep();go('mesoNew')}
 
 /* ---------- a plan you have not finished ----------
    The builder used to live only in the page: "‹ Назад" threw the work away
@@ -48,6 +58,9 @@ function mbResume(){
   if(!d||!d.mb)return false;
   MB=d.mb;
   if(!MB.days||!MB.days.length)MB.days=[{name:'День 1',slots:[]}];
+  /* A draft kept by an earlier version has no `run`; the mesocycle is the
+     default there as everywhere. */
+  if(MB.run!=='plain')MB.run='meso';
   return true;
 }
 /* Leaving is not discarding. The draft stays; the screen simply closes. */
@@ -70,58 +83,41 @@ function planDraftCard(){
     '<button class="btn sm" onclick="mbResume()&&go(\'mesoNew\')">Продовжити</button></div>'+
     '<button class="btn block ghost sm" style="margin-top:10px" onclick="mbDiscardSheet()">Видалити чернетку</button></div>';
 }
-function mbWeeks(){return MB.weeks||rampForecast(MB.days).weeks}
+/* How long a mesocycle on these days runs: the lifter's number if one was
+   typed, otherwise the ramp forecast. */
+const planWeeks=P=>P.weeks||rampForecast(P.days).weeks;
 /* ---------- what follows from the fields ----------
-   The RIR line and the two cards under the days are derived from what is
-   typed. They used to be refreshed by redrawing the whole screen when a field
-   was left — and a redraw replaces every field, including the one the lifter
-   has just tapped into. That field then had no focus and, on a phone, no
-   keyboard: going from "weeks" to "RIR at the start" took two taps and looked
-   like the app ignoring the first. So these three are redrawn in place and
-   the fields are left alone. */
-function mbRirLine(){
-  const fc=rampForecast(MB.days), has=MB.days.some(d=>d.slots.length);
-  return'RIR по тижнях: <b class="num">'+rirSchedule(mbWeeks(),MB.startRIR,MB.endRIR).join(' → ')+'</b>, далі розвантаження.'+
-    (MB.weeks&&has&&MB.weeks!==fc.weeks?' <button class="tiny" style="text-decoration:underline" onclick="MB.weeks=null;render()">Повернути розрахункову довжину</button>':'');
-}
+   The card under the days is derived from what is typed. It used to be
+   refreshed by redrawing the whole screen when a field was left — and a
+   redraw replaces every field, including the one the lifter has just tapped
+   into. That field then had no focus and, on a phone, no keyboard: going
+   from one number to the next took two taps and looked like the app ignoring
+   the first. So the card is redrawn in place and the fields are left alone.
+   The run screen does the same with its own (runDerived). */
 function mbDerivedHtml(){
   if(!MB.days.some(d=>d.slots.length))return'';
   const fc=rampForecast(MB.days);
   return'<div class="sectitle" style="margin-top:18px">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 10px">Прямі сети на тиждень. Риски: MEV · MAV · MRV. Старт має лежати між першими двома.</p>'+
-    fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>'+
-    forecastCard(fc,mbWeeks(),MB.mode==='rp');
+    fc.rows.map(r=>volBar(r.k,r.start)).join('')+'</div>';
 }
 function mbDerived(){
-  const a=$('#mb_rirs'), d=$('#mb_derived'), w=$('#mb_weeks');
+  const d=$('#mb_derived');
   if(!MB||!d){render();return}
-  if(a)a.innerHTML=tr(mbRirLine());
   d.innerHTML=tr(mbDerivedHtml());
-  /* the calculated length moves with the sets, unless the lifter is typing one */
-  if(w&&document.activeElement!==w)w.value=mbWeeks();
   mbKeep();
 }
 function viewMesoNew(){
-  if(!MB&&!mbResume())newBuilder('custom');
-  const rp=MB.mode==='rp', has=MB.days.some(d=>d.slots.length);
+  if(!MB&&!mbResume())newBuilder();
+  const has=MB.days.some(d=>d.slots.length);
   mbKeep();
   let h='<button class="btn sm ghost" onclick="mbLater()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">'+(rp?'Новий мезоцикл':'Свій план')+'</h2>';
-  if(rp)h+='<p class="muted sm" style="margin:0 0 12px">Мезоцикл — блок із кількох тижнів, де навантаження росте, і тижня розвантаження в кінці. '+
-    'Старт близько до мінімального обʼєму, далі сети додаються, поки тіло встигає відновлюватись.</p>';
-  else h+='<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Скільки сетів додавати з тижня в тиждень і коли розвантажитись, застосунок вирішує з твоїх відповідей після тренувань.</p>';
+    '<h2 style="font-size:22px;margin:12px 0">Свій план</h2>'+
+    '<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.</p>';
   if(MB.src)h+='<p class="tiny muted" style="margin:-4px 0 12px;overflow-wrap:anywhere">Основа: <b>'+esc(MB.src)+'</b>. Дні, вправи й сети нижче можна міняти.</p>';
 
   h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="'+(rp?'CUT MESO2':'Мій план')+'" oninput="MB.name=this.value"></label>';
-  if(rp){
-    h+='<div class="fieldrow" style="margin-top:10px">'+
-      '<label class="field"><span>Тижнів росту</span><input type="number" inputmode="numeric" id="mb_weeks" min="3" max="8" value="'+mbWeeks()+'" oninput="MB.weeks=clamp(+this.value||0,3,8)" onchange="this.value=mbWeeks();mbDerived()"></label>'+
-      '<label class="field"><span>RIR на старті</span><input type="number" inputmode="numeric" min="1" max="4" value="'+MB.startRIR+'" oninput="MB.startRIR=clamp(+this.value||0,0,4)" onchange="this.value=MB.startRIR;mbDerived()"></label>'+
-      '<label class="field"><span>RIR у кінці</span><input type="number" inputmode="numeric" min="0" max="2" value="'+MB.endRIR+'" oninput="MB.endRIR=clamp(+this.value||0,0,3)" onchange="this.value=MB.endRIR;mbDerived()"></label></div>'+
-      '<p class="tiny muted" id="mb_rirs" style="margin:10px 0 0">'+mbRirLine()+'</p>';
-  }
-  h+='</div>';
+    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="Мій план" oninput="MB.name=this.value"></label></div>';
 
   /* How many days a week. With movements already in the plan, a new number
      rebuilds it (domain/rebuild.js) instead of cutting days off the end. */
@@ -153,7 +149,7 @@ function viewMesoNew(){
   h+='<button class="btn block" onclick="MB.days.push({name:\'День \'+(MB.days.length+1),slots:[]});render()">+ День</button>';
 
   h+='<div id="mb_derived">'+mbDerivedHtml()+'</div>';
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="createMeso()">'+(rp?'Створити мезоцикл':'Почати план')+'</button>'+
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="mbNext()">Далі: як вести план</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbLater()">Продовжити пізніше</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDiscardSheet()">Видалити чернетку</button>';
   return h;
@@ -232,10 +228,13 @@ function forecastCard(fc,weeks,rp){
     'до тижня '+fc.raw+' половина груп дійде до зони, де відновлення вже на межі. Далі накопичувати нема куди. '+
     'Довжина тримається в межах '+MESO_MIN+'–'+MESO_MAX+' тижнів.</p>';
   if(rp&&weeks!==fc.weeks)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Розрахункова довжина — '+fc.weeks+' тижнів; ти поставив '+weeks+'.</p>';
+  /* Name over figures, not beside them. Three things on one line — a muscle,
+     "8 сетів, +2 на тиждень" and a pill — do not fit a phone: the longer
+     names ran under the figures or broke in two, and the rows sat ragged. */
   h+='<div style="margin-top:10px">'+fc.rows.slice().sort((a,b)=>a.zone-b.zone).map(r=>
-    '<div class="lrow" style="padding:8px 0"><span class="grow sm">'+mn(r.k)+'</span>'+
-    '<span class="tiny dim num">'+r.start+' сетів, +'+r.rate+' на тиждень</span>'+
-    '<span class="pill '+(r.zone<=weeks?'warn':'')+'">тиждень '+r.zone+'</span></div>').join('')+'</div>';
+    '<div class="lrow" style="padding:8px 0"><span class="grow"><span class="sm" style="display:block">'+mn(r.k)+'</span>'+
+    '<span class="tiny dim num" style="display:block;margin-top:2px">'+r.start+' сетів, +'+r.rate+' на тиждень</span></span>'+
+    '<span class="pill '+(r.zone<=weeks?'warn':'')+'" style="flex:0 0 auto">тиждень '+r.zone+'</span></div>').join('')+'</div>';
   if(late.length)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Уже на старті вище MAV: '+late.map(r=>mn(r.k)).join(', ')+'. Рости буде нікуди — зменш сети.</p>';
   if(low.length)h+='<p class="tiny muted" style="margin:8px 0 0">Нижче MEV на старті: '+low.map(r=>mn(r.k)).join(', ')+'. Це підтримка, не ріст — якщо так задумано, лишай.</p>';
   return h+'</div>';
@@ -256,14 +255,13 @@ function volLegend(keys){
   return'<p class="tiny muted" style="margin:0 0 10px">Прямі сети; риски: MEV · MAV · MRV. Сіре «+» — непрямі, по пів сету, з орієнтирами не порівнюються.'+
     (keys.some(k=>MUS[k]&&MUS[k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>';
 }
-function createMeso(){
-  if(!MB.name.trim())MB.name=MB.mode==='rp'?'':'Мій план';
-  if(!MB.name.trim()){toast('Назви мезоцикл');return}
+/* The plan is built; the next screen asks how it is run and is where it is
+   started. Nothing is created here, so "back" from there returns to these
+   days with everything as it was left. */
+function mbNext(){
   if(!MB.days.some(d=>d.slots.length)){toast('Додай хоча б одну вправу');return}
-  const m=newMeso({name:MB.name.trim(),weeks:mbWeeks(),startRIR:MB.startRIR,endRIR:MB.endRIR,days:MB.days,
-    kind:MB.kind,tpl:MB.tpl,focus:MB.focus});
-  activateMeso(m);onboard().done=true;save();
-  ST.planDraft=null;MB=null;VW=null;NAV=[];TAB='train';save();toast('План готовий');render();
+  if(!MB.name.trim())MB.name='Мій план';
+  mbKeep();runOpen(MB);
 }
 function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);
@@ -297,8 +295,15 @@ function viewMesoEdit(p){
         '<span class="tiny dim num">'+r.start+' → '+r.now+' сетів</span>'+
         (r.mrv?'<span class="pill bad">MRV ≈ '+r.mrv+'</span>':
          r.strikes?'<span class="pill warn">повтори просіли</span>':
-         '<span class="pill '+(r.zone<=m.weeks?'warn':'')+'">тиждень '+r.zone+'</span>')+'</div>').join('')+'</div>';
+         '<span class="pill '+(!m.plain&&r.zone<=m.weeks?'warn':'')+'">тиждень '+r.zone+'</span>')+'</div>').join('')+'</div>';
   }
+  /* How this plan is run, where the lifter looks at the plan — and, for one
+     run without a block, the way to the other choice. It was promised when
+     that choice was made. */
+  if(m.plain)h+='<div class="sectitle" style="margin-top:18px">Як ведеться</div><div class="card">'+
+    '<b class="sm">Без блоку</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">RIR '+rirFor(m,w)+' щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.</p>'+
+    '<button class="btn sm block ghost" style="margin-top:12px" onclick="runFromPlan(\''+m.id+'\')">Почати на цьому плані мезоцикл</button></div>';
   h+='<button class="btn block ghost danger" style="margin-top:16px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
 }

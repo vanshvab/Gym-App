@@ -22,6 +22,7 @@ const MUSCLE_DAY_MAX=12;        // [GUIDE] "8-12 set per muscle per session maxi
 const DAY_MAX=30;               // second-hand: a published summary of RP's book puts the usual
                                 // session ceiling near 25 sets and calls 30+ suspect. No add past it.
 const DELOAD_RIR=5;             // a deload set is nowhere near failure
+const PLAIN_RIR=2;              // the reserve of a plan run without a block (see "a plan run without a block")
 
 /* ---------- RIR across the accumulation phase ----------
    [GUIDE] "keep reps stable from week to week while letting your RIR decline
@@ -50,12 +51,59 @@ function rirSchedule(weeks,start,end){
   const out=[];levels.forEach(r=>{for(let j=0;j<cnt[r];j++)out.push(r)});
   return out;
 }
-const isDeload=(m,w)=>w>m.weeks;
-const totalWeeks=m=>m.weeks+1;
+/* ---------- a plan run without a block ----------
+   A mesocycle is a way of running a plan, and so is its absence: the same
+   object with one flag, `plain`. It is not a second kind of plan. The days,
+   the slots, the feedback after a session, the measured performance and the
+   load targets are the block's own, and the same functions work them.
+
+   What the flag takes away is the block around the weeks:
+     no RIR ramp  the schedule is flat. That part needs no flag, it is the
+                  existing fields saying so: startRIR === endRIR (PLAIN_RIR
+                  unless another is given), and `rirs` repeats it.
+     no deload    there is no week after `weeks`, so isDeload is never true
+                  and nothing is halved on a schedule.
+     no end       `weeks` is not a length chosen in advance. It is how far
+                  the plan has been trained, plus the week ahead: it grows by
+                  one each time a week is trained in or closed (plainExtend).
+                  There is always a next week for the feedback to write its
+                  sets into, and the plan never reports itself finished.
+
+   What stays, because it is the engine and not the block: sets move per
+   muscle from soreness, pump and measured performance (applyFeedback); two
+   missed sessions in a row are that muscle's local MRV, answered with one
+   recovery session and a resume at fewer sets. That recovery session is the
+   only rest such a plan takes by itself — the interface says so before the
+   lifter chooses it.
+
+   Why a flag, and only one. "The week after the last one is a deload" is
+   what `weeks` means in this object; a plan with no deload cannot be spelled
+   with the fields that were there. Everything else about it can.          */
+const isDeload=(m,w)=>!m.plain&&w>m.weeks;
+const totalWeeks=m=>m.plain?m.weeks:m.weeks+1;
+/* Is there a week after `w` for this session's answers to move? In a block,
+   not after the last accumulation week; in a plain plan, always. */
+const plansNextWeek=(m,w)=>!!m&&(!!m.plain||w<m.weeks);
+/* Give a plain plan its weeks up to `to`: every slot carries its last count
+   forward and the reserve stays where it was. A block is left alone. The
+   reach is bounded so that one bad week number cannot grow a plan without
+   end. Returns the weeks added; the caller saves. */
+function plainExtend(m,to){
+  if(!m||!m.plain)return 0;
+  to=Math.min(Math.round(to)||0,m.weeks+52);
+  if(!m.rirs||m.rirs.length<m.weeks)m.rirs=rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  let n=0;
+  while(m.weeks<to){
+    m.weeks++;n++;
+    m.rirs.push(m.rirs[m.rirs.length-1]);
+    m.days.forEach(d=>d.slots.forEach(sl=>{while(sl.ws.length<m.weeks)sl.ws.push(sl.ws[sl.ws.length-1])}));
+  }
+  return n;
+}
 /* Deload week = weeks+1. The schedule is stored on the plan so that ending a
    block early does not rewrite the targets of weeks already trained. */
 function rirFor(m,w){
-  if(w>m.weeks)return DELOAD_RIR;
+  if(isDeload(m,w))return DELOAD_RIR;
   const s=(m.rirs&&m.rirs.length>=m.weeks)?m.rirs:rirSchedule(m.weeks,m.startRIR,m.endRIR);
   return s[clamp(w,1,s.length)-1];
 }
@@ -71,9 +119,13 @@ function targetRIR(m,w,exId){
    week 1's count carried forward, and feedback moves it from there. The old
    built-in "+1 set every second week" guess is gone.                         */
 function newMeso(o){
-  const weeks=clamp(Math.round(o.weeks)||MESO_MIN,1,12);
-  const sR=o.startRIR==null?3:o.startRIR, eR=o.endRIR==null?0:o.endRIR;
-  return{id:uid(),name:o.name,weeks,start:o.start||today(),goal:o.goal||ST.profile.goal,
+  /* A plain plan starts with the one week it is in and a flat reserve; the
+     length and the two ends of a ramp are a block's to choose. */
+  const plain=!!o.plain;
+  const weeks=plain?1:clamp(Math.round(o.weeks)||MESO_MIN,1,12);
+  const flat=plain?clamp(o.startRIR==null?PLAIN_RIR:Math.round(o.startRIR),0,4):0;
+  const sR=plain?flat:(o.startRIR==null?3:o.startRIR), eR=plain?flat:(o.endRIR==null?0:o.endRIR);
+  const m={id:uid(),name:o.name,weeks,start:o.start||today(),goal:o.goal||ST.profile.goal,
     startRIR:sR,endRIR:eR,rirs:rirSchedule(weeks,sR,eR),active:true,
     kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
     days:o.days.filter(d=>d.slots.length).map(d=>({name:d.name,slots:d.slots.map(s=>{
@@ -83,25 +135,27 @@ function newMeso(o){
       if(s.ss)sl.ss=s.ss;
       return sl;
     })}))};
+  if(plain)m.plain=true;
+  return m;
 }
 function activateMeso(m){ST.mesos.forEach(x=>x.active=false);m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);return save()}
 
 /* Plans made before the deload count had its own field keep it at the end of ws. */
 function plannedSets(m,d,s,w){
   const sl=m.days[d].slots[s];
-  if(w>m.weeks)return sl.dl!==undefined?sl.dl:sl.ws[sl.ws.length-1];
+  if(isDeload(m,w))return sl.dl!==undefined?sl.dl:sl.ws[sl.ws.length-1];
   return sl.ws[clamp(w,1,Math.min(m.weeks,sl.ws.length))-1];
 }
 function setPlanned(m,d,s,w,n){
   const sl=m.days[d].slots[s]; n=clamp(n,0,SLOT_MAX);
-  if(w>m.weeks){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
+  if(isDeload(m,w)){if(sl.dl!==undefined)sl.dl=n;else sl.ws[sl.ws.length-1]=n}
   else sl.ws[clamp(w,1,Math.min(m.weeks,sl.ws.length))-1]=n;
   return save();
 }
 /* A hand edit carries forward the same way feedback does. */
 function setPlannedFrom(m,d,s,w,n){
   const sl=m.days[d].slots[s]; n=clamp(n,0,SLOT_MAX);
-  if(w>m.weeks)return setPlanned(m,d,s,w,n);
+  if(isDeload(m,w))return setPlanned(m,d,s,w,n);
   for(let i=w;i<=m.weeks&&i<=sl.ws.length;i++)sl.ws[i-1]=n;
   return save();
 }
@@ -134,8 +188,9 @@ function mesoWeek(m){
   for(let w=1;w<=totalWeeks(m);w++)if(!weekDone(m,w))return w;
   return totalWeeks(m);
 }
-const mesoFinished=m=>weekDone(m,totalWeeks(m));
-function closeWeek(m,w){m.closed=m.closed||{};m.closed[w]=1;return save()}
+/* A block is over when its deload is. A plain plan has no last week. */
+const mesoFinished=m=>!m.plain&&weekDone(m,totalWeeks(m));
+function closeWeek(m,w){m.closed=m.closed||{};m.closed[w]=1;plainExtend(m,w+1);return save()}
 
 /* ---------- performance of a set ---------- */
 const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
@@ -189,6 +244,7 @@ const LOADWHY={
   reps:'Крок ваги завеликий — та сама вага, більше повторів',
   top:'Верх діапазону повторів — додай вагу',
   hold:'Минулого разу було важче за ціль — та сама вага і повтори',
+  steady:'Запас збігся з ціллю — та сама вага, на повтор більше',
   norir:'Запас минулого разу не записаний — та сама вага, на повтор більше',
   bw:'Без обтяження — додавай повтори',
   rec:'Відновлювальна сесія: половина сетів, повторів і ваги',
@@ -217,8 +273,17 @@ function suggestLoad(exId,m,w,o){
   }
 
   const t=Math.max(m?targetRIR(m,w,exId):2,o.minRIR||0), rir=setRIR(b);
+  /* Landed exactly on the target, in a plan whose target does not move. In a
+     block that case needs no rule of its own: next week's reserve is lower,
+     and the arithmetic below turns the difference into load. A plain plan
+     has no lower reserve coming, so the same arithmetic would hand back the
+     same bar and the same reps for ever. There the step is asked for
+     outright, the way [GUIDE] orders it when weight cannot simply go up —
+     "you can add reps": one more rep at the same load, and from the top of
+     the rep range the next plate. */
+  const steady=!!(m&&m.plain)&&rir!=null&&rir===t;
   if(!(b.w>0)){
-    const reps=rir==null?b.reps+1:Math.round(b.reps+rir-t);
+    const reps=rir==null||steady?b.reps+1:Math.round(b.reps+rir-t);
     return R(b.w,clamp(reps,1,hi),t,'bw');
   }
   if(rir==null){                                   // distance from failure unknown: nothing to compute from
@@ -234,6 +299,10 @@ function suggestLoad(exId,m,w,o){
   const want=Math.round(cap-t);                    // reps at the same load that leave t in reserve
   if(want>hi){nw=stepUp(b.w);return R(nw,clamp(Math.round((30+cap)*b.w/nw-30-t),lo,hi),t,'top')}
   if(want>b.reps)return R(nw,clamp(want,lo,hi),t,'reps');
+  if(steady){
+    if(b.reps>=hi){nw=stepUp(b.w);return R(nw,clamp(Math.round((30+cap)*b.w/nw-30-t),lo,hi),t,'top')}
+    return R(nw,clamp(b.reps+1,lo,hi),t,'steady');
+  }
   return R(nw,reps,t,'hold');
 }
 
@@ -407,6 +476,7 @@ function resumeAfterRecovery(m,k,at,mrvWeek){
           drop (first miss) · mrv (second miss) · recovered · deload · cap · last */
 function applyFeedback(m,sess){
   const out=[]; if(!m||!(sess.week>=1))return out;
+  plainExtend(m,sess.week+1);                       // a plain plan always has the week these answers are for
   m.mus=m.mus||{};
   const w=sess.week, d=sess.dayIdx, dl=isDeload(m,w);
   const fb=sess.fb||{}, perf=dl?{}:perfByMuscle(m,sess);
@@ -445,7 +515,7 @@ function applyFeedback(m,sess){
     if(row.perf!=null)st.strikes=0;
     /* The last accumulation week has no next week to plan: the deload follows
        whatever the answers are, so none are asked for and none are used. */
-    if(w>=m.weeks){row.why='last';return}
+    if(!plansNextWeek(m,w)){row.why='last';return}
     const c=setChange(row.sore,row.perf,row.pump);
     row.why=c.why;
     if(!c.d)return;
@@ -467,6 +537,9 @@ function applyFeedback(m,sess){
 function commitSession(d,o){
   o=o||{};
   const m=ST.mesos.find(x=>x.id===d.mesoId), now=o.now||Date.now(), f=d.fin||{};
+  /* Before anything is written into the plan: both the routine changes and
+     the feedback write "from this week on", and need the week to exist. */
+  if(m&&d.week>=1)plainExtend(m,d.week+1);
   const changes=m?routineChanges(d):[];
   const routine=(o.updateRoutine&&m)?applyRoutineChanges(m,d):0;
   const odd=draftOdd(d,true);
@@ -500,13 +573,20 @@ function mesoSignals(m){
   const w=mesoWeek(m), st=m.mus||{};
   const trained=Object.keys(plannedDirect(m,Math.min(w,m.weeks))).filter(k=>MUS[k]);
   const live=!isDeload(m,w)&&!mesoFinished(m);
-  const atMRV=trained.filter(k=>st[k]&&st[k].mrv);
+  /* In a block a limit that was found stays in view until the block is over.
+     A plain plan is never over, so there it is shown while the recovery
+     session it calls for is still owed, and no longer; the number itself is
+     kept either way (noteMRV, capFor). */
+  const atMRV=trained.filter(k=>st[k]&&st[k].mrv&&(!m.plain||st[k].rec==='due'));
   const watch=live?trained.filter(k=>st[k]&&st[k].strikes===1&&!st[k].mrv):[];
   const rec=live?trained.filter(k=>st[k]&&st[k].rec==='due'):[];
-  return{week:w,live,trained,atMRV,watch,rec,endNow:live&&atMRV.length>=2&&atMRV.length*2>=trained.length};
+  /* endNow is the call to cut accumulation short and deload. A plain plan has
+     neither, so it is never raised there. */
+  return{week:w,live,trained,atMRV,watch,rec,endNow:!m.plain&&live&&atMRV.length>=2&&atMRV.length*2>=trained.length};
 }
 /* Cut the remaining accumulation weeks; the deload becomes the next week. */
 function endAccumulation(m){
+  if(m.plain)return false;                          // nothing to end and no deload to move to
   const w=mesoWeek(m); if(isDeload(m,w))return false;
   const last=ST.sessions.some(s=>s.mesoId===m.id&&s.week===w)?w:w-1;
   if(last<1)return false;
@@ -578,5 +658,30 @@ function repeatMeso(m){
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
   return newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
-    kind:m.kind,tpl:m.tpl,focus:m.focus});
+    kind:m.kind,tpl:m.tpl,focus:m.focus,plain:!!m.plain});
+}
+
+/* ---------- starting a plan ----------
+   Every way a plan begins comes through here: a library program, a plan
+   built by hand, a new start of a plan already there — each of them run as a
+   mesocycle or plainly. `o` is what the lifter chose:
+     name, days            what is trained
+     run                   'meso' (the default) or 'plain'
+     weeks, startRIR, endRIR   a mesocycle's own; when weeks is not given the
+                           length is the ramp forecast for these days
+     kind, tpl, focus      where the days came from
+   Nothing is written unless there is something to train. Starting a plan is
+   also what ends the first run. Returns {ok:false, why:'empty'} or
+   {ok:true, meso, saved}; saying so is the caller's business.               */
+function startPlan(o){
+  const days=((o&&o.days)||[]).filter(d=>d&&d.slots&&d.slots.length);
+  if(!days.length)return{ok:false,why:'empty'};
+  const plain=o.run==='plain';
+  const m=newMeso({name:String(o.name||'').trim(),days,plain,
+    weeks:o.weeks||rampForecast(days).weeks,
+    startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
+    kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus});
+  activateMeso(m);
+  onboard().done=true;
+  return{ok:true,meso:m,saved:save()};
 }
