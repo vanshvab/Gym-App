@@ -115,11 +115,39 @@ function noFill(s){
   });
 }
 
+/* Text the PERSON typed, which the dictionary must not touch.
+   The dictionary is applied by one regex over the whole rendered page, and a
+   short key matches inside anything: a product called "Вівсянка з молоком"
+   came out as "Вівсянка of молоком" with the app in English. His own words are
+   data, not interface, and they are the same in every language.
+
+   So user text is escaped and fenced between two control characters that
+   cannot occur in HTML the app writes; tr() translates what is outside the
+   fences and drops them. Use usr() wherever something the person typed is
+   printed — a food name, a note, a name they gave a plan. */
+const U0='\u0001', U1='\u0002';
+function usr(s){return U0+esc(s)+U1}
+
 /* The render pass: the language, then the attributes the platform needs.
    Everything drawn goes through it, which is the point. */
 function tr(s){
   if(s==null)return s;
-  const out=LANGUAGE()!=='en'?String(s):(TRRE||buildTR(),String(s).replace(TRRE,m=>DICT[m]!==undefined?DICT[m]:m));
+  let out=String(s);
+  if(LANGUAGE()==='en'){
+    TRRE||buildTR();
+    const rep=function(m){return DICT[m]!==undefined?DICT[m]:m};
+    if(out.indexOf(U0)<0)out=out.replace(TRRE,rep);
+    else out=out.split(U0).map(function(chunk,i){
+      if(i===0)return chunk.replace(TRRE,rep);
+      const j=chunk.indexOf(U1);
+      /* An opening fence with no close is a bug upstream, not a reason to
+         mangle the rest of the page: leave that chunk as it is. */
+      if(j<0)return chunk;
+      return chunk.slice(0,j)+chunk.slice(j+1).replace(TRRE,rep);
+    }).join('');
+  } else if(out.indexOf(U0)>=0){
+    out=out.split(U0).join('').split(U1).join('');
+  }
   return out.indexOf('<input')<0?out:noFill(out);
 }
 /* Everything on screen is redrawn in the new language, not only the view:
@@ -137,6 +165,17 @@ function setLang(l){
    Keys are whole phrases as they are rendered: a key must begin and end at a
    word edge, so none starts or ends with a space. */
 Object.assign(DICT,{
+  "Щоденник": "Diary",
+  "Без часу": "No time",
+  "Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.": "No target yet: the engine works out your expenditure from your food and the movement of your weight. Logging food is that data.",
+  "Витрати ще не виміряні. Для цього треба щонайменше два тижні записаної їжі й зважувань — модель рахує витрати з них, а не з формули.": "Expenditure has not been measured yet. That takes at least two weeks of logged food and weigh-ins: the model works it out from those, not from a formula.",
+  "За 30 днів, на день": "Last 30 days, per day",
+  "Різниця": "Difference",
+  "Енергобаланс": "Energy balance",
+  "Білок": "Protein",
+  "Жири": "Fat",
+  "Вуглеводи": "Carbs",
+  "Ціль": "Target",
   "Крок": "Step",
   "Блок завершено": "Block complete",
   "Розвантаження": "Deload",

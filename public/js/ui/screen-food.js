@@ -26,14 +26,15 @@ function viewFood(){
     '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
     '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
 
-  /* The day's own numbers first. The phase card is reference — the rate
-     band, the week of the phase, why the targets are what they are — and it
-     was standing between the reader and the one thing they opened the screen
-     for, which is how much is left today. */
-  h+=dayCard(t,g);
+  /* The dashboard first: the day as a ring, then the week, then the energy
+     balance, swiped through. The phase card is reference — the rate band, the
+     week of the phase, why the targets are what they are — and it was
+     standing between the reader and the one thing they opened the screen for,
+     which is how much is left today. */
+  h+=foodDash();
   h+=dayJudgeNote(d,t);
 
-  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addFoodSheet()">+ Додати їжу</button>'+
+  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ Додати їжу</button>'+
      '<button class="btn" onclick="quickAddSheet()">Швидко</button>'+
      '<button class="btn" onclick="goalsSheet()">Цілі</button></div>';
 
@@ -46,14 +47,14 @@ function viewFood(){
   h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
-  /* The week grid and the analytics are made of logged days. With none in the
-     last two weeks they were six cards each saying "not enough data" — a wall
-     of empty states in front of someone who has not started yet. They appear
-     with the first logged day; the single empty state above says what to do. */
+  /* The analytics are made of logged days: with none in the last two weeks
+     they were a wall of cards each saying "not enough data" in front of
+     someone who has not started yet. The dashboard above is not one of them —
+     it is built from the targets and reads correctly at zero — so it is no
+     longer behind this gate, which is what used to leave this screen empty. */
   let logged=false;
   for(let i=0;i<14&&!logged;i++)logged=dayFood(addDays(today(),-i)).length>0;
   if(logged){
-    h+=weeklyGrid();
     h+=insights(ck);
   }
   h+=habits();
@@ -226,29 +227,150 @@ function dayJudgeNote(d,t){
   return'<div class="tiny dim" style="margin-top:10px">Записано не все? '+
     '<button class="tiny link" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
 }
-function dayItems(d){
-  const items=dayFood(d);
-  /* On its own ground. An empty state with no card under it floated in the
-     page between two cards and read as something that had failed to load. */
-  if(!items.length)return'<div class="card empty" style="padding:26px 14px;margin-top:12px"><b>Поки порожньо</b>'+
-    '<p class="sm">Скануй штрихкод, шукай у базі Open Food Facts або додай свій продукт.</p></div>';
-  const meals={}; items.forEach(i=>(meals[i.meal]=meals[i.meal]||[]).push(i));
-  let h='';
-  Object.keys(meals).forEach(mk=>{
-    const mt=meals[mk].reduce((a,i)=>a+i.per.kcal*i.g/100,0);
-    h+='<div class="sectitle">'+esc(mk)+' · <span class="num">'+Math.round(mt)+'</span> ккал</div><div class="card">';
-    meals[mk].forEach(i=>{
-      h+='<div class="lrow"><div class="grow"><span class="nm sm">'+esc(i.name)+'</span>'+
-        '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
-        delBtn('Видалити запис?','Продукт зникне з цього дня.',()=>rmFood(safeId(i.id)))+'</div>';
-    });
-    h+='</div>';
+/* ---------- the day, hour by hour ----------
+   The whole day, not only the hours with something in them: the empty ones
+   are the point — at a glance you can see the six-hour gap before dinner, and
+   every hour carries its own button, so adding food says WHEN without a
+   second step. The entries that have no clock (everything imported, and
+   everything logged before entries carried one) get a row of their own at the
+   top rather than being dropped into an hour they were never in. */
+let FHOUR=null;
+function addAt(h){FHOUR=(h==null?null:+h);addFoodSheet()}
+/* The time an entry being saved should carry: the hour its button was, or now
+   when the sheet was opened from the page's own button. */
+function pickTime(){return FHOUR==null?null:FHOUR*60}
+
+function hourRow(label,items,hour){
+  let h='<div class="hrow'+(items.length?' has':'')+'">'+
+    '<div class="hlab"><span class="hh">'+esc(label)+'</span>'+
+    (hour==null?'':'<button class="hadd" type="button" aria-label="'+esc(tr('Додати їжу'))+
+      '" onclick="addAt('+hour+')">'+icon('plus',16)+'</button>')+'</div>'+
+    '<div class="hitems">';
+  items.forEach(function(i){
+    h+='<div class="lrow"><div class="grow"><span class="nm sm">'+usr(i.name)+'</span>'+
+      '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
+      delBtn('Видалити запис?','Продукт зникне з цього дня.',function(){rmFood(safeId(i.id))})+'</div>';
   });
+  return h+'</div></div>';
+}
+/* The hour in the reader's own format. Asking the browser for the hour alone
+   gives "7 AM" where the locale uses one and a bare "7" where it does not,
+   which on a column of them reads as a list numbers rather than as times — so
+   a 24-hour locale gets the minutes written out: 07:00. */
+function hourLabel(i){
+  const h12=new Intl.DateTimeFormat(LOC(),{hour:'numeric'}).resolvedOptions().hour12;
+  if(h12)return new Date(2000,0,1,i).toLocaleTimeString(LOC(),{hour:'numeric'});
+  return (i<10?'0':'')+i+':00';
+}
+function dayItems(d){
+  const f=hourFood(d), t=dayTotals(d);
+  let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">Щоденник</div>'+
+    '<span class="tiny dim num">'+t.kcal+' ккал</span></div>';
+  h+='<div class="hours">';
+  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null);
+  for(let i=0;i<24;i++){
+    h+=hourRow(hourLabel(i),f.by[i]||[],i);
+  }
+  return h+'</div>';
+}
+
+/* ---------- the dashboard ----------
+   Three cards you swipe through, which is how the reference app does it and
+   what was asked for: the day, the week, the energy balance. They are all
+   built from targets rather than from logged food, so they stand up on a day
+   with nothing in them — a ring reading 0 of 2922 says something, and that is
+   exactly the screen that used to be empty. (The analytics further down still
+   wait for a logged day; those genuinely have nothing to say without one.) */
+function foodDash(){
+  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d);
+  return'<div class="dash">'+
+    '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
+      '<section class="dashcard">'+dashDay(t,g)+'</section>'+
+      '<section class="dashcard">'+dashWeek()+'</section>'+
+      '<section class="dashcard">'+dashEnergy()+'</section>'+
+    '</div><div class="dashdots" id="dashdots">'+
+      '<i class="on"></i><i></i><i></i></div></div>';
+}
+/* The dots follow the scroll rather than a click, because the card can also
+   be swiped to; rounding on the card's own width is enough, there is no need
+   to watch intersections. */
+function dashDot(el){
+  const n=Math.round(el.scrollLeft/(el.clientWidth||1));
+  const dots=el.parentNode.querySelector('.dashdots');
+  if(!dots)return;
+  for(let i=0;i<dots.children.length;i++)
+    dots.children[i].classList.toggle('on',i===n);
+}
+
+/* An arc open at the bottom, 281 degrees of it, with the three figures the
+   reference puts around it: what is left, what has gone in, what the target
+   is. A full circle would have nowhere to put them. */
+function dashRing(val,goal){
+  /* An explicit arc rather than a dashed circle. A dash pattern depends on
+     where the circle's path happens to start and which way it is wound, which
+     is a thing to guess at; two endpoints worked out from the angles are not.
+     The arc starts bottom-left, sweeps 281 degrees clockwise and ends
+     bottom-right, so the opening is centred under the figure. */
+  const R=58, CX=75, CY=75, A0=129.6, SWEEP=280.8;
+  const pt=function(a){const r=a*Math.PI/180;
+    return (CX+R*Math.cos(r)).toFixed(2)+' '+(CY+R*Math.sin(r)).toFixed(2)};
+  const arc=function(deg,col,extra){
+    if(!(deg>0))return'';
+    const d='M'+pt(A0)+' A'+R+' '+R+' 0 '+(deg>180?1:0)+' 1 '+pt(A0+Math.min(deg,359.9));
+    return'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round"'+(extra||'')+'/>';
+  };
+  const pct=goal>0?Math.min(1,val/goal):0, over=goal>0&&val>goal;
+  return'<svg class="dring" viewBox="0 0 150 150" role="img" aria-label="'+
+    esc(tr('Спожито'))+' '+val+' / '+goal+'">'+
+    arc(SWEEP,'var(--ctl)')+
+    arc(SWEEP*pct,over?'var(--bad)':'var(--hi)')+'</svg>';
+}
+function dashDay(t,g){
+  g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
+  const left=Math.max(0,g.kcal-t.kcal);
+  let h='<div class="dashttl">День</div>'+
+    '<div class="ringwrap">'+
+      '<div class="rside"><b class="num">'+(g.kcal>0?left:'—')+'</b><span>Лишилось</span></div>'+
+      '<div class="rmid">'+dashRing(t.kcal,g.kcal)+
+        '<div class="rin"><b class="num">'+t.kcal+'</b><span>Спожито</span></div></div>'+
+      '<div class="rside"><b class="num">'+(g.kcal>0?g.kcal:'—')+'</b><span>Ціль</span></div>'+
+    '</div>';
+  /* Three macros as named columns, the reference's layout: the name over the
+     bar and the pair of figures under it, so the row can be read across. */
+  h+='<div class="m3">';
+  [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]
+    .forEach(function(r){
+      const pct=r[2]>0?Math.min(100,t[r[1]]/r[2]*100):0;
+      h+='<div><span class="tiny dim">'+r[0]+'</span>'+
+        '<span class="mtrack" style="margin:5px 0"><span class="mfill" style="width:'+pct+'%;background:'+r[3]+'"></span></span>'+
+        '<span class="tiny num">'+t[r[1]]+' / '+(r[2]>0?r[2]:'—')+' г</span></div>';
+    });
+  h+='</div>';
+  if(!(g.kcal>0))h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
+  return h;
+}
+function dashEnergy(){
+  const b=(typeof energyBalance==='function')?energyBalance(30):null;
+  let h='<div class="dashttl">Енергобаланс</div>';
+  if(!b)
+    return h+'<p class="tiny muted" style="margin:10px 0 0">Витрати ще не виміряні. Для цього треба щонайменше два тижні записаної їжі й зважувань — модель рахує витрати з них, а не з формули.</p>'+
+      '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>Їжа</span></div>'+
+      '<span class="eq">−</span><div><b class="num">—</b><span>Витрати</span></div>'+
+      '<span class="eq">=</span><div><b class="num">—</b><span>Різниця</span></div></div>';
+  const s=b.diff>0?'+':'';
+  h+='<div class="tiny dim" style="margin-top:4px">За 30 днів, на день</div>'+
+    '<div class="eqrow" style="margin-top:14px">'+
+      '<div><b class="num">'+fnum(b.intake)+'</b><span>Їжа</span></div>'+
+      '<span class="eq">−</span>'+
+      '<div><b class="num">'+fnum(b.tdee)+'</b><span>Витрати</span></div>'+
+      '<span class="eq">=</span>'+
+      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fnum(b.diff)+'</b><span>Різниця</span></div>'+
+    '</div>';
   return h;
 }
 
 /* ---------- weekly grid, consumed or remaining ---------- */
-function weeklyGrid(){
+function dashWeek(){
   const ws=weekStart(today()), g0=ST.food.goals, g={kcal:fnum(g0.kcal),p:fnum(g0.p),c:fnum(g0.c),f:fnum(g0.f)};
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
   const rows=[['kcal',g.kcal,'var(--hi)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
@@ -258,7 +380,7 @@ function weeklyGrid(){
      "з 0" and it could not be read at all. Each row says what it is, and the
      week has its days along the top. */
   const GRID='display:grid;grid-template-columns:34px repeat(7,1fr) 58px;gap:4px;align-items:end';
-  let h='<div class="sectitle">Тиждень по БЖВ</div><div class="card">';
+  let h='<div class="dashttl">Тиждень по БЖВ</div>';
   /* The weekday names come from the date, not from a list of Ukrainian
      abbreviations: a two-letter dictionary key is exactly the kind that
      matches inside a longer word, and the browser already knows these. */
@@ -290,7 +412,7 @@ function weeklyGrid(){
   h+='<div class="row" style="justify-content:center;margin-top:4px">'+
      '<button class="pill '+(WGMODE==='consumed'?'acc':'')+'" onclick="WGMODE=\'consumed\';render()">Спожито</button>'+
      '<button class="pill '+(WGMODE==='left'?'acc':'')+'" onclick="WGMODE=\'left\';render()">Лишилось</button></div>';
-  return h+'</div>';
+  return h;
 }
 
 /* ---------- insight cards ---------- */
@@ -391,7 +513,7 @@ function quickAddSheet(){
 function saveQuickAdd(){
   const k=+$('#qa_k').value||0;
   if(!k){toast('Вкажи калорії');return}
-  addFood({date:FDAY||today(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
+  addFood({date:FDAY||today(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
     per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
     meal:$('#qa_m').value});
   closeSheet();render();
@@ -441,7 +563,7 @@ function recentList(){
   const r=ST.food.recent.concat(ST.food.custom);
   if(!r.length)return'<p class="muted sm">Нещодавніх продуктів ще немає.</p>';
   return'<div class="sublabel">Нещодавні та свої</div><div class="menu">'+r.slice(0,20).map((x,i)=>
-    '<button class="foodrow" onclick="portionSheet('+i+')"><span class="grow"><span class="nm">'+esc(x.name)+'</span>'+
+    '<button class="foodrow" onclick="portionSheet('+i+')"><span class="grow"><span class="nm">'+usr(x.name)+'</span>'+
     '<span class="tiny dim num" style="display:block">'+fnum(x.per.kcal)+' ккал / 100 г</span></span>'+
     '<span class="addic">'+icon('plus',18)+'</span></button>').join('')+'</div>';
 }
@@ -451,7 +573,7 @@ function portionSheet(i){
 let PF=null;
 function openPortion(f){
   PF=f;
-  sheet('<h3>'+esc(f.name)+'</h3><p class="tiny muted num">На 100 г: '+fnum(f.per.kcal)+' ккал · Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</p>'+
+  sheet('<h3>'+usr(f.name)+'</h3><p class="tiny muted num">На 100 г: '+fnum(f.per.kcal)+' ккал · Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</p>'+
     '<div class="row" style="margin-top:12px"><label class="field grow"><span>Грамів</span><input type="number" id="pf_g" value="100" oninput="pfCalc()"></label>'+
     '<label class="field grow"><span>Прийом</span><select id="pf_m">'+
     ['Сніданок','Обід','Вечеря','Перекус'].map(m=>'<option>'+m+'</option>').join('')+'</select></label></div>'+
@@ -466,7 +588,7 @@ function pfCalc(){
 }
 function savePortion(){
   const g=+$('#pf_g').value||0; if(!g){toast('Вкажи грами');return}
-  addFood({date:FDAY||today(),name:PF.name,g,per:PF.per,meal:$('#pf_m').value,code:PF.code});
+  addFood({date:FDAY||today(),t:pickTime(),name:PF.name,g,per:PF.per,meal:$('#pf_m').value,code:PF.code});
   closeSheet();render();
 }
 function newFoodSheet(){

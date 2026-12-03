@@ -10,12 +10,40 @@ function dayTotals(d){
   dayFood(d).forEach(x=>{const k=x.g/100;t.kcal+=x.per.kcal*k;t.p+=x.per.p*k;t.c+=x.per.c*k;t.f+=x.per.f*k});
   Object.keys(t).forEach(k=>t[k]=Math.round(t[k]));return t;
 }
+/* Minutes since midnight, which is how an entry carries its clock: one small
+   number, no time zone and no parsing, and it sorts. */
+const minsNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 function addFood(o){
-  ST.food.log.push({id:uid(),date:o.date||today(),name:o.name,g:o.g,per:o.per,meal:o.meal||'Прийом',code:o.code||null});
+  const t=(o.t==null||!isFinite(o.t))?minsNow():clamp(Math.round(o.t),0,1439);
+  ST.food.log.push({id:uid(),date:o.date||today(),t:t,name:o.name,g:o.g,per:o.per,meal:o.meal||'Прийом',code:o.code||null});
   ST.food.recent=[{name:o.name,per:o.per,code:o.code||null}]
     .concat(ST.food.recent.filter(x=>x.name!==o.name)).slice(0,40);
   save();
 }
+/* A day split into the hours it was eaten in. Entries written before the log
+   carried a clock, and every entry imported from another app, have no time at
+   all — they are not guessed at and not dropped: they come back under `none`
+   and the screen gives them a row of their own. */
+function hourFood(d){
+  const by={}, none=[];
+  dayFood(d).forEach(function(f){
+    const t=f.t;
+    if(typeof t!=='number'||!isFinite(t)||t<0||t>1439){none.push(f);return}
+    const h=Math.floor(t/60);
+    (by[h]=by[h]||[]).push(f);
+  });
+  Object.keys(by).forEach(function(h){by[h].sort(function(a,b){return a.t-b.t})});
+  return {by:by,none:none};
+}
+/* What one list of entries comes to. */
+function sumFood(list){
+  const t={kcal:0,p:0,c:0,f:0};
+  (list||[]).forEach(function(x){const k=x.g/100;
+    t.kcal+=x.per.kcal*k;t.p+=x.per.p*k;t.c+=x.per.c*k;t.f+=x.per.f*k});
+  Object.keys(t).forEach(function(k){t[k]=Math.round(t[k])});
+  return t;
+}
+
 /* `counted` is false for a day judged incomplete (below). Whoever averages
    these days must skip such a day exactly as it skips an empty one. */
 function foodDays(n){
