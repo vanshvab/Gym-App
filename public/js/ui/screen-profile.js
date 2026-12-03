@@ -135,6 +135,10 @@ function delSession(id){
 }
 
 /* ---------- data ---------- */
+/* The backup is ST and only ST. Cycle and wellbeing live under their own key
+   and are not in it — not by a filter here, which the next person would have
+   to remember, but because they were never in the object being serialised.
+   SECURITY.md explains why a file on disk is already off the device. */
 function exportData(){
   const blob=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});
   const a=document.createElement('a');
@@ -159,8 +163,12 @@ function doImport(inp){
   }catch(e){toast('Файл не читається')}};
   r.readAsText(f);
 }
+/* "Clear everything" has to mean everything. The intimate store is separate so
+   that it does not travel by accident — but separate must not turn into left
+   behind: a person who wipes the app and finds their period dates still on the
+   device has been told a lie by the button. */
 function wipe(){
-  confirmSheet('Очистити все?','Буде стерто всі тренування, їжу й налаштування. Дію не відмінити.','Стерти все',function(){
-    ST=blank();save();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
+  confirmSheet('Очистити все?','Буде стерто всі тренування, їжу, налаштування й усі записи про цикл і самопочуття. Дію не відмінити.','Стерти все',function(){
+    ST=blank();save();wipePrivate();VW=null;MB=null;NAV=[];TAB='train';applyTheme();render();
   });
 }

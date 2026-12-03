@@ -78,7 +78,7 @@ function applyTheme(){
 }
 window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
 
-load();applyTheme();
+load();ploadPrivate();applyTheme();
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */
