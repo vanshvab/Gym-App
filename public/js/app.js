@@ -41,6 +41,9 @@ function viewFor(cur,ob){
 }
 let NAVDEPTH=0;
 function render(){
+  /* A row left hanging open would survive a redraw with no way to close it:
+     the element it was is gone. See ui/swipe-row.js. */
+  if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
   /* Leaving the logger remembers how far down it was scrolled. */

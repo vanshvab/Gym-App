@@ -624,6 +624,15 @@ main{padding-block:8px 44px;
 .fact.on{color:var(--fg)}
 .fact:active{background:var(--ctl-press)}
 
+/* Swipe a row aside to uncover its delete. The row itself slides; the red
+   action sits under it and is only ever as tall as the row, so a long row
+   does not grow a red column down the screen. */
+.swdel{position:absolute;top:0;right:-88px;width:88px;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bad);color:#fff;border:0;font-weight:700;
+  font-size:var(--fs-sm);border-radius:0}
+.swrow,.swopen{touch-action:pan-y}
+
 /* Where a number came from, on the number itself. Three states that read at
    a glance: yours is filled, measured is outlined, an estimate is dashed —
    the dash says "not settled yet" without a word. */
@@ -1643,6 +1652,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/tabs.js"></script>
+<script src="js/ui/swipe-row.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>

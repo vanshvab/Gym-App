@@ -313,6 +313,10 @@ const SWIPE_EDGE=28;     // px at either edge that belong to the browser
 const SWIPE_SLOPE=1.7;   // how much more horizontal than vertical it must be
 
 function swipeBlocked(el){
+  /* A row that can be swiped to delete owns the sideways gesture there —
+     both are horizontal, and this is exactly the collision the gesture
+     tests exist for. See ui/swipe-row.js. */
+  if(typeof swrRow==='function'&&swrRow(el))return true;
   for(let n=el;n&&n!==document.body;n=n.parentElement){
     if(n.matches&&n.matches('input,textarea,select,button,a,canvas,svg,[contenteditable]'))return true;
     const ox=getComputedStyle(n).overflowX;
