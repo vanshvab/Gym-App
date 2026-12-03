@@ -76,10 +76,10 @@ function viewMesoNew(){
   h+='<div class="card"><label class="field"><span>Назва</span>'+
     '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="'+(rp?'CUT MESO2':'Мій план')+'" oninput="MB.name=this.value"></label>';
   if(rp){
-    h+='<div class="row" style="margin-top:10px">'+
-      '<label class="field grow"><span>Тижнів накопичення</span><input type="number" min="3" max="8" value="'+mbWeeks()+'" oninput="MB.weeks=clamp(+this.value||0,3,8)" onchange="render()"></label>'+
-      '<label class="field grow"><span>RIR на 1-му тижні</span><input type="number" min="1" max="4" value="'+MB.startRIR+'" oninput="MB.startRIR=clamp(+this.value||0,0,4)" onchange="render()"></label>'+
-      '<label class="field grow"><span>RIR на останньому</span><input type="number" min="0" max="2" value="'+MB.endRIR+'" oninput="MB.endRIR=clamp(+this.value||0,0,3)" onchange="render()"></label></div>'+
+    h+='<div class="fieldrow" style="margin-top:10px">'+
+      '<label class="field"><span>Тижнів росту</span><input type="number" min="3" max="8" value="'+mbWeeks()+'" oninput="MB.weeks=clamp(+this.value||0,3,8)" onchange="render()"></label>'+
+      '<label class="field"><span>RIR на старті</span><input type="number" min="1" max="4" value="'+MB.startRIR+'" oninput="MB.startRIR=clamp(+this.value||0,0,4)" onchange="render()"></label>'+
+      '<label class="field"><span>RIR у кінці</span><input type="number" min="0" max="2" value="'+MB.endRIR+'" oninput="MB.endRIR=clamp(+this.value||0,0,3)" onchange="render()"></label></div>'+
       '<p class="tiny muted" style="margin:10px 0 0">RIR по тижнях: <b class="num">'+rirSchedule(mbWeeks(),MB.startRIR,MB.endRIR).join(' → ')+'</b>, далі розвантаження.'+
       (MB.weeks&&has&&MB.weeks!==fc.weeks?' <button class="tiny" style="text-decoration:underline" onclick="MB.weeks=null;render()">Повернути розрахункову довжину</button>':'')+'</p>';
   }

@@ -131,6 +131,13 @@ input[type=text],input[type=email],input[type=number],input[type=date],input[typ
   width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line)}
 input[type=number]{font-variant-numeric:tabular-nums}
 label.field{display:block}
+/* Three fields side by side whose labels are different lengths. Laid out as a
+   row they each take their own height, so the boxes end up on different
+   lines and the whole thing reads as broken. A grid with the items bottom
+   aligned keeps the boxes on one line whatever the label says, in any
+   language. */
+.fieldrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
+.fieldrow>label.field>span{min-height:2.4em}
 label.field>span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--fg-3);margin-bottom:7px;font-weight:500}
 
