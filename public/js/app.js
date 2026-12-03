@@ -46,9 +46,15 @@ function render(){
 
   /* One screen failing must not take the app with it: the tab bar is drawn
      below, and without it there is no way off a screen that cannot be drawn. */
+  /* Redrawing the screen you are already on must not move you. Every edit in
+     the plan builder redraws, and losing your place halfway down a long plan
+     reads as the page scrolling by itself. Only a redraw of the SAME screen
+     keeps the position; going somewhere new is handled below. */
+  const keepY=(now===was&&now!=null)?window.scrollY:null;
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
+  if(keepY)window.scrollTo(0,keepY);
   try{afterRenderEx()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */

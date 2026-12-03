@@ -8,6 +8,11 @@
    SCREEN: plan builder
    ============================================================ */
 let MB=null;
+/* Why oninput and not onchange. On iOS a number field fires `change` when it
+   loses focus; tapping a button that re-renders the screen can destroy the
+   field first, and the typed value is gone. So every field writes into MB as
+   it is typed, and only redraws the derived cards on the way out. Nothing the
+   lifter types can be lost by a redraw. */
 const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:textfield';   // room for two digits
 function newBuilder(mode,from){
   MB={mode:mode||'custom',name:from?from.name:'',weeks:null,startRIR:3,endRIR:0,
@@ -26,12 +31,12 @@ function viewMesoNew(){
   else h+='<p class="muted sm" style="margin:0 0 12px">Свої дні, вправи, сети й повтори. Скільки сетів додавати з тижня в тиждень і коли розвантажитись, застосунок вирішує з твоїх відповідей після тренувань.</p>';
 
   h+='<div class="card"><label class="field"><span>Назва</span>'+
-    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="'+(rp?'CUT MESO2':'Мій план')+'" onchange="MB.name=this.value"></label>';
+    '<input type="text" id="mb_name" value="'+esc(MB.name)+'" placeholder="'+(rp?'CUT MESO2':'Мій план')+'" oninput="MB.name=this.value"></label>';
   if(rp){
     h+='<div class="row" style="margin-top:10px">'+
-      '<label class="field grow"><span>Тижнів накопичення</span><input type="number" min="3" max="8" value="'+mbWeeks()+'" onchange="MB.weeks=clamp(+this.value||0,3,8);render()"></label>'+
-      '<label class="field grow"><span>RIR на 1-му тижні</span><input type="number" min="1" max="4" value="'+MB.startRIR+'" onchange="MB.startRIR=clamp(+this.value||0,0,4);render()"></label>'+
-      '<label class="field grow"><span>RIR на останньому</span><input type="number" min="0" max="2" value="'+MB.endRIR+'" onchange="MB.endRIR=clamp(+this.value||0,0,3);render()"></label></div>'+
+      '<label class="field grow"><span>Тижнів накопичення</span><input type="number" min="3" max="8" value="'+mbWeeks()+'" oninput="MB.weeks=clamp(+this.value||0,3,8)" onchange="render()"></label>'+
+      '<label class="field grow"><span>RIR на 1-му тижні</span><input type="number" min="1" max="4" value="'+MB.startRIR+'" oninput="MB.startRIR=clamp(+this.value||0,0,4)" onchange="render()"></label>'+
+      '<label class="field grow"><span>RIR на останньому</span><input type="number" min="0" max="2" value="'+MB.endRIR+'" oninput="MB.endRIR=clamp(+this.value||0,0,3)" onchange="render()"></label></div>'+
       '<p class="tiny muted" style="margin:10px 0 0">RIR по тижнях: <b class="num">'+rirSchedule(mbWeeks(),MB.startRIR,MB.endRIR).join(' → ')+'</b>, далі розвантаження.'+
       (MB.weeks&&has&&MB.weeks!==fc.weeks?' <button class="tiny" style="text-decoration:underline" onclick="MB.weeks=null;render()">Повернути розрахункову довжину</button>':'')+'</p>';
   }
@@ -39,22 +44,26 @@ function viewMesoNew(){
 
   /* How many days a week. With movements already in the plan, a new number
      rebuilds it (domain/rebuild.js) instead of cutting days off the end. */
-  h+='<div class="sectitle" style="margin-top:18px">Днів на тиждень</div>'+dayPills(MB.days.filter(d=>d.slots.length).length||MB.days.length,0,'mbDays')+
+  /* The selected pill is how many days the plan HAS. Counting only the days
+     that already hold movements made the selection jump to a number the
+     lifter never pressed, and on a plan with empty days it highlighted
+     nothing at all. */
+  h+='<div class="sectitle" style="margin-top:18px">Днів на тиждень</div>'+dayPills(MB.days.length,0,'mbDays')+
     (MB.rb?rebuildNote(MB.rb):'<p class="tiny muted" style="margin:10px 2px 0">'+(has?'Зміниш число — план перебудується під нього: тижневий обʼєм кожної групи лишиться, зміниться розклад по днях.':'Скільки днів на тиждень ти реально маєш?')+'</p>');
 
   h+='<div class="sectitle" style="margin-top:18px">Дні</div>';
   MB.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
-      '<input type="text" value="'+esc(d.name)+'" onchange="MB.days['+di+'].name=this.value" style="font-weight:600">'+
+      '<input type="text" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
       const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId));
       h+='<div class="lrow" style="flex-wrap:wrap"><span class="grow sm" style="flex-basis:100%">'+esc(exTitle(s.exId))+'</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" onchange="'+at+'.sets=clamp(+this.value||1,1,8);render()">'+
+        '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="render()">'+
         '<span class="tiny dim">сетів ×</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" onchange="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
+        '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
         '<span class="tiny dim">–</span>'+
-        '<input type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" style="'+NUMBOX+'" onchange="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
+        '<input type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" style="'+NUMBOX+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
         '<span class="tiny dim grow">повт.</span>'+
         '<button class="tiny" style="color:var(--bad)" onclick="MB.days['+di+'].slots.splice('+si+',1);render()">✕</button></div>';
     });
@@ -72,7 +81,7 @@ function viewMesoNew(){
   return h;
 }
 /* ---------- days a week ---------- */
-const dayWord=n=>n+(n>4?' днів':' дні');
+const dayWord=n=>n+(n===1?' день':n>4?' днів':' дні');
 function dayPills(cur,native,fn){
   return'<div class="row wrap">'+[2,3,4,5,6].map(n=>
     '<button class="pill '+(cur===n?'acc':'')+'" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+dayWord(n)+
@@ -82,8 +91,15 @@ function dayPills(cur,native,fn){
 function rebuildNote(r){
   if(!r||r.same)return'';
   const names=a=>a.map(k=>mn(k)).join(', ');
-  let h='<div class="card" style="margin-top:12px"><b class="sm">Перебудовано: було '+dayWord(r.from)+', стало '+dayWord(r.n)+'</b>';
-  if(!r.trimmed.length)h+='<p class="tiny muted" style="margin:8px 0 0">Тижневий обʼєм кожної групи той самий — сетів на тиждень: '+r.sets[1]+'. Змінився тільки розклад по днях.</p>';
+  const got=r.n+(r.padded||0);
+  let h='<div class="card" style="margin-top:12px"><b class="sm">'+
+    (r.padded?'Днів у плані: '+dayWord(got):'Перебудовано: було '+dayWord(r.from)+', стало '+dayWord(r.n))+'</b>';
+  if(r.padded)h+='<p class="tiny muted" style="margin:8px 0 0">Наявні вправи вдалось розкласти на '+dayWord(r.n)+
+    ' — щоб заповнити '+dayWord(got)+', роботи в плані поки замало. Решта днів порожні: додай у них вправи.</p>';
+  else if(r.asked&&r.asked!==r.n)h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Ти просив '+dayWord(r.asked)+
+    ', вийшло '+dayWord(r.n)+'.</p>';
+  if(r.padded){}
+  else if(!r.trimmed.length)h+='<p class="tiny muted" style="margin:8px 0 0">Тижневий обʼєм кожної групи той самий — сетів на тиждень: '+r.sets[1]+'. Змінився тільки розклад по днях.</p>';
   else{
     h+='<p class="tiny" style="margin:8px 0 0;color:var(--warn)">Увесь обʼєм не влазить у '+dayWord(r.n)+': стеля — '+SESSION_SETS+' сетів на тренування. Сетів на тиждень: '+r.sets[0]+' → '+r.sets[1]+'.</p>'+
       '<p class="tiny muted" style="margin:6px 0 0">'+r.trimmed.map(t=>mn(t.k)+' '+t.from+' → '+t.to).join(' · ')+'</p>';
@@ -102,7 +118,16 @@ function mbDays(n){
      5 -> 3 -> 5 returns exactly what was built, not a copy of a copy. */
   if(!MB.base||MB.baseSig!==JSON.stringify(MB.days))MB.base=copyDays(MB.days);
   const r=rebuildDays(MB.base,n);
-  MB.days=r.days;MB.rb=r.same?null:r;MB.baseSig=JSON.stringify(MB.days);
+  MB.days=r.days;
+  /* The rebuild can only spread the work that exists: ask for four days with
+     one exercise in the plan and it returns one day, correctly. But the lifter
+     pressed four because they want four — so the missing days are added empty
+     and the note says so. Refusing in silence, which is what happened before,
+     looked exactly like a broken button. */
+  r.padded=0;
+  while(MB.days.length<n){MB.days.push({name:'День '+(MB.days.length+1),slots:[]});r.padded++}
+  MB.rb=(r.same&&!r.padded)?null:r;
+  MB.baseSig=JSON.stringify(MB.days);
   MB.weeks=null;render();
 }
 function mbAdd(di,id){
