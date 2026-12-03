@@ -148,7 +148,7 @@ function applyRoutineChanges(m,d){
   const day=m&&m.days&&m.days[d.dayIdx], plan=d&&d.plan;
   if(!day||!plan)return 0;
   const ch=routineChanges(d); if(!ch.length)return 0;
-  const w=d.week, old=day.slots, deload=w>m.weeks;
+  const w=d.week, old=day.slots, deload=isDeload(m,w);
   const pat=ssPattern(d.entries.map(en=>en.ss));
   day.slots=d.entries.map((en,i)=>{
     const p=en.src!=null?plan[en.src]:null;

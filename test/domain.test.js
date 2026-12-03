@@ -1619,5 +1619,194 @@ t('a plan already running gives its week-1 days to a new block',()=>{
   is(JSON.stringify(B.repeatMeso(m).days.map(d=>d.slots.map(s=>s.ws[0]))),JSON.stringify(days.map(d=>d.slots.map(s=>s.sets))),'repeatMeso still restarts from the same days');
 });
 
+/* ---------- what is trained, then how it is run ----------
+   A plan is started through one door (startPlan) and run one of two ways: as
+   a mesocycle, or plainly, with no block around the weeks. The second is the
+   same object with one flag, so these check both that it is a whole plan and
+   that the flag takes away exactly what the interface says it does.         */
+const TWO_DAYS=()=>[
+  {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3,repLow:6,repHigh:10},{exId:id('Cable Fly'),sets:2,repLow:12,repHigh:20},{exId:id('Lat Pulldown'),sets:3}]},
+  {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}];
+/* Start a plan in a fresh state and hand back a way to train a day of it. */
+function started(o){
+  const {api:B}=boot();
+  const r=B.startPlan(Object.assign({name:'T',days:TWO_DAYS()},o||{})), m=r.meso;
+  let n=0;
+  const run=(week,day,sets,fb)=>{            // sets: {exerciseName:[[w,reps,rir],...]}
+    const d={id:'s'+(++n),date:B.addDays(B.today(),-400+n),started:Date.now(),mesoId:m.id,week,dayIdx:day,dayName:'x',fb:fb||{},
+      entries:m.days[day].slots.map(sl=>{const e=B.exById(sl.exId),rows=sets[e.name];
+        const rec=!!(m.mus[e.pri[0]]&&m.mus[e.pri[0]].rec==='due');
+        return{exId:sl.exId,rec,sets:(rows||[]).map(r=>S(r[0],r[1],r[2]))}})};
+    B.ST.draft=d;return B.commitSession(d).report;
+  };
+  return{B,m,r,run};
+}
+const DAY_A=(reps,rir)=>({'Dumbbell Bench Press':[[30,reps,rir],[30,reps,rir],[30,reps,rir]],'Cable Fly':[[15,15,rir],[15,15,rir]],'Lat Pulldown':[[60,10,rir],[60,10,rir],[60,10,rir]]});
+const DAY_B=(reps,rir)=>({'Incline Dumbbell Press':[[26,reps,rir],[26,reps,rir],[26,reps,rir]],'Seated Cable Row':[[60,10,rir],[60,10,rir],[60,10,rir]]});
+
+t('a plan started the simple way is a whole plan: one flag, a flat reserve, no deload and no end',()=>{
+  const {B,m,r}=started({run:'plain'});
+  ok(r.ok&&r.saved,'started and saved');
+  is([m.plain,m.weeks,m.kind,m.active],[true,1,'custom',true]);
+  is([m.startRIR,m.endRIR,m.rirs],[B.PLAIN_RIR,B.PLAIN_RIR,[B.PLAIN_RIR]],'no ramp is the existing fields saying so');
+  is(B.PLAIN_RIR,2);
+  is(m.days.map(d=>d.slots.map(s=>s.ws)),[[[3],[2],[3]],[[3],[3]]],'the sets asked for, one week held');
+  ok(m.days.every(d=>d.slots.every(s=>B.exById(s.exId)&&s.repLow>0&&s.repHigh>=s.repLow&&s.rest>0)),'every slot is trainable');
+  /* nothing about it is a block */
+  for(let w=1;w<=30;w++){
+    is(B.isDeload(m,w),false,'week '+w+' is not a deload');
+    is(B.rirFor(m,w),2,'week '+w+' reserve');
+    is(B.plannedSets(m,0,0,w),3,'week '+w+' reads, also past what the plan holds');
+  }
+  is(B.targetRIR(m,9,id('Cable Fly')),2);
+  is([B.totalWeeks(m),B.mesoWeek(m),B.mesoFinished(m)],[1,1,false]);
+  is(B.endAccumulation(m),false,'nothing to end');
+  is(B.mesoSignals(m).endNow,false);
+  /* a weeks and a ramp passed by mistake do not make it a block */
+  const odd=started({run:'plain',weeks:6,startRIR:3,endRIR:0}).m;
+  is([odd.weeks,odd.rirs,odd.plain],[1,[2],true]);
+  /* and a plan without the flag is exactly what it was */
+  const blk=started({weeks:5}).m;
+  is(blk.plain,undefined,'a block carries no flag at all');
+  is([B.plainExtend(blk,9),blk.weeks],[0,5],'and is never grown');
+});
+t('a plan started the simple way trains: weeks follow one another and sets still move on feedback',()=>{
+  const {B,m,run}=started({run:'plain'});
+  run(1,0,DAY_A(10,2));
+  is([m.weeks,B.mesoWeek(m)],[2,1],'the week ahead exists as soon as this one is trained in');
+  run(1,1,DAY_B(10,2));is(B.mesoWeek(m),2);
+  /* week 2: recovered, weak pump — the answers have a next week to move */
+  is(B.plansNextWeek(m,2),true);
+  let r=run(2,0,DAY_A(10,2),{chest:{sore:0,pump:0},back:{sore:1,pump:1}});
+  const chest=r.find(x=>x.k==='chest');
+  is([chest.why,chest.d],['add',2],'same table as a block');
+  is([B.plannedDirect(m,2).chest,B.plannedDirect(m,3).chest],[8,10],'added from next week on, this week untouched');
+  run(2,1,DAY_B(10,2));
+  /* a long run: no week is the last, none is a deload, the reserve never moves */
+  const seen={};
+  for(let w=3;w<=14;w++){
+    [run(w,0,DAY_A(10,2)),run(w,1,DAY_B(10,2))].forEach(rep=>rep.forEach(x=>seen[x.why]=1));
+    is([B.mesoWeek(m),m.weeks],[w+1,w+1],'after week '+w);
+  }
+  ok(!seen.last&&!seen.deload,'no "last week" and no deload, got '+Object.keys(seen));
+  is([B.mesoFinished(m),B.isDeload(m,B.mesoWeek(m))],[false,false]);
+  is(m.rirs.length,m.weeks);ok(m.rirs.every(x=>x===2),'flat');
+  ok(m.days.every(d=>d.slots.every(s=>s.ws.length===m.weeks)),'every slot holds every week');
+  is(B.plannedDirect(m,15).chest,10,'what feedback added in week 2 is still there in week 15');
+  is(B.ST.sessions.filter(s=>s.mesoId===m.id).length,28);
+  /* closing a week by hand moves on the same way */
+  B.closeWeek(m,15);is([B.mesoWeek(m),m.weeks],[16,16]);
+  /* a hand edit carries forward */
+  B.setPlannedFrom(m,0,0,16,5);is(B.plannedSets(m,0,0,16),5);
+  run(16,0,DAY_A(10,2));is(B.plannedSets(m,0,0,17),5,'into the week that did not exist yet');
+});
+t('with no ramp to push the bar, a set on target asks for a rep, then for the next plate',()=>{
+  const {B,m,run}=started({run:'plain'});
+  run(1,0,{'Dumbbell Bench Press':[[30,8,2]],'Cable Fly':[[10,20,2]],'Lat Pulldown':[[60,10,4]]});
+  let s=B.suggestLoad(id('Dumbbell Bench Press'),m,2,{lo:6,hi:10});
+  is([s.w,s.reps,s.rir,s.k],[30,9,2,'steady'],'30x8 at the target: same load, one more rep');
+  s=B.suggestLoad(id('Cable Fly'),m,2,{lo:12,hi:20});
+  is([s.w,s.reps,s.k],[11,15,'top'],'top of the range: the next kilo, and the reps that leave the same reserve at it — (30+22)·10/11 − 32');
+  s=B.suggestLoad(id('Lat Pulldown'),m,2,{lo:8,hi:12});
+  is([s.w,s.reps,s.k],[62.5,10,'up'],'more in reserve than the target is still read as load');
+  ok(B.LOADWHY.steady&&s.why===B.LOADWHY.up);
+  /* in a block the same set gets the answer it always got */
+  const blk=started({weeks:6});                    // RIR 3, 3, 2, 2, 1, 0: weeks 1 and 2 share a target
+  blk.run(1,0,{'Dumbbell Bench Press':[[30,8,3]],'Cable Fly':[[10,20,3]],'Lat Pulldown':[[60,10,3]]});
+  s=blk.B.suggestLoad(id('Dumbbell Bench Press'),blk.m,2,{lo:6,hi:10});
+  is([s.w,s.reps,s.k],[30,8,'hold'],'the rule is the plain plan’s alone');
+});
+t('the one rest a plain plan takes by itself: a muscle at its limit gets a recovery session and comes back lower',()=>{
+  const {B,m,run}=started({run:'plain'});
+  const fb={chest:{sore:1,pump:1},back:{sore:1,pump:1}};
+  run(1,0,DAY_A(10,2));run(1,1,DAY_B(10,2));
+  let r=run(2,0,DAY_A(8,0),fb);
+  is(r.find(x=>x.k==='chest').why,'drop');is(B.mesoSignals(m).watch,['chest']);
+  r=run(2,1,DAY_B(8,0));
+  const row=r.find(x=>x.k==='chest');
+  is(row.why,'mrv');is(m.mus.chest.rec,'due');
+  is(B.mesoSignals(m).atMRV,['chest'],'shown while the recovery session is owed');
+  is(B.mesoSignals(m).endNow,false);
+  r=run(3,0,DAY_A(5,5));
+  is(r.find(x=>x.k==='chest').why,'recovered');
+  is(m.mus.chest.resume,{week:3,day:1},'resumes at the next chest session');
+  is(B.mesoSignals(m).atMRV,[],'and not kept on screen for ever in a plan that never ends');
+  is(B.capFor(m,'chest'),row.mrv,'the limit itself is kept');
+  /* half the muscles at their limit at once still raises no call to deload: there is none to call */
+  m.mus.back={mrv:7,strikes:0,rec:'due'};m.mus.chest.rec='due';
+  is([B.mesoSignals(m).atMRV.length,B.mesoSignals(m).endNow],[2,false]);
+});
+t('a plan started as a mesocycle still ramps and deloads',()=>{
+  /* a library program taken as written: the length is the ramp forecast */
+  const days=A.programDays('ul4'), {B,m,r}=started({name:A.programName('ul4'),days,tpl:'ul4'});
+  ok(r.ok);is([m.plain,m.kind,m.tpl],[undefined,'library','ul4']);
+  is(m.weeks,A.rampForecast(days).weeks,'forecast length');
+  is(m.rirs,A.rirSchedule(m.weeks,3,0),'3 down to 0');
+  ok(m.rirs.every((x,i)=>!i||x<=m.rirs[i-1])&&m.rirs[0]===3&&m.rirs[m.weeks-1]===0,'it ramps');
+  is([B.isDeload(m,m.weeks),B.isDeload(m,m.weeks+1),B.rirFor(m,m.weeks+1),B.totalWeeks(m)],[false,true,B.DELOAD_RIR,m.weeks+1]);
+  is(B.plannedSets(m,0,0,m.weeks+1),Math.max(1,Math.round(m.days[0].slots[0].ws[0]/2)),'deload is half of week 1');
+  is(sorted(B.plannedDirect(m,1)),sorted(direct(days)),'week 1 is the program’s own');
+  /* weeks and RIR chosen by hand are what the block gets */
+  const own=started({weeks:5,startRIR:2,endRIR:1}).m;
+  is([own.weeks,own.rirs,own.kind],[5,A.rirSchedule(5,2,1),'custom']);
+  /* and it is trained to its end: the last week plans nothing, the deload closes it */
+  const blk=started({weeks:4}), fb={chest:{sore:0,pump:0}};
+  for(let w=1;w<=4;w++){
+    const a=blk.run(w,0,DAY_A(10,blk.B.rirFor(blk.m,w)),w>1?fb:null);blk.run(w,1,DAY_B(10,blk.B.rirFor(blk.m,w)));
+    if(w===4)is(a.find(x=>x.k==='chest').why,'last');
+    is(blk.B.plansNextWeek(blk.m,w),w<4);
+  }
+  is([blk.B.mesoWeek(blk.m),blk.B.isDeload(blk.m,5),blk.B.mesoFinished(blk.m)],[5,true,false]);
+  ok(blk.run(5,0,DAY_A(5,5)).every(x=>x.why==='deload'),'the deload is read as a deload');
+  blk.run(5,1,DAY_B(5,5));
+  is([blk.B.mesoFinished(blk.m),blk.m.weeks],[true,4],'over, and it never grew');
+  /* starting it again keeps the way it was run */
+  is(blk.B.repeatMeso(blk.m).plain,undefined);
+  is(started({run:'plain'}).B.repeatMeso(started({run:'plain'}).m).plain,true);
+});
+t('the first run completes down every path, and each ends in a state that can be used',()=>{
+  const own=TWO_DAYS();
+  const paths=[
+    ['library, mesocycle',   {name:A.programName('fb3'),days:A.programDays('fb3'),tpl:'fb3'}],
+    ['library, plain',       {name:A.programName('ppl6'),days:A.programDays('ppl6'),tpl:'ppl6',run:'plain'}],
+    ['focus, mesocycle',     {name:A.programName('uls','arms'),days:A.programDays('uls','arms',3),tpl:'uls',focus:'arms',weeks:5,startRIR:3,endRIR:1}],
+    ['focus, plain',         {name:A.programName('uls','back'),days:A.programDays('uls','back',6),tpl:'uls',focus:'back',run:'plain'}],
+    ['own plan, mesocycle',  {name:'Мій план',days:own}],
+    ['own plan, plain',      {name:'Мій план',days:own,run:'plain'}]];
+  paths.forEach(([tag,o])=>{
+    const {api:B}=boot();
+    is(B.onboard().done,false,tag+': a new lifter is in the first run');
+    const r=B.startPlan(o), m=r.meso;
+    ok(r.ok&&r.saved,tag+': started');
+    is(B.onboard().done,true,tag+': the first run is over');
+    is([B.ST.mesos.length,B.ST.mesos[0]===m,m.active,!!m.plain],[1,true,true,o.run==='plain'],tag+': one active plan, run the way that was chosen');
+    is([m.tpl,m.focus],[o.tpl||null,o.focus||null],tag+': where it came from');
+    is(m.days.length,o.days.length,tag+': no day lost');
+    is(B.mesoWeek(m),1,tag);
+    /* usable: the first day can be trained and saved */
+    const d={id:'x',date:B.today(),started:Date.now(),mesoId:m.id,week:1,dayIdx:0,dayName:'x',fb:{},
+      entries:m.days[0].slots.map(sl=>({exId:sl.exId,sets:[S(40,10,B.targetRIR(m,1,sl.exId))]}))};
+    B.ST.draft=d;const res=B.commitSession(d);
+    ok(res.saved&&res.meso===m&&B.dayDone(m,1,0),tag+': day one trained');
+    /* and it survives a reload */
+    B.ST=B.blank();B.load();
+    const back=B.ST.mesos[0];
+    is([B.onboard().done,back.name,!!back.plain,B.ST.sessions.length],[true,o.name,o.run==='plain',1],tag+': reloaded');
+  });
+  /* the way past: no plan at all is also a finished first run */
+  const {api:L}=boot();
+  L.onboard().done=true;L.save();L.ST=L.blank();L.load();
+  is([L.onboard().done,L.ST.mesos.length],[true,0],'later: done, with no plan');
+  /* and what is not a way through: a plan with nothing in it starts nothing */
+  const {api:E}=boot();
+  is(E.startPlan({name:'x',days:[{name:'День 1',slots:[]}]}),{ok:false,why:'empty'});
+  is(E.startPlan({name:'x'}),{ok:false,why:'empty'});
+  is([E.onboard().done,E.ST.mesos.length],[false,0],'nothing written, first run not ended');
+  /* a second plan takes over from the first without losing it */
+  const two=started({run:'plain'}), second=two.B.startPlan({name:'Другий',days:TWO_DAYS()}).meso;
+  is(two.B.ST.mesos.map(x=>[x.name,x.active,!!x.plain]),[['T',false,true],['Другий',true,false]]);
+  ok(second.weeks>=A.MESO_MIN);
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

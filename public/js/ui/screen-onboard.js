@@ -1,13 +1,18 @@
-/* OVERHUMAN — screen: first run, and choosing how to train
-   Registration, then an offer to import, then the question of how to train.
+/* OVERHUMAN — screen: first run, and choosing what to train and how
+   Registration, then an offer to import, then two questions asked in order:
+   what is trained (a ready program or a plan of one's own), and how that plan
+   is run from week to week (a mesocycle, or without a block).
    Theme, language, units, goal and integrations are not asked here; they live
    in the profile.
 */
 
 /* ============================================================
-   First run: account -> import -> how to train
+   First run: account -> import -> what to train -> how to run it
    ============================================================ */
-const OBSTEPS=['auth','import','train'];
+/* 'run' is never returned by onboardStep(): it is the screen the third step
+   leads to, listed so that the bar can count it — "крок 4 із 4" — instead of
+   calling two different questions one step. */
+const OBSTEPS=['auth','import','train','run'];
 function onboardStep(){
   const o=onboard();
   if(o.done)return null;
@@ -89,24 +94,40 @@ function obRedoImport(){
 }
 
 /* ============================================================
-   SCREEN: how to train — three ways to the same engine
-   ============================================================ */
+   SCREEN: what is trained — the first of two questions
+   ============================================================
+   This screen used to offer three siblings: a ready program, a plan of one's
+   own, and "a block by the RP system". The third was not a third kind of
+   plan. The first two answer WHAT is trained; a mesocycle answers HOW a plan
+   is run over the weeks, and it can be laid over either of them. Set beside
+   them as an equal it asked the lifter to choose between a thing and a way of
+   doing it, and to make that choice before there was any plan to run.
+
+   So the question is split. Here: what — two choices and nothing else. Then,
+   with a plan the lifter can see (viewRun): how.
+
+   Under the two there is a list of the plans already there. It is not a third
+   choice of the same kind: it is the lifter's own earlier answer to this very
+   question, offered so that a new start of the plan they are on does not mean
+   building it again. Nobody on a first run has one, so there it is absent. */
 function viewHow(first){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
+  const mine=ST.mesos.slice(-3).reverse();
   return(first?'':'<button class="btn sm ghost" style="margin-bottom:12px" onclick="back()">‹ Назад</button>')+
-    '<h2 style="font-size:22px">Як будемо тренуватися?</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Що б ти не обрав, далі однаково: записуєш сети, після тренування відповідаєш, як відновився, — і наступний тиждень підлаштовується.</p>'+
+    '<h2 style="font-size:22px">Що тренуємо?</h2>'+
+    '<p class="muted sm" style="margin:8px 0 0">Що б ти не обрав, далі однаково: записуєш сети, після тренування відповідаєш, як відновився, — і наступний тиждень підлаштовується. '+
+    'Як вести план із тижня в тиждень, спитаю наступним кроком — коли план уже буде перед очима.</p>'+
     '<div style="margin-top:16px"></div>'+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — і програми з фокусом на одній зоні: руки, спина, шия і трапеції та інші. Обрав — і тренуєшся сьогодні.',"go('lib')")+
-    opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder('custom')")+
-    /* A mesocycle is a way of running a program, not a fourth kind of plan,
-       so this asks which program first (viewLib in its `rp` face) and only
-       then shows the knobs. It used to open an empty builder: every exercise
-       by hand, as if a block could not be made of a ready program. */
-    opt('Блок за системою RP','Для тих, хто знає метод Renaissance Periodization: береш готову програму або свій план, а довжину блоку й запас до відмови по тижнях задаєш сам.',"go('lib',{rp:1})")+
+    opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"openBuilder()")+
     '</div>'+
+    (mine.length?'<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
+      '<button class="lrow" style="width:100%;text-align:left" onclick="runFromPlan(\''+m.id+'\')">'+
+      '<span class="grow"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b><span class="tiny muted" style="display:block;margin-top:3px">'+
+      dayWord(m.days.length)+' · вправ: '+sum(m.days.map(d=>d.slots.length))+' · '+(m.plain?'без блоку':'мезоцикл')+'</span></span><span class="dim">›</span></button>').join('')+'</div>'+
+      '<p class="tiny muted" style="margin:8px 2px 0">Той самий план із початку: сети повертаються до першого тижня.</p>':'')+
     /* The way past. The first two steps each had one — "продовжити без
        акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
        did not want to build a plan right now was held here with the tab bar
@@ -118,7 +139,138 @@ function viewHow(first){
    state: it says no plan is chosen and offers to pick one. */
 function obSkipPlan(){
   onboard().done=true;save();
-  NAV=[];TAB='train';render();window.scrollTo(0,0);
+  RUN=null;NAV=[];TAB='train';render();window.scrollTo(0,0);
+}
+
+/* ============================================================
+   SCREEN: how the plan is run — the second question
+   ============================================================
+   Reached from every way a plan comes to be: a library program taken as
+   written, a plan built or edited in the builder, a plan the lifter already
+   has. The plan is on the screen — its name, its days, its sets — and under
+   it the choice: a mesocycle, or simply training.
+
+   This is where the method is explained, and not a step earlier: what a
+   mesocycle is and why a deload exists mean something next to a plan, and
+   little as an abstract choice before one.
+
+   The mesocycle is chosen when the screen opens, marked as the advice, and
+   the reason is given in two sentences. The other choice is one tap away and
+   says exactly what it keeps and what it gives up; it is a way to train, not
+   a mistake the app lets the lifter make.
+
+   RUN is the plan on this screen (planState, screen-meso.js). When it came
+   through the builder it is the builder's own object, MB, so what is chosen
+   here is kept in the same draft as the days. */
+let RUN=null;
+function runOpen(P){
+  /* Where the screen below was scrolled to, for the way back. */
+  const cur=NAV[NAV.length-1]; if(cur)cur.params.y=window.scrollY;
+  RUN=P;go('run');window.scrollTo(0,0);
+}
+function runKeep(){if(RUN&&RUN===MB)mbKeep()}
+/* Back is not a loss. To the builder: everything stays in the draft. To a
+   program or a plan that was only looked at: there is nothing of the
+   lifter's to keep, and no draft is left behind to be found later. */
+function runBack(){
+  if(RUN===MB)mbKeep();else RUN=null;
+  back();
+  const cur=NAV[NAV.length-1];
+  window.scrollTo(0,(cur&&cur.params.y)||0);
+}
+function runPick(v){RUN.run=v==='plain'?'plain':'meso';runKeep();render()}
+const weekWord=n=>n+(n===1?' тиждень':n>4?' тижнів':' тижні');
+function runMesoSub(){
+  /* The schedule is one thing and wraps as one: broken after its first
+     number it reads as a stray "3" and a row of arrows. */
+  return weekWord(planWeeks(RUN))+' росту і тиждень розвантаження. Запас до відмови (RIR) меншає щотижня: <span class="num" style="white-space:nowrap">'+
+    rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'.</span>';
+}
+function runRirLine(){
+  const fc=rampForecast(RUN.days);
+  return'RIR по тижнях: <b class="num">'+rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'</b>, далі розвантаження.'+
+    (RUN.weeks&&RUN.weeks!==fc.weeks?' <button class="tiny" style="text-decoration:underline" onclick="RUN.weeks=null;runKeep();render()">Повернути розрахункову довжину</button>':'');
+}
+/* What follows from the three fields, redrawn in place so that the field the
+   lifter has just tapped into keeps its focus and its keyboard (the reason is
+   told at mbDerived). */
+function runDerived(){
+  const a=$('#run_rirs'), f=$('#run_fc'), s=$('#run_msub'), w=$('#run_weeks');
+  if(!RUN||!f){render();return}
+  if(a)a.innerHTML=tr(runRirLine());
+  if(s)s.innerHTML=tr(runMesoSub());
+  f.innerHTML=tr(forecastCard(rampForecast(RUN.days),planWeeks(RUN),true));
+  if(w&&document.activeElement!==w)w.value=planWeeks(RUN);
+  runKeep();
+}
+function viewRun(){
+  if(!RUN&&mbResume())RUN=MB;
+  if(!RUN)return'<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
+    '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p></div>';
+  const P=RUN, meso=P.run!=='plain', first=!!onboardStep();
+  const days=P.days.filter(d=>d.slots.length), setsOf=d=>sum(d.slots.map(s=>+s.sets||0));
+  const choice=(v,title,tag,sub)=>'<button class="choice" role="radio" aria-checked="'+((v==='meso')===meso)+'" onclick="runPick(\''+v+'\')">'+
+    '<span class="dot" aria-hidden="true"></span><span class="grow"><span class="spread"><b>'+title+'</b>'+
+    (tag?'<span class="pill">'+tag+'</span>':'')+'</span>'+sub+'</span></button>';
+  const para=(t,top)=>'<p class="muted sm" style="margin:'+(top==null?10:top)+'px 0 0">'+t+'</p>';
+
+  let h='<button class="btn sm ghost" onclick="runBack()">‹ Назад</button>'+
+    '<h2 style="font-size:22px;margin:12px 0 4px">Як вести цей план?</h2>'+
+    '<p class="muted sm" style="margin:8px 0 14px">Що тренуємо — вирішено. Лишилось одне: як вести план із тижня в тиждень.</p>';
+
+  /* The plan itself, so the question is asked about something visible. */
+  h+='<div class="card"><label class="field"><span>Назва</span>'+
+    '<input type="text" id="run_name" value="'+esc(P.name)+'" placeholder="Мій план" oninput="RUN.name=this.value" onchange="runKeep()"></label>'+
+    '<p class="tiny muted" style="margin:12px 0 2px">'+dayWord(days.length)+' · вправ: '+sum(days.map(d=>d.slots.length))+' · сетів на тиждень: <span class="num">'+sum(days.map(setsOf))+'</span></p>'+
+    days.map((d,i)=>'<div class="lrow" style="padding:8px 0"><span class="tiny dim num" style="flex:0 0 26px">D'+(i+1)+'</span>'+
+      '<span class="grow sm" style="overflow-wrap:anywhere">'+esc(d.name)+'</span>'+
+      '<span class="tiny muted num" style="flex:0 0 auto">'+setsOf(d)+' сетів</span></div>').join('')+'</div>';
+
+  h+='<div class="stack" role="radiogroup" aria-label="Як вести цей план?" style="margin-top:12px">'+
+    choice('meso','Мезоцикл','Радимо','<span class="tiny muted" id="run_msub" style="display:block;margin-top:4px">'+runMesoSub()+'</span>')+
+    choice('plain','Просто тренуватись','','<span class="tiny muted" style="display:block;margin-top:4px">Без блоку й без розвантаження за розкладом. '+
+      'Запас до відмови щотижня той самий: RIR <span class="num">'+PLAIN_RIR+'</span>.</span>')+'</div>';
+
+  if(meso){
+    h+='<div class="sectitle">Що таке мезоцикл і навіщо розвантаження</div><div class="card">'+
+      para('Мезоцикл — не окремий вид плану, а спосіб вести цей: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці.',0)+
+      para('Починаєш із запасом і з малого обʼєму. Щотижня запас до відмови меншає, а сети додаються — поки тіло встигає відновлюватись.')+
+      para('Разом із навантаженням росте втома, і з часом саме вона, а не мʼяз, не дає повторити повтори минулого тижня. Тиждень розвантаження — половина сетів і повторів — знімає її, і наступний блок знову починається з малого обʼєму.')+
+      para('<b style="color:var(--fg);font-weight:500">Чому радимо його.</b> Застосунок побудований на цьому методі — Renaissance Periodization Майка Ізраетеля. '+
+        'Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.')+'</div>';
+    if(P.tune){
+      h+='<div class="sectitle">Тижні й RIR</div><div class="card"><div class="fieldrow">'+
+        '<label class="field"><span>Тижнів росту</span><input type="number" inputmode="numeric" id="run_weeks" min="3" max="8" value="'+planWeeks(P)+'" oninput="RUN.weeks=clamp(+this.value||0,3,8)" onchange="this.value=planWeeks(RUN);runDerived()"></label>'+
+        '<label class="field"><span>RIR на старті</span><input type="number" inputmode="numeric" min="1" max="4" value="'+P.startRIR+'" oninput="RUN.startRIR=clamp(+this.value||0,0,4)" onchange="this.value=RUN.startRIR;runDerived()"></label>'+
+        '<label class="field"><span>RIR у кінці</span><input type="number" inputmode="numeric" min="0" max="2" value="'+P.endRIR+'" oninput="RUN.endRIR=clamp(+this.value||0,0,3)" onchange="this.value=RUN.endRIR;runDerived()"></label></div>'+
+        '<p class="tiny muted" id="run_rirs" style="margin:10px 0 0">'+runRirLine()+'</p></div>'+
+        '<div id="run_fc">'+forecastCard(rampForecast(P.days),planWeeks(P),true)+'</div>';
+    } else h+='<button class="btn block ghost sm" style="margin-top:12px" onclick="RUN.tune=true;runKeep();render()">Задати тижні й RIR самому</button>';
+  } else {
+    h+='<div class="sectitle">Що означає «просто тренуватись»</div><div class="card">'+
+      para('Той самий план і той самий облік, але без блоку навколо: тижні йдуть один за одним, і план не закінчується, доки сам його не зміниш.',0)+
+      para('<b style="color:var(--fg);font-weight:500">Що лишається.</b> Після тренування відповідаєш, як відновився, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.')+
+      para('<b style="color:var(--fg);font-weight:500">Чого немає.</b> Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR '+PLAIN_RIR+'. Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш сам.')+
+      para('Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.')+
+      para('Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.')+'</div>';
+  }
+
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="runStart()">'+(meso?'Почати мезоцикл':'Почати без блоку')+'</button>'+
+    /* The same way past as on the step before: nobody is held here. */
+    (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
+  return h;
+}
+/* The one place a plan is started from the interface. The deciding is
+   domain/meso.js (startPlan); this reads the screen, reports and moves on. */
+function runStart(){
+  const P=RUN; if(!P)return;
+  const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,
+    weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus});
+  if(!r.ok){toast('Додай хоча б одну вправу');return}
+  /* A plan that came through the builder was its draft; it is a plan now. */
+  if(P===MB){ST.planDraft=null;MB=null;save()}
+  RUN=null;VW=null;NAV=[];TAB='train';
+  toast(r.meso.plain?'План розпочато':'Мезоцикл розпочато');render();window.scrollTo(0,0);
 }
 
 /* ---------- library ----------
@@ -139,13 +291,16 @@ function obSkipPlan(){
    what the focus does — how often the zone is trained — in the lifter's own
    number of days.
 
-   The same screen has a second face (`rp`), reached from "Блок за системою
-   RP": there the pick does not open the program, it becomes the days of a
-   new mesocycle in the builder, with the RP controls over them. */
+   The screen had a second face, "new mesocycle", in which a pick became the
+   days of a block. It is gone with the question it answered: every program
+   picked here is asked how it is run on the next screen but one (viewRun),
+   so one face does what two did. What that face alone offered has moved:
+   the lifter's own plans are on the "what" screen, the explanation of a
+   mesocycle is on the "how" screen, and "from nothing" is still here, at the
+   bottom, for whoever read the whole list and found nothing. */
 let LIBDAYS=0;
 function libDays(n){LIBDAYS=LIBDAYS===n?0:n;render()}
 function progPer(P){return LIBDAYS||P.per}
-const libRP=()=>{const c=NAV.length?NAV[NAV.length-1]:null;return!!(c&&c.screen==='lib'&&c.params&&c.params.rp)};
 /* Sessions a week, over the muscles the library is written around. "Кожна"
    would be a lie about a rebuild that stopped training a muscle altogether,
    so a plan that dropped one says "решта груп" and the note below names them. */
@@ -168,13 +323,11 @@ function focusBaseLine(r){
   return r.same?'Основа: '+progById(focusBase(r.n)).n.split(' · ')[0]+'.'
     :'Окремо на '+dayWord(r.n)+' не написано — перебудовано: було '+dayWord(r.from)+'.';
 }
-function viewLib(p){
-  const rp=!!(p&&p.rp), n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
+function viewLib(){
+  const n=LIBDAYS, S=PROGRAMS.find(x=>x.spec);
   const list=PROGRAMS.filter(x=>!x.spec).sort((a,b)=>n?((b.per===n)-(a.per===n)):0);
   let h='<button class="btn sm ghost" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0 4px">'+(rp?'Новий мезоцикл':'Готові програми')+'</h2>'+
-    (rp?'<p class="muted sm" style="margin:8px 0 12px">Мезоцикл — не окремий вид плану, а спосіб вести програму: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці. '+
-      'Обери, яку програму так вести. Тижні росту й RIR задаси на наступному кроці.</p>':'')+
+    '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
     '<p class="tiny muted" style="margin:0 2px 0">'+(n?'Кожну програму показано на '+dayWord(n)+'. Написані під інше число днів перебудовано: обʼєм на групу той самий, розклад інший.':'Програми показано так, як вони написані. Обери число — і будь-яку буде перебудовано під нього.')+'</p>'+
@@ -204,28 +357,19 @@ function viewLib(p){
         '<span class="tiny'+(f.lo<3?'':' muted')+'" style="display:block;margin-top:3px'+(f.lo<3?';color:var(--warn)':'')+'">'+f.text+'</span></span>'+
         '<span class="dim">›</span></button>'}).join('')+'</div>';
 
-  if(rp){
-    /* A block is most often made of the plan the lifter is already on. */
-    const mine=ST.mesos.slice(-3).reverse();
-    if(mine.length)h+='<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
-      '<button class="lrow" style="width:100%;text-align:left" onclick="mesoFromPlan(\''+m.id+'\')">'+
-      '<span class="grow"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b><span class="tiny muted" style="display:block;margin-top:3px">'+
-      dayWord(m.days.length)+' · вправ: '+sum(m.days.map(d=>d.slots.length))+'</span></span><span class="dim">›</span></button>').join('')+'</div>';
-    /* From nothing: still here, and plainly the exception. */
-    h+='<div class="sectitle">Без програми</div>'+
-      '<button class="btn block ghost" onclick="openBuilder(\'rp\');window.scrollTo(0,0)">Зібрати з нуля</button>'+
-      '<p class="tiny muted" style="margin:8px 2px 0">Порожній план: дні, вправи й сети додаєш сам.</p>';
-  }
+  /* From nothing: still here, and plainly the exception. */
+  h+='<div class="sectitle">Без програми</div>'+
+    '<button class="btn block ghost" onclick="openBuilder();window.scrollTo(0,0)">Зібрати з нуля</button>'+
+    '<p class="tiny muted" style="margin:8px 2px 0">Порожній план: дні, вправи й сети додаєш сам.</p>';
   return h;
 }
-/* A line of the library was pressed. In the ordinary face that opens the
-   program; in the `rp` face the program becomes the days of a new block. */
+/* A line of the library was pressed: the program opens. */
 function libPick(id,focus){
   if(focus)PFOCUS=focus;
   /* Where the library was scrolled to, so that "back" returns to the line that
      was pressed and not to the top of a two-screen list. */
   const cur=NAV[NAV.length-1]; if(cur&&cur.screen==='lib')cur.params.y=window.scrollY;
-  if(libRP())mesoFrom(id);else{go('prog',{id:id});window.scrollTo(0,0)}
+  go('prog',{id:id});window.scrollTo(0,0);
 }
 function libToFocus(){const e=$('#libfocus');if(e)e.scrollIntoView()}
 /* Back from a program to the library, at the place it was left. */
@@ -260,8 +404,11 @@ function viewProgram(p){
     if(focus==='necktraps')h+='<p class="tiny muted" style="margin:10px 0 0">Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. '+
       'Обʼєм на старті малий: нетренована шия дуже болить.</p>';
   }
-  h+='<div class="card" style="margin-top:16px"><div class="readout"><b class="num">'+fc.weeks+'</b><span>тижнів росту + тиждень розвантаження</span></div>'+
-    '<p class="tiny muted" style="margin:10px 0 0">'+(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+'</p></div>';
+  /* Why the week is laid out the way it is. The length of a block used to be
+     read out here; it is an answer to "how is it run", and is given where
+     that is asked. */
+  h+='<div class="card" style="margin-top:16px">'+
+    '<p class="tiny muted" style="margin:0">'+(plan.same?P.why:'Частота після перебудови: '+freqLabel(plan)+'. Дві сесії на групу на тиждень — частота, нижче якої ріст у метааналізі був меншим (Schoenfeld та ін., 2016).')+'</p></div>';
 
   h+='<div class="sectitle" style="margin-top:18px">Тиждень</div>';
   days.forEach((d,i)=>{
@@ -279,17 +426,23 @@ function viewProgram(p){
     fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>volBar(r.k,r.start)).join('')+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 
-  h+='<button class="btn block primary" style="margin-top:16px" onclick="startProgram(\''+P.id+'\')">Почати програму</button>'+
-     '<button class="btn block ghost" style="margin-top:8px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>'+
-     '<button class="btn block ghost" style="margin-top:8px" onclick="mesoFrom(\''+P.id+'\')">Задати тижні й RIR самому</button>'+
-     '<p class="tiny muted center" style="margin:8px 2px 0">Останнє — мезоцикл за RP на цій програмі.</p>';
+  /* The program is the "what". Taking it leads to the "how": a mesocycle of
+     the forecast length is chosen there already, so the lifter who wants the
+     program as written is two taps from training — this button and "почати".
+     Weeks and RIR by hand used to be a third button here; they are a control
+     on that screen now. */
+  h+='<button class="btn block primary" style="margin-top:16px" onclick="startProgram(\''+P.id+'\')">Обрати цю програму</button>'+
+     '<p class="tiny muted center" style="margin:8px 2px 0">Далі — як її вести: мезоциклом на '+weekWord(fc.weeks)+' росту з розвантаженням або без блоку.</p>'+
+     '<button class="btn block ghost" style="margin-top:12px" onclick="editProgram(\''+P.id+'\')">Змінити вправи перед стартом</button>';
   return h;
 }
 function progDays(n){LIBDAYS=n;render()}
+/* The library's "start this program": the program exactly as shown — focus
+   and number of days included — goes to the run screen. No draft is made:
+   nothing has been built yet, and a plan half built elsewhere stays as it is. */
 function startProgram(id){
-  const P=progById(id), m=programMeso(id,P&&P.spec?PFOCUS:null,P?progPer(P):0); if(!m)return;
-  activateMeso(m);onboard().done=true;save();
-  VW=null;NAV=[];TAB='train';toast('Програму розпочато');render();window.scrollTo(0,0);
+  if(!progById(id))return;
+  runOpen(planState(progSeed(id,'library')));
 }
 /* What the builder is handed when it starts from the library. `lib` marks the
    days as the library's own, so that a new number of days is answered by the
@@ -298,15 +451,13 @@ function progSeed(id,kind){
   const P=progById(id), f=P.spec?PFOCUS:null, name=programName(id,f);
   return{name:name,src:name,days:programDays(id,f,progPer(P)),kind:kind,tpl:id,focus:f,lib:true};
 }
-function editProgram(id){openBuilder('custom',progSeed(id,'library'));window.scrollTo(0,0)}
-/* A mesocycle on a ready program: its days, and the RP controls over them. */
-function mesoFrom(id){
-  if(!progById(id))return;
-  openBuilder('rp',progSeed(id,'rp'));window.scrollTo(0,0);
-}
-/* The same on a plan the lifter already has: its days at week-1 sets. */
-function mesoFromPlan(id){
+function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0)}
+/* A plan the lifter already has, started again: its days at week-1 sets, and
+   the same question of how to run it. If it was run as a mesocycle, its own
+   two ends of the RIR ramp are what the fields open on. */
+function runFromPlan(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  openBuilder('rp',{name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:'rp',tpl:m.tpl,focus:m.focus});
-  window.scrollTo(0,0);
+  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus});
+  if(!m.plain){P.startRIR=m.startRIR;P.endRIR=m.endRIR}
+  runOpen(P);
 }

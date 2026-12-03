@@ -15,6 +15,7 @@ function viewFor(cur,ob){
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='how')return viewHow();
+    if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='mesoNew')return viewMesoNew();
@@ -37,9 +38,13 @@ function render(){
   const ob=onboardStep();                       // null once the first run is over
   let title='OVERHUMAN',sub='—';
   /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
-  if(ob)sub='Крок '+(OBSTEPS.indexOf(ob)+1)+' із '+OBSTEPS.length;
+  /* The third step is "what is trained" and every screen under it; "how it
+     is run" is the fourth, and has no step of its own in onboardStep(). */
+  if(ob)sub='Крок '+(OBSTEPS.indexOf(now==='run'?'run':ob)+1)+' із '+OBSTEPS.length;
+  /* A plan run without a block has no "out of": its weeks are not counted
+     towards an end. */
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
-    isDeload(m,w)?'Розвантаження':'Тиждень '+w+'/'+m.weeks+' · RIR '+rirLabel(m,w))}
+    isDeload(m,w)?'Розвантаження':'Тиждень '+w+(m.plain?'':'/'+m.weeks)+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);

@@ -746,6 +746,62 @@ Object.assign(DICT,{
   "Не рахувати цей день": "Leave this day out"
 });
 
+/* What is trained, then how it is run: the two questions, the screen where a
+   mesocycle is explained, and a plan run without a block. Sentences that carry
+   a number are stored as the pieces around it. */
+Object.assign(DICT,{
+  "Що тренуємо?": "What are we training?",
+  "Як вести план із тижня в тиждень, спитаю наступним кроком — коли план уже буде перед очима.": "How to run the plan from week to week is the next question — asked once the plan is in front of you.",
+  "Той самий план із початку: сети повертаються до першого тижня.": "The same plan from its start: sets go back to week one.",
+  "· мезоцикл": "· mesocycle",
+  "· без блоку": "· no block",
+  "Пізніше — покажи застосунок": "Later — show me the app",
+  "План не обрано": "No plan chosen",
+  "Спершу обери програму або склади свій план.": "Pick a program or build your own plan first.",
+  "Як вести цей план?": "How should this plan be run?",
+  "Що тренуємо — вирішено. Лишилось одне: як вести план із тижня в тиждень.": "What to train is settled. One thing is left: how to run the plan from week to week.",
+  "· сетів на тиждень:": "· sets a week:",
+  "Радимо": "Advised",
+  "Просто тренуватись": "Simply train",
+  "тижні росту і тиждень розвантаження. Запас до відмови (RIR) меншає щотижня:": "growth weeks and a deload week. Reps in reserve (RIR) shrink every week:",
+  "тижнів росту і тиждень розвантаження. Запас до відмови (RIR) меншає щотижня:": "growth weeks and a deload week. Reps in reserve (RIR) shrink every week:",
+  "Без блоку й без розвантаження за розкладом. Запас до відмови щотижня той самий: RIR": "No block and no scheduled deload. The same reserve every week: RIR",
+  "Що таке мезоцикл і навіщо розвантаження": "What a mesocycle is, and what a deload is for",
+  "Мезоцикл — не окремий вид плану, а спосіб вести цей: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці.": "A mesocycle is not a separate kind of plan but a way of running this one: several weeks of rising workload and a deload week at the end.",
+  "Починаєш із запасом і з малого обʼєму. Щотижня запас до відмови меншає, а сети додаються — поки тіло встигає відновлюватись.": "You start with reps in reserve and a small volume. Each week the reserve shrinks and sets are added — for as long as you keep recovering.",
+  "Разом із навантаженням росте втома, і з часом саме вона, а не мʼяз, не дає повторити повтори минулого тижня. Тиждень розвантаження — половина сетів і повторів — знімає її, і наступний блок знову починається з малого обʼєму.": "Fatigue rises with the workload, and in time it is fatigue, not the muscle, that stops you matching last week's reps. A deload week — half the sets and reps — clears it, and the next block starts from a small volume again.",
+  "Чому радимо його.": "Why it is advised.",
+  "Застосунок побудований на цьому методі — Renaissance Periodization Майка Ізраетеля. Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.": "The app is built on this method — Mike Israetel's Renaissance Periodization. Workload cannot rise for ever: either the plan ends the climb or fatigue does, and in a mesocycle it is the plan.",
+  "Тижні й RIR": "Weeks and RIR",
+  ", далі розвантаження.": ", then the deload.",
+  "Що означає «просто тренуватись»": "What “simply train” means",
+  "Той самий план і той самий облік, але без блоку навколо: тижні йдуть один за одним, і план не закінчується, доки сам його не зміниш.": "The same plan and the same record, but with no block around it: the weeks follow one another, and the plan does not end until you change it.",
+  "Що лишається.": "What stays.",
+  "Після тренування відповідаєш, як відновився, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.": "After a session you say how you recovered, and next week's sets are added or not, separately for each muscle group. Load and reps for next time are suggested the same way.",
+  "Чого немає.": "What goes.",
+  "Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR": "The reserve does not shrink from week to week: the target is always RIR",
+  ". Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш сам.": ". There is no deload week on the schedule — when to rest is yours to decide.",
+  "Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.": "There is one safeguard: if a muscle group fails to match last week's reps twice in a row, its next session is a light one — half the sets, reps and load — and it carries on at a lower volume.",
+  "Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.": "A mesocycle on this plan can be started at any time: “Plan and volume” on the training tab.",
+  "Почати мезоцикл": "Start the mesocycle",
+  "Почати без блоку": "Start with no block",
+  "План розпочато": "Plan started",
+  "Мезоцикл розпочато": "Mesocycle started",
+  "Обрати цю програму": "Take this program",
+  "Далі — як її вести: мезоциклом на": "Next — how to run it: as a mesocycle of",
+  "тижні росту з розвантаженням або без блоку.": "growth weeks with a deload, or with no block.",
+  "тижнів росту з розвантаженням або без блоку.": "growth weeks with a deload, or with no block.",
+  "Свої дні, вправи, сети й повтори. Як вести план із тижня в тиждень — мезоциклом чи без блоку — оберемо наступним кроком.": "Your own days, exercises, sets and reps. How to run the plan from week to week — as a mesocycle or with no block — is chosen on the next step.",
+  "Далі: як вести план": "Next: how to run it",
+  "Як ведеться": "How it is run",
+  "Без блоку": "No block",
+  "щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.": "every week, no scheduled deload. Sets adjust after every session.",
+  "Почати на цьому плані мезоцикл": "Start a mesocycle on this plan",
+  "без блоку, ціль RIR": "with no block, target RIR",
+  "повтори на робочих сетах, щотижня той самий. Розвантаження за розкладом немає: коли відпочити, вирішуєш сам.": "reps on working sets, the same every week. There is no scheduled deload: when to rest is yours to decide.",
+  "Запас збігся з ціллю — та сама вага, на повтор більше": "The reserve matched the target — same load, one more rep"
+});
+
 /* The built-in movements. Their Ukrainian names (domain/exercise-names.js) go
    back to the catalogue's own names, so a name written there reads in both
    languages with no line of its own here. */

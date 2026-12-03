@@ -1,0 +1,307 @@
+/* OVERHUMAN — the two questions, walked
+   What is trained, then how it is run: the first run and the same flow from
+   the training tab, driven through the real interface.
+
+   Every script of index.html is loaded, in the order the page loads them,
+   into a context whose DOM is a handful of stand-ins. Nothing is rendered to
+   pixels: a screen here is the HTML string the view returned, and a tap is
+   the `onclick` of the button whose visible text was asked for, run as the
+   browser would run it. So a button that is missing, renamed, or wired to a
+   function that no longer exists fails here, which the domain tests — that
+   never load ui/ — cannot see.
+
+   What this does not check is how anything looks. That is done by eye, in a
+   browser, at phone width.
+
+     node test/flow.test.js
+*/
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const PUB=path.join(__dirname,'..','public');
+const SCRIPTS=[...fs.readFileSync(path.join(PUB,'index.html'),'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+
+/* One app, as a phone would hold it. `mem` is its storage: pass the same one
+   again and the app starts as it would after being closed and reopened. */
+function app(mem){
+  mem=mem||{};
+  const els={}, toasts=[];
+  const el=id=>els[id]||(els[id]={id,innerHTML:'',textContent:'',value:'',style:{},className:'',
+    classList:{add(){},remove(){},toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
+    remove(){},appendChild(){},scrollIntoView(){},focus(){},querySelectorAll(){return[]}});
+  const REAL=['view','barTitle','barSub','tabbar'];
+  const document={
+    querySelector:s=>s[0]==='#'&&REAL.indexOf(s.slice(1))>=0?el(s.slice(1)):null,
+    querySelectorAll:()=>[],addEventListener(){},hidden:false,activeElement:null,
+    documentElement:el('html'),
+    body:{appendChild(n){if(n.className==='toast')toasts.push(n.textContent);if(n.id==='scrim')els.scrim=n},classList:{add(){},remove(){},toggle(){}}},
+    createElement:()=>{const n=el('n'+Math.random());n.remove=()=>{if(els.scrim===n)delete els.scrim};return n}};
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Map,Set,Promise,parseFloat,parseInt,isNaN,
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
+    document,window:{scrollTo(){},scrollY:0,addEventListener(){}},
+    /* These tests read the Ukrainian copy, so the stand-in device speaks it.
+       English is the app's default now, and an empty navigator gets English —
+       which is correct behaviour and made every assertion here fail. */
+    navigator:{languages:['uk-UA'],language:'uk-UA'},
+    setInterval(){},setTimeout(){},clearTimeout(){},fetch:()=>Promise.reject(new Error('offline'))};
+  vm.createContext(ctx);
+  SCRIPTS.forEach(f=>vm.runInContext(fs.readFileSync(path.join(PUB,f),'utf8'),ctx,{filename:f}));
+  const js=code=>vm.runInContext(code,ctx);
+  const text=h=>h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  const screen=()=>els.view.innerHTML+(els.scrim?els.scrim.innerHTML:'');
+  const buttons=()=>[...screen().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({
+    label:text(m[2]),on:(/\bonclick="([^"]*)"/.exec(m[1])||[])[1]||'',checked:/aria-checked="true"/.test(m[1])}));
+  const A={
+    mem,js,toasts,
+    get st(){return js('ST')},
+    get view(){return text(els.view.innerHTML)},
+    get html(){return els.view.innerHTML},
+    get sub(){return els.barSub.textContent},
+    get tabs(){return els.tabbar.style.display!=='none'},
+    get top(){return js('NAV.length?NAV[NAV.length-1].screen:null')},
+    buttons,
+    has:label=>buttons().some(b=>b.label.indexOf(label)>=0),
+    checked:()=>buttons().filter(b=>b.checked).map(b=>b.label),
+    /* Tap the button whose text starts with `label`. Exactly one must. */
+    tap(label){
+      const hit=buttons().filter(b=>b.label.indexOf(label)===0);
+      if(!hit.length)throw new Error('no button "'+label+'" on '+(A.top||'the tab')+': '+buttons().map(b=>b.label.slice(0,28)).join(' | '));
+      if(hit.length>1&&!hit.every(b=>b.on===hit[0].on))throw new Error(hit.length+' buttons start with "'+label+'"');
+      if(!hit[0].on)throw new Error('"'+label+'" has no onclick');
+      js(hit[0].on);
+      if(A.view.indexOf('Не вдалось показати екран')>=0)throw new Error('after "'+label+'" the screen could not be drawn: '+A.view.slice(-120));
+      return A;
+    },
+    /* Type into the field with this id: its oninput, then its onchange. */
+    type(id,value){
+      const m=new RegExp('<(?:input|textarea)\\b[^>]*\\bid="'+id+'"[^>]*>').exec(screen());
+      if(!m)throw new Error('no field #'+id);
+      ['oninput','onchange'].forEach(ev=>{const h=new RegExp('\\b'+ev+'="([^"]*)"').exec(m[0]);
+        if(h){ctx.__v=value;js('(function(){'+h[1]+'}).call({value:__v})')}});
+      return A;
+    }
+  };
+  return A;
+}
+
+let pass=0,fail=0;
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
+function is(got,want,label){if(!eq(got,want))throw new Error((label||'')+' got '+JSON.stringify(got)+', want '+JSON.stringify(want))}
+function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
+
+/* A new lifter, past the account and the import, at the third step. */
+function atWhat(){
+  const a=app();
+  is(a.sub,'Крок 1 із 4');
+  a.tap('Продовжити без акаунта');is(a.sub,'Крок 2 із 4');
+  a.tap('Ні, починаю з нуля');is(a.sub,'Крок 3 із 4');
+  return a;
+}
+/* The plan the app ends up on. */
+const plan=a=>a.st.mesos.find(m=>m.active)||null;
+/* On the training tab, with a plan: its week is drawn and a day can be opened. */
+function usable(a,tag){
+  const m=plan(a);
+  ok(m,tag+': there is an active plan');
+  is([a.st.onboard.done,a.top,a.tabs],[true,null,true],tag+': first run over, on the tab, tab bar back');
+  ok(a.has('D1')&&a.has('План і обʼєм')&&a.has('Інша програма'),tag+': the training tab is drawn');
+  ok(a.view.indexOf('Крок')<0&&a.sub.indexOf(m.name)===0,tag+': the bar names the plan, got "'+a.sub+'"');
+  a.tap('D1');
+  is(a.top,'log',tag+': the first day opens in the logger');
+  ok(a.st.draft&&a.st.draft.mesoId===m.id&&a.st.draft.week===1,tag+': a workout of week 1');
+  ok(a.view.indexOf('RIR '+a.js('rirFor(ST.mesos.find(m=>m.active),1)'))>=0,tag+': the logger shows the week’s reserve');
+  a.js('ST.draft=null;NAV=[];render()');
+  return m;
+}
+
+t('the first question offers what to train, twice — and no way of running it among the choices',()=>{
+  const a=atWhat();
+  ok(a.view.indexOf('Що тренуємо?')>=0,'the question');
+  ok(!a.tabs,'no tab bar on the first run');
+  const cards=a.buttons().map(b=>b.label);
+  is(cards.filter(l=>/^(Готова програма|Свій план)/.test(l)).length,2,'two choices');
+  ok(!cards.some(l=>/RP|Мезоцикл|мезоцикл|Блок/.test(l.split(' ').slice(0,4).join(' '))),'no mesocycle offered as a third kind of plan: '+cards.join(' | '));
+  is(cards.length,4,'back, two choices, the way past — nothing else: '+cards.join(' | '));
+  ok(a.has('Пізніше — покажи застосунок'),'the way past is still there');
+  ok(a.view.indexOf('Твої плани')<0,'nobody on a first run has plans of their own');
+});
+
+t('first run, ready program, mesocycle: the advice is chosen already and explained next to the plan',()=>{
+  const a=atWhat();
+  a.tap('Готова програма');is([a.top,a.sub],['lib','Крок 3 із 4']);
+  ok(a.view.indexOf('Новий мезоцикл')<0,'the library has one face');
+  a.tap('Верх / низ');is(a.top,'prog');
+  ok(!a.has('Задати тижні й RIR самому'),'weeks and RIR are no longer a button on the program');
+  a.tap('Обрати цю програму');
+  is([a.top,a.sub],['run','Крок 4 із 4'],'how it is run is a step of its own');
+  ok(a.view.indexOf('Як вести цей план?')>=0);
+  /* the plan is on the screen */
+  is(a.js('document.querySelector("#view").innerHTML.match(/id="run_name" value="([^"]*)"/)[1]'),'Верх / низ');
+  ok(a.view.indexOf('4 дні · вправ:')>=0&&a.view.indexOf('D4')>=0,'its days are listed');
+  /* the default, and why */
+  is(a.checked().length,1);ok(a.checked()[0].indexOf('Мезоцикл Радимо')===0,'the mesocycle is chosen when the screen opens: '+a.checked());
+  ok(a.view.indexOf('Що таке мезоцикл і навіщо розвантаження')>=0,'the explanation is here');
+  ok(a.view.indexOf('Renaissance Periodization')>=0&&a.view.indexOf('Чому радимо його.')>=0,'and the reason for the advice');
+  ok(a.has('Просто тренуватись'),'the other choice is in plain sight');
+  ok(a.has('Пізніше — покажи застосунок'),'and so is the way past');
+  const weeks=a.js('rampForecast(RUN.days).weeks');
+  a.tap('Почати мезоцикл');
+  const m=usable(a,'library/meso');
+  is([m.plain,m.kind,m.tpl,m.weeks,m.rirs],[undefined,'library','ul4',weeks,a.js('rirSchedule('+weeks+',3,0)')]);
+  ok(a.has('DL'),'the deload is on the week strip');
+  is(a.st.planDraft,null,'no draft left behind');
+  is(a.toasts.slice(-1),['Мезоцикл розпочато']);
+});
+
+t('first run, a focus program, simply: the other choice says what it keeps and what it gives up',()=>{
+  const a=atWhat();
+  a.tap('Готова програма').tap('Руки').tap('Обрати цю програму');
+  is(a.top,'run');
+  a.tap('Просто тренуватись');
+  ok(a.checked()[0].indexOf('Просто тренуватись')===0&&a.checked().length===1,'chosen');
+  ok(a.view.indexOf('Що означає «просто тренуватись»')>=0);
+  ['Що лишається.','Чого немає.','Тижня розвантаження в розкладі немає','сети на наступний тиждень додаються або ні','наступне її тренування буде легким']
+    .forEach(s=>ok(a.view.indexOf(s)>=0,'says: '+s));
+  ok(a.view.indexOf('Що таке мезоцикл і навіщо')<0,'one explanation at a time');
+  ok(!a.has('Задати тижні й RIR самому'),'no block, no weeks to set');
+  a.tap('Мезоцикл');ok(a.view.indexOf('Що таке мезоцикл')>=0,'and back again, nothing is hidden');
+  a.tap('Просто тренуватись').tap('Почати без блоку');
+  const m=usable(a,'focus/plain');
+  is([m.plain,m.tpl,m.focus,m.weeks,m.rirs,m.name],[true,'uls','arms',1,[2],'Фокус · Руки']);
+  ok(!a.has('DL'),'no deload on the strip');
+  ok(/Тиждень 1 · RIR 2$/.test(a.sub),'the bar counts no "out of": '+a.sub);
+  is(a.toasts.slice(-1),['План розпочато']);
+  /* where the plan is looked at, the way to the other choice is kept open */
+  a.tap('План і обʼєм');ok(a.view.indexOf('Без блоку')>=0);
+  a.tap('Почати на цьому плані мезоцикл');
+  is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0);
+});
+
+t('first run, own plan from nothing, mesocycle with weeks and RIR set by hand',()=>{
+  const a=atWhat();
+  a.tap('Свій план');is([a.top,a.sub],['mesoNew','Крок 3 із 4']);
+  ok(a.view.indexOf('Тижнів росту')<0&&a.view.indexOf('RIR на старті')<0,'the builder asks what, not how');
+  a.tap('Далі: як вести план');
+  is(a.top,'mesoNew','an empty plan does not go on');is(a.toasts.slice(-1),['Додай хоча б одну вправу']);
+  a.type('mb_name','CUT MESO2');
+  a.js("mbAdd(0,'s_bench_press');mbAdd(0,'s_barbell_row');MB.days.push({name:'День 2',slots:[]});mbAdd(1,'s_back_squat')");
+  a.tap('Далі: як вести план');
+  is([a.top,a.sub],['run','Крок 4 із 4']);
+  ok(a.view.indexOf('2 дні · вправ: 3')>=0,'the plan just built is what the question is about');
+  /* back loses nothing */
+  a.tap('‹ Назад');is(a.top,'mesoNew');
+  is(a.js('MB.days.map(d=>d.slots.length)'),[2,1]);is(a.js('MB.name'),'CUT MESO2');
+  a.tap('Далі: як вести план');
+  a.tap('Задати тижні й RIR самому');
+  ok(a.view.indexOf('Тижнів росту')>=0&&a.view.indexOf('Довжина блоку')>=0,'the three fields and the reason for the length');
+  const fields=a.html.slice(a.html.indexOf('class="fieldrow"'));
+  const ids=[...fields.matchAll(/<input type="number"[^>]*oninput="RUN\.(\w+)=/g)].map(m=>m[1]).slice(0,3);
+  is(ids,['weeks','startRIR','endRIR']);
+  a.type('run_weeks','5');a.js('RUN.startRIR=2;RUN.endRIR=1;runDerived()');
+  ok(a.view.indexOf('2 → 2 → 2 → 1 → 1')>=0||a.view.indexOf(a.js('rirSchedule(5,2,1).join(" → ")'))>=0,'the schedule on screen follows the fields');
+  a.tap('Почати мезоцикл');
+  const m=usable(a,'own/meso');
+  is([m.name,m.plain,m.kind,m.tpl,m.weeks,m.rirs,m.days.length],['CUT MESO2',undefined,'custom',null,5,a.js('rirSchedule(5,2,1)'),2]);
+  is(a.st.planDraft,null,'the draft became the plan');
+});
+
+t('first run, own plan, simply',()=>{
+  const a=atWhat();
+  a.tap('Свій план');
+  a.js("mbAdd(0,'s_lat_pulldown')");
+  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  const m=usable(a,'own/plain');
+  is([m.name,m.plain,m.kind,m.weeks,m.rirs],['Мій план',true,'custom',1,[2]],'an unnamed plan gets a name, not a refusal');
+});
+
+t('the first run can be left at every step, and going back never strands anyone',()=>{
+  /* later, from the first question */
+  let a=atWhat();a.tap('Пізніше — покажи застосунок');
+  is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top],[true,0,true,null]);
+  ok(a.view.indexOf('Програму не обрано')>=0&&a.has('Обрати програму'),'the tab stands with no plan and says how to get one');
+  a.tap('Обрати програму');ok(a.view.indexOf('Що тренуємо?')>=0&&a.has('‹ Назад'),'and the same question is one tap away');
+
+  /* later, from the second question */
+  a=atWhat();a.tap('Готова програма').tap('Все тіло').tap('Обрати цю програму').tap('Пізніше — покажи застосунок');
+  is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top,a.st.planDraft],[true,0,true,null,null]);
+
+  /* back, all the way down and up again */
+  a=atWhat();a.tap('Готова програма').tap('Штовхай / тягни / ноги').tap('Обрати цю програму');
+  a.tap('‹ Назад');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
+  a.tap('‹ Назад');is(a.top,'lib');
+  a.tap('‹ Назад');is([a.top,a.sub],[null,'Крок 3 із 4']);
+  ok(a.has('Пізніше — покажи застосунок')&&!a.st.onboard.done,'at the first question again, still in the first run');
+  a.tap('‹ Назад');is(a.sub,'Крок 2 із 4');
+
+  /* a plan half built, left for later: kept, found again, and its answer to "how" with it */
+  a=atWhat();a.tap('Свій план');
+  a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('‹ Назад').tap('Продовжити пізніше');
+  is([a.top,a.sub],[null,'Крок 3 із 4']);
+  ok(a.view.indexOf('Незавершений')>=0,'the draft is shown where a plan is started');
+  const b=app(a.mem);                                   // the app closed and opened again
+  is(b.sub,'Крок 3 із 4');
+  b.tap('Продовжити');is(b.top,'mesoNew');
+  b.tap('Далі: як вести план');
+  ok(b.checked()[0].indexOf('Просто тренуватись')===0,'what was chosen is still chosen');
+  b.tap('Почати без блоку');
+  is([plan(b).plain,b.st.planDraft,b.st.onboard.done],[true,null,true]);
+});
+
+t('from the training tab, with the app set up: both ways again, and a new start of the plan already there',()=>{
+  const a=atWhat();
+  a.tap('Готова програма').tap('Верх / низ').tap('Обрати цю програму').tap('Почати мезоцикл');
+  const first=plan(a);
+
+  /* a plan half built must not be lost by looking at a ready program */
+  a.tap('Інша програма');is(a.top,'how');
+  ok(a.view.indexOf('Крок')<0&&a.tabs,'not the first run any more');
+  ok(a.view.indexOf('Твої плани')>=0&&a.has('Верх / низ'),'the plan already there is offered');
+  a.tap('Свій план');a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
+  a.tap('Продовжити пізніше');is(a.top,'how');
+  a.tap('Готова програма').tap('Спліт по групах').tap('Обрати цю програму');
+  is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
+  a.tap('Просто тренуватись').tap('Почати без блоку');
+  let m=usable(a,'tab/library/plain');
+  is([m.plain,m.tpl,first.active,a.st.mesos.length],[true,'bro5',false,2],'the new plan is active, the old one kept');
+  is(a.st.planDraft.mb.name,'Руки вдома','and still untouched once that program is started');
+
+  /* own plan, from the draft, as a mesocycle */
+  a.tap('Інша програма').tap('Продовжити').tap('Далі: як вести план').tap('Почати мезоцикл');
+  m=usable(a,'tab/own/meso');
+  is([m.name,m.plain,m.kind,a.st.mesos.length,a.st.planDraft],['Руки вдома',undefined,'custom',3,null]);
+
+  /* the plan already there, started again — and run the other way */
+  a.tap('Інша програма');
+  is(a.buttons().map(b=>/· (мезоцикл|без блоку) ›$/.exec(b.label)).filter(Boolean).map(x=>x[1]),['мезоцикл','без блоку','мезоцикл'],'newest first, and each says how it was run');
+  a.tap('Спліт по групах');
+  is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0,'the advice is the same whatever it was run as');
+  ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
+  a.tap('Почати мезоцикл');
+  m=usable(a,'tab/again/meso');
+  is([m.name,m.plain,m.tpl,m.kind],['Спліт по групах · 2',undefined,'bro5','library']);
+
+  /* from the bottom of the library, for whoever found nothing in it */
+  a.tap('Інша програма').tap('Готова програма').tap('Зібрати з нуля');
+  is(a.top,'mesoNew');is(a.js('MB.days.map(d=>d.slots.length)'),[0]);
+});
+
+t('a plan run without a block, trained from the tab: the next week is there, and the finish asks how it went',()=>{
+  const a=atWhat();
+  a.tap('Свій план');a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  const done=()=>{a.js("ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=60;s.reps=8;s.rir=2;s.done=true})})");
+    a.tap('Завершити');is(a.top,'finish');};
+  a.tap('D1');done();
+  ok(a.view.indexOf('Як відновився і як зайшло')>=0,'week 1 of a plain plan has a next week, so the answers are asked for');
+  a.tap('Зберегти тренування');
+  const m=plan(a);
+  is([m.weeks,a.js('mesoWeek(ST.mesos.find(m=>m.active))'),a.st.sessions.length],[2,2,1]);
+  ok(/Тиждень 2 · RIR 2$/.test(a.sub),a.sub);
+  ok(a.has('W1')&&a.has('W2')&&!a.has('W3')&&!a.has('DL'),'the strip shows what the plan holds');
+  a.tap('D1');
+  ok(a.view.indexOf('Ціль: 60 кг × 9 повт. · RIR 2')>=0,'on target last time: one more rep — '+a.view.slice(a.view.indexOf('Ціль'),a.view.indexOf('Ціль')+60));
+  ok(a.view.indexOf('Запас збігся з ціллю')>=0,'and the reason is the true one');
+});
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
