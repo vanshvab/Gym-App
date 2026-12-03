@@ -432,3 +432,74 @@ Object.assign(DICT,{
   "На початок": "Back to the start",
   "Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.": "The stored data cannot be read. The app opened empty; the damaged record was left where it was."
 });
+
+/* The exercise database: the card, the list, the picker and the sheet that makes
+   your own. One per line. */
+Object.assign(DICT,{
+  "Повторення": "Reps",
+  "Сесії": "Sessions",
+  "Місяці": "Months",
+  "Період": "Period",
+  "Макс": "Max",
+  "Стим.": "Stim.",
+  "Макс і обʼєм — у кг. Обʼєм — вага × повторення.": "Max and volume are in kg. Volume is weight × reps.",
+  "Допоміжні:": "Assisting:",
+  "Базова": "Compound",
+  "Ізоляція": "Isolation",
+  "своя": "custom",
+  "Виконання": "Execution",
+  "Типові помилки": "Common mistakes",
+  "Власна вправа: опису немає. Свої нотатки — нижче.": "Your own exercise: it has no description. Your notes are below.",
+  "Сховати техніку": "Hide technique",
+  "Техніка виконання": "Technique",
+  "Прогресія": "Progression",
+  "Нотатки": "Notes",
+  "Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу": "Machine setting, grip, what you feel, what to watch next time",
+  "Збережено": "Saved",
+  "Нотатку прибрано": "Note removed",
+  "Зберігається на цьому пристрої": "Saved on this device",
+  "Показано": "Showing",
+  "Показати ще": "Show more",
+  "Нічого не знайдено.": "Nothing found.",
+  "+ Створити свою вправу": "+ Create your own exercise",
+  "Змінити вправу": "Edit exercise",
+  "Цільові мʼязи (до двох)": "Target muscles (up to two)",
+  "Допоміжні мʼязи (до чотирьох, не обовʼязково)": "Assisting muscles (up to four, optional)",
+  "Тип": "Type",
+  "Для шиї застосунок завжди лишає запас щонайменше одне повторення.": "For the neck the app always keeps at least one rep in reserve.",
+  "Обери цільовий мʼяз": "Choose a target muscle",
+  "Така вправа вже є:": "This exercise already exists:",
+  "Не вдалось зберегти вправу": "Could not save the exercise",
+  "Спочатку прибери вправу з програми": "Remove the exercise from the program first",
+  "Останні": "Recent",
+  "Усі вправи": "All exercises",
+  "Назад": "Back",
+  "Підготовка": "Setup",
+});
+
+/* The built-in movements. Their Ukrainian names (domain/exercise-names.js) go
+   back to the catalogue's own names, so a name written there reads in both
+   languages with no line of its own here. */
+Object.keys(EXN).forEach(function(id){
+  const e=exById(id), k=EXN[id][0];
+  if(e&&!Object.prototype.hasOwnProperty.call(DICT,k))DICT[k]=e.name;
+});
+/* The long-length arguments and the three trials, as the card prints them. They
+   are keyed by the very strings in catalog.js, so a changed sentence there
+   cannot silently stop being translated: the tests check every one is here. */
+const LEN_EN={
+  press:'Two dumbbells go deeper than a bar can, and a press is hardest at the bottom, where the pecs are stretched.',
+  fly:'In a fly the load\'s lever arm is longest with the arms open, that is, when the chest is stretched.',
+  dip:'A dip is hardest at the bottom, where the chest is stretched.',
+  squat:'In a squat, lunge or leg press the hardest point is at the bottom, where the quads are stretched.',
+  hinge:'In a hip hinge the hardest point is at the bottom, where the hamstrings are stretched.',
+  curl:'On a preacher bench the curl is hardest at the start, where the biceps is stretched.'
+};
+const LEN2_EN={
+  s_seated_leg_curl:'Hamstrings: +14 % with the seated curl against +9 % lying, 12 weeks.',
+  s_overhead_cable_extension:'Triceps: +19.9 % overhead against +13.9 % with the arm along the torso.',
+  s_standing_calf_raise:'Calf muscle: +9-12 % standing against about 1 % seated.'
+};
+Object.keys(LEN_GEOM).forEach(function(k){if(LEN_EN[k])DICT[LEN_GEOM[k]]=LEN_EN[k]});
+Object.keys(LEN2).forEach(function(k){if(LEN2_EN[k])DICT[LEN2[k].says]=LEN2_EN[k]});
+

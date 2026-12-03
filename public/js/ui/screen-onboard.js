@@ -135,7 +135,7 @@ function viewProgram(p){
   days.forEach((d,i)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">D'+(i+1)+' · '+d.name+'</b>'+
       '<span class="tiny dim num">'+sum(d.slots.map(s=>s.sets))+' сетів</span></div>'+
-      d.slots.map(s=>'<div class="lrow" style="padding:9px 0"><span class="grow sm">'+esc(exName(s.exId))+'</span>'+
+      d.slots.map(s=>'<div class="lrow" style="padding:9px 0"><span class="grow sm">'+esc(exTitle(s.exId))+'</span>'+
         '<span class="num tiny muted">'+s.sets+' × '+s.repLow+'–'+s.repHigh+'</span></div>').join('')+'</div>';
   });
 

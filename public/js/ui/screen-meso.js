@@ -49,7 +49,7 @@ function viewMesoNew(){
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
       const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId));
-      h+='<div class="lrow" style="flex-wrap:wrap"><span class="grow sm" style="flex-basis:100%">'+esc(exName(s.exId))+'</span>'+
+      h+='<div class="lrow" style="flex-wrap:wrap"><span class="grow sm" style="flex-basis:100%">'+esc(exTitle(s.exId))+'</span>'+
         '<input type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" style="'+NUMBOX+'" onchange="'+at+'.sets=clamp(+this.value||1,1,8);render()">'+
         '<span class="tiny dim">сетів ×</span>'+
         '<input type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" style="'+NUMBOX+'" onchange="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
@@ -161,7 +161,7 @@ function viewMesoEdit(p){
   m.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';
     d.slots.forEach((s,si)=>{
-      h+='<div class="lrow"><div class="grow"><span class="sm">'+esc(exName(s.exId))+'</span>'+
+      h+='<div class="lrow"><div class="grow"><span class="sm">'+esc(exTitle(s.exId))+'</span>'+
         '<div class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт.</div></div>'+
         '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')-1);render()">−</button>'+
         '<b class="num" style="min-width:22px;text-align:center">'+plannedSets(m,di,si,w)+'</b>'+

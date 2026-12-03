@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/stimulus.js',
   'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/nutrition.js',
   'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
@@ -746,6 +746,189 @@ t('the session-time estimate reads as a range',()=>{
   is(A.sessionTime([20,20]),'50–60');
   is(A.sessionTime([]),'');
   is(A.sessionTime([0,0]),'');
+});
+
+/* ============================================================
+   the exercise database  (domain/catalog.js, exercise-names.js,
+   exercise-search.js, exercise-detail.js)
+   ============================================================ */
+const EQS=['barbell','dumbbell','machine','cable','smith','bodyweight','band','kettlebell','plate','other'];
+const CYR=/[а-яіїєґ]/i;
+t('the catalogue is large, and every movement is well formed',()=>{
+  ok(A.CAT.length>=400,'only '+A.CAT.length+' movements');
+  const keys=Object.keys(A.MUS);
+  is(keys.slice().sort(),['abs','back','biceps','calves','chest','fdelt','forearm','glutes','hams','neck','quads','rdelt','sdelt','traps','triceps'].sort());
+  A.CAT.forEach(e=>{
+    ok(e.pri.length>=1&&e.pri.length<=2,e.name+': primary muscles');
+    e.pri.concat(e.sec).forEach(k=>ok(keys.indexOf(k)>=0,e.name+': unknown muscle '+k));
+    ok(e.pri.every(k=>e.sec.indexOf(k)<0),e.name+': a muscle both primary and secondary');
+    ok(EQS.indexOf(e.eq)>=0,e.name+': equipment '+e.eq);
+    ok(e.t==='compound'||e.t==='isolation',e.name+': type');
+    ok(e.id==='s_'+e.name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),e.name+': id');
+  });
+});
+t('no duplicate ids, English names or Ukrainian names',()=>{
+  is(new Set(A.CAT.map(e=>e.id)).size,A.CAT.length,'ids');
+  is(new Set(A.CAT.map(e=>e.name.toLowerCase())).size,A.CAT.length,'names');
+  const uk=A.CAT.map(e=>A.EXN[e.id][0].toLowerCase());
+  is(new Set(uk).size,uk.length,'Ukrainian names');
+});
+t('every equipment type and every muscle has real coverage',()=>{
+  EQS.forEach(q=>ok(A.CAT.filter(e=>e.eq===q).length>=(q==='plate'?1:5),'equipment '+q));
+  Object.keys(A.MUS).forEach(k=>ok(A.CAT.filter(e=>e.pri[0]===k).length>=10,'muscle '+k));
+});
+t('loaded neck work keeps its reserve floor',()=>{
+  const neck=A.CAT.filter(e=>e.pri.indexOf('neck')>=0);
+  ok(neck.length>=8);
+  neck.forEach(e=>ok(e.rirMin>=1,e.name+' has no rirMin'));
+  const {B,m}=freshBlock();
+  ok(B.targetRIR(Object.assign({},m,{startRIR:0,endRIR:0,rirs:[0,0,0,0,0]}),3,neck[0].id)>=1,'target RIR for the neck is never 0');
+});
+t('every long-length tag has its justification on file',()=>{
+  const L1={};
+  Object.keys(A.LEN1).forEach(g=>A.LEN1[g].forEach(n=>{ok(!L1[n],n+' in two classes');L1[n]=g}));
+  Object.keys(L1).forEach(n=>ok(A.CAT.some(e=>e.name===n),'LEN1 names a movement that does not exist: '+n));
+  A.CAT.forEach(e=>{
+    if(e.len===1){
+      is(L1[e.name],e.g,e.name+': class');
+      ok(A.LEN_GEOM[e.g]&&A.LEN_GEOM[e.g].length>30,e.name+': no written argument for class '+e.g);
+    }else if(e.len===2){
+      const x=A.LEN2[e.id];
+      ok(x&&/\b(19|20)\d\d\b/.test(x.cite)&&x.cite.length>20&&x.says.length>20,e.name+': no cited trial');
+    }else{
+      is(e.len,0,e.name); ok(!L1[e.name]&&!A.LEN2[e.id],e.name+' is listed but not tagged');
+    }
+  });
+  is(Object.keys(A.LEN2).sort(),A.CAT.filter(e=>e.len===2).map(e=>e.id).sort(),'a trial with no tag, or a tag with no trial');
+  is(A.CAT.filter(e=>e.len===1).length,Object.keys(L1).length,'a listed movement was not tagged');
+});
+t('every movement has a Ukrainian name and a write-up in both languages',()=>{
+  is(Object.keys(A.EXN).sort(),A.CAT.map(e=>e.id).sort(),'EXN and the catalogue disagree');
+  A.CAT.forEach(e=>{
+    const en=A.exDetail(e.id,'en'),uk=A.exDetail(e.id,'uk');
+    ok(en&&uk,e.name+': no detail');
+    ok(en.desc.length>10&&uk.desc.length>10,e.name+': description');
+    ok(en.steps.length>=2&&en.steps.length===uk.steps.length,e.name+': steps '+en.steps.length+'/'+uk.steps.length);
+    ok(en.mistakes.length>=2&&en.mistakes.length<=3&&en.mistakes.length===uk.mistakes.length,e.name+': mistakes');
+    ok(en.setup.length===uk.setup.length,e.name+': setup');
+    ok(!!en.safety===!!uk.safety,e.name+': safety in one language only');
+    ok(!CYR.test(en.desc+en.steps.join('')+en.setup.join('')+en.mistakes.join('')+en.safety),e.name+': Cyrillic in the English text');
+    ok(CYR.test(uk.desc),e.name+': Ukrainian description is not Ukrainian');
+  });
+  is(A.exDetail('u_nope','en'),null,'a custom exercise has no write-up');
+});
+t('search finds a movement by its Ukrainian and by its English name',()=>{
+  const first=(q,n)=>A.searchEx(q).map(e=>e.name).indexOf(n);
+  [['присідання','Back Squat'],['squat','Back Squat'],['Присідання зі штангою на спині','Back Squat'],['присідань','Back Squat'],
+   ['підтягування','Pull Up'],['pull up','Pull Up'],['pullup','Pull Up'],['pull-up','Pull Up'],
+   ['жим лежачи','Bench Press'],['bench','Bench Press'],['станова','Deadlift'],['становая','Deadlift'],['deadlift','Deadlift'],
+   ['біцепс','Barbell Curl'],['бицепс','Barbell Curl'],['румунська тяга','Romanian Deadlift'],['rdl','Romanian Deadlift'],
+   ['шия','Neck Curl'],['neck','Neck Extension'],['шраги','Barbell Shrug'],['trapezius','Barbell Shrug'],['хіп траст','Hip Thrust'],['hipthrust','Hip Thrust'],
+   ['ягодичный мост','Hip Thrust'],['литки','Standing Calf Raise'],['гантелі','Dumbbell Bench Press']
+  ].forEach(q=>ok(first(q[0],q[1])>=0,'«'+q[0]+'» does not find '+q[1]));
+  is(first('жим лежачи','Bench Press'),0,'the plain bench press leads its own name');
+  ok(first('squat','Back Squat')<10,'Back Squat among the first ten for "squat"');
+  is(A.searchEx('').length,A.CAT.length,'an empty query lists everything');
+  is(A.searchEx('qqqxzzz').length,0,'nonsense finds nothing');
+  ok(A.fold('Біцепс')===A.fold('бицепс')&&A.fold('ЇЖА')===A.fold('ижа'),'folding');
+});
+t('a custom exercise: made, refused, edited',()=>{
+  const {api:B}=boot();
+  is(B.buildCustomEx({name:'  ',pri:['chest']}).err,'name');
+  is(B.buildCustomEx({name:'X',pri:[]}).err,'muscle');
+  is(B.buildCustomEx({name:'X',pri:['wings']}).err,'muscle','a muscle the landmarks do not know');
+  is(B.buildCustomEx({name:'back SQUAT',pri:['quads']}).err,'dup','English name, any case');
+  is(B.buildCustomEx({name:'присідання зі штангою на спині',pri:['quads']}).err,'dup','Ukrainian name');
+  const r=B.addCustomEx({name:'  Hip\u0000 Thruster   Machine '+'x'.repeat(100),pri:['glutes','hams','chest'],
+    sec:['glutes','quads','quads','abs','calves','back','neck'],eq:'bogus',t:'compound'});
+  ok(!r.err,'made');
+  const e=r.ex;
+  ok(/^u_/.test(e.id)&&e.custom===true&&e.len===0,'id, flag and no long-length claim');
+  ok(e.name.length<=B.EX_NAME_MAX&&!/[\u0000-\u001f]/.test(e.name)&&!/\s\s/.test(e.name),'name cleaned: '+JSON.stringify(e.name));
+  is(e.pri,['glutes','hams'],'two primaries at most');
+  is(e.sec,['quads','abs','calves','back'],'no repeat, no primary, four at most');
+  is(e.eq,'other','unknown equipment falls back'); is(e.t,'compound');
+  is(B.ST.customEx.length,1,'stored where the Hevy import stores them');
+  ok(B.exById(e.id)===B.ST.customEx[0],'exById finds it');
+  is(B.exById('constructor'),null,'an id that names an Object property is not an exercise');
+  is(B.exById('__proto__'),null);
+  const id0=e.id, u=B.updateCustomEx(id0,{name:'Hip Thruster',pri:['glutes'],sec:[],eq:'machine',t:'isolation'});
+  ok(!u.err&&B.ST.customEx[0].id===id0&&B.ST.customEx[0].name==='Hip Thruster'&&B.ST.customEx[0].eq==='machine','edited in place, id kept');
+  is(B.updateCustomEx(id0,{name:'Hip Thruster',pri:['glutes']}).err,undefined,'its own name is not a duplicate of itself');
+  is(B.buildCustomEx({name:'hip thruster',pri:['glutes']}).err,'dup','but another movement may not take it');
+  const n=B.addCustomEx({name:'Neck Sled Drag X',pri:['neck'],eq:'other'});
+  is(n.ex.rirMin,1,'a custom neck movement keeps the reserve floor');
+  B.updateCustomEx(n.ex.id,{name:'Neck Sled Drag X',pri:['traps']});
+  is(B.exById(n.ex.id).rirMin,undefined,'and loses it when it stops being neck work');
+});
+t('a custom exercise works in a program, in the landmarks and in the progression view',()=>{
+  const {api:B}=boot();
+  const c=B.addCustomEx({name:'Neck Sled Drag X',pri:['neck'],sec:['traps'],eq:'other',t:'isolation'}).ex;
+  const chest=B.addCustomEx({name:'Pec Machine X',pri:['chest'],eq:'machine'}).ex;
+  const m=B.newMeso({name:'C',weeks:4,days:[{name:'A',slots:[{exId:chest.id,sets:4},{exId:c.id,sets:3}]}]});
+  B.activateMeso(m);
+  is(B.plannedDirect(m,1).chest,4,'the custom chest movement counts as direct chest sets');
+  is(B.plannedDirect(m,1).neck,3,'and the custom neck movement as neck sets');
+  ok(B.plannedIndirect(m,1).traps>0,'its secondary muscle is counted as indirect work');
+  ok(B.targetRIR(m,1,c.id)>=1,'the engine keeps the reserve floor on it');
+  const wk=B.weekStart(B.today());
+  const sess=(d,w)=>({id:'q'+d,date:B.addDays(wk,d),started:1,mesoId:m.id,week:1,dayIdx:0,dayName:'A',fb:{},
+    entries:[{exId:chest.id,sets:[S(w,10,2),S(w,10,2),S(w,9,1)]}]});
+  B.ST.sessions.push(sess(0,40),sess(2,45));
+  is(B.volumeOf(B.ST.sessions).dir.chest,6,'weekly direct volume sees the custom movement');
+  const wkS=B.exSeries(chest.id,'week',4);
+  is(wkS.length,4); const last=wkS[3];
+  is([last.n,last.sets,last.reps,last.top,last.vol],[2,6,58,45,40*29+45*29]);
+  ok(last.stim===20&&last.e1rm>45,'stimulating reps and 1RM are there');
+  ok(wkS.slice(0,3).every(r=>r.sets===0),'empty weeks come back empty');
+  is(B.exSeries(chest.id,'month',3).length,3);
+  is(B.prs(chest.id).hw,45,'records read it');
+  is(B.exTrend(chest.id).length,2,'the per-session trend too');
+  is(B.exTrend(chest.id)[1].repsTot,29);
+  is(B.searchEx('pec machine x').map(e=>e.name)[0],'Pec Machine X','search finds it');
+  ok(B.searchEx('шия').some(e=>e.id===c.id),'and by muscle in Ukrainian');
+  is(B.exTitle(c.id),'Neck Sled Drag X','a custom name is shown as typed');
+  is(B.exTitle('s_back_squat'),'Присідання зі штангою на спині','a built-in shows its Ukrainian name');
+  is(B.exTitle('nope'),'—');
+});
+t('an imported exercise with no muscle does not break search or the series',()=>{
+  const {api:B}=boot();
+  B.ST.customEx.push({id:'u_imp',name:'Some Hevy Thing',pri:[],sec:[],eq:'other',t:'isolation',custom:true,imported:true});
+  is(B.searchEx('hevy').map(e=>e.name),['Some Hevy Thing']);
+  is(B.exSeries('u_imp','week',2).length,2);
+  is(B.exTitle('u_imp'),'Some Hevy Thing');
+});
+t('exSeries sums by week and by month from the logged sets',()=>{
+  const {api:B}=boot(); const ex=id('Bench Press'), wk=B.weekStart(B.today());
+  const mk=(date,sets)=>B.ST.sessions.push({id:'z'+date,date,started:1,week:1,dayIdx:0,dayName:'',fb:{},entries:[{exId:ex,sets}]});
+  mk(B.addDays(wk,-7),[S(100,5,0),S(100,5,1),S(60,10,'',{warm:true})]);
+  mk(B.addDays(wk,1),[S(105,5,2)]);
+  const s=B.exSeries(ex,'week',3);
+  is([s[1].sets,s[1].reps,s[1].top,s[1].vol,s[1].stim],[2,10,100,1000,9],'last week, warm-up left out: 5 reps at RIR 0 and 4 at RIR 1');
+  is([s[2].sets,s[2].top,s[2].stim],[1,105,3],'this week');
+  is(s[0].sets,0);
+  is(B.exSeries(ex,'week').length,12,'twelve weeks by default');
+  is(B.exSeries(ex,'month').length,12);
+});
+t('the exercise files keep the layering rule, and every program slot resolves',()=>{
+  ['exercise-names.js','exercise-search.js','exercise-detail.js','catalog.js'].forEach(f=>{
+    const src=fs.readFileSync(path.join(ROOT,'domain',f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+    ok(!/document\.|\$\(|render\(\)|sheet\(|toast\(|window\./.test(src),f+' touches the screen');
+  });
+  ok(A.programDays('ul4').every(d=>d.slots.every(s=>A.exById(s.exId))),'every program slot resolves');
+});
+t('the translation layer reaches the Ukrainian names and the long-length texts',()=>{
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
+    localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
+  vm.createContext(ctx);
+  const src=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+    .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr,DICT,CAT,EXN,LEN_GEOM,LEN2}',ctx);
+  const T=ctx.T;
+  T.CAT.forEach(e=>is(T.tr(T.EXN[e.id][0]),e.name,'Ukrainian name of '+e.name));
+  Object.keys(T.LEN_GEOM).forEach(k=>ok(!CYR.test(T.tr(T.LEN_GEOM[k])),'class '+k+' untranslated'));
+  Object.keys(T.LEN2).forEach(k=>ok(!CYR.test(T.tr(T.LEN2[k].says)),'trial '+k+' untranslated'));
+  is(T.tr('Присідання зі штангою на спині · 100 кг'),'Back Squat · 100 kg','inside a longer line');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
