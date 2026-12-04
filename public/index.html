@@ -1321,10 +1321,10 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 /* The weight column is wider than the reps column because the numbers are:
    a weight can be 107.5 and reps are almost never more than two digits.
    Equal columns clipped the weight on every heavy lift. */
-.sethead,.setrow{display:grid;grid-template-columns:30px 70px minmax(0,1fr) minmax(0,1fr) 52px 38px;gap:4px;align-items:center}
+.sethead,.setrow{display:grid;grid-template-columns:32px 64px minmax(0,1fr) minmax(0,1fr) 48px 40px;gap:6px;align-items:center}
 /* With the effort question turned off the column goes, rather than standing
    empty: a blank cell in every row reads as something that failed to load. */
-.sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:30px 76px minmax(0,1fr) minmax(0,1fr) 38px}
+.sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:32px 72px minmax(0,1fr) minmax(0,1fr) 40px}
 .setrow .prev{font-size:var(--fs-sm);color:var(--fg-3);text-align:center;line-height:1.15;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .setrow .prev .x{opacity:.55}
@@ -1340,20 +1340,23 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
    does not zoom the page on focus — eight each side left 32px of content in a
    50px column, and "90" needs 37. The text is centred, so the padding was
    doing nothing but clipping. */
-.setrow{min-height:46px;padding:0 4px;border-radius:12px;transition:background .15s}
+.setrow{min-height:48px;padding:4px;border-radius:12px;transition:background .15s}
+/* One height and one corner for every control in the row, so it reads as
+   a single line of equal pieces rather than four different widgets. */
+.setrow input,.setrow .n,.setrow .fbtn,.setrow .ck{height:40px;border-radius:10px!important}
 
-.setrow input{padding:7px 2px!important;text-align:center;font-weight:600;border-radius:9px!important;
+.setrow input{padding:0 2px!important;min-height:0!important;text-align:center;font-weight:600;border-radius:9px!important;
   background:transparent!important;border:1.5px solid var(--line-strong)!important;font-size:17px!important}
 .setrow.done input{border-color:transparent!important}
 .setrow input:focus{background:var(--ctl)!important;outline:none}
 .setrow input::placeholder{color:var(--fg-3);font-weight:500}
-.setrow .n{width:34px;height:34px;border-radius:9px;background:var(--ctl);font-family:var(--font-display);
+.setrow .n{width:32px;background:var(--ctl);font-family:var(--font-display);
   font-size:var(--fs-md);font-weight:700;color:var(--fg);display:grid;place-items:center}
 .setrow.done{background:color-mix(in srgb,var(--ok) 20%,transparent)!important}
-.setrow .fbtn{width:100%;height:34px;border-radius:9px;background:var(--ctl);
+.setrow .fbtn{width:100%;background:var(--ctl);
   font-size:var(--fs-xs);font-weight:600;color:var(--fg-2)}
 .setrow .fbtn[aria-pressed="true"]{background:var(--bad);color:#fff;border-color:transparent}
-.setrow .ck{width:36px;height:34px;justify-self:end;border-radius:9px;background:var(--ctl);
+.setrow .ck{width:40px;justify-self:end;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-3)}
 .setrow.done .ck{background:var(--ok);color:#0A0A0B;border-color:transparent}
 
