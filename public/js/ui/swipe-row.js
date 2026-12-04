@@ -82,7 +82,7 @@ function swrAction(row,key){
   a=document.createElement('button');
   a.className='swdel';
   a.type='button';
-  a.textContent=tr('Видалити');
+  a.innerHTML=(typeof icon==='function'?icon('trash',18):'')+'<span>'+esc(tr('Видалити'))+'</span>';
   a.setAttribute('aria-hidden','true');   /* the real button is still there */
   a.addEventListener('click',function(ev){
     ev.stopPropagation();

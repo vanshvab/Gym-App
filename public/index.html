@@ -698,10 +698,12 @@ main{padding-block:8px 44px;
 /* Swipe a row aside to uncover its delete. The row itself slides; the red
    action sits under it and is only ever as tall as the row, so a long row
    does not grow a red column down the screen. */
-.swdel{position:absolute;top:0;right:-88px;width:88px;height:100%;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--bad);color:#fff;border:0;font-weight:700;
-  font-size:var(--fs-sm);border-radius:0}
+.swdel{position:absolute;top:50%;right:-84px;width:76px;height:calc(100% - 8px);max-height:52px;min-height:40px;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:var(--bad);color:#fff;border:0;border-radius:12px;
+  font-size:11px;font-weight:600;letter-spacing:.01em}
+.swdel svg{width:18px;height:18px}
+.swdel:active{filter:brightness(.92)}
 .swrow,.swopen{touch-action:pan-y}
 
 /* Where a number came from, on the number itself. Three states that read at
@@ -1585,7 +1587,6 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .techstep.warn span{color:var(--fg)}
 .techsafe{display:flex;gap:10px;margin-top:24px;padding:12px 14px;border-radius:14px;background:var(--ctl);font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 .techsafe svg{flex:none;color:var(--warn,#e0a100);margin-top:1px}
-.setrow .swdel{border-radius:10px}
 /* Plan editor (viewMesoEdit, screen-meso.js) */
 .pehead{display:flex;align-items:center;gap:10px;margin:12px 0 0;text-align:left;color:var(--fg)}
 .pehead h2{font-size:24px;margin:0}
