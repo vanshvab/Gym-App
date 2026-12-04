@@ -1499,13 +1499,9 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .exthumb i{display:block;width:86%;height:86%;background:var(--fg);
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .exthumb.eq i{width:58%;height:58%;background:var(--fg-2)}
-.exframe.art{background:var(--tile)}
-.exframe.art i{position:absolute;inset:6%;background:var(--fg);animation:exfade 2.4s infinite;
-  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
-.exframe.art i:last-child{animation-delay:-1.2s}
-@media (prefers-reduced-motion:reduce){.exframe.art i{animation:none}.exframe.art i:last-child{opacity:0}}
-.excredit{margin:6px 2px 0;font-size:var(--fs-xs);color:var(--fg-3)}
-.excredit a{color:inherit;text-decoration:underline}
+.exthumb img{display:block;width:100%;height:100%;object-fit:contain}
+.exframe.fig{background:var(--ctl)}
+.exframe.fig img{inset:4%;width:92%;height:92%}
 /* Plan editor (viewMesoEdit, screen-meso.js) */
 .pehead{display:flex;align-items:center;gap:10px;margin:12px 0 0;text-align:left;color:var(--fg)}
 .pehead h2{font-size:24px;margin:0}
@@ -1886,7 +1882,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/data/program-import.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/data/ex-images.js"></script>
-<script src="js/data/ex-art.js"></script>
+<script src="js/data/ex-fig.js"></script>
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>

@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','data/ex-art.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','data/ex-fig.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
@@ -1180,16 +1180,14 @@ t('every movement with a picture is a movement that exists',()=>{
   is(orphan.length,0,'picture map points at nothing: '+orphan.slice(0,5).join(', '));
   ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
   const f=A.exFrames('s_bench_press');
-  ok(f&&f.art&&f[0]==='img/ex/0042-0.svg','a movement with a line drawing shows it, from this app');
-  const ph=A.exFrames('s_plank');
-  ok(ph&&/^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@[0-9a-f]{40}\//.test(ph[0]),
-    'the photo frames come from a pinned commit, not from a moving branch');
-  const art=Object.keys(A.EXART).filter(k=>!ids[k]);
-  is(art.length,0,'drawing map points at nothing: '+art.slice(0,5).join(', '));
-  const fs=require('fs');
-  const lost=Object.values(A.EXART).filter(n=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../img/ex/'+n+'-'+x+'.svg'))));
-  is(lost.length,0,'a drawing file is missing: '+lost.slice(0,5).join(', '));
-  is(A.exFrames('u_nope'),null,'a movement with no verified picture gets none');
+  ok(f&&f.fig&&f[0]==='img/fig/bench-barbell-0.svg','the bench press shows our own figure, with a bar');
+  const fs=require('fs'), seen={};
+  A.CAT.forEach(e=>{const b=A.exFigBase(e);ok(b,'no figure for '+e.name);seen[b]=1});
+  const lost=Object.keys(seen).filter(b=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../'+b+'-'+x+'.svg'))));
+  is(lost.length,0,'a figure file is missing: '+lost.slice(0,5).join(', '));
+  is(A.figPattern({name:'My Weird Squat',eq:'barbell'}),'squat','a custom exercise is drawn by its name');
+  ok(A.exFigBase({name:'Something New',eq:'band'}),'even an unknown name gets a figure');
+  is(A.exFrames('u_nope'),null,'a movement that does not exist gets no picture');
 });
 t('a custom exercise: made, refused, edited',()=>{
   const {api:B}=boot();

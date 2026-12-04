@@ -92,14 +92,13 @@ function viewEx(p){
   /* The movement itself, where there is a verified picture of it. The two
      frames are its start and its finish; nothing is drawn at all when the
      movement has no match, because a wrong picture teaches a wrong lift. */
-  const fr=typeof exFrames==='function'?exFrames(ex.id):null;
-  const mk=u=>'<i style="-webkit-mask-image:url('+esc(u)+');mask-image:url('+esc(u)+')"></i>';
-  if(fr&&fr.art)h+='<div class="exframe art" style="margin-top:12px" role="img" aria-label="'+esc(exShown(ex))+'">'+mk(fr[0])+mk(fr[1])+'</div>';
+  const fr=typeof exFrames==='function'?exFrames(ex.id,ex):null;
+  if(fr&&fr.fig)h+='<div class="exframe fig" style="margin-top:12px" role="img" aria-label="'+esc(exShown(ex))+'">'+
+    '<img src="'+esc(fr[0])+'" alt="" decoding="async"><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
   else if(fr)h+='<div class="exframe" style="margin-top:12px">'+
     '<img src="'+esc(fr[0])+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'+
     '<img src="'+esc(fr[1])+'" alt="" loading="lazy" decoding="async">'+
     '</div>';
-  if(fr)h+=(fr.art?'<p class="excredit">'+esc(tr('Ілюстрація'))+': <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, CC BY-SA 4.0</p>':'');
 
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */

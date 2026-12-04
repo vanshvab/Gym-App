@@ -107,8 +107,9 @@ function musIcon(e,size){
    the same size, so a list keeps one rhythm down its left edge. */
 function exPic(e,size){
   const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
-  const art=e&&typeof exArt==='function'?exArt(e.id):null;
-  const src=art||('img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg');
-  return '<span class="exthumb'+(art?'':' eq')+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+
-    '<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i></span>';
+  const fig=e&&typeof exFigBase==='function'?exFigBase(e):null;
+  const box='<span class="exthumb'+(fig?'':' eq')+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">';
+  if(fig)return box+'<img src="'+fig+'-1.svg" alt="" loading="lazy" decoding="async"></span>';
+  const src='img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg';
+  return box+'<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i></span>';
 }
