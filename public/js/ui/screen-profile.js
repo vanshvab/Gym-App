@@ -266,7 +266,7 @@ function meIdentity(keep){
   /* A set date of birth opens the change request on a tap. */
   const bd=BDAY();
   h+=bd
-    ?'<button class="idrow" onclick="ageRequest()"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv idnum"><b>'+bdayLong(bd)+'</b><i>'+esc(tr('Вік'))+' '+(ageNow()||'—')+'</i></span></button>'
+    ?'<button class="idrow" onclick="ageRequest()"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv idrowv"><b>'+bdayLong(bd)+'</b><span class="idage">'+(ageNow()||'—')+' '+esc(tr('р.'))+'</span></span></button>'
     :'<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv"><label class="idpick">'+icon('calendar',16)+'<span>'+esc(tr(by?'Уточнити дату':'Вказати дату'))+'</span>'+
       '<input type="date" id="p_bd" min="1920-01-01" max="'+addDays(today(),-365*10)+'" onchange="bdayPick(this.value)"></label></span></div>';
   const ht=HEIGHT();
