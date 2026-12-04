@@ -249,7 +249,22 @@ function mwTip(k,o){
   o=o||{};
   const base=MW_TIPS[k];
   if(!base)return null;
-  const p=o.bw>0?Math.round(o.bw*0.4):0;
+  /* The day's own protein goal, divided by the meals — NOT 0.4 g/kg.
+
+     Those two numbers disagree, and the app was printing both on one
+     screen: for 82 kg on a 175 g goal, the card said 33 g a meal while the
+     target three centimetres below said 175 g a day. Four meals of 33 g is
+     132 g. A person who followed the card missed their own target by 43 g
+     every day, and nothing anywhere said which number to believe.
+
+     0.4 g/kg is a floor for a single sitting, not a cap on the day: it is
+     the per-meal dose Schoenfeld and Aragon suggest as a way of REACHING
+     about 1.6 g/kg over four meals. Where the goal is higher than that —
+     which it is on a cut, where protein goes up while calories come down —
+     the meals have to carry the goal, not the floor. So the goal leads and
+     0.4 g/kg stays as the fallback for somebody who has no goal set yet. */
+  const fromGoal=(o.protein>0&&o.meals>0)?Math.round(o.protein/o.meals):0;
+  const p=fromGoal||(o.bw>0?Math.round(o.bw*0.4):0);
   const c=(o.carbs>0&&o.meals>0)?Math.round(o.carbs/o.meals):0;
   if(k==='protein'&&p)
     return{t:base.t,d:'≈'+p+' г білка: '+mwProteinWays(p)+'. Решта — як зручно.'};

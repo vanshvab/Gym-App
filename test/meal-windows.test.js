@@ -345,6 +345,41 @@ t('the plate is described the way a person serves it',()=>{
   }
 });
 
+/* ---------- the numbers on one screen must agree ----------
+   The card said 33 g a meal, worked out as 0.4 g/kg, while the target three
+   centimetres below it said 175 g a day. Four meals of 33 g is 132. Somebody
+   following the card missed their own goal by 43 g every day, and nothing
+   anywhere said which number to believe. 0.4 g/kg is a floor for one
+   sitting, not a cap on the day — on a cut the goal goes UP while calories
+   come down, and the meals have to carry the goal. */
+t('what the cards add up to is the goal the app set',()=>{
+  [[82,175,4],[58,130,3],[95,210,5],[70,112,4],[110,260,6]].forEach(([bw,goal,n])=>{
+    const d=A.mwTip('protein',{bw:bw,protein:goal,meals:n}).d;
+    const per=+(/≈([0-9]+) г білка/.exec(d)||[])[1];
+    ok(per,'no amount on the card: '+d);
+    ok(Math.abs(per*n-goal)<=n,
+      bw+' kg, goal '+goal+' g over '+n+' meals: the card says '+per+
+      ' a meal, which is '+per*n+' a day');
+  });
+});
+
+t('0.4 g/kg is the fallback, not the answer',()=>{
+  /* Somebody who has not set a goal yet still gets a number, and it is the
+     per-sitting floor — but the moment a goal exists, the goal wins. */
+  const noGoal=A.mwTip('protein',{bw:82,meals:4}).d;
+  ok(/≈33 г/.test(noGoal),'without a goal, 0.4 g/kg: '+noGoal);
+  const withGoal=A.mwTip('protein',{bw:82,protein:175,meals:4}).d;
+  ok(/≈44 г/.test(withGoal),'with a goal, the goal: '+withGoal);
+  ok(!/≈33 г/.test(withGoal),'the floor overrode the goal');
+});
+
+t('a goal below the per-sitting floor is still the goal',()=>{
+  /* Not every goal is high. The card follows what the app set rather than
+     talking the person up to a number nobody asked for. */
+  const d=A.mwTip('protein',{bw:100,protein:100,meals:4}).d;
+  ok(/≈25 г/.test(d),'got '+d);
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

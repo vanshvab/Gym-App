@@ -54,7 +54,7 @@ function mealSheet(){
           '<div class="grow"><b>'+esc(tr('Сон'))+'</b></div></div>';
         /* The numbers the day already knows, so the card can say how much
            rather than only what. */
-        const tip=mwTip(e.k,{bw:mealBw(),carbs:mealCarbGoal(),meals:n}), tg=TAG[e.k];
+        const tip=mwTip(e.k,{bw:mealBw(),carbs:mealGoal('c'),protein:mealGoal('p'),meals:n}), tg=TAG[e.k];
         return'<div class="mse"><span class="num">'+t(e.m)+'</span><i class="dot"></i>'+
           '<div class="grow msecard"><div class="spread"><b>'+esc(tr('Прийом'))+' '+(e.i+1)+'</b><span class="mtag '+tg[1]+'">'+esc(tr(tg[0]))+'</span></div>'+
           '<span class="tiny dim">'+esc(tr(tip.d))+'</span></div></div>';
@@ -87,9 +87,12 @@ function mealBw(){
   const b=(ST.profile&&ST.profile.bw)||[];
   return b.length?b[b.length-1].kg:0;
 }
-function mealCarbGoal(){
+/* One of the day's macro goals, or 0 when it is not set. The cards divide
+   these by the meals, so what a card tells somebody to eat adds up to the
+   target the same screen shows them. */
+function mealGoal(k){
   const g=(ST.food&&ST.food.goals)||{};
-  return typeof g.c==='number'&&isFinite(g.c)?g.c:0;
+  return typeof g[k]==='number'&&isFinite(g[k])?g[k]:0;
 }
 function mealN(d){
   ST.settings.meals=clamp(mealsPerDay()+d,2,8);save();mealSheet();
