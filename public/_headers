@@ -1,0 +1,12 @@
+# Scripts, the page and the worker are revalidated on every load: a deploy
+# must reach phones at once, not when a heuristic cache decides it is stale.
+/sw.js
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache

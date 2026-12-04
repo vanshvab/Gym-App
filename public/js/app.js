@@ -145,16 +145,36 @@ restoreUI();
 render();
 if(LOADBROKEN)toast('Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.');
 
-if('serviceWorker' in navigator)window.addEventListener('load',function(){
-  navigator.serviceWorker.register('./sw.js').then(function(r){
-    r.addEventListener('updatefound',function(){
-      var w=r.installing; if(!w)return;
-      w.addEventListener('statechange',function(){
-        if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Нова версія',{kind:'info',sub:'Готова до запуску',action:{label:'Оновити',fn:()=>location.reload()}});
-      });
-    });
-  }).catch(function(){});
-});
+/* ---------- updates ----------
+   An installed app on an iPhone is rarely started fresh: it is resumed from
+   the background, and a resumed page never asks whether a new version is
+   out — so a deploy could sit unseen for days. The worker is therefore asked
+   to check every time the app comes to the front, and every half hour while
+   it stays there. When a new one takes over, the page reloads itself if
+   nothing is in progress (no workout running, no sheet open, nothing being
+   typed); otherwise it offers the reload and lets the person choose when. */
+let SWREG=null, SWRELOADED=false;
+function swCheck(){if(SWREG&&SWREG.update)SWREG.update().catch(function(){})}
+function swSafe(){
+  const a=document.activeElement;
+  return !ST.draft&&!$('#scrim .sheetc')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+}
+if('serviceWorker' in navigator){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController||SWRELOADED)return;          // the very first install takes control quietly
+    if(swSafe()){SWRELOADED=true;location.reload();return}
+    toast('Нова версія',{kind:'info',sub:'Готова до запуску',action:{label:'Оновити',fn:function(){SWRELOADED=true;location.reload()}}});
+  });
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.version){APPVER=e.data.version;const el=$('#appver');if(el)el.textContent=APPVER.replace('overhuman-','')}});
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(r){SWREG=r;swCheck()}).catch(function(){});
+  });
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)swCheck()});
+  setInterval(swCheck,30*60*1000);
+}
+let APPVER='';
+function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
 
 /* ---------- the page does not zoom ----------
    The viewport meta asks for this, and the installed app honours it. Safari

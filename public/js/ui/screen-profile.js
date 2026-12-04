@@ -132,7 +132,10 @@ function setSheet(){
   if(SEX()!=='m')h+=sec('Приватне')+'<div class="card setcard">'+
     pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS')+
     (hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+  /* Which build is running, so "is it updated?" has an answer on the phone. */
+  h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
   sheet(h);
+  if(typeof askVersion==='function')askVersion();
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}

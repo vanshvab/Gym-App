@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v69';
+const CACHE = 'overhuman-v70';
 const SHELL = [
   './',
   './index.html',
@@ -86,7 +86,14 @@ const SHELL = [
   './fonts/unbounded-latin-800.woff2'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache:'reload' — straight from the network. Plain addAll may take the
+  // browser's HTTP-cached copies, and a new version would install old files.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+
+/* The page can ask which version it is running. */
+self.addEventListener('message', e => {
+  if (e.data === 'version' && e.source) e.source.postMessage({ version: CACHE });
 });
 
 self.addEventListener('activate', e => {
@@ -107,8 +114,16 @@ self.addEventListener('fetch', e => {
   // Neither does anything that depends on who is signed in.
   if (url.pathname.startsWith('/api/') || url.pathname === '/login') return;
 
+  /* Asked of the server every time ('no-cache' revalidates, a 304 costs
+     nothing). Without it Safari may answer from its own HTTP cache by
+     heuristic freshness, and the app kept running yesterday's scripts even
+     though this worker fetched "from the network". Navigations are re-made
+     from the URL: a navigate-mode Request cannot be copied with new options. */
+  const fresh = req.mode === 'navigate'
+    ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : fetch(new Request(req, { cache: 'no-cache' }));
   e.respondWith(
-    fetch(req)
+    fresh
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
