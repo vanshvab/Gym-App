@@ -202,7 +202,7 @@ function importApply(pf,batch){
     /* a day of food that lost to this file leaves whole, into the batch */
     if(pf.acts.foodDrop.length){
       const D={}; pf.acts.foodDrop.forEach(d=>D[d]=1);
-      ST.food.log=ST.food.log.filter(x=>{if(D[x.date]){was.food.push(x);return false}return true});
+      ST.food.log=ST.food.log.filter(x=>{if(D[x.date]){dropRec('food',x.id);was.food.push(x);return false}return true});
     }
     /* the shape addFood() writes, plus where it came from. Not through
        addFood itself: that also rewrites the list of recently eaten foods,
@@ -273,6 +273,7 @@ function importCommit(files,choices){
 function dropSessions(ids){
   const D={}; ids.forEach(id=>D[id]=1);
   const n=ST.sessions.length;
+  ids.forEach(id=>dropRec('sess',id));
   ST.sessions=ST.sessions.filter(s=>!D[s.id]);
   save();
   return n-ST.sessions.length;

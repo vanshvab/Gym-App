@@ -36,6 +36,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   The list of tracked sections is the only thing to extend; the stamping happens in `save()`, never in a screen.
 - Each revision on the server is claimed by a primary key before anything is written (`user_state_rev`), so two devices
   pushing from the same revision cannot both win and lose one of the two states silently.
+- Removing a record from a synced list calls `dropRec(kind, id)` (`core/store.js`) in the same breath. States are merged
+  by joining arrays on id, so a record this device no longer has is otherwise taken straight back off the one that
+  still has it. `test/sync.test.js` scans for a removal with no tombstone nearby and fails on it.
 - `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
   the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
 

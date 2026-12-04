@@ -125,6 +125,42 @@ function syncMerge(a,b,d){
   if(a===''&&typeof b==='string'&&b!=='')return b;
   return a;
 }
+/* ---------- what was deleted stays deleted ----------
+   Arrays are joined by id, so a record this device no longer has is simply
+   taken from the one that still has it. The tombstones in ST.gone say which
+   of those are gone on purpose; this sweeps them back out of the merge.
+   Where each kind lives is written once, here, because the merge is the
+   only place that has to know. */
+const SYNC_GONE=[
+  ['food',       s=>(s.food||{}).log,    x=>x.id],
+  ['foodCustom', s=>(s.food||{}).custom, x=>x.id],
+  ['ex',         s=>s.customEx,          x=>x.id],
+  ['sess',       s=>s.sessions,          x=>x.id],
+  ['supp',       s=>(s.supps||{}).custom,x=>x.id],
+  ['meso',       s=>s.mesos,             x=>x.id],
+];
+function syncSweepGone(out,local,server){
+  const g=Object.assign({},syncRec(server.gone)?server.gone:{});
+  const lg=syncRec(local.gone)?local.gone:{};
+  for(const k in lg)if(!(k in g)||lg[k]>g[k])g[k]=lg[k];
+  out.gone=g;
+  if(!Object.keys(g).length)return out;
+  for(const [kind,pick,idOf] of SYNC_GONE){
+    const list=pick(out);
+    if(!Array.isArray(list))continue;
+    const kept=list.filter(x=>!(x&&g[kind+':'+String(idOf(x))]));
+    if(kept.length!==list.length){
+      if(kind==='food'&&out.food)out.food.log=kept;
+      else if(kind==='foodCustom'&&out.food)out.food.custom=kept;
+      else if(kind==='ex')out.customEx=kept;
+      else if(kind==='sess')out.sessions=kept;
+      else if(kind==='supp'&&out.supps)out.supps.custom=kept;
+      else if(kind==='meso')out.mesos=kept;
+    }
+  }
+  return out;
+}
+
 /* One active mesocycle, whichever side had one first. */
 function syncTidy(s){
   let seen=false;
@@ -182,7 +218,10 @@ function syncCombine(server){
      is the rule above; after that, each tracked field goes to whichever side
      answered it later — a cleared value cannot win on its own, because it
      looks exactly like a value nobody ever set. */
-  return fresh?out:syncByTime(out,local,server);
+  /* A deletion is a decision like any other and travels in both
+     directions, including to the device that has never synced: otherwise a
+     new phone resurrects everything its owner ever threw away. */
+  return syncSweepGone(fresh?out:syncByTime(out,local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and

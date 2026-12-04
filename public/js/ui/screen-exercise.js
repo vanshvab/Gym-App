@@ -433,6 +433,7 @@ function exInPlan(id){
 function delEx(id){
   if(exInPlan(id)){toast('Спочатку прибери вправу з програми');return}
   confirmSheet('Видалити вправу?','Історія тренувань залишиться, але вправа зникне зі списку.','Видалити',function(){
+    dropRec('ex',id);
     ST.customEx=ST.customEx.filter(e=>e.id!==id);
     if(ST.exNotes)delete ST.exNotes[id];
     const cur=NAV[NAV.length-1]; if(cur&&cur.screen==='ex'&&cur.params&&cur.params.id===id)NAV.pop();

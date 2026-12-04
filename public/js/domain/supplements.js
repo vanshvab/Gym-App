@@ -76,7 +76,7 @@ function suppAddCustom(o){
   s.stack.push({id:d.id,dose:d.dose,time:hm(o.time)!=null?o.time:'09:00',days:d.days,auto:false});
   return d;
 }
-function suppDropCustom(id){const s=suppState();s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
+function suppDropCustom(id){const s=suppState();dropRec('supp',id);s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
 
 /* ---------- state ---------- */
 function suppState(){

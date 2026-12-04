@@ -50,7 +50,7 @@ function device(worker,env,token){
   vm.createContext(ctx);
   const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
-  vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null};',ctx);
+  vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null};',ctx);
   const X=ctx.__x;
   if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.save()}
   return X;
@@ -99,6 +99,35 @@ t('a partial profile from another device does not wipe the weight history',()=>{
   const z=fill({profile:{lm:{pct:20},height:181,name:'Ivan'}},
                {profile:{lm:null,height:0,name:''}});
   is([z.profile.lm,z.profile.height,z.profile.name],[null,0,''],'a cleared value is a value');
+});
+
+/* Every place that removes a record has to write the deletion down, or the
+   other device hands it straight back. Found by looking for the shape a
+   removal has — an array of records reassigned to a filter of itself — and
+   checking that dropRec() is called nearby. A new delete button that forgets
+   it fails here rather than months later on somebody's second phone. */
+t('nothing is removed from a synced list without writing the deletion down',()=>{
+  const dir=path.join(ROOT,'public','js');
+  const files=[];
+  (function walk(d){for(const f of fs.readdirSync(d)){
+    const p=path.join(d,f);
+    if(fs.statSync(p).isDirectory())walk(p);else if(f.endsWith('.js'))files.push(p);
+  }})(dir);
+  /* The lists whose records are joined by id when two devices merge. */
+  const LISTS=/(ST\.sessions|ST\.customEx|ST\.mesos|ST\.food\.log|ST\.food\.custom|s\.custom|f\.log)\s*=\s*[^;]*\.filter\(/;
+  const bad=[];
+  for(const p of files){
+    const src=fs.readFileSync(p,'utf8'), lines=src.split('\n');
+    lines.forEach(function(line,i){
+      if(!LISTS.test(line))return;
+      /* An upsert puts the record back in the same statement; that is not a
+         removal. And the tombstone may be written a line or two before. */
+      if(/\[\s*\w+\s*\]\.concat|concat\(/.test(line))return;
+      const near=lines.slice(Math.max(0,i-3),i+2).join('\n');
+      if(!/dropRec\(/.test(near))bad.push(path.relative(ROOT,p)+':'+(i+1)+'  '+line.trim().slice(0,70));
+    });
+  }
+  ok(!bad.length,'a record is removed with no tombstone, so it returns on the next merge:\n   '+bad.join('\n   '));
 });
 
 (async()=>{
@@ -428,6 +457,52 @@ t('a partial profile from another device does not wipe the weight history',()=>{
        away what was logged. */
     is(Object.keys(C.ST.water.log||{}).length,1,'the water log was thrown away with the setting');
     is(C.ST.profile.name,'Ivan','this device\'s own change was lost');
+  });
+
+  /* Deleting something is a decision too, and it has to travel.
+
+     Arrays are joined by id, so anything the other device still has comes
+     straight back: a meal deleted because it was logged twice, a food of
+     your own you got rid of, an exercise you no longer use. Only imported
+     activities were protected, by a list of their ids in ST.extGone — one
+     mechanism for one kind of record, and nothing for the rest.
+
+     A deletion cannot be stored as the absence of a row, for the same
+     reason a cleared setting cannot be stored as a missing field: an
+     absence loses to anything that still exists. It has to be written
+     down. */
+  t('a record deleted here does not come back from the other device',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.sessions=[sess('s1','2026-11-01'),sess('s2','2026-11-03')];
+    A.ST.food.log=[{id:'f1',date:'2026-11-01',name:'Havregryn',g:80,per:{kcal:370,p:13,c:60,f:7}},
+                   {id:'f2',date:'2026-11-01',name:'Havregryn',g:80,per:{kcal:370,p:13,c:60,f:7}}];
+    A.ST.customEx=[{id:'x1',name:'Mina egna',pri:['chest'],sec:[],eq:'dumbbell'}];
+    A.ST.food.custom=[{id:'c1',name:'Min gröt',per:{kcal:120,p:5,c:20,f:2}}];
+    A.save(); await A.syncNow(true);
+
+    const C=W.dev(); await C.syncNow(true);                 // C holds all four
+    is(C.ST.food.log.length,2,'C should start with both meals');
+
+    /* The same meal was logged twice, the exercise is not used any more,
+       and one of the workouts was a mistake. */
+    A.dropRec('food','f2'); A.ST.food.log=A.ST.food.log.filter(x=>x.id!=='f2');
+    A.dropRec('ex','x1');   A.ST.customEx=[];
+    A.dropRec('sess','s2'); A.ST.sessions=A.ST.sessions.filter(x=>x.id!=='s2');
+    A.dropRec('foodCustom','c1'); A.ST.food.custom=[];
+    A.save(); await A.syncNow(true);
+
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);   // both changed: merged
+
+    is(C.ST.food.log.map(x=>x.id),['f1'],'the duplicate meal came back');
+    is(C.ST.customEx.length,0,'the deleted exercise came back');
+    is(C.ST.sessions.map(x=>x.id),['s1'],'the deleted workout came back');
+    is((C.ST.food.custom||[]).length,0,'the deleted food of your own came back');
+    is(C.ST.profile.name,'Ivan','and this device\'s own change was lost');
+
+    /* It travels the other way too: back to the device that deleted it. */
+    await A.syncNow(true);
+    is(A.ST.food.log.map(x=>x.id),['f1'],'the other device handed the deleted meal back');
+    is(A.ST.sessions.map(x=>x.id),['s1'],'the other device handed the deleted workout back');
   });
 
   t('without a session there is no state to read or write',async()=>{

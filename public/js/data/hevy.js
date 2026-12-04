@@ -396,6 +396,10 @@ function relinkImported(){
   (ST.mesos||[]).forEach(m=>(m.days||[]).forEach(d=>(d.ex||[]).forEach(en=>{
     const to=map[en.exId]; if(to)en.exId=to.id;
   })));
+  /* The duplicates are folded into one, so the ones that go have to be
+     written down: otherwise the other device hands them back and the list
+     has duplicates again. */
+  Object.keys(map).forEach(id=>dropRec('ex',id));
   ST.customEx=ST.customEx.filter(e=>!map[e.id]);
   save();
   return{moved,merged};
@@ -445,8 +449,10 @@ function undoImport(id){
   b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1); (b.food||[]).forEach(x=>F[x]=1);
   const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
   if(typeof garminUndo==='function')garminUndo(b,out);
-  ST.sessions=ST.sessions.filter(x=>{if(S[x.id]){out.sessions++;return false}return true});
-  ST.customEx=ST.customEx.filter(x=>{if(E[x.id]){out.ex++;return false}return true});
+  /* Taking an import back is a deletion like any other and has to travel,
+     or the next merge brings the whole file back from the other device. */
+  ST.sessions=ST.sessions.filter(x=>{if(S[x.id]){dropRec('sess',x.id);out.sessions++;return false}return true});
+  ST.customEx=ST.customEx.filter(x=>{if(E[x.id]){dropRec('ex',x.id);out.ex++;return false}return true});
   /* weight: an entry written before records carried `imp` goes by date, as
      it always did */
   ST.profile.bw=(ST.profile.bw||[]).filter(x=>{
@@ -481,7 +487,7 @@ function undoImport(id){
   /* food: this file's entries go; a day it displaced comes back whole, unless
      another import has since put its own food on that day */
   const gone={};
-  ST.food.log=ST.food.log.filter(x=>{if(F[x.id]){out.food++;gone[x.date]=1;return false}return true});
+  ST.food.log=ST.food.log.filter(x=>{if(F[x.id]){dropRec('food',x.id);out.food++;gone[x.date]=1;return false}return true});
   out.foodDays=Object.keys(gone).length;
   const taken={}, back={};
   ST.food.log.forEach(x=>{if(x.imp)taken[x.date]=1});

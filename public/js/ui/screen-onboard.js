@@ -323,6 +323,7 @@ function runStart(){
      longer, is not what "add a day" means. The history stays — only the
      plan itself is swapped. */
   if(P.onto){
+    dropRec('meso',P.onto);
     ST.mesos=(ST.mesos||[]).filter(function(m){return m.id!==P.onto});
     save();
   }

@@ -44,6 +44,12 @@ function blank(){return{
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
   extGone:[],                            // ids of imported activities deleted by hand
+  /* Everything the lifter has deleted, as {'<kind>:<id>': when}. A deletion
+     cannot be stored as the absence of a row: states are merged by joining
+     arrays on id, so a record this device no longer has is simply taken
+     from the one that still has it, and a meal logged twice came back every
+     time it was deleted. See dropRec() below. */
+  gone:{},
   /* What the lifter answered to what the app learned about them — see
      domain/learn-obs.js. Only the answers live here; every estimate is
      worked out again from the log. */
@@ -113,6 +119,36 @@ function ageNow(){
   if(d){const m=+d.slice(5,7)-1,dd=+d.slice(8,10);if(n.getMonth()<m||(n.getMonth()===m&&n.getDate()<dd))a--}
   return a>=10&&a<=100?a:null;
 }
+
+/* ---------- deleting, so that it stays deleted ----------
+
+   An absence loses every merge, so a deletion is written down instead. One
+   mechanism for every kind of record: a meal, a food of your own, an
+   exercise, a workout, a supplement. The kinds are listed here rather than
+   left to each caller, so a typo cannot quietly make a tombstone nobody
+   ever reads.
+
+   Imported activities keep their own older list (ST.extGone), because that
+   one records an id from the watch rather than one of ours and the import
+   reads it when deciding what to bring in again. */
+const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1};
+const GONE_MAX=4000;
+function goneAll(){
+  if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};
+  return ST.gone;
+}
+function dropRec(kind,id){
+  if(!GONE_KINDS[kind]||id==null||id==='')return false;
+  const g=goneAll(), keys=Object.keys(g);
+  /* Bounded: the oldest go first, and a record deleted long enough ago is
+     one the other device has long since stopped carrying. */
+  if(keys.length>=GONE_MAX){
+    keys.sort((a,b)=>g[a]-g[b]).slice(0,Math.ceil(GONE_MAX/4)).forEach(k=>{delete g[k]});
+  }
+  g[kind+':'+String(id)]=Date.now();
+  return true;
+}
+const isGone=(kind,id)=>!!goneAll()[kind+':'+String(id)];
 
 const allEx=()=>CAT.concat(ST.customEx);
 /* The built-in catalogue is fixed, so it is indexed once; the lifter's own list

@@ -539,6 +539,7 @@ function peDropSlot(){
 }
 function delMeso(id){
   confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){
+    dropRec('meso',id);
     ST.mesos=ST.mesos.filter(m=>m.id!==id);
     if(ST.mesos.length&&!ST.mesos.some(m=>m.active))ST.mesos[ST.mesos.length-1].active=true;
     save();VW=null;NAV=[];render();

@@ -316,6 +316,7 @@ function excludedDays(){
 function dropFoodDays(dates){
   const D={}; dates.forEach(d=>D[d]=1);
   const before=ST.food.log.length;
+  ST.food.log.forEach(function(x){if(D[x.date])dropRec('food',x.id)});
   ST.food.log=ST.food.log.filter(x=>!D[x.date]);
   dates.forEach(d=>{if(ST.food.days)delete ST.food.days[d]});
   judgeFoodDays(); save();

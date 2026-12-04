@@ -717,7 +717,12 @@ function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>dayMax())FDAY=dayMax(
 /* The id rides in an inline handler, where escaping HTML is not enough: it is
    cut down to the characters an id is made of, on both sides of the compare. */
 const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
-function rmFood(id){ST.food.log=ST.food.log.filter(f=>safeId(f.id)!==id);save();render()}
+/* dropRec writes the deletion down, so that the other device does not hand
+   the meal back on the next merge — see core/store.js. */
+function rmFood(id){
+  (ST.food.log||[]).forEach(function(f){if(safeId(f.id)===id)dropRec('food',f.id)});
+  ST.food.log=ST.food.log.filter(f=>safeId(f.id)!==id);save();render();
+}
 function goalsSheet(){
   const g=ST.food.goals;
   sheet('<h3>Цілі вручну</h3>'+
