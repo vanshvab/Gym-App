@@ -165,9 +165,22 @@ if(LOADBROKEN)toast('Збережені дані не читаються. Зас
    typed); otherwise it offers the reload and lets the person choose when. */
 let SWREG=null, SWRELOADED=false;
 function swCheck(){if(SWREG&&SWREG.update)SWREG.update().catch(function(){})}
+/* Whether the page may reload itself to pick up a new version.
+
+   The test used to be "no workout open", which is stricter than it needs to
+   be and had a cost nobody saw: a draft that merely EXISTS blocked every
+   automatic update for as long as it lasted, and a workout left open —
+   opened by mistake, or abandoned on the way out of the gym — blocks them
+   for ever. That is one of the ways the app stops updating by itself.
+
+   A draft is written to storage on every keystroke, so a reload does not
+   lose it. What a reload would actually cost is being yanked out of
+   something: the logger on screen, a sheet open, a field being typed in.
+   Those are the three tests, and none of them is "a workout exists". */
 function swSafe(){
   const a=document.activeElement;
-  return !ST.draft&&!$('#scrim .sheetc')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  const inLogger=TAB==='train'&&NAV.some(x=>x.screen==='log'||x.screen==='finish');
+  return !inLogger&&!$('#scrim .sheetc')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;

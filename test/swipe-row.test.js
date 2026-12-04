@@ -50,7 +50,12 @@ const ok=(c,what)=>is(!!c,true,what);
   });
   /* A drag on the row's own text, which is where a thumb lands. */
   const drag=(dx,dy)=>p.evaluate(async(a)=>{
-    const row=[...document.querySelectorAll('.lrow,.tlitem')].find(x=>x.querySelector('.iconbtn.del'));
+    /* Whatever the diary draws its entries as. Naming one class here is what
+       let the row change under this test and the feature stop working while
+       the test crashed instead of failing. */
+    const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')]
+      .find(x=>x.querySelector('.iconbtn.del'));
+    if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
     const el=row.querySelector('.nm')||row.firstElementChild;
     const bb=el.getBoundingClientRect(), x=bb.x+10, y=bb.y+bb.height/2;
     const mk=(t,cx,cy)=>new TouchEvent(t,{bubbles:true,cancelable:true,
@@ -87,7 +92,12 @@ const ok=(c,what)=>is(!!c,true,what);
   /* The collision this file exists for: on a deletable row the tab swipe
      must stand aside, or one flick would both delete and change the tab. */
   const blocked=await p.evaluate(()=>{
-    const row=[...document.querySelectorAll('.lrow,.tlitem')].find(x=>x.querySelector('.iconbtn.del'));
+    /* Whatever the diary draws its entries as. Naming one class here is what
+       let the row change under this test and the feature stop working while
+       the test crashed instead of failing. */
+    const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')]
+      .find(x=>x.querySelector('.iconbtn.del'));
+    if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
     const el=row.querySelector('.nm')||row.firstElementChild;
     return{onRow:swipeBlocked(el),onEmpty:swipeBlocked(document.querySelector('main'))};
   });

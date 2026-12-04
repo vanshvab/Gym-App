@@ -801,7 +801,18 @@ function finishPrompt(){
     (filled?'<button class="btn block primary" style="margin-top:14px" onclick="finishTickFilled()">Відмітити заповнені ('+filled+') і завершити</button>':'')+
     (done?'<button class="btn block '+(filled?'':'primary')+'" style="margin-top:'+(filled?8:14)+'px" onclick="closeSheet();go(\'finish\')">Завершити без них</button>':'')+
     '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">Продовжити тренування</button>'+
-    why);
+    why+
+    /* And a way out. Cancelling must never be the first thing offered —
+       that is what used to throw away the sets a person had done — but
+       leaving it out altogether traps anyone who opened the wrong day or
+       walked out of the gym: the only other buttons are at the foot of the
+       logger, past every exercise, and from this sheet they cannot be seen.
+       So it is here, last, quiet, and it asks before it does anything. A
+       stuck draft is worse than it looks, too — the app refuses to reload
+       itself for a new version while one is open. */
+    '<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">'+
+    '<button class="btn block ghost danger" onclick="closeSheet();cancelDraft()">Скасувати тренування</button>'+
+    '</div>');
 }
 /* Sets with weight and reps typed in but not ticked: done, by the look of
    them, and forgotten. They are ticked here only because the lifter said so. */

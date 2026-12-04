@@ -388,5 +388,53 @@ t('a plan run without a block, trained from the tab: the next week is there, and
   ok(a.view.indexOf('Запас збігся з ціллю')>=0,'and the reason is the true one');
 });
 
+/* A workout a person has decided not to do.
+
+   Offering "cancel" first was wrong and was removed, because it threw away
+   sets that had been done. Removing it everywhere was worse: the only other
+   ways out are at the foot of the logger, past every exercise, and on the
+   finish screen — neither of which can be seen from the sheet that opens
+   when somebody taps Finish with nothing ticked. That is where a person who
+   has decided to stop is standing. */
+t('the unfinished-workout sheet offers a way out, and it is not the first thing',()=>{
+  const a=atWhat();
+  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.tap('D1');
+  /* Nothing ticked — exactly the state in the report. */
+  a.tap('Завершити');
+  /* The sheet's own markup, not the whole screen: the logger underneath has
+     a cancel button of its own at its foot, and asking the page as a whole
+     would find that one and prove nothing about this sheet. */
+  const sh=a.js('SHEET||""');
+  ok(sh.indexOf('Скасувати тренування')>=0,'no way out of the sheet');
+  ok(sh.indexOf('Продовжити тренування')<sh.indexOf('Скасувати тренування'),
+     'cancelling is offered before carrying on, which is how sets got thrown away');
+  /* And it asks before it does anything. The sheet's button is run
+     directly: the logger underneath carries one of its own, so tapping by
+     name here is ambiguous — which is the whole reason this one had to be
+     added rather than relied upon. */
+  a.js((/onclick="([^"]*)"/.exec(sh.slice(sh.indexOf('Скасувати тренування')-120))||[])[1]
+       ||'cancelDraft()');
+  ok(a.st.draft,'the workout was dropped without asking');
+  ok(a.buttons().some(b=>b.label.indexOf('Відхилити тренування')>=0),
+     'the question is not asked: '+a.buttons().map(b=>b.label).join(' | '));
+});
+
+/* A workout left open used to block every automatic update, for as long as
+   it stayed open. The draft is written to storage on every keystroke, so a
+   reload costs nothing unless the person is actually inside the logger. */
+t('an open workout does not stop the app updating itself',()=>{
+  const a=atWhat();
+  ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");
+  a.tap('Далі: як вести план').tap('Просто тренуватись').tap('Почати без блоку');
+  a.tap('D1');
+  is(a.js('swSafe()'),false,'inside the logger a reload would yank the person out: ');
+  /* Minimised, or simply somewhere else in the app. */
+  a.js("NAV=[];TAB='me'");
+  ok(a.st.draft,'the workout is still open');
+  is(a.js('swSafe()'),true,'away from the logger an open workout blocked updates for ever: ');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
