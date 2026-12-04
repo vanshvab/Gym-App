@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS login_codes (
   id          TEXT PRIMARY KEY,
   email       TEXT NOT NULL,
-  code        TEXT NOT NULL,      -- plaintext, single-use, 10-minute life: the page must show it
+  code        TEXT NOT NULL DEFAULT '',  -- legacy: always '' now; only code_hash is kept
+  code_hash   TEXT,               -- sha256('login:' + id + ':' + code)
   token_hash  TEXT NOT NULL,
   attempts    INTEGER NOT NULL DEFAULT 0,
   expires_at  INTEGER NOT NULL,
@@ -23,6 +24,11 @@ CREATE TABLE IF NOT EXISTS login_codes (
 );
 CREATE INDEX IF NOT EXISTS idx_codes_email ON login_codes(email, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_codes_token ON login_codes(token_hash);
+
+-- Sign-in calls per network, for the rate limit. Only a hash of the address,
+-- and only for the 15-minute window.
+CREATE TABLE IF NOT EXISTS auth_hits (ip_hash TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_auth_hits ON auth_hits(ip_hash, at);
 
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash  TEXT PRIMARY KEY,

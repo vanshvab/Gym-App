@@ -208,6 +208,104 @@ t('a body larger than any route takes is 413 before it is read',async()=>{
   is(r.status,413);
 });
 
+/* ---------- B3: sign-in codes that could be read, or guessed ----------
+   The code sat in login_codes as plain text (SECURITY.md promised a hash),
+   was compared with !==, and an address could be tried about 2,400 times a
+   day (5 wrong per code, a code every 3 minutes), from any number of
+   networks. The letter's link page also printed the code back.
+
+   The code is read here the way a person reads it: out of the letter the
+   Worker sends through Resend, with Resend's documented reply. */
+function mailbox(){
+  const box=[];
+  const net=async(url,init)=>{
+    if(String(url)==='https://api.resend.com/emails'){
+      const m=JSON.parse(init.body);box.push(m);
+      return new Response(JSON.stringify({id:'4ef9a417-02e9-4d39-ad75-9611e0fcc33c'}),{status:200,headers:{'content-type':'application/json'}});
+    }
+    throw new Error('network unavailable in tests');
+  };
+  const last=()=>{const m=box[box.length-1];return{code:(m.subject.match(/\b(\d{6})\b/)||[])[1],token:(m.html.match(/\/login\?t=([0-9a-f]+)/)||[])[1]}};
+  return{box,net,last};
+}
+const MAILENV={RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'};
+const ago=(W,email,ms)=>W.DB.db.prepare('UPDATE login_codes SET created_at=created_at-? WHERE email=?').run(ms,email);
+
+t('the database never holds a sign-in code anyone could read',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV});
+  is((await W.call('POST','auth/request',{email:'ivan@example.no'})).status,200);
+  const {code}=M.last(); ok(/^\d{6}$/.test(code),'the letter carries a code');
+  const row=W.DB.db.prepare('SELECT * FROM login_codes WHERE email=?').get('ivan@example.no');
+  is(row.code,'','the old plain-text column stays empty');
+  ok(!Object.values(row).some(v=>String(v)===code),'no column holds the code');
+  ok(/^[0-9a-f]{64}$/.test(row.code_hash),'only a hash is kept');
+  const r=await W.call('POST','auth/verify',{email:'ivan@example.no',code});
+  is(r.status,200,'and the code from the letter still signs in'); ok(r.data.token);
+  is((await W.call('POST','auth/verify',{email:'ivan@example.no',code})).status,401,'once');
+});
+
+t('after 15 wrong codes in a day even the right one is refused',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV}), e='ivan@example.no';
+  /* 3 codes × 5 wrong = 15, the daily cap; each code allows 5 on its own. */
+  for(let k=0;k<3;k++){
+    await W.call('POST','auth/request',{email:e});
+    const good=M.last().code, wrong=good==='000000'?'111111':'000000';
+    for(let i=0;i<5;i++)is((await W.call('POST','auth/verify',{email:e,code:wrong})).status,401);
+  }
+  await W.call('POST','auth/request',{email:e});
+  const r=await W.call('POST','auth/verify',{email:e,code:M.last().code});
+  is(r.status,429,'the 16th try, right or not');
+  ago(W,e,25*3600*1000);
+  await W.call('POST','auth/request',{email:e});
+  is((await W.call('POST','auth/verify',{email:e,code:M.last().code})).status,200,'a day later it works again');
+});
+
+t('no more than 12 codes a day to one address',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV}), e='ivan@example.no';
+  for(let i=0;i<12;i++){
+    is((await W.call('POST','auth/request',{email:e})).status,200,'code '+(i+1));
+    ago(W,e,4*60*1000);   // a code every 4 minutes: the 15-minute limit never trips
+  }
+  is((await W.call('POST','auth/request',{email:e})).status,429,'the 13th');
+  ago(W,e,24*3600*1000);
+  is((await W.call('POST','auth/request',{email:e})).status,200,'the next day');
+});
+
+t('one network cannot keep guessing across many addresses',async()=>{
+  const W=await boot(), net={'cf-connecting-ip':'203.0.113.7'};
+  for(let i=0;i<40;i++){const r=await W.call('POST','auth/verify',{email:'a'+i+'@example.no',code:'123456'},null,net);
+    ok(r.status===401,'call '+(i+1)+' is just a wrong code: '+r.status)}
+  is((await W.call('POST','auth/verify',{email:'z@example.no',code:'123456'},null,net)).status,429,'the 41st in 15 minutes');
+  is((await W.call('POST','auth/request',{email:'z@example.no'},null,net)).status,429,'asking for codes counts too');
+  is((await W.call('POST','auth/verify',{email:'z@example.no',code:'123456'},null,{'cf-connecting-ip':'198.51.100.2'})).status,401,'another network is not affected');
+  const kept=W.DB.db.prepare('SELECT ip_hash FROM auth_hits').all();
+  ok(kept.length&&kept.every(r=>!r.ip_hash.includes('203.0.113')),'the address is stored only as a hash');
+});
+
+t('the letter link opens a page without the code, and signs in once',async()=>{
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV});
+  await W.call('POST','auth/request',{email:'ivan@example.no'});
+  const {code,token}=M.last(); ok(token,'the letter has the link');
+  const page=await W.fetchRaw(new Request('https://overhuman.app/login?t='+token));
+  const html=await page.text();
+  is(page.status,200); ok(!html.includes(code),'the code is not printed on the page');
+  const post=()=>W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
+    headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+token}));
+  const a=await post(); is(a.status,303,'signed in'); 
+  const b=await post(); is(b.status,401,'the same link a second time');
+  const wrong=await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
+    headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+'0'.repeat(48)}));
+  is(wrong.status,401,'a made-up token');
+});
+
+t('a missing mail key never writes the code into the log',async()=>{
+  const W=await boot(), lines=[], orig=console.log;
+  console.log=(...a)=>lines.push(a.join(' '));
+  try{await W.call('POST','auth/request',{email:'ivan@example.no'})}finally{console.log=orig}
+  ok(lines.some(l=>/RESEND_API_KEY/.test(l)),'the missing key is reported');
+  ok(!lines.some(l=>/\b\d{6}\b/.test(l)),'no six-digit code in any line: '+lines.join(' | '));
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

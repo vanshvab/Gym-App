@@ -14,7 +14,13 @@ import { swapRoute, weeklyRoute, runWeekly } from './ai-coach.js';
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
-const MAX_ATTEMPTS = 5;
+const MAX_ATTEMPTS = 5;                    // wrong codes per code
+/* Limits on guessing. A code has a million values; without a daily cap one
+   address could be tried about 2,400 times a day (5 wrong per code, a new code
+   every 3 minutes). These bound it per address and per network. */
+const CODE_FAILS_DAY = 15;                // wrong codes per address per 24 h
+const CODE_REQS_DAY = 12;                 // codes requested per address per 24 h
+const IP_WINDOW = 15 * 60 * 1000, IP_MAX = 40;   // sign-in calls per network per 15 min
 
 const now = () => Date.now();
 const uid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
@@ -111,7 +117,8 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
      Sign in button over a letter that was never going to arrive. Nothing on
      the screen could tell the difference, and the only trace was a line in a
      log nobody reads. */
-  if (!key) { console.log('RESEND_API_KEY missing; login code for', email, 'is', code); return false; }
+  /* Never the code itself in a log: a log is read by more people than a mailbox. */
+  if (!key) { console.log('RESEND_API_KEY missing; no sign-in letter sent'); return false; }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -127,15 +134,16 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
   return true;
 }
 
-/* The page the emailed button opens. Renders the code; signing in is a POST. */
-function loginPage(code, token, msg, status = 200) {
-  const body = code
-    ? `<p class="lead">Твій код доступу:</p>
-       <div class="code">${esc(code)}</div>
-       <p class="hint">Введи його у застосунку OVERHUMAN. Або увійди просто тут, у цьому браузері.</p>
+/* The page the emailed button opens. It does not sign in on its own — a
+   scanner following every link in an inbox only ever GETs it — and it no
+   longer shows the code, which is kept only as a hash. Signing in here is a
+   POST of the link's own one-time token, which only the mailbox has. */
+function loginPage(ready, token, msg, status = 200) {
+  const body = ready
+    ? `<p class="lead">Увійти в OVERHUMAN у цьому браузері?</p>
+       <p class="hint">Код із листа можна ввести і в застосунку.</p>
        <form method="POST" action="/api/auth/browser-login">
          <input type="hidden" name="t" value="${esc(token)}">
-         <input type="hidden" name="code" value="${esc(code)}">
          <button type="submit">Увійти в цьому браузері</button>
        </form>`
     : `<p class="lead">${esc(msg || 'Посилання недійсне або застаріле.')}</p>
@@ -175,18 +183,60 @@ async function createSession(env, userId) {
   return token;
 }
 
+/* A code is stored only as a hash salted with its own row id, so the table
+   alone does not let anybody sign in, and compared in constant time. */
+const codeHash = (id, code) => sha256('login:' + id + ':' + code);
+function sameHex(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+  return d === 0;
+}
+/* The columns and table the limits need, added to databases made before
+   them. Once per database, not once per isolate: tests and the two
+   Cloudflare accounts each have their own. */
+const AUTH_READY = new WeakSet();
+async function authTables(env) {
+  if (AUTH_READY.has(env.DB)) return;
+  await env.DB.prepare('ALTER TABLE login_codes ADD COLUMN code_hash TEXT').run().catch(() => {});
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS auth_hits (ip_hash TEXT NOT NULL, at INTEGER NOT NULL)`).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_auth_hits ON auth_hits(ip_hash, at)').run();
+  AUTH_READY.add(env.DB);
+}
+/* One more sign-in call from this network; false when it is over the limit.
+   The address is kept only as a hash, and only for the window. */
+async function ipAllowed(env, req) {
+  const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
+  if (!ip) return true;
+  const h = await sha256('ip:' + ip), t = now();
+  await env.DB.prepare('DELETE FROM auth_hits WHERE ip_hash = ?1 AND at < ?2').bind(h, t - IP_WINDOW).run();
+  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_hits WHERE ip_hash = ?1').bind(h).first();
+  if (c && c.n >= IP_MAX) return false;
+  await env.DB.prepare('INSERT INTO auth_hits (ip_hash, at) VALUES (?1, ?2)').bind(h, t).run();
+  return true;
+}
 async function consumeCode(env, email, code) {
+  const day = await env.DB.prepare(
+    'SELECT COALESCE(SUM(attempts), 0) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2'
+  ).bind(email, now() - 24 * 3600 * 1000).first();
+  if (day && day.n >= CODE_FAILS_DAY) return { error: 'Забагато невдалих спроб. Спробуй завтра', status: 429 };
   const row = await env.DB.prepare(
     `SELECT * FROM login_codes WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2
      ORDER BY created_at DESC LIMIT 1`
   ).bind(email, now()).first();
-  if (!row) return { error: 'Код не знайдено або він застарів' };
-  if (row.attempts >= MAX_ATTEMPTS) return { error: 'Забагато спроб. Запроси новий код' };
-  if (row.code !== String(code).trim()) {
+  if (!row) return { error: 'Код не знайдено або він застарів', status: 401 };
+  if (row.attempts >= MAX_ATTEMPTS) return { error: 'Забагато спроб. Запроси новий код', status: 429 };
+  const typed = str(code, 12);
+  /* A row written before codes were hashed lives at most ten minutes. */
+  const good = row.code_hash ? sameHex(await codeHash(row.id, typed), row.code_hash)
+    : !!row.code && sameHex(row.code, typed);
+  if (!good) {
     await env.DB.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE id = ?1').bind(row.id).run();
-    return { error: 'Код не збігається' };
+    return { error: 'Код не збігається', status: 401 };
   }
-  await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2').bind(now(), row.id).run();
+  /* Single use even when two answers arrive together. */
+  const r = await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2 AND used_at IS NULL').bind(now(), row.id).run();
+  if (!r || !r.meta || !r.meta.changes) return { error: 'Код не знайдено або він застарів', status: 401 };
   return { ok: true };
 }
 
@@ -939,16 +989,23 @@ async function api(req, env, url, ctx) {
   if (p === 'auth/request' && method === 'POST') {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи робочу адресу пошти');
+    await authTables(env);
+    if (!(await ipAllowed(env, req))) return bad('Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429);
+    const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2')
+      .bind(email, now() - 24 * 3600 * 1000).first();
+    if (today && today.n >= CODE_REQS_DAY) return bad('Забагато кодів за добу. Спробуй завтра', 429);
     const recent = await env.DB.prepare(
       'SELECT COUNT(*) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2'
     ).bind(email, now() - 15 * 60 * 1000).first();
     if (recent && recent.n >= 5) return bad('Забагато запитів. Спробуй за 15 хвилин', 429);
 
-    const code = sixDigits(), token = randomHex(24);
+    const code = sixDigits(), token = randomHex(24), id = uid();
+    /* `code` stays empty: the column predates hashing and is NOT NULL in the
+       databases already made. Only the salted hash is kept. */
     await env.DB.prepare(
-      `INSERT INTO login_codes (id, email, code, token_hash, expires_at, created_at)
-       VALUES (?1,?2,?3,?4,?5,?6)`
-    ).bind(uid(), email, code, await sha256(token), now() + CODE_TTL, now()).run();
+      `INSERT INTO login_codes (id, email, code, code_hash, token_hash, expires_at, created_at)
+       VALUES (?1,?2,'',?3,?4,?5,?6)`
+    ).bind(id, email, await codeHash(id, code), await sha256(token), now() + CODE_TTL, now()).run();
     /* The row is written first and kept even when the letter fails: it is
        what makes a code typed from a log or from a letter that arrives late
        still work, and it costs nothing — the code expires on its own. What
@@ -993,8 +1050,10 @@ async function api(req, env, url, ctx) {
   if (p === 'auth/verify' && method === 'POST') {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи адресу пошти');
+    await authTables(env);
+    if (!(await ipAllowed(env, req))) return bad('Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429);
     const r = await consumeCode(env, email, body.code);
-    if (r.error) return bad(r.error, 401);
+    if (r.error) return bad(r.error, r.status || 401);
     const u = await userForEmail(env, email);
     return json({ token: await createSession(env, u.id), user: pub(u) });
   }
@@ -1548,7 +1607,8 @@ export default {
       runPlans(env, origin).catch(e => console.log('plans', e && e.message)),
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
-      oauthSweep(env).catch(() => {})
+      oauthSweep(env).catch(() => {}),
+      env.DB.prepare('DELETE FROM auth_hits WHERE at < ?1').bind(now() - IP_WINDOW).run().catch(() => {})
     ]));
   },
   async fetch(req, env, ctx) {
@@ -1561,8 +1621,8 @@ export default {
         'SELECT * FROM login_codes WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2'
       ).bind(await sha256(t), now()).first();
       if (!row) return loginPage(null, null, 'Посилання вже використане або застаріле.');
-      // The code is shown, never acted on: a scanner's GET leaves the login unused.
-      return loginPage(row.code, t);
+      // Shown, never acted on: a scanner's GET leaves the login unused.
+      return loginPage(true, t);
     }
 
     if (url.pathname === '/api/auth/browser-login' && req.method === 'POST') {
@@ -1570,13 +1630,18 @@ export default {
          in — said as 400 on the page, never thrown as a 500. */
       const form = await readForm(req);
       if (!form) return loginPage(null, null, 'Посилання неповне.', 400);
-      const t = str(form.get('t'), 100), code = str(form.get('code'), 12);
+      const t = str(form.get('t'), 100);
+      await authTables(env);
+      if (!(await ipAllowed(env, req))) return loginPage(null, null, 'Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429);
+      const th = await sha256(t);
       const row = await env.DB.prepare(
         'SELECT * FROM login_codes WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2'
-      ).bind(await sha256(t), now()).first();
-      if (!row) return loginPage(null, null, 'Посилання вже використане або застаріле.');
-      const r = await consumeCode(env, row.email, code);
-      if (r.error) return loginPage(null, null, r.error);
+      ).bind(th, now()).first();
+      if (!row) return loginPage(null, null, 'Посилання вже використане або застаріле.', 401);
+      /* The token is the proof (24 random bytes, only in the letter). Used
+         once: a second POST of the same page touches no row. */
+      const used = await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2 AND used_at IS NULL').bind(now(), row.id).run();
+      if (!used || !used.meta || !used.meta.changes) return loginPage(null, null, 'Посилання вже використане або застаріле.', 401);
       const u = await userForEmail(env, row.email);
       const token = await createSession(env, u.id);
       // The cookie is HttpOnly, so the app's own fetch layer cannot read it —

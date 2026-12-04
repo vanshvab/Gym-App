@@ -37,14 +37,18 @@ function d1(){
 }
 
 let worker=null;
-async function boot(){
+const DOWN=async()=>{throw new Error('network unavailable in tests')};
+let NET=DOWN;
+async function boot(opts){
+  /* No provider is reachable from a test: the network is down, unless a test
+     stands one in with opts.net(url, init) → Response. */
+  NET=(opts&&opts.net)||DOWN;
   if(!worker){
-    /* No provider is reachable from a test: the network is down. */
-    globalThis.fetch=async()=>{throw new Error('network unavailable in tests')};
+    globalThis.fetch=(...a)=>NET(...a);
     worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   }
   const DB=d1();
-  const env={DB,ASSETS:{fetch:()=>new Response('asset')}};
+  const env=Object.assign({DB,ASSETS:{fetch:()=>new Response('asset')}},(opts&&opts.env)||{});
   const waits=[];
   const ctx={waitUntil:p=>waits.push(Promise.resolve(p).catch(()=>{}))};
   let n=0;
