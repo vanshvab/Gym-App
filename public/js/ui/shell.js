@@ -472,28 +472,36 @@ const COACH_RANK={bad:0,warn:1,cool:2,ok:3};
    given none of them. */
 const COACH_SHOW=3;
 let NOTESOPEN=false;
+/* The analysis as a short list: a coloured symbol for how serious it is, a
+   title, one line of numbers, and the rest a tap away in a sheet, where the
+   muscles are drawn as bars against their landmark instead of a sentence. */
+const COACH_SYM={bad:'!',warn:'!',ok:'✓',cool:'i'};
+let COACHLIST=[];
 function coachNotes(list,o){
   o=o||{};
   const c=(list||[]).slice().sort((a,b)=>(COACH_RANK[a.k]==null?9:COACH_RANK[a.k])-(COACH_RANK[b.k]==null?9:COACH_RANK[b.k]));
   if(!c.length)return o.empty||'';
-  /* Every note folds, the first one open. Leaving the urgent ones permanently
-     open sounded right and was wrong in practice: in a bad week most notes
-     ARE urgent, so three paragraphs opened at once and the screen began with
-     a wall of text. Severity is still visible while closed — the dot, the
-     border, and being at the top — and the title says what it is about, so
-     nothing is hidden, only folded. */
-  const one=function(x,i){
-    return'<div class="coach fold '+esc(x.k||'')+'"'+(i===0?' open':'')+
-      ' onclick="this.toggleAttribute(\'open\')">'+
-      '<b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p></div>';
-  };
-  const head=c.slice(0,COACH_SHOW), tail=c.slice(COACH_SHOW);
-  let h='<div class="notes">'+head.map(one).join('');
-  if(tail.length){
-    if(NOTESOPEN)h+=tail.map(function(x){return one(x,1)}).join('')+
-      '<button class="morenotes" onclick="NOTESOPEN=false;render()">Згорнути</button>';
-    else h+='<button class="morenotes" onclick="NOTESOPEN=true;render()">Ще '+tail.length+
-      ' · '+esc(tail.map(x=>x.t).join(', ')).slice(0,70)+'…</button>';
-  }
+  COACHLIST=c;
+  const shown=NOTESOPEN?c:c.slice(0,COACH_SHOW);
+  let h='<div class="card anlist">'+shown.map(function(x,i){
+    const sub=x.s||(x.p?x.p.split(/(?<=[.!?])\s/)[0]:'');
+    return'<button class="anrow" onclick="coachSheet('+i+')"><span class="ansym '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span>'+
+      '<span class="grow"><b>'+esc(tr(x.t))+'</b>'+(sub?'<small>'+esc(tr(sub))+'</small>':'')+'</span>'+icon('fwd',16)+'</button>';
+  }).join('');
+  if(c.length>COACH_SHOW)h+='<button class="exmore" onclick="NOTESOPEN=!NOTESOPEN;render()">'+esc(tr(NOTESOPEN?'Згорнути':'Показати все'))+' · '+c.length+'</button>';
   return h+'</div>';
+}
+function coachSheet(i){
+  const x=COACHLIST[i]; if(!x)return;
+  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span><div><h3>'+esc(tr(x.t))+'</h3>'+(x.s?'<span class="tiny dim">'+esc(tr(x.s))+'</span>':'')+'</div></div>';
+  if(x.items&&x.items.length){
+    h+='<div class="anbars">'+x.items.map(function(it){
+      const pct=Math.max(4,Math.min(100,it.of?it.v/it.of*100:0));
+      return'<div class="anbar"><div class="spread"><span>'+esc(tr(it.l))+'</span><span class="num tiny dim">'+it.v+' / '+it.of+' '+esc(x.unit||'')+'</span></div>'+
+        '<i><b class="'+esc(x.k||'')+'" style="width:'+pct.toFixed(0)+'%"></b></i></div>';
+    }).join('')+'</div>';
+  }
+  if(x.names&&x.names.length)h+='<div class="annames">'+x.names.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
+  if(x.p)h+='<p class="anp">'+esc(tr(x.p))+'</p>';
+  sheet(h);
 }

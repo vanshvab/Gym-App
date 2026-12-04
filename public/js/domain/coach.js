@@ -4,6 +4,8 @@
 */
 
 /* ---------- coach: rule-based RP analysis ---------- */
+/* Ukrainian plural for the counts in a note's one-line summary. */
+function coachPl(n,one,few,many){const a=n%10,b=n%100;return a===1&&b!==11?one:(a>=2&&a<=4&&(b<12||b>14)?few:many)}
 function coach(){
   const out=[],m=ST.mesos.find(x=>x.active),wk=weekStart(today()),v=weeklyVol(wk);
   const done=ST.sessions.filter(s=>s.date>=wk&&sessionCounted(s)).length;
@@ -21,19 +23,23 @@ function coach(){
       p:Math.round(fa.po)+'% сетів нижче цільового RIR тижня. Тиждень 1–2 має відчуватись майже легко — запас потрібен, щоб було куди рости.'});
     else out.push({k:'ok',t:'RIR під контролем',p:'Лише '+Math.round(fa.pf)+'% сетів до відмови за 28 днів. Так і тримай.'});
   }
-  if(fa.unrated>Math.max(10,fa.tot))out.push({k:'cool',t:'Запас не записаний: '+fa.unrated+' сетів',
+  if(fa.unrated>Math.max(10,fa.tot))out.push({k:'cool',t:'RIR не записаний',s:fa.unrated+' сетів за 28 днів',
     p:'Без RIR не видно ні відмов, ні стимулюючих повторів, і вага на наступний раз не рахується. Торкнись кнопки RIR біля сету.'});
 
   // 2. volume vs landmarks: direct sets, the way RP counts them
   if(done>0){
+    /* Each muscle also travels as an item (sets done against the landmark),
+       so the screen can draw it as a bar instead of a run-on sentence. */
     const below=[],above=[];
     Object.keys(MUS).forEach(k=>{
       const n=v[k]||0,st=volStatus(k,n),L=lm(k);
-      if(!L.opt&&(st==='below'||st==='none'))below.push(mn(k)+' '+n);
-      if(st==='above')above.push(mn(k)+' '+n+' (MRV '+L.mrv+')');
+      if(!L.opt&&(st==='below'||st==='none'))below.push({l:mn(k),v:n,of:L.mev});
+      if(st==='above')above.push({l:mn(k),v:n,of:L.mrv});
     });
-    if(above.length)out.push({k:'bad',t:'Вище MRV',p:above.join(', ')+'. Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.'});
-    if(below.length)out.push({k:'warn',t:'Нижче MEV цього тижня',p:below.join(', ')+'. Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.'});
+    if(above.length)out.push({k:'bad',t:'Вище MRV',s:above.length+' '+coachPl(above.length,'група','групи','груп')+' м’язів',items:above,unit:'MRV',
+      p:'Це вже не стимул, а борг по відновленню. Зріж 2–4 сети або став делоад.'});
+    if(below.length)out.push({k:'warn',t:'Нижче MEV цього тижня',s:below.length+' '+coachPl(below.length,'група','групи','груп')+' м’язів',items:below,unit:'MEV',
+      p:'Якщо тиждень ще не закінчився — нормально. Якщо закінчився — ці групи отримали максимум підтримку, не ріст.'});
   }
   // 3. where the block stands, and what the muscles are saying
   if(m){
@@ -48,10 +54,10 @@ function coach(){
       if(sg.watch.length)out.push({k:'warn',t:'Повтори просіли: '+sg.watch.map(mn).join(', '),
         p:'Один раз — ще не висновок: сон і стрес дають те саме. Сети не додаю. Якщо повториться наступного разу — це MRV.'});
       /* A plan run without a block has no last week and no deload to announce. */
-      if(m.plain)out.push({k:'ok',t:'Тиждень '+w+' без блоку, ціль RIR '+rirFor(m,w),
+      if(m.plain)out.push({k:'ok',t:'Тиждень '+w+' без блоку',s:'Ціль RIR '+rirFor(m,w),
         p:'Запас '+rirFor(m,w)+' повтори на робочих сетах, щотижня той самий. Розвантаження за розкладом немає: коли відпочити, вирішуєш ти.'});
-      else if(w>=m.weeks)out.push({k:'warn',t:'Останній накопичувальний тиждень',p:'RIR '+rirFor(m,w)+'. Далі розвантаження — не продовжуй накопичення «бо йде добре».'});
-      else out.push({k:'ok',t:'Тиждень '+w+' з '+m.weeks+', ціль RIR '+rirFor(m,w),p:'Запас '+rirFor(m,w)+' повтори на робочих сетах.'});
+      else if(w>=m.weeks)out.push({k:'warn',t:'Останній накопичувальний тиждень',s:'Ціль RIR '+rirFor(m,w),p:'RIR '+rirFor(m,w)+'. Далі розвантаження — не продовжуй накопичення «бо йде добре».'});
+      else out.push({k:'ok',t:'Тиждень '+w+' з '+m.weeks,s:'Ціль RIR '+rirFor(m,w),p:'Запас '+rirFor(m,w)+' повтори на робочих сетах.'});
     }
   } else {
     out.push({k:'warn',t:'Немає активної програми',p:'Без програми сети, запас і розвантаження ніхто не веде. Обери її на вкладці Тренування.'});
@@ -62,7 +68,7 @@ function coach(){
     const t=exTrend(ex.id,4);
     if(t.length<3)return;
     const first=t[0].e1rm,last=t[t.length-1].e1rm;
-    if(first>0&&last<=first*1.005)stalled.push(ex.name);
+    if(first>0&&last<=first*1.005)stalled.push(typeof exShown==='function'?exShown(ex):exTitle(ex));
   });
   /* Two names in the title, the rest in the body. Four names ran the heading
      onto three lines, and a note the person has not opened yet is just a
@@ -71,9 +77,8 @@ function coach(){
     /* "+2" rather than "and 2 more": a short Ukrainian phrase like that one
        would collide inside longer sentences in the phrase dictionary, and a
        plus sign needs no translating. */
-    t:'Стоїть на місці: '+stalled.slice(0,2).join(', ')+(stalled.length>2?' +'+(stalled.length-2):''),
-    p:(stalled.length>2?stalled.join(', ')+'. ':'')+
-      '3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.'});
+    t:'Без прогресу',s:stalled.length+' '+coachPl(stalled.length,'вправа','вправи','вправ')+' · 3+ сесії',names:stalled,
+    p:'3+ сесії без росту e1RM. Причина зазвичай одна з трьох: накопичена втома, недобір калорій, або техніка поїхала. Перевір у цьому порядку.'});
 
   // 5. bodyweight vs goal. The diet phase judges its own pace, against the
   //    rate that was chosen (nutritionCoach, below); the fixed bands here are
