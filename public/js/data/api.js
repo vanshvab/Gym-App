@@ -31,7 +31,50 @@ function authSheet(){
     '<label class="field" style="margin-top:14px"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
-    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>');
+    '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
+    googleBtn());
+}
+/* Google sits under the code, not above it: the code works for everyone,
+   needs no account anywhere else, and is the way back in when a provider is
+   having a bad day. */
+function googleBtn(){
+  return '<div class="tiny dim center" style="margin:16px 0 10px">або</div>'+
+    '<button class="btn block" onclick="authGoogle()">Увійти через Google</button>'+
+    '<p class="tiny dim" style="margin-top:10px">Та сама адреса — той самий акаунт, '+
+    'хоч кодом, хоч через Google.</p>';
+}
+/* A full page move, not fetch: the provider has to show its own screen, and
+   an embedded view is refused by Google anyway. */
+function authGoogle(){ location.href='/api/auth/google/start' }
+
+/* ---------- coming back from a provider ----------
+   The browser returns carrying a one-time code, which is worth nothing on
+   its own: it lives a minute, dies on first use, and is traded here for the
+   real session over a POST. The address bar is cleaned before anything
+   else, so the code does not sit in history or travel in a Referer — and so
+   that a reload cannot try to spend it twice. */
+async function authLanding(){
+  const q=new URLSearchParams(location.search);
+  const code=q.get('signin'), err=q.get('signin_error');
+  if(!code&&!err)return false;
+  q.delete('signin');q.delete('signin_error');
+  const rest=q.toString();
+  history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
+  if(err){toast(err);return false}
+  try{
+    const r=await api('auth/exchange',{method:'POST',body:{code}});
+    authLanded(r);
+    return true;
+  }catch(e){toast(tr(e.message)||'Не вдалось завершити вхід');return false}
+}
+/* What happens once a session exists, whichever door it came through. */
+function authLanded(r){
+  CL().token=r.token;CL().user=r.user;save();
+  if(typeof closeSheet==='function')closeSheet();
+  toast('Вітаю, '+(r.user.name||r.user.handle));
+  /* The account's data first: on a second device this is what fills it. */
+  CL().rev=0;CL().hash=null;save();
+  syncNow(true).then(()=>cloudPush()).then(()=>render());render();
 }
 /* The sign-in form exists twice: inline on the first-run screen and in a
    sheet. The one in the open sheet is the one being typed into. */
@@ -64,11 +107,7 @@ async function authVerify(){
   au('au_msg').textContent=tr('Перевіряю…');
   try{
     const r=await api('auth/verify',{method:'POST',body:{email:CL().email,code}});
-    CL().token=r.token;CL().user=r.user;save();closeSheet();
-    toast('Вітаю, '+(r.user.name||r.user.handle));
-    /* The account's data first: on a second device this is what fills it. */
-    CL().rev=0;CL().hash=null;save();
-    syncNow(true).then(()=>cloudPush()).then(()=>render());render();
+    authLanded(r);
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
 async function signOut(){

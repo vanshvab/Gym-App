@@ -14,6 +14,10 @@ database_name = "overhuman"
 database_id = "3062fcac-8301-4d62-8832-b83cd15e5d53"
 
 [vars]
+# Not a secret: it travels in the authorization URL in every browser that
+# signs in. GOOGLE_CLIENT_SECRET is a secret and is set with
+# `wrangler secret put`, in both accounts, never in this file.
+GOOGLE_CLIENT_ID = "907725829948-nkmid22o2fhkqs9o9jnc22s703gg5abs.apps.googleusercontent.com"
 # Works only once overhuman.app shows "verified" in Resend. Until then swap in
 # the sandbox line below, which delivers to the Resend account owner only.
 MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
@@ -91,6 +95,7 @@ database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
 # the top-level one and has to be changed in both places until the domain
 # has moved and this block goes.
 [env.legacy.vars]
+GOOGLE_CLIENT_ID = "907725829948-nkmid22o2fhkqs9o9jnc22s703gg5abs.apps.googleusercontent.com"
 MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 AI_PROVIDERS   = "claude,deepseek"
 AI_IMPORT_MODEL = "claude-haiku-5-5"

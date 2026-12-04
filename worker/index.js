@@ -6,6 +6,7 @@
 
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps } from './push.js';
+import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -882,6 +883,38 @@ async function api(req, env, url, ctx) {
     return json({ sent: true });
   }
 
+  /* ---------- signing in with a provider ----------
+     Above the session gate, because nobody doing this has a session yet.
+     The browser is sent away and comes back; everything that matters
+     happens in oauth.js, and the two deps below are the only things it
+     needs from this file. */
+  const OA_DEPS = { userForEmail, userById: (e, id) =>
+    e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
+
+  const oaStart = p.match(/^auth\/([a-z]+)\/start$/);
+  if (oaStart && method === 'GET') {
+    const r = await oauthStart(env, url, oaStart[1]);
+    if (r.error) return bad(r.error, r.status || 400);
+    return Response.redirect(r.redirect, 302);
+  }
+  const oaBack = p.match(/^auth\/([a-z]+)\/callback$/);
+  if (oaBack && method === 'GET') {
+    const r = await oauthCallback(env, url, oaBack[1], OA_DEPS);
+    /* A failure here is read by a person looking at a browser, not by the
+       app: send them back to the sign-in screen with a reason rather than
+       leaving them on a bare JSON page they cannot do anything with. */
+    if (r.error) return Response.redirect(url.origin + '/?signin_error=' + encodeURIComponent(r.error), 302);
+    return Response.redirect(r.redirect, 302);
+  }
+  /* The one-time code, traded for a session. This is the only step that
+     hands out a token, and it happens over a POST the app makes itself —
+     so the token is never in a URL, a history entry or a Referer header. */
+  if (p === 'auth/exchange' && method === 'POST') {
+    const r = await oauthExchange(env, body.code, OA_DEPS);
+    if (r.error) return bad(r.error, r.status || 401);
+    return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
+  }
+
   if (p === 'auth/verify' && method === 'POST') {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи адресу пошти');
@@ -1348,7 +1381,13 @@ export default {
   /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
   async scheduled(event, env, ctx) {
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
-    ctx.waitUntil(Promise.all([runReminders(env, origin), runSupps(env, origin)]));
+    /* The sweep rides along here: spent sign-in rows are useless within a
+       minute and neither table should grow for ever. A failure must not
+       stop the reminders, which are the reason this runs at all. */
+    ctx.waitUntil(Promise.all([
+      runReminders(env, origin), runSupps(env, origin),
+      oauthSweep(env).catch(() => {})
+    ]));
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

@@ -149,6 +149,10 @@ try{
 if(CL().token)cloudPush();
 restoreUI();
 render();
+/* Back from a provider, carrying a one-time code in the address. Run after
+   the first render so that the app is already on screen while the code is
+   traded, and so a failure has somewhere to show itself. */
+if(typeof authLanding==='function')authLanding();
 if(LOADBROKEN)toast('Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.');
 
 /* ---------- updates ----------

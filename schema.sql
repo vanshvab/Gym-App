@@ -172,3 +172,37 @@ CREATE TABLE IF NOT EXISTS user_state_parts (
   data        TEXT NOT NULL,
   PRIMARY KEY (user_id, part)
 );
+
+-- Signing in with a provider. Created by the Worker on first use too, so no
+-- deploy needs a manual migration; they are written down here as well.
+CREATE TABLE IF NOT EXISTS identities (
+  provider   TEXT NOT NULL,       -- 'google'
+  subject    TEXT NOT NULL,       -- the provider's own stable id for the person
+  user_id    TEXT NOT NULL,
+  email      TEXT,                -- what it was at the time, to show which account is linked
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (provider, subject)
+);
+CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id);
+
+-- One row per trip to the provider: the PKCE verifier, which never leaves
+-- the server, and the state, which proves the browser coming back is the
+-- one that left. Single use, ten minutes.
+CREATE TABLE IF NOT EXISTS oauth_flow (
+  state      TEXT PRIMARY KEY,
+  provider   TEXT NOT NULL,
+  verifier   TEXT NOT NULL,
+  origin     TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at    INTEGER
+);
+
+-- The one-time code the browser carries home. It holds a user id and no
+-- token: the session is minted only when the app redeems it over a POST.
+CREATE TABLE IF NOT EXISTS oauth_exchange (
+  code_hash  TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at    INTEGER
+);
