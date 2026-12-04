@@ -56,6 +56,59 @@ t('each environment names the database it talks to',()=>{
   ok(/\[\[env\.legacy\.d1_databases\]\][\s\S]*?database_id\s*=\s*"[0-9a-f-]{36}"/.test(TOML),'the legacy one');
 });
 
+/* The Worker's own paths have to reach the Worker.
+
+   Sign in with Google is a navigation, not a fetch: the button sends the
+   browser to /api/auth/google/start and expects a 302 on to Google. The
+   asset layer answers before the Worker, and with
+   not_found_handling = "single-page-application" it answers every navigation
+   it cannot match with index.html — so that navigation got the app's own
+   HTML, the Worker never ran, and sign-in did nothing at all. From inside
+   the page fetch('/api/auth/google/start') worked the whole time, which is
+   what made it look like the Worker was fine.
+
+   run_worker_first says which paths are asked of the Worker before the
+   assets are consulted. Both environments need it, because a named
+   environment replaces the [assets] block wholesale rather than inheriting
+   it — and the legacy one is the deployment the public uses. */
+function assets(name){
+  const b=block(name);
+  if(!b)return null;
+  const out={};
+  Object.keys(b).forEach(function(k){out[k]=b[k]});
+  return out;
+}
+['assets','env.legacy.assets'].forEach(function(name){
+  t(name+' sends the Worker its own paths first',function(){
+    const a=assets(name);
+    ok(a,'the ['+name+'] block is missing, so that deployment has no asset rules of its own');
+    ok(a.run_worker_first,'['+name+'] has no run_worker_first: a navigation to /api/* is answered with index.html and the Worker never runs');
+    ok(/"\/api\/\*"/.test(a.run_worker_first),
+      '['+name+'] does not send /api/* to the Worker: '+a.run_worker_first);
+    ok(/"\/login"/.test(a.run_worker_first),
+      '['+name+'] does not send /login to the Worker, so the link in the sign-in letter opens the app instead: '+a.run_worker_first);
+  });
+});
+t('and the rule is paired with the SPA handling that makes it necessary',function(){
+  ['assets','env.legacy.assets'].forEach(function(name){
+    const a=assets(name);
+    if(a&&/single-page-application/.test(a.not_found_handling||''))
+      ok(a.run_worker_first,'['+name+'] falls back to index.html for every unmatched navigation and does not exempt the Worker');
+  });
+});
+
+/* The service worker has to leave those paths alone too: it was not the
+   cause this time — the same failure happens on workers.dev, where no
+   service worker is installed — but a navigation fallback that served
+   index.html for /api/* would reproduce it exactly, on phones only, and be
+   much harder to see. */
+t('the service worker does not answer the Worker\'s paths either',function(){
+  const SW=fs.readFileSync(path.join(__dirname,'..','public','sw.js'),'utf8');
+  ok(/pathname\.startsWith\('\/api\/'\)/.test(SW),
+    'the service worker no longer steps aside for /api/, so on a phone every API call could be answered from the cache');
+  ok(/pathname\s*===\s*'\/login'/.test(SW),'and /login');
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

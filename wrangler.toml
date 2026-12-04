@@ -7,6 +7,14 @@ compatibility_date = "2026-09-01"
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+# The asset layer answers before the Worker does, and with SPA handling it
+# answers EVERY navigation it cannot match with index.html. So a browser
+# navigating to /api/auth/google/start — which is what "Sign in with Google"
+# is, a navigation and not a fetch — got the app's own HTML and never reached
+# the Worker at all, while fetch('/api/auth/google/start') from the page
+# worked perfectly: a redirect the app could see, and a sign-in that silently
+# did nothing. These paths belong to the Worker and are asked of it first.
+run_worker_first = ["/api/*", "/login", "/login/*"]
 
 [[d1_databases]]
 binding = "DB"
@@ -90,6 +98,16 @@ crons = ["*/15 * * * *"]
 # block once the domain has moved.
 [env.legacy]
 name = "overhuman"
+
+# Assets are not inherited either — a named environment replaces the block
+# wholesale — so the live site needs its own copy, run_worker_first included.
+# Without it the one deployment the public uses is exactly the one where
+# Google sign-in cannot work.
+[env.legacy.assets]
+directory = "public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/login", "/login/*"]
 
 [[env.legacy.d1_databases]]
 binding = "DB"
