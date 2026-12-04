@@ -57,10 +57,24 @@ function waterSuggest(){
   if(!(bw>0))return null;
   return Math.round(bw*WATER_PER_KG/50)*50;      /* to the nearest 50 ml */
 }
-/* The goal in force: his own if he set one, otherwise the suggestion. */
+/* Somebody who has not weighed themselves yet still drinks water. Without a
+   bodyweight the suggestion has no basis and returns null, and the goal used
+   to fall to zero — which the bottle reads as "no goal", so it stayed empty
+   however much went in. Adding water and watching nothing happen is the kind
+   of thing that makes a person stop using a screen. Two litres stands in
+   until there is a weight to work from; the card says that is what it is. */
+const WATER_DEFAULT=2000;
+/* Where the number in force came from: 'own' set by hand, 'bw' worked out
+   from bodyweight, 'default' the stand-in. The screen says which. */
+function waterGoalSource(){
+  if(waterState().goal>0)return'own';
+  return waterSuggest()?'bw':'default';
+}
+/* The goal in force: his own if he set one, otherwise the suggestion, and
+   the stand-in when there is nothing to suggest from. */
 function waterGoal(){
   const w=waterState();
-  return w.goal>0?w.goal:(waterSuggest()||0);
+  return w.goal>0?w.goal:(waterSuggest()||WATER_DEFAULT);
 }
 function setWaterGoal(ml){
   const w=waterState(), v=Math.round(+ml||0);

@@ -56,6 +56,32 @@ t('the version was moved on, or no browser will install the fix',()=>{
   ok(parseInt(m[1],10)>=71,'and it is past the one that shipped the broken worker: v'+m[1]);
 });
 
+/* Every script the page loads has to be in the worker's shell list.
+
+   CLAUDE.md has said so all along; nothing checked it, and eight files had
+   drifted out — meal-windows, screen-meals, swipe-row and five more. The app
+   still worked online, because the fetch handler goes to the network first,
+   so the gap stays invisible until the moment it matters: a phone with no
+   signal in a gym, or an update landing while the page is open. Then the
+   shell comes from the cache and those eight are not in it.
+
+   The reverse is worse. addAll() is all-or-nothing: one path in the list
+   that 404s and the install rejects, the new worker never activates, and
+   every phone goes on serving the old version — a deploy that silently does
+   nothing, for everybody, until somebody clears their site data. */
+t('every script the page loads is in the worker shell',function(){
+  const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8');
+  const scripts=(html.match(/<script src="[^"]+"/g)||[]).map(function(m){return /"([^"]+)"/.exec(m)[1]});
+  ok(scripts.length>40,'only '+scripts.length+' scripts found — the scan is reading the wrong file');
+  const miss=scripts.filter(function(f){return SW.indexOf("'./"+f+"'")<0});
+  ok(!miss.length,'missing from SHELL, so absent offline and after an update: '+miss.join(', '));
+});
+t('and every path in the shell is a file that exists',function(){
+  const shell=(SW.match(/'\.\/[^']+'/g)||[]).map(function(m){return m.slice(3,-1)});
+  const gone=shell.filter(function(f){return f&&!fs.existsSync(path.join(__dirname,'..','public',f))});
+  ok(!gone.length,'addAll() rejects on these, so no browser ever installs the update: '+gone.join(', '));
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

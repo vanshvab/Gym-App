@@ -73,9 +73,9 @@ function waterCard(){
            two-letter dictionary key, which is the kind that matches inside other
            words. The slash says the same thing in both languages. */
         (goal>0?'/ '+fnum(goal)+' мл':'мл сьогодні')+'</span></div>'+
-      (goal>0?'<div class="tiny dim" style="margin-top:2px">'+
-        (left>0?fnum(left)+' мл лишилось':'ціль набрано')+'</div>':
-        '<div class="tiny dim" style="margin-top:2px">цілі ще немає</div>')+
+      '<div class="tiny dim" style="margin-top:2px">'+
+        (left>0?fnum(left)+' мл лишилось':'ціль набрано')+
+        (waterGoalSource()==='default'?' · '+esc(tr('орієнтир, поки не зважишся')):'')+'</div>'+
       waterGlasses(ml,goal,serve)+
     '</div></div>';
   h+='<div class="wbtns">'+
