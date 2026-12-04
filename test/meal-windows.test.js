@@ -10,7 +10,7 @@ let SAVED=0;
 const ST={settings:{}};
 const A=new Function('ST','save','mealsPerDay','fnum','return (function(){'+src+
   ';return{MW_LONG,MW_NEAR,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
-  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip,mwSleepOk}})()')(
+  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip,mwSleepOk,mwHourProblems,mwMealWord}})()')(
   ST,function(){SAVED++},function(){return 4},function(n){return String(n)});
 
 let pass=0,fail=0;
@@ -478,6 +478,86 @@ t('nothing is said when the bedtime is fine',function(){
   const st=A.mwState();
   st.first=8*60;st.last=21*60;st.sleep=23*60;st.train=null;
   ok(!A.mealAdvice({meals:4}).some(function(a){return /посеред дня/.test(a.t)}),'a sane bedtime must not be flagged');
+});
+
+/* The same fault in a different field.
+
+   An impossible bedtime turned out not to be the only hour the engine would
+   take without question. Training was accepted at an hour the same settings
+   said the person was asleep; first and last meal at the SAME hour were read
+   as a day 1440 minutes long, and four meals were laid across it with two on
+   the same clock reading and one at four in the morning. One check now
+   covers all of them, and it names the field so the screen can mark it. */
+const probs=function(f,l,sl,tr){return A.mwHourProblems({first:f,last:l,sleep:sl,train:tr}).map(function(p){return p.f})};
+t('training cannot be set for an hour spent asleep',function(){
+  is(probs(8*60,22*60,23*60,3*60),['train'],'03:00 between a 23:00 bedtime and an 08:00 breakfast');
+});
+t('a late session after the last meal is unusual, not impossible',function(){
+  is(probs(8*60,20*60,23*60,21*60),[],'training at 21:00 is a choice, not an error');
+  is(probs(8*60,22*60,23*60,17*60+30),[],'the ordinary evening session');
+});
+t('first and last cannot be the same hour',function(){
+  is(probs(12*60,12*60,23*60,null),['last'],'a day with no length is not a 24-hour day');
+});
+t('and that day has no meals laid across it',function(){
+  const st={first:12*60,last:12*60,sleep:23*60,train:null};
+  is(A.mwAwakeLen(st),0,'the window has no length');
+  is(A.mwMeals(st,4).length,0,'four meals were drawn on a day that does not exist');
+});
+t('a bedtime on the first meal is impossible too',function(){
+  is(probs(8*60,22*60,8*60,null),['sleep'],'you do not go to bed at the hour you eat breakfast');
+});
+t('several wrong hours are all reported, each naming its field',function(){
+  const all=probs(12*60,12*60,13*60,null);
+  ok(all.indexOf('last')>=0,'the equal hours are missed: '+all);
+});
+
+/* The app writes the numbers, so it declines the words that follow them. */
+t('meal counts are declined, not glued to one ending',function(){
+  is(A.mwMealWord(1),'прийом'); is(A.mwMealWord(3),'прийоми');
+  is(A.mwMealWord(5),'прийомів'); is(A.mwMealWord(8),'прийомів');
+});
+
+/* 220 g over three meals is twelve eggs in a sitting: the arithmetic is
+   right and the plan is not. The objection has to be the honest one — not
+   that the protein is wasted, which this file spends a paragraph denying,
+   but that nobody eats it. */
+t('a sitting nobody could eat is called out',function(){
+  const st=A.mwState();
+  st.first=8*60+30;st.last=22*60;st.sleep=0;st.train=null;
+  const w=A.mealAdvice({meals:3,protein:220}).filter(function(a){return /забагато їжі/.test(a.t)});
+  is(w.length,1,'73 g a meal passed without comment');
+  ok(/яєць|яйця/.test(w[0].d),'it does not say how much food that is: '+w[0].d);
+  ok(!/не засвоїться|пропаде|не засвоюється/.test(w[0].d),'it contradicts the app on absorption: '+w[0].d);
+  ok(/ліміту немає/.test(w[0].d),'it should say outright that there is no limit: '+w[0].d);
+});
+t('an ordinary meal size is left alone',function(){
+  const st=A.mwState();
+  st.first=8*60;st.last=21*60;st.sleep=23*60;st.train=null;
+  ok(!A.mealAdvice({meals:4,protein:180}).some(function(a){return /забагато їжі/.test(a.t)}),
+    '45 g a meal is a normal plate');
+});
+/* One screen, one number: the two warnings that both end in "eat more
+   often" must not arrive with different answers. */
+t('the spacing and the portion advice agree on how many meals',function(){
+  const st=A.mwState();
+  st.first=8*60+30;st.last=22*60;st.sleep=0;st.train=null;
+  const adv=A.mealAdvice({meals:3,protein:220});
+  const nums=adv.filter(function(a){return a.k==='warn'}).map(function(a){
+    const m=a.d.match(/(?:Розбий на|Спробуй) (\d+)/); return m?m[1]:null}).filter(Boolean);
+  ok(nums.length>=2,'expected both warnings, got '+nums.length);
+  is(nums[0],nums[1],'the screen suggests two different meal counts');
+});
+/* It used to answer "try 5 meals instead of 5". */
+t('it never recommends the number already set',function(){
+  const st=A.mwState();
+  st.first=8*60;st.last=22*60;st.sleep=23*60;st.train=null;
+  [5,6,7].forEach(function(n){
+    A.mealAdvice({meals:n,protein:120}).forEach(function(a){
+      const m=a.d.match(/Спробуй (\d+) [^ ]+ замість (\d+)/);
+      if(m)ok(m[1]!==m[2],'advice at '+n+' meals: '+a.d);
+    });
+  });
 });
 
 console.log('');

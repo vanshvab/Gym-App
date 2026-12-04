@@ -81,6 +81,13 @@ function setMwSpread(v){mwState().spread=!!v;save()}
    so there is one definition of "the day" rather than two. */
 function mwAwake(st){
   const w=st.first, s=st.last;
+  /* The same hour at both ends is not a day that lasts 1440 minutes, which
+     is how this used to read it: it laid four meals across the clock and put
+     two of them on the same reading, one at four in the morning. It is a
+     window with no length, and the screen says so instead of inventing a
+     day. The hours themselves are left as the person set them — the fix is
+     theirs to make, and silently moving one would hide the mistake. */
+  if(w===s)return[];
   return w<s?[[w,s]]:[[w,1440],[0,s]];
 }
 function mwIsAwake(st,min){
@@ -133,6 +140,12 @@ const MW_SESSION=75;   /* how long a session is assumed to run */
    from the end of the session PLUS this, so the two cannot drift apart. */
 const MW_HOME=30;
 const MW_AFTER=MW_SESSION+MW_HOME;   /* earliest a meal can really happen */
+/* Protein in one sitting at which the meal stops being a meal and becomes a
+   challenge. Not a physiological ceiling — there is none, and this file says
+   so where it matters — but 60 g is ten eggs or 460 g of cottage cheese, and
+   a plan built on sittings like that is a plan that gets abandoned by
+   Wednesday. 50 g is the size it aims for when it suggests splitting. */
+const MW_HEAVY_MEAL=60, MW_EASY_MEAL=50;
 const MW_MINGAP=120;   /* meals no closer together than this */
 function mwClearTraining(st,plan){
   const t=st.train;
@@ -236,6 +249,15 @@ function mwProteinWays(g){
 }
 /* "яйце / яйця / яєць" — the number decides the word, and getting it wrong
    is the kind of thing that makes an app feel machine-written. */
+/* "5 прийоми" is not Ukrainian. Two, three and four take one ending and
+   everything else takes another, and the app writes both numbers itself —
+   so it has to decline them itself too. */
+function mwMealWord(n){
+  const a=n%10, b=n%100;
+  if(a===1&&b!==11)return 'прийом';
+  if(a>=2&&a<=4&&(b<10||b>=20))return 'прийоми';
+  return 'прийомів';
+}
 function mwEggWord(n){
   const a=n%10, b=n%100;
   if(a===1&&b!==11)return 'яйце';
@@ -404,11 +426,55 @@ function mwGapWord(plan){
    drew "Сон" on the rail between two meals without a word. Measured from
    the first meal, so a day that runs past midnight is judged the same way
    as one that does not. */
-function mwSleepOk(st){
-  if(!st||st.sleep==null||st.first==null||st.last==null)return true;
+/* The same fault kept appearing in a different field, so it is checked in
+   one place for all of them. Each returns the field it is about, so the
+   screen can mark the row the person has to fix rather than making them
+   guess which of four hours is the wrong one.
+
+     sleep  — cannot land inside the eating day, or on its first meal.
+     train  — cannot land between going to bed and the first meal. That is
+              the only hour training truly cannot be: a late session after
+              the last meal is unusual, not impossible, and is left alone.
+     first,
+     last   — cannot be the same hour. The engine read that as a day 1440
+              minutes long and planned two meals onto the same clock
+              reading, one of them at four in the morning.
+
+   Everything is measured from the first meal, so a day that runs past
+   midnight — a night shift — is judged by the same arithmetic and is not
+   flagged for being unusual. */
+function mwHourProblems(st){
+  const out=[];
+  if(!st||st.first==null||st.last==null)return out;
+  const hh=function(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
   const off=function(m){return(((m-st.first)%1440)+1440)%1440};
   const len=off(st.last);
-  return !(len>0&&off(st.sleep)>0&&off(st.sleep)<len);
+
+  if(len===0)out.push({f:'last',t:'Перший і останній прийом — одна година',
+    d:'Постав різні години, інакше день виходить або нульовий, або цілодобовий, '+
+      'і апка вирішувала б це за тебе. Зараз обидва стоять на '+hh(st.first)+'.'});
+
+  if(len>0&&st.sleep!=null&&off(st.sleep)<len)
+    out.push({f:'sleep',t:'Сон стоїть посеред дня',
+      d:'Указана година сну — '+hh(st.sleep)+
+        ', а це середина твого харчового дня. Зазвичай це промах з AM/PM на колесі часу. '+
+        'Постав правильну, бо від неї апка рахує, коли вже не варто наїдатися.'});
+
+  /* Between bedtime and the first meal, measured the same way. */
+  if(st.train!=null&&st.sleep!=null){
+    const ds=function(m){return(((m-st.sleep)%1440)+1440)%1440};
+    const night=ds(st.first);
+    if(night>0&&ds(st.train)>0&&ds(st.train)<night)
+      out.push({f:'train',t:'Тренування стоїть на годину сну',
+        d:'За цими налаштуваннями о '+hh(st.train)+' ти спиш — між '+hh(st.sleep)+' і '+hh(st.first)+
+          '. Постав правильну годину, бо від неї рахуються прийоми навколо залу.'});
+  }
+  return out;
+}
+/* Kept as its own question because the timeline asks exactly it: may the
+   bedtime be drawn on the rail? */
+function mwSleepOk(st){
+  return !mwHourProblems(st).some(function(p){return p.f==='sleep'});
 }
 
 function mealAdvice(opt){
@@ -421,11 +487,7 @@ function mealAdvice(opt){
 
   /* Said before anything else, because every other line on the screen is
      measured from these hours and one of them is impossible. */
-  if(!mwSleepOk(st))out.push({k:'warn',t:'Сон стоїть посеред дня',
-    d:'Указана година сну — '+String(Math.floor(st.sleep/60)).padStart(2,'0')+':'+
-      String(st.sleep%60).padStart(2,'0')+
-      ', а це середина твого харчового дня. Зазвичай це промах з AM/PM на колесі часу. '+
-      'Постав правильну, бо від неї апка рахує, коли вже не варто наїдатися.'});
+  mwHourProblems(st).forEach(function(p){out.push({k:'warn',t:p.t,d:p.d,f:p.f})});
 
   let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
   const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);
@@ -449,9 +511,49 @@ function mealAdvice(opt){
        ('Приблизно 0,4 г на кілограм ваги, '+meals+' рази на день. '))+
       'Стільки за раз мʼязи точно пустять у діло. Більше теж не пропаде — ліміту, після якого зайве просто згорає, немає.'});
 
-  if(gap>=5*60)out.push({k:'warn',
-    t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
-    d:'Спробуй '+(meals<5?(meals+1):meals)+' прийоми замість '+meals+'. Так рівніше, і це трохи на твою користь.'});
+  /* When the arithmetic is right and the plan is not.
+
+     220 g of protein over three meals is 73 g a sitting, which is twelve
+     eggs or 560 g of cottage cheese in one go. Nothing is wrong with the
+     number — the body will use it, and this file says so two lines up —
+     but a person is not going to eat it, and a plan nobody eats is worse
+     than no plan. So the objection is the honest one: not that it will be
+     wasted, but that it is a lot of food. The gap warning already suggests
+     more meals for a different reason entirely; this one has to say its
+     own reason or it reads as the same complaint twice. */
+  /* Both this and the spacing warning below end in "eat more often", and
+     they used to arrive with different numbers — split into five, try four
+     instead of three — on the same screen. Two reasons are worth stating
+     twice; two answers are not. The count is worked out once here and both
+     use it. */
+  const heavy=perMeal>=MW_HEAVY_MEAL&&meals<8;
+  let suggest=meals+1;
+  if(heavy){
+    const total=opt.protein>0?opt.protein:perMeal*meals;
+    suggest=Math.max(suggest,Math.ceil(total/MW_EASY_MEAL));
+  }
+  if(suggest>8)suggest=8;
+  if(heavy){
+    const n=suggest;
+    const each=Math.round((opt.protein>0?opt.protein:perMeal*meals)/n);
+    out.push({k:'warn',t:'За раз виходить забагато їжі',
+      d:'На один прийом випадає '+fnum(perMeal)+' г білка. '+mwProteinWays(perMeal)+
+        ' за раз. Засвоїться й більше — ліміту немає, просто це важко зʼїсти. Розбий на '+n+
+        ' '+mwMealWord(n)+': вийде по '+fnum(each)+' г на прийом.'});
+  }
+
+  /* It used to say "try 5 meals instead of 5" to anybody already eating five
+     or more: the suggestion was capped at the current count instead of being
+     raised past it. Advice that recommends what is already set reads as a
+     bug, because it is one. Above eight there is nothing left to suggest, so
+     the spacing is reported without a number to change. */
+  if(gap>=5*60){
+    const more=suggest;
+    out.push({k:'warn',
+      t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
+      d:more<=8?('Спробуй '+more+' '+mwMealWord(more)+' замість '+meals+'. Так рівніше, і це трохи на твою користь.')
+        :'Прийоми рознесені далеко один від одного. Рівніший розподіл трохи на твою користь, але більше прийомів уже не впхнути.'});
+  }
   if(gap>0&&gap<2*60)out.push({k:'warn',
     t:'Прийоми майже впритул',
     d:'Менше двох годин між прийомами — окремий прийом майже нічого не дає. Краще рідше, але більші порції.'});

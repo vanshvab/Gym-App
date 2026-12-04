@@ -35,7 +35,12 @@ function mealSheet(){
   /* An impossible bedtime is left off the rail rather than drawn between two
      meals as though a person slept at noon. The warning above the rail says
      why it is missing; a drawn one would say nothing and look deliberate. */
-  const sleepOk=typeof mwSleepOk!=='function'||mwSleepOk(st);
+  /* Which hours the engine says cannot be true, by field, so each row can
+     mark itself instead of leaving the person to work out which of four
+     times is the wrong one. */
+  const probs={};
+  if(typeof mwHourProblems==='function')mwHourProblems(st).forEach(function(p){probs[p.f]=1});
+  const sleepOk=!probs.sleep;
   if(sleepOk)ev.push({m:st.sleep,kind:'sleep'});
   const first=plan.length?plan[0]:0;
   ev.sort(function(a,b){return((a.m-first+1440)%1440)-((b.m-first+1440)%1440)});
@@ -51,9 +56,9 @@ function mealSheet(){
         '<b class="num">'+n+'</b><button aria-label="+" onclick="mealN(1)"'+(n>=8?' disabled':'')+'>'+icon('plus',16)+'</button></div></div>'+
     '</div>'+
     '<div class="mscard" style="margin-top:10px">'+
-      timeRow('clock',st.breakfast?'Сніданок':'Перший прийом','first',st.first)+
-      timeRow('food','Останній прийом','last',st.last)+
-      timeRow('barbell','Тренування','train',st.train)+
+      timeRow('clock',st.breakfast?'Сніданок':'Перший прийом','first',st.first,!!probs.first)+
+      timeRow('food','Останній прийом','last',st.last,!!probs.last)+
+      timeRow('barbell','Тренування','train',st.train,!!probs.train)+
       timeRow('sleep','Лягаю спати','sleep',st.sleep,!sleepOk)+
     '</div>'+
 
