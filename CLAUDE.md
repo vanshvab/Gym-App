@@ -61,6 +61,22 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   (`visualViewport`), never re-measured per keystroke. Its list scrolls inside it. "Searching…", "nothing found" and a
   list of results occupy the same place, and old results stay on screen until the new ones arrive.
 
+## Layout — the kit (rule 12)
+
+- Screens are built only from the primitives in `public/js/ui/kit.js`: `uiScreen` (page with header and Back),
+  `uiBar` (the one BottomBar — bottom edge with the home-indicator inset, the keyboard's edge when it is up),
+  `uiList` / `uiRow`, `uiChips`, `uiField`, `uiBtn`, `uiStack`. No one-off margins, no `position:absolute`, no inline
+  spacing: spacing is the `--sp-*` tokens and the `gap` of a kit container. A primitive never has an outer margin.
+- The keyboard has one implementation: `vvSync()` in kit.js keeps `--vvh` / `--vvt` / `html.kb` from `visualViewport`
+  (the viewport asks for `interactive-widget=resizes-content`). Every full-height layer sizes itself from those; with
+  the keyboard up the tab bar steps aside and nothing keeps room for the home indicator.
+- `test/layout-lint.test.js` measures every screen on iPhone SE / 13 / Pro Max, Ukrainian and English, with and
+  without the keyboard: sideways scroll, anything past the edge, text out of its box, taps under 44 px (40 in a
+  logger set row), button content off-centre by more than 1.5 px, surfaces glued together, the page end under the tab
+  bar, a bottom bar off the bottom edge, the old text back link. A new violation is a red test and blocks the push.
+  `layout-lint.baseline.json` lists the ones not yet fixed; it may only get shorter. A screen moved onto the kit takes
+  its lines out. `--report` prints them by screen.
+
 ## Code
 
 - Plain JS globals, no build step. Top-level names are unique across files (`test/globals.test.js`).

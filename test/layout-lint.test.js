@@ -1,0 +1,179 @@
+/* Layout lint — rule 12. Every screen of the running app (test/probe.js), on
+   three iPhones, in both languages, and with the keyboard up on screens that
+   take typing, is measured for the mistakes Ivan kept finding by hand:
+
+     h-scroll    the page can be dragged sideways
+     off-x       something sticks out past the screen edge
+     spill       text runs out of its own box
+     tap         a control smaller than 44 px (40 px inside a logger set row)
+     centre      a button's content more than 1.5 px off its centre
+     touch       two surfaces (cards, chips, fields, bars) glued together or
+                 overlapping, with no gap between them
+     under-nav   the end of the page hidden under the tab bar
+     bar-float   a bottom bar that is not on the bottom edge
+     old-back    the old blue "‹ Назад" text link instead of the kit's back
+
+   Themes do not move anything, so geometry is measured once; colours are the
+   screenshots' job. Known violations are listed in layout-lint.baseline.json:
+   a NEW one fails the test (and so blocks the push), a fixed one must be
+   taken out of the list. The list may only get shorter.
+
+   `node test/layout-lint.test.js --report` prints every violation, grouped by
+   screen. `--prune` takes fixed ones out of the list. `--rebaseline` rewrites
+   it whole (only when Ivan agrees). */
+const fs=require('fs'),path=require('path');
+const {boot}=require('./probe.js');
+const BASE=path.join(__dirname,'layout-lint.baseline.json');
+const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--rebaseline'), PRUNE=process.argv.includes('--prune');
+
+const DEVICES=[['se',375,667],['13',390,664],['max',430,739]];
+const LANGS=['uk','en'];
+/* go: code that opens the screen. root: the layer to lint when the screen is
+   a full-screen layer over the page. input: a field, if it takes typing. */
+const SCREENS=[
+  {id:'tab-train', go:"NAV=[];TAB='train'"},
+  {id:'tab-food',  go:"NAV=[];TAB='food'"},
+  {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
+  {id:'tab-me',    go:"NAV=[];TAB='me'"},
+  {id:'exList',    go:"NAV=[{screen:'exList'}]", input:'#exq'},
+  {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
+  {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
+  {id:'newExOpt',  go:"NAV=[];newExSheet({});go('newExOpt',{k:'pri'})"},
+  {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
+  {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
+  {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", root:'#scrim', input:'#pf_q'},
+  {id:'acts',      go:"NAV=[{screen:'acts'}]"},
+  {id:'body',      go:"NAV=[{screen:'body'}]"},
+  {id:'history',   go:"NAV=[{screen:'history'}]"},
+  {id:'learn',     go:"NAV=[{screen:'learn'}]"},
+  {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
+  {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
+  {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
+  {id:'mesoNew',   go:"NAV=[];openBuilder()"},
+  {id:'lib',       go:"NAV=[{screen:'lib'}]"},
+  {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
+  {id:'chat',      go:"NAV=[{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'m',data:{with:{name:'masha',handle:'masha'},messages:[{at:n-90000000,mine:false,body:'Привіт'},{at:n-1000,mine:true,body:'Привіт!'}]},pending:[],draft:''}", root:'#chatv', input:'#msg_in'},
+];
+
+/* Runs inside the page. Returns [{c, s, d}]. */
+function LINT(o){
+  const out=[], W=innerWidth, H=window.visualViewport?visualViewport.height:innerHeight;
+  const root=(o.root&&document.querySelector(o.root))||document.getElementById('view');
+  const cs=e=>getComputedStyle(e);
+  const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;
+    for(let p=e;p&&p!==document;p=p.parentElement){const c=cs(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.02)return false}return true};
+  const sel=e=>{const a=[];for(let p=e,i=0;p&&p!==root&&i<3;p=p.parentElement,i++){
+    let t=p.tagName.toLowerCase();if(p.id)t+='#'+p.id;else{const k=[...p.classList].filter(c=>!/^(on|open|acc|done|kb|active)$/.test(c)).slice(0,2);if(k.length)t+='.'+k.join('.')}a.unshift(t)}return a.join('>')};
+  const clipX=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const x=cs(p).overflowX;if(x!=='visible')return true}return false};
+  const skip=e=>e.closest('nav.tabbar,#appbar,.appbar,[data-lint-skip]');
+  if(document.documentElement.scrollWidth>W+1)out.push({c:'h-scroll',s:'document',d:document.documentElement.scrollWidth+'>'+W});
+  const els=[...root.querySelectorAll('*')].filter(e=>!skip(e)&&vis(e));
+  const surf=[];
+  els.forEach(e=>{
+    const r=e.getBoundingClientRect(), c=cs(e);
+    if((r.right>W+1.5||r.left<-1.5)&&!clipX(e))out.push({c:'off-x',s:sel(e),d:Math.round(r.left)+'..'+Math.round(r.right)+' of '+W});
+    const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+    if(own&&c.overflowX==='visible'&&e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&c.textOverflow!=='ellipsis')
+      out.push({c:'spill',s:sel(e),d:e.scrollWidth+'>'+e.clientWidth});
+    if(e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=button],[onclick]')&&!e.disabled){
+      const need=e.closest('.setrow,.sets')?39.5:43.5, m=Math.min(r.width,r.height);
+      if(m<need)out.push({c:'tap',s:sel(e),d:Math.round(r.width)+'x'+Math.round(r.height)});
+    }
+    if(e.matches('button,.btn,.k-btn,.k-chip,.pill,.iconbtn')&&/flex/.test(c.display)&&c.justifyContent==='center'&&c.alignItems==='center'){
+      const rg=document.createRange();rg.selectNodeContents(e);const b=rg.getBoundingClientRect();
+      if(b.width>0&&b.height>0){
+        const pl=parseFloat(c.paddingLeft),pr=parseFloat(c.paddingRight),pt=parseFloat(c.paddingTop),pb=parseFloat(c.paddingBottom);
+        const cx=r.left+pl+(r.width-pl-pr)/2, cy=r.top+pt+(r.height-pt-pb)/2;
+        const dx=Math.abs((b.left+b.width/2)-cx), dy=Math.abs((b.top+b.height/2)-cy);
+        if(dx>1.5||dy>1.5)out.push({c:'centre',s:sel(e),d:'dx '+dx.toFixed(1)+' dy '+dy.toFixed(1)});
+      }
+    }
+    const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
+    const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&r.height>=20)surf.push({e,r});
+  });
+  /* Surfaces stacked one above the other with less than 6 px between them,
+     neither inside the other. Rows of one list share a card and have no
+     background of their own, so they are not surfaces. */
+  for(let i=0;i<surf.length;i++)for(let j=0;j<surf.length;j++){
+    if(i===j)continue;const A=surf[i],B=surf[j];
+    if(A.e.contains(B.e)||B.e.contains(A.e))continue;
+    /* Rows of one list (same parent, same kind) are separated by their own hairline. */
+    if(A.e.parentElement===B.e.parentElement&&A.e.className===B.e.className)continue;
+    const hx=Math.min(A.r.right,B.r.right)-Math.max(A.r.left,B.r.left); if(hx<8)continue;
+    const gap=B.r.top-A.r.bottom;
+    if(gap>-0.5&&gap<5.5&&B.r.top>A.r.top)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'gap '+gap.toFixed(1)});
+    else if(gap<=-0.5&&B.r.top>A.r.top&&B.r.top<A.r.bottom-2&&A.r.bottom<B.r.bottom)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'overlap '+(-gap).toFixed(1)});
+  }
+  /* The old blue "‹ Назад" text link: screens use the kit's back (uiBack). */
+  [...root.querySelectorAll('.backlink')].filter(vis).forEach(e=>out.push({c:'old-back',s:sel(e),d:'uiBack()'}));
+  /* The end of the page must clear the tab bar. */
+  const tb=document.getElementById('tabbar');
+  if(!o.root&&tb&&vis(tb)){
+    window.scrollTo(0,document.documentElement.scrollHeight);
+    const top=tb.getBoundingClientRect().top;
+    let low=null;[...root.querySelectorAll('*')].filter(e=>vis(e)&&cs(e).position!=='fixed'&&!e.closest('.k-bar')).forEach(e=>{const b=e.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e}});
+    if(low&&low.b>top+1)out.push({c:'under-nav',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(top)});
+    window.scrollTo(0,0);
+  }
+  /* A bottom bar sits on the bottom edge: the tab bar's top, or the screen's. */
+  [...root.querySelectorAll('.k-bar,.fdbar,.composer')].filter(vis).forEach(e=>{
+    window.scrollTo(0,document.documentElement.scrollHeight);
+    const r=e.getBoundingClientRect(), edge=(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
+    if(Math.abs(r.bottom-edge)>1.5)out.push({c:'bar-float',s:sel(e),d:Math.round(r.bottom)+' vs '+Math.round(edge)});
+    window.scrollTo(0,0);
+  });
+  return out;
+}
+
+let pass=0,fail=0;
+function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
+(async()=>{
+  let P;
+  try{P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true}})}catch(e){P=null}
+  if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+  const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
+  const found={}; // key -> first context
+  for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
+    await pg.setViewportSize({width:w,height:h});
+    for(const S of SCREENS){
+      const kbs=S.input&&dev==='13'?[false,true]:[false];
+      for(const kb of kbs){
+        try{
+          await pg.evaluate(function(a){
+            if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
+            if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
+            ST.settings.lang=a.lang; eval(a.go); render();
+          },{lang,go:S.go});
+          if(kb){await pg.setViewportSize({width:w,height:h-300});await pg.evaluate(function(i){const e=document.querySelector(i);if(e)e.focus();document.documentElement.classList.add('kb');document.documentElement.style.setProperty('--vvh',innerHeight+'px');if(typeof kitFit==='function')kitFit()},S.input)}
+          await pg.waitForTimeout(260);
+          const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:S.root||null});
+          v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
+          if(kb)await pg.setViewportSize({width:w,height:h});
+        }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=dev+'/'+lang}
+      }
+    }
+  }
+  const keys=Object.keys(found).sort();
+  if(REPORT){
+    let cur='';keys.forEach(k=>{const [s,c,sl]=k.split('|');if(s!==cur){cur=s;console.log('\n## '+s)}console.log('  '+c.padEnd(10)+sl+'   ('+found[k]+')')});
+    const by={};keys.forEach(k=>{const c=k.split('|')[1];by[c]=(by[c]||0)+1});console.log('\nby check:',JSON.stringify(by),' total',keys.length);
+  }
+  if(REBASE){fs.writeFileSync(BASE,JSON.stringify(keys,null,1)+'\n');console.log('baseline written: '+keys.length)}
+  const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
+  let fresh=keys.filter(k=>base.indexOf(k)<0), gone=base.filter(k=>keys.indexOf(k)<0);
+  /* --prune takes fixed lines out — the only edit to the list that needs no agreement. */
+  if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(base.filter(k=>keys.indexOf(k)>=0),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
+  await t('no screen has a layout violation that is not already on the list',async()=>{
+    if(fresh.length)throw new Error(fresh.length+' new:\n    '+fresh.map(k=>k+'  ('+found[k]+')').join('\n    '));
+  });
+  await t('the list holds only violations that still exist (take fixed ones out)',async()=>{
+    if(gone.length)throw new Error(gone.length+' fixed but still listed:\n    '+gone.join('\n    '));
+  });
+  await t('every screen in the lint opened without breaking',async()=>{
+    const b=keys.filter(k=>k.split('|')[1]==='broken');if(b.length)throw new Error(b.join('; '));
+  });
+  if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
+  await P.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})();

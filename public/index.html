@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>OVERHUMAN</title>
 <meta name="theme-color" content="#090909" media="(prefers-color-scheme:dark)">
 <meta name="theme-color" content="#F2F2F4" media="(prefers-color-scheme:light)">
@@ -2330,7 +2330,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 /* Exercise filters (screen-exercise.js filterBar / filterPanel). */
 .fltbar{display:flex;gap:8px;margin:10px 0 14px}
-.flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:40px;padding:0 12px 0 14px;
+.flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:var(--tap);padding:0 12px 0 14px;
   border-radius:12px;background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .flt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flt svg{flex:none;color:var(--fg-3);transition:transform .2s}
@@ -2390,6 +2390,57 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .sheet.pg .sheetc:has(.fdbar){padding-bottom:0}
 .sheet.pg .fdbar{bottom:0;margin-top:auto;background:var(--bg)}
 .scrim.kb .sheet.pg .fdbar,.scrim.kb .sheet.pg .sheetc{padding-bottom:10px}
+
+/* ============================================================
+   KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer
+   margins, spaced only by the gap of their container.
+   ============================================================ */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
+  --tap:44px;--row-h:52px;--safe-b:env(safe-area-inset-bottom,0px);
+  --nav-h:calc(var(--tab-h) + env(safe-area-inset-bottom,0px))}
+/* With the keyboard up the tab bar steps aside and nothing keeps room for the
+   home indicator: whatever is on the bottom edge sits on the keyboard. */
+html.kb{--safe-b:0px;--nav-h:0px}
+html.kb nav.tabbar{display:none!important}
+.k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
+.k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
+.k-headr{display:flex;align-items:center;gap:var(--sp-2)}
+.k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
+.k-title{margin:0;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
+.k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
+.k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+.k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(-1 * var(--sp-3))}
+.k-list{background:var(--tile);border-radius:var(--r);overflow:hidden}
+.k-row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);
+  border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:var(--fs-md);text-align:left;background:none}
+.k-row:last-child{border-bottom:0}
+.k-row>svg:last-child{flex:none;color:var(--fg-3)}
+.k-pic{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:32px}
+.k-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k-label,.k-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-label{font-weight:500}
+.k-sub{font-size:var(--fs-xs);color:var(--fg-3)}
+.k-value{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-sm)}
+.k-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 var(--sp-4);border-radius:999px;
+  background:var(--ctl);color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
+.k-chip.on{background:var(--fg);color:var(--bg)}
+.k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
+.k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-5);
+  border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600}
+.k-btn.primary{background:var(--fg);color:var(--bg)}
+.k-btn.ghost{background:none}
+.k-btn.danger{color:var(--bad)}
+/* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
+   full width, with the home-indicator inset inside it — never a floating slab. */
+.k-bar{position:sticky;bottom:var(--nav-h);z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
+  margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
+  padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
+  background:var(--bg);border-top:1px solid var(--line)}
+body.k-hasbar main{padding-bottom:0}
+.k-bar>.k-btn{flex:0 0 auto}
+.k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 </style>
 </head>
 <body>
@@ -2480,6 +2531,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/ui/drag-sort.js"></script>
 <script src="js/ui/wheel.js"></script>
 <script src="js/ui/picker.js"></script>
+<script src="js/ui/kit.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>
