@@ -28,17 +28,17 @@ const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog
  'domain/import-formats.js','domain/imports.js','data/zip.js','data/import.js','data/import-ai.js','data/hevy.js','data/garmin.js'];
 
 function boot(){
-  const mem={};
+  const mem={}, flag={full:false};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,
     Blob,Response,DecompressionStream,TextDecoder,DataView,Uint8Array,Map,Set,Promise,
-    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{if(flag.full)throw new Error('QuotaExceededError');mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     LOC:()=>'uk-UA',sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},api:async()=>null};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   const names=[...src.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
     ',get ST(){return ST}};',ctx);
-  ctx.__api.mem=mem;
+  ctx.__api.mem=mem; ctx.__api.flag=flag;
   return ctx.__api;
 }
 
@@ -275,6 +275,36 @@ t('one pick with the same archive twice writes each activity once',async()=>{
 t('a load row dated by a local midnight lands on its own day',()=>{
   const A=boot();
   is(A.garminDays({load:[{calendarDate:Date.UTC(2026,7,25,22),dailyTrainingLoadChronic:100}]}),{'2026-08-26':{chronic:100}});
+});
+
+/* ---------- second review ---------- */
+t('undoing an older archive leaves what a newer one also holds',async()=>{
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])));
+  const r1=A.importCommit([A.garminImportFile('old.zip',p)],{});
+  const r2=A.importCommit([A.garminImportFile('new.zip',p)],{});
+  is(r2.results[0].plan.n.actsSame,5);
+  A.undoImport(r1.results[0].batch);
+  is([A.ST.activities.length,Object.keys(A.ST.daily).length],[5,1],'kept for the newer archive: ');
+  A.undoImport(r2.results[0].batch);
+  is([A.ST.activities.length,Object.keys(A.ST.daily).length],[0,0],'and gone with it: ');
+});
+t('an activity deleted by hand does not come back with the next archive',async()=>{
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])));
+  A.importCommit([A.garminImportFile('a.zip',p)],{});
+  A.rmAct(A.ST.activities.find(a=>a.ext==='garmin:1').id);
+  const plan=A.importPlan([A.garminImportFile('b.zip',p)],{});
+  is([plan.files[0].n.acts,plan.files[0].n.actsGone],[0,1]);
+});
+t('an import the browser cannot store is put back, not reported done',async()=>{
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport()])));
+  const before=JSON.stringify(A.ST);
+  A.flag.full=true;
+  let err=null;
+  try{A.importCommit([A.garminImportFile('a.zip',p)],{})}catch(e){err=e.message}
+  A.flag.full=false;
+  ok(err&&/заповнена/.test(err),'said so: '+err);
+  const now=JSON.parse(JSON.stringify(A.ST)); if(now.activities&&!now.activities.length)delete now.activities;
+  is(JSON.stringify(now),before,'store as before: ');
 });
 
 Promise.all(LATER).then(()=>{

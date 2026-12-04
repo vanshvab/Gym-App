@@ -281,16 +281,21 @@ function garminPlan(view,parcel,want,taken){
   want=want||{acts:true,days:true};
   const have={}; (view.activities||[]).forEach(a=>{if(a&&a.ext)have[a.ext]=1});
   (taken||[]).forEach(x=>have[x]=1);                  // what an earlier file of the same pick already adds
-  const out={acts:[],days:{},n:{acts:0,actsSame:0,days:0,daysNew:0,daysSame:0,sets:0}};
+  const gone={}; (view.gone||[]).forEach(x=>gone[x]=1);
+  /* claim: what this archive holds that is here already. Written by another
+     import, it is still this one's too — undoing that other import must not
+     take away what this archive also brought. */
+  const out={acts:[],days:{},claim:{acts:[],days:[]},n:{acts:0,actsSame:0,actsGone:0,days:0,daysNew:0,daysSame:0,sets:0}};
   if(want.acts)parcel.acts.forEach(a=>{
-    if(have[a.ext]){out.n.actsSame++;return}
+    if(gone[a.ext]){out.n.actsGone++;return}
+    if(have[a.ext]){out.n.actsSame++;out.claim.acts.push(a.ext);return}
     out.acts.push(a); out.n.acts++; if(a.fit)out.n.sets++;
   });
   if(want.days){
     const daily=view.daily||{};
     Object.keys(parcel.days).forEach(d=>{
       const neu=parcel.days[d], old=daily[d];
-      if(old&&Object.keys(neu).every(k=>JSON.stringify(old[k])===JSON.stringify(neu[k]))){out.n.daysSame++;return}
+      if(old&&Object.keys(neu).every(k=>JSON.stringify(old[k])===JSON.stringify(neu[k]))){out.n.daysSame++;out.claim.days.push(d);return}
       out.days[d]=neu; out.n.days++; if(!old)out.n.daysNew++;
     });
   }

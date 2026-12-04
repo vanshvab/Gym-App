@@ -423,8 +423,12 @@ function delSession(id){
    and are not in it — not by a filter here, which the next person would have
    to remember, but because they were never in the object being serialised.
    SECURITY.md explains why a file on disk is already off the device. */
+/* The account's session token (`cloud`) is not in it: a backup is a file
+   that gets mailed, uploaded and left in Downloads, and the token in it
+   would sign anyone who opens it into the account. */
 function exportData(){
-  const blob=new Blob([JSON.stringify(ST,null,2)],{type:'application/json'});
+  const o={}; Object.keys(ST).forEach(k=>{if(k!=='cloud')o[k]=ST[k]});
+  const blob=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='overhuman-'+today()+'.json';
   document.body.appendChild(a);a.click();a.remove();
@@ -432,7 +436,7 @@ function exportData(){
 }
 function importSheet(){
   sheet('<h3>Імпорт</h3><p class="muted sm">Вибери файл резервної копії. Поточні дані буде замінено.</p>'+
-    '<input type="file" accept="application/json" id="imf" '+
+    '<input type="file" accept=".json,application/json" id="imf" '+
       'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="doImport(this)">'+
     '<button class="btn block primary" style="margin-top:16px" onclick="var i=$(\'#imf\');if(i)i.click()">Обрати файл</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
@@ -441,9 +445,18 @@ function doImport(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
   r.onload=()=>{try{
-    const o=JSON.parse(r.result); if(!o.profile)throw 0;
-    ST=Object.assign(blank(),o);ST.mesos.forEach(function(m){delete m.viewWeek});
-    save();closeSheet();VW=null;NAV=[];applyTheme();toast('Дані відновлено');render();
+    const o=JSON.parse(r.result); if(!o||typeof o!=='object'||!o.profile)throw 0;
+    /* Filled in against a blank store one level down (an older backup lacks
+       newer fields), and signed in as this device is now, not as the file
+       was: an old backup carries an old token and an old sync revision, and
+       with those the next sync would join the server's copy back into what
+       the person just chose to replace. With this device's own revision the
+       restored copy is sent as the newer one and replaces the server's. */
+    const cloud=ST.cloud;
+    ST=syncFill(blank(),o); ST.cloud=cloud;
+    if(ST.cloud)ST.cloud.hash=null;
+    (ST.mesos||[]).forEach(function(m){delete m.viewWeek});
+    save();if(typeof syncSoon==='function')syncSoon();closeSheet();VW=null;NAV=[];applyTheme();toast('Дані відновлено');render();
   }catch(e){toast('Файл не читається')}};
   r.readAsText(f);
 }

@@ -43,6 +43,7 @@ function blank(){return{
   /* One object per date of what a watch measured: sleep, HRV, resting
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
+  extGone:[],                            // ids of imported activities deleted by hand
   friends:[],
   onboard:null
 }}

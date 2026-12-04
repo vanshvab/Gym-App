@@ -636,6 +636,7 @@ function garminPreviewCard(f,pf,L){
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
     (had.length?' Уже є й лишиться як є — '+had.join(', ')+'.':'')+'</div>'+
+    (n.actsGone?'<div class="tiny muted" style="margin-top:6px">Видалені раніше вручну, тож не повертаю: '+n.actsGone+'.</div>':'')+
     (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
     (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+
     (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">Силових без файла з підходами: '+(p.n.strength-p.n.sets)+

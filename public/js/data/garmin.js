@@ -55,12 +55,13 @@ function garminImportFile(name,parcel){
   return{name:name,text:'',tbl:null,status:'ready',err:null,app:'Garmin',kind:'garmin',conf:1,
     adapter:{id:'garmin-export',app:'Garmin',kind:'garmin',level:'verified'},parcel:parcel,map:null,learn:null};
 }
-const garminView=()=>({activities:acts(),daily:ST.daily||{}});
+const garminView=()=>({activities:acts(),daily:ST.daily||{},gone:ST.extGone||[]});
 
 /* Write one planned archive into the batch. */
 function garminWrite(pf,batch){
   if(!ST.daily)ST.daily={};
   batch.acts=batch.acts||[]; batch.daily=batch.daily||[]; batch.was.daily=batch.was.daily||[];
+  batch.claim={acts:(pf.claim||{}).acts||[],days:(pf.claim||{}).days||[]};
   bulkWrite(()=>{
     pf.acts.forEach(a=>{
       const id=uid();
@@ -81,10 +82,27 @@ function garminWrite(pf,batch){
 /* Undo's part for an archive. Called from undoImport(); a day another import
    has since rewritten is no longer this one's to remove. */
 function garminUndo(b,out){
+  /* what another, still standing archive also holds passes to it instead of
+     being removed */
+  const heir={acts:{},days:{}};
+  (ST.imports||[]).forEach(o=>{if(o.id!==b.id&&o.claim){
+    o.claim.acts.forEach(x=>{if(!heir.acts[x])heir.acts[x]=o});
+    o.claim.days.forEach(x=>{if(!heir.days[x])heir.days[x]=o});
+  }});
   const A={}; (b.acts||[]).forEach(x=>A[x]=1);
-  if(ST.activities)ST.activities=ST.activities.filter(x=>{if(A[x.id]){out.acts=(out.acts||0)+1;return false}return true});
+  if(ST.activities)ST.activities=ST.activities.filter(x=>{
+    if(!A[x.id])return true;
+    const o=x.ext&&heir.acts[x.ext];
+    if(o){x.imp=o.id;(o.acts=o.acts||[]).push(x.id);return true}
+    out.acts=(out.acts||0)+1; return false;
+  });
   const daily=ST.daily||{};
-  (b.daily||[]).forEach(d=>{if(daily[d]&&daily[d].imp===b.id){delete daily[d];out.days=(out.days||0)+1}});
+  (b.daily||[]).forEach(d=>{
+    if(!daily[d]||daily[d].imp!==b.id)return;
+    const o=heir.days[d];
+    if(o){daily[d].imp=o.id;(o.daily=o.daily||[]).push(d);return}
+    delete daily[d];out.days=(out.days||0)+1;
+  });
   ((b.was||{}).daily||[]).forEach(o=>{
     if(daily[o.date])return;
     const c=Object.assign({},o); delete c.date; daily[o.date]=c; out.back++;

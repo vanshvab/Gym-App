@@ -170,7 +170,7 @@ function importPlan(files,choices){
 function garminPlanFile(f,choices,taken){
   const want={acts:choices['garmin:acts']!=='off',days:choices['garmin:days']!=='off'};
   const g=garminPlan(garminView(),f.parcel,want,taken);
-  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,want:want,partial:[],
+  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,claim:g.claim,want:want,partial:[],
     n:Object.assign({sess:0,sessSame:0,sessSameDay:0,bw:0,bwRep:0,bwSame:0,ms:0,food:0,foodRep:0,foodSame:0},g.n)};
 }
 const batchKind=k=>k==='body'?'measures':k;
@@ -249,6 +249,14 @@ function importCommit(files,choices){
   }catch(e){
     ST=JSON.parse(snap); save();
     throw e;
+  }
+  /* bulkWrite's save can be refused — the browser's storage is full — and
+     that does not throw. An import that lives only in memory is gone on the
+     next reload while the screen said it was done, so it is put back and
+     said so. */
+  if(!save()){
+    ST=JSON.parse(snap); save();
+    throw new Error('пам’ять браузера заповнена — імпорт не вміщається');
   }
   /* the days this import wrote that the store now holds as incomplete */
   const mine={}; results.forEach(r=>{mine[r.batch]=1});

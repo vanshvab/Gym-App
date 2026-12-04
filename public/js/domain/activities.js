@@ -29,7 +29,13 @@ function addAct(a){
   acts().push(Object.assign({id:uid(),date:today(),source:'manual'},a));
   acts().sort((x,y)=>x.date<y.date?1:-1); save();
 }
-function rmAct(id){ ST.activities=acts().filter(a=>a.id!==id); return save() }
+/* An activity that came from a watch export is remembered as deleted, so the
+   next, newer archive does not bring it back. */
+function rmAct(id){
+  const a=acts().find(x=>x.id===id);
+  if(a&&a.ext){ST.extGone=ST.extGone||[];if(ST.extGone.indexOf(a.ext)<0)ST.extGone.push(a.ext)}
+  ST.activities=acts().filter(x=>x.id!==id); return save();
+}
 
 /* Pace reads differently per sport; show the one that sport is judged by. */
 function paceOf(a){
