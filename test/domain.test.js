@@ -1284,7 +1284,7 @@ t('the translation layer reaches the Ukrainian names and the long-length texts',
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
     localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
   vm.createContext(ctx);
-  const src=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+  const src=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr,DICT,CAT,EXN,LEN_GEOM,LEN2}',ctx);
   const T=ctx.T;
@@ -2145,7 +2145,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
     localStorage:{getItem:()=>null,setItem(){}},save(){return true}};
   vm.createContext(ctx);
-  const src=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
+  const src=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js','data/i18n.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang="en";globalThis.T={tr}',ctx);
   const tr=ctx.T.tr;
