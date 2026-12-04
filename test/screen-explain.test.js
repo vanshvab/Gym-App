@@ -1,0 +1,105 @@
+/* OVERHUMAN — "Чому так і що робити?", on the screen.
+
+   The rules' own explanation is already in the sheet. This button asks for
+   the same thing said for this lifter's numbers, and the whole design rests
+   on one promise: the figures stay the rules'. So the paths that matter are
+   the ones where the model is wrong or missing, not the one where it works.
+
+   Boots through test/probe.js, which refuses to measure until the language,
+   the screen and the seeded state are each verified. */
+const path=require('path');
+const {boot}=require('./probe.js');
+
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+(async function(){
+  const p=await boot({lang:'uk',seed:'lifter'});
+  if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
+  await p.screen("TAB='prog';NAV=[]",'.anlist');
+
+  const out=await p.page.evaluate(async function(){
+    const wait=function(){return new Promise(function(r){setTimeout(r,60)})};
+    const read=function(){const b=document.querySelector('#anwhy');return b?b.innerText.trim():null};
+    const res={};
+
+    /* Signed out: the allowance is metered per person, so there is nothing
+       to offer and nothing is offered. */
+    coachSheet(0); res.signedOut=!!document.querySelector('#anwhy');
+
+    CL().token='t'; CL().user={handle:'x'}; save();
+    closeSheet(); coachSheet(0);
+    const btn=document.querySelector('#anwhy button');
+    res.label=btn?btn.textContent.trim():null;
+
+    /* What the brief actually carries, and what it must not. */
+    const note=COACHLIST[0], brief=explainBrief(note);
+    res.brief={code:brief.code,nums:brief.nums.length,carriesProse:/MEV — найменша/.test(JSON.stringify(brief))};
+
+    const real=window.api;
+
+    window.api=async function(){return{off:true,reason:'unset'}};
+    coachWhy(0); await wait(); res.off=read();
+
+    window.api=async function(){return{off:true,reason:'limit'}};
+    coachWhy(0); await wait(); res.limit=read();
+
+    window.api=async function(){return{text:'Ти на 40% нижче норми.'}};
+    coachWhy(0); await wait(); res.invented=read();
+
+    window.api=async function(){throw new Error('network')};
+    coachWhy(0); await wait(); res.threw=read();
+
+    const n=brief.nums[0]||{v:1,of:2};
+    const good='Мʼяз отримує '+n.v+' сетів замість '+n.of+'. Додай 2 сети.';
+    let calls=0;
+    window.api=async function(){calls++;return{text:good}};
+    coachWhy(0); await wait(); res.good=read();
+    /* Asked again with the same numbers: answered from what is already held,
+       so the allowance is not spent twice. */
+    closeSheet(); coachSheet(0); coachWhy(0); await wait();
+    res.second=read(); res.calls=calls;
+
+    window.api=real;
+    return res;
+  });
+
+  t('signed out there is nothing to press',function(){
+    is(out.signedOut,false,'the button is offered to somebody whose call can only come back 401');
+  });
+  t('signed in the button is there and says what it does',function(){
+    is(out.label,'Чому так і що робити?');
+  });
+  t('the brief carries the verdict and its figures, not the rules\' prose',function(){
+    is(out.brief.code,'undermev');
+    ok(out.brief.nums>0,'no figures went with the verdict, so there is nothing to explain');
+    is(out.brief.carriesProse,false,'the rule\'s own paragraph travelled with the brief');
+  });
+  t('with no model the screen says so and keeps the rules\' explanation',function(){
+    ok(/без підказки/.test(out.off),'an unavailable model left the screen empty: '+out.off);
+  });
+  t('a spent allowance says which it is',function(){
+    ok(/Ліміт/.test(out.limit),'a spent allowance reads like a failure: '+out.limit);
+  });
+  t('an invented number is thrown away',function(){
+    ok(!/40/.test(out.invented),'"40%" reached the screen — a number nobody counted');
+    ok(/без підказки/.test(out.invented),'it was dropped without saying anything: '+out.invented);
+  });
+  t('a failed request does not leave it thinking',function(){
+    ok(out.threw&&!/Думаю/.test(out.threw),'the spinner is still there after the request failed: '+out.threw);
+  });
+  t('an answer that uses only the counted numbers is shown',function(){
+    ok(/сетів замість/.test(out.good),'a clean answer was rejected: '+out.good);
+  });
+  t('and the same question is not paid for twice',function(){
+    is(out.second,out.good,'the second ask showed something else');
+    is(out.calls,1,'the model was asked again for numbers it had already explained');
+  });
+  t('the sheet draws without errors',function(){ok(p.clean(),p.errors.join(' ; '))});
+
+  await p.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();

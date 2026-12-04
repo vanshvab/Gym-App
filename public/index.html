@@ -1646,6 +1646,10 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .anbar i b.warn{background:var(--warn)}.anbar i b.bad{background:var(--bad)}
 .annames{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
 .annames span{padding:6px 10px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm)}
+/* The model's explanation, under the rule's own. Set apart so it is clear
+   which words were counted and which were written. */
+.anwhy{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--ctl);
+  font-size:14px;line-height:1.5;white-space:pre-wrap}
 .anp{margin:16px 0 0;font-size:15px;line-height:1.45;color:var(--fg-2)}
 /* Activities: recovery, week, history */
 .rec{padding:0;overflow:hidden}
@@ -2298,6 +2302,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/domain/programs.js"></script>
 <script src="js/domain/rebuild.js"></script>
 <script src="js/domain/coach.js"></script>
+<script src="js/domain/explain.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>

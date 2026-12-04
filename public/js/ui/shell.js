@@ -560,5 +560,48 @@ function coachSheet(i){
   }
   if(x.names&&x.names.length)h+='<div class="annames">'+x.names.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
   if(x.p)h+='<p class="anp">'+esc(tr(x.p))+'</p>';
+  /* The rules have explained themselves above. This asks for the same thing
+     said for THIS lifter's numbers — and the numbers are the only thing that
+     travels. Shown only where there is a verdict code to send and something
+     to say; the answer replaces nothing, it is added under the rule's own
+     words. */
+  /* Only when signed in: the allowance is metered per person, so a signed-out
+     tap could only ever come back 401. The rules' explanation is above either
+     way, so nothing is lost by not offering it. */
+  if(typeof explainBrief==='function'&&explainBrief(x)&&typeof signedIn==='function'&&signedIn())
+    h+='<div id="anwhy">'+
+       '<button class="btn block sm ghost" onclick="coachWhy('+i+')">'+
+       esc(tr('Чому так і що робити?'))+'</button></div>';
   sheet(h);
+}
+/* Asked once per verdict per set of numbers: the Worker caches on a hash of
+   exactly what was sent, so pressing it again on the same week costs
+   nothing. A reply that carries a number the rules did not count is thrown
+   away by both sides and nothing is shown — the rule's own explanation is
+   already on the screen above. */
+let COACHWHY={};
+function coachWhy(i){
+  const x=COACHLIST[i]; if(!x)return;
+  const brief=explainBrief(x); if(!brief)return;
+  const box=$('#anwhy'); if(!box)return;
+  const key=JSON.stringify(brief);
+  if(COACHWHY[key]){box.innerHTML=coachWhyHtml(COACHWHY[key]);return}
+  box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Думаю…'))+'</p>';
+  api('ai/explain',{method:'POST',body:{brief:brief,lang:LANGUAGE()}}).then(function(r){
+    const b=$('#anwhy'); if(!b)return;
+    if(!r||r.off||!r.text){b.innerHTML=coachWhyOff(r&&r.reason);return}
+    if(explainInvented(r.text,brief)){b.innerHTML=coachWhyOff('invented');return}
+    COACHWHY[key]=r.text;
+    b.innerHTML=coachWhyHtml(r.text);
+  }).catch(function(){const b=$('#anwhy');if(b)b.innerHTML=coachWhyOff('down')});
+}
+function coachWhyHtml(text){
+  return'<p class="anwhy">'+esc(text)+'</p>';
+}
+/* When there is no answer, say so once and quietly. The explanation the
+   rules wrote is already above, so nothing is missing from the screen. */
+function coachWhyOff(reason){
+  return'<p class="tiny dim" style="margin:10px 0 0">'+
+    esc(tr(reason==='limit'?'Ліміт на сьогодні вичерпано. Пояснення правил — вище.'
+      :'Зараз без підказки. Пояснення правил — вище.'))+'</p>';
 }

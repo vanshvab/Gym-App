@@ -405,6 +405,29 @@ async function aiAsk(env, me, kind, prompt, opt) {
   }
   return { off: true, reason: 'down' };
 }
+/* Every number an explanation is allowed to say: the ones the rules counted,
+   plus 1, 2 and 3, which a short list and an ordinary sentence need. Kept
+   here as well as in the client because the client can be modified and this
+   cannot. */
+function aiGivenNumbers(brief) {
+  const out = Object.create(null);
+  const add = v => { if (v != null && isFinite(+v)) out[String(Math.round(+v * 10) / 10)] = 1 };
+  [1, 2, 3].forEach(add);
+  (brief.nums || []).forEach(n => { add(n.v); add(n.of) });
+  (String(brief.line || '').match(/\d+(?:[.,]\d+)?/g) || []).forEach(x => add(x.replace(',', '.')));
+  (String(brief.title || '').match(/\d+(?:[.,]\d+)?/g) || []).forEach(x => add(x.replace(',', '.')));
+  return out;
+}
+/* The first number in the text that was never given, or '' when it is clean. */
+function aiInventedNumber(text, given) {
+  const found = String(text || '').match(/\d+(?:[.,]\d+)?/g) || [];
+  for (const raw of found) {
+    const v = Math.round(parseFloat(raw.replace(',', '.')) * 10) / 10;
+    if (!given[String(v)]) return raw;
+  }
+  return '';
+}
+
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) {
   const b = new TextEncoder().encode(String(s));
@@ -1022,6 +1045,58 @@ async function api(req, env, url, ctx) {
      caller was being told the server was broken rather than that they were
      not signed in. It belongs below the gate, with the rest of what costs
      money. */
+  /* ---------- why the analysis says what it says ----------
+     The rules have already decided. This route explains their decision in
+     plain words, and it is given nothing except that decision: the verdict's
+     code, the line the app already shows, and the figures the rule counted.
+     No note, no food name, no date, no history.
+
+     The answer is checked before it is returned. A model asked to explain
+     reaches for a number to sound certain, and a number nobody counted is
+     worse than no explanation — so a reply carrying a figure that was not in
+     the brief is discarded and the caller falls back to the rule's own text.
+     The client validates again with the same rule (domain/explain.js); this
+     is the half that cannot be skipped by a modified client. */
+  if (p === 'ai/explain' && method === 'POST') {
+    const brief = body && body.brief;
+    if (!brief || typeof brief.code !== 'string' || !brief.code)
+      return bad('Очікується вердикт правила: {brief:{code,…}}');
+    const lang = body.lang === 'en' ? 'en' : 'uk';
+
+    /* Only these fields travel, whatever else the client sent. */
+    const nums = Array.isArray(brief.nums) ? brief.nums.slice(0, 8).map(n => ({
+      l: String(n.l || '').slice(0, 24),
+      v: Number(n.v), of: n.of == null ? null : Number(n.of),
+      u: String(n.u || '').slice(0, 12),
+    })).filter(n => isFinite(n.v)) : [];
+    const safe = {
+      code: String(brief.code).slice(0, 24),
+      k: String(brief.k || 'info').slice(0, 8),
+      title: String(brief.title || '').slice(0, 80),
+      line: String(brief.line || '').slice(0, 120),
+      nums,
+    };
+
+    const given = aiGivenNumbers(safe);
+    const ask = (lang === 'en'
+      ? 'You are a strength coach. Explain one verdict already reached by the app\'s own rules, to the lifter, in English, in at most 80 words.\n'
+      : 'Ти тренер. Поясни один вердикт, який уже винесли правила застосунку, самому атлету, українською, не більше 80 слів.\n')
+      + (lang === 'en'
+        ? 'Two parts: why it matters, then 1 to 3 concrete actions. Plain words, "ти"-level directness, no jargon.\n'
+          + 'USE ONLY THE NUMBERS GIVEN BELOW. Do not calculate, estimate or invent any other number — not a percentage, not a total, not a target.\n'
+        : 'Дві частини: чому це важливо, тоді 1–3 конкретні дії. Простими словами, на «ти», без жаргону.\n'
+          + 'ВИКОРИСТОВУЙ ЛИШЕ ЧИСЛА, НАВЕДЕНІ НИЖЧЕ. Не рахуй, не оцінюй і не вигадуй жодного іншого числа — ні відсотка, ні суми, ні цілі.\n')
+      + JSON.stringify(safe);
+
+    const hash = await aiHash(lang + '|' + JSON.stringify(safe));
+    const r = await aiAsk(env, me, 'explain', ask, { hash, maxTokens: 300 });
+    if (r.off) return json({ off: true, reason: r.reason, limit: r.limit || null });
+
+    const bad1 = aiInventedNumber(r.text, given);
+    if (bad1) return json({ off: true, reason: 'invented', number: bad1 });
+    return json({ text: String(r.text || '').trim(), cached: !!r.cached });
+  }
+
   if (p === 'import/vision' && method === 'POST') {
     /* The picture is checked before anything is hashed, read from the
        database or sent anywhere: a junk body is a bad request, not a

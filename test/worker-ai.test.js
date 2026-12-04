@@ -294,6 +294,56 @@ await t('max_tokens is sent on every call',async()=>{
   is(JSON.parse(CALLS[0].body).max_tokens,123);
 });
 
+/* ---------- explaining a verdict ----------
+   The rules decide and the rules count. A model writes the sentence, and the
+   one thing it must not do is produce a number: "you are about 40% below"
+   reads as a measurement, and nobody measured it.
+
+   The client checks this too (domain/explain.js, test/explain.test.js). It is
+   checked here as well because the client can be modified and the Worker
+   cannot, and because this is the half that spends the account's allowance. */
+const AIG=new Function('return ('+lift('aiGivenNumbers')+')')();
+const AII=new Function('return ('+lift('aiInventedNumber')+')')();
+
+const BRIEF={code:'undermev',k:'warn',title:'Сетів менше за MEV',
+  line:'2 групи · зроблене + план тижня',
+  nums:[{l:'Груди',v:4,of:10,u:'сетів'},{l:'Біцепс',v:2,of:8,u:'сетів'}]};
+
+await t('the server allows exactly the numbers it handed over',async function(){
+  const g=AIG(BRIEF);
+  [4,10,2,8].forEach(function(n){ok(g[String(n)],n+' was given to the model and is refused back')});
+  ok(g['1']&&g['2']&&g['3'],'a short numbered list must be allowed');
+  ok(!g['40'],'a number nobody counted is allowed through');
+});
+await t('and catches the one the model made up',async function(){
+  const g=AIG(BRIEF);
+  is(AII('Груди: 4 з 10 сетів. Додай 2 сети.',g),'','a clean answer was rejected');
+  is(AII('Ти на 40% нижче норми.',g),'40','an invented percentage passed the server');
+  is(AII('Треба 15 сетів на тиждень.',g),'15','an invented target passed the server');
+});
+await t('the two halves agree, so neither can be the lenient one',async function(){
+  const exp=fs.readFileSync('public/js/domain/explain.js','utf8');
+  const C=new Function('return (function(){'+exp+';return{explainGiven,explainInvented}})()')();
+  const brief=Object.assign({},BRIEF);
+  ['Груди 4 з 10, додай 2 сети','Ти на 40% нижче','Треба 15 сетів','1. Сет 2. Ще 3. Перевір']
+    .forEach(function(text){
+      is(!!AII(text,AIG(brief)),!!C.explainInvented(text,brief),
+        'client and server disagree about: '+text);
+    });
+});
+await t('the route exists, is a POST, and refuses a body with no verdict',async function(){
+  ok(/p === 'ai\/explain' && method === 'POST'/.test(src),'the explain route is not registered');
+  ok(/typeof brief\.code !== 'string'/.test(src),'a body with no verdict code is accepted');
+  ok(/aiInventedNumber\(r\.text, given\)/.test(src),'the reply is returned without being checked');
+  ok(/reason: 'invented'/.test(src),'a rejected reply is not reported as rejected, so the client cannot fall back');
+});
+await t('and it is metered and cached like every other AI call',async function(){
+  const route=src.slice(src.indexOf("p === 'ai/explain'"),src.indexOf("p === 'ai/explain'")+3000);
+  ok(/aiHash\(/.test(route),'no cache key, so the same question is paid for twice');
+  ok(/aiAsk\(env, me, 'explain'/.test(route),'it does not go through aiAsk, so no limits and no logging');
+  ok(/if \(r\.off\)/.test(route),'an unavailable model is not reported, so the client cannot fall back to the rules');
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

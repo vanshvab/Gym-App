@@ -27,7 +27,7 @@ fails=$(for t in test/*.test.js; do echo "$t $(timeout 180 node "$t" 2>&1 | tail
 if [ -n "$fails" ]; then echo "STOP: tests failing, nothing committed:"; echo "$fails"; exit 1; fi
 
 git add -A "${paths[@]}" public/sw.js
-trailer="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+trailer="Co-Authored-By: Claude ${CLAUDE_MODEL:-Opus 5.5} <noreply@anthropic.com>"
 [ -n "${CLAUDE_SESSION_URL:-}" ] && trailer="$trailer
 Claude-Session: $CLAUDE_SESSION_URL"
 git commit -q -m "$msg
