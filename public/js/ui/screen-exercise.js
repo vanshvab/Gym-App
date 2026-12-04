@@ -101,21 +101,14 @@ function exLenNote(ex){
   }
   return'';
 }
-function exNum(i,t){
-  return'<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><span class="num tiny dim" style="min-width:20px;padding-top:2px">'+i+'.</span>'+
-    '<span class="sm">'+esc(t)+'</span></div>';
-}
-function exBullet(t){
-  return'<div style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><span class="tiny dim" style="min-width:20px;padding-top:2px">–</span>'+
-    '<span class="sm">'+esc(t)+'</span></div>';
-}
 function exTechHTML(d){
-  let h='<div class="card" style="margin-top:10px">';
-  if(d.setup.length)h+='<div class="sectitle">Підготовка</div>'+d.setup.map((t,i)=>exNum(i+1,t)).join('');
-  if(d.steps.length)h+='<div class="sectitle"'+(d.setup.length?' style="margin-top:14px"':'')+'>Виконання</div>'+d.steps.map((t,i)=>exNum(i+1,t)).join('');
-  if(d.mistakes.length)h+='<div class="sectitle">Типові помилки</div>'+d.mistakes.map(exBullet).join('');
-  if(d.safety)h+='<p class="tiny muted" style="margin-top:14px">'+esc(d.safety)+'</p>';
-  return h+'</div>';
+  const st=(t,n,cls)=>'<div class="techstep'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+esc(t)+'</span></div>';
+  let h='';
+  if(d.setup.length)h+='<div class="techsec"><h4>'+esc(tr('Підготовка'))+'</h4>'+d.setup.map((t,i)=>st(t,i+1)).join('')+'</div>';
+  if(d.steps.length)h+='<div class="techsec"><h4>'+esc(tr('Виконання'))+'</h4>'+d.steps.map((t,i)=>st(t,i+1)).join('')+'</div>';
+  if(d.mistakes.length)h+='<div class="techsec"><h4>'+esc(tr('Типові помилки'))+'</h4>'+d.mistakes.map(t=>st(t,'!','warn')).join('')+'</div>';
+  if(d.safety)h+='<div class="techsafe">'+esc(d.safety)+'</div>';
+  return h;
 }
 function viewEx(p){
   const ex=exById(p.id); if(!ex)return'<p>Вправу не знайдено</p>';
@@ -182,11 +175,11 @@ function viewEx(p){
 function exTechOpen(id){
   const ex=exById(id); if(!ex)return;
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk'), fr=typeof exFrames==='function'?exFrames(id,ex):null;
-  let h='<h3>'+esc(exShown(ex))+'</h3>';
+  let h='<div class="techsh"><h3>'+esc(exShown(ex))+'</h3>';
   if(fr)h+='<div class="exframe'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(exShown(ex))+'">'+
     '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
   if(d)h+=exTechHTML(d);
-  sheet(h);
+  sheet(h+'</div>');
 }
 
 /* ---------- notes ---------- */

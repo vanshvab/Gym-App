@@ -256,9 +256,9 @@ main{padding-block:8px 44px;
 /* The two frames of a movement, crossfading: the start and the finish are
    all the pictures there are, and alternating them reads as the movement
    rather than as two photographs. */
-.exframe{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r-sm);
+.exframe{position:relative;width:100%;aspect-ratio:3/2;border-radius:18px;
   overflow:hidden;background:var(--tile-2)}
-.exframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+.exframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   animation:exfade 2.4s infinite}
 .exframe img:last-child{animation-delay:-1.2s}
 @keyframes exfade{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
@@ -1551,7 +1551,17 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .exthumb.ph{background:var(--ctl)}
 .exthumb.ph img{object-fit:cover}
 .exframe.fig{background:var(--ctl)}
-.exframe.fig img{inset:4%;width:92%;height:92%}
+.exframe.fig img{inset:4%;width:92%;height:92%;object-fit:contain}
+.techsh .exframe{margin:2px 0 20px}
+.techsec{margin-top:18px}
+.techsec:first-of-type{margin-top:0}
+.techsec h4{margin:0 0 10px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
+.techstep{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.techsec h4+.techstep{border-top:0;padding-top:0}
+.techstep b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ctl);font-size:12px;font-weight:700;color:var(--fg-2);margin-top:1px}
+.techstep span{font-size:var(--fs-md);line-height:1.45}
+.techstep.warn b{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.techsafe{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--ctl);font-size:var(--fs-sm);color:var(--fg-2);line-height:1.45}
 /* Plan editor (viewMesoEdit, screen-meso.js) */
 .pehead{display:flex;align-items:center;gap:10px;margin:12px 0 0;text-align:left;color:var(--fg)}
 .pehead h2{font-size:24px;margin:0}
