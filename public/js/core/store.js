@@ -44,6 +44,10 @@ function blank(){return{
      pulse, readiness, load — see domain/garmin.js for the fields. */
   daily:{},
   extGone:[],                            // ids of imported activities deleted by hand
+  /* What the lifter answered to what the app learned about them — see
+     domain/learn-obs.js. Only the answers live here; every estimate is
+     worked out again from the log. */
+  learn:{on:true,dec:{}},
   friends:[],
   onboard:null
 }}

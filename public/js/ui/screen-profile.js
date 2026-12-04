@@ -29,7 +29,7 @@ function viewMe(){
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?bw.kg+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   h+=meChart();
-  const own=Object.keys(ST.profile.lm||{}).filter(k=>MUS[k]).length, inj=injuries().length;
+  const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
@@ -44,7 +44,7 @@ function viewMe(){
        there. */
     ['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
-    ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
+    ['trendUp','Мої межі',lp?'Пропозицій: '+lp:'Що вивчено',"go('learn')",lp],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ];
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
@@ -241,11 +241,6 @@ function appSheet(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>');
 }
-function lmSheet(){
-  const c=landmarksCard();
-  sheet('<h3>Мої межі</h3>'+(c?c.replace(/^<div class="sectitle">[^<]*<\/div>/,''):
-    '<p class="muted sm">MRV з’явиться тут, коли блок знайде обʼєм, після якого двічі поспіль не вдалось повторити повтори.</p>'));
-}
 function dataSheet(){
   const has=ST.sessions.some(x=>x.imp||x.hevy)||(ST.imports||[]).length;
   sheet('<h3>Дані</h3>'+
@@ -303,19 +298,6 @@ function integrationsCard(){
       '<button class="btn sm" onclick="coverageSheet()">Показати</button></div>':'')+
     soon('Strava')+soon('Garmin')+'</div>';
 }
-/* The lifter's own ceilings, where a block has found them. */
-function landmarksCard(){
-  const own=ST.profile.lm||{}, ks=Object.keys(own).filter(k=>MUS[k]);
-  if(!ks.length)return'';
-  const G={bulk:'Маса',cut:'Сушка',maintain:'Підтримка'};
-  return'<div class="sectitle">Мої межі</div><div class="card">'+
-    '<p class="tiny muted" style="margin:0 0 6px">'+abbr('MRV')+' — '+esc(tr('знайдений на твоїх тренуваннях: обʼєм, після якого двічі поспіль не вдалось повторити повтори. Діє лише для тієї цілі, за якої знайдений.'))+'</p>'+
-    ks.map(k=>'<div class="lrow"><div class="grow"><span class="nm sm">'+mn(k)+'</span>'+
-      '<div class="tiny dim">'+fmtD(own[k].date)+' · '+esc(own[k].meso||'')+' · '+(G[own[k].goal]||'')+'</div></div>'+
-      '<b class="num sm">'+own[k].mrv+' сетів</b>'+
-      delBtn('Скинути орієнтир?','Повернеться значення за замовчуванням.',()=>dropLandmark(k))+'</div>').join('')+'</div>';
-}
-function dropLandmark(k){if(ST.profile.lm)delete ST.profile.lm[k];save();render()}
 function logBW(){
   const v=decNum($('#bwin').value); if(!v){toast('Введи вагу');return}
   addBW(v);render();

@@ -121,31 +121,55 @@ const musGroupBy=k=>{
   return null;
 };
 
-/* Landmarks for one muscle, with the lifter's own MRV where a block has found
-   one. RP is explicit that the table is a starting estimate and the real MRV
-   is whatever volume the lifter stops recovering from; meso.js records that. */
+/* Landmarks for one muscle. Three sources, in this order:
+     1. numbers the lifter typed in (lmSet) — they win over everything;
+     2. an MRV the app learned from this lifter's blocks and the lifter
+        accepted (domain/learn-obs.js) — kept per goal group, because a
+        ceiling found in a deficit does not govern a gaining block, or back;
+     3. RP's table, which RP itself calls a starting estimate.
+   A ceiling found inside a running block caps that block by itself
+   (capFor in meso.js); it reaches later blocks only as a proposal the
+   lifter accepts — one break is a reason to ask, not a fact to impose. */
+function lmLearned(k){
+  const L=ST.learn; if(!L||L.on===false||!L.dec)return null;
+  const d=L.dec['mrv:'+k+':'+(ST.profile.goal==='cut'?'cut':'gain')];
+  if(!(d&&d.choice==='accept'&&d.v>0))return null;
+  /* Held to the same bounds the proposal was made inside (learn.js,
+     lrnBounds: table MAV to table MRV × 1.25, never past 60) — a backup
+     edited by hand or an old device cannot hand the engine a ceiling the
+     model would never have proposed. learn.test.js checks the two agree. */
+  const T=MUS[k];
+  return Math.max(T.mav,Math.min(Math.round(T.mrv*1.25),60,Math.round(d.v)));
+}
 function lm(k){
   const L=MUS[k]; if(!L)return null;
-  /* Numbers the lifter typed in win over the table and over a found ceiling. */
   const set=ST.profile&&ST.profile.lmSet&&ST.profile.lmSet[k];
-  if(set&&set.mrv>0)return Object.assign({},L,{mev:set.mev,mav:set.mav,mrv:set.mrv,own:1,set:1});
-  const own=ST.profile&&ST.profile.lm&&ST.profile.lm[k];
-  /* A ceiling found on a cut is not carried into a gaining block, or back. */
-  if(!own||!(own.mrv>0)||(own.goal&&own.goal!==ST.profile.goal))return L;
-  return Object.assign({},L,{mrv:own.mrv,mav:Math.min(L.mav,own.mrv),own:1});
+  if(set&&!set.off&&set.mrv>0)return Object.assign({},L,{mev:set.mev,mav:set.mav,mrv:set.mrv,own:1,set:1});
+  const v=lmLearned(k);
+  if(!(v>0))return L;
+  return Object.assign({},L,{mrv:v,mav:Math.min(L.mav,v-1),own:1,learned:1});
 }
 
 /* The lifter's own MEV / MAV / MRV for one muscle. They have to rise in that
-   order; the table's own numbers are not stored, so "back to the table" is
-   simply no entry. Returns false when the three do not make a range. */
+   order. Going back to the table is written as {off:true}, never as a
+   deleted entry: a deletion cannot travel to another device, where the old
+   numbers would read straight back in (CLAUDE.md, "every choice is kept").
+   Each answer carries `at`, so syncMerge takes the newer one whole instead
+   of joining one device's MEV to another's MRV. Returns false when the
+   three do not make a range. */
 function lmSave(k,v){
   if(!MUS[k])return false;
   const a=Math.round(+v.mev),b=Math.round(+v.mav),c=Math.round(+v.mrv);
   if(!(a>=0&&b>a&&c>b&&c<=60))return false;
   ST.profile.lmSet=ST.profile.lmSet||{};
   const T=MUS[k];
-  if(a===T.mev&&b===T.mav&&c===T.mrv)delete ST.profile.lmSet[k];
-  else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today()};
+  if(a===T.mev&&b===T.mav&&c===T.mrv)ST.profile.lmSet[k]={off:true,at:Date.now()};
+  else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today(),at:Date.now()};
   save();return true;
 }
-function lmReset(k){if(ST.profile.lmSet)delete ST.profile.lmSet[k];save()}
+function lmReset(k){
+  if(!MUS[k])return false;
+  ST.profile.lmSet=ST.profile.lmSet||{};
+  ST.profile.lmSet[k]={off:true,at:Date.now()};
+  save();return true;
+}

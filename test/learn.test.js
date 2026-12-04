@@ -1,0 +1,355 @@
+/* OVERHUMAN — self-learning: the MRV per muscle
+   What is held here:
+     1. the model against an independent calculation — the expected numbers
+        were worked out by a separate Python implementation of the method
+        written from the description in learn.js, not read off this code
+        (the script is quoted below so anyone can run it again);
+     2. properties over thousands of generated histories: never outside the
+        science bounds, never more than one step at a time, silent without
+        evidence, monotone in the evidence, never raised on a cut;
+     3. the owner's real Hevy history (test/fixtures/real): it carries no
+        RIR on a single set, and must teach the MRV nothing;
+     4. the whole path through the real engine — a block whose chest breaks
+        at a known volume, the proposal, Accept, Decline, back to the table,
+        learning off, numbers typed by hand — and the store and sync rules:
+        every answer a value with `at`, nothing deleted.
+
+     node test/learn.test.js
+*/
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const ROOT=path.join(__dirname,'..','public','js');
+const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
+  'domain/learn.js','domain/learn-obs.js',
+  'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
+
+function boot(){
+  const mem={};
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
+    LOC:()=>'uk-UA',sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},
+    api:async()=>null,signedIn:()=>false,toast(){}};
+  vm.createContext(ctx);
+  const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  const names=[...src.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
+  vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
+    ',get ST(){return ST},set ST(v){ST=v}};',ctx);
+  return{api:ctx.__api,mem};
+}
+
+let pass=0,fail=0;
+const LATER=[];
+function t(name,fn){
+  const yes=()=>{pass++;console.log('PASS '+name)}, no=e=>{fail++;console.log('FAIL '+name+': '+e.message)};
+  try{const r=fn();if(r&&typeof r.then==='function')LATER.push(r.then(yes,no));else yes()}catch(e){no(e)}
+}
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function is(got,want,label){if(!eq(got,want))throw new Error((label||'')+' got '+JSON.stringify(got)+', want '+JSON.stringify(want))}
+function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
+
+const {api:A}=boot();
+const T=k=>A.MUS[k];
+const B_=(v,w,block)=>({kind:'break',v,w:w==null?1:w,block:block||'b1'});
+const H_=(v,block)=>({kind:'held',v,w:1,block:block||'b1'});
+
+/* ---------- 1. against an independent calculation ----------
+   Python, written apart from learn.js (edge 0.5, grid 0..60):
+
+     def post(mav,mrv,obs,e=0.5):
+       sd=max(2,(mrv-mav)/2); p=[]
+       for x in range(61):
+         v=math.exp(-(x-mrv)**2/(2*sd*sd))
+         for kind,V,w in obs:
+           z=(V-0.5-x) if kind=='b' else (x-(V-0.5))
+           v*=(1/(1+math.exp(-z/e)))**w
+         p.append(v)
+       p=[v/sum(p) for v in p]
+       # quantile q: smallest x with cumulative >= q
+
+   Its answers, (median, 10th, 90th percentile):
+     chest (MAV 16, MRV 24), nothing           24 19 29
+     chest, broke at 20                         18 15 20
+     chest, broke at 20 after a bad night (0.5) 19 16 21
+     chest, broke at 20 and at 19               17 14 19
+     chest, held 22 and 24                      26 24 30
+     chest, held 26 and 28                      29 27 32
+     biceps (MAV 20, MRV 26), broke 22, held 18 21 19 22
+     quads (MAV 14, MRV 18), broke at 12        12 11 14
+   The proposal rule is then applied by hand from the text of learn.js. */
+const est=r=>[r.med,r.lo,r.hi];
+t('no evidence: the table, and silence',()=>{
+  const r=A.lrnMRV(T('chest'),[],24,false);
+  is(est(r),[24,19,29]);is(r.propose,null);is(r.why,'silent');
+});
+t('one break at 20 chest sets: estimate 18, proposal one step down, 24 → 22',()=>{
+  const r=A.lrnMRV(T('chest'),[B_(20)],24,false);
+  is(est(r),[18,15,20]);is(r.propose,22,'max(18, 24 − 2, MAV 16)');is(r.dir,-1);
+});
+t('a break after a bad night weighs half: estimate 19, and half a break proposes nothing',()=>{
+  const r=A.lrnMRV(T('chest'),[B_(20,0.5)],24,false);
+  is(est(r),[19,16,21]);is(r.propose,null);is(r.why,'thin');
+});
+t('two breaks: estimate 17, still only one step, 22',()=>{
+  const r=A.lrnMRV(T('chest'),[B_(20,1,'b1'),B_(19,1,'b2')],24,false);
+  is(est(r),[17,14,19]);is(r.propose,22);
+});
+t('held 22 and 24 in two blocks: estimate 26, raise to 26 on a gaining block',()=>{
+  const r=A.lrnMRV(T('chest'),[H_(22,'b1'),H_(24,'b2')],24,false);
+  is(est(r),[26,24,30]);is(r.propose,26,'min(26, 24 + 2, 30)');is(r.dir,1);
+});
+t('the same evidence on a cut raises nothing',()=>{
+  const r=A.lrnMRV(T('chest'),[H_(22,'b1'),H_(24,'b2')],24,true);
+  is(r.propose,null);is(r.why,'cut');
+});
+t('two holds inside ONE block are not two blocks: no raise',()=>{
+  const r=A.lrnMRV(T('chest'),[H_(26,'b1'),H_(28,'b1')],24,false);
+  is(est(r),[29,27,32]);is(r.propose,null);is(r.why,'thin');
+});
+t('biceps broke at 22 and held 18: estimate 21, proposal 26 → 24',()=>{
+  const r=A.lrnMRV(T('biceps'),[B_(22,1,'b1'),H_(18,'b1')],26,false);
+  is(est(r),[21,19,22]);is(r.propose,24);
+});
+t('quads broke at 12: estimate 12, but the floor is RP\'s MAV of 14 and the step is 2 → 16',()=>{
+  const r=A.lrnMRV(T('quads'),[B_(12)],18,false);
+  is(est(r),[12,11,14]);is(r.propose,16);
+  const r2=A.lrnMRV(T('quads'),[B_(12)],14,false);
+  is(r2.propose,null,'already at the floor');is(r2.why,'floor');
+});
+
+/* ---------- 2. properties ---------- */
+let seed=20261204;
+const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const KS=Object.keys(A.MUS).filter(k=>!A.MUS[k].prov);
+function genObs(){
+  const n=ri(0,6), o=[];
+  for(let i=0;i<n;i++)o.push({kind:rnd()<0.5?'break':'held',v:ri(1,40),w:rnd()<0.2?0.5:1,block:'b'+ri(1,4)});
+  return o;
+}
+t('3000 histories: a proposal stays inside the bounds and moves at most one step',()=>{
+  for(let i=0;i<3000;i++){
+    const k=KS[ri(0,KS.length-1)], L=T(k), b=A.lrnBounds(L);
+    const inForce=ri(b.lo,b.hi), cut=rnd()<0.3, r=A.lrnMRV(L,genObs(),inForce,cut);
+    ok(r.med>=0&&r.med<=60&&r.lo<=r.med&&r.med<=r.hi,'quantiles out of order: '+JSON.stringify(r));
+    if(r.propose==null)continue;
+    ok(r.propose>=b.lo&&r.propose<=b.hi,k+' proposed '+r.propose+' outside '+b.lo+'–'+b.hi);
+    ok(Math.abs(r.propose-inForce)<=A.LRN.mrvStep,'a jump of '+(r.propose-inForce));
+    ok(r.propose!==inForce,'a proposal that changes nothing');
+    ok(Math.sign(r.propose-inForce)===Math.sign(r.med-inForce),'proposed against the estimate');
+    if(cut)ok(r.propose<inForce,'raised on a cut');
+  }
+});
+t('evidence moves the estimate the right way: a lower break never raises it, a hold never lowers it',()=>{
+  for(let i=0;i<1500;i++){
+    const k=KS[ri(0,KS.length-1)], L=T(k), o=genObs();
+    const m0=A.lrnQuantile(A.lrnPosterior(L,o),0.5);
+    const lowest=Math.min.apply(null,o.filter(x=>x.kind==='break').map(x=>x.v).concat([L.mrv]));
+    const mB=A.lrnQuantile(A.lrnPosterior(L,o.concat([B_(ri(1,lowest))])),0.5);
+    const mH=A.lrnQuantile(A.lrnPosterior(L,o.concat([H_(ri(1,40))])),0.5);
+    ok(mB<=m0,k+': a break raised the median '+m0+' → '+mB);
+    ok(mH>=m0,k+': a hold lowered the median '+m0+' → '+mH);
+  }
+});
+t('with no evidence every muscle\'s estimate is exactly its table MRV',()=>{
+  KS.forEach(k=>is(A.lrnMRV(T(k),[],T(k).mrv,false).med,T(k).mrv,k));
+});
+t('evidence of weight 0, of an unknown kind or with no volume is ignored',()=>{
+  const junk=[{kind:'break',v:10,w:0,block:'x'},{kind:'??',v:10,w:1,block:'x'},{kind:'break',v:0,w:1,block:'x'},null];
+  const r=A.lrnMRV(T('chest'),junk,24,false);
+  is(est(r),[24,19,29]);is(r.n,0);is(r.propose,null);
+});
+t('the bounds muscles.js clamps an accepted value to are the model\'s own',()=>{
+  /* lmLearned repeats the rule inline (muscles.js loads before learn.js).
+     If either side changes alone, an accepted value could be clamped to a
+     number the model never offered. */
+  KS.forEach(k=>{
+    const b=A.lrnBounds(T(k));
+    A.ST.learn={on:true,dec:{['mrv:'+k+':gain']:{choice:'accept',v:999,at:1}}};
+    is(A.lmLearned(k),b.hi,k+' high');
+    A.ST.learn.dec['mrv:'+k+':gain'].v=1;
+    is(A.lmLearned(k),b.lo,k+' low');
+  });
+  A.ST.learn={on:true,dec:{}};
+});
+
+/* ---------- 3. the owner's real history ---------- */
+t('Ivan\'s real Hevy history: imported whole, no RIR on any set, and the MRV learns nothing from it',()=>{
+  const {api:R}=boot();
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  const res=R.importCommit([R.importInspect('workouts.csv',csv)],{});
+  ok(res,'the verified Hevy adapter refused the real file');
+  const ss=R.ST.sessions;
+  is(ss.length,9,'nine workouts in the file');
+  let work=0,withRir=0;
+  ss.forEach(s=>s.entries.forEach(en=>R.workSets(en).forEach(x=>{work++;if(R.setRIR(x)!=null)withRir++})));
+  ok(work>=100,'work sets read: '+work);
+  is(withRir,0,'a real Hevy set carries no reserve');
+  is(R.learnProposals(),[],'outside a block the log teaches nothing');
+  ok(R.learnAll().every(r=>r.n===0),'evidence found in an imported history');
+
+  /* The same nine sessions as though they had been trained inside a block
+     in this app: still nothing, because without the reserve a drop cannot
+     be told from a set taken to failure. The gate says why. */
+  const m=R.newMeso({name:'CUT MESO1',weeks:4,goal:'cut',days:[{name:'A',slots:[{exId:ss[0].entries[0].exId,sets:3}]}]});
+  R.activateMeso(m);
+  const asc=ss.slice().sort((a,b)=>a.date<b.date?-1:1);
+  asc.forEach((s,i)=>{s.mesoId=m.id;s.week=1+Math.floor(i/3);s.dayIdx=0});
+  R.ST.profile.goal='cut';
+  const chest=R.learnMRV('chest');
+  is(chest.n,0,'chest evidence from sets with no RIR');
+  ok(chest.skipped.some(x=>x.why==='rir'&&x.share===0),'the block was not reported as left out for want of RIR: '+JSON.stringify(chest.skipped));
+});
+
+/* ---------- 4. through the real engine ---------- */
+const S=(w,reps,rir)=>({w,reps,rir:rir==null?'':rir,done:true,warm:false,fail:rir===0});
+function block(B,name,goal){
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const m=B.newMeso({name,weeks:5,goal,days:[
+    {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3,repLow:6,repHigh:10},{exId:id('Cable Fly'),sets:2,repLow:12,repHigh:20},{exId:id('Lat Pulldown'),sets:3}]},
+    {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}]});
+  B.activateMeso(m);
+  let n=B.ST.sessions.length;
+  const run=(week,day,sets,fb,date)=>{
+    const d={id:name+'s'+(++n),date:date||B.addDays(B.today(),-120+n),started:Date.now(),mesoId:m.id,week,dayIdx:day,dayName:'x',fb:fb||{},
+      entries:m.days[day].slots.map(sl=>{const e=B.exById(sl.exId),rows=sets[e.name];
+        const rec=!!(m.mus[e.pri[0]]&&m.mus[e.pri[0]].rec==='due');
+        return{exId:sl.exId,rec,sets:(rows||[]).map(r=>S(r[0],r[1],r[2]))}})};
+    B.ST.draft=d;return{d,report:B.commitSession(d).report};
+  };
+  const dayA=(w,reps,rir,date)=>run(w,0,{'Dumbbell Bench Press':[[30,reps,rir],[30,reps,rir],[30,reps,rir]],'Cable Fly':[[15,15,3],[15,15,3]],'Lat Pulldown':[[60,10,3],[60,10,3],[60,10,3]]},{chest:{sore:1,pump:1},back:{sore:1,pump:1}},date);
+  const dayB=(w,reps,rir,date)=>run(w,1,{'Incline Dumbbell Press':[[26,reps,rir],[26,reps,rir],[26,reps,rir]],'Seated Cable Row':[[60,10,3],[60,10,3],[60,10,3]]},{},date);
+  return{m,dayA,dayB};
+}
+/* Week 1 at 10 reps, then two chest sessions in a row that cannot tie them:
+   the engine's own local-MRV rule fires at the week-2 planned chest volume. */
+function brokenBlock(B,name,goal,date){
+  const k=block(B,name,goal);
+  k.dayA(1,10,3);k.dayB(1,10,3);
+  k.dayA(2,8,0);
+  const r=k.dayB(2,8,0,date);
+  return Object.assign(k,{row:r.report.find(x=>x.k==='chest'),broke:r.d});
+}
+t('a block that breaks: one break at the volume the engine recorded, a proposal one step down, explained',()=>{
+  const {api:B}=boot();
+  const k=brokenBlock(B,'Block 1','bulk');
+  is(k.row.why,'mrv','the fixture did not reach the local-MRV rule');
+  const vol=k.m.mus.chest.mrv;
+  const r=B.learnMRV('chest');
+  const br=r.obs.filter(o=>o.kind==='break');
+  is(br.length,1);is(br[0].v,vol);is(br[0].w,1);is(br[0].name,'Block 1');
+  /* The independent model above gives the median for this evidence; the
+     rule: down by at most 2 from 24, never under 16. */
+  const med=A.lrnMRV(T('chest'),r.obs,24,false).med;
+  is(r.propose,Math.max(med,22,16));
+  is(B.learnProposals().map(x=>x.k).indexOf('chest')>=0,true);
+  is(B.lm('chest').mrv,24,'nothing moves before the lifter answers');
+});
+t('Accept: the engine plans to the new MRV, under this goal only; Back to science: the table again',()=>{
+  const {api:B}=boot();
+  brokenBlock(B,'Block 1','bulk');
+  const want=B.learnMRV('chest').propose;
+  ok(B.learnDecide('chest','accept')!==false);
+  const d=B.ST.learn.dec['mrv:chest:gain'];
+  is([d.choice,d.v,d.from],['accept',want,24]);ok(typeof d.at==='number','an answer with no time on it');
+  is(B.lm('chest').mrv,want);is(B.lm('chest').learned,1);
+  is(B.capFor({mus:{}},'chest'),want,'the set progression\'s ceiling follows');
+  B.ST.profile.goal='cut';is(B.lm('chest').mrv,24,'a ceiling learned while gaining does not govern a cut');
+  B.ST.profile.goal='bulk';
+  is(B.learnProposals().filter(x=>x.k==='chest').length,0,'the accepted value is not proposed again');
+  B.learnDecide('chest','reset');
+  is(B.ST.learn.dec['mrv:chest:gain'].choice,'reset','reset is a value, not a deleted record');
+  is(B.lm('chest').mrv,24);
+});
+t('after Accept the next step needs a new block, and starts from the accepted value',()=>{
+  const {api:B}=boot();
+  brokenBlock(B,'Block 1','bulk');
+  const first=B.learnMRV('chest').propose;
+  B.learnDecide('chest','accept');
+  is(B.learnMRV('chest').why,'waiting','the same block proposed a second step');
+  brokenBlock(B,'Block 2','bulk');
+  const r=B.learnMRV('chest');
+  is(r.inForce,first);
+  if(r.propose!=null)ok(first-r.propose<=2&&r.propose<first,'second step '+first+' → '+r.propose);
+  ok(r.n>1,'the second block added no evidence');
+});
+t('Decline: hidden until there is more evidence than when it was declined',()=>{
+  const {api:B}=boot();
+  brokenBlock(B,'Block 1','bulk');
+  B.learnDecide('chest','reject');
+  is(B.learnProposals().filter(x=>x.k==='chest').length,0,'a declined proposal came straight back');
+  ok(B.learnMRV('chest').rejected);
+  brokenBlock(B,'Block 2','bulk');
+  is(B.learnProposals().filter(x=>x.k==='chest').length,1,'new evidence did not bring it back');
+});
+t('learning off: no proposals and an accepted value stops counting; numbers typed by hand win',()=>{
+  const {api:B}=boot();
+  brokenBlock(B,'Block 1','bulk');
+  const want=B.learnMRV('chest').propose;
+  B.learnDecide('chest','accept');
+  B.setLearnOn(false);
+  is(B.ST.learn.on,false,'off is stored as false');
+  is(B.learnProposals(),[]);is(B.lm('chest').mrv,24);
+  B.setLearnOn(true);is(B.lm('chest').mrv,want);
+  B.lmSave('chest',{mev:8,mav:15,mrv:19});
+  is(B.lm('chest').mrv,19,'hand numbers lose to a learned one');
+  is(B.learnMRV('chest').why,'hand');
+});
+t('a break after a short night (Garmin) weighs half',()=>{
+  const {api:B}=boot();
+  const date=B.addDays(B.today(),-30);
+  B.ST.daily={[date]:{sleep:{total:300}}};
+  const k=brokenBlock(B,'Block 1','bulk',date);
+  is(k.broke.date,date);
+  const br=B.learnMRV('chest').obs.find(o=>o.kind==='break');
+  is([br.w,br.bad],[0.5,true]);
+  is(B.learnMRV('chest').propose,null,'half a break is not enough to propose');
+});
+t('nonsense answers are refused, and nothing is accepted that was never proposed',()=>{
+  const {api:B}=boot();
+  is(B.learnDecide('chest','accept'),false,'accepted with no proposal');
+  is(B.learnDecide('chest','maybe'),false);
+  is(B.learnDecide('nope','reject'),false);
+  is(B.learnDecide('neck','reject'),false,'neck has no RP landmark to learn towards');
+  is(Object.keys(B.ST.learn.dec).length,0);
+  B.ST.learn='garbage';is(B.learnProposals(),[],'a broken learn record does not throw');
+  is(B.lm('chest').mrv,24);
+});
+
+/* ---------- the store and sync ---------- */
+t('hand landmarks: back to the table is written as a value with a time, never deleted',()=>{
+  const {api:B}=boot();
+  B.lmSave('chest',{mev:8,mav:15,mrv:19});
+  const a=B.ST.profile.lmSet.chest; ok(typeof a.at==='number');
+  B.lmReset('chest');
+  ok('chest' in B.ST.profile.lmSet,'reset deleted the record: another device would hand the old numbers back');
+  is(B.ST.profile.lmSet.chest.off,true);is(B.lm('chest').mrv,24);
+  B.lmSave('chest',{mev:6,mav:16,mrv:24});
+  is(B.ST.profile.lmSet.chest.off,true,'saving the table values is going back to the table');
+});
+t('sync: the newer answer wins whole, for learning and for hand landmarks',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
+  const i=src.indexOf('const syncAt='), j=src.indexOf('/* One active mesocycle');
+  const merge=new Function('syncKey',src.slice(i,j)+';return syncMerge')(x=>JSON.stringify(x));
+  const older={learn:{on:true,dec:{'mrv:chest:gain':{choice:'accept',v:22,n:1,from:24,at:100}}},
+               profile:{lmSet:{chest:{mev:8,mav:15,mrv:19,at:100}}}};
+  const newer={learn:{on:true,dec:{'mrv:chest:gain':{choice:'reset',n:1,from:22,at:200}}},
+               profile:{lmSet:{chest:{off:true,at:200}}}};
+  [merge(older,newer),merge(newer,older)].forEach((m,x)=>{
+    is(m.learn.dec['mrv:chest:gain'],newer.learn.dec['mrv:chest:gain'],'learn, order '+x);
+    is(m.profile.lmSet.chest,{off:true,at:200},'lmSet, order '+x+' — no MEV from one device joined to the other');
+  });
+});
+t('a device whose only answer is a learning decision is not an empty device',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
+  const i=src.indexOf('function syncEmpty'), j=src.indexOf('/* ---------- the two directions');
+  const empty=new Function(src.slice(i,j)+';return syncEmpty')();
+  ok(empty({profile:{},food:{},water:{},learn:{on:true,dec:{}}}));
+  ok(!empty({profile:{},food:{},water:{},learn:{on:true,dec:{'mrv:chest:gain':{choice:'reject',at:1}}}}),
+    'a fresh sign-in would copy the account over a declined proposal');
+});
+
+Promise.all(LATER).then(()=>{
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+});

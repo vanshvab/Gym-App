@@ -62,6 +62,16 @@ const CONTROLS=[
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;save()",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve})"},
 
+  {name:'learning switched off on its own screen',
+   do:"setLearnS('off')",
+   read:"({on:ST.learn.on})",
+   also:x=>is(x.on,false,'off must be stored as false, not as a missing field')},
+
+  {name:'hand landmarks put back to the table',
+   do:"lmSave('chest',{mev:8,mav:15,mrv:19});lmReset('chest')",
+   read:"({off:ST.profile.lmSet.chest.off,at:typeof ST.profile.lmSet.chest.at})",
+   also:x=>is(x,{off:true,at:'number'},'reset deleted the record or left it unstamped')},
+
   {name:'the language',
    do:"setLang('en')",
    read:"ST.settings.lang"},

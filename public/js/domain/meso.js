@@ -632,15 +632,11 @@ function nextMuscleDay(m,k,w,d){
    The volume that broke performance is one set past what was recoverable, so
    the lifter's own MRV is recorded as that week's direct sets minus one, and
    never below the table's MEV: an MRV under the MEV says recovery is being
-   lost somewhere outside the gym, which is not a number to plan around. It is
-   kept with the goal it was found under — a cut lowers MRV, and a ceiling
-   found in a deficit should not govern a gaining block.                      */
+   lost somewhere outside the gym, which is not a number to plan around.
+   It caps the rest of this block (capFor). Whether it should govern the
+   next one is a separate question with more evidence behind it: the block
+   itself is what domain/learn-obs.js reads, and the lifter decides.       */
 const mrvEstimate=(k,vol)=>Math.max(vol-1,(MUS[k]&&MUS[k].mev)||1);
-function noteMRV(m,k,vol){
-  if(!MUS[k])return;
-  ST.profile.lm=ST.profile.lm||{};
-  ST.profile.lm[k]={mrv:mrvEstimate(k,vol),date:today(),meso:m.name,goal:ST.profile.goal};
-}
 function resumeAfterRecovery(m,k,at,mrvWeek){
   m.days.forEach((day,dd)=>muscleSlots(m,dd,k).forEach(o=>{
     const sl=o.sl, mid=Math.max(1,Math.round((sl.ws[0]+sl.ws[clamp(mrvWeek,1,sl.ws.length)-1])/2));
@@ -687,7 +683,7 @@ function applyFeedback(m,sess){
       if(st.strikes>=2){
         const vol=plannedDirect(m,w)[k]||0;
         st.mrv=vol;st.mrvWeek=w;st.rec='due';st.strikes=0;
-        noteMRV(m,k,vol);row.why='mrv';row.at=vol;row.mrv=mrvEstimate(k,vol);
+        row.why='mrv';row.at=vol;row.mrv=mrvEstimate(k,vol);
       } else row.why='drop';
       return;
     }
@@ -776,7 +772,7 @@ function mesoSignals(m){
   /* In a block a limit that was found stays in view until the block is over.
      A plain plan is never over, so there it is shown while the recovery
      session it calls for is still owed, and no longer; the number itself is
-     kept either way (noteMRV, capFor). */
+     kept either way (m.mus, capFor; learn-obs.js reads it). */
   const atMRV=trained.filter(k=>st[k]&&st[k].mrv&&(!m.plain||st[k].rec==='due'));
   const watch=live?trained.filter(k=>st[k]&&st[k].strikes===1&&!st[k].mrv):[];
   const rec=live?trained.filter(k=>st[k]&&st[k].rec==='due'):[];

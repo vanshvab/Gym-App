@@ -272,8 +272,7 @@ t('one missed session is a warning; two in a row for the muscle is its local MRV
   is(row.why,'mrv');is(row.at,B.plannedDirect(m,2).chest);
   is(row.mrv,row.at-1,'own MRV = the volume that broke, minus one');
   is(m.mus.chest.rec,'due');is(B.mesoSignals(m).atMRV,['chest']);is(B.mesoSignals(m).watch,[]);
-  is(B.ST.profile.lm.chest.mrv,row.mrv);
-  is(B.lm('chest').mrv,row.mrv,'and it replaces the table value');
+  is(B.lm('chest').mrv,24,'one block\'s break caps that block (capFor), and reaches later ones only as a proposal the lifter accepts');
   is(B.mrvEstimate('chest',6),6,'never below the table MEV');
   B.ST.profile.goal='cut';is(B.lm('chest').mrv,24,'but not under a different goal');B.ST.profile.goal='bulk';
   r=dayA(3,5,5);                                   // the harness flags chest entries as the recovery session

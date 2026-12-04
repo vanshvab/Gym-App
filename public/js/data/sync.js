@@ -192,7 +192,8 @@ function syncEmpty(s){
     !!(p.ms||[]).length||!!(p.bf||[]).length||
     !!f.phase||!!(f.phases||[]).length||!!(f.checkins||[]).length||
     !!((f.goals||{}).kcal>0)||!!f.plan||
-    !!(w.on||w.goal>0||Object.keys(w.log||{}).length);
+    !!(w.on||w.goal>0||Object.keys(w.log||{}).length)||
+    !!Object.keys((s.learn||{}).dec||{}).length;
   return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
     !(f.log||[]).length&&!(s.customEx||[]).length;
 }

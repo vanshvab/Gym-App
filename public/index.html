@@ -1775,6 +1775,12 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .actlist{padding:4px 0}
 .actrow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px;border-bottom:1px solid var(--line);text-align:left;color:var(--fg)}
 .actrow:last-child{border-bottom:0}
+/* what the app learned: one proposal, its evidence, two answers */
+.lrncard .spread{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lrnwhy{margin:10px 0 12px;padding-left:18px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.45}
+.lrnwhy li{margin:3px 0}
+.lrnbtns{display:flex;gap:8px}
+.lrnbtns .btn{flex:1;min-height:44px}
 .actlist .exmore{border-top:0}
 .actrow b{display:block;font-size:var(--fs-md);font-weight:600}
 .actrow small{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:1px}
@@ -2409,6 +2415,8 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/domain/swap.js"></script>
 <script src="js/domain/weekly.js"></script>
 <script src="js/domain/recovery.js"></script>
+<script src="js/domain/learn.js"></script>
+<script src="js/domain/learn-obs.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
@@ -2459,6 +2467,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/ui/screen-cycle.js"></script>
 <script src="js/ui/screen-wizard.js"></script>
 <script src="js/ui/screen-activities.js"></script>
+<script src="js/ui/screen-learn.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>

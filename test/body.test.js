@@ -164,10 +164,10 @@ t('past MRV is its own state, not a brighter fill',function(){
   ok(!api.bodyBand('chest',18).over,'inside MRV claimed the over state');
 });
 t('the lifter\'s own MRV moves the ceiling',function(){
-  ST.profile.lm={chest:{mrv:14,goal:'bulk'}};
-  eq(api.bodyBand('chest',16).k,'over','own MRV of 14 ignored');
-  ST.profile.lm={};
-  eq(api.bodyBand('chest',16).k,'mav');
+  ST.learn={on:true,dec:{'mrv:chest:gain':{choice:'accept',v:18,at:1}}};
+  eq(api.bodyBand('chest',19).k,'over','an accepted MRV of 18 ignored');
+  ST.learn={on:true,dec:{}};
+  eq(api.bodyBand('chest',19).k,'mav');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
