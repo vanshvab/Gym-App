@@ -48,6 +48,13 @@
 
      rhomboids_*  ->  traps, as handed over.
 
+     soleus  ->  removed from calves.
+       A name nothing is drawn under. The female frame names the shin
+       muscles soleus-inner_R/_L and soleus-outer_R/_L, the male one
+       calf-inner, calf-outer and gastrocnemius-inner, -outer; a bare
+       "soleus" layer exists in neither, so the entry lit nothing and only
+       hid the fact that it lit nothing. The two real names stay on calves.
+
    Layers in no group at all: only the silhouette, which is never lit. The
    verification in test/body.test.js prints anything else that falls through.
 
@@ -75,7 +82,7 @@ const BODY_LAYERS={
   hams:    ['biceps-femoris','semitendinosus','semitendinosus-lower',
             'semimembranosus','hamstrings-lower'],
   calves:  ['calf-inner','calf-outer','gastrocnemius','gastrocnemius-inner',
-            'gastrocnemius-outer','soleus','soleus-inner','soleus-outer'],
+            'gastrocnemius-outer','soleus-inner','soleus-outer'],
   tibialis:['tibialis'],
   neck:    ['neck']
 };

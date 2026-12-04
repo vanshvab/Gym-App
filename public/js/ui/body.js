@@ -16,19 +16,11 @@
 */
 
 /* Which figure. The profile's own answer, and male when it has not been
-   answered — a map has to draw somebody.
-
-   The female figure is used only once its muscle layers are there. Figma's
-   read limit ran out part way through the extraction, so data/body-female.js
-   currently holds the silhouette and nothing else; a female silhouette with
-   male muscles inside it would be worse than a male figure, because the
-   shapes would not sit where the outline says they should. Drop the female
-   groups in and this falls through to them with nothing else to change. */
+   answered — a map has to draw somebody. Both figures are complete, so the
+   answer is the only thing that decides. */
 function bodyData(sex){
   const s=sex||(typeof SEX==='function'?SEX():'');
-  const f=(typeof BODY_FEMALE!=='undefined')?BODY_FEMALE:null;
-  const whole=f&&f.f&&f.b&&Object.keys(f.f).length&&Object.keys(f.b).length;
-  return (s==='f'&&whole)?f:BODY_MALE;
+  return s==='f'?BODY_FEMALE:BODY_MALE;
 }
 
 /* The frame holds both figures side by side; the front one is the left half.

@@ -45,16 +45,9 @@ function t(name,fn){try{fn();pass++;console.log('PASS '+name)}
 function eq(a,b,m){if(a!==b)throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
 function ok(c,m){if(!c)throw new Error(m||'expected true')}
 
-/* The female muscle layers are not extracted yet (Figma's read limit ran
-   out part way through), so the figure checks run over whatever is complete,
-   and the gap is asserted rather than skipped: the test below fails the day
-   the data lands, which is the reminder to take this paragraph out. */
-const WHOLE={};
-['male','female'].forEach(function(k){
-  const f=k==='male'?api.BODY_MALE:api.BODY_FEMALE;
-  if(f&&f.f&&f.b&&Object.keys(f.f).length&&Object.keys(f.b).length)WHOLE[k]=f;
-});
-const FIGS=WHOLE;
+/* Both figures carry their muscle layers, so every check below runs over
+   both of them. */
+const FIGS={male:api.BODY_MALE,female:api.BODY_FEMALE};
 
 /* ---------- the mapping ---------- */
 Object.keys(FIGS).forEach(function(sex){
@@ -77,16 +70,10 @@ t('every layer name in the dictionary is drawn somewhere',function(){
       Object.keys(FIGS[sex][p]).forEach(function(id){drawn[api.bodyBase(id)]=1});
     });
   });
-  /* Names that only the female frame uses, which is not extracted yet. They
-     were read off the layer list in Figma before the limit stopped the
-     extraction, so they are real names and the dictionary is right to carry
-     them; this list goes when the data does. */
-  const PENDING=['lats','triceps-lateral','triceps-long','elbow','abs-lower',
-                 'semitendinosus-lower','hamstrings-lower','gastrocnemius','soleus'];
   const dead=[];
   Object.keys(api.BODY_LAYERS).forEach(function(g){
     api.BODY_LAYERS[g].forEach(function(b){
-      if(!drawn[b]&&PENDING.indexOf(b)<0)dead.push(g+' -> '+b);
+      if(!drawn[b])dead.push(g+' -> '+b);
     });
   });
   ok(dead.length===0,'dictionary entries nothing is named after: '+dead.join(', '));
@@ -148,12 +135,13 @@ Object.keys(FIGS).forEach(function(sex){
   });
 });
 
-t('the female figure is a silhouette until its muscles are extracted',function(){
-  const f=api.BODY_FEMALE;
-  ok(Object.keys(f.s).length>0,'the female silhouette is missing too');
-  ok(!(f.f&&Object.keys(f.f).length),
-     'the female muscles are in — map them, drop the fallback in ui/body.js '+
-     'and delete this test');
+t('both figures carry a silhouette and their muscle layers',function(){
+  Object.keys(FIGS).forEach(function(sex){
+    const f=FIGS[sex];
+    ok(Object.keys(f.s).length>0,sex+': no silhouette');
+    ok(Object.keys(f.f).length>0,sex+': no front muscles');
+    ok(Object.keys(f.b).length>0,sex+': no back muscles');
+  });
 });
 
 /* ---------- the bands ---------- */

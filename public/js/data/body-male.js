@@ -1,8 +1,9 @@
 /* OVERHUMAN — the male body map, from the designer's Figma file.
    Page "Muscle Map", frame Male (2432x1792). One entry per vector layer:
-   "x,y,path" — the layer's offset inside the frame, then its outline in its
-   own coordinates. Coordinates are rounded to whole units, which at this
-   scale is under a twentieth of a percent and cannot be seen.
+   "x,y,w,h,path" — the layer's offset inside the frame, its outline's own
+   box, then that outline in its own coordinates. Coordinates are rounded to
+   whole units, which at this scale is under a twentieth of a percent and
+   cannot be seen.
    No DOM here: domain/ and data/ stay portable. Rendering lives in ui/. */
 const BODY_MALE={w:2432,h:1792,
 s:{
