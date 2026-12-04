@@ -60,12 +60,15 @@ async function currentUser(req, env) {
 /* ---------- letters ----------
    One layout for every letter the app sends: the wordmark, a heading, the
    body, an optional block (the code), an optional button, a quiet footnote.
-   Dark like the app, system fonts, tables only — what every mail client
-   renders the same. Each letter is written in the reader's language. */
+   Light, because mail apps repaint letters on their own: Gmail turned the dark
+   version light and left the white wordmark invisible on white. A light
+   letter is what every client either shows as is or darkens consistently, and
+   the wordmark is a badge with its own dark tile, readable on either. System
+   fonts, tables only. Each letter is written in the reader's language. */
 const MAIL = {
   uk: { h: 'Запит на вхід', lead: 'Твій код доступу. Введи його у застосунку:',
     or: 'Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком. Застосунок додано на головний екран? Тоді введи код у ньому: кнопка відкриє браузер, а не застосунок.',
-    btn: 'Увійти без коду', foot: 'Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.',
+    btn: 'Увійти без коду', foot: 'Код дійсний 10 хвилин. Вхід запитано не тобою? Просто видали цей лист — нічого не станеться.',
     subj: c => `${c} — код входу в OVERHUMAN` },
   en: { h: 'Sign-in request', lead: 'Your access code. Enter it in the app:',
     or: 'Or, if you are reading this on the same device, sign in with one tap. Added the app to your Home Screen? Then enter the code there: the button opens the browser, not the app.',
@@ -74,19 +77,21 @@ const MAIL = {
 };
 function letter({ lang, heading, lead, block, more, button, foot }) {
   const t = MAIL[lang] || MAIL.uk;
-  return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
+  return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
+<body style="margin:0;background:#F2F3F5;padding:32px 12px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:440px" cellpadding="0" cellspacing="0">
-<tr><td><img src="https://overhuman.app/img/mail-mark.png" width="235" height="40" alt="OVERHUMAN" style="display:block;border:0;color:#F2F6FB;font-size:17px;font-weight:800;letter-spacing:.06em"></td></tr>
-<tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">${esc(heading)}</td></tr>
-${lead ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">${esc(lead)}</td></tr>` : ''}
-${block ? `<tr><td style="padding-top:18px"><div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
-padding:18px 28px;color:#F2F6FB;font-size:38px;font-weight:800;letter-spacing:.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(block)}</div></td></tr>` : ''}
-${more ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:26px">${esc(more)}</td></tr>` : ''}
-${button ? `<tr><td style="padding-top:14px"><a href="${button.href}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
-padding:14px 26px;border-radius:12px;font-weight:600;font-size:15px">${esc(button.label)}</a></td></tr>` : ''}
-${foot ? `<tr><td style="color:#515C6B;font-size:12px;line-height:1.6;padding-top:24px">${esc(foot)}</td></tr>` : ''}
-</table></td></tr></table></body></html>`;
+<table role="presentation" width="100%" style="max-width:460px;background:#FFFFFF;border-radius:18px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px 26px 30px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+<tr><td><img src="https://overhuman.app/img/mail-badge.png" width="200" height="48" alt="OVERHUMAN" style="display:block;border:0;border-radius:12px;color:#0B0D12;font-size:17px;font-weight:800;letter-spacing:.06em"></td></tr>
+<tr><td style="color:#0B0D12;font-size:19px;font-weight:700;padding-top:26px">${esc(heading)}</td></tr>
+${lead ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:8px">${esc(lead)}</td></tr>` : ''}
+${block ? `<tr><td style="padding-top:16px"><div style="display:inline-block;background:#F2F3F5;border:1px solid #E1E4E9;border-radius:12px;
+padding:16px 26px;color:#0B0D12;font-size:36px;font-weight:800;letter-spacing:.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(block)}</div></td></tr>` : ''}
+${more ? `<tr><td style="color:#4A5260;font-size:15px;line-height:1.55;padding-top:24px">${esc(more)}</td></tr>` : ''}
+${button ? `<tr><td style="padding-top:14px"><a href="${button.href}" style="display:inline-block;background:#0B0D12;color:#FFFFFF;text-decoration:none;
+padding:14px 24px;border-radius:12px;font-weight:600;font-size:15px">${esc(button.label)}</a></td></tr>` : ''}
+${foot ? `<tr><td style="color:#7A828F;font-size:13px;line-height:1.55;padding-top:24px">${esc(foot)}</td></tr>` : ''}
+</table></td></tr></table></td></tr></table></body></html>`;
 }
 
 async function sendLoginEmail(env, email, code, token, origin, lang) {
