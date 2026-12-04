@@ -1,0 +1,46 @@
+/* OVERHUMAN — foods from outside sources
+   What a reply from Open Food Facts or USDA FoodData Central becomes: one
+   food in the shape the rest of the app reads (name, per 100 g, units, the
+   nutrients, where it came from). Only mapping — fetching is the search
+   screen's business, so this can be checked on recorded replies
+   (test/food-trust.test.js, test/fixtures/real/off-products.json).
+   Layer rule: files under domain/ and core/ never touch the DOM.
+*/
+
+/* Fields asked of Open Food Facts for every product. */
+const OFF_FIELDS='code,product_name,product_name_nb,product_name_en,brands,nutriments,quantity,product_quantity,serving_quantity,serving_size,countries_tags,categories_tags';
+function offFood(p){
+  const n=p.nutriments||{};
+  const kcal=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);
+  const name=String(p.product_name_nb||p.product_name||p.product_name_en||'').trim();
+  /* The search service returns brands as tags: "xx:grante", where the two
+     letters are a language and "xx" means none. The tag is not a name. */
+  let brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
+  brand=brand.replace(/^[a-z]{2}:/,'').replace(/-/g,' ').trim();
+  if(brand&&brand===brand.toLowerCase())brand=brand.replace(/(^|\s)\S/g,c=>c.toUpperCase());
+  if(!name||!(kcal>0))return null;
+  /* The brand goes in front once: many products already start with it. */
+  const full=brand&&name.toLowerCase().indexOf(brand.toLowerCase())!==0?brand+' · '+name:name;
+  /* A packet's own units: the portion its label is written for, and the
+     whole packet. A packet measured in ml can be logged in ml (taken as 1 g
+     per ml — close for milk, juice and drinks, which is what is sold that way). */
+  const units=[];
+  if(+p.serving_quantity>0)units.push({n:'порція'+(p.serving_size?' ('+String(p.serving_size).slice(0,20)+')':''),g:+p.serving_quantity});
+  if(+p.product_quantity>0)units.push({n:'упаковка ('+Math.round(+p.product_quantity)+(/ml|l\b/i.test(p.quantity||'')?' мл':' г')+')',g:+p.product_quantity});
+  if(/\d\s*(ml|cl|dl|l)\b/i.test(p.quantity||''))units.push({n:'мл',g:1});
+  /* What the packet says it is decides whether it opens in millilitres
+     (isLiquidFood): its categories, then its size. */
+  const liq=liquidFromCategories(p.categories_tags);
+  const food={name:full,brand:brand||null,code:p.code||null,src:'off',units:units,nut:nutFromOFF(n),
+    per:{kcal:Math.round(kcal),p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0)}};
+  if(p.quantity)food.pack=String(p.quantity).slice(0,30);
+  if(liq!==null)food.liquid=liq;
+  return food;
+}
+/* A USDA answer row → a food. */
+function usdaFood(f){
+  const m=nutFromFDC((f.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v})));
+  if(!(m.per.kcal>0))return null;
+  return{name:f.name,en:f.name,fdc:f.fdc,src:'usda',nut:m.nut,units:f.units||[],
+    per:{kcal:Math.round(m.per.kcal),p:+(m.per.p||0),c:+(m.per.c||0),f:+(m.per.f||0)}};
+}

@@ -1,0 +1,261 @@
+{
+ "7622202249785": {
+  "brands": "Mondelez",
+  "code": "7622202249785",
+  "countries_tags": [
+   "en:norway"
+  ],
+  "nutriments": {
+   "carbohydrates_100g": 55,
+   "energy-kcal_100g": 552,
+   "energy-kcal_unit": "kcal",
+   "energy-kj_100g": 2302.8,
+   "energy-kj_modifier": "~",
+   "energy-kj_unit": "kJ",
+   "energy_100g": 2302.8,
+   "energy_modifier": "~",
+   "energy_unit": "kJ",
+   "fat_100g": 33,
+   "fiber_100g": 2.2,
+   "proteins_100g": 7.6,
+   "salt_100g": 0.1875,
+   "salt_modifier": "~",
+   "saturated-fat_100g": 19,
+   "sodium_100g": 0.075,
+   "sugars_100g": 54
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Freia Melkesjokolade",
+  "product_name_en": "Freia Melkesjokolade"
+ },
+ "5712873998203": {
+  "brands": "Salling",
+  "categories_tags": [
+   "en:cocoa-and-its-products",
+   "en:cocoa-and-chocolate-powders",
+   "en:cocoa-powders"
+  ],
+  "code": "5712873998203",
+  "countries_tags": [
+   "en:denmark"
+  ],
+  "nutriments": {
+   "carbohydrates_100g": 9,
+   "carbohydrates_serving": 0.27,
+   "energy-kcal_100g": 365,
+   "energy-kcal_serving": 10.9,
+   "energy-kcal_unit": "kcal",
+   "energy-kj_100g": 1510,
+   "energy-kj_serving": 45.3,
+   "energy-kj_unit": "kJ",
+   "energy_100g": 1510,
+   "energy_serving": 45.3,
+   "energy_unit": "kJ",
+   "fat_100g": 21,
+   "fat_serving": 0.63,
+   "nova-group_100g": 1,
+   "nova-group_serving": 1,
+   "proteins_100g": 20,
+   "proteins_serving": 0.6,
+   "salt_100g": 0.04,
+   "salt_serving": 0.0012,
+   "saturated-fat_100g": 13,
+   "saturated-fat_serving": 0.39,
+   "sodium_100g": 0.016,
+   "sodium_serving": 0.00048,
+   "sugars_100g": 0.5,
+   "sugars_serving": 0.015
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Kakaopulver",
+  "product_name_en": "Kakaopulver",
+  "product_quantity": 250,
+  "product_quantity_unit": "g",
+  "quantity": "250 g",
+  "serving_quantity": 3,
+  "serving_size": "3.0g"
+ },
+ "7038010042881": {
+  "brands": "TINE SA",
+  "categories_tags": [
+   "en:dairies",
+   "en:milks-liquid-and-powder",
+   "en:milks"
+  ],
+  "code": "7038010042881",
+  "countries_tags": [
+   "en:norway"
+  ],
+  "nutriments": {
+   "added-sugars_100g": 0,
+   "added-sugars_modifier": "~",
+   "calcium_100g": 0.13,
+   "carbohydrates_100g": 4.5,
+   "energy-kcal_100g": 43,
+   "energy-kcal_unit": "kcal",
+   "energy-kj_100g": 180.4,
+   "energy-kj_modifier": "~",
+   "energy-kj_unit": "kJ",
+   "energy_100g": 180.4,
+   "energy_modifier": "~",
+   "energy_unit": "kJ",
+   "fat_100g": 1.2,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 0,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 0,
+   "phosphorus_100g": 0.115,
+   "potassium_100g": 0.171,
+   "proteins_100g": 3.5,
+   "salt_100g": 0.0975,
+   "salt_modifier": "~",
+   "saturated-fat_100g": 0.7,
+   "sodium_100g": 0.039,
+   "sugars_100g": 4.5,
+   "vitamin-b12_100g": 5e-07,
+   "vitamin-b2_100g": 0.00015
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Tine Langtidsholdbar Lettmelk 1l",
+  "product_name_en": "Tine Langtidsholdbar Lettmelk 1l",
+  "product_name_nb": "Lettmelk",
+  "quantity": ""
+ },
+ "4260686521343": {
+  "brands": "Oatsome",
+  "categories_tags": [
+   "en:meals"
+  ],
+  "code": "4260686521343",
+  "countries_tags": [
+   "en:germany"
+  ],
+  "nutriments": {
+   "added-sugars_100g": 0,
+   "added-sugars_modifier": "~",
+   "added-sugars_serving": 0,
+   "alcohol_100g": 0,
+   "alcohol_serving": 0,
+   "carbohydrates_100g": 51.9,
+   "carbohydrates_serving": 72.7,
+   "energy-kcal_100g": 470,
+   "energy-kcal_serving": 658,
+   "energy-kcal_unit": "kcal",
+   "energy-kj_100g": 1963,
+   "energy-kj_serving": 2750,
+   "energy-kj_unit": "kJ",
+   "energy_100g": 1963,
+   "energy_serving": 2750,
+   "energy_unit": "kJ",
+   "fat_100g": 23.1,
+   "fat_serving": 32.3,
+   "fiber_100g": 11,
+   "fiber_serving": 15.4,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 42,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 68,
+   "nova-group_100g": 4,
+   "nova-group_serving": 4,
+   "proteins_100g": 8.1,
+   "proteins_serving": 11.3,
+   "salt_100g": 0.49,
+   "salt_serving": 0.686,
+   "saturated-fat_100g": 2.6,
+   "saturated-fat_serving": 3.64,
+   "sodium_100g": 0.196,
+   "sodium_serving": 0.274,
+   "sugars_100g": 5.5,
+   "sugars_serving": 7.7
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Smoothie Bowl &quot;Holla die Nussfee&quot;",
+  "product_name_en": "Smoothie Bowl &quot;Holla die Nussfee&quot;",
+  "product_quantity": 400,
+  "product_quantity_unit": "g",
+  "quantity": "400g",
+  "serving_quantity": 140,
+  "serving_size": "140g"
+ },
+ "7039010019811": {
+  "brands": "Orkla foods norge",
+  "categories_tags": [
+   "en:frozen-foods",
+   "en:meals",
+   "en:pizzas-pies-and-quiches",
+   "en:pizzas",
+   "en:frozen-pizzas-and-pies",
+   "en:frozen-pizzas"
+  ],
+  "code": "7039010019811",
+  "countries_tags": [
+   "en:norway"
+  ],
+  "nutriments": {
+   "carbohydrates_100g": 24,
+   "carbohydrates_serving": 125,
+   "energy-kcal_100g": 218,
+   "energy-kcal_serving": 1130,
+   "energy-kcal_unit": "kcal",
+   "energy_100g": 912,
+   "energy_serving": 4740,
+   "energy_unit": "kJ",
+   "fat_100g": 8.4,
+   "fat_serving": 43.7,
+   "nova-group_100g": 4,
+   "nova-group_serving": 4,
+   "proteins_100g": 10,
+   "proteins_serving": 52,
+   "salt_100g": 0.8075,
+   "salt_serving": 4.2,
+   "saturated-fat_100g": 4.1,
+   "saturated-fat_serving": 21.3,
+   "sodium_100g": 0.323,
+   "sodium_serving": 1.68,
+   "sugars_100g": 1.6,
+   "sugars_serving": 8.32
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Grandiosa Pizza Kjøttdeig&Løk 520g Stabburet",
+  "product_name_en": "Grandiosa Pizza Kjøttdeig&Løk 520g Stabburet",
+  "product_quantity": 520,
+  "product_quantity_unit": "g",
+  "quantity": "520 g",
+  "serving_quantity": 520,
+  "serving_size": "520 g"
+ },
+ "7038010001833": {
+  "brands": "Tine sa",
+  "categories_tags": [
+   "en:dairies",
+   "en:milks-liquid-and-powder",
+   "en:milks",
+   "en:semi-skimmed-milks",
+   "en:low-lactose-milk"
+  ],
+  "code": "7038010001833",
+  "countries_tags": [
+   "en:norway"
+  ],
+  "ecoscore_tags": [
+   "d"
+  ],
+  "nutriments": {
+   "nova-group_100g": 1,
+   "nova-group_serving": 1
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Laktoseredusert lettmelk 1,0% fett",
+  "product_name_en": "Lettmelk 1,0% Laktoseredusert 1l Tine",
+  "product_name_nb": "Laktoseredusert lettmelk 1,0% fett",
+  "quantity": "ml"
+ }
+}

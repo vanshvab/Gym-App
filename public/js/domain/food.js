@@ -37,23 +37,78 @@ function addFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
    brings — an egg, a portion, a packet, a ml — each with its weight. */
 /* A drink is measured in millilitres, the way the carton says it: milk,
-   kefir, juice, a shake, coffee. Known from a millilitre unit the food
-   carries, a pack size given in ml or l, or what it is called. */
+   kefir, juice, a shake, coffee. What the food's own data says decides, in
+   this order: its category (`liquid`, set from Open Food Facts), a millilitre
+   unit it carries, the size its packet is sold in ("1 l" is a drink, "200 g"
+   is not). Only a food that says none of this — the base list, an own food —
+   is judged by its name.
+
+   The name alone was wrong on real packets: "Freia Melkesjokolade",
+   "Kakaopulver", "Melkepulver", "Сухе молоко" and "Smoothie bowl" opened in
+   millilitres because they contain a drink's word. So a name is a drink only
+   when its LAST drink word comes after its last solid word — "Sjokolademelk"
+   and "Шоколадне молоко" are milk, "Melkesjokolade" and "Milk chocolate" are
+   chocolate — and never when it says the thing is dried or a powder. */
 /* First group: inside a word — Norwegian and Ukrainian build drinks into
    compounds ("lettmelk", "appelsinjuice", "молоко"). Second: whole words only,
    short ones that hide inside food names (tea in steak, water in watermelon). */
-const FOOD_LIQUID_RE=/(melk|mjølk|juice|drikk|saft|smoothie|kefir|kakao|lemonade|молок|кефір|ряжанк|айран|смузі|напій|напої|какао|лимонад|капучино|cappuccino)|(?<!\p{L})(milk|drink|cola|soda|water|coffee|kaffe|tea|beer|øl|wine|vin|latte|shake|сік|кава|чай|вода|пиво|вино|лате|шейк|кола)(?!\p{L})/iu;
+const FOOD_LIQUID_RE=/(melk|mjølk|juice|drikk|saft|smoothie|kefir|kakao|lemonade|молок|кефір|ряжанк|айран|смузі|напій|напої|какао|лимонад|капучино|cappuccino)|(?<!\p{L})(milk|drink|cola|soda|water|coffee|kaffe|tea|te|beer|øl|wine|vin|latte|shake|сік|кава|чай|вода|пиво|вино|лате|шейк|кола)(?!\p{L})/giu;
+/* What a drink's word can be the first half of: chocolate, a powder, a bowl,
+   a bar, ice cream, a pudding. Inside a word, so compounds count. */
+const FOOD_SOLID_RE=/(sjokolade|chocolate|шоколад|pulver|powder|порошок|bowl|боул|батончик|pudding|пудинг|морозиво|iskrem)|(?<!\p{L})(bar|is|ice\s+cream)(?!\p{L})/giu;
+/* Says the thing is dried, wherever it stands: "Сухе молоко", "tørrmelk",
+   "dried milk", "milk powder" (the powder is caught above). */
+const FOOD_DRY_RE=/tørr|(?<!\p{L})(сух\p{L}*|dried|dry|dehydrated)(?!\p{L})/iu;
+function lastMatchEnd(re,s){
+  let end=-1; re.lastIndex=0;
+  for(const m of s.matchAll(re))end=m.index+m[0].length;
+  return end;
+}
+/* Only the head of a name says what the thing is. After the first comma comes
+   how it is made ("Tuna, canned in water", "Greek yogurt, whole milk"), and
+   after a preposition what it is made with ("Grøt med melk", "Oats with
+   water", "Кава з молоком" — still coffee). */
+const FOOD_WITH_RE=/(?<!\p{L})(with|in|med|i|på|на|у|в|з|із|зі)(?!\p{L})[\s\S]*$/iu;
+function nameHead(s){return String(s||'').split(/,\s*(?=\p{L})/u)[0].replace(FOOD_WITH_RE,'')}
+function liquidByName(s){
+  if(FOOD_DRY_RE.test(s))return false;
+  s=nameHead(s);
+  const wet=lastMatchEnd(FOOD_LIQUID_RE,s);
+  return wet>=0&&wet>lastMatchEnd(FOOD_SOLID_RE,s);
+}
+/* Open Food Facts' categories → true (a drink), false (sold dry or solid)
+   or null (they do not say). A dried milk is filed under milks and a cocoa
+   powder under beverages, so the dry tags are read first. */
+function liquidFromCategories(tags){
+  const t=(Array.isArray(tags)?tags:[]).map(function(x){return String(x).toLowerCase()});
+  if(!t.length)return null;
+  /* Whole tags only: Open Food Facts files plain milk under
+     "en:milks-liquid-and-powder", which is not a powder. */
+  if(t.some(function(x){return /^en:(dried-[\w-]+|dehydrated-[\w-]+|[\w-]*powders?|instant-beverages|beverage-preparations|[\w-]*chocolates|chocolate-bars|[\w-]*bars|ice-creams[\w-]*|desserts)$/.test(x)&&x!=='en:milks-liquid-and-powder'}))return false;
+  if(t.some(function(x){return /^en:(beverages|milks|dairy-drinks|plant-based-milks|waters|juices|fruit-juices|sodas|coffees|teas|alcoholic-beverages|kefirs|drinkable-yogurts|fermented-milk-drinks)$/.test(x)}))return true;
+  return null;
+}
+/* "1 l", "33 cl", "12 fl oz" → true; "200 g", "1 kg", "5.8 oz" → false;
+   anything else ("ml" with no number, as real Tine packets carry) → null. */
+function liquidFromPack(s){
+  s=String(s==null?'':s);
+  if(/\d\s*(ml|cl|dl|l|liter|litre|fl\.?\s*oz)(?!\p{L})/iu.test(s))return true;
+  if(/\d\s*(g|kg|gr|gram|oz|lb)(?!\p{L})/iu.test(s))return false;
+  return null;
+}
 function isLiquidFood(x){
   if(!x)return false;
+  if(typeof x.liquid==='boolean')return x.liquid;
   if(((x.units)||[]).some(function(u){return u&&u.n==='мл'}))return true;
-  if(/\d\s*(ml|cl|dl|l)\b/i.test(String(x.q||x.quantity||'')))return true;
-  return FOOD_LIQUID_RE.test(String(x.name||'')+' '+String(x.en||''));
+  const pack=liquidFromPack(x.pack);
+  if(pack!==null)return pack;
+  return liquidByName(x.name)||liquidByName(x.en);
 }
 function foodUnits(x){
   /* A drink starts in millilitres (its own density when it brings one,
