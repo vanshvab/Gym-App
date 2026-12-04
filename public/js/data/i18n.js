@@ -2630,7 +2630,14 @@ Object.assign(DICT,{
   "Оцінка Garmin від 0 до 100: наскільки тіло в напрузі протягом дня. Рахується з пульсу та HRV, тому реагує не лише на нерви, а й на кофеїн, алкоголь, хворобу і тренування. До 25 — спокій, 26–50 — низький рівень, вище 50 — середній і високий. Тут показано середнє за день.": "Garmin's score from 0 to 100: how tense the body is through the day. It is worked out from heart rate and HRV, so it responds not only to nerves but also to caffeine, alcohol, illness and training. Up to 25 is rest, 26–50 is low, above 50 is medium and high. Shown here is the day's average.",
   "Скільки кроків зроблено за день. 8–10 тисяч — добра ціль: стільки руху помітно допомагає серцю, сну й витраті калорій. Менше 5 тисяч — малорухливий день.": "How many steps were taken in the day. 8–10 thousand is a good target: that much movement noticeably helps the heart, sleep and calories spent. Under 5 thousand is a sedentary day.",
   "Уся історія": "Full history",
+<<<<<<< Updated upstream
   "орієнтир, поки не зважишся": "a rough figure until you weigh in",
+=======
+  "Змінити межі": "Change landmarks",
+  "Прямих сетів на тиждень": "Direct sets per week",
+  "Стандартні": "Defaults",
+  "Цього тижня сетів ще немає. Торкнись мʼяза або стовпчика, щоб побачити його межі.": "No sets this week yet. Tap a muscle or a bar to see its landmarks.",
+>>>>>>> Stashed changes
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

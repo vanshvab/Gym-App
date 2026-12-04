@@ -10,6 +10,7 @@
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
 let VSEL=null;      // the muscle opened under the chart
+let VUSER=false;    // true once the lifter picked it, not the app
 let VWK=0;          // weeks back from this one, on the progress screen
 let VCH=null;       // the data the chart on screen was drawn from
 
@@ -30,11 +31,16 @@ function volChart(data,ind,keys,opts){
   opts=opts||{};
   keys=keys.filter(k=>MUS[k]&&lm(k));
   VCH={data,ind,keys};
-  if(!VSEL||keys.indexOf(VSEL)<0){
+  if(!VUSER||keys.indexOf(VSEL)<0){
     /* Open on the muscle that most needs a look: over MRV first, then the
-       furthest under MEV, then simply the first. */
-    const by=s=>keys.filter(k=>volStatus(k,data[k]||0)===s);
-    VSEL=by('above')[0]||by('below').sort((a,b)=>(data[a]||0)/lm(a).mev-(data[b]||0)/lm(b).mev)[0]||keys[0];
+       furthest under MEV — an untouched muscle counts as furthest. A week with
+       nothing in it has nothing to point at: no muscle is opened, so none
+       looks singled out (it used to fall back to the first key, chest, for
+       everybody). */
+    VUSER=false;
+    const st=k=>volStatus(k,data[k]||0), any=keys.some(k=>(data[k]||0)+(ind[k]||0)>0);
+    const under=keys.filter(k=>st(k)==='below'||st(k)==='none').sort((a,b)=>(data[a]||0)/lm(a).mev-(data[b]||0)/lm(b).mev);
+    VSEL=any?(keys.filter(k=>st(k)==='above')[0]||under[0]||null):null;
   }
   const top=Math.max.apply(null,keys.map(k=>Math.max(lm(k).mrv,(data[k]||0)+(ind[k]||0)))) ;
   const step=top>30?10:5, M=Math.ceil(top*1.08/step)*step, H=v=>(v/M*100).toFixed(2)+'%';
@@ -62,7 +68,8 @@ function volChart(data,ind,keys,opts){
   return h;
 }
 function vcDetail(k){
-  if(!VCH||!k)return'';
+  if(!VCH)return'';
+  if(!k)return'<p class="vcadv" style="margin:12px 0 0">'+esc(tr('Цього тижня сетів ще немає. Торкнись мʼяза або стовпчика, щоб побачити його межі.'))+'</p>';
   const L=lm(k),n=Math.round((VCH.data[k]||0)*10)/10,i=Math.round((VCH.ind[k]||0)*10)/10,st=volStatus(k,n),col=VC_COL[st];
   const M=Math.max(L.mrv*1.15,n*1.05),P=v=>Math.min(100,v/M*100).toFixed(2)+'%';
   return'<div class="vcdh"><div class="grow"><b>'+esc(mn(k))+'</b>'+
@@ -72,16 +79,45 @@ function vcDetail(k){
       '<span class="vcsm" style="left:'+P(L.mrv)+'"></span>'+
       '<span class="vcsf" style="width:'+P(n)+';background:'+col+'"></span>'+
       '<span class="vcsp" style="left:'+P(n)+';border-color:'+col+'"></span></div>'+
-    '<div class="vcticks"><span style="left:'+P(L.mev)+'"><b class="num">'+L.mev+'</b>'+abbr('MEV')+'</span>'+
-      '<span style="left:'+P(L.mav)+'"><b class="num">'+L.mav+'</b>'+abbr('MAV')+'</span>'+
-      '<span style="left:'+P(L.mrv)+'" class="r"><b class="num">'+L.mrv+'</b>'+abbr('MRV')+'</span></div>'+
-    '<p class="vcadv">'+esc(vcAdvice(k,n))+'</p>';
+    /* Two landmarks closer than a label is wide would print over each other:
+       then the left one hangs off its tick to the left, the right one to the right. */
+    (()=>{const g=v=>v/M*100,near=(a,b)=>g(b)-g(a)<20,
+      a1=near(L.mev,L.mav),a2=near(L.mav,L.mrv),
+      t=(v,lab,c)=>'<span style="left:'+P(v)+'"'+(c?' class="'+c+'"':'')+'><b class="num">'+v+'</b>'+abbr(lab)+'</span>';
+      return'<div class="vcticks">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',a2?'tl':(a1?'tr':''))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
+    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n))+'</p>'+
+      '<button class="iconbtn plain" aria-label="'+esc(tr('Змінити межі'))+'" onclick="vcLmSheet(\''+k+'\')">'+icon('sliders',18)+'</button></div>';
 }
+/* MEV / MAV / MRV for one muscle on three wheels. The three must rise, so
+   moving one pushes its neighbours; Save shows only when they differ from
+   what is in force now. */
+const VCLM_N=Array.from({length:61},(_,i)=>i);
+function vcLmSheet(k){
+  const L=lm(k); if(!L)return;
+  window.__vl={k,v:{mev:L.mev,mav:L.mav,mrv:L.mrv},o:{mev:L.mev,mav:L.mav,mrv:L.mrv}};
+  const T=MUS[k], col=(x,lab)=>'<div class="lmcol"><div class="lmlab">'+abbr(lab)+'</div>'+wheelHtml('vl_'+x,VCLM_N,L[x])+'</div>';
+  sheet('<h3>'+esc(tr(mn(k)))+'</h3>'+
+    '<p class="muted sm" style="margin:-4px 0 8px">'+esc(tr('Прямих сетів на тиждень'))+'</p>'+
+    '<div class="lmw"><div class="whband"></div>'+col('mev','MEV')+col('mav','MAV')+col('mrv','MRV')+'</div>'+
+    '<button class="btn block primary" id="vl_save" hidden onclick="vcLmSave()">'+esc(tr('Зберегти'))+'</button>'+
+    (L.set?'<button class="btn block" style="margin-top:10px" onclick="vcLmReset()">'+esc(tr('Стандартні'))+' · '+T.mev+' · '+T.mav+' · '+T.mrv+'</button>':''));
+  ['mev','mav','mrv'].forEach(x=>wheelBind('vl_'+x,i=>vcLmSet(x,i)));
+}
+function vcLmSet(x,i){
+  const p=window.__vl,v=p.v; v[x]=i;
+  if(x==='mev'){if(v.mav<=v.mev){v.mav=v.mev+1;wheelSet('vl_mav',v.mav)}if(v.mrv<=v.mav){v.mrv=v.mav+1;wheelSet('vl_mrv',v.mrv)}}
+  if(x==='mav'){if(v.mav<1){v.mav=1;wheelSet('vl_mav',1)}if(v.mev>=v.mav){v.mev=v.mav-1;wheelSet('vl_mev',v.mev)}if(v.mrv<=v.mav){v.mrv=v.mav+1;wheelSet('vl_mrv',v.mrv)}}
+  if(x==='mrv'){if(v.mrv<2){v.mrv=2;wheelSet('vl_mrv',2)}if(v.mav>=v.mrv){v.mav=v.mrv-1;wheelSet('vl_mav',v.mav)}if(v.mev>=v.mav){v.mev=v.mav-1;wheelSet('vl_mev',v.mev)}}
+  const b=$('#vl_save'); if(b)b.hidden=v.mev===p.o.mev&&v.mav===p.o.mav&&v.mrv===p.o.mrv;
+}
+function vcLmSave(){const p=window.__vl;if(lmSave(p.k,p.v)){closeSheet();render()}}
+function vcLmReset(){lmReset(window.__vl.k);closeSheet();render()}
 function vcPick(k){
-  VSEL=k;
+  VSEL=k; VUSER=true;
   document.querySelectorAll('.vccol').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   const d=$('#vcdetail'); if(d)d.innerHTML=vcDetail(k);
   const b=$('.vcbody'); if(b&&typeof progBody==='function')b.innerHTML=tr(progBody());
+  vcReveal();
 }
 /* Bring the open column into view once the strip is on screen. */
 function vcReveal(){

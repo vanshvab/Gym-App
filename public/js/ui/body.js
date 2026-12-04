@@ -85,15 +85,16 @@ function bodyFig(fig,side,w){
        a third of the way up would come out DARKER than an untrained one,
        which says the opposite of what it means. Over the base it only ever
        goes from grey towards the highlight. */
-    take(id,fig[side][id],mus,'');
-    if(best)take(id,fig[side][id],lit,
+    const pg=BODYPICK?bodyGroups(id).filter(g=>MUS[g]):[], tag=pg.length?' data-g="'+(pg.indexOf(SELG)>=0?SELG:pg[0])+'"':'';
+    take(id,fig[side][id],mus,tag);
+    if(best)take(id,fig[side][id],lit,tag+
       (best.c?' fill="'+best.c+'"':'')+
       ' fill-opacity="'+best.o+'"'+
       /* Past MRV is not more of the same colour. It is the one band that
          means stop, so it is outlined in the colour the rest of the app
          uses to say exactly that. */
       (best.over?' stroke="var(--bad)" stroke-width="9" stroke-linejoin="round"':(isSel?' stroke="var(--fg)" stroke-width="10" stroke-linejoin="round"':'')));
-    else if(isSel)take(id,fig[side][id],lit,' fill="none" stroke="var(--fg)" stroke-width="10" stroke-linejoin="round" stroke-dasharray="18 14"');
+    else if(isSel)take(id,fig[side][id],lit,tag+' fill="none" stroke="var(--fg)" stroke-width="10" stroke-linejoin="round" stroke-dasharray="18 14"');
   });
   /* The shared box, centred on this side's own content. */
   const sc=bodyScale(fig);
@@ -122,7 +123,7 @@ function bodyState(v){
   return n>0?{k:'ex',o:(0.34+0.66*n).toFixed(2)}:null;
 }
 
-let BODYN=0, SELG=null;
+let BODYN=0, SELG=null, BODYPICK=null;
 /* Both figures, and under them a switch for the screens too narrow to hold
    the two at a readable size. The switch is CSS, not script: the container
    query decides, so it is right on the first frame and stays right if the
@@ -150,10 +151,12 @@ function bodyMap(weights,o){
   const side=o.side||bodyBestSide(fig,w);
   /* One group can be singled out — the muscle opened under the volume chart —
      and is outlined wherever it is drawn. */
-  SELG=o.sel||null;
+  SELG=o.sel||null; BODYPICK=o.pick||null;
   const f0=bodyFig(fig,'f',w), b0=bodyFig(fig,'b',w);
-  SELG=null;
-  return'<div class="bm'+(o.cls?' '+o.cls:'')+'" id="'+id+'" data-side="'+side+'">'+
+  SELG=null; BODYPICK=null;
+  /* With a pick handler every muscle is a button: a tap opens that group. */
+  return'<div class="bm'+(o.cls?' '+o.cls:'')+(o.pick?' pick':'')+'" id="'+id+'" data-side="'+side+'"'+
+    (o.pick?' onclick="bodyTap(event,\''+o.pick+'\')"':'')+'>'+
     '<div class="bmrow">'+
       '<div class="bmfig" data-s="f">'+f0+'</div>'+
       '<div class="bmfig" data-s="b">'+b0+'</div>'+
@@ -162,6 +165,10 @@ function bodyMap(weights,o){
       '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
       '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\')">Ззаду</button>'+
     '</div></div>';
+}
+function bodyTap(e,fn){
+  const p=e.target.closest&&e.target.closest('[data-g]');
+  if(p&&typeof window[fn]==='function')window[fn](p.getAttribute('data-g'));
 }
 function bodyFlip(id,s){
   const el=document.getElementById(id); if(!el)return;

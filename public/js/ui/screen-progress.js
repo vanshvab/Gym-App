@@ -11,9 +11,9 @@ let PRANGE='w';
    Its own function so picking a column can redraw it in place. */
 function progBody(){
   const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
-  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VSEL})+
+  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VUSER?VSEL:null,pick:'vcPick'})+
     '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Свої сети'))+'</span><span><i class="s"></i>'+esc(tr('Лише як допоміжний'))+'</span>'+
-    (VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
+    (VUSER&&VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
 }
 function viewProg(){
   let h='<h2 class="ptitle">Прогрес</h2>';

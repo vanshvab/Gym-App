@@ -1454,8 +1454,18 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
 .vcticks{position:relative;height:30px}
 .vcticks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:10.5px;color:var(--fg-3);line-height:1.2}
 .vcticks span.r{color:var(--bad)}
+.vcticks span.tl,.vcticks span.tr{display:flex;flex-direction:column;white-space:nowrap}
+.vcticks span.tl{transform:translateX(calc(-100% + 8px));align-items:flex-end}
+.vcticks span.tr{transform:translateX(-8px);align-items:flex-start}
 .vcticks b{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
 .vcticks span.r b{color:var(--bad)}
+.vcfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vcfoot .vcadv{flex:1;margin:0}
+.bm.pick [data-g]{cursor:pointer}
+.lmw{position:relative;display:flex;justify-content:center;gap:8px;margin:4px 0 16px}
+.lmw .whband{top:100px;background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.lmcol{display:flex;flex-direction:column;align-items:center}
+.lmlab{height:28px;font-size:var(--fs-sm);color:var(--fg-2)}
 .vcadv{margin:10px 0 0;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 .vcbody{margin:18px 0 0;--bm-h:360px}
 .finbody,.exbody{--bm-h:340px}

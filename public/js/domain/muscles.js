@@ -126,8 +126,26 @@ const musGroupBy=k=>{
    is whatever volume the lifter stops recovering from; meso.js records that. */
 function lm(k){
   const L=MUS[k]; if(!L)return null;
+  /* Numbers the lifter typed in win over the table and over a found ceiling. */
+  const set=ST.profile&&ST.profile.lmSet&&ST.profile.lmSet[k];
+  if(set&&set.mrv>0)return Object.assign({},L,{mev:set.mev,mav:set.mav,mrv:set.mrv,own:1,set:1});
   const own=ST.profile&&ST.profile.lm&&ST.profile.lm[k];
   /* A ceiling found on a cut is not carried into a gaining block, or back. */
   if(!own||!(own.mrv>0)||(own.goal&&own.goal!==ST.profile.goal))return L;
   return Object.assign({},L,{mrv:own.mrv,mav:Math.min(L.mav,own.mrv),own:1});
 }
+
+/* The lifter's own MEV / MAV / MRV for one muscle. They have to rise in that
+   order; the table's own numbers are not stored, so "back to the table" is
+   simply no entry. Returns false when the three do not make a range. */
+function lmSave(k,v){
+  if(!MUS[k])return false;
+  const a=Math.round(+v.mev),b=Math.round(+v.mav),c=Math.round(+v.mrv);
+  if(!(a>=0&&b>a&&c>b&&c<=60))return false;
+  ST.profile.lmSet=ST.profile.lmSet||{};
+  const T=MUS[k];
+  if(a===T.mev&&b===T.mav&&c===T.mrv)delete ST.profile.lmSet[k];
+  else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today()};
+  save();return true;
+}
+function lmReset(k){if(ST.profile.lmSet)delete ST.profile.lmSet[k];save()}
