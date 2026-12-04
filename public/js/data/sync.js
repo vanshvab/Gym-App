@@ -163,6 +163,12 @@ function syncApply(state){
      is a copy of that decision, so it follows. */
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
+  /* What arrived is not an answer given on this device, so the baseline
+     moves to it without anything being stamped. Without this the next save
+     compared the account's state against what was here before the pull and
+     marked every field as answered just now — which would make this device
+     win every later merge by sheer coincidence of having synced. */
+  SYNCBASE=syncFlat(ST);
   save();
 }
 /* Never synced on this device: what the account holds wins every setting, and
@@ -171,7 +177,12 @@ function syncApply(state){
    wins the settings, and the records are joined. */
 function syncCombine(server){
   const local=syncSnapshot(), fresh=!CL().rev, d=blank();
-  return syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
+  const out=syncTidy(fresh?syncMerge(server,local,d):syncMerge(local,server,d));
+  /* A device that has never synced takes the account's answers whole, which
+     is the rule above; after that, each tracked field goes to whichever side
+     answered it later — a cleared value cannot win on its own, because it
+     looks exactly like a value nobody ever set. */
+  return fresh?out:syncByTime(out,local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -206,7 +217,8 @@ async function syncPush(){
   const pk=await syncPack(json);
   try{
     const r=await api('state',{method:'POST',body:{base:CL().rev||0,enc:pk.enc,data:pk.data}});
-    CL().rev=r.rev; CL().hash=h; CL().syncedAt=r.updated_at; save();
+    CL().rev=r.rev; CL().hash=h; CL().syncedAt=r.updated_at;
+    save();
   }catch(err){
     if(err.status===409&&err.data&&err.data.rev){
       const server=await syncUnpack(err.data.enc,err.data.data);
@@ -253,11 +265,81 @@ function syncSoon(){
   clearTimeout(SYNCT); SYNCT=setTimeout(()=>syncNow(false),4000);
 }
 
-/* Every save schedules a sync. store.js stays ignorant of the network; the
-   hook is put on from here. */
+/* ---------- when each setting was last answered ----------
+
+   Turning something OFF is an answer, and the merge could not carry one.
+   null lost to anything; a value back at the blank state's default lost to
+   the guard that stops an untouched account from beating a filled-in
+   device; '' lost for the same reason. So switching the water tracker off,
+   clearing a mistyped height, or putting a target back to "not set" all
+   came back on the next sync — the app undoing what had just been done.
+
+   The guard is right about an UNTOUCHED value and wrong about a CLEARED
+   one, and the difference is not the value: it is whether anybody decided
+   it, and when. So each of these fields gets the time it was last changed
+   on this device. The merge then takes whichever side answered it later,
+   whatever the answer was — empty, off and zero included.
+
+   Per field, not per section: a section is not one decision. Name, height
+   and sex sit in the profile together and are answered at different times
+   on different devices, so taking the newer profile whole would lose a name
+   typed on the other one.
+
+   Written here, in the one place every change already passes through, so a
+   screen that changes a setting needs to know nothing about any of this. */
+const SYNC_FIELDS=['settings','water','profile',['food','goals']];
+const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
+/* The plain values of the tracked sections, flattened to 'water.on' and the
+   like. What is nested — the water log, the weigh-ins — is history rather
+   than an answer and is left to the ordinary merge. */
+function syncFlat(root){
+  const out={};
+  for(const p of SYNC_FIELDS){
+    const key=[].concat(p).join('.'), o=syncPath(root,p);
+    if(!o)continue;
+    for(const k in o){const v=o[k];if(k!=='at'&&(v===null||typeof v!=='object'))out[key+'.'+k]=v}
+  }
+  return out;
+}
+let SYNCBASE=null;                 // the flat values as they were at the last save
+const syncStamps=()=>{if(!syncRec(ST.stamps))ST.stamps={};return ST.stamps};
+/* Note the time of every plain value that has just changed. The first call
+   only takes the baseline: what was already on the device when it started
+   was not answered now. */
+function syncNoteChanges(){
+  const now=syncFlat(ST);
+  if(!SYNCBASE){SYNCBASE=now;return}
+  const st=syncStamps(), t=Date.now();
+  for(const k in now)if(JSON.stringify(now[k])!==JSON.stringify(SYNCBASE[k]))st[k]=t;
+  SYNCBASE=now;
+}
+/* Settle the tracked fields between two states by when each was answered.
+   A field nobody has a time for is left exactly as the ordinary merge left
+   it, so a device that has never answered anything changes nothing. */
+function syncByTime(out,local,server){
+  const la=syncRec(local.stamps)?local.stamps:{}, sa=syncRec(server.stamps)?server.stamps:{};
+  const stamps=Object.assign({},sa);
+  for(const k in la)if(!(k in stamps)||la[k]>stamps[k])stamps[k]=la[k];
+  for(const k in stamps){
+    const lt=+la[k]||0, st=+sa[k]||0;
+    if(lt===st)continue;
+    const from=lt>st?local:server;
+    const i=k.lastIndexOf('.'), path=k.slice(0,i).split('.'), f=k.slice(i+1);
+    const src=syncPath(from,path), dst=syncPath(out,path);
+    if(src&&dst&&Object.prototype.hasOwnProperty.call(src,f))dst[f]=src[f];
+  }
+  out.stamps=stamps;
+  return out;
+}
+
+/* Every save stamps what changed and schedules a sync. store.js stays
+   ignorant of both; the hook is put on from here. */
 (function(){
   const plain=save;
-  save=function(){const ok=plain.apply(this,arguments);syncSoon();return ok};
+  save=function(){
+    try{syncNoteChanges()}catch(e){}
+    const ok=plain.apply(this,arguments);syncSoon();return ok;
+  };
 })();
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);

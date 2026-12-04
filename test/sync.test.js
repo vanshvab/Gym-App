@@ -12,19 +12,28 @@ process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
 
-/* ---------- D1, enough of it ---------- */
+/* ---------- D1, enough of it ----------
+   node:sqlite answers in the same tick, and real D1 does not: every
+   statement is a round trip, so two requests that arrive together
+   interleave between their statements. A mock that cannot interleave hides
+   exactly the bugs worth finding here, so `hook` lets a test put that
+   latency back where it matters. */
 function d1(){
   const db=new DatabaseSync(':memory:');
   db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
+  let hook=null;
+  const wait=async(kind,sql)=>{if(hook)await hook(kind,sql)};
   const stmt=(sql,args=[])=>({
     bind:(...a)=>stmt(sql,a),
-    first:async()=>db.prepare(sql).get(...args)||null,
-    all:async()=>({results:db.prepare(sql).all(...args)}),
-    run:async()=>{db.prepare(sql).run(...args);return{success:true}},
+    first:async()=>{await wait('first',sql);return db.prepare(sql).get(...args)||null},
+    all:async()=>{await wait('all',sql);return{results:db.prepare(sql).all(...args)}},
+    run:async()=>{await wait('run',sql);db.prepare(sql).run(...args);return{success:true}},
     _run:()=>db.prepare(sql).run(...args)
   });
   return{db,prepare:sql=>stmt(sql),
-    batch:async list=>{db.exec('BEGIN');try{list.forEach(s=>s._run());db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+    hook:f=>{hook=f},
+    batch:async list=>{await wait('batch','');db.exec('BEGIN');
+      try{list.forEach(s=>s._run());db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
 }
 
 /* ---------- a device ---------- */
@@ -329,6 +338,96 @@ t('a partial profile from another device does not wipe the weight history',()=>{
 
     /* Equal stamps: this device wins, like everywhere else in this file. */
     is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'here');
+  });
+
+  /* Two devices pushing at the same moment from the same revision.
+
+     The server read the current revision, compared it with the base the
+     client sent, and then wrote — three steps, nothing holding them
+     together. Two pushes that arrive together both read rev N, both find
+     their base matches, and both write rev N+1. The second overwrites the
+     first, and because both clients are told they are at N+1, neither ever
+     sees a conflict: whatever the first device had written is gone and
+     nothing will ever merge it back.
+
+     One of the two has to be refused. Which one does not matter — the
+     refused client merges and pushes again, which is what 409 is for. */
+  t('two devices pushing from the same revision cannot both win',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);
+    const rev=A.CL().rev;
+    ok(rev>0,'the account was never seeded');
+
+    const put=function(tag){
+      return worker.fetch(new Request('https://overhuman.app/api/state',{
+        method:'POST',headers:{'content-type':'application/json',cookie:'oh_token='+W.token,
+          authorization:'Bearer '+W.token},
+        body:JSON.stringify({base:rev,enc:'json',data:JSON.stringify({sessions:[sess(tag,'2026-11-02')]})})
+      }),W.env);
+    };
+    /* Both requests read the current revision before either writes — which
+       is what happens whenever two devices push within a round trip of each
+       other, and is the only way to tell whether the check and the write
+       are actually held together. */
+    let seen=0, firstRead=null;
+    W.DB.hook(async function(kind,sql){
+      if(kind==='first'&&/SELECT rev FROM user_state/.test(sql)){
+        if(++seen===1)firstRead=new Promise(r=>setTimeout(r,30));
+        else if(firstRead)return;
+      }
+      if(kind==='batch'&&firstRead){const f=firstRead;firstRead=null;await f}
+    });
+    const [r1,r2]=await Promise.all([put('x1'),put('x2')]);
+    W.DB.hook(null);
+    const codes=[r1.status,r2.status].sort();
+    is(codes,[200,409],'both writes were accepted, so one device\'s state was overwritten with no conflict to merge: got '+codes.join(','));
+
+    /* And what is stored is one whole state, not halves of two. */
+    const after=await (await worker.fetch(new Request('https://overhuman.app/api/state',{
+      headers:{authorization:'Bearer '+W.token}}),W.env)).json();
+    is(after.rev,rev+1,'the revision moved by more than one write');
+    const held=JSON.parse(after.data);
+    is((held.sessions||[]).length,1,'the stored state is a mixture of the two writes');
+  });
+
+  /* Turning something OFF is an answer, and it has to travel.
+
+     syncMerge could not carry one. null lost to anything; a value equal to
+     the blank state's lost, because that guard exists to stop an untouched
+     account beating a filled-in device; '' lost for the same reason. So
+     switching the water tracker off, clearing a height typed in wrongly, or
+     putting the daily target back to "not set" all came back on the next
+     sync — the app undoing what the person had just done.
+
+     The guard is right about an UNTOUCHED value and wrong about a cleared
+     one. The difference is not the value, it is whether anybody decided it,
+     which is what the stamp records. */
+  t('switching something off survives the account that still has it on',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.water={on:true,goal:3000,serve:250,log:{'2026-12-01':500}};
+    A.ST.profile.height=181; A.ST.food.goals={kcal:2600,p:190,c:250,f:70};
+    A.save(); await A.syncNow(true);
+
+    const C=W.dev(); await C.syncNow(true);                 // C holds all of it switched on
+
+    /* Ivan switches the water tracker off, clears the height he mistyped,
+       and puts the calorie target back to "not set". */
+    A.ST.water.on=false; A.ST.water.goal=0;
+    A.ST.profile.height=null;
+    A.ST.food.goals.kcal=0;
+    A.save(); await A.syncNow(true);
+
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);   // both sides changed: merged
+
+    is(C.ST.water.on,false,'the water tracker switched itself back on');
+    is(C.ST.water.goal,0,'the goal came back');
+    is(C.ST.profile.height,null,'the mistyped height came back');
+    is(C.ST.food.goals.kcal,0,'the old calorie target came back');
+    /* And the history inside those same records is still joined, not
+       replaced: a decision about the settings is not a decision to throw
+       away what was logged. */
+    is(Object.keys(C.ST.water.log||{}).length,1,'the water log was thrown away with the setting');
+    is(C.ST.profile.name,'Ivan','this device\'s own change was lost');
   });
 
   t('without a session there is no state to read or write',async()=>{

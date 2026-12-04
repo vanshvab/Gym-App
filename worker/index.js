@@ -533,6 +533,11 @@ async function stateTables(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_state_parts (
       user_id TEXT NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL,
       PRIMARY KEY (user_id, part))`),
+    /* One row per revision ever claimed, so that claiming one twice is a
+       primary-key violation and the losing write rolls back whole. */
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_state_rev (
+      user_id TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, rev))`),
   ]);
   stateReady = true;
 }
@@ -571,16 +576,32 @@ async function writeState(env, me, body) {
   const parts = [];
   for (let i = 0; i < data.length; i += STATE_PART) parts.push(data.slice(i, i + STATE_PART));
   const rev = cur + 1, at = now();
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
-    ...parts.map((d, i) => env.DB.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?1,?2,?3)').bind(me.id, i, d)),
-    env.DB.prepare(`INSERT INTO user_state (user_id, rev, enc, parts, bytes, updated_at) VALUES (?1,?2,?3,?4,?5,?6)
-      ON CONFLICT(user_id) DO UPDATE SET rev = ?2, enc = ?3, parts = ?4, bytes = ?5, updated_at = ?6`)
-      .bind(me.id, rev, enc, parts.length, data.length, at),
-  ]);
+  /* The check above and the write below are two round trips, and between
+     them another device can do the same thing. Both read rev N, both find
+     their base matches, and both write N+1 — the second silently replaces
+     the first, and since both are told they are at N+1, neither ever sees a
+     conflict. Whatever the first device had written is simply gone.
+     One of the two has to lose, and the loser gets the 409 it knows how to
+     handle. Claiming the revision is the first statement of the batch and
+     the claim is a primary key, so the second claim raises and D1 rolls the
+     whole batch back: nothing of the losing write is left behind. */
+  try {
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO user_state_rev (user_id, rev, at) VALUES (?1,?2,?3)').bind(me.id, rev, at),
+      env.DB.prepare('DELETE FROM user_state_parts WHERE user_id = ?1').bind(me.id),
+      ...parts.map((d, i) => env.DB.prepare('INSERT INTO user_state_parts (user_id, part, data) VALUES (?1,?2,?3)').bind(me.id, i, d)),
+      env.DB.prepare(`INSERT INTO user_state (user_id, rev, enc, parts, bytes, updated_at) VALUES (?1,?2,?3,?4,?5,?6)
+        ON CONFLICT(user_id) DO UPDATE SET rev = ?2, enc = ?3, parts = ?4, bytes = ?5, updated_at = ?6`)
+        .bind(me.id, rev, enc, parts.length, data.length, at),
+      /* The claims are a lock, not a history: only the newest is of any use. */
+      env.DB.prepare('DELETE FROM user_state_rev WHERE user_id = ?1 AND rev < ?2').bind(me.id, rev),
+    ]);
+  } catch (e) {
+    /* Someone else claimed this revision first. Nothing was written. */
+    return json({ conflict: true, ...(await readState(env, me.id)) }, 409);
+  }
   return json({ rev, updated_at: at });
 }
-
 
 /* ---------- bringing a program over from Hevy ----------
    Two ways in, both read-only, both to fixed Hevy addresses — nothing in the
