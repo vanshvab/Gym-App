@@ -339,20 +339,20 @@ t('a name left empty is a name, not a refusal',()=>{
   is(a.js('ST.mesos[ST.mesos.length-1].name'),'Мій план');
 });
 
-t('another day goes onto the plan that is running, not beside it',()=>{
+t('another day goes onto the plan that is running, in place, without starting it again',()=>{
   const a=atWhat();
   ownPlan(a,{per:1});
   a.js("mbAdd(0,'s_bench_press')");
   a.tap('Далі: як вести план').tap('Почати мезоцикл');
   const before=a.js('ST.mesos.length'), id=a.js('ST.mesos[ST.mesos.length-1].id');
-  a.js('mbAddDay()');
-  is(a.top,'mesoNew','the same editor, with the running plan in it');
-  is(a.js('MB.days.length'),2,'one more day than the plan had');
-  is(a.js('MB.onto'),id,'and it knows which plan it replaces');
-  a.js("mbAdd(1,'s_barbell_curl')");
-  a.tap('Далі: як вести план').tap('Почати мезоцикл');
+  a.js("go('mesoEdit',{id:'"+id+"'})");
+  a.tap('+ Додати день');
+  is(a.js("ST.mesos.find(m=>m.id==='"+id+"').days.length"),2,'the plan has the new day at once');
+  a.js("closeSheet()");
+  a.js("planAddSlot(peM(),1,'s_barbell_curl')");
   is(a.js('ST.mesos.length'),before,'still one plan, not two with the same name');
-  is(a.js('ST.mesos[ST.mesos.length-1].days.length'),2,'and it has the new day');
+  is(a.js('ST.mesos[ST.mesos.length-1].id'),id,'the same plan');
+  is(a.js('ST.mesos[ST.mesos.length-1].days[1].slots.length'),1,'and the new day holds the movement');
 });
 
 t('a screen name nothing answers to says so, and offers a way out',()=>{
