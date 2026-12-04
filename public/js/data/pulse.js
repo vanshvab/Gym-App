@@ -159,7 +159,7 @@ async function pushOff(silent){
   ST.settings.push=false;save();
   if(!silent){toast('Сповіщення вимкнено');pushRedraw()}
 }
-function pushRedraw(){if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
+function pushRedraw(){if($('#notifsh')&&typeof notifSheet==='function'){notifSheet();return}if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
 function pushSet(v){v==='1'?pushOn():pushOff()}
 function pushDismiss(){ST.settings.pushAsked=true;save();render()}
 function pushHomeSheet(){

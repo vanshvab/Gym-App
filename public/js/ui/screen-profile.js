@@ -127,12 +127,16 @@ function setSheet(){
       '<button class="btn sm" onclick="mealSheet()">'+
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
-  if(signedIn())h+=sec('Сповіщення')+'<div class="card setcard">'+pushRow()+'</div>';
-  h+=sec('Застосунок')+'<div class="card setcard">'+
-    pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
-    pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
-    '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
-    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
+  if(signedIn()){
+    const ps=typeof pushState==='function'?pushState():'none';
+    h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+
+      '<small>'+esc(tr({on:'Увімкнено',off:'Вимкнено',denied:'Заборонено в телефоні',home:'Потрібен значок на головному екрані',none:'Браузер не підтримує'}[ps]||'Вимкнено'))+'</small></span>'+icon('fwd',16)+'</button>';
+  }
+  /* Theme, language and units are set once and then left alone: one row
+     that says what they are, the switches a tap away. */
+  const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
+  h+=sec('Застосунок')+'<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
+    '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
   h+=sec('Приватне')+'<div class="card setcard">'+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
@@ -149,8 +153,20 @@ function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}
 function setGoalS(g){setGoal(g);setSheet()}
-function setThemeS(t){setTheme(t);setSheet()}
-function setLangS(l){setLang(l);setSheet()}
+function setThemeS(t){setTheme(t);appSheet()}
+function setLangS(l){setLang(l);appSheet()}
+function notifSheet(){
+  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3 id="notifsh">'+esc(tr('Сповіщення'))+'</h3>'+
+    '<div class="card setcard">'+pushRow()+'</div>');
+}
+function appSheet(){
+  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Тема, мова, одиниці'))+'</h3>'+
+    '<div class="card setcard">'+
+    pillRow('Тема',[['','Як у системі'],['dark','Темна'],['light','Світла']],ST.settings.theme||'','setThemeS')+
+    pillRow('Мова · Language',[['uk','Українська'],['en','English']],LANGUAGE(),'setLangS')+
+    '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
+    '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>');
+}
 function lmSheet(){
   const c=landmarksCard();
   sheet('<h3>Мої межі</h3>'+(c?c.replace(/^<div class="sectitle">[^<]*<\/div>/,''):
@@ -232,33 +248,26 @@ const NAME_EVERY=182, SUPPORT_MAIL='vanshvab@gmail.com';
 function nameFreeFrom(){const a=ST.profile.nameAt;return a?addDays(a,NAME_EVERY):null}
 function nameLocked(){const f=nameFreeFrom();return!!(f&&f>today())}
 function meIdentity(keep){
+  /* Values only. Why a line cannot be edited is said when someone taps it,
+     not printed under every line every time. */
   const p=ST.profile, acc=signedIn()?CL():null, sx=SEX(), by=BORN();
-  const lock='<span class="idlock">'+icon('check',12)+'</span>';
+  const why=t=>' onclick="toast(\''+esc(tr(t)).replace(/'/g,"\\'")+'\')"';
   let h='<div class="menu idlist">';
-  /* name */
   h+=nameLocked()
-    ?'<div class="idrow"><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b><small>'+esc(tr('Наступна зміна з'))+' '+fmtD(nameFreeFrom())+'</small></span></div>'
-    :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'">'+
-      '<small>'+esc(tr('Змінити можна раз на пів року'))+'</small></span></label>';
-  /* email */
-  h+='<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv">'+
-    (acc&&acc.email?'<b>'+esc(acc.email)+'</b><small>'+esc(tr('Привʼязана назавжди'))+'</small>':
-      '<button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button><small>'+esc(tr('Після входу не змінюється'))+'</small>')+'</span></div>';
-  /* sex */
-  h+='<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv">'+
-    (sx?'<b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b><small>'+esc(tr('Задано назавжди'))+'</small>':
-      '<span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span>'+
-      '<small>'+esc(tr('Обирається один раз: від неї залежать формули й норми'))+'</small>')+'</span></div>';
-  /* date of birth: set once, confirmed on the spot (no separate save to
-     forget), then changed only on request. The age beside it is worked out
-     from it every time, so it moves on the birthday by itself. */
+    ?'<button class="idrow"'+why('Імʼя можна змінити раз на пів року')+'><span class="idk">Імʼя</span><span class="idv"><b>'+esc(p.name||'—')+'</b></span></button>'
+    :'<label class="idrow"><span class="idk">Імʼя</span><span class="idv"><input type="text" id="p_n" value="'+esc(keep?keep.name:(p.name||''))+'" placeholder="'+esc(tr('Як тебе звати'))+'"></span></label>';
+  h+=acc&&acc.email
+    ?'<button class="idrow"'+why('Пошту привʼязано до акаунта, вона не змінюється')+'><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><b>'+esc(acc.email)+'</b></span></button>'
+    :'<div class="idrow"><span class="idk">'+esc(tr('Пошта'))+'</span><span class="idv"><button class="btn sm" onclick="closeSheet();authSheet()">'+esc(tr('Увійти поштою'))+'</button></span></div>';
+  h+=sx
+    ?'<button class="idrow"'+why('Стать задається один раз: від неї залежать формули й норми')+'><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><b>'+esc(tr(sx==='m'?'Чоловік':'Жінка'))+'</b></span></button>'
+    :'<div class="idrow"><span class="idk">'+esc(tr('Стать'))+'</span><span class="idv"><span class="seg" id="p_sx" data-v="">'+[['m','Чоловік'],['f','Жінка']].map(o=>'<button aria-pressed="false" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</span></span></div>';
+  /* A set date of birth opens the change request on a tap. */
   const bd=BDAY();
-  h+='<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv">'+
-    (bd?'<b>'+bdayLong(bd)+'</b><small>'+esc(tr('Вік'))+': '+(ageNow()||'—')+' · '+esc(tr('змінюється за запитом'))+'</small><button class="idreq" onclick="ageRequest()">'+esc(tr('Запит на зміну'))+'</button>':
-      '<label class="idpick">'+icon('calendar',16)+'<span>'+esc(tr('Вказати дату'))+'</span>'+
-      '<input type="date" id="p_bd" min="1920-01-01" max="'+addDays(today(),-365*10)+'" onchange="bdayPick(this.value)"></label>'+
-      '<small>'+esc(by?tr('Зараз відомий лише рік')+' — '+by+'. '+tr('Вказується один раз'):tr('Вказується один раз, далі вік рахується автоматично'))+'</small>')+'</span></div>';
-  /* height: a measurement, not an identity line, so it changes freely */
+  h+=bd
+    ?'<button class="idrow" onclick="ageRequest()"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv idnum"><b>'+bdayLong(bd)+'</b><i>'+esc(tr('Вік'))+' '+(ageNow()||'—')+'</i></span></button>'
+    :'<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv"><label class="idpick">'+icon('calendar',16)+'<span>'+esc(tr(by?'Уточнити дату':'Вказати дату'))+'</span>'+
+      '<input type="date" id="p_bd" min="1920-01-01" max="'+addDays(today(),-365*10)+'" onchange="bdayPick(this.value)"></label></span></div>';
   const ht=HEIGHT();
   h+='<label class="idrow"><span class="idk">'+esc(tr('Зріст'))+'</span><span class="idv idnum"><input type="number" id="p_ht" inputmode="numeric" min="120" max="230" value="'+(keep&&keep.height!=null?esc(keep.height):(ht||''))+'" placeholder="—" onchange="setHeight(this.value)"><i>'+esc(tr('см'))+'</i></span></label>';
   return h+'</div>';
