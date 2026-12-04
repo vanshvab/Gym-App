@@ -2359,7 +2359,8 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .fltrow.sub .fltpic,.fltrow.sub .exthumb{width:26px!important;height:26px!important}
 .fltrow .exthumb{width:32px!important;height:32px!important}
 
-/* Full-screen pages riding on the sheet layer (shell.js pageHead). */
+/* The food page's own header and bars. It was a page riding on the sheet
+   layer; it is a screen now, and these are what it still uses. */
 .scrim.pg{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 .scrim .sheet.pg{animation:pgIn .22s cubic-bezier(.2,.8,.2,1)}
 .sheet.pg{background:var(--bg);border-radius:0;height:var(--vvh,100dvh);max-height:none;width:100%;max-width:none;
@@ -2398,9 +2399,6 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .sheet.pg{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
 .sheet.pg .sheetc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-.sheet.pg .sheetc:has(.fdbar){padding-bottom:0}
-.sheet.pg .fdbar{bottom:0;margin-top:auto;background:var(--bg)}
-.scrim.kb .sheet.pg .fdbar,.scrim.kb .sheet.pg .sheetc{padding-bottom:10px}
 
 /* ============================================================
    KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer

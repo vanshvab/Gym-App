@@ -148,10 +148,23 @@ function modelNotes(ck){
 }
 
 let PH=null;
+/* Choosing the phase and its rate is a screen, not a popup: it has five
+   fields and a keyboard, and the keyboard over a popup is what started all
+   of this. It is also where Ivan chose his rate three times in one day, so
+   it is the first one moved. */
 function phaseSheet(){
   const ph=curPhase(), lean=leanMass();
   PH={kind:ph.kind,was:ph.kind,preset:ph.preset,weeks:ph.weeks||'',start:ph.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
-  phaseDraw();
+  go('phase',{});
+}
+/* A pill was tapped: redraw in place, keeping what was typed. */
+function phaseDraw(){
+  if(NAV.length&&NAV[NAV.length-1].screen==='phase'){render();return}
+  phaseSheet();
+}
+function viewPhase(){
+  if(!PH)phaseSheet();
+  return uiBack()+phaseBody();
 }
 /* The sheet is redrawn when a pill is tapped; what was typed is kept. */
 function phaseRead(){
@@ -167,7 +180,7 @@ function phasePick(id){phaseRead();const p=dietPreset(PH.kind,id);PH.preset=p.id
 const PHASE_LEN={bulk:'RP радить набирати 8–16 тижнів поспіль, а далі звіритись. Це точка перевірки, не межа.',
   cut:'RP: сушка триває 6–12 тижнів і не довше; агресивний темп — до шести.',
   maintain:'Після сушки RP радить підтримку приблизно на дві третини її тривалості. Без терміну — теж нормально.'};
-function phaseDraw(){
+function phaseBody(){
   const w=trendAt(trendSeries(30),today());
   /* Three questions, three blocks: which phase (a segmented control), how
      fast (one radio card per pace: the kg/week figure is the headline, the %
@@ -202,7 +215,7 @@ function phaseDraw(){
     '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
     '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">Зберегти фазу</button>';
-  sheet(h);
+  return h;
 }
 function phaseSave(){
   phaseRead();
@@ -214,7 +227,7 @@ function phaseSave(){
   ST.settings.meals=clamp(Math.round(+PH.meals)||4,2,8);
   const wk=Math.round(+PH.weeks), start=/^\d{4}-\d{2}-\d{2}$/.test(PH.start)&&PH.start<=today()?PH.start:null;
   const r=startPhase({kind:PH.kind,preset:PH.preset,weeks:wk>0?Math.min(wk,104):null,start});
-  closeSheet();render();
+  back();
   if(r.targets)toast('Фазу збережено, цілі перераховано');
   else if(checkIn())checkInSheet();
   else toast('Фазу збережено. Цілі порахую, коли вистачить даних');
@@ -657,7 +670,10 @@ function saveQuickAdd(){
   const tip=logFood({date:FDAY||today(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
     per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
     meal:$('#qa_m').value});
-  closeSheet();render();junkSheet(tip);
+  /* Logged: out of the portion page and out of the search behind it, back
+     to the diary where the entry has just appeared. Back from the portion
+     page alone returns to the search, with what was typed still there. */
+  NAV=[];render();junkSheet(tip);
 }
 
 /* ============================================================
@@ -931,9 +947,15 @@ function usdaFood(f){
    the Add button, where the thumb is. */
 let PF=null, PFU=null;
 const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базовий продукт · USDA',custom:'Свій продукт',label:'З етикетки'};
-function openPortion(f){
-  pageEnter(()=>openPortion(f));
-  PF=f;
+/* A food's page is a screen of its own, on the app's own navigation. It
+   used to ride a second stack built on the sheet machinery (PAGESTACK in
+   shell.js) — a whole parallel Back for one page, which meant two kinds of
+   navigation to keep right and a page that the app's own Back could not
+   leave. */
+function openPortion(f){PF=f;go('portion',{})}
+function viewPortion(){
+  const f=PF;
+  if(!f)return viewBroken(new Error(tr('Невідомий екран')+': portion'));
   const units=foodUnits(f);
   /* Start from the amount eaten last time, in the unit it was eaten in. */
   let u=units.findIndex(function(x){return x.n===f.unit});
@@ -944,7 +966,7 @@ function openPortion(f){
   PFU=units;
   /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
-  sheet(pageHead('')+'<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
+  const h=uiBack()+'<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
       '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
     '<div id="pf_body">'+pfBody(qty*units[u].g)+'</div>'+
     '<div class="fdacts">'+
@@ -959,8 +981,9 @@ function openPortion(f){
     '<div class="fdbar">'+
       '<label class="fdamt"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+fnum(qty,2)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
-      '<button class="btn primary" onclick="savePortion()">Додати</button></div>');
-  if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
+      '<button class="btn primary" onclick="savePortion()">Додати</button></div>';
+  if(!f.nut||!Object.keys(f.nut).length)setTimeout(function(){pfDetails(f)},0);
+  return h;
 }
 /* Grams for what is in the amount box now. */
 function pfGrams(){

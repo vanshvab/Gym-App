@@ -49,17 +49,19 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(!(await has('#nx_name'))&&!(await has('#sq')),'saving did not leave the form and the picker');
     ok(await pg.evaluate(()=>{const e=ST.customEx.find(x=>x.name==='Тест-тяга');return !!e&&e.eq==='dumbbell'&&e.pri[0]==='back'&&window.__got===e.id}),'the exercise was not saved with its choices or not handed to the caller');
   });
-  await t('a portion is a page; Назад returns to the food search',async()=>{
+  await t('a portion is a screen; Назад returns to the food search',async()=>{
     await run(()=>{NAV=[];render();addFoodSheet()});
     ok(await has('#sq'),'food search did not open');
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
-    ok(await has('#scrim .sheet.pg #pf_q'),'portion is not a page');
-    await run(()=>pageBack());
-    ok(!(await has('#scrim'))&&await has('#sq'),'Назад from the portion did not return to the search');
+    /* On the app's own navigation, like every other screen: there is no
+       second stack built on the sheet layer any more, so Back is Back. */
+    ok(await has('#pf_q')&&!(await has('#scrim')),'portion is not a screen of its own');
+    await run(()=>back());
+    ok(await has('#sq'),'Назад from the portion did not return to the search');
   });
   await t('the unit is a segmented control in sight, never a system menu; grams alone shows no control',async()=>{
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
-    ok(!(await has('#scrim select#pf_u')),'the unit is still a <select>');
+    ok(!(await has('select#pf_u')),'the unit is still a <select>');
     ok((await pg.$$('.fdunits [data-u]')).length===2,'expected г and шт');
     await run(()=>pfPickUnit(1));
     ok(await pg.$eval('#pf_ul',e=>e.textContent)==='шт','unit label did not follow');

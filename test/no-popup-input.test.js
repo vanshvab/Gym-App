@@ -30,7 +30,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
    may be added. Take a name out when it becomes a screen — never put one in
    without Ivan's rule changing. */
 const STILL_TYPING=[
-  'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet','openPortion','phaseDraw',
+  'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','importFilesSheet','peRenameDay','peRenamePlan','peSlot',
   'bwSheet','gymSheet','importSheet','suppDetail','suppOwn','editNote','waterSheet',
 ];

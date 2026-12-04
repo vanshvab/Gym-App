@@ -89,15 +89,17 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     const card=document.querySelector('.phfresh');
     if(!card)return '';
     card.click();
-    const sh=document.querySelector('#scrim .sheetc');
-    return sh?sh.innerText:'';
+    /* The chooser is a screen now, not a popup: five fields and a keyboard
+       do not belong over the screen behind them. */
+    const v=document.querySelector('#ph_w')&&document.querySelector('main');
+    return v?v.innerText:'';
   });
   t('one tap on the card opens the rate chooser itself',function(){
-    ok(/Сушка|Маса|Підтримка/.test(tap),'tapping did not open the phase sheet: '+tap.slice(0,60));
+    ok(/Сушка|Маса|Підтримка/.test(tap),'tapping did not open the phase screen: '+tap.slice(0,60));
   });
 
   const set=await p.evaluate(function(){
-    closeSheet();
+    NAV=[];                      // leave the chooser: it is a screen, not a popup
     const ph=foodState().phase;
     ph.fresh=false; ph.start=addDays(today(),-14); ph.weeks=8;
     save();render();

@@ -17,6 +17,8 @@ function viewFor(cur,ob){
     if(cur.screen==='newExOpt')return viewNewExOpt(cur.params);
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
+    if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learn')return viewLearn();
     if(cur.screen==='how')return viewHow();
