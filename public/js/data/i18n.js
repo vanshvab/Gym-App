@@ -2810,6 +2810,7 @@ Object.assign(DICT,{
   "Що вивчено": "What was learned",
   "Пропозицій: ": "Proposals: ",
   "Пропозицій:": "Proposals:",
+  "Запит завеликий": "The request is too large",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

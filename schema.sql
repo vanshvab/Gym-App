@@ -193,6 +193,15 @@ CREATE TABLE IF NOT EXISTS user_state_parts (
   PRIMARY KEY (user_id, part)
 );
 
+-- One row per revision ever claimed: claiming the same one twice is a
+-- primary-key violation, so the losing push of two rolls back whole.
+CREATE TABLE IF NOT EXISTS user_state_rev (
+  user_id     TEXT NOT NULL,
+  rev         INTEGER NOT NULL,
+  at          INTEGER NOT NULL,
+  PRIMARY KEY (user_id, rev)
+);
+
 -- Signing in with a provider. Created by the Worker on first use too, so no
 -- deploy needs a manual migration; they are written down here as well.
 CREATE TABLE IF NOT EXISTS identities (
@@ -226,3 +235,31 @@ CREATE TABLE IF NOT EXISTS oauth_exchange (
   expires_at INTEGER NOT NULL,
   used_at    INTEGER
 );
+
+-- Web Push, reminders and plans (worker/push.js). push.js also creates these
+-- on first use, so a database made from an older copy of this file keeps working.
+CREATE TABLE IF NOT EXISTS push_subs (
+  endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL, p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_push_user ON push_subs(user_id);
+CREATE TABLE IF NOT EXISTS push_vapid (id INTEGER PRIMARY KEY, jwk TEXT NOT NULL, pub TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS push_prefs (user_id TEXT PRIMARY KEY, lang TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS push_settings (
+  user_id TEXT PRIMARY KEY, off TEXT NOT NULL DEFAULT '[]', q_on INTEGER NOT NULL DEFAULT 0,
+  q_from INTEGER NOT NULL DEFAULT 22, q_to INTEGER NOT NULL DEFAULT 8, tz TEXT NOT NULL DEFAULT 'UTC');
+CREATE TABLE IF NOT EXISTS reminders (
+  user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, due TEXT NOT NULL,
+  hour INTEGER NOT NULL, tz TEXT NOT NULL, sends INTEGER NOT NULL DEFAULT 0, last_sent INTEGER,
+  PRIMARY KEY (user_id, kind));
+CREATE TABLE IF NOT EXISTS supp_plans (
+  user_id TEXT PRIMARY KEY, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS plans (
+  user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL,
+  sent TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (user_id, kind));
+CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
+
+-- Pooled, anonymous research (worker/research.js); also created on first use.
+CREATE TABLE IF NOT EXISTS research (
+  cid TEXT NOT NULL, key TEXT NOT NULL, label TEXT NOT NULL, metrics TEXT NOT NULL,
+  updated_at INTEGER NOT NULL, PRIMARY KEY (cid, key));
+CREATE INDEX IF NOT EXISTS idx_research_key ON research(key);

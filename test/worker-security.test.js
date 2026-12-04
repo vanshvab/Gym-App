@@ -82,6 +82,132 @@ t('an unknown handle is 404',async()=>{
   is((await W.call('POST','friends/respond',{handle:'nobody',accept:true},a)).status,404);
 });
 
+/* ---------- B2: a caller's mistake answered as "the server is broken" ----------
+   The body was read with req.json().catch(()=>({})), which lets `null`
+   through, and fields were used as whatever type arrived: `null` as a body
+   made body.email throw on the public auth/request, and name:1 made .trim()
+   throw on POST /me. The handler's catch turned each into a 500. A bad
+   request must be refused as one (4xx), on every route, signed in or not.
+
+   This is a property check, not a list of cases: every route the Worker
+   declares is found in its source, and each is hit with bodies that are not
+   objects, with every field it reads set to each wrong type, and — through a
+   real, valid body the app itself sends — with each field of that body and of
+   its first list entry broken in turn. None of it may produce a 5xx.        */
+const fs=require('fs'),path=require('path');
+const WSRC=fs.readFileSync(path.join(__dirname,'..','worker','index.js'),'utf8');
+const ALLSRC=['index.js','push.js','research.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','worker',f),'utf8')).join('\n');
+const ROUTES=[...new Set([
+  ...[...WSRC.matchAll(/p === '([^']+)' && (?:\(method === '(POST)' \|\| method === '(DELETE)'\)|method === '(POST|DELETE)')/g)]
+    .flatMap(m=>m[4]?[m[4]+' '+m[1]]:[m[2]+' '+m[1],m[3]+' '+m[1]]),
+  /* a route that branches on the method inside, e.g. `if (p === 'comments')` */
+  ...[...WSRC.matchAll(/if \(p === '([^']+)'\) \{/g)].flatMap(m=>['POST '+m[1],'DELETE '+m[1]])
+])]
+  /* Signing out ends the session the other calls are made with, so it goes
+     last — otherwise every route after it is only ever tried signed out. */
+  .sort((a,b)=>(a==='POST auth/logout')-(b==='POST auth/logout'));
+const FIELDS=[...new Set([...ALLSRC.matchAll(/\b(?:body|b|sub)\.([a-zA-Z_]\w*)/g)].map(m=>m[1]))];
+const RAW=['','null','[]','"text"','1','true','{"half":','[null]'];
+const WRONG=[1,-1,null,true,{},[],[null],[1,'x',null],[{}],'x'.repeat(3000)];
+
+t('the route list is read off the Worker, not typed here',()=>{
+  ok(ROUTES.length>=30,'found '+ROUTES.length+' write routes');
+  ['POST auth/request','POST me','POST invites','POST supps','POST friends/respond','POST comments','DELETE comments'].forEach(r=>ok(ROUTES.includes(r),r));
+  ok(FIELDS.includes('email')&&FIELDS.includes('handle')&&FIELDS.includes('items'),'and the fields they read');
+});
+
+async function no5xx(W,who,m,p,body,why,seen){
+  const r=await W.call(m,p,body,who);
+  /* 502/503 with a reason is the honest answer when a provider is down (the
+     stand has no network); a 500, or any 5xx with nothing to tell the person,
+     is the server failing on its own input. */
+  const reason=r.data&&typeof r.data==='object'&&typeof r.data.error==='string'&&r.data.error!=='Внутрішня помилка';
+  if(r.status===500||(r.status>500&&!reason))seen.push(m+' '+p+' '+why+' → '+r.status);
+}
+
+t('a body that is not an object is refused, never a 500 — signed in or not',async()=>{
+  const W=await boot(), me=W.user('ivan'), seen=[];
+  for(const r of ROUTES){const [m,p]=r.split(' ');
+    for(const raw of RAW)for(const who of [null,me])await no5xx(W,who,m,p,raw,'body '+raw+(who?'':' (signed out)'),seen);}
+  is(seen,[]);
+  const r=await W.call('POST','auth/request','null');
+  ok(ROUTES[ROUTES.length-1]==='POST auth/logout','sign-out is tried last');
+  is(r.status,400,'auth/request with a null body');
+});
+
+t('every field the server reads, sent as the wrong type, is never a 500',async()=>{
+  const W=await boot(), me=W.user('ivan'), seen=[];
+  for(const r of ROUTES){const [m,p]=r.split(' ');
+    for(const f of FIELDS)for(const v of WRONG)await no5xx(W,me,m,p,{[f]:v},f+'='+JSON.stringify(v).slice(0,14),seen);}
+  is(seen,[]);
+  const r=await W.call('POST','me',{name:1,handle:['x']},me);
+  ok(r.status>=400&&r.status<500,'POST /me with a number for a name: '+r.status);
+});
+
+/* The bodies the app sends (public/js), so the checks reach past the first
+   validation into the code that stores things. */
+function appBodies(day){
+  return{
+    'POST me':{handle:'ivan2',name:'Ivan'},
+    'POST workouts':{workouts:[{id:'w1',date:day,title:'Upper A',meso:'Cut 1',week:2,duration_min:62,volume_kg:8450,sets:18,payload:{entries:[]}}]},
+    'POST comments':{workout_id:'w1',body:'Solid'},
+    'DELETE comments':{workout_id:'w1',id:'c1'},
+    'POST likes':{workout_id:'w1'},
+    'POST messages':{to:'bjorn',body:'Gym at 18?'},
+    'POST invites':{starts_at:Date.now()+864e5,guests:['bjorn'],place:'Voss',note:'Legs'},
+    'POST invites/respond':{id:'i1',status:'going'},
+    'POST invites/cancel':{id:'i1'},
+    'POST supps':{on:true,tz:'Europe/Oslo',items:[{date:day,time:'08:00',id:'s1',name:'Creatine',taken:false}]},
+    'POST reminders':{kind:'measure',on:true,due:day,hour:9,tz:'Europe/Oslo'},
+    'POST push/plan':{kind:'train',on:true,tz:'Europe/Oslo',items:[{date:day,time:'18:00',done:false,p:{day:'Upper A',week:2,deload:false,first:false}}]},
+    'POST push/prefs':{off:['social'],quiet:{on:true,from:22,to:8},tz:'Europe/Oslo'},
+    'POST push/sub':{sub:{endpoint:'https://fcm.googleapis.com/fcm/send/abc',keys:{p256dh:'BNc',auth:'tB'}},lang:'uk'},
+    'DELETE push/sub':{endpoint:'https://fcm.googleapis.com/fcm/send/abc'},
+    'POST push/rest':{end:Date.now()+9e4,ex:'Bench press',next:'Row'},
+    'POST research':{cid:'abcdefghijklmnop1234',items:[{label:'Creatine',metrics:{sleep:{w:7.1,o:6.8}}}]},
+    'POST state':{base:0,enc:'json',data:'{}'},
+    'POST friends/request':{handle:'bjorn'},
+    'POST friends/respond':{handle:'bjorn',accept:true},
+    'POST auth/request':{email:'ivan@example.no',lang:'uk'},
+    'POST auth/verify':{email:'ivan@example.no',code:'123456'},
+  };
+}
+/* Every place a value can be broken: each key, each key of the first entry of
+   a list, and that first entry itself. */
+function paths(o,pre){
+  const out=[];
+  for(const k of Object.keys(o)){const v=o[k],here=(pre||[]).concat(k);out.push(here);
+    if(Array.isArray(v)&&v.length){out.push(here.concat(0));if(v[0]&&typeof v[0]==='object')out.push(...paths(v[0],here.concat(0)))}
+    else if(v&&typeof v==='object'&&!Array.isArray(v))out.push(...paths(v,here));}
+  return out;
+}
+function setAt(o,pth,v){const c=JSON.parse(JSON.stringify(o));let x=c;for(let i=0;i<pth.length-1;i++)x=x[pth[i]];x[pth[pth.length-1]]=v;return c}
+
+t('a real body from the app with any one value broken is never a 500',async()=>{
+  const W=await boot(), me=W.user('ivan'), bj=W.user('bjorn'), seen=[];
+  const day=new Date().toISOString().slice(0,10);
+  W.DB.db.prepare("INSERT INTO friends (user_id,friend_id,status,requested_by,created_at) VALUES (?,?,'accepted',?,1),(?,?,'accepted',?,1)")
+    .run(me.id,bj.id,me.id,bj.id,me.id,me.id);
+  const B=appBodies(day);
+  ok(Object.keys(B).every(r=>ROUTES.includes(r)),'every body names a route the Worker has: '+Object.keys(B).filter(r=>!ROUTES.includes(r)));
+  for(const r of Object.keys(B)){const [m,p]=r.split(' ');
+    await no5xx(W,me,m,p,B[r],'as the app sends it',seen);
+    for(const pth of paths(B[r]))for(const v of WRONG)await no5xx(W,me,m,p,setAt(B[r],pth,v),pth.join('.')+'='+JSON.stringify(v).slice(0,14),seen);}
+  is(seen,[]);
+});
+
+t('a sign-in page post that is not a form is 400, not a 500',async()=>{
+  const W=await boot();
+  const res=await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',headers:{'content-type':'application/json'},body:'null'}));
+  is(res.status,400);
+});
+
+t('a body larger than any route takes is 413 before it is read',async()=>{
+  const W=await boot();
+  const r=await W.call('POST','auth/request','{}',null,{'content-length':String(13*1024*1024)});
+  is(r.status,413);
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

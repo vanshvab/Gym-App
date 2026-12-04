@@ -3,9 +3,8 @@
 const fs=require('fs'),os=require('os'),path=require('path');
 let pass=0,fail=0;const ok=(v,w)=>{if(v){pass++;console.log('PASS '+w)}else{fail++;console.log('FAIL '+w)}};
 (async()=>{
-  const tmp=path.join(os.tmpdir(),'oh-research-'+process.pid+'.mjs');
-  fs.writeFileSync(tmp,fs.readFileSync(path.join(__dirname,'..','worker','research.js'),'utf8'));
-  const R=await import(tmp); fs.unlinkSync(tmp);
+  /* Imported in place: the module imports its neighbours (./input.js). */
+  const R=await import(path.join(__dirname,'..','worker','research.js'));
   ok(R.researchKey('BPC-157')===R.researchKey('bpc 157')&&R.researchKey('bpc 157')===R.researchKey('БПЦ 157'),'one key for the ways people type the same name');
   ok(R.researchKey('Омега 3')==='omeha3','Cyrillic folded to Latin');
   const row=(w,o)=>({metrics:JSON.stringify({sleep:{w,o}})});

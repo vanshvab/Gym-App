@@ -11,6 +11,7 @@
 
    A push that comes back 404/410 means the phone dropped the subscription
    (app removed, permission withdrawn): the row is deleted, nothing retried. */
+import { recs } from './input.js';
 
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -287,7 +288,7 @@ export async function saveSupps(env, userId, b) {
   await suppTables(env);
   let tz = String(b.tz || 'UTC').slice(0, 64);
   try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).filter(x =>
+  const items = recs(b.items, 200).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
       date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: String(x.name || '').slice(0, 40), taken: !!x.taken }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
@@ -409,7 +410,7 @@ export async function savePlan(env, userId, b) {
   await planTables(env);
   let tz = String(b.tz || 'UTC').slice(0, 64);
   try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).filter(x =>
+  const items = recs(b.items, 60).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
       date: x.date, time: x.time, done: !!x.done,
       p: { day: String((x.p && x.p.day) || '').slice(0, 40), week: Math.max(0, Math.min(20, Math.round(+(x.p && x.p.week) || 0))),

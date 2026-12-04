@@ -10,9 +10,8 @@ const {webcrypto:c}=require('crypto');
 let pass=0,fail=0;
 const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.log('FAIL '+what)}};
 (async()=>{
-  const tmp=path.join(os.tmpdir(),'oh-push-'+process.pid+'.mjs');
-  fs.writeFileSync(tmp,fs.readFileSync(path.join(__dirname,'..','worker','push.js'),'utf8'));
-  const {_test:T}=await import(tmp); fs.unlinkSync(tmp);
+  /* Imported in place: the module imports its neighbours (./input.js). */
+  const {_test:T}=await import(path.join(__dirname,'..','worker','push.js'));
   const s=c.subtle, te=new TextEncoder();
   /* the phone */
   const ua=await s.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);

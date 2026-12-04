@@ -13,6 +13,7 @@
    Names are typed by people: "BPC-157", "bpc 157", "БПЦ 157" are one thing.
    They are folded to a key: lower case, Cyrillic transliterated, everything
    but letters and digits dropped. */
+import { recs } from './input.js';
 
 export const RESEARCH_K = 30;
 const METRICS = ['sleep', 'energy', 'train', 'recovery', 'weight'];
@@ -49,7 +50,7 @@ const okCid = c => /^[a-z0-9]{16,40}$/.test(String(c || ''));
 export async function researchPut(env, b) {
   await tables(env);
   if (!okCid(b.cid)) return { error: 'cid' };
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 40).map(x => ({
+  const items = recs(b.items, 40).map(x => ({
     key: x.cat ? 'cat:' + String(x.cat).replace(/[^a-z0-9]/g, '').slice(0, 20) : researchKey(x.label),
     label: String(x.label || '').slice(0, 40), metrics: cleanMetrics(x.metrics) })).filter(x => x.key && x.key !== 'cat:' && Object.keys(x.metrics).length);
   const stmts = [env.DB.prepare('DELETE FROM research WHERE cid=?1').bind(b.cid)];

@@ -8,6 +8,7 @@ import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
+import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, runWeekly } from './ai-coach.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
@@ -127,7 +128,7 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
 }
 
 /* The page the emailed button opens. Renders the code; signing in is a POST. */
-function loginPage(code, token, msg) {
+function loginPage(code, token, msg, status = 200) {
   const body = code
     ? `<p class="lead">Твій код доступу:</p>
        <div class="code">${esc(code)}</div>
@@ -163,7 +164,7 @@ button{width:100%;background:#fff;color:var(--bg);border:0;border-radius:9px;pad
 </style></head><body><div class="wrap">
 <img class="mark" src="/img/mail-mark.png" width="235" height="40" alt="OVERHUMAN">
 ${body}
-</div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+</div></body></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
 async function createSession(env, userId) {
@@ -929,8 +930,10 @@ async function api(req, env, url, ctx) {
   const later = pr => { if (ctx && ctx.waitUntil) ctx.waitUntil(pr); else return pr; };
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
-  const body = method === 'POST' || method === 'DELETE'
-    ? await req.json().catch(() => ({})) : {};
+  /* Always a plain object (worker/input.js): null, an array or broken JSON
+     is an empty request, which each route refuses with 400 — never a 500. */
+  const body = method === 'POST' || method === 'DELETE' ? await readBody(req) : {};
+  if (!body) return bad('Запит завеликий', 413);
 
   /* --- public --- */
   if (p === 'auth/request' && method === 'POST') {
@@ -1206,8 +1209,8 @@ async function api(req, env, url, ctx) {
   if (p === 'state' && method === 'POST') { await stateTables(env); return writeState(env, me, body); }
 
   if (p === 'me' && method === 'POST') {
-    const name = (body.name || '').trim().slice(0, 40) || null;
-    let handle = (body.handle || '').trim().toLowerCase();
+    const name = str(body.name, 40) || null;
+    let handle = str(body.handle, 60).toLowerCase();
     if (handle && handle !== me.handle) {
       if (!validHandle(handle)) return bad('Нікнейм: 3–20 символів, латиниця, цифри, _');
       const taken = await env.DB.prepare('SELECT 1 FROM users WHERE handle = ?1').bind(handle).first();
@@ -1226,7 +1229,7 @@ async function api(req, env, url, ctx) {
 
   /* --- workouts --- */
   if (p === 'workouts' && method === 'POST') {
-    const list = Array.isArray(body.workouts) ? body.workouts.slice(0, 50) : [];
+    const items = recs(body.workouts, 50);
     const stmt = env.DB.prepare(
       `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
        VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)
@@ -1234,9 +1237,9 @@ async function api(req, env, url, ctx) {
          week=excluded.week, duration_min=excluded.duration_min, volume_kg=excluded.volume_kg,
          sets=excluded.sets, payload=excluded.payload`
     );
-    const batch = list.filter(w => w && w.id && w.date).map(w => stmt.bind(
-      String(w.id).slice(0, 40), me.id, String(w.date).slice(0, 10),
-      (w.title || '').slice(0, 120), (w.meso || '').slice(0, 60),
+    const batch = items.filter(w => str(w.id, 40) && /^\d{4}-\d\d-\d\d$/.test(str(w.date, 10))).map(w => stmt.bind(
+      str(w.id, 40), me.id, str(w.date, 10),
+      str(w.title, 120), str(w.meso, 60),
       w.week | 0, w.duration_min | 0, +w.volume_kg || 0, w.sets | 0,
       JSON.stringify(w.payload || {}).slice(0, 200000), now()
     ));
@@ -1494,13 +1497,12 @@ async function api(req, env, url, ctx) {
   if (p === 'invites' && method === 'POST') {
     const at = +body.starts_at;
     if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
-    const handles = (Array.isArray(body.guests) ? body.guests : []).slice(0, 20)
-      .map(h => String(h).trim().toLowerCase());
+    const handles = list(body.guests, 20).map(h => str(h, 60).toLowerCase()).filter(Boolean);
     if (!handles.length) return bad('Обери, кого кличеш');
     const id = uid();
     const stmts = [env.DB.prepare(
       'INSERT INTO invites (id,host_id,starts_at,place,note,created_at) VALUES (?1,?2,?3,?4,?5,?6)'
-    ).bind(id, me.id, at, (body.place || '').slice(0, 80) || null, (body.note || '').slice(0, 200) || null, now())];
+    ).bind(id, me.id, at, str(body.place, 80) || null, str(body.note, 200) || null, now())];
     const guests = [];
     for (const h of handles) {
       const o = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
@@ -1564,8 +1566,11 @@ export default {
     }
 
     if (url.pathname === '/api/auth/browser-login' && req.method === 'POST') {
-      const form = await req.formData();
-      const t = String(form.get('t') || ''), code = String(form.get('code') || '');
+      /* Anything that is not a posted form is a page that cannot sign anyone
+         in — said as 400 on the page, never thrown as a 500. */
+      const form = await readForm(req);
+      if (!form) return loginPage(null, null, 'Посилання неповне.', 400);
+      const t = str(form.get('t'), 100), code = str(form.get('code'), 12);
       const row = await env.DB.prepare(
         'SELECT * FROM login_codes WHERE token_hash = ?1 AND used_at IS NULL AND expires_at > ?2'
       ).bind(await sha256(t), now()).first();
