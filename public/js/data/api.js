@@ -441,10 +441,16 @@ async function respondFriend(handle,accept){
     const r=await api('friends/respond',{method:'POST',body:{handle,accept}});
     if(accept&&r.status==='accepted')toast(tr('Тепер ви друзі'));
     crewQuiet('friends');pulse();
-  }catch(e){toast(e.message)}
+  }catch(e){toast(tr(e.message))}
+}
+/* Ending a friendship is its own route: "declining" only answers a request
+   that is still pending, and the server refuses it for an accepted one. */
+async function removeFriend(handle){
+  try{await api('friends',{method:'DELETE',body:{handle}});crewQuiet('friends');pulse()}
+  catch(e){toast(tr(e.message))}
 }
 function unfriend(handle,name){
-  confirmSheet(tr('Видалити з друзів?'),'@'+handle+' · '+tr('Листування закриється. Додати знову можна новим запитом.'),'Видалити',function(){respondFriend(handle,false)});
+  confirmSheet(tr('Видалити з друзів?'),'@'+handle+' · '+tr('Листування закриється. Додати знову можна новим запитом.'),'Видалити',function(){removeFriend(handle)});
 }
 
 /* ---------- messages ---------- */

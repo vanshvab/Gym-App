@@ -1,0 +1,75 @@
+/* The real Worker over a real schema — the stand used by the server tests.
+
+   worker/index.js is imported as the module that ships. D1 is node:sqlite
+   loaded from the real schema.sql, so a column that does not exist, a
+   constraint, or SQLite's limit on bound parameters fails here the way it
+   fails in production. It reports meta.changes like D1 does, because
+   several guarantees ("only if still pending", "only if the rev is still
+   N") are built on how many rows an UPDATE touched.
+
+   Nothing outside the account is reachable: fetch() throws, as it does when
+   the network or a provider is down, so a route that leans on one has to
+   answer with a reason instead of a 500.                                   */
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+process.removeAllListeners('warning');
+const {DatabaseSync}=require('node:sqlite');
+const ROOT=path.join(__dirname,'..');
+
+function d1(){
+  const db=new DatabaseSync(':memory:');
+  db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
+  const meta=r=>({success:true,meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}});
+  const stmt=(sql,args=[])=>({
+    sql,
+    bind:(...a)=>stmt(sql,a),
+    first:async col=>{const r=db.prepare(sql).get(...args)||null;return col&&r?r[col]:r},
+    all:async()=>({results:db.prepare(sql).all(...args),success:true}),
+    run:async()=>meta(db.prepare(sql).run(...args)),
+    _run:()=>{
+      const s=db.prepare(sql);
+      return /^\s*(SELECT|WITH)\b/i.test(sql)?{results:s.all(...args),success:true}:meta(s.run(...args));
+    }
+  });
+  return{db,prepare:sql=>stmt(sql),
+    exec:async sql=>{db.exec(sql);return{count:1}},
+    batch:async list=>{db.exec('BEGIN');try{const out=list.map(s=>s._run());db.exec('COMMIT');return out}
+                       catch(e){db.exec('ROLLBACK');throw e}}};
+}
+
+let worker=null;
+async function boot(){
+  if(!worker){
+    /* No provider is reachable from a test: the network is down. */
+    globalThis.fetch=async()=>{throw new Error('network unavailable in tests')};
+    worker=(await import(path.join(ROOT,'worker','index.js'))).default;
+  }
+  const DB=d1();
+  const env={DB,ASSETS:{fetch:()=>new Response('asset')}};
+  const waits=[];
+  const ctx={waitUntil:p=>waits.push(Promise.resolve(p).catch(()=>{}))};
+  let n=0;
+  /* A real account: a users row and a session whose token is only stored hashed. */
+  function user(handle,name){
+    const id='u'+(++n), token=crypto.randomBytes(32).toString('hex');
+    DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)')
+      .run(id,handle+'@example.no',handle,name||handle,1);
+    DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
+      .run(crypto.createHash('sha256').update(token).digest('hex'),id,1,Date.now()+1e10);
+    return{id,handle,token};
+  }
+  /* body: an object is sent as JSON; a string is sent as it is, so a
+     caller can send "null", "[]", a half-written object or nothing. */
+  async function call(method,p,body,who,headers){
+    const h=Object.assign({},headers||{});
+    if(who)h.authorization='Bearer '+who.token;
+    const init={method,headers:h};
+    if(body!==undefined){init.body=typeof body==='string'?body:JSON.stringify(body);
+      if(!h['content-type'])h['content-type']='application/json'}
+    const res=await worker.fetch(new Request('https://overhuman.app/api/'+p,init),env,ctx);
+    let data=null;const text=await res.text();try{data=JSON.parse(text)}catch(e){data=text}
+    return{status:res.status,data,headers:res.headers};
+  }
+  return{env,DB,user,call,settle:()=>Promise.all(waits),fetchRaw:(req)=>worker.fetch(req,env,ctx)};
+}
+
+module.exports={boot,d1,ROOT};

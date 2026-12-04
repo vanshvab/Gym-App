@@ -1354,14 +1354,27 @@ async function api(req, env, url, ctx) {
     const h = String(body.handle || '').trim().toLowerCase();
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
-    if (body.accept) {
-      await env.DB.batch([
-        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
-        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
+    /* Only the person a request was sent to can say yes, and only while it is
+       still a request. An accepted row is what opens someone's feed, comments
+       and messages, so the sender must never be able to grant it to herself. */
+    const req0 = await env.DB.prepare('SELECT status, requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2')
+      .bind(me.id, other.id).first();
+    if (!req0) return bad('Запиту немає', 404);
+    if (req0.status !== 'pending') return bad('На цей запит вже відповіли', 409);
+    if (body.accept === true) {
+      if (req0.requested_by !== other.id) return bad('Прийняти запит може лише той, кому його надіслали', 403);
+      /* The conditions are repeated in the UPDATE, so two answers arriving at
+         once cannot both win: the second touches no row. */
+      const [r1] = await env.DB.batch([
+        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?2`).bind(me.id, other.id),
+        env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2 AND status='pending' AND requested_by=?1`).bind(other.id, me.id),
       ]);
+      if (!r1 || !r1.meta || !r1.meta.changes) return bad('На цей запит вже відповіли', 409);
       later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Запит у друзі прийнято', 'Friend request accepted'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
       return json({ status: 'accepted' });
     }
+    /* Declining, or the sender taking her request back. An accepted
+       friendship is ended with DELETE /friends, never by "declining" it. */
     await env.DB.batch([
       env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(me.id, other.id),
       env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(other.id, me.id),
