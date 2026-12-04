@@ -10,7 +10,7 @@
 /* ============================================================
    SCREEN: exercise card
    ============================================================ */
-let EXMETRIC='e1rm', EXPER='week', EXTECH={};
+let EXMETRIC='e1rm', EXPER='week';
 const EXM={e1rm:'Орієнтовний 1ПМ',w:'Найбільша вага',reps:'Повторення',vol:'Обʼєм',stim:'Стимулюючі повтори'};
 const EXKEY={e1rm:'e1rm',w:'top',reps:'reps',vol:'vol',stim:'stim'};
 const EXPERS={session:'Сесії',week:'Тижні',month:'Місяці'};
@@ -88,17 +88,11 @@ function viewEx(p){
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
   let h='<button class="backlink" onclick="back()">‹ Назад</button>';
-  h+='<h2 style="font-size:28px;margin:12px 0 4px">'+esc(exShown(ex))+'</h2>'+sub;
-  /* The movement itself, where there is a verified picture of it. The two
-     frames are its start and its finish; nothing is drawn at all when the
-     movement has no match, because a wrong picture teaches a wrong lift. */
+  /* The picture is a small rounded square beside the name; the movement
+     itself, start and finish, plays inside "Техніка виконання". */
   const fr=typeof exFrames==='function'?exFrames(ex.id,ex):null;
-  if(fr&&fr.fig)h+='<div class="exframe fig" style="margin-top:12px" role="img" aria-label="'+esc(exShown(ex))+'">'+
-    '<img src="'+esc(fr[0])+'" alt="" decoding="async"><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
-  else if(fr)h+='<div class="exframe" style="margin-top:12px">'+
-    '<img src="'+esc(fr[0])+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'+
-    '<img src="'+esc(fr[1])+'" alt="" loading="lazy" decoding="async">'+
-    '</div>';
+  h+='<div class="exhead2">'+(fr?'<button class="exhpic" aria-label="'+esc(tr('Техніка виконання'))+'" onclick="exTechOpen(\''+esc(id)+'\')">'+exPic(ex,76)+'</button>':'')+
+    '<div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
 
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */
@@ -110,11 +104,9 @@ function viewEx(p){
   h+=exLenNote(ex);
 
   /* description, with the technique one tap behind it */
-  if(d){
-    h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p>';
-    h+='<button class="btn sm block" style="margin-top:12px" aria-expanded="'+(EXTECH[id]?'true':'false')+'" onclick="exTech(this)" data-id="'+esc(id)+'">'+
-      (EXTECH[id]?'Сховати техніку':'Техніка виконання')+'</button>';
-    if(EXTECH[id])h+=exTechHTML(d);
+  if(d||fr){
+    if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p>';
+    h+='<button class="btn sm block" style="margin-top:12px" onclick="exTechOpen(\''+esc(id)+'\')">'+esc(tr('Техніка виконання'))+'</button>';
   }else if(ex.custom){
     h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
   }
@@ -169,7 +161,17 @@ function prRow(l,v,d){
   return'<div class="lrow"><span class="grow sm">'+l+'</span><div style="text-align:right"><b class="num sm" style="color:var(--signal)">'+v+'</b>'+
     (d?'<div class="tiny dim">'+fmtD(d)+'</div>':'')+'</div></div>';
 }
-function exTech(el){const id=el.dataset.id;EXTECH[id]=!EXTECH[id];render()}
+/* The technique in a sheet: the movement playing on top (start and finish
+   crossfading), the steps and the mistakes under it. */
+function exTechOpen(id){
+  const ex=exById(id); if(!ex)return;
+  const d=exDetail(id,LANGUAGE()==='en'?'en':'uk'), fr=typeof exFrames==='function'?exFrames(id,ex):null;
+  let h='<h3>'+esc(exShown(ex))+'</h3>';
+  if(fr)h+='<div class="exframe'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(exShown(ex))+'">'+
+    '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
+  if(d)h+=exTechHTML(d);
+  sheet(h);
+}
 
 /* ---------- notes ---------- */
 let EXNT=null;
