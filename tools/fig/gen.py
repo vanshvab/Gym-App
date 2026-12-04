@@ -5,20 +5,6 @@ import math, os, json
 
 GROUND = 186
 L = dict(torso=54, neck=8, upper=31, fore=28, hand=9, thigh=46, shin=44, foot=19)
-
-# Two builds of the same figure. The SKELETON never changes: segment lengths
-# above, joint positions, and every pose angle in patterns.py are shared, so
-# both figures stand on the same floor, grip the same bar and lie on the same
-# bench. Only the outline drawn over that skeleton differs — shoulders, chest,
-# waist, hips, limb thickness, hair. Change a length here and every pattern
-# would have to be re-posed against the props, which is why none of them move.
-FEM = False
-def set_fem(v):
-    global FEM
-    FEM = bool(v)
-def fm(m, f):
-    """The male measurement, or the female one when drawing her."""
-    return f if FEM else m
 EDGE = '#2b2c31'; DET = '#4a4b52'
 DEFS = ('<defs>'
  '<linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2c2ca"/><stop offset="1" stop-color="#83838c"/></linearGradient>'
@@ -80,43 +66,34 @@ class Fig:
     def torso(s):
         hip, sh = s.j['hip'], s.j['sh']; t = s.a['torso']; f = s.a['front']; b = f+180
         q = lambda d: pt(sh, t, -d)
-        Pp = [pt(sh, b, fm(9, 8)), pt(q(-3), f, 3), pt(q(-1), f, fm(12.5, 11.5)),
-              pt(q(13), f, fm(15.5, 16.5)), pt(q(26), f, fm(11.5, 9.6)),
-              pt(q(41), f, fm(11, 10.2)), pt(hip, f, fm(11, 12)),
-              pt(pt(hip, t, -7), f, fm(8, 9)), pt(pt(hip, t, -9), b, fm(7, 8)),
-              pt(hip, b, fm(13, 15)), pt(q(37), b, fm(10, 11.5)), pt(q(15), b, fm(12.5, 11.5))]
+        Pp = [pt(sh, b, 9), pt(q(-3), f, 3), pt(q(-1), f, 12.5), pt(q(13), f, 15.5), pt(q(26), f, 11.5),
+              pt(q(41), f, 11), pt(hip, f, 11), pt(pt(hip, t, -7), f, 8), pt(pt(hip, t, -9), b, 7),
+              pt(hip, b, 13), pt(q(37), b, 10), pt(q(15), b, 12.5)]
         det = [D([pt(q(6), f, 6), pt(q(19), f, 10), pt(q(25), f, 6)]), D([pt(q(30), f, 8), pt(q(46), f, 8)]),
                D([pt(q(10), b, 4), pt(q(30), b, 6)])]
         return [P(smooth(Pp), 'url(#gb)')] + det
 
     def leg(s, k, fill):
         j = s.j; a = s.a
-        return [P(limb(j['hip'], j['kn'+k], fm(11, 12), 6.8, .35, fm(12.5, 13.4), 2.5), fill),
+        return [P(limb(j['hip'], j['kn'+k], 11, 6.8, .35, 12.5, 2.5), fill),
                 P(limb(j['kn'+k], j['an'+k], 6.6, 3.8, .3, 7.6, -2.4), fill),
                 P(limb(j['heel'+k], j['toe'+k], 4.4, 2.6, .3, 4.6, 0), fill)] + \
                ([D([pt(j['hip'], a['thighn'], 12), pt(j['hip'], a['thighn'], 36)])] if k == 'n' else [])
 
     def arm(s, k, fill):
         j = s.j; a = s.a
-        o = [P(limb(j['sh'], j['el'+k], fm(7.4, 6.6), fm(5.2, 4.8), .45, fm(7.8, 7.0), 1.8), fill),
-             P(limb(j['el'+k], j['wr'+k], fm(5.6, 5.0), 3.4, .25, fm(6.4, 5.8), 0), fill),
+        o = [P(limb(j['sh'], j['el'+k], 7.4, 5.2, .45, 7.8, 1.8), fill),
+             P(limb(j['el'+k], j['wr'+k], 5.6, 3.4, .25, 6.4, 0), fill),
              P(limb(j['wr'+k], pt(j['wr'+k], a.get('hand'+k, a['fore'+k]), L['hand']), 3.6, 3.0, .5, 3.9, 0), fill)]
         if k == 'n':
-            o.append(P(limb(pt(j['sh'], a['uppern'], -3), pt(j['sh'], a['uppern'], 14), fm(8.6, 7.6), fm(5.5, 5.0), .35, fm(9.4, 8.3), 0), fill))
+            o.append(P(limb(pt(j['sh'], a['uppern'], -3), pt(j['sh'], a['uppern'], 14), 8.6, 5.5, .35, 9.4, 0), fill))
         return o
 
     def headparts(s):
         j = s.j; a = s.a
-        o = [P(limb(j['sh'], j['neck'], fm(5, 4.6), fm(5.4, 5.0), .5, fm(5.6, 5.2), 0), 'url(#gb)')]
+        o = [P(limb(j['sh'], j['neck'], 5, 5.4, .5, 5.6, 0), 'url(#gb)')]
         h = j['head']; ang = a['neck']
-        if FEM:
-            # Gathered hair, behind the skull and following the body's own
-            # frame rather than the screen, so it still hangs the right way
-            # when she is lying on a bench or hanging from a bar.
-            back = a['front'] + 180
-            base = pt(h, back, 6)
-            o.append(P(limb(base, pt(pt(h, back, 10), a['neck'] + 180, 11), 7.2, 4.4, .4, 7.4, 0), 'url(#gb)'))
-        o.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" transform="rotate(%.0f %.1f %.1f)" fill="url(#gb)" stroke="%s" stroke-width="1.3"/>' % (h[0], h[1], fm(10.5, 10.0), fm(9, 8.6), ang, h[0], h[1], EDGE))
+        o.append('<ellipse cx="%.1f" cy="%.1f" rx="10.5" ry="9" transform="rotate(%.0f %.1f %.1f)" fill="url(#gb)" stroke="%s" stroke-width="1.3"/>' % (h[0], h[1], ang, h[0], h[1], EDGE))
         return o
 
 # ---------------- props ----------------
@@ -208,27 +185,23 @@ class Front:
     def parts(s, eq=None):
         j = s.j; o = []
         for side in 'RL':
-            o.append(P(limb(j['hp'+side], j['kn'+side], fm(10.5, 11.5), 6.6, .35, fm(11.5, 12.3), 0), 'url(#gb)'))
+            o.append(P(limb(j['hp'+side], j['kn'+side], 10.5, 6.6, .35, 11.5, 0), 'url(#gb)'))
             o.append(P(limb(j['kn'+side], j['an'+side], 6.4, 3.8, .3, 7.2, 0), 'url(#gb)'))
             o.append(P(limb(j['an'+side], j['toe'+side], 4, 3, .5, 4.2, 0), 'url(#gb)'))
         cx = j['hip'][0]; hy = j['hip'][1]; sy = j['shc'][1]
-        sw_, ch, wa, hu, hl = (21, 19, 14, 13, 15) if not FEM else (18.5, 17.6, 12.2, 16.4, 17.6)
-        tor = [(cx-sw_, sy+1), (cx-10, sy-3), (cx+10, sy-3), (cx+sw_, sy+1), (cx+ch, sy+16), (cx+wa, sy+33),
-               (cx+hu, hy-6), (cx+hl, hy+4), (cx, hy+8), (cx-hl, hy+4), (cx-hu, hy-6), (cx-wa, sy+33), (cx-ch, sy+16)]
+        tor = [(cx-21, sy+1), (cx-10, sy-3), (cx+10, sy-3), (cx+21, sy+1), (cx+19, sy+16), (cx+14, sy+33),
+               (cx+13, hy-6), (cx+15, hy+4), (cx, hy+8), (cx-15, hy+4), (cx-13, hy-6), (cx-14, sy+33), (cx-19, sy+16)]
         o.append(P(limb((cx, sy-2), (cx, sy-12), 5, 5.5, .5, 5.6, 0), 'url(#gb)'))
         o.append(P(smooth(tor), 'url(#gb)'))
         o += [D([(cx, sy+4), (cx, hy-4)]), D([(cx-15, sy+19), (cx-3, sy+22)]), D([(cx+15, sy+19), (cx+3, sy+22)]),
               D([(cx-9, sy+33), (cx+9, sy+33)])]
-        if FEM:
-            hx, hy_ = j['head']
-            o.append(P(limb((hx, hy_ - 1), (hx, hy_ + 15), 10.0, 5.2, .35, 9.6, 0), 'url(#gb)'))
-        o.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="url(#gb)" stroke="%s" stroke-width="1.3"/>' % (j['head'] + (fm(9, 8.6), fm(10.5, 10.2), EDGE)))
+        o.append('<ellipse cx="%.1f" cy="%.1f" rx="9" ry="10.5" fill="url(#gb)" stroke="%s" stroke-width="1.3"/>' % (j['head'] + (EDGE,)))
         for side in 'RL':
             sg = 1 if side == 'R' else -1; a = s.a
-            o.append(P(limb(j['sh'+side], j['el'+side], fm(7, 6.4), fm(5, 4.6), .45, fm(7.4, 6.7), 0), 'url(#gb)'))
-            o.append(P(limb(j['el'+side], j['wr'+side], fm(5.4, 4.9), 3.4, .25, fm(6.2, 5.6), 0), 'url(#gb)'))
+            o.append(P(limb(j['sh'+side], j['el'+side], 7, 5, .45, 7.4, 0), 'url(#gb)'))
+            o.append(P(limb(j['el'+side], j['wr'+side], 5.4, 3.4, .25, 6.2, 0), 'url(#gb)'))
             o.append(P(limb(j['wr'+side], j['gr'+side], 3.6, 3.2, .5, 3.9, 0), 'url(#gb)'))
-            o.append(P(limb((j['sh'+side][0]-2*sg, j['sh'+side][1]-2), (j['sh'+side][0]+4*sg, j['sh'+side][1]+9), fm(8.4, 7.5), fm(6, 5.4), .4, fm(8.8, 7.9), 0), 'url(#gb)'))
+            o.append(P(limb((j['sh'+side][0]-2*sg, j['sh'+side][1]-2), (j['sh'+side][0]+4*sg, j['sh'+side][1]+9), 8.4, 6, .4, 8.8, 0), 'url(#gb)'))
             if eq == 'dumbbell': o.append(dumbbell(j['gr'+side], 6.5))
             if eq == 'kettlebell': o.append(kettlebell(j['gr'+side]))
         return o

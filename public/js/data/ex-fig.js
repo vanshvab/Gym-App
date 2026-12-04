@@ -2,10 +2,6 @@
 // (public/img/fig/<pattern>-<variant>-0.svg / -1.svg, drawn by tools/fig).
 // The pattern comes from the exercise name, the variant from the equipment,
 // so custom exercises get a fitting picture too.
-//
-// Two sets of the same file names: img/fig is the male figure, img/fig/f the
-// female one. Same skeleton and the same pose in both, so only the directory
-// changes — which is why FIG_VAR below serves both and is written once.
 const FIG_RULES=[
   [/neck.*(lateral|side)|lateral.*neck/,'neck_lat'],[/neck.*ext|harness/,'neck_ext'],[/neck|chin tuck|head lift/,'neck'],
   [/tib|dorsiflex/,'tib'],[/jefferson/,'rdl'],[/reverse nordic/,'legext'],[/jumping jack|high knee|skip/,'jack'],[/rotary torso/,'twist'],[/wrist|finger curl|gripper|plate pinch|roller/,'wrist'],
@@ -56,13 +52,8 @@ function figPattern(e){
 function figVariant(eq){
   return eq==='smith'?'barbell':({barbell:1,dumbbell:1,kettlebell:1,cable:1,band:1,plate:1})[eq]?eq:'x';
 }
-/* The second argument is the lifter's sex. It is read here rather than passed
-   down from every caller so that a screen which forgets to pass it still
-   draws the right figure; '' (not answered) keeps the one we have always
-   drawn. */
-function exFigBase(e,sex){
+function exFigBase(e){
   const p=figPattern(e),vs=FIG_VAR[p];
   if(!vs)return null;
-  const s=sex!==undefined?sex:(typeof SEX==='function'?SEX():'');
-  return 'img/fig/'+(s==='f'?'f/':'')+p+'-'+(vs[figVariant(e&&e.eq)]||vs.x);
+  return 'img/fig/'+p+'-'+(vs[figVariant(e&&e.eq)]||vs.x);
 }
