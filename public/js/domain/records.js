@@ -17,7 +17,8 @@ function prs(exId){
     const en=s.entries.find(e=>e.exId===exId); if(!en)return;
     let sv=0;
     (en.sets||[]).forEach(x=>{
-      if(!x.done||!x.reps||x.warm)return;
+      /* Unconfirmed imported numbers are not records. */
+      if(!isWork(x))return;
       sv+=(x.w||0)*x.reps;
       if(x.w>hw){hw=x.w;hwD=s.date}
       const e=e1rm(loadOf(x,exId,s.date),x.reps,setRIR(x)); if(e>b1){b1=e;b1D=s.date}
@@ -29,11 +30,11 @@ function prs(exId){
   return{hw,hwD,b1,b1D,bsv,bsvS,bses,bsesD,byReps};
 }
 function isPR(exId,set,beforeId){
-  if(!set.w||!set.reps||set.warm)return false;
+  if(!set.w||!set.reps||set.warm||set.odd)return false;
   let best=0;
   ST.sessions.forEach(s=>{if(s.id===beforeId)return;
     const en=s.entries.find(e=>e.exId===exId);if(!en)return;
-    (en.sets||[]).forEach(x=>{if(x.done&&!x.warm&&x.reps===set.reps&&x.w>best)best=x.w})});
+    (en.sets||[]).forEach(x=>{if(isWork(x)&&x.reps===set.reps&&x.w>best)best=x.w})});
   return set.w>best&&best>0;
 }
 /* A session in three numbers: working sets, stimulating reps, and how many of

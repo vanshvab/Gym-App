@@ -562,7 +562,7 @@ function workoutsRun(text,batch,a){
     let d=hevyDate(start);
     if(!d||iso(d)!==day)d=new Date(day+'T00:00:00');   // a date the engine reads another way: the day stands
     const end=iEnd>=0?hevyDate(rs[0][iEnd]):null;
-    const entries=[], order=[];
+    const entries=[], order=[], mine=[];   // mine: this session's unbelievable sets
     rs.forEach(r=>{
       const name=r[iEx];
       if(order.indexOf(name)<0){
@@ -573,6 +573,7 @@ function workoutsRun(text,batch,a){
           ss:(iSS>=0&&r[iSS])?('hv'+r[iSS]):null});
       }
       const en=entries[order.indexOf(name)];
+      /* collected per session; stamped with its id once the session exists */
       const type=String(iType>=0?r[iType]:'').toLowerCase();
       let w=(iW>=0?parseNum(r[iW]):0)||0; const reps=Math.round((iR>=0?parseNum(r[iR]):0)||0);
       if(lb)w=Math.round(w*LB*100)/100;
@@ -589,12 +590,17 @@ function workoutsRun(text,batch,a){
         rir:isNaN(rpe)?'':clamp(Math.round(10-rpe),0,5),
         done:true, warm:type.indexOf('warm')>=0,
         fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
-      if(bad){st.odd=bad;odd.push({date:iso(d),ex:sx?sx.name:name,w:w,reps:reps,why:bad})}
+      if(bad){st.odd=bad;mine.push({ex:sx?sx.name:name,w:w,reps:reps,why:bad,set:st})}
       en.sets.push(st);
     });
     const clean=entries.filter(e=>e.sets.length);
     if(!clean.length)return;
     const sid=uid(); batch.sessions.push(sid);
+    /* Now the session has an id, the marked sets can be pointed at. */
+    mine.forEach(function(o){
+      odd.push({id:sid,date:iso(d),name:(iTitle>=0?rs[0][iTitle]:'')||app,
+        ex:o.ex,w:o.w,reps:o.reps,why:o.why});
+    });
     const sess={id:sid,date:iso(d),started:d.getTime(),
       mesoId:null,week:0,dayIdx:0,
       dayName:(iTitle>=0?rs[0][iTitle]:'')||app,

@@ -487,6 +487,22 @@ function importDoneSheet(){
         '<button class="btn sm ghost" onclick="fragBack(\''+safeId(x.id)+'\')">Рахувати</button></div>').join('')+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="fragDropAsk()">Видалити ці тренування: '+frag.length+'</button>';
   }
+  /* Sets the app could not believe. They are already out of every count; the
+     lifter is the only one who can say which way it goes, so both answers are
+     one tap and neither is preselected. */
+  const odd=(R.odd||[]).filter(x=>impOddStill(x));
+  if(odd.length){
+    h+='<div class="sectitle">Сети з дивними числами: '+odd.length+'</div>'+
+      '<p class="muted sm">Такі числа не бувають або не бувають у людей. Сети лишаються в щоденнику, '+
+      'але поки що не йдуть ні в рекорди, ні в обʼєм, ні в розрахунок навантажень — інакше один зіпсований '+
+      'рядок у файлі став би вічним рекордом. Якщо число справжнє — підтверди, і все стане на місце.</p>'+
+      '<div class="card" style="margin-top:10px">'+odd.slice(0,12).map(function(x,i){
+        return'<div class="lrow"><div class="grow"><span class="nm sm">'+fmtShort(x.date)+' · '+esc(x.ex)+'</span>'+
+        '<div class="tiny dim">'+kgStr(x.w)+' кг × '+x.reps+' — '+esc(tr(ODD_WORD[x.why]||''))+'</div></div>'+
+        '<button class="btn sm ghost" onclick="impOddKeep('+i+')">Вірно</button></div>';
+      }).join('')+'</div>'+
+      '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="impOddDropAsk()">Видалити ці сети: '+odd.length+'</button>';
+  }
   if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'))h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
@@ -496,6 +512,49 @@ function importDoneSheet(){
   if(R.results.length>1)h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+R.group+'\',1)">Скасувати весь цей імпорт</button>';
   resheet(h);
 }
+/* One marked set, and what can be done about it.
+
+   `impOddStill` asks whether the mark is still there: once the lifter confirms
+   a number, or deletes the set, the row drops off the list by itself instead
+   of being tracked separately.
+
+   Finding it by its numbers rather than by an index is deliberate: the list
+   is rebuilt after every answer, and an index into a list that reorders is
+   how the wrong row gets deleted. */
+function impOddFind(x){
+  const s=ST.sessions.find(function(s){return s.id===x.id});
+  if(!s)return null;
+  for(const en of (s.entries||[])){
+    const st=(en.sets||[]).find(function(t){return t.odd===x.why&&t.w===x.w&&t.reps===x.reps});
+    if(st)return{sess:s,en:en,set:st};
+  }
+  return null;
+}
+const impOddStill=x=>!!impOddFind(x);
+/* The lifter's word: the number is real. The set rejoins the counts, and
+   every record and volume figure is worked out from the log, so nothing has
+   to be recomputed by hand. */
+function impOddKeep(i){
+  const list=(IMPDONE&&IMPDONE.odd||[]).filter(impOddStill), x=list[i];
+  if(!x)return;
+  const hit=impOddFind(x); if(!hit)return;
+  delete hit.set.odd;
+  save(); importDoneSheet(); render();
+}
+function impOddDropAsk(){
+  const list=(IMPDONE&&IMPDONE.odd||[]).filter(impOddStill);
+  if(!list.length)return;
+  confirmSheet(tr('Видалити ці сети?'),
+    tr('Зникне сетів: ')+list.length+tr('. Самі тренування лишаться. Повернути можна буде лише новим імпортом.'),
+    'Видалити',function(){
+      list.forEach(function(x){
+        const hit=impOddFind(x); if(!hit)return;
+        hit.en.sets=hit.en.sets.filter(function(t){return t!==hit.set});
+      });
+      save(); importDoneSheet(); render();
+    });
+}
+
 /* The person was there; the judgement was ours. */
 function dayBack(d){
   setDayCounted(d,true);

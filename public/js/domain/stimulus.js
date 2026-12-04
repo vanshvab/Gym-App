@@ -45,7 +45,15 @@ function setRIR(s){
   if(s.fail)return 0;
   return (typeof s.rir==='number'&&s.rir>=0)?s.rir:null;
 }
-const isWork=s=>!!(s&&s.done&&!s.warm&&s.reps>0);
+/* `odd` is a set whose numbers the app could not believe and nobody has
+   confirmed yet — a 99999 kg row out of an imported file. It happened, so it
+   stays in the diary and on the screen; but until somebody says the numbers
+   are real, they are kept out of everything that is counted or compared:
+   tonnage, stimulating reps, weekly volume against the landmarks, measured
+   performance and the sets it moves. Believing them is the expensive
+   mistake — one bad row would become a personal best and then quietly
+   rewrite next week's plan. */
+const isWork=s=>!!(s&&s.done&&!s.warm&&s.reps>0&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
 
 function stimOfSet(s){

@@ -263,7 +263,11 @@ function importCommit(files,choices){
   const days={}; ST.food.log.forEach(x=>{if(mine[x.imp])days[x.date]=1});
   const partial=excludedDays().filter(d=>days[d.date]);
   const frag=[]; results.forEach(r=>(r.frag||[]).forEach(x=>frag.push(x)));
-  return{group:group,results:results,overlaps:plan.overlaps,partial:partial,frag:frag};
+  /* Sets whose numbers could not be believed. They are in the diary and out
+     of every count until the lifter says otherwise, so the result screen has
+     to show them — a mark nobody is shown is a mark that does nothing. */
+  const odd=[]; results.forEach(r=>(r.odd||[]).forEach(x=>odd.push(x)));
+  return{group:group,results:results,overlaps:plan.overlaps,partial:partial,frag:frag,odd:odd};
 }
 /* Sessions deleted outright — fragments the lifter did not want kept. */
 function dropSessions(ids){
