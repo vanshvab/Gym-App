@@ -659,14 +659,15 @@ function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
   const inner=a?'<img src="'+a+'" alt="">':esc(ini);
   if(!edit)return '<span class="'+cls+(a?' hasimg':'')+'">'+inner+'</span>';
-  return '<button class="'+cls+(a?' hasimg':'')+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+
-    '<span class="avacam">'+icon('camera',14)+'</span></button>';
+  return '<button class="'+cls+(a?' hasimg':'')+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+'</button>';
 }
 function avaTap(){
   if(!ST.profile.avatar)return avaPick();
-  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
-    '<button onclick="closeSheet();avaPick()"><span>'+esc(tr('Обрати інше фото'))+'</span>'+icon('camera',18)+'</button>'+
-    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати фото'))+'</span>'+icon('trash',18)+'</button></div>');
+  /* The way Instagram does it: the photo itself is the button, and a tap
+     on it offers a new one or taking this one away. */
+  sheet('<div class="avash"><span class="meava hasimg"><img src="'+ST.profile.avatar+'" alt=""></span></div><div class="menu">'+
+    '<button onclick="closeSheet();avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
+    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>');
 }
 function avaDrop(){
   confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();closeSheet();render()});
