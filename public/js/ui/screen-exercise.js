@@ -281,44 +281,34 @@ function filterPanel(ctx){
   }
   return h+'</div>';
 }
-function exRowHTML(e,act,extra){
-  /* The figure goes first, so a list scanned down the left edge is read by
-     what each movement trains before it is read by its name. */
-  return'<div class="lrow"><button class="grow exrow" style="text-align:left" onclick="'+act+'">'+
-    exPic(e,36)+'<span class="exrowt">'+
-    '<span class="nm sm">'+esc(exShown(e))+'</span>'+(e.custom?' <span class="tiny dim">· своя</span>':'')+
-    '<div class="tiny dim">'+esc(musLine(e))+' · '+esc(eqLabel(e.eq))+'</div></span></button>'+(extra||'')+'</div>';
-}
-/* The size of the list, said once in its heading — only when a search or a
-   filter has narrowed it, because "547 of 547" says nothing. */
-function exListHead(n,narrowed){
-  return narrowed?'<div class="sectitle">'+esc(tr('Знайдено'))+' · <span class="num">'+n+'</span></div>':'';
+function exRowHTML(e,act){
+  /* The picture goes first, so a list scanned down the left edge is read by
+     what each movement trains before it is read by its name. Changing or
+     deleting one of your own is on its card. */
+  return uiRow({pic:exPic(e,36),raw:true,label:esc(exShown(e)),
+    sub:esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
 }
 function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
   const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
   const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
-  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0"><h2 class="ptitle">Вправи</h2>'+
-    '<button class="btn sm primary" onclick="newExSheet()">+ Своя</button></div>'+
-    '<input type="text" id="exq" placeholder="Пошук" autocomplete="off">'+
-    filterBar('ex');
-  if(FLTOPEN&&FLTOPEN.ctx==='ex')return h+filterPanel('ex');
-  if(!list.length){
+  const top=uiStack('<input type="text" id="exq" placeholder="'+esc(tr('Пошук'))+'" autocomplete="off">',filterBar('ex'));
+  let body;
+  if(FLTOPEN&&FLTOPEN.ctx==='ex')body=top+filterPanel('ex');
+  else if(!list.length){
     /* Say which of the two narrowed it to nothing, and offer to undo that
        rather than only offering to invent a new movement: a filter the
        lifter forgot is lit is the likeliest reason an obvious lift is
        missing. */
-    h+='<div class="empty" style="margin-top:18px"><p class="sm muted">Нічого не знайдено.</p>'+
-      ((m||eq)?'<button class="btn sm block" style="margin-top:10px" onclick="window.__exm=\'\';window.__exeq=\'\';render()">Зняти фільтри</button>':'')+
-      '<button class="btn sm primary" style="margin-top:10px" onclick="newExSheet({q:1})">+ Створити свою вправу</button></div>';
-    return h;
+    body=top+uiStack('<p class="sm muted">'+esc(tr('Нічого не знайдено.'))+'</p>',
+      (m||eq)?uiBtn('Зняти фільтри',"window.__exm='';window.__exeq='';render()"):'',
+      uiBtn('+ Створити свою вправу','newExSheet({q:1})','primary'));
+  }else{
+    body=top+uiList(shown.map(e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})")),
+        (q.trim()||m||eq)?tr('Знайдено')+' · '+list.length:'')+
+      (shown.length<list.length?uiBtn('Показати ще','exMore()'):'');
   }
-  h+=exListHead(list.length,!!(q.trim()||m||eq))+'<div class="card">'+
-    shown.map(e=>exRowHTML(e,'go(\'ex\',{id:\''+esc(e.id)+'\'})',e.custom?
-      '<button class="iconbtn del" aria-label="Видалити" data-id="'+esc(e.id)+'" onclick="delEx(this.dataset.id)">'+icon('trash',18)+'</button>':'')).join('')+'</div>';
-  if(shown.length<list.length)h+='<button class="btn sm block" style="margin-top:10px" onclick="exMore()">Показати ще</button>';
-  return h;
+  return uiScreen({title:'Вправи',right:uiBtn('+ Своя','newExSheet()','primary'),body:body});
 }
 
 /* ============================================================
@@ -482,17 +472,16 @@ function pickBody(q){
   /* An open filter shows its options where the list was. */
   if(FLTOPEN&&FLTOPEN.ctx==='pick')return filterPanel('pick');
   const list=exFilter(q||'',m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
-  /* Made here, it goes back through pickTake, so the search closes first. */
-  let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:pickTake,q:1})">+ Створити свою вправу</button>';
-  if(!String(q||'').trim()&&!m&&!eq){
-    const rec=recentEx(8);
-    if(rec.length)h+='<div class="sectitle">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
-      '<div class="sectitle">Усі вправи</div>';
-  }
-  if(!list.length)h+='<p class="muted sm" style="margin-top:10px">Нічого не знайдено.</p>';
-  else h+=exListHead(list.length,!!(String(q||'').trim()||m||eq))+'<div>'+shown.map(pickRow).join('')+'</div>'+
-    (shown.length<list.length?'<button class="btn sm block" style="margin-top:8px" onclick="pickMore()">Показати ще</button>':'');
-  return h;
+  const narrowed=!!(String(q||'').trim()||m||eq);
+  const parts=[
+    /* Made here, it goes back through pickTake, so the search closes first. */
+    uiBtn('+ Створити свою вправу','newExSheet({cb:pickTake,q:1})')
+  ];
+  if(!narrowed){const rec=recentEx(8);if(rec.length)parts.push(uiList(rec.map(pickRow),'Останні'))}
+  if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>');
+  else parts.push(uiList(shown.map(pickRow),narrowed?tr('Знайдено')+' · '+list.length:'Усі вправи'));
+  if(shown.length<list.length)parts.push(uiBtn('Показати ще','pickMore()'));
+  return'<div class="k-body">'+parts.join('')+'</div>';
 }
 /* A filter or "show more" redraws the list and the chips in place. The field
    is never touched: redrawing it is how a search loses what is being typed

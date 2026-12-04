@@ -50,7 +50,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   });
   await t('the exercise list keeps a gap between the filter buttons and the list',async()=>{
     await pg.evaluate(()=>{NAV=[{screen:'exList'}];render()});await pg.waitForTimeout(250);
-    const gap=await pg.evaluate(()=>{const b=document.querySelector('.fltbar');return b.nextElementSibling.getBoundingClientRect().top-b.getBoundingClientRect().bottom});
+    const gap=await pg.evaluate(()=>{const b=document.querySelector('.fltbar'),l=document.querySelector('.k-list,.card');return l.getBoundingClientRect().top-b.getBoundingClientRect().bottom});
     ok(gap>=10,'list starts '+Math.round(gap)+'px under the filters');
   });
   await t('food search: the category chips do not touch the list under them',async()=>{
