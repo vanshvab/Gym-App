@@ -1171,7 +1171,7 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
    maximum-scale=1 in the viewport would also stop it, by taking pinch-zoom
    away from everyone for good — not a trade worth making. */
 input,select,textarea{font-size:16px}
-input[type=text],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
   width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line);
   /* A form control carries an intrinsic minimum width of its own, and inside
      a flex or grid child that minimum wins over width:100%. The field then
@@ -1492,6 +1492,17 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .sheetx{position:absolute;top:26px;right:18px;width:36px;height:36px;border-radius:50%;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-2);z-index:2}
 .sheet{position:relative}
+/* Fixed-height sheet: head pinned, list scrolls (see sheetFix in shell.js). */
+.sheet.sfix{height:calc(var(--vvh,100dvh) - max(48px,env(safe-area-inset-top,0px) + 12px));max-height:none;
+  overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+.sheet.sfix .sheetc{flex:1;min-height:0;display:flex;flex-direction:column}
+.sheet.sfix .sfhead{flex:none;padding-bottom:6px;border-bottom:1px solid var(--line);margin:0 calc(-1 * max(18px,env(safe-area-inset-left,0px)));
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.sheet.sfix .sfhead h3{margin-bottom:16px}
+.sheet.sfix .sfscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding-top:4px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet.sfix input[type=search]{-webkit-appearance:none;appearance:none}
+.sheet.sfix input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 /* A list row that opens or adds something: the whole row is the button. */
 .lrow.tap{width:100%;text-align:left;min-height:56px}
 .lrow.tap::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);line-height:1;padding-left:8px}

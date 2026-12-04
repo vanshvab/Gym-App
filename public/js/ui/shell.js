@@ -95,8 +95,29 @@ function onSaveFailed(){
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;c.innerHTML=tr(html);sh.scrollTop=y;return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=y;return}
   renderSheet();
+}
+/* A sheet whose body is a long list with a search on top (the exercise picker)
+   is a fixed-height column: the head stays put, only the list scrolls. A sheet
+   that sizes itself to its content jumped every time a search narrowed the
+   list, and the field ended up under the keyboard. The marker is in the HTML,
+   so the same open sheet can be reused for a normal one after it. */
+function sheetFix(sh){if(sh&&sh.classList)sh.classList.toggle('sfix',String(SHEET||'').indexOf('class="sfhead"')>=0)}
+/* The keyboard does not shrink the layout viewport on an iPhone, so a sheet
+   pinned to the bottom of the screen sits behind it. The backdrop is fitted to
+   what is actually visible instead. */
+function fitScrim(){
+  const s=$('#scrim'), vv=typeof window!=='undefined'&&window.visualViewport;
+  if(!s||!vv)return;
+  s.style.top=Math.round(vv.offsetTop)+'px';
+  s.style.height=Math.round(vv.height)+'px';
+  s.style.bottom='auto';
+  s.style.setProperty('--vvh',Math.round(vv.height)+'px');
+}
+if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
+  window.visualViewport.addEventListener('resize',function(){fitScrim()});
+  window.visualViewport.addEventListener('scroll',function(){fitScrim()});
 }
 function closeSheet(){SHEET=null;renderSheet()}
 function sheetState(on){if(document.body&&document.body.classList)document.body.classList.toggle('sheet-open',!!on)}
@@ -111,6 +132,8 @@ function renderSheet(){
     '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button><div class="sheetc">'+tr(SHEET)+'</div></div>';
   d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
+  sheetFix(d.querySelector('.sheet'));
+  fitScrim();
   dragToClose(d);
 }
 
@@ -130,11 +153,13 @@ function renderSheet(){
 function dragToClose(scrim){
   const sh=scrim.querySelector('.sheet'), bar=scrim.querySelector('.grabwrap');
   if(!sh)return;
-  let y0=null,t0=0,dy=0,fromBar=false;
+  let y0=null,t0=0,dy=0,fromBar=false,scr=sh;
 
   const start=(e,viaBar)=>{
     if(e.touches&&e.touches.length>1)return;             // a pinch is not a drag
-    if(!viaBar&&sh.scrollTop>0)return;                   // mid-scroll: let it scroll
+    const sc=(e.target&&e.target.closest&&e.target.closest('.sfscroll'))||sh;
+    if(!viaBar&&sc.scrollTop>0)return;                   // mid-scroll: let it scroll
+    scr=sc;
     fromBar=viaBar; y0=(e.touches?e.touches[0]:e).clientY; t0=Date.now(); dy=0;
     sh.classList.add('dragging');
   };
@@ -144,7 +169,7 @@ function dragToClose(scrim){
     dy=y-y0;
     if(dy<=0){                                           // pulled back up past the start
       dy=0;sh.style.transform='';scrim.style.background='';
-      if(!fromBar&&sh.scrollTop>0){y0=null;sh.classList.remove('dragging')}
+      if(!fromBar&&scr.scrollTop>0){y0=null;sh.classList.remove('dragging')}
       return;
     }
     if(e.cancelable)e.preventDefault();

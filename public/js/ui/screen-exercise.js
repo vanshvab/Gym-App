@@ -340,8 +340,8 @@ function recentEx(n){
 }
 function pickExercise(cb){
   window.__pick=cb;window.__pickm='';window.__pickn=0;
-  sheet('<h3>Вибрати вправу</h3><input type="text" id="pq" placeholder="Пошук" autocomplete="off" oninput="window.__pickn=0;fillPick()">'+
-    '<div id="pchips" class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div><div id="plist" style="margin-top:6px"></div>');
+  sheet('<div class="sfhead"><h3>Вибрати вправу</h3><input type="search" id="pq" placeholder="Пошук" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="window.__pickn=0;fillPick()">'+
+    '<div id="pchips" class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div></div><div id="plist" class="sfscroll"></div>');
   fillPick();
 }
 function pickSetM(k){window.__pickm=k===window.__pickm?'':k;window.__pickn=0;fillPick()}
@@ -362,5 +362,6 @@ function fillPick(){
     (shown.length<list.length?'<button class="btn sm block" style="margin-top:8px" onclick="pickMore()">Показати ще</button>':'');
   pc.innerHTML=tr(muscleChips(m,'pickSetM'));
   pl.innerHTML=tr(h);
+  pl.scrollTop=0;
 }
 function filterPick(){fillPick()}

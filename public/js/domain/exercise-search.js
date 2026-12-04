@@ -137,6 +137,7 @@ function searchPass(all,qf,fuzzy){
     /* of two movements the words fit equally, the one with fewer words left over is the closer */
     sc-=Math.max(0,Math.min(x.nEn,x.nUk)-words.length)*4;
     if(x.full===qf||x.fullUk===qf)sc+=200;
+    else if(x.alias.indexOf(qf)>=0)sc+=180;   // a name another app uses for exactly this movement
     out.push({e,sc});
   });
   out.sort((a,b)=>b.sc-a.sc||(a.e.name<b.e.name?-1:1));
