@@ -318,8 +318,8 @@ t('the amounts are right, not just present',()=>{
      about 110 g of chicken. A card that says a number nobody can reach is
      worse than one that says nothing. */
   const d=A.mwTip('protein',{bw:82,carbs:380,meals:4}).d;
-  const chicken=+(/([0-9]+) г курки/.exec(d)||[])[1];
-  ok(Math.abs(chicken*0.31-33)<=4,'110 g of chicken is 34 g of protein; the card says '+chicken);
+  const chicken=+(/([0-9]+) г готової курки/.exec(d)||[])[1];
+  ok(Math.abs(chicken*0.31-33)<=4,'about 110 g of cooked chicken is 33 g of protein; the card says '+chicken);
   const light=A.mwTip('protein',{bw:58,carbs:220,meals:5}).d;
   ok(/≈23 г/.test(light),'a lighter person gets their own number: '+light);
 });
@@ -378,6 +378,58 @@ t('a goal below the per-sitting floor is still the goal',()=>{
      talking the person up to a number nobody asked for. */
   const d=A.mwTip('protein',{bw:100,protein:100,meals:4}).d;
   ok(/≈25 г/.test(d),'got '+d);
+});
+
+/* ---------- no claim stronger than its evidence ----------
+   The panel used to end "the dose beyond which protein synthesis no longer
+   rises (Schoenfeld, Aragon, 2018)". The paper says no such thing: it
+   offers 0.4 g/kg a meal over at least four meals as the arithmetic that
+   REACHES a minimum of 1.6 g/kg a day, calls that figure "not ironclad or
+   universal", works 2.2 g/kg out to 0.55 g/kg a meal, and closes by saying
+   research is still needed "to quantify a specific upper threshold".
+   Trommelen 2023 fed 100 g against 25 g and found a larger response lasting
+   past twelve hours. A ceiling the cited paper does not claim, contradicted
+   by newer work, reads on a screen as settled fact. */
+t('the app does not claim a ceiling nobody has found',()=>{
+  const all=A.mealAdvice({meals:4,bw:82,protein:175}).map(a=>a.t+' '+a.d).join(' ');
+  ok(!/не росте|не зросте|межа засвоєння|більше не засвоїться/.test(all),
+     'a ceiling on protein synthesis is back on the screen: '+all);
+  ok(/Верхньої межі немає/.test(all),'and the absence of one is said out loud');
+  ok(/Trommelen/.test(all),'with the work that showed it');
+});
+
+t('what is said about timing carries the confidence its evidence has',()=>{
+  const all=A.mealAdvice({meals:4,bw:82,protein:175}).map(a=>a.d).join(' ');
+  /* Pre-sleep casein is one borderline acute finding, not a pillar. */
+  ok(/ефект малий/.test(all),'casein is still sold as if it were settled: '+all);
+  /* Pre-training carbohydrate helps the session, and only maybe. */
+  ok(/можуть допомогти/.test(all),'pre-training carbs are stated too firmly');
+  /* And the line that names what was left out is the most useful one here. */
+  ok(/доказів не має/.test(all),'the deliberately excluded claim is no longer named');
+});
+
+t('a spacing is a range of hours, not a decimal',()=>{
+  for(let first=5*60;first<=11*60;first+=30)for(let n=3;n<=6;n++){
+    reset(first,21*60,null,23*60);
+    const w=A.mealWindows({meals:n});
+    const line=(w.find(h=>/Рівномірно/.test(h.why))||{}).why||'';
+    if(!line)continue;
+    ok(!/[0-9]\.[0-9]/.test(line),'a decimal hour reads as a prescription: '+line);
+  }
+});
+
+t('the last meal and the hour to avoid stop contradicting each other',()=>{
+  /* One said eat protein before sleep, the other said do not eat in the
+     last waking hour. Res 2012 dosed casein thirty minutes before sleep,
+     and a tub of cottage cheese is not a heavy meal: the marker names
+     volume now, which is the thing that actually costs sleep. */
+  reset(8*60,22*60,null,23*60+59);
+  const w=A.mealWindows({meals:4});
+  const avoid=(w.find(h=>h.kind==='avoid')||{}).why||'';
+  ok(avoid,'there is still a marker');
+  ok(/Великий прийом/.test(avoid),'it is about the size of the meal: '+avoid);
+  ok(/перекус/.test(avoid),'and it says a light protein snack is fine');
+  ok(!/Щільна їжа перед самим сном псує сон/.test(avoid),'the flat old claim is back');
 });
 
 console.log('');

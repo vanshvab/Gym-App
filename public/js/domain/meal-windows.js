@@ -205,13 +205,19 @@ const MW_TIPS={
    Per 100 g, from the composition tables the rest of the app uses:
      chicken breast, cooked      31 g protein
      eggs                        12.6 g protein (about 6.3 g an egg)
-     cottage cheese, 5%          17 g protein
+     cottage cheese              13 g protein — the Western tub, which is
+                                 what is on the shelf here. Eastern-style
+                                 tvorog runs 17-18 and would make this
+                                 number flatter than the plate; the card
+                                 prints the figure it used so the person can
+                                 scale it to whatever their tub says.
+     Greek yoghurt               10 g protein
      whey                        80 g protein (a 30 g scoop is about 24 g)
      rice, cooked                28 g carbohydrate
      oats, dry                   60 g carbohydrate
      banana                      23 g carbohydrate (a medium one about 27 g)
      bread                       49 g carbohydrate                          */
-const MW_P100={chicken:31,egg:12.6,curd:17,whey:80};
+const MW_P100={chicken:31,egg:12.6,curd:13,yog:10,whey:80};
 const MW_C100={rice:28,oats:60,banana:23,bread:49};
 /* Rounded the way a person serves it: to 10 g for a weighed food, to a
    whole one for a thing you count. */
@@ -219,9 +225,14 @@ const mwServe=g=>Math.max(10,Math.round(g/10)*10);
 function mwProteinWays(g){
   if(!(g>0))return '';
   const eggs=Math.max(1,Math.round(g/6.3));
-  return mwServe(g*100/MW_P100.chicken)+' г курки, '+
+  /* Chicken is given as cooked, because raw and cooked differ by a third
+     and a person weighing the wrong one is 10 g of protein out. The cottage
+     cheese carries the per-100 g figure it was worked out from: tubs vary
+     from 11 to 18, and a number with no basis printed beside it cannot be
+     checked or corrected. */
+  return mwServe(g*100/MW_P100.chicken)+' г готової курки, '+
          eggs+' '+mwEggWord(eggs)+' або '+
-         mwServe(g*100/MW_P100.curd)+' г сиру';
+         mwServe(g*100/MW_P100.curd)+' г сиру ('+MW_P100.curd+' г/100 г)';
 }
 /* "яйце / яйця / яєць" — the number decides the word, and getting it wrong
    is the kind of thing that makes an app feel machine-written. */
@@ -269,12 +280,16 @@ function mwTip(k,o){
   if(k==='protein'&&p)
     return{t:base.t,d:'≈'+p+' г білка: '+mwProteinWays(p)+'. Решта — як зручно.'};
   if(k==='carbs'&&(c||p))
+    /* "plus N g protein" double-counted: 160 g of oats already carries
+       about 21 g of it. The card asks for the meal's protein TOTAL and
+       lets the carbohydrate it names count towards it. */
     return{t:base.t,d:(c?'≈'+c+' г вуглеводів: '+mwCarbWays(c)+'. ':'')+
-      (p?'Плюс ≈'+p+' г білка. ':'')+'Буде чим відпрацювати сесію.'};
+      (p?'Разом із білком прийому — ≈'+p+' г, і крупа теж його має. ':'')+
+      'Буде чим відпрацювати сесію.'};
   if(k==='casein'&&p)
     return{t:base.t,d:'≈'+p+' г білка з молочного: '+mwServe(p*100/MW_P100.curd)+
-      ' г сиру або '+mwServe(p*100/9.9)+' г грецького йогурту. '+
-      'Казеїн засвоюється повільно й працює вночі (Res та ін., 2012).'};
+      ' г сиру ('+MW_P100.curd+' г/100 г) або '+mwServe(p*100/MW_P100.yog)+' г грецького йогурту. '+
+      'Казеїн засвоюється повільно — ефект малий, але безкоштовний (Res, 2012).'};
   return base;
 }
 function mwNear(a,b,within){let d=Math.abs(a-b);if(d>720)d=1440-d;return d<=within}
@@ -309,8 +324,11 @@ function mealWindows(opt){
       :'protein');
     put(Math.floor(m/60),'good',
       i===0?(st.breakfast?'Сніданок — твоя власна година':'Перший прийом — твоя власна година')
-      :i===plan.length-1?'Останній прийом — білок перед сном іде в роботу вночі'
-      :'Рівний розподіл білка: приблизно кожні '+mwGapWord(plan));
+      :i===plan.length-1?'Останній прийом — білок перед сном, невелика перевага'
+      /* "every 4.5 h" is precision the evidence does not have. Areta 2013
+         found four doses three hours apart beat two and eight; nothing
+         supports one spacing over another to the half hour. */
+      :'Рівномірно: кожні '+mwGapWord(plan)+'. Точність не критична');
   });
 
   /* Around training, loosely.
@@ -332,7 +350,10 @@ function mealWindows(opt){
     if(hs<train+MW_SESSION)hs+=60;
     const back=hs/60;
     tip(t-1,'carbs'); tip(back,'carbs');
-    put(t-1,'best','За годину до тренування — є чим його відпрацювати');
+    /* The meal itself is placed MW_PRE (90 min) before the session, so
+       saying "an hour before" described something the app was not doing —
+       and an hour is tight for a meal this size anyway. */
+    put(t-1,'best','За 1–2 години до тренування — є чим його відпрацювати');
     put(back,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
     put(back+1,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
   }
@@ -344,7 +365,13 @@ function mealWindows(opt){
      It never overrides a planned meal, because eating then is fine — it is
      eating HEAVILY then that costs sleep. */
   const lastAwake=Math.floor((((st.sleep-1)%1440)+1440)%1440/60);
-  put(lastAwake,'avoid','Щільна їжа перед самим сном псує сон, а не ріст');
+  /* This marker and the dairy meal above it used to contradict each other:
+     one said eat protein before sleep, the other said do not eat in the last
+     waking hour. Res 2012 dosed casein THIRTY MINUTES before sleep, and a
+     tub of cottage cheese is not a heavy meal. What costs sleep is volume,
+     so that is what the marker now names — and the evidence behind even
+     that is observational, so it says "rather" and not "spoils". */
+  put(lastAwake,'avoid','Великий прийом впритул до сну радше зіпсує сон, ніж допоможе росту. Легкий білковий перекус — норм');
 
   return out;
 }
@@ -353,8 +380,14 @@ function mealWindows(opt){
 function mwGapWord(plan){
   if(plan.length<2)return '3 год';
   let gap=plan[1]-plan[0]; if(gap<0)gap+=1440;
-  const hrs=gap/60;
-  return (Math.round(hrs*10)/10).toString().replace(/\.0$/,'')+' год';
+  /* A range of whole hours, not one decimal. "Every 4.5 h" is precision
+     nothing supports: Areta 2013 found four doses three hours apart beat
+     two and eight, and no finding separates four hours from five. A decimal
+     point makes a rough spacing look like a prescription. */
+  const hrs=gap/60, lo=Math.floor(hrs);
+  if(hrs-lo<0.25)return lo+' год';
+  if(hrs-lo>0.75)return (lo+1)+' год';
+  return lo+'–'+(lo+1)+' год';
 }
 
 /* What to say about the plan the person just described. Advice, not rules:
@@ -372,11 +405,24 @@ function mealAdvice(opt){
   let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
   const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);
 
-  /* Protein per sitting is the one number that makes the case for the whole
-     plan, so it is given concretely when the weight is known. */
-  if(bw>0)out.push({k:'info',
-    t:'Приблизно '+fnum(Math.round(bw*0.4))+' г білка за прийом',
-    d:'0,4 г на кг ваги за раз, '+meals+' рази на день. Це та доза, після якої синтез білка вже не росте (Schoenfeld, Aragon, 2018).'});
+  /* Protein per sitting, from the day's own goal where there is one.
+
+     This panel used to end "the dose beyond which protein synthesis no
+     longer rises (Schoenfeld, Aragon, 2018)". The paper says no such thing.
+     It offers 0.4 g/kg a meal over at least four meals as the arithmetic
+     that REACHES a minimum of 1.6 g/kg a day, calls that daily figure "not
+     ironclad or universal", notes that 2.2 g/kg over four meals comes to
+     0.55 g/kg a meal, and closes by saying research is still needed "to
+     quantify a specific upper threshold". Trommelen 2023 then fed 100 g
+     against 25 g and found a larger response lasting past twelve hours.
+     A ceiling the cited paper does not claim, contradicted by newer work,
+     is the worst kind of line to put on a screen: it reads as settled. */
+  const perMeal=(opt.protein>0)?Math.round(opt.protein/meals):(bw>0?Math.round(bw*0.4):0);
+  if(perMeal>0)out.push({k:'info',
+    t:'Приблизно '+fnum(perMeal)+' г білка за прийом',
+    d:(opt.protein>0?('Твоя норма '+fnum(opt.protein)+' г, поділена на '+meals+' прийоми. '):
+       ('0,4 г на кг ваги, '+meals+' рази на день. '))+
+      'Цього досить, щоб повноцінно запустити синтез (Schoenfeld, Aragon, 2018). Верхньої межі немає — більше не марнується (Trommelen, 2023).'});
 
   if(gap>=5*60)out.push({k:'warn',
     t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
@@ -388,7 +434,16 @@ function mealAdvice(opt){
   /* Said before he asks why the app ignored half of what he had heard. */
   out.push({k:'info',
     t:'Що по розподілу нутрієнтів',
-    d:'Вуглеводи ближче до тренування — має сенс, але для самого тренування, не для росту. Молочне останнім прийомом — має: казеїн працює вночі. А от «жири й вуглеводи на початку дня» доказів не має, тому цього тут немає.'});
+    /* Each clause now carries the confidence its evidence actually has.
+       Pre-training carbohydrate is worth something mainly when glycogen is
+       low, the session is long, or it is trained fasted — "may help", not
+       "makes sense" flatly. Pre-sleep casein rests on one borderline acute
+       finding (Res 2012, about 22%, P = 0.05) that was not protein-matched
+       in the follow-up, and a 2025 meta-analysis found no strength effect
+       from day-versus-night timing: small, free, not a pillar. The third
+       clause, which names what was deliberately left out, is the most
+       useful line here and is untouched. */
+    d:'Вуглеводи перед тренуванням можуть допомогти самому тренуванню, не росту. Казеїн на ніч — ефект малий, але безкоштовний. А от «жири й вуглеводи на початку дня» доказів не має, тому цього тут немає.'});
 
   if(!st.breakfast)out.push({k:'info',
     t:'Сніданку немає — і це нормально',
