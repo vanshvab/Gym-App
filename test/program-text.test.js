@@ -17,7 +17,7 @@
 */
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','public','js');
-const src=fs.readFileSync(path.join(ROOT,'domain','program-text.js'),'utf8');
+const src=fs.readFileSync(path.join(ROOT,'domain','set-spec.js'),'utf8')+'\n;\n'+fs.readFileSync(path.join(ROOT,'domain','program-text.js'),'utf8');
 const P=new Function('fold','return (function(){'+src+';return{parseProgramText,ptNoUrl}})()')
   (s=>String(s).toLowerCase());
 

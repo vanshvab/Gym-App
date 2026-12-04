@@ -12,19 +12,11 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.            */
 
-/* What a set count and a rep target look like, in the ways people write them:
-   "4 sets · 8-15 reps", "4 x 8-12", "3×10", "4 sets of 8", "3 підходи по 10",
-   "4 сети 8–12 повт.", "3 sett x 10". The weight form "60kg x 12" is a logged
-   set, not a prescription, and is left alone. */
-const PT_SETWORD='(?:sets?|сет(?:и|ів|а)?|підх(?:ід|оди|одів)|serier|sett|series)';
-const PT_REPWORD='(?:reps?|повт\\w*|раз(?:и|ів)?|ganger|rep)';
-const PT_RANGE='(\\d{1,3})(?:\\s*[-–—]\\s*(\\d{1,3}))?';
-const PT_SR=[
-  new RegExp('(\\d{1,2})\\s*'+PT_SETWORD+'\\s*(?:[·x×,:\\-–—]|of|по|по)?\\s*'+PT_RANGE+'\\s*'+PT_REPWORD+'?','i'),
-  new RegExp('(?:^|[^\\d.,a-zа-яіїєґ])(\\d{1,2})\\s*[x×]\\s*'+PT_RANGE+'(?!\\s*(?:kg|кг|lb))','i'),
-  new RegExp('(\\d{1,2})\\s*'+PT_SETWORD+'(?![a-zа-я])','i')
-];
-const PT_REST=/(?:rest|відпочинок|пауза|pause)\s*[:\-–]?\s*(?:(\d{1,2})\s*(?:min|хв|m)\s*(?:(\d{1,2})\s*(?:s|с|sec))?|(\d{1,2}):(\d{2})|(\d{2,3})\s*(?:s|с|sec))/i;
+/* Set counts, rep targets and rest are read by parseSetSpec()
+   (domain/set-spec.js) — the same reader that checks an AI model's answer,
+   so the two can never read "3 x 8-12" differently. The forms it knows are
+   listed there. */
+const PT_REST=SS_REST;
 const PT_HEADER=/^(?:d|day|день|тренування|workout|session|økt|dag|w\d+d)\s*\d+\b|\b(?:upper|lower|push|pull|legs|full body|верх|низ|ноги|руки|arms|weak points)\b.*(?:\/|·|—|-|:)|\/\s*rir\s*\d|^#+\s/i;
 const PT_COUNT=/^\d+\s*(?:exercises?|вправ\w*|øvelser)$/i;
 /* Lines that are the app's chrome around a shared plan, not the plan. */
@@ -68,29 +60,15 @@ function ptClean(line){
   if(letters<3&&!/\d\s*(?:x|sets?|сет|підх)/i.test(out))return'';
   return out;
 }
-/* {sets, repLow, repHigh, rest, rest index span} found in a line, or null. */
+/* {sets, repLow, repHigh, at, len} found in a line, or null. A line with
+   no set count is not a prescription line for the program parser, even when
+   parseSetSpec finds reps or a reserve in it. */
 function ptSetsReps(line){
-  const s=ptNorm(line);
-  for(let i=0;i<PT_SR.length;i++){
-    const m=s.match(PT_SR[i]);
-    if(!m)continue;
-    const sets=+m[1];
-    if(!(sets>=1&&sets<=12))continue;
-    let lo=m[2]!=null?+m[2]:null, hi=m[3]!=null?+m[3]:lo;
-    if(lo!=null&&(lo<1||lo>100))lo=hi=null;
-    if(lo!=null&&hi<lo){const t=lo;lo=hi;hi=t}
-    return{sets,repLow:lo,repHigh:hi,at:m.index+(m[0].length-m[0].trimStart().length),len:m[0].trim().length};
-  }
-  return null;
+  const p=parseSetSpec(line);
+  if(!p||p.sets==null)return null;
+  return{sets:p.sets,repLow:p.repLow,repHigh:p.repHigh,at:p.at,len:p.len};
 }
-function ptRest(line){
-  const m=ptNorm(line).match(PT_REST); if(!m)return null;
-  let sec=0;
-  if(m[1]!=null)sec=(+m[1])*60+(+(m[2]||0));
-  else if(m[3]!=null)sec=(+m[3])*60+(+m[4]);
-  else if(m[5]!=null)sec=+m[5];
-  return sec>=15&&sec<=900?Math.round(sec/15)*15:null;
-}
+function ptRest(line){const p=parseSetSpec(line);return p?p.rest:null}
 /* The name left once numbering, bullets and the sets text are taken out. */
 function ptName(line,sr){
   let s=ptNorm(line);
