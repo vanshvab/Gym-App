@@ -1994,7 +1994,14 @@ t('phases: the goal names one, the phase carries since when, how fast and for ho
   ph=B.curPhase();
   is([ph.kind,ph.preset,ph.start,ph.fresh,B.ST.food.phases.length],['cut','rec',B.today(),true,1],'noticed, rolled over, and marked for the screen to ask about');
   is([B.ST.food.phases[0].kind,B.ST.food.phases[0].end,+B.goalRate().toFixed(6)],['bulk',B.today(),-0.006]);
-  is(B.nutritionStatus().map(x=>x.code),['fresh'],'until a rate is chosen that is the one thing said: the targets are still the old ones');
+  /* This used to assert a 'fresh' note here. It said the right thing in the
+     wrong place: the food screen's own phase card already said the phase had
+     changed, and this note repeated it underneath in different words, telling
+     the reader to open the card they were looking at. Ivan read that screen
+     and could not tell what it wanted. The sentence now lives on the card,
+     with the one tap that fixes it, and the domain stays quiet so it is said
+     once. test/screen-phase.test.js is what holds it there. */
+  is(B.nutritionStatus().map(x=>x.code),[],'the phase card says this itself; saying it twice is what made the screen unreadable');
 
   ph.start=B.addDays(B.today(),-55);                      // the cut is in its eighth week
   B.startPhase({kind:'maintain'});

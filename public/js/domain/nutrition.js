@@ -700,8 +700,11 @@ function nutritionStatus(){
   /* The goal was switched somewhere else and no rate has been confirmed: the
      targets in force still belong to the phase before. That is the one thing
      to say — not the verdict on a proposal nobody has been shown yet. */
-  if(ph.fresh)return[{k:'warn',code:'fresh',t:'Фазу змінено — обери темп',
-    p:'Денні цілі ще від попередньої фази. Відкрий картку фази на вкладці їжі, обери темп і збережи.'}];
+  /* The phase card on the food tab now says this itself, in the place where
+     it can be acted on in one tap. Saying it a second time underneath, in
+     different words, was what made the screen hard to read: two messages
+     about one fact, neither of them obviously the thing to press. */
+  if(ph.fresh)return[];
   const c=checkIn();
   if(!c)return phaseNotes(ph,leanMass());
   return (c.paceLine?[c.paceLine]:[]).concat(c.flags);

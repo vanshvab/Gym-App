@@ -45,9 +45,16 @@ function viewFood(){
        '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
        '<span class="pill acc">Відкрити</span></div></button>';
 
+  /* A phase with no rate chosen says the day's targets — the big numbers at
+     the top of this screen — belong to the phase before. That has to sit with
+     them, not under water and supplements where it was found by scrolling
+     past two cards that are merely useful. Once the rate is set the card is
+     reference again, and goes back down. */
+  const phFresh=curPhase().fresh;
+  if(phFresh)h+=phaseCard(ck);
   h+=waterCard();
   h+=suppCard();
-  h+=phaseCard(ck);
+  if(!phFresh)h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);
   /* The analytics are made of logged days: with none in the last two weeks
@@ -78,35 +85,59 @@ function rateKg(kind,pre,w){
   return sign?sgn(sign*pre.lo/100*w,2)+'–'+fnum(Math.abs(sign*pre.hi/100*w),2).toFixed(2)+' кг/тиждень'
     :'±'+fnum(DIET.MAINT_BAND/100*w,2).toFixed(2)+' кг/тиждень';
 }
+/* The phase card, in the two states it actually has.
+
+   It used to show one card for both, and the two read as a contradiction:
+   a pill saying "choose a rate" sitting beside a rate, as though a rate had
+   been chosen. Under it, a second warning said the same thing again in
+   different words, and under THAT an explanation of when the model starts
+   computing. Three messages, one fact, and nothing obvious to press.
+
+   So the card is now whichever of the two things it is.
+
+   NOT CHOSEN — the targets on screen still belong to the phase before, which
+   is the only thing worth saying. The card itself becomes the way to fix it:
+   one tap opens the rate chooser, instead of the strategy screen where the
+   rate is one button further in. The suggested rate is still shown, labelled
+   as a suggestion, because "choose a rate" with no idea of what the rates
+   look like is a worse question to be asked.
+
+   RUNNING — the phase, the week, and what it comes out at per week; the
+   quiet line underneath says where the numbers came from. Tapping opens the
+   strategy screen, which is the question this card raises once it is
+   settled: not "what rate" but "what is the plan and where is it from".    */
 function phaseCard(ck){
-  const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), w=trendAt(trendSeries(30),today()), wk=phaseWeek(ph);
-  const when=ph.fresh?'<span class="pill acc">Обери темп</span>'
-    :(wk?'<span class="pill">Тиждень '+fnum(wk)+(ph.weeks?' з '+fnum(ph.weeks):'')+'</span>':'<span class="pill">початок не задано</span>');
+  const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), w=trendAt(trendSeries(30),today());
+  const rate=ratePct(ph.kind,pre)+(w?' · '+rateKg(ph.kind,pre,w):'');
+  const head='<div class="spread"><div class="tiny dim">'+esc(tr('Фаза'))+'</div>';
+
+  if(ph.fresh)
+    return'<button class="card phfresh" style="margin-top:14px;width:100%;text-align:left" onclick="phaseSheet()">'+
+      head+'</div>'+
+      '<b class="sm" style="font-size:15px;display:block;margin-top:2px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<div class="tiny" style="margin-top:6px;color:var(--warn)">'+
+        esc(tr('Темп ще не обрано, тому денні цілі лишились від попередньої фази.'))+'</div>'+
+      '<div class="phcta">'+icon('plus',16)+'<span>'+esc(tr('Обрати темп'))+'</span></div>'+
+      (ph.kind==='maintain'?'':'<div class="tiny dim num" style="margin-top:8px">'+
+        esc(tr('Пропозиція: '))+rate+'</div>')+
+      '</button>';
+
+  const wk=phaseWeek(ph);
+  const when=wk?esc(tr('Тиждень'))+' '+fnum(wk)+(ph.weeks?' '+esc(tr('з'))+' '+fnum(ph.weeks):'')
+    :esc(tr('початок не задано'));
   /* Until the first check-in is accepted the targets on this screen are not
      the model's: either the ones the app starts with, or typed in by hand. */
-  /* The goals no longer start at an invented 3000, so zero means "nothing
-     measured yet" rather than "the defaults". Saying "the targets are
-     typical for now" over a row of zeros was describing a state that no
-     longer exists. */
   const g=ST.food.goals, unset=!(+g.kcal>0);
   const origin=ST.food.plan?'':(ck?'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'
     :(unset?'Цілі ще не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
       ' Модель почне рахувати, коли буде тиждень записаної їжі й два тижні зважувань.');
-  /* The title and the pill used to share one row, and a long pill squeezed
-     "Маса · Рекомендований" into two lines broken after the separator. They
-     wrap now, and the rate detail sits under both. */
-  /* The card opens the strategy screen now, not the rate sheet: what the plan
-     is and where it came from is the question this card raises, and changing
-     the rate is one button on the screen it opens. */
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
-    '<div class="spread"><div class="tiny dim">Фаза</div>'+
-    '<span class="tiny dim">Стратегія ›</span></div>'+
+    head+'<span class="tiny dim">'+esc(tr('Стратегія'))+' ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+
-      '<b class="sm" style="font-size:15px">'+DIET_KIND_N[ph.kind]+(ph.kind==='maintain'?'':' · '+esc(pre.n))+'</b>'+
-      when+'</div>'+
-    '<div class="tiny muted num" style="margin-top:6px">'+ratePct(ph.kind,pre)+
-      (w?' · '+rateKg(ph.kind,pre,w):'')+'</div>'+
-    (origin?'<div class="tiny dim" style="margin-top:10px">'+origin+'</div>':'')+
+      '<b class="sm" style="font-size:15px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
+      '<span class="pill">'+when+'</span></div>'+
+    (ph.kind==='maintain'?'':'<div class="tiny muted num" style="margin-top:6px">'+rate+'</div>')+
+    (origin?'<div class="tiny dim" style="margin-top:10px">'+esc(tr(origin))+'</div>':'')+
     '</button>';
 }
 /* What the engine needs said on this screen: stops and warnings only. The
