@@ -105,5 +105,5 @@ function musIcon(e,size){
 function exPic(e,size){
   const s=size||30, k=(e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other';
   const label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
-  return '<svg class="expic" viewBox="0 0 32 32" width="'+s+'" height="'+s+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg>';
+  return '<svg class="expic" viewBox="0 0 64 64" width="'+s+'" height="'+s+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg>';
 }
