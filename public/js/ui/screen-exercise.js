@@ -93,10 +93,10 @@ function viewEx(p){
      frames are its start and its finish; nothing is drawn at all when the
      movement has no match, because a wrong picture teaches a wrong lift. */
   const fr=typeof exFrames==='function'?exFrames(ex.id):null;
-  if(fr)h+='<div class="exframe" style="margin-top:12px">'+
+  if(fr)h+='<div class="exframe'+(fr.art?' art':'')+'" style="margin-top:12px">'+
     '<img src="'+esc(fr[0])+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'+
     '<img src="'+esc(fr[1])+'" alt="" loading="lazy" decoding="async">'+
-    '</div>';
+    '</div>'+(fr.art?'<p class="excredit">'+esc(tr('Ілюстрація'))+': <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, CC BY-SA 4.0</p>':'');
 
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */

@@ -102,8 +102,13 @@ function musIcon(e,size){
    done with, in colour. The grey figure above it did not read on the dark
    background and said only which muscle, which the name already says. The
    muscle is kept for a screen reader. */
+/* Hevy's way: a round thumbnail of a person doing the movement, on white.
+   A movement with no drawing shows what it is done with, in a round tile of
+   the same size, so a list keeps one rhythm down its left edge. */
 function exPic(e,size){
-  const s=size||30, k=(e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other';
-  const label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
-  return '<svg class="expic" viewBox="0 0 64 64" width="'+s+'" height="'+s+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg>';
+  const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
+  const art=e&&typeof exArt==='function'?exArt(e.id):null;
+  if(art)return '<span class="exthumb" style="width:'+s+'px;height:'+s+'px"><img src="'+art+'" width="'+s+'" height="'+s+'" alt="'+esc(label)+'" loading="lazy" decoding="async"></span>';
+  const k=(e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other', i=Math.round(s*.72);
+  return '<span class="exthumb eq" style="width:'+s+'px;height:'+s+'px"><svg viewBox="0 0 64 64" width="'+i+'" height="'+i+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg></span>';
 }

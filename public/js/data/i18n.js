@@ -2247,6 +2247,7 @@ Object.assign(DICT,{
   "Завершити без них": "Finish without them",
   "Продовжити тренування": "Continue workout",
   "Завершити тренування": "Finish workout",
+  "Ілюстрація": "Illustration",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

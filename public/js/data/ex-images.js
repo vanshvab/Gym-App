@@ -206,6 +206,10 @@ const EXIMG={
 };
 /* The two frames of one movement, or null where there is no verified match. */
 function exFrames(id){
+  /* The line drawings come first: they match the thumbnails in every list
+     and sit on the app's own white, not a red gym wall. */
+  const n=typeof EXART!=='undefined'&&EXART[id];
+  if(n){const f=['img/ex/'+n+'-0.webp','img/ex/'+n+'-1.webp'];f.art=true;return f}
   const d=EXIMG[id];
   if(!d)return null;
   return[EXIMG_BASE+d+'/0.jpg',EXIMG_BASE+d+'/1.jpg'];
