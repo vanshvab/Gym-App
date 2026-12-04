@@ -49,7 +49,12 @@ function renderTabs(){
 function pinTabbar(){
   const n=$('#tabbar'); if(!n||!n.getBoundingClientRect)return;
   const vv=typeof window!=='undefined'&&window.visualViewport;
-  if(!vv||n.style.display==='none'){n.style.transform='';return}
+  /* Only in the home-screen app. In Safari proper the browser's own toolbar
+     collapses and expands while scrolling, every step fires a resize, and a
+     measurement taken mid-animation left the bar stuck halfway up the page
+     (reported again and again). There `bottom:0` is already right. */
+  const standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(!vv||!standalone||n.style.display==='none'){n.style.transform='';return}
   n.style.transform='';
   const d=Math.round(vv.height-n.getBoundingClientRect().bottom);
   if(Math.abs(d)>1&&Math.abs(d)<240)n.style.transform='translateY('+d+'px)';
