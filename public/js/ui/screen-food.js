@@ -21,10 +21,12 @@ function coachLines(list){
 
 function viewFood(){
   const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
-  let h='<div class="spread"><div><h2 class="ptitle">Харчування</h2>'+
-    '<div class="psub">'+(d===today()?'Сьогодні':fmtD(d))+'</div></div>'+
-    '<div class="row"><button class="iconbtn" onclick="shiftDay(-1)">‹</button>'+
-    '<button class="iconbtn" onclick="shiftDay(1)">›</button></div></div>';
+  /* The title says which day is open in words, and the strip under it is
+     the way to change it: arrows beside a date did not read as "other days". */
+  let h='<div class="spread" style="align-items:flex-end"><div><h2 class="ptitle">Харчування</h2>'+
+    '<div class="psub">'+esc(foodDayWord(d))+'</div></div>'+
+    (d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(tr('Сьогодні'))+'</button>')+'</div>';
+  h+=dayStrip(d);
 
   /* The dashboard first: the day as a ring, then the week, then the energy
      balance, swiped through. The phase card is reference — the rate band, the
@@ -569,6 +571,53 @@ function saveQuickAdd(){
    SCREEN: food
    ============================================================ */
 let FDAY=null;
+/* "Сьогодні", "Вчора", or "Вівторок, 1 груд." — the open day in words. */
+function foodDayWord(d){
+  const t=today();
+  if(d===t)return tr('Сьогодні')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+  if(d===addDays(t,-1))return tr('Вчора')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+  const w=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
+  return w.charAt(0).toUpperCase()+w.slice(1);
+}
+/* The last five weeks as a strip of days, the way Apple Fitness and the
+   iOS calendar draw a week: the weekday over the date, the date inside a ring
+   that fills with the day's calories against its target. Today is marked in
+   the accent colour and labelled; the open day is the filled one. It scrolls
+   sideways, opens on the week of the open day, and the future is not on it —
+   there is nothing to log there yet. */
+const DAYSTRIP=35;
+function dayStrip(sel){
+  const t=today();
+  let h='<div class="daystrip" id="daystrip" role="tablist" aria-label="'+esc(tr('Дні'))+'">';
+  for(let i=DAYSTRIP-1;i>=0;i--){
+    const d=addDays(t,-i), dt=new Date(d+'T00:00:00');
+    const kc=dayTotals(d).kcal, goal=+dayTargets(d).kcal||0;
+    const pct=goal>0?Math.min(1,kc/goal):(kc>0?1:0), over=goal>0&&kc>goal*1.05;
+    const R=17, L=2*Math.PI*R;
+    h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
+      ' aria-label="'+esc(foodDayWord(d))+(kc>0?', '+kc+' '+tr('ккал'):'')+'" onclick="pickDay(\''+d+'\')">'+
+      '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>'+
+      '<span class="dnum"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="'+R+'" class="dtrack"/>'+
+        (pct>0?'<circle cx="20" cy="20" r="'+R+'" class="dfill'+(over?' over':'')+'" stroke-dasharray="'+(L*pct).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 20 20)"/>':'')+
+      '</svg><b class="num">'+dt.getDate()+'</b></span>'+(d===t?'<i class="dtoday"></i>':'')+'</button>';
+  }
+  return h+'</div>';
+}
+/* After a draw, the open day is brought into view without an animation the
+   first time, smoothly after a tap. */
+function stripCenter(smooth){
+  const s=typeof $==='function'?$('#daystrip'):null; if(!s||!s.querySelector)return;
+  const on=s.querySelector('.dcell.on'); if(!on)return;
+  const x=on.offsetLeft-(s.clientWidth-on.offsetWidth)/2;
+  try{s.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}catch(e){s.scrollLeft=x}
+}
+function pickDay(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today())return;
+  FDAY=d===today()?null:d;
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+  render();
+  setTimeout(function(){stripCenter(true)},0);
+}
 function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>today())FDAY=today();render()}
 /* The id rides in an inline handler, where escaping HTML is not enough: it is
    cut down to the characters an id is made of, on both sides of the compare. */

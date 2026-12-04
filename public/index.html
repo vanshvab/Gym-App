@@ -1689,6 +1689,33 @@ textarea{resize:vertical;min-height:76px}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 
+
+/* ---- food tab: the strip of days ---- */
+.daynow{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-bottom:4px}
+.daystrip{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
+.daystrip::-webkit-scrollbar{display:none}
+.dcell{flex:0 0 calc((100% - 24px) / 7);min-width:44px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:8px 0 9px;border-radius:16px;color:var(--fg-3);transition:background .2s,color .2s}
+.dcell:active{transform:scale(.94)}
+.dwk{font-size:11px;font-weight:600;text-transform:capitalize;letter-spacing:.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dnum{position:relative;width:38px;height:38px;display:grid;place-items:center}
+.dnum svg{position:absolute;inset:0;width:100%;height:100%}
+.dnum b{position:relative;font-size:15px;font-weight:600;color:var(--fg-2)}
+.dtrack{fill:none;stroke:var(--ctl);stroke-width:3}
+.dfill{fill:none;stroke:var(--hi);stroke-width:3;stroke-linecap:round}
+.dfill.over{stroke:var(--bad)}
+.dcell.has .dnum b{color:var(--fg)}
+.dcell.now .dwk{color:var(--hi)}
+.dcell.now:not(.on) .dnum b{color:var(--hi)}
+.dcell.on{background:var(--fg);color:var(--bg)}
+.dcell.on .dwk{color:var(--bg);opacity:.7}
+.dcell.on .dnum b{color:var(--bg)}
+.dcell.on .dtrack{stroke:color-mix(in srgb,var(--bg) 18%,transparent)}
+.dcell.on .dfill{stroke:var(--bg)}
+.dcell.on.now .dfill{stroke:var(--hi)}
+.dcell{position:relative}
+.dtoday{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--hi)}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
