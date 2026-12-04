@@ -77,6 +77,27 @@ Copyright ZXing authors and the @zxing/library contributors
 https://www.apache.org/licenses/LICENSE-2.0
 ```
 
+## Fluent Emoji (Flat) — food pictures
+
+`public/js/data/food-icons.js` holds 108 of Microsoft's Fluent Emoji in the
+Flat style, taken from `@iconify-json/fluent-emoji-flat` 1.2.6 and unmodified
+apart from being cut down to the food set. Which food gets which picture is
+decided in `domain/food-kind.js`.
+
+```
+MIT License
+Copyright (c) Microsoft Corporation
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
+```
+
+## Nutrition data
+
+Generic foods (`domain/food-base.js`) are per-100 g figures from USDA
+FoodData Central, SR Legacy — a US government work in the public domain. The
+detail screen fetches the full profile from FoodData Central through the
+worker. Packaged foods come from Open Food Facts (ODbL; each product's data
+is shown with its source named on the food's page).
+
 ## The body map
 
 `public/js/data/body-male.js` and `public/js/data/body-female.js` are the

@@ -68,6 +68,12 @@ npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put AI_IMPORT_KEY        # Claude
 npx wrangler secret put DEEPSEEK_API_KEY     # запасний
 
+# --- база загальних продуктів USDA (необовʼязково) ---------------------------
+# Повний склад (амінокислоти, вітаміни, мінерали) на сторінці продукту.
+# Без ключа працює DEMO_KEY: USDA обмежує його ~30 запитами на годину з адреси.
+# Ключ безкоштовний: https://fdc.nal.usda.gov/api-key-signup
+npx wrangler secret put FDC_API_KEY
+
 # Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
 #   AI_PROVIDERS="claude,deepseek"  AI_IMPORT_MODEL="claude-haiku-5-5"
 #   DEEPSEEK_MODEL="deepseek-flash"

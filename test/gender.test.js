@@ -53,7 +53,8 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','public','js');
 
 /* Not display text addressed to anyone: search input, not output. */
-const SKIP=new Set(['domain/exercise-names.js','domain/exercise-search.js','data/i18n.js']);
+/* food-kind.js and food-base.js keywords are search input matched against food names, never printed as an address to the reader. */
+const SKIP=new Set(['domain/exercise-names.js','domain/exercise-search.js','data/i18n.js','domain/food-kind.js']);
 
 /* Words that end like a masculine past tense and are not one. Exact words,
    lower case. */

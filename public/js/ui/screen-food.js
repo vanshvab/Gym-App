@@ -269,8 +269,8 @@ function hourRow(label,items,hour,win){
       '" onclick="addAt('+hour+')">'+icon('plus',16)+'</button>')+'</div>'+
     '<div class="hitems">';
   items.forEach(function(i){
-    h+='<div class="lrow"><div class="grow"><span class="nm sm">'+usr(i.name)+'</span>'+
-      '<div class="tiny dim num">'+(i.g?fnum(i.g)+' г · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
+    h+='<div class="lrow">'+foodIcon(i.name,28)+'<div class="grow"><span class="nm sm">'+usr(i.name)+'</span>'+
+      '<div class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
       delBtn('Видалити запис?','Продукт зникне з цього дня.',function(){rmFood(safeId(i.id))})+'</div>';
   });
   return h+'</div></div>';
@@ -590,67 +590,346 @@ function saveGoals(){
   closeSheet();render();
 }
 
-/* ---------- add food ---------- */
+/* ---------- add food ----------
+   Laid out the way MacroFactor's logger is, because that is the bar this
+   screen was held to: search on top, the ways in as tiles, then the foods
+   that are already yours — saved ones as a row of pictures, recent ones as a
+   list — each with a + that logs the amount you had last time in one tap.
+   Tapping the food itself opens its page: amount in any of its units, what
+   it does to today's targets, and everything known about it. */
+let FQ_T=null, FCAT=null;
+function foodIcon(name,size){
+  const s=size||40, b=(typeof FOOD_ICONS!=='undefined'&&FOOD_ICONS[foodKind(name)])||'';
+  return'<span class="ficon" style="width:'+s+'px;height:'+s+'px" aria-hidden="true">'+
+    (b?'<svg viewBox="0 0 32 32" width="'+s+'" height="'+s+'">'+b+'</svg>':icon('food',Math.round(s*.6)))+'</span>';
+}
+/* The picture is chosen from the English name when there is one: base and
+   USDA foods have it, and it is the name the rules are surest about. */
+const foodPic=(x,s)=>foodIcon((x&&(x.en||x.name))||'',s);
+const fName=x=>usr(typeof baseName==='function'?baseName(x):x.name);
+/* "2 шт (100 г)" or "150 г" — the amount the way it was entered. */
+function amountText(g,qty,unit){
+  return unit&&unit!=='г'&&qty?fnum(qty,2)+' '+esc(unit)+' ('+fnum(g)+' г)':fnum(g)+' г';
+}
+/* "314 ккал · Б 38  Ж 18  В 0 · 2 шт (200 г)" — the portion as it would be logged. */
+function foodLine(x,g,qty,unit){
+  const k=g/100;
+  return fnum(x.per.kcal*k)+' '+macroL('kcal')+' · '+
+    macroL('p')+' '+fnum(x.per.p*k)+'  '+macroL('f')+' '+fnum(x.per.f*k)+'  '+macroL('c')+' '+fnum(x.per.c*k)+
+    ' · '+amountText(g,qty,unit);
+}
+/* Every list on this sheet hands out indices into one array, so the inline
+   handlers carry a number and never a name somebody typed. */
+let FPICK=[];
+function fpick(x){FPICK.push(x);return FPICK.length-1}
 function addFoodSheet(){
-  /* Search first — it is what this sheet is used for nine times in ten —
-     then the three other ways in as real tiles with icons, then what was
-     eaten recently, each row with its own add button. */
+  FPICK=[];FCAT=null;
   sheet('<h3>Додати їжу</h3>'+
     '<div class="searchrow"><label class="searchbox">'+icon('search',18)+
-    '<input type="text" id="fq" placeholder="Пошук у базі Open Food Facts" aria-label="Пошук у базі Open Food Facts" onkeydown="if(event.key===\'Enter\')searchFood()"></label>'+
-    '<button class="btn primary" onclick="searchFood()">Шукати</button></div>'+
-    '<div class="acts3">'+
-      '<button onclick="scanSheet()">'+icon('scan',24)+'<span>Сканувати штрихкод</span></button>'+
-      '<button onclick="codeSheet()">'+icon('edit',24)+'<span>Ввести код</span></button>'+
-      '<button onclick="newFoodSheet()">'+icon('plus',24)+'<span>Свій продукт</span></button></div>'+
-    '<div id="fres" style="margin-top:8px">'+recentList()+'</div>');
+    '<input type="search" id="fq" enterkeyhint="search" autocomplete="off" placeholder="Бренд, назва або «варений рис»" aria-label="Пошук їжі" '+
+      'oninput="foodTyped()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchFood()}"></label></div>'+
+    '<div class="acts4">'+
+      '<button onclick="scanSheet(\'barcode\')">'+icon('scan',22)+'<span>Штрихкод</span></button>'+
+      '<button onclick="scanSheet(\'label\')">'+icon('label',22)+'<span>Етикетка</span></button>'+
+      '<button onclick="codeSheet()">'+icon('edit',22)+'<span>Ввести код</span></button>'+
+      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>'+
+    '<div id="fres">'+foodHome()+'</div>');
 }
-function recentList(){
-  const r=ST.food.recent.concat(ST.food.custom);
-  if(!r.length)return'<p class="muted sm">Нещодавніх продуктів ще немає.</p>';
-  return'<div class="sublabel">Нещодавні та свої</div><div class="menu">'+r.slice(0,20).map((x,i)=>
-    '<button class="foodrow" onclick="portionSheet('+i+')"><span class="grow"><span class="nm">'+usr(x.name)+'</span>'+
-    '<span class="tiny dim num" style="display:block">'+fnum(x.per.kcal)+' ккал / 100 г</span></span>'+
-    '<span class="addic">'+icon('plus',18)+'</span></button>').join('')+'</div>';
+/* What the sheet shows before anything is typed. */
+function foodHome(){
+  const fav=favList(), rec=ST.food.recent||[], own=ST.food.custom||[];
+  let h='';
+  if(fav.length){
+    h+='<div class="sublabel">Збережені</div><div class="favrow">'+fav.slice(0,30).map(function(x){
+      const i=fpick(x);
+      return'<div class="favtile"><button class="favpic" onclick="pickFood('+i+')" aria-label="'+esc(x.name)+'">'+foodPic(x,56)+'</button>'+
+        '<button class="favadd" onclick="quickFood('+i+')" aria-label="'+esc(tr('Додати'))+'">'+icon('plus',16,0,true)+'</button>'+
+        '<span class="favnm">'+fName(x)+'</span></div>';
+    }).join('')+'</div>';
+  }
+  /* The generic foods by category: rice, eggs, chicken without typing. */
+  h+='<div class="sublabel">Базові продукти</div><div class="fcats">'+FOOD_CATS.map(function(c){
+    return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
+  }).join('')+'</div>';
+  if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
+  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec.slice(0,25),true);
+  if(own.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(own.slice(0,25),true);
+  return h;
 }
-function portionSheet(i){
-  const r=ST.food.recent.concat(ST.food.custom)[i];openPortion(r);
+function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];$('#fres').innerHTML=tr(foodHome())}
+/* One row per food: the picture, the name, the amount it would log, and a +.
+   `last` says whether the amount is the one eaten last time, or the 100 g a
+   food from a database is described in. */
+function foodRows(list,last){
+  return'<div class="flist">'+list.map(function(x){
+    const i=fpick(x), g=last?lastPortion(x):100;
+    return'<div class="frow"><button class="fmain" onclick="pickFood('+i+')">'+foodPic(x,40)+
+      '<span class="grow"><span class="nm">'+fName(x)+'</span>'+
+      '<span class="tiny dim num" style="display:block;margin-top:2px">'+foodLine(x,g,last?x.qty:null,last?x.unit:null)+'</span></span></button>'+
+      '<button class="addic" onclick="quickFood('+i+')" aria-label="'+esc(tr('Додати'))+'">'+icon('plus',18,0,true)+'</button></div>';
+  }).join('')+'</div>';
 }
-let PF=null;
+function pickFood(i){const x=FPICK[i];if(x)openPortion(x)}
+/* The + : logs the last amount now and stays on the sheet, so a meal of four
+   things is four taps, not four trips through the food's page. */
+function quickFood(i){
+  const x=FPICK[i]; if(!x)return;
+  const g=lastPortion(x);
+  addFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
+    date:FDAY||today(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
+  render();
+  toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
+}
+/* Typing searches what is already on the phone at once — saved, recent and
+   own foods, and the base list — by brand and name in any order. The shop
+   database (and USDA, for an English query) is asked after a pause in
+   typing, or straight away on Enter. */
+function foodTyped(){
+  const q=(($('#fq')||{}).value||'');
+  clearTimeout(FQ_T);FPICK=[];
+  if(!q.trim()){$('#fres').innerHTML=tr(foodHome());return}
+  const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
+  const base=foodMatches(q,FOOD_BASE);
+  $('#fres').innerHTML=tr((mine.length?'<div class="sublabel">У тебе</div>'+foodRows(mine.slice(0,8),true):'')+
+    (base.length?'<div class="sublabel">Базові продукти</div>'+foodRows(base.slice(0,12),false):''))+
+    '<div id="fonline"></div><div id="fusda"></div>';
+  if(q.trim().length>=3)FQ_T=setTimeout(function(){searchOnline(q)},550);
+}
+function searchFood(){
+  const q=(($('#fq')||{}).value||'').trim(); if(!q)return;
+  clearTimeout(FQ_T);
+  if(!$('#fonline'))foodTyped();
+  searchOnline(q);
+}
+/* Brand and product name, searched together. Open Food Facts' search service
+   (search.openfoodfacts.org) indexes brand and name as separate fields and
+   matches the query's words against both in any order, so "fjordland
+   proteinbowl", "proteinbowl kylling" and "fjordland" alone all find the
+   same packet — the old endpoint matched the name only and missed most brand
+   searches. Products sold in Norway come first. If the new service does not
+   answer, the old one is asked instead. */
+const OFF_FIELDS='code,product_name,product_name_nb,product_name_en,brands,nutriments,quantity,product_quantity,serving_quantity,serving_size,countries_tags';
+function offFood(p){
+  const n=p.nutriments||{};
+  const kcal=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);
+  const name=String(p.product_name_nb||p.product_name||p.product_name_en||'').trim();
+  const brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
+  if(!name||!(kcal>0))return null;
+  /* The brand goes in front once: many products already start with it. */
+  const full=brand&&name.toLowerCase().indexOf(brand.toLowerCase())!==0?brand+' · '+name:name;
+  /* A packet's own units: the portion its label is written for, and the
+     whole packet. A packet measured in ml can be logged in ml (taken as 1 g
+     per ml — close for milk, juice and drinks, which is what is sold that way). */
+  const units=[];
+  if(+p.serving_quantity>0)units.push({n:'порція'+(p.serving_size?' ('+String(p.serving_size).slice(0,20)+')':''),g:+p.serving_quantity});
+  if(+p.product_quantity>0)units.push({n:'упаковка ('+fnum(p.product_quantity)+(/ml|l\b/i.test(p.quantity||'')?' мл':' г')+')',g:+p.product_quantity});
+  if(/\d\s*(ml|cl|dl|l)\b/i.test(p.quantity||''))units.push({n:'мл',g:1});
+  return{name:full,brand:brand||null,code:p.code||null,src:'off',units:units,nut:nutFromOFF(n),
+    per:{kcal:Math.round(kcal),p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0)}};
+}
+function searchOnline(q){
+  const box=$('#fonline'); if(!box)return;
+  const live=function(){return(($('#fq')||{}).value||'').trim()===q.trim()};
+  box.innerHTML=tr('<p class="muted sm" style="margin-top:12px">Шукаю в базі магазинів…</p>');
+  const show=function(ps){
+    const b=$('#fonline'); if(!b||!live())return;
+    const list=ps.map(offFood).filter(Boolean);
+    b.innerHTML=list.length?tr('<div class="sublabel">З магазинів · Open Food Facts</div>')+foodRows(list.slice(0,30),false)
+      :tr('<p class="muted sm" style="margin-top:12px">У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.</p>');
+  };
+  const old=function(){
+    return fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
+      '&search_simple=1&action=process&json=1&page_size=30&fields='+OFF_FIELDS)
+      .then(r=>r.json()).then(j=>show(j.products||[]));
+  };
+  fetch('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=30&fields='+OFF_FIELDS)
+    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(j=>{
+      const hits=j.hits||[];
+      if(!hits.length)return old();
+      const no=hits.filter(h=>(h.countries_tags||[]).indexOf('en:norway')>=0);
+      show(no.concat(hits.filter(h=>no.indexOf(h)<0)));
+    })
+    .catch(()=>old().catch(()=>{const b=$('#fonline');if(b&&live())b.innerHTML=tr('<p class="muted sm" style="margin-top:12px">Немає звʼязку з базою Open Food Facts.</p>')}));
+  /* USDA's generic foods are named in English, so an English query asks it
+     too — "egg fried", "salmon cooked". A Ukrainian query has the base list. */
+  if(/^[\x20-\x7e]+$/.test(q))api('food/usda?q='+encodeURIComponent(q)).then(function(j){
+    const b=$('#fusda'); if(!b||!live())return;
+    const list=(j.foods||[]).map(usdaFood).filter(Boolean);
+    b.innerHTML=list.length?tr('<div class="sublabel">Загальні · USDA</div>')+foodRows(list.slice(0,15),false):'';
+  }).catch(function(){});
+}
+/* A USDA answer row → a food. */
+function usdaFood(f){
+  const m=nutFromFDC((f.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v})));
+  if(!(m.per.kcal>0))return null;
+  return{name:f.name,en:f.name,fdc:f.fdc,src:'usda',nut:m.nut,units:f.units||[],
+    per:{kcal:Math.round(m.per.kcal),p:+(m.per.p||0),c:+(m.per.c||0),f:+(m.per.f||0)}};
+}
+
+/* ---------- a food's page ----------
+   MacroFactor's food screen, in this app's look: the four numbers for the
+   amount chosen, with each macro's share of the energy; Save and To my
+   foods; what this amount does to today's targets; then everything known
+   about it, grouped — carbs, fats, amino acids, vitamins, minerals — each
+   against its daily reference. The amount and unit sit at the bottom with
+   the Add button, where the thumb is. */
+let PF=null, PFU=null;
+const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базовий продукт · USDA',custom:'Свій продукт',label:'З етикетки'};
 function openPortion(f){
   PF=f;
-  sheet('<h3>'+usr(f.name)+'</h3><p class="tiny muted num">На 100 г: '+fnum(f.per.kcal)+' ккал · Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</p>'+
-    '<div class="row" style="margin-top:12px"><label class="field grow"><span>Грамів</span><input type="number" id="pf_g" value="100" oninput="pfCalc()"></label>'+
-    '<label class="field grow"><span>Прийом</span><select id="pf_m">'+
-    ['Сніданок','Обід','Вечеря','Перекус'].map(m=>'<option>'+m+'</option>').join('')+'</select></label></div>'+
-    '<div class="card" style="margin-top:10px"><div class="readout"><b class="num" id="pf_k">'+fnum(f.per.kcal)+'</b><span>ккал</span></div>'+
-    '<div class="tiny muted num" id="pf_m2">Б '+fnum(f.per.p,1)+' · В '+fnum(f.per.c,1)+' · Ж '+fnum(f.per.f,1)+'</div></div>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="savePortion()">Додати</button>');
+  const units=foodUnits(f);
+  /* Start from the amount eaten last time, in the unit it was eaten in. */
+  let u=units.findIndex(function(x){return x.n===f.unit});
+  /* Never eaten before: a food counted in pieces or servings opens on one of
+     them ("1 шт (велике)"), the way it is thought of; the rest on grams. */
+  if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return/^(шт|порція)/.test(x.n)});
+  if(u<0)u=0;
+  PFU=units;
+  const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):lastPortion(f);
+  sheet('<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
+      '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
+    '<div id="pf_body">'+pfBody(qty*units[u].g)+'</div>'+
+    '<div class="fdacts">'+
+      '<button onclick="toCustom()">'+icon('edit',22)+'<span>У свої</span></button>'+
+      '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>Зберегти</span></button></div>'+
+    '<div id="pf_more">'+pfMore(qty*units[u].g)+'</div>'+
+    '<div class="fdbar">'+
+      '<label class="fdamt"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+fnum(qty,2)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+      '<select id="pf_u" onchange="pfUnit()" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
+        return'<option value="'+i+'"'+(i===u?' selected':'')+'>'+esc(x.n)+(i?' · '+fnum(x.g,1)+' г':'')+'</option>'}).join('')+'</select></label>'+
+      '<button class="btn primary" onclick="savePortion()">Додати</button></div>');
+  if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
+}
+/* Grams for what is in the amount box now. */
+function pfGrams(){
+  const q=decNum(($('#pf_q')||{}).value), u=PFU[+(($('#pf_u')||{}).value)||0]||PFU[0];
+  return (q>0?q:0)*u.g;
+}
+function pfBody(g){
+  const f=PF, k=g/100, kc=f.per.kcal*k, p=f.per.p*k, fa=f.per.f*k, c=f.per.c*k;
+  const e=4*p+9*fa+4*c||1;
+  const col=function(v,l,share,cls){
+    return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
+      '<b class="num">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
+  };
+  const t=dayTargets(FDAY||today());
+  const ring=function(v,goal,l,colr){
+    const pct=goal>0?v/goal:0;
+    return'<div class="fdring">'+miniRing(pct,colr)+'<b class="num">'+(goal>0?Math.round(pct*100)+'%':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
+  };
+  return'<div class="fdnums">'+col(fnum(kc),'Калорії',null,'')+col(fnum(p,1),'Білок',4*p/e,'p')+
+      col(fnum(fa,1),'Жири',9*fa/e,'f')+col(fnum(c,1),'Вуглеводи',4*c/e,'c')+'</div>'+
+    '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
+    '<div class="fdrings">'+ring(kc,+t.kcal,'Калорії','var(--hi)')+ring(p,+t.p,'Білок','var(--signal)')+
+      ring(fa,+t.f,'Жири','var(--warn)')+ring(c,+t.c,'Вуглеводи','var(--cool)')+'</div>';
+}
+function miniRing(pct,col){
+  const R=26, L=2*Math.PI*R, v=Math.max(0,Math.min(1,pct));
+  return'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="'+R+'" fill="none" stroke="var(--ctl)" stroke-width="5"/>'+
+    (v>0?'<circle cx="32" cy="32" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(L*v).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 32 32)"/>':'')+'</svg>';
+}
+/* The detailed rows for this amount. A row appears only when the source
+   gave the nutrient; a group with nothing in it is left out. */
+function pfMore(g){
+  const n=PF.nut||{}, k=g/100;
+  if(!Object.keys(n).length)
+    return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">Завантажую повний склад з USDA…</p>'
+      :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
+  const ctx={kcal:+dayTargets(FDAY||today()).kcal||0,kg:pfKg(),female:pfFemale()};
+  const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6)',other:'var(--hi)'};
+  let h='';
+  NUT_GROUPS.forEach(function(gr){
+    const rows=NUTRIENTS.filter(function(d){return d.grp===gr[0]&&n[d.k]!=null});
+    if(!rows.length)return;
+    h+='<div class="sectitle" style="margin-top:22px">'+esc(gr[1])+'</div>';
+    rows.forEach(function(d){
+      const v=n[d.k]*k, ref=nutRef(d,ctx), pct=ref?v/ref:null;
+      const dp=v<10?1:0;
+      h+='<div class="nutrow"><div class="spread"><span>'+esc(nutName(d))+'</span>'+
+        '<span class="num tiny">'+fnum(v,dp)+(ref?' / '+fnum(ref,ref<10?1:0):'')+' '+esc(tr(d.u==='mcg'?'мкг':d.u==='mg'?'мг':'г'))+'</span>'+
+        '<span class="num tiny dim nutpct">'+(pct==null?esc(tr('без норми')):Math.round(pct*100)+'%')+'</span></div>'+
+        (ref?'<span class="nutbar"><i style="width:'+Math.min(100,pct*100)+'%;background:'+GC[gr[0]]+'"></i></span>':'')+'</div>';
+    });
+  });
+  return h+'<p class="tiny dim" style="margin-top:14px">Норми — добові орієнтири для дорослих (DRI, США/Канада); амінокислоти — ВООЗ на кг ваги. Це довідка, не ціль.</p>';
+}
+function pfKg(){try{return trendAt(trendSeries(30),today())||null}catch(e){return null}}
+function pfFemale(){try{return (ST.profile&&ST.profile.sex)==='female'}catch(e){return false}}
+/* A base or USDA food without its profile yet: one call, then it is kept on
+   the food, so logging it carries the profile into recents. */
+function pfDetails(f){
+  const done=function(m,units){
+    if(PF!==f)return;
+    f.nut=m.nut;
+    if(units&&units.length&&!(f.units&&f.units.length))f.units=units;
+    const box=$('#pf_more'); if(box)box.innerHTML=tr(pfMore(pfGrams()));
+  };
+  const fail=function(){const w=$('#pf_wait');if(w)w.textContent=tr('USDA зараз не відповідає — детальний склад зʼявиться пізніше.')};
+  if(f.fdc){api('food/usda/'+f.fdc).then(function(j){done(nutFromFDC((j.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v}))),j.units)}).catch(fail);return}
+  if(f.q){api('food/usda?q='+encodeURIComponent(f.q)).then(function(j){
+    const list=j.foods||[], want=f.q.toLowerCase();
+    const hit=list.find(function(x){return String(x.name).toLowerCase()===want})||list[0];
+    if(!hit){fail();return}
+    done(nutFromFDC((hit.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v}))));
+  }).catch(fail)}
 }
 function pfCalc(){
-  const g=+$('#pf_g').value||0,k=g/100;
-  $('#pf_k').textContent=Math.round(PF.per.kcal*k);
-  $('#pf_m2').textContent=tr('Б '+(PF.per.p*k).toFixed(1)+' · В '+(PF.per.c*k).toFixed(1)+' · Ж '+(PF.per.f*k).toFixed(1));
+  const g=pfGrams();
+  const b=$('#pf_body'); if(b)b.innerHTML=tr(pfBody(g));
+  const m=$('#pf_more'); if(m)m.innerHTML=tr(pfMore(g));
 }
+/* Switching unit keeps the amount meaningful: 150 g → 1 portion, not 150 portions. */
+function pfUnit(){
+  const u=PFU[+(($('#pf_u')||{}).value)||0]; const q=$('#pf_q');
+  if(q)q.value=u.g===1?'100':'1';
+  pfCalc();
+}
+function pfFav(){
+  if(!PF)return;
+  const on=toggleFav(Object.assign({},PF,{g:pfGrams()||PF.g||null}));
+  const b=$('#pf_fav'); if(b)b.setAttribute('aria-pressed',String(on));
+  toast(on?'Додано до збережених':'Прибрано зі збережених',{kind:'ok'});
+}
+/* "To my foods": a copy that is yours to rename and correct. */
+function toCustom(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
 function savePortion(){
-  const g=+$('#pf_g').value||0; if(!g){toast('Вкажи грами');return}
-  addFood({date:FDAY||today(),t:pickTime(),name:PF.name,g,per:PF.per,meal:$('#pf_m').value,code:PF.code});
+  const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
+  const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
+  addFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
+    date:FDAY||today(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
   closeSheet();render();
 }
-function newFoodSheet(){
-  sheet('<h3>Свій продукт</h3><p class="tiny muted">Значення на 100 г.</p>'+
-    '<label class="field" style="margin-top:10px"><span>Назва</span><input type="text" id="nf_n"></label>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="number" id="nf_k"></label>'+
-    '<label class="field grow"><span>Білок</span><input type="number" id="nf_p"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи</span><input type="number" id="nf_c"></label>'+
-    '<label class="field grow"><span>Жири</span><input type="number" id="nf_f"></label></div>'+
+/* ---------- own food: new, copied, or read off a label ---------- */
+let NF=null;
+function newFoodSheet(pre,note){
+  NF=pre||{};
+  const v=function(k){return NF.per&&NF.per[k]!=null?fnum(NF.per[k],1):''};
+  const portion=(NF.units||[]).find(function(u){return/^порція/.test(u.n)});
+  sheet('<h3>'+(NF.name?'Свій продукт':'Новий продукт')+'</h3>'+(note||'<p class="tiny muted">Значення на 100 г.</p>')+
+    '<label class="field" style="margin-top:10px"><span>Бренд і назва</span><input type="text" id="nf_n" maxlength="80" value="'+esc(NF.name||'')+'" placeholder="Fjordland Proteinbowl"></label>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="text" inputmode="decimal" id="nf_k" value="'+v('kcal')+'"></label>'+
+    '<label class="field grow"><span>Білок, г</span><input type="text" inputmode="decimal" id="nf_p" value="'+v('p')+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="text" inputmode="decimal" id="nf_c" value="'+v('c')+'"></label>'+
+    '<label class="field grow"><span>Жири, г</span><input type="text" inputmode="decimal" id="nf_f" value="'+v('f')+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Порція, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_s" value="'+(portion?fnum(portion.g):'')+'" placeholder="400"></label>'+
+    '<label class="field grow"><span>1 шт, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_u" placeholder="50"></label></div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
 }
 function saveNewFood(){
-  const n=$('#nf_n').value.trim(); if(!n){toast('Введи назву');return}
-  const f={name:n,per:{kcal:+$('#nf_k').value||0,p:+$('#nf_p').value||0,c:+$('#nf_c').value||0,f:+$('#nf_f').value||0}};
-  ST.food.custom.unshift(f);save();openPortion(f);
+  const n=($('#nf_n').value||'').trim(); if(!n){toast('Введи назву');return}
+  const num=id=>{const x=decNum($('#'+id).value);return x>0?x:0};
+  const units=(NF.units||[]).filter(function(u){return!/^порція|^шт$/.test(u.n)});
+  if(num('nf_s'))units.unshift({n:'порція',g:num('nf_s')});
+  if(num('nf_u'))units.unshift({n:'шт',g:num('nf_u')});
+  const f=Object.assign(foodCore(NF),{name:n,src:NF.src==='label'?'label':'custom',base:null,code:NF.code||null,units:units,
+    per:{kcal:num('nf_k'),p:num('nf_p'),c:num('nf_c'),f:num('nf_f')}});
+  delete f.base;
+  if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
+  ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)})).slice(0,200);
+  save();openPortion(f);
 }
+
 function codeSheet(){
   sheet('<h3>Штрихкод</h3><label class="field"><span>Введи цифри з упаковки</span>'+
     '<input type="number" id="bc" inputmode="numeric" placeholder="13 цифр зі штрихкоду"></label>'+
@@ -660,52 +939,138 @@ function codeSheet(){
 function lookupCode(code){
   code=String(code||'').trim(); if(!code){toast('Введи код');return}
   sheet('<h3>Шукаю…</h3><p class="muted sm">Код '+esc(code)+'</p>');
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields=product_name,brands,nutriments')
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS)
     .then(r=>r.json()).then(j=>{
-      if(!j||j.status===0||!j.product){sheet('<h3>Не знайдено</h3><p class="muted sm">Такого коду немає в базі. Додай продукт вручну.</p>'+
-        '<button class="btn block primary" style="margin-top:12px" onclick="newFoodSheet()">Свій продукт</button>');return}
-      const p=j.product,n=p.nutriments||{};
-      openPortion({name:[p.brands,p.product_name].filter(Boolean).join(' · ')||('Код '+code),code,
-        per:{kcal:Math.round(n['energy-kcal_100g']||(n.energy_100g?n.energy_100g/4.184:0)),
-             p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0)}});
+      const f=j&&j.status!==0&&j.product?offFood(Object.assign({code:code},j.product)):null;
+      if(!f){sheet('<h3>Не знайдено</h3><p class="muted sm">Цього коду немає в базі. Відскануй етикетку — числа прочитаються самі — або введи вручну.</p>'+
+        '<button class="btn block primary" style="margin-top:12px" onclick="scanSheet(\'label\')">Сканувати етикетку</button>'+
+        '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">Ввести вручну</button>');return}
+      openPortion(f);
     }).catch(()=>sheet('<h3>Немає звʼязку з базою</h3><p class="muted sm">Open Food Facts недоступна. Перевір інтернет, або додай продукт вручну.</p>'+
       '<button class="btn block primary" style="margin-top:12px" onclick="newFoodSheet()">Свій продукт</button>'));
 }
-function searchFood(){
-  const q=$('#fq').value.trim(); if(!q)return;
-  $('#fres').innerHTML=tr('<p class="muted sm">Шукаю…</p>');
-  fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
-    '&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,brands,nutriments')
-    .then(r=>r.json()).then(j=>{
-      const ps=(j.products||[]).filter(p=>p.product_name&&(p.nutriments||{})['energy-kcal_100g']);
-      if(!ps.length){$('#fres').innerHTML=tr('<p class="muted sm">Нічого не знайшлось. Спробуй іншу назву або додай свій продукт.</p>');return}
-      window.__sr=ps.map(p=>({name:[p.brands,p.product_name].filter(Boolean).join(' · '),code:p.code,
-        per:{kcal:Math.round(p.nutriments['energy-kcal_100g']),p:+(p.nutriments.proteins_100g||0),
-             c:+(p.nutriments.carbohydrates_100g||0),f:+(p.nutriments.fat_100g||0)}}));
-      $('#fres').innerHTML=tr('<div class="sublabel">Знайдено</div><div class="menu">'+window.__sr.map((x,i)=>'<button class="foodrow" onclick="openPortion(window.__sr['+i+'])">'+
-        '<span class="grow"><span class="nm">'+esc(x.name)+'</span><span class="tiny dim num" style="display:block">'+fnum(x.per.kcal)+' ккал / 100 г · Б '+fnum(x.per.p,1)+'</span></span>'+
-        '<span class="addic">'+icon('plus',18)+'</span></button>').join('')+'</div>');
-    }).catch(()=>{$('#fres').innerHTML=tr('<p class="muted sm">Немає звʼязку з базою Open Food Facts.</p>')});
-}
-/* ---------- barcode camera scan ---------- */
-/* What is actually on food. EAN-13 is the European grocery barcode, EAN-8
-   the short one on small packets, UPC the American pair, ITF-14 the one
-   printed on a multipack or a case. One list, so the still-photo path and
-   the live camera cannot read different things. */
+/* ---------- the camera: barcode and label ----------
+   One camera, two modes, switched over the picture the way MacroFactor does
+   it: Barcode reads the code and looks the product up; Label photographs the
+   nutrition table and reads the numbers off it. Top right, a photo from the
+   library and the torch.
+
+   The torch is the camera track's `torch` constraint. Chrome on Android has
+   it; Safari only on recent iOS and not in every camera, so the button asks
+   the track rather than the browser name, and says so plainly when the phone
+   will not do it. */
 const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
-function scanSheet(){
-  sheet('<h3>Сканування</h3><video id="scanvideo" playsinline muted></video>'+
-    '<p class="tiny muted" id="scanmsg" style="margin-top:8px">Наведи камеру на штрихкод.</p>'+
-    /* A photo is the way out when the live camera will not focus: a tin in a
-       dim shop, a curved can, a barcode behind cellophane. The phone's own
-       camera app focuses better than a video stream in a web page, and a
-       still picture can be decoded at full resolution with as many attempts
-       as it takes instead of once every 400 ms. */
-    '<label class="btn block" style="margin-top:10px">Сканувати з фото'+
-    '<input type="file" accept="image/*" style="display:none" onchange="scanPhoto(this)"></label>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="stopScan();codeSheet()">Ввести код вручну</button>');
+let SCANMODE='barcode';
+function scanSheet(mode){
+  SCANMODE=mode==='label'?'label':'barcode';
+  sheet('<h3>Сканер</h3><div class="cam" id="cam" data-mode="'+SCANMODE+'">'+
+    '<video id="scanvideo" playsinline muted></video>'+
+    '<div class="camframe" aria-hidden="true"></div>'+
+    '<div class="camtop">'+
+      '<div class="camseg" role="tablist">'+
+        '<button role="tab" id="cm_b" aria-selected="'+(SCANMODE==='barcode')+'" onclick="scanMode(\'barcode\')">Штрихкод</button>'+
+        '<button role="tab" id="cm_l" aria-selected="'+(SCANMODE==='label')+'" onclick="scanMode(\'label\')">Етикетка</button></div>'+
+      '<div class="camtools">'+
+        '<label class="cambtn" aria-label="'+esc(tr('Фото з галереї'))+'">'+icon('upload',20)+
+          '<input type="file" accept="image/*" style="display:none" onchange="scanFile(this)"></label>'+
+        '<button class="cambtn" id="cm_t" aria-pressed="false" aria-label="'+esc(tr('Ліхтарик'))+'" onclick="scanTorch()">'+icon('flash-off',20)+'</button>'+
+      '</div></div>'+
+    '<button class="camshot" id="cm_s" aria-label="'+esc(tr('Зняти етикетку'))+'" onclick="labelShot()"><i></i></button>'+
+    '</div>'+
+    '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+scanHint()+'</p>'+
+    '<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>');
   startScan();
 }
+function scanHint(){
+  return tr(SCANMODE==='label'?'Наведи на таблицю поживної цінності так, щоб вона вся була в рамці, і натисни кнопку.'
+    :'Наведи камеру на штрихкод.');
+}
+/* The mode changes over a live camera, so the sheet is not redrawn — that
+   would tear the video out from under the stream. */
+function scanMode(m){
+  SCANMODE=m==='label'?'label':'barcode';
+  const c=$('#cam'); if(c)c.setAttribute('data-mode',SCANMODE);
+  const b=$('#cm_b'), l=$('#cm_l');
+  if(b)b.setAttribute('aria-selected',String(SCANMODE==='barcode'));
+  if(l)l.setAttribute('aria-selected',String(SCANMODE==='label'));
+  const msg=$('#scanmsg'); if(msg)msg.textContent=scanHint();
+}
+function scanTorch(){
+  const tk=SCAN&&SCAN.stream&&SCAN.stream.getVideoTracks()[0];
+  const caps=tk&&tk.getCapabilities?tk.getCapabilities():{};
+  if(!tk||!caps||!caps.torch){
+    toast('Ліхтарик недоступний',{kind:'warn',sub:tr('Цей телефон не дає браузеру вмикати спалах. Спробуй «Фото з галереї» — камера телефону вміє його вмикати.')});
+    return;
+  }
+  const on=!SCAN.torch;
+  tk.applyConstraints({advanced:[{torch:on}]}).then(function(){
+    SCAN.torch=on;
+    const b=$('#cm_t'); if(b){b.setAttribute('aria-pressed',String(on));b.innerHTML=icon(on?'flash':'flash-off',20)}
+  }).catch(function(){toast('Не вдалось увімкнути ліхтарик',{kind:'warn'})});
+}
+function scanFile(input){
+  if(SCANMODE==='label'){const f=input&&input.files&&input.files[0];if(f){stopScan();readLabel(f)}return}
+  scanPhoto(input);
+}
+/* ---------- reading a label ----------
+   The frame (or the photo) is read on the phone with Tesseract — the same
+   reader the program import uses, already on the device after first use —
+   and the text goes through domain/food-label.js. When that finds fewer than
+   all four numbers, or numbers that do not add up, and the person is signed
+   in, the picture is sent to the account's own vision model as a second try
+   and its answer goes through the same reader. Either way the numbers land
+   in an editable form: a label read wrong is fixed before it is saved. */
+function labelShot(){
+  const v=$('#scanvideo');
+  if(!v||!v.videoWidth){toast('Камера ще не готова');return}
+  const c=document.createElement('canvas');
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  stopScan();
+  c.toBlob(function(b){if(b)readLabel(b)},'image/jpeg',0.92);
+}
+/* A picture small enough to send: the longest side 1600 px. */
+function labelJpeg(blob){
+  return new Promise(function(ok,no){
+    const img=new Image(), url=URL.createObjectURL(blob);
+    img.onload=function(){
+      const s=Math.min(1,1600/Math.max(img.width,img.height)), c=document.createElement('canvas');
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',0.85));
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);no(new Error('img'))};
+    img.src=url;
+  });
+}
+async function labelOCR(blob,onProgress){
+  const T=await loadScript(PI_OCR,'Tesseract');
+  const base=new URL('js/vendor/tesseract/',location.href).href;
+  const w=await T.createWorker(['eng'],1,{workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
+    workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
+  try{const r=await w.recognize(blob);return r.data.text||''}finally{w.terminate()}
+}
+async function readLabel(blob){
+  const step=function(t,p){sheet('<h3>Читаю етикетку…</h3><p class="muted sm">'+esc(tr(t))+'</p>'+
+    (p!=null?'<div class="mtrack" style="margin-top:12px"><div class="mfill" style="width:'+Math.round(p*100)+'%;background:var(--hi)"></div></div>':''))};
+  step('Розпізнаю текст на фото',0);
+  let r={found:0};
+  try{r=parseLabel(await labelOCR(blob,function(p){step('Розпізнаю текст на фото',p)}))}catch(e){}
+  if((r.found<4||!r.ok)&&typeof signedIn==='function'&&signedIn()){
+    step('Перевіряю ще раз точнішою моделлю');
+    try{
+      const j=await api('food/label',{method:'POST',body:{image:await labelJpeg(blob)}});
+      const r2=j&&j.text?parseLabel(j.text):null;
+      if(r2&&(r2.found>r.found||(r2.found===r.found&&r2.ok&&!r.ok)))r=r2;
+    }catch(e){}
+  }
+  const per={kcal:r.kcal,p:r.p,c:r.c,f:r.f};
+  const note=r.found===0?'<p class="tiny" style="color:var(--warn)">Таблицю не вдалось прочитати. Введи значення з етикетки вручну — на 100 г.</p>'
+    :(r.ok?'<p class="tiny muted">Прочитано з етикетки, на 100 г. Глянь, чи збігається, і додай назву.</p>'
+      :'<p class="tiny" style="color:var(--warn)">Прочитано не все або числа не сходяться з калоріями. Звір з етикеткою — значення на 100 г.</p>');
+  newFoodSheet({src:'label',per:per},note);
+}
+
 /* Decode a barcode out of a picture the lifter already has, or takes now. */
 function scanPhoto(input){
   const f=input&&input.files&&input.files[0]; if(!f)return;
@@ -778,7 +1143,7 @@ function loadZXing(){
 }
 function startScan(){
   const msg=t=>{const m=$('#scanmsg');if(m)m.textContent=tr(t)};
-  const hit=c=>{stopScan();lookupCode(c)};
+  const hit=c=>{if(SCANMODE!=='barcode')return;stopScan();lookupCode(c)};
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
     SCAN={stream};
     const v=$('#scanvideo'); if(!v){stopScan();return}
@@ -792,7 +1157,7 @@ function startScan(){
     msg('Готую сканер…');
     loadZXing().then(Z=>{
       if(!SCAN)return;                                   // closed while it loaded
-      msg('Наведи камеру на штрихкод.');
+      msg(scanHint());
       const rd=new Z.BrowserMultiFormatReader(zxHints(Z));
       SCAN.reader=rd;
       /* decodeFromStream, not decodeFromVideoElement: the stream is already

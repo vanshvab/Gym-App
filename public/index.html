@@ -1676,6 +1676,80 @@ textarea{resize:vertical;min-height:76px}
 .scale button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
+
+/* ---- add food: tiles, saved row, food rows ---- */
+.acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
+  padding:10px 4px;border-radius:16px;background:var(--ctl);font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.acts4 button:active{transform:scale(.97);background:var(--ctl-press)}
+.ficon{display:inline-grid;place-items:center;flex:0 0 auto;color:var(--fg-3)}
+.ficon svg{display:block}
+.favrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.favrow::-webkit-scrollbar{display:none}
+.favtile{position:relative;flex:0 0 84px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}
+.favpic{width:76px;height:76px;border-radius:20px;background:var(--ctl);display:grid;place-items:center}
+.favpic:active{transform:scale(.96)}
+.favadd{position:absolute;top:44px;right:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:var(--seg-on);color:var(--fg);box-shadow:0 0 0 3px var(--tile)}
+.favnm{margin-top:8px;font-size:12px;font-weight:500;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.fcats{display:flex;gap:6px;flex-wrap:wrap}
+.fcats .pill{min-height:32px}
+.flist{border-radius:var(--r);background:var(--ctl);overflow:hidden}
+.flist .frow{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;border-bottom:1px solid var(--line)}
+.flist .frow:last-child{border-bottom:0}
+.flist .fmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:12px 0 12px 14px;text-align:left}
+.flist .nm{font-weight:600;font-size:var(--fs-md);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.flist .addic{width:36px;height:36px;background:var(--seg-on);color:var(--fg)}
+.flist .addic:active,.favadd:active{transform:scale(.92)}
+/* ---- a food's page ---- */
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:36px}
+.fdnums{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;align-items:end;text-align:center}
+.fdn{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fdn b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.fdn:first-child b{font-size:36px}
+.fdn span{font-size:12px;color:var(--fg-3)}
+.fdpill{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;margin-bottom:4px;background:var(--ctl)}
+.fdpill.p{color:var(--signal)}.fdpill.f{color:var(--warn)}.fdpill.c{color:var(--cool)}
+.fdacts{display:flex;gap:14px;margin-top:16px}
+.fdacts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--fg-2)}
+.fdacts button svg{box-sizing:content-box;padding:15px;border-radius:16px;background:var(--ctl);color:var(--fg)}
+.fdacts button:active svg{transform:scale(.94)}
+#pf_fav[aria-pressed="true"] svg{color:var(--warn);fill:currentColor}
+.fdrings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.fdring{position:relative;display:flex;flex-direction:column;align-items:center}
+.fdring b{position:absolute;top:21px;left:0;right:0;font-size:14px}
+.fdring span{font-size:12px;color:var(--fg-3);margin-top:4px}
+.nutrow{padding:9px 0}
+.nutrow .spread>span:first-child{flex:1;font-size:var(--fs-sm)}
+.nutrow .num{min-width:92px;text-align:right}
+.nutpct{min-width:62px!important}
+.nutbar{display:block;height:6px;border-radius:3px;background:var(--ctl);margin-top:7px;overflow:hidden}
+.nutbar i{display:block;height:100%;border-radius:3px}
+.fdbar{position:sticky;bottom:calc(-1 * 22px);display:flex;gap:8px;margin:20px -4px 0;padding:12px 4px calc(12px + env(safe-area-inset-bottom));
+  background:var(--tile);border-top:1px solid var(--line)}
+.fdamt{flex:1;min-width:0;display:flex;align-items:center;border-radius:14px;background:var(--ctl);padding:0 6px 0 14px}
+.fdamt input{width:64px;flex:0 0 auto;border:0!important;background:transparent!important;padding:12px 0!important;font-size:17px;font-weight:600}
+.fdamt select{flex:1;min-width:0;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
+.fdbar .btn{flex:0 0 auto;min-width:104px}
+/* ---- camera: barcode and label ---- */
+.cam{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh}
+.cam #scanvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;aspect-ratio:auto}
+.camtop{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.camseg{display:flex;padding:4px;border-radius:14px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.camseg button{min-height:36px;padding:0 14px;border-radius:10px;color:#fff;font-size:15px;font-weight:600}
+.camseg button[aria-selected="true"]{background:#fff;color:#000}
+.camtools{display:flex;gap:8px}
+.cambtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer}
+.cambtn[aria-pressed="true"]{background:#fff;color:#000}
+.camframe{position:absolute;left:12%;right:12%;top:38%;height:22%;border:2px solid rgba(255,255,255,.85);border-radius:16px;
+  box-shadow:0 0 0 2000px rgba(0,0,0,.25);transition:all .25s ease;pointer-events:none}
+.cam[data-mode="label"] .camframe{left:8%;right:8%;top:16%;height:64%}
+.camshot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;
+  border:4px solid #fff;display:none;place-items:center;background:transparent}
+.camshot i{width:52px;height:52px;border-radius:50%;background:#fff;transition:transform .1s}
+.camshot:active i{transform:scale(.88)}
+.cam[data-mode="label"] .camshot{display:grid}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1711,6 +1785,11 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/records.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/food.js"></script>
+<script src="js/domain/food-kind.js"></script>
+<script src="js/domain/food-base.js"></script>
+<script src="js/domain/food-label.js"></script>
+<script src="js/domain/nutrients.js"></script>
+<script src="js/data/food-icons.js"></script>
 <script src="js/domain/diet.js"></script>
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/water.js"></script>

@@ -768,8 +768,17 @@ const AI_VISION_PROMPT =
   'on their own line, written exactly as they appear. Do not translate, do not ' +
   'rename, do not invent an exercise that is not in the image, and do not add ' +
   'any commentary. If a value is not shown, leave it out rather than guessing.';
+/* The back of a food packet. Asked for in the same plain shape a label is
+   printed in, so the answer goes through the same reader on the phone
+   (domain/food-label.js) as Tesseract's text does — no separate trust. */
+const AI_LABEL_PROMPT =
+  'This image is a food nutrition facts table. Copy the per 100 g column only, ' +
+  'one nutrient per line, exactly in this form:\nEnergy NUMBER kcal\nFat NUMBER g\n' +
+  'Carbohydrate NUMBER g\nProtein NUMBER g\nUse a point as the decimal separator. ' +
+  'Do not include sugars, saturates, fibre or salt. If kcal is not printed, give ' +
+  'Energy NUMBER kJ instead. Do not guess a value that is not in the image.';
 
-async function aiReadProgramImage(env, dataUrl) {
+async function aiReadProgramImage(env, dataUrl, prompt) {
   if (!env || !env.AI) return null;
   const url = String(dataUrl || '');
   if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)) return null;
@@ -784,7 +793,7 @@ async function aiReadProgramImage(env, dataUrl) {
        numbers inside a Worker to say the same thing. */
     const r = await env.AI.run(AI_VISION_MODEL, {
       image: url,
-      prompt: AI_VISION_PROMPT,
+      prompt: prompt || AI_VISION_PROMPT,
       max_tokens: 2048
     });
     /* The documented field is `response`; `result` and `description` appear
@@ -793,6 +802,53 @@ async function aiReadProgramImage(env, dataUrl) {
     const text = (r && (r.response || r.result || r.description || r.text)) || '';
     return typeof text === 'string' && text.trim().length > 20 ? text : null;
   } catch (e) { return null; }
+}
+
+/* ---------- USDA FoodData Central ----------
+   Only Foundation and SR Legacy: the measured generic foods. The Branded
+   set is the same packets Open Food Facts already has, worse. The answer is
+   cut down to what the phone reads — the description, the nutrient numbers
+   with their values, and the household portions — and the phone maps the
+   numbers (domain/nutrients.js), so the mapping lives in one place. */
+const FDC = 'https://api.nal.usda.gov/fdc/v1/';
+async function fdcGet(env, path) {
+  const key = (env && env.FDC_API_KEY) || 'DEMO_KEY';
+  const u = FDC + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'api_key=' + encodeURIComponent(key);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const ck = new Request('https://fdc.cache/' + path);
+  if (cache) { const hit = await cache.match(ck); if (hit) return hit.json(); }
+  const r = await fetch(u, { headers: { accept: 'application/json' } });
+  if (!r.ok) { const e = new Error('fdc ' + r.status); e.status = r.status; throw e; }
+  const j = await r.json();
+  if (cache) await cache.put(ck, new Response(JSON.stringify(j), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800' } })).catch(() => {});
+  return j;
+}
+const fdcNuts = list => (list || []).map(x => ({
+  n: String(x.nutrientNumber || (x.nutrient && x.nutrient.number) || ''),
+  v: x.value != null ? x.value : x.amount
+})).filter(x => x.n && x.v != null && isFinite(+x.v));
+async function usdaSearch(env, q) {
+  q = String(q || '').trim().slice(0, 100);
+  if (q.length < 2) return bad('Запит закороткий');
+  try {
+    const j = await fdcGet(env, 'foods/search?query=' + encodeURIComponent(q) +
+      '&dataType=' + encodeURIComponent('Foundation,SR Legacy') + '&pageSize=20');
+    return json({ foods: (j.foods || []).map(f => ({ fdc: f.fdcId, name: f.description, type: f.dataType, nut: fdcNuts(f.foodNutrients) })) });
+  } catch (e) { return bad('USDA не відповідає', e.status === 429 ? 429 : 502); }
+}
+async function usdaFood(env, id) {
+  if (!/^\d{1,10}$/.test(String(id))) return bad('Невідомий продукт');
+  try {
+    const f = await fdcGet(env, 'food/' + id);
+    const units = (f.foodPortions || []).map(x => {
+      const amt = +x.amount || 1, g = +x.gramWeight;
+      const what = String(x.modifier && !/^\d+$/.test(x.modifier) ? x.modifier
+        : (x.portionDescription || (x.measureUnit && x.measureUnit.name) || '')).trim();
+      return what && g > 0 && !/undetermined/i.test(what) ? { n: (amt !== 1 ? amt + ' ' : '') + what, g: Math.round(g / amt * 10) / 10 } : null;
+    }).filter(Boolean).slice(0, 8);
+    return json({ fdc: f.fdcId, name: f.description, nut: fdcNuts(f.foodNutrients), units });
+  } catch (e) { return bad('USDA не відповідає', e.status === 429 ? 429 : 502); }
 }
 
 async function api(req, env, url, ctx) {
@@ -844,6 +900,13 @@ async function api(req, env, url, ctx) {
   if (p === 'research' && method === 'POST') return json(await researchPut(env, body));
   if (p === 'research' && method === 'DELETE') return json(await researchDrop(env, body.cid));
   if (p === 'research' && method === 'GET') return json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') }));
+
+  /* --- generic foods from USDA FoodData Central: no account needed, nothing
+     stored about the person. The key stays here (FDC_API_KEY; DEMO_KEY when
+     unset, which USDA rate-limits per address), answers are cached at the
+     edge for a week because the SR tables do not change. --- */
+  if (p === 'food/usda' && method === 'GET') return usdaSearch(env, url.searchParams.get('q'));
+  if (p.startsWith('food/usda/') && method === 'GET') return usdaFood(env, p.slice('food/usda/'.length));
 
   /* --- everything below needs a session --- */
   const me = await currentUser(req, env);
@@ -933,6 +996,32 @@ async function api(req, env, url, ctx) {
     if (text) await env.DB.prepare(
       'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
     ).bind(hash, 'vision', text, now()).run();
+    return json({ text: text || '' });
+  }
+
+  /* A photo of a nutrition table that the phone's own reader could not make
+     sense of. Same checks, same cache, same per-person ceilings as the
+     program picture above; a different question. */
+  if (p === 'food/label' && method === 'POST') {
+    const img = String(body.image || '');
+    if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
+      return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
+    if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
+    if (!env.AI) return json({ off: true, reason: 'unset' });
+    await aiTables(env);
+    const hash = await aiHash('label:' + img.slice(0, 200000));
+    const L = aiLimits(env);
+    const hit = await env.DB.prepare(
+      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
+    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
+    if (hit && hit.text) return json({ text: hit.text, cached: true });
+    const no = await aiRoom(env, me);
+    if (no) return json({ off: true, reason: 'limit', limit: no });
+    const text = await aiReadProgramImage(env, img, AI_LABEL_PROMPT);
+    await aiLog(env, me, 'label', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
+    if (text) await env.DB.prepare(
+      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+    ).bind(hash, 'label', text, now()).run();
     return json({ text: text || '' });
   }
 

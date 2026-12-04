@@ -75,7 +75,9 @@ const SHEETS=[
   ['odd data',       'oddSheet'],
   ['partial days',   'partialDaysSheet'],
   ['phase',          'phaseSheet'],
-  ['portion',        'portionSheet'],
+  ['food page',      'openPortion', 'FOOD_BASE[20]'],
+  ['own food',       'openPortion', "{name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}}"],
+  ['label camera',   'scanSheet', "'label'"],
   ['profile',        'profileSheet'],
   ['quick add',      'quickAddSheet'],
   ['scan',           'scanSheet'],
@@ -205,7 +207,7 @@ const CYR=/[Ѐ-ӿ]/;
     }catch(e){ fail++; console.log('FAIL screen: '+name+' — would not draw: '+String(e).slice(0,90)) }
   }
   let skipped=[];
-  for(const [name,fn] of SHEETS){
+  for(const [name,fn,args] of SHEETS){
     const there=await p.evaluate(f=>{try{return typeof eval(f)==='function'}catch(e){return false}},fn);
     if(!there){
       /* A name that is not a function at all is a stale entry in this list,
@@ -214,7 +216,7 @@ const CYR=/[Ѐ-ӿ]/;
       continue;
     }
     try{
-      await p.evaluate(f=>{TAB='me';NAV=[];render();eval(f+'()')},fn);
+      await p.evaluate(f=>{TAB='me';NAV=[];render();eval(f)},fn+'('+(args||'')+')');
       await p.waitForTimeout(320);
       const open=await p.evaluate(()=>!!document.querySelector('#scrim'));
       if(!open){skipped.push(name+' (needs state to open)');continue}

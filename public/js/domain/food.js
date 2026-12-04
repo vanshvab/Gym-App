@@ -15,10 +15,78 @@ function dayTotals(d){
 const minsNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 function addFood(o){
   const t=(o.t==null||!isFinite(o.t))?minsNow():clamp(Math.round(o.t),0,1439);
-  ST.food.log.push({id:uid(),date:o.date||today(),t:t,name:o.name,g:o.g,per:o.per,meal:o.meal||'Прийом',code:o.code||null});
-  ST.food.recent=[{name:o.name,per:o.per,code:o.code||null}]
-    .concat(ST.food.recent.filter(x=>x.name!==o.name)).slice(0,40);
+  const e={id:uid(),date:o.date||today(),t:t,name:o.name,g:o.g,per:o.per,meal:o.meal||'Прийом',code:o.code||null};
+  /* The amount as the person entered it — "2 шт", "1 порція" — next to the
+     grams everything is computed from. Grams stay the truth. */
+  if(o.unit&&o.unit!=='г'&&+o.qty>0){e.qty=+o.qty;e.unit=String(o.unit).slice(0,30)}
+  if(o.nut&&Object.keys(o.nut).length)e.nut=o.nut;
+  ST.food.log.push(e);
+  /* The portion goes with it, so the + beside a recent food logs what was
+     eaten last time rather than an abstract 100 g. */
+  const key=foodKey(o);
+  ST.food.recent=[Object.assign(foodCore(o),{g:o.g,qty:e.qty||null,unit:e.unit||null})]
+    .concat(ST.food.recent.filter(x=>foodKey(x)!==key)).slice(0,40);
+  if(ST.food.fav)ST.food.fav.forEach(function(x){if(foodKey(x)===key){x.g=o.g;x.qty=e.qty||null;x.unit=e.unit||null}});
   save();
+}
+
+/* ---------- favourites ----------
+   A food is the same food when it has the same barcode, or — with no barcode
+   — the same name. That is the key recents already de-duplicate on. */
+/* What is kept of a food wherever it is remembered — recents, favourites,
+   own foods: what it is and where it came from, never the log entry's date. */
+function foodCore(o){
+  const c={name:o.name,per:o.per,code:o.code||null};
+  ['units','nut','src','q','base','en','fdc','brand'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  return c;
+}
+/* The units a food can be weighed in. Grams always; then whatever the food
+   brings — an egg, a portion, a packet, a ml — each with its weight. */
+function foodUnits(x){
+  const out=[{n:'г',g:1}], seen={'г':1};
+  ((x&&x.units)||[]).forEach(function(u){
+    if(!u||!u.n||!(+u.g>0)||seen[u.n])return;
+    seen[u.n]=1;out.push({n:String(u.n).slice(0,30),g:+u.g});
+  });
+  return out;
+}
+function foodKey(x){return x&&x.code?'c:'+x.code:x&&x.base?'b:'+x.base:'n:'+String(x&&x.name||'').trim().toLowerCase()}
+function favList(){if(!Array.isArray(ST.food.fav))ST.food.fav=[];return ST.food.fav}
+function isFav(x){const k=foodKey(x);return favList().some(function(f){return foodKey(f)===k})}
+/* Returns whether the food is a favourite after the toggle. */
+function toggleFav(x){
+  const k=foodKey(x), l=favList(), was=l.some(function(f){return foodKey(f)===k});
+  ST.food.fav=was?l.filter(function(f){return foodKey(f)!==k})
+    :[Object.assign(foodCore(x),{g:x.g||null,qty:x.qty||null,unit:x.unit||null})].concat(l).slice(0,60);
+  save();
+  return !was;
+}
+/* The portion a one-tap add uses: the last one logged, else 100 g. */
+const lastPortion=x=>(x&&+x.g>0?+x.g:100);
+
+/* ---------- searching what is already on the phone ----------
+   Brand and product name are one string here ("Fjordland · Proteinbowl"),
+   so a query matches when every word of it is somewhere in that string, in
+   any order: "proteinbowl fjordland", "fjord bowl" and "kylling fjordland"
+   all find it. Diacritics are folded so "kjottdeig" finds "kjøttdeig". */
+function foldText(s){
+  return String(s==null?'':s).toLowerCase()
+    .replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function foodMatches(q,list,hay){
+  /* Endings are dropped from longer words, so "варене", "варена" and
+     "варений" all find each other, and "cooked" finds "cook". */
+  const words=foldText(q).split(' ').filter(Boolean)
+    .map(function(w){return w.length>=6?w.slice(0,-2):(w.length===5?w.slice(0,-1):w)});
+  if(!words.length)return[];
+  const seen={}, out=[];
+  (list||[]).forEach(function(x){
+    const k=foodKey(x); if(seen[k])return;
+    const h=foldText(hay?hay(x):[x.name,x.en||'',x.no||'',x.k||'',x.brand||''].join(' '));
+    if(words.every(function(w){return h.indexOf(w)>=0})){seen[k]=1;out.push(x)}
+  });
+  return out;
 }
 /* A day split into the hours it was eaten in. Entries written before the log
    carried a clock, and every entry imported from another app, have no time at
