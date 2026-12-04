@@ -39,6 +39,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Search is a full screen of its own, never a sheet or a modal: field pinned at the top, results scrolling under it,
   Back returns where it came from, and the query and filters survive leaving and coming back. One shared component —
   food, exercises, friends and anything later all use it.
+- A popup is for a short answer with no keyboard: a confirmation, a choice between a few things, an (i). Anything that
+  takes typing is a screen of its own, reached with `go()` and left with Back. `test/no-popup-input.test.js` holds the
+  list of popups that still take typing; it may only get shorter.
+- A popup never opens over another. `sheet()` replaces what is in the one `#scrim`, so the next step is either a screen
+  of its own or new content in the same sheet — never a second one on top.
 - A sheet that holds an input does not change height while the keyboard is open: it is pinned to the keyboard inset
   (`visualViewport`), never re-measured per keystroke. Its list scrolls inside it. "Searching…", "nothing found" and a
   list of results occupy the same place, and old results stay on screen until the new ones arrive.
