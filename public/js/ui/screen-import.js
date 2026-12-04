@@ -363,10 +363,24 @@ function importPreviewSheet(){
   if(!IMP)return;
   const plan=importPlan(IMP.files,IMP.choices); IMP.plan=plan;
   const ready=plan.ordered, rest=IMP.files.filter(f=>ready.indexOf(f)<0);
-  let h='<h3>Що знайдено</h3>', news=0;
+  let h='<h3>Що знайдено</h3>', news=0, offAll=false, anyOff=false, anySwitch=false;
   ready.forEach((f,i)=>{
     const pf=plan.files[i], n=pf.n, L=fileLine(f), p=f.parcel;
-    if(f.kind==='garmin'){news+=n.acts+n.days;h+=garminPreviewCard(f,pf,L);return}
+    if(f.kind==='garmin'){
+      news+=n.acts+n.days;
+      /* "Everything is switched off" is about what this archive actually
+         holds. Asking it of both categories was wrong the moment one of
+         them was empty: its switch is not drawn, its `want` stays at the
+         default true, and an archive of nothing but sleep with the sleep
+         turned off fell through to "already imported" — the very sentence
+         this was written to stop. */
+      const hasA=f.parcel.n.acts>0, hasD=f.parcel.n.days>0;
+      if(hasA||hasD){
+        anySwitch=true;
+        if((!hasA||!pf.want.acts)&&(!hasD||!pf.want.days))anyOff=true;
+      }
+      h+=garminPreviewCard(f,pf,L);return;
+    }
     const add=[], had=[];
     if(n.sess)add.push('тренувань: '+n.sess); if(n.sessSame)had.push('тренувань: '+n.sessSame);
     if(n.bw+n.bwRep)add.push('днів ваги: '+(n.bw+n.bwRep)); if(n.bwSame)had.push('днів ваги: '+n.bwSame);
@@ -394,9 +408,18 @@ function importPreviewSheet(){
     h+='<div class="sectitle">Де джерела перетинаються</div>';
     plan.overlaps.forEach((o,i)=>{o.idx=i;h+=overlapText(o)});
   }
+  offAll=anySwitch&&anyOff;
   if(!ready.length)
     h+='<p class="muted sm" style="margin-top:14px">Жодного файла прочитати не вдалося, тож і записувати нічого.</p>'+
        '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Обрати інші файли</button>';
+  /* Nothing to write has two quite different reasons, and the app used to
+     give the wrong one. With every switch off it told Ivan the archive was
+     already imported — of 938 nights, none of which it held. */
+  else if(!news&&offAll)
+    /* No button of its own: every branch already ends with Скасувати below,
+       and a second one beside it was two ways out of a sheet whose whole
+       problem was that it offered the wrong way out. */
+    h+='<p class="muted sm" style="margin-top:14px">Усе вимкнено, тому записувати нічого. Увімкни те, що треба взяти.</p>';
   else if(!news)
     h+='<p class="muted sm" style="margin-top:14px">Усе, що є в '+(ready.length>1?'цих файлах':'цьому файлі')+', уже імпортовано. Записувати нічого.</p>'+
        '<button class="btn block primary" style="margin-top:14px" onclick="importCancel()">Добре</button>';
@@ -678,9 +701,14 @@ function undoImportAsk(id){
    ============================================================ */
 function garminPreviewCard(f,pf,L){
   const n=pf.n, p=f.parcel, sk=p.skipped||{}, skN=Object.keys(sk).reduce((a,k)=>a+sk[k],0);
-  const sw=(key,on,label,sub)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+label+'</span>'+
-    '<div class="tiny dim">'+sub+'</div></div>'+
-    '<button class="pill '+(on?'acc':'')+'" onclick="garminToggle(\''+key+'\')">'+(on?'Беру':'Не беру')+'</button></div>';
+  /* This was a pill reading "Беру" / "Не беру" — a label of the current
+     state, in the first person, shaped like a button. Ivan read "Беру" as
+     "take this", tapped both to choose them, and turned both OFF: 770
+     activities and 938 nights of sleep went from "Запишу" to "Нового тут
+     немає" and he imported nothing at all. It is the app's own switch now,
+     which nobody mistakes for a command, and the label says what the thing
+     is rather than what the app is about to do with it. */
+  const sw=(key,on,label,sub)=>switchRow(label,on,'garminToggle'+key.charAt(0).toUpperCase()+key.slice(1),{sub:sub});
   const add=[];
   if(n.acts)add.push('активностей: '+n.acts);
   if(n.days)add.push('днів сну й відновлення: '+n.days);
@@ -690,8 +718,10 @@ function garminPreviewCard(f,pf,L){
   return'<div class="card" style="margin-top:12px"><div class="sm">'+L.head+'</div>'+
     '<div class="tiny dim" style="margin-top:4px;overflow-wrap:anywhere">'+esc(f.name)+(L.det?' · '+L.det:'')+'</div>'+
     '<div style="margin-top:10px">'+
-    sw('acts',pf.want.acts,'Активності',p.n.acts+' · силових '+p.n.strength+', з них із підходами '+p.n.sets)+
-    sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження')+
+    /* A switch for a category the archive does not contain is a question
+       with one answer. Only what is in there is offered. */
+    (p.n.acts?sw('acts',pf.want.acts,'Активності',p.n.acts+' · силових '+p.n.strength+', з них із підходами '+p.n.sets):'')+
+    (p.n.days?sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження'):'')+
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
     (had.length?' Уже є й лишиться як є — '+had.join(', ')+'.':'')+'</div>'+
@@ -707,6 +737,15 @@ function garminToggle(k){
   const key='garmin:'+k; IMP.choices[key]=IMP.choices[key]==='off'?'on':'off';
   importPreviewSheet();
 }
+/* switchRow says which way it was moved, rather than asking for a flip: a
+   toggle that flips on every call cannot be told apart from a double tap. */
+function garminSet(k,v){
+  if(!IMP)return;
+  IMP.choices['garmin:'+k]=(v==='1')?'on':'off';
+  importPreviewSheet();
+}
+function garminToggleActs(v){garminSet('acts',v)}
+function garminToggleDays(v){garminSet('days',v)}
 function garminResultHtml(r){
   const n=r.n;
   return'<div class="card" style="margin-top:12px"><div class="row wrap" style="gap:20px">'+
