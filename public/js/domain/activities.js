@@ -97,11 +97,15 @@ function dailySeries(k,n,to,pick){
   for(let i=n-1;i>=0;i--){const d=D[addDays(to,-i)];const v=d&&d[k]!=null?pick(d[k]):null;out.push(v!=null&&isFinite(v)?+v:null)}
   return out;
 }
-function recoveryRead(){
+/* `at`: the day to read; left out, the newest day the watch measured. A day
+   is read against the 30 days before it, so an old day is judged by what was
+   normal then. */
+function recoveryRead(at){
   const ds=dailyDates(); if(!ds.length)return null;
-  const has=k=>dailyLast(k);
+  const D=ST.daily||{};
+  const has=k=>at?(D[at]&&D[at][k]!=null?{date:at,v:D[at][k]}:null):dailyLast(k);
   if(!has('sleep')&&!has('hrv')&&!has('rhr'))return null;
-  const last=[has('sleep'),has('hrv'),has('rhr'),has('bb')].filter(Boolean).map(x=>x.date).sort().pop();
+  const last=at||[has('sleep'),has('hrv'),has('rhr'),has('bb')].filter(Boolean).map(x=>x.date).sort().pop();
   const base=(k,pick)=>{const prev=addDays(last,-1);return dailyAvg(k,30,prev,pick)};
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/864e5);
   const M=[];

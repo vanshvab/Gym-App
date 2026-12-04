@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','data/ex-fig.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
-  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/recovery.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */
@@ -2823,6 +2823,90 @@ t('a plan week that takes ten days is said, with what it does to the weekly sets
   ok(n&&/на 30% менше сетів/.test(n.p),n&&n.p);
   B.ST.sessions.forEach((s,i)=>{s.date=B.addDays(B.today(),-7*i)});
   ok(!B.coach().some(x=>/^Тиждень плану триває/.test(x.t)),'seven days is a week');
+});
+
+/* ---------- recovery over periods (domain/recovery.js) ---------- */
+/* n days of watch data ending yesterday; f(i) gives the day i days back. */
+function watch(B,n,f){B.ST.daily={};for(let i=n;i>=1;i--)B.ST.daily[B.addDays(B.today(),-i)]=f(i)}
+const night=(total,hrv,rhr,more)=>Object.assign({sleep:{total:total},hrv:hrv,rhr:rhr,bb:{wake:60},stress:30,steps:9000},more||{});
+function lift(B,date,w){B.ST.sessions.push({id:B.uid(),date:date,started:0,entries:[
+  {exId:id('Bench Press'),sets:[1,2,3,4].map(()=>({w:w,reps:10,rir:2,done:true,warm:false}))},
+  {exId:id('Back Squat'),sets:[1,2,3,4].map(()=>({w:w*1.3,reps:10,rir:2,done:true,warm:false}))}]})}
+t('no workouts, low HRV and short sleep: the finding is sleep, not training fatigue',()=>{
+  const {api:B}=boot();
+  watch(B,40,i=>i<=7?night(330,37,60):night(440,45,56));
+  const F=B.recoveryPatterns('week',0), n=F[0];
+  ok(n&&n.id==='noload','the first finding is the one about the week: '+F.map(x=>x.id).join());
+  ok(/^За 7 днів тренувань не було, а HRV на 18% нижче твоєї норми і пульс спокою на 4 уд\/хв вищий/.test(n.t),n.t);
+  ok(/Сон у середньому 5 год 30 хв — справа не в навантаженні, а в сні/.test(n.t),n.t);
+  ok(/не втома від тренувань/.test(n.p),n.p);
+  ok(!F.some(x=>x.id==='heavy'),'nothing blames the load');
+});
+t('the same numbers after a week with far more sets than usual: the finding is the load',()=>{
+  const {api:B}=boot();
+  watch(B,40,i=>i<=7?night(440,37,60):night(440,45,56));
+  for(let i=35;i>=8;i-=7)lift(B,B.addDays(B.today(),-i),80);        // one session a week: 8 sets
+  for(let i=7;i>=1;i-=2)lift(B,B.addDays(B.today(),-i),80);         // then four in a week: 32
+  const n=B.recoveryPatterns('week',0)[0];
+  ok(n&&n.id==='heavy',n&&n.id);
+  ok(/^Сетів 32 на тиждень проти звичних 8, і HRV на 18% нижче/.test(n.t),n.t);
+  ok(/розвантаження/.test(n.p),n.p);
+});
+t('the usual load, short sleep, low HRV: sleep is named, the sets are left alone',()=>{
+  const {api:B}=boot();
+  watch(B,40,i=>i<=7?night(330,37,60):night(440,45,56));
+  for(let i=36;i>=1;i-=7)lift(B,B.addDays(B.today(),-i),80);
+  const n=B.recoveryPatterns('week',0)[0];
+  ok(n&&n.id==='sleepnotload'&&/справа в сні, а не в тренуваннях/.test(n.t),n&&n.t);
+});
+t('too little data: no finding at all, and a period with nothing in it is empty',()=>{
+  const {api:B}=boot();
+  is(B.recoveryPatterns('week',0),[],'no watch data');
+  is(B.recoverySummary('week',0),null);
+  watch(B,6,()=>night(430,45,56));
+  is(B.recoveryPatterns('week',0),[],'six ordinary days prove nothing');
+  watch(B,6,i=>night(300,30,70));
+  is(B.recoveryPatterns('week',0).filter(x=>x.id!=='shortsleep'),[],'no baseline, so HRV cannot be called low');
+  /* Four short nights are fewer than the five a comparison needs. */
+  watch(B,40,i=>i%10===0?night(320,38,58,{bb:{wake:30}}):night(440,45,56));
+  ok(!B.recoveryPatterns('month',0).some(x=>x.id==='shortnight'),'four short nights: silence');
+});
+t('short nights against full ones, once there are five of each',()=>{
+  const {api:B}=boot();
+  watch(B,60,i=>i%5===0?night(320,39,58,{bb:{wake:35}}):night(440,46,56,{bb:{wake:75}}));
+  const n=B.recoveryPatterns('month',0).find(x=>x.id==='shortnight');
+  ok(n&&/^Після ночей коротших за 6 годин Body Battery зранку 35, після ночей від 7 годин — 75\. Те саме з іншими показниками: HRV 39 проти 46 мс, пульс спокою 58 проти 56 уд\/хв$/.test(n.t),n&&n.t);
+  ok(/Таких ночей за 90 днів: 12/.test(n.p),n.p);
+});
+t('a period: the average, the change against the one before, coloured by what is better',()=>{
+  const {api:B}=boot();
+  watch(B,14,i=>i<=7?night(400,48,60):night(440,44,56));
+  const S=B.recoverySummary('week',0), g=k=>S.metrics.find(m=>m.k===k);
+  is([S.from,S.to,S.n],[B.addDays(B.today(),-7),B.addDays(B.today(),-1),7]);
+  is([g('sleep').avg,g('sleep').prev,g('sleep').dir,g('sleep').good],[400,440,-1,-1],'less sleep is worse');
+  is([g('hrv').dir,g('hrv').good],[1,1],'HRV up is better');
+  is([g('rhr').dir,g('rhr').good],[1,-1],'resting pulse up is worse');
+  is([g('steps').dir,g('steps').good,g('steps').days],[0,0,7],'the same steps: no change');
+  is(g('sleep').series.length,7);
+  const P=B.recoverySummary('week',1);
+  is(P.to,B.addDays(B.today(),-8),'one step back is the week before');
+  is(P.metrics[0].prev,null,'and it has nothing before it to compare with');
+  B.ST.daily[B.addDays(B.today(),-3)].sleep.total=300;
+  is(B.recoverySummary('week',0).metrics[0].worst,{date:B.addDays(B.today(),-3),v:300});
+});
+t('a day is read against the 30 days before it, whichever day is asked for',()=>{
+  const {api:B}=boot();
+  watch(B,40,i=>i===10?night(300,30,66):night(440,45,56));
+  is(B.recoveryRead().verdict,'go');
+  const R=B.recoveryRead(B.addDays(B.today(),-10));
+  is([R.verdict,R.date],['easy',B.addDays(B.today(),-10)]);
+});
+t('the weakest metric comes first in the advice',()=>{
+  const {api:B}=boot();
+  watch(B,40,i=>night(350,45,56,{steps:9000}));
+  is(B.recoveryFocus()[0].k,'sleep');
+  watch(B,90,i=>i<=14?night(440,38,56):night(440,45,56));
+  is(B.recoveryFocus().slice(0,1).map(x=>[x.k,x.score]),[['hrv',3]]);
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
