@@ -1249,6 +1249,28 @@ label.field>span{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-b
   font-size:var(--fs-sm);font-weight:600;background:var(--ctl);color:var(--fg-2)}
 .pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pill.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+/* The gym sheet's answer pills. One question — is this in your gym — asked
+   the same way for equipment and for machines. On carries a tick so the
+   state does not rest on colour alone; off is struck through, which reads as
+   "not available" in a way grey on its own does not. */
+.pill.gp{gap:6px}
+/* Having the thing is the ordinary case, so it is drawn quietly; the
+   exception is what the eye should find. The tick is still there, because a
+   state carried by colour alone is not a state everybody can read. */
+.pill.gp.on{background:var(--ctl);color:var(--fg)}
+.pill.gp.on>svg{color:var(--ok)}
+.pill.gp.off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--fg-3)}
+.pill.gp.off>span{text-decoration:line-through;text-decoration-thickness:1.5px}
+/* The machine list: one row each, every answer in the same column. */
+.gymlist{padding:2px 0}
+.gymlist.dimmed{opacity:.45}
+.gymrow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 14px;
+  background:none;border:0;text-align:left;font:inherit;color:var(--fg);cursor:pointer}
+.gymrow+.gymrow{border-top:1px solid var(--line)}
+.gymrow .gymmark{flex:0 0 auto;color:var(--ok);display:flex;align-items:center}
+.gymrow.off{color:var(--fg-3)}
+.gymrow.off .grow{text-decoration:line-through;text-decoration-thickness:1.5px}
+.gymrow.off .gymmark{color:var(--warn);font-size:13px;font-weight:600}
 .pill.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .pill.cool{background:color-mix(in srgb,var(--cool) 18%,transparent);color:var(--cool)}
 .pill.acc{background:var(--accent);color:var(--accent-ink)}

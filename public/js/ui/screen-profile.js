@@ -516,6 +516,26 @@ function gymCard(){
    a person thinks of them together: this is the list of what the app has to
    work around. Reached from the profile and from the step before a program
    is chosen. */
+/* What these answers cost, in the only unit that means anything here: how
+   many movements the planner may no longer reach for. Without it the screen
+   asks a question and shows no consequence — a person turning off four
+   machines has no idea whether they have narrowed the plan or gutted it. */
+function gymCostLine(){
+  const all=allEx();
+  let gone=0;
+  all.forEach(function(e){
+    const b=exBlocked(e.id);
+    if(b&&(b.why==='gone'||b.why==='eq'))gone++;
+  });
+  if(!gone)return'<p class="tiny muted" style="margin:10px 0 0">'+
+    esc(tr('Усе на місці — нічого не обходжу.'))+'</p>';
+  /* Written as a fraction rather than "N з M": " з " is two letters and a
+     space, and as a dictionary key it would cut into every other sentence
+     that happens to contain it. */
+  return'<p class="tiny" style="margin:10px 0 0;color:var(--warn)">'+
+    esc(tr('Через зал обходжу '))+gone+'/'+all.length+esc(tr(' вправ.'))+'</p>';
+}
+
 function gymSheet(){
   const g=gymState();
   const used={}; ST.sessions.forEach(s=>(s.entries||[]).forEach(e=>{used[e.exId]=(used[e.exId]||0)+1}));
@@ -527,21 +547,54 @@ function gymSheet(){
   const pick=mach.filter(e=>used[e.id]||PROG_MACHINES.indexOf(e.id)>=0).slice(0,14);
   const shown=g.no.map(id=>exById(id)).filter(Boolean);
   shown.forEach(e=>{if(pick.indexOf(e)<0)pick.unshift(e)});
+  /* What is missing goes to the top. It is the whole reason for the list:
+     the answers already given should be visible without reading eleven rows
+     to find the one that is struck through. */
+  pick.sort(function(a,b){return (g.no.indexOf(b.id)>=0)-(g.no.indexOf(a.id)>=0)});
 
+  /* Both lists answer the same question — what is in this gym — so they are
+     asked the same way. They used to be opposites on one screen: the first
+     row lit what the gym HAS, the one under it, headed "Тренажерів немає",
+     lit in red what it does NOT, so the same tap meant "yes" above and "no"
+     below. And the machines were listed in English on a Ukrainian screen,
+     because the row printed the catalogue id's own name instead of the
+     Ukrainian one the app has had all along.
+
+     On is a tick, off is grey and struck through. The tick matters: colour
+     alone is not a state anybody can read at a glance, and this sheet is
+     read at a glance. */
+  const gymPill=function(on,label,fn){
+    return'<button class="pill gp'+(on?' on':' off')+'" onclick="'+fn+'">'+
+      (on?icon('check',14):'')+'<span>'+esc(tr(label))+'</span></button>';
+  };
   let h='<h3>Зал і стан</h3>'+
-    '<p class="muted sm" style="margin:6px 0 14px">Що застосунок має обходити. Програми підлаштуються самі — ручних замін не треба.</p>'+
-    '<div class="sectitle" style="margin:0 0 8px">Що є в залі</div><div class="row wrap">'+
+    '<p class="muted sm" style="margin:6px 0 14px">Познач, чого в залі немає — програми підлаштуються самі, ручних замін не треба.</p>'+
+    '<div class="sectitle" style="margin:0 0 8px">Обладнання</div><div class="row wrap">'+
     EQ_CLASSES.map(function(k){
-      return'<button class="pill '+(hasEq(k[0])?'acc':'')+'" onclick="gymEq(\''+k[0]+'\')">'+k[1]+'</button>';
-    }).join('')+'</div>'+
-    '<p class="tiny muted" style="margin:8px 0 0">Згасле — цього в залі немає.</p>';
+      return gymPill(hasEq(k[0]),k[1],'gymEq(\''+k[0]+'\')');
+    }).join('')+'</div>';
 
-  h+='<div class="sectitle" style="margin-bottom:8px">Тренажерів немає</div>';
-  h+=pick.length?'<div class="row wrap">'+pick.map(function(e){
-      const off=g.no.indexOf(e.id)>=0;
-      return'<button class="pill '+(off?'bad':'')+'" onclick="gymNo(\''+e.id+'\')">'+esc(e.name)+'</button>';
+  /* Machines get rows, not pills. Their names are sentences — "Підйом на
+     носки стоячи в тренажері" — so every pill took a line of its own and
+     eleven of them read as a wall rather than a list. A row has room for the
+     name and puts every answer in the same column, which is what makes a
+     list scannable. */
+  /* Named apart from the equipment pill above it, which is also "Тренажери":
+     one asks whether the gym has machines at all, the other which ones. */
+  h+='<div class="sectitle" style="margin-bottom:8px">Які саме тренажери</div>';
+  /* With machines switched off as a class, every row below is already
+     excluded and answering them changes nothing. Saying so is better than
+     leaving somebody to tick through a list that does not apply. */
+  if(!hasEq('machine'))
+    h+='<p class="tiny muted" style="margin:0 0 4px">Тренажери вимкнені вище, тож обходяться всі. Увімкни їх, щоб обрати окремі.</p>';
+  h+=pick.length?'<div class="card gymlist'+(hasEq('machine')?'':' dimmed')+'">'+pick.map(function(e){
+      const on=g.no.indexOf(e.id)<0;
+      return'<button class="gymrow'+(on?'':' off')+'" onclick="gymNo(\''+e.id+'\')" aria-pressed="'+on+'">'+
+        '<span class="grow">'+esc(exTitle(e))+'</span>'+
+        '<span class="gymmark">'+(on?icon('check',16):esc(tr('немає')))+'</span></button>';
     }).join('')+'</div>':'<p class="tiny muted">Нічого ще не тренувалось на тренажерах.</p>';
   h+='<button class="btn block sm ghost" style="margin-top:8px" onclick="gymAddNo()">+ Інший тренажер</button>';
+  h+=gymCostLine();
 
   /* A limb out of action comes first because it is the bluntest thing a
      person can say and the one that changes the most. */
