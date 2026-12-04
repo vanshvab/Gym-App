@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v70';
+const CACHE = 'overhuman-v71';
 const SHELL = [
   './',
   './index.html',
@@ -125,9 +125,35 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fresh
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        return res;
+        /* A navigation may not be answered with a response that followed a
+           redirect: the browser has no way to tell the page which address it
+           ended up at, so the spec forbids it outright and Safari refuses the
+           whole page — "Response served by service worker has redirections",
+           on a domain that opens perfectly well without a worker. Any hop
+           does it: apex to www, http to https, a path to a path with a
+           slash. None of that is this app's to control, and a worker that
+           cannot survive one is broken wherever it is hosted.
+
+           So the response is rebuilt from its own body and headers. The copy
+           that comes out carries the same bytes and is not marked as
+           redirected, which is exactly what the page needs. Read as a blob
+           rather than piped as a stream: the page is small, and this works
+           on every browser the app supports.
+
+           It is rebuilt BEFORE the copy goes into the cache, not after. The
+           flag survives being stored, so caching the original would answer
+           the next load from the cache with the same forbidden response —
+           offline, where there is nothing to fall back to. */
+        const clean = (req.mode === 'navigate' && res.redirected)
+          ? res.blob().then(b => new Response(b, {
+              status: res.status, statusText: res.statusText, headers: res.headers
+            }))
+          : Promise.resolve(res);
+        return clean.then(r => {
+          const copy = r.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          return r;
+        });
       })
       .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
