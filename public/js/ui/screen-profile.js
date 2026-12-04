@@ -36,6 +36,13 @@ function viewMe(){
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
     ['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
     ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
+    /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
+       readiness and everything that is not a lifting session. It existed,
+       it was routed, and nothing in the app led to it: Ivan imported a
+       Garmin archive, the data landed correctly, and he could not find a
+       single number of it. A screen with no way in is a screen that is not
+       there. */
+    ['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',own?'Знайдено: '+own:'Ще не знайдено','lmSheet()'],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
@@ -45,6 +52,18 @@ function viewMe(){
   h+=historyStrip();
   return h;
 }
+/* What the Activities tile says it holds, out of what is actually there:
+   the watch's figures when an archive has been imported, the activities
+   themselves when they have been logged, and an invitation when neither. */
+function actsSub(){
+  const rec=(typeof dailyLast==='function')&&(dailyLast('sleep')||dailyLast('hrv')||dailyLast('rhr'));
+  const n=(typeof acts==='function'?acts():[]).length;
+  if(rec&&n)return'Сон, пульс і все, крім залу';
+  if(rec)return'Сон, пульс, відновлення';
+  if(n)return'Біг, вело, плавання, гори';
+  return'Біг, вело, дані годинника';
+}
+
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
    a time, picked under it. Bodyweight is one of the figures, with its own
    button to log today's weight, so it has no second home. */
