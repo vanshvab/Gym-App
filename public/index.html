@@ -145,15 +145,24 @@ main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease
    that means a drag that starts on the sheet, or carries past the end of its
    content, scrolls the page underneath instead — the sheet appears to jump,
    the background slides, and a longer swipe throws the whole thing away.
-   Locking the body stops the page moving; `overscroll-behavior: contain` on
-   the sheet itself stops the scroll chaining out of it in the first place. */
-body.sheet-open{overflow:hidden}
+   The lock goes on BOTH html and body. The document's scrolling element is
+   html, so locking only the body left the page behind a sheet free to
+   scroll — and because it drifted while the sheet was open, closing the
+   sheet put you somewhere you had never scrolled to. `overscroll-behavior:
+   contain` on the sheet stops the scroll chaining out of it to begin with. */
+html.sheet-open,body.sheet-open{overflow:hidden}
+html.sheet-open{scrollbar-gutter:stable}
 #scrim,.sheet,.sheetc{overscroll-behavior:contain}
-body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7);border-radius:18px;overflow:hidden}
-body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7)}
+body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7) blur(3px);border-radius:18px;overflow:hidden}
+body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
 @keyframes scrimIn{from{opacity:0}to{opacity:1}}
 .scrim{animation:scrimIn .14s ease}
+/* The page behind a sheet is out of focus as well as dim. The blur above is
+   on the page itself; this one catches everything the scrim covers that is
+   not inside main, so the edges of the screen do not stay sharp while the
+   middle softens. The sheet is a child of the scrim and stays crisp. */
+.scrim{-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
 .scrim .sheet{animation:sheetIn .42s cubic-bezier(.2,.95,.25,1)}
 @media (prefers-reduced-motion:reduce){
   button,main.nav,.scrim,.scrim .sheet,main,.appbar,.island,.island.k-event,.resttimer{transition:none;animation:none}

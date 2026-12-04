@@ -174,17 +174,38 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   window.visualViewport.addEventListener('scroll',function(){fitScrim()});
 }
 function closeSheet(){SHEET=null;renderSheet()}
-function sheetState(on){if(document.body&&document.body.classList)document.body.classList.toggle('sheet-open',!!on)}
+/* Locking the page while a sheet is over it.
+
+   The class goes on html as well as body: html is the document's scrolling
+   element, so locking the body alone did nothing at all — the page behind a
+   sheet scrolled freely, and since it drifted while the sheet was open,
+   closing the sheet left you somewhere you had never scrolled to. That is
+   the jump.
+
+   The offset is put back by hand too. Taking the scrollbar away can move the
+   page on its own, and nothing else would notice. */
+let SHEETY=0, SHEETLOCK=false;
+function sheetState(on){
+  on=!!on;
+  const h=document.documentElement, b=document.body;
+  if(on&&!SHEETLOCK)SHEETY=(typeof window!=='undefined'&&window.scrollY)||0;
+  [h,b].forEach(function(e){if(e&&e.classList&&e.classList.toggle)e.classList.toggle('sheet-open',on)});
+  if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
+     Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
+  SHEETLOCK=on;
+}
 function renderSheet(){
   let s=$('#scrim'); if(s)s.remove();
   sheetState(!!SHEET);
   if(!SHEET)return;
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
-  /* Every sheet gets a visible way out, top right. The backdrop and the drag
-     still close it, but neither is something a person can see. */
+  /* Every sheet gets a visible way out, top right, and that button and a
+     deliberate pull downwards are the only two. Tapping the backdrop used to
+     close it as well, which meant a sheet could vanish mid-sentence from a
+     thumb landing an inch wide of a field — a thing you did not ask for and
+     cannot undo. A sheet now stays until it is closed on purpose. */
   d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
     '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button><div class="sheetc">'+tr(SHEET)+'</div></div>';
-  d.addEventListener('click',e=>{if(e.target===d)closeSheet()});
   document.body.appendChild(d);
   sheetFix(d.querySelector('.sheet'));
   fitScrim();
