@@ -29,8 +29,25 @@ function fold(s){
 }
 /* The words a Russian-speaking lifter types where the Ukrainian differs by more
    than the letters above. Each pair is [typed prefix, prefix it means]. */
-const SEARCH_SYN=[['присед','присид'],['ягодич','сидничн'],['ягодиц','сидничн'],['подтягив','пидтягув'],['отжиман','видживан'],
-  ['тренажор','тренажер'],['ноги','ноги']];
+/* Written against the folded spelling on BOTH sides, which is the whole
+   point and also where this went wrong once: «отжиман» pointed at
+   «видживан», but «віджимання» folds to «виджимання», so the pair never
+   fired and a very common word found nothing at all. The test beside this
+   file now types each left-hand side and insists something comes back. */
+const SEARCH_SYN=[
+  ['присед','присид'],['ягодич','сидничн'],['ягодиц','сидничн'],
+  ['подтягив','пидтягув'],['отжиман','виджиман'],['тренажор','тренажер'],
+  /* the verbs a Russian-speaking lifter types for the machines */
+  ['сгибан','згинан'],['разгибан','розгинан'],['сведен','зведен'],['разведен','розведен'],
+  /* positions and directions */
+  ['наклон','нахил'],['стоя','стояч'],['сидя','сидяч'],['лежа','лежач'],
+  ['средн','середн'],['передн','передн'],['задн','задн'],['узк','вузьк'],['широк','широк'],
+  /* body parts whose words share no stem across the two languages */
+  ['икр','литк'],['бедр','стегн'],['голен','гомилк'],['пресс','прес'],
+  ['спин','спин'],['груд','груд'],['плеч','плеч'],
+  /* lifts */
+  ['становая','станов'],['становой','станов'],['подем','пидйом'],['выпад','випад'],
+  ['отвед','видвед'],['присяд','присид']];
 const MUS_WORDS={
   chest:'груди грудні chest pecs pectorals',back:'спина спини найширші lats back',traps:'трапеції трапеція traps trapezius',
   neck:'шия шиї neck',sdelt:'середні дельти плечі плече delts shoulders side lateral',rdelt:'задні дельти плечі плече delts shoulders rear',
@@ -62,12 +79,37 @@ function exWords(e){
    Russian-to-Ukrainian synonyms, an English plural without its s, and — for the
    longer words, where Ukrainian endings differ — the word with its last one or
    two letters removed, so «присідань» still finds «присідання». */
+/* English gym words written in Cyrillic letters, which is how a great many
+   people type them: «бенч», «дедлифт», «свитер», «кроссовер». No alias list
+   can keep up with that, because it is not a different NAME — it is the same
+   English word spelled in the other alphabet. Turning the letters back
+   catches the whole class at once, and what the transliteration misses by a
+   letter («дедлифт» gives "dedlift") the near-miss pass picks up.
+   Multi-letter first, so ж does not become z before zh is tried. */
+const TRANSLIT=[['щ','sch'],['ж','zh'],['ч','ch'],['ш','sh'],['ц','ts'],['ю','yu'],['я','ya'],
+  ['х','h'],['а','a'],['б','b'],['в','v'],['г','g'],['д','d'],['е','e'],['з','z'],['и','i'],
+  ['й','y'],['к','k'],['л','l'],['м','m'],['н','n'],['о','o'],['п','p'],['р','r'],['с','s'],
+  ['т','t'],['у','u'],['ф','f']];
+function translit(w){
+  let s=w;
+  TRANSLIT.forEach(p=>{s=s.split(p[0]).join(p[1])});
+  return /^[a-z]+$/.test(s)?s:'';
+}
 function queryVariants(t){
   const base=[t];
   SEARCH_SYN.forEach(p=>{if(t.startsWith(p[0]))base.push(p[1]+t.slice(p[0].length))});
+  if(/^[а-я]+$/.test(t)&&t.length>=3){const l=translit(t);if(l&&l!==t)base.push(l)}
   const v=base.slice();
   base.forEach(b=>{
-    if(/^[a-z]+$/.test(b)){if(b.length>3&&b.endsWith('s')&&!b.endsWith('ss'))v.push(b.slice(0,-1))}
+    if(/^[a-z]+$/.test(b)){
+      /* English as it is typed in a gym: plural, and the verb for doing the
+         lift. "ups" is three letters and had to be allowed through, which is
+         why "pull ups" found a scapular pull-up and not the pull-up. */
+      if(b.length>=5&&b.endsWith('ies'))v.push(b.slice(0,-3)+'y');   // flies -> fly
+      if(b.length>=3&&b.endsWith('s')&&!b.endsWith('ss'))v.push(b.slice(0,-1));
+      if(b.length>=6&&b.endsWith('ing'))v.push(b.slice(0,-3));       // benching -> bench
+      if(b.length>=7&&b.endsWith('ing'))v.push(b.slice(0,-3)+'e');   // raising -> raise
+    }
     else if(/[а-я]/.test(b)){if(b.length>=6)v.push(b.slice(0,-1));if(b.length>=8)v.push(b.slice(0,-2))}
   });
   return v;
@@ -105,8 +147,15 @@ function wordScore(w,x,fuzzy){
     else if(starts(x.aliasWords,v))best=Math.max(best,60-pen);
     else if(starts(x.kw,v))best=Math.max(best,25-pen);
   });
-  if(!best&&fuzzy&&w.length>=4&&
-     (x.names.some(n=>oneEdit(n,w))||x.aliasWords.some(n=>oneEdit(n,w))))best=15;
+  /* The near-miss pass compares the VARIANTS too, not just what was typed.
+     Transliteration lands a letter short of the real word often enough that
+     it is the main reason this pass exists for Cyrillic input: «дедлифт»
+     becomes "dedlift", which is one insertion from "deadlift" — and matching
+     the raw Cyrillic against an English alias could never find it. */
+  if(!best&&fuzzy&&w.length>=4){
+    const vs=queryVariants(w).filter(v=>v.length>=4);
+    if(vs.some(v=>x.names.some(n=>oneEdit(n,v))||x.aliasWords.some(n=>oneEdit(n,v))))best=15;
+  }
   return best;
 }
 /* Movements matching a query in either language, best first. Every word of the
@@ -123,6 +172,16 @@ function searchEx(q,list){
 }
 function searchPass(all,qf,fuzzy){
   const words=qf.split(' '), qc=qf.replace(/ /g,'');
+  /* The whole query, also in Latin letters. The bonuses below are the strong
+     ones — they are what puts the movement a person actually meant at the
+     top — and they compare the query as a PHRASE. Without this they never
+     see «бенч», because the alias is written "bench": the word-level
+     transliteration found the movement but could not promote it, so a lifter
+     typing the single most common word for the lift got Bench Dip first. */
+  const qfs=[qf];
+  const lat=words.map(w=>(/^[а-я]+$/.test(w)&&w.length>=3?(translit(w)||w):w)).join(' ');
+  if(lat!==qf)qfs.push(lat);
+  const qcs=qfs.map(s=>s.replace(/ /g,''));
   const out=[];
   all.forEach(e=>{
     const x=exWords(e);
@@ -130,18 +189,56 @@ function searchPass(all,qf,fuzzy){
     for(let i=0;i<words.length;i++){const s=wordScore(words[i],x,fuzzy);if(!s){ok=false;break}sc+=s}
     if(!ok){
       /* «pullup» for "Pull Up", «хіптраст» for «Хіп-траст» */
-      if(qc.length>=4&&x.compact.split('|').some(c=>c.indexOf(qc)>=0))sc=50;
-      else if(qc.length>=3&&x.alias.some(a=>a.replace(/ /g,'').indexOf(qc)>=0))sc=45;
+      if(qcs.some(c=>c.length>=4&&x.compact.split('|').some(n=>n.indexOf(c)>=0)))sc=50;
+      else if(qcs.some(c=>c.length>=3&&x.alias.some(a=>a.replace(/ /g,'').indexOf(c)>=0)))sc=45;
       else return;
     }
     /* of two movements the words fit equally, the one with fewer words left over is the closer */
     sc-=Math.max(0,Math.min(x.nEn,x.nUk)-words.length)*4;
-    if(x.full===qf||x.fullUk===qf)sc+=200;
-    else if(x.alias.indexOf(qf)>=0)sc+=180;   // a name another app uses for exactly this movement
+    if(qfs.some(s=>x.full===s||x.fullUk===s))sc+=200;
+    else if(qfs.some(s=>x.alias.indexOf(s)>=0))sc+=180;   // a name another app uses for exactly this movement
+    /* The last word, for movements the query fits equally well. A movement
+       the world has many names for is the one a bare word means: "curls" is
+       the barbell curl, not the band curl, and the catalogue already knows
+       which is which, because the names other apps use were written down for
+       it. Small on purpose — it separates a tie, it never overturns a better
+       match. */
+    sc+=Math.min(x.alias.length,6)*3;
     out.push({e,sc});
   });
   out.sort((a,b)=>b.sc-a.sc||(a.e.name<b.e.name?-1:1));
   return out.map(o=>o.e);
+}
+
+/* ---------- narrowing a list ----------
+   A query says what to look for; these say what to look among. Kept here,
+   beside the search, because both pickers need the same answer and a test
+   can then ask it without a screen.
+
+   f.mus is a muscle key or a group key ("legs"); f.eq is an equipment key
+   or a group key ("free"). Anything unrecognised narrows nothing, so a
+   filter that is no longer in the data cannot empty the list silently.
+
+   A movement is counted for the muscle it is PRIME MOVER for, which is the
+   same rule the volume landmarks use (muscles.js): a chin-up is back work
+   that the biceps help with, and listing it under biceps would promise
+   direct work the engine does not count. */
+function exMatchMus(e,k){
+  if(!k)return true;
+  const g=typeof musGroupBy==='function'?musGroupBy(k):null;
+  const want=g?g.mus:[k];
+  return (e.pri||[]).some(m=>want.indexOf(m)>=0);
+}
+function exMatchEq(e,k){
+  if(!k)return true;
+  const g=typeof eqGroupBy==='function'?eqGroupBy(k):null;
+  const want=g?g.eq:[k];
+  return want.indexOf(e.eq)>=0;
+}
+function filterEx(list,f){
+  f=f||{};
+  if(!f.mus&&!f.eq)return (list||[]).slice();
+  return (list||[]).filter(e=>exMatchMus(e,f.mus)&&exMatchEq(e,f.eq));
 }
 
 /* ---------- your own exercises ----------

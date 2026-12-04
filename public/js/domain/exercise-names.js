@@ -12,15 +12,36 @@ const EQ_UK={barbell:'Штанга',dumbbell:'Гантелі',machine:'Трен�
   bodyweight:'Власна вага',band:'Гума',kettlebell:'Гиря',plate:'Диск',other:'Інше'};
 const EQ_EN={barbell:'Barbell',dumbbell:'Dumbbell',machine:'Machine',cable:'Cable',smith:'Smith machine',
   bodyweight:'Bodyweight',band:'Band',kettlebell:'Kettlebell',plate:'Plate',other:'Other'};
+/* ---------- equipment groups, for finding a movement ----------
+   What a lifter standing in a gym actually asks: is there a machine for
+   this, or do I need to load a bar. The split is by how the load behaves,
+   not by what the thing is made of — a Smith machine is a guided path, so it
+   sits with the machines and the cables, and a plate held in two hands is
+   free weight like a dumbbell.
+   For the exercise list only. The planning engine reads e.eq, never these,
+   and the gym's own equipment answers (avoid.js) are per item as before.
+   Every key of EQ_UK must appear in exactly one group; a test enforces it,
+   because equipment added and forgotten here would stop being findable. */
+const EQ_GROUPS=[
+  {k:'free',   n:'Вільна вага', eq:['barbell','dumbbell','kettlebell','plate']},
+  {k:'machine',n:'Тренажери',   eq:['machine','cable','smith']},
+  {k:'own',    n:'Без обладнання', eq:['bodyweight']},
+  {k:'band',   n:'Гума',        eq:['band']},
+  {k:'other',  n:'Інше',        eq:['other']}
+];
+const eqGroupBy=k=>{
+  for(let i=0;i<EQ_GROUPS.length;i++)if(EQ_GROUPS[i].k===k)return EQ_GROUPS[i];
+  return null;
+};
 const EXN={
- s_bench_press:['Жим штанги лежачи','жим лежа, bench, flat bench, bb bench, bench press barbell'],
+ s_bench_press:['Жим штанги лежачи','жим лежа, bench, flat bench, bb bench, bench press barbell, бенч'],
  s_incline_barbell_press:['Жим штанги на похилій лаві','жим на похилій, incline bench'],
  s_incline_dumbbell_press:['Жим гантелей на похилій лаві','incline db press, incline bench press dumbbell'],
  s_dumbbell_bench_press:['Жим гантелей лежачи','db bench, db press'],
  s_machine_chest_press:['Жим у тренажері для грудей','chest press machine, hammer press'],
  s_cable_fly:['Зведення рук на блоках','кросовер, cable crossover, crossover, single arm cable crossover, seated chest flys cable'],
  s_pec_deck:['Зведення рук у тренажері (пек-дек)','пек дек, pec fly, butterfly, машина бабочка, fly machine, butterfly pec deck, chest fly machine'],
- s_dip:['Віджимання на брусах','бруси, dips, chest dip'],
+ s_dip:['Віджимання на брусах','бруси, dips, chest dip, брусья, отжимания на брусьях'],
  s_decline_bench_press:['Жим штанги лежачи на негативній лаві','negative bench'],
  s_low_incline_barbell_press:['Жим штанги на лаві з малим нахилом','low incline bench'],
  s_low_incline_dumbbell_press:['Жим гантелей на лаві з малим нахилом','low incline db press'],
@@ -47,7 +68,7 @@ const EXN={
  s_incline_cable_press:['Жим на блоках на похилій лаві'],
  s_squeeze_press:['Жим гантелей із зведенням','hex press, жим в замок, dumbbell squeeze press, hex press dumbbell'],
  s_svend_press:['Жим диска перед собою','плитка, plate press, disc press, plate press, plate squeeze svend press'],
- s_push_up:['Віджимання від підлоги','віджимання, pushup, press up'],
+ s_push_up:['Віджимання від підлоги','віджимання, pushup, press up, отжимания, отжимания от пола'],
  s_wide_push_up:['Віджимання широким хватом'],
  s_incline_push_up:['Віджимання від опори (руки вище)','elevated push up, knee push up, incline push ups'],
  s_decline_push_up:['Віджимання з піднятими ногами','feet elevated push up'],
@@ -58,9 +79,9 @@ const EXN={
  s_weighted_dip:['Віджимання на брусах з обтяженням','weighted dips, dip belt, chest dip weighted'],
  s_assisted_dip:['Віджимання на брусах з допомогою','assisted dips, chest dip assisted'],
  s_pull_up:['Підтягування','підтягування, pull-up, pullup, турнік'],
- s_chin_up:['Підтягування зворотним хватом','chin-up, підтягування під себе'],
- s_lat_pulldown:['Тяга верхнього блока до грудей','вертикальна тяга, lat pull down, тяга зверху'],
- s_barbell_row:['Тяга штанги в нахилі','bent over row, тяга в нахилі, bb row'],
+ s_chin_up:['Підтягування зворотним хватом','chin-up, підтягування під себе, подтягивания обратным хватом'],
+ s_lat_pulldown:['Тяга верхнього блока до грудей','вертикальна тяга, lat pull down, тяга зверху, латка, латуха, тяга верхнего блока'],
+ s_barbell_row:['Тяга штанги в нахилі','bent over row, тяга в нахилі, bb row, тяга штанги в наклоне'],
  s_pendlay_row:['Тяга Пендлея','пендлей, pendlay'],
  s_chest_supported_row:['Тяга в тренажері з упором для грудей','chest supported machine row'],
  s_seated_cable_row:['Тяга нижнього блока сидячи','горизонтальна тяга, cable row, seated row, seated cable row bar wide grip, seated cable row v grip cable'],
@@ -105,7 +126,7 @@ const EXN={
  s_rack_pull:['Тяга з плінтів','block pull, partial deadlift'],
  s_dumbbell_pullover:['Пулловер з гантеллю','pullover, pullover dumbbell'],
  s_machine_pullover:['Пулловер у тренажері','nautilus pullover, pullover machine'],
- s_back_extension:['Гіперекстензія','hyperextension, 45 degree back extension, hyper'],
+ s_back_extension:['Гіперекстензія','hyperextension, 45 degree back extension, hyper, гиперэкстензия'],
  s_weighted_back_extension:['Гіперекстензія з обтяженням','weighted hyperextension'],
  s_back_extension_machine:['Гіперекстензія в тренажері','lumbar extension machine'],
  s_superman:['Супермен','back extension floor'],
@@ -138,7 +159,7 @@ const EXN={
  s_isometric_neck_hold:['Ізометричне утримання шиї','isometric neck, шия ізометрія'],
  s_chin_tuck:['Втягування підборіддя','neck chin tuck, підборіддя'],
  s_lying_head_lift:['Підйом голови лежачи','head lift, neck bodyweight'],
- s_lateral_raise:['Махи гантелями в сторони','розведення в сторони, lateral, side raise, side delt, lateral raise dumbbell'],
+ s_lateral_raise:['Махи гантелями в сторони','розведення в сторони, lateral, side raise, side delt, lateral raise dumbbell, разводка, разведение в стороны, средняя дельта'],
  s_cable_lateral_raise:['Махи на блоці в сторону','cable side raise, single arm lateral raise cable'],
  s_machine_lateral_raise:['Махи в тренажері в сторони','lateral raise machine, lateral raise machine'],
  s_seated_lateral_raise:['Махи гантелями в сторони сидячи','seated side raise'],
@@ -151,7 +172,7 @@ const EXN={
  s_dumbbell_upright_row:['Тяга гантелей до підборіддя','upright row db, upright row dumbbell'],
  s_barbell_upright_row:['Тяга штанги до підборіддя','upright row, bb upright row, upright row barbell'],
  s_cable_upright_row:['Тяга на блоці до підборіддя','upright row cable'],
- s_overhead_press:['Жим штанги стоячи','military press, жим стоячи, ohp, shoulder press, standing military press barbell'],
+ s_overhead_press:['Жим штанги стоячи','military press, жим стоячи, ohp, shoulder press, standing military press barbell, армейский жим'],
  s_seated_dumbbell_press:['Жим гантелей сидячи','db shoulder press, seated press, seated overhead press dumbbell, overhead press dumbbell'],
  s_dumbbell_shoulder_press:['Жим гантелей стоячи','standing dumbbell press'],
  s_arnold_press:['Жим Арнольда','арнольд'],
@@ -170,7 +191,7 @@ const EXN={
  s_plate_front_raise:['Підйом диска перед собою'],
  s_cable_front_raise:['Підйом на блоці перед собою','rope front raise'],
  s_reverse_pec_deck:['Зворотне зведення в пек-деку','rear delt machine, reverse fly machine, пек дек зворотний, rear delt reverse fly machine'],
- s_face_pull:['Тяга до обличчя на блоці','тяга до лиця, face pulls'],
+ s_face_pull:['Тяга до обличчя на блоці','тяга до лиця, face pulls, фейспул'],
  s_rear_delt_fly:['Розведення гантелей у нахилі на задні дельти','reverse fly, bent over reverse fly, rear delt reverse fly dumbbell'],
  s_chest_supported_rear_delt_fly:['Розведення гантелей лежачи на похилій лаві на задні дельти','prone reverse fly'],
  s_seated_rear_delt_fly:['Розведення гантелей сидячи на задні дельти'],
@@ -180,7 +201,7 @@ const EXN={
  s_cable_rear_delt_row:['Тяга на блоці на задні дельти'],
  s_band_pull_apart:['Розведення гуми перед собою','pull apart, band pullapart, band pullaparts'],
  s_band_face_pull:['Тяга гуми до обличчя'],
- s_barbell_curl:['Згинання рук зі штангою','підйом на біцепс, bb curl, біцепс штанга, bicep curl barbell'],
+ s_barbell_curl:['Згинання рук зі штангою','підйом на біцепс, bb curl, біцепс штанга, bicep curl barbell, бицуха, подъем на бицепс, подъем штанги на бицепс'],
  s_dumbbell_curl:['Згинання рук з гантелями','db curl, біцепс гантелі, bicep curl dumbbell'],
  s_incline_dumbbell_curl:['Згинання рук з гантелями на похилій лаві','incline curl, seated incline curl dumbbell'],
  s_hammer_curl:['Молотки з гантелями','молотки, hammer'],
@@ -208,8 +229,8 @@ const EXN={
  s_machine_biceps_curl:['Згинання рук у тренажері','biceps machine, curl machine, bicep curl machine'],
  s_band_curl:['Згинання рук з гумою'],
  s_close_grip_bench_press:['Жим штанги лежачи вузьким хватом','вузький жим, cgbp, close grip bench'],
- s_skull_crusher:['Французький жим лежачи','french press, лобовий жим, скуллкрашер, skullcrusher'],
- s_triceps_pushdown:['Розгинання рук на верхньому блоці','pushdown, трицепс блок, push down, triceps pressdown, triceps rope pushdown'],
+ s_skull_crusher:['Французький жим лежачи','french press, лобовий жим, скуллкрашер, skullcrusher, черепушка, французский жим'],
+ s_triceps_pushdown:['Розгинання рук на верхньому блоці','pushdown, трицепс блок, push down, triceps pressdown, triceps rope pushdown, разгибание на блок'],
  s_overhead_cable_extension:['Розгинання рук над головою на блоці','overhead triceps extension, трицепс над головою, triceps extension cable'],
  s_rope_pushdown:['Розгинання рук із канатом на блоці','rope extension'],
  s_straight_bar_pushdown:['Розгинання рук із прямою ручкою на блоці','bar pushdown'],
@@ -254,7 +275,7 @@ const EXN={
  s_leg_press:['Жим ногами','жим платформи, leg press 45, leg press machine'],
  s_belt_squat:['Присідання з поясом','belt squat machine'],
  s_bulgarian_split_squat:['Болгарське спліт-присідання','болгарські присідання, bulgarian, rear foot elevated split squat, RFESS'],
- s_leg_extension:['Розгинання ніг у тренажері','розгинання, leg ext, квадрицепс тренажер'],
+ s_leg_extension:['Розгинання ніг у тренажері','розгинання, leg ext, квадрицепс тренажер, разгибание ног'],
  s_low_bar_squat:['Присідання зі штангою низько на спині','low bar, powerlifting squat'],
  s_pause_squat:['Присідання з паузою','paused squat'],
  s_box_squat:['Присідання на лаву','squat to box'],
@@ -297,9 +318,9 @@ const EXN={
  s_bodyweight_split_squat:['Спліт-присідання з власною вагою','split squat bodyweight'],
  s_sled_push:['Штовхання саней','prowler push'],
  s_backward_sled_drag:['Тяга саней задом наперед','sled drag, reverse sled drag'],
- s_deadlift:['Станова тяга','тяга станова, становая, dl, conventional deadlift, deadlift barbell'],
- s_romanian_deadlift:['Румунська тяга','rdl, румунка, румунська станова'],
- s_lying_leg_curl:['Згинання ніг лежачи','leg curl, prone leg curl, згинання'],
+ s_deadlift:['Станова тяга','тяга станова, становая, dl, conventional deadlift, deadlift barbell, дедлифт'],
+ s_romanian_deadlift:['Румунська тяга','rdl, румунка, румунська станова, румынская тяга, румынка'],
+ s_lying_leg_curl:['Згинання ніг лежачи','leg curl, prone leg curl, згинання, сгибание ног, сгибание ног лежа'],
  s_seated_leg_curl:['Згинання ніг сидячи','seated hamstring curl'],
  s_stiff_leg_deadlift:['Станова тяга на прямих ногах','sldl, straight leg deadlift, straight leg deadlift'],
  s_dumbbell_romanian_deadlift:['Румунська тяга з гантелями','db rdl, romanian deadlift dumbbell'],
@@ -337,7 +358,7 @@ const EXN={
  s_sumo_deadlift:['Станова тяга сумо','sumo, sumo dl'],
  s_curtsy_lunge:['Реверанс-випад','cross lunge'],
  s_lateral_lunge:['Бічний випад','side lunge, cossack'],
- s_standing_calf_raise:['Підйом на носки стоячи в тренажері','calf raise, литки, підйом на носки, standing calf raise machine'],
+ s_standing_calf_raise:['Підйом на носки стоячи в тренажері','calf raise, литки, підйом на носки, standing calf raise machine, икры, подъем на носки'],
  s_seated_calf_raise:['Підйом на носки сидячи','soleus raise, литки сидячи'],
  s_smith_machine_calf_raise:['Підйом на носки в машині Сміта','standing calf raise smith'],
  s_donkey_calf_raise:['Підйом на носки в нахилі (віслючий)','donkey raise'],

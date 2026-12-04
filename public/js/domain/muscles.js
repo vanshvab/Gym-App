@@ -94,6 +94,33 @@ const MUS={
 };
 const mn=k=>MUS[k]?MUS[k].n:k;
 
+/* ---------- groups, for finding a movement ----------
+   Twenty-one muscles is the right granularity for counting sets against a
+   landmark and the wrong one for a row of chips on a phone: a lifter looking
+   for shoulder work does not want to decide between three deltoid heads
+   first. These are for the exercise list only — nothing in the planning
+   engine reads them, and no landmark is ever summed across a group, because
+   RP publishes landmarks per muscle and a group has none.
+   Every muscle belongs to exactly one group, which a test enforces: a muscle
+   added to MUS and forgotten here would quietly stop being findable. */
+const MUS_GROUPS=[
+  {k:'chest',    n:'Груди',   mus:['chest']},
+  {k:'back',     n:'Спина',   mus:['back','traps','erectors']},
+  {k:'shoulders',n:'Плечі',   mus:['fdelt','sdelt','rdelt','cuff']},
+  {k:'arms',     n:'Руки',    mus:['biceps','triceps','forearm']},
+  {k:'legs',     n:'Ноги',    mus:['quads','hams','glutes','calves','abduct','adduct','tibialis']},
+  {k:'core',     n:'Кор',     mus:['abs','obliques']},
+  {k:'neck',     n:'Шия',     mus:['neck']}
+];
+const musGroup=k=>{
+  for(let i=0;i<MUS_GROUPS.length;i++)if(MUS_GROUPS[i].mus.indexOf(k)>=0)return MUS_GROUPS[i];
+  return null;
+};
+const musGroupBy=k=>{
+  for(let i=0;i<MUS_GROUPS.length;i++)if(MUS_GROUPS[i].k===k)return MUS_GROUPS[i];
+  return null;
+};
+
 /* Landmarks for one muscle, with the lifter's own MRV where a block has found
    one. RP is explicit that the table is a starting estimate and the real MRV
    is whatever volume the lifter stops recovering from; meso.js records that. */

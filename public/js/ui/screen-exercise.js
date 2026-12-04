@@ -199,16 +199,38 @@ function afterRenderEx(){
 const EX_PAGE=60;
 /* The movements for a query and a muscle, best match first. With no query they
    read alphabetically in the shown language. */
-function exFilter(q,m){
-  let list=searchEx(q);
-  if(m)list=list.filter(e=>e.pri&&e.pri.indexOf(m)>=0);
+function exFilter(q,m,eq){
+  let list=filterEx(searchEx(q),{mus:m,eq:eq});
   if(!String(q||'').trim())list.sort((a,b)=>exShown(a).localeCompare(exShown(b),LANGUAGE()==='en'?'en':'uk'));
   return list;
 }
-function muscleChips(cur,fn){
-  const st=' style="flex:none;white-space:nowrap"';
-  return'<button class="pill '+(cur?'':'acc')+'"'+st+' onclick="'+fn+'(\'\')">Усі</button>'+
-    Object.keys(MUS).map(k=>'<button class="pill '+(cur===k?'acc':'')+'"'+st+' onclick="'+fn+'(\''+k+'\')">'+mn(k)+'</button>').join('');
+const CHIP=' style="flex:none;white-space:nowrap"';
+const chip=(on,label,call)=>'<button class="pill '+(on?'acc':'')+'"'+CHIP+' onclick="'+call+'">'+label+'</button>';
+const ROW=' class="tiny" style="margin-top:8px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"';
+/* Two rows of chips: what it trains, and what it is done with.
+
+   The muscle row shows the seven GROUPS, not the twenty-one muscles — a
+   lifter looking for shoulder work should not have to choose between three
+   deltoid heads to start. Choosing a group opens its own muscles underneath,
+   so the finer filter is still one tap away for anyone who wants it. Both
+   rows are a single choice: two at once is the pair that empties the list
+   most often, and an empty list with two chips lit is a puzzle.             */
+function filterChips(m,eq,setM,setEq){
+  const g=(typeof musGroupBy==='function'&&musGroupBy(m))?musGroupBy(m):
+          (typeof musGroup==='function'?musGroup(m):null);
+  let h='<div'+ROW+'>'+chip(!m,'Усі мʼязи',setM+'(\'\')')+
+    MUS_GROUPS.map(x=>chip(m===x.k||(g&&g.k===x.k),x.n,setM+'(\''+x.k+'\')')).join('')+'</div>';
+  /* The muscles of the chosen group, so the lifter can go finer without
+     losing the group they are in. */
+  if(g)h+='<div'+ROW+'>'+chip(m===g.k,'Уся група',setM+'(\''+g.k+'\')')+
+    g.mus.map(k=>chip(m===k,mn(k),setM+'(\''+k+'\')')).join('')+'</div>';
+  h+='<div'+ROW+'>'+chip(!eq,'Будь-що',setEq+'(\'\')')+
+    EQ_GROUPS.map(x=>chip(eq===x.k,x.n,setEq+'(\''+x.k+'\')')).join('')+
+    /* The free weights and the machines split further, because "I have
+       dumbbells but no barbell" is the commonest thing a home gym says. */
+    ((eq==='free'||eq==='machine')?(eqGroupBy(eq).eq.map(k=>chip(false,'· '+EQ_UK[k],setEq+'(\''+k+'\')')).join('')):'')+
+    (EQ_UK[eq]?chip(true,EQ_UK[eq],setEq+'(\''+eq+'\')'):'')+'</div>';
+  return h;
 }
 function exRowHTML(e,act,extra){
   return'<div class="lrow"><button class="grow" style="text-align:left" onclick="'+act+'">'+
@@ -219,17 +241,23 @@ function exCount(shown,total){
   return'<p class="tiny dim" style="margin:8px 0"><span>Показано</span> <b class="num">'+shown+'</b> <span>із</span> <b class="num">'+total+'</b></p>';
 }
 function exSetM(k){window.__exm=k===window.__exm?'':k;window.__exn=0;render()}
+function exSetEq(k){window.__exeq=k===window.__exeq?'':k;window.__exn=0;render()}
 function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
-  const q=window.__exq||'', m=window.__exm||'';
-  const list=exFilter(q,m), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
+  const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
+  const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<div class="spread" style="margin:12px 0"><h2 class="ptitle">Вправи</h2>'+
     '<button class="btn sm primary" onclick="newExSheet()">+ Своя</button></div>'+
     '<input type="text" id="exq" placeholder="Пошук" autocomplete="off">'+
-    '<div class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px">'+muscleChips(m,'exSetM')+'</div>';
+    filterChips(m,eq,'exSetM','exSetEq');
   if(!list.length){
+    /* Say which of the two narrowed it to nothing, and offer to undo that
+       rather than only offering to invent a new movement: a filter the
+       lifter forgot is lit is the likeliest reason an obvious lift is
+       missing. */
     h+='<div class="empty" style="margin-top:18px"><p class="sm muted">Нічого не знайдено.</p>'+
+      ((m||eq)?'<button class="btn sm block" style="margin-top:10px" onclick="exSetM(\'\');exSetEq(\'\')">Зняти фільтри</button>':'')+
       '<button class="btn sm primary" style="margin-top:10px" onclick="newExSheet({q:1})">+ Створити свою вправу</button></div>';
     return h;
   }
@@ -339,20 +367,23 @@ function recentEx(n){
   return out;
 }
 function pickExercise(cb){
-  window.__pick=cb;window.__pickm='';window.__pickn=0;
+  window.__pick=cb;window.__pickm='';window.__pickeq='';window.__pickn=0;
   sheet('<div class="sfhead"><h3>Вибрати вправу</h3><input type="search" id="pq" placeholder="Пошук" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="window.__pickn=0;fillPick()">'+
-    '<div id="pchips" class="tiny" style="margin-top:10px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"></div></div><div id="plist" class="sfscroll"></div>');
+    /* A plain block: filterChips() brings its own rows, and a flex container
+       here would lay those rows out side by side instead of stacked. */
+    '<div id="pchips"></div></div><div id="plist" class="sfscroll"></div>');
   fillPick();
 }
 function pickSetM(k){window.__pickm=k===window.__pickm?'':k;window.__pickn=0;fillPick()}
+function pickSetEq(k){window.__pickeq=k===window.__pickeq?'':k;window.__pickn=0;fillPick()}
 function pickMore(){window.__pickn=(window.__pickn||0)+1;fillPick()}
 function pickRow(e){return exRowHTML(e,'window.__pick(\''+esc(e.id)+'\')')}
 function fillPick(){
   const qe=$('#pq'),pl=$('#plist'),pc=$('#pchips'); if(!pl||!pc)return;
-  const q=qe?qe.value:'', m=window.__pickm||'';
-  const list=exFilter(q,m), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
+  const q=qe?qe.value:'', m=window.__pickm||'', eq=window.__pickeq||'';
+  const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
   let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:window.__pick,q:1})">+ Створити свою вправу</button>';
-  if(!q.trim()&&!m){
+  if(!q.trim()&&!m&&!eq){
     const rec=recentEx(8);
     if(rec.length)h+='<div class="sectitle">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
       '<div class="sectitle">Усі вправи</div>';
@@ -360,7 +391,7 @@ function fillPick(){
   if(!list.length)h+='<p class="muted sm" style="margin-top:10px">Нічого не знайдено.</p>';
   else h+=exCount(shown.length,list.length)+'<div>'+shown.map(pickRow).join('')+'</div>'+
     (shown.length<list.length?'<button class="btn sm block" style="margin-top:8px" onclick="pickMore()">Показати ще</button>':'');
-  pc.innerHTML=tr(muscleChips(m,'pickSetM'));
+  pc.innerHTML=tr(filterChips(m,eq,'pickSetM','pickSetEq'));
   pl.innerHTML=tr(h);
   pl.scrollTop=0;
 }
