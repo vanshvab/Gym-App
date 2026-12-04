@@ -129,9 +129,9 @@ function setSheet(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
   /* Asked only of someone it can concern; the answer is already intimate. */
-  if(SEX()!=='m')h+=sec('Приватне')+'<div class="card setcard">'+
-    pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS')+
-    (hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+  h+=sec('Приватне')+'<div class="card setcard">'+(typeof researchRow==='function'?researchRow():'')+
+    (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
+    (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
   /* Which build is running, so "is it updated?" has an answer on the phone. */
   h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
   sheet(h);

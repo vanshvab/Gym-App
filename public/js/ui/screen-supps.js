@@ -138,9 +138,22 @@ function suppPatterns(){
       });
       h+='</div>';
     }
+    h+='<div class="sppool" id="pool_'+x.id.replace(/[^a-z0-9_]/gi,'')+'">'+(researchOn()?'<span>'+esc(tr('Інші користувачі: завантажую…'))+'</span>':
+      '<span>'+esc(tr('Що помічали інші з тим самим — анонімно, за згодою.'))+' <button class="linkbtn" onclick="researchSheet()">'+esc(tr('Докладніше'))+'</button></span>')+'</div>';
     h+='</div>';
   });
   sheet(h);
+  if(researchOn())mine.forEach(function(x){
+    researchPool(x.id).then(function(r){
+      const el=$('#pool_'+x.id.replace(/[^a-z0-9_]/gi,'')); if(!el)return;
+      if(!r||!r.enough){el.innerHTML=tr('<span>'+esc(tr('Інші користувачі: поки замало людей з цією позначкою (треба від 30).'))+'</span>');return}
+      const nm={sleep:'Сон',energy:'Енергія',train:'Тренування',recovery:'Крепатура',weight:'Вага'};
+      let g='<span>'+esc(tr('У людей, що позначали це'))+' · '+r.people+'</span><div class="spgrid"><span></span><span>'+esc(tr('З ним'))+'</span><span>'+esc(tr('Без нього'))+'</span><span>n</span>';
+      Object.keys(r.metrics).forEach(function(k){const m=r.metrics[k];
+        g+='<b>'+esc(tr(nm[k]||k))+'</b><span class="num">'+m.w.toFixed(k==='weight'?2:1)+'</span><span class="num">'+m.o.toFixed(k==='weight'?2:1)+'</span><span class="num">'+m.n+'</span>'});
+      el.innerHTML=tr(g+'</div><span style="margin-top:6px">'+esc(tr('Це не означає, що саме воно так діє: такі люди часто міняють і інше водночас.'))+'</span>');
+    });
+  });
 }
 
 /* ---------- reminders on the server ---------- */

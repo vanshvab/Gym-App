@@ -4,6 +4,7 @@
    inbox). Signing in needs the code posted from that page or typed into the
    app — an action no scanner takes. */
 
+import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps } from './push.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
@@ -869,6 +870,12 @@ async function api(req, env, url, ctx) {
   /* Program import from Hevy: no account needed, nothing stored. */
   if (p === 'import/hevy' && method === 'POST') return hevyImport(body);
   if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body, env);
+
+  /* --- pooled, anonymous research: no session on purpose, so nothing sent
+     here can be tied to an account (worker/research.js) --- */
+  if (p === 'research' && method === 'POST') return json(await researchPut(env, body));
+  if (p === 'research' && method === 'DELETE') return json(await researchDrop(env, body.cid));
+  if (p === 'research' && method === 'GET') return json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') }));
 
   /* --- everything below needs a session --- */
   const me = await currentUser(req, env);
