@@ -352,7 +352,7 @@ function viewMesoEdit(p){
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<button class="pehead" onclick="peRenamePlan()"><h2>'+esc(m.name)+'</h2>'+icon('edit',17)+'</button>'+
     '<p class="muted sm" style="margin:6px 0 0">'+(dl?'Розвантаження':'Тиждень '+w)+' · '+abbr('RIR','RIR '+rirLabel(m,w))+
-    '. Зміни зберігаються одразу; тиждень, RIR та історія лишаються.</p>';
+    '. Зміни зберігаються одразу; тиждень, RIR та історія лишаються. Утримуй вправу й тягни, щоб змінити порядок.</p>';
   m.days.forEach((d,di)=>{
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,di,si,w),0);
     h+='<div class="card peday" id="peday'+di+'">'+
@@ -361,14 +361,16 @@ function viewMesoEdit(p){
         '<span class="tiny dim">'+(d.slots.length?d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets):'порожній')+'</span></button>'+
       '<button class="iconbtn" aria-label="'+esc(tr('Дії з днем'))+'" onclick="peDayMenu('+di+')">'+icon('more',18)+'</button></div>';
     if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
+    h+='<div class="peslots" data-sort="peSort" data-sortarg="'+di+'">';
     d.slots.forEach((s,si)=>{
-      h+='<div class="peslot">'+exPic(exById(s.exId),34)+'<button class="grow peslotname" onclick="peSlot('+di+','+si+')">'+
+      h+='<div class="peslot" data-sortrow>'+exPic(exById(s.exId),34)+'<button class="grow peslotname" onclick="peSlot('+di+','+si+')">'+
         '<span class="sm">'+esc(exTitle(s.exId))+'</span>'+
         '<span class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт. · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span></button>'+
         '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
         '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
         '<button class="iconbtn sm" aria-label="+" onclick="peSets('+di+','+si+',1)">+</button></div>';
     });
+    h+='</div>';
     h+='<button class="btn sm block" style="margin-top:10px" onclick="peAddEx('+di+')">+ Вправа</button></div>';
   });
   h+=(m.days.length<PLAN_DAY_MAX?'<button class="btn block primary" style="margin-top:16px" onclick="peAddDay()">+ '+esc(tr('Додати день'))+'</button>':'');
@@ -443,37 +445,62 @@ function peAddEx(di){
     if(si>=0)toast(exTitle(id)+' — '+tr('додано'));
   });
 }
-/* One movement of a day: reps, rest, note, swap, order, remove. Every
-   control writes straight into the plan and redraws this sheet. */
+/* One movement of a day, the way an iOS settings sheet does it: the picture
+   and the name on top, then a grouped list whose rows open a picker wheel in
+   place. Every change is written into the plan straight away. Order is not
+   here: the rows of the day are held and dragged (ui/drag-sort.js). */
+const PE_REPS=Array.from({length:50},(_,i)=>i+1);
+const PE_REST=Array.from({length:41},(_,i)=>i*15);
 function peSlot(di,si){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
-  const n=m.days[di].slots.length, rest=sl.rest||ST.settings.rest;
-  const step=(lbl,val,fn)=>'<div class="pestep"><span class="sm grow">'+lbl+'</span>'+
-    '<button class="iconbtn" aria-label="−" onclick="'+fn+'(-1)">−</button><b class="num">'+val+'</b>'+
-    '<button class="iconbtn" aria-label="+" onclick="'+fn+'(1)">+</button></div>';
-  window.__pe={di,si};
-  sheet('<h3>'+esc(exTitle(sl.exId))+'</h3>'+
-    '<button class="tiny muted" style="margin:-4px 0 6px;text-decoration:underline" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">Як виконувати</button>'+
-    '<div class="card" style="background:var(--ctl);padding:4px 14px">'+
-      step(esc(tr('Повторів від')),sl.repLow,'peLo')+step(esc(tr('Повторів до')),sl.repHigh,'peHi')+step(esc(tr('Відпочинок')),fmtDur(rest),'peRest')+
+  window.__pe={di,si,open:null};
+  const ex=exById(sl.exId), rest=sl.rest||ST.settings.rest;
+  sheet('<div class="pesh">'+
+      '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64)+'</button>'+
+      '<div class="grow" style="min-width:0"><h3>'+esc(exTitle(sl.exId))+'</h3>'+
+      '<button class="peshhow" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})"><span>Як виконувати</span>'+icon('fwd',12)+'</button></div></div>'+
+    '<div class="pegroup">'+
+      '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>'+
+      '<div class="pewheel" id="pe_w_reps" hidden></div>'+
+      '<button class="perow" id="pe_r_rest" onclick="peOpen(\'rest\')"><span class="grow">Відпочинок</span><b class="num" id="pe_tv">'+fmtDur(rest)+'</b>'+icon('fwd',14)+'</button>'+
+      '<div class="pewheel" id="pe_w_rest" hidden></div>'+
     '</div>'+
-    '<label class="field" style="margin-top:12px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
+    '<label class="field" style="margin-top:16px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
       'oninput="planSetNote(peM(),'+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
-    '<div class="row" style="margin-top:12px;gap:8px">'+
-      '<button class="btn sm grow" onclick="peSwap()">'+icon('repeat',15)+' Замінити</button>'+
-      '<button class="btn sm" '+(si>0?'':'disabled')+' aria-label="'+esc(tr('Вище'))+'" onclick="peMove(-1)">↑</button>'+
-      '<button class="btn sm" '+(si<n-1?'':'disabled')+' aria-label="'+esc(tr('Нижче'))+'" onclick="peMove(1)">↓</button></div>'+
-    '<button class="btn block ghost danger" style="margin-top:12px" onclick="peDropSlot()">'+icon('trash',16)+' Прибрати з дня</button>'+
-    '<button class="btn block primary" style="margin-top:8px" onclick="closeSheet();peRedraw()">Готово</button>');
+    '<div class="row" style="margin-top:16px;gap:10px">'+
+      '<button class="btn grow" onclick="peSwap()">'+icon('repeat',16)+' Замінити вправу</button>'+
+      '<button class="btn pedel" aria-label="'+esc(tr('Прибрати з дня'))+'" onclick="peDropSlot()">'+icon('trash',18)+'</button></div>');
 }
-function peAgain(){const p=window.__pe;peRedraw();if(p)peSlot(p.di,p.si)}
-function peLo(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetReps(peM(),p.di,p.si,Math.min(sl.repLow+d,sl.repHigh),sl.repHigh);peAgain()}
-function peHi(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetReps(peM(),p.di,p.si,sl.repLow,Math.max(sl.repHigh+d,sl.repLow));peAgain()}
-function peRest(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetRest(peM(),p.di,p.si,(sl.rest||ST.settings.rest)+d*15);peAgain()}
-function peMove(d){const p=window.__pe;if(planMoveSlot(peM(),p.di,p.si,p.si+d))p.si+=d;peAgain()}
+/* One wheel open at a time; a second tap on its row folds it away. */
+function peOpen(k){
+  const p=window.__pe, m=peM(), sl=m&&m.days[p.di].slots[p.si]; if(!sl)return;
+  ['reps','rest'].forEach(x=>{const w=$('#pe_w_'+x),r=$('#pe_r_'+x);if(!w)return;
+    const on=x===k&&p.open!==k; w.hidden=!on; r.classList.toggle('open',on); if(!on)w.innerHTML=''});
+  p.open=p.open===k?null:k;
+  if(!p.open)return;
+  const w=$('#pe_w_'+k);
+  if(k==='reps'){
+    w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_lo',PE_REPS,sl.repLow-1)+'<span class="whsep">–</span>'+wheelHtml('pe_hi',PE_REPS,sl.repHigh-1)+'<span class="whunit">'+esc(tr('повт.'))+'</span>';
+    wheelBind('pe_lo',i=>peReps(i+1,null));wheelBind('pe_hi',i=>peReps(null,i+1));
+  }else{
+    const cur=sl.rest||ST.settings.rest;
+    w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_rs',PE_REST,Math.max(0,PE_REST.indexOf(Math.round(cur/15)*15)),fmtDur)+'<span class="whunit">'+esc(tr('хв'))+'</span>';
+    wheelBind('pe_rs',i=>{planSetRest(peM(),p.di,p.si,PE_REST[i]);const v=$('#pe_tv');if(v)v.textContent=fmtDur(PE_REST[i]);peRedraw()});
+  }
+}
+/* The two ends of a range never cross: the one that was not moved follows. */
+function peReps(lo,hi){
+  const p=window.__pe, sl=peM().days[p.di].slots[p.si];
+  let a=lo==null?sl.repLow:lo, b=hi==null?sl.repHigh:hi;
+  if(a>b){if(lo!=null){b=a;wheelSet('pe_hi',b-1)}else{a=b;wheelSet('pe_lo',a-1)}}
+  planSetReps(peM(),p.di,p.si,a,b);
+  const v=$('#pe_rv'); if(v)v.textContent=a+'–'+b;
+  peRedraw();
+}
+function peSort(di,from,to){if(planMoveSlot(peM(),+di,from,to))peRedraw()}
 function peSwap(){
   const p=window.__pe;
-  pickExercise(function(id){planSwapSlot(peM(),p.di,p.si,id);closeSheet();peAgain()});
+  pickExercise(function(id){planSwapSlot(peM(),p.di,p.si,id);closeSheet();peRedraw();peSlot(p.di,p.si)});
 }
 function peDropSlot(){
   const p=window.__pe, m=peM(), sl=m.days[p.di].slots[p.si];

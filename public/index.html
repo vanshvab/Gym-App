@@ -1517,6 +1517,33 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .peslotname .sm{overflow-wrap:anywhere}
 .peslot .iconbtn.sm{width:36px;height:36px;background:var(--ctl);font-size:18px}
 .pesetn{min-width:22px;text-align:center}
+/* Plan editor: one movement sheet, wheels, drag to reorder */
+.peslot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--tile);touch-action:pan-y}
+.peslots.dsing .peslot{touch-action:none}
+.peslot.dslift{position:relative;z-index:5;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.45);background:var(--ctl);transition:box-shadow .15s}
+.pesh{display:flex;align-items:center;gap:14px;margin:0 44px 18px 0}
+.pesh h3{margin:0;font-size:var(--fs-lg);line-height:1.2;overflow-wrap:anywhere}
+.peshpic{flex:none;padding:0;border-radius:24%}
+.peshhow{display:inline-flex;align-items:center;gap:2px;margin-top:4px;color:var(--fg-2);font-size:var(--fs-sm)}
+.pegroup{background:var(--ctl);border-radius:14px;overflow:hidden}
+.perow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;color:var(--fg);text-align:left;font-size:var(--fs-md)}
+.perow+.pewheel+.perow,.pewheel[hidden]+.perow{border-top:1px solid var(--line)}
+.perow b{font-weight:600;color:var(--fg)}
+.perow svg{color:var(--fg-3);transition:transform .2s}
+.perow.open svg{transform:rotate(90deg)}
+.perow.open b{color:var(--accent,var(--fg))}
+.pewheel[hidden]{display:none}
+.pewheel{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:180px;border-top:1px solid var(--line)}
+.whband{position:absolute;left:12px;right:12px;top:72px;height:36px;border-radius:9px;background:var(--tile);pointer-events:none}
+.whcol{position:relative;width:76px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.whcol::-webkit-scrollbar{display:none}
+.whpad{height:72px}
+.whit{height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:20px;font-variant-numeric:tabular-nums;color:var(--fg-3);transition:color .1s}
+.whit.on{color:var(--fg);font-weight:600}
+.whsep,.whunit{position:relative;color:var(--fg-2);font-size:var(--fs-md)}
+.whunit{min-width:40px}
+.btn.pedel{flex:0 0 56px;width:56px;min-width:0;padding:0;color:var(--bad,#ff6961)}
 .pestep{display:flex;align-items:center;gap:10px;padding:8px 0}
 .pestep+.pestep{border-top:1px solid var(--line)}
 .pestep b{min-width:52px;text-align:center;font-size:var(--fs-md)}
@@ -1892,6 +1919,8 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/muscle-icon.js"></script>
 <script src="js/ui/tabs.js"></script>
 <script src="js/ui/swipe-row.js"></script>
+<script src="js/ui/drag-sort.js"></script>
+<script src="js/ui/wheel.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>

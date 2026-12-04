@@ -2199,7 +2199,7 @@ Object.assign(DICT,{
   "Інші користувачі: поки замало людей з цією позначкою (треба від 30).": "Other users: not enough people with this entry yet (30 needed).",
   "У людей, що позначали це": "People who marked this",
   "Це не означає, що саме воно так діє: такі люди часто міняють і інше водночас.": "This does not mean it works this way: such people often change other things at the same time.",
-  ". Зміни зберігаються одразу; тиждень, RIR та історія лишаються.": ". Changes save straight away; the week, RIR and history stay.",
+  ". Зміни зберігаються одразу; тиждень, RIR та історія лишаються. Утримуй вправу й тягни, щоб змінити порядок.": ". Changes save straight away; the week, RIR and history stay. Hold an exercise and drag to reorder.",
   "порожній": "empty",
   "Дії з днем": "Day actions",
   "Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.": "Add exercises here — or start this day at the gym and add them as you go: afterwards they are saved as this day.",
