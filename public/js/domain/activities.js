@@ -82,3 +82,54 @@ function dailyAvg(k,n,to,pick){
   for(let i=0;i<n;i++){const d=D[addDays(to,-i)];if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
   return vals.length>=3?Math.round(avg(vals)*10)/10:null;
 }
+
+/* ============================================================
+   Reading the watch: last night against the lifter's own normal.
+   One night means little; a value far from the person's own month means
+   more. Each metric is judged against its 30-day baseline (the days before
+   the one shown), not against population numbers — HRV of 34 is low for one
+   person and normal for another. Sleep is the exception: 7–9 h holds for
+   everyone, and short sleep is the best-supported recovery problem there is.
+   ============================================================ */
+function dailySeries(k,n,to,pick){
+  const D=ST.daily||{}, out=[];
+  pick=pick||(x=>x);
+  for(let i=n-1;i>=0;i--){const d=D[addDays(to,-i)];const v=d&&d[k]!=null?pick(d[k]):null;out.push(v!=null&&isFinite(v)?+v:null)}
+  return out;
+}
+function recoveryRead(){
+  const ds=dailyDates(); if(!ds.length)return null;
+  const has=k=>dailyLast(k);
+  if(!has('sleep')&&!has('hrv')&&!has('rhr'))return null;
+  const last=[has('sleep'),has('hrv'),has('rhr'),has('bb')].filter(Boolean).map(x=>x.date).sort().pop();
+  const base=(k,pick)=>{const prev=addDays(last,-1);return dailyAvg(k,30,prev,pick)};
+  const age=Math.round((new Date(today()+'T00:00:00')-new Date(last+'T00:00:00'))/864e5);
+  const M=[];
+  const sl=has('sleep');
+  if(sl&&sl.date===last&&sl.v&&sl.v.total){
+    const h=sl.v.total/60, b=base('sleep',x=>x&&x.total?x.total/60:null);
+    M.push({k:'sleep',v:sl.v.total,base:b!=null?Math.round(b*60):null,lvl:h<6?'bad':(h<7?'warn':'ok'),
+      series:dailySeries('sleep',14,last,x=>x&&x.total?x.total/60:null),score:sl.v.score});
+  }
+  const hv=has('hrv');
+  if(hv&&hv.date===last){
+    const b=base('hrv'), d=b?(hv.v-b)/b*100:null;
+    M.push({k:'hrv',v:hv.v,base:b,dev:d,lvl:d==null?'none':(d<=-20?'bad':(d<=-10?'warn':'ok')),series:dailySeries('hrv',14,last)});
+  }
+  const rh=has('rhr');
+  if(rh&&rh.date===last){
+    const b=base('rhr'), d=b!=null?rh.v-b:null;
+    M.push({k:'rhr',v:rh.v,base:b,dev:d,lvl:d==null?'none':(d>=8?'bad':(d>=5?'warn':'ok')),series:dailySeries('rhr',14,last)});
+  }
+  const bb=has('bb');
+  if(bb&&bb.date===last&&bb.v&&bb.v.wake!=null){
+    const w=bb.v.wake;
+    M.push({k:'bb',v:w,base:base('bb',x=>x&&x.wake!=null?x.wake:null),lvl:w<25?'bad':(w<50?'warn':'ok'),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});
+  }
+  const bad=M.filter(m=>m.lvl==='bad').length, warn=M.filter(m=>m.lvl==='warn').length;
+  /* Two red signals, or short sleep with one more: an easy day. One signal:
+     train as planned but keep the reps in reserve. Nothing: full session. */
+  const sleepBad=M.some(m=>m.k==='sleep'&&m.lvl==='bad');
+  const verdict=(bad>=2||(sleepBad&&(bad+warn)>=2))?'easy':((bad+warn)>=1?'careful':'go');
+  return{date:last,age,metrics:M,verdict};
+}
