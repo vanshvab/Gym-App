@@ -37,7 +37,19 @@ Claude-Session: $CLAUDE_SESSION_URL"
 git commit -q -m "$msg
 
 $trailer"
-git push -q
+# Another session can push between our rebase and our push. Then rebase
+# again, re-bump past theirs, re-run the tests, and try once more.
+for try in 1 2 3; do
+  if git push -q 2>/dev/null; then break; fi
+  [ "$try" = 3 ] && { echo "STOP: push kept being overtaken; nothing lost, commit is local"; exit 1; }
+  echo "push overtaken — rebasing on the newer main (try $try)"
+  git pull -q --rebase || { echo "STOP: conflict while rebasing the commit; resolve, then git rebase --continue and run again"; exit 1; }
+  rem=$(git show origin/main:public/sw.js | grep -o "overhuman-v[0-9]*" | head -1 | tr -dc 0-9)
+  mine=$(grep -o "overhuman-v[0-9]*" public/sw.js | head -1 | tr -dc 0-9)
+  if [ "$mine" -le "$rem" ]; then n=$((rem+1)); sed -i "s/overhuman-v[0-9]*/overhuman-v$n/" public/sw.js; git commit -q --amend --no-edit public/sw.js; fi
+  fails=$(for t in test/*.test.js; do echo "$t $(timeout 180 node "$t" 2>&1 | tail -1)"; done | grep -v " 0 failed" || true)
+  if [ -n "$fails" ]; then echo "STOP: tests failing after rebase, commit stays local:"; echo "$fails"; exit 1; fi
+done
 git status -sb | head -1
 git log --oneline -1
 echo "shipped v$n"
