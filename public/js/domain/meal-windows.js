@@ -394,6 +394,23 @@ function mwGapWord(plan){
    each line is something that changes what they would do, and nothing is
    said that the evidence does not carry. Silence is a valid answer — a plan
    with nothing wrong with it gets no lecture. */
+/* Whether the stated bedtime can be true at all.
+
+   A person who eats from 08:30 to 22:00 does not go to bed at noon: the
+   hour landed in the middle of their own eating day, which is the one
+   thing a clock reading cannot be. It happens on a phone — the time wheel
+   opens at 12:00 and a stray tap writes midday where midnight was meant,
+   AM for PM — and until now the engine took it, planned around it and
+   drew "Сон" on the rail between two meals without a word. Measured from
+   the first meal, so a day that runs past midnight is judged the same way
+   as one that does not. */
+function mwSleepOk(st){
+  if(!st||st.sleep==null||st.first==null||st.last==null)return true;
+  const off=function(m){return(((m-st.first)%1440)+1440)%1440};
+  const len=off(st.last);
+  return !(len>0&&off(st.sleep)>0&&off(st.sleep)<len);
+}
+
 function mealAdvice(opt){
   opt=opt||{};
   const st=mwState();
@@ -401,6 +418,14 @@ function mealAdvice(opt){
   const plan=mwMeals(st,meals);
   const out=[];
   if(!plan.length)return out;
+
+  /* Said before anything else, because every other line on the screen is
+     measured from these hours and one of them is impossible. */
+  if(!mwSleepOk(st))out.push({k:'warn',t:'Сон стоїть посеред дня',
+    d:'Указана година сну — '+String(Math.floor(st.sleep/60)).padStart(2,'0')+':'+
+      String(st.sleep%60).padStart(2,'0')+
+      ', а це середина твого харчового дня. Зазвичай це промах з AM/PM на колесі часу. '+
+      'Постав правильну, бо від неї апка рахує, коли вже не варто наїдатися.'});
 
   let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
   const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);

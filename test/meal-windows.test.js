@@ -10,7 +10,7 @@ let SAVED=0;
 const ST={settings:{}};
 const A=new Function('ST','save','mealsPerDay','fnum','return (function(){'+src+
   ';return{MW_LONG,MW_NEAR,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
-  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip}})()')(
+  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip,mwSleepOk}})()')(
   ST,function(){SAVED++},function(){return 4},function(n){return String(n)});
 
 let pass=0,fail=0;
@@ -18,6 +18,7 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
   if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
+const mwState2=(f,l,s)=>({first:f,last:l,sleep:s});
 const hhmm=m=>(m/60|0)+':'+String(m%60).padStart(2,'0');
 /* first meal, last meal, training — the three things a person can answer
    without thinking. Bedtime only places the one discouraged hour. */
@@ -439,6 +440,44 @@ t('the last meal and the hour to avoid stop contradicting each other',()=>{
   ok(/Наїдатися|Великий прийом/.test(avoid),'it is about the size of the meal: '+avoid);
   ok(/сир|йогурт|перекус/i.test(avoid),'and it says a light protein snack is fine');
   ok(!/Щільна їжа перед самим сном псує сон/.test(avoid),'the flat old claim is back');
+});
+
+/* A bedtime inside the eating day.
+
+   Ivan set his to 12:00 and asked where that came from. It came from a stray
+   tap on the phone's time wheel — midday written where midnight was meant —
+   and the engine took it without a murmur, planned the day around it and
+   drew "Сон" on the rail between two meals. A clock reading that falls in
+   the middle of a person's own eating day is the one thing it cannot be,
+   and the app has to say so instead of quietly obeying. */
+t('a bedtime in the middle of the eating day is refused',function(){
+  ok(!A.mwSleepOk(mwState2(8*60+30,22*60,12*60)),'noon with meals from 08:30 to 22:00 is impossible');
+});
+t('ordinary bedtimes are left alone',function(){
+  ok(A.mwSleepOk(mwState2(8*60+30,22*60,23*60)),'23:00 after a 22:00 last meal');
+  ok(A.mwSleepOk(mwState2(8*60+30,22*60,30)),'00:30, past midnight');
+  ok(A.mwSleepOk(mwState2(8*60+30,22*60,22*60)),'bed right at the last meal is odd, not impossible');
+  ok(A.mwSleepOk(mwState2(8*60,21*60,23*60)),'the defaults');
+});
+/* Night shift: the eating day itself runs past midnight, and the same
+   measurement has to hold — bed at 10:00 after a last meal at 06:00 is
+   perfectly possible and must not be flagged. */
+t('a day that runs past midnight is judged the same way',function(){
+  ok(A.mwSleepOk(mwState2(18*60,6*60,10*60)),'eats 18:00-06:00, sleeps at 10:00');
+  ok(!A.mwSleepOk(mwState2(18*60,6*60,22*60)),'22:00 is inside that eating day');
+});
+t('the warning says which hour and what to do about it',function(){
+  const st=A.mwState();
+  st.first=8*60+30;st.last=22*60;st.sleep=12*60;st.train=null;
+  const w=A.mealAdvice({meals:3}).filter(function(a){return a.k==='warn'&&/сну|Сон/.test(a.t+a.d)});
+  is(w.length,1,'exactly one word about it');
+  ok(/12:00/.test(w[0].d),'the hour itself is missing: '+w[0].d);
+  ok(/AM\/PM/.test(w[0].d),'the likely cause is missing: '+w[0].d);
+});
+t('nothing is said when the bedtime is fine',function(){
+  const st=A.mwState();
+  st.first=8*60;st.last=21*60;st.sleep=23*60;st.train=null;
+  ok(!A.mealAdvice({meals:4}).some(function(a){return /посеред дня/.test(a.t)}),'a sane bedtime must not be flagged');
 });
 
 console.log('');

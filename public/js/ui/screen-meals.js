@@ -13,11 +13,17 @@
    then the few things worth knowing, each with its sign. */
 function mealSheet(){
   const st=mwState(), n=mealsPerDay();
-  const plan=mwMeals(st,n), adv=mealAdvice({meals:n});
+  /* The advice is given the same two numbers the meal cards are given.
+     Without them it fell back to bodyweight × 0.4 and the screen stated two
+     different answers at once — cards saying 73 g a meal from the day's own
+     goal, the panel under them saying 33 g from a rule of thumb. Three times
+     33 is not his target and never was. One screen, one number. */
+  const plan=mwMeals(st,n), adv=mealAdvice({meals:n,protein:mealGoal('p'),bw:mealBw()});
   const t=function(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-  const timeRow=function(ic,label,k,v){
-    return'<label class="msrow">'+icon(ic,18)+'<span class="grow">'+esc(tr(label))+'</span>'+
-      '<input type="time" value="'+(v==null?'':t(v))+'" onchange="mealTime(\''+k+'\',this.value)"'+(v==null?' class="unset"':'')+'></label>';
+  const timeRow=function(ic,label,k,v,bad){
+    return'<label class="msrow'+(bad?' bad':'')+'">'+icon(bad?'warn':ic,18)+'<span class="grow">'+esc(tr(label))+'</span>'+
+      '<input type="time" value="'+(v==null?'':t(v))+'" onchange="mealTime(\''+k+'\',this.value)"'+
+      (v==null?' class="unset"':(bad?' class="bad"':''))+'></label>';
   };
   const TAG={protein:['Білок','p'],carbs:['Вуглеводи','c'],casein:['Молочне','f']};
   /* The timeline: meals, training and sleep, in clock order. */
@@ -26,7 +32,11 @@ function mealSheet(){
     return{m:m,kind:'meal',k:k,i:i};
   });
   if(st.train!=null)ev.push({m:st.train,kind:'train'});
-  ev.push({m:st.sleep,kind:'sleep'});
+  /* An impossible bedtime is left off the rail rather than drawn between two
+     meals as though a person slept at noon. The warning above the rail says
+     why it is missing; a drawn one would say nothing and look deliberate. */
+  const sleepOk=typeof mwSleepOk!=='function'||mwSleepOk(st);
+  if(sleepOk)ev.push({m:st.sleep,kind:'sleep'});
   const first=plan.length?plan[0]:0;
   ev.sort(function(a,b){return((a.m-first+1440)%1440)-((b.m-first+1440)%1440)});
 
@@ -44,7 +54,7 @@ function mealSheet(){
       timeRow('clock',st.breakfast?'Сніданок':'Перший прийом','first',st.first)+
       timeRow('food','Останній прийом','last',st.last)+
       timeRow('barbell','Тренування','train',st.train)+
-      timeRow('sleep','Лягаю спати','sleep',st.sleep)+
+      timeRow('sleep','Лягаю спати','sleep',st.sleep,!sleepOk)+
     '</div>'+
 
     (plan.length?'<div class="sectitle" style="margin-top:20px">Твій день</div><div class="mstl">'+ev.map(function(e){
