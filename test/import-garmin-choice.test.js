@@ -160,6 +160,61 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
       'half a choice was read as the whole thing being off: '+both.txt);
   });
 
+  /* Undoing an import is the other way to lose everything in one tap, and
+     it used to be exactly that: the work happened on the tap and the sheet
+     announced it afterwards. Six buttons led there; one asked. */
+  const undo=await p.evaluate(function(){
+    ST.daily={};ST.imports=[];save();
+    const src={sleep:[]};
+    for(let i=0;i<30;i++)src.sleep.push({calendarDate:'2026-11-'+String(1+i%28).padStart(2,'0'),
+      deepSleepSeconds:4200,lightSleepSeconds:14400,remSleepSeconds:5400,awakeSleepSeconds:900});
+    const f={name:'garmin.zip',app:'Garmin',kind:'garmin',status:'ready',parcel:garminParcel(src,[])};
+    IMP={files:[f],choices:{}};
+    IMPDONE=importCommit([f],{});
+    importDoneSheet();
+    const before=Object.keys(ST.daily).length;
+    const btn=[].filter.call(document.querySelectorAll('#scrim button'),function(x){
+      return /Скасувати імпорт/.test(x.textContent)})[0];
+    if(!btn)return{err:'no undo button on the result screen'};
+    btn.click();
+    const sh=document.querySelector('#scrim .sheetc');
+    return{before:before, after:Object.keys(ST.daily).length, asked:/Скасувати імпорт\?/.test(sh.innerText),
+      says:/днів сну й відновлення: 28/.test(sh.innerText),
+      buttons:[].map.call(sh.querySelectorAll('button.btn'),function(x){return x.textContent.trim()})};
+  });
+  t('tapping undo asks first and removes nothing yet',function(){
+    ok(!undo.err,undo.err||'');
+    is(undo.after,undo.before,'the data was thrown away on the tap, before any question');
+    ok(undo.asked,'no question was asked');
+    ok(undo.says,'the question does not say what would go');
+  });
+  t('and the safe answer is the one that stands out',function(){
+    is(undo.buttons[0],'Залишити','the first, solid button should be the one that keeps the data');
+    ok(/Скасувати цей імпорт/.test(undo.buttons.join(' ')),'no way to go through with it');
+  });
+  const kept=await p.evaluate(function(){
+    [].filter.call(document.querySelectorAll('#scrim button'),function(x){
+      return /Залишити/.test(x.textContent)})[0].click();
+    return{days:Object.keys(ST.daily).length,
+      head:document.querySelector('#scrim .sheetc').innerText.split('\n')[0]};
+  });
+  t('keeping returns to where the question came from, with the data intact',function(){
+    is(kept.days,undo.before,'keeping lost data anyway');
+    ok(/Імпорт завершено/.test(kept.head),'it stranded him somewhere else: '+kept.head);
+  });
+  const done=await p.evaluate(function(){
+    [].filter.call(document.querySelectorAll('#scrim button'),function(x){
+      return /Скасувати імпорт/.test(x.textContent)})[0].click();
+    [].filter.call(document.querySelectorAll('#scrim button'),function(x){
+      return /Скасувати цей імпорт/.test(x.textContent)})[0].click();
+    return{days:Object.keys(ST.daily).length,
+      head:document.querySelector('#scrim .sheetc').innerText.split('\n')[0]};
+  });
+  t('confirming it still works',function(){
+    is(done.days,0,'the undo no longer undoes');
+    ok(/скасовано/.test(done.head),'it does not say it is done: '+done.head);
+  });
+
   t('the sheet draws without errors',function(){ok(!errs.length,errs.join(' ; '))});
 
   await b.close(); srv.close();

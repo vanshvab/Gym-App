@@ -665,7 +665,7 @@ function hevyImport(text){
   const res=bulkWrite(()=>a.run(text,batch));
   sheet('<h3>Імпорт завершено</h3>'+workoutsResultHtml(res)+
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>');
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+batch.id+'\',0,\'closeSheet();render()\')">Скасувати цей імпорт</button>');
   return res;
 }
 /* ============================================================
@@ -706,7 +706,7 @@ function measureImport(text){
   if(res.bad)h+='<p class="muted sm" style="margin-top:12px">Рядків з нечитабельною датою: '+res.bad+'. Їх пропущено.</p>';
   h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">Готово</button>';
-  h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+batch.id+'\')">Скасувати цей імпорт</button>';
+  h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+batch.id+'\',0,\'closeSheet();render()\')">Скасувати цей імпорт</button>';
   sheet(h);
   return res;
 }

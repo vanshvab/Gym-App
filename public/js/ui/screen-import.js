@@ -530,9 +530,9 @@ function importDoneSheet(){
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
-    h+='<button class="btn block ghost sm" style="margin-top:8px;overflow-wrap:anywhere" onclick="undoImportSheet(\''+r.batch+'\')">Скасувати імпорт: '+esc(r.file)+'</button>';
+    h+='<button class="btn block ghost sm" style="margin-top:8px;overflow-wrap:anywhere" onclick="undoImportAsk(\''+r.batch+'\',0,\'importDoneSheet()\')">Скасувати імпорт: '+esc(r.file)+'</button>';
   });
-  if(R.results.length>1)h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+R.group+'\',1)">Скасувати весь цей імпорт</button>';
+  if(R.results.length>1)h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+R.group+'\',1,\'importDoneSheet()\')">Скасувати весь цей імпорт</button>';
   resheet(h);
 }
 /* One marked set, and what can be done about it.
@@ -672,7 +672,7 @@ function coverageSheet(){
     h+='<div class="sectitle">Імпортовані файли</div><div class="card">'+imps.map(b=>
       '<div class="lrow"><div class="grow"><span class="nm sm" style="overflow-wrap:anywhere">'+esc(b.name)+'</span>'+
       '<div class="tiny dim">'+esc(b.app||'')+(b.app?' · ':'')+new Date(b.at).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})+'</div></div>'+
-      '<button class="btn sm ghost" onclick="undoImportAsk(\''+safeId(b.id)+'\')">Скасувати</button></div>').join('')+'</div>';
+      '<button class="btn sm ghost" onclick="undoImportAsk(\''+safeId(b.id)+'\',0,\'coverageSheet()\')">Скасувати</button></div>').join('')+'</div>';
   }
   h+='<button class="btn block primary" style="margin-top:16px" onclick="closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="importFilesSheet()">Імпортувати ще файли</button>';
@@ -680,20 +680,49 @@ function coverageSheet(){
 }
 /* Undoing from the list is destructive and the numbers behind it are not on
    the screen, so it says what will go before it goes. */
-function undoImportAsk(id){
-  const b=(ST.imports||[]).find(x=>x.id===id); if(!b)return;
+/* What one import batch put in, in words. */
+function undoBatchBits(b){
   const bits=[];
-  if(b.sessions.length)bits.push('тренувань: '+b.sessions.length);
-  if(b.bw.length)bits.push('днів ваги: '+b.bw.length);
-  if((b.msf||b.ms).length)bits.push('днів із замірами тіла: '+(b.msf?Object.keys(b.msf.reduce((o,x)=>{o[x[0]]=1;return o},{})).length:b.ms.length));
-  if((b.food||[]).length)bits.push('записів їжі: '+b.food.length);
-  if((b.acts||[]).length)bits.push('активностей: '+b.acts.length);
-  if((b.daily||[]).length)bits.push('днів сну й відновлення: '+b.daily.length);
+  /* The word and its colon are one phrase in the dictionary, so they are
+     kept together here rather than joined later: splitting them left the
+     bare nouns on an English screen. */
+  if(b.sessions.length)bits.push(['тренувань: ',b.sessions.length]);
+  if(b.bw.length)bits.push(['днів ваги: ',b.bw.length]);
+  if((b.msf||b.ms).length)bits.push(['днів із замірами тіла: ',(b.msf?Object.keys(b.msf.reduce((o,x)=>{o[x[0]]=1;return o},{})).length:b.ms.length)]);
+  if((b.food||[]).length)bits.push(['записів їжі: ',b.food.length]);
+  if((b.acts||[]).length)bits.push(['активностей: ',b.acts.length]);
+  if((b.daily||[]).length)bits.push(['днів сну й відновлення: ',b.daily.length]);
+  return bits;
+}
+/* Undoing an import throws away everything a file brought, and it used to
+   happen on the tap: undoImportSheet() did the work on its first line and
+   announced it afterwards. Six buttons led there and exactly one asked
+   first — including "Скасувати імпорт: <файл>" at the foot of the result
+   screen, one stray tap from 938 nights of sleep.
+
+   They all come through here now. It says what will go, counted the same
+   way the import counted it going in, and the safe answer is the solid
+   button while undoing is the quiet one beneath it.
+
+   `back` is where "Залишити" returns to, so the question never strands
+   anybody on a screen they did not come from. */
+function undoImportAsk(id,group,back){
+  const all=ST.imports||[];
+  const list=group?all.filter(function(x){return x.group===id}):all.filter(function(x){return x.id===id});
+  if(!list.length)return;
+  const sum={}, order=[];
+  list.forEach(function(b){undoBatchBits(b).forEach(function(x){
+    if(sum[x[0]]==null){sum[x[0]]=0;order.push(x[0])}
+    sum[x[0]]+=x[1];
+  })});
+  const bits=order.map(function(k){return k+sum[k]});
+  const what=group?'усе з цього імпорту':'те, що з файла «'+esc(list[0].name)+'»';
   sheet('<h3>Скасувати імпорт?</h3>'+
-    '<p class="muted sm" style="margin-top:8px;overflow-wrap:anywhere">Приберу те, що додав саме файл «'+esc(b.name)+'» — '+(bits.join(', ')||'записів уже немає')+
+    '<p class="muted sm" style="margin-top:8px;overflow-wrap:anywhere">Приберу '+what+' — '+
+    (bits.join(', ')||'записів уже немає')+
     '. Усе інше лишиться; те, що цей файл замінив своїм, повернеться.</p>'+
-    '<button class="btn block" style="margin-top:14px" onclick="coverageSheet()">Залишити</button>'+
-    '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="undoImportSheet(\''+safeId(b.id)+'\')">Скасувати цей імпорт</button>');
+    '<button class="btn block primary" style="margin-top:14px" onclick="'+(back||'closeSheet()')+'">Залишити</button>'+
+    '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="undoImportSheet(\''+safeId(id)+'\''+(group?',1':'')+')">Скасувати цей імпорт</button>');
 }
 
 /* ============================================================
@@ -720,7 +749,11 @@ function garminPreviewCard(f,pf,L){
     '<div style="margin-top:10px">'+
     /* A switch for a category the archive does not contain is a question
        with one answer. Only what is in there is offered. */
-    (p.n.acts?sw('acts',pf.want.acts,'Активності',p.n.acts+' · силових '+p.n.strength+', з них із підходами '+p.n.sets):'')+
+    /* Zeros in the detail line read as something missing: "770 · силових 0,
+       з них із підходами 0" says nothing except that two counts exist. Only
+       what is actually in the archive is mentioned. */
+    (p.n.acts?sw('acts',pf.want.acts,'Активності',p.n.acts+
+      (p.n.strength?' · силових '+p.n.strength+(p.n.sets?', з них із підходами '+p.n.sets:''):'')):'')+
     (p.n.days?sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження'):'')+
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+

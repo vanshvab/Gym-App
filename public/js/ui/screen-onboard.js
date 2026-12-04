@@ -131,7 +131,7 @@ function obUndoImport(){
     '<p class="muted sm" style="margin-top:8px">Приберу '+b.sessions.length+' тренувань і '+b.ex.length+
     ' своїх вправ, які додав саме цей файл. Усе інше лишиться.</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportSheet(\''+b.id+'\')">Скасувати цей імпорт</button>');
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+b.id+'\',0,\'closeSheet();render()\')">Скасувати цей імпорт</button>');
 }
 /* Picking a different file means taking the wrong one back first, otherwise
    the second file lands on top of the first and both are stuck there. */
