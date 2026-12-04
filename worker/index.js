@@ -63,11 +63,11 @@ async function currentUser(req, env) {
    Dark like the app, system fonts, tables only — what every mail client
    renders the same. Each letter is written in the reader's language. */
 const MAIL = {
-  uk: { tag: 'Built, not born', h: 'Запит на вхід', lead: 'Твій код доступу. Введи його у застосунку:',
+  uk: { h: 'Запит на вхід', lead: 'Твій код доступу. Введи його у застосунку:',
     or: 'Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком. Застосунок додано на головний екран? Тоді введи код у ньому: кнопка відкриє браузер, а не застосунок.',
     btn: 'Увійти без коду', foot: 'Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.',
     subj: c => `${c} — код входу в OVERHUMAN` },
-  en: { tag: 'Built, not born', h: 'Sign-in request', lead: 'Your access code. Enter it in the app:',
+  en: { h: 'Sign-in request', lead: 'Your access code. Enter it in the app:',
     or: 'Or, if you are reading this on the same device, sign in with one tap. Added the app to your Home Screen? Then enter the code there: the button opens the browser, not the app.',
     btn: 'Sign in without a code', foot: 'The code works for 10 minutes. If you did not ask to sign in, delete this letter — nothing will happen.',
     subj: c => `${c} — your OVERHUMAN sign-in code` },
@@ -77,8 +77,9 @@ function letter({ lang, heading, lead, block, more, button, foot }) {
   return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:440px" cellpadding="0" cellspacing="0">
-<tr><td style="color:#F2F6FB;font-size:20px;font-weight:800;letter-spacing:.14em">OVERHUMAN</td></tr>
-<tr><td style="color:#9FC4FF;font-size:12px;padding-top:6px">${esc(t.tag)}</td></tr>
+<tr><td><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td style="vertical-align:middle"><img src="https://overhuman.app/icon-180.png" width="40" height="40" alt="OH" style="display:block;border-radius:10px;border:0"></td>
+<td style="vertical-align:middle;padding-left:12px;color:#F2F6FB;font-size:17px;font-weight:800;letter-spacing:.03em">OVERHUMAN</td></tr></table></td></tr>
 <tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">${esc(heading)}</td></tr>
 ${lead ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">${esc(lead)}</td></tr>` : ''}
 ${block ? `<tr><td style="padding-top:18px"><div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
@@ -145,9 +146,7 @@ function loginPage(code, token, msg) {
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 'Inter',-apple-system,sans-serif;
  min-height:100vh;display:grid;place-items:center;padding:32px max(18px,env(safe-area-inset-left,0px))}
 .wrap{width:100%;max-width:420px;text-align:center}
-.mark{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:125%;font-size:26px;letter-spacing:.14em}
-.tag{font-family:'Archivo',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.3em;
- text-transform:uppercase;color:var(--sig);margin-top:9px}
+.mark{display:block;margin:0 auto;width:64px;height:64px;border-radius:15px}
 .lead{color:var(--fg2);font-size:14px;margin:34px 0 0}
 .code{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:118%;font-size:46px;
  letter-spacing:.22em;margin:16px 0 0;font-variant-numeric:tabular-nums;text-indent:.22em}
@@ -158,7 +157,7 @@ button{width:100%;background:#fff;color:var(--bg);border:0;border-radius:9px;pad
  font-size:13px;cursor:pointer}
 .ok{color:var(--sig);font-size:15px;margin-top:26px}
 </style></head><body><div class="wrap">
-<div class="mark">OVERHUMAN</div><div class="tag">Built, not born</div>
+<img class="mark" src="/icon-180.png" width="64" height="64" alt="OVERHUMAN">
 ${body}
 </div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }

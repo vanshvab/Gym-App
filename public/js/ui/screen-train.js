@@ -49,8 +49,7 @@ function activityStats(days){
    Five sightings of the same name before a single word of content. The
    monogram belongs on the home screen icon, which is where it already is. */
 function brandBlock(){
-  return'<div class="wordmark">OVERHUMAN</div>'+
-    '<div class="tagline">Built, not born</div>';
+  return'<img class="brandmark" src="icon-180.png" width="64" height="64" alt="OVERHUMAN">';
 }
 function viewTrainBody(m){
   /* An unfinished plan is the most likely thing the lifter came back for,

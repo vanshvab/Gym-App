@@ -1,7 +1,7 @@
 {
   "name": "OVERHUMAN",
   "short_name": "OVERHUMAN",
-  "description": "Built, not born — RP hypertrophy and nutrition tracker",
+  "description": "Hypertrophy and nutrition tracker",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#090909",
