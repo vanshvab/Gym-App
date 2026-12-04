@@ -141,6 +141,14 @@ main.nav.tab{animation:tabIn .18s ease}
 /* A sheet pulls the page back the way iOS stacks a card: the screen behind
    recedes and dims, so the sheet reads as above it rather than pasted on. */
 main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease,border-radius .38s}
+/* A sheet used to dim the page behind it and leave it scrollable. On a phone
+   that means a drag that starts on the sheet, or carries past the end of its
+   content, scrolls the page underneath instead — the sheet appears to jump,
+   the background slides, and a longer swipe throws the whole thing away.
+   Locking the body stops the page moving; `overscroll-behavior: contain` on
+   the sheet itself stops the scroll chaining out of it in the first place. */
+body.sheet-open{overflow:hidden}
+#scrim,.sheet,.sheetc{overscroll-behavior:contain}
 body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7);border-radius:18px;overflow:hidden}
 body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7)}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
@@ -2165,8 +2173,12 @@ textarea{resize:vertical;min-height:76px}
 .fdbar{position:sticky;bottom:calc(-1 * 22px);display:flex;gap:8px;margin:20px -4px 0;padding:12px 4px calc(12px + env(safe-area-inset-bottom));
   background:var(--tile);border-top:1px solid var(--line)}
 .fdamt{flex:1;min-width:0;display:flex;align-items:center;border-radius:14px;background:var(--ctl);padding:0 6px 0 14px}
-.fdamt input{width:64px;flex:0 0 auto;border:0!important;background:transparent!important;padding:12px 0!important;font-size:17px;font-weight:600}
-.fdamt select{flex:1;min-width:0;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
+/* The number is what is typed, so it gets the room; the unit needs only its
+   own width. It used to be the other way round — a 64px input marooned in a
+   wide grey field with the select stretched beside it, which on focus drew a
+   ring around the small box and read as a broken control. */
+.fdamt input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:12px 0!important;font-size:17px;font-weight:600}
+.fdamt select{flex:0 0 auto;max-width:45%;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
 .fdbar .btn{flex:0 0 auto;min-width:104px}
 /* ---- camera: barcode and label ---- */
 .cam{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh}
