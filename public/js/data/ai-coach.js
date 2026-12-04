@@ -9,7 +9,7 @@
    What leaves the device is ids from the catalogue and the rules' own
    reason codes and numbers. Never a name a person typed, never food, never
    a note. */
-const AI_COACH={swap:'ai/swap',weekly:'ai/weekly',timeout:9000,weeklyTimeout:20000};
+const AI_COACH={swap:'ai/swap',weekly:'ai/weekly',draft:'ai/draft',timeout:9000,weeklyTimeout:20000,draftTimeout:30000};
 /* One answer per question per visit: opening the same screen twice asks once. */
 const AI_COACH_MEMO={};
 
@@ -21,7 +21,7 @@ async function aiCoachCall(path,body){
   if(AI_COACH_MEMO[key])return AI_COACH_MEMO[key];
   try{
     const r=await Promise.race([api(path,{method:'POST',body:body}),
-      new Promise(res=>setTimeout(()=>res(null),path===AI_COACH.weekly?AI_COACH.weeklyTimeout:AI_COACH.timeout))]);
+      new Promise(res=>setTimeout(()=>res(null),path===AI_COACH.draft?AI_COACH.draftTimeout:path===AI_COACH.weekly?AI_COACH.weeklyTimeout:AI_COACH.timeout))]);
     if(!r||r.off)return r&&r.off?{off:true,reason:r.reason}:null;
     AI_COACH_MEMO[key]=r;
     return r;
@@ -59,4 +59,17 @@ async function aiWeekly(facts){
   weeklyStore()[facts.week]={ai:ai,at:Date.now()};
   save();
   return ai;
+}
+
+/* A week laid out by the AI, as the builder's days — or null. Only pooled
+   catalogue ids come back; the rules then judge it (draftCheck) like any
+   other draft. */
+async function aiDraft(inp){
+  const req=draftRequest(inp,LANGUAGE());
+  const r=await aiCoachCall(AI_COACH.draft,req);
+  if(!r||r.off||!Array.isArray(r.days))return r&&r.off?r:null;
+  const ok={}; Object.keys(req.pool).forEach(k=>req.pool[k].ex.forEach(id=>{ok[id]=1}));
+  const days=r.days.map(d=>({name:String(d&&d.name||'').slice(0,30),
+    slots:(d&&Array.isArray(d.slots)?d.slots:[]).filter(s=>s&&ok[s.ex]).map(s=>({exId:s.ex,sets:s.sets,repLow:s.lo,repHigh:s.hi}))}));
+  return days.length===inp.days?{days:days}:null;
 }

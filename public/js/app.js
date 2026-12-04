@@ -25,6 +25,7 @@ function viewFor(cur,ob){
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='weekly')return viewWeekly();
+    if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}

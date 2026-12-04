@@ -407,6 +407,11 @@ function viewLib(){
   const home=PROGRAMS.filter(x=>x.home).sort(srt);
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
+    /* Or none of these: a week drafted from the lifter's own answers
+       (screen-draft.js) — the library fitted by rules, or laid out by the AI
+       and judged by the same rules. */
+    '<button class="card wkopen" style="margin:8px 0 12px" onclick="go(\'mesoDraft\')">'+icon('sliders',20)+'<span class="grow"><b>'+esc(tr('Скласти під мене'))+'</b>'+
+    '<small>'+esc(tr('Шість питань — і тиждень під твої дні, час, зал і пріоритети.'))+'</small></span>'+icon('fwd',16)+'</button>'+
     '<p class="muted sm">Скільки днів на тиждень ти реально маєш?</p>'+
     '<div style="margin:12px 0 6px">'+dayPills(n,0,'libDays')+'</div>'+
     /* Nothing is said until a number is picked: with the pills right above

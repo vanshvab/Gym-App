@@ -91,6 +91,10 @@ const CONTROLS=[
    also:x=>{is(x.was,'s_bench_press','the mark of what was replaced did not stick');
             ok(x.ex!=='s_bench_press','the swap itself did not stick')}},
 
+  {name:'the answers of the block draft',
+   do:"draftSet('days',5);draftSet('min',75);draftSet('goal','cut');draftSet('prio','glutes')",
+   read:"({d:ST.draftIn.days,m:ST.draftIn.min,g:ST.draftIn.goal,p:ST.draftIn.prio})"},
+
   {name:'the reminders and what is counted',
    do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
    read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},

@@ -234,3 +234,88 @@ export async function runWeekly(env, origin, dep) {
       tag: 'weekly-' + L0.week, url: '/?open=weekly' }, origin);
   }
 }
+
+/* ---------- 4. a block drafted for the lifter ----------
+   The phone sends the choices (goal, days, minutes, level, up to two
+   priority muscles) and a pool: per muscle, the catalogue movements this gym
+   allows, with the muscle's MEV / MAV / MRV. The model lays out one week.
+   It may use only pooled ids; anything else, a day too many, a set count or
+   rep range out of bounds, and the reply is refused. The phone then runs the
+   rules over what passed (domain/draft.js) and shows it in the builder. */
+export const DRAFT = { maxTokens: 1400, slotsPerDay: 10, name: 30 };
+const DRAFT_GOALS = ['bulk', 'cut', 'maintain'], DRAFT_LEVELS = ['new', 'mid', 'adv'];
+const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+
+export function draftBody(b) {
+  if (!b || typeof b !== 'object') return null;
+  const lang = b.lang === 'en' ? 'en' : (b.lang === 'uk' || b.lang == null ? 'uk' : null);
+  if (!lang || !DRAFT_GOALS.includes(b.goal) || !DRAFT_LEVELS.includes(b.level)) return null;
+  if (!int(b.days, 2, 6) || !int(b.min, 30, 150)) return null;
+  if (!Array.isArray(b.prio) || b.prio.length > 2 || !b.prio.every(m => MUS_RE.test(String(m)))) return null;
+  const pool = b.pool;
+  if (!pool || typeof pool !== 'object' || Array.isArray(pool)) return null;
+  const keys = Object.keys(pool);
+  if (!keys.length || keys.length > 30) return null;
+  for (const k of keys) {
+    const p = pool[k];
+    if (!MUS_RE.test(k) || !p || typeof p !== 'object') return null;
+    if (Object.keys(p).some(x => !['ex', 'mev', 'mrv', 'mav', 'opt'].includes(x))) return null;
+    if (!Array.isArray(p.ex) || !p.ex.length || p.ex.length > 6 || !p.ex.every(id => EX_RE.test(String(id)))) return null;
+    if (!int(p.mev, 0, 40) || !int(p.mrv, 0, 60) || !int(p.mav, 0, 60) || typeof p.opt !== 'boolean') return null;
+  }
+  if (!b.prio.every(m => keys.includes(m))) return null;
+  return { lang, goal: b.goal, days: b.days, min: b.min, level: b.level, prio: b.prio.slice(), pool };
+}
+
+export function draftPrompt(d) {
+  const lang = d.lang === 'en' ? 'English' : 'Ukrainian';
+  return 'Design week 1 of a hypertrophy mesocycle for a natural lifter, Renaissance Periodization / Jeff Nippard style. ' +
+    'The app will run 4 accumulation weeks (sets rise each week, RIR 3 down to 0) and a deload itself; you write only week 1.\n' +
+    'Goal: ' + d.goal + '. Days per week: ' + d.days + '. Minutes per session: ' + d.min + ' (about 3 minutes per working set). ' +
+    'Level: ' + d.level + '. Priority muscles (more sets, first in the session, trained 3+ times a week if days allow): ' + JSON.stringify(d.prio) + '.\n' +
+    'Allowed movements per muscle, with weekly direct-set landmarks (MEV minimum, MAV, MRV maximum; opt = optional muscle):\n' +
+    JSON.stringify(d.pool) + '\n' +
+    'Rules: use ONLY the ids listed; each muscle trained at least twice a week; week-1 direct sets per muscle near MEV ' +
+    '(priority muscles higher), never above MRV (MAV on a cut); 1-6 sets per exercise; reps between 4 and 30; ' +
+    'no exercise twice in one day; at most ' + DRAFT.slotsPerDay + ' exercises a day; sessions must fit the minutes.\n' +
+    'Day names short (under 25 characters), in ' + lang + '.\n' +
+    'Answer with JSON only: {"days":[{"name":"...","slots":[{"ex":"<id>","sets":3,"lo":8,"hi":12}]}]} with exactly ' + d.days + ' days.';
+}
+
+export function draftParse(text, d) {
+  const o = jsonIn(text);
+  if (!o || !Array.isArray(o.days) || o.days.length !== d.days) return null;
+  const allowed = new Set();
+  Object.values(d.pool).forEach(p => p.ex.forEach(id => allowed.add(id)));
+  const out = [];
+  for (const day of o.days) {
+    if (!day || typeof day.name !== 'string' || !Array.isArray(day.slots)) return null;
+    const name = day.name.trim();
+    if (!name || name.length > DRAFT.name || /[<>]|https?:/i.test(name)) return null;
+    if (!day.slots.length || day.slots.length > DRAFT.slotsPerDay) return null;
+    const seen = new Set(), slots = [];
+    for (const s of day.slots) {
+      if (!s || !allowed.has(s.ex) || seen.has(s.ex)) return null;
+      if (!int(s.sets, 1, 6) || !int(s.lo, 4, 30) || !int(s.hi, 4, 30) || s.lo > s.hi) return null;
+      seen.add(s.ex); slots.push({ ex: s.ex, sets: s.sets, lo: s.lo, hi: s.hi });
+    }
+    out.push({ name, slots });
+  }
+  return out;
+}
+
+/* POST /api/ai/draft — below the session gate. */
+export async function draftRoute(env, me, body, dep) {
+  const d = draftBody(body);
+  if (!d) return dep.bad('Запит не схожий на чернетку блоку');
+  if (!dep.aiProviders(env).length) return dep.json({ off: true, reason: 'unset' });
+  const r = await dep.aiAsk(env, me, 'draft', draftPrompt(d), {
+    hash: await dep.aiHash('draft:v1:' + JSON.stringify(d)),
+    maxTokens: DRAFT.maxTokens,
+    valid: txt => !!draftParse(txt, d),
+  });
+  if (r.off) return dep.json(r);
+  const days = draftParse(r.text, d);
+  if (!days) return dep.json({ off: true, reason: 'shape' });
+  return dep.json({ days, cached: !!r.cached });
+}
