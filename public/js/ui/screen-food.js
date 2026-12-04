@@ -668,6 +668,7 @@ let FDAY=null;
 function foodDayWord(d){
   const t=today();
   if(d===t)return tr('Сьогодні')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+  if(d===addDays(t,1))return tr('Завтра')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
   if(d===addDays(t,-1))return tr('Вчора')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
   const w=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
   return w.charAt(0).toUpperCase()+w.slice(1);
@@ -676,17 +677,20 @@ function foodDayWord(d){
    over the date and a hairline under it that fills with the day's calories
    against its target. Today is marked in
    the accent colour and labelled; the open day is the filled one. It scrolls
-   sideways, opens on the week of the open day, and the future is not on it —
-   there is nothing to log there yet. */
+   sideways, opens on the open day, and runs a week into the future so
+   meals can be planned ahead. */
 const DAYSTRIP=35;
+/* A week ahead as well: food can be planned before it is eaten. */
+const DAYAHEAD=7;
+const dayMax=()=>addDays(today(),DAYAHEAD);
 function dayStrip(sel){
   const t=today();
   let h='<div class="daystrip" id="daystrip" role="tablist" aria-label="'+esc(tr('Дні'))+'">';
-  for(let i=DAYSTRIP-1;i>=0;i--){
+  for(let i=DAYSTRIP-1;i>=-DAYAHEAD;i--){
     const d=addDays(t,-i), dt=new Date(d+'T00:00:00');
     const kc=dayTotals(d).kcal, goal=+dayTargets(d).kcal||0;
     const pct=goal>0?Math.min(1,kc/goal):(kc>0?1:0), over=goal>0&&kc>goal*1.05;
-    h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
+    h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(d>t?' fut':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
       ' aria-label="'+esc(foodDayWord(d))+(kc>0?', '+kc+' '+tr('ккал'):'')+'" onclick="pickDay(\''+d+'\')">'+
       '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'').slice(0,2))+'</span>'+
       '<b class="num">'+dt.getDate()+'</b>'+
@@ -703,13 +707,13 @@ function stripCenter(smooth){
   try{s.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}catch(e){s.scrollLeft=x}
 }
 function pickDay(d){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today())return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>dayMax())return;
   FDAY=d===today()?null:d;
   if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
   render();
   setTimeout(function(){stripCenter(true)},0);
 }
-function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>today())FDAY=today();render()}
+function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>dayMax())FDAY=dayMax();if(FDAY===today())FDAY=null;render()}
 /* The id rides in an inline handler, where escaping HTML is not enough: it is
    cut down to the characters an id is made of, on both sides of the compare. */
 const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
