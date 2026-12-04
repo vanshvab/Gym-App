@@ -192,6 +192,31 @@ function sessionProgress(sess){
   });
   return ch.length?ch.reduce(function(a,b){return a+b},0)/ch.length:null;
 }
+/* Soreness reported before a session (the meso feedback, 0 = none … 3 =
+   still sore), averaged over the muscles asked about: the closest thing the
+   app has to "how recovered". Lower is better. */
+function soreOn(d){
+  const ss=ST.sessions.filter(x=>x.date===d&&x.fb);
+  const v=[];ss.forEach(x=>Object.keys(x.fb).forEach(k=>{const f=x.fb[k];if(f&&typeof f.sore==='number')v.push(f.sore)}));
+  return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;
+}
+const progressOn=k=>{const s=ST.sessions.find(x=>x.date===k);return s?sessionProgress(s):null};
+/* Weight trend change per week across a stretch of days, or null. */
+function weightRate(from,to){
+  if(typeof trendSeries!=='function'||to<=from)return null;
+  const ser=trendSeries(400), a=trendAt(ser,from), b=trendAt(ser,to);
+  const wk=(dayNum(to)-dayNum(from))/7;
+  return a&&b&&wk>=1?(b-a)/wk:null;
+}
+/* Everything the app can read a day by, for any entry — the list's or the
+   person's own. Each says which way is better, so a difference can be read
+   without knowing what the thing is. */
+const SUPP_METRICS=[
+  {k:'sleep',   n:'Сон',          unit:'з 5', fn:d=>{const v=sleepAfter(d);return v==null?null:v+1}, better:1},
+  {k:'energy',  n:'Енергія',      unit:'з 5', fn:d=>{const v=energyOn(d);return v==null?null:v+1},   better:1},
+  {k:'train',   n:'Тренування',   unit:'%',   fn:progressOn, better:1},
+  {k:'recovery',n:'Крепатура',    unit:'з 3', fn:soreOn,     better:-1}
+];
 function suppPattern(id,days){
   const d=suppDef(id); if(!d)return null;
   days=days||90;
@@ -199,37 +224,35 @@ function suppPattern(id,days){
   const marked=Object.keys(log).filter(k=>k>=from&&k<=today()&&log[k][id]!=null);
   const yes=marked.filter(k=>log[k][id]===true), no=marked.filter(k=>log[k][id]===false);
   const res={id,effect:d.effect,on:d.on,marked:marked.length,yes:yes.length,no:no.length,
-    adherence:marked.length?Math.round(yes.length/marked.length*100):null,metric:null};
+    adherence:marked.length?Math.round(yes.length/marked.length*100):null,metrics:[],before:d.effect!=='acute'};
   const avgOf=(list,fn)=>{const v=list.map(fn).filter(x=>x!=null);return v.length?{m:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:{m:null,n:0}};
-  if(d.effect==='acute'){
-    let fn=null, name='';
-    if(d.on==='sleep'){fn=sleepAfter;name='сон наступної ночі'}
-    else if(d.on==='train'){
-      fn=function(k){const s=ST.sessions.find(x=>x.date===k);return s?sessionProgress(s):null};name='результат тренування';
-    }
-    if(fn){
-      const a=avgOf(yes,fn), b=avgOf(no,fn);
-      res.metric={name,unit:d.on==='sleep'?'з 5':'%',with:a,without:b,
-        enough:a.n>=SUPP_MIN&&b.n>=SUPP_MIN,
-        diff:a.m!=null&&b.m!=null?a.m-b.m:null};
-      if(d.on==='sleep'&&res.metric.with.m!=null){res.metric.with.m+=1;}
-      if(d.on==='sleep'&&res.metric.without.m!=null){res.metric.without.m+=1;}
-    }
-  }else{
+  let A=yes, B=no, first=null;
+  if(d.effect!=='acute'){
     /* Before and since: the 28 days before the first mark against the time
-       since, on the thing this supplement is for. */
-    const first=Object.keys(log).filter(k=>log[k][id]!=null).sort()[0];
-    if(first){
-      const fn=d.on==='sleep'?sleepAfter:(d.on==='train'?function(k){const s=ST.sessions.find(x=>x.date===k);return s?sessionProgress(s):null}:energyOn);
-      const before=[],since=[];
-      for(let i=1;i<=28;i++)before.push(addDays(first,-i));
-      for(let k=first;k<=today();k=addDays(k,1))since.push(k);
-      const a=avgOf(since,fn), b=avgOf(before,fn);
-      res.metric={name:d.on==='sleep'?'сон':(d.on==='train'?'результат тренування':'енергія'),unit:d.on==='train'?'%':'з 5',
-        with:a,without:b,before:true,enough:a.n>=SUPP_MIN&&b.n>=SUPP_MIN&&since.length>=21,diff:a.m!=null&&b.m!=null?a.m-b.m:null};
-      if(d.on!=='train'){if(a.m!=null)a.m+=1;if(b.m!=null)b.m+=1}
-    }
+       since. Weeks-long effects are not compared day against day. */
+    first=Object.keys(log).filter(k=>log[k][id]!=null).sort()[0];
+    if(!first)return res;
+    A=[];B=[];
+    for(let i=1;i<=28;i++)B.push(addDays(first,-i));
+    for(let k=first;k<=today();k=addDays(k,1))A.push(k);
   }
+  SUPP_METRICS.forEach(function(m){
+    const a=avgOf(A,m.fn), b=avgOf(B,m.fn);
+    const enough=a.n>=SUPP_MIN&&b.n>=SUPP_MIN&&(d.effect==='acute'||A.length>=21);
+    const diff=a.m!=null&&b.m!=null?a.m-b.m:null;
+    res.metrics.push({k:m.k,name:m.n,unit:m.unit,with:a,without:b,enough,diff,
+      good:diff==null||Math.abs(diff)<0.05?null:(diff*m.better>0),main:m.k===d.on||(d.on==='recovery'&&m.k==='recovery')});
+  });
+  /* Weight: only over weeks, and only for the long-acting — a single day
+     with something tells nothing about the scale. */
+  if(d.effect!=='acute'&&first){
+    const since=weightRate(first,today()), before=weightRate(addDays(first,-28),first);
+    res.metrics.push({k:'weight',name:'Вага',unit:'кг/тиж',with:{m:since,n:since==null?0:1},without:{m:before,n:before==null?0:1},
+      enough:since!=null&&before!=null&&dayNum(today())-dayNum(first)>=21,diff:since!=null&&before!=null?since-before:null,good:null,main:false});
+  }
+  /* What it was chosen for first, then the rest. */
+  res.metrics.sort((x,y)=>(y.main?1:0)-(x.main?1:0));
+  res.metric=res.metrics[0]||null;
   return res;
 }
 

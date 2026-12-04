@@ -392,6 +392,12 @@ main{padding-block:8px 44px;
 .sppath b{font-size:var(--fs-md)}
 .spbar{height:6px;border-radius:3px;background:var(--ctl);margin:8px 0 6px;overflow:hidden}
 .spbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.spgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr;gap:6px 8px;margin-top:10px;font-size:var(--fs-sm);align-items:baseline}
+.spgrid>span:nth-child(-n+4){font-size:10px;color:var(--fg-3)}
+.spgrid b{font-weight:600}
+.spgrid b i{font-style:normal;font-size:10px;color:var(--fg-3);font-weight:400}
+.spgrid .up{color:var(--ok)}
+.spgrid .down{color:var(--warn)}
 .spcmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .spcmp>div{padding:10px;border-radius:10px;background:var(--tile-2)}
 .spcmp span{display:block;font-size:10px;color:var(--fg-3)}

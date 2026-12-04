@@ -123,14 +123,20 @@ function suppPatterns(){
     h+='<div class="sppat"><div class="sppath"><b>'+esc(tr(def.n))+'</b><span class="num">'+(p.adherence!=null?p.adherence+'%':'—')+'</span></div>'+
       '<div class="spbar"><i style="width:'+(p.adherence||0)+'%"></i></div>'+
       '<span class="tiny dim">'+esc(tr('Прийнято'))+' '+p.yes+' · '+esc(tr('пропущено'))+' '+p.no+' '+esc(tr('за 90 днів'))+'</span>';
-    const m=p.metric;
-    if(!m)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(def.effect==='chronic'?'Діє тижнями: важить щоденність, а не окремий день.':'Ще нема з чим порівнювати.'))+'</p>';
-    else if(!m.enough)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr('Замало днів для порівняння'))+' ('+m.with.n+' / '+m.without.n+'; '+esc(tr('треба від'))+' '+SUPP_MIN+').</p>';
-    else{
-      const f=v=>m.unit==='%'?(v>0?'+':'')+v.toFixed(1)+'%':v.toFixed(1);
-      h+='<div class="spcmp"><div><span>'+esc(tr(m.before?'Відтоді':'З ним'))+'</span><b class="num">'+f(m.with.m)+'</b></div>'+
-        '<div><span>'+esc(tr(m.before?'До того':'Без нього'))+'</span><b class="num">'+f(m.without.m)+'</b></div>'+
-        '<div><span>'+esc(tr(m.name))+'</span><b class="num '+(m.diff>0?'up':'')+'">'+(m.diff>0?'+':'')+(m.unit==='%'?m.diff.toFixed(1)+'%':m.diff.toFixed(1))+'</b></div></div>';
+    const ready=p.metrics.filter(m=>m.enough);
+    if(!p.marked)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr('Ще нема позначок.'))+'</p>';
+    else if(!ready.length){
+      const m=p.metrics[0];
+      h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(p.before?'Діє тижнями: порівняю 4 тижні до початку з часом відтоді, коли набереться 3 тижні позначок.':'Замало днів для порівняння'))+
+        (m&&!p.before?' ('+m.with.n+' / '+m.without.n+'; '+esc(tr('треба від'))+' '+SUPP_MIN+')':'')+'.</p>';
+    }else{
+      const f=(m,v)=>m.unit==='%'?(v>0?'+':'')+v.toFixed(1)+'%':(m.unit==='кг/тиж'?(v>0?'+':'')+v.toFixed(2):v.toFixed(1));
+      h+='<div class="spgrid"><span></span><span>'+esc(tr(p.before?'Відтоді':'З ним'))+'</span><span>'+esc(tr(p.before?'До того':'Без нього'))+'</span><span></span>';
+      ready.forEach(function(m){
+        h+='<b>'+esc(tr(m.name))+' <i>'+esc(tr(m.unit))+'</i></b><span class="num">'+f(m,m.with.m)+'</span><span class="num">'+f(m,m.without.m)+'</span>'+
+          '<span class="num '+(m.good===true?'up':(m.good===false?'down':''))+'">'+(m.diff>0?'+':'')+(m.unit==='кг/тиж'?m.diff.toFixed(2):m.diff.toFixed(1))+'</span>';
+      });
+      h+='</div>';
     }
     h+='</div>';
   });
