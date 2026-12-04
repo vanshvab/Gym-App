@@ -260,8 +260,8 @@ export async function runReminders(env, origin) {
   const { results } = await env.DB.prepare('SELECT * FROM reminders WHERE on_=1 AND sends<?1').bind(REMIND_MAX).all();
   const now = Date.now();
   for (const r of results || []) {
-    let L; try { L = localNow(r.tz); } catch (e) { continue; }
-    if (!remindNow(r, L, now)) continue;
+    let Ln; try { Ln = localNow(r.tz); } catch (e) { continue; }
+    if (!remindNow(r, Ln, now)) continue;
     await notify(env, r.user_id, {
       kind: 'measure', title: r.sends ? L('Заміри ще чекають', 'Measurements are still waiting') : L('Час замірів', 'Time to measure'),
       body: L('Сантиметр і три фото — дві хвилини.', 'A tape and three photos — two minutes.'), tag: 'measure', url: '/?open=measure',
@@ -313,20 +313,20 @@ export async function runSupps(env, origin) {
   await suppTables(env);
   const { results } = await env.DB.prepare('SELECT * FROM supp_plans WHERE on_=1').all();
   for (const r of results || []) {
-    let L; try { const n = localNow(r.tz); L = { date: n.date, min: n.hour * 60 + n.minute }; } catch (e) { continue; }
+    let Ln; try { const n = localNow(r.tz); Ln = { date: n.date, min: n.hour * 60 + n.minute }; } catch (e) { continue; }
     let items = [], sent = {};
     try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
-    const due = suppDueNow(items, sent, L);
+    const due = suppDueNow(items, sent, Ln);
     if (!due.length) continue;
     const names = [...new Set(due.map(d => d.x.name))];
     const again = due.every(d => d.again);
     await notify(env, r.user_id, {
       kind: 'supp', title: again ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
-      body: names.join(', '), tag: 'supp-' + L.date + '-' + due[0].x.time, url: '/?open=supps',
+      body: names.join(', '), tag: 'supp-' + Ln.date + '-' + due[0].x.time, url: '/?open=supps',
     }, origin);
     due.forEach(d => { sent[d.key] = 1; });
     /* Only today's keys are worth keeping. */
-    Object.keys(sent).forEach(k => { if (!k.startsWith(L.date)) delete sent[k]; });
+    Object.keys(sent).forEach(k => { if (!k.startsWith(Ln.date)) delete sent[k]; });
     await env.DB.prepare('UPDATE supp_plans SET sent=?1 WHERE user_id=?2').bind(JSON.stringify(sent), r.user_id).run();
   }
 }

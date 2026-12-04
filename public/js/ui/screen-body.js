@@ -30,8 +30,15 @@ const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
    Saturday check-in done on Sunday does not push the next one a week). */
 function msDue(){
   const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
+  const wd=x=>(new Date(x+'T00:00:00').getDay()+6)%7;
   let d=last?addDays(last,s.every*7-3):addDays(today(),-6);
-  while(((new Date(d+'T00:00:00').getDay()+6)%7)!==s.day)d=addDays(d,1);
+  while(wd(d)!==s.day)d=addDays(d,1);
+  /* A round that went by without a check-in does not stay in the past: once
+     its two catch-up days are over, the next one is the chosen weekday from
+     today. (It used to keep pointing at a Sunday weeks ago, so the screen
+     promised "next: 8 Nov" in December and the server, past its window,
+     sent nothing.) */
+  if(d<addDays(today(),-2)){d=today();while(wd(d)!==s.day)d=addDays(d,1)}
   return d;
 }
 const msIsDue=()=>msDue()<=today();
@@ -176,19 +183,35 @@ function bpDel(d,p){
   save();closeSheet();render();
 }
 
-/* ---------- the reminder ---------- */
+/* ---------- the reminder ----------
+   One switch first; the day, the rhythm and the hour only once it is on. Then
+   the plan in plain words: the date of the next check-in, written out, and
+   exactly when the pushes come (worker/push.js remindNow: at the hour, then
+   every four hours until 22:00 — three at most that day — then once on each
+   of the next two days), and that a written check-in stops them. */
+function msDayLong(d){return new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})}
+function msTimes(h){const out=[];for(let i=0,t=Math.max(8,h);i<3&&t<22;i++,t+=4)out.push(String(t).padStart(2,'0')+':00');return out}
 function bodyRemind(){
-  const s=msSet(), due=msDue();
-  return'<div class="sectitle">'+esc(tr('Нагадування'))+'</div><div class="card setcard">'+
-    '<div class="setrow2"><span>'+esc(tr('День замірів'))+'</span><div class="wdpick">'+WD_NAMES.map((n,i)=>
+  const s=msSet(), due=msDue(), now=due<=today();
+  const every=tr(s.every===2?'раз на 2 тижні':'щотижня');
+  const wd=new Date(2024,0,1+s.day).toLocaleDateString(LOC(),{weekday:'long'});
+  let h='<div class="sectitle">'+esc(tr('Нагадування'))+'</div><div class="card setcard">'+
+    switchRow('Нагадувати про заміри',!!s.on,'msSetOn',{icon:'bell',sub:s.on?wd+' · '+String(s.hour).padStart(2,'0')+':00 · '+every:'Вимкнено'});
+  if(!s.on)return h+'</div>';
+  h+='<div class="setrow2"><span>'+esc(tr('День'))+'</span><div class="wdpick">'+WD_NAMES.map((n,i)=>
       '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
     '<div class="setrow2 setinline"><span>'+esc(tr('Година'))+'</span><b class="num">'+String(s.hour).padStart(2,'0')+':00</b>'+
-      '<span class="istep"><button aria-label="−" onclick="msSetHour(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="msSetHour(1)">'+icon('plus',18)+'</button></span></div>'+
-    switchRow('Нагадувати',!!s.on,'msSetOn')+
-    '<p class="tiny dim" style="margin:6px 0 8px">'+esc(tr('Наступні'))+': <b>'+esc(tr(WD_NAMES[(new Date(due+'T00:00:00').getDay()+6)%7]))+', '+esc(fmtD(due).replace(/\.$/,''))+'</b>. '+
-      esc(tr('Нагадаю тричі того дня, потім ще два дні — доки заміри не записано.'))+
-      (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p></div>';
+      '<span class="istep"><button aria-label="−" onclick="msSetHour(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="msSetHour(1)">'+icon('plus',18)+'</button></span></div>';
+  const t=msTimes(s.hour);
+  h+='<div class="msnext">'+
+    (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
+        '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Записати'))+'</button></div>'
+      :'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(tr('Наступні заміри'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
+    '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(t.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
+      (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
+    '</div>';
+  return h+'</div>';
 }
 function msSetDay(i){ST.settings.msDay=i;save();remindSync();render()}
 function msSetEvery(v){ST.settings.msEvery=v==='2'?2:1;save();remindSync();render()}
