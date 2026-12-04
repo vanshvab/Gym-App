@@ -252,14 +252,47 @@ const mealsPerDay=()=>clamp(Math.round(ST.settings.meals)||4,2,8);
    fresh so the screen can ask for a rate instead of assuming one silently. */
 const phaseDays=ph=>ph&&ph.start?dayGap(ph.start,ph.end||today()):null;
 const phaseWeek=ph=>{const d=phaseDays(ph);return d==null?null:Math.floor(Math.max(0,d)/7)+1};
+/* Reading the phase does not change it.
+
+   This used to roll the phase over whenever it disagreed with
+   profile.goal — on a render, because that is when something asks. Two
+   devices made that fatal. The phase is a decision and merges whole by its
+   stamp; profile.goal is the SAME decision written down a second time, and
+   it merges field by field with no stamp. So after a sync a device could
+   hold today's phase beside yesterday's goal, and the next render read the
+   disagreement, archived the phase Ivan had just aimed, and opened a new
+   one with no rate. The card asked for a rate again. Every time.
+
+   So: the phase's own `kind` is the decision, profile.goal follows it, and
+   changing the goal is something a person does — switchGoal() — not
+   something a redraw discovers. The only write left here is the very first
+   phase, which is not a rollover: there is nothing to archive. */
 function curPhase(){
-  const f=foodState(), kind=dietKind(ST.profile.goal);
-  if(!f.phase||f.phase.kind!==kind){
-    const old=f.phase||null, w=trendAt(trendSeries(30),today());
-    if(old){old.end=today();f.phases=[old].concat(f.phases||[]).slice(0,40)}
-    f.phase=dietNewPhase(kind,{id:uid(),start:old?today():null,startW:w,afterCutWeeks:cutWeeks(old)});
-    if(old)f.phase.fresh=true;
-  }
+  const f=foodState();
+  if(!isRec(f.phase))
+    f.phase=dietNewPhase(dietKind(ST.profile.goal),{id:uid(),start:null,
+      startW:trendAt(trendSeries(30),today())});
+  else if(dietKind(ST.profile.goal)!==f.phase.kind&&f.phase.at)
+    /* They disagree and the phase was decided deliberately: the goal is the
+       stale copy. Put it right rather than act on the disagreement. */
+    ST.profile.goal=f.phase.kind;
+  return f.phase;
+}
+/* Changing the goal: the old phase is closed, a new one opens, and it is
+   marked as needing a rate — which is a question for the person, asked on
+   the card, rather than a rate chosen for them. Called from wherever a goal
+   is actually set; nothing discovers a goal change by itself. */
+function switchGoal(kind){
+  kind=dietKind(kind);
+  const f=ST.food, cur=curPhase();
+  if(kind===cur.kind)return cur;
+  cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
+  f.phase=dietNewPhase(kind,{id:uid(),start:today(),
+    startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
+  f.phase.fresh=true;                 // no rate yet, and the card says so
+  f.phase.at=Date.now();              // but the switch itself was decided now
+  ST.profile.goal=kind;
+  retarget(); save();
   return f.phase;
 }
 /* How long a cut really ran, in weeks — 0 when it was not a cut or nobody

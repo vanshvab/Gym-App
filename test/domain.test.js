@@ -1987,9 +1987,25 @@ t('phases: the goal names one, the phase carries since when, how fast and for ho
   ph=B.curPhase();
   is([ph.preset,ph.pct,B.phaseWeek(ph),(B.ST.food.phases||[]).length],['slow',0.1,3,0],'the same phase re-aimed: nothing is archived');
 
-  B.ST.profile.goal='cut';                                // the switch in the profile
+  /* Changing the goal is something a person does, and it goes through one
+     function. It used to be something curPhase() DISCOVERED, by comparing
+     the phase with profile.goal on every read — and since a read happens on
+     every render, a sync that left the two disagreeing made the app throw
+     away the phase Ivan had just aimed and ask for the rate again. Two
+     devices made that permanent. See domain/nutrition.js. */
+  B.switchGoal('cut');
   ph=B.curPhase();
-  is([ph.kind,ph.preset,ph.start,ph.fresh,B.ST.food.phases.length],['cut','rec',B.today(),true,1],'noticed, rolled over, and marked for the screen to ask about');
+  is([ph.kind,ph.preset,ph.start,ph.fresh,B.ST.food.phases.length],['cut','rec',B.today(),true,1],'rolled over, and marked for the screen to ask about');
+  ok(ph.at>0,'the switch carries when it was made, or another device hands the old goal back');
+
+  /* And the shortcut that caused it is now inert: writing the goal by hand
+     does not archive anything. The phase is the decision; the goal follows
+     it, rather than overruling it from whichever device wrote last. */
+  const keep=ph.id, n=B.ST.food.phases.length;
+  B.ST.profile.goal='bulk';
+  ph=B.curPhase();
+  is([ph.id,ph.kind,B.ST.food.phases.length,B.ST.profile.goal],[keep,'cut',n,'cut'],
+    'a bare write to profile.goal threw away a phase that had been aimed');
   is([B.ST.food.phases[0].kind,B.ST.food.phases[0].end,+B.goalRate().toFixed(6)],['bulk',B.today(),-0.006]);
   /* This used to assert a 'fresh' note here. It said the right thing in the
      wrong place: the food screen's own phase card already said the phase had

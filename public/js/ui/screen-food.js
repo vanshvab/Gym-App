@@ -1010,7 +1010,12 @@ function pfMore(g){
   return h+'<p class="tiny dim" style="margin-top:14px">Норми — добові орієнтири для дорослих (DRI, США/Канада); амінокислоти — ВООЗ на кг ваги. Це довідка, не ціль.</p>';
 }
 function pfKg(){try{return trendAt(trendSeries(30),today())||null}catch(e){return null}}
-function pfFemale(){try{return (ST.profile&&ST.profile.sex)==='female'}catch(e){return false}}
+/* Sex is stored as 'm' or 'f' — store.js has SEX() for exactly this, and
+   returns '' for anything that is not one of the two. This compared against
+   'female', which nothing ever writes, so every woman was shown the male
+   daily references: more iron than she needs by a third, and the wrong
+   figure wherever else the sexes differ. */
+function pfFemale(){try{return SEX()==='f'}catch(e){return false}}
 /* A base or USDA food without its profile yet: one call, then it is kept on
    the food, so logging it carries the profile into recents. */
 function pfDetails(f){

@@ -279,7 +279,7 @@ function settingsCard(){
     '<div class="setrow2"><span>Одиниці</span><div class="seg"><button aria-pressed="true">кг</button>'+
     '<button disabled style="opacity:.45">фунти — пізніше</button></div></div></div>';
 }
-function setGoal(g){ST.profile.goal=g;save();render()}
+function setGoal(g){switchGoal(g);render()}
 function setWaterS(v){setWaterOn(v==='1');setSheet();render()}
 function setCycleS(v){setCycle(v==='1');setSheet();render()}
 function setTheme(t){ST.settings.theme=t;save();applyTheme();render()}

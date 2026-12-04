@@ -23,8 +23,12 @@ rem=$(git show HEAD:public/sw.js | grep -o "overhuman-v[0-9]*" | head -1 | tr -d
 n=$(( (cur>rem?cur:rem)+1 ))
 sed -i "s/overhuman-v[0-9]*/overhuman-v$n/" public/sw.js
 
-fails=$(for t in test/*.test.js; do echo "$t $(timeout 180 node "$t" 2>&1 | tail -1)"; done | grep -v " 0 failed" || true)
-if [ -n "$fails" ]; then echo "STOP: tests failing, nothing committed:"; echo "$fails"; exit 1; fi
+# A test that did not run is not a test that passed. Eleven files drive the
+# real app through Playwright and exit 0 when it is missing, so a broken
+# install would turn the whole browser half of the suite green and silent.
+out=$(for t in test/*.test.js; do echo "$t | $(timeout 180 node "$t" 2>&1 | grep -E "^SKIP|passed, " | tail -1)"; done)
+fails=$(echo "$out" | grep -v " 0 failed" || true)
+if [ -n "$fails" ]; then echo "STOP: tests failing or skipped, nothing committed:"; echo "$fails"; exit 1; fi
 
 git add -A "${paths[@]}" public/sw.js
 trailer="Co-Authored-By: Claude ${CLAUDE_MODEL:-Opus 5.5} <noreply@anthropic.com>"

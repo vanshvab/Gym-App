@@ -235,7 +235,8 @@ function sheetState(on){
   SHEETLOCK=on;
 }
 function renderSheet(){
-  let s=$('#scrim'); if(s)s.remove();
+  let s=$('#scrim');
+  if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();s.remove()}
   sheetState(!!SHEET);
   if(!SHEET)return;
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
@@ -313,9 +314,22 @@ function dragToClose(scrim){
   sh.addEventListener('touchmove',move,{passive:false});
   sh.addEventListener('touchend',end);
   sh.addEventListener('touchcancel',end);
-  /* A mouse drag too, so the gesture can be driven on a desktop and in a test. */
-  window.addEventListener('mousemove',move);
-  window.addEventListener('mouseup',end);
+  /* A mouse drag too, so the gesture can be driven on a desktop and in a
+     test. These two go on window rather than on the sheet, because a drag
+     that leaves the sheet must still be followed — which means they outlive
+     the sheet unless they are taken off deliberately. They were not: every
+     sheet opened added another pair, and a long session ended up running
+     dozens of dead handlers on every mouse move, each holding on to a sheet
+     that no longer exists. The controller is aborted when the scrim goes. */
+  if(typeof AbortController==='function'){
+    const ac=new AbortController();
+    scrim.__drag=ac;
+    window.addEventListener('mousemove',move,{signal:ac.signal});
+    window.addEventListener('mouseup',end,{signal:ac.signal});
+  }else{
+    window.addEventListener('mousemove',move);
+    window.addEventListener('mouseup',end);
+  }
 }
 /* A screen that could not be drawn. The cause is almost always state written
    by an older version; the consequence used to be worse than the cause, since

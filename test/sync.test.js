@@ -271,6 +271,41 @@ t('a partial profile from another device does not wipe the weight history',()=>{
     is(A.ST.profile.name,'Ivan','the other device\'s change should still arrive');
   });
 
+  /* The same bug one level up, and the reason it kept coming back after the
+     phase itself was stamped.
+
+     The phase is a decision and merges whole, by its stamp. `profile.goal`
+     is the same decision written down a second time, and it merges field by
+     field with no stamp at all — so after a sync a device can hold today's
+     phase beside the other device's goal. curPhase() then sees a phase whose
+     kind does not match the goal, archives it, and opens a new one with no
+     rate. The card asks again, and the next merge does it again.
+
+     Two names for one decision is the defect; the test is that they cannot
+     disagree. */
+  t('a goal left on another device does not throw away the phase chosen here',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.profile.goal='cut';
+    A.ST.food.phase={id:'p0',kind:'cut',preset:'std',pct:0.6,start:'2026-10-01',fresh:false,at:1000};
+    A.save(); await A.syncNow(true);
+
+    const C=W.dev(); await C.syncNow(true);                 // C holds the cut goal and phase
+
+    /* The cut is over: Ivan switches to a bulk on his phone and aims it. */
+    A.ST.profile.goal='bulk';
+    A.ST.food.phase={id:'p1',kind:'bulk',preset:'slow',pct:0.25,start:'2026-12-01',fresh:false,at:Date.now()};
+    A.save(); await A.syncNow(true);
+
+    /* The laptop had changed something of its own, so the two are merged. */
+    C.ST.profile.name='Ivan'; C.save(); await C.syncNow(false);
+
+    is(C.ST.food.phase.kind,'bulk','the new phase was thrown away');
+    is(C.ST.profile.goal,C.ST.food.phase.kind,
+      'the goal and the phase disagree — which is what makes curPhase() open a fresh phase with no rate');
+    ok(!C.ST.food.phase.fresh,'a fresh phase with no rate was opened behind the lifter\'s back');
+    is(C.ST.food.phase.preset,'slow','and the rate went with it');
+  });
+
   /* The stamp decides only between two stamped records, and only by time.
      Everything else merges as it always did. */
   t('a stamp never beats a newer one, and unstamped records merge as before',()=>{

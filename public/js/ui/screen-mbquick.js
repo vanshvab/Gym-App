@@ -119,7 +119,7 @@ function mqApply(){
   MB.name=(q.name||'').trim();
   MB.days=[];
   for(let i=0;i<q.per;i++)MB.days.push({name:tr('День')+' '+(i+1),slots:[]});
-  if(q.goal&&DIET_KINDS.indexOf(q.goal)>=0)ST.profile.goal=q.goal;
+  if(q.goal&&DIET_KINDS.indexOf(q.goal)>=0)switchGoal(q.goal);
   mbKeep();save();
   closeSheet();
   go('mesoNew');window.scrollTo(0,0);

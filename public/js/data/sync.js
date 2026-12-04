@@ -155,6 +155,14 @@ function syncFill(base,inc){
 function syncApply(state){
   const keep={cloud:ST.cloud,draft:ST.draft};
   ST=Object.assign(syncFill(blank(),state||{}),keep);
+  /* One decision, written down twice, merged by two different rules: the
+     phase whole by its stamp, profile.goal field by field with no stamp. A
+     merge could therefore leave today's phase beside the other device's
+     goal, and whatever read them next treated the disagreement as a goal
+     change and opened a phase with no rate. The phase was decided; the goal
+     is a copy of that decision, so it follows. */
+  const ph=ST.food&&ST.food.phase;
+  if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
   save();
 }
 /* Never synced on this device: what the account holds wins every setting, and
