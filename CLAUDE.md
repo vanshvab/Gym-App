@@ -35,6 +35,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 1. All tests green — this must print nothing:
    `for t in test/*.test.js; do echo "$t $(timeout 180 node $t 2>&1 | tail -1)"; done | grep -v " 0 failed"`
 2. UI changes are checked on a screenshot: Playwright scripts live in `/home/claude/qa` (Chrome at `/usr/bin/google-chrome`, iPhone 13, dark and light).
+   Anything that drives the running app — a test or a throwaway probe — boots through `test/probe.js`. It refuses to
+   measure until the language, the screen and the seeded state are each verified, and a broken assumption throws
+   `ASSUMPTION BROKEN` instead of printing a line that looks like evidence. Never match a UI word without giving both
+   spellings; identify a screen by selector, never by text.
 3. Other sessions push to this repo. Rebase first and move the cache version past both sides:
    ```
    cur=$(grep -o "overhuman-v[0-9]*" public/sw.js | head -1 | tr -dc 0-9); git stash -q; git pull -q --rebase; git stash pop -q

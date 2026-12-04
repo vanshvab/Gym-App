@@ -1,0 +1,137 @@
+/* OVERHUMAN — the harness every probe of the running app must use.
+
+   This file exists because of three wrong diagnoses in one evening, all the
+   same shape:
+
+     "the activities screen is unreachable" — the search for go('acts') could
+     not see the escaped quotes it is written with inside an onclick;
+     "the engine never moves sets" — the probe never put its sessions into
+     ST.sessions, so applyFeedback answered "first week" every time;
+     "her volume screen is empty" — the probe searched for Ukrainian words
+     while the app was rendering in English.
+
+   Every one of them was a probe that PRINTED. A printed line carrying a
+   wrong assumption looks exactly like evidence, and the assumption never
+   announces itself. Nothing failed, so nothing stopped me reading the line
+   out as fact.
+
+   The rule here: a probe states what it assumes, and the assumption is
+   CHECKED before anything is measured. A wrong one throws. Nothing is ever
+   reported from a page whose language, screen or state was not verified
+   first.
+
+   Not a test file — it has no tests of its own and the runner skips it. It
+   is the thing the tests and the throwaway probes both boot through. */
+const http=require('http'),fs=require('fs'),path=require('path');
+
+const ROOT=path.join(__dirname,'..','public');
+const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css',
+  '.json':'application/json','.png':'image/png','.svg':'image/svg+xml',
+  '.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+
+/* Thrown for a broken assumption, so it reads differently from a failed
+   assertion about the app: this one means the probe is wrong, not the app. */
+class Assumption extends Error{
+  constructor(m){super('ASSUMPTION BROKEN — the probe is wrong, not the app: '+m);this.name='Assumption'}
+}
+function must(cond,msg){ if(!cond)throw new Assumption(msg) }
+
+/* Boot the app and PROVE the state it was asked for actually took.
+
+   o.lang      'uk' | 'en' — required. Half this file exists because a probe
+               once assumed the language instead of setting it.
+   o.seed      'none' | 'lifter' — a fresh install, or the shared fixture.
+   o.state     extra code run after seeding, as a string.
+   o.onboarded default true; false leaves the first run showing. */
+async function boot(o){
+  o=o||{};
+  must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
+  let chromium;
+  try{ ({chromium}=require('playwright')) }
+  catch(e){ return null }                       // the caller decides whether to skip
+
+  const srv=http.createServer(function(q,r){
+    let f=path.join(ROOT,q.url.split('?')[0]);
+    if(f.endsWith(path.sep))f+='index.html';
+    fs.readFile(f,function(e,d){
+      if(e){r.writeHead(404);r.end();return}
+      r.writeHead(200,{'content-type':TYPE[path.extname(f)]||'text/plain'});r.end(d);
+    });
+  });
+  await new Promise(function(r){srv.listen(0,r)});
+  const browser=await chromium.launch();
+  const page=await browser.newPage(Object.assign(
+    {viewport:{width:390,height:844}},o.page||{}));
+  const errors=[]; page.on('pageerror',function(e){errors.push(String(e&&e.message||e))});
+  await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
+  await page.waitForTimeout(700);
+
+  if(o.seed==='lifter')await page.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
+
+  const got=await page.evaluate(function(a){
+    ST.settings.lang=a.lang;
+    if(a.onboarded!==false)ST.onboard={done:true,auth:true,imp:true,you:true};
+    if(a.seed==='lifter')seedDemo();
+    if(a.state)/* eslint-disable no-eval */ eval(a.state);
+    save();VW=null;NAV=[];render();
+    return{lang:(typeof LANGUAGE==='function')?LANGUAGE():null,
+      onboarded:!!(ST.onboard&&ST.onboard.done),
+      sessions:(ST.sessions||[]).length};
+  },{lang:o.lang,seed:o.seed,state:o.state||'',onboarded:o.onboarded});
+
+  /* The three checks that would have caught all three wrong diagnoses. */
+  must(got.lang===o.lang,'asked for '+o.lang+', the app is rendering in '+got.lang+
+    ' — every word this probe matches would be in the wrong language');
+  if(o.onboarded!==false)must(got.onboarded,'the first run is still showing, so the screen under test was never drawn');
+  if(o.seed==='lifter')must(got.sessions>0,'the fixture seeded no sessions, so anything measured about training is measuring nothing');
+
+  return new Probe(browser,page,srv,errors,o.lang);
+}
+
+class Probe{
+  constructor(browser,page,srv,errors,lang){
+    this.browser=browser;this.page=page;this.srv=srv;this.errors=errors;this.lang=lang;
+  }
+  /* Go to a screen and prove it is the one now drawn. `marker` is a CSS
+     selector, never a word: a selector cannot be in the wrong language. */
+  async screen(js,marker){
+    must(marker,'screen() needs a selector that identifies it — matching on a word is how a probe ends up reading the wrong screen in the wrong language');
+    await this.page.evaluate(function(code){ /* eslint-disable no-eval */ eval(code); render() },js);
+    await this.page.waitForTimeout(150);
+    const there=await this.page.$(marker);
+    must(there,'after `'+js+'` the screen does not contain '+marker+
+      ' — the route name is probably wrong, which is how "the screen is empty" gets reported about a screen that was never opened');
+    return this;
+  }
+  /* Open a sheet and prove it opened. */
+  async sheet(call,marker){
+    await this.page.evaluate(function(code){ /* eslint-disable no-eval */ eval(code) },call);
+    await this.page.waitForTimeout(150);
+    const sel=marker||'#scrim .sheetc';
+    must(await this.page.$(sel),'`'+call+'` did not open a sheet ('+sel+' is not there)');
+    return this;
+  }
+  /* Read the app's own state rather than its words. Numbers and objects do
+     not have a language. */
+  async value(expr){ return this.page.evaluate(new Function('return ('+expr+')')) }
+  /* Text, but only the text of a named element, and only once it exists. */
+  async textOf(sel){
+    const el=await this.page.$(sel);
+    must(el,'nothing matches '+sel+', so there is no text to read');
+    return (await el.innerText()).trim();
+  }
+  /* Matching a phrase requires BOTH spellings. Passing one is how a probe
+     silently reports "not found" about a screen that says it perfectly well
+     in the other language. */
+  async says(sel,uk,en){
+    must(uk&&en,'says() needs the Ukrainian AND the English: a probe that knows only one answers "no" to the other');
+    const t=await this.textOf(sel);
+    return new RegExp(this.lang==='uk'?uk:en).test(t);
+  }
+  /* Page errors are never background noise. */
+  clean(){ return !this.errors.length }
+  async shot(file){ await this.page.screenshot({path:file,fullPage:false}); return this }
+  async close(){ await this.browser.close(); this.srv.close() }
+}
+
+module.exports={boot,must,Assumption};
