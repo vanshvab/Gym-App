@@ -16,6 +16,7 @@ const ACT={
   bike     :{n:'Велосипед',  f:['dist','dur','elev','hr'],u:'🚴'},
   spin     :{n:'Велотренажер',f:['dist','dur','hr'],     u:'🚴'},
   hike     :{n:'Хайк',       f:['dist','dur','elev'],    u:'🥾'},
+  walk     :{n:'Ходьба',     f:['dist','dur','hr'],      u:'🚶'},
   snowboard:{n:'Сноуборд',   f:['dur','elev'],           u:'🏂'},
   ski      :{n:'Лижі',       f:['dist','dur','elev'],    u:'⛷'},
   other    :{n:'Інше',       f:['dur'],                  u:'•'}
@@ -43,7 +44,10 @@ function paceOf(a){
   if(a.dist)return (a.dist/(a.dur/60)).toFixed(1)+' км/год';
   return '';
 }
-const actsIn=(from,to)=>acts().filter(a=>a.date>=from&&a.date<to);
+/* A strength session from a watch is the same session the logger holds, when
+   the logger has one that day: counted once, by the logger. */
+const actsIn=(from,to)=>acts().filter(a=>a.date>=from&&a.date<to&&
+  !(a.type==='strength'&&ST.sessions.some(s=>s.date===a.date)));
 
 function actWeek(n){
   const st=weekStart(today()), out=[];
@@ -51,4 +55,24 @@ function actWeek(n){
     const list=actsIn(ws,addDays(ws,7));
     out.push({ws,n:list.length,dur:sum(list.map(a=>a.dur||0)),dist:sum(list.map(a=>a.dist||0))});}
   return out;
+}
+
+/* ============================================================
+   Recovery — what a watch measured overnight and through the day
+   ST.daily holds one object per date (domain/garmin.js lists the fields).
+   ============================================================ */
+const dailyDates=()=>Object.keys(ST.daily||{}).sort();
+/* The newest day that has the field, with its date, or null. */
+function dailyLast(k){
+  const D=ST.daily||{}, ds=dailyDates();
+  for(let i=ds.length-1;i>=0;i--){const v=D[ds[i]][k];if(v!=null)return{date:ds[i],v:v}}
+  return null;
+}
+/* Mean of a numeric field over the n days up to and including `to`. Days
+   without it are left out, not counted as zero; fewer than three: null. */
+function dailyAvg(k,n,to,pick){
+  const D=ST.daily||{}, vals=[];
+  pick=pick||(x=>x);
+  for(let i=0;i<n;i++){const d=D[addDays(to,-i)];if(!d||d[k]==null)continue;const v=pick(d[k]);if(v!=null&&isFinite(v))vals.push(+v)}
+  return vals.length>=3?Math.round(avg(vals)*10)/10:null;
 }

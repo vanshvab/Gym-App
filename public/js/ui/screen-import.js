@@ -11,7 +11,7 @@ let IMP=null;        // the import in progress: {files, choices}
 let IMPDONE=null;    // the last finished one, while its summary is open
 
 /* ---------- words ---------- */
-const KIND_N={workouts:'тренування',body:'вага й заміри',food:'харчування',mixed:'вага й харчування'};
+const KIND_N={workouts:'тренування',body:'вага й заміри',food:'харчування',mixed:'вага й харчування',garmin:'активності, сон і відновлення'};
 const srcName=s=>s===SRC_HERE?'OVERHUMAN':s;
 /* 1 день, 2 дні, 5 днів — and in English 1 day, 21 days. The Ukrainian rule
    picks the singular for 21, which in English is plural, so the English form
@@ -58,12 +58,15 @@ function importFilesSheet(){
        that does not look like a button. On a phone it reads as nothing at
        all. It stays, because it is the only thing that can open the picker,
        but it is hidden behind a real one. */
-    '<input type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/plain" id="imp_f" '+
+    '<input type="file" multiple accept=".csv,.tsv,.txt,.zip,text/csv,text/plain,application/zip" id="imp_f" '+
       'style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="importPicked(this)">'+
     '<button class="btn block primary" style="margin-top:16px" onclick="importPick()">Обрати файли</button>'+
     '<div id="imp_msg" class="tiny muted" style="margin-top:12px"></div>'+
     '<p class="tiny dim" style="margin-top:12px">Потрібні файли CSV. Hevy: Profile → Settings → Export Data — надійдуть два файли, тренування й заміри. '+
     'Файл, якого я не впізнаю, покажу по стовпцях і спитаю, що в якому, — і наступного разу такий самий упізнаю.</p>'+
+    '<p class="tiny dim" style="margin-top:8px">Архіви zip теж: розпакую прямо на телефоні. '+
+    'Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. '+
+    'Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.</p>'+
     (maps.length?'<div class="sectitle">Формати, які я вже знаю</div><div class="card">'+
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
@@ -78,27 +81,71 @@ function importForget(i){
   const m=(ST.importMaps||[])[i]; if(!m)return;
   forgetMapping(m.sig); importFilesSheet();
 }
-function importPicked(inp){
+async function importPicked(inp){
   const list=Array.prototype.slice.call(inp.files||[]); if(!list.length)return;
-  const msg=$('#imp_msg'); if(msg)msg.textContent=tr('Читаю файли…');
-  const read=f=>new Promise(res=>{
-    if(f.size>25*1024*1024){res({name:f.name,big:true});return}
+  const msg=$('#imp_msg'), say=s=>{const m=$('#imp_msg');if(m)m.textContent=s};
+  say(tr('Читаю файли…'));
+  /* A big archive takes a minute on a phone; the screen going dark would
+     suspend the page halfway. */
+  let lock=null; try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}
+  const files=[];
+  try{
+    for(const f of list){
+      let isZip=false; try{isZip=await zipSniff(f)}catch(e){}
+      if(isZip)(await importZip(f,f.name,say,0)).forEach(x=>files.push(x));
+      else files.push(await importTextFile(f));
+    }
+  }catch(e){
+    files.push(importRefused(list[0].name,'не вдалося прочитати: '+String((e&&e.message)||e)));
+  }finally{try{if(lock)lock.release()}catch(e){}}
+  IMP={choices:{},files:files};
+  importNext();
+}
+/* One file read as text and looked at. */
+function importTextFile(f,name){
+  return new Promise(res=>{
+    name=name||f.name;
+    const refuse=why=>{const x=importInspect(name,'');x.err=why;res(x)};
+    if(f.size>25*1024*1024){refuse('файл більший за 25 МБ');return}
     const r=new FileReader();
-    r.onload=()=>res({name:f.name,text:String(r.result||'')});
-    r.onerror=()=>res({name:f.name,fail:true});
+    r.onload=()=>res(importInspect(name,String(r.result||'')));
+    r.onerror=()=>refuse('браузер не зміг прочитати файл');
     r.readAsText(f);
   });
-  Promise.all(list.map(read)).then(got=>{
-    IMP={choices:{},files:got.map(g=>{
-      if(g.big||g.fail){
-        const f=importInspect(g.name,'');
-        f.err=g.big?'файл більший за 25 МБ':'браузер не зміг прочитати файл';
-        return f;
-      }
-      return importInspect(g.name,g.text);
-    })};
-    importNext();
-  });
+}
+const importRefused=(name,why)=>{const x=importInspect(name,'');x.err=why;return x};
+/* A zip: a Garmin export is read as one; any other archive gives up its
+   tables, each to be recognised like a picked file, and a zip inside it is
+   opened in turn — people zip their exports again. */
+async function importZip(blob,name,say,depth){
+  if(!zipSupported())return[importRefused(name,'цей браузер не вміє розпаковувати zip — онови iOS або браузер')];
+  let z; try{z=await zipOpen(blob)}catch(e){return[importRefused(name,'архів пошкоджений або це не zip')]}
+  const names=z.entries.map(e=>e.name);
+  if(isGarminExport(names)){
+    try{
+      const parcel=await garminReadZip(z,(stage,done,total)=>say(stage==='json'
+        ?tr('Garmin: читаю підсумки')+' '+(done+1)+' / '+total
+        :tr('Garmin: шукаю підходи силових')+' '+done+' / '+total));
+      if(!parcel.n.acts&&!parcel.n.days)return[importRefused(name,'в архіві Garmin не знайшлось ні активностей, ні днів')];
+      return[garminImportFile(name,parcel)];
+    }catch(e){return[importRefused(name,'архів Garmin не вдалося прочитати')]}
+  }
+  const out=[];
+  const usable=z.entries.filter(e=>!/(^|\/)(__MACOSX|\.)/.test(e.name));
+  for(const e of usable){
+    const label=name+' › '+e.base;
+    if(/\.(csv|tsv|txt)$/i.test(e.base)){
+      say(tr('Розпаковую')+' '+e.base);
+      if(e.size>25*1024*1024){out.push(importRefused(label,'файл більший за 25 МБ'));continue}
+      try{out.push(importInspect(label,await z.readText(e)))}
+      catch(err){out.push(importRefused(label,'файл в архіві не вдалося розпакувати'))}
+    }else if(/\.zip$/i.test(e.base)&&depth<2){
+      if(e.method!==0&&e.size>ZIP_INNER_MAX){out.push(importRefused(label,'архів в архіві завеликий, щоб розпакувати його на телефоні — розпакуй зовнішній і обери цей окремо'));continue}
+      try{(await importZip(e.method===0?await zipSlice(z.blob,e):new Blob([await z.read(e)]),label,say,depth+1)).forEach(x=>out.push(x))}
+      catch(err){out.push(importRefused(label,'архів в архіві не вдалося розпакувати'))}
+    }
+  }
+  return out.length?out:[importRefused(name,'в архіві немає файлів, які я вмію читати')];
 }
 /* The next thing the person has to be asked, or the confirmation. */
 function importNext(){
@@ -263,6 +310,12 @@ function mapSheet(){
    ============================================================ */
 function fileLine(f){
   const p=f.parcel, n=p.n||{};
+  if(f.kind==='garmin'){
+    const bits=[];
+    if(n.byType)Object.keys(n.byType).sort((a,b)=>n.byType[b]-n.byType[a]).forEach(k=>bits.push((ACT[k]||ACT.other).n+': '+n.byType[k]));
+    return{head:'Схоже на <b>Garmin</b> — експорт даних, '+fmtSpan(p.from,p.to)+'.',
+      det:bits.join(' · ')};
+  }
   const what=f.kind==='workouts'?nSessions(n.sessions)
     :(f.kind==='food'?nDays(n.food):nDays(p.days));
   let det='';
@@ -313,6 +366,7 @@ function importPreviewSheet(){
   let h='<h3>Що знайдено</h3>', news=0;
   ready.forEach((f,i)=>{
     const pf=plan.files[i], n=pf.n, L=fileLine(f), p=f.parcel;
+    if(f.kind==='garmin'){news+=n.acts+n.days;h+=garminPreviewCard(f,pf,L);return}
     const add=[], had=[];
     if(n.sess)add.push('тренувань: '+n.sess); if(n.sessSame)had.push('тренувань: '+n.sessSame);
     if(n.bw+n.bwRep)add.push('днів ваги: '+(n.bw+n.bwRep)); if(n.bwSame)had.push('днів ваги: '+n.bwSame);
@@ -389,7 +443,8 @@ function importDoneSheet(){
   let h='<h3>Імпорт завершено</h3>';
   R.results.forEach(r=>{
     h+='<div class="sectitle" style="overflow-wrap:anywhere">'+esc(r.app)+' · '+KIND_N[r.kind]+'</div>';
-    if(r.kind==='workouts')h+=workoutsResultHtml(r);
+    if(r.kind==='garmin')h+=garminResultHtml(r);
+    else if(r.kind==='workouts')h+=workoutsResultHtml(r);
     else{
       const n=r.n, cells=[];
       if(n.bw+n.bwRep+n.bwSame+n.bwLost)cells.push(bigNum('Днів ваги',n.bw+n.bwRep));
@@ -432,7 +487,7 @@ function importDoneSheet(){
         '<button class="btn sm ghost" onclick="fragBack(\''+safeId(x.id)+'\')">Рахувати</button></div>').join('')+'</div>'+
       '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="fragDropAsk()">Видалити ці тренування: '+frag.length+'</button>';
   }
-  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'))h+=bodyOddHtml();
+  if(R.results.some(r=>r.kind!=='workouts'&&r.kind!=='food'&&r.kind!=='garmin'))h+=bodyOddHtml();
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
@@ -503,15 +558,15 @@ function coverageSheet(){
   IMPDONE=null;
   const c=importCoverage();
   let h='<h3>Що звідки</h3>';
-  if(!c.from){
+  if(!c.from&&!(ST.imports||[]).length){
     sheet(h+'<p class="muted sm">Поки що тут порожньо: ні імпортованого, ні записаного.</p>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Імпортувати файли</button>'+
       '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Закрити</button>');
     return;
   }
-  const a=dayNum(c.from), span=Math.max(1,dayNum(c.to)-a+1);
+  const a=c.from?dayNum(c.from):0, span=c.from?Math.max(1,dayNum(c.to)-a+1):1;
   const pos=d=>((dayNum(d)-a)/span*100);
-  h+='<p class="muted sm">Рядок — одне джерело. Смуга показує, які дні воно покриває між '+fmtShort(c.from)+' і '+fmtShort(c.to)+'; порожнє місце — прогалина.</p>';
+  if(c.from)h+='<p class="muted sm">Рядок — одне джерело. Смуга показує, які дні воно покриває між '+fmtShort(c.from)+' і '+fmtShort(c.to)+'; порожнє місце — прогалина.</p>';
   const excl=excludedDays().length;
   c.kinds.forEach(k=>{
     if(!k.rows.length)return;
@@ -550,9 +605,51 @@ function undoImportAsk(id){
   if(b.bw.length)bits.push('днів ваги: '+b.bw.length);
   if((b.msf||b.ms).length)bits.push('днів із замірами тіла: '+(b.msf?Object.keys(b.msf.reduce((o,x)=>{o[x[0]]=1;return o},{})).length:b.ms.length));
   if((b.food||[]).length)bits.push('записів їжі: '+b.food.length);
+  if((b.acts||[]).length)bits.push('активностей: '+b.acts.length);
+  if((b.daily||[]).length)bits.push('днів сну й відновлення: '+b.daily.length);
   sheet('<h3>Скасувати імпорт?</h3>'+
     '<p class="muted sm" style="margin-top:8px;overflow-wrap:anywhere">Приберу те, що додав саме файл «'+esc(b.name)+'» — '+(bits.join(', ')||'записів уже немає')+
     '. Усе інше лишиться; те, що цей файл замінив своїм, повернеться.</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="coverageSheet()">Залишити</button>'+
     '<button class="btn block ghost sm danger" style="margin-top:8px" onclick="undoImportSheet(\''+safeId(b.id)+'\')">Скасувати цей імпорт</button>');
+}
+
+/* ============================================================
+   A Garmin archive: what is in it, and two switches for what to take
+   ============================================================ */
+function garminPreviewCard(f,pf,L){
+  const n=pf.n, p=f.parcel, sk=p.skipped||{}, skN=Object.keys(sk).reduce((a,k)=>a+sk[k],0);
+  const sw=(key,on,label,sub)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+label+'</span>'+
+    '<div class="tiny dim">'+sub+'</div></div>'+
+    '<button class="pill '+(on?'acc':'')+'" onclick="garminToggle(\''+key+'\')">'+(on?'Беру':'Не беру')+'</button></div>';
+  const add=[];
+  if(n.acts)add.push('активностей: '+n.acts);
+  if(n.days)add.push('днів сну й відновлення: '+n.days);
+  const had=[];
+  if(n.actsSame)had.push('активностей: '+n.actsSame);
+  if(n.daysSame)had.push('днів: '+n.daysSame);
+  return'<div class="card" style="margin-top:12px"><div class="sm">'+L.head+'</div>'+
+    '<div class="tiny dim" style="margin-top:4px;overflow-wrap:anywhere">'+esc(f.name)+(L.det?' · '+L.det:'')+'</div>'+
+    '<div style="margin-top:10px">'+
+    sw('acts',pf.want.acts,'Активності',p.n.acts+' · силових '+p.n.strength+', з них із підходами '+p.n.sets)+
+    sw('days',pf.want.days,'Сон і відновлення',nDays(p.n.days)+' · сон, HRV, пульс спокою, Body Battery, готовність, навантаження')+
+    '</div>'+
+    '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
+    (had.length?' Уже є й лишиться як є — '+had.join(', ')+'.':'')+'</div>'+
+    (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
+    (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+
+    (p.n.strength&&p.n.sets<p.n.strength?'<div class="tiny muted" style="margin-top:6px">Силових без файла з підходами: '+(p.n.strength-p.n.sets)+
+      '. Для них лишаю те, що дав підсумок Garmin: вправа, сети, повтори, найбільша вага.</div>':'')+
+    '</div>';
+}
+function garminToggle(k){
+  if(!IMP)return;
+  const key='garmin:'+k; IMP.choices[key]=IMP.choices[key]==='off'?'on':'off';
+  importPreviewSheet();
+}
+function garminResultHtml(r){
+  const n=r.n;
+  return'<div class="card" style="margin-top:12px"><div class="row wrap" style="gap:20px">'+
+    bigNum('Активностей',n.acts)+bigNum('З підходами',n.sets)+bigNum('Днів відновлення',n.days)+bigNum('Вже було',n.actsSame+n.daysSame)+
+    '</div></div><p class="muted sm" style="margin-top:10px">Активності — на екрані «Активності», там само картка відновлення.</p>';
 }

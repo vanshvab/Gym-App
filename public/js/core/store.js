@@ -40,6 +40,9 @@ function blank(){return{
   /* Water. Off until switched on, and no goal until one is set or a weight
      exists to work a suggestion from — see domain/water.js. */
   water:{on:false,goal:0,serve:250,log:{}},
+  /* One object per date of what a watch measured: sleep, HRV, resting
+     pulse, readiness, load — see domain/garmin.js for the fields. */
+  daily:{},
   friends:[],
   onboard:null
 }}

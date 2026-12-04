@@ -430,8 +430,8 @@ function newImportBatch(kind,name,o){
   if(!ST.imports)ST.imports=[];
   const b={id:'i'+uid(),v:2,kind:kind,name:String(name||''),at:Date.now(),
            app:o.app||'',group:o.group||null,
-           sessions:[],ex:[],bw:[],ms:[],msf:[],food:[],
-           was:{bw:[],ms:[],food:[]}};
+           sessions:[],ex:[],bw:[],ms:[],msf:[],food:[],acts:[],daily:[],
+           was:{bw:[],ms:[],food:[],daily:[]}};
   ST.imports.unshift(b);
   ST.imports=ST.imports.slice(0,30);
   return b;
@@ -443,7 +443,8 @@ function undoImport(id){
   const S={},E={},W={},M={},F={};
   b.sessions.forEach(x=>S[x]=1); b.ex.forEach(x=>E[x]=1);
   b.bw.forEach(x=>W[x]=1); b.ms.forEach(x=>M[x]=1); (b.food||[]).forEach(x=>F[x]=1);
-  const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0};
+  const out={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
+  if(typeof garminUndo==='function')garminUndo(b,out);
   ST.sessions=ST.sessions.filter(x=>{if(S[x.id]){out.sessions++;return false}return true});
   ST.customEx=ST.customEx.filter(x=>{if(E[x.id]){out.ex++;return false}return true});
   /* weight: an entry written before records carried `imp` goes by date, as
@@ -490,7 +491,7 @@ function undoImport(id){
   ST.imports=ST.imports.filter(x=>x.id!==id);
   /* what other files hold of this one's — records it lost to them — went
      with it, and must not come back when they are undone in their turn */
-  ST.imports.forEach(o=>{if(o.was)['bw','ms','food'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
+  ST.imports.forEach(o=>{if(o.was)['bw','ms','food','daily'].forEach(k=>{o.was[k]=(o.was[k]||[]).filter(r=>r.imp!==id)})});
   judgeFoodDays();
   save();
   return out;
@@ -498,7 +499,7 @@ function undoImport(id){
 /* Everything chosen together, newest first. */
 function undoImportGroup(group){
   const ids=(ST.imports||[]).filter(b=>b.group===group).map(b=>b.id);
-  const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0};
+  const tot={sessions:0,ex:0,bw:0,ms:0,food:0,foodDays:0,back:0,acts:0,days:0};
   ids.forEach(id=>{const r=undoImport(id);if(r)Object.keys(tot).forEach(k=>tot[k]+=r[k]||0)});
   return ids.length?tot:null;
 }
@@ -512,6 +513,8 @@ function undoBits(r){
   if(r.bw)bits.push('днів ваги: '+r.bw);
   if(r.ms)bits.push('днів з обхватами: '+r.ms);
   if(r.food)bits.push('записів їжі: '+r.food+' за '+r.foodDays+' дн.');
+  if(r.acts)bits.push('активностей: '+r.acts);
+  if(r.days)bits.push('днів сну й відновлення: '+r.days);
   return bits;
 }
 function undoImportSheet(id,group){

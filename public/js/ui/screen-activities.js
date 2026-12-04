@@ -37,23 +37,27 @@ function viewActs(){
     '<div><div class="tiny dim">Час</div><b class="num" style="font-family:var(--font-display);font-size:22px">'+Math.round(w.dur/60*10)/10+' год</b></div>'+
     '<div><div class="tiny dim">Дистанція</div><b class="num" style="font-family:var(--font-display);font-size:22px">'+Math.round(w.dist*10)/10+' км</b></div></div></div>';
 
+  h+=recoveryCard();
   h+=triCard();
 
   h+='<div class="sectitle">Історія</div>';
   if(!list.length)h+='<div class="empty"><b>Поки нічого</b>'+
     '<p class="sm">Силові тренування пишуться на вкладці Тренування. Тут — усе інше: біг, плавання, вело, гори.</p></div>';
   list.slice(0,40).forEach(a=>{
-    const p=paceOf(a);
+    const p=paceOf(a), T=ACT[a.type]||ACT.other;
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
-      '<div class="grow"><b class="sm">'+ACT[a.type].n+'</b>'+
-      '<div class="tiny dim">'+fmtD(a.date)+(a.source==='strava'?' · Strava':'')+'</div></div>'+
+      '<div class="grow"><b class="sm">'+(a.type==='other'&&a.name?esc(a.name):T.n)+'</b>'+
+      '<div class="tiny dim">'+fmtD(a.date)+(a.t?' · '+a.t:'')+(a.source==='strava'?' · Strava':'')+(a.source==='garmin'?' · Garmin':'')+'</div></div>'+
       delBtn('Видалити активність?','Запис зникне з історії.',()=>{rmAct(a.id);render()})+'</div>'+
       '<div class="row tiny muted wrap" style="gap:16px;margin-top:8px">'+
       (a.dist?'<span>Дистанція <b class="num">'+a.dist+' км</b></span>':'')+
-      '<span>Час <b class="num">'+fmtDur((a.dur||0)*60)+'</b></span>'+
+      '<span>Час <b class="num">'+actTime(a.dur)+'</b></span>'+
       (p?'<span>Темп <b class="num">'+p+'</b></span>':'')+
       (a.elev?'<span>Набір <b class="num">'+a.elev+' м</b></span>':'')+
-      (a.hr?'<span>Пульс <b class="num">'+a.hr+'</b></span>':'')+'</div>'+
+      (a.hr?'<span>Пульс <b class="num">'+a.hr+'</b></span>':'')+
+      (a.kcal?'<span>Ккал <b class="num">'+a.kcal+'</b></span>':'')+
+      (a.load?'<span>Навантаження <b class="num">'+a.load+'</b></span>':'')+'</div>'+
+      (a.ex&&a.ex.length?actExHtml(a):'')+
       (a.note?'<p class="tiny dim" style="margin:7px 0 0">'+esc(a.note)+'</p>':'')+'</div>';
   });
   return h;
@@ -78,4 +82,47 @@ function triCard(){
     (missing.length?'Не закрито: '+missing.map(t=>names[t]).join(', ')+'. Тріатлон рахується, коли є всі три.'
      :'Усі три дисципліни закриті за 90 днів.')+'</p>';
   return h+'</div>';
+}
+
+/* A strength session from a watch: its exercises, and set by set where the
+   FIT file had them. Collapsed — the list is long and secondary. */
+function actExHtml(a){
+  const sets=sum(a.ex.map(e=>e.sets||0));
+  return'<details style="margin-top:8px"><summary class="tiny muted">Вправ: '+a.ex.length+' · сетів: '+sets+'</summary>'+
+    a.ex.map(e=>'<div class="lrow tiny"><span class="grow">'+esc(e.n||'—')+'</span><span class="num muted">'+
+      (e.s?e.s.map(x=>(x[1]?fnum(x[1],2)+'×':'')+x[0]).join(', '):e.sets+'×'+(e.top?fnum(e.top,2)+' кг':''))+'</span></div>').join('')+
+    '</details>';
+}
+
+/* What the watch said about recovery: the newest night and day, against
+   the week before it. Shown only when there is something to show. */
+function recoveryCard(){
+  const sl=dailyLast('sleep'); if(!sl&&!dailyLast('hrv')&&!dailyLast('rhr'))return'';
+  const tile=(label,val,unit,sub)=>'<div><div class="tiny dim">'+label+'</div>'+
+    '<b class="num" style="font-family:var(--font-display);font-size:22px">'+val+'</b>'+(unit?'<span class="tiny dim"> '+unit+'</span>':'')+
+    (sub?'<div class="tiny dim num">'+sub+'</div>':'')+'</div>';
+  const wk='7 дн: ', cells=[];
+  if(sl){const m=sl.v.total;cells.push(tile('Сон',Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),'',
+    (sl.v.score!=null?'оцінка '+sl.v.score:'')))}
+  const hrv=dailyLast('hrv');
+  if(hrv){const a=dailyAvg('hrv',7,hrv.date);cells.push(tile('HRV',hrv.v,'мс',a!=null?wk+a:''))}
+  const rhr=dailyLast('rhr');
+  if(rhr){const a=dailyAvg('rhr',7,rhr.date);cells.push(tile('Пульс спокою',rhr.v,'уд/хв',a!=null?wk+a:''))}
+  const bb=dailyLast('bb');
+  if(bb&&bb.v.wake!=null)cells.push(tile('Body Battery',bb.v.wake,'','після сну'));
+  const rd=dailyLast('ready');
+  if(rd)cells.push(tile('Готовність',rd.v,'/ 100',''));
+  const last=[sl,hrv,rhr].filter(Boolean).map(x=>x.date).sort().pop();
+  return'<div class="sectitle">Відновлення</div><div class="card">'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'+cells.join('')+'</div>'+
+    '<p class="tiny muted" style="margin:12px 0 0">Останні дані: '+fmtD(last)+'</p></div>';
+}
+
+/* Minutes as a clock: 42:30 under an hour, 2:39:00 from an hour up. A
+   two-hour ride read "120:00", which looks like minutes and seconds. */
+function actTime(min){
+  const sec=Math.round((+min||0)*60);
+  if(sec<3600)return fmtDur(sec);
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }

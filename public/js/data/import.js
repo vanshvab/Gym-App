@@ -149,10 +149,29 @@ function importOrder(files){
 const importView=()=>({bw:ST.profile.bw||[],ms:ST.profile.ms||[],food:ST.food.log,sessions:ST.sessions});
 const planFiles=ordered=>ordered.map(f=>({name:f.name,app:f.app,kind:f.kind,parcel:f.parcel}));
 /* What accepting these files would do. Writes nothing. */
+/* A Garmin archive is not a table: it has its own plan (domain/garmin.js)
+   and sits in plan.files at its own place in the order, so the preview and
+   the commit read every file the same way by index. */
 function importPlan(files,choices){
-  const ordered=importOrder(files), plan=planImport(importView(),planFiles(ordered),choices);
+  choices=choices||{};
+  const ordered=importOrder(files), tables=ordered.filter(f=>f.kind!=='garmin');
+  const plan=planImport(importView(),planFiles(tables),choices), byFile=new Map();
+  tables.forEach((f,i)=>byFile.set(f,plan.files[i]));
+  const taken=[];
+  plan.files=ordered.map(f=>{
+    if(byFile.has(f))return byFile.get(f);
+    const pf=garminPlanFile(f,choices,taken);
+    pf.acts.forEach(a=>taken.push(a.ext));
+    return pf;
+  });
   plan.ordered=ordered;
   return plan;
+}
+function garminPlanFile(f,choices,taken){
+  const want={acts:choices['garmin:acts']!=='off',days:choices['garmin:days']!=='off'};
+  const g=garminPlan(garminView(),f.parcel,want,taken);
+  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,want:want,partial:[],
+    n:Object.assign({sess:0,sessSame:0,sessSameDay:0,bw:0,bwRep:0,bwSame:0,ms:0,food:0,foodRep:0,foodSame:0},g.n)};
 }
 const batchKind=k=>k==='body'?'measures':k;
 
@@ -218,7 +237,8 @@ function importCommit(files,choices){
       ordered.forEach((f,i)=>{
         const pf=plan.files[i];
         const batch=newImportBatch(batchKind(f.kind),f.name,{app:f.app,group:group});
-        const res=f.kind==='workouts'?f.adapter.run(f.text,batch):importApply(pf,batch);
+        const res=f.kind==='workouts'?f.adapter.run(f.text,batch)
+          :(f.kind==='garmin'?garminWrite(pf,batch):importApply(pf,batch));
         res.plan=pf; res.batch=batch.id; res.file=f.name; res.app=f.app; res.kind=f.kind;
         res.bad=f.parcel.bad||0; res.oddKg=f.parcel.oddKg||0; res.multiKg=f.parcel.multiKg||0;
         results.push(res);
