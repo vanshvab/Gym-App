@@ -2270,6 +2270,8 @@ Object.assign(DICT,{
   "Це фото не відкрилось. Спробуй інше": "That photo didn't open. Try another one",
   "Нове фото профілю": "New profile photo",
   "Прибрати поточне фото": "Remove current photo",
+  "Змінити фото": "Change photo",
+  "Скасувати": "Cancel",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

@@ -20,7 +20,7 @@ function viewMe(){
      it has one, so a Monday does not read as a broken streak. */
   let streak=0;{let w=weekStart(today());const has=w0=>ST.sessions.some(x=>x.date>=w0&&x.date<addDays(w0,7));
     if(!has(w))w=addDays(w,-7);while(has(w)){streak++;w=addDays(w,-7)}}
-  let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini,true)+''+
+  let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
@@ -324,7 +324,10 @@ function sexSave(){
 /* The profile on its own: the save button appears only once something in it
    has actually been changed, and goes again if the change is undone. */
 function idSheet(keep){
-  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+meIdentity(keep)+
+  const nm=ST.profile.name||'', ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
+  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+
+    '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
+    meIdentity(keep)+
     '<button class="btn block primary" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));
   const n=$('#p_n'), b=$('#p_save'), p=ST.profile;
@@ -663,14 +666,13 @@ function avaHtml(cls,ini,edit){
 }
 function avaTap(){
   if(!ST.profile.avatar)return avaPick();
-  /* The way Instagram does it: the photo itself is the button, and a tap
-     on it offers a new one or taking this one away. */
-  sheet('<div class="avash"><span class="meava hasimg"><img src="'+ST.profile.avatar+'" alt=""></span></div><div class="menu">'+
-    '<button onclick="closeSheet();avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
-    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>');
+  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
+    '<button onclick="avaPick()"><span>'+esc(tr('Нове фото профілю'))+'</span></button>'+
+    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати поточне фото'))+'</span></button></div>'+
+    '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>');
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();closeSheet();render()});
+  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet()});
 }
 function avaPick(){
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
@@ -684,7 +686,7 @@ function avaLoad(file){
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
     URL.revokeObjectURL(url);
-    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); render();
+    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); render(); if($('#scrim'))idSheet();
     toast(tr('Фото оновлено'),{kind:'ok'});
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})};
