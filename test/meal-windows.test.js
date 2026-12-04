@@ -10,7 +10,7 @@ let SAVED=0;
 const ST={settings:{}};
 const A=new Function('ST','save','mealsPerDay','fnum','return (function(){'+src+
   ';return{MW_LONG,MW_NEAR,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
-  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS}})()')(
+  'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip}})()')(
   ST,function(){SAVED++},function(){return 4},function(n){return String(n)});
 
 let pass=0,fail=0;
@@ -295,6 +295,54 @@ t('the meal moved after a session is not before the person is home',()=>{
   ok(after.length,'there is a meal after training');
   ok(after[0]>=17*60+75+30,'the first one is at '+hhm(after[0])+
      ', before the session has even ended plus the way home');
+});
+
+/* ---------- the cards have to be worth reading ----------
+   "An even dose of protein, the rest as you like", twice in a row, with no
+   number on it — while the app knew the number and printed it three
+   centimetres lower on the same screen. Advice nobody can act on is
+   decoration. */
+t('a meal card says how much, and what that looks like on a plate',()=>{
+  const o={bw:82,carbs:380,meals:4};
+  const p=A.mwTip('protein',o);
+  ok(/≈33 г білка/.test(p.d),'the amount is on the card: '+p.d);
+  ok(/курки/.test(p.d)&&/яйц|яєць/.test(p.d),'and at least two ways to hit it: '+p.d);
+  const c=A.mwTip('carbs',o);
+  ok(/≈95 г вуглеводів/.test(c.d),'carbohydrate too: '+c.d);
+  const k=A.mwTip('casein',o);
+  ok(/≈33 г/.test(k.d)&&/сиру/.test(k.d),'and the last meal: '+k.d);
+});
+
+t('the amounts are right, not just present',()=>{
+  /* Chicken breast is 31 g of protein per 100 g, so 33 g of protein is
+     about 110 g of chicken. A card that says a number nobody can reach is
+     worse than one that says nothing. */
+  const d=A.mwTip('protein',{bw:82,carbs:380,meals:4}).d;
+  const chicken=+(/([0-9]+) г курки/.exec(d)||[])[1];
+  ok(Math.abs(chicken*0.31-33)<=4,'110 g of chicken is 34 g of protein; the card says '+chicken);
+  const light=A.mwTip('protein',{bw:58,carbs:220,meals:5}).d;
+  ok(/≈23 г/.test(light),'a lighter person gets their own number: '+light);
+});
+
+t('nothing is invented when the person has not said it',()=>{
+  /* No weight on record, no carbohydrate goal: the card goes back to what
+     is true without numbers rather than guessing a body. */
+  const p=A.mwTip('protein',{meals:4});
+  ok(!/≈/.test(p.d),'a number appeared from nowhere: '+p.d);
+  ok(p.d.length>10,'and it still says something');
+});
+
+t('the plate is described the way a person serves it',()=>{
+  /* Whole eggs, tens of grams, and no portion that reads as a joke. */
+  for(let bw=45;bw<=130;bw+=5)for(let c=100;c<=600;c+=50){
+    const d=A.mwTip('carbs',{bw:bw,carbs:c,meals:4}).d;
+    const b=+(/([0-9]+) банан/.exec(d)||[])[1];
+    if(b)ok(b<=3,bw+' kg, '+c+' g carbs: '+b+' bananas is not a meal — '+d);
+    ok(!/[0-9]+\.[0-9]/.test(d),'a fractional serving: '+d);
+    const p=A.mwTip('protein',{bw:bw,carbs:c,meals:4}).d;
+    ok(!/[0-9]+\.[0-9]/.test(p),'a fractional serving: '+p);
+    ok(!/ 1 яйця| 1 яєць|[2-4] яйце/.test(p),'the egg word does not match the number: '+p);
+  }
 });
 
 console.log('');

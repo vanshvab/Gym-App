@@ -188,6 +188,80 @@ const MW_TIPS={
   carbs:{t:'Вуглеводи',d:'Ближче до тренування — щоб було чим працювати. На ріст це не впливає, на саме тренування — так.'},
   casein:{t:'Молочне',d:'Казеїн із молочного засвоюється повільно й працює вночі (Res та ін., 2012). Сир, йогурт, молоко, казеїн.'}
 };
+
+/* ---------- what to actually put on the plate ----------
+   The cards above say the true thing and leave the person no better off:
+   "an even dose of protein, the rest as you like", twice in a row, with no
+   number on it — while the app knows the number and prints it three
+   centimetres further down the same screen. Advice that cannot be acted on
+   is decoration.
+
+   So each meal carries its own amount and two or three ways to hit it. The
+   amounts come from the person's own goals: protein per sitting from body
+   weight, carbohydrate from the day's target divided by the meals. The
+   foods are rounded to something a person would actually serve — 150 g of
+   chicken, not 147.
+
+   Per 100 g, from the composition tables the rest of the app uses:
+     chicken breast, cooked      31 g protein
+     eggs                        12.6 g protein (about 6.3 g an egg)
+     cottage cheese, 5%          17 g protein
+     whey                        80 g protein (a 30 g scoop is about 24 g)
+     rice, cooked                28 g carbohydrate
+     oats, dry                   60 g carbohydrate
+     banana                      23 g carbohydrate (a medium one about 27 g)
+     bread                       49 g carbohydrate                          */
+const MW_P100={chicken:31,egg:12.6,curd:17,whey:80};
+const MW_C100={rice:28,oats:60,banana:23,bread:49};
+/* Rounded the way a person serves it: to 10 g for a weighed food, to a
+   whole one for a thing you count. */
+const mwServe=g=>Math.max(10,Math.round(g/10)*10);
+function mwProteinWays(g){
+  if(!(g>0))return '';
+  const eggs=Math.max(1,Math.round(g/6.3));
+  return mwServe(g*100/MW_P100.chicken)+' г курки, '+
+         eggs+' '+mwEggWord(eggs)+' або '+
+         mwServe(g*100/MW_P100.curd)+' г сиру';
+}
+/* "яйце / яйця / яєць" — the number decides the word, and getting it wrong
+   is the kind of thing that makes an app feel machine-written. */
+function mwEggWord(n){
+  const a=n%10, b=n%100;
+  if(a===1&&b!==11)return 'яйце';
+  if(a>=2&&a<=4&&(b<10||b>=20))return 'яйця';
+  return 'яєць';
+}
+function mwCarbWays(g){
+  if(!(g>0))return '';
+  const bananas=Math.max(1,Math.round(g/27));
+  /* Past three, bananas stop being a meal and start being a joke; bread is
+     what somebody would really reach for at that size. */
+  const third=bananas<=3
+    ? bananas+' '+(bananas===1?'банан':'банани')
+    : mwServe(g*100/MW_C100.bread)+' г хліба';
+  return mwServe(g*100/MW_C100.rice)+' г вареного рису, '+
+         mwServe(g*100/MW_C100.oats)+' г вівсянки або '+third;
+}
+/* The card for one meal, with its numbers. `o` carries what the day knows:
+   bodyweight, the carbohydrate goal, how many meals. Anything missing is
+   simply left unsaid — a number nobody gave is not invented. */
+function mwTip(k,o){
+  o=o||{};
+  const base=MW_TIPS[k];
+  if(!base)return null;
+  const p=o.bw>0?Math.round(o.bw*0.4):0;
+  const c=(o.carbs>0&&o.meals>0)?Math.round(o.carbs/o.meals):0;
+  if(k==='protein'&&p)
+    return{t:base.t,d:'≈'+p+' г білка: '+mwProteinWays(p)+'. Решта — як зручно.'};
+  if(k==='carbs'&&(c||p))
+    return{t:base.t,d:(c?'≈'+c+' г вуглеводів: '+mwCarbWays(c)+'. ':'')+
+      (p?'Плюс ≈'+p+' г білка. ':'')+'Буде чим відпрацювати сесію.'};
+  if(k==='casein'&&p)
+    return{t:base.t,d:'≈'+p+' г білка з молочного: '+mwServe(p*100/MW_P100.curd)+
+      ' г сиру або '+mwServe(p*100/9.9)+' г грецького йогурту. '+
+      'Казеїн засвоюється повільно й працює вночі (Res та ін., 2012).'};
+  return base;
+}
 function mwNear(a,b,within){let d=Math.abs(a-b);if(d>720)d=1440-d;return d<=within}
 
 /* The whole day as 24 hours, each with a kind and the reason for it. This is

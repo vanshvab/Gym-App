@@ -52,7 +52,9 @@ function mealSheet(){
           '<div class="grow"><b>'+esc(tr('Тренування'))+'</b></div></div>';
         if(e.kind==='sleep')return'<div class="mse ev"><span class="num">'+t(e.m)+'</span><i class="dot ev">'+icon('sleep',12)+'</i>'+
           '<div class="grow"><b>'+esc(tr('Сон'))+'</b></div></div>';
-        const tip=MW_TIPS[e.k], tg=TAG[e.k];
+        /* The numbers the day already knows, so the card can say how much
+           rather than only what. */
+        const tip=mwTip(e.k,{bw:mealBw(),carbs:mealCarbGoal(),meals:n}), tg=TAG[e.k];
         return'<div class="mse"><span class="num">'+t(e.m)+'</span><i class="dot"></i>'+
           '<div class="grow msecard"><div class="spread"><b>'+esc(tr('Прийом'))+' '+(e.i+1)+'</b><span class="mtag '+tg[1]+'">'+esc(tr(tg[0]))+'</span></div>'+
           '<span class="tiny dim">'+esc(tr(tip.d))+'</span></div></div>';
@@ -78,6 +80,17 @@ function mealDone(){
 }
 /* The app's one switch row, with this sheet's icon. */
 function mealSwitch(ic,label,on,fn){return switchRow(label,on,fn,{icon:ic})}
+/* The two numbers the meal cards need, each read where the rest of the app
+   reads it, and each allowed to be missing: a person who has not weighed
+   themselves gets the card without the grams rather than a guess. */
+function mealBw(){
+  const b=(ST.profile&&ST.profile.bw)||[];
+  return b.length?b[b.length-1].kg:0;
+}
+function mealCarbGoal(){
+  const g=(ST.food&&ST.food.goals)||{};
+  return typeof g.c==='number'&&isFinite(g.c)?g.c:0;
+}
 function mealN(d){
   ST.settings.meals=clamp(mealsPerDay()+d,2,8);save();mealSheet();
 }
