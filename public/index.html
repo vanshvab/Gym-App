@@ -1692,30 +1692,50 @@ textarea{resize:vertical;min-height:76px}
 
 /* ---- food tab: the strip of days ---- */
 .daynow{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-bottom:4px}
-.daystrip{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none;
+.daystrip{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
 .daystrip::-webkit-scrollbar{display:none}
-.dcell{flex:0 0 calc((100% - 24px) / 7);min-width:44px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;
-  padding:8px 0 9px;border-radius:16px;color:var(--fg-3);transition:background .2s,color .2s}
+.dcell{position:relative;flex:0 0 calc((100% - 30px) / 7);min-width:40px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;
+  gap:2px;padding:7px 0 8px;border-radius:12px;background:var(--ctl);color:var(--fg-3);transition:background .2s,color .2s}
 .dcell:active{transform:scale(.94)}
-.dwk{font-size:11px;font-weight:600;text-transform:capitalize;letter-spacing:.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.dnum{position:relative;width:38px;height:38px;display:grid;place-items:center}
-.dnum svg{position:absolute;inset:0;width:100%;height:100%}
-.dnum b{position:relative;font-size:15px;font-weight:600;color:var(--fg-2)}
-.dtrack{fill:none;stroke:var(--ctl);stroke-width:3}
-.dfill{fill:none;stroke:var(--hi);stroke-width:3;stroke-linecap:round}
-.dfill.over{stroke:var(--bad)}
-.dcell.has .dnum b{color:var(--fg)}
-.dcell.now .dwk{color:var(--hi)}
-.dcell.now:not(.on) .dnum b{color:var(--hi)}
-.dcell.on{background:var(--fg);color:var(--bg)}
-.dcell.on .dwk{color:var(--bg);opacity:.7}
-.dcell.on .dnum b{color:var(--bg)}
-.dcell.on .dtrack{stroke:color-mix(in srgb,var(--bg) 18%,transparent)}
-.dcell.on .dfill{stroke:var(--bg)}
-.dcell.on.now .dfill{stroke:var(--hi)}
-.dcell{position:relative}
+.dwk{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.dcell b{font-size:16px;font-weight:600;line-height:1.15;color:var(--fg-2)}
+.dbar{display:block;width:18px;height:3px;border-radius:2px;margin-top:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:2px;background:var(--hi)}
+.dbar i.over{background:var(--bad)}
+.dcell.has b{color:var(--fg)}
+.dcell.now{box-shadow:inset 0 0 0 1.5px var(--hi)}
+.dcell.now .dwk,.dcell.now b{color:var(--hi)}
+.dcell.on{background:var(--fg);color:var(--bg);box-shadow:none}
+.dcell.on .dwk{color:var(--bg);opacity:.6}
+.dcell.on b{color:var(--bg)}
+.dcell.on .dbar{background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.dcell.on .dbar i{background:var(--bg)}
+.dcell.on.now .dbar i{background:var(--hi)}
 .dtoday{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--hi)}
+/* ---- food tab: the day card ---- */
+.dpct{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hi)}
+.dpct.over{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.dhero{display:flex;align-items:center;gap:12px;margin-top:10px}
+.dbig{display:block;font-family:var(--font-display);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.dbig.over{color:var(--bad)}
+.dlab{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-top:4px}
+.dsub{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--fg-3)}
+.dsub i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dringbox{position:relative;flex:0 0 112px;width:112px;display:grid;place-items:center}
+.dringbox b{position:absolute;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.dringbox b.over{color:var(--bad)}
+.dringbox .dring{max-width:112px}
+.mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.mtile{min-width:0;padding:11px 11px 10px;border-radius:14px;background:var(--ctl);display:flex;flex-direction:column;gap:5px}
+.mt-n{font-size:12px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-n i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.mtile b{font-size:17px;font-weight:700;white-space:nowrap}
+.mtile b small{font-size:11px;font-weight:500;color:var(--fg-3)}
+.mtile .mtrack{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.mtile .mfill{display:block;height:100%;border-radius:2px}
+.mt-l{font-size:11px;color:var(--fg-3);white-space:nowrap}
+.mt-l.over{color:var(--bad)}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;

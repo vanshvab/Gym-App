@@ -364,28 +364,32 @@ function dashRing(val,goal){
     arc(SWEEP,'var(--ctl)')+
     arc(SWEEP*pct,over?'var(--bad)':'var(--hi)')+'</svg>';
 }
+/* The day, read in one glance: what is left as the headline — that is what
+   the screen is opened for — with eaten and target under it, the share eaten
+   as a ring beside it, and the three macros as tiles that say what is left of
+   each, not only what has gone in. */
 function dashDay(t,g){
   g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
-  const left=Math.max(0,g.kcal-t.kcal);
+  const has=g.kcal>0, left=g.kcal-t.kcal, over=has&&left<0;
+  const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
-    '<div class="ringwrap">'+
-      '<div class="rside"><b class="num">'+(g.kcal>0?left:'—')+'</b><span>Лишилось</span></div>'+
-      '<div class="rmid">'+dashRing(t.kcal,g.kcal)+
-        '<div class="rin"><b class="num">'+t.kcal+'</b><span>Спожито</span></div></div>'+
-      '<div class="rside"><b class="num">'+(g.kcal>0?g.kcal:'—')+'</b><span>Ціль</span></div>'+
-    '</div>';
-  /* Three macros as named columns, the reference's layout: the name over the
-     bar and the pair of figures under it, so the row can be read across. */
-  h+='<div class="m3">';
+    '<div class="dhero"><div class="grow">'+
+      '<b class="num dbig'+(over?' over':'')+'">'+(has?fnum(Math.abs(left)).toLocaleString(LOC()):'—')+'</b>'+
+      '<span class="dlab">'+esc(tr(over?'ккал понад ціль':'ккал лишилось'))+'</span>'+
+      '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
+        '<span>'+esc(tr('ціль'))+' '+(has?g.kcal.toLocaleString(LOC()):'—')+'</span></div></div>'+
+      '<div class="dringbox">'+dashRing(t.kcal,g.kcal)+'<b class="num'+(over?' over':'')+'">'+(has?pct+'%':'—')+'</b></div></div>';
+  h+='<div class="mtiles">';
   [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]
     .forEach(function(r){
-      const pct=r[2]>0?Math.min(100,t[r[1]]/r[2]*100):0;
-      h+='<div><span class="tiny dim">'+r[0]+'</span>'+
-        '<span class="mtrack" style="margin:5px 0"><span class="mfill" style="width:'+pct+'%;background:'+r[3]+'"></span></span>'+
-        '<span class="tiny num">'+t[r[1]]+' / '+(r[2]>0?r[2]:'—')+' г</span></div>';
+      const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
+      h+='<div class="mtile"><span class="mt-n"><i style="background:'+r[3]+'"></i>'+esc(tr(r[0]))+'</span>'+
+        '<b class="num">'+v+'<small> / '+(goal>0?goal:'—')+' г</small></b>'+
+        '<span class="mtrack"><span class="mfill" style="width:'+p+'%;background:'+r[3]+'"></span></span>'+
+        '<span class="mt-l num'+(goal>0&&rest<0?' over':'')+'">'+(goal>0?(rest>=0?rest+' г '+esc(tr('лишилось')):'+'+(-rest)+' г '+esc(tr('понад'))):'')+'</span></div>';
     });
   h+='</div>';
-  if(!(g.kcal>0))h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
+  if(!has)h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
   return h;
 }
 function dashEnergy(){
@@ -579,9 +583,9 @@ function foodDayWord(d){
   const w=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
   return w.charAt(0).toUpperCase()+w.slice(1);
 }
-/* The last five weeks as a strip of days, the way Apple Fitness and the
-   iOS calendar draw a week: the weekday over the date, the date inside a ring
-   that fills with the day's calories against its target. Today is marked in
+/* The last five weeks as a strip of days: small rounded tiles, the weekday
+   over the date and a hairline under it that fills with the day's calories
+   against its target. Today is marked in
    the accent colour and labelled; the open day is the filled one. It scrolls
    sideways, opens on the week of the open day, and the future is not on it —
    there is nothing to log there yet. */
@@ -593,13 +597,11 @@ function dayStrip(sel){
     const d=addDays(t,-i), dt=new Date(d+'T00:00:00');
     const kc=dayTotals(d).kcal, goal=+dayTargets(d).kcal||0;
     const pct=goal>0?Math.min(1,kc/goal):(kc>0?1:0), over=goal>0&&kc>goal*1.05;
-    const R=17, L=2*Math.PI*R;
     h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
       ' aria-label="'+esc(foodDayWord(d))+(kc>0?', '+kc+' '+tr('ккал'):'')+'" onclick="pickDay(\''+d+'\')">'+
-      '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>'+
-      '<span class="dnum"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="'+R+'" class="dtrack"/>'+
-        (pct>0?'<circle cx="20" cy="20" r="'+R+'" class="dfill'+(over?' over':'')+'" stroke-dasharray="'+(L*pct).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 20 20)"/>':'')+
-      '</svg><b class="num">'+dt.getDate()+'</b></span>'+(d===t?'<i class="dtoday"></i>':'')+'</button>';
+      '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'').slice(0,2))+'</span>'+
+      '<b class="num">'+dt.getDate()+'</b>'+
+      '<span class="dbar"><i class="'+(over?'over':'')+'" style="width:'+Math.round(pct*100)+'%"></i></span></button>';
   }
   return h+'</div>';
 }
