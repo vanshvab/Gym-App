@@ -120,6 +120,7 @@ function render(){
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
   try{afterRenderEx()}catch(e){}
+  try{chatFit()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob?'none':'';

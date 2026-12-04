@@ -765,12 +765,11 @@ main{padding-block:8px 44px;
    Bubbles on the side of whoever wrote them, runs from one person pulled
    tight with a tail only on the last of the run, a time only where a run
    ends, and the composer parked at the bottom of the screen. */
-.thread{display:flex;flex-direction:column;gap:2px;padding:4px 0 12px}
+.thread{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:4px 0 12px}
 .bub{max-width:78%;padding:8px 13px;font-size:15px;line-height:1.35;
   border-radius:19px;white-space:pre-wrap;word-break:break-word;position:relative}
 .bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
-.bub.you{align-self:flex-start;background:var(--bg-2);color:var(--fg);
-  box-shadow:inset 0 0 0 1px var(--line)}
+.bub.you{align-self:flex-start;background:color-mix(in srgb,var(--fg) 15%,var(--bg));color:var(--fg)}
 /* A run reads as one block: the inner corners square off and the gap closes. */
 .bub.me.mid,.bub.me.top{border-bottom-right-radius:6px}
 .bub.me.mid,.bub.me.end{border-top-right-radius:6px}
@@ -782,7 +781,7 @@ main{padding-block:8px 44px;
 .bub.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
 .bub.me.tail::after{right:-6px;background:var(--accent);
   border-bottom-left-radius:16px;clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
-.bub.you.tail::after{left:-6px;background:var(--bg-2);
+.bub.you.tail::after{left:-6px;background:color-mix(in srgb,var(--fg) 15%,var(--bg));
   border-bottom-right-radius:16px;clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
 .bubt{align-self:center;color:var(--dim);font-size:11px;margin:14px 0 4px;font-weight:600}
 .bubw{align-self:flex-end;color:var(--dim);font-size:11px;margin:2px 2px 6px}
@@ -1009,7 +1008,8 @@ button.meava{padding:0;border:0;cursor:pointer}
 .mebanner b{display:block;font-size:var(--fs-md);font-weight:600}
 .mebanner .grow>span{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
 .mebanner i{font-style:normal;color:var(--fg-3);font-size:var(--fs-xl)}
-.metiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.metiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.metile{min-width:0}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .mehgear{flex:0 0 auto;margin-left:auto}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;

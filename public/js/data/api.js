@@ -511,6 +511,22 @@ function viewChat(){
      icon('send',18)+'</button></div>';
   return h;
 }
+/* A short thread used to leave the composer floating in the middle of the
+   screen, right under the last message: sticky only pins once there is
+   enough to scroll. The thread is stretched to fill what is left above the
+   composer and the tab bar, with its messages at the bottom, so the field
+   sits at the bottom of the screen like any messenger's. */
+function chatFit(){
+  const t=$('#thread'), c=document.querySelector('.composer'); if(!t||!c)return;
+  t.style.minHeight='';
+  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
+  const bar=document.getElementById('tabbar'), tab=bar&&bar.offsetHeight||0;
+  const top=t.getBoundingClientRect().top+(window.scrollY||0);
+  const need=Math.floor(vh-tab-c.offsetHeight-top);
+  if(need>0)t.style.minHeight=need+'px';
+}
+if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener)
+  window.visualViewport.addEventListener('resize',function(){chatFit()});
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */
 function chatThread(){
