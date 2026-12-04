@@ -552,7 +552,7 @@ function workoutsRun(text,batch,a){
     (byStart[r[iStart]]=byStart[r[iStart]]||[]).push(r);
   }
   const have={}; ST.sessions.forEach(s=>{ if(s.hevy)have[s.hevy]=1; if(s.ext)have[s.ext]=1 });
-  let added=0, skipped=0; const frag=[];
+  let added=0, skipped=0; const frag=[], odd=[];
 
   Object.keys(byStart).forEach(start=>{
     const key=workoutKey(app,start);
@@ -578,10 +578,19 @@ function workoutsRun(text,batch,a){
       if(lb)w=Math.round(w*LB*100)/100;
       if(!reps&&!w)return;
       const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
-      en.sets.push({w,reps,
+      /* A hand-typed row gets questioned; this one used to be swallowed
+         whole. The same coarse limits are asked here, and what fails them
+         is kept and MARKED rather than dropped: the file is the person's
+         own history and the app does not get to decide a row of it never
+         happened. The mark is the one the logger already uses for a flag
+         nobody has answered, so these sets arrive visibly unresolved. */
+      const sx=exById(en.exId), bad=oddValue(w,reps,sx?sx.eq:'other');
+      const st={w,reps,
         rir:isNaN(rpe)?'':clamp(Math.round(10-rpe),0,5),
         done:true, warm:type.indexOf('warm')>=0,
-        fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)});
+        fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
+      if(bad){st.odd=bad;odd.push({date:iso(d),ex:sx?sx.name:name,w:w,reps:reps,why:bad})}
+      en.sets.push(st);
     });
     const clean=entries.filter(e=>e.sets.length);
     if(!clean.length)return;
@@ -612,7 +621,7 @@ function workoutsRun(text,batch,a){
      and the relink above did not just fold it into the catalogue. */
   const noMuscle=made.filter(e=>!e.pri.length&&!e.nomus&&ST.customEx.some(c=>c.id===e.id));
   return{added:added,skipped:skipped,made:made.length,fixed:fixed,
-         noMuscle:noMuscle.map(e=>({id:e.id,name:e.name})),frag:frag};
+         noMuscle:noMuscle.map(e=>({id:e.id,name:e.name})),frag:frag,odd:odd};
 }
 /* The result of a workout import, as the sheet shows it. */
 function workoutsResultHtml(res){

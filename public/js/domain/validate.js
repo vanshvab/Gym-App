@@ -29,6 +29,36 @@ const ODD_LOAD={barbell:500,dumbbell:120,machine:700,cable:300,plate:200,bodywei
 const ODD_JUMP=1.2;          // a set 20 % stronger than the best ever logged
 const ODD_JUMP_KG=5;         // …and by at least this much, so 5 -> 6 kg dumbbells stay quiet
 
+/* The coarse limits above, asked without any context.
+
+   judgeSet() needs a lifter: their history, the set beside this one, the
+   plan for it. A file has none of that — and because of it, a row typed by
+   hand was questioned while the same row arriving as a CSV was swallowed
+   whole. 99999 kg and 100000 reps both landed in the log with nothing said,
+   became a permanent personal best, and were then read back by the engine
+   as "performance" that moves real sets around.
+
+   So the part of judgeSet that needs nobody is separated out. It answers
+   only what holds for every human being:
+
+     impossible  a negative load, a negative or absent rep count, or a
+                 number that is not a number. Not strange — impossible.
+     reps        past what anybody does in one set (50 under load, 150
+                 without).
+     load        past what the strongest people move with that equipment.
+
+   It never judges the lifter, so it cannot be wrong about them. Anything
+   subtler stays with judgeSet, where the context lives. */
+function oddValue(w,reps,eq){
+  const W=+w, R=+reps;
+  if(!isFinite(W)||!isFinite(R)||W<0||R<0)return 'impossible';
+  if(R>(W>0?ODD_REPS:ODD_REPS_BW))return 'reps';
+  if(W>(ODD_LOAD[eq]||ODD_LOAD.other))return 'load';
+  return '';
+}
+const ODD_WORD={impossible:'неможливе число',reps:'стільки повторів в одному сеті не роблять',
+  load:'більше, ніж піднімають навіть на рекордах'};
+
 const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
 const gcdInt=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
 const kgStr=n=>String(Math.round(n*100)/100);
