@@ -1731,6 +1731,87 @@ textarea{resize:vertical;min-height:76px}
 #scanvideo{width:100%;border-radius:var(--r);background:#000;aspect-ratio:4/3;object-fit:cover}
 
 
+
+/* ---- the day as a timeline ----
+   Time as plain text in its own column, a hairline rail, the content to the
+   right — the Calendar day view. The meal-window colour paints the rail, so
+   consecutive hours of one kind read as one band; asleep hours are dimmed. */
+.tl{margin-top:10px}
+.tlr{display:grid;grid-template-columns:48px 14px minmax(0,1fr);min-height:36px}
+.tlt{display:flex;flex-direction:column;align-items:flex-end;padding-top:9px;font-size:12px;color:var(--fg-3);line-height:1.2}
+.tlt b{font-size:11px;font-weight:600;color:var(--fg-2);margin-top:3px;text-align:right}
+.tlt b small{display:block;font-size:9px;font-weight:500;color:var(--fg-3)}
+.tlr.has .tlt span{color:var(--fg);font-weight:600}
+.tlrail{position:relative}
+.tlrail::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
+.tlrail i{position:absolute;left:3px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--ctl);box-shadow:0 0 0 3px var(--bg)}
+.tlr.has .tlrail i{background:var(--fg)}
+.tlr.k-best .tlrail::before{background:var(--ok);width:4px;left:5px}
+.tlr.k-good .tlrail::before{background:color-mix(in srgb,var(--ok) 45%,transparent);width:4px;left:5px}
+.tlr.k-avoid .tlrail::before{background:var(--warn);width:4px;left:5px}
+.tlr.k-off{opacity:.45}
+.tlr.now .tlt span{color:var(--hi);font-weight:700}
+.tlr.now .tlrail i{background:var(--hi);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--hi) 25%,transparent)}
+.tlb{min-width:0;padding:3px 0 3px 6px}
+.tlempty{width:100%;height:30px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:10px;color:transparent;
+  background:linear-gradient(var(--line),var(--line)) left 50%/100% 1px no-repeat}
+.tlempty svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--bg);color:var(--fg-3);box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--line)}
+.tlempty:active svg{background:var(--ctl);color:var(--fg)}
+.tlr.now .tlempty{background:linear-gradient(var(--hi),var(--hi)) left 50%/100% 1.5px no-repeat}
+.tlr.now .tlempty svg{color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi)}
+.tlfold{width:100%;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-radius:10px;
+  background:var(--ctl);color:var(--fg-3);font-size:12px}
+.tlfold:active{background:var(--ctl-press)}
+.tlr.gap .tlt span{visibility:hidden}
+.tlcard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:4px 12px 6px;margin:2px 0 4px}
+.tlitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tlitem .nm{display:block;font-weight:600;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlitem .tiny{display:block;margin-top:2px}
+.tlmore{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-2)}
+
+/* ---- when to eat ---- */
+.mscard{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:2px 14px}
+.mscard .setrow2,.msrow{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--line)}
+.mscard>:last-child{border-bottom:0}
+.msrow>svg{color:var(--fg-3);flex:0 0 auto}
+.msrow input[type=time]{width:auto;min-width:92px;border:0!important;background:var(--ctl)!important;border-radius:10px;padding:7px 10px!important;
+  font-size:15px;font-weight:600;text-align:center;color:var(--fg)}
+.msrow input.unset{color:var(--fg-3)}
+.stepper{display:flex;align-items:center;gap:4px;background:var(--ctl);border-radius:10px;padding:2px}
+.stepper button{width:32px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--fg)}
+.stepper button:disabled{opacity:.3}
+.stepper button:active{background:var(--ctl-press)}
+.stepper b{min-width:22px;text-align:center;font-size:15px}
+.mstl{position:relative;margin-top:6px}
+.mstl::before{content:"";position:absolute;left:61px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.mse{position:relative;display:grid;grid-template-columns:48px 28px minmax(0,1fr);align-items:start;padding:5px 0}
+.mse>.num{font-size:13px;font-weight:600;padding-top:12px;text-align:right}
+.mse .dot{justify-self:center;margin-top:15px;width:10px;height:10px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 4px var(--bg);position:relative;z-index:1}
+.mse .dot.ev{width:22px;height:22px;margin-top:9px;display:grid;place-items:center;background:var(--ctl);color:var(--fg-2)}
+.mse.ev b{display:block;padding-top:11px;font-size:var(--fs-sm);color:var(--fg-2);font-weight:600}
+.mse.ev>.num{color:var(--fg-3)}
+.msecard{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.msecard b{font-size:var(--fs-sm)}
+.msecard .tiny{display:block;margin-top:4px;line-height:1.4}
+.mtag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ctl)}
+.mtag.p{color:var(--signal)}.mtag.c{color:var(--cool)}.mtag.f{color:var(--warn)}
+.msadv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
+.msadv>svg{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
+.msadv b{display:block;font-size:var(--fs-sm)}
+.msadv .tiny{display:block;margin-top:4px;color:var(--fg-2);line-height:1.45}
+.msadv.warn{background:color-mix(in srgb,var(--warn) 10%,var(--tile));border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.msadv.warn>svg,.msadv.warn b{color:var(--warn)}
+
+.mssw{width:100%;text-align:left;color:var(--fg)}
+.sw{position:relative;flex:0 0 auto;width:51px;height:31px;border-radius:999px;background:var(--ctl-press,#3a3a3c);transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,.7,.4,1)}
+.mssw[aria-checked="true"] .sw{background:var(--ok)}
+.mssw[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.mwhint{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px;padding:14px;border-radius:16px;
+  background:color-mix(in srgb,var(--hi) 10%,var(--tile));border:1px solid color-mix(in srgb,var(--hi) 28%,transparent)}
+.mwhint>svg{flex:0 0 auto;color:var(--hi);margin-top:1px}
+.mwhint b{display:block;font-size:var(--fs-sm)}
+.mwhint .tiny{display:block;margin-top:4px;color:var(--fg-2);line-height:1.45}
 /* ---- food tab: the strip of days ---- */
 .daynow{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-bottom:4px}
 .daystrip{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none;

@@ -258,24 +258,38 @@ function mealLegend(win){
     dot('avoid','Перед сном')+
     '<button class="wkey lnk" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button></div>';
 }
-function hourRow(label,items,hour,win){
-  /* The band down the left of the hour. It carries its reason as a title and
-     as the label a screen reader gets, because a colour on its own teaches
-     nothing — and this particular colour is making a claim about training
-     that deserves to be readable. */
-  const k=win?win.kind:'';
-  let h='<div class="hrow'+(items.length?' has':'')+(k?' w-'+k:'')+'"'+
+/* One hour on the day's timeline. The time is plain text in a column of its
+   own; the meal-window colour is a stretch of the rail beside it, so a run
+   of "around training" hours reads as one band instead of a stack of bars;
+   an empty hour is a hairline that logs food at that hour when tapped; an
+   hour with food is a card with its own kcal total. */
+function hourRow(label,items,hour,win,now){
+  const k=win?win.kind:'', kc=items.reduce(function(s,i){return s+i.per.kcal*i.g/100},0);
+  let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now?' now':'')+'"'+
     (win&&win.why?' title="'+esc(tr(win.why))+'"':'')+'>'+
-    '<div class="hlab"><span class="hh">'+esc(label)+'</span>'+
-    (hour==null?'':'<button class="hadd" type="button" aria-label="'+esc(tr('Додати їжу'))+
-      '" onclick="addAt('+hour+')">'+icon('plus',16)+'</button>')+'</div>'+
-    '<div class="hitems">';
+    '<div class="tlt"><span class="num">'+esc(label)+'</span>'+(items.length?'<b class="num">'+fnum(kc)+'<small> '+esc(tr('ккал'))+'</small></b>':'')+'</div>'+
+    '<div class="tlrail"><i></i></div><div class="tlb">';
+  if(!items.length){
+    h+=hour==null?'':'<button class="tlempty" type="button" aria-label="'+esc(tr('Додати їжу'))+' · '+esc(label)+'" onclick="addAt('+hour+')">'+icon('plus',14)+'</button>';
+    return h+'</div></div>';
+  }
+  h+='<div class="tlcard">';
   items.forEach(function(i){
-    h+='<div class="lrow">'+foodIcon(i.name,28)+'<div class="grow"><span class="nm sm">'+usr(i.name)+'</span>'+
-      '<div class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</div></div>'+
+    h+='<div class="tlitem">'+foodIcon(i.name,32)+'<div class="grow"><span class="nm">'+usr(i.name)+'</span>'+
+      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</span></div>'+
       delBtn('Видалити запис?','Продукт зникне з цього дня.',function(){rmFood(safeId(i.id))})+'</div>';
   });
-  return h+'</div></div>';
+  if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(tr('Додати'))+'</button>';
+  return h+'</div></div></div>';
+}
+/* A run of empty hours folded into one line ("01:00 – 06:00"), so the night
+   and the long afternoon do not take a screen each. Tapped, it opens. */
+let FOPEN={};
+function hourGap(a,b,win){
+  const k=win?win.kind:'';
+  return'<div class="tlr gap'+(k?' k-'+k:'')+'"><div class="tlt"><span class="num">'+esc(hourLabel(a))+'</span></div>'+
+    '<div class="tlrail"><i></i></div><div class="tlb"><button class="tlfold" type="button" onclick="FOPEN['+a+']=1;render()">'+
+    '<span class="num">'+esc(hourLabel(a))+' – '+esc(hourLabel(b+1>23?0:b+1))+'</span>'+icon('down',14)+'</button></div></div>';
 }
 /* The hour in the reader's own format. Asking the browser for the hour alone
    gives "7 AM" where the locale uses one and a bare "7" where it does not,
@@ -295,10 +309,28 @@ function dayItems(d){
      making a claim that has to be earned. */
   const win=(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
   if(win)h+=mealLegend(win);
-  h+='<div class="hours">';
-  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null,null);
-  for(let i=0;i<24;i++){
-    h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null);
+  /* Offered where it matters, once: until the person has told the app their
+     hours (or said not now), the diary asks for them right above itself
+     instead of leaving the setting to be found in a menu. */
+  else if(typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
+    h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(tr('Підлаштуй щоденник під свій день'))+'</b>'+
+      '<span class="tiny">'+esc(tr('Вкажи, коли снідаєш, тренуєшся і лягаєш — підсвічу години навколо тренування й підкажу, коли проміжок без білка задовгий.'))+'</span>'+
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button>'+
+      '<button class="btn sm ghost" onclick="mwState().later=true;save();render()">'+esc(tr('Не зараз'))+'</button></div></div></div>';
+  h+='<div class="tl">';
+  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null,null,false);
+  /* Empty hours fold into runs of three or more — never across a change of
+     window colour, never over the current hour, and not once opened. */
+  const nowH=d===today()?new Date().getHours():-1;
+  const kind=function(i){return win&&win[i]?win[i].kind:''};
+  for(let i=0;i<24;){
+    if(!(f.by[i]||[]).length&&i!==nowH&&!FOPEN[i]){
+      let j=i;
+      while(j+1<24&&!(f.by[j+1]||[]).length&&j+1!==nowH&&kind(j+1)===kind(i))j++;
+      if(j-i>=2){h+=hourGap(i,j,win?win[i]:null);i=j+1;continue}
+    }
+    h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null,i===nowH);
+    i++;
   }
   h+='</div>';
   /* A gap of five waking hours without protein is the one thing on this
