@@ -236,7 +236,7 @@ function exRowHTML(e,act,extra){
   /* The figure goes first, so a list scanned down the left edge is read by
      what each movement trains before it is read by its name. */
   return'<div class="lrow"><button class="grow exrow" style="text-align:left" onclick="'+act+'">'+
-    musIcon(e,30)+'<span class="exrowt">'+
+    exPic(e,36)+'<span class="exrowt">'+
     '<span class="nm sm">'+esc(exShown(e))+'</span>'+(e.custom?' <span class="tiny dim">· своя</span>':'')+
     '<div class="tiny dim">'+esc(musLine(e))+' · '+esc(eqLabel(e.eq))+'</div></span></button>'+(extra||'')+'</div>';
 }

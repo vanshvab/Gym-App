@@ -97,3 +97,13 @@ function musIcon(e,size){
   return '<svg class="micon" viewBox="0 0 24 24" width="'+s+'" height="'+s+'" '+
     'role="img" aria-label="'+esc(label)+'">'+body+lit+'</svg>';
 }
+
+/* The picture shown beside a movement in lists and in the logger: what it is
+   done with, in colour. The grey figure above it did not read on the dark
+   background and said only which muscle, which the name already says. The
+   muscle is kept for a screen reader. */
+function exPic(e,size){
+  const s=size||30, k=(e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other';
+  const label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
+  return '<svg class="expic" viewBox="0 0 32 32" width="'+s+'" height="'+s+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg>';
+}

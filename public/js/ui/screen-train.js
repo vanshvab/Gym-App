@@ -323,7 +323,7 @@ function viewLog(){
     h+='<section class="exblock '+(en.ss?'ss':'')+'">';
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
-    h+='<div class="exhead">'+musIcon(exById(en.exId),26)+
+    h+='<div class="exhead">'+exPic(exById(en.exId),34)+
        '<button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
        '<button class="iconbtn" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',20)+'</button></div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
