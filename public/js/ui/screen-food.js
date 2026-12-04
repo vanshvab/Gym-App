@@ -247,6 +247,32 @@ function addAt(h){FHOUR=(h==null?null:+h);addFoodSheet()}
    when the sheet was opened from the page's own button. */
 function pickTime(){return FHOUR==null?null:FHOUR*60}
 
+/* Everything the diary gains goes through here, so the one thing worth
+   saying about a day's first food is said wherever that food came from —
+   the search, a recent, a quick entry. It returns the tip, if there is one,
+   for the caller to show once it has closed its own sheet and redrawn.
+
+   The count is taken BEFORE the food is written, because "the first thing
+   today" stops being true a line later. Only today is judged: filling in
+   yesterday evening is bookkeeping, and a lecture about it is worth
+   nothing to anybody. */
+function logFood(o){
+  const d=o.date||today(), was=dayFood(d).length;
+  addFood(o);
+  if(typeof junkFirst!=='function'||d!==today())return null;
+  return junkFirst(o,{before:was,protein:mealGoal('p'),meals:mealsPerDay()});
+}
+/* Said once, with a way out of it: the food is already logged either way —
+   the diary records what happened, it does not argue with it — so the
+   buttons are "fair enough" and "then let me eat properly". */
+function junkSheet(tip){
+  if(!tip)return;
+  sheet('<h3>'+esc(tr(tip.t))+'</h3>'+
+    '<p class="tiny" style="margin:-6px 0 16px;line-height:1.5">'+esc(tr(tip.d))+'</p>'+
+    '<button class="btn block primary" onclick="closeSheet();addFoodSheet()">Додати нормальний прийом</button>'+
+    '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">Ясно</button>');
+}
+
 /* What the colours mean, said once above the day rather than guessed at.
    Three of them, and the fourth state — asleep — is simply dimmed. */
 function mealLegend(win){
@@ -597,10 +623,10 @@ function quickAddSheet(){
 function saveQuickAdd(){
   const k=+$('#qa_k').value||0;
   if(!k){toast('Вкажи калорії');return}
-  addFood({date:FDAY||today(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
+  const tip=logFood({date:FDAY||today(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
     per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
     meal:$('#qa_m').value});
-  closeSheet();render();
+  closeSheet();render();junkSheet(tip);
 }
 
 /* ============================================================
@@ -758,10 +784,11 @@ function pickFood(i){const x=FPICK[i];if(x)openPortion(x)}
 function quickFood(i){
   const x=FPICK[i]; if(!x)return;
   const g=lastPortion(x);
-  addFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
+  const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
     date:FDAY||today(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
   render();
-  toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
+  /* One signal at a time: the warning IS the confirmation that it was logged. */
+  if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
 }
 /* Typing searches what is already on the phone at once — saved, recent and
    own foods, and the base list — by brand and name in any order. The shop
@@ -983,9 +1010,9 @@ function toCustom(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof b
 function savePortion(){
   const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
-  addFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
+  const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
     date:FDAY||today(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
-  closeSheet();render();
+  closeSheet();render();junkSheet(tip);
 }
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
