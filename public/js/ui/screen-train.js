@@ -343,7 +343,10 @@ function viewLog(){
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
     h+='<div class="exhead" data-ei="'+ei+'">'+exPic(exById(en.exId),34)+
        '<button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
+       /* The machine is taken: one tap to the swap screen, not two. */
+       '<button class="iconbtn plain" onclick="go(\'swap\',{ei:'+ei+'})" aria-label="'+esc(tr('Замінити вправу'))+'">'+icon('repeat',20)+'</button>'+
        '<button class="iconbtn plain" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',22)+'</button></div>';
+    if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
     h+='<div class="exchips">'+(exTrack(exById(en.exId))==='dist'?'':'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>')+
@@ -633,7 +636,7 @@ function exMenu(ei){
   sheet('<div class="emhead">'+exPic(exById(en.exId),44)+'<h3>'+esc(exTitle(en.exId))+'</h3></div>'+
     '<div class="menu emenu">'+
       (ST.draft.entries.length>1?row('drag','Змінити порядок','reorderSheet()'):'')+
-      row('repeat','Замінити вправу','closeSheet();pickExercise(function(id){swapEntry('+ei+',id)})')+
+      row('repeat','Замінити вправу','closeSheet();go(\'swap\',{ei:'+ei+'})')+
       row('label',en.ss?'Налаштувати суперсет':'Додати в суперсет','ssSheet('+ei+')',en.ss?'Суперсет '+ssLetter(en.ss):'')+
       row('info','Техніка виконання',"closeSheet();exTechOpen('"+en.exId+"')")+
     '</div>'+
@@ -670,13 +673,8 @@ function reorderEntries(_,from,to){
 /* A different movement has a different history: the load, the target and the
    reason shown under it are worked out again rather than carried over. */
 function swapEntry(ei,id){
-  const d=ST.draft,en=d.entries[ei],m=ST.mesos.find(x=>x.id===d.mesoId);
-  const lo=en.tgt&&en.tgt.lo,hi=en.tgt&&en.tgt.hi;
-  const sg=suggestLoad(id,m,d.week,{dayIdx:d.dayIdx,lo,hi,rec:en.rec});
-  en.exId=id;en.hint=sg?sg.why:null;
-  en.tgt={w:sg?sg.w:null,reps:sg?sg.reps:null,rir:(m&&!en.rec&&!isDeload(m,d.week))?targetRIR(m,d.week,id):null,lo:lo||null,hi:hi||null};
-  en.sets.forEach(s=>{if(!s.done)s.w=sg?sg.w:''});
-  save();closeSheet();render();
+  if(draftSwap(ST.draft,ei,id)>=0)save();
+  closeSheet();render();
 }
 function moveEntry(ei,d){
   const a=ST.draft.entries,j=ei+d; if(j<0||j>=a.length)return;

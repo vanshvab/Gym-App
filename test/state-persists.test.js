@@ -74,6 +74,13 @@ const CONTROLS=[
    do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
    read:"JSON.stringify(suppCustom())"},
 
+  {name:'a movement swapped mid-workout, and what it replaced',
+   /* The swap screen's own path: open it, take the first candidate. */
+   do:"beginDay(ST.mesos.find(m=>m.active),0,4);NAV.push({screen:'swap',params:{ei:0}});render();swapTake(SWAP_UI.rule[0].id)",
+   read:"({ex:ST.draft.entries[0].exId,was:ST.draft.entries[0].was,n:ST.draft.entries[0].sets.length})",
+   also:x=>{is(x.was,'s_bench_press','the mark of what was replaced did not stick');
+            ok(x.ex!=='s_bench_press','the swap itself did not stick')}},
+
   {name:'the reminders and what is counted',
    do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
    read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},

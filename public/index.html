@@ -1673,6 +1673,18 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .anwhy{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--ctl);
   font-size:14px;line-height:1.5;white-space:pre-wrap}
 .anwhy p{margin:0}
+/* swap: the movement being replaced, then rows of one fixed height so an
+   answer that arrives late changes words, never positions */
+.swfrom{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+.swfrom b{display:block}
+.swfrom small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+.swlist{padding:0}
+.swrow{display:flex;align-items:center;gap:12px;width:100%;height:68px;padding:0 14px;text-align:left}
+.swrow+.swrow{border-top:1px solid var(--line)}
+.swrow .grow{min-width:0}
+.swrow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swrow small{display:block;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exwas{margin:-2px 0 4px 46px}
 .anwhy ul{margin:8px 0 0;padding-left:20px;white-space:normal}
 .anwhy li+li{margin-top:4px}
 .anwhy small{display:block;margin-top:10px;font-size:var(--fs-sm);color:var(--fg-3);white-space:normal}
@@ -2384,6 +2396,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/domain/rebuild.js"></script>
 <script src="js/domain/coach.js"></script>
 <script src="js/domain/explain.js"></script>
+<script src="js/domain/swap.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
@@ -2400,6 +2413,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/data/import.js"></script>
 <script src="js/data/garmin.js"></script>
 <script src="js/data/import-ai.js"></script>
+<script src="js/data/ai-coach.js"></script>
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
 <script src="js/data/program-import.js"></script>
@@ -2436,6 +2450,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/screen-progress.js"></script>
+<script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>

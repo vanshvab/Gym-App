@@ -12,7 +12,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
- 'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js',
+ 'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js',
  'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 /* Every boot gets its own recorders. The async tests here are started

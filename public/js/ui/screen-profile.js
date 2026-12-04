@@ -780,7 +780,8 @@ function histOpen(id){
   s.entries.forEach(e=>{
     const done=(e.sets||[]).filter(x=>x.done!==false&&(x.reps||x.w));
     if(!done.length)return;
-    h+='<div class="hexd">'+exLink(e.exId,'hexn')+'<div class="hsl">';
+    h+='<div class="hexd">'+exLink(e.exId,'hexn')+
+      (e.was&&exById(e.was)?'<div class="tiny dim">'+esc(tr('замість'))+' '+esc(exTitle(e.was))+'</div>':'')+'<div class="hsl">';
     done.forEach(x=>{
       const si=e.sets.indexOf(x), mk=setMark(x,e,si), kind=x.warm?'w':(x.fail||x.rir===0||x.rir==='0')?'f':x.drop?'d':'';
       const rir=x.warm||kind==='f'||x.rir===''||x.rir==null?'':'RIR '+x.rir;
