@@ -394,7 +394,10 @@ async function aiAsk(env, me, kind, prompt, opt) {
       const r = await aiCall(env, name, body, opt.maxTokens || L.maxTokens);
       r.usd = aiCost(r.model, r.tin, r.tout);
       await aiLog(env, me, kind, r);
-      if (opt.hash && r.text) await env.DB.prepare(
+      /* opt.valid: the caller's own check of the reply. An answer it would
+         refuse is not cached — or the cache would serve the refusal for a
+         month, and the person would never get a real explanation. */
+      if (opt.hash && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
         'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
@@ -417,6 +420,16 @@ function aiGivenNumbers(brief) {
   (String(brief.line || '').match(/\d+(?:[.,]\d+)?/g) || []).forEach(x => add(x.replace(',', '.')));
   (String(brief.title || '').match(/\d+(?:[.,]\d+)?/g) || []).forEach(x => add(x.replace(',', '.')));
   return out;
+}
+/* Why an explanation cannot be shown, or '' when it can: a figure nobody
+   counted, more than the ~80 words asked for (100 is the hard stop), or
+   markup and links, which a plain explanation never needs. */
+function aiExplainFault(text, given) {
+  const t = String(text || '').trim();
+  if (!t) return 'empty';
+  if (t.split(/\s+/).length > 100) return 'long';
+  if (/[<>]|https?:|www\./i.test(t)) return 'markup';
+  return aiInventedNumber(t, given) ? 'invented' : '';
 }
 /* The first number in the text that was never given, or '' when it is clean. */
 function aiInventedNumber(text, given) {
@@ -1089,11 +1102,12 @@ async function api(req, env, url, ctx) {
       + JSON.stringify(safe);
 
     const hash = await aiHash(lang + '|' + JSON.stringify(safe));
-    const r = await aiAsk(env, me, 'explain', ask, { hash, maxTokens: 300 });
+    const r = await aiAsk(env, me, 'explain', ask,
+      { hash, maxTokens: 300, valid: txt => !aiExplainFault(txt, given) });
     if (r.off) return json({ off: true, reason: r.reason, limit: r.limit || null });
 
-    const bad1 = aiInventedNumber(r.text, given);
-    if (bad1) return json({ off: true, reason: 'invented', number: bad1 });
+    const fault = aiExplainFault(r.text, given);
+    if (fault) return json({ off: true, reason: fault });
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
   }
 

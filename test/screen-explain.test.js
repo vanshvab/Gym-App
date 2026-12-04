@@ -25,9 +25,13 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     const read=function(){const b=document.querySelector('#anwhy');return b?b.innerText.trim():null};
     const res={};
 
-    /* Signed out: the allowance is metered per person, so there is nothing
-       to offer and nothing is offered. */
-    coachSheet(0); res.signedOut=!!document.querySelector('#anwhy');
+    /* Signed out: the model cannot be metered, so the rule's own template
+       answers, without a request. */
+    let asked=0; const real0=window.api; window.api=async function(){asked++;return{}};
+    coachSheet(0); const b0=document.querySelector('#anwhy button');
+    if(b0){b0.click(); await wait()}
+    res.signedOut=read(); res.signedOutAsked=asked; res.signedOutItems=document.querySelectorAll('#anwhy li').length;
+    window.api=real0;
 
     CL().token='t'; CL().user={handle:'x'}; save();
     closeSheet(); coachSheet(0);
@@ -66,8 +70,10 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     return res;
   });
 
-  t('signed out there is nothing to press',function(){
-    is(out.signedOut,false,'the button is offered to somebody whose call can only come back 401');
+  t('signed out the button gives the rule\'s template, without a request',function(){
+    ok(out.signedOut&&/Загальна порада/.test(out.signedOut),'signed out, the button led nowhere: '+out.signedOut);
+    ok(out.signedOutItems>=1,'the template has no actions');
+    is(out.signedOutAsked,0,'a signed-out tap still called the Worker, which can only answer 401');
   });
   t('signed in the button is there and says what it does',function(){
     is(out.label,'Чому так і що робити?');
@@ -77,15 +83,15 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     ok(out.brief.nums>0,'no figures went with the verdict, so there is nothing to explain');
     is(out.brief.carriesProse,false,'the rule\'s own paragraph travelled with the brief');
   });
-  t('with no model the screen says so and keeps the rules\' explanation',function(){
-    ok(/без підказки/.test(out.off),'an unavailable model left the screen empty: '+out.off);
+  t('with no model the rule\'s template answers instead',function(){
+    ok(/Загальна порада/.test(out.off),'an unavailable model left the screen empty: '+out.off);
   });
   t('a spent allowance says which it is',function(){
     ok(/Ліміт/.test(out.limit),'a spent allowance reads like a failure: '+out.limit);
   });
   t('an invented number is thrown away',function(){
     ok(!/40/.test(out.invented),'"40%" reached the screen — a number nobody counted');
-    ok(/без підказки/.test(out.invented),'it was dropped without saying anything: '+out.invented);
+    ok(/Загальна порада/.test(out.invented),'it was dropped without an answer in its place: '+out.invented);
   });
   t('a failed request does not leave it thinking',function(){
     ok(out.threw&&!/Думаю/.test(out.threw),'the spinner is still there after the request failed: '+out.threw);

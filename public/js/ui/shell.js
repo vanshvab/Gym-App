@@ -560,15 +560,11 @@ function coachSheet(i){
   }
   if(x.names&&x.names.length)h+='<div class="annames">'+x.names.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>';
   if(x.p)h+='<p class="anp">'+esc(tr(x.p))+'</p>';
-  /* The rules have explained themselves above. This asks for the same thing
-     said for THIS lifter's numbers — and the numbers are the only thing that
-     travels. Shown only where there is a verdict code to send and something
-     to say; the answer replaces nothing, it is added under the rule's own
-     words. */
-  /* Only when signed in: the allowance is metered per person, so a signed-out
-     tap could only ever come back 401. The rules' explanation is above either
-     way, so nothing is lost by not offering it. */
-  if(typeof explainBrief==='function'&&explainBrief(x)&&typeof signedIn==='function'&&signedIn())
+  /* "Why, and what do I do?" under every verdict that asks for action.
+     Signed in, the model says it for this lifter's numbers; otherwise — and
+     whenever the model cannot — the rule's own short template answers
+     (domain/explain.js), so the button never leads nowhere. */
+  if(typeof explainable==='function'&&explainable(x))
     h+='<div id="anwhy">'+
        '<button class="btn block sm ghost" onclick="coachWhy('+i+')">'+
        esc(tr('Чому так і що робити?'))+'</button></div>';
@@ -582,26 +578,33 @@ function coachSheet(i){
 let COACHWHY={};
 function coachWhy(i){
   const x=COACHLIST[i]; if(!x)return;
-  const brief=explainBrief(x); if(!brief)return;
   const box=$('#anwhy'); if(!box)return;
+  const brief=explainBrief(x);
+  /* Signed out the allowance cannot be metered, so the call could only come
+     back 401: the template answers straight away. */
+  if(!brief||typeof signedIn!=='function'||!signedIn()){box.innerHTML=coachWhyRule(x,'');return}
   const key=JSON.stringify(brief);
   if(COACHWHY[key]){box.innerHTML=coachWhyHtml(COACHWHY[key]);return}
   box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Думаю…'))+'</p>';
   api('ai/explain',{method:'POST',body:{brief:brief,lang:LANGUAGE()}}).then(function(r){
     const b=$('#anwhy'); if(!b)return;
-    if(!r||r.off||!r.text){b.innerHTML=coachWhyOff(r&&r.reason);return}
-    if(explainInvented(r.text,brief)){b.innerHTML=coachWhyOff('invented');return}
+    if(!r||r.off||!r.text){b.innerHTML=coachWhyRule(x,r&&r.reason);return}
+    if(explainInvented(r.text,brief)){b.innerHTML=coachWhyRule(x,'invented');return}
     COACHWHY[key]=r.text;
     b.innerHTML=coachWhyHtml(r.text);
-  }).catch(function(){const b=$('#anwhy');if(b)b.innerHTML=coachWhyOff('down')});
+  }).catch(function(){const b=$('#anwhy');if(b)b.innerHTML=coachWhyRule(x,'down')});
 }
+/* The model's words, set apart, with a line that says whose they are. */
 function coachWhyHtml(text){
-  return'<p class="anwhy">'+esc(text)+'</p>';
+  return'<div class="anwhy"><p>'+esc(text)+'</p>'+
+    '<small>'+esc(tr('Пояснення від AI. Висновок і всі числа — від застосунку.'))+'</small></div>';
 }
-/* When there is no answer, say so once and quietly. The explanation the
-   rules wrote is already above, so nothing is missing from the screen. */
-function coachWhyOff(reason){
-  return'<p class="tiny dim" style="margin:10px 0 0">'+
-    esc(tr(reason==='limit'?'Ліміт на сьогодні вичерпано. Пояснення правил — вище.'
-      :'Зараз без підказки. Пояснення правил — вище.'))+'</p>';
+/* The rule's template: a why and one to three actions, and a line saying it
+   is the general advice, so nobody takes it for advice about them. */
+function coachWhyRule(note,reason){
+  const r=explainTemplate(note); if(!r)return'';
+  const T=s=>esc(tr(s)), mark=h=>abbrHas(h)?abbrMark(h):h;
+  return'<div class="anwhy"><p>'+mark(T(r.why))+'</p><ul>'+r.do.map(d=>'<li>'+T(d)+'</li>').join('')+'</ul>'+
+    '<small>'+T(reason==='limit'?'Ліміт AI на сьогодні вичерпано, тому тут загальна порада для такого пункту.'
+      :'Загальна порада для такого пункту.')+'</small></div>';
 }

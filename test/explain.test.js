@@ -14,7 +14,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','explain.js'),'utf8');
 const A=new Function('return (function(){'+src+
-  ';return{explainBrief,explainGiven,explainInvented,explainFallback,EXPLAIN_FREE}})()')();
+  ';return{explainBrief,explainGiven,explainInvented,explainFallback,EXPLAIN_FREE,EXPLAIN_RULES,explainable,explainTemplate}})()')();
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -86,6 +86,36 @@ t('every verdict the analysis produces carries a code',function(){
   const bare=says.filter(function(s){return s.indexOf('code:')<0});
   ok(!bare.length,bare.length+' verdict(s) with no code: '+bare.map(function(s){
     return (/t:'([^']{0,40})/.exec(s)||[])[1]||s.slice(0,40)}).join(' | '));
+});
+
+/* ---------- without AI: the rule's own template ---------- */
+t('every verdict that asks for action has a template of its own',function(){
+  const coach=fs.readFileSync(path.join(__dirname,'..','public','js','domain','coach.js'),'utf8');
+  const codes=[...coach.matchAll(/say\(\{k:([^,]+),code:'([a-z]+)'/g)]
+    .filter(m=>/'bad'|'warn'/.test(m[1])).map(m=>m[2]);
+  ok(codes.length>=15,'found only '+codes.length+' verdicts — the pattern no longer matches coach.js');
+  codes.forEach(c=>ok(A.EXPLAIN_RULES[c],'no template for '+c));
+});
+t('a template is a why and one to three actions, short enough to read',function(){
+  Object.entries(A.EXPLAIN_RULES).forEach(function([k,r]){
+    ok(typeof r.why==='string'&&r.why.length>20,k+': no why');
+    ok(r.do.length>=1&&r.do.length<=3,k+': '+r.do.length+' actions');
+    const n=(r.why+' '+r.do.join(' ')).split(/\s+/).length;
+    ok(n<=80,k+' is '+n+' words');
+  });
+});
+t('the button is for verdicts that ask for action, and only those',function(){
+  ok(A.explainable(UNDER_MEV),'under MEV');
+  ok(!A.explainable(Object.assign({},UNDER_MEV,{k:'ok'})),'an ok note');
+  ok(!A.explainable(Object.assign({},UNDER_MEV,{k:'cool'})),'a cool note');
+  ok(!A.explainable(Object.assign({},UNDER_MEV,{code:undefined})),'no code');
+  ok(!A.explainable(Object.assign({},UNDER_MEV,{code:'nope'})),'a code with no template');
+  is(A.explainTemplate(UNDER_MEV).why,A.EXPLAIN_RULES.undermev.why);
+});
+t('a name a person typed never leaves the device',function(){
+  const flat={k:'warn',code:'flat',t:'Без прогресу',s:'1 вправа',
+    items:[{l:'Мій жим у Віталіка',raw:1,t:'100 → 100 кг'}]};
+  ok(!JSON.stringify(A.explainBrief(flat)).includes('Віталік'),'a custom exercise name went out in the brief');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

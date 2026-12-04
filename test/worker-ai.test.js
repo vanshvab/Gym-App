@@ -334,14 +334,42 @@ await t('the two halves agree, so neither can be the lenient one',async function
 await t('the route exists, is a POST, and refuses a body with no verdict',async function(){
   ok(/p === 'ai\/explain' && method === 'POST'/.test(src),'the explain route is not registered');
   ok(/typeof brief\.code !== 'string'/.test(src),'a body with no verdict code is accepted');
-  ok(/aiInventedNumber\(r\.text, given\)/.test(src),'the reply is returned without being checked');
-  ok(/reason: 'invented'/.test(src),'a rejected reply is not reported as rejected, so the client cannot fall back');
+  ok(/aiExplainFault\(r\.text, given\)/.test(src),'the reply is returned without being checked');
+  ok(/reason: fault/.test(src),'a rejected reply is not reported as rejected, so the client cannot fall back');
+  ok(/valid: txt => !aiExplainFault\(txt, given\)/.test(src),'a reply the route refuses still goes into the cache');
 });
 await t('and it is metered and cached like every other AI call',async function(){
   const route=src.slice(src.indexOf("p === 'ai/explain'"),src.indexOf("p === 'ai/explain'")+3000);
   ok(/aiHash\(/.test(route),'no cache key, so the same question is paid for twice');
   ok(/aiAsk\(env, me, 'explain'/.test(route),'it does not go through aiAsk, so no limits and no logging');
   ok(/if \(r\.off\)/.test(route),'an unavailable model is not reported, so the client cannot fall back to the rules');
+});
+
+await t('an explanation is refused for an invented figure, length or markup',async function(){
+  const AIF=new Function('aiInventedNumber','return ('+lift('aiExplainFault')+')')(AII);
+  const g=AIG(BRIEF);
+  is(AIF('Груди: 4 з 10 сетів. Додай 2 сети.',g),'','a clean answer was rejected');
+  is(AIF('Треба 15 сетів.',g),'invented');
+  is(AIF('слово '.repeat(101),g),'long');
+  is(AIF('Дивись <b>тут</b>',g),'markup');
+  is(AIF('Дивись https://x.io',g),'markup');
+  is(AIF('   ',g),'empty');
+});
+await t('an answer the caller refuses is not cached, a good one is',async()=>{
+  PLAN={claude:'nonsense'};
+  const DB=makeDB();
+  const env=Object.assign(ENV(),{DB});
+  const h=await API.aiHash('explain me');
+  const valid=txt=>txt.startsWith('{');
+  const a=await API.aiAsk(env,ME,'explain','q',{hash:h,valid});
+  ok(!a.cached&&a.text==='nonsense','the reply still comes back to the caller');
+  ok(!DB.cache[h],'but it is not remembered');
+  PLAN={claude:'{"why":"ok"}'};
+  await API.aiAsk(env,ME,'explain','q',{hash:h,valid});
+  ok(DB.cache[h],'a reply that passed is remembered');
+  const c=await API.aiAsk(env,ME,'explain','q',{hash:h,valid});
+  is(c.cached,true);
+  is(DB.rows.length,2,'two paid calls, the third from the cache');
 });
 
 console.log('');
