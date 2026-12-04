@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
@@ -2535,6 +2535,76 @@ t('a starting estimate before any measurement, from the body, at the phase rate'
   ok(est>2700&&est<3000,'Mifflin x 1.55 for 84 kg, 181 cm, 26 y: '+est);
   ok(g.kcal<est-400&&g.kcal>est-700,'the cut sits about 0.6 %/week under it: '+g.kcal);
   is(B.goalSource().kcal,'estimate','and says it is an estimate');
+});
+
+/* ---------- editing a running plan (domain/plan-edit.js) ---------- */
+t('a day added to a running plan is the same plan: same id, same week, history kept',()=>{
+  const {B,m,run}=freshBlock();
+  run(1,0,{'Dumbbell Bench Press':[[30,10,3]],'Cable Fly':[[15,15,3]],'Lat Pulldown':[[60,10,3]]});
+  run(1,1,{'Incline Dumbbell Press':[[26,10,3]],'Seated Cable Row':[[60,10,3]]});
+  is(B.mesoWeek(m),2,'both days done: week 2');
+  B.ST.sessions.forEach(s=>{s.date=B.addDays(B.today(),-1)});   // trained yesterday
+  const id0=m.id, n0=B.ST.mesos.length;
+  is(B.planAddDay(m,'C'),2);
+  is([m.id,B.ST.mesos.length],[id0,n0],'no second plan');
+  is(B.mesoWeek(m),1,'trained in the last days: the new day reopens that week');
+  is(B.ST.sessions.filter(s=>s.mesoId===m.id).length,2,'history untouched');
+});
+t('a day added long after a finished week joins the current week, not that one',()=>{
+  const {B,m,run}=freshBlock();          // freshBlock dates sessions two months back
+  run(1,0,{'Dumbbell Bench Press':[[30,10,3]],'Cable Fly':[[15,15,3]],'Lat Pulldown':[[60,10,3]]});
+  run(1,1,{'Incline Dumbbell Press':[[26,10,3]],'Seated Cable Row':[[60,10,3]]});
+  B.ST.sessions.forEach(s=>{s.date=B.addDays(B.today(),-20)});
+  B.planAddDay(m,'C');
+  is(B.mesoWeek(m),2,'week 1 stays done');
+});
+t('a movement added mid-block counts from the current week, not the weeks behind',()=>{
+  const {B,m,run}=freshBlock();
+  run(1,0,{'Dumbbell Bench Press':[[30,10,3]],'Cable Fly':[[15,15,3]],'Lat Pulldown':[[60,10,3]]});
+  run(1,1,{'Incline Dumbbell Press':[[26,10,3]],'Seated Cable Row':[[60,10,3]]});
+  const si=B.planAddSlot(m,1,id('Lateral Raise'));
+  const sl=m.days[1].slots[si];
+  is([sl.ws[0],sl.ws[1],sl.ws[4]],[0,3,3]);
+  is(B.plannedSets(m,1,si,1),0,'week 1 had no lateral raises');
+});
+t('moving and removing days carries the history and muscle state with them',()=>{
+  const {B,m,run}=freshBlock();
+  run(1,0,{'Dumbbell Bench Press':[[30,10,3]],'Cable Fly':[[15,15,3]],'Lat Pulldown':[[60,10,3]]});
+  B.planAddDay(m,'C');
+  m.mus.chest={strikes:0,resume:{week:2,day:1}};
+  ok(B.planMoveDay(m,2,0),'moved');
+  is(m.days.map(d=>d.name),['C','A','B']);
+  is(B.ST.sessions.find(s=>s.mesoId===m.id).dayIdx,1,'day A session follows day A');
+  is(m.mus.chest.resume.day,2,'resume follows day B');
+  ok(B.dayDone(m,1,1),'A still done in week 1');
+  ok(B.planDropDay(m,1),'A removed');
+  is(m.days.map(d=>d.name),['C','B']);
+  is(B.ST.sessions.find(s=>s.mesoId===m.id).dayIdx,-1,'its session stays, with no day behind it');
+  is(m.mus.chest.resume.day,1);
+  ok(B.planDropDay(m,0),'C removed');
+  ok(!B.planDropDay(m,0),'the last day cannot go');
+  is(m.days.length,1);
+});
+t('swap keeps the sets; reps follow the movement unless they were the lifter\'s own',()=>{
+  const {B,m}=freshBlock();
+  const ws=m.days[0].slots[2].ws.slice();
+  B.planSwapSlot(m,0,2,id('Seated Cable Row'));
+  is(m.days[0].slots[2].ws,ws,'sets kept');
+  B.planSetReps(m,0,0,14,8);
+  is([m.days[0].slots[0].repLow,m.days[0].slots[0].repHigh],[8,14],'a reversed range is put the right way round');
+  B.planSwapSlot(m,0,0,id('Incline Dumbbell Press'));
+  is([m.days[0].slots[0].repLow,m.days[0].slots[0].repHigh],[8,14],'own range kept');
+  B.planSetRest(m,0,0,97);is(m.days[0].slots[0].rest,90,'rest in 15 s steps');
+  B.planMoveSlot(m,0,0,2);is(m.days[0].slots[2].exId,id('Incline Dumbbell Press'));
+});
+t('an empty day trained in the gym becomes that day of the plan',()=>{
+  const {B,m}=freshBlock();
+  const di=B.planAddDay(m,'C');
+  const d={id:'g1',date:B.today(),started:Date.now(),mesoId:m.id,week:1,dayIdx:di,dayName:'x',fb:{},plan:[],
+    entries:[{exId:id('Lateral Raise'),rest:90,sets:[S(10,15,2),S(10,15,2),S(10,14,1)]}]};
+  B.ST.draft=d;B.commitSession(d,{updateRoutine:true});
+  is(m.days[di].slots.length,1);
+  is(B.plannedSets(m,di,0,1),3,'three sets, as trained');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

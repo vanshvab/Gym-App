@@ -125,19 +125,3 @@ function mqApply(){
   go('mesoNew');window.scrollTo(0,0);
 }
 
-/* ---------- another day, onto the plan that is already running ----------
-   "I can build the other days the same way and add them to the plan I have."
-   The editor already edits a whole plan, so this is not a second editor: the
-   running plan is loaded into it with one empty day on the end, and saving
-   replaces it. */
-function mbAddDay(){
-  const m=(ST.mesos||[]).filter(function(x){return x.active})[0]||
-          (ST.mesos||[])[ST.mesos.length-1];
-  if(!m){mbQuick();return}
-  newBuilder({name:m.name,kind:m.kind,tpl:m.tpl,focus:m.focus,
-    days:m.days.map(function(d){return{name:d.name,slots:d.slots.map(function(s){return Object.assign({},s)})}})});
-  MB.run=m.run==='plain'?'plain':'meso';
-  MB.onto=m.id;                       /* saved back over this one */
-  MB.days.push({name:tr('День')+' '+(MB.days.length+1),slots:[]});
-  mbKeep();go('mesoNew');window.scrollTo(0,0);
-}

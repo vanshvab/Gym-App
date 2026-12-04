@@ -332,24 +332,46 @@ function mbNext(){
   if(!MB.name.trim())MB.name='Мій план';
   mbKeep();runOpen(MB);
 }
+/* ============================================================
+   SCREEN: the plan, editable in place
+   ============================================================
+   A plan is written the way it is trained: a day before the gym, the next
+   one at home afterwards. Everything here changes the running plan itself
+   (domain/plan-edit.js) — days, movements, sets, reps, rest, notes, order —
+   and is saved on the spot. The week, the reserve ramp, the per-muscle state
+   and the history stay. "+ Додати день" used to send the plan back through
+   the builder and the run question and start it again as a new plan; a day
+   is now one tap and the plan goes on. */
+let PE=null;                                   // the open plan's id
+const peM=()=>ST.mesos.find(x=>x.id===PE);
 function viewMesoEdit(p){
   const m=ST.mesos.find(x=>x.id===p.id);
   if(!m)return'<button class="backlink" onclick="back()">‹ Назад</button>';
-  const w=viewWeek(m), ref="ST.mesos.find(x=>x.id==='"+m.id+"')";
+  PE=m.id;
+  const w=viewWeek(m), dl=isDeload(m,w);
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<h2 style="font-size:22px;margin:12px 0">'+esc(m.name)+'</h2>'+
-    '<p class="muted sm">'+(isDeload(m,w)?'Сети на тиждень розвантаження':'Сети на тиждень '+w)+'. Міняй вручну — або лишай: після кожного тренування вони підлаштовуються самі, окремо для кожної групи мʼязів.</p>';
+    '<button class="pehead" onclick="peRenamePlan()"><h2>'+esc(m.name)+'</h2>'+icon('edit',17)+'</button>'+
+    '<p class="muted sm" style="margin:6px 0 0">'+(dl?'Розвантаження':'Тиждень '+w)+' · '+abbr('RIR','RIR '+rirLabel(m,w))+
+    '. Зміни зберігаються одразу; тиждень, RIR та історія лишаються.</p>';
   m.days.forEach((d,di)=>{
-    h+='<div class="card" style="margin-top:12px"><b>'+esc(d.name)+'</b>';
+    const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,di,si,w),0);
+    h+='<div class="card peday" id="peday'+di+'">'+
+      '<div class="pedayhead"><span class="idx">D'+(di+1)+'</span>'+
+      '<button class="grow pedayname" onclick="peRenameDay('+di+')"><b>'+esc(d.name)+'</b>'+
+        '<span class="tiny dim">'+(d.slots.length?d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets):'порожній')+'</span></button>'+
+      '<button class="iconbtn" aria-label="'+esc(tr('Дії з днем'))+'" onclick="peDayMenu('+di+')">'+icon('more',18)+'</button></div>';
+    if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
     d.slots.forEach((s,si)=>{
-      h+='<div class="lrow"><div class="grow">'+exLink(s.exId,'sm')+
-        '<div class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт.</div></div>'+
-        '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')-1);render()">−</button>'+
-        '<b class="num" style="min-width:22px;text-align:center">'+plannedSets(m,di,si,w)+'</b>'+
-        '<button class="btn sm" onclick="setPlannedFrom('+ref+','+di+','+si+','+w+',plannedSets('+ref+','+di+','+si+','+w+')+1);render()">+</button></div>';
+      h+='<div class="peslot"><button class="grow peslotname" onclick="peSlot('+di+','+si+')">'+
+        '<span class="sm">'+esc(exTitle(s.exId))+'</span>'+
+        '<span class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт. · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span></button>'+
+        '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
+        '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
+        '<button class="iconbtn sm" aria-label="+" onclick="peSets('+di+','+si+',1)">+</button></div>';
     });
-    h+='</div>';
+    h+='<button class="btn sm block" style="margin-top:10px" onclick="peAddEx('+di+')">+ Вправа</button></div>';
   });
+  h+=(m.days.length<PLAN_DAY_MAX?'<button class="btn block primary" style="margin-top:16px" onclick="peAddDay()">+ '+esc(tr('Додати день'))+'</button>':'');
   const pv=plannedWeeklyVol(m,w),pi=plannedIndirect(m,w),ks=Object.keys(MUS).filter(k=>pv[k]);
   h+='<div class="sectitle">Запланований обʼєм · '+(isDeload(m,w)?'розвантаження':'тиждень '+w)+'</div><div class="card">'+volChart(pv,pi,ks)+'</div>';
 
@@ -372,11 +394,92 @@ function viewMesoEdit(p){
     '<b class="sm">Без блоку</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">'+abbr('RIR','RIR '+rirFor(m,w))+' щотижня, розвантаження за розкладом немає. Сети підлаштовуються після кожного тренування.</p>'+
     '<button class="btn sm block ghost" style="margin-top:12px" onclick="runFromPlan(\''+m.id+'\')">Почати на цьому плані мезоцикл</button></div>';
-  /* Another day, built the same way, onto this plan rather than beside it.
-     See mbAddDay in ui/screen-mbquick.js. */
-  h+='<button class="btn block" style="margin-top:16px" onclick="mbAddDay()">+ '+esc(tr('Додати день'))+'</button>';
   h+='<button class="btn block ghost danger" style="margin-top:10px" onclick="delMeso(\''+m.id+'\')">Видалити план</button>';
   return h;
+}
+function peRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function peSets(di,si,d){
+  const m=peM(); if(!m)return; const w=viewWeek(m);
+  setPlannedFrom(m,di,si,w,plannedSets(m,di,si,w)+d);peRedraw();
+}
+function peRenamePlan(){
+  const m=peM(); if(!m)return;
+  sheet('<h3>Назва плану</h3><input type="text" id="pe_nm" value="'+esc(m.name)+'" maxlength="60" autocomplete="off">'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="if(planRename(peM(),$(\'#pe_nm\').value)){closeSheet();peRedraw()}">Зберегти</button>');
+}
+function peRenameDay(di){
+  const m=peM(), d=m&&m.days[di]; if(!d)return;
+  sheet('<h3>Назва дня</h3><input type="text" id="pe_dn" value="'+esc(d.name)+'" maxlength="40" autocomplete="off" placeholder="Push, Ноги, Верх…">'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="if(planRenameDay(peM(),'+di+',$(\'#pe_dn\').value)){closeSheet();peRedraw()}">Зберегти</button>');
+}
+function peDayMenu(di){
+  const m=peM(), d=m&&m.days[di]; if(!d)return;
+  const n=m.days.length;
+  sheet('<h3>'+esc(d.name)+'</h3>'+
+    '<div class="menu" style="margin-top:6px">'+
+    '<button onclick="closeSheet();peRenameDay('+di+')"><span>Перейменувати</span><i>›</i></button>'+
+    (di>0?'<button onclick="planMoveDay(peM(),'+di+','+(di-1)+');closeSheet();peRedraw()"><span>Перемістити вище</span><i>↑</i></button>':'')+
+    (di<n-1?'<button onclick="planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()"><span>Перемістити нижче</span><i>↓</i></button>':'')+
+    '</div>'+
+    (n>1?'<button class="btn block ghost danger" style="margin-top:14px" onclick="peDropDay('+di+')">'+icon('trash',16)+' Видалити день</button>':
+      '<p class="tiny muted" style="margin:12px 2px 0">Останній день не видаляється: план без днів — не план.</p>'));
+}
+function peDropDay(di){
+  const m=peM(), d=m&&m.days[di]; if(!d)return;
+  confirmSheet('Видалити «'+d.name+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){
+    planDropDay(peM(),di);peRedraw();
+  });
+}
+function peAddDay(){
+  const m=peM(); if(!m)return;
+  const di=planAddDay(m); if(di<0)return;
+  render();
+  const el=$('#peday'+di); if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+  peAddEx(di);
+}
+function peAddEx(di){
+  pickExercise(function(id){
+    const si=planAddSlot(peM(),di,id); closeSheet(); peRedraw();
+    if(si>=0)toast(exTitle(id)+' — '+tr('додано'));
+  });
+}
+/* One movement of a day: reps, rest, note, swap, order, remove. Every
+   control writes straight into the plan and redraws this sheet. */
+function peSlot(di,si){
+  const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
+  const n=m.days[di].slots.length, rest=sl.rest||ST.settings.rest;
+  const step=(lbl,val,fn)=>'<div class="pestep"><span class="sm grow">'+lbl+'</span>'+
+    '<button class="iconbtn" aria-label="−" onclick="'+fn+'(-1)">−</button><b class="num">'+val+'</b>'+
+    '<button class="iconbtn" aria-label="+" onclick="'+fn+'(1)">+</button></div>';
+  window.__pe={di,si};
+  sheet('<h3>'+esc(exTitle(sl.exId))+'</h3>'+
+    '<button class="tiny muted" style="margin:-4px 0 6px;text-decoration:underline" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">Як виконувати</button>'+
+    '<div class="card" style="background:var(--ctl);padding:4px 14px">'+
+      step(esc(tr('Повторів від')),sl.repLow,'peLo')+step(esc(tr('Повторів до')),sl.repHigh,'peHi')+step(esc(tr('Відпочинок')),fmtDur(rest),'peRest')+
+    '</div>'+
+    '<label class="field" style="margin-top:12px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
+      'oninput="planSetNote(peM(),'+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
+    '<div class="row" style="margin-top:12px;gap:8px">'+
+      '<button class="btn sm grow" onclick="peSwap()">'+icon('repeat',15)+' Замінити</button>'+
+      '<button class="btn sm" '+(si>0?'':'disabled')+' aria-label="'+esc(tr('Вище'))+'" onclick="peMove(-1)">↑</button>'+
+      '<button class="btn sm" '+(si<n-1?'':'disabled')+' aria-label="'+esc(tr('Нижче'))+'" onclick="peMove(1)">↓</button></div>'+
+    '<button class="btn block ghost danger" style="margin-top:12px" onclick="peDropSlot()">'+icon('trash',16)+' Прибрати з дня</button>'+
+    '<button class="btn block primary" style="margin-top:8px" onclick="closeSheet();peRedraw()">Готово</button>');
+}
+function peAgain(){const p=window.__pe;peRedraw();if(p)peSlot(p.di,p.si)}
+function peLo(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetReps(peM(),p.di,p.si,Math.min(sl.repLow+d,sl.repHigh),sl.repHigh);peAgain()}
+function peHi(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetReps(peM(),p.di,p.si,sl.repLow,Math.max(sl.repHigh+d,sl.repLow));peAgain()}
+function peRest(d){const p=window.__pe,sl=peM().days[p.di].slots[p.si];planSetRest(peM(),p.di,p.si,(sl.rest||ST.settings.rest)+d*15);peAgain()}
+function peMove(d){const p=window.__pe;if(planMoveSlot(peM(),p.di,p.si,p.si+d))p.si+=d;peAgain()}
+function peSwap(){
+  const p=window.__pe;
+  pickExercise(function(id){planSwapSlot(peM(),p.di,p.si,id);closeSheet();peAgain()});
+}
+function peDropSlot(){
+  const p=window.__pe, m=peM(), sl=m.days[p.di].slots[p.si];
+  confirmSheet('Прибрати «'+exTitle(sl.exId)+'»?','Записані тренування з нею лишаться в історії.','Прибрати',function(){
+    planDropSlot(peM(),p.di,p.si);peRedraw();
+  });
 }
 function delMeso(id){
   confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){

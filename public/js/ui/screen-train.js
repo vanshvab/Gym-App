@@ -92,9 +92,10 @@ function viewTrainBody(m){
   m.days.forEach((d,i)=>{
     const done=dayDone(m,w,i); if(done)doneN++;
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,i,si,w),0);
-    h+='<button class="daycard '+(done?'done':'')+'" onclick="startDay(\''+m.id+'\','+i+','+w+')">'+
+    const empty=!d.slots.length;
+    h+='<button class="daycard '+(done?'done':'')+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
       '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(d.name)+'</span>'+
-      '<div class="tiny muted">'+d.slots.length+' вправ · '+sets+' сетів</div></span>'+
+      '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' вправ · '+sets+' сетів')+'</div></span>'+
       (done?'<span class="pill ok">Готово</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';
@@ -110,6 +111,14 @@ function viewTrainBody(m){
      '<button onclick="go(\'acts\')"><span>Активності</span><i>›</i></button>'+
      '<button onclick="go(\'how\')"><span>Інша програма</span><i>›</i></button></div>';
   return h;
+}
+function emptyDay(id,i,w){
+  const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;
+  sheet('<h3>'+esc(d.name)+'</h3>'+
+    '<p class="muted sm" style="margin-top:6px">У плані цей день ще порожній.</p>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')">Почати й додавати по ходу</button>'+
+    '<p class="tiny muted center" style="margin:6px 0 0">Після тренування вправи збережуться як цей день.</p>'+
+    '<button class="btn block" style="margin-top:12px" onclick="closeSheet();go(\'mesoEdit\',{id:\''+id+'\'})">Заповнити зараз</button>');
 }
 function skipWeekRest(id,w){
   const m=ST.mesos.find(x=>x.id===id);
@@ -194,7 +203,17 @@ function trainBento(m,w){
        every screen it was shown. */
     const ex=(next.slots||[]).length;
     const sets=(next.slots||[]).reduce((a,x,si)=>a+(plannedSets(m,nextIdx,si,w)||0),0);
-    h+='<div class="hero">'+
+    /* A day added to the plan and not written yet. It is trained the same
+       way — start it, add movements as they are done, and the finish screen
+       writes them into this day — or filled in first. */
+    if(!ex)h+='<div class="hero">'+
+      '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
+      '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
+      '<div class="tiny muted" style="margin-top:5px">У плані цей день ще порожній. Почни й додавай вправи по ходу — після тренування вони стануть цим днем.</div>'+
+      '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати й додавати по ходу</button>'+
+      '<button class="btn block" style="margin-top:8px" onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})">Заповнити зараз</button>'+
+      '</div>';
+    else h+='<div class="hero">'+
       '<div class="tiny dim">D'+(nextIdx+1)+' · тиждень '+w+(dlNow(m,w)?' · розвантаження':'')+' · '+abbr('RIR','RIR '+rirLabel(m,w))+'</div>'+
       '<h3 style="margin:4px 0 0;font-size:28px">'+esc(next.name)+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+

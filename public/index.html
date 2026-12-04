@@ -1492,6 +1492,25 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .sheetx{position:absolute;top:26px;right:18px;width:36px;height:36px;border-radius:50%;background:var(--ctl);
   display:grid;place-items:center;color:var(--fg-2);z-index:2}
 .sheet{position:relative}
+/* Plan editor (viewMesoEdit, screen-meso.js) */
+.pehead{display:flex;align-items:center;gap:10px;margin:12px 0 0;text-align:left;color:var(--fg)}
+.pehead h2{font-size:24px;margin:0}
+.pehead svg{color:var(--fg-3);flex:none}
+.peday{margin-top:12px}
+.pedayhead{display:flex;align-items:center;gap:12px}
+.pedayhead .idx{font-family:var(--font-display);font-size:var(--fs-lg);font-weight:700;color:var(--fg-3);min-width:30px}
+.pedayname{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0;color:var(--fg)}
+.pedayname b{font-size:var(--fs-md)}
+.peslot{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.pedayhead+.peslot,.pedayhead+p+.peslot{margin-top:10px}
+.peslotname{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0;color:var(--fg)}
+.peslotname .sm{overflow-wrap:anywhere}
+.peslot .iconbtn.sm{width:36px;height:36px;background:var(--ctl);font-size:18px}
+.pesetn{min-width:22px;text-align:center}
+.pestep{display:flex;align-items:center;gap:10px;padding:8px 0}
+.pestep+.pestep{border-top:1px solid var(--line)}
+.pestep b{min-width:52px;text-align:center;font-size:var(--fs-md)}
+.pestep .iconbtn{width:40px;height:40px;background:var(--tile);font-size:18px}
 /* Fixed-height sheet: head pinned, list scrolls (see sheetFix in shell.js). */
 .sheet.sfix{height:calc(var(--vvh,100dvh) - max(48px,env(safe-area-inset-top,0px) + 12px));max-height:none;
   overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
@@ -1686,6 +1705,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/domain/load.js"></script>
 <script src="js/domain/stimulus.js"></script>
 <script src="js/domain/meso.js"></script>
+<script src="js/domain/plan-edit.js"></script>
 <script src="js/domain/session.js"></script>
 <script src="js/domain/validate.js"></script>
 <script src="js/domain/records.js"></script>

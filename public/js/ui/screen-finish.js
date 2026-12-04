@@ -105,7 +105,16 @@ function viewFinish(){
   /* The program question. Asked only when the day really was changed, and it
      lists what changed. There is no default answer: each button says what it
      will do, and nothing touches the plan unless the second one is pressed. */
-  if(ch.length){
+  /* A day that was empty in the plan: what was just trained is what the day
+     is meant to become, so writing it in is the first answer, not the second. */
+  const blank=ch.length&&m&&d.plan&&!d.plan.length&&m.days[d.dayIdx]&&!m.days[d.dayIdx].slots.length;
+  if(blank){
+    h+='<div class="sectitle">У плані цей день порожній</div><div class="card">'+
+      ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
+      '<button class="btn block primary" style="margin-top:14px" onclick="finishSession(true)">Зберегти як цей день програми</button>'+
+      '<p class="tiny muted center" style="margin:6px 0 0">Наступного разу цей день буде саме таким.</p>'+
+      '<button class="btn block ghost" style="margin-top:12px" onclick="finishSession(false)">Зберегти, день лишити порожнім</button></div>';
+  } else if(ch.length){
     const wk=m&&isDeload(m,d.week);
     h+='<div class="sectitle">Програму змінено під час тренування</div><div class="card">'+
       ch.map(c=>'<div class="lrow sm" style="padding:10px 0"><span class="chgdot" aria-hidden="true"></span><span class="grow">'+esc(changeText(c))+'</span></div>').join('')+
