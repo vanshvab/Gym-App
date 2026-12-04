@@ -2633,5 +2633,197 @@ t('an empty day trained in the gym becomes that day of the plan',()=>{
   is(B.plannedSets(m,di,0,1),3,'three sets, as trained');
 });
 
+/* ---------- the analysis notes: each one true of the numbers behind it ---------- */
+/* A logged session of block `m`: week w, day di, every slot at its planned
+   sets, 10 reps at `rir`. `o.w` is the load, `o.back` how many days ago. */
+function trainDay(B,m,w,di,o){
+  o=o||{};
+  const entries=m.days[di].slots.map((sl,si)=>({exId:sl.exId,sets:Array.from({length:B.plannedSets(m,di,si,w)},()=>
+    S(o.w||60,o.reps||10,o.rir==null?2:o.rir))}));
+  const sess={id:B.uid(),date:B.addDays(B.today(),-(o.back||0)),mesoId:m.id,week:w,dayIdx:di,entries};
+  B.ST.sessions.unshift(sess);B.ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
+  return sess;
+}
+const note=(B,t)=>B.coach().find(x=>x.t===t);
+t('a week is judged with the sets still planned for it, not as if the other days were zero',()=>{
+  const {api:B}=boot();
+  const m=B.newMeso({name:'t',weeks:4,days:[
+    {name:'A',slots:[{exId:id('Bench Press'),sets:6}]},
+    {name:'B',slots:[{exId:id('Back Squat'),sets:6}]}]});
+  B.activateMeso(m);
+  trainDay(B,m,1,0);                                           // Monday done, the leg day still to come
+  is(B.weeklyVol(B.weekStart(B.today())).quads||0,0,'no quad set is logged yet');
+  ok(!note(B,'Сетів менше за MEV'),'chest 6/6 done and quads 6/6 planned: the plan is AT the minimum, which is where a block starts');
+  /* The same Monday on a plan that really is short: the muscle is named with
+     what the week will give it, and it is not a zero. */
+  m.days[1].slots[0].ws=[4,4,4,4];
+  const n=note(B,'Сетів менше за MEV');
+  ok(n&&n.k==='warn','a plan below the minimum is said');
+  is(n.items.map(x=>[x.k,x.v,x.of]),[['quads',4,6]],'quads at the 4 sets planned, against 6');
+  /* Done sets are what was done, planned or not. */
+  B.ST.sessions=[];trainDay(B,m,1,1);B.ST.sessions[0].entries[0].sets.pop();
+  is(note(B,'Сетів менше за MEV').items.map(x=>[x.k,x.v]),[['quads',3]],'3 done of the 4 planned, chest still to come at 6');
+});
+t('a muscle the plan leaves out is named apart from one it under-doses',()=>{
+  const {api:B}=boot();
+  const m=B.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:6},{exId:id('Barbell Row'),sets:6}]}]});
+  B.activateMeso(m);trainDay(B,m,1,0,{back:1});
+  const under=note(B,'Сетів менше за MEV'), none=note(B,'Без прямих сетів у плані');
+  is(under.items.map(x=>x.k),['back'],'back 6 of 10: under-dosed');
+  ok(none&&none.k==='cool','the muscles with no direct work are information, not a warning');
+  const ks=none.items.map(x=>x.k);
+  ok(ks.indexOf('biceps')>=0&&ks.indexOf('quads')>=0&&ks.indexOf('back')<0&&ks.indexOf('chest')<0,ks.join());
+  ok(ks.every(k=>!B.MUS[k].opt),'a muscle that grows on indirect work alone is never listed');
+  ok(/3/.test(none.items.find(x=>x.k==='biceps').t),'biceps: the six rows count as three indirect sets');
+  /* A deload halves the sets on purpose: nothing is held against the minimum. */
+  for(let w=1;w<=4;w++){m.closed[w]=1}
+  ok(B.isDeload(m,B.mesoWeek(m))&&!note(B,'Сетів менше за MEV')&&!note(B,'Без прямих сетів у плані'),'the deload week is not scolded');
+});
+t('with no plan only a finished week is held against the minimum',()=>{
+  const {api:B}=boot();
+  const wk=B.weekStart(B.today()), ses=(d,n)=>({id:B.uid(),date:d,entries:[{exId:id('Bench Press'),sets:Array.from({length:n},()=>S(80,10,2))}]});
+  B.ST.sessions=[ses(wk,2)];
+  ok(!note(B,'Сетів менше за MEV'),'this week is not over: 2 chest sets so far say nothing');
+  B.ST.sessions=[ses(wk,2),ses(B.addDays(wk,-5),2),ses(B.addDays(wk,-7),2)];
+  const n=note(B,'Сетів менше за MEV');
+  is(n.items.map(x=>[x.k,x.v,x.of]),[['chest',4,6]],'last week, whole: 4 of 6');
+});
+t('only the lifts trained now are checked for a plateau, over the last weeks',()=>{
+  const {api:B}=boot();
+  B.ST.profile.goal='bulk';
+  const m=B.newMeso({name:'t',weeks:6,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:3},{exId:id('Barbell Row'),sets:3}]}]});
+  B.activateMeso(m);
+  /* Years of imported history, flat as a table, on 45 movements nobody trains now. */
+  B.CAT.filter(e=>e.id!==id('Bench Press')&&e.id!==id('Barbell Row')).slice(0,45).forEach((e,i)=>{
+    for(let k=0;k<5;k++)B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-400-k*7-i),entries:[{exId:e.id,sets:[S(50,10,2)]}]});
+  });
+  ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
+  /* The bench stands still for four sessions; the row climbs. Week 1 of the
+     block is deliberately easy and is no evidence either way. */
+  [[5,28,100,100],[4,21,100,102.5],[3,14,100,105],[2,7,100,107.5]].forEach(r=>{
+    const s=trainDay(B,m,r[0]>5?5:7-r[0],0,{back:r[1]});
+    s.entries[0].sets.forEach(x=>{x.w=r[2]});s.entries[1].sets.forEach(x=>{x.w=r[3]});
+  });
+  const n=note(B,'Без прогресу');
+  ok(n,'four sessions, the best of the last three no better than before');
+  is(n.items.map(x=>x.l),[B.exTitle(B.exById(id('Bench Press')))],'the bench only: the row is moving');
+  ok(/140 → 140 кг/.test(n.items[0].t),'with its numbers: '+n.items[0].t);
+  ok(/^1 вправа/.test(n.s),n.s);
+  /* Three sessions are not four. */
+  B.ST.sessions.shift();
+  ok(!note(B,'Без прогресу'),'three sessions: not enough to call it');
+  /* On a cut holding the weight on the bar is the plan working. */
+  trainDay(B,m,6,0,{back:1,w:100});B.ST.profile.goal='cut';
+  ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
+  /* …and falling is one on any goal: 100×10 down to 100×7. */
+  B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));
+  const d=note(B,'Сила падає');
+  ok(d&&d.items.length===1&&/140 → 130 кг/.test(d.items[0].t),d&&d.items[0].t);
+});
+t('a deload, a recovery session and the first week of a block are not evidence about a lift',()=>{
+  const {api:B}=boot();
+  B.ST.profile.goal='bulk';
+  const m=B.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:3}]}]});
+  B.activateMeso(m);
+  trainDay(B,m,1,0,{back:28,w:100});trainDay(B,m,2,0,{back:21,w:100});
+  trainDay(B,m,3,0,{back:14,w:100});trainDay(B,m,5,0,{back:7,w:100});       // week 5 of a 4-week block: the deload
+  is(B.coachLiftTrend(id('Bench Press')),null,'weeks 2 and 3 are all that counts: two sessions');
+  /* The same four with RIR written down only on the last: like against like. */
+  const {api:C}=boot();
+  C.ST.profile.goal='bulk';
+  [28,21,14,7].forEach((b,i)=>C.ST.sessions.unshift({id:C.uid(),date:C.addDays(C.today(),-b),entries:[{exId:id('Bench Press'),sets:[S(100,10,i===3?3:null)]}]}));
+  is(C.coachLiftTrend(id('Bench Press')).state,'flat','a set that only had its RIR logged is not a stronger set');
+});
+t('failure the plan asked for is not a fault, and unrated sets are counted for what they are',()=>{
+  const {api:B}=boot();
+  const m=B.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Cable Curl'),sets:8}]}]});
+  B.activateMeso(m);
+  trainDay(B,m,1,0,{back:21,rir:3});trainDay(B,m,2,0,{back:14,rir:2});trainDay(B,m,3,0,{back:7,rir:1});
+  trainDay(B,m,4,0,{back:1,rir:0});                                         // the last week, at 0 RIR as written
+  const a=B.failAudit(28);
+  is([a.tot,a.fail,a.failOff,a.over],[32,8,0,0],'8 sets to failure, none of them off plan');
+  ok(note(B,'RIR у межах плану')&&!note(B,'Забагато сетів до відмови'),'25 % at failure, all planned: no alarm');
+  /* The same sets at failure in week 1, where the plan says 3. */
+  B.ST.sessions.forEach(s=>{s.week=1;s.entries[0].sets.forEach(x=>{x.rir=0;x.fail=true})});
+  const bad=note(B,'Забагато сетів до відмови');
+  ok(bad&&bad.k==='bad'&&/^32 із 32 сетів/.test(bad.s),bad&&bad.s);
+  is(B.coach()[0].t,'Забагато сетів до відмови','and the most serious note comes first');
+  /* Half the sets with no RIR. */
+  B.ST.sessions.slice(0,2).forEach(s=>s.entries[0].sets.forEach(x=>{x.rir='';x.fail=false}));
+  const un=note(B,'RIR не записаний');
+  ok(un&&/^16 із 32 сетів за 28 днів · тренувань: 2$/.test(un.s),un&&un.s);
+  B.ST.settings.effort='off';
+  ok(!note(B,'RIR не записаний'),'not asked for when the lifter chose not to log it');
+});
+t('the fallback weight pace needs real data and reads kilograms a week',()=>{
+  const {api:B}=boot();
+  B.ST.sessions=[{id:'a',date:B.today(),entries:[{exId:id('Bench Press'),sets:[S(100,8,2)]}]}];
+  B.ST.profile.goal='cut';
+  const put=(days,f)=>{B.ST.profile.bw=[];days.forEach(d=>B.addBW(Math.round(f(d)*100)/100,B.addDays(B.today(),-d)))};
+  put([0,1,2],d=>80+d*0.5);
+  is(B.coachWeightPace(),null,'three days in a row measure water');
+  put([0,2,4,6,8],d=>80+d*0.1);
+  is(B.coachWeightPace(),null,'five weigh-ins across nine days: still too short');
+  put([0,3,6,9,12,15,18],d=>80+d*0.08);                       // 0.56 kg a week down, 0.7 % of bodyweight
+  const p=B.coachWeightPace();
+  is([Math.round(p.perWeek*100)/100,Math.round(p.pct*100)/100,p.n,p.span],[-0.56,-0.69,7,19]);
+  ok(note(B,'Темп сушки в нормі'),'0.7 % a week is inside 0.5–1 %');
+  put([0,3,6,9,12,15,18],()=>80);
+  ok(note(B,'Вага майже не йде вниз').k==='bad','a cut that stands still');
+  put([0,3,6,9,12,15,18],d=>80+d*0.15);                       // 1.05 kg a week, 1.3 %
+  ok(note(B,'Вага падає надто швидко'),'past 1 % a week');
+  B.ST.profile.goal='bulk';
+  put([0,3,6,9,12,15,18],d=>80-d*0.04);                       // +0.28 kg a week, 0.35 %
+  ok(note(B,'Темп набору в нормі'),'0.35 % a week on a bulk');
+  B.ST.profile.goal='maintain';
+  ok(!B.coach().some(x=>/Темп|Вага/.test(x.t)),'no goal to hold the pace against, no verdict');
+});
+t('protein is judged per kilogram over finished days, and not on three of them',()=>{
+  const {api:B}=boot();
+  B.ST.sessions=[{id:'a',date:B.today(),entries:[{exId:id('Bench Press'),sets:[S(100,8,2)]}]}];
+  B.ST.profile.goal='bulk';B.addBW(80);
+  const eat=(back,p)=>B.ST.food.log.push({id:B.uid(),date:B.addDays(B.today(),-back),g:100,name:'x',per:{kcal:2500,p,c:300,f:80}});
+  [1,2,3].forEach(d=>eat(d,100));
+  ok(!note(B,'Білка замало')&&!note(B,'Білка достатньо'),'three days: silence');
+  eat(4,100);
+  const low=note(B,'Білка замало');
+  ok(low&&/^100 г\/день · 1\.3 г\/кг · 4 дні/.test(low.s),low&&low.s);
+  ok(/128–176 г на день/.test(low.p)&&/близько 28 г/.test(low.p),low.p);
+  eat(0,5);                                                   // breakfast so far today
+  ok(/^100 г\/день/.test(note(B,'Білка замало').s),'today is still being eaten and is left out');
+  B.ST.food.log.forEach(x=>{x.per.p=140});
+  ok(note(B,'Білка достатньо'),'1.75 g/kg on a bulk');
+  B.ST.profile.goal='cut';
+  ok(note(B,'Білка замало'),'the same 1.75 g/kg is under the 1.8 a cut asks for');
+  is(B.nutritionCoach().filter(x=>/Білок|Білка/.test(x.t)).length,0,'and it is said once, not twice');
+});
+t('the week note says where the block is, and the list comes out worst first',()=>{
+  const {api:B}=boot();
+  const m=B.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:6}]},{name:'B',slots:[{exId:id('Back Squat'),sets:6}]}]});
+  B.activateMeso(m);trainDay(B,m,1,0);
+  let n=note(B,'Тиждень 1 з 4');
+  ok(n&&n.k==='ok'&&n.s==='Ціль RIR 3 · зроблено тренувань: 1 із 2',n&&n.s);
+  ok(/ще 3 повтори \(RIR 3\)/.test(n.p),n.p);
+  for(let w=1;w<=3;w++)m.closed[w]=1;
+  n=note(B,'Останній важкий тиждень блоку');
+  ok(n&&n.k==='cool'&&/^Ціль RIR 0/.test(n.s)&&/лиши 1 повтор у запасі/.test(n.p),'the last week before the deload, with the floor for pinned lifts');
+  const rank={bad:0,warn:1,cool:2,ok:3}, ks=B.coach().map(x=>rank[x.k]);
+  ok(ks.every((v,i)=>i===0||ks[i-1]<=v),'sorted by seriousness: '+B.coach().map(x=>x.k).join());
+  const ts=B.coach().map(x=>x.t);
+  is(ts.length,new Set(ts).size,'no note twice');
+  ok(B.coach().every(x=>x.t&&x.p&&(!x.items||x.items.every(i=>i.l&&(i.of!=null||i.t)))),'every note has its text, every row its figure');
+});
+t('a plan week that takes ten days is said, with what it does to the weekly sets',()=>{
+  const {api:B}=boot();
+  const m=B.newMeso({name:'t',weeks:6,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:6}]}]});
+  B.activateMeso(m);
+  trainDay(B,m,1,0,{back:30});trainDay(B,m,2,0,{back:20});trainDay(B,m,3,0,{back:10});trainDay(B,m,4,0,{back:0});
+  m.closed[4]=1;
+  const n=note(B,'Тиждень плану триває 10 днів');
+  ok(n&&/на 30% менше сетів/.test(n.p),n&&n.p);
+  B.ST.sessions.forEach((s,i)=>{s.date=B.addDays(B.today(),-7*i)});
+  ok(!B.coach().some(x=>/^Тиждень плану триває/.test(x.t)),'seven days is a week');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

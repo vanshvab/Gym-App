@@ -36,7 +36,7 @@ function viewFinish(){
     finTile('Тривалість',min,'хв')+
     finTile('Обʼєм',st.vol.toLocaleString(LOC()),'кг')+
     finTile('Сети',st.sets,'')+
-    finTile('Стимулюючі повтори',st.stim,st.unrated?'· без RIR: '+st.unrated:'')+'</div>';
+    finTile('Стимулюючі повтори'+abbrInfo('STIM'),st.stim,st.unrated?'· без RIR: '+st.unrated:'')+'</div>';
 
   /* What the session actually touched, drawn once. Four numbers say how much
      work was done; this says where it went. */

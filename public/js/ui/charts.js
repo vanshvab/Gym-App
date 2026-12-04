@@ -164,7 +164,7 @@ function tile(opt){
     (has?'<div class="big num'+(opt.small?' sm':'')+'">'+esc(opt.value)+
       (opt.unit?'<span class="unit">'+esc(opt.unit)+'</span>':'')+'</div>':'')+
     (opt.body||'')+
-    '<div class="cap">'+esc(opt.cap)+'</div>'+
+    '<div class="cap">'+esc(opt.cap)+(opt.capInfo?abbrInfo(opt.capInfo):'')+'</div>'+
     (opt.sub?'<div class="sub">'+esc(opt.sub)+'</div>':'')+
     '</div>';
 }

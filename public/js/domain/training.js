@@ -118,17 +118,24 @@ function monthHistory(n){
    taken to failure. */
 function failAudit(days){
   const since=addDays(today(),-(days||28));
-  let tot=0,fail=0,over=0,unrated=0;
+  /* failOff: failure the plan did not ask for. The last week of a block is
+     planned at 0 RIR, and counting those sets as a fault would report every
+     block that ends as written. unratedSess: the sessions the unrated sets
+     sit in. */
+  let tot=0,fail=0,failOff=0,over=0,unrated=0,unratedSess=0;
   ST.sessions.filter(s=>s.date>=since).forEach(s=>{
     const m=ST.mesos.find(x=>x.id===s.mesoId);
+    let un=0;
     s.entries.forEach(en=>workSets(en).forEach(x=>{
-      const r=setRIR(x); if(r==null){unrated++;return}
+      const r=setRIR(x); if(r==null){unrated++;un++;return}
+      const t=m?targetRIR(m,s.week||1,en.exId):2;
       tot++;
-      if(r<=0)fail++;
-      if(r<(m?targetRIR(m,s.week||1,en.exId):2))over++;
+      if(r<=0){fail++;if(t>0)failOff++}
+      if(r<t)over++;
     }));
+    if(un)unratedSess++;
   });
-  return{tot,fail,over,unrated,pf:tot?fail/tot*100:0,po:tot?over/tot*100:0};
+  return{tot,fail,failOff,over,unrated,unratedSess,pf:tot?fail/tot*100:0,po:tot?over/tot*100:0};
 }
 
 /* ---------- bodyweight ---------- */

@@ -1028,6 +1028,15 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .abbr i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1.2px solid currentColor;
   font:italic 700 8.5px/1 Georgia,serif;opacity:.6;transform:translateY(-1px)}
 .abbr:active{opacity:.55}
+/* The circled "i" after a term. Small to the eye, but the tap area is 33px:
+   the ::after reaches 8px past it on every side. */
+.abbri{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin:0 1px 0 5px;border-radius:50%;
+  border:1.2px solid currentColor;color:var(--fg-3);font:italic 700 10.5px/1 Georgia,serif;text-transform:none;letter-spacing:0;
+  vertical-align:middle;transform:translateY(-1px);cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+.abbri::after{content:"";position:absolute;inset:-8px}
+.abbri:active{opacity:.5}
+.sethead .abbri{width:15px;height:15px;margin:0 0 0 3px;font-size:9.5px;transform:none}
+.sethead span:has(.abbri){display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .infob{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ctl);color:var(--fg-2);flex:0 0 auto}
 .vcchips .infob{order:9;margin-left:auto}
 .abrow{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}

@@ -530,7 +530,11 @@ function importDoneSheet(){
   h+='<button class="btn block primary" style="margin-top:16px" onclick="IMPDONE=null;closeSheet();render()">Готово</button>'+
      '<button class="btn block ghost sm" style="margin-top:8px" onclick="coverageSheet()">Що звідки: покриття по датах</button>';
   R.results.forEach(r=>{
-    h+='<button class="btn block ghost sm" style="margin-top:8px;overflow-wrap:anywhere" onclick="undoImportAsk(\''+r.batch+'\',0,\'importDoneSheet()\')">Скасувати імпорт: '+esc(r.file)+'</button>';
+    /* The file name can be a 40-character UUID: it goes on its own small
+       line, cut with an ellipsis, so it never runs out of the button. */
+    h+='<button class="btn block ghost sm" style="margin-top:8px;flex-direction:column;gap:2px;min-width:0;height:auto;padding-top:10px;padding-bottom:10px" onclick="undoImportAsk(\''+r.batch+'\',0,\'importDoneSheet()\')">'+
+      '<span>'+esc(tr('Скасувати імпорт'))+'</span>'+
+      '<span style="display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)">'+esc(r.file)+'</span></button>';
   });
   if(R.results.length>1)h+='<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+R.group+'\',1,\'importDoneSheet()\')">Скасувати весь цей імпорт</button>';
   resheet(h);

@@ -11,22 +11,47 @@ function go(screen,params){NAV.push({screen,params:params||{}});render()}
 /* ---------- abbreviations ----------
    The RP terms are kept — they are what every coach and video uses — but
    each one can be tapped for a plain explanation. One sheet holds them all,
-   with the one asked about first. */
+   with the one asked about first.
+
+   Each entry: [what the letters stand for, the explanation, the label shown
+   when it is not the key itself]. The explanation is written for someone who
+   has never heard the term: what it is, with a number, why it matters, and
+   what the app does with it. No term is explained with another term. */
 const ABBR={
-  MEV:['Мінімальний ефективний обʼєм','Найменше сетів на тиждень, від якого мʼяз уже росте. Нижче — лише підтримка.'],
-  MAV:['Максимальний адаптивний обʼєм','Верхня межа зони росту. Між MEV і MAV — найкращий приріст на вкладені сети.'],
-  MRV:['Максимальний відновлюваний обʼєм','Стеля: більше сетів мʼяз уже не встигає відновити, і результати падають. Перевищувати не варто.'],
-  RIR:['Повтори в запасі','Скільки повторів лишається в запасі на момент зупинки. RIR 2 — ще два можна було зробити, RIR 0 — відмова.'],
-  RPE:['Оцінка зусилля','Шкала 1–10, обернена до RIR: RPE 8 — це приблизно RIR 2.'],
-  DL:['Розвантаження','Легкий тиждень у кінці мезоциклу: половина сетів, менша вага, щоб зняти втому.']
+  MEV:['Мінімальний ефективний обʼєм','Найменше сетів на тиждень, від якого мʼяз росте. Для грудей, наприклад, це близько 6 сетів. Менше — форма тримається, але росту майже немає. Застосунок рахує твої сети за тиждень і показує, яким групам їх не вистачає.'],
+  MAV:['Максимальний адаптивний обʼєм','Кількість сетів, на якій ріст найкращий. Для грудей це приблизно від 6 до 16 сетів на тиждень: у цих межах кожен доданий сет ще дає помітну користь. План починає знизу і щотижня потроху додає.'],
+  MRV:['Максимальний відновлюваний обʼєм','Стеля: стільки сетів на тиждень, скільки мʼяз ще встигає відновити. Більше — втома росте, а повтори падають. Коли двічі поспіль повторів виходить менше, ніж минулого тижня, застосунок вважає це твоєю стелею і зменшує сети без твоєї участі.'],
+  RIR:['Повтори в запасі','Скільки повторів ще лишалось у запасі, коли сет закінчено. RIR 2 — можна було зробити ще два. RIR 0 — жодного, це відмова. На початку блоку план просить RIR 3 і щотижня зменшує його на один. За записаним RIR застосунок добирає вагу на наступний раз.'],
+  RPE:['Оцінка зусилля','Та сама оцінка важкості сету, тільки шкала навпаки: від 1 до 10. RPE 10 — більше жодного повтору. RPE 8 — лишалось ще два, тобто те саме, що RIR 2. Яка шкала зручніша, обираєш у налаштуваннях.'],
+  E1RM:['Орієнтовний одноповторний максимум','Вага, яку ти, ймовірно, піднімеш один раз. Пробувати максимум не треба: число рахується зі звичайного сету. Наприклад, 100 кг на 10 повторів — це приблизно 133 кг на один раз. Росте число від тренування до тренування — росте і сила.','1ПМ'],
+  STIM:['Стимулюючі повтори','Останні, найважчі повтори сету — саме вони найбільше змушують мʼяз рости. Застосунок рахує до пʼяти таких на сет. Наприклад, сет на 10 повторів із RIR 2 дає 3 стимулюючі повтори. Так зручно порівнювати свої тижні між собою.','Стим.'],
+  DL:['Розвантаження','Легкий тиждень у кінці блоку: половина сетів і менша вага. Тіло скидає накопичену втому, сили повертаються, і наступний блок починається свіжим.']
 };
+const abbrLabel=k=>(ABBR[k]&&ABBR[k][2])||k;
 function abbrSheet(k){
   const ks=[k].concat(Object.keys(ABBR).filter(x=>x!==k));
-  sheet('<h3>'+esc(tr('Що означають скорочення'))+'</h3>'+ks.map(x=>'<div class="abrow'+(x===k?' on':'')+'"><b>'+x+'</b><div><strong>'+esc(tr(ABBR[x][0]))+'</strong><span>'+esc(tr(ABBR[x][1]))+'</span></div></div>').join(''));
+  sheet('<h3>'+esc(tr('Що означають скорочення'))+'</h3>'+ks.map(x=>'<div class="abrow'+(x===k?' on':'')+'"><b>'+esc(tr(abbrLabel(x)))+'</b><div><strong>'+esc(tr(ABBR[x][0]))+'</strong><span>'+esc(tr(ABBR[x][1]))+'</span></div></div>').join(''));
 }
 /* "MEV ⓘ": the term stays, the circle says it can be explained. */
 const abbr=(k,label)=>'<button class="abbr" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Що таке'))+' '+k+'">'+(label==null?k:label)+'<i>i</i></button>';
 const infoBtn=k=>'<button class="infob" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Пояснення'))+'">'+icon('info',16)+'</button>';
+/* The small circled "i" that goes after a term wherever it is printed. A
+   span, not a button: it sits inside rows and tiles that are buttons
+   themselves, and a button inside a button is not HTML — the parser closes
+   the outer one. The tap never reaches the row under it. */
+const ABBR_KEY={MEV:'MEV',MAV:'MAV',MRV:'MRV',RIR:'RIR',RPE:'RPE',e1RM:'E1RM','1ПМ':'E1RM','1RM':'E1RM',E1RM:'E1RM',STIM:'STIM',DL:'DL'};
+function abbrInfo(k){
+  const key=ABBR_KEY[k]; if(!key)return'';
+  const open="event.stopPropagation();event.preventDefault();abbrSheet('"+key+"')";
+  return'<span class="abbri" role="button" tabindex="0" aria-label="'+esc(tr('Що таке'))+' '+esc(tr(abbrLabel(key)))+'" onclick="'+open+'" '+
+    'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){'+open+'}">i</span>';
+}
+/* Put that circle after the first term found in a piece of escaped text:
+   one per piece, so a sentence with three terms does not grow three circles.
+   A number that belongs to the term stays with it: "RIR 2 ⓘ", not "RIR ⓘ 2". */
+const ABBR_RE=/(^|[^\wЀ-ӿ])(MEV|MAV|MRV|RIR|RPE|e1RM|1ПМ|1RM)( \d+(?:[.,]\d+)?)?(?![\wЀ-ӿ])/;
+const abbrHas=html=>ABBR_RE.test(String(html||''));
+const abbrMark=html=>String(html||'').replace(ABBR_RE,(m,pre,k,num)=>pre+k+(num||'')+abbrInfo(k));
 
 /* Any exercise name anywhere opens that exercise's card. From inside a sheet
    the sheet closes first, so back returns to the screen under it. */
@@ -485,19 +510,30 @@ function coachNotes(list,o){
   const shown=NOTESOPEN?c:c.slice(0,COACH_SHOW);
   let h='<div class="card anlist">'+shown.map(function(x,i){
     const sub=x.s||(x.p?x.p.split(/(?<=[.!?])\s/)[0]:'');
+    /* One circle a row: after the term in the title, or else in the line under it. */
+    let t=esc(tr(x.t)), u=esc(tr(sub));
+    if(abbrHas(t))t=abbrMark(t); else u=abbrMark(u);
     return'<button class="anrow" onclick="coachSheet('+i+')"><span class="ansym '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span>'+
-      '<span class="grow"><b>'+esc(tr(x.t))+'</b>'+(sub?'<small>'+esc(tr(sub))+'</small>':'')+'</span>'+icon('fwd',16)+'</button>';
+      '<span class="grow"><b>'+t+'</b>'+(sub?'<small>'+u+'</small>':'')+'</span>'+icon('fwd',16)+'</button>';
   }).join('');
   if(c.length>COACH_SHOW)h+='<button class="exmore" onclick="NOTESOPEN=!NOTESOPEN;render()">'+esc(tr(NOTESOPEN?'Згорнути':'Показати все'))+' · '+c.length+'</button>';
   return h+'</div>';
 }
+/* A row of the sheet. {l,v,of} is a bar against a landmark; {l,t} is a name
+   with its figure and no bar; `raw` marks a label that is a name — an
+   exercise — which the dictionary must leave alone. */
 function coachSheet(i){
   const x=COACHLIST[i]; if(!x)return;
-  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span><div><h3>'+esc(tr(x.t))+'</h3>'+(x.s?'<span class="tiny dim">'+esc(tr(x.s))+'</span>':'')+'</div></div>';
+  let t=esc(tr(x.t)), u=x.s?esc(tr(x.s)):'', marked=false;
+  if(abbrHas(t)){t=abbrMark(t);marked=true} else if(abbrHas(u)){u=abbrMark(u);marked=true}
+  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
   if(x.items&&x.items.length){
-    h+='<div class="anbars">'+x.items.map(function(it){
+    h+='<div class="anbars">'+x.items.map(function(it,n){
+      const name=it.raw?usr(it.l):esc(tr(it.l));
+      if(it.of==null)return'<div class="anbar"><div class="spread"><span>'+name+'</span><span class="num tiny dim">'+esc(tr(it.t||''))+'</span></div></div>';
       const pct=Math.max(4,Math.min(100,it.of?it.v/it.of*100:0));
-      return'<div class="anbar"><div class="spread"><span>'+esc(tr(it.l))+'</span><span class="num tiny dim">'+it.v+' / '+it.of+' '+esc(x.unit||'')+'</span></div>'+
+      /* The unit is a term too; explained once, on the first bar, unless the head already did. */
+      return'<div class="anbar"><div class="spread"><span>'+name+'</span><span class="num tiny dim">'+it.v+' / '+it.of+' '+esc(x.unit||'')+(n===0&&!marked?abbrInfo(x.unit):'')+'</span></div>'+
         '<i><b class="'+esc(x.k||'')+'" style="width:'+pct.toFixed(0)+'%"></b></i></div>';
     }).join('')+'</div>';
   }

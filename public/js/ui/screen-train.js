@@ -244,7 +244,7 @@ function trainBento(m,w){
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
-  h+=tile({cap:'Стим. повтори',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
+  h+=tile({cap:'Стим. повтори',capInfo:'STIM',sub:'цього тижня'+(st.unrated?' · без RIR: '+st.unrated+' сетів':''),cls:'tall',
     value:st.stim,unit:'повт.',onclick:'stimSheet()'});
   h+=activityCard();
   h+='</div>';
@@ -320,7 +320,7 @@ function viewLog(){
     '<div class="logstat"><b class="num">'+st.sets+'</b><span>Сети</span></div>'+
     '<div class="logstat"><b class="num">'+st.stim+'</b><span>Стим. повт.</span></div>'+
     '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
-    '<div class="logsub"><span>'+tgt+'</span><button class="link tiny" onclick="showMuscles()">М’язи за сесію</button></div>';
+    '<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">М’язи за сесію</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -343,7 +343,7 @@ function viewLog(){
     const eff=effortScale()!=='off';
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>кг</span><span>Повт.</span>'+
-       (eff?'<span>'+effortName()+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
+       (eff?'<span>'+effortName()+(ei===0?abbrInfo(effortName()):'')+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
     en.sets.forEach((s,si)=>{
       const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');

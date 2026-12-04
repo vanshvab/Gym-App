@@ -43,12 +43,12 @@ function exProgress(rows){
   const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0);
   const fmt=v=>EXMETRIC==='vol'?Math.round(v).toLocaleString(LOC()):String(Math.round(v*10)/10);
   const span={session:tr('за')+' '+f.length+' '+plural3(f.length,'сесію','сесії','сесій'),week:tr('за 12 тижнів'),month:tr('за 12 місяців')}[EXPER];
-  let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+'</span></div>';
+  let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC])+'</span></div>';
   if(f.length){
     const last=f[f.length-1][k], first=f[0][k], dv=last-first, up=dv>0, same=Math.abs(dv)<0.05;
     hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(tr(EXUNIT[EXMETRIC]))+'</i>'+
       (f.length>1?'<span class="exdelta'+(same?'':up?' up':' down')+'">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+
-      '<span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+' · '+esc(tr('останнє'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
+      '<span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC])+' · '+esc(tr('останнє'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
   }
   return'<div class="card exprog">'+
     '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(tr(EXMS[m]))+'</button>').join('')+'</div>'+
@@ -74,11 +74,11 @@ function exTable(rows){
 /* Records as tiles: the number first, what it is and when under it. The
    best weight for each rep count is a strip to scroll, lightest reps first. */
 function exRecords(P){
-  const t=(lab,v,u,d)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
+  const t=(lab,v,u,d,ab)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
     '<span class="tiny dim">'+(d?esc(fmtD(d)):'&nbsp;')+'</span></div>';
   let h='<div class="sectitle">Рекорди</div><div class="exrecs">'+
     t('Найбільша вага',P.hw?P.hw:'—',P.hw?'кг':'',P.hwD)+
-    t('Орієнтовний 1ПМ',P.b1?(Math.round(P.b1*10)/10):'—',P.b1?'кг':'',P.b1D)+
+    t('Орієнтовний 1ПМ',P.b1?(Math.round(P.b1*10)/10):'—',P.b1?'кг':'',P.b1D,'E1RM')+
     (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">'+esc(tr('вага × повтори'))+'</span></div>':t('Найкращий сет','—','',''))+
     t('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
   const reps=Object.keys(P.byReps).map(Number).sort((a,b)=>a-b);

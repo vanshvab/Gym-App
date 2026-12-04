@@ -853,42 +853,38 @@ const DAYKIND={train:'день тренування',rest:'день відпоч
 
 /* ---------- coach rules that need both sides ---------- */
 function nutritionCoach(){
-  const out=[], e=expenditure(), s=trendSeries(30), w=trendAt(s,today());
+  const out=[], e=expenditure();
   const wk=weekStart(today()), v=weeklyVol(wk);
   const sets=sum(Object.values(v));
-  const fd=foodDays(7).filter(x=>x.kcal>0&&x.counted);
   const g=ST.profile.goal;
 
   /* The phase first: its pace, its stops, its length. */
   nutritionStatus().forEach(x=>out.push(x));
 
   if(e&&g==='bulk'&&e.intake<=e.tdee+50)
-    out.push({k:'bad',t:'Маса без профіциту',
-      p:'Їси '+e.intake+' ккал при витратах '+e.tdee+'. Це підтримка, не набір. Тренування без надлишку енергії дають менше, ніж можуть.'});
+    out.push({k:'bad',t:'Маса без профіциту',s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
+      p:'Їжі зараз вистачає лише на те, щоб тримати вагу. Для набору треба їсти трохи більше, ніж витрачаєш: без цього тренування дають менше росту, ніж могли б. Додай 200–300 ккал на день.'});
 
   if(e&&g==='cut'&&sets>0){
     let over=0; Object.keys(MUS).forEach(k=>{if(volStatus(k,v[k]||0)==='over'||volStatus(k,v[k]||0)==='above')over++});
     if(over>=3&&e.intake<e.tdee-500)
-      out.push({k:'bad',t:'Дефіцит плюс обʼєм вище MAV',
-        p:over+' груп працюють вище MAV при дефіциті '+(e.tdee-e.intake)+' ккал. На сушці відновлення вже обмежене — або ріж обʼєм, або зменшуй дефіцит.'});
+      out.push({k:'bad',t:'Дефіцит плюс обʼєм вище MAV',s:'груп вище MAV: '+over+' · дефіцит '+(e.tdee-e.intake)+' ккал на день',
+        p:'MAV — межа, до якої додаткові сети ще дають користь. Коли їжі замало, тіло відновлюється гірше і стільки сетів не витягує: втома росте, а користі немає. Або прибери в цих групах по 2–3 сети на тиждень, або зменш дефіцит.'});
   }
 
-  if(fd.length>=3&&w){
-    const p=avg(fd.map(x=>x.p))/w;
-    if(sets>60&&p<1.6)
-      out.push({k:'warn',t:'Білок не тягне такий обʼєм',
-        p:p.toFixed(1)+' г/кг при '+Math.round(sets)+' сетах на тиждень. Що більший обʼєм, то вище потреба — тримай 1.8–2.2 г/кг.'});
-  }
+  /* Protein is judged once, in coach(): grams per kilogram over the last
+     finished days. A second note here used to tie the need to the number of
+     sets, which no source does, and could contradict the first. */
 
   const m=ST.mesos.find(x=>x.active);
   if(m&&isDeload(m,mesoWeek(m))&&e&&e.intake>e.tdee+300&&g==='cut')
-    out.push({k:'warn',t:'Делоад і профіцит одночасно',
-      p:'На делоаді витрати падають. Якщо їси як на важкому тижні, тиждень відновлення коштуватиме жиру.'});
+    out.push({k:'warn',t:'Делоад і профіцит одночасно',s:'їси '+e.intake+' ккал · витрачаєш '+e.tdee+' ккал',
+      p:'На легкому тижні калорій витрачається менше. Якщо їсти стільки ж, як на важкому, зайве піде в жир. На цей тиждень тримай калорії ближче до своїх витрат.'});
 
   const td=dayTargets(today());
   if(td.kind==='train'||td.kind==='rest')
-    out.push({k:'cool',t:'Сьогодні '+DAYKIND[td.kind],
-      p:'Ціль '+td.kcal+' ккал, вуглеводів '+td.c+' г. Тижнева сума та сама — вуглеводи просто стоять там, де ти працюєш.'});
+    out.push({k:'cool',t:'Сьогодні '+DAYKIND[td.kind],s:'ціль '+td.kcal+' ккал · вуглеводів '+td.c+' г',
+      p:'За тиждень калорій виходить стільки ж. Просто в дні тренувань вуглеводів більше, бо саме тоді вони потрібні для роботи, а в дні відпочинку — менше.'});
 
   return out;
 }
