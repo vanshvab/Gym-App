@@ -1901,6 +1901,15 @@ textarea{resize:vertical;min-height:76px}
 .swrow:active .sw::after{width:31px}
 .swrow[aria-checked="true"]:active .sw::after{transform:translateX(16px)}
 .mscard .swrow{min-height:50px;padding:0}
+.mstime{width:100%;text-align:left;color:var(--fg)}
+.mstv{min-width:76px;padding:7px 12px;border-radius:10px;background:var(--ctl);font-size:16px;font-weight:600;text-align:center}
+.mstv.unset{color:var(--fg-3);font-weight:500;font-size:14px}
+.mstime.open .mstv{background:var(--fg);color:var(--bg)}
+.mstime.bad .mstv{box-shadow:inset 0 0 0 1.5px var(--warn);color:var(--warn)}
+.mstime.bad>svg{color:var(--warn)}
+.mswheel{border-top:0;border-bottom:1px solid var(--line);height:180px}
+.mswheel .whband{background:var(--ctl)}
+.msclear{position:absolute;right:0;bottom:8px}
 .mwhint{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px;padding:14px;border-radius:16px;
   background:color-mix(in srgb,var(--hi) 10%,var(--tile));border:1px solid color-mix(in srgb,var(--hi) 28%,transparent)}
 .mwhint>svg{flex:0 0 auto;color:var(--hi);margin-top:1px}

@@ -545,8 +545,10 @@ t('the spacing and the portion advice agree on how many meals',function(){
   const adv=A.mealAdvice({meals:3,protein:220});
   const nums=adv.filter(function(a){return a.k==='warn'}).map(function(a){
     const m=a.d.match(/(?:Розбий на|Спробуй) (\d+)/); return m?m[1]:null}).filter(Boolean);
-  ok(nums.length>=2,'expected both warnings, got '+nums.length);
-  is(nums[0],nums[1],'the screen suggests two different meal counts');
+  /* Since the portion warning carries the spacing too, the screen states one
+     meal count once; if both cards do appear, they must agree. */
+  ok(nums.length>=1,'expected a suggested meal count');
+  if(nums.length>1)is(nums[0],nums[1],'the screen suggests two different meal counts');
 });
 /* It used to answer "try 5 meals instead of 5". */
 t('it never recommends the number already set',function(){

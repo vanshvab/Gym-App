@@ -454,14 +454,23 @@ function mwHourProblems(st){
     d:'Постав різні години, інакше день виходить або нульовий, або цілодобовий, '+
       'і апка вирішувала б це за тебе. Зараз обидва стоять на '+hh(st.first)+'.'});
 
-  if(len>0&&st.sleep!=null&&off(st.sleep)<len)
-    out.push({f:'sleep',t:'Сон стоїть посеред дня',
+  const badSleep=len>0&&st.sleep!=null&&off(st.sleep)<len;
+  /* The fix to offer: the same clock reading twelve hours round, when that
+     lands outside the eating day — 12:00 meant as 00:00, 11 as 23. */
+  let sleepFix=null;
+  if(badSleep){const alt=(st.sleep+720)%1440;if(off(alt)>=len)sleepFix=alt}
+  if(badSleep)
+    out.push({f:'sleep',fix:sleepFix,t:'Сон стоїть посеред дня',
       d:'Указана година сну — '+hh(st.sleep)+
-        ', а це середина твого харчового дня. Зазвичай це промах з AM/PM на колесі часу. '+
-        'Постав правильну, бо від неї апка рахує, коли вже не варто наїдатися.'});
+        ', а це середина твого харчового дня. '+
+        (sleepFix!=null?'Мабуть, малось на увазі '+hh(sleepFix)+'. ':'')+
+        'Часта плутанина з AM/PM: 12:00 PM — це полудень, а північ — 12:00 AM.'});
 
   /* Between bedtime and the first meal, measured the same way. */
-  if(st.train!=null&&st.sleep!=null){
+  /* Judged against a bedtime that is itself wrong, training would be flagged
+     for the sleep field's mistake — one error reported twice, the second
+     time on the wrong row. */
+  if(st.train!=null&&st.sleep!=null&&!badSleep){
     const ds=function(m){return(((m-st.sleep)%1440)+1440)%1440};
     const night=ds(st.first);
     if(night>0&&ds(st.train)>0&&ds(st.train)<night)
@@ -487,7 +496,7 @@ function mealAdvice(opt){
 
   /* Said before anything else, because every other line on the screen is
      measured from these hours and one of them is impossible. */
-  mwHourProblems(st).forEach(function(p){out.push({k:'warn',t:p.t,d:p.d,f:p.f})});
+  mwHourProblems(st).forEach(function(p){out.push({k:'warn',t:p.t,d:p.d,f:p.f,fix:p.fix})});
 
   let gap=plan.length>1?plan[1]-plan[0]:0; if(gap<0)gap+=1440;
   const bw=opt.bw||((ST.profile&&(ST.profile.bw||[]).length)?ST.profile.bw[ST.profile.bw.length-1].kg:0);
@@ -539,7 +548,7 @@ function mealAdvice(opt){
     out.push({k:'warn',t:'За раз виходить забагато їжі',
       d:'На один прийом випадає '+fnum(perMeal)+' г білка. '+mwProteinWays(perMeal)+
         ' за раз. Засвоїться й більше — ліміту немає, просто це важко зʼїсти. Розбий на '+n+
-        ' '+mwMealWord(n)+': вийде по '+fnum(each)+' г на прийом.'});
+        ' '+mwMealWord(n)+': вийде по '+fnum(each)+' г на прийом.'+(gap>=5*60?' '+'Заодно скоротяться проміжки — зараз вони по '+mwGapWord(plan)+'.':'')});
   }
 
   /* It used to say "try 5 meals instead of 5" to anybody already eating five
@@ -547,7 +556,9 @@ function mealAdvice(opt){
      raised past it. Advice that recommends what is already set reads as a
      bug, because it is one. Above eight there is nothing left to suggest, so
      the spacing is reported without a number to change. */
-  if(gap>=5*60){
+  /* Already said inside the warning above when that one fired: one answer,
+     "eat more often", with both reasons, not two cards with it. */
+  if(gap>=5*60&&!heavy){
     const more=suggest;
     out.push({k:'warn',
       t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
