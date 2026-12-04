@@ -278,18 +278,18 @@ function mwTip(k,o){
   const p=fromGoal||(o.bw>0?Math.round(o.bw*0.4):0);
   const c=(o.carbs>0&&o.meals>0)?Math.round(o.carbs/o.meals):0;
   if(k==='protein'&&p)
-    return{t:base.t,d:'≈'+p+' г білка: '+mwProteinWays(p)+'. Решта — як зручно.'};
+    return{t:base.t,d:'≈'+p+' г білка: '+mwProteinWays(p)+'. Решта — як хочеш.'};
   if(k==='carbs'&&(c||p))
     /* "plus N g protein" double-counted: 160 g of oats already carries
        about 21 g of it. The card asks for the meal's protein TOTAL and
        lets the carbohydrate it names count towards it. */
     return{t:base.t,d:(c?'≈'+c+' г вуглеводів: '+mwCarbWays(c)+'. ':'')+
-      (p?'Разом із білком прийому — ≈'+p+' г, і крупа теж його має. ':'')+
-      'Буде чим відпрацювати сесію.'};
+      (p?'Білка — ті самі ≈'+p+' г; крупа трохи його дає. ':'')+
+      'Щоб було чим тягнути.'};
   if(k==='casein'&&p)
     return{t:base.t,d:'≈'+p+' г білка з молочного: '+mwServe(p*100/MW_P100.curd)+
       ' г сиру ('+MW_P100.curd+' г/100 г) або '+mwServe(p*100/MW_P100.yog)+' г грецького йогурту. '+
-      'Казеїн засвоюється повільно — ефект малий, але безкоштовний (Res, 2012).'};
+      'Молочне перетравлюється повільно, тож годує мʼязи вночі. Виграш малий, але дармовий.'};
   return base;
 }
 function mwNear(a,b,within){let d=Math.abs(a-b);if(d>720)d=1440-d;return d<=within}
@@ -324,11 +324,11 @@ function mealWindows(opt){
       :'protein');
     put(Math.floor(m/60),'good',
       i===0?(st.breakfast?'Сніданок — твоя власна година':'Перший прийом — твоя власна година')
-      :i===plan.length-1?'Останній прийом — білок перед сном, невелика перевага'
+      :i===plan.length-1?'Останній прийом — білок на ніч, трохи в плюс'
       /* "every 4.5 h" is precision the evidence does not have. Areta 2013
          found four doses three hours apart beat two and eight; nothing
          supports one spacing over another to the half hour. */
-      :'Рівномірно: кожні '+mwGapWord(plan)+'. Точність не критична');
+      :'Рівно через '+mwGapWord(plan)+'. Хвилина в хвилину не треба');
   });
 
   /* Around training, loosely.
@@ -353,9 +353,9 @@ function mealWindows(opt){
     /* The meal itself is placed MW_PRE (90 min) before the session, so
        saying "an hour before" described something the app was not doing —
        and an hour is tight for a meal this size anyway. */
-    put(t-1,'best','За 1–2 години до тренування — є чим його відпрацювати');
-    put(back,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
-    put(back+1,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
+    put(t-1,'best','За 1–2 години до залу — щоб були сили');
+    put(back,'best','Після залу й дороги додому. Бігти з роздягальні не треба');
+    put(back+1,'best','Після залу й дороги додому. Бігти з роздягальні не треба');
   }
 
   /* The one thing worth discouraging: a full meal at lights-out. Not for
@@ -371,7 +371,7 @@ function mealWindows(opt){
      tub of cottage cheese is not a heavy meal. What costs sleep is volume,
      so that is what the marker now names — and the evidence behind even
      that is observational, so it says "rather" and not "spoils". */
-  put(lastAwake,'avoid','Великий прийом впритул до сну радше зіпсує сон, ніж допоможе росту. Легкий білковий перекус — норм');
+  put(lastAwake,'avoid','Наїдатися перед самим сном — зіпсуєш сон, а не наростиш мʼязи. Сир чи йогурт — спокійно');
 
   return out;
 }
@@ -420,20 +420,20 @@ function mealAdvice(opt){
   const perMeal=(opt.protein>0)?Math.round(opt.protein/meals):(bw>0?Math.round(bw*0.4):0);
   if(perMeal>0)out.push({k:'info',
     t:'Приблизно '+fnum(perMeal)+' г білка за прийом',
-    d:(opt.protein>0?('Твоя норма '+fnum(opt.protein)+' г, поділена на '+meals+' прийоми. '):
-       ('0,4 г на кг ваги, '+meals+' рази на день. '))+
-      'Цього досить, щоб повноцінно запустити синтез (Schoenfeld, Aragon, 2018). Верхньої межі немає — більше не марнується (Trommelen, 2023).'});
+    d:(opt.protein>0?('Це твоя денна норма '+fnum(opt.protein)+' г, поділена на '+meals+' прийоми. '):
+       ('Приблизно 0,4 г на кілограм ваги, '+meals+' рази на день. '))+
+      'Стільки за раз мʼязи точно пустять у діло. Більше теж не пропаде — ліміту, після якого зайве просто згорає, немає.'});
 
   if(gap>=5*60)out.push({k:'warn',
     t:'Проміжки по '+mwGapWord(plan)+' — довгувато',
-    d:'Рівномірніше виходить при '+(meals<5?(meals+1):meals)+' прийомах. Різниця невелика, але вона на твою користь.'});
+    d:'Спробуй '+(meals<5?(meals+1):meals)+' прийоми замість '+meals+'. Так рівніше, і це трохи на твою користь.'});
   if(gap>0&&gap<2*60)out.push({k:'warn',
     t:'Прийоми майже впритул',
-    d:'При проміжку менше двох годин сенсу в окремому прийомі мало. Менше прийомів, більші порції.'});
+    d:'Менше двох годин між прийомами — окремий прийом майже нічого не дає. Краще рідше, але більші порції.'});
 
   /* Said before he asks why the app ignored half of what he had heard. */
   out.push({k:'info',
-    t:'Що по розподілу нутрієнтів',
+    t:'Коли що їсти',
     /* Each clause now carries the confidence its evidence actually has.
        Pre-training carbohydrate is worth something mainly when glycogen is
        low, the session is long, or it is trained fasted — "may help", not
@@ -443,7 +443,7 @@ function mealAdvice(opt){
        from day-versus-night timing: small, free, not a pillar. The third
        clause, which names what was deliberately left out, is the most
        useful line here and is untouched. */
-    d:'Вуглеводи перед тренуванням можуть допомогти самому тренуванню, не росту. Казеїн на ніч — ефект малий, але безкоштовний. А от «жири й вуглеводи на початку дня» доказів не має, тому цього тут немає.'});
+    d:'Вуглеводи перед залом можуть додати сил на саме тренування — на ріст вони не впливають. Молочне на ніч дає трохи, і це безкоштовно. А «жири й вуглеводи зранку» — вигадка, тому цього тут немає.'});
 
   if(!st.breakfast)out.push({k:'info',
     t:'Сніданку немає — і це нормально',

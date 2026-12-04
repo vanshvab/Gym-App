@@ -195,9 +195,12 @@ t('only the two nutrient claims that hold up are drawn',()=>{
 t('the advice says out loud which timing claim it refused, and why',()=>{
   reset(8*60,21*60,18*60);
   const adv=A.mealAdvice({meals:4,bw:80});
-  const nut=adv.filter(a=>/нутрієнт/i.test(a.t))[0];
-  ok(nut,'the nutrient-timing line is there');
-  ok(/доказ/i.test(nut.d),'and it names what has no evidence: '+nut.d);
+  /* Found by what it SAYS, not by a word in its title: the title used to
+     read "nutrient distribution", which is not a phrase anybody says out
+     loud, and the text is written for a person in a gym. */
+  const nut=adv.filter(a=>/вигадка|доказ/i.test(a.d))[0];
+  ok(nut,'the line that names the claim the app refused is gone');
+  ok(/зранку|початку дня/i.test(nut.d),'and it names which claim: '+nut.d);
   /* the protein dose is concrete when the weight is known */
   ok(adv.some(a=>/32/.test(a.t)),'0.4 g/kg of 80 kg is 32 g per sitting');
 });
@@ -394,25 +397,31 @@ t('the app does not claim a ceiling nobody has found',()=>{
   const all=A.mealAdvice({meals:4,bw:82,protein:175}).map(a=>a.t+' '+a.d).join(' ');
   ok(!/не росте|не зросте|межа засвоєння|більше не засвоїться/.test(all),
      'a ceiling on protein synthesis is back on the screen: '+all);
-  ok(/Верхньої межі немає/.test(all),'and the absence of one is said out loud');
-  ok(/Trommelen/.test(all),'with the work that showed it');
+  /* The meaning, not the citation: the text is written for a person in a
+     gym, so a surname and a year earn no space. What has to survive is that
+     the app says plainly there is no limit past which extra protein is
+     wasted. */
+  ok(/ліміту.*немає|немає.*ліміту/.test(all),
+     'the absence of a ceiling is no longer said out loud: '+all);
+  ok(!/[A-Z][a-z]+,? 20[0-9][0-9]/.test(all),
+     'a surname and a year are back in advice meant for a person: '+all);
 });
 
 t('what is said about timing carries the confidence its evidence has',()=>{
   const all=A.mealAdvice({meals:4,bw:82,protein:175}).map(a=>a.d).join(' ');
   /* Pre-sleep casein is one borderline acute finding, not a pillar. */
-  ok(/ефект малий/.test(all),'casein is still sold as if it were settled: '+all);
+  ok(/виграш малий|дає трохи|малий/i.test(all),'casein is still sold as if it were settled: '+all);
   /* Pre-training carbohydrate helps the session, and only maybe. */
-  ok(/можуть допомогти/.test(all),'pre-training carbs are stated too firmly');
+  ok(/можуть додати|можуть допомогти/.test(all),'pre-training carbs are stated too firmly');
   /* And the line that names what was left out is the most useful one here. */
-  ok(/доказів не має/.test(all),'the deliberately excluded claim is no longer named');
+  ok(/вигадка|доказів не має/.test(all),'the deliberately excluded claim is no longer named');
 });
 
 t('a spacing is a range of hours, not a decimal',()=>{
   for(let first=5*60;first<=11*60;first+=30)for(let n=3;n<=6;n++){
     reset(first,21*60,null,23*60);
     const w=A.mealWindows({meals:n});
-    const line=(w.find(h=>/Рівномірно/.test(h.why))||{}).why||'';
+    const line=(w.find(h=>/Рівно через|Рівномірно/.test(h.why))||{}).why||'';
     if(!line)continue;
     ok(!/[0-9]\.[0-9]/.test(line),'a decimal hour reads as a prescription: '+line);
   }
@@ -427,8 +436,8 @@ t('the last meal and the hour to avoid stop contradicting each other',()=>{
   const w=A.mealWindows({meals:4});
   const avoid=(w.find(h=>h.kind==='avoid')||{}).why||'';
   ok(avoid,'there is still a marker');
-  ok(/Великий прийом/.test(avoid),'it is about the size of the meal: '+avoid);
-  ok(/перекус/.test(avoid),'and it says a light protein snack is fine');
+  ok(/Наїдатися|Великий прийом/.test(avoid),'it is about the size of the meal: '+avoid);
+  ok(/сир|йогурт|перекус/i.test(avoid),'and it says a light protein snack is fine');
   ok(!/Щільна їжа перед самим сном псує сон/.test(avoid),'the flat old claim is back');
 });
 
