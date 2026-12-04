@@ -127,7 +127,7 @@ function viewEx(p){
   /* The picture is a small rounded square beside the name; the movement
      itself, start and finish, plays inside "Техніка виконання". */
   const fr=typeof exFrames==='function'?exFrames(ex.id,ex):null;
-  h+='<div class="exhead2">'+(fr?'<button class="exhpic" aria-label="'+esc(tr('Техніка виконання'))+'" onclick="exTechOpen(\''+esc(id)+'\')">'+exPic(ex,76)+'</button>':'')+
+  h+='<div class="exhead2">'+(fr?'<button class="exhpic" aria-label="'+esc(tr('Техніка виконання'))+'" onclick="exTechOpen(\''+esc(id)+'\')">'+exPic(ex,52)+'</button>':'')+
     '<div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
 
   /* The names, and the same thing drawn: full strength for what the movement
