@@ -149,7 +149,9 @@ const SAM=new Set(['сам']);
 
 function files(){
   const out=[];
-  ['ui','domain','data','core'].forEach(d=>fs.readdirSync(path.join(ROOT,d)).forEach(f=>{
+  /* data/strings holds the keyed text: its Ukrainian halves are addressed to
+     the reader like any other, so they are read too. */
+  ['ui','domain','data','core','data/strings'].filter(d=>fs.existsSync(path.join(ROOT,d))).forEach(d=>fs.readdirSync(path.join(ROOT,d)).forEach(f=>{
     if(f.endsWith('.js')&&!SKIP.has(d+'/'+f))out.push(d+'/'+f);
   }));
   out.push('app.js');

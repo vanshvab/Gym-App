@@ -18,7 +18,14 @@ const RU_LETTERS=/[ыъэё]/;
 /* Words that are Russian and are not also Ukrainian. Kept short and specific:
    a long list of near-misses would flag honest Ukrainian text and the check
    would stop being read. */
-const RU_WORDS=/\b(жим лежа|приседани|становая|подъем|отжимани|разведени|сведени|тяга верхнего|бицепс бедра|ягодичн|мышц|упражнени|повторени|вес|подход)\w*/i;
+/* \b is an ASCII word edge and never fires between two Cyrillic letters or
+   after a quote, so the boundary is spelled out with Unicode letters. */
+const RU_WORDS=new RegExp('(?<!\\p{L})(?:'+
+  /* stems: any ending is still Russian */
+  '(?:приседани|становая|подъем|отжимани|разведени|сведени|ягодичн|мышц|упражнени|повторени|подход)\\p{L}*'+
+  /* whole words only: "лежачи" and "вести" are Ukrainian */
+  '|(?:жим лежа|тяга верхнего|бицепс бедра|вес|веса|весом)(?!\\p{L})'+
+  ')','iu');
 
 function boot(){
   const mem={};
@@ -69,7 +76,9 @@ t('descriptions and technique in both languages are clean',()=>{
 });
 
 t('the translation dictionary and the interface are clean',()=>{
-  const files=['data/i18n.js'].concat(fs.readdirSync(path.join(ROOT,'ui')).map(f=>'ui/'+f));
+  const SD=path.join(ROOT,'data','strings');
+  const files=['data/i18n.js'].concat(fs.readdirSync(path.join(ROOT,'ui')).map(f=>'ui/'+f))
+    .concat(fs.existsSync(SD)?fs.readdirSync(SD).filter(f=>f.endsWith('.js')).map(f=>'data/strings/'+f):[]);
   files.forEach(f=>{
     const src=fs.readFileSync(path.join(ROOT,f),'utf8');
     src.split('\n').forEach((line,i)=>{

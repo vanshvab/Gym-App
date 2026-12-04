@@ -23,75 +23,9 @@ const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css'
   '.json':'application/json','.png':'image/png','.svg':'image/svg+xml',
   '.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 
-/* Every screen the app can draw, reached the way the app reaches it. */
-const SCREENS=[
-  ['training',   "TAB='train';NAV=[]"],
-  ['food',       "TAB='food';NAV=[]"],
-  ['crew',       "TAB='crew';NAV=[]"],
-  ['progress',   "TAB='prog';NAV=[]"],
-  ['profile',    "TAB='me';NAV=[]"],
-  ['library',    "NAV=[{screen:'lib',params:{}}]"],
-  ['how',        "NAV=[{screen:'how',params:{}}]"],
-  ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
-  ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
-  ['activities', "NAV=[{screen:'acts',params:{}}]"],
-  /* The full-screen search, once per kind of search there is. It used to be
-     reached through the Add food sheet; it is a screen of its own now, so it
-     is listed here or it would stop being checked in English at all. */
-  ['search: food',     "NAV=[{screen:'search',params:{id:'food'}}]"],
-  ['search: exercise', "window.__pick=function(){};window.__pickm='';window.__pickeq='';window.__pickn=0;"+
-                       "NAV=[{screen:'search',params:{id:'exercise'}}]"],
-  /* openBuilder() takes a plan to start from now, not a mode: the RP choice
-     moved to its own screen. Passing 'rp' here threw, which is this test
-     being out of date rather than the app being broken. */
-  ['builder',    "openBuilder();NAV=[{screen:'mesoNew',params:{}}]"],
-  ['run',        "startPlan&&startPlan();NAV=[{screen:'run',params:{}}]"],
-  /* The end of a session: the note, the duration and the four daily
-     questions. It needs a day open to draw anything, hence beginDay. */
-  ['finish',     "beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]"]
-];
-/* Sheets are drawn over a screen and are easy to forget. */
-/* Sheets are drawn over a screen and are easy to forget. Each one added here
-   has caught something: the profile sheet was showing "REST ЗА
-   ЗАМОВЧУВАННЯМ", a dictionary key matching the first word of a heading and
-   leaving the rest of it in Ukrainian. */
-/* Every sheet the app can draw with no arguments. Sheets are drawn over a
-   screen and are the easiest thing to forget, which is why this list is now
-   derived from what exists rather than kept by hand: three of the four
-   entries it used to hold were names that no longer existed —
-   `checkinSheet` for `checkInSheet`, and two that were renamed when the
-   import was rebuilt — so they had been reporting SKIP, and a skipped check
-   is a check that is not running.
-
-   A sheet that needs state to open is still listed. It is counted as a skip
-   with its reason printed, so the gap is visible rather than silent. */
-const SHEETS=[
-  ['account',        'editAccount'],
-  ['activity',       'actSheet'],
-  ['sign in',        'authSheet'],
-  ['check-in',       'checkInSheet'],
-  ['enter code',     'codeSheet'],
-  ['coverage',       'coverageSheet'],
-  ['goals',          'goalsSheet'],
-  ['import files',   'importFilesSheet'],
-  ['import',         'importSheet'],
-  ['new exercise',   'newExSheet'],
-  ['new food',       'newFoodSheet'],
-  ['odd data',       'oddSheet'],
-  ['partial days',   'partialDaysSheet'],
-  ['phase',          'phaseSheet'],
-  ['food page',      'openPortion', 'FOOD_BASE[20]'],
-  ['own food',       'openPortion', "{name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}}"],
-  ['label camera',   'scanSheet', "'label'"],
-  ['profile',        'profileSheet'],
-  ['quick add',      'quickAddSheet'],
-  ['scan',           'scanSheet'],
-  ['superset',       'ssSheet'],
-  ['stimulus',       'stimSheet'],
-  ['undo import',    'undoImportSheet'],
-  ['discard draft',  'mbDiscardSheet'],
-  ['gym and body',   'gymSheet']
-];
+/* The screens and sheets to draw are shared with test/ui-uk.test.js, so the
+   two languages are swept over exactly the same list. */
+const {SCREENS,SHEETS}=require('./sweep.js');
 
 const CYR=/[Ѐ-ӿ]/;
 

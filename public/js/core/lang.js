@@ -119,8 +119,8 @@ function t(key,params){
   const e=STR[key];
   if(!e)return key;
   const lang=LANGUAGE(), p=params||{};
-  let v=lang==='uk'&&e.uk!=null&&e.uk!==''?e.uk:e.en;
-  v=pickForm(v,p.n,lang==='uk'&&e.uk!=null&&e.uk!==''?'uk':'en');
+  let v=lang==='uk'&&e.uk!=null&&e.uk!==''?pickForm(e.uk,p.n,'uk'):null;
+  if(v==null||v==='')v=pickForm(e.en,p.n,'en');          // no Ukrainian (or no such form): the English, whole
   return String(v).replace(/\{(\w+)\}/g,function(m,k){
     if(!Object.prototype.hasOwnProperty.call(p,k)||p[k]==null)return m;
     return typeof p[k]==='number'?fmtNum(p[k]):String(p[k]);

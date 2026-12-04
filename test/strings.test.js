@@ -1,0 +1,150 @@
+/* OVERHUMAN — the keyed strings are complete, used, and load
+   English is the source language: every key in public/js/data/strings/ has its
+   English first and its Ukrainian beside it (core/lang.js). This reads every
+   string file and every source file and fails when:
+
+     - a key has no English, or no Ukrainian;
+     - the two languages do not carry the same {placeholders} — a sentence that
+       loses its number in one language reads as broken;
+     - a plural entry lacks a form its language needs (English one/other,
+       Ukrainian one/few/many), or does not carry its {n};
+     - English holds Cyrillic, or Ukrainian holds none (an untranslated copy);
+     - a key is defined and never used, or used and never defined;
+     - a string file is not loaded by index.html or cached by the service worker.
+
+   Then it renders every plural key at 0, 1, 2, 5, 11, 21, 22, 25 in both
+   languages, which is where a hand-made rule breaks first.
+
+     node test/strings.test.js
+*/
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const PUB=path.join(__dirname,'..','public');
+const ROOT=path.join(PUB,'js');
+const SDIR=path.join(ROOT,'data','strings');
+const CYR=/[\u0400-\u04FF]/;
+
+let pass=0,fail=0;
+function test(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+':\n  '+e.message);fail++}}
+function none(list,what){if(list.length)throw new Error(list.length+' '+what+':\n  '+list.slice(0,40).join('\n  ')+(list.length>40?'\n  … and '+(list.length-40)+' more':''))}
+
+const html=fs.readFileSync(path.join(PUB,'index.html'),'utf8');
+const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');
+const files=fs.existsSync(SDIR)?fs.readdirSync(SDIR).filter(f=>f.endsWith('.js')).sort():[];
+
+/* Boot the engine and every string file the way the page does, in the order
+   index.html loads them, in a context whose language can be switched. */
+function boot(lang){
+  const mem={};
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isNaN,isFinite,Error,
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
+  vm.createContext(ctx);
+  const order=files.slice().sort((a,b)=>html.indexOf('js/data/strings/'+a)-html.indexOf('js/data/strings/'+b));
+  const src=['core/dates.js','core/store.js','core/lang.js'].concat(order.map(f=>'data/strings/'+f))
+    .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  vm.runInContext(src+';ST.settings.lang='+JSON.stringify(lang)+';globalThis.A={t,STR};',ctx);
+  return ctx.A;
+}
+
+let A=null;
+test('every string file loads, and no key is defined twice',()=>{ A=boot('en') });
+const STR=A?A.STR:{};
+const keys=Object.keys(STR);
+const holes=(v)=>typeof v==='string'?(v.match(/\{\w+\}/g)||[]).sort():
+  Array.from(new Set([].concat.apply([],Object.keys(v||{}).map(k=>holes(v[k]))))).sort();
+const texts=(v)=>typeof v==='string'?[v]:Object.keys(v||{}).map(k=>v[k]);
+
+test('every string file is loaded by index.html, after core/lang.js, and cached for offline',()=>{
+  const bad=[];
+  const lang=html.indexOf('js/core/lang.js');
+  files.forEach(f=>{
+    const at=html.indexOf('<script src="js/data/strings/'+f+'"></script>');
+    if(at<0)bad.push(f+' is not in index.html');
+    else if(lang<0||at<lang)bad.push(f+' loads before core/lang.js, where strings() is defined');
+    if(sw.indexOf("'./js/data/strings/"+f+"'")<0)bad.push(f+' is not in SHELL in sw.js');
+  });
+  none(bad,'string file(s) the app would not have');
+});
+
+test('every key has English and Ukrainian',()=>{
+  none(keys.filter(k=>STR[k].en==null||STR[k].en===''||STR[k].uk==null||STR[k].uk==='')
+    .map(k=>k+(STR[k].uk?'':' — no Ukrainian')+(STR[k].en?'':' — no English')),'key(s) missing a language');
+});
+
+test('English holds no Cyrillic, and Ukrainian is a translation rather than a copy of the English',()=>{
+  const bad=[];
+  keys.forEach(k=>{
+    texts(STR[k].en).forEach(s=>{if(CYR.test(s))bad.push(k+' en: '+s)});
+    /* A Ukrainian with no Cyrillic at all is the English pasted twice — unless
+       it is only a number, a unit or a symbol, which reads the same in both. */
+    texts(STR[k].uk).forEach(s=>{if(!CYR.test(s)&&/[A-Za-z]{3,}/.test(s.replace(/\{\w+\}/g,'')))bad.push(k+' uk: '+s)});
+  });
+  none(bad,'value(s) in the wrong language');
+});
+
+test('both languages carry the same {placeholders}',()=>{
+  none(keys.filter(k=>STR[k].uk&&holes(STR[k].en).join()!==holes(STR[k].uk).join())
+    .map(k=>k+': en '+holes(STR[k].en).join(' ')+' / uk '+holes(STR[k].uk).join(' ')),'key(s) whose languages disagree');
+});
+
+const PLURAL={en:['one','other'],uk:['one','few','many']};
+test('a plural entry has every form its language needs, and each form carries {n}',()=>{
+  const bad=[];
+  keys.forEach(k=>['en','uk'].forEach(l=>{
+    const v=STR[k][l];
+    if(!v||typeof v!=='object')return;
+    PLURAL[l].forEach(f=>{
+      if(v[f]==null)bad.push(k+' '+l+' has no "'+f+'" form');
+      else if(v[f].indexOf('{n}')<0)bad.push(k+' '+l+'.'+f+' does not print the number');
+    });
+  }));
+  none(bad,'incomplete plural(s)');
+});
+
+/* Every source file except the string tables and the engine itself. */
+function sources(){
+  const out=[];
+  (function walk(d){fs.readdirSync(d).forEach(f=>{const p=path.join(d,f);
+    if(fs.statSync(p).isDirectory()){if(f!=='vendor'&&p!==SDIR)walk(p)}
+    else if(f.endsWith('.js')&&p!==path.join(ROOT,'core','lang.js'))out.push(p)})})(ROOT);
+  return out;
+}
+/* Comments are not code: a key mentioned in one is neither a use nor a call. */
+const uncomment=s=>s.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"\\])\/\/[^\n]*/g,'$1');
+const SRC=sources().map(p=>({rel:path.relative(ROOT,p),src:uncomment(fs.readFileSync(p,'utf8'))}));
+
+test('every t(\'…\') in the code names a key that exists',()=>{
+  const bad=[];
+  SRC.forEach(f=>{
+    const re=/(?:^|[^\w$.])t\(\s*(['"])([a-z][\w-]*\.[\w.-]+)\1/g; let m;
+    while((m=re.exec(f.src)))if(!STR[m[2]])bad.push(f.rel+': t(\''+m[2]+'\')');
+  });
+  none(bad,'call(s) to a key nobody defined — the screen would print the key itself');
+});
+
+test('every key is used somewhere in the code',()=>{
+  /* A use is the key as a whole string literal anywhere — t('food.add') or a
+     table of keys handed to t() later. Built from pieces it cannot be seen,
+     so it does not count: write the key out. */
+  const used=new Set();
+  SRC.forEach(f=>{const re=/(['"])([a-z][\w-]*\.[\w.-]+)\1/g; let m; while((m=re.exec(f.src)))used.add(m[2])});
+  none(keys.filter(k=>!used.has(k)),'key(s) defined and never used');
+});
+
+const COUNTS=[0,1,2,5,11,21,22,25];
+test('every plural key renders at 0, 1, 2, 5, 11, 21, 22, 25 in both languages, number and all',()=>{
+  const bad=[], plural=keys.filter(k=>typeof STR[k].en==='object'||typeof STR[k].uk==='object');
+  ['en','uk'].forEach(lang=>{
+    const B=boot(lang);
+    plural.forEach(k=>COUNTS.forEach(n=>{
+      const ps={n}; holes(STR[k].en).forEach(h=>{const x=h.slice(1,-1);if(x!=='n')ps[x]='X'});
+      const s=B.t(k,ps);
+      if(/\{\w+\}/.test(s)||s.indexOf(String(n))<0)bad.push(lang+' '+k+' n='+n+': '+s);
+      if(lang==='en'&&CYR.test(s))bad.push(lang+' '+k+' n='+n+' is not English: '+s);
+      if(lang==='uk'&&!CYR.test(s))bad.push(lang+' '+k+' n='+n+' is not Ukrainian: '+s);
+    }));
+  });
+  none(bad,'plural rendering(s) that came out wrong');
+});
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
