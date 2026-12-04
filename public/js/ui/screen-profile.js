@@ -99,8 +99,13 @@ function setSheet(){
   const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
   const eff=effortScale(), cc=ST.settings.cycleCarbs===false?'off':'on';
   let h='<h3>Налаштування</h3>';
-  h+=sec('Профіль')+meIdentity(keep)+
-    '<button class="btn block" style="margin-top:10px" onclick="saveProfile()">'+esc(tr('Зберегти профіль'))+'</button>';
+  /* Who they are is one row that opens; nobody needs their own name and
+     email laid out every time they come to change the rest time. */
+  const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
+  h+=sec('Профіль')+'<button class="card idsum" onclick="idSheet()">'+
+    '<span class="idav">'+esc((nm||'?').trim().charAt(0).toUpperCase())+'</span>'+
+    '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
+    icon('fwd',16)+'</button>';
   h+=sec('Тренування')+'<div class="card setcard">'+
     '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
       Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
@@ -132,6 +137,7 @@ function setSheet(){
   h+=sec('Приватне')+'<div class="card setcard">'+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+  if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';
   /* Which build is running, so "is it updated?" has an answer on the phone. */
   h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
   sheet(h);
@@ -269,13 +275,13 @@ function bdayPick(v){
   sheet('<h3>'+esc(tr('Дата народження'))+'</h3>'+
     '<div class="bdconf"><b>'+bdayLong(v)+'</b><span>'+esc(tr('Вік'))+': '+a+'</span></div>'+
     '<p class="muted sm">'+esc(tr('Дату вказують один раз. Змінити її потім можна лише за запитом.'))+'</p>'+
-    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="idSheet()">'+esc(tr('Назад'))+'</button>'+
     '<button class="btn primary grow" onclick="bdaySave()">'+esc(tr('Підтвердити'))+'</button></div>');
 }
 function bdaySave(){
   const v=window.__bd; window.__bd=null; if(!v)return;
   ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
-  toast(tr('Дату народження збережено'));setSheet();render();
+  toast(tr('Дату народження збережено'));idSheet();render();
 }
 function setHeight(v){const h=Math.round(+v);ST.profile.height=(h>=120&&h<=230)?h:null;save()}
 function ageRequest(){
@@ -299,12 +305,27 @@ function segPick(btn,v){
 }
 function setEffort(k){
   ST.settings.effort=EFFORT_SCALES[k]?k:'rir';
-  const n=$('#p_n'); window.__pkeep={rest:PREST,name:n?n.value:ST.profile.name};
   save();setSheet();render();
 }
 function sexSave(){
   const sx=window.__sx; window.__sx=null; if(sx!=='m'&&sx!=='f')return;
-  ST.profile.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();setSheet();render();
+  ST.profile.sex=sx;if(sx==='m'&&typeof setCycle==='function')setCycle(false);save();idSheet();render();
+}
+/* The profile on its own: the save button appears only once something in it
+   has actually been changed, and goes again if the change is undone. */
+function idSheet(keep){
+  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+meIdentity(keep)+
+    '<button class="btn block primary" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
+    (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));
+  const n=$('#p_n'), b=$('#p_save'), p=ST.profile;
+  const dirty=()=>{const sx=$('#p_sx');return !!((n&&n.value.trim()&&n.value.trim()!==(p.name||''))||(sx&&sx.dataset.v))};
+  const upd=()=>{if(b)b.hidden=!dirty()};
+  if(n)n.addEventListener('input',upd);
+  const sx=$('#p_sx'); if(sx)sx.addEventListener('click',()=>setTimeout(upd,0));
+  upd();
+}
+function signOutAsk(){
+  confirmSheet(tr('Вийти з акаунта?'),tr('Дані на цьому телефоні лишаться. Синхронізація зупиниться, доки не увійдеш знову.'),tr('Вийти'),function(){signOut();closeSheet()});
 }
 function saveProfile(){
   const p=ST.profile, n=$('#p_n'), sxEl=$('#p_sx');
@@ -318,7 +339,7 @@ function saveProfile(){
       '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="setSheet()">'+esc(tr('Назад'))+'</button>'+
       '<button class="btn primary grow" onclick="sexSave()">'+esc(tr('Підтвердити'))+'</button></div>');
   }
-  save();toast(tr('Профіль збережено'),{kind:'ok'});setSheet();render();
+  save();toast(tr('Профіль збережено'),{kind:'ok'});idSheet();render();
 }
 function delSession(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики.','Видалити',function(){

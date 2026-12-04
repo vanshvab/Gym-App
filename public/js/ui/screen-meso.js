@@ -406,13 +406,13 @@ function peSets(di,si,d){
 }
 function peRenamePlan(){
   const m=peM(); if(!m)return;
-  sheet('<h3>Назва плану</h3><input type="text" id="pe_nm" value="'+esc(m.name)+'" maxlength="60" autocomplete="off">'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="if(planRename(peM(),$(\'#pe_nm\').value)){closeSheet();peRedraw()}">Зберегти</button>');
+  sheet('<h3>Назва плану</h3><input type="text" id="pe_nm" value="'+esc(m.name)+'" maxlength="60" autocomplete="off" oninput="$(\'#pe_ok\').hidden=!this.value.trim()||this.value.trim()===this.defaultValue">'+
+    '<button class="btn block primary" id="pe_ok" hidden style="margin-top:14px" onclick="if(planRename(peM(),$(\'#pe_nm\').value)){closeSheet();peRedraw()}">Зберегти</button>');
 }
 function peRenameDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
-  sheet('<h3>Назва дня</h3><input type="text" id="pe_dn" value="'+esc(d.name)+'" maxlength="40" autocomplete="off" placeholder="Push, Ноги, Верх…">'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="if(planRenameDay(peM(),'+di+',$(\'#pe_dn\').value)){closeSheet();peRedraw()}">Зберегти</button>');
+  sheet('<h3>Назва дня</h3><input type="text" id="pe_dn" value="'+esc(d.name)+'" maxlength="40" autocomplete="off" placeholder="Push, Ноги, Верх…" oninput="$(\'#pe_ok\').hidden=!this.value.trim()||this.value.trim()===this.defaultValue">'+
+    '<button class="btn block primary" id="pe_ok" hidden style="margin-top:14px" onclick="if(planRenameDay(peM(),'+di+',$(\'#pe_dn\').value)){closeSheet();peRedraw()}">Зберегти</button>');
 }
 function peDayMenu(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
