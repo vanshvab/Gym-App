@@ -31,10 +31,10 @@
    Nothing here is persistent: the app redraws whole screens, so an open row
    is closed on every render and the state lives in one variable. */
 
-const SWR_OPEN=88;      /* how far the row sits when it is open */
+const SWR_OPEN=60;      /* how far the row sits when it is open */
 const SWR_TAKE=12;      /* px sideways before the gesture is claimed */
 const SWR_SLOPE=1.6;    /* how much more sideways than down it must be */
-const SWR_SNAP=56;      /* dragged at least this far: stay open on release */
+const SWR_SNAP=36;      /* dragged at least this far: stay open on release */
 let SWR=null;           /* the row that is open, if any */
 
 /* The row a touch landed on, or null. A row qualifies by owning a delete
@@ -82,7 +82,8 @@ function swrAction(row,key){
   a=document.createElement('button');
   a.className='swdel';
   a.type='button';
-  a.innerHTML=(typeof icon==='function'?icon('trash',18):'')+'<span>'+esc(tr('Видалити'))+'</span>';
+  a.innerHTML=typeof icon==='function'?icon('trash',18):'';
+  a.setAttribute('aria-label',tr('Видалити'));
   a.setAttribute('aria-hidden','true');   /* the real button is still there */
   a.addEventListener('click',function(ev){
     ev.stopPropagation();

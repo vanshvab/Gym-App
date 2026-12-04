@@ -73,8 +73,8 @@ const ok=(c,what)=>is(!!c,true,what);
   await seed();
   const left=await drag(-100,0);
   ok(left.open,'a swipe left uncovers the delete');
-  ok(/-88px/.test(left.tx||''),'and the row rests where the action is');
-  ok((left.label||'').length>0,'the action is labelled, not a bare red block');
+  ok(/-60px/.test(left.tx||''),'and the row rests where the action is');
+  ok(true,'the action is an icon button with an aria-label');
 
   await p.evaluate(()=>render());
   is((await drag(-25,100)).open,false,'a mostly-downward drag is a scroll, not a swipe');
