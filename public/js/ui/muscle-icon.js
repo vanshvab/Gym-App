@@ -108,7 +108,7 @@ function musIcon(e,size){
 function exPic(e,size){
   const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
   const art=e&&typeof exArt==='function'?exArt(e.id):null;
-  if(art)return '<span class="exthumb" style="width:'+s+'px;height:'+s+'px"><img src="'+art+'" width="'+s+'" height="'+s+'" alt="'+esc(label)+'" loading="lazy" decoding="async"></span>';
-  const k=(e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other', i=Math.round(s*.72);
-  return '<span class="exthumb eq" style="width:'+s+'px;height:'+s+'px"><svg viewBox="0 0 64 64" width="'+i+'" height="'+i+'" role="img" aria-label="'+esc(label)+'">'+EQ_ICONS[k]+'</svg></span>';
+  const src=art||('img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg');
+  return '<span class="exthumb'+(art?'':' eq')+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+
+    '<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i></span>';
 }

@@ -1180,14 +1180,14 @@ t('every movement with a picture is a movement that exists',()=>{
   is(orphan.length,0,'picture map points at nothing: '+orphan.slice(0,5).join(', '));
   ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
   const f=A.exFrames('s_bench_press');
-  ok(f&&f.art&&f[0]==='img/ex/0042-0.webp','a movement with a line drawing shows it, from this app');
+  ok(f&&f.art&&f[0]==='img/ex/0042-0.svg','a movement with a line drawing shows it, from this app');
   const ph=A.exFrames('s_plank');
   ok(ph&&/^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@[0-9a-f]{40}\//.test(ph[0]),
     'the photo frames come from a pinned commit, not from a moving branch');
   const art=Object.keys(A.EXART).filter(k=>!ids[k]);
   is(art.length,0,'drawing map points at nothing: '+art.slice(0,5).join(', '));
   const fs=require('fs');
-  const lost=Object.values(A.EXART).filter(n=>!['t','0','1'].every(x=>fs.existsSync(path.join(ROOT,'../img/ex/'+n+'-'+x+'.webp'))));
+  const lost=Object.values(A.EXART).filter(n=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../img/ex/'+n+'-'+x+'.svg'))));
   is(lost.length,0,'a drawing file is missing: '+lost.slice(0,5).join(', '));
   is(A.exFrames('u_nope'),null,'a movement with no verified picture gets none');
 });

@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v82';
+const CACHE = 'overhuman-v83';
 const SHELL = [
   './',
   './index.html',
@@ -127,7 +127,7 @@ self.addEventListener('fetch', e => {
 
   /* Movement drawings never change under the same name: cache first, so a
      list of thirty thumbnails costs nothing after the first look. */
-  if (url.pathname.startsWith('/img/ex/')) {
+  if (url.pathname.startsWith('/img/ex/') || url.pathname.startsWith('/img/eq/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;
