@@ -86,7 +86,14 @@ padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-tr
 </td></tr>
 </table></td></tr></table></body></html>`;
 
-  if (!key) { console.log('RESEND_API_KEY missing; login code for', email, 'is', code); return; }
+  /* Returns whether the letter actually left. The caller must not tell
+     anyone a code was sent unless it was: a rotated API key, an unverified
+     sending domain or a provider outage all end here, and when this function
+     swallowed them the app showed "Code sent", a six-box code field and a
+     Sign in button over a letter that was never going to arrive. Nothing on
+     the screen could tell the difference, and the only trace was a line in a
+     log nobody reads. */
+  if (!key) { console.log('RESEND_API_KEY missing; login code for', email, 'is', code); return false; }
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -98,7 +105,8 @@ padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-tr
     body: JSON.stringify({ from, to: [email], subject: `${code} — код входу в OVERHUMAN`, html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   });
-  if (!res.ok) console.log('resend failed', res.status, await res.text());
+  if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
+  return true;
 }
 
 /* The page the emailed button opens. Renders the code; signing in is a POST. */
@@ -840,7 +848,12 @@ async function api(req, env, url, ctx) {
       `INSERT INTO login_codes (id, email, code, token_hash, expires_at, created_at)
        VALUES (?1,?2,?3,?4,?5,?6)`
     ).bind(uid(), email, code, await sha256(token), now() + CODE_TTL, now()).run();
-    await sendLoginEmail(env, email, code, token, url.origin);
+    /* The row is written first and kept even when the letter fails: it is
+       what makes a code typed from a log or from a letter that arrives late
+       still work, and it costs nothing — the code expires on its own. What
+       is not kept is the claim that a letter was sent. */
+    const sent = await sendLoginEmail(env, email, code, token, url.origin);
+    if (!sent) return bad('Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.', 502);
     return json({ sent: true });
   }
 

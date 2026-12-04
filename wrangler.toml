@@ -81,8 +81,26 @@ binding = "DB"
 database_name = "overhuman"
 database_id = "b5d4c7bb-f0e7-4c1b-b614-1750d4afdd47"
 
+# A named environment does NOT inherit the top-level [vars]: wrangler
+# replaces the block wholesale, so anything missing here is missing from the
+# Worker that is actually serving overhuman.app today. This block held only
+# MAIL_FROM, which left the live site with no AI_PROVIDERS and no model
+# names — and a provider with no model is skipped, so the whole AI layer was
+# switched off on the one deployment the public uses, silently, exactly as
+# the comment above AI_IMPORT_MODEL warns. Every value below is a copy of
+# the top-level one and has to be changed in both places until the domain
+# has moved and this block goes.
 [env.legacy.vars]
 MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
+AI_PROVIDERS   = "claude,deepseek"
+AI_IMPORT_MODEL = "claude-haiku-5-5"
+DEEPSEEK_MODEL = "deepseek-flash"
+AI_USER_DAY    = "20"
+AI_USER_MONTH  = "150"
+AI_DAY_USD     = "0.50"
+AI_MAX_TOKENS  = "600"
+AI_IN_CHARS    = "8000"
+AI_IMG_CACHE_D = "30"
 
 [env.legacy.ai]
 binding = "AI"
