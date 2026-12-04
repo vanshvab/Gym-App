@@ -14,6 +14,11 @@ let EXMETRIC='e1rm', EXPER='week';
 const EXM={e1rm:'Орієнтовний 1ПМ',w:'Найбільша вага',reps:'Повторення',vol:'Обʼєм',stim:'Стимулюючі повтори'};
 const EXKEY={e1rm:'e1rm',w:'top',reps:'reps',vol:'vol',stim:'stim'};
 const EXPERS={session:'Сесії',week:'Тижні',month:'Місяці'};
+const EXMS={e1rm:'1ПМ',w:'Вага',reps:'Повтори',vol:'Обʼєм',stim:'Стим.'};
+const EXUNIT={e1rm:'кг',w:'кг',reps:'повт.',vol:'кг',stim:'повт.'};
+let EXALL=false;
+/* A filter tap redraws in place: the page stays where the thumb is. */
+function exSet(k,v){if(k==='m')EXMETRIC=v;else if(k==='p')EXPER=v;else EXALL=!EXALL;const y=window.scrollY;render();window.scrollTo(0,y)}
 const eqLabel=eq=>LANGUAGE()==='en'?(EQ_EN[eq]||eq):(EQ_UK[eq]||eq);
 /* The name as it is read on screen. English mode sorts by the English name; the
    Ukrainian one is turned back into it by the translation layer when drawn. */
@@ -33,22 +38,53 @@ function exChart(rows){
     return lineChart(filled.filter(r=>r[k]>0).map(r=>({l:r.label,v:Math.round(r[k]*10)/10})),{label:lab});
   return barChart(rows.map(r=>({l:String(r.label).split(' ')[0],v:r[k]})),{label:lab});
 }
-/* The same rows as numbers, newest first, empty periods left out. */
+/* The figure in view, big, with how far it moved over the range shown. */
+function exProgress(rows){
+  const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0);
+  const fmt=v=>EXMETRIC==='vol'?Math.round(v).toLocaleString(LOC()):String(Math.round(v*10)/10);
+  const span={session:tr('за')+' '+f.length+' '+plural3(f.length,'сесію','сесії','сесій'),week:tr('за 12 тижнів'),month:tr('за 12 місяців')}[EXPER];
+  let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+'</span></div>';
+  if(f.length){
+    const last=f[f.length-1][k], first=f[0][k], dv=last-first, up=dv>0, same=Math.abs(dv)<0.05;
+    hero='<div class="exhero"><div class="exhv"><b class="num">'+fmt(last)+'</b><i>'+esc(tr(EXUNIT[EXMETRIC]))+'</i>'+
+      (f.length>1?'<span class="exdelta'+(same?'':up?' up':' down')+'">'+(same?'=':(up?'▲ +':'▼ −')+fmt(Math.abs(dv)))+'</span>':'')+'</div>'+
+      '<span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+' · '+esc(tr('останнє'))+(f.length>1?' · '+esc(span):'')+'</span></div>';
+  }
+  return'<div class="card exprog">'+
+    '<div class="seg exseg" role="group">'+Object.keys(EXMS).map(m=>'<button aria-pressed="'+(EXMETRIC===m)+'" onclick="exSet(\'m\',\''+m+'\')">'+esc(tr(EXMS[m]))+'</button>').join('')+'</div>'+
+    hero+'<div class="chartbox">'+exChart(rows)+'</div>'+
+    '<div class="seg exseg sm" role="group">'+Object.keys(EXPERS).map(p=>'<button aria-pressed="'+(EXPER===p)+'" onclick="exSet(\'p\',\''+p+'\')">'+esc(tr(EXPERS[p]))+'</button>').join('')+'</div></div>';
+}
+/* The same rows as numbers, newest first: five, the rest a tap away. */
 function exTable(rows){
-  const f=rows.filter(r=>r.sets>0).reverse().slice(0,12);
-  if(!f.length)return'';
-  const g='display:grid;grid-template-columns:1.25fr .6fr .7fr .8fr 1fr .7fr;gap:6px;align-items:baseline';
-  let h='<div class="tiny dim" style="'+g+';padding-bottom:6px;border-bottom:1px solid var(--line)"><span>Період</span><span>Сети</span>'+
-    '<span>Повт.</span><span>Макс</span><span>Обʼєм</span><span>Стим.</span></div>';
+  const all=rows.filter(r=>r.sets>0).reverse().slice(0,24);
+  if(!all.length)return'';
+  const f=EXALL?all:all.slice(0,5);
+  const head={session:'Сесія',week:'Тиждень',month:'Місяць'}[EXPER];
+  let h='<div class="card extab"><div class="extr exth"><span>'+esc(tr(head))+'</span><span>'+esc(tr('Сети'))+'</span><span>'+esc(tr('Повт.'))+'</span><span>'+esc(tr('Макс, кг'))+'</span><span>'+esc(tr('Обʼєм, кг'))+'</span></div>';
   f.forEach(r=>{
-    h+='<div class="sm" style="'+g+';padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(r.label)+
-      '<span class="tiny dim"> '+esc(String(r.y).slice(-2))+'</span></span>'+
+    h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y).slice(-2))+'</i>')+'</span>'+
       '<span class="num">'+r.sets+'</span><span class="num">'+r.reps+'</span>'+
       '<span class="num">'+(r.top?Math.round(r.top*10)/10:'—')+'</span>'+
-      '<span class="num">'+(r.vol?Math.round(r.vol):'—')+'</span><span class="num">'+r.stim+'</span></div>';
+      '<span class="num">'+(r.vol?Math.round(r.vol).toLocaleString(LOC()):'—')+'</span></div>';
   });
-  return h+'<p class="tiny dim" style="margin-top:8px">Сети без RIR у це число не входять.</p>'+
-    '<p class="tiny dim" style="margin-top:4px">Макс і обʼєм — у кг. Обʼєм — вага × повторення.</p>';
+  if(all.length>5)h+='<button class="exmore" onclick="exSet(\'all\')">'+esc(tr(EXALL?'Згорнути':'Показати все'))+' · '+all.length+'</button>';
+  return h+'</div>';
+}
+/* Records as tiles: the number first, what it is and when under it. The
+   best weight for each rep count is a strip to scroll, lightest reps first. */
+function exRecords(P){
+  const t=(lab,v,u,d)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
+    '<span class="tiny dim">'+(d?esc(fmtD(d)):'&nbsp;')+'</span></div>';
+  let h='<div class="sectitle">Рекорди</div><div class="exrecs">'+
+    t('Найбільша вага',P.hw?P.hw:'—',P.hw?'кг':'',P.hwD)+
+    t('Орієнтовний 1ПМ',P.b1?(Math.round(P.b1*10)/10):'—',P.b1?'кг':'',P.b1D)+
+    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">'+esc(tr('вага × повтори'))+'</span></div>':t('Найкращий сет','—','',''))+
+    t('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
+  const reps=Object.keys(P.byReps).map(Number).sort((a,b)=>a-b);
+  if(reps.length)h+='<div class="sectitle">'+esc(tr('Найбільша вага на повтори'))+'</div><div class="exreps">'+
+    reps.map(r=>'<div class="exrep"><span class="tiny dim">'+r+' '+esc(tr('повт.'))+'</span><b class="num">'+P.byReps[r]+'<i>'+esc(tr('кг'))+'</i></b></div>').join('')+'</div>';
+  return h;
 }
 /* What the lifter is told about long-muscle-length, and nothing beyond what is
    on file: a 2 shows its trial, a 1 the argument for its class, a 0 says nothing. */
@@ -111,27 +147,11 @@ function viewEx(p){
     h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
   }
 
-  /* progression */
-  h+='<div class="sectitle">Прогресія</div><div class="card" style="margin-top:8px">'+
-    '<div class="row wrap tiny" style="margin-bottom:8px">'+
-      Object.keys(EXPERS).map(k=>'<button class="pill '+(EXPER===k?'acc':'')+'" onclick="EXPER=\''+k+'\';render()">'+EXPERS[k]+'</button>').join('')+'</div>'+
-    '<div class="row wrap tiny" style="margin-bottom:8px">'+
-      Object.keys(EXM).map(k=>'<button class="pill '+(EXMETRIC===k?'acc':'')+'" onclick="EXMETRIC=\''+k+'\';render()">'+EXM[k]+'</button>').join('')+'</div>'+
-    '<div class="chartbox">'+exChart(rows)+'</div></div>';
+  /* progression: one figure to watch, how it moved, the chart, the period */
+  h+='<div class="sectitle">Прогресія</div>'+exProgress(rows);
   const tb=exTable(rows);
-  if(tb)h+='<div class="card" style="margin-top:10px">'+tb+'</div>';
-
-  h+='<div class="sectitle">Рекорди</div><div class="card">'+
-     prRow('Найбільша вага',P.hw?P.hw+' кг':'—',P.hwD)+
-     prRow('Найкращий 1ПМ',P.b1?P.b1.toFixed(1)+' кг':'—',P.b1D)+
-     prRow('Найкращий сет',P.bsv?P.bsvS:'—','')+
-     prRow('Найбільший обʼєм за сесію',P.bses?Math.round(P.bses)+' кг':'—',P.bsesD)+'</div>';
-
-  const reps=Object.keys(P.byReps).map(Number).sort((a,b)=>a-b);
-  if(reps.length){
-    h+='<div class="sectitle">Рекорд на кількість повторів</div><div class="card">'+
-      reps.map(r=>'<div class="lrow"><span class="grow num sm">'+r+' повт.</span><b class="num sm">'+P.byReps[r]+' кг</b></div>').join('')+'</div>';
-  }
+  if(tb)h+=tb;
+  h+=exRecords(P);
 
   /* notes: the text is put in after the draw (afterRenderEx), because the
      translation layer rewrites whatever is in the markup. */
@@ -156,10 +176,6 @@ function viewEx(p){
   if(ex.custom)h+='<div class="row" style="margin-top:14px"><button class="btn sm grow" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">Змінити</button>'+
     '<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button></div>';
   return h;
-}
-function prRow(l,v,d){
-  return'<div class="lrow"><span class="grow sm">'+l+'</span><div style="text-align:right"><b class="num sm" style="color:var(--signal)">'+v+'</b>'+
-    (d?'<div class="tiny dim">'+fmtD(d)+'</div>':'')+'</div></div>';
 }
 /* The technique in a sheet: the movement playing on top (start and finish
    crossfading), the steps and the mistakes under it. */

@@ -1516,6 +1516,33 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .exthumb i{display:block;width:86%;height:86%;background:var(--fg);
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .exthumb.eq i{width:58%;height:58%;background:var(--fg-2)}
+/* Exercise card: progression, table, records */
+.exprog{display:flex;flex-direction:column;gap:14px}
+.exseg{display:flex;width:100%}
+.exseg button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
+.exseg.sm button{min-height:32px;font-size:var(--fs-sm)}
+.exhero{display:flex;flex-direction:column;gap:4px}
+.exhv{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.exhv b{font-family:var(--font-display);font-size:40px;line-height:1;font-weight:800}
+.exhv i{font-style:normal;color:var(--fg-3);font-weight:700}
+.exdelta{margin-left:6px;padding:3px 8px;border-radius:999px;font-size:var(--fs-sm);font-weight:700;background:var(--ctl);color:var(--fg-2)}
+.exdelta.up{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.exdelta.down{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.extab{margin-top:10px;padding-top:8px;padding-bottom:8px}
+.extr{display:grid;grid-template-columns:1.5fr .6fr .7fr .9fr 1fr;gap:6px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.extr:last-of-type{border-bottom:0}
+.extr span:not(:first-child){text-align:right}
+.extr i{font-style:normal;color:var(--fg-3)}
+.exth{color:var(--fg-3);font-size:var(--fs-xs);padding-top:4px}
+.exmore{width:100%;min-height:44px;color:var(--hi);font-weight:600;font-size:var(--fs-sm);border-top:1px solid var(--line)}
+.exrecs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.exrec{background:var(--tile);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.exrec b{font-family:var(--font-display);font-size:26px;line-height:1.1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrec b i,.exrep b i{font-style:normal;font-family:var(--font-ui);font-size:var(--fs-sm);color:var(--fg-3);font-weight:600;margin-left:4px}
+.exreps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.exreps::-webkit-scrollbar{display:none}
+.exrep{flex:none;background:var(--tile);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:84px}
+.exrep b{font-family:var(--font-display);font-size:20px;font-weight:800}
 .exhead2{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
 .exhead2 h2{font-size:26px;line-height:1.15;margin:0;overflow-wrap:anywhere}
 .exhpic{flex:none;padding:0;border-radius:24%;line-height:0}
