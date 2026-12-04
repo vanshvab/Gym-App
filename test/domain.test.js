@@ -1180,7 +1180,11 @@ t('every movement with a picture is a movement that exists',()=>{
   is(orphan.length,0,'picture map points at nothing: '+orphan.slice(0,5).join(', '));
   ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
   const f=A.exFrames('s_bench_press');
-  ok(f&&f.fig&&f[0]==='img/fig/bench-barbell-0.svg','the bench press shows our own figure, with a bar');
+  ok(f&&!f.fig&&/Barbell_Bench_Press/.test(f[0]),'the bench press shows a real person doing it');
+  const g=A.exFrames('s_burpee');
+  ok(g&&g.fig&&/^img\/fig\//.test(g[0]),'a movement with no honest photo falls back to our own figure');
+  const nph=A.CAT.filter(e=>!A.EXIMG[e.id]).length;
+  ok(nph<=30,'nearly every movement has a photo: '+nph+' without');
   const fs=require('fs'), seen={};
   A.CAT.forEach(e=>{const b=A.exFigBase(e);ok(b,'no figure for '+e.name);seen[b]=1});
   const lost=Object.keys(seen).filter(b=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../'+b+'-'+x+'.svg'))));

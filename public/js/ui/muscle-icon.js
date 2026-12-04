@@ -107,6 +107,9 @@ function musIcon(e,size){
    the same size, so a list keeps one rhythm down its left edge. */
 function exPic(e,size){
   const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
+  const ph=e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
+  if(ph)return '<span class="exthumb ph" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+
+    '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
   const fig=e&&typeof exFigBase==='function'?exFigBase(e):null;
   const box='<span class="exthumb'+(fig?'':' eq')+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">';
   if(fig)return box+'<img src="'+fig+'-1.svg" alt="" loading="lazy" decoding="async"></span>';

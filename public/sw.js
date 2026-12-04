@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v86';
+const CACHE = 'overhuman-v87';
 const SHELL = [
   './',
   './index.html',
@@ -122,6 +122,16 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  /* Exercise photos live at one pinned commit of a public-domain set and so
+     never change: cache first, fetched with CORS so the cache holds the real
+     bytes and not an opaque, quota-padded copy. */
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/gh/yuhonas/free-exercise-db@')) {
+    e.respondWith(caches.match(req.url).then(hit => hit || fetch(req.url, { mode: 'cors' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(store => store.put(req.url, copy)).catch(() => {}); }
+      return res;
+    }).catch(() => fetch(req))));
+    return;
+  }
   // Open Food Facts and fonts go straight to the network, never cached here.
   if (url.origin !== self.location.origin) return;
   // Neither does anything that depends on who is signed in.
