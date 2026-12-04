@@ -50,7 +50,9 @@ function dtOpen(id){
       wheelHtml('dtm_'+id,DT_MON.map(tr),+p[1]-1)+
       wheelHtml('dty_'+id,ys,Math.max(0,ys.indexOf(+p[0])));
   }
-  w.innerHTML='<div class="dtwheels"><div class="whband"></div>'+cols+'</div>'+
+  /* The band sits in a box that is exactly as wide as the wheels, so it
+     frames them evenly however narrow the row they open in. */
+  w.innerHTML='<div class="dtwheels"><div class="dtcols '+(o.kind==='time'?'t':'d')+'"><div class="whband"></div>'+cols+'</div></div>'+
     '<button type="button" class="btn block primary" onclick="dtDone(\''+id+'\')">'+esc(tr('Готово'))+'</button>';
   w.hidden=false; if(b)b.setAttribute('aria-expanded','true');
   const sync=()=>dtSync(id);

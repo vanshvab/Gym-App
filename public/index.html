@@ -2229,9 +2229,13 @@ textarea{resize:vertical;min-height:76px}
 .dtbtn[aria-expanded="true"] b{color:var(--fg)}
 .dtw[hidden]{display:none}
 .dtw{padding:8px 0 4px}
-.dtwheels{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;height:180px;margin-bottom:10px}
-.dtwheels .whcol{width:84px}
-.dtwheels .whband{background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.dtwheels{display:flex;justify-content:center;margin-bottom:10px}
+.dtcols{position:relative;display:inline-flex;align-items:center;gap:2px;height:180px;padding:0 6px}
+.dtcols .whband{left:0;right:0;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.dtcols.d .whcol{width:52px}
+.dtcols.d .whcol:nth-child(3){width:78px}
+.dtcols.d .whcol:nth-child(4){width:66px}
+.dtcols.t .whcol{width:64px}
 .setcard .dtf{border-bottom:1px solid var(--line)}
 .setcard .dtf:last-child{border-bottom:0}
 .setcard .dtbtn{background:none;border:0;border-radius:0;padding:12px 0;min-height:52px;font-size:var(--fs-md)}
