@@ -1185,10 +1185,20 @@ t('every movement with a picture is a movement that exists',()=>{
   ok(g&&g.fig&&/^img\/fig\//.test(g[0]),'a movement with no honest photo falls back to our own figure');
   const nph=A.CAT.filter(e=>!A.EXIMG[e.id]).length;
   ok(nph<=30,'nearly every movement has a photo: '+nph+' without');
-  const fs=require('fs'), seen={};
-  A.CAT.forEach(e=>{const b=A.exFigBase(e);ok(b,'no figure for '+e.name);seen[b]=1});
-  const lost=Object.keys(seen).filter(b=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../'+b+'-'+x+'.svg'))));
-  is(lost.length,0,'a figure file is missing: '+lost.slice(0,5).join(', '));
+  /* Both builds of the figure, because a woman seeing a broken image is the
+     way this breaks: the female set is the same file names one directory
+     down, so a pattern added to one and not the other is a 404 for her and
+     nothing at all for him. */
+  const fs=require('fs'), seen={'':{},f:{}};
+  ['','f'].forEach(sx=>{
+    A.CAT.forEach(e=>{const b=A.exFigBase(e,sx);ok(b,'no figure for '+e.name);seen[sx][b]=1});
+    const lost=Object.keys(seen[sx]).filter(b=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../'+b+'-'+x+'.svg'))));
+    is(lost.length,0,'a '+(sx==='f'?'female':'male')+' figure file is missing: '+lost.slice(0,5).join(', '));
+  });
+  ok(Object.keys(seen.f).every(b=>/^img\/fig\/f\//.test(b)),'the female figure is not in its own directory');
+  is(Object.keys(seen.f).map(b=>b.replace('img/fig/f/','')).sort().join(),
+     Object.keys(seen['']).map(b=>b.replace('img/fig/','')).sort().join(),
+     'the two figure sets do not cover the same movements');
   is(A.figPattern({name:'My Weird Squat',eq:'barbell'}),'squat','a custom exercise is drawn by its name');
   ok(A.exFigBase({name:'Something New',eq:'band'}),'even an unknown name gets a figure');
   is(A.exFrames('u_nope'),null,'a movement that does not exist gets no picture');
