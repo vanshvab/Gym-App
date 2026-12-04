@@ -362,7 +362,10 @@ function viewLog(){
        (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+'</div>';
     h+='</section>';
   });
-  h+='<button class="btn block primary" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';
+  h+='<button class="btn block" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';
+  /* At the bottom too: the Finish in the bar above is out of sight once the
+     list is scrolled, and the end of the list is where the workout ends. */
+  h+='<button class="btn block primary" style="margin-top:10px" onclick="finishPrompt()">Завершити тренування</button>';
   h+='<div style="height:10px"></div><button class="btn block danger" onclick="cancelDraft()">Скасувати тренування</button>';
   return h;
 }
@@ -709,10 +712,39 @@ function feedbackMuscles(sess){
     ex.pri.forEach(k=>{if(MUS[k]&&ks.indexOf(k)<0)ks.push(k)})});
   return ks;
 }
+/* Finishing early is allowed. A workout is often cut short — time ran out,
+   a machine was taken, the body said enough — and the only way out used to
+   be "cancel", which threw away the sets that were done. Unticked sets are
+   simply not recorded; what that means for the plan is one tap away, not in
+   the way. */
 function finishPrompt(){
   const d=ST.draft; if(!d)return;
-  if(!d.entries.some(e=>e.sets.some(s=>s.done))){toast('Жодного сету не відмічено');return}
-  go('finish');
+  let open=0, filled=0, done=0;
+  d.entries.forEach(e=>e.sets.forEach(s=>{
+    if(s.done){done++;return}
+    open++; if(s.w!==''&&s.w!=null&&s.reps!==''&&s.reps!=null)filled++;
+  }));
+  if(!open){go('finish');return}
+  const why='<details class="why"><summary>'+esc(tr('Як це вплине на план'))+'</summary>'+
+    '<p class="tiny muted" style="margin:4px 0 0">Записуються тільки відмічені сети. Невідмічені не потрапляють в історію і не вважаються провалом.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">Вага на наступний раз рахується з відмічених сетів.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">Сети на наступний тиждень: для мʼязів, де є відмічені сети, рішення як звичайно — за крепатурою, пампом і повторами. Мʼязи без жодного відміченого сету лишаються без змін.</p>'+
+    '<p class="tiny muted" style="margin:8px 0 0">День зараховується як зроблений цього тижня, а план не змінюється, якщо на фініші не обрати «оновити програму».</p></details>';
+  sheet('<h3>Тренування не завершене</h3>'+
+    '<p class="muted sm" style="margin-top:6px">'+(done?'Не відмічено сетів: <b>'+open+'</b>.':'Жодного сету ще не відмічено.')+'</p>'+
+    (filled?'<button class="btn block primary" style="margin-top:14px" onclick="finishTickFilled()">Відмітити заповнені ('+filled+') і завершити</button>':'')+
+    (done?'<button class="btn block '+(filled?'':'primary')+'" style="margin-top:'+(filled?8:14)+'px" onclick="closeSheet();go(\'finish\')">Завершити без них</button>':'')+
+    '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">Продовжити тренування</button>'+
+    why);
+}
+/* Sets with weight and reps typed in but not ticked: done, by the look of
+   them, and forgotten. They are ticked here only because the lifter said so. */
+function finishTickFilled(){
+  const d=ST.draft; if(!d)return;
+  d.entries.forEach(e=>e.sets.forEach(s=>{
+    if(!s.done&&s.w!==''&&s.w!=null&&s.reps!==''&&s.reps!=null)s.done=true;
+  }));
+  save();closeSheet();go('finish');
 }
 const FBON='background:var(--accent);color:var(--accent-ink);border-color:transparent';
 function fbSet(k,q,v){

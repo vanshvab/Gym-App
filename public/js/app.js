@@ -75,6 +75,10 @@ function render(){
   const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
+  /* Sticky bars inside a screen (the logger's totals and Finish) sit under
+     the app bar, not behind it: they read its height from here. */
+  if(bar&&document.documentElement&&document.documentElement.style)
+    document.documentElement.style.setProperty('--abh',(showBar&&bar.offsetHeight?bar.offsetHeight:0)+'px');
   if(bt&&bt.classList){bt.style.display=ob?'none':'';bt.classList.toggle('mark',title==='OVERHUMAN')}
 
   /* One screen failing must not take the app with it: the tab bar is drawn
