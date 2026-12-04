@@ -359,7 +359,7 @@ function viewMesoEdit(p){
       '<div class="pedayhead"><span class="idx">D'+(di+1)+'</span>'+
       '<button class="grow pedayname" onclick="peRenameDay('+di+')"><b>'+esc(d.name)+'</b>'+
         '<span class="tiny dim">'+(d.slots.length?d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets):'порожній')+'</span></button>'+
-      '<button class="iconbtn" aria-label="'+esc(tr('Дії з днем'))+'" onclick="peDayMenu('+di+')">'+icon('more',18)+'</button></div>';
+      '<button class="iconbtn plain" aria-label="'+esc(tr('Дії з днем'))+'" onclick="peDayMenu('+di+')">'+icon('more',18)+'</button></div>';
     if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
     h+='<div class="peslots" data-sort="peSort" data-sortarg="'+di+'">';
     d.slots.forEach((s,si)=>{

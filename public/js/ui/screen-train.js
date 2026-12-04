@@ -324,7 +324,7 @@ function viewLog(){
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
     h+='<div class="exhead" data-ei="'+ei+'">'+exPic(exById(en.exId),34)+
        '<button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
-       '<button class="iconbtn" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',20)+'</button></div>';
+       '<button class="iconbtn plain" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',22)+'</button></div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     h+='<div class="exchips"><button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>'+
        '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button></div>';
