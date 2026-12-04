@@ -207,6 +207,7 @@ function exNoteSave(id,v){
    put in as a value, never as markup, and never passes through tr(). */
 function afterRenderEx(){
   const q=$('#exq'); if(q)q.value=window.__exq||'';
+  const nn=$('#nx_name'); if(nn&&NX&&nn.value!==NX.name)nn.value=NX.name;
   const n=$('#exnote'); if(n)n.value=(ST.exNotes&&ST.exNotes[n.dataset.id]&&ST.exNotes[n.dataset.id].t)||'';
 }
 
@@ -343,78 +344,70 @@ function newExSheet(o){
   NX={id:e?e.id:null,name:name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
       eq:e?e.eq:'barbell',t:e?e.t:'isolation',track:e?exTrack(e):'wr',cb:o.cb||null};
   NX0=e?nxSnap():'';
-  nxPage();
+  if(SHEET)closeSheet();
+  go('newEx');
 }
 function nxReady(){
-  return !!NX.name.trim()&&(NX.pri.length>0||NX.track==='dist')&&nxSnap()!==NX0;
+  return !!NX&&!!NX.name.trim()&&(NX.pri.length>0||NX.track==='dist')&&nxSnap()!==NX0;
 }
-function nxPage(){
-  pageEnter(nxPage);
+/* The form, a screen of its own (it takes typing). Each row opens its own
+   screen of choices; Back brings the choice home. */
+function viewNewEx(){
+  if(!NX)return'<button class="backlink" onclick="back()">‹ Назад</button>';
   const lab=(a,k)=>{const r=a.find(x=>x[0]===k);return r?r[1]:''};
-  const row=(go,label,val,pic,empty)=>'<button type="button" class="nxrow" onclick="'+go+'">'+
+  const row=(k,label,val,pic,empty)=>'<button type="button" class="nxrow" onclick="go(\'newExOpt\',{k:\''+k+'\'})">'+
     '<span class="grow">'+esc(tr(label))+'</span>'+(pic||'')+
     '<span class="nxval'+(empty?' nxnone':'')+'">'+esc(val)+'</span>'+icon('fwd',14)+'</button>';
   const mus=a=>a.map(k=>tr(mn(k))).join(', ');
-  sheet(pageHead(NX.id?'Змінити вправу':'Своя вправа',
-      '<button type="button" class="btn sm primary" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button>')+
+  return'<div class="nxtop"><button class="backlink" onclick="back()">‹ Назад</button>'+
+      '<button type="button" class="btn sm primary" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button></div>'+
+    '<h2 class="ptitle" style="margin:6px 0 16px">'+esc(tr(NX.id?'Змінити вправу':'Своя вправа'))+'</h2>'+
     '<div id="nxbox"><input type="text" id="nx_name" class="nxname" maxlength="'+EX_NAME_MAX+'" autocomplete="off" placeholder="'+esc(tr('Назва вправи'))+'" oninput="NX.name=this.value;nxSaveBtn()">'+
     '<div class="nxlist">'+
-      row('nxTrackPage()','Що записуєш',tr(lab(NX_TRACKS,NX.track)))+
-      row('nxMusPage(\'pri\')',NX.track==='dist'?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
+      row('track','Що записуєш',tr(lab(NX_TRACKS,NX.track)))+
+      row('pri',NX.track==='dist'?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
         NX.pri.length?'<span class="nxpic">'+musIcon({pri:NX.pri},24)+'</span>':'',!NX.pri.length)+
-      row('nxMusPage(\'sec\')','Допоміжні мʼязи',NX.sec.length?mus(NX.sec):tr('Немає'),'',!NX.sec.length)+
-      row('nxEqPage()','Обладнання',tr(eqLabel(NX.eq)),exPic({eq:NX.eq},26))+
-      row('nxTypePage()','Тип',tr(lab(NX_TYPES,NX.t)))+
+      row('sec','Допоміжні мʼязи',NX.sec.length?mus(NX.sec):tr('Немає'),'',!NX.sec.length)+
+      row('eq','Обладнання',tr(eqLabel(NX.eq)),exPic({eq:NX.eq},26))+
+      row('t','Тип',tr(lab(NX_TYPES,NX.t)))+
     '</div>'+
     (NX.pri.indexOf('neck')>=0?'<p class="tiny dim" style="margin:12px 4px 0">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':'')+
-    '</div>');
-  const n=$('#nx_name'); if(n){n.value=NX.name; if(!NX.name&&!NX.id)setTimeout(()=>n.focus(),250)}
+    '</div>';
 }
 function nxSaveBtn(){const b=$('#nx_save');if(b)b.hidden=!nxReady()}
-/* A page of choices: a short list, a check on what is chosen. */
-function nxChoices(title,rows,note){
-  sheet(pageHead(title)+(note?'<p class="muted sm" style="margin:-8px 2px 14px">'+esc(tr(note))+'</p>':'')+rows);
-}
 function nxPickRow(call,label,sub,on,pic,off){
   return'<button type="button" class="nxrow nxopt'+(on?' on':'')+(off?' off':'')+'" '+(off?'disabled ':'')+'onclick="'+call+'">'+(pic||'')+
     '<span class="grow"><span class="nxl">'+esc(tr(label))+'</span>'+(sub?'<span class="nxs">'+esc(tr(sub))+'</span>':'')+'</span>'+
     (on?icon('check',20):'')+'</button>';
 }
-function nxTrackPage(){
-  pageEnter(nxTrackPage);
-  nxChoices('Що записуєш','<div class="nxlist">'+NX_TRACKS.map(t=>nxPickRow('NX.track=\''+t[0]+'\';pageBack()',t[1],t[2],NX.track===t[0])).join('')+'</div>');
+/* One screen of choices. A single choice (what is logged, equipment, type)
+   goes straight back; muscles stay open while you pick several. */
+function viewNewExOpt(p){
+  if(!NX)return'<button class="backlink" onclick="back()">‹ Назад</button>';
+  const k=p&&p.k, head=(t,note)=>'<button class="backlink" onclick="back()">‹ Назад</button>'+
+    '<h2 class="ptitle" style="margin:6px 0 '+(note?'4px':'16px')+'">'+esc(tr(t))+'</h2>'+(note?'<p class="muted sm" style="margin:0 2px 14px">'+esc(note)+'</p>':'');
+  if(k==='track')return head('Що записуєш')+'<div class="nxlist">'+NX_TRACKS.map(t=>nxPickRow('nxSet(\'track\',\''+t[0]+'\')',t[1],t[2],NX.track===t[0])).join('')+'</div>';
+  if(k==='t')return head('Тип')+'<div class="nxlist">'+NX_TYPES.map(t=>nxPickRow('nxSet(\'t\',\''+t[0]+'\')',t[1],t[2],NX.t===t[0])).join('')+'</div>';
+  if(k==='eq')return head('Обладнання')+EQ_GROUPS.map(g=>'<div class="sectitle">'+esc(tr(g.n))+'</div><div class="nxlist">'+
+    g.eq.map(q=>nxPickRow('nxSet(\'eq\',\''+q+'\')',eqLabel(q),'',NX.eq===q,exPic({eq:q},30))).join('')+'</div>').join('');
+  const g=k==='sec'?'sec':'pri', a=NX[g], max=g==='pri'?2:4;
+  return head(g==='pri'?'Цільові мʼязи':'Допоміжні мʼязи',
+      tr(g==='pri'?'До двох':'До чотирьох, не обовʼязково')+' · '+tr('обрано')+' '+a.length+'/'+max)+
+    MUS_GROUPS.map(G=>'<div class="sectitle">'+esc(tr(G.n))+'</div><div class="nxlist">'+
+      G.mus.map(m=>{
+        const taken=g==='sec'&&NX.pri.indexOf(m)>=0;
+        return nxPickRow('nxMusTog(\''+g+'\',\''+m+'\')',mn(m),taken?'цільовий':'',a.indexOf(m)>=0,'<span class="nxpic">'+musIcon({pri:[m]},26)+'</span>',taken);
+      }).join('')+'</div>').join('');
 }
-function nxTypePage(){
-  pageEnter(nxTypePage);
-  nxChoices('Тип','<div class="nxlist">'+NX_TYPES.map(t=>nxPickRow('NX.t=\''+t[0]+'\';pageBack()',t[1],t[2],NX.t===t[0])).join('')+'</div>');
-}
-function nxEqPage(){
-  pageEnter(nxEqPage);
-  nxChoices('Обладнання',EQ_GROUPS.map(g=>'<div class="sectitle">'+esc(tr(g.n))+'</div><div class="nxlist">'+
-    g.eq.map(k=>nxPickRow('NX.eq=\''+k+'\';pageBack()',eqLabel(k),'',NX.eq===k,exPic({eq:k},30))).join('')+'</div>').join(''));
-}
-/* Target muscles: up to two, tapping a third replaces the oldest. Assisting:
-   up to four, never one that is already a target. The page stays open while
-   you choose; Назад takes the choice back to the form. */
-function nxMusPage(g){
-  pageEnter(()=>nxMusPage(g));
-  const a=NX[g], max=g==='pri'?2:4;
-  const body=MUS_GROUPS.map(G=>'<div class="sectitle">'+esc(tr(G.n))+'</div><div class="nxlist">'+
-    G.mus.map(k=>{
-      const taken=g==='sec'&&NX.pri.indexOf(k)>=0;
-      return nxPickRow('nxMusTog(\''+g+'\',\''+k+'\')',mn(k),taken?'цільовий':'',a.indexOf(k)>=0,'<span class="nxpic">'+musIcon({pri:[k]},26)+'</span>',taken);
-    }).join('')+'</div>').join('');
-  nxChoices(g==='pri'?'Цільові мʼязи':'Допоміжні мʼязи',body,
-    (g==='pri'?'До двох':'До чотирьох, не обовʼязково')+' · '+tr('обрано')+' '+a.length+'/'+max);
-}
+function nxSet(k,v){NX[k]=v;back()}
+/* Target muscles: up to two, a third replaces the oldest. Assisting: up to
+   four, never one that is already a target. */
 function nxMusTog(g,k){
   const a=NX[g],i=a.indexOf(k);
   if(i>=0)a.splice(i,1);
   else if(g==='pri'){if(a.length>=2)a.shift();NX.sec=NX.sec.filter(x=>x!==k);a.push(k)}
   else{if(NX.pri.indexOf(k)>=0)return;if(a.length>=4){toast(tr('Не більше чотирьох'));return}a.push(k)}
-  const sh=$('#scrim .sheet'), y=sh?sh.scrollTop:0;
-  PAGEBACK=true; nxMusPage(g);
-  const sh2=$('#scrim .sheet'); if(sh2)sh2.scrollTop=y;
+  const y=window.scrollY; render(); window.scrollTo(0,y);
 }
 function saveNewEx(){
   const r=NX.id?updateCustomEx(NX.id,NX):addCustomEx(NX);
@@ -426,7 +419,10 @@ function saveNewEx(){
     return;
   }
   const cb=NX.cb, edited=!!NX.id, id=r.ex.id;
-  NX=null;closeSheet();
+  NX=null;
+  /* Leave the form (and any choice screen above it) before handing the new
+     movement on, so the caller acts on the screen it came from. */
+  while(NAV.length&&/^newEx/.test(NAV[NAV.length-1].screen))NAV.pop();
   toast(edited?'Збережено':'Вправу створено');
   if(cb&&!edited)cb(id); else render();
 }

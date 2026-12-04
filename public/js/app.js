@@ -13,6 +13,8 @@ function viewFor(cur,ob){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
     if(cur.screen==='ex')return viewEx(cur.params);
+    if(cur.screen==='newEx')return viewNewEx();
+    if(cur.screen==='newExOpt')return viewNewExOpt(cur.params);
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='acts')return viewActs();
