@@ -104,7 +104,51 @@ function mwMeals(st,n){
   const step=n>1?len/(n-1):0;
   const out=[];
   for(let i=0;i<n;i++)out.push(mwAt(st,Math.round(step*i)));
-  return out;
+  return mwClearTraining(st,out);
+}
+/* Nobody eats while they are training.
+
+   The spread above knows nothing about the session, so a meal can land on
+   top of it — and did: a day of 08:30 / 13:00 / 17:30 / 22:00 with training
+   at 17:30 put a meal at the exact minute the session started, labelled
+   "closer to training, so there is something to work with". Eating at the
+   moment you start is not eating before, and the advice contradicted
+   itself on the screen.
+
+   A meal inside the session, or within half an hour of its start, is moved
+   to MW_PRE minutes before it — an hour and a half, which is long enough to
+   sit and still be useful. If that would collide with the meal before it,
+   the meal goes after the session instead. Only the middle meals move: the
+   first and the last are the person's own hours and are never touched, and
+   if the only colliding meal is one of those it is left where it is,
+   because a plan that quietly overrides what somebody told it is worse
+   than one that overlaps for an hour. */
+const MW_PRE=90;       /* before the session */
+const MW_POST=60;      /* after it, when before will not fit */
+const MW_SESSION=75;   /* how long a session is assumed to run */
+const MW_MINGAP=120;   /* meals no closer together than this */
+function mwClearTraining(st,plan){
+  const t=st.train;
+  if(t==null||!isFinite(t)||plan.length<3)return plan;
+  const rel=function(m){let d=m-t;if(d>720)d-=1440;if(d<-720)d+=1440;return d};
+  for(let i=1;i<plan.length-1;i++){
+    const d=rel(plan[i]);
+    if(d<-30||d>MW_SESSION)continue;          /* clear of the session */
+    const before=((t-MW_PRE)%1440+1440)%1440;
+    const after=((t+MW_SESSION+MW_POST)%1440+1440)%1440;
+    const okBefore=rel(before)-rel(plan[i-1])>=MW_MINGAP;
+    const okAfter=rel(plan[i+1])-rel(after)>=MW_MINGAP;
+    if(okBefore)plan[i]=before;
+    else if(okAfter)plan[i]=after;
+    /* Neither fits without crowding a neighbour — a six-hour eating window
+       with three meals and a session in the middle has nowhere good to put
+       one. It still moves. Two meals ninety minutes apart is tight and
+       perfectly edible; a meal scheduled inside the session is not a meal
+       at all, and telling somebody to eat while they are training is the
+       worse of the two by a distance. */
+    else plan[i]=before;
+  }
+  return plan;
 }
 /* A point `off` minutes into the waking day, as minutes from midnight. */
 function mwAt(st,off){

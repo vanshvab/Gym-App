@@ -202,6 +202,63 @@ t('with no training time the app does not invent one',()=>{
   ok(A.mealAdvice({meals:4,bw:80}).some(a=>/час тренування/i.test(a.t)),'it asks for it instead');
 });
 
+/* ---------- nobody eats while they are training ----------
+   Reported from a real day: meals at 08:30 / 13:00 / 17:30 / 22:00 with
+   training at 17:30. The spread knows nothing about the session, so the
+   third meal landed on the exact minute it started, carrying the words
+   "closer to training, so there is something to work with". Eating at the
+   moment you begin is not eating before, and the plan contradicted itself
+   on screen. */
+const hhm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+t('a meal never sits on top of the session',()=>{
+  reset(8*60+30,22*60,17*60+30,23*60+59);
+  const plan=A.mwMeals(A.mwState(),4);
+  const clash=plan.filter(m=>m>=17*60+30-30&&m<=17*60+30+75);
+  is(clash.map(hhm),[],'a meal inside the session, or half an hour before it:');
+  is(plan.map(hhm),['08:30','13:00','16:00','22:00'],
+     'the colliding meal moves to an hour and a half before: ');
+});
+
+t('the hours the person gave are still theirs',()=>{
+  /* Their first and last meal are anchors, not suggestions. A session that
+     collides with one is left alone: a plan that quietly overrides what
+     somebody told it is worse than one that overlaps for an hour. */
+  reset(8*60+30,22*60,8*60+30,23*60+59);
+  is(A.mwMeals(A.mwState(),4).map(hhm)[0],'08:30','the first meal was moved');
+  reset(8*60+30,22*60,22*60,23*60+59);
+  const p=A.mwMeals(A.mwState(),4).map(hhm);
+  is(p[p.length-1],'22:00','the last meal was moved');
+});
+
+t('a session that falls between meals moves nothing',()=>{
+  reset(8*60+30,22*60,15*60,23*60+59);
+  is(A.mwMeals(A.mwState(),4).map(hhm),['08:30','13:00','17:30','22:00'],
+     'meals were shuffled for no reason: ');
+});
+
+t('with no training time there is nothing to avoid',()=>{
+  reset(8*60+30,22*60,null,23*60+59);
+  is(A.mwMeals(A.mwState(),4).map(hhm),['08:30','13:00','17:30','22:00']);
+});
+
+t('a day too tight for a good slot still does not say "eat mid-set"',()=>{
+  /* Six waking hours of eating, three meals, a session in the middle: there
+     is nowhere good. Two meals ninety minutes apart is tight and perfectly
+     edible; a meal scheduled inside the session is not a meal at all. */
+  reset(12*60,18*60,15*60,23*60);
+  const plan=A.mwMeals(A.mwState(),3);
+  is(plan.map(hhm),['12:00','13:30','18:00'],'it still moved out of the session: ');
+  is(plan.filter(m=>m>=15*60-30&&m<=15*60+75).length,0,'and nothing is left on it: ');
+});
+
+t('the carb note lands on the meal that actually comes before training',()=>{
+  reset(8*60+30,22*60,17*60+30,23*60+59);
+  const w=A.mealWindows({meals:4});
+  is(w[16].tip,'carbs','the moved meal carries the reason it was moved');
+  is(w[17].kind,'none','and nothing is planned for the hour of the session itself');
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
