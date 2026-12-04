@@ -103,15 +103,16 @@ function openFromUrl(){
 }
 function openTarget(v){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure)$/.test(v))return;
+  if(!signedIn()&&!/^(body|measure|supps)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
+  if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
   if(c){openChat(c[1].toLowerCase());return}
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

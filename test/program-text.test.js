@@ -115,5 +115,10 @@ t('a six-day Hevy picture in three columns comes back whole and in order',()=>{
   is([d1[1].name,d1[1].sets,d1[1].repLow,d1[1].repHigh],['Bench Press (Dumbbell)',3,10,12],'a row whose count line began with a misread picture keeps its count');
 });
 
+t('picture junk the phone reader leaves: lone letters and fragments before a count',()=>{
+  const p=P.parseProgramText('D1 / CUT MESO1 W1 / Upper Heavy / RIR 3\nTriceps Pushdown\n3 sets 12-15 reps\nCable Fly Crossovers\nP\n2 sets - 12-15 reps\nLying Neck Curls (Weighted)\nE45 2 sets - 15-20 reps');
+  is(p.days.length,1,'one day, the exercise is not taken for a heading');
+  is(p.days[0].items.map(i=>[i.name,i.sets]),[['Triceps Pushdown',3],['Cable Fly Crossovers',2],['Lying Neck Curls (Weighted)',2]]);
+});
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

@@ -17,10 +17,10 @@ files.forEach(f=>{
   const src=fs.readFileSync(f,'utf8');
   for(const m of src.matchAll(/^(?:async\s+)?(?:function\s+([A-Za-z_$][\w$]*)|(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=)/gm)){
     const n=m[1]||m[2], rel=path.relative(ROOT,f);
-    if(seen[n]&&seen[n]!==rel)dup.push(n+': '+seen[n]+' and '+rel); else seen[n]=rel;
+    if(seen[n])dup.push(n+': '+seen[n]+(seen[n]===rel?' (twice)':' and '+rel)); else seen[n]=rel;
   }
 });
 let pass=0,fail=0;
-if(dup.length){fail++;console.log('FAIL no top-level name is defined in two files:\n  '+dup.join('\n  '))}
-else{pass++;console.log('PASS no top-level name is defined in two files ('+Object.keys(seen).length+' names, '+files.length+' files)')}
+if(dup.length){fail++;console.log('FAIL no top-level name is defined twice:\n  '+dup.join('\n  '))}
+else{pass++;console.log('PASS no top-level name is defined twice ('+Object.keys(seen).length+' names, '+files.length+' files)')}
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

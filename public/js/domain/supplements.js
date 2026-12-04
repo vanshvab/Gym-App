@@ -1,0 +1,250 @@
+/* OVERHUMAN — supplements
+   Only what has evidence behind it for a lifter, and only what the person
+   picks: nothing is shown until it is chosen, because a list of twenty pills
+   reads as advice to take twenty pills.
+
+   Each one carries when it works best, a dose to start from, what it is for,
+   and whether its effect is ACUTE (shows the same day or night — caffeine
+   before a session, magnesium before sleep) or CHRONIC (builds over weeks —
+   creatine, vitamin D, omega-3). The difference decides how a pattern may be
+   read: comparing tonight's sleep with tonight's magnesium makes sense;
+   comparing today's lift with today's creatine does not, creatine works by
+   saturation and a skipped day changes nothing.
+
+   Timing is an anchor, not a clock: 'pre' means before the usual training
+   time, 'bed' before the usual bedtime, so moving either moves the plan.
+
+   Sources are summarised in NUTRITION.md style, not cited per pill here: the
+   ISSN position stands on creatine (2017), caffeine (2021) and beta-alanine
+   (2015); citrulline from the 2020 meta-analysis of Trexler et al.; ashwagandha
+   from the 2021 systematic review of Lopresti; ZMA's testosterone claim did
+   not replicate (Koehler 2009) and is not made here.
+
+   Layer rule: files under domain/ and core/ never touch the DOM.          */
+
+const SUPPS=[
+  {id:'creatine',  g:'train', n:'Креатин',            dose:'5 г',        at:'any',  days:'all',   effect:'chronic', on:'train',
+   why:'Найкраще досліджена добавка для сили й маси: +5–10 % у силі та трохи більше приросту мʼязів за місяці. Час не важить — важить щоденність, і в дні відпочинку теж.',
+   tip:'Будь-коли, щодня. Можна з їжею або протеїном. Перші тижні вага +1–2 кг — це вода в мʼязах.'},
+  {id:'caffeine',  g:'train', n:'Кофеїн',             dose:'200 мг',     at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
+   why:'3–6 мг на кг за 30–60 хвилин до тренування додають кілька повторів і зменшують відчуття зусилля.',
+   tip:'За 45 хвилин до тренування. Не пізніше ніж за 8 годин до сну — інакше платиш сном.'},
+  {id:'citrulline',g:'train', n:'Цитрулін малат',     dose:'6–8 г',      at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
+   why:'Невеликий, але повторюваний ефект: на 1–2 повтори більше в підходах до відмови й менше крепатури.',
+   tip:'За годину до тренування, лише в дні тренувань.'},
+  {id:'betaalanine',g:'train',n:'Бета-аланін',        dose:'3,2–6,4 г',  at:'meal', days:'all',   effect:'chronic', on:'train',
+   why:'Накопичується тижнями й допомагає в підходах на 1–4 хвилини — висока кількість повторів, короткий відпочинок. Поколювання шкіри — нормально.',
+   tip:'Щодня, розбити на 2–3 прийоми з їжею — менше поколювання.'},
+  {id:'vitd',      g:'health',n:'Вітамін D3',         dose:'2000 МО',    at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Узимку на півночі майже в усіх нестача. Нестача — це слабкість, гірший імунітет і настрій; добавка прибирає саме нестачу, понад норму не дає нічого.',
+   tip:'Зранку з їжею, де є жир. Ідеально — перевірити рівень у крові.'},
+  {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
+   why:'Серце, суглоби, трохи менше крепатури. Рахується EPA+DHA, а не «риб’ячий жир» на етикетці.',
+   tip:'З їжею — менше відрижки й краще засвоюється.'},
+  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'200–400 мг', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   why:'Нестача часта в тих, хто багато потіє. У декого помітно покращує сон.',
+   tip:'За годину до сну. Гліцинат чи цитрат — не оксид.'},
+  {id:'zma',       g:'sleep', n:'ZMA',                dose:'1 порція',   at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   why:'Цинк + магній + B6. Тестостерон не піднімає (дослідження не підтвердились), але прибирає нестачу цинку й магнію; у декого кращий сон.',
+   tip:'Перед сном натщесерце. Не разом із молочним і кальцієм — вони заважають засвоєнню цинку.'},
+  {id:'ashwagandha',g:'sleep',n:'Ашваганда',          dose:'300–600 мг', at:'bed',  days:'all',   effect:'chronic', on:'sleep',
+   why:'Знижує стрес і кортизол, покращує сон; невеликий плюс до сили. Ефект за 4–8 тижнів.',
+   tip:'Увечері. Не при проблемах щитоподібної залози, вагітності чи заспокійливих — спершу лікар.'},
+  {id:'melatonin', g:'sleep', n:'Мелатонін',          dose:'0,5–1 мг',   at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
+   why:'Допомагає швидше заснути й зсунути режим. Малої дози досить — більше не краще.',
+   tip:'За 30–60 хвилин до сну.'},
+  {id:'probiotic', g:'health',n:'Пробіотик',          dose:'за етикеткою', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Травлення, особливо після антибіотиків. На силу й масу не впливає.',
+   tip:'Зранку з їжею.'},
+  {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
+   tip:'Зі сніданком.'}
+];
+const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
+const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відновлення',energy:'енергію'};
+/* The person's own entries — anything not in the list above, including a
+   prescription or a peptide. Nothing is suggested for them: no dose, no time,
+   no claim. They are logged and read for patterns like the rest, and the
+   engine's targets and volume do not change because of them. */
+function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
+const suppDef=id=>SUPPS.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
+function suppAddCustom(o){
+  const s=suppState(), n=String(o&&o.n||'').trim().slice(0,40); if(!n)return null;
+  const d={id:'c_'+uid(),n,dose:String(o.dose||'').slice(0,30),at:'own',days:o.days==='train'?'train':'all',
+    effect:o.effect==='acute'?'acute':'chronic',on:SUPP_ON[o.on]?o.on:'energy',custom:true,g:'own',why:'',tip:''};
+  s.custom=suppCustom().concat([d]);
+  s.stack.push({id:d.id,dose:d.dose,time:hm(o.time)!=null?o.time:'09:00',days:d.days,auto:false});
+  return d;
+}
+function suppDropCustom(id){const s=suppState();s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
+
+/* ---------- state ---------- */
+function suppState(){
+  const s=ST.supps||(ST.supps={});
+  if(!Array.isArray(s.stack))s.stack=[];
+  if(!s.log||typeof s.log!=='object')s.log={};
+  if(!s.train)s.train='18:00';
+  if(!s.bed)s.bed='23:00';
+  if(!s.wake)s.wake='07:30';
+  if(s.remind==null)s.remind=true;
+  return s;
+}
+const suppMine=()=>suppState().stack.filter(x=>suppDef(x.id));
+const suppHas=id=>suppMine().some(x=>x.id===id);
+
+/* ---------- when ---------- */
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null};
+const hmStr=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+/* The time it works best, from the person's own day. */
+function suppIdeal(id){
+  const d=suppDef(id), s=suppState(); if(!d)return'08:00';
+  const tr=hm(s.train)||1080, bed=hm(s.bed)||1380, wake=hm(s.wake)||450;
+  if(d.at==='own'){const x=suppState().stack.find(y=>y.id===id);return x?x.time:'09:00'}
+  if(d.at==='pre')return hmStr(tr-(d.pre||45));
+  if(d.at==='bed')return hmStr(bed-(d.bed||60));
+  if(d.at==='breakfast')return hmStr(wake+45);
+  if(d.at==='meal')return hmStr(wake+5*60);     // lunch
+  return hmStr(wake+45);                         // any: with breakfast, as a habit
+}
+function suppAdd(id){
+  const s=suppState(); if(!suppDef(id)||suppHas(id))return;
+  const d=suppDef(id);
+  s.stack.push({id,dose:d.dose,time:suppIdeal(id),days:d.days,auto:true});
+}
+function suppRemove(id){const s=suppState();s.stack=s.stack.filter(x=>x.id!==id)}
+function suppSet(id,o){
+  const x=suppMine().find(y=>y.id===id); if(!x)return;
+  if(o.time!=null&&hm(o.time)!=null){x.time=o.time;x.auto=false}
+  if(o.dose!=null)x.dose=String(o.dose).slice(0,30);
+  if(o.days==='all'||o.days==='train')x.days=o.days;
+  if(o.auto){x.auto=true;x.time=suppIdeal(id)}
+}
+/* Times that follow the anchors move when the anchors do. */
+function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!==false&&d&&d.at!=='own')x.time=suppIdeal(x.id)})}
+
+/* Is it on the plan for this date? Training-day ones follow the week's plan
+   (dayTargets' notion of a training day), so a rest day does not ask for
+   pre-workout caffeine. */
+function suppDue(x,d){
+  if(x.days!=='train')return true;
+  if(typeof weekTrainPlan!=='function')return true;
+  const p=weekTrainPlan(weekStart(d));
+  return !!p[d];
+}
+function suppToday(d){
+  d=d||today();
+  return suppMine().filter(x=>suppDue(x,d)).slice().sort((a,b)=>(hm(a.time)||0)-(hm(b.time)||0));
+}
+
+/* ---------- taken or not ---------- */
+const suppTaken=(id,d)=>{const l=suppState().log[d||today()];return l?l[id]:undefined};
+function suppMark(id,d,v){
+  const s=suppState(), k=d||today();
+  s.log[k]=s.log[k]||{};
+  if(v==null)delete s.log[k][id]; else s.log[k][id]=!!v;
+  /* A year is plenty to read a pattern from. */
+  const cut=addDays(today(),-366);
+  Object.keys(s.log).forEach(x=>{if(x<cut)delete s.log[x]});
+}
+
+/* ---------- what clashes ----------
+   Rules over the stack as chosen. Each says what and what to do, nothing
+   alarming: these are timing notes, not dangers. */
+function suppNotes(){
+  const s=suppState(), m=suppMine(), has=id=>m.find(x=>x.id===id), out=[];
+  const bed=hm(s.bed)||1380;
+  const caf=has('caffeine');
+  if(caf){const t=hm(caf.time);if(t!=null&&bed-t<8*60)out.push({k:'warn',id:'caffeine',t:'Кофеїн пізно',p:'Менше ніж за 8 годин до сну. Половина дози ще в крові, коли лягаєш: сон коротший і мілкіший. Тренуєшся ввечері — менша доза або без нього.'})}
+  if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:'Цинк двічі',p:'І ZMA, і мультивітаміни містять цинк. Разом легко вийти за 40 мг на день — перевір етикетки або прибери одне.'});
+  if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:'Магній двічі',p:'ZMA уже містить магній. Окремий магній поверх — зайве; лиши щось одне.'});
+  if(has('zma'))out.push({k:'cool',id:'zma',t:'ZMA без молочного',p:'Кальцій заважає засвоєнню цинку: не запивай молоком і не їж сир за 2 години до ZMA.'});
+  if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:'D3 і омега-3 разом',p:'Обидва засвоюються з жиром — зручно приймати разом із найситнішим прийомом їжі.'});
+  if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:'Креатин і кофеїн',p:'Сумісні: давня теза, що кофеїн «гасить» креатин, на практиці не підтвердилась.'});
+  if(has('ashwagandha'))out.push({k:'cool',id:'ashwagandha',t:'Ашваганда',p:'Якщо приймаєш ліки для щитоподібної, від тиску чи заспокійливі — спершу лікар.'});
+  return out;
+}
+
+/* ---------- patterns ----------
+   What the person's own days say. Never a verdict on the supplement: a
+   difference between days they took it and days they did not, with how many
+   days stand behind each side, and only once there are enough of both.
+
+   Acute ones are compared night by night or session by session. Chronic ones
+   are not compared day to day at all — a skipped day of creatine changes
+   nothing — they show how steady the habit is, and whether the stretch with
+   it looks different from the stretch before it began. */
+const SUPP_MIN=5;
+function sleepAfter(d){const r=typeof privDay==='function'?privDay(addDays(d,1)):null;return r&&typeof r.sleep==='number'?r.sleep:null}
+function energyOn(d){const r=typeof privDay==='function'?privDay(d):null;return r&&typeof r.energy==='number'?r.energy:null}
+/* How a session went against the one before for the same lifts: the mean
+   change of the best estimated 1RM, in percent. */
+function sessionProgress(sess){
+  const ch=[];
+  (sess.entries||[]).forEach(function(en){
+    const best=Math.max.apply(null,[0].concat(workSets(en).map(function(x){return e1rm(+x.w||0,+x.reps||0,0)})));
+    if(!best)return;
+    const prev=ST.sessions.filter(function(s){return s.date<sess.date&&s.entries.some(function(e){return e.exId===en.exId&&workSets(e).length})})
+      .sort(function(a,b){return a.date<b.date?1:-1})[0];
+    if(!prev)return;
+    const pe=prev.entries.find(function(e){return e.exId===en.exId});
+    const pb=Math.max.apply(null,[0].concat(workSets(pe).map(function(x){return e1rm(+x.w||0,+x.reps||0,0)})));
+    if(pb>0)ch.push((best/pb-1)*100);
+  });
+  return ch.length?ch.reduce(function(a,b){return a+b},0)/ch.length:null;
+}
+function suppPattern(id,days){
+  const d=suppDef(id); if(!d)return null;
+  days=days||90;
+  const log=suppState().log, from=addDays(today(),-days);
+  const marked=Object.keys(log).filter(k=>k>=from&&k<=today()&&log[k][id]!=null);
+  const yes=marked.filter(k=>log[k][id]===true), no=marked.filter(k=>log[k][id]===false);
+  const res={id,effect:d.effect,on:d.on,marked:marked.length,yes:yes.length,no:no.length,
+    adherence:marked.length?Math.round(yes.length/marked.length*100):null,metric:null};
+  const avgOf=(list,fn)=>{const v=list.map(fn).filter(x=>x!=null);return v.length?{m:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:{m:null,n:0}};
+  if(d.effect==='acute'){
+    let fn=null, name='';
+    if(d.on==='sleep'){fn=sleepAfter;name='сон наступної ночі'}
+    else if(d.on==='train'){
+      fn=function(k){const s=ST.sessions.find(x=>x.date===k);return s?sessionProgress(s):null};name='результат тренування';
+    }
+    if(fn){
+      const a=avgOf(yes,fn), b=avgOf(no,fn);
+      res.metric={name,unit:d.on==='sleep'?'з 5':'%',with:a,without:b,
+        enough:a.n>=SUPP_MIN&&b.n>=SUPP_MIN,
+        diff:a.m!=null&&b.m!=null?a.m-b.m:null};
+      if(d.on==='sleep'&&res.metric.with.m!=null){res.metric.with.m+=1;}
+      if(d.on==='sleep'&&res.metric.without.m!=null){res.metric.without.m+=1;}
+    }
+  }else{
+    /* Before and since: the 28 days before the first mark against the time
+       since, on the thing this supplement is for. */
+    const first=Object.keys(log).filter(k=>log[k][id]!=null).sort()[0];
+    if(first){
+      const fn=d.on==='sleep'?sleepAfter:(d.on==='train'?function(k){const s=ST.sessions.find(x=>x.date===k);return s?sessionProgress(s):null}:energyOn);
+      const before=[],since=[];
+      for(let i=1;i<=28;i++)before.push(addDays(first,-i));
+      for(let k=first;k<=today();k=addDays(k,1))since.push(k);
+      const a=avgOf(since,fn), b=avgOf(before,fn);
+      res.metric={name:d.on==='sleep'?'сон':(d.on==='train'?'результат тренування':'енергія'),unit:d.on==='train'?'%':'з 5',
+        with:a,without:b,before:true,enough:a.n>=SUPP_MIN&&b.n>=SUPP_MIN&&since.length>=21,diff:a.m!=null&&b.m!=null?a.m-b.m:null};
+      if(d.on!=='train'){if(a.m!=null)a.m+=1;if(b.m!=null)b.m+=1}
+    }
+  }
+  return res;
+}
+
+/* ---------- the plan the server needs for reminders ----------
+   The next seven days, each item at its time, already filtered to the days
+   it is due. The server only has to compare times; it knows nothing about
+   training plans. */
+function suppSchedule(){
+  const out=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(today(),i);
+    suppToday(d).forEach(function(x){
+      const def=suppDef(x.id);
+      out.push({date:d,time:x.time,id:x.id,name:def.n,taken:suppTaken(x.id,d)===true});
+    });
+  }
+  return out;
+}

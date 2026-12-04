@@ -137,10 +137,26 @@ function ptNoUrl(l){
   const words=s.split(/\s+/).filter(w=>/[a-zа-яіїєґ]/i.test(w));
   return (words.length>=5&&!/\d/.test(s))?'':s;
 }
+/* What a picture leaves behind when OCR reads an exercise thumbnail as text:
+   a line of one or two letters ("P", "J", "¢"), or a fragment glued in front
+   of a set count ("E45 4 sets", "P 2 sets"). On a phone the reader draws the
+   lines a little differently than anywhere else, so the parser cleans these
+   up itself rather than trusting the column step to have caught them all —
+   left in, "P" became an exercise and the real exercise above it a day. */
+function ptJunkLine(l){
+  const m=/^(\S{1,4})\s+(?=\d{1,2}\s*(?:sets?|сет[иів]*|підх\S*)\b)/i.exec(l);
+  /* A real word in front of a count ("Row 3 sets") stays; a fragment is one
+     or two characters, or carries a digit or a symbol. */
+  const t=m&&(m[1].length<=2||/[^a-zа-яіїєґ]/i.test(m[1]))?l.slice(m[0].length):l;
+  const letters=(t.match(/[a-zа-яіїєґ]/gi)||[]).length, digits=/\d/.test(t);
+  if(!digits&&letters<3)return'';
+  return t;
+}
 function parseProgramText(text){
   const raw=String(text==null?'':text).split(/\r?\n/).map(ptNorm).filter(l=>l&&!PT_NOISE_IN.test(l))
     .map(ptNoUrl).filter(Boolean)
-    .map(ptClean).filter(Boolean).filter(l=>!PT_NOISE.test(l)&&!PT_NOISE_IN.test(l));
+    .map(ptClean).filter(Boolean).filter(l=>!PT_NOISE.test(l)&&!PT_NOISE_IN.test(l))
+    .map(ptJunkLine).filter(Boolean);
   const out={name:'',days:[]};
   let day=null, last=null;
   const newDay=name=>{day={name:name||'',items:[]};out.days.push(day);last=null;return day};

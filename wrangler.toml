@@ -60,10 +60,10 @@ AI_IMG_CACHE_D = "30"
 [ai]
 binding = "AI"
 
-# Hourly: measurement reminders (worker/push.js runReminders). The worker
+# Every 15 minutes: supplement times and measurement reminders (worker/push.js runReminders). The worker
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
-crons = ["7 * * * *"]
+crons = ["*/15 * * * *"]
 
 # ---------------------------------------------------------------------------
 # Transitional: the old account (the one with ukks-telegram-bot) still holds
@@ -88,4 +88,4 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 binding = "AI"
 
 [env.legacy.triggers]
-crons = ["7 * * * *"]
+crons = ["*/15 * * * *"]

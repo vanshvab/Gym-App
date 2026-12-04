@@ -1,0 +1,150 @@
+/* OVERHUMAN — supplements on the food screen
+   One card: today's stack in time order, a tap to tick each one. Choosing,
+   timing and patterns live in sheets behind it, so the card stays a list of
+   what to take today and nothing else.                                     */
+
+function suppCard(){
+  const mine=suppMine();
+  if(!mine.length)
+    return'<div class="sectitle">'+esc(tr('Добавки'))+'</div><button class="card spempty" onclick="suppPick()">'+
+      '<span class="metic">'+icon('drop',20)+'</span><span class="grow"><b class="sm">'+esc(tr('Креатин, вітамін D, магній…'))+'</b>'+
+      '<span class="tiny dim">'+esc(tr('Обери, що приймаєш — підкажу ідеальний час і нагадаю'))+'</span></span><i>›</i></button>';
+  const d=today(), list=suppToday(d), done=list.filter(x=>suppTaken(x.id,d)===true).length, now=new Date().getHours()*60+new Date().getMinutes();
+  let h='<div class="sectitle">'+esc(tr('Добавки'))+' <span class="sxready">'+done+' / '+list.length+'</span></div><div class="card spcard">';
+  if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(tr('Сьогодні нічого — лише дні тренувань.'))+'</p>';
+  list.forEach(function(x){
+    const def=suppDef(x.id), t=suppTaken(x.id,d), late=t==null&&hm(x.time)!=null&&now>hm(x.time)+60;
+    h+='<div class="sprow'+(t===true?' on':'')+'">'+
+      '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
+      '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(tr(def.n))+'</b><span>'+esc(x.dose||'')+'</span></button>'+
+      '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(t===false)+'" onclick="suppTick(\''+x.id+'\',false)">'+icon('close',14)+'</button>'+
+      '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(t===true)+'" onclick="suppTick(\''+x.id+'\',true)">'+icon('check',18)+'</button></div>';
+  });
+  const notes=suppNotes().filter(n=>n.k==='warn');
+  if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
+  h+='<div class="spfoot"><button class="btn sm grow" onclick="suppPatterns()">'+icon('trendUp',16)+esc(tr('Закономірності'))+'</button>'+
+    '<button class="btn sm grow" onclick="suppPick()">'+icon('settings',16)+esc(tr('Налаштувати'))+'</button></div>';
+  return h+'</div>';
+}
+/* Taken, not taken, or back to unanswered when the same is tapped again. */
+function suppTick(id,v){
+  const cur=suppTaken(id,today());
+  suppMark(id,today(),cur===v?null:v);save();render();suppSync();
+}
+
+/* ---------- choosing ---------- */
+function suppPick(){
+  const s=suppState(), mine=suppMine();
+  let h='<h3>'+esc(tr('Добавки'))+'</h3><p class="muted sm" style="margin:0 0 6px">'+esc(tr('Лише те, що має докази. Обери своє — решти на екрані не буде.'))+'</p>';
+  const notes=suppNotes();
+  if(notes.length)h+='<div class="spnotes">'+notes.map(n=>'<div class="spnote '+n.k+'"><b>'+esc(tr(n.t))+'</b><span>'+esc(tr(n.p))+'</span></div>').join('')+'</div>';
+  SUPP_G.forEach(function(g){
+    h+='<div class="setsec">'+esc(tr(g[1]))+'</div><div class="menu">';
+    SUPPS.filter(x=>x.g===g[0]).forEach(function(x){
+      const on=suppHas(x.id);
+      h+='<div class="sppick"><button class="grow spinfo" onclick="suppAbout(\''+x.id+'\')"><b>'+esc(tr(x.n))+'</b><span>'+esc(tr(x.dose))+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
+        '<button class="sptog" aria-pressed="'+on+'" aria-label="'+esc(tr(on?'Прибрати':'Додати'))+'" onclick="suppToggle(\''+x.id+'\')">'+icon(on?'check':'plus',18)+'</button></div>';
+    });
+    h+='</div>';
+  });
+  /* The person's own: anything else, a prescription, a peptide. */
+  h+='<div class="setsec">'+esc(tr('Своє'))+'</div><div class="menu">'+
+    suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc(x.dose||'')+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
+      '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
+    '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(tr('Додати своє'))+'</button></div>';
+  h+='<div class="setsec">'+esc(tr('Мій день'))+'</div><div class="card setcard">'+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Прокидаюсь'))+'</span><input type="time" class="sptimein" value="'+s.wake+'" onchange="suppAnchor(\'wake\',this.value)"></label>'+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Зазвичай тренуюсь'))+'</span><input type="time" class="sptimein" value="'+s.train+'" onchange="suppAnchor(\'train\',this.value)"></label>'+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Лягаю спати'))+'</span><input type="time" class="sptimein" value="'+s.bed+'" onchange="suppAnchor(\'bed\',this.value)"></label>'+
+    pillRow('Нагадування',[['1','Увімк'],['0','Вимк']],s.remind?'1':'0','suppRemindS')+
+    '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>';
+  sheet(h);
+}
+function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
+function suppAnchor(k,v){if(hm(v)==null)return;suppState()[k]=v;suppReanchor();save();suppPick();render();suppSync()}
+function suppRemindS(v){suppState().remind=v==='1';save();suppPick();suppSync()}
+function suppDropAsk(id){const d=suppDef(id);confirmSheet(tr('Видалити')+' «'+(d?d.n:'')+'»?',tr('Позначки за минулі дні теж зникнуть із закономірностей.'),'Видалити',function(){suppDropCustom(id);save();suppPick();render();suppSync()})}
+
+/* What it is, before choosing it. */
+function suppAbout(id){
+  const d=suppDef(id); if(!d)return;
+  const on=suppHas(id);
+  sheet('<h3>'+esc(tr(d.n))+'</h3>'+
+    '<div class="spfacts"><div><span>'+esc(tr('Доза'))+'</span><b>'+esc(tr(d.dose))+'</b></div><div><span>'+esc(tr('Ідеальний час'))+'</span><b class="num">'+suppIdeal(id)+'</b></div>'+
+    '<div><span>'+esc(tr('Ефект'))+'</span><b>'+esc(tr(d.effect==='acute'?'того ж дня':'за тижні'))+'</b></div></div>'+
+    '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(d.why))+'</p>'+
+    '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(d.tip))+'</p>'+
+    '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(tr(on?'Прибрати':'Додати'))+'</button>'+
+    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>');
+}
+/* One of mine: time, dose, which days. */
+function suppDetail(id){
+  const d=suppDef(id), x=suppMine().find(y=>y.id===id); if(!d||!x)return;
+  const ideal=d.at==='own'?null:suppIdeal(id);
+  sheet('<h3>'+esc(tr(d.n))+'</h3>'+
+    (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(d.why))+'</p>':
+      '<p class="tiny dim" style="margin:0 0 6px">'+esc(tr('Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'))+'</p>')+
+    '<div class="card setcard" style="margin-top:10px">'+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Час'))+'</span><input type="time" class="sptimein" value="'+x.time+'" onchange="suppSet(\''+id+'\',{time:this.value});save();render();suppSync()"></label>'+
+    (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+esc(tr('Ідеально'))+': <b class="num">'+ideal+'</b> — '+esc(tr(d.tip))+
+      (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(tr('Повернути'))+'</button>':'')+'</p>':'')+
+    '<label class="setrow2 setinline"><span>'+esc(tr('Доза'))+'</span><input type="text" class="sptimein" value="'+esc(x.dose||'')+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
+    pillRow('Коли',[['all','Щодня'],['train','Дні тренувань']],x.days,'suppDaysS_'+id.replace(/[^a-z0-9_]/gi,''))+
+    '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
+  window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};
+}
+/* Something of the person's own. */
+function suppOwn(){
+  sheet('<h3>'+esc(tr('Своє'))+'</h3>'+
+    '<p class="tiny dim" style="margin:0 0 10px">'+esc(tr('Будь-що поза списком, зокрема за рецептом. Доз і часу застосунок не радить і на цілі та обʼєм це не впливає — лише позначки й закономірності.'))+'</p>'+
+    '<label class="field"><span>'+esc(tr('Назва'))+'</span><input type="text" id="so_n" maxlength="40"></label>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>'+esc(tr('Доза'))+'</span><input type="text" id="so_d" maxlength="30"></label>'+
+    '<label class="field grow"><span>'+esc(tr('Час'))+'</span><input type="time" id="so_t" value="09:00"></label></div>'+
+    '<div class="setsec">'+esc(tr('На що дивитись'))+'</div><div class="seg" id="so_on" data-v="energy" style="display:flex">'+
+      [['sleep','Сон'],['recovery','Відновлення'],['train','Тренування'],['energy','Енергія']].map(o=>'<button aria-pressed="'+(o[0]==='energy')+'" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</div>'+
+    '<div class="seg" id="so_e" data-v="chronic" style="display:flex;margin-top:8px">'+
+      [['chronic','Діє тижнями'],['acute','Того ж дня']].map(o=>'<button aria-pressed="'+(o[0]==='chronic')+'" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</div>'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="suppOwnSave()">'+esc(tr('Додати'))+'</button>'+
+    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>');
+}
+function suppOwnSave(){
+  const n=$('#so_n').value.trim(); if(!n){toast('Введи назву');return}
+  suppAddCustom({n,dose:$('#so_d').value,time:$('#so_t').value,on:$('#so_on').dataset.v,effect:$('#so_e').dataset.v});
+  save();suppPick();render();suppSync();
+}
+
+/* ---------- patterns ---------- */
+function suppPatterns(){
+  const mine=suppMine();
+  let h='<h3>'+esc(tr('Закономірності'))+'</h3><p class="tiny dim" style="margin:0 0 12px">'+
+    esc(tr('Порівняння твоїх же днів із добавкою і без неї. Це кореляція, а не доказ: багато що міняється водночас. Для сну потрібні відповіді «Як день» після тренувань.'))+'</p>';
+  mine.forEach(function(x){
+    const def=suppDef(x.id), p=suppPattern(x.id);
+    h+='<div class="sppat"><div class="sppath"><b>'+esc(tr(def.n))+'</b><span class="num">'+(p.adherence!=null?p.adherence+'%':'—')+'</span></div>'+
+      '<div class="spbar"><i style="width:'+(p.adherence||0)+'%"></i></div>'+
+      '<span class="tiny dim">'+esc(tr('Прийнято'))+' '+p.yes+' · '+esc(tr('пропущено'))+' '+p.no+' '+esc(tr('за 90 днів'))+'</span>';
+    const m=p.metric;
+    if(!m)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(def.effect==='chronic'?'Діє тижнями: важить щоденність, а не окремий день.':'Ще нема з чим порівнювати.'))+'</p>';
+    else if(!m.enough)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr('Замало днів для порівняння'))+' ('+m.with.n+' / '+m.without.n+'; '+esc(tr('треба від'))+' '+SUPP_MIN+').</p>';
+    else{
+      const f=v=>m.unit==='%'?(v>0?'+':'')+v.toFixed(1)+'%':v.toFixed(1);
+      h+='<div class="spcmp"><div><span>'+esc(tr(m.before?'Відтоді':'З ним'))+'</span><b class="num">'+f(m.with.m)+'</b></div>'+
+        '<div><span>'+esc(tr(m.before?'До того':'Без нього'))+'</span><b class="num">'+f(m.without.m)+'</b></div>'+
+        '<div><span>'+esc(tr(m.name))+'</span><b class="num '+(m.diff>0?'up':'')+'">'+(m.diff>0?'+':'')+(m.unit==='%'?m.diff.toFixed(1)+'%':m.diff.toFixed(1))+'</b></div></div>';
+    }
+    h+='</div>';
+  });
+  sheet(h);
+}
+
+/* ---------- reminders on the server ---------- */
+let SUPPSYNC=null;
+function suppSync(){
+  clearTimeout(SUPPSYNC);
+  SUPPSYNC=setTimeout(function(){
+    if(typeof signedIn!=='function'||!signedIn())return;
+    const s=suppState();
+    api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule()}}).catch(function(){});
+  },800);
+}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});

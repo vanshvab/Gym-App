@@ -170,9 +170,9 @@ export async function saveReminder(env, userId, b) {
   return true;
 }
 function localNow(tz) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     .formatToParts(new Date()).map(x => [x.type, x.value]));
-  return { date: p.year + '-' + p.month + '-' + p.day, hour: +p.hour };
+  return { date: p.year + '-' + p.month + '-' + p.day, hour: +p.hour, minute: +p.minute };
 }
 /* Whether this hour is one to send in. Pure, so it can be tested. */
 function remindNow(r, L, now) {
@@ -198,4 +198,65 @@ export async function runReminders(env, origin) {
   }
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow };
+/* ---------- supplements ----------
+   The app sends the next seven days of its plan, each item already on the
+   days it is due and marked when taken. Every quarter of an hour the cron
+   sends what is due in the person's own time zone: at its time, and once
+   more an hour later if it is still not ticked. Items at the same minute go
+   out as one notification. */
+let SREADY = false;
+async function suppTables(env) {
+  if (SREADY) return;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS supp_plans (
+    user_id TEXT PRIMARY KEY, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}')`).run();
+  SREADY = true;
+}
+export async function saveSupps(env, userId, b) {
+  await suppTables(env);
+  let tz = String(b.tz || 'UTC').slice(0, 64);
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).filter(x =>
+    /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
+      date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: String(x.name || '').slice(0, 40), taken: !!x.taken }));
+  await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
+    ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
+  return true;
+}
+const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+/* Which items to send now: due today, not taken, at their time or an hour
+   after, not sent for that slot yet. Pure, for the tests. */
+function suppDueNow(items, sent, L) {
+  const out = [];
+  (items || []).forEach(x => {
+    if (x.date !== L.date || x.taken) return;
+    const t = minOf(x.time); if (t == null) return;
+    [[0, 'a'], [60, 'b']].forEach(([off, k]) => {
+      const key = x.date + '|' + x.id + '|' + x.time + '|' + k;
+      if (L.min >= t + off && L.min < t + off + 25 && !sent[key]) out.push({ x, key, again: k === 'b' });
+    });
+  });
+  return out;
+}
+export async function runSupps(env, origin) {
+  await suppTables(env);
+  const { results } = await env.DB.prepare('SELECT * FROM supp_plans WHERE on_=1').all();
+  for (const r of results || []) {
+    let L; try { const n = localNow(r.tz); L = { date: n.date, min: n.hour * 60 + n.minute }; } catch (e) { continue; }
+    let items = [], sent = {};
+    try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
+    const due = suppDueNow(items, sent, L);
+    if (!due.length) continue;
+    const names = [...new Set(due.map(d => d.x.name))];
+    const again = due.every(d => d.again);
+    await notify(env, r.user_id, {
+      kind: 'supp', title: again ? 'Ще не відмічено' : 'Час прийняти',
+      body: names.join(', '), tag: 'supp-' + L.date + '-' + due[0].x.time, url: '/?open=supps',
+    }, origin);
+    due.forEach(d => { sent[d.key] = 1; });
+    /* Only today's keys are worth keeping. */
+    Object.keys(sent).forEach(k => { if (!k.startsWith(L.date)) delete sent[k]; });
+    await env.DB.prepare('UPDATE supp_plans SET sent=?1 WHERE user_id=?2').bind(JSON.stringify(sent), r.user_id).run();
+  }
+}
+
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow };

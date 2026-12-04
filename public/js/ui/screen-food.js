@@ -44,6 +44,7 @@ function viewFood(){
        '<span class="pill acc">Відкрити</span></div></button>';
 
   h+=waterCard();
+  h+=suppCard();
   h+=phaseCard(ck);
   h+=modelNotes(ck);
   h+=dayItems(d);

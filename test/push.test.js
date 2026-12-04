@@ -53,5 +53,13 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(!T.remindNow(R(),{date:'2026-12-06',hour:22},now),'quiet after 22:00');
   ok(!T.remindNow(R({on_:0}),{date:'2026-12-06',hour:9},now),'off means off');
   ok(T.localNow('Europe/Oslo').date.length===10,'local date in the person\'s own time zone');
+  /* supplements: at the time, once more an hour later, never twice, never when ticked */
+  const it=[{date:'2026-12-04',time:'08:15',id:'vitd',name:'D3',taken:false},{date:'2026-12-04',time:'08:15',id:'multi',name:'Multi',taken:true},{date:'2026-12-05',time:'08:15',id:'vitd',name:'D3',taken:false}];
+  const L=(h,m)=>({date:'2026-12-04',min:h*60+m});
+  ok(T.suppDueNow(it,{},L(8,0)).length===0,'not before its time');
+  const a=T.suppDueNow(it,{},L(8,15));ok(a.length===1&&a[0].x.id==='vitd'&&!a[0].again,'at its time, only the one not ticked');
+  ok(T.suppDueNow(it,{[a[0].key]:1},L(8,30)).length===0,'not twice for the same slot');
+  const b=T.suppDueNow(it,{[a[0].key]:1},L(9,15));ok(b.length===1&&b[0].again,'once more an hour later');
+  ok(T.suppDueNow(it,{},L(11,0)).length===0,'and not after that');
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();
