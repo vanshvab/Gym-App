@@ -8,7 +8,70 @@
   "theme_color": "#090909",
   "orientation": "portrait",
   "icons": [
-    { "src": "icon.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon.png?v=3", "sizes": "180x180", "type": "image/png" }
+    {
+      "src": "icon.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png?v=3",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Почати тренування",
+      "short_name": "Тренування",
+      "url": "./index.html?open=start",
+      "icons": [
+        {
+          "src": "shortcuts/start.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Додати склянку води",
+      "short_name": "Вода",
+      "url": "./index.html?open=water-add",
+      "icons": [
+        {
+          "src": "shortcuts/water.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Добавки на сьогодні",
+      "short_name": "Добавки",
+      "url": "./index.html?open=supps",
+      "icons": [
+        {
+          "src": "shortcuts/supps.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    },
+    {
+      "name": "Записати заміри",
+      "short_name": "Заміри",
+      "url": "./index.html?open=measure",
+      "icons": [
+        {
+          "src": "shortcuts/measure.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any maskable"
+        }
+      ]
+    }
   ]
 }

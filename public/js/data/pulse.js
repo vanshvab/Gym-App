@@ -93,7 +93,11 @@ async function chatTick(){
 
 /* ---------- where a notification or link points ----------
    ?open=friends | invites | chats | chat:<handle>, from a tapped push or a
-   link. Held until there is an account, then consumed once. */
+   link. Held until there is an account, then consumed once.
+   Quick actions (manifest shortcuts: the long-press menu on Android and
+   macOS, and the links an iPhone Shortcuts shortcut can open) use the same
+   door: start — today's planned day, or the open workout; water-add — one
+   serving, said in the Island; supps, measure. */
 let OPENWANT=null;
 function openFromUrl(){
   const m=/[?&]open=([^&]+)/.exec(location.search||'');
@@ -103,9 +107,22 @@ function openFromUrl(){
 }
 function openTarget(v){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps|log|train|water)$/.test(v))return;
+  if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
   if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
+  if(v==='start'){CHAT=null;
+    if(ST.draft){openLog();return}
+    const m=ST.mesos.find(x=>x.active);
+    const w=m&&!mesoFinished(m)?mesoWeek(m):0, i=w?m.days.findIndex((d,k)=>!dayDone(m,w,k)):-1;
+    TAB='train';NAV=[];render();
+    if(i>=0&&(m.days[i].slots||[]).length)startDay(m.id,i,w);
+    return}
+  if(v==='water-add'){TAB='food';CHAT=null;NAV=[];
+    if(!waterOn()){render();toast('Спершу увімкни трекер води',{kind:'warn'});return}
+    const sv=waterState().serve, ml=addWater(sv), g=waterGoal();render();
+    toast('+'+fnum(sv)+' мл',{kind:'ok',icon:'drop',sub:fnum(ml)+(g>0?' / '+fnum(g):'')+' мл'});
+    setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);
+    return}
   if(v==='train'){TAB='train';CHAT=null;NAV=[];render();return}
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
@@ -115,7 +132,7 @@ function openTarget(v){
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water|start|water-add)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
