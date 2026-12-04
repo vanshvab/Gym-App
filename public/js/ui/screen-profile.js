@@ -252,8 +252,14 @@ function dataSheet(){
     '<div class="menu"><button onclick="exportData()"><span>Експорт резервної копії</span>'+icon('upload',18)+'</button>'+
     '<button onclick="closeSheet();importSheet()"><span>Відновити з копії</span>'+icon('download',18)+'</button></div>'+
     '<div class="menu" style="margin-top:12px"><button onclick="closeSheet();go(\'progImport\')"><span>Перенести програму</span><i>›</i></button>'+
-      '<button onclick="closeSheet();importFilesSheet()"><span>Історія з інших застосунків</span><i>›</i></button>'+
-    (has?'<button onclick="closeSheet();coverageSheet()"><span>Що звідки перенесено</span><i>›</i></button>':'')+'</div>'+
+      /* This row is the import. It used to be called "Історія з інших
+         застосунків", which describes what arrives rather than what the
+         button does, and Ivan went looking for the import and reported that
+         it had disappeared — from this very sheet, with the row in front of
+         him. The tile that opens the sheet says "Імпорт"; so does the row
+         that performs it, and the description carries what it takes. */
+      '<button onclick="closeSheet();importFilesSheet()"><span>Імпорт: Garmin, Hevy, MacroFactor</span><i>›</i></button>'+
+    (has?'<button onclick="closeSheet();coverageSheet()"><span>Що вже імпортовано</span><i>›</i></button>':'')+'</div>'+
     '<p class="tiny muted" style="margin:12px 2px 0">Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.</p>'+
     '<button class="pioff" onclick="closeSheet();wipe()">Очистити все</button>');
 }
