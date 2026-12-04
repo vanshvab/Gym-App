@@ -1684,6 +1684,16 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .swrow .grow{min-width:0}
 .swrow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swrow small{display:block;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
+.wkopen b{display:block}
+.wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
+.wkcard ul{margin:0;padding:0;list-style:none}
+.wkcard li{padding:10px 0;line-height:1.4}
+.wkcard li+li{border-top:1px solid var(--line)}
+.wkcard li small{display:block;color:var(--fg-3);font-size:var(--fs-sm);margin-top:2px}
+.wkcard li b{font-weight:600}
+.wkrow{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:var(--fs-sm);color:var(--fg-2)}
+.wkrow .num{flex:none}
 .exwas{margin:-2px 0 4px 46px}
 .anwhy ul{margin:8px 0 0;padding-left:20px;white-space:normal}
 .anwhy li+li{margin-top:4px}
@@ -2397,6 +2407,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/domain/coach.js"></script>
 <script src="js/domain/explain.js"></script>
 <script src="js/domain/swap.js"></script>
+<script src="js/domain/weekly.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
@@ -2451,6 +2462,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
+<script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>

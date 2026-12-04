@@ -8,7 +8,7 @@ import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
-import { swapRoute } from './ai-coach.js';
+import { swapRoute, weeklyRoute, runWeekly } from './ai-coach.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1076,6 +1076,7 @@ async function api(req, env, url, ctx) {
   /* The coach's other AI features (worker/ai-coach.js): each checks its own
      body and reaches a model only through aiAsk(). */
   if (p === 'ai/swap' && method === 'POST') return swapRoute(env, me, body, AI_DEP);
+  if (p === 'ai/weekly' && method === 'POST') return weeklyRoute(env, me, body, AI_DEP);
   if (p === 'ai/explain' && method === 'POST') {
     const brief = body && body.brief;
     if (!brief || typeof brief.code !== 'string' || !brief.code)
@@ -1523,6 +1524,7 @@ export default {
       runReminders(env, origin), runSupps(env, origin),
       runPlans(env, origin).catch(e => console.log('plans', e && e.message)),
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
+      runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {})
     ]));
   },

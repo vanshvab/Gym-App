@@ -23,6 +23,7 @@ function viewFor(cur,ob){
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='swap')return viewSwap(cur.params);
+    if(cur.screen==='weekly')return viewWeekly();
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='chat'&&CHAT)return '<button class="backlink" onclick="back()">‹ '+tr('Чати')+'</button>'+viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}

@@ -107,7 +107,7 @@ function openFromUrl(){
 }
 function openTarget(v){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add)$/.test(v))return;
+  if(!signedIn()&&!/^(body|measure|supps|log|train|water|start|water-add|weekly)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
   if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
   if(v==='start'){CHAT=null;
@@ -124,6 +124,8 @@ function openTarget(v){
     setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);
     return}
   if(v==='train'){TAB='train';CHAT=null;NAV=[];render();return}
+  /* The Sunday push: the week in review, over the progress tab. */
+  if(v==='weekly'){TAB='prog';CHAT=null;NAV=[{screen:'weekly',params:{}}];render();return}
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}

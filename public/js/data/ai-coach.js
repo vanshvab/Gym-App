@@ -9,7 +9,7 @@
    What leaves the device is ids from the catalogue and the rules' own
    reason codes and numbers. Never a name a person typed, never food, never
    a note. */
-const AI_COACH={swap:'ai/swap',timeout:9000};
+const AI_COACH={swap:'ai/swap',weekly:'ai/weekly',timeout:9000,weeklyTimeout:20000};
 /* One answer per question per visit: opening the same screen twice asks once. */
 const AI_COACH_MEMO={};
 
@@ -21,7 +21,7 @@ async function aiCoachCall(path,body){
   if(AI_COACH_MEMO[key])return AI_COACH_MEMO[key];
   try{
     const r=await Promise.race([api(path,{method:'POST',body:body}),
-      new Promise(res=>setTimeout(()=>res(null),AI_COACH.timeout))]);
+      new Promise(res=>setTimeout(()=>res(null),path===AI_COACH.weekly?AI_COACH.weeklyTimeout:AI_COACH.timeout))]);
     if(!r||r.off)return r&&r.off?{off:true,reason:r.reason}:null;
     AI_COACH_MEMO[key]=r;
     return r;
@@ -43,4 +43,20 @@ async function aiSwapRank(fromId,cands){
   const pick=r.pick.filter(p=>p&&ok.has(p.id)&&!seen.has(p.id)&&seen.add(p.id)&&typeof p.why==='string')
     .map(p=>({id:p.id,why:p.why.slice(0,90)}));
   return pick.length?{pick:pick}:null;
+}
+
+/* The week in review, written by the AI from the rules' facts — or null.
+   Kept in the state (ST.weekly, through save()) once it arrives, so the same
+   week opens with the same words on every device and offline, and the
+   Worker is not asked again: one generation a week. */
+function weeklyStore(){if(!ST.weekly||typeof ST.weekly!=='object')ST.weekly={};return ST.weekly}
+async function aiWeekly(facts){
+  const r=await aiCoachCall(AI_COACH.weekly,weeklyRequest(facts,LANGUAGE()));
+  if(!r||r.off)return r&&r.off?r:null;
+  const ok=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
+  if(!ok(r.good)||!ok(r.bad)||!ok(r.focus)||!r.focus.length)return null;
+  const ai={good:r.good.slice(0,4),bad:r.bad.slice(0,4),focus:r.focus.slice(0,3)};
+  weeklyStore()[facts.week]={ai:ai,at:Date.now()};
+  save();
+  return ai;
 }

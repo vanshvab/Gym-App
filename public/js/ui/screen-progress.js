@@ -19,6 +19,9 @@ function viewProg(){
   let h='<h2 class="ptitle">Прогрес</h2>';
 
   const c=coach();
+  /* The week in review: one row, a screen of its own behind it. */
+  h+='<button class="card wkopen" onclick="go(\'weekly\')">'+icon('note',20)+'<span class="grow"><b>'+esc(tr('Підсумок тижня'))+'</b>'+
+     '<small>'+esc(tr('Що вийшло, що ні і на чому зосередитись'))+'</small></span>'+icon('fwd',16)+'</button>';
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
