@@ -185,7 +185,7 @@ function bodyRemind(){
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
     '<div class="setrow2 setinline"><span>'+esc(tr('Година'))+'</span><b class="num">'+String(s.hour).padStart(2,'0')+':00</b>'+
       '<span class="istep"><button aria-label="−" onclick="msSetHour(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="msSetHour(1)">'+icon('plus',18)+'</button></span></div>'+
-    pillRow('Нагадувати',[['1','Так'],['0','Ні']],s.on?'1':'0','msSetOn')+
+    switchRow('Нагадувати',!!s.on,'msSetOn')+
     '<p class="tiny dim" style="margin:6px 0 8px">'+esc(tr('Наступні'))+': <b>'+esc(tr(WD_NAMES[(new Date(due+'T00:00:00').getDay()+6)%7]))+', '+esc(fmtD(due).replace(/\.$/,''))+'</b>. '+
       esc(tr('Нагадаю тричі того дня, потім ще два дні — доки заміри не записано.'))+
       (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p></div>';

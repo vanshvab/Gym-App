@@ -113,13 +113,12 @@ function setSheet(){
     '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
-    pillRow('Розминкові сети в підсумках',[['0','Не рахувати'],['1','Рахувати']],ST.settings.countWarm?'1':'0','setWarmS')+
-    '<p class="tiny dim" style="margin:-2px 0 8px">'+esc(tr('Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'))+'</p>'+
-    (typeof asksWellbeing==='function'?pillRow('Питання «Як день» після тренування',[['1','Питати'],['0','Не питати']],asksWellbeing()?'1':'0','setWellS'):'')+
+    switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
+    (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
     '</div>';
   h+=sec('Харчування')+'<div class="card setcard">'+
-    pillRow('Вуглеводи по днях тренувань',[['on','Переносити'],['off','Однаково щодня']],cc,'setCCS')+
-    pillRow('Трекер води',[['0','Вимк'],['1','Увімк']],waterOn()?'1':'0','setWaterS')+
+    switchRow('Більше вуглеводів у дні тренувань',cc==='on','setCCS2',{sub:'Тижнева сума та сама — змінюється лише розподіл по днях'})+
+    switchRow('Трекер води',waterOn(),'setWaterS')+
     /* The hours themselves are asked in a sheet of their own: four questions
        with the proposed plan under them reads as help, four more fields in a
        column of settings reads as homework. */
@@ -186,6 +185,8 @@ function dataSheet(){
 /* Everything the first run does not ask about lives here. */
 /* A setting with two to four answers is a segmented control: one track, the
    chosen answer raised. Loose pills read as tags, not as a choice. */
+/* The switch hands over '1' / '0'; carb cycling stores 'on' / 'off'. */
+function setCCS2(v){setCCS(v==='1'?'on':'off')}
 function pillRow(label,opts,cur,fn){
   return'<div class="setrow2"><span>'+label+'</span><div class="seg" role="group" aria-label="'+esc(label)+'">'+
     opts.map(o=>'<button aria-pressed="'+(cur===o[0])+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div>';

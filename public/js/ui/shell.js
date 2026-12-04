@@ -92,6 +92,19 @@ function onSaveFailed(){
 /* A sheet that is already open is updated in place: same box, same scroll,
    no slide-in. Re-rendering it from scratch on every tap (a toggle, a chip)
    replayed the entrance and threw the reader back to the top. */
+/* ---------- the one on/off switch ----------
+   Every yes/no setting in the app is this row: the label (and an optional
+   icon and a line of explanation) on the left, an iOS switch on the right,
+   the whole row tappable. A two-button "Так / Ні" segment for a single
+   boolean made each setting take three times the room and read as a
+   question rather than a state. `fn` is called with '1' or '0' — the same
+   handlers the old segments called. */
+function switchRow(label,on,fn,opt){
+  opt=opt||{};
+  return'<button type="button" class="swrow" role="switch" aria-checked="'+(!!on)+'" onclick="'+fn+'(\''+(on?'0':'1')+'\')">'+
+    (opt.icon?icon(opt.icon,18):'')+'<span class="grow"><span class="swl">'+esc(tr(label))+'</span>'+
+    (opt.sub?'<span class="tiny dim swsub">'+esc(tr(opt.sub))+'</span>':'')+'</span><i class="sw" aria-hidden="true"></i></button>';
+}
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   SHEET=html;

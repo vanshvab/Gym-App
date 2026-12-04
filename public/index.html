@@ -1803,11 +1803,19 @@ textarea{resize:vertical;min-height:76px}
 .msadv.warn{background:color-mix(in srgb,var(--warn) 10%,var(--tile));border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
 .msadv.warn>svg,.msadv.warn b{color:var(--warn)}
 
-.mssw{width:100%;text-align:left;color:var(--fg)}
+/* ---- the one on/off switch, everywhere (switchRow) ---- */
+.swrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 0;text-align:left;color:var(--fg);border-bottom:1px solid var(--line)}
+.swrow:last-child{border-bottom:0}
+.swrow>svg{color:var(--fg-3);flex:0 0 auto}
+.swrow .swl{display:block;font-size:var(--fs-sm);font-weight:500}
+.swrow .swsub{display:block;margin-top:3px;line-height:1.4}
 .sw{position:relative;flex:0 0 auto;width:51px;height:31px;border-radius:999px;background:var(--ctl-press,#3a3a3c);transition:background .2s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.3,.7,.4,1)}
-.mssw[aria-checked="true"] .sw{background:var(--ok)}
-.mssw[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.swrow[aria-checked="true"] .sw{background:var(--ok)}
+.swrow[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.swrow:active .sw::after{width:31px}
+.swrow[aria-checked="true"]:active .sw::after{transform:translateX(16px)}
+.mscard .swrow{min-height:50px;padding:0}
 .mwhint{display:flex;gap:12px;align-items:flex-start;margin:10px 0 4px;padding:14px;border-radius:16px;
   background:color-mix(in srgb,var(--hi) 10%,var(--tile));border:1px solid color-mix(in srgb,var(--hi) 28%,transparent)}
 .mwhint>svg{flex:0 0 auto;color:var(--hi);margin-top:1px}

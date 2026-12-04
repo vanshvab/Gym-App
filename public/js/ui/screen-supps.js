@@ -56,7 +56,7 @@ function suppPick(){
     '<label class="setrow2 setinline"><span>'+esc(tr('Прокидаюсь'))+'</span><input type="time" class="sptimein" value="'+s.wake+'" onchange="suppAnchor(\'wake\',this.value)"></label>'+
     '<label class="setrow2 setinline"><span>'+esc(tr('Зазвичай тренуюсь'))+'</span><input type="time" class="sptimein" value="'+s.train+'" onchange="suppAnchor(\'train\',this.value)"></label>'+
     '<label class="setrow2 setinline"><span>'+esc(tr('Лягаю спати'))+'</span><input type="time" class="sptimein" value="'+s.bed+'" onchange="suppAnchor(\'bed\',this.value)"></label>'+
-    pillRow('Нагадування',[['1','Увімк'],['0','Вимк']],s.remind?'1':'0','suppRemindS')+
+    switchRow('Нагадування',!!s.remind,'suppRemindS')+
     '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>';
   sheet(h);
 }

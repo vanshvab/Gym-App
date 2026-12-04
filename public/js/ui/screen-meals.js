@@ -76,11 +76,8 @@ function mealDone(){
   if(!st.set){st.set=true;if(st.on==null||!st.touched)st.on=true}
   save();closeSheet();render();
 }
-/* An iOS switch row: the label and its state on one line, the whole row tappable. */
-function mealSwitch(ic,label,on,fn){
-  return'<button class="msrow mssw" role="switch" aria-checked="'+on+'" onclick="'+fn+'(\''+(on?'0':'1')+'\')">'+icon(ic,18)+
-    '<span class="grow">'+esc(tr(label))+'</span><i class="sw"></i></button>';
-}
+/* The app's one switch row, with this sheet's icon. */
+function mealSwitch(ic,label,on,fn){return switchRow(label,on,fn,{icon:ic})}
 function mealN(d){
   ST.settings.meals=clamp(mealsPerDay()+d,2,8);save();mealSheet();
 }
