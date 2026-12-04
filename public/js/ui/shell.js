@@ -173,6 +173,9 @@ function fitScrim(){
   s.style.height=Math.round(vv.height)+'px';
   s.style.bottom='auto';
   s.style.setProperty('--vvh',Math.round(vv.height)+'px');
+  /* With the keyboard up the home-indicator strip is under it, so nothing
+     at the bottom should keep room for it. */
+  s.classList.toggle('kb',window.innerHeight-vv.height>120);
 }
 /* The same measurement, published once for anything that has to sit on top
    of the keyboard rather than behind it — the full-screen search uses it.
@@ -211,7 +214,7 @@ function pageBack(){
   if(prev){PAGEBACK=true;prev()} else closeSheet();
 }
 function pageHead(title,right){
-  return'<div class="pghead" data-page><button type="button" class="pgback" onclick="pageBack()">'+icon('back',22)+'<span>'+esc(tr('Назад'))+'</span></button>'+
+  return'<div class="pghead" data-page><button type="button" class="pgback" aria-label="'+esc(tr('Назад'))+'" onclick="pageBack()">'+icon('back',22)+'</button>'+
     (right||'')+'</div>'+(title?'<h3 class="pgtitle">'+esc(tr(title))+'</h3>':'');
 }
 /* Locking the page while a sheet is over it.

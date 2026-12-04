@@ -937,7 +937,8 @@ function openPortion(f){
   if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return/^(шт|порція)/.test(x.n)});
   if(u<0)u=0;
   PFU=units;
-  const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):lastPortion(f);
+  /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
+  const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
   sheet(pageHead('')+'<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
       '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
     '<div id="pf_body">'+pfBody(qty*units[u].g)+'</div>'+
@@ -949,7 +950,7 @@ function openPortion(f){
        sight. The system menu it used to be opened over the macros, and with
        grams as the only unit it was a menu with one line in it. */
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+(i?' · '+fnum(x.g,1)+' г':'')+'</button>'}).join('')+'</div>':'')+
+        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fnum(x.g,1)+' г')+'</button>'}).join('')+'</div>':'')+
     '<div class="fdbar">'+
       '<label class="fdamt"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+fnum(qty,2)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
@@ -1048,7 +1049,7 @@ function pfPickUnit(i){
 }
 function pfUnit(){
   const u=PFU[+(($('#pf_u')||{}).value)||0]; const q=$('#pf_q');
-  if(q)q.value=u.g===1?'100':'1';
+  if(q)q.value=(u.n==='г'||u.n==='мл')?'100':'1';
   pfCalc();
 }
 function pfFav(){

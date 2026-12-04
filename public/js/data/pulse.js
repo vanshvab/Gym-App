@@ -84,7 +84,7 @@ async function chatTick(){
   if(lastId(fresh)===lastId(CHAT.data))return;
   CHAT.data=fresh;
   const t=$('#thread'); if(!t){render();return}
-  const nearEnd=window.innerHeight+window.scrollY>=document.body.scrollHeight-160;
+  const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<160;
   t.innerHTML=tr(chatThread());
   if(nearEnd)chatToEnd(true);
   /* Opening it marked it read on the server; the badge follows at once. */

@@ -42,8 +42,24 @@ function foodCore(o){
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
    brings — an egg, a portion, a packet, a ml — each with its weight. */
+/* A drink is measured in millilitres, the way the carton says it: milk,
+   kefir, juice, a shake, coffee. Known from a millilitre unit the food
+   carries, a pack size given in ml or l, or what it is called. */
+/* First group: inside a word — Norwegian and Ukrainian build drinks into
+   compounds ("lettmelk", "appelsinjuice", "молоко"). Second: whole words only,
+   short ones that hide inside food names (tea in steak, water in watermelon). */
+const FOOD_LIQUID_RE=/(melk|mjølk|juice|drikk|saft|smoothie|kefir|kakao|lemonade|молок|кефір|ряжанк|айран|смузі|напій|напої|какао|лимонад|капучино|cappuccino)|(?<!\p{L})(milk|drink|cola|soda|water|coffee|kaffe|tea|beer|øl|wine|vin|latte|shake|сік|кава|чай|вода|пиво|вино|лате|шейк|кола)(?!\p{L})/iu;
+function isLiquidFood(x){
+  if(!x)return false;
+  if(((x.units)||[]).some(function(u){return u&&u.n==='мл'}))return true;
+  if(/\d\s*(ml|cl|dl|l)\b/i.test(String(x.q||x.quantity||'')))return true;
+  return FOOD_LIQUID_RE.test(String(x.name||'')+' '+String(x.en||''));
+}
 function foodUnits(x){
-  const out=[{n:'г',g:1}], seen={'г':1};
+  /* A drink starts in millilitres (its own density when it brings one,
+     water's otherwise); grams stay one tap away. */
+  const ml=isLiquidFood(x)?(((x.units||[]).find(function(u){return u&&u.n==='мл'&&+u.g>0}))||{n:'мл',g:1}):null;
+  const out=ml?[{n:'мл',g:+ml.g},{n:'г',g:1}]:[{n:'г',g:1}], seen=ml?{'мл':1,'г':1}:{'г':1};
   ((x&&x.units)||[]).forEach(function(u){
     if(!u||!u.n||!(+u.g>0)||seen[u.n])return;
     seen[u.n]=1;out.push({n:String(u.n).slice(0,30),g:+u.g});

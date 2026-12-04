@@ -65,8 +65,11 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(await pg.$eval('#pf_ul',e=>e.textContent)==='шт','unit label did not follow');
     const g=await pg.evaluate(()=>pfGrams());
     ok(g===50,'1 шт should be 50 g, got '+g);   // 1 × 50 g, the unit's own weight
-    await run(()=>openPortion({name:'Молоко',src:'usda',per:{kcal:61,p:3.2,f:3.3,c:4.8},nut:{}}));
+    await run(()=>openPortion({name:'Рис білий, варений',src:'usda',per:{kcal:130,p:2.7,f:0.3,c:28.2},nut:{}}));
     ok(!(await has('.fdunits')),'a one-unit food shows a unit control');
+    /* A drink: millilitres first, grams one tap away. */
+    await run(()=>openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}}));
+    ok(await pg.$eval('#pf_ul',e=>e.textContent)==='мл','milk does not open in ml');
   });
   console.log('errors',P.errors.length?P.errors:'none');
   if(P.errors.length){console.log('FAIL page errors');fail++}

@@ -765,7 +765,25 @@ main{padding-block:8px 44px;
    Bubbles on the side of whoever wrote them, runs from one person pulled
    tight with a tail only on the last of the run, a time only where a run
    ends, and the composer parked at the bottom of the screen. */
-.thread{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:4px 0 12px}
+.thread{display:flex;flex-direction:column;gap:2px;padding:4px 0 12px}
+/* The conversation screen (api.js viewChat / chatFit). */
+html.chat-open,html.chat-open body{overflow:hidden;overscroll-behavior:none}
+/* main is its own stacking layer, so the conversation cannot rise over the tab bar: the bar steps aside. */
+html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
+.chatv{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:35;background:var(--bg);display:flex;flex-direction:column;
+  padding:max(6px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.chatv>*{width:100%;max-width:720px;margin-left:auto;margin-right:auto}
+.chathead{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;border-bottom:1px solid var(--line)}
+.chatback{margin-left:-10px}
+.chatwho{min-width:0;display:flex;flex-direction:column}
+.chatwho b{font-size:var(--fs-md);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatwho span{font-size:var(--fs-xs);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatv .thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0}
+/* Messages sit at the bottom of a short thread and still scroll to the top of a long one. */
+.chatv .thread>:first-child{margin-top:auto}
+.chatv .composer{position:static;flex:none;box-shadow:none;border-top:1px solid var(--line);
+  padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.chatv.kb .composer{padding-bottom:8px}
 .bub{max-width:78%;padding:8px 13px;font-size:15px;line-height:1.35;
   border-radius:19px;white-space:pre-wrap;word-break:break-word;position:relative}
 .bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
@@ -829,7 +847,8 @@ main{padding-block:8px 44px;
 .srchead #shead:empty{display:none}
 .srchead #shead{margin-top:10px}
 .srchbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:4px max(16px,env(safe-area-inset-left,0px)) 16px}
+  padding:12px max(16px,env(safe-area-inset-left,0px)) 16px}
+.srchbody>:first-child,.srchbody>#slocal>:first-child{margin-top:0}
 .srchwait{display:block;padding:10px 0;color:var(--fg-3);font-size:13px}
 html.search-open,body.search-open{overflow:hidden;height:100%}
 /* A full-screen search has its own way back; the tab bar underneath it is
@@ -2205,7 +2224,7 @@ textarea{resize:vertical;min-height:76px}
 .favadd{position:absolute;top:44px;right:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
   background:var(--seg-on);color:var(--fg);box-shadow:0 0 0 3px var(--tile)}
 .favnm{margin-top:8px;font-size:12px;font-weight:500;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
-.fcats{display:flex;gap:6px;flex-wrap:wrap}
+.fcats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .fcats .pill{min-height:32px}
 .flist{border-radius:var(--r);background:var(--ctl);overflow:hidden}
 .flist .frow{display:flex;align-items:center;gap:8px;padding:0 14px 0 0;border-bottom:1px solid var(--line)}
@@ -2310,7 +2329,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .fdamt:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg-3)}
 
 /* Exercise filters (screen-exercise.js filterBar / filterPanel). */
-.fltbar{display:flex;gap:8px;margin-top:10px}
+.fltbar{display:flex;gap:8px;margin:10px 0 14px}
 .flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:40px;padding:0 12px 0 14px;
   border-radius:12px;background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .flt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2338,7 +2357,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .sheet.pg.sfix{height:var(--vvh,100dvh)}
 @keyframes pgIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
 .pghead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0 0 2px}
-.pgback{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 10px 0 0;margin-left:-6px;color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:500;background:none}
+.pgback{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px;color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:500;background:none}
 .sheet h3.pgtitle{margin:2px 0 16px;font-size:var(--fs-2xl,28px)}
 
 /* Your own exercise (screen-exercise.js nxPage). */
@@ -2360,6 +2379,17 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .nxrow.nxopt.on .nxpic{color:var(--fg)}
 .nxrow.off{opacity:.45}
 .nxrow .exthumb{width:30px!important;height:30px!important}
+
+/* A page on the sheet layer is a column: what scrolls in the middle, and a
+   bar (the portion's amount + Add) on the bottom edge — the keyboard's edge
+   when it is up. It used to be a sticky footer inside one long scroller,
+   which on an iPhone floated mid-screen with a grey block under it. */
+.sheet.pg{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.sheet.pg .sheetc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet.pg .sheetc:has(.fdbar){padding-bottom:0}
+.sheet.pg .fdbar{bottom:0;margin-top:auto;background:var(--bg)}
+.scrim.kb .sheet.pg .fdbar,.scrim.kb .sheet.pg .sheetc{padding-bottom:10px}
 </style>
 </head>
 <body>

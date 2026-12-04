@@ -26,7 +26,7 @@ function viewFor(cur,ob){
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='weekly')return viewWeekly();
     if(cur.screen==='body')return viewBody();
-    if(cur.screen==='chat'&&CHAT)return '<button class="backlink" onclick="back()">‹ '+tr('Чати')+'</button>'+viewChat();
+    if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return '<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Друзі')+'</h2>'+viewCrew();
     if(cur.screen==='progReview')return viewProgReview();

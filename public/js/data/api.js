@@ -500,39 +500,52 @@ function chatRuns(ms){
 }
 function viewChat(){
   const d=CHAT.data;
-  let h='';
-  if(d===undefined)return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
-  if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку.</p>';
-  h+='<h2 class="ptitle" style="margin:4px 0 2px">'+usr(d.with.name)+'</h2>'+
-     '<p class="tiny dim" style="margin:0 0 8px">@'+usr(d.with.handle)+'</p>';
+  /* A conversation is a full screen of its own, like every messenger's: its
+     own header with Back, the thread scrolling in the middle and the field on
+     the bottom edge — directly over the keyboard when it is open. It is
+     pinned to the VISIBLE part of the screen (chatFit), so iOS opening the
+     keyboard cannot push the field into the middle of the page with the tab
+     bar floating over a black gap, which is what a page-flow chat did. */
+  let h='<div class="chatv" id="chatv"><div class="chathead">'+
+    '<button class="iconbtn plain chatback" aria-label="'+esc(tr('Чати'))+'" onclick="back()">'+icon('back',22)+'</button>';
+  if(d===undefined)return h+'</div><p class="muted sm center" style="padding:20px">Завантажую…</p></div>';
+  if(d===null)return h+'</div><p class="muted sm center" style="padding:20px">Немає звʼязку.</p></div>';
+  h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div></div>';
   /* Messages still on their way out are shown in place, greyed, so the thread
      answers immediately and a slow network is visible rather than silent. */
-  h+='<div class="thread" id="thread">'+chatThread();
-  h+='</div>';
+  h+='<div class="thread" id="thread">'+chatThread()+'</div>';
   h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" '+
      'placeholder="'+esc(tr('Напиши повідомлення'))+'" oninput="chatGrow(this)" '+
      'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
      esc(CHAT.draft||'')+'</textarea>'+
      '<button class="btn primary send" aria-label="'+esc(tr('Надіслати'))+'" onpointerdown="event.preventDefault()" onclick="sendMsg()">'+
-     icon('send',18)+'</button></div>';
+     icon('send',18)+'</button></div></div>';
   return h;
 }
-/* A short thread used to leave the composer floating in the middle of the
-   screen, right under the last message: sticky only pins once there is
-   enough to scroll. The thread is stretched to fill what is left above the
-   composer and the tab bar, with its messages at the bottom, so the field
-   sits at the bottom of the screen like any messenger's. */
+/* Pin the conversation to what is actually visible. On an iPhone the keyboard
+   shrinks the visual viewport and scrolls it; the layout viewport (which a
+   fixed element follows) stays put. So the box takes the visible rectangle's
+   top and height, the page behind is locked, and the tab bar is covered —
+   a conversation has Back, not tabs. Called after every render and on every
+   viewport change; off the chat it only undoes itself. */
 function chatFit(){
-  const t=$('#thread'), c=document.querySelector('.composer'); if(!t||!c)return;
-  t.style.minHeight='';
-  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
-  const bar=document.getElementById('tabbar'), tab=bar&&bar.offsetHeight||0;
-  const top=t.getBoundingClientRect().top+(window.scrollY||0);
-  const need=Math.floor(vh-tab-c.offsetHeight-top);
-  if(need>0)t.style.minHeight=need+'px';
+  const v=document.getElementById('chatv'), root=document.documentElement;
+  if(!v){root.classList.remove('chat-open');return}
+  root.classList.add('chat-open');
+  const vv=window.visualViewport;
+  const top=vv?Math.round(vv.offsetTop):0, hgt=vv?Math.round(vv.height):window.innerHeight;
+  v.style.top=top+'px'; v.style.height=hgt+'px';
+  /* The keyboard is up when the visible height is well short of the window. */
+  v.classList.toggle('kb',!!vv&&window.innerHeight-hgt>120);
 }
-if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener)
-  window.visualViewport.addEventListener('resize',function(){chatFit()});
+if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
+  const refit=function(){
+    const t=document.getElementById('thread'), end=t&&t.scrollHeight-t.scrollTop-t.clientHeight<80;
+    chatFit(); if(end)chatToEnd(false);
+  };
+  window.visualViewport.addEventListener('resize',refit);
+  window.visualViewport.addEventListener('scroll',function(){chatFit()});
+}
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */
 function chatThread(){
@@ -560,7 +573,8 @@ function chatGrow(el){
    render that drew it; `instant` on open, smooth once the thread is on screen. */
 function chatToEnd(smooth){
   const t=$('#thread'); if(!t)return;
-  const go=function(){window.scrollTo({top:document.body.scrollHeight,behavior:smooth?'smooth':'auto'})};
+  /* The thread scrolls inside the conversation, not the page. */
+  const go=function(){t.scrollTo({top:t.scrollHeight,behavior:smooth?'smooth':'auto'})};
   go(); requestAnimationFrame(go);
 }
 /* Only the thread is redrawn around a send: replacing the box would close

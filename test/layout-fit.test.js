@@ -14,10 +14,22 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page;
   await pg.evaluate(()=>{const n=Date.now();CHAT={id:'x',data:{with:{name:'m',handle:'m'},messages:[{at:n-60000,mine:false,body:'hi'},{at:n-1000,mine:true,body:'hey'}]},pending:[],draft:''};NAV=[{screen:'chat'}];TAB='me';render()});
-  await pg.waitForTimeout(300);
-  await t('with a short thread the message field sits on the tab bar, not under the last message',async()=>{
-    const g=await pg.evaluate(()=>({c:document.querySelector('.composer').getBoundingClientRect().bottom,t:document.getElementById('tabbar').getBoundingClientRect().top}));
-    ok(Math.abs(g.c-g.t)<=2,'composer bottom '+Math.round(g.c)+' vs tab bar top '+Math.round(g.t));
+  await pg.waitForTimeout(700);   // past the screen's push animation
+  await t('a conversation fills the visible screen: field on the bottom edge, tab bar covered, the page behind locked',async()=>{
+    const g=await pg.evaluate(()=>{const v=document.getElementById('chatv'),c=document.querySelector('.composer').getBoundingClientRect();
+      return{c:c.bottom,vh:visualViewport.height,vtop:v.getBoundingClientRect().top,vhgt:v.getBoundingClientRect().height,
+                lock:getComputedStyle(document.documentElement).overflow,scroller:getComputedStyle(document.getElementById('thread')).overflowY}});
+    ok(Math.abs(g.c-g.vh)<=1,'field bottom '+Math.round(g.c)+' vs visible height '+g.vh);
+    ok(Math.abs(g.vhgt-g.vh)<=1&&Math.abs(g.vtop)<=1,'conversation is not the visible rectangle');
+    const top=await pg.evaluate(()=>{const e=document.elementFromPoint(195,visualViewport.height-20);return e&&e.closest('#chatv')?'':(e?e.tagName+'#'+e.id+'.'+e.className:'nothing')});
+    ok(!top,top+' is drawn over the bottom of the conversation');
+    ok(g.lock==='hidden','the page behind can still scroll');
+    ok(g.scroller==='auto','the thread does not scroll on its own');
+  });
+  await t('leaving the conversation unlocks the page',async()=>{
+    await pg.evaluate(()=>{NAV=[];TAB='me';render()});await pg.waitForTimeout(200);
+    ok(await pg.evaluate(()=>!document.documentElement.classList.contains('chat-open')),'the page is still locked');
+    await pg.evaluate(()=>{NAV=[{screen:'chat'}];render()});await pg.waitForTimeout(200);
   });
   await t('the other person\'s bubble stands apart from the chat background',async()=>{
     const c=await pg.evaluate(()=>{const x=document.createElement('div');x.style.background='var(--bg)';document.body.appendChild(x);
@@ -35,6 +47,28 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(/everything but/.test(sub),'the long Activities subtitle is not the one drawn: '+sub);
     const r=await pg.evaluate(()=>Math.max(...[...document.querySelectorAll('.metile')].map(e=>e.getBoundingClientRect().right)));
     ok(r<=390,'a tile ends at '+Math.round(r)+'px on a 390px screen');
+  });
+  await t('the exercise list keeps a gap between the filter buttons and the list',async()=>{
+    await pg.evaluate(()=>{NAV=[{screen:'exList'}];render()});await pg.waitForTimeout(250);
+    const gap=await pg.evaluate(()=>{const b=document.querySelector('.fltbar');return b.nextElementSibling.getBoundingClientRect().top-b.getBoundingClientRect().bottom});
+    ok(gap>=10,'list starts '+Math.round(gap)+'px under the filters');
+  });
+  await t('food search: the category chips do not touch the list under them',async()=>{
+    await pg.evaluate(()=>{NAV=[];render();addFoodSheet()});await pg.waitForTimeout(300);
+    await pg.evaluate(()=>foodCat(FOOD_CATS[3][0]));await pg.waitForTimeout(300);
+    const gap=await pg.evaluate(()=>{const c=document.querySelector('.fcats'),l=c&&c.nextElementSibling;return l?l.getBoundingClientRect().top-c.getBoundingClientRect().bottom:-1});
+    ok(gap>=10,'the list starts '+Math.round(gap)+'px under the chips');
+  });
+  await t('a drink opens in millilitres, grams one tap away; a solid stays in grams',async()=>{
+    const r=await pg.evaluate(()=>({milk:foodUnits({name:'Tine · Lettmelk 0,5% fett',per:{kcal:37,p:3.6,f:0.5,c:4.7}}).map(u=>u.n),
+      base:foodUnits(FOOD_BASE.find(x=>x.base==='milk-32')||{}).map(u=>u.n+':'+u.g),
+      rice:foodUnits({name:'Rice, cooked',per:{kcal:130,p:2.7,f:0.3,c:28}}).map(u=>u.n),
+      chicken:foodUnits({name:'Chicken breast, cooked',per:{kcal:165,p:31,f:3.6,c:0}}).map(u=>u.n)}));
+    ok(r.milk[0]==='мл'&&r.milk[1]==='г','milk units: '+r.milk);
+    /* The catalogue's whole milk weighs 1.03 g per ml (USDA: 244 g a 237 ml cup). */
+    ok(r.base[0]==='мл:1.03','base milk keeps its own density: '+r.base);
+    ok(r.rice[0]==='г'&&r.rice.indexOf('мл')<0,'rice is not a drink: '+r.rice);
+    ok(r.chicken[0]==='г','chicken: '+r.chicken);
   });
   if(P.errors.length){console.log('FAIL page errors',P.errors);fail++}
   await P.close();
