@@ -208,6 +208,94 @@ t('a partial profile from another device does not wipe the weight history',()=>{
     is(B.ST.food.log.length,60000); is(B.ST.food.log[59999].id,'f59999');
   });
 
+  /* "I have chosen the rate three times today."
+
+     The phase card says "no rate has been chosen yet" while a flag sits on
+     the phase. Choosing a rate removed that flag — with `delete` — and
+     saved. The save is real; the flag came back anyway.
+
+     It comes back in the merge. syncMerge copies the other side's keys
+     first and then overwrites with this side's, so a key this device no
+     longer has is simply taken from the other side. A deletion is not a
+     value, so it cannot win, and once the account's copy carries the flag
+     it is handed back on every sync, for ever. Hence three times in a day,
+     and hence the rule this test fixes in place: a choice the lifter made
+     is never stored as the ABSENCE of a field. */
+  t('a choice made here is not undone by what the account still holds',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.food.phase={id:'p1',kind:'cut',preset:'std',pct:0.6,start:'2026-11-01',fresh:true};
+    A.save(); await A.syncNow(true);                       // the account now holds the un-aimed phase
+
+    /* The lifter chooses a rate on this device. */
+    A.ST.food.phase={id:'p1',kind:'cut',preset:'slow',pct:0.4,start:'2026-11-01',
+      fresh:false,at:Date.now()};                          // what startPhase() writes
+    A.save(); await A.syncNow(true);
+
+    ok(!A.ST.food.phase.fresh,'the rate was chosen and the card must stop asking for it');
+    is(A.ST.food.phase.preset,'slow');
+
+    /* Another device pulls and sees the choice. */
+    const B=W.dev(); await B.syncNow(true);
+    ok(!B.ST.food.phase.fresh,'the account handed the "not chosen yet" state back');
+    is(B.ST.food.phase.preset,'slow','and with it the old rate');
+  });
+
+  /* The same thing when the two really did diverge: a device that still
+     holds the un-aimed phase changed something of its own while the rate
+     was being chosen elsewhere. Its write is refused, the two states are
+     merged, and this is where the old flag used to be read straight back
+     off the stale side — a deletion cannot win against a value, and a
+     field-by-field merge had no way to tell Tuesday's phase from today's. */
+  t('a rate chosen on one device survives a device that diverged',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.food.phase={id:'p1',kind:'cut',preset:'std',pct:0.6,start:'2026-11-01',fresh:true};
+    A.save(); await A.syncNow(true);
+
+    const C=W.dev(); await C.syncNow(true);                 // C now holds the un-aimed phase
+    ok(C.ST.food.phase.fresh,'C should start from the un-aimed phase');
+
+    A.ST.food.phase={id:'p1',kind:'cut',preset:'slow',pct:0.4,start:'2026-11-01',
+      fresh:false,at:Date.now()};                           // the rate is chosen on A
+    A.save(); await A.syncNow(true);
+
+    C.ST.profile.name='Ivan';                               // C changed something of its own meanwhile
+    C.save(); await C.syncNow(false);                       // refused, merged, sent again
+
+    ok(!C.ST.food.phase.fresh,'the stale device put "not chosen yet" back');
+    is(C.ST.food.phase.preset,'slow','the stale device put the old rate back');
+    is(C.ST.profile.name,'Ivan','and its own change was lost in the bargain');
+
+    await A.syncNow(true);                                  // it must not travel back either
+    ok(!A.ST.food.phase.fresh,'"no rate chosen yet" came back to the device that chose it');
+    is(A.ST.food.phase.preset,'slow','the chosen rate was overwritten by the old one');
+    is(A.ST.profile.name,'Ivan','the other device\'s change should still arrive');
+  });
+
+  /* The stamp decides only between two stamped records, and only by time.
+     Everything else merges as it always did. */
+  t('a stamp never beats a newer one, and unstamped records merge as before',()=>{
+    const src=fs.readFileSync(path.join(ROOT,'public','js','data','sync.js'),'utf8');
+    const i=src.indexOf('const syncAt='), j=src.indexOf('/* One active mesocycle');
+    const merge=new Function(src.slice(i,j)+';return syncMerge')();
+
+    const old={preset:'std',fresh:true,at:1000}, now={preset:'slow',fresh:false,at:2000};
+    is(merge(old,now,undefined).preset,'slow','the older decision won');
+    is(merge(now,old,undefined).preset,'slow','the older decision won from the other side');
+    is(merge(old,now,undefined).fresh,false,'half of one decision joined to half of the other');
+
+    /* A record the app built by itself carries no stamp and must not beat
+       one the lifter set, from either side. */
+    is(merge({preset:'std',fresh:true},now,undefined).preset,'slow','an unstamped copy beat a decision');
+    is(merge(now,{preset:'std',fresh:true},undefined).preset,'slow','an unstamped copy beat a decision');
+
+    /* Neither stamped: field by field, this side first, exactly as before. */
+    const m=merge({a:1},{a:2,b:3},undefined);
+    is([m.a,m.b],[1,3],'an unstamped merge changed shape');
+
+    /* Equal stamps: this device wins, like everywhere else in this file. */
+    is(merge({v:'here',at:5},{v:'there',at:5},undefined).v,'here');
+  });
+
   t('without a session there is no state to read or write',async()=>{
     const W=await world();
     const r=await worker.fetch(new Request('https://overhuman.app/api/state'),W.env);

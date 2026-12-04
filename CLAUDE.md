@@ -22,6 +22,27 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Explanations in plain everyday language, with a number as the example. No term explained with another term.
 - Analysis and advice only when the data backs it, with the numbers shown, most important first. Too little data is silence.
 
+## State — every choice is kept
+
+- Every change the lifter makes goes through `save()` in `core/store.js`. That is the one layer: it writes the whole
+  state and `data/sync.js` hooks it to schedule the sync. Nothing writes storage or the network itself.
+- A choice is stored as a VALUE, never as a missing field. `delete` cannot travel between devices: the merge reads the
+  field straight back off whichever copy still has it, and the lifter is asked the same question again. Clearing
+  something means writing `false`, `null`, `0` or `''` — all of which `syncMerge` can carry.
+- A record that two devices could decide differently carries `at` — when the person decided it. `syncMerge` then takes
+  the newer decision whole. Only a decision a person made is stamped; a record the app built itself never is.
+- `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
+  the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
+
+## Search and sheets
+
+- Search is a full screen of its own, never a sheet or a modal: field pinned at the top, results scrolling under it,
+  Back returns where it came from, and the query and filters survive leaving and coming back. One shared component —
+  food, exercises, friends and anything later all use it.
+- A sheet that holds an input does not change height while the keyboard is open: it is pinned to the keyboard inset
+  (`visualViewport`), never re-measured per keystroke. Its list scrolls inside it. "Searching…", "nothing found" and a
+  list of results occupy the same place, and old results stay on screen until the new ones arrive.
+
 ## Code
 
 - Plain JS globals, no build step. Top-level names are unique across files (`test/globals.test.js`).

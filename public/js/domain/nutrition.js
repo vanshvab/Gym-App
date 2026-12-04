@@ -277,13 +277,21 @@ function startPhase(o){
     cur.preset=p.id;cur.pct=p.pct;
     if(o.weeks!==undefined)cur.weeks=o.weeks>0?Math.round(o.weeks):null;
     if(o.start!==undefined)cur.start=isDay(o.start)?o.start:null;
-    delete cur.fresh;
+    /* Aimed. Stored as a value, never as a missing field: a deletion cannot
+       travel between devices, so `delete` here left the card asking for a
+       rate that had already been chosen — see the stamp rule in sync.js. */
+    cur.fresh=false;
   }else{
     cur.end=today(); f.phases=[cur].concat(f.phases||[]).slice(0,40);
     f.phase=dietNewPhase(kind,{id:uid(),preset:o.preset,weeks:o.weeks,start:isDay(o.start)?o.start:today(),
       startW:trendAt(trendSeries(30),today()),afterCutWeeks:cutWeeks(cur)});
     ST.profile.goal=kind;
+    f.phase.fresh=false;
   }
+  /* The lifter decided this, just now. The stamp is what lets another
+     device — or this one after a reload — tell this decision from the copy
+     it still holds, instead of handing the older one back. */
+  f.phase.at=Date.now();
   const targets=retarget(); save();
   return{phase:f.phase,targets};
 }

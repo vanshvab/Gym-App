@@ -74,9 +74,39 @@ function syncKey(x){
    simply what blank() starts at, and won over a cut chosen a minute ago.
    Compared with the default, all three are the same bug and this is the
    whole of the fix. */
+/* ---------- a decision, and when it was made ----------
+
+   Everything below merges field by field, which is right for a store that
+   grows — two devices each adding weigh-ins — and wrong for a CHOICE. A
+   choice is one thing: the phase's rate, its length and its "still needs
+   aiming" flag were decided together in one tap and mean nothing apart.
+   Merged field by field they came back as a mixture of two decisions, and
+   a field the lifter had cleared could not be cleared at all, because the
+   other side still had it and an absence cannot win against a value.
+
+   That is the whole of "I have chosen the rate three times today": one
+   device still held the un-aimed phase, changed something of its own, and
+   the merge read the old flag and the old rate straight back off it.
+
+   So a record may carry `at` — when the person decided it. Then:
+     · both sides stamped  → the newer decision, whole, shape and all;
+     · one side stamped    → the decision beats a copy nobody decided;
+     · neither             → field by field, exactly as before.
+   Whole, because half of Tuesday's decision joined to half of Friday's is
+   a decision nobody made. Nothing is stamped unless a person chose it, so
+   a record the app built by itself never beats one the lifter set.
+
+   Two devices' clocks can disagree by a few minutes. On a tie this device
+   wins, which is the same rule the rest of this file follows.           */
+const syncAt=x=>(x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.at==='number'&&isFinite(x.at))?x.at:null;
 function syncMerge(a,b,d){
   if(a===undefined||a===null)return b;
   if(b===undefined||b===null)return a;
+  const ta=syncAt(a), tb=syncAt(b);
+  if(ta!==null||tb!==null){
+    if(ta!==null&&tb!==null)return Object.assign({},ta>=tb?a:b);
+    return Object.assign({},ta!==null?a:b);
+  }
   if(Array.isArray(a)&&Array.isArray(b)){
     const seen={}, out=[];
     a.forEach(x=>{seen[syncKey(x)]=out.length;out.push(x)});

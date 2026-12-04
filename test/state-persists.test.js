@@ -1,0 +1,119 @@
+/* OVERHUMAN — nothing the lifter chooses is allowed to come back undone.
+
+   Ivan chose his cut's rate three times in one day. The app saved it every
+   time; the card kept asking. The rate was cleared with `delete`, and a
+   deleted field cannot travel between devices — the merge reads it straight
+   back off whichever copy still has it. So the choice was stored as the
+   ABSENCE of a field, and an absence always loses.
+
+   This file is the standing claim he asked for, made screen by screen:
+   change a control the way the screen's own button changes it, reload the
+   app so it comes back off storage, and the value is still there. Not a
+   model of the app — the real functions behind the real buttons, in a real
+   browser, through a real reload.
+
+   Boots through test/probe.js, which refuses to measure until the language,
+   the screen and the seeded state are each verified.
+
+   The rule it defends, also in CLAUDE.md: a choice is stored as a VALUE,
+   never as a missing field, and it carries `at` when two devices could
+   disagree about it. */
+const {boot}=require('./probe.js');
+
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
+  throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+/* Each row: what the lifter touched, the screen's own code for touching it,
+   and what must still be true after the app has been closed and reopened.
+   `do` is the screen's own code for the change; `read` is the one expression
+   that is compared before and after the reload. A row whose `read` is empty
+   on both sides fails rather than passes: a control nobody set proves
+   nothing. */
+/* Order matters in one place only: what the profile says feeds the targets,
+   so it is answered before the targets are read. Everything else is
+   independent. */
+const CONTROLS=[
+  {name:'what the profile was told',
+   do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
+   read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
+
+  {name:'meals a day and the rest timer',
+   do:"ST.settings.meals=6;ST.settings.rest=180;save()",
+   read:"({m:ST.settings.meals,r:ST.settings.rest})"},
+
+  {name:'the rate of the diet phase',
+   /* PH is what the sheet holds while it is open; phaseSheet() fills it from
+      the state, so this fills it the same way. Typing a rate must not quietly
+      reset the meals-a-day the lifter set on another screen. */
+   do:"ST.profile.goal='cut';curPhase();"+
+       "PH={kind:'cut',preset:'slow',weeks:'8',start:'',bf:'',meals:ST.settings.meals};phaseSave();",
+   read:"({preset:ST.food.phase.preset,fresh:!!ST.food.phase.fresh,weeks:ST.food.phase.weeks})",
+   also:x=>{ok(!x.fresh,'the card still asks for a rate that was chosen');
+            is(x.preset,'slow','the rate itself did not stick')}},
+
+  {name:'the daily targets that the rate recomputed',
+   do:'',
+   read:"({kcal:ST.food.goals.kcal,p:ST.food.goals.p})"},
+
+  {name:'the water tracker and its goal',
+   do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;save()",
+   read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve})"},
+
+  {name:'the language',
+   do:"setLang('en')",
+   read:"ST.settings.lang"},
+
+  {name:'the theme',
+   do:"setTheme('light')",
+   read:"ST.settings.theme"},
+
+  {name:'a supplement of the lifter\'s own',
+   do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
+   read:"JSON.stringify(suppCustom())"},
+
+  {name:'the reminders and what is counted',
+   do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
+   read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},
+];
+
+(async function(){
+  const p=await boot({lang:'uk',seed:'lifter'});
+  if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
+
+  const before=[];
+  for(const c of CONTROLS){
+    if(c.do)await p.page.evaluate(new Function(c.do));
+    before.push(await p.page.evaluate(new Function('return ('+c.read+')')));
+  }
+
+  /* Closed and reopened: the app comes back off storage, nothing else. */
+  await p.page.reload({waitUntil:'load'});
+  await p.page.waitForTimeout(700);
+
+  for(let i=0;i<CONTROLS.length;i++){
+    const c=CONTROLS[i], was=before[i];
+    const now=await p.page.evaluate(new Function('return ('+c.read+')'));
+    t(c.name+' survives a reload',function(){
+      ok(was!=null&&!(typeof was==='object'&&!Object.keys(was).length),
+        'the control was never actually set, so this row proves nothing: '+JSON.stringify(was));
+      is(now,was,'changed, reopened, and it is not what it was:');
+      if(c.also)c.also(now);
+    });
+  }
+
+  t('the reload drew the app without errors',function(){ok(p.clean(),p.errors.join(' ; '))});
+
+  /* And the one the merge used to undo: a choice carries when it was made,
+     so a device holding an older copy cannot hand it back. */
+  const stamped=await p.page.evaluate(function(){return typeof ST.food.phase.at==='number'});
+  t('a chosen rate is stamped with when it was chosen',function(){
+    ok(stamped,'the phase carries no `at`, so a stale device will overwrite it on the next sync');
+  });
+
+  await p.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();
