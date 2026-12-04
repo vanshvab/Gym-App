@@ -51,6 +51,20 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Vendored assets only. No CDN, except the pinned exercise photo set.
 - The Hevy API key is never stored.
 
+## Tests
+
+- Real data only. Fixtures are real Hevy/Garmin/nutrition exports and recorded, de-identified API replies; the real
+  `schema.sql` and the real catalogue. No invented rows standing in for a file nobody has seen.
+- The expected value is worked out independently — by hand, or from the published formula — never read off what the
+  code currently returns. A test written from the output cannot fail.
+- A mock behaves like the original: the same schema, the same errors, the same limits.
+- A test that cannot fail is deleted or rewritten. Check a new one by putting the defect back: if it still passes, it
+  tests nothing. Every bug gets its regression test, named after what the person saw.
+- The methods, in the order they earn their keep: regression per bug; end-to-end through the running app with a real
+  reload (`test/probe.js`); property-based checks of the arithmetic (volume, MEV/MRV, calories, progression) against an
+  independent formula; mutation checks on the logic that decides training; contract tests against recorded API replies;
+  screenshots on iPhone 13 in dark and light; and a layout-stability check.
+
 ## Before pushing
 
 1. All tests green — this must print nothing:

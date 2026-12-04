@@ -741,7 +741,7 @@ function saveGoals(){
    list — each with a + that logs the amount you had last time in one tap.
    Tapping the food itself opens its page: amount in any of its units, what
    it does to today's targets, and everything known about it. */
-let FQ_T=null, FCAT=null;
+let FCAT=null;
 function foodIcon(name,size){
   const s=size||40, b=(typeof FOOD_ICONS!=='undefined'&&FOOD_ICONS[foodKind(name)])||'';
   return'<span class="ficon" style="width:'+s+'px;height:'+s+'px" aria-hidden="true">'+
@@ -766,19 +766,38 @@ function foodLine(x,g,qty,unit){
    handlers carry a number and never a name somebody typed. */
 let FPICK=[];
 function fpick(x){FPICK.push(x);return FPICK.length-1}
-function addFoodSheet(){
-  FPICK=[];FCAT=null;
-  sheet('<h3>Додати їжу</h3>'+
-    '<div class="searchrow"><label class="searchbox">'+icon('search',18)+
-    '<input type="search" id="fq" enterkeyhint="search" autocomplete="off" placeholder="Бренд, назва або «варений рис»" aria-label="Пошук їжі" '+
-      'oninput="foodTyped()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchFood()}"></label></div>'+
-    '<div class="acts4">'+
+/* Adding food is a search, so it is the full-screen search — not a sheet
+   that grew and shrank over the keyboard on every letter. screen-search.js
+   says why. What is registered here is only what is particular to food. */
+searchDef('food',{
+  title:'Додати їжу',
+  placeholder:'Бренд, назва або «варений рис»',
+  head:function(){
+    return'<div class="acts4">'+
       '<button onclick="scanSheet(\'barcode\')">'+icon('scan',22)+'<span>Штрихкод</span></button>'+
       '<button onclick="scanSheet(\'label\')">'+icon('label',22)+'<span>Етикетка</span></button>'+
       '<button onclick="codeSheet()">'+icon('edit',22)+'<span>Ввести код</span></button>'+
-      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>'+
-    '<div id="fres">'+foodHome()+'</div>');
-}
+      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>';
+  },
+  /* What this phone can answer with, at once: saved, recent, own foods and
+     the base list, by brand and name in any order. */
+  body:function(q){
+    FPICK=[];
+    if(!String(q||'').trim())return foodHome();
+    const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
+    const base=foodMatches(q,FOOD_BASE);
+    return(mine.length?'<div class="sublabel">У тебе</div>'+foodRows(mine.slice(0,8),true):'')+
+      (base.length?'<div class="sublabel">Базові продукти</div>'+foodRows(base.slice(0,12),false):'');
+  },
+  live:function(q,show){
+    if(q.trim().length<3){show('',true);return}
+    foodOnline(q,function(list){
+      if(!list.length){show('У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
+      show('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false),false);
+    });
+  }
+});
+function addFoodSheet(){FCAT=null;openSearch('food')}
 /* What the sheet shows before anything is typed. */
 function foodHome(){
   const fav=favList(), rec=ST.food.recent||[], own=ST.food.custom||[];
@@ -800,7 +819,7 @@ function foodHome(){
   if(own.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(own.slice(0,25),true);
   return h;
 }
-function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];$('#fres').innerHTML=tr(foodHome())}
+function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];const b=$('#sres');if(b)b.innerHTML=tr(foodHome())}
 /* One row per food: the picture, the name, the amount it would log, and a +.
    `last` says whether the amount is the one eaten last time, or the 100 g a
    food from a database is described in. */
@@ -824,27 +843,6 @@ function quickFood(i){
   render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
   if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
-}
-/* Typing searches what is already on the phone at once — saved, recent and
-   own foods, and the base list — by brand and name in any order. The shop
-   database (and USDA, for an English query) is asked after a pause in
-   typing, or straight away on Enter. */
-function foodTyped(){
-  const q=(($('#fq')||{}).value||'');
-  clearTimeout(FQ_T);FPICK=[];
-  if(!q.trim()){$('#fres').innerHTML=tr(foodHome());return}
-  const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
-  const base=foodMatches(q,FOOD_BASE);
-  $('#fres').innerHTML=tr((mine.length?'<div class="sublabel">У тебе</div>'+foodRows(mine.slice(0,8),true):'')+
-    (base.length?'<div class="sublabel">Базові продукти</div>'+foodRows(base.slice(0,12),false):''))+
-    '<div id="fonline"></div><div id="fusda"></div>';
-  if(q.trim().length>=3)FQ_T=setTimeout(function(){searchOnline(q)},550);
-}
-function searchFood(){
-  const q=(($('#fq')||{}).value||'').trim(); if(!q)return;
-  clearTimeout(FQ_T);
-  if(!$('#fonline'))foodTyped();
-  searchOnline(q);
 }
 /* Brand and product name, searched together. Open Food Facts' search service
    (search.openfoodfacts.org) indexes brand and name as separate fields and
@@ -876,20 +874,25 @@ function offFood(p){
   return{name:full,brand:brand||null,code:p.code||null,src:'off',units:units,nut:nutFromOFF(n),
     per:{kcal:Math.round(kcal),p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0)}};
 }
-function searchOnline(q){
-  const box=$('#fonline'); if(!box)return;
-  const live=function(){return(($('#fq')||{}).value||'').trim()===q.trim()};
-  box.innerHTML=tr('<p class="muted sm" style="margin-top:12px">Шукаю в базі магазинів…</p>');
-  const show=function(ps){
-    const b=$('#fonline'); if(!b||!live())return;
-    const list=ps.map(offFood).filter(Boolean);
-    b.innerHTML=list.length?tr('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false))
-      :tr('<p class="muted sm" style="margin-top:12px">У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.</p>');
-  };
+/* Ask Open Food Facts, and USDA for an English query. This only FETCHES —
+   what is drawn and where it goes is the search screen's business, which is
+   why it takes a callback instead of writing into an element it hopes is
+   still there. The old version wrote straight into #fonline and checked the
+   field's current text to decide whether its answer was still wanted; the
+   screen does that now, once, for every kind of search.
+
+   Open Food Facts' search service indexes brand and name as separate fields
+   and matches the query's words against both in any order, so "fjordland
+   proteinbowl", "proteinbowl kylling" and "fjordland" alone all find the
+   same packet. Products sold in Norway come first. If the new service does
+   not answer, the old endpoint is asked instead. */
+function foodOnline(q,cb){
+  let out=[], done=0, want=/^[\x20-\x7e]+$/.test(q)?2:1;
+  const hand=function(list){out=out.concat(list);if(++done>=want)cb(out)};
   const old=function(){
     return fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
       '&search_simple=1&action=process&json=1&page_size=30&fields='+OFF_FIELDS)
-      .then(r=>r.json()).then(j=>show(j.products||[]));
+      .then(r=>r.json()).then(j=>hand((j.products||[]).map(offFood).filter(Boolean)));
   };
   fetch('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=30&fields='+OFF_FIELDS)
     .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
@@ -897,16 +900,14 @@ function searchOnline(q){
       const hits=j.hits||[];
       if(!hits.length)return old();
       const no=hits.filter(h=>(h.countries_tags||[]).indexOf('en:norway')>=0);
-      show(no.concat(hits.filter(h=>no.indexOf(h)<0)));
+      hand(no.concat(hits.filter(h=>no.indexOf(h)<0)).map(offFood).filter(Boolean));
     })
-    .catch(()=>old().catch(()=>{const b=$('#fonline');if(b&&live())b.innerHTML=tr('<p class="muted sm" style="margin-top:12px">Немає звʼязку з базою Open Food Facts.</p>')}));
+    .catch(()=>old().catch(()=>hand([])));
   /* USDA's generic foods are named in English, so an English query asks it
      too — "egg fried", "salmon cooked". A Ukrainian query has the base list. */
-  if(/^[\x20-\x7e]+$/.test(q))api('food/usda?q='+encodeURIComponent(q)).then(function(j){
-    const b=$('#fusda'); if(!b||!live())return;
-    const list=(j.foods||[]).map(usdaFood).filter(Boolean);
-    b.innerHTML=list.length?tr('<div class="sublabel">Загальні · USDA</div>'+foodRows(list.slice(0,15),false)):'';
-  }).catch(function(){});
+  if(want===2)api('food/usda?q='+encodeURIComponent(q))
+    .then(j=>hand((j.foods||[]).map(usdaFood).filter(Boolean)))
+    .catch(()=>hand([]));
 }
 /* A USDA answer row → a food. */
 function usdaFood(f){

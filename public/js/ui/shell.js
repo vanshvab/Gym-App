@@ -169,9 +169,20 @@ function fitScrim(){
   s.style.bottom='auto';
   s.style.setProperty('--vvh',Math.round(vv.height)+'px');
 }
+/* The same measurement, published once for anything that has to sit on top
+   of the keyboard rather than behind it — the full-screen search uses it.
+   It is written when the viewport actually changes, never per keystroke:
+   re-measuring on every letter is what made the Add food sheet jump. */
+function fitViewport(){
+  const vv=typeof window!=='undefined'&&window.visualViewport, r=document.documentElement;
+  if(!vv||!r)return;
+  r.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');
+  r.style.setProperty('--vvh',Math.round(vv.height)+'px');
+}
 if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
-  window.visualViewport.addEventListener('resize',function(){fitScrim()});
-  window.visualViewport.addEventListener('scroll',function(){fitScrim()});
+  window.visualViewport.addEventListener('resize',function(){fitScrim();fitViewport()});
+  window.visualViewport.addEventListener('scroll',function(){fitScrim();fitViewport()});
+  fitViewport();
 }
 function closeSheet(){SHEET=null;renderSheet()}
 /* Locking the page while a sheet is over it.

@@ -35,6 +35,12 @@ const SCREENS=[
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
   ['activities', "NAV=[{screen:'acts',params:{}}]"],
+  /* The full-screen search, once per kind of search there is. It used to be
+     reached through the Add food sheet; it is a screen of its own now, so it
+     is listed here or it would stop being checked in English at all. */
+  ['search: food',     "NAV=[{screen:'search',params:{id:'food'}}]"],
+  ['search: exercise', "window.__pick=function(){};window.__pickm='';window.__pickeq='';window.__pickn=0;"+
+                       "NAV=[{screen:'search',params:{id:'exercise'}}]"],
   /* openBuilder() takes a plan to start from now, not a mode: the RP choice
      moved to its own screen. Passing 'rp' here threw, which is this test
      being out of date rather than the app being broken. */
@@ -62,7 +68,6 @@ const SCREENS=[
 const SHEETS=[
   ['account',        'editAccount'],
   ['activity',       'actSheet'],
-  ['add food',       'addFoodSheet'],
   ['sign in',        'authSheet'],
   ['check-in',       'checkInSheet'],
   ['enter code',     'codeSheet'],

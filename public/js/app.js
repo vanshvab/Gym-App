@@ -14,6 +14,7 @@ function viewFor(cur,ob){
     if(cur.screen==='finish')return viewFinish();
     if(cur.screen==='ex')return viewEx(cur.params);
     if(cur.screen==='exList')return viewExList();
+    if(cur.screen==='search')return viewSearch(cur.params);
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='how')return viewHow();
     if(cur.screen==='strategy')return viewStrategy();
@@ -52,6 +53,10 @@ function render(){
   if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
+  /* The full-screen search covers everything, so the page under it must not
+     scroll: with it loose, the document's scrollbar comes and goes and the
+     search's own field shifts sideways by a pixel or two as you type. */
+  if(typeof searchLock==='function')searchLock(now==='search');
   /* Leaving the logger remembers how far down it was scrolled. */
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   const m=ST.mesos.find(x=>x.active);

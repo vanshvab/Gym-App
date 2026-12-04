@@ -394,24 +394,38 @@ function recentEx(n){
   }));
   return out;
 }
+/* Choosing an exercise is a search, so it uses the full-screen search — the
+   same screen the food search uses. It was a sheet with a fixed head and an
+   inner scroller, which did not jump, but two searches that look and behave
+   differently are two things to keep right instead of one.
+   screen-search.js holds the behaviour; only what is particular to
+   exercises is here. */
+searchDef('exercise',{
+  title:'Вибрати вправу',
+  placeholder:'Пошук',
+  head:function(){return'<div id="pchips">'+filterChips(window.__pickm||'',window.__pickeq||'','pickSetM','pickSetEq')+'</div>'},
+  body:function(q){return pickBody(q)}
+});
 function pickExercise(cb){
   window.__pick=cb;window.__pickm='';window.__pickeq='';window.__pickn=0;
-  sheet('<div class="sfhead"><h3>Вибрати вправу</h3><input type="search" id="pq" placeholder="Пошук" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="window.__pickn=0;fillPick()">'+
-    /* A plain block: filterChips() brings its own rows, and a flex container
-       here would lay those rows out side by side instead of stacked. */
-    '<div id="pchips"></div></div><div id="plist" class="sfscroll"></div>');
-  fillPick();
+  openSearch('exercise');
+}
+/* Picked: leave the search first, so whatever the caller opens next opens
+   over the screen it came from and not over the search. */
+function pickTake(id){
+  const cb=window.__pick;
+  closeSearch();
+  if(typeof cb==='function')cb(id);
 }
 function pickSetM(k){window.__pickm=k===window.__pickm?'':k;window.__pickn=0;fillPick()}
 function pickSetEq(k){window.__pickeq=k===window.__pickeq?'':k;window.__pickn=0;fillPick()}
 function pickMore(){window.__pickn=(window.__pickn||0)+1;fillPick()}
-function pickRow(e){return exRowHTML(e,'window.__pick(\''+esc(e.id)+'\')')}
-function fillPick(){
-  const qe=$('#pq'),pl=$('#plist'),pc=$('#pchips'); if(!pl||!pc)return;
-  const q=qe?qe.value:'', m=window.__pickm||'', eq=window.__pickeq||'';
-  const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
+function pickRow(e){return exRowHTML(e,'pickTake(\''+esc(e.id)+'\')')}
+function pickBody(q){
+  const m=window.__pickm||'', eq=window.__pickeq||'';
+  const list=exFilter(q||'',m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
   let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:window.__pick,q:1})">+ Створити свою вправу</button>';
-  if(!q.trim()&&!m&&!eq){
+  if(!String(q||'').trim()&&!m&&!eq){
     const rec=recentEx(8);
     if(rec.length)h+='<div class="sectitle">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
       '<div class="sectitle">Усі вправи</div>';
@@ -419,8 +433,14 @@ function fillPick(){
   if(!list.length)h+='<p class="muted sm" style="margin-top:10px">Нічого не знайдено.</p>';
   else h+=exCount(shown.length,list.length)+'<div>'+shown.map(pickRow).join('')+'</div>'+
     (shown.length<list.length?'<button class="btn sm block" style="margin-top:8px" onclick="pickMore()">Показати ще</button>':'');
-  pc.innerHTML=tr(filterChips(m,eq,'pickSetM','pickSetEq'));
-  pl.innerHTML=tr(h);
-  pl.scrollTop=0;
+  return h;
+}
+/* A filter or "show more" redraws the list and the chips in place. The field
+   is never touched: redrawing it is how a search loses what is being typed
+   and where the cursor was. */
+function fillPick(){
+  const pl=$('#slocal'), pc=$('#pchips');
+  if(pc)pc.innerHTML=tr(filterChips(window.__pickm||'',window.__pickeq||'','pickSetM','pickSetEq'));
+  if(pl){pl.innerHTML=tr(pickBody(searchNow()));if(pl.parentNode)pl.parentNode.scrollTop=0}
 }
 function filterPick(){fillPick()}

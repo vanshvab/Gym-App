@@ -1,0 +1,158 @@
+/* OVERHUMAN — one full-screen search, for everything that is searched.
+
+   Ivan typed "куда воно сука літає і чому блять стрибає" into the Add food
+   sheet, one letter at a time, and the video shows exactly what he means.
+   The sheet sized itself to its contents, and its contents changed on every
+   keystroke: the home list, then matches, then "Searching the shop
+   database…", then thirty results, then "nothing found". Every one of those
+   is a different height, so the sheet grew and shrank over the keyboard and
+   the field he was typing into moved under his thumb.
+
+   A sheet is the wrong container for this. A search is not a detail about
+   the screen behind it — it is where you are, sometimes for a minute, and
+   it needs a place of its own with a way back. So search is a screen:
+
+     · the field is pinned at the top and never moves;
+     · results scroll underneath it, inside their own box;
+     · "searching", "nothing found" and a list of results all live in the
+       same slot, so none of them changes the layout by existing;
+     · old results stay on screen until new ones arrive — a list that blanks
+       between keystrokes is the flicker;
+     · Back returns where it came from, and the query is still there if you
+       come back.
+
+   The screen is fixed to the visual viewport, not to the document, because
+   on an iPhone the keyboard does not shrink the layout viewport: a screen
+   measured against the document ends up partly behind the keyboard. That
+   measurement happens when the viewport actually changes — not per letter.
+
+   What a kind of search has to provide is small on purpose:
+
+     searchDef('food',{
+       title, placeholder,
+       head(q)   — optional row under the field (actions, filters)
+       body(q)   — the results that this device can produce at once
+       live(q,show) — optional: anything that has to be fetched. Call
+                      show(html) when it arrives; it is ignored if the
+                      query has moved on.
+     })
+
+   Layer rule: files under domain/ and core/ never touch the DOM. This one is
+   UI and may.                                                              */
+
+const SEARCHES={};
+function searchDef(id,o){SEARCHES[id]=o}
+
+/* The query of each kind, kept while the app is open so that leaving a
+   search and coming back does not throw away what was typed. */
+const SEARCHQ={};
+let SEARCHT=0;          // the debounce timer
+let SEARCHSEQ=0;        // which request is the current one
+
+const searchNow=()=>{const i=$('#sq');return i?i.value:''};
+const searchFor=id=>String(SEARCHQ[id]||'');
+
+/* Open a search. `go` pushes it on the stack, so Back is the app's own. */
+function openSearch(id,params){
+  if(!SEARCHES[id])return;
+  go('search',Object.assign({id:id},params||{}));
+}
+
+function viewSearch(p){
+  const d=SEARCHES[(p||{}).id]; if(!d)return viewBroken(new Error(tr('Невідомий екран')+': search'));
+  SEARCH_ID=p.id; SEARCH_P=p||{};
+  const q=searchFor(p.id);
+  return'<div class="srch" id="srch">'+
+    '<div class="srchead">'+
+      '<div class="srchtop">'+
+        '<button class="srchback" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
+        '<label class="searchbox grow">'+icon('search',18)+
+          '<input type="search" id="sq" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" '+
+            'placeholder="'+esc(tr(d.placeholder||'Пошук'))+'" aria-label="'+esc(tr(d.title||'Пошук'))+'" '+
+            'value="'+esc(q)+'" oninput="searchTyped()" '+
+            'onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchGo()}">'+
+        '</label>'+
+      '</div>'+
+      '<div id="shead">'+(d.head?tr(d.head(q)):'')+'</div>'+
+    '</div>'+
+    /* One box, one scrollbar. Its height comes from the screen, not from
+       what is inside it, so nothing above it can move. */
+    '<div class="srchbody" id="sres">'+
+      '<div id="slocal">'+tr(d.body(q))+'</div>'+
+      /* Kept apart from what this phone answers with, because it is replaced
+         on a different clock: the local list is redrawn as you type, the
+         fetched one only when new results actually arrive. Drawn in one box,
+         every keystroke wiped the shop results and put them back a moment
+         later — that is the flicker. */
+      /* "Searching…" and "nothing found" live INSIDE the scrolling box, not
+         in a band of their own under it. A band outside it has to take room
+         from the list to exist, so the list changed height the moment the
+         search said anything — which is the same bug one layer down. In
+         here, the box keeps the height the screen gives it whatever is
+         being said, and only its contents move. */
+      '<div class="srchstat" id="sstat"></div>'+
+      '<div id="slive"></div>'+
+    '</div>'+
+    '</div>';
+}
+let SEARCH_ID=null, SEARCH_P={};
+
+function closeSearch(){
+  const i=$('#sq'); if(i)i.blur();
+  back();
+}
+
+/* Typing. The device's own answer is drawn at once — it costs nothing and
+   it is what makes the screen feel instant. Anything that has to be fetched
+   waits for a pause, and its answer is thrown away if the query moved on. */
+function searchTyped(){
+  const d=SEARCHES[SEARCH_ID]; if(!d)return;
+  const q=searchNow();
+  SEARCHQ[SEARCH_ID]=q;
+  const loc=$('#slocal'), head=$('#shead'), stat=$('#sstat'), live=$('#slive');
+  if(head&&d.head)head.innerHTML=tr(d.head(q));
+  if(loc)loc.innerHTML=tr(d.body(q));
+  clearTimeout(SEARCHT);
+  if(!d.live){if(stat)stat.innerHTML='';return}
+  const seq=++SEARCHSEQ;
+  /* Emptied: there is nothing for the shop results to be about any more. */
+  if(!q.trim()){if(stat)stat.innerHTML='';if(live)live.innerHTML='';return}
+  SEARCHT=setTimeout(function(){searchLive(q,seq)},550);
+}
+/* Enter: ask now rather than after the pause. */
+function searchGo(){
+  const d=SEARCHES[SEARCH_ID]; if(!d||!d.live)return;
+  const q=searchNow(); if(!q.trim())return;
+  clearTimeout(SEARCHT);
+  searchLive(q,++SEARCHSEQ);
+}
+function searchLive(q,seq){
+  const d=SEARCHES[SEARCH_ID]; if(!d||!d.live)return;
+  const stat=$('#sstat');
+  if(stat)stat.innerHTML=tr('<span class="srchwait">'+esc(tr('Шукаю в базі магазинів…'))+'</span>');
+  d.live(q,function(html,empty){
+    /* The query moved on while this was in the air: its answer is not an
+       answer to anything the person is looking at. */
+    if(seq!==SEARCHSEQ)return;
+    const s=$('#sstat'), box=$('#slive');
+    if(s)s.innerHTML=empty?tr('<span class="srchwait">'+esc(tr(html||''))+'</span>'):'';
+    /* Nothing found is said in the status line; whatever was listed before
+       is left alone until there is something to put in its place. */
+    if(!empty&&box)box.innerHTML=tr(html);
+  });
+}
+
+/* The page under the search must not scroll while it is open. The same
+   reasoning as a sheet's lock in shell.js: html is the scrolling element, so
+   locking body alone does nothing, and where it was scrolled to is put back
+   on the way out. */
+let SEARCHY=0, SEARCHLOCK=false;
+function searchLock(on){
+  on=!!on;
+  if(on===SEARCHLOCK)return;
+  const h=document.documentElement, b=document.body;
+  if(on)SEARCHY=(typeof window!=='undefined'&&window.scrollY)||0;
+  [h,b].forEach(function(e){if(e&&e.classList)e.classList.toggle('search-open',on)});
+  if(!on&&typeof window!=='undefined'&&typeof window.scrollTo==='function')window.scrollTo(0,SEARCHY);
+  SEARCHLOCK=on;
+}

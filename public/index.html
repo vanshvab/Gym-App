@@ -814,6 +814,28 @@ main{padding-block:8px 44px;
 .searchbox input{border:0!important;background:transparent!important;padding:13px 0!important;min-width:0;color:var(--fg)}
 .searchbox input:focus{outline:none}
 .searchbox:focus-within{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+/* The full-screen search (js/ui/screen-search.js). Fixed to the visual
+   viewport, because on an iPhone the keyboard does not shrink the layout
+   viewport and a screen measured against the document ends up behind it.
+   Three bands: a head that never moves, a body that is the only thing that
+   scrolls, and a status line in its own slot. Nothing here is sized by its
+   contents, so no result, message or spinner can move the field. */
+.srch{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:60;
+  display:flex;flex-direction:column;background:var(--bg)}
+.srchead{flex:0 0 auto;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 10px;
+  border-bottom:1px solid var(--line);background:var(--bg)}
+.srchtop{display:flex;gap:8px;align-items:center}
+.srchback{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border:0;background:transparent;color:var(--fg);border-radius:14px}
+.srchead #shead:empty{display:none}
+.srchead #shead{margin-top:10px}
+.srchbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:4px max(16px,env(safe-area-inset-left,0px)) 16px}
+.srchwait{display:block;padding:10px 0;color:var(--fg-3);font-size:13px}
+html.search-open,body.search-open{overflow:hidden;height:100%}
+/* A full-screen search has its own way back; the tab bar underneath it is
+   another place to tap that is not an answer to the question being asked. */
+body.search-open nav.tabbar{display:none}
 .acts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .acts3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;
   padding:12px 8px;border-radius:16px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;line-height:1.25;text-align:center}
@@ -2343,6 +2365,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>
+<script src="js/ui/screen-search.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
 <script src="js/ui/screen-meso.js"></script>
 <script src="js/ui/screen-mbquick.js"></script>
