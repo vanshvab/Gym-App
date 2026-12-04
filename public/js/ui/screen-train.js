@@ -567,7 +567,7 @@ function exMenu(ei){
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="moveEntry('+ei+',1)">Вниз</button></div>'+
     '<div class="lrow"><button class="grow" style="text-align:left" onclick="closeSheet();pickExercise(function(id){swapEntry('+ei+',id)})">Замінити вправу</button></div>'+
     '<div class="lrow"><button class="grow" style="text-align:left;color:var(--cool)" onclick="ssSheet('+ei+')">'+(en.ss?'Налаштувати суперсет':'Додати в суперсет')+'</button></div>'+
-    '<div class="lrow"><button class="grow danger" style="text-align:left;color:var(--bad)" onclick="rmEntry('+ei+')">Прибрати вправу</button></div>');
+    '<div class="lrow"><button class="grow danger" style="text-align:left;color:var(--bad)" onclick="rmEntry('+ei+')">'+icon('trash',16)+' Прибрати вправу</button></div>');
 }
 /* A different movement has a different history: the load, the target and the
    reason shown under it are worked out again rather than carried over. */
@@ -584,7 +584,14 @@ function moveEntry(ei,d){
   const a=ST.draft.entries,j=ei+d; if(j<0||j>=a.length)return;
   [a[ei],a[j]]=[a[j],a[ei]];save();closeSheet();render();
 }
-function rmEntry(ei){ST.draft.entries.splice(ei,1);save();closeSheet();render()}
+/* Taking a movement out of a running workout asks first once anything has
+   been written in it: the sets typed would go with it. */
+function rmEntry(ei){
+  const en=ST.draft.entries[ei]; if(!en)return;
+  const go=function(){ST.draft.entries.splice(ei,1);save();closeSheet();render()};
+  if(en.sets.some(x=>x.done||x.reps!==''))confirmSheet('Прибрати вправу?','«'+exTitle(en.exId)+'» і внесені в неї сети зникнуть із цього тренування.','Прибрати',go);
+  else go();
+}
 function editNote(ei){
   const en=ST.draft.entries[ei];
   sheet('<h3>Нотатка</h3><textarea id="nt" rows="3" placeholder="Напр.: стеля RPE 8, не чіпати PR" oninput="ST.draft.entries['+ei+'].note=this.value;save()">'+esc(en.note)+'</textarea>'+
@@ -645,6 +652,7 @@ function drawRest(){
   if(!pill){pill=document.createElement('div');pill.className='resttimer';pill.id='rest';
     pill.innerHTML='<span class="iwell rw">'+icon('timer',22,0,true)+'</span>'+
       '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
+      '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
       '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
       '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';

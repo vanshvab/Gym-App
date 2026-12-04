@@ -39,9 +39,16 @@ function isPR(exId,set,beforeId){
 /* A session in three numbers: working sets, stimulating reps, and how many of
    those sets had no RIR to judge. `vol` (tonnage) stays only because the
    server's workout row stores it. */
+/* Warm-ups in the totals people read — sets and tonnage — are a setting
+   (settings.countWarm). They never count toward weekly volume against the
+   landmarks, stimulating reps or progression: a warm-up is not a hard set. */
+const countWarm=()=>!!(typeof ST!=='undefined'&&ST.settings&&ST.settings.countWarm);
 function sessionStats(sess){
   let vol=0,sets=0;
-  (sess.entries||[]).forEach(en=>workSets(en).forEach(x=>{vol+=(x.w||0)*(x.reps||0);sets++}));
+  const cw=countWarm();
+  (sess.entries||[]).forEach(en=>((en&&en.sets)||[]).forEach(x=>{
+    if(!(isWork(x)||(cw&&x.warm&&x.done!==false&&x.reps>0)))return;
+    vol+=(x.w||0)*(x.reps||0);sets++}));
   const st=sessionStim(sess);
   return{vol:Math.round(vol),sets,stim:st.stim,unrated:st.unrated};
 }
