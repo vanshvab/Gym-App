@@ -323,7 +323,7 @@ function viewLog(){
     h+='<section class="exblock '+(en.ss?'ss':'')+'">';
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
-    h+='<div class="exhead">'+exPic(exById(en.exId),34)+
+    h+='<div class="exhead" data-ei="'+ei+'">'+exPic(exById(en.exId),34)+
        '<button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
        '<button class="iconbtn" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',20)+'</button></div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
@@ -348,7 +348,8 @@ function viewLog(){
          when the lifter taps another tab — or when iOS kills the app — is
          already in the draft. */
       const v=draftVerdict(d,ei,si,odd), bad=f=>v&&v.flags.some(x=>x.field===f)?' class="oddin"':'';
-      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'">'+
+      const dk=en.sets.length>1?delKey('Прибрати сет '+(si+1)+'?',s.done?'Сет уже відмічено. Він не потрапить у тренування.':'Сет зникне з цієї вправи.',function(){rmSet(ei,si)}):'';
+      h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
         '<div class="prev">'+prevCell+'</div>'+
         '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+pw+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
@@ -568,6 +569,7 @@ function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
   en.sets.push({w:last?last.w:'',reps:'',rir:'',done:false,warm:false,fail:false});save();render();
 }
+function rmSet(ei,si){const en=ST.draft&&ST.draft.entries[ei];if(!en||en.sets.length<2)return;en.sets.splice(si,1);save();render()}
 /* Takes the last set off: one still open if there is one, otherwise the last. */
 function dropSet(ei){
   const en=ST.draft.entries[ei]; if(en.sets.length<2)return;
@@ -583,15 +585,51 @@ function addEntry(id){
     note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
   save();closeSheet();render();
 }
+/* One movement of a running workout: a short list of what can be done with
+   it, each with its icon, and taking it out apart in red at the bottom.
+   Order is not here as up/down taps: it opens a list of the workout's
+   movements to drag, the same as holding a movement's name does. */
 function exMenu(ei){
-  const en=ST.draft.entries[ei];
-  sheet('<h3>'+esc(exTitle(en.exId))+'</h3>'+
-    '<div class="lrow"><button class="grow" style="text-align:left" onclick="moveEntry('+ei+',-1)">Вгору</button></div>'+
-    '<div class="lrow"><button class="grow" style="text-align:left" onclick="moveEntry('+ei+',1)">Вниз</button></div>'+
-    '<div class="lrow"><button class="grow" style="text-align:left" onclick="closeSheet();pickExercise(function(id){swapEntry('+ei+',id)})">Замінити вправу</button></div>'+
-    '<div class="lrow"><button class="grow" style="text-align:left;color:var(--cool)" onclick="ssSheet('+ei+')">'+(en.ss?'Налаштувати суперсет':'Додати в суперсет')+'</button></div>'+
-    '<div class="lrow"><button class="grow danger" style="text-align:left;color:var(--bad)" onclick="rmEntry('+ei+')">'+icon('trash',16)+' Прибрати вправу</button></div>');
+  const en=ST.draft.entries[ei]; if(!en)return;
+  const row=(ic,t,fn,sub)=>'<button onclick="'+fn+'"><span class="emic">'+icon(ic,18)+'</span><span class="grow">'+esc(tr(t))+
+    (sub?'<small>'+esc(tr(sub))+'</small>':'')+'</span></button>';
+  sheet('<div class="emhead">'+exPic(exById(en.exId),44)+'<h3>'+esc(exTitle(en.exId))+'</h3></div>'+
+    '<div class="menu emenu">'+
+      (ST.draft.entries.length>1?row('drag','Змінити порядок','reorderSheet()'):'')+
+      row('repeat','Замінити вправу','closeSheet();pickExercise(function(id){swapEntry('+ei+',id)})')+
+      row('label',en.ss?'Налаштувати суперсет':'Додати в суперсет','ssSheet('+ei+')',en.ss?'Суперсет '+ssLetter(en.ss):'')+
+      row('info','Техніка виконання',"closeSheet();exTechOpen('"+en.exId+"')")+
+    '</div>'+
+    '<button class="btn block ghost danger" style="margin-top:14px" onclick="rmEntry('+ei+')">'+icon('trash',16)+' '+esc(tr('Прибрати з тренування'))+'</button>');
 }
+/* The workout's movements as a short list to drag into a new order. */
+function reorderSheet(){
+  const a=ST.draft&&ST.draft.entries; if(!a)return;
+  sheet('<h3>'+esc(tr('Порядок вправ'))+'</h3><p class="tiny dim" style="margin:-4px 0 12px">'+esc(tr('Утримуй і тягни'))+'</p>'+
+    '<div class="menu roword" data-sort="reorderEntries" data-sortarg="0">'+
+    a.map(en=>{const st=en.sets.filter(x=>x.done).length;
+      return '<div class="rorow" data-sortrow>'+exPic(exById(en.exId),36)+'<span class="grow"><b>'+esc(exTitle(en.exId))+'</b><small>'+st+' / '+en.sets.length+' '+esc(tr('сетів'))+'</small></span>'+
+        '<span class="rograb">'+icon('drag',18)+'</span></div>'}).join('')+'</div>'+
+    '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
+}
+function reorderEntries(_,from,to){
+  const a=ST.draft.entries; a.splice(to,0,a.splice(from,1)[0]); save(); render(); reorderSheet();
+}
+/* Holding a movement's name in the workout opens the same list. */
+(function(){
+  if(typeof document==='undefined'||!document.addEventListener)return;
+  let t=null,x0=0,y0=0;
+  document.addEventListener('pointerdown',e=>{
+    const h=e.target.closest&&e.target.closest('.exhead[data-ei]'); if(!h||e.target.closest('.iconbtn'))return;
+    x0=e.clientX;y0=e.clientY;clearTimeout(t);
+    t=setTimeout(()=>{t=null;if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+      const eat=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',eat,true);setTimeout(()=>document.removeEventListener('click',eat,true),400);
+      reorderSheet()},450);
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){clearTimeout(t);t=null}},{passive:true});
+  document.addEventListener('pointerup',()=>{clearTimeout(t);t=null});
+  document.addEventListener('pointercancel',()=>{clearTimeout(t);t=null});
+})();
 /* A different movement has a different history: the load, the target and the
    reason shown under it are worked out again rather than carried over. */
 function swapEntry(ei,id){

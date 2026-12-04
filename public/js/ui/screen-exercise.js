@@ -102,12 +102,16 @@ function exLenNote(ex){
   return'';
 }
 function exTechHTML(d){
-  const st=(t,n,cls)=>'<div class="techstep'+(cls?' '+cls:'')+'"><b>'+n+'</b><span>'+esc(t)+'</span></div>';
+  /* Each step reads in two parts: what to do, in bold, and the detail under
+     it, so the eye can run down the bold lines and stop where it needs to. */
+  const lead=t=>{const m=/^(.+?[.;:!?])\s+(.+)$/.exec(t);return m?'<strong>'+esc(m[1].replace(/[;:]$/,''))+'</strong>'+esc(m[2].charAt(0).toUpperCase()+m[2].slice(1)):'<strong>'+esc(t)+'</strong>'};
+  const st=(t,n)=>'<div class="techstep"><b>'+n+'</b><span>'+lead(t)+'</span></div>';
+  const wr=t=>'<div class="techstep warn"><b>✕</b><span>'+esc(t)+'</span></div>';
   let h='';
   if(d.setup.length)h+='<div class="techsec"><h4>'+esc(tr('Підготовка'))+'</h4>'+d.setup.map((t,i)=>st(t,i+1)).join('')+'</div>';
   if(d.steps.length)h+='<div class="techsec"><h4>'+esc(tr('Виконання'))+'</h4>'+d.steps.map((t,i)=>st(t,i+1)).join('')+'</div>';
-  if(d.mistakes.length)h+='<div class="techsec"><h4>'+esc(tr('Типові помилки'))+'</h4>'+d.mistakes.map(t=>st(t,'!','warn')).join('')+'</div>';
-  if(d.safety)h+='<div class="techsafe">'+esc(d.safety)+'</div>';
+  if(d.mistakes.length)h+='<div class="techsec"><h4>'+esc(tr('Типові помилки'))+'</h4>'+d.mistakes.map(wr).join('')+'</div>';
+  if(d.safety)h+='<div class="techsafe">'+icon('warn',16)+'<span>'+esc(d.safety)+'</span></div>';
   return h;
 }
 function viewEx(p){

@@ -40,13 +40,17 @@ let SWR=null;           /* the row that is open, if any */
 /* The row a touch landed on, or null. A row qualifies by owning a delete
    button — see the note above. */
 function swrRow(el){
+  /* A set in the workout has no trash button of its own; it carries the key
+     of its delete in data-del, and a swipe may start on its fields too. */
+  const sr=el&&el.closest&&el.closest('.setrow[data-del]');
+  if(sr&&!el.closest('button'))return sr;
   for(let n=el;n&&n!==document.body;n=n.parentElement){
     if(!n.matches)continue;
     /* The row is tested FIRST, because some rows ARE buttons — a food search
        result is a <button class="foodrow">. Checking for a control first
        rejected exactly those rows before they could be recognised. */
     if(n.classList&&n.classList.contains('swrow'))return n;
-    if(n.matches('.lrow,.foodrow,.spread')&&
+    if(n.matches('.lrow,.foodrow,.spread,.tlitem')&&
        n.querySelector(':scope > .iconbtn.del, :scope > * > .iconbtn.del'))return n;
     /* A control the finger is actually aiming at — a stepper, a checkbox,
        the trash button itself — owns the touch, and the row does not. */
@@ -55,6 +59,7 @@ function swrRow(el){
   return null;
 }
 function swrKey(row){
+  if(row.dataset&&row.dataset.del)return row.dataset.del;
   const b=row.querySelector('.iconbtn.del');
   const m=b&&/askDel\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');
   return m?m[1]:null;
@@ -67,7 +72,8 @@ function swrClose(){
   r.style.transform='';
   r.classList.remove('swopen');
   const a=r.querySelector('.swdel'); if(a)a.remove();
-  setTimeout(function(){ if(r!==SWR){r.style.transition='';r.style.position='';r.style.overflow=''} },200);
+  setTimeout(function(){ if(r!==SWR){r.style.transition='';r.style.position='';
+    if(r.parentElement&&r._pov!==undefined){r.parentElement.style.overflow=r._pov;r._pov=undefined}} },200);
 }
 /* The red action, made when the drag begins and removed when it ends. */
 function swrAction(row,key){
@@ -113,7 +119,10 @@ function swipeRows(){
       if(Math.abs(dx)<Math.abs(dy)*SWR_SLOPE)return;
       on=true;
       row.style.position='relative';
-      row.style.overflow='hidden';
+      /* The red action sits just past the row's right edge and slides in
+         with it, so the clipping belongs to the row's container, not to the
+         row: clipped by the row itself, the action was never visible. */
+      const pa=row.parentElement; if(pa){row._pov=pa.style.overflow;pa.style.overflow='hidden'}
       row.style.transition='none';
       swrAction(row,key);
       SWR=row;
