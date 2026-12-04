@@ -103,9 +103,11 @@ function openFromUrl(){
 }
 function openTarget(v){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps|log)$/.test(v))return;
+  if(!signedIn()&&!/^(body|measure|supps|log|train|water)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
   if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
+  if(v==='train'){TAB='train';CHAT=null;NAV=[];render();return}
+  if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
@@ -113,7 +115,7 @@ function openTarget(v){
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -137,6 +139,7 @@ async function pushSubscribe(){
   }
   await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}});
   notifSync(true);
+  planSync(true);
 }
 /* ---------- what to send: per kind, and quiet hours ----------
    Kept in the app's own settings (so it travels with an export) and mirrored
@@ -184,6 +187,53 @@ async function pushOff(silent){
   if(!silent){toast('Сповіщення вимкнено');pushRedraw()}
 }
 function pushRedraw(){if($('#notifsh')&&typeof notifSheet==='function'){notifSheet();return}if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
+/* ---------- planned reminders: training days and water ----------
+   The server sends them (worker/push.js runPlans); the app tells it the next
+   seven days. Training days come from the same weekly plan the food targets
+   use (weekTrainPlan: what was marked, otherwise the usual weekdays), and
+   each is given the block day that will come up next, in order. A day
+   already trained, or water already at goal, is sent as done. Re-sent only
+   when the plan actually changed: checked with the pulse, so a finished
+   session or a logged glass reaches the server within seconds. */
+function trainHour(){const h=ST.settings.trainHour;return typeof h==='number'?h:9}
+const trainRemindOn=()=>ST.settings.trainRemind!==false;
+const waterRemindOn=()=>waterOn()&&waterState().remind!==false;
+const WATER_SLOTS=['10:00','13:00','16:00','19:00'];
+function trainPlanItems(){
+  const t=today(), days=[];
+  for(let i=0;i<7;i++){const d=addDays(t,i);const wp=weekTrainPlan(weekStart(d));if(wp[d]&&!trainedOn(d))days.push(d)}
+  const m=ST.mesos.find(x=>x.active), q=[];
+  if(m&&!mesoFinished(m)){
+    for(let w=mesoWeek(m);w<=totalWeeks(m)&&q.length<days.length;w++)
+      m.days.forEach((dd,i)=>{if(!dayDone(m,w,i))q.push({w,i})});
+  }
+  const hh=String(trainHour()).padStart(2,'0')+':00';
+  return days.map((d,k)=>{
+    const n=q[k], dl=!!(n&&isDeload(m,n.w));
+    const firstDl=dl&&!m.days.some((x,i)=>dayDone(m,n.w,i))&&!q.slice(0,k).some(o=>isDeload(m,o.w));
+    return{date:d,time:hh,p:n?{day:m.days[n.i].name,week:m.plain?0:n.w,deload:dl,first:firstDl}:{}};
+  });
+}
+function waterPlanItems(){
+  const t=today(), hit=waterOf(t)>=waterGoal()&&waterGoal()>0, out=[];
+  for(let i=0;i<7;i++){const d=addDays(t,i);WATER_SLOTS.forEach(tm=>out.push({date:d,time:tm,done:i===0&&hit}))}
+  return out;
+}
+const PLANSENT={};
+function planSync(force){
+  if(!signedIn())return;
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
+  [['train',trainRemindOn,trainPlanItems],['water',waterRemindOn,waterPlanItems]].forEach(function(k){
+    let items=[];const on=pushLive()&&notifOn(k[0])&&k[1]();
+    try{if(on)items=k[2]()}catch(e){return}
+    const sig=on+'|'+JSON.stringify(items);
+    if(!force&&PLANSENT[k[0]]===sig)return;
+    const was=PLANSENT[k[0]];PLANSENT[k[0]]=sig;
+    api('push/plan',{method:'POST',body:{kind:k[0],on:on,tz:tz,items:items}}).catch(function(){PLANSENT[k[0]]=was});
+  });
+}
+setInterval(function(){try{planSync()}catch(e){}},20000);
+
 /* Pushes are written on the server in the reader's language; it is told
    whenever the app's language changes. */
 function pushLangSync(){if(signedIn()&&pushLive())api('push/lang',{method:'POST',body:{lang:LANGUAGE()}}).catch(function(){})}

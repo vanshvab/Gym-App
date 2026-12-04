@@ -41,7 +41,8 @@ const INPUT_ONLY=[
   /\bfrom:'[^'\n]*'/g,                           // where a format row came from, for the source reader
   /const PT_SETWORD=[^\n]*\n/,                   // words a program text may count sets by
   /const PT_REPWORD=[^\n]*\n/,                   // ...and reps by
-  /const PT_SR=\[[\s\S]*?\n\];/                    // the patterns built from them
+  /const PT_SR=\[[\s\S]*?\n\];/,                   // the patterns built from them
+  /const TOAST_KIND=\[[\s\S]*?\n\];/               // message prefixes matched to a kind, never shown
 ];
 
 function boot(){

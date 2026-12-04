@@ -85,7 +85,7 @@ async function authRequest(){
   CL().email=email;save();
   au('au_msg').textContent=tr('Надсилаю…');
   try{
-    await api('auth/request',{method:'POST',body:{email}});
+    await api('auth/request',{method:'POST',body:{email,lang:LANGUAGE()}});
     sheet('<h3>Код надіслано</h3>'+
       '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Код — у темі листа й у ньому самому. Введи його тут.</p>'+
       '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+

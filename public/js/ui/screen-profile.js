@@ -169,28 +169,43 @@ function notifSheet(){
   else h+='<div class="card setcard">'+switchRow('Дозволити сповіщення',on,'pushSet',{icon:'bell'})+'</div>';
   if(!on){sheet(h);return}
   const sp=suppState(), hasSupp=suppMine().length>0;
+  const th=trainRemindOn();
   h+=sec('Тренування')+'<div class="card setcard">'+
-    switchRow('Кінець відпочинку',notifOn('rest'),'notifSetRest',{icon:'timer',sub:'Коли телефон заблоковано'})+'</div>';
+    switchRow('Кінець відпочинку',notifOn('rest'),'notifSetRest',{icon:'timer',sub:'Коли телефон заблоковано'})+
+    switchRow('День тренування',th,'notifSetTrain',{icon:'train',sub:'Що за день плану і який тиждень. Розвантаження — окремо.'})+
+    (th?hourStep('О котрій','notifTrainStep',trainHour()):'')+'</div>';
   h+=sec('Друзі')+'<div class="card setcard">'+
     switchRow('Повідомлення',notifOn('msg'),'notifSetMsg',{icon:'comment'})+
     switchRow('Запити в друзі',notifOn('friends'),'notifSetFriends',{icon:'crew'})+
-    switchRow('Запрошення на тренування',notifOn('invite'),'notifSetInvite',{icon:'calendar'})+'</div>';
+    switchRow('Запрошення на тренування',notifOn('invite'),'notifSetInvite',{icon:'calendar'})+
+    switchRow('За годину до спільного',notifOn('invsoon'),'notifSetInvSoon',{icon:'clock'})+'</div>';
   h+=sec('Нагадування')+'<div class="card setcard">'+
     (hasSupp?switchRow('Добавки',!!sp.remind,'notifSetSupp',{icon:'pill',sub:'У час прийому'})
       :'<button class="swrow" onclick="closeSheet();openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
-    switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+'</div>';
+    switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+
+    (waterOn()?switchRow('Вода',waterRemindOn(),'notifSetWater',{icon:'drop',sub:'О 10, 13, 16 і 19 — доки не виконано ціль'})
+      :'<button class="swrow" onclick="setSheet()">'+icon('drop',18)+'<span class="grow"><span class="swl">'+esc(tr('Вода'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу увімкни трекер води'))+'</span></span>'+icon('fwd',16)+'</button>')+'</div>';
   const q=notifPrefs().quiet;
   h+='<div class="card setcard" style="margin-top:22px">'+
     switchRow('Тихі години',!!q.on,'notifSetQuiet',{icon:'sleep',sub:'Без звуку. Кінець відпочинку — завжди зі звуком.'})+
     (q.on?quietStep('Від','from',q.from)+quietStep('До','to',q.to):'')+'</div>';
   sheet(h);
 }
+function hourStep(label,fn,v){
+  return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
+    '<span class="istep"><button aria-label="−" onclick="'+fn+'(-1)">'+icon('minus',18)+'</button><i></i>'+
+    '<button aria-label="+" onclick="'+fn+'(1)">'+icon('plus',18)+'</button></span></div>';
+}
+function notifSetTrain(v){ST.settings.trainRemind=v==='1';save();planSync();notifSheet()}
+function notifTrainStep(d){ST.settings.trainHour=clamp(trainHour()+d,5,22);save();planSync();notifSheet()}
+function notifSetInvSoon(v){notifFlip('invsoon',v)}
+function notifSetWater(v){waterState().remind=v==='1';save();planSync();notifSheet()}
 function quietStep(label,k,v){
   return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
     '<span class="istep"><button aria-label="−" onclick="notifQuietStep(\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
     '<button aria-label="+" onclick="notifQuietStep(\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
 }
-function notifFlip(k,v){notifPrefs().off[k]=v!=='1';save();notifSync();notifSheet();if(k==='rest'&&typeof restSync==='function')restSync()}
+function notifFlip(k,v){notifPrefs().off[k]=v!=='1';save();notifSync();planSync();notifSheet();if(k==='rest'&&typeof restSync==='function')restSync()}
 function notifSetRest(v){notifFlip('rest',v)}
 function notifSetMsg(v){notifFlip('msg',v)}
 function notifSetFriends(v){notifFlip('friends',v)}

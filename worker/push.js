@@ -131,8 +131,8 @@ function localize(msg, lang) {
    Each push has a kind; kinds are grouped the way the settings screen shows
    them. Supplements and measurements are switched on and off where they are
    set up (their own on_ flag above), so only these four can be muted here. */
-const CAT = { rest: 'rest', msg: 'msg', request: 'friends', friend: 'friends', invite: 'invite' };
-const MUTABLE = ['rest', 'msg', 'friends', 'invite'];
+const CAT = { rest: 'rest', msg: 'msg', request: 'friends', friend: 'friends', invite: 'invite', invsoon: 'invsoon' };
+const MUTABLE = ['rest', 'msg', 'friends', 'invite', 'invsoon'];
 export async function saveSettings(env, userId, b) {
   await pushTables(env);
   const off = (Array.isArray(b.off) ? b.off : []).filter(k => MUTABLE.includes(k));
@@ -385,4 +385,103 @@ export async function clearRest(env, userId) {
   await restStub(env, userId).fetch('https://rest/', { method: 'POST', body: JSON.stringify({ op: 'clear' }) });
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate };
+/* ---------- planned reminders: training days, water ----------
+   The same shape as supplements: the app knows the plan (which days are
+   training days and which block day comes next; when the water goal is hit)
+   and sends the next seven days of it. The cron sends what is due in the
+   person's own time zone. The app re-sends whenever the plan moves, so a day
+   already trained, or a goal already reached, is marked done and stays
+   quiet. The words are written here, in the reader's language. */
+let PREADY = false;
+async function planTables(env) {
+  if (PREADY) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS plans (
+      user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, tz TEXT NOT NULL,
+      items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (user_id, kind))`),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
+  ]);
+  PREADY = true;
+}
+const PLAN_KINDS = ['train', 'water'];
+export async function savePlan(env, userId, b) {
+  if (!PLAN_KINDS.includes(b.kind)) return false;
+  await planTables(env);
+  let tz = String(b.tz || 'UTC').slice(0, 64);
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).filter(x =>
+    /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
+      date: x.date, time: x.time, done: !!x.done,
+      p: { day: String((x.p && x.p.day) || '').slice(0, 40), week: Math.max(0, Math.min(20, Math.round(+(x.p && x.p.week) || 0))),
+        deload: !!(x.p && x.p.deload), first: !!(x.p && x.p.first) } }));
+  await env.DB.prepare(`INSERT INTO plans (user_id,kind,on_,tz,items,sent) VALUES (?1,?2,?3,?4,?5,'{}')
+    ON CONFLICT(user_id,kind) DO UPDATE SET on_=?3, tz=?4, items=?5`).bind(userId, b.kind, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
+  return true;
+}
+/* Pure, for the tests: the push for one planned item. */
+function planMsg(kind, x) {
+  if (kind === 'water') return { kind: 'water', title: L('Вода', 'Water'),
+    body: L('Час для склянки води', 'Time for a glass of water'), tag: 'water-' + x.date, url: '/?open=water' };
+  const p = x.p || {};
+  const wk = p.week ? [' · тиждень ' + p.week, ' · week ' + p.week] : ['', ''];
+  return { kind: 'train',
+    title: p.deload ? (p.first ? L('Почався тиждень розвантаження', 'Deload week starts') : L('Сьогодні розвантаження', 'Deload today'))
+      : L('Сьогодні тренування', 'Training today'),
+    body: p.deload ? L((p.day ? p.day + ' · ' : '') + 'половина сетів, легка вага', (p.day ? p.day + ' · ' : '') + 'half the sets, light weight')
+      : (p.day ? L(p.day + wk[0], p.day + wk[1]) : L('Відкрий план на сьогодні', 'Open today\'s plan')),
+    tag: 'train-' + x.date, url: '/?open=train' };
+}
+/* Pure: the items due now — today, not done, inside the 25 minutes after their time. */
+function planDueNow(items, sent, L) {
+  return (items || []).filter(x => {
+    if (x.date !== L.date || x.done) return false;
+    const t = minOf(x.time);
+    return t != null && L.min >= t && L.min < t + 25 && !sent[x.date + '|' + x.time];
+  });
+}
+export async function runPlans(env, origin) {
+  await planTables(env);
+  const { results } = await env.DB.prepare('SELECT * FROM plans WHERE on_=1').all();
+  for (const r of results || []) {
+    let L0; try { const n = localNow(r.tz); L0 = { date: n.date, min: n.hour * 60 + n.minute }; } catch (e) { continue; }
+    let items = [], sent = {};
+    try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
+    const due = planDueNow(items, sent, L0);
+    if (!due.length) continue;
+    /* Two water slots missed at once go out as one. */
+    await notify(env, r.user_id, planMsg(r.kind, due[due.length - 1]), origin);
+    due.forEach(x => { sent[x.date + '|' + x.time] = 1; });
+    Object.keys(sent).forEach(k => { if (!k.startsWith(L0.date)) delete sent[k]; });
+    await env.DB.prepare('UPDATE plans SET sent=?1 WHERE user_id=?2 AND kind=?3').bind(JSON.stringify(sent), r.user_id, r.kind).run();
+  }
+}
+
+/* ---------- a joint session in an hour ----------
+   The server already holds the invitation: the host and everyone who said
+   they are going hear about it 45–60 minutes before, once. */
+export async function runInviteSoon(env, origin) {
+  await planTables(env);
+  const t = Date.now();
+  const { results } = await env.DB.prepare(`SELECT i.id, i.host_id, i.starts_at, i.place, u.name, u.handle FROM invites i
+    JOIN users u ON u.id = i.host_id LEFT JOIN invite_reminded r ON r.invite_id = i.id
+    WHERE i.cancelled_at IS NULL AND r.invite_id IS NULL AND i.starts_at > ?1 AND i.starts_at <= ?2`)
+    .bind(t + 30 * 60e3, t + 75 * 60e3).all();
+  for (const i of results || []) {
+    await env.DB.prepare('INSERT OR IGNORE INTO invite_reminded (invite_id, at) VALUES (?1, ?2)').bind(i.id, t).run();
+    const { results: g } = await env.DB.prepare(`SELECT g.user_id, u.name, u.handle FROM invite_guests g JOIN users u ON u.id = g.user_id
+      WHERE g.invite_id = ?1 AND g.status = 'going'`).bind(i.id).all();
+    if (!g || !g.length) continue;
+    const place = i.place ? ' · ' + i.place : '';
+    const host = i.name || '@' + i.handle;
+    await notify(env, i.host_id, { kind: 'invsoon', title: L('Тренування за годину', 'Training in an hour'),
+      body: L((g.length === 1 ? (g[0].name || '@' + g[0].handle) : 'Учасників: ' + g.length) + place,
+        (g.length === 1 ? (g[0].name || '@' + g[0].handle) : g.length + ' going') + place),
+      tag: 'inv-' + i.id, url: '/?open=invites' }, origin);
+    for (const x of g) await notify(env, x.user_id, { kind: 'invsoon', title: L('Тренування за годину', 'Training in an hour'),
+      body: host + place, tag: 'inv-' + i.id, url: '/?open=invites' }, origin);
+  }
+  /* Old marks are useless after the session. */
+  await env.DB.prepare('DELETE FROM invite_reminded WHERE at < ?1').bind(t - 2 * 864e5).run();
+}
+
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate, planMsg, planDueNow };

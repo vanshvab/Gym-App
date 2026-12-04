@@ -5,7 +5,7 @@
    app — an action no scanner takes. */
 
 import { researchPut, researchDrop, researchGet } from './research.js';
-import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings } from './push.js';
+import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
 
@@ -57,37 +57,46 @@ async function currentUser(req, env) {
   return row || null;
 }
 
-async function sendLoginEmail(env, email, code, token, origin) {
-  const key = env.RESEND_API_KEY;
-  const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
-  const url = `${origin}/login?t=${token}`;
-  // The button is a plain link to a page that only displays. Nothing here signs anyone in.
-  const html = `<!doctype html><html><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
+/* ---------- letters ----------
+   One layout for every letter the app sends: the wordmark, a heading, the
+   body, an optional block (the code), an optional button, a quiet footnote.
+   Dark like the app, system fonts, tables only — what every mail client
+   renders the same. Each letter is written in the reader's language. */
+const MAIL = {
+  uk: { tag: 'Built, not born', h: 'Запит на вхід', lead: 'Твій код доступу. Введи його у застосунку:',
+    or: 'Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком. Застосунок додано на головний екран? Тоді введи код у ньому: кнопка відкриє браузер, а не застосунок.',
+    btn: 'Увійти без коду', foot: 'Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.',
+    subj: c => `${c} — код входу в OVERHUMAN` },
+  en: { tag: 'Built, not born', h: 'Sign-in request', lead: 'Your access code. Enter it in the app:',
+    or: 'Or, if you are reading this on the same device, sign in with one tap. Added the app to your Home Screen? Then enter the code there: the button opens the browser, not the app.',
+    btn: 'Sign in without a code', foot: 'The code works for 10 minutes. If you did not ask to sign in, delete this letter — nothing will happen.',
+    subj: c => `${c} — your OVERHUMAN sign-in code` },
+};
+function letter({ lang, heading, lead, block, more, button, foot }) {
+  const t = MAIL[lang] || MAIL.uk;
+  return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:440px" cellpadding="0" cellspacing="0">
 <tr><td style="color:#F2F6FB;font-size:20px;font-weight:800;letter-spacing:.14em">OVERHUMAN</td></tr>
-<tr><td style="color:#9FC4FF;font-size:11px;letter-spacing:.24em;text-transform:uppercase;padding-top:8px">Built, not born</td></tr>
-<tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">Запит на вхід</td></tr>
-<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">
-Твій код доступу. Введи його у застосунку:
-</td></tr>
-<tr><td style="padding-top:18px">
-<div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
-padding:18px 28px;color:#F2F6FB;font-size:38px;font-weight:800;letter-spacing:.22em;
-font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(code)}</div>
-</td></tr>
-<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:26px">
-Або, якщо ти читаєш цей лист на тому ж пристрої, увійди одним дотиком.
-Застосунок додано на головний екран? Тоді введи код у ньому: кнопка відкриє браузер, а не застосунок.
-</td></tr>
-<tr><td style="padding-top:14px">
-<a href="${url}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
-padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:13px">Увійти без коду</a>
-</td></tr>
-<tr><td style="color:#515C6B;font-size:12px;line-height:1.6;padding-top:24px">
-Код дійсний 10 хвилин. Якщо входу ти не запитував — просто видали цей лист, нічого не станеться.
-</td></tr>
+<tr><td style="color:#9FC4FF;font-size:12px;padding-top:6px">${esc(t.tag)}</td></tr>
+<tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">${esc(heading)}</td></tr>
+${lead ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">${esc(lead)}</td></tr>` : ''}
+${block ? `<tr><td style="padding-top:18px"><div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
+padding:18px 28px;color:#F2F6FB;font-size:38px;font-weight:800;letter-spacing:.22em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${esc(block)}</div></td></tr>` : ''}
+${more ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:26px">${esc(more)}</td></tr>` : ''}
+${button ? `<tr><td style="padding-top:14px"><a href="${button.href}" style="display:inline-block;background:#FFFFFF;color:#06080C;text-decoration:none;
+padding:14px 26px;border-radius:12px;font-weight:600;font-size:15px">${esc(button.label)}</a></td></tr>` : ''}
+${foot ? `<tr><td style="color:#515C6B;font-size:12px;line-height:1.6;padding-top:24px">${esc(foot)}</td></tr>` : ''}
 </table></td></tr></table></body></html>`;
+}
+
+async function sendLoginEmail(env, email, code, token, origin, lang) {
+  const key = env.RESEND_API_KEY;
+  const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
+  const url = `${origin}/login?t=${token}`;
+  const t = MAIL[lang] || MAIL.uk;
+  // The button is a plain link to a page that only displays. Nothing here signs anyone in.
+  const html = letter({ lang, heading: t.h, lead: t.lead, block: code, more: t.or, button: { href: url, label: t.btn }, foot: t.foot });
 
   /* Returns whether the letter actually left. The caller must not tell
      anyone a code was sent unless it was: a rotated API key, an unverified
@@ -105,7 +114,7 @@ padding:14px 26px;border-radius:9px;font-weight:700;letter-spacing:.07em;text-tr
        under the old, expired ones. The code in the subject also lets it be
        read off the notification. The header is the one Gmail honours for
        "do not thread this". */
-    body: JSON.stringify({ from, to: [email], subject: `${code} — код входу в OVERHUMAN`, html,
+    body: JSON.stringify({ from, to: [email], subject: t.subj(code), html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   });
   if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
@@ -879,7 +888,7 @@ async function api(req, env, url, ctx) {
        what makes a code typed from a log or from a letter that arrives late
        still work, and it costs nothing — the code expires on its own. What
        is not kept is the claim that a letter was sent. */
-    const sent = await sendLoginEmail(env, email, code, token, url.origin);
+    const sent = await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
     if (!sent) return bad('Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.', 502);
     return json({ sent: true });
   }
@@ -978,6 +987,10 @@ async function api(req, env, url, ctx) {
   }
   if (p === 'push/lang' && method === 'POST') {
     if (!(await saveLang(env, me.id, body.lang))) return bad('Невідома мова');
+    return json({ ok: true });
+  }
+  if (p === 'push/plan' && method === 'POST') {
+    if (!(await savePlan(env, me.id, body))) return bad('Невідомий план');
     return json({ ok: true });
   }
   if (p === 'push/prefs' && method === 'POST') { await saveSettings(env, me.id, body); return json({ ok: true }); }
@@ -1398,6 +1411,8 @@ export default {
        stop the reminders, which are the reason this runs at all. */
     ctx.waitUntil(Promise.all([
       runReminders(env, origin), runSupps(env, origin),
+      runPlans(env, origin).catch(e => console.log('plans', e && e.message)),
+      runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       oauthSweep(env).catch(() => {})
     ]));
   },

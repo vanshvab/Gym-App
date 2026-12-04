@@ -484,7 +484,7 @@ function doneSet(ei,si){
     if(s.w===''||s.reps===''){toast('Внеси вагу і повтори');return}
     s.done=true;
     if(!s.warm&&ssLast(ei))startRest(en.rest,ei);
-    if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд: '+s.w+' кг × '+s.reps);
+    if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+s.w+' '+tr('кг')+' × '+s.reps});
   } else s.done=false;
   save();render();
 }
@@ -819,6 +819,7 @@ function finishSession(update){
   const rows=res.report.filter(r=>r.why!=='deload'&&r.why!=='first'&&r.why!=='last');
   const say=!!m&&rows.some(r=>!quiet[r.why]);
   if(!res.saved)toast('Не вдалось зберегти — пам’ять браузера заповнена');
+  else if(m&&mesoFinished(m))toast('Блок завершено',{kind:'event',icon:'flame',sub:tr('Розвантаження позаду — час планувати наступний')});
   else if(!say)toast(res.routine?'Тренування збережено, програму оновлено':'Тренування збережено');
   if(say){
     let h='<h3>Тренування збережено</h3>'+(res.routine?'<p class="muted sm">Програму оновлено змінами з цього тренування.</p>':'')+

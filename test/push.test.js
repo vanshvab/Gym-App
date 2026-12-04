@@ -80,6 +80,19 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(T.gate(S({q_on:1}),'rest',23)==='send','the rest still rings at night');
   ok(T.gate(S({q_on:1}),'msg',12)==='send','outside the hours it rings');
   ok(T.gate(S({off:'["msg"]'}),'supp',12)==='send','supplements are switched where they are set up');
+  ok(T.gate(S({off:'["invsoon"]'}),'invsoon',12)==='drop','the hour-before reminder can be muted alone');
+
+  /* planned reminders */
+  const tr1=T.planMsg('train',{date:'2026-12-07',p:{day:'Push A',week:3}});
+  ok(T.localize(tr1,'uk').body==='Push A · тиждень 3'&&T.localize(tr1,'en').body==='Push A · week 3','training day names the block day and week');
+  ok(T.localize(T.planMsg('train',{date:'d',p:{day:'Legs',deload:true,first:true}}),'en').title==='Deload week starts','the first deload day says the week starts');
+  ok(T.localize(T.planMsg('train',{date:'d',p:{deload:true}}),'uk').title==='Сьогодні розвантаження','a later deload day says deload today');
+  ok(T.localize(T.planMsg('water',{date:'d'}),'en').title==='Water','water');
+  const its=[{date:'2026-12-07',time:'09:00'},{date:'2026-12-07',time:'14:00',done:true},{date:'2026-12-08',time:'09:00'}];
+  ok(T.planDueNow(its,{},{date:'2026-12-07',min:9*60+10}).length===1,'due at its time');
+  ok(T.planDueNow(its,{'2026-12-07|09:00':1},{date:'2026-12-07',min:9*60+10}).length===0,'sent once');
+  ok(T.planDueNow(its,{},{date:'2026-12-07',min:14*60+5}).length===0,'a done item stays quiet');
+  ok(T.planDueNow(its,{},{date:'2026-12-07',min:9*60+30}).length===0,'late beyond 25 minutes is skipped');
   ok(T.localNow('Europe/Oslo').date.length===10,'local date in the person\'s own time zone');
   /* supplements: at the time, once more an hour later, never twice, never when ticked */
   const it=[{date:'2026-12-04',time:'08:15',id:'vitd',name:'D3',taken:false},{date:'2026-12-04',time:'08:15',id:'multi',name:'Multi',taken:true},{date:'2026-12-05',time:'08:15',id:'vitd',name:'D3',taken:false}];

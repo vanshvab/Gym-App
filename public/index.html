@@ -148,7 +148,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7)}
 .scrim{animation:scrimIn .14s ease}
 .scrim .sheet{animation:sheetIn .42s cubic-bezier(.2,.95,.25,1)}
 @media (prefers-reduced-motion:reduce){
-  button,main.nav,.scrim,.scrim .sheet,main,.appbar,.island,.resttimer{transition:none;animation:none}
+  button,main.nav,.scrim,.scrim .sheet,main,.appbar,.island,.island.k-event,.resttimer{transition:none;animation:none}
   body.sheet-open main,body.sheet-open .appbar{transform:none}
   button:active{transform:none}
 }
@@ -1087,6 +1087,12 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .island .iwell svg{width:20px;height:20px}
 .island.k-warn .iwell{background:#FFD60A;color:#000}
 .island.k-bad .iwell{background:#FF453A;color:#fff}
+/* An event: the capsule grows wider and taller, the icon in a larger well. */
+.island.k-event{padding-top:14px;padding-bottom:14px;grid-template-columns:48px minmax(0,1fr) auto;animation:islandEvent .5s cubic-bezier(.2,1.25,.35,1) both}
+.island.k-event .iwell{width:48px;height:48px;background:#5C9DFF;color:#fff}
+.island.k-event .iwell svg{width:24px;height:24px}
+.island.k-event b{font-size:var(--fs-md,17px)}
+@keyframes islandEvent{0%{transform:translateX(-50%) scale(.55,.4);opacity:0;border-radius:24px}60%{opacity:1}100%{transform:translateX(-50%) scale(1);opacity:1}}
 .island{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;row-gap:0;align-items:center}
 .island .iwell{grid-column:1;grid-row:1;align-self:center;margin-top:0}
 .island .itext{grid-column:2;grid-row:1}

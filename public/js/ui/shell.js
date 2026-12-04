@@ -48,16 +48,28 @@ function openLog(){
    well, the message, and an action when there is one to take. Black in both
    themes, because the Island is black in both. One at a time; a new one
    replaces the last.
-   toast(msg, {kind:'ok'|'warn'|'bad'|'info', sub, action:{label, fn}})   */
+   toast(msg, {kind:'ok'|'warn'|'bad'|'info'|'event', sub, icon, action:{label, fn}})   */
 let TOASTT=0;
+/* Messages the patterns below would get wrong, named one by one. A new
+   toast should pass its kind; this table is for the ones written before. */
+const TOAST_KIND=[
+  ['Збережені дані не читаються','bad'],['Не прочитано','bad'],
+  ['Внеси вагу і повтори','warn'],['Відсоток жиру — число','warn'],['Додай посилання чи текст','warn'],
+  ['Камера ще не готова','warn'],['Код із шести цифр','warn'],['Ліміт помічника','warn'],
+  ['Немає жодної вправи для переносу','warn'],['Така вправа вже є','warn'],['Це твій власний лінк','warn'],
+  ['Цей браузер не вміє сповіщень','warn'],
+  ['Пропущено назв','info'],['Тренувань з імпорту без назв','info'],['Сповіщення вимкнено','info'],
+  ['Далі — тиждень розвантаження','event'],['Новий блок розпочато','event']
+];
 function toastKind(m){
+  for(const [p,k] of TOAST_KIND)if(String(m).indexOf(p)===0)return k;
   if(/Не вдалось|Помилка|недоступн|Немає зв|не читається|не завантаж|не запуст|Не знайдено/i.test(m))return'bad';
   if(/^Спочатку|^Введи|^Вкажи|^Обери|^Додай хоча|Потрібн|^Жодного/i.test(m))return'warn';
   return'ok';
 }
 function toast(msg,opt){
   opt=opt||{};
-  const kind=opt.kind||toastKind(msg), ic={ok:'check',warn:'warn',bad:'warn',info:'info'}[kind]||'info';
+  const kind=opt.kind||toastKind(msg), ic=opt.icon||{ok:'check',warn:'warn',bad:'warn',info:'info',event:/розвантаж/i.test(msg)?'sleep':/блок/i.test(msg)?'flame':'star'}[kind]||'info';
   let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
   el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role','status');
   /* Composed like an iOS banner, minus the app-name line — these are the
@@ -80,7 +92,11 @@ function toast(msg,opt){
   }
   document.body.appendChild(el);
   function hide(){el.classList.add('out');setTimeout(()=>el.remove(),260)}
-  TOASTT=setTimeout(hide,opt.action?7000:2800);
+  /* An event (a record, a finished block) is a moment, not a status: it opens
+     wider out of the Island, stays longer and gives one light tap where the
+     phone can. */
+  if(kind==='event'){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  TOASTT=setTimeout(hide,opt.action?7000:kind==='event'?4200:2800);
 }
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
