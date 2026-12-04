@@ -123,7 +123,10 @@ function swipeRows(){
       /* The red action sits just past the row's right edge and slides in
          with it, so the clipping belongs to the row's container, not to the
          row: clipped by the row itself, the action was never visible. */
-      const pa=row.parentElement; if(pa){row._pov=pa.style.overflow;pa.style.overflow='hidden'}
+      const pa=row.parentElement;
+      /* A set row slides out past the page's own margin, the way iOS rows
+         leave the screen edge, rather than being cut off inside the card. */
+      if(pa&&!row.classList.contains('setrow')){row._pov=pa.style.overflow;pa.style.overflow='hidden'}
       row.style.transition='none';
       swrAction(row,key);
       SWR=row;
