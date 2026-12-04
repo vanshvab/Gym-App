@@ -110,9 +110,7 @@ function exPic(e,size){
   const ph=e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
   if(ph)return '<span class="exthumb ph" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+
     '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
-  const fig=e&&typeof exFigBase==='function'?exFigBase(e):null;
-  const box='<span class="exthumb'+(fig?'':' eq')+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">';
-  if(fig)return box+'<img src="'+fig+'-1.svg" alt="" loading="lazy" decoding="async"></span>';
+  const box='<span class="exthumb eq" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">';
   const src='img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg';
   return box+'<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i></span>';
 }

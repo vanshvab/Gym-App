@@ -11,7 +11,7 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - A Save button appears only after something actually changed. Everywhere.
 - Settings and secondary information sit behind a tap (summary row → sheet). No permanent captions such as "set forever".
 - Every abbreviation (MEV, MAV, MRV, RIR, RPE, 1ПМ, HRV …) gets an (i) through `abbrInfo()`.
-- Exercises show photos of real people (free-exercise-db), with the drawn figure as the fallback.
+- Exercises show photos of real people (free-exercise-db). There is no drawn stand-in: a movement the photo set has nothing for shows its equipment icon in lists and no picture on its card.
 - Brand: the OH icon and the Unbounded wordmark. No "Built, not born".
 
 ## Text

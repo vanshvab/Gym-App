@@ -560,12 +560,10 @@ const EXIMG={
 };
 /* The two frames of one movement, or null where there is no verified match. */
 function exFrames(id,e){
-  /* A real person doing the movement comes first; our drawn figure covers
-     the few movements the photo set has nothing honest for. */
+  /* A real person doing the movement, or nothing. The few movements the
+     photo set has nothing honest for show no picture rather than a drawing
+     of nobody. */
   const d=EXIMG[id];
   if(d)return[EXIMG_BASE+d+'/0.jpg',EXIMG_BASE+d+'/1.jpg'];
-  const x=e||(typeof exById==='function'?exById(id):null);
-  const b=x&&typeof exFigBase==='function'?exFigBase(x):null;
-  if(b){const f=[b+'-0.svg',b+'-1.svg'];f.fig=true;return f}
   return null;
 }

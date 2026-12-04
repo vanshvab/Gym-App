@@ -7,7 +7,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','data/ex-fig.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/recovery.js'];
 
@@ -1180,17 +1180,14 @@ t('every movement with a picture is a movement that exists',()=>{
   is(orphan.length,0,'picture map points at nothing: '+orphan.slice(0,5).join(', '));
   ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
   const f=A.exFrames('s_bench_press');
-  ok(f&&!f.fig&&/Barbell_Bench_Press/.test(f[0]),'the bench press shows a real person doing it');
-  const g=A.exFrames('s_burpee');
-  ok(g&&g.fig&&/^img\/fig\//.test(g[0]),'a movement with no honest photo falls back to our own figure');
+  ok(f&&/Barbell_Bench_Press/.test(f[0]),'the bench press shows a real person doing it');
   const nph=A.CAT.filter(e=>!A.EXIMG[e.id]).length;
   ok(nph<=30,'nearly every movement has a photo: '+nph+' without');
-  const fs=require('fs'), seen={};
-  A.CAT.forEach(e=>{const b=A.exFigBase(e);ok(b,'no figure for '+e.name);seen[b]=1});
-  const lost=Object.keys(seen).filter(b=>!['0','1'].every(x=>fs.existsSync(path.join(ROOT,'../'+b+'-'+x+'.svg'))));
-  is(lost.length,0,'a figure file is missing: '+lost.slice(0,5).join(', '));
-  is(A.figPattern({name:'My Weird Squat',eq:'barbell'}),'squat','a custom exercise is drawn by its name');
-  ok(A.exFigBase({name:'Something New',eq:'band'}),'even an unknown name gets a figure');
+  /* There is no drawn stand-in any more: a movement the photo set has nothing
+     for simply has no picture, and the list falls back to the equipment
+     icon. The one thing that must not happen is a path to a file that is no
+     longer there. */
+  is(A.exFrames('s_burpee'),null,'a movement with no photo gets no picture at all');
   is(A.exFrames('u_nope'),null,'a movement that does not exist gets no picture');
 });
 t('a custom exercise: made, refused, edited',()=>{
