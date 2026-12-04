@@ -108,7 +108,7 @@ function setSheet(){
     '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
-    pillRow('Розминкові сети в підсумках',[['1','Рахувати'],['0','Не рахувати']],ST.settings.countWarm?'1':'0','setWarmS')+
+    pillRow('Розминкові сети в підсумках',[['0','Не рахувати'],['1','Рахувати']],ST.settings.countWarm?'1':'0','setWarmS')+
     '<p class="tiny dim" style="margin:-2px 0 8px">'+esc(tr('Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'))+'</p>'+
     (typeof asksWellbeing==='function'?pillRow('Питання «Як день» після тренування',[['1','Питати'],['0','Не питати']],asksWellbeing()?'1':'0','setWellS'):'')+
     '</div>';
