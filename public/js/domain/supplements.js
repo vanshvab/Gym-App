@@ -58,7 +58,28 @@ const SUPPS=[
    tip:'Зранку з їжею.'},
   {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
    why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
-   tip:'Зі сніданком.'}
+   tip:'Зі сніданком.'},
+  /* Added at the owner's request for what is actually on the shelf at home.
+     Each says what the evidence does and does not show, and two of them say
+     plainly that they help only a measured deficiency. */
+  {id:'iron',      g:'health',n:'Залізо',             dose:'100 мг',     at:'wake', days:'all', effect:'chronic', on:'energy',
+   why:'Лише коли в аналізі крові низький феритин або є анемія — тоді повертає сили й витривалість. Без нестачі не дає нічого, а зайве залізо шкодить.',
+   tip:'Натщесерце або з вітаміном C, за 30–60 хвилин до сніданку. Кава, чай, молочне й кальцій — щонайменше через 2 години. Через день засвоюється не гірше, ніж щодня. Темний стілець — нормально.'},
+  {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг',     at:'meal', days:'all', effect:'chronic', on:'energy',
+   why:'Потрібна, коли довго приймаєш цинк (ZMA, 25+ мг на день): цинк витісняє мідь, і без неї буває анемія. Сама по собі сили чи маси не додає.',
+   tip:'З їжею, окремо від заліза й цинку. Разом з їжею не більше 10 мг на день.'},
+  {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'1 капсула',  at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Прибирає нестачу, найчастіше B12 у тих, хто не їсть мʼясо й молочне. Якщо нестачі немає, енергії не додає.',
+   tip:'Зі сніданком — увечері може заважати заснути. Яскраво-жовта сеча — це B2, нормально.'},
+  {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', dose:'2 капсули', at:'meal', days:'all', effect:'chronic', on:'energy',
+   why:'Антиоксиданти для імунітету при вузькому раціоні. Великі дози C й E саме навколо тренувань у дослідженнях притупляли пристосування мʼязів до навантаження.',
+   tip:'З їжею, де є жир — A та E розчиняються в жирі. Не одразу до чи після тренування.'},
+  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'500 мг',     at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Слабкі докази менше втоми й трохи кращої концентрації, переважно в людей старшого віку. Спалювати жир чи додавати сили не доведено.',
+   tip:'Зранку, з їжею або без. Увечері може бадьорити.'},
+  {id:'tudca',     g:'health',n:'TUDCA',              dose:'250 мг',     at:'meal', days:'all', effect:'chronic', on:'recovery',
+   why:'Жовчна кислота; захист печінки досліджували переважно при хворобах печінки й жовчі. Для здорової людини доведеної користі немає. Не замінює аналізів печінки, особливо на препаратах.',
+   tip:'З їжею. Аналіз печінкових проб скаже більше, ніж будь-яка добавка.'}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
 const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відновлення',energy:'енергію'};
@@ -102,6 +123,7 @@ function suppIdeal(id){
   if(d.at==='own'){const x=suppState().stack.find(y=>y.id===id);return x?x.time:'09:00'}
   if(d.at==='pre')return hmStr(tr-(d.pre||45));
   if(d.at==='bed')return hmStr(bed-(d.bed||60));
+  if(d.at==='wake')return hmStr(wake+15);       // before breakfast, on an empty stomach
   if(d.at==='breakfast')return hmStr(wake+45);
   if(d.at==='meal')return hmStr(wake+5*60);     // lunch
   return hmStr(wake+45);                         // any: with breakfast, as a habit
