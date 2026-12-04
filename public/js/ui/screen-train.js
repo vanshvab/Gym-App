@@ -662,7 +662,34 @@ function showMuscles(){
    The timer is an end time kept in the draft, so it is saved with the sets
    and reads the same after a reload. On the logger it is the pill with its
    controls; on any other screen the workout bar carries the countdown. */
-function startRest(sec,ei){if(!ST.draft)return;ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest()}
+function startRest(sec,ei){if(!ST.draft)return;ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
+/* The push for the end of the rest. The page is frozen as soon as the phone
+   locks, so the server sends it (worker/push.js RestTimer). This compares the
+   rest the draft holds with the one last handed to the server and sends only
+   the difference: a new or moved end, or a cancel — skip, discard, finish all
+   end up as "no rest" here, whichever path got there. A rest that simply ran
+   out needs no cancel: its push has already gone. */
+let RESTSENT=0;
+function restNext(ei){
+  const d=ST.draft; if(!d)return{ex:'',next:''};
+  const line=(en,s,i)=>{
+    const n=en.sets.filter(x=>!x.warm).indexOf(s)+1, w=s.w!==''?s.w:(en.tgt&&en.tgt.w), r=en.tgt&&en.tgt.reps;
+    return tr('Сет')+' '+(n||i+1)+(w!=null&&w!==''?' · '+w+' '+tr('кг')+(r?' × '+r:''):'');
+  };
+  for(let k=Math.max(0,ei);k<d.entries.length;k++){
+    const en=d.entries[k], i=en.sets.findIndex(x=>!x.done&&!x.warm);
+    if(i>=0)return{ex:tr(exTitle(en.exId)),next:line(en,en.sets[i],i)};
+  }
+  return{ex:'',next:tr('Усі сети виконано')};
+}
+function restSync(){
+  if(!signedIn()||!pushLive())return;
+  const r=ST.draft&&ST.draft.rest, end=r&&r.end>Date.now()?r.end:0;
+  if(end===RESTSENT)return;
+  const was=RESTSENT; RESTSENT=end;
+  if(end){const n=restNext(r.ex);api('push/rest',{method:'POST',body:{end,ex:n.ex,next:n.next}}).catch(function(){RESTSENT=was})}
+  else if(was>Date.now())api('push/rest',{method:'DELETE'}).catch(function(){});
+}
 function drawRest(){
   const d=ST.draft, left=d?restLeft(d.rest,Date.now()):0;
   const el=$('#rest');
@@ -685,14 +712,14 @@ function drawRest(){
   if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';
   return left;
 }
-function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar()}
-function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const el=$('#rest');if(el)el.remove();renderWorkoutBar()}
+function bumpRest(n){if(!ST.draft)return;ST.draft.rest=restBump(ST.draft.rest,n,Date.now());save();drawRest();renderWorkoutBar();restSync()}
+function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const el=$('#rest');if(el)el.remove();renderWorkoutBar();restSync()}
 /* One tick for everything that shows time. Each reading is taken from the
    stored timestamps, so a tick that never came — the phone was locked, the
    tab asleep — costs nothing: the next one is right again. */
 function tickWorkout(){
-  if(!ST.draft){const el=$('#rest');if(el)el.remove();return}
-  drawRest();updateHeader();tickWorkoutBar();
+  if(!ST.draft){const el=$('#rest');if(el)el.remove();restSync();return}
+  drawRest();updateHeader();tickWorkoutBar();restSync();
 }
 setInterval(tickWorkout,1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tickWorkout()});

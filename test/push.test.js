@@ -52,6 +52,21 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(!T.remindNow(R(),{date:'2026-12-09',hour:9},now),'the round ends two days after the due day');
   ok(!T.remindNow(R(),{date:'2026-12-06',hour:22},now),'quiet after 22:00');
   ok(!T.remindNow(R({on_:0}),{date:'2026-12-06',hour:9},now),'off means off');
+
+  /* language: the app's text in the reader's language, the person's own text untouched */
+  const m={title:'Ivan',body:{uk:'Тепер ви друзі',en:'You are now friends'},tag:'fr-ivan'};
+  ok(T.localize(m,'en').body==='You are now friends','English reader gets English');
+  ok(T.localize(m,'uk').body==='Тепер ви друзі','Ukrainian reader gets Ukrainian');
+  ok(T.localize(m,'en').title==='Ivan'&&T.localize(m,'en').tag==='fr-ivan','plain strings pass through');
+  ok(T.localize({body:{uk:'Лише так'}},'en').body==='Лише так','a missing English falls back to Ukrainian, not to nothing');
+
+  /* rest timer: only a real, near end is accepted */
+  const t0=1e12;
+  ok(!!T.restPlan({end:t0+90e3,ex:'Жим',next:'Сет 2'},t0),'a 90-second rest is set');
+  ok(T.restPlan({end:t0-1},t0)===null,'an end already past is refused');
+  ok(T.restPlan({end:t0+16*60e3},t0)===null,'more than 15 minutes is refused');
+  ok(T.restPlan({end:'x'},t0)===null,'nonsense is refused');
+  ok(T.restPlan({end:t0+60e3,ex:'x'.repeat(200)},t0).ex.length===60,'names are cut to fit a banner');
   ok(T.localNow('Europe/Oslo').date.length===10,'local date in the person\'s own time zone');
   /* supplements: at the time, once more an hour later, never twice, never when ticked */
   const it=[{date:'2026-12-04',time:'08:15',id:'vitd',name:'D3',taken:false},{date:'2026-12-04',time:'08:15',id:'multi',name:'Multi',taken:true},{date:'2026-12-05',time:'08:15',id:'vitd',name:'D3',taken:false}];

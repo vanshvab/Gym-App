@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v91';
+const CACHE = 'overhuman-v92';
 const SHELL = [
   './',
   './index.html',
@@ -202,11 +202,16 @@ self.addEventListener('push', e => {
   e.waitUntil((async () => {
     const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     cl.forEach(c => c.postMessage({ pulse: true }));
+    /* The end of a rest, with the app on screen: the timer in the Island has
+       already said it. The push still has to be shown (Safari), so it comes
+       silent and is taken away at once instead of doubling the signal. */
+    const seen = d.kind === 'rest' && cl.some(c => c.visibilityState === 'visible');
     await self.registration.showNotification(d.title || 'OVERHUMAN', {
-      body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag,
+      body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag && !seen, silent: seen,
       icon: '/icon-180.png?v=3', badge: '/icon-180.png?v=3',
       data: { url: d.url || '/' },
     });
+    if (seen) (await self.registration.getNotifications({ tag: d.tag })).forEach(n => n.close());
   })());
 });
 

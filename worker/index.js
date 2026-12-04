@@ -5,7 +5,8 @@
    app — an action no scanner takes. */
 
 import { researchPut, researchDrop, researchGet } from './research.js';
-import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps } from './push.js';
+import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest } from './push.js';
+export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
@@ -972,8 +973,18 @@ async function api(req, env, url, ctx) {
   if (p === 'push/key' && method === 'GET') return json({ key: await vapidPublic(env) });
   if (p === 'push/sub' && method === 'POST') {
     if (!(await saveSub(env, me.id, body.sub))) return bad('Неповна підписка');
+    if (body.lang) await saveLang(env, me.id, body.lang);
     return json({ ok: true });
   }
+  if (p === 'push/lang' && method === 'POST') {
+    if (!(await saveLang(env, me.id, body.lang))) return bad('Невідома мова');
+    return json({ ok: true });
+  }
+  if (p === 'push/rest' && method === 'POST') {
+    if (!(await setRest(env, me.id, body, url.origin))) return bad('Невірний час відпочинку');
+    return json({ ok: true });
+  }
+  if (p === 'push/rest' && method === 'DELETE') { await clearRest(env, me.id); return json({ ok: true }); }
   if (p === 'supps' && method === 'POST') { await saveSupps(env, me.id, body); return json({ ok: true }); }
   if (p === 'reminders' && method === 'POST') {
     if (!(await saveReminder(env, me.id, body))) return bad('Неповне нагадування');
@@ -1219,7 +1230,7 @@ async function api(req, env, url, ctx) {
           env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
           env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
         ]);
-        later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: 'Тепер ви друзі', tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+        later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
         return json({ status: 'accepted' });
       }
       return json({ status: existing.status });
@@ -1230,7 +1241,7 @@ async function api(req, env, url, ctx) {
       env.DB.prepare(`INSERT INTO friends (user_id,friend_id,status,requested_by,created_at)
                       VALUES (?1,?2,'pending',?3,?4)`).bind(other.id, me.id, me.id, now()),
     ]);
-    later(notify(env, other.id, { kind: 'request', title: me.name || me.handle, body: 'Хоче додати тебе в друзі · @' + me.handle, tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+    later(notify(env, other.id, { kind: 'request', title: me.name || me.handle, body: L('Хоче додати тебе в друзі · @' + me.handle, 'Wants to add you as a friend · @' + me.handle), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
     return json({ status: 'pending' });
   }
 
@@ -1243,7 +1254,7 @@ async function api(req, env, url, ctx) {
         env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(me.id, other.id),
         env.DB.prepare(`UPDATE friends SET status='accepted' WHERE user_id=?1 AND friend_id=?2`).bind(other.id, me.id),
       ]);
-      later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: 'Запит у друзі прийнято', tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
+      later(notify(env, other.id, { kind: 'friend', title: me.name || me.handle, body: L('Запит у друзі прийнято', 'Friend request accepted'), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
       return json({ status: 'accepted' });
     }
     await env.DB.batch([
@@ -1356,7 +1367,7 @@ async function api(req, env, url, ctx) {
     if (stmts.length === 1) return bad('Ніхто з названих не є твоїм другом');
     await env.DB.batch(stmts);
     const when = new Date(at).toISOString();
-    for (const gid of guests) later(notify(env, gid, { kind: 'invite', title: me.name || me.handle, body: 'Кличе на тренування', at: when, tag: 'inv-' + id, url: '/?open=invites' }, url.origin));
+    for (const gid of guests) later(notify(env, gid, { kind: 'invite', title: me.name || me.handle, body: L('Кличе на тренування', 'Invites you to train'), at: when, tag: 'inv-' + id, url: '/?open=invites' }, url.origin));
     return json({ id });
   }
 

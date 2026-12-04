@@ -103,8 +103,9 @@ function openFromUrl(){
 }
 function openTarget(v){
   if(!v)return;
-  if(!signedIn()&&!/^(body|measure|supps)$/.test(v))return;
+  if(!signedIn()&&!/^(body|measure|supps|log)$/.test(v))return;
   closeSheet&&$('#scrim .sheetc')&&closeSheet();
+  if(v==='log'){if(ST.draft){CHAT=null;openLog()}return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
@@ -112,7 +113,7 @@ function openTarget(v){
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -134,7 +135,7 @@ async function pushSubscribe(){
     const k=await api('push/key');
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
   }
-  await api('push/sub',{method:'POST',body:{sub:sub.toJSON()}});
+  await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}});
 }
 /* Asked from a tap, never on its own: a permission prompt nobody asked for is
    the one people deny, and a denial cannot be asked again. */
@@ -160,6 +161,9 @@ async function pushOff(silent){
   if(!silent){toast('Сповіщення вимкнено');pushRedraw()}
 }
 function pushRedraw(){if($('#notifsh')&&typeof notifSheet==='function'){notifSheet();return}if($('#scrim .sheetc')&&typeof setSheet==='function'&&$('#scrim .setsec'))setSheet();else render()}
+/* Pushes are written on the server in the reader's language; it is told
+   whenever the app's language changes. */
+function pushLangSync(){if(signedIn()&&pushLive())api('push/lang',{method:'POST',body:{lang:LANGUAGE()}}).catch(function(){})}
 function pushSet(v){v==='1'?pushOn():pushOff()}
 function pushDismiss(){ST.settings.pushAsked=true;save();render()}
 function pushHomeSheet(){

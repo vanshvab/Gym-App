@@ -64,6 +64,17 @@ AI_IMG_CACHE_D = "30"
 [ai]
 binding = "AI"
 
+# The rest timer's push (worker/push.js RestTimer). One Durable Object per
+# person holds the end of the current rest and an alarm for that second.
+# SQLite-backed, which is what the Workers Free plan offers.
+[[durable_objects.bindings]]
+name = "REST"
+class_name = "RestTimer"
+
+[[migrations]]
+tag = "v1-rest-timer"
+new_sqlite_classes = ["RestTimer"]
+
 # Every 15 minutes: supplement times and measurement reminders (worker/push.js runReminders). The worker
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
@@ -109,6 +120,12 @@ AI_IMG_CACHE_D = "30"
 
 [env.legacy.ai]
 binding = "AI"
+
+# Bindings are not inherited either: without this the live site has no
+# rest-timer push. Migrations are top-level and shared by both.
+[[env.legacy.durable_objects.bindings]]
+name = "REST"
+class_name = "RestTimer"
 
 [env.legacy.triggers]
 crons = ["*/15 * * * *"]

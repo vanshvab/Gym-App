@@ -36,6 +36,10 @@ export async function pushTables(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_push_user ON push_subs(user_id)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_vapid (
       id INTEGER PRIMARY KEY, jwk TEXT NOT NULL, pub TEXT NOT NULL)`),
+    /* The language a person reads the app in. A push is written on the
+       server, long after the page that knew the language has closed. */
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_prefs (
+      user_id TEXT PRIMARY KEY, lang TEXT NOT NULL)`),
   ]);
   READY = true;
 }
@@ -95,6 +99,30 @@ async function encrypt(sub, payload) {
   return cat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
 }
 
+/* Text written by the app, in both languages: L('Час замірів', 'Time to measure').
+   Whatever a person typed (a chat message, a name) stays a plain string. */
+export const L = (uk, en) => ({ uk, en });
+const LANGS = ['uk', 'en'];
+export async function userLang(env, userId) {
+  await pushTables(env);
+  const r = await env.DB.prepare('SELECT lang FROM push_prefs WHERE user_id = ?1').bind(userId).first();
+  return r && LANGS.includes(r.lang) ? r.lang : 'uk';
+}
+export async function saveLang(env, userId, lang) {
+  if (!LANGS.includes(lang)) return false;
+  await pushTables(env);
+  await env.DB.prepare('INSERT INTO push_prefs (user_id, lang) VALUES (?1, ?2) ON CONFLICT(user_id) DO UPDATE SET lang = ?2')
+    .bind(userId, lang).run();
+  return true;
+}
+/* Pure, for the tests: every {uk,en} field becomes the reader's string. */
+function localize(msg, lang) {
+  const out = {};
+  for (const [k, v] of Object.entries(msg || {}))
+    out[k] = v && typeof v === 'object' && 'uk' in v ? (v[lang] || v.uk) : v;
+  return out;
+}
+
 /* Sends to every device the person has subscribed. Never throws: a push that
    fails must not fail the message or request that caused it. */
 export async function notify(env, userId, msg, origin) {
@@ -102,7 +130,7 @@ export async function notify(env, userId, msg, origin) {
     await pushTables(env);
     const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?1').bind(userId).all();
     if (!results || !results.length) return;
-    const payload = JSON.stringify(msg).slice(0, 3000);
+    const payload = JSON.stringify(localize(msg, await userLang(env, userId))).slice(0, 3000);
     await Promise.all(results.map(async s => {
       try {
         const r = await fetch(s.endpoint, {
@@ -191,8 +219,8 @@ export async function runReminders(env, origin) {
     let L; try { L = localNow(r.tz); } catch (e) { continue; }
     if (!remindNow(r, L, now)) continue;
     await notify(env, r.user_id, {
-      kind: 'measure', title: r.sends ? 'Заміри ще чекають' : 'Час замірів',
-      body: 'Сантиметр і три фото — дві хвилини.', tag: 'measure', url: '/?open=measure',
+      kind: 'measure', title: r.sends ? L('Заміри ще чекають', 'Measurements are still waiting') : L('Час замірів', 'Time to measure'),
+      body: L('Сантиметр і три фото — дві хвилини.', 'A tape and three photos — two minutes.'), tag: 'measure', url: '/?open=measure',
     }, origin);
     await env.DB.prepare('UPDATE reminders SET sends=sends+1, last_sent=?1 WHERE user_id=?2 AND kind=?3').bind(now, r.user_id, r.kind).run();
   }
@@ -249,7 +277,7 @@ export async function runSupps(env, origin) {
     const names = [...new Set(due.map(d => d.x.name))];
     const again = due.every(d => d.again);
     await notify(env, r.user_id, {
-      kind: 'supp', title: again ? 'Ще не відмічено' : 'Час прийняти',
+      kind: 'supp', title: again ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
       body: names.join(', '), tag: 'supp-' + L.date + '-' + due[0].x.time, url: '/?open=supps',
     }, origin);
     due.forEach(d => { sent[d.key] = 1; });
@@ -259,4 +287,58 @@ export async function runSupps(env, origin) {
   }
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow };
+/* ---------- rest timer ----------
+   iOS freezes a web app the moment it leaves the screen, so the countdown on
+   the page cannot be the one that says "go". The page hands the end time to
+   a Durable Object — one per person — which sets an alarm for that exact
+   second and sends the push. A new rest replaces the alarm; skipping it, or
+   closing the workout, deletes it. Nothing is stored beyond the one pending
+   rest, and only ever for its own few minutes. */
+const REST_MAX = 15 * 60e3;
+/* Pure, for the tests: what the page asked for, or null for nonsense. */
+function restPlan(b, now) {
+  const end = Math.round(+b.end || 0);
+  if (!(end > now) || end - now > REST_MAX) return null;
+  return {
+    end, ex: String(b.ex || '').slice(0, 60), next: String(b.next || '').slice(0, 60),
+  };
+}
+export class RestTimer {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(req) {
+    const b = await req.json().catch(() => ({}));
+    if (b.op === 'clear') {
+      await this.state.storage.deleteAll(); await this.state.storage.deleteAlarm();
+      return new Response('ok');
+    }
+    const plan = restPlan(b, Date.now());
+    if (!plan || !b.user) return new Response('bad', { status: 400 });
+    await this.state.storage.put('rest', { ...plan, user: b.user, origin: b.origin || '' });
+    await this.state.storage.setAlarm(plan.end);
+    return new Response('ok');
+  }
+  async alarm() {
+    const r = await this.state.storage.get('rest');
+    await this.state.storage.deleteAll();
+    if (!r) return;
+    await notify(this.env, r.user, {
+      kind: 'rest', title: L('Відпочинок завершено', 'Rest is over'),
+      body: r.next ? (r.ex ? r.ex + ' · ' + r.next : r.next) : (r.ex || L('Час до наступного сету', 'Time for the next set')),
+      tag: 'rest', url: '/?open=log',
+    }, r.origin);
+  }
+}
+const restStub = (env, userId) => env.REST.get(env.REST.idFromName(userId));
+export async function setRest(env, userId, b, origin) {
+  if (!env.REST) return false;
+  if (!restPlan(b, Date.now())) return false;
+  const r = await restStub(env, userId).fetch('https://rest/', { method: 'POST',
+    body: JSON.stringify({ end: b.end, ex: b.ex, next: b.next, user: userId, origin }) });
+  return r.ok;
+}
+export async function clearRest(env, userId) {
+  if (!env.REST) return;
+  await restStub(env, userId).fetch('https://rest/', { method: 'POST', body: JSON.stringify({ op: 'clear' }) });
+}
+
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan };
