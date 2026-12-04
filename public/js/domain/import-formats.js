@@ -81,7 +81,8 @@ const IMPORT_FORMATS=[
   {id:'hevy-workouts', app:'Hevy', kind:'workouts', level:'verified',
    need:['start_time','exercise_title'],
    cols:{date:'start_time',end:'end_time',title:'title',ex:'exercise_title',ss:'superset_id',
-         note:'exercise_notes',type:'set_type',w:'weight_kg',reps:'reps',rpe:'rpe'},
+         note:'exercise_notes',type:'set_type',w:'weight_kg',reps:'reps',rpe:'rpe',
+         km:'distance_km',sec:'duration_seconds'},
    order:'text', wUnit:'kg'},
 
   {id:'hevy-measures', app:'Hevy', kind:'body', level:'verified',

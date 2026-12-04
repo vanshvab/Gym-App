@@ -300,7 +300,7 @@ function newExSheet(o){
   let name=e?e.name:'';
   if(!e&&o.q){const el=$('#pq')||$('#exq');if(el)name=cleanName(el.value)}
   NX={id:e?e.id:null,name:name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
-      eq:e?e.eq:'barbell',t:e?e.t:'isolation',cb:o.cb||null};
+      eq:e?e.eq:'barbell',t:e?e.t:'isolation',track:e?exTrack(e):'wr',cb:o.cb||null};
   sheet(nxHTML());
   nxPaint();
 }
@@ -309,7 +309,11 @@ function nxHTML(){
   const keys=Object.keys(MUS);
   return'<div id="nxbox"><h3>'+(NX.id?'Змінити вправу':'Своя вправа')+'</h3>'+
     '<label class="field"><span>Назва</span><input type="text" id="nx_name" maxlength="'+EX_NAME_MAX+'" autocomplete="off"></label>'+
-    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Цільові мʼязи (до двох)</span>'+
+    /* What a set records decides the whole logger row and the plan slot, so
+       it is asked first. */
+    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Що записуєш</span>'+
+      '<div class="seg nxtrack" role="group">'+NX_TRACKS.map(t=>'<button data-tr="'+t[0]+'" onclick="nxTrack(this)">'+t[1]+'</button>').join('')+'</div></div>'+
+    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px" id="nx_prilab">Цільові мʼязи (до двох)</span>'+
       '<div class="row wrap tiny">'+keys.map(k=>chip('pri',k)).join('')+'</div></div>'+
     '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Допоміжні мʼязи (до чотирьох, не обовʼязково)</span>'+
       '<div class="row wrap tiny">'+keys.map(k=>chip('sec',k)).join('')+'</div></div>'+
@@ -332,7 +336,11 @@ function nxPaint(){
   });
   Array.prototype.forEach.call(document.querySelectorAll('#nxbox [data-t]'),b=>b.classList.toggle('acc',b.dataset.t===NX.t));
   const w=$('#nx_neck'); if(w)w.hidden=NX.pri.indexOf('neck')<0;
+  Array.prototype.forEach.call(document.querySelectorAll('#nxbox [data-tr]'),b=>b.setAttribute('aria-pressed',b.dataset.tr===NX.track?'true':'false'));
+  const pl=$('#nx_prilab'); if(pl)pl.textContent=tr(NX.track==='dist'?'Цільові мʼязи (не обовʼязково)':'Цільові мʼязи (до двох)');
 }
+const NX_TRACKS=[['wr','Вага × повт.'],['reps','Повт.'],['time','Час'],['dist','Км і час']];
+function nxTrack(el){nxSync();NX.track=el.dataset.tr;nxPaint()}
 function nxSync(){
   const n=$('#nx_name'),q=$('#nx_eq');
   if(n)NX.name=n.value; if(q)NX.eq=q.value;

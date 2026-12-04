@@ -542,7 +542,8 @@ function workoutsRun(text,batch,a){
   const col=k=>c[k]?tbl.head.indexOf(c[k]):-1;
   const iTitle=col('title'), iStart=col('date'), iEnd=col('end'),
         iEx=col('ex'), iSS=col('ss'), iNote=col('note'),
-        iType=col('type'), iW=col('w'), iR=col('reps'), iRpe=col('rpe');
+        iType=col('type'), iW=col('w'), iR=col('reps'), iRpe=col('rpe'),
+        iKm=col('km'), iSec=col('sec');
   if(iStart<0||iEx<0)throw new Error('це не схоже на експорт '+app);
   const lb=map.wUnit==='lb';
 
@@ -577,7 +578,10 @@ function workoutsRun(text,batch,a){
       const type=String(iType>=0?r[iType]:'').toLowerCase();
       let w=(iW>=0?parseNum(r[iW]):0)||0; const reps=Math.round((iR>=0?parseNum(r[iR]):0)||0);
       if(lb)w=Math.round(w*LB*100)/100;
-      if(!reps&&!w)return;
+      /* Cardio and holds come as distance and seconds with no reps. They used
+         to be dropped here, so a treadmill session arrived empty. */
+      const km=iKm>=0?Math.round((parseNum(r[iKm])||0)*100)/100:0, sec=iSec>=0?Math.round(parseNum(r[iSec])||0):0;
+      if(!reps&&!w&&!km&&!sec)return;
       const rpe=iRpe>=0?parseFloat(r[iRpe]):NaN;
       /* A hand-typed row gets questioned; this one used to be swallowed
          whole. The same coarse limits are asked here, and what fails them
@@ -585,11 +589,13 @@ function workoutsRun(text,batch,a){
          own history and the app does not get to decide a row of it never
          happened. The mark is the one the logger already uses for a flag
          nobody has answered, so these sets arrive visibly unresolved. */
-      const sx=exById(en.exId), bad=oddValue(w,reps,sx?sx.eq:'other');
+      const sx=exById(en.exId), bad=(km||sec)&&!reps?null:oddValue(w,reps,sx?sx.eq:'other');
+      if(sx&&sx.custom&&!sx.track&&!reps&&(km||sec))sx.track=km?'dist':'time';
       const st={w,reps,
         rir:isNaN(rpe)?'':clamp(Math.round(10-rpe),0,5),
         done:true, warm:type.indexOf('warm')>=0,
         fail:type.indexOf('fail')>=0||(!isNaN(rpe)&&rpe>=10)};
+      if(km)st.km=km; if(sec)st.sec=sec;
       if(bad){st.odd=bad;mine.push({ex:sx?sx.name:name,w:w,reps:reps,why:bad,set:st})}
       en.sets.push(st);
     });

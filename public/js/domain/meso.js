@@ -163,14 +163,14 @@ function setPlannedFrom(m,d,s,w,n){
 function plannedDirect(m,w){
   const out={};
   m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
-    const ex=exById(sl.exId);if(!ex)return;
+    const ex=exById(sl.exId);if(!ex||exTrack(ex)==='dist')return;
     const n=plannedSets(m,di,si,w);
     ex.pri.forEach(k=>out[k]=(out[k]||0)+n);
   }));
   return out;
 }
 const dayTotal=(m,d,w)=>m.days[d].slots.reduce((a,_,si)=>a+plannedSets(m,d,si,w),0);
-const muscleSlots=(m,d,k)=>m.days[d].slots.map((sl,si)=>({sl,si,ex:exById(sl.exId)})).filter(o=>o.ex&&o.ex.pri.indexOf(k)>=0);
+const muscleSlots=(m,d,k)=>m.days[d].slots.map((sl,si)=>({sl,si,ex:exById(sl.exId)})).filter(o=>o.ex&&exTrack(o.ex)!=='dist'&&o.ex.pri.indexOf(k)>=0);
 
 /* ---------- which week it is ----------
    Progress, not the calendar. A week is over when every day in it has been

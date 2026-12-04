@@ -40,11 +40,12 @@ function planRemap(m,map){
    none. */
 function planNewSlot(m,exId,o){
   o=o||{};
-  const rr=repRange(exById(exId)), n=clamp(Math.round(o.sets)||3,1,SLOT_MAX);
+  const rr=repRange(exById(exId)), ts=trackSlot(exTrack(exById(exId)));
+  const n=clamp(Math.round(o.sets)||(ts?ts.sets:3),1,SLOT_MAX);
   const w=Math.min(mesoWeek(m),m.weeks);
   return{exId,repLow:o.repLow||rr[0],repHigh:o.repHigh||rr[1],note:o.note||'',
     rest:o.rest||ST.settings.rest,ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),
-    dl:Math.max(1,Math.round(n/2))};
+    dl:Math.max(1,Math.round(n/2)),...(ts?{sec:o.sec||ts.sec}:{})};
 }
 
 function planRename(m,name){name=String(name||'').trim();if(!name)return false;m.name=name.slice(0,60);return save()}
@@ -120,6 +121,11 @@ function planSetReps(m,di,si,lo,hi){
   lo=clamp(Math.round(lo)||1,1,50);hi=clamp(Math.round(hi)||lo,1,50);
   if(hi<lo){const t=hi;hi=lo;lo=t}
   sl.repLow=lo;sl.repHigh=hi;return save();
+}
+/* How long one set of a hold or a cardio slot lasts, in seconds. */
+function planSetDur(m,di,si,sec){
+  const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return false;
+  sl.sec=clamp(Math.round(sec)||0,5,6*3600);return save();
 }
 function planSetRest(m,di,si,sec){
   const sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return false;

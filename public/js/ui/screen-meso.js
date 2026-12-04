@@ -137,7 +137,9 @@ function viewMesoNew(){
       '<input type="text" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
-      const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId));
+      const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId)), tk=exTrack(exById(s.exId)), ts=trackSlot(tk);
+      if(ts&&!s.sec)s.sec=ts.sec;
+      const sec=s.sec||0;
       /* The name was a span. Nothing in the builder could open a movement to
          read what it trains or how it is done, and nothing could swap one out
          — the only way past a choice you did not like was to delete the row
@@ -152,10 +154,14 @@ function viewMesoNew(){
         '<div class="nums">'+
         '<input class="numbox" type="number" inputmode="numeric" min="1" max="8" value="'+s.sets+'" oninput="'+at+'.sets=clamp(+this.value||1,1,8)" onchange="this.value='+at+'.sets;mbDerived()">'+
         '<span class="tiny dim">×</span>'+
+        /* A hold is planned in seconds, cardio in minutes — not in reps. */
+        (tk==='dist'||tk==='time'?
+          '<input class="numbox" type="number" inputmode="numeric" min="1" max="'+(tk==='dist'?300:600)+'" value="'+(tk==='dist'?Math.round(sec/60):sec)+'" oninput="'+at+'.sec=clamp(+this.value||1,1,'+(tk==='dist'?300:600)+')*'+(tk==='dist'?60:1)+'">'+
+          '<span class="tiny dim grow">'+(tk==='dist'?'хв':'с')+'</span>':
         '<input class="numbox" type="number" inputmode="numeric" min="1" max="30" value="'+(s.repLow||rr[0])+'" oninput="'+at+'.repLow=clamp(+this.value||1,1,30)">'+
         '<span class="tiny dim">–</span>'+
         '<input class="numbox" type="number" inputmode="numeric" min="1" max="50" value="'+(s.repHigh||rr[1])+'" oninput="'+at+'.repHigh=clamp(+this.value||1,1,50)">'+
-        '<span class="tiny dim grow">повт.</span>'+
+        '<span class="tiny dim grow">повт.</span>')+
         delBtn('Прибрати вправу з дня?','Її можна буде додати знову.',()=>{MB.days[di].slots.splice(si,1);render()})+'</div></div>';
     });
     h+='<button class="btn sm block" style="margin-top:9px" onclick="pickExercise(function(id){mbAdd('+di+',id)})">+ Вправа</button></div>';
@@ -259,8 +265,8 @@ function mbSwap(di,si){
 }
 
 function mbAdd(di,id){
-  const rr=repRange(exById(id));
-  MB.days[di].slots.push({exId:id,sets:3,repLow:rr[0],repHigh:rr[1]});closeSheet();render();
+  const rr=repRange(exById(id)), ts=trackSlot(exTrack(exById(id)));
+  MB.days[di].slots.push(Object.assign({exId:id,sets:3,repLow:rr[0],repHigh:rr[1]},ts||{}));closeSheet();render();
 }
 /* Why the block is as long as it is: the ramp, muscle by muscle. */
 function forecastCard(fc,weeks,rp){
@@ -365,7 +371,7 @@ function viewMesoEdit(p){
     d.slots.forEach((s,si)=>{
       h+='<div class="peslot" data-sortrow>'+exPic(exById(s.exId),34)+'<button class="grow peslotname" onclick="peSlot('+di+','+si+')">'+
         '<span class="sm">'+esc(exTitle(s.exId))+'</span>'+
-        '<span class="tiny dim num">'+s.repLow+'–'+s.repHigh+' повт. · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span></button>'+
+        '<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span></button>'+
         '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
         '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
         '<button class="iconbtn sm" aria-label="+" onclick="peSets('+di+','+si+',1)">+</button></div>';
@@ -451,16 +457,34 @@ function peAddEx(di){
    here: the rows of the day are held and dragged (ui/drag-sort.js). */
 const PE_REPS=Array.from({length:50},(_,i)=>i+1);
 const PE_REST=Array.from({length:41},(_,i)=>i*15);
+const PE_MIN=Array.from({length:36},(_,i)=>(i+1)*5*60);     // 5 min … 3 h
+const PE_HOLD=Array.from({length:60},(_,i)=>(i+1)*5);       // 5 s … 5 min
+/* A length of time the way it is said: 45 с, 30 хв, 1 год 15 хв. */
+function fmtLen(sec){
+  sec=Math.round(+sec||0); if(sec<60)return sec+' '+tr('с');
+  if(sec%60)return fmtDur(sec);
+  const m=sec/60; if(m<60)return m+' '+tr('хв');
+  return Math.floor(m/60)+' '+tr('год')+(m%60?' '+(m%60)+' '+tr('хв'):'');
+}
+/* What one set of a slot is, in the words of its kind. */
+function slotSec(sl){const ts=trackSlot(exTrack(exById(sl.exId)));return sl.sec||(ts?ts.sec:0)}
+function slotAmount(sl){
+  const tk=exTrack(exById(sl.exId));
+  if(tk==='dist'||tk==='time')return fmtLen(slotSec(sl));
+  return sl.repLow+'–'+sl.repHigh+' '+tr('повт.');
+}
 function peSlot(di,si){
   const m=peM(), sl=m&&m.days[di]&&m.days[di].slots[si]; if(!sl)return;
   window.__pe={di,si,open:null};
-  const ex=exById(sl.exId), rest=sl.rest||ST.settings.rest;
+  const ex=exById(sl.exId), rest=sl.rest||ST.settings.rest, tk=exTrack(ex);
   sheet('<div class="pesh">'+
       '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64)+'</button>'+
       '<div class="grow" style="min-width:0"><h3>'+esc(exTitle(sl.exId))+'</h3>'+
       '<button class="peshhow" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})"><span>Як виконувати</span>'+icon('fwd',12)+'</button></div></div>'+
     '<div class="pegroup">'+
-      '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>'+
+      (tk==='dist'||tk==='time'?
+        '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='dist'?'Тривалість':'Час утримання')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>':
+      '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>')+
       '<div class="pewheel" id="pe_w_reps" hidden></div>'+
       '<button class="perow" id="pe_r_rest" onclick="peOpen(\'rest\')"><span class="grow">Відпочинок</span><b class="num" id="pe_tv">'+fmtDur(rest)+'</b>'+icon('fwd',14)+'</button>'+
       '<div class="pewheel" id="pe_w_rest" hidden></div>'+
@@ -479,7 +503,12 @@ function peOpen(k){
   p.open=p.open===k?null:k;
   if(!p.open)return;
   const w=$('#pe_w_'+k);
-  if(k==='reps'){
+  const tk=exTrack(exById(sl.exId));
+  if(k==='reps'&&(tk==='dist'||tk==='time')){
+    const L=tk==='dist'?PE_MIN:PE_HOLD, cur=slotSec(sl), i=Math.max(0,L.indexOf(L.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,L[0])));
+    w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_du',L,i,fmtLen);
+    wheelBind('pe_du',i=>{planSetDur(peM(),p.di,p.si,L[i]);const v=$('#pe_rv');if(v)v.textContent=slotAmount(peM().days[p.di].slots[p.si]);peRedraw()});
+  }else if(k==='reps'){
     w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_lo',PE_REPS,sl.repLow-1)+'<span class="whsep">–</span>'+wheelHtml('pe_hi',PE_REPS,sl.repHigh-1)+'<span class="whunit">'+esc(tr('повт.'))+'</span>';
     wheelBind('pe_lo',i=>peReps(i+1,null));wheelBind('pe_hi',i=>peReps(null,i+1));
   }else{

@@ -53,7 +53,8 @@ function setRIR(s){
    performance and the sets it moves. Believing them is the expensive
    mistake — one bad row would become a personal best and then quietly
    rewrite next week's plan. */
-const isWork=s=>!!(s&&s.done&&!s.warm&&s.reps>0&&!s.odd);
+/* Reps for a lift; seconds or kilometres for a hold or cardio. */
+const isWork=s=>!!(s&&s.done&&!s.warm&&(s.reps>0||s.sec>0||s.km>0)&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
 
 function stimOfSet(s){

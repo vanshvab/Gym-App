@@ -241,6 +241,45 @@ function filterEx(list,f){
   return (list||[]).filter(e=>exMatchMus(e,f.mus)&&exMatchEq(e,f.eq));
 }
 
+/* ---------- what a set of this movement records ----------
+     wr    weight × reps — the default
+     reps  reps only, with an optional added weight (pull-ups, dips)
+     time  a hold, in seconds (plank, dead hang)
+     dist  distance and time (treadmill, bike, rowing machine)
+   Stored on an exercise as `track`. One without it is read from its id (the
+   catalogue's holds) or its name (a "Treadmill" imported from Hevy), because a
+   treadmill planned as 3 × 8–12 reps is nonsense whoever made it.          */
+const EX_TRACKS=['wr','reps','time','dist'];
+const EX_HOLD_IDS={s_plank:1,s_side_plank:1,s_weighted_plank:1,s_hollow_hold:1,s_copenhagen_plank:1,
+  s_weighted_side_plank:1,s_front_lever_hold:1,s_handstand_hold:1,s_dead_hang:1,s_wall_sit:1,
+  s_isometric_neck_hold:1,s_l_sit_hold:1,s_reverse_plank:1};
+const EX_DIST_RE=/\b(treadmill|cycling|bike|biking|cycle|spin|running|run|jog|jogging|walking|walk|hike|hiking|rowing machine|rower|erg|elliptical|cross trainer|stair ?master|stair climber|stepper|swim|swimming|skierg|ski erg|assault|airdyne|бігова|доріжка|велотренажер|велосипед|біг|ходьба|еліпс|гребний)\b/i;
+const EX_HOLD_RE=/\b(plank|hold|dead hang|hang|wall sit|l-sit|hollow|планка|утримання|вис)\b/i;
+function exTrack(ex){
+  if(!ex)return'wr';
+  if(EX_TRACKS.indexOf(ex.track)>=0)return ex.track;
+  if(EX_HOLD_IDS[ex.id])return'time';
+  if(!ex.custom)return'wr';
+  const n=String(ex.name||'');
+  /* "Walking Lunge" and "Farmers Walk" are loaded movements: a weight in
+     the name beats a word that sounds like cardio. */
+  if(EX_DIST_RE.test(n)&&!/lunge|farmer|carry|crunch|raise|curl|press|row\b|squat|deadlift|випад/i.test(n))return'dist';
+  if(EX_HOLD_RE.test(n))return'time';
+  return'wr';
+}
+/* Slot defaults by kind: a run is one long effort, a hold a few short ones. */
+function trackSlot(t){
+  if(t==='dist')return{sets:1,sec:1800};
+  if(t==='time')return{sets:3,sec:45};
+  return null;
+}
+/* A set counts as done work by what its kind records. */
+function setHasWork(s,t){
+  if(t==='time')return s.sec>0;
+  if(t==='dist')return s.sec>0||s.km>0;
+  return s.reps>0;
+}
+
 /* ---------- your own exercises ----------
    They live in ST.customEx, the same list the Hevy import fills, and read the
    same everywhere: exById finds them, so a plan, the volume landmarks and the
@@ -260,12 +299,14 @@ function findExByName(name,exceptId){
 function buildCustomEx(o,exceptId){
   const name=cleanName(o&&o.name);
   if(!name)return{err:'name'};
+  const track=EX_TRACKS.indexOf(o.track)>=0?o.track:'wr';
   const pri=[].concat(o.pri||[]).filter((k,i,a)=>hasOwn(MUS,k)&&a.indexOf(k)===i).slice(0,2);
-  if(!pri.length)return{err:'muscle'};
+  /* Cardio needs no target muscle: it is not counted against the landmarks. */
+  if(!pri.length&&track!=='dist')return{err:'muscle'};
   const sec=[].concat(o.sec||[]).filter((k,i,a)=>hasOwn(MUS,k)&&pri.indexOf(k)<0&&a.indexOf(k)===i).slice(0,4);
   const dup=findExByName(name,exceptId);
   if(dup)return{err:'dup',dup};
-  const ex={name,pri,sec,eq:EX_EQ.indexOf(o.eq)>=0?o.eq:'other',t:o.t==='compound'?'compound':'isolation',len:0,custom:true};
+  const ex={name,pri,sec,eq:EX_EQ.indexOf(o.eq)>=0?o.eq:'other',t:o.t==='compound'?'compound':'isolation',len:0,custom:true,track};
   if(pri.indexOf('neck')>=0)ex.rirMin=1;
   return{ex};
 }
@@ -284,7 +325,7 @@ function updateCustomEx(id,o){
   if(!cur)return{err:'missing'};
   const r=buildCustomEx(o,id);
   if(r.err)return r;
-  ['name','pri','sec','eq','t'].forEach(k=>cur[k]=r.ex[k]);
+  ['name','pri','sec','eq','t','track'].forEach(k=>cur[k]=r.ex[k]);
   if(r.ex.rirMin)cur.rirMin=r.ex.rirMin; else delete cur.rirMin;
   r.ex=cur; r.saved=save();
   return r;
