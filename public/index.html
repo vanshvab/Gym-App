@@ -1534,6 +1534,14 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .lrow>button.grow{min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
   font-size:var(--fs-md);font-weight:500}
 .lrow:has(>button.grow:only-child)::after{content:"›";color:var(--fg-3);font-size:var(--fs-xl);line-height:1}
+/* A movement's row: the little figure, then the name and what it trains.
+   The row stays a column everywhere else, so the direction is set here
+   rather than changed on .grow, which other screens also use. */
+.lrow>button.grow.exrow{flex-direction:row;align-items:center;gap:12px}
+.exrow .exrowt{min-width:0;flex:1}
+.micon{flex:none;color:var(--fg)}
+/* In the logger the figure sits on the exercise's own heading line. */
+.exhead .micon{opacity:.85}
 .chk{width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);display:grid;place-items:center;
   flex:0 0 auto;color:transparent}
 .chk[aria-checked="true"]{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
@@ -1822,6 +1830,7 @@ textarea{resize:vertical;min-height:76px}
 <script src="js/ui/charts.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
+<script src="js/ui/muscle-icon.js"></script>
 <script src="js/ui/tabs.js"></script>
 <script src="js/ui/swipe-row.js"></script>
 <script src="js/ui/workout-bar.js"></script>

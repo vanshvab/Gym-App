@@ -233,9 +233,12 @@ function filterChips(m,eq,setM,setEq){
   return h;
 }
 function exRowHTML(e,act,extra){
-  return'<div class="lrow"><button class="grow" style="text-align:left" onclick="'+act+'">'+
+  /* The figure goes first, so a list scanned down the left edge is read by
+     what each movement trains before it is read by its name. */
+  return'<div class="lrow"><button class="grow exrow" style="text-align:left" onclick="'+act+'">'+
+    musIcon(e,30)+'<span class="exrowt">'+
     '<span class="nm sm">'+esc(exShown(e))+'</span>'+(e.custom?' <span class="tiny dim">· своя</span>':'')+
-    '<div class="tiny dim">'+esc(musLine(e))+' · '+esc(eqLabel(e.eq))+'</div></button>'+(extra||'')+'</div>';
+    '<div class="tiny dim">'+esc(musLine(e))+' · '+esc(eqLabel(e.eq))+'</div></span></button>'+(extra||'')+'</div>';
 }
 function exCount(shown,total){
   return'<p class="tiny dim" style="margin:8px 0"><span>Показано</span> <b class="num">'+shown+'</b> <span>із</span> <b class="num">'+total+'</b></p>';
