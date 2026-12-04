@@ -39,11 +39,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    measure until the language, the screen and the seeded state are each verified, and a broken assumption throws
    `ASSUMPTION BROKEN` instead of printing a line that looks like evidence. Never match a UI word without giving both
    spellings; identify a screen by selector, never by text.
-3. Other sessions push to this repo. Rebase first and move the cache version past both sides:
-   ```
-   cur=$(grep -o "overhuman-v[0-9]*" public/sw.js | head -1 | tr -dc 0-9); git stash -q; git pull -q --rebase; git stash pop -q
-   rem=$(grep -o "overhuman-v[0-9]*" public/sw.js | head -1 | tr -dc 0-9); n=$(( (cur>rem?cur:rem)+1 ))
-   sed -i "s/overhuman-v[0-9]*/overhuman-v$n/" public/sw.js
-   ```
-   On a conflict in `i18n.js`, keep both sides and remove duplicate keys.
+3. Ship with `scripts/ship.sh "English message" [paths…]`. It rebases on what other sessions pushed, moves
+   the cache version past both sides, runs every test, and only then commits and pushes. It stops — with
+   nothing committed — on a rebase conflict, a leftover conflict marker or a red test. Never push by hand
+   around it. On a conflict in `i18n.js`, keep both sides and remove duplicate keys, then run it again.
 4. One commit per finished item, with a clear English message, pushed straight to `main` — the owner has given standing approval for this repo.
