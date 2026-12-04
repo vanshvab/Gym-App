@@ -20,7 +20,7 @@ function viewMe(){
      it has one, so a Monday does not read as a broken streak. */
   let streak=0;{let w=weekStart(today());const has=w0=>ST.sessions.some(x=>x.date>=w0&&x.date<addDays(w0,7));
     if(!has(w))w=addDays(w,-7);while(has(w)){streak++;w=addDays(w,-7)}}
-  let h='<div class="mehead" role="button" onclick="setSheet()"><span class="meava">'+esc(ini)+'</span>'+
+  let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini,true)+''+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(tr('з'))+' '+new Date(first+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,''):'')+'</span></div>'+
     '<button class="iconbtn mehgear" aria-label="'+esc(tr('Налаштування'))+'" onclick="event.stopPropagation();setSheet()">'+icon('settings',22)+'</button></div>';
@@ -103,7 +103,7 @@ function setSheet(){
      email laid out every time they come to change the rest time. */
   const p=ST.profile, acc=signedIn()?CL():null, nm=p.name||'';
   h+=sec('Профіль')+'<button class="card idsum" onclick="idSheet()">'+
-    '<span class="idav">'+esc((nm||'?').trim().charAt(0).toUpperCase())+'</span>'+
+    avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
     '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
     icon('fwd',16)+'</button>';
   h+=sec('Тренування')+'<div class="card setcard">'+
@@ -650,4 +650,42 @@ function histDel(id){
   confirmSheet('Видалити тренування?','Запис зникне з історії та зі статистики. Дію не відмінити.','Видалити',()=>{
     const s=ST.sessions.find(x=>x.id===id);if(s&&s.photo)photoDel(s.photo);
     ST.sessions=ST.sessions.filter(x=>x.id!==id);save();closeSheet();render()});
+}
+
+/* Their own photo, from the phone's library or camera. Cut to a centred
+   square and kept small (256 px JPEG, ~15 KB) right in the profile, so it
+   travels with the backup and the sync like the rest of it. */
+function avaHtml(cls,ini,edit){
+  const a=ST.profile.avatar;
+  const inner=a?'<img src="'+a+'" alt="">':esc(ini);
+  if(!edit)return '<span class="'+cls+(a?' hasimg':'')+'">'+inner+'</span>';
+  return '<button class="'+cls+(a?' hasimg':'')+'" aria-label="'+esc(tr('Фото профілю'))+'" onclick="event.stopPropagation();avaTap()">'+inner+
+    '<span class="avacam">'+icon('camera',14)+'</span></button>';
+}
+function avaTap(){
+  if(!ST.profile.avatar)return avaPick();
+  sheet('<h3>'+esc(tr('Фото профілю'))+'</h3><div class="menu">'+
+    '<button onclick="closeSheet();avaPick()"><span>'+esc(tr('Обрати інше фото'))+'</span>'+icon('camera',18)+'</button>'+
+    '<button onclick="avaDrop()"><span style="color:var(--bad)">'+esc(tr('Прибрати фото'))+'</span>'+icon('trash',18)+'</button></div>');
+}
+function avaDrop(){
+  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();closeSheet();render()});
+}
+function avaPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=function(){const f=inp.files&&inp.files[0];if(f)avaLoad(f)};
+  inp.click();
+}
+function avaLoad(file){
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    const S=256, c=document.createElement('canvas'); c.width=c.height=S;
+    const m=Math.min(img.naturalWidth,img.naturalHeight);
+    c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
+    URL.revokeObjectURL(url);
+    ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); render();
+    toast(tr('Фото оновлено'),{kind:'ok'});
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})};
+  img.src=url;
 }
