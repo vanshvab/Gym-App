@@ -158,7 +158,7 @@ function mealPill(label,cur,fn){
       return'<button aria-pressed="'+(cur===o[0])+'" onclick="'+fn+'(\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>';
     }).join('')+'</div></div>';
 }
-function mealOnS(v){setMwOn(v==='1');mwState().touched=true;save();mealSheet();render()}
+function mealOnS(v){setMwOn(v==='1');mwEdit().touched=true;save();mealSheet();render()}
 function mealBfS(v){setMwBreakfast(v==='1');mealSheet()}
 
 /* "08:30" -> minutes. An empty training field means "not stated", which is

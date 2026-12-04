@@ -24,6 +24,12 @@ function boot(extra){
   const names=[...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
     ',get ST(){return ST},set ST(v){ST=v}};',ctx);
+  /* The app cleans the state up once, when it arrives — app.js does it right
+     after load(), and sync.js after a pull. It used to happen on every read
+     of ST.food, during a draw, which is why a phase could be thrown away
+     mid-render. Booting here the same way keeps these tests measuring the
+     app rather than a state nobody ever normalised. */
+  try{ctx.__api.normalizeFood()}catch(e){}
   return{api:ctx.__api,mem};
 }
 
@@ -738,7 +744,7 @@ t('every movement that needs a particular machine is filed under it',()=>{
     if(/^Smith Machine /.test(e.name))
       is(e.eq,'smith',e.name+' is filed as "'+e.eq+'"');
   });
-  B.gymState().eq.smith=false;
+  B.gymEdit().eq.smith=false;
   const left=B.allEx().filter(x=>!B.exBlocked(x.id)).filter(x=>/^Smith Machine /.test(x.name));
   is(left.length,0,'a gym with no Smith machine is offered none of them');
 });
@@ -1667,18 +1673,18 @@ t('a missing machine is replaced; a hurt region is emptied, not disguised',()=>{
   const n=id=>B.exName(id);
   /* EQUIPMENT. The machine is missing, the muscle still has to be trained,
      so the slot is filled with something on the same muscles. */
-  B.gymState().no.push(id('Leg Press'));
+  B.gymEdit().no.push(id('Leg Press'));
   is(B.exBlocked(id('Leg Press')).why,'gone');
   const alt=B.subFor(id('Leg Press'));
   ok(alt&&B.exById(alt).pri.join()==='quads'&&B.exById(alt).t==='compound',
      'same muscles, same kind: '+n(alt));
   ok(B.exById(alt).eq!=='machine','and off the equipment that failed');
   /* A whole class gone. */
-  B.gymState().no.length=0; B.gymState().eq.machine=false;
+  B.gymEdit().no.length=0; B.gymEdit().eq.machine=false;
   is(B.exBlocked(id('Pec Deck')).why,'eq');
   is(B.exById(B.subFor(id('Pec Deck'))).pri.join(),'chest');
   is(B.exBlocked(id('Dumbbell Fly')),null,'dumbbells are untouched');
-  B.gymState().eq.machine=true;
+  B.gymEdit().eq.machine=true;
 
   /* AN INJURED REGION. This is where the first version was wrong: subFor()
      looks for the same primary muscles, so for a hurt shoulder every
@@ -1686,7 +1692,7 @@ t('a missing machine is replaced; a hurt region is emptied, not disguised',()=>{
      lateral raise is not routing around an injury, it is pretending to. The
      work is removed and the weekly volume for that group genuinely falls,
      which is the correct answer and the whole point of saying it hurts. */
-  B.injuries().push({area:'shoulder',since:B.today()});
+  B.injuriesEdit().push({area:'shoulder',since:B.today()});
   is(B.exBlocked(id('Overhead Press')).why,'injury');
   is(B.subFor(id('Overhead Press')),null,'there is no shoulder press that is not a shoulder press');
   const day=[id('Bench Press'),id('Overhead Press'),id('Lateral Raise'),id('Barbell Curl')].map(x=>({exId:x,sets:3}));
@@ -1699,22 +1705,22 @@ t('a missing machine is replaced; a hurt region is emptied, not disguised',()=>{
 
   /* ONE PAINFUL MOVEMENT is the opposite case, and substitution is exactly
      right: a barbell curl can hurt a wrist while a cable curl does not. */
-  B.injuries().length=0;
-  B.injuries().push({area:'wrist',since:B.today(),off:[id('Barbell Curl')]});
+  B.injuriesEdit().length=0;
+  B.injuriesEdit().push({area:'wrist',since:B.today(),off:[id('Barbell Curl')]});
   is(B.exBlocked(id('Barbell Curl')).why,'hurts');
   const sub=B.fixDay([{exId:id('Barbell Curl')}]).slots[0].exId;
   ok(sub!==id('Barbell Curl')&&B.exById(sub).pri.join()==='biceps','replaced with other biceps work: '+n(sub));
 });
 t('a day is never left empty, and nothing is changed silently',()=>{
   const {api:B}=boot();
-  B.injuries().push({area:'shoulder'});
+  B.injuriesEdit().push({area:'shoulder'});
   const r=B.fixDay([{exId:id('Lateral Raise')},{exId:id('Overhead Press')}]);
   /* A day with nothing in it looks like a bug rather than a decision. */
   is(r.slots.length,1,'one is kept');
   ok(r.notes.some(x=>x.kept),'and it is marked as kept rather than as removed');
   /* Nothing moves without a note against it. */
   const {api:C}=boot();
-  C.gymState().no.push(id('Leg Press'));
+  C.gymEdit().no.push(id('Leg Press'));
   const q=C.fixDay([{exId:id('Leg Press')},{exId:id('Bench Press')}]);
   is(q.notes.length,1,'one change, one note');
   is(q.notes[0].from,id('Leg Press'));
@@ -1753,17 +1759,17 @@ t('a limb out of action, and the scenarios that are not a sore muscle',()=>{
   B.limbsOut().length=0;
 
   /* Between the shoulder blades, and the difference a tear makes. */
-  B.injuries().push({area:'scap',how:'tweak',since:B.today()});
+  B.injuriesEdit().push({area:'scap',how:'tweak',since:B.today()});
   is(B.exBlocked(id('Barbell Shrug')).why,'injury','a pinch there takes the shrug out');
   is(B.exBlocked(id('Barbell Curl')),null,'a tweak leaves the neighbours alone');
-  B.injuries()[0].how='tear';
+  B.injuriesEdit()[0].how='tear';
   ok(B.exBlocked(id('Barbell Curl')),'a tear takes what pulls nearby too');
   ok(B.exBlocked(id('Barbell Curl')).near,'and says that is why');
   is(B.exBlocked(id('Leg Press')),null,'but not the other end of the body');
 });
 t('what a clinician said is kept as words and never read',()=>{
   const {api:B}=boot();
-  B.injuries().push({area:'back',how:'tweak',since:B.today(),dx:'L4-L5, no axial loading',clinic:true});
+  B.injuriesEdit().push({area:'back',how:'tweak',since:B.today(),dx:'L4-L5, no axial loading',clinic:true});
   /* The text changes nothing by itself. Turning "no axial loading" into a
      set of banned movements by matching strings would be diagnosis by text
      search dressed up as a feature; what is excluded is what was marked. */
@@ -2079,6 +2085,11 @@ t('whatever an import left in the nutrition fields, the engine neither throws no
   B.ST.food.checkins=[null,'x',{date:'2026-01-01',kcal:'3000'},{kcal:5}];
   B.ST.food.goals={kcal:'3000',p:'175',c:null,f:{}};
   B.ST.profile.bf='18';B.ST.food.lastCheckIn={};B.ST.settings.meals='many';
+  /* Rubbish like this arrives from an import or from another device, and
+     both of those normalise what they bring in — the app does it once, on
+     arrival, rather than on every read during a draw. So the arrival is
+     what is reproduced here. */
+  B.normalizeFood();
   const c=B.checkIn();
   is([c.phase.kind,c.measured.tdee,c.tdee,c.kcal,c.cor.why,c.cor.step],['maintain',2900,2900,2900,'step',0],'text that was a number is one again');
   is(B.ST.food.plan,{tdee:2900,n:3,held:0,date:null,floor:null,kcal:3060});
@@ -2089,6 +2100,7 @@ t('whatever an import left in the nutrition fields, the engine neither throws no
   ok(Array.isArray(B.coach())&&B.trainingLimits().phase==='maintain','the coach and the training side read it too');
 
   B.ST.food.phase={kind:'cut',preset:'__proto__',pct:99,start:'yesterday',weeks:'-3'};B.ST.profile.goal='cut';
+  B.normalizeFood();
   is(((p)=>[p.preset,p.pct,p.start,p.weeks])(B.curPhase()),['rec',0.6,null,null],'a stored rate is never trusted over the preset');
   B.ST.profile.bw.forEach(b=>{b.kg='heavy'});
   is([B.expenditure(14),B.checkIn(),B.proposeTargets()],[null,null,null],'and weights that are not weights are no measurement');

@@ -162,7 +162,7 @@ function suppSync(){
   clearTimeout(SUPPSYNC);
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
-    const s=suppState();
+    const s=suppState();            // reading, to decide what to send
     api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule()}}).catch(function(){});
   },800);
 }

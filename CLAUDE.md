@@ -39,6 +39,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Removing a record from a synced list calls `dropRec(kind, id)` (`core/store.js`) in the same breath. States are merged
   by joining arrays on id, so a record this device no longer has is otherwise taken straight back off the one that
   still has it. `test/sync.test.js` scans for a removal with no tombstone nearby and fails on it.
+- A reading does not write. State is cleaned up once where it ARRIVES — `normalizeFood()` at boot and after a sync —
+  never on every read during a draw: a read that rewrites changes the state's hash and makes the sync carry news nobody
+  made, and a `delete` done there cannot travel. Where a record is created lazily, the read returns the defaults
+  (`mwState`, `suppState`, `gymState`, `injuries`) and the writer attaches it (`mwEdit`, `suppEdit`, `gymEdit`,
+  `injuriesEdit`). `test/reads-dont-write.test.js` draws every screen and popup and fails if the stored state moves.
 - `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
   the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
 

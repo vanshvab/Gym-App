@@ -189,7 +189,23 @@ function weightNoise(days){
 const isDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
 const isRec=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const numOr=(v,d)=>{const n=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?+v:NaN);return isFinite(n)?n:d};
-function foodState(){
+/* Reading the food state does not change it.
+
+   This used to BE the normaliser: every one of the thirty places that asks
+   for ST.food ran the whole clean-up, during a render, and it deleted
+   fields while it was at it. Three things follow from that, all of them
+   bad. A delete cannot travel between devices, so a field cleaned away here
+   came back from the other phone. The clean-up rewrote values during a
+   draw, which changed the state's hash and made the sync think there was
+   something to send when nobody had done anything. And a read that writes
+   is a read nobody can reason about: curPhase() was one of these too, and
+   it threw away the phase Ivan had just aimed.
+
+   So the clean-up happens once, when state ARRIVES — at boot and after a
+   sync — and this is a plain read. normalizeFood() is the one that writes,
+   and it says so in its name. */
+const foodState=()=>ST.food;
+function normalizeFood(){
   const f=ST.food, p=ST.profile, pos=v=>Math.max(0,Math.round(numOr(v,0)));
   if(!isRec(f.goals))f.goals=blank().food.goals;
   ['kcal','p','c','f'].forEach(k=>{if(typeof f.goals[k]!=='number'||!isFinite(f.goals[k]))f.goals[k]=pos(f.goals[k])});
@@ -200,13 +216,13 @@ function foodState(){
     ph.preset=pre.id; ph.pct=pre.pct;                       // the rate is the preset's, not whatever was stored
     if(!isDay(ph.start))ph.start=null;
     ph.weeks=wk>0?Math.round(wk):null; ph.startW=sw>0?sw:null;
-  }else if(f.phase!==undefined)delete f.phase;
+  }else if(f.phase!==undefined)f.phase=null;      // a value, so that it travels
   if(isRec(f.plan)&&numOr(f.plan.tdee,0)>0){
     const pl=f.plan, fl=numOr(pl.floor,0);
     pl.tdee=numOr(pl.tdee,0); pl.n=Math.max(1,pos(pl.n)); pl.held=pos(pl.held);
     if(!isDay(pl.date))pl.date=null;
     pl.kcal=pos(pl.kcal); pl.floor=fl>0?fl:null;
-  }else if(f.plan!==undefined)delete f.plan;
+  }else if(f.plan!==undefined)f.plan=null;
   const okPhase=x=>isRec(x)&&kindOk(x.kind)&&dayOrNone(x.start)&&dayOrNone(x.end);
   const okLog=x=>isRec(x)&&isDay(x.date)&&typeof x.kcal==='number';
   const okBf=x=>isRec(x)&&isDay(x.date)&&typeof x.pct==='number'&&x.pct>=3&&x.pct<=60;
@@ -217,7 +233,7 @@ function foodState(){
     f.checkins=(Array.isArray(f.checkins)?f.checkins:[]).filter(x=>isRec(x)&&isDay(x.date)).map(x=>Object.assign(x,{kcal:pos(x.kcal)}));
   if(!Array.isArray(p.bf)||!p.bf.every(okBf))
     p.bf=(Array.isArray(p.bf)?p.bf:[]).filter(isRec).map(x=>Object.assign(x,{pct:numOr(x.pct,0)})).filter(okBf);
-  if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))delete f.lastCheckIn;
+  if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))f.lastCheckIn=null;
   return f;
 }
 
@@ -228,7 +244,7 @@ function foodState(){
    one: on a cut that keeps the calorie floor from sinking with the scale.  */
 function setBodyFat(pct,d){
   pct=+pct; if(!(pct>=3&&pct<=60))return false;
-  foodState();
+  if(!Array.isArray(ST.profile.bf))ST.profile.bf=[];
   const date=isDay(d)?d:today(), list=ST.profile.bf.filter(b=>b.date!==date);
   list.push({date,pct:Math.round(pct*10)/10}); list.sort((a,b)=>a.date<b.date?1:-1);
   ST.profile.bf=list; return save();
@@ -808,7 +824,11 @@ function weekdayHabit(){
   ST.sessions.forEach(function(x){if(x.date>=from&&x.date<ws&&!seen[x.date]){seen[x.date]=1;cnt[wdOf(x.date)]++}});
   return cnt;
 }
-function planMarks(){const f=ST.food||(ST.food={});return f.planDays||(f.planDays={})}
+/* The days the person marked as training or rest by hand. Reading them does
+   not create the record: opening the food tab used to write an empty object
+   into the state, which the sync then had to carry as news. */
+function planMarks(){const f=ST.food;return (f&&f.planDays)||{}}
+function planMarksEdit(){const f=ST.food||(ST.food={});return f.planDays||(f.planDays={})}
 let WTP_K=null,WTP_V=null;
 function weekTrainPlan(ws){
   /* Asked many times per screen; the answer only moves when sessions, marks,
@@ -845,11 +865,11 @@ function planSource(d){
 /* Marks a coming day as a training or rest day. Old marks are dropped so
    the store does not grow forever. */
 function setPlanDay(d,isTrain){
-  const m=planMarks(), cut=addDays(today(),-14);
+  const m=planMarksEdit(), cut=addDays(today(),-14);
   Object.keys(m).forEach(function(k){if(k<cut)delete m[k]});
   m[d]=!!isTrain;
 }
-function clearPlanDay(d){delete planMarks()[d]}
+function clearPlanDay(d){delete planMarksEdit()[d]}
 
 /* Targets for one day. The weekly total is unchanged — carbohydrate is
    moved off the week's rest days onto its training days, in proportion, so

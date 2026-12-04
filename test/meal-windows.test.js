@@ -9,7 +9,7 @@ const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','meal-
 let SAVED=0;
 const ST={settings:{}};
 const A=new Function('ST','save','mealsPerDay','fnum','return (function(){'+src+
-  ';return{MW_LONG,MW_NEAR,mwState,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
+  ';return{MW_LONG,MW_NEAR,mwState,mwEdit,mwOn,setMwOn,setMwTime,setMwBreakfast,mwAwake,mwIsAwake,'+
   'mwAwakeLen,mwMeals,mealWindows,mealGaps,mealReminders,mealAdvice,MW_TIPS,mwTip,mwSleepOk,mwHourProblems,mwMealWord}})()')(
   ST,function(){SAVED++},function(){return 4},function(n){return String(n)});
 
@@ -467,7 +467,9 @@ t('a day that runs past midnight is judged the same way',function(){
   ok(!A.mwSleepOk(mwState2(18*60,6*60,22*60)),'22:00 is inside that eating day');
 });
 t('the warning says which hour and what to do about it',function(){
-  const st=A.mwState();
+  /* Setting up the state, so it goes through the record that is attached:
+     mwState() reads, mwEdit() is the one you write to. */
+  const st=A.mwEdit();
   st.first=8*60+30;st.last=22*60;st.sleep=12*60;st.train=null;
   const w=A.mealAdvice({meals:3}).filter(function(a){return a.k==='warn'&&/сну|Сон/.test(a.t+a.d)});
   is(w.length,1,'exactly one word about it');
@@ -475,7 +477,7 @@ t('the warning says which hour and what to do about it',function(){
   ok(/AM\/PM/.test(w[0].d),'the likely cause is missing: '+w[0].d);
 });
 t('nothing is said when the bedtime is fine',function(){
-  const st=A.mwState();
+  const st=A.mwEdit();
   st.first=8*60;st.last=21*60;st.sleep=23*60;st.train=null;
   ok(!A.mealAdvice({meals:4}).some(function(a){return /посеред дня/.test(a.t)}),'a sane bedtime must not be flagged');
 });

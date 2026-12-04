@@ -46,6 +46,9 @@ const ok=(c,what)=>is(!!c,true,what);
     onboard().done=true;
     ST.food={style:'auto',goals:{kcal:3000,p:175,c:380,f:90},
       log:[{id:'f1',date:today(),min:8*60,name:'Вівсянка',g:100,per:{kcal:380,p:13,c:60,f:7}}]};
+    /* The state is cleaned up where it arrives, not on every read, so a
+       hand-made one is normalised here the way an import or a sync would. */
+    if(typeof normalizeFood==='function')normalizeFood();
     TAB='food';NAV=[];render();
   });
   /* A drag on the row's own text, which is where a thumb lands. */

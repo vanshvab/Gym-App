@@ -90,24 +90,36 @@ const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відно�
 function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
 const suppDef=id=>SUPPS.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
 function suppAddCustom(o){
-  const s=suppState(), n=String(o&&o.n||'').trim().slice(0,40); if(!n)return null;
+  const s=suppEdit(), n=String(o&&o.n||'').trim().slice(0,40); if(!n)return null;
   const d={id:'c_'+uid(),n,dose:String(o.dose||'').slice(0,30),at:'own',days:o.days==='train'?'train':'all',
     effect:o.effect==='acute'?'acute':'chronic',on:SUPP_ON[o.on]?o.on:'energy',custom:true,g:'own',why:'',tip:''};
   s.custom=suppCustom().concat([d]);
   s.stack.push({id:d.id,dose:d.dose,time:hm(o.time)!=null?o.time:'09:00',days:d.days,auto:false});
   return d;
 }
-function suppDropCustom(id){const s=suppState();dropRec('supp',id);s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
+function suppDropCustom(id){const s=suppEdit();dropRec('supp',id);s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
 
 /* ---------- state ---------- */
+/* Reading the supplement settings does not create them. Opening the food
+   tab used to write the whole default record into the state, which made the
+   sync believe there was something to send before anybody had taken a
+   supplement. suppEdit() is the one that attaches it. */
+const SUPP_DEFAULTS={stack:[],log:{},train:'18:00',bed:'23:00',wake:'07:30',remind:true,custom:[]};
 function suppState(){
+  const s=ST.supps;
+  if(!s)return Object.assign({},SUPP_DEFAULTS);
+  const out=Object.assign({},SUPP_DEFAULTS);
+  for(const k in s)if(s[k]!==undefined)out[k]=s[k];
+  return out;
+}
+function suppEdit(){
   const s=ST.supps||(ST.supps={});
   if(!Array.isArray(s.stack))s.stack=[];
   if(!s.log||typeof s.log!=='object')s.log={};
   if(!s.train)s.train='18:00';
   if(!s.bed)s.bed='23:00';
   if(!s.wake)s.wake='07:30';
-  if(s.remind==null)s.remind=true;
+  if(s.remind===undefined)s.remind=true;
   return s;
 }
 const suppMine=()=>suppState().stack.filter(x=>suppDef(x.id));
@@ -129,11 +141,11 @@ function suppIdeal(id){
   return hmStr(wake+45);                         // any: with breakfast, as a habit
 }
 function suppAdd(id){
-  const s=suppState(); if(!suppDef(id)||suppHas(id))return;
+  const s=suppEdit(); if(!suppDef(id)||suppHas(id))return;
   const d=suppDef(id);
   s.stack.push({id,dose:d.dose,time:suppIdeal(id),days:d.days,auto:true});
 }
-function suppRemove(id){const s=suppState();s.stack=s.stack.filter(x=>x.id!==id)}
+function suppRemove(id){const s=suppEdit();s.stack=s.stack.filter(x=>x.id!==id)}
 function suppSet(id,o){
   const x=suppMine().find(y=>y.id===id); if(!x)return;
   if(o.time!=null&&hm(o.time)!=null){x.time=o.time;x.auto=false}
@@ -161,7 +173,7 @@ function suppToday(d){
 /* ---------- taken or not ---------- */
 const suppTaken=(id,d)=>{const l=suppState().log[d||today()];return l?l[id]:undefined};
 function suppMark(id,d,v){
-  const s=suppState(), k=d||today();
+  const s=suppEdit(), k=d||today();
   s.log[k]=s.log[k]||{};
   if(v==null)delete s.log[k][id]; else s.log[k][id]=!!v;
   /* A year is plenty to read a pattern from. */

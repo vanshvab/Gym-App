@@ -192,15 +192,18 @@ CREATE TABLE IF NOT EXISTS user_state_parts (
   data        TEXT NOT NULL,
   PRIMARY KEY (user_id, part)
 );
-
--- One row per revision ever claimed: claiming the same one twice is a
--- primary-key violation, so the losing push of two rolls back whole.
+-- Which revisions have been claimed. Checking the revision and writing it are
+-- two round trips, so two devices pushing together both passed the check and
+-- the second quietly replaced the first. Claiming is a primary key: the second
+-- claim raises, D1 rolls that batch back whole, and the device gets the 409 it
+-- already knows how to merge from. Only the newest row per person is kept.
 CREATE TABLE IF NOT EXISTS user_state_rev (
   user_id     TEXT NOT NULL,
   rev         INTEGER NOT NULL,
   at          INTEGER NOT NULL,
   PRIMARY KEY (user_id, rev)
 );
+
 
 -- Signing in with a provider. Created by the Worker on first use too, so no
 -- deploy needs a manual migration; they are written down here as well.

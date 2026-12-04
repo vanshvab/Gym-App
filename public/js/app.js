@@ -142,6 +142,13 @@ function applyTheme(){
 window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
 
 load();ploadPrivate();applyTheme();
+/* State is cleaned up once, here, where it ARRIVES — not on every read
+   during a draw. A read that writes changes the state's hash while the
+   screen is being drawn, which made the sync believe there was something to
+   send when nobody had done anything, and it deleted fields, which cannot
+   travel to another device. domain/nutrition.js explains it at the top of
+   normalizeFood(). */
+try{normalizeFood()}catch(e){}
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */

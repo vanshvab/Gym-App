@@ -91,16 +91,29 @@ const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
    has is not private, and an injury recorded as "my knee hurts" is a training
    constraint the engine must have to work at all. SECURITY.md draws that
    line — a parameter of a calculation stays in ST; a period date does not. */
+/* What the gym has and has not. Reading it does not create it: opening the
+   profile used to write the empty record into the state, which the sync
+   then carried as a change nobody had made. gymEdit() attaches it. */
+const GYM_DEFAULTS={eq:{},no:[],asked:false};
 function gymState(){
+  const g=ST.profile&&ST.profile.gym;
+  if(!g)return{eq:{},no:[],asked:false};
+  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked};
+}
+function gymEdit(){
   const p=ST.profile;
   if(!p.gym)p.gym={eq:{},no:[],asked:false};
   if(!p.gym.eq)p.gym.eq={};
   if(!p.gym.no)p.gym.no=[];
   return p.gym;
 }
-function injuries(){
+/* Reading what hurts does not record that nothing does. Same reason as the
+   gym record above: opening the profile wrote an empty list into the state
+   and the sync had to carry it as news. */
+function injuries(){const p=ST.profile;return (p&&p.inj)||[]}
+function injuriesEdit(){
   const p=ST.profile;
-  if(!p.inj)p.inj=[];
+  if(!Array.isArray(p.inj))p.inj=[];
   return p.inj;
 }
 /* How bad, and what each answer does. Three, because three is what changes

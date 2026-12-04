@@ -661,22 +661,22 @@ const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_e
   's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
   's_hack_squat','s_seated_calf_raise','s_machine_row','s_assisted_pull_up'];
 
-function gymEq(k){const g=gymState();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
+function gymEq(k){const g=gymEdit();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
 function gymNo(id){
-  const g=gymState(), i=g.no.indexOf(id);
+  const g=gymEdit(), i=g.no.indexOf(id);
   if(i>=0)g.no.splice(i,1); else g.no.push(id);
   save();gymSheet();
 }
 function gymAddNo(){
-  pickExercise(function(id){const g=gymState();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
+  pickExercise(function(id){const g=gymEdit();if(g.no.indexOf(id)<0)g.no.push(id);save();closeSheet();gymSheet()});
 }
-function injAdd(k){injuries().push({area:k,how:'tweak',since:today(),off:[]});save();gymSheet()}
-function injDrop(i){injuries().splice(i,1);save();gymSheet()}
-function injHow(i,k){const x=injuries()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();gymSheet()}}
+function injAdd(k){injuriesEdit().push({area:k,how:'tweak',since:today(),off:[]});save();gymSheet()}
+function injDrop(i){injuriesEdit().splice(i,1);save();gymSheet()}
+function injHow(i,k){const x=injuriesEdit()[i];if(x){x.how=INJURY_HOW[k]?k:'tweak';save();gymSheet()}}
 /* Written as typed, read by nobody. A clinic's words make the entry clinical,
    which is the flag that stops anything here expiring it on its own. */
 function injDx(i,v){
-  const x=injuries()[i]; if(!x)return;
+  const x=injuriesEdit()[i]; if(!x)return;
   x.dx=String(v||'').slice(0,300);
   x.clinic=!!x.dx;
   save();

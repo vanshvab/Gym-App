@@ -373,7 +373,7 @@ function dayItems(d){
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(tr('Підлаштуй щоденник під свій день'))+'</b>'+
       '<span class="tiny">'+esc(tr('Вкажи, коли снідаєш, тренуєшся і лягаєш — підсвічу години навколо тренування й підкажу, коли проміжок без білка задовгий.'))+'</span>'+
       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button>'+
-      '<button class="btn sm ghost" onclick="mwState().later=true;save();render()">'+esc(tr('Не зараз'))+'</button></div></div></div>';
+      '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(tr('Не зараз'))+'</button></div></div></div>';
   h+='<div class="tl">';
   if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null,null,false);
   /* Empty hours fold into runs of three or more — never across a change of

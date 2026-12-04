@@ -197,6 +197,8 @@ function syncApply(state){
      goal, and whatever read them next treated the disagreement as a goal
      change and opened a phase with no rate. The phase was decided; the goal
      is a copy of that decision, so it follows. */
+  /* Cleaned up here, where it arrives, rather than on every read. */
+  if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
   /* What arrived is not an answer given on this device, so the baseline

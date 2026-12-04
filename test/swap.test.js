@@ -89,9 +89,9 @@ t('what is already in the workout and what the gym does not have are left out',(
   const all=A.swapCandidates('s_leg_press').map(x=>x.id);
   const c=A.swapCandidates('s_leg_press',{taken:['s_hack_squat']}).map(x=>x.id);
   ok(all.includes('s_hack_squat')&&!c.includes('s_hack_squat'),'the hack squat already in the session was offered again');
-  A.gymState().eq.barbell=false;
+  A.gymEdit().eq.barbell=false;
   ok(!A.swapCandidates('s_leg_press').some(x=>ex(x.id).eq==='barbell'),'a barbell offered to a gym without one');
-  A.gymState().eq.barbell=true;
+  A.gymEdit().eq.barbell=true;
 });
 t('each candidate says why, in the rules\' words',()=>{
   A.swapCandidates('s_bench_press').forEach(c=>{

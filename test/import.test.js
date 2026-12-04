@@ -46,6 +46,10 @@ function boot(){
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
     ',get ST(){return ST}};',ctx);
   ctx.__api.io=io;
+  /* The app cleans the state up once, where it arrives — app.js does it
+     right after load(). Booting the same way here keeps these tests
+     measuring the app rather than a state nobody ever normalised. */
+  try{ctx.__api.normalizeFood()}catch(e){}
   return ctx.__api;
 }
 

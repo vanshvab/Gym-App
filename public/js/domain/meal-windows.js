@@ -47,16 +47,31 @@ const MW_DEFAULTS={
   train:null        /* when training usually starts; null = unknown */
 };
 
+/* Reading the meal settings does not create them.
+
+   This used to write the defaults into the state the first time any screen
+   asked, which made simply opening the food tab look like a change: the
+   sync saw a different state and believed there was something to send. A
+   record nobody has filled in is read as the defaults and stored only when
+   somebody actually answers something — mwEdit(). */
 function mwState(){
+  const s=ST.settings, m=s&&s.meal;
+  if(!m)return Object.assign({},MW_DEFAULTS);
+  const out=Object.assign({},MW_DEFAULTS);
+  for(const k in m)if(m[k]!==undefined)out[k]=m[k];
+  return out;
+}
+/* The same record, attached and ready to be written to. */
+function mwEdit(){
   const s=ST.settings||(ST.settings={});
   if(!s.meal)s.meal=Object.assign({},MW_DEFAULTS);
   else for(const k in MW_DEFAULTS)if(s.meal[k]===undefined)s.meal[k]=MW_DEFAULTS[k];
   return s.meal;
 }
 function mwOn(){return !!mwState().on}
-function setMwOn(v){mwState().on=!!v;save()}
+function setMwOn(v){mwEdit().on=!!v;save()}
 function setMwBreakfast(v){
-  const s=mwState();
+  const s=mwEdit();
   s.breakfast=!!v;
   /* Dropping breakfast moves the first meal rather than leaving it at an
      hour the person just said they do not eat at. Midday is the usual
@@ -66,7 +81,7 @@ function setMwBreakfast(v){
   save();
 }
 function setMwTime(k,v){
-  const s=mwState();
+  const s=mwEdit();
   if(k!=='first'&&k!=='last'&&k!=='sleep'&&k!=='train')return;
   if(v===null||v===''||v===undefined){if(k==='train')s.train=null;save();return}
   const n=Math.round(+v);
@@ -74,7 +89,7 @@ function setMwTime(k,v){
   s[k]=((n%1440)+1440)%1440;
   save();
 }
-function setMwSpread(v){mwState().spread=!!v;save()}
+function setMwSpread(v){mwEdit().spread=!!v;save()}
 
 /* The eating day: from the first meal to the last, wrapping past midnight
    for anyone whose last meal is after it. Everything else is built on this,

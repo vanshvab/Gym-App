@@ -67,7 +67,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     },js);
   };
 
-  const a=await draw("gymState().no=['s_hack_squat'];gymState().eq={}");
+  const a=await draw("gymEdit().no=['s_hack_squat'];gymEdit().eq={}");
 
   t('the machines are named in the language of the screen',function(){
     ok(a.rows.length>3,'the machine list is empty: nothing to check');
@@ -91,7 +91,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
   });
 
   /* Switching a whole class off. */
-  const noMach=await draw("gymState().no=[];gymState().eq={machine:false}");
+  const noMach=await draw("gymEdit().no=[];gymEdit().eq={machine:false}");
   t('an equipment class switched off reads as switched off',function(){
     ok(noMach.eqOff.some(function(x){return /Тренажери/.test(x)}),
       'machines are off but nothing shows it: '+JSON.stringify(noMach.eqOff));
@@ -106,7 +106,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     ok(many>one,'turning off every machine avoided no more exercises than one machine did: '+many+' vs '+one);
   });
 
-  const all=await draw("gymState().no=[];gymState().eq={}");
+  const all=await draw("gymEdit().no=[];gymEdit().eq={}");
   t('a gym with everything says so plainly',function(){
     ok(/Усе на місці/.test(all.txt),'a complete gym is reported as avoiding something: '+all.txt);
   });
@@ -115,7 +115,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
      nothing else. A broken arm removes a great many exercises and belongs to
      the section below, not to this number — counting it here would tell
      somebody their gym was the problem when their arm was. */
-  const hurt=await draw("gymState().no=[];gymState().eq={};ST.profile.limb=[{limb:'arm',side:'l',since:today()}]");
+  const hurt=await draw("gymEdit().no=[];gymEdit().eq={};ST.profile.limb=[{limb:'arm',side:'l',since:today()}]");
   t('the cost is the gym\'s doing only, not everything that is ruled out',function(){
     ok(/Усе на місці/.test(hurt.txt),
       'an injury was counted against the gym: '+hurt.txt.split('\n').filter(function(l){
