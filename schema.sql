@@ -154,6 +154,26 @@ CREATE TABLE IF NOT EXISTS ai_cache (
   created_at INTEGER NOT NULL
 );
 
+-- The week in review: one generation per person per week. The first answer
+-- that passed its checks is kept and handed back for that week, free. The
+-- Worker also creates these on first use (weeklyTables in worker/ai-coach.js).
+CREATE TABLE IF NOT EXISTS ai_weekly (
+  user_id TEXT NOT NULL,
+  week TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, week)
+);
+-- Who has been told "your week in review is ready", so the Sunday push goes
+-- out once even though the cron runs every 15 minutes.
+CREATE TABLE IF NOT EXISTS weekly_push (
+  user_id TEXT NOT NULL,
+  week TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, week)
+);
+
 -- The account's own data: one snapshot of the app's state per account, so a
 -- second device starts where the first one is. The Worker also creates these
 -- on first use (stateTables in worker/index.js). Parts, because a D1 row holds
