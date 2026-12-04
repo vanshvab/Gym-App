@@ -53,9 +53,9 @@ function suppPick(){
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
     '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(tr('Додати своє'))+'</button></div>';
   h+='<div class="setsec">'+esc(tr('Мій день'))+'</div><div class="card setcard">'+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Прокидаюсь'))+'</span><input type="time" class="sptimein" value="'+s.wake+'" onchange="suppAnchor(\'wake\',this.value)"></label>'+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Зазвичай тренуюсь'))+'</span><input type="time" class="sptimein" value="'+s.train+'" onchange="suppAnchor(\'train\',this.value)"></label>'+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Лягаю спати'))+'</span><input type="time" class="sptimein" value="'+s.bed+'" onchange="suppAnchor(\'bed\',this.value)"></label>'+
+    dtField('sp_wake',{kind:'time',value:s.wake,label:'Прокидаюсь',onpick:v=>suppAnchor('wake',v)})+
+    dtField('sp_train',{kind:'time',value:s.train,label:'Зазвичай тренуюсь',onpick:v=>suppAnchor('train',v)})+
+    dtField('sp_bed',{kind:'time',value:s.bed,label:'Лягаю спати',onpick:v=>suppAnchor('bed',v)})+
     switchRow('Нагадування',!!s.remind,'suppRemindS')+
     '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>';
   sheet(h);
@@ -85,7 +85,7 @@ function suppDetail(id){
     (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(d.why))+'</p>':
       '<p class="tiny dim" style="margin:0 0 6px">'+esc(tr('Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'))+'</p>')+
     '<div class="card setcard" style="margin-top:10px">'+
-    '<label class="setrow2 setinline"><span>'+esc(tr('Час'))+'</span><input type="time" class="sptimein" value="'+x.time+'" onchange="suppSet(\''+id+'\',{time:this.value});save();render();suppSync()"></label>'+
+    dtField('sp_time',{kind:'time',value:x.time,label:'Час',onpick:v=>{suppSet(id,{time:v});save();render();suppSync()}})+
     (ideal?'<p class="tiny dim" style="margin:-4px 0 8px">'+esc(tr('Ідеально'))+': <b class="num">'+ideal+'</b> — '+esc(tr(d.tip))+
       (x.auto===false&&x.time!==ideal?' <button class="linkbtn" onclick="suppSet(\''+id+'\',{auto:true});save();suppDetail(\''+id+'\');render();suppSync()">'+esc(tr('Повернути'))+'</button>':'')+'</p>':'')+
     '<label class="setrow2 setinline"><span>'+esc(tr('Доза'))+'</span><input type="text" class="sptimein" value="'+esc(x.dose||'')+'" onchange="suppSet(\''+id+'\',{dose:this.value});save();render()"></label>'+
@@ -99,7 +99,7 @@ function suppOwn(){
     '<p class="tiny dim" style="margin:0 0 10px">'+esc(tr('Будь-що поза списком, зокрема за рецептом. Доз і часу застосунок не радить і на цілі та обʼєм це не впливає — лише позначки й закономірності.'))+'</p>'+
     '<label class="field"><span>'+esc(tr('Назва'))+'</span><input type="text" id="so_n" maxlength="40"></label>'+
     '<div class="row" style="margin-top:10px"><label class="field grow"><span>'+esc(tr('Доза'))+'</span><input type="text" id="so_d" maxlength="30"></label>'+
-    '<label class="field grow"><span>'+esc(tr('Час'))+'</span><input type="time" id="so_t" value="09:00"></label></div>'+
+    '<div class="field grow"><span>'+esc(tr('Час'))+'</span>'+dtField('so_t',{kind:'time',value:'09:00'})+'</div></div>'+
     '<div class="setsec">'+esc(tr('На що дивитись'))+'</div><div class="seg" id="so_on" data-v="energy" style="display:flex">'+
       [['sleep','Сон'],['recovery','Відновлення'],['train','Тренування'],['energy','Енергія']].map(o=>'<button aria-pressed="'+(o[0]==='energy')+'" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</div>'+
     '<div class="seg" id="so_e" data-v="chronic" style="display:flex;margin-top:8px">'+

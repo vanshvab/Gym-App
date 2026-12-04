@@ -348,8 +348,8 @@ function meIdentity(keep){
   const bd=BDAY();
   h+=bd
     ?'<button class="idrow" onclick="ageRequest()"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv idrowv"><b>'+bdayLong(bd)+'</b><span class="idage">'+(ageNow()||'—')+' '+esc(tr('р.'))+'</span></span></button>'
-    :'<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv"><label class="idpick">'+icon('calendar',16)+'<span>'+esc(tr(by?'Уточнити дату':'Вказати дату'))+'</span>'+
-      '<input type="date" id="p_bd" min="1920-01-01" max="'+addDays(today(),-365*10)+'" onchange="bdayPick(this.value)"></label></span></div>';
+    :'<div class="idrow"><span class="idk">'+esc(tr('Народження'))+'</span><span class="idv">'+dtField('p_bd',{kind:'date',min:'1920-01-01',max:addDays(today(),-365*10),start:(by?by+'-06-15':addDays(today(),-365*25)),
+        icon:'calendar',empty:by?'Уточнити дату':'Вказати дату',onpick:bdayPick})+'</span></div>';
   const ht=HEIGHT();
   h+='<label class="idrow"><span class="idk">'+esc(tr('Зріст'))+'</span><span class="idv idnum"><input type="number" id="p_ht" inputmode="numeric" min="120" max="230" value="'+(keep&&keep.height!=null?esc(keep.height):(ht||''))+'" placeholder="—" onchange="setHeight(this.value)"><i>'+esc(tr('см'))+'</i></span></label>';
   return h+'</div>';

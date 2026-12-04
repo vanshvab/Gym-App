@@ -99,7 +99,7 @@ function bodyTape(){
 function msSheet(date){
   const d=date||today(), ms=ST.profile.ms||[], row=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
   let h='<h3>'+esc(tr(date?'Заміри':'Нові заміри'))+'</h3>'+
-    '<label class="field"><span>'+esc(tr('Дата'))+'</span><input type="date" id="ms_d" value="'+d+'" max="'+today()+'"></label>'+
+    '<div class="field"><span>'+esc(tr('Дата'))+'</span>'+dtField('ms_d',{kind:'date',value:d,max:today()})+'</div>'+
     '<p class="tiny dim" style="margin:8px 0 12px">'+esc(tr('Зранку, до їжі, стрічка щільно, але без затискання. Обидві сторони окремо.'))+'</p>'+
     '<div class="msform">'+MEASURE.map(function(m){
       const k=m[0];

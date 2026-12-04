@@ -67,6 +67,7 @@ const LEXICAL={
   'підстав':'підстава, genitive plural (grounds)',
   'справ':'справа, genitive plural',
   'вистав':'imperative of виставити (set it)',
+  'трав':'«трав.», the abbreviation of травень (May) in a date',
   'відрив':'noun: the lift-off of the chest from the bench',
 };
 

@@ -195,7 +195,7 @@ function phaseDraw(){
       '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
   h+='<div class="sectitle">Тривалість</div>'+
     '<div class="row"><label class="field grow"><span>Тижнів</span><input type="number" id="ph_w" inputmode="numeric" min="1" max="104" value="'+esc(PH.weeks)+'" placeholder="—"></label>'+
-    '<label class="field grow"><span>Початок</span><input type="date" id="ph_s" value="'+esc(PH.start)+'" max="'+today()+'"></label></div>'+
+    '<div class="field grow"><span>Початок</span>'+dtField('ph_s',{kind:'date',value:PH.start,max:today()})+'</div></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
     '<div class="sectitle">Для розрахунку</div>'+
     '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0.5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+

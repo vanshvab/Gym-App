@@ -90,7 +90,7 @@ function viewFinish(){
     '<label class="field"><span>Нотатка</span>'+
     '<textarea id="fin_note" rows="3" placeholder="Як пройшло, що запамʼятати на наступний раз" oninput="finSet(\'note\',this.value)">'+esc(f.note||'')+'</textarea></label>'+
     '<div class="row" style="margin-top:12px;align-items:flex-end">'+
-    '<label class="field grow"><span>Дата</span><input type="date" id="fin_date" max="'+today()+'" value="'+esc(f.date||d.date)+'" onchange="finSet(\'date\',this.value)"></label>'+
+    '<div class="field grow"><span>Дата</span>'+dtField('fin_date',{kind:'date',value:f.date||d.date,max:today(),onpick:v=>finSet('date',v)})+'</div>'+
     '<label class="field" style="width:118px"><span>Тривалість, хв</span><input type="number" id="fin_dur" inputmode="numeric" min="0" value="'+min+'" onchange="finDur(this.value)"></label></div>'+
     '<label class="field" style="margin-top:12px"><span>Місце</span>'+
     '<input type="text" id="fin_place" value="'+esc(f.place!=null?f.place:(ST.settings.place||''))+'" placeholder="Зал, дім, вулиця" oninput="finSet(\'place\',this.value)"></label>'+

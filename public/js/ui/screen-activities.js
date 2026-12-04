@@ -11,7 +11,7 @@ function actSheet(type){
     '<div class="row wrap" style="margin-bottom:14px">'+
       Object.keys(ACT).filter(k=>k!=='strength').map(k=>
       '<button class="pill '+(ACTTYPE===k?'acc':'')+'" onclick="actSheet(\''+k+'\')">'+ACT[k].n+'</button>').join('')+'</div>'+
-    '<label class="field"><span>Дата</span><input type="date" id="a_d" value="'+today()+'" max="'+today()+'"></label>'+
+    '<div class="field"><span>Дата</span>'+dtField('a_d',{kind:'date',value:today(),max:today()})+'</div>'+
     f.map(k=>'<label class="field" style="margin-top:10px"><span>'+FIELD[k][0]+', '+FIELD[k][1]+'</span>'+
       '<input type="text" inputmode="decimal" autocomplete="off"  id="a_'+k+'" step="'+(k==='dist'?'0.01':'1')+'"></label>').join('')+
     '<label class="field" style="margin-top:10px"><span>Нотатка</span><input type="text" id="a_note" placeholder="Де, як було"></label>'+

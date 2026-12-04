@@ -125,8 +125,7 @@ function cycleSheet(){
       '<div class="grow"><b>'+(d?esc(tr('День'))+' '+d+' '+esc(tr('циклу')):esc(tr('Перший день ще не записано')))+'</b>'+
       '<span>'+(lens.length?esc(tr('Середня довжина'))+' ~'+avg+' '+esc(tr('дн.')):esc(tr('Довжина зʼявиться після двох перших днів')))+'</span></div></div>'+
     '<div class="cydays">'+days+'</div>'+
-    '<label class="cyother">'+icon('calendar',16)+'<span>'+esc(CYD===today()?tr('Інший день'):fmtD(CYD))+'</span>'+
-      '<input type="date" max="'+today()+'" value="'+CYD+'" onchange="if(this.value){CYD=this.value;cycleSheet()}"></label>'+
+    dtField('cy_d',{kind:'date',value:CYD,max:today(),label:'День',onpick:v=>{if(v&&v!==CYD){CYD=v;cycleSheet()}}})+
     cyPeriodBtns(isStart)+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Кровотеча'))+'</div><div class="cyseg">'+CY_FLOW.map(([t,n])=>
       '<button aria-pressed="'+((rec.flow||0)===n&&(n>0||rec.flow!=null))+'" onclick="cySet(\'flow\','+n+')">'+drops(n)+'<span>'+esc(tr(t))+'</span></button>').join('')+'</div></div>'+
