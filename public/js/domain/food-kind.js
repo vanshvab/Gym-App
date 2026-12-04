@@ -13,19 +13,40 @@
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 const FOOD_KIND_RULES=[
-  /* drinks first: a juice, a shake or a coffee is named after what is in it */
-  ['potable-water',/\b(water|vann|farris|imsdal)\b|(^| )вода( |$)|mineralvann|sparkling/],
-  ['hot-beverage',/coffee|kaffe|espresso|cappuccino|latte|americano|кава|кофе/],
+  /* sweets that are named like drinks: Haribo Milkshakes are gummies */
+  ['candy',/haribo|vingummi|seigmenn|gummy|gummies|жуйк/],
+  /* packets named after what is in them: tuna in water is a tin, not water;
+     strawberry jam is a jar, not a strawberry */
+  ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk|makrell i tomat|sardin|консерв/],
+  ['jar-pb',/peanut butter|peanøttsmør|арахісова паста|nut butter|nøttesmør|nutella/],
+  ['jar-jam',/\bjam\b|syltetøy|marmelade|варення|варенье|джем|конфітюр/],
+  /* drinks first: a juice, a shake or a coffee is named after what is in it.
+     Brand words are matched as whole words — "cola" must not find
+     chocolate, nor "brus" bruschetta. */
+  ['can-energy',/red ?bull|monster|\bburn\b|celsius|nocco|battery|energy ?drink|energidrikk|енергетик/],
+  ['bottle-water',/\b(water|vann|farris|imsdal|bonaqua|evian|vichy)\b|(^| )вода( |$)|mineralvann|sparkling/],
+  ['bottle-cola',/\b(coca|cola|pepsi|colatonic)\b|coca-cola|кола/],
+  ['bottle-orange',/\bfanta\b|\bsolo\b|appelsinbrus|orange soda|mirinda|фанта/],
+  ['bottle-lime',/\bsprite\b|\b7 ?up\b|lemon ?lime|sitronbrus|mountain dew|спрайт/],
+  ['can-soda',/\bbrus\b|\bsoda\b|\bsoft ?drink|lemonade|limonade|лимонад|газован/],
+  ['espresso',/espresso|ristretto|еспресо|эспрессо/],
+  ['latte',/latte|cappuccino|flat ?white|macchiato|mocha|лате|капучино/],
+  ['coffee-togo',/coffee|kaffe|americano|cold brew|iskaffe|кава|кофе/],
   ['teacup-without-handle',/\btea\b|\bte\b|чай|matcha/],
-  ['beverage-box',/juice|\bjus\b|smoothie|сік|сок|nektar|nectar/],
-  ['cup-with-straw',/shake|protein ?drikk|protein ?drink|isolate|whey|cola|pepsi|fanta|sprite|brus|soda|energy ?drink|red ?bull|monster|burn\b|протеїн|протеин/],
+  ['juice-bottle',/juice|\bjus\b|сік|сок|nektar|nectar/],
+  ['beverage-box',/smoothie|смузі/],
+  ['powder-tub',/whey|isolate|casein powder|protein ?powder|proteinpulver|gainer|creatine|kreatin|креатин|сироватков/],
+  ['shaker',/shake|protein ?drikk|protein ?drink|proteindrikk|протеїн|протеин/],
   ['beer-mug',/\b(beer|øl|pils|lager|ipa|пиво)\b/],
   ['wine-glass',/\b(wine|vin|вино)\b/],
-  ['glass-of-milk',/milk|melk|молок|кефір|кефир|kefir|ряжанк|biola|cultura/],
+  ['glass-of-milk',/kefir|кефір|кефир|ряжанк|biola|cultura/],
+  ['milk-carton',/milk|melk|молок/],
 
   /* dairy and eggs */
   ['egg',/\begg|eggs|\begg\b|яйц|яєц|яйк|omelet|омлет/],
-  ['bowl-with-spoon',/yog|yoghurt|jogurt|йогурт|skyr|kvarg|quark|cottage|сир кисломол|творог|кисломол|\boat|havre|грануол|granola|müsli|musli|muesli|porridge|grøt|вівсян|овсян|frokostbland|cereal|пластів|хлоп/],
+  ['yogurt-cup',/yog|yoghurt|jogurt|йогурт|skyr|kvarg|quark|cottage|сир кисломол|творог|кисломол|\bfrozen yo/],
+  ['cereal-box',/frokostbland|cereal|corn ?flakes|cornflakes|granola|müsli|musli|muesli|cheerios|пластів|мюслі|гранол/],
+  ['bowl-with-spoon',/\boat|havre|porridge|grøt|вівсян|овсян|хлоп/],
   ['cheese-wedge',/chees|\bost\b|ostehøvel|norvegia|jarlsberg|mozzarel|parmes|cheddar|feta|brie|gouda|(^| )сир( |$)|сыр|halloumi|ricotta|mascarpone|brunost|geitost/],
   ['butter',/butter|smør|масло вершк|сливочн|margarin|bremykt/],
 
@@ -80,7 +101,8 @@ const FOOD_KIND_RULES=[
   ['avocado',/avocado|avokado|авокадо|guacamole/],
 
   /* vegetables */
-  ['tomato',/tomat|томат|помідор|помидор|ketchup|кетчуп/],
+  ['ketchup',/ketchup|кетчуп|\bsauce\b|\bsaus\b|sriracha|dressing|majones|mayo|соус|майонез/],
+  ['tomato',/tomat|томат|помідор|помидор/],
   ['roasted-sweet-potato',/sweet ?potato|søtpotet|батат/],
   ['potato',/potato|potet|картопл|картофел|fries|pommes|chips|чіпс|чипс|\bmos\b/],
   ['carrot',/carrot|gulrot|морква|морков/],
@@ -94,20 +116,22 @@ const FOOD_KIND_RULES=[
   ['garlic',/garlic|hvitløk|часник|чеснок/],
   ['mushroom',/mushroom|sopp|champignon|гриб|печериц/],
   ['eggplant',/eggplant|aubergine|баклажан/],
+  ['oil-bottle',/olive oil|olivenolje|\boil\b|\bolje\b|rapsolje|олія|масло олив|масло соняш/],
   ['olive',/olive|oliven|олив|маслин/],
   ['pea-pod',/\bpea|erter|горох|горошок|edamame/],
   ['beans',/bean|bønn|квасол|фасол|lentil|linser|сочевиц|чечевиц|chickpea|kikert|нут|hummus|хумус/],
 
   /* nuts, sweets, snacks */
   ['peanuts',/peanut|peanøtt|арахіс|арахис|\bnut|nøtt|горіх|орех|mandel|almond|мигдал|миндал|cashew|кеш'ю|кешью|walnut|valnøtt/],
-  ['chocolate-bar',/chocolate|sjokolade|шоколад|kvikk lunsj|freia|snickers|mars\b|twix|bounty|kitkat|protein ?bar|proteinbar|батончик|bar\b/],
+  ['protein-bar',/protein ?bar|proteinbar|barebells|quest bar|протеїновий батончик|батончик/],
+  ['chocolate-bar',/chocolate|sjokolade|шоколад|kvikk lunsj|freia|snickers|mars\b|twix|bounty|kitkat|\bbar\b/],
   ['cookie',/cookie|kjeks|печив|печень|biscuit|oreo|digestive|cracker|крекер/],
   ['doughnut',/donut|doughnut|smultring|пончик/],
   ['birthday-cake',/cake|kake|торт|тістеч|пирожн/],
   ['pie',/pie\b|pai\b|пиріг|пирог/],
   ['soft-ice-cream',/ice ?cream|iskrem|морозив|мороженое|gelato/],
   ['candy',/candy|godteri|smågodt|цукерк|конфет|gummy|seigmenn|marshmallow/],
-  ['honey-pot',/honey|honning|(^| )мед( |$)|мёд|syrup|sirup|jam\b|syltetøy|варення|варенье|nutella|peanut butter|peanøttsmør/],
+  ['honey-pot',/honey|honning|(^| )мед( |$)|мёд|syrup|sirup/],
   ['popcorn',/popcorn|попкорн/],
   ['pretzel',/pretzel|крендел/],
   ['shallow-pan-of-food',/tofu|тофу/],

@@ -33,9 +33,19 @@ t('every rule points at a picture that exists',()=>{
   if(!X.FOOD_ICONS['fork-and-knife'])throw new Error('no fallback');
 });
 t('names in four languages get the right picture',()=>{
-  const want={'Appelsin Juice By Sunniva':'beverage-box','Coop Kjøttdeig Av Svin 9%':'cut-of-meat','Gresk Yoghurt':'bowl-with-spoon',
+  const want={'Appelsin Juice By Sunniva':'juice-bottle','Coop Kjøttdeig Av Svin 9%':'cut-of-meat','Gresk Yoghurt':'yogurt-cup',
     'Fresh Jumbo Cage Eggs':'egg','Яйце, варене':'egg','КРУПА МАННА':'cooked-rice','Seifilet':'fish','Mozzarella By Eldorado':'cheese-wedge',
-    'Espresso':'hot-beverage','Chicken Breast Grilled':'poultry-leg','Вода':'potable-water','Сир твердий':'cheese-wedge','Banan':'banana','xyz':'fork-and-knife'};
+    'Espresso':'espresso','Chicken Breast Grilled':'poultry-leg','Вода':'bottle-water','Сир твердий':'cheese-wedge','Banan':'banana','xyz':'fork-and-knife'};
+  Object.keys(want).forEach(n=>eq(X.foodKind(n),want[n],n));
+});
+/* Each of these was drawn wrong on Ivan's phone: a brand word found inside
+   another word ("cola" in chocolate, "brus" in bruschetta), the water in
+   "tuna in water", the strawberry in strawberry jam, the shake in a gummy. */
+t('brand words are whole words, and a packet beats what is in it',()=>{
+  const want={'Dark chocolate 70–85%':'chocolate-bar','Italiamo · Bruschetta Brotaufstrich Paprika':'bell-pepper',
+    'Tuna, canned in water':'can-tuna','Syltetøy jordbær':'jar-jam','Nøttesmør':'jar-pb','Haribo · Milkshakes':'candy',
+    'Coca-Cola Zero':'bottle-cola','Fanta Orange':'bottle-orange','Red Bull':'can-energy','Cappuccino':'latte',
+    'Tine Lettmelk':'milk-carton','Whey 100':'powder-tub','Heinz Ketchup':'ketchup','Olive oil':'oil-bottle'};
   Object.keys(want).forEach(n=>eq(X.foodKind(n),want[n],n));
 });
 t('every base food has a picture other than the plate, from its English name',()=>{
