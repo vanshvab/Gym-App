@@ -713,7 +713,11 @@ function offFood(p){
   const n=p.nutriments||{};
   const kcal=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);
   const name=String(p.product_name_nb||p.product_name||p.product_name_en||'').trim();
-  const brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
+  /* The search service returns brands as tags: "xx:grante", where the two
+     letters are a language and "xx" means none. The tag is not a name. */
+  let brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
+  brand=brand.replace(/^[a-z]{2}:/,'').replace(/-/g,' ').trim();
+  if(brand&&brand===brand.toLowerCase())brand=brand.replace(/(^|\s)\S/g,c=>c.toUpperCase());
   if(!name||!(kcal>0))return null;
   /* The brand goes in front once: many products already start with it. */
   const full=brand&&name.toLowerCase().indexOf(brand.toLowerCase())!==0?brand+' · '+name:name;
@@ -734,7 +738,7 @@ function searchOnline(q){
   const show=function(ps){
     const b=$('#fonline'); if(!b||!live())return;
     const list=ps.map(offFood).filter(Boolean);
-    b.innerHTML=list.length?tr('<div class="sublabel">З магазинів · Open Food Facts</div>')+foodRows(list.slice(0,30),false)
+    b.innerHTML=list.length?tr('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false))
       :tr('<p class="muted sm" style="margin-top:12px">У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.</p>');
   };
   const old=function(){
@@ -756,7 +760,7 @@ function searchOnline(q){
   if(/^[\x20-\x7e]+$/.test(q))api('food/usda?q='+encodeURIComponent(q)).then(function(j){
     const b=$('#fusda'); if(!b||!live())return;
     const list=(j.foods||[]).map(usdaFood).filter(Boolean);
-    b.innerHTML=list.length?tr('<div class="sublabel">Загальні · USDA</div>')+foodRows(list.slice(0,15),false):'';
+    b.innerHTML=list.length?tr('<div class="sublabel">Загальні · USDA</div>'+foodRows(list.slice(0,15),false)):'';
   }).catch(function(){});
 }
 /* A USDA answer row → a food. */
