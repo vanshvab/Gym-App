@@ -125,7 +125,7 @@ const CAT=[
  X('Straight Arm Pulldown',['back'],[],'cable','isolation'),
  X('Back Squat',['quads'],['glutes','hams'],'barbell','compound',{len:1,rirMin:1}),
  X('Front Squat',['quads'],['glutes'],'barbell','compound',{len:1,rirMin:1}),
- X('Smith Machine Squat',['quads'],['glutes'],'machine','compound',{len:1}),
+ X('Smith Machine Squat',['quads'],['glutes'],'smith','compound',{len:1}),
  X('Hack Squat',['quads'],['glutes'],'machine','compound',{len:1}),
  X('Leg Press',['quads'],['glutes'],'machine','compound',{len:1}),
  X('Belt Squat',['quads'],['glutes'],'machine','compound',{len:1}),

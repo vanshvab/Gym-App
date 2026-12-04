@@ -80,10 +80,11 @@ const LIMB_OUT={
        eq:['barbell','smith','plate']}
 };
 const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
-/* Obviously one-sided by its own name. Crude, and crude on purpose: the
-   alternative is claiming a precision the catalogue does not carry. It is
-   used only to PREFER a movement, never to promise one is safe. */
-const ONE_SIDED=/single[- ]arm|one[- ]arm|single[- ]leg|one[- ]leg|unilateral|split squat|lunge|pistol|bulgarian|step[- ]?up|suitcase/i;
+/* There was a pattern here that matched movements obviously one-sided by
+   their own name, used to prefer such a movement when a limb was out. It is
+   gone, and subFor() says why: it could not reach the case it was for, and
+   the catalogue does not record which side a movement trains, so a name is
+   not grounds for calling one available. */
 
 /* ---------- the two stores ----------
    Both live in ST.profile, not in the intimate store: which machines a gym
@@ -214,12 +215,28 @@ function subFor(exId,used){
   const pool=allEx().filter(x=>
     x.id!==exId && !exBlocked(x.id) && x.t===e.t && x.pri.join('|')===pri && taken.indexOf(x.id)<0);
   if(!pool.length)return null;
-  const oneSided=limbsOut().length>0;
+  /* There is deliberately no bonus here for a one-sided movement when a limb
+     is out, though an earlier version of this function carried one, weighted
+     above every other term. It could never do what it was written to do: a
+     limb out of action blocks every movement that touches that limb's
+     muscles (exBlocked, above), so by the time the pool is built nothing in
+     it loads the injured side at all — measured, not assumed: with an arm
+     out, 0 of the 80 movements still available touch an arm. What the bonus
+     actually did was push a one-sided LEG movement ahead of a better
+     substitute for someone with an arm in a cast, outweighing both the
+     lengthened property and the movement family.
+
+     Unblocking a one-sided movement instead would be worse. The test was a
+     name match, and the catalogue does not record which side a movement
+     trains; deciding from the name that a left arm in a cast makes a
+     single-arm row available is the app claiming a precision it does not
+     have. Training the
+     working side is a real thing to do — it goes in as the lifter's own
+     logged movement, not as a substitution the app made for them. */
   const score=x=>
     (e.len&&x.len?2:0) +                      // keeps the lengthened property
     (e.g&&x.g===e.g?2:0) +                    // the same movement family
     (x.eq!==e.eq?1:0) +                       // off the equipment that failed
-    (oneSided&&ONE_SIDED.test(x.name)?3:0) +  // the working side can still train
     Math.min(3,(use[x.id]||0)/4);             // something already known
   return pool.slice().sort((a,b)=>score(b)-score(a)||(use[b.id]||0)-(use[a.id]||0))[0].id;
 }

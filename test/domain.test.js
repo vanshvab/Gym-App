@@ -729,6 +729,46 @@ t('saving without the answer leaves the plan exactly as it was',()=>{
   is(res.changes.length,1,'but the change was reported back');
   is(JSON.stringify(m.days),before,'the program is untouched');
 });
+/* One movement in the catalogue was filed under the wrong equipment, and the
+   two features that read equipment both believed it: a lifter whose gym has
+   no Smith machine was offered a Smith squat, and so was a lifter with an arm
+   in a cast, while the barbell squat next to it was correctly taken out. */
+t('every movement that needs a particular machine is filed under it',()=>{
+  const {api:B}=boot();
+  B.allEx().forEach(e=>{
+    if(/^Smith Machine /.test(e.name))
+      is(e.eq,'smith',e.name+' is filed as "'+e.eq+'"');
+  });
+  B.gymState().eq.smith=false;
+  const left=B.allEx().filter(x=>!B.exBlocked(x.id)).filter(x=>/^Smith Machine /.test(x.name));
+  is(left.length,0,'a gym with no Smith machine is offered none of them');
+});
+/* subFor() scored a replacement higher, above every other criterion, when its
+   NAME looked one-sided and any limb was out. It could not reach the case it
+   was written for — a limb out blocks every movement touching that limb — so
+   all it did was reorder work on the healthy pair. The file is read here
+   because the defect was the presence of the term, and a behavioural test
+   cannot see it: with a limb out the pool changes anyway, since a barbell
+   needs two hands. */
+t('choosing a replacement does not read a movement\'s name',()=>{
+  const src=require('fs').readFileSync(__dirname+'/../public/js/domain/avoid.js','utf8');
+  const sub=src.slice(src.indexOf('function subFor'));
+  const body=sub.slice(0,sub.indexOf('\n}\n')+1);
+  const code=body.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
+  ok(!/\.name/.test(code),'subFor() reads the catalogue, not the label on it');
+  ok(!/single|unilateral|lunge|pistol|bulgarian|suitcase/i.test(code),
+     'and no name pattern decides a substitution');
+});
+t('a workout with nothing marked off is refused, and nothing is written',()=>{
+  const {B,m,d}=liveDraft();
+  d.entries.forEach(en=>en.sets.forEach(s=>{s.done=false}));
+  const before=JSON.stringify(m.days), n=B.ST.sessions.length;
+  const res=B.commitSession(d,{now:T0+3600000});
+  is(res,null,'refused');
+  is(B.ST.sessions.length,n,'nothing reached history: an empty session used to count as a workout');
+  is(JSON.stringify(m.days),before,'and the plan was not touched on the way');
+  ok(B.ST.draft===d||B.ST.draft===null||B.ST.draft===undefined,'the draft was not consumed');
+});
 t('saving with the answer writes the shape from this week on, and leaves the past alone',()=>{
   const {B,m,d}=liveDraft();
   d.week=2;d.entries[0].sets.push({w:60,reps:8,rir:2,done:true,warm:false,fail:false});
@@ -1700,6 +1740,11 @@ t('a limb out of action, and the scenarios that are not a sore muscle',()=>{
      hands goes too — erring toward removing too much. */
   is(B.exBlocked(id('Back Squat')).why,'limbEq','a barbell squat goes, because you must hold the bar');
   is(B.exBlocked(id('Leg Press')),null,'machine leg work survives');
+  /* Why there is no bonus in subFor() for a one-sided movement when a limb
+     is out: nothing left to choose from touches that limb, so such a bonus
+     can only ever reorder work on the healthy pair. */
+  ok(!left.some(e=>e.pri.concat(e.sec||[]).some(k=>B.LIMB_OUT.arm.mus.indexOf(k)>=0)),
+     'nothing available loads the limb that is out, so a one-sided preference has nothing to prefer');
   B.limbsOut().length=0;
 
   /* Between the shoulder blades, and the difference a tear makes. */

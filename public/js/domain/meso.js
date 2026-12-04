@@ -728,6 +728,14 @@ function applyFeedback(m,sess){
    nobody answered keeps it (`odd`), so it is not later read as normal.      */
 function commitSession(d,o){
   o=o||{};
+  /* A session with nothing marked off is not a session. The logger already
+     refuses to open the finish screen in that state, but the invariant
+     belongs here, next to the write: the filter below empties such a draft
+     anyway, and what used to reach history was a workout with no exercises
+     in it that the profile still counted — one more workout done, one more
+     week in the streak, on nothing. Refuse before anything is mutated, so a
+     caller that is not the logger cannot write it either. */
+  if(!d||!(d.entries||[]).some(en=>(en.sets||[]).some(s=>s.done)))return null;
   const m=ST.mesos.find(x=>x.id===d.mesoId), now=o.now||Date.now(), f=d.fin||{};
   /* Before anything is written into the plan: both the routine changes and
      the feedback write "from this week on", and need the week to exist. */

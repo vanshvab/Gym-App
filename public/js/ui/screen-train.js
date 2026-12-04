@@ -726,7 +726,11 @@ function finishSession(update){
   d.fin=d.fin||{};
   if(d.fin.place==null)d.fin.place=ST.settings.place||'';
   d.fin.place=d.fin.place.trim();ST.settings.place=d.fin.place;
-  const res=commitSession(d,{updateRoutine:!!update}), m=res.meso;
+  const res=commitSession(d,{updateRoutine:!!update});
+  /* Refused: nothing was marked off. The draft is left exactly as it was,
+     so the lifter can tick what was actually done and save again. */
+  if(!res){toast('Жодного сету не відмічено');return}
+  const m=res.meso;
   closeSheet();NAV=[];skipRest();
   render();window.scrollTo(0,0);
   /* The sheet appears when there is something to say. A first session has no
