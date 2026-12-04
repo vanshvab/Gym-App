@@ -136,6 +136,29 @@ async function pushSubscribe(){
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
   }
   await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}});
+  notifSync(true);
+}
+/* ---------- what to send: per kind, and quiet hours ----------
+   Kept in the app's own settings (so it travels with an export) and mirrored
+   to the server, which decides at send time. Supplements and measurements
+   keep the switches they already had beside their own blocks; the screen
+   below flips those same switches, so there is one truth for each. */
+function notifPrefs(){
+  const s=ST.settings;
+  if(!s.notifOff||typeof s.notifOff!=='object')s.notifOff={};
+  if(!s.quiet||typeof s.quiet!=='object')s.quiet={on:false,from:22,to:8};
+  return{off:s.notifOff,quiet:s.quiet};
+}
+const notifOn=k=>!notifPrefs().off[k];
+let NOTIFT=0;
+function notifSync(now){
+  clearTimeout(NOTIFT);
+  NOTIFT=setTimeout(function(){
+    if(!signedIn())return;
+    const p=notifPrefs();
+    api('push/prefs',{method:'POST',body:{off:Object.keys(p.off).filter(k=>p.off[k]),quiet:p.quiet,
+      tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC')}}).catch(function(){});
+  },now?0:600);
 }
 /* Asked from a tap, never on its own: a permission prompt nobody asked for is
    the one people deny, and a denial cannot be asked again. */

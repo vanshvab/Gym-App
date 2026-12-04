@@ -205,13 +205,14 @@ self.addEventListener('push', e => {
     /* The end of a rest, with the app on screen: the timer in the Island has
        already said it. The push still has to be shown (Safari), so it comes
        silent and is taken away at once instead of doubling the signal. */
-    const seen = d.kind === 'rest' && cl.some(c => c.visibilityState === 'visible');
+    const seen = (d.kind === 'rest' && cl.some(c => c.visibilityState === 'visible')) || !!d.quiet;
     await self.registration.showNotification(d.title || 'OVERHUMAN', {
       body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag && !seen, silent: seen,
       icon: '/icon-180.png?v=3', badge: '/icon-180.png?v=3',
       data: { url: d.url || '/' },
     });
-    if (seen) (await self.registration.getNotifications({ tag: d.tag })).forEach(n => n.close());
+    /* Quiet hours: silent, but left on the lock screen to read in the morning. */
+    if (seen && !d.quiet) (await self.registration.getNotifications({ tag: d.tag })).forEach(n => n.close());
   })());
 });
 

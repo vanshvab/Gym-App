@@ -129,7 +129,7 @@ function setSheet(){
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
     h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+
-      '<small>'+esc(tr({on:'Увімкнено',off:'Вимкнено',denied:'Заборонено в телефоні',home:'Потрібен значок на головному екрані',none:'Браузер не підтримує'}[ps]||'Вимкнено'))+'</small></span>'+icon('fwd',16)+'</button>';
+      '<small>'+esc(tr(ps==='on'&&notifPrefs().quiet.on?'Увімкнено · тихі години':{on:'Увімкнено',off:'Вимкнено',denied:'Заборонено в телефоні',home:'Потрібен значок на головному екрані',none:'Браузер не підтримує'}[ps]||'Вимкнено'))+'</small></span>'+icon('fwd',16)+'</button>';
   }
   /* Theme, language and units are set once and then left alone: one row
      that says what they are, the switches a tap away. */
@@ -154,10 +154,51 @@ function profileSheet(){setSheet()}
 function setGoalS(g){setGoal(g);setSheet()}
 function setThemeS(t){setTheme(t);appSheet()}
 function setLangS(l){setLang(l);appSheet()}
+/* Notifications, laid out the way iOS lays out an app's own: one switch that
+   lets them through at all, then each kind in its group, then quiet hours.
+   With the main switch off nothing below it is shown — there is nothing to
+   tune yet. The hours appear only once quiet hours are on. */
 function notifSheet(){
-  sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3 id="notifsh">'+esc(tr('Сповіщення'))+'</h3>'+
-    '<div class="card setcard">'+pushRow()+'</div>');
+  const st=typeof pushState==='function'?pushState():'none', on=st==='on';
+  const sec=t=>'<div class="setsec">'+esc(tr(t))+'</div>';
+  let h='<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3 id="notifsh">'+esc(tr('Сповіщення'))+'</h3>';
+  if(st==='home')h+='<div class="card setcard"><button class="swrow" onclick="pushHomeSheet()">'+icon('bell',18)+
+    '<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('На iPhone — коли OVERHUMAN на головному екрані'))+'</span></span>'+icon('fwd',16)+'</button></div>';
+  else if(st==='none')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Цей браузер не вміє сповіщень'))+'</span></span></div></div>';
+  else if(st==='denied')h+='<div class="card setcard"><div class="swrow">'+icon('bell',18)+'<span class="grow"><span class="swl">'+esc(tr('Дозволити сповіщення'))+'</span><span class="tiny dim swsub">'+esc(tr('Заборонено в налаштуваннях телефона. Дозволь там сповіщення для OVERHUMAN.'))+'</span></span></div></div>';
+  else h+='<div class="card setcard">'+switchRow('Дозволити сповіщення',on,'pushSet',{icon:'bell'})+'</div>';
+  if(!on){sheet(h);return}
+  const sp=suppState(), hasSupp=suppMine().length>0;
+  h+=sec('Тренування')+'<div class="card setcard">'+
+    switchRow('Кінець відпочинку',notifOn('rest'),'notifSetRest',{icon:'timer',sub:'Коли телефон заблоковано'})+'</div>';
+  h+=sec('Друзі')+'<div class="card setcard">'+
+    switchRow('Повідомлення',notifOn('msg'),'notifSetMsg',{icon:'comment'})+
+    switchRow('Запити в друзі',notifOn('friends'),'notifSetFriends',{icon:'crew'})+
+    switchRow('Запрошення на тренування',notifOn('invite'),'notifSetInvite',{icon:'calendar'})+'</div>';
+  h+=sec('Нагадування')+'<div class="card setcard">'+
+    (hasSupp?switchRow('Добавки',!!sp.remind,'notifSetSupp',{icon:'pill',sub:'У час прийому'})
+      :'<button class="swrow" onclick="closeSheet();openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
+    switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+'</div>';
+  const q=notifPrefs().quiet;
+  h+='<div class="card setcard" style="margin-top:22px">'+
+    switchRow('Тихі години',!!q.on,'notifSetQuiet',{icon:'sleep',sub:'Без звуку. Кінець відпочинку — завжди зі звуком.'})+
+    (q.on?quietStep('Від','from',q.from)+quietStep('До','to',q.to):'')+'</div>';
+  sheet(h);
 }
+function quietStep(label,k,v){
+  return'<div class="setrow2 setinline"><span>'+esc(tr(label))+'</span><b class="num">'+String(v).padStart(2,'0')+':00</b>'+
+    '<span class="istep"><button aria-label="−" onclick="notifQuietStep(\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
+    '<button aria-label="+" onclick="notifQuietStep(\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
+}
+function notifFlip(k,v){notifPrefs().off[k]=v!=='1';save();notifSync();notifSheet();if(k==='rest'&&typeof restSync==='function')restSync()}
+function notifSetRest(v){notifFlip('rest',v)}
+function notifSetMsg(v){notifFlip('msg',v)}
+function notifSetFriends(v){notifFlip('friends',v)}
+function notifSetInvite(v){notifFlip('invite',v)}
+function notifSetSupp(v){suppState().remind=v==='1';save();suppSync();notifSheet()}
+function notifSetMeasure(v){ST.settings.msRemind=v==='1';save();remindSync();notifSheet()}
+function notifSetQuiet(v){notifPrefs().quiet.on=v==='1';save();notifSync();notifSheet()}
+function notifQuietStep(k,d){const q=notifPrefs().quiet;q[k]=((q[k]+d)%24+24)%24;save();notifSync();notifSheet()}
 function appSheet(){
   sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Тема, мова, одиниці'))+'</h3>'+
     '<div class="card setcard">'+

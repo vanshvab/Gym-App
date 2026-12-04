@@ -5,7 +5,7 @@
    app — an action no scanner takes. */
 
 import { researchPut, researchDrop, researchGet } from './research.js';
-import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest } from './push.js';
+import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings } from './push.js';
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
 
@@ -980,6 +980,7 @@ async function api(req, env, url, ctx) {
     if (!(await saveLang(env, me.id, body.lang))) return bad('Невідома мова');
     return json({ ok: true });
   }
+  if (p === 'push/prefs' && method === 'POST') { await saveSettings(env, me.id, body); return json({ ok: true }); }
   if (p === 'push/rest' && method === 'POST') {
     if (!(await setRest(env, me.id, body, url.origin))) return bad('Невірний час відпочинку');
     return json({ ok: true });

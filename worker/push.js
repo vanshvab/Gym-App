@@ -40,6 +40,10 @@ export async function pushTables(env) {
        server, long after the page that knew the language has closed. */
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_prefs (
       user_id TEXT PRIMARY KEY, lang TEXT NOT NULL)`),
+    /* Which kinds the person turned off, and their quiet hours. */
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_settings (
+      user_id TEXT PRIMARY KEY, off TEXT NOT NULL DEFAULT '[]', q_on INTEGER NOT NULL DEFAULT 0,
+      q_from INTEGER NOT NULL DEFAULT 22, q_to INTEGER NOT NULL DEFAULT 8, tz TEXT NOT NULL DEFAULT 'UTC')`),
   ]);
   READY = true;
 }
@@ -123,6 +127,40 @@ function localize(msg, lang) {
   return out;
 }
 
+/* ---------- what the person wants ----------
+   Each push has a kind; kinds are grouped the way the settings screen shows
+   them. Supplements and measurements are switched on and off where they are
+   set up (their own on_ flag above), so only these four can be muted here. */
+const CAT = { rest: 'rest', msg: 'msg', request: 'friends', friend: 'friends', invite: 'invite' };
+const MUTABLE = ['rest', 'msg', 'friends', 'invite'];
+export async function saveSettings(env, userId, b) {
+  await pushTables(env);
+  const off = (Array.isArray(b.off) ? b.off : []).filter(k => MUTABLE.includes(k));
+  const q = b.quiet || {};
+  const hr = (v, d) => Number.isInteger(+v) && +v >= 0 && +v <= 23 ? +v : d;
+  let tz = String(b.tz || 'UTC').slice(0, 64);
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
+  await env.DB.prepare(`INSERT INTO push_settings (user_id,off,q_on,q_from,q_to,tz) VALUES (?1,?2,?3,?4,?5,?6)
+    ON CONFLICT(user_id) DO UPDATE SET off=?2, q_on=?3, q_from=?4, q_to=?5, tz=?6`)
+    .bind(userId, JSON.stringify(off), q.on ? 1 : 0, hr(q.from, 22), hr(q.to, 8), tz).run();
+  return true;
+}
+/* Pure, for the tests. 22→8 wraps past midnight; from = to means never. */
+function inQuiet(from, to, hour) {
+  if (from === to) return false;
+  return from < to ? hour >= from && hour < to : hour >= from || hour < to;
+}
+/* 'drop' | 'quiet' | 'send'. Quiet hours do not drop anything: the push
+   arrives without sound and waits on the lock screen. The end of a rest the
+   person started themselves always rings. */
+function gate(st, kind, hour) {
+  if (!st) return 'send';
+  let off = []; try { off = JSON.parse(st.off || '[]'); } catch (e) {}
+  if (CAT[kind] && off.includes(CAT[kind])) return 'drop';
+  if (st.q_on && kind !== 'rest' && inQuiet(st.q_from, st.q_to, hour)) return 'quiet';
+  return 'send';
+}
+
 /* Sends to every device the person has subscribed. Never throws: a push that
    fails must not fail the message or request that caused it. */
 export async function notify(env, userId, msg, origin) {
@@ -130,7 +168,13 @@ export async function notify(env, userId, msg, origin) {
     await pushTables(env);
     const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?1').bind(userId).all();
     if (!results || !results.length) return;
-    const payload = JSON.stringify(localize(msg, await userLang(env, userId))).slice(0, 3000);
+    const st = await env.DB.prepare('SELECT * FROM push_settings WHERE user_id = ?1').bind(userId).first();
+    let hour = 12; try { if (st) hour = localNow(st.tz).hour; } catch (e) {}
+    const g = gate(st, msg.kind, hour);
+    if (g === 'drop') return;
+    const out = localize(msg, await userLang(env, userId));
+    if (g === 'quiet') out.quiet = true;
+    const payload = JSON.stringify(out).slice(0, 3000);
     await Promise.all(results.map(async s => {
       try {
         const r = await fetch(s.endpoint, {
@@ -341,4 +385,4 @@ export async function clearRest(env, userId) {
   await restStub(env, userId).fetch('https://rest/', { method: 'POST', body: JSON.stringify({ op: 'clear' }) });
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan };
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate };

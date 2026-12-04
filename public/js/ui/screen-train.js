@@ -684,7 +684,7 @@ function restNext(ei){
 }
 function restSync(){
   if(!signedIn()||!pushLive())return;
-  const r=ST.draft&&ST.draft.rest, end=r&&r.end>Date.now()?r.end:0;
+  const r=ST.draft&&ST.draft.rest, end=r&&r.end>Date.now()&&notifOn('rest')?r.end:0;
   if(end===RESTSENT)return;
   const was=RESTSENT; RESTSENT=end;
   if(end){const n=restNext(r.ex);api('push/rest',{method:'POST',body:{end,ex:n.ex,next:n.next}}).catch(function(){RESTSENT=was})}

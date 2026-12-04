@@ -67,6 +67,19 @@ const ok=(v,what)=>{if(v){pass++;console.log('PASS '+what)}else{fail++;console.l
   ok(T.restPlan({end:t0+16*60e3},t0)===null,'more than 15 minutes is refused');
   ok(T.restPlan({end:'x'},t0)===null,'nonsense is refused');
   ok(T.restPlan({end:t0+60e3,ex:'x'.repeat(200)},t0).ex.length===60,'names are cut to fit a banner');
+
+  /* settings: muted kinds are dropped, quiet hours make it silent, the rest always rings */
+  ok(T.inQuiet(22,8,23)&&T.inQuiet(22,8,3)&&!T.inQuiet(22,8,8)&&!T.inQuiet(22,8,12),'22–8 wraps past midnight');
+  ok(T.inQuiet(13,15,14)&&!T.inQuiet(13,15,15),'a daytime window works too');
+  ok(!T.inQuiet(9,9,9),'from = to is never quiet');
+  const S=o=>Object.assign({off:'[]',q_on:0,q_from:22,q_to:8},o);
+  ok(T.gate(null,'msg',3)==='send','no settings means everything goes');
+  ok(T.gate(S({off:'["msg"]'}),'msg',12)==='drop','a muted kind is not sent');
+  ok(T.gate(S({off:'["friends"]'}),'request',12)==='drop'&&T.gate(S({off:'["friends"]'}),'friend',12)==='drop','friends covers requests and accepts');
+  ok(T.gate(S({q_on:1}),'msg',23)==='quiet','quiet hours make it silent');
+  ok(T.gate(S({q_on:1}),'rest',23)==='send','the rest still rings at night');
+  ok(T.gate(S({q_on:1}),'msg',12)==='send','outside the hours it rings');
+  ok(T.gate(S({off:'["msg"]'}),'supp',12)==='send','supplements are switched where they are set up');
   ok(T.localNow('Europe/Oslo').date.length===10,'local date in the person\'s own time zone');
   /* supplements: at the time, once more an hour later, never twice, never when ticked */
   const it=[{date:'2026-12-04',time:'08:15',id:'vitd',name:'D3',taken:false},{date:'2026-12-04',time:'08:15',id:'multi',name:'Multi',taken:true},{date:'2026-12-05',time:'08:15',id:'vitd',name:'D3',taken:false}];
