@@ -41,8 +41,21 @@ function aiImportPayload(columns,rows){
 /* Returns {cols:{field:column}, app, why} or null. Null is the normal answer
    today, and the answer to every failure: no key, no network, a reply that
    does not make sense. Nobody waits on it and nothing depends on it. */
+/* Said once per visit, not once per import: a person who retries a file
+   three times does not need telling three times. */
+let AI_SAID=0;
+function aiSaidOnce(msg,sub){
+  if(AI_SAID)return;
+  AI_SAID=1;
+  if(typeof toast==='function')toast(msg,{kind:'info',sub:sub});
+}
 async function aiSuggestMapping(columns,sampleRows){
   if(!AI_IMPORT.on)return null;
+  /* The assistant is metered per person, so the Worker refuses it without a
+     session — correctly, and with a 401. Asking anyway would spend a request
+     to be told that, and would surface as a failure in the branch below. The
+     import itself needs no account, so this is silent by design. */
+  if(typeof signedIn==='function'&&!signedIn())return null;
   try{
     const sent=aiImportPayload(columns,sampleRows);
     const r=await api(AI_IMPORT.path,{method:'POST',body:sent});
@@ -50,8 +63,8 @@ async function aiSuggestMapping(columns,sampleRows){
        like a broken feature: the person pressed a thing and nothing happened.
        The mapper carries on by itself either way. */
     if(r&&r.off&&r.reason==='limit'){
-      if(typeof toast==='function')toast('Ліміт помічника на сьогодні вичерпано',
-        {kind:'info',sub:'Стовпці доведеться вибрати вручну — усе інше працює як завжди'});
+      aiSaidOnce('Ліміт помічника на сьогодні вичерпано',
+        'Стовпці доведеться вибрати вручну — усе інше працює як завжди');
       return null;
     }
     if(!r||r.off||!r.cols||typeof r.cols!=='object')return null;
@@ -62,5 +75,16 @@ async function aiSuggestMapping(columns,sampleRows){
     });
     if(!Object.keys(cols).length)return null;
     return{cols:cols,app:typeof r.app==='string'?r.app.slice(0,40):'',why:typeof r.why==='string'?r.why.slice(0,400):''};
-  }catch(e){return null}
+  }catch(e){
+    /* The provider had a bad day, the network went, the Worker answered
+       something that is not an answer. Silence here is the failure the
+       comment above describes: the person pressed a thing and nothing
+       happened, and nothing on screen says whether the assistant is thinking,
+       broken, or simply not for them. So it is said once, in the same calm
+       terms as the ceiling — the import is unaffected either way, which is
+       the part that matters and the part the message leads with. */
+    aiSaidOnce('Помічник зараз недоступний',
+      'Стовпці доведеться вибрати вручну — імпорт від цього не залежить');
+    return null;
+  }
 }

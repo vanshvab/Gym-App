@@ -803,38 +803,6 @@ async function api(req, env, url, ctx) {
   const body = method === 'POST' || method === 'DELETE'
     ? await req.json().catch(() => ({})) : {};
 
-  /* Second-chance reading of an imported picture. The phone asks for this
-     only when its own read came back thin, and the answer is parsed by the
-     same program reader as everything else — a model that invents an
-     exercise gets no more trust than a person who typed one. */
-  if (p === 'import/vision' && method === 'POST') {
-    if (!env.AI) return json({ off: true, reason: 'unset' });
-    await aiTables(env);
-    /* The same picture, imported twice, is read once. Checked before the
-       ceilings: a cached answer spends nothing, so refusing it for being
-       over a budget it does not touch would be wrong. */
-    const hash = await aiHash('vision:' + String(body.image || '').slice(0, 200000));
-    const L = aiLimits(env);
-    const hit = await env.DB.prepare(
-      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
-    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
-    if (hit && hit.text) return json({ text: hit.text, cached: true });
-
-    const no = await aiRoom(env, me);
-    if (no) return json({ off: true, reason: 'limit', limit: no });
-
-    const text = await aiReadProgramImage(env, body.image);
-    /* Workers AI is billed in neurons against the account's own allowance
-       rather than per token, so there is no dollar figure to add to the
-       day's total — but the call still counts against the per-user
-       ceilings, which is what stops a loop here. */
-    await aiLog(env, me, 'vision', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
-    if (text) await env.DB.prepare(
-      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
-    ).bind(hash, 'vision', text, now()).run();
-    return json({ text: text || '' });
-  }
-
   /* --- public --- */
   if (p === 'auth/request' && method === 'POST') {
     const email = normEmail(body.email);
@@ -918,6 +886,55 @@ async function api(req, env, url, ctx) {
   if (p === 'push/sub' && method === 'DELETE') { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); }
 
   if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
+
+  /* Second-chance reading of an imported picture. The phone asks for this
+     only when its own read came back thin, and the answer is parsed by the
+     same program reader as everything else — a model that invents an
+     exercise gets no more trust than a person who typed one.
+
+     This sat ABOVE the session gate while reading `me`, which does not exist
+     up there. Every call therefore threw a ReferenceError that the handler's
+     own catch turned into 500 "Внутрішня помилка" — on a route that spends
+     the account's own AI allowance and is metered per person, so a signed-out
+     caller was being told the server was broken rather than that they were
+     not signed in. It belongs below the gate, with the rest of what costs
+     money. */
+  if (p === 'import/vision' && method === 'POST') {
+    /* The picture is checked before anything is hashed, read from the
+       database or sent anywhere: a junk body is a bad request, not a
+       budget decision and not an empty answer. The same test the reader
+       applies, applied where it can still produce an honest status. */
+    const img = String(body.image || '');
+    if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
+      return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
+    if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
+
+    if (!env.AI) return json({ off: true, reason: 'unset' });
+    await aiTables(env);
+    /* The same picture, imported twice, is read once. Checked before the
+       ceilings: a cached answer spends nothing, so refusing it for being
+       over a budget it does not touch would be wrong. */
+    const hash = await aiHash('vision:' + img.slice(0, 200000));
+    const L = aiLimits(env);
+    const hit = await env.DB.prepare(
+      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
+    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
+    if (hit && hit.text) return json({ text: hit.text, cached: true });
+
+    const no = await aiRoom(env, me);
+    if (no) return json({ off: true, reason: 'limit', limit: no });
+
+    const text = await aiReadProgramImage(env, img);
+    /* Workers AI is billed in neurons against the account's own allowance
+       rather than per token, so there is no dollar figure to add to the
+       day's total — but the call still counts against the per-user
+       ceilings, which is what stops a loop here. */
+    await aiLog(env, me, 'vision', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
+    if (text) await env.DB.prepare(
+      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+    ).bind(hash, 'vision', text, now()).run();
+    return json({ text: text || '' });
+  }
 
   if (p === 'state' && method === 'GET') { await stateTables(env); return json(await readState(env, me.id)); }
   if (p === 'state' && method === 'POST') { await stateTables(env); return writeState(env, me, body); }

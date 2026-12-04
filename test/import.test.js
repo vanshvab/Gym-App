@@ -15,21 +15,37 @@ const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js',
  'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
-let SENT=[],REPLY=null;
+/* Every boot gets its own recorders. The async tests here are started
+   together and interleave, so one shared array makes a test's assertions
+   depend on which other test happened to be mid-await — the result is a
+   suite that passes or fails by timing. `io` belongs to the context it was
+   made for. */
 function boot(){
   const mem={};
+  const io={sent:[],toasts:[],reply:null,signed:true};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     LOC:()=>'uk-UA',
     /* the sheet is the UI's; here it is only a sink so the import can finish */
     sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},
     /* the cloud client: here it only records what the import would have sent */
-    api:async(path,opts)=>{SENT.push({path,body:opts&&opts.body});return REPLY}};
+    api:async(path,opts)=>{
+      const rec={path,body:opts&&opts.body};
+      io.sent.push(rec);
+      const r=io.reply;
+      if(r instanceof Error)throw r;
+      return r},
+    /* Signed in by default, which is what the assistant needs; a test that
+       cares flips it. And every toast is kept, because "the person pressed a
+       thing and nothing happened" is the failure being guarded against. */
+    signedIn:()=>io.signed,
+    toast:(msg,o)=>{io.toasts.push({msg,sub:o&&o.sub})}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   const names=[...src.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
     ',get ST(){return ST}};',ctx);
+  ctx.__api.io=io;
   return ctx.__api;
 }
 
@@ -576,7 +592,8 @@ t('coverage shows the stretches and the gaps between sources',()=>{
 
 /* ---------- the assistant's seam ---------- */
 t('only column names and bare numbers ever leave, and off is still a normal answer',async()=>{
-  const A=boot(); SENT=[]; REPLY={cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name',kg:'Not A Column',bogus:'Date'},app:'Some App',why:'бо так'};
+  const A=boot();
+  A.io.reply={cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name',kg:'Not A Column',bogus:'Date'},app:'Some App',why:'бо так'};
   const cols=['Date','Time','Food Name','Calories (kcal)','Notes'];
   const rows=[['2026-03-15','10:00 AM','Banana, Fresh','88',''],['2026-03-15','8:24 PM','Grandma\'s soup','310','felt sick today'],
               ['1 Dec 2026, 18:30','20:15','4korn','342','x'],['2026-03-16','','secret fourth row','1','']];
@@ -587,7 +604,7 @@ t('only column names and bare numbers ever leave, and off is still a normal answ
   is(A.AI_IMPORT.on,true,'on, with ceilings above it in worker/index.js');
   A.AI_IMPORT.on=false;
   is(await A.aiSuggestMapping(cols,rows),null,'switched off: null, and the mapper stands alone — ');
-  is(SENT.length,0,'nothing was sent anywhere: ');
+  is(A.io.sent.length,0,'nothing was sent anywhere: ');
   A.AI_IMPORT.on=true;
   const p=A.aiImportPayload(cols,rows);
   is(p.columns,cols);
@@ -598,14 +615,57 @@ t('only column names and bare numbers ever leave, and off is still a normal answ
   ok(JSON.stringify(p).indexOf('Banana')<0&&JSON.stringify(p).indexOf('soup')<0&&JSON.stringify(p).indexOf('sick')<0);
   /* the reply is somebody else's text: only what fits is kept */
   const s=await A.aiSuggestMapping(cols,rows);
-  is(SENT.length,1); is(SENT[0].path,'import/suggest'); is(SENT[0].body,p,'exactly the redacted payload is what goes: ');
+  is(A.io.sent.length,1); is(A.io.sent[0].path,'import/suggest');
+  is(A.io.sent[0].body,p,'exactly the redacted payload is what goes: ');
   is(s,{cols:{date:'Date',kcal:'Calories (kcal)',name:'Food Name'},app:'Some App',why:'бо так'},'unknown fields and columns that are not in the file are dropped: ');
-  REPLY={off:true,reason:'unset'};
+  A.io.reply={off:true,reason:'unset'};
   is(await A.aiSuggestMapping(cols,rows),null,'a Worker with no key answers off: ');
   /* and a ceiling reached is the same answer to the caller: the mapper
      carries on by itself, which is the whole point of the fallback */
-  REPLY={off:true,reason:'limit',limit:'userDay'};
+  A.io.reply={off:true,reason:'limit',limit:'userDay'};
   is(await A.aiSuggestMapping(cols,rows),null,'a ceiling reached is also just null: ');
+});
+
+/* ---------- when the assistant cannot answer ----------
+   The mapper falling back to its own rules is correct. Doing it in silence
+   is not: the person chose a file, something was supposed to help, and
+   nothing on screen says whether it is thinking, broken, or not for them.
+   The ceiling has said so plainly for a while; a provider having a bad day
+   used to say nothing at all.                                              */
+t('a failed assistant says so, once, and the import carries on',async()=>{
+  const A=boot();
+  const cols=['Date','Calories (kcal)'], rows=[['2026-03-15','88']];
+  A.io.reply=new Error('502 Bad Gateway');
+  is(await A.aiSuggestMapping(cols,rows),null,'the caller still just gets null: ');
+  is(A.io.toasts.length,1,'and the person is told: ');
+  is(A.io.toasts[0].msg,'Помічник зараз недоступний');
+  ok(/імпорт/i.test(A.io.toasts[0].sub),'the message leads with the import being unaffected');
+  /* Twice in a row is one message, not two: a person retrying a file does
+     not need telling again. */
+  is(await A.aiSuggestMapping(cols,rows),null);
+  is(await A.aiSuggestMapping(cols,rows),null);
+  is(A.io.toasts.length,1,'still said once: ');
+});
+
+t('a ceiling is said in words too, not just swallowed',async()=>{
+  const A=boot();
+  A.io.reply={off:true,reason:'limit',limit:'userDay'};
+  is(await A.aiSuggestMapping(['Date'],[['2026-03-15']]),null);
+  is(A.io.toasts.length,1);
+  ok(/Ліміт/.test(A.io.toasts[0].msg),'the ceiling is named: ');
+});
+
+t('signed out, the assistant is not asked at all',async()=>{
+  /* It is metered per person, so the Worker refuses it with 401. Asking
+     anyway spends a request to be told that, and would surface through the
+     failure branch above as "the assistant is unavailable" — which is not
+     what happened. The import needs no account, so this is silent. */
+  const A=boot();
+  A.io.signed=false;
+  A.io.reply={cols:{date:'Date'}};
+  is(await A.aiSuggestMapping(['Date'],[['2026-03-15']]),null,'no suggestion: ');
+  is(A.io.sent.length,0,'and nothing was asked: ');
+  is(A.io.toasts.length,0,'and nothing was said about it: ');
 });
 
 Promise.all(LATER).then(()=>{
