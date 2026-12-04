@@ -77,9 +77,7 @@ function letter({ lang, heading, lead, block, more, button, foot }) {
   return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><body style="margin:0;background:#06080C;padding:40px 16px;font-family:-apple-system,Segoe UI,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" style="max-width:440px" cellpadding="0" cellspacing="0">
-<tr><td><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="vertical-align:middle"><img src="https://overhuman.app/icon-180.png" width="40" height="40" alt="OH" style="display:block;border-radius:10px;border:0"></td>
-<td style="vertical-align:middle;padding-left:12px;color:#F2F6FB;font-size:17px;font-weight:800;letter-spacing:.03em">OVERHUMAN</td></tr></table></td></tr>
+<tr><td><img src="https://overhuman.app/img/mail-mark.png" width="235" height="40" alt="OVERHUMAN" style="display:block;border:0;color:#F2F6FB;font-size:17px;font-weight:800;letter-spacing:.06em"></td></tr>
 <tr><td style="color:#F2F6FB;font-size:17px;font-weight:600;padding-top:30px">${esc(heading)}</td></tr>
 ${lead ? `<tr><td style="color:#8694A8;font-size:14px;line-height:1.6;padding-top:10px">${esc(lead)}</td></tr>` : ''}
 ${block ? `<tr><td style="padding-top:18px"><div style="display:inline-block;background:#11161F;border:1px solid #223049;border-radius:12px;
@@ -146,7 +144,7 @@ function loginPage(code, token, msg) {
 body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 'Inter',-apple-system,sans-serif;
  min-height:100vh;display:grid;place-items:center;padding:32px max(18px,env(safe-area-inset-left,0px))}
 .wrap{width:100%;max-width:420px;text-align:center}
-.mark{display:block;margin:0 auto;width:64px;height:64px;border-radius:15px}
+.mark{display:block;margin:0 auto;width:235px;height:40px}
 .lead{color:var(--fg2);font-size:14px;margin:34px 0 0}
 .code{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:118%;font-size:46px;
  letter-spacing:.22em;margin:16px 0 0;font-variant-numeric:tabular-nums;text-indent:.22em}
@@ -157,7 +155,7 @@ button{width:100%;background:#fff;color:var(--bg);border:0;border-radius:9px;pad
  font-size:13px;cursor:pointer}
 .ok{color:var(--sig);font-size:15px;margin-top:26px}
 </style></head><body><div class="wrap">
-<img class="mark" src="/icon-180.png" width="64" height="64" alt="OVERHUMAN">
+<img class="mark" src="/img/mail-mark.png" width="235" height="40" alt="OVERHUMAN">
 ${body}
 </div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
