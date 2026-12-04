@@ -94,7 +94,7 @@ function viewTrainBody(m){
     const empty=!d.slots.length;
     h+='<button class="daycard '+(done?'done':'')+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
       '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(d.name)+'</span>'+
-      '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' вправ · '+sets+' сетів')+'</div></span>'+
+      '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div></span>'+
       (done?'<span class="pill ok">Готово</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';
@@ -163,6 +163,15 @@ function startRepeat(id){
 /* The tab opens on what matters today, in tiles, before any list. */
 /* Ukrainian counts in threes: 1 вправа, 2 вправи, 5 вправ. Getting this
    wrong is the kind of small thing that makes an app read as translated. */
+/* "тренування" is both one workout and two of them, so the dictionary cannot
+   tell the English singular from the plural by the Ukrainian word alone — it
+   would answer "1 workouts". English is therefore chosen here, the way the
+   import screen already chooses it, and only Ukrainian goes through the
+   three forms. */
+function wordSessions(n){
+  if(typeof LANGUAGE==='function'&&LANGUAGE()==='en')return Math.abs(n)===1?'workout':'workouts';
+  return plural3(n,'тренування','тренування','тренувань');
+}
 function plural3(n,one,few,many){
   /* English has two forms, and its singular is for 1 alone: "21 вправа" is
      "21 exercises". The dictionary then turns one and many into English. */
@@ -946,8 +955,9 @@ function activityCard(){
       '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+l+'</button>').join('')+'</div>'+
     '<div class="spread acthead"><b>'+esc(title)+'</b>'+nav+'</div>'+
     '<div class="actstats">'+
-      '<div><b class="num">'+lifted+'</b><span>тренувань</span></div>'+
-      '<div><b class="num">'+active+'</b><span>активних днів</span></div>'+
+      '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+
+      '<div><b class="num">'+active+'</b><span>'+
+        plural3(active,'активний день','активні дні','активних днів')+'</span></div>'+
       (r==='w'?'':'<div><b class="num">'+fnum(avg,1)+'</b><span>на тиждень</span></div>')+
       '<div><b class="num">'+st.streak+'</b><span>'+plural3(st.streak,'тиждень поспіль','тижні поспіль','тижнів поспіль')+'</span></div>'+
     '</div>'+body+'</div>';
