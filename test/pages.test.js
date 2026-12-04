@@ -1,0 +1,73 @@
+/* Flows that are places of their own open as full-screen pages with a back
+   step, not as cards over the screen (Ivan, 4 Dec: "these must not be
+   popups", "they need a step back"). Each case drives the real app through
+   test/probe.js on an iPhone 13 viewport. */
+const {boot}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+(async()=>{
+  let P;
+  try{P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844}}})}catch(e){P=null}
+  if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+  const pg=P.page, has=s=>pg.$(s).then(Boolean), run=async c=>{await pg.evaluate(c);await pg.waitForTimeout(150)};
+
+  await t('the exercise picker is a full screen with its search, not a sheet',async()=>{
+    await run(()=>pickExercise(function(id){window.__got=id}));
+    ok(await has('#sq'),'no search screen');
+    ok(!(await has('#scrim')),'the picker opened as a sheet');
+  });
+  await t('filters are two buttons, and choosing one narrows the list and closes the options',async()=>{
+    ok((await pg.$$('#pchips .flt')).length===2,'expected two filter buttons');
+    ok(!(await has('#pchips .pill')),'old chip rows are still drawn');
+    await run(()=>fltOpen('pick','m'));
+    ok(await has('#slocal .fltpanel'),'options did not open in place');
+    const all=await pg.evaluate(()=>exFilter('', '', '').length);
+    await run(()=>fltSet('pick','m','back'));
+    ok(!(await has('#slocal .fltpanel')),'options stayed open after a choice');
+    const n=await pg.evaluate(()=>exFilter('','back','').length);
+    ok(n>0&&n<all,'back filter did not narrow: '+n+' of '+all);
+    ok(await pg.$eval('#pchips .flt.on',e=>/Спина/.test(e.textContent)),'the button does not say what it is set to');
+  });
+  await t('own exercise is a page with a back step; its sub-pages come back to it with the name kept',async()=>{
+    await run(()=>newExSheet({cb:pickTake}));
+    ok(await has('#scrim .sheet.pg #nx_name'),'own-exercise page did not open');
+    ok(await has('#scrim .sheet.pg .pgback'),'no back step');
+    ok(!(await has('#nxbox .pill')),'muscle chip walls are still there');
+    await pg.fill('#nx_name','Тест-тяга');
+    ok(await pg.$eval('#nx_save',e=>e.hidden),'Save shows before a target muscle is chosen');
+    await run(()=>nxMusPage('pri'));
+    ok(await has('#scrim .sheet.pg .nxopt'),'muscle choices page did not open');
+    await run(()=>nxMusTog('pri','back'));
+    await run(()=>pageBack());
+    ok(await pg.$eval('#nx_name',e=>e.value)==='Тест-тяга','the typed name was lost on the way back');
+    ok(!(await pg.$eval('#nx_save',e=>e.hidden)),'Save did not appear once the form was complete');
+    await run(()=>pageBack());
+    ok(!(await has('#scrim')),'Назад from own exercise did not leave the page');
+    ok(await has('#sq'),'the picker underneath is gone');
+  });
+  await t('a portion is a page; Назад returns to the food search',async()=>{
+    await run(()=>{NAV=[];render();addFoodSheet()});
+    ok(await has('#sq'),'food search did not open');
+    await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
+    ok(await has('#scrim .sheet.pg #pf_q'),'portion is not a page');
+    await run(()=>pageBack());
+    ok(!(await has('#scrim'))&&await has('#sq'),'Назад from the portion did not return to the search');
+  });
+  await t('the unit is a segmented control in sight, never a system menu; grams alone shows no control',async()=>{
+    await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
+    ok(!(await has('#scrim select#pf_u')),'the unit is still a <select>');
+    ok((await pg.$$('.fdunits [data-u]')).length===2,'expected г and шт');
+    await run(()=>pfPickUnit(1));
+    ok(await pg.$eval('#pf_ul',e=>e.textContent)==='шт','unit label did not follow');
+    const g=await pg.evaluate(()=>pfGrams());
+    ok(g===50,'1 шт should be 50 g, got '+g);   // 1 × 50 g, the unit's own weight
+    await run(()=>openPortion({name:'Молоко',src:'usda',per:{kcal:61,p:3.2,f:3.3,c:4.8},nut:{}}));
+    ok(!(await has('.fdunits')),'a one-unit food shows a unit control');
+  });
+  console.log('errors',P.errors.length?P.errors:'none');
+  if(P.errors.length){console.log('FAIL page errors');fail++}
+  await P.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();

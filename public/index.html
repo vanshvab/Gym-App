@@ -2218,6 +2218,9 @@ textarea{resize:vertical;min-height:76px}
    wide grey field with the select stretched beside it, which on focus drew a
    ring around the small box and read as a broken control. */
 .fdamt input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:12px 0!important;font-size:17px;font-weight:600}
+.fdunit{flex:none;padding:0 8px 0 4px;color:var(--fg-2);font-size:var(--fs-md)}
+.fdunits{display:flex;margin:0 0 10px}
+.fdunits button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fdamt select{flex:0 0 auto;max-width:45%;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
 .fdbar .btn{flex:0 0 auto;min-width:104px}
 /* ---- camera: barcode and label ---- */
@@ -2277,6 +2280,56 @@ textarea{resize:vertical;min-height:76px}
 input:focus,select:focus,textarea:focus{outline:none}
 input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[type=number]:focus,select:focus,textarea:focus{border-color:var(--fg-3)}
 .fdamt:focus-within{box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+
+/* Exercise filters (screen-exercise.js filterBar / filterPanel). */
+.fltbar{display:flex;gap:8px;margin-top:10px}
+.flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:40px;padding:0 12px 0 14px;
+  border-radius:12px;background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-sm);font-weight:600}
+.flt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flt svg{flex:none;color:var(--fg-3);transition:transform .2s}
+.flt.on{background:var(--fg);color:var(--bg)}
+.flt.on svg{color:var(--bg);opacity:.7}
+.flt.open svg{transform:rotate(180deg)}
+.fltpanel{margin-top:10px;background:var(--tile);border-radius:14px;overflow:hidden}
+.fltrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);
+  color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600;text-align:left;background:none}
+.fltrow:last-child{border-bottom:0}
+.fltrow.sub{min-height:44px;padding-left:30px;font-weight:400;font-size:var(--fs-sm);color:var(--fg-2)}
+.fltrow.on{color:var(--fg)}
+.fltrow>svg:last-child{flex:none;color:var(--fg)}
+.fltpic{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-2)}
+.fltrow.sub .fltpic,.fltrow.sub .exthumb{width:26px!important;height:26px!important}
+.fltrow .exthumb{width:32px!important;height:32px!important}
+
+/* Full-screen pages riding on the sheet layer (shell.js pageHead). */
+.scrim.pg{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.scrim .sheet.pg{animation:pgIn .22s cubic-bezier(.2,.8,.2,1)}
+.sheet.pg{background:var(--bg);border-radius:0;height:var(--vvh,100dvh);max-height:none;width:100%;max-width:none;
+  padding-top:max(8px,env(safe-area-inset-top,0px));animation:pgIn .22s cubic-bezier(.2,.8,.2,1)}
+.sheet.pg .grabwrap,.sheet.pg .sheetx{display:none}
+.sheet.pg.sfix{height:var(--vvh,100dvh)}
+@keyframes pgIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+.pghead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0 0 2px}
+.pgback{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 10px 0 0;margin-left:-6px;color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:500;background:none}
+.sheet h3.pgtitle{margin:2px 0 16px;font-size:var(--fs-2xl,28px)}
+
+/* Your own exercise (screen-exercise.js nxPage). */
+.nxname{font-size:var(--fs-lg)!important;font-weight:600;padding:14px 16px!important;margin-bottom:16px}
+.nxlist{background:var(--tile);border-radius:14px;overflow:hidden}
+.nxrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);
+  color:var(--fg);font:inherit;font-size:var(--fs-md);text-align:left;background:none}
+.nxrow:last-child{border-bottom:0}
+.nxrow>svg:last-child{flex:none;color:var(--fg-3)}
+.nxrow .grow{min-width:0}
+.nxval{max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-sm)}
+.nxval.nxnone{color:var(--fg-3)}
+.nxpic{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-2)}
+.nxrow.nxopt .nxl{display:block;font-weight:500}
+.nxrow.nxopt .nxs{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.nxrow.nxopt.on>svg:last-child{color:var(--fg)}
+.nxrow.nxopt.on .nxpic{color:var(--fg)}
+.nxrow.off{opacity:.45}
+.nxrow .exthumb{width:30px!important;height:30px!important}
 </style>
 </head>
 <body>

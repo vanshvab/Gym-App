@@ -221,33 +221,64 @@ function exFilter(q,m,eq){
   if(!String(q||'').trim())list.sort((a,b)=>exShown(a).localeCompare(exShown(b),LANGUAGE()==='en'?'en':'uk'));
   return list;
 }
-const CHIP=' style="flex:none;white-space:nowrap"';
-const chip=(on,label,call)=>'<button class="pill '+(on?'acc':'')+'"'+CHIP+' onclick="'+call+'">'+label+'</button>';
-const ROW=' class="tiny" style="margin-top:8px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px"';
-/* Two rows of chips: what it trains, and what it is done with.
+/* Filters, the way Hevy does them: two buttons under the search — muscles and
+   equipment — each saying what it is set to. A tap swaps the list for that
+   filter's options, in place (so it works the same on the page and inside the
+   picker sheet, with no sheet on top of a sheet); choosing one brings the list
+   back. Three rows of chips that scrolled sideways and lit up in pairs were
+   hard to read and harder to undo.
 
-   The muscle row shows the seven GROUPS, not the twenty-one muscles — a
-   lifter looking for shoulder work should not have to choose between three
-   deltoid heads to start. Choosing a group opens its own muscles underneath,
-   so the finer filter is still one tap away for anyone who wants it. Both
-   rows are a single choice: two at once is the pair that empties the list
-   most often, and an empty list with two chips lit is a puzzle.             */
-function filterChips(m,eq,setM,setEq){
-  const g=(typeof musGroupBy==='function'&&musGroupBy(m))?musGroupBy(m):
-          (typeof musGroup==='function'?musGroup(m):null);
-  let h='<div'+ROW+'>'+chip(!m,'Усі мʼязи',setM+'(\'\')')+
-    MUS_GROUPS.map(x=>chip(m===x.k||(g&&g.k===x.k),x.n,setM+'(\''+x.k+'\')')).join('')+'</div>';
-  /* The muscles of the chosen group, so the lifter can go finer without
-     losing the group they are in. */
-  if(g)h+='<div'+ROW+'>'+chip(m===g.k,'Уся група',setM+'(\''+g.k+'\')')+
-    g.mus.map(k=>chip(m===k,mn(k),setM+'(\''+k+'\')')).join('')+'</div>';
-  h+='<div'+ROW+'>'+chip(!eq,'Будь-що',setEq+'(\'\')')+
-    EQ_GROUPS.map(x=>chip(eq===x.k,x.n,setEq+'(\''+x.k+'\')')).join('')+
-    /* The free weights and the machines split further, because "I have
-       dumbbells but no barbell" is the commonest thing a home gym says. */
-    ((eq==='free'||eq==='machine')?(eqGroupBy(eq).eq.map(k=>chip(false,'· '+EQ_UK[k],setEq+'(\''+k+'\')')).join('')):'')+
-    (EQ_UK[eq]?chip(true,EQ_UK[eq],setEq+'(\''+eq+'\')'):'')+'</div>';
-  return h;
+   ctx 'ex' is the exercise list (state in window.__exm/__exeq, redrawn by
+   render), ctx 'pick' the picker (window.__pickm/__pickeq, fillPick).       */
+const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>render()},pick:{m:'__pickm',eq:'__pickeq',n:'__pickn',draw:()=>fillPick()}};
+let FLTOPEN=null;   // {ctx, kind:'m'|'eq'} while a filter's options are shown
+function fltLabel(kind,v){
+  if(kind==='m'){
+    if(!v)return tr('Усі мʼязи');
+    const g=musGroupBy(v); return g?tr(g.n):tr(mn(v));
+  }
+  if(!v)return tr('Усе обладнання');
+  const g=eqGroupBy(v); return g?tr(g.n):tr(EQ_UK[v]||v);
+}
+function filterBar(ctx){
+  const c=FLT[ctx], m=window[c.m]||'', eq=window[c.eq]||'';
+  const btn=(kind,v)=>{
+    const open=FLTOPEN&&FLTOPEN.ctx===ctx&&FLTOPEN.kind===kind;
+    return'<button type="button" class="flt'+(v?' on':'')+(open?' open':'')+'" aria-expanded="'+open+'" onclick="fltOpen(\''+ctx+'\',\''+kind+'\')">'+
+      '<span>'+esc(fltLabel(kind,v))+'</span>'+icon('down',14)+'</button>';
+  };
+  return'<div class="fltbar">'+btn('m',m)+btn('eq',eq)+'</div>';
+}
+function fltOpen(ctx,kind){
+  FLTOPEN=(FLTOPEN&&FLTOPEN.ctx===ctx&&FLTOPEN.kind===kind)?null:{ctx,kind};
+  FLT[ctx].draw();
+}
+function fltSet(ctx,kind,v){
+  const c=FLT[ctx]; window[kind==='m'?c.m:c.eq]=v; window[c.n]=0; FLTOPEN=null; c.draw();
+}
+/* The options of the open filter: everything, then each group with its own
+   parts under it. A check marks what is chosen; a group is a choice of its
+   own, so "Back" means all of the back and "Lats" only the lats. */
+function filterPanel(ctx){
+  if(!FLTOPEN||FLTOPEN.ctx!==ctx)return'';
+  const kind=FLTOPEN.kind, c=FLT[ctx], cur=window[kind==='m'?c.m:c.eq]||'';
+  const row=(v,label,pic,sub)=>'<button type="button" class="fltrow'+(sub?' sub':'')+(cur===v?' on':'')+'" onclick="fltSet(\''+ctx+'\',\''+kind+'\',\''+v+'\')">'+
+    (pic||'<span class="fltpic"></span>')+'<span class="grow">'+esc(tr(label))+'</span>'+(cur===v?icon('check',18):'')+'</button>';
+  let h='<div class="fltpanel">';
+  if(kind==='m'){
+    h+=row('',tr('Усі мʼязи'),'<span class="fltpic">'+musIcon({pri:[]},26)+'</span>');
+    MUS_GROUPS.forEach(g=>{
+      h+=row(g.k,g.n,'<span class="fltpic">'+musIcon({pri:g.mus},26)+'</span>');
+      if(g.mus.length>1)g.mus.forEach(k=>{h+=row(k,mn(k),'<span class="fltpic">'+musIcon({pri:[k]},22)+'</span>',1)});
+    });
+  }else{
+    h+=row('',tr('Усе обладнання'),'<span class="fltpic"></span>');
+    EQ_GROUPS.forEach(g=>{
+      h+=row(g.k,g.n,exPic({eq:g.eq[0]},30));
+      if(g.eq.length>1)g.eq.forEach(k=>{h+=row(k,EQ_UK[k],exPic({eq:k},26),1)});
+    });
+  }
+  return h+'</div>';
 }
 function exRowHTML(e,act,extra){
   /* The figure goes first, so a list scanned down the left edge is read by
@@ -257,11 +288,11 @@ function exRowHTML(e,act,extra){
     '<span class="nm sm">'+esc(exShown(e))+'</span>'+(e.custom?' <span class="tiny dim">· своя</span>':'')+
     '<div class="tiny dim">'+esc(musLine(e))+' · '+esc(eqLabel(e.eq))+'</div></span></button>'+(extra||'')+'</div>';
 }
-function exCount(shown,total){
-  return'<p class="tiny dim" style="margin:8px 0"><span>Показано</span> <b class="num">'+shown+'</b> <span>із</span> <b class="num">'+total+'</b></p>';
+/* The size of the list, said once in its heading — only when a search or a
+   filter has narrowed it, because "547 of 547" says nothing. */
+function exListHead(n,narrowed){
+  return narrowed?'<div class="sectitle">'+esc(tr('Знайдено'))+' · <span class="num">'+n+'</span></div>':'';
 }
-function exSetM(k){window.__exm=k===window.__exm?'':k;window.__exn=0;render()}
-function exSetEq(k){window.__exeq=k===window.__exeq?'':k;window.__exn=0;render()}
 function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
   const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
@@ -270,18 +301,19 @@ function viewExList(){
     '<div class="spread" style="margin:12px 0"><h2 class="ptitle">Вправи</h2>'+
     '<button class="btn sm primary" onclick="newExSheet()">+ Своя</button></div>'+
     '<input type="text" id="exq" placeholder="Пошук" autocomplete="off">'+
-    filterChips(m,eq,'exSetM','exSetEq');
+    filterBar('ex');
+  if(FLTOPEN&&FLTOPEN.ctx==='ex')return h+filterPanel('ex');
   if(!list.length){
     /* Say which of the two narrowed it to nothing, and offer to undo that
        rather than only offering to invent a new movement: a filter the
        lifter forgot is lit is the likeliest reason an obvious lift is
        missing. */
     h+='<div class="empty" style="margin-top:18px"><p class="sm muted">Нічого не знайдено.</p>'+
-      ((m||eq)?'<button class="btn sm block" style="margin-top:10px" onclick="exSetM(\'\');exSetEq(\'\')">Зняти фільтри</button>':'')+
+      ((m||eq)?'<button class="btn sm block" style="margin-top:10px" onclick="window.__exm=\'\';window.__exeq=\'\';render()">Зняти фільтри</button>':'')+
       '<button class="btn sm primary" style="margin-top:10px" onclick="newExSheet({q:1})">+ Створити свою вправу</button></div>';
     return h;
   }
-  h+=exCount(shown.length,list.length)+'<div class="card">'+
+  h+=exListHead(list.length,!!(q.trim()||m||eq))+'<div class="card">'+
     shown.map(e=>exRowHTML(e,'go(\'ex\',{id:\''+esc(e.id)+'\'})',e.custom?
       '<button class="iconbtn del" aria-label="Видалити" data-id="'+esc(e.id)+'" onclick="delEx(this.dataset.id)">'+icon('trash',18)+'</button>':'')).join('')+'</div>';
   if(shown.length<list.length)h+='<button class="btn sm block" style="margin-top:10px" onclick="exMore()">Показати ще</button>';
@@ -291,71 +323,100 @@ function viewExList(){
 /* ============================================================
    Your own exercise: create and edit
    ============================================================ */
-let NX=null;
-/* o: {id} to edit one of your own, {cb} to hand the new id to whoever asked
+let NX=null, NX0='';
+/* Your own exercise, as a page: the name, then one grouped list — what a set
+   records, target muscles, assisting muscles, equipment, type — where each
+   row opens its own page of choices and Назад brings you back. Two walls of
+   21 muscle chips each, plus a select, read as a form to fight with.
+
+   o: {id} to edit one of your own, {cb} to hand the new id to whoever asked
    (the picker), {q:1} to start from what was typed in the picker's search. */
+const NX_TRACKS=[['wr','Вага × повт.','Жим, тяга, присід'],['reps','Повт.','Підтягування, віджимання, бруси'],
+  ['time','Час','Планка, вис, утримання'],['dist','Км і час','Доріжка, велосипед, гребля']];
+const NX_TYPES=[['compound','Базова','Працює кілька суглобів: присід, жим, тяга'],['isolation','Ізоляція','Працює один суглоб: згинання, розведення']];
+const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t]);
 function newExSheet(o){
   o=o||{};
   const e=o.id?ST.customEx.find(x=>x.id===o.id):null;
   let name=e?e.name:'';
-  if(!e&&o.q){const el=$('#pq')||$('#exq');if(el)name=cleanName(el.value)}
+  if(!e&&o.q){const el=$('#sq')||$('#exq');if(el)name=cleanName(el.value)}
   NX={id:e?e.id:null,name:name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
       eq:e?e.eq:'barbell',t:e?e.t:'isolation',track:e?exTrack(e):'wr',cb:o.cb||null};
-  sheet(nxHTML());
-  nxPaint();
+  NX0=e?nxSnap():'';
+  nxPage();
 }
-function nxHTML(){
-  const chip=(g,k)=>'<button class="pill" data-g="'+g+'" data-k="'+k+'" onclick="nxTog(this)">'+mn(k)+'</button>';
-  const keys=Object.keys(MUS);
-  return'<div id="nxbox"><h3>'+(NX.id?'Змінити вправу':'Своя вправа')+'</h3>'+
-    '<label class="field"><span>Назва</span><input type="text" id="nx_name" maxlength="'+EX_NAME_MAX+'" autocomplete="off"></label>'+
-    /* What a set records decides the whole logger row and the plan slot, so
-       it is asked first. */
-    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Що записуєш</span>'+
-      '<div class="seg nxtrack" role="group">'+NX_TRACKS.map(t=>'<button data-tr="'+t[0]+'" onclick="nxTrack(this)">'+t[1]+'</button>').join('')+'</div></div>'+
-    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px" id="nx_prilab">Цільові мʼязи (до двох)</span>'+
-      '<div class="row wrap tiny">'+keys.map(k=>chip('pri',k)).join('')+'</div></div>'+
-    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Допоміжні мʼязи (до чотирьох, не обовʼязково)</span>'+
-      '<div class="row wrap tiny">'+keys.map(k=>chip('sec',k)).join('')+'</div></div>'+
-    '<label class="field" style="margin-top:12px"><span>Обладнання</span><select id="nx_eq">'+
-      EX_EQ.map(v=>'<option value="'+v+'">'+esc(eqLabel(v))+'</option>').join('')+'</select></label>'+
-    '<div class="field" style="margin-top:12px"><span style="display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px">Тип</span>'+
-      '<div class="row wrap tiny"><button class="pill" data-t="compound" onclick="nxType(this)">Базова</button>'+
-      '<button class="pill" data-t="isolation" onclick="nxType(this)">Ізоляція</button></div></div>'+
-    '<p class="tiny dim" id="nx_neck" style="margin-top:10px" hidden>Для шиї застосунок завжди лишає запас щонайменше одне повторення.</p>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="saveNewEx()">'+(NX.id?'Зберегти':'Створити')+'</button></div>';
+function nxReady(){
+  return !!NX.name.trim()&&(NX.pri.length>0||NX.track==='dist')&&nxSnap()!==NX0;
 }
-/* Chips and the name are updated where they stand: drawing the sheet again
-   would put it back at the top and lose what was typed. */
-function nxPaint(){
-  const n=$('#nx_name'); if(n&&n.dataset.set!=='1'){n.value=NX.name;n.dataset.set='1'}
-  const q=$('#nx_eq'); if(q&&q.dataset.set!=='1'){q.value=NX.eq;q.dataset.set='1'}
-  Array.prototype.forEach.call(document.querySelectorAll('#nxbox [data-g]'),b=>{
-    const on=NX[b.dataset.g].indexOf(b.dataset.k)>=0;
-    b.classList.toggle('acc',on);b.setAttribute('aria-pressed',on?'true':'false');
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#nxbox [data-t]'),b=>b.classList.toggle('acc',b.dataset.t===NX.t));
-  const w=$('#nx_neck'); if(w)w.hidden=NX.pri.indexOf('neck')<0;
-  Array.prototype.forEach.call(document.querySelectorAll('#nxbox [data-tr]'),b=>b.setAttribute('aria-pressed',b.dataset.tr===NX.track?'true':'false'));
-  const pl=$('#nx_prilab'); if(pl)pl.textContent=tr(NX.track==='dist'?'Цільові мʼязи (не обовʼязково)':'Цільові мʼязи (до двох)');
+function nxPage(){
+  pageEnter(nxPage);
+  const lab=(a,k)=>{const r=a.find(x=>x[0]===k);return r?r[1]:''};
+  const row=(go,label,val,pic,empty)=>'<button type="button" class="nxrow" onclick="'+go+'">'+
+    '<span class="grow">'+esc(tr(label))+'</span>'+(pic||'')+
+    '<span class="nxval'+(empty?' nxnone':'')+'">'+esc(val)+'</span>'+icon('fwd',14)+'</button>';
+  const mus=a=>a.map(k=>tr(mn(k))).join(', ');
+  sheet(pageHead(NX.id?'Змінити вправу':'Своя вправа',
+      '<button type="button" class="btn sm primary" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button>')+
+    '<div id="nxbox"><input type="text" id="nx_name" class="nxname" maxlength="'+EX_NAME_MAX+'" autocomplete="off" placeholder="'+esc(tr('Назва вправи'))+'" oninput="NX.name=this.value;nxSaveBtn()">'+
+    '<div class="nxlist">'+
+      row('nxTrackPage()','Що записуєш',tr(lab(NX_TRACKS,NX.track)))+
+      row('nxMusPage(\'pri\')',NX.track==='dist'?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
+        NX.pri.length?'<span class="nxpic">'+musIcon({pri:NX.pri},24)+'</span>':'',!NX.pri.length)+
+      row('nxMusPage(\'sec\')','Допоміжні мʼязи',NX.sec.length?mus(NX.sec):tr('Немає'),'',!NX.sec.length)+
+      row('nxEqPage()','Обладнання',tr(eqLabel(NX.eq)),exPic({eq:NX.eq},26))+
+      row('nxTypePage()','Тип',tr(lab(NX_TYPES,NX.t)))+
+    '</div>'+
+    (NX.pri.indexOf('neck')>=0?'<p class="tiny dim" style="margin:12px 4px 0">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':'')+
+    '</div>');
+  const n=$('#nx_name'); if(n){n.value=NX.name; if(!NX.name&&!NX.id)setTimeout(()=>n.focus(),250)}
 }
-const NX_TRACKS=[['wr','Вага × повт.'],['reps','Повт.'],['time','Час'],['dist','Км і час']];
-function nxTrack(el){nxSync();NX.track=el.dataset.tr;nxPaint()}
-function nxSync(){
-  const n=$('#nx_name'),q=$('#nx_eq');
-  if(n)NX.name=n.value; if(q)NX.eq=q.value;
+function nxSaveBtn(){const b=$('#nx_save');if(b)b.hidden=!nxReady()}
+/* A page of choices: a short list, a check on what is chosen. */
+function nxChoices(title,rows,note){
+  sheet(pageHead(title)+(note?'<p class="muted sm" style="margin:-8px 2px 14px">'+esc(tr(note))+'</p>':'')+rows);
 }
-function nxTog(el){
-  nxSync();
-  const g=el.dataset.g,k=el.dataset.k,a=NX[g],i=a.indexOf(k);
+function nxPickRow(call,label,sub,on,pic,off){
+  return'<button type="button" class="nxrow nxopt'+(on?' on':'')+(off?' off':'')+'" '+(off?'disabled ':'')+'onclick="'+call+'">'+(pic||'')+
+    '<span class="grow"><span class="nxl">'+esc(tr(label))+'</span>'+(sub?'<span class="nxs">'+esc(tr(sub))+'</span>':'')+'</span>'+
+    (on?icon('check',20):'')+'</button>';
+}
+function nxTrackPage(){
+  pageEnter(nxTrackPage);
+  nxChoices('Що записуєш','<div class="nxlist">'+NX_TRACKS.map(t=>nxPickRow('NX.track=\''+t[0]+'\';pageBack()',t[1],t[2],NX.track===t[0])).join('')+'</div>');
+}
+function nxTypePage(){
+  pageEnter(nxTypePage);
+  nxChoices('Тип','<div class="nxlist">'+NX_TYPES.map(t=>nxPickRow('NX.t=\''+t[0]+'\';pageBack()',t[1],t[2],NX.t===t[0])).join('')+'</div>');
+}
+function nxEqPage(){
+  pageEnter(nxEqPage);
+  nxChoices('Обладнання',EQ_GROUPS.map(g=>'<div class="sectitle">'+esc(tr(g.n))+'</div><div class="nxlist">'+
+    g.eq.map(k=>nxPickRow('NX.eq=\''+k+'\';pageBack()',eqLabel(k),'',NX.eq===k,exPic({eq:k},30))).join('')+'</div>').join(''));
+}
+/* Target muscles: up to two, tapping a third replaces the oldest. Assisting:
+   up to four, never one that is already a target. The page stays open while
+   you choose; Назад takes the choice back to the form. */
+function nxMusPage(g){
+  pageEnter(()=>nxMusPage(g));
+  const a=NX[g], max=g==='pri'?2:4;
+  const body=MUS_GROUPS.map(G=>'<div class="sectitle">'+esc(tr(G.n))+'</div><div class="nxlist">'+
+    G.mus.map(k=>{
+      const taken=g==='sec'&&NX.pri.indexOf(k)>=0;
+      return nxPickRow('nxMusTog(\''+g+'\',\''+k+'\')',mn(k),taken?'цільовий':'',a.indexOf(k)>=0,'<span class="nxpic">'+musIcon({pri:[k]},26)+'</span>',taken);
+    }).join('')+'</div>').join('');
+  nxChoices(g==='pri'?'Цільові мʼязи':'Допоміжні мʼязи',body,
+    (g==='pri'?'До двох':'До чотирьох, не обовʼязково')+' · '+tr('обрано')+' '+a.length+'/'+max);
+}
+function nxMusTog(g,k){
+  const a=NX[g],i=a.indexOf(k);
   if(i>=0)a.splice(i,1);
   else if(g==='pri'){if(a.length>=2)a.shift();NX.sec=NX.sec.filter(x=>x!==k);a.push(k)}
-  else{if(NX.pri.indexOf(k)>=0||a.length>=4)return;a.push(k)}
-  nxPaint();
+  else{if(NX.pri.indexOf(k)>=0)return;if(a.length>=4){toast(tr('Не більше чотирьох'));return}a.push(k)}
+  const sh=$('#scrim .sheet'), y=sh?sh.scrollTop:0;
+  PAGEBACK=true; nxMusPage(g);
+  const sh2=$('#scrim .sheet'); if(sh2)sh2.scrollTop=y;
 }
-function nxType(el){nxSync();NX.t=el.dataset.t;nxPaint()}
 function saveNewEx(){
-  nxSync();
   const r=NX.id?updateCustomEx(NX.id,NX):addCustomEx(NX);
   if(r.err){
     if(r.err==='name')toast('Введи назву');
@@ -403,11 +464,11 @@ function recentEx(n){
 searchDef('exercise',{
   title:'Вибрати вправу',
   placeholder:'Пошук',
-  head:function(){return'<div id="pchips">'+filterChips(window.__pickm||'',window.__pickeq||'','pickSetM','pickSetEq')+'</div>'},
+  head:function(){return'<div id="pchips">'+filterBar('pick')+'</div>'},
   body:function(q){return pickBody(q)}
 });
 function pickExercise(cb){
-  window.__pick=cb;window.__pickm='';window.__pickeq='';window.__pickn=0;
+  window.__pick=cb;window.__pickm='';window.__pickeq='';window.__pickn=0;FLTOPEN=null;
   openSearch('exercise');
 }
 /* Picked: leave the search first, so whatever the caller opens next opens
@@ -417,21 +478,22 @@ function pickTake(id){
   closeSearch();
   if(typeof cb==='function')cb(id);
 }
-function pickSetM(k){window.__pickm=k===window.__pickm?'':k;window.__pickn=0;fillPick()}
-function pickSetEq(k){window.__pickeq=k===window.__pickeq?'':k;window.__pickn=0;fillPick()}
 function pickMore(){window.__pickn=(window.__pickn||0)+1;fillPick()}
 function pickRow(e){return exRowHTML(e,'pickTake(\''+esc(e.id)+'\')')}
 function pickBody(q){
   const m=window.__pickm||'', eq=window.__pickeq||'';
+  /* An open filter shows its options where the list was. */
+  if(FLTOPEN&&FLTOPEN.ctx==='pick')return filterPanel('pick');
   const list=exFilter(q||'',m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
-  let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:window.__pick,q:1})">+ Створити свою вправу</button>';
+  /* Made here, it goes back through pickTake, so the search closes first. */
+  let h='<button class="btn sm block ghost" style="margin:6px 0 4px" onclick="newExSheet({cb:pickTake,q:1})">+ Створити свою вправу</button>';
   if(!String(q||'').trim()&&!m&&!eq){
     const rec=recentEx(8);
     if(rec.length)h+='<div class="sectitle">Останні</div><div>'+rec.map(pickRow).join('')+'</div>'+
       '<div class="sectitle">Усі вправи</div>';
   }
   if(!list.length)h+='<p class="muted sm" style="margin-top:10px">Нічого не знайдено.</p>';
-  else h+=exCount(shown.length,list.length)+'<div>'+shown.map(pickRow).join('')+'</div>'+
+  else h+=exListHead(list.length,!!(String(q||'').trim()||m||eq))+'<div>'+shown.map(pickRow).join('')+'</div>'+
     (shown.length<list.length?'<button class="btn sm block" style="margin-top:8px" onclick="pickMore()">Показати ще</button>':'');
   return h;
 }
@@ -440,7 +502,7 @@ function pickBody(q){
    and where the cursor was. */
 function fillPick(){
   const pl=$('#slocal'), pc=$('#pchips');
-  if(pc)pc.innerHTML=tr(filterChips(window.__pickm||'',window.__pickeq||'','pickSetM','pickSetEq'));
+  if(pc)pc.innerHTML=tr(filterBar('pick'));
   if(pl){pl.innerHTML=tr(pickBody(searchNow()));if(pl.parentNode)pl.parentNode.scrollTop=0}
 }
 function filterPick(){fillPick()}

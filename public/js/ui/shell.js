@@ -157,7 +157,12 @@ function sheet(html){
    that sizes itself to its content jumped every time a search narrowed the
    list, and the field ended up under the keyboard. The marker is in the HTML,
    so the same open sheet can be reused for a normal one after it. */
-function sheetFix(sh){if(sh&&sh.classList)sh.classList.toggle('sfix',String(SHEET||'').indexOf('class="sfhead"')>=0)}
+function sheetFix(sh){
+  if(!sh||!sh.classList)return;
+  sh.classList.toggle('sfix',String(SHEET||'').indexOf('class="sfhead"')>=0);
+  const pg=isPageHtml(SHEET); sh.classList.toggle('pg',pg);
+  if(sh.parentNode&&sh.parentNode.classList)sh.parentNode.classList.toggle('pg',pg);
+}
 /* The keyboard does not shrink the layout viewport on an iPhone, so a sheet
    pinned to the bottom of the screen sits behind it. The backdrop is fitted to
    what is actually visible instead. */
@@ -184,7 +189,31 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   window.visualViewport.addEventListener('scroll',function(){fitScrim();fitViewport()});
   fitViewport();
 }
-function closeSheet(){SHEET=null;renderSheet()}
+function closeSheet(){SHEET=null;PAGECUR=null;PAGESTACK=[];renderSheet()}
+/* ---------- pages ----------
+   A flow that is a place of its own — choosing an exercise, making one,
+   adding food, one food's portion — opens full screen with a back step, not
+   as a card over the screen. It rides on the sheet machinery (one layer,
+   the same keyboard fitting) and is marked by pageHead() in its markup.
+
+   Each page's opener calls pageEnter() with a way to open it again. Opening
+   a page from a page remembers the one under it; Назад reopens that one, and
+   from the first page closes the flow. */
+let PAGESTACK=[], PAGECUR=null, PAGEBACK=false;
+const isPageHtml=h=>String(h||'').indexOf('data-page')>=0;
+function pageEnter(reopen){
+  if(PAGEBACK){PAGEBACK=false;PAGECUR=reopen;return}
+  if(PAGECUR&&isPageHtml(SHEET))PAGESTACK.push(PAGECUR); else PAGESTACK=[];
+  PAGECUR=reopen;
+}
+function pageBack(){
+  const prev=PAGESTACK.pop();
+  if(prev){PAGEBACK=true;prev()} else closeSheet();
+}
+function pageHead(title,right){
+  return'<div class="pghead" data-page><button type="button" class="pgback" onclick="pageBack()">'+icon('back',22)+'<span>'+esc(tr('Назад'))+'</span></button>'+
+    (right||'')+'</div>'+(title?'<h3 class="pgtitle">'+esc(tr(title))+'</h3>':'');
+}
 /* Locking the page while a sheet is over it.
 
    The class goes on html as well as body: html is the document's scrolling
@@ -220,7 +249,8 @@ function renderSheet(){
   document.body.appendChild(d);
   sheetFix(d.querySelector('.sheet'));
   fitScrim();
-  dragToClose(d);
+  /* A page is left by its back step, not pulled down. */
+  if(!isPageHtml(SHEET))dragToClose(d);
 }
 
 /* Drag the sheet down to close it.

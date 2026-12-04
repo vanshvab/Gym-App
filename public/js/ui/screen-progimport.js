@@ -295,7 +295,7 @@ function piStep(di,ii,k,d){
 function piConfirm(di,ii){const it=piItem(di,ii);it.how='exact';it.on=true;closeSheet();render()}
 function piChoose(di,ii){
   pickExercise(function(id){const it=piItem(di,ii);it.exId=id;it.how='exact';it.on=true;closeSheet();render()});
-  const q=$('#pq'); if(q){q.value=piItem(di,ii).name.replace(/\(.*?\)/g,'').trim();q.dispatchEvent(new Event('input'))}
+  const q=$('#sq'); if(q){q.value=piItem(di,ii).name.replace(/\(.*?\)/g,'').trim();q.dispatchEvent(new Event('input'))}
 }
 function piToggle(di,ii){const it=piItem(di,ii);it.on=!it.on;render()}
 function piBuild(){

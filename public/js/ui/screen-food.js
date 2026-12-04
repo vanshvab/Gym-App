@@ -927,6 +927,7 @@ function usdaFood(f){
 let PF=null, PFU=null;
 const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базовий продукт · USDA',custom:'Свій продукт',label:'З етикетки'};
 function openPortion(f){
+  pageEnter(()=>openPortion(f));
   PF=f;
   const units=foodUnits(f);
   /* Start from the amount eaten last time, in the unit it was eaten in. */
@@ -937,17 +938,21 @@ function openPortion(f){
   if(u<0)u=0;
   PFU=units;
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):lastPortion(f);
-  sheet('<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
+  sheet(pageHead('')+'<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
       '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
     '<div id="pf_body">'+pfBody(qty*units[u].g)+'</div>'+
     '<div class="fdacts">'+
       '<button onclick="toCustom()">'+icon('edit',22)+'<span>У свої</span></button>'+
       '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>Зберегти</span></button></div>'+
     '<div id="pf_more">'+pfMore(qty*units[u].g)+'</div>'+
+    /* The unit is chosen on a segmented control above the amount, in plain
+       sight. The system menu it used to be opened over the macros, and with
+       grams as the only unit it was a menu with one line in it. */
+    (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
+        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+(i?' · '+fnum(x.g,1)+' г':'')+'</button>'}).join('')+'</div>':'')+
     '<div class="fdbar">'+
       '<label class="fdamt"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+fnum(qty,2)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
-      '<select id="pf_u" onchange="pfUnit()" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<option value="'+i+'"'+(i===u?' selected':'')+'>'+esc(x.n)+(i?' · '+fnum(x.g,1)+' г':'')+'</option>'}).join('')+'</select></label>'+
+      '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
       '<button class="btn primary" onclick="savePortion()">Додати</button></div>');
   if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
 }
@@ -1030,6 +1035,12 @@ function pfCalc(){
   const m=$('#pf_more'); if(m)m.innerHTML=tr(pfMore(g));
 }
 /* Switching unit keeps the amount meaningful: 150 g → 1 portion, not 150 portions. */
+function pfPickUnit(i){
+  const h=$('#pf_u'); if(!h||!PFU[i])return; h.value=i;
+  document.querySelectorAll('.fdunits [data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===i)));
+  const l=$('#pf_ul'); if(l)l.textContent=PFU[i].n;
+  pfUnit();
+}
 function pfUnit(){
   const u=PFU[+(($('#pf_u')||{}).value)||0]; const q=$('#pf_q');
   if(q)q.value=u.g===1?'100':'1';
