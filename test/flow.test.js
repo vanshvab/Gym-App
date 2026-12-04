@@ -355,6 +355,21 @@ t('another day goes onto the plan that is running, not beside it',()=>{
   is(a.js('ST.mesos[ST.mesos.length-1].days.length'),2,'and it has the new day');
 });
 
+t('a screen name nothing answers to says so, and offers a way out',()=>{
+  /* It used to return an empty string, which drew a blank page: no title,
+     no message, no back — only the tab bar, and nothing to say the app had
+     not simply died. A name reaches here after a stale entry survives an
+     update that renamed a screen, or a typo in a go() call. Found by
+     rendering routes that do not exist. */
+  const a=atWhat();
+  a.js("NAV=[{screen:'nosuchscreen',params:{}}];render()");
+  ok(a.view.indexOf('Не вдалось показати')>=0,'it says what happened');
+  ok(a.view.indexOf('nosuchscreen')>=0,'and names the screen, for whoever has to fix it');
+  ok(a.has('На початок'),'and there is a way out that is not the tab bar');
+  a.tap('На початок');
+  is(a.top,null,'which lands somewhere real');
+});
+
 t('a plan run without a block, trained from the tab: the next week is there, and the finish asks how it went',()=>{
   const a=atWhat();
   ownPlan(a,{run:'plain'});a.js("mbAdd(0,'s_bench_press')");

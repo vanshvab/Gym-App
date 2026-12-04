@@ -514,6 +514,7 @@ Object.assign(DICT,{
   "Верх / низ зі спеціалізацією": "Upper / lower with specialization",
   "Штовхай / тягни / ноги": "Push / pull / legs",
   "Спліт по групах": "Body-part split",
+  "Невідомий екран": "Unknown screen",
   "Як вести план?": "How should the plan run?",
   "Назва плану": "Plan name",
   "Скільки днів на тиждень?": "How many days a week?",

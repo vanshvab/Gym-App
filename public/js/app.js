@@ -29,7 +29,13 @@ function viewFor(cur,ob){
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
-    return '';
+    /* A screen name nothing answers to. It used to return an empty string,
+       which drew a blank page: no title, no message, no back — only the tab
+       bar, and nothing to say the app had not simply died. A name reaches
+       here after a stale entry survives an update that renamed a screen, or
+       a typo in a go() call; either way the person deserves a sentence and
+       a way out rather than a white rectangle. */
+    return viewBroken(new Error(tr('Невідомий екран')+': '+String(cur.screen||'')));
   }
   if(ob)return viewOnboard(ob);
   if(TAB==='train')return viewTrain();
