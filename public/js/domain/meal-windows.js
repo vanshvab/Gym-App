@@ -124,8 +124,15 @@ function mwMeals(st,n){
    because a plan that quietly overrides what somebody told it is worse
    than one that overlaps for an hour. */
 const MW_PRE=90;       /* before the session */
-const MW_POST=60;      /* after it, when before will not fit */
 const MW_SESSION=75;   /* how long a session is assumed to run */
+/* Getting out of the gym, home, and something hot on a plate. The session
+   ending is not the meal starting: showered, travelled, and either cooking
+   or reheating is half an hour at the very least, and marking the hour the
+   last set finishes told people to eat at a time they were on a bus. Every
+   "after training" hour and every meal moved to after a session is measured
+   from the end of the session PLUS this, so the two cannot drift apart. */
+const MW_HOME=30;
+const MW_AFTER=MW_SESSION+MW_HOME;   /* earliest a meal can really happen */
 const MW_MINGAP=120;   /* meals no closer together than this */
 function mwClearTraining(st,plan){
   const t=st.train;
@@ -135,7 +142,7 @@ function mwClearTraining(st,plan){
     const d=rel(plan[i]);
     if(d<-30||d>MW_SESSION)continue;          /* clear of the session */
     const before=((t-MW_PRE)%1440+1440)%1440;
-    const after=((t+MW_SESSION+MW_POST)%1440+1440)%1440;
+    const after=((t+MW_AFTER)%1440+1440)%1440;
     const okBefore=rel(before)-rel(plan[i-1])>=MW_MINGAP;
     const okAfter=rel(plan[i+1])-rel(after)>=MW_MINGAP;
     if(okBefore)plan[i]=before;
@@ -217,13 +224,28 @@ function mealWindows(opt){
       :'Рівний розподіл білка: приблизно кожні '+mwGapWord(plan));
   });
 
-  /* Around training, loosely: the hour before and the two hours after. */
+  /* Around training, loosely.
+
+     The hour before is the hour before the first set. The hours after are
+     counted from the END of the session and then from being home with
+     something hot — not from the hour it started, which is what this used
+     to do: a session at 17:30 runs to about 18:45, and the hour after it
+     was marked 18:00, in the middle of the work. Add getting out, home and
+     a pan on, and the earliest hour anybody really eats is well past 19. */
   if(train!=null&&isFinite(train)){
     const t=Math.floor(train/60);
-    tip(t-1,'carbs'); tip(t+1,'carbs');
+    /* The grid is whole hours and a session is not, so the hour holding the
+       earliest realistic meal can still have the last sets in it: a 06:00
+       session ends at 07:15, home and fed from 07:45, and the hour "07" —
+       which is where that falls — is half training. Take the next hour
+       whenever the one found still overlaps the session, and only then. */
+    let hs=Math.floor((train+MW_AFTER)/60)*60;
+    if(hs<train+MW_SESSION)hs+=60;
+    const back=hs/60;
+    tip(t-1,'carbs'); tip(back,'carbs');
     put(t-1,'best','За годину до тренування — є чим його відпрацювати');
-    put(t+1,'best','Після тренування — вікно широке, година-дві це вже добре');
-    put(t+2,'best','Після тренування — вікно широке, година-дві це вже добре');
+    put(back,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
+    put(back+1,'best','Після тренування і дороги додому — вікно широке, поспішати нікуди');
   }
 
   /* The one thing worth discouraging: a full meal at lights-out. Not for

@@ -94,11 +94,18 @@ t('training moves the best hours, and nothing else does',()=>{
   is(noTrain.filter(h=>h.kind==='best').length,0,'no training time, no best hours');
   const w=A.mealWindows({meals:4,train:18*60});
   is(w[17].kind,'best','the hour before');
-  is(w[19].kind,'best','and after');
+  /* An 18:00 session runs to about 19:15, and then there is getting out,
+     home and something hot — half an hour at the very least. This test used
+     to expect 19:00 and so wrote the mistake down: it marked an hour the
+     person is still training in. The first hour that is wholly past the
+     session and the journey is 20:00. */
+  is(w[19].kind==='best',false,'19:00 is still the session and the way home');
+  is(w[20].kind,'best','the first hour anybody could really eat');
+  is(w[21].kind,'best','and the one after it');
   ok(w[17].why.length>10,'with a reason, not just a colour');
   /* and if he trains in the morning the colours move with him */
   const am=A.mealWindows({meals:4,train:9*60});
-  is(am[10].kind,'best','morning training colours the morning');
+  is(am[11].kind,'best','morning training colours the morning');
   is(am[17].kind==='best',false,'and leaves the evening alone');
 });
 
@@ -257,6 +264,37 @@ t('the carb note lands on the meal that actually comes before training',()=>{
   const w=A.mealWindows({meals:4});
   is(w[16].tip,'carbs','the moved meal carries the reason it was moved');
   is(w[17].kind,'none','and nothing is planned for the hour of the session itself');
+});
+
+t('no hour is called a good time to eat while the session is still running',()=>{
+  /* Not one case but every session hour of the day, because the grid is
+     whole hours and a session is not: the hour holding the earliest
+     realistic meal can still have the last sets in it, which is how a 06:00
+     session came to recommend eating at 07:00. */
+  const SESSION=75, HOME=30;
+  for(let t0=0;t0<1440;t0+=30){
+    reset(6*60,22*60,t0,23*60+30);
+    A.mealWindows({meals:4}).forEach((h,i)=>{
+      if(h.kind!=='best')return;
+      const s=i*60, e=s+59;
+      const clash=(e>=t0&&s<t0+SESSION);
+      ok(!clash,'training '+hhm(t0)+': hour '+i+':00 marked best, session runs to '+hhm(t0+SESSION));
+      /* and never before the person could be home with food */
+      if(s>t0)ok(s>=t0+SESSION+HOME-59,
+        'training '+hhm(t0)+': hour '+i+':00 is before anyone could be home and fed');
+    });
+  }
+});
+
+t('the meal moved after a session is not before the person is home',()=>{
+  /* Half an hour to get out, travel and put something on. The move and the
+     shaded hours read the same number, so they cannot drift apart. */
+  reset(7*60,21*60,17*60,23*60);
+  const plan=A.mwMeals(A.mwState(),5);
+  const after=plan.filter(m=>m>17*60);
+  ok(after.length,'there is a meal after training');
+  ok(after[0]>=17*60+75+30,'the first one is at '+hhm(after[0])+
+     ', before the session has even ended plus the way home');
 });
 
 console.log('');
