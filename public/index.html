@@ -2306,6 +2306,8 @@ textarea{resize:vertical;min-height:76px}
 .msnhead>svg{flex:none;opacity:.7}
 .msnhead b{display:block;font-size:var(--fs-md,17px);font-weight:600}
 .msnhead span{display:block;font-size:13px;opacity:.65}
+/* The measurement-day card only shows on its day, so the lint met these 38 px buttons only then: 44 px taps (rule 12). */
+.bdue .btn.sm,.msnhead .btn.sm{min-height:44px}
 .msnext p{margin:10px 0 0;font-size:13px;line-height:1.45;opacity:.7}
 
 /* Date and time on wheels (ui/picker.js): a row that opens its wheels under it. */
