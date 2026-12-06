@@ -74,6 +74,10 @@ function authLanded(r){
   toast('Вітаю, '+(r.user.name||r.user.handle));
   /* The account's data first: on a second device this is what fills it. */
   CL().rev=0;CL().hash=null;save();
+  /* A link opened while signed out (a friend request, an invitation) waited
+     for the account; it goes on now, whichever door the sign-in came through. */
+  if(typeof inviteFlush==='function')inviteFlush();
+  if(typeof openFlush==='function')openFlush();
   syncNow(true).then(()=>cloudPush()).then(()=>render());render();
 }
 /* The sign-in form exists twice: inline on the first-run screen and in a
@@ -693,38 +697,13 @@ function accountCard(){
     '<button class="btn sm ghost danger" onclick="signOut()">Вийти</button></div></div>';
 }
 
-/* ---------- sign-in handed over from the /login page ----------
-   That page signs in with a POST and sets an HttpOnly cookie. The app cannot
-   read that cookie — it carries its own bearer token — so the Worker also puts
-   the token in the hash. Consume it once, strip it from the URL immediately so
-   it does not sit in history, and fetch the account it belongs to. */
-async function authFromHash(){
-  const m=/^#t=([a-f0-9]{16,})$/.exec(location.hash||'');
-  if(!m)return false;
-  const token=m[1];
-  history.replaceState(null,'',location.pathname+location.search);
-  CL().token=token;save();
-  try{
-    const r=await api('me');
-    CL().user=r.user; if(r.email)CL().email=r.email;
-    CL().rev=0;CL().hash=null;
-    save();
-    await syncNow(true);
-    return true;
-  }catch(err){
-    CL().token=null;CL().user=null;save();
-    return false;
-  }
-}
+/* ---------- links that arrive with something to do ----------
+   Signing in from the letter's /login page now comes back as ?signin=<one-time
+   code>, the same as Google, and authLanding() trades it. An old #t= link (a
+   session token in the address, which is no longer issued) is only wiped from
+   the address bar, never used. */
 document.addEventListener('DOMContentLoaded',function(){
+  if(/^#t=/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);
   inviteFromUrl();
   if(ADDWANT&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
-  if(!/^#t=/.test(location.hash||''))return;
-  authFromHash().then(function(ok){
-    /* A link opened while signed out lands here: the request sheet waits for
-       the account rather than being dropped on the way through sign-in. */
-    if(ok){inviteFlush();if(typeof openFlush==='function')openFlush();if(typeof pulse==='function')pulse()}
-    if(typeof render==='function')render();
-    if(ok&&typeof toast==='function')toast('Вхід виконано');
-  });
 });

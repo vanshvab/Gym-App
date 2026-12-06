@@ -282,7 +282,7 @@ t('one network cannot keep guessing across many addresses',async()=>{
   ok(kept.length&&kept.every(r=>!r.ip_hash.includes('203.0.113')),'the address is stored only as a hash');
 });
 
-t('the letter link opens a page without the code, and signs in once',async()=>{
+t('the letter link opens a page without the code, signs in once, and never puts a token in the address',async()=>{
   const M=mailbox(), W=await boot({net:M.net,env:MAILENV});
   await W.call('POST','auth/request',{email:'ivan@example.no'});
   const {code,token}=M.last(); ok(token,'the letter has the link');
@@ -291,8 +291,20 @@ t('the letter link opens a page without the code, and signs in once',async()=>{
   is(page.status,200); ok(!html.includes(code),'the code is not printed on the page');
   const post=()=>W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
     headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+token}));
-  const a=await post(); is(a.status,303,'signed in'); 
+  const sessions=()=>W.DB.db.prepare('SELECT COUNT(*) n FROM sessions').get().n;
+  const before=sessions();
+  const a=await post(); is(a.status,303,'sent back to the app');
   const b=await post(); is(b.status,401,'the same link a second time');
+  /* B4: what comes back is a one-time code, never the session itself. */
+  const loc=a.headers.get('location')||'';
+  ok(/^\/\?signin=[0-9a-f]{64}$/.test(loc),'only a one-time code in the address: '+loc);
+  ok(!a.headers.get('set-cookie'),'and no cookie that nothing reads');
+  is(sessions(),before,'no session exists until the app trades the code');
+  const code1=loc.split('=')[1];
+  const ex=await W.call('POST','auth/exchange',{code:code1});
+  is(ex.status,200,'the app trades it'); ok(/^[0-9a-f]{64}$/.test(ex.data.token)&&ex.data.user.handle,'for a session and the account');
+  is(sessions(),before+1);
+  is((await W.call('POST','auth/exchange',{code:code1})).status,401,'once');
   const wrong=await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
     headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+'0'.repeat(48)}));
   is(wrong.status,401,'a made-up token');

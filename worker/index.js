@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, oauthSweep } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep } from './oauth.js';
 import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, runWeekly, draftRoute } from './ai-coach.js';
 
@@ -1644,15 +1644,11 @@ export default {
       const used = await env.DB.prepare('UPDATE login_codes SET used_at = ?1 WHERE id = ?2 AND used_at IS NULL').bind(now(), row.id).run();
       if (!used || !used.meta || !used.meta.changes) return loginPage(null, null, 'Посилання вже використане або застаріле.', 401);
       const u = await userForEmail(env, row.email);
-      const token = await createSession(env, u.id);
-      // The cookie is HttpOnly, so the app's own fetch layer cannot read it —
-      // it authenticates with a bearer token it holds itself. Without handing
-      // the token over here, signing in on this page left the app still signed
-      // out and the button looked broken. The app strips the hash on arrival.
-      return new Response(null, {
-        status: 303,
-        headers: { location: '/#t=' + token, 'set-cookie': `oh_token=${token}; Path=/; Max-Age=${SESSION_TTL / 1000}; HttpOnly; Secure; SameSite=Lax` },
-      });
+      /* Back to the app with a one-time code, the same hand-over as Google:
+         the app trades it for a session over a POST (auth/exchange). No token
+         in the URL and no cookie — the app authenticates with the bearer
+         token it is given, and a cookie nothing reads is only a liability. */
+      return new Response(null, { status: 303, headers: { location: '/?signin=' + await issueExchange(env, u.id) } });
     }
 
     if (url.pathname.startsWith('/api/')) {

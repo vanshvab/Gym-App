@@ -195,12 +195,21 @@ async function oauthCallback(env, url, providerKey, deps) {
   if (who.error) return { error: who.error, status: 401 };
 
   const user = await oauthUser(env, P.id, who, deps);
+  /* Home, carrying the one-time code and nothing else. */
+  return { redirect: flow.origin + '/?signin=' + await issueExchange(env, user.id) };
+}
+
+/* A one-time code the app trades for a session over a POST (oauthExchange).
+   Every door that ends in a browser redirect — Google, the letter's link page —
+   hands over this and never the session token, so a token is never in a URL,
+   a history entry or a Referer. */
+async function issueExchange(env, userId) {
+  await oauthTables(env);
   const once = oaRandom(32);
   await env.DB.prepare(
     'INSERT INTO oauth_exchange (code_hash, user_id, expires_at) VALUES (?1,?2,?3)'
-  ).bind(await oaSha256Hex(once), user.id, oaNow() + OA_CODE_TTL).run();
-  /* Home, carrying the one-time code and nothing else. */
-  return { redirect: flow.origin + '/?signin=' + once };
+  ).bind(await oaSha256Hex(once), userId, oaNow() + OA_CODE_TTL).run();
+  return once;
 }
 
 /* Which person this is.
@@ -261,5 +270,5 @@ async function oauthSweep(env) {
   ]);
 }
 
-export { oauthStart, oauthCallback, oauthExchange, oauthUser, oauthTables, oauthSweep,
+export { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthUser, oauthTables, oauthSweep,
          oaReadIdToken, oaB64Url, oaB64UrlDecode, PROVIDERS, OA_FLOW_TTL, OA_CODE_TTL };
