@@ -192,7 +192,7 @@ function trainBento(m,w){
   const planned=m?m.days.length:0;
   const st=stimIn(wk,addDays(wk,7));
   const bw=ST.profile.bw[0];
-  const bt=bwTrend(14);
+  const wp=weightPace();
   const fin=!!m&&mesoFinished(m);
   const inWeek=m?m.days.filter((d,i)=>dayDone(m,w,i)).length:0;
   const nextIdx=(m&&!fin)?m.days.findIndex((d,i)=>!dayDone(m,w,i)):-1;
@@ -236,10 +236,9 @@ function trainBento(m,w){
       '</div>';
   }
   h+='<div class="bento">';
-  /* "−0.0 кг" is a signed zero shown to a person: the weight did not move,
-     and the minus sign reads as a loss that is not there. */
-  const dw=bt?Math.round(bt.delta*10)/10:null;
-  h+=tile({cap:'Вага тіла',sub:bt?(dw===0?'без змін за 2 тижні':((dw>0?'+':'')+dw.toFixed(1)+' кг за 2 тижні')):'запиши в профілі',
+  /* The pace is weightPace(), the line every screen shows; its text never
+     carries a signed zero. With too few weigh-ins for a pace it says nothing. */
+  h+=tile({cap:'Вага тіла',sub:wp?weightPaceText(wp):(bw?'':'запиши в профілі'),
     cls:'tall',value:bw?bw.kg:'—',unit:bw?'кг':''});
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed

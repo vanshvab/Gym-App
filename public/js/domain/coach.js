@@ -125,23 +125,8 @@ function coachLiftIds(m){
   return Object.keys(ids).filter(id=>exById(id));
 }
 
-/* ---------- bodyweight, when the diet engine has nothing to measure with ----------
-   A straight line through the weigh-ins of the last three weeks: kilograms a
-   week. Five weigh-ins across ten days at least — a day's weight moves by a
-   kilogram on water alone, and fewer points than that measure the water.
-   (The old rule took the difference between the two halves of a fortnight,
-   which is about one week of change, and then halved it as if it were two.) */
-function coachWeightPace(){
-  const since=addDays(today(),-21);
-  const pts=(ST.profile.bw||[]).filter(b=>b.date>=since&&+b.kg>0).map(b=>({x:dayGap(since,b.date),y:+b.kg}));
-  if(pts.length<5)return null;
-  const xs=pts.map(p=>p.x), span=Math.max.apply(null,xs)-Math.min.apply(null,xs);
-  if(span<10)return null;
-  const mx=avg(xs), my=avg(pts.map(p=>p.y));
-  const den=sum(pts.map(p=>(p.x-mx)*(p.x-mx))); if(!(den>0))return null;
-  const perWeek=sum(pts.map(p=>(p.x-mx)*(p.y-my)))/den*7;
-  return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1};
-}
+/* Bodyweight pace for the fallback note below is weightPace() in
+   domain/training.js — the same line every other screen shows. */
 
 function coach(){
   const out=[],m=ST.mesos.find(x=>x.active),wk=weekStart(today()),g=ST.profile.goal;
@@ -238,10 +223,10 @@ function coach(){
   //    the rate that was chosen (nutritionCoach); these fixed bands are only
   //    for when it has nothing to measure with. Shares of bodyweight, because
   //    a kilogram means a different thing on a different body.
-  const bp=phasePace()?null:coachWeightPace();
+  const bp=phasePace()?null:weightPace();
   if(bp&&(g==='cut'||g==='bulk')){
-    const kg=p=>coachN(bp.kg*p/100,2), sign=bp.perWeek>0?'+':(bp.perWeek<0?'−':'');
-    const line=sign+coachN(Math.abs(bp.perWeek),2)+' кг/тиждень · '+coachN(Math.abs(bp.pct),2)+'% ваги · '+'зважувань: '+bp.n+' за '+coachDays(bp.span);
+    const kg=p=>coachN(bp.kg*p/100,2);
+    const line=weightPaceText(bp)+' · зважувань: '+bp.n+' за '+coachDays(bp.span);
     if(g==='cut'){
       if(bp.pct>-0.25)say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:'Вага майже не йде вниз',s:line,
         p:'На сушці добрий темп — 0.5–1% ваги за тиждень. Для тебе це '+kg(0.5)+'–'+kg(1)+' кг. Зараз вага стоїть, тобто дефіциту калорій фактично немає. Прибери 200–300 ккал на день (найпростіше — з солодкого, олії, перекусів) і подивись на вагу ще два тижні. Тренування не чіпай.'});

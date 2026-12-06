@@ -231,9 +231,35 @@ function measureOddities(list){
   });
   return out;
 }
-function bwTrend(days){
-  const bw=ST.profile.bw.filter(b=>b.date>=addDays(today(),-(days||14))).slice().reverse();
-  if(bw.length<3)return null;
-  const h=Math.floor(bw.length/2);
-  return{delta:avg(bw.slice(h).map(b=>b.kg))-avg(bw.slice(0,Math.ceil(bw.length/2)).map(b=>b.kg)),pts:bw};
+/* ---------- bodyweight pace — the one every screen shows ----------
+   A straight line (least squares) through the weigh-ins of the last 21 days,
+   in kilograms a week and as a share of the average weight in that stretch.
+   Five weigh-ins across ten days at least: a day's weight moves by a kilogram
+   on water alone, and fewer points than that measure the water. Too little
+   data is null, and a screen with null says nothing.
+   The home tile, the profile and the body screen used to take the difference
+   between the two halves of a fortnight — about one week of change — and the
+   profile then halved it as if it were two, so they showed half the pace the
+   analysis did. There is now this one function and nothing else.
+   test/weight-pace.test.js holds every screen to it on real weigh-ins. */
+const PACE_DAYS=21, PACE_MIN_N=5, PACE_MIN_SPAN=10;
+function weightPace(){
+  const since=addDays(today(),-PACE_DAYS);
+  const pts=(ST.profile.bw||[]).filter(b=>b.date>=since&&b.date<=today()&&+b.kg>0).map(b=>({x:dayGap(since,b.date),y:+b.kg}));
+  if(pts.length<PACE_MIN_N)return null;
+  const xs=pts.map(p=>p.x), span=Math.max.apply(null,xs)-Math.min.apply(null,xs);
+  if(span<PACE_MIN_SPAN)return null;
+  const mx=avg(xs), my=avg(pts.map(p=>p.y));
+  const den=sum(pts.map(p=>(p.x-mx)*(p.x-mx))); if(!(den>0))return null;
+  const perWeek=sum(pts.map(p=>(p.x-mx)*(p.y-my)))/den*7;
+  return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1};
+}
+/* The pace in words, the same on every screen: "−1.39 кг/тиждень · 1.64% ваги".
+   The sign is taken from the rounded figure, so a weight that did not move
+   reads "0 кг/тиждень", never a minus that reads as a loss. */
+function weightPaceText(p){
+  if(!p)return '';
+  const kg=+Math.abs(p.perWeek).toFixed(2), pc=+Math.abs(p.pct).toFixed(2);
+  const sign=kg===0?'':(p.perWeek>0?'+':'−');
+  return sign+String(kg)+' кг/тиждень · '+String(pc)+'% ваги';
 }

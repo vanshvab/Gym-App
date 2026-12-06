@@ -12,3 +12,9 @@ De-identified how:
 What it is evidence of: a real history as Hevy stores it carries **no RIR or RPE on a
 single set** and no per-muscle soreness or pump. `test/learn.test.js` holds the learning
 engine to that fact: such a history must teach the MRV nothing.
+
+`hevy-bodyweight-anon.json` — the owner's real weigh-ins from Hevy (read 6 Dec 2026
+through hevy-mcp). Weights exact; each date replaced by its distance in days from the
+last weigh-in, which both removes the calendar dates and lets a test put the history
+right before its own today. `test/weight-pace.test.js` uses it: every screen that
+shows a weight pace has to show the same one.

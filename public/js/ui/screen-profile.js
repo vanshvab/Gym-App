@@ -77,9 +77,9 @@ function meChart(){
   let h='<div class="card mechart"><div class="mech">';
   let body='';
   if(MECH==='bw'){
-    const bwp=ST.profile.bw.slice(0,40).reverse(),bt=bwTrend(14),last=ST.profile.bw[0];
+    const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
     h+='<div><b class="num">'+(last?last.kg+' '+tr('кг'):'—')+'</b>'+
-      (bt?'<span>'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' '+tr('кг за 2 тижні')+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
+      (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
       '<button class="btn sm primary" onclick="bwSheet()">'+icon('plus',14)+' '+esc(tr('Вага'))+'</button>';
     body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
   }else{
@@ -94,7 +94,7 @@ function meChart(){
   return h;
 }
 function bwSheet(){
-  const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),bt=bwTrend(14);
+  const p=ST.profile,bw=p.bw[0],bwp=p.bw.slice(0,30).reverse(),wp=weightPace();
   sheet('<h3>Вага тіла</h3>'+
     '<div class="row"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" placeholder="'+(bw?bw.kg:'—')+'" class="grow">'+
     '<button class="btn primary" onclick="logBW();closeSheet();render()">Записати</button></div>'+
@@ -104,8 +104,7 @@ function bwSheet(){
          on the mark is worth more than being told a number. */
       lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),
         {label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(bwp):[])})+'</div>':'')+
-    (bt?'<p class="tiny muted" style="margin:10px 0 0">За 2 тижні: <b class="num">'+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' кг</b> · '+
-      (bt.delta/2>0?'+':'')+(bt.delta/2).toFixed(2)+' кг/тиждень</p>':''));
+    (wp?'<p class="tiny muted" style="margin:10px 0 0">'+esc(tr('Темп за 3 тижні'))+': <b class="num">'+esc(tr(weightPaceText(wp)))+'</b></p>':''));
 }
 /* Settings, all in one place and in the order a person looks for them: who
    they are, how they train, how they eat, how the app looks, what is

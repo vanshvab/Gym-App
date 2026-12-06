@@ -2782,11 +2782,11 @@ t('the fallback weight pace needs real data and reads kilograms a week',()=>{
   B.ST.profile.goal='cut';
   const put=(days,f)=>{B.ST.profile.bw=[];days.forEach(d=>B.addBW(Math.round(f(d)*100)/100,B.addDays(B.today(),-d)))};
   put([0,1,2],d=>80+d*0.5);
-  is(B.coachWeightPace(),null,'three days in a row measure water');
+  is(B.weightPace(),null,'three days in a row measure water');
   put([0,2,4,6,8],d=>80+d*0.1);
-  is(B.coachWeightPace(),null,'five weigh-ins across nine days: still too short');
+  is(B.weightPace(),null,'five weigh-ins across nine days: still too short');
   put([0,3,6,9,12,15,18],d=>80+d*0.08);                       // 0.56 kg a week down, 0.7 % of bodyweight
-  const p=B.coachWeightPace();
+  const p=B.weightPace();
   is([Math.round(p.perWeek*100)/100,Math.round(p.pct*100)/100,p.n,p.span],[-0.56,-0.69,7,19]);
   ok(note(B,'Темп сушки в нормі'),'0.7 % a week is inside 0.5–1 %');
   put([0,3,6,9,12,15,18],()=>80);

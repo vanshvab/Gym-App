@@ -55,10 +55,10 @@ function viewBody(){
 }
 
 function bodyWeight(){
-  const bw=ST.profile.bw||[], last=bw[0], bt=bwTrend(14), pts=bw.slice(0,60).reverse();
+  const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
   let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+
     '<div class="bhead"><div><b class="num">'+(last?String(last.kg).replace('.',LOC()==='uk-UA'?',':'.'):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
-    '<span>'+(last?esc(fmtD(last.date))+(bt?' · '+(bt.delta>0?'+':'')+bt.delta.toFixed(1)+' '+esc(tr('кг за 2 тижні')):''):esc(tr('ще не записано')))+'</span></div></div>'+
+    '<span>'+(last?esc(fmtD(last.date))+(wp?' · '+esc(tr(weightPaceText(wp))):''):esc(tr('ще не записано')))+'</span></div></div>'+
     '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" placeholder="'+(last?last.kg:'—')+'">'+
     '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
   if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>';
