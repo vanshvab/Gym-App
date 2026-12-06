@@ -21,7 +21,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
-  'domain/learn.js','domain/learn-obs.js',
+  'domain/week-flow.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 function boot(){
@@ -600,6 +600,96 @@ t('recovery: a top set 4 % under the last one is a drop, one above it is not (Ep
   B.ST.sessions=[ses('a',1,100),ses('b',4,96),ses('c',8,98)];
   const p=B.lrnRecoveryPairs('chest');
   is(p.map(x=>[x.date,x.drop,Math.round(x.gapH)]),[['2026-03-04',true,72],['2026-03-08',false,96]]);
+});
+
+/* ---------- rest between sessions: the soreness check-in ---------- */
+function restPlan(B){
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const m=B.newMeso({name:'Rest',weeks:4,goal:'bulk',days:[
+    {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3}]},{name:'B',slots:[{exId:id('Lat Pulldown'),sets:3}]}]});
+  B.activateMeso(m);return{m,id};
+}
+t('the check-in: what is not an answer is refused, and the newest answer for a day is the one read',()=>{
+  const {api:B}=boot(), {m}=restPlan(B);
+  const bad=[null,{},{mesoId:'nope',week:1,day:0,ok:true},{mesoId:m.id,week:1,day:5,ok:true},{mesoId:m.id,week:0,day:0,ok:true},
+    {mesoId:m.id,week:1,day:0,ok:true,sore:{chest:1}},{mesoId:m.id,week:1,day:0,ok:false},{mesoId:m.id,week:1,day:0,ok:false,sore:{chest:3}},
+    {mesoId:m.id,week:1,day:0,ok:false,sore:{wings:1}},{mesoId:m.id,week:1,day:0,ok:true,strength:2}];
+  bad.forEach((o,i)=>is(B.soreCheck(o),false,'case '+i));
+  is((B.ST.soreLog||[]).length,0,'a refused answer was stored');
+  const a=B.soreCheck({mesoId:m.id,week:1,day:0,ok:false,sore:{chest:2},strength:-1});
+  ok(a&&a.id&&typeof a.at==='number');
+  const b=B.soreCheck({mesoId:m.id,week:1,day:0,ok:true,strength:0});
+  ok(b.at>a.at,'the second answer is not newer');
+  is(B.soreLogRead().map(r=>[r.id,r.ok,r.sore,r.strength]),[[b.id,true,{},0]],'the read did not take the newest answer for the day');
+});
+t('the check-in on another device: both answers travel, and the newer one is read',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
+  const keyFn=new Function(src.slice(src.indexOf('function syncKey'),src.indexOf('}',src.indexOf('function syncKey'))+1)+';return syncKey')();
+  const merge=new Function('syncKey',src.slice(src.indexOf('const syncAt='),src.indexOf('/* One active mesocycle'))+';return syncMerge')(keyFn);
+  const r1={id:'c1',date:'2026-12-01',at:100,mesoId:'m',week:1,day:0,ok:false,sore:{chest:2},strength:-1};
+  const r2={id:'c2',date:'2026-12-01',at:200,mesoId:'m',week:1,day:0,ok:true,sore:{},strength:0};
+  const {api:B}=boot();
+  [merge({soreLog:[r1]},{soreLog:[r2]}),merge({soreLog:[r2]},{soreLog:[r1]})].forEach(x=>{
+    is(x.soreLog.length,2,'an answer was lost in the merge');
+    B.ST.soreLog=x.soreLog;
+    is(B.soreLogRead().map(r=>r.id),['c2'],'the older "still sore" was read over the newer "all fine"');
+  });
+});
+/* Sessions and answers at known moments: a chest session ending 18:00 on
+   1 March; a check-in before day A at 10:00 on 3 March is 40 h later, one
+   before day A at 12:00 on 5 March is 90 h after a session ending 18:00 on
+   1 March... each pair below is built to an hour count worked out by hand. */
+function restHistory(B,m,id,pairs){
+  let n=0;
+  pairs.forEach(([gapH,sore])=>{
+    const t0=Date.UTC(2026,0,1)+n*14*86400000; n++;
+    const d=new Date(t0).toISOString().slice(0,10);
+    B.ST.sessions.push({id:'r'+n,date:d,started:t0-3600000,ended:t0,mesoId:m.id,week:1,dayIdx:0,entries:[{exId:id('Dumbbell Bench Press'),sets:[S(30,10,2)]}]});
+    B.ST.soreLog=B.ST.soreLog||[];
+    B.ST.soreLog.push({id:'k'+n,date:d,at:t0+gapH*3600000,mesoId:m.id,week:1,day:0,ok:!sore,sore:sore?{chest:1}:{},strength:null});
+  });
+}
+t('soreness pairs: the hours since the muscle was last trained, and whether it was sore',()=>{
+  const {api:B}=boot(), {m,id}=restPlan(B);
+  restHistory(B,m,id,[[40,true],[90,false]]);
+  is(B.sorePairs('chest').map(p=>[Math.round(p.gapH),p.drop]),[[40,true],[90,false]]);
+  is(B.sorePairs('back'),[],'day A does not train back, and back was not named');
+});
+t('rest: 48 h by default; 72 h when soreness clearly says so; never shorter; learning off keeps 48',()=>{
+  const {api:B}=boot(), {m,id}=restPlan(B);
+  is(B.muscleRestInfo('chest'),Object.assign(B.muscleRestInfo('chest'),{h:48,why:'rp'}));
+  /* 8 of 10 sore after 40 h, 1 of 12 after 90 h: Wilson 0.49–0.94 against
+     0.015–0.35 (the hand numbers above) — clearly apart. */
+  const p=[];for(let i=0;i<10;i++)p.push([40,i<8]);for(let i=0;i<12;i++)p.push([90,i<1]);
+  restHistory(B,m,id,p);
+  const r=B.muscleRestInfo('chest');
+  is([r.h,r.why,r.sore.short.d,r.sore.short.n,r.sore.long.d,r.sore.long.n],[72,'sore',8,10,1,12]);
+  is(B.muscleRestH('chest'),72);is(B.muscleRestH('back'),48);
+  is(B.learnRecoveryAll().map(x=>x.k),['chest']);
+  B.setLearnOn(false);is(B.muscleRestH('chest'),48,'learning off still lengthened the rest');is(B.learnRecoveryAll(),[]);
+});
+t('the week reads the learned rest: chest trained 60 h ago is still recovering, back is not',()=>{
+  const {api:B}=boot(), {m,id}=restPlan(B);
+  const p=[];for(let i=0;i<10;i++)p.push([40,i<8]);for(let i=0;i<12;i++)p.push([90,i<1]);
+  restHistory(B,m,id,p);
+  const now=Date.UTC(2027,5,1,12), at=now-60*3600000;
+  B.ST.sessions.push({id:'last',date:'2027-05-29',ended:at,mesoId:m.id,week:2,dayIdx:0,entries:[
+    {exId:id('Dumbbell Bench Press'),sets:[S(30,10,2)]},{exId:id('Lat Pulldown'),sets:[S(60,10,2)]}]});
+  const rec=B.recentMuscles(now);
+  is([!!rec.chest,!!rec.back],[true,false],'60 h is past 48 for back but inside the learned 72 for chest');
+  B.setLearnOn(false);is(!!B.recentMuscles(now).chest,false,'learning off still held chest');
+});
+t('rest: the opposite finding (sorer after MORE rest) never shortens it',()=>{
+  const {api:B}=boot(), {m,id}=restPlan(B);
+  const p=[];for(let i=0;i<10;i++)p.push([40,false]);for(let i=0;i<12;i++)p.push([90,i<11]);
+  restHistory(B,m,id,p);
+  is(B.muscleRestH('chest'),48);
+});
+t('rest on Ivan\'s real history: 48 h for every muscle',()=>{
+  const {api:R}=boot();
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  R.importCommit([R.importInspect('workouts.csv',csv)],{});
+  ok(Object.keys(R.MUS).every(k=>R.muscleRestH(k)===48),'nine workouts lengthened a rest');
 });
 
 /* ---------- migration ---------- */

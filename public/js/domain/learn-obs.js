@@ -265,17 +265,6 @@ function lrnRecoveryPairs(k){
   }
   return out;
 }
-/* Every muscle with a finding, for the screen; muscles with too little are
-   left out, which is the silence. */
-function learnRecovery(k){
-  const T=MUS[k]; if(!T)return null;
-  const pairs=lrnRecoveryPairs(k);
-  return Object.assign({k,pairs},lrnRecovery(pairs));
-}
-function learnRecoveryAll(){
-  return Object.keys(MUS).map(learnRecovery).filter(r=>r&&r.why==='needsLong');
-}
-
 /* One learned parameter by its id: a muscle's key for its MRV, 'start:<muscle>'
    for its starting volume, or 'weeks'. */
 function learnOne(id){

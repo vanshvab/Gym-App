@@ -16,11 +16,13 @@ function viewLearn(){
   const rec=on?learnRecoveryAll():[];
   /* One list per muscle, one figure per row: on a 320 px phone a single
      line holding both groups was cut off with its numbers in it. */
-  if(rec.length)parts.push('<div class="k-sec">'+esc(t('learn.recovery'))+'</div>',...rec.map(r=>uiList([
-    lrnRow(tr(mn(r.k)),'',t('learn.recValue')),
-    lrnRow(t('learn.recUnder'),'',t('learn.recOf',{a:r.short.d,b:r.short.n})),
-    lrnRow(t('learn.recOver'),'',t('learn.recOf',{a:r.long.d,b:r.long.n}))])),
-    '<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
+  if(rec.length)parts.push('<div class="k-sec">'+esc(t('learn.recovery'))+'</div>',...rec.map(r=>{
+    const sore=r.why==='sore', g=sore?r.sore:r.perf;
+    return uiList([
+      lrnRow(tr(mn(r.k)),'',t('learn.recValue')),
+      lrnRow(sore?t('learn.soreUnder'):t('learn.recUnder'),'',t('learn.recOf',{a:g.short.d,b:g.short.n})),
+      lrnRow(sore?t('learn.soreOver'):t('learn.recOver'),'',t('learn.recOf',{a:g.long.d,b:g.long.n}))]);
+  }),'<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
   if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
   const others=lrnOthers(); if(others)parts.push(others);
   parts.push(uiList(Object.keys(MUS).map(lrnLimitRow),t('learn.limits')),'<p class="sm muted">'+esc(t('learn.limitsNote'))+'</p>');

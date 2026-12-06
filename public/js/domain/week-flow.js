@@ -29,18 +29,13 @@ function sessMuscles(s){
   });
   return out;
 }
-/* How many hours a muscle needs between sessions. The calculation is the
-   self-learning's (domain/learn-obs.js, learnRecovery): when the lifter's own
-   history shows the muscle performs worse under 60 h than over 72 h, it
-   needs the long rest; otherwise the default 48 h. Learning switched off
-   means the default. Proposed to move into learn*.js as muscleRestH(k). */
-function muscleRestH(k){
-  if(typeof learnRecovery==='function'&&(typeof learnOn!=='function'||learnOn())){
-    const r=learnRecovery(k);
-    if(r&&r.why==='needsLong'&&typeof LRN!=='undefined')return LRN.recLong;
-  }
-  return REC_HOURS;
-}
+/* How many hours a muscle needs between sessions is the self-learning's
+   number: muscleRestH(k) in domain/muscle-rest.js (48 h, or 72 h where this
+   lifter's own performance or soreness check-ins clearly show the muscle
+   needs it; 48 h with learning off). That file loads after this one, so the
+   call is made when the week is drawn; REC_HOURS stands in only where it is
+   not loaded at all. */
+const restH=k=>typeof muscleRestH==='function'?muscleRestH(k):REC_HOURS;
 const REC_LOOK_H=72;  /* no muscle is held longer than this */
 /* Muscles still recovering now, from any plan: a tired muscle is tired
    whichever plan tired it. Only muscles trained in the last 72 h are asked
@@ -50,7 +45,7 @@ function recentMuscles(now){
   (ST.sessions||[]).forEach(s=>{const ms=sessMs(s);if(t-ms>REC_LOOK_H*3600e3)return;
     Object.keys(sessMuscles(s)).forEach(k=>{if(!last[k]||ms>last[k])last[k]=ms})});
   const out={};
-  Object.keys(last).forEach(k=>{if((t-last[k])/3600e3<muscleRestH(k))out[k]=1});
+  Object.keys(last).forEach(k=>{if((t-last[k])/3600e3<restH(k))out[k]=1});
   return out;
 }
 /* The muscles a plan day trains directly. */

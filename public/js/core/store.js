@@ -60,6 +60,8 @@ function blank(){return{
      domain/learn-obs.js. Only the answers live here; every estimate is
      worked out again from the log. */
   learn:{on:true,dec:{}},
+  /* Soreness answered before a plan day (domain/muscle-rest.js, soreCheck). */
+  soreLog:[],
   friends:[],
   onboard:null
 }}
