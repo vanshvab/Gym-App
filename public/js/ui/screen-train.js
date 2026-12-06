@@ -382,7 +382,8 @@ function viewLog(){
          when the lifter taps another tab — or when iOS kills the app — is
          already in the draft. */
       const v=timed?null:draftVerdict(d,ei,si,odd), bad=f=>v&&v.flags.some(x=>x.field===f)?' class="oddin"':'';
-      const dk=en.sets.length>1?delKey('Прибрати сет '+(si+1)+'?',s.done?'Сет уже відмічено. Він не потрапить у тренування.':'Сет зникне з цієї вправи.',function(){rmSet(ei,si)}):'';
+      /* Any set, not only the last: swiped away at once, with Undo. */
+      const dk=en.sets.length>1?delKey('','',function(){return rmSet(ei,si)},t('train.setRemoved',{n:si+1})):'';
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
         '<div class="prev">'+prevCell+'</div>'+
@@ -622,7 +623,20 @@ function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
   en.sets.push(newSetFor(exTrack(exById(en.exId)),last?last.w:''));save();render();
 }
-function rmSet(ei,si){const en=ST.draft&&ST.draft.entries[ei];if(!en||en.sets.length<2)return;en.sets.splice(si,1);save();render()}
+/* Takes set si out of movement ei and returns what puts it back where it was.
+   The undo finds the movement by the object itself, not by its index: the
+   lifter may have reordered or removed movements in the seconds between. */
+function rmSet(ei,si){
+  const d=ST.draft, en=d&&d.entries[ei];
+  if(!en||en.sets.length<2||!en.sets[si])return null;
+  const gone=en.sets.splice(si,1)[0];save();render();
+  return function(){
+    if(!ST.draft||ST.draft.id!==d.id)return;
+    const e=ST.draft.entries.indexOf(en)>=0?en:ST.draft.entries[ei]&&ST.draft.entries[ei].exId===en.exId?ST.draft.entries[ei]:null;
+    if(!e)return;
+    e.sets.splice(Math.min(si,e.sets.length),0,gone);save();render();
+  };
+}
 /* Takes the last set off: one still open if there is one, otherwise the last. */
 function dropSet(ei){
   const en=ST.draft.entries[ei]; if(en.sets.length<2)return;

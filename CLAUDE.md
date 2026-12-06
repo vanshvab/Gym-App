@@ -6,7 +6,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 - Apple / Hevy-like. Monochrome, with `ok` / `warn` / `bad` as the only accent colours.
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
-- Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm.
+- Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm —
+  except a set in the live workout: it goes at once and the island offers Undo (`delKey(…, undoText)`).
 - Swipe actions are icon-only and the same height as the row's controls.
 - A Save button appears only after something actually changed. Everywhere.
 - Settings and secondary information sit behind a tap (summary row → sheet). No permanent captions such as "set forever".

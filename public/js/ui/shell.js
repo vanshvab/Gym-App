@@ -328,17 +328,27 @@ function dropBrokenDraft(){
    reads as an action, and the question that follows is what keeps a thumb
    that slipped from costing a workout. delBtn(title, body, fn): fn runs
    only after the confirmation. */
+/* delKey(title, body, fn, undo): with `undo` the delete does not ask — it
+   happens at once and a toast offers to take it back. fn then returns the
+   function that puts the thing back. Only for something small and cheap to
+   restore in place, a set in the live workout: asking before each of those is
+   a sheet per thumb-flick, while Undo costs nothing when it was meant. */
 const DELQ={};let DELN=0;
-function delKey(title,body,fn){
-  const k='d'+(++DELN); DELQ[k]={title,body,fn};
-  if(DELN>4000){for(const x in DELQ)delete DELQ[x];DELN=0;DELQ[k]={title,body,fn}}
+function delKey(title,body,fn,undo){
+  const k='d'+(++DELN), q={title,body,fn,undo:undo||null}; DELQ[k]=q;
+  if(DELN>4000){for(const x in DELQ)delete DELQ[x];DELN=0;DELQ[k]=q}
   return k;
 }
 function delBtn(title,body,fn){
   const k=delKey(title,body,fn);
   return'<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+k+'\')">'+icon('trash',18)+'</button>';
 }
-function askDel(k){const q=DELQ[k];if(q)confirmSheet(q.title,q.body,'Видалити',q.fn)}
+function askDel(k){
+  const q=DELQ[k]; if(!q)return;
+  if(!q.undo){confirmSheet(q.title,q.body,'Видалити',q.fn);return}
+  const back=q.fn();
+  if(typeof back==='function')toast(q.undo,{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:back}});
+}
 function confirmSheet(title,body,okLabel,fn){
   window.__ok=fn;
   sheet('<h3>'+esc(title)+'</h3><p class="muted sm">'+esc(body)+'</p>'+

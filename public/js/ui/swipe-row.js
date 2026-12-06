@@ -35,6 +35,7 @@ const SWR_OPEN=60;      /* how far the row sits when it is open */
 const SWR_TAKE=12;      /* px sideways before the gesture is claimed */
 const SWR_SLOPE=1.6;    /* how much more sideways than down it must be */
 const SWR_SNAP=36;      /* dragged at least this far: stay open on release */
+const SWR_FULL=0.5;     /* share of the row's width that deletes outright */
 let SWR=null;           /* the row that is open, if any */
 
 /* The row a touch landed on, or null. A row qualifies by owning a delete
@@ -132,7 +133,8 @@ function swipeRows(){
       SWR=row;
     }
     e.preventDefault();                  /* now it is ours, not the page's */
-    const d=Math.max(-SWR_OPEN-24,Math.min(0,dx));
+    const q=typeof DELQ!=='undefined'&&DELQ[key];
+    const d=Math.max(q&&q.undo?-row.getBoundingClientRect().width:-SWR_OPEN-24,Math.min(0,dx));
     row.style.transform='translateX('+d+'px)';
   },{passive:false});
 
@@ -141,8 +143,14 @@ function swipeRows(){
     if(!on){row=null;return}
     const t=(e.changedTouches&&e.changedTouches[0])||null;
     const dx=t?t.clientX-x0:0;
-    const r=row; row=null;on=false;
+    const r=row,k=key; row=null;on=false;
     r.style.transition='transform .18s ease';
+    /* Dragged most of the way across: the delete itself, as in iOS Mail —
+       only where it can be taken back, so a delete that asks still asks. */
+    const q=k&&typeof DELQ!=='undefined'&&DELQ[k];
+    if(q&&q.undo&&dx<=-r.getBoundingClientRect().width*SWR_FULL){
+      SWR=r;swrClose();askDel(k);return;
+    }
     if(dx<=-SWR_SNAP){
       r.style.transform='translateX(-'+SWR_OPEN+'px)';
       r.classList.add('swopen');
