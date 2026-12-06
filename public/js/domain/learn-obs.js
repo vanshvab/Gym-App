@@ -58,7 +58,7 @@ function lrnBadNight(date){
   const m=avg(vals), sd=Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(vals.length-1));
   return h<m-sd;
 }
-const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&exTrack(ex)!=='dist'&&ex.pri.indexOf(k)>=0)};
+const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&exCountsVolume(ex)&&ex.pri.indexOf(k)>=0)};
 
 /* The evidence one block holds about one muscle: [] or up to one break and
    one hold, plus why a block was left out. */

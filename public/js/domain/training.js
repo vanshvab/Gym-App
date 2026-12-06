@@ -17,7 +17,7 @@ function volumeOf(sessions){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
-    if(exTrack(ex)==='dist')return;   // cardio is not hypertrophy volume
+    if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
     const n=workSets(en).length;if(!n)return;
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
     (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*0.5);
@@ -44,7 +44,7 @@ const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
 function plannedIndirect(m,w){
   const out={};
   m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
-    const ex=exById(sl.exId);if(!ex||exTrack(ex)==='dist')return;
+    const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
     const n=plannedSets(m,di,si,w);
     (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*0.5);
   }));

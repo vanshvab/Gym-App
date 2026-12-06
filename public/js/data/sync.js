@@ -199,6 +199,7 @@ function syncApply(state){
      is a copy of that decision, so it follows. */
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
+  if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
   /* What arrived is not an answer given on this device, so the baseline

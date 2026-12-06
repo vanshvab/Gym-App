@@ -153,6 +153,10 @@ load();ploadPrivate();applyTheme();
    travel to another device. domain/nutrition.js explains it at the top of
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
+/* Warm-ups, cool-downs and cardio stored before the app knew what they
+   record: "Warm Up — Reps 1–1, Rest 2:30" is in the saved plan, not only on
+   the screen, so it is put right here, where state arrives. */
+try{if(fixTimedRecords())save()}catch(e){}
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */

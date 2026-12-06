@@ -242,40 +242,66 @@ function filterEx(list,f){
 }
 
 /* ---------- what a set of this movement records ----------
-     wr    weight × reps — the default
+     wr    weight x reps - the default
      reps  reps only, with an optional added weight (pull-ups, dips)
-     time  a hold, in seconds (plank, dead hang)
+     time  a hold, in seconds, done a few times (plank, dead hang)
      dist  distance and time (treadmill, bike, rowing machine)
-   Stored on an exercise as `track`. One without it is read from its id (the
-   catalogue's holds) or its name (a "Treadmill" imported from Hevy), because a
-   treadmill planned as 3 × 8–12 reps is nonsense whoever made it.          */
-const EX_TRACKS=['wr','reps','time','dist'];
+     dur   ONE block of time, in minutes (warm-up, cool-down, stretching,
+           mobility) - no sets, no reps, no rest timer
+
+   Ivan's plan showed "Warm Up - Reps 1-1, Rest 2:30". A warm-up is ten
+   minutes, not one repetition with two and a half minutes of recovery
+   after it. The kind was guessed from the name, and only for a movement
+   the lifter had made himself; anything in the catalogue was weight x reps
+   whatever it was. Guessing from a name is the wrong mechanism anyway - it
+   cannot know what "Warm Up" is and it never will - so the catalogue now
+   SAYS what each of these records, and the name patterns are left only for
+   a movement that arrived from an import and matched nothing.
+
+   dur and dist are not hypertrophy: trackVolume() says so once, and every
+   count of sets, every landmark and every piece of advice reads it rather
+   than listing the kinds again.                                           */
+const EX_TRACKS=['wr','reps','time','dist','dur'];
 const EX_HOLD_IDS={s_plank:1,s_side_plank:1,s_weighted_plank:1,s_hollow_hold:1,s_copenhagen_plank:1,
   s_weighted_side_plank:1,s_front_lever_hold:1,s_handstand_hold:1,s_dead_hang:1,s_wall_sit:1,
   s_isometric_neck_hold:1,s_l_sit_hold:1,s_reverse_plank:1};
 const EX_DIST_RE=/\b(treadmill|cycling|bike|biking|cycle|spin|running|run|jog|jogging|walking|walk|hike|hiking|rowing machine|rower|erg|elliptical|cross trainer|stair ?master|stair climber|stepper|swim|swimming|skierg|ski erg|assault|airdyne|бігова|доріжка|велотренажер|велосипед|біг|ходьба|еліпс|гребний)\b/i;
 const EX_HOLD_RE=/\b(plank|hold|dead hang|hang|wall sit|l-sit|hollow|планка|утримання|вис)\b/i;
+/* One block of time: a warm-up, a cool-down, stretching, mobility. Matched
+   only on a movement that came from an import with no catalogue entry. */
+const EX_DUR_RE=/\b(warm[- ]?up|warmup|cool[- ]?down|cooldown|stretch|stretching|mobility|foam roll(ing)?|activation|prehab|rehab|розминка|розминку|заминка|розтяжка|розтягування|мобіліті|мобільність)\b/i;
 function exTrack(ex){
   if(!ex)return'wr';
-  if(EX_TRACKS.indexOf(ex.track)>=0)return ex.track;
+  if(EX_TRACKS.indexOf(ex.track)>=0)return ex.track;   // what the catalogue, or the lifter, says
   if(EX_HOLD_IDS[ex.id])return'time';
   if(!ex.custom)return'wr';
   const n=String(ex.name||'');
+  if(EX_DUR_RE.test(n))return'dur';
   /* "Walking Lunge" and "Farmers Walk" are loaded movements: a weight in
      the name beats a word that sounds like cardio. */
   if(EX_DIST_RE.test(n)&&!/lunge|farmer|carry|crunch|raise|curl|press|row\b|squat|deadlift|випад/i.test(n))return'dist';
   if(EX_HOLD_RE.test(n))return'time';
   return'wr';
 }
-/* Slot defaults by kind: a run is one long effort, a hold a few short ones. */
+/* Does a set of this kind count as hypertrophy volume? Cardio and a block
+   of warming up do not: they belong in the session, not in the week's sets
+   against MEV and MRV. */
+const trackVolume=t=>t!=='dist'&&t!=='dur';
+const exCountsVolume=ex=>trackVolume(exTrack(ex));
+/* Does this kind have sets, reps and a rest timer at all? */
+const trackHasSets=t=>t!=='dur';
+const trackHasReps=t=>t==='wr'||t==='reps';
+/* Slot defaults by kind: a run is one long effort, a hold a few short ones,
+   a warm-up one block of ten minutes. */
 function trackSlot(t){
+  if(t==='dur')return{sets:1,sec:600};
   if(t==='dist')return{sets:1,sec:1800};
   if(t==='time')return{sets:3,sec:45};
   return null;
 }
 /* A set counts as done work by what its kind records. */
 function setHasWork(s,t){
-  if(t==='time')return s.sec>0;
+  if(t==='time'||t==='dur')return s.sec>0;
   if(t==='dist')return s.sec>0||s.km>0;
   return s.reps>0;
 }
@@ -301,8 +327,9 @@ function buildCustomEx(o,exceptId){
   if(!name)return{err:'name'};
   const track=EX_TRACKS.indexOf(o.track)>=0?o.track:'wr';
   const pri=[].concat(o.pri||[]).filter((k,i,a)=>hasOwn(MUS,k)&&a.indexOf(k)===i).slice(0,2);
-  /* Cardio needs no target muscle: it is not counted against the landmarks. */
-  if(!pri.length&&track!=='dist')return{err:'muscle'};
+  /* Cardio and a block of warming up need no target muscle: neither is
+     counted against the landmarks. */
+  if(!pri.length&&trackVolume(track))return{err:'muscle'};
   const sec=[].concat(o.sec||[]).filter((k,i,a)=>hasOwn(MUS,k)&&pri.indexOf(k)<0&&a.indexOf(k)===i).slice(0,4);
   const dup=findExByName(name,exceptId);
   if(dup)return{err:'dup',dup};
@@ -329,4 +356,72 @@ function updateCustomEx(id,o){
   if(r.ex.rirMin)cur.rirMin=r.ex.rirMin; else delete cur.rirMin;
   r.ex=cur; r.saved=save();
   return r;
+}
+
+/* ---------- putting right what was stored before the kinds existed ----------
+
+   Ivan's plan said "Warm Up — Reps 1–1, Rest 2:30", and that is in his saved
+   mesocycle, not only on the screen. Every plan slot and every logged entry
+   for a movement that is one block of time was written as weight × reps,
+   because nothing knew any better when it was written.
+
+   So it is put right once, where state arrives — the same place everything
+   else is normalised. A slot becomes one block: the ten minutes trackSlot()
+   suggests unless a duration was already recorded, one "set" in every week
+   including the deload, and the repetitions cleared. A logged entry keeps
+   whatever time it has and loses the reps and the weight, which were never
+   anything a person entered for it.
+
+   Returns how many it changed, so the caller can decide whether to save. */
+function fixTimedRecords(st){
+  st=st||(typeof ST!=='undefined'?ST:null);
+  if(!st)return 0;
+  let n=0;
+  const kindOf=id=>exTrack(typeof exById==='function'?exById(id):null);
+
+  (st.mesos||[]).forEach(function(m){
+    (m.days||[]).forEach(function(d){
+      (d.slots||[]).forEach(function(sl){
+        if(!sl||!sl.exId)return;
+        const tk=kindOf(sl.exId);
+        if(trackHasSets(tk))return;
+        const ts=trackSlot(tk)||{sets:1,sec:600};
+        let hit=false;
+        if(!(sl.sec>0)){sl.sec=ts.sec;hit=true}
+        if(Array.isArray(sl.ws)&&sl.ws.some(function(x){return x!==1})){sl.ws=sl.ws.map(function(){return 1});hit=true}
+        if(sl.dl!==1){sl.dl=1;hit=true}
+        /* The repetitions are what showed as "1–1". A slot has no field to
+           say "none", so they are put back to the catalogue's range and
+           simply never drawn for this kind. */
+        if(hit)n++;
+      });
+    });
+  });
+
+  const fixEntry=function(en){
+    if(!en||!en.exId)return;
+    const tk=kindOf(en.exId);
+    if(trackHasSets(tk))return;
+    const ts=trackSlot(tk)||{sets:1,sec:600};
+    let hit=false;
+    /* One block: if several were recorded, their time is one block's time. */
+    if(Array.isArray(en.sets)&&en.sets.length>1){
+      const sec=en.sets.reduce(function(a,s){return a+(+s.sec||0)},0);
+      const done=en.sets.some(function(s){return s.done});
+      en.sets=[Object.assign({},en.sets[0],{sec:sec||en.sets[0].sec||'',done:done})];
+      hit=true;
+    }
+    (en.sets||[]).forEach(function(s){
+      if(s.reps!==''&&s.reps!=null){s.reps='';hit=true}
+      if(s.w!==''&&s.w!=null){s.w='';hit=true}
+      if(s.rir!==''&&s.rir!=null){s.rir='';hit=true}
+    });
+    if(en.tgt&&(en.tgt.lo!=null||en.tgt.hi!=null||en.tgt.reps!=null||en.tgt.rir!=null)){
+      en.tgt={w:null,reps:null,rir:null,sec:en.tgt.sec||ts.sec};hit=true;
+    }
+    if(hit)n++;
+  };
+  (st.sessions||[]).forEach(function(s){(s.entries||[]).forEach(fixEntry)});
+  if(st.draft)(st.draft.entries||[]).forEach(fixEntry);
+  return n;
 }

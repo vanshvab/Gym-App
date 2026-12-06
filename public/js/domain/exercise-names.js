@@ -580,6 +580,25 @@ const EXN={
  s_toe_touch:['Торкання носків лежачи','toe touch'],
  s_suspension_triceps_extension:['Розгинання на трицепс на петлях TRX','triceps extension suspension'],
  s_vertical_traction_machine:['Вертикальна тяга в тренажері','vertical traction machine'],
+ /* What is in a session but is not a lift. The second entry of each is what
+    an import may call it, so a file that says "Warm Up" or "Бігова доріжка"
+    finds the same movement. */
+ s_warm_up:['Розминка','warm up','warmup','розминка'],
+ s_cool_down:['Заминка','cool down','cooldown','заминка'],
+ s_stretching:['Розтяжка','stretching','stretch','розтяжка','розтягування'],
+ s_mobility:['Мобільність','mobility','мобіліті','мобільність'],
+ s_foam_rolling:['Ролик','foam rolling','foam roller','ролик'],
+ s_jump_rope:['Скакалка','jump rope','skipping','скакалка'],
+ s_treadmill:['Бігова доріжка','treadmill','доріжка','бігова доріжка'],
+ s_stationary_bike:['Велотренажер','stationary bike','exercise bike','велотренажер'],
+ s_elliptical:['Еліптичний тренажер','elliptical','cross trainer','еліпс'],
+ s_rowing_machine:['Гребний тренажер','rowing machine','rower','гребний тренажер'],
+ s_stair_climber:['Степпер','stair climber','stairmaster','степпер'],
+ s_ski_erg:['Лижний ергометр','ski erg','skierg','лижний ергометр'],
+ s_assault_bike:['Ейр-байк','assault bike','air bike','ейр-байк'],
+ s_walk:['Ходьба','walking','walk','ходьба'],
+ s_running:['Біг','running','run','біг'],
+ s_swimming:['Плавання','swimming','swim','плавання'],
  s_wall_ball:['Кидки мʼяча в стіну','wall ball'],
  s_wide_elbow_triceps_press:['Жим на трицепс з розведеними ліктями','wide elbow triceps press dumbbell']
 };

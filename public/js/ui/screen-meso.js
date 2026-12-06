@@ -470,7 +470,7 @@ function fmtLen(sec){
 function slotSec(sl){const ts=trackSlot(exTrack(exById(sl.exId)));return sl.sec||(ts?ts.sec:0)}
 function slotAmount(sl){
   const tk=exTrack(exById(sl.exId));
-  if(tk==='dist'||tk==='time')return fmtLen(slotSec(sl));
+  if(!trackHasReps(tk))return fmtLen(slotSec(sl));
   return sl.repLow+'–'+sl.repHigh+' '+tr('повт.');
 }
 function peSlot(di,si){
@@ -481,13 +481,17 @@ function peSlot(di,si){
       '<button class="peshpic" aria-label="'+esc(tr('Як виконувати'))+'" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})">'+exPic(ex,64)+'</button>'+
       '<div class="grow" style="min-width:0"><h3>'+esc(exTitle(sl.exId))+'</h3>'+
       '<button class="peshhow" onclick="closeSheet();go(\'ex\',{id:\''+sl.exId+'\'})"><span>Як виконувати</span>'+icon('fwd',12)+'</button></div></div>'+
+    /* A warm-up is one block of minutes: no repetitions to set and nothing
+       to recover from, so neither row is drawn. Showing "Reps 1-1" and
+       "Rest 2:30" beside a warm-up is what started this. */
     '<div class="pegroup">'+
-      (tk==='dist'||tk==='time'?
-        '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='dist'?'Тривалість':'Час утримання')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>':
-      '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>')+
+      (trackHasReps(tk)?
+        '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">Повторення</span><b class="num" id="pe_rv">'+sl.repLow+'–'+sl.repHigh+'</b>'+icon('fwd',14)+'</button>':
+        '<button class="perow" id="pe_r_reps" onclick="peOpen(\'reps\')"><span class="grow">'+(tk==='time'?'Час утримання':'Тривалість')+'</span><b class="num" id="pe_rv">'+slotAmount(sl)+'</b>'+icon('fwd',14)+'</button>')+
       '<div class="pewheel" id="pe_w_reps" hidden></div>'+
-      '<button class="perow" id="pe_r_rest" onclick="peOpen(\'rest\')"><span class="grow">Відпочинок</span><b class="num" id="pe_tv">'+fmtDur(rest)+'</b>'+icon('fwd',14)+'</button>'+
-      '<div class="pewheel" id="pe_w_rest" hidden></div>'+
+      (trackHasSets(tk)?
+        '<button class="perow" id="pe_r_rest" onclick="peOpen(\'rest\')"><span class="grow">Відпочинок</span><b class="num" id="pe_tv">'+fmtDur(rest)+'</b>'+icon('fwd',14)+'</button>'+
+        '<div class="pewheel" id="pe_w_rest" hidden></div>':'')+
     '</div>'+
     '<label class="field" style="margin-top:16px"><span>Нотатка</span><textarea id="pe_note" rows="2" maxlength="300" placeholder="Сидіння 4, хват ширше…" '+
       'oninput="planSetNote(peM(),'+di+','+si+',this.value)" onblur="peRedraw()">'+esc(sl.note||'')+'</textarea></label>'+
@@ -504,8 +508,8 @@ function peOpen(k){
   if(!p.open)return;
   const w=$('#pe_w_'+k);
   const tk=exTrack(exById(sl.exId));
-  if(k==='reps'&&(tk==='dist'||tk==='time')){
-    const L=tk==='dist'?PE_MIN:PE_HOLD, cur=slotSec(sl), i=Math.max(0,L.indexOf(L.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,L[0])));
+  if(k==='reps'&&!trackHasReps(tk)){
+    const L=tk==='time'?PE_HOLD:PE_MIN, cur=slotSec(sl), i=Math.max(0,L.indexOf(L.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,L[0])));
     w.innerHTML='<div class="whband"></div>'+wheelHtml('pe_du',L,i,fmtLen);
     wheelBind('pe_du',i=>{planSetDur(peM(),p.di,p.si,L[i]);const v=$('#pe_rv');if(v)v.textContent=slotAmount(peM().days[p.di].slots[p.si]);peRedraw()});
   }else if(k==='reps'){

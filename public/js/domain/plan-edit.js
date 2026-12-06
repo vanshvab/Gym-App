@@ -40,12 +40,15 @@ function planRemap(m,map){
    none. */
 function planNewSlot(m,exId,o){
   o=o||{};
-  const rr=repRange(exById(exId)), ts=trackSlot(exTrack(exById(exId)));
-  const n=clamp(Math.round(o.sets)||(ts?ts.sets:3),1,SLOT_MAX);
+  const tk=exTrack(exById(exId)), rr=repRange(exById(exId)), ts=trackSlot(tk);
+  /* One block of time is one block, every week, deload included: a warm-up
+     cannot be progressed by adding a set to it or halved on a deload. */
+  const n=trackHasSets(tk)?clamp(Math.round(o.sets)||(ts?ts.sets:3),1,SLOT_MAX):1;
   const w=Math.min(mesoWeek(m),m.weeks);
   return{exId,repLow:o.repLow||rr[0],repHigh:o.repHigh||rr[1],note:o.note||'',
-    rest:o.rest||ST.settings.rest,ws:Array.from({length:m.weeks},(_,j)=>j+1>=w?n:0),
-    dl:Math.max(1,Math.round(n/2)),...(ts?{sec:o.sec||ts.sec}:{})};
+    rest:o.rest||ST.settings.rest,
+    ws:Array.from({length:m.weeks},(_,j)=>trackHasSets(tk)?(j+1>=w?n:0):1),
+    dl:trackHasSets(tk)?Math.max(1,Math.round(n/2)):1,...(ts?{sec:o.sec||ts.sec}:{})};
 }
 
 function planRename(m,name){name=String(name||'').trim();if(!name)return false;m.name=name.slice(0,60);return save()}

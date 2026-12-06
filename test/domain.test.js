@@ -1084,6 +1084,11 @@ t('the catalogue is large, and every movement is well formed',()=>{
   is(keys.slice().sort(),['abs','abduct','adduct','back','biceps','calves','chest','cuff','erectors','fdelt',
     'forearm','glutes','hams','neck','obliques','quads','rdelt','sdelt','tibialis','traps','triceps'].sort());
   A.CAT.forEach(e=>{
+    /* A warm-up, a cool-down and the cardio machines are in the catalogue so
+       that the app knows what they record — one block of minutes, or distance
+       and time. None of them trains a muscle and none enters the week's sets,
+       so none of them claims one. Their kind says so. */
+    if(!A.trackVolume(A.exTrack(e))){ok(!e.pri.length,e.name+': a timed movement claims a muscle');return}
     ok(e.pri.length>=1&&e.pri.length<=2,e.name+': primary muscles');
     e.pri.concat(e.sec).forEach(k=>ok(keys.indexOf(k)>=0,e.name+': unknown muscle '+k));
     ok(e.pri.every(k=>e.sec.indexOf(k)<0),e.name+': a muscle both primary and secondary');
@@ -1186,7 +1191,9 @@ t('every movement with a picture is a movement that exists',()=>{
   ok(Object.keys(A.EXIMG).length>=120,'the catalogue still carries its pictures');
   const f=A.exFrames('s_bench_press');
   ok(f&&/Barbell_Bench_Press/.test(f[0]),'the bench press shows a real person doing it');
-  const nph=A.CAT.filter(e=>!A.EXIMG[e.id]).length;
+  /* The photo set is of people lifting; there is no photograph of "Warm Up"
+     and there should not be one. Those show their equipment icon instead. */
+  const nph=A.CAT.filter(e=>!A.EXIMG[e.id]&&A.trackVolume(A.exTrack(e))).length;
   ok(nph<=30,'nearly every movement has a photo: '+nph+' without');
   /* There is no drawn stand-in any more: a movement the photo set has nothing
      for simply has no picture, and the list falls back to the equipment

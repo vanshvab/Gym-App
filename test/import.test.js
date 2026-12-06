@@ -101,9 +101,15 @@ t('only what the catalogue lacks becomes the lifterʼs own exercise',()=>{
   const A=boot();
   A.hevyImport(WORKOUTS);
   const own=A.ST.customEx.map(e=>e.name).sort();
-  is(own,['Totally Invented Lift','Warm Up'],'own exercises: ');
-  const warm=A.ST.customEx.find(e=>e.name==='Warm Up');
-  ok(warm.nomus,'Warm Up is not a movement and must not be asked about');
+  /* Warm Up used to end up here, as a movement of Ivan's own with no
+     muscles — and then as "Reps 1-1, Rest 2:30" in his plan, because
+     nothing knew what it was. The catalogue now holds it, with the kind
+     that says it is one block of minutes, so the import matches it like any
+     other known movement and nothing of his is invented for it. */
+  is(own,['Totally Invented Lift'],'own exercises: ');
+  ok(!A.ST.customEx.some(e=>e.name==='Warm Up'),'Warm Up was invented again instead of being recognised');
+  const warm=A.exById('s_warm_up');
+  ok(warm&&A.exTrack(warm)==='dur','the imported warm-up is not one block of time');
 });
 
 t('measurements import, weight and tape land in their own places',()=>{
@@ -560,7 +566,9 @@ t('several files go in as one import, ordered by date, and come out one at a tim
   is(plan.ordered.map(f=>f.name),['m.csv','w.csv','f.csv'],'by the day each begins, not by the order picked — measures and workouts both start 1 Mar: ');
   const res=A.importCommit(files,{});
   is(res.results.map(r=>r.app+':'+r.kind),['Hevy:body','Hevy:workouts','MacroFactor:food']);
-  is(snap(A),[2,2,4,1,24]);
+  /* One exercise of his own, not two: the catalogue now knows Warm Up, so
+     the import recognises it instead of inventing a movement for it. */
+  is(snap(A),[2,1,4,1,24]);
   const led=A.ST.imports;
   is(led.length,3,'one entry per file: ');
   ok(led.every(b=>b.group===res.group),'sharing one group');
@@ -577,7 +585,7 @@ t('several files go in as one import, ordered by date, and come out one at a tim
   is([c.from,c.to],['2026-03-01','2026-03-20']);
   /* one file out */
   A.undoImport(res.results[2].batch);
-  is(snap(A),[2,2,4,1,0],'the food went, the rest stayed: ');
+  is(snap(A),[2,1,4,1,0],'the food went, the rest stayed: ');
   /* the rest together */
   A.undoImportGroup(res.group);
   is(snap(A),[0,0,0,0,0]);

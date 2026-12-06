@@ -17,10 +17,13 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js','domain');
 const ctx={console,Math,Object,Array,String,Number,JSON,RegExp,parseInt,parseFloat,isNaN};
 vm.createContext(ctx);
-['muscles.js','catalog.js','exercise-detail.js'].forEach(f=>
+/* exercise-search.js comes along for exTrack/trackVolume: what a movement
+   records is the catalogue's business, so the audit reads it the same way
+   the app does rather than restating the rule. */
+['muscles.js','catalog.js','exercise-detail.js','exercise-search.js'].forEach(f=>
   vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx));
-vm.runInContext('globalThis.__o={CAT,EXD,EXF,MUS};',ctx);
-const {CAT,EXD,EXF,MUS}=ctx.__o;
+vm.runInContext('globalThis.__o={CAT,EXD,EXF,MUS,exTrack,trackVolume};',ctx);
+const {CAT,EXD,EXF,MUS,exTrack,trackVolume}=ctx.__o;
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -128,7 +131,14 @@ t('a variation trains what its base trains',()=>{
 t('every muscle a movement claims exists',()=>{
   const bad=[];
   CAT.forEach(e=>{
-    if(!e.pri.length)bad.push(e.name+': no primary muscle');
+    /* What is in a session but is not a lift — a warm-up, a cool-down,
+       stretching, the cardio machines — has no primary muscle on purpose:
+       none of it is hypertrophy work and none of it enters the week's sets
+       against MEV and MRV. Its kind says so, and that is checked below. */
+    if(!e.pri.length){
+      if(!trackVolume(exTrack(e)))return;
+      bad.push(e.name+': no primary muscle');
+    }
     e.pri.concat(e.sec||[]).forEach(k=>{if(!MUS[k])bad.push(e.name+' -> '+k)});
   });
   is(bad,[],'unknown muscles:');

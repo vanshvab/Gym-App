@@ -323,7 +323,8 @@ let NX=null, NX0='';
    o: {id} to edit one of your own, {cb} to hand the new id to whoever asked
    (the picker), {q:1} to start from what was typed in the picker's search. */
 const NX_TRACKS=[['wr','Вага × повт.','Жим, тяга, присід'],['reps','Повт.','Підтягування, віджимання, бруси'],
-  ['time','Час','Планка, вис, утримання'],['dist','Км і час','Доріжка, велосипед, гребля']];
+  ['time','Час','Планка, вис, утримання'],['dist','Км і час','Доріжка, велосипед, гребля'],
+  ['dur','Один блок часу','Розминка, заминка, розтяжка, мобіліті']];
 const NX_TYPES=[['compound','Базова','Працює кілька суглобів: присід, жим, тяга'],['isolation','Ізоляція','Працює один суглоб: згинання, розведення']];
 const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t]);
 function newExSheet(o){
@@ -338,7 +339,7 @@ function newExSheet(o){
   go('newEx');
 }
 function nxReady(){
-  return !!NX&&!!NX.name.trim()&&(NX.pri.length>0||NX.track==='dist')&&nxSnap()!==NX0;
+  return !!NX&&!!NX.name.trim()&&(NX.pri.length>0||!trackVolume(NX.track))&&nxSnap()!==NX0;
 }
 /* The form, a screen of its own (it takes typing). Each row opens its own
    screen of choices; Back brings the choice home. */
@@ -355,7 +356,7 @@ function viewNewEx(){
     '<div id="nxbox"><input type="text" id="nx_name" class="nxname" maxlength="'+EX_NAME_MAX+'" autocomplete="off" placeholder="'+esc(tr('Назва вправи'))+'" oninput="NX.name=this.value;nxSaveBtn()">'+
     '<div class="nxlist">'+
       row('track','Що записуєш',tr(lab(NX_TRACKS,NX.track)))+
-      row('pri',NX.track==='dist'?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
+      row('pri',!trackVolume(NX.track)?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
         NX.pri.length?'<span class="nxpic">'+musIcon({pri:NX.pri},24)+'</span>':'',!NX.pri.length)+
       row('sec','Допоміжні мʼязи',NX.sec.length?mus(NX.sec):tr('Немає'),'',!NX.sec.length)+
       row('eq','Обладнання',tr(eqLabel(NX.eq)),exPic({eq:NX.eq},26))+

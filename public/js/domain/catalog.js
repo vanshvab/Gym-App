@@ -673,6 +673,35 @@ const CAT=[
  X('Vertical Traction Machine',['back'],['biceps'],'machine','compound'),
  X('Wall Ball',['quads'],['fdelt','glutes'],'other','compound'),
  X('Wide-Elbow Triceps Press',['triceps'],['chest'],'dumbbell','isolation'),
+
+ /* ---------- what is in a session but is not a lift ----------
+    A warm-up, a cool-down, stretching, mobility and the cardio machines.
+    They are here so that the app KNOWS what they record rather than
+    guessing it from the name: Ivan's plan showed "Warm Up - Reps 1-1,
+    Rest 2:30", because a movement with no entry was weight x reps like
+    everything else, and a name pattern cannot be trusted to recognise what
+    "Warm Up" is.
+
+    No primary muscle, on purpose: none of these is hypertrophy work and
+    none of them belongs in the week's sets against MEV and MRV. The kind
+    says how it is recorded — `dur` one block of minutes, `dist` distance
+    and time — and every screen reads that one field. */
+ X('Warm Up',[],[],'other','other',{track:'dur'}),
+ X('Cool Down',[],[],'other','other',{track:'dur'}),
+ X('Stretching',[],[],'bodyweight','other',{track:'dur'}),
+ X('Mobility',[],[],'bodyweight','other',{track:'dur'}),
+ X('Foam Rolling',[],[],'other','other',{track:'dur'}),
+ X('Treadmill',[],[],'machine','other',{track:'dist'}),
+ X('Stationary bike',[],[],'machine','other',{track:'dist'}),
+ X('Elliptical',[],[],'machine','other',{track:'dist'}),
+ X('Rowing Machine',[],[],'machine','other',{track:'dist'}),
+ X('Stair Climber',[],[],'machine','other',{track:'dist'}),
+ X('Ski Erg',[],[],'machine','other',{track:'dist'}),
+ X('Assault Bike',[],[],'machine','other',{track:'dist'}),
+ X('Walk',[],[],'bodyweight','other',{track:'dist'}),
+ X('Running',[],[],'bodyweight','other',{track:'dist'}),
+ X('Swimming',[],[],'other','other',{track:'dist'}),
+ X('Jump Rope',[],[],'other','other',{track:'dur'}),
 ];
 
 /* The tags, in one place each. LEN1 lists a class's members (the classes are

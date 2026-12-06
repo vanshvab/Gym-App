@@ -272,9 +272,12 @@ function startDay(mesoId,dayIdx,week){
 /* An empty set in the shape its movement records. */
 function newSetFor(tk,w){
   const st={w:w==null?'':w,reps:'',rir:'',done:false,warm:false,fail:false};
-  if(tk==='time')st.sec='';
+  if(tk==='time'||tk==='dur')st.sec='';
   if(tk==='dist'){st.km='';st.sec=''}
   if(tk==='reps'&&st.w==='')st.w=0;
+  /* A block of time has no weight and no repetitions. Leaving the fields on
+     it is how "Reps 1-1" got into a warm-up in the first place. */
+  if(tk==='dur'){st.w='';st.reps='';st.rir=''}
   return st;
 }
 function beginDay(m,dayIdx,week){
@@ -283,8 +286,11 @@ function beginDay(m,dayIdx,week){
     const ex=exById(sl.exId), ks=ex?ex.pri:[];
     const rec=!dl&&ks.some(k=>st[k]&&st[k].rec==='due');            // RP recovery session for this muscle
     const back=!dl&&ks.some(k=>st[k]&&st[k].resume&&st[k].resume.week===week&&st[k].resume.day===dayIdx);
+    const tk=exTrack(ex), timed=!trackHasReps(tk), ts=trackSlot(tk);
     let n=plannedSets(m,dayIdx,si,week); if(rec)n=Math.max(1,Math.ceil(n/2));
-    const tk=exTrack(ex), timed=tk==='time'||tk==='dist', ts=trackSlot(tk);
+    /* One block, whatever the plan says: a warm-up done three times with a
+       rest between is not a warm-up. */
+    if(!trackHasSets(tk))n=1;
     const sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
@@ -349,16 +355,18 @@ function viewLog(){
     if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
-    h+='<div class="exchips">'+(exTrack(exById(en.exId))==='dist'?'':'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>')+
+    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
        '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button></div>';
     if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
 
-    const tk=exTrack(exById(en.exId)), timed=tk==='time'||tk==='dist';
+    const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
     /* The columns follow what the movement records: a hold has seconds, a
        treadmill kilometres and minutes, a pull-up reps and optional extra kg.
        RIR means nothing for cardio or a hold, so that cell stays empty. */
-    const eff=effortScale()!=='off', c1=tk==='dist'?'км':tk==='time'?'':tk==='reps'?'+кг':'кг', c2=tk==='dist'?'хв':tk==='time'?'сек':'Повт.';
+    const eff=effortScale()!=='off';
+    const c1=tk==='dist'?'км':(tk==='time'||tk==='dur')?'':tk==='reps'?'+кг':'кг';
+    const c2=tk==='dist'?'хв':tk==='time'?'сек':tk==='dur'?'хв':'Повт.';
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>'+c1+'</span><span>'+c2+'</span>'+
        (eff?'<span>'+(timed?'':effortName()+(ei===0?abbrInfo(effortName()):''))+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
@@ -369,7 +377,7 @@ function viewLog(){
          inside the weight box, which disappears the moment anything is typed
          — exactly when it is wanted, because you enter the weight and then
          want to check the reps against last time. */
-      const prevCell=!ps?'—':tk==='time'?fmtLen(ps.sec||0):tk==='dist'?((ps.km?ps.km+' км':'')+(ps.km&&ps.sec?' · ':'')+(ps.sec?fmtLen(ps.sec):'')||'—'):
+      const prevCell=!ps?'—':(tk==='time'||tk==='dur')?fmtLen(ps.sec||0):tk==='dist'?((ps.km?ps.km+' км':'')+(ps.km&&ps.sec?' · ':'')+(ps.sec?fmtLen(ps.sec):'')||'—'):
         (kgStr(ps.w)+'<span class="x"> × </span>'+ps.reps);
       /* Saved on every keystroke, not on leaving the field: a value half typed
          when the lifter taps another tab — or when iOS kills the app — is
@@ -379,7 +387,10 @@ function viewLog(){
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
         '<div class="prev">'+prevCell+'</div>'+
-        (tk==='time'?'<span></span>'+
+        (tk==='dur'?'<span></span>'+
+          /* One block, in minutes: nothing else is asked for. */
+          '<input type="text" inputmode="decimal" autocomplete="off" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+        tk==='time'?'<span></span>'+
           '<input type="number" inputmode="numeric" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
         tk==='dist'?
           '<input type="text" inputmode="decimal" autocomplete="off" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
@@ -393,8 +404,10 @@ function viewLog(){
         '<div class="oddslot" id="odd_'+ei+'_'+si+'">'+oddLine(v,ei,si)+'</div></div>';
     });
     h+='</div>';
-    h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
-       (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+'</div>';
+    /* A block of time is one block: nothing to add a set to. */
+    if(trackHasSets(tk))
+      h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
+         (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+'</div>';
     h+='</section>';
   });
   h+='<button class="btn block" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';
@@ -518,12 +531,14 @@ function doneSet(ei,si){
   const en=ST.draft.entries[ei],s=en.sets[si];
   if(!s.done){
     const tk=exTrack(exById(en.exId));
+    if(tk==='dur'&&!(s.sec>0)){toast('Внеси час');return}
     if(tk==='time'&&!(s.sec>0)){toast('Внеси час');return}
     if(tk==='dist'&&!(s.sec>0||s.km>0)){toast('Внеси дистанцію або час');return}
     if(tk==='reps'&&s.reps===''){toast('Внеси повтори');return}
     if(tk==='wr'&&(s.w===''||s.reps==='')){toast('Внеси вагу і повтори');return}
     s.done=true;
-    if(!s.warm&&ssLast(ei))startRest(en.rest,ei);
+    /* A warm-up is not a set to recover from: the rest timer stays put. */
+    if(!s.warm&&trackHasSets(tk)&&ssLast(ei))startRest(en.rest,ei);
     if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+s.w+' '+tr('кг')+' × '+s.reps});
   } else s.done=false;
   save();render();
@@ -619,7 +634,7 @@ function dropSet(ei){
   else go();
 }
 function addEntry(id){
-  const tk=exTrack(exById(id)), timed=tk==='time'||tk==='dist', ts=trackSlot(tk);
+  const tk=exTrack(exById(id)), timed=!trackHasReps(tk), ts=trackSlot(tk);
   const sg=timed?null:suggestLoad(id,null,0,{}), rr=repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
     note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
