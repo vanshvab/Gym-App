@@ -99,7 +99,7 @@ function vcLmSheet(k){
   sheet('<h3>'+esc(tr(mn(k)))+'</h3>'+
     '<p class="muted sm" style="margin:-4px 0 8px">'+esc(tr('Прямих сетів на тиждень'))+'</p>'+
     '<div class="lmw"><div class="whband"></div>'+col('mev','MEV')+col('mav','MAV')+col('mrv','MRV')+'</div>'+
-    '<button class="btn block primary" id="vl_save" hidden onclick="vcLmSave()">'+esc(tr('Зберегти'))+'</button>'+
+    '<button class="btn block primary holds" id="vl_save" hidden onclick="vcLmSave()">'+esc(tr('Зберегти'))+'</button>'+
     (L.set?'<button class="btn block" style="margin-top:10px" onclick="vcLmReset()">'+esc(tr('Стандартні'))+' · '+T.mev+' · '+T.mav+' · '+T.mrv+'</button>':''));
   ['mev','mav','mrv'].forEach(x=>wheelBind('vl_'+x,i=>vcLmSet(x,i)));
 }

@@ -393,7 +393,7 @@ function idSheet(keep){
   sheet('<button class="backlink" onclick="setSheet()">‹ '+esc(tr('Налаштування'))+'</button><h3>'+esc(tr('Профіль'))+'</h3>'+
     '<div class="avaedit">'+avaHtml('meava',ini)+'<button class="avalink" onclick="avaTap()">'+esc(tr(ST.profile.avatar?'Змінити фото':'Додати фото'))+'</button></div>'+
     meIdentity(keep)+
-    '<button class="btn block primary" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
+    '<button class="btn block primary holds" id="p_save" style="margin-top:12px" hidden onclick="saveProfile()">'+esc(tr('Зберегти зміни'))+'</button>'+
     (signedIn()?'<button class="btn block ghost danger" style="margin-top:12px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>':''));
   const n=$('#p_n'), b=$('#p_save'), p=ST.profile;
   const dirty=()=>{const sx=$('#p_sx');return !!((n&&n.value.trim()&&n.value.trim()!==(p.name||''))||(sx&&sx.dataset.v))};

@@ -868,6 +868,13 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
   background:var(--ctl);color:var(--fg-3)}
 .searchbox input{border:0!important;background:transparent!important;padding:13px 0!important;min-width:0;color:var(--fg)}
 .searchbox input:focus{outline:none}
+/* V4. A Save button that appears only after something changed — which is
+   the rule — must not move everything else when it does. A sheet is pinned
+   to the bottom, so a button taking its height on the first keystroke grew
+   the sheet upwards by 66px and the field jumped out from under the thumb
+   mid-word. The space is kept from the start; what changes is whether the
+   button is there to be pressed. */
+.btn[hidden].holds,.btn.holds[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 .searchbox:focus-within{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* The full-screen search (js/ui/screen-search.js). Fixed to the visual
    viewport, because on an iPhone the keyboard does not shrink the layout

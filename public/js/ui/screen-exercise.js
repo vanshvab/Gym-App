@@ -351,7 +351,7 @@ function viewNewEx(){
     '<span class="nxval'+(empty?' nxnone':'')+'">'+esc(val)+'</span>'+icon('fwd',14)+'</button>';
   const mus=a=>a.map(k=>tr(mn(k))).join(', ');
   return'<div class="nxtop"><button class="backlink" onclick="back()">‹ Назад</button>'+
-      '<button type="button" class="btn sm primary" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button></div>'+
+      '<button type="button" class="btn sm primary holds" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button></div>'+
     '<h2 class="ptitle" style="margin:6px 0 16px">'+esc(tr(NX.id?'Змінити вправу':'Своя вправа'))+'</h2>'+
     '<div id="nxbox"><input type="text" id="nx_name" class="nxname" maxlength="'+EX_NAME_MAX+'" autocomplete="off" placeholder="'+esc(tr('Назва вправи'))+'" oninput="NX.name=this.value;nxSaveBtn()">'+
     '<div class="nxlist">'+

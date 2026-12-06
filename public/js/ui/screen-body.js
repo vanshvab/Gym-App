@@ -31,10 +31,28 @@ const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
 /* The check-in date this round: the chosen weekday, once the interval has
    nearly run since the last one (three days of slack either way, so a
    Saturday check-in done on Sunday does not push the next one a week). */
+/* D13. The first day of anything at all: the earliest workout or weigh-in
+   on record. A person who has measured nothing has nothing to be late for,
+   so the first round is counted from when they started using the app and
+   not from six days before they opened it — which is what put a red badge
+   on the tab bar of a brand-new install, over a reminder about a
+   measurement nobody had ever taken. */
+function msStarted(){
+  const days=[];
+  (ST.sessions||[]).forEach(function(x){if(x&&x.date)days.push(x.date)});
+  ((ST.profile||{}).bw||[]).forEach(function(x){if(x&&x.d)days.push(x.d)});
+  days.sort();
+  return days[0]||null;
+}
 function msDue(){
   const s=msSet(), last=[msLast(),(bpList()[0]||{}).date].filter(Boolean).sort().pop();
   const wd=x=>(new Date(x+'T00:00:00').getDay()+6)%7;
-  let d=last?addDays(last,s.every*7-3):addDays(today(),-6);
+  /* Never measured: the clock starts at the first day of use, so the first
+     reminder comes after a week of training rather than on the first
+     screen. With nothing logged at all there is nothing to remind about. */
+  const began=last?null:msStarted();
+  if(!last&&!began){let d=today();while(wd(d)!==s.day)d=addDays(d,1);if(d<=today())d=addDays(d,7);return d}
+  let d=last?addDays(last,s.every*7-3):addDays(began,s.every*7-3);
   while(wd(d)!==s.day)d=addDays(d,1);
   /* A round that went by without a check-in does not stay in the past: once
      its two catch-up days are over, the next one is the chosen weekday from
