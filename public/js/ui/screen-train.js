@@ -11,7 +11,6 @@
 let VW=null;
 const viewWeek=m=>(VW&&VW.id===m.id)?VW.w:mesoWeek(m);
 const rirLabel=(m,w)=>isDeload(m,w)?'5+':String(rirFor(m,w));
-function pickWeek(id,w){const m=ST.mesos.find(x=>x.id===id);VW=(m&&w!==mesoWeek(m))?{id,w}:null;render()}
 
 function viewTrain(){
   const m=ST.mesos.find(x=>x.active);
@@ -70,15 +69,16 @@ function viewTrainBody(m){
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
-  h+='<div class="weeks" role="tablist">';
+  h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
      block has no shape to show and no last week, so its strip is a window —
      the week ahead and the four before it — and does not grow by a tile a
      week for as long as the plan is trained. */
   for(let i=m.plain?Math.max(1,totalWeeks(m)-4):1;i<=totalWeeks(m);i++){
     const d=isDeload(m,i);
-    h+='<button class="'+(d?'dl':'')+'" role="tab" aria-current="'+(i===w)+'" onclick="pickWeek(\''+m.id+'\','+i+')">'+
-      '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></button>';
+    /* Shown, not chosen: weeks only go forward, one after the other. */
+    h+='<div class="wk '+(d?'dl':'')+'" aria-current="'+(i===w)+'">'+
+      '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></div>';
   }
   h+='</div>';
 
@@ -118,6 +118,19 @@ function emptyDay(id,i,w){
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')">Почати й додавати по ходу</button>'+
     '<p class="tiny muted center" style="margin:6px 0 0">Після тренування вправи збережуться як цей день.</p>'+
     '<button class="btn block" style="margin-top:12px" onclick="closeSheet();go(\'mesoEdit\',{id:\''+id+'\'})">Заповнити зараз</button>');
+}
+/* Another open day of this week instead of the recommended one. A popup: a
+   choice between a few things. Days already done are not offered — doing one
+   again is still possible from the day list below the hero. */
+function otherDaySheet(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  const w=mesoWeek(m), rec=weekRecDay(m,w).day, recent=recentMuscles();
+  sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><div class="menu emenu">'+
+    openDays(m,w).map(i=>{
+      const d=m.days[i], tired=dayMuscles(m,i).filter(k=>recent[k]);
+      return'<button data-day="'+i+'" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')"><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow">'+esc(d.name)+
+        '<small>'+esc(i===rec?t('train.recommended'):tired.length?t('train.tiredLine',{list:tired.map(mn).join(', ')}):t('train.restedLine'))+'</small></span></button>';
+    }).join('')+'</div>');
 }
 function skipWeekRest(id,w){
   const m=ST.mesos.find(x=>x.id===id);
@@ -195,7 +208,9 @@ function trainBento(m,w){
   const wp=weightPace();
   const fin=!!m&&mesoFinished(m);
   const inWeek=m?m.days.filter((d,i)=>dayDone(m,w,i)).length:0;
-  const nextIdx=(m&&!fin)?m.days.findIndex((d,i)=>!dayDone(m,w,i)):-1;
+  /* Any open day of the week may be next; the one recommended is the one
+     whose muscles have had the most rest (domain/week-flow.js). */
+  const nextIdx=(m&&!fin)?weekRecDay(m,w).day:-1;
   const next=nextIdx>=0?m.days[nextIdx]:null;
   const pct=planned?Math.round(inWeek/planned*100):0;
 
@@ -227,6 +242,7 @@ function trainBento(m,w){
       '<div class="tiny muted" style="margin-top:5px">'+ex+' '+exWord(ex)+' · '+sets+' '+setWord(sets)+
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
+      (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
       '</div>';
   }else{
     h+='<div class="hero">'+

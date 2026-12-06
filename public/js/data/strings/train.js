@@ -4,6 +4,13 @@ strings('train',{
   setRemoved: ['Set {n} removed', 'Сет {n} прибрано'],
   undo:       ['Undo',            'Відмінити'],
 
+  /* a week of a plan (domain/week-flow.js) */
+  otherDay:         ['Another day', 'Інший день'],
+  otherDayTitle:    ['Which day today?', 'Який день сьогодні?'],
+  recommended:      ['Recommended: the most rested muscles', 'Рекомендовано: мʼязи найбільше відпочили'],
+  tiredLine:        ['Trained in the last 48 h: {list}', 'Тренувались за 48 год: {list}'],
+  restedLine:       ['Muscles rested', 'Мʼязи відпочили'],
+
   /* the lifter's plans (ui/plan-sheet.js) */
   yourPlans:        ['Your plans', 'Твої плани'],
   planActive:       ['Active', 'Активний'],

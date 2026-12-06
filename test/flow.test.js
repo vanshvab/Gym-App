@@ -166,7 +166,8 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
   a.tap('Почати мезоцикл');
   const m=usable(a,'library/meso');
   is([m.plain,m.kind,m.tpl,m.weeks,m.rirs],[undefined,'library','ul4',weeks,a.js('rirSchedule('+weeks+',3,0)')]);
-  ok(a.has('DL'),'the deload is on the week strip');
+  /* The week strip is shown, not tapped (weeks only go forward), so it is read off the markup. */
+  ok(/<b>DL<\/b>/.test(a.html),'the deload is on the week strip');
   is(a.st.planDraft,null,'no draft left behind');
   is(a.toasts.slice(-1),['Мезоцикл розпочато']);
 });
@@ -384,7 +385,7 @@ t('a plan run without a block, trained from the tab: the next week is there, and
   const m=plan(a);
   is([m.weeks,a.js('mesoWeek(ST.mesos.find(m=>m.active))'),a.st.sessions.length],[2,2,1]);
   ok(/Тиждень 2 · RIR 2$/.test(a.sub),a.sub);
-  ok(a.has('W1')&&a.has('W2')&&!a.has('W3')&&!a.has('DL'),'the strip shows what the plan holds');
+  ok(/<b>W1<\/b>/.test(a.html)&&/<b>W2<\/b>/.test(a.html)&&!/<b>W3<\/b>/.test(a.html)&&!/<b>DL<\/b>/.test(a.html),'the strip shows what the plan holds');
   a.tap('D1');
   ok(a.view.indexOf('Ціль: 60 кг × 9 повт. · RIR 2')>=0,'on target last time: one more rep — '+a.view.slice(a.view.indexOf('Ціль'),a.view.indexOf('Ціль')+60));
   ok(a.view.indexOf('Запас збігся з ціллю')>=0,'and the reason is the true one');

@@ -1415,13 +1415,13 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 
 /* ---- week strip ---- */
 .weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
-.weeks button{flex:0 0 auto;scroll-snap-align:start;min-width:66px;padding:13px 8px;border-radius:var(--r-sm);
+.weeks .wk{flex:0 0 auto;scroll-snap-align:start;min-width:66px;padding:13px 8px;border-radius:var(--r-sm);
   background:var(--tile);text-align:center}
-.weeks button b{display:block;font-family:var(--font-display);font-size:17px;font-weight:500}
-.weeks button i{display:block;font-style:normal;font-size:11px;color:var(--fg-3);margin-top:4px}
-.weeks button[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
-.weeks button[aria-current="true"] i{color:var(--accent-ink);opacity:.7}
-.weeks button.dl{outline:1px dashed var(--line);outline-offset:-1px}
+.weeks .wk b{display:block;font-family:var(--font-display);font-size:17px;font-weight:500}
+.weeks .wk i{display:block;font-style:normal;font-size:11px;color:var(--fg-3);margin-top:4px}
+.weeks .wk[aria-current="true"]{background:var(--accent);color:var(--accent-ink)}
+.weeks .wk[aria-current="true"] i{color:var(--accent-ink);opacity:.7}
+.weeks .wk.dl{outline:1px dashed var(--line);outline-offset:-1px}
 
 .daycard{display:flex;align-items:center;gap:14px;background:var(--tile);border-radius:var(--r);
   padding:18px 20px;width:100%;text-align:left}
@@ -2542,6 +2542,7 @@ html,body{overscroll-behavior-x:none}
 <script src="js/domain/stimulus.js"></script>
 <script src="js/domain/meso.js"></script>
 <script src="js/domain/plan-list.js"></script>
+<script src="js/domain/week-flow.js"></script>
 <script src="js/domain/plan-edit.js"></script>
 <script src="js/domain/session.js"></script>
 <script src="js/domain/validate.js"></script>
