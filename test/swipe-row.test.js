@@ -51,28 +51,22 @@ const ok=(c,what)=>is(!!c,true,what);
     if(typeof normalizeFood==='function')normalizeFood();
     TAB='food';NAV=[];render();
   });
-  /* A drag on the row's own text, which is where a thumb lands. */
-  const drag=(dx,dy)=>p.evaluate(async(a)=>{
-    /* Whatever the diary draws its entries as. Naming one class here is what
-       let the row change under this test and the feature stop working while
-       the test crashed instead of failing. */
-    const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')]
-      .find(x=>x.querySelector('.iconbtn.del'));
-    if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
-    const el=row.querySelector('.nm')||row.firstElementChild;
-    const bb=el.getBoundingClientRect(), x=bb.x+10, y=bb.y+bb.height/2;
-    const mk=(t,cx,cy)=>new TouchEvent(t,{bubbles:true,cancelable:true,
-      touches:t==='touchend'?[]:[new Touch({identifier:1,target:el,clientX:cx,clientY:cy})],
-      changedTouches:[new Touch({identifier:1,target:el,clientX:cx,clientY:cy})]});
-    el.dispatchEvent(mk('touchstart',x,y));
-    for(let i=1;i<=8;i++){el.dispatchEvent(mk('touchmove',x+a.dx*i/8,y+a.dy*i/8));
-      await new Promise(s=>setTimeout(s,16))}
-    el.dispatchEvent(mk('touchend',x+a.dx,y+a.dy));
-    await new Promise(s=>setTimeout(s,280));
-    const r=document.querySelector('.swopen');
-    return r?{open:true,tx:r.style.transform,label:(r.querySelector('.swdel')||{}).textContent}:{open:false};
-  },{dx,dy});
-
+  /* A drag on the row's own text, which is where a thumb lands — with a real
+     finger (test/thumb.js): the rows listen to pointer events, which a
+     TouchEvent built in the page never produces. */
+  const {swipe}=require('./thumb.js');
+  const drag=async(dx,dy)=>{
+    const pt=await p.evaluate(()=>{
+      const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')].find(x=>x.querySelector('.iconbtn.del'));
+      if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
+      const el=row.querySelector('.nm')||row.firstElementChild;
+      el.scrollIntoView({block:'center'});
+      const bb=el.getBoundingClientRect();return{x:bb.x+10,y:bb.y+bb.height/2};
+    });
+    await swipe(p,pt.x,pt.y,dx,dy);
+    return p.evaluate(()=>{const r=document.querySelector('.swopen');
+      return r?{open:true,tx:r.style.transform,label:(r.querySelector('.swdel')||{}).textContent}:{open:false}});
+  };
   await seed();
   const left=await drag(-100,0);
   ok(left.open,'a swipe left uncovers the delete');

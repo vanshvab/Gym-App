@@ -34,7 +34,6 @@
  "log|tap|div.sethead>span>span.abbri",
  "log|tap|div.setwrap>div.setrow>button.n",
  "log|tap|section.exblock>div.exchips>button.chipbtn",
- "log|tap|section.exblock>div.exhead>button.exname",
  "log|tap|section.exblock>div.exhead>button.iconbtn.plain",
  "log|tap|section.exblock>div.row>button.btn.sm",
  "mesoEdit|old-back|button.backlink",

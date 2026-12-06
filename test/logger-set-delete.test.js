@@ -22,20 +22,19 @@ const MARK="beginDay(ST.mesos.find(m=>m.active),0,4);"+
   "ST.draft.entries[0].sets.forEach((s,i)=>{s.w=100+i;s.reps=8});save();";
 const weights="ST.draft.entries[0].sets.map(s=>s.w)";
 
-/* Drag set `si` of the first movement sideways by dx px, as a thumb does. */
-async function swipe(p,si,dx){
-  return p.evaluate(async(a)=>{
+const {swipe:thumbSwipe,centre}=require('./thumb.js');
+/* Drag set `si` of the first movement sideways by dx px with a real finger,
+   starting on `part` of the row: '.prev' (last time), the weight or reps
+   field, the RIR button or the done button. */
+async function swipe(p,si,dx,part){
+  const sel='.exblock:nth-of-type(1) .setrow';
+  const pt=await p.evaluate(a=>{
     const row=document.querySelectorAll('.exblock')[0].querySelectorAll('.setrow')[a.si];
-    const el=row.querySelector('.prev');
-    const bb=el.getBoundingClientRect(),x=bb.x+bb.width/2,y=bb.y+bb.height/2;
-    const mk=(t,cx,cy)=>new TouchEvent(t,{bubbles:true,cancelable:true,
-      touches:t==='touchend'?[]:[new Touch({identifier:1,target:el,clientX:cx,clientY:cy})],
-      changedTouches:[new Touch({identifier:1,target:el,clientX:cx,clientY:cy})]});
-    el.dispatchEvent(mk('touchstart',x,y));
-    for(let i=1;i<=10;i++){el.dispatchEvent(mk('touchmove',x+a.dx*i/10,y));await new Promise(s=>setTimeout(s,16))}
-    el.dispatchEvent(mk('touchend',x+a.dx,y));
-    await new Promise(s=>setTimeout(s,300));
-  },{si,dx});
+    const el=a.part?row.querySelector(a.part):row.querySelector('.prev');
+    el.scrollIntoView({block:'center'});
+    const bb=el.getBoundingClientRect();return{x:bb.x+bb.width/2,y:bb.y+bb.height/2};
+  },{si,part:part||null});
+  await thumbSwipe(p,pt.x,pt.y,dx,0);
 }
 
 (async()=>{
@@ -68,6 +67,21 @@ async function swipe(p,si,dx){
     /* 3. A long swipe on a middle set deletes it with no extra tap. */
     await swipe(p,1,-330);
     is(await a.value(weights),[before[0]].concat(before.slice(2)),lang+': a long swipe deletes the middle set outright');
+
+    /* 3b. What the lifter saw: the swipe worked only on the number and "last
+       time". It must start anywhere on the row — on the weight field, the
+       reps field, the RIR or the done button — and then neither focus the
+       field nor tick the set. */
+    for(const part of ['input[id^="sw_"]','input[id^="sr_"]','.fbtn','.ck']){
+      const n0=await a.value("ST.draft.entries[0].sets.length");
+      const done0=await a.value("ST.draft.entries[0].sets.map(s=>!!s.done)");
+      await swipe(p,1,-90,part);
+      const st=await a.value("({open:!!document.querySelector('.setrow.swopen .swdel'),focus:document.activeElement&&document.activeElement.tagName,scrim:!!document.querySelector('#scrim')})");
+      is([st.open,st.focus!=='INPUT',st.scrim],[true,true,false],lang+': a swipe that starts on '+part+' opens the delete, focuses nothing, opens nothing');
+      is(await a.value("ST.draft.entries[0].sets.map(s=>!!s.done)"),done0,lang+': and no set was ticked by it');
+      await a.value("(swrClose(),render(),1)");
+      is(await a.value("ST.draft.entries[0].sets.length"),n0,lang+': and nothing was deleted until asked');
+    }
 
     /* 4. It stays deleted after a reload. */
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);

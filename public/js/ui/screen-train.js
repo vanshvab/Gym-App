@@ -389,8 +389,8 @@ function viewLog(){
     h+='<section class="exblock '+(en.ss?'ss':'')+'">';
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
-    h+='<div class="exhead" data-ei="'+ei+'">'+exPic(exById(en.exId),34)+
-       '<button class="exname" onclick="go(\'ex\',{id:\''+en.exId+'\'})">'+esc(exTitle(en.exId))+'</button>'+
+    /* Picture and name are one target: either opens the exercise. */
+    h+='<div class="exhead" data-ei="'+ei+'">'+uiExBtn({id:en.exId,size:34,cls:'exname',onclick:"go('ex',{id:'"+en.exId+"'})"})+
        /* The machine is taken: one tap to the swap screen, not two. */
        '<button class="iconbtn plain" onclick="go(\'swap\',{ei:'+ei+'})" aria-label="'+esc(tr('Замінити вправу'))+'">'+icon('repeat',20)+'</button>'+
        '<button class="iconbtn plain" onclick="exMenu('+ei+')" aria-label="Дії з вправою">'+icon('more',22)+'</button></div>';

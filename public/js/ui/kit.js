@@ -11,11 +11,16 @@
      uiBar(html)   the one BottomBar: on the bottom edge with the home-
                    indicator inset, or on the keyboard's edge when it is up.
      uiList(rows)  a card of rows separated by hairlines.
-     uiRow(o)      one row: {pic, label, sub, value, chev, onclick, cls}
+     uiRow(o)      one row: {pic, label, sub, value, chev, onclick, cls, del}
+                   del: a delKey() — the row swipes left to delete (ui/swipe-row.js,
+                   the one gesture engine; the whole row, fields included)
      uiChips(items,cur,fn)  a wrapping row of single-choice chips.
      uiField(o)    a labelled input: {id, label, value, type, mode, place, oninput}
      uiBtn(label,onclick,kind)  kind: 'primary' | '' | 'ghost' | 'danger'
      uiStack(...parts)          parts stacked with the section gap.
+     uiExBtn(o)    an exercise's picture and name as ONE tap target with one
+                   aria-label: {id, size, onclick, sub, cls}. Wherever a movement
+                   is shown with its picture, a tap on either opens the same thing.
 
    The keyboard has one implementation, here: vvSync() keeps --vvh / --vvt /
    html.kb from window.visualViewport, and every full-height layer (screens,
@@ -69,7 +74,7 @@ function uiBack(js){
 }
 function uiRow(o){
   const tag=o.onclick?'button type="button"':'div', end=o.onclick?'button':'div';
-  return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
+  return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.del?' data-del="'+uiAttr(o.del)+'"':'')+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
     (o.pic?'<span class="k-pic">'+o.pic+'</span>':'')+
     '<span class="k-main"><span class="k-label">'+(o.raw?o.label:esc(tr(o.label)))+'</span>'+
       (o.sub?'<span class="k-sub">'+(o.raw?o.sub:esc(tr(o.sub)))+'</span>':'')+'</span>'+
@@ -89,6 +94,11 @@ function uiField(o){
     '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
     ' value="'+esc(o.value==null?'':String(o.value))+'"></label>';
+}
+function uiExBtn(o){
+  const e=exById(o.id), name=exTitle(o.id);
+  return'<button type="button" class="k-exbtn'+(o.cls?' '+o.cls:'')+'" aria-label="'+esc(tr(name))+'" onclick="'+uiAttr(o.onclick)+'">'+
+    exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
 function uiScreen(o){

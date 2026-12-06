@@ -146,9 +146,8 @@ function viewMesoNew(){
          and add another, losing its sets and reps. The name now opens the
          movement and the swap button keeps the numbers. */
       h+='<div class="exrow">'+
-        '<div class="row" style="gap:10px;align-items:center">'+exPic(exById(s.exId),30)+
-          '<button class="grow sm" style="text-align:left;font-weight:500" '+
-            'onclick="go(\'ex\',{id:\''+s.exId+'\'})">'+esc(exTitle(s.exId))+'</button>'+
+        '<div class="row" style="gap:10px;align-items:center">'+
+          uiExBtn({id:s.exId,size:30,cls:'sm',onclick:"go('ex',{id:'"+s.exId+"'})"})+
           '<button class="iconbtn" title="Замінити" aria-label="Замінити" onclick="mbSwap('+di+','+si+')">'+icon('repeat',15)+'</button>'+
         '</div>'+
         '<div class="nums">'+
@@ -369,9 +368,8 @@ function viewMesoEdit(p){
     if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
     h+='<div class="peslots" data-sort="peSort" data-sortarg="'+di+'">';
     d.slots.forEach((s,si)=>{
-      h+='<div class="peslot" data-sortrow>'+exPic(exById(s.exId),34)+'<button class="grow peslotname" onclick="peSlot('+di+','+si+')">'+
-        '<span class="sm">'+esc(exTitle(s.exId))+'</span>'+
-        '<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span></button>'+
+      h+='<div class="peslot" data-sortrow>'+uiExBtn({id:s.exId,size:34,cls:'peslotname',onclick:'peSlot('+di+','+si+')',
+        sub:'<span class="tiny dim num">'+slotAmount(s)+' · '+fmtDur(s.rest||ST.settings.rest)+(s.note?' · '+esc(tr('нотатка')):'')+'</span>'})+
         '<button class="iconbtn sm" aria-label="−" onclick="peSets('+di+','+si+',-1)">−</button>'+
         '<b class="num pesetn">'+plannedSets(m,di,si,w)+'</b>'+
         '<button class="iconbtn sm" aria-label="+" onclick="peSets('+di+','+si+',1)">+</button></div>';

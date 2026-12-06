@@ -756,7 +756,11 @@ main{padding-block:8px 44px;
   display:grid;place-items:center;background:var(--bad);color:#fff;border:0;border-radius:10px}
 .swdel svg{width:18px;height:18px}
 .swdel:active{filter:brightness(.92)}
-.swrow,.swopen{touch-action:pan-y}
+/* A swipe-to-delete row keeps the vertical scroll and gives the sideways move
+   to ui/swipe-row.js — on the row and on every field and button in it. */
+.swrow,.swopen,[data-del],[data-del] *,
+:is(.lrow,.foodrow,.spread,.tlitem):has(> .iconbtn.del, > * > .iconbtn.del),
+:is(.lrow,.foodrow,.spread,.tlitem):has(> .iconbtn.del, > * > .iconbtn.del) *{touch-action:pan-y}
 
 /* Where a number came from, on the number itself. Three states that read at
    a glance: yours is filled, measured is outlined, an estimate is dashed —
@@ -1891,8 +1895,8 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .pedayname b{font-size:var(--fs-md)}
 .peslot{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .pedayhead+.peslot,.pedayhead+p+.peslot{margin-top:10px}
-.peslotname{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-width:0;color:var(--fg)}
-.peslotname .sm{overflow-wrap:anywhere}
+.peslotname{color:var(--fg)}
+.peslotname .k-exn{font-size:var(--fs-sm)}
 .peslot .iconbtn.sm{width:36px;height:36px;background:var(--ctl);font-size:18px}
 .pesetn{min-width:22px;text-align:center}
 /* Plan editor: one movement sheet, wheels, drag to reorder */
@@ -2008,6 +2012,10 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 .exblock{padding:18px 0 16px;border-bottom:1px solid var(--line)}
 .exblock.ss{box-shadow:inset 3px 0 0 var(--signal);padding-left:12px}
 .exhead{display:flex;align-items:center;gap:8px}
+/* uiExBtn: picture + name, one tap target (kit.js) */
+.k-exbtn{display:flex;align-items:center;gap:var(--sp-3);flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
+.k-exbtn .k-ext{display:flex;flex-direction:column;gap:3px;min-width:0}
+.k-exbtn .k-exn{overflow-wrap:anywhere}
 .exname{flex:1;min-width:0;text-align:left;font-family:var(--font-display);font-size:var(--fs-lg);font-weight:700;line-height:1.25}
 .exnote{display:block;width:100%;text-align:left;margin-top:8px;padding:8px 0;font-size:var(--fs-sm);color:var(--fg-3)}
 .exnote.has{color:var(--fg-2)}
