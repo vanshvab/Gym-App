@@ -19,7 +19,7 @@ function blank(){return{
      in a body-fat estimate; empty asks once and is honest meanwhile. */
   profile:{name:'',goal:'bulk',sex:'',born:null,height:null,bw:[],ms:[],lm:{}},
   settings:{rest:150,theme:'',unit:'kg'},
-  customEx:[], exNotes:{}, mesos:[], sessions:[], draft:null,
+  customEx:[], exNotes:{}, exAliases:{}, mesos:[], sessions:[], draft:null,
   /* Every import, so that any one of them can be taken back whole.
      A file picked by mistake used to be unrecoverable. */
   imports:[],

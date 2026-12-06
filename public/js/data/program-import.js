@@ -239,34 +239,46 @@ function piFit(name,ex){
     const sc=a.size===1?hit:hit/Math.max(a.size,b.size||1)-(b.size>a.size?(b.size-a.size)*0.02:0);if(sc>best)best=sc});
   return best;
 }
-function piResolveExercise(name){
-  const n=String(name||'').trim(); if(!n)return{how:'none',ex:null};
-  /* Hevy writes "Bench Press (Barbell)"; coaches write "Barbell Bench Press".
-     Both are tried against Hevy's table and the catalogue. */
-  const variants=[n];
-  const lead=PI_EQUIP.find(e=>n.toLowerCase().startsWith(e+' '));
-  if(lead)variants.push(n.slice(lead.length).trim()+' ('+lead.replace(/\b\w/g,c=>c.toUpperCase())+')');
-  for(const v of variants){
-    const hv=typeof matchHevy==='function'?matchHevy(v):null;
-    if(hv&&hv.ex){const own=allEx().find(e=>e.name===hv.ex.name)||hv.ex;return{how:'exact',ex:own}}
-    const byName=findExByName(v); if(byName)return{how:'exact',ex:byName};
-  }
-  let pool=searchPass(allEx(),fold(n),false);
-  if(!pool.length)pool=searchPass(allEx(),fold(n.replace(/\(.*?\)/g,' ')),true);
-  if(!pool.length)return{how:'none',ex:null};
-  /* Equal fits go to the more standard movement: the catalogue is ordered
-     with the common lifts first. */
-  const idx=e=>{const i=CAT.indexOf(e);return i<0?9999:i};
-  const ranked=pool.slice(0,16).map(e=>({e,s:Math.round(piFit(n,e)*20)/20})).sort((x,y)=>y.s-x.s||idx(x.e)-idx(y.e));
-  return ranked[0].s>0.2?{how:'guess',ex:ranked[0].e}:{how:'none',ex:null};
-}
-/* The draft the review screen edits: every item with its match. */
+/* The draft the review screen edits: every item with its match
+   (data/ex-match.js). Only an exact match carries an exercise; a similar one
+   carries candidates and waits for the person — nothing is substituted. */
 function programDraft(prog){
   return{name:prog.name||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
-    const r=piResolveExercise(it.name);
-    return{name:it.name,exId:r.ex?r.ex.id:null,how:r.how,on:!(it.bare&&r.how!=='exact'),
+    let r=matchExercise(it.name,{aiIds:it.aiIds});
+    /* nothing in the catalogue: a new exercise is proposed — or, when one of
+       the person's own already has this name, that one is offered instead */
+    let prop=null;
+    if(r.status==='none'){
+      prop=proposeNewExercise(it.name,it.aiNew||null); prop.ok=false;
+      if(prop.twin){r={status:'similar',ex:null,cands:[prop.twin]};prop=null}
+    }
+    return{name:it.name,exId:r.status==='exact'?r.ex.id:null,how:r.status,cands:r.cands.map(e=>e.id),prop:prop,
+      on:!(it.bare&&r.status!=='exact'),
       sets:it.sets||3,repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets,note:it.note||''};
   })}))};
+}
+/* Rows that still wait for the person: a similar match nobody has settled. */
+function draftUnsettled(dr){
+  const out=[];
+  (dr&&dr.days||[]).forEach((d,di)=>d.items.forEach((it,ii)=>{
+    if(!it.on||it.exId)return;
+    if(it.how==='similar'||it.how==='none'&&!(it.prop&&it.prop.ok))out.push([di,ii]);
+  }));
+  return out;
+}
+/* The person confirmed the proposed new exercise for a row. */
+function draftConfirmNew(it){
+  if(!it||!it.prop)return false;
+  it.prop.ok=true; it.on=true;
+  return true;
+}
+/* The person settled a row with this exercise: the row is exact, and the
+   name is theirs for every later import. */
+function draftSettle(it,exId){
+  if(!it||!exId)return false;
+  it.exId=exId; it.how='exact'; it.on=true;
+  rememberExAlias(it.name,exId);
+  return true;
 }
 /* The reviewed draft as what the plan builder starts from. */
 /* A movement the catalogue does not have becomes the lifter's own exercise
@@ -276,16 +288,16 @@ function programDraft(prog){
 function piMakeMissing(dr){
   const made=[];
   dr.days.forEach(d=>d.items.forEach(it=>{
-    if(!it.on||it.exId||!String(it.name||'').trim())return;
-    const r=resolveExercise(it.name,made);
-    if(r&&r.exId){it.exId=r.exId;it.how='new'}
+    if(!it.on||it.exId||it.how!=='none'||!(it.prop&&it.prop.ok))return;   // made only once the person confirmed it
+    const ex=makeConfirmedExercise(it.prop,made);
+    if(ex){it.exId=ex.id;it.how='new';rememberExAlias(it.name,ex.id)}
   }));
   if(made.length)save();
   return made;
 }
 function draftToPlan(dr){
   return{name:dr.name||'',kind:'custom',src:'import',
-    days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId).map(it=>{
+    days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(it=>{
       const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
       if(it.rest)s.rest=it.rest;
       return s;

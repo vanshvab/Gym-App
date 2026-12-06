@@ -236,7 +236,7 @@ function viewProgReview(){
   const dr=PIMP&&PIMP.draft;
   if(!dr)return'<button class="backlink" onclick="back()">‹ Назад</button><div class="empty"><b>Нічого не прочитано</b></div>';
   const all=[].concat.apply([],dr.days.map(d=>d.items));
-  const need=all.filter(it=>it.on&&it.how==='guess').length;
+  const need=draftUnsettled(dr).length;
   let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 class="ptitle" style="margin-top:4px">Перевір програму</h2>'+
     '<label class="field" style="margin-top:14px"><span>Назва</span><input type="text" value="'+esc(dr.name)+'" oninput="PIMP.draft.name=this.value"></label>'+
@@ -252,16 +252,19 @@ function viewProgReview(){
     h+='<div class="menu">';
     d.items.forEach((it,ii)=>{
       const ex=it.exId?exById(it.exId):null;
-      const st=!it.on?'off':it.how;
-      const sub=!it.on?tr('не переноситься'):it.how==='exact'?'':ex?tr('Перевір')+' · '+tr('прочитано:')+' «'+it.name+'»':tr('Нова вправа — додам як твою');
+      const sugg=!ex&&it.how==='similar'&&it.cands&&it.cands[0]?exById(it.cands[0]):null;
+      const st=!it.on?'off':(it.how==='similar'?'guess':it.how);
+      const pv=it.prop&&it.prop.value, mus=pv&&pv.pri.length?pv.pri.map(mn).join(', '):tr('мʼяз не визначено');
+      const sub=!it.on?tr('не переноситься'):it.how==='exact'?'':sugg?tr('Перевір')+' · '+tr('схоже на')+' '+exTitle(sugg):
+        (it.prop&&it.prop.ok?tr('Нова вправа — додам як твою'):tr('Нова вправа?'))+' · '+mus;
       h+='<button class="pirow '+st+'" onclick="piEdit('+di+','+ii+')">'+
         '<span class="grow"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+
         '<span class="pirx num">'+it.sets+' × '+it.repLow+(it.repHigh>it.repLow?'–'+it.repHigh:'')+'</span><i>›</i></button>';
     });
     h+='</div>';
   });
-  const ready=all.filter(it=>it.on).length, missing=all.filter(it=>it.on&&!it.exId).length;
-  h+='<button class="btn block primary" style="margin-top:22px" '+(ready?'':'disabled')+' onclick="piBuild()">Відкрити в конструкторі</button>'+
+  const ready=all.filter(it=>it.on).length, missing=all.filter(it=>it.on&&!it.exId&&it.how==='none'&&it.prop&&it.prop.ok).length;
+  h+='<button class="btn block primary" style="margin-top:22px" '+(ready&&!need?'':'disabled')+' onclick="piBuild()">Відкрити в конструкторі</button>'+
     (missing?'<p class="tiny muted center" style="margin-top:8px">'+missing+' '+plural3(missing,'вправу','вправи','вправ')+' немає в каталозі — додам як твої власні</p>':'');
   return h;
 }
@@ -272,18 +275,29 @@ function piItem(di,ii){return PIMP.draft.days[di].items[ii]}
    a guessed match — leaving the sheet as it is means "yes, this one". */
 function piEdit(di,ii){
   const it=piItem(di,ii), ex=it.exId?exById(it.exId):null;
+  const cands=!ex&&it.how==='similar'?(it.cands||[]).map(id=>exById(id)).filter(Boolean):[];
   const step=(k,label)=>'<div class="pisrow"><span>'+label+'</span><b class="num" id="pis_'+k+'">'+it[k]+'</b>'+
     '<span class="istep"><button aria-label="−" onclick="piStep('+di+','+ii+',\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
     '<button aria-label="+" onclick="piStep('+di+','+ii+',\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
   sheet('<div class="pihead"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+
       (it.how!=='exact'||!ex?'<span>'+esc(tr('прочитано:'))+' «'+esc(it.name)+'»</span>':'')+'</div>'+
-    '<div class="menu">'+(ex?'<button onclick="openEx(\''+ex.id+'\')"><span>'+esc(tr('Картка вправи'))+'</span><i>›</i></button>':'')+
+    '<div class="menu">'+cands.map(c=>'<button onclick="piSettle('+di+','+ii+',\''+c.id+'\')"><span>'+esc(tr('схоже на'))+' '+esc(exTitle(c))+'</span><i>›</i></button>').join('')+(ex?'<button onclick="openEx(\''+ex.id+'\')"><span>'+esc(tr('Картка вправи'))+'</span><i>›</i></button>':'')+
       '<button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
     '<div class="menu" style="margin-top:12px">'+step('sets','Сети')+step('repLow','Повтори від')+step('repHigh','Повтори до')+'</div>'+
     (ex?'<button class="btn block primary" style="margin-top:20px" onclick="piDone('+di+','+ii+')">Готово</button>':'')+
+    (!ex&&it.prop?'<div class="pinote">'+esc(piPropLine(it.prop))+'</div>'+
+      '<button class="btn block primary" style="margin-top:12px" onclick="piNew('+di+','+ii+')">'+esc(tr('Додати як мою вправу'))+'</button>':'')+
     '<button class="pioff" onclick="piToggle('+di+','+ii+');closeSheet()">'+(it.on?'Не переносити цю вправу':'Переносити цю вправу')+'</button>');
 }
-function piDone(di,ii){const it=piItem(di,ii);if(it.exId){it.how='exact';it.on=true}closeSheet();render()}
+function piDone(di,ii){const it=piItem(di,ii);if(it.exId)draftSettle(it,it.exId);closeSheet();render()}
+/* One line: what the new exercise would be. */
+function piPropLine(p){
+  const v=p.value;
+  return [v.uk||v.en,v.pri.length?v.pri.map(mn).join(', '):tr('мʼяз не визначено'),
+    v.sec.length?'+ '+v.sec.map(mn).join(', '):'',eqLabel(v.eq),v.t==='compound'?'Базова':'Ізоляція',v.uni?'однобічна':''].filter(Boolean).join(' · ');
+}
+function piNew(di,ii){draftConfirmNew(piItem(di,ii));closeSheet();render()}
+function piSettle(di,ii,id){draftSettle(piItem(di,ii),id);closeSheet();render()}
 function piStep(di,ii,k,d){
   const it=piItem(di,ii), max={sets:10,repLow:50,repHigh:60}[k];
   it[k]=Math.max(1,Math.min(max,(it[k]||1)+d));
@@ -292,9 +306,8 @@ function piStep(di,ii,k,d){
   ['sets','repLow','repHigh'].forEach(x=>{const e=$('#pis_'+x);if(e)e.textContent=it[x]});
   render();
 }
-function piConfirm(di,ii){const it=piItem(di,ii);it.how='exact';it.on=true;closeSheet();render()}
 function piChoose(di,ii){
-  pickExercise(function(id){const it=piItem(di,ii);it.exId=id;it.how='exact';it.on=true;closeSheet();render()});
+  pickExercise(function(id){draftSettle(piItem(di,ii),id);closeSheet();render()});
   const q=$('#sq'); if(q){q.value=piItem(di,ii).name.replace(/\(.*?\)/g,'').trim();q.dispatchEvent(new Event('input'))}
 }
 function piToggle(di,ii){const it=piItem(di,ii);it.on=!it.on;render()}
