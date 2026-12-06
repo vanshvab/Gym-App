@@ -254,7 +254,7 @@ function stratTargets(){
     '<b class="sm">'+esc(tr(push.t))+'</b>'+
     '<div class="tiny" style="margin-top:3px">'+esc(tr(push.d))+'</div></div>';
   h+='<div class="row" style="margin-top:12px"><button class="btn grow" onclick="protSheet()">'+
-    esc(tr('Білок'))+' · '+protPerKg(curPhase().kind).toFixed(1)+' '+esc(tr('г/кг'))+'</button>'+
+    esc(tr('Білок'))+' · '+fmtFix(protPerKg(curPhase().kind),1)+' '+esc(tr('г/кг'))+'</button>'+
     '<button class="btn grow ghost" onclick="goalsSheet()">'+esc(tr('Вручну'))+'</button></div>';
   return h+'</div>';
 }
@@ -266,7 +266,7 @@ function protSheet(){
     '<div class="stack" style="gap:8px">'+PROT_LEVELS.map(function(l){
       const g=dietKind(kind)==='cut'?l.cut:l.bw;
       return'<button class="choice" role="radio" aria-checked="'+(cur===l.id)+'" onclick="protPickS(\''+l.id+'\')">'+
-        '<span class="dot"></span><span class="grow"><b>'+esc(tr(l.n))+' · '+g.toFixed(1)+' '+esc(tr('г/кг'))+'</b>'+
+        '<span class="dot"></span><span class="grow"><b>'+esc(tr(l.n))+' · '+fmtFix(g,1)+' '+esc(tr('г/кг'))+'</b>'+
         '<span class="tiny dim" style="display:block;margin-top:3px">'+esc(tr(l.d))+'</span></span></button>';
     }).join('')+'</div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">'+esc(tr('Готово'))+'</button>');
@@ -334,7 +334,7 @@ function stratDesign(){
   const ph=curPhase();
   const i1=sx(meas?'Виміряні витрати':'Витрати — оцінка',tdee?fnum(tdee)+' ккал':'—',
     meas?'Пораховано з того, скільки ти зʼїв і як за цей час рухалася вага за трендом. Це вимір, а не формула: жодна формула не знає твого NEAT.'
-        :(est?'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1.55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.'
+        :(est?'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.'
              :'Ще не виміряно. Треба тиждень записаної їжі й чотири зважування.'),
     meas?'за '+(c?c.measured.days:14)+' днів':'');
   const i2=sx('Середня ціль',g.kcal>0?fnum(g.kcal)+' ккал':'—',

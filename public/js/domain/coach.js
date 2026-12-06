@@ -29,7 +29,7 @@ function coachPl(n,one,few,many){
   const a=n%10,b=n%100;return a===1&&b!==11?one:(a>=2&&a<=4&&(b<12||b>14)?few:many);
 }
 /* A number for a sentence: at most `d` decimals, and no ".0". */
-const coachN=(x,d)=>String(+(+x).toFixed(d==null?1:d));
+const coachN=(x,d)=>fmtNum(+(+x).toFixed(d==null?1:d));
 const coachGroups=n=>n+' '+coachPl(n,'група','групи','груп')+' м’язів';
 const coachLifts=n=>n+' '+coachPl(n,'вправа','вправи','вправ');
 const coachReps=n=>n+' '+coachPl(n,'повтор','повтори','повторів');

@@ -139,11 +139,11 @@ function suppPatterns(){
       h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(p.before?'Діє тижнями: порівняю 4 тижні до початку з часом відтоді, коли набереться 3 тижні позначок.':'Замало днів для порівняння'))+
         (m&&!p.before?' ('+m.with.n+' / '+m.without.n+'; '+esc(tr('треба від'))+' '+SUPP_MIN+')':'')+'.</p>';
     }else{
-      const f=(m,v)=>m.unit==='%'?(v>0?'+':'')+v.toFixed(1)+'%':(m.unit==='кг/тиж'?(v>0?'+':'')+v.toFixed(2):v.toFixed(1));
+      const f=(m,v)=>m.unit==='%'?fmtSigned(v,1)+'%':(m.unit==='кг/тиж'?fmtSigned(v,2):fmtFix(v,1));
       h+='<div class="spgrid"><span></span><span>'+esc(tr(p.before?'Відтоді':'З ним'))+'</span><span>'+esc(tr(p.before?'До того':'Без нього'))+'</span><span></span>';
       ready.forEach(function(m){
         h+='<b>'+esc(tr(m.name))+' <i>'+esc(tr(m.unit))+'</i></b><span class="num">'+f(m,m.with.m)+'</span><span class="num">'+f(m,m.without.m)+'</span>'+
-          '<span class="num '+(m.good===true?'up':(m.good===false?'down':''))+'">'+(m.diff>0?'+':'')+(m.unit==='кг/тиж'?m.diff.toFixed(2):m.diff.toFixed(1))+'</span>';
+          '<span class="num '+(m.good===true?'up':(m.good===false?'down':''))+'">'+fmtSigned(m.diff,m.unit==='кг/тиж'?2:1)+'</span>';
       });
       h+='</div>';
     }
@@ -159,7 +159,7 @@ function suppPatterns(){
       const nm={sleep:'Сон',energy:'Енергія',train:'Тренування',recovery:'Крепатура',weight:'Вага'};
       let g='<span>'+esc(tr('У людей, що позначали це'))+' · '+r.people+'</span><div class="spgrid"><span></span><span>'+esc(tr('З ним'))+'</span><span>'+esc(tr('Без нього'))+'</span><span>n</span>';
       Object.keys(r.metrics).forEach(function(k){const m=r.metrics[k];
-        g+='<b>'+esc(tr(nm[k]||k))+'</b><span class="num">'+m.w.toFixed(k==='weight'?2:1)+'</span><span class="num">'+m.o.toFixed(k==='weight'?2:1)+'</span><span class="num">'+m.n+'</span>'});
+        g+='<b>'+esc(tr(nm[k]||k))+'</b><span class="num">'+fmtFix(m.w,k==='weight'?2:1)+'</span><span class="num">'+fmtFix(m.o,k==='weight'?2:1)+'</span><span class="num">'+m.n+'</span>'});
       el.innerHTML=tr(g+'</div><span style="margin-top:6px">'+esc(tr('Це не означає, що саме воно так діє: такі люди часто міняють і інше водночас.'))+'</span>');
     });
   });

@@ -47,7 +47,7 @@ function paceOf(a){
   if(a.dist&&(a.type==='run'||a.type==='treadmill')){
     return fmtDur(Math.round(a.dur*60/a.dist))+' /км';
   }
-  if(a.dist)return (a.dist/(a.dur/60)).toFixed(1)+' км/год';
+  if(a.dist)return fmtFix(a.dist/(a.dur/60),1)+' км/год';
   return '';
 }
 /* A strength session from a watch is the same session the logger holds, when

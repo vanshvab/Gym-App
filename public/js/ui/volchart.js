@@ -61,7 +61,7 @@ function volChart(data,ind,keys,opts){
         '<span class="vcmrv" style="bottom:'+H(L.mrv)+'"></span>'+
         '<span class="vcfill" style="height:'+H(n)+';background:'+col+'"></span>'+
         (i?'<span class="vcind" style="bottom:'+H(n)+';height:'+H(i)+';--c:'+col+'"></span>':'')+
-        '<span class="vcval num" style="bottom:calc('+H(n+i)+' + 6px)">'+n+(i?'<small>+'+i+'</small>':'')+'</span>'+
+        '<span class="vcval num" style="bottom:calc('+H(n+i)+' + 6px)">'+fmtNum(n)+(i?'<small>'+fmtSigned(i)+'</small>':'')+'</span>'+
       '</span><span class="vclab">'+esc(mn(k))+'</span></button>';
   });
   h+='</div></div><div class="vcdetail" id="vcdetail">'+vcDetail(VSEL)+'</div></div>';
@@ -74,7 +74,7 @@ function vcDetail(k){
   const M=Math.max(L.mrv*1.15,n*1.05),P=v=>Math.min(100,v/M*100).toFixed(2)+'%';
   return'<div class="vcdh"><div class="grow"><b>'+esc(mn(k))+'</b>'+
       '<span class="vcst" style="color:'+(st==='below'||st==='none'?'var(--fg-2)':col)+'"><i style="background:'+col+'"></i>'+esc(tr(VC_WORD[st]))+'</span></div>'+
-      '<div class="vcbig"><b class="num">'+n+'</b><span>'+esc(plural3(Math.round(n),'сет','сети','сетів'))+(i?' · +'+i+' '+esc(tr('непрямих')):'')+'</span></div></div>'+
+      '<div class="vcbig"><b class="num">'+fmtNum(n)+'</b><span>'+esc(plural3(Math.round(n),'сет','сети','сетів'))+(i?' · '+fmtSigned(i)+' '+esc(tr('непрямих')):'')+'</span></div></div>'+
     '<div class="vcscale"><span class="vcsz" style="left:'+P(L.mev)+';width:calc('+P(L.mav)+' - '+P(L.mev)+')"></span>'+
       '<span class="vcsm" style="left:'+P(L.mrv)+'"></span>'+
       '<span class="vcsf" style="width:'+P(n)+';background:'+col+'"></span>'+

@@ -25,7 +25,7 @@ function lineChart(pts,opt){
   const dec=(y1-y0)>=6?0:((y1-y0)>=1.2?1:2);
   let g='';[0,.5,1].forEach(f=>{const v=y0+(y1-y0)*f,y=Y(v).toFixed(1);
     g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">'+v.toFixed(dec)+'</text>'});
+       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">'+fmtFix(v,dec)+'</text>'});
   let lbl='';[0,pts.length-1].forEach(i=>{if(pts.length<2)return;
     lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
   const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--hi)"/>').join('');

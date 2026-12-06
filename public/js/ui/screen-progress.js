@@ -71,12 +71,15 @@ function viewProg(){
   if(!used.length)h+='<p class="muted sm">Записів ще немає.</p>';
   else{
     h+='<div class="card">'+used.map((e,ei)=>{
-      const t=exTrend(e.id,6);
-      const first=t[0]?t[0].e1rm:0,last=t[t.length-1]?t[t.length-1].e1rm:0;
+      const tr6=exTrend(e.id,6);
+      const first=tr6[0]?tr6[0].e1rm:0,last=tr6[tr6.length-1]?tr6[tr6.length-1].e1rm:0;
       const d=first?((last-first)/first*100):0;
+      /* The movement in the reader's language (a lifter's own one as typed),
+         the numbers written the language's way, the change with a real minus. */
       return'<div class="lrow"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+e.id+'\'})">'+
-        '<span class="nm sm">'+esc(e.name)+'</span><div class="tiny dim num">1ПМ'+(ei===0?abbrInfo('E1RM'):'')+' '+last.toFixed(1)+' кг · '+t.length+' сесій</div></button>'+
-        '<span class="pill '+(d>1?'ok':(d<-1?'bad':''))+'">'+(d>0?'+':'')+d.toFixed(1)+'%</span></div>';
+        '<span class="nm sm">'+usr(exNameIn(e))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(ei===0?abbrInfo('E1RM'):'')+' '+
+        esc(t('prog.e1rmLine',{kg:fmtFix(last,1),n:tr6.length}))+'</div></button>'+
+        '<span class="pill '+(d>1?'ok':(d<-1?'bad':''))+'">'+esc(fmtSigned(d,1))+'%'+'</span></div>';
     }).join('')+'</div>';
   }
 

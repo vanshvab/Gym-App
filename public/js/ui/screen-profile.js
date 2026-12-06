@@ -27,7 +27,7 @@ function viewMe(){
   h+='<div class="mestats">'+
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
-    '<div><b class="num">'+(bw?bw.kg+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
+    '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
   h+=meChart();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
@@ -78,7 +78,7 @@ function meChart(){
   let body='';
   if(MECH==='bw'){
     const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
-    h+='<div><b class="num">'+(last?last.kg+' '+tr('кг'):'—')+'</b>'+
+    h+='<div><b class="num">'+(last?fmtNum(last.kg)+' '+tr('кг'):'—')+'</b>'+
       (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
       '<button class="btn sm primary" onclick="bwSheet()">'+icon('plus',14)+' '+esc(tr('Вага'))+'</button>';
     body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';

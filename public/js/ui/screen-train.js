@@ -288,7 +288,7 @@ function trainTiles(){
   /* The pace is weightPace(), the line every screen shows; its text never
      carries a signed zero. With too few weigh-ins for a pace it says nothing. */
   h+=tile({cap:'Вага тіла',sub:wp?weightPaceText(wp):(bw?'':'запиши в профілі'),
-    cls:'tall',value:bw?bw.kg:'—',unit:bw?'кг':''});
+    cls:'tall',value:bw?fmtNum(bw.kg):'—',unit:bw?'кг':''});
   /* A pair, not a tile and a half-empty row. The weight tile took one column
      and the next tile spanned two, so the cell beside the weight stayed
      blank and the screen read as a layout that had failed. */
@@ -1097,7 +1097,7 @@ function activityCard(){
       '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+
       '<div><b class="num">'+active+'</b><span>'+
         plural3(active,'активний день','активні дні','активних днів')+'</span></div>'+
-      (r==='w'?'':'<div><b class="num">'+fnum(avg,1)+'</b><span>на тиждень</span></div>')+
+      (r==='w'?'':'<div><b class="num">'+fmtNum(fnum(avg,1))+'</b><span>на тиждень</span></div>')+
       '<div><b class="num">'+st.streak+'</b><span>'+plural3(st.streak,'тиждень поспіль','тижні поспіль','тижнів поспіль')+'</span></div>'+
     '</div>'+body+'</div>';
 }

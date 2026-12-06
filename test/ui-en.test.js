@@ -122,11 +122,14 @@ const CYR=/[Ѐ-ӿ]/;
   });
   await p.waitForTimeout(900);
 
+  /* Cyrillic left over, and a hyphen standing for a minus ("-1.2%"): a minus
+     is "−" in both languages (test/numbers.test.js has the source side). */
   const strings=async()=>p.evaluate(()=>{
     const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     let n;while(n=w.nextNode()){
       const t=n.nodeValue.trim();
       if(t&&/[Ѐ-ӿ]/.test(t)&&out.indexOf(t)<0)out.push(t);
+      if(t&&/(^|[\s(·:\/])-\d/.test(t)&&out.indexOf(t)<0)out.push('hyphen for a minus: '+t);
     }
     return out;
   });

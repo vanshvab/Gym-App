@@ -9,7 +9,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
+const FILES=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
@@ -25,7 +25,8 @@ function boot(){
   const io={sent:[],toasts:[],reply:null,signed:true};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,RegExp,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
-    LOC:()=>'uk-UA',
+    /* core/lang.js reads the device: Ukrainian, as these tests were written */
+    Intl,navigator:{languages:['uk-UA']},
     /* the sheet is the UI's; here it is only a sink so the import can finish */
     sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},
     /* the cloud client: here it only records what the import would have sent */

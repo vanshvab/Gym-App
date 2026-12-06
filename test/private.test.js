@@ -13,7 +13,7 @@
      4. the cycle-length rule refuses a gap that is not a cycle            */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js',
+const FILES=['core/dates.js','core/store.js','core/lang.js','core/private.js','domain/muscles.js',
   'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js',
   'domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js'];
 
@@ -21,7 +21,7 @@ function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
-    LOC:()=>'uk-UA'};
+    Intl,navigator:{languages:['uk-UA']}};
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   const names=[...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);

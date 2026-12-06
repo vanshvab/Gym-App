@@ -13,7 +13,8 @@ let WGMODE='consumed';
 
 /* A number for the page: whatever was stored, what is printed is a number. */
 const fnum=(n,d)=>{n=+n;if(!isFinite(n))n=0;const k=Math.pow(10,d||0);return Math.round(n*k)/k};
-const sgn=(n,d)=>{n=fnum(n,d);return(n>0?'+':(n<0?'−':''))+(d?Math.abs(n).toFixed(d):Math.abs(n))};
+/* A change with its sign, the language's way and a real minus (core/lang.js). */
+const sgn=(n,d)=>fmtSigned(fnum(n,d),d);
 /* Lines in the shape the coach uses: {k,t,p}. */
 function coachLines(list){
   return list.map(x=>'<div class="coach '+esc(x.k)+'">'+(x.t?'<b>'+esc(x.t)+'</b>':'')+'<p>'+esc(x.p)+'</p></div>').join('');
@@ -77,15 +78,16 @@ function viewFood(){
 /* A rate is a share of bodyweight; the kilograms beside it are what that share
    comes to at the weight the trend shows today. */
 function ratePct(kind,pre){
-  return dietSign(kind)?pre.lo+'–'+pre.hi+'% ваги на тиждень':'у межах 0.1% ваги на тиждень';
+  return dietSign(kind)?t('food.ratePct',{lo:pre.lo,hi:pre.hi}):t('food.rateMaint',{v:0.1});
 }
 function rateKg(kind,pre,w){
   const sign=dietSign(kind); if(!w)return'';
   /* One sign in front and an en dash between the ends, the way a range is
      written — the line under it already says "0.5–0.75%", and the two were
-     reading as different kinds of number on the same card. */
-  return sign?sgn(sign*pre.lo/100*w,2)+'–'+fnum(Math.abs(sign*pre.hi/100*w),2).toFixed(2)+' кг/тиждень'
-    :'±'+fnum(DIET.MAINT_BAND/100*w,2).toFixed(2)+' кг/тиждень';
+     reading as different kinds of number on the same card. Written the
+     language's way, with a real minus. */
+  return sign?t('food.rateKg',{from:fmtSigned(sign*pre.lo/100*w,2),to:fmtFix(Math.abs(sign*pre.hi/100*w),2)})
+    :t('food.rateKgMaint',{v:fmtFix(DIET.MAINT_BAND/100*w,2)});
 }
 /* The phase card, in the two states it actually has.
 
@@ -215,7 +217,7 @@ function phaseBody(){
     '<div class="field grow"><span>Початок</span>'+dtField('ph_s',{kind:'date',value:PH.start,max:today()})+'</div></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
     '<div class="sectitle">Для розрахунку</div>'+
-    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0.5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
+    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0,5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
     '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
     '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">Зберегти фазу</button>';

@@ -164,4 +164,9 @@ strings('food',{
   mi4T:         ['A check-in once a week', 'Чек-ін раз на тиждень'],
   mi4:          ['Each week the model works it out again from the new days and adjusts the targets. Nothing to count yourself.',
                  'Щотижня модель перераховує все з нових днів і підправляє цілі. Самому рахувати нічого не треба.'],
+  /* the diet phase's rate */
+  ratePct:      ['{lo}–{hi}% of bodyweight a week', '{lo}–{hi}% ваги на тиждень'],
+  rateMaint:    ['within {v}% of bodyweight a week', 'у межах {v}% ваги на тиждень'],
+  rateKg:       ['{from}–{to} kg/week', '{from}–{to} кг/тиждень'],
+  rateKgMaint:  ['±{v} kg/week', '±{v} кг/тиждень'],
 });

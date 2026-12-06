@@ -1546,8 +1546,9 @@ t('the pace of a phase is judged against the band of its preset, in the figures 
   is([0.03,0.30,-0.30].map(r=>pace('maintain',r)),['on','up','down']);
   is([pace('bulk',0.40,{daysIn:9}),pace('bulk',0.40,{daysIn:null})],['early','fast'],'no verdict in the first two weeks of a phase');
   const line=A.dietPaceLine(A.dietPace({kind:'cut',preset:'rec',weight:84,rate:-0.9,rateSe:0.05,daysIn:40}));
-  is([line.k,line.code],['warn','fast']);ok(/−0\.90/.test(line.p)&&/−0\.42…−0\.63/.test(line.p),'the band reads from its slow edge to its fast one: '+line.p);
-  ok(/\+0\.10…\+0\.19/.test(A.dietPaceLine(A.dietPace({kind:'bulk',preset:'rec',weight:84,rate:0.15,daysIn:40})).p));
+  /* Ukrainian decimals are commas (Intl, uk-UA). */
+  is([line.k,line.code],['warn','fast']);ok(/−0,90/.test(line.p)&&/−0,42…−0,63/.test(line.p),'the band reads from its slow edge to its fast one: '+line.p);
+  ok(/\+0,10…\+0,19/.test(A.dietPaceLine(A.dietPace({kind:'bulk',preset:'rec',weight:84,rate:0.15,daysIn:40})).p));
 });
 
 /* Weeks lived through the engine against a known truth: weigh in the morning,

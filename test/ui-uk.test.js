@@ -33,12 +33,10 @@ const ALLOWED=new Set([
   'AI','Claude','Anthropic','DEXA',
 ]);
 const KNOWN={
-  /* The lifter fixture: plan and day names a person typed, an imported Hevy
-     history with Hevy's English exercise titles, the account name, and a
-     packaged food passed to the food page by name. Data, not interface. */
-  fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl',
-    'Back','Barbell','Bench','Calf','Curl','Deadlift','Dumbbell','Incline','Lat','Lateral','Overhead','Press',
-    'Pulldown','Pushdown','Raise','Romanian','Row','Shrug','Squat','Standing','Triceps'],
+  /* The lifter fixture: plan and day names a person typed, the account name,
+     and a packaged food passed to the food page by name. Data, not interface.
+     (Exercise names are the catalogue's Ukrainian ones now — exNameIn.) */
+  fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl'],
   /* Hevy's own menu, quoted so the person can find the export there. */
   hevyMenu:['Profile','Settings','Export','Data'],
   /* Titles and journals of the papers the phase sheet cites — a citation is
@@ -65,11 +63,24 @@ let pass=0,fail=0;
     }
     return out;
   });
+  /* Numbers on the screen: Ukrainian writes 84,4, never 84.4, and a minus is
+     "−", never a hyphen (test/numbers.test.js has the source side). */
+  const numbers=()=>p.evaluate(()=>{
+    const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){
+      const el=n.parentElement;
+      if(!el||el.closest('script,style,[translate="no"]'))continue;
+      const s=n.nodeValue;
+      if(/\d\.\d/.test(s))out.push('decimal point: '+s.trim().slice(0,60));
+      if(/(^|[\s(·:\/])-\d/.test(s))out.push('hyphen for a minus: '+s.trim().slice(0,60));
+    }
+    return out;
+  });
   const report=async what=>{
     const ws=await words(); ws.forEach(x=>seen.add(x));
-    const bad=ws.filter(x=>!ALLOWED.has(x)&&!KNOWN_SET.has(x));
+    const bad=ws.filter(x=>!ALLOWED.has(x)&&!KNOWN_SET.has(x)).concat(await numbers());
     if(!bad.length){pass++;console.log('PASS '+what)}
-    else{fail++;console.log('FAIL '+what+': English on the Ukrainian screen: '+bad.slice(0,12).join(', '))}
+    else{fail++;console.log('FAIL '+what+': '+bad.slice(0,12).join(' | '))}
   };
   for(const [name,js] of SCREENS){
     try{ await p.evaluate(new Function(js+';ST.planDraft=null;render();')); await p.waitForTimeout(220); await report('screen: '+name) }

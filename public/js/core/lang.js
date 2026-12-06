@@ -100,6 +100,18 @@ function fmtNum(n,opts){
   if(!isFinite(x))return String(n);
   return new Intl.NumberFormat(LOC(),Object.assign({maximumFractionDigits:2},opts||{})).format(x);
 }
+/* A fixed number of decimals, the language's way: toFixed() for the screen
+   (fmtFix(2.5,1) → "2,5" / "2.5"). toFixed() itself is for markup only —
+   coordinates, widths — never for text a person reads. */
+function fmtFix(n,d){ return fmtNum(n,{minimumFractionDigits:d||0,maximumFractionDigits:d||0}) }
+/* A change with its sign: "+1,2", "−0,3" (a real minus, U+2212, never a
+   hyphen), "0" with none. `d` decimals, or up to two when left out. */
+function fmtSigned(n,d){
+  const x=Number(n); if(!isFinite(x))return String(n);
+  const o=d==null?{}:{minimumFractionDigits:d,maximumFractionDigits:d};
+  const a=fmtNum(Math.abs(x),o);
+  return(Number(a.replace(/[^\d]/g,''))===0?'':(x>0?'+':'−'))+a;
+}
 /* A date as the language writes it. `d` is a Date, a timestamp or 'YYYY-MM-DD'
    (read as a local date, not UTC midnight). */
 function fmtDate(d,opts){

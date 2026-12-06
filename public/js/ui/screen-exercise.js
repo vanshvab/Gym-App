@@ -41,7 +41,7 @@ function exChart(rows){
 /* The figure in view, big, with how far it moved over the range shown. */
 function exProgress(rows){
   const k=EXKEY[EXMETRIC], f=rows.filter(r=>r.sets>0&&r[k]>0);
-  const fmt=v=>EXMETRIC==='vol'?Math.round(v).toLocaleString(LOC()):String(Math.round(v*10)/10);
+  const fmt=v=>EXMETRIC==='vol'?fmtNum(Math.round(v)):fmtNum(Math.round(v*10)/10);
   const span={session:tr('за')+' '+f.length+' '+plural3(f.length,'сесію','сесії','сесій'),week:tr('за 12 тижнів'),month:tr('за 12 місяців')}[EXPER];
   let hero='<div class="exhero"><div><b class="num">—</b></div><span class="tiny dim">'+esc(tr(EXM[EXMETRIC]))+abbrInfo({e1rm:'E1RM',stim:'STIM'}[EXMETRIC])+'</span></div>';
   if(f.length){
@@ -63,10 +63,10 @@ function exTable(rows){
   const head={session:'Сесія',week:'Тиждень',month:'Місяць'}[EXPER];
   let h='<div class="card extab"><div class="extr exth"><span>'+esc(tr(head))+'</span><span>'+esc(tr('Сети'))+'</span><span>'+esc(tr('Повт.'))+'</span><span>'+esc(tr('Макс, кг'))+'</span><span>'+esc(tr('Обʼєм, кг'))+'</span></div>';
   f.forEach(r=>{
-    h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y).slice(-2))+'</i>')+'</span>'+
+    h+='<div class="extr"><span>'+esc(r.label)+(EXPER==='session'?'':'<i> '+esc(String(r.y))+'</i>')+'</span>'+
       '<span class="num">'+r.sets+'</span><span class="num">'+r.reps+'</span>'+
-      '<span class="num">'+(r.top?Math.round(r.top*10)/10:'—')+'</span>'+
-      '<span class="num">'+(r.vol?Math.round(r.vol).toLocaleString(LOC()):'—')+'</span></div>';
+      '<span class="num">'+(r.top?fmtNum(Math.round(r.top*10)/10):'—')+'</span>'+
+      '<span class="num">'+(r.vol?fmtNum(Math.round(r.vol)):'—')+'</span></div>';
   });
   if(all.length>5)h+='<button class="exmore" onclick="exSet(\'all\')">'+esc(tr(EXALL?'Згорнути':'Показати все'))+' · '+all.length+'</button>';
   return h+'</div>';
@@ -118,7 +118,9 @@ function viewEx(p){
   const ex=exById(p.id); if(!ex)return'<p>Вправу не знайдено</p>';
   const id=ex.id, P=prs(id), rows=exRows(id);
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
-  const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
+  /* The English name under the Ukrainian one, the way gyms say it — a name in
+     another language, marked as such (lang, translate="no"), not interface. */
+  const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
   let h='<button class="backlink" onclick="back()">‹ Назад</button>';
   /* The picture is a small rounded square beside the name; the movement
@@ -166,7 +168,7 @@ function viewEx(p){
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">'+fmtD(s.date)+'</b>'+
       '<span class="tiny dim">'+esc(s.dayName||'')+'</span></div>'+
       '<div class="tiny muted" style="margin-top:6px">'+en.sets.map(x=>
-        (x.warm?'<span class="dim">W </span>':'')+x.w+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
+        (x.warm?'<span class="dim">W </span>':'')+fmtNum(x.w)+'×'+x.reps+(x.fail?' <span class="dim">до відмови</span>':(x.rir!==''&&x.rir!=null?' <span class="dim">@'+(x.rir>=5?'5+':x.rir)+'</span>':''))
       ).join(' · ')+'</div></div>';
   });
 

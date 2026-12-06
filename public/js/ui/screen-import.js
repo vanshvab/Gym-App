@@ -354,7 +354,7 @@ function overlapText(o){
     '<p class="tiny" style="margin-top:6px">Зараз: '+win+'. Дані з '+lose+' за ці дні '+(o.choice==='new'?'поступляться, але повернуться, якщо цей імпорт скасувати.':'з цього файла записані не будуть.')+'</p>';
   return'<div class="coach '+(o.unsure?'warn':'cool')+'" style="margin-top:12px">'+h+'</div>';
 }
-const fnumI=(n,d)=>{n=+n;if(!isFinite(n))n=0;return n.toFixed(d||0)};
+const fnumI=(n,d)=>{n=+n;if(!isFinite(n))n=0;return fmtFix(n,d||0)};
 function importChoose(idx,v){
   if(!IMP||!IMP.plan)return;
   const o=IMP.plan.overlaps[+idx]; if(!o)return;
