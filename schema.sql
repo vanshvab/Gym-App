@@ -25,10 +25,11 @@ CREATE TABLE IF NOT EXISTS login_codes (
 CREATE INDEX IF NOT EXISTS idx_codes_email ON login_codes(email, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_codes_token ON login_codes(token_hash);
 
--- Sign-in calls per network, for the rate limit. Only a hash of the address,
--- and only for the 15-minute window.
-CREATE TABLE IF NOT EXISTS auth_hits (ip_hash TEXT NOT NULL, at INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS idx_auth_hits ON auth_hits(ip_hash, at);
+-- Calls per network and bucket (sign-in, Hevy, USDA, research), for the rate
+-- limits. k = sha256(bucket + ':' + address): never the address itself. Each
+-- row expires at `until` and the nightly sweep deletes it.
+CREATE TABLE IF NOT EXISTS rate_hits (k TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(k, at);
 
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash  TEXT PRIMARY KEY,

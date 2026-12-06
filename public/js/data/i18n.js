@@ -2862,6 +2862,7 @@ Object.assign(DICT,{
   "% ваги": "% of bodyweight",
   "Темп за 3 тижні": "Pace over 3 weeks",
   " · зважувань:": " · weigh-ins:",
+  "Забагато запитів з цієї мережі. Спробуй пізніше": "Too many requests from this network. Try again later",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

@@ -199,22 +199,35 @@ const AUTH_READY = new WeakSet();
 async function authTables(env) {
   if (AUTH_READY.has(env.DB)) return;
   await env.DB.prepare('ALTER TABLE login_codes ADD COLUMN code_hash TEXT').run().catch(() => {});
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS auth_hits (ip_hash TEXT NOT NULL, at INTEGER NOT NULL)`).run();
-  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_auth_hits ON auth_hits(ip_hash, at)').run();
+  await env.DB.prepare('DROP TABLE IF EXISTS auth_hits').run().catch(() => {});   // replaced by rate_hits
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rate_hits (k TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER NOT NULL)`).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(k, at)').run();
   AUTH_READY.add(env.DB);
 }
-/* One more sign-in call from this network; false when it is over the limit.
-   The address is kept only as a hash, and only for the window. */
-async function ipAllowed(env, req) {
+/* Calls per network, per bucket. One more call from this address in this
+   bucket; false when it is over the limit. The address is kept only as a
+   hash salted with the bucket, and each row carries its own expiry, so the
+   nightly sweep never cuts a long window short. */
+const RATE = {
+  auth:     { max: IP_MAX, win: IP_WINDOW },              // sign-in: codes, verify, the letter page
+  hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key or link
+  usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
+  research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+};
+async function rateAllowed(env, req, bucket) {
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
   if (!ip) return true;
-  const h = await sha256('ip:' + ip), t = now();
-  await env.DB.prepare('DELETE FROM auth_hits WHERE ip_hash = ?1 AND at < ?2').bind(h, t - IP_WINDOW).run();
-  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_hits WHERE ip_hash = ?1').bind(h).first();
-  if (c && c.n >= IP_MAX) return false;
-  await env.DB.prepare('INSERT INTO auth_hits (ip_hash, at) VALUES (?1, ?2)').bind(h, t).run();
+  await authTables(env);
+  const R = RATE[bucket], k = await sha256(bucket + ':' + ip), t = now();
+  await env.DB.prepare('DELETE FROM rate_hits WHERE k = ?1 AND at < ?2').bind(k, t - R.win).run();
+  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM rate_hits WHERE k = ?1').bind(k).first();
+  if (c && c.n >= R.max) return false;
+  await env.DB.prepare('INSERT INTO rate_hits (k, at, until) VALUES (?1, ?2, ?3)').bind(k, t, t + R.win).run();
   return true;
 }
+const ipAllowed = (env, req) => rateAllowed(env, req, 'auth');
+const tooMany = () => bad('Забагато запитів з цієї мережі. Спробуй пізніше', 429);
+
 async function consumeCode(env, email, code) {
   const day = await env.DB.prepare(
     'SELECT COALESCE(SUM(attempts), 0) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2'
@@ -831,7 +844,7 @@ async function hevyPreview(url) {
   } catch (e) { return null; }
 }
 
-async function hevyLink(body, env) {
+async function hevyLink(body, env, mayRender) {
   const m = String(body.url || '').trim().match(/^https?:\/\/(?:www\.)?hevy(?:app)?\.com\/(routine|folder|workout)\/([A-Za-z0-9_-]{4,40})\/?(?:[?#].*)?$/);
   if (!m) return bad('Це не посилання Hevy на програму чи папку');
   const target = 'https://hevy.com/' + m[1] + '/' + m[2];
@@ -850,8 +863,8 @@ async function hevyLink(body, env) {
     const img = await hevyPreview(meta.image);
     if (img) return json({ folders: [], routines: [], meta: meta, image: img });
   }
-  /* 3. the same page in a real browser */
-  const r = await renderPage(env, target);
+  /* 3. the same page in a real browser — paid per page, so signed in only */
+  const r = mayRender ? await renderPage(env, target) : null;
   if (r && r.limited) return json({ unreadable: true, limited: true, meta: meta });
   if (r && r.html) {
     found = hevyRoutinesIn(r.html);
@@ -864,8 +877,11 @@ async function hevyLink(body, env) {
   /* `browser` says whether the rendering step was even possible: with no
      CF_ACCOUNT_ID and CF_BROWSER_TOKEN set it never ran, and the screen
      should say that rather than blaming the link. */
+  const canRender = !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN);
+  /* `signin`: the browser step exists but needs an account — the screen can
+     say "sign in and try again" instead of blaming the link. */
   return json({ unreadable: true, rendered: !!(r && r.html), meta: meta,
-    browser: !!(env && env.CF_ACCOUNT_ID && env.CF_BROWSER_TOKEN) });
+    browser: canRender && !!mayRender, signin: canRender && !mayRender });
 }
 
 /* ---------- reading a picture of a program with a vision model ----------
@@ -1064,11 +1080,15 @@ async function api(req, env, url, ctx) {
   }
 
   /* Program import from Hevy: no account needed, nothing stored. */
+  if ((p === 'import/hevy' || p === 'import/hevy-link') && method === 'POST' && !(await rateAllowed(env, req, 'hevy'))) return tooMany();
   if (p === 'import/hevy' && method === 'POST') return hevyImport(body);
-  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body, env);
+  /* Rendering in a real browser costs money per page, so it runs only for a
+     signed-in person; signed out, the free steps still run. */
+  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body, env, !!(await currentUser(req, env)));
 
   /* --- pooled, anonymous research: no session on purpose, so nothing sent
      here can be tied to an account (worker/research.js) --- */
+  if (p === 'research' && (method === 'POST' || method === 'DELETE') && !(await rateAllowed(env, req, 'research'))) return tooMany();
   if (p === 'research' && method === 'POST') return json(await researchPut(env, body));
   if (p === 'research' && method === 'DELETE') return json(await researchDrop(env, body.cid));
   if (p === 'research' && method === 'GET') return json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') }));
@@ -1077,6 +1097,7 @@ async function api(req, env, url, ctx) {
      stored about the person. The key stays here (FDC_API_KEY; DEMO_KEY when
      unset, which USDA rate-limits per address), answers are cached at the
      edge for a week because the SR tables do not change. --- */
+  if ((p === 'food/usda' || p.startsWith('food/usda/')) && method === 'GET' && !(await rateAllowed(env, req, 'usda'))) return tooMany();
   if (p === 'food/usda' && method === 'GET') return usdaSearch(env, url.searchParams.get('q'));
   if (p.startsWith('food/usda/') && method === 'GET') return usdaFood(env, p.slice('food/usda/'.length));
 
@@ -1614,7 +1635,7 @@ export default {
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
-      env.DB.prepare('DELETE FROM auth_hits WHERE at < ?1').bind(now() - IP_WINDOW).run().catch(() => {})
+      env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
   async fetch(req, env, ctx) {
