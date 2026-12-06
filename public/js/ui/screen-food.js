@@ -917,15 +917,13 @@ function foodOnline(q,cb){
    the Add button, where the thumb is. */
 let PF=null, PFU=null;
 const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базовий продукт · USDA',custom:'Свій продукт',label:'З етикетки'};
-/* A food's page is a screen of its own, on the app's own navigation. It
-   used to ride a second stack built on the sheet machinery (PAGESTACK in
-   shell.js) — a whole parallel Back for one page, which meant two kinds of
-   navigation to keep right and a page that the app's own Back could not
-   leave. */
-function openPortion(f){PF=f;go('portion',{})}
-function viewPortion(){
-  const f=PF;
-  if(!f)return viewBroken(new Error(tr('Невідомий екран')+': portion'));
+/* One food and how much of it: a screen of its own (it takes typing), built
+   from the kit — the amount and Add on the one bottom bar, which sits on the
+   bottom edge and, with the keyboard up, on the keyboard. It was a sheet with
+   a sticky footer that on an iPhone floated mid-screen on a grey slab. */
+let PFST=null;
+function openPortion(f){
+  PF=f;
   const units=foodUnits(f);
   /* Start from the amount eaten last time, in the unit it was eaten in. */
   let u=units.findIndex(function(x){return x.n===f.unit});
@@ -936,24 +934,29 @@ function viewPortion(){
   PFU=units;
   /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
-  const h=uiBack()+'<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
+  PFST={u:u,q:fnum(qty,2)};
+  if(SHEET)closeSheet();
+  go('portion');
+  if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
+}
+function viewPortion(){
+  if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
+  const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
+  const body='<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
       '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
-    '<div id="pf_body">'+pfBody(qty*units[u].g)+'</div>'+
+    '<div id="pf_body">'+pfBody(g)+'</div>'+
     '<div class="fdacts">'+
       '<button onclick="toCustom()">'+icon('edit',22)+'<span>У свої</span></button>'+
       '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>Зберегти</span></button></div>'+
-    '<div id="pf_more">'+pfMore(qty*units[u].g)+'</div>'+
-    /* The unit is chosen on a segmented control above the amount, in plain
-       sight. The system menu it used to be opened over the macros, and with
-       grams as the only unit it was a menu with one line in it. */
+    '<div id="pf_more">'+pfMore(g)+'</div>'+
+    /* The unit is chosen on a segmented control in plain sight; with one
+       unit there is nothing to choose and no control. */
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fnum(x.g,1)+' г')+'</button>'}).join('')+'</div>':'')+
-    '<div class="fdbar">'+
-      '<label class="fdamt"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+fnum(qty,2)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fnum(x.g,1)+' г')+'</button>'}).join('')+'</div>':'');
+  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+esc(PFST.q)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
-      '<button class="btn primary" onclick="savePortion()">Додати</button></div>';
-  if(!f.nut||!Object.keys(f.nut).length)setTimeout(function(){pfDetails(f)},0);
-  return h;
+    uiBtn('Додати','savePortion()','primary');
+  return uiScreen({body:body,bar:bar});
 }
 /* Grams for what is in the amount box now. */
 function pfGrams(){
@@ -1034,13 +1037,14 @@ function pfDetails(f){
   }).catch(fail)}
 }
 function pfCalc(){
+  const q=$('#pf_q'); if(PFST&&q)PFST.q=q.value;
   const g=pfGrams();
   const b=$('#pf_body'); if(b)b.innerHTML=tr(pfBody(g));
   const m=$('#pf_more'); if(m)m.innerHTML=tr(pfMore(g));
 }
 /* Switching unit keeps the amount meaningful: 150 g → 1 portion, not 150 portions. */
 function pfPickUnit(i){
-  const h=$('#pf_u'); if(!h||!PFU[i])return; h.value=i;
+  const h=$('#pf_u'); if(!h||!PFU[i])return; h.value=i; if(PFST)PFST.u=i;
   document.querySelectorAll('.fdunits [data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===i)));
   const l=$('#pf_ul'); if(l)l.textContent=PFU[i].n;
   pfUnit();
@@ -1063,7 +1067,11 @@ function savePortion(){
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
     date:FDAY||today(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
-  closeSheet();render();junkSheet(tip);
+  /* Back to the day the food went into: leave the portion and the search. */
+  PFST=null;
+  while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
+  if(SHEET)closeSheet();
+  render();junkSheet(tip);
 }
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;

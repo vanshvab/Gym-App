@@ -42,7 +42,8 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
                once assumed the language instead of setting it.
    o.seed      'none' | 'lifter' — a fresh install, or the shared fixture.
    o.state     extra code run after seeding, as a string.
-   o.onboarded default true; false leaves the first run showing. */
+   o.onboarded default true; false leaves the first run showing.
+   o.clock     optional ISO time the page's clock is frozen at. */
 async function boot(o){
   o=o||{};
   must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
@@ -63,6 +64,9 @@ async function boot(o){
   const page=await browser.newPage(Object.assign(
     {viewport:{width:390,height:844}},o.page||{}));
   const errors=[]; page.on('pageerror',function(e){errors.push(String(e&&e.message||e))});
+  /* o.clock freezes the wall clock (an ISO time): a screen that shows what is
+     due "today" or "now" must not change its layout with the hour of the run. */
+  if(o.clock)await page.clock.setFixedTime(new Date(o.clock));
   await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
   await page.waitForTimeout(700);
 

@@ -45,7 +45,10 @@ window.addEventListener('pagehide',function(){if(ST.draft){if(onLog())LOGY=windo
 function workoutBarShown(){
   if(!ST.draft)return false;
   const top=NAV.length?NAV[NAV.length-1].screen:null;
-  return top!=='log'&&top!=='finish';
+  if(top==='log'||top==='finish')return false;
+  /* A step with its own bottom bar (a portion, a new exercise) owns the bottom
+     edge until it is left: the bar would otherwise lie on top of its button. */
+  return !document.querySelector('.k-screen.has-bar');
 }
 function renderWorkoutBar(){
   let el=$('#wkbar');

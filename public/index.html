@@ -821,7 +821,7 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
   text-decoration-color:var(--line-strong);min-height:32px}
 /* A choice of two to four: a segmented control, the way iOS draws one. */
 .seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--ctl);width:100%}
-.seg button{flex:1 1 0;min-height:36px;padding:0 10px;border-radius:9px;font-size:var(--fs-sm);font-weight:600;
+.seg button{flex:1 1 0;min-height:var(--tap);padding:0 10px;border-radius:9px;font-size:var(--fs-sm);font-weight:600;
   color:var(--fg-2);white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .searchrow{display:flex;gap:8px;align-items:stretch}
@@ -2084,7 +2084,7 @@ textarea{resize:vertical;min-height:76px}
 .tlr.now .tlt span{color:var(--hi);font-weight:700}
 .tlr.now .tlrail i{background:var(--hi);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--hi) 25%,transparent)}
 .tlb{min-width:0;padding:3px 0 3px 6px}
-.tlempty{width:100%;height:30px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:10px;color:transparent;
+.tlempty{width:100%;height:var(--tap);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;border-radius:10px;color:transparent;
   background:linear-gradient(var(--line),var(--line)) left 50%/100% 1px no-repeat}
 .tlempty svg{width:24px;height:24px;padding:5px;border-radius:50%;background:var(--bg);color:var(--fg-3);box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--line)}
 .tlempty:active svg{background:var(--ctl);color:var(--fg)}
@@ -2276,7 +2276,7 @@ textarea{resize:vertical;min-height:76px}
    ring around the small box and read as a broken control. */
 .fdamt input{flex:1;min-width:0;border:0!important;background:transparent!important;padding:12px 0!important;font-size:17px;font-weight:600}
 .fdunit{flex:none;padding:0 8px 0 4px;color:var(--fg-2);font-size:var(--fs-md)}
-.fdunits{display:flex;margin:0 0 10px}
+.fdunits{display:flex}
 .fdunits button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fdamt select{flex:0 0 auto;max-width:45%;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
 .fdbar .btn{flex:0 0 auto;min-width:104px}
@@ -2359,18 +2359,6 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .fltrow.sub .fltpic,.fltrow.sub .exthumb{width:26px!important;height:26px!important}
 .fltrow .exthumb{width:32px!important;height:32px!important}
 
-/* The food page's own header and bars. It was a page riding on the sheet
-   layer; it is a screen now, and these are what it still uses. */
-.scrim.pg{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
-.scrim .sheet.pg{animation:pgIn .22s cubic-bezier(.2,.8,.2,1)}
-.sheet.pg{background:var(--bg);border-radius:0;height:var(--vvh,100dvh);max-height:none;width:100%;max-width:none;
-  padding-top:max(8px,env(safe-area-inset-top,0px));animation:pgIn .22s cubic-bezier(.2,.8,.2,1)}
-.sheet.pg .grabwrap,.sheet.pg .sheetx{display:none}
-.sheet.pg.sfix{height:var(--vvh,100dvh)}
-@keyframes pgIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
-.pghead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0 0 2px}
-.pgback{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:-12px;color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:500;background:none}
-.sheet h3.pgtitle{margin:2px 0 16px;font-size:var(--fs-2xl,28px)}
 
 /* Your own exercise (screen-exercise.js nxPage). */
 .nxtop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
@@ -2392,13 +2380,6 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .nxrow.off{opacity:.45}
 .nxrow .exthumb{width:30px!important;height:30px!important}
 
-/* A page on the sheet layer is a column: what scrolls in the middle, and a
-   bar (the portion's amount + Add) on the bottom edge — the keyboard's edge
-   when it is up. It used to be a sticky footer inside one long scroller,
-   which on an iPhone floated mid-screen with a grey block under it. */
-.sheet.pg{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-.sheet.pg .sheetc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  display:flex;flex-direction:column;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 
 /* ============================================================
    KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer

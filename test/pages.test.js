@@ -49,15 +49,19 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(!(await has('#nx_name'))&&!(await has('#sq')),'saving did not leave the form and the picker');
     ok(await pg.evaluate(()=>{const e=ST.customEx.find(x=>x.name==='Тест-тяга');return !!e&&e.eq==='dumbbell'&&e.pri[0]==='back'&&window.__got===e.id}),'the exercise was not saved with its choices or not handed to the caller');
   });
-  await t('a portion is a screen; Назад returns to the food search',async()=>{
+  await t('a portion is a screen of its own; Back returns to the food search',async()=>{
     await run(()=>{NAV=[];render();addFoodSheet()});
     ok(await has('#sq'),'food search did not open');
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
-    /* On the app's own navigation, like every other screen: there is no
-       second stack built on the sheet layer any more, so Back is Back. */
-    ok(await has('#pf_q')&&!(await has('#scrim')),'portion is not a screen of its own');
+    ok(await has('.k-screen #pf_q')&&!(await has('#scrim')),'portion is not a screen of its own');
+    ok(await has('.k-bar #pf_q')&&await has('.k-bar .k-btn'),'amount and Add are not on the one bottom bar');
+    /* A redraw (a sync landing, a timer) must not throw away what was typed. */
+    await run(()=>pfPickUnit(1));   // choosing a unit starts it at 1, so the amount is typed after
+    await pg.fill('#pf_q','3');
+    await run(()=>render());
+    ok(await pg.$eval('#pf_q',e=>e.value)==='3'&&await pg.$eval('#pf_ul',e=>e.textContent)==='шт','a redraw lost the typed amount or the unit');
     await run(()=>back());
-    ok(await has('#sq'),'Назад from the portion did not return to the search');
+    ok(!(await has('#pf_q'))&&await has('#sq'),'Back from the portion did not return to the search');
   });
   await t('the unit is a segmented control in sight, never a system menu; grams alone shows no control',async()=>{
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
@@ -72,6 +76,18 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     /* A drink: millilitres first, grams one tap away. */
     await run(()=>openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}}));
     ok(await pg.$eval('#pf_ul',e=>e.textContent)==='мл','milk does not open in ml');
+  });
+  await t('with a workout running, the portion keeps the bottom edge: no workout bar over Add',async()=>{
+    /* The lifter fixture's own mesocycle, started the way the train tab starts it. */
+    await run(()=>{const m=ST.mesos.find(x=>x.id===ST.activeMeso)||ST.mesos[0];beginDay(m,0,1);NAV=[];render()});
+    ok(await has('#wkbar'),'the workout bar is not showing on a plain screen, so this proves nothing');
+    await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
+    ok(!(await has('#wkbar')),'the workout bar lies over the portion bar');
+    const r=await pg.evaluate(()=>[document.querySelector('.k-bar').getBoundingClientRect().bottom,document.getElementById('tabbar').getBoundingClientRect().top]);
+    ok(Math.abs(r[0]-r[1])<=1.5,'the portion bar is not on the tab bar: '+r);
+    await run(()=>back());
+    ok(await has('#wkbar'),'the workout bar did not come back after leaving the portion');
+    await run(()=>{ST.draft=null;render()});
   });
   console.log('errors',P.errors.length?P.errors:'none');
   if(P.errors.length){console.log('FAIL page errors');fail++}

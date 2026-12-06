@@ -11,6 +11,7 @@
                  overlapping, with no gap between them
      under-nav   the end of the page hidden under the tab bar
      bar-float   a bottom bar that is not on the bottom edge
+     under-bar   the end of the page hidden under the screen's own bottom bar
      old-back    the old blue "‹ Назад" text link instead of the kit's back
 
    Themes do not move anything, so geometry is measured once; colours are the
@@ -28,6 +29,10 @@ const REPORT=process.argv.includes('--report'), REBASE=process.argv.includes('--
 
 const DEVICES=[['se',375,667],['13',390,664],['max',430,739]];
 const LANGS=['uk','en'];
+/* One fixed afternoon: what is due, the food timeline's "now" and the week of
+   the plan all follow the clock, and a lint that changed with the hour of the
+   run would fail at night on code nobody touched. */
+const LINT_CLOCK='2026-12-05T14:00:00+01:00';
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
 const SCREENS=[
@@ -41,7 +46,7 @@ const SCREENS=[
   {id:'newExOpt',  go:"NAV=[];newExSheet({});go('newExOpt',{k:'pri'})"},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
-  {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", root:'#scrim', input:'#pf_q'},
+  {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", input:'#pf_q'},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
@@ -90,7 +95,9 @@ function LINT(o){
     }
     const bg=c.backgroundColor, a=(bg.match(/[\d.]+/g)||[]).map(Number);
     const filled=bg!=='transparent'&&!(a.length>3&&a[3]<0.03)&&!/rgba\(0, 0, 0, 0\)/.test(bg);
-    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&r.height>=20)surf.push({e,r});
+    /* A sticky bottom bar is an overlay: the page scrolls under it by design, so
+       it is checked against the END of the page below (under-bar), not here. */
+    if((filled||parseFloat(c.borderTopWidth)>0)&&c.position!=='absolute'&&c.position!=='fixed'&&!e.closest('.k-bar')&&r.height>=20)surf.push({e,r});
   });
   /* Surfaces stacked one above the other with less than 6 px between them,
      neither inside the other. Rows of one list share a card and have no
@@ -121,6 +128,10 @@ function LINT(o){
     window.scrollTo(0,document.documentElement.scrollHeight);
     const r=e.getBoundingClientRect(), edge=(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
     if(Math.abs(r.bottom-edge)>1.5)out.push({c:'bar-float',s:sel(e),d:Math.round(r.bottom)+' vs '+Math.round(edge)});
+    /* Scrolled to the end, the last of the page clears the bar. */
+    const scr=e.parentElement, body=scr&&scr.querySelector(':scope>.k-body');
+    if(body){let low=null;[...body.querySelectorAll('*')].filter(vis).forEach(x=>{const b=x.getBoundingClientRect().bottom;if(!low||b>low.b)low={b,e:x}});
+      if(low&&low.b>r.top+1)out.push({c:'under-bar',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(r.top)});}
     window.scrollTo(0,0);
   });
   return out;
@@ -130,7 +141,7 @@ let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
 (async()=>{
   let P;
-  try{P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true}})}catch(e){P=null}
+  try{P=await boot({lang:'uk',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
   const found={}; // key -> first context
