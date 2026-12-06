@@ -56,17 +56,17 @@ function viewWeekly(p){
 
 /* ‹ 28 Nov – 4 Dec ›: any earlier week, in place, without stacking screens. */
 function weeklyNavHTML(f,isNow){
-  const btn=(dir,lbl,ic,off)=>'<button type="button" class="k-icon wk-step"'+(off?' disabled':'')+' aria-label="'+esc(t(lbl))+'"'+
-    (off?'':' onclick="weeklyStep('+dir+')"')+'>'+icon(ic,20)+'</button>';
+  const btn=(dir,lbl,ic,off)=>'<button type="button" class="k-icon wk-step" data-k="wk-step'+dir+'"'+(off?' disabled':'')+' aria-label="'+esc(t(lbl))+'"'+
+    (off?'':' onclick="weeklyStep('+dir+',this)"')+'>'+icon(ic,20)+'</button>';
   return'<div class="wk-nav">'+btn(-1,'weekly.weekPrev','back',false)+'<span class="wk-range">'+esc(wkRange(f))+'</span>'+
     btn(1,'weekly.weekNext','fwd',isNow)+'</div>';
 }
-function weeklyStep(dir){
+function weeklyStep(dir,el){
   const top=NAV[NAV.length-1]; if(!top||top.screen!=='weekly')return;
   const cur=weeklyWindow(new Date()).from, from=addDays(top.params&&top.params.from||cur,7*dir);
   if(from>cur)return;
   top.params=from===cur?{}:{from:from};
-  render(); window.scrollTo(0,0);
+  uiKeep(el,render);
 }
 
 /* ---------- in short ---------- */

@@ -63,6 +63,33 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   vvSync();
 }
 
+/* ---------- redraws that do not move the page ----------
+   A tap on a switch, a tab or ‹ › must leave that control under the finger.
+   Redrawing the whole screen does not guarantee it: the document's height
+   collapses for a moment, iOS clamps the scroll, and the page lands
+   somewhere else (Progress → Trend, By week / By month, 2026-12-06).
+     uiRedraw(id, html)  replace one part of the screen in place
+     uiKeep(el, fn)      run fn (a redraw), then scroll so el — or, if el was
+                         replaced, the control with the same data-k (a name
+                         that survives a disabled state) or the same onclick —
+                         is at the same height on screen as before          */
+function uiRedraw(id,html){
+  const e=document.getElementById(id); if(!e)return false;
+  e.innerHTML=tr(html); return true;
+}
+function uiKeep(el,fn){
+  const y0=el&&el.getBoundingClientRect?el.getBoundingClientRect().top:null;
+  const dk=el&&el.getAttribute?el.getAttribute('data-k'):null, key=el&&el.getAttribute?el.getAttribute('onclick'):null;
+  fn();
+  if(y0==null)return;
+  let n=el.isConnected?el:null;
+  if(!n&&dk)n=document.querySelector('[data-k="'+dk.replace(/"/g,'')+'"]');
+  if(!n&&key)n=Array.prototype.find.call(document.querySelectorAll('[onclick]'),x=>x.getAttribute('onclick')===key)||null;
+  if(!n)return;
+  const d=n.getBoundingClientRect().top-y0;
+  if(Math.abs(d)>0.5)window.scrollBy(0,d);
+}
+
 /* ---------- primitives ---------- */
 const uiAttr=s=>String(s==null?'':s).replace(/"/g,'&quot;');
 function uiStack(){return'<div class="k-stack">'+Array.prototype.slice.call(arguments).filter(Boolean).join('')+'</div>'}

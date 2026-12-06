@@ -126,4 +126,9 @@ function vcReveal(){
   const l=b.offsetLeft-s.scrollLeft;
   if(l<0||l+b.clientWidth>s.clientWidth-20)s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.clientWidth/2;
 }
-function vcWeek(d){VWK=Math.max(0,VWK+d);render()}
+/* ‹ › on the volume card: that card is redrawn in place, the arrow stays
+   under the finger. */
+function vcWeek(d,el){
+  VWK=Math.max(0,VWK+d);
+  uiKeep(el,()=>(typeof progVolHTML==='function'&&uiRedraw('progvol',progVolHTML()))||render());
+}

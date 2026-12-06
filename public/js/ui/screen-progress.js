@@ -15,30 +15,23 @@ function progBody(){
     '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Свої сети'))+'</span><span><i class="s"></i>'+esc(tr('Лише як допоміжний'))+'</span>'+
     (VUSER&&VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
 }
-function viewProg(){
-  let h='<h2 class="ptitle">Прогрес</h2>';
-
-  const c=coach();
-  /* The week in review: one row, a screen of its own behind it. */
-  h+=weeklyOpenRow();
-  h+='<div class="sectitle">Аналіз</div>'+
-     coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
-
+/* The week's volume card: chart, body and its own ‹ › — redrawn in place. */
+function progVolHTML(){
   const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
   const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
   /* The same numbers as the bars under it, as a picture: what this week has
      actually been spent on, readable without going down the list. */
   const wl=VWK?fmtD(wk)+' – '+fmtD(addDays(wk,6)):tr('Цей тиждень');
-  const head='<div class="vcweek"><button class="iconbtn sm" aria-label="Попередній тиждень" onclick="vcWeek(1)">'+icon('back',16)+'</button>'+
-    '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" onclick="vcWeek(-1)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
-  h+='<div class="sectitle">Обʼєм за тиждень</div>'+
-     '<div class="card">'+volChart(v,vi,ks,{head})+
-     '<div class="vcbody">'+progBody()+'</div></div>';
-
-  h+='<div class="sectitle">Динаміка</div>'+
-     '<div class="card"><div class="row wrap tiny" style="margin-bottom:8px">'+
-     '<button class="pill '+(PRANGE==='w'?'acc':'')+'" onclick="PRANGE=\'w\';render()">По тижнях</button>'+
-     '<button class="pill '+(PRANGE==='m'?'acc':'')+'" onclick="PRANGE=\'m\';render()">По місяцях</button></div>';
+  const head='<div class="vcweek"><button class="iconbtn sm" aria-label="Попередній тиждень" data-k="vc-prev" onclick="vcWeek(1,this)">'+icon('back',16)+'</button>'+
+    '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
+  return volChart(v,vi,ks,{head})+'<div class="vcbody">'+progBody()+'</div>';
+}
+/* The trend card. Both modes draw the same parts — two charts of one height
+   and the note — so the card keeps its height when the mode changes. */
+function progTrendHTML(){
+  let h='<div class="row wrap tiny" style="margin-bottom:8px">'+
+     '<button class="pill '+(PRANGE==='w'?'acc':'')+'" onclick="progRange(\'w\',this)">По тижнях</button>'+
+     '<button class="pill '+(PRANGE==='m'?'acc':'')+'" onclick="progRange(\'m\',this)">По місяцях</button></div>';
   if(PRANGE==='w'){
     const h12=weekHistory(10);
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори'+abbrInfo('STIM')+'</div><div class="chartbox">'+
@@ -52,8 +45,25 @@ function viewProg(){
       '<div class="tiny dim" style="margin:12px 0 4px">Тренувань</div><div class="chartbox">'+
       barChart(mh.map(x=>({l:x.label,v:x.n,c:'color-mix(in srgb,var(--hi) 55%,transparent)'})),{label:'Тренувань по місяцях'})+'</div>';
   }
-  h+='<p class="tiny muted" style="margin:10px 0 0">Стимулюючі повтори — останні пʼять перед відмовою в кожному сеті, пораховані з RIR. '+
-     'Сети без RIR у це число не входять.</p></div>';
+  return h+'<p class="tiny muted" style="margin:10px 0 0">Стимулюючі повтори — останні пʼять перед відмовою в кожному сеті, пораховані з RIR. '+
+     'Сети без RIR у це число не входять.</p>';
+}
+/* A switch redraws only its own card, and the switch stays under the finger. */
+function progRange(r,el){
+  PRANGE=r;
+  uiKeep(el,()=>uiRedraw('progtrend',progTrendHTML())||render());
+}
+function viewProg(){
+  let h='<h2 class="ptitle">Прогрес</h2>';
+
+  const c=coach();
+  /* The week in review: one row, a screen of its own behind it. */
+  h+=weeklyOpenRow();
+  h+='<div class="sectitle">Аналіз</div>'+
+     coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
+
+  h+='<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>';
+  h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
 
   const used=allEx().filter(e=>ST.sessions.some(s=>s.entries.some(x=>x.exId===e.id)));
   h+='<div class="sectitle">Прогрес по вправах</div>';

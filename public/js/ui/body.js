@@ -162,19 +162,22 @@ function bodyMap(weights,o){
       '<div class="bmfig" data-s="b">'+b0+'</div>'+
     '</div>'+
     '<div class="bmsw" role="tablist">'+
-      '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\')">Спереду</button>'+
-      '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\')">Ззаду</button>'+
+      '<button type="button"'+(side==='f'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'f\',this)">Спереду</button>'+
+      '<button type="button"'+(side==='b'?' class="on"':'')+' onclick="bodyFlip(\''+id+'\',\'b\',this)">Ззаду</button>'+
     '</div></div>';
 }
 function bodyTap(e,fn){
   const p=e.target.closest&&e.target.closest('[data-g]');
   if(p&&typeof window[fn]==='function')window[fn](p.getAttribute('data-g'));
 }
-function bodyFlip(id,s){
+/* Front and back can differ in height; the switch stays under the finger. */
+function bodyFlip(id,s,btn){
   const el=document.getElementById(id); if(!el)return;
-  el.setAttribute('data-side',s);
-  const b=el.querySelectorAll('.bmsw button');
-  b[0].classList.toggle('on',s==='f'); b[1].classList.toggle('on',s==='b');
+  uiKeep(btn,function(){
+    el.setAttribute('data-side',s);
+    const b=el.querySelectorAll('.bmsw button');
+    b[0].classList.toggle('on',s==='f'); b[1].classList.toggle('on',s==='b');
+  });
 }
 
 /* ---------- what to light ----------
