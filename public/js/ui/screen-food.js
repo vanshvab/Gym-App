@@ -1185,7 +1185,6 @@ function lookupMiss(code){
    it; Safari only on recent iOS and not in every camera, so the button asks
    the track rather than the browser name, and says so plainly when the phone
    will not do it. */
-const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
 let SCANMODE='barcode';
 function scanSheet(mode){
   SCANMODE=mode==='label'?'label':'barcode';
@@ -1297,108 +1296,106 @@ async function readLabel(blob){
   newFoodSheet({src:'label',per:per},note);
 }
 
+/* ---------- reading a barcode ----------
+   Android's Chrome has a native BarcodeDetector, which reads at any angle and
+   is used where it exists. Everywhere else — every iPhone — the reader is
+   zxing-cpp in WebAssembly, in a worker (js/scan-worker.js), so the page
+   never stutters while it works. The old pure-JS reader it replaced read
+   Ivan's photos only held square, at 100–290 ms a frame on a desktop.
+
+   Frames go to the worker as fast as it reads them, never queued: while one
+   is being read the next camera frame is simply skipped, so the reader is
+   always on the newest picture. That is 10–15 a second on a phone. */
+const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
+let SCANW=null, SCANW_N=0;
+const SCANW_WAIT={};
+function scanWorker(){
+  if(SCANW)return SCANW;
+  if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')return null;
+  try{
+    SCANW=new Worker('js/scan-worker.js');
+    SCANW.onmessage=function(e){const d=e.data||{},w=SCANW_WAIT[d.id];if(w){delete SCANW_WAIT[d.id];w(d)}};
+    SCANW.onerror=function(){Object.keys(SCANW_WAIT).forEach(function(k){SCANW_WAIT[k]({text:null,error:'worker'});delete SCANW_WAIT[k]})};
+  }catch(e){SCANW=null}
+  return SCANW;
+}
+/* One frame read: resolves to {text, format, ms} or {text:null}. The frame
+   (an ImageBitmap) is handed over, not copied. `still` tries every angle. */
+function scanRead(frame,still){
+  const w=scanWorker(); if(!w){if(frame&&frame.close)frame.close();return Promise.resolve({text:null,error:'no worker'})}
+  const id=++SCANW_N;
+  return new Promise(function(ok){SCANW_WAIT[id]=ok;w.postMessage({id:id,frame:frame,still:!!still},[frame])});
+}
+function scanWorkerStop(){if(SCANW){try{SCANW.terminate()}catch(e){}SCANW=null}Object.keys(SCANW_WAIT).forEach(function(k){delete SCANW_WAIT[k]})}
+/* A read is felt and heard: a short buzz where the phone allows it (not on
+   an iPhone) and a short tick, so the person knows to stop aiming. */
+function scanFeedback(){
+  try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}
+  try{
+    const a=SCAN&&SCAN.audio; if(!a)return;
+    const o=a.createOscillator(), g=a.createGain();
+    o.frequency.value=1760; g.gain.setValueAtTime(0.12,a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+0.09);
+    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+0.1);
+  }catch(e){}
+}
 /* Decode a barcode out of a picture the lifter already has, or takes now. */
 function scanPhoto(input){
   const f=input&&input.files&&input.files[0]; if(!f)return;
-  const msg=t=>{const m=$('#scanmsg');if(m)m.textContent=tr(t)};
+  const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
   msg('Читаю фото…');
-  const url=URL.createObjectURL(f);
-  const done=c=>{URL.revokeObjectURL(url);stopScan();lookupCode(c)};
-  const fail=()=>{URL.revokeObjectURL(url);
-    msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.')};
-  const img=new Image();
-  img.onload=()=>{
-    if('BarcodeDetector' in window){
-      new window.BarcodeDetector({formats:SCAN_FORMATS})
-        .detect(img).then(r=>{(r&&r.length)?done(r[0].rawValue):fail()}).catch(fail);
-      return;
-    }
-    loadZXing().then(Z=>{
-      try{ new Z.BrowserMultiFormatReader(zxHints(Z)).decodeFromImageElement(img)
-            .then(res=>done(res.getText())).catch(fail) }
-      catch(e){fail()}
-    }).catch(()=>{URL.revokeObjectURL(url);msg('Сканер не завантажився. Введи код вручну.')});
-  };
-  img.onerror=fail;
-  img.src=url;
-}
-/* ZXing with TRY_HARDER on. Without it the reader takes one pass down the
-   middle of the frame and gives up; with it, it rotates the image and scans
-   more lines. That is the whole difference between a barcode held square to
-   the lens and one on a tin lying on its side in a basket — which is how
-   people actually hold things. It costs milliseconds per frame, and the
-   frames are free; a scan that fails costs the person a trip to the manual
-   entry sheet.
-
-   A 1D barcode is not a QR code, though, and no hint changes that: the bars
-   carry the data across their width, so a photograph taken at a steep angle
-   compresses them past reading. Rotation in the plane is fine; perspective
-   is not. */
-function zxHints(Z){
-  const h=new Map();
-  try{
-    h.set(Z.DecodeHintType.TRY_HARDER,true);
-    h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[
-      Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,
-      Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,
-      Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.ITF]);
-  }catch(e){}
-  return h;
+  const done=c=>{stopScan();lookupCode(c)};
+  const fail=()=>msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.');
+  if('BarcodeDetector' in window){
+    createImageBitmap(f).then(b=>new window.BarcodeDetector({formats:SCAN_FORMATS}).detect(b))
+      .then(r=>{(r&&r.length)?done(r[0].rawValue):fail()}).catch(fail);
+    return;
+  }
+  createImageBitmap(f,{imageOrientation:'from-image'})
+    .then(b=>scanRead(b,true)).then(r=>{r&&r.text?done(r.text):fail()}).catch(fail);
 }
 let SCAN=null;
-/* The decoder, loaded once and kept.
-   Safari has no BarcodeDetector, so on an iPhone — which is what this app is
-   mostly used on — the fallback IS the scanner, not a fallback. It used to be
-   fetched from a CDN at the moment of use, which is the wrong shape twice
-   over: a PWA whose whole point is working in a gym with no signal should not
-   need the network to read a barcode, and a failure to load left the camera
-   running under a line that still said "point the camera at a barcode". The
-   library is vendored (Apache 2.0, LICENSES.md) and loaded from here; the
-   service worker caches it on first use, so it is on the phone from then on
-   and is not part of the install for people who never scan. */
-function loadZXing(){
-  if(window.ZXing)return Promise.resolve(window.ZXing);
-  if(!loadZXing._p)loadZXing._p=new Promise((ok,no)=>{
-    const s=document.createElement('script');
-    s.src='js/vendor/zxing-0.21.3.min.js';
-    s.onload=()=>window.ZXing?ok(window.ZXing):no(new Error('no global'));
-    s.onerror=()=>{loadZXing._p=null;no(new Error('load failed'))};
-    document.head.appendChild(s);
-  });
-  return loadZXing._p;
+/* The camera: the back one, 1080p where the phone gives it (a small code
+   needs the pixels), focusing continuously, and zoomed in a little where it
+   can be — a tin held at arm's length then fills more of the frame. */
+const SCAN_VIDEO={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}};
+function scanTune(track){
+  try{
+    const c=track.getCapabilities?track.getCapabilities():{}, adv=[];
+    if(c.focusMode&&c.focusMode.indexOf('continuous')>=0)adv.push({focusMode:'continuous'});
+    if(c.zoom&&c.zoom.max>=1.5)adv.push({zoom:Math.min(c.zoom.max,Math.max(c.zoom.min||1,1.6))});
+    if(adv.length)track.applyConstraints({advanced:adv}).catch(function(){});
+  }catch(e){}
 }
 function startScan(){
-  const msg=t=>{const m=$('#scanmsg');if(m)m.textContent=tr(t)};
-  const hit=c=>{if(SCANMODE!=='barcode')return;stopScan();lookupCode(c)};
-  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(stream=>{
-    SCAN={stream};
+  const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
+  const hit=c=>{if(SCANMODE!=='barcode'||!SCAN)return;scanFeedback();stopScan();lookupCode(c)};
+  let audio=null; try{const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}catch(e){}
+  navigator.mediaDevices.getUserMedia({video:SCAN_VIDEO,audio:false}).then(stream=>{
+    SCAN={stream:stream,audio:audio};
     const v=$('#scanvideo'); if(!v){stopScan();return}
     v.setAttribute('playsinline','');v.muted=true;
     v.srcObject=stream; const p=v.play(); if(p&&p.catch)p.catch(()=>{});
-    if('BarcodeDetector' in window){
-      const det=new window.BarcodeDetector({formats:SCAN_FORMATS});
-      SCAN.t=setInterval(()=>{det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue)}).catch(()=>{})},400);
-      return;
-    }
-    msg('Готую сканер…');
-    loadZXing().then(Z=>{
-      if(!SCAN)return;                                   // closed while it loaded
-      msg(scanHint());
-      const rd=new Z.BrowserMultiFormatReader(zxHints(Z));
-      SCAN.reader=rd;
-      /* decodeFromStream, not decodeFromVideoElement: the stream is already
-         ours, and handing the element over without it made the reader wait
-         for a source it was never given — the camera ran and nothing was
-         ever decoded, which is exactly what this looked like. */
-      rd.decodeFromStream(stream,v,(res,err)=>{if(res)hit(res.getText())})
-        .catch(()=>msg('Сканер не запустився. Введи код вручну.'));
-    }).catch(()=>msg('Сканер не завантажився. Введи код вручну.'));
+    scanTune(stream.getVideoTracks()[0]);
+    const det=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:SCAN_FORMATS}):null;
+    if(!det&&!scanWorker()){msg(t('food.scanNoWorker'));return}
+    const me=SCAN;
+    const next=()=>{if(SCAN!==me)return;me.t=setTimeout(frame,66)};       // at most ~15 a second
+    const frame=()=>{
+      if(SCAN!==me)return;
+      if(SCANMODE!=='barcode'||!v.videoWidth){next();return}
+      if(det){det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue);else next()}).catch(next);return}
+      createImageBitmap(v).then(b=>scanRead(b,false)).then(r=>{if(r&&r.text)hit(r.text);else next()}).catch(next);
+    };
+    frame();
   }).catch(()=>msg('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.'));
 }
+/* Leaving the scanner stops the camera and the worker: nothing reads frames
+   in the background. */
 function stopScan(){
-  if(!SCAN)return;
-  if(SCAN.t)clearInterval(SCAN.t);
-  if(SCAN.reader&&SCAN.reader.reset)try{SCAN.reader.reset()}catch(e){}
+  if(!SCAN){scanWorkerStop();return}
+  if(SCAN.t)clearTimeout(SCAN.t);
   if(SCAN.stream)SCAN.stream.getTracks().forEach(t=>t.stop());
+  if(SCAN.audio&&SCAN.audio.close)try{SCAN.audio.close()}catch(e){}
   SCAN=null;
+  scanWorkerStop();
 }

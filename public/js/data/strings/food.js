@@ -55,6 +55,8 @@ strings('food',{
   lookupCode:   ['Code {code}', 'Код {code}'],
   lookupSlow:   ['No answer from the food database', 'База продуктів не відповідає'],
   lookupOffline:['Can’t reach the food database', 'Немає звʼязку з базою продуктів'],
+  scanNoWorker: ['The scanner can’t run on this phone. Update iOS, or enter the code by hand.',
+                 'Сканер на цьому телефоні не запускається. Онови iOS або введи код вручну.'],
   retry:        ['Try again', 'Спробувати ще'],
   enterByHand:  ['Enter by hand', 'Ввести вручну'],
   dayGaps:      {en:{one:'{n} food today lacks some macros, so those totals are lower than real.',
