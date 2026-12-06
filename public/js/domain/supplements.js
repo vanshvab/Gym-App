@@ -59,27 +59,77 @@ const SUPPS=[
   {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
    why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
    tip:'Зі сніданком.'},
-  /* Added at the owner's request for what is actually on the shelf at home.
-     Each says what the evidence does and does not show, and two of them say
-     plainly that they help only a measured deficiency. */
-  {id:'iron',      g:'health',n:'Залізо',             dose:'100 мг',     at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'Лише коли в аналізі крові низький феритин або є анемія — тоді повертає сили й витривалість. Без нестачі не дає нічого, а зайве залізо шкодить.',
-   tip:'Натщесерце або з вітаміном C, за 30–60 хвилин до сніданку. Кава, чай, молочне й кальцій — щонайменше через 2 години. Через день засвоюється не гірше, ніж щодня. Темний стілець — нормально.'},
-  {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг',     at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'Потрібна, коли довго приймаєш цинк (ZMA, 25+ мг на день): цинк витісняє мідь, і без неї буває анемія. Сама по собі сили чи маси не додає.',
-   tip:'З їжею, окремо від заліза й цинку. Разом з їжею не більше 10 мг на день.'},
-  {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'1 капсула',  at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Прибирає нестачу, найчастіше B12 у тих, хто не їсть мʼясо й молочне. Якщо нестачі немає, енергії не додає.',
-   tip:'Зі сніданком — увечері може заважати заснути. Яскраво-жовта сеча — це B2, нормально.'},
+  /* Added at the owner's request for what is on the shelf at home. Every
+     number below is taken from the source named next to it, checked 2026-12-06.
+     iron  Nycoplus Ferro-Retard: 1 tablet = 100 mg Fe2+; 1 tablet morning and/or
+           evening, swallowed whole with half a glass of water, standing or sitting
+             https://www.vitusapotek.no/kosthold-og-kosttilskudd/nycoplus-ferro-ret-detab-100mg-100-stk-595520
+           away from meals (empty stomach in the morning or between main meals);
+           vegetables, dairy, coffee, tea at least 2 h apart — Norwegian Medicines
+           Agency, OTC report for oral ferrous iron
+             https://dmp.no/globalassets/documents/godkjenning/godkjenning-av-legemidler/otc/virkestoffrapporter/a-b/b03-ferroglysinsulfatkomplekspentahydrat---17022020-endelig-versjon.pdf
+           calcium inhibits iron absorption
+             https://examine.com/faq/which-foods-or-supplements-decrease-iron-absorption/
+           ferritin below 30 mcg/L suggests deficiency (NIH ODS)
+             https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/
+           alternate days absorb more (Stoffel 2017, Lancet Haematol 4:e524)
+             https://doi.org/10.1016/S2352-3026(17)30182-5
+     copper Solgar Chelated Copper: 2.5 mg per tablet, 1 tablet daily preferably
+           with a meal  https://solgar.com/?p=328
+           label PDF  https://api.ods.od.nih.gov/dsld/s3/pdf/71688.pdf
+           RDA 900 mcg, deficiency uncommon, women eat ~1,100 mcg/day (NIH ODS)
+             https://ods.od.nih.gov/factsheets/Copper-HealthProfessional/
+           UL 10 mg from all sources  https://ods.od.nih.gov/factsheets/Copper-Consumer/
+           high supplemental zinc depletes copper, anaemia (Linus Pauling Institute)
+             https://lpi.oregonstate.edu/mic/minerals/copper
+     B     Life Extension BioActive Complete B-Complex: serving 2 capsules, B6 100 mg,
+           2 capsules daily with food  https://api.ods.od.nih.gov/dsld/s3/pdf/232592.pdf
+           EFSA 2023 UL for B6 in adults 12 mg/day; peripheral neuropathy is the
+           critical effect  https://doi.org/10.2903/j.efsa.2023.8006
+           B12 is short in people who eat little or no animal food (NIH ODS)
+             https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/
+     ACES  Carlson ACES: 2 soft gels = A 3000 mcg RAE (beta-carotene), C 1000 mg
+           (1111% DV), E 268 mg (1787% DV), selenium 100 mcg; 2 soft gels daily at
+           mealtime  https://api.ods.od.nih.gov/dsld/s3/pdf/209370.pdf
+           C 1000 + E 235 mg/day, young, 10 weeks strength: signalling reduced,
+           hypertrophy not significantly blunted (Paulsen 2014, J Physiol 592:5391)
+             https://pmc.ncbi.nlm.nih.gov/articles/PMC7050865/ (dose, same cohort)
+           same doses, 11 weeks endurance: mitochondrial markers blunted
+             https://pubmed.ncbi.nlm.nih.gov/24492839/
+           same doses, men 60–81, 12 weeks strength: lean mass +1.4% vs +3.9%
+           placebo (Bjørnsen 2016)  https://pubmed.ncbi.nlm.nih.gov/26129928/
+     ALCAR Doctor's Best: 500 mg capsules, 2 capsules daily preferably on an empty
+           stomach  https://www.vitacost.com/products/doctor-s-best-acetyl-l-carnitine-60-veggie-caps-500-mg-per-capsule-28
+           healthy bodies make all the carnitine they need; athletic results mixed
+             https://ods.od.nih.gov/factsheets/Carnitine-Consumer/
+           no evidence for extra fat loss (Australian Institute of Sport)
+             https://www.ais.gov.au/__data/assets/pdf_file/0010/1000072/36194_Sport-supplement-fact-sheets-Carnitine-v2.pdf
+           cognition in elderly with fatigue: two trials, same researchers
+             https://www.alzdiscovery.org/cognitive-vitality/ratings-detail/acetyl-lcarnitine
+     TUDCA Nutricost: 250 mg, 1 capsule daily with 8–12 oz (240–350 ml) of water
+             https://www.iherb.com/pr/nutricost-tudca-250-mg-60-capsules/140772
+           human benefit unclear, evidence mostly cells and animals (Examine)
+             https://examine.com/faq/what-are-tudcas-main-benefits/
+           effects in healthy adults unknown (ADDF Cognitive Vitality)
+             https://www.alzdiscovery.org/uploads/cognitive_vitality_media/Tauroursodeoxycholic-Acid-Cognitive-Vitality-For-Researchers.pdf  */
+  {id:'iron',      g:'health',n:'Залізо',             dose:'100 мг (1 таблетка)', at:'wake', days:'all', effect:'chronic', on:'energy',
+   why:'Лікує й попереджає нестачу заліза. Нестачу показує аналіз крові: феритин нижче 30 мкг/л. Без нестачі користі немає, тож спершу аналіз.',
+   tip:'Вранці натщесерце або між прийомами їжі, ковтати цілою з пів склянкою води, стоячи чи сидячи. Овочі, молочне, кава й чай — щонайменше через 2 години. Кальцій теж заважає засвоєнню. Через день засвоюється краще, ніж щодня — обговори це з лікарем.'},
+  {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг (1 таблетка)', at:'meal', days:'all', effect:'chronic', on:'energy',
+   why:'Нестача міді рідкісна: норма 0,9 мг на день, а жінки з їжею отримують у середньому 1,1 мг. Довгий прийом великих доз цинку може знизити мідь і дати анемію.',
+   tip:'1 таблетка на день, краще з їжею. Верхня межа — 10 мг міді на день з усіх джерел разом з їжею.'},
+  {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'2 капсули', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   why:'Прибирає нестачу. Найчастіше бракує B12 тим, хто їсть мало тваринної їжі або зовсім її не їсть. У 2 капсулах 100 мг B6, а верхня межа в ЄС — 12 мг на день: від тривалих великих доз B6 страждають нерви, буває оніміння й поколювання.',
+   tip:'2 капсули на день з їжею. Оніміння чи поколювання в пальцях — зупинись і скажи лікарю.'},
   {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', dose:'2 капсули', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'Антиоксиданти для імунітету при вузькому раціоні. Великі дози C й E саме навколо тренувань у дослідженнях притупляли пристосування мʼязів до навантаження.',
-   tip:'З їжею, де є жир — A та E розчиняються в жирі. Не одразу до чи після тренування.'},
-  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'500 мг',     at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Слабкі докази менше втоми й трохи кращої концентрації, переважно в людей старшого віку. Спалювати жир чи додавати сили не доведено.',
-   tip:'Зранку, з їжею або без. Увечері може бадьорити.'},
-  {id:'tudca',     g:'health',n:'TUDCA',              dose:'250 мг',     at:'meal', days:'all', effect:'chronic', on:'recovery',
-   why:'Жовчна кислота; захист печінки досліджували переважно при хворобах печінки й жовчі. Для здорової людини доведеної користі немає. Не замінює аналізів печінки, особливо на препаратах.',
-   tip:'З їжею. Аналіз печінкових проб скаже більше, ніж будь-яка добавка.'}
+   why:'У 2 капсулах 1000 мг вітаміну C (11 добових норм), 268 мг E (18 норм), бета-каротин і 100 мкг селену. У дослідженнях 1000 мг C й 235 мг E щодня: у молодих після силового слабшали сигнали росту в мʼязі, але маса за 10 тижнів не постраждала; при бігових тренуваннях мітохондрій у мʼязі додавалося менше; у чоловіків 60–81 року за 12 тижнів маса без жиру приросла на 1,4% проти 3,9% без вітамінів.',
+   tip:'2 капсули на день під час їжі. Якщо мета — сила, маса чи витривалість, такі дози щодня під питанням: спитай лікаря, чи є в них потреба.'},
+  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'1000 мг (2 капсули)', at:'wake', days:'all', effect:'chronic', on:'energy',
+   why:'Здоровій людині карнітин з добавок не потрібен: тіло виробляє його само. Дослідження спортивних результатів суперечливі, а доказів на спалювання жиру немає. Мислення покращувалось у двох невеликих дослідженнях літніх людей із втомою, обидва від тих самих авторів.',
+   tip:'2 капсули на день, краще натщесерце.'},
+  {id:'tudca',     g:'health',n:'TUDCA',              dose:'250 мг (1 капсула)', at:'breakfast', days:'all', effect:'chronic', on:'recovery',
+   why:'Жовчна кислота. Майже всі дослідження — на клітинах і тваринах, тож користь для людей неясна, а для здорових дорослих — невідома.',
+   tip:'1 капсула на день зі склянкою води (240–350 мл). Про печінку більше скаже аналіз крові, ніж добавка.'}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
 const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відновлення',energy:'енергію'};
