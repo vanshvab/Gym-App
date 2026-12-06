@@ -37,9 +37,10 @@ if(require.main!==module){module.exports={affected,verdict};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
-  const changed=git('diff','--name-only',files[1],files[2]).split('\n').filter(Boolean);
+  const [,from,to]=files;
+  const changed=git('diff','--name-only',from,to).split('\n').filter(Boolean);
   files=ALL.filter(t=>affected(t,changed,deps));
-  console.log(`${changed.length} file(s) changed between ${files[1]||''} → re-running ${files.length} of ${ALL.length} test files`);
+  console.log(`${changed.length} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)} → re-running ${files.length} of ${ALL.length} test files`);
   if(!files.length){console.log('0 test files, 0 passed, 0 failed — nothing they read changed');process.exit(0)}
 }else if(!files.length)files=ALL;
 files=files.map(f=>path.relative(ROOT,path.resolve(ROOT,f))).sort();

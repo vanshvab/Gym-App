@@ -244,6 +244,22 @@ t('the database never holds a sign-in code anyone could read',async()=>{
   is((await W.call('POST','auth/verify',{email:'ivan@example.no',code})).status,401,'once');
 });
 
+t('asking for a new code retires the previous one (only one code is ever live)',async()=>{
+  /* Two codes made in the same millisecond used to be picked between at random
+     ("ORDER BY created_at" tie), so the right new code was sometimes judged
+     against the old, exhausted one — the source of a flaky test. */
+  const M=mailbox(), W=await boot({net:M.net,env:MAILENV}), e='ivan@example.no';
+  await W.call('POST','auth/request',{email:e}); const first=M.last();
+  await W.call('POST','auth/request',{email:e}); const second=M.last();
+  /* Force the tie that used to make it random. */
+  W.DB.db.prepare('UPDATE login_codes SET created_at=(SELECT MAX(created_at) FROM login_codes) WHERE email=?').run(e);
+  if(first.code!==second.code)is((await W.call('POST','auth/verify',{email:e,code:first.code})).status,401,'the older code no longer works');
+  is((await W.call('POST','auth/verify',{email:e,code:second.code})).status,200,'the newest one does');
+  const page=await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',
+    headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+first.token}));
+  is(page.status,401,'and neither does the older letter\'s link');
+});
+
 t('after 15 wrong codes in a day even the right one is refused',async()=>{
   const M=mailbox(), W=await boot({net:M.net,env:MAILENV}), e='ivan@example.no';
   /* 3 codes × 5 wrong = 15, the daily cap; each code allows 5 on its own. */

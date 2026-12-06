@@ -236,7 +236,7 @@ async function consumeCode(env, email, code) {
   if (day && day.n >= CODE_FAILS_DAY) return { error: 'Забагато невдалих спроб. Спробуй завтра', status: 429 };
   const row = await env.DB.prepare(
     `SELECT * FROM login_codes WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2
-     ORDER BY created_at DESC LIMIT 1`
+     ORDER BY created_at DESC, rowid DESC LIMIT 1`
   ).bind(email, now()).first();
   if (!row) return { error: 'Код не знайдено або він застарів', status: 401 };
   if (row.attempts >= MAX_ATTEMPTS) return { error: 'Забагато спроб. Запроси новий код', status: 429 };
@@ -1044,6 +1044,12 @@ async function api(req, env, url, ctx) {
     ).bind(email, now() - 15 * 60 * 1000).first();
     if (recent && recent.n >= 5) return bad('Забагато запитів. Спробуй за 15 хвилин', 429);
 
+    /* Only the newest code works. Earlier unused ones expire now (their
+       wrong attempts still count toward the day), so there is never a choice
+       between two live codes — two made in the same millisecond used to be
+       picked between at random. */
+    await env.DB.prepare('UPDATE login_codes SET expires_at = ?2 WHERE email = ?1 AND used_at IS NULL AND expires_at > ?2')
+      .bind(email, now()).run();
     const code = sixDigits(), token = randomHex(24), id = uid();
     /* `code` stays empty: the column predates hashing and is NOT NULL in the
        databases already made. Only the salted hash is kept. */
