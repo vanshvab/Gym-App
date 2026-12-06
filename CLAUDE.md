@@ -45,6 +45,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   made, and a `delete` done there cannot travel. Where a record is created lazily, the read returns the defaults
   (`mwState`, `suppState`, `gymState`, `injuries`) and the writer attaches it (`mwEdit`, `suppEdit`, `gymEdit`,
   `injuriesEdit`). `test/reads-dont-write.test.js` draws every screen and popup and fails if the stored state moves.
+- A push REPLACES the account's copy; it does not merge. So the rules that protect a decision run on EVERY path, not
+  only on a merge: `syncKeepDecisions` keeps a newer stamped record when an older one arrives, and `syncGuardPush`
+  refuses to send a decision older than the newest this device has held. A record that two devices can decide
+  differently goes in `SYNC_DECISIONS`.
+- Every write to the diet phase calls `phaseNote()` (`domain/nutrition.js`), and the journal lives in `ST.phlog`. When
+  the rate card asks again, `phaseStory()` says who set it and when — the same question was guessed at four times.
 - `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
   the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
 

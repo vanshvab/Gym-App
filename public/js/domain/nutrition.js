@@ -216,7 +216,12 @@ function normalizeFood(){
     ph.preset=pre.id; ph.pct=pre.pct;                       // the rate is the preset's, not whatever was stored
     if(!isDay(ph.start))ph.start=null;
     ph.weeks=wk>0?Math.round(wk):null; ph.startW=sw>0?sw:null;
-  }else if(f.phase!==undefined)f.phase=null;      // a value, so that it travels
+  }else if(f.phase!==undefined){
+    /* Thrown away because it was unreadable. That loses the rate, the stamp
+       and everything else, so it is never silent. */
+    if(f.phase!==null)phaseNote('normalizeFood: unreadable, discarded',f.phase);
+    f.phase=null;
+  }
   if(isRec(f.plan)&&numOr(f.plan.tdee,0)>0){
     const pl=f.plan, fl=numOr(pl.floor,0);
     pl.tdee=numOr(pl.tdee,0); pl.n=Math.max(1,pos(pl.n)); pl.held=pos(pl.held);
@@ -283,11 +288,46 @@ const phaseWeek=ph=>{const d=phaseDays(ph);return d==null?null:Math.floor(Math.m
    changing the goal is something a person does — switchGoal() — not
    something a redraw discovers. The only write left here is the very first
    phase, which is not a rollover: there is nothing to archive. */
+/* ---------- the journal ----------
+
+   Ivan has chosen the same rate four times. Every investigation afterwards
+   was reasoning from the end state, because nothing recorded what had
+   touched the phase. So every write to the phase says so here: who did it,
+   when, which phase, and whether the card is left asking.
+
+   It lives in the state, so it survives a reload and travels to the other
+   device — which is the only way to see a sequence that happens across two
+   of them. Thirty events, oldest dropped. */
+const PHLOG_MAX=30;
+function phaseNote(who,ph,extra){
+  try{
+    if(!Array.isArray(ST.phlog))ST.phlog=[];
+    ST.phlog.push(Object.assign({
+      t:Date.now(), who:String(who||'?'),
+      id:ph?ph.id:null, kind:ph?ph.kind:null, preset:ph?ph.preset:null,
+      fresh:!!(ph&&ph.fresh), at:ph?ph.at||0:0,
+      goal:ST.profile?ST.profile.goal:null
+    },extra||{}));
+    if(ST.phlog.length>PHLOG_MAX)ST.phlog=ST.phlog.slice(-PHLOG_MAX);
+  }catch(e){}
+}
+/* The journal as plain lines, newest first — for the screen and for a test
+   that needs to say which step put the card back. */
+function phaseStory(){
+  return (Array.isArray(ST.phlog)?ST.phlog:[]).slice().reverse().map(function(e){
+    return new Date(e.t).toISOString().slice(0,16).replace('T',' ')+'  '+e.who+
+      '  '+(e.kind||'?')+'/'+(e.preset||'?')+(e.fresh?'  ASKS FOR A RATE':'')+
+      (e.note?'  '+e.note:'');
+  });
+}
+
 function curPhase(){
   const f=foodState();
-  if(!isRec(f.phase))
+  if(!isRec(f.phase)){
     f.phase=dietNewPhase(dietKind(ST.profile.goal),{id:uid(),start:null,
       startW:trendAt(trendSeries(30),today())});
+    phaseNote('curPhase: there was none',f.phase);
+  }
   else if(dietKind(ST.profile.goal)!==f.phase.kind&&f.phase.at)
     /* They disagree and the phase was decided deliberately: the goal is the
        stale copy. Put it right rather than act on the disagreement. */
@@ -308,6 +348,7 @@ function switchGoal(kind){
   f.phase.fresh=true;                 // no rate yet, and the card says so
   f.phase.at=Date.now();              // but the switch itself was decided now
   ST.profile.goal=kind;
+  phaseNote('switchGoal',f.phase,{note:'from '+cur.kind});
   retarget(); save();
   return f.phase;
 }
@@ -341,6 +382,7 @@ function startPhase(o){
      device — or this one after a reload — tell this decision from the copy
      it still holds, instead of handing the older one back. */
   f.phase.at=Date.now();
+  phaseNote('startPhase',f.phase);
   const targets=retarget(); save();
   return{phase:f.phase,targets};
 }
@@ -726,7 +768,13 @@ function acceptCheckIn(c){
     kcal:c.kcal,phase:c.phase.id,floor:cutFloor(c.phase,c.w)};
   logTargets({kcal:c.kcal,p:c.p,c:c.c,f:c.f,tdee:Math.round(c.cor.tdee),raw:c.measured.tdee,intake:c.measured.intake,
     rate:c.measured.rate,want:c.perWeek,step:c.cor.step,why:c.cor.why,kind:c.phase.kind,preset:c.phase.preset});
-  delete c.phase.fresh;
+  /* Accepting a check-in confirms the rate is in use. It is written as a
+     value: a `delete` here cannot travel to the other device, so the flag
+     came straight back off whichever copy still had it. The stamp is NOT
+     moved — accepting is not choosing, and a check-in must never outrank a
+     rate the person picked somewhere else. */
+  c.phase.fresh=false;
+  phaseNote('acceptCheckIn',c.phase);
   f.lastCheckIn=today();
   return save();
 }

@@ -37,6 +37,12 @@ function blank(){return{
      expenditure and sets these itself; until it can, no number is better than
      an invented one. */
   food:{goals:{kcal:0,p:0,c:0,f:0},log:[],custom:[],recent:[],fav:[],days:{},style:'auto'},
+  /* Why the phase card is asking. Ivan has chosen the same rate four times;
+     each time the reasoning afterwards was guesswork, because nothing wrote
+     down what touched the phase. This does: the last few events, with who
+     did it and when, kept in the state so it survives a reload and reaches
+     the other device. See phaseNote() in domain/nutrition.js. */
+  phlog:[],
   /* Water. Off until switched on, and no goal until one is set or a weight
      exists to work a suggestion from — see domain/water.js. */
   water:{on:false,goal:0,serve:250,log:{}},

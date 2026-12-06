@@ -125,6 +125,64 @@ function syncMerge(a,b,d){
   if(a===''&&typeof b==='string'&&b!=='')return b;
   return a;
 }
+/* ---------- a decision is a decision, however the state arrives ----------
+
+   A push REPLACES the account's copy; it does not merge. So a device that
+   is behind — a tab left open, an old phone, a restored backup — writes its
+   whole stale state over the newer one, and the next device to pull takes
+   that whole state back, because a pull with nothing changed locally takes
+   the account's copy entire.
+
+   That bypassed every rule written to protect a decision: the phase's
+   stamp, the per-field times for a setting, the tombstones. Ivan chose the
+   same rate four times because of it, and the journal names the moment —
+   "the account handed back a phase with no rate ... this device had
+   bulk/slow at 1796589157757, the account 0".
+
+   So the rules are applied on EVERY path, not only on a merge. A record
+   carrying `at` is a decision: if this device holds a newer one than the
+   state arriving, this device keeps it. Which records those are is listed
+   here, once. */
+const SYNC_DECISIONS=[['food','phase']];
+/* The newest decision this device has ever held, kept beside the session so
+   it survives a reload. A push replaces the account's copy outright, so
+   without this a device whose own state had gone backwards — a tab resumed
+   from before the choice, a restored backup — would write that backwards
+   state into the account and every other device would take it. */
+function syncRemember(st){
+  const c=CL(); if(!syncRec(c.dec))c.dec={};
+  for(const p of SYNC_DECISIONS){
+    const o=syncPath(st,p.slice(0,-1)); if(!o)continue;
+    const v=o[p[p.length-1]]; if(!syncRec(v))continue;
+    const key=p.join('.'), at=syncAt(v)||0, had=c.dec[key];
+    if(at>0&&(!had||at>(syncAt(had)||0)))c.dec[key]=Object.assign({},v);
+  }
+}
+/* Put the remembered decision back into what is about to be sent, when what
+   is about to be sent is older than it. */
+function syncGuardPush(snap){
+  const c=CL(); if(!syncRec(c.dec))return snap;
+  for(const p of SYNC_DECISIONS){
+    const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
+    const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
+    const k=p[p.length-1], v=o[k];
+    if((syncRec(v)?(syncAt(v)||0):0)<(syncAt(had)||0))o[k]=Object.assign({},had);
+  }
+  return snap;
+}
+function syncKeepDecisions(incoming,local){
+  if(!CL().rev)return incoming;          // nothing was ever decided on this device
+  for(const p of SYNC_DECISIONS){
+    const mine=syncPath(local,p.slice(0,-1)), theirs=syncPath(incoming,p.slice(0,-1));
+    if(!mine||!theirs)continue;
+    const k=p[p.length-1], a=mine[k], b=theirs[k];
+    if(!syncRec(a))continue;
+    const ta=syncAt(a)||0, tb=syncRec(b)?(syncAt(b)||0):0;
+    if(ta>tb)theirs[k]=a;
+  }
+  return incoming;
+}
+
 /* ---------- what was deleted stays deleted ----------
    Arrays are joined by id, so a record this device no longer has is simply
    taken from the one that still has it. The tombstones in ST.gone say which
@@ -190,6 +248,11 @@ function syncFill(base,inc){
 }
 function syncApply(state){
   const keep={cloud:ST.cloud,draft:ST.draft};
+  /* What this device held before the account's copy replaced it, so that a
+     phase arriving with its rate unanswered can be recorded against the one
+     it displaced. Four times Ivan has re-chosen the same rate and every
+     investigation had to reason backwards from the end state. */
+  const was=ST.food&&ST.food.phase?Object.assign({},ST.food.phase):null;
   ST=Object.assign(syncFill(blank(),state||{}),keep);
   /* One decision, written down twice, merged by two different rules: the
      phase whole by its stamp, profile.goal field by field with no stamp. A
@@ -204,6 +267,10 @@ function syncApply(state){
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
+  syncRemember(ST);
+  if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
+    phaseNote('sync: the account handed back a phase with no rate',ph,
+      {note:'this device had '+(was.kind||'?')+'/'+(was.preset||'?')+' at '+(was.at||0)+', the account '+(ph.at||0)});
   /* What arrived is not an answer given on this device, so the baseline
      moves to it without anything being stamped. Without this the next save
      compared the account's state against what was here before the pull and
@@ -256,7 +323,10 @@ function syncEmpty(s){
 /* ---------- the two directions ---------- */
 async function syncPush(){
   if(!signedIn())return;
-  const json=JSON.stringify(syncSnapshot()), h=syncHash(json);
+  /* Never send a decision older than the newest this device has held: the
+     account's copy is replaced outright by a push, so one stale device
+     would otherwise undo a choice for every other. */
+  const json=JSON.stringify(syncGuardPush(syncSnapshot())), h=syncHash(json);
   if(h===CL().hash)return;
   const pk=await syncPack(json);
   try{
@@ -288,7 +358,12 @@ async function syncPull(){
   if(pure){
     if(!CL().rev&&ST.settings&&ST.settings.lang)       // a fresh device keeps the language just chosen on it
       server.settings=Object.assign({},server.settings||{},{lang:ST.settings.lang});
-    syncApply(server);
+    /* Taking the account's copy whole is right for everything that merely
+       accumulated, and wrong for anything somebody decided: a push does not
+       merge, so a device that was behind can have written its stale copy
+       over a newer decision. Those are kept here, and what was deleted
+       stays deleted, exactly as on the merging path. */
+    syncApply(syncSweepGone(syncKeepDecisions(server,local),local,server));
   }else syncApply(syncCombine(server));
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
   CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
@@ -382,6 +457,7 @@ function syncByTime(out,local,server){
   const plain=save;
   save=function(){
     try{syncNoteChanges()}catch(e){}
+    try{syncRemember(ST)}catch(e){}
     const ok=plain.apply(this,arguments);syncSoon();return ok;
   };
 })();
