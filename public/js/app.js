@@ -30,6 +30,8 @@ function viewFor(cur,ob){
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='bpCmp')return viewBpCmp();
+    if(cur.screen==='bpCam')return viewBpCam(cur.params);
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return '<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Друзі')+'</h2>'+viewCrew();
@@ -128,6 +130,7 @@ function render(){
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
   try{afterRenderEx()}catch(e){}
   try{chatFit()}catch(e){}
+  try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   try{kitFit()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */

@@ -17,6 +17,9 @@ const SCREENS=[
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
   ['activities', "NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
+  ['body',       "NAV=[{screen:'body',params:{}}]"],
+  ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
+  ['photo camera',  "NAV=[{screen:'bpCam',params:{}}]"],
   /* The full-screen search, once per kind of search there is. It used to be
      reached through the Add food sheet; it is a screen of its own now, so it
      is listed here or it would stop being checked in English at all. */

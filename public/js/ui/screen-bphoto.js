@@ -1,0 +1,191 @@
+/* OVERHUMAN — screens: progress photos (compare two days, take the three)
+
+   Compare: one pose at a time, two days, either next to each other or one
+   over the other with a slider that wipes from "before" to "after". Which
+   pose, which days, which view and where the slider was are settings, so the
+   screen opens the way it was left on this phone and on the next one.
+
+   Camera: the three poses in a row with the phone's camera inside the app,
+   so a guide can sit over the picture — the last photo of the same pose,
+   faint, and for front and back the outline of a body. Standing where you
+   stood last time is most of what makes two photos comparable. Where the
+   browser has no camera (or it was refused) the gallery is the way in.
+
+   The pictures themselves never leave the device (data/photos.js); the list
+   of which days have which poses is ordinary state.
+   Layer rule: UI only. */
+
+const bpPoseName=p=>p==='side'?t('body.side'):p==='back'?t('body.back'):t('body.front');
+const bpHas=(r,p)=>!!(r&&r.poses&&r.poses.indexOf(p)>=0);
+
+/* ---------- compare ---------- */
+
+/* What the screen shows, read from the settings with defaults filled in.
+   A read only: nothing is written here (test/reads-dont-write.test.js). */
+function bpView(){
+  const s=ST.settings, dates=bpList().map(r=>r.date);
+  const pose=BP_POSES.indexOf(s.bpPose)>=0?s.bpPose:'front';
+  const mode=s.bpMode==='slide'?'slide':'side';
+  let b=dates.indexOf(s.bpAfter)>=0?s.bpAfter:(dates[0]||null);
+  let a=dates.indexOf(s.bpBefore)>=0&&s.bpBefore!==b?s.bpBefore:(dates.filter(d=>d!==b).pop()||null);
+  if(a&&b&&a>b){const x=a;a=b;b=x}                      // "before" is always the earlier day
+  const cut=typeof s.bpCut==='number'&&s.bpCut>=0&&s.bpCut<=100?s.bpCut:50;
+  return {pose,mode,a,b,cut};
+}
+function bpImg(d,pose){
+  const r=bpList().find(x=>x.date===d);
+  if(!bpHas(r,pose))return'<span class="bpnone">'+esc(t('body.noPose',{date:fmtD(d)}))+'</span>';
+  return'<img class="bpimg" data-photo="'+bpId(d,pose)+'" alt="'+esc(bpPoseName(pose)+' · '+fmtD(d))+'" onclick="bpOpen(\''+d+'\',\''+pose+'\')">';
+}
+function viewBpCmp(){
+  const l=bpList(), v=bpView();
+  if(l.length<2||!v.a||!v.b)return uiScreen({title:t('body.cmpTitle'),body:uiStack(
+    '<p class="sm muted">'+esc(t('body.needTwo'))+'</p>',
+    uiBtn(t('body.camTitle'),"go('bpCam')",'primary'))});
+  let stage;
+  if(v.mode==='slide'){
+    stage='<div class="bpstage bpslide" id="bpstage" style="--cut:'+v.cut+'%">'+bpImg(v.a,v.pose)+
+        '<span class="bptop">'+bpImg(v.b,v.pose)+'</span><span class="bpline"></span></div>'+
+      '<input type="range" class="bprange" min="0" max="100" step="1" value="'+v.cut+'" aria-label="'+esc(t('body.slideHint'))+'"'+
+        ' oninput="bpSlide(this.value)" onchange="bpSlideSave(this.value)">';
+  }else stage='<div class="bpstage bppairs">'+bpImg(v.a,v.pose)+bpImg(v.b,v.pose)+'</div>';
+  const body=uiStack(
+    uiChips(BP_POSES.map(p=>[p,bpPoseName(p)]),v.pose,'bpSetPose'),
+    stage,
+    '<div class="bpdates"><span>'+esc(t('body.before'))+' · '+esc(fmtD(v.a))+'</span><span>'+esc(t('body.after'))+' · '+esc(fmtD(v.b))+'</span></div>')+
+    uiStack(
+      uiChips([['side',t('body.sideBySide')],['slide',t('body.slider')]],v.mode,'bpSetMode'),
+      uiList([
+        uiRow({label:t('body.before'),value:fmtD(v.a),chev:true,onclick:"bpPickDay('a')"}),
+        uiRow({label:t('body.after'),value:fmtD(v.b),chev:true,onclick:"bpPickDay('b')"})]),
+      '<p class="tiny dim">'+esc(t('body.onDevice'))+'</p>');
+  return uiScreen({title:t('body.cmpTitle'),body:body});
+}
+function bpSetPose(p){ST.settings.bpPose=p;save();render()}
+function bpSetMode(m){ST.settings.bpMode=m==='slide'?'slide':'side';save();render()}
+/* Dragging moves the wipe without a redraw; letting go keeps where it was. */
+function bpSlide(v){const s=$('#bpstage');if(s)s.style.setProperty('--cut',clamp(+v||0,0,100)+'%')}
+function bpSlideSave(v){ST.settings.bpCut=clamp(Math.round(+v||0),0,100);save()}
+function bpPickDay(which){
+  const v=bpView(), other=which==='a'?v.b:v.a, cur=which==='a'?v.a:v.b;
+  sheet('<h3>'+esc(which==='a'?t('body.before'):t('body.after'))+'</h3><div class="menu">'+bpList().filter(r=>r.date!==other).map(r=>
+    '<button aria-pressed="'+(r.date===cur)+'" onclick="bpSetDay(\''+which+'\',\''+r.date+'\')"><span class="grow">'+esc(fmtD(r.date))+'</span>'+
+      '<span class="dim">'+r.poses.map(bpPoseName).map(esc).join(' · ')+'</span></button>').join('')+'</div>');
+}
+function bpSetDay(which,d){
+  const v=bpView();
+  /* Both ends are written, so the pair is the one on screen and not a
+     default the other device might fill in differently. */
+  if(which==='a'){ST.settings.bpBefore=d;ST.settings.bpAfter=v.b}else{ST.settings.bpAfter=d;ST.settings.bpBefore=v.a}
+  save();closeSheet();render();
+}
+
+/* ---------- camera ---------- */
+let BPCAM=null;                 // {stream, facing} while the camera is open
+let BPTICK=null;                // the self-timer, while it counts down
+const bpCamSet=()=>{const s=ST.settings;return{
+  ghost:s.bpGhost!==false, timer:[0,3,10].indexOf(s.bpTimer)>=0?s.bpTimer:0, facing:s.bpFacing==='user'?'user':'environment'}};
+/* The pose to take next: the one asked for, else the first one today lacks. */
+function bpNextPose(want){
+  if(BP_POSES.indexOf(want)>=0)return want;
+  const r=bpList().find(x=>x.date===today());
+  return BP_POSES.find(p=>!bpHas(r,p))||'front';
+}
+/* The guide: the newest earlier photo of this pose. */
+function bpGuideId(pose){
+  const r=bpList().find(x=>x.date<today()&&bpHas(x,pose));
+  return r?bpId(r.date,pose):null;
+}
+function viewBpCam(params){
+  const pose=bpNextPose(params&&params.pose), cs=bpCamSet(), gid=cs.ghost?bpGuideId(pose):null;
+  const okCam=!!(typeof navigator!=='undefined'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const done=(bpList().find(x=>x.date===today())||{poses:[]}).poses.length;
+  const shoot=t('body.shoot');
+  const fig=(pose!=='side'&&typeof bodyFig==='function')?bodyFig(bodyData(),pose==='back'?'b':'f',null):'';
+  const stage='<div class="bpcam'+(cs.facing==='user'?' mirror':'')+'" id="bpcam" data-pose="'+pose+'">'+
+    (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t('body.noCam'))+'</span>')+
+    (gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig">'+fig+'</span>')+
+    '<span class="bpguide"></span></div>';
+  const body=uiStack(
+    uiChips(BP_POSES.map(p=>[p,bpPoseName(p)+(bpHas(bpList().find(x=>x.date===today()),p)?' ✓':'')]),pose,'bpCamPose'),
+    stage,
+    '<p class="tiny dim" id="bpcammsg">'+esc(done?t('body.saved',{done:done}):t('body.camTip'))+'</p>')+
+    uiStack(
+      uiList([
+        switchRow(t('body.ghost'),cs.ghost,'bpCamGhost'),
+        uiRow({label:t('body.timer'),end:uiChips([['0',t('body.timerOff')],['3',t('body.seconds',{n:3})],['10',t('body.seconds',{n:10})]],String(cs.timer),'bpCamTimer')})]),
+      '<p class="tiny dim">'+esc(t('body.onDevice'))+'</p>');
+  const bar=(okCam?'<button type="button" class="k-btn" aria-label="'+esc(t('body.flip'))+'" onclick="bpCamFlip()">'+icon('repeat',20)+'</button>':'')+
+    /* With a camera the gallery is the second way in, an icon; without one it is the only way, and says so. */
+    '<label class="k-btn'+(okCam?'':' primary grow')+'"'+(okCam?' aria-label="'+esc(t('body.gallery'))+'"':'')+'>'+icon('upload',18)+(okCam?'':esc(t('body.gallery')))+
+      '<input type="file" accept="image/*" class="bpfile" onchange="bpCamFile(this,\''+pose+'\')"></label>'+
+    (okCam?'<button type="button" class="k-btn primary grow" id="bpshoot" onclick="bpShoot(\''+pose+'\')">'+icon('camera',18)+esc(shoot)+'</button>':'');
+  return uiScreen({title:t('body.camTitle'),body:body,bar:bar});
+}
+function bpCamPose(p){bpTickStop();NAV[NAV.length-1].params={pose:p};render()}
+function bpCamGhost(v){ST.settings.bpGhost=v==='1';save();render()}
+function bpCamTimer(v){ST.settings.bpTimer=+v===3||+v===10?+v:0;save();render()}
+function bpCamFlip(){ST.settings.bpFacing=bpCamSet().facing==='user'?'environment':'user';save();bpCamStop();render()}
+
+/* Called after every render (app.js): the camera runs only while its screen
+   is the one on top, and a redraw hands the same stream to the new <video>. */
+function bpCamSync(screen){
+  if(screen!=='bpCam'){bpTickStop();bpCamStop();return}
+  const v=document.getElementById('bpvid'); if(!v)return;
+  if(BPCAM&&BPCAM.stream){v.srcObject=BPCAM.stream;return}
+  const facing=bpCamSet().facing;
+  BPCAM={stream:null,facing:facing};
+  navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(st){
+    if(!BPCAM||BPCAM.facing!==facing){st.getTracks().forEach(x=>x.stop());return}
+    BPCAM.stream=st;
+    const vv=document.getElementById('bpvid'); if(vv)vv.srcObject=st;
+  }).catch(function(){
+    BPCAM=null;
+    const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camDenied');
+    const sh=document.getElementById('bpshoot'); if(sh)sh.disabled=true;
+  });
+}
+function bpCamStop(){
+  if(BPCAM&&BPCAM.stream)BPCAM.stream.getTracks().forEach(x=>x.stop());
+  BPCAM=null;
+}
+function bpTickStop(){if(BPTICK){clearInterval(BPTICK.id);BPTICK=null}}
+
+/* The shutter: straight away, or after the self-timer counts down on the
+   button itself. A second tap while it counts cancels it. */
+function bpShoot(pose){
+  const sh=document.getElementById('bpshoot');
+  if(BPTICK){bpTickStop();render();return}
+  const n=bpCamSet().timer;
+  if(!n)return bpGrab(pose);
+  let left=n;
+  if(sh)sh.textContent=String(left);
+  BPTICK={id:setInterval(function(){
+    left--;
+    const b=document.getElementById('bpshoot');
+    if(left>0){if(b)b.textContent=String(left);return}
+    bpTickStop();bpGrab(pose);
+  },1000)};
+}
+/* One frame off the video, as the picture the sensor gave (never mirrored). */
+function bpGrab(pose){
+  const v=document.getElementById('bpvid');
+  if(!v||!v.videoWidth){toast(t('body.saveFail'));return}
+  const c=document.createElement('canvas');
+  const k=Math.min(1,PHOTO_EDGE/Math.max(v.videoWidth,v.videoHeight));
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  c.toBlob(function(b){if(!b){toast(t('body.saveFail'));return}bpKeep(today(),pose,b)},'image/jpeg',PHOTO_Q);
+}
+async function bpCamFile(input,pose){
+  const f=input.files&&input.files[0]; if(!f)return;
+  try{bpKeep(today(),pose,await photoShrink(f))}catch(e){toast(t('body.saveFail'))}
+}
+/* Store the picture, mark the pose as taken that day, and move on to the
+   next pose — or back, once all three are in. */
+async function bpKeep(d,pose,blob){
+  try{await bpStore(d,pose,blob)}catch(e){toast(t('body.saveFail'));return}
+  const r=bpList().find(x=>x.date===d), left=BP_POSES.filter(p=>!bpHas(r,p));
+  if(!left.length){toast(t('body.allSaved'));back();return}
+  NAV[NAV.length-1].params={pose:left[0]};render();
+}

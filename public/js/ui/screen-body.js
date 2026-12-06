@@ -13,7 +13,7 @@
    Photos never leave the device: IndexedDB, as workout photos (photos.js).
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
-const BP_POSES=[['front','Спереду'],['side','Збоку'],['back','Ззаду']];
+const BP_POSES=['front','side','back'];
 const MS_MAIN=['waist','chest','hips','shoulder','bicepR','thighR'];
 const WD_NAMES=['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'];
 
@@ -127,63 +127,66 @@ function msSave(){
   render();
 }
 
-/* ---------- progress photos ---------- */
+/* ---------- progress photos ----------
+   This card shows the newest day against an earlier one; the full compare
+   (one pose, a slider) and the in-app camera with its pose guide are screens
+   of their own (ui/screen-bphoto.js). */
 const bpId=(d,p)=>'bp-'+d+'-'+p;
 function bpSlots(d){
   const r=bpList().find(x=>x.date===d)||{poses:[]};
   return'<div class="bpslots">'+BP_POSES.map(function(p){
-    const has=r.poses.indexOf(p[0])>=0;
-    return'<label class="bpslot'+(has?' has':'')+'">'+(has?'<img data-photo="'+bpId(d,p[0])+'" alt="">':icon('camera',22))+
-      '<span>'+esc(tr(p[1]))+'</span><input type="file" accept="image/*" capture="environment" onchange="bpTake(this,\''+d+'\',\''+p[0]+'\')"></label>';
+    const has=r.poses.indexOf(p)>=0;
+    return'<label class="bpslot'+(has?' has':'')+'">'+(has?'<img data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
+      '<span>'+esc(bpPoseName(p))+'</span><input type="file" accept="image/*" capture="environment" onchange="bpTake(this,\''+d+'\',\''+p+'\')"></label>';
   }).join('')+'</div>';
+}
+/* Keep one picture: into the device store, then the day's list of poses. */
+async function bpStore(d,pose,blob){
+  await photoPut(bpId(d,pose),blob);
+  const l=bpList(); let r=l.find(x=>x.date===d);
+  if(!r){r={date:d,poses:[]};l.push(r);l.sort((a,b)=>a.date<b.date?1:-1)}
+  if(r.poses.indexOf(pose)<0)r.poses.push(pose);
+  save();
 }
 async function bpTake(input,d,pose){
   const f=input.files&&input.files[0]; if(!f)return;
   const dEl=$('#ms_d'); if(dEl&&dEl.value)d=dEl.value;
   try{
-    const blob=await photoShrink(f); await photoPut(bpId(d,pose),blob);
-    const l=bpList(); let r=l.find(x=>x.date===d);
-    if(!r){r={date:d,poses:[]};l.push(r);l.sort((a,b)=>a.date<b.date?1:-1)}
-    if(r.poses.indexOf(pose)<0)r.poses.push(pose);
-    save();
+    const blob=await photoShrink(f); await bpStore(d,pose,blob);
     const slot=input.closest('.bpslot'); if(slot){slot.classList.add('has');const u=URL.createObjectURL(blob);
       slot.querySelector('svg')&&slot.querySelector('svg').remove();
       let img=slot.querySelector('img'); if(!img){img=document.createElement('img');slot.prepend(img)} img.src=u;}
     if(!$('#ms_d'))render();
-  }catch(e){toast('Не вдалось зберегти фото')}
+  }catch(e){toast(t('body.saveFail'))}
 }
-let BPCMP=null;
 function bodyPhotos(){
   const l=bpList();
   let h='<div class="sectitle">'+esc(tr('Фото'))+'</div><div class="card">';
   if(!l.length)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Три кадри — спереду, збоку, ззаду — при тому самому світлі й місці. Через місяць саме вони покажуть, що змінилось.'))+'</p>'+
-    '<button class="btn block primary" onclick="msSheet()">'+icon('camera',18)+esc(tr('Перші фото'))+'</button></div>';
-  const a=l[0], b=l.length>1?(l.find(x=>x.date===BPCMP)||l[l.length-1]):null;
-  h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b.date))+' → '+esc(fmtD(a.date)):esc(fmtD(a.date)))+'</span></div>'+
-    (l.length>1?'<button class="btn sm" onclick="bpPick()">'+esc(tr('Порівняти з'))+'</button>':'')+'</div>';
+    '<button class="btn block primary" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(tr('Перші фото'))+'</button></div>';
+  const v=bpView(), a=v.b||l[0].date, b=v.a&&v.a!==a?v.a:null;
+  const row=r=>bpList().find(x=>x.date===r);
+  h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b))+' → '+esc(fmtD(a)):esc(fmtD(a)))+'</span></div>'+
+    (l.length>1?'<button class="btn sm bpgo" onclick="go(\'bpCmp\')">'+esc(t('body.compare'))+'</button>':'')+'</div>';
   h+='<div class="bpcmp">'+BP_POSES.map(function(p){
-    const cell=r=>r&&r.poses.indexOf(p[0])>=0?'<img data-photo="'+bpId(r.date,p[0])+'" alt="" onclick="bpOpen(\''+r.date+'\',\''+p[0]+'\')">':'<span class="bpno">—</span>';
-    return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(tr(p[1]))+'</span></div>';
+    const cell=d=>bpHas(row(d),p)?'<img data-photo="'+bpId(d,p)+'" alt="" onclick="bpOpen(\''+d+'\',\''+p+'\')">':'<span class="bpno">—</span>';
+    return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(bpPoseName(p))+'</span></div>';
   }).join('')+'</div>';
-  h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('camera',18)+esc(tr('Нові фото'))+'</button>';
+  h+='<button class="btn block" style="margin-top:12px" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(tr('Нові фото'))+'</button>';
   return h+'</div>';
 }
-function bpPick(){
-  const l=bpList().slice(1);
-  sheet('<h3>'+esc(tr('Порівняти з'))+'</h3><div class="menu">'+l.map(r=>
-    '<button onclick="BPCMP=\''+r.date+'\';closeSheet();render()"><span class="grow">'+esc(fmtD(r.date))+'</span><span class="dim">'+r.poses.length+' '+esc(tr('фото'))+'</span></button>').join('')+'</div>');
-}
 function bpOpen(d,p){
-  sheet('<h3>'+esc(fmtD(d))+' · '+esc(tr((BP_POSES.find(x=>x[0]===p)||[])[1]||''))+'</h3>'+
-    '<img class="bpbig" data-photo="'+bpId(d,p)+'" alt="">'+
-    '<button class="btn block danger" style="margin-top:14px" onclick="bpDel(\''+d+'\',\''+p+'\')">'+esc(tr('Видалити фото'))+'</button>');
+  sheet('<div class="bpohead"><h3>'+esc(fmtD(d))+' · '+esc(bpPoseName(p))+'</h3>'+
+      '<button class="iconbtn" aria-label="'+esc(t('body.del'))+'" onclick="bpDelAsk(\''+d+'\',\''+p+'\')">'+icon('trash',20)+'</button></div>'+
+    '<img class="bpbig" data-photo="'+bpId(d,p)+'" alt="">');
   hydratePhotos();
 }
+function bpDelAsk(d,p){confirmSheet(t('body.delAsk'),t('body.delBody'),t('body.del'),function(){bpDel(d,p)})}
 function bpDel(d,p){
   photoDel(bpId(d,p));
   const l=bpList(), r=l.find(x=>x.date===d);
   if(r){r.poses=r.poses.filter(x=>x!==p);if(!r.poses.length)ST.profile.bp=l.filter(x=>x!==r)}
-  save();closeSheet();render();
+  save();render();
 }
 
 /* ---------- the reminder ----------

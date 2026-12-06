@@ -354,18 +354,47 @@ main{padding-block:8px 44px;
 .msform span{font-size:var(--fs-xs);color:var(--fg-3)}
 .msform input{border:0!important;background:none!important;padding:0!important;font-size:var(--fs-lg);font-weight:700;box-shadow:none!important;width:100%}
 .msform i{position:absolute;right:12px;bottom:12px;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3)}
-.bpslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bpslot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/4;border-radius:14px;background:var(--tile-2);border:1px dashed var(--line-strong);overflow:hidden;color:var(--fg-3);font-size:var(--fs-xs);cursor:pointer}
 .bpslot.has{border-style:solid}
 .bpslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bpslot.has span{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff}
 .bpslot input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.bpcmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.bpcmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .bppose>span{display:block;text-align:center;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .bppair{display:flex;gap:3px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--tile-2)}
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
+.bpohead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.bpohead h3{margin:0}
+.btn.sm.bpgo{min-height:var(--tap)}
+.bpohead .iconbtn{width:var(--tap);height:var(--tap)}
+/* compare and camera (ui/screen-bphoto.js). Layers are stacked in one grid
+   cell rather than positioned, so nothing here is absolute. */
+.bpstage{display:grid;border-radius:var(--r);overflow:hidden;background:var(--tile-2);aspect-ratio:3/4;max-height:56vh}
+.bpstage.bppairs{grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:3/2}
+.bpslide>*{grid-area:1/1;min-width:0;min-height:0}
+.bptop{display:grid;clip-path:inset(0 0 0 var(--cut,50%))}
+.bptop>*{grid-area:1/1}
+.bpline{pointer-events:none;background:linear-gradient(to right,transparent calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) - 1px),#fff calc(var(--cut,50%) + 1px),transparent calc(var(--cut,50%) + 1px))}
+.bpimg{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.bpnone{display:flex;align-items:center;justify-content:center;text-align:center;padding:var(--sp-4);color:var(--fg-3);font-size:var(--fs-sm);width:100%;height:100%}
+.bprange{width:100%;height:var(--tap);accent-color:var(--fg)}
+.bpdates{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-3)}
+.bpcam{display:grid;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:3/4;max-height:56vh}
+.bpcam>*{grid-area:1/1;min-width:0;min-height:0}
+.bpcam video{width:100%;height:100%;object-fit:cover}
+.bpcam.mirror video,.bpcam.mirror .bpghost{transform:scaleX(-1)}
+.bpghost{width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
+.bpfig{display:flex;align-items:center;justify-content:center;pointer-events:none;padding:6% 0}
+.bpfig svg{height:100%;width:auto;--bm-sil:rgba(255,255,255,.22);--bm-base:transparent;--bm-hi:transparent}
+/* Where the head and the feet go, and the middle: the same three lines each time. */
+.bpguide{pointer-events:none;background:
+  linear-gradient(to bottom,transparent calc(6% - 1px),rgba(255,255,255,.45) calc(6% - 1px),rgba(255,255,255,.45) 6%,transparent 6%),
+  linear-gradient(to bottom,transparent calc(94% - 1px),rgba(255,255,255,.45) calc(94% - 1px),rgba(255,255,255,.45) 94%,transparent 94%),
+  linear-gradient(to right,transparent calc(50% - .5px),rgba(255,255,255,.25) calc(50% - .5px),rgba(255,255,255,.25) calc(50% + .5px),transparent calc(50% + .5px))}
+.bpfile{display:none}
 .wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
 .wdpick button{min-height:36px;padding:0;border-radius:10px;border:0;background:var(--ctl);font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-transform:capitalize}
 .wdpick button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
@@ -2459,6 +2488,7 @@ body.k-hasbar main{padding-bottom:0}
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/lang.js"></script>
+<script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/day.js"></script>
@@ -2562,6 +2592,7 @@ body.k-hasbar main{padding-bottom:0}
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
+<script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-body.js"></script>

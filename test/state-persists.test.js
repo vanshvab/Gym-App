@@ -47,6 +47,11 @@ const CONTROLS=[
    do:"NAV=[{screen:'day',params:{}}];render();dayTimeS('wake','06:45');dayMealAdd();dayWdS(5);dayTrainAtS('17:00');dayWeekendS('1');dayTimeS('sleep','00:30')",
    read:"({w:ST.profile.day.wk.wake,n:ST.profile.day.wk.meals.length,d:ST.profile.day.train.days.join(','),a:ST.profile.day.train.at,we:ST.profile.day.we&&ST.profile.day.we.sleep,at:!!ST.profile.day.at})"},
 
+  {name:'the progress-photo views: pose, slider, guide, timer, camera',
+   do:"bpSetPose('side');bpSetMode('slide');bpSlideSave(30);bpCamGhost('0');bpCamTimer('10');bpCamFlip()",
+   read:"({p:ST.settings.bpPose,m:ST.settings.bpMode,c:ST.settings.bpCut,g:ST.settings.bpGhost,t:ST.settings.bpTimer,f:ST.settings.bpFacing})",
+   also:x=>{is(x.g,false,'the guide switched off must be stored as false');is(x.c,30,'the slider did not keep its place')}},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},
