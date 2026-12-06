@@ -105,6 +105,12 @@ const MUS={
   cuff:   {n:'Ротатори плеча', mv:0, mev:0,  mav:6,  mrv:10, opt:1, prov:1}
 };
 const mn=k=>MUS[k]?MUS[k].n:k;
+/* The muscle's name in the reader's language (data/strings/mus.js), for text
+   that is not drawn through tr(). Falls back to the Ukrainian name, which tr()
+   still translates, if the strings are not loaded. */
+const mnIn=(k,lang)=>{const key='mus.name.'+k;
+  if(typeof STR==='undefined'||!STR[key])return mn(k);
+  const e=STR[key];return(lang||LANGUAGE())==='uk'?e.uk:e.en};
 
 /* ---------- groups, for finding a movement ----------
    Twenty-one muscles is the right granularity for counting sets against a

@@ -63,6 +63,14 @@ test('every string file is loaded by index.html, after core/lang.js, and cached 
     else if(lang<0||at<lang)bad.push(f+' loads before core/lang.js, where strings() is defined');
     if(sw.indexOf("'./js/data/strings/"+f+"'")<0)bad.push(f+' is not in SHELL in sw.js');
   });
+  /* One block, in alphabetical order, in both lists: every chat adds its
+     file at its own place instead of all at the same line, so two new files
+     on the same day do not collide in a merge. */
+  const order=re=>Array.from((re.src).matchAll(re.re),m=>m[1]);
+  const inHtml=order({src:html,re:/js\/data\/strings\/([\w-]+)\.js/g}), inSw=order({src:sw,re:/js\/data\/strings\/([\w-]+)\.js/g});
+  [['index.html',inHtml],['sw.js',inSw]].forEach(([f,list])=>{
+    if(list.join()!==list.slice().sort().join())bad.push(f+' lists the string files out of alphabetical order: '+list.join(', '));
+  });
   none(bad,'string file(s) the app would not have');
 });
 
@@ -79,7 +87,7 @@ test('English holds no Cyrillic, and Ukrainian is a translation rather than a co
        it is only a number, a unit or a symbol, which reads the same in both. */
     texts(STR[k].uk).forEach(s=>{const x=s.replace(/\{\w+\}/g,'');
       /* An acronym (ZMA, TUDCA) is written the same in both languages. */
-      if(!CYR.test(x)&&/[A-Za-z]{3,}/.test(x)&&!/^[A-Z0-9\s.,+-]+$/.test(x))bad.push(k+' uk: '+s)});
+      if(!CYR.test(x)&&/[A-Za-z]{3,}/.test(x)&&!/^[A-Z0-9\s.,:·+-]+$/.test(x))bad.push(k+' uk: '+s)});
   });
   none(bad,'value(s) in the wrong language');
 });
@@ -110,6 +118,9 @@ const FAMILIES={
     vm.createContext(c);
     vm.runInContext(['core/dates.js','core/store.js','domain/supplements.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
       ';globalThis.IDS=SUPPS.map(x=>x.id)',c);
+    return c.IDS;},
+  'mus.name.':()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
+    vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=Object.keys(MUS)',c);
     return c.IDS;},
 };
 /* Every source file except the string tables and the engine itself. */

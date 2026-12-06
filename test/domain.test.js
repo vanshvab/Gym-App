@@ -7,9 +7,11 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
+const FILES=['core/dates.js','core/store.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
-  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js',
+  /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
+  'data/strings/coach.js','data/strings/mus.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */
@@ -17,7 +19,7 @@ function boot(extra){
   const mem={};
   const ctx=Object.assign({console,Math,Date,JSON,Object,Array,String,Number,
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
-    LOC:()=>'uk-UA'},extra||{});
+    Intl,navigator:{languages:['uk-UA']}},extra||{});
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   // expose every top-level binding so the tests can reach it
@@ -2808,7 +2810,8 @@ t('protein is judged per kilogram over finished days, and not on three of them',
   ok(!note(B,'Білка замало')&&!note(B,'Білка достатньо'),'three days: silence');
   eat(4,100);
   const low=note(B,'Білка замало');
-  ok(low&&/^100 г\/день · 1\.3 г\/кг · 4 дні/.test(low.s),low&&low.s);
+  /* Ukrainian writes the decimal with a comma (Intl, uk-UA): 1,3, not 1.3. */
+  ok(low&&/^100 г\/день · 1,3 г\/кг · 4 дні/.test(low.s),low&&low.s);
   ok(/128–176 г на день/.test(low.p)&&/близько 28 г/.test(low.p),low.p);
   eat(0,5);                                                   // breakfast so far today
   ok(/^100 г\/день/.test(note(B,'Білка замало').s),'today is still being eaten and is left out');

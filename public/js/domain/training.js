@@ -263,5 +263,5 @@ function weightPaceText(p){
   if(!p)return '';
   const kg=+Math.abs(p.perWeek).toFixed(2), pc=+Math.abs(p.pct).toFixed(2);
   const sign=kg===0?'':(p.perWeek>0?'+':'−');
-  return sign+String(kg)+' кг/тиждень · '+String(pc)+'% ваги';
+  return t('coach.pace',{sign,kg,pct:pc});
 }

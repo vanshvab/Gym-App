@@ -571,7 +571,11 @@ function coachNotes(list,o){
   COACHLIST=c;
   const shown=NOTESOPEN?c:c.slice(0,COACH_SHOW);
   let h='<div class="card anlist">'+shown.map(function(x,i){
-    const sub=x.s||(x.p?x.p.split(/(?<=[.!?])\s/)[0]:'');
+    /* The line under the title is the paragraph's first sentence — taken AFTER
+       the paragraph is in the reader's language. Cut first, the sentence was a
+       string the dictionary had never seen, and English came out half
+       Ukrainian ("ніби жиру none зовсім"). */
+    const sub=x.s||(x.p?tr(x.p).split(/(?<=[.!?])\s/)[0]:'');
     /* One circle a row: after the term in the title, or else in the line under it. */
     let t=esc(tr(x.t)), u=esc(tr(sub));
     if(abbrHas(t))t=abbrMark(t); else u=abbrMark(u);
