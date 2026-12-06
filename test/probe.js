@@ -43,7 +43,8 @@ function must(cond,msg){ if(!cond)throw new Assumption(msg) }
    o.seed      'none' | 'lifter' — a fresh install, or the shared fixture.
    o.state     extra code run after seeding, as a string.
    o.onboarded default true; false leaves the first run showing.
-   o.clock     optional ISO time the page's clock is frozen at. */
+   o.clock     optional ISO time the page's clock is frozen at.
+   o.clockRun  optional ISO time the page's clock starts at and runs from. */
 async function boot(o){
   o=o||{};
   must(o.lang==='uk'||o.lang==='en','boot({lang}) must say which language: a probe that does not set it reads whatever the last one left behind');
@@ -67,6 +68,11 @@ async function boot(o){
   /* o.clock freezes the wall clock (an ISO time): a screen that shows what is
      due "today" or "now" must not change its layout with the hour of the run. */
   if(o.clock)await page.clock.setFixedTime(new Date(o.clock));
+  /* o.clockRun starts the clock at an ISO time and lets it run: for a probe
+     that needs a known hour AND real time passing between taps (a frozen
+     Date.now makes every two taps look 0 ms apart, and the double-tap guard
+     then eats the second). */
+  if(o.clockRun)await page.clock.install({time:new Date(o.clockRun)});
   await page.goto('http://localhost:'+srv.address().port+'/index.html',{waitUntil:'load'});
   await page.waitForTimeout(700);
 

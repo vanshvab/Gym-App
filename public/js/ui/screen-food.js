@@ -360,9 +360,13 @@ let FOPEN={};
 function hourGap(a,b,win){
   const k=win?win.kind:'';
   return'<div class="tlr gap'+(k?' k-'+k:'')+'"><div class="tlt"><span class="num">'+esc(hourLabel(a))+'</span></div>'+
-    '<div class="tlrail"><i></i></div><div class="tlb"><button class="tlfold" type="button" onclick="FOPEN['+a+']=1;render()">'+
+    '<div class="tlrail"><i></i></div><div class="tlb"><button class="tlfold" type="button" onclick="foldOpen('+a+','+b+')">'+
     '<span class="num">'+esc(hourLabel(a))+' – '+esc(hourLabel(b+1>23?0:b+1))+'</span>'+icon('down',14)+'</button></div></div>';
 }
+/* A tap on a folded run opens every hour in it, so the whole stretch can be
+   scrolled through and an hour in the middle tapped. Opening only the first
+   hour left the rest folded again behind it: 00:00 – 21:00 took 21 taps. */
+function foldOpen(a,b){for(let i=a;i<=b;i++)FOPEN[i]=1;render()}
 /* The hour in the reader's own format. Asking the browser for the hour alone
    gives "7 AM" where the locale uses one and a bare "7" where it does not,
    which on a column of them reads as a list numbers rather than as times — so
@@ -398,7 +402,7 @@ function dayItems(d){
   for(let i=0;i<24;){
     if(!(f.by[i]||[]).length&&i!==nowH&&!FOPEN[i]){
       let j=i;
-      while(j+1<24&&!(f.by[j+1]||[]).length&&j+1!==nowH&&kind(j+1)===kind(i))j++;
+      while(j+1<24&&!(f.by[j+1]||[]).length&&j+1!==nowH&&!FOPEN[j+1]&&kind(j+1)===kind(i))j++;
       if(j-i>=2){h+=hourGap(i,j,win?win[i]:null);i=j+1;continue}
     }
     h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null,i===nowH);
