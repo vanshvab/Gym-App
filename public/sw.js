@@ -70,6 +70,7 @@ const SHELL = [
   './js/domain/ocr-columns.js',
   './js/domain/read-merge.js',
   './js/domain/set-spec.js',
+  './js/domain/import-structure.js',
   './js/domain/program-text.js',
   './js/domain/supplements.js',
   './js/data/i18n.js',

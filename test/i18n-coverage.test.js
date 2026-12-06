@@ -34,9 +34,11 @@ const ROOT=path.join(__dirname,'..','public','js');
      domain/food-label       words a label may be printed in — input only
      domain/set-spec         words a set count, reps and rest may be written
                              in — input only, nothing it holds is printed
+     domain/import-structure words a warm-up or a weekday may be written in
+                             — input only, nothing it holds is printed
    Inside a file, a block that is input only is cut out by name below. */
 const SKIP_FILES=['data/i18n.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js',
-  'domain/food-base.js','domain/nutrients.js','domain/food-label.js','domain/set-spec.js'];
+  'domain/food-base.js','domain/nutrients.js','domain/food-label.js','domain/set-spec.js','domain/import-structure.js'];
 const INPUT_ONLY=[
   /const IMPORT_WORDS=\{[\s\S]*?\n\};/,        // words a column may be called by
   /const AXES=\{[\s\S]*?\n\};/,                // each label carries its own `en`
