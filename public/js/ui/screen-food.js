@@ -20,13 +20,14 @@ function coachLines(list){
 }
 
 function viewFood(){
-  const d=FDAY||today(), tot=dayTotals(d), ck=checkIn();
+  const d=foodDay(), tot=dayTotals(d), ck=checkIn();
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
   let h='<div class="spread" style="align-items:flex-end"><div><h2 class="ptitle">'+esc(t('food.title'))+'</h2>'+
     '<div class="psub">'+esc(foodDayWord(d))+'</div></div>'+
     (d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+'</div>';
   h+=dayStrip(d);
+  h+=dayAheadNote(d);
 
   /* The dashboard first: the day as a ring, then the week, then the energy
      balance, swiped through. The phase card is reference — the rate band, the
@@ -423,7 +424,7 @@ function dayItems(d){
    exactly the screen that used to be empty. (The analytics further down still
    wait for a logged day; those genuinely have nothing to say without one.) */
 function foodDash(){
-  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d);
+  const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
       '<section class="dashcard">'+dashDay(t,g)+'</section>'+
@@ -549,14 +550,14 @@ function dashWeek(){
       const val=k==='kcal'?x.t.kcal:x.t[k];
       const shown=WGMODE==='consumed'?val:Math.max(0,goal-val);
       const pct=goal?Math.min(100,shown/goal*100):0;
-      const isToday=x.d===today();
+      const isToday=x.d===today(), ahead=x.d>today();
       /* This was var(--bg-3), which is not a token the app defines, so the
          empty part of every column was invisible and the block looked like
          a row of outlines. */
       /* The empty part of a column has to be visible against the card it sits
          on; --tile-2 is four points away from --tile and disappeared. */
       h+='<div style="height:38px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative;overflow:hidden;'+
-        (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+'">'+
+        (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+(ahead?';opacity:.4':'')+'"'+(ahead?' data-ahead="1"':'')+'>'+
         '<div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+(val?col:'var(--line)')+'"></div></div>';
     });
     const tot=k==='kcal'?dayTotals(today()).kcal:dayTotals(today())[k];
@@ -667,7 +668,7 @@ function quickAddSheet(){
 function saveQuickAdd(){
   const k=+$('#qa_k').value||0;
   if(!k){toast('Вкажи калорії');return}
-  const tip=logFood({date:FDAY||today(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
+  const tip=logFood({date:foodDay(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
     per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
     meal:$('#qa_m').value});
   /* Logged: out of the portion page and out of the search behind it, back
@@ -680,6 +681,14 @@ function saveQuickAdd(){
    SCREEN: food
    ============================================================ */
 let FDAY=null;
+/* The one open day of the whole screen: the food, the water and the
+   supplements on it are all that day's. Everything that reads or writes "the
+   day" on this screen asks here — a card that asked today() instead wrote
+   yesterday's water into today. */
+const foodDay=()=>FDAY||today();
+/* A day that has not come yet: food may be planned on it, but nothing can be
+   drunk or taken there, and it counts in no total until it arrives. */
+const foodDayAhead=d=>(d||foodDay())>today();
 /* "Сьогодні", "Вчора", or "Вівторок, 1 груд." — the open day in words. */
 function foodDayWord(d){
   const now=today(), date=fmtDate(d,{day:'numeric',month:'long'});
@@ -729,7 +738,7 @@ function pickDay(d){
   render();
   setTimeout(function(){stripCenter(true)},0);
 }
-function shiftDay(n){FDAY=addDays(FDAY||today(),n);if(FDAY>dayMax())FDAY=dayMax();if(FDAY===today())FDAY=null;render()}
+function shiftDay(n){FDAY=addDays(foodDay(),n);if(FDAY>dayMax())FDAY=dayMax();if(FDAY===today())FDAY=null;render()}
 /* The id rides in an inline handler, where escaping HTML is not enough: it is
    cut down to the characters an id is made of, on both sides of the compare. */
 const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
@@ -862,7 +871,7 @@ function quickFood(i){
   const x=FPICK[i]; if(!x)return;
   const g=lastPortion(x);
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
-    date:FDAY||today(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
+    date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
   render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
   if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
@@ -975,7 +984,7 @@ function pfBody(g){
     return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
       '<b class="num">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
   };
-  const tg=dayTargets(FDAY||today());   // not `t`: that is the text function
+  const tg=dayTargets(foodDay());   // not `t`: that is the text function
   /* v is null for a macro the source did not give: an empty ring and a dash. */
   const ring=function(v,goal,l,colr){
     const pct=goal>0&&v!=null?v/goal:0;
@@ -987,6 +996,11 @@ function pfBody(g){
     '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
     '<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
       ring(macroKnown(f.per.f)?fa:null,+tg.f,'Жири','var(--warn)')+ring(macroKnown(f.per.c)?c:null,+tg.c,'Вуглеводи','var(--cool)')+'</div>';
+}
+/* Under the strip on a day still to come: what can and cannot happen there.
+   Its own function because viewFood keeps the day's totals in a local `t`. */
+function dayAheadNote(d){
+  return foodDayAhead(d)?'<p class="tiny muted" id="day_ahead" style="margin:8px 2px 0">'+esc(t('food.dayAhead'))+'</p>':'';
 }
 /* The day's totals add only what is known. When some entries lack a macro,
    say so beside the totals, with how many — the sum is short by those. */
@@ -1006,7 +1020,7 @@ function pfMore(g){
   if(!Object.keys(n).length)
     return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">Завантажую повний склад з USDA…</p>'
       :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
-  const ctx={kcal:+dayTargets(FDAY||today()).kcal||0,kg:pfKg(),female:pfFemale()};
+  const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale()};
   const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6)',other:'var(--hi)'};
   let h='';
   NUT_GROUPS.forEach(function(gr){
@@ -1079,7 +1093,7 @@ function savePortion(){
   const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
-    date:FDAY||today(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
+    date:foodDay(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
   /* Back to the day the food went into: leave the portion and the search. */
   PFST=null;
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();

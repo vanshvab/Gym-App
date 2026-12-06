@@ -9,16 +9,19 @@ function suppCard(){
     return'<div class="sectitle">'+esc(tr('Добавки'))+'</div><button class="card spempty" onclick="suppPick()">'+
       '<span class="metic">'+icon('drop',20)+'</span><span class="grow"><b class="sm">'+esc(tr('Креатин, вітамін D, магній…'))+'</b>'+
       '<span class="tiny dim">'+esc(tr('Обери, що приймаєш — підкажу ідеальний час і нагадаю'))+'</span></span><i>›</i></button>';
-  const d=today(), list=suppToday(d), done=list.filter(x=>suppTaken(x.id,d)===true).length, now=new Date().getHours()*60+new Date().getMinutes();
+  /* The screen's open day (screen-food.js): yesterday's ticks go on
+     yesterday. A day ahead shows its plan, with nothing to tick yet. */
+  const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), isNow=d===today();
+  const list=suppToday(d), done=list.filter(x=>suppTaken(x.id,d)===true).length, now=new Date().getHours()*60+new Date().getMinutes();
   let h='<div class="sectitle">'+esc(tr('Добавки'))+' <span class="sxready">'+done+' / '+list.length+'</span></div><div class="card spcard">';
-  if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(tr('Сьогодні нічого — лише дні тренувань.'))+'</p>';
+  if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(isNow?tr('Сьогодні нічого — лише дні тренувань.'):t('food.suppNoneDay'))+'</p>';
   list.forEach(function(x){
-    const def=suppDef(x.id), t=suppTaken(x.id,d), late=t==null&&hm(x.time)!=null&&now>hm(x.time)+60;
-    h+='<div class="sprow'+(t===true?' on':'')+'">'+
+    const def=suppDef(x.id), tk=suppTaken(x.id,d), late=isNow&&tk==null&&hm(x.time)!=null&&now>hm(x.time)+60, off=ahead?' disabled':'';
+    h+='<div class="sprow'+(tk===true?' on':'')+'">'+
       '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
       '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(tr(def.n))+'</b><span>'+esc(x.dose||'')+'</span></button>'+
-      '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(t===false)+'" onclick="suppTick(\''+x.id+'\',false)">'+icon('close',14)+'</button>'+
-      '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(t===true)+'" onclick="suppTick(\''+x.id+'\',true)">'+icon('check',18)+'</button></div>';
+      '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',14)+'</button>'+
+      '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',18)+'</button></div>';
   });
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
@@ -28,8 +31,10 @@ function suppCard(){
 }
 /* Taken, not taken, or back to unanswered when the same is tapped again. */
 function suppTick(id,v){
-  const cur=suppTaken(id,today());
-  suppMark(id,today(),cur===v?null:v);save();render();suppSync();
+  const d=typeof foodDay==='function'?foodDay():today();
+  if(d>today())return;                       // nothing is taken on a day that has not come
+  const cur=suppTaken(id,d);
+  suppMark(id,d,cur===v?null:v);save();render();suppSync();
 }
 
 /* ---------- choosing ---------- */

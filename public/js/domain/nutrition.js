@@ -784,7 +784,8 @@ function habit(days,fn){
   const out=[];for(let i=days-1;i>=0;i--){const d=addDays(today(),-i);out.push({date:d,hit:fn(d)})}
   return out;
 }
-const loggedFood=d=>{const k=dayTotals(d).kcal;return k>0&&dayCounted(d,k)};
+/* A day still to come may hold planned food; it is not a logged day until it arrives. */
+const loggedFood=d=>{if(d>today())return false;const k=dayTotals(d).kcal;return k>0&&dayCounted(d,k)};
 const loggedWeight=d=>ST.profile.bw.some(b=>b.date===d);
 
 /* ============================================================

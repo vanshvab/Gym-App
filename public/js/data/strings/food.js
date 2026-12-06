@@ -47,6 +47,10 @@ strings('food',{
   /* macros a source leaves out (🍽 food tracker) */
   macroUnknown: ['The source gives no number for the macros marked —. They are left out of the day’s totals, not counted as 0.',
                  'Для макросів із позначкою — у джерелі немає числа. Вони не рахуються як 0 — їх просто немає в сумі дня.'],
+  dayAhead:     ['This day hasn’t come yet: plan food here. Water and supplements are ticked on the day, and planned food counts in no total until then.',
+                 'Цей день ще попереду: тут можна спланувати їжу. Воду й добавки відмітиш, коли він прийде, а заплановане до того не рахується в жодних підсумках.'],
+  suppNoneDay:  ['Nothing on this day — only on training days.',
+                 'Цього дня нічого — лише в дні тренувань.'],
   dayGaps:      {en:{one:'{n} food today lacks some macros, so those totals are lower than real.',
                      other:'{n} foods today lack some macros, so those totals are lower than real.'},
                  uk:{one:'{n} продукт сьогодні без частини макросів — ці суми нижчі за реальні.',

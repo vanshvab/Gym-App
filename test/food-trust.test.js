@@ -163,7 +163,9 @@ t('no screen function hides the text function t() behind a local t',()=>{
   fs.readdirSync(dir).filter(f=>f.endsWith('.js')).forEach(f=>{
     const src=fs.readFileSync(path.join(dir,f),'utf8');
     src.split(/\n(?=function |const \w+=\(?[\w,]*\)?=>|async function )/).forEach(chunk=>{
-      const own=/(?:const|let|var)\s+t\s*=|function\s+\w*\s*\(\s*(?:[\w$]+\s*,\s*)*t\s*[,)]|\(\s*t\s*\)\s*=>/.test(chunk);
+      /* `const t=…` and also `const d=…, t=…` (viewFood's form, which slipped
+         past the first version of this check). */
+      const own=/\b(?:const|let|var)\b[^;\n]*?(?:\s|,)t\s*=(?![=>])|function\s+\w*\s*\(\s*(?:[\w$]+\s*,\s*)*t\s*[,)]|\(\s*t\s*\)\s*=>/.test(chunk);
       /* A keyed call — t('area.key') — is the text function for certain;
          screen-exercise.js keeps a local t() of its own for phrases, which
          works until that screen moves to keys. */

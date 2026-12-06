@@ -63,7 +63,10 @@ function waterGlasses(ml,goal,serve){
    on: see domain/water.js for why it is off by default. */
 function waterCard(){
   if(!waterOn())return'';
-  const goal=waterGoal(), ml=waterOf(today()), serve=waterState().serve;
+  /* The screen's open day (screen-food.js), not today: water drunk
+     yesterday is entered on yesterday. Nothing is drunk on a day ahead. */
+  const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
+  const goal=waterGoal(), ml=waterOf(d), serve=waterState().serve;
   const left=Math.max(0,goal-ml);
   let h='<div class="sectitle">Вода</div><div class="card"><div class="wrow">'+
     '<div class="wleft">'+waterBottle(ml,goal)+'</div>'+
@@ -79,9 +82,9 @@ function waterCard(){
       waterGlasses(ml,goal,serve)+
     '</div></div>';
   h+='<div class="wbtns">'+
-    '<button class="btn primary" onclick="addWater('+serve+');render()">+ '+fnum(serve)+' мл</button>'+
-    '<button class="btn" onclick="addWater(500);render()">+ 500</button>'+
-    '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+');render()" '+(ml>0?'':'disabled')+'>'+icon('undo',18)+'</button>'+
+    '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+fnum(serve)+' мл</button>'+
+    '<button class="btn" onclick="addWater(500,'+dq+');render()"'+(ahead?' disabled':'')+'>+ 500</button>'+
+    '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
     '<button class="btn wic" aria-label="'+esc(tr('Налаштувати'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button>'+
     '</div>';
   /* The week, as a row of columns against the goal line. Seven numbers would
