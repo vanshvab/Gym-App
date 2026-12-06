@@ -77,7 +77,9 @@ test('English holds no Cyrillic, and Ukrainian is a translation rather than a co
     texts(STR[k].en).forEach(s=>{if(CYR.test(s))bad.push(k+' en: '+s)});
     /* A Ukrainian with no Cyrillic at all is the English pasted twice — unless
        it is only a number, a unit or a symbol, which reads the same in both. */
-    texts(STR[k].uk).forEach(s=>{if(!CYR.test(s)&&/[A-Za-z]{3,}/.test(s.replace(/\{\w+\}/g,'')))bad.push(k+' uk: '+s)});
+    texts(STR[k].uk).forEach(s=>{const x=s.replace(/\{\w+\}/g,'');
+      /* An acronym (ZMA, TUDCA) is written the same in both languages. */
+      if(!CYR.test(x)&&/[A-Za-z]{3,}/.test(x)&&!/^[A-Z0-9\s.,+-]+$/.test(x))bad.push(k+' uk: '+s)});
   });
   none(bad,'value(s) in the wrong language');
 });
@@ -101,6 +103,15 @@ test('a plural entry has every form its language needs, and each form carries {n
   none(bad,'incomplete plural(s)');
 });
 
+/* Key families named by a catalogue's ids: prefix → the ids, read from the
+   real catalogue. Every id has its key and every key has its id. */
+const FAMILIES={
+  'supp.name.':()=>{const c={console,Math,Date,JSON,Object,Array,String,Number,RegExp,localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
+    vm.createContext(c);
+    vm.runInContext(['core/dates.js','core/store.js','domain/supplements.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+      ';globalThis.IDS=SUPPS.map(x=>x.id)',c);
+    return c.IDS;},
+};
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];
@@ -128,8 +139,19 @@ test('every key is used somewhere in the code',()=>{
      so it does not count: write the key out. */
   const used=new Set();
   SRC.forEach(f=>{const re=/(['"])([a-z][\w-]*\.[\w.-]+)\1/g; let m; while((m=re.exec(f.src)))used.add(m[2])});
-  none(keys.filter(k=>!used.has(k)),'key(s) defined and never used');
+  /* A family keyed by a catalogue id — 'supp.name.'+x.id — is used as a whole
+     where the code builds its key from that prefix. Each such family must be
+     listed in FAMILIES below, where its keys are checked against the ids. */
+  const fam=new Set();
+  SRC.forEach(f=>{const re=/(['"])([a-z][\w-]*\.[\w-]+\.)\1\s*\+/g; let m; while((m=re.exec(f.src)))fam.add(m[2])});
+  none(keys.filter(k=>!used.has(k)&&!Array.from(fam).some(p=>k.indexOf(p)===0&&FAMILIES[p])),'key(s) defined and never used');
 });
+
+Object.keys(FAMILIES).forEach(prefix=>test('every catalogue id has its '+prefix+'<id> key, and no key outlives its id',()=>{
+  const ids=FAMILIES[prefix](), have=keys.filter(k=>k.indexOf(prefix)===0).map(k=>k.slice(prefix.length));
+  none(ids.filter(i=>have.indexOf(i)<0).map(i=>prefix+i+' is missing')
+    .concat(have.filter(i=>ids.indexOf(i)<0).map(i=>prefix+i+' has no catalogue entry')),'gap(s) between the catalogue and its keys');
+}));
 
 const COUNTS=[0,1,2,5,11,21,22,25];
 test('every plural key renders at 0, 1, 2, 5, 11, 21, 22, 25 in both languages, number and all',()=>{

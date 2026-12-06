@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v184';
+const CACHE = 'overhuman-v185';
 const SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   './js/data/strings/food.js',
   './js/data/strings/learn.js',
   './js/data/strings/day.js',
+  './js/data/strings/supp.js',
   './js/core/private.js',
   './js/domain/muscles.js',
   './js/domain/body-map.js',
