@@ -432,7 +432,7 @@ async function planTables(env) {
   ]);
   PREADY = true;
 }
-const PLAN_KINDS = ['train', 'water'];
+const PLAN_KINDS = ['train', 'water', 'meal'];
 export async function savePlan(env, userId, b) {
   if (!PLAN_KINDS.includes(b.kind)) return false;
   await planTables(env);
@@ -442,13 +442,20 @@ export async function savePlan(env, userId, b) {
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
       date: x.date, time: x.time, done: !!x.done,
       p: { day: String((x.p && x.p.day) || '').slice(0, 40), week: Math.max(0, Math.min(20, Math.round(+(x.p && x.p.week) || 0))),
-        deload: !!(x.p && x.p.deload), first: !!(x.p && x.p.first) } }));
+        deload: !!(x.p && x.p.deload), first: !!(x.p && x.p.first),
+        n: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.n) || 0))), of: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.of) || 0))) } }));
   await env.DB.prepare(`INSERT INTO plans (user_id,kind,on_,tz,items,sent) VALUES (?1,?2,?3,?4,?5,'{}')
     ON CONFLICT(user_id,kind) DO UPDATE SET on_=?3, tz=?4, items=?5`).bind(userId, b.kind, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
   return true;
 }
 /* Pure, for the tests: the push for one planned item. */
 function planMsg(kind, x) {
+  if (kind === 'meal') {
+    const p = x.p || {};
+    return { kind: 'meal', title: L('Час поїсти', 'Time to eat'),
+      body: p.n && p.of ? L('Прийом ' + p.n + ' з ' + p.of, 'Meal ' + p.n + ' of ' + p.of) : L('Прийом їжі за твоїм розпорядком', 'A meal on your routine'),
+      tag: 'meal-' + x.date + '-' + p.n, url: '/?open=food' };
+  }
   if (kind === 'water') return { kind: 'water', title: L('Вода', 'Water'),
     body: L('Час для склянки води', 'Time for a glass of water'), tag: 'water-' + x.date, url: '/?open=water' };
   const p = x.p || {};

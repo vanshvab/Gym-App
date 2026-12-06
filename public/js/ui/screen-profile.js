@@ -124,6 +124,8 @@ function setSheet(){
     avaHtml('idav',(nm||'?').trim().charAt(0).toUpperCase())+
     '<span class="grow" style="min-width:0"><b>'+esc(nm||tr('Без імені'))+'</b><small>'+esc(acc&&acc.email?acc.email:tr('Не увійдено'))+'</small></span>'+
     icon('fwd',16)+'</button>';
+  /* The routine every time in the app is read from (ui/screen-day.js). */
+  h+=dayLinkRow();
   h+=sec('Тренування')+'<div class="card setcard">'+
     '<div class="setrow2"><span>'+esc(tr('Як питати про зусилля'))+'</span><div class="seg">'+
       Object.keys(EFFORT_SCALES).map(k=>'<button aria-pressed="'+(eff===k)+'" onclick="setEffort(\''+k+'\')">'+esc(tr(EFFORT_SHORT[k]||EFFORT_SCALES[k].n))+'</button>').join('')+'</div>'+
@@ -190,8 +192,8 @@ function notifSheet(){
   const th=trainRemindOn();
   h+=sec('Тренування')+'<div class="card setcard">'+
     switchRow('Кінець відпочинку',notifOn('rest'),'notifSetRest',{icon:'timer',sub:'Коли телефон заблоковано'})+
-    switchRow('День тренування',th,'notifSetTrain',{icon:'train',sub:'Що за день плану і який тиждень. Розвантаження — окремо.'})+
-    (th?hourStep('О котрій','notifTrainStep',trainHour()):'')+'</div>';
+    switchRow('День тренування',th,'notifSetTrain',{icon:'train',sub:t('day.morning')})+
+'</div>';
   h+=sec('Друзі')+'<div class="card setcard">'+
     switchRow('Повідомлення',notifOn('msg'),'notifSetMsg',{icon:'comment'})+
     switchRow('Запити в друзі',notifOn('friends'),'notifSetFriends',{icon:'crew'})+
@@ -201,7 +203,8 @@ function notifSheet(){
     (hasSupp?switchRow('Добавки',!!sp.remind,'notifSetSupp',{icon:'pill',sub:'У час прийому'})
       :'<button class="swrow" onclick="closeSheet();openTarget(\'supps\')">'+icon('pill',18)+'<span class="grow"><span class="swl">'+esc(tr('Добавки'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу додай добавки'))+'</span></span>'+icon('fwd',16)+'</button>')+
     switchRow('Заміри',msSet().on,'notifSetMeasure',{icon:'ruler',sub:'У день замірів'})+
-    (waterOn()?switchRow('Вода',waterRemindOn(),'notifSetWater',{icon:'drop',sub:'О 10, 13, 16 і 19 — доки не виконано ціль'})
+    switchRow(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals',{icon:'food',sub:t('day.mealsRemindSub')})+
+    (waterOn()?switchRow('Вода',waterRemindOn(),'notifSetWater',{icon:'drop',sub:t('day.waterSub')})
       :'<button class="swrow" onclick="setSheet()">'+icon('drop',18)+'<span class="grow"><span class="swl">'+esc(tr('Вода'))+'</span><span class="tiny dim swsub">'+esc(tr('Спершу увімкни трекер води'))+'</span></span>'+icon('fwd',16)+'</button>')+'</div>';
   const q=notifPrefs().quiet;
   h+='<div class="card setcard" style="margin-top:22px">'+
@@ -215,7 +218,7 @@ function hourStep(label,fn,v){
     '<button aria-label="+" onclick="'+fn+'(1)">'+icon('plus',18)+'</button></span></div>';
 }
 function notifSetTrain(v){ST.settings.trainRemind=v==='1';save();planSync();notifSheet()}
-function notifTrainStep(d){ST.settings.trainHour=clamp(trainHour()+d,5,22);save();planSync();notifSheet()}
+function notifSetMeals(v){ST.settings.mealRemind=v==='1';save();planSync();notifSheet()}
 function notifSetInvSoon(v){notifFlip('invsoon',v)}
 function notifSetWater(v){waterState().remind=v==='1';save();planSync();notifSheet()}
 function quietStep(label,k,v){

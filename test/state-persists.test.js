@@ -40,6 +40,13 @@ const CONTROLS=[
    do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
 
+  {name:'My day, set the way its screen sets it',
+   /* Each control of Settings → My day, through the screen's own handlers:
+      wake 06:45, a fifth meal added, training on Saturday too at 17:00, and
+      the weekend given its own hours. */
+   do:"NAV=[{screen:'day',params:{}}];render();dayTimeS('wake','06:45');dayMealAdd();dayWdS(5);dayTrainAtS('17:00');dayWeekendS('1');dayTimeS('sleep','00:30')",
+   read:"({w:ST.profile.day.wk.wake,n:ST.profile.day.wk.meals.length,d:ST.profile.day.train.days.join(','),a:ST.profile.day.train.at,we:ST.profile.day.we&&ST.profile.day.we.sleep,at:!!ST.profile.day.at})"},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},

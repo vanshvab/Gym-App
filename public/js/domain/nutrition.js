@@ -257,7 +257,7 @@ function leanMass(){
   const then=trendAt(s,b.date)||now;
   return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then};
 }
-const mealsPerDay=()=>clamp(Math.round(ST.settings.meals)||4,2,8);
+const mealsPerDay=()=>typeof dayFor==='function'?clamp(dayFor(today()).meals.length,1,8):clamp(Math.round(ST.settings.meals)||4,2,8);
 
 /* ---------- the diet phase ----------
    profile.goal stays the one place that says bulk, cut or maintain — the
@@ -852,7 +852,10 @@ function weekTrainPlanRaw(ws){
      come is a training day when it is one of them. A session missed earlier
      in the week is not made up by piling the rest onto the weekend: the week
      simply has fewer training days, and the shift is spread over those. */
-  const usual=[0,1,2,3,4,5,6].sort(function(a,b){return (cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}).slice(0,n);
+  /* The weekdays named in My day, once the person has named them; until then
+     the n most trained. */
+  const named=typeof dayState==='function'&&ST.profile&&ST.profile.day?dayTrainDays():null;
+  const usual=named||[0,1,2,3,4,5,6].sort(function(a,b){return (cnt[b]-cnt[a])||(WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}).slice(0,n);
   days.forEach(function(d){if(on[d]===null)on[d]=usual.indexOf(wdOf(d))>=0});
   return on;
 }

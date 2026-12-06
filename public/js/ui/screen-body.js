@@ -18,9 +18,12 @@ const MS_MAIN=['waist','chest','hips','shoulder','bicepR','thighR'];
 const WD_NAMES=['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'];
 
 /* ---------- when the check-in is due ---------- */
+/* The coming measurement weekday, for its wake time (no history needed). */
+function msDueRaw(day){let d=today();const k=typeof day==='number'?day:6;for(let i=0;i<7&&((new Date(d+'T00:00:00').getDay()+6)%7)!==k;i++)d=addDays(d,1);return d}
 function msSet(){
   const s=ST.settings;
-  return {day:typeof s.msDay==='number'?s.msDay:6, hour:typeof s.msHour==='number'?s.msHour:9,
+  /* The hour is My day's: an hour after getting up on the measurement day. */
+  return {day:typeof s.msDay==='number'?s.msDay:6, hour:typeof dayMorningHour==='function'?dayMorningHour(msDueRaw(s.msDay)):9,
     every:s.msEvery===2?2:1, on:s.msRemind!==false};
 }
 const msLast=()=>{const a=(ST.profile.ms||[]);return a.length?a[0].date:null};
@@ -201,21 +204,19 @@ function bodyRemind(){
   h+='<div class="setrow2"><span>'+esc(tr('День'))+'</span><div class="wdpick">'+WD_NAMES.map((n,i)=>
       '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
-    '<div class="setrow2 setinline"><span>'+esc(tr('Година'))+'</span><b class="num">'+String(s.hour).padStart(2,'0')+':00</b>'+
-      '<span class="istep"><button aria-label="−" onclick="msSetHour(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="msSetHour(1)">'+icon('plus',18)+'</button></span></div>';
-  const t=msTimes(s.hour);
+    uiRow({label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
+  const tms=msTimes(s.hour);
   h+='<div class="msnext">'+
     (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
         '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Записати'))+'</button></div>'
       :'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><span>'+esc(tr('Наступні заміри'))+'</span><b>'+esc(msDayLong(due))+'</b></div></div>')+
-    '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(t.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
+    '<p>'+esc(tr(now&&due===today()?'Сьогодні нагадаю о':'Того дня нагадаю о'))+' '+esc(tms.join(', '))+'. '+esc(tr('Якщо не запишеш — ще по разу в наступні два дні. Щойно заміри записано — нагадування зупиняються.'))+
       (signedIn()&&typeof pushLive==='function'&&!pushLive()?' '+esc(tr('Щоб нагадування приходили на телефон, увімкни сповіщення в налаштуваннях.')):'')+'</p>'+
     '</div>';
   return h+'</div>';
 }
 function msSetDay(i){ST.settings.msDay=i;save();remindSync();render()}
 function msSetEvery(v){ST.settings.msEvery=v==='2'?2:1;save();remindSync();render()}
-function msSetHour(d){const h=msSet().hour;ST.settings.msHour=clamp(h+d,6,21);save();remindSync();render()}
 function msSetOn(v){ST.settings.msRemind=v==='1';save();remindSync();render()}
 
 /* The server sends the push, so it is told the plan: the due date, the hour,

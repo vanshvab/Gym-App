@@ -49,6 +49,7 @@ const SCREENS=[
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", input:'#pf_q'},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
+  {id:'day',       go:"NAV=[{screen:'day'}]"},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},

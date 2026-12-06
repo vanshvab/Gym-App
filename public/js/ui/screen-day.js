@@ -1,0 +1,103 @@
+/* OVERHUMAN — Settings → My day: the one place the routine is set.
+
+   Built from the kit (rule 12). Weekdays first; the weekend gets its own hours
+   only once "Different hours at the weekend" is on. Each change is saved at
+   once through dayEdit()/save() and then told to everything that hangs off
+   the routine: supplement times are moved (suppReanchor), and the server gets
+   the new supplement, training, water, meal and measurement schedules.
+
+   Layer rule: UI only; the routine itself is domain/day.js. */
+
+let DAYPART='wk';                    // which part is on screen: 'wk' | 'we'
+const DAY_WD=[0,1,2,3,4,5,6];
+const dayWdShort=i=>new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
+
+function viewDay(){
+  const s=dayState(), part=DAYPART==='we'&&s.we?s.we:s.wk, pk=DAYPART==='we'&&s.we?'we':'wk';
+  const time=(id,label,v,fn)=>'<div class="k-row">'+dtField(id,{kind:'time',value:dayHHMM(v),label:label,onpick:fn})+'</div>';
+  const seg=s.we?'<div class="seg" role="group" aria-label="'+esc(t('day.weekend'))+'">'+
+    [['wk',t('day.weekdays')],['we',t('day.weekend')]].map(o=>'<button type="button" aria-pressed="'+(pk===o[0])+'" onclick="dayPartS(\''+o[0]+'\')">'+esc(o[1])+'</button>').join('')+'</div>':'';
+  const hours=uiList([
+    switchRow(t('day.weekendDiff'),!!s.we,'dayWeekendS'),
+  ]);
+  const day=uiList([
+    time('day_wake',t('day.wake'),part.wake,v=>dayTimeS('wake',v)),
+    time('day_sleep',t('day.sleep'),part.sleep,v=>dayTimeS('sleep',v)),
+  ]);
+  const meals=uiList(part.meals.map((m,i)=>'<div class="k-row dayml">'+
+      dtField('day_m'+i,{kind:'time',value:dayHHMM(m),label:t('day.meal',{n:i+1}),onpick:v=>dayMealS(i,v)})+
+      (part.meals.length>1?'<button type="button" class="k-icon" aria-label="'+esc(t('day.removeMeal',{n:i+1}))+'" onclick="dayMealDrop('+i+')">'+icon('trash',18)+'</button>':'')+
+    '</div>').concat(part.meals.length<DAY_MEALS_MAX?[uiRow({label:t('day.addMeal'),raw:true,pic:icon('plus',18),onclick:'dayMealAdd()'})]:[]),t('day.meals'));
+  const train=uiList([
+    '<div class="k-row daywd"><span class="k-main"><span class="k-label">'+esc(t('day.trainDays'))+'</span></span><div class="k-chips">'+
+      DAY_WD.map(i=>{const on=s.train.days.indexOf(i)>=0;return'<button type="button" class="k-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="dayWdS('+i+')">'+esc(dayWdShort(i))+'</button>'}).join('')+'</div></div>',
+    time('day_tr',t('day.trainAt'),s.train.at,v=>dayTrainAtS(v)),
+  ],t('day.training'));
+  return uiScreen({title:t('day.title'),body:uiStack('<p class="muted sm">'+esc(t('day.lead'))+'</p>',hours,seg,day,meals,train)});
+}
+
+/* A summary of the routine for the rows that lead here. */
+function daySummary(){
+  const s=dayState(), w=s.wk;
+  return t('day.summary',{wake:dayHHMM(w.wake),sleep:dayHHMM(w.sleep),meals:t('day.mealsN',{n:w.meals.length})});
+}
+function dayTrainSummary(){
+  const s=dayState();
+  if(!s.train.days.length)return t('day.noTrainDays');
+  return t('day.trainSummary',{days:s.train.days.map(dayWdShort).join(' '),at:dayHHMM(s.train.at)});
+}
+/* The row other screens (supplements, meals) show instead of their own hours. */
+function dayLinkRow(bad){
+  return'<button type="button" class="card idsum daylink'+(bad?' bad':'')+'" onclick="dayOpen()">'+icon(bad?'warn':'clock',18)+
+    '<span class="grow" style="min-width:0"><b>'+esc(t('day.title'))+'</b><small>'+esc(daySummary())+' · '+esc(dayTrainSummary())+'</small></span>'+icon('fwd',16)+'</button>';
+}
+function dayOpen(){if(typeof closeSheet==='function')closeSheet();go('day')}
+
+/* ---------- changes ---------- */
+function dayChanged(){
+  save();
+  /* Everything that takes a time from the routine hears about it now. */
+  try{if(typeof suppReanchor==='function'&&suppMine().length){suppReanchor();save();if(typeof suppSync==='function')suppSync()}}catch(e){}
+  try{if(typeof planSync==='function')planSync()}catch(e){}
+  try{if(typeof remindSync==='function')remindSync()}catch(e){}
+  render();
+}
+const dayHm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):null};
+function dayCur(r){return DAYPART==='we'&&r.we?r.we:r.wk}
+function dayPartS(k){DAYPART=k==='we'?'we':'wk';render()}
+function dayWeekendS(v){
+  const r=dayEdit();
+  r.we=v==='1'?dayClone(r.wk):null;
+  DAYPART=v==='1'?'we':'wk';
+  dayChanged();
+}
+function dayTimeS(k,v){const m=dayHm(v);if(m==null)return;dayCur(dayEdit())[k]=m;dayChanged()}
+function dayMealS(i,v){
+  const m=dayHm(v);if(m==null)return;
+  const r=dayEdit(), p=dayCur(r);
+  p.meals[i]=m;
+  const s=dayPart(p);p.meals=s.meals;          // kept in the order of the day
+  dayChanged();
+}
+function dayMealAdd(){
+  const r=dayEdit(), p=dayCur(r);
+  if(p.meals.length>=DAY_MEALS_MAX)return;
+  /* The new one goes into the longest gap of the waking day. */
+  const pts=[p.wake].concat(p.meals,[p.sleep]), rel=m=>((m-p.wake)%1440+1440)%1440;
+  let best=0,at=dayMin(p.wake+60);
+  for(let i=0;i+1<pts.length;i++){const g=rel(pts[i+1])-rel(pts[i]);if(g>best){best=g;at=dayMin(pts[i]+Math.round(g/2/15)*15)}}
+  p.meals.push(at);p.meals=dayPart(p).meals;
+  dayChanged();
+}
+function dayMealDrop(i){
+  const r=dayEdit(), p=dayCur(r);
+  if(p.meals.length<=1)return;
+  p.meals.splice(i,1);
+  dayChanged();
+}
+function dayWdS(i){
+  const r=dayEdit(), k=r.train.days.indexOf(i);
+  if(k>=0)r.train.days.splice(k,1);else{r.train.days.push(i);r.train.days.sort((a,b)=>a-b)}
+  dayChanged();
+}
+function dayTrainAtS(v){const m=dayHm(v);if(m==null)return;dayEdit().train.at=m;dayChanged()}

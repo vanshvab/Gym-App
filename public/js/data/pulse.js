@@ -124,6 +124,7 @@ function openTarget(v){
     setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);
     return}
   if(v==='train'){TAB='train';CHAT=null;NAV=[];render();return}
+  if(v==='food'){TAB='food';CHAT=null;NAV=[];render();return}
   /* The Sunday push: the week in review, over the progress tab. */
   if(v==='weekly'){TAB='prog';CHAT=null;NAV=[{screen:'weekly',params:{}}];render();return}
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
@@ -134,7 +135,7 @@ function openTarget(v){
   const k={friends:'friends',invites:'invites',chats:'chats',feed:'feed'}[v]||'chats';
   TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;setCrew(k);
 }
-function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water|start|water-add)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
+function openFlush(){if(OPENWANT&&(signedIn()||/^(body|measure|supps|log|train|water|food|start|water-add)$/.test(OPENWANT))){const v=OPENWANT;OPENWANT=null;openTarget(v)}}
 
 /* ---------- Web Push: the permission and the subscription ---------- */
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -214,10 +215,9 @@ function pushRedraw(){if($('#notifsh')&&typeof notifSheet==='function'){notifShe
    already trained, or water already at goal, is sent as done. Re-sent only
    when the plan actually changed: checked with the pulse, so a finished
    session or a logged glass reaches the server within seconds. */
-function trainHour(){const h=ST.settings.trainHour;return typeof h==='number'?h:9}
 const trainRemindOn=()=>ST.settings.trainRemind!==false;
 const waterRemindOn=()=>waterOn()&&waterState().remind!==false;
-const WATER_SLOTS=['10:00','13:00','16:00','19:00'];
+const mealRemindOn=()=>ST.settings.mealRemind===true;
 function trainPlanItems(){
   const t=today(), days=[];
   for(let i=0;i<7;i++){const d=addDays(t,i);const wp=weekTrainPlan(weekStart(d));if(wp[d]&&!trainedOn(d))days.push(d)}
@@ -226,8 +226,9 @@ function trainPlanItems(){
     for(let w=mesoWeek(m);w<=totalWeeks(m)&&q.length<days.length;w++)
       m.days.forEach((dd,i)=>{if(!dayDone(m,w,i))q.push({w,i})});
   }
-  const hh=String(trainHour()).padStart(2,'0')+':00';
+  /* An hour after getting up that day, from My day (domain/day.js). */
   return days.map((d,k)=>{
+    const hh=String(dayMorningHour(d)).padStart(2,'0')+':00';
     const n=q[k], dl=!!(n&&isDeload(m,n.w));
     const firstDl=dl&&!m.days.some((x,i)=>dayDone(m,n.w,i))&&!q.slice(0,k).some(o=>isDeload(m,o.w));
     return{date:d,time:hh,p:n?{day:m.days[n.i].name,week:m.plain?0:n.w,deload:dl,first:firstDl}:{}};
@@ -235,15 +236,23 @@ function trainPlanItems(){
 }
 function waterPlanItems(){
   const t=today(), hit=waterOf(t)>=waterGoal()&&waterGoal()>0, out=[];
-  for(let i=0;i<7;i++){const d=addDays(t,i);WATER_SLOTS.forEach(tm=>out.push({date:d,time:tm,done:i===0&&hit}))}
+  for(let i=0;i<7;i++){const d=addDays(t,i);dayWaterSlots(d).forEach(tm=>out.push({date:d,time:tm,done:i===0&&hit}))}
+  return out;
+}
+/* Meals at the times My day names, numbered so the push can say which. A meal
+   already logged in the diary by its time is not needed. */
+function mealPlanItems(){
+  const t=today(), out=[];
+  for(let i=0;i<7;i++){const d=addDays(t,i), ms=dayFor(d).meals;
+    ms.forEach((m,k)=>out.push({date:d,time:dayHHMM(m),p:{n:k+1,of:ms.length}}))}
   return out;
 }
 const PLANSENT={};
 function planSync(force){
   if(!signedIn())return;
   const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
-  [['train',trainRemindOn,trainPlanItems],['water',waterRemindOn,waterPlanItems]].forEach(function(k){
-    let items=[];const on=pushLive()&&notifOn(k[0])&&k[1]();
+  [['train',trainRemindOn,trainPlanItems],['water',waterRemindOn,waterPlanItems],['meal',mealRemindOn,mealPlanItems]].forEach(function(k){
+    let items=[];const on=pushLive()&&(k[0]==='meal'||notifOn(k[0]))&&k[1]();
     try{if(on)items=k[2]()}catch(e){return}
     const sig=on+'|'+JSON.stringify(items);
     if(!force&&PLANSENT[k[0]]===sig)return;

@@ -157,9 +157,17 @@ function suppDropCustom(id){const s=suppEdit();dropRec('supp',id);s.custom=suppC
 const SUPP_DEFAULTS={stack:[],log:{},train:'18:00',bed:'23:00',wake:'07:30',remind:true,custom:[]};
 function suppState(){
   const s=ST.supps;
-  if(!s)return Object.assign({},SUPP_DEFAULTS);
+  if(!s)return suppDayHours(Object.assign({},SUPP_DEFAULTS));
   const out=Object.assign({},SUPP_DEFAULTS);
   for(const k in s)if(s[k]!==undefined)out[k]=s[k];
+  return suppDayHours(out);
+}
+/* Wake, training and bed come from My day (domain/day.js) — for a date, so a
+   weekend with other hours moves the weekend's times. */
+function suppDayHours(out,date){
+  if(typeof dayFor!=='function')return out;
+  const d=dayFor(date||today());
+  out.wake=dayHHMM(d.wake);out.bed=dayHHMM(d.sleep);out.train=dayHHMM(typeof dayTrainAt==='function'?dayTrainAt():1080);
   return out;
 }
 function suppEdit(){
@@ -179,9 +187,10 @@ const suppHas=id=>suppMine().some(x=>x.id===id);
 const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null};
 const hmStr=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 /* The time it works best, from the person's own day. */
-function suppIdeal(id){
-  const d=suppDef(id), s=suppState(); if(!d)return'08:00';
-  const tr=hm(s.train)||1080, bed=hm(s.bed)||1380, wake=hm(s.wake)||450;
+function suppIdeal(id,date){
+  const d=suppDef(id), s=date?suppDayHours(suppState(),date):suppState(); if(!d)return'08:00';
+  /* 00:00 is a real bedtime: `||` read it as missing and put "before bed" at 22:00. */
+  const or=(v,d)=>v==null?d:v, tr=or(hm(s.train),1080), bed=or(hm(s.bed),1380), wake=or(hm(s.wake),450);
   if(d.at==='own'){const x=suppState().stack.find(y=>y.id===id);return x?x.time:'09:00'}
   if(d.at==='pre')return hmStr(tr-(d.pre||45));
   if(d.at==='bed')return hmStr(bed-(d.bed||60));
@@ -350,7 +359,8 @@ function suppSchedule(){
     const d=addDays(today(),i);
     suppToday(d).forEach(function(x){
       const def=suppDef(x.id);
-      out.push({date:d,time:x.time,id:x.id,name:def.n,taken:suppTaken(x.id,d)===true});
+      const auto=x.auto!==false&&def.at!=='own';
+      out.push({date:d,time:auto?suppIdeal(x.id,d):x.time,id:x.id,name:def.n,taken:suppTaken(x.id,d)===true});
     });
   }
   return out;

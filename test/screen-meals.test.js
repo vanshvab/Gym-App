@@ -39,8 +39,12 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
    22:00, training 17:30, three meals, a 220 g protein goal — and the
    bedtime that started this. */
 const SETUP=function(sleepMin){
-  return "ST.settings.lang='uk';ST.settings.meals=3;"+
-    "ST.settings.meal={on:true,breakfast:true,first:510,last:1320,sleep:"+sleepMin+",train:1050,set:true,touched:true};"+
+  /* The hours live in My day now (domain/day.js): three meals from 08:30 to
+     22:00 (the middle one halfway, 15:15), training 17:30 every day so it is
+     on today's rail whatever weekday the test runs on. */
+  return "ST.settings.lang='uk';"+
+    "ST.settings.meal={on:true,breakfast:true,set:true,touched:true};"+
+    "ST.profile=ST.profile||{};ST.profile.day={wk:{wake:480,meals:[510,915,1320],sleep:"+sleepMin+"},we:null,train:{days:[0,1,2,3,4,5,6],at:1050},at:Date.now()};"+
     "ST.food.goals={p:220,c:400,f:80,kcal:3200};"+
     "ST.profile=ST.profile||{};ST.profile.bw=[{d:today(),kg:82}];"+
     "save();mealSheet();";
@@ -73,7 +77,7 @@ const SETUP=function(sleepMin){
          rail would pass. */
       const rail=[].map.call(document.querySelectorAll('.mstl .mse'),function(e){return e.innerText});
       return{txt:txt,rail:rail.join(' | '),
-        badField:!!document.querySelector('.msrow.bad'),
+        badField:!!document.querySelector('.msrow.bad,.daylink.bad'),
         perMeal:(txt.match(/Приблизно (\d+) г білка за прийом/)||[])[1]||null,
         cardG:(txt.match(/≈(\d+) г білка:/)||[])[1]||null};
     },SETUP(sleepMin));

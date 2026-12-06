@@ -211,6 +211,36 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     await B.syncNow(true); is(ids(B),['a2','b1'],'a workout deleted on one device must not come back');
   });
 
+  /* Ivan's report: the routine lived in two places with different numbers and
+     neither followed the other. Now it is one record, ST.profile.day, stamped
+     with `at` when the person changes it (domain/day.js dayEdit), so the other
+     device takes the newer routine whole — every hour, the meals, the training
+     days, the weekend — and an app-made guess (the migration, no `at`) never
+     beats an answer. */
+  t('My day: one routine, the newer answer wins whole on every device',async()=>{
+    const W=await world(), A=W.dev();
+    const phone={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:null,train:{days:[0,2,4],at:1080},at:1000};
+    A.ST.profile.day=JSON.parse(JSON.stringify(phone)); A.save(); await A.syncNow(true);
+    /* The laptop ran the migration on its own old settings: a different guess, no stamp. */
+    const B=W.dev();
+    B.ST.profile.day={wk:{wake:420,meals:[450,1200],sleep:1320},we:null,train:{days:[1,3],at:1140}}; B.save();
+    await B.syncNow(true);
+    is(B.ST.profile.day.wk.wake,450,'the answer on the phone beats the laptop\'s guess');
+    is(B.ST.profile.day.train.days,[0,2,4]);
+    is(B.ST.profile.day.wk.meals.length,4,'meals come whole, not joined with the guess');
+    /* Then the laptop answers: weekend hours, a later wake. Newer — it wins on the phone. */
+    B.ST.profile.day={wk:{wake:480,meals:[510,780,1110,1260],sleep:1380},we:{wake:570,meals:[600,900,1200],sleep:30},train:{days:[0,2,4,5],at:1020},at:2000};
+    B.save(); await B.syncNow(true);
+    await A.syncNow(true);
+    is(A.ST.profile.day.wk.wake,480,'the later change reaches the other device');
+    is(A.ST.profile.day.we&&A.ST.profile.day.we.sleep,30,'with its weekend part');
+    is(A.ST.profile.day.train.days,[0,2,4,5]);
+    /* And switching the weekend off again travels as a value (null), not as a missing field. */
+    A.ST.profile.day=Object.assign({},A.ST.profile.day,{we:null,at:3000}); A.save(); await A.syncNow(true);
+    await B.syncNow(true);
+    is(B.ST.profile.day.we,null,'turning the weekend off is not undone by the copy that still has it');
+  });
+
   t('two devices that changed things at once lose nothing',async()=>{
     const W=await world(), A=W.dev(), B=W.dev();
     A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true); await B.syncNow(true);

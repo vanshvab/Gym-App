@@ -2433,6 +2433,13 @@ html.kb nav.tabbar{display:none!important}
 body.k-hasbar main{padding-bottom:0}
 .k-bar>.k-btn{flex:0 0 auto}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
+/* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */
+.dayml .dtf{flex:1;min-width:0}
+.daywd{flex-wrap:wrap}
+.daywd .k-chips{flex-basis:100%}
+.k-row>.dtf{flex:1;min-width:0}
+.daylink.bad>svg:first-child{color:var(--warn)}
+.k-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg-2);border-radius:12px}
 </style>
 </head>
 <body>
@@ -2454,6 +2461,7 @@ body.k-hasbar main{padding-bottom:0}
 <script src="js/core/lang.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/learn.js"></script>
+<script src="js/data/strings/day.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>
@@ -2481,6 +2489,7 @@ body.k-hasbar main{padding-bottom:0}
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/water.js"></script>
 <script src="js/domain/meal-windows.js"></script>
+<script src="js/domain/day.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/fit.js"></script>
 <script src="js/domain/garmin.js"></script>
@@ -2543,6 +2552,7 @@ body.k-hasbar main{padding-bottom:0}
 <script src="js/ui/screen-water.js"></script>
 <script src="js/ui/screen-supps.js"></script>
 <script src="js/ui/screen-meals.js"></script>
+<script src="js/ui/screen-day.js"></script>
 <script src="js/ui/screen-cycle.js"></script>
 <script src="js/ui/screen-wizard.js"></script>
 <script src="js/ui/screen-activities.js"></script>

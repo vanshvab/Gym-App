@@ -29,6 +29,7 @@ function viewFor(cur,ob){
     if(cur.screen==='weekly')return viewWeekly();
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='body')return viewBody();
+    if(cur.screen==='day')return viewDay();
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
     if(cur.screen==='crew')return '<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Друзі')+'</h2>'+viewCrew();
@@ -153,6 +154,8 @@ load();ploadPrivate();applyTheme();
    travel to another device. domain/nutrition.js explains it at the top of
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
+/* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
+try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they
    record: "Warm Up — Reps 1–1, Rest 2:30" is in the saved plan, not only on
    the screen, so it is put right here, where state arrives. */

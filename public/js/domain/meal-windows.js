@@ -56,9 +56,19 @@ const MW_DEFAULTS={
    somebody actually answers something — mwEdit(). */
 function mwState(){
   const s=ST.settings, m=s&&s.meal;
-  if(!m)return Object.assign({},MW_DEFAULTS);
+  if(!m)return mwFromDay(Object.assign({},MW_DEFAULTS));
   const out=Object.assign({},MW_DEFAULTS);
   for(const k in m)if(m[k]!==undefined)out[k]=m[k];
+  return mwFromDay(out);
+}
+/* The hours come from My day (domain/day.js), today's part of it: the first
+   and last meal, every meal time, sleep, and training when today is a
+   training day. What stays here is how the plan is shown (on, breakfast). */
+function mwFromDay(out){
+  if(typeof dayFor!=='function')return out;
+  const d=dayFor(today());
+  out.first=d.meals[0];out.last=d.meals[d.meals.length-1];out.sleep=d.sleep;out.train=d.train;out.times=d.meals;
+  out.restDay=d.train==null;
   return out;
 }
 /* The same record, attached and ready to be written to. */
@@ -83,6 +93,15 @@ function setMwBreakfast(v){
 function setMwTime(k,v){
   const s=mwEdit();
   if(k!=='first'&&k!=='last'&&k!=='sleep'&&k!=='train')return;
+  /* The hours are My day's; a fix offered on the meal screen writes there. */
+  if(typeof dayEdit==='function'){
+    const r=dayEdit(), p=dayIsWeekend(today())&&r.we?r.we:r.wk;
+    if(v===null||v===''||v===undefined){save();return}
+    const n=dayMin(v); if(n==null)return;
+    if(k==='first')p.meals[0]=n; else if(k==='last')p.meals[p.meals.length-1]=n;
+    else if(k==='sleep')p.sleep=n; else r.train.at=n;
+    p.meals=dayPart(p).meals; save(); return;
+  }
   if(v===null||v===''||v===undefined){if(k==='train')s.train=null;save();return}
   const n=Math.round(+v);
   if(!isFinite(n))return;
@@ -123,6 +142,8 @@ function mwMeals(st,n){
   /* The two the person gave are kept exactly: their breakfast is at the hour
      they said it is, not at the hour an even division would prefer. The rest
      are spread evenly between them. */
+  /* My day names every meal: those are the times, not an even spread. */
+  if(Array.isArray(st.times)&&st.times.length===n)return mwClearTraining(st,st.times.slice());
   const step=n>1?len/(n-1):0;
   const out=[];
   for(let i=0;i<n;i++)out.push(mwAt(st,Math.round(step*i)));
@@ -607,7 +628,8 @@ function mealAdvice(opt){
     if(!near)out.push({k:'warn',
       t:'Навколо тренування порожньо',
       d:'Прийом за годину-дві до або після — питання самопочуття й сил, а не анаболічного вікна. Воно широке.'});
-  }else out.push({k:'info',
+  /* A rest day in My day is not a missing answer: nothing to ask for. */
+  }else if(!st.restDay)out.push({k:'info',
     t:'Вкажи час тренування',
     d:'Тоді години навколо нього теж будуть позначені. Без цього рушій їх не вигадує.'});
 

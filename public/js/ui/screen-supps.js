@@ -57,10 +57,9 @@ function suppPick(){
     suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc(x.dose||'')+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
     '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(tr('Додати своє'))+'</button></div>';
-  h+='<div class="setsec">'+esc(tr('Мій день'))+'</div><div class="card setcard">'+
-    dtField('sp_wake',{kind:'time',value:s.wake,label:'Прокидаюсь',onpick:v=>suppAnchor('wake',v)})+
-    dtField('sp_train',{kind:'time',value:s.train,label:'Зазвичай тренуюсь',onpick:v=>suppAnchor('train',v)})+
-    dtField('sp_bed',{kind:'time',value:s.bed,label:'Лягаю спати',onpick:v=>suppAnchor('bed',v)})+
+  /* The hours are My day's (Settings → My day); here only a summary that
+     leads there, and this list's own switch. */
+  h+=dayLinkRow()+'<div class="card setcard">'+
     switchRow('Нагадування',!!s.remind,'suppRemindS')+
     '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>';
   sheet(h);

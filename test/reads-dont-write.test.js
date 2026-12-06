@@ -32,7 +32,7 @@ const SCREENS=[
   "NAV=[{screen:'lib',params:{}}]", "NAV=[{screen:'exList',params:{}}]",
   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",
-  "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'how',params:{}}]",
+  "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'how',params:{}}]",
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
 ];
 /* Popups that need nothing set up first. */

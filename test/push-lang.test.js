@@ -39,6 +39,7 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
     ['deload starts', T.planMsg('train',{date:'d',p:{deload:true,first:true}})],
     ['deload', T.planMsg('train',{date:'d',p:{deload:true}})],
     ['water', T.planMsg('water',{date:'d'})],
+    ['meal', T.planMsg('meal',{date:'d',p:{n:2,of:4}})],
     ['rest, catalogue exercise', T.restMsg(T.restPlan({end:Date.now()+60e3,ex:{uk:X.EXN['bench_press']?X.EXN['bench_press'][0]:'Жим лежачи',en:'Bench Press'},next:{set:3,w:82.5,reps:8}},Date.now()))],
     ['rest, all done', T.restMsg(T.restPlan({end:Date.now()+60e3,ex:'',next:{all:true}},Date.now()))],
     ['rest, nothing known', T.restMsg(T.restPlan({end:Date.now()+60e3},Date.now()))],
