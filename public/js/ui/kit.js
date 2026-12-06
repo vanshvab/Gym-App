@@ -79,8 +79,10 @@ function uiRow(o){
 function uiList(rows,title){
   return(title?'<div class="k-sec">'+esc(tr(title))+'</div>':'')+'<div class="k-list">'+rows.join('')+'</div>';
 }
+/* cur is the chosen value, or a list of them for a pick-several question. */
 function uiChips(items,cur,fn){
-  return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(it[0]===cur?' on':'')+'" aria-pressed="'+(it[0]===cur)+'" onclick="'+fn+'(\''+it[0]+'\')">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
+  const on=v=>Array.isArray(cur)?cur.indexOf(v)>=0:v===cur;
+  return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(on(it[0])?' on':'')+'" aria-pressed="'+on(it[0])+'" onclick="'+fn+'(\''+it[0]+'\')">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
 }
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+

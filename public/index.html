@@ -1737,20 +1737,12 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .anwhy{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--ctl);
   font-size:14px;line-height:1.5;white-space:pre-wrap}
 .anwhy p{margin:0}
-/* swap: the movement being replaced, then rows of one fixed height so an
-   answer that arrives late changes words, never positions */
-.swfrom{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
-.swfrom b{display:block}
-.swfrom small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
-.swlist{padding:0}
-.swrow{display:flex;align-items:center;gap:12px;width:100%;height:68px;padding:0 14px;text-align:left}
-.swrow+.swrow{border-top:1px solid var(--line)}
-.swrow .grow{min-width:0}
-.swrow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.swrow small{display:block;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* the weekly report: the week switcher, figures that read first, verdict
-   colours, lines that wrap instead of ending in …, the decision's action row
-   and the week's photo strip. Spacing is the kit's: tokens and gaps only. */
+/* the AI screens (weekly report, swap, draft): the week switcher, figures
+   that read first, verdict colours, lines that wrap instead of ending in …,
+   the decision's action row and the week's photo strip. Spacing is the
+   kit's: tokens and gaps only. (The swap screen used to style its rows as
+   .swrow — the name of the settings switch rows — and pinned those to 68 px;
+   it is on kit rows now.) */
 .wk-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);background:var(--tile);border-radius:var(--r)}
 .wk-range{flex:1 1 auto;min-width:0;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-step:disabled{opacity:.3}
@@ -1762,26 +1754,14 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .wk-note .k-label{font-size:var(--fs-sm);font-weight:400;color:var(--fg-3)}
 .wk-flat{display:contents}
 .wk-act{justify-content:flex-end}
-.wk-src{margin:0}
-.wk-phs{display:flex;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.wk-src,.k-sub.wk-src{margin:0;white-space:normal;overflow:visible;text-overflow:clip}
+/* The week's photos wrap into rows: nothing in the report scrolls sideways,
+   so the strip needs no place in the lint's list of sideways strips. */
+.wk-phs{display:flex;flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .wk-ph{width:72px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:var(--ctl)}
 .wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
 .wkopen b{display:block}
 .wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
-.wkcard ul{margin:0;padding:0;list-style:none}
-.wkcard li{padding:10px 0;line-height:1.4}
-.wkcard li+li{border-top:1px solid var(--line)}
-.wkcard li small{display:block;color:var(--fg-3);font-size:var(--fs-sm);margin-top:2px}
-.wkcard li b{font-weight:600}
-.wkrow{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:var(--fs-sm);color:var(--fg-2)}
-.wkrow .num{flex:none}
-.dseg{margin-bottom:4px}
-.dprio{gap:6px}
-.dgym,.dflags{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:12px;text-align:left}
-.dday{margin-bottom:8px}
-.dday>b{display:block;margin-bottom:6px}
-.drow{min-height:32px;align-items:center;gap:10px;font-size:var(--fs-sm)}
-.drow .num{flex:none}
 .dflag{padding:10px 0}
 .dflag+.dflag{border-top:1px solid var(--line)}
 .dflag small{display:block;color:var(--fg-3);font-size:var(--fs-sm);margin-top:2px}
@@ -2480,7 +2460,7 @@ html.kb nav.tabbar{display:none!important}
 .k-sub{font-size:var(--fs-xs);color:var(--fg-3)}
 .k-value{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-sm)}
 .k-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 var(--sp-4);border-radius:999px;
+.k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-4);border-radius:999px;
   background:var(--ctl);color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .k-chip.on{background:var(--fg);color:var(--bg)}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
@@ -2534,6 +2514,7 @@ html,body{overscroll-behavior-x:none}
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/lang.js"></script>
+<script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/coach.js"></script>
 <script src="js/data/strings/day.js"></script>

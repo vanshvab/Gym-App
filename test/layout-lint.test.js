@@ -48,7 +48,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    dots and charts that move their own content inside a still screen. Swipe
    rows move with a transform, not a scroll, so they need no entry. A new
    strip is added here on purpose, never to silence the check. */
-const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.wk-phs';
+const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -89,6 +89,9 @@ const SCREENS=[
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
+  {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
+  {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},
+  {id:'mesoDraft', go:"NAV=[{screen:'mesoDraft'}];render();draftMake()"},
   {id:'chat',      go:"NAV=[{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'m',data:{with:{name:'masha',handle:'masha'},messages:[{at:n-90000000,mine:false,body:'Привіт'},{at:n-1000,mine:true,body:'Привіт!'}]},pending:[],draft:''}", root:'#chatv', input:'#msg_in'},
   /* Last, because they lengthen the block: with next week a hard one the
      report carries its decisions — as offered, then applied with Undo. */

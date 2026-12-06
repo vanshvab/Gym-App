@@ -12,22 +12,22 @@ const SWAP_UI={ei:-1,from:'',rule:[],ai:null,state:'rule'};
 
 function viewSwap(p){
   const d=ST.draft, ei=p&&p.ei, en=d&&d.entries&&d.entries[ei];
-  if(!en)return'<button class="backlink" onclick="back()">‹ '+esc(tr('Назад'))+'</button>'+
-    '<p class="muted sm">'+esc(tr('Тренування вже закінчено.'))+'</p>';
+  /* Reached after the workout ended (Back, a reload): say so and give the
+     way out, never a bare line (design audit D6). */
+  if(!en)return uiScreen({title:t('swap.title'),body:
+    uiList([uiRow({label:esc(t('swap.over')),sub:esc(t('swap.overSub')),raw:true,cls:'wk-wrap'}),
+            uiRow({label:esc(t('swap.toTrain')),raw:true,chev:true,onclick:"NAV=[];setTab('train')"})])});
   if(SWAP_UI.ei!==ei||SWAP_UI.from!==en.exId)swapLoad(ei,en.exId);
   const list=swapRows();
-  let h='<button class="backlink" onclick="back()">‹ '+esc(tr('Назад'))+'</button>'+
-    '<h2 class="ptitle" style="margin:6px 0 4px">'+esc(tr('Замінити вправу'))+'</h2>'+
-    '<div class="swfrom">'+exPic(exById(en.exId),36)+'<span class="grow"><b>'+esc(exTitle(en.exId))+'</b>'+
-    '<small>'+esc(tr('Сети, повтори й RIR лишаються ті самі'))+abbrInfo('RIR')+'</small></span></div>';
-  if(!list.length){
-    h+='<p class="muted sm" style="margin:14px 2px">'+esc(tr('Схожих вправ на ті самі м’язи немає — знайди іншу вручну.'))+'</p>';
-  } else {
-    h+='<div class="sectitle">'+esc(tr('На ті самі м’язи'))+'</div><div class="card swlist" id="swlist">'+swapListHTML(list)+'</div>'+
-      '<p class="tiny dim" id="swsrc" style="margin:8px 2px 0">'+esc(tr(swapSrcLine()))+'</p>';
-  }
-  h+='<button class="btn block" style="margin-top:16px" onclick="swapSearch()">'+icon('search',16)+' '+esc(tr('Знайти іншу вправу'))+'</button>';
-  return h;
+  /* RIR is explained by a row of its own: an (i) inside a line is a 17 px tap. */
+  const from=uiList([uiRow({pic:exPic(exById(en.exId),36),label:esc(exTitle(en.exId)),sub:esc(t('swap.keeps')),raw:true,cls:'wk-wrap'}),
+    uiRow({label:esc(t('swap.whatRir')),raw:true,chev:true,onclick:'abbrSheet(ABBR_KEY.RIR)'})]);
+  const body=list.length
+    ?'<div id="swlist" class="wk-flat">'+swapListHTML(list)+'</div>'
+    :uiList([uiRow({label:esc(t('swap.none')),raw:true,cls:'wk-wrap'})]);
+  return uiScreen({title:t('swap.title'),body:from+body+
+    uiList([uiRow({pic:icon('search',20),label:esc(t('swap.find')),raw:true,chev:true,onclick:'swapSearch()'})])+
+    (list.length?'<p class="k-sub wk-src" id="swsrc">'+esc(t(swapSrcKey()))+'</p>':'')});
 }
 /* The rows the screen shows: the AI's pick when there is one, the rules'
    top five otherwise. Always the rules' candidates, in either case. */
@@ -36,18 +36,19 @@ function swapRows(){
   return SWAP_UI.rule.slice(0,SWAP_SHOW).map(c=>({id:c.id,why:c.why}));
 }
 function swapListHTML(list){
-  return list.map(c=>{
+  /* A fixed number of rows of the kit's height: the AI's answer replaces the
+     lines in place, nothing moves under a thumb. */
+  return uiList(list.map(c=>{
     const e=exById(c.id); if(!e)return'';
-    const line=c.ai!=null?esc(c.ai):esc(swapWhyLine(c.why).map(tr).join(' · '));
-    return'<button class="swrow" onclick="swapTake(\''+esc(c.id)+'\')">'+exPic(e,40)+
-      '<span class="grow"><b>'+esc(exShown(e))+'</b><small>'+line+'</small></span>'+icon('fwd',16)+'</button>';
-  }).join('');
+    const line=c.ai!=null?c.ai:swapWhyKeys(c.why).map(k=>t(k)).join(' · ');
+    return uiRow({pic:exPic(e,40),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(c.id)+"')"});
+  }),t('swap.same'));
 }
-function swapSrcLine(){
-  if(SWAP_UI.ai&&SWAP_UI.ai.pick)return'Порядок і причини — від AI, з переліку, який склали правила.';
-  if(SWAP_UI.state==='asking')return'Підбираю найкращі варіанти…';
-  if(SWAP_UI.state==='limit')return'Ліміт AI на сьогодні вичерпано — підібрано за правилами.';
-  return'Підібрано за правилами: ті самі м’язи, схожий рух, доступне обладнання.';
+function swapSrcKey(){
+  if(SWAP_UI.ai&&SWAP_UI.ai.pick)return'swap.srcAi';
+  if(SWAP_UI.state==='asking')return'swap.srcAsking';
+  if(SWAP_UI.state==='limit')return'swap.srcLimit';
+  return'swap.srcRule';
 }
 function swapLoad(ei,from){
   const d=ST.draft;
@@ -62,7 +63,7 @@ function swapLoad(ei,from){
     /* In place: same rows, same heights, nothing jumps. */
     const box=document.getElementById('swlist'), src=document.getElementById('swsrc');
     if(box)box.innerHTML=swapListHTML(swapRows());
-    if(src)src.textContent=tr(swapSrcLine());
+    if(src)src.textContent=t(swapSrcKey());
   });
 }
 function swapTake(id){

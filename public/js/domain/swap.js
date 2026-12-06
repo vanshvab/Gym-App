@@ -34,14 +34,9 @@
 const SWAP_SHOW=5, SWAP_POOL=8;
 /* The reason codes, in the order they are said. */
 const SWAP_WHY=['same','part','family','len','eq','known'];
-const SWAP_WHY_TEXT={
-  same:'Ті самі м’язи',
-  part:'Частково ті самі м’язи',
-  family:'Схожий рух',
-  len:'Теж навантажує м’яз у розтягнутому положенні',
-  eq:'Інше обладнання',
-  known:'Вже є у твоїй історії'
-};
+/* Each reason's words, by key (data/strings/ai.js): the screen says them in
+   the reader's language. */
+const SWAP_WHY_KEY={same:'swap.whySame',part:'swap.whyPart',family:'swap.whyFamily',len:'swap.whyLen',eq:'swap.whyEq',known:'swap.whyKnown'};
 const swapBase=x=>x&&(x.varOf||x.id);
 
 function swapCandidates(exId,o){
@@ -80,9 +75,9 @@ function swapCandidates(exId,o){
   return out.slice(0,o.max||SWAP_POOL).map(c=>({id:c.id,why:c.why}));
 }
 
-/* The reasons as one line, in the order of SWAP_WHY. */
-function swapWhyLine(codes){
-  return SWAP_WHY.filter(k=>(codes||[]).indexOf(k)>=0).map(k=>SWAP_WHY_TEXT[k]);
+/* The reasons' keys, in the order of SWAP_WHY. */
+function swapWhyKeys(codes){
+  return SWAP_WHY.filter(k=>(codes||[]).indexOf(k)>=0).map(k=>SWAP_WHY_KEY[k]);
 }
 
 /* Put `id` in place of entry `ei` of the draft. Returns the index of the

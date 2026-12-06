@@ -96,7 +96,7 @@ t('what is already in the workout and what the gym does not have are left out',(
 t('each candidate says why, in the rules\' words',()=>{
   A.swapCandidates('s_bench_press').forEach(c=>{
     ok(c.why[0]==='same'||c.why[0]==='part','first reason is the muscles');
-    ok(A.swapWhyLine(c.why).length===c.why.length,'a code with no words');
+    ok(A.swapWhyKeys(c.why).length===c.why.length&&A.swapWhyKeys(c.why).every(k=>/^swap\.why[A-Z]/.test(k)),'a code with no words');
   });
 });
 
@@ -228,7 +228,7 @@ else{
   await e2e('the swap button on the workout opens a screen of its own, not a popup',async()=>{
     await P.page.click('.exhead[data-ei="0"] button[onclick^="go(\'swap\'"]');
     await P.page.waitForTimeout(150);
-    ok(await P.page.$('#swlist .swrow'),'no candidate rows');
+    ok(await P.page.$('#swlist .k-row'),'no candidate rows');
     ok(!(await P.page.$('#scrim.on, #scrim .sheetc')),'a sheet is open over the swap screen');
     is(await P.value("NAV[NAV.length-1].screen"),'swap');
   });
@@ -239,7 +239,7 @@ else{
   });
   await e2e('tapping a candidate swaps it in and returns to the workout',async()=>{
     const id=await P.value("SWAP_UI.rule[0].id"), n=await P.value("ST.draft.entries[0].sets.length");
-    await P.page.click('#swlist .swrow');
+    await P.page.click('#swlist .k-row');
     await P.page.waitForTimeout(150);
     is(await P.value("NAV[NAV.length-1].screen"),'log');
     is(await P.value("ST.draft.entries[0].exId"),id);

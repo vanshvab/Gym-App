@@ -11,70 +11,77 @@
    the block is started from there. The answers and the last draft are kept
    in the state (ST.draftIn, through save()). */
 const DRAFT_UI={busy:false};
+/* A reading does not write: the answers are the stored ones, or the
+   defaults until the first answer is given (draftEdit attaches them). */
 function draftState(){
-  if(!ST.draftIn||typeof ST.draftIn!=='object')ST.draftIn=Object.assign(draftInputs(),{res:null,at:0});
+  return ST.draftIn&&typeof ST.draftIn==='object'?ST.draftIn:Object.assign(draftInputs(),{res:null,at:0});
+}
+function draftEdit(){
+  if(!ST.draftIn||typeof ST.draftIn!=='object')ST.draftIn=draftState();
   return ST.draftIn;
 }
 function draftSet(k,v){
-  const s=draftState();
+  const s=draftEdit();
   if(k==='prio'){const i=s.prio.indexOf(v);if(i>=0)s.prio.splice(i,1);else{if(s.prio.length>=2)s.prio.shift();s.prio.push(v)}}
   else s[k]=v;
   s.res=null; s.at=Date.now();                // a changed answer makes the old draft stale
   save();
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
+/* One handler a question: the kit's chips pass the value as text. */
+function draftGoal(v){draftSet('goal',v)}
+function draftDays(v){draftSet('days',+v)}
+function draftMin(v){draftSet('min',+v)}
+function draftLevel(v){draftSet('level',v)}
+function draftPrio(v){draftSet('prio',v)}
+/* The questions are chips, as every "days a week" in the app is (audit D2). */
 function viewDraft(){
   const s=draftState();
-  const seg=(k,opts)=>'<div class="seg dseg">'+opts.map(o=>'<button aria-pressed="'+(s[k]===o[0])+'" onclick="draftSet(\''+k+'\','+JSON.stringify(o[0]).replace(/"/g,'&quot;')+')">'+esc(tr(o[1]))+'</button>').join('')+'</div>';
-  let h='<button class="backlink" onclick="back()">‹ '+esc(tr('Назад'))+'</button>'+
-    '<h2 class="ptitle" style="margin:6px 0 4px">'+esc(tr('Чернетка блоку'))+'</h2>'+
-    '<p class="muted sm" style="margin:0 2px 14px">'+esc(tr('Відповідай на кілька питань — отримаєш тиждень, з якого почнеться блок. Перед стартом усе можна змінити.'))+'</p>'+
-    '<div class="sectitle">'+esc(tr('Ціль'))+'</div>'+seg('goal',[['bulk','Набір'],['cut','Сушка'],['maintain','Утримання']])+
-    '<div class="sectitle">'+esc(tr('Днів на тиждень'))+'</div>'+seg('days',DRAFT_DAYS.map(n=>[n,String(n)]))+
-    '<div class="sectitle">'+esc(tr('Хвилин на тренування'))+'</div>'+seg('min',DRAFT_MIN.map(n=>[n,String(n)]))+
-    '<div class="sectitle">'+esc(tr('Рівень'))+'</div>'+seg('level',[['new','Новачок'],['mid','Середній'],['adv','Досвідчений']])+
-    '<div class="sectitle">'+esc(tr('Що підтягнути'))+' <span class="dim tiny">'+esc(tr('до двох'))+'</span></div>'+
-    '<div class="row wrap dprio">'+Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>
-      '<button class="pill '+(s.prio.indexOf(k)>=0?'acc':'')+'" onclick="draftSet(\'prio\',\''+k+'\')">'+esc(tr(mn(k)))+'</button>').join('')+'</div>'+
-    '<button class="lrow dgym" onclick="gymSheet()">'+icon('info',18)+'<span class="grow">'+esc(tr('Обладнання — як у профілі'))+'</span>'+icon('fwd',16)+'</button>'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="draftMake()" '+(DRAFT_UI.busy?'disabled':'')+'>'+esc(tr(s.res?'Скласти ще раз':'Скласти чернетку'))+'</button>';
-  h+='<div id="dres">'+draftResultHTML()+'</div>';
-  return h;
+  const body=
+    '<p class="k-sub wk-src">'+esc(t('draft.intro'))+'</p>'+
+    '<div class="k-sec">'+esc(t('draft.goal'))+'</div>'+uiChips([['bulk',t('draft.bulk')],['cut',t('draft.cut')],['maintain',t('draft.maintain')]],s.goal,'draftGoal')+
+    '<div class="k-sec">'+esc(t('draft.days'))+'</div>'+uiChips(DRAFT_DAYS.map(n=>[String(n),fmtNum(n)]),String(s.days),'draftDays')+
+    '<div class="k-sec">'+esc(t('draft.min'))+'</div>'+uiChips(DRAFT_MIN.map(n=>[String(n),fmtNum(n)]),String(s.min),'draftMin')+
+    '<div class="k-sec">'+esc(t('draft.level'))+'</div>'+uiChips([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel')+
+    '<div class="k-sec">'+esc(t('draft.prio'))+'</div>'+uiChips(Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>[k,tr(mn(k))]),s.prio,'draftPrio')+
+    uiList([uiRow({pic:icon('info',20),label:esc(t('draft.gym')),raw:true,chev:true,onclick:'gymSheet()'})])+
+    uiBtn(t(s.res?'draft.again':'draft.make'),'draftMake()','primary',DRAFT_UI.busy?' disabled':'')+
+    '<div id="dres" class="wk-flat">'+draftResultHTML()+'</div>';
+  return uiScreen({title:t('draft.title'),body:body});
 }
 function draftResultHTML(){
   const s=draftState(), r=s.res;
   if(!r)return'';
-  let h='<div class="sectitle">'+esc(tr('Тиждень 1'))+'</div>';
-  r.days.forEach(d=>{
-    h+='<div class="card dday"><b>'+esc(d.name)+'</b>'+d.slots.map(sl=>
-      '<div class="spread drow"><span>'+esc(exTitle(sl.exId))+'</span><span class="num dim">'+sl.sets+' × '+sl.repLow+'–'+sl.repHigh+'</span></div>').join('')+'</div>';
-  });
   const pr=draftPlan(r,s);
-  h+='<p class="tiny dim" style="margin:10px 2px 0">'+esc(tr('Далі 4 тижні накопичення: сети ростуть щотижня, запас повторів зменшується до'))+' RIR '+pr.endRIR+abbrInfo('RIR')+'. '+
-     esc(tr('Пʼятий тиждень — розвантаження.'))+'</p>';
-  if(r.flags&&r.flags.length)h+='<button class="lrow dflags" onclick="draftFlags()">'+icon('info',18)+'<span class="grow">'+
-     esc(tr('Що перевірили й виправили правила'))+' · <span class="num">'+r.flags.length+'</span></span>'+icon('fwd',16)+'</button>';
-  h+='<p class="tiny dim" id="dsrc" style="margin:10px 2px 0">'+esc(tr(draftSrcLine(r)))+'</p>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="draftOpen()">'+esc(tr('Відкрити в редакторі'))+'</button>';
+  let h=r.days.map((d,i)=>uiList(d.slots.map(sl=>uiRow({label:esc(exTitle(sl.exId)),raw:true,
+    end:'<span class="wk-num">'+esc(t('draft.setsReps',{s:sl.sets,lo:sl.repLow,hi:sl.repHigh}))+'</span>'})),
+    (i===0?t('draft.week1')+' · ':'')+d.name)).join('');
+  h+='<p class="k-sub wk-src">'+esc(t('draft.next',{n:pr.weeks,rir:pr.endRIR,d:pr.weeks+1}))+'</p>';
+  /* RIR is explained by a row of its own: an (i) inside a line is a 17 px tap. */
+  h+=uiList([uiRow({label:esc(t('draft.whatRir')),raw:true,chev:true,onclick:'abbrSheet(ABBR_KEY.RIR)'})].concat(
+    r.flags&&r.flags.length?[uiRow({pic:icon('info',20),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
+      end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
+  h+=uiBtn(t('draft.open'),'draftOpen()','primary')+
+    '<p class="k-sub wk-src" id="dsrc">'+esc(t(draftSrcKey(r)))+'</p>';
   return h;
 }
-function draftSrcLine(r){
-  if(DRAFT_UI.busy)return'Складаю чернетку… Поки що — версія за правилами.';
-  if(r.src==='ai')return'Тиждень — від AI, з вправ каталогу; правила перевірили обсяги, частоту й час.';
-  if(r.limit)return'Ліміт AI на сьогодні вичерпано — чернетка за правилами.';
-  return'Чернетка за правилами: бібліотечна програма під твої дні, зал і пріоритети.';
+function draftSrcKey(r){
+  if(DRAFT_UI.busy)return'draft.srcBusy';
+  if(r.src==='ai')return'draft.srcAi';
+  if(r.limit)return'draft.srcLimit';
+  return'draft.srcRule';
 }
 /* A sheet of what the rules did: information only, one tap away. */
 function draftFlags(){
   const r=draftState().res; if(!r)return;
-  sheet('<h3>'+esc(tr('Що перевірили й виправили правила'))+'</h3><div class="dflist">'+r.flags.map(f=>{
-    const t=esc(tr(f.t)), mark=abbrHas(t)?abbrMark(t):t;
+  sheet('<h3>'+esc(t('draft.flags'))+'</h3><div class="dflist">'+r.flags.map(f=>{
+    const lbl=esc(tr(f.t)), mark=abbrHas(lbl)?abbrMark(lbl):lbl;
     return'<div class="dflag"><b>'+mark+(f.v?': <span class="num">'+esc(f.v)+'</span>':'')+'</b>'+
       (f.mus?'<small>'+esc(f.mus.map(k=>tr(mn(k))).join(', '))+'</small>':'')+'</div>';
   }).join('')+'</div>');
 }
 async function draftMake(){
-  const s=draftState();
+  const s=draftEdit();
   const inp={goal:s.goal,days:s.days,min:s.min,level:s.level,prio:s.prio.slice()};
   s.res=draftRule(inp); s.at=Date.now(); save();
   if(!signedIn()){render();return}
@@ -88,6 +95,6 @@ async function draftMake(){
 function draftOpen(){
   const s=draftState(), r=s.res; if(!r)return;
   const p=draftPlan(r,s);
-  openBuilder({name:tr('Чернетка')+(s.prio.length?' · '+tr(mn(s.prio[0])):'')+' · '+s.days+'×',days:p.days,kind:'custom',src:tr(p.src)});
+  openBuilder({name:t('draft.name')+(s.prio.length?' · '+tr(mn(s.prio[0])):'')+' · '+s.days+'×',days:p.days,kind:'custom',src:tr(p.src)});
   MB.weeks=p.weeks;MB.startRIR=p.startRIR;MB.endRIR=p.endRIR;mbKeep();
 }

@@ -166,8 +166,8 @@ else{
     ok(!(await P.page.$('#scrim .sheetc')),'a sheet is open');
   });
   await e2e('choices are taps, kept the moment they are made, and a draft appears from the rules',async()=>{
-    await P.page.click('button[onclick^="draftSet(\'days\',3"]');
-    await P.page.click('button[onclick^="draftSet(\'prio\',\'biceps\'"]');
+    await P.page.click('button[onclick="draftDays(\'3\')"]');
+    await P.page.click('button[onclick="draftPrio(\'biceps\')"]');
     await P.page.click('button[onclick="draftMake()"]'); await P.page.waitForTimeout(200);
     is(await P.value("ST.draftIn.days"),3);
     is(await P.value("ST.draftIn.res.days.length"),3);
@@ -181,7 +181,7 @@ else{
   await e2e('a single tap is kept by itself, with no draft made after it',async()=>{
     await P.page.evaluate(()=>{TAB='train';NAV=[{screen:'mesoDraft',params:{}}];render()});
     /* The button the screen draws for "Досвідчений", found by its handler. */
-    const hit=await P.page.evaluate(()=>{const b=[...document.querySelectorAll('.dseg button')].find(x=>/draftSet\('level',"adv"\)/.test(x.getAttribute('onclick')||''));if(b)b.click();return !!b});
+    const hit=await P.page.evaluate(()=>{const b=document.querySelector('button[onclick="draftLevel(\'adv\')"]');if(b)b.click();return !!b});
     ok(hit,'no level button for "adv"');
     await P.page.waitForTimeout(100);
     await P.page.reload({waitUntil:'load'}); await P.page.waitForTimeout(700);
@@ -195,7 +195,7 @@ else{
     await P.page.click('button[onclick="draftMake()"]'); await P.page.waitForTimeout(500);
     is(await P.value("ST.draftIn.res.src"),'ai');
     ok(!(await P.value("ST.draftIn.res.days.some(d=>d.slots.some(s=>s.exId==='s_made_up'))")),'a made-up id reached the draft');
-    ok(await P.page.$('.dflags'),'the fixes are not one tap away');
+    ok(await P.page.$('button[onclick="draftFlags()"]'),'the fixes are not one tap away');
   });
   await e2e('"Відкрити в редакторі" hands the draft to the builder as a 4-week block',async()=>{
     await P.page.click('button[onclick="draftOpen()"]'); await P.page.waitForTimeout(200);
