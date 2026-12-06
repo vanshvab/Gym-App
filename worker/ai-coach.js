@@ -92,42 +92,64 @@ export async function swapRoute(env, me, body, dep) {
   return dep.json({ pick, cached: !!r.cached });
 }
 
-/* ---------- 3. the week in review ----------
-   The phone counts the week (domain/weekly.js) and sends the facts; the
-   model writes three short lists from them. One generation per person per
+/* ---------- 3. the weekly report ----------
+   The phone counts the week (domain/weekly.js) and decides next week's
+   changes by rules; it sends those facts and decisions, and the model writes
+   the short summary. The decisions stay in the app's words. One generation per person per
    week: the first answer that passes is stored in ai_weekly and every later
    ask for that week gets it back without a call. A failure is not a
-   generation — the app shows its own template and may ask again. */
-export const WEEKLY = { maxTokens: 600, maxWords: 160, line: 200, perList: 4 };
+   generation — the app shows its own text and may ask again. */
+export const WEEKLY = { maxTokens: 600, maxWords: 200, line: 200, perList: 4 };
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MUS_RE = /^[a-z_]{2,24}$/;
-const num = (v, max) => typeof v === 'number' && isFinite(v) && v >= 0 && v <= (max || 1e5);
-const numOrNull = (v, max) => v === null || num(v, max);
-const pairOk = (o, a, b, max) => o === null || (o && typeof o === 'object' && !Array.isArray(o) &&
-  Object.keys(o).every(k => k === a || k === b) && num(o[a], max) && num(o[b], max));
+const num = (v, max, min) => typeof v === 'number' && isFinite(v) && v >= (min == null ? 0 : min) && v <= (max || 1e5);
+const numOrNull = (v, max, min) => v === null || num(v, max, min);
+const plainObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const onlyKeys = (o, ks) => Object.keys(o).every(k => ks.includes(k));
+const pairOk = (o, a, b, max, min) => o === null || (plainObj(o) && onlyKeys(o, [a, b]) && num(o[a], max, min) && num(o[b], max, min));
 
-/* The facts exactly as the phone builds them, or null. Every field is a
-   number, a date, a muscle key or a catalogue id: nothing a person typed. */
+/* The facts exactly as the phone builds them (weeklyRequest), or null. Every
+   field is a number, a date, a muscle key or a catalogue id: nothing a person
+   typed, no photo — only how many. */
 export function weeklyBody(b) {
-  if (!b || typeof b !== 'object') return null;
+  if (!plainObj(b)) return null;
   const lang = b.lang === 'en' ? 'en' : (b.lang === 'uk' || b.lang == null ? 'uk' : null);
   const f = b.facts;
-  if (!lang || !DATE_RE.test(String(b.week || '')) || !f || typeof f !== 'object' || f.week !== b.week) return null;
-  const allowed = ['week', 'sessions', 'under', 'over', 'inRange', 'lifts', 'bw', 'waist', 'sleep', 'food'];
-  if (Object.keys(f).some(k => !allowed.includes(k))) return null;
+  if (!lang || !DATE_RE.test(String(b.week || '')) || !plainObj(f) || f.week !== b.week) return null;
+  if (!onlyKeys(f, ['week', 'sessions', 'weight', 'food', 'volume', 'lifts', 'recovery', 'photos', 'decisions'])) return null;
   const s = f.sessions;
-  if (!s || typeof s !== 'object' || !num(s.done, 50) || !numOrNull(s.plan, 14) ||
-      Object.keys(s).some(k => k !== 'done' && k !== 'plan')) return null;
-  if (!num(f.inRange, 40)) return null;
-  const musList = (a, lim) => Array.isArray(a) && a.length <= 30 && a.every(x => x && typeof x === 'object' &&
-    Object.keys(x).length === 3 && MUS_RE.test(String(x.m)) && num(x.v, 200) && num(x[lim], 200));
-  if (!musList(f.under, 'mev') || !musList(f.over, 'mrv')) return null;
-  if (!Array.isArray(f.lifts) || f.lifts.length > 6 || !f.lifts.every(x => x && typeof x === 'object' &&
-    Object.keys(x).length === 3 && EX_RE.test(String(x.ex)) && num(x.prev, 2000) && num(x.now, 2000))) return null;
-  if (!pairOk(f.bw, 'now', 'prev', 500) || !pairOk(f.waist, 'now', 'prev', 300) || !pairOk(f.sleep, 'now', 'norm', 24)) return null;
+  if (!plainObj(s) || !onlyKeys(s, ['done', 'plan']) || !num(s.done, 50) || !numOrNull(s.plan, 14)) return null;
+  const w = f.weight;
+  if (w !== null && !(plainObj(w) && onlyKeys(w, ['trend', 'prev', 'pace', 'target']) && numOrNull(w.trend, 500) &&
+      numOrNull(w.prev, 500) && numOrNull(w.pace, 5, -5) && numOrNull(w.target, 5, -5))) return null;
   const fd = f.food;
-  if (fd !== null && !(fd && typeof fd === 'object' && Object.keys(fd).every(k => ['days', 'kcal', 'p', 'pkg', 'goalKcal'].includes(k)) &&
-      num(fd.days, 7) && num(fd.kcal, 20000) && num(fd.p, 1000) && numOrNull(fd.pkg, 10) && numOrNull(fd.goalKcal, 20000))) return null;
+  if (fd !== null && !(plainObj(fd) && onlyKeys(fd, ['days', 'kcal', 'p', 'goalKcal', 'goalP']) && num(fd.days, 7) &&
+      num(fd.kcal, 20000) && num(fd.p, 1000) && numOrNull(fd.goalKcal, 20000) && numOrNull(fd.goalP, 1000))) return null;
+  if (!Array.isArray(f.volume) || f.volume.length > 30 || !f.volume.every(x => plainObj(x) && onlyKeys(x, ['m', 'v', 'mev', 'mrv']) &&
+      MUS_RE.test(String(x.m)) && num(x.v, 200) && num(x.mev, 100) && num(x.mrv, 100))) return null;
+  if (!Array.isArray(f.lifts) || f.lifts.length > 8 || !f.lifts.every(x => plainObj(x) && onlyKeys(x, ['ex', 'prev', 'now']) &&
+      EX_RE.test(String(x.ex)) && num(x.prev, 2000) && num(x.now, 2000))) return null;
+  const r = f.recovery;
+  if (r !== null && !(plainObj(r) && onlyKeys(r, ['sleep', 'hrv', 'rhr']) && pairOk(r.sleep, 'now', 'norm', 24) &&
+      pairOk(r.hrv, 'now', 'norm', 400) && pairOk(r.rhr, 'now', 'norm', 250))) return null;
+  if (f.photos !== null && !(plainObj(f.photos) && onlyKeys(f.photos, ['n']) && num(f.photos.n, 100))) return null;
+  if (!Array.isArray(f.decisions) || f.decisions.length > 3) return null;
+  const decIds = new Set();
+  for (const d of f.decisions) {
+    if (!plainObj(d) || typeof d.id !== 'string' || d.id.length > 40 || decIds.has(d.id)) return null;
+    decIds.add(d.id);
+    if (d.kind === 'kcal') { if (!onlyKeys(d, ['id', 'kind', 'was', 'to']) || d.id !== 'kcal' || !num(d.was, 20000) || !num(d.to, 20000)) return null; }
+    else if (d.kind === 'setsUp' || d.kind === 'setsDown') {
+      if (!onlyKeys(d, ['id', 'kind', 'from', 'items']) || d.id !== d.kind || !Number.isInteger(d.from) || d.from < 1 || d.from > 12 ||
+          !Array.isArray(d.items) || !d.items.length || d.items.length > 30) return null;
+      const ms = new Set();
+      for (const x of d.items) {
+        if (!plainObj(x) || !onlyKeys(x, ['m', 'n', 'was', 'to']) || !MUS_RE.test(String(x.m)) || ms.has(x.m) ||
+            !Number.isInteger(x.n) || x.n < 1 || x.n > 20 || !num(x.was, 200) || !num(x.to, 200)) return null;
+        ms.add(x.m);
+      }
+    } else return null;
+  }
   return { week: b.week, lang, facts: f };
 }
 function allNumbers(o, out) {
@@ -142,15 +164,16 @@ export function numbersIn(s) {
 
 export function weeklyPrompt(d) {
   const lang = d.lang === 'en' ? 'English' : 'Ukrainian, plain everyday words, informal "ти", gender-neutral (no past-tense verbs that show gender)';
-  return 'You write the weekly review of a strength-training app for a natural lifter (Renaissance Periodization / Jeff Nippard approach). ' +
-    'The app\'s rules counted everything below; you never add a number, never estimate, never change a verdict.\n' +
-    'Facts (sessions done vs planned; muscles under MEV / over MRV with direct sets; inRange = muscles between MEV and MRV; ' +
-    'lifts = best estimated 1RM in kg this week vs the 4 weeks before, by catalogue id; bw = mean weight kg; waist cm; sleep hours vs usual; ' +
-    'food = mean kcal and protein g, pkg = protein g per kg). A null field means not enough data: say nothing about it.\n' +
+  return 'You write the weekly report of a strength-training app for a natural lifter (Renaissance Periodization / Jeff Nippard approach). ' +
+    'The app\'s rules counted everything below and made the decisions; you never add a number, never estimate, never change a decision.\n' +
+    'Facts: sessions done vs planned; weight = trend kg at week end and a week before, pace kg/week over 21 days, target pace of the phase; ' +
+    'food = mean kcal and protein g vs targets; volume = direct sets per muscle vs MEV (minimum) and MRV (maximum); ' +
+    'lifts = best estimated 1RM kg this week vs the 4 weeks before, by catalogue id; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
+    'photos = how many body photos; decisions = what the app offers to change next week, shown to the lifter in the app\'s own words (setsUp/setsDown: per muscle m, n sets, weekly sets from "was" to "to", from week "from"; kcal: daily target from "was" to "to") — keep your lists consistent with them, do not repeat them. ' +
+    'A null field means no data: say nothing about it.\n' +
     JSON.stringify(d.facts) + '\n' +
-    'Write in ' + lang + ' three short lists: "good" (what worked), "bad" (what did not), "focus" (one to three things for next week). ' +
-    'Each item one sentence. Use only numbers that appear in the facts; refer to muscles in plain words and to lifts as "the lift" or by their usual name. ' +
-    'At most 120 words in total. No greetings, no markdown.\n' +
+    'Write in ' + lang + ': three short lists — "good" (what worked), "bad" (what did not), "focus" (one to three things for next week). ' +
+    'Use only numbers that appear in the facts; muscles in plain words; lifts by their usual name. At most 150 words in total. No greetings, no markdown.\n' +
     'Answer with JSON only: {"good":["..."],"bad":["..."],"focus":["..."]}';
 }
 
@@ -158,6 +181,8 @@ export function weeklyParse(text, d) {
   const o = jsonIn(text);
   if (!o || !Array.isArray(o.good) || !Array.isArray(o.bad) || !Array.isArray(o.focus)) return null;
   const clean = a => a.filter(x => typeof x === 'string').map(x => x.trim()).filter(Boolean);
+  /* The decisions keep the app's own words — they are what a tap does — so
+     only the three lists come back; anything else in the reply is dropped. */
   const out = { good: clean(o.good), bad: clean(o.bad), focus: clean(o.focus) };
   if (!out.focus.length || out.focus.length > 3 || out.good.length > WEEKLY.perList || out.bad.length > WEEKLY.perList) return null;
   const all = out.good.concat(out.bad, out.focus);
@@ -178,6 +203,8 @@ export async function weeklyTables(env) {
       created_at INTEGER NOT NULL, PRIMARY KEY (user_id, week))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS weekly_push (
       user_id TEXT NOT NULL, week TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, week))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS weekly_prefs (
+      user_id TEXT PRIMARY KEY, dow INTEGER NOT NULL, hour INTEGER NOT NULL, tz TEXT NOT NULL, at INTEGER NOT NULL)`),
   ]);
   weeklyReady = true;
 }
@@ -185,10 +212,9 @@ export async function weeklyTables(env) {
 /* POST /api/ai/weekly — below the session gate. */
 export async function weeklyRoute(env, me, body, dep) {
   const d = weeklyBody(body);
-  if (!d) return dep.bad('Запит не схожий на підсумок тижня');
+  if (!d) return dep.bad('Запит не схожий на тижневий звіт');
   await weeklyTables(env);
-  /* Already written for this week: the same answer, free, whatever the
-     facts are now — one generation a week. */
+  /* Already written for this week: the same answer, free — one generation a week. */
   const had = await env.DB.prepare('SELECT body FROM ai_weekly WHERE user_id = ?1 AND week = ?2').bind(me.id, d.week).first();
   if (had) { try { return dep.json(Object.assign(JSON.parse(had.body), { stored: true })); } catch (e) {} }
   if (!dep.aiProviders(env).length) return dep.json({ off: true, reason: 'unset' });
@@ -201,37 +227,64 @@ export async function weeklyRoute(env, me, body, dep) {
   return dep.json(out);
 }
 
-/* ---------- the Sunday push ----------
-   Every 15 minutes the cron asks: whose Sunday evening is it (18:00 or
-   later, before 22:00, in the time zone their push settings carry), who used
+/* POST /api/ai/weekly-prefs — when the report is due: a weekday (0 Monday …
+   6 Sunday), an hour and the time zone it is meant in. The newer choice
+   wins (`at`, when the person made it), so a stale device cannot undo a
+   newer one. */
+export function weeklyPrefsBody(b) {
+  if (!plainObj(b) || !onlyKeys(b, ['dow', 'hour', 'tz', 'at'])) return null;
+  if (!Number.isInteger(b.dow) || b.dow < 0 || b.dow > 6 || !Number.isInteger(b.hour) || b.hour < 0 || b.hour > 23) return null;
+  if (typeof b.tz !== 'string' || b.tz.length > 64 || !/^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){0,2}$/.test(b.tz)) return null;
+  try { new Intl.DateTimeFormat('en', { timeZone: b.tz }); } catch (e) { return null; }
+  if (!(Number.isInteger(b.at) && b.at >= 0 && b.at < 1e13)) return null;
+  return { dow: b.dow, hour: b.hour, tz: b.tz, at: b.at };
+}
+export async function weeklyPrefsRoute(env, me, body, dep) {
+  const d = weeklyPrefsBody(body);
+  if (!d) return dep.bad('Запит не схожий на час звіту');
+  await weeklyTables(env);
+  await env.DB.prepare(`INSERT INTO weekly_prefs (user_id, dow, hour, tz, at) VALUES (?1,?2,?3,?4,?5)
+    ON CONFLICT(user_id) DO UPDATE SET dow = excluded.dow, hour = excluded.hour, tz = excluded.tz, at = excluded.at
+    WHERE excluded.at >= weekly_prefs.at`).bind(me.id, d.dow, d.hour, d.tz, d.at).run();
+  return dep.json({ ok: true });
+}
+
+/* ---------- the weekly push ----------
+   Every 15 minutes the cron asks: whose report day and hour is it (in the
+   time zone they chose it in, Friday 18:00 when they never chose), who used
    the app this week, and who has not heard yet for this week. Each of them
-   gets one push, recorded in weekly_push so a second run stays silent. */
+   gets one push, recorded in weekly_push so a later run stays silent. The
+   week is keyed by its first day — the report's seven days end today. */
+export const WEEKLY_PUSH = { dow: 4, hour: 18, window: 4 };
 export function weeklyLocal(tz, now) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit',
     day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(new Date(now)).map(x => [x.type, x.value]));
   const date = p.year + '-' + p.month + '-' + p.day;
-  const monday = new Date(Date.parse(date + 'T00:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
-  return { sunday: p.weekday === 'Sun', hour: +p.hour, week: monday };
+  const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday);
+  const from = new Date(Date.parse(date + 'T00:00:00Z') - 6 * 864e5).toISOString().slice(0, 10);
+  return { dow, hour: +p.hour, date, from };
 }
 export async function runWeekly(env, origin, dep) {
   await weeklyTables(env);
   const t = Date.now();
   let rows = [];
   try {
-    const r = await env.DB.prepare(`SELECT DISTINCT s.user_id, COALESCE(ps.tz, 'UTC') AS tz FROM push_subs s
+    const r = await env.DB.prepare(`SELECT DISTINCT s.user_id, COALESCE(wp.tz, ps.tz, 'UTC') AS tz,
+      COALESCE(wp.dow, ?2) AS dow, COALESCE(wp.hour, ?3) AS hour FROM push_subs s
       LEFT JOIN push_settings ps ON ps.user_id = s.user_id
-      JOIN users u ON u.id = s.user_id WHERE u.last_seen > ?1`).bind(t - 7 * 864e5).all();
+      LEFT JOIN weekly_prefs wp ON wp.user_id = s.user_id
+      JOIN users u ON u.id = s.user_id WHERE u.last_seen > ?1`).bind(t - 7 * 864e5, WEEKLY_PUSH.dow, WEEKLY_PUSH.hour).all();
     rows = r.results || [];
   } catch (e) { return; }                 /* no push tables yet: nobody to tell */
   for (const u of rows) {
     let L0; try { L0 = weeklyLocal(u.tz, t); } catch (e) { continue; }
-    if (!L0.sunday || L0.hour < 18 || L0.hour >= 22) continue;
+    if (L0.dow !== +u.dow || L0.hour < +u.hour || L0.hour >= +u.hour + WEEKLY_PUSH.window) continue;
     const ins = await env.DB.prepare('INSERT OR IGNORE INTO weekly_push (user_id, week, at) VALUES (?1,?2,?3)')
-      .bind(u.user_id, L0.week, t).run();
+      .bind(u.user_id, L0.from, t).run();
     if (!ins || !ins.meta || !ins.meta.changes) continue;
-    await dep.notify(env, u.user_id, { kind: 'weekly', title: dep.L('Підсумок тижня готовий', 'Your week in review is ready'),
-      body: dep.L('Що вийшло, що ні і на чому зосередитись', 'What worked, what did not, and what to focus on'),
-      tag: 'weekly-' + L0.week, url: '/?open=weekly' }, origin);
+    await dep.notify(env, u.user_id, { kind: 'weekly', title: dep.L('Тижневий звіт готовий', 'Your weekly report is ready'),
+      body: dep.L('Вага, їжа, обсяг, сон і рішення на наступний тиждень', 'Weight, food, volume, sleep and next week’s decisions'),
+      tag: 'weekly-' + L0.from, url: '/?open=weekly' }, origin);
   }
 }
 

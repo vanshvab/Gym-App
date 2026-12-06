@@ -9,7 +9,7 @@ import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, save
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readForm, str, list, recs } from './input.js';
-import { swapRoute, weeklyRoute, runWeekly, draftRoute } from './ai-coach.js';
+import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1214,6 +1214,7 @@ async function api(req, env, url, ctx) {
      body and reaches a model only through aiAsk(). */
   if (p === 'ai/swap' && method === 'POST') return swapRoute(env, me, body, AI_DEP);
   if (p === 'ai/weekly' && method === 'POST') return weeklyRoute(env, me, body, AI_DEP);
+  if (p === 'ai/weekly-prefs' && method === 'POST') return weeklyPrefsRoute(env, me, body, AI_DEP);
   if (p === 'ai/draft' && method === 'POST') return draftRoute(env, me, body, AI_DEP);
   if (p === 'ai/explain' && method === 'POST') {
     const brief = body && body.brief;

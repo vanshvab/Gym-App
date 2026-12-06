@@ -45,21 +45,39 @@ async function aiSwapRank(fromId,cands){
   return pick.length?{pick:pick}:null;
 }
 
-/* The week in review, written by the AI from the rules' facts — or null.
-   Kept in the state (ST.weekly, through save()) once it arrives, so the same
-   week opens with the same words on every device and offline, and the
-   Worker is not asked again: one generation a week. */
+/* The weekly report's summary and decision wording, written by the AI from
+   the rules' facts — or null. Kept in the state (ST.weekly, through save())
+   once it arrives, so the same week opens with the same words on every
+   device and offline, and the Worker is not asked again: one generation a
+   week. Decision wording is kept only for decisions the rules made. */
 function weeklyStore(){if(!ST.weekly||typeof ST.weekly!=='object')ST.weekly={};return ST.weekly}
-async function aiWeekly(facts){
-  const r=await aiCoachCall(AI_COACH.weekly,weeklyRequest(facts,LANGUAGE()));
+async function aiWeekly(facts,decs){
+  const r=await aiCoachCall(AI_COACH.weekly,weeklyRequest(facts,decs,LANGUAGE()));
   if(!r||r.off)return r&&r.off?r:null;
   const ok=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
   if(!ok(r.good)||!ok(r.bad)||!ok(r.focus)||!r.focus.length)return null;
+  /* The decisions keep the rules' own words: they are what a tap will do. */
   const ai={good:r.good.slice(0,4),bad:r.bad.slice(0,4),focus:r.focus.slice(0,3)};
-  weeklyStore()[facts.week]={ai:ai,at:Date.now()};
+  const all=weeklyStore(), rec=all[facts.week]||(all[facts.week]={});
+  rec.ai=ai; rec.at=Date.now();
   save();
   return ai;
 }
+/* When the report is due goes to the server, which sends the push at that
+   hour in the lifter's time zone. Sent when it changes and again whenever
+   it differs from what was last sent (a choice made on another device
+   arrives here by sync and is passed on). */
+let WEEKLY_PREFS_SENT='';
+function weeklyPrefsSync(force){
+  if(typeof signedIn!=='function'||!signedIn())return;
+  const p=weeklyPref(), tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
+  const at=ST.settings&&ST.settings.weekly&&ST.settings.weekly.at||0;
+  const sig=p.dow+'|'+p.hour+'|'+tz+'|'+at;
+  if(!force&&sig===WEEKLY_PREFS_SENT)return;
+  const was=WEEKLY_PREFS_SENT; WEEKLY_PREFS_SENT=sig;
+  api('ai/weekly-prefs',{method:'POST',body:{dow:p.dow,hour:p.hour,tz:tz,at:at}}).catch(function(){WEEKLY_PREFS_SENT=was});
+}
+if(typeof setInterval==='function')setInterval(function(){try{weeklyPrefsSync()}catch(e){}},30000);
 
 /* A week laid out by the AI, as the builder's days — or null. Only pooled
    catalogue ids come back; the rules then judge it (draftCheck) like any

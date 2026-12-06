@@ -107,9 +107,24 @@ const CONTROLS=[
    do:"draftSet('days',5);draftSet('min',75);draftSet('goal','cut');draftSet('prio','glutes')",
    read:"({d:ST.draftIn.days,m:ST.draftIn.min,g:ST.draftIn.goal,p:ST.draftIn.prio})"},
 
+  {name:'when the weekly report is due',
+   do:"weeklyWhenDay(2);weeklyWhenHour(20);closeSheet()",
+   read:"weeklyPref()",
+   also:x=>is(JSON.stringify(x),JSON.stringify({dow:2,hour:20}),'the report day and hour')},
+
   {name:'the reminders and what is counted',
    do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
    read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},
+
+  {name:'a decision of the weekly report applied, then undone',
+   /* The report's own buttons: Apply on the first decision, then Undo. A
+      six-week block, so next week is a hard one and there is a decision. */
+   do:"const m=ST.mesos.find(x=>x.active);m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}));save();"+
+      "TAB='prog';NAV=[{screen:'weekly',params:{}}];render();"+
+      "const id=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0].id;weeklyApplyTap(id);weeklyUndoTap(id)",
+   read:"(function(){const w=ST.weekly[weeklyWindow(new Date()).from],id=Object.keys(w.applied)[0];return{id:id,undone:w.applied[id].undone,"+
+        "plan:JSON.stringify(ST.mesos.find(x=>x.active).days.map(d=>d.slots.map(s=>s.ws)))}})()",
+   also:x=>is(x.undone,true,'undone must be stored as true, not as a missing field')},
 ];
 
 (async function(){

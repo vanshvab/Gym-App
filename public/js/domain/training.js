@@ -243,9 +243,11 @@ function measureOddities(list){
    analysis did. There is now this one function and nothing else.
    test/weight-pace.test.js holds every screen to it on real weigh-ins. */
 const PACE_DAYS=21, PACE_MIN_N=5, PACE_MIN_SPAN=10;
-function weightPace(){
-  const since=addDays(today(),-PACE_DAYS);
-  const pts=(ST.profile.bw||[]).filter(b=>b.date>=since&&b.date<=today()&&+b.kg>0).map(b=>({x:dayGap(since,b.date),y:+b.kg}));
+function weightPace(asOf){
+  /* asOf: the last day of the 21 — today, unless a past week is being looked
+     at (the weekly report's archive). The same line either way. */
+  const end=asOf||today(), since=addDays(end,-PACE_DAYS);
+  const pts=(ST.profile.bw||[]).filter(b=>b.date>=since&&b.date<=end&&+b.kg>0).map(b=>({x:dayGap(since,b.date),y:+b.kg}));
   if(pts.length<PACE_MIN_N)return null;
   const xs=pts.map(p=>p.x), span=Math.max.apply(null,xs)-Math.min.apply(null,xs);
   if(span<PACE_MIN_SPAN)return null;

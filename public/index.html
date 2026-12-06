@@ -1738,6 +1738,23 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .swrow .grow{min-width:0}
 .swrow b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swrow small{display:block;color:var(--fg-3);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the weekly report: the week switcher, figures that read first, verdict
+   colours, lines that wrap instead of ending in …, the decision's action row
+   and the week's photo strip. Spacing is the kit's: tokens and gaps only. */
+.wk-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);background:var(--tile);border-radius:var(--r)}
+.wk-range{flex:1 1 auto;min-width:0;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-step:disabled{opacity:.3}
+.wk-num{flex:none;max-width:55%;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-ok{color:var(--ok)}
+.wk-warn{color:var(--warn)}
+.wk-bad{color:var(--bad)}
+.wk-wrap .k-label,.wk-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.wk-note .k-label{font-size:var(--fs-sm);font-weight:400;color:var(--fg-3)}
+.wk-flat{display:contents}
+.wk-act{justify-content:flex-end}
+.wk-src{margin:0}
+.wk-phs{display:flex;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+.wk-ph{width:72px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:var(--ctl)}
 .wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
 .wkopen b{display:block}
 .wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
@@ -2513,6 +2530,7 @@ html,body{overscroll-behavior-x:none}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/supp.js"></script>
+<script src="js/data/strings/weekly.js"></script>
 <script src="js/core/private.js"></script>
 <script src="js/domain/muscles.js"></script>
 <script src="js/domain/body-map.js"></script>

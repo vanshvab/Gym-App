@@ -87,8 +87,5 @@
  "tab-train|tap|div.hero>div.tiny.dim>button.abbr",
  "tab-train|tap|div.sechead>button.infob",
  "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm",
- "tab-train|tap|div.tile.tall>div.cap>span.abbri",
- "weekly|old-back|button.backlink",
- "weekly|spill|li>b>span.abbri",
- "weekly|tap|li>b>span.abbri"
+ "tab-train|tap|div.tile.tall>div.cap>span.abbri"
 ]

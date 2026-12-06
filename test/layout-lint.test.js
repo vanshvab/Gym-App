@@ -48,7 +48,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    dots and charts that move their own content inside a still screen. Swipe
    rows move with a transform, not a scroll, so they need no entry. A new
    strip is added here on purpose, never to silence the check. */
-const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow';
+const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.wk-phs';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -84,11 +84,16 @@ const SCREENS=[
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
+  {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'chat',      go:"NAV=[{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'m',data:{with:{name:'masha',handle:'masha'},messages:[{at:n-90000000,mine:false,body:'Привіт'},{at:n-1000,mine:true,body:'Привіт!'}]},pending:[],draft:''}", root:'#chatv', input:'#msg_in'},
+  /* Last, because they lengthen the block: with next week a hard one the
+     report carries its decisions — as offered, then applied with Undo. */
+  {id:'weeklyFocus',  go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}]"},
+  {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
 ];
 
 /* Runs inside the page. Returns [{c, s, d}]. */

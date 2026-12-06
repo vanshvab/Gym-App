@@ -172,6 +172,15 @@ CREATE TABLE IF NOT EXISTS ai_weekly (
   created_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, week)
 );
+-- When each person wants the weekly report: weekday (0 Monday … 6 Sunday),
+-- hour and time zone. The newer choice wins (at). Friday 18:00 without a row.
+CREATE TABLE IF NOT EXISTS weekly_prefs (
+  user_id TEXT PRIMARY KEY,
+  dow INTEGER NOT NULL,
+  hour INTEGER NOT NULL,
+  tz TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
 -- Who has been told "your week in review is ready", so the Sunday push goes
 -- out once even though the cron runs every 15 minutes.
 CREATE TABLE IF NOT EXISTS weekly_push (
