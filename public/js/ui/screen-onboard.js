@@ -161,7 +161,6 @@ function obRedoImport(){
 function viewHow(first){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
-  const mine=ST.mesos.slice(-3).reverse();
   return(first?'':'<button class="backlink" onclick="back()">‹ Назад</button>')+
     '<h2 class="ptitle">Що тренуємо?</h2>'+
     /* What happens afterwards is the same either way and will be obvious
@@ -174,11 +173,7 @@ function viewHow(first){
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+
     opt('Перенести програму','З Hevy, PDF, фото, таблиці чи тексту.',"go('progImport')")+
     '</div>'+
-    (mine.length?'<div class="sectitle">Твої плани</div><div class="card" style="padding:4px 18px">'+mine.map(m=>
-      '<button class="lrow" style="width:100%;text-align:left" onclick="runFromPlan(\''+m.id+'\')">'+
-      '<span class="grow"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b><span class="tiny muted" style="display:block;margin-top:3px">'+
-      dayWord(m.days.length)+' · вправ: '+sum(m.days.map(d=>d.slots.length))+' · '+(m.plain?'без блоку':'мезоцикл')+'</span></span><span class="dim">›</span></button>').join('')+'</div>'+
-      '<p class="tiny muted" style="margin:8px 2px 0">Той самий план із початку: сети повертаються до першого тижня.</p>':'')+
+    planRows()+
     /* The way past. The first two steps each had one — "продовжити без
        акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
        did not want to build a plan right now was held here with the tab bar

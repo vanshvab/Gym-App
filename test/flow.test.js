@@ -291,8 +291,10 @@ t('from the training tab, with the app set up: both ways again, and a new start 
 
   /* the plan already there, started again — and run the other way */
   a.tap('Інша програма');
-  is(a.buttons().map(b=>/· (мезоцикл|без блоку) ›$/.exec(b.label)).filter(Boolean).map(x=>x[1]),['мезоцикл','без блоку','мезоцикл'],'newest first, and each says how it was run');
-  a.tap('Спліт по групах');
+  /* The plan that is on first and marked, then the rest newest first; a tap
+     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them. */
+  is(a.buttons().map(b=>/· (мезоцикл|без блоку) (›|Активний)$/.exec(b.label)).filter(Boolean).map(x=>x[1]),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
+  a.tap('Спліт по групах').tap('Почати заново');
   is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0,'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
   a.tap('Почати мезоцикл');
