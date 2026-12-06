@@ -21,7 +21,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
-  'domain/week-flow.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js',
+  'domain/week-flow.js','domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 function boot(){
@@ -602,6 +602,83 @@ t('recovery: a top set 4 % under the last one is a drop, one above it is not (Ep
   is(p.map(x=>[x.date,x.drop,Math.round(x.gapH)]),[['2026-03-04',true,72],['2026-03-08',false,96]]);
 });
 
+/* ---------- going into the deload early ---------- */
+/* The block from "block length through the engine": chest and back both hit
+   their local MRV in week 2 — every muscle it trains — so the engine says end
+   accumulation (mesoSignals.endNow). */
+function fatigued(B){
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const m=B.newMeso({name:'Cut short',weeks:5,goal:'bulk',days:[
+    {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3},{exId:id('Lat Pulldown'),sets:3}]},
+    {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}]});
+  B.activateMeso(m);
+  let n=0;
+  const run=(w,day,reps,rir)=>{
+    const d={id:'f'+(++n),date:B.addDays(B.today(),-20+n),started:Date.now(),mesoId:m.id,week:w,dayIdx:day,dayName:'x',
+      fb:{chest:{sore:1,pump:1},back:{sore:1,pump:1}},
+      entries:m.days[day].slots.map(sl=>({exId:sl.exId,rec:false,sets:[S(day?26:30,reps,rir),S(day?26:30,reps,rir),S(day?26:30,reps,rir)]}))};
+    B.ST.draft=d;B.commitSession(d);return d;
+  };
+  run(1,0,10,3);run(1,1,10,3);run(2,0,8,0);run(2,1,8,0);
+  return{m,run};
+}
+t('deload advice: the muscles at their ceiling, and next week before against the deload week after',()=>{
+  const {api:B}=boot(), {m}=fatigued(B);
+  const a=B.deloadAdvice(m);
+  ok(a,'no advice although the engine says end accumulation');
+  is([a.week,a.next,a.planned],[2,3,5]);
+  is(a.atMRV.slice().sort(),['back','chest']);
+  /* AFTER is RP's deload as the engine builds it: half of week 1's sets per
+     slot, 3 → round(1.5) = 2, at a reserve of 5 — four slots, 8 sets. */
+  a.days.forEach(d=>d.rows.forEach(r=>is([r.after.sets,r.after.rir],[2,5])));
+  is(a.sets.after,8);
+  /* BEFORE is the plan's own week 3 for each slot. */
+  a.days.forEach((d,di)=>d.rows.forEach((r,si)=>is(r.before.sets,m.days[di].slots[si].ws[2])));
+  is(a.sets.before,a.days.reduce((x,d)=>x+d.rows.reduce((y,r)=>y+r.before.sets,0),0));
+  is(a.muscles.chest.after,4,'two chest slots at 2 sets');
+});
+t('deload: start, then undo puts the planned weeks back exactly; too late once the deload is trained',()=>{
+  const {api:B}=boot(), {m,run}=fatigued(B);
+  const closed0=JSON.stringify(m.closed||{});
+  ok(B.deloadStart(m));
+  is([m.weeks,B.isDeload(m,3),m.ended.week,m.ended.planned,m.ended.undone],[2,true,2,5,false]);
+  ok(m.ended.at>1e12,'the decision carries no time, so the sync cannot tell it from an older one');
+  is(B.plannedSets(m,0,0,3),2,'the deload week is not RP\'s half of week 1');
+  is(B.deloadAdvice(m),null,'advice for a block already deloading');
+  ok(B.deloadCanUndo(m));
+  const t1=m.ended.at;
+  ok(B.deloadUndo(m));
+  is([m.weeks,JSON.stringify(m.closed),m.ended.undone],[5,closed0,true]);
+  ok(m.ended.at>t1,'the undo is not newer than the start');
+  ok(B.deloadAdvice(m),'after undo the case for deloading is back');
+  is(B.learnWeeks().obs,[],'an undone deload taught the block length');
+  ok(B.deloadStart(m));
+  run(3,0,8,5);                                   // the deload week has been trained
+  is(B.deloadCanUndo(m),false);is(B.deloadUndo(m),false);is(m.weeks,2);
+  is(B.learnWeeks().obs.map(o=>[o.kind,o.v]),[['held',2],['break',3]],'the block length did not learn from the deload started here');
+});
+t('deload: no advice without the signal, on a plain plan, or when the deload is next anyway',()=>{
+  const {api:B}=boot();
+  const k=block(B,'Calm','bulk');k.dayA(1,10,3);k.dayB(1,10,3);
+  is(B.deloadAdvice(k.m),null,'advice with nothing at its ceiling');is(B.deloadStart(k.m),false);
+  is(B.deloadAdvice(null),null);
+  const p=B.newMeso({name:'Plain',plain:true,days:[{name:'A',slots:[{exId:k.m.days[0].slots[0].exId,sets:3}]}]});
+  is(B.deloadAdvice(p),null);
+});
+t('deload: where state arrives, old records take the new shape and weeks follow the newest decision',()=>{
+  const {api:B}=boot();
+  const id=B.CAT.find(e=>e.name==='Dumbbell Bench Press').id;
+  const mk=(e,weeks)=>{const m=B.newMeso({name:'x',weeks:5,days:[{name:'A',slots:[{exId:id,sets:3}]}]});m.weeks=weeks;m.ended=e;B.ST.mesos.push(m);return m};
+  const legacy=mk({planned:5,at:2,date:'2026-11-01'},2);
+  const stale=mk({planned:5,week:3,at:1733500000000,date:'2026-11-01',closedBefore:{1:1},undone:false},5);
+  const undone=mk({planned:5,week:3,at:1733600000000,date:'2026-11-01',closedBefore:{1:1,2:1},undone:true},3);
+  is(B.normalizeDeload(),true);
+  is([legacy.ended.week,legacy.ended.at,legacy.weeks],[2,0,2],'an old record');
+  is([stale.weeks,!!stale.closed[3]],[3,true],'weeks that merged back to 5 over an active deload');
+  is([undone.weeks,JSON.stringify(undone.closed)],[5,'{"1":1,"2":1}'],'weeks left short after an undo arrived');
+  is(B.normalizeDeload(),false,'the second run changed something');
+});
+
 /* ---------- rest between sessions: the soreness check-in ---------- */
 function restPlan(B){
   const id=n=>B.CAT.find(e=>e.name===n).id;
@@ -690,6 +767,33 @@ t('rest on Ivan\'s real history: 48 h for every muscle',()=>{
   const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
   R.importCommit([R.importInspect('workouts.csv',csv)],{});
   ok(Object.keys(R.MUS).every(k=>R.muscleRestH(k)===48),'nine workouts lengthened a rest');
+});
+
+/* ---------- decisions on every sync path ---------- */
+function decSync(){
+  const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
+  const line=re=>{const m=src.match(re);if(!m)throw new Error('sync.js changed: '+re);return m[0]};
+  const body=line(/^const syncRec=.*$/m)+'\n'+line(/^const syncAt=.*$/m)+'\n'+line(/^const syncPath=.*$/m)+'\n'+
+    src.slice(src.indexOf('const SYNC_DECISIONS='),src.indexOf('/* ---------- what was deleted'));
+  const cl={rev:1};
+  return new Function('CL',body+';return{syncRemember,syncGuardPush,syncKeepDecisions,syncDecPaths}')(()=>cl);
+}
+t('an answer to a learned proposal and hand landmarks are decisions on every sync path, not only on a merge',()=>{
+  const S=decSync();
+  const mine={learn:{on:true,dec:{'mrv:chest:gain':{choice:'reset',from:18,at:300}}},profile:{lmSet:{biceps:{off:true,at:300}}}};
+  const older={learn:{on:true,dec:{'mrv:chest:gain':{choice:'accept',v:18,from:20,at:100}}},profile:{lmSet:{biceps:{mev:8,mav:14,mrv:18,at:100}}}};
+  /* an older copy arriving does not undo what was decided here */
+  const kept=S.syncKeepDecisions(JSON.parse(JSON.stringify(older)),mine);
+  is(kept.learn.dec['mrv:chest:gain'].choice,'reset','an older "accept" arriving undid a reset made here');
+  is(kept.profile.lmSet.biceps,{off:true,at:300},'older hand numbers came back over a reset');
+  /* a newer decision from elsewhere is taken */
+  const newer={learn:{on:true,dec:{'mrv:chest:gain':{choice:'accept',v:18,at:900}}},profile:{lmSet:{}}};
+  is(S.syncKeepDecisions(JSON.parse(JSON.stringify(newer)),mine).learn.dec['mrv:chest:gain'].at,900);
+  /* and a state that went backwards is never pushed */
+  S.syncRemember(mine);
+  const sent=S.syncGuardPush(JSON.parse(JSON.stringify(older)));
+  is([sent.learn.dec['mrv:chest:gain'].choice,sent.profile.lmSet.biceps.off],['reset',true],'a backwards state was sent to the account');
+  is(S.syncDecPaths(['food','phase'],[mine]),[['food','phase']],'a fixed path stays as it is');
 });
 
 /* ---------- migration ---------- */

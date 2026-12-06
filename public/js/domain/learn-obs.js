@@ -170,13 +170,13 @@ function lrnShare(ss){
 }
 function lrnBlockWeeks(m){
   if(m.plain)return{obs:[],skip:null};
-  const ended=!!m.ended, done=ended||mesoFinished(m);
+  const ended=isEnded(m), done=ended||mesoFinished(m);
   if(!done)return{obs:[],skip:null};
   const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week));
   if(!ss.length)return{obs:[],skip:null};
   const share=lrnShare(ss);
   if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
-  const ran=ended?m.ended.at:m.weeks, st=m.mus||{};
+  const ran=ended?endedWeek(m):m.weeks, st=m.mus||{};
   const trained=Object.keys(plannedDirect(m,ran)).filter(k=>MUS[k]);
   const atMRV=trained.filter(k=>st[k]&&st[k].mrv>0&&(st[k].mrvWeek||0)<=ran);
   const fatigue=atMRV.length>=2&&atMRV.length*2>=trained.length;

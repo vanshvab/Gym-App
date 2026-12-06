@@ -161,6 +161,7 @@ load();ploadPrivate();applyTheme();
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
+try{if(normalizeDeload())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
 try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they

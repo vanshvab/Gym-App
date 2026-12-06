@@ -143,7 +143,20 @@ function syncMerge(a,b,d){
    carrying `at` is a decision: if this device holds a newer one than the
    state arriving, this device keeps it. Which records those are is listed
    here, once. */
-const SYNC_DECISIONS=[['food','phase']];
+const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*']];
+/* A path ending in '*' stands for every key of that object: each answer to
+   a learned proposal (learn.dec, one per muscle and goal) and each muscle's
+   hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
+   and listing sixty paths by hand would go stale with the first new muscle.
+   The keys are whatever the states at hand hold, plus any this device
+   remembers having decided. */
+function syncDecPaths(p,states,remembered){
+  if(p[p.length-1]!=='*')return[p];
+  const parent=p.slice(0,-1), pre=parent.join('.')+'.', keys={};
+  (states||[]).forEach(st=>{const o=syncPath(st,parent);if(o)Object.keys(o).forEach(k=>{keys[k]=1})});
+  Object.keys(remembered||{}).forEach(k=>{if(k.indexOf(pre)===0)keys[k.slice(pre.length)]=1});
+  return Object.keys(keys).map(k=>parent.concat([k]));
+}
 /* The newest decision this device has ever held, kept beside the session so
    it survives a reload. A push replaces the account's copy outright, so
    without this a device whose own state had gone backwards — a tab resumed
@@ -151,7 +164,7 @@ const SYNC_DECISIONS=[['food','phase']];
    state into the account and every other device would take it. */
 function syncRemember(st){
   const c=CL(); if(!syncRec(c.dec))c.dec={};
-  for(const p of SYNC_DECISIONS){
+  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[st])){
     const o=syncPath(st,p.slice(0,-1)); if(!o)continue;
     const v=o[p[p.length-1]]; if(!syncRec(v))continue;
     const key=p.join('.'), at=syncAt(v)||0, had=c.dec[key];
@@ -162,7 +175,7 @@ function syncRemember(st){
    is about to be sent is older than it. */
 function syncGuardPush(snap){
   const c=CL(); if(!syncRec(c.dec))return snap;
-  for(const p of SYNC_DECISIONS){
+  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[snap],c.dec)){
     const key=p.join('.'), had=c.dec[key]; if(!syncRec(had))continue;
     const o=syncPath(snap,p.slice(0,-1)); if(!o)continue;
     const k=p[p.length-1], v=o[k];
@@ -172,7 +185,7 @@ function syncGuardPush(snap){
 }
 function syncKeepDecisions(incoming,local){
   if(!CL().rev)return incoming;          // nothing was ever decided on this device
-  for(const p of SYNC_DECISIONS){
+  for(const p0 of SYNC_DECISIONS)for(const p of syncDecPaths(p0,[local,incoming])){
     const mine=syncPath(local,p.slice(0,-1)), theirs=syncPath(incoming,p.slice(0,-1));
     if(!mine||!theirs)continue;
     const k=p[p.length-1], a=mine[k], b=theirs[k];
@@ -263,6 +276,7 @@ function syncApply(state){
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
+  if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
