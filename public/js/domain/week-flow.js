@@ -29,11 +29,28 @@ function sessMuscles(s){
   });
   return out;
 }
-/* Muscles trained directly in the last REC_HOURS, from any plan: a tired
-   muscle is tired whichever plan tired it. */
+/* How many hours a muscle needs between sessions. The calculation is the
+   self-learning's (domain/learn-obs.js, learnRecovery): when the lifter's own
+   history shows the muscle performs worse under 60 h than over 72 h, it
+   needs the long rest; otherwise the default 48 h. Learning switched off
+   means the default. Proposed to move into learn*.js as muscleRestH(k). */
+function muscleRestH(k){
+  if(typeof learnRecovery==='function'&&(typeof learnOn!=='function'||learnOn())){
+    const r=learnRecovery(k);
+    if(r&&r.why==='needsLong'&&typeof LRN!=='undefined')return LRN.recLong;
+  }
+  return REC_HOURS;
+}
+const REC_LOOK_H=72;  /* no muscle is held longer than this */
+/* Muscles still recovering now, from any plan: a tired muscle is tired
+   whichever plan tired it. Only muscles trained in the last 72 h are asked
+   about, so the learned figure is worked out for a handful, not for all. */
 function recentMuscles(now){
-  const from=(now||Date.now())-REC_HOURS*3600e3, out={};
-  (ST.sessions||[]).forEach(s=>{if(sessMs(s)>=from)Object.assign(out,sessMuscles(s))});
+  const t=now||Date.now(), last={};
+  (ST.sessions||[]).forEach(s=>{const ms=sessMs(s);if(t-ms>REC_LOOK_H*3600e3)return;
+    Object.keys(sessMuscles(s)).forEach(k=>{if(!last[k]||ms>last[k])last[k]=ms})});
+  const out={};
+  Object.keys(last).forEach(k=>{if((t-last[k])/3600e3<muscleRestH(k))out[k]=1});
   return out;
 }
 /* The muscles a plan day trains directly. */
@@ -60,4 +77,80 @@ function weekRecDay(m,w,now){
     if(share<bestN){best=i;bestN=share;bestT=tired}
   });
   return{day:best,tired:bestT};
+}
+
+/* ---------- ending a week by hand ----------
+   The second of the two ways a week ends. What was skipped is said first, and
+   stays on the plan afterwards (m.skip[w]) so nothing reads a skipped session
+   as a session with zero sets:
+     m.skip[w] = {days:[day indices], mus:[muscles], prev:{'d.si':sets}, at}
+   For every muscle whose session was skipped, next week does not climb: its
+   slots repeat this week's sets. The sets they had are kept in `prev`, which
+   is what "take the week back" puts back. */
+
+/* What ending week w now would skip: the open days, and the muscles they train. */
+function weekSkipSummary(m,w){
+  const days=openDays(m,w), mus={};
+  days.forEach(d=>dayMuscles(m,d).forEach(k=>{mus[k]=1}));
+  return{days,mus:Object.keys(mus)};
+}
+
+function endWeek(m,w){
+  if(!m||mesoWeek(m)!==w)return false;
+  const S=weekSkipSummary(m,w), prev={};
+  plainExtend(m,w+1);
+  /* Next week repeats this week's sets for every muscle that missed a
+     session. Not into a deload: the deload's sets are its own. */
+  if(w+1<=m.weeks&&!isDeload(m,w+1)){
+    m.days.forEach((day,d)=>day.slots.forEach((sl,si)=>{
+      const ex=exById(sl.exId); if(!ex||!ex.pri.some(k=>S.mus.indexOf(k)>=0))return;
+      const now=plannedSets(m,d,si,w), next=plannedSets(m,d,si,w+1);
+      if(next>now){prev[d+'.'+si]=next;setPlanned(m,d,si,w+1,now)}
+    }));
+  }
+  m.skip=m.skip||{};
+  m.skip[w]={days:S.days,mus:S.mus,prev,at:Date.now()};
+  closeWeek(m,w);
+  return true;
+}
+
+/* A week ended by mistake can be taken back while the new week is untouched:
+   no session and no open workout in it. After the first set, there is no way
+   back — the new week has begun on its own numbers. */
+function canReopenWeek(m){
+  if(!m)return 0;
+  const w=mesoWeek(m)-1;
+  if(w<1||!(m.closed&&m.closed[w])||!(m.skip&&m.skip[w]))return 0;
+  if(ST.sessions.some(s=>s.mesoId===m.id&&s.week>w))return 0;
+  if(ST.draft&&ST.draft.mesoId===m.id&&ST.draft.week>w&&ST.draft.entries.some(en=>en.sets.some(x=>x.done)))return 0;
+  return w;
+}
+function reopenWeek(m){
+  const w=canReopenWeek(m); if(!w)return false;
+  const S=m.skip[w];
+  Object.keys(S.prev||{}).forEach(k=>{const p=k.split('.');if(m.days[+p[0]]&&m.days[+p[0]].slots[+p[1]])setPlanned(m,+p[0],+p[1],w+1,S.prev[k])});
+  m.skip[w]=null;
+  m.closed[w]=0;
+  return save();
+}
+
+/* ---------- a week that has gone on too long ----------
+   The week began with its first session, or, before any, when the week
+   before it ended (its last session). Seven days on with days still open,
+   the home screen asks; it never closes anything by itself. */
+const WEEK_STALE_DAYS=7;
+function weekStartMs(m,w){
+  const mine=ST.sessions.filter(s=>s.mesoId===m.id);
+  const inW=mine.filter(s=>s.week===w).map(sessMs);
+  if(inW.length)return Math.min.apply(null,inW);
+  const before=mine.filter(s=>s.week<w).map(sessMs);
+  if(before.length)return Math.max.apply(null,before);
+  return sessMs({date:m.start});
+}
+/* Whole days week w has been running, or 0 when it is not overdue. */
+function weekOverdue(m,w,now){
+  if(!m||mesoFinished(m)||!openDays(m,w).length)return 0;
+  if(!ST.sessions.some(s=>s.mesoId===m.id))return 0;           // nothing trained in this plan yet: nothing is late
+  const d=Math.floor(((now||Date.now())-weekStartMs(m,w))/864e5);
+  return d>=WEEK_STALE_DAYS?d:0;
 }

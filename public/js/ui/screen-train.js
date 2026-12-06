@@ -67,7 +67,7 @@ function viewTrainBody(m){
     '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>';
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
-  let h=trainSignals(m)+trainBento(m,w);
+  let h=reopenCard(m)+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
@@ -98,8 +98,8 @@ function viewTrainBody(m){
       (done?'<span class="pill ok">Готово</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';
-  if(!fin&&w===cur&&doneN>0&&doneN<m.days.length)
-    h+='<button class="btn sm ghost block" style="margin-top:10px" onclick="skipWeekRest(\''+m.id+'\','+w+')">Закрити тиждень без решти днів</button>';
+  if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))
+    h+='<button class="btn sm ghost block" id="endweek" style="margin-top:10px" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
 
   /* The rest of the training section as one grouped list, the way iOS lays
      out "more places to go": four pill buttons in a 2x2 grid read as a pile
@@ -132,11 +132,38 @@ function otherDaySheet(id){
         '<small>'+esc(i===rec?t('train.recommended'):tired.length?t('train.tiredLine',{list:tired.map(mn).join(', ')}):t('train.restedLine'))+'</small></span></button>';
     }).join('')+'</div>');
 }
-function skipWeekRest(id,w){
-  const m=ST.mesos.find(x=>x.id===id);
-  confirmSheet('Закрити тиждень?','Дні, що лишились, вважатимуться пропущеними. План перейде до наступного тижня.','Закрити тиждень',function(){
-    closeWeek(m,w);VW=null;render();
-  });
+/* Ending the week by hand: what is skipped is said before anything happens. */
+function endWeekSheet(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  const w=mesoWeek(m), S=weekSkipSummary(m,w);
+  sheet('<h3>'+esc(t('train.endWeekQ',{w:w}))+'</h3>'+
+    '<p class="muted sm" id="endsum">'+esc(t('train.skippedDays',{n:S.days.length}))+': '+
+      esc(S.days.map(d=>'D'+(d+1)+' '+m.days[d].name).join(', '))+'</p>'+
+    (S.mus.length?'<p class="muted sm" style="margin-top:8px">'+esc(t('train.skippedMus',{list:S.mus.map(mn).join(', ')}))+'</p>':'')+
+    '<p class="tiny dim" style="margin-top:8px">'+esc(t('train.endWeekHow'))+'</p>'+
+    '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">'+esc(tr('Скасувати'))+'</button>'+
+    '<button class="btn grow primary" id="endweekok" onclick="endWeekDo(\''+id+'\')">'+esc(t('train.endWeek'))+'</button></div>');
+}
+function endWeekDo(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m){closeSheet();return}
+  const w=mesoWeek(m);
+  endWeek(m,w);closeSheet();VW=null;render();
+  toast(t('train.weekEnded',{w:w}),{kind:'info',action:{label:t('train.reopenWeek'),fn:function(){reopenWeek(m);render()}}});
+}
+/* Shown while a week ended by hand can still be taken back. */
+function reopenCard(m){
+  const w=canReopenWeek(m); if(!w)return'';
+  return'<div class="card" id="reopencard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekEndedCard',{w:w,n:(m.skip[w].days||[]).length}))+'</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('train.reopenUntil'))+'</p>'+
+    '<button class="btn sm block" style="margin-top:12px" onclick="reopenWeek(ST.mesos.find(x=>x.id===\''+m.id+'\'));render()">'+esc(t('train.reopenWeek'))+'</button></div>';
+}
+/* Seven days into a week with days still open: ask, close nothing. */
+function overdueCard(m,w){
+  const d=weekOverdue(m,w); if(!d)return'';
+  const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
+  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+    '<div class="row" style="margin-top:12px"><button class="btn sm primary grow" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
+    '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
 }
 
 /* What the block is telling the lifter. MRV is surfaced here, not buried. */
