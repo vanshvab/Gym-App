@@ -507,12 +507,45 @@ button.bpslot{font:inherit;padding:0}
 .wbtns{display:grid;grid-template-columns:1fr 1fr 48px 48px;gap:8px;margin-top:14px}
 .wbtns .wic{padding:0;display:grid;place-items:center}
 .wbtns .wic:disabled{opacity:.35}
-.wweek{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:14px;align-items:end}
-.wd{display:flex;flex-direction:column;align-items:center;gap:5px}
-.wdt{width:100%;height:46px;border-radius:5px;background:color-mix(in srgb,var(--fg) 8%,transparent);
+/* The water week: seven columns, each a button that opens its day. No gap
+   between the buttons — the space between the bars is the buttons' own
+   padding, so each one keeps a 44 px tap target on a 375 px screen. The goal
+   is a dashed line drawn by the track's own background at --wg from the
+   bottom; no positioned element. */
+.wweek{display:grid;grid-template-columns:repeat(7,1fr);margin-top:var(--sp-3)}
+.wd{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);min-height:44px;min-width:0;
+  padding:var(--sp-1);border:0;background:none;color:inherit;font:inherit;border-radius:8px;cursor:pointer}
+.wd[aria-current]{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.wdv{font-size:var(--fs-xs);color:var(--fg-2);line-height:1.2}
+.wdn{font-size:var(--fs-xs);color:var(--fg-3);line-height:1.2}
+.wd.today .wdn{color:var(--fg);font-weight:700}
+.wdt{width:100%;height:46px;border-radius:5px;background-color:color-mix(in srgb,var(--fg) 8%,transparent);
   display:flex;align-items:flex-end;overflow:hidden}
+.wdt.goal{background-image:linear-gradient(to top,transparent calc(var(--wg) - 1px),color-mix(in srgb,var(--fg) 45%,transparent) calc(var(--wg) - 1px),color-mix(in srgb,var(--fg) 45%,transparent) var(--wg),transparent var(--wg))}
+.wd.today .wdt{box-shadow:inset 0 0 0 1px var(--fg-3)}
 .wdf{display:block;width:100%;background:color-mix(in srgb,#3b8cf0 40%,transparent);border-radius:5px}
 .wdf.hit{background:linear-gradient(#7cc4ff,#1f6fe5)}
+.wdf.live{opacity:.55}
+.wsum{margin-top:var(--sp-2)}
+/* The macro week on the food dashboard: a key, then seven day buttons. */
+.dwbody{display:grid;gap:var(--sp-3)}
+.dwkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-1) var(--sp-3)}
+.dwk{display:flex;align-items:baseline;gap:var(--sp-1);min-width:0;font-size:var(--fs-xs)}
+.dwk i{width:8px;height:8px;border-radius:2px;flex:none;align-self:center}
+.dwkl{color:var(--fg-2)}
+.dwk b{font-size:var(--fs-sm)}
+.dwkg{color:var(--fg-3);white-space:nowrap}
+.dwgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dwcol{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-1);min-width:0;min-height:44px;
+  padding:var(--sp-1);border:0;background:none;color:inherit;font:inherit;border-radius:8px;cursor:pointer}
+.dwcol[aria-current]{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.dwcol.ahead .dwt{opacity:.4}
+.dwcol:disabled{opacity:.4;cursor:default}
+.dwn{font-size:var(--fs-xs);color:var(--fg-3);text-align:center;line-height:1.2}
+.dwcol.today .dwn{color:var(--fg);font-weight:700}
+.dwt{height:20px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent);display:flex;align-items:flex-end;overflow:hidden}
+.dwt span{display:block;width:100%}
+.dwcol.today .dwt{box-shadow:inset 0 0 0 1px var(--fg-3)}
 
 /* ---- the program wizard ----
    One question a screen, with the bar that says how far through it is. */

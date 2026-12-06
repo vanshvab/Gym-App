@@ -102,6 +102,20 @@ function dayWaterSlots(date){
    up, on the hour — awake, not yet out of the door. */
 function dayMorningHour(date){return Math.min(21,Math.max(6,Math.ceil((dayFor(date).wake+60)/60)))}
 
+/* Is this day over, so that what was logged on it is the whole of it? A past
+   date is; a date ahead is not; today is over once the bedtime in My day has
+   passed. A bedtime after midnight (sleep earlier on the clock than waking)
+   falls on the next date, so today stays open until midnight. A tally of
+   "days at the goal" counts only closed days: an evening still to come is not
+   a missed goal. `now` (minutes since midnight) is passed in by the tests. */
+function dayClosed(date,now){
+  const t=today();
+  if(date<t)return true;
+  if(date>t)return false;
+  const d=dayFor(date), m=now!=null?now:minsNow();
+  return d.sleep>d.wake&&m>=d.sleep;
+}
+
 /* ---------- the two old copies, read once into the new record ----------
    Runs where state arrives (app.js at boot, sync.js after a pull), never on a
    read. The meal settings were the ones in Settings, so their hours win where

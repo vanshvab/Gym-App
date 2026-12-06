@@ -49,6 +49,7 @@ strings('food',{
                  'Для макросів із позначкою — у джерелі немає числа. Вони не рахуються як 0 — їх просто немає в сумі дня.'],
   dayAhead:     ['This day hasn’t come yet: plan food here. Water and supplements are ticked on the day, and planned food counts in no total until then.',
                  'Цей день ще попереду: тут можна спланувати їжу. Воду й добавки відмітиш, коли він прийде, а заплановане до того не рахується в жодних підсумках.'],
+  suppUnmarked: ['not ticked', 'не відмічено'],
   suppNoneDay:  ['Nothing on this day — only on training days.',
                  'Цього дня нічого — лише в дні тренувань.'],
   lookupWait:   ['Looking up…', 'Шукаю…'],
@@ -65,4 +66,15 @@ strings('food',{
                      few:'{n} продукти сьогодні без частини макросів — ці суми нижчі за реальні.',
                      many:'{n} продуктів сьогодні без частини макросів — ці суми нижчі за реальні.',
                      other:'{n} продукту сьогодні без частини макросів — ці суми нижчі за реальні.'}},
+
+  /* the water card's week: one column per day, a tap opens that day */
+  waterAvg:     {en:{one:'Average {avg} L of {goal} · goal met on {hit} of {n} day',
+                     other:'Average {avg} L of {goal} · goal met on {hit} of {n} days'},
+                 uk:{one:'В середньому {avg} л з {goal} · ціль {hit} з {n} дня',
+                     few:'В середньому {avg} л з {goal} · ціль {hit} з {n} днів',
+                     many:'В середньому {avg} л з {goal} · ціль {hit} з {n} днів',
+                     other:'В середньому {avg} л з {goal} · ціль {hit} з {n} днів'}},
+  waterBarDay:  ['{day}: {ml} ml. Open this day', '{day}: {ml} мл. Відкрити цей день'],
+  waterBarNone: ['{day}: nothing logged. Open this day', '{day}: нічого не записано. Відкрити цей день'],
+  waterL:       ['{v} L', '{v} л'],
 });

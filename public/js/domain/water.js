@@ -113,11 +113,28 @@ function waterDays(n){
   }
   return out;
 }
-/* How many days of the last n hit the goal. Null when there is no goal: a
-   streak against nothing is not a streak. */
-function waterHits(n){
+/* The week as the card draws it: the last seven dates ending today, each
+   with whether anything was logged at all and whether the day is over.
+   A day with no entry is "no data", not "0 ml": the log keeps no zeros
+   (addWater deletes a day brought back to nothing), so an empty day is one
+   nobody wrote down, and counting it as a miss would be a verdict on a
+   number that does not exist. */
+function waterWeek(){
+  const t=today();
+  return waterDays(7).map(function(x){
+    return{date:x.date,ml:x.ml,has:x.ml>0,closed:dayClosed(x.date),today:x.date===t};
+  });
+}
+/* The line under the week: the average over the days that have an entry and
+   are over, against the goal, and on how many of them the goal was reached.
+   Today joins once its bedtime has passed (dayClosed). Null with no goal or
+   no such day — too little data is silence. */
+function waterSummary(){
   const g=waterGoal(); if(!(g>0))return null;
-  return waterDays(n||7).filter(function(x){return x.ml>=g}).length;
+  const days=waterWeek().filter(function(x){return x.has&&x.closed});
+  if(!days.length)return null;
+  const tot=days.reduce(function(a,x){return a+x.ml},0);
+  return{n:days.length,avg:tot/days.length,hit:days.filter(function(x){return x.ml>=g}).length,goal:g};
 }
 /* Is water being logged well enough to be worth naming as a candidate when
    the scale does not agree with the food? Four of the last seven days with

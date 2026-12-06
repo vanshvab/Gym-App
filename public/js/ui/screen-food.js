@@ -528,51 +528,46 @@ function macroL(k){
   return (LANGUAGE()==='en'?en:uk)[k]||k;
 }
 
-/* ---------- weekly grid, consumed or remaining ---------- */
+/* ---------- weekly grid, consumed or remaining ----------
+   One column per day of this week, each a button that opens its day on the
+   whole food screen (pickDay, the same as the strip at the top) so its food,
+   water and supplements can be put right there. Inside a column, four short
+   tracks — kcal, protein, fat, carbs — fill against the target. The macro
+   names and the open day's figures sit in a key above, which is what lets
+   the columns take the full width: seven 44 px tap targets on a 375 px phone,
+   where the old rows with a name on the left and a total on the right left
+   each day 30 px and no way to open it. */
+const DASH_MACROS=[['kcal','var(--hi)'],['p','var(--signal)'],['f','var(--warn)'],['c','var(--cool)']];
 function dashWeek(){
-  const ws=weekStart(today()), g0=ST.food.goals, g={kcal:fnum(g0.kcal),p:fnum(g0.p),c:fnum(g0.c),f:fnum(g0.f)};
+  const ws=weekStart(today()), open=foodDay(), g0=ST.food.goals, t0=today();
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
-  const rows=[['kcal',g.kcal,'var(--hi)'],['p',g.p,'var(--signal)'],['f',g.f,'var(--warn)'],['c',g.c,'var(--cool)']];
-
-  /* Four rows of columns with nothing naming them: the `lab` table above was
-     written and then never used, so the only words on the block were "0" and
-     "з 0" and it could not be read at all. Each row says what it is, and the
-     week has its days along the top. */
-  const GRID='display:grid;grid-template-columns:34px repeat(7,1fr) 58px;gap:4px;align-items:end';
-  let h='<div class="dashttl">Тиждень по БЖВ</div>';
-  /* The weekday names come from the date, not from a list of Ukrainian
-     abbreviations: a two-letter dictionary key is exactly the kind that
-     matches inside a longer word, and the browser already knows these. */
-  h+='<div style="'+GRID+';margin-bottom:6px"><span></span>'+
-     days.map(x=>'<span class="tiny '+(x.d===today()?'':'dim')+'" style="text-align:center">'+
-       esc(new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</span>').join('')+
-     '<span></span></div>';
-  rows.forEach(([k,goal,col])=>{
-    h+='<div style="'+GRID+';margin-bottom:10px">'+
-       '<span class="tiny dim" style="padding-bottom:2px">'+macroL(k)+'</span>';
-    days.forEach(x=>{
-      const val=k==='kcal'?x.t.kcal:x.t[k];
-      const shown=WGMODE==='consumed'?val:Math.max(0,goal-val);
-      const pct=goal?Math.min(100,shown/goal*100):0;
-      const isToday=x.d===today(), ahead=x.d>today();
-      /* This was var(--bg-3), which is not a token the app defines, so the
-         empty part of every column was invisible and the block looked like
-         a row of outlines. */
-      /* The empty part of a column has to be visible against the card it sits
-         on; --tile-2 is four points away from --tile and disappeared. */
-      h+='<div style="height:38px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent);position:relative;overflow:hidden;'+
-        (isToday?'outline:1px solid var(--fg-3);outline-offset:1px':'')+(ahead?';opacity:.4':'')+'"'+(ahead?' data-ahead="1"':'')+'>'+
-        '<div style="position:absolute;left:0;right:0;bottom:0;height:'+pct+'%;background:'+(val?col:'var(--line)')+'"></div></div>';
+  const val=(tt,k)=>k==='kcal'?tt.kcal:tt[k];
+  const show=(v,goal)=>WGMODE==='consumed'?v:Math.max(0,goal-v);
+  const ot=dayTotals(open);
+  let h='<div class="dashttl">Тиждень по БЖВ</div><div class="dwbody"><div class="dwkey">'+
+    DASH_MACROS.map(function(m){
+      const goal=+g0[m[0]]||0;
+      return'<span class="dwk"><i style="background:'+m[1]+'"></i><span class="dwkl">'+esc(macroL(m[0]))+'</span>'+
+        '<b class="num">'+fnum(show(val(ot,m[0]),goal))+'</b><span class="dwkg num">/ '+fnum(goal)+'</span></span>';
+    }).join('')+'</div><div class="dwgrid">';
+  days.forEach(function(x){
+    const wd=new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
+    h+='<button class="dwcol'+(x.d===t0?' today':'')+(x.d>t0?' ahead':'')+'" onclick="pickDay(\''+x.d+'\')"'+
+      (x.d===open?' aria-current="date"':'')+(x.d>dayMax()?' disabled':'')+'><span class="dwn">'+esc(wd)+'</span>';
+    DASH_MACROS.forEach(function(m){
+      const goal=+g0[m[0]]||0, v=val(x.t,m[0]);
+      const pct=goal?Math.min(100,show(v,goal)/goal*100):0;
+      h+='<span class="dwt"><span style="height:'+pct.toFixed(0)+'%;background:'+(v?m[1]:'var(--line)')+'"></span></span>';
     });
-    const tot=k==='kcal'?dayTotals(today()).kcal:dayTotals(today())[k];
-    h+='<div style="text-align:right"><b class="num sm">'+(WGMODE==='consumed'?tot:Math.max(0,goal-tot))+'</b>'+
-       '<div class="tiny dim num">з '+goal+'</div></div></div>';
+    h+='</button>';
   });
-  h+='<div class="row" style="justify-content:center;margin-top:4px">'+
-     '<button class="pill '+(WGMODE==='consumed'?'acc':'')+'" onclick="WGMODE=\'consumed\';render()">Спожито</button>'+
-     '<button class="pill '+(WGMODE==='left'?'acc':'')+'" onclick="WGMODE=\'left\';render()">Лишилось</button></div>';
+  h+='</div>'+uiChips([['consumed','Спожито'],['left','Лишилось']],WGMODE,'dashWkMode')+'</div>';
   return h;
 }
+
+/* Consumed or left: a view of the same week, kept for this session only like
+   the open day. */
+function dashWkMode(v){WGMODE=v==='left'?'left':'consumed';render()}
 
 /* ---------- insight cards ---------- */
 function insightCard(title,sub,body,value,unit){

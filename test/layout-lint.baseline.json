@@ -60,7 +60,6 @@
  "newEx|old-back|div.nxtop>button.backlink",
  "strategy|touch|div.card>div.stnr / div.card>div.stnr.ok",
  "tab-food|tap|div.grow>div.row>button.btn.sm",
- "tab-food|tap|section.dashcard>div.row>button.pill",
  "tab-me|tap|div.mehead>button.iconbtn.mehgear",
  "tab-me|tap|div.sechead>button.seclink",
  "tab-prog|spill|button.grow>div.tiny.dim>span.abbri",

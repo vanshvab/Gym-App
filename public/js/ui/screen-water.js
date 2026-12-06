@@ -87,18 +87,42 @@ function waterCard(){
     '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
     '<button class="btn wic" aria-label="'+esc(tr('Налаштувати'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button>'+
     '</div>';
-  /* The week, as a row of columns against the goal line. Seven numbers would
-     be a table; this says "three good days and four short ones" at a look. */
-  const days=waterDays(7), mx=Math.max(goal||0,Math.max.apply(null,days.map(function(x){return x.ml})))||1;
-  h+='<div class="wweek">'+days.map(function(x){
-    const hit=goal>0&&x.ml>=goal;
-    return'<span class="wd"><span class="wdt"><span class="wdf'+(hit?' hit':'')+
-      '" style="height:'+(x.ml/mx*100).toFixed(0)+'%"></span></span>'+
-      '<span class="tiny dim">'+esc(new Date(x.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'narrow'}))+'</span></span>';
-  }).join('')+'</div>';
-  const hits=waterHits(7);
-  if(hits!==null)h+='<div class="tiny dim" style="margin-top:8px">'+hits+' з 7 днів із набраною ціллю</div>';
+  h+=waterWeekHtml(d,goal);
   return h+'</div>';
+}
+
+/* The week under the card: one column per day against the goal line, the
+   litres above each, the weekday below. A column is a button that opens its
+   day on the whole food screen (pickDay, the same as the strip at the top),
+   so a day's water, supplements and food can be put right there.
+   - A day with no entry shows "—" and an empty column: no data, not zero.
+   - Today is marked, and its column is lighter until the day is over (My
+     day's bedtime): an evening still to come is not a shortfall.
+   - The open day carries aria-current, so the column you are on is visible.
+   The line below counts only days that have an entry and are over. */
+function waterWeekHtml(open,goal){
+  const days=waterWeek();
+  /* Headroom above the goal, so its line sits inside the track where it can
+     be seen instead of on the rounded top edge. */
+  const top=Math.max((goal||0)*1.2,Math.max.apply(null,days.map(function(x){return x.ml}))*1.05)||1;
+  const gp=goal>0?(goal/top*100).toFixed(1):null;
+  let h='<div class="wweek"'+(gp!=null?' style="--wg:'+gp+'%"':'')+'>';
+  days.forEach(function(x){
+    const wd=new Date(x.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
+    const hit=goal>0&&x.ml>=goal, live=x.today&&!x.closed;
+    const lab=x.has?t('food.waterBarDay',{day:wd,ml:x.ml}):t('food.waterBarNone',{day:wd});
+    h+='<button class="wd'+(x.today?' today':'')+'" onclick="pickDay(\''+x.date+'\')" aria-label="'+esc(lab)+'"'+
+       (x.date===open?' aria-current="date"':'')+'>'+
+      '<span class="wdv num">'+(x.has?esc(t('food.waterL',{v:fmtNum(x.ml/1000,{maximumFractionDigits:1})})):'—')+'</span>'+
+      '<span class="wdt'+(gp!=null?' goal':'')+'">'+(x.has?'<span class="wdf'+(hit?' hit':'')+(live?' live':'')+
+        '" style="height:'+(x.ml/top*100).toFixed(0)+'%"></span>':'')+'</span>'+
+      '<span class="wdn">'+esc(wd)+'</span></button>';
+  });
+  h+='</div>';
+  const s=waterSummary();
+  if(s)h+='<div class="tiny dim wsum">'+esc(t('food.waterAvg',{n:s.n,hit:s.hit,
+    avg:fmtNum(s.avg/1000,{maximumFractionDigits:1}),goal:fmtNum(s.goal/1000,{maximumFractionDigits:2})}))+'</div>';
+  return h;
 }
 
 /* Goal, serving and what the suggestion is based on. */

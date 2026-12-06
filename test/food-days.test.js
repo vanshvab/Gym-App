@@ -76,12 +76,12 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await v(`dayFood('${A}').length`),1,'planned');
     eq(await v(`(judgeFoodDays(),Object.keys(ST.food.days||{}).filter(d=>d>today()).length)`),judgedBefore,'no day ahead is judged');
     eq(await v(`loggedFood('${A}')`),false,'a day ahead is not a logged day for the energy model');
-    /* The week grid: four rows (kcal, P, F, C), and every column of a day after
-       today faded as planned. How many such days the week has depends on the
+    /* The week grid: one column per day, and every day after today faded as
+       planned. How many such days the week has depends on the
        weekday, so it is counted from the calendar, not assumed. */
     const ahead=await v("(()=>{const ws=weekStart(today());let n=0;for(let i=0;i<7;i++)if(addDays(ws,i)>today())n++;return n})()");
-    const cols=await v("(()=>{const d=document.createElement('div');d.innerHTML=dashWeek();return d.querySelectorAll('[data-ahead=\"1\"]').length})()");
-    eq(cols,ahead*4,'faded columns in the week grid');
+    const cols=await v("(()=>{const d=document.createElement('div');d.innerHTML=dashWeek();return d.querySelectorAll('.dwcol.ahead').length})()");
+    eq(cols,ahead,'faded day columns in the week grid');
   });
   await t('everything survives a reload: it was saved, not only drawn',async()=>{
     await pg.reload();await pg.waitForTimeout(800);

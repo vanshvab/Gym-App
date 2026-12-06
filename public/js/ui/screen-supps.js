@@ -13,7 +13,12 @@ function suppCard(){
      yesterday. A day ahead shows its plan, with nothing to tick yet. */
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), isNow=d===today();
   const list=suppToday(d), done=list.filter(x=>suppTaken(x.id,d)===true).length, now=new Date().getHours()*60+new Date().getMinutes();
-  let h='<div class="sectitle">'+esc(tr('Добавки'))+' <span class="sxready">'+done+' / '+list.length+'</span></div><div class="card spcard">';
+  /* "1 / 3" is a tally of the ticks. A past day with nothing ticked at all
+     has no tally: nobody wrote it down, and "0 / 3" would read as three
+     skipped. Today and a day ahead show the count as it stands. */
+  const marked=list.some(x=>suppTaken(x.id,d)!=null);
+  const tally=!list.length?'':(d<today()&&!marked?esc(t('food.suppUnmarked')):done+' / '+list.length);
+  let h='<div class="sectitle">'+esc(tr('Добавки'))+(tally?' <span class="sxready">'+tally+'</span>':'')+'</div><div class="card spcard">';
   if(!list.length)h+='<p class="tiny dim" style="margin:0">'+esc(isNow?tr('Сьогодні нічого — лише дні тренувань.'):t('food.suppNoneDay'))+'</p>';
   list.forEach(function(x){
     const def=suppDef(x.id), tk=suppTaken(x.id,d), late=isNow&&tk==null&&hm(x.time)!=null&&now>hm(x.time)+60, off=ahead?' disabled':'';
