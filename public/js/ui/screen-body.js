@@ -53,7 +53,7 @@ function viewBody(){
   if(due)h+='<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
     '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
     '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
-  h+=bodyWeight()+bodyTape()+bodyPhotos()+bodyRemind();
+  h+=bodyWeight()+bodyTape()+bodyFat()+bodyPhotos()+bodyRemind();
   return h;
 }
 
@@ -94,6 +94,34 @@ function bodyTape(){
     '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+r.waist:'')+'</b><em>›</em></button>').join('')+'</details>';
   h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button>';
   return h+'</div>';
+}
+
+/* ---------- body fat from the tape ----------
+   An estimate and labelled as one: the number, its error band, the change
+   since the first estimate and the line over time. With a piece missing it
+   asks for exactly that piece (domain/bodyfat.js). */
+function bodyFat(){
+  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms);
+  let h='<div class="sectitle">'+esc(t('body.bfTitle'))+'</div><div class="card" id="bfcard">';
+  if(s.need){
+    const msg=s.need==='sex'?t('body.bfNeedSex'):s.need==='height'?t('body.bfNeedHeight'):sex==='f'?t('body.bfNeedF'):t('body.bfNeedM');
+    return h+'<p class="sm muted bfneed">'+esc(msg)+'</p></div>';
+  }
+  const one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
+  h+='<div class="bhead"><div><b class="num">'+one(s.now)+'<small> %</small></b>'+
+      '<span>'+esc(t('body.bfEst',{err:s.err}))+' · '+esc(fmtD(s.date))+'</span></div>'+
+    '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+icon('info',20)+'</button></div>';
+  if(s.delta!=null)h+='<p class="sm bfdelta '+(s.delta>0?'up':s.delta<0?'down':'')+'">'+
+    esc(t('body.bfChange',{delta:(s.delta>0?'+':s.delta<0?'−':'')+one(Math.abs(s.delta)),date:fmtD(s.since)}))+'</p>';
+  if(s.series.length>1)h+='<div class="chartbox">'+lineChart(s.series.slice(0,40).reverse().map(x=>({l:fmtD(x.date),v:x.bf,date:x.date})),{label:t('body.bfChart')})+'</div>';
+  return h+'</div>';
+}
+function bfInfo(){
+  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
+  sheet('<h3>'+esc(t('body.bfInfoTitle'))+'</h3>'+
+    (s.now!=null?'<p class="sm"><b>'+esc(t('body.bfRange',{bf:one(s.now),lo:one(Math.max(0,s.now-s.err)),hi:one(s.now+s.err)}))+'</b></p>':'')+
+    '<p class="sm muted">'+esc(t('body.bfInfo',{err:s.err||(sex==='f'?BF_ERR.f:BF_ERR.m)}))+'</p>'+
+    '<p class="sm muted">'+esc(sex==='f'?t('body.bfSitesF'):t('body.bfSitesM'))+'</p>');
 }
 
 /* One sheet for a whole check-in: the date, every site with the last value
