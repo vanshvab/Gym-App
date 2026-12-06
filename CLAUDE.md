@@ -95,7 +95,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 - Plain JS globals, no build step. Top-level names are unique across files (`test/globals.test.js`).
 - `public/js/domain/` and `public/js/core/` never touch the DOM and never call UI helpers.
-- A new script goes into `public/index.html` in load order, into `SHELL` in `public/sw.js`, and into the `FILES` list of the tests that boot the domain.
+- A new script goes into `public/index.html` in load order — the one list of scripts. The service worker reads it off
+  index.html when it installs (`scriptsOf` in `sw.js`); a domain file also goes into the `FILES` list of the tests that
+  boot the domain. Lines every session appends to — a `<script>` line, an i18n phrase, the cache version — merge by
+  themselves when two pushes add them at once (`scripts/merge-lists.js`, `.gitattributes`); any other conflict stops.
 - Vendored assets only. No CDN, except the pinned exercise photo set.
 - The Hevy API key is never stored.
 
@@ -115,15 +118,17 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 ## Before pushing
 
-1. All tests green — this must print nothing:
-   `for t in test/*.test.js; do echo "$t $(timeout 180 node $t 2>&1 | tail -1)"; done | grep -v " 0 failed"`
+1. All tests green: `node scripts/run-tests.js` (parallel; prints the failing files and "N passed, 0 failed").
+   A test passes only on its "0 failed" summary — a crash, a timeout or a SKIP is a failure.
 2. UI changes are checked on a screenshot: Playwright scripts live in `/home/claude/qa` (Chrome at `/usr/bin/google-chrome`, iPhone 13, dark and light).
    Anything that drives the running app — a test or a throwaway probe — boots through `test/probe.js`. It refuses to
    measure until the language, the screen and the seeded state are each verified, and a broken assumption throws
    `ASSUMPTION BROKEN` instead of printing a line that looks like evidence. Never match a UI word without giving both
    spellings; identify a screen by selector, never by text.
-3. Ship with `scripts/ship.sh "English message" [paths…]`. It rebases on what other sessions pushed, moves
-   the cache version past both sides, runs every test, and only then commits and pushes. It stops — with
-   nothing committed — on a rebase conflict, a leftover conflict marker or a red test. Never push by hand
-   around it. On a conflict in `i18n.js`, keep both sides and remove duplicate keys, then run it again.
+3. Ship with `scripts/ship.sh "English message" [paths…]`. It rebases on what other sessions pushed, runs every test
+   in parallel (tracing which repo files each one reads), and commits without touching the cache version. Then it
+   catches up with main as often as it moved — re-running only the tests whose traced inputs changed in what arrived —
+   moves the cache version past main's, and pushes. A list-line conflict resolves itself; any other conflict, a marker
+   or a red test stops it with nothing pushed. With `lock_branch` set in `scripts/ship.conf`, pushes queue behind a
+   lock instead of overtaking each other. Never push by hand around it.
 4. One commit per finished item, with a clear English message, pushed straight to `main` — the owner has given standing approval for this repo.

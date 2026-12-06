@@ -28,7 +28,6 @@ function test(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('F
 function none(list,what){if(list.length)throw new Error(list.length+' '+what+':\n  '+list.slice(0,40).join('\n  ')+(list.length>40?'\n  … and '+(list.length-40)+' more':''))}
 
 const html=fs.readFileSync(path.join(PUB,'index.html'),'utf8');
-const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');
 const files=fs.existsSync(SDIR)?fs.readdirSync(SDIR).filter(f=>f.endsWith('.js')).sort():[];
 
 /* Boot the engine and every string file the way the page does, in the order
@@ -53,7 +52,7 @@ const holes=(v)=>typeof v==='string'?(v.match(/\{\w+\}/g)||[]).sort():
   Array.from(new Set([].concat.apply([],Object.keys(v||{}).map(k=>holes(v[k]))))).sort();
 const texts=(v)=>typeof v==='string'?[v]:Object.keys(v||{}).map(k=>v[k]);
 
-test('every string file is loaded by index.html, after core/lang.js, and cached for offline',()=>{
+test('every string file is loaded by index.html, after core/lang.js (the worker caches what index.html loads)',()=>{
   const bad=[];
   const lang=html.indexOf('js/core/lang.js');
   files.forEach(f=>{
@@ -61,14 +60,13 @@ test('every string file is loaded by index.html, after core/lang.js, and cached 
     if(at<0)bad.push(f+' is not in index.html');
     else if(html.indexOf('js/data/strings/'+f,at+40)>=0)bad.push(f+' is loaded twice by index.html — the second load throws "defined twice" and the app stops');
     else if(lang<0||at<lang)bad.push(f+' loads before core/lang.js, where strings() is defined');
-    if(sw.indexOf("'./js/data/strings/"+f+"'")<0)bad.push(f+' is not in SHELL in sw.js');
   });
-  /* One block, in alphabetical order, in both lists: every chat adds its
-     file at its own place instead of all at the same line, so two new files
-     on the same day do not collide in a merge. */
+  /* One block, in alphabetical order: every chat adds its file at its own
+     place instead of all at the same line, so two new files on the same day
+     do not collide in a merge. (sw.js keeps no copy: it reads index.html.) */
   const order=re=>Array.from((re.src).matchAll(re.re),m=>m[1]);
-  const inHtml=order({src:html,re:/js\/data\/strings\/([\w-]+)\.js/g}), inSw=order({src:sw,re:/js\/data\/strings\/([\w-]+)\.js/g});
-  [['index.html',inHtml],['sw.js',inSw]].forEach(([f,list])=>{
+  const inHtml=order({src:html,re:/js\/data\/strings\/([\w-]+)\.js/g});
+  [['index.html',inHtml]].forEach(([f,list])=>{
     if(list.join()!==list.slice().sort().join())bad.push(f+' lists the string files out of alphabetical order: '+list.join(', '));
   });
   none(bad,'string file(s) the app would not have');

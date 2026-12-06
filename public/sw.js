@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v207';
+const CACHE = 'overhuman-v208';
 const SHELL = [
   './',
   './index.html',
@@ -151,10 +151,23 @@ const SHELL = [
   './fonts/unbounded-latin-700.woff2',
   './fonts/unbounded-latin-800.woff2'];
 
+/* The scripts are read off index.html as it is served (scriptsOf), so
+   index.html is the one list of them: whatever it loads is what the phone has
+   offline. The './js/' lines still in SHELL above are no longer used — they
+   are the old second copy, being retired (CLAUDE.md, "A new script goes into
+   public/index.html"); only SHELL's static files count. */
+const STATIC = SHELL.filter(u => !u.startsWith('./js/'));
+const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
+  .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));
+
 self.addEventListener('install', e => {
   // cache:'reload' — straight from the network. Plain addAll may take the
   // browser's HTTP-cached copies, and a new version would install old files.
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(fetch('./index.html', { cache: 'reload' })
+    .then(r => { if (!r.ok) throw new Error('index.html ' + r.status); return r.text(); })
+    .then(html => caches.open(CACHE).then(c =>
+      c.addAll(STATIC.concat(scriptsOf(html)).map(u => new Request(u, { cache: 'reload' })))))
+    .then(() => self.skipWaiting()));
 });
 
 /* The page can ask which version it is running. */

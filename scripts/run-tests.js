@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+/* Run test files in parallel and say plainly which ones did not pass.
+
+     node scripts/run-tests.js                 every test/*.test.js
+     node scripts/run-tests.js a.test.js ...   just these
+     JOBS=3 node scripts/run-tests.js          how many at once (default: CPUs + 1)
+     node scripts/run-tests.js --changed A B   only the tests whose inputs differ between commits A and B
+
+   Which tests a change can affect is not guessed from file names. Every run
+   traces each test (scripts/trace/): every file of the repo it read, streamed,
+   checked for, listed or imported — the browser tests included, since their
+   pages are served from disk by the test itself. A test is re-run when a file
+   it touched changed, a directory it listed gained or lost a file, the test
+   itself changed, or nothing is known about it yet. Names of repo files that
+   appear literally in a test's source are added too (a fixture handed to
+   ffmpeg is read outside Node).
+
+   A test passes only when its last summary line says "N passed, 0 failed".
+   No summary (a crash, a missing browser, a timeout) and "SKIP" are failures:
+   a test that did not run is not a test that passed.
+
+   The longest tests start first, so the run ends when the longest one does
+   instead of when the unlucky last one starts. Durations are remembered in
+   .git/ (per checkout, never committed — a committed file would be one more
+   thing every push conflicts on). */
+const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os');
+const ROOT=path.join(__dirname,'..');
+const TIMEOUT_MS=+(process.env.TEST_TIMEOUT_MS||240000);
+const JOBS=Math.max(1,+(process.env.JOBS||os.cpus().length+1));
+const CACHE=path.join(ROOT,'.git','test-durations.json');
+const DEPS=path.join(ROOT,'.git','test-deps.json');
+const {execFileSync}=require('child_process');
+const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
+
+let deps={};try{deps=JSON.parse(fs.readFileSync(DEPS,'utf8'))}catch(e){}
+if(require.main!==module){module.exports={affected,verdict};return}
+const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
+let files=process.argv.slice(2);
+if(files[0]==='--changed'){
+  const changed=git('diff','--name-only',files[1],files[2]).split('\n').filter(Boolean);
+  files=ALL.filter(t=>affected(t,changed,deps));
+  console.log(`${changed.length} file(s) changed between ${files[1]||''} → re-running ${files.length} of ${ALL.length} test files`);
+  if(!files.length){console.log('0 test files, 0 passed, 0 failed — nothing they read changed');process.exit(0)}
+}else if(!files.length)files=ALL;
+files=files.map(f=>path.relative(ROOT,path.resolve(ROOT,f))).sort();
+
+/* Could this change alter what this test sees? */
+function affected(test,changed,deps){
+  const d=deps[test];
+  if(!d)return true;                                   // never traced: run it
+  const set=new Set(d), dirs=d.filter(x=>x.endsWith('/'));
+  return changed.some(c=>c===test||set.has(c)||dirs.some(dir=>c.startsWith(dir)&&!c.slice(dir.length).includes('/')));
+}
+/* Repo files named literally in a test's source (read outside Node, e.g. by ffmpeg). */
+let TRACKED=null;
+function literalDeps(test){
+  if(!TRACKED)TRACKED=git('ls-files').split('\n');
+  const src=fs.readFileSync(path.join(ROOT,test),'utf8'), out=[];
+  for(const m of src.matchAll(/['"`]([\w@./-]+\.[a-z0-9]{1,6})['"`]/gi)){
+    const name=m[1].replace(/^\.?\/?/,'');
+    TRACKED.forEach(f=>{if(f===name||f.endsWith('/'+name))out.push(f)});
+  }
+  return out;
+}
+
+let known={};try{known=JSON.parse(fs.readFileSync(CACHE,'utf8'))}catch(e){}
+const queue=files.slice().sort((a,b)=>(known[b]||5000)-(known[a]||5000));
+
+function verdict(out){
+  const lines=out.split('\n').filter(l=>/^SKIP|passed, \d+ failed/.test(l));
+  const last=lines[lines.length-1]||'';
+  return{ok:/ 0 failed\s*$/.test(last)&&!/^SKIP/.test(last),line:last||'(no summary line)'};
+}
+
+const results=[];
+function runOne(file){
+  return new Promise(res=>{
+    const t0=Date.now();
+    const trace=path.join(os.tmpdir(),'oh-trace-'+process.pid+'-'+file.replace(/\W/g,'_'));
+    try{fs.unlinkSync(trace)}catch(e){}
+    const T=path.join(ROOT,'scripts','trace');
+    const env=Object.assign({},process.env,{TRACE_OUT:trace,
+      NODE_OPTIONS:((process.env.NODE_OPTIONS||'')+` --require ${T}/reads.cjs --import ${T}/esm.mjs`).trim()});
+    const p=spawn(process.execPath,[file],{cwd:ROOT,env,stdio:['ignore','pipe','pipe']});
+    let out='';
+    p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);
+    const timer=setTimeout(()=>{out+='\n(timed out after '+TIMEOUT_MS/1000+' s)';p.kill('SIGKILL')},TIMEOUT_MS);
+    p.on('close',code=>{
+      clearTimeout(timer);
+      const ms=Date.now()-t0, v=verdict(out);
+      known[file]=ms;
+      let read=[];try{read=fs.readFileSync(trace,'utf8').split('\n').filter(Boolean);fs.unlinkSync(trace)}catch(e){}
+      deps[file]=[...new Set(read.concat(literalDeps(file),[file]))].sort();
+      results.push({file,ms,ok:v.ok,line:v.line,out});
+      res();
+    });
+  });
+}
+(async()=>{
+  const t0=Date.now();
+  await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{
+    while(queue.length)await runOne(queue.shift());
+  }));
+  try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps))}catch(e){}
+  results.sort((a,b)=>a.file.localeCompare(b.file));
+  const bad=results.filter(r=>!r.ok);
+  for(const r of bad){
+    console.log('FAILED '+r.file+' | '+r.line);
+    console.log(r.out.split('\n').filter(l=>/^FAIL|Error|ASSUMPTION|timed out/.test(l)).slice(0,8).map(l=>'    '+l).join('\n'));
+  }
+  console.log(`${results.length} test files, ${results.length-bad.length} passed, ${bad.length} failed — ${Math.round((Date.now()-t0)/1000)} s with ${JOBS} at a time`);
+  process.exit(bad.length?1:0);
+})();

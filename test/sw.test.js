@@ -69,19 +69,51 @@ t('the version was moved on, or no browser will install the fix',()=>{
    that 404s and the install rejects, the new worker never activates, and
    every phone goes on serving the old version — a deploy that silently does
    nothing, for everybody, until somebody clears their site data. */
-t('every script the page loads is in the worker shell',function(){
+/* Run the worker's own install, the way a browser does, against the real
+   index.html: everything it caches is what a phone with no signal will have.
+   The scripts are read off index.html (one list, not two to keep in step), so
+   what is checked is the behaviour, not a copy of a list. */
+async function install(){
+  const PUB=path.join(__dirname,'..','public'), cached=[], handlers={};
+  const fetchFile=async u=>{const rel=String(u).replace(/^\.\//,'')||'index.html';
+    const f=path.join(PUB,rel==='/'?'index.html':rel);
+    return fs.existsSync(f)&&fs.statSync(f).isFile()?{ok:true,status:200,text:async()=>fs.readFileSync(f,'utf8')}:{ok:false,status:404,text:async()=>''}};
+  const self={addEventListener:(k,f)=>handlers[k]=f,skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
+  const caches={open:async()=>({addAll:async reqs=>{for(const r of reqs){const res=await fetchFile(r.url);
+    if(!res.ok)throw new Error('addAll: '+r.url+' is '+res.status);cached.push(r.url)}}}),keys:async()=>[]};
+  class Req{constructor(u,o){this.url=u;this.opt=o}}
+  new Function('self','caches','fetch','Request','Response',SW)(self,caches,fetchFile,Req,class{});
+  let done;handlers.install({waitUntil:p=>done=p});
+  await done;
+  return cached;
+}
+const T2=[];
+T2.push(['installing caches every script index.html loads, and the static shell',async()=>{
   const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8');
-  const scripts=(html.match(/<script src="[^"]+"/g)||[]).map(function(m){return /"([^"]+)"/.exec(m)[1]});
+  const scripts=(html.match(/<script src="[^"]+"/g)||[]).map(m=>'./'+/"([^"]+)"/.exec(m)[1]);
   ok(scripts.length>40,'only '+scripts.length+' scripts found — the scan is reading the wrong file');
-  const miss=scripts.filter(function(f){return SW.indexOf("'./"+f+"'")<0});
-  ok(!miss.length,'missing from SHELL, so absent offline and after an update: '+miss.join(', '));
-});
-t('and every path in the shell is a file that exists',function(){
-  const shell=(SW.match(/'\.\/[^']+'/g)||[]).map(function(m){return m.slice(3,-1)});
-  const gone=shell.filter(function(f){return f&&!fs.existsSync(path.join(__dirname,'..','public',f))});
-  ok(!gone.length,'addAll() rejects on these, so no browser ever installs the update: '+gone.join(', '));
-});
+  const cached=await install();
+  const miss=scripts.filter(f=>cached.indexOf(f)<0);
+  ok(!miss.length,'absent offline and after an update: '+miss.join(', '));
+  ['./','./index.html','./manifest.webmanifest','./fonts/onest-latin-400.woff2'].forEach(f=>ok(cached.indexOf(f)>=0,f+' is cached'));
+}]);
+/* addAll() is all-or-nothing: one path that 404s and the install rejects,
+   the new worker never activates, and every phone keeps the old version. */
+T2.push(['and every path it caches is a file that exists (the install succeeds)',async()=>{
+  const cached=await install();
+  ok(cached.length>60,'cached '+cached.length);
+}]);
+T2.push(['a script that index.html loads but does not exist fails the install, loudly',async()=>{
+  const real=fs.readFileSync;
+  fs.readFileSync=function(f){const out=real.apply(fs,arguments);
+    return String(f).endsWith('index.html')?String(out).replace('</body>','<script src="js/gone.js"></script></body>'):out};
+  try{await install();ok(false,'installed anyway')}catch(e){ok(/gone\.js/.test(e.message),e.message)}
+  finally{fs.readFileSync=real}
+}]);
 
-console.log('');
-console.log(pass+' passed, '+fail+' failed');
-process.exit(fail?1:0);
+(async()=>{
+  for(const [n,f] of T2){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+  console.log('');
+  console.log(pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();
