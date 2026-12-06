@@ -823,8 +823,9 @@ function restNext(ei){
     const en=d.entries[k], i=en.sets.findIndex(x=>!x.done&&!x.warm);
     if(i>=0){
       const s=en.sets[i], n=en.sets.filter(x=>!x.warm).indexOf(s)+1, w=s.w!==''&&s.w!=null?s.w:(en.tgt&&en.tgt.w);
+      /* exNames (🌐): the catalogue's English and Ukrainian names, a lifter's own as typed. */
       const e=exById(en.exId);
-      return{ex:e&&hasOwn(EXN,e.id)?{uk:EXN[e.id][0],en:e.name}:(e?e.name:''),next:{set:n||i+1,w:+w||0,reps:+(en.tgt&&en.tgt.reps)||0}};
+      return{ex:e?exNames(e):'',next:{set:n||i+1,w:+w||0,reps:+(en.tgt&&en.tgt.reps)||0}};
     }
   }
   return{ex:'',next:{all:true}};

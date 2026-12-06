@@ -21,7 +21,7 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
   vm.createContext(ctx);
   const files=['core/dates.js','core/store.js','core/lang.js',...fs.readdirSync(path.join(ROOT,'data/strings')).map(f=>'data/strings/'+f),'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/supplements.js','data/i18n.js'];
   const src=files.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
-  vm.runInContext(src+'\n;globalThis.__x={SUPPS,bothLangs,EXN,exById,setL:l=>{ST.settings.lang=l}};',ctx);
+  vm.runInContext(src+'\n;globalThis.__x={SUPPS,bothLangs,EXN,exById,exNames,setL:l=>{ST.settings.lang=l}};',ctx);
   const X=ctx.__x;
   const P=await import('../worker/push.js'), T=P._test;
 
@@ -40,7 +40,10 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
     ['deload', T.planMsg('train',{date:'d',p:{deload:true}})],
     ['water', T.planMsg('water',{date:'d'})],
     ['meal', T.planMsg('meal',{date:'d',p:{n:2,of:4}})],
-    ['rest, catalogue exercise', T.restMsg(T.restPlan({end:Date.now()+60e3,ex:{uk:X.EXN['bench_press']?X.EXN['bench_press'][0]:'Жим лежачи',en:'Bench Press'},next:{set:3,w:82.5,reps:8}},Date.now()))],
+    /* The exercise name as the logger now sends it: exNames() (🌐), for every
+       catalogue movement that has a Ukrainian name — the first one is checked here,
+       the whole catalogue in the loop below. */
+    ['rest, catalogue exercise', T.restMsg(T.restPlan({end:Date.now()+60e3,ex:X.exNames(Object.keys(X.EXN).find(id=>X.exById(id))),next:{set:3,w:82.5,reps:8}},Date.now()))],
     ['rest, all done', T.restMsg(T.restPlan({end:Date.now()+60e3,ex:'',next:{all:true}},Date.now()))],
     ['rest, nothing known', T.restMsg(T.restPlan({end:Date.now()+60e3},Date.now()))],
     ['invite soon, host of many', T.inviteSoonMsgs({id:'i',host_id:'h',name:'Ivan'},[{user_id:'a',name:'A'},{user_id:'b',name:'B'}])[0].msg],
@@ -53,6 +56,11 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
     ok(!bad.length,name+' — Ukrainian has no English words: '+ukText+' ['+bad.join(',')+']');
     ok(enText.trim()!==ukText.trim(),name+' — the two languages actually differ');
   }
+  /* Every catalogue movement with a Ukrainian name reaches the rest push in
+     the reader's language: no Cyrillic in English. */
+  const exIds=Object.keys(X.EXN).filter(id=>X.exById(id));
+  const badEx=exIds.filter(id=>CYR.test(T.localize(T.restMsg(T.restPlan({end:Date.now()+60e3,ex:X.exNames(id),next:{set:1}},Date.now())),'en').body));
+  ok(exIds.length>100&&!badEx.length,'every catalogue exercise is English in an English rest push ('+exIds.length+' checked, bad: '+badEx.slice(0,5).join(',')+')');
   /* The person's own name stays as typed in both languages. */
   const mo=T.suppMsg(due([own],false),'d');
   ok(T.localize(mo,'en').body===own&&T.localize(mo,'uk').body===own,'an own supplement is shown as typed in both');

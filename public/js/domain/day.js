@@ -116,6 +116,24 @@ function dayClosed(date,now){
   return d.sleep>d.wake&&m>=d.sleep;
 }
 
+/* Is meal k of this date already in the diary? Each meal owns the stretch of
+   the day from halfway after the meal before it to halfway before the next
+   (from waking for the first, to sleep for the last), so lunch logged at 13:40
+   for a 13:00 meal counts, and so does one logged early at 12:20. A meal the
+   person already logged needs no reminder. */
+function dayMealWindow(meals,k,wake,sleep){
+  const rel=m=>((m-wake)%1440+1440)%1440;
+  const a=k>0?(rel(meals[k-1])+rel(meals[k]))/2:0;
+  const b=k<meals.length-1?(rel(meals[k])+rel(meals[k+1]))/2:Math.max(rel(sleep)||1440,rel(meals[k])+1);
+  return[a,b,rel];
+}
+function dayMealLogged(date,k){
+  const d=dayFor(date), log=(ST.food&&ST.food.log)||[];
+  if(!(k>=0&&k<d.meals.length))return false;
+  const w=dayMealWindow(d.meals,k,d.wake,d.sleep), rel=w[2];
+  return log.some(e=>e&&e.date===date&&isFinite(e.t)&&rel(e.t)>=w[0]&&rel(e.t)<w[1]);
+}
+
 /* ---------- the two old copies, read once into the new record ----------
    Runs where state arrives (app.js at boot, sync.js after a pull), never on a
    read. The meal settings were the ones in Settings, so their hours win where

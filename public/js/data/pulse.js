@@ -240,11 +240,12 @@ function waterPlanItems(){
   return out;
 }
 /* Meals at the times My day names, numbered so the push can say which. A meal
-   already logged in the diary by its time is not needed. */
+   already in the diary (dayMealLogged: its stretch of the day has an entry) is
+   sent as done and stays quiet; the pulse re-sends within seconds of logging. */
 function mealPlanItems(){
   const t=today(), out=[];
   for(let i=0;i<7;i++){const d=addDays(t,i), ms=dayFor(d).meals;
-    ms.forEach((m,k)=>out.push({date:d,time:dayHHMM(m),p:{n:k+1,of:ms.length}}))}
+    ms.forEach((m,k)=>out.push({date:d,time:dayHHMM(m),done:dayMealLogged(d,k),p:{n:k+1,of:ms.length}}))}
   return out;
 }
 const PLANSENT={};

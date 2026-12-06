@@ -130,5 +130,20 @@ t('the usual training weekdays are the ones named in My day',()=>{
   is(Object.keys(p).filter(d=>p[d]),['2027-01-05','2027-01-07','2027-01-09'],'Tue, Thu, Sat');
 });
 
+/* ---------- a meal already in the diary needs no reminder ----------
+   Weekday meals 08:00 / 13:00 / 18:30 / 21:00, wake 07:30, sleep 23:00.
+   Each meal owns the stretch halfway to its neighbours: meal 2 (13:00) runs
+   from 10:30 (halfway 08:00–13:00) to 15:45 (halfway 13:00–18:30); meal 4
+   (21:00) from 19:45 to bedtime. */
+t('a meal logged in its stretch of the day is done; one outside is not',()=>{
+  const A=boot(); A.ST.profile.day=JSON.parse(JSON.stringify(ROUTINE));
+  A.ST.food.log=[{id:'a',date:'2026-12-07',t:12*60+20,name:'x',g:100,per:{}},   // 12:20, early lunch
+                 {id:'b',date:'2026-12-07',t:22*60,name:'y',g:100,per:{}}];      // 22:00, late dinner
+  is([0,1,2,3].map(k=>A.dayMealLogged('2026-12-07',k)),[false,true,false,true]);
+  is(A.dayMealLogged('2026-12-08',1),false,'another day\'s diary does not count');
+  A.ST.food.log=[{id:'c',date:'2026-12-07',t:10*60+29,name:'z',g:1,per:{}}];      // 10:29 — still breakfast's
+  is([A.dayMealLogged('2026-12-07',0),A.dayMealLogged('2026-12-07',1)],[true,false],'10:29 belongs to meal 1, 10:30 starts meal 2');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
