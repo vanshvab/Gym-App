@@ -132,13 +132,17 @@ function bpCamFlip(){ST.settings.bpFacing=bpCamSet().facing==='user'?'environmen
 function bpCamSync(screen){
   if(screen!=='bpCam'){bpTickStop();bpCamStop();return}
   const v=document.getElementById('bpvid'); if(!v)return;
-  if(BPCAM&&BPCAM.stream){v.srcObject=BPCAM.stream;return}
-  const facing=bpCamSet().facing;
-  BPCAM={stream:null,facing:facing};
-  navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(st){
-    if(!BPCAM||BPCAM.facing!==facing){st.getTracks().forEach(x=>x.stop());return}
-    BPCAM.stream=st;
-    const vv=document.getElementById('bpvid'); if(vv)vv.srcObject=st;
+  const facing=bpCamSet().facing, live=camStream('bpcam');
+  /* A redraw hands the same stream to the new <video>; one camera for the
+     app (ui/camera.js), so a flip stops the old stream before the new one. */
+  if(live&&BPCAM&&BPCAM.facing===facing){camShow(v,live);return}
+  if(BPCAM&&BPCAM.facing===facing&&BPCAM.asking)return;
+  BPCAM={facing:facing,asking:true};
+  camOpen('bpcam',{facingMode:facing,width:{ideal:1920},height:{ideal:1440}}).then(function(st){
+    if(!st)return;
+    if(!BPCAM||BPCAM.facing!==facing){camClose();return}
+    BPCAM.asking=false;
+    const vv=document.getElementById('bpvid'); if(vv)camShow(vv,st); else camClose();
   }).catch(function(){
     BPCAM=null;
     const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camDenied');
@@ -146,7 +150,7 @@ function bpCamSync(screen){
   });
 }
 function bpCamStop(){
-  if(BPCAM&&BPCAM.stream)BPCAM.stream.getTracks().forEach(x=>x.stop());
+  if(CAM.owner==='bpcam'||CAM.paused==='bpcam')camClose();
   BPCAM=null;
 }
 function bpTickStop(){if(BPTICK){clearInterval(BPTICK.id);BPTICK=null}}

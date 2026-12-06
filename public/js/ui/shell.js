@@ -58,7 +58,9 @@ const abbrMark=html=>String(html||'').replace(ABBR_RE,(m,pre,k,num)=>pre+k+(num|
 function openEx(id){if(!id||!exById(id))return;if(SHEET)closeSheet();go('ex',{id:id});window.scrollTo(0,0)}
 const exLink=(id,cls)=>'<button class="exlink'+(cls?' '+cls:'')+'" onclick="event.stopPropagation();openEx(\''+id+'\')">'+esc(exTitle(id))+'</button>';
 function back(){if(NAV.length){NAV.pop();render()}}
-function setTab(t){TAB=t;NAV=[];render();window.scrollTo(0,0)}
+/* A sheet belongs to the screen it was opened on: changing tab closes it
+   (with it, a camera it held — ui/camera.js). */
+function setTab(t){if(SHEET)closeSheet();TAB=t;NAV=[];render();window.scrollTo(0,0)}
 /* The logger is a place to come back to, not a page to open again: if it is
    already somewhere in the stack, everything above it is closed. */
 const onLog=()=>NAV.length>0&&NAV[NAV.length-1].screen==='log';
@@ -149,7 +151,7 @@ function switchRow(label,on,fn,opt){
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=y;return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=y;camGuard();return}
   renderSheet();
 }
 /* A sheet whose body is a long list with a search on top (the exercise picker)
@@ -215,7 +217,7 @@ function renderSheet(){
   let s=$('#scrim');
   if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();s.remove()}
   sheetState(!!SHEET);
-  if(!SHEET)return;
+  if(!SHEET){camGuard();return}
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
   /* Every sheet gets a visible way out, top right, and that button and a
      deliberate pull downwards are the only two. Tapping the backdrop used to
@@ -228,6 +230,7 @@ function renderSheet(){
   sheetFix(d.querySelector('.sheet'));
   fitScrim();
   dragToClose(d);
+  camGuard();          // new content in the sheet: a camera whose video was replaced is off
 }
 
 /* Drag the sheet down to close it.

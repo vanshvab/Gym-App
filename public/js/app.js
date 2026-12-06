@@ -132,6 +132,7 @@ function render(){
   try{afterRenderEx()}catch(e){}
   try{chatFit()}catch(e){}
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
+  camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
   const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
@@ -149,7 +150,7 @@ function applyTheme(){
   if(t)document.documentElement.setAttribute('data-theme',t);
   else document.documentElement.removeAttribute('data-theme');
 }
-window.addEventListener('beforeunload',()=>{if(SCAN)stopScan()});
+window.addEventListener('beforeunload',()=>{camClose();if(SCAN)stopScan()});
 
 load();ploadPrivate();applyTheme();
 /* State is cleaned up once, here, where it ARRIVES — not on every read

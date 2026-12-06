@@ -1370,11 +1370,18 @@ function startScan(){
   const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
   const hit=c=>{if(SCANMODE!=='barcode'||!SCAN)return;scanFeedback();stopScan();lookupCode(c)};
   let audio=null; try{const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}catch(e){}
-  navigator.mediaDevices.getUserMedia({video:SCAN_VIDEO,audio:false}).then(stream=>{
-    SCAN={stream:stream,audio:audio};
+  /* One camera for the whole app (ui/camera.js): a second start stops the
+     first, and a stream that arrives after the sheet was closed is stopped
+     there and comes back as null. */
+  const v0=$('#scanvideo'); if(!v0){if(audio&&audio.close)try{audio.close()}catch(e){}return}
+  if(SCAN&&SCAN.t)clearTimeout(SCAN.t);
+  SCAN=null;
+  camOpen('scan',SCAN_VIDEO).then(stream=>{
+    if(!stream){if(audio&&audio.close)try{audio.close()}catch(e){}return}
     const v=$('#scanvideo'); if(!v){stopScan();return}
+    SCAN={stream:stream,audio:audio};
     v.setAttribute('playsinline','');v.muted=true;
-    v.srcObject=stream; const p=v.play(); if(p&&p.catch)p.catch(()=>{});
+    camShow(v,stream);
     scanTune(stream.getVideoTracks()[0]);
     const det=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:SCAN_FORMATS}):null;
     if(!det&&!scanWorker()){msg(t('food.scanNoWorker'));return}
@@ -1392,10 +1399,11 @@ function startScan(){
 /* Leaving the scanner stops the camera and the worker: nothing reads frames
    in the background. */
 function stopScan(){
-  if(!SCAN){scanWorkerStop();return}
-  if(SCAN.t)clearTimeout(SCAN.t);
-  if(SCAN.stream)SCAN.stream.getTracks().forEach(t=>t.stop());
-  if(SCAN.audio&&SCAN.audio.close)try{SCAN.audio.close()}catch(e){}
-  SCAN=null;
+  if(CAM.owner==='scan'||CAM.paused==='scan')camClose();
+  if(SCAN){
+    if(SCAN.t)clearTimeout(SCAN.t);
+    if(SCAN.audio&&SCAN.audio.close)try{SCAN.audio.close()}catch(e){}
+    SCAN=null;
+  }
   scanWorkerStop();
 }
