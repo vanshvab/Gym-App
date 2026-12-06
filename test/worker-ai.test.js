@@ -30,41 +30,23 @@ function constOf(name){
   return 'const '+name+' = '+src.slice(i,j)+';';
 }
 
-/* ---------- a tiny stand-in for D1 and the network ---------- */
+/* ---------- D1: the real schema on SQLite (test/worker-harness.js) ----------
+   A regex stand-in used to live here; it knew INSERT and SELECT and nothing
+   else, so the reservation a call now makes (INSERT, then UPDATE or DELETE)
+   could not even be expressed. `rows` reads the real table; pushing a row
+   writes one, for tests that set up a history. */
+const {d1}=require('./worker-harness');
 function makeDB(){
-  const rows=[], cache={};
-  return{rows,cache,
-    batch:async()=>{},
-    prepare(sql){
-      const st={sql,args:[],
-        bind(...a){st.args=a;return st},
-        async run(){
-          if(/INSERT INTO ai_calls/.test(sql)){
-            const a=st.args;
-            rows.push({id:a[0],user_id:a[1],kind:a[2],created_at:a[3],
-              provider:a[4],model:a[5],tok_in:a[6],tok_out:a[7],usd:a[8]});
-          }else if(/INTO ai_cache/.test(sql)){
-            cache[st.args[0]]={text:st.args[2],created_at:st.args[3]};
-          }
-          return{};
-        },
-        async first(){
-          const a=st.args;
-          if(/FROM ai_cache/.test(sql)){
-            const c=cache[a[0]];
-            return c&&c.created_at>a[1]?{text:c.text}:null;
-          }
-          if(/SUM\(created_at/.test(sql)){
-            const mine=rows.filter(r=>r.user_id===a[0]&&r.created_at>a[2]);
-            return{d:mine.filter(r=>r.created_at>a[1]).length,m:mine.length};
-          }
-          if(/SUM\(usd\)/.test(sql))
-            return{usd:rows.filter(r=>r.created_at>a[0]).reduce((s,r)=>s+(r.usd||0),0)};
-          return null;
-        }};
-      st.run=st.run.bind(st);
-      return st;
-    }};
+  const D=d1();
+  Object.defineProperty(D,'rows',{get(){
+    const arr=D.db.prepare('SELECT * FROM ai_calls ORDER BY created_at').all();
+    arr.push=r=>D.db.prepare('INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?,?,?,?,?,?,?,?,?)')
+      .run(r.id||('h'+Math.random()),r.user_id,r.kind,r.created_at,r.provider||'',r.model||'',r.tok_in|0,r.tok_out|0,r.usd||0);
+    return arr;
+  }});
+  Object.defineProperty(D,'cache',{get(){
+    const o={};D.db.prepare('SELECT hash,text,created_at FROM ai_cache').all().forEach(r=>o[r.hash]={text:r.text,created_at:r.created_at});return o}});
+  return D;
 }
 /* Every provider's reply is scripted, so a test can say "Claude is down". */
 let PLAN={};
@@ -86,7 +68,7 @@ const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
   'let aiReady=false;',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),
-  lift('aiRoom'),lift('aiLog'),lift('aiCall'),lift('aiAsk'),lift('aiHash')].join('\n');
+  lift('aiRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiCall'),lift('aiAsk'),lift('aiHash')].join('\n');
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
@@ -354,6 +336,30 @@ await t('an explanation is refused for an invented figure, length or markup',asy
   is(AIF('Дивись <b>тут</b>',g),'markup');
   is(AIF('Дивись https://x.io',g),'markup');
   is(AIF('   ',g),'empty');
+});
+
+/* ---------- B7: twenty requests at once, one ceiling ----------
+   The ceiling was checked first and the call written to the ledger only after
+   the provider answered. Requests that arrived together all saw room, so a
+   person (or a loop) could spend many times the daily limit in one burst.
+   Each call is now reserved before it is made. Expected: exactly the ceiling
+   (AI_USER_DAY) go through, the rest are refused as 'limit'. */
+await t('a burst of requests at once cannot pass the daily ceiling',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB();
+  const env=Object.assign(ENV({AI_USER_DAY:'5'}),{DB});
+  const out=await Promise.all(Array.from({length:12},(_,i)=>API.aiAsk(env,ME,'import','q'+i)));
+  const went=out.filter(r=>!r.off).length, refused=out.filter(r=>r.off&&r.reason==='limit').length;
+  ok(went<=5,'no more than the ceiling went through: '+went);
+  is(went+refused,12,'every other one was refused as a limit');
+  is(DB.rows.length,went,'the ledger holds exactly the calls that were made');
+  ok(DB.rows.every(r=>r.provider==='claude'&&r.usd>0),'each settled with its real provider and cost');
+});
+await t('a call nobody could answer leaves nothing on the ledger',async()=>{
+  PLAN={claude:503,deepseek:503};
+  const DB=makeDB();
+  const r=await API.aiAsk(Object.assign(ENV(),{DB}),ME,'import','q');
+  is(r.reason,'down'); is(DB.rows.length,0,'the reservation is taken back');
 });
 await t('an answer the caller refuses is not cached, a good one is',async()=>{
   PLAN={claude:'nonsense'};

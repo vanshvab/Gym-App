@@ -371,24 +371,47 @@ async function aiTables(env) {
   aiReady = true;
 }
 /* Is there room for another call? Checked before spending, never after. */
-async function aiRoom(env, me) {
+/* Whether this person (and the day's budget) has room for one more call.
+   `own` is a reservation already written for the call being decided: it is
+   counted in the totals, so it is taken back out of them here. */
+async function aiRoom(env, me, own) {
   const L = aiLimits(env), t = now();
+  const mine1 = own ? 1 : 0, myUsd = own ? (own.usd || 0) : 0;
   const day = t - 24 * 3600 * 1000, month = t - 30 * 24 * 3600 * 1000;
   const mine = await env.DB.prepare(
     'SELECT SUM(created_at > ?2) AS d, COUNT(*) AS m FROM ai_calls WHERE user_id = ?1 AND created_at > ?3'
   ).bind(me.id, day, month).first();
-  if (mine && (mine.d || 0) >= L.userDay) return 'userDay';
-  if (mine && (mine.m || 0) >= L.userMonth) return 'userMonth';
+  if (mine && (mine.d || 0) - mine1 >= L.userDay) return 'userDay';
+  if (mine && (mine.m || 0) - mine1 >= L.userMonth) return 'userMonth';
   const spent = await env.DB.prepare(
     'SELECT COALESCE(SUM(usd),0) AS usd FROM ai_calls WHERE created_at > ?1'
   ).bind(day).first();
-  if (spent && (spent.usd || 0) >= L.dayUsd) return 'budget';
+  if (spent && (spent.usd || 0) - myUsd >= L.dayUsd) return 'budget';
   return null;
 }
-async function aiLog(env, me, kind, r) {
+/* A call is RESERVED before it is made, and the ceilings are checked with the
+   reservation already counted. Checked first and written after the answer,
+   twenty requests sent at once all saw room and all went through; written
+   first, the database orders them, and no more than the ceiling can pass —
+   at worst a few are refused that could have squeezed in. Returns
+   { id } to go ahead, or { no: reason }. */
+async function aiReserve(env, me, kind, estUsd) {
+  const id = uid(), usd = estUsd || 0;
   await env.DB.prepare(
-    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)'
-  ).bind(uid(), me.id, kind, now(), r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0).run();
+    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7)'
+  ).bind(id, me.id, kind, now(), 'reserved', '', usd).run();
+  const no = await aiRoom(env, me, { usd });
+  if (no) { await aiRelease(env, id); return { no }; }
+  return { id };
+}
+/* What the call really was, written over its reservation. */
+async function aiSettle(env, id, r) {
+  await env.DB.prepare('UPDATE ai_calls SET provider = ?2, model = ?3, tok_in = ?4, tok_out = ?5, usd = ?6 WHERE id = ?1')
+    .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0).run();
+}
+/* A call that never happened (every provider down) costs nothing and counts nothing. */
+async function aiRelease(env, id) {
+  await env.DB.prepare('DELETE FROM ai_calls WHERE id = ?1').bind(id).run();
 }
 
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
@@ -450,15 +473,18 @@ async function aiAsk(env, me, kind, prompt, opt) {
     if (hit && hit.text) return { text: hit.text, cached: true };
   }
 
-  const no = await aiRoom(env, me);
-  if (no) return { off: true, reason: 'limit', limit: no };
-
   const body = String(prompt || '').slice(0, L.inChars);
+  const maxOut = opt.maxTokens || L.maxTokens;
+  /* The most this call can cost on the first provider: ~4 characters a token. */
+  const est = aiCost(env[AI_UP[order[0]].model], Math.ceil(body.length / 4), maxOut);
+  const seat = await aiReserve(env, me, kind, est);
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no };
+
   for (const name of order) {
     try {
-      const r = await aiCall(env, name, body, opt.maxTokens || L.maxTokens);
+      const r = await aiCall(env, name, body, maxOut);
       r.usd = aiCost(r.model, r.tin, r.tout);
-      await aiLog(env, me, kind, r);
+      await aiSettle(env, seat.id, r);
       /* opt.valid: the caller's own check of the reply. An answer it would
          refuse is not cached — or the cache would serve the refusal for a
          month, and the person would never get a real explanation. */
@@ -467,10 +493,12 @@ async function aiAsk(env, me, kind, prompt, opt) {
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
     } catch (e) {
+      /* A refused request still reached a provider, so it stays counted. */
       if (e && e.retry === false) return { off: true, reason: 'refused' };
       /* try the next provider */
     }
   }
+  await aiRelease(env, seat.id);
   return { off: true, reason: 'down' };
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,
@@ -1250,15 +1278,15 @@ async function api(req, env, url, ctx) {
     ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
     if (hit && hit.text) return json({ text: hit.text, cached: true });
 
-    const no = await aiRoom(env, me);
-    if (no) return json({ off: true, reason: 'limit', limit: no });
+    const seat = await aiReserve(env, me, 'vision', 0);
+    if (seat.no) return json({ off: true, reason: 'limit', limit: seat.no });
 
     const text = await aiReadProgramImage(env, img);
     /* Workers AI is billed in neurons against the account's own allowance
        rather than per token, so there is no dollar figure to add to the
        day's total — but the call still counts against the per-user
        ceilings, which is what stops a loop here. */
-    await aiLog(env, me, 'vision', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
+    await aiSettle(env, seat.id, { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
     if (text) await env.DB.prepare(
       'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
     ).bind(hash, 'vision', text, now()).run();
@@ -1281,10 +1309,10 @@ async function api(req, env, url, ctx) {
       'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
     ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
     if (hit && hit.text) return json({ text: hit.text, cached: true });
-    const no = await aiRoom(env, me);
-    if (no) return json({ off: true, reason: 'limit', limit: no });
+    const seat = await aiReserve(env, me, 'label', 0);
+    if (seat.no) return json({ off: true, reason: 'limit', limit: seat.no });
     const text = await aiReadProgramImage(env, img, AI_LABEL_PROMPT);
-    await aiLog(env, me, 'label', { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
+    await aiSettle(env, seat.id, { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
     if (text) await env.DB.prepare(
       'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
     ).bind(hash, 'label', text, now()).run();
