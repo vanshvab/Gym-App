@@ -6,6 +6,24 @@
 /* ---------- food ---------- */
 const dayFood=d=>ST.food.log.filter(f=>f.date===d);
 const dayTotals=d=>sumFood(dayFood(d));
+/* ---------- a barcode, looked up at home first ----------
+   A code is compared by its digits with leading zeros dropped: a scanner may
+   read a 13-digit EAN as the 12-digit UPC-A it extends ("0" in front), and
+   the same tin must not be "not found" because of it. */
+const codeKey=c=>String(c==null?'':c).replace(/\D/g,'').replace(/^0+/,'');
+/* The person's own copy of a product wins over everything: a food they made
+   or corrected, then a favourite, then a recent one, then the newest logged
+   entry with that code. Only when none has it does the search go out to
+   Open Food Facts — and the tin Ivan had in Recent was "not found". */
+function foodByCode(code){
+  const k=codeKey(code); if(k.length<6)return null;
+  const f=ST.food||{}, hit=x=>x&&x.code&&codeKey(x.code)===k&&x.per&&+x.per.kcal>0;
+  const lists=[f.custom,f.fav,f.recent];
+  for(const l of lists){const x=(l||[]).find(hit);if(x)return foodCore(x)}
+  const logged=(f.log||[]).filter(hit).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  return logged?foodCore(logged):null;
+}
+
 /* A macro is unknown when the source did not give it (null, see
    domain/food-sources.js). Sums add what is known; foodGaps() says how many
    entries are missing each one, so a screen can say the total is short. */

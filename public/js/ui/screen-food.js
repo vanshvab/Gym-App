@@ -1137,19 +1137,43 @@ function codeSheet(){
     '<input type="number" id="bc" inputmode="numeric" placeholder="13 цифр зі штрихкоду"></label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="lookupCode($(\'#bc\').value)">Знайти</button>');
 }
-/* Open Food Facts — відкрита база. Працює на https (GitHub Pages), не у файлі з диска. */
+/* A barcode → its food. Asked of the person's own foods first, which needs
+   no network and answers at once; then of Open Food Facts, for at most
+   LOOKUP_MS. Ivan's "Searching…" sheet sat for a minute and stayed on top
+   of the product page it had already opened underneath: the sheet is now
+   closed before the page opens, the wait has an end with a way to try again,
+   and an answer that arrives after the sheet was closed is dropped rather
+   than opening a page nobody is waiting for. */
+let LOOKUP_MS=10000;   // let: a test shortens it
+let LOOKUP_N=0;
 function lookupCode(code){
-  code=String(code||'').trim(); if(!code){toast('Введи код');return}
-  sheet('<h3>Шукаю…</h3><p class="muted sm">Код '+esc(code)+'</p>');
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS)
+  code=String(code||'').trim(); if(!codeKey(code)){toast('Введи код');return}
+  const mine=foodByCode(code);
+  if(mine){openPortion(mine);return}
+  const n=++LOOKUP_N, live=()=>n===LOOKUP_N&&!!$('#lookup_wait');
+  sheet('<div id="lookup_wait"><h3>'+esc(t('food.lookupWait'))+'</h3>'+
+    '<div class="row" style="gap:12px;align-items:center"><span class="fspin" aria-hidden="true"></span>'+
+    '<p class="muted sm" style="margin:0">'+esc(t('food.lookupCode',{code:code}))+'</p></div></div>');
+  const ac=typeof AbortController==='function'?new AbortController():null;
+  const timer=setTimeout(function(){if(ac)ac.abort()},LOOKUP_MS);
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS,ac?{signal:ac.signal}:{})
     .then(r=>r.json()).then(j=>{
+      clearTimeout(timer); if(!live())return;
       const f=j&&j.status!==0&&j.product?offFood(Object.assign({code:code},j.product)):null;
-      if(!f){sheet('<h3>Не знайдено</h3><p class="muted sm">Цього коду немає в базі. Відскануй етикетку — числа прочитаються самі — або введи вручну.</p>'+
-        '<button class="btn block primary" style="margin-top:12px" onclick="scanSheet(\'label\')">Сканувати етикетку</button>'+
-        '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">Ввести вручну</button>');return}
-      openPortion(f);
-    }).catch(()=>sheet('<h3>Немає звʼязку з базою</h3><p class="muted sm">Open Food Facts недоступна. Перевір інтернет, або додай продукт вручну.</p>'+
-      '<button class="btn block primary" style="margin-top:12px" onclick="newFoodSheet()">Свій продукт</button>'));
+      if(!f){lookupMiss(code);return}
+      openPortion(f);            // openPortion closes the sheet itself
+    }).catch(e=>{
+      clearTimeout(timer); if(!live())return;
+      const slow=e&&e.name==='AbortError';
+      sheet('<h3>'+esc(t(slow?'food.lookupSlow':'food.lookupOffline'))+'</h3><p class="muted sm">'+esc(t('food.lookupCode',{code:code}))+'</p>'+
+        '<button class="btn block primary" style="margin-top:12px" onclick="lookupCode(\''+safeId(code)+'\')">'+esc(t('food.retry'))+'</button>'+
+        '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">'+esc(t('food.enterByHand'))+'</button>');
+    });
+}
+function lookupMiss(code){
+  sheet('<h3>Не знайдено</h3><p class="muted sm">Цього коду немає в базі. Відскануй етикетку — числа прочитаються самі — або введи вручну.</p>'+
+    '<button class="btn block primary" style="margin-top:12px" onclick="scanSheet(\'label\')">Сканувати етикетку</button>'+
+    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">Ввести вручну</button>');
 }
 /* ---------- the camera: barcode and label ----------
    One camera, two modes, switched over the picture the way MacroFactor does
