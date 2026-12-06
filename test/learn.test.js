@@ -493,6 +493,76 @@ t('starting volume: Ivan\'s real history has no RIR, and teaches no start',()=>{
   ok(R.learnAll().filter(r=>r.type==='start').every(r=>r.n===0),'a start learned from sets with no RIR');
 });
 
+
+/* ---------- recovery between sessions ----------
+   Wilson 95 % by hand (Python, z = 1.96):
+     6 of 10   0.3127 – 0.8318        8 of 10   0.4902 – 0.9433
+     1 of 12   0.0149 – 0.3539        0 of 8    0      – 0.3244
+     8 of 8    0.6756 – 1                                                   */
+const r4=x=>Math.round(x*1e4)/1e4;
+t('recovery: the Wilson interval against the hand numbers',()=>{
+  [[6,10,0.3127,0.8318],[1,12,0.0149,0.3539],[8,10,0.4902,0.9433],[0,8,0,0.3244],[8,8,0.6756,1]].forEach(([d,n,lo,hi])=>{
+    const w=A.lrnWilson(d,n);is([r4(w.lo),r4(w.hi)],[lo,hi],d+' of '+n);
+  });
+});
+const P_=(gapH,drop)=>({gapH,drop});
+const many=(n,d,gap)=>Array.from({length:n},(_,i)=>P_(gap,i<d));
+t('recovery: said only when both groups have 8 and the intervals do not overlap',()=>{
+  is(A.lrnRecovery(many(10,8,40).concat(many(12,1,90))).why,'needsLong','8/10 after < 60 h against 1/12 after > 72 h');
+  is(A.lrnRecovery(many(10,6,40).concat(many(12,1,90))).why,'same','6/10 against 1/12 overlap (0.31 < 0.35): nothing to say');
+  is(A.lrnRecovery(many(7,7,40).concat(many(12,0,90))).why,'thin','seven short gaps are not enough');
+  is(A.lrnRecovery(many(10,8,65).concat(many(12,1,90))).why,'thin','60–72 h belongs to neither side');
+  is(A.lrnRecovery(many(10,0,40).concat(many(10,9,90))).why,'odd','worse after more rest is not a recovery finding');
+  is(A.lrnRecovery([]).why,'silent');
+});
+t('recovery, 2000 random sets of comparisons: never a finding on fewer than 8 a side or on overlapping intervals',()=>{
+  for(let i=0;i<2000;i++){
+    const ps=[];for(let j=ri(0,40);j>0;j--)ps.push(P_(ri(10,150),rnd()<rnd()));
+    const r=A.lrnRecovery(ps);
+    ok(r.short.lo<=r.short.hi&&r.long.lo<=r.long.hi);
+    if(r.why==='needsLong')ok(r.short.n>=8&&r.long.n>=8&&r.short.lo>r.long.hi,JSON.stringify(r));
+  }
+});
+t('recovery on Ivan\'s real history: the bench comparison worked by hand, and silence overall',()=>{
+  const {api:R}=boot();
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  R.importCommit([R.importInspect('workouts.csv',csv)],{});
+  const pairs=R.lrnRecoveryPairs('chest');
+  /* 11 Nov (shifted): bench 90×10, 110×3, 100×6, 90×9, 80×10 — best Epley
+     110·(1 + 3/30) = 121.0 — against 25 Oct: 90×10, 110×2, 100×7, 90×8 —
+     best 100·(1 + 7/30) = 123.33. 121.0 > 123.33 × 0.975 = 120.25: no drop.
+     The chest session before it was 8 Nov 13:45, and this one 11 Nov 19:49:
+     78.07 hours. No RIR is logged, so none is added. */
+  const hit=pairs.find(p=>p.ex.some(x=>Math.abs(x.e0-123.333)<0.01&&Math.abs(x.e1-121)<0.01));
+  ok(hit,'the 11 Nov bench comparison is missing: '+JSON.stringify(pairs.map(p=>[p.date,Math.round(p.gapH),p.ex.map(x=>[Math.round(x.e0*100)/100,Math.round(x.e1*100)/100])])));
+  is(Math.round(hit.gapH*100)/100,78.07);
+  is(hit.ex.find(x=>Math.abs(x.e1-121)<0.01).drop,false);
+  ok(pairs.length<2*A.LRN.recMin,'nine workouts cannot fill both groups');
+  is(R.learnRecoveryAll(),[],'a finding from nine workouts');
+});
+t('recovery: a recovery session is never compared',()=>{
+  const {api:B}=boot();
+  const k=brokenBlock(B,'Block 1','bulk');
+  const r=k.dayA(3,5,5);                         // the engine owes chest a recovery session: the harness flags it rec
+  is(r.report.find(x=>x.k==='chest').why,'recovered','the fixture did not produce a recovery session');
+  const recEx=r.d.entries.filter(e=>e.rec).map(e=>e.exId);
+  ok(recEx.length,'no entry carried rec');
+  const p=B.lrnRecoveryPairs('chest').find(x=>x.date===r.d.date);
+  ok(!p||!p.ex.some(x=>recEx.indexOf(x.exId)>=0),'a half-load recovery set was read as a drop: '+JSON.stringify(p));
+});
+t('recovery: a top set 4 % under the last one is a drop, one above it is not (Epley by hand)',()=>{
+  const {api:B}=boot();
+  const id=B.CAT.find(e=>e.name==='Dumbbell Bench Press').id;
+  const ses=(sid,day,w)=>({id:sid,date:'2026-03-0'+day,started:new Date(2026,2,day,18).getTime(),mesoId:null,week:0,dayIdx:0,
+    entries:[{exId:id,sets:[S(w,10,null)]}]});
+  /* 100×10 → 100·(1 + 10/30) = 133.33; 96×10 = 128.00, 4.0 % under (a drop:
+     under 133.33 × 0.975 = 130.0); then 98×10 = 130.67 against that 128.00,
+     2 % over (not one). The base is always the last time the movement was done. */
+  B.ST.sessions=[ses('a',1,100),ses('b',4,96),ses('c',8,98)];
+  const p=B.lrnRecoveryPairs('chest');
+  is(p.map(x=>[x.date,x.drop,Math.round(x.gapH)]),[['2026-03-04',true,72],['2026-03-08',false,96]]);
+});
+
 /* ---------- the store and sync ---------- */
 t('hand landmarks: back to the table is written as a value with a time, never deleted',()=>{
   const {api:B}=boot();

@@ -221,6 +221,47 @@ function learnStart(k){
   return lrnHold(r,d,false);
 }
 
+/* ---------- recovery: the comparisons ----------
+   Any session counts, imported ones included: this needs loads and reps,
+   not a block. A recovery session or a deload week is easy on purpose and
+   is never compared. */
+const lrnTime=s=>typeof s.started==='number'&&isFinite(s.started)?s.started:new Date(s.date+'T12:00:00').getTime();
+function lrnEasy(s){
+  const m=s.mesoId&&(ST.mesos||[]).find(x=>x.id===s.mesoId);
+  return!!(m&&isDeload(m,s.week));
+}
+function lrnRecoveryPairs(k){
+  const ss=(ST.sessions||[]).filter(s=>!lrnEasy(s)&&(s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length))
+    .slice().sort((a,b)=>lrnTime(a)-lrnTime(b));
+  const out=[];
+  for(let i=1;i<ss.length;i++){
+    const s2=ss[i], prev=ss[i-1], gapH=(lrnTime(s2)-lrnTime(prev))/3600000, ex=[];
+    s2.entries.forEach(en=>{
+      if(!lrnHits(en,k)||!workSets(en).length)return;
+      for(let j=i-1;j>=0;j--){
+        const b=ss[j]; if((lrnTime(s2)-lrnTime(b))/86400000>LRN.recBase)break;
+        const be=b.entries.find(x=>x.exId===en.exId&&!x.rec&&workSets(x).length); if(!be)continue;
+        const t0=topSet(be,b.date), t1=topSet(en,s2.date);
+        if(t0&&t1&&t0.e1rm>0&&t1.e1rm>0)ex.push({exId:en.exId,e0:t0.e1rm,e1:t1.e1rm,drop:t1.e1rm<t0.e1rm*(1-LRN.recDrop)});
+        break;
+      }
+    });
+    if(!ex.length)continue;
+    out.push({date:s2.date,gapH,ex,drop:ex.filter(x=>x.drop).length*2>=ex.length});
+  }
+  return out;
+}
+/* Every muscle with a finding, for the screen; muscles with too little are
+   left out, which is the silence. */
+function learnRecovery(k){
+  const T=MUS[k]; if(!T)return null;
+  const pairs=lrnRecoveryPairs(k);
+  return Object.assign({k,pairs},lrnRecovery(pairs));
+}
+function learnRecoveryAll(){
+  return Object.keys(MUS).map(learnRecovery).filter(r=>r&&r.why==='needsLong');
+}
+
 /* One learned parameter by its id: a muscle's key for its MRV, 'start:<muscle>'
    for its starting volume, or 'weeks'. */
 function learnOne(id){

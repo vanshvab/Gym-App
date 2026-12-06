@@ -47,5 +47,12 @@ strings('learn',{
   room:       ['sets were added after week 1','після 1-го тижня додались сети'],
   fine:       ['week 2 went as planned','2-й тиждень — за планом'],
   high:       ['week 2 dropped or stayed sore','у 2-й тиждень просідання або біль'],
+  recovery:   ['Recovery between sessions','Відновлення між тренуваннями'],
+  recValue:   ['72 h+','72 год+'],
+  recUnder:   ['Drops, under 60 h','Просідання, до 60 год'],
+  recOver:    ['Drops, over 72 h','Просідання, понад 72 год'],
+  recOf:      ['{a} of {b}','{a} з {b}'],
+  recNote:    ['A drop is a top set more than 2.5% under the last time — about one rep at ten. Shown only when the two groups clearly differ; your plan is not changed.',
+               'Просідання — це топ-сет більш ніж на 2,5% слабший, ніж минулого разу: приблизно один повтор із десяти. Показано лише тоді, коли дві групи явно різняться; план не змінюється.'],
   props:      {en:{one:'{n} proposal',other:'{n} proposals'},uk:{one:'{n} пропозиція',few:'{n} пропозиції',many:'{n} пропозицій',other:'{n} пропозиції'}}
 });

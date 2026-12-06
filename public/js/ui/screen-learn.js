@@ -13,7 +13,15 @@ function viewLearn(){
   const parts=['<p class="sm muted">'+esc(t('learn.intro'))+'</p>'];
   if(props.length)parts.push('<div class="k-sec">'+esc(t('learn.proposals'))+'</div>',...props.map(lrnCard));
   if(acc.length)parts.push(uiList(acc.map(lrnInForceRow),t('learn.inForce')));
-  if(!props.length&&!acc.length)parts.push(lrnQuiet(all));
+  const rec=on?learnRecoveryAll():[];
+  /* One list per muscle, one figure per row: on a 320 px phone a single
+     line holding both groups was cut off with its numbers in it. */
+  if(rec.length)parts.push('<div class="k-sec">'+esc(t('learn.recovery'))+'</div>',...rec.map(r=>uiList([
+    lrnRow(tr(mn(r.k)),'',t('learn.recValue')),
+    lrnRow(t('learn.recUnder'),'',t('learn.recOf',{a:r.short.d,b:r.short.n})),
+    lrnRow(t('learn.recOver'),'',t('learn.recOf',{a:r.long.d,b:r.long.n}))])),
+    '<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
+  if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
   const others=lrnOthers(); if(others)parts.push(others);
   parts.push('<div class="k-sec">'+esc(t('learn.learning'))+'</div>',
     uiChips([['on',t('learn.on')],['off',t('learn.off')]],on?'on':'off','setLearnS'));

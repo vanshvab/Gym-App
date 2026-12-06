@@ -178,3 +178,45 @@ function lrnStart(T,obs,inForce,cut){
   r.lo=Math.max(0,r.lo);r.med=Math.max(0,r.med);r.hi=Math.max(0,r.hi);
   return r;
 }
+
+/* ---------- how long a muscle takes to recover ----------
+   Advice only: nothing here changes a plan. RP's default is each muscle
+   about twice a week; the question this answers is whether THIS lifter's
+   muscle comes back worse when it is trained again soon.
+
+   A comparison: a session that trains the muscle, against the last time the
+   same movement was done (within 21 days), grouped by how long it had been
+   since ANY session trained that muscle — the fatigue that could still be in
+   it. A comparison is a drop when the top set's estimated 1RM (Epley, with
+   the logged reserve, load.js for bodyweight) came in more than 2.5 % under
+   the earlier one: one rep at about ten, w·(1 + 10/30) against
+   w·(1 + 9/30), is 2.5 %. A session with several movements for the muscle
+   is a drop when at least half of them dropped.
+
+   Two groups: under 60 hours and over 72 hours (RP's 48–72 h of recovery
+   for most muscles; the gap between is left out rather than forced into
+   either side). Each gets its share of drops and a 95 % Wilson interval.
+   Something is said only when both groups hold LRN.recMin comparisons and
+   the intervals do not overlap — the same "more than noise" standard
+   recovery.js holds itself to.                                             */
+Object.assign(LRN,{recShort:60,recLong:72,recMin:8,recDrop:0.025,recBase:21,recZ:1.96});
+/* Wilson score interval for d drops in n comparisons. */
+function lrnWilson(d,n){
+  if(!(n>0))return{p:null,lo:0,hi:1};
+  const z=LRN.recZ, p=d/n, z2=z*z, den=1+z2/n;
+  const mid=(p+z2/(2*n))/den, half=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/den;
+  return{p,lo:Math.max(0,mid-half),hi:Math.min(1,mid+half)};
+}
+/* pairs: [{gapH, drop}] → the two groups and a verdict, or 'silent'. */
+function lrnRecovery(pairs){
+  const S=pairs.filter(x=>x.gapH<LRN.recShort), L=pairs.filter(x=>x.gapH>LRN.recLong);
+  const grp=g=>{const n=g.length,d=g.filter(x=>x.drop).length;return Object.assign({n,d},lrnWilson(d,n))};
+  const short=grp(S), long=grp(L);
+  let why='silent';
+  if(short.n>=LRN.recMin&&long.n>=LRN.recMin){
+    if(short.lo>long.hi)why='needsLong';
+    else if(long.lo>short.hi)why='odd';         // worse after MORE rest: not a recovery finding, said as nothing
+    else why='same';
+  }else if(short.n||long.n)why='thin';
+  return{short,long,why};
+}
