@@ -257,5 +257,113 @@
   "product_name_en": "Lettmelk 1,0% Laktoseredusert 1l Tine",
   "product_name_nb": "Laktoseredusert lettmelk 1,0% fett",
   "quantity": "ml"
+ },
+ "9300658410130": {
+  "brands": "Yo plait",
+  "code": "9300658410130",
+  "countries_tags": [
+   "en:australia"
+  ],
+  "ecoscore_tags": [
+   "unknown"
+  ],
+  "nutriments": {
+   "carbohydrates_100g": 13,
+   "carbohydrates_serving": 13,
+   "energy-kcal_100g": 87,
+   "energy-kcal_serving": 87,
+   "energy-kcal_unit": "kcal",
+   "energy_100g": 364,
+   "energy_serving": 364,
+   "energy_unit": "kJ",
+   "fat_100g": 1.89999997615814,
+   "fat_serving": 1.9,
+   "saturated-fat_100g": 1.20000004768372,
+   "saturated-fat_serving": 1.2,
+   "sugars_100g": 12.6000003814697,
+   "sugars_serving": 12.6
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Yoghurt",
+  "product_name_en": "Yoghurt",
+  "serving_quantity": 100,
+  "serving_quantity_unit": "g",
+  "serving_size": "100.0g"
+ },
+ "2340379512390": {
+  "categories_tags": [
+   "en:dairies",
+   "en:fermented-foods",
+   "en:fermented-milk-products",
+   "en:cheeses"
+  ],
+  "code": "2340379512390",
+  "countries_tags": [
+   "en:ireland"
+  ],
+  "nutriments": {
+   "energy-kcal_100g": 354,
+   "energy-kcal_serving": 17.7,
+   "energy-kcal_unit": "kcal",
+   "energy_100g": 1481,
+   "energy_serving": 74,
+   "energy_unit": "kJ",
+   "fat_100g": 28,
+   "fat_serving": 1.4,
+   "fiber_100g": 1.39999997615814,
+   "fiber_serving": 0.07,
+   "proteins_100g": 25,
+   "proteins_serving": 1.25
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Ost",
+  "product_name_en": "Ost",
+  "serving_quantity": 5,
+  "serving_size": "5.0g"
+ },
+ "5105253026175": {
+  "code": "5105253026175",
+  "countries_tags": [
+   "en:united-states"
+  ],
+  "nutriments": {
+   "energy-kcal_100g": 129,
+   "energy-kcal_unit": "kcal",
+   "energy_100g": 539,
+   "energy_unit": "kJ",
+   "fat_100g": 6.9,
+   "proteins_100g": 16,
+   "salt_100g": 4.5,
+   "salt_modifier": "~",
+   "saturated-fat_100g": 1.7,
+   "sodium_100g": 1.8
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Dansk Killinge Snack Pølse",
+  "product_name_en": "Dansk Killinge Snack Pølse"
+ },
+ "8717624835445": {
+  "brands": "Voor jou!",
+  "code": "8717624835445",
+  "countries_tags": [
+   "en:united-states"
+  ],
+  "nutriments": {
+   "energy-kcal_100g": 765.714285714286,
+   "energy-kcal_unit": "kcal",
+   "energy_100g": 3203,
+   "energy_unit": "kJ"
+  },
+  "nutrition_data": "on",
+  "nutrition_data_per": "100g",
+  "nutrition_data_prepared_per": "100g",
+  "product_name": "Chocolade melk",
+  "product_name_en": "Chocolade melk"
  }
 }

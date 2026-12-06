@@ -9,6 +9,14 @@
 
 /* Fields asked of Open Food Facts for every product. */
 const OFF_FIELDS='code,product_name,product_name_nb,product_name_en,brands,nutriments,quantity,product_quantity,serving_quantity,serving_size,countries_tags,categories_tags';
+/* A number the source actually gave, or null. A missing field is "unknown",
+   never 0: "0 g protein" on a product whose protein nobody entered is a
+   quiet lie that the day's totals then repeat. */
+function knownNum(v){
+  if(v==null||v==='')return null;
+  v=+v; return isFinite(v)&&v>=0?v:null;
+}
+const offNum=(n,k)=>knownNum((n||{})[k]);
 function offFood(p){
   const n=p.nutriments||{};
   const kcal=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);
@@ -32,7 +40,7 @@ function offFood(p){
      (isLiquidFood): its categories, then its size. */
   const liq=liquidFromCategories(p.categories_tags);
   const food={name:full,brand:brand||null,code:p.code||null,src:'off',units:units,nut:nutFromOFF(n),
-    per:{kcal:Math.round(kcal),p:+(n.proteins_100g||0),c:+(n.carbohydrates_100g||0),f:+(n.fat_100g||0)}};
+    per:{kcal:Math.round(kcal),p:offNum(n,'proteins_100g'),c:offNum(n,'carbohydrates_100g'),f:offNum(n,'fat_100g')}};
   if(p.quantity)food.pack=String(p.quantity).slice(0,30);
   if(liq!==null)food.liquid=liq;
   return food;
@@ -42,5 +50,5 @@ function usdaFood(f){
   const m=nutFromFDC((f.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v})));
   if(!(m.per.kcal>0))return null;
   return{name:f.name,en:f.name,fdc:f.fdc,src:'usda',nut:m.nut,units:f.units||[],
-    per:{kcal:Math.round(m.per.kcal),p:+(m.per.p||0),c:+(m.per.c||0),f:+(m.per.f||0)}};
+    per:{kcal:Math.round(m.per.kcal),p:knownNum(m.per.p),c:knownNum(m.per.c),f:knownNum(m.per.f)}};
 }

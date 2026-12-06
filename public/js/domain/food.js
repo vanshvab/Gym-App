@@ -5,10 +5,20 @@
 
 /* ---------- food ---------- */
 const dayFood=d=>ST.food.log.filter(f=>f.date===d);
-function dayTotals(d){
-  const t={kcal:0,p:0,c:0,f:0};
-  dayFood(d).forEach(x=>{const k=x.g/100;t.kcal+=x.per.kcal*k;t.p+=x.per.p*k;t.c+=x.per.c*k;t.f+=x.per.f*k});
-  Object.keys(t).forEach(k=>t[k]=Math.round(t[k]));return t;
+const dayTotals=d=>sumFood(dayFood(d));
+/* A macro is unknown when the source did not give it (null, see
+   domain/food-sources.js). Sums add what is known; foodGaps() says how many
+   entries are missing each one, so a screen can say the total is short. */
+const macroKnown=v=>v!=null&&v!==''&&isFinite(+v);
+const macroOr0=v=>macroKnown(v)?+v:0;
+function foodGaps(list){
+  const g={p:0,c:0,f:0,n:0};
+  (list||[]).forEach(function(x){
+    let any=false;
+    ['p','c','f'].forEach(function(k){if(!macroKnown(x.per&&x.per[k])){g[k]++;any=true}});
+    if(any)g.n++;
+  });
+  return g;
 }
 /* Minutes since midnight, which is how an entry carries its clock: one small
    number, no time zone and no parsing, and it sorts. */
@@ -178,7 +188,7 @@ function hourFood(d){
 function sumFood(list){
   const t={kcal:0,p:0,c:0,f:0};
   (list||[]).forEach(function(x){const k=x.g/100;
-    t.kcal+=x.per.kcal*k;t.p+=x.per.p*k;t.c+=x.per.c*k;t.f+=x.per.f*k});
+    t.kcal+=macroOr0(x.per.kcal)*k;t.p+=macroOr0(x.per.p)*k;t.c+=macroOr0(x.per.c)*k;t.f+=macroOr0(x.per.f)*k});
   Object.keys(t).forEach(function(k){t[k]=Math.round(t[k])});
   return t;
 }

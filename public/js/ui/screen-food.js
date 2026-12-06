@@ -35,6 +35,7 @@ function viewFood(){
      which is how much is left today. */
   h+=foodDash();
   h+=dayJudgeNote(d,t);
+  h+=dayGapNote(d);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ Додати їжу</button>'+
      '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' Ккал вручну</button></div>';
@@ -777,10 +778,12 @@ function amountText(g,qty,unit){
   return unit&&unit!=='г'&&qty?fnum(qty,2)+' '+esc(unit)+' ('+fnum(g)+' г)':fnum(g)+' г';
 }
 /* "314 ккал · Б 38  Ж 18  В 0 · 2 шт (200 г)" — the portion as it would be logged. */
+/* A macro the source did not give shows as a dash, never as 0. */
+const macroTxt=(v,k,d)=>macroKnown(v)?String(fnum(v*k,d)):'—';
 function foodLine(x,g,qty,unit){
   const k=g/100;
   return fnum(x.per.kcal*k)+' '+macroL('kcal')+' · '+
-    macroL('p')+' '+fnum(x.per.p*k)+'  '+macroL('f')+' '+fnum(x.per.f*k)+'  '+macroL('c')+' '+fnum(x.per.c*k)+
+    macroL('p')+' '+macroTxt(x.per.p,k)+'  '+macroL('f')+' '+macroTxt(x.per.f,k)+'  '+macroL('c')+' '+macroTxt(x.per.c,k)+
     ' · '+amountText(g,qty,unit);
 }
 /* Every list on this sheet hands out indices into one array, so the inline
@@ -964,22 +967,33 @@ function pfGrams(){
   return (q>0?q:0)*u.g;
 }
 function pfBody(g){
-  const f=PF, k=g/100, kc=f.per.kcal*k, p=f.per.p*k, fa=f.per.f*k, c=f.per.c*k;
+  const f=PF, k=g/100, kc=f.per.kcal*k, p=macroOr0(f.per.p)*k, fa=macroOr0(f.per.f)*k, c=macroOr0(f.per.c)*k;
+  /* Shares of the energy only when all three are known: with one missing
+     the other two would be shown as a bigger part than they are. */
+  const all=macroKnown(f.per.p)&&macroKnown(f.per.f)&&macroKnown(f.per.c);
   const e=4*p+9*fa+4*c||1;
   const col=function(v,l,share,cls){
     return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
       '<b class="num">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
   };
-  const t=dayTargets(FDAY||today());
+  const tg=dayTargets(FDAY||today());   // not `t`: that is the text function
+  /* v is null for a macro the source did not give: an empty ring and a dash. */
   const ring=function(v,goal,l,colr){
-    const pct=goal>0?v/goal:0;
-    return'<div class="fdring">'+miniRing(pct,colr)+'<b class="num">'+(goal>0?Math.round(pct*100)+'%':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
+    const pct=goal>0&&v!=null?v/goal:0;
+    return'<div class="fdring">'+miniRing(pct,colr)+'<b class="num">'+(goal>0&&v!=null?Math.round(pct*100)+'%':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
   };
-  return'<div class="fdnums">'+col(fnum(kc),'Калорії',null,'')+col(fnum(p,1),'Білок',4*p/e,'p')+
-      col(fnum(fa,1),'Жири',9*fa/e,'f')+col(fnum(c,1),'Вуглеводи',4*c/e,'c')+'</div>'+
+  return'<div class="fdnums">'+col(fnum(kc),'Калорії',null,'')+col(macroTxt(f.per.p,k,1),'Білок',all?4*p/e:null,'p')+
+      col(macroTxt(f.per.f,k,1),'Жири',all?9*fa/e:null,'f')+col(macroTxt(f.per.c,k,1),'Вуглеводи',all?4*c/e:null,'c')+'</div>'+
+    (all?'':'<p class="tiny muted" id="pf_gap" style="margin-top:8px">'+esc(t('food.macroUnknown'))+'</p>')+
     '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
-    '<div class="fdrings">'+ring(kc,+t.kcal,'Калорії','var(--hi)')+ring(p,+t.p,'Білок','var(--signal)')+
-      ring(fa,+t.f,'Жири','var(--warn)')+ring(c,+t.c,'Вуглеводи','var(--cool)')+'</div>';
+    '<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
+      ring(macroKnown(f.per.f)?fa:null,+tg.f,'Жири','var(--warn)')+ring(macroKnown(f.per.c)?c:null,+tg.c,'Вуглеводи','var(--cool)')+'</div>';
+}
+/* The day's totals add only what is known. When some entries lack a macro,
+   say so beside the totals, with how many — the sum is short by those. */
+function dayGapNote(d){
+  const g=foodGaps(dayFood(d));
+  return g.n?'<p class="tiny muted" id="food_gap" style="margin-top:8px">'+esc(t('food.dayGaps',{n:g.n}))+'</p>':'';
 }
 function miniRing(pct,col){
   const R=26, L=2*Math.PI*R, v=Math.max(0,Math.min(1,pct));
@@ -1092,11 +1106,13 @@ function newFoodSheet(pre,note){
 function saveNewFood(){
   const n=($('#nf_n').value||'').trim(); if(!n){toast('Введи назву');return}
   const num=id=>{const x=decNum($('#'+id).value);return x>0?x:0};
+  /* A macro left empty is unknown, not 0; a typed 0 is a 0. */
+  const mac=id=>{const r=String($('#'+id).value||'').trim();if(!r)return null;const x=decNum(r);return x>=0?x:null};
   const units=(NF.units||[]).filter(function(u){return!/^порція|^шт$/.test(u.n)});
   if(num('nf_s'))units.unshift({n:'порція',g:num('nf_s')});
   if(num('nf_u'))units.unshift({n:'шт',g:num('nf_u')});
   const f=Object.assign(foodCore(NF),{name:n,src:NF.src==='label'?'label':'custom',base:null,code:NF.code||null,units:units,
-    per:{kcal:num('nf_k'),p:num('nf_p'),c:num('nf_c'),f:num('nf_f')}});
+    per:{kcal:num('nf_k'),p:mac('nf_p'),c:mac('nf_c'),f:mac('nf_f')}});
   delete f.base;
   if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
   ST.food.custom=[f].concat((ST.food.custom||[]).filter(function(x){return foodKey(x)!==foodKey(f)})).slice(0,200);
