@@ -70,6 +70,13 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - The keyboard has one implementation: `vvSync()` in kit.js keeps `--vvh` / `--vvt` / `html.kb` from `visualViewport`
   (the viewport asks for `interactive-widget=resizes-content`). Every full-height layer sizes itself from those; with
   the keyboard up the tab bar steps aside and nothing keeps room for the home indicator.
+- Nothing moves sideways: screens, sheets, the search and the chat scroll only up and down (and a sheet is pulled down
+  to close). A vertical scroller pins its x axis (`overflow-y:auto` alone makes `overflow-x` auto, and iOS then drags
+  and bounces the whole layer sideways) — that is one rule in the kit block of `index.html`, extended there, never per
+  screen. Nothing is wider than its layer. The only sideways scrollers are the deliberate strips listed in `HSCROLL` in
+  the lint (cards, days, weeks, charts); they move their own content, never the screen. Swipe rows use a transform.
+  The lint checks `x-scroll` / `x-axis` / `x-wide` on every screen and every sheet, three iPhones, both languages,
+  with the keyboard up.
 - `test/layout-lint.test.js` measures every screen on iPhone SE / 13 / Pro Max, Ukrainian and English, with and
   without the keyboard: sideways scroll, anything past the edge, text out of its box, taps under 44 px (40 in a
   logger set row), button content off-centre by more than 1.5 px, surfaces glued together, the page end under the tab

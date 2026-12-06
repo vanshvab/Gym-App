@@ -39,9 +39,9 @@ git commit -q -m "$msg
 $trailer"
 # Another session can push between our rebase and our push. Then rebase
 # again, re-bump past theirs, re-run the tests, and try once more.
-for try in 1 2 3; do
+for try in 1 2 3 4 5 6 7 8; do
   if git push -q 2>/dev/null; then break; fi
-  [ "$try" = 3 ] && { echo "STOP: push kept being overtaken; nothing lost, commit is local"; exit 1; }
+  [ "$try" = 8 ] && { echo "STOP: push kept being overtaken; nothing lost, commit is local"; exit 1; }
   echo "push overtaken — rebasing on the newer main (try $try)"
   git pull -q --rebase || { echo "STOP: conflict while rebasing the commit; resolve, then git rebase --continue and run again"; exit 1; }
   rem=$(git show origin/main:public/sw.js | grep -o "overhuman-v[0-9]*" | head -1 | tr -dc 0-9)

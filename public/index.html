@@ -807,7 +807,9 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .chatwho{min-width:0;display:flex;flex-direction:column}
 .chatwho b{font-size:var(--fs-md);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chatwho span{font-size:var(--fs-xs);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chatv .thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 0}
+/* 6 px at the sides is the room for a bubble's tail: without it the tail
+   stuck out of the thread, and the thread could be dragged 6 px sideways. */
+.chatv .thread{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 6px}
 /* Messages sit at the bottom of a short thread and still scroll to the top of a long one. */
 .chatv .thread>:first-child{margin-top:auto}
 .chatv .composer{position:static;flex:none;box-shadow:none;border-top:1px solid var(--line);
@@ -1088,8 +1090,8 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .seclink{color:var(--fg-2);font-size:var(--fs-md);font-weight:600;padding:8px 0 8px 12px}
 .seclink:active{opacity:.5}
 /* History strip: small cards that swipe sideways and snap, edge to edge. */
-.hstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;
-  margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.hstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;
+  margin:0 calc(-1 * max(18px,env(safe-area-inset-left,0px)));padding:2px max(18px,env(safe-area-inset-left,0px)) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .hstrip::-webkit-scrollbar{display:none}
 .hcard{flex:0 0 72%;max-width:300px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
   text-align:left;background:var(--tile);border-radius:var(--r);padding:16px 16px 18px;min-height:156px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
@@ -2464,6 +2466,15 @@ html.kb nav.tabbar{display:none!important}
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
 body.k-hasbar main{padding-bottom:0}
+/* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
+   as well (CSS computes the other axis that way), and iOS then lets a finger
+   drag a whole sheet, page or search sideways and bounce it back. Every
+   vertical layer pins its x axis here, in one place. The only things that
+   scroll sideways are the deliberate strips (HSCROLL in the layout lint), and
+   they move their own content, never the screen. main stays overflow-x:clip
+   (hidden would make it a scroll container and unstick every sticky bar). */
+html,body{overscroll-behavior-x:none}
+.scrim,.sheet,.sheet .sfscroll,.srch,.srchbody,.chatv,.chatv .thread,.wheel,.whcol,.annames,textarea{overflow-x:hidden;overscroll-behavior-x:none}
 .k-bar>.k-btn{flex:0 0 auto}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */

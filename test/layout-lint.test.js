@@ -13,6 +13,17 @@
      bar-float   a bottom bar that is not on the bottom edge
      under-bar   the end of the page hidden under the screen's own bottom bar
      old-back    the old blue "‹ Назад" text link instead of the kit's back
+     x-scroll    a box that scrolls sideways and is not one of the deliberate
+                 strips (HSCROLL): its content is wider than it
+     x-axis      a box that scrolls up and down and leaves its x axis open
+                 (overflow-y:auto alone makes overflow-x auto), so iOS lets
+                 a finger drag it sideways even when nothing is wider
+     x-wide      content wider than a layer (page, sheet, search, chat): the
+                 second way a screen ends up dragged or cut off at the side
+
+   Sheets are drawn too (the list shared with the language sweeps, plus the
+   plan's exercise sheet) and checked for the three x- rules, on every iPhone,
+   in both languages, and with the keyboard up where they take typing.
 
    Themes do not move anything, so geometry is measured once; colours are the
    screenshots' job. Known violations are listed in layout-lint.baseline.json:
@@ -33,6 +44,19 @@ const LANGS=['uk','en'];
    the plan all follow the clock, and a lint that changed with the hour of the
    run would fail at night on code nobody touched. */
 const LINT_CLOCK='2026-12-05T14:00:00+01:00';
+/* The only things allowed to scroll sideways: strips of cards, days, weeks,
+   dots and charts that move their own content inside a still screen. Swipe
+   rows move with a transform, not a scroll, so they need no entry. A new
+   strip is added here on purpose, never to silence the check. */
+const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow';
+/* The layers a screen lives in: nothing inside them may be wider than they are. */
+const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
+const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
+const {SHEETS:SWEEP_SHEETS}=require('./sweep.js');
+/* Sheets: open over a plain screen. A sheet that cannot open on the fixture
+   (it needs something the lifter has not got) is skipped, as in the sweeps. */
+const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}))
+  .concat([{id:'sheet:plan exercise',go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
 const SCREENS=[
@@ -47,6 +71,9 @@ const SCREENS=[
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
   {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", input:'#pf_q'},
+  /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
+     reply): the long rows of numbers are where the page used to slide sideways. */
+  {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))", input:'#pf_q'},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'day',       go:"NAV=[{screen:'day'}]"},
@@ -138,9 +165,23 @@ function LINT(o){
       if(low&&low.b>r.top+1)out.push({c:'under-bar',s:sel(low.e),d:Math.round(low.b)+'>'+Math.round(r.top)});}
     window.scrollTo(0,0);
   });
-  return out;
+  /* Sideways (x-scroll, x-axis, x-wide). */
+  const seen=new Set(), cand=[root];
+  for(let p=root.parentElement;p&&p!==document.body;p=p.parentElement)cand.push(p);
+  cand.push(...root.querySelectorAll('*'));
+  cand.forEach(e=>{
+    if(seen.has(e))return;seen.add(e);
+    if(e.closest(o.hscroll)||!vis(e))return;
+    const c=cs(e), ox=c.overflowX, oy=c.overflowY, wide=e.scrollWidth>e.clientWidth+1;
+    if(ox==='auto'||ox==='scroll'){
+      if(wide)out.push({c:'x-scroll',s:sel(e),d:e.scrollWidth+'>'+e.clientWidth});
+      else if(oy==='auto'||oy==='scroll')out.push({c:'x-axis',s:sel(e),d:'overflow-x '+ox});
+    }else if(wide&&e.matches(o.layers))out.push({c:'x-wide',s:sel(e),d:e.scrollWidth+'>'+e.clientWidth});
+  });
+  return o.only?out.filter(x=>o.only.indexOf(x.c)>=0):out;
 }
 
+const only0=(sheet,kb)=>sheet||kb==='x';
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
 (async()=>{
@@ -148,24 +189,36 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
   try{P=await boot({lang:'uk',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page; await pg.addScriptTag({content:'window.__LINT='+LINT.toString()});
+  await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   const found={}; // key -> first context
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    for(const S of SCREENS){
-      const kbs=S.input&&dev==='13'?[false,true]:[false];
+    for(const S of SCREENS.concat(SHEETS)){
+      const sheet=S.id.startsWith('sheet:');
+      /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
+         with the keyboard on every iPhone. */
+      const kbs=!S.input?[false]:dev==='13'?[false,true]:[false,'x'];
       for(const kb of kbs){
         try{
           await pg.evaluate(function(a){
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
-            ST.settings.lang=a.lang; eval(a.go); render();
-          },{lang,go:S.go});
+            ST.settings.lang=a.lang; eval(a.go); if(!a.sheet)render();
+          },{lang,go:S.go,sheet});
+          if(sheet){
+            if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
+            /* A sheet that takes typing is also checked with the keyboard up. */
+            if(!kb&&!S.input&&await pg.$('#scrim input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#scrim textarea'))
+              {S.input='#scrim input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#scrim textarea';kbs.push(dev==='13'?true:'x')}
+          }
           if(kb){await pg.setViewportSize({width:w,height:h-300});await pg.evaluate(function(i){const e=document.querySelector(i);if(e)e.focus();document.documentElement.classList.add('kb');document.documentElement.style.setProperty('--vvh',innerHeight+'px');if(typeof kitFit==='function')kitFit()},S.input)}
-          await pg.waitForTimeout(260);
-          const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:S.root||null});
+          await pg.waitForTimeout(only0(sheet,kb)?140:260);
+          const only=(sheet||kb==='x')?XCHECKS:null;
+          const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
           if(kb)await pg.setViewportSize({width:w,height:h});
         }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=dev+'/'+lang}
+        if(sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
       }
     }
   }
