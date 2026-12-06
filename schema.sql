@@ -282,3 +282,8 @@ CREATE TABLE IF NOT EXISTS research (
   cid TEXT NOT NULL, key TEXT NOT NULL, label TEXT NOT NULL, metrics TEXT NOT NULL,
   updated_at INTEGER NOT NULL, PRIMARY KEY (cid, key));
 CREATE INDEX IF NOT EXISTS idx_research_key ON research(key);
+
+-- Profile photos friends see: one 256 px JPEG per person, checked from its bytes (worker/avatar.js).
+CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL, v INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
