@@ -16,6 +16,21 @@ function exTitle(x){
   return hasOwn(EXN,e.id)?EXN[e.id][0]:e.name;
 }
 
+/* A movement's name in a given language, straight from the catalogue — for
+   anything that is not drawn through the translation layer: a push, a text
+   built for the server, a screen on keys. English is the catalogue's own
+   name; Ukrainian is the EXN name where there is one, else the English (never
+   a mix). An exercise the lifter made keeps the name they typed in every
+   language. `lang` defaults to the interface language. */
+function exNameIn(x,lang){
+  const e=typeof x==='string'?exById(x):x;
+  if(!e)return'—';
+  const l=lang||(typeof LANGUAGE==='function'?LANGUAGE():'en');
+  return l==='uk'&&hasOwn(EXN,e.id)?EXN[e.id][0]:e.name;
+}
+/* Both at once, for a message that is worded later in the reader's language. */
+function exNames(x){ return{en:exNameIn(x,'en'),uk:exNameIn(x,'uk')} }
+
 /* ---------- folding ----------
    One spelling for the comparison, whatever was typed: lower case, no accents,
    and the letters that Ukrainian and Russian keyboards swap (і/и, ї/и, є/е,
