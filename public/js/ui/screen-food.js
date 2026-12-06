@@ -20,12 +20,12 @@ function coachLines(list){
 }
 
 function viewFood(){
-  const d=FDAY||today(), t=dayTotals(d), g=dayTargets(d), ck=checkIn();
+  const d=FDAY||today(), tot=dayTotals(d), ck=checkIn();
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
-  let h='<div class="spread" style="align-items:flex-end"><div><h2 class="ptitle">Харчування</h2>'+
+  let h='<div class="spread" style="align-items:flex-end"><div><h2 class="ptitle">'+esc(t('food.title'))+'</h2>'+
     '<div class="psub">'+esc(foodDayWord(d))+'</div></div>'+
-    (d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(tr('Сьогодні'))+'</button>')+'</div>';
+    (d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+'</div>';
   h+=dayStrip(d);
 
   /* The dashboard first: the day as a ring, then the week, then the energy
@@ -34,17 +34,17 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
-  h+=dayJudgeNote(d,t);
+  h+=dayJudgeNote(d,tot);
   h+=dayGapNote(d);
 
-  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ Додати їжу</button>'+
-     '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' Ккал вручну</button></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ '+esc(t('food.add'))+'</button>'+
+     '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' '+esc(t('food.kcalByHand'))+'</button></div>';
 
   if(checkInDue()&&ck)
     h+='<button class="card" style="margin-top:12px;width:100%;text-align:left;border-color:var(--hi)" onclick="checkInSheet()">'+
-       '<div class="spread"><div><b class="sm">Час чек-іну</b>'+
-       '<div class="tiny muted" style="margin-top:3px">Перерахую цілі з витрат за 14 днів</div></div>'+
-       '<span class="pill acc">Відкрити</span></div></button>';
+       '<div class="spread"><div><b class="sm">'+esc(t('food.checkinDue'))+'</b>'+
+       '<div class="tiny muted" style="margin-top:3px">'+esc(t('food.checkinDueSub',{n:14}))+'</div></div>'+
+       '<span class="pill acc">'+esc(t('food.open'))+'</span></div></button>';
 
   /* A phase with no rate chosen says the day's targets — the big numbers at
      the top of this screen — belong to the phase before. That has to sit with
@@ -314,20 +314,20 @@ function junkSheet(tip){
   if(!tip)return;
   sheet('<h3>'+esc(tr(tip.t))+'</h3>'+
     '<p class="tiny" style="margin:-6px 0 16px;line-height:1.5">'+esc(tr(tip.d))+'</p>'+
-    '<button class="btn block primary" onclick="closeSheet();addFoodSheet()">Додати нормальний прийом</button>'+
-    '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">Ясно</button>');
+    '<button class="btn block primary" onclick="closeSheet();addFoodSheet()">'+esc(t('food.junkAddMeal'))+'</button>'+
+    '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">'+esc(t('food.junkOk'))+'</button>');
 }
 
 /* What the colours mean, said once above the day rather than guessed at.
    Three of them, and the fourth state — asleep — is simply dimmed. */
 function mealLegend(win){
   const has=function(k){return win.some(function(h){return h.kind===k})};
-  const dot=function(k,t){return has(k)?'<span class="wkey w-'+k+'"><i></i>'+esc(tr(t))+'</span>':''};
+  const dot=function(k,key){return has(k)?'<span class="wkey w-'+k+'"><i></i>'+esc(t(key))+'</span>':''};
   return'<div class="wlegend">'+
-    dot('best','Навколо тренування')+
-    dot('good','За планом прийомів')+
-    dot('avoid','Перед сном')+
-    '<button class="wkey lnk" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button></div>';
+    dot('best','food.winTraining')+
+    dot('good','food.winPlan')+
+    dot('avoid','food.winBed')+
+    '<button class="wkey lnk" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button></div>';
 }
 /* One hour on the day's timeline. The time is plain text in a column of its
    own; the meal-window colour is a stretch of the rail beside it, so a run
@@ -338,19 +338,19 @@ function hourRow(label,items,hour,win,now){
   const k=win?win.kind:'', kc=items.reduce(function(s,i){return s+i.per.kcal*i.g/100},0);
   let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now?' now':'')+'"'+
     (win&&win.why?' title="'+esc(tr(win.why))+'"':'')+'>'+
-    '<div class="tlt"><span class="num">'+esc(label)+'</span>'+(items.length?'<b class="num">'+fnum(kc)+'<small> '+esc(tr('ккал'))+'</small></b>':'')+'</div>'+
+    '<div class="tlt"><span class="num">'+esc(label)+'</span>'+(items.length?'<b class="num">'+esc(fmtNum(fnum(kc)))+'<small> '+esc(t('food.kcal'))+'</small></b>':'')+'</div>'+
     '<div class="tlrail"><i></i></div><div class="tlb">';
   if(!items.length){
-    h+=hour==null?'':'<button class="tlempty" type="button" aria-label="'+esc(tr('Додати їжу'))+' · '+esc(label)+'" onclick="addAt('+hour+')">'+icon('plus',14)+'</button>';
+    h+=hour==null?'':'<button class="tlempty" type="button" aria-label="'+esc(t('food.addAt',{time:label}))+'" onclick="addAt('+hour+')">'+icon('plus',14)+'</button>';
     return h+'</div></div>';
   }
   h+='<div class="tlcard">';
   items.forEach(function(i){
     h+='<div class="tlitem">'+foodIcon(i.name,32)+'<div class="grow"><span class="nm">'+usr(i.name)+'</span>'+
-      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+fnum(i.per.kcal*i.g/100)+' ккал · Б '+fnum(i.per.p*i.g/100)+'</span></div>'+
-      delBtn('Видалити запис?','Продукт зникне з цього дня.',function(){rmFood(safeId(i.id))})+'</div>';
+      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+esc(t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}))+'</span></div>'+
+      delBtn(t('food.delEntry'),t('food.delEntryBody'),function(){rmFood(safeId(i.id))})+'</div>';
   });
-  if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(tr('Додати'))+'</button>';
+  if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>';
   return h+'</div></div></div>';
 }
 /* A run of empty hours folded into one line ("01:00 – 06:00"), so the night
@@ -372,9 +372,9 @@ function hourLabel(i){
   return (i<10?'0':'')+i+':00';
 }
 function dayItems(d){
-  const f=hourFood(d), t=dayTotals(d);
-  let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">Щоденник</div>'+
-    '<span class="tiny dim num">'+t.kcal+' ккал</span></div>';
+  const f=hourFood(d), tot=dayTotals(d);
+  let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">'+esc(t('food.diary'))+'</div>'+
+    '<span class="tiny dim num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>';
   /* The windows, when the person has asked for them. Off by default: an
      unexplained colour down the side of a day is noise, and this one is
      making a claim that has to be earned. */
@@ -384,12 +384,12 @@ function dayItems(d){
      hours (or said not now), the diary asks for them right above itself
      instead of leaving the setting to be found in a menu. */
   else if(typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
-    h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(tr('Підлаштуй щоденник під свій день'))+'</b>'+
-      '<span class="tiny">'+esc(tr('Вкажи, коли снідаєш, тренуєшся і лягаєш — підсвічу години навколо тренування й підкажу, коли проміжок без білка задовгий.'))+'</span>'+
-      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(tr('Налаштувати'))+'</button>'+
-      '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(tr('Не зараз'))+'</button></div></div></div>';
+    h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
+      '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button>'+
+      '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(t('food.notNow'))+'</button></div></div></div>';
   h+='<div class="tl">';
-  if(f.none.length)h+=hourRow(tr('Без часу'),f.none,null,null,false);
+  if(f.none.length)h+=hourRow(t('food.noTime'),f.none,null,null,false);
   /* Empty hours fold into runs of three or more — never across a change of
      window colour, never over the current hour, and not once opened. */
   const nowH=d===today()?new Date().getHours():-1;
@@ -409,10 +409,9 @@ function dayItems(d){
      words under the timeline rather than left to a colour. */
   const gaps=(typeof mealGaps==='function')?mealGaps(foodState().log,d):[];
   if(gaps.length)h+='<p class="tiny" style="margin:10px 2px 0;color:var(--warn)">'+
-    esc(tr('Проміжок без їжі'))+': '+gaps.map(function(g){
-      return hourLabel(Math.floor(g.from/60))+'–'+hourLabel(Math.floor(g.to/60))+
-        ' ('+fnum(g.hours,1)+' '+tr('год')+')';
-    }).join(', ')+'</p>';
+    esc(t('food.gaps',{list:gaps.map(function(g){
+      return t('food.gap',{from:hourLabel(Math.floor(g.from/60)),to:hourLabel(Math.floor(g.to/60)),n:fnum(g.hours,1)});
+    }).join(', ')}))+'</p>';
   return h;
 }
 
@@ -683,10 +682,10 @@ function saveQuickAdd(){
 let FDAY=null;
 /* "Сьогодні", "Вчора", or "Вівторок, 1 груд." — the open day in words. */
 function foodDayWord(d){
-  const t=today();
-  if(d===t)return tr('Сьогодні')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
-  if(d===addDays(t,1))return tr('Завтра')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
-  if(d===addDays(t,-1))return tr('Вчора')+', '+new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long'});
+  const now=today(), date=fmtDate(d,{day:'numeric',month:'long'});
+  if(d===now)return t('food.dayToday',{date});
+  if(d===addDays(now,1))return t('food.dayTomorrow',{date});
+  if(d===addDays(now,-1))return t('food.dayYesterday',{date});
   const w=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
   return w.charAt(0).toUpperCase()+w.slice(1);
 }

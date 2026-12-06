@@ -59,6 +59,7 @@ test('every string file is loaded by index.html, after core/lang.js, and cached 
   files.forEach(f=>{
     const at=html.indexOf('<script src="js/data/strings/'+f+'"></script>');
     if(at<0)bad.push(f+' is not in index.html');
+    else if(html.indexOf('js/data/strings/'+f,at+40)>=0)bad.push(f+' is loaded twice by index.html — the second load throws "defined twice" and the app stops');
     else if(lang<0||at<lang)bad.push(f+' loads before core/lang.js, where strings() is defined');
     if(sw.indexOf("'./js/data/strings/"+f+"'")<0)bad.push(f+' is not in SHELL in sw.js');
   });

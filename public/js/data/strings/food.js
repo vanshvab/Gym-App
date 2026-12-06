@@ -1,6 +1,50 @@
-/* OVERHUMAN — food tracker strings. English first, Ukrainian beside it
-   (core/lang.js). */
+/* OVERHUMAN — strings: the food tab
+   English first, Ukrainian beside it (core/lang.js). One key per sentence; a
+   number or a name is a {placeholder}, never a piece glued on. */
 strings('food',{
+  /* the day header */
+  title:          ['Nutrition', 'Харчування'],
+  today:          ['Today', 'Сьогодні'],
+  dayToday:       ['Today, {date}', 'Сьогодні, {date}'],
+  dayTomorrow:    ['Tomorrow, {date}', 'Завтра, {date}'],
+  dayYesterday:   ['Yesterday, {date}', 'Вчора, {date}'],
+
+  /* the actions under the dashboard */
+  add:            ['Add food', 'Додати їжу'],
+  kcalByHand:     ['Calories by hand', 'Ккал вручну'],
+  checkinDue:     ['Time to check in', 'Час чек-іну'],
+  checkinDueSub:  {en:{one:'Targets recalculated from {n} day of expenditure', other:'Targets recalculated from {n} days of expenditure'},
+                   uk:{one:'Перерахую цілі з витрат за {n} день', few:'Перерахую цілі з витрат за {n} дні', many:'Перерахую цілі з витрат за {n} днів', other:'Перерахую цілі з витрат за {n} дня'}},
+  open:           ['Open', 'Відкрити'],
+
+  /* said once about the day's first food */
+  junkAddMeal:    ['Add a proper meal', 'Додати нормальний прийом'],
+  junkOk:         ['Got it', 'Ясно'],
+
+  /* the diary */
+  diary:          ['Diary', 'Щоденник'],
+  kcal:           ['kcal', 'ккал'],
+  kcalN:          ['{n} kcal', '{n} ккал'],
+  itemLine:       ['{kcal} kcal · P {p}', '{kcal} ккал · Б {p}'],
+  addAt:          ['Add food at {time}', 'Додати їжу о {time}'],
+  addMore:        ['Add', 'Додати'],
+  noTime:         ['No time', 'Без часу'],
+  delEntry:       ['Delete entry?', 'Видалити запис?'],
+  delEntryBody:   ['The food leaves this day.', 'Продукт зникне з цього дня.'],
+  gaps:           ['Gap without food: {list}', 'Проміжок без їжі: {list}'],
+  gap:            ['{from}–{to} ({n} h)', '{from}–{to} ({n} год)'],
+
+  /* meal windows, when switched on */
+  winTraining:    ['Around training', 'Навколо тренування'],
+  winPlan:        ['On the meal plan', 'За планом прийомів'],
+  winBed:         ['Before sleep', 'Перед сном'],
+  setUp:          ['Set up', 'Налаштувати'],
+  mwHint:         ['Fit the diary to your day', 'Підлаштуй щоденник під свій день'],
+  mwHintBody:     ['Tell me when you eat breakfast, train and go to bed — I’ll highlight the hours around training and tell you when a gap without protein is too long.',
+                   'Вкажи, коли снідаєш, тренуєшся і лягаєш — підсвічу години навколо тренування й підкажу, коли проміжок без білка задовгий.'],
+  notNow:         ['Not now', 'Не зараз'],
+
+  /* macros a source leaves out (🍽 food tracker) */
   macroUnknown: ['The source gives no number for the macros marked —. They are left out of the day’s totals, not counted as 0.',
                  'Для макросів із позначкою — у джерелі немає числа. Вони не рахуються як 0 — їх просто немає в сумі дня.'],
   dayGaps:      {en:{one:'{n} food today lacks some macros, so those totals are lower than real.',
