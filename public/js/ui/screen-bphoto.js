@@ -86,20 +86,23 @@ let BPTICK=null;                // the self-timer, while it counts down
 const bpCamSet=()=>{const s=ST.settings;return{
   ghost:s.bpGhost!==false, timer:[0,3,10].indexOf(s.bpTimer)>=0?s.bpTimer:0, facing:s.bpFacing==='user'?'user':'environment'}};
 /* The pose to take next: the one asked for, else the first one today lacks. */
-function bpNextPose(want){
+/* The day the photos go to: the check-in's own date when the camera was opened
+   from one (never in the future), else today. */
+const bpCamDay=p=>p&&typeof p.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.date)&&p.date<=today()?p.date:today();
+function bpNextPose(want,day){
   if(BP_POSES.indexOf(want)>=0)return want;
-  const r=bpList().find(x=>x.date===today());
+  const r=bpList().find(x=>x.date===(day||today()));
   return BP_POSES.find(p=>!bpHas(r,p))||'front';
 }
 /* The guide: the newest earlier photo of this pose. */
-function bpGuideId(pose){
-  const r=bpList().find(x=>x.date<today()&&bpHas(x,pose));
+function bpGuideId(pose,day){
+  const r=bpList().find(x=>x.date<(day||today())&&bpHas(x,pose));
   return r?bpId(r.date,pose):null;
 }
 function viewBpCam(params){
-  const pose=bpNextPose(params&&params.pose), cs=bpCamSet(), gid=cs.ghost?bpGuideId(pose):null;
+  const day=bpCamDay(params), pose=bpNextPose(params&&params.pose,day), cs=bpCamSet(), gid=cs.ghost?bpGuideId(pose,day):null;
   const okCam=!!(typeof navigator!=='undefined'&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-  const done=(bpList().find(x=>x.date===today())||{poses:[]}).poses.length;
+  const done=(bpList().find(x=>x.date===day)||{poses:[]}).poses.length;
   const shoot=t('body.shoot');
   const fig=(pose!=='side'&&typeof bodyFig==='function')?bodyFig(bodyData(),pose==='back'?'b':'f',null):'';
   const stage='<div class="bpcam'+(cs.facing==='user'?' mirror':'')+'" id="bpcam" data-pose="'+pose+'">'+
@@ -107,7 +110,7 @@ function viewBpCam(params){
     (gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig">'+fig+'</span>')+
     '<span class="bpguide"></span></div>';
   const body=uiStack(
-    uiChips(BP_POSES.map(p=>[p,bpPoseName(p)+(bpHas(bpList().find(x=>x.date===today()),p)?' ✓':'')]),pose,'bpCamPose'),
+    uiChips(BP_POSES.map(p=>[p,bpPoseName(p)+(bpHas(bpList().find(x=>x.date===day),p)?' ✓':'')]),pose,'bpCamPose'),
     stage,
     '<p class="tiny dim" id="bpcammsg">'+esc(done?t('body.saved',{done:done}):t('body.camTip'))+'</p>')+
     uiStack(
@@ -118,11 +121,11 @@ function viewBpCam(params){
   const bar=(okCam?'<button type="button" class="k-btn" aria-label="'+esc(t('body.flip'))+'" onclick="bpCamFlip()">'+icon('repeat',20)+'</button>':'')+
     /* With a camera the gallery is the second way in, an icon; without one it is the only way, and says so. */
     '<label class="k-btn'+(okCam?'':' primary grow')+'"'+(okCam?' aria-label="'+esc(t('body.gallery'))+'"':'')+'>'+icon('upload',18)+(okCam?'':esc(t('body.gallery')))+
-      '<input type="file" accept="image/*" class="bpfile" onchange="bpCamFile(this,\''+pose+'\')"></label>'+
+      '<input type="file" accept="image/*" multiple class="bpfile" onchange="bpCamFile(this,\''+pose+'\')"></label>'+
     (okCam?'<button type="button" class="k-btn primary grow" id="bpshoot" onclick="bpShoot(\''+pose+'\')">'+icon('camera',18)+esc(shoot)+'</button>':'');
   return uiScreen({title:t('body.camTitle'),body:body,bar:bar});
 }
-function bpCamPose(p){bpTickStop();NAV[NAV.length-1].params={pose:p};render()}
+function bpCamPose(p){bpTickStop();const c=NAV[NAV.length-1];c.params={pose:p,date:bpCamDay(c.params)};render()}
 function bpCamGhost(v){ST.settings.bpGhost=v==='1';save();render()}
 function bpCamTimer(v){ST.settings.bpTimer=+v===3||+v===10?+v:0;save();render()}
 function bpCamFlip(){ST.settings.bpFacing=bpCamSet().facing==='user'?'environment':'user';save();bpCamStop();render()}
@@ -179,11 +182,18 @@ function bpGrab(pose){
   const k=Math.min(1,PHOTO_EDGE/Math.max(v.videoWidth,v.videoHeight));
   c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  c.toBlob(function(b){if(!b){toast(t('body.saveFail'));return}bpKeep(today(),pose,b)},'image/jpeg',PHOTO_Q);
+  const day=bpCamDay(NAV[NAV.length-1]&&NAV[NAV.length-1].params);
+  c.toBlob(function(b){if(!b){toast(t('body.saveFail'));return}bpKeep(day,pose,b)},'image/jpeg',PHOTO_Q);
 }
+/* From the library, here too: several at once go to the sorting screen;
+   one goes to this pose, on the day it was taken if that is known. */
 async function bpCamFile(input,pose){
-  const f=input.files&&input.files[0]; if(!f)return;
-  try{bpKeep(today(),pose,await photoShrink(f))}catch(e){toast(t('body.saveFail'))}
+  const files=Array.prototype.slice.call(input.files||[]); if(!files.length)return;
+  const day=bpCamDay(NAV[NAV.length-1]&&NAV[NAV.length-1].params);
+  if(files.length>1){bpTickStop();bpCamStop();NAV.pop();bpSortOpen(files,day,pose);return}
+  const shot=await photoFileDate(files[0]);
+  if(shot&&shot!==day){NAV.pop();bpSortOpen(files,day,pose);return}
+  try{bpKeep(day,pose,await photoShrink(files[0]))}catch(e){toast(t('body.saveFail'))}
 }
 /* Store the picture, mark the pose as taken that day, and move on to the
    next pose — or back, once all three are in. */
@@ -191,5 +201,55 @@ async function bpKeep(d,pose,blob){
   try{await bpStore(d,pose,blob)}catch(e){toast(t('body.saveFail'));return}
   const r=bpList().find(x=>x.date===d), left=BP_POSES.filter(p=>!bpHas(r,p));
   if(!left.length){toast(t('body.allSaved'));back();return}
-  NAV[NAV.length-1].params={pose:left[0]};render();
+  NAV[NAV.length-1].params={pose:left[0],date:d};render();
+}
+
+/* ---------- sorting pictures picked from the library ----------
+   Several photos at once: each gets a pose and a day. The day is the one in
+   its EXIF when there is one, else the check-in's; a photo whose EXIF day
+   differs offers both, so an old progress photo can land on its own day.
+   The files themselves are only held until Save (they cannot be stored as
+   they are), so this screen lives in a variable and is left if it is lost. */
+let BPSORT=null;               // {files:[{f,url,exif}], base, rows:[{pose,day}]}
+async function bpSortOpen(files,base,pose){
+  const list=files.slice(0,9);
+  const ex=await Promise.all(list.map(photoFileDate));
+  const start=Math.max(0,BP_POSES.indexOf(pose));
+  BPSORT={base:base,files:list.map((f,i)=>({f:f,url:URL.createObjectURL(f),exif:ex[i]})),
+    rows:list.map((f,i)=>({pose:i<3?BP_POSES[(start+i)%3]:'skip',day:ex[i]||base}))};
+  go('bpSort');
+}
+function viewBpSort(){
+  if(!BPSORT)return uiScreen({title:t('body.sortTitle'),body:'<p class="sm muted">'+esc(t('body.sortGone'))+'</p>'});
+  const clash=bpSortClash();
+  const rows=BPSORT.files.map(function(x,i){
+    const r=BPSORT.rows[i];
+    const days=x.exif&&x.exif!==BPSORT.base?[[x.exif,fmtD(x.exif)],[BPSORT.base,fmtD(BPSORT.base)]]:null;
+    return'<div class="card bpsortrow"><img class="bpsortimg" src="'+x.url+'" alt="">'+
+      '<div class="bpsortctl">'+uiChips(BP_POSES.map(p=>[p,bpPoseName(p)]).concat([['skip',t('body.skip')]]),r.pose,'bpSortPose'+i)+
+      (days?'<p class="tiny dim">'+esc(t('body.takenOn',{date:fmtD(x.exif)}))+'</p>'+uiChips(days,r.day,'bpSortDay'+i)
+           :'<p class="tiny dim">'+esc(fmtD(r.day))+'</p>')+'</div></div>';
+  }).join('');
+  return uiScreen({title:t('body.sortTitle'),body:uiStack(rows,clash?'<p class="sm bfaiwarn">'+esc(t('body.sortClash'))+'</p>':''),
+    bar:uiBtn(t('body.sortSave'),'bpSortSave()','primary grow',clash?' disabled':'')});
+}
+/* uiChips calls fn(value): one tiny handler per row, made on demand. */
+function bpSortSet(i,k,v){if(!BPSORT||!BPSORT.rows[i])return;BPSORT.rows[i][k]=v;render()}
+for(let i=0;i<9;i++){window['bpSortPose'+i]=v=>bpSortSet(i,'pose',v);window['bpSortDay'+i]=v=>bpSortSet(i,'day',v)}
+/* Two photos for the same pose on the same day: the second would replace the first. */
+function bpSortClash(){
+  const seen={};
+  return BPSORT.rows.some(r=>{if(r.pose==='skip')return false;const k=r.day+'|'+r.pose;if(seen[k])return true;seen[k]=1;return false});
+}
+async function bpSortSave(){
+  if(!BPSORT||bpSortClash())return;
+  const job=BPSORT; let n=0;
+  for(let i=0;i<job.files.length;i++){
+    const r=job.rows[i]; if(r.pose==='skip')continue;
+    try{await bpStore(r.day,r.pose,await photoShrink(job.files[i].f));n++}catch(e){toast(t('body.saveFail'))}
+  }
+  job.files.forEach(x=>URL.revokeObjectURL(x.url));
+  BPSORT=null;
+  if(n)toast(t('body.sortSaved',{n:n}));
+  back();
 }

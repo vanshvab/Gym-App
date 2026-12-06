@@ -178,13 +178,65 @@ function msSave(){
    (one pose, a slider) and the in-app camera with its pose guide are screens
    of their own (ui/screen-bphoto.js). */
 const bpId=(d,p)=>'bp-'+d+'-'+p;
+/* The three poses of a check-in. A tap does not open the phone's camera
+   straight away: it offers the app's own camera (with the pose guide and
+   the timer) or the photo library, where several pictures can be picked at
+   once. The choice appears inside this same sheet, so what was typed above
+   stays where it is. */
 function bpSlots(d){
   const r=bpList().find(x=>x.date===d)||{poses:[]};
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
-    return'<label class="bpslot'+(has?' has':'')+'">'+(has?'<img data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
-      '<span>'+esc(bpPoseName(p))+'</span><input type="file" accept="image/*" capture="environment" onchange="bpTake(this,\''+d+'\',\''+p+'\')"></label>';
-  }).join('')+'</div>';
+    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" onclick="bpSlotTap(\''+p+'\')">'+(has?'<img data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
+      '<span>'+esc(bpPoseName(p))+'</span></button>';
+  }).join('')+'</div><div id="bpchoice" class="bpchoice"></div>';
+}
+const msDate=()=>{const e=$('#ms_d');return e&&e.value?e.value:today()};
+function bpSlotTap(pose){
+  const c=$('#bpchoice'); if(!c)return;
+  c.innerHTML='<p class="tiny dim">'+esc(bpPoseName(pose))+'</p><div class="bpchoicebtns">'+
+    '<button type="button" class="btn" onclick="msToCam(\''+pose+'\')">'+icon('camera',18)+esc(t('body.inApp'))+'</button>'+
+    '<label class="btn">'+icon('upload',18)+esc(t('body.fromPhotos'))+
+      '<input type="file" accept="image/*" multiple class="bpfile" onchange="bpPicked(this,\''+pose+'\')"></label></div>';
+}
+/* Whatever was typed is kept before the sheet gives way to a screen. */
+function msKeepTyped(){
+  const d=msDate(), rec={date:d}; let n=0;
+  MEASURE_KEYS.concat(['fat']).forEach(function(k){
+    const el=$('#ms_'+k); if(!el||el.value==='')return;
+    const v=decNum(el.value); if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}
+  });
+  if(n){addMeasure(rec);toast(tr('Заміри збережено'))}
+  return d;
+}
+function msToCam(pose){const d=msKeepTyped();closeSheet();go('bpCam',{pose:pose,date:d})}
+/* Picked from the library: one picture goes to the tapped pose (asking
+   first if it was taken on another day); several go to a screen where each
+   is given its pose and day. */
+async function bpPicked(input,pose){
+  const files=Array.prototype.slice.call(input.files||[]); if(!files.length)return;
+  const d=msDate();
+  if(files.length>1){msKeepTyped();closeSheet();bpSortOpen(files,d,pose);return}
+  const f=files[0], shot=await photoFileDate(f);
+  if(shot&&shot!==d){
+    window.__bpf=f;
+    $('#bpchoice').innerHTML='<p class="sm">'+esc(t('body.takenOn',{date:fmtD(shot)}))+'</p><div class="bpchoicebtns">'+
+      '<button type="button" class="btn primary" onclick="bpOneSave(\''+shot+'\',\''+pose+'\')">'+esc(fmtD(shot))+'</button>'+
+      '<button type="button" class="btn" onclick="bpOneSave(\''+d+'\',\''+pose+'\')">'+esc(fmtD(d))+'</button></div>';
+    return;
+  }
+  window.__bpf=f; bpOneSave(d,pose);
+}
+async function bpOneSave(day,pose){
+  const f=window.__bpf; window.__bpf=null; if(!f)return;
+  try{
+    const blob=await photoShrink(f); await bpStore(day,pose,blob);
+    const c=$('#bpchoice'); if(c)c.innerHTML=day===msDate()?'':'<p class="sm">'+esc(t('body.savedTo',{date:fmtD(day)}))+'</p>';
+    const slot=document.querySelector('.bpslot[data-pose="'+pose+'"]');
+    if(slot&&day===msDate()){slot.classList.add('has');const s=slot.querySelector('svg');if(s)s.remove();
+      let img=slot.querySelector('img');if(!img){img=document.createElement('img');slot.prepend(img)}img.src=URL.createObjectURL(blob)}
+    if(!$('#ms_d'))render();
+  }catch(e){toast(t('body.saveFail'))}
 }
 /* Keep one picture: into the device store, then the day's list of poses. */
 async function bpStore(d,pose,blob){
@@ -193,17 +245,6 @@ async function bpStore(d,pose,blob){
   if(!r){r={date:d,poses:[]};l.push(r);l.sort((a,b)=>a.date<b.date?1:-1)}
   if(r.poses.indexOf(pose)<0)r.poses.push(pose);
   save();
-}
-async function bpTake(input,d,pose){
-  const f=input.files&&input.files[0]; if(!f)return;
-  const dEl=$('#ms_d'); if(dEl&&dEl.value)d=dEl.value;
-  try{
-    const blob=await photoShrink(f); await bpStore(d,pose,blob);
-    const slot=input.closest('.bpslot'); if(slot){slot.classList.add('has');const u=URL.createObjectURL(blob);
-      slot.querySelector('svg')&&slot.querySelector('svg').remove();
-      let img=slot.querySelector('img'); if(!img){img=document.createElement('img');slot.prepend(img)} img.src=u;}
-    if(!$('#ms_d'))render();
-  }catch(e){toast(t('body.saveFail'))}
 }
 function bodyPhotos(){
   const l=bpList();

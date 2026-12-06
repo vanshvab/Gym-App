@@ -39,6 +39,19 @@ strings('body',{
   avaRefused:   ['Friends cannot see this photo: the server took it for something other than a picture. Choose another one.',
                  'Друзі не побачать це фото: сервер не приймає його як зображення. Обери інше.'],
 
+  /* picking photos for a check-in */
+  inApp:        ['Take in the app', 'Зняти в застосунку'],
+  fromPhotos:   ['Choose from photos', 'Вибрати з фото'],
+  takenOn:      ['Taken on {date} — which day does it belong to?', 'Знято {date} — до якого дня його віднести?'],
+  savedTo:      ['Saved to {date}', 'Збережено в {date}'],
+  sortTitle:    ['Sort the photos', 'Розклади фото'],
+  sortGone:     ['The picked photos are no longer here. Pick them again.', 'Вибраних фото тут уже немає. Вибери їх ще раз.'],
+  skip:         ['Skip', 'Пропустити'],
+  sortClash:    ['Two photos have the same pose on the same day. Change one of them.', 'Два фото мають ту саму позу в той самий день. Зміни одне з них.'],
+  sortSave:     ['Save', 'Зберегти'],
+  sortSaved:    {en:{one:'{n} photo saved', other:'{n} photos saved'},
+                 uk:{one:'Збережено {n} фото', few:'Збережено {n} фото', many:'Збережено {n} фото', other:'Збережено {n} фото'}},
+
   /* the camera */
   camTitle:     ['Progress photos', 'Фото прогресу'],
   shoot:        ['Take photo', 'Зробити фото'],

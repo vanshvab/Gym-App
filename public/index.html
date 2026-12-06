@@ -366,6 +366,16 @@ main{padding-block:8px 44px;
 .bppair img{flex:1;min-width:0;height:100%;object-fit:cover;cursor:zoom-in}
 .bpno{flex:1;display:flex;align-items:center;justify-content:center;color:var(--fg-3)}
 .bpbig{display:block;width:100%;border-radius:14px}
+.bpchoice:empty{display:none}
+.bpchoice{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3)}
+.bpchoice p{margin:0}
+.bpchoicebtns{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.bpchoicebtns .btn{min-height:var(--tap);gap:var(--sp-2)}
+button.bpslot{font:inherit;padding:0}
+.bpsortrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.bpsortimg{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r-sm,10px)}
+.bpsortctl{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.bpsortctl p{margin:0}
 .bpohead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .bpohead h3{margin:0}
 .btn.sm.bpgo{min-height:var(--tap)}
