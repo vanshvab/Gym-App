@@ -101,7 +101,17 @@ function lrnBlockObs(m,k){
   if(best>0)out.push({kind:'held',v:best,w:1,block:m.id,name:m.name,week:bestW});
   return{obs:out,skip:null};
 }
-/* Every block's evidence for one muscle under one goal group. */
+/* Every block's evidence for one muscle under one goal group.
+
+   MIGRATION. Before December 2026 a local MRV was written straight into
+   ST.profile.lm[k] = {mrv: volume − 1, meso: block name, goal} and governed
+   every later block at once. That record is no longer read as a ceiling.
+   Where its block still exists, the block itself is the evidence (above) and
+   the old record adds nothing. Where the block was deleted, the record is
+   the only trace of what the engine measured, so it counts as the break it
+   was — at mrv + 1, weight 1 — and the lifter is asked, instead of the
+   ceiling either vanishing or being imposed without a question. Read only:
+   nothing is rewritten. */
 function lrnObs(k,g){
   const obs=[], skipped=[];
   (ST.mesos||[]).forEach(m=>{
@@ -110,6 +120,10 @@ function lrnObs(k,g){
     if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
     r.obs.forEach(o=>obs.push(o));
   });
+  const old=ST.profile&&ST.profile.lm&&ST.profile.lm[k];
+  if(old&&+old.mrv>0&&lrnGroup(old.goal)===g&&
+     !(ST.mesos||[]).some(m=>m.name===old.meso&&m.mus&&m.mus[k]&&m.mus[k].mrv>0))
+    obs.push({kind:'break',v:Math.round(+old.mrv)+1,w:1,block:'legacy:'+k,name:old.meso||'',legacy:true,date:old.date||null});
   return{obs,skipped};
 }
 

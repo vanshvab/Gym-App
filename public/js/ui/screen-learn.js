@@ -23,6 +23,7 @@ function viewLearn(){
     '<p class="sm muted">'+esc(t('learn.recNote'))+'</p>');
   if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
   const others=lrnOthers(); if(others)parts.push(others);
+  parts.push(uiList(Object.keys(MUS).map(lrnLimitRow),t('learn.limits')),'<p class="sm muted">'+esc(t('learn.limitsNote'))+'</p>');
   parts.push('<div class="k-sec">'+esc(t('learn.learning'))+'</div>',
     uiChips([['on',t('learn.on')],['off',t('learn.off')]],on?'on':'off','setLearnS'));
   return uiScreen({title:t('learn.title'),body:uiStack.apply(null,parts)});
@@ -60,10 +61,10 @@ function lrnCard(r){
     uiBtn(t('learn.accept'),"learnAccept('"+r.k+"')",'primary'),uiBtn(t('learn.decline'),"learnReject('"+r.k+"')"))+'</div>';
 }
 function lrnInForceRow(r){
-  const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k));
+  const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k))+' · '+(r.type==='start'?t('learn.startShort'):'MRV');
   const base=r.type==='weeks'?t('learn.rpRange')+' '+MESO_MIN+'–'+MESO_MAX:
-    r.type==='start'?t('learn.startSub')+' · '+t('learn.rpMev')+' '+r.table:t('learn.mrvSub')+' · '+t('learn.rpTable')+' '+r.table;
-  return uiRow({raw:true,label:esc(label),sub:esc(base+(learnOn()?'':' · '+t('learn.learnOff'))),value:String(r.accepted),
+    r.type==='start'?t('learn.rpMev')+' '+r.table:t('learn.rpTable')+' '+r.table;
+  return uiRow({raw:true,label:esc(label),sub:esc(learnOn()?base:t('learn.learnOff')),value:String(r.accepted),
     end:uiBtn(t('learn.reset'),"learnReset('"+r.k+"')",'ghost')});
 }
 /* Nothing to propose: say what is missing, in numbers, instead of nothing. */
@@ -82,6 +83,13 @@ function lrnOthers(){
   const own=Object.keys(ids).filter(id=>{const c=liftCap(id);return c.learned&&c.cap!==LIFT.cap0}).length;
   if(own)rows.push(lrnRow(t('learn.lifts'),t('learn.liftsSub'),own));
   return rows.length?uiList(rows,t('learn.already')):'';
+}
+/* One muscle's three numbers and where they come from. The order of
+   precedence is lm()'s own (muscles.js): yours, then learned, then RP. The
+   sheet it opens edits them on wheels and holds the reset for numbers you set. */
+function lrnLimitRow(k){
+  const L=lm(k), src=L.set?t('learn.srcHand'):L.learned?t('learn.srcLearned'):L.prov?t('learn.srcPlan'):t('learn.rpTable');
+  return uiRow({raw:true,label:esc(tr(mn(k))),sub:esc(src),value:L.mev+' · '+L.mav+' · '+L.mrv,chev:true,onclick:"vcLmSheet('"+k+"')"});
 }
 function learnAccept(k){learnDecide(k,'accept');render()}
 function learnReject(k){learnDecide(k,'reject');render()}

@@ -12,7 +12,7 @@ strings('learn',{
   off:        ['Off','Вимкнено'],
   accept:     ['Accept','Прийняти'],
   decline:    ['Decline','Відхилити'],
-  reset:      ['Back to RP','Назад до RP'],
+  reset:      ['Reset','Скинути'],
   change:     ['{from} → {to}','{from} → {to}'],
   mrvSub:     ['MRV · direct sets a week','MRV · прямих сетів на тиждень'],
   rpTable:    ['RP table','Таблиця RP'],
@@ -54,5 +54,12 @@ strings('learn',{
   recOf:      ['{a} of {b}','{a} з {b}'],
   recNote:    ['A drop is a top set more than 2.5% under the last time — about one rep at ten. Shown only when the two groups clearly differ; your plan is not changed.',
                'Просідання — це топ-сет більш ніж на 2,5% слабший, ніж минулого разу: приблизно один повтор із десяти. Показано лише тоді, коли дві групи явно різняться; план не змінюється.'],
+  limits:     ['Your limits','Твої межі'],
+  limitsNote: ['Weekly direct sets for each muscle: where growth starts, where most of it happens, and the ceiling. Tap one to set your own — yours wins over what was learned, and that over RP.',
+               'Прямі сети на тиждень для кожного мʼяза: звідки починається ріст, де його найбільше і стеля. Натисни, щоб задати свої — твої важать більше за вивчене, а вивчене — за RP.'],
+  srcHand:    ['set by you','задано тобою'],
+  srcLearned: ['learned from your blocks','вивчено з твоїх блоків'],
+  startShort: ['start','старт'],
+  srcPlan:    ['planning limit, not from RP','планова межа, не з RP'],
   props:      {en:{one:'{n} proposal',other:'{n} proposals'},uk:{one:'{n} пропозиція',few:'{n} пропозиції',many:'{n} пропозицій',other:'{n} пропозиції'}}
 });

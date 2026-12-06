@@ -13,7 +13,19 @@
      mv   upper end of RP's maintenance range
      mev  upper end of RP's MEV range — at or above it an average intermediate grows
      mav  upper end of RP's MAV range, which is where RP's MRV range begins
-     mrv  upper end of RP's MRV range — the ceiling the engine will not plan past
+     mrv  MIDDLE of RP's MRV range — the ceiling the engine will not plan past
+
+   Why the middle for MRV alone (December 2026, the owner's decision). The
+   upper end of the MRV range is where it stops being true for most lifters,
+   so planning everyone to it took an average lifter to the edge of what the
+   guide calls typical — chest to 24 sets when RP's range is 16–24. The
+   middle is the guide's best single guess for someone it knows nothing
+   about; the lifter's own blocks move it from there (domain/learn.js) and
+   numbers typed by hand win over both (lmSet). MEV and MAV stay at the upper
+   end: the program library and its specialisation focus are built on them
+   (a chest focus runs 14 sets, inside MAV 16), and taking their middles as
+   well would have pushed about fifty planned weeks outside their own rules.
+   Every MRV range below has a whole-number middle.
 
    RP's rows, MV | MEV | MAV | MRV:
      chest    2-4 | 4-6  | 6-16  | 16-24      triceps  0-4 | 4-6  | 6-16  | 16-20
@@ -70,24 +82,24 @@
                raise trains the other side of the shin and nothing else here
                covers it.                                                      */
 const MUS={
-  chest:  {n:'Груди',          mv:4, mev:6,  mav:16, mrv:24},
+  chest:  {n:'Груди',          mv:4, mev:6,  mav:16, mrv:20},
   back:   {n:'Спина',          mv:6, mev:10, mav:20, mrv:25},
-  traps:  {n:'Трапеції',       mv:0, mev:4,  mav:12, mrv:20, opt:1},
+  traps:  {n:'Трапеції',       mv:0, mev:4,  mav:12, mrv:16, opt:1},
   neck:   {n:'Шия',            mv:0, mev:0,  mav:9,  mrv:16, opt:1, prov:1},
-  sdelt:  {n:'Середні дельти', mv:6, mev:8,  mav:24, mrv:30},
-  rdelt:  {n:'Задні дельти',   mv:0, mev:4,  mav:12, mrv:20, opt:1},
-  fdelt:  {n:'Передні дельти', mv:0, mev:2,  mav:8,  mrv:12, opt:1},
-  biceps: {n:'Біцепс',         mv:6, mev:10, mav:20, mrv:26},
-  triceps:{n:'Трицепс',        mv:4, mev:6,  mav:16, mrv:20},
-  forearm:{n:'Передпліччя',    mv:0, mev:8,  mav:24, mrv:30, opt:1},
-  quads:  {n:'Квадрицепс',     mv:4, mev:6,  mav:14, mrv:18},
+  sdelt:  {n:'Середні дельти', mv:6, mev:8,  mav:24, mrv:27},
+  rdelt:  {n:'Задні дельти',   mv:0, mev:4,  mav:12, mrv:16, opt:1},
+  fdelt:  {n:'Передні дельти', mv:0, mev:2,  mav:8,  mrv:10, opt:1},
+  biceps: {n:'Біцепс',         mv:6, mev:10, mav:20, mrv:23},
+  triceps:{n:'Трицепс',        mv:4, mev:6,  mav:16, mrv:18},
+  forearm:{n:'Передпліччя',    mv:0, mev:8,  mav:24, mrv:27, opt:1},
+  quads:  {n:'Квадрицепс',     mv:4, mev:6,  mav:14, mrv:16},
   hams:   {n:'Біцепс стегна',  mv:3, mev:4,  mav:12, mrv:16},
   glutes: {n:'Сідничні',       mv:0, mev:0,  mav:12, mrv:18, opt:1},
   abduct: {n:'Відвідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   adduct: {n:'Привідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
-  calves: {n:'Литки',          mv:4, mev:6,  mav:16, mrv:24},
+  calves: {n:'Литки',          mv:4, mev:6,  mav:16, mrv:20},
   tibialis:{n:'Гомілка спереду',mv:0,mev:0,  mav:8,  mrv:12, opt:1, prov:1},
-  abs:    {n:'Прес',           mv:0, mev:4,  mav:12, mrv:20, opt:1},
+  abs:    {n:'Прес',           mv:0, mev:4,  mav:12, mrv:16, opt:1},
   obliques:{n:'Косі',          mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   erectors:{n:'Розгиначі спини',mv:0,mev:0,  mav:6,  mrv:10, opt:1, prov:1},
   cuff:   {n:'Ротатори плеча', mv:0, mev:0,  mav:6,  mrv:10, opt:1, prov:1}
@@ -166,6 +178,17 @@ function lmSave(k,v){
   if(a===T.mev&&b===T.mav&&c===T.mrv)ST.profile.lmSet[k]={off:true,at:Date.now()};
   else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today(),at:Date.now()};
   save();return true;
+}
+/* Hand landmarks written before they carried `at` (December 2026). They were
+   the lifter's own decisions, made at a time nobody recorded, so they are
+   stamped as the oldest possible: any decision made since — on this device
+   or another — wins over them, and between two old copies nothing changes.
+   Run once where state ARRIVES (boot, after a sync), never during a read. */
+function normalizeLandmarks(){
+  const set=ST.profile&&ST.profile.lmSet; if(!set||typeof set!=='object')return false;
+  let n=0;
+  Object.keys(set).forEach(k=>{const r=set[k];if(r&&typeof r==='object'&&typeof r.at!=='number'){r.at=0;n++}});
+  return n>0;
 }
 function lmReset(k){
   if(!MUS[k])return false;
