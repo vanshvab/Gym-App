@@ -10,6 +10,7 @@ export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
+import { avatarRoute, avatarTables } from './avatar.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1133,6 +1134,10 @@ async function api(req, env, url, ctx) {
   const me = await currentUser(req, env);
   if (!me) return bad('Потрібен вхід', 401);
 
+  /* --- the profile photo friends see (worker/avatar.js) --- */
+  const ava = await avatarRoute(env, me, p, method, body, areFriends);
+  if (ava) return ava;
+
   if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
@@ -1363,16 +1368,18 @@ async function api(req, env, url, ctx) {
   }
 
   if (p === 'feed' && method === 'GET') {
+    await avatarTables(env);
     const ids = await friendIds(env, me.id);
     const all = [me.id, ...ids];
     const ph = all.map((_, i) => '?' + (i + 1)).join(',');
     const { results } = await env.DB.prepare(
       `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
-              w.payload, u.handle, u.name,
+              w.payload, u.handle, u.name, a.v AS ava,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?${all.length + 1}) AS liked,
               (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
+       LEFT JOIN avatars a ON a.user_id = w.user_id
        WHERE w.user_id IN (${ph})
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
     ).bind(...all, me.id).all();
@@ -1380,7 +1387,7 @@ async function api(req, env, url, ctx) {
       feed: (results || []).map(r => {
         let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
         return {
-          id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle,
+          id: r.id, mine: r.user_id === me.id, handle: r.handle, name: r.name || r.handle, ava: r.ava != null ? r.ava : null,
           date: r.date, title: r.title, meso: r.meso, week: r.week,
           duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
           likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -1454,14 +1461,18 @@ async function api(req, env, url, ctx) {
 
   /* --- friends --- */
   if (p === 'friends' && method === 'GET') {
+    await avatarTables(env);
     const { results } = await env.DB.prepare(
-      `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen
-       FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?1`
+      `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen, a.v AS ava
+       FROM friends f JOIN users u ON u.id = f.friend_id
+       LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
     return json({
       friends: (results || []).map(r => ({
         handle: r.handle, name: r.name || r.handle, status: r.status,
         incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
+        // the photo's version, for friends only: a request does not show it yet
+        ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
       })),
     });
   }

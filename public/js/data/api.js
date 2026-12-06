@@ -78,7 +78,7 @@ function authLanded(r){
      for the account; it goes on now, whichever door the sign-in came through. */
   if(typeof inviteFlush==='function')inviteFlush();
   if(typeof openFlush==='function')openFlush();
-  syncNow(true).then(()=>cloudPush()).then(()=>render());render();
+  syncNow(true).then(()=>cloudPush()).then(()=>{render();if(typeof avaPush==='function')avaPush()});render();
 }
 /* The sign-in form exists twice: inline on the first-run screen and in a
    sheet. The one in the open sheet is the one being typed into. */
@@ -119,6 +119,8 @@ async function signOut(){
   if(typeof pushOff==='function'&&ST.settings.push)await pushOff(true);
   try{api('auth/logout',{method:'POST',body:{}})}catch(e){}
   PULSE={requests:0,unread:0,invites:0,last:null};appBadge();
+  /* The next account on this phone has not been sent the photo yet. */
+  ST.settings.avaSent='';
   CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;save();render();
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
@@ -239,9 +241,9 @@ function renderFeed(d){
     '<p class="sm">Тут зʼявляться твої тренування й тренування друзів. Додай когось у вкладці «Друзі».</p></div>';
   return f.map(w=>
     '<div class="card" style="margin-bottom:12px">'+
-      '<div class="spread"><div><b class="sm">'+esc(w.name)+'</b>'+
+      '<div class="spread"><div class="favrow">'+avaFor(w.handle,w.name,w.ava)+'<div><b class="sm">'+esc(w.name)+'</b>'+
       (w.mine?' <span class="pill">ти</span>':'')+
-      '<div class="tiny dim">@'+esc(w.handle)+' · '+fmtD(w.date)+'</div></div>'+
+      '<div class="tiny dim">@'+esc(w.handle)+' · '+fmtD(w.date)+'</div></div></div>'+
       (w.meso?'<span class="pill cool">'+esc(w.meso)+(w.week?' W'+w.week:'')+'</span>':'')+'</div>'+
       '<div style="font-family:var(--font-display);font-weight:800;font-size:17px;margin-top:10px">'+esc(w.title||'Тренування')+'</div>'+
       '<div class="row tiny muted" style="gap:18px;margin-top:8px">'+
@@ -374,7 +376,7 @@ function renderFriends(d){
       '<button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button></div>').join('')+'</div>';
   if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div><div class="card">'+
-    ok.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
+    ok.map(f=>'<div class="lrow">'+avaFor(f.handle,f.name,f.ava)+'<div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
       '<button class="iconbtn" aria-label="'+esc(tr('Видалити з друзів'))+'" onclick="unfriend(\''+esc(f.handle)+'\',\''+esc(f.name).replace(/'/g,'')+'\')">'+icon('trash',16)+'</button></div>').join('')+'</div>';

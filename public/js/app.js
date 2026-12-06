@@ -139,6 +139,7 @@ function render(){
   renderTabs();
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
+  try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
   SCREEN=now;SCREENTAB=TAB;saveUI();

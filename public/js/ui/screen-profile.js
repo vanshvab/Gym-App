@@ -791,7 +791,8 @@ function histDel(id){
 
 /* Their own photo, from the phone's library or camera. Cut to a centred
    square and kept small (256 px JPEG, ~15 KB) right in the profile, so it
-   travels with the backup and the sync like the rest of it. */
+   travels with the backup and the sync like the rest of it — and a copy on
+   the server that friends see (data/avatars.js, worker/avatar.js). */
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
   const inner=a?'<img src="'+a+'" alt="">':esc(ini);
@@ -806,7 +807,7 @@ function avaTap(){
     '<button class="btn block" style="margin-top:12px" onclick="idSheet()">'+esc(tr('Скасувати'))+'</button>');
 }
 function avaDrop(){
-  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet()});
+  confirmSheet(tr('Прибрати фото?'),tr('Замість нього знову будуть ініціали.'),tr('Прибрати'),function(){ST.profile.avatar=null;save();render();idSheet();if(typeof avaPush==='function')avaPush()});
 }
 function avaPick(){
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
@@ -821,6 +822,7 @@ function avaLoad(file){
     c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
     URL.revokeObjectURL(url);
     ST.profile.avatar=c.toDataURL('image/jpeg',.85); save(); render(); if($('#scrim'))idSheet();
+    if(typeof avaPush==='function')avaPush();      // friends see it too (data/avatars.js)
     toast(tr('Фото оновлено'),{kind:'ok'});
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})};

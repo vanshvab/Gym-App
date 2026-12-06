@@ -35,6 +35,10 @@ strings('body',{
   bfSitesF:     ['Neck just below the larynx; waist at its narrowest; hips at their widest.', 'Шия — одразу під гортанню; талія — у найвужчому місці; стегна — у найширшому.'],
   bfChart:      ['Body fat, estimate', 'Жир, оцінка'],
 
+  /* the profile photo friends see */
+  avaRefused:   ['Friends cannot see this photo: the server took it for something other than a picture. Choose another one.',
+                 'Друзі не побачать це фото: сервер не приймає його як зображення. Обери інше.'],
+
   /* the camera */
   camTitle:     ['Progress photos', 'Фото прогресу'],
   shoot:        ['Take photo', 'Зробити фото'],
