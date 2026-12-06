@@ -759,16 +759,19 @@ function startRest(sec,ei){if(!ST.draft)return;ST.draft.rest=restStart(sec,Date.
    out needs no cancel: its push has already gone. */
 let RESTSENT=0;
 function restNext(ei){
-  const d=ST.draft; if(!d)return{ex:'',next:''};
-  const line=(en,s,i)=>{
-    const n=en.sets.filter(x=>!x.warm).indexOf(s)+1, w=s.w!==''?s.w:(en.tgt&&en.tgt.w), r=en.tgt&&en.tgt.reps;
-    return tr('Сет')+' '+(n||i+1)+(w!=null&&w!==''?' · '+w+' '+tr('кг')+(r?' × '+r:''):'');
-  };
+  const d=ST.draft; if(!d)return{ex:'',next:{}};
+  /* The push is worded on the server in the reader's language at the moment
+     it goes out, so it is sent the parts — the exercise under both its names,
+     the set number, the load — not a sentence in today's language. */
   for(let k=Math.max(0,ei);k<d.entries.length;k++){
     const en=d.entries[k], i=en.sets.findIndex(x=>!x.done&&!x.warm);
-    if(i>=0)return{ex:tr(exTitle(en.exId)),next:line(en,en.sets[i],i)};
+    if(i>=0){
+      const s=en.sets[i], n=en.sets.filter(x=>!x.warm).indexOf(s)+1, w=s.w!==''&&s.w!=null?s.w:(en.tgt&&en.tgt.w);
+      const e=exById(en.exId);
+      return{ex:e&&hasOwn(EXN,e.id)?{uk:EXN[e.id][0],en:e.name}:(e?e.name:''),next:{set:n||i+1,w:+w||0,reps:+(en.tgt&&en.tgt.reps)||0}};
+    }
   }
-  return{ex:'',next:tr('Усі сети виконано')};
+  return{ex:'',next:{all:true}};
 }
 function restSync(){
   if(!signedIn()||!pushLive())return;

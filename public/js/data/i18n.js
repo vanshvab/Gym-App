@@ -142,6 +142,18 @@ function tr(s){
   }
   return out.indexOf('<input')<0?out:noFill(out);
 }
+/* A phrase in English and in Ukrainian at once, whatever the interface is set
+   to. For text written now and read later in the reader's language — a push
+   the server sends at its hour picks the language at that moment. A string
+   with a key ('area.name') gives its two entries; app text is looked up in
+   the dictionary. The person's own words never come here. */
+function bothLangs(s,key){
+  if(key&&typeof STR!=='undefined'&&STR[key]){const e=STR[key];return{en:String(e.en),uk:String(e.uk!=null&&e.uk!==''?e.uk:e.en)}}
+  if(s==null)return{uk:'',en:''};
+  const x=String(s);
+  TRRE||buildTR();
+  return{uk:x,en:DICT[x]!==undefined?DICT[x]:x.replace(TRRE,function(m){return DICT[m]!==undefined?DICT[m]:m})};
+}
 /* Everything on screen is redrawn in the new language, not only the view:
    an open sheet and the rest timer too, and a toast worded in the old one goes. */
 function setLang(l){

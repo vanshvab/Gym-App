@@ -107,6 +107,15 @@ async function encrypt(sub, payload) {
 /* Text written by the app, in both languages: L('Час замірів', 'Time to measure').
    Whatever a person typed (a chat message, a name) stays a plain string. */
 export const L = (uk, en) => ({ uk, en });
+/* A name the app sends in both languages ({uk,en}), or one the person typed
+   (a plain string, the same in both). Anything else becomes ''. */
+function nameIn(v, n) {
+  if (v && typeof v === 'object') return { uk: String(v.uk || v.en || '').slice(0, n), en: String(v.en || v.uk || '').slice(0, n) };
+  return String(v || '').slice(0, n);
+}
+const pick = (v, lang) => (v && typeof v === 'object' ? (v[lang] || v.uk || v.en || '') : (v || ''));
+/* A list of names as one {uk,en} line, each name in its own language. */
+const namesL = (names) => L(names.map(x => pick(x, 'uk')).join(', '), names.map(x => pick(x, 'en')).join(', '));
 const LANGS = ['uk', 'en'];
 export async function userLang(env, userId) {
   await pushTables(env);
@@ -247,6 +256,10 @@ function localNow(tz) {
     .formatToParts(new Date()).map(x => [x.type, x.value]));
   return { date: p.year + '-' + p.month + '-' + p.day, hour: +p.hour, minute: +p.minute };
 }
+const measureMsg = (sends) => ({
+  kind: 'measure', title: sends ? L('Заміри ще чекають', 'Measurements are still waiting') : L('Час замірів', 'Time to measure'),
+  body: L('Сантиметр і три фото — дві хвилини.', 'A tape and three photos — two minutes.'), tag: 'measure', url: '/?open=measure',
+});
 /* Whether this hour is one to send in. Pure, so it can be tested. */
 function remindNow(r, L, now) {
   if (!r.on_ || r.sends >= REMIND_MAX) return false;
@@ -263,10 +276,7 @@ export async function runReminders(env, origin) {
   for (const r of results || []) {
     let Ln; try { Ln = localNow(r.tz); } catch (e) { continue; }
     if (!remindNow(r, Ln, now)) continue;
-    await notify(env, r.user_id, {
-      kind: 'measure', title: r.sends ? L('Заміри ще чекають', 'Measurements are still waiting') : L('Час замірів', 'Time to measure'),
-      body: L('Сантиметр і три фото — дві хвилини.', 'A tape and three photos — two minutes.'), tag: 'measure', url: '/?open=measure',
-    }, origin);
+    await notify(env, r.user_id, measureMsg(r.sends), origin);
     await env.DB.prepare('UPDATE reminders SET sends=sends+1, last_sent=?1 WHERE user_id=?2 AND kind=?3').bind(now, r.user_id, r.kind).run();
   }
 }
@@ -290,7 +300,7 @@ export async function saveSupps(env, userId, b) {
   try { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'UTC'; }
   const items = recs(b.items, 200).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
-      date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: String(x.name || '').slice(0, 40), taken: !!x.taken }));
+      date: x.date, time: x.time, id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), taken: !!x.taken }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
     ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(items)).run();
   return true;
@@ -310,6 +320,15 @@ function suppDueNow(items, sent, L) {
   });
   return out;
 }
+/* The push for the supplements due now. Each name was sent in both languages
+   (or as the person typed it), so the reader gets the title and every name
+   in the language they read the app in at the moment it goes out. */
+function suppMsg(due, date) {
+  const seen = {}, names = [];
+  due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
+  return { kind: 'supp', title: due.every(d => d.again) ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
+    body: namesL(names), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
+}
 export async function runSupps(env, origin) {
   await suppTables(env);
   const { results } = await env.DB.prepare('SELECT * FROM supp_plans WHERE on_=1').all();
@@ -319,12 +338,7 @@ export async function runSupps(env, origin) {
     try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
     const due = suppDueNow(items, sent, Ln);
     if (!due.length) continue;
-    const names = [...new Set(due.map(d => d.x.name))];
-    const again = due.every(d => d.again);
-    await notify(env, r.user_id, {
-      kind: 'supp', title: again ? L('Ще не відмічено', 'Not ticked yet') : L('Час прийняти', 'Time to take'),
-      body: names.join(', '), tag: 'supp-' + Ln.date + '-' + due[0].x.time, url: '/?open=supps',
-    }, origin);
+    await notify(env, r.user_id, suppMsg(due, Ln.date), origin);
     due.forEach(d => { sent[d.key] = 1; });
     /* Only today's keys are worth keeping. */
     Object.keys(sent).forEach(k => { if (!k.startsWith(Ln.date)) delete sent[k]; });
@@ -344,9 +358,27 @@ const REST_MAX = 15 * 60e3;
 function restPlan(b, now) {
   const end = Math.round(+b.end || 0);
   if (!(end > now) || end - now > REST_MAX) return null;
+  const nx = b.next && typeof b.next === 'object' ? b.next : {};
+  const num = (v, lo, hi) => { const x = +v; return isFinite(x) && x >= lo && x <= hi ? Math.round(x * 100) / 100 : 0; };
   return {
-    end, ex: String(b.ex || '').slice(0, 60), next: String(b.next || '').slice(0, 60),
+    end, ex: nameIn(b.ex, 60),
+    next: { set: num(nx.set, 0, 99), w: num(nx.w, 0, 2000), reps: num(nx.reps, 0, 999), all: !!nx.all },
   };
+}
+/* "Bench press · Set 3 · 80 kg × 8", in the reader's language. */
+function restMsg(r) {
+  const n = r.next || {}, ex = r.ex || '';
+  let uk = '', en = '';
+  if (n.all) { uk = 'Усі сети виконано'; en = 'All sets done'; }
+  else if (n.set) {
+    uk = 'Сет ' + n.set + (n.w ? ' · ' + String(n.w).replace('.', ',') + ' кг' + (n.reps ? ' × ' + n.reps : '') : '');
+    en = 'Set ' + n.set + (n.w ? ' · ' + n.w + ' kg' + (n.reps ? ' × ' + n.reps : '') : '');
+  }
+  const exU = pick(ex, 'uk'), exE = pick(ex, 'en');
+  const join = (a, b) => [a, b].filter(Boolean).join(' · ');
+  return { kind: 'rest', title: L('Відпочинок завершено', 'Rest is over'),
+    body: (exU || uk) ? L(join(exU, uk), join(exE, en)) : L('Час до наступного сету', 'Time for the next set'),
+    tag: 'rest', url: '/?open=log' };
 }
 export class RestTimer {
   constructor(state, env) { this.state = state; this.env = env; }
@@ -366,11 +398,7 @@ export class RestTimer {
     const r = await this.state.storage.get('rest');
     await this.state.storage.deleteAll();
     if (!r) return;
-    await notify(this.env, r.user, {
-      kind: 'rest', title: L('Відпочинок завершено', 'Rest is over'),
-      body: r.next ? (r.ex ? r.ex + ' · ' + r.next : r.next) : (r.ex || L('Час до наступного сету', 'Time for the next set')),
-      tag: 'rest', url: '/?open=log',
-    }, r.origin);
+    await notify(this.env, r.user, restMsg(r), r.origin);
   }
 }
 const restStub = (env, userId) => env.REST.get(env.REST.idFromName(userId));
@@ -460,6 +488,17 @@ export async function runPlans(env, origin) {
 /* ---------- a joint session in an hour ----------
    The server already holds the invitation: the host and everyone who said
    they are going hear about it 45–60 minutes before, once. */
+/* The hour-before pushes: one for the host (who is coming), one for each guest
+   (whose session, and where). Names and the place are as people typed them. */
+function inviteSoonMsgs(i, g) {
+  const place = i.place ? ' · ' + i.place : '';
+  const who = x => x.name || '@' + x.handle;
+  const title = L('Тренування за годину', 'Training in an hour'), base = { kind: 'invsoon', title, tag: 'inv-' + i.id, url: '/?open=invites' };
+  const out = [{ to: i.host_id, msg: Object.assign({}, base, { body: g.length === 1 ? who(g[0]) + place :
+    L('Учасників: ' + g.length + place, g.length + ' going' + place) }) }];
+  g.forEach(x => out.push({ to: x.user_id, msg: Object.assign({}, base, { body: who(i) + place }) }));
+  return out;
+}
 export async function runInviteSoon(env, origin) {
   await planTables(env);
   const t = Date.now();
@@ -472,17 +511,10 @@ export async function runInviteSoon(env, origin) {
     const { results: g } = await env.DB.prepare(`SELECT g.user_id, u.name, u.handle FROM invite_guests g JOIN users u ON u.id = g.user_id
       WHERE g.invite_id = ?1 AND g.status = 'going'`).bind(i.id).all();
     if (!g || !g.length) continue;
-    const place = i.place ? ' · ' + i.place : '';
-    const host = i.name || '@' + i.handle;
-    await notify(env, i.host_id, { kind: 'invsoon', title: L('Тренування за годину', 'Training in an hour'),
-      body: L((g.length === 1 ? (g[0].name || '@' + g[0].handle) : 'Учасників: ' + g.length) + place,
-        (g.length === 1 ? (g[0].name || '@' + g[0].handle) : g.length + ' going') + place),
-      tag: 'inv-' + i.id, url: '/?open=invites' }, origin);
-    for (const x of g) await notify(env, x.user_id, { kind: 'invsoon', title: L('Тренування за годину', 'Training in an hour'),
-      body: host + place, tag: 'inv-' + i.id, url: '/?open=invites' }, origin);
+    for (const m of inviteSoonMsgs(i, g)) await notify(env, m.to, m.msg, origin);
   }
   /* Old marks are useless after the session. */
   await env.DB.prepare('DELETE FROM invite_reminded WHERE at < ?1').bind(t - 2 * 864e5).run();
 }
 
-export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate, planMsg, planDueNow };
+export const _test = { encrypt, b64u, ub64u, remindNow, localNow, suppDueNow, localize, restPlan, inQuiet, gate, planMsg, planDueNow, suppMsg, restMsg, measureMsg, inviteSoonMsgs, nameIn };

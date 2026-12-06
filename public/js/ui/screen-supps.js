@@ -158,12 +158,20 @@ function suppPatterns(){
 
 /* ---------- reminders on the server ---------- */
 let SUPPSYNC=null;
+/* A catalogue supplement goes to the server under both its names (key
+   supp.name.<id> once it exists, the dictionary until then), so the push is
+   worded in whatever language the person reads the app in when it is sent.
+   One the person added keeps the name they typed. */
+function suppPushName(x){
+  const own=!SUPPS.some(function(c){return c.id===x.id});
+  return Object.assign({},x,{name:own?x.name:bothLangs(x.name,'supp.name.'+x.id)});
+}
 function suppSync(){
   clearTimeout(SUPPSYNC);
   SUPPSYNC=setTimeout(function(){
     if(typeof signedIn!=='function'||!signedIn())return;
     const s=suppState();            // reading, to decide what to send
-    api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule()}}).catch(function(){});
+    api('supps',{method:'POST',body:{on:!!s.remind&&suppMine().length>0,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),items:suppSchedule().map(suppPushName)}}).catch(function(){});
   },800);
 }
 document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{if(suppMine().length)suppSync()}catch(e){}},1500)});
