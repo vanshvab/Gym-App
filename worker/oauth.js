@@ -122,7 +122,8 @@ async function oauthStart(env, url, providerKey) {
        the browser is already signed in to. */
     prompt: 'select_account'
   });
-  return { redirect: P.auth + '?' + q.toString() };
+  /* The caller pins `state` to this browser in a cookie (OA_STATE_COOKIE). */
+  return { redirect: P.auth + '?' + q.toString(), state };
 }
 
 /* ---------- the ID token ----------
@@ -152,7 +153,24 @@ function oaReadIdToken(idToken, clientId, P, nowMs) {
 }
 
 /* ---------- coming back ---------- */
-async function oauthCallback(env, url, providerKey, deps) {
+/* The cookie that ties a sign-in to the browser that started it. Without it,
+   a callback URL made in someone else's browser — their state, their Google
+   code — could be opened in yours and sign you in to their account
+   (login CSRF): the state alone proves the server issued it, not to whom. */
+const OA_STATE_COOKIE = 'oh_oa';
+function oaSame(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+  return d === 0 && a.length > 0;
+}
+/* The state from a Cookie header, or ''. */
+function oaStateFromCookie(header) {
+  const m = String(header || '').match(new RegExp('(?:^|;\\s*)' + OA_STATE_COOKIE + '=([0-9a-f]{16,128})'));
+  return m ? m[1] : '';
+}
+
+async function oauthCallback(env, url, providerKey, deps, cookieState) {
   const P = PROVIDERS[providerKey];
   if (!P) return { error: 'Невідомий провайдер', status: 404 };
   await oauthTables(env);
@@ -161,6 +179,9 @@ async function oauthCallback(env, url, providerKey, deps) {
   if (err) return { error: err === 'access_denied' ? 'Вхід скасовано' : 'Google відмовив у вході', status: 400 };
   const code = url.searchParams.get('code'), state = url.searchParams.get('state');
   if (!code || !state) return { error: 'Неповна відповідь від Google', status: 400 };
+  /* Checked before the state is claimed, so a forged callback leaves the
+     real flow in the real browser untouched. */
+  if (!oaSame(cookieState, state)) return { error: 'Вхід почато в іншому браузері. Спробуй ще раз', status: 400 };
 
   /* The state row is claimed before anything else happens, and claiming it
      is what makes it single use: a replayed callback finds it already
@@ -182,11 +203,16 @@ async function oauthCallback(env, url, providerKey, deps) {
     grant_type: 'authorization_code',
     code_verifier: flow.verifier
   });
-  const res = await fetch(P.token, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: body.toString()
-  });
+  /* Google down or slow is a reason on the sign-in screen, never a 500. */
+  let res;
+  try {
+    res = await fetch(P.token, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: body.toString(),
+      signal: AbortSignal.timeout(10000)
+    });
+  } catch (e) { return { error: 'Google не відповідає. Спробуй ще раз', status: 502 }; }
   if (!res.ok) return { error: 'Google не підтвердив вхід', status: 502 };
   const tok = await res.json().catch(() => null);
   if (!tok || !tok.id_token) return { error: 'Google не підтвердив вхід', status: 502 };
@@ -270,5 +296,5 @@ async function oauthSweep(env) {
   ]);
 }
 
-export { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthUser, oauthTables, oauthSweep,
+export { oauthStart, oauthCallback, oauthExchange, issueExchange, OA_STATE_COOKIE, oaStateFromCookie, oauthUser, oauthTables, oauthSweep,
          oaReadIdToken, oaB64Url, oaB64UrlDecode, PROVIDERS, OA_FLOW_TTL, OA_CODE_TTL };

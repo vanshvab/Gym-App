@@ -318,6 +318,24 @@ t('a missing mail key never writes the code into the log',async()=>{
   ok(!lines.some(l=>/\b\d{6}\b/.test(l)),'no six-digit code in any line: '+lines.join(' | '));
 });
 
+/* ---------- B5 through the real Worker: the cookie is set, and required ---------- */
+t('Google sign-in is pinned to the browser that started it',async()=>{
+  const W=await boot({env:{GOOGLE_CLIENT_ID:'123.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'shh'}});
+  const start=await W.fetchRaw(new Request('https://overhuman.app/api/auth/google/start'));
+  is(start.status,302);
+  const state=new URL(start.headers.get('location')).searchParams.get('state');
+  const ck=start.headers.get('set-cookie')||'';
+  ok(ck.startsWith('oh_oa='+state+';'),'the state is pinned in a cookie: '+ck);
+  ok(/HttpOnly/.test(ck)&&/Secure/.test(ck)&&/SameSite=Lax/.test(ck)&&/Path=\/api\/auth/.test(ck),'HttpOnly, Secure, Lax, only for sign-in');
+  const back='https://overhuman.app/api/auth/google/callback?code=abc&state='+state;
+  const forged=await W.fetchRaw(new Request(back));
+  is(forged.status,302);
+  ok(/\/\?signin_error=/.test(forged.headers.get('location')),'sent to the sign-in screen with a reason');
+  ok(/oh_oa=;.*Max-Age=0/.test(forged.headers.get('set-cookie')||''),'and the pin is cleared');
+  const row=W.DB.db.prepare('SELECT used_at FROM oauth_flow WHERE state=?').get(state);
+  is(row.used_at,null,'the real flow is not spent by the forged one');
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

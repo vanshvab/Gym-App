@@ -79,6 +79,7 @@ let TOKEN_REPLY=null, TOKEN_CALLS=[];
 async function fakeFetch(url,opt){
   TOKEN_CALLS.push({url,body:opt&&opt.body});
   if(TOKEN_REPLY==='down')return{ok:false,status:500,json:async()=>({})};
+  if(TOKEN_REPLY==='unreachable')throw new TypeError('fetch failed');
   return{ok:true,status:200,json:async()=>TOKEN_REPLY};
 }
 /* An unsigned JWT with the claims a test wants: the module checks the
@@ -104,10 +105,10 @@ function loadOauth(){
     URL,URLSearchParams,TextEncoder,Uint8Array,crypto:require('crypto').webcrypto,
     btoa:s=>Buffer.from(s,'binary').toString('base64'),
     atob:s=>Buffer.from(s,'base64').toString('binary'),
-    fetch:fakeFetch,parseInt,parseFloat,isNaN,Buffer};
+    fetch:fakeFetch,parseInt,parseFloat,isNaN,Buffer,AbortSignal};
   vm.createContext(ctx);
   vm.runInContext(SRC,ctx);
-  vm.runInContext('globalThis.__o={oauthStart,oauthCallback,oauthExchange,oaReadIdToken,OA_CODE_TTL};',ctx);
+  vm.runInContext('globalThis.__o={oauthStart,oauthCallback,oauthExchange,oaReadIdToken,OA_CODE_TTL,OA_STATE_COOKIE,oaStateFromCookie};',ctx);
   return ctx.__o;
 }
 const O=loadOauth();
@@ -205,7 +206,7 @@ async function roundTrip(env,over,sub){
   const state=new URL(s.redirect).searchParams.get('state');
   TOKEN_REPLY={id_token:idToken(claims(Object.assign(sub?{sub:sub}:{},over||{})))};
   const back=URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+state);
-  return {state,r:await O.oauthCallback(env,back,'google',DEPS)};
+  return {state,r:await O.oauthCallback(env,back,'google',DEPS,state)};
 }
 
 t('a whole sign-in, and the token is not in the address',async()=>{
@@ -233,9 +234,9 @@ t('the same callback cannot be used twice',async()=>{
   const state=new URL(s.redirect).searchParams.get('state');
   TOKEN_REPLY={id_token:idToken(claims())};
   const back=URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+state);
-  const a=await O.oauthCallback(env,back,'google',DEPS);
+  const a=await O.oauthCallback(env,back,'google',DEPS,state);
   ok(!a.error,'first time works');
-  const b=await O.oauthCallback(env,back,'google',DEPS);
+  const b=await O.oauthCallback(env,back,'google',DEPS,state);
   ok(b.error,'a replayed callback signed somebody in again');
 });
 
@@ -243,7 +244,7 @@ t('a callback with a state nobody issued is refused',async()=>{
   const env=makeEnv();
   TOKEN_REPLY={id_token:idToken(claims())};
   const r=await O.oauthCallback(env,
-    URLof('https://overhuman.app/api/auth/google/callback?code=abc&state=invented'),'google',DEPS);
+    URLof('https://overhuman.app/api/auth/google/callback?code=abc&state=invented'),'google',DEPS,'invented');
   ok(r.error,'an invented state was accepted');
   is(TOKEN_CALLS.length>=0,true);
 });
@@ -261,9 +262,52 @@ t('the token endpoint being down is not a sign-in',async()=>{
   const state=new URL(s.redirect).searchParams.get('state');
   TOKEN_REPLY='down';
   const r=await O.oauthCallback(env,
-    URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+state),'google',DEPS);
+    URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+state),'google',DEPS,state);
   ok(r.error,'a failed exchange signed somebody in');
   is(r.status,502);
+});
+
+
+/* ---------- B5: a callback opened in a browser that did not start it ----------
+   The state proved the server issued it, not to whom. Someone could start a
+   sign-in with their own Google account, stop at the callback URL, and get
+   another person to open it: that person would be signed in to the
+   attacker's account and log their training into it (login CSRF). The start
+   now pins the state to the browser in an HttpOnly cookie, and the callback
+   refuses a state its own browser does not hold — before spending it. */
+t('a callback without the starting browser\'s cookie signs nobody in',async()=>{
+  const env=makeEnv();
+  const s=await O.oauthStart(env,URLof('https://overhuman.app/api/auth/google/start'),'google');
+  const state=new URL(s.redirect).searchParams.get('state');
+  is(s.state,state,'the start hands back the state to pin');
+  TOKEN_REPLY={id_token:idToken(claims())};
+  TOKEN_CALLS=[];
+  const back=URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+state);
+  const none=await O.oauthCallback(env,back,'google',DEPS,'');
+  ok(none.error,'no cookie: refused'); is(none.status,400);
+  const other=await O.oauthCallback(env,back,'google',DEPS,'f'.repeat(64));
+  ok(other.error,'another flow\'s cookie: refused');
+  is(TOKEN_CALLS.length,0,'Google was never asked to trade the code');
+  const mine=await O.oauthCallback(env,back,'google',DEPS,state);
+  ok(!mine.error,'the browser that started it can still finish: '+mine.error);
+});
+t('the cookie is read only in its own shape',()=>{
+  const st='a'.repeat(64);
+  is(O.oaStateFromCookie('x=1; '+O.OA_STATE_COOKIE+'='+st+'; y=2'),st);
+  is(O.oaStateFromCookie('x'+O.OA_STATE_COOKIE+'='+st),'','a cookie whose name only ends the same is not it');
+  is(O.oaStateFromCookie(O.OA_STATE_COOKIE+'=<script>'),'');
+  is(O.oaStateFromCookie(undefined),'');
+});
+
+t('Google unreachable is a reason on the sign-in screen, not a 500',async()=>{
+  /* fetch() throwing (no network, DNS, the 10 s timeout) used to escape the
+     callback, and the Worker's catch turned it into a 500 page. */
+  const env=makeEnv();
+  const s=await O.oauthStart(env,URLof('https://overhuman.app/api/auth/google/start'),'google');
+  TOKEN_REPLY='unreachable';
+  const r=await O.oauthCallback(env,
+    URLof('https://overhuman.app/api/auth/google/callback?code=abc&state='+s.state),'google',DEPS,s.state);
+  ok(r.error,'nobody signed in'); is(r.status,502);
 });
 
 /* ---------- which person ---------- */

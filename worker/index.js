@@ -7,7 +7,7 @@
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
-import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep } from './oauth.js';
+import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, runWeekly, draftRoute } from './ai-coach.js';
 
@@ -1027,16 +1027,21 @@ async function api(req, env, url, ctx) {
   if (oaStart && method === 'GET') {
     const r = await oauthStart(env, url, oaStart[1]);
     if (r.error) return bad(r.error, r.status || 400);
-    return Response.redirect(r.redirect, 302);
+    /* The state, pinned to this browser for the ten minutes the flow lives.
+       Lax is what lets it ride along on Google's top-level redirect back. */
+    return new Response(null, { status: 302, headers: { location: r.redirect,
+      'set-cookie': `${OA_STATE_COOKIE}=${r.state}; Path=/api/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax` } });
   }
   const oaBack = p.match(/^auth\/([a-z]+)\/callback$/);
   if (oaBack && method === 'GET') {
-    const r = await oauthCallback(env, url, oaBack[1], OA_DEPS);
+    const r = await oauthCallback(env, url, oaBack[1], OA_DEPS, oaStateFromCookie(req.headers.get('cookie')));
+    /* The pin is spent either way. */
+    const clear = `${OA_STATE_COOKIE}=; Path=/api/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
     /* A failure here is read by a person looking at a browser, not by the
        app: send them back to the sign-in screen with a reason rather than
        leaving them on a bare JSON page they cannot do anything with. */
-    if (r.error) return Response.redirect(url.origin + '/?signin_error=' + encodeURIComponent(r.error), 302);
-    return Response.redirect(r.redirect, 302);
+    const to = r.error ? url.origin + '/?signin_error=' + encodeURIComponent(r.error) : r.redirect;
+    return new Response(null, { status: 302, headers: { location: to, 'set-cookie': clear } });
   }
   /* The one-time code, traded for a session. This is the only step that
      hands out a token, and it happens over a POST the app makes itself —

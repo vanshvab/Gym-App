@@ -2859,6 +2859,8 @@ Object.assign(DICT,{
   "Чернетка за правилами": "Draft by the rules",
   "Один блок часу": "One block of time",
   "Розминка, заминка, розтяжка, мобіліті": "Warm-up, cool-down, stretching, mobility",
+  "Вхід почато в іншому браузері. Спробуй ще раз": "Sign-in was started in another browser. Try again",
+  "Google не відповідає. Спробуй ще раз": "Google is not responding. Try again",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",
