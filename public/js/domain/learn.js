@@ -67,22 +67,59 @@ const lrnSig=z=>1/(1+Math.exp(-z));
 function lrnLike(o,x){
   return o.kind==='break'?lrnSig((o.v-0.5-x)/LRN.edge):lrnSig((x-(o.v-0.5))/LRN.edge);
 }
-/* The posterior over 0..60 as an array of probabilities, index = sets. */
-function lrnPosterior(T,obs){
-  const sd=lrnSpread(T), p=[];
+/* The posterior over 0..max as an array of probabilities, index = value.
+   The same method serves every learned parameter: a discrete normal prior
+   (mu, sd), and each piece of evidence a soft-edged interval raised to its
+   weight. */
+function lrnGrid(mu,sd,max,obs){
+  const p=[];
   let tot=0;
-  for(let x=0;x<=LRN.grid;x++){
-    let v=Math.exp(-(x-T.mrv)*(x-T.mrv)/(2*sd*sd));
-    (obs||[]).forEach(o=>{const w=o.w>0?o.w:0;if(w)v*=Math.pow(lrnLike(o,x),w)});
+  for(let x=0;x<=max;x++){
+    let v=Math.exp(-(x-mu)*(x-mu)/(2*sd*sd));
+    (obs||[]).forEach(o=>{const w=o&&o.w>0?o.w:0;if(w)v*=Math.pow(lrnLike(o,x),w)});
     p.push(v);tot+=v;
   }
   return p.map(v=>v/tot);
 }
+/* MRV's posterior: grid 0..60 around the table value. */
+const lrnPosterior=(T,obs)=>lrnGrid(T.mrv,lrnSpread(T),LRN.grid,obs);
 /* The smallest x whose cumulative probability reaches q. */
 function lrnQuantile(p,q){
   let c=0;
   for(let x=0;x<p.length;x++){c+=p[x];if(c>=q-1e-12)return x}
   return p.length-1;
+}
+const lrnValid=obs=>(obs||[]).filter(o=>o&&(o.kind==='break'||o.kind==='held')&&o.v>0&&o.w>0);
+/* From a posterior to an answer, by the one rule every parameter shares:
+   down on a full break's worth of evidence, up only after `raiseBlocks`
+   separate blocks with `raiseHeld` holds among them and never on a cut, at
+   most `step` from the value in force, never outside [lo, hi].
+   o: {table, inForce, lo, hi, step, cut, raiseBlocks, raiseHeld}           */
+function lrnAnswer(p,obs,o){
+  const med=lrnQuantile(p,0.5), lo=lrnQuantile(p,0.1), hi=lrnQuantile(p,0.9);
+  const breaks=obs.filter(x=>x.kind==='break'), held=obs.filter(x=>x.kind==='held');
+  const blocks=Object.keys(obs.reduce((a,x)=>{a[x.block]=1;return a},{})).length;
+  const breakW=breaks.reduce((a,x)=>a+x.w,0), inForce=o.inForce;
+  const out={table:o.table,inForce,med,lo,hi,bounds:{lo:o.lo,hi:o.hi},n:obs.length,blocks,
+    breaks:breaks.length,held:held.length,propose:null,dir:0,why:'silent'};
+  if(!obs.length)return out;
+  if(med<inForce){
+    if(breakW<1-1e-9){out.why='thin';return out}
+    const v=Math.max(med,inForce-o.step,o.lo);
+    if(v<inForce){out.propose=v;out.dir=-1;out.why='down'}
+    else out.why='floor';
+    return out;
+  }
+  if(med>inForce){
+    if(o.cut){out.why='cut';return out}
+    if(blocks<o.raiseBlocks||held.length<o.raiseHeld){out.why='thin';return out}
+    const v=Math.min(med,inForce+o.step,o.hi);
+    if(v>inForce){out.propose=v;out.dir=1;out.why='up'}
+    else out.why='ceiling';
+    return out;
+  }
+  out.why='agrees';
+  return out;
 }
 
 /* Everything the screen needs about one muscle's MRV.
@@ -92,30 +129,28 @@ function lrnQuantile(p,q){
    cut      true when the lifter is on a cut
    Returns the estimate and, when one is due, `propose` with its direction. */
 function lrnMRV(T,obs,inForce,cut){
-  obs=(obs||[]).filter(o=>o&&(o.kind==='break'||o.kind==='held')&&o.v>0&&o.w>0);
-  const B=lrnBounds(T), p=lrnPosterior(T,obs);
-  const med=lrnQuantile(p,0.5), lo=lrnQuantile(p,0.1), hi=lrnQuantile(p,0.9);
-  const breaks=obs.filter(o=>o.kind==='break'), held=obs.filter(o=>o.kind==='held');
-  const blocks=Object.keys(obs.reduce((a,o)=>{a[o.block]=1;return a},{})).length;
-  const breakW=breaks.reduce((a,o)=>a+o.w,0);
-  const out={table:T.mrv,inForce,med,lo,hi,bounds:B,n:obs.length,blocks,
-    breaks:breaks.length,held:held.length,propose:null,dir:0,why:'silent'};
-  if(!obs.length)return out;
-  if(med<inForce){
-    if(breakW<1-1e-9){out.why='thin';return out}
-    const v=Math.max(med,inForce-LRN.mrvStep,B.lo);
-    if(v<inForce){out.propose=v;out.dir=-1;out.why='down'}
-    else out.why='floor';
-    return out;
-  }
-  if(med>inForce){
-    if(cut){out.why='cut';return out}
-    if(blocks<LRN.raiseBlocks||held.length<LRN.raiseHeld){out.why='thin';return out}
-    const v=Math.min(med,inForce+LRN.mrvStep,B.hi);
-    if(v>inForce){out.propose=v;out.dir=1;out.why='up'}
-    else out.why='ceiling';
-    return out;
-  }
-  out.why='agrees';
-  return out;
+  obs=lrnValid(obs);
+  const B=lrnBounds(T);
+  return lrnAnswer(lrnPosterior(T,obs),obs,{table:T.mrv,inForce,lo:B.lo,hi:B.hi,step:LRN.mrvStep,cut,
+    raiseBlocks:LRN.raiseBlocks,raiseHeld:LRN.raiseHeld});
+}
+
+/* ---------- block length ----------
+   How many accumulation weeks this lifter runs before systemic fatigue ends
+   the block. RP runs 4 to 6 (meso.js, MESO_MIN / MESO_MAX) and says the
+   block ends when most muscles have reached their local MRV — which is the
+   engine's own endNow signal (mesoSignals: half or more of the trained
+   muscles, and at least two). So the evidence per finished block is:
+     cut short by that signal after a weeks   held a, and a break at a + 1:
+                                             a weeks were recoverable, a + 1
+                                             was not
+     run to its planned W weeks without it   held W
+   Prior: centred on 5 weeks with a spread of 1, the middle of RP's window.
+   A proposal moves one week at a time and never leaves 4–6.               */
+Object.assign(LRN,{weeksMu:5,weeksSd:1,weeksMax:12,weeksStep:1});
+function lrnWeeks(obs,inForce,cut){
+  obs=lrnValid(obs);
+  return lrnAnswer(lrnGrid(LRN.weeksMu,LRN.weeksSd,LRN.weeksMax,obs),obs,
+    {table:LRN.weeksMu,inForce,lo:MESO_MIN,hi:MESO_MAX,step:LRN.weeksStep,cut,
+     raiseBlocks:LRN.raiseBlocks,raiseHeld:LRN.raiseHeld});
 }

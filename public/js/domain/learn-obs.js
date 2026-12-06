@@ -37,6 +37,13 @@
 
 const lrnGroup=goal=>goal==='cut'?'cut':'gain';
 const lrnKey=(k,g)=>'mrv:'+k+':'+g;
+/* Reading never writes (CLAUDE.md): the reader gets the defaults when the
+   record is missing or broken, and only a writer attaches it. */
+function learnRead(){
+  const L=ST.learn;
+  if(!L||typeof L!=='object')return{on:true,dec:{}};
+  return(L.dec&&typeof L.dec==='object')?L:{on:L.on!==false,dec:{}};
+}
 function learnState(){
   if(!ST.learn||typeof ST.learn!=='object')ST.learn={on:true,dec:{}};
   if(!ST.learn.dec||typeof ST.learn.dec!=='object')ST.learn.dec={};
@@ -58,7 +65,11 @@ function lrnBadNight(date){
   const m=avg(vals), sd=Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(vals.length-1));
   return h<m-sd;
 }
-const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&exCountsVolume(ex)&&ex.pri.indexOf(k)>=0)};
+/* Movements that are not hypertrophy volume (cardio by distance, anything
+   logged only by duration) never count as evidence about a muscle: the
+   app's one rule for it, exCountsVolume (exercise-search.js). */
+const lrnLifts=ex=>!!ex&&exCountsVolume(ex);
+const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(ex)&&ex.pri.indexOf(k)>=0)};
 
 /* The evidence one block holds about one muscle: [] or up to one break and
    one hold, plus why a block was left out. */
@@ -84,7 +95,7 @@ function lrnBlockObs(m,k){
   Object.keys(weeks).forEach(w=>{
     const list=weeks[w], scores=list.map(s=>{const p=perfByMuscle(m,s)[k];return p?p.score:null}).filter(x=>x!=null);
     if(!scores.length||scores.indexOf(3)>=0)return;
-    const v=volumeOf(list).dir[k]||0;
+    const v=sum(list.map(s=>sum(s.entries.filter(en=>lrnHits(en,k)).map(en=>workSets(en).length))));
     if(v>best){best=v;bestW=+w}
   });
   if(best>0)out.push({kind:'held',v:best,w:1,block:m.id,name:m.name,week:bestW});
@@ -107,18 +118,21 @@ function lrnObs(k,g){
    tolerance anyone measured, so there is nothing to learn them towards. */
 function learnMRV(k){
   const T=MUS[k]; if(!T||T.prov)return null;
-  const g=lrnGroup(ST.profile.goal), key=lrnKey(k,g), d=learnState().dec[key]||null;
+  const g=lrnGroup(ST.profile.goal), key=lrnKey(k,g), d=learnRead().dec[key]||null;
   const set=ST.profile.lmSet&&ST.profile.lmSet[k];
   const hand=!!(set&&!set.off&&set.mrv>0);
-  const acc=d&&d.choice==='accept'&&d.v>0?d.v:null;
+  const acc=lrnAccepted(d);
   const inForce=acc||T.mrv;
   const E=lrnObs(k,g), r=lrnMRV(T,E.obs,inForce,g==='cut');
-  Object.assign(r,{k,key,group:g,obs:E.obs,skipped:E.skipped,dec:d,accepted:acc,hand});
-  /* Numbers typed in by hand win over anything learned, so nothing is
-     proposed over them. Any answer — declined or accepted — waits for new
-     evidence before the next proposal: otherwise the same one block,
-     accepted three times in an evening, would walk the ceiling three steps
-     and the one-step-per-block bound would mean nothing. */
+  Object.assign(r,{type:'mrv',k,key,group:g,obs:E.obs,skipped:E.skipped,dec:d,accepted:acc,hand});
+  return lrnHold(r,d,hand);
+}
+/* Numbers typed in by hand win over anything learned, so nothing is
+   proposed over them. Any answer — declined or accepted — waits for new
+   evidence before the next proposal: otherwise the same one block, accepted
+   three times in an evening, would walk the number three steps and the
+   one-step-per-block bound would mean nothing. */
+function lrnHold(r,d,hand){
   if(hand){r.propose=null;r.dir=0;r.why='hand'}
   else if(r.propose!=null&&d&&(d.choice==='reject'||d.choice==='accept')&&(d.n||0)>=r.n){
     if(d.choice==='reject')r.rejected=true;
@@ -126,9 +140,59 @@ function learnMRV(k){
   }
   return r;
 }
-/* Every muscle the app could learn about, the ones with something to say first. */
+const lrnAccepted=d=>d&&d.choice==='accept'&&d.v>0?d.v:null;
+
+/* ---------- block length: the evidence ----------
+   A plain plan has no deload and no length, so it says nothing here. A block
+   still running says nothing yet. A block that was cut short for a reason
+   other than the systemic signal — the condition did not hold when it was
+   ended — is left out and named: the reason is not known, and a holiday is
+   not fatigue. */
+function lrnShare(ss){
+  let all=0,rir=0;
+  ss.forEach(s=>(s.entries||[]).forEach(en=>{const ex=exById(en.exId);if(!lrnLifts(ex)||en.rec)return;
+    workSets(en).forEach(x=>{all++;if(setRIR(x)!=null)rir++})}));
+  return all?rir/all:0;
+}
+function lrnBlockWeeks(m){
+  if(m.plain)return{obs:[],skip:null};
+  const ended=!!m.ended, done=ended||mesoFinished(m);
+  if(!done)return{obs:[],skip:null};
+  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week));
+  if(!ss.length)return{obs:[],skip:null};
+  const share=lrnShare(ss);
+  if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
+  const ran=ended?m.ended.at:m.weeks, st=m.mus||{};
+  const trained=Object.keys(plannedDirect(m,ran)).filter(k=>MUS[k]);
+  const atMRV=trained.filter(k=>st[k]&&st[k].mrv>0&&(st[k].mrvWeek||0)<=ran);
+  const fatigue=atMRV.length>=2&&atMRV.length*2>=trained.length;
+  if(ended&&!fatigue)return{obs:[],skip:'reason'};
+  const base={block:m.id,name:m.name,w:1,atMRV:atMRV.length,trained:trained.length};
+  const out=[Object.assign({kind:'held',v:ran},base)];
+  if(fatigue)out.push(Object.assign({kind:'break',v:ran+1},base));
+  return{obs:out,skip:null};
+}
+function learnWeeks(){
+  const g=lrnGroup(ST.profile.goal), key='weeks:'+g, d=learnRead().dec[key]||null;
+  const obs=[], skipped=[];
+  (ST.mesos||[]).forEach(m=>{
+    if(lrnGroup(m.goal)!==g)return;
+    const r=lrnBlockWeeks(m);
+    if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
+    r.obs.forEach(o=>obs.push(o));
+  });
+  const acc=lrnAccepted(d), r=lrnWeeks(obs,acc||LRN.weeksMu,g==='cut');
+  Object.assign(r,{type:'weeks',k:'weeks',key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
+  return lrnHold(r,d,false);
+}
+/* One learned parameter by its id: a muscle's key for its MRV, or 'weeks'. */
+function learnOne(id){
+  if(id==='weeks')return learnWeeks();
+  return MUS[id]?learnMRV(id):null;
+}
+/* Everything the app could learn about: the block first, then each muscle. */
 function learnAll(){
-  return Object.keys(MUS).map(learnMRV).filter(Boolean);
+  return[learnWeeks()].concat(Object.keys(MUS).map(learnMRV).filter(Boolean));
 }
 function learnProposals(){
   if(!learnOn())return[];
@@ -139,7 +203,7 @@ function learnProposals(){
    one, and when there is nothing to accept. */
 function learnDecide(k,choice){
   if(['accept','reject','reset'].indexOf(choice)<0)return false;
-  const r=learnMRV(k); if(!r)return false;
+  const r=learnOne(k); if(!r)return false;
   if(choice==='accept'&&r.propose==null)return false;
   const L=learnState();
   const rec={choice,n:r.n,from:r.inForce,at:Date.now()};

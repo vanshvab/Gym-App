@@ -21,7 +21,6 @@
  "ex|tap|div.exrec>span.tiny.dim>span.abbri",
  "foodSearch|tap|div#slocal>div.fcats>button.pill",
  "history|old-back|button.backlink",
- "learn|old-back|button.backlink",
  "lib|old-back|button.backlink",
  "lib|tap|button.tiny.muted",
  "lib|tap|div>div.row.wrap>button.pill",

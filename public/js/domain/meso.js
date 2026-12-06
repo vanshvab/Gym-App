@@ -823,7 +823,18 @@ function rampForecast(days){
   });
   const z=rows.map(r=>r.zone).sort((a,b)=>a-b);
   const raw=z.length?z[Math.floor((z.length-1)/2)]:MESO_MIN;
-  return{weeks:clamp(raw,MESO_MIN,MESO_MAX),raw,rows};
+  /* A length the lifter's own blocks have shown, and the lifter accepted
+     (domain/learn-obs.js), outranks a forecast made under an assumption. */
+  const own=learnedWeeks();
+  return{weeks:own||clamp(raw,MESO_MIN,MESO_MAX),raw,rows,learned:!!own};
+}
+/* The accepted block length for the current goal group, or null. Read here
+   rather than in learn-obs.js because this file loads first and every plan
+   starts through rampForecast. Held to 4–6 whatever the store says. */
+function learnedWeeks(){
+  const L=typeof ST!=='undefined'&&ST.learn; if(!L||L.on===false||!L.dec)return null;
+  const d=L.dec['weeks:'+(ST.profile.goal==='cut'?'cut':'gain')];
+  return d&&d.choice==='accept'&&d.v>0?clamp(Math.round(d.v),MESO_MIN,MESO_MAX):null;
 }
 /* The same forecast for a running plan, from the sets it holds now and the
    pace it has actually climbed at. */

@@ -316,6 +316,93 @@ t('nonsense answers are refused, and nothing is accepted that was never proposed
   is(B.lm('chest').mrv,24);
 });
 
+
+/* ---------- block length ----------
+   Same Python, prior 5 ± 1 weeks, grid 0..12, edge 0.5:
+     nothing                                  5 4 6
+     cut short at 4 (held 4, break 5)         4 4 5
+     cut short at 2 (held 2, break 3)         3 3 4
+     ran a full 6 once                        6 5 7
+     ran a full 6 in two blocks               6 5 7
+     cut short at 5                           5 4 6                        */
+const W_=(v,kind,block)=>({kind,v,w:1,block});
+t('block length: the model against the independent numbers, and the rule',()=>{
+  is(est(A.lrnWeeks([],5,false)),[5,4,6]);is(A.lrnWeeks([],5,false).propose,null);
+  let r=A.lrnWeeks([W_(4,'held','a'),W_(5,'break','a')],5,false);
+  is(est(r),[4,4,5]);is(r.propose,4,'one week down');
+  r=A.lrnWeeks([W_(2,'held','a'),W_(3,'break','a')],5,false);
+  is(est(r),[3,3,4]);is(r.propose,4,'never under RP\'s 4 weeks, and one step at a time');
+  r=A.lrnWeeks([W_(6,'held','a')],5,false);
+  is(est(r),[6,5,7]);is(r.propose,null,'one block cannot raise it');
+  r=A.lrnWeeks([W_(6,'held','a'),W_(6,'held','b')],5,false);
+  is(r.propose,6,'two full blocks raise it by one week');
+  is(A.lrnWeeks([W_(6,'held','a'),W_(6,'held','b')],5,true).propose,null,'not on a cut');
+  is(A.lrnWeeks([W_(6,'held','a'),W_(6,'held','b')],6,false).propose,null,'never past RP\'s 6 weeks');
+});
+t('block length, 2000 histories: always 4–6, one week at a time',()=>{
+  for(let i=0;i<2000;i++){
+    const o=[];for(let j=ri(0,5);j>0;j--){const a=ri(1,9),b='b'+ri(1,4);o.push(W_(a,'held',b));if(rnd()<0.5)o.push(W_(a+1,'break',b))}
+    const inF=ri(4,6), r=A.lrnWeeks(o,inF,rnd()<0.3);
+    if(r.propose==null)continue;
+    ok(r.propose>=4&&r.propose<=6,'proposed '+r.propose);
+    ok(Math.abs(r.propose-inF)===1,'jumped '+(r.propose-inF));
+  }
+});
+/* A block whose chest AND back both reach local MRV in week 2 — every muscle
+   it trains — which is the engine's own signal to end accumulation. */
+t('block length through the engine: a block cut short by the systemic signal teaches it; Accept sets the next plan\'s length',()=>{
+  const {api:B}=boot();
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const m=B.newMeso({name:'Cut short',weeks:5,goal:'bulk',days:[
+    {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3},{exId:id('Lat Pulldown'),sets:3}]},
+    {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}]});
+  B.activateMeso(m);
+  let n=0;
+  const run=(w,day,reps,rir)=>{
+    const d={id:'f'+(++n),date:B.addDays(B.today(),-60+n),started:Date.now(),mesoId:m.id,week:w,dayIdx:day,dayName:'x',
+      fb:{chest:{sore:1,pump:1},back:{sore:1,pump:1}},
+      entries:m.days[day].slots.map(sl=>({exId:sl.exId,rec:false,sets:[S(day?26:30,reps,rir),S(day?26:30,reps,rir),S(day?26:30,reps,rir)]}))};
+    B.ST.draft=d;return B.commitSession(d).report;
+  };
+  run(1,0,10,3);run(1,1,10,3);run(2,0,8,0);run(2,1,8,0);
+  const sg=B.mesoSignals(m);
+  is(sg.endNow,true,'the fixture did not reach the systemic signal: '+JSON.stringify(sg));
+  ok(B.endAccumulation(m));
+  const r=B.learnWeeks();
+  is(r.obs.map(o=>[o.kind,o.v]),[['held',2],['break',3]],'what the block taught');
+  is(est(r),[3,3,4],'the independent numbers for "cut short at 2"');
+  is(r.propose,4);
+  const days=B.weekOneDays(m), before=B.rampForecast(days);
+  ok(!before.learned);
+  B.learnDecide('weeks','accept');
+  is(B.ST.learn.dec['weeks:gain'].v,4);
+  const after=B.rampForecast(days);
+  is([after.weeks,after.learned],[4,true],'the next plan does not start from the accepted length');
+  is(B.repeatMeso(m).weeks,4,'"repeat this block" ignores it');
+  B.ST.profile.goal='cut';is(B.rampForecast(days).learned,false,'a gaining block\'s length reached a cut');
+  B.ST.profile.goal='bulk';B.setLearnOn(false);is(B.rampForecast(days).learned,false,'learning off still applied it');
+});
+t('block length: a block ended for no known reason, a plain plan and a running block teach nothing',()=>{
+  const {api:B}=boot();
+  const k=block(B,'Holiday','bulk');
+  k.dayA(1,10,3);k.dayB(1,10,3);
+  is(B.learnWeeks().obs,[],'a running block taught something');
+  ok(B.endAccumulation(k.m));
+  const r=B.learnWeeks();
+  is(r.obs,[]);is(r.skipped.map(x=>x.why),['reason']);
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  B.startPlan({name:'Plain',run:'plain',days:[{name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3}]}]});
+  is(B.learnWeeks().obs,[]);
+});
+t('reading what was learned writes nothing to the store',()=>{
+  const {api:B}=boot();
+  brokenBlock(B,'Block 1','bulk');
+  delete B.ST.learn;
+  const before=JSON.stringify(B.ST);
+  B.learnAll();B.learnProposals();B.learnWeeks();B.learnMRV('chest');B.lm('chest');B.rampForecast(B.weekOneDays(B.ST.mesos[0]));
+  is(JSON.stringify(B.ST)===before,true,'a read changed the state');
+});
+
 /* ---------- the store and sync ---------- */
 t('hand landmarks: back to the table is written as a value with a time, never deleted',()=>{
   const {api:B}=boot();

@@ -33,7 +33,7 @@ const SCREENS=[
   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'how',params:{}}]",
-  "NAV=[{screen:'strategy',params:{}}]",
+  "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','waterSheet','gymSheet','dataSheet',

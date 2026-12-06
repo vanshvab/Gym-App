@@ -44,7 +44,7 @@ function viewMe(){
        there. */
     ['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
-    ['trendUp','Мої межі',lp?'Пропозицій: '+lp:'Що вивчено',"go('learn')",lp],
+    ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ];
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
