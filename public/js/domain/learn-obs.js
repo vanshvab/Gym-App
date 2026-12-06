@@ -185,14 +185,54 @@ function learnWeeks(){
   Object.assign(r,{type:'weeks',k:'weeks',key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
   return lrnHold(r,d,false);
 }
-/* One learned parameter by its id: a muscle's key for its MRV, or 'weeks'. */
+/* ---------- the starting volume: the evidence ----------
+   Read from weeks 1 and 2 of each block, with the same RIR gate as the MRV.
+   Week-1 volume is what the plan held for the muscle (plannedDirect), and
+   the answer is what the engine did with week 2 and how week 2 went. */
+function lrnBlockStart(m,k){
+  const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&
+    (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
+  const w1=all.filter(s=>s.week===1), w2=all.filter(s=>s.week===2);
+  if(!w1.length||!w2.length||isDeload(m,2))return{obs:[],skip:null};
+  let n=0,r=0;
+  all.forEach(s=>s.entries.forEach(en=>{if(!lrnHits(en,k))return;workSets(en).forEach(x=>{n++;if(setRIR(x)!=null)r++})}));
+  if(!n||r/n<LRN.rirShare)return{obs:[],skip:'rir',share:n?r/n:0};
+  const v1=plannedDirect(m,1)[k]||0, v2=plannedDirect(m,2)[k]||0;
+  if(!(v1>0))return{obs:[],skip:null};
+  const dropped=w2.some(s=>{const p=perfByMuscle(m,s)[k];return p&&p.score===3});
+  const sore=w2.some(s=>s.fb&&s.fb[k]&&s.fb[k].sore===3);
+  const base={block:m.id,name:m.name,w:1,v1};
+  if(dropped||sore||v2<v1)return{obs:[Object.assign({kind:'break',v:v1,how:'high'},base)],skip:null};
+  if(v2>v1)return{obs:[Object.assign({kind:'held',v:v1+1,how:'room'},base)],skip:null};
+  return{obs:[Object.assign({kind:'held',v:v1,how:'fine'},base)],skip:null};
+}
+function learnStart(k){
+  const T=MUS[k]; if(!T||T.prov)return null;
+  const g=lrnGroup(ST.profile.goal), key='start:'+k+':'+g, d=learnRead().dec[key]||null;
+  const obs=[], skipped=[];
+  (ST.mesos||[]).forEach(m=>{
+    if(lrnGroup(m.goal)!==g)return;
+    const r=lrnBlockStart(m,k);
+    if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
+    r.obs.forEach(o=>obs.push(o));
+  });
+  const acc=lrnAccepted(d), r=lrnStart(T,obs,acc||T.mev,g==='cut');
+  Object.assign(r,{type:'start',k:'start:'+k,mus:k,key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
+  return lrnHold(r,d,false);
+}
+
+/* One learned parameter by its id: a muscle's key for its MRV, 'start:<muscle>'
+   for its starting volume, or 'weeks'. */
 function learnOne(id){
   if(id==='weeks')return learnWeeks();
+  if(/^start:/.test(id))return learnStart(id.slice(6));
   return MUS[id]?learnMRV(id):null;
 }
-/* Everything the app could learn about: the block first, then each muscle. */
+/* Everything the app could learn about: the block first, then each muscle's
+   ceiling, then each muscle's start. */
 function learnAll(){
-  return[learnWeeks()].concat(Object.keys(MUS).map(learnMRV).filter(Boolean));
+  const ks=Object.keys(MUS);
+  return[learnWeeks()].concat(ks.map(learnMRV).filter(Boolean),ks.map(learnStart).filter(Boolean));
 }
 function learnProposals(){
   if(!learnOn())return[];

@@ -403,6 +403,96 @@ t('reading what was learned writes nothing to the store',()=>{
   is(JSON.stringify(B.ST)===before,true,'a read changed the state');
 });
 
+
+/* ---------- starting volume ----------
+   Same Python, prior = table MEV with spread 2, grid −30..60, edge 0.5:
+     chest (MEV 6, MAV 16), nothing                 6 3 9
+     chest, too much at 8 (break 8)                 5 3 7
+     chest, too much at 6 (break 6)                 4 3 6
+     chest, room at 6 in two blocks (held 7, 7)     8 7 10
+     chest, room at 8 in two blocks (held 9, 9)     9 8 11
+     chest, fine at 10 in two blocks (held 10, 10)  10 9 11
+     glutes (MEV 0), nothing                        0 −3 3 → shown as 0 0 3   */
+const ST_=(v,kind,block)=>({kind,v,w:1,block});
+t('starting volume: the model against the independent numbers, and the rule',()=>{
+  is(est(A.lrnStart(T('chest'),[],6,false)),[6,3,9]);
+  let r=A.lrnStart(T('chest'),[ST_(8,'break','a')],8,false);
+  is(est(r),[5,3,7]);is(r.propose,6,'max(5, 8 − 2, MEV 6)');
+  r=A.lrnStart(T('chest'),[ST_(6,'break','a')],6,false);
+  is(est(r),[4,3,6]);is(r.propose,null,'never a start under RP\'s MEV');is(r.why,'floor');
+  r=A.lrnStart(T('chest'),[ST_(7,'held','a'),ST_(7,'held','b')],6,false);
+  is(est(r),[8,7,10]);is(r.propose,8);
+  r=A.lrnStart(T('chest'),[ST_(10,'held','a'),ST_(10,'held','b')],6,false);
+  is(est(r),[10,9,11]);is(r.propose,8,'two sets at a time');
+  is(A.lrnStart(T('chest'),[ST_(10,'held','a'),ST_(10,'held','b')],6,true).propose,null,'not raised on a cut');
+  is(est(A.lrnStart(T('glutes'),[],0,false)),[0,0,3],'a quantile below zero is shown as zero');
+});
+t('starting volume, 3000 histories: always inside [MEV, MAV], at most two sets a move',()=>{
+  for(let i=0;i<3000;i++){
+    const k=KS[ri(0,KS.length-1)], L=T(k), o=[];
+    for(let j=ri(0,4);j>0;j--)o.push(ST_(ri(0,L.mav+4),rnd()<0.5?'break':'held','b'+ri(1,3)));
+    const inF=ri(L.mev,L.mav), r=A.lrnStart(L,o,inF,rnd()<0.3);
+    if(r.propose==null)continue;
+    ok(r.propose>=L.mev&&r.propose<=L.mav,k+' proposed '+r.propose);
+    ok(Math.abs(r.propose-inF)<=2&&r.propose!==inF,'moved '+(r.propose-inF));
+  }
+});
+/* Two blocks in which chest recovered so well after week 1 at 8 sets that
+   the engine added sets (soreness 0, pump 0), and week 2 held. */
+function roomyBlock(B,name){
+  const k=block(B,name,'bulk');
+  k.dayA(1,10,3);
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const sl=k.m.days[1].slots;
+  const d={id:name+'b1',date:B.addDays(B.today(),-100),started:Date.now(),mesoId:k.m.id,week:1,dayIdx:1,dayName:'x',
+    fb:{chest:{sore:0,pump:0},back:{sore:0,pump:0}},
+    entries:sl.map(s=>({exId:s.exId,rec:false,sets:[S(26,10,3),S(26,10,3),S(26,10,3)]}))};
+  B.ST.draft=d;B.commitSession(d);
+  k.dayA(2,10,3);
+  return k;
+}
+t('starting volume through the engine: room after week 1 in two blocks, Accept, and the next block starts there',()=>{
+  const {api:B}=boot();
+  const a=roomyBlock(B,'Roomy 1');
+  is(B.plannedDirect(a.m,1).chest,8);ok(B.plannedDirect(a.m,2).chest>8,'the engine did not add chest sets after week 1');
+  roomyBlock(B,'Roomy 2');
+  const r=B.learnStart('chest');
+  is(r.obs.map(o=>[o.how,o.v1,o.kind,o.v]),[['room',8,'held',9],['room',8,'held',9]]);
+  is(est(r),[9,8,11],'the independent numbers for "room at 8, twice"');
+  is(r.propose,8);
+  ok(B.learnDecide('start:chest','accept')!==false);
+  is(B.ST.learn.dec['start:chest:gain'].v,8);
+  /* A block that starts chest at 6 is moved to the accepted 8 when repeated. */
+  const id=n=>B.CAT.find(e=>e.name===n).id;
+  const small=B.newMeso({name:'Small',weeks:4,goal:'bulk',days:[
+    {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3},{exId:id('Lat Pulldown'),sets:3}]},
+    {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}]});
+  is(B.plannedDirect(small,1).chest,6);
+  const next=B.repeatMeso(small);
+  is(B.plannedDirect(next,1).chest,8,'the repeated block ignored the accepted start');
+  is(B.plannedDirect(next,1).back,6,'a muscle with nothing accepted moved');
+  B.ST.profile.goal='cut';is(B.plannedDirect(B.repeatMeso(small),1).chest,6,'a gaining start reached a cut');
+  B.ST.profile.goal='bulk';B.setLearnOn(false);is(B.plannedDirect(B.repeatMeso(small),1).chest,6,'learning off still applied it');
+});
+t('starting volume: week 2 that dropped is a break at the week-1 volume',()=>{
+  const {api:B}=boot();
+  const k=block(B,'Heavy start','bulk');
+  k.dayA(1,10,3);k.dayB(1,10,3);k.dayA(2,7,0);
+  const o=B.learnStart('chest').obs;
+  is(o.map(x=>[x.how,x.kind,x.v]),[['high','break',8]]);
+});
+t('starting volume: Ivan\'s real history has no RIR, and teaches no start',()=>{
+  const {api:R}=boot();
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  R.importCommit([R.importInspect('workouts.csv',csv)],{});
+  const ss=R.ST.sessions;
+  const m=R.newMeso({name:'CUT MESO1',weeks:4,goal:'cut',days:[{name:'A',slots:[{exId:ss[0].entries[0].exId,sets:3}]}]});
+  R.activateMeso(m);
+  ss.slice().sort((a,b)=>a.date<b.date?-1:1).forEach((s,i)=>{s.mesoId=m.id;s.week=1+Math.floor(i/3);s.dayIdx=0});
+  R.ST.profile.goal='cut';
+  ok(R.learnAll().filter(r=>r.type==='start').every(r=>r.n===0),'a start learned from sets with no RIR');
+});
+
 /* ---------- the store and sync ---------- */
 t('hand landmarks: back to the table is written as a value with a time, never deleted',()=>{
   const {api:B}=boot();

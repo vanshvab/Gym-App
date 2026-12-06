@@ -22,31 +22,40 @@ function viewLearn(){
 const lrnUnit=(r,n)=>r.type==='weeks'?t('learn.weeks',{n}):t('learn.sets',{n});
 const lrnRow=(label,sub,value)=>uiRow({raw:true,label:esc(label),sub:sub?esc(sub):'',value:value});
 /* One proposal: was, would be, and why — every row a number the lifter can check. */
+const lrnInfo='<span class="abbr" aria-hidden="true"><i>i</i></span>';
+/* A row that is itself the (i) for an abbreviation: the whole row opens it,
+   so the target is a full row tall rather than a 13 px circle inside one. */
+const lrnAbbrRow=(label,sub,value,ab)=>uiRow({raw:true,label:esc(label),sub:esc(sub),value:value,end:lrnInfo,onclick:"abbrSheet('"+ab+"')"});
 function lrnCard(r){
-  const weeks=r.type==='weeks', rows=[];
-  /* The MRV row is the (i) for the abbreviation: the whole row opens it, so
-     the target is a full row tall rather than a 13 px circle inside one. */
-  const change=t('learn.change',{from:r.inForce,to:r.propose});
-  rows.push(weeks?lrnRow(t('learn.weeksTitle'),t('learn.weeksSub'),change):
-    uiRow({raw:true,label:esc(tr(mn(r.k))),sub:esc(t('learn.mrvSub')),value:change,
-      end:'<span class="abbr" aria-hidden="true"><i>i</i></span>',onclick:"abbrSheet('MRV')"}));
-  rows.push(weeks?lrnRow(t('learn.rpRange'),'',MESO_MIN+'–'+MESO_MAX):lrnRow(t('learn.rpTable'),'',r.table));
+  const rows=[], change=t('learn.change',{from:r.inForce,to:r.propose});
+  if(r.type==='weeks'){
+    rows.push(lrnRow(t('learn.weeksTitle'),t('learn.weeksSub'),change));
+    rows.push(lrnRow(t('learn.rpRange'),'',MESO_MIN+'–'+MESO_MAX));
+  }else if(r.type==='start'){
+    rows.push(lrnRow(tr(mn(r.mus)),t('learn.startSub'),change));
+    rows.push(lrnAbbrRow(t('learn.rpMev'),'',r.table,'MEV'));
+  }else{
+    rows.push(lrnAbbrRow(tr(mn(r.k)),t('learn.mrvSub'),change,'MRV'));
+    rows.push(lrnRow(t('learn.rpTable'),'',r.table));
+  }
   r.obs.forEach(o=>{
     const blk=t('learn.block',{name:o.name||''});
-    if(weeks)rows.push(lrnRow(blk,o.kind==='break'?t('learn.cutShort',{a:o.atMRV,b:o.trained}):t('learn.ranFull'),
+    if(r.type==='weeks')rows.push(lrnRow(blk,o.kind==='break'?t('learn.cutShort',{a:o.atMRV,b:o.trained}):t('learn.ranFull'),
       lrnUnit(r,o.kind==='break'?o.v-1:o.v)));
+    else if(r.type==='start')rows.push(lrnRow(blk,o.how==='room'?t('learn.room'):o.how==='high'?t('learn.high'):t('learn.fine'),lrnUnit(r,o.v1)));
     else rows.push(lrnRow(blk,o.kind==='break'?(o.bad?t('learn.brokeBad'):t('learn.broke')):t('learn.held'),lrnUnit(r,o.v)));
   });
   rows.push(lrnRow(t('learn.estimate'),t('learn.range',{lo:r.lo,hi:r.hi}),lrnUnit(r,r.med)));
-  if(r.propose!==r.med)rows.push(lrnRow(t('learn.step'),
-    t('learn.stepSub',{step:weeks?LRN.weeksStep:LRN.mrvStep,lo:r.bounds.lo,hi:r.bounds.hi}),''));
+  const step=r.type==='weeks'?LRN.weeksStep:r.type==='start'?LRN.startStep:LRN.mrvStep;
+  if(r.propose!==r.med)rows.push(lrnRow(t('learn.step'),t('learn.stepSub',{step,lo:r.bounds.lo,hi:r.bounds.hi}),''));
   return'<div class="lrncard" data-k="'+r.k+'">'+uiStack(uiList(rows),
     uiBtn(t('learn.accept'),"learnAccept('"+r.k+"')",'primary'),uiBtn(t('learn.decline'),"learnReject('"+r.k+"')"))+'</div>';
 }
 function lrnInForceRow(r){
-  const weeks=r.type==='weeks';
-  const sub=(weeks?t('learn.rpRange')+' '+MESO_MIN+'–'+MESO_MAX:t('learn.rpTable')+' '+r.table)+(learnOn()?'':' · '+t('learn.learnOff'));
-  return uiRow({raw:true,label:esc(weeks?t('learn.weeksTitle'):tr(mn(r.k))),sub:esc(sub),value:String(r.accepted),
+  const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k));
+  const base=r.type==='weeks'?t('learn.rpRange')+' '+MESO_MIN+'–'+MESO_MAX:
+    r.type==='start'?t('learn.startSub')+' · '+t('learn.rpMev')+' '+r.table:t('learn.mrvSub')+' · '+t('learn.rpTable')+' '+r.table;
+  return uiRow({raw:true,label:esc(label),sub:esc(base+(learnOn()?'':' · '+t('learn.learnOff'))),value:String(r.accepted),
     end:uiBtn(t('learn.reset'),"learnReset('"+r.k+"')",'ghost')});
 }
 /* Nothing to propose: say what is missing, in numbers, instead of nothing. */

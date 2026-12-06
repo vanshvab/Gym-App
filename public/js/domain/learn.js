@@ -71,23 +71,26 @@ function lrnLike(o,x){
    The same method serves every learned parameter: a discrete normal prior
    (mu, sd), and each piece of evidence a soft-edged interval raised to its
    weight. */
-function lrnGrid(mu,sd,max,obs){
+function lrnGrid(mu,sd,max,obs,min){
+  min=min||0;
   const p=[];
   let tot=0;
-  for(let x=0;x<=max;x++){
+  for(let x=min;x<=max;x++){
     let v=Math.exp(-(x-mu)*(x-mu)/(2*sd*sd));
     (obs||[]).forEach(o=>{const w=o&&o.w>0?o.w:0;if(w)v*=Math.pow(lrnLike(o,x),w)});
     p.push(v);tot+=v;
   }
-  return p.map(v=>v/tot);
+  const out=p.map(v=>v/tot);
+  out.lo=min;                          // the value index 0 stands for
+  return out;
 }
 /* MRV's posterior: grid 0..60 around the table value. */
 const lrnPosterior=(T,obs)=>lrnGrid(T.mrv,lrnSpread(T),LRN.grid,obs);
 /* The smallest x whose cumulative probability reaches q. */
 function lrnQuantile(p,q){
-  let c=0;
-  for(let x=0;x<p.length;x++){c+=p[x];if(c>=q-1e-12)return x}
-  return p.length-1;
+  let c=0;const lo=p.lo||0;
+  for(let x=0;x<p.length;x++){c+=p[x];if(c>=q-1e-12)return lo+x}
+  return lo+p.length-1;
 }
 const lrnValid=obs=>(obs||[]).filter(o=>o&&(o.kind==='break'||o.kind==='held')&&o.v>0&&o.w>0);
 /* From a posterior to an answer, by the one rule every parameter shares:
@@ -153,4 +156,25 @@ function lrnWeeks(obs,inForce,cut){
   return lrnAnswer(lrnGrid(LRN.weeksMu,LRN.weeksSd,LRN.weeksMax,obs),obs,
     {table:LRN.weeksMu,inForce,lo:MESO_MIN,hi:MESO_MAX,step:LRN.weeksStep,cut,
      raiseBlocks:LRN.raiseBlocks,raiseHeld:LRN.raiseHeld});
+}
+
+/* ---------- the starting volume of a block ----------
+   RP starts a block near MEV and reads the first week to see whether that
+   was right: recovered easily and sets were added — the start had room;
+   still sore, or the reps dropped, or sets came off — the start was too
+   much. learn-obs.js turns each block's week 1 into evidence:
+     sets were added after week 1 at V   held V + 1 (it could start higher)
+     week 2 went as planned at V         held V
+     week 2 dropped, or still sore, at V a break at V (start lower)
+   Prior: RP's table MEV, spread 2 sets — RP's MEV ranges are about two sets
+   wide for most muscles (chest 4–6, biceps 8–10, quads 4–6). The grid runs
+   below zero so a muscle whose MEV is 0 is not leaned on by the edge; a
+   proposal stays in [table MEV, table MAV] and moves at most 2 sets.       */
+Object.assign(LRN,{startSd:2,startStep:2,startMin:-30});
+function lrnStart(T,obs,inForce,cut){
+  obs=lrnValid(obs);
+  const r=lrnAnswer(lrnGrid(T.mev,LRN.startSd,LRN.grid,obs,LRN.startMin),obs,
+    {table:T.mev,inForce,lo:T.mev,hi:T.mav,step:LRN.startStep,cut,raiseBlocks:LRN.raiseBlocks,raiseHeld:LRN.raiseHeld});
+  r.lo=Math.max(0,r.lo);r.med=Math.max(0,r.med);r.hi=Math.max(0,r.hi);
+  return r;
 }

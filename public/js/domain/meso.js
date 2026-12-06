@@ -864,8 +864,38 @@ function repeatMeso(m){
   const days=weekOneDays(m);
   const mt=/^(.*) · (\d+)$/.exec(m.name);
   const name=mt?mt[1]+' · '+(+mt[2]+1):m.name+' · 2';
-  return newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
+  const next=newMeso({name,days,weeks:rampForecast(days).weeks,startRIR:m.startRIR,endRIR:m.endRIR,
     kind:m.kind,tpl:m.tpl,focus:m.focus,plain:!!m.plain});
+  applyLearnedStarts(next);
+  return next;
+}
+/* The accepted starting volume for one muscle under the current goal group,
+   or null — held to [table MEV, table MAV] whatever the store says. Read
+   here, not in learn-obs.js, because this file loads first. */
+function learnedStart(k){
+  const L=typeof ST!=='undefined'&&ST.learn, T=MUS[k];
+  if(!T||!L||L.on===false||!L.dec)return null;
+  const d=L.dec['start:'+k+':'+(ST.profile.goal==='cut'?'cut':'gain')];
+  return d&&d.choice==='accept'&&d.v>=0&&isFinite(d.v)?clamp(Math.round(d.v),T.mev,T.mav):null;
+}
+/* Move a new block's week 1 to the starting volumes the lifter accepted, one
+   set at a time across the days that train the muscle, through the same
+   changeMuscleSets the feedback uses — so every ceiling it respects (a slot,
+   a muscle per session, a session, the MRV) still holds. Returns the sets
+   moved per muscle, {} when nothing was accepted. */
+function applyLearnedStarts(m){
+  const out={};
+  Object.keys(plannedDirect(m,1)).forEach(k=>{
+    const want=learnedStart(k); if(want==null)return;
+    let gap=want-(plannedDirect(m,1)[k]||0), moved=0, stuck=0;
+    const days=m.days.map((_,d)=>d).filter(d=>muscleSlots(m,d,k).length);
+    for(let i=0;gap!==0&&stuck<days.length;i++){
+      const d=days[i%days.length], got=changeMuscleSets(m,d,k,1,gap>0?1:-1);
+      if(got){gap-=got;moved+=got;stuck=0}else stuck++;
+    }
+    if(moved)out[k]=moved;
+  });
+  return out;
 }
 
 /* ---------- starting a plan ----------

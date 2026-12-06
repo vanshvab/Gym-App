@@ -42,5 +42,10 @@ strings('learn',{
   liftsSub:   ['exercises with a weekly jump ceiling of your own','вправ зі своєю стелею приросту за тиждень'],
   learnOff:   ['learning is off, RP applies','навчання вимкнене, діє RP'],
   tile:       ['What was learned','Що вивчено'],
+  startSub:   ['start · direct sets in week 1','старт · прямих сетів у 1-й тиждень'],
+  rpMev:      ['RP MEV','MEV за RP'],
+  room:       ['sets were added after week 1','після 1-го тижня додались сети'],
+  fine:       ['week 2 went as planned','2-й тиждень — за планом'],
+  high:       ['week 2 dropped or stayed sore','у 2-й тиждень просідання або біль'],
   props:      {en:{one:'{n} proposal',other:'{n} proposals'},uk:{one:'{n} пропозиція',few:'{n} пропозиції',many:'{n} пропозицій',other:'{n} пропозиції'}}
 });
