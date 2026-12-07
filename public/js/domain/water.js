@@ -111,24 +111,6 @@ function setWaterUnit(u){const w=waterState();w.unit=u==='floz'?'floz':'ml';save
 const waterFrom=ml=>waterUnit()==='floz'?Math.round(ml/WATER_OZ):Math.round(ml);
 const waterToMl=v=>{const x=+v;return isFinite(x)&&x>0?Math.round(waterUnit()==='floz'?x*WATER_OZ:x):0};
 
-/* The scale printed on the bottle, in the chosen unit. Each mark is a height
-   as a fraction of the goal (1 = the goal line) and the number to print there;
-   the screen only places them. Pure arithmetic, so test/water-scale.test.js can
-   check them against sums done by hand.
-   ml: quarters of the goal to the nearest 50 (10 under a litre, where 50 would
-   repeat). fl oz: the smallest round step (2, 4, 8 ... 128) that keeps it to six
-   marks or fewer, every one numbered. */
-function waterMarks(goal,unit){
-  if(!(goal>0))return[];
-  if(unit==='floz'){
-    const oz=goal/WATER_OZ, step=[2,4,8,16,32,64,128].find(function(s){return Math.floor(oz/s)<=6}), out=[];
-    for(let k=1;k*step<=oz+1e-9;k++)out.push({f:k*step*WATER_OZ/goal,v:k*step});
-    return out;
-  }
-  const r=goal<1000?10:50;
-  return[.25,.5,.75,1].map(function(f){return{f:f,v:Math.round(goal*f/r)*r}});
-}
-
 /* The last n days, oldest first, each with what the goal was that day. The
    goal is today's: the app does not keep a history of goals, and inventing
    one would make an old day look hit or missed on a rule that was not in
