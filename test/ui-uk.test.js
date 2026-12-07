@@ -23,7 +23,8 @@
      node test/ui-uk.test.js                                                  */
 const path=require('path');
 const {boot}=require('./probe.js');
-const {SCREENS,SHEETS}=require('./sweep.js');
+const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS}=require('./sweep.js');
+const SCREENS=BASE_SCREENS.concat(LANG_SCREENS);
 
 const ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Apple','iPhone',
@@ -45,7 +46,7 @@ const KNOWN={
     'Pro','Sci','Science','Sport','Sports','To','Using','Weight','When','al','an','choose','effective','et','gain',
     'muscle','phase','to'],
   /* Real gaps: catalogue movements with no Ukrainian name yet. */
-  gaps:['Pike','dragonfly'],
+  gaps:['dragonfly'],
 };
 const KNOWN_SET=new Set([].concat.apply([],Object.keys(KNOWN).map(k=>KNOWN[k])));
 

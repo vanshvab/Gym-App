@@ -40,9 +40,9 @@ function checkInDraw(){
   const g=ST.food.goals, e=c.measured, se=c.noise?fnum(c.noise.tdeeSe):0, d=(a,b)=>fnum(b)-fnum(a);
   let h='<h3>Чек-ін</h3>'+
     '<p class="muted sm">Витрати пораховані з твого харчування і руху ваги за 14 днів, не з формули.</p>'+
-    '<div class="card" style="margin-top:14px"><div class="readout"><b class="num">'+fnum(e.tdee)+'</b><span>± '+se+' ккал витрати</span></div>'+
-    '<div class="tiny muted num" style="margin-top:8px">Їжа '+fnum(e.intake)+' ккал · вага за трендом '+fnum(c.w,1)+' кг · рух ваги '+sgn(e.dKg,2)+' кг</div>'+
-    '<div class="tiny muted num" style="margin-top:3px">У плані — '+fnum(c.tdee)+' ккал'+
+    '<div class="card" style="margin-top:14px"><div class="readout"><b class="num">'+fmtNum(fnum(e.tdee))+'</b><span>± '+se+' ккал витрати</span></div>'+
+    '<div class="tiny muted num" style="margin-top:8px">Їжа '+fmtNum(fnum(e.intake))+' ккал · вага за трендом '+fmtNum(fnum(c.w,1))+' кг · рух ваги '+sgn(e.dKg,2)+' кг</div>'+
+    '<div class="tiny muted num" style="margin-top:3px">У плані — '+fmtNum(fnum(c.tdee))+' ккал'+
       (c.noise&&c.noise.assumed?' · зважувань ще замало, щоб виміряти їхній розкид: узято верхню межу норми':'')+'</div></div>';
 
   const lines=[c.note].concat(c.paceLine?[c.paceLine]:[]).concat(c.flags.filter(x=>x!==c.note));
@@ -51,11 +51,11 @@ function checkInDraw(){
   h+='<div class="sectitle">Нові цілі</div><div class="card">'+
     [['Калорії',g.kcal,c.kcal,'ккал'],['Білок',g.p,c.p,'г'],['Вуглеводи',g.c,c.c,'г'],['Жири',g.f,c.f,'г']]
       .map(([l,o,n,u])=>'<div class="lrow"><span class="grow sm">'+l+'</span>'+
-        '<span class="num tiny dim">'+fnum(o)+'</span>'+
-        '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fnum(n)+' '+u+'</span>'+
+        '<span class="num tiny dim">'+fmtNum(fnum(o))+'</span>'+
+        '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fmtNum(fnum(n))+' '+u+'</span>'+
         '<span class="num tiny '+(d(o,n)>0?'':'dim')+'" style="min-width:42px;text-align:right">'+sgn(d(o,n))+'</span></div>').join('')+
     '<div class="lrow"><span class="grow sm">Клітковина</span>'+
-      '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fnum(c.fib)+' г</span>'+
+      '<span class="num sm" style="color:var(--hi);min-width:64px;text-align:right">'+fmtNum(fnum(c.fib))+' г</span>'+
       '<span class="tiny dim" style="min-width:42px;text-align:right">мін.</span></div>'+
     '</div>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInWhy()">'+(CKWHY?'Сховати розрахунок':'Звідки ці числа')+'</button>'+

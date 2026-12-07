@@ -46,7 +46,7 @@ function stratProgram(){
   let h='<div class="sectitle">Програма</div><div class="card pgcard">'+
     '<div class="pghead"><div><b>'+esc(DIET_KIND_N[ph.kind]||'')+'</b>'+
     '<span>'+(ph.start?fmtD(ph.start):esc(tr('початок не задано')))+(ph.weeks?' · '+ph.weeks+' '+esc(tr('тиж')):'')+'</span></div>'+
-    (g.kcal>0?'<div class="pgavg"><b class="num">'+fnum(g.kcal)+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
+    (g.kcal>0?'<div class="pgavg"><b class="num">'+fmtNum(fnum(g.kcal))+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
   if(!(g.kcal>0))
     return h+'<p class="tiny muted" style="margin:12px 0 0">Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого. Записуй їжу і зважуйся — на це треба тиждень їжі й чотири зважування.</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
@@ -63,7 +63,7 @@ function stratProgram(){
     const t=x.t, on=x.d===sel.d, isT=t.kind==='train'||(t.kind==='deload'&&weekTrainPlan(ws)[x.d]);
     const seg=function(v,k,col){const e=(v||0)*k;return e>0?'<i style="flex:'+e+' 0 0;background:'+col+'"></i>':''};
     h+='<button class="pgcol'+(on?' on':'')+(x.d===t0?' today':'')+(x.d<t0?' past':'')+'" onclick="PSEL=\''+x.d+'\';render()" aria-label="'+esc(wd(x.d,{weekday:'long'}))+'">'+
-      '<span class="pgk num">'+fnum(x.kcal)+'</span>'+
+      '<span class="pgk num">'+fmtNum(fnum(x.kcal))+'</span>'+
       '<span class="pgbar" style="height:'+pct(x.kcal)+'%">'+seg(t.p,4,'var(--mp)')+seg(t.f,9,'var(--mf)')+seg(t.c,4,'var(--mc)')+'</span>'+
       '</button>';
   });
@@ -78,15 +78,15 @@ function stratProgram(){
   const kindN=flat?'':(t.kind==='deload'?'Делоад':(isT?'Тренування':'Відпочинок'));
   h+='<div class="pgday">'+
     '<div class="pgdh"><div><span class="pgdn">'+esc(wd(sel.d,{weekday:'long',day:'numeric',month:'long'}))+'</span>'+
-      '<b class="num">'+fnum(sel.kcal)+'<small> '+esc(tr('ккал'))+'</small></b>'+
-      (flat||!d?'':'<span class="pgdd '+(d>0?'up':'down')+'">'+(d>0?'+':'−')+fnum(Math.abs(d))+' '+esc(tr('до середнього'))+'</span>')+'</div>'+
+      '<b class="num">'+fmtNum(fnum(sel.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
+      (flat||!d?'':'<span class="pgdd '+(d>0?'up':'down')+'">'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+'</span>')+'</div>'+
       (kindN?'<span class="pgkind'+(isT?' t':'')+'">'+(isT?icon('train',14):icon('sleep',14))+esc(tr(kindN))+'</span>':'')+'</div>';
   const tot=sel.kcal||1;
   [['p','Білок',4,'var(--mp)'],['f','Жири',9,'var(--mf)'],['c','Вуглеводи',4,'var(--mc)']].forEach(function(r){
     const v=t[r[0]]||0, e=v*r[2], sh=Math.round(e/tot*100), base=g[r[0]]||0, dv=v-base;
     h+='<div class="pgm"><span class="pgmd" style="background:'+r[3]+'"></span><span class="pgmn">'+esc(tr(r[1]))+'</span>'+
       '<span class="pgmb"><i style="width:'+sh+'%;background:'+r[3]+'"></i></span>'+
-      '<b class="num">'+fnum(v)+'<small> '+esc(tr('г'))+'</small></b>'+
+      '<b class="num">'+fmtNum(fnum(v))+'<small> '+esc(tr('г'))+'</small></b>'+
       '<span class="pgms num">'+(dv&&!flat?(dv>0?'+':'−')+fnum(Math.abs(dv)):sh+'%')+'</span></div>';
   });
   if(!flat){
@@ -103,9 +103,9 @@ function stratProgram(){
   /* the week in one line */
   const nT=Object.keys(weekTrainPlan(ws)).filter(function(k){return weekTrainPlan(ws)[k]}).length;
   const wk=days.reduce(function(a,x){return a+x.kcal},0);
-  h+='<div class="pgweek"><div><b class="num">'+fnum(wk)+'</b><span>'+esc(tr('ккал за тиждень'))+'</span></div>'+
+  h+='<div class="pgweek"><div><b class="num">'+fmtNum(fnum(wk))+'</b><span>'+esc(tr('ккал за тиждень'))+'</span></div>'+
     '<div><b class="num">'+(flat?'—':nT)+'</b><span>'+esc(tr('тренувальних днів'))+'</span></div>'+
-    '<div><b class="num">'+fnum(g.p)+'</b><span>'+esc(tr('г білка щодня'))+'</span></div></div>';
+    '<div><b class="num">'+fmtNum(fnum(g.p))+'</b><span>'+esc(tr('г білка щодня'))+'</span></div></div>';
   h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr(flat
       ? 'Однаково щодня: циклювання вуглеводів вимкнено або тренувальних днів ще не видно.'
       : 'Вуглеводи переходять з днів відпочинку на тренувальні: білок і жири щодня ті самі, тиждень у сумі той самий.'))+'</p>';
@@ -185,7 +185,7 @@ function stratShortcuts(){
     const g=dayTargets(today()), P=(g.p||0)*4, F=(g.f||0)*9, Cc=(g.c||0)*4, T=P+F+Cc;
     const seg=T?'<i style="flex:'+P+';background:var(--mp)"></i><i style="flex:'+F+';background:var(--mf)"></i><i style="flex:'+Cc+';background:var(--mc)"></i>'
       :'<i style="flex:1;background:var(--zone-0)"></i>';
-    tiles.push(['Сьогодні',g.kcal>0?fnum(g.kcal)+' '+tr('ккал'):'Цілей ще немає',
+    tiles.push(['Сьогодні',g.kcal>0?fmtNum(fnum(g.kcal))+' '+tr('ккал'):'Цілей ще немає',
       '<span class="vis vmac"><span class="bar">'+seg+'</span></span>','todaySheet()']);
   }
   return'<div class="stsc">'+tiles.map(([t,sub,vis,fn,hot])=>'<button class="stsct'+(hot?' hot':'')+'" onclick="'+fn+'">'+vis+
@@ -212,11 +212,11 @@ function todaySheet(){
   const from=goalsEstimated()?'Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.':
     (src.kcal==='you'?'Задано вручну — до наступного чек-іну.':'Виміряно на чек-іні з твоєї їжі й ваги.');
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
-    '<div class="tdhead"><div><b class="num">'+fnum(t.kcal)+'<small> '+esc(tr('ккал'))+'</small></b>'+
-      (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fnum(Math.abs(d))+' '+esc(tr('до середнього'))+' '+fnum(g.kcal)+'</span>':'')+'</div>'+
+    '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
+      (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+' '+fmtNum(fnum(g.kcal))+'</span>':'')+'</div>'+
       (t.kind!=='flat'?'<span class="pgkind'+(isT?' t':'')+'">'+(isT?icon('train',14):icon('sleep',14))+esc(tr(isT?'Тренування':(t.kind==='deload'?'Делоад':'Відпочинок')))+'</span>':'')+'</div>'+
     '<div class="tdmac">'+[['p','Білок','var(--mp)'],['f','Жири','var(--mf)'],['c','Вуглеводи','var(--mc)']].map(r=>
-      '<div><i style="background:'+r[2]+'"></i><b class="num">'+fnum(t[r[0]])+'<small> '+esc(tr('г'))+'</small></b><span>'+esc(tr(r[1]))+'</span></div>').join('')+'</div>'+
+      '<div><i style="background:'+r[2]+'"></i><b class="num">'+fmtNum(fnum(t[r[0]]))+'<small> '+esc(tr('г'))+'</small></b><span>'+esc(tr(r[1]))+'</span></div>').join('')+'</div>'+
     '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr('З програми'))+' «'+esc(tr(DIET_KIND_N[ph.kind]||''))+'». '+esc(tr(why))+'</p>'+
     '<p class="tiny dim" style="margin:6px 0 0">'+esc(tr(from))+'</p>'+
     '<button class="btn block" style="margin-top:16px" onclick="closeSheet();stratGo(\'.pgcard\')">'+esc(tr('Увесь тиждень'))+'</button>'+
@@ -234,7 +234,7 @@ function stratTargets(){
   const cell=function(v,u,l,c,k){
     const m=SRC_MARK[src[k]]||SRC_MARK.estimate;
     return'<div class="sttc"><i style="background:'+c+'"></i>'+
-      '<b class="num">'+(v>0?fnum(v)+'<small>'+u+'</small>':'—')+'</b>'+
+      '<b class="num">'+(v>0?fmtNum(fnum(v))+'<small>'+u+'</small>':'—')+'</b>'+
       '<span>'+esc(tr(l))+'</span>'+
       (has?'<span class="srcm '+m.cls+'">'+esc(tr(m.t))+'</span>':'')+'</div>';
   };
@@ -280,9 +280,9 @@ function stratGoal(){
   const sign=dietSign(ph.kind);
   const kg=w&&sign?(sign*pre.pct/100*w):null;
   let h='<div class="sectitle">Ціль</div><div class="card"><div class="g3">'+
-    '<div><b class="num">'+(w?fnum(w,1):'—')+'</b><span>кг зараз</span></div>'+
+    '<div><b class="num">'+(w?fmtNum(fnum(w,1)):'—')+'</b><span>кг зараз</span></div>'+
     '<div><b class="num">'+(kg==null?'±0':sgn(kg,2))+'</b><span>кг на тиждень</span></div>'+
-    '<div><b class="num">'+(sign?sgn(sign*pre.pct,2)+'%':'±'+DIET.MAINT_BAND+'%')+'</b><span>ваги на тиждень</span></div>'+
+    '<div><b class="num">'+(sign?sgn(sign*pre.pct,2)+'%':'±'+fmtNum(DIET.MAINT_BAND)+'%')+'</b><span>ваги на тиждень</span></div>'+
     '</div>';
   /* Where the rate came from, and what it is a share of. */
   h+='<p class="tiny muted" style="margin:12px 0 0">'+esc(pre.n)+' — '+esc(ratePct(ph.kind,pre))+
@@ -291,7 +291,7 @@ function stratGoal(){
     const wk=phaseWeek(ph);
     h+='<div class="mtrack" style="margin-top:12px"><div class="mfill" style="width:'+
       Math.min(100,(wk||0)/ph.weeks*100)+'%;background:var(--hi)"></div></div>'+
-      '<div class="tiny dim" style="margin-top:6px">Тиждень '+fnum(wk||0)+' з '+fnum(ph.weeks)+'</div>';
+      '<div class="tiny dim" style="margin-top:6px">Тиждень '+fmtNum(fnum(wk||0))+' з '+fmtNum(fnum(ph.weeks))+'</div>';
   }
   return h+'</div>';
 }
@@ -332,12 +332,12 @@ function stratDesign(){
   const meas=plan&&plan.tdee>0?Math.round(plan.tdee):(c?c.measured.tdee:null);
   const est=!meas&&f.estTdee>0?f.estTdee:null, tdee=meas||est;
   const ph=curPhase();
-  const i1=sx(meas?'Виміряні витрати':'Витрати — оцінка',tdee?fnum(tdee)+' ккал':'—',
+  const i1=sx(meas?'Виміряні витрати':'Витрати — оцінка',tdee?fmtNum(fnum(tdee))+' ккал':'—',
     meas?'Пораховано з того, скільки ти зʼїв і як за цей час рухалася вага за трендом. Це вимір, а не формула: жодна формула не знає твого NEAT.'
         :(est?'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.'
              :'Ще не виміряно. Треба тиждень записаної їжі й чотири зважування.'),
     meas?'за '+(c?c.measured.days:14)+' днів':'');
-  const i2=sx('Середня ціль',g.kcal>0?fnum(g.kcal)+' ккал':'—',
+  const i2=sx('Середня ціль',g.kcal>0?fmtNum(fnum(g.kcal))+' ккал':'—',
     g.kcal>0?'Витрати мінус (або плюс) твій темп: '+ratePct(ph.kind,dietPreset(ph.kind,ph.preset))+'.':'','');
   let mx='';
   if(c&&c.macros&&c.macros.why){
@@ -348,7 +348,7 @@ function stratDesign(){
         '<span>'+esc((r[1].calc||'')+(r[1].src&&r[1].src.length?' · '+r[1].src.map(function(k){return DIET_SRC[k]||''}).join(' · '):''))+'</span></div>';
     });
   }
-  const i3=sx('Макроси',g.p?fnum(g.p)+' Б · '+fnum(g.f)+' Ж · '+fnum(g.c)+' В':'—',
+  const i3=sx('Макроси',g.p?fmtNum(fnum(g.p))+' Б · '+fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'—',
     mx?'':'Білок від безжирової маси, жири часткою калорій, решта — вуглеводи. Повний розрахунок із джерелами показує чек-ін.','',mx);
   const tile=function(i,lab,val,sub){return'<button class="sxtile" onclick="stratInfo('+i+')"><span>'+esc(tr(lab))+'</span><b class="num">'+val+'</b><em>'+esc(tr(sub))+'</em></button>'};
   h+='<div class="sxflow">'+
@@ -356,7 +356,7 @@ function stratDesign(){
     '<i>'+icon('fwd',14)+'</i>'+
     tile(i2,'Ціль',g.kcal>0?fnum(g.kcal):'—','ккал · з темпом')+
     '<i>'+icon('fwd',14)+'</i>'+
-    tile(i3,'Макроси',g.p?fnum(g.p)+'<small>Б</small>':'—',g.p?fnum(g.f)+' Ж · '+fnum(g.c)+' В':'')+
+    tile(i3,'Макроси',g.p?fmtNum(fnum(g.p))+'<small>Б</small>':'—',g.p?fmtNum(fnum(g.f))+' Ж · '+fmtNum(fnum(g.c))+' В':'')+
     '</div>';
   return h;
 }
@@ -449,8 +449,8 @@ function stratCheckins(){
     if(i===3)h+='<details class="ckmore"><summary>'+esc(tr('Раніші чек-іни'))+' · '+(Math.min(12,hist.length)-3)+'</summary>';
     const prev=hist[i+1];
     const d=prev?x.kcal-prev.kcal:0;
-    h+='<div class="lrow"><div class="grow"><b class="sm num">'+fnum(x.kcal)+' ккал</b>'+
-      '<div class="tiny dim">'+fmtD(x.date)+(x.tdee?' · витрати '+fnum(x.tdee):'')+'</div>'+
+    h+='<div class="lrow"><div class="grow"><b class="sm num">'+fmtNum(fnum(x.kcal))+' ккал</b>'+
+      '<div class="tiny dim">'+fmtD(x.date)+(x.tdee?' · витрати '+fmtNum(fnum(x.tdee)):'')+'</div>'+
       (x.why?'<div class="tiny muted" style="margin-top:3px">'+esc(CK_WHY[x.why]||x.why)+'</div>':'')+
       '</div>'+(prev?'<b class="num tiny" style="color:'+(d?(d>0?'var(--warn)':'var(--hi)'):'var(--fg-3)')+'">'+
         (d?sgn(d):'без змін')+'</b>':'<span class="pill">перший</span>')+'</div>';

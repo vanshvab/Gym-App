@@ -21,7 +21,7 @@ function waterBottle(ml,goal){
   for(let x=-40;x<120;x+=40)wave+=' q10 -3.2 20 0 q10 3.2 20 0';
   wave+=' L120 150 L-40 150 Z';
   let ticks='';[.25,.5,.75].forEach(f=>{const y=(y1-(y1-y0)*f).toFixed(1);ticks+='<line x1="60" x2="66" y1="'+y+'" y2="'+y+'"/>'});
-  return'<svg class="wbot" viewBox="0 0 80 150" role="img" aria-label="'+esc(tr('Вода'))+' '+fnum(ml)+' / '+fnum(goal)+'">'+
+  return'<svg class="wbot" viewBox="0 0 80 150" role="img" aria-label="'+esc(tr('Вода'))+' '+fmtNum(fnum(ml))+' / '+fmtNum(fnum(goal))+'">'+
     '<defs><clipPath id="'+id+'c"><path d="'+WB_BODY+'"/></clipPath>'+
       '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1f6fe5"/></linearGradient>'+
       '<linearGradient id="'+id+'s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
@@ -71,18 +71,18 @@ function waterCard(){
   let h='<div class="sectitle">Вода</div><div class="card"><div class="wrow">'+
     '<div class="wleft">'+waterBottle(ml,goal)+'</div>'+
     '<div class="grow">'+
-      '<div class="readout"><b class="num">'+fnum(ml)+'</b><span>'+
+      '<div class="readout"><b class="num">'+fmtNum(fnum(ml))+'</b><span>'+
         /* "/ 2500 ml" rather than "з 2500 мл": the preposition would need a
            two-letter dictionary key, which is the kind that matches inside other
            words. The slash says the same thing in both languages. */
-        (goal>0?'/ '+fnum(goal)+' мл':'мл сьогодні')+'</span></div>'+
+        (goal>0?'/ '+fmtNum(fnum(goal))+' мл':'мл сьогодні')+'</span></div>'+
       '<div class="tiny dim" style="margin-top:2px">'+
-        (left>0?fnum(left)+' мл лишилось':'ціль набрано')+
+        (left>0?fmtNum(fnum(left))+' мл лишилось':'ціль набрано')+
         (waterGoalSource()==='default'?' · '+esc(tr('орієнтир, поки не зважишся')):'')+'</div>'+
       waterGlasses(ml,goal,serve)+
     '</div></div>';
   h+='<div class="wbtns">'+
-    '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+fnum(serve)+' мл</button>'+
+    '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+fmtNum(fnum(serve))+' мл</button>'+
     '<button class="btn" onclick="addWater(500,'+dq+');render()"'+(ahead?' disabled':'')+'>+ 500</button>'+
     '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
     '<button class="btn wic" aria-label="'+esc(tr('Налаштувати'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button>'+
@@ -134,9 +134,9 @@ function waterSheet(){
     '<label class="field grow"><span>Порція, мл</span>'+
       '<input type="number" id="w_serve" inputmode="numeric" min="50" max="2000" step="50" oninput="uiDirty(this)" value="'+esc(w.serve)+'"></label></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">'+
-      (sug?'Орієнтир від ваги — '+fnum(sug)+' мл: 35 мл на кілограм. Це початкова точка, а не норма: у кожного вона своя, і поле вище важить більше за цю оцінку.'
+      (sug?'Орієнтир від ваги — '+fmtNum(fnum(sug))+' мл: 35 мл на кілограм. Це початкова точка, а не норма: у кожного вона своя, і поле вище важить більше за цю оцінку.'
           :'Орієнтир рахується від ваги, а ваги ще немає. Задай ціль вручну або зважся.')+'</p>'+
-    (goal>0?'<p class="tiny dim" style="margin:8px 0 0">Зараз у силі: '+fnum(goal)+' мл'+(w.goal>0?' (твоя)':' (орієнтир)')+'</p>':'')+
+    (goal>0?'<p class="tiny dim" style="margin:8px 0 0">Зараз у силі: '+fmtNum(fnum(goal))+' мл'+(w.goal>0?' (твоя)':' (орієнтир)')+'</p>':'')+
     '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="waterSave()">Зберегти</button>'+
     '<button class="btn block ghost" style="margin-top:8px" onclick="waterOffAsk()">Вимкнути трекер</button>');
 }

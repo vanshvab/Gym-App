@@ -25,7 +25,8 @@ const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 
 /* The screens and sheets to draw are shared with test/ui-uk.test.js, so the
    two languages are swept over exactly the same list. */
-const {SCREENS,SHEETS}=require('./sweep.js');
+const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS}=require('./sweep.js');
+const SCREENS=BASE_SCREENS.concat(LANG_SCREENS);
 
 const CYR=/[Ѐ-ӿ]/;
 

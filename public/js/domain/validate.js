@@ -61,7 +61,9 @@ const ODD_WORD={impossible:'неможливе число',reps:'стільки 
 
 const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
 const gcdInt=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
-const kgStr=n=>String(Math.round(n*100)/100);
+/* A weight for a sentence: two decimals at most, written the language's way
+   (87,5 / 87.5) once core/lang.js is loaded. */
+const kgStr=n=>{const x=Math.round(n*100)/100;return typeof fmtNum==='function'?fmtNum(x):String(x)};
 
 /* What the log knows about one movement. `rows` are sessions:
      {date, easy, sets:[{w,reps,rir,fail}]}

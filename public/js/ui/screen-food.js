@@ -127,7 +127,7 @@ function phaseCard(ck){
       '</button>';
 
   const wk=phaseWeek(ph);
-  const when=wk?esc(tr('Тиждень'))+' '+fnum(wk)+(ph.weeks?' '+esc(tr('з'))+' '+fnum(ph.weeks):'')
+  const when=wk?esc(tr('Тиждень'))+' '+fmtNum(fnum(wk))+(ph.weeks?' '+esc(tr('з'))+' '+fmtNum(fnum(ph.weeks)):'')
     :esc(tr('початок не задано'));
   /* Until the first check-in is accepted the targets on this screen are not
      the model's: either the ones the app starts with, or typed in by hand. */
@@ -273,7 +273,7 @@ function dayJudgeNote(d,t){
   const m=(ST.food.days||{})[d], id=safeId(d);
   if(!dayCounted(d,t.kcal)){
     const why=m&&m.by==='me'?'Цей день позначено як неповний вручну.'
-      :'Записано '+fnum(t.kcal)+' ккал'+(m&&m.ref?', а звичний повний день тоді — близько '+fnum(m.ref):'')+
+      :'Записано '+fmtNum(fnum(t.kcal))+' ккал'+(m&&m.ref?', а звичний повний день тоді — близько '+fmtNum(fnum(m.ref)):'')+
        (m&&m.why==='one'?', і все внесено за один раз':'')+'. Схоже, записано не все. Це оцінка: так само виглядає день, коли справді мало їси.';
     return'<div class="card" style="margin-top:12px"><div class="coach warn"><b>Цей день не йде в розрахунки</b><p>'+esc(why)+'</p></div>'+
       '<button class="btn block sm" style="margin-top:12px" onclick="setDayCounted(\''+id+'\',true);render()">Це весь день — рахувати</button></div>';
@@ -494,7 +494,7 @@ function dashDay(t,g){
     '<div class="dhero"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
-      (has?'<b class="num dbig'+(over?' over':'')+'">'+fnum(Math.abs(left)).toLocaleString(LOC())+'</b>'+
+      (has?'<b class="num dbig'+(over?' over':'')+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
         '<span class="dlab">'+esc(tr(over?'ккал понад ціль':'ккал лишилось'))+'</span>'+
         '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
           '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
@@ -524,11 +524,11 @@ function dashEnergy(){
   const s=b.diff>0?'+':'';
   h+='<div class="tiny dim" style="margin-top:4px">За 30 днів, на день</div>'+
     '<div class="eqrow" style="margin-top:14px">'+
-      '<div><b class="num">'+fnum(b.intake)+'</b><span>Їжа</span></div>'+
+      '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>Їжа</span></div>'+
       '<span class="eq">−</span>'+
-      '<div><b class="num">'+fnum(b.tdee)+'</b><span>Витрати</span></div>'+
+      '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>Витрати</span></div>'+
       '<span class="eq">=</span>'+
-      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fnum(b.diff)+'</b><span>Різниця</span></div>'+
+      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>Різниця</span></div>'+
     '</div>';
   return h;
 }
@@ -562,7 +562,7 @@ function dashWeek(){
     DASH_MACROS.map(function(m){
       const goal=+g0[m[0]]||0;
       return'<span class="dwk"><i style="background:'+m[1]+'"></i><span class="dwkl">'+esc(macroL(m[0]))+'</span>'+
-        '<b class="num">'+fnum(show(val(ot,m[0]),goal))+'</b><span class="dwkg num">/ '+fnum(goal)+'</span></span>';
+        '<b class="num">'+fmtNum(fnum(show(val(ot,m[0]),goal)))+'</b><span class="dwkg num">/ '+fmtNum(fnum(goal))+'</span></span>';
     }).join('')+'</div><div class="dwgrid">';
   days.forEach(function(x){
     const wd=new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
@@ -796,14 +796,14 @@ const foodPic=(x,s)=>foodIcon((x&&(x.en||x.name))||'',s);
 const fName=x=>usr(typeof baseName==='function'?baseName(x):x.name);
 /* "2 шт (100 г)" or "150 г" — the amount the way it was entered. */
 function amountText(g,qty,unit){
-  return unit&&unit!=='г'&&qty?fnum(qty,2)+' '+esc(unit)+' ('+fnum(g)+' г)':fnum(g)+' г';
+  return unit&&unit!=='г'&&qty?fmtNum(fnum(qty,2))+' '+esc(unit)+' ('+fmtNum(fnum(g))+' г)':fmtNum(fnum(g))+' г';
 }
 /* "314 ккал · Б 38  Ж 18  В 0 · 2 шт (200 г)" — the portion as it would be logged. */
 /* A macro the source did not give shows as a dash, never as 0. */
-const macroTxt=(v,k,d)=>macroKnown(v)?String(fnum(v*k,d)):'—';
+const macroTxt=(v,k,d)=>macroKnown(v)?fmtNum(fnum(v*k,d)):'—';
 function foodLine(x,g,qty,unit){
   const k=g/100;
-  return fnum(x.per.kcal*k)+' '+macroL('kcal')+' · '+
+  return fmtNum(fnum(x.per.kcal*k))+' '+macroL('kcal')+' · '+
     macroL('p')+' '+macroTxt(x.per.p,k)+'  '+macroL('f')+' '+macroTxt(x.per.f,k)+'  '+macroL('c')+' '+macroTxt(x.per.c,k)+
     ' · '+amountText(g,qty,unit);
 }
@@ -889,7 +889,7 @@ function quickFood(i){
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
   render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
-  if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fnum(g)+' г',{sub:x.name,kind:'ok'});
+  if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fmtNum(fnum(g))+' г',{sub:x.name,kind:'ok'});
 }
 /* Brand and product name, searched together. Open Food Facts' search service
    (search.openfoodfacts.org) indexes brand and name as separate fields and
@@ -990,7 +990,7 @@ function viewPortion(){
     /* The unit is chosen on a segmented control in plain sight; with one
        unit there is nothing to choose and no control. */
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fnum(x.g,1)+' г')+'</button>'}).join('')+'</div>':'');
+        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':'');
   const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8" value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
     uiBtn('Додати','savePortion()','primary');
@@ -1027,7 +1027,7 @@ function pfBody(g){
   };
   const dash=function(x){return over?'—':x};
   return(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0 0 8px">'+esc(pfOverText())+'</p>':'')+
-    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fnum(kc)),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p','г')+
+    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fmtNum(fnum(kc))),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p','г')+
       col(dash(macroTxt(f.per.f,k,1)),'Жири',all&&!over?9*fa/e:null,'f','г')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи',all&&!over?4*c/e:null,'c','г')+'</div>'+
     /* What the three badges are: the share of this food's calories each macro
        brings (4 kcal per gram of protein or carbohydrate, 9 of fat). */
@@ -1074,7 +1074,7 @@ function pfMore(g){
       const v=n[d.k]*k, ref=nutRef(d,ctx), pct=ref?v/ref:null;
       const dp=v<10?1:0;
       h+='<div class="nutrow"><div class="spread"><span>'+esc(nutName(d))+'</span>'+
-        '<span class="num tiny">'+fnum(v,dp)+(ref?' / '+fnum(ref,ref<10?1:0):'')+' '+esc(tr(d.u==='mcg'?'мкг':d.u==='mg'?'мг':'г'))+'</span>'+
+        '<span class="num tiny">'+fmtNum(fnum(v,dp))+(ref?' / '+fmtNum(fnum(ref,ref<10?1:0)):'')+' '+esc(tr(d.u==='mcg'?'мкг':d.u==='mg'?'мг':'г'))+'</span>'+
         '<span class="num tiny dim nutpct">'+(pct==null?esc(tr('без норми')):Math.round(pct*100)+'%')+'</span></div>'+
         (ref?'<span class="nutbar"><i style="width:'+Math.min(100,pct*100)+'%;background:'+GC[gr[0]]+'"></i></span>':'')+'</div>';
     });

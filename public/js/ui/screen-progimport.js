@@ -419,7 +419,7 @@ function piWkEdit(wi,ei){
   const e=piWkItem(wi,ei), ex=e.exId?exById(e.exId):null;
   const cands=!ex&&e.how==='similar'?(e.cands||[]).map(id=>exById(id)).filter(Boolean):[];
   const head='<div class="pihead"><b>'+esc(ex?exTitle(ex):e.name)+'</b>'+(e.raw?'<span>'+esc(t('imp.readAs',{raw:e.raw}))+'</span>':'')+'</div>';
-  const sets=e.track?'':'<p class="muted sm num">'+esc(e.sets.map(x=>(x.w?fnum(x.w,2)+'×':'')+(x.reps||'')+(x.type==='warmup'?' W':'')).join(', '))+'</p>';
+  const sets=e.track?'':'<p class="muted sm num">'+esc(e.sets.map(x=>(x.w?fmtNum(fnum(x.w,2))+'×':'')+(x.reps||'')+(x.type==='warmup'?' W':'')).join(', '))+'</p>';
   const pick=uiList(cands.map(c=>uiRow({raw:true,label:esc(exTitle(c)),onclick:'piWkSettle('+wi+','+ei+',\''+c.id+'\')',chev:true}))
     .concat([uiRow({raw:true,label:esc(t(ex?'imp.replace':'imp.choose')),onclick:'closeSheet();piWkChoose('+wi+','+ei+')',chev:true})]));
   const act=ex?uiBtn(t(e.how==='similar'?'imp.confirm':'imp.done'),'piWkSettle('+wi+','+ei+',\''+ex.id+'\')','primary')

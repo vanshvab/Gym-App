@@ -77,6 +77,12 @@ strings('train',{
   musKeyDone:   ['done today', 'зроблено сьогодні'],
   musKeyPlan:   ['still planned', 'ще заплановано'],
   musCount:     ['A set counts 1 for the muscle the exercise is for and 0.5 for a muscle it also uses.', 'Сет рахується як 1 для мʼяза, на який вправа, і 0,5 — для допоміжного.'],
+
+  /* the logger: the set to aim for */
+  tgt:        ['Target: {what}', 'Ціль: {what}'],
+  tgtKgReps:  {en:{one:'{kg} kg × {n} rep',other:'{kg} kg × {n} reps'}, uk:'{kg} кг × {n} повт.'},
+  tgtReps:    {en:{one:'{n} rep',other:'{n} reps'}, uk:'{n} повт.'},
+  tgtRange:   ['{lo}–{hi} reps', '{lo}–{hi} повт.'],
 });
 
 /* the finish (ui/screen-finish.js) */
@@ -136,6 +142,7 @@ strings('prog',{
   few:         ['Too few sessions to tell', 'Замало сесій, щоб сказати'],
   none:        ['Nothing logged yet.', 'Записів ще немає.'],
   noneCurrent: ['Nothing from the current plan or the last 4 weeks yet. Older history is under All.', 'Ще нічого з поточного плану чи за 4 тижні. Старіша історія — в «Усі».'],
+
 });
 
 /* warm-up sets (domain/warmup.js) */

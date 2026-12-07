@@ -80,4 +80,28 @@ const SHEETS=[
   ['gym and body',   'gymSheet']
 ];
 
-module.exports={SCREENS,SHEETS};
+/* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and
+   test/ui-uk.test.js): the ones reached through a function rather than a bare
+   route, and the ones that came after the sweeps were written. The accessibility
+   lint has its own list and does not read this one, so adding a screen here
+   cannot turn its baseline red. The audit of 6–7 December found decimal points,
+   hyphens and two-digit years on exactly these: the logger, the portion, the
+   phase, the strategy, the activity heat map. */
+const LANG_SCREENS=[
+  ['logger',        "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"],
+  ['portion: base food', "NAV=[];openPortion(FOOD_BASE[20])"],
+  ['portion: own food',  "NAV=[];openPortion({name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}})"],
+  ['phase',         "NAV=[];phaseSheet()"],
+  ['strategy',      "NAV=[{screen:'strategy',params:{}}]"],
+  ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
+  ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
+  ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],
+  ['history',       "NAV=[{screen:'history',params:{}}]"],
+  ['learn',         "NAV=[{screen:'learn',params:{}}]"],
+  ['day',           "NAV=[{screen:'day',params:{}}]"],
+  ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
+  ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
+  ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
+];
+
+module.exports={SCREENS,SHEETS,LANG_SCREENS};

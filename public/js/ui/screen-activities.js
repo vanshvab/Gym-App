@@ -46,7 +46,7 @@ function viewActs(){
   return h;
 }
 function actRowHtml(a){
-  const T=ACT[a.type]||ACT.other, main=a.dist?fnum(Math.round(a.dist*10)/10,1)+' '+tr('км'):actTime(a.dur);
+  const T=ACT[a.type]||ACT.other, main=a.dist?fmtNum(fnum(Math.round(a.dist*10)/10,1))+' '+tr('км'):actTime(a.dur);
   return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic">'+esc(T.u)+'</span>'+
     '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?'Garmin':a.source==='strava'?'Strava':a.source):'')+'</small></span>'+
     '<span class="num actmain">'+esc(main)+'</span></button>';
@@ -67,7 +67,7 @@ function actDetail(id){
   const T=ACT[a.type]||ACT.other, p=paceOf(a);
   const cell=(l,v)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+esc(String(v))+'</b></div>';
   let g='';
-  if(a.dist)g+=cell('Дистанція',fnum(Math.round(a.dist*100)/100,2)+' '+tr('км'));
+  if(a.dist)g+=cell('Дистанція',fmtNum(fnum(Math.round(a.dist*100)/100,2))+' '+tr('км'));
   g+=cell('Час',actTime(a.dur));
   if(p)g+=cell('Темп',p);
   if(a.hr)g+=cell('Пульс',a.hr+' '+tr('уд/хв'));
@@ -124,7 +124,7 @@ function actExHtml(a){
   const sets=sum(a.ex.map(e=>e.sets||0));
   return'<details style="margin-top:8px"><summary class="tiny muted">Вправ: '+a.ex.length+' · сетів: '+sets+'</summary>'+
     a.ex.map(e=>'<div class="lrow tiny"><span class="grow">'+esc(e.n||'—')+'</span><span class="num muted">'+
-      (e.s?e.s.map(x=>(x[1]?fnum(x[1],2)+'×':'')+x[0]).join(', '):e.sets+'×'+(e.top?fnum(e.top,2)+' кг':''))+'</span></div>').join('')+
+      (e.s?e.s.map(x=>(x[1]?fmtNum(fnum(x[1],2))+'×':'')+x[0]).join(', '):e.sets+'×'+(e.top?fmtNum(fnum(e.top,2))+' кг':''))+'</span></div>').join('')+
     '</details>';
 }
 

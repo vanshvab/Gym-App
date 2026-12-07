@@ -366,13 +366,13 @@ function beginDay(m,dayIdx,week){
    SCREEN: logger
    ============================================================ */
 function targetLine(en){
-  const t=en.tgt; if(!t)return'';
+  const tg=en.tgt; if(!tg)return'';
   const a=[];
-  if(t.sec)return tr('Ціль')+': '+fmtLen(t.sec);
-  if(t.w!=null&&t.reps!=null)a.push((t.w>0?t.w+' кг × ':'')+t.reps+' повт.');
-  else if(t.lo&&t.hi)a.push(t.lo+'–'+t.hi+' повт.');
-  if(t.rir!=null)a.push('RIR '+t.rir);
-  return a.length?'Ціль: '+a.join(' · '):'';
+  if(tg.sec)return t('train.tgt',{what:fmtLen(tg.sec)});
+  if(tg.w!=null&&tg.reps!=null)a.push(tg.w>0?t('train.tgtKgReps',{kg:kgStr(tg.w),n:tg.reps}):t('train.tgtReps',{n:tg.reps}));
+  else if(tg.lo&&tg.hi)a.push(t('train.tgtRange',{lo:tg.lo,hi:tg.hi}));
+  if(tg.rir!=null)a.push('RIR '+tg.rir);
+  return a.length?t('train.tgt',{what:a.join(' · ')}):'';
 }
 function viewLog(){
   const d=ST.draft;
