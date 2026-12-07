@@ -54,7 +54,7 @@ function progRange(r,el){
   uiKeep(el,()=>uiRedraw('progtrend',progTrendHTML())||render());
 }
 function viewProg(){
-  let h='<h2 class="ptitle">Прогрес</h2>';
+  let h=uiTitle(esc(tr('Прогрес')));
 
   const c=coach();
   /* The week in review: one row, a screen of its own behind it. */

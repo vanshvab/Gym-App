@@ -37,8 +37,7 @@ function obBack(k){
 function obAuth(){
   const e=CL().email||'';
   return'<div class="empty" style="padding-bottom:18px">'+brandBlock()+'</div>'+
-    '<h2 class="ptitle">Спочатку — акаунт</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.</p>'+
+    uiTitle(esc(tr('Спочатку — акаунт')),{sub:esc(tr('Пароля немає — на пошту прийде код. Потрібен лише для друзів і стрічки.'))})+
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
@@ -71,10 +70,9 @@ function obYou(){
   const p=ST.profile, sx=SEX(), yr=p.born||'';
   const opt=(v,label)=>'<button class="pill '+(sx===v?'acc':'')+'" style="padding:12px 18px" onclick="obSex(\''+v+'\')">'+label+'</button>';
   return (signedIn()?'':obBack('auth'))+
-    '<h2 class="ptitle">Трохи про тебе</h2>'+
     /* The reasoning — that there is no evidence volume or frequency should
        differ — belongs in this comment, not on the screen. */
-    '<p class="muted sm" style="margin:8px 0 16px">Впливає лише на харчування. Програму тренувань не міняє.</p>'+
+    uiTitle(esc(tr('Трохи про тебе')),{sub:esc(tr('Впливає лише на харчування. Програму тренувань не міняє.'))})+
     '<div class="card">'+
       '<div class="sectitle" style="margin:0 0 10px">Орієнтири для розрахунків</div>'+
       '<div class="row wrap">'+opt('f','Жіночі')+opt('m','Чоловічі')+opt('','Не вказувати')+'</div>'+
@@ -100,8 +98,7 @@ function obBorn(v){const y=+v;ST.profile.born=(y>=1920&&y<=2020)?y:null;save()}
 function obImport(){
   const n=ST.sessions.filter(s=>s.imp||s.hevy).length;
   let h=(signedIn()?'':obBack('auth'))+
-    '<h2 class="ptitle">Є прогрес в інших застосунках?</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">Рекорди й підказки ваги працюватимуть з першого дня.</p>';
+    uiTitle(esc(tr('Є прогрес в інших застосунках?')),{sub:esc(tr('Рекорди й підказки ваги працюватимуть з першого дня.'))});
   /* With history already in, the step used to offer only "next" and "add
      another file". Both move forward. A file picked by mistake had no way
      back and no way past: the lifter was stuck with it. These three are the
@@ -162,12 +159,10 @@ function viewHow(first){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
   return(first?'':'<button class="backlink" onclick="back()">‹ Назад</button>')+
-    '<h2 class="ptitle">Що тренуємо?</h2>'+
     /* What happens afterwards is the same either way and will be obvious
        the first time it happens; it did not need forty words here, in front
        of a person who has not chosen anything yet. */
-    '<p class="muted sm" style="margin:8px 0 0">Далі однаково: записуєш сети — наступний тиждень підлаштовується.</p>'+
-    '<div style="margin-top:16px"></div>'+planDraftCard()+
+    uiTitle(esc(tr('Що тренуємо?')),{sub:esc(tr('Далі однаково: записуєш сети — наступний тиждень підлаштовується.'))})+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+

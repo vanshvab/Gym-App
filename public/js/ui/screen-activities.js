@@ -30,9 +30,7 @@ function saveAct(){
    week's other activity, then the history as short rows that open. */
 function viewActs(){
   const list=acts();
-  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<div class="spread" style="margin:12px 0 4px"><h2 class="ptitle" style="margin:0">'+esc(tr('Активності'))+'</h2>'+
-    '<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button></div>';
+  let h=uiBack()+uiTitle(esc(tr('Активності')),{right:'<button class="iconbtn" aria-label="'+esc(tr('Записати активність'))+'" onclick="actSheet()">'+icon('plus',20)+'</button>'});
   h+=recoverySection();
   h+=actWeekCard();
   const tri=triCard(); if(tri)h+=tri;

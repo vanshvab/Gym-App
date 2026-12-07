@@ -13,6 +13,9 @@
      bar-float   a bottom bar that is not on the bottom edge
      under-bar   the end of the page hidden under the screen's own bottom bar
      old-back    the old blue "‹ Назад" text link instead of the kit's back
+     title-gap   the screen title (uiTitle / uiScreen) is not one --sp-4
+                 (16 px) above the first block (Progress had 0, Activities 32)
+     title-raw   a screen title drawn by hand instead of uiTitle / uiScreen
      x-scroll    a box that scrolls sideways and is not one of the deliberate
                  strips (HSCROLL): its content is wider than it
      x-axis      a box that scrolls up and down and leaves its x axis open
@@ -158,6 +161,16 @@ function LINT(o){
     if(gap>-0.5&&gap<5.5&&B.r.top>A.r.top)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'gap '+gap.toFixed(1)});
     else if(gap<=-0.5&&B.r.top>A.r.top&&B.r.top<A.r.bottom-2&&A.r.bottom<B.r.bottom)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'overlap '+(-gap).toFixed(1)});
   }
+  /* The screen title and the first block: one gap, --sp-4. The first thing
+     after the title group, in document order, that is not inside it. */
+  const tg=[...root.querySelectorAll('.k-tgroup,.k-screen>.k-title')].find(vis);
+  if(tg){
+    const gb=tg.getBoundingClientRect().bottom;
+    const nx=[...root.querySelectorAll('*')].find(e=>!tg.contains(e)&&!e.contains(tg)&&vis(e)&&
+      (tg.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING)&&cs(e).position!=='fixed');
+    if(nx){const gap=nx.getBoundingClientRect().top-gb;if(Math.abs(gap-16)>1.5)out.push({c:'title-gap',s:sel(tg),d:Math.round(gap)+' px'})}
+  }
+  [...root.querySelectorAll('h2.ptitle')].filter(vis).forEach(h=>{if(!h.closest('.k-tgroup'))out.push({c:'title-raw',s:sel(h),d:'uiTitle()'})});
   /* The old blue "‹ Назад" text link: screens use the kit's back (uiBack). */
   [...root.querySelectorAll('.backlink')].filter(vis).forEach(e=>out.push({c:'old-back',s:sel(e),d:'uiBack()'}));
   /* The end of the page must clear the tab bar. */

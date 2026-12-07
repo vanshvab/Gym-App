@@ -24,9 +24,8 @@ function viewFood(){
   const d=foodDay(), tot=dayTotals(d), ck=checkIn();
   /* The title says which day is open in words, and the strip under it is
      the way to change it: arrows beside a date did not read as "other days". */
-  let h='<div class="spread" style="align-items:flex-end"><div><h2 class="ptitle">'+esc(t('food.title'))+'</h2>'+
-    '<div class="psub">'+esc(foodDayWord(d))+'</div></div>'+
-    (d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>')+'</div>';
+  let h=uiTitle(esc(t('food.title')),{sub:esc(foodDayWord(d)),
+    right:d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>'});
   h+=dayStrip(d);
   h+=dayAheadNote(d);
 

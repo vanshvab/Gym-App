@@ -18,6 +18,8 @@
      uiField(o)    a labelled input: {id, label, value, type, mode, place, oninput}
      uiBtn(label,onclick,kind)  kind: 'primary' | '' | 'ghost' | 'danger'
      uiStack(...parts)          parts stacked with the section gap.
+     uiTitle(html,{sub,right})  a screen title for a screen not yet on uiScreen;
+                         same gap to the first block as uiScreen's title.
      uiExBtn(o)    an exercise's picture and name as ONE tap target with one
                    aria-label: {id, size, onclick, sub, cls}. Wherever a movement
                    is shown with its picture, a tap on either opens the same thing.
@@ -158,6 +160,15 @@ function uiExBtn(o){
     exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
+/* A screen's title for a screen that is not (yet) a uiScreen: the title, an
+   action beside it (o.right) and a line under it (o.sub), as one block with
+   the one fixed gap (--sp-4) to whatever comes first. html and o.sub are
+   ready markup (escaped and translated by the caller). */
+function uiTitle(html,o){
+  o=o||{};
+  return'<div class="k-tgroup"><div class="k-trow"><h2 class="ptitle">'+html+'</h2>'+(o.right||'')+'</div>'+
+    (o.sub?'<p class="k-tsub">'+o.sub+'</p>':'')+'</div>';
+}
 
 /* ---------- states ---------- */
 function uiSpin(){return'<span class="k-spin" aria-hidden="true"></span>'}

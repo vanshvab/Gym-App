@@ -13,8 +13,7 @@
 
 function viewStrategy(){
   SXI=[];
-  let h='<h2 class="ptitle">Стратегія</h2>'+
-    '<div class="psub">План, звідки він узявся і що модель уже вивчила</div>';
+  let h=uiTitle(esc(tr('Стратегія')),{sub:esc(tr('План, звідки він узявся і що модель уже вивчила'))});
   h+=stratShortcuts();
   h+=stratProgram();
   h+=stratTargets();

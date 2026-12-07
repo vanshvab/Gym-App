@@ -202,7 +202,6 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .appbar.hide+main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .ptitle{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.03em}
 /* The line under a page title: one gap, everywhere. */
-.psub{margin-top:6px;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-3)}
 .appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500;line-height:16px}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
@@ -2657,6 +2656,16 @@ html.kb nav.tabbar{display:none!important}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
 .k-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);margin-left:-12px;color:var(--fg);background:none}
 .k-title{margin:0;font-size:var(--fs-2xl);font-weight:700;line-height:1.15}
+/* uiTitle: a screen's title (and its line under it) as one block with the one
+   gap to the first block — the same --sp-4 a uiScreen's title has. The first
+   block brings no margin of its own, so nothing glues to the title or floats
+   away from it (Progress had 0 px, Activities 32). */
+.k-tgroup{display:flex;flex-direction:column;gap:var(--sp-1);margin:0 0 var(--sp-4)}
+.k-trow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-width:0}
+.k-trow .ptitle{margin:0;min-width:0}
+.k-trow>.iconbtn{width:var(--tap);height:var(--tap)}
+.k-tsub{margin:0;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-3)}
+.k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(-1 * var(--sp-3))}

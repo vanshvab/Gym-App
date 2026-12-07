@@ -59,8 +59,7 @@ function viewTrainBody(m){
      which is the third real way someone arrives here. */
   if(!m)return(ST.planDraft?planDraftCard():'')+
     '<div class="card" style="margin-top:4px">'+
-    '<h2 class="ptitle">З чого почнемо</h2>'+
-    '<p class="muted sm" style="margin:10px 0 0">Далі сети, запас до відмови й розвантаження веде застосунок.</p>'+
+    uiTitle(esc(tr('З чого почнемо')),{sub:esc(tr('Далі сети, запас до відмови й розвантаження веде застосунок.'))})+
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
     '<button class="btn block ghost" style="margin-top:10px" onclick="mbQuick()">Скласти свою</button>'+
     '</div>'+

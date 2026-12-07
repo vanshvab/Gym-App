@@ -738,7 +738,7 @@ function historyStrip(){
 let HISTN=30;
 function viewHistory(){
   const all=ST.sessions;
-  let h='<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin-top:4px">Історія</h2><p class="muted sm" style="margin:4px 0 0">'+all.length+' '+plural3(all.length,'тренування','тренування','тренувань')+'</p>';
+  let h=uiBack()+uiTitle(esc(tr('Історія')),{sub:all.length+' '+esc(tr(plural3(all.length,'тренування','тренування','тренувань')))});
   if(!all.length)return h+'<p class="muted sm">Тренувань ще немає.</p>';
   let month='';
   all.slice(0,HISTN).forEach(s=>{

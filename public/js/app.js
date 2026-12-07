@@ -37,7 +37,7 @@ function viewFor(cur,ob){
     if(cur.screen==='bfAi')return viewBfAi();
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return '<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Друзі')+'</h2>'+viewCrew();
+    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')))+viewCrew();
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);

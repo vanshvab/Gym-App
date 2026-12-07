@@ -1,6 +1,4 @@
 [
- "acts|old-back|button.backlink",
- "acts|tap|div.spread>button.iconbtn",
  "body|tap|div.setrow2>div.wdpick>button",
  "chat|spill|div#thread>div.bub.me",
  "chat|tap|div.chathead>button.iconbtn.plain",
@@ -14,7 +12,6 @@
  "ex|tap|div#bm6>div.bmsw>button",
  "ex|tap|div.card.exprog>div.seg.exseg>button",
  "foodSearch|tap|div#slocal>div.fcats>button.pill",
- "history|old-back|button.backlink",
  "lib|old-back|button.backlink",
  "lib|tap|button.tiny.muted",
  "lib|tap|div>div.row.wrap>button.pill",
