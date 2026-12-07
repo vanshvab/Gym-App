@@ -479,23 +479,33 @@ function dashRing(val,goal){
    the screen is opened for — with eaten and target under it, the share eaten
    as a ring beside it, and the three macros as tiles that say what is left of
    each, not only what has gone in. */
+/* The headline of a day with no target. Its own function: dashDay's `t` is
+   the day's totals, not the text function. */
+function dashEaten(kcal){
+  return'<b class="num dbig" id="day_eaten">'+kcal.toLocaleString(LOC())+'</b>'+
+    '<span class="dlab">'+esc(t('food.kcalEaten'))+'</span>'+
+    '<div class="dsub"><span>'+esc(t('food.noTargetYet'))+'</span></div>';
+}
 function dashDay(t,g){
   g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
   const has=g.kcal>0, left=g.kcal-t.kcal, over=has&&left<0;
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
     '<div class="dhero"><div class="grow">'+
-      '<b class="num dbig'+(over?' over':'')+'">'+(has?fnum(Math.abs(left)).toLocaleString(LOC()):'—')+'</b>'+
-      '<span class="dlab">'+esc(tr(over?'ккал понад ціль':'ккал лишилось'))+'</span>'+
-      '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
-        '<span>'+esc(tr('ціль'))+' '+(has?g.kcal.toLocaleString(LOC()):'—')+'</span></div></div>'+
-      '<div class="dringbox">'+dashRing(t.kcal,g.kcal)+'<b class="num'+(over?' over':'')+'">'+(has?pct+'%':'—')+'</b></div></div>';
+      /* With no target yet, what was eaten is the headline: it is the one
+         number there is, and a bare dash above it hid a logged day. */
+      (has?'<b class="num dbig'+(over?' over':'')+'">'+fnum(Math.abs(left)).toLocaleString(LOC())+'</b>'+
+        '<span class="dlab">'+esc(tr(over?'ккал понад ціль':'ккал лишилось'))+'</span>'+
+        '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
+          '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
+      :dashEaten(t.kcal))+'</div>'+
+      '<div class="dringbox">'+dashRing(t.kcal,g.kcal)+'<b class="num'+(over?' over':'')+'">'+(has?pct+'%':'')+'</b></div></div>';
   h+='<div class="mtiles">';
   [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]
     .forEach(function(r){
       const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
       h+='<div class="mtile"><span class="mt-n"><i style="background:'+r[3]+'"></i>'+esc(tr(r[0]))+'</span>'+
-        '<b class="num">'+v+'<small> / '+(goal>0?goal:'—')+' г</small></b>'+
+        '<b class="num">'+v+'<small>'+(goal>0?' / '+goal:'')+' '+esc(tr('г'))+'</small></b>'+
         '<span class="mtrack"><span class="mfill" style="width:'+p+'%;background:'+r[3]+'"></span></span>'+
         '<span class="mt-l num'+(goal>0&&rest<0?' over':'')+'">'+(goal>0?(rest>=0?rest+' г '+esc(tr('лишилось')):'+'+(-rest)+' г '+esc(tr('понад'))):'')+'</span></div>';
     });
@@ -1005,9 +1015,9 @@ function pfBody(g){
      the other two would be shown as a bigger part than they are. */
   const all=macroKnown(f.per.p)&&macroKnown(f.per.f)&&macroKnown(f.per.c);
   const e=4*p+9*fa+4*c||1;
-  const col=function(v,l,share,cls){
+  const col=function(v,l,share,cls,unit){
     return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
-      '<b class="num'+(String(v).length>4?' long':'')+'">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
+      '<b class="num'+(String(v).length>4?' long':'')+'">'+v+(unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+esc(tr(l))+'</span></div>';
   };
   const tg=dayTargets(foodDay());   // not `t`: that is the text function
   /* v is null for a macro the source did not give: an empty ring and a dash. */
@@ -1017,12 +1027,18 @@ function pfBody(g){
   };
   const dash=function(x){return over?'—':x};
   return(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0 0 8px">'+esc(pfOverText())+'</p>':'')+
-    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fnum(kc)),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p')+
-      col(dash(macroTxt(f.per.f,k,1)),'Жири',all&&!over?9*fa/e:null,'f')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи',all&&!over?4*c/e:null,'c')+'</div>'+
+    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fnum(kc)),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p','г')+
+      col(dash(macroTxt(f.per.f,k,1)),'Жири',all&&!over?9*fa/e:null,'f','г')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи',all&&!over?4*c/e:null,'c','г')+'</div>'+
+    /* What the three badges are: the share of this food's calories each macro
+       brings (4 kcal per gram of protein or carbohydrate, 9 of fat). */
+    (all&&!over?'<p class="tiny dim" id="pf_share" style="margin:6px 0 0;text-align:center">'+esc(t('food.shareNote'))+'</p>':'')+
     (all?'':'<p class="tiny muted" id="pf_gap" style="margin-top:8px">'+esc(t('food.macroUnknown'))+'</p>')+
     '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
-    '<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
-      ring(macroKnown(f.per.f)?fa:null,+tg.f,'Жири','var(--warn)')+ring(macroKnown(f.per.c)?c:null,+tg.c,'Вуглеводи','var(--cool)')+'</div>';
+    /* No targets yet: four empty rings with a dash said nothing; one line
+       says why and what makes them appear. */
+    (+tg.kcal>0?'<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
+      ring(macroKnown(f.per.f)?fa:null,+tg.f,'Жири','var(--warn)')+ring(macroKnown(f.per.c)?c:null,+tg.c,'Вуглеводи','var(--cool)')+'</div>'
+      :'<p class="tiny muted" id="pf_notarget" style="margin:0">'+esc(t('food.sharesLater'))+'</p>');
 }
 /* Under the strip on a day still to come: what can and cannot happen there.
    Its own function because viewFood keeps the day's totals in a local `t`. */

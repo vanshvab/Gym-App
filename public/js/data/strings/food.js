@@ -45,6 +45,10 @@ strings('food',{
   notNow:         ['Not now', 'Не зараз'],
 
   /* macros a source leaves out (🍽 food tracker) */
+  kcalEaten:    ['kcal eaten', 'ккал спожито'],
+  noTargetYet:  ['No target yet', 'Цілі ще немає'],
+  shareNote:    ['% — the share of this food’s calories from each macro', '% — яку частку калорій цієї їжі дає кожен макрос'],
+  sharesLater:  ['These show once your targets are worked out: that takes a week of logged food and two weeks of weigh-ins.', 'Зʼявляться, коли цілі буде розраховано: для цього потрібен тиждень записаної їжі й два тижні зважувань.'],
   searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
   searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
   tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],
