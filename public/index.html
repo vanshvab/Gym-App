@@ -1866,14 +1866,17 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vcsm{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--bad);border-radius:1px}
 .vcsf{position:absolute;left:0;top:3px;bottom:3px;border-radius:3px;opacity:.9}
 .vcsp{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tile);border:3px solid}
-.vcticks{position:relative;height:30px}
-.vcticks span{position:absolute;transform:translateX(-50%);text-align:center;font-size:var(--fs-xs);color:var(--fg-2);line-height:1.2}
-.vcticks span.r{color:var(--bad)}
-.vcticks span.tl,.vcticks span.tr{display:flex;flex-direction:column;white-space:nowrap}
-.vcticks span.tl{transform:translateX(calc(-100% + 8px));align-items:flex-end}
-.vcticks span.tr{transform:translateX(-8px);align-items:flex-start}
+.vcticks{position:relative;height:36px}
+/* '>' and not ' ': a tick's own (i) is a span too and must stay in the line. */
+.vcticks>span{position:absolute;top:0;margin:0;white-space:nowrap;transform:translateX(-50%);text-align:center;font-size:var(--fs-xs);color:var(--fg-2);line-height:1.2}
+.vcticks>span.r{color:var(--bad)}
+.vcticks>span.tl,.vcticks>span.tr{display:flex;flex-direction:column;white-space:nowrap}
+.vcticks>span.tl{transform:translateX(calc(-100% - 2px));align-items:flex-end}
+.vcticks>span.tr{transform:translateX(2px);align-items:flex-start}
+.vcticks.two{height:72px}
+.vcticks>span.lo{top:36px}
 .vcticks b{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
-.vcticks span.r b{color:var(--bad)}
+.vcticks>span.r b{color:var(--bad)}
 .vcfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
 .vcfoot .vcadv{flex:1;margin:0}
 .bm.pick [data-g]{cursor:pointer}

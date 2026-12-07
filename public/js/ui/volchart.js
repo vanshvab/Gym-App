@@ -84,7 +84,9 @@ function vcDetail(k){
     (()=>{const g=v=>v/M*100,near=(a,b)=>g(b)-g(a)<20,
       a1=near(L.mev,L.mav),a2=near(L.mav,L.mrv),
       t=(v,lab,c)=>'<span style="left:'+P(v)+'"'+(c?' class="'+c+'"':'')+'><b class="num">'+v+'</b>'+abbr(lab)+'</span>';
-      return'<div class="vcticks">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',a2?'tl':(a1?'tr':''))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
+      /* All three close together: the middle one drops to a second line. */
+      const both=a1&&a2;
+      return'<div class="vcticks'+(both?' two':'')+'">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',both?'lo':(a2?'tl':(a1?'tr':'')))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
     '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n))+'</p>'+
       '<button class="iconbtn plain" aria-label="'+esc(tr('Змінити межі'))+'" onclick="vcLmSheet(\''+k+'\')">'+icon('sliders',18)+'</button></div>';
 }

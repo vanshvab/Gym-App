@@ -16,6 +16,7 @@
      title-gap   the screen title (uiTitle / uiScreen) is not one --sp-4
                  (16 px) above the first block (Progress had 0, Activities 32)
      title-raw   a screen title drawn by hand instead of uiTitle / uiScreen
+     info-over-text  an (i) glyph lying over the text it explains (or any other text near it)
      x-scroll    a box that scrolls sideways and is not one of the deliberate
                  strips (HSCROLL): its content is wider than it
      x-axis      a box that scrolls up and down and leaves its x axis open
@@ -184,6 +185,27 @@ function LINT(o){
   [...root.querySelectorAll('h2.ptitle')].filter(vis).forEach(h=>{if(!h.closest('.k-tgroup'))out.push({c:'title-raw',s:sel(h),d:'uiTitle()'})});
   /* The old blue "‹ Назад" text link: screens use the kit's back (uiBack). */
   [...root.querySelectorAll('.backlink')].filter(vis).forEach(e=>out.push({c:'old-back',s:sel(e),d:'uiBack()'}));
+  /* An (i) never lies over the words it explains. Ivan, 7 Dec: on the muscle
+     volume card the circles sat on the first letters of MEV, MAV and MRV - a
+     screen rule ('.vcticks span{position:absolute}') caught the glyph too.
+     Every visible glyph is held against the text of the block around it. */
+  [...root.querySelectorAll('.k-ig')].filter(vis).forEach(g=>{
+    const r=g.getBoundingClientRect(); if(r.width<2)return;
+    let host=g.parentElement; for(let i=0;i<3&&host&&host.parentElement&&host!==root;i++)host=host.parentElement;
+    const tw=document.createTreeWalker(host,NodeFilter.SHOW_TEXT); let n,hit='';
+    while(!hit&&(n=tw.nextNode())){
+      if(!n.nodeValue.trim()||g.contains(n))continue;
+      const pe=n.parentElement; if(!pe||!vis(pe)||getComputedStyle(pe).visibility==='hidden')continue;
+      const rg=document.createRange(); rg.selectNodeContents(n);
+      for(const q of rg.getClientRects()){
+        const w=Math.min(r.right,q.right)-Math.max(r.left,q.left), h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);
+        /* A line box is taller than its letters: a touch of 1-2 px between the
+           lines above and below is not an overlap. */
+        if(w>2&&h>3&&w*h>12){hit=n.nodeValue.trim().slice(0,16);break}
+      }
+    }
+    if(hit)out.push({c:'info-over-text',s:sel(g.parentElement),d:JSON.stringify(hit)});
+  });
   /* The end of the page must clear the tab bar. */
   const tb=document.getElementById('tabbar');
   if(!o.root&&tb&&vis(tb)){
