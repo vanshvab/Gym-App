@@ -38,7 +38,11 @@ async function net(url,init){
 const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_high:18,confidence:'medium',comparable:null,trend:null,notes:[]},o||{}));
 
 (async function(){
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',BODY_AI_DAY:'50'}});
+  /* Fifty calls from one account in a few seconds is what a script does; the
+     abuse guard (worker/ai-guard.js, test/ai-guard.test.js) would stop them
+     after ten. This stand tests the reader, not the guard, so the guard's
+     pace limits are set out of reach here, as BODY_AI_DAY is. */
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',BODY_AI_DAY:'50',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const ivan=W.user('ivan'), kid=W.user('kid'), one=W.user('one');
   const req=(o)=>Object.assign({consent:true,sex:'m',born:1995,height:181,pose:'front',now:JPG},o||{});
   const post=(b,who)=>W.call('POST','ai/bodyfat-photo',b,who||ivan);

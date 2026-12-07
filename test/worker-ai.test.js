@@ -69,10 +69,14 @@ const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),
   'let aiReady=false;',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),
   lift('aiRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiContent'),lift('aiCall'),lift('aiPlanReady'),lift('aiAsk'),lift('aiHash')].join('\n');
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder',
+/* worker/ai-guard.js is an ES module the lifted functions import; it is
+   loaded when the run starts (below) and reached through GUARD. */
+const GUARD={};
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
-  setTimeout, clearTimeout, AbortController, TextEncoder);
+  setTimeout, clearTimeout, AbortController, TextEncoder,
+  (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a));
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
@@ -88,6 +92,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
   if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
 (async()=>{
+  Object.assign(GUARD,await import(require('path').join(__dirname,'..','worker','ai-guard.js')));
 
 await t('with nothing configured the layer is simply absent',async()=>{
   const env=Object.assign(ENV(),{DB:makeDB(),AI_IMPORT_KEY:'',DEEPSEEK_API_KEY:''});

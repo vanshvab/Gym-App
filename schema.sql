@@ -31,6 +31,9 @@ CREATE INDEX IF NOT EXISTS idx_codes_token ON login_codes(token_hash);
 CREATE TABLE IF NOT EXISTS rate_hits (k TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(k, at);
 
+-- One row per letter sent to the owner (worker/ai-guard.js): key and UTC day, so each alert goes once a day.
+CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL);
+
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash  TEXT PRIMARY KEY,
   user_id     TEXT NOT NULL,

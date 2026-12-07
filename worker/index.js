@@ -13,6 +13,7 @@ import { secure } from './headers.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
+import { aiGuard, aiBudgetWatch } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
@@ -123,8 +124,12 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
      log nobody reads. */
   /* Never the code itself in a log: a log is read by more people than a mailbox. */
   if (!key) { console.log('RESEND_API_KEY missing; no sign-in letter sent'); return false; }
-  const res = await fetch('https://api.resend.com/emails', {
+  /* A deadline and a catch: unreachable or hanging, Resend ends here as "not
+     sent", and the caller shows its message instead of a 500 or a spinner. */
+  let res;
+  try { res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(10000),
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     /* One subject per letter. With the same subject every time, Gmail and
        Apple Mail stacked every code into one conversation, the newest buried
@@ -133,7 +138,7 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
        "do not thread this". */
     body: JSON.stringify({ from, to: [email], subject: t.subj(code), html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
-  });
+  }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
   if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
   return true;
 }
@@ -372,6 +377,7 @@ async function aiTables(env) {
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ai_calls_at ON ai_calls(created_at)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_cache (
       hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
   for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
@@ -407,7 +413,9 @@ async function aiReserve(env, me, kind, estUsd) {
   await env.DB.prepare(
     'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7)'
   ).bind(id, me.id, kind, now(), 'reserved', '', usd).run();
-  const no = await aiRoom(env, me, { usd });
+  /* The allowances first, then the abuse guard (worker/ai-guard.js), which
+     holds on every model whatever the allowances are. */
+  const no = await aiRoom(env, me, { usd }) || await aiGuard(env, me, { usd }, aiLimits(env).dayUsd);
   if (no) { await aiRelease(env, id); return { no }; }
   return { id };
 }
@@ -415,6 +423,8 @@ async function aiReserve(env, me, kind, estUsd) {
 async function aiSettle(env, id, r) {
   await env.DB.prepare('UPDATE ai_calls SET provider = ?2, model = ?3, tok_in = ?4, tok_out = ?5, usd = ?6 WHERE id = ?1')
     .bind(id, r.provider || '', r.model || '', r.tin | 0, r.tout | 0, r.usd || 0).run();
+  /* Tells Ivan when the day's spending crosses half, 80 % and all of its budget. */
+  await aiBudgetWatch(env, aiLimits(env).dayUsd).catch(() => {});
 }
 /* A call that never happened (every provider down) costs nothing and counts nothing. */
 async function aiRelease(env, id) {

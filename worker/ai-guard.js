@@ -1,0 +1,98 @@
+/* Abuse protection for the AI calls — the part that stays whatever the
+   per-person allowances are (those belong to the AI features and may be
+   lifted entirely on the cheap models). It answers one question for every
+   call, on every model, before any money is spent: is this a person using
+   the app, or a script?
+
+   - A session is required before anything here runs (the routes refuse
+     without one: 401), so a call always has an account behind it.
+   - Bursts: more than AI_BURST_MIN calls in a minute or AI_BURST_HOUR in an
+     hour from one account. A person reading explanations taps a few a
+     minute; the defaults (10 and 120) are far past that and far short of a
+     loop. A cached answer never reaches this check, so asking the same
+     thing again costs nothing and counts nothing.
+   - Share: one account may not spend more than AI_USER_SHARE of the day's
+     budget (default a quarter), so one runaway client cannot use up the
+     day for everyone. In money, not in calls, so it scales with the model.
+   - The day's budget itself (AI_DAY_USD) stays a hard stop, checked by
+     aiRoom(); this file tells Ivan when the day reaches half of it, 80 % and
+     all of it, and when an account hits its share — once each a day, by
+     letter to ALERT_EMAIL (default hello@overhuman.app, which forwards to
+     him). The letter carries numbers and an opaque account id, nothing a
+     person typed.
+
+   Everything is counted in ai_calls, the same ledger aiReserve() writes
+   first, so twenty calls sent at once are ordered by the database and no
+   more than the limit can pass. */
+
+const num = (v, d) => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; };
+
+export function guardLimits(env) {
+  return {
+    perMin: num(env.AI_BURST_MIN, 10),
+    perHour: num(env.AI_BURST_HOUR, 120),
+    share: num(env.AI_USER_SHARE, 0.25),
+  };
+}
+
+/* null to go ahead, or why not: 'burst' | 'share'. `own` is the reservation
+   already written for this call ({usd}); it is taken back out of the counts. */
+export async function aiGuard(env, me, own, dayUsd) {
+  const G = guardLimits(env), t = Date.now();
+  const r = await env.DB.prepare(
+    `SELECT SUM(created_at > ?2) AS m, SUM(created_at > ?3) AS h,
+            COALESCE(SUM(usd), 0) AS usd
+       FROM ai_calls WHERE user_id = ?1 AND created_at > ?4`
+  ).bind(me.id, t - 60e3, t - 3600e3, t - 86400e3).first();
+  const one = own ? 1 : 0, mine = own ? (own.usd || 0) : 0;
+  if ((r.m || 0) - one >= G.perMin || (r.h || 0) - one >= G.perHour) return 'burst';
+  if (dayUsd > 0 && (r.usd || 0) - mine >= dayUsd * G.share) {
+    await ownerAlert(env, 'share:' + me.id, `AI: one account reached its share of the day's budget`,
+      `Account ${me.id} has spent $${(r.usd || 0).toFixed(4)} on AI in the last 24 hours, ` +
+      `${Math.round(G.share * 100)} % of the day's budget ($${dayUsd.toFixed(2)}). Its further calls are refused until the 24 hours roll on.`);
+    return 'share';
+  }
+  return null;
+}
+
+/* After a call is settled: has the day's spending crossed a mark? */
+export const BUDGET_MARKS = [0.5, 0.8, 1];
+export async function aiBudgetWatch(env, dayUsd) {
+  if (!(dayUsd > 0)) return;
+  const s = await env.DB.prepare('SELECT COALESCE(SUM(usd), 0) AS usd, COUNT(*) AS n FROM ai_calls WHERE created_at > ?1')
+    .bind(Date.now() - 86400e3).first();
+  const spent = (s && s.usd) || 0;
+  for (const mark of BUDGET_MARKS) {
+    if (spent < dayUsd * mark) continue;
+    await ownerAlert(env, 'budget:' + mark, `AI: ${Math.round(mark * 100)} % of the day's budget spent`,
+      `$${spent.toFixed(4)} of $${dayUsd.toFixed(2)} in the last 24 hours, ${s.n} calls.` +
+      (mark >= 1 ? ' Further AI calls are refused (the app falls back to its rules) until spending rolls off.' : ''));
+  }
+}
+
+/* One letter per key per UTC day: the first INSERT wins, every later one
+   finds the row and sends nothing. Never throws — an alert that fails must
+   not fail the call it rode on. */
+async function ownerAlert(env, key, subject, text) {
+  try {
+    const k = key + ':' + new Date().toISOString().slice(0, 10);
+    const r = await env.DB.prepare('INSERT OR IGNORE INTO owner_alerts (k, at) VALUES (?1, ?2)').bind(k, Date.now()).run();
+    if (!r.meta || r.meta.changes !== 1) return false;
+    if (!env.RESEND_API_KEY) { console.log('owner alert (no RESEND_API_KEY):', subject); return false; }
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>',
+        to: [env.ALERT_EMAIL || 'hello@overhuman.app'],
+        subject: 'OVERHUMAN · ' + subject, text,
+      }),
+    });
+    if (!res.ok) console.log('owner alert not sent', res.status);
+    return res.ok;
+  } catch (e) {
+    console.log('owner alert failed', e && e.name);
+    return false;
+  }
+}

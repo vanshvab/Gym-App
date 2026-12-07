@@ -509,6 +509,27 @@ t('every answer carries the security headers, and the sign-in page loads nothing
   ok(!/https?:\/\/(?!overhuman\.app)/.test(html.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,'')),'the page names another host: '+(html.match(/https?:\/\/[^"' )]+/g)||[]).join(' '));
 });
 
+/* The sign-in letter is the one call to an outside service every new person
+   depends on. It went out with no timeout and no catch: Resend unreachable
+   made the request throw (a bare 500 instead of the app's "mail is not
+   answering" message), and Resend hanging held the request until the
+   platform cut it off, the person watching a spinner. */
+t('Resend unreachable: asking for a code is the 502 with its message, not a 500',async()=>{
+  const W=await boot({env:MAILENV,net:async()=>{throw new TypeError('fetch failed')}});
+  const r=await W.call('POST','auth/request',{email:'ivan@example.no'});
+  is(r.status,502); ok(/пошта/.test(JSON.stringify(r.data)),JSON.stringify(r.data));
+});
+t('the sign-in letter is sent with a deadline: a Resend that never answers is given up on',async()=>{
+  let sig=null;
+  const W=await boot({env:MAILENV,net:(url,init)=>new Promise((res,rej)=>{sig=init&&init.signal;
+    if(sig)sig.addEventListener('abort',()=>rej(Object.assign(new Error('aborted'),{name:'TimeoutError'})))})});
+  const p=W.call('POST','auth/request',{email:'ivan@example.no'});
+  await new Promise(r=>setTimeout(r,50));
+  ok(sig&&typeof sig.aborted==='boolean','the request carries no abort signal: it can hang for as long as Resend does');
+  /* Not the real 10 s: the deadline exists, so end it the way it ends. */
+  if(!sig.aborted)sig.dispatchEvent(new Event('abort'));
+  is((await p).status,502);
+});
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);
