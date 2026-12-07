@@ -52,6 +52,17 @@ const CONTROLS=[
    read:"({p:ST.settings.bpPose,m:ST.settings.bpMode,c:ST.settings.bpCut,g:ST.settings.bpGhost,t:ST.settings.bpTimer,f:ST.settings.bpFacing})",
    also:x=>{is(x.g,false,'the guide switched off must be stored as false');is(x.c,30,'the slider did not keep its place')}},
 
+  {name:'the AI import: consent, and a page of workouts being checked',
+   /* The consent sheet's own Yes, then a real workout from Ivan's Hevy export
+      (D1, 29 Mar 2026: bench 20×12 and 60×12 warm-ups, 80×6) read into the
+      check screen, and one workout ticked off the way its row does it. */
+   do:"piConsentYes();"+
+      "const c=checkWorkoutsStructure({kind:'workouts',items:[{date:'2026-03-29',title:'D1 / CUT MESO1 W1 / Upper Heavy / RIR 3',exercises:[{raw:'Bench Press (Barbell)',name:'Bench Press (Barbell)',sets:["+
+      "{w:20,unit:'kg',reps:12,type:'warmup'},{w:60,unit:'kg',reps:12,type:'warmup'},{w:80,unit:'kg',reps:6,type:'normal'}]}]}]});"+
+      "piGotWorkouts({value:c.value,flags:c.flags});piWkToggle(0)",
+   read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
+   also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},

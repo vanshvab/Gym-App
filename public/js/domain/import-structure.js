@@ -28,6 +28,10 @@
    CommonJS export at the end for the Worker's bundler.
 */
 
+/* The set reader: a global in the app, the module beside this one in the
+   Worker (which loads this file as a module, where globals are not shared). */
+const isSS=()=>typeof parseSetSpec==='function'?{parseSetSpec,checkSetSpec,setSpecDiffers}:require('./set-spec.js');
+
 const IS_LIMIT={days:14,items:40,workouts:60,exercises:40,sets:30,unknown:20,
   name:80,dayName:60,raw:200,note:300,title:80,text:200};
 const IS_SET_TYPES=['normal','warmup','drop','failure'];
@@ -36,8 +40,8 @@ const IS_CONF_LOW=0.6;
    written in; "Warm-up sets" on a lift is still a lift. */
 const IS_DUR_NAME=/^(?:warm[\s-]?up|розминка|cool[\s-]?down|заминка|cardio|кардіо|stretch(?:ing)?|розтяжка|mobility|мобільність|мобіліті)(?:\s*\(.*\))?$/i;
 const IS_DIST_NAME=/(?:^|[^a-zа-яіїєґ])(?:treadmill|бігова доріжка|exercise bike|stationary bike|bike|велотренажер|elliptical|орбітрек|еліпс|rowing machine|rower|гребний тренажер|stair ?master|stair climber)(?![a-zа-яіїєґ])/i;
-const IS_KM=/(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:km|км)\b/i;
-const IS_DUR_MIN=/(\d{1,3})\s*(?:min|mins|minutes|хв|хвилин\w*)\b/i;
+const IS_KM=/(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:km|км)(?![a-zа-яіїєґ])/i;
+const IS_DUR_MIN=/(\d{1,3})\s*(?:min|mins|minutes|хв|хвилин[а-яіїєґ]*)(?![a-zа-яіїєґ])/i;
 /* weekday in a day's name: Mon / Monday / Пн / Понеділок … → 0 = Monday */
 /* \b knows only Latin letters, so the edges of a word are spelled out:
    "Чт / Lower" has to find "Чт" */
@@ -111,23 +115,19 @@ function checkProgramStructure(input){
       const conf=isNum(it.conf);
       row.conf=conf>=0&&conf<=1?conf:null;
       if(row.conf!=null&&row.conf<IS_CONF_LOW)flag(p,'low-conf');
-      const timed=IS_DIST_NAME.test(name)?'dist':(IS_DUR_NAME.test(name)?'dur':null);
+      const timed=isTimed(name);
       if(timed){
         /* time, not sets */
-        const m=isNum(it.minutes);
-        const fromRaw=(raw.match(IS_DUR_MIN)||[])[1];
-        row.track=timed;
-        row.minutes=m>0&&m<=240?m:(fromRaw?+fromRaw:null);
-        if(timed==='dist'){const k=isNum(it.km), kr=(raw.match(IS_KM)||[])[1];row.km=k>0&&k<=100?k:(kr?+String(kr).replace(',','.'):null)}
+        Object.assign(row,isTime(it,raw,timed));
         row.sets=row.repLow=row.repHigh=row.rir=row.rpe=null;
       }else{
         if(row.repLow==null&&row.repHigh!=null)row.repLow=row.repHigh;
         if(row.repHigh==null&&row.repLow!=null)row.repHigh=row.repLow;
-        checkSetSpec(row).issues.forEach(x=>flag(p,x));
+        isSS().checkSetSpec(row).issues.forEach(x=>flag(p,x));
         if(row.sets==null)flag(p,'no-sets');
         /* the row's own words against its numbers */
-        const seen=raw?parseSetSpec(raw):null;
-        const diff=setSpecDiffers(row,seen);
+        const seen=raw?isSS().parseSetSpec(raw):null;
+        const diff=isSS().setSpecDiffers(row,seen);
         if(diff.length)flag(p,'raw-differs:'+diff.join(','));
       }
       day.items.push(row);
@@ -139,6 +139,17 @@ function checkProgramStructure(input){
   Object.keys(o).forEach(k=>{if(['kind','name','days','unknownText'].indexOf(k)<0)dropped.push(k)});
   if(!out.days.some(d=>d.items.length))return{ok:false,reason:'empty',dropped:dropped};
   return{ok:true,value:out,dropped:dropped,flags:flags};
+}
+
+/* A warm-up, cool-down or stretch is one block of time; a cardio machine is
+   time and distance. Read from the model's numbers, or else the row's own
+   words ("10 min", "2,5 km"); what is in neither stays null. */
+const isTimed=name=>IS_DIST_NAME.test(name)?'dist':(IS_DUR_NAME.test(name)?'dur':null);
+function isTime(it,raw,timed){
+  const m=isNum(it.minutes), mr=(raw.match(IS_DUR_MIN)||[])[1];
+  const o={track:timed,minutes:m>0&&m<=240?m:(mr?+mr:null)};
+  if(timed==='dist'){const k=isNum(it.km), kr=(raw.match(IS_KM)||[])[1];o.km=k>0&&k<=100?k:(kr?+String(kr).replace(',','.'):null)}
+  return o;
 }
 
 /* ---------- logged workouts ---------- */
@@ -163,7 +174,8 @@ function checkWorkoutsStructure(input){
       const name=isStr(e.name,IS_LIMIT.name);
       if(!name){dropped.push(pw+'.e'+ei+'.name');return}
       const pe=pw+'.e'+wo.exercises.length;
-      const ex={raw:isStr(e.raw,IS_LIMIT.raw),name:name,track:IS_DIST_NAME.test(name)?'dist':(IS_DUR_NAME.test(name)?'dur':null),sets:[]};
+      const raw=isStr(e.raw,IS_LIMIT.raw), timed=isTimed(name);
+      const ex=Object.assign({raw:raw,name:name,track:null,sets:[]},timed?isTime(e,raw,timed):null);
       (Array.isArray(e.sets)?e.sets:[]).slice(0,IS_LIMIT.sets).forEach((s,si)=>{
         if(!isObj(s)){dropped.push(pe+'.s'+si);return}
         const ps=pe+'.s'+ex.sets.length;
@@ -174,7 +186,7 @@ function checkWorkoutsStructure(input){
         if(s.type!=null&&IS_SET_TYPES.indexOf(s.type)<0)dropped.push(ps+'.type');
         ['w','reps','rir','rpe'].forEach(k=>isField(row,s,k,flag,why=>{dropped.push(ps+'.'+why);flag(ps,'not-a-number')}));
         if(row.w==null&&row.reps==null){dropped.push(ps);return}
-        const c=checkSetSpec({w:row.w,unit:row.unit,repLow:row.reps,repHigh:row.reps,rir:row.rir,rpe:row.rpe});
+        const c=isSS().checkSetSpec({w:row.w,unit:row.unit,repLow:row.reps,repHigh:row.reps,rir:row.rir,rpe:row.rpe});
         row.w=c.spec.w; row.unit=row.w==null?null:'kg'; if(c.spec.fromLb)row.fromLb=true;
         c.issues.forEach(x=>flag(ps,x));
         ex.sets.push(row);

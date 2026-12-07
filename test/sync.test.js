@@ -308,6 +308,31 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(B.ST.food.phase.preset,'slow','and with it the old rate');
   });
 
+  /* An import checked on one phone and finished on the other. Finishing it
+     used to write impDraft = null; null is an absence to the merge, so the
+     first phone's older draft won and the finished import came back to be
+     checked — and built — a second time. Finishing writes a stamped empty
+     draft (screen-progimport.js piKeep), which a newer decision always is. */
+  t('an import finished on one device is not handed back to be checked again',async()=>{
+    const kept=X=>X.ST.impDraft&&X.ST.impDraft.wdraft||null;
+    const draft={kind:'workouts',date:null,items:[{date:'2026-03-29',title:'D1',on:true,exercises:[]}]};
+    for(const finisher of ['first','second']){
+      const W=await world(), A=W.dev();
+      A.ST.impDraft={at:Date.now()-60000,draft:null,wdraft:draft}; A.save(); await A.syncNow(true);
+      const B=W.dev(); await B.syncNow(true);
+      ok(kept(B),'the draft did not reach the second device');
+      const [done,stale]=finisher==='first'?[A,B]:[B,A];
+      /* both change before either syncs again, and each sends its own (a save sends, syncSoon):
+         the second send is refused and the two states really meet in the merge */
+      done.ST.impDraft={at:Date.now(),draft:null,wdraft:null}; done.save();                       // finished here
+      stale.ST.settings.rest=120; stale.save(); await stale.syncNow(false);                          // the other got there first
+      await done.syncNow(false); await stale.syncNow(true); await done.syncNow(true);
+      is([kept(done),kept(stale)],[null,null],'finished on the '+finisher+' phone, and the draft came back: ');
+      const C=W.dev(); await C.syncNow(true);
+      is(kept(C),null,'and on a third');
+    }
+  });
+
   /* The same thing when the two really did diverge: a device that still
      holds the un-aimed phase changed something of its own while the rate
      was being chosen elsewhere. Its write is refused, the two states are

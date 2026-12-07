@@ -1,0 +1,121 @@
+/* OVERHUMAN — Worker: reading a program or logged workouts with a model
+   POST /api/import/structure
+     { kind: "program" | "workouts" | "auto",
+       text?:   up to IMP.text characters (a pasted program, a PDF's words),
+       images?: up to IMP.images pictures, data:image/jpeg|png|webp;base64 }
+   → { ok:true, value, flags, dropped, model, cached }  the checked shape
+   → { off:true, reason }                              nothing usable; the app
+                                                       says so and offers retry
+                                                       or building by hand
+
+   The model only READS: it copies what is on the page into a fixed JSON
+   shape. It does not choose catalogue exercises and does not count volume —
+   the app does both, by its own rules. Every reply is checked by the same
+   code the app uses (public/js/domain/import-structure.js): what does not fit
+   the shape is dropped, doubtful rows are flagged for the person.
+
+   Which model reads what is Ivan's decision, fixed here like the upstreams
+   themselves (nothing in a request chooses where it goes):
+     a picture   deepseek-flash   — DeepSeek's model that sees
+     text        deepseek-v4-pro
+     and when that one fails, times out or answers with something that does
+     not pass the check: claude-haiku-5-5.
+   A provider without its key is skipped; with none, the answer is
+   {off:true,reason:'unset'}.
+
+   The order of work is the Worker's: the body is checked before anything is
+   spent (400 on anything else), then the limits and the reservation (aiAsk),
+   then the call. The model is reached only through aiAsk(), which arrives as
+   a dependency so this file can be tested alone. */
+import IS from '../public/js/domain/import-structure.js';
+
+export const IMP = {
+  text: 20000,                 // characters of text
+  images: 4,                   // pictures per read (pages of one program)
+  imageBytes: 6 * 1024 * 1024, // all pictures together, as base64
+  maxTokens: 6000,             // a six-day program is ~4 000 tokens of JSON
+  timeout: 60000,              // a picture takes longer to read than a question
+};
+export const IMP_PLAN = {
+  image: [{ up: 'deepseek', model: 'deepseek-flash' }, { up: 'claude', model: 'claude-haiku-5-5' }],
+  text:  [{ up: 'deepseek', model: 'deepseek-v4-pro' }, { up: 'claude', model: 'claude-haiku-5-5' }],
+};
+const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+/* The request, cleaned — or null when it is not one. Refused, not trimmed:
+   a body that does not fit is a bad request, never half a read. */
+export function importBody(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
+  const kind = b.kind == null ? 'auto' : b.kind;
+  if (['program', 'workouts', 'auto'].indexOf(kind) < 0) return null;
+  const text = b.text == null ? '' : b.text;
+  if (typeof text !== 'string' || text.length > IMP.text) return null;
+  const imgs = b.images == null ? [] : b.images;
+  if (!Array.isArray(imgs) || imgs.length > IMP.images) return null;
+  let bytes = 0;
+  for (const i of imgs) { if (typeof i !== 'string' || !IMG_RE.test(i)) return null; bytes += i.length; }
+  if (bytes > IMP.imageBytes) return null;
+  if (!text.trim() && !imgs.length) return null;
+  return { kind, text: text.trim(), images: imgs };
+}
+
+/* The instruction. English, because both models follow it best that way;
+   the names on the page are copied in whatever language they are written. */
+export function importPrompt(d) {
+  const program =
+    '{"kind":"program","name":string,"days":[{"name":string,"order":int,"weekday":0-6|null,' +
+    '"items":[{"raw":string,"name":string,"sets":int|null,"repLow":int|null,"repHigh":int|null,' +
+    '"rir":number|null,"rpe":number|null,"rest":seconds|null,"superset":null|"A".."F","minutes":int|null,"km":number|null,' +
+    '"note":string,"conf":0..1}]}],"unknownText":[string]}';
+  const workouts =
+    '{"kind":"workouts","items":[{"date":"YYYY-MM-DD"|null,"title":string,"exercises":[{"raw":string,"name":string,"minutes":number|null,"km":number|null,' +
+    '"sets":[{"w":number|null,"unit":"kg"|"lb"|null,"reps":int|null,"rir":number|null,"rpe":number|null,' +
+    '"type":"normal"|"warmup"|"drop"|"failure"}]}]}]}';
+  const which = d.kind === 'program' ? 'a training PROGRAM (a plan of days and exercises)'
+    : d.kind === 'workouts' ? 'LOGGED WORKOUTS (sets that were actually done, with weights)'
+    : 'either a training PROGRAM or LOGGED WORKOUTS — decide which from what is there';
+  return [
+    'You transcribe fitness documents into JSON. The input is ' + which + '.',
+    'Rules:',
+    '- Copy, never invent. Anything not visible or not written is null. Never guess a number.',
+    '- "raw" is the row exactly as written on the page, so a person can compare.',
+    '- "name" is the exercise name as written (fix only obvious OCR-style typos; keep the language).',
+    '- Do not map exercises to any catalogue, do not add exercises, do not compute volume or totals.',
+    '- A rep range "8-12" is repLow 8, repHigh 12; a single "10" is repLow 10, repHigh 10.',
+    '- "A1/A2" or "superset" marks a superset group letter.',
+    '- A warm-up or cardio block is one row with "minutes" (and "km" for distance) and no sets.',
+    '- Keep the order of days and exercises exactly as on the page.',
+    '- "conf" is how sure you are you read that row correctly, 0 to 1.',
+    '- Text you could not place goes to "unknownText".',
+    'Answer with ONE JSON object and nothing else, in exactly one of these shapes:',
+    'PROGRAM: ' + program,
+    'WORKOUTS: ' + workouts,
+    d.text ? 'The document:\n"""\n' + d.text + '\n"""' : 'The document is in the picture(s).',
+  ].join('\n');
+}
+
+/* The reply, checked by the app's own code. */
+export function importCheck(text, kind) {
+  const o = IS.importJson(text);
+  if (!o) return { ok: false, reason: 'not-json' };
+  if (kind !== 'auto' && o.kind !== kind) return { ok: false, reason: 'kind' };
+  return o.kind === 'workouts' ? IS.checkWorkoutsStructure(o) : IS.checkProgramStructure(o);
+}
+
+export async function importStructureRoute(env, me, body, dep) {
+  const d = importBody(body);
+  if (!d) return dep.bad('Очікується текст або до ' + IMP.images + ' зображень');
+  const plan = IMP_PLAN[d.images.length ? 'image' : 'text'];
+  if (!dep.aiPlanReady(env, plan).length) return dep.json({ off: true, reason: 'unset' });
+  const r = await dep.aiAsk(env, me, 'import', importPrompt(d), {
+    plan, images: d.images, next: true, json: true,
+    maxTokens: IMP.maxTokens, inChars: IMP.text + 4000, timeout: IMP.timeout,
+    hash: await dep.aiHash('structure:v2:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
+    valid: txt => importCheck(txt, d.kind).ok,
+  });
+  if (r.off) return dep.json({ off: true, reason: r.reason, limit: r.limit || null });
+  const c = importCheck(r.text, d.kind);
+  if (!c.ok) return dep.json({ off: true, reason: 'shape' });
+  return dep.json({ ok: true, value: c.value, flags: c.flags, dropped: c.dropped,
+    model: r.model || null, cached: !!r.cached });
+}

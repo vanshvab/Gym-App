@@ -169,3 +169,7 @@ function setSpecDiffers(a,b){
   if(!a||!b)return[];
   return SS_COMPARE.filter(k=>a[k]!=null&&b[k]!=null&&Math.abs(+a[k]-+b[k])>(k==='w'?0.5:0));
 }
+
+/* The Worker imports this file through its bundler; the app loads it as a
+   plain script. */
+if(typeof module!=='undefined'&&module.exports)module.exports={parseSetSpec,checkSetSpec,setSpecDiffers,SS_LIMITS};

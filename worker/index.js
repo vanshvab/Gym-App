@@ -11,6 +11,7 @@ import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA
 import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { avatarRoute, avatarTables } from './avatar.js';
+import { importStructureRoute } from './import-ai.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -415,14 +416,30 @@ async function aiRelease(env, id) {
   await env.DB.prepare('DELETE FROM ai_calls WHERE id = ?1').bind(id).run();
 }
 
+/* The message content for one provider: plain text, or text with pictures
+   in the provider's own format (Anthropic: image blocks with base64;
+   DeepSeek, OpenAI-style: image_url parts with the data URL). */
+function aiContent(claude, prompt, images) {
+  if (!images || !images.length) return prompt;
+  const parts = images.map(u => {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/.exec(u) || [];
+    return claude ? { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }
+      : { type: 'image_url', image_url: { url: u } };
+  });
+  return claude ? parts.concat([{ type: 'text', text: prompt }]) : [{ type: 'text', text: prompt }].concat(parts);
+}
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
-   the next provider should be tried instead. */
-async function aiCall(env, name, prompt, maxTokens) {
-  const up = AI_UP[name], model = env[up.model];
+   the next provider should be tried instead. opt: {model} to ask a fixed
+   model instead of the provider's configured one, {images}, {json} to ask
+   for a JSON object where the provider supports it, {timeout}. */
+async function aiCall(env, name, prompt, maxTokens, opt) {
+  opt = opt || {};
+  const up = AI_UP[name], model = opt.model || env[up.model];
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT);
+  const timer = setTimeout(() => ctl.abort(), opt.timeout || AI_TIMEOUT);
   try {
     const claude = name === 'claude';
+    const content = aiContent(claude, prompt, opt.images);
     const res = await fetch(up.url, {
       method: 'POST',
       signal: ctl.signal,
@@ -430,8 +447,9 @@ async function aiCall(env, name, prompt, maxTokens) {
         ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
         : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
       body: JSON.stringify(claude
-        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }
-        : { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }),
+        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }
+        : Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
+            opt.json ? { response_format: { type: 'json_object' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way. */
@@ -457,11 +475,19 @@ async function aiCall(env, name, prompt, maxTokens) {
 /* The only way anything in this Worker asks a model a question.
    Returns {text,...} on success, or {off:true,reason} — never a key, never
    an upstream's own error text. */
+/* A fixed plan of {up, model}, kept to the steps whose provider has its key. */
+function aiPlanReady(env, plan) {
+  return (plan || []).filter(s => AI_UP[s.up] && env[AI_UP[s.up].key]);
+}
 async function aiAsk(env, me, kind, prompt, opt) {
   opt = opt || {};
   const L = aiLimits(env);
-  const order = aiProviders(env);
-  if (!order.length) return { off: true, reason: 'unset' };
+  /* opt.plan: a route that has its own fixed models (the import reader)
+     names them; everything else follows AI_PROVIDERS and each provider's
+     configured model. */
+  const steps = opt.plan ? aiPlanReady(env, opt.plan)
+    : aiProviders(env).map(up => ({ up, model: env[AI_UP[up].model] }));
+  if (!steps.length) return { off: true, reason: 'unset' };
   await aiTables(env);
 
   /* The same picture, asked twice, is one answer. Checked before the
@@ -474,18 +500,28 @@ async function aiAsk(env, me, kind, prompt, opt) {
     if (hit && hit.text) return { text: hit.text, cached: true };
   }
 
-  const body = String(prompt || '').slice(0, L.inChars);
+  const body = String(prompt || '').slice(0, opt.inChars || L.inChars);
   const maxOut = opt.maxTokens || L.maxTokens;
-  /* The most this call can cost on the first provider: ~4 characters a token. */
-  const est = aiCost(env[AI_UP[order[0]].model], Math.ceil(body.length / 4), maxOut);
+  /* The most this call can cost on the first provider: ~4 characters a token,
+     and a picture counted as ~1 500 tokens. */
+  const picTok = (opt.images || []).length * 1500;
+  const est = aiCost(steps[0].model, Math.ceil(body.length / 4) + picTok, maxOut);
   const seat = await aiReserve(env, me, kind, est);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no };
 
-  for (const name of order) {
+  /* What the earlier steps already cost: a reply that failed the caller's
+     check (opt.next) was still paid for. */
+  let spent = 0, tin = 0, tout = 0, reached = false;
+  for (const step of steps) {
     try {
-      const r = await aiCall(env, name, body, maxOut);
-      r.usd = aiCost(r.model, r.tin, r.tout);
-      await aiSettle(env, seat.id, r);
+      const r = await aiCall(env, step.up, body, maxOut,
+        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout });
+      spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
+      r.usd = spent;
+      await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
+      /* opt.next: a reply the caller's check refuses is a failed step — try
+         the next model, as for a timeout. */
+      if (opt.next && opt.valid && !opt.valid(r.text)) continue;
       /* opt.valid: the caller's own check of the reply. An answer it would
          refuse is not cached — or the cache would serve the refusal for a
          month, and the person would never get a real explanation. */
@@ -494,13 +530,19 @@ async function aiAsk(env, me, kind, prompt, opt) {
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
     } catch (e) {
-      /* A refused request still reached a provider, so it stays counted. */
-      if (e && e.retry === false) return { off: true, reason: 'refused' };
+      /* A refused request still reached a provider, so it stays counted.
+         With opt.next (a route whose fixed models differ in what they
+         accept — one sees pictures, one may not) the next model is tried. */
+      if (e && e.retry === false) { reached = true; if (!opt.next) return { off: true, reason: 'refused' }; }
       /* try the next provider */
     }
   }
-  await aiRelease(env, seat.id);
-  return { off: true, reason: 'down' };
+  /* Nothing reached a provider: the call never happened and counts nothing.
+     Reached and refused, or paid for and refused by the check: it stays
+     counted, and says so. */
+  if (!spent && !reached) { await aiRelease(env, seat.id); return { off: true, reason: 'down' }; }
+  if (!spent) return { off: true, reason: 'refused' };
+  return { off: true, reason: 'shape' };
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,
    plus 1, 2 and 3, which a short list and an ordinary sentence need. Kept
@@ -1196,19 +1238,12 @@ async function api(req, env, url, ctx) {
   if (p === 'push/sub' && method === 'DELETE') { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); }
 
   if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
+  /* A program or logged workouts, read by a model into the app's fixed shape
+     (worker/import-ai.js). Replaces import/vision: nothing basic reads a
+     picture any more, on the phone or here. */
+  if (p === 'import/structure' && method === 'POST')
+    return importStructureRoute(env, me, body, { bad, json, aiAsk, aiHash, aiPlanReady });
 
-  /* Second-chance reading of an imported picture. The phone asks for this
-     only when its own read came back thin, and the answer is parsed by the
-     same program reader as everything else — a model that invents an
-     exercise gets no more trust than a person who typed one.
-
-     This sat ABOVE the session gate while reading `me`, which does not exist
-     up there. Every call therefore threw a ReferenceError that the handler's
-     own catch turned into 500 "Внутрішня помилка" — on a route that spends
-     the account's own AI allowance and is metered per person, so a signed-out
-     caller was being told the server was broken rather than that they were
-     not signed in. It belongs below the gate, with the rest of what costs
-     money. */
   /* ---------- why the analysis says what it says ----------
      The rules have already decided. This route explains their decision in
      plain words, and it is given nothing except that decision: the verdict's
@@ -1266,43 +1301,6 @@ async function api(req, env, url, ctx) {
     const fault = aiExplainFault(r.text, given);
     if (fault) return json({ off: true, reason: fault });
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
-  }
-
-  if (p === 'import/vision' && method === 'POST') {
-    /* The picture is checked before anything is hashed, read from the
-       database or sent anywhere: a junk body is a bad request, not a
-       budget decision and not an empty answer. The same test the reader
-       applies, applied where it can still produce an honest status. */
-    const img = String(body.image || '');
-    if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
-      return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
-    if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
-
-    if (!env.AI) return json({ off: true, reason: 'unset' });
-    await aiTables(env);
-    /* The same picture, imported twice, is read once. Checked before the
-       ceilings: a cached answer spends nothing, so refusing it for being
-       over a budget it does not touch would be wrong. */
-    const hash = await aiHash('vision:' + img.slice(0, 200000));
-    const L = aiLimits(env);
-    const hit = await env.DB.prepare(
-      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
-    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
-    if (hit && hit.text) return json({ text: hit.text, cached: true });
-
-    const seat = await aiReserve(env, me, 'vision', 0);
-    if (seat.no) return json({ off: true, reason: 'limit', limit: seat.no });
-
-    const text = await aiReadProgramImage(env, img);
-    /* Workers AI is billed in neurons against the account's own allowance
-       rather than per token, so there is no dollar figure to add to the
-       day's total — but the call still counts against the per-user
-       ceilings, which is what stops a loop here. */
-    await aiSettle(env, seat.id, { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
-    if (text) await env.DB.prepare(
-      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
-    ).bind(hash, 'vision', text, now()).run();
-    return json({ text: text || '' });
   }
 
   /* A photo of a nutrition table that the phone's own reader could not make

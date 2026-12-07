@@ -68,7 +68,7 @@ const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
   'let aiReady=false;',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),
-  lift('aiRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiCall'),lift('aiAsk'),lift('aiHash')].join('\n');
+  lift('aiRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiContent'),lift('aiCall'),lift('aiPlanReady'),lift('aiAsk'),lift('aiHash')].join('\n');
 const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,

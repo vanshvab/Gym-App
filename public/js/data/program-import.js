@@ -3,16 +3,23 @@
    opens in the plan builder, where it becomes an ordinary mesocycle.
 
      Hevy account   official API with the person's key, every folder and routine
-     Hevy link      hevy.com/routine/… or /folder/…, read where Hevy allows it
-     Picture        a screenshot or "Save as image" — read on the phone (OCR)
-     PDF            the text inside it
-     Spreadsheet    .xlsx / .xls / .csv / .tsv
+     Hevy link      hevy.com/routine/… — the picture Hevy draws of it, read as a photo
+     Picture        a screenshot, a photo of a sheet, "Save as image"
+     PDF            its words
+     Spreadsheet    .xlsx / .xls / .csv / .tsv — read here, exactly, by columns
      Text           pasted, or a .txt / .md file
 
-   Everything heavy is loaded only when used and kept by the service worker
-   afterwards, the way the barcode reader is: pdf.js, SheetJS and Tesseract are
-   vendored under js/vendor (Apache 2.0 / MIT, LICENSES.md) and nothing is
-   fetched from a CDN. A picture is read on the device: it never leaves it.  */
+   Pictures, PDFs and text are read by a model on the server
+   (POST /api/import/structure, worker/import-ai.js): it copies what is on
+   the page into a fixed JSON shape and nothing else. The shape is checked
+   again here (domain/import-structure.js), every exercise is matched by the
+   app's own rules (data/ex-match.js), and the person checks the result. With
+   no model available — offline, over the day's limit — the read fails
+   honestly and the person can try again or build the plan by hand; nothing
+   weaker reads it behind their back. Spreadsheets and the Hevy API are
+   already structured and need no model.
+
+   pdf.js and SheetJS are vendored under js/vendor and loaded only when used. */
 
 /* ---------- loading what each reader needs, once ---------- */
 function loadScript(src,global){
@@ -71,98 +78,52 @@ async function readSheetRows(file){
   });
   return out;
 }
-/* How many columns the last picture turned out to have, so the sheet can
-   say what it did rather than silently re-ordering someone's page. */
-let PI_COLS=1;
-async function readImageText(file,onProgress,langs){
-  const T=await loadScript(PI_OCR,'Tesseract');
-  const base=new URL('js/vendor/tesseract/',location.href).href;
-  const w=await T.createWorker(langs||['eng'],1,{
-    workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
-    workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
+/* ---------- the model's reading ----------
+   A phone photo is 3–8 MB; the reader needs none of that. Each picture is
+   scaled to at most PI_IMG_EDGE on its long side and sent as JPEG, which
+   keeps four pages well inside the server's limit and the text sharp. */
+const PI_IMG_EDGE=1600, PI_IMG_Q=0.85;
+async function piImageData(file){
+  const url=URL.createObjectURL(file);
   try{
-    /* Word boxes, not just the string: Tesseract builds its string by
-       sweeping each band of the page left to right, which is the reading
-       order of a one-column screenshot and nobody's reading order on a
-       Hevy "save as image", where six days sit in three columns. The words
-       are put back into reading order in domain/ocr-columns.js. */
-    const r=await w.recognize(file,{},{text:true,blocks:true});
-    const words=[];
-    (r.data.blocks||[]).forEach(function(b){
-      (b.paragraphs||[]).forEach(function(p){
-        (p.lines||[]).forEach(function(l){
-          (l.words||[]).forEach(function(x){
-            const bb=x.bbox||{};
-            if(x.text&&bb.x1>bb.x0)words.push({text:x.text,x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,c:x.confidence});
-          });
-        });
-      });
-    });
-    /* No boxes — an older core, or a picture it could not lay out — leaves
-       the flat text, which is what this did before and is right for the
-       single-column case either way. */
-    if(words.length<2)return r.data.text||'';
-    PI_COLS=ocrColumnCount(words);
-    return ocrReadingOrder(words)||r.data.text||'';
-  }
-  finally{w.terminate()}
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,PI_IMG_EDGE/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.naturalWidth*k)); c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',PI_IMG_Q);
+  }finally{URL.revokeObjectURL(url)}
 }
-/* Whether a read is worth keeping. A picture that gave one exercise, or
-   none, is a picture that was not read — not a program with one exercise in
-   it. That is the only thing that decides whether the model is asked. */
-function piThin(prog){
-  if(!prog||!prog.days)return true;
-  let n=0, sure=0;
-  prog.days.forEach(function(d){(d.items||[]).forEach(function(i){n++;if(i.sets!=null)sure++})});
-  return n<3||sure<2;
+/* Why the last read failed, for the screen to say the true thing:
+   offline · limit · unset · shape · down. */
+let PI_WHY='';
+class PiReadError extends Error{constructor(why){super('read:'+why);this.why=why}}
+/* Text or pictures → the checked shape, or a PiReadError. */
+async function piStructure(kind,text,images){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)throw new PiReadError('offline');
+  let r=null;
+  try{r=await api('import/structure',{method:'POST',body:{kind:kind||'auto',text:text||'',images:images||[]}})}
+  catch(e){throw new PiReadError(e&&e.status===401?'signin':'down')}
+  if(!r||r.off||!r.ok)throw new PiReadError(r&&r.reason||'down');
+  /* checked again here: the client trusts no shape it did not check */
+  const c=r.value&&r.value.kind==='workouts'?checkWorkoutsStructure(r.value):checkProgramStructure(r.value);
+  if(!c.ok)throw new PiReadError('shape');
+  return{kind:c.value.kind,value:c.value,flags:c.flags,model:r.model||''};
 }
-/* The model gets the picture only after the phone has tried and come back
-   with little. It is a fallback, and it is allowed to lose: whatever it
-   returns goes through the same reader as a paste, and the better of the two
-   results is kept rather than the newer one. */
-/* How much of a read is usable: exercises that came with a set count. */
-function piScore(prog){let n=0;(prog&&prog.days||[]).forEach(function(d){(d.items||[]).forEach(function(i){if(i.sets!=null)n++})});return n}
-async function readImageSmart(file,onProgress){
-  /* English first. Reading with the Ukrainian model alongside turned
-     "3 sets" into "зеїв" and "2 sets" into "герб" on an English screenshot —
-     the digit read as a Cyrillic letter — and every such line stopped being
-     a set count. A picture that is in Ukrainian comes back thin from the
-     English pass, and only then is it read again with both. */
-  let ocrText=await readImageText(file,onProgress,['eng']);
-  let own=parseProgramText(ocrText);
-  if(piThin(own)){
-    try{
-      const t2=await readImageText(file,onProgress,['ukr','eng']), p2=parseProgramText(t2);
-      if(piScore(p2)>piScore(own)){ocrText=t2;own=p2}
-    }catch(e){}
-  }
-  if(!piThin(own))return own;
-  try{
-    const b64=await new Promise(function(res,rej){
-      const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(file);
-    });
-    const r=await api('import/vision',{method:'POST',body:{image:b64}});
-    if(r&&r.off&&r.reason==='limit'&&typeof toast==='function')
-      toast('Ліміт помічника на сьогодні вичерпано',
-        {kind:'info',sub:'Читаю на телефоні — трохи гірше, але працює'});
-    if(r&&r.text){
-      /* Not "the better of two" but one made of both: structure from the
-         model, words from the reader. An exercise the OCR never saw does
-         not enter the program — see domain/read-merge.js. */
-      const m=mergeReads(ocrText,own,parseProgramText(r.text));
-      if(m.dropped&&typeof toast==='function')
-        toast(tr('Пропущено назв, яких немає на картинці')+': '+m.dropped,
-          {kind:'info',sub:tr('Решту звірено з тим, що видно')});
-      return m.prog;
-    }
-  }catch(e){}
-  return own;
+/* The checked program → the program the draft is made from. Each row keeps
+   what the review screen shows beside it: the words as written, what is
+   doubtful, how sure the reader was. */
+function piFromStructure(v,flags){
+  return{name:v.name||'',days:v.days.map((d,di)=>({name:d.name||'',weekday:d.weekday,items:d.items.map((it,ii)=>({
+    name:it.name,raw:it.raw,sets:it.sets,repLow:it.repLow,repHigh:it.repHigh,rest:it.rest,rir:it.rir,rpe:it.rpe,
+    superset:it.superset,note:it.note,conf:it.conf,track:it.track,minutes:it.minutes,km:it.km,
+    flags:(flags||{})['d'+di+'.i'+ii]||[],bare:it.sets==null&&!it.track}))})),unknownText:v.unknownText||[]};
 }
-async function readProgramFile(file,onProgress){
-  const k=piKind(file);
-  if(k==='pdf')return parseProgramText(await readPdfText(file));
-  if(k==='image')return readImageSmart(file,onProgress);
-  if(k==='csv'){const t=parseTable(await file.text());return parseProgramTable([t.raw].concat(t.rows))}
+/* One file → {kind:'program', prog} or {kind:'workouts', value, flags}.
+   onStep(stage) says what is happening: 'prepare' · 'read'. */
+async function readProgramFile(file,onStep,kind){
+  const k=piKind(file); onStep=onStep||(()=>{});
+  if(k==='csv'){const t=parseTable(await file.text());return{kind:'program',prog:parseProgramTable([t.raw].concat(t.rows))}}
   if(k==='sheet'){
     const sheets=await readSheetRows(file), prog={name:(file.name||'').replace(/\.[^.]+$/,''),days:[]};
     sheets.forEach(sh=>{
@@ -171,9 +132,27 @@ async function readProgramFile(file,onProgress){
       if(p.days.length===1&&!p.days[0].name&&sheets.length>1)p.days[0].name=sh.name;
       prog.days=prog.days.concat(p.days);
     });
-    return prog;
+    return{kind:'program',prog};
   }
-  return parseProgramText(await file.text());
+  onStep('prepare');
+  const text=k==='pdf'?await readPdfText(file):(k==='image'?'':await file.text());
+  const images=k==='image'?[await piImageData(file)]:[];
+  onStep('read');
+  return piReadResult(await piStructure(kind,text,images));
+}
+/* Several pictures of one program (a day a screenshot) in one read: the
+   model sees the pages together, in the order they were picked. */
+async function readProgramImages(files,onStep,kind){
+  onStep=onStep||(()=>{});
+  onStep('prepare');
+  const images=[]; for(const f of files)images.push(await piImageData(f));
+  onStep('read');
+  return piReadResult(await piStructure(kind,'',images));
+}
+async function readProgramText(text,kind){return piReadResult(await piStructure(kind,text,[]))}
+function piReadResult(r){
+  return r.kind==='workouts'?{kind:'workouts',value:r.value,flags:r.flags,model:r.model}
+    :{kind:'program',prog:piFromStructure(r.value,r.flags),model:r.model};
 }
 
 /* ---------- Hevy ---------- */
@@ -195,28 +174,33 @@ async function readHevyLink(url,onProgress){
   /* The picture Hevy draws of the routine for link previews. Read with the
      same OCR as an imported screenshot, which is why this works at all: the
      page itself is a shell, but Hevy renders that preview on their server. */
+  /* The picture Hevy draws of the routine for link previews, read like a
+     screenshot: the page itself is a shell, but the preview is rendered on
+     Hevy's side and holds the exercises, sets and reps. */
   if(r.image){
     try{
       const blob=await (await fetch(r.image)).blob();
-      const prog=parseProgramText(await readImageText(new File([blob],'hevy.jpg',{type:'image/jpeg'}),onProgress));
-      if(prog&&prog.days&&prog.days.length&&prog.days.some(function(d){return(d.items||[]).length})){
+      onProgress&&onProgress('read');
+      const got=await readProgramImages([new File([blob],'hevy.jpg',{type:blob.type||'image/jpeg'})],null,'program');
+      const prog=got.prog;
+      if(prog&&prog.days&&prog.days.some(function(d){return(d.items||[]).length})){
         /* One routine, one day: the link's own title names it better than
            anything read off the picture. */
-        if(HEVY_META&&HEVY_META.title&&prog.days.length===1&&!prog.days[0].name)
-          prog.days[0].name=HEVY_META.title;
+        if(HEVY_META&&HEVY_META.title&&prog.days.length===1&&!prog.days[0].name)prog.days[0].name=HEVY_META.title;
         if(HEVY_META&&HEVY_META.title&&!prog.name)prog.name=HEVY_META.title;
         return[prog];
       }
-    }catch(e){}
+    }catch(e){if(e instanceof PiReadError)PI_WHY=e.why}
   }
   if(r.unreadable){HEVY_WHY=r.limited?'limit':(r.rendered?'parse':(r.browser?'parse':'none'));return null}
   /* The page opened in a real browser on the edge, but its data was not in a
      shape the reader could pick apart — so the server sent the words on the
      page instead. That is exactly what a person who selected all and copied
-     would have pasted, and the program reader already handles it. */
+     would have pasted, and it is read the same way. */
   if(r.text&&(!r.routines||!r.routines.length)){
-    const prog=parseProgramText(r.text);
-    return prog&&prog.days&&prog.days.length?[prog]:null;
+    try{const got=await readProgramText(r.text,'program');const prog=got.prog;
+      return prog&&prog.days&&prog.days.length?[prog]:null}
+    catch(e){if(e instanceof PiReadError)PI_WHY=e.why;return null}
   }
   return parseHevyRoutines(r.routines,r.folders);
 }
@@ -252,9 +236,13 @@ function programDraft(prog){
       prop=proposeNewExercise(it.name,it.aiNew||null); prop.ok=false;
       if(prop.twin){r={status:'similar',ex:null,cands:[prop.twin]};prop=null}
     }
+    /* a warm-up or a cardio machine is one block of time, not sets */
+    const timed=it.track==='dur'||it.track==='dist'?it.track:null;
     return{name:it.name,exId:r.status==='exact'?r.ex.id:null,how:r.status,cands:r.cands.map(e=>e.id),prop:prop,
-      on:!(it.bare&&r.status!=='exact'),
-      sets:it.sets||3,repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets,note:it.note||''};
+      on:!(it.bare&&r.status!=='exact'),track:timed,minutes:timed?(it.minutes||null):null,km:timed==='dist'?(it.km||null):null,
+      sets:timed?1:(it.sets||3),repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets||!!timed,
+      note:it.note||'',raw:it.raw||'',flags:(it.flags||[]).slice(),conf:it.conf==null?null:it.conf,
+      rir:it.rir==null?null:it.rir,superset:it.superset||null};
   })}))};
 }
 /* Rows that still wait for the person: a similar match nobody has settled. */
@@ -298,8 +286,16 @@ function piMakeMissing(dr){
 function draftToPlan(dr){
   return{name:dr.name||'',kind:'custom',src:'import',
     days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(it=>{
+      const ex=exById(it.exId), tk=ex?exTrack(ex):'wr';
+      /* a block of time keeps its minutes as written, or the kind's default */
+      if(tk==='dur'||tk==='dist'){
+        const ts=trackSlot(tk), s={exId:it.exId,sets:1,repLow:1,repHigh:1,sec:it.minutes>0?Math.round(it.minutes*60):ts.sec};
+        if(tk==='dist'&&it.km>0)s.km=it.km;
+        return s;
+      }
       const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
       if(it.rest)s.rest=it.rest;
+      if(it.note)s.note=String(it.note).slice(0,200);
       return s;
     })})).filter(d=>d.slots.length)};
 }

@@ -14,6 +14,9 @@ function viewProgImport(){
   return'<button class="backlink" onclick="back()">‹ Назад</button>'+
     '<h2 class="ptitle" style="margin-top:4px">Перенести програму</h2>'+
     '<p class="muted sm" style="margin:8px 0 0">З будь-якого застосунку, від тренера чи з інтернету. Спершу покажу прочитане — ти перевіриш.</p>'+
+    /* While reading, or after a read that failed, that state stands where
+       the card was — same place, nothing jumps. */
+    (PIMP&&PIMP.read?piReadHtml():
     /* One card, two ways in: a file, or whatever was copied. The fanned
        tiles say "anything goes" before a word is read. */
     '<div class="pihero">'+
@@ -27,7 +30,7 @@ function viewProgImport(){
         '<textarea id="pi_in" rows="1" placeholder="'+esc(tr('Посилання чи текст'))+'" oninput="piSense(this.value)"></textarea>'+
         '<button class="pipbtn" id="pi_go" onclick="piPasteOrRead()">'+esc(tr('Вставити'))+'</button></div>'+
       '<span id="pi_kind" class="pikind"></span>'+
-    '</div>'+
+    '</div>')+
     '<input type="file" id="pi_file" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" '+
       'multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="piFile(this)">'+
     '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>'+
@@ -75,62 +78,85 @@ function piPaste(){
   if(!k){toast('Додай посилання чи текст');return}
   if(k==='link')return piLink(piUrlIn(v)||v);
   if(k==='key')return piHevy(v);
-  piGot([parseProgramText(v)]);
+  piRun(()=>readProgramText(v,'auto'));
 }
 function piPickFile(){const i=$('#pi_file');if(!i)return;i.value='';i.click()}
-/* The wait while a program is read: the kit's progress (the bar moves with
-   uiProgressSet('pi_prog',f), or breathes while the length is unknown). */
-function piBusy(msg,f){sheet(uiProgress(f==null?null:f,msg,'pi_prog')+'<p class="tiny muted" style="margin-top:10px">'+
-  esc(tr('Усе читається на телефоні.'))+'</p>')}
-/* One file per day is how a phone actually holds a program: Hevy shows one
-   routine per screen, so six days are six screenshots. Reading one at a time
-   and dropping it on day 1 meant five days typed in by hand. They are read in
-   the order they were picked and their days are laid end to end, which is the
-   order the person saw them in. */
+/* ---------- reading ----------
+   One place on the import screen holds the reading: "reading…", then the
+   result, or an honest "couldn't read it right now" with the reason and the
+   two ways on — try again, or build the plan by hand. It occupies the same
+   place in every state, so nothing jumps. */
+function piState(st){PIMP=Object.assign(PIMP||{progs:[]},{read:st});render()}
+function piReadHtml(){
+  const r=PIMP&&PIMP.read; if(!r)return'';
+  /* the kit's wait (spinner + words, a live status, still under reduce-motion) */
+  if(r.state==='busy')return'<div class="pistate">'+
+    uiWait(r.n?t('imp.readingN',{n:r.n,of:r.of}):t(r.step==='prepare'?'imp.prepare':'imp.reading'))+
+    '<p>'+esc(t('imp.readingSub'))+'</p></div>';
+  return'<div class="pistate bad" role="alert">'+icon('warn',22,0,true)+
+    '<b>'+esc(t('imp.failTitle'))+'</b><p>'+esc((PI_WHY_TXT[r.why]||PI_WHY_TXT.down)())+'</p>'+
+    uiStack(r.why!=='empty'&&r.why!=='unset'?uiBtn(t('imp.retry'),'piRetry()','primary'):'',uiBtn(t('imp.byHand'),'piByHand()',''))+'</div>';
+}
+let PI_LAST=null;   // the last read, to try again
+/* Why a read failed and what a flagged row is about, in words. Spelled out
+   key by key so test/strings.test.js can see every key in use. */
+const PI_WHY_TXT={offline:()=>t('imp.why_offline'),limit:()=>t('imp.why_limit'),unset:()=>t('imp.why_unset'),
+  shape:()=>t('imp.why_shape'),down:()=>t('imp.why_down'),signin:()=>t('imp.why_signin'),empty:()=>t('imp.why_empty')};
+const PI_FLAG_TXT={sets:()=>t('imp.f_sets'),reps:()=>t('imp.f_reps'),'reps-order':()=>t('imp.f_reps-order'),
+  rir:()=>t('imp.f_rir'),rpe:()=>t('imp.f_rpe'),rest:()=>t('imp.f_rest'),'low-conf':()=>t('imp.f_low-conf'),
+  'no-sets':()=>t('imp.f_no-sets'),'not-a-number':()=>t('imp.f_not-a-number'),'raw-differs':()=>t('imp.f_raw-differs'),
+  'rir-rpe':()=>t('imp.f_rir-rpe'),weight:()=>t('imp.f_weight'),lb:()=>t('imp.f_lb'),'no-date':()=>t('imp.f_no-date')};
+function piRetry(){if(PI_LAST)piRun(PI_LAST)}
+function piByHand(){PIMP=null;NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');openBuilder({name:'',kind:'custom',src:'hand',days:[]})}
+/* Sending a picture or text to the reader is the person's choice, asked
+   once and kept (settings.aiImport). */
+function piConsent(then){
+  if(ST.settings.aiImport===true)return then();
+  window.__piThen=then;
+  sheet('<h3>'+esc(t('imp.consentTitle'))+'</h3><p class="muted sm">'+esc(t('imp.consentBody'))+'</p>'+
+    uiStack(uiBtn(t('imp.consentYes'),'piConsentYes()','primary'),uiBtn(t('imp.consentNo'),'closeSheet()','ghost')));
+}
+function piConsentYes(){ST.settings.aiImport=true;save();closeSheet();const f=window.__piThen;window.__piThen=null;if(f)f()}
+/* job(onStep) → {kind:'program',prog} | {kind:'workouts',…}. */
+function piRun(job){
+  PI_LAST=job;
+  piConsent(async function(){
+    if(!NAV.length||NAV[NAV.length-1].screen!=='progImport')go('progImport');
+    piState({state:'busy',step:'prepare'});
+    try{
+      const r=await job(function(step,n,of){piState({state:'busy',step:step,n:n,of:of})});
+      if(r.kind==='workouts'){piState(null);return piGotWorkouts(r)}
+      piState(null); piGot([r.prog]);
+    }catch(e){
+      piState({state:'error',why:e&&e.why||'down'});
+    }
+  });
+}
+/* Several pictures are one program: a day a screenshot is how a phone holds
+   it. They are read together, in the order they were picked. Spreadsheets
+   and documents are read one by one and their days laid end to end. */
 async function piFile(inp){
   const files=[].slice.call((inp&&inp.files)||[]); if(!files.length)return;
-  const bar=function(v,i){
-    uiProgressSet('pi_prog',(i+(v||0))/files.length);
+  const imgs=files.filter(f=>piKind(f)==='image'), rest=files.filter(f=>piKind(f)!=='image');
+  const needsAi=imgs.length||rest.some(f=>piKind(f)==='pdf'||piKind(f)==='text');
+  const job=async function(step){
+    const progs=[]; let wk=null;
+    for(let i=0;i<imgs.length;i+=4){
+      const r=await readProgramImages(imgs.slice(i,i+4),(st)=>step(st,imgs.length>4?Math.floor(i/4)+1:0,Math.ceil(imgs.length/4)),'auto');
+      if(r.kind==='workouts')wk=r; else progs.push(r.prog);
+    }
+    for(let i=0;i<rest.length;i++){
+      const f=rest[i], r=await readProgramFile(f,(st)=>step(st,rest.length>1?i+1:0,rest.length),'auto');
+      if(r.kind==='workouts')wk=r; else{if(r.prog.days.length===1&&!r.prog.days[0].name)r.prog.days[0].name=piDayName(f.name);progs.push(r.prog)}
+    }
+    if(wk&&!progs.length)return wk;
+    const days=[]; progs.forEach(p=>p.days.forEach(d=>days.push(d)));
+    if(!days.some(d=>d.items.length)){const e=new Error('empty');e.why='empty';throw e}
+    return{kind:'program',prog:{name:progs.length===1?progs[0].name:'',days:days,unknownText:[].concat.apply([],progs.map(p=>p.unknownText||[])),_file:files[0].name}};
   };
-  const out=[], failed=[];
-  for(let i=0;i<files.length;i++){
-    const f=files[i], k=piKind(f);
-    piBusy(files.length>1
-      ? tr('Читаю')+' '+(i+1)+' '+tr('з')+' '+files.length+'…'
-      : (k==='image'?'Читаю зображення…':k==='pdf'?'Читаю PDF…':'Читаю файл…'),i/files.length);
-    try{
-      const p=await readProgramFile(f,function(v){bar(v,i)});
-      /* A screenshot often catches the end of the routine above it: a lone
-         exercise before the first real heading is not part of this program. */
-      if(k==='image'&&p.days.length>1&&!p.days[0].name&&p.days[0].items.length<2)p.days.shift();
-      p._file=f.name;
-      if(p.days&&p.days.some(function(d){return(d.items||[]).length}))out.push(p);
-      else failed.push(f.name);
-    }catch(e){failed.push(f.name)}
-    bar(1,i);
-  }
-  if(!out.length){
-    closeSheet();
-    toast('Не вдалось прочитати файл',{sub:piKind(files[0])==='image'?'Спробуй чіткіший скриншот':'Перевір формат файлу'});
-    return;
-  }
-  /* Several files are one program, not several: each is a day of it. A file
-     that produced exactly one unnamed day is named after the file, because
-     that is usually "Day 1.png" or "Upper A.jpg" and the person chose it. */
-  if(out.length>1){
-    const days=[];
-    out.forEach(function(p){
-      if(p.days.length===1&&!p.days[0].name)p.days[0].name=piDayName(p._file);
-      p.days.forEach(function(d){days.push(d)});
-    });
-    out.length=1;
-    out[0]={name:'',days:days,_file:files.length+' '+tr('файлів')};
-  }
-  /* Said plainly rather than silently: a file that gave nothing is a file the
-     person will otherwise believe was imported. */
-  if(failed.length)toast(tr('Не прочитано')+': '+failed.join(', '),
-    {kind:'warn',sub:tr('Решту імпортовано')});
-  piGot(out);
+  if(needsAi)return piRun(job);
+  /* tables only: read here, no model, no consent needed */
+  try{const r=await job(()=>{});piGot([r.prog])}catch(e){piState({state:'error',why:e.why||'empty'})}
 }
 /* "D3 Upper Light.png" -> "D3 Upper Light". A name made of nothing but
    digits or a camera's own filename says nothing, so it is left off. */
@@ -140,31 +166,28 @@ function piDayName(file){
   return n.slice(0,60);
 }
 async function piHevy(k){
-  piBusy('Читаю програми з Hevy…');
-  try{piGot(await readHevyAccount(k))}
-  catch(e){closeSheet();toast(e.status===401?'Ключ недійсний':'Немає звʼязку з Hevy',{sub:e.status===401?'Перевір ключ у налаштуваннях Hevy':'Спробуй пізніше'})}
+  piState({state:'busy',step:'read'});
+  try{const r=await readHevyAccount(k);piState(null);piGot(r)}
+  catch(e){piState(null);toast(e.status===401?'Ключ недійсний':'Немає звʼязку з Hevy',{sub:e.status===401?'Перевір ключ у налаштуваннях Hevy':'Спробуй пізніше'})}
 }
 async function piLink(u){
   if(!/hevy\.com\//i.test(u)){toast('Це посилання не відкривається',{kind:'warn',sub:'Збережи програму як файл чи скриншот'});return}
-  piBusy('Відкриваю посилання…');   // length unknown until the picture arrives
-  let p=null;
-  /* Reading the preview picture is OCR on the phone and takes a few seconds,
-     so the wait says what it is doing rather than sitting on one line. */
-  let reading=false;
-  try{p=await readHevyLink(u,function(f){
-    if(!reading){reading=true;piBusy('Читаю програму з посилання…',f)}else uiProgressSet('pi_prog',f);
-  })}catch(e){}
-  if(p&&p.length)return piGot(p);
-  piLinkHelp(u);
+  piConsent(async function(){
+    piState({state:'busy',step:'prepare'});
+    let p=null;
+    try{p=await readHevyLink(u,function(st){piState({state:'busy',step:st})})}catch(e){}
+    piState(null);
+    if(p&&p.length)return piGot(p);
+    piLinkHelp(u);
+  });
 }
 /* What is left when the link cannot be read. The order is how likely each
    one is to work RIGHT NOW, which is not the order they were in: copying a
    page's text is five steps on a phone and was first, while a screenshot is
    two taps and reads in about a second, and it was last.
 
-   The screenshot path needs nothing configured, nothing installed and no
-   Hevy Pro — the reader runs on the phone. So it leads, with the button that
-   opens the picker right in the row. */
+   The screenshot path needs nothing installed and no Hevy Pro. So it leads,
+   with the button that opens the picker right in the row. */
 function piLinkHelp(u){
   sheet('<h3>'+esc(tr('Посилання напряму не читається'))+'</h3>'+
     '<p class="muted sm" style="margin:-10px 0 16px">'+esc(tr(
@@ -182,7 +205,7 @@ function piLinkHelp(u){
         (HEVY_META.count?'<div class="tiny dim" style="margin-top:3px">'+HEVY_META.count+' '+esc(tr('вправ у програмі'))+'</div>':'')+
         '</div>':'')+
     '<div class="pihelp"><b>1</b><div><strong>'+esc(tr('Скриншот — два дотики'))+'</strong>'+
-      '<span>'+esc(tr('Зроби скриншот програми в Hevy (або Share → Save as Image) і дай його сюди. Читається на телефоні за секунду, нічого налаштовувати не треба.'))+'</span>'+
+      '<span>'+esc(t('imp.shotHow'))+'</span>'+
       '<button class="btn sm primary" onclick="closeSheet();piPickFile()">'+esc(tr('Обрати файл'))+'</button></div></div>'+
     '<div class="pihelp"><b>2</b><div><strong>'+esc(tr('Скопіюй текст сторінки'))+'</strong>'+
       '<span>'+esc(tr('Відкрий посилання, дочекайся вправ, виділи все й скопіюй. Потім натисни «Вставити» тут.'))+'</span>'+
@@ -230,96 +253,188 @@ function piGot(progs){
 }
 function piOpen(i){
   PIMP.draft=programDraft(PIMP.progs[i]);
+  PIMP.draft.unknownText=PIMP.progs[i].unknownText||[];
+  piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
 }
 
-/* ---------- the check ---------- */
-function viewProgReview(){
-  const dr=PIMP&&PIMP.draft;
-  if(!dr)return'<button class="backlink" onclick="back()">‹ Назад</button><div class="empty"><b>Нічого не прочитано</b></div>';
-  const all=[].concat.apply([],dr.days.map(d=>d.items));
-  const need=draftUnsettled(dr).length;
-  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<h2 class="ptitle" style="margin-top:4px">Перевір програму</h2>'+
-    '<label class="field" style="margin-top:14px"><span>Назва</span><input type="text" value="'+esc(dr.name)+'" oninput="PIMP.draft.name=this.value"></label>'+
-    (need?'<div class="pinote">'+icon('warn',18,0,true)+'<span>'+need+' '+plural3(need,'вправу','вправи','вправ')+
-      ' знайдено не напевно. Натисни, щоб підтвердити або обрати іншу.</span></div>':'');
-  /* One line per exercise, like a routine in Hevy: the name, what was read
-     under it when it is not certain, and the prescription on the right. A tap
-     opens everything that can be changed about it. */
-  dr.days.forEach((d,di)=>{
-    /* A one-day program named after its day needs no second heading. */
-    if(!(dr.days.length===1&&d.name===dr.name))h+='<div class="pidayh"><b>'+esc(d.name)+'</b><span>'+d.items.filter(x=>x.on).length+'</span></div>';
-    else h+='<div style="height:18px"></div>';
-    h+='<div class="menu">';
-    d.items.forEach((it,ii)=>{
-      const ex=it.exId?exById(it.exId):null;
-      const sugg=!ex&&it.how==='similar'&&it.cands&&it.cands[0]?exById(it.cands[0]):null;
-      const st=!it.on?'off':(it.how==='similar'?'guess':it.how);
-      const pv=it.prop&&it.prop.value, mus=pv&&pv.pri.length?pv.pri.map(mn).join(', '):tr('мʼяз не визначено');
-      const sub=!it.on?tr('не переноситься'):it.how==='exact'?'':sugg?tr('Перевір')+' · '+tr('схоже на')+' '+exTitle(sugg):
-        (it.prop&&it.prop.ok?tr('Нова вправа — додам як твою'):tr('Нова вправа?'))+' · '+mus;
-      h+='<button class="pirow '+st+'" onclick="piEdit('+di+','+ii+')">'+
-        '<span class="grow"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+
-        '<span class="pirx num">'+it.sets+' × '+it.repLow+(it.repHigh>it.repLow?'–'+it.repHigh:'')+'</span><i>›</i></button>';
-    });
-    h+='</div>';
-  });
-  const ready=all.filter(it=>it.on).length, missing=all.filter(it=>it.on&&!it.exId&&it.how==='none'&&it.prop&&it.prop.ok).length;
-  h+='<button class="btn block primary" style="margin-top:22px" '+(ready&&!need?'':'disabled')+' onclick="piBuild()">Відкрити в конструкторі</button>'+
-    (missing?'<p class="tiny muted center" style="margin-top:8px">'+missing+' '+plural3(missing,'вправу','вправи','вправ')+' немає в каталозі — додам як твої власні</p>':'');
-  return h;
+/* ---------- the check ----------
+   Every row shows what was read beside what it became: the exercise it
+   matched (or the question, when it is not certain), the prescription, and
+   the words as they were written whenever they differ or something about
+   them is doubtful. A counter at the top says how many rows wait; the plan
+   cannot be opened until none does. The draft is kept in the store as it is
+   edited (ST.impDraft), so leaving and coming back loses nothing. */
+/* Cleared as a stamped value, never null: null loses the merge to another
+   device's older draft (data/sync.js), and the finished import would come
+   back to be checked again. */
+function piKeep(){
+  ST.impDraft={at:Date.now(),draft:PIMP&&PIMP.draft||null,wdraft:PIMP&&!PIMP.draft&&PIMP.wdraft||null};
+  save();
 }
+function piDraftNow(){
+  if(PIMP&&PIMP.draft)return PIMP.draft;
+  const k=ST.impDraft; return k&&k.draft?k.draft:null;   // a read: nothing is written here
+}
+function piRowSub(it,ex){
+  if(!it.on)return t('imp.off');
+  const bits=[];
+  const sugg=!ex&&it.how==='similar'&&it.cands&&it.cands[0]?exById(it.cands[0]):null;
+  if(sugg)bits.push(t('imp.looksLike',{name:exTitle(sugg)}));
+  else if(!ex&&it.prop){
+    const pv=it.prop.value, mus=pv.pri.length?pv.pri.map(mn).join(', '):t('imp.noMuscle');
+    bits.push(t(it.prop.ok?'imp.newExOk':'imp.newEx',{mus:mus}));
+  }
+  (it.flags||[]).forEach(f=>{const k=PI_FLAG_TXT[String(f).split(':')[0]];if(k)bits.push(k())});
+  if(it.raw&&(ex&&exTitle(ex)!==it.raw||(it.flags||[]).length))bits.push(t('imp.readAs',{raw:it.raw}));
+  return bits.join(' · ');
+}
+function piRowValue(it){
+  if(it.track)return it.minutes?t('imp.rowMin',{n:it.minutes}):t('imp.rowBlock');
+  return t('imp.rowSets',{sets:it.sets,reps:it.repLow+(it.repHigh>it.repLow?'–'+it.repHigh:'')});
+}
+function piRowState(it,ex){
+  if(!it.on)return'off';
+  if(it.how==='similar'&&!ex||it.how==='none'&&!(it.prop&&it.prop.ok))return'warn';
+  return(it.flags||[]).length?'warn':'ok';
+}
+function viewProgReview(){
+  const kept=ST.impDraft&&ST.impDraft.wdraft;
+  if(PIMP&&PIMP.wdraft||!PIMP&&kept)return viewWorkoutReview();
+  const dr=piDraftNow();
+  if(!dr)return uiScreen({title:t('imp.reviewTitle'),body:'<p class="muted">'+esc(t('imp.why_empty'))+'</p>'});
+  if(!PIMP||!PIMP.draft)PIMP={progs:[],draft:dr};
+  const need=draftUnsettled(dr).length, flagged=[].concat.apply([],dr.days.map(d=>d.items)).filter(it=>it.on&&(it.flags||[]).length).length;
+  const rows=n=>n?t('imp.toCheck',{n:n}):t('imp.allClear');
+  const parts=[
+    uiField({id:'pi_name',label:t('imp.name'),value:dr.name,oninput:'PIMP.draft.name=this.value;piKeepSoon()'}),
+    '<div class="pisum '+(need+flagged?'warn':'ok')+'" role="status">'+icon(need+flagged?'warn':'check',18,0,true)+'<span>'+esc(rows(need+flagged))+'</span></div>'
+  ];
+  dr.days.forEach((d,di)=>{
+    parts.push(uiList(d.items.map((it,ii)=>{
+      const ex=it.exId?exById(it.exId):null;
+      return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex),onclick:'piEdit('+di+','+ii+')',
+        label:esc(ex?exTitle(ex):it.name),sub:esc(piRowSub(it,ex)),value:piRowValue(it),chev:true});
+    }),(d.name||'')+(d.weekday!=null?'':'')));
+  });
+  if((dr.unknownText||[]).length)parts.push(uiList(dr.unknownText.map(x=>uiRow({raw:true,label:esc(x)})),t('imp.notPlaced')));
+  const bar=uiBtn(need?t('imp.createN',{n:need}):t('imp.create'),'piBuild()','primary',need?' disabled':'');
+  return uiScreen({title:t('imp.reviewTitle'),body:uiStack.apply(null,parts),bar:bar});
+}
+let PI_KEEPT=null;
+function piKeepSoon(){clearTimeout(PI_KEEPT);PI_KEEPT=setTimeout(piKeep,400)}
 function piItem(di,ii){return PIMP.draft.days[di].items[ii]}
-/* Edit one exercise. Laid out like an iOS settings sheet: what it is at the
-   top, the swap as a row, each number with its value and a native-style
-   − | + stepper on the right, and one clear way out. "Готово" also confirms
-   a guessed match — leaving the sheet as it is means "yes, this one". */
+/* One row. A sheet with no typing: the candidates, the swap (a full-screen
+   search), the numbers on steppers, and the switch to leave it out. */
 function piEdit(di,ii){
   const it=piItem(di,ii), ex=it.exId?exById(it.exId):null;
   const cands=!ex&&it.how==='similar'?(it.cands||[]).map(id=>exById(id)).filter(Boolean):[];
-  const step=(k,label)=>'<div class="pisrow"><span>'+label+'</span><b class="num" id="pis_'+k+'">'+it[k]+'</b>'+
+  const step=(k,label)=>'<div class="pisrow"><span>'+esc(label)+'</span><b class="num" id="pis_'+k+'">'+(it[k]==null?'—':it[k])+'</b>'+
     '<span class="istep"><button aria-label="−" onclick="piStep('+di+','+ii+',\''+k+'\',-1)">'+icon('minus',18)+'</button><i></i>'+
     '<button aria-label="+" onclick="piStep('+di+','+ii+',\''+k+'\',1)">'+icon('plus',18)+'</button></span></div>';
-  sheet('<div class="pihead"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+
-      (it.how!=='exact'||!ex?'<span>'+esc(tr('прочитано:'))+' «'+esc(it.name)+'»</span>':'')+'</div>'+
-    '<div class="menu">'+cands.map(c=>'<button onclick="piSettle('+di+','+ii+',\''+c.id+'\')"><span>'+esc(tr('схоже на'))+' '+esc(exTitle(c))+'</span><i>›</i></button>').join('')+(ex?'<button onclick="openEx(\''+ex.id+'\')"><span>'+esc(tr('Картка вправи'))+'</span><i>›</i></button>':'')+
-      '<button onclick="closeSheet();piChoose('+di+','+ii+')"><span>'+esc(ex?tr('Замінити вправу'):tr('Обрати вправу'))+'</span><i>›</i></button></div>'+
-    '<div class="menu" style="margin-top:12px">'+step('sets','Сети')+step('repLow','Повтори від')+step('repHigh','Повтори до')+'</div>'+
-    (ex?'<button class="btn block primary" style="margin-top:20px" onclick="piDone('+di+','+ii+')">Готово</button>':'')+
-    (!ex&&it.prop?'<div class="pinote">'+esc(piPropLine(it.prop))+'</div>'+
-      '<button class="btn block primary" style="margin-top:12px" onclick="piNew('+di+','+ii+')">'+esc(tr('Додати як мою вправу'))+'</button>':'')+
-    '<button class="pioff" onclick="piToggle('+di+','+ii+');closeSheet()">'+(it.on?'Не переносити цю вправу':'Переносити цю вправу')+'</button>');
+  const head='<div class="pihead"><b>'+esc(ex?exTitle(ex):it.name)+'</b>'+(it.raw?'<span>'+esc(t('imp.readAs',{raw:it.raw}))+'</span>':'')+'</div>';
+  const pick=uiList(cands.map(c=>uiRow({raw:true,label:esc(t('imp.looksLike',{name:exTitle(c)}).replace(/ — .*$/,'')),onclick:'piSettle('+di+','+ii+',\''+c.id+'\')',chev:true}))
+    .concat(ex?[uiRow({raw:true,label:esc(t('imp.card')),onclick:'openEx(\''+ex.id+'\')',chev:true})]:[])
+    .concat([uiRow({raw:true,label:esc(t(ex?'imp.replace':'imp.choose')),onclick:'closeSheet();piChoose('+di+','+ii+')',chev:true})]));
+  const nums=it.track?'<div class="menu">'+step('minutes',t('imp.minutes'))+'</div>'
+    :'<div class="menu">'+step('sets',t('imp.sets'))+step('repLow',t('imp.repFrom'))+step('repHigh',t('imp.repTo'))+'</div>';
+  const act=ex?uiBtn(t(it.how==='similar'?'imp.confirm':'imp.done'),'piDone('+di+','+ii+')','primary')
+    :(it.prop?'<p class="muted sm">'+esc(piPropLine(it.prop))+'</p>'+uiBtn(t('imp.addMine'),'piNew('+di+','+ii+')','primary'):'');
+  sheet(uiStack(head,pick,nums,act,uiBtn(t(it.on?'imp.skip':'imp.unskip'),'piToggle('+di+','+ii+');closeSheet()','ghost')));
 }
-function piDone(di,ii){const it=piItem(di,ii);if(it.exId)draftSettle(it,it.exId);closeSheet();render()}
+function piDone(di,ii){const it=piItem(di,ii);if(it.exId)draftSettle(it,it.exId);it.flags=[];piKeep();closeSheet();render()}
 /* One line: what the new exercise would be. */
 function piPropLine(p){
   const v=p.value;
-  return [v.uk||v.en,v.pri.length?v.pri.map(mn).join(', '):tr('мʼяз не визначено'),
-    v.sec.length?'+ '+v.sec.map(mn).join(', '):'',eqLabel(v.eq),v.t==='compound'?'Базова':'Ізоляція',v.uni?'однобічна':''].filter(Boolean).join(' · ');
+  return [v.uk||v.en,v.pri.length?v.pri.map(mn).join(', '):t('imp.noMuscle'),
+    v.sec.length?'+ '+v.sec.map(mn).join(', '):'',eqLabel(v.eq),tr(v.t==='compound'?'Базова':'Ізоляція')].filter(Boolean).join(' · ');
 }
-function piNew(di,ii){draftConfirmNew(piItem(di,ii));closeSheet();render()}
-function piSettle(di,ii,id){draftSettle(piItem(di,ii),id);closeSheet();render()}
+function piNew(di,ii){draftConfirmNew(piItem(di,ii));piKeep();closeSheet();render()}
+function piSettle(di,ii,id){const it=piItem(di,ii);draftSettle(it,id);it.flags=[];piKeep();closeSheet();render()}
 function piStep(di,ii,k,d){
-  const it=piItem(di,ii), max={sets:10,repLow:50,repHigh:60}[k];
-  it[k]=Math.max(1,Math.min(max,(it[k]||1)+d));
+  const it=piItem(di,ii), max={sets:10,repLow:50,repHigh:60,minutes:240}[k];
+  it[k]=Math.max(1,Math.min(max,(it[k]||(k==='minutes'?9:1))+d));
   if(k==='repLow'&&it.repHigh<it.repLow)it.repHigh=it.repLow;
   if(k==='repHigh'&&it.repHigh<it.repLow)it.repLow=it.repHigh;
-  ['sets','repLow','repHigh'].forEach(x=>{const e=$('#pis_'+x);if(e)e.textContent=it[x]});
-  render();
+  ['sets','repLow','repHigh','minutes'].forEach(x=>{const e=$('#pis_'+x);if(e)e.textContent=it[x]==null?'—':it[x]});
+  piKeep(); render();
 }
 function piChoose(di,ii){
-  pickExercise(function(id){draftSettle(piItem(di,ii),id);closeSheet();render()});
+  pickExercise(function(id){const it=piItem(di,ii);draftSettle(it,id);it.flags=[];piKeep();closeSheet();render()});
   const q=$('#sq'); if(q){q.value=piItem(di,ii).name.replace(/\(.*?\)/g,'').trim();q.dispatchEvent(new Event('input'))}
 }
-function piToggle(di,ii){const it=piItem(di,ii);it.on=!it.on;render()}
+function piToggle(di,ii){const it=piItem(di,ii);it.on=!it.on;piKeep();render()}
 function piBuild(){
   const made=piMakeMissing(PIMP.draft);
   const plan=draftToPlan(PIMP.draft);
-  if(made.length)toast(tr('Додано нових вправ')+': '+made.length,{kind:'ok',sub:made.map(e=>e.name).slice(0,3).join(', ')});
-  if(!plan.days.length){toast('Немає жодної вправи для переносу');return}
-  PIMP=null;
+  if(made.length)toast(t('imp.added',{n:made.length}),{kind:'ok',sub:made.map(e=>e.name).slice(0,3).join(', ')});
+  if(!plan.days.length){toast(t('imp.why_empty'));return}
+  PIMP=null; piKeep();
   NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');
   openBuilder(plan);
+}
+
+/* ---------- logged workouts ----------
+   The same check for a page of workouts that were done: each workout under
+   its day, each exercise with its sets, the question of the date asked once
+   for every workout that has none, and a workout already in the history
+   shown and left out. data/workout-import.js writes it. */
+function piGotWorkouts(r){
+  PIMP={progs:[],wdraft:workoutsDraft(r.value,r.flags)};
+  piKeep();
+  if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
+}
+function viewWorkoutReview(){
+  if(!PIMP||!PIMP.wdraft)PIMP={progs:[],wdraft:ST.impDraft.wdraft};
+  const dr=PIMP.wdraft, need=workoutsUnsettled(dr).length;
+  const undated=dr.items.filter(w=>!w.date).length;
+  const parts=[];
+  parts.push('<div class="pisum '+(need?'warn':'ok')+'" role="status">'+icon(need?'warn':'check',18,0,true)+'<span>'+esc(need?t('imp.toCheck',{n:need}):t('imp.allClear'))+'</span></div>');
+  if(undated)parts.push(uiStack('<p class="muted sm">'+esc(t('imp.wkDateSub',{n:undated}))+'</p>',
+    uiField({id:'wk_date',type:'date',label:t('imp.wkDateAsk'),value:dr.date||'',oninput:'piWkDate(this.value)'})));
+  dr.items.forEach((w,wi)=>{
+    const day=workoutDay(dr,w);
+    const rows=w.exercises.map((e,ei)=>{
+      const ex=e.exId?exById(e.exId):null, warm=e.sets.filter(x=>x.type==='warmup').length, work=e.sets.length-warm;
+      return uiRow({raw:true,cls:'pirow2 '+piRowState(e,ex),onclick:'piWkEdit('+wi+','+ei+')',
+        label:esc(ex?exTitle(ex):e.name),sub:esc(piRowSub(e,ex)),
+        value:piWkValue(e,work,warm),chev:true});
+    });
+    if(w.dupe)rows.unshift(uiRow({raw:true,cls:'pirow2 dupe',label:esc(t('imp.wkDupe')),
+      end:uiBtn(t(w.on?'imp.wkExclude':'imp.wkInclude'),'piWkToggle('+wi+')','ghost')}));
+    parts.push(uiList(rows,(day?fmtD(day):t('imp.f_no-date'))+(w.title?' · '+w.title:'')));
+  });
+  const n=dr.items.filter(w=>w.on).length;
+  const bar=uiBtn(need?t('imp.createN',{n:need}):t('imp.wkAdd',{n:n}),'piWkWrite()','primary',need||!n?' disabled':'');
+  return uiScreen({title:t('imp.wkTitle'),body:uiStack.apply(null,parts),bar:bar});
+}
+function piWkValue(e,work,warm){
+  if(e.track)return e.minutes>0?t('imp.rowMin',{n:fnum(e.minutes,1)})+(e.km>0?' · '+t('imp.rowKm',{n:fnum(e.km,2)}):''):t('imp.rowBlock');
+  return t('imp.wkSets',{n:work})+(warm?' · '+t('imp.wkWarm',{n:warm}):'');
+}
+function piWkDate(v){const dr=PIMP.wdraft;dr.date=/^\d{4}-\d\d-\d\d$/.test(v)?v:null;workoutsMarkDupes(dr);piKeepSoon();render()}
+function piWkToggle(wi){const w=PIMP.wdraft.items[wi];w.on=!w.on;piKeep();render()}
+function piWkItem(wi,ei){return PIMP.wdraft.items[wi].exercises[ei]}
+function piWkEdit(wi,ei){
+  const e=piWkItem(wi,ei), ex=e.exId?exById(e.exId):null;
+  const cands=!ex&&e.how==='similar'?(e.cands||[]).map(id=>exById(id)).filter(Boolean):[];
+  const head='<div class="pihead"><b>'+esc(ex?exTitle(ex):e.name)+'</b>'+(e.raw?'<span>'+esc(t('imp.readAs',{raw:e.raw}))+'</span>':'')+'</div>';
+  const sets=e.track?'':'<p class="muted sm num">'+esc(e.sets.map(x=>(x.w?fnum(x.w,2)+'×':'')+(x.reps||'')+(x.type==='warmup'?' W':'')).join(', '))+'</p>';
+  const pick=uiList(cands.map(c=>uiRow({raw:true,label:esc(exTitle(c)),onclick:'piWkSettle('+wi+','+ei+',\''+c.id+'\')',chev:true}))
+    .concat([uiRow({raw:true,label:esc(t(ex?'imp.replace':'imp.choose')),onclick:'closeSheet();piWkChoose('+wi+','+ei+')',chev:true})]));
+  const act=ex?uiBtn(t(e.how==='similar'?'imp.confirm':'imp.done'),'piWkSettle('+wi+','+ei+',\''+ex.id+'\')','primary')
+    :(e.prop?'<p class="muted sm">'+esc(piPropLine(e.prop))+'</p>'+uiBtn(t('imp.addMine'),'piWkNew('+wi+','+ei+')','primary'):'');
+  sheet(uiStack(head,sets,pick,act,uiBtn(t(e.on?'imp.skip':'imp.unskip'),'piWkSkip('+wi+','+ei+');closeSheet()','ghost')));
+}
+function piWkSettle(wi,ei,id){const e=piWkItem(wi,ei);draftSettle(e,id);e.flags=[];workoutsMarkDupes(PIMP.wdraft);piKeep();closeSheet();render()}
+function piWkNew(wi,ei){draftConfirmNew(piWkItem(wi,ei));piKeep();closeSheet();render()}
+function piWkSkip(wi,ei){const e=piWkItem(wi,ei);e.on=!e.on;piKeep();render()}
+function piWkChoose(wi,ei){pickExercise(function(id){piWkSettle(wi,ei,id)})}
+function piWkWrite(){
+  const r=workoutsWrite(PIMP.wdraft); if(!r)return;
+  PIMP=null; piKeep();
+  toast(t('imp.wkAdded',{n:r.added}),{kind:'ok',sub:r.made.length?t('imp.added',{n:r.made.length}):''});
+  NAV=NAV.filter(x=>x.screen!=='progReview'&&x.screen!=='progImport');
+  render();
 }

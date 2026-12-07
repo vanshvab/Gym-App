@@ -1340,6 +1340,22 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .pipbtn{flex:0 0 auto;height:44px;padding:0 16px;border-radius:12px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:700}
 .pipbtn.on{background:var(--accent);color:var(--accent-ink)}
 .pipbtn:active{transform:scale(.96)}
+/* import: reading / failed — one box, same place and min height in both states */
+.pistate{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-height:220px;justify-content:center;
+  padding:var(--sp-6) var(--sp-4);border-radius:var(--r);background:var(--tile);text-align:center}
+.pistate b{font-size:var(--fs-md);font-weight:700}
+.pistate p{font-size:var(--fs-sm);color:var(--fg-3);line-height:1.4;max-width:32ch}
+.pistate.bad>svg{color:var(--warn)}
+.pistate .k-stack{width:100%}
+/* import review: the count of rows still to settle, and each row's state */
+.pisum{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;padding:var(--sp-2) var(--sp-4);border-radius:var(--r);
+  background:var(--tile);font-size:var(--fs-sm);font-weight:600}
+.pisum.ok>svg{color:var(--ok)}
+.pisum.warn>svg{color:var(--warn)}
+.pirow2 .k-label{overflow-wrap:anywhere}
+.pirow2.warn .k-sub{color:var(--warn)}
+.pirow2.off .k-label{color:var(--fg-3);text-decoration:line-through}
+.pirow2 .k-value{flex:none;font-variant-numeric:tabular-nums;color:var(--fg-2)}
 .pihelp{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .pihelp>b{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ctl);font-size:var(--fs-sm)}
 .pihelp strong{display:block;font-size:var(--fs-md);font-weight:600}
@@ -2606,6 +2622,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/food.js"></script>
+<script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/supp.js"></script>
@@ -2661,7 +2678,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
-<script src="js/domain/read-merge.js"></script>
 <script src="js/domain/set-spec.js"></script>
 <script src="js/domain/import-structure.js"></script>
 <script src="js/domain/program-text.js"></script>
@@ -2681,6 +2697,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/avatars.js"></script>
 <script src="js/data/ex-match.js"></script>
 <script src="js/data/new-exercise.js"></script>
+<script src="js/data/workout-import.js"></script>
 <script src="js/data/program-import.js"></script>
 <script src="js/ui/camera.js"></script>
 <script src="js/ui/shell.js"></script>

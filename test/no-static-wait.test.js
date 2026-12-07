@@ -18,7 +18,6 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 const KIT=/\b(uiWait|uiWaitIn|uiProgress|uiBusy)\s*\(/;
 /* Local helpers that draw a wait through the kit. Each is checked below. */
 const WRAPPERS={
-  'ui/screen-progimport.js':['piBusy'],   // a program being read: uiProgress in a sheet
   'ui/screen-import.js':['say'],          // the import's running status line
   'ui/screen-food.js':['step'],           // the label being read: uiProgress in a sheet
 };

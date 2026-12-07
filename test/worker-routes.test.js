@@ -76,7 +76,7 @@ t('every import route is below the gate',()=>{
      neither may read `me`, which the first test already enforces. */
   const body=blank(apiBody());
   const gate=body.indexOf('const me = await currentUser');
-  ['import/vision','import/suggest'].forEach(r=>{
+  ['import/structure','import/suggest'].forEach(r=>{
     const at=apiBody().indexOf("'"+r+"'");
     ok(at>gate,r+' is handled before the session is known');
   });
@@ -88,13 +88,12 @@ t('a request body is judged before any work is done on it',()=>{
      empty body is a bad request; it is not an empty answer and it is not a
      server fault. */
   const checks=[
-    ['import/vision', /data:image\\?\/\(\?:jpeg\|png\|webp\)/, 'the picture is tested'],
     ['importSuggest', /return bad\('Запит не схожий на перелік стовпців'\)/, 'the columns are tested'],
     ['hevyImport',    /return bad\('Ключ Hevy виглядає не так'\)/, 'the key is tested'],
     ['hevyLink',      /return bad\('Це не посилання Hevy на програму чи папку'\)/, 'the link is tested'],
   ];
   checks.forEach(([where,re,why])=>{
-    const i=SRC.indexOf(where==='import/vision'?"p === 'import/vision'":'function '+where);
+    const i=SRC.indexOf('function '+where);
     ok(i>=0,'found '+where);
     const chunk=SRC.slice(i,i+1600);
     ok(re.test(chunk),why+' in '+where);
@@ -107,16 +106,17 @@ t('a request body is judged before any work is done on it',()=>{
 });
 
 t('an empty body cannot reach a model',()=>{
-  /* The reader returns null for a body that is not a picture, which the
-     route used to turn into an empty 200 after having already paid for the
-     cache lookup and counted the call. The guard above means it never gets
-     that far. */
-  const i=SRC.indexOf("p === 'import/vision'");
-  const chunk=SRC.slice(i,i+1600);
-  const bad400=chunk.indexOf("return bad('Очікується зображення");
-  const aiCall=chunk.indexOf('aiReadProgramImage');
-  ok(bad400>=0,'a body that is not a picture is a bad request');
-  ok(aiCall<0||bad400<aiCall,'and it is refused before the model is asked');
+  /* The import reader (worker/import-ai.js, which replaced import/vision)
+     decides the body first: anything that is not text or pictures is a bad
+     request before a hash, a ledger row or a model call. Its behaviour is
+     tested end to end in test/worker-import.test.js; this pins the order. */
+  const S=require('fs').readFileSync(require('path').join(__dirname,'..','worker','import-ai.js'),'utf8');
+  const i=S.indexOf('export async function importStructureRoute');
+  const chunk=S.slice(i,i+1200);
+  const bad400=chunk.indexOf('return dep.bad(');
+  const spend=chunk.search(/dep\.(aiAsk|aiHash)/);
+  ok(i>=0&&bad400>=0,'a body that is not usable is a bad request');
+  ok(bad400<spend,'and it is refused before anything is spent');
 });
 
 console.log('');

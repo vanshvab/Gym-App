@@ -83,23 +83,6 @@ t('a day is named after its file, unless the file name says nothing',()=>{
   ok(DN('A very long day name that someone really did type out in full here and kept going').length<=60,'kept to a sane length');
 });
 
-t('the model is a second try, and only when the first came back thin',()=>{
-  /* Asking a vision model costs the account's allowance; the reader on the
-     phone costs nothing and is usually right. The rule has to be that a
-     picture which gave one exercise was not read, rather than a program that
-     holds one exercise. */
-  const IMP=fs.readFileSync(path.join(ROOT,'data','program-import.js'),'utf8');
-  const thin=new Function('return '+IMP.slice(IMP.indexOf('function piThin(')).match(/^function piThin\([\s\S]*?\n\}/)[0])();
-  const day=items=>({days:[{name:'',items:items}]});
-  const ex=(n,sets)=>({name:n,sets:sets});
-  ok(thin(null),'nothing read');
-  ok(thin(day([])),'no exercises');
-  ok(thin(day([ex('Bench',3)])),'one exercise is a failed read, not a program');
-  ok(thin(day([ex('A',null),ex('B',null),ex('C',null)])),'names with no sets anywhere');
-  ok(!thin(day([ex('A',3),ex('B',4),ex('C',3)])),'a real read is not sent away again');
-  ok(!thin({days:[{items:[ex('A',3)]},{items:[ex('B',4)]},{items:[ex('C',3)]}]}),'counted across days');
-});
-
 /* The real thing: Ivan's Hevy "save as image", six days in three columns,
    read by Tesseract on the phone. The word boxes are the reader's own output
    for that picture; the columns, the picture junk and the parser all run on
