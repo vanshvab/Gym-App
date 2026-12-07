@@ -1215,6 +1215,17 @@ function openPortion(f){
    The day's targets are one quiet line — what is left after this — and the
    full composition stays folded until asked for. Favourite is the star in
    the header; anything else that can be done to the food is behind "…". */
+/* The units of a food as chips sized to their own label, wrapping onto a
+   second line rather than squeezing "упаковка (400 г)" into a third of the
+   row. A unit whose name already says its weight gets no second weight. */
+function unitChips(units,u,fn){
+  return'<div class="k-chips fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
+    return'<button type="button" class="k-chip'+(i===u?' on':'')+'" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="'+fn+'('+i+')">'+esc(x.n)+
+      ((x.n==='г'||x.n==='мл'||/\d/.test(x.n))?'':' · <span class="num">'+fmtNum(fnum(x.g,1))+' г</span>')+'</button>'}).join('')+'</div>';
+}
+function unitChipsMark(i){
+  document.querySelectorAll('.fdunits [data-u]').forEach(function(b){const on=+b.dataset.u===i;b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on)});
+}
 function viewPortion(){
   if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
   const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
@@ -1224,18 +1235,16 @@ function viewPortion(){
   const body='<div class="pfx">'+
     '<div class="phead">'+foodPic(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
       '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
-    /* The unit is chosen on a segmented control in plain sight; with one
-       unit there is nothing to choose and no control. */
-    (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')"><span>'+esc(x.n)+'</span>'+((x.n==='г'||x.n==='мл'||/\d/.test(x.n))?'':'<small class="num">'+fmtNum(fnum(x.g,1))+' г</small>')+'</button>'}).join('')+'</div>':'')+
-    '<div id="pf_body">'+pfBody(g)+'</div>'+
+'<div id="pf_body">'+pfBody(g)+'</div>'+
     (picking?'':'<label class="pftime"><span>'+esc(t('food.when'))+'</span>'+
       '<input type="time" id="pf_t" value="'+hmOf(PFST.t)+'" onchange="pfTime(this)" aria-label="'+esc(t('food.when'))+'"></label>')+
     '<details class="pfnut"><summary>'+esc(t('food.fullComp'))+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
     '</div>';
-  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8"'+(PFST.sug?' data-sug':'')+' value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+  /* The unit sits with the amount, in the bar at the thumb (Ivan: up at the
+     top it was out of reach and the labels did not fit their segments). */
+  const bar='<div class="pfbar grow">'+(units.length>1?unitChips(units,u,'pfPickUnit'):'')+'<div class="pfrow"><label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8"'+(PFST.sug?' data-sug':'')+' value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
-    uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"');
+    uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"')+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
 }
 function pfSource(f){
@@ -1434,7 +1443,7 @@ function pfCalc(){
 /* Switching unit keeps the amount meaningful: 150 g → 1 portion, not 150 portions. */
 function pfPickUnit(i){
   const h=$('#pf_u'); if(!h||!PFU[i])return; h.value=i; if(PFST)PFST.u=i;
-  document.querySelectorAll('.fdunits [data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===i)));
+  unitChipsMark(i);
   const l=$('#pf_ul'); if(l)l.textContent=PFU[i].n;
   pfUnit();
 }
@@ -1497,8 +1506,7 @@ function viewFoodEdit(p){
     '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
     uiField({id:'fe_q',label:t('food.entryAmount'),mode:'decimal',value:fnum(qty,2),oninput:'feCalc();uiDirty(this)'}),
     '<input type="hidden" id="fe_u" value="'+ui+'">'+
-    (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-      return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===ui)+'" onclick="fePickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':''),
+    (units.length>1?unitChips(units,ui,'fePickUnit'):''),
     '<div class="num fetot" id="fe_tot" role="status"></div>',
     uiField({id:'fe_d',type:'date',label:t('food.entryDay'),value:e.date,oninput:'uiDirty(this)'}),
     uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}),
@@ -1534,7 +1542,7 @@ function fePickUnit(i){
   const h=$('#fe_u'), q=$('#fe_q'); if(!h||!FEU[i]||!q)return;
   const was=FEU[+h.value]||FEU[0], g=(decNum(q.value)||0)*was.g;
   h.value=i;
-  document.querySelectorAll('.fdunits [data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===i)));
+  unitChipsMark(i);
   q.value=fnum(g>0?g/FEU[i].g:1,2);
   feCalc();uiDirty(q);
 }

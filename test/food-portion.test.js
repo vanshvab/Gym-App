@@ -65,6 +65,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     /* A tap now selects the whole box (kit.js, Ivan 7 Dec), so the slip needs
        the caret moved there on purpose, after the tap has done its selecting. */
     await pg.tap('#pf_q'); await pg.waitForTimeout(450);
+    /* Under a loaded run the tap's focus can land late: wait until kit.js's
+       350 ms window for the tap's own caret is truly over. */
+    await pg.waitForFunction(()=>typeof SELAT==='number'&&Date.now()-SELAT>400);
     await pg.evaluate(()=>{const q=$('#pf_q');q.setSelectionRange(3,3)});   // the person put the caret at the end
     await pg.waitForTimeout(60);                                             // (its selectionchange arrives before the keys)
     await pg.keyboard.type('250'); await pg.waitForTimeout(150);

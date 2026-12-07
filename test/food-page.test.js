@@ -12,6 +12,7 @@
 */
 const {boot}=require('./probe.js');
 const RAW=require('./fixtures/real/off-products.json')['7622202249785'];
+const require_OFF=require('./fixtures/real/off-products.json')['4260686521343'];
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
@@ -55,6 +56,20 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('the full composition starts folded',async()=>{
     await open();
     eq(await ev(()=>document.querySelector('.pfnut').open),false);
+  });
+  /* Ivan, 22:25 (screenshot, Folkets Kjøttdeig): the unit control sat up under
+     the name, far from the amount, and "упаковка (400 г)" broke over two
+     lines inside its third of a segmented bar. Real OFF reply 4260686521343
+     has three units: г, порція (140g), упаковка (400 г). */
+  await t('the units sit in the bottom bar with the amount, each label whole on one line, nothing past the edge (SE)',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    await ev(r=>{NAV=[];openPortion(offFood(r))},require_OFF);await settle();
+    const r=await ev(()=>{const c=[...document.querySelectorAll('.fdunits .k-chip')];
+      return{inBar:!!document.querySelector('.k-bar .fdunits'),n:c.length,
+        oneLine:c.every(b=>b.getBoundingClientRect().height<=48&&b.scrollWidth<=b.clientWidth+1),
+        inside:c.every(b=>b.getBoundingClientRect().right<=innerWidth)}});
+    eq(r,{inBar:true,n:3,oneLine:true,inside:true});
+    await pg.setViewportSize({width:390,height:844});
   });
   console.log('\n'+pass+' passed, '+fail+' failed');
   await P.close();process.exit(fail?1:0);
