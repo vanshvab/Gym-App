@@ -93,10 +93,9 @@ function render(){
   const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
-  /* Sticky bars inside a screen (the logger's totals and Finish) sit under
-     the app bar, not behind it: they read its height from here. */
-  if(bar&&document.documentElement&&document.documentElement.style)
-    document.documentElement.style.setProperty('--abh',(showBar&&bar.offsetHeight?bar.offsetHeight:0)+'px');
+  /* Sticky bars inside a screen (the logger's totals) sit under the app bar
+     by --abh, which index.html works out from the bar's fixed height — never
+     measured here, where it went stale between redraws. */
   if(bt&&bt.classList){bt.style.display=ob?'none':'';bt.classList.toggle('mark',title==='OVERHUMAN')}
 
   /* One screen failing must not take the app with it: the tab bar is drawn
@@ -126,7 +125,9 @@ function render(){
     v.classList.remove('nav','push','pop','tab'); void v.offsetWidth; v.classList.add('nav',dir);
   }
   NAVDEPTH=NAV.length;
-  if(keepY)window.scrollTo(0,keepY);
+  /* Only when the redraw actually moved the page: scrolling to where the page
+     already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
+  if(keepY&&Math.abs(window.scrollY-keepY)>=1)window.scrollTo(0,keepY);
   Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);

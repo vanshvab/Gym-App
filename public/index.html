@@ -179,7 +179,12 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    top of the app was unreadable on the phone it is built for. The bar pays
    the inset out of its own top padding, so its background fills that strip
    and the title starts below it. */
-.appbar{position:sticky;top:0;z-index:20;background:var(--bg);
+/* One fixed height, worked out in CSS, so a bar stuck under it (the logger's
+   totals) sits on its edge without anything measured in script: a measured
+   height went stale whenever the font arrived or a long day name wrapped, and
+   the next redraw then moved both bars. Title and day stay one line each. */
+:root{--abar:75px;--abh:calc(var(--abar) + env(safe-area-inset-top,0px))}
+.appbar{position:sticky;top:0;z-index:20;background:var(--bg);height:var(--abh);overflow:hidden;
   padding-block:calc(16px + env(safe-area-inset-top,0px)) 12px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
@@ -187,7 +192,9 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 /* The app bar title IS the wordmark, so it is set the way the wordmark is
    set: light weight, wide tracking, no bold. The brand sheet draws it wide
    and thin; it was rendering as a heavy 27px headline instead. */
-.appbar h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em}
+.appbar .grow{min-width:0}
+.appbar h1,.appbar .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;line-height:28px}
 .appbar h1.mark{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:800;letter-spacing:.06em}
 .appbar.hide{display:none}
 /* With the bar hidden the screen's own title is the large title, and it has
@@ -196,7 +203,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .ptitle{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.03em}
 /* The line under a page title: one gap, everywhere. */
 .psub{margin-top:6px;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-3)}
-.appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500}
+.appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500;line-height:16px}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
   font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
@@ -2042,11 +2049,17 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 .typerow .tiny{display:block;margin-top:2px}
 .typerow .tick{color:var(--fg)}
 .typerow.danger,.typerow.danger .mk{color:var(--bad)}
-.logbar{position:sticky;top:var(--abh,0px);z-index:10;display:flex;align-items:center;gap:14px;padding:10px 0 12px;
+.logbar{position:sticky;top:var(--abh,0px);z-index:10;display:flex;align-items:center;gap:var(--sp-3);padding:10px 0 12px;
   background:var(--bg);border-bottom:1px solid var(--line)}
-.logbar .btn{margin-left:auto;flex:0 0 auto}
-.logstat b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1}
-.logstat span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
+.logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+/* The totals bar is one line at every width and every reading: nothing in it
+   wraps, and the clock keeps room for 59:59, so the sets and stimulus beside
+   it do not step sideways at 10:00 (nor the bar grow a line on an SE). */
+.logbar{contain:layout}
+.logstat{min-width:0;flex:0 1 auto}
+.logstat b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1;white-space:nowrap}
+.logstat #durv{min-width:3.8ch}
+.logstat span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logsub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 4px;font-size:var(--fs-sm);color:var(--fg-2)}
 .exblock{padding:18px 0 16px;border-bottom:1px solid var(--line)}
 .exblock.ss{box-shadow:inset 3px 0 0 var(--signal);padding-left:12px}
