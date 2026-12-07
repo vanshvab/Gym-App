@@ -264,7 +264,7 @@ function claims(doc) {
     const hosts = new Set();
     WORKER.forEach(({ src }) => (noComments(src).match(/https?:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.replace(/^https?:\/\//, ""))));
     CSP.split('; ').filter(d => /^(connect|img)-src /.test(d)).forEach(d =>
-      d.split(' ').filter(x => /^https:\/\//.test(x)).forEach(u => hosts.add(u.slice(8))));
+      d.split(' ').filter(x => /^https:\/\//.test(x)).forEach(u => hosts.add(u.slice(8).split('/')[0])));
     const unknown = [...hosts].filter(h => !PROVIDER[h] && !NOT_THIRD[h]);
     is(unknown, [], 'hosts the code reaches that nobody has accounted for:');
     const missing = [];

@@ -160,7 +160,7 @@ Content-Security-Policy:
   style-src 'self' 'unsafe-inline'
   img-src 'self' data: blob: https://cdn.jsdelivr.net
   font-src 'self'
-  connect-src 'self' https://*.openfoodfacts.org data: blob:
+  connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:
   worker-src 'self' blob:
   media-src 'self' blob:
   manifest-src 'self'
@@ -177,6 +177,10 @@ X-Frame-Options: DENY
 
 - `'wasm-unsafe-eval'` — для зчитувача штрихкодів на WebAssembly; не дозволяє `eval`.
 - `img-src https://cdn.jsdelivr.net` — закріплений набір фото вправ free-exercise-db.
+  Той самий набір є і в `connect-src` (лише тека `gh/yuhonas/`): `sw.js` сам віддає ці фото
+  з кешу й тягне їх через `fetch()`, а запити service worker'а підкоряються `connect-src`
+  його власного скрипта. Без цього 7 грудня зникли всі фото вправ
+  (`test/exercise-photo-live.test.js`).
   Це єдиний сторонній хост, і лише для картинок: **скриптів зі сторонніх хостів
   немає**, бо CDN-скрипт — це чужий код з повними правами в застосунку.
 
