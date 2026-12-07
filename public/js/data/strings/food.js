@@ -27,6 +27,7 @@ strings('food',{
   kcalN:          ['{n} kcal', '{n} ккал'],
   itemLine:       ['{kcal} kcal · P {p}', '{kcal} ккал · Б {p}'],
   addAt:          ['Add food at {time}', 'Додати їжу о {time}'],
+  added:          ['Added · {g} g', 'Додано · {g} г'],
   addMore:        ['Add', 'Додати'],
   noTime:         ['No time', 'Без часу'],
   editAsOwn:      ['Edit as my own food', 'Редагувати як свій продукт'],

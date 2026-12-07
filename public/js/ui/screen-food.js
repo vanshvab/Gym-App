@@ -305,11 +305,21 @@ function pickTime(){return FHOUR==null?null:FHOUR*60}
    today" stops being true a line later. Only today is judged: filling in
    yesterday evening is bookkeeping, and a lecture about it is worth
    nothing to anybody. */
+let LASTADD=null;
 function logFood(o){
   const d=o.date||today(), was=dayFood(d).length;
-  if(!addFood(o))return null;
+  LASTADD=addFood(o);
+  if(!LASTADD)return null;
   if(typeof junkFirst!=='function'||d!==today())return null;
   return junkFirst(o,{before:was,protein:mealGoal('p'),meals:mealsPerDay()});
+}
+/* What an Add says back: how much went in, and a way to take it out. The
+   warning about a day's first food, when there is one, replaces this — one
+   signal at a time. */
+function addedToast(name,g){
+  const e=LASTADD;
+  toast(t('food.added',{g:fmtNum(fnum(g))}),{sub:name,kind:'ok',
+    action:{label:t('train.undo'),fn:function(){undoAddFood(e);render()}}});
 }
 /* Said once, with a way out of it: the food is already logged either way —
    the diary records what happened, it does not argue with it — so the
@@ -907,7 +917,7 @@ function quickFood(i){
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
   render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
-  if(tip)junkSheet(tip);else toast(tr('Додано')+' · '+fmtNum(fnum(g))+' г',{sub:x.name,kind:'ok'});
+  if(tip)junkSheet(tip);else addedToast(x.name,g);
 }
 /* Brand and product name, searched together. Open Food Facts' search service
    (search.openfoodfacts.org) indexes brand and name as separate fields and
@@ -1172,7 +1182,8 @@ function savePortion(){
   PFST=null;
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   if(SHEET)closeSheet();
-  render();junkSheet(tip);
+  render();
+  if(tip)junkSheet(tip);else addedToast((LASTADD||{}).name||PF.name,g);
 }
 /* ---------- changing a diary entry ----------
    A screen of its own (it takes typing): the amount in any unit the food has,

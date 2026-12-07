@@ -101,7 +101,7 @@ function addFood(o){
     .concat(ST.food.recent.filter(x=>foodKey(x)!==key)).slice(0,40);
   if(ST.food.fav)ST.food.fav.forEach(function(x){if(foodKey(x)===key){x.g=o.g;x.qty=e.qty||null;x.unit=e.unit||null}});
   save();
-  return true;
+  return e;
 }
 
 /* ---------- changing a diary entry ----------
@@ -145,6 +145,15 @@ function restoreFood(e){
   ST.food.log.push(c);
   save();
   return c;
+}
+
+/* Undo of an Add: the entry goes, its id into the tombstones like any other
+   removal. The recents keep the food — it was still looked at and chosen. */
+function undoAddFood(e){
+  if(!e)return;
+  dropRec('food',e.id);
+  ST.food.log=ST.food.log.filter(function(f){return f.id!==e.id});
+  save();
 }
 
 /* ---------- a recipe: one food made of several ----------
