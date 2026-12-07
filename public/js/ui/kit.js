@@ -232,3 +232,19 @@ function uiScreen(o){
     '<div class="k-body">'+(o.body||'')+'</div>'+
     (o.bar?uiBar(o.bar):'')+'</div>';
 }
+
+/* The one (i). The circled i from icons.js, 15 px, in the quiet text shade,
+   on the middle of the line of text it follows — every (i) in the app is
+   this one; there is no drawn letter i anywhere.
+     uiInfoGlyph()             the picture only, for a control that is itself
+                               the (i): a row, a labelled term button
+     uiInfo({label,onclick})   the (i) as a control of its own: a 44 px target
+                               that takes only the glyph's 15 px in the line,
+                               so neither the line's height nor its
+                               neighbours move (index.html, kit block). */
+function uiInfoGlyph(){return'<span class="k-ig" aria-hidden="true">'+icon('info',15)+'</span>'}
+function uiInfo(o){
+  const run=o.onclick||'';
+  return'<span class="k-info" role="button" tabindex="0" aria-label="'+esc(o.label||'')+'" onclick="'+run+'" '+
+    'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){'+run+'}">'+uiInfoGlyph()+'</span>';
+}

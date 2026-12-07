@@ -378,7 +378,7 @@ function viewLog(){
     '<div class="logstat"><b class="num">'+st.sets+'</b><span>Сети</span></div>'+
     '<div class="logstat"><b class="num">'+st.stim+'</b><span>Стим. повт.</span></div>'+
     '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
-    '<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">М’язи за сесію</button></div>';
+    '<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
@@ -792,14 +792,44 @@ function updateHeader(){
   const d=ST.draft;if(!d)return;
   const el=$('#durv');if(el)el.textContent=fmtClock(elapsedSec(d.started,Date.now()));
 }
+/* "Muscles this session": what today trains and where it leaves the week.
+   Before the first set it already shows the plan (domain/session-volume.js);
+   as sets are ticked, the done part of each bar fills. A small body map
+   shows which muscles are worked; each row has a bar on a scale that holds
+   the muscle's MRV, with MEV and MRV marked:
+     grey     sets earlier this week
+     solid    done today
+     striped  still planned today
+   and the week's count before → after today beside MEV–MRV. Only going past
+   MRV is coloured: that is the one thing to act on. */
 function showMuscles(){
-  const mus=sessionMuscles(ST.draft);
-  const ks=Object.keys(MUS).filter(k=>mus[k]).sort((a,b)=>mus[b]-mus[a]);
-  const mx=Math.max.apply(null,ks.map(k=>mus[k]).concat([1]));
-  sheet('<h3>Розподіл по м’язах</h3><p class="tiny muted">Цільовий м’яз — 1 сет, допоміжний — 0.5.</p>'+
-    (ks.length?ks.map(k=>'<div class="vbar" style="margin-top:8px"><span class="sm">'+mn(k)+'</span>'+
-      '<span class="vtrack"><span class="vfill" style="width:'+(mus[k]/mx*100)+'%;background:var(--hi)"></span></span>'+
-      '<span class="num sm" style="text-align:right">'+mus[k]+'</span></div>').join(''):'<p class="muted sm">Ще немає виконаних сетів.</p>'));
+  const d=ST.draft; if(!d)return;
+  const rows=sessMuscleRows(d), f=n=>fmtNum(n,{maximumFractionDigits:1});
+  if(!rows.length){sheet('<h3>'+esc(t('train.musTitle'))+'</h3><p class="muted sm">'+esc(t('train.musNone'))+'</p>');return}
+  const tot=sessSetCount(d);
+  const list=rows.map(r=>{
+    const top=Math.max(r.mrv,r.after,1)*1.08, P=v=>(100*Math.min(v,top)/top).toFixed(1)+'%';
+    const seg=(cls,from,to)=>to>from?'<i class="'+cls+'" style="left:'+P(from)+';width:'+(100*(Math.min(to,top)-Math.min(from,top))/top).toFixed(1)+'%"></i>':'';
+    const mark=(v,cls)=>v>0?'<b class="'+cls+'" style="left:'+P(v)+'"></b>':'';
+    return'<li class="smrow">'+
+      '<div class="smtop"><span class="smn">'+esc(mn(r.k))+'</span>'+
+        '<span class="smd num">'+esc(t('train.musDone',{d:f(r.done),p:f(r.plan)}))+'</span></div>'+
+      '<div class="smbar" aria-hidden="true">'+seg('smb',0,r.before)+seg('smo',r.before,r.now)+seg('smp',r.now,r.after)+
+        (r.over?seg('smx',r.mrv,r.after):'')+mark(r.mev,'smk')+mark(r.mrv,'smk')+'</div>'+
+      '<div class="smwk"><span class="num'+(r.over?' bad':'')+'">'+esc(t('train.musWeek',{a:f(r.before),b:f(r.after)}))+'</span>'+
+        (r.mrv>0?'<span class="num">MEV '+f(r.mev)+' · MRV '+f(r.mrv)+'</span>':'')+'</div>'+
+      (r.over?'<div class="sm bad">'+esc(t('train.musOver',{n:f(r.after-r.mrv)}))+'</div>':'')+
+    '</li>';
+  }).join('');
+  sheet('<h3>'+esc(t('train.musTitle'))+'</h3>'+
+    '<p class="smsum num">'+esc(t('train.musSum',{d:tot.done,n:tot.plan}))+'</p>'+
+    '<div class="smmap">'+bodyMap(bodyForSets(d.entries),{sex:SEX()})+'</div>'+
+    '<ul class="smlist">'+list+'</ul>'+
+    '<div class="smkey"><span><i class="smb"></i>'+esc(t('train.musKeyBefore'))+'</span>'+
+      '<span><i class="smo"></i>'+esc(t('train.musKeyDone'))+'</span>'+
+      '<span><i class="smp"></i>'+esc(t('train.musKeyPlan'))+'</span>'+
+      '<span><b class="smk"></b>MEV'+abbrInfo('MEV')+'</span><span><b class="smk"></b>MRV'+abbrInfo('MRV')+'</span></div>'+
+    '<p class="smnote">'+esc(t('train.musCount'))+'</p>');
 }
 
 /* ---------- rest timer ----------

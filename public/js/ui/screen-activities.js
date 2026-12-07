@@ -211,7 +211,7 @@ function recoveryCard(date,newest){
   const V=REC_V[R.verdict];
   let h='<div class="card rec">'+
     '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(tr(V[1]))+'</b><span>'+esc(tr(V[2]))+'</span></div></div>';
-  h+=R.metrics.map(m=>'<button class="recrow" onclick="recInfo(\''+m.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[m.k]))+' <em>i</em></span>'+
+  h+=R.metrics.map(m=>'<button class="recrow" onclick="recInfo(\''+m.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[m.k]))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'')+'">'+esc(recCmp(m))+'</small></span>'+recSpark(m.series,m.lvl)+
       '<b class="num recval">'+recVal(m)+(REC_UNIT[m.k]?'<i>'+esc(tr(REC_UNIT[m.k]))+'</i>':'')+'</b></button>').join('');
   const tips=recTips(R,newest);
@@ -302,7 +302,7 @@ function recPeriodCard(S){
   const m=S.metrics.find(x=>x.k===RECP.k)||S.metrics[0], d=recDelta(m);
   const cell=(l,x)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+esc(recFmt(m.k,x.v))+'</b><small>'+esc(recDay(x.date))+'</small></div>';
   let h='<div class="card rec">'+
-    '<div class="rechead"><div class="grow"><button class="recn" onclick="recInfo(\''+m.k+'\')">'+esc(tr(REC_N[m.k]))+' <em>i</em></button>'+
+    '<div class="rechead"><div class="grow"><button class="recn" onclick="recInfo(\''+m.k+'\')">'+esc(tr(REC_N[m.k]))+''+uiInfoGlyph()+'</button>'+
       '<small class="'+d.cls+'">'+(d.arrow?'<span class="recarr">'+d.arrow+'</span> '+esc(tr(d.txt))+' '+esc(tr(REC_PREV[S.mode])):esc(d.txt))+'</small></div>'+
       '<div class="recbig"><b class="num">'+esc(recFmt(m.k,m.avg))+(REC_UNIT[m.k]?'<i>'+esc(tr(REC_UNIT[m.k]))+'</i>':'')+'</b><span class="tiny dim">'+esc(tr('у середньому'))+'</span></div></div>'+
     '<div class="recplot">'+recChart(m,S.mode)+'</div>'+

@@ -1204,20 +1204,9 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .hexd{padding:12px 0;border-bottom:1px solid var(--line)}
 .hexd:last-of-type{border-bottom:0}
 .abbr{display:inline-flex;align-items:center;gap:3px;padding:0;font:inherit;color:inherit;vertical-align:baseline}
-.abbr i{display:inline-grid;place-items:center;width:13px;height:13px;border-radius:50%;border:1.2px solid currentColor;
-  font:italic 700 8.5px/1 Georgia,serif;opacity:.6;transform:translateY(-1px)}
 .abbr:active{opacity:.55}
-/* The circled "i" after a term. Small to the eye, but the tap area is 33px:
-   the ::after reaches 8px past it on every side. */
-.abbri{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin:0 1px 0 5px;border-radius:50%;
-  border:1.2px solid currentColor;color:var(--fg-3);font:italic 700 10.5px/1 Georgia,serif;text-transform:none;letter-spacing:0;
-  vertical-align:middle;transform:translateY(-1px);cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
-.abbri::after{content:"";position:absolute;inset:-8px}
-.abbri:active{opacity:.5}
-.sethead .abbri{width:15px;height:15px;margin:0 0 0 3px;font-size:9.5px;transform:none}
-.sethead span:has(.abbri){display:flex;align-items:center;justify-content:center;white-space:nowrap}
-.infob{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ctl);color:var(--fg-2);flex:0 0 auto}
-.vcchips .infob{order:9;margin-left:auto}
+.vcchips .k-info{order:9;margin-left:auto}
+.sethead span:has(.k-info){display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .abrow{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .abrow>b{flex:0 0 52px;font-family:var(--font-brand);font-size:var(--fs-md);font-weight:800}
 .abrow strong{display:block;font-size:var(--fs-md);font-weight:600}
@@ -1599,6 +1588,32 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vbar{display:grid;grid-template-columns:1fr 120px 40px;gap:10px;align-items:center;font-size:var(--fs-sm)}
 .vtrack{position:relative;height:8px;border-radius:4px;background:var(--zone-0);overflow:hidden}
 .vfill{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+/* "Muscles this session" (showMuscles): a small body map, then one row per
+   muscle — name and today's sets, a bar against the week, the week's count
+   beside MEV–MRV. Text is --fg / --fg-2 only (AA on both themes); the bar's
+   three parts differ by fill, not by a tint: grey earlier this week, solid
+   done today, striped still planned. Only the part past MRV is coloured. */
+.smsum{margin:var(--sp-1) 0 0;font-size:var(--fs-sm);color:var(--fg-2)}
+.smmap{--bm-h:150px;margin-top:var(--sp-3)}
+.smlist{list-style:none;margin:var(--sp-3) 0 0;padding:0;display:flex;flex-direction:column}
+.smrow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) 0;border-top:1px solid var(--line)}
+.smtop,.smwk{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-3)}
+.smn{font-size:var(--fs-md);font-weight:600;color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smd{font-size:var(--fs-sm);color:var(--fg);white-space:nowrap}
+.smwk{font-size:var(--fs-sm);color:var(--fg-2)}
+.smwk .bad,.smrow .bad{color:var(--bad)}
+.smbar{position:relative;height:10px;border-radius:5px;background:var(--ctl)}
+.smbar i,.smkey i{position:absolute;top:0;bottom:0;border-radius:5px}
+.smb{background:var(--fg-3)}
+.smo{background:var(--fg)}
+.smp{background:repeating-linear-gradient(135deg,var(--fg) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--fg)}
+.smx{background:var(--bad)}
+.smbar b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--fg-2)}
+.smkey{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);margin-top:var(--sp-3);font-size:var(--fs-xs);color:var(--fg-2)}
+.smkey>span{display:inline-flex;align-items:center;gap:var(--sp-2)}
+.smkey i{position:relative;display:inline-block;width:18px;height:8px}
+.smkey b{display:inline-block;width:2px;height:12px;border-radius:1px;background:var(--fg-2)}
+.smnote{margin:var(--sp-3) 0 0;font-size:var(--fs-xs);color:var(--fg-2)}
 .vchart{margin:0 -4px}
 .vcweek{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
 .vcweek b{font-size:var(--fs-md);font-weight:600}
@@ -1869,7 +1884,6 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .recv span{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
 .recrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;border-top:1px solid var(--line);text-align:left;color:var(--fg)}
 .recn{font-size:var(--fs-md);font-weight:600}
-.recn em{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--fg-3);color:var(--fg-3);font-size:10px;font-style:normal;font-weight:700;vertical-align:2px;margin-left:2px}
 .recrow small{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
 .recrow small.warn{color:var(--warn)}.recrow small.bad{color:var(--bad)}
 .recsp{flex:none;stroke:var(--fg-3)}.recsp.warn{stroke:var(--warn)}.recsp.bad{stroke:var(--bad)}.recsp.ok{stroke:var(--ok)}
@@ -2104,6 +2118,24 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 .exblock{padding:18px 0 16px;border-bottom:1px solid var(--line)}
 .exblock.ss{box-shadow:inset 3px 0 0 var(--signal);padding-left:12px}
 .exhead{display:flex;align-items:center;gap:8px}
+/* The one (i) (kit.js uiInfo / uiInfoGlyph). The glyph sits on the middle of
+   the line it is in: an inline box exactly one line tall whose top is the
+   line's top (vertical-align:top) is centred on the line, and the glyph is
+   centred in it — margins of (1lh − 15px)/2 do that without changing the
+   line's height. The control is 44 × 44 for the finger, pulled in by negative
+   margins to the glyph's own 15 px plus a 4 px gap before it, so nothing
+   around it moves. Where 1lh is not known, middle is the nearest. */
+.k-ig{display:inline-block;width:15px;height:15px;color:var(--fg-3);vertical-align:middle;flex:0 0 auto}
+.k-ig svg{display:block;width:15px;height:15px}
+.k-info{display:inline-grid;place-items:center;width:44px;height:44px;vertical-align:middle;
+  margin:-14.5px -14.5px -14.5px calc(var(--sp-1) - 14.5px);cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+.k-info .k-ig{margin:0}
+.k-info:active .k-ig{opacity:.5}
+.abbr .k-ig{margin:0}
+@supports (height:1lh){
+  .k-ig{vertical-align:top;margin-block:calc((1lh - 15px) / 2)}
+  .k-info{vertical-align:top;margin-block:calc((1lh - 44px) / 2)}
+}
 /* uiExBtn: picture + name, one tap target (kit.js) */
 .k-exbtn{display:flex;align-items:center;gap:var(--sp-3);flex:1;min-width:0;min-height:44px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit}
 .k-exbtn .k-ext{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -2711,6 +2743,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/records.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/distribution.js"></script>
+<script src="js/domain/session-volume.js"></script>
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>

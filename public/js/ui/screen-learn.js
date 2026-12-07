@@ -33,7 +33,7 @@ function viewLearn(){
 const lrnUnit=(r,n)=>r.type==='weeks'?t('learn.weeks',{n}):t('learn.sets',{n});
 const lrnRow=(label,sub,value)=>uiRow({raw:true,label:esc(label),sub:sub?esc(sub):'',value:value});
 /* One proposal: was, would be, and why — every row a number the lifter can check. */
-const lrnInfo='<span class="abbr" aria-hidden="true"><i>i</i></span>';
+const lrnInfo=uiInfoGlyph();
 /* A row that is itself the (i) for an abbreviation: the whole row opens it,
    so the target is a full row tall rather than a 13 px circle inside one. */
 const lrnAbbrRow=(label,sub,value,ab)=>uiRow({raw:true,label:esc(label),sub:esc(sub),value:value,end:lrnInfo,onclick:"abbrSheet('"+ab+"')"});

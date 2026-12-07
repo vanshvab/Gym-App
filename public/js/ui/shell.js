@@ -34,8 +34,8 @@ function abbrSheet(k){
   sheet('<h3>'+esc(tr('Що означають скорочення'))+'</h3>'+ks.map(x=>'<div class="abrow'+(x===k?' on':'')+'"><b>'+esc(tr(abbrLabel(x)))+'</b><div><strong>'+esc(tr(ABBR[x][0]))+'</strong><span>'+esc(tr(ABBR[x][1]))+'</span></div></div>').join(''));
 }
 /* "MEV ⓘ": the term stays, the circle says it can be explained. */
-const abbr=(k,label)=>'<button class="abbr" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Що таке'))+' '+k+'">'+(label==null?k:label)+'<i>i</i></button>';
-const infoBtn=k=>'<button class="infob" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Пояснення'))+'">'+icon('info',16)+'</button>';
+const abbr=(k,label)=>'<button class="abbr" onclick="event.stopPropagation();abbrSheet(\''+k+'\')" aria-label="'+esc(tr('Що таке'))+' '+k+'">'+(label==null?k:label)+uiInfoGlyph()+'</button>';
+const infoBtn=k=>uiInfo({label:tr('Пояснення'),onclick:"event.stopPropagation();abbrSheet('"+k+"')"});
 /* The small circled "i" that goes after a term wherever it is printed. A
    span, not a button: it sits inside rows and tiles that are buttons
    themselves, and a button inside a button is not HTML — the parser closes
@@ -44,8 +44,7 @@ const ABBR_KEY={MEV:'MEV',MAV:'MAV',MRV:'MRV',RIR:'RIR',RPE:'RPE',e1RM:'E1RM','1
 function abbrInfo(k){
   const key=ABBR_KEY[k]; if(!key)return'';
   const open="event.stopPropagation();event.preventDefault();abbrSheet('"+key+"')";
-  return'<span class="abbri" role="button" tabindex="0" aria-label="'+esc(tr('Що таке'))+' '+esc(tr(abbrLabel(key)))+'" onclick="'+open+'" '+
-    'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){'+open+'}">i</span>';
+  return uiInfo({label:tr('Що таке')+' '+tr(abbrLabel(key)),onclick:open});
 }
 /* Put that circle after the first term found in a piece of escaped text:
    one per piece, so a sentence with three terms does not grow three circles.
@@ -566,7 +565,9 @@ let NOTESOPEN=false;
 /* The analysis as a short list: a coloured symbol for how serious it is, a
    title, one line of numbers, and the rest a tap away in a sheet, where the
    muscles are drawn as bars against their landmark instead of a sentence. */
-const COACH_SYM={bad:'!',warn:'!',ok:'✓',cool:'i'};
+const COACH_SYM={bad:'!',warn:'!',ok:'✓'};
+/* The neutral note's mark is the one (i) icon (icons.js), not a drawn letter. */
+const coachSym=(k,big)=>COACH_SYM[k]||icon('info',big?22:17);
 let COACHLIST=[];
 function coachNotes(list,o){
   o=o||{};
@@ -583,7 +584,7 @@ function coachNotes(list,o){
     /* One circle a row: after the term in the title, or else in the line under it. */
     let t=esc(tr(x.t)), u=esc(tr(sub));
     if(abbrHas(t))t=abbrMark(t); else u=abbrMark(u);
-    return'<button class="anrow" onclick="coachSheet('+i+')"><span class="ansym '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span>'+
+    return'<button class="anrow" onclick="coachSheet('+i+')"><span class="ansym '+esc(x.k||'')+'">'+coachSym(x.k)+'</span>'+
       '<span class="grow"><b>'+t+'</b>'+(sub?'<small>'+u+'</small>':'')+'</span>'+icon('fwd',16)+'</button>';
   }).join('');
   if(c.length>COACH_SHOW)h+='<button class="exmore" onclick="NOTESOPEN=!NOTESOPEN;render()">'+esc(tr(NOTESOPEN?'Згорнути':'Показати все'))+' · '+c.length+'</button>';
@@ -596,7 +597,7 @@ function coachSheet(i){
   const x=COACHLIST[i]; if(!x)return;
   let t=esc(tr(x.t)), u=x.s?esc(tr(x.s)):'', marked=false;
   if(abbrHas(t)){t=abbrMark(t);marked=true} else if(abbrHas(u)){u=abbrMark(u);marked=true}
-  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+COACH_SYM[x.k||'cool']+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
+  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+coachSym(x.k,1)+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
   if(x.items&&x.items.length){
     h+='<div class="anbars">'+x.items.map(function(it,n){
       const name=it.raw?usr(it.l):esc(tr(it.l));

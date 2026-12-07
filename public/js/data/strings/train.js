@@ -54,4 +54,17 @@ strings('train',{
   planDelete:       ['Delete plan', 'Видалити план'],
   planDeleteQ:      ['Delete “{name}”?', 'Видалити «{name}»?'],
   planDeleteBody:   ['The plan goes for good. Your logged workouts stay in the history.', 'План зникне назавжди. Записані тренування лишаться в історії.'],
+
+  /* muscles this session (showMuscles, domain/session-volume.js) */
+  musTitle:     ['Muscles this session', 'Мʼязи за сесію'],
+  musNone:      ['This workout has no sets that count as muscle volume.', 'У цьому тренуванні немає сетів, що рахуються в обсяг мʼязів.'],
+  musSum:       {en:{one:'{d} of {n} set done', other:'{d} of {n} sets done'},
+                 uk:{one:'Зроблено {d} з {n} сету', few:'Зроблено {d} з {n} сетів', many:'Зроблено {d} з {n} сетів', other:'Зроблено {d} з {n} сету'}},
+  musDone:      ['{d} of {p} today', '{d} з {p} сьогодні'],
+  musWeek:      ['Week {a} → {b}', 'Тиждень {a} → {b}'],
+  musOver:      ['{n} past MRV — more than this muscle recovers from in a week', 'На {n} понад MRV — більше, ніж мʼяз встигає відновити за тиждень'],
+  musKeyBefore: ['earlier this week', 'раніше цього тижня'],
+  musKeyDone:   ['done today', 'зроблено сьогодні'],
+  musKeyPlan:   ['still planned', 'ще заплановано'],
+  musCount:     ['A set counts 1 for the muscle the exercise is for and 0.5 for a muscle it also uses.', 'Сет рахується як 1 для мʼяза, на який вправа, і 0,5 — для допоміжного.'],
 });
