@@ -1,10 +1,10 @@
 /* OVERHUMAN — a vertical swipe that starts on the food diary scrolls the page
 
    What Ivan reported: on the phone the diary "does not scroll". A swipe that
-   begins on a diary element must move the page, whatever it lands on: a
-   meal's card or heading, a logged item (which also answers a horizontal
-   swipe with delete and a hold with a drag), the "add more" line, or the
-   buttons of the empty meals.
+   begins on a diary element must move the page, whatever it lands on: the
+   folded range of empty hours, the + of an empty hour, the hour column, the
+   rail, a logged item (which also answers a horizontal swipe with delete),
+   or the "add more" line under an hour's card.
 
    Real touch input, not wheel and not scrollBy: the swipe is sent through the
    browser's input layer (CDP Input.dispatchTouchEvent), so every touchstart /
@@ -78,19 +78,71 @@ const prod=OFF['7622202249785'];
 
   await show(`ST.food.log=(ST.food.log||[]).filter(x=>x.date!==today());save()`);
   await room();
-  await t('empty day: a meal button scrolls the page',()=>both('.mempty .pill'));
+  await t('empty day: the folded range scrolls the page',()=>both('.tlfold'));
+  await t('empty day: the + of an empty hour scrolls the page',()=>both('.tlempty'));
+  await t('empty day: the hour column scrolls the page',()=>both('.tlt'));
+  await t('empty day: the rail scrolls the page',()=>both('.tlrail'));
 
   await show(`const per=offFood(${JSON.stringify(prod)}).per;
     addFood({date:today(),t:8*60,name:'A',g:120,per});
     addFood({date:today(),t:8*60+5,name:'B',g:60,per});
     addFood({date:today(),t:13*60,name:'C',g:200,per});save()`);
   await room();
-  /* Ivan, 7 Dec: entries can be held and dragged between meals. A swipe that
-     does not wait for the hold must still scroll the page. */
-  await t('day with food: a logged item scrolls the page (the hold to drag does not take a swipe)',()=>both('.mcard .tlitem'));
-  await t('day with food: the meal card scrolls the page',()=>both('.mcard'));
-  await t('day with food: the meal heading scrolls the page',()=>both('.mhead'));
-  await t('day with food: "add more" scrolls the page',()=>both('.mcard .tlmore'));
+  await t('day with food: a logged item scrolls the page',()=>both('.tlitem'));
+  await t('day with food: the card scrolls the page',()=>both('.tlcard'));
+  await t('day with food: "add more" scrolls the page',()=>both('.tlmore'));
+  await t('day with food: the folded range scrolls the page',()=>both('.tlfold'));
+
+  /* What Ivan saw: the folded "00:00 – 21:00" could not be got into. One tap
+     on a fold must open every hour it stands for — a real tap, through the
+     touch layer. Expected, counted from the clock (19:30) and the food above
+     (08:00 and 13:00): before the tap the empty day reads 00–07 folded, 08,
+     09–12 folded, 13, 14–18 folded, 19 (now), 20–23 folded. */
+  await show(`FOPEN={};window.OFF13=${JSON.stringify(prod)}`);
+  await room();
+  /* The swipes above leave the page coasting; a tap during that coast only
+     stops it (as on a phone) and is not a click. Let it settle. */
+  await pg.waitForTimeout(1000);
+  await t('one tap on a fold opens all of its hours',async()=>{
+    const r=await pg.evaluate(()=>{const b=document.querySelector('.tlfold');b.scrollIntoView({block:'center'});
+      const q=b.getBoundingClientRect();return{x:q.left+q.width/2,y:q.top+q.height/2,n:document.querySelectorAll('.tlfold').length}});
+    if(r.n!==4)throw new Error('expected 4 folds before the tap, got '+r.n);
+    await pg.waitForTimeout(150);
+    await pg.touchscreen.tap(r.x,r.y);
+    await pg.waitForTimeout(300);
+    const after=await pg.evaluate(()=>({n:document.querySelectorAll('.tlfold').length,rows:document.querySelectorAll('.tl .tlr').length}));
+    /* 00–07 open: 8 hour rows, then 08, the fold 09–12, 13, the fold 14–18,
+       19, the fold 20–23 = 8+1+1+1+1+1+1 = 14 rows, 3 folds. */
+    if(after.n!==3||after.rows!==14)throw new Error('after the tap: '+after.n+' folds, '+after.rows+' rows; expected 3 and 14');
+  });
+  /* Hours a person opened stay open when the food around them goes: open
+     14–18, then delete the 13:00 entry. Expected: 09–13 folds again (five
+     empty hours in a row), 14–18 stay as five open rows. */
+  await t('an opened stretch stays open when the food before it is deleted',async()=>{
+    await pg.evaluate(()=>{FOPEN={};for(let i=14;i<=18;i++)FOPEN[i]=1;
+      foodState().log.filter(x=>x.date===today()&&x.t===13*60).forEach(x=>rmFood(x.id));render()});
+    await pg.waitForTimeout(200);
+    const r=await pg.evaluate(()=>[...document.querySelectorAll('.tl .tlr')].map(e=>e.classList.contains('gap')?'F':'R'));
+    /* 00–07 F, 08 R, 09–13 F, 14–18 RRRRR, 19 R, 20–23 F */
+    if(r.join('')!=='FRFRRRRRRF')throw new Error('rows read '+r.join(''));
+    await pg.evaluate(()=>{const per=offFood(OFF13).per;addFood({date:today(),t:13*60,name:'C',g:200,per});FOPEN={};render()});
+  });
+  await t('every fold tapped: the whole day is open, 24 hours',async()=>{
+    for(let k=0;k<6;k++){const r=await pg.evaluate(()=>{const b=document.querySelector('.tlfold');if(!b)return null;b.scrollIntoView({block:'center'});
+      const q=b.getBoundingClientRect();return{x:q.left+q.width/2,y:q.top+q.height/2}});
+      if(!r)break; await pg.waitForTimeout(100); await pg.touchscreen.tap(r.x,r.y); await pg.waitForTimeout(250)}
+    const after=await pg.evaluate(()=>({n:document.querySelectorAll('.tlfold').length,rows:document.querySelectorAll('.tl .tlr').length}));
+    if(after.n||after.rows!==24)throw new Error(after.n+' folds, '+after.rows+' rows');
+  });
+  await room();
+  await t('opened day: the + of an empty hour scrolls the page',()=>both('.tlempty'));
+  /* The meal cards are the other view of the same diary (Ivan, 7 Dec):
+     entries there are held to drag too, and a swipe must still scroll. */
+  await show(`ST.food.view='meals';save()`);
+  await room();
+  await t('meal view: a logged item scrolls the page',()=>both('.fmeal .tlitem'));
+  await t('meal view: the meal card scrolls the page',()=>both('.fmeal'));
+  await pg.evaluate(()=>{ST.food.view='hours';save()});
   await t('no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
 
   await P.close();

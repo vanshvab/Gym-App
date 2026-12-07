@@ -451,6 +451,14 @@ function moveFood(id,mid,index){
   save();
   return e;
 }
+/* An entry dragged to another time on the hours. Its meal follows the
+   time again (mid and its place cleared as values, so the clearing travels). */
+function retimeFood(id,t){
+  const e=(ST.food.log||[]).find(function(f){return f.id===id}); if(!e||!isFinite(t))return null;
+  e.t=clamp(Math.round(t),0,1439);e.mid=null;e.o=null;e.at=Date.now();
+  save();
+  return e;
+}
 /* Rename a meal, add one of your own, or put one away. */
 function mealSet(id,patch){
   if(!Array.isArray(ST.food.meals))ST.food.meals=[];

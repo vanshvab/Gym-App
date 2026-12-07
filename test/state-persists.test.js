@@ -139,6 +139,10 @@ const CONTROLS=[
       "moveFood(ST.food.log.find(x=>x.name==='Moved egg').id,'d',0)",
    read:"JSON.stringify(ST.food.log.filter(x=>x.name==='Moved egg').map(x=>[x.mid,x.o]))"},
 
+  {name:'the diary shown by meal, picked on its switch',
+   do:"NAV=[];setTab('food');render();[...document.querySelectorAll('.fdview button')][1].click()",
+   read:"ST.food.view"},
+
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

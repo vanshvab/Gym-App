@@ -12,6 +12,12 @@
    USDA egg values (155 kcal / 100 g). By hand: 30 g Philadelphia = 43.5 kcal,
    100 g egg = 155 kcal → breakfast 198.5 → "199".
 
+   Ivan, 21:06: "Ти змінив дизайн. Я не просив цього!" — the hours stay the
+   diary's look by default; the meal cards are a view to choose. On the
+   hours an entry is dragged to another hour and quarter, and the first hour
+   of each meal carries its name. His screenshot also showed a meal card
+   running off the right edge and "1 порція (100 g) (100 г)".
+
      node test/food-meals.test.js
 */
 const {boot}=require('./probe.js');
@@ -27,12 +33,12 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=()=>pg.waitForTimeout(300);
   pg.on('pageerror',e=>console.log('PAGEERR '+String(e.stack).split('\n').slice(0,3).join(' | ')));
-  const seed=()=>ev(r=>{ST.food.log=[];ST.food.meals=[];const b=offFood(r).per;
+  const seed=()=>ev(r=>{ST.food.log=[];ST.food.meals=[];ST.food.view='meals';const b=offFood(r).per;
     addFood({date:today(),t:480,name:'Philadelphia Light',g:30,per:b});
     addFood({date:today(),t:490,name:'Egg, boiled',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6}});
     addFood({date:today(),t:960,name:'Late snack',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6}});
     save();NAV=[];setTab('food');render()},OFF['5700419083360']);
-  const cards=()=>ev(()=>[...document.querySelectorAll('.mcard')].map(c=>({mid:c.dataset.mid,items:[...c.querySelectorAll('.tlitem .nm')].map(x=>x.textContent),tot:c.querySelector('.mtot').textContent})));
+  const cards=()=>ev(()=>[...document.querySelectorAll('.fmeal')].map(c=>({mid:c.dataset.mid,items:[...c.querySelectorAll('.tlitem .nm')].map(x=>x.textContent),tot:c.querySelector('.fmtot').textContent})));
   await seed();await settle();
 
   await t('My day\'s meal times are the meals, and each entry sits in the one nearest its time',async()=>{
@@ -44,8 +50,8 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(c[0].tot.replace(/[^\d ]/g,'').trim().split(/\s+/)[0],'199','43.5 + 155 = 198.5 kcal');
   });
   await t('the meals with nothing in them are one row of buttons, not cards',async()=>{
-    eq(await ev(()=>document.querySelectorAll('.mempty .pill').length>=2),true);
-    eq(await ev(()=>[...document.querySelectorAll('.mcard')].every(c=>c.querySelector('.tlitem'))),true);
+    eq(await ev(()=>document.querySelectorAll('.fmempty .pill').length>=2),true);
+    eq(await ev(()=>[...document.querySelectorAll('.fmeal')].every(c=>c.querySelector('.tlitem'))),true);
   });
 
   const drag=async(fromSel,toSel,where)=>{
@@ -63,19 +69,19 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await settle();
   };
   await t('holding the egg and dragging it onto the snack card moves it there, at that meal\'s time',async()=>{
-    const mid=await ev(()=>document.querySelectorAll('.mcard')[1].dataset.mid);
-    await drag('.mcard[data-mid="b"] .tlitem:nth-child(2)','.mcard:nth-of-type(2) .mlist','bottom');
+    const mid=await ev(()=>document.querySelectorAll('.fmeal')[1].dataset.mid);
+    await drag('.fmeal[data-mid="b"] .tlitem:nth-child(2)','.fmeal:nth-of-type(2) .fmlist','bottom');
     const e=await ev(()=>{const x=ST.food.log.find(f=>f.name==='Egg, boiled');return{mid:x.mid,t:x.t,at:typeof x.at}});
     eq(e,{mid:mid,t:960,at:'number'});
     eq((await cards())[0].items,['Philadelphia Light']);
   });
   await t('inside a meal it changes the order and keeps the time',async()=>{
-    await drag('.mcard:nth-of-type(2) .tlitem:nth-child(2)','.mcard:nth-of-type(2) .tlitem:nth-child(1)','top');
+    await drag('.fmeal:nth-of-type(2) .tlitem:nth-child(2)','.fmeal:nth-of-type(2) .tlitem:nth-child(1)','top');
     eq((await cards())[1].items,['Egg, boiled','Late snack']);
     eq(await ev(()=>ST.food.log.find(f=>f.name==='Egg, boiled').t),960);
   });
   await t('a short tap still opens the entry, a drag does not',async()=>{
-    await pg.tap('.mcard .tlitem .tlopen');await settle();
+    await pg.tap('.fmeal .tlitem .tlopen');await settle();
     eq(await ev(()=>NAV[NAV.length-1].screen),'foodedit');
   });
   await t('the entry\'s own screen moves it with buttons: Dinner, Save',async()=>{
@@ -103,6 +109,52 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await seed();
     await ev(()=>dishFromMeal(today(),'b'));await settle();
     eq(await ev(()=>[NAV[NAV.length-1].screen,RC.items.map(x=>x.g)]),['recipe',[30,100]]);
+  });
+  await t('the cards fit the screen: a long name and a four-figure total stay inside it (SE width)',async()=>{
+    await pg.setViewportSize({width:375,height:667});
+    await ev(()=>{ST.food.view='meals';ST.food.log=[];ST.food.meals=[];
+      addFood({date:today(),t:768,name:'Husetsburger - Spar',g:230,qty:1,unit:'порція',per:{kcal:453,p:17.8,c:40,f:24}});
+      addFood({date:today(),t:770,name:'Bama · Fruktdrikk med spirulinaekstrakt',g:330,qty:1,unit:'порція (330 ml)',per:{kcal:44,p:0,c:10,f:0}});
+      save();NAV=[];setTab('food');render()});await settle();
+    const out=await ev(()=>[...document.querySelectorAll('.fmeal,.fmeal *')].filter(e=>e.getBoundingClientRect().right>innerWidth+0.5).map(e=>e.className));
+    eq(out,[],'past the right edge');
+    await pg.setViewportSize({width:390,height:844});
+  });
+  await t('a unit that already says its weight is not followed by the grams again: "1 порція (330 ml)"',async()=>{
+    const m=await ev(()=>[...document.querySelectorAll('.tlmeta')].map(x=>x.textContent).find(x=>/330 ml/.test(x)));
+    eq(/\(330 ml\)\s*\(/.test(m),false,m);
+    eq(await ev(()=>amountText(200,2,'шт')),'2 шт (200 г)','a plain unit still says its grams');
+  });
+  await t('the diary opens on the hours unless the meal view was chosen, and the choice survives a reload',async()=>{
+    await ev(()=>{delete ST.food.view;NAV=[];setTab('food');render()});await settle();
+    eq(await ev(()=>[!!document.querySelector('.tl'),!!document.querySelector('.fmeals')]),[true,false],'hours by default');
+    await ev(()=>setFoodView('meals'));await settle();
+    await pg.reload({waitUntil:'load'});await pg.waitForTimeout(900);
+    eq(await ev(()=>{NAV=[];setTab('food');render();return[ST.food.view,!!document.querySelector('.fmeals')]}),['meals',true]);
+    await ev(()=>setFoodView('hours'));await settle();
+  });
+  await t('on the hours the first hour of each meal carries its name, once',async()=>{
+    await ev(r=>{ST.food.view='hours';ST.food.log=[];ST.food.meals=[];const b=offFood(r).per;
+      addFood({date:today(),t:480,name:'Philadelphia Light',g:30,per:b});
+      addFood({date:today(),t:9*60+10,name:'Egg, boiled',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6}});
+      save();NAV=[];setTab('food');FOPEN={};render()},OFF['5700419083360']);await settle();
+    const tags=await ev(()=>[...document.querySelectorAll('.tl .tlmeal')].map(x=>x.textContent));
+    const want=await ev(()=>{const ms=foodMeals(today()),a=mealOfEntry({t:480},ms),b=mealOfEntry({t:550},ms);
+      return [a,b].filter((x,i,l)=>l.indexOf(x)===i).map(id=>mealName(ms.find(m=>m.id===id)))});
+    eq(tags,want);
+  });
+  await t('on the hours, holding the egg and dropping it on the 12:00 row (top quarter) moves it to 12:00',async()=>{
+    await ev(()=>{FOPEN={};for(let i=0;i<24;i++)FOPEN[i]=1;render()});await settle();
+    await ev(()=>document.querySelector('.tl .tlr[data-h="12"]').scrollIntoView({block:'center'}));await pg.waitForTimeout(100);
+    const a=await ev(()=>{const r=[...document.querySelectorAll('.tl .tlitem')].find(x=>/Egg/.test(x.textContent)).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+    const b=await ev(()=>{const r=document.querySelector('.tl .tlr[data-h="12"]').getBoundingClientRect();return[r.left+r.width*0.7,r.top+2]});
+    await ev(([a,b])=>{const el=document.elementFromPoint(a[0],a[1]);
+      const pe=(type,x,y,t)=>(t||el).dispatchEvent(new PointerEvent(type,{pointerId:9,isPrimary:true,bubbles:true,clientX:x,clientY:y,pointerType:'touch'}));
+      pe('pointerdown',a[0],a[1]);window.__drag=[pe,a,b]},[a,b]);
+    await pg.waitForTimeout(520);
+    await ev(()=>{const [pe,a,b]=window.__drag;for(let k=1;k<=6;k++)pe('pointermove',b[0],a[1]+(b[1]-a[1])*k/6,document);pe('pointerup',b[0],b[1],document)});
+    await settle();
+    eq(await ev(()=>{const e=ST.food.log.find(f=>f.name==='Egg, boiled');return[e.t,e.mid,typeof e.at]}),[720,null,'number']);
   });
   console.log('\n'+pass+' passed, '+fail+' failed');
   await P.close();process.exit(fail?1:0);
