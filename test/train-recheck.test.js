@@ -43,7 +43,10 @@ const ok=(c,what,d)=>{if(c){pass++;console.log('PASS '+what)}else{fail++;console
     const m=await a.value(`(function(){const b=document.querySelector('.hero .abbr'),line=b.parentElement;
       const r=b.getBoundingClientRect(),h0=line.getBoundingClientRect().height;b.style.display='none';const h1=line.getBoundingClientRect().height;b.style.display='';
       return{w:r.width,h:r.height,dh:Math.abs(h0-h1)}})()`);
-    ok(m.w>=44&&m.h>=44,lang+' RIR: the "RIR (i)" target is at least 44 × 44',JSON.stringify(m));
+    /* Within one layout unit (1/64 px): 44 laid out at a fractional offset
+       can read 43.9992 depending on when the font arrived. */
+    const LU=1/64;
+    ok(m.w>=44-LU&&m.h>=44-LU,lang+' RIR: the "RIR (i)" target is at least 44 × 44',JSON.stringify(m));
     ok(m.dh<=0.5,lang+': and the line it sits in keeps its height',JSON.stringify(m));
     ok(a.clean(),lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();

@@ -1,8 +1,9 @@
 # Handoff — 🏋 Training & programmes (logger, exercises, plans/mesocycles)
 
-State on 2026-12-07 11:45. Everything below is shipped to main; nothing is half-done.
+State on 2026-12-07 13:40. Everything below is shipped to main; nothing is half-done.
 
 ## Shipped in this chat (newest first)
+- ecb913b header buttons 44 pt (--lbar = --tap + 13px); header test measures header taps (lint skips .appbar)
 - 2dcc4e7 row 66 reopened: logger totals are the app bar's 2nd row (#barRow, logBarHtml, .appbar.log, --lbar 53px) — one sticky layer, no iOS seam; clock reserves 1:00:00; labels keys train.lb*. test/logger-header-steady rewritten (per-frame scroll + 3 s ticks, see-through grid, one line). Awaits Ivan's iPhone confirmation — Chromium only
 - 9f6ec4b row 83 (P0, iPhone, Barbell Row): dayBare() in meso.js drops a leading "D1 - " from day names (newMeso + every draw beside our D-number); barbell warm-ups on the gym's plates (plates.js plateNearest), ramp sets carry gw and validate.js never questions an app-chosen number nor holds warm-ups to the working step; exPic photo lies over the eq icon (no empty square offline). test/logger-row83
 - 06b246d audit recheck D6 / D7 / D10 and the 44 px term button (.abbr); test/train-recheck.test.js
@@ -27,6 +28,7 @@ State on 2026-12-07 11:45. Everything below is shipped to main; nothing is half-
 - Asked earlier, not built: soreness "2 strong in a row" into MRV detection — 🧠's area, data is in ST.soreLog
 
 ## Pitfalls
+- layout-lint and its baseline skip .appbar: anything moved into the header leaves the lint's sight — measure it in logger-header-steady, never read a vanished baseline line as a fix.
 - Nothing in the logger page may be sticky at the top again: the header test fails on any sticky/fixed in main with top ≤ header height.
 - Photos (jsdelivr) are blocked in the sandbox: every exthumb.ph falls back to the eq icon in tests. To test a loaded photo, boot with page:{serviceWorkers:'block'} — the SW's fetches go past page.route.
 - Domain tests boot a FILES list without plan-list.js: a helper newMeso needs lives in meso.js, not plan-list.js.
