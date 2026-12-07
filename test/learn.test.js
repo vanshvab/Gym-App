@@ -918,6 +918,15 @@ t('hand landmarks: back to the table is written as a value with a time, never de
   B.lmSave('chest',{mev:6,mav:16,mrv:20});
   is(B.ST.profile.lmSet.chest.off,true,'saving the table values is going back to the table');
 });
+t('hand landmarks against an accepted learned MRV: the table is a real choice, the learned numbers are the default',()=>{
+  const {api:B}=boot();
+  B.ST.learn={on:true,dec:{'mrv:chest:gain':{choice:'accept',v:18,n:1,from:20,at:1}}};
+  is([B.lmDefault('chest').mrv,B.lmDefault('chest').mav,B.lmDefault('chest').learned],[18,16,1]);
+  ok(B.lmSave('chest',{mev:6,mav:16,mrv:20}));
+  is([B.lm('chest').mrv,B.lm('chest').set],[20,1],'choosing RP\'s 20 over the learned 18 was thrown away as "the default"');
+  ok(B.lmSave('chest',{mev:6,mav:16,mrv:18}));
+  is([B.ST.profile.lmSet.chest.off,B.lm('chest').mrv,B.lm('chest').learned],[true,18,1],'the learned numbers saved as hand numbers');
+});
 t('sync: the newer answer wins whole, for learning and for hand landmarks',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const i=src.indexOf('const syncAt='), j=src.indexOf('/* One active mesocycle');

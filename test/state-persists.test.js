@@ -101,7 +101,7 @@ const CONTROLS=[
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve})"},
 
   {name:'learning switched off on its own screen',
-   do:"setLearnS('off')",
+   do:"setLearnSw('0')",
    read:"({on:ST.learn.on})",
    also:x=>is(x.on,false,'off must be stored as false, not as a missing field')},
 

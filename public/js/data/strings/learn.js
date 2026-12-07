@@ -7,9 +7,7 @@ strings('learn',{
   proposals:  ['Proposals','Пропозиції'],
   inForce:    ['In force now','Діє зараз'],
   already:    ['Already learned','Уже враховано'],
-  learning:   ['Learning','Навчання'],
-  on:         ['On','Увімкнено'],
-  off:        ['Off','Вимкнено'],
+  learning:   ['Learn from my training','Вчитися на моїх тренуваннях'],
   accept:     ['Accept','Прийняти'],
   decline:    ['Decline','Відхилити'],
   reset:      ['Reset','Скинути'],
@@ -63,5 +61,6 @@ strings('learn',{
   srcLearned: ['learned from your blocks','вивчено з твоїх блоків'],
   startShort: ['start','старт'],
   srcPlan:    ['planning limit, not from RP','планова межа, не з RP'],
+  toLearned:  ['Back to learned','Назад до вивченого'],
   props:      {en:{one:'{n} proposal',other:'{n} proposals'},uk:{one:'{n} пропозиція',few:'{n} пропозиції',many:'{n} пропозицій',other:'{n} пропозиції'}}
 });

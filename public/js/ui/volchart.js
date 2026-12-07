@@ -95,12 +95,13 @@ const VCLM_N=Array.from({length:61},(_,i)=>i);
 function vcLmSheet(k){
   const L=lm(k); if(!L)return;
   window.__vl={k,v:{mev:L.mev,mav:L.mav,mrv:L.mrv},o:{mev:L.mev,mav:L.mav,mrv:L.mrv}};
-  const T=MUS[k], col=(x,lab)=>'<div class="lmcol"><div class="lmlab">'+abbr(lab)+'</div>'+wheelHtml('vl_'+x,VCLM_N,L[x])+'</div>';
+  /* The reset shows what will apply after it: the learned MRV if accepted. */
+  const D=lmDefault(k), col=(x,lab)=>'<div class="lmcol"><div class="lmlab">'+abbr(lab)+'</div>'+wheelHtml('vl_'+x,VCLM_N,L[x])+'</div>';
   sheet('<h3>'+esc(tr(mn(k)))+'</h3>'+
     '<p class="muted sm" style="margin:-4px 0 8px">'+esc(tr('Прямих сетів на тиждень'))+'</p>'+
     '<div class="lmw"><div class="whband"></div>'+col('mev','MEV')+col('mav','MAV')+col('mrv','MRV')+'</div>'+
     '<button class="btn block primary holds" id="vl_save" hidden onclick="vcLmSave()">'+esc(tr('Зберегти'))+'</button>'+
-    (L.set?'<button class="btn block" style="margin-top:10px" onclick="vcLmReset()">'+esc(tr('Стандартні'))+' · '+T.mev+' · '+T.mav+' · '+T.mrv+'</button>':''));
+    (L.set?'<button class="btn block" style="margin-top:10px" onclick="vcLmReset()">'+esc(D.learned?t('learn.toLearned'):tr('Стандартні'))+' · '+D.mev+' · '+D.mav+' · '+D.mrv+'</button>':''));
   ['mev','mav','mrv'].forEach(x=>wheelBind('vl_'+x,i=>vcLmSet(x,i)));
 }
 function vcLmSet(x,i){

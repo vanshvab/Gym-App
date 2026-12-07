@@ -159,13 +159,20 @@ function lmLearned(k){
   const T=MUS[k];
   return Math.max(T.mav,Math.min(Math.round(T.mrv*1.25),60,Math.round(d.v)));
 }
+/* What applies when the lifter has typed nothing: the learned MRV if one was
+   accepted, else the table. lmSave and the wheel sheet's reset use it too,
+   so "back to default" always means the numbers that will actually apply. */
+function lmDefault(k){
+  const L=MUS[k]; if(!L)return null;
+  const v=lmLearned(k);
+  if(!(v>0))return L;
+  return Object.assign({},L,{mrv:v,mav:Math.min(L.mav,v-1),own:1,learned:1});
+}
 function lm(k){
   const L=MUS[k]; if(!L)return null;
   const set=ST.profile&&ST.profile.lmSet&&ST.profile.lmSet[k];
   if(set&&!set.off&&set.mrv>0)return Object.assign({},L,{mev:set.mev,mav:set.mav,mrv:set.mrv,own:1,set:1});
-  const v=lmLearned(k);
-  if(!(v>0))return L;
-  return Object.assign({},L,{mrv:v,mav:Math.min(L.mav,v-1),own:1,learned:1});
+  return lmDefault(k);
 }
 
 /* The lifter's own MEV / MAV / MRV for one muscle. They have to rise in that
@@ -180,7 +187,10 @@ function lmSave(k,v){
   const a=Math.round(+v.mev),b=Math.round(+v.mav),c=Math.round(+v.mrv);
   if(!(a>=0&&b>a&&c>b&&c<=60))return false;
   ST.profile.lmSet=ST.profile.lmSet||{};
-  const T=MUS[k];
+  /* Numbers equal to what would apply anyway are not "mine": going back to
+     the default. Compared with lmDefault, not the table — with a learned MRV
+     accepted, picking the table's numbers is a real choice of its own. */
+  const T=lmDefault(k);
   if(a===T.mev&&b===T.mav&&c===T.mrv)ST.profile.lmSet[k]={off:true,at:Date.now()};
   else ST.profile.lmSet[k]={mev:a,mav:b,mrv:c,date:today(),at:Date.now()};
   save();return true;

@@ -26,8 +26,8 @@ function viewLearn(){
   if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
   const others=lrnOthers(); if(others)parts.push(others);
   parts.push(uiList(Object.keys(MUS).map(lrnLimitRow),t('learn.limits')),'<p class="sm muted">'+esc(t('learn.limitsNote'))+'</p>');
-  parts.push('<div class="k-sec">'+esc(t('learn.learning'))+'</div>',
-    uiChips([['on',t('learn.on')],['off',t('learn.off')]],on?'on':'off','setLearnS'));
+  /* An on/off setting is a switch, as everywhere else in the app (audit D1). */
+  parts.push(uiList([switchRow(t('learn.learning'),on,'setLearnSw')]));
   return uiScreen({title:t('learn.title'),body:uiStack.apply(null,parts)});
 }
 const lrnUnit=(r,n)=>r.type==='weeks'?t('learn.weeks',{n}):t('learn.sets',{n});
@@ -96,4 +96,4 @@ function lrnLimitRow(k){
 function learnAccept(k){learnDecide(k,'accept');render()}
 function learnReject(k){learnDecide(k,'reject');render()}
 function learnReset(k){learnDecide(k,'reset');render()}
-function setLearnS(v){setLearnOn(v==='on');render()}
+function setLearnSw(v){setLearnOn(v==='1');render()}
