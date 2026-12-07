@@ -1,38 +1,172 @@
-<!DOCTYPE html>
-<html lang="uk">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OVERHUMAN — Політика конфіденційності</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OVERHUMAN — Privacy</title>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="icon.png">
 <style>
   :root{color-scheme:dark light}
   body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0a0b;color:#e9e9ec}
   @media (prefers-color-scheme:light){body{background:#fff;color:#141416}}
   main{max-width:680px;margin:0 auto;padding:32px 20px 64px}
+  nav{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;margin:0 0 24px}
   h1{font-size:28px;line-height:1.2;margin:0 0 6px}
   h2{font-size:19px;margin:32px 0 8px}
-  p,li{opacity:.92}
-  .muted{opacity:.6;font-size:14px}
+  section+section{margin-top:72px;padding-top:32px;border-top:1px solid #8884}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 8px 8px 0;border-bottom:1px solid #8883}
+  .muted{opacity:.7;font-size:14px}
   a{color:#4f8cff}
 </style>
 </head>
-<body><main>
-<h1>Політика конфіденційності</h1>
-<p class="muted">OVERHUMAN · чернетка від 4 грудня 2026 р. Перед публікацією — перевірка юристом.</p>
+<body>
+<main>
+<nav><a href="#en" hreflang="en">English</a><a href="#uk" hreflang="uk">Українська</a><a href="terms.html">Terms · Умови</a></nav>
+
+<section id="en" lang="en">
+<h1>Privacy</h1>
+<p class="muted">OVERHUMAN (overhuman.app) · updated 7 December 2026</p>
+
+<h2>Who is responsible</h2>
+<p>OVERHUMAN is run by its owner, a private person in Norway, who decides how the data described here is used (the data controller under the GDPR, which applies in Norway through the EEA Agreement). Write to <a href="mailto:hello@overhuman.app">hello@overhuman.app</a> about anything on this page.</p>
+
+<h2>In short</h2>
+<ul>
+  <li>Without an account, everything you record stays on your phone.</li>
+  <li>With an account, your app data is kept on our server so it is not lost and is the same on your other devices.</li>
+  <li>Body and progress photos, your cycle and your "How's the day" answers never leave your phone.</li>
+  <li>AI features get numbers and codes, not your diary. A photo goes to a model only when you send it for that purpose.</li>
+  <li>No ads, no trackers, no analytics, nothing sold.</li>
+</ul>
+
+<h2>Only on your phone</h2>
+<ul>
+  <li><b>Body and progress photos.</b> Kept in the phone's own storage, shrunk and stripped of location and camera data. There is no copy on our server, so they are not on your other devices either.</li>
+  <li><b>Menstrual cycle and "How's the day"</b> (sleep, energy, mood, soreness you rate). Kept apart from everything else; not synced, not in the backup file, never sent to any AI.</li>
+  <li><b>Your sign-in token</b>, which the phone uses to prove it is you.</li>
+</ul>
+
+<h2>On our server when you sign in</h2>
+<ul>
+  <li><b>Account:</b> email address, name and nickname you choose; if you sign in with Google, Google's ID for your account.</li>
+  <li><b>Your app data:</b> workouts, plans and mesocycles, food diary, water, weight and measurements, sex, birth year and height (they enter the calculations), supplements you chose, settings, imports.</li>
+  <li><b>What you share with friends:</b> a summary of each workout (name, date, duration, total volume, the exercises and how many sets), likes, comments, messages, workout invitations, and a 256 px profile photo if you add one. Only your friends see them. Removing the profile photo deletes it from the server at once.</li>
+  <li><b>Reminders:</b> the address your browser gives for notifications, your time zone, quiet hours, and what to remind you of and when.</li>
+  <li><b>Technical records:</b> a fingerprint (hash) of your sign-in session and of sign-in codes, never the codes themselves; a record of each AI request (which feature, when, which model, how many tokens, what it cost — not what was asked); AI answers kept for reuse so the same question is not paid twice; your weekly report; and, to stop abuse, a fingerprint (hash) of your network address for a short time — the address itself is not stored.</li>
+</ul>
+
+<h2>What AI features send, and where</h2>
+<table>
+  <tr><th>Feature</th><th>What is sent</th><th>To whom</th></tr>
+  <tr><td>Explanations, exercise swap, weekly summary, building a plan</td><td>Numbers the app has already calculated, exercise IDs from the catalogue, rule codes. No notes, no food diary, no name or email.</td><td>Anthropic (Claude Haiku); DeepSeek if Anthropic is unavailable</td></tr>
+  <tr><td>Import: matching a file's columns</td><td>Column names and up to three rows in which every cell is only a number, a date or a time. Any other text is replaced on your phone before sending.</td><td>Anthropic or DeepSeek</td></tr>
+  <tr><td>Reading a program or workouts from text or a photo</td><td>The text or photo you chose to import.</td><td>DeepSeek, then Anthropic if needed</td></tr>
+  <tr><td>Reading a food label</td><td>The photo of the label you took.</td><td>DeepSeek, then Anthropic if needed</td></tr>
+  <tr><td>Body-fat estimate from photos</td><td>Only after a separate consent on its own screen, only for people 18 and over: the photos you chose for that estimate, your sex, age and height.</td><td>Anthropic (Claude Sonnet) only</td></tr>
+</table>
+<p>Body-fat photos are not stored, cached or logged on our server; only the estimate's numbers come back and stay with your body data. Your cycle and "How's the day" answers are never sent to any model. Anthropic processes data in the United States; DeepSeek processes data in China. Both receive the request only to answer it, under their own terms for API customers.</p>
+
+<h2>Other services we rely on</h2>
+<ul>
+  <li><b>Cloudflare</b> runs the app and the database.</li>
+  <li><b>Resend</b> delivers the sign-in email, so it receives your email address.</li>
+  <li><b>Google</b>, only if you choose "Sign in with Google".</li>
+  <li><b>Open Food Facts:</b> your phone asks it directly for a scanned barcode or the words you search, so it sees your network address.</li>
+  <li><b>USDA FoodData Central:</b> food searches pass through our server, so USDA sees the search words but not your address.</li>
+  <li><b>Hevy:</b> when you import from Hevy, your Hevy key or shared link passes through our server for that one request and is never stored. A shared link is opened by Cloudflare's browser service.</li>
+  <li><b>jsDelivr</b> serves the exercise photos, so it sees your network address.</li>
+  <li><b>Your browser's push service</b> (Apple, Google or Mozilla) carries reminders; their content is encrypted for your device.</li>
+</ul>
+
+<h2>Shared patterns (separate consent)</h2>
+<p>This is health data in the sense of Article 9 GDPR, so it is used only with your separate, explicit consent (Article 9(2)(a)), which you can withdraw at any time.</p>
+<ul>
+  <li><b>What is sent:</b> once a week, for each supplement or custom tag, its name and the average sleep, energy, training result, soreness and weight trend with and without it (or before and after you started).</li>
+  <li><b>What is not:</b> single days or dates, your account, email, name, age, weight, food, workouts, doses.</li>
+  <li><b>Anonymity:</b> sent under a random code made on your phone, without your account, so the server cannot link it to you.</li>
+  <li><b>Shown to others</b> only once at least 30 people stand behind a name; fewer are never shown.</li>
+  <li><b>Withdrawing:</b> switch it off in Settings → Private; everything sent under your code is deleted at once and the code is forgotten.</li>
+  <li>It is an observation, not a study: it does not mean a substance causes anything, and it is not medical advice.</li>
+</ul>
+
+<h2>How long</h2>
+<ul>
+  <li>Account and app data: as long as the account exists.</li>
+  <li>A sign-in lasts 180 days; a sign-in code works for 10 minutes.</li>
+  <li>Anonymous shared patterns: until you withdraw.</li>
+</ul>
+
+<h2>Deleting</h2>
+<ul>
+  <li><b>This phone:</b> Settings → Clear everything erases all data on the phone, the private cycle and day records included.</li>
+  <li><b>Your account and everything on our server:</b> write to <a href="mailto:hello@overhuman.app?subject=Delete%20my%20account">hello@overhuman.app</a> from the account's email address. We delete the account and all data stored with it within 30 days and confirm by email.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You can ask for a copy of your data, correct it, delete it, take it elsewhere (the app also exports a backup file), restrict or object to its use, and withdraw any consent. Write to <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. You can complain to the Norwegian Data Protection Authority, <a href="https://www.datatilsynet.no">Datatilsynet</a>.</p>
+
+<h2>Age</h2>
+<p>OVERHUMAN is for people 18 and over.</p>
+
+<h2>Changes</h2>
+<p>When this page changes, the date at the top changes. A change in what is collected or where it goes is announced in the app before it applies.</p>
+</section>
+
+<section id="uk" lang="uk">
+<h1>Конфіденційність</h1>
+<p class="muted">OVERHUMAN (overhuman.app) · оновлено 7 грудня 2026 р.</p>
+
+<h2>Хто відповідає</h2>
+<p>OVERHUMAN веде його власник, приватна особа в Норвегії, яка вирішує, як використовуються описані тут дані (контролер за GDPR, що діє в Норвегії через Угоду про ЄЕП). З будь-якого питання щодо цієї сторінки пиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>.</p>
 
 <h2>Коротко</h2>
-<p>Тренування, їжа, вага, заміри, фото, добавки й відповіді про самопочуття зберігаються на твоєму пристрої. Якщо ти входиш в акаунт, вони синхронізуються з нашим сервером, щоб не загубитись і бути на інших пристроях. Ми не продаємо дані й не показуємо рекламу.</p>
-
-<h2>Які дані</h2>
 <ul>
-  <li><b>Акаунт:</b> пошта, нікнейм, імʼя.</li>
-  <li><b>Тренування й харчування:</b> те, що ти записуєш.</li>
-  <li><b>Тіло:</b> вага, заміри, дата народження, зріст, стать. Фото прогресу не покидають пристрій.</li>
-  <li><b>Оцінка жиру за фото (лише якщо ти її ввімкнеш і погодишся):</b> коли просиш оцінку, обрані фото одного ракурсу, стать, вік і зріст надсилаються до Claude (Anthropic) лише для цієї відповіді. Фото на нашому сервері не зберігаються й не кешуються; зберігаються тільки числа оцінки, і їх можна видалити будь-коли. Для людей до 18 років недоступно.</li>
-  <li><b>Фото профілю:</b> якщо ти його додаєш, квадрат 256 px зберігається на сервері, щоб його бачили твої друзі — і тільки вони. Прибереш фото — воно зникне й із сервера.</li>
-  <li><b>Приватне:</b> менструальний цикл і відповіді «Як день» зберігаються лише на пристрої й не потрапляють у резервну копію.</li>
-  <li><b>Добавки й власні позначки:</b> те, що ти обрав чи додав, і позначки «прийнято / пропущено».</li>
-  <li><b>Сповіщення:</b> технічна адреса підписки на push, якщо ти їх увімкнув.</li>
+  <li>Без акаунта все, що ти записуєш, лишається на телефоні.</li>
+  <li>З акаунтом дані застосунку зберігаються на нашому сервері, щоб не загубитися й бути однаковими на інших пристроях.</li>
+  <li>Фото тіла й прогресу, цикл і відповіді «Як день» ніколи не покидають телефон.</li>
+  <li>Функції ШІ отримують числа й коди, а не твій щоденник. Фото йде до моделі лише тоді, коли ти надсилаєш його саме для цього.</li>
+  <li>Жодної реклами, трекерів, аналітики, жодного продажу даних.</li>
+</ul>
+
+<h2>Лише на телефоні</h2>
+<ul>
+  <li><b>Фото тіла й прогресу.</b> Лежать у сховищі самого телефона, зменшені й без даних про місце та камеру. Копії на нашому сервері немає, тож і на інших пристроях їх немає.</li>
+  <li><b>Менструальний цикл і «Як день»</b> (сон, енергія, настрій, крепатура за твоєю оцінкою). Зберігаються окремо від усього іншого: не синхронізуються, не потрапляють у файл резервної копії, ніколи не йдуть до ШІ.</li>
+  <li><b>Токен входу</b>, яким телефон підтверджує, що це ти.</li>
+</ul>
+
+<h2>На нашому сервері, якщо ти входиш в акаунт</h2>
+<ul>
+  <li><b>Акаунт:</b> пошта, імʼя й нікнейм, які ти обираєш; при вході через Google — ідентифікатор твого акаунта Google.</li>
+  <li><b>Дані застосунку:</b> тренування, плани й мезоцикли, щоденник їжі, вода, вага й заміри, стать, рік народження й зріст (вони входять у розрахунки), обрані добавки, налаштування, імпорти.</li>
+  <li><b>Те, чим ти ділишся з друзями:</b> підсумок кожного тренування (назва, дата, тривалість, загальний обʼєм, вправи й кількість сетів), лайки, коментарі, повідомлення, запрошення на тренування і фото профілю 256 px, якщо ти його додаєш. Бачать це лише твої друзі. Прибереш фото профілю — воно одразу зникне й із сервера.</li>
+  <li><b>Нагадування:</b> адреса, яку браузер дає для сповіщень, часовий пояс, тихі години, про що й коли нагадувати.</li>
+  <li><b>Технічні записи:</b> відбиток (хеш) сесії входу та кодів входу, а не самі коди; запис кожного запиту до ШІ (яка функція, коли, яка модель, скільки токенів, скільки коштувало — без змісту запиту); відповіді ШІ, збережені, щоб те саме питання не оплачувати двічі; твій тижневий звіт; і, щоб зупиняти зловживання, відбиток (хеш) твоєї мережевої адреси на короткий час — сама адреса не зберігається.</li>
+</ul>
+
+<h2>Що надсилають функції ШІ і куди</h2>
+<table>
+  <tr><th>Функція</th><th>Що надсилається</th><th>Кому</th></tr>
+  <tr><td>Пояснення, заміна вправи, тижневий підсумок, складання плану</td><td>Числа, які застосунок уже порахував, id вправ із каталогу, коди правил. Без нотаток, щоденника їжі, імені чи пошти.</td><td>Anthropic (Claude Haiku); DeepSeek, якщо Anthropic недоступний</td></tr>
+  <tr><td>Імпорт: зіставлення стовпців файла</td><td>Назви стовпців і до трьох рядків, де кожна клітинка — лише число, дата чи час. Будь-який інший текст замінюється ще на телефоні.</td><td>Anthropic або DeepSeek</td></tr>
+  <tr><td>Читання програми чи тренувань із тексту або фото</td><td>Текст чи фото, обрані тобою для імпорту.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
+  <tr><td>Читання етикетки продукту</td><td>Фото етикетки, зняте тобою для цього.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
+  <tr><td>Оцінка жиру за фото</td><td>Лише після окремої згоди на власному екрані і лише з 18 років: фото, обрані для цієї оцінки, стать, вік і зріст.</td><td>Лише Anthropic (Claude Sonnet)</td></tr>
+</table>
+<p>Фото для оцінки жиру не зберігаються, не кешуються й не записуються в журнали на нашому сервері; повертаються лише числа оцінки, і вони лишаються разом з іншими даними тіла. Цикл і відповіді «Як день» не надсилаються жодній моделі. Anthropic обробляє дані в США, DeepSeek — у Китаї. Обидва отримують запит лише для відповіді на нього, за власними умовами для клієнтів API.</p>
+
+<h2>Інші сервіси, на які ми спираємося</h2>
+<ul>
+  <li><b>Cloudflare</b> — хостинг застосунку й бази даних.</li>
+  <li><b>Resend</b> доставляє лист із кодом входу, тож отримує твою пошту.</li>
+  <li><b>Google</b> — лише якщо ти обираєш «Увійти через Google».</li>
+  <li><b>Open Food Facts:</b> телефон напряму питає його про відсканований штрихкод чи слова пошуку, тож він бачить твою мережеву адресу.</li>
+  <li><b>USDA FoodData Central:</b> пошук продуктів іде через наш сервер, тож USDA бачить слова пошуку, але не твою адресу.</li>
+  <li><b>Hevy:</b> під час імпорту з Hevy твій ключ Hevy чи посилання проходить через наш сервер лише для цього запиту й ніде не зберігається. Посилання відкриває браузерний сервіс Cloudflare.</li>
+  <li><b>jsDelivr</b> віддає фото вправ, тож бачить твою мережеву адресу.</li>
+  <li><b>Push-сервіс твого браузера</b> (Apple, Google чи Mozilla) доставляє нагадування; їхній зміст зашифрований для твого пристрою.</li>
 </ul>
 
 <h2>Спільні закономірності (за окремою згодою)</h2>
@@ -40,16 +174,34 @@
 <ul>
   <li><b>Що надсилається:</b> раз на тиждень, для кожної добавки чи власної позначки — її назва та середні значення сну, енергії, результату тренувань, крепатури й темпу ваги з нею і без неї (або до і після початку).</li>
   <li><b>Що не надсилається:</b> окремі дні й дати, акаунт, пошта, імʼя, вік, вага, їжа, тренування, дози.</li>
-  <li><b>Анонімність:</b> дані надсилаються під випадковим кодом, створеним на пристрої, без входу в акаунт; сервер не може повʼязати їх із тобою.</li>
-  <li><b>Показ:</b> узагальнене бачать інші користувачі, лише коли за назвою щонайменше 30 людей; менша кількість не розкривається.</li>
+  <li><b>Анонімність:</b> дані надсилаються під випадковим кодом, створеним на телефоні, без акаунта, тож сервер не може повʼязати їх із тобою.</li>
+  <li><b>Іншим показується</b>, лише коли за назвою щонайменше 30 людей; менша кількість не розкривається.</li>
   <li><b>Відкликання:</b> вимкни участь у «Налаштування → Приватне» — усе надіслане під твоїм кодом видаляється одразу, а код забувається.</li>
-  <li><b>Тлумачення:</b> це спостереження, а не дослідження. Воно не означає, що певна речовина щось спричиняє, і не є медичною порадою.</li>
+  <li>Це спостереження, а не дослідження: воно не означає, що речовина щось спричиняє, і не є медичною порадою.</li>
 </ul>
 
-<h2>Де і як довго</h2>
-<p>Сервер — Cloudflare (Workers і D1). Дані акаунта зберігаються, поки існує акаунт. Синхронізовані дані можна видалити в «Імпорт і дані».</p>
+<h2>Як довго</h2>
+<ul>
+  <li>Дані акаунта й застосунку — поки існує акаунт.</li>
+  <li>Вхід діє 180 днів; код входу — 10 хвилин.</li>
+  <li>Анонімні спільні закономірності — доки ти не відкличеш згоду.</li>
+</ul>
+
+<h2>Видалення</h2>
+<ul>
+  <li><b>Цей телефон:</b> «Налаштування → Очистити все» стирає всі дані на телефоні, зокрема приватні записи про цикл і день.</li>
+  <li><b>Акаунт і все на нашому сервері:</b> напиши на <a href="mailto:hello@overhuman.app?subject=Delete%20my%20account">hello@overhuman.app</a> з пошти акаунта. Ми видалимо акаунт і всі повʼязані з ним дані протягом 30 днів і підтвердимо листом.</li>
+</ul>
 
 <h2>Твої права</h2>
-<p>Доступ, виправлення, видалення, перенесення, обмеження обробки, відкликання згоди та скарга до Datatilsynet (Норвегія). Звернення — через пошту, вказану в застосунку.</p>
-</main></body>
+<p>Ти можеш попросити копію своїх даних, виправити їх, видалити, перенести (застосунок також експортує файл резервної копії), обмежити обробку чи заперечити проти неї й відкликати будь-яку згоду. Пиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>. Скаргу можна подати до норвезького органу захисту даних — <a href="https://www.datatilsynet.no">Datatilsynet</a>.</p>
+
+<h2>Вік</h2>
+<p>OVERHUMAN — для людей від 18 років.</p>
+
+<h2>Зміни</h2>
+<p>Коли ця сторінка змінюється, змінюється дата вгорі. Зміну в тому, що збирається чи куди йде, застосунок оголошує до того, як вона почне діяти.</p>
+</section>
+</main>
+</body>
 </html>

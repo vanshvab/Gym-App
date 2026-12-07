@@ -220,6 +220,92 @@ function claims(doc) {
     is(bad, [], 'ARCHITECTURE.md: core/ and domain/ never touch the DOM:');
   });
 
+  /* ---------- 7. the public legal pages ---------- */
+  /* public/privacy.html and public/terms.html tell people what happens to their
+     data. Every promise below is read back off the code it describes. */
+  const PAGE = { privacy: rd('public/privacy.html'), terms: rd('public/terms.html') };
+  const text = h => h.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const part = (h, lang) => {
+    const m = h.match(new RegExp('<section id="' + lang + '" lang="' + lang + '">([\\s\\S]*?)</section>'));
+    return m ? text(m[1]) : '';
+  };
+  const SECT = {};
+  Object.keys(PAGE).forEach(p => ['en', 'uk'].forEach(l => SECT[p + '.' + l] = part(PAGE[p], l)));
+
+  await t('both legal pages have an English and a Ukrainian section, and link to each other', () => {
+    is(Object.keys(SECT).filter(k => SECT[k].length < 500), [], 'missing or empty sections:');
+    ok(/href="terms\.html"/.test(PAGE.privacy) && /href="privacy\.html"/.test(PAGE.terms), 'the pages do not link to each other');
+  });
+  await t('the "draft, not reviewed by a lawyer" marker lives only in the repository', () => {
+    const leak = Object.keys(PAGE).filter(p => /draft|чернетк|lawyer|юрист|не перевірено/i.test(PAGE[p]));
+    is(leak, [], 'the public page carries the draft marker:');
+    ok(/NOT REVIEWED BY A LAWYER/.test(rd('docs/legal-questions.md')), 'docs/legal-questions.md lost its status line');
+  });
+  await t('every section gives the contact address', () => {
+    is(Object.keys(SECT).filter(k => SECT[k].indexOf('hello@overhuman.app') < 0), [], 'no contact in:');
+  });
+
+  /* Every outside service the code talks to, by host. The Worker's own fetches
+     and the hosts the page itself may reach (CSP connect-src / img-src).
+     A host not in this table is a new third party: name it on the privacy
+     page (both languages) and add it here. */
+  const PROVIDER = {
+    'api.anthropic.com': 'Anthropic', 'api.deepseek.com': 'DeepSeek', 'api.resend.com': 'Resend',
+    'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
+    'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
+    '*.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
+  };
+  const NOT_THIRD = {
+    'overhuman.app': 'ourselves',
+    'fdc.cache': 'a cache key for USDA answers, never fetched (worker/index.js)',
+    'rest': 'the RestTimer Durable Object stub URL (worker/push.js)',
+  };
+  await t('the privacy page names every outside service the code sends data to, in both languages', () => {
+    const hosts = new Set();
+    WORKER.forEach(({ src }) => (noComments(src).match(/https:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.slice(8))));
+    CSP.split('; ').filter(d => /^(connect|img)-src /.test(d)).forEach(d =>
+      d.split(' ').filter(x => /^https:\/\//.test(x)).forEach(u => hosts.add(u.slice(8))));
+    const unknown = [...hosts].filter(h => !PROVIDER[h] && !NOT_THIRD[h]);
+    is(unknown, [], 'hosts the code reaches that nobody has accounted for:');
+    const missing = [];
+    [...hosts].filter(h => PROVIDER[h]).forEach(h => ['en', 'uk'].forEach(l => {
+      if (SECT['privacy.' + l].indexOf(PROVIDER[h]) < 0) missing.push(PROVIDER[h] + ' (' + l + ')');
+    }));
+    is([...new Set(missing)], [], 'not named on the privacy page:');
+    ok(hosts.has('api.deepseek.com') && hosts.has('api.anthropic.com'), 'the host reader no longer sees the AI providers (self-check)');
+  });
+
+  await t('the numbers the legal pages state equal the code', () => {
+    const born = (WORKER.find(w => w.f === 'body-ai.js').src.match(/age < (\d+)\) return \{ error: 'bodyai\.minor'/) || [])[1];
+    ok(born, 'the body-fat route no longer refuses minors: the pages\' 18+ promise has nothing under it');
+    const days = CONST.SESSION_TTL / 864e5, mins = CONST.CODE_TTL / 60e3;
+    const K = (WORKER.find(w => w.f === 'research.js').src.match(/RESEARCH_K\s*=\s*(\d+)/) || [])[1];
+    const want = {
+      'privacy.en': [days + ' days', mins + ' minutes', 'at least ' + K + ' people', born + ' and over'],
+      'privacy.uk': [days + ' днів', mins + ' хвилин', 'щонайменше ' + K + ' людей', 'від ' + born + ' років'],
+      'terms.en': [born + ' or over'],
+      'terms.uk': ['з ' + born + ' років'],
+    };
+    const bad = [];
+    Object.keys(want).forEach(k => want[k].forEach(s => { if (SECT[k].indexOf(s) < 0) bad.push(k + ': "' + s + '"') }));
+    is(bad, [], 'the code says, the page does not:');
+  });
+
+  await t('the privacy page describes account deletion the way the code offers it', () => {
+    const inApp = WORKER.some(w => /DELETE FROM users\b/.test(w.src));
+    ['en', 'uk'].forEach(l => {
+      const s = PAGE.privacy.match(new RegExp('<section id="' + l + '"[\\s\\S]*?</section>'))[0];
+      if (inApp) ok(!/subject=Delete%20my%20account/.test(s), l + ': the Worker deletes accounts now; the page still sends people to email');
+      else ok(/mailto:hello@overhuman\.app\?subject=Delete%20my%20account/.test(s), l + ': there is no in-app deletion; the page must say how to ask for it');
+    });
+  });
+
+  await t('body-fat photos: the page promises they are not stored, and the code stores nothing of them', () => {
+    const src = noComments(WORKER.find(w => w.f === 'body-ai.js').src);
+    ok(!/INSERT INTO (?!ai_calls)/.test(src) && !/ai_cache/.test(src), 'worker/body-ai.js writes something other than the cost ledger');
+    ok(/not stored, cached or logged/.test(SECT['privacy.en']) && /не зберігаються, не кешуються/.test(SECT['privacy.uk']), 'the promise is gone from the page');
+  });
+
   console.log('');
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
