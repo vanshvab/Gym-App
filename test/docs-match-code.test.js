@@ -262,7 +262,7 @@ function claims(doc) {
   };
   await t('the privacy page names every outside service the code sends data to, in both languages', () => {
     const hosts = new Set();
-    WORKER.forEach(({ src }) => (noComments(src).match(/https:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.slice(8))));
+    WORKER.forEach(({ src }) => (noComments(src).match(/https?:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.replace(/^https?:\/\//, ""))));
     CSP.split('; ').filter(d => /^(connect|img)-src /.test(d)).forEach(d =>
       d.split(' ').filter(x => /^https:\/\//.test(x)).forEach(u => hosts.add(u.slice(8))));
     const unknown = [...hosts].filter(h => !PROVIDER[h] && !NOT_THIRD[h]);
@@ -298,6 +298,40 @@ function claims(doc) {
       if (inApp) ok(!/subject=Delete%20my%20account/.test(s), l + ': the Worker deletes accounts now; the page still sends people to email');
       else ok(/mailto:hello@overhuman\.app\?subject=Delete%20my%20account/.test(s), l + ': there is no in-app deletion; the page must say how to ask for it');
     });
+  });
+
+  /* The body-fat brief grew numbers on 7 Dec (f69c342): weight, its weekly change,
+     waist, neck, abdomen. Each one the route reads has to be on the page. */
+  await t('the privacy page lists everything the body-fat route sends to the model', () => {
+    const src = WORKER.find(w => w.f === 'body-ai.js').src;
+    const ctx = (src.match(/const ctx = \{([\s\S]*?)\};/) || [, ''])[1];
+    const keys = (ctx.match(/\b(\w+):\s*num\(/g) || []).map(k => k.replace(/:.*/, ''));
+    ok(keys.length >= 5, 'the context reader no longer sees body-ai.js\'s ctx (self-check): ' + keys);
+    const SAY = {
+      kg: ['weight', 'вага'], kgWeek: ['changed over the week', 'зміна за тиждень'],
+      waist: ['waist', 'талії'], neck: ['neck', 'шиї'], abdomen: ['abdomen', 'живота'],
+    };
+    const bad = [];
+    keys.forEach(k => {
+      if (!SAY[k]) { bad.push(k + ': sent to the model, not described (add it to the page and to SAY)'); return; }
+      if (SECT['privacy.en'].indexOf(SAY[k][0]) < 0) bad.push(k + ' (en)');
+      if (SECT['privacy.uk'].indexOf(SAY[k][1]) < 0) bad.push(k + ' (uk)');
+    });
+    const models = [/model:\s*'([^']+)'/, /escalate:\s*'([^']+)'/].map(r => (src.match(r) || [])[1]);
+    models.forEach(m => {
+      const fam = /opus/.test(m) ? 'Claude Opus' : /sonnet/.test(m) ? 'Claude Sonnet' : /haiku/.test(m) ? 'Claude Haiku' : m;
+      /* In the body-fat row itself: Haiku is named elsewhere on the page. */
+      [['en', /<tr><td>Body-fat[\s\S]*?<\/tr>/], ['uk', /<tr><td>Оцінка жиру[\s\S]*?<\/tr>/]].forEach(([l, re]) => {
+        const row = (PAGE.privacy.match(re) || [''])[0];
+        if (row.indexOf(fam) < 0) bad.push('model ' + m + ' (' + l + ' body-fat row)');
+      });
+    });
+    is(bad, [], 'the body-fat route sends what the page does not say:');
+  });
+
+  await t('the privacy page gives a legal basis for each use, in both languages', () => {
+    ['6(1)(b)', '6(1)(f)', '9(2)(a)'].forEach(b => ['en', 'uk'].forEach(l =>
+      ok(SECT['privacy.' + l].indexOf(b) >= 0, l + ': no ' + b)));
   });
 
   await t('body-fat photos: the page promises they are not stored, and the code stores nothing of them', () => {

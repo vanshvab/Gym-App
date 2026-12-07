@@ -111,3 +111,19 @@ analytics, no payments. Contact: hello@overhuman.app.
     Datatilsynet (Art. 33) and notice to users (Art. 34)?
 24. The page promises that a change in what is collected or where it goes is
     announced in the app before it applies. Is that the right commitment?
+
+## Risk register (compliance check, 7 December 2026)
+
+Severity × likelihood on the 1–5 scales of the legal-risk skill; score 10–15 is
+high, 16+ critical. An assessment to help the lawyer prioritise, not legal advice.
+
+| # | Risk | S | L | Score | Mitigation proposed | Owner |
+|---|---|---|---|---|---|---|
+| R1 | **DeepSeek receives personal data in China** (label photos, imported program text/photos, explanation fallback). No adequacy decision; several EU authorities (Italy, Berlin, the German notice to Apple/Google) acted against DeepSeek; Norway's parliament banned it on its devices. Our use is a classic controller → processor transfer, so SCCs + a transfer impact assessment would be needed, and may not be achievable. | 4 | 3 | 12 high | Stop sending anything that may identify a person to DeepSeek: Anthropic first for every feature, DeepSeek only for column names/numbers, or replace it with an EEA-hosted model. Until then the page names China plainly (done). | Ivan → 🤖 AI chat |
+| R2 | **No in-app account deletion.** GDPR accepts a request by email answered within a month, so the page is truthful; but deleting is manual work in D1, and Apple's guideline 5.1.1(v) requires initiation inside the app and says apps outside regulated sectors should not make people email. Blocks any App Store release. | 3 | 5 | 15 high | `DELETE /api/account` (re-confirmed with a code, deletes every row in one transaction) + a button in Profile; the test then forces the page to change. | 🛡 (with D2) + 🧩 |
+| R3 | **Synced health data without an explicit Art. 9 consent step.** Weight, measurements, food, training sync on sign-in; the page gives Art. 6(1)(b) only and no Art. 9 basis for them. | 4 | 3 | 12 high | A one-screen consent at first sync (what syncs, where, withdraw = delete account / stay local), stored as a stamped decision. | 🧩 + 🛡 |
+| R4 | **Controller identity**: the pages say "a private person in Norway"; Art. 13(1)(a) requires the controller's identity and contact details. | 3 | 3 | 9 medium | Name, postal contact (or an ENK with org. number) on the pages once Ivan decides. | Ivan |
+| R5 | **Transfer safeguards not stated** for the US providers (Art. 13(1)(f): the mechanism and how to get a copy). | 2 | 3 | 6 medium | Confirm DPF / SCCs per provider, accept each DPA, add one line per provider to the page. | Ivan + lawyer |
+| R6 | **Retention not enforced**: AI ledger, cached answers, expired sessions and sign-in-code fingerprints are never purged. | 2 | 3 | 6 medium | Nightly purge in the cron with stated periods; page states them. | 🛡 |
+| R7 | **Body-fat estimate sends more than photos** (since f69c342: weight, weekly change, waist, neck, abdomen; Opus on retry). Page updated and the test now ties it to the code; the consent screen's own wording must say the same. | 2 | 3 | 6 medium | Check the consent screen text lists the same items. | 📸 |
+| R8 | Friends features without report/block (App Store 1.2 for user-generated content). | 2 | 4 | 8 medium | Report and block in the friends area before a store release. | 📸 |

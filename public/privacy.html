@@ -57,6 +57,13 @@
   <li><b>Technical records:</b> a fingerprint (hash) of your sign-in session and of sign-in codes, never the codes themselves; a record of each AI request (which feature, when, which model, how many tokens, what it cost — not what was asked); AI answers kept for reuse so the same question is not paid twice; your weekly report; and, to stop abuse, a fingerprint (hash) of your network address for a short time — the address itself is not stored.</li>
 </ul>
 
+<h2>Why we may use it</h2>
+<ul>
+  <li><b>To give you the service you ask for</b> (GDPR Art. 6(1)(b)): the account, keeping your data in sync, friends, reminders, the AI features you open.</li>
+  <li><b>To keep the service safe</b> (legitimate interest, Art. 6(1)(f)): the short-lived fingerprint of your network address, limits on AI use, the record of AI cost.</li>
+  <li><b>With your separate, explicit consent</b> (Art. 9(2)(a)): the body-fat estimate from photos and the shared patterns. You can withdraw it at any time; what was done before stays lawful.</li>
+</ul>
+
 <h2>What AI features send, and where</h2>
 <table>
   <tr><th>Feature</th><th>What is sent</th><th>To whom</th></tr>
@@ -64,7 +71,7 @@
   <tr><td>Import: matching a file's columns</td><td>Column names and up to three rows in which every cell is only a number, a date or a time. Any other text is replaced on your phone before sending.</td><td>Anthropic or DeepSeek</td></tr>
   <tr><td>Reading a program or workouts from text or a photo</td><td>The text or photo you chose to import.</td><td>DeepSeek, then Anthropic if needed</td></tr>
   <tr><td>Reading a food label</td><td>The photo of the label you took.</td><td>DeepSeek, then Anthropic if needed</td></tr>
-  <tr><td>Body-fat estimate from photos</td><td>Only after a separate consent on its own screen, only for people 18 and over: the photos you chose for that estimate, your sex, age and height.</td><td>Anthropic (Claude Sonnet) only</td></tr>
+  <tr><td>Body-fat estimate from photos</td><td>Only after a separate consent on its own screen, only for people 18 and over: the photos you chose for that estimate (and an earlier set, if you compare), your sex, age and height, and, where you have recorded them, your weight, how it changed over the week, and your waist, neck and abdomen measurements.</td><td>Anthropic only (Claude Sonnet; Claude Opus if Sonnet cannot read the photos)</td></tr>
 </table>
 <p>Body-fat photos are not stored, cached or logged on our server; only the estimate's numbers come back and stay with your body data. Your cycle and "How's the day" answers are never sent to any model. Anthropic processes data in the United States; DeepSeek processes data in China. Both receive the request only to answer it, under their own terms for API customers.</p>
 
@@ -146,6 +153,13 @@
   <li><b>Технічні записи:</b> відбиток (хеш) сесії входу та кодів входу, а не самі коди; запис кожного запиту до ШІ (яка функція, коли, яка модель, скільки токенів, скільки коштувало — без змісту запиту); відповіді ШІ, збережені, щоб те саме питання не оплачувати двічі; твій тижневий звіт; і, щоб зупиняти зловживання, відбиток (хеш) твоєї мережевої адреси на короткий час — сама адреса не зберігається.</li>
 </ul>
 
+<h2>На якій підставі</h2>
+<ul>
+  <li><b>Щоб надати сервіс, який ти просиш</b> (GDPR, ст. 6(1)(b)): акаунт, синхронізація даних, друзі, нагадування, функції ШІ, які ти відкриваєш.</li>
+  <li><b>Щоб сервіс був безпечним</b> (законний інтерес, ст. 6(1)(f)): короткочасний відбиток мережевої адреси, обмеження використання ШІ, облік вартості ШІ.</li>
+  <li><b>За твоєю окремою явною згодою</b> (ст. 9(2)(a)): оцінка жиру за фото і спільні закономірності. Згоду можна відкликати будь-коли; те, що зроблено до того, лишається законним.</li>
+</ul>
+
 <h2>Що надсилають функції ШІ і куди</h2>
 <table>
   <tr><th>Функція</th><th>Що надсилається</th><th>Кому</th></tr>
@@ -153,7 +167,7 @@
   <tr><td>Імпорт: зіставлення стовпців файла</td><td>Назви стовпців і до трьох рядків, де кожна клітинка — лише число, дата чи час. Будь-який інший текст замінюється ще на телефоні.</td><td>Anthropic або DeepSeek</td></tr>
   <tr><td>Читання програми чи тренувань із тексту або фото</td><td>Текст чи фото, обрані тобою для імпорту.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
   <tr><td>Читання етикетки продукту</td><td>Фото етикетки, зняте тобою для цього.</td><td>DeepSeek, за потреби — Anthropic</td></tr>
-  <tr><td>Оцінка жиру за фото</td><td>Лише після окремої згоди на власному екрані і лише з 18 років: фото, обрані для цієї оцінки, стать, вік і зріст.</td><td>Лише Anthropic (Claude Sonnet)</td></tr>
+  <tr><td>Оцінка жиру за фото</td><td>Лише після окремої згоди на власному екрані і лише з 18 років: фото, обрані для цієї оцінки (і попередній набір, якщо порівнюєш), стать, вік і зріст, а також, якщо вони записані, вага, її зміна за тиждень і обхвати талії, шиї та живота.</td><td>Лише Anthropic (Claude Sonnet; Claude Opus, якщо Sonnet не може прочитати фото)</td></tr>
 </table>
 <p>Фото для оцінки жиру не зберігаються, не кешуються й не записуються в журнали на нашому сервері; повертаються лише числа оцінки, і вони лишаються разом з іншими даними тіла. Цикл і відповіді «Як день» не надсилаються жодній моделі. Anthropic обробляє дані в США, DeepSeek — у Китаї. Обидва отримують запит лише для відповіді на нього, за власними умовами для клієнтів API.</p>
 
