@@ -94,11 +94,23 @@ function toastKind(m){
   if(/^Спочатку|^Введи|^Вкажи|^Обери|^Додай хоча|Потрібн|^Жодного/i.test(m))return'warn';
   return'ok';
 }
+/* The toast stands on the lowest thing at the bottom — the tab bar, the
+   keyboard (both already in the CSS) or a screen's own bottom bar — and never
+   over it: it is a layer above the screen, it does not move the content. */
+function toastFit(el){
+  const bars=document.querySelectorAll('.k-bar,#wbar');
+  let top=window.innerHeight;
+  bars.forEach(function(b){
+    const r=b.getBoundingClientRect();
+    if(r.height>0&&r.top<window.innerHeight&&r.bottom>0)top=Math.min(top,r.top);
+  });
+  el.style.bottom=top<window.innerHeight?(window.innerHeight-top+12)+'px':'';
+}
 function toast(msg,opt){
   opt=opt||{};
   const kind=opt.kind||toastKind(msg), ic=opt.icon||{ok:'check',warn:'warn',bad:'warn',info:'info',event:/розвантаж/i.test(msg)?'sleep':/блок/i.test(msg)?'flame':'star'}[kind]||'info';
   let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
-  el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role',kind==='bad'?'alert':'status');
+  el=document.createElement('div');el.id='island';el.className='island tk-'+kind;el.msg=tr(msg);el.setAttribute('role',kind==='bad'?'alert':'status');
   /* Composed like an iOS banner, minus the app-name line — these are the
      app talking inside itself: an icon tile, the title in semibold and the
      detail in regular (the app's own heading/body weights), an action. */
@@ -108,16 +120,17 @@ function toast(msg,opt){
     (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'');
   if(opt.action)el.querySelector('.iact').onclick=function(){el.remove();opt.action.fn()};
   el.onclick=function(e){if(!e.target.closest||!e.target.closest('.iact'))hide()};
-  /* Flick it up into the Island to dismiss, as on iOS. */
+  /* Flick it down to dismiss. */
   let y0=null;
   if(el.addEventListener){
     el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
-    el.addEventListener('touchmove',e=>{if(y0==null)return;const dy=Math.min(0,e.touches[0].clientY-y0);
-      el.style.transform='translateX(-50%) translateY('+dy+'px) scale('+(1+dy/600)+')'},{passive:true});
+    el.addEventListener('touchmove',e=>{if(y0==null)return;const dy=Math.max(0,e.touches[0].clientY-y0);
+      el.style.transform='translateX(-50%) translateY('+dy+'px)'},{passive:true});
     el.addEventListener('touchend',e=>{if(y0==null)return;const dy=(e.changedTouches[0]||{}).clientY-y0;y0=null;
-      if(dy<-24)hide();else el.style.transform=''});
+      if(dy>24)hide();else el.style.transform=''});
   }
   document.body.appendChild(el);
+  toastFit(el);
   function hide(){el.classList.add('out');setTimeout(()=>el.remove(),260)}
   /* An event (a record, a finished block) is a moment, not a status: it opens
      wider out of the Island, stays longer and gives one light tap where the
