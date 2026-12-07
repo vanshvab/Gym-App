@@ -77,7 +77,10 @@ npx wrangler secret put FDC_API_KEY
 # Порядок, моделі та стелі витрат — у wrangler.toml [vars]:
 #   AI_PROVIDERS="claude,deepseek"  AI_IMPORT_MODEL="claude-haiku-5-5"
 #   DEEPSEEK_MODEL="deepseek-flash"
-#   AI_USER_DAY="20"  AI_USER_MONTH="150"  AI_DAY_USD="0.50"
+#   AI_STRONG_DAY="30" (Sonnet і сильніші, на людину за добу; Haiku і DeepSeek — без ліміту)
+#   AI_BURST_MIN="10"  AI_BURST_HOUR="120"  AI_USER_SHARE="0.25"  (захист від зловживань)
+#   AI_DAY_USD="0.50" (сигнал: лист на ALERT_EMAIL)  AI_DAY_USD_MAX="25" (запобіжник)
+#   Що кожна означає — SECURITY.md, «Стелі витрат».
 #
 # Перевірити, що й скільки коштувало:
 #   npx wrangler d1 execute overhuman --remote --command \

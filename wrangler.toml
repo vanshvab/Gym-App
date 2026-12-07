@@ -47,18 +47,29 @@ AI_PROVIDERS   = "claude,deepseek"
 AI_IMPORT_MODEL = "claude-haiku-5-5"
 DEEPSEEK_MODEL = "deepseek-flash"
 
-# Ceilings. Three of them, because they fail differently: a stolen session
-# cannot run up a bill overnight (day), nor slowly over weeks (month), and a
-# loop in our own code cannot either (the dollar budget for the whole app).
-# AI_DAY_USD at 0.50 is roughly 1,250 mapper calls a day on Haiku 5.5 - about
-# sixty times what fifty people actually use, and still a ceiling a runaway
-# hits within minutes.
-AI_USER_DAY    = "20"
-AI_USER_MONTH  = "150"
+# What AI may cost (worker/index.js aiLimits, worker/ai-guard.js guardLimits;
+# SECURITY.md, "Стелі витрат", explains each). Ivan's rule of 7 Dec: the light
+# models (Haiku, DeepSeek) have no allowance per person at all.
+#   AI_STRONG_DAY   calls a person a day on Sonnet and stronger models
+#   AI_BURST_MIN/HOUR  calls one account a minute / an hour, any model: far
+#                   past a hand on a phone, far short of a script
+#   AI_USER_SHARE   the most of AI_DAY_USD one account may spend in 24 h
+#   AI_DAY_USD      a SIGNAL: a letter to ALERT_EMAIL at 50/80/100 %, nobody
+#                   is refused for it
+#   AI_DAY_USD_MAX  the breaker: past it in 24 h every AI call is refused
+#                   (a loop in our own code), with its own letter
+#   AI_MAX_TOKENS / AI_IN_CHARS / AI_IMG_CACHE_D  one call's output, its input
+#                   (cut before it is paid for), how long a cached answer lives
+AI_STRONG_DAY  = "30"
+AI_BURST_MIN   = "10"
+AI_BURST_HOUR  = "120"
+AI_USER_SHARE  = "0.25"
 AI_DAY_USD     = "0.50"
+AI_DAY_USD_MAX = "25"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
+ALERT_EMAIL    = "hello@overhuman.app"
 
 # DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
 #   npx wrangler secret put DEEPSEEK_API_KEY
@@ -129,12 +140,16 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 AI_PROVIDERS   = "claude,deepseek"
 AI_IMPORT_MODEL = "claude-haiku-5-5"
 DEEPSEEK_MODEL = "deepseek-flash"
-AI_USER_DAY    = "20"
-AI_USER_MONTH  = "150"
+AI_STRONG_DAY  = "30"
+AI_BURST_MIN   = "10"
+AI_BURST_HOUR  = "120"
+AI_USER_SHARE  = "0.25"
 AI_DAY_USD     = "0.50"
+AI_DAY_USD_MAX = "25"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
+ALERT_EMAIL    = "hello@overhuman.app"
 
 [env.legacy.ai]
 binding = "AI"

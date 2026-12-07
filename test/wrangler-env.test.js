@@ -109,6 +109,58 @@ t('the service worker does not answer the Worker\'s paths either',function(){
   ok(/pathname\s*===\s*'\/login'/.test(SW),'and /login');
 });
 
+/* Every block, not only [vars]. A named environment inherits none of the
+   top-level tables — assets, D1, the AI binding, the Durable Object, the
+   cron — so each one the main deployment has must be repeated under
+   env.legacy with the same contents. The one thing allowed to differ is the
+   database id: two accounts, two databases, which is the point of the split.
+   Migrations are top-level only and shared, so they have no twin. */
+function tables(){
+  const out={};let cur=null;
+  TOML.split('\n').forEach(function(l){
+    const s=l.replace(/\s+#.*$/,'').trim();
+    if(!s||s[0]==='#')return;
+    const h=s.match(/^\[\[?\s*([A-Za-z0-9_.]+)\s*\]\]?$/);
+    if(h){cur=h[1];(out[cur]=out[cur]||[]).push({});return}
+    const m=s.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+    if(m){const at=cur||'';(out[at]=out[at]||[{}]);out[at][out[at].length-1][m[1]]=m[2].trim()}
+  });
+  return out;
+}
+const TABLES=tables();
+const TWINLESS=['','vars','migrations'];   /* top-level keys, the vars (tested above), shared migrations */
+Object.keys(TABLES).filter(n=>!/^env\./.test(n)&&TWINLESS.indexOf(n)<0).forEach(function(name){
+  t('['+name+'] is repeated under env.legacy with the same contents',function(){
+    const main=TABLES[name], leg=TABLES['env.legacy.'+name];
+    ok(leg,'the live deployment has no [env.legacy.'+name+']: a named environment inherits nothing, so it runs without it');
+    is(leg.length,main.length,'['+name+'] count');
+    main.forEach(function(m,i){
+      const a=Object.assign({},m), b=Object.assign({},leg[i]);
+      if(name==='d1_databases'){delete a.database_id;delete b.database_id}
+      is(b,a,'['+name+'] #'+(i+1)+' differs between the two deployments:');
+    });
+  });
+});
+t('the parser sees every block it is meant to compare',function(){
+  /* The loop above passes trivially if the parser finds no tables. */
+  ok(['assets','d1_databases','ai','durable_objects.bindings','triggers'].every(n=>TABLES[n]&&TABLES['env.legacy.'+n]),
+     'the parser no longer sees the blocks it is meant to compare: '+Object.keys(TABLES).join(', '));
+});
+t('both deployments are the same Worker',function(){
+  is((TABLES['env.legacy']||[{}])[0].name,TABLES[''][0].name,'name');
+});
+
+/* A variable nothing reads is a promise nothing keeps. AI_USER_DAY and
+   AI_USER_MONTH stayed in both blocks after the code stopped reading them
+   (row 81, 7 Dec), and SECURITY.md went on describing them as the ceiling
+   that stops a stolen session — a limit that no longer existed. */
+t('every variable set in [vars] is read by the Worker',function(){
+  const W=fs.readdirSync(path.join(__dirname,'..','worker')).filter(f=>/\.js$/.test(f))
+    .map(f=>fs.readFileSync(path.join(__dirname,'..','worker',f),'utf8')).join('\n');
+  const dead=Object.keys(block('vars')).filter(k=>!new RegExp("env\\."+k+"\\b|'"+k+"'").test(W));
+  is(dead,[],'set in wrangler.toml but read nowhere in worker/:');
+});
+
 console.log('');
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
