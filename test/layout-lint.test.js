@@ -51,7 +51,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    dots and charts that move their own content inside a still screen. Swipe
    rows move with a transform, not a scroll, so they need no entry. A new
    strip is added here on purpose, never to silence the check. */
-const HSCROLL='.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides';
+const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];

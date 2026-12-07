@@ -57,7 +57,7 @@ const ok=(c,what)=>is(!!c,true,what);
   const {swipe}=require('./thumb.js');
   const drag=async(dx,dy)=>{
     const pt=await p.evaluate(()=>{
-      const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')].find(x=>x.querySelector('.iconbtn.del'));
+      const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')].find(x=>x.querySelector('.iconbtn.del')||x.matches('[data-del]'));
       if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
       const el=row.querySelector('.nm')||row.firstElementChild;
       el.scrollIntoView({block:'center'});
@@ -93,7 +93,7 @@ const ok=(c,what)=>is(!!c,true,what);
        let the row change under this test and the feature stop working while
        the test crashed instead of failing. */
     const row=[...document.querySelectorAll('.lrow,.foodrow,.spread,.tlitem')]
-      .find(x=>x.querySelector('.iconbtn.del'));
+      .find(x=>x.querySelector('.iconbtn.del')||x.matches('[data-del]'));
     if(!row)throw new Error('no deletable row in the food diary — the markup changed again');
     const el=row.querySelector('.nm')||row.firstElementChild;
     return{onRow:swipeBlocked(el),onEmpty:swipeBlocked(document.querySelector('main'))};

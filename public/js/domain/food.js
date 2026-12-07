@@ -119,7 +119,8 @@ function foodPatch(o){
   const p={g:Math.round(o.g*10)/10,date:o.date,qty:null,unit:null};
   if(o.unit&&o.unit!=='г'&&+o.qty>0){p.qty=+o.qty;p.unit=String(o.unit).slice(0,30)}
   if(o.t!=null&&isFinite(o.t))p.t=clamp(Math.round(o.t),0,1439);
-  if(o.mid)p.mid=String(o.mid).slice(0,40);
+  /* A meal given as null is a value too: the entry follows its time again. */
+  if(o.mid!==undefined)p.mid=o.mid?String(o.mid).slice(0,40):null;
   return p;
 }
 function editFood(id,o){

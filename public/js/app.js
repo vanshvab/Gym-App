@@ -8,6 +8,7 @@
    ============================================================ */
 let SCREEN=null;                                  // the screen drawn last time
 let SCREENTAB=null;                               // and which tab it was on
+const ROOTY={};                                 // how far down each tab's own page was, when a screen opened over it
 function viewFor(cur,ob){
   if(cur){
     if(cur.screen==='log')return viewLog();
@@ -78,6 +79,10 @@ function render(){
   /* The full-screen search covers everything, so the page under it must not
      scroll: with it loose, the document's scrollbar comes and goes and the
      search's own field shifts sideways by a pixel or two as you type. */
+  /* Leaving a tab's own page for a screen above it (the food search, a
+     portion) remembers how far down the page was, so coming back is to the
+     same place — Ivan: adding a food threw the diary back to the top. */
+  if(was==null&&now!=null&&TAB===SCREENTAB)ROOTY[TAB]=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   /* Leaving the logger remembers how far down it was scrolled. */
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
@@ -158,6 +163,7 @@ function render(){
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
+  else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
   SCREEN=now;SCREENTAB=TAB;saveUI();
 }

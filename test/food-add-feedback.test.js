@@ -48,7 +48,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(i=>JSON.stringify(ST.gone||{}).includes(i),id),true,'tombstone for the undone entry');
   });
   await fresh();
-  await t('adding from the portion screen offers Undo too',async()=>{
+  await t('adding from the portion screen offers Undo too (the new entry in sight)',async()=>{
+    /* The diary is scrolled to the hour the food goes into (19:00, the clock),
+       so the entry lands on screen; out of sight the toast offers Show
+       instead — test/food-stay.test.js. */
+    await ev(()=>{FOPEN={};for(let i=0;i<24;i++)FOPEN[i]=1;render();document.querySelector('.tl .tlr[data-h="19"]').scrollIntoView({block:'center'})});await settle();
     await ev(r=>openPortion(Object.assign(offFood(r),{code:'7622202249785'})),RAW);await settle();
     await ev(()=>{const q=document.querySelector('#pf_q');q.value='100';q.dispatchEvent(new Event('input',{bubbles:true}))});
     await ev(()=>savePortion());await settle();

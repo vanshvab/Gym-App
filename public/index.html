@@ -2551,8 +2551,29 @@ textarea{resize:vertical;min-height:76px}
 .fmlist .tlitem.dragging{pointer-events:none;z-index:5;background:var(--tile);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:none}
 .fmlist .tlitem.dropb{box-shadow:0 -2px 0 var(--hi)}
 .fmlist.dropend{box-shadow:0 2px 0 var(--hi)}
+/* Picking entries (fSelBar): a tap marks the row in the body map's violet
+   and brings the bar of actions up over the tab bar; the page keeps room
+   for it so the last entry is never under it. */
+.tlitem .fpick{flex:0 0 auto;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-3);display:grid;place-items:center;color:#fff}
+.tlitem.sel .fpick{background:var(--bm-hi);box-shadow:none}
+.tlitem.sel{background:color-mix(in srgb,var(--bm-hi) 12%,transparent);border-radius:12px}
+.fselroom{padding-bottom:96px}
+.fselbar{position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:30;display:flex;align-items:center;gap:var(--sp-2);
+  padding:var(--sp-2) var(--sp-3);background:var(--tile);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(0,0,0,.18);max-width:var(--page-max,100%);margin-inline:auto}
+.fselbar.in{animation:fselin .2s ease-out}
+@keyframes fselin{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fselbar.in{animation:none}}
+.fseln{font-weight:600;white-space:nowrap}
+.fselacts{display:flex;gap:var(--sp-2);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0;flex:1}
+.fselacts::-webkit-scrollbar{display:none}
+.fselacts .k-chip{flex:0 0 auto;gap:6px;white-space:nowrap}
+.fselacts .k-chip.bad{color:var(--bad)}
+.tlitem.flash{animation:fflash 1.6s ease-out}
+@keyframes fflash{0%,30%{background:color-mix(in srgb,var(--bm-hi) 22%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.tlitem.flash{animation:none;outline:2px solid var(--bm-hi);outline-offset:-2px;border-radius:12px}}
 .fdview{margin-top:var(--sp-3)}
-.tlmeal{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin:0 0 var(--sp-1) var(--sp-1)}
+.tlmeal{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2);margin:0 var(--sp-1) var(--sp-1)}
+.tlmeal b{color:var(--fg);font-weight:600}
 .tl .tlitem{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tl .tlitem.dragging{pointer-events:none;position:relative;z-index:5;background:var(--tile);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .tl .tlr.drop .tlb{box-shadow:inset 0 0 0 2px var(--hi);border-radius:12px}
@@ -2721,7 +2742,7 @@ textarea{resize:vertical;min-height:76px}
 .pfname{margin:0;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .pfsum{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);border-radius:16px;background:var(--tile)}
 .pfsum.dim{opacity:.55}
-.m-p{--mc:var(--fg)} .m-f{--mc:var(--warn)} .m-c{--mc:var(--fg-3)}
+.m-p{--mk:var(--mp)} .m-f{--mk:var(--mf)} .m-c{--mk:var(--mc)}
 #pf_body{display:flex;flex-direction:column;gap:var(--sp-4)}
 #pf_body p{margin:0}
 .pfsum .fdnums{grid-template-columns:repeat(3,1fr);align-items:start}
@@ -2730,9 +2751,9 @@ textarea{resize:vertical;min-height:76px}
 .pfkc .fdn span{font-size:var(--fs-md)}
 .pfsum .fdn span{white-space:nowrap}
 .pfsum .fdnums .fdn b{font-size:min(24px,calc(100cqi / 4))}
-.fdn .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);margin-right:5px;vertical-align:1px}
+.fdn .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mk);margin-right:5px;vertical-align:1px}
 .pfratio{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
-.pfratio i{background:var(--mc);min-width:2px}
+.pfratio i{background:var(--mk);min-width:2px}
 .pfratiol{margin:0;text-align:center}
 .pfday{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pfday p{margin:0;color:var(--fg-2)}

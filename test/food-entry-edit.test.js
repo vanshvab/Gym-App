@@ -33,7 +33,8 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
       addFood({date:today(),t:8*60,name:'Mondelez test',g:100,per,code:'7622202249785'});save();NAV=[];setTab('food');render()},RAW);
     await settle();
   };
-  const open=async()=>{await pg.tap('.tlitem .tlopen');await settle()};
+  /* A tap picks the entry; Edit in the bar that comes up opens it (Ivan, 7 Dec). */
+  const open=async()=>{await pg.tap('.tlitem .tlopen');await settle();await pg.tap('#fselbar .k-chip');await settle()};
 
   await t('the label really says 552 kcal per 100 g',async()=>eq(await ev(r=>offFood(r).per.kcal,RAW),552));
 
@@ -114,10 +115,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(L.map(x=>x.date).sort(),[await ev(()=>addDays(today(),-1)),await ev(()=>today())].sort());
     eq(await ev(()=>sumFood(ST.food.log.filter(x=>x.date===today()||x.date===addDays(today(),-1))).kcal),2760,'2 × 1380');
   });
-  await t('delete at once with Undo: gone and tombstoned, then back under a new id',async()=>{
+  await t('pick, Delete in the bar: gone at once and tombstoned, then back under a new id with Undo',async()=>{
     await fresh();
     const id=(await log())[0].id;
-    await ev(()=>{const b=document.querySelector('.tlitem .iconbtn.del');b.click()});await settle();
+    await pg.tap('.tlitem .tlopen');await settle();
+    await ev(()=>{[...document.querySelectorAll('#fselbar .k-chip')].pop().click()});await settle();
     eq((await log()).length,0,'removed without asking');
     eq(await ev(i=>!!ST.gone['food:'+i],id),true,'tombstone');
     await pg.tap('#island .iact');await settle();

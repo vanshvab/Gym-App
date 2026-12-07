@@ -80,8 +80,10 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq((await cards())[1].items,['Egg, boiled','Late snack']);
     eq(await ev(()=>ST.food.log.find(f=>f.name==='Egg, boiled').t),960);
   });
-  await t('a short tap still opens the entry, a drag does not',async()=>{
+  await t('a short tap picks the entry (a drag does not); Edit in the bar opens it',async()=>{
     await pg.tap('.fmeal .tlitem .tlopen');await settle();
+    eq(await ev(()=>fSelIds().length),1,'picked');
+    await pg.tap('#fselbar .k-chip');await settle();
     eq(await ev(()=>NAV[NAV.length-1].screen),'foodedit');
   });
   await t('the entry\'s own screen moves it with buttons: Dinner, Save',async()=>{
@@ -138,10 +140,14 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
       addFood({date:today(),t:480,name:'Philadelphia Light',g:30,per:b});
       addFood({date:today(),t:9*60+10,name:'Egg, boiled',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6}});
       save();NAV=[];setTab('food');FOPEN={};render()},OFF['5700419083360']);await settle();
-    const tags=await ev(()=>[...document.querySelectorAll('.tl .tlmeal')].map(x=>x.textContent));
+    const tags=await ev(()=>[...document.querySelectorAll('.tl .tlmeal b')].map(x=>x.textContent));
     const want=await ev(()=>{const ms=foodMeals(today()),a=mealOfEntry({t:480},ms),b=mealOfEntry({t:550},ms);
       return [a,b].filter((x,i,l)=>l.indexOf(x)===i).map(id=>mealName(ms.find(m=>m.id===id)))});
     eq(tags,want);
+    /* with the meal's sum on the same line: 30 g Philadelphia 43.5 + 100 g egg 155 */
+    const line=await ev(()=>document.querySelector('.tl .tlmeal .num').textContent);
+    const k=await ev(()=>{const ms=foodMeals(today());return mealOfEntry({t:480},ms)===mealOfEntry({t:550},ms)});
+    if(k&&!/199/.test(line))throw new Error('meal sum '+line);
   });
   await t('on the hours, holding the egg and dropping it on the 12:00 row (top quarter) moves it to 12:00',async()=>{
     await ev(()=>{FOPEN={};for(let i=0;i<24;i++)FOPEN[i]=1;render()});await settle();
