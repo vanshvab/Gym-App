@@ -38,6 +38,31 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('the label really says 552 kcal per 100 g',async()=>eq(await ev(r=>offFood(r).per.kcal,RAW),552));
 
   await fresh();
+  /* Ivan saw "· Б 13" start a wrapped line. 2 × 100 g egg: the amount piece is
+     "2 шт (100 г)" in the Ukrainian build; here the unit is plain grams. Every
+     piece sits in its own no-wrap span and the dot stays at the end of the
+     piece before it, so no line can begin with a dot. */
+  await t('the line under a diary entry keeps each piece whole and never starts with a dot',async()=>{
+    await fresh();
+    const r=await ev(()=>{const sp=[...document.querySelectorAll('.tlitem .tlmeta > span')];
+      return {n:sp.length,nowrap:sp.every(x=>getComputedStyle(x).whiteSpace==='nowrap'),
+        text:sp.map(x=>x.textContent),lead:sp.some(x=>/^\s*·/.test(x.textContent))}});
+    eq(r.n,3,'amount, kcal, protein');
+    eq(r.nowrap,true,'no-wrap');
+    eq(r.lead,false,'a piece starting with a dot');
+    eq(r.text[0].slice(-1),'·','dot trails the first piece');
+    eq(r.text[2].slice(-1)==='·',false,'no dot after the last piece');
+  });
+  await t('the total under the amount is the most prominent number on the entry screen',async()=>{
+    await fresh();await open();
+    await pg.fill('#fe_q','250');await settle();
+    const r=await ev(()=>{const f=x=>parseFloat(getComputedStyle(document.querySelector(x)).fontSize);
+      return {tot:f('#fe_tot'),inp:f('#fe_q')}});
+    eq(r.tot>=20,true,'total at least 20px, got '+r.tot);
+    await ev(()=>formDraftList().forEach(d=>formDraftDrop(d.id||d)));
+    await fresh();
+  });
+
   await t('tapping an entry opens its own screen; Save is not offered until something changes',async()=>{
     await open();
     eq(await ev(()=>NAV[NAV.length-1].screen),'foodedit');

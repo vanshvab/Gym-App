@@ -338,6 +338,15 @@ function mealLegend(win){
    of "around training" hours reads as one band instead of a stack of bars;
    an empty hour is a hairline that logs food at that hour when tapped; an
    hour with food is a card with its own kcal total. */
+/* The line under a diary entry. Each piece is kept whole and the separator
+   stays at the end of the piece before it, so a wrapped line never starts
+   with a dot. */
+function entryMeta(i){
+  /* amountText already escapes its unit, the rest is plain text. */
+  const parts=(i.g?[amountText(i.g,i.qty,i.unit)]:[]).concat(
+    t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}).split(' · ').map(esc));
+  return parts.map(function(x,k){return '<span>'+x+(k<parts.length-1?' ·':'')+'</span>'}).join(' ');
+}
 function hourRow(label,items,hour,win,now){
   const k=win?win.kind:'', kc=items.reduce(function(s,i){return s+i.per.kcal*i.g/100},0);
   let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now?' now':'')+'"'+
@@ -356,7 +365,7 @@ function hourRow(label,items,hour,win,now){
     const dk=delKey('','',function(){return rmFood(safeId(i.id))},t('food.entryRemoved'));
     h+='<div class="tlitem"><button type="button" class="tlopen" aria-label="'+esc(t('food.entryOpen',{name:i.name}))+'" onclick="editEntry(\''+safeId(i.id)+'\')">'+
       foodIcon(i.name,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
-      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+esc(t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}))+'</span></span></button>'+
+      '<span class="tiny dim num tlmeta">'+entryMeta(i)+'</span></span></button>'+
       '<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
   });
   if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>';
@@ -1201,7 +1210,7 @@ function viewFoodEdit(p){
     '<input type="hidden" id="fe_u" value="'+ui+'">'+
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
       return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===ui)+'" onclick="fePickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':''),
-    '<div class="tiny dim num" id="fe_tot" role="status"></div>',
+    '<div class="num fetot" id="fe_tot" role="status"></div>',
     uiField({id:'fe_d',type:'date',label:t('food.entryDay'),value:e.date,oninput:'uiDirty(this)'}),
     uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}));
   const bar=uiBtn(t('food.entryCopy'),'feCopy()','')+uiBtn(t('food.entrySave'),'feSave()','primary k-idle',' data-save');
