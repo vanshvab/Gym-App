@@ -133,6 +133,7 @@ function setSheet(){
     '<div class="setrow2 setinline"><span>'+esc(tr('Відпочинок між сетами'))+'</span>'+
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
+    switchRow(t('warm.auto'),autoWarmOn(),'setAutoWarmS',{sub:t('warm.autoSub')})+
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
     (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
     '</div>';
@@ -168,6 +169,8 @@ function setSheet(){
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
+/* Off is stored as false, never as a missing field (CLAUDE.md, State). */
+function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}

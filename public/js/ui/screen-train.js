@@ -347,6 +347,14 @@ function beginDay(m,dayIdx,week){
     return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest||ST.settings.rest,hint:sg?sg.why:null,ss:groups[si],rec,
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
+  /* Two or three ramping sets before the first heavy lift of each muscle,
+     marked warm-up so they count towards nothing (domain/warmup.js). Added
+     before the plan snapshot, which reads working sets only. */
+  if(autoWarmOn())warmupTargets(entries).forEach(i=>{
+    const en=entries[i], W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
+    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true}));
+    en.sets=ramp.concat(en.sets);
+  });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
   ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:{},
@@ -405,7 +413,10 @@ function viewLog(){
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
     h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
-       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button></div>';
+       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button>'+
+       /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
+       (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',18)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
+       '</div>';
     if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
 
@@ -419,8 +430,12 @@ function viewLog(){
     h+='<div class="sets'+(eff?'':' noeffort')+'" style="margin-top:10px"><div class="sethead">'+
        '<span>Сет</span><span>Минуле</span><span>'+c1+'</span><span>'+c2+'</span>'+
        (eff?'<span>'+(timed?'':effortName()+(ei===0?abbrInfo(effortName()):''))+'</span>':'')+'<span>'+icon('check',16)+'</span></div>';
+    /* "Last time" lines up working set with working set: warm-ups, here or
+       in the last session, would otherwise shift every row by their count. */
+    const prevWork=prev?prev.entry.sets.filter(x=>!x.warm):[];
     en.sets.forEach((s,si)=>{
-      const ps=prev&&prev.entry.sets[si]&&prev.entry.sets[si].done?prev.entry.sets[si]:null;
+      const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
+      const ps=!s.warm&&prevWork[wi]&&prevWork[wi].done?prevWork[wi]:null;
       const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
       /* Last time, in a column of its own. It used to be the placeholder
          inside the weight box, which disappears the moment anything is typed
@@ -1152,3 +1167,27 @@ function actYear(W,D){
     '<span class="bar"><i style="height:'+(m.n?Math.max(8,m.n/mx*100):0).toFixed(0)+'%"></i></span><small>'+esc(m.l)+'</small></div>').join('')+'</div>'+
     '<div class="actlegend"><span>Тренувань за місяць</span></div>';
 }
+
+/* Plates on each side for every working set of a barbell lift, and the gym's
+   bar and plates as chips under it. A popup: no typing. */
+function plateSheet(ei){
+  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
+  const G=plateGym();
+  const rows=en.sets.map((s,si)=>({s,si})).filter(x=>!x.s.warm||x.s.w>0).map(x=>{
+    const w=+(x.s.w===''?(en.tgt&&en.tgt.w)||0:x.s.w), r=platesFor(w,G.bar,G.plates);
+    const label=x.s.warm?'W':String(en.sets.slice(0,x.si).filter(y=>!y.warm).length+1);
+    const what=!(w>0)?'—':r.under?t('plates.under',{bar:fmtNum(G.bar)}):!r.side.length?t('plates.empty'):
+      r.side.map(fmtNum).join(' + ')+(r.exact?'':' · '+t('plates.near',{kg:fmtNum(r.total)}));
+    return'<div class="lrow" data-plate-row="'+x.si+'"><span class="emic"><b>'+label+'</b></span><span class="grow"><b class="num">'+(w>0?fmtNum(w)+' кг':'—')+'</b>'+
+      '<small style="display:block">'+esc(what)+'</small></span></div>';
+  });
+  sheet('<h3>'+esc(t('plates.title'))+'</h3><p class="tiny dim" style="margin:-4px 0 10px">'+esc(t('plates.perSide',{bar:fmtNum(G.bar)}))+'</p>'+
+    '<div class="card" style="padding:4px 14px">'+rows.join('')+'</div>'+
+    '<div class="k-sec" style="margin-top:14px">'+esc(t('plates.bar'))+'</div>'+
+    '<div id="platebar">'+uiChips(BAR_CHOICES.map(k=>[String(k),fmtNum(k)+' кг']),String(G.bar),'plateBarPick')+'</div>'+
+    '<div class="k-sec" style="margin-top:10px">'+esc(t('plates.have'))+'</div>'+
+    '<div id="platehave">'+uiChips(PLATE_ALL.map(k=>[String(k),fmtNum(k)]),G.plates.map(String),'platePick')+'</div>');
+  window.__plateEi=ei;
+}
+function plateBarPick(v){plateSetBar(+v);plateSheet(window.__plateEi)}
+function platePick(v){plateToggle(+v);plateSheet(window.__plateEi)}

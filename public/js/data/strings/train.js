@@ -137,3 +137,22 @@ strings('prog',{
   none:        ['Nothing logged yet.', 'Записів ще немає.'],
   noneCurrent: ['Nothing from the current plan or the last 4 weeks yet. Older history is under All.', 'Ще нічого з поточного плану чи за 4 тижні. Старіша історія — в «Усі».'],
 });
+
+/* warm-up sets (domain/warmup.js) */
+strings('warm',{
+  auto:    ['Warm-up sets automatically', 'Розминкові сети автоматично'],
+  autoSub: ['2–3 lighter sets before the first heavy lift of each muscle. They count towards nothing.', '2–3 легші сети перед першою важкою вправою на мʼяз. Нікуди не рахуються.'],
+});
+
+/* plates on the bar (domain/plates.js) */
+strings('plates',{
+  chip:    ['Plates', 'Диски'],
+  title:   ['Plates on each side', 'Диски на кожну сторону'],
+  perSide: ['On a {bar} kg bar', 'На грифі {bar} кг'],
+  empty:   ['Empty bar', 'Порожній гриф'],
+  under:   ['Lighter than the {bar} kg bar', 'Легше за гриф {bar} кг'],
+  near:    ['exactly cannot be made, nearest {kg} kg', 'точно не скласти, найближче {kg} кг'],
+  bar:     ['Bar in your gym', 'Гриф у твоєму залі'],
+  have:    ['Plates in your gym, kg', 'Диски в твоєму залі, кг'],
+});
+
