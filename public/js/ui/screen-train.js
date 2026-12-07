@@ -118,7 +118,7 @@ function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
   const own=(ST.customEx||[]).length, last=(typeof acts==='function'?acts():[])[0];
   const what=last?tr((ACT[last.type]||ACT.other).n):'';
-  return'<div id="trainmanage" class="k-stack" style="margin-top:var(--sp-5)">'+uiList([
+  return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
@@ -126,7 +126,7 @@ function trainManage(m,w){
     uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
       sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
     uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
-  ],t('train.manage'))+'</div>';
+  ])+'</div>';
 }
 function emptyDay(id,i,w){
   const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;
@@ -1207,25 +1207,25 @@ function actCalendar(W,D){
 }
 /* One day is a cell: the level is how many sets, a dot is another kind of
    movement on the same day, a ring is today, a faint dot is a day to come.
-   Month edges are stepped by day, the way a calendar prints them. */
+   A month is named over its first column; no lines cut the grid. */
 function actHeat(W,D){
   const now=today(); let mx=0; Object.keys(D.sets).forEach(d=>{if(d>=W.from)mx=Math.max(mx,D.sets[d])});
-  const mo=d=>d.slice(0,7);
   let cols='',labs='',seen=-1;
   for(let ws=W.from;ws<=W.to;ws=addDays(ws,7)){
-    const mm=new Date(addDays(ws,6)+'T12:00:00');
+    /* A month is named over the column of its first Monday, so two names
+       are always at least four columns apart and never collide. */
+    const mm=new Date(ws+'T12:00:00');
     if(mm.getDate()<=7&&mm.getMonth()!==seen){seen=mm.getMonth();labs+='<span>'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
     else labs+='<span></span>';
     let col='';
     for(let i=0;i<7;i++){const d=addDays(ws,i);
-      const edge=(i>0&&mo(addDays(d,-1))!==mo(d)?' mt':'')+(ws>W.from&&mo(addDays(d,-7))!==mo(d)?' ml':'');
-      col+='<i data-d="'+d+'" class="'+(d>now?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):''))+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+edge+'"></i>'}
+      col+='<i data-d="'+d+'" class="'+(d>now?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):''))+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+'"></i>'}
     cols+='<div>'+col+'</div>';
   }
   const side=WD7.map(x=>'<span>'+tr(x)+'</span>').join('');
   return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div>'+
     '<div class="cols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+cols+'</div></div></div>'+
-    '<div class="actlegend"><span class="scale">'+esc(t('train.legendLess'))+' <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.legendMore'))+'</span>'+
+    '<div class="actlegend"><span class="scale">'+esc(t('train.legendLess'))+' <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.legendMore'))+'</span>'+
     (Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
 }
 /* A tap on a day says what was there; a day with a workout offers to open it. */

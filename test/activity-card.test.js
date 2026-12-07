@@ -10,7 +10,8 @@
      c. nothing last week, a workout the week before, none this week -> 0
      d. another activity in a week counts like a workout -> 2
    And a tap on a day with a workout says the date and what was there, and
-   its Open button opens that workout.
+   its Open button opens that workout. Month names (Ivan saw "Sept Oct"
+   crowded at the left) stand over each month's first Monday, 4+ columns apart.
 
      node test/activity-card.test.js
 */
@@ -50,6 +51,14 @@ const STREAK=(offs,moveOffs)=>{
       ok(/\d/.test(txt)&&/set/.test(txt),'no hint: '+JSON.stringify(txt));
       await pg.click('#island .iact');await pg.waitForTimeout(400);
       ok(await pg.evaluate(()=>!!document.querySelector('.hsheet')),'the workout did not open');
+    });
+    await t('month names stand over the first Monday of each month and never crowd',async()=>{
+      const r=await P.page.evaluate(()=>{ST.settings.actRange='q';save();render();
+        const labs=[...document.querySelectorAll('.actheat .mos span')], cols=[...document.querySelectorAll('.actheat .cols>div')];
+        return labs.map((l,i)=>l.textContent?{i,d:cols[i].querySelector('i').getAttribute('data-d')}:null).filter(Boolean)});
+      ok(r.length>=2,'fewer than two month names: '+JSON.stringify(r));
+      r.forEach(x=>ok(+x.d.slice(8)<=7&&new Date(x.d+'T12:00:00').getDay()===1,'a name over '+x.d+', not a first Monday'));
+      for(let k=1;k<r.length;k++)ok(r[k].i-r[k-1].i>=4,'two names '+(r[k].i-r[k-1].i)+' columns apart');
     });
   }finally{await P.close()}
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
