@@ -1347,6 +1347,8 @@ function openPortion(f){
   PFST={u:u,q:fnum(qty,2),t:pickTime()!=null?pickTime():minsNow(),sug:true};
   if(SHEET)closeSheet();
   go('portion');
+  /* The pad comes up at once, on the amount, as the system keyboard did not. */
+  setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
   if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
 }
 /* A food's page. What is decided here is the amount, so the amount and its
@@ -1382,7 +1384,11 @@ function viewPortion(){
     '</div>';
   /* The unit sits with the amount, in the bar at the thumb (Ivan: up at the
      top it was out of reach and the labels did not fit their segments). */
-  const bar='<div class="pfbar grow">'+(units.length>1?unitChips(units,u,'pfPickUnit'):'')+'<div class="pfrow"><label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8"'+(PFST.sug?' data-sug':'')+' value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+  const bar='<div class="pfbar grow">'+(units.length>1?unitChips(units,u,'pfPickUnit'):'')+'<div class="pfrow"><label class="fdamt grow">'+
+      /* The app's own number pad (kit.js), not the system keyboard: no iOS
+         shake, no tab bar under it, "/" for half a packet (Ivan, 7 Dec,
+         after MacroFactor). Its Done adds, as the button does. */
+      uiPadField({id:'pf_q',value:PFST.q,label:tr('Кількість'),oninput:'pfCalc()',sug:PFST.sug,max:8,attrs:' data-done="savePortion"'})+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
     uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"')+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
@@ -1448,11 +1454,6 @@ function dishFromMeal(d,mid){
 }
 function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
 function pfOther(){if(PF&&PF.code)scanSheet('label',{code:PF.code})}
-/* The amount box opens holding the last portion. Focused, all of it is
-   selected, so what is typed replaces it: typing 250 into "100" gave
-   "100250". The selection waits a tick (iOS places the caret after focus),
-   and the mouseup that ends a click is kept from undoing it. */
-function pfSel(el){el._sel=1;setTimeout(function(){try{el.setSelectionRange(0,el.value.length)}catch(e){}},0)}
 /* Grams for what is in the amount box now. */
 function pfGrams(){
   const q=decNum(($('#pf_q')||{}).value), u=PFU[+(($('#pf_u')||{}).value)||0]||PFU[0];
@@ -1589,7 +1590,7 @@ function pfPickUnit(i){
 }
 function pfUnit(){
   const u=PFU[+(($('#pf_u')||{}).value)||0]; const q=$('#pf_q');
-  if(q){q.value=(u.n==='г'||u.n==='мл')?'100':'1';if(document.activeElement===q)pfSel(q)}
+  if(q){q.value=(u.n==='г'||u.n==='мл')?'100':'1';if(typeof PADEL!=='undefined'&&PADEL===q)PADFRESH=true}
   pfCalc();
 }
 function pfFav(){

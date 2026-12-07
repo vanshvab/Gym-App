@@ -17,6 +17,9 @@ Rules: CLAUDE.md + project rules. Ship only via scripts/ship.sh. Reply to Ivan i
 - 04fc411 food page holds still while typing (split per 100 g, over-limit/no-target share the day slot); OFF names HTML-decoded (offText).
 - Diary as meals (this wave's last ship): foodMeals/dayMeals/moveFood/mealSet in domain/food.js; meal cards, empty meals as pills, hold-and-drag (mealDrag), entry screen meal chips, mealedit screen, dishFromMeal.
 
+## Shared number pad (kit.js) — for the logger chat and anyone
+- `uiPadField({id,value,label,oninput,sug,max,attrs})` draws the field (inputmode="none": no system keyboard); a tap on any `[data-pad]` opens the pad, `padOpen(el)` / `padClose()` by hand. Keys 1–9 0 , / space ⌫ hide Done; first key replaces; `data-done="fnName"` on the field names the global function run on Done; hardware keys map to the same keys. While up: `html.pad` (tab bar away, `--padh` lifts `.k-bar`). `decNum()` reads fractions ("1 1/2" = 1.5). Test: test/number-pad.test.js. The portion uses it; the set logger still uses the system pad (screen-train.js note) — switch by drawing its fields with uiPadField.
+
 ## Open
 - Golden set: Norfersk photo itself is not in test/fixtures/labels (only its values in food-label.test.js) — needs Ivan's photo.
 - OFF product photos: CSP img-src in worker/headers.js (🛡 zone) blocks images.openfoodfacts.org.

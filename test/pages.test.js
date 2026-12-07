@@ -82,6 +82,11 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(await has('#wkbar'),'the workout bar is not showing on a plain screen, so this proves nothing');
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
     ok(!(await has('#wkbar')),'the workout bar lies over the portion bar');
+    /* The portion opens with the app's number pad up: the bar stands on it. */
+    await pg.waitForTimeout(100);
+    const k=await pg.evaluate(()=>[document.querySelector('.k-bar').getBoundingClientRect().bottom,document.getElementById('kpad').getBoundingClientRect().top]);
+    ok(Math.abs(k[0]-k[1])<=1.5,'the portion bar is not on the number pad: '+k);
+    await run(()=>padClose());
     const r=await pg.evaluate(()=>[document.querySelector('.k-bar').getBoundingClientRect().bottom,document.getElementById('tabbar').getBoundingClientRect().top]);
     ok(Math.abs(r[0]-r[1])<=1.5,'the portion bar is not on the tab bar: '+r);
     await run(()=>back());

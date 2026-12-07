@@ -79,10 +79,10 @@ const SCREENS=[
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
   {id:'pick',      go:"NAV=[];pickExercise(function(){})", root:'.srch', input:'#sq'},
   {id:'foodSearch',go:"NAV=[];addFoodSheet()", root:'.srch', input:'#sq'},
-  {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})", input:'#pf_q'},
+  {id:'portion',   go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}})"},   // the amount is on the app's own number pad: no system keyboard to raise
   /* A food with its full nutrient breakdown (a recorded, real Open Food Facts
      reply): the long rows of numbers are where the page used to slide sideways. */
-  {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))", input:'#pf_q'},
+  {id:'portion-full',go:"NAV=[];openPortion(offFood(window.__OFF['4260686521343']))"},
   {id:'acts',      go:"NAV=[{screen:'acts'}]"},
   {id:'body',      go:"NAV=[{screen:'body'}]"},
   {id:'day',       go:"NAV=[{screen:'day'}]"},
@@ -218,7 +218,9 @@ function LINT(o){
   /* A bottom bar sits on the bottom edge: the tab bar's top, or the screen's. */
   [...root.querySelectorAll('.k-bar,.fdbar,.composer')].filter(vis).forEach(e=>{
     window.scrollTo(0,document.documentElement.scrollHeight);
-    const r=e.getBoundingClientRect(), edge=(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
+    /* With the app's own number pad up (kit.js padOpen) the edge is the pad's top. */
+    const pad=document.getElementById('kpad');
+    const r=e.getBoundingClientRect(), edge=pad&&vis(pad)?pad.getBoundingClientRect().top:(tb&&vis(tb)&&!o.root)?tb.getBoundingClientRect().top:H;
     if(Math.abs(r.bottom-edge)>1.5)out.push({c:'bar-float',s:sel(e),d:Math.round(r.bottom)+' vs '+Math.round(edge)});
     /* Scrolled to the end, the last of the page clears the bar. */
     const scr=e.parentElement, body=scr&&scr.querySelector(':scope>.k-body');

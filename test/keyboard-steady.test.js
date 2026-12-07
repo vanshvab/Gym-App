@@ -31,7 +31,8 @@ const CASES=[
   {id:'enter code', go:"NAV=[];render();codeSheet()"},
   {id:'activity',   go:"NAV=[];render();actSheet()"},
   {id:'measure',    go:"NAV=[];render();msSheet()"},
-  {id:'portion',    go:"NAV=[];openPortion(FOOD_BASE[0])",   input:'#pf_q', bar:true, digits:true},
+  /* The portion's amount is on the app's own number pad (kit.js uiPadField),
+     not the system keyboard: test/food-page-steady.test.js holds it still. */
   {id:'new exercise',go:"NAV=[];newExSheet({})",             input:'#nx_name'},
   {id:'folder name', go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
   {id:'program note', go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},

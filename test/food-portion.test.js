@@ -61,16 +61,15 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
 
   await open();
-  await t('the old slip, typed after the 100: told, not logged',async()=>{
-    /* A tap now selects the whole box (kit.js, Ivan 7 Dec), so the slip needs
-       the caret moved there on purpose, after the tap has done its selecting. */
-    await pg.tap('#pf_q'); await pg.waitForTimeout(450);
-    /* Under a loaded run the tap's focus can land late: wait until kit.js's
-       350 ms window for the tap's own caret is truly over. */
-    await pg.waitForFunction(()=>typeof SELAT==='number'&&Date.now()-SELAT>400);
-    await pg.evaluate(()=>{const q=$('#pf_q');q.setSelectionRange(3,3)});   // the person put the caret at the end
-    await pg.waitForTimeout(60);                                             // (its selectionchange arrives before the keys)
-    await pg.keyboard.type('250'); await pg.waitForTimeout(150);
+  await t('the old slip cannot happen on the pad, and a number past the limit is still told, not logged',async()=>{
+    /* The portion has the app's own pad (kit.js, Ivan 7 Dec): its first key
+       replaces the value, so 250 typed over "100" is 250. */
+    await pg.tap('#pf_q'); await pg.waitForTimeout(150);
+    for(const k of ['2','5','0'])await pg.tap('#kpad [data-k="'+k+'"]');
+    await pg.waitForTimeout(150);
+    eq(await v("$('#pf_q').value"),'250','first key replaces');
+    /* 100250 still reaches the box from a pasted or hardware-typed number. */
+    await pg.fill('#pf_q','100250'); await pg.evaluate(()=>pfCalc()); await pg.waitForTimeout(150);
     eq(await v("$('#pf_q').value"),'100250','box');
     eq(await v("!!$('#pf_over')"),true,'warning shown');
     const txt=await v("$('#pf_over').textContent");

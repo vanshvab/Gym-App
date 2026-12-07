@@ -4,6 +4,11 @@
    test/a11y-lint.test.js: a control with no name fails the push. */
 strings('a11y',{
   setW:       ['Weight, set {n}','Вага, сет {n}'],
+  pad:        ['Number pad','Цифрова клавіатура'],
+  padDel:     ['Delete','Стерти'],
+  padSpace:   ['Space','Пробіл'],
+  padHide:    ['Hide the pad','Сховати клавіатуру'],
+  padDone:    ['Done','Готово'],
   setReps:    ['Reps, set {n}','Повтори, сет {n}'],
   setKm:      ['Distance in km, set {n}','Відстань у км, сет {n}'],
   setMin:     ['Minutes, set {n}','Хвилини, сет {n}'],

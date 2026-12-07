@@ -34,6 +34,11 @@ function fmtDur(sec){sec=Math.max(0,Math.round(+sec||0));const m=Math.floor(sec/
    keypad, and it is read through decNum(). Whole numbers keep type="number":
    no separator, no problem.                                                */
 function decNum(v){
+  /* A fraction as the app's own number pad writes it (kit.js): "1/2",
+     "1 1/2", "0,5/2" — a portion is often half a packet. */
+  const fr=/^\s*(?:(\d+)\s+)?(\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)\s*$/.exec(String(v==null?'':v));
+  if(fr){const a=fr[1]?+fr[1]:0, b=parseFloat(fr[2].replace(',','.')), c=parseFloat(fr[3].replace(',','.'));
+    return c>0&&isFinite(b)?Math.round((a+b/c)*1000)/1000:null}
   const s=String(v==null?'':v).trim().replace(/\s+/g,'').replace(',','.');
   if(!s||!/^-?\d*\.?\d*$/.test(s))return null;
   const n=parseFloat(s);

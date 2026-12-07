@@ -49,6 +49,10 @@
 
    Layer rule: UI only. */
 
+/* The number pad's field and whether its next key replaces the value — here at
+   the top because kitFit(), below, runs while this file loads. */
+let PADEL=null, PADFRESH=false;
+
 /* ---------- the keyboard: one implementation ---------- */
 /* How tall the visible page is with no keyboard. iOS Safari lays the
    keyboard over the page and keeps window.innerHeight; an iPhone home-screen
@@ -101,6 +105,12 @@ function vvSync(){
    every render and on every viewport change. */
 function kitFit(){
   if(typeof document==='undefined')return;
+  /* The number pad goes with the field it was opened on. */
+  if(PADEL&&!document.contains(PADEL)){
+    /* A redraw of the same screen draws the field again: the pad follows it. */
+    const again=PADEL.id&&document.getElementById(PADEL.id);
+    if(again&&again.hasAttribute('data-pad')){PADEL=again;again.classList.add('padon')}else padClose();
+  }
   const ks=document.querySelectorAll('.k-screen.has-bar');
   document.body.classList.toggle('k-hasbar',ks.length>0);
   if(!ks.length)return;
@@ -215,6 +225,106 @@ function uiExBtn(o){
     exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
+
+/* ---------- the app's own number pad ----------
+   Ivan, 7 Dec (MacroFactor's portion screen): the system keyboard brings the
+   iOS shake, its own bar and the tab bar under it. A field drawn with
+   uiPadField() opens this pad instead: 1–9, 0, the decimal separator, "/"
+   for a fraction (1/2 — decNum reads it), a space (1 1/2), delete, hide and
+   a large Done. The value is selected when the pad opens, so the first key
+   replaces it; each key writes to the field and fires its input event, so
+   the screen's own oninput runs exactly as it did for typing.
+   The pad is one fixed layer at the bottom. While it is up, html.pad hides
+   the tab bar and --padh lifts the screen's bottom bar onto the pad (the
+   same rule as the keyboard's --kbh), and the page keeps room for it. Any
+   screen can use it: the set logger may move onto it later.
+     uiPadField(o)   the field: {id, value, label, oninput, sug, attrs}
+     padOpen(el)     open on a field (a tap on the field does this)
+     padClose()      put it away (Done, hide, Back, a redraw without it)  */
+const PAD_KEYS=[['1'],['2'],['3'],['del'],['4'],['5'],['6'],['sp'],['7'],['8'],['9'],['/'],['.'],['0'],['hide'],['done']];
+function uiPadField(o){
+  return'<input type="text" inputmode="none" autocomplete="off" data-pad id="'+o.id+'" maxlength="'+(o.max||10)+'"'+
+    (o.sug?' data-sug':'')+' value="'+esc(o.value==null?'':String(o.value))+'" aria-label="'+esc(o.label||'')+'"'+
+    (o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+(o.attrs||'')+'>';
+}
+function padSep(){return(typeof LOC==='function'&&/^(uk|ru|nb|no|de|fr|es|it|pl)/.test(LOC()))?',':'.'}
+function padHtml(){
+  const L=function(k){return k==='del'?t('a11y.padDel'):k==='sp'?t('a11y.padSpace'):k==='hide'?t('a11y.padHide'):k==='done'?t('a11y.padDone'):k==='.'?padSep():k};
+  return'<div class="kpad" id="kpad" role="group" aria-label="'+esc(t('a11y.pad'))+'">'+PAD_KEYS.map(function(x){
+    const k=x[0], face=k==='del'?'⌫':k==='sp'?'␣':k==='hide'?icon('down',22):k==='done'?esc(t('a11y.padDone')):esc(L(k));
+    return'<button type="button" class="kpk'+(k==='done'?' done':(/^\d$/.test(k)?'':' fn'))+'" data-k="'+esc(k)+'" aria-label="'+esc(L(k))+'">'+face+'</button>';
+  }).join('')+'</div>';
+}
+function padOpen(el){
+  if(!el)return;
+  PADEL=el; PADFRESH=true;
+  let p=document.getElementById('kpad');
+  if(!p){document.body.insertAdjacentHTML('beforeend',padHtml());p=document.getElementById('kpad');
+    /* Keys never take the focus, so nothing else on the page reacts. */
+    p.addEventListener('pointerdown',function(e){e.preventDefault()});
+    /* A key acts on the finger lifting (a held-down pointer gives no click
+       on every browser); the click that may follow is ignored, and a click
+       with no pointer before it (VoiceOver, a switch) still works. */
+    let lastUp=0;
+    /* No click is made from the touch either: Hide and Done remove the pad,
+       and that click would land on whatever lay under it. */
+    p.addEventListener('touchend',function(e){if(e.target.closest&&e.target.closest('[data-k]'))e.preventDefault()},{passive:false});
+    p.addEventListener('pointerup',function(e){const b=e.target.closest&&e.target.closest('[data-k]');if(b){lastUp=Date.now();padKey(b.dataset.k)}});
+    p.addEventListener('click',function(e){if(Date.now()-lastUp<600)return;const b=e.target.closest&&e.target.closest('[data-k]');if(b)padKey(b.dataset.k)});}
+  document.querySelectorAll('[data-pad].padon').forEach(function(x){x.classList.remove('padon')});
+  el.classList.add('padon','fresh');
+  const r=document.documentElement;
+  r.classList.add('pad');
+  r.style.setProperty('--padh',p.offsetHeight+'px');
+  try{el.setSelectionRange(0,el.value.length)}catch(_){}
+  if(typeof haptic==='function')haptic('tap');
+}
+function padClose(){
+  const p=document.getElementById('kpad'); if(p)p.remove();
+  if(PADEL)PADEL.classList.remove('padon');
+  PADEL=null;
+  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh')}
+}
+function padKey(k){
+  const el=PADEL; if(!el||!document.contains(el)){padClose();return}
+  if(k==='hide'){padClose();return}
+  if(k==='done'){padClose();const f=window[el.getAttribute('data-done')||''];if(typeof f==='function')f();return}
+  let v=PADFRESH?'':el.value;
+  if(k==='del')v=PADFRESH?'':v.slice(0,-1);
+  else{
+    const ch=k==='sp'?' ':k==='.'?padSep():k;
+    /* One separator per number, one "/", no leading space. */
+    const last=v.split(/[ /]/).pop();
+    if((ch===','||ch==='.')&&/[.,]/.test(last))return;
+    if(ch==='/'&&(/\//.test(v)||!/\d$/.test(v)))return;
+    if(ch===' '&&(!/\d$/.test(v)||/[ /]/.test(v)))return;
+    if(v.length>=(+el.getAttribute('maxlength')||10))return;
+    v+=ch;
+  }
+  PADFRESH=false;el.classList.remove('fresh');
+  el.value=v;
+  try{el.setSelectionRange(v.length,v.length)}catch(_){}
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  if(typeof haptic==='function')haptic('tap');
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('click',function(e){
+    const f=e.target&&e.target.closest&&e.target.closest('[data-pad]');
+    if(f){padOpen(f);return}
+    /* A tap outside the pad and its field puts the pad away. */
+    if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar')))padClose();
+  },true);
+  /* A hardware keyboard (a laptop, a tablet's keyboard) types into the same
+     field through the same keys. */
+  document.addEventListener('keydown',function(e){
+    if(!PADEL||e.target!==PADEL||e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key;
+    const m=/^\d$/.test(k)?k:k===','||k==='.'?'.':k==='/'?'/':k===' '?'sp':k==='Backspace'?'del':k==='Enter'?'done':k==='Escape'?'hide':null;
+    if(!m)return;
+    e.preventDefault();padKey(m);
+  });
+}
+
 /* A screen's title for a screen that is not (yet) a uiScreen: the title, an
    action beside it (o.right) and a line under it (o.sub), as one block with
    the one fixed gap (--sp-4) to whatever comes first. html and o.sub are

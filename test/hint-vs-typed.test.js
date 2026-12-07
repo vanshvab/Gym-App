@@ -22,7 +22,8 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
-const NUM='input[inputmode="decimal"],input[inputmode="numeric"],input[type="number"]';
+/* [data-pad]: a number typed on the app's own pad (kit.js uiPadField). */
+const NUM='input[inputmode="decimal"],input[inputmode="numeric"],input[type="number"],input[data-pad]';
 const CASES=[
   {id:'logger',      go:"ST.settings.autoWarm=true;ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));TAB='train';NAV=[{screen:'log',params:{}}];render()"},
   {id:'portion',     go:"NAV=[];openPortion(FOOD_BASE[0])"},

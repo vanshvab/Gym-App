@@ -8,7 +8,9 @@
    keyboard away leave the scroll position and every block exactly where
    they were.
 
-   Real OFF reply 7622202249785. Keyboard raised the iOS way (probe.keyboard).
+   Real OFF reply 7622202249785. Since the evening of 7 Dec the amount is on
+   the app's own number pad (kit.js), up from the start: the keys are tapped
+   on it and Hide puts it away.
 
      node test/food-page-steady.test.js
 */
@@ -35,17 +37,21 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
     });
     const before=await where();
     const seen=[];
-    await t(dev+' '+theme+': focus, typing 2 · 25 · 250 · 2500 · 25000 · 250000 (past the limit) · emptied, and blur move nothing',async()=>{
-      await P.keyboard(kb,'#pf_q');
-      seen.push(['focus',await where()]);
-      for(const v of ['2','25','250','2500','25000','250000','']){
-        await pg.evaluate(v=>{const q=document.querySelector('#pf_q');q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}))},v);
+    await t(dev+' '+theme+': typing 2 · 25 · 250 · 2500 · 25000 · 250000 (past the limit) on the pad, emptying, and hiding it move nothing',async()=>{
+      /* The amount is on the app's own number pad (kit.js): it is up from the
+         start; keys are tapped on it, and Hide puts it away. */
+      seen.push(['open',await where()]);
+      for(const v of ['2','25','250','2500','25000','250000']){
+        await pg.evaluate(k=>document.querySelector('#kpad [data-k="'+k+'"]').click(),v.slice(-1));
         await pg.waitForTimeout(60);
-        seen.push([v||'(empty)',await where()]);
+        seen.push([v,await where()]);
       }
-      await pg.evaluate(()=>document.querySelector('#pf_q').blur());
-      await P.keyboard(0);
-      seen.push(['blur',await where()]);
+      for(let i=0;i<6;i++)await pg.evaluate(()=>document.querySelector('#kpad [data-k="del"]').click());
+      await pg.waitForTimeout(60);
+      seen.push(['(empty)',await where()]);
+      await pg.evaluate(()=>document.querySelector('#kpad [data-k="hide"]').click());
+      await pg.waitForTimeout(100);
+      seen.push(['hidden',await where()]);
       const moved=seen.filter(s=>s[1]!==before);
       if(moved.length)throw new Error('before '+before+' | moved at '+moved.map(s=>s[0]+': '+s[1]).join(' | '));
     });
