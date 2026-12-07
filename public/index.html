@@ -2174,7 +2174,8 @@ nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
 .exthumb.ph{display:inline-grid;grid-template:100% / 100%;place-items:center}
 .exthumb.ph>*{grid-area:1/1}
 
-.exthumb.ph img{object-fit:cover}
+.exthumb.ph img{object-fit:cover;position:relative;z-index:1}
+.exthumb.ph.in>i{display:none}
 .exframe.fig{background:var(--ctl)}
 .exframe.fig img{inset:4%;width:92%;height:92%;object-fit:contain}
 .techsh .exframe{margin:2px 0 22px}

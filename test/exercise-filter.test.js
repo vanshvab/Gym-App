@@ -282,6 +282,26 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
       is(r.heavy,0,'a row carries the drawing itself instead of pointing at it');
       if(r.noMus)ok(/exart/.test(r.noMus)&&!/mtsprite/.test(r.noMus),'a movement with no muscle shows its equipment');
     });
+    await t(lang+': a thumbnail is a photo or the mannequin, never both at once',async()=>{
+      /* Ivan, the logger, 7 Dec: the photo with a see-through violet mannequin
+         over it. A real JPEG from the fixtures stands in for the photo host. */
+      await P.page.context().route('**/test-photo.jpg',r=>r.fulfill({status:200,contentType:'image/jpeg',
+        body:require('fs').readFileSync(require('path').join(__dirname,'fixtures','avatar-256.jpg'))}));
+      const id=await P.page.evaluate(()=>CAT.find(e=>EXIMG[e.id]&&(e.pri||[]).some(k=>MUS[k])).id);
+      await P.page.evaluate(id=>{const d=document.createElement('div');d.id='thtest';
+        d.style.cssText='position:fixed;left:20px;top:20px;z-index:200';
+        const e=exById(id);d.innerHTML=exPic(e,56).replace(/src="[^"]+"/,'src="/test-photo.jpg"');document.body.appendChild(d)},id);
+      await P.page.waitForFunction(()=>{const i=document.querySelector('#thtest img');return !i||i.complete},null,{timeout:5000});
+      await P.page.waitForTimeout(80);
+      const r=await P.page.evaluate(()=>{const box=document.querySelector('#thtest .exthumb'),b=box.getBoundingClientRect();
+        const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+        const fig=box.querySelector('i');
+        return {img:!!box.querySelector('img'),top:top&&top.tagName,figShown:fig?getComputedStyle(fig).display!=='none':false}});
+      ok(r.img,'premise: the photo loaded');
+      is(r.top,'IMG','what is seen in the middle of the thumbnail');
+      is(r.figShown,false,'the mannequin is still there under the photo');
+      await P.page.evaluate(()=>document.getElementById('thtest').remove());
+    });
     ok(P.clean(),'page errors: '+P.errors.join(' | '));
     await P.close();
   }

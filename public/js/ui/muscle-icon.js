@@ -114,11 +114,16 @@ function exPic(e,size,o){
   const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other')+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
-     Elsewhere — the logger, a swap, a session — a photo of a real person lies
-     over it when there is one, and the mannequin shows while it loads and for
-     good when it cannot. */
+     Elsewhere — the logger, a swap, a session — the photo of a real person
+     when there is one and it has loaded; the mannequin while it loads, for
+     good when it cannot, and where there is no photo. */
   const ph=!(o&&o.fig)&&e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
-  if(ph)return box('ph'+(k?' mt':''),fig+'<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">');
+  /* One picture, never two: once the photo has arrived the mannequin is taken
+     out (class "in"), not left under it — the mannequin's fade is a mask, and
+     a masked element paints above a plain one, so it showed through the photo
+     (Ivan, 7 Dec, the logger: "everything mixed"). The photo is also lifted
+     above it while it loads. A photo that never comes leaves the mannequin. */
+  if(ph)return box('ph'+(k?' mt':''),fig+'<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onload="this.parentNode.classList.add(\'in\')" onerror="this.remove()">');
   return box(k?'mt':'eq',fig);
 }
 /* ---------- the mannequin in a row ----------
