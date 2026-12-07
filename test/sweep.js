@@ -51,9 +51,11 @@ const SCREENS=[
    is a check that is not running.
 
    A sheet that needs state to open is still listed. It is counted as a skip
-   with its reason printed, so the gap is visible rather than silent. */
+   with its reason printed, so the gap is visible rather than silent; the
+   language sweeps open those with their state (LANG_SHEETS below). What
+   became a screen of its own (the portion, the phase, a new exercise) left
+   this list for LANG_SCREENS. */
 const SHEETS=[
-  ['account',        'editAccount'],
   ['activity',       'actSheet'],
   ['sign in',        'authSheet'],
   ['check-in',       'checkInSheet'],
@@ -62,18 +64,12 @@ const SHEETS=[
   ['goals',          'goalsSheet'],
   ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
-  ['new exercise',   'newExSheet'],
   ['new food',       'newFoodSheet'],
-  ['odd data',       'oddSheet'],
   ['partial days',   'partialDaysSheet'],
-  ['phase',          'phaseSheet'],
-  ['food page',      'openPortion', 'FOOD_BASE[20]'],
-  ['own food',       'openPortion', "{name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}}"],
   ['label camera',   'scanSheet', "'label'"],
   ['profile',        'profileSheet'],
   ['quick add',      'quickAddSheet'],
   ['scan',           'scanSheet'],
-  ['superset',       'ssSheet'],
   ['stimulus',       'stimSheet'],
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
@@ -101,7 +97,17 @@ const LANG_SCREENS=[
   ['day',           "NAV=[{screen:'day',params:{}}]"],
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
+  ['new exercise',  "NAV=[];newExSheet({})"],
   ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
 ];
 
-module.exports={SCREENS,SHEETS,LANG_SCREENS};
+/* Sheets only the language sweeps open, each with the state it needs: the
+   account sheet needs someone signed in, the superset and odd-set sheets an
+   open workout. (In SHEETS they can only report "needs state".) */
+const LANG_SHEETS=[
+  ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
+  ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],
+  ['odd set',  "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries[0].sets[0].w=900;oddSheet(0,0)"],
+];
+
+module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS};

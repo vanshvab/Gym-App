@@ -25,7 +25,7 @@ const TYPE={'.html':'text/html','.js':'application/javascript','.css':'text/css'
 
 /* The screens and sheets to draw are shared with test/ui-uk.test.js, so the
    two languages are swept over exactly the same list. */
-const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS}=require('./sweep.js');
+const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS}=require('./sweep.js');
 const SCREENS=BASE_SCREENS.concat(LANG_SCREENS);
 
 const CYR=/[Ѐ-ӿ]/;
@@ -166,6 +166,17 @@ const CYR=/[Ѐ-ӿ]/;
       report('sheet: '+name, await strings());
       await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet()});
     }catch(e){ skipped.push(name+' — '+String(e).slice(0,60)) }
+  }
+  /* The sheets that need state, opened with it. Each one must open: a sheet
+     that does not is a broken entry in sweep.js, not a pass. */
+  for(const [name,js] of LANG_SHEETS){
+    try{
+      await p.evaluate(code=>{TAB='me';NAV=[];render();eval(code)},js);
+      await p.waitForTimeout(320);
+      if(!(await p.evaluate(()=>!!document.querySelector('#scrim')))){fail++;console.log('FAIL sheet: '+name+' did not open');continue}
+      report('sheet: '+name, await strings());
+      await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet();ST.draft=null;CL().token=null;CL().user=null});
+    }catch(e){fail++;console.log('FAIL sheet: '+name+' — '+String(e).slice(0,90))}
   }
   if(skipped.length)console.log('\nSheets not drawn (each is a gap in this check):\n  '+skipped.join('\n  '));
 

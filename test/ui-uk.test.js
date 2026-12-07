@@ -23,7 +23,7 @@
      node test/ui-uk.test.js                                                  */
 const path=require('path');
 const {boot}=require('./probe.js');
-const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS}=require('./sweep.js');
+const {SCREENS:BASE_SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS}=require('./sweep.js');
 const SCREENS=BASE_SCREENS.concat(LANG_SCREENS);
 
 const ALLOWED=new Set([
@@ -95,6 +95,15 @@ let pass=0,fail=0;
       await report('sheet: '+name);
       await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet()});
     }catch(e){}
+  }
+  for(const [name,js] of LANG_SHEETS){
+    try{
+      await p.evaluate(code=>{TAB='me';NAV=[];render();eval(code)},js);
+      await p.waitForTimeout(280);
+      if(!(await p.evaluate(()=>!!document.querySelector('#scrim')))){fail++;console.log('FAIL sheet: '+name+' did not open');continue}
+      await report('sheet: '+name);
+      await p.evaluate(()=>{if(typeof closeSheet==='function')closeSheet();ST.draft=null;CL().token=null;CL().user=null});
+    }catch(e){fail++;console.log('FAIL sheet: '+name+' — '+String(e).slice(0,90))}
   }
   if(P.errors.length){fail++;console.log('FAIL the Ukrainian build threw: '+P.errors[0].slice(0,120))}
   else{pass++;console.log('PASS nothing threw while drawing in Ukrainian')}
