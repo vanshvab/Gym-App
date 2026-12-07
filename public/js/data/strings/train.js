@@ -273,3 +273,15 @@ strings('acts',{
   none: ['No activities yet. Strength sessions live on the Training tab; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — на вкладці «Тренування»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
   add:  ['Log an activity', 'Записати активність'],
 });
+
+/* the filters of the exercise list and the picker (ui/screen-exercise.js) */
+strings('exflt',{
+  muscles:   ['Muscles', 'Мʼязи'],
+  equipment: ['Equipment', 'Обладнання'],
+  all:       ['All', 'Усі'],
+  backSub:   ['Lats & upper back', 'Широчі й верх спини'],
+  hint:      ['Pick a group to narrow it down', 'Обери групу, щоб звузити вибір'],
+  show:      {en:{one:'Show {n} exercise', other:'Show {n} exercises'},
+              uk:{one:'Показати {n} вправу', few:'Показати {n} вправи', many:'Показати {n} вправ', other:'Показати {n} вправи'}},
+  new:       ['New exercise', 'Нова вправа'],
+});

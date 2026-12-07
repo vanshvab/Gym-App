@@ -155,5 +155,23 @@ t('searching and narrowing are independent',()=>{
 });
 
 console.log('');
+t('a part of a group is that muscle or that equipment alone, not the group with the same key',()=>{
+  /* Ivan, English, the exercise filters: under "Back" a second "Back" and under
+     "Machines" a second "Machine" — and choosing either gave the whole group,
+     because the bare key IS the group's key. A part is stored as '=key'.
+     Expected counts are counted straight off the catalogue, by hand-written
+     rules, not by the matchers under test. */
+  const cat=O.CAT;
+  const lats=cat.filter(e=>(e.pri||[]).indexOf('back')>=0);
+  const backGroup=cat.filter(e=>(e.pri||[]).some(m=>['back','traps','erectors'].indexOf(m)>=0));
+  ok(lats.length>0&&lats.length<backGroup.length,'the catalogue has back work that is not lats work');
+  is(cat.filter(e=>O.exMatchMus(e,'=back')).length,lats.length,'=back is the muscle');
+  is(cat.filter(e=>O.exMatchMus(e,'back')).length,backGroup.length,'back is still the group');
+  const mach=cat.filter(e=>e.eq==='machine'), machGroup=cat.filter(e=>['machine','cable','smith'].indexOf(e.eq)>=0);
+  ok(mach.length>0&&mach.length<machGroup.length,'the catalogue has cables or Smith machines too');
+  is(cat.filter(e=>O.exMatchEq(e,'=machine')).length,mach.length,'=machine is the equipment');
+  is(cat.filter(e=>O.exMatchEq(e,'machine')).length,machGroup.length,'machine is still the group');
+});
+
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

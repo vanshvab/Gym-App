@@ -228,64 +228,86 @@ function exFilter(q,m,eq){
   if(!String(q||'').trim())list.sort((a,b)=>exShown(a).localeCompare(exShown(b),LANGUAGE()==='en'?'en':'uk'));
   return list;
 }
-/* Filters, the way Hevy does them: two buttons under the search — muscles and
-   equipment — each saying what it is set to. A tap swaps the list for that
-   filter's options, in place (so it works the same on the page and inside the
-   picker sheet, with no sheet on top of a sheet); choosing one brings the list
-   back. Three rows of chips that scrolled sideways and lit up in pairs were
-   hard to read and harder to undo.
+/* Filters: two buttons under the search — muscles and equipment — each saying
+   what it is set to. A tap opens a short sheet (no typing in it, so a sheet is
+   the right container): a grid of groups, each with a picture of what it is —
+   a small body with that muscle lit, the equipment drawn — and, for a group
+   with parts, a row of chips under it for the part. Choosing "All", a group
+   with no parts, or a part closes it; the list behind has already changed.
+
+   A part is stored as '=key' so it is exactly that muscle or that equipment:
+   'back' alone is the group (back, traps, erectors) and 'machine' alone is the
+   group (machine, cable, Smith), which is why the part could never be reached
+   by its bare key (exMatchMus / exMatchEq read the '=').
 
    ctx 'ex' is the exercise list (state in window.__exm/__exeq, redrawn by
    render), ctx 'pick' the picker (window.__pickm/__pickeq, fillPick).       */
-const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>render()},pick:{m:'__pickm',eq:'__pickeq',n:'__pickn',draw:()=>fillPick()}};
-let FLTOPEN=null;   // {ctx, kind:'m'|'eq'} while a filter's options are shown
+const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>render(),q:()=>window.__exq||''},
+           pick:{m:'__pickm',eq:'__pickeq',n:'__pickn',draw:()=>fillPick(),q:()=>searchNow()}};
+let FLTOPEN=null;   // {ctx, kind:'m'|'eq'} while the filter sheet is open
+const fltPlain=v=>String(v||'').replace(/^=/,'');
+/* The muscle's name as a filter part. "Back" is already the group's name, so
+   the muscle under it says which part of the back it is. */
+const fltMusName=k=>k==='back'?t('exflt.backSub'):tr(mn(k));
 function fltLabel(kind,v){
   if(kind==='m'){
     if(!v)return tr('Усі мʼязи');
-    const g=musGroupBy(v); return g?tr(g.n):tr(mn(v));
+    const g=v.charAt(0)==='='?null:musGroupBy(v); return g?tr(g.n):fltMusName(fltPlain(v));
   }
   if(!v)return tr('Усе обладнання');
-  const g=eqGroupBy(v); return g?tr(g.n):tr(EQ_UK[v]||v);
+  const g=v.charAt(0)==='='?null:eqGroupBy(v); return g?tr(g.n):eqLabel(fltPlain(v));
 }
 function filterBar(ctx){
   const c=FLT[ctx], m=window[c.m]||'', eq=window[c.eq]||'';
-  const btn=(kind,v)=>{
-    const open=FLTOPEN&&FLTOPEN.ctx===ctx&&FLTOPEN.kind===kind;
-    return'<button type="button" class="flt'+(v?' on':'')+(open?' open':'')+'" aria-expanded="'+open+'" onclick="fltOpen(\''+ctx+'\',\''+kind+'\')">'+
-      '<span>'+esc(fltLabel(kind,v))+'</span>'+icon('down',14)+'</button>';
-  };
+  const btn=(kind,v)=>'<button type="button" class="flt'+(v?' on':'')+'" aria-haspopup="dialog" onclick="fltOpen(\''+ctx+'\',\''+kind+'\')">'+
+    '<span>'+esc(fltLabel(kind,v))+'</span>'+icon('down',14)+'</button>';
   return'<div class="fltbar">'+btn('m',m)+btn('eq',eq)+'</div>';
 }
-function fltOpen(ctx,kind){
-  FLTOPEN=(FLTOPEN&&FLTOPEN.ctx===ctx&&FLTOPEN.kind===kind)?null:{ctx,kind};
-  FLT[ctx].draw();
+function fltOpen(ctx,kind){FLTOPEN={ctx,kind};fltSheet()}
+/* The group a stored value belongs to — the value is the group's key, a part
+   of it, or empty. */
+function fltGroupOf(kind,v){
+  const k=fltPlain(v); if(!k)return null;
+  if(kind==='m')return(v.charAt(0)==='='?null:musGroupBy(v))||musGroup(k);
+  return(v.charAt(0)==='='?null:eqGroupBy(v))||EQ_GROUPS.filter(g=>g.eq.indexOf(k)>=0)[0]||null;
 }
-function fltSet(ctx,kind,v){
-  const c=FLT[ctx]; window[kind==='m'?c.m:c.eq]=v; window[c.n]=0; FLTOPEN=null; c.draw();
+const fltParts=(kind,g)=>kind==='m'?g.mus:g.eq;
+function fltSet(v){
+  const o=FLTOPEN; if(!o)return;
+  const c=FLT[o.ctx]; window[o.kind==='m'?c.m:c.eq]=v; window[c.n]=0; c.draw();
 }
-/* The options of the open filter: everything, then each group with its own
-   parts under it. A check marks what is chosen; a group is a choice of its
-   own, so "Back" means all of the back and "Lats" only the lats. */
-function filterPanel(ctx){
-  if(!FLTOPEN||FLTOPEN.ctx!==ctx)return'';
-  const kind=FLTOPEN.kind, c=FLT[ctx], cur=window[kind==='m'?c.m:c.eq]||'';
-  const row=(v,label,pic,sub)=>'<button type="button" class="fltrow'+(sub?' sub':'')+(cur===v?' on':'')+'" onclick="fltSet(\''+ctx+'\',\''+kind+'\',\''+v+'\')">'+
-    (pic||'<span class="fltpic"></span>')+'<span class="grow">'+esc(tr(label))+'</span>'+(cur===v?icon('check',18):'')+'</button>';
-  let h='<div class="fltpanel">';
-  if(kind==='m'){
-    h+=row('',tr('Усі мʼязи'),'<span class="fltpic">'+musIcon({pri:[]},26)+'</span>');
-    MUS_GROUPS.forEach(g=>{
-      h+=row(g.k,g.n,'<span class="fltpic">'+musIcon({pri:g.mus},26)+'</span>');
-      if(g.mus.length>1)g.mus.forEach(k=>{h+=row(k,mn(k),'<span class="fltpic">'+musIcon({pri:[k]},22)+'</span>',1)});
-    });
-  }else{
-    h+=row('',tr('Усе обладнання'),'<span class="fltpic"></span>');
-    EQ_GROUPS.forEach(g=>{
-      h+=row(g.k,g.n,exPic({eq:g.eq[0]},30));
-      if(g.eq.length>1)g.eq.forEach(k=>{h+=row(k,EQ_UK[k],exPic({eq:k},26),1)});
-    });
-  }
-  return h+'</div>';
+function fltDone(){FLTOPEN=null;closeSheet()}
+/* A tile: All, or a group. A group with parts stays open for the part; all
+   others have answered. */
+function fltTile(v){
+  const o=FLTOPEN; if(!o)return;
+  fltSet(v);
+  const g=v?fltGroupOf(o.kind,v):null;
+  if(g&&fltParts(o.kind,g).length>1)fltSheet(); else fltDone();
+}
+function fltSub(v){fltSet(v);fltSheet()}
+const FLT_ALL_EQ=['barbell','machine','cable','bodyweight'];
+function fltSheet(){
+  const o=FLTOPEN; if(!o)return;
+  const kind=o.kind, c=FLT[o.ctx], cur=window[kind==='m'?c.m:c.eq]||'', cg=fltGroupOf(kind,cur);
+  const groups=kind==='m'?MUS_GROUPS:EQ_GROUPS;
+  const tile=(v,label,pic,on)=>'<button type="button" class="flttile'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="fltTile(\''+v+'\')">'+
+    '<span class="fltfig">'+pic+'</span><span class="fltcap">'+esc(label)+'</span></button>';
+  let grid=tile('',t('exflt.all'),kind==='m'?musFigure(Object.keys(MUS)):'<span class="fltall">'+FLT_ALL_EQ.map(eqMark).join('')+'</span>',!cur);
+  groups.forEach(g=>{
+    grid+=tile(g.k,tr(g.n),kind==='m'?musFigure(g.mus):eqMark(g.eq[0]),!!cg&&cg.k===g.k);
+  });
+  /* The part row has the same room whether it holds chips or the hint, so the
+     tiles above do not move when a group is chosen. */
+  let sub;
+  if(cg&&fltParts(kind,cg).length>1){
+    const items=[[cg.k,t('exflt.all')]].concat(fltParts(kind,cg).map(k=>['='+k,kind==='m'?fltMusName(k):eqLabel(k)]));
+    sub='<div class="k-sec">'+esc(tr(cg.n))+'</div>'+uiChips(items,cur,'fltSub');
+  }else sub='<p class="sm muted">'+esc(t('exflt.hint'))+'</p>';
+  const n=exFilter(c.q(),window[c.m]||'',window[c.eq]||'').length;
+  sheet('<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>'+
+    uiStack('<div class="fltgrid '+(kind==='m'?'c4':'c3')+'">'+grid+'</div>','<div class="fltsub">'+sub+'</div>',
+      uiBtn(t('exflt.show',{n:n}),'fltDone()','primary')));
 }
 function exRowHTML(e,act){
   /* The picture goes first, so a list scanned down the left edge is read by
@@ -294,14 +316,27 @@ function exRowHTML(e,act){
   return uiRow({pic:exPic(e,36),raw:true,label:esc(exShown(e)),
     sub:esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
 }
+/* The rows of a list of movements. With nothing typed they read alphabetically
+   (exFilter sorts them), and a letter heading says where in the alphabet you
+   are; with a query they are in the order of the match, which no letter
+   describes, so they stay one list. `found` is how many matched when the list
+   is narrowed, 0 when it is not. */
+function exLetter(e){const c=String(exShown(e)).trim().charAt(0).toUpperCase();return/\p{L}/u.test(c)?c:'#'}
+function exListHTML(shown,q,rowFn,found){
+  const head=found?'<div class="k-sec">'+esc(tr('Знайдено'))+' · '+found+'</div>':'';
+  if(String(q||'').trim())return head+uiList(shown.map(rowFn));
+  const groups=[];
+  shown.forEach(e=>{const l=exLetter(e),g=groups[groups.length-1];
+    if(g&&g.l===l)g.rows.push(rowFn(e)); else groups.push({l:l,rows:[rowFn(e)]})});
+  return head+groups.map(g=>uiStack(uiList(g.rows,g.l))).join('');
+}
 function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
   const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
   const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
   const top=uiStack('<input type="text" id="exq" aria-label="'+esc(t('a11y.exSearch'))+'" placeholder="'+esc(tr('Пошук'))+'" autocomplete="off">',filterBar('ex'));
   let body;
-  if(FLTOPEN&&FLTOPEN.ctx==='ex')body=top+filterPanel('ex');
-  else if(!list.length){
+  if(!list.length){
     /* Say which of the two narrowed it to nothing, and offer to undo that
        rather than only offering to invent a new movement: a filter the
        lifter forgot is lit is the likeliest reason an obvious lift is
@@ -310,11 +345,12 @@ function viewExList(){
       (m||eq)?uiBtn('Зняти фільтри',"window.__exm='';window.__exeq='';render()"):'',
       uiBtn('+ Створити свою вправу','newExSheet({q:1})','primary'));
   }else{
-    body=top+uiList(shown.map(e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})")),
-        (q.trim()||m||eq)?tr('Знайдено')+' · '+list.length:'')+
+    body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0)+
       (shown.length<list.length?uiBtn('Показати ще','exMore()'):'');
   }
-  return uiScreen({title:'Вправи',right:uiBtn('+ Своя','newExSheet()','primary'),body:body});
+  /* Making your own is the quiet thing here, not the loudest: a plus in the
+     corner, named for a screen reader. */
+  return uiScreen({title:'Вправи',right:'<button type="button" class="iconbtn plain" onclick="newExSheet()" aria-label="'+esc(t('exflt.new'))+'">'+icon('plus',22)+'</button>',body:body});
 }
 
 /* ============================================================
@@ -480,8 +516,6 @@ function pickMore(){window.__pickn=(window.__pickn||0)+1;fillPick()}
 function pickRow(e){return exRowHTML(e,'pickTake(\''+esc(e.id)+'\')')}
 function pickBody(q){
   const m=window.__pickm||'', eq=window.__pickeq||'';
-  /* An open filter shows its options where the list was. */
-  if(FLTOPEN&&FLTOPEN.ctx==='pick')return filterPanel('pick');
   const list=exFilter(q||'',m,eq), cap=EX_PAGE*(1+(window.__pickn||0)), shown=list.slice(0,cap);
   const narrowed=!!(String(q||'').trim()||m||eq);
   const parts=[
@@ -490,7 +524,7 @@ function pickBody(q){
   ];
   if(!narrowed){const rec=recentEx(8);if(rec.length)parts.push(uiList(rec.map(pickRow),'Останні'))}
   if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>');
-  else parts.push(uiList(shown.map(pickRow),narrowed?tr('Знайдено')+' · '+list.length:'Усі вправи'));
+  else parts.push(exListHTML(shown,q,pickRow,narrowed?list.length:0));
   if(shown.length<list.length)parts.push(uiBtn('Показати ще','pickMore()'));
   return'<div class="k-body">'+parts.join('')+'</div>';
 }

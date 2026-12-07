@@ -242,12 +242,16 @@ function searchPass(all,qf,fuzzy){
    direct work the engine does not count. */
 function exMatchMus(e,k){
   if(!k)return true;
+  /* '=back' is the muscle itself, not the group that has the same key. */
+  if(k.charAt(0)==='=')return (e.pri||[]).indexOf(k.slice(1))>=0;
   const g=typeof musGroupBy==='function'?musGroupBy(k):null;
   const want=g?g.mus:[k];
   return (e.pri||[]).some(m=>want.indexOf(m)>=0);
 }
 function exMatchEq(e,k){
   if(!k)return true;
+  /* '=machine' is that equipment alone, not the group that has the same key. */
+  if(k.charAt(0)==='=')return e.eq===k.slice(1);
   const g=typeof eqGroupBy==='function'?eqGroupBy(k):null;
   const want=g?g.eq:[k];
   return want.indexOf(e.eq)>=0;

@@ -2651,24 +2651,33 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 /* Exercise filters (screen-exercise.js filterBar / filterPanel). */
 .fltbar{display:flex;gap:var(--sp-2)}
-.srchead .fltbar,.fltpanel{margin-top:var(--sp-3)}
+.srchead .fltbar{margin-top:var(--sp-3)}
 .flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:var(--tap);padding:0 12px 0 14px;
   border-radius:12px;background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .flt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flt svg{flex:none;color:var(--fg-3);transition:transform .2s}
+.flt svg{flex:none;color:var(--fg-3)}
 .flt.on{background:var(--fg);color:var(--bg)}
 .flt.on svg{color:var(--bg);opacity:.7}
-.flt.open svg{transform:rotate(180deg)}
-.fltpanel{margin-top:10px;background:var(--tile);border-radius:14px;overflow:hidden}
-.fltrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border-bottom:1px solid var(--line);
-  color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:600;text-align:left;background:none}
-.fltrow:last-child{border-bottom:0}
-.fltrow.sub{min-height:44px;padding-left:30px;font-weight:400;font-size:var(--fs-sm);color:var(--fg-2)}
-.fltrow.on{color:var(--fg)}
-.fltrow>svg:last-child{flex:none;color:var(--fg)}
-.fltpic{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-2)}
-.fltrow.sub .fltpic,.fltrow.sub .exthumb{width:26px!important;height:26px!important}
-.fltrow .exthumb{width:32px!important;height:32px!important}
+/* The filter sheet: a grid of groups, each a picture over its name, and under
+   it the row of parts (screen-exercise.js fltSheet). */
+.fltgrid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--sp-2)}
+.fltgrid.c3{--cols:3}
+.flttile{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:var(--sp-2) var(--sp-1) var(--sp-3);
+  border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit}
+.flttile.on{background:var(--fg);color:var(--bg)}
+.fltfig{display:grid;place-items:center;width:100%;height:64px;
+  --bm-sil:color-mix(in srgb,currentColor 12%,transparent);--bm-base:color-mix(in srgb,currentColor 30%,transparent);--bm-hi:currentColor}
+.fltfig svg{display:block;width:100%;height:64px}
+.fltfig i{display:block;width:44px;height:44px;background:currentColor;
+  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.fltall{display:grid;grid-template-columns:repeat(2,26px);gap:var(--sp-1);justify-content:center}
+.fltall i{width:26px;height:26px}
+.fltcap{max-width:100%;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.fltsub{display:flex;flex-direction:column;gap:var(--sp-2);min-height:calc(var(--tap)*2 + var(--sp-2)*3 + 20px)}
+.fltsub .k-sec{margin:0}
+.k-headr .iconbtn{width:var(--tap);height:var(--tap)}
+@media (max-height:640px){.fltfig,.fltfig svg{height:48px}}
+.search-open .scrim{z-index:70}
 
 
 /* Your own exercise (screen-exercise.js nxPage). */

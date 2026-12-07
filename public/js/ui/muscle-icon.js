@@ -118,3 +118,26 @@ function exPic(e,size){
     '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
   return '<span class="exthumb eq" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+eqIcon+'</span>';
 }
+
+/* ---------- the pictures of the exercise filters ----------
+   A muscle is shown the way the exercise card shows it: the real body map, one
+   side of it, with that muscle lit and the rest of the body faint. That is the
+   picture that tells shoulders from back from legs at a glance, which the 24 px
+   figure above cannot — it is for a row of sixty, this is for eight tiles.
+   `keys` are MUS keys. The side with more of them on it is the one drawn, and
+   each picture is built once (the map is hundreds of paths). Paint comes from
+   the tile (currentColor), so the lit muscle is the text colour in either
+   theme and in a chosen tile. */
+const MI_FIGS={};
+function musFigure(keys){
+  const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':'+keys.join(',');
+  if(MI_FIGS[id])return MI_FIGS[id];
+  const w={}; keys.forEach(k=>{w[k]=1});
+  return MI_FIGS[id]=bodyFig(fig,bodyBestSide(fig,w),w);
+}
+/* What a movement is done with, in the same drawing the list rows use, for a
+   tile. One mark per piece of equipment, all in the one style. */
+function eqMark(k){
+  const src='img/eq/'+(EQ_ICONS[k]?k:'other')+'.svg';
+  return '<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i>';
+}

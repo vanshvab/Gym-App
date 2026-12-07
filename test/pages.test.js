@@ -17,14 +17,17 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(await has('#sq'),'no search screen');
     ok(!(await has('#scrim')),'the picker opened as a sheet');
   });
-  await t('filters are two buttons, and choosing one narrows the list and closes the options',async()=>{
+  await t('filters are two buttons; one opens a sheet of groups, and choosing one narrows the list behind it',async()=>{
     ok((await pg.$$('#pchips .flt')).length===2,'expected two filter buttons');
     ok(!(await has('#pchips .pill')),'old chip rows are still drawn');
     await run(()=>fltOpen('pick','m'));
-    ok(await has('#slocal .fltpanel'),'options did not open in place');
+    ok(await has('#scrim .fltgrid'),'the groups did not open in a sheet');
+    ok(!(await has('#slocal .fltpanel')),'the options are drawn over the results again');
     const all=await pg.evaluate(()=>exFilter('', '', '').length);
-    await run(()=>fltSet('pick','m','back'));
-    ok(!(await has('#slocal .fltpanel')),'options stayed open after a choice');
+    await run(()=>fltTile('back'));
+    ok(await has('#scrim .k-chips'),'a group with parts shows them in the same sheet');
+    await run(()=>fltDone());
+    ok(!(await has('#scrim')),'the sheet stayed open after Done');
     const n=await pg.evaluate(()=>exFilter('','back','').length);
     ok(n>0&&n<all,'back filter did not narrow: '+n+' of '+all);
     ok(await pg.$eval('#pchips .flt.on',e=>/Спина/.test(e.textContent)),'the button does not say what it is set to');
