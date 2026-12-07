@@ -380,7 +380,7 @@ t('a plan run without a block, trained from the tab: the next week is there, and
   const done=()=>{a.js("ST.draft.entries.forEach(function(en){en.sets.forEach(function(s){s.w=60;s.reps=8;s.rir=2;s.done=true})})");
     a.tap('Завершити');is(a.top,'finish');};
   a.tap('D1');done();
-  ok(a.view.indexOf('Відновлення і як зайшло')>=0,'week 1 of a plain plan has a next week, so the answers are asked for');
+  ok(a.view.indexOf('Як зайшло')>=0,'week 1 of a plain plan has a next week, so the answers are asked for');
   a.tap('Зберегти тренування');
   const m=plan(a);
   is([m.weeks,a.js('mesoWeek(ST.mesos.find(m=>m.active))'),a.st.sessions.length],[2,2,1]);

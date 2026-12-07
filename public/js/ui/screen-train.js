@@ -128,7 +128,7 @@ function emptyDay(id,i,w){
    again is still possible from the day list below the hero. */
 function otherDaySheet(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const w=mesoWeek(m), rec=weekRecDay(m,w).day, recent=recentMuscles();
+  const w=mesoWeek(m), rec=weekRecDay(m,w).day, recent=muscleTiredness();
   sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><div class="menu emenu">'+
     openDays(m,w).map(i=>{
       const d=m.days[i], tired=dayMuscles(m,i).filter(k=>recent[k]);
@@ -269,6 +269,7 @@ function trainBento(m,w){
         ' · у тижні зроблено '+inWeek+' з '+planned+'</div>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="startDay(\''+m.id+'\','+nextIdx+','+w+')">Почати</button>'+
       (openDays(m,w).length>1?'<button class="btn block ghost" id="otherday" style="margin-top:8px" onclick="otherDaySheet(\''+m.id+'\')">'+esc(t('train.otherDay'))+'</button>':'')+
+      soreBlock(m,w,nextIdx)+
       '</div>';
   }else{
     h+='<div class="hero">'+
@@ -341,12 +342,26 @@ function beginDay(m,dayIdx,week){
        rest between is not a warm-up. */
     if(!trackHasSets(tk))n=1;
     const sg=timed?null:suggestLoad(sl.exId,m,week,{dayIdx,lo:sl.repLow,hi:sl.repHigh,rec,minRIR:back?2:0});
+    /* A movement that loads a place marked painful (domain/avoid.js) keeps
+       last time's weight: no climbing into pain. The swap is one tap away. */
+    const hurt=typeof exBlocked==='function'?exBlocked(sl.exId):null;
+    if(sg&&hurt&&(hurt.why==='injury'||hurt.why==='hurts')){
+      const lp=lastPerf(sl.exId), top=lp?topSet(lp.entry,lp.date):null;
+      if(top&&top.w>0&&(!(sg.w>0)||sg.w>top.w))sg.w=top.w;
+      sg.why=t('pain.hold',{area:tr(INJURY_AREAS[hurt.area].n)});
+    }
     const rir=rec||dl||timed?null:Math.max(targetRIR(m,week,sl.exId),back?2:0);
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     return{exId:sl.exId,src:si,sets,note:sl.note||'',rest:sl.rest||ST.settings.rest,hint:sg?sg.why:null,ss:groups[si],rec,
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
+  /* Today's soreness answers from the home screen stand in the workout's
+     soreness rows already (domain/soreness.js); the lifter can change them. */
+  const soreFb={};
+  /* The home answer in RP's terms for the set table: fresh = healed a while
+     ago (1, the careful one of "all good"), a bit or strongly = still sore (3). */
+  entries.forEach(en=>{const ex=exById(en.exId);if(ex)ex.pri.forEach(k=>{const a=soreNow(k);if(a)soreFb[k]={sore:a.level>0?3:1,src:'home',strong:a.level===2}})});
   /* Two or three ramping sets before the first heavy lift of each muscle,
      marked warm-up so they count towards nothing (domain/warmup.js). Added
      before the plan snapshot, which reads working sets only. */
@@ -357,7 +372,7 @@ function beginDay(m,dayIdx,week){
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
-  ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:{},
+  ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
     dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),entries,plan:planSnapshot(entries),rest:null,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
@@ -399,8 +414,15 @@ function viewLog(){
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
     'RIR 3: зупинись, коли до відмови лишилось ще три повтори. Запиши вагу й повтори, постав галочку, а RIR — кнопкою біля сету.</p>';
 
+  const soreSeen={};
   d.entries.forEach((en,ei)=>{
     const prev=lastPerf(en.exId,d.id), tl=targetLine(en);
+    /* Soreness is asked BEFORE a muscle's first movement of the day — after
+       it, the feeling is coloured by the session (RP). One compact row per
+       muscle, set from today's home answer when there is one. */
+    const exS=exById(en.exId), fresh=(exS&&exCountsVolume(exS)?exS.pri:[]).filter(k=>MUS[k]&&!soreSeen[k]&&soreAskedBefore(k));
+    if(exS)exS.pri.forEach(k=>{soreSeen[k]=1});
+    fresh.forEach(k=>{h+=soreLogRow(k,d)});
     h+='<section class="exblock '+(en.ss?'ss':'')+'">';
     if(en.ss)h+='<div class="sstag"><b>'+ssLetter(en.ss)+'</b>Суперсет'+
       (ssLast(ei)?' · останній, далі відпочинок':' · далі одразу наступна')+'</div>';
@@ -989,7 +1011,7 @@ function finishTickFilled(){
 const FBON='background:var(--accent);color:var(--accent-ink);border-color:transparent';
 function fbSet(k,q,v){
   const d=ST.draft; d.fb=d.fb||{}; d.fb[k]=d.fb[k]||{};
-  d.fb[k][q]=d.fb[k][q]===v?null:v; save();
+  d.fb[k][q]=d.fb[k][q]===v?null:v; if(q==='sore')d.fb[k].src=null; save();
   const pre=q==='sore'?'fs_':'fp_', n=q==='sore'?SORE.length:PUMP.length;
   for(let i=0;i<n;i++){const b=$('#'+pre+k+'_'+i);if(b)b.style.cssText=d.fb[k][q]===i?FBON:''}
 }
@@ -1191,3 +1213,24 @@ function plateSheet(ei){
 }
 function plateBarPick(v){plateSetBar(+v);plateSheet(window.__plateEi)}
 function platePick(v){plateToggle(+v);plateSheet(window.__plateEi)}
+
+/* One muscle's soreness row in the workout, RP's four answers. */
+const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];
+function soreLogRow(k,d){
+  const f=(d.fb&&d.fb[k])||{}, cur=f.sore==null?null:String(f.sore), L=SORE_SHORT();
+  return'<div class="sorerow" data-sore="'+k+'"><div class="spread"><span class="sm"><b>'+esc(mn(k))+'</b> · '+esc(t('sore.rowAsk'))+'</span>'+
+    (f.src==='home'?'<span class="tiny dim">'+esc(t('sore.fromHome'))+'</span>':'')+'</div>'+
+    uiChips(L.map((l,i)=>[k+':'+i,l]),cur==null?null:k+':'+cur,'soreLogSet')+
+    (f.strong&&f.sore===3?'<p class="tiny warnline">'+esc(t('sore.dropSet'))+'</p>':'')+'</div>';
+}
+function soreLogSet(v){
+  const p=String(v).split(':'), k=p[0], lvl=+p[1], d=ST.draft; if(!d||!MUS[k])return;
+  d.fb=d.fb||{}; const f=d.fb[k]=d.fb[k]||{};
+  if(f.sore===lvl&&f.src==='logger')return;
+  f.sore=lvl; f.src='logger'; if(lvl!==3)f.strong=false;
+  /* Into the day's soreness answer (soreCheck): still sore stays as strong
+     as it was said at home, else a bit; anything else is fresh. */
+  const m=ST.mesos.find(x=>x.id===d.mesoId);
+  if(m)soreAnswer(m,d.week,d.dayIdx,{[k]:lvl===3?(f.strong?2:1):0});
+  const y=window.scrollY; render(); window.scrollTo(0,y);
+}

@@ -63,15 +63,28 @@ function openDays(m,w){return m.days.map((d,i)=>i).filter(i=>!dayDone(m,w,i))}
    looks the most rested, and with everything tired the app recommended the
    shortest day instead of the next one. -1 when the week has nothing open.
    Returns {day, tired:[muscles of that day still recovering]}. */
+/* Which muscles count as not recovered right now: the learned window from
+   the hours, corrected by what the lifter said today (domain/soreness.js —
+   a correction, never a replacement). {key: 'hours'|'min'|'strong'}. */
+function muscleTiredness(now){
+  const h=typeof soreHoursSince==='function'?soreHoursSince(now):null, out={};
+  if(!h){Object.keys(recentMuscles(now)).forEach(k=>{out[k]='hours'});return out}
+  const ks=Object.keys(h).concat(soreStrongNow().filter(k=>h[k]==null));
+  ks.forEach(k=>{const r=soreTired(k,h[k]);if(r.t)out[k]=r.why});
+  return out;
+}
 function weekRecDay(m,w,now){
-  const open=openDays(m,w); if(!open.length)return{day:-1,tired:[]};
-  const rec=recentMuscles(now);
+  const open=openDays(m,w); if(!open.length)return{day:-1,tired:[],passed:-1,because:[],sore:false};
+  const rec=muscleTiredness(now);
   let best=open[0], bestN=Infinity, bestT=[];
   open.forEach(i=>{
-    const all=dayMuscles(m,i), tired=all.filter(k=>rec[k]), share=all.length?tired.length/all.length:0;
+    const all=dayMuscles(m,i), tired=all.filter(k=>rec[k]),
+      share=all.length?tired.length/all.length:0;
     if(share<bestN){best=i;bestN=share;bestT=tired}
   });
-  return{day:best,tired:bestT};
+  /* Why not the next day in plan order — said in one line on the home screen. */
+  const first=open[0], because=best===first?[]:dayMuscles(m,first).filter(k=>rec[k]);
+  return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong')};
 }
 
 /* ---------- ending a week by hand ----------
@@ -148,4 +161,16 @@ function weekOverdue(m,w,now){
   if(!ST.sessions.some(s=>s.mesoId===m.id))return 0;           // nothing trained in this plan yet: nothing is late
   const d=Math.floor(((now||Date.now())-weekStartMs(m,w))/864e5);
   return d>=WEEK_STALE_DAYS?d:0;
+}
+
+/* Every open day of the week loads a muscle the lifter said is strongly sore:
+   then the honest advice is a rest day or an easier one — the lifter still
+   chooses. Returns those muscles, or [] when some open day is clear. */
+function openDaysAllSore(m,w){
+  const strong=typeof soreStrongNow==='function'?soreStrongNow():[];
+  if(!strong.length)return[];
+  const open=openDays(m,w); if(!open.length)return[];
+  const hit={};
+  const all=open.every(i=>{const ks=dayMuscles(m,i).filter(k=>strong.indexOf(k)>=0);ks.forEach(k=>{hit[k]=1});return ks.length>0});
+  return all?Object.keys(hit):[];
 }

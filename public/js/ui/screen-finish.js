@@ -65,16 +65,16 @@ function viewFinish(){
   const ks=plansNextWeek(m,d.week)?feedbackMuscles(sess):[];
   if(ks.length){
     const perf=perfByMuscle(m,sess);
-    h+='<div class="sectitle">Відновлення і як зайшло</div><div class="card">'+
+    h+='<div class="sectitle">'+esc(t('fin.howWent'))+'</div><div class="card">'+
       '<p class="muted sm" style="margin:0">Від цього залежить, скільки сетів буде наступного тижня — окремо для кожної групи. '+
       'Повтори питати не треба: їх видно із записаних сетів.</p>';
     ks.forEach(k=>{
-      const before=ST.sessions.some(s=>s.mesoId===m.id&&s.week>=1&&s.entries.some(e=>{const x=exById(e.exId);return x&&x.pri.indexOf(k)>=0}));
       const p=perf[k]?PERF[perf[k].score]:null, fb=d.fb&&d.fb[k]||{};
       h+='<div style="margin-top:16px"><div class="spread"><b class="sm">'+mn(k)+'</b>'+
         (p?'<span class="pill '+p[1]+'">Повтори: '+p[0]+'</span>':'<span class="pill">Повтори: нема з чим порівняти</span>')+'</div>';
-      if(before)h+='<div class="tiny dim" style="margin:8px 0 4px">Крепатура після минулого разу</div><div class="row wrap">'+
-        SORE.map((l,v)=>'<button class="btn sm" id="fs_'+k+'_'+v+'" style="'+(fb.sore===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'sore\','+v+')">'+l+'</button>').join('')+'</div>';
+      /* Soreness is asked before the muscle is trained, in the workout
+         (ui/screen-train.js, soreLogRow) — after it, the feeling is coloured
+         by the session. Here: the pump, and the reps as measured. */
       h+='<div class="tiny dim" style="margin:8px 0 4px">Памп сьогодні</div><div class="row wrap">'+
         PUMP.map((l,v)=>'<button class="btn sm" id="fp_'+k+'_'+v+'" style="'+(fb.pump===v?FBON:'')+'" onclick="fbSet(\''+k+'\',\'pump\','+v+')">'+l+'</button>').join('')+'</div></div>';
     });

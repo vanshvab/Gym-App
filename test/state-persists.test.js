@@ -155,6 +155,11 @@ const CONTROLS=[
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
    read:"ST.mesos.map(m=>[m.archived||false,typeof m.ord])"},
 
+  {name:'soreness today, from its own popup',
+   do:"soreSheet(1);sorePick('chest:strong');sorePick('back:bit');soreDone()",
+   read:"[soreNow('chest')&&soreNow('chest').level,soreNow('back')&&soreNow('back').level]",
+   also:x=>is(x,[2,1],'strongly is 2 and a bit is 1 on the day\'s answer (soreCheck)')},
+
   {name:'the answers of the block draft',
    do:"draftSet('days',5);draftSet('min',75);draftSet('goal','cut');draftSet('prio','glutes')",
    read:"({d:ST.draftIn.days,m:ST.draftIn.min,g:ST.draftIn.goal,p:ST.draftIn.prio})"},

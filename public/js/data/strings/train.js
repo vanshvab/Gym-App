@@ -90,6 +90,7 @@ strings('fin',{
   unticked:   {en:{one:'{n} set is not ticked and will not be saved.', other:'{n} sets are not ticked and will not be saved.'},
                uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
+  howWent:    ['How it went', 'Як зайшло'],
 });
 
 /* the exercise form: make one, or change one (ui/screen-exercise.js) */
@@ -163,3 +164,38 @@ strings('plates',{
   have:    ['Plates in your gym, kg', 'Диски в твоєму залі, кг'],
 });
 
+/* soreness before training a muscle, RP's scale (domain/soreness.js) */
+strings('sore',{
+  ask:        ['Still sore anywhere?', 'Ще щось болить?'],
+  ok:         ['All good', 'Все ок'],
+  still:      ['Still sore', 'Ще болить'],
+  saidOk:     ['Muscles today: all good', 'Мʼязи сьогодні: все ок'],
+  saidSore:   ['Still sore today', 'Сьогодні ще болить'],
+  change:     ['Change', 'Змінити'],
+  bit:        ['a bit', 'трохи'],
+  strong:     ['strongly', 'сильно'],
+  whereTitle: ['What is still sore?', 'Що ще болить?'],
+  whereHint:  ['Muscles trained in the last 3 days. "Strongly" also changes which day is recommended.', 'Мʼязи, що тренувались за 3 дні. «Сильно» ще й змінює рекомендований день.'],
+  other:      ['Another muscle', 'Інший мʼяз'],
+  done:       ['Done', 'Готово'],
+  pain:       ['Pain in a joint, or sharp pain', 'Біль у суглобі чи гострий біль'],
+  rowAsk:     ['soreness now', 'кріпатура зараз'],
+  l0:         ['None', 'Не було'],
+  l1:         ['Healed early', 'Пройшла раніше'],
+  l2:         ['Just healed', 'Щойно пройшла'],
+  l3:         ['Still sore', 'Ще болить'],
+  fromHome:   ['from the home screen', 'з головної'],
+  dropSet:    ['Strongly sore: you may drop one set of it today — your call.', 'Сильно болить: сьогодні можна прибрати 1 сет — на твій розсуд.'],
+  because:    ['{mus} still recovering — {day} recommended', '{mus} ще відновлюються — раджу {day}'],
+  becauseSore:['{mus} still sore — {day} recommended', '{mus} ще болять — раджу {day}'],
+  allSore:    ['Every day left this week loads what is strongly sore: {list}. A rest day is the better call today, or the least affected day — your choice.', 'Усі дні, що лишились цього тижня, вантажать те, що сильно болить: {list}. Сьогодні краще день відпочинку або найменш зачеплений день — вибір за тобою.'],
+});
+
+/* pain is not soreness (domain/avoid.js injuries) */
+strings('pain',{
+  title:  ['Where does it hurt?', 'Де болить?'],
+  hint:   ['Joint or sharp pain is not soreness: exercises that load the place are marked, a swap is offered, and their weight stops climbing until you remove it in Profile.', 'Біль у суглобі чи гострий — не кріпатура: вправи, що навантажують це місце, позначаються, пропонується заміна, а вага в них перестає рости, доки не прибереш це в профілі.'],
+  doctor: ['If the pain stays, see a doctor or a physiotherapist.', 'Якщо біль тримається — до лікаря чи фізіотерапевта.'],
+  saved:  ['Marked: {area}', 'Позначено: {area}'],
+  hold:   ['Loads a painful place ({area}): weight held, a swap is one tap away', 'Навантажує болюче місце ({area}): вага не росте, заміна — в одну дію'],
+});
