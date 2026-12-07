@@ -637,7 +637,13 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
         : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
       body: JSON.stringify(claude
         ? { model, max_tokens: maxTokens, temperature: 0, messages: [{ role: 'user', content }] }
-        : { model, max_tokens: maxTokens, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
+        /* DeepSeek's thinking mode is ON by default (effort high): the model
+           reasons first, and that reasoning spends max_tokens and the 25 s
+           before a word of the answer exists — a label then comes back empty
+           or not at all. Reading a table is copying, not reasoning, and the
+           phone checks the numbers itself (domain/food-label.js), so it is
+           switched off. https://api-docs.deepseek.com/guides/thinking_mode */
+        : { model, max_tokens: maxTokens, temperature: 0, thinking: { type: 'disabled' }, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
     });
     if (!res.ok) {
       /* The provider's own short reason ("image input is not supported",

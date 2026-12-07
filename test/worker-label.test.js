@@ -49,6 +49,9 @@ t('step 1 asks DeepSeek with the picture as an image_url part, and answers with 
   ok(c.some(x=>x.type==='image_url'&&x.image_url.url===IMG),'the photo as image_url');
   ok(c.some(x=>x.type==='text'&&/ROW SHIFT/.test(x.text)&&/per100/.test(x.text)),'the strict prompt with the row-shift rule');
   is(seen[0].body.temperature,0); is(seen[0].body.response_format,{type:'json_object'});
+  /* DeepSeek thinks by default (effort high) and the reasoning spends the 700-token answer and the 25 s:
+     the documented switch is {thinking:{type:'disabled'}} (api-docs.deepseek.com/guides/thinking_mode). */
+  is(seen[0].body.thinking,{type:'disabled'},'thinking off for a label read');
 });
 t('step 2 asks Claude with an Anthropic base64 image block',async()=>{
   const seen=[];const W=await boot({net:net({claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
