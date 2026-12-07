@@ -1472,7 +1472,9 @@ t('fat has two floors and the higher one binds; carbohydrate is the remainder; f
   is([starved.c,starved.bind.c,starved.over>0],[0,'none',true],'carbohydrate cannot go below nothing, and the overrun is reported');
 });
 t('carbohydrate cycling keeps the weekly total, and on a cut no single day goes under the floor',()=>{
-  const {api:B}=boot(), wk=B.weekStart(B.today()), day=d=>B.dayTargets(B.addDays(wk,d));
+  /* Last week, not this one: a day still ahead is read off the plan, so on a
+     Monday this week's Wednesday came out "train" and the test failed by date. */
+  const {api:B}=boot(), wk=B.weekStart(B.addDays(B.today(),-7)), day=d=>B.dayTargets(B.addDays(wk,d));
   B.ST.food.goals={kcal:2950,p:160,c:393,f:82,fib:37};
   [0,1,3,4].forEach(d=>B.ST.sessions.push({id:'s'+d,date:B.addDays(wk,d),entries:[]}));
   const week=[0,1,2,3,4,5,6].map(day);
