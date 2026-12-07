@@ -35,7 +35,6 @@ function loadScript(src,global){
 }
 const PI_PDF='js/vendor/pdfjs/pdf-3.11.174.min.js', PI_PDFW='js/vendor/pdfjs/pdf.worker-3.11.174.min.js';
 const PI_XLSX='js/vendor/xlsx-0.18.5.min.js';
-const PI_OCR='js/vendor/tesseract/tesseract-5.1.1.min.js';
 
 /* ---------- readers: a file in, a program out ---------- */
 function piKind(file){

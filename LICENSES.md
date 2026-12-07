@@ -166,9 +166,3 @@ https://github.com/mozilla/pdf.js
 
 **SheetJS Community Edition 0.18.5** — SheetJS LLC. Apache License 2.0.
 https://github.com/SheetJS/sheetjs
-
-**Tesseract.js 5.1.1** and **tesseract.js-core** — Apache License 2.0.
-https://github.com/naptha/tesseract.js
-
-**Tesseract trained data (eng, ukr, tessdata_best int)** — Google / tesseract-ocr. Apache License 2.0.
-https://github.com/tesseract-ocr/tessdata_best
