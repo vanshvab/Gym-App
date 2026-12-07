@@ -52,6 +52,10 @@ const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=sear
       await pg.setViewportSize({width:w,height:h});
       await pg.evaluate(function(a){if(SHEET)closeSheet();ST.settings.lang=a.lang;eval(a.go);render()},{lang,go:C.go});
       await pg.waitForTimeout(250);
+      /* The sheet's entrance and the keyboard's settling are finished before
+         anything is measured: a sheet still sliding in read 1.5 px off in
+         about one run of four under the parallel runner. */
+      await pg.evaluate(()=>document.getAnimations().forEach(x=>x.finish()));
       const scope=(await pg.$('#scrim .sheet'))?'#scrim ':'#view ';
       let sel=C.input;
       if(!sel){
@@ -61,6 +65,7 @@ const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=sear
         sel=id;
       }
       await P.keyboard(kb,sel);
+      await pg.evaluate(()=>document.getAnimations().forEach(x=>x.finish()));
       const a=await measure(sel);
       ok(a.f,'the field is gone');
       ok(a.f.t>=0&&a.f.b<=a.vv+1,'the field is not above the keyboard: '+a.f.t+'…'+a.f.b+' of '+a.vv);
