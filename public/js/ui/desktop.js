@@ -68,7 +68,7 @@ function deskSheetClosed(){
 
 function deskKey(e){
   if(e.key!=='Escape'||!deskOn())return;
-  if(document.getElementById('scrim')&&typeof closeSheet==='function'){e.preventDefault();closeSheet();return}
+  if(document.getElementById('scrim')&&typeof closeSheet==='function'){e.preventDefault();(typeof sheetSoftClose==='function'?sheetSoftClose:closeSheet)();return}
   const b=document.querySelector('.srch .srchback');
   if(b){e.preventDefault();b.click()}
 }

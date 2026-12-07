@@ -1202,7 +1202,7 @@ function actWeekBars(W,D){
   return'<div class="actweek" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>now;
     const h=n?Math.max(10,n/mx*100):0;
     return'<div data-d="'+d+'" class="'+(d===now?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
-      '<span class="bar"><i style="height:'+h.toFixed(0)+'%"></i>'+(D.move[d]&&!fut?'<u></u>':'')+'</span>'+
+      '<span class="bar'+(D.move[d]&&!fut?' mv':'')+'"><i style="height:'+h.toFixed(0)+'%"></i></span>'+
       '<small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>'+
     '<div class="actlegend"><span>Робочі сети за день</span>'+(Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
 }

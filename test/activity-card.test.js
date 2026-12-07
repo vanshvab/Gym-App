@@ -60,6 +60,24 @@ const STREAK=(offs,moveOffs)=>{
       r.forEach(x=>ok(+x.d.slice(8)<=7&&new Date(x.d+'T12:00:00').getDay()===1,'a name over '+x.d+', not a first Monday'));
       for(let k=1;k<r.length;k++)ok(r[k].i-r[k-1].i>=4,'two names '+(r[k].i-r[k-1].i)+' columns apart');
     });
+    await t('workouts are violet, another activity is a ring, today is a bar under the cell',async()=>{
+      /* Ivan, 7 Dec: violet steps for workouts, other activities shown another
+         way than a blue dot. Checked by colour and shape, not by class names. */
+      const r=await P.page.evaluate(()=>{
+        const d=ST.sessions[0].date; ST.activities=[{id:'r1',type:'run',date:d,dur:30},{id:'r2',type:'run',date:addDays(d,-1),dur:30}];
+        ST.settings.actRange='q';save();render();
+        const cell=x=>document.querySelector('.actheat i[data-d="'+x+'"]');
+        const rgb=c=>c.match(/\d+(\.\d+)?/g).slice(0,3).map(Number);
+        const both=cell(d), only=cell(addDays(d,-1)), t=document.querySelector('.actheat i.today');
+        return {fill:rgb(getComputedStyle(both).backgroundColor),both:getComputedStyle(both).boxShadow,only:getComputedStyle(only).boxShadow,
+          onlyBg:getComputedStyle(only).backgroundImage,today:t&&getComputedStyle(t,'::after').height,todayShadow:t&&getComputedStyle(t).boxShadow,
+          todayOutline:t&&getComputedStyle(t).outlineStyle}});
+      const [R,G,B]=r.fill; ok(B>R&&R>G,'a workout day is not violet: rgb '+r.fill);
+      ok(/inset/.test(r.only),'an activity-only day has no ring: '+r.only);
+      ok(/inset.*inset/.test(r.both),'a day with both has no ring cut out of the fill: '+r.both);
+      ok(r.onlyBg==='none','an activity is still drawn as a dot: '+r.onlyBg);
+      ok(r.today==='2px'&&r.todayOutline==='none','today is not a bar under the cell: '+JSON.stringify(r));
+    });
   }finally{await P.close()}
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

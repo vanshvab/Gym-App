@@ -35,7 +35,7 @@ nested-frame, V18 монохром (--hi=var(--fg), --zone-1/2 нейтраль�
 Процес на кожен рядок: ui-review → ui-compare → ui-polish (+frontend-design, dataviz для графіків) →
 accessibility-review → verification-before-completion; git pull перед кожним ship. Паралельно: фільтри Вправ,
 папки програм, вода, «Версія для ПК».
-Рішення Івана: на картці Activity лишаємо «активних днів» (не «днів відпочинку»).
+Рішення Івана: на картці Activity лишаємо «активних днів». Зроблено 7 Dec вечір: шторки без ✕ (v319, sheetSoftClose + чернетка кіту, test/sheet-close); Activity — фіолетова шкала --heat-1..4 (OKLCH, валідатор dataviz), інша активність = кільце, сьогодні = риска під клітинкою.
 Старе «не в main» (no-jump, V12/V13, adders, V18, десктоп) — лише якщо входить у рядки 18/20/21/22; десктоп — не наш.
 
 ## Підводні камені
