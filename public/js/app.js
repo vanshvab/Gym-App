@@ -288,10 +288,20 @@ document.addEventListener('touchmove',function(e){
   if(e.touches&&e.touches.length>1)e.preventDefault();
 },{passive:false});
 /* Double-tap zoom on older WebKit, which touch-action alone does not reach.
-   A second tap within 300ms on something that is not a field is swallowed. */
-var LASTTAP=0;
+   A second tap within 300ms on something that is not a field is swallowed —
+   but only a real double tap: two touches that did not move. The end of a
+   scroll or a flick is a touchend too, and counting it swallowed the first
+   tap on whatever the finger landed on next ("«Йду» does nothing", Ivan,
+   7 Dec: a guest scrolled to the invitation and tapped). A button or a link
+   is never swallowed: a fast second tap on one is a second press. */
+var LASTTAP=0, TAPXY=null;
+document.addEventListener('touchstart',function(e){
+  var p=e.touches&&e.touches[0]; TAPXY=p&&e.touches.length===1?[p.clientX,p.clientY]:null;
+},{passive:true,capture:true});
 document.addEventListener('touchend',function(e){
-  var t=Date.now(), el=e.target;
-  if(t-LASTTAP<300&&!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable]')))e.preventDefault();
+  var t=Date.now(), el=e.target, p=e.changedTouches&&e.changedTouches[0];
+  var still=!!(TAPXY&&p&&Math.abs(p.clientX-TAPXY[0])<10&&Math.abs(p.clientY-TAPXY[1])<10);
+  if(!still){LASTTAP=0;return}
+  if(t-LASTTAP<300&&!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable],button,a,[onclick],[role=button]')))e.preventDefault();
   LASTTAP=t;
 },{passive:false});

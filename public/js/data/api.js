@@ -697,8 +697,8 @@ function renderInvites(d){
         ' · запрошено '+i.guests.length+'</div>';
     if(i.is_host)h+='<button class="btn sm ghost danger" style="margin-top:10px" onclick="cancelInvite(\''+i.id+'\')">Скасувати</button>';
     else h+='<div class="row" style="margin-top:10px">'+
-      '<button class="btn sm primary grow" onclick="respondInvite(\''+i.id+'\',\'going\')">Йду</button>'+
-      '<button class="btn sm grow" onclick="respondInvite(\''+i.id+'\',\'declined\')">Не зможу</button></div>';
+      '<button class="btn sm primary grow" onclick="respondInvite(this,\''+i.id+'\',\'going\')">Йду</button>'+
+      '<button class="btn sm grow" onclick="respondInvite(this,\''+i.id+'\',\'declined\')">Не зможу</button></div>';
     h+='</div>';
   });
   return h;
@@ -733,9 +733,14 @@ async function createInvite(){
     closeSheet();toast('Запрошення надіслано');setCrew('invites');
   }catch(e){$('#iv_msg').textContent=tr(e.message)}
 }
-async function respondInvite(id,status){
-  try{await api('invites/respond',{method:'POST',body:{id,status}});setCrew('invites')}
-  catch(e){toast(e.message)}
+/* The answer is said either way: the button turns while it is sent, a toast
+   confirms it, and a refusal or a lost connection is a toast with the reason. */
+async function respondInvite(btn,id,status){
+  try{
+    await uiBusy(btn,()=>api('invites/respond',{method:'POST',body:{id,status}}));
+    toast(status==='going'?'Відповідь надіслано: йду':'Відповідь надіслано: не зможу',{kind:'ok'});
+    setCrew('invites');
+  }catch(e){toast(e.message||apiSay('net.failed',{n:0}),{kind:'bad'})}
 }
 function cancelInvite(id){
   confirmSheet('Скасувати тренування?','Запрошені побачать, що його більше немає.','Скасувати',async function(){
