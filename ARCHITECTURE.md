@@ -185,7 +185,7 @@ public/
 
 | Що | Файли |
 |---|---|
-| Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js` |
+| Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html) |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
 | Екрани | `ui/screen-*.js` — по файлу на екран чи область; `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |

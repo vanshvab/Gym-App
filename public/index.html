@@ -1877,6 +1877,9 @@ nav.tabbar button svg{width:26px;height:26px}
 /* Copper marks the live tab. Spending the accent here and on the primary
    action is the whole of it — the palette calls for copper used sparingly. */
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
+/* The wordmark and the tab names are for the sidebar on a wide screen (the
+   desktop block at the end of <head>); a phone keeps the bar icons only. */
+nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
@@ -3041,6 +3044,123 @@ button[aria-busy="true"]:disabled{opacity:1}
 .daylink.bad>svg:first-child{color:var(--warn)}
 .k-icon{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--fg-2);border-radius:12px}
 </style>
+<style id="desktop">
+/* ============================================================
+   DESKTOP — the wide-screen layer (behaviour: ui/desktop.js).
+   Nothing here applies under 768 px: a phone is exactly what it was
+   (test/desktop.test.js switches this block off and compares the pixels).
+   Screens are not edited for the desktop; the shell and the kit adapt.
+     ≥ 768   a sheet is a centred dialog; the mouse gets hover and a pointer;
+             the tab bar's icons are kept together in the middle.
+     ≥ 1024  the tab bar is a sidebar with names; the bars that floated over
+             the tab bar (workout, toast, rest timer) centre on the content.
+     ≥ 1280  a tab's dashboard flows in two columns (desktop.js cuts it into
+             its sections; .dkhead stays above at full width).
+   ============================================================ */
+@media (min-width:768px){
+  :root{--col:720px;--side-w:0px;
+    --hov:color-mix(in srgb,var(--fg) 6%,transparent);--hov-on:color-mix(in srgb,var(--bg) 14%,transparent)}
+  /* The scrollbar's room is kept whether the page scrolls or not, so going
+     from a short screen to a long one, or opening a dialog, moves nothing. */
+  html{scrollbar-gutter:stable}
+  main{max-width:var(--col)}
+  nav.tabbar{padding-left:max(0px,calc((100% - 560px)/2));padding-right:max(0px,calc((100% - 560px)/2))}
+
+  /* A sheet is a dialog: centred, every corner rounded, a size of its own,
+     appearing in place rather than rising from an edge that is a long way off. */
+  .scrim{align-items:center;justify-items:center;padding:32px 24px}
+  .sheet{max-width:600px;border-radius:var(--r);
+    max-height:min(86vh,calc(var(--vvh,100dvh) - 64px));padding-bottom:24px;
+    box-shadow:0 0 0 1px var(--line),0 24px 80px rgba(0,0,0,.45)}
+  .scrim .sheet{animation:dlgIn .2s cubic-bezier(.2,.9,.3,1)}
+  .scrim.out .sheet{transform:scale(.98)}
+  /* The dialog takes focus when it opens (desktop.js) so Tab starts inside
+     it; the dialog itself is obvious, a ring round all of it is noise. */
+  .sheet:focus-visible{outline:none}
+  /* The grab bar is a handle for a thumb; its room stays so the title and
+     the close button keep their places. */
+  .grabwrap{visibility:hidden;pointer-events:none}
+  /* The page does not recede behind a dialog on a big screen: the scrim dims
+     and blurs it, and a 6 % zoom of a whole monitor reads as a glitch. */
+  body.sheet-open main,body.sheet-open .appbar{transform:none;filter:none;border-radius:0;overflow:visible}
+
+  /* Search and the conversation keep the reading column. */
+  .srchead,.srchbody{padding-left:max(16px,calc((100% - var(--col))/2 + 16px));
+    padding-right:max(16px,calc((100% - var(--col))/2 + 16px))}
+
+  /* Focus inside a card that clips (a list) is drawn inside the row. */
+  .k-list :focus-visible,.card :focus-visible,.anlist :focus-visible{outline-offset:-2px}
+}
+@keyframes dlgIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+/* The mouse: whatever can be clicked says so before it is clicked. A tint
+   laid over the control's own background, so a filled button, a bare icon and
+   a card all answer the same way and nothing changes size or position. */
+@media (min-width:768px) and (hover:hover){
+  [onclick]{cursor:pointer}
+  :is(.btn,.k-btn,.k-chip,.iconbtn,.flt,.seg button,.sheetx,.k-back,.srchback,.chatback,.k-icon,.cambtn,
+      button.card,.card[onclick],.daycard,.metile,.hcard,.anrow,.exmore,.stsct,.wkopen,button.k-row,.k-row[onclick],
+      .lrow[onclick],button.lrow,.wk[onclick],.dcell,.dtbtn,.choice,.menu button,nav.tabbar button,.seclink,.spadd,.wkmain):not(:disabled):hover{
+    background-image:linear-gradient(var(--hov),var(--hov))}
+  :is(.btn.primary,.k-btn.primary,.k-chip.on,.choice.on):not(:disabled):hover{
+    background-image:linear-gradient(var(--hov-on),var(--hov-on))}
+  button:active{transform:none}
+  /* The strips that scroll sideways show a thin bar while the pointer is on
+     them: with a mouse there is no swipe, and a strip with no bar does not
+     look as if it goes on. The room for it is kept, so hovering moves nothing. */
+  :is(.dashrow,.hstrip,.daystrip,.favrow,.recslides,.vcscroll,.exreps,.weeks,.chartbox){
+    scrollbar-width:thin;scrollbar-color:transparent transparent}
+  :is(.dashrow,.hstrip,.daystrip,.favrow,.recslides,.vcscroll,.exreps,.weeks,.chartbox):hover{
+    scrollbar-color:var(--line-strong) transparent}
+}
+
+@media (min-width:1024px){
+  :root{--side-w:232px;--tab-h:0px}
+  body{padding-left:var(--side-w)}
+  /* No sidebar on the first run (the bar is hidden there): no empty strip. */
+  body:has(>nav.tabbar[style*="none"]){padding-left:0}
+  nav.tabbar{top:0;bottom:0;right:auto;left:0;width:var(--side-w);height:auto;
+    display:flex;flex-direction:column;gap:2px;
+    padding:max(20px,env(safe-area-inset-top,0px)) 12px 20px max(12px,env(safe-area-inset-left,0px));
+    border-top:0;border-right:1px solid var(--line);background:var(--bg);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* The keyboard of a tablet does not take the sidebar away. */
+  html.kb:not(.chat-open) body:not(.search-open) nav.tabbar:not([style*="none"]){display:flex!important}
+  nav.tabbar .tbrand{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 10px;margin-bottom:var(--sp-4)}
+  nav.tabbar .tbrand img{flex:none;border-radius:7px}
+  nav.tabbar .tbrand span{font-family:var(--font-brand);font-size:var(--fs-sm);font-weight:800;letter-spacing:.06em;white-space:nowrap}
+  nav.tabbar button{flex:none;min-height:var(--tap);padding:0 12px;align-items:center;justify-content:flex-start;gap:12px;
+    border-radius:var(--r-sm);color:var(--fg-2);font-size:var(--fs-md);font-weight:500;text-align:left}
+  nav.tabbar button svg{flex:none;width:22px;height:22px}
+  nav.tabbar .tlbl{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav.tabbar button[aria-current="page"]{background-color:var(--ctl);color:var(--fg);font-weight:600}
+  nav.tabbar .badge{position:static;margin-left:auto;box-shadow:none}
+  nav.tabbar :focus-visible{outline-offset:-2px}
+  /* Hovering a tab is a lighter tint than the tab you are on. */
+  nav.tabbar button:not([aria-current="page"]):hover{background-image:linear-gradient(color-mix(in srgb,var(--fg) 4%,transparent),color-mix(in srgb,var(--fg) 4%,transparent))}
+
+  /* The app bar lines up with the column under it. */
+  .appbar{padding-left:max(18px,calc((100% - var(--col))/2 + 18px));padding-right:max(18px,calc((100% - var(--col))/2 + 18px))}
+  /* The wordmark heads the sidebar, so the bar does not repeat it: the
+     block and its week become the bar's title. */
+  .appbar h1.mark{display:none}
+  .appbar h1.mark+.sub{margin-top:0;font-size:var(--fs-lg);line-height:28px;font-weight:600;color:var(--fg)}
+
+  /* What floated over the tab bar now floats over the content's middle. */
+  .wkbar{left:calc(var(--side-w) + 16px);right:16px;bottom:16px}
+  body.haswk{padding-bottom:calc(var(--wk-h) + 32px)}
+  .island,.resttimer{left:calc(50% + var(--side-w) / 2)}
+  .island{bottom:calc(var(--kbh,0px) + var(--sp-4))}
+}
+
+@media (min-width:1280px){
+  body.dk2{--col:1128px}
+  .dkcols{columns:2;column-gap:var(--sp-6)}
+  .dksec{break-inside:avoid;display:flow-root;padding-bottom:var(--sp-6)}
+  .dksec>:first-child,.dksec>:first-child>.sectitle:first-child,.dkhead+.dkcols{margin-top:0!important}
+  .dkhead{display:flow-root}
+}
+</style>
 </head>
 <body>
 <header class="appbar">
@@ -3219,6 +3339,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-body.js"></script>
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
+<script src="js/ui/desktop.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

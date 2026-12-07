@@ -17,9 +17,14 @@ function renderTabs(){
      reachable only through the phase card on the food tab, which is to say
      it was not reachable. */
   const t=[['train','Тренування','train'],['food','Їжа','food'],['strat','Стратегія','meso'],['prog','Прогрес','prog'],['me','Більше','more']];
-  $('#tabbar').innerHTML=t.map(([k,l,ic])=>
+  /* On a wide screen the same bar is the sidebar (index.html, the desktop
+     block): the wordmark heads it and each tab shows its name beside the icon.
+     Both are in the markup always and hidden on a phone, so there is one bar
+     and one list of tabs, not a second navigation for the desktop. */
+  $('#tabbar').innerHTML='<div class="tbrand" aria-hidden="true"><img src="icon-180.png" width="28" height="28" alt=""><span>OVERHUMAN</span></div>'+
+    t.map(([k,l,ic])=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
-    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+
+    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'<span class="tlbl" aria-hidden="true">'+esc(tr(l))+'</span>'+
     (k==='me'&&typeof pulseTotal==='function'?badge(pulseTotal()):'')+'</button>').join('');
 }
 
