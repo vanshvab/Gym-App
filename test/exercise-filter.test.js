@@ -107,6 +107,20 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
             const c=getComputedStyle(d).color;d.remove();return c})).filter(c=>/rgba|\/ 0\.|, 0\.\d+\)$/.test(c)));
         is(see.join(' | '),'','translucent tone');
         await reset(P);
+        /* Chosen is violet, not inverted: the tile keeps its text colour, gets a
+           violet edge, and only the lit part of its picture turns violet.
+           Ivan: "use violet, not inversion". The violet is the body map's
+           #8B5CF6, read from the stylesheet's token, not invented here. */
+        await P.page.evaluate(c=>{fltOpen(c,'m');fltBack()},ctx);
+        const sel=await P.page.evaluate(()=>{
+          const on=document.querySelector('#scrim .flttile.on'), off=document.querySelector('#scrim .flttile:not(.on)');
+          const lit=on.querySelector('g[fill="var(--bm-hi)"] path');
+          return {onC:getComputedStyle(on).color,offC:getComputedStyle(off).color,ring:getComputedStyle(on).boxShadow,
+            lit:getComputedStyle(lit).fill,pick:getComputedStyle(document.documentElement).getPropertyValue('--pick').trim()}});
+        is(sel.onC,sel.offC,'the chosen tile inverted its colours');
+        ok(/139, 92, 246/.test(sel.ring),'no violet edge: '+sel.ring);
+        is(sel.lit,'rgb(139, 92, 246)','the lit muscle of the chosen tile');
+        await reset(P);
         /* no two equipment pictures alike */
         const arts=await P.page.evaluate(()=>{const k=['all','free','machine','own','band','other','barbell','dumbbell','kettlebell','plate','cable','smith'];
           return k.map(x=>eqArt(x))});

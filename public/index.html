@@ -64,6 +64,9 @@
      and the frame's own black background is left off so the card shows
      through instead. */
   --bm-sil:#202226; --bm-base:#9E999E; --bm-hi:#8B5CF6;
+  /* What is chosen in a picture grid (the exercise filters): the body map's own
+     violet, resolved here so a tile that redefines --bm-hi still reaches it. */
+  --pick:var(--bm-hi);
   /* protein, fat, carbohydrate — the same three wherever a macro is drawn */
   --mp:#F08A6C; --mf:#EFC45E; --mc:#6BC48E;
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
@@ -2700,7 +2703,11 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
    tile's own colour is made solid from the sheet behind it (--tile). */
 .flttile{--tbg:color-mix(in srgb,var(--fg) 8%,var(--tile));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:var(--sp-2) var(--sp-1) var(--sp-3);
   border:0;border-radius:var(--r-sm);background:var(--tbg);color:var(--fg);font:inherit}
-.flttile.on{--tbg:var(--fg);color:var(--bg)}
+.flttile.on{--tbg:color-mix(in srgb,var(--pick) 16%,var(--tile));box-shadow:inset 0 0 0 2px var(--pick)}
+/* Chosen, the picture keeps its greys and only its lit part turns violet: a
+   muscle or the working part of the equipment — the colour the body map uses
+   for a trained muscle. */
+.flttile.on .fltfig{--bm-hi:var(--pick)}
 /* The three tones of the body map and of the equipment drawings, opaque and
    mixed from the tile's own colours: a translucent tone laid over a lit part
    vanished into it. */
