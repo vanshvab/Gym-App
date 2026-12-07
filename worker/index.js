@@ -9,6 +9,7 @@ import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, save
 export { RestTimer } from './push.js';
 import { oauthStart, oauthCallback, oauthExchange, issueExchange, oauthSweep, OA_STATE_COOKIE, oaStateFromCookie } from './oauth.js';
 import { readBody, readForm, str, list, recs } from './input.js';
+import { secure } from './headers.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
@@ -154,22 +155,25 @@ function loginPage(ready, token, msg, status = 200) {
   return new Response(`<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OVERHUMAN — код доступу</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
+/* The app's own fonts, from this origin: no CDN (CLAUDE.md), and the CSP
+   allows fonts only from 'self'. */
+@font-face{font-family:'Onest';font-weight:400;font-display:swap;src:url(/fonts/onest-latin-400.woff2) format('woff2'),url(/fonts/onest-cyrillic-400.woff2) format('woff2')}
+@font-face{font-family:'Onest';font-weight:700;font-display:swap;src:url(/fonts/onest-latin-700.woff2) format('woff2'),url(/fonts/onest-cyrillic-700.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-weight:800;font-display:swap;src:url(/fonts/unbounded-latin-800.woff2) format('woff2'),url(/fonts/unbounded-cyrillic-800.woff2) format('woff2')}
 :root{--bg:#06080C;--bg2:#0C1016;--line:#1F2835;--fg:#F2F6FB;--fg2:#8694A8;--fg3:#515C6B;--sig:#9FC4FF}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 'Inter',-apple-system,sans-serif;
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 'Onest',-apple-system,sans-serif;
  min-height:100vh;display:grid;place-items:center;padding:32px max(18px,env(safe-area-inset-left,0px))}
 .wrap{width:100%;max-width:420px;text-align:center}
 .mark{display:block;margin:0 auto;width:235px;height:40px}
 .lead{color:var(--fg2);font-size:14px;margin:34px 0 0}
-.code{font-family:'Archivo',Arial,sans-serif;font-weight:900;font-stretch:118%;font-size:46px;
+.code{font-family:'Unbounded',Arial,sans-serif;font-weight:800;font-size:46px;
  letter-spacing:.22em;margin:16px 0 0;font-variant-numeric:tabular-nums;text-indent:.22em}
 .hint{color:var(--fg3);font-size:13px;margin:18px 0 0}
 form{margin-top:26px}
 button{width:100%;background:#fff;color:var(--bg);border:0;border-radius:9px;padding:15px;
- font-family:'Archivo',Arial,sans-serif;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+ font-family:'Onest',Arial,sans-serif;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
  font-size:13px;cursor:pointer}
 .ok{color:var(--sig);font-size:15px;margin-top:26px}
 </style></head><body><div class="wrap">
@@ -1787,7 +1791,12 @@ export default {
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
-  async fetch(req, env, ctx) {
+  /* Every answer — page, asset, API, redirect — leaves with the security
+     headers (worker/headers.js). */
+  async fetch(req, env, ctx) { return secure(await serveRequest(req, env, ctx)); },
+};
+
+async function serveRequest(req, env, ctx) {
     const url = new URL(req.url);
 
     if (url.pathname === '/login' && req.method === 'GET') {
@@ -1832,6 +1841,4 @@ export default {
     }
 
     return env.ASSETS.fetch(req);
-  },
-};
-
+}

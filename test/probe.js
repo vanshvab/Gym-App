@@ -52,12 +52,20 @@ async function boot(o){
   try{ ({chromium}=require('playwright')) }
   catch(e){ return null }                       // the caller decides whether to skip
 
+  /* The app is served with the Worker's own security headers (CSP and the
+     rest, worker/headers.js), so whatever the policy would block on a phone
+     is blocked here too — and reported below as a page error. */
+  const SEC=Object.assign({},(await import(path.join(__dirname,'..','worker','headers.js'))).SECURITY_HEADERS);
+  /* One addition, for the tests themselves: they open screens by evaluating
+     strings in the page (eval(a.go)). The app may not — test/no-eval.test.js
+     holds the app's own code to that — so the policy is otherwise the real one. */
+  SEC['content-security-policy']=SEC['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
   const srv=http.createServer(function(q,r){
     let f=path.join(ROOT,q.url.split('?')[0]);
     if(f.endsWith(path.sep))f+='index.html';
     fs.readFile(f,function(e,d){
       if(e){r.writeHead(404);r.end();return}
-      r.writeHead(200,{'content-type':TYPE[path.extname(f)]||'text/plain'});r.end(d);
+      r.writeHead(200,Object.assign({'content-type':TYPE[path.extname(f)]||'text/plain'},SEC));r.end(d);
     });
   });
   await new Promise(function(r){srv.listen(0,r)});
@@ -65,6 +73,9 @@ async function boot(o){
   const page=await browser.newPage(Object.assign(
     {viewport:{width:390,height:844}},o.page||{}));
   const errors=[]; page.on('pageerror',function(e){errors.push(String(e&&e.message||e))});
+  /* A Content-Security-Policy refusal is not thrown; the browser only says it
+     in the console. It counts as a page error: something the app wanted did not happen. */
+  page.on('console',function(m){const x=m.text();if(m.type()==='error'&&/Content Security Policy/i.test(x))errors.push('CSP: '+x.slice(0,200))});
   /* o.clock freezes the wall clock (an ISO time): a screen that shows what is
      due "today" or "now" must not change its layout with the hour of the run. */
   if(o.clock)await page.clock.setFixedTime(new Date(o.clock));

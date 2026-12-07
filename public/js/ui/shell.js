@@ -385,10 +385,16 @@ function restLabel(sec){
   return m+M+(s?' '+s+S:'');
 }
 /* `id` names the wheel; `onpick` is called with the value whenever it lands. */
+/* The function a wheel calls, by wheel id. It used to travel as a string in
+   data-onpick and run through new Function — code built from a string, which
+   the CSP (worker/headers.js) does not allow, so it would have silently done
+   nothing. A wheel now carries a real function. */
+const WHEEL_ON={};
 function wheelHTML(id,values,cur,label,onpick){
+  if(typeof onpick==='function')WHEEL_ON[id]=onpick;else delete WHEEL_ON[id];
   const near=values.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a,values[0]);
   return'<div class="wheelbox"><div class="wheel" id="'+id+'" data-val="'+near+'"'+
-    (onpick?' data-onpick="'+esc(onpick)+'"':'')+' role="listbox" aria-label="'+esc(label||'')+'"'+
+' role="listbox" aria-label="'+esc(label||'')+'"'+
     ' onscroll="wheelScrolled(\''+id+'\')">'+
     '<div class="wpad"></div>'+
     values.map(v=>'<button role="option" data-v="'+v+'" aria-selected="'+(v===near)+'"'+
@@ -425,8 +431,8 @@ function wheelScrolled(id){
   if(+w.dataset.val===v)return;
   w.dataset.val=v;
   clearTimeout(WHEELT);
-  const fn=w.dataset.onpick;
-  if(fn)WHEELT=setTimeout(()=>{try{new Function('v',fn)(v)}catch(e){}},140);
+  const fn=WHEEL_ON[w.id];
+  if(fn)WHEELT=setTimeout(()=>{try{fn(v)}catch(e){}},140);
 }
 const wheelVal=id=>{const w=$('#'+id);return w?+w.dataset.val:null};
 

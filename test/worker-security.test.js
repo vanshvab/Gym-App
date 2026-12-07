@@ -487,6 +487,28 @@ t('answering or cancelling an invitation that is not yours is 404, not "ok"',asy
   is((await W.call('POST','invites/cancel',{id},a)).status,404,'already cancelled');
 });
 
+/* ---------- B10: the headers SECURITY.md promised ----------
+   CSP, HSTS, nosniff, Referrer-Policy were promised and never sent; the
+   sign-in page pulled its fonts from Google's CDN. Every kind of answer is
+   checked: JSON, an error, a redirect, the letter's page, a static asset. */
+t('every answer carries the security headers, and the sign-in page loads nothing from elsewhere',async()=>{
+  const W=await boot();
+  const want=['content-security-policy','strict-transport-security','x-content-type-options','referrer-policy','permissions-policy','x-frame-options'];
+  const answers={
+    'API json':await W.fetchRaw(new Request('https://overhuman.app/api/research?cat=x')),
+    'API error':await W.fetchRaw(new Request('https://overhuman.app/api/feed')),
+    'redirect':await W.fetchRaw(new Request('https://overhuman.app/api/auth/browser-login',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'t='+'0'.repeat(48)})),
+    'letter page':await W.fetchRaw(new Request('https://overhuman.app/login?t=abc')),
+    'asset':await W.fetchRaw(new Request('https://overhuman.app/index.html')),
+  };
+  for(const [k,r] of Object.entries(answers))for(const h of want)ok(r.headers.get(h),k+' has no '+h);
+  const csp=answers.asset.headers.get('content-security-policy');
+  ok(/frame-ancestors 'none'/.test(csp)&&/object-src 'none'/.test(csp)&&/default-src 'self'/.test(csp),csp);
+  is(answers.asset.headers.get('x-content-type-options'),'nosniff');
+  const html=await answers['letter page'].text();
+  ok(!/https?:\/\/(?!overhuman\.app)/.test(html.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g,'')),'the page names another host: '+(html.match(/https?:\/\/[^"' )]+/g)||[]).join(' '));
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);
