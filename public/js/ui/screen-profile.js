@@ -162,6 +162,9 @@ function setSheet(){
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';
+  /* Deleting the account sits right under signing out, where App Store review
+     and a person both look for it (ui/screen-erase.js). */
+  if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:8px" onclick="eraseAsk()">'+esc(t('account.del'))+'</button>';
   /* Which build is running, so "is it updated?" has an answer on the phone. */
   h+='<p class="tiny dim center" style="margin:22px 0 4px">OVERHUMAN · <span id="appver">'+esc(APPVER?APPVER.replace('overhuman-',''):'…')+'</span></p>';
   sheet(h);

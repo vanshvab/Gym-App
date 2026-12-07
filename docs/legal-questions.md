@@ -67,8 +67,8 @@ analytics, no payments. Contact: hello@overhuman.app.
 
 ## 5. Retention and deletion
 
-13. **There is no in-app account deletion today.** The page offers deletion by
-    email within 30 days. Is that compliant with Art. 17 / Art. 12(3)? (Apple App
+13. In-app account deletion exists since 7 December (code by email, one
+    transaction); email deletion within 30 days only for someone who cannot sign in. Is that compliant with Art. 17 / Art. 12(3)? (Apple App
     Store guideline 5.1.1(v) requires in-app initiation for an app that offers
     account creation — relevant once the app is in the store.)
 14. Not purged today: the AI usage ledger (feature, time, model, tokens, cost — no
@@ -120,7 +120,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 | # | Risk | S | L | Score | Mitigation proposed | Owner |
 |---|---|---|---|---|---|---|
 | R1 | **DeepSeek receives personal data in China** (label photos, imported program text/photos, explanation fallback). No adequacy decision; several EU authorities (Italy, Berlin, the German notice to Apple/Google) acted against DeepSeek; Norway's parliament banned it on its devices. Our use is a classic controller → processor transfer, so SCCs + a transfer impact assessment would be needed, and may not be achievable. | 4 | 3 | 12 high | Stop sending anything that may identify a person to DeepSeek: Anthropic first for every feature, DeepSeek only for column names/numbers, or replace it with an EEA-hosted model. Until then the page names China plainly (done). | Ivan → 🤖 AI chat |
-| R2 | **No in-app account deletion.** GDPR accepts a request by email answered within a month, so the page is truthful; but deleting is manual work in D1, and Apple's guideline 5.1.1(v) requires initiation inside the app and says apps outside regulated sectors should not make people email. Blocks any App Store release. | 3 | 5 | 15 high | `DELETE /api/account` (re-confirmed with a code, deletes every row in one transaction) + a button in Profile; the test then forces the page to change. | 🛡 (with D2) + 🧩 |
+| R2 | **No in-app account deletion** — DONE 7 Dec: Settings → Delete account, code to the account's email, everything about the person in one transaction (`worker/account.js`, `test/account-erase.test.js`). Email remains only for a person who can no longer sign in. Open question for the lawyer: is keeping the AI cost ledger rows with the user id replaced by 'erased' acceptable (no content, needed for the day's totals)? | 3 | 1 | 3 low | — | done |
 | R3 | **Synced health data without an explicit Art. 9 consent step.** Weight, measurements, food, training sync on sign-in; the page gives Art. 6(1)(b) only and no Art. 9 basis for them. | 4 | 3 | 12 high | A one-screen consent at first sync (what syncs, where, withdraw = delete account / stay local), stored as a stamped decision. | 🧩 + 🛡 |
 | R4 | **Controller identity**: the pages say "a private person in Norway"; Art. 13(1)(a) requires the controller's identity and contact details. | 3 | 3 | 9 medium | Name, postal contact (or an ENK with org. number) on the pages once Ivan decides. | Ivan |
 | R5 | **Transfer safeguards not stated** for the US providers (Art. 13(1)(f): the mechanism and how to get a copy). | 2 | 3 | 6 medium | Confirm DPF / SCCs per provider, accept each DPA, add one line per provider to the page. | Ivan + lawyer |

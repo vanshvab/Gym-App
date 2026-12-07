@@ -15,6 +15,7 @@ import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
+import { accountRoute } from './account.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -88,6 +89,15 @@ const MAIL = {
     btn: 'Sign in without a code', foot: 'The code works for 10 minutes. If you did not ask to sign in, delete this letter — nothing will happen.',
     subj: c => `${c} — your OVERHUMAN sign-in code` },
 };
+/* The letter that confirms deleting an account (worker/account.js). */
+const ERASE_MAIL = {
+  uk: { h: 'Видалення акаунта', lead: 'Код, щоб підтвердити видалення акаунта OVERHUMAN і всіх даних на сервері:',
+    foot: 'Код дійсний 10 хвилин. Видалення запитано не тобою? Нічого не роби: без коду акаунт лишиться.',
+    subj: c => `${c} — підтвердження видалення акаунта OVERHUMAN` },
+  en: { h: 'Deleting your account', lead: 'Your code to confirm deleting your OVERHUMAN account and all its data on our server:',
+    foot: 'The code works for 10 minutes. Did not ask for this? Do nothing: without the code the account stays.',
+    subj: c => `${c} — confirm deleting your OVERHUMAN account` },
+};
 function letter({ lang, heading, lead, block, more, button, foot }) {
   const t = MAIL[lang] || MAIL.uk;
   return `<!doctype html><html lang="${lang === 'en' ? 'en' : 'uk'}"><head><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"></head>
@@ -108,13 +118,20 @@ ${foot ? `<tr><td style="color:#7A828F;font-size:13px;line-height:1.55;padding-t
 }
 
 async function sendLoginEmail(env, email, code, token, origin, lang) {
-  const key = env.RESEND_API_KEY;
-  const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
   const url = `${origin}/login?t=${token}`;
   const t = MAIL[lang] || MAIL.uk;
   // The button is a plain link to a page that only displays. Nothing here signs anyone in.
   const html = letter({ lang, heading: t.h, lead: t.lead, block: code, more: t.or, button: { href: url, label: t.btn }, foot: t.foot });
+  return sendLetter(env, email, t.subj(code), html);
+}
+async function sendEraseEmail(env, email, code, lang) {
+  const t = ERASE_MAIL[lang] || ERASE_MAIL.uk;
+  return sendLetter(env, email, t.subj(code), letter({ lang, heading: t.h, lead: t.lead, block: code, foot: t.foot }));
+}
 
+async function sendLetter(env, email, subject, html) {
+  const key = env.RESEND_API_KEY;
+  const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
   /* Returns whether the letter actually left. The caller must not tell
      anyone a code was sent unless it was: a rotated API key, an unverified
      sending domain or a provider outage all end here, and when this function
@@ -123,7 +140,7 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
      the screen could tell the difference, and the only trace was a line in a
      log nobody reads. */
   /* Never the code itself in a log: a log is read by more people than a mailbox. */
-  if (!key) { console.log('RESEND_API_KEY missing; no sign-in letter sent'); return false; }
+  if (!key) { console.log('RESEND_API_KEY missing; no letter sent'); return false; }
   /* A deadline and a catch: unreachable or hanging, Resend ends here as "not
      sent", and the caller shows its message instead of a 500 or a spinner. */
   let res;
@@ -136,7 +153,7 @@ async function sendLoginEmail(env, email, code, token, origin, lang) {
        under the old, expired ones. The code in the subject also lets it be
        read off the notification. The header is the one Gmail honours for
        "do not thread this". */
-    body: JSON.stringify({ from, to: [email], subject: t.subj(code), html,
+    body: JSON.stringify({ from, to: [email], subject, html,
       headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
   if (!res.ok) { console.log('resend failed', res.status, await res.text()); return false; }
@@ -1375,6 +1392,10 @@ async function api(req, env, url, ctx) {
   /* --- the profile photo friends see (worker/avatar.js) --- */
   const ava = await avatarRoute(env, me, p, method, body, areFriends);
   if (ava) return ava;
+
+  /* --- deleting the account and everything about the person (worker/account.js) --- */
+  const acct = await accountRoute(env, me, p, method, body, { mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+  if (acct) return acct;
 
   if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
 

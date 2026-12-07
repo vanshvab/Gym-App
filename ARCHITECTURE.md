@@ -188,7 +188,7 @@ public/
 | Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html) |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
-| Екрани | `ui/screen-*.js` — по файлу на екран чи область; `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
+| Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
 (zxing-cpp у WebAssembly).
@@ -208,6 +208,7 @@ public/
 | `worker/ai-coach.js` | ШІ-функції коуча: заміна вправи, тижневий підсумок, чернетка блоку |
 | `worker/import-ai.js` | Читання програми чи тренувань моделлю у фіксовану форму |
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
+| `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
 | `worker/avatar.js` | Фото профілю для друзів, перевірене за байтами |
 | `worker/push.js` | Web Push (VAPID), нагадування, таймер відпочинку (Durable Object `RestTimer`) |
 | `worker/research.js` | Анонімні зведення без сесії, показ лише від K учасників |

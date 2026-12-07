@@ -293,3 +293,9 @@ CREATE INDEX IF NOT EXISTS idx_research_key ON research(key);
 CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL, v INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
+
+-- Deleting an account (worker/account.js): the emailed confirmation code, as a
+-- hash, one per person, for 10 minutes. Created by the Worker if missing.
+CREATE TABLE IF NOT EXISTS account_erase (
+  user_id TEXT PRIMARY KEY, code_hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
+  expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);

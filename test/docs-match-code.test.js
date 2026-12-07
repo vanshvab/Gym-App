@@ -295,7 +295,11 @@ function claims(doc) {
     const inApp = WORKER.some(w => /DELETE FROM users\b/.test(w.src));
     ['en', 'uk'].forEach(l => {
       const s = PAGE.privacy.match(new RegExp('<section id="' + l + '"[\\s\\S]*?</section>'))[0];
-      if (inApp) ok(!/subject=Delete%20my%20account/.test(s), l + ': the Worker deletes accounts now; the page still sends people to email');
+      if (inApp) {
+        ok(!/subject=Delete%20my%20account/.test(s), l + ': the Worker deletes accounts now; the page still sends people to email');
+        ok(s.indexOf(l === 'en' ? 'Settings → Delete account' : 'Налаштування → Видалити акаунт') >= 0, l + ': the page does not say where in the app to delete');
+        ok(/onclick="eraseAsk\(\)"/.test(rd('public/js/ui/screen-profile.js')), 'the page points to Settings → Delete account, and Settings has no such button');
+      }
       else ok(/mailto:hello@overhuman\.app\?subject=Delete%20my%20account/.test(s), l + ': there is no in-app deletion; the page must say how to ask for it');
     });
   });

@@ -1,0 +1,163 @@
+/* OVERHUMAN — deleting an account, everything about the person with it.
+
+   GDPR Art. 17 and App Store guideline 5.1.1(v): a person who can make an
+   account in the app can delete it in the app. Two steps, because the
+   session token lives in localStorage (SECURITY.md) and a stolen one must not
+   be enough to destroy someone's history:
+
+     POST /api/account/erase/request  {lang}  → {sent:true, to}
+          a six-digit code goes to the account's email; only its hash is kept
+     POST /api/account/erase          {code}  → {ok:true}
+          with the right code, every row about the person goes in ONE batch
+          (D1 runs a batch as a transaction: all of it or none of it)
+
+   What is deleted is ERASE below, table by table, and NOT_PERSONAL names the
+   tables that hold nothing that leads back to a person, with why.
+   test/account-erase.test.js reads schema.sql and fails on a table in
+   neither list — a new table that holds a user id cannot be forgotten here.
+
+   The AI cost ledger keeps its rows but loses the person: user_id becomes
+   'erased'. The day's spending must still add up (the breaker and the budget
+   letters count every row), and a ledger row carries no content anyway.
+
+   Errors are codes, turned into words on the phone: erase.code (wrong or
+   expired code), erase.locked (too many wrong tries — ask for a new code),
+   erase.wait (a code was sent less than a minute ago), erase.mail (the
+   letter could not be sent), erase.failed (the database refused; nothing
+   was deleted). */
+
+export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
+export const ERASE_TRIES = 5;                 // wrong tries before the code burns
+export const ERASE_GAP = 60 * 1000;           // at most one letter a minute
+
+/* Every statement takes the user id as ?1 and the email as ?2. Order matters
+   only where a row is found through another: the rows hanging off a person's
+   workouts and invites go before the workouts and invites themselves. */
+export const ERASE = [
+  ['likes',            'DELETE FROM likes WHERE user_id = ?1 OR workout_id IN (SELECT id FROM workouts WHERE user_id = ?1)'],
+  ['comments',         'DELETE FROM comments WHERE user_id = ?1 OR workout_id IN (SELECT id FROM workouts WHERE user_id = ?1)'],
+  ['workout_photos',   'DELETE FROM workout_photos WHERE user_id = ?1 OR workout_id IN (SELECT id FROM workouts WHERE user_id = ?1)'],
+  ['workouts',         'DELETE FROM workouts WHERE user_id = ?1'],
+  ['friends',          'DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1'],
+  ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
+  ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
+  ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
+  ['invites',          'DELETE FROM invites WHERE host_id = ?1'],
+  ['ai_calls',         "UPDATE ai_calls SET user_id = 'erased' WHERE user_id = ?1"],
+  ['ai_weekly',        'DELETE FROM ai_weekly WHERE user_id = ?1'],
+  ['weekly_prefs',     'DELETE FROM weekly_prefs WHERE user_id = ?1'],
+  ['weekly_push',      'DELETE FROM weekly_push WHERE user_id = ?1'],
+  ['user_state_parts', 'DELETE FROM user_state_parts WHERE user_id = ?1'],
+  ['user_state_rev',   'DELETE FROM user_state_rev WHERE user_id = ?1'],
+  ['user_state',       'DELETE FROM user_state WHERE user_id = ?1'],
+  ['identities',       'DELETE FROM identities WHERE user_id = ?1'],
+  ['oauth_exchange',   'DELETE FROM oauth_exchange WHERE user_id = ?1'],
+  ['push_subs',        'DELETE FROM push_subs WHERE user_id = ?1'],
+  ['push_prefs',       'DELETE FROM push_prefs WHERE user_id = ?1'],
+  ['push_settings',    'DELETE FROM push_settings WHERE user_id = ?1'],
+  ['reminders',        'DELETE FROM reminders WHERE user_id = ?1'],
+  ['supp_plans',       'DELETE FROM supp_plans WHERE user_id = ?1'],
+  ['plans',            'DELETE FROM plans WHERE user_id = ?1'],
+  ['avatars',          'DELETE FROM avatars WHERE user_id = ?1'],
+  ['avatar_hits',      'DELETE FROM avatar_hits WHERE user_id = ?1'],
+  ['login_codes',      'DELETE FROM login_codes WHERE email = ?2'],
+  ['owner_alerts',     "DELETE FROM owner_alerts WHERE k = 'share:' || ?1"],
+  ['account_erase',    'DELETE FROM account_erase WHERE user_id = ?1'],
+  ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
+  ['users',            'DELETE FROM users WHERE id = ?1'],
+];
+
+/* Tables that hold nothing leading back to a person. */
+export const NOT_PERSONAL = {
+  rate_hits:  'a SHA-256 of bucket and network address, for minutes to a week; no user id',
+  ai_cache:   'answers keyed by a hash of the question, shared by everyone who asks the same; no user id',
+  oauth_flow: 'a sign-in in progress (state, PKCE verifier), ten minutes, before anyone is known',
+  push_vapid: 'the server\'s own key pair for Web Push',
+  research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
+};
+
+const ERASE_READY = new WeakSet();
+export async function accountTables(env) {
+  if (ERASE_READY.has(env.DB)) return;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS account_erase (
+    user_id TEXT PRIMARY KEY, code_hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
+    expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)`).run();
+  ERASE_READY.add(env.DB);
+}
+
+const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+const out = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: JSON_H });
+
+async function sha256(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const eraseHash = (uid, code) => sha256('erase:' + uid + ':' + code);
+function sameHex(a, b) {
+  a = String(a || ''); b = String(b || '');
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
+  return d === 0;
+}
+function sixDigits() {
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  return String(a[0] % 1000000).padStart(6, '0');
+}
+
+/* The route, or null when the path is not this module's. `me` is the signed-in
+   person (the caller has already answered 401 without one); `body` has been
+   read by worker/input.js. dep.mail(email, code, lang) sends the letter and
+   says whether it left. */
+export async function accountRoute(env, me, p, method, body, dep) {
+  if (method !== 'POST' || (p !== 'account/erase/request' && p !== 'account/erase')) return null;
+  await accountTables(env);
+  const t = Date.now();
+
+  if (p === 'account/erase/request') {
+    const prev = await env.DB.prepare('SELECT created_at FROM account_erase WHERE user_id = ?1').bind(me.id).first();
+    if (prev && t - prev.created_at < ERASE_GAP) return out({ error: 'erase.wait', retry: ERASE_GAP - (t - prev.created_at) }, 429);
+    if (!me.email) return out({ error: 'erase.mail' }, 409);
+    const code = sixDigits();
+    /* One code at a time: a new letter replaces the old code and its tries. */
+    await env.DB.prepare(`INSERT INTO account_erase (user_id, code_hash, tries, expires_at, created_at) VALUES (?1, ?2, 0, ?3, ?4)
+      ON CONFLICT(user_id) DO UPDATE SET code_hash = excluded.code_hash, tries = 0, expires_at = excluded.expires_at, created_at = excluded.created_at`)
+      .bind(me.id, await eraseHash(me.id, code), t + ERASE_TTL, t).run();
+    const sent = await dep.mail(me.email, code, body.lang === 'en' ? 'en' : 'uk');
+    if (!sent) {
+      await env.DB.prepare('DELETE FROM account_erase WHERE user_id = ?1').bind(me.id).run();
+      return out({ error: 'erase.mail' }, 502);
+    }
+    return out({ sent: true, to: me.email });
+  }
+
+  /* account/erase */
+  const code = typeof body.code === 'string' ? body.code.replace(/\D/g, '') : '';
+  if (code.length !== 6) return out({ error: 'erase.code' }, 400);
+  const row = await env.DB.prepare('SELECT code_hash, tries, expires_at FROM account_erase WHERE user_id = ?1').bind(me.id).first();
+  if (!row || row.expires_at <= t) return out({ error: 'erase.code' }, 400);
+  if (row.tries >= ERASE_TRIES) return out({ error: 'erase.locked' }, 429);
+  if (!sameHex(await eraseHash(me.id, code), row.code_hash)) {
+    await env.DB.prepare('UPDATE account_erase SET tries = tries + 1 WHERE user_id = ?1').bind(me.id).run();
+    return out({ error: row.tries + 1 >= ERASE_TRIES ? 'erase.locked' : 'erase.code' }, row.tries + 1 >= ERASE_TRIES ? 429 : 400);
+  }
+  /* All or nothing (one batch). If it fails, nothing went; say so in a code. */
+  try { await eraseUser(env, me); }
+  catch (e) { console.log('erase failed', e && e.message); return out({ error: 'erase.failed' }, 503); }
+  return out({ ok: true });
+}
+
+/* Everything about one person, in one transaction. Exported for the tests
+   and for an erasure done by hand on a request by email. */
+export async function eraseUser(env, me) {
+  await accountTables(env);
+  /* Many tables are made on first use (push, avatars, the weekly report…), so
+     a database where nobody ever used a feature does not have its table — and
+     one statement on a missing table would fail the whole batch, refusing
+     every deletion. A table that does not exist holds nothing to delete. */
+  const { results } = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
+  const have = new Set((results || []).map(r => r.name));
+  await env.DB.batch(ERASE.filter(([tb]) => have.has(tb)).map(([, sql]) => {
+    const st = env.DB.prepare(sql);
+    return /\?2/.test(sql) ? st.bind(me.id, me.email || '') : st.bind(me.id);
+  }));
+}

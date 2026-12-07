@@ -27,6 +27,8 @@ const SCREENS=[
   ['photo AI consent', "ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo AI on',    "ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo camera',  "NAV=[{screen:'bpCam',params:{}}]"],
+  /* Deleting the account: the code screen (ui/screen-erase.js). */
+  ['delete account', "NAV=[{screen:'erase',params:{to:''}}]"],
   /* The full-screen search, once per kind of search there is. It used to be
      reached through the Add food sheet; it is a screen of its own now, so it
      is listed here or it would stop being checked in English at all. */
@@ -66,6 +68,7 @@ const SHEETS=[
   ['check-in',       'checkInSheet'],
   ['enter code',     'codeSheet'],
   ['coverage',       'coverageSheet'],
+  ['delete account', 'eraseAsk'],
   ['goals',          'goalsSheet'],
   ['import files',   'importFilesSheet'],
   ['import',         'importSheet'],
