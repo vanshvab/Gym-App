@@ -49,7 +49,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const open=async()=>{await pg.evaluate(r=>{const f=offFood(r);f.name='Oreo';ST.food.recent=ST.food.recent.filter(x=>x.code!==f.code);openPortion(f)},RAW);await pg.waitForTimeout(300)};
     await open();
     await t(lang+': portion with no target — one line says why, no day bar',async()=>{
-      eq(await v("!!$('#pf_notarget')"),true,'line'); eq(await v("!!$('#pf_day')"),false,'day bar');
+      eq(await v("!!$('#pf_notarget')"),true,'line'); eq(await v("!!document.querySelector('.pfdaybar')"),false,'day bar');
     });
     await t(lang+': macros carry their unit, kcal its label',async()=>{
       const cols=await pg.evaluate(()=>[...document.querySelectorAll('.fdn b')].map(b=>b.textContent.trim()));

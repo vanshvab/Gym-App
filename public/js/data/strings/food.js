@@ -97,7 +97,7 @@ strings('food',{
   /* macros a source leaves out (🍽 food tracker) */
   kcalEaten:    ['kcal eaten', 'ккал спожито'],
   noTargetYet:  ['No target yet', 'Цілі ще немає'],
-  dayLater:     ['How much of the day this leaves shows once your targets are worked out: a week of logged food and two weeks of weigh-ins.', 'Скільки лишиться на день, покажу, коли цілі буде розраховано: для цього потрібен тиждень записаної їжі й два тижні зважувань.'],
+  dayLater:     ['What is left of the day shows once your targets are worked out (a week of food, two of weigh-ins).', 'Залишок на день покажу, коли цілі буде розраховано (тиждень їжі, два тижні зважувань).'],
   searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
   searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
   tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],

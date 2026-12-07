@@ -17,13 +17,23 @@ function knownNum(v){
   v=+v; return isFinite(v)&&v>=0?v:null;
 }
 const offNum=(n,k)=>knownNum((n||{})[k]);
+/* Open Food Facts sends some names HTML-escaped ("&quot;", "&amp;"). They are
+   text here, drawn through esc() like any other, so they are decoded once,
+   where they arrive. Only entities — never markup — exist in these fields. */
+const OFF_ENT={amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' '};
+function offText(v){
+  return String(v==null?'':v).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,function(m,e){
+    if(e[0]==='#'){const c=e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):parseInt(e.slice(1),10);return c>0&&c<0x110000?String.fromCodePoint(c):m}
+    const k=OFF_ENT[e.toLowerCase()];return k!=null?k:m;
+  });
+}
 function offFood(p){
   const n=p.nutriments||{};
   const kcal=+n['energy-kcal_100g']||(+n.energy_100g?n.energy_100g/4.184:0);
-  const name=String(p.product_name_nb||p.product_name||p.product_name_en||'').trim();
+  const name=offText(p.product_name_nb||p.product_name||p.product_name_en||'').trim();
   /* The search service returns brands as tags: "xx:grante", where the two
      letters are a language and "xx" means none. The tag is not a name. */
-  let brand=String(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
+  let brand=offText(Array.isArray(p.brands)?p.brands[0]||'':String(p.brands||'').split(',')[0]).trim();
   brand=brand.replace(/^[a-z]{2}:/,'').replace(/-/g,' ').trim();
   if(brand&&brand===brand.toLowerCase())brand=brand.replace(/(^|\s)\S/g,c=>c.toUpperCase());
   if(!name||!(kcal>0))return null;

@@ -1118,8 +1118,11 @@ function pfBody(g){
   /* Shares of the energy only when all three are known: with one missing
      the other two would be shown as a bigger part than they are. */
   const all=macroKnown(f.per.p)&&macroKnown(f.per.f)&&macroKnown(f.per.c);
-  const e=4*p+9*fa+4*c;
-  const sh=all&&!over&&e>0?{p:Math.round(400*p/e),f:Math.round(900*fa/e),c:Math.round(400*c/e)}:null;
+  /* The split is the food's own, the same at any amount, so it is worked out
+     per 100 g: the bar stays put while the amount is typed, emptied, or
+     past the limit (Ivan's page shook while he typed). */
+  const P=f.per, e=all?4*P.p+9*P.f+4*P.c:0;
+  const sh=all&&e>0?{p:Math.round(400*P.p/e),f:Math.round(900*P.f/e),c:Math.round(400*P.c/e)}:null;
   const dash=function(x){return over?'—':x};
   /* --n: how many characters wide the figure is (a unit counts half, it is
      drawn at half size), so the CSS fits it in its column at any phone
@@ -1128,8 +1131,7 @@ function pfBody(g){
     return'<div class="fdn'+(cls?' m-'+cls:'')+'"><b class="num" style="--n:'+(String(v).length+(unit&&v!=='—'?(1+unit.length)/2:0))+'">'+v+
       (unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+(cls?'<i class="mdot" aria-hidden="true"></i>':'')+esc(tr(l))+'</span></div>';
   };
-  let h=(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0">'+esc(pfOverText())+'</p>':'')+
-    '<div class="pfsum'+(over?' dim':'')+'">'+
+  let h='<div class="pfsum'+(over?' dim':'')+'">'+
       '<div class="pfkc">'+col(dash(fmtNum(fnum(kc))),t('food.kcalWord'),'','')+'</div>'+
       '<div class="fdnums">'+col(dash(macroTxt(f.per.p,k,1)),'Білок','p','г')+col(dash(macroTxt(f.per.f,k,1)),'Жири','f','г')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи','c','г')+'</div>'+
       (sh?'<div class="pfratio" id="pf_ratio" role="img" aria-label="'+esc(t('food.ratioSaid',{p:sh.p,f:sh.f,c:sh.c}))+'">'+
@@ -1139,7 +1141,10 @@ function pfBody(g){
     '</div>';
   /* The day, said once and quietly. No targets yet: why, and what makes them. */
   const d=foodDay(), tg=dayTargets(d);   // not `t`: that is the text function
-  if(!(+tg.kcal>0))return h+'<p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater'))+'</p>';
+  /* Past the limit, what to fix takes the place of the day's line — the same
+     slot, so nothing above or below it moves. */
+  if(over)return h+'<div class="pfday" id="pf_day"><p class="tiny" id="pf_over" role="alert">'+esc(pfOverText())+'</p></div>';
+  if(!(+tg.kcal>0))return h+'<div class="pfday" id="pf_day"><p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater'))+'</p></div>';
   const eaten=+dayTotals(d).kcal||0, after=eaten+(over?0:kc), left=Math.round(+tg.kcal-after);
   const w=function(x){return Math.max(0,Math.min(100,x/+tg.kcal*100)).toFixed(1)+'%'};
   h+='<div class="pfday" id="pf_day">'+

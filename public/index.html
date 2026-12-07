@@ -2640,6 +2640,10 @@ textarea{resize:vertical;min-height:76px}
 .pfratiol{margin:0;text-align:center}
 .pfday{display:flex;flex-direction:column;gap:var(--sp-2)}
 .pfday p{margin:0;color:var(--fg-2)}
+/* The slot under the block is one height whatever it holds — the day's bar
+   and line, the line that targets come later, or the over-limit warning. */
+.pfday{min-height:calc(4px + var(--sp-2) + 2 * 1.45em);justify-content:flex-start}
+#pf_over{color:var(--bad)}
 .pfdaybar{display:flex;height:4px;border-radius:2px;background:var(--ctl);overflow:hidden}
 .pfdaybar .was{background:var(--fg-3)} .pfdaybar .now{background:var(--hi)}
 .pftime{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:14px;background:var(--tile)}

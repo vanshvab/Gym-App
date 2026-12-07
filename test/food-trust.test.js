@@ -175,4 +175,13 @@ t('no screen function hides the text function t() behind a local t',()=>{
   eq(bad,[],'functions that shadow t()');
 });
 
+/* Ivan's screen showed 'Smoothie Bowl &quot;Holla die Nussfee&quot;': the real
+   OFF reply for 4260686521343 carries the name HTML-escaped. Read as text it
+   is the packet's own name with straight quotes. */
+t('an Open Food Facts name escaped as HTML reads as the packet says, quotes and all',()=>{
+  eq(OFF['4260686521343'].product_name,'Smoothie Bowl &quot;Holla die Nussfee&quot;','the fixture really is escaped');
+  eq(offOf('4260686521343').name,'Oatsome · Smoothie Bowl "Holla die Nussfee"');
+  eq(X.offText('Ben &amp; Jerry&#39;s &lt;3 &#x27;x&#x27;'),"Ben & Jerry's <3 'x'");
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
