@@ -926,7 +926,7 @@ Object.assign(DICT,{
   "% ваги на тиждень": "% of bodyweight a week",
   "% на місяць": "% a month",
   "у межах 0.1% ваги на тиждень": "within 0.1% of bodyweight a week",
-  "кг/тиждень за 14 днів, ціль": "kg/week over 14 days, target",
+  "кг/тиждень за 21 день, ціль": "kg/week over 21 days, target",
   "— ціль": "— target",
   "мін.": "min.",
 

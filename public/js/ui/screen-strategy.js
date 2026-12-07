@@ -278,11 +278,18 @@ function stratGoal(){
   const pre=dietPreset(ph.kind,ph.preset);
   const sign=dietSign(ph.kind);
   const kg=w&&sign?(sign*pre.pct/100*w):null;
+  /* Gaining or losing with no weigh-in in the last 30 days: the rate as a share
+     of weight is known, its kilograms are not. "±0" there was a number nobody
+     measured; it is "—" with the reason and the way to fix it. At maintenance
+     the target really is ±0. */
+  const unknown=!!sign&&!w;
   let h='<div class="sectitle">Ціль</div><div class="card"><div class="g3">'+
     '<div><b class="num">'+(w?fmtNum(fnum(w,1)):'—')+'</b><span>кг зараз</span></div>'+
-    '<div><b class="num">'+(kg==null?'±0':sgn(kg,2))+'</b><span>кг на тиждень</span></div>'+
+    '<div><b class="num">'+(unknown?'—':kg==null?'±0':sgn(kg,2))+'</b><span>кг на тиждень</span></div>'+
     '<div><b class="num">'+(sign?sgn(sign*pre.pct,2)+'%':'±'+fmtNum(DIET.MAINT_BAND)+'%')+'</b><span>ваги на тиждень</span></div>'+
     '</div>';
+  if(unknown)h+='<div class="stratnow"><p class="tiny muted">'+esc(t('food.stratNoWeight'))+'</p>'+
+    '<button class="btn" onclick="go(\'body\')">'+esc(t('food.stratLogWeight'))+'</button></div>';
   /* Where the rate came from, and what it is a share of. */
   h+='<p class="tiny muted" style="margin:12px 0 0">'+esc(pre.n)+' — '+esc(ratePct(ph.kind,pre))+
     '. Темп задано часткою ваги, а не кілограмами: кілограми тут — це та частка від сьогоднішньої ваги за трендом.</p>';
@@ -420,7 +427,7 @@ function stratInputs(){
     val:last?t('food.mTapeVal',{date:fmtD(last.date)}):t('food.mTapeNone'),why:t('food.mTapeWhy'),go:'msSheet()',goT:'food.mTapeGo'});
   if(typeof privDay==='function'&&asksWellbeing()){
     let k=0;for(let i=0;i<7;i++){const d=privDay(addDays(today(),-i));if(d&&typeof d.sleep==='number')k++}
-    src.push({title:'food.mFeel',have:Math.min(k,4),need:4,done:k>=4,val:t('food.mFeelVal',{have:k,n:7}),why:t('food.mFeelWhy')});
+    src.push({title:'food.mFeel',have:Math.min(k,4),need:4,done:k>=4,val:t('food.mFeelVal',{have:k,n:7}),why:t('food.mFeelWhy'),go:'feelSheet()',goT:'food.mFeelGo'});
   }
   const todo=src.filter(function(x){return !x.done}), ready=src.filter(function(x){return x.done});
   const intro=!measured&&(!f.modelIntro||STRAT_INTRO)||STRAT_INTRO;
@@ -471,3 +478,14 @@ const CK_WHY={
   stale:'давно не було вимірів',
   settling:'вимір ще не вкладається'
 };
+
+/* Today's sleep and how the day feels, answered from the model card — the
+   same four questions as after a workout (wellBlock in screen-finish.js), so
+   a rest day can be answered too. The taps redraw this sheet, not the page
+   under it; "don't ask" closes it, and the row leaves the card with it. */
+function feelSheet(){
+  if(!asksWellbeing()){closeSheet();render();return}
+  sheet('<div class="wellsh">'+wellBlock(today(),{set:'feelSet',off:'feelOff'})+'</div>');
+}
+function feelSet(d,k,v){wellSet(d,k,v);feelSheet()}
+function feelOff(){setAskWellbeing(false);closeSheet();render()}

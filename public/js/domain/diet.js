@@ -470,7 +470,7 @@ function dietPaceLine(pc){
   /* The band is read from its slow edge to its fast one, as the preset is. */
   const sg=n=>fmtSigned(n,2), cut=pc.kind==='cut';
   const band=(cut?sg(pc.hi)+'…'+sg(pc.lo):sg(pc.lo)+'…'+sg(pc.hi))+' кг/тиждень.';
-  const seen=sg(pc.got)+' кг/тиждень за 14 днів, ціль '+band;
+  const seen=sg(pc.got)+' кг/тиждень за 21 день, ціль '+band;
   if(pc.status==='early')return{k:'cool',code:'early',t:'Темп ще не оцінюю',
     p:'Перші два тижні фази вага відповідає на обсяг їжі, воду й глікоген, а не на тканину.'};
   if(pc.status==='on')return{k:'ok',code:'on',t:'Темп у межах цілі',p:seen};

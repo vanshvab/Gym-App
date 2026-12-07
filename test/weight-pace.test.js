@@ -18,6 +18,10 @@
    Sxy = Σ(x−x̄)(y−ȳ) = −49.3125,  Sxx = Σ(x−x̄)² = 247.875
    slope = −0.198941 kg a day → −1.39259 kg a week → shown −1.39
    share = −1.39259 / 85.1375 = −1.6357 % → shown 1.64
+   The slope's standard error (how much of the pace the scale's day-to-day
+   noise could account for), used by the diet engine's verdict:
+   residuals about the line Σr² = 0.60847, s² = 0.60847 / (8 − 2),
+   se = √(s² / Sxx) × 7 = √(0.101412 / 247.875) × 7 = 0.14159 kg a week
    The old rule on the same data: last 14 days = 84.8, 85.4, 84.4, 82.6;
    later half 83.5 minus earlier half 85.1 = −1.6 "kg in 2 weeks", and the
    profile's −0.80 kg a week — 0.59 short of the line.
@@ -42,7 +46,7 @@ async function read(lang){
   if(!p)return null;
   const out={lang};
   out.n=await p.value('ST.profile.bw.length');
-  out.pace=await p.value('(function(){var w=weightPace();return w&&{perWeek:w.perWeek,pct:w.pct,n:w.n}})()');
+  out.pace=await p.value('(function(){var w=weightPace();return w&&{perWeek:w.perWeek,pct:w.pct,n:w.n,se:w.se}})()');
   out.phase=await p.value('phasePace()');
   await p.screen("TAB='train';NAV=[]",'.bento .tile .sub');
   out.home=await p.textOf('.bento .tile .sub');
@@ -73,6 +77,9 @@ async function read(lang){
   t('the pace is the hand-computed line: −1.3926 kg a week, −1.6357 % of bodyweight',function(){
     ok(Math.abs(uk.pace.perWeek-(-1.39259))<0.00005,'kg a week '+uk.pace.perWeek);
     ok(Math.abs(uk.pace.pct-(-1.6357))<0.0001,'% a week '+uk.pace.pct);
+  });
+  t('its standard error is the hand-computed 0.14159 kg a week',function(){
+    ok(Math.abs(uk.pace.se-0.14159)<0.00005,'se '+uk.pace.se);
   });
   t('the analysis note is drawn from the line, so there is something to compare with',function(){
     is(uk.phase,null,'the diet engine measured its own pace, so the analysis would not show the line at all');

@@ -50,6 +50,9 @@ const CONTROLS=[
    do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
    read:"ST.settings.exProgAll"},
 
+  {name:'today\'s sleep, answered from the Strategy model card (feelSheet)',
+   do:"feelSheet();feelSet(today(),'sleep',3)",
+   read:"(privDay(today())||{}).sleep"},
   {name:'the model explainer on Strategy, put away with "Got it"',
    do:"TAB='strat';NAV=[];render();stratIntroDone()",
    read:"ST.food.modelIntro"},

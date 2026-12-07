@@ -318,6 +318,11 @@ main{padding-block:8px 44px;
 .cc.bleed{background:var(--bad)}
 .cc.now{outline:1.5px solid var(--fg);outline-offset:1.5px}
 
+/* strategy: the goal card's note when the weight is unknown */
+.stratnow{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2);margin-top:var(--sp-3)}
+.stratnow p{margin:0}
+/* the day's four questions in a sheet: the sheet is the surface, no card inside it */
+.wellsh .card{padding:0;background:none;border:0;box-shadow:none}
 /* ---- water ----
    One card, four parts — the day and the settings, the bottle with the figure,
    the taps, the week — as the card's own flex children with one gap, so the

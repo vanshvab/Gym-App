@@ -1578,6 +1578,22 @@ t('a lifter who eats the target: the plan settles on the truth, and nothing ever
   const rate=(r.mass-84)/127*7;
   ok(rate>0.05&&rate<0.30,'the scale went where the rate said, give or take the noise: '+rate.toFixed(2)+' kg a week');
 });
+t('the engine\'s "on target" verdict judges the same 21-day pace every screen shows, not its own window',()=>{
+  /* What could be seen before: the nutrition card said "+0.12 kg/тиждень за 14
+     днів" while the weekly report printed a different pace for the same days.
+     The expected pace is an ordinary least-squares line through the last 21
+     days of weigh-ins, written here from the formula, not taken from the app. */
+  const r=lived({days:60,tdee:2900}), c=r.B.checkIn(), today=r.B.today();
+  const since=r.B.addDays(today,-21), pts=r.B.ST.profile.bw.filter(b=>b.date>=since&&b.date<=today)
+    .map(b=>({x:(Date.parse(b.date)-Date.parse(since))/864e5,y:b.kg}));
+  const n=pts.length, mx=pts.reduce((a,p)=>a+p.x,0)/n, my=pts.reduce((a,p)=>a+p.y,0)/n;
+  const sxx=pts.reduce((a,p)=>a+(p.x-mx)**2,0), b=pts.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/sxx;
+  const se=Math.sqrt(pts.reduce((a,p)=>a+(p.y-(my+b*(p.x-mx)))**2,0)/(n-2)/sxx)*7;
+  ok(c&&c.pace,'a check-in with a pace verdict');
+  is(c.pace.got,Math.round(b*7*100)/100,'the verdict prints the 21-day line');
+  is(c.pace.se,Math.round(se*100)/100,'and is judged against that line\'s own error');
+  ok(/за 21 день/.test(c.paceLine.p),'and says which days: '+c.paceLine.p);
+});
 t('one absurd week cannot swing the targets',()=>{
   const wet=lived({days:65,tdee:2900,water:d=>d>=58?2.5:0}), a=wet.log[wet.log.length-2], b=wet.log[wet.log.length-1];
   is([b.day,b.c.cor.why,b.c.cor.step],[64,'held',0],'2.5 kg of water in a week is not believed');

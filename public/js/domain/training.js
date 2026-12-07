@@ -266,8 +266,13 @@ function weightPace(asOf){
   if(span<PACE_MIN_SPAN)return null;
   const mx=avg(xs), my=avg(pts.map(p=>p.y));
   const den=sum(pts.map(p=>(p.x-mx)*(p.x-mx))); if(!(den>0))return null;
-  const perWeek=sum(pts.map(p=>(p.x-mx)*(p.y-my)))/den*7;
-  return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1};
+  const b=sum(pts.map(p=>(p.x-mx)*(p.y-my)))/den, perWeek=b*7;
+  /* se: the standard error of that slope, in kg a week — how much of the pace
+     the day-to-day noise of the scale could account for. Residuals about the
+     line, n − 2 degrees of freedom (n >= PACE_MIN_N, so at least 3). */
+  const rss=sum(pts.map(p=>{const r=p.y-(my+b*(p.x-mx));return r*r}));
+  const se=Math.sqrt(rss/(pts.length-2)/den)*7;
+  return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1,se};
 }
 /* The pace in words, the same on every screen: "−1.39 кг/тиждень · 1.64% ваги".
    The sign is taken from the rounded figure, so a weight that did not move

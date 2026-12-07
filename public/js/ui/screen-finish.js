@@ -180,8 +180,12 @@ const WELL_Q=[
   ['calm',  'Спокій',     ['На межі','Напружено','Нормально','Спокійно','Легко']],
   ['mood',  'Настрій',    ['Кепсько','Так собі','Нормально','Добре','Чудово']]
 ];
-function wellBlock(date){
+/* on: which functions the taps call — {set, off}. The finish screen redraws the
+   page; the same four questions in a sheet (Strategy → "Sleep and how you
+   feel") have to redraw the sheet instead. */
+function wellBlock(date,on){
   if(typeof asksWellbeing!=='function'||!asksWellbeing())return'';
+  const fs=on&&on.set||'wellSet', fo=on&&on.off||'wellOff';
   const d=date||today(), rec=privDay(d)||{};
   let h='<div class="sectitle">Як день</div><div class="card">'+
     '<p class="muted sm" style="margin:0 0 12px">Чотири дотики. Це не бал готовності — такої шкали немає. Це щоб потім було видно, чому повтори просіли саме того тижня.</p>';
@@ -195,10 +199,10 @@ function wellBlock(date){
         '<span class="tiny '+(v==null?'dim':'')+'">'+hint+'</span></div>'+
       '<div class="scale">'+
       q[2].map(function(lab,i){
-        return'<button aria-pressed="'+(v===i)+'" aria-label="'+esc(lab)+'" onclick="wellSet(\''+d+'\',\''+q[0]+'\','+i+')">'+(i+1)+'</button>';
+        return'<button aria-pressed="'+(v===i)+'" aria-label="'+esc(lab)+'" onclick="'+fs+'(\''+d+'\',\''+q[0]+'\','+i+')">'+(i+1)+'</button>';
       }).join('')+'</div>';
   });
-  h+='<button class="btn block ghost sm" style="margin-top:14px" onclick="wellOff()">Не питати про це</button>';
+  h+='<button class="btn block ghost sm" style="margin-top:14px" onclick="'+fo+'()">Не питати про це</button>';
   return h+'</div>';
 }
 function wellSet(d,k,v){

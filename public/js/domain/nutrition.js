@@ -511,7 +511,14 @@ function checkIn(){
   if(t.stop)m.why.kcal.text.push('Число обмежене знизу: 30 ккал на кілограм безжирової маси.');
   const from=addDays(today(),-14), target=targetOver(from,today());
   const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
-  const pace=dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:e.rate,rateSe:noise?noise.rateSe:0,daysIn,window:e.days});
+  /* The verdict on the pace is judged on the one pace every screen shows —
+     weightPace(), 21 days, with its own slope error — not on the model's
+     window, so "on target" never sits beside a different figure in the weekly
+     report or on the body screen. The model keeps e.rate for itself: the energy
+     balance and the split of a miss above have to be in its own window. With
+     too few weigh-ins for a pace there is no verdict. */
+  const wp=weightPace();
+  const pace=wp?dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:wp.perWeek,rateSe:wp.se,daysIn,window:e.days}):null;
 
   const flags=[], note=checkInNote(cor);
   if(cor.why==='held'||cor.why==='believed')flags.push(note);
