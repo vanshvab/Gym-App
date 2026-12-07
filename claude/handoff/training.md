@@ -1,8 +1,9 @@
 # Handoff — 🏋 Training & programmes (logger, exercises, plans/mesocycles)
 
-State on 2026-12-07 09:00. Everything below is shipped to main; nothing is half-done.
+State on 2026-12-07 10:00. Everything below is shipped to main; nothing is half-done.
 
 ## Shipped in this chat (newest first)
+- 9f6ec4b row 83 (P0, iPhone, Barbell Row): dayBare() in meso.js drops a leading "D1 - " from day names (newMeso + every draw beside our D-number); barbell warm-ups on the gym's plates (plates.js plateNearest), ramp sets carry gw and validate.js never questions an app-chosen number nor holds warm-ups to the working step; exPic photo lies over the eq icon (no empty square offline). test/logger-row83
 - 06b246d audit recheck D6 / D7 / D10 and the 44 px term button (.abbr); test/train-recheck.test.js
 - 4f239f0 workout title in the reader's language (draft.title → draftTitle(), train.logTitle); "− Set" is a key (U+2212)
 - 3f26656 "Deload now?" sheet + undo card on domain/deload.js (🧠's deloadAdvice/Start/Undo); test/deload-ui
@@ -25,6 +26,8 @@ State on 2026-12-07 09:00. Everything below is shipped to main; nothing is half-
 - Asked earlier, not built: soreness "2 strong in a row" into MRV detection — 🧠's area, data is in ST.soreLog
 
 ## Pitfalls
+- Photos (jsdelivr) are blocked in the sandbox: every exthumb.ph falls back to the eq icon in tests. To test a loaded photo, boot with page:{serviceWorkers:'block'} — the SW's fetches go past page.route.
+- Domain tests boot a FILES list without plan-list.js: a helper newMeso needs lives in meso.js, not plan-list.js.
 - ship.sh runs ~6–25 min when main is busy (catch-ups). Always `timeout 1700`; never soft-reset onto a newer origin with an old tree — rebase instead.
 - Flaky tests not mine: weekly.test (random property lo=hi=0), net-safe. Re-run ship once.
 - state-persists runs every CONTROL in one page in order: a control that edits the active plan breaks later ones (weekly report). Use a plan of its own (see "Block length probe").
@@ -42,4 +45,5 @@ State on 2026-12-07 09:00. Everything below is shipped to main; nothing is half-
 ## Agreements
 - 🧠 owns the numbers (muscleRestH, learnedWeeks, deload.js, soreCheck format, MRV detection); I draw and act. Keep their tests green.
 - 🎨 owns kit.js / lint; I added uiExBtn, uiRow{del}, uiInfo/uiInfoGlyph, .k-info CSS — new (i) only through these.
-- 🌐: new text only as keys; the stored dayName stays for history/exports.
+- 🌐: new text only as keys; the stored dayName stays English for history/exports (now built from dayBare).
+- Old sessions keep their dayName ("D1 · D1 - …"); histName strips our own D-prefix, so history reads "D1 - Upper Heavy". Not migrated on purpose.
