@@ -149,7 +149,7 @@ const musGroupBy=k=>{
    (capFor in meso.js); it reaches later blocks only as a proposal the
    lifter accepts — one break is a reason to ask, not a fact to impose. */
 function lmLearned(k){
-  const L=ST.learn; if(!L||L.on===false||!L.dec)return null;
+  const L=ST.learn; if(!L||!L.dec)return null;
   const d=L.dec['mrv:'+k+':'+(ST.profile.goal==='cut'?'cut':'gain')];
   if(!(d&&d.choice==='accept'&&d.v>0))return null;
   /* Held to the same bounds the proposal was made inside (learn.js,

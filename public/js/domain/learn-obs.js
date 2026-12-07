@@ -18,8 +18,10 @@
              reject  not now; the proposal stays hidden until there is more
                      evidence than there was when it was declined (n)
              reset   back to the science default; learning goes on
-     on      false switches learning off: no proposals, and an accepted
-             value stops counting. Stored as false, never deleted.
+     on      always true. Learning is on for everyone (Ivan, 2026-12-07);
+             there is no switch. Older app versions read on:false as "off",
+             so a stored false is written back as true where state arrives
+             (normalizeLearn), never deleted.
 
    WHERE THE EVIDENCE COMES FROM. Only blocks run in this app: they are the
    only history with the planned volume, the per-muscle drop rule and the
@@ -42,14 +44,21 @@ const lrnKey=(k,g)=>'mrv:'+k+':'+g;
 function learnRead(){
   const L=ST.learn;
   if(!L||typeof L!=='object')return{on:true,dec:{}};
-  return(L.dec&&typeof L.dec==='object')?L:{on:L.on!==false,dec:{}};
+  return(L.dec&&typeof L.dec==='object')?L:{on:true,dec:{}};
 }
 function learnState(){
   if(!ST.learn||typeof ST.learn!=='object')ST.learn={on:true,dec:{}};
   if(!ST.learn.dec||typeof ST.learn.dec!=='object')ST.learn.dec={};
   return ST.learn;
 }
-const learnOn=()=>!(ST.learn&&ST.learn.on===false);
+/* A learn.on:false left by the old switch, written back as true once, where
+   state arrives (boot, sync) — not on every read. Nothing in this version
+   reads the field; it is kept true so an app still on an older version,
+   which does read it, learns too. Returns whether anything changed. */
+function normalizeLearn(){
+  const L=ST.learn; if(!L||typeof L!=='object'||L.on===true)return false;
+  L.on=true; return true;
+}
 
 /* A night after which a missed session says less about volume: short
    sleep, or HRV more than one standard deviation under the lifter's own
@@ -296,7 +305,6 @@ function learnAll(){
   return[learnWeeks()].concat(ks.map(learnMRV).filter(Boolean),ks.map(learnStart).filter(Boolean));
 }
 function learnProposals(){
-  if(!learnOn())return[];
   return learnAll().filter(r=>r.propose!=null);
 }
 
@@ -312,4 +320,4 @@ function learnDecide(k,choice){
   L.dec[r.key]=rec;
   return save();
 }
-function setLearnOn(v){learnState().on=!!v;return save()}
+

@@ -32,7 +32,7 @@ function sessMuscles(s){
 /* How many hours a muscle needs between sessions is the self-learning's
    number: muscleRestH(k) in domain/muscle-rest.js (48 h, or 72 h where this
    lifter's own performance or soreness check-ins clearly show the muscle
-   needs it; 48 h with learning off). That file loads after this one, so the
+   needs it). That file loads after this one, so the
    call is made when the week is drawn; REC_HOURS stands in only where it is
    not loaded at all. */
 const restH=k=>typeof muscleRestH==='function'?muscleRestH(k):REC_HOURS;

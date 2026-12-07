@@ -41,7 +41,6 @@ function dayReady(date){
   const D=ST.daily||{}, d=D[date]||{};
   const prev=[];for(let i=1;i<=READY_DAYS;i++){const x=D[addDays(date,-i)];if(x)prev.push(x)}
   const out={date,bad:false,hrv:null,sleep:null};
-  if(!learnOn())return out;
   const hv=prev.map(x=>+x.hrv).filter(v=>v>0);
   if(+d.hrv>0&&hv.length>=READY_MIN){
     const S=readyStats(hv.map(Math.log)), lv=Math.log(+d.hrv);

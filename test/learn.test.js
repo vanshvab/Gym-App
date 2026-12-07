@@ -11,7 +11,8 @@
         RIR on a single set, and must teach the MRV nothing;
      4. the whole path through the real engine — a block whose chest breaks
         at a known volume, the proposal, Accept, Decline, back to the table,
-        learning off, numbers typed by hand — and the store and sync rules:
+        an old "learning off" ignored, numbers typed by hand — and the store
+        and sync rules:
         every answer a value with `at`, nothing deleted.
 
      node test/learn.test.js
@@ -321,15 +322,23 @@ t('Decline: hidden until there is more evidence than when it was declined',()=>{
   brokenBlock(B,'Block 2','bulk');
   is(B.learnProposals().filter(x=>x.k==='chest').length,1,'new evidence did not bring it back');
 });
-t('learning off: no proposals and an accepted value stops counting; numbers typed by hand win',()=>{
+/* Ivan, 2026-12-07: learning is always on, for everyone, with no switch. A
+   learn.on:false saved by the old switch must neither hide a proposal nor
+   switch an accepted value off, and is written back as true where state
+   arrives. Numbers typed by hand still win over a learned one. */
+t('an "off" saved by the old switch is ignored and written back as on; numbers typed by hand win',()=>{
   const {api:B}=boot();
   brokenBlock(B,'Block 1','bulk');
   const want=B.learnMRV('chest').propose;
+  B.ST.learn.on=false;
+  is(B.learnProposals().filter(x=>x.k==='chest').length,1,'a stored off still hid the proposal');
   B.learnDecide('chest','accept');
-  B.setLearnOn(false);
-  is(B.ST.learn.on,false,'off is stored as false');
-  is(B.learnProposals(),[]);is(B.lm('chest').mrv,20);
-  B.setLearnOn(true);is(B.lm('chest').mrv,want);
+  is(B.lm('chest').mrv,want,'a stored off still switched the accepted MRV back to the table');
+  is(B.normalizeLearn(),true);is(B.ST.learn.on,true,'off is not written back as on');
+  is(B.normalizeLearn(),false,'the second run changes nothing');
+  B.ST.learn={dec:{}};is(B.normalizeLearn(),true,'a record without the field gets on:true');
+  B.ST.learn=null;is(B.normalizeLearn(),false,'no record, no throw');
+  B.ST.learn={on:true,dec:{'mrv:chest:gain':{choice:'accept',v:want,at:1}}};
   B.lmSave('chest',{mev:8,mav:15,mrv:19});
   is(B.lm('chest').mrv,19,'hand numbers lose to a learned one');
   is(B.learnMRV('chest').why,'hand');
@@ -419,7 +428,7 @@ t('block length through the engine: a block cut short by the systemic signal tea
   is([after.weeks,after.learned],[4,true],'the next plan does not start from the accepted length');
   is(B.repeatMeso(m).weeks,4,'"repeat this block" ignores it');
   B.ST.profile.goal='cut';is(B.rampForecast(days).learned,false,'a gaining block\'s length reached a cut');
-  B.ST.profile.goal='bulk';B.setLearnOn(false);is(B.rampForecast(days).learned,false,'learning off still applied it');
+  B.ST.profile.goal='bulk';B.ST.learn.on=false;is(B.rampForecast(days).learned,true,'an old stored off still dropped it');
 });
 t('block length: a block ended for no known reason, a plain plan and a running block teach nothing',()=>{
   const {api:B}=boot();
@@ -511,7 +520,7 @@ t('starting volume through the engine: room after week 1 in two blocks, Accept, 
   is(B.plannedDirect(next,1).chest,8,'the repeated block ignored the accepted start');
   is(B.plannedDirect(next,1).back,6,'a muscle with nothing accepted moved');
   B.ST.profile.goal='cut';is(B.plannedDirect(B.repeatMeso(small),1).chest,6,'a gaining start reached a cut');
-  B.ST.profile.goal='bulk';B.setLearnOn(false);is(B.plannedDirect(B.repeatMeso(small),1).chest,6,'learning off still applied it');
+  B.ST.profile.goal='bulk';B.ST.learn.on=false;is(B.plannedDirect(B.repeatMeso(small),1).chest,8,'an old stored off still dropped it');
 });
 t('starting volume: week 2 that dropped is a break at the week-1 volume',()=>{
   const {api:B}=boot();
@@ -714,15 +723,15 @@ t('readiness: short sleep needs both — under 7 h and under the lifter\'s own u
   readyWeek(B,HW,[390,380,400,385,395,390,388],d,{hrv:53,sleep:{total:385}});
   is(B.dayReady(d).bad,false,'a 6.5 h sleeper at 6 h 25 was called short against their own usual');
 });
-t('readiness: silent with under four days of history, without last night, or with learning off',()=>{
+t('readiness: silent with under four days of history or without last night; an old stored off changes nothing',()=>{
   const {api:B}=boot(), d='2026-12-06';
   readyWeek(B,[50,52,55],[450,430,470],d,{hrv:30,sleep:{total:200}});
   is([B.dayReady(d).bad,B.dayReady(d).hrv,B.dayReady(d).sleep],[false,null,null],'three days were read as a usual');
   readyWeek(B,HW,SW,d,{});
   is(B.dayReady(d).bad,false,'no reading last night, yet a hint');
   readyWeek(B,HW,SW,d,{hrv:44});
-  B.setLearnOn(false);is(B.dayReady(d).bad,false);
-  B.ST.daily=null;B.setLearnOn(true);is(B.dayReady(d).bad,false,'no daily data threw or hinted');
+  B.ST.learn.on=false;is(B.dayReady(d).bad,true,'44 against 48–56 (low, see above) was silenced by an old off');
+  B.ST.daily=null;is(B.dayReady(d).bad,false,'no daily data threw or hinted');
 });
 t('readiness: the target keeps its weight and loses one rep; a single and a good day are untouched',()=>{
   const {api:B}=boot(), d='2026-12-06';
@@ -799,7 +808,7 @@ t('soreness pairs: the hours since the muscle was last trained, and whether it w
   is(B.sorePairs('chest').map(p=>[Math.round(p.gapH),p.drop]),[[40,true],[90,false]]);
   is(B.sorePairs('back'),[],'day A does not train back, and back was not named');
 });
-t('rest: 48 h by default; 72 h when soreness clearly says so; never shorter; learning off keeps 48',()=>{
+t('rest: 48 h by default; 72 h when soreness clearly says so; never shorter; an old stored off changes nothing',()=>{
   const {api:B}=boot(), {m,id}=restPlan(B);
   is(B.muscleRestInfo('chest'),Object.assign(B.muscleRestInfo('chest'),{h:48,why:'rp'}));
   /* 8 of 10 sore after 40 h, 1 of 12 after 90 h: Wilson 0.49–0.94 against
@@ -810,7 +819,7 @@ t('rest: 48 h by default; 72 h when soreness clearly says so; never shorter; lea
   is([r.h,r.why,r.sore.short.d,r.sore.short.n,r.sore.long.d,r.sore.long.n],[72,'sore',8,10,1,12]);
   is(B.muscleRestH('chest'),72);is(B.muscleRestH('back'),48);
   is(B.learnRecoveryAll().map(x=>x.k),['chest']);
-  B.setLearnOn(false);is(B.muscleRestH('chest'),48,'learning off still lengthened the rest');is(B.learnRecoveryAll(),[]);
+  B.ST.learn.on=false;is(B.muscleRestH('chest'),72,'an old off shortened the rest back to 48');is(B.learnRecoveryAll().map(x=>x.k),['chest']);
 });
 t('the week reads the learned rest: chest trained 60 h ago is still recovering, back is not',()=>{
   const {api:B}=boot(), {m,id}=restPlan(B);
@@ -821,7 +830,7 @@ t('the week reads the learned rest: chest trained 60 h ago is still recovering, 
     {exId:id('Dumbbell Bench Press'),sets:[S(30,10,2)]},{exId:id('Lat Pulldown'),sets:[S(60,10,2)]}]});
   const rec=B.recentMuscles(now);
   is([!!rec.chest,!!rec.back],[true,false],'60 h is past 48 for back but inside the learned 72 for chest');
-  B.setLearnOn(false);is(!!B.recentMuscles(now).chest,false,'learning off still held chest');
+  B.ST.learn.on=false;is(!!B.recentMuscles(now).chest,true,'an old off let chest train at 60 h');
 });
 t('rest: the opposite finding (sorer after MORE rest) never shortens it',()=>{
   const {api:B}=boot(), {m,id}=restPlan(B);
@@ -893,17 +902,26 @@ t('hand landmarks saved before they carried a time are stamped once as the oldes
   is(merge(oldCopy,newer).chest,newer.chest,'a decision made since wins over the stamped old one');
   is(merge(newer,oldCopy).chest,newer.chest);
 });
-t('boot and sync both run the landmark clean-up where state arrives',()=>{
+t('boot and sync both run the landmark and learning clean-up where state arrives',()=>{
   const app=fs.readFileSync(path.join(ROOT,'app.js'),'utf8'), sync=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
+  const arrive=sync.slice(sync.indexOf('function syncApply'));
   ok(/normalizeLandmarks\(\)/.test(app),'boot does not stamp old hand landmarks');
-  ok(/normalizeLandmarks\(\)/.test(sync.slice(sync.indexOf('function syncApply'))),'a state arriving from another device is not stamped');
+  ok(/normalizeLandmarks\(\)/.test(arrive),'a state arriving from another device is not stamped');
+  ok(/if\(normalizeLearn\(\)\)save\(\)/.test(app),'boot does not write an old off back as on through save()');
+  ok(/normalizeLearn\(\)/.test(arrive),'an off arriving from an older app version is not written back as on');
 });
-t('switching learning off travels between devices as a tracked field',()=>{
+t('no switch and no "learning off" branch is left anywhere in the app',()=>{
+  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):/\.(js|html)$/.test(e.name)?[path.join(d,e.name)]:[]);
+  const bad=/learnOn\b|setLearnOn|setLearnSw|\bL\.on\s*[!=]==\s*false|learn\.on\s*[!=]==\s*false|learn\.learning'|learnOff/;
+  const hits=walk(path.join(ROOT,'..')).filter(f=>bad.test(fs.readFileSync(f,'utf8'))).map(f=>path.relative(ROOT,f));
+  is(hits,[],'files still switch learning off');
+});
+t('learn.on stays a tracked field, so the true written back here outranks an older false',()=>{
   const src=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
   const i=src.indexOf('const SYNC_FIELDS='), j=src.indexOf('let SYNCBASE');
   const flat=new Function('syncRec',src.slice(i,j)+';return syncFlat')(x=>!!x&&typeof x==='object'&&!Array.isArray(x));
   const f=flat({learn:{on:false,dec:{'mrv:chest:gain':{choice:'accept',v:18,at:1}}}});
-  is(f['learn.on'],false,'learn.on is not tracked, so a device that never touched it can switch it back on');
+  is(f['learn.on'],false,'learn.on is not tracked, so an older device\'s off could come back over the true');
   ok(!('learn.dec' in f),'decisions are stamped records and travel by the ordinary merge');
 });
 

@@ -7,13 +7,13 @@
    Text by key: data/strings/learn.js.
 */
 function viewLearn(){
-  const on=learnOn(), all=learnAll();
-  const props=on?all.filter(r=>r.propose!=null):[];
+  const all=learnAll();
+  const props=all.filter(r=>r.propose!=null);
   const acc=all.filter(r=>r.accepted&&!r.hand);
   const parts=['<p class="sm muted">'+esc(t('learn.intro'))+'</p>'];
   if(props.length)parts.push('<div class="k-sec">'+esc(t('learn.proposals'))+'</div>',...props.map(lrnCard));
   if(acc.length)parts.push(uiList(acc.map(lrnInForceRow),t('learn.inForce')));
-  const rec=on?learnRecoveryAll():[];
+  const rec=learnRecoveryAll();
   /* One list per muscle, one figure per row: on a 320 px phone a single
      line holding both groups was cut off with its numbers in it. */
   if(rec.length)parts.push('<div class="k-sec">'+esc(t('learn.recovery'))+'</div>',...rec.map(r=>{
@@ -26,8 +26,6 @@ function viewLearn(){
   if(!props.length&&!acc.length&&!rec.length)parts.push(lrnQuiet(all));
   const others=lrnOthers(); if(others)parts.push(others);
   parts.push(uiList(Object.keys(MUS).map(lrnLimitRow),t('learn.limits')),'<p class="sm muted">'+esc(t('learn.limitsNote'))+'</p>');
-  /* An on/off setting is a switch, as everywhere else in the app (audit D1). */
-  parts.push(uiList([switchRow(t('learn.learning'),on,'setLearnSw')]));
   return uiScreen({title:t('learn.title'),body:uiStack.apply(null,parts)});
 }
 const lrnUnit=(r,n)=>r.type==='weeks'?t('learn.weeks',{n}):t('learn.sets',{n});
@@ -66,7 +64,7 @@ function lrnInForceRow(r){
   const label=r.type==='weeks'?t('learn.weeksTitle'):tr(mn(r.mus||r.k))+' · '+(r.type==='start'?t('learn.startShort'):'MRV');
   const base=r.type==='weeks'?t('learn.rpRange')+' '+MESO_MIN+'–'+MESO_MAX:
     r.type==='start'?t('learn.rpMev')+' '+r.table:t('learn.rpTable')+' '+r.table;
-  return uiRow({raw:true,label:esc(label),sub:esc(learnOn()?base:t('learn.learnOff')),value:String(r.accepted),
+  return uiRow({raw:true,label:esc(label),sub:esc(base),value:String(r.accepted),
     end:uiBtn(t('learn.reset'),"learnReset('"+r.k+"')",'ghost')});
 }
 /* Nothing to propose: say what is missing, in numbers, instead of nothing. */
@@ -96,4 +94,3 @@ function lrnLimitRow(k){
 function learnAccept(k){learnDecide(k,'accept');render()}
 function learnReject(k){learnDecide(k,'reject');render()}
 function learnReset(k){learnDecide(k,'reset');render()}
-function setLearnSw(v){setLearnOn(v==='1');render()}

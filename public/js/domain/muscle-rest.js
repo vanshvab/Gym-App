@@ -109,11 +109,10 @@ function muscleRestInfo(k){
   if(!MUS[k])return{k,h:base,base,why:'rp',perf:null,sore:null};
   const perf=lrnRecovery(lrnRecoveryPairs(k)), sore=lrnRecovery(sorePairs(k));
   const by=perf.why==='needsLong'?'perf':sore.why==='needsLong'?'sore':'rp';
-  const on=learnOn();
-  return{k,h:on&&by!=='rp'?LRN.recLong:base,base,why:on?by:'rp',perf,sore};
+  return{k,h:by!=='rp'?LRN.recLong:base,base,why:by,perf,sore};
 }
 const muscleRestH=k=>muscleRestInfo(k).h;
 /* Every muscle whose rest the lifter's own data moved, for the screen. */
 function learnRecoveryAll(){
-  return learnOn()?Object.keys(MUS).map(muscleRestInfo).filter(r=>r.why!=='rp'):[];
+  return Object.keys(MUS).map(muscleRestInfo).filter(r=>r.why!=='rp');
 }

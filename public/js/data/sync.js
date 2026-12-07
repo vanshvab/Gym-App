@@ -276,6 +276,7 @@ function syncApply(state){
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
+  if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}

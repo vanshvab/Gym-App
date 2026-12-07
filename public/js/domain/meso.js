@@ -841,7 +841,7 @@ function rampForecast(days){
    rather than in learn-obs.js because this file loads first and every plan
    starts through rampForecast. Held to 4–6 whatever the store says. */
 function learnedWeeks(){
-  const L=typeof ST!=='undefined'&&ST.learn; if(!L||L.on===false||!L.dec)return null;
+  const L=typeof ST!=='undefined'&&ST.learn; if(!L||!L.dec)return null;
   const d=L.dec['weeks:'+(ST.profile.goal==='cut'?'cut':'gain')];
   return d&&d.choice==='accept'&&d.v>0?clamp(Math.round(d.v),MESO_MIN,MESO_MAX):null;
 }
@@ -883,7 +883,7 @@ function repeatMeso(m){
    here, not in learn-obs.js, because this file loads first. */
 function learnedStart(k){
   const L=typeof ST!=='undefined'&&ST.learn, T=MUS[k];
-  if(!T||!L||L.on===false||!L.dec)return null;
+  if(!T||!L||!L.dec)return null;
   const d=L.dec['start:'+k+':'+(ST.profile.goal==='cut'?'cut':'gain')];
   return d&&d.choice==='accept'&&d.v>=0&&isFinite(d.v)?clamp(Math.round(d.v),T.mev,T.mav):null;
 }
