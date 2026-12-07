@@ -6,6 +6,9 @@ strings('train',{
 
   /* a week of a plan (domain/week-flow.js) */
   otherDay:         ['Another day', 'Інший день'],
+  history:          ['Workout history', 'Історія тренувань'],
+  historySub:       {en:{one:'{n} workout · last {date}', other:'{n} workouts · last {date}'},
+                     uk:{one:'{n} тренування · останнє {date}', few:'{n} тренування · останнє {date}', many:'{n} тренувань · останнє {date}', other:'{n} тренування · останнє {date}'}},
   otherDayTitle:    ['Which day today?', 'Який день сьогодні?'],
   recommended:      ['Recommended: the most rested muscles', 'Рекомендовано: мʼязи найбільше відпочили'],
   tiredLine:        ['Still recovering: {list}', 'Ще відновлюються: {list}'],
@@ -67,4 +70,11 @@ strings('train',{
   musKeyDone:   ['done today', 'зроблено сьогодні'],
   musKeyPlan:   ['still planned', 'ще заплановано'],
   musCount:     ['A set counts 1 for the muscle the exercise is for and 0.5 for a muscle it also uses.', 'Сет рахується як 1 для мʼяза, на який вправа, і 0,5 — для допоміжного.'],
+});
+
+/* the finish (ui/screen-finish.js) */
+strings('fin',{
+  unticked:   {en:{one:'{n} set is not ticked and will not be saved.', other:'{n} sets are not ticked and will not be saved.'},
+               uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
+  backToTick: ['Back to tick them', 'Повернутися й відмітити'],
 });

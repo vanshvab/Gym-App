@@ -46,7 +46,6 @@ function viewFinish(){
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
   if(dv)h+='<div class="odd solo" style="margin-top:12px">'+ODDICON+'<span>'+esc(dv.flags[0].msg)+'</span></div>';
-  if(open)h+='<p class="tiny muted" style="margin:12px 2px 0">Невідмічених сетів: '+open+'. Вони не збережуться.</p>';
 
   /* Sets that still look wrong. They are saved either way; this is the last
      moment to put a typo right before it becomes history. */
@@ -107,6 +106,10 @@ function viewFinish(){
      will do, and nothing touches the plan unless the second one is pressed. */
   /* A day that was empty in the plan: what was just trained is what the day
      is meant to become, so writing it in is the first answer, not the second. */
+  /* Unticked sets are lost on saving: said in the warning colour right above
+     the buttons that save, with the way back to tick them. */
+  if(open)h+='<div class="odd solo" id="finopen" style="margin-top:18px">'+ODDICON+'<span>'+esc(t('fin.unticked',{n:open}))+'</span></div>'+
+    '<button class="btn block ghost" id="finback" style="margin-top:8px" onclick="back()">'+esc(t('fin.backToTick'))+'</button>';
   const blank=ch.length&&m&&d.plan&&!d.plan.length&&m.days[d.dayIdx]&&!m.days[d.dayIdx].slots.length;
   if(blank){
     h+='<div class="sectitle">У плані цей день порожній</div><div class="card">'+

@@ -64,7 +64,10 @@ function viewTrainBody(m){
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
     '<button class="btn block ghost" style="margin-top:10px" onclick="mbQuick()">Скласти свою</button>'+
     '</div>'+
-    '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>';
+    '<button class="btn block ghost" style="margin-top:12px" onclick="go(\'progImport\')">Перенести з іншого застосунку</button>'+
+    /* An imported history is shown at once, not only in Progress and Me. */
+    (ST.sessions.length?'<div id="nohist" style="margin-top:14px">'+uiList([uiRow({label:t('train.history'),
+      sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'');
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
   let h=reopenCard(m)+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
@@ -227,12 +230,7 @@ const setWord=n=>plural3(n,'сет','сети','сетів');
 const dlNow=(m,w)=>!!(m&&isDeload(m,w));
 
 function trainBento(m,w){
-  const wk=weekStart(today());
-  const done=ST.sessions.filter(s=>s.date>=wk);
   const planned=m?m.days.length:0;
-  const st=stimIn(wk,addDays(wk,7));
-  const bw=ST.profile.bw[0];
-  const wp=weightPace();
   const fin=!!m&&mesoFinished(m);
   const inWeek=m?m.days.filter((d,i)=>dayDone(m,w,i)).length:0;
   /* Any open day of the week may be next; the one recommended is the one
@@ -278,7 +276,15 @@ function trainBento(m,w){
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
   }
-  h+='<div class="bento">';
+  return h+trainTiles();
+}
+/* The tiles under the hero: body weight, this week's stimulating reps and the
+   activity map. Also shown with no plan at all — right after an import from
+   Hevy the history and the weigh-ins are there, and the screen should say so
+   rather than look empty. */
+function trainTiles(){
+  const wk=weekStart(today()), st=stimIn(wk,addDays(wk,7)), bw=ST.profile.bw[0], wp=weightPace();
+  let h='<div class="bento">';
   /* The pace is weightPace(), the line every screen shows; its text never
      carries a signed zero. With too few weigh-ins for a pace it says nothing. */
   h+=tile({cap:'Вага тіла',sub:wp?weightPaceText(wp):(bw?'':'запиши в профілі'),
