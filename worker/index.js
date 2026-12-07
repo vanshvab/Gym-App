@@ -567,7 +567,7 @@ async function aiAsk(env, me, kind, prompt, opt) {
      counted against the strong allowance from the start. */
   const dear = steps.map(s => s.model).find(m => aiTier(m) === 'strong') || steps[0].model;
   const seat = await aiReserve(env, me, kind, est, dear);
-  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry };
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
@@ -678,7 +678,7 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   const maxOut = opt.maxTokens || L.maxTokens;
   const model = env[AI_UP[name].model];
   const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut), model);
-  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry };
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
   try {
     const r = await aiCallImage(env, name, prompt, dataUrl, maxOut);
     r.usd = aiCost(r.model, r.tin, r.tout);
