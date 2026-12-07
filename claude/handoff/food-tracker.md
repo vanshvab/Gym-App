@@ -10,11 +10,20 @@ Rules: CLAUDE.md + project rules. Ship only via scripts/ship.sh. Reply to Ivan i
 - Scanner: zxing-wasm in js/scan-worker.js reads EAN/UPC/ITF/Code128/DataMatrix/QRCode; gtinFrom() in domain/food.js extracts GTIN from "(01)…", FNC1, ]d2, Digital Link URLs (valid check digit required).
 - Unknown code -> camera sheet opens on Label with LABEL_CODE; the product is saved under that code (rows 79-80 of the table).
 
-## Open (table rows)
-- 79-80 (P0): real prod cause of "The table could not be read" is NOT confirmed. Worker secrets/logs are invisible from the session. Ask Ivan to retry the Norfersk label; #label_why now names the model and status. Suspect: deepseek-flash refusing image input, missing key, timeout.
-- Golden set: Norfersk label (Norwegian, 525kJ/125kcal, fat 5.0, carbs 0.0, protein 20.0, salt 0.1) needs Ivan's photo in the project; plus the 21-photo run per model (recording method undecided: with "no limits" the allowlist option is moot).
-- Placeholder dimming (row 79 item 3): 🎨 owns the general rule. Current form has only namePh; check on screenshots.
-- design-audit 🍽 rest: Add press animation + undo toast, meal time choice, «Це інший продукт», per-code value corrections (shared proposals with 🛡), diary editing (tap to edit amount/unit/time/day, copy, swipe delete with undo, "(100 g) (100 g)" label with plurals), «В обране» / «Редагувати як свій продукт» labels, recipes, F3 OFF plausibility, F4 densities, F5 female norms live check.
+## Wave 2 (7 Dec, evening) — in main
+- 9acaf03 label read: DeepSeek thinking off. Ledger shows deepseek-flash label call 7 Dec 11:45 UTC (1728/124 tokens) with no Claude fallback after it → likely read; Ivan to confirm on the Norfersk photo.
+- b67a306, 852b347 diary entry edit/copy/undo; 9a5c967 Add says how much + Undo.
+- 9fe15d0 food page redesign (amount + unit + "Add at HH:MM" in the bar, one block kcal/macros + one energy-split bar, one line "left for the day", composition folded, star in header, "…" = correct numbers / read label / dish change-dup-delete). "Edit as my own food" removed. My dishes: id + at, units "уся страва" + "порція", tombstone on delete.
+- 04fc411 food page holds still while typing (split per 100 g, over-limit/no-target share the day slot); OFF names HTML-decoded (offText).
+- Diary as meals (this wave's last ship): foodMeals/dayMeals/moveFood/mealSet in domain/food.js; meal cards, empty meals as pills, hold-and-drag (mealDrag), entry screen meal chips, mealedit screen, dishFromMeal.
+
+## Open
+- Golden set: Norfersk photo itself is not in test/fixtures/labels (only its values in food-label.test.js) — needs Ivan's photo.
+- OFF product photos: CSP img-src in worker/headers.js (🛡 zone) blocks images.openfoodfacts.org.
+- Drag is verified in Chromium touch emulation only; check on iPhone (hold 420 ms, edge auto-scroll).
+- Meal windows colour legend (mwOn) is no longer drawn in the diary (hours are gone); the gap warning stays.
+- Dish photo not done.
+- design-audit rest: F3 OFF plausibility, F4 densities, F5 female norms.
 
 ## Pitfalls
 - Service worker controls the page: page.route can't intercept same-origin fetches after it takes control; route before SW control.
