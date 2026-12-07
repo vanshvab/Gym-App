@@ -2,9 +2,10 @@
 
    Off unless the person turned it on AND agreed to send photos to the AI
    (the app asks once, on its own screen; the request carries consent:true
-   and is refused without it). What travels: one or two photos of ONE pose
-   (now, and optionally an earlier one to compare), the sex, the age in
-   years, the height. Nothing else about the person, no account details.
+   and is refused without it). What travels: the photos of ONE check-in —
+   front, side and back in ONE request, which is more accurate than three
+   separate guesses; a pose that is missing is left out — and optionally the
+   earlier check-in to compare, the sex, the age in years, the height. Nothing else about the person, no account details.
 
    The photos are not stored, logged or cached anywhere on our side: they are
    read from the request, put into the one call, and dropped. ai_calls keeps
@@ -48,7 +49,12 @@ export const BODYAI_NOTES = ['lighting_differs', 'pose_differs', 'distance_diffe
   'blurry', 'partial_body', 'heavy_clothing', 'pump_or_flex'];
 const REFUSE = ['no_body', 'several_people', 'not_photo', 'minor'];
 
-/* The request, made safe: {sex, age, height, pose, now, prev} or {error}. */
+export const BODYAI_POSES = ['front', 'side', 'back'];
+
+/* The request, made safe: {sex, age, height, now:{pose:b64}, prev:{pose:b64}|null, poses}
+   or {error}. `now` and `prev` are sets keyed by pose. The older shape (one
+   `pose`, `now` and `prev` as single photos) is still read, for an app that
+   was installed before sets and has not updated yet. */
 export function bodyAiBody(b, year) {
   if (!b || b.consent !== true) return { error: 'bodyai.consent' };
   const sex = b.sex === 'm' || b.sex === 'f' ? b.sex : null;
@@ -57,8 +63,6 @@ export function bodyAiBody(b, year) {
   if (!sex || !age || age > 100) return { error: 'bodyai.body' };
   if (age < 18) return { error: 'bodyai.minor' };
   const height = typeof b.height === 'number' && b.height >= 120 && b.height <= 230 ? Math.round(b.height) : null;
-  const pose = ['front', 'side', 'back'].indexOf(b.pose) >= 0 ? b.pose : null;
-  if (!pose) return { error: 'bodyai.body' };
   const img = x => {
     if (typeof x !== 'string' || x.length > BODYAI.maxImgB64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(x)) return null;
     let head;
@@ -66,21 +70,51 @@ export function bodyAiBody(b, year) {
     if (head.charCodeAt(0) !== 0xFF || head.charCodeAt(1) !== 0xD8 || x.length * 3 / 4 < BODYAI.minImgBytes) return null;
     return x;
   };
-  const now = img(b.now);
-  if (!now) return { error: 'bodyai.photo' };
-  const prev = b.prev == null ? null : img(b.prev);
-  if (b.prev != null && !prev) return { error: 'bodyai.photo' };
-  return { sex, age, height, pose, now, prev };
+  /* A set: an object of poses, or the old single photo under `pose`. null = no set. */
+  const set = (v, pose) => {
+    if (v == null) return { none: true };
+    if (typeof v === 'string') {
+      if (BODYAI_POSES.indexOf(pose) < 0) return { error: 'bodyai.body' };
+      v = { [pose]: v };
+    }
+    if (typeof v !== 'object' || Array.isArray(v)) return { error: 'bodyai.photo' };
+    const out = {};
+    for (const k of Object.keys(v)) {
+      if (BODYAI_POSES.indexOf(k) < 0) return { error: 'bodyai.body' };
+      const x = img(v[k]);
+      if (!x) return { error: 'bodyai.photo' };
+      out[k] = x;
+    }
+    return Object.keys(out).length ? { set: out } : { none: true };
+  };
+  const nowS = set(b.now, b.pose);
+  if (nowS.error) return { error: nowS.error };
+  if (nowS.none) return { error: 'bodyai.photo' };
+  const prevS = set(b.prev, b.pose);
+  if (prevS.error) return { error: prevS.error };
+  if (prevS.none && b.prev != null) return { error: 'bodyai.photo' };
+  return { sex, age, height, now: nowS.set, prev: prevS.set || null,
+    poses: BODYAI_POSES.filter(p => nowS.set[p]) };
+}
+
+/* The images go in a fixed order — earlier set first (if any), then now, each in
+   front, side, back order — and the prompt says which is which. */
+export function bodyAiImages(d) {
+  const out = [];
+  if (d.prev) BODYAI_POSES.forEach(p => { if (d.prev[p]) out.push({ when: 'earlier', pose: p, data: d.prev[p] }); });
+  BODYAI_POSES.forEach(p => { if (d.now[p]) out.push({ when: 'now', pose: p, data: d.now[p] }); });
+  return out;
 }
 
 export function bodyAiPrompt(d) {
   const who = (d.sex === 'm' ? 'a man' : 'a woman') + ', ' + d.age + ' years old' + (d.height ? ', ' + d.height + ' cm tall' : '');
+  const list = bodyAiImages(d).map((x, i) => 'Image ' + (i + 1) + ': ' + (d.prev ? x.when.toUpperCase() + ', ' : '') + x.pose + ' view.').join(' ');
   return [
-    'You estimate body-fat percentage from a progress photo for a fitness app. The person is ' + who +
-      ', photographed from the ' + d.pose + '. ' + (d.prev ? 'Image 1 is EARLIER, image 2 is NOW, same pose.' : 'There is one image.'),
-    'Rules: give a RANGE, never one number. Judge only body composition: never comment on looks or attractiveness, and never suggest getting leaner.',
+    'You estimate body-fat percentage from progress photos for a fitness app. The person is ' + who +
+      '. The photos are ONE check-in of the same person' + (d.poses.length > 1 ? ' from several angles: use all of them together for ONE estimate.' : ' (a single angle).') + ' ' + list,
+    'Rules: give ONE RANGE for the NOW photos, never one number. Judge only body composition: never comment on looks or attractiveness, and never suggest getting leaner.',
     'If there is no human body, more than one person, it is not a photograph, or the person looks under 18, set "refuse" to "no_body", "several_people", "not_photo" or "minor" and the numbers to null.',
-    d.prev ? 'Say whether the two images are comparable (same light, pose, distance and clothing). If not, list why in notes and set trend to "unclear". If comparable, trend is "leaner", "same", "fuller" or "unclear" for the NOW image against the earlier one.'
+    d.prev ? 'Say whether the EARLIER and NOW photos are comparable (same light, pose, distance and clothing). If not, list why in notes and set trend to "unclear". If comparable, trend is "leaner", "same", "fuller" or "unclear" for NOW against EARLIER.'
            : 'Set comparable and trend to null.',
     'Notes may only be codes from: ' + BODYAI_NOTES.join(', ') + '.',
     'Answer with ONLY this JSON, no other text: {"refuse":null,"range_low":0,"range_high":0,"confidence":"low|medium|high","comparable":null,"trend":null,"notes":[]}',
@@ -119,13 +153,13 @@ export function bodyAiParse(text, d) {
 /* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or {down:true}. */
 async function bodyAiCall(env, model, d) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), BODYAI.timeout);
-  const img = s => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: s } });
+  const img = x => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.data } });
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: ctl.signal,
       headers: { 'content-type': 'application/json', 'x-api-key': env.AI_IMPORT_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model, max_tokens: BODYAI.maxTokens, messages: [{ role: 'user',
-        content: (d.prev ? [img(d.prev), img(d.now)] : [img(d.now)]).concat([{ type: 'text', text: bodyAiPrompt(d) }]) }] }),
+        content: bodyAiImages(d).map(img).concat([{ type: 'text', text: bodyAiPrompt(d) }]) }] }),
     });
     if (!res.ok) return { down: true, refused: res.status >= 400 && res.status < 500 && res.status !== 429 };
     const j = await res.json();
@@ -144,7 +178,7 @@ export async function bodyAiRoute(env, me, body, dep) {
   await dep.aiTables(env);
   const model = env.BODY_AI_MODEL || BODYAI.model;
   /* An image is about 1 600 tokens at the size the app sends. */
-  const est = dep.aiCost(model, (d.prev ? 2 : 1) * 1600 + 500, BODYAI.maxTokens);
+  const est = dep.aiCost(model, bodyAiImages(d).length * 1600 + 600, BODYAI.maxTokens);
   const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, model);
   if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
   const r = await bodyAiCall(env, model, d);

@@ -410,7 +410,14 @@ button.bpslot{font:inherit;padding:0}
 #bfcard .chartbox{margin-top:var(--sp-3)}
 .bfailink{margin-top:var(--sp-3)}
 .bfaiwarn{color:var(--warn)}
-.bfaidel{width:var(--tap);height:var(--tap)}
+.bfailim{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-4);border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--warn) 10%,var(--tile));border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.bfailim>svg{flex:0 0 auto;color:var(--warn)}
+.bfailim>div{display:flex;flex-direction:column;gap:var(--sp-1)}
+.bfailim p{margin:0}
+.bfaithumb{cursor:default;aspect-ratio:1}
+.k-bar .k-btn:disabled:not([aria-busy="true"]){opacity:.4}
+.bfaidel,.bfaimore{width:var(--tap);height:var(--tap)}
 .bfaires{display:flex;flex-direction:column;gap:var(--sp-2)}
 .bfaires p{margin:0}
 .bfairange{font-size:var(--fs-2xl);line-height:1.1}

@@ -9,13 +9,18 @@
      - without a year of birth, or under 18, there is nothing to turn on;
      - off by default: the screen says what is sent and kept, and nothing
        leaves the phone until "Agree and turn on" — which survives a reload;
-     - two photos of one pose: both are sent, earlier first, and the answer
-       is shown as a range with its confidence, "visual estimate … not DEXA",
-       the trend in words, the tape estimate and the weight trend beside it;
+     - the three photos of a check-in go in ONE request with the earlier
+       check-in's photos first, and the answer is the main block of the
+       screen: a range with its confidence, "visual estimate … not DEXA", the
+       trend in words, the tape estimate and the weight trend beside it;
+     - the same photos asked again are answered from what was kept and send
+       nothing; a retaken photo is a new estimate;
+     - a missing angle is said, and the estimate goes on what there is;
      - a photo estimate more than 5 points from the tape says so;
      - a range under the healthy floor gives the neutral note, no target;
      - the numbers survive a reload; deleting all leaves none and tombstones;
-     - past the strong allowance a try is told it is used up, and when.
+     - past the strong allowance a warning card says it is used up and when,
+       and Estimate is off; the earlier answer stays.
 
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -41,22 +46,26 @@ async function wire(page,W){
     await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
   });
 }
-const SEED=`(async function(){for(const d of ['2026-11-01','2026-11-29'])for(const pose of ['front','side']){
+const SEED=`(async function(){for(const d of ['2026-11-01','2026-11-29'])for(const pose of d==='2026-11-29'?['front','side','back']:['front','side']){
   const c=document.createElement('canvas');c.width=600;c.height=800;const g=c.getContext('2d');
   g.fillStyle=d==='2026-11-01'?'#405060':'#806040';g.fillRect(0,0,600,800);
   for(let i=0;i<3000;i++){g.fillStyle='rgba('+(i*37%255)+','+(i*91%255)+',90,.2)';g.fillRect((i*53)%600,(i*97)%800,4,4)}
   await bpStore(d,pose,await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}})()`;
+/* A photo taken again on the day of the newest check-in: other pixels, same slot. */
+const RETAKE=n=>`(async function(){const c=document.createElement('canvas');c.width=600;c.height=800;const g=c.getContext('2d');
+  g.fillStyle='#206040';g.fillRect(0,0,600,800);for(let i=0;i<2500;i++){g.fillStyle='rgba('+((i*${n}*29)%255)+','+((i*53)%255)+',200,.3)';g.fillRect((i*${n*7+11})%600,(i*89)%800,5,5)}
+  await bpStore('2026-11-29','front',await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))})()`;
 /* 181 cm, neck 40.5, abdomen 91.5 → 18.9 % by the tape (worked by hand in test/body-fat-screen.test.js). */
 const PROFILE="ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:'2026-11-29',neck:40.5,abdomen:91.5}];";
 const W={uk:{
   consent:'Що надсилається',visual:'візуальна оцінка, ±3–5 %, не DEXA',leaner:'Помітно сухіше, ніж ',tape:'За замірами: 18,9 %',
-  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
+  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',same:'Ті самі фото, що й раніше',partial:'Є лише 1 з 3 ракурсів',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
  en:{consent:'What is sent',visual:'visual estimate, ±3–5 %, not DEXA',leaner:'Visibly leaner than on ',tape:'From the tape: 18.9 %',
-  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',minor:'Not available under 18.',born:'year of birth'}};
+  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',same:'The same photos as before',partial:'Only 1 of 3 angles',minor:'Not available under 18.',born:'year of birth'}};
 
 (async function(){
   for(const lang of ['uk','en']){
-    const S=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'2'}});
+    const S=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'3'}});
     const u=S.user('ivan');
     const signin=`CL().token=${JSON.stringify(u.token)};CL().user={handle:'ivan',name:'Ivan'};`;
     const p=await boot({lang,seed:'none',clock:'2026-12-06T10:00:00',state:signin+PROFILE});
@@ -86,34 +95,64 @@ const W={uk:{
 
     REPLY=JSON.stringify({refuse:null,range_low:13,range_high:17,confidence:'medium',comparable:true,trend:'leaner',notes:[]});
     await p.screen("NAV=[{screen:'body'},{screen:'bfAi'}]",'.k-bar');
+    const thumbs=await p.value("({has:document.querySelectorAll('.bfaithumb.has').length,all:document.querySelectorAll('.bfaithumb').length,imgs:document.querySelectorAll('.bfaithumb img').length})");
+    t(lang+': the three photos of the set are shown as thumbnails, Front / Side / Back',function(){is(thumbs,{has:3,all:3,imgs:3})});
     await p.page.evaluate('bfaiRun()');
     await p.page.waitForFunction(()=>!BFAI.busy&&document.getElementById('bfairesult'),null,{timeout:8000});
     const res=await p.textOf('#bfairesult'), sent=SENT[SENT.length-1];
-    t(lang+': two photos of the pose go, earlier first, and come back as a range, a confidence, the trend and the tape beside it',function(){
-      is(sent.messages[0].content.filter(x=>x.type==='image').length,2);
+    t(lang+': the set goes in ONE request, earlier photos first, and comes back as a range, a confidence, the trend and the tape beside it',function(){
+      is(SENT.length-n0,1,'requests'); is(sent.messages[0].content.filter(x=>x.type==='image').length,5,'2 earlier + 3 now');
+      const txt=sent.messages[0].content.find(x=>x.type==='text').text;
+      ok(txt.indexOf('Image 1: EARLIER, front view.')>=0&&txt.indexOf('Image 5: NOW, back view.')>=0,txt.slice(0,300));
       ok(/13[–-]17\s*%/.test(res),res); ok(res.indexOf(L.visual)>=0,'no "visual estimate": '+res);
       ok(res.indexOf(L.leaner)>=0,'no trend in words: '+res); ok(res.indexOf(L.tape)>=0,'no tape estimate beside it: '+res);
       ok(!/\b15(?:[.,]\d)?\s*%/.test(res),'a single number was shown: '+res);
     });
-    const saved=await p.value("ST.profile.bfAi.map(r=>[r.lo,r.hi,r.trend,r.prev])");
-    t(lang+': only numbers are kept',function(){is(saved,[[13,17,'leaner','2026-11-01']])});
+    const saved=await p.value("ST.profile.bfAi.map(r=>[r.lo,r.hi,r.trend,r.prev,r.src,r.poses.join(),r.key.length])");
+    t(lang+': only numbers, the day, the angles and a fingerprint are kept',function(){is(saved,[[13,17,'leaner','2026-11-01','2026-11-29','front,side,back',32]])});
+    const main=await p.value("({result:!!document.querySelector('#bfairesult'),before:(document.querySelector('#bfairesult').compareDocumentPosition(document.querySelector('.bpslots'))&Node.DOCUMENT_POSITION_FOLLOWING)>0})");
+    t(lang+': the estimate is the main block, above the photos',function(){is(main,{result:true,before:true})});
+
+    await p.page.evaluate("BFAI=Object.assign({},BFAI0);render();bfaiRun()");
+    await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.cached,null,{timeout:8000});await p.page.waitForTimeout(150);
+    const again=await txt();
+    t(lang+': the same photos again: the saved estimate, said so, nothing sent',function(){
+      is(SENT.length-n0,1,'a repeat reached Claude'); ok(again.indexOf(L.same)>=0,again);
+    });
+    is(await p.value("ST.profile.bfAi.length"),1);
 
     REPLY=JSON.stringify({refuse:null,range_low:8,range_high:12,confidence:'low',comparable:false,trend:'leaner',notes:['lighting_differs']});
     await p.page.evaluate("ST.settings.bfAiPrev='none';save();render();bfaiRun()");
-    await p.page.waitForFunction(()=>!BFAI.busy,null,{timeout:8000});await p.page.waitForTimeout(150);
+    await p.page.waitForFunction(()=>!BFAI.busy&&!BFAI.cached&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
     const apart=await p.textOf('#bfairesult');
-    t(lang+': 10 % by the photo against 18.9 % by the tape: both shown, and the gap said',function(){
+    t(lang+': no earlier set is another question, so a new estimate; 10 % by the photo against 18.9 % by the tape: both shown, and the gap said',function(){
+      is(SENT.length-n0,2); is(SENT[SENT.length-1].messages[0].content.filter(x=>x.type==='image').length,3);
       ok(apart.indexOf(L.apart)>=0,apart); ok(apart.indexOf(L.tape)>=0,apart);
     });
     REPLY=JSON.stringify({refuse:null,range_low:3,range_high:7,confidence:'low',comparable:null,trend:null,notes:[]});
-    await p.page.evaluate("bfaiRun()");
-    await p.page.waitForFunction(()=>!BFAI.busy,null,{timeout:8000});await p.page.waitForTimeout(150);
-    const lim=await txt();
-    t(lang+': the third try today (strong allowance 2 here) is told it is used up and when, and keeps the earlier answer',function(){
-      ok(lim.indexOf(L.limit)>=0,lim); is(SENT.length-n0,2,'calls that reached Claude');
+    await p.page.evaluate(RETAKE(3));
+    await p.page.evaluate("render();bfaiRun()");
+    await p.page.waitForFunction(()=>!BFAI.busy&&!BFAI.cached&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
+    const low=await p.textOf('#bfairesult');
+    t(lang+': a retaken photo is a new estimate; a range under the healthy floor gets the neutral note and no target',function(){
+      is(SENT.length-n0,3); ok(low.indexOf(L.low)>=0,low);
     });
-    const low=await p.page.evaluate("ST.profile.bfAi.unshift({id:'x1',date:'2026-12-06',pose:'front',prev:null,lo:3,hi:7,conf:'low',comparable:null,trend:null,notes:[],at:1});BFAI={busy:false,err:'',refuse:''};save();render();document.getElementById('bfairesult').innerText");
-    t(lang+': a range under the healthy floor gets the neutral note and no target',function(){ok(low.indexOf(L.low)>=0,low)});
+    await p.page.evaluate(RETAKE(5));
+    await p.page.evaluate("render();bfaiRun()");
+    await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.limit,null,{timeout:8000});await p.page.waitForTimeout(150);
+    const lim=await txt(), card=await p.value("({card:!!document.querySelector('.bfailim'),off:document.querySelector('.k-bar .k-btn').disabled,svg:!!document.querySelector('.bfailim svg')})");
+    t(lang+': past the strong allowance a warning card says it is used up and when; Estimate is off; the earlier answer stays',function(){
+      ok(lim.indexOf(L.limit)>=0,lim); is(SENT.length-n0,3,'calls that reached Claude'); is(card,{card:true,off:true,svg:true});
+      ok(/13|3[–-]7/.test(lim),'the earlier answer is gone: '+lim);
+    });
+    await p.page.evaluate("bfaiRun()");
+    t(lang+': a tap on the disabled button sends nothing',function(){is(SENT.length-n0,3)});
+    const more=await p.value("(bfaiMore(),document.querySelector('#scrim').innerText)");
+    t(lang+': Delete all and Turn off are behind the ⋯ menu, not on the screen',function(){
+      ok(/Delete all|Видалити всі/.test(more)&&/Turn off|Вимкнути/.test(more),more);
+    });
+    const onScreen=await p.value("(closeSheet(),document.querySelector('.k-screen').innerText)");
+    t(lang+': and not on the screen itself',function(){ok(!/Delete all estimates|Видалити всі оцінки|Turn off|Вимкнути/.test(onScreen),onScreen)});
 
     await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);
     const after=await p.value("ST.profile.bfAi.length");
@@ -122,6 +161,11 @@ const W={uk:{
     t(lang+': the estimates survive a reload; deleting all leaves none, each with a tombstone',function(){
       is(after,3); is(gone,{n:0,t:3});
     });
+    await p.page.evaluate(`(async function(){const c=document.createElement('canvas');c.width=300;c.height=400;c.getContext('2d').fillRect(0,0,300,400);
+      await bpStore('2026-12-05','side',await new Promise(r=>c.toBlob(r,'image/jpeg',.8)))})()`);
+    await p.screen("NAV=[{screen:'body'},{screen:'bfAi'}]",'.k-screen');
+    const part=await txt();
+    t(lang+': a check-in with one angle says so',function(){ok(part.indexOf(L.partial)>=0,part)});
     t(lang+': no page errors',function(){is(p.errors,[])});
     await p.close();
   }

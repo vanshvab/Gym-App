@@ -7,7 +7,15 @@
                                'sex', 'born', 'minor' (under 18)
      pfRecord(reply, meta)     a reply turned into the record that is kept —
                                numbers and codes only — or null if it is not
-                               the shape the server promises
+                               the shape the server promises. One record is
+                               ONE check-in: `src` the day of the photos,
+                               `poses` which of front/side/back were sent,
+                               `prev` the earlier check-in compared with and
+                               `key` a fingerprint of exactly those photos, so
+                               the same set asked again is answered from here
+     pfPoses(rec)              the poses a record was made from (older records
+                               held one `pose`)
+
      pfRead(rec, sex, navy)    the reading: the middle of the range, whether it
                                is below the floor bodies usually stay healthy
                                at, and how far it is from the tape estimate
@@ -21,6 +29,7 @@
 
 const PF_FLOOR={m:6,f:14};
 const PF_GAP=5;
+const PF_POSES=['front','side','back'];
 const PF_NOTES=['lighting_differs','pose_differs','distance_differs','clothing_differs','blurry','partial_body','heavy_clothing','pump_or_flex'];
 
 function pfAllowed(sex,age){
@@ -30,6 +39,11 @@ function pfAllowed(sex,age){
   return null;
 }
 
+function pfPoses(rec){
+  if(rec&&Array.isArray(rec.poses))return PF_POSES.filter(p=>rec.poses.indexOf(p)>=0);
+  return rec&&PF_POSES.indexOf(rec.pose)>=0?[rec.pose]:[];
+}
+
 function pfRecord(r,meta){
   if(!r||typeof r!=='object')return null;
   const m=meta||{};
@@ -37,9 +51,11 @@ function pfRecord(r,meta){
   const lo=r.lo, hi=r.hi;
   if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo<3||hi>50||hi-lo<4||hi-lo>15)return null;
   if(['low','medium','high'].indexOf(r.confidence)<0)return null;
+  const poses=pfPoses({poses:m.poses});
+  if(!poses.length)return null;
   const comparable=m.prev?r.comparable===true:null;
   const trend=m.prev?(comparable&&['leaner','same','fuller','unclear'].indexOf(r.trend)>=0?r.trend:'unclear'):null;
-  return{id:m.id,date:m.date,pose:m.pose,prev:m.prev||null,lo:lo,hi:hi,conf:r.confidence,
+  return{id:m.id,date:m.date,src:m.src||null,poses:poses,prev:m.prev||null,key:m.key||null,lo:lo,hi:hi,conf:r.confidence,
     comparable:comparable,trend:trend,notes:(Array.isArray(r.notes)?r.notes:[]).filter(n=>PF_NOTES.indexOf(n)>=0),at:m.at};
 }
 

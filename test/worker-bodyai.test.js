@@ -81,6 +81,44 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     is(r.data,{refuse:null,lo:13,hi:17,confidence:'medium',comparable:true,trend:'leaner',notes:[]});
     is(SENT[SENT.length-1].body.messages[0].content.filter(x=>x.type==='image').length,2);
   });
+  /* A check-in is up to three photos in ONE request. Variants of the real JPEG
+     (one base64 character changed in the body) tell the photos apart. */
+  const VAR=(c)=>JPG.slice(0,3000)+c+JPG.slice(3001);
+  const FR=VAR('A'),SI=VAR('B'),BA=VAR('C'),OF=VAR('D'),OS=VAR('E');
+  ok([FR,SI,BA,OF,OS].every(x=>x!==JPG&&x.length===JPG.length)&&new Set([FR,SI,BA,OF,OS]).size===5,'variants are not distinct');
+  const imgsOf=(s)=>s.body.messages[0].content.filter(x=>x.type==='image').map(x=>x.source.data);
+  const textOf=(s)=>s.body.messages[0].content.find(x=>x.type==='text').text;
+  const set=(o)=>({consent:true,sex:'f',born:1995,height:168,now:o.now,prev:o.prev});
+  await t('a set of three photos is ONE call: front, side, back in that order, named in the prompt, one ledger row',async function(){
+    REPLY=GOOD(); const rows=()=>W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo' AND provider='claude'").get().n;
+    const n=SENT.length, before=rows();
+    const r=await post(set({now:{back:BA,front:FR,side:SI}}));      // sent in a scrambled key order on purpose
+    is([r.status,r.data.lo,r.data.hi],[200,14,18]); is(SENT.length-n,1,'calls to Claude');
+    const s=SENT[SENT.length-1]; is(imgsOf(s),[FR,SI,BA]);
+    ok(/Image 1: front view\. Image 2: side view\. Image 3: back view\./.test(textOf(s)),textOf(s).slice(0,400));
+    ok(/a woman, \d+ years old, 168 cm tall/.test(textOf(s)),'who');
+    is(rows()-before,1,'ledger rows for one estimate');
+  });
+  await t('an earlier set and a new one: earlier photos first, each image named EARLIER or NOW',async function(){
+    REPLY=GOOD({comparable:true,trend:'same'});
+    const r=await post(set({now:{front:FR,side:SI,back:BA},prev:{front:OF,side:OS}}));
+    is([r.data.comparable,r.data.trend],[true,'same']);
+    const s=SENT[SENT.length-1]; is(imgsOf(s),[OF,OS,FR,SI,BA]);
+    ok(textOf(s).indexOf('Image 1: EARLIER, front view. Image 2: EARLIER, side view. Image 3: NOW, front view. Image 4: NOW, side view. Image 5: NOW, back view.')>=0,textOf(s).slice(0,500));
+  });
+  await t('a missing angle is simply left out: one side photo goes alone and the prompt says it is a single angle',async function(){
+    REPLY=GOOD(); const r=await post(set({now:{side:SI}})); is(r.status,200);
+    const s=SENT[SENT.length-1]; is(imgsOf(s),[SI]); ok(/single angle/.test(textOf(s))&&/Image 1: side view\./.test(textOf(s)),textOf(s).slice(0,300));
+  });
+  await t('a bad set is a 400 with a code, never a call: an unknown angle, an empty set, a PNG or a broken photo inside a set',async function(){
+    const n=SENT.length;
+    for(const [b,code] of [[set({now:{top:FR}}),'bodyai.body'],[set({now:{}}),'bodyai.photo'],[set({now:{front:PNG}}),'bodyai.photo'],
+        [set({now:{front:FR,side:'%%%'}}),'bodyai.photo'],[set({now:{front:FR},prev:{}}),'bodyai.photo'],[set({now:{front:FR},prev:{back:PNG}}),'bodyai.photo'],
+        [set({now:'x'.repeat(10)}),'bodyai.body'],[set({now:[FR]}),'bodyai.photo']]){
+      const r=await post(b); is([r.status,r.data.error],[400,code],JSON.stringify(b).slice(0,60));
+    }
+    is(SENT.length,n,'a refused request reached Claude');
+  });
   await t('not comparable: the trend is "unclear" whatever the model said, and the reasons come as codes',async function(){
     REPLY=GOOD({comparable:false,trend:'leaner',notes:['lighting_differs','pose_differs','looks great','x']});
     const r=await post(req({prev:JPG}));
