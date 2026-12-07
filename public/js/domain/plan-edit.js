@@ -27,6 +27,15 @@ function planRemap(m,map){
   });
   const d=ST.draft;
   if(d&&d.mesoId===m.id&&d.dayIdx>=0&&map[d.dayIdx]!=null)d.dayIdx=map[d.dayIdx];
+  /* A week ended by hand remembers its skipped days and the sets it held
+     back by day (domain/week-flow.js): those follow the days too. */
+  Object.keys(m.skip||{}).forEach(w=>{
+    const S=m.skip[w]; if(!S)return;
+    S.days=(S.days||[]).map(d=>map[d]==null?d:map[d]).filter(d=>d>=0);
+    const prev={};
+    Object.keys(S.prev||{}).forEach(k=>{const p=k.split('.'),n=map[+p[0]]==null?+p[0]:map[+p[0]];if(n>=0)prev[n+'.'+p[1]]=S.prev[k]});
+    S.prev=prev;
+  });
   Object.keys(m.mus||{}).forEach(k=>{
     const r=m.mus[k]&&m.mus[k].resume;
     if(!r||r.day==null)return;

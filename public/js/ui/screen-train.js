@@ -91,14 +91,15 @@ function viewTrainBody(m){
 
   h+='<div class="sectitle">Дні</div><div class="stack">';
   let doneN=0;
+  const recIdx=(!fin&&w===cur)?weekRecDay(m,w).day:-1;
   m.days.forEach((d,i)=>{
     const done=dayDone(m,w,i); if(done)doneN++;
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,i,si,w),0);
     const empty=!d.slots.length;
-    h+='<button class="daycard '+(done?'done':'')+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
+    h+='<button class="daycard '+(done?'done':'')+(i===recIdx?' next':'')+'" data-day="'+i+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
       '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(d.name)+'</span>'+
       '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div></span>'+
-      (done?'<span class="pill ok">Готово</span>':'<span class="dim">›</span>')+'</button>';
+      (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>';
   });
   h+='</div>';
   if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))

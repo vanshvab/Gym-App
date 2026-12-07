@@ -424,12 +424,23 @@ function peDayMenu(di){
   sheet('<h3>'+esc(d.name)+'</h3>'+
     '<div class="menu" style="margin-top:6px">'+
     '<button onclick="closeSheet();peRenameDay('+di+')"><span>Перейменувати</span><i>›</i></button>'+
+    (n>1?'<button id="pedayorder" onclick="peDayOrderSheet()"><span>'+esc(t('train.dayOrder'))+'</span><i>›</i></button>':'')+
     (di>0?'<button onclick="planMoveDay(peM(),'+di+','+(di-1)+');closeSheet();peRedraw()"><span>Перемістити вище</span><i>↑</i></button>':'')+
     (di<n-1?'<button onclick="planMoveDay(peM(),'+di+','+(di+1)+');closeSheet();peRedraw()"><span>Перемістити нижче</span><i>↓</i></button>':'')+
     '</div>'+
     (n>1?'<button class="btn block ghost danger" style="margin-top:14px" onclick="peDropDay('+di+')">'+icon('trash',16)+' Видалити день</button>':
       '<p class="tiny muted" style="margin:12px 2px 0">Останній день не видаляється: план без днів — не план.</p>'));
 }
+/* The plan's days, held and dragged into a new order. Logged sessions follow
+   their day (planMoveDay → planRemap), so the week's done days stay done. */
+function peDayOrderSheet(){
+  const m=peM(); if(!m)return;
+  sheet('<h3>'+esc(t('train.dayOrder'))+'</h3><p class="tiny dim" style="margin:-4px 0 12px">'+esc(tr('Утримуй і тягни'))+'</p>'+
+    '<div class="menu roword" data-sort="peDayOrderMove" data-sortarg="0">'+
+    m.days.map((d,i)=>'<div class="rorow" data-sortrow><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow"><b>'+esc(d.name)+'</b></span><span class="rograb">'+icon('drag',18)+'</span></div>').join('')+
+    '</div><button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
+}
+function peDayOrderMove(_,from,to){planMoveDay(peM(),from,to);peRedraw();peDayOrderSheet()}
 function peDropDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
   confirmSheet('Видалити «'+d.name+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){

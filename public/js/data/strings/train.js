@@ -6,6 +6,8 @@ strings('train',{
 
   /* a week of a plan (domain/week-flow.js) */
   otherDay:         ['Another day', 'Інший день'],
+  nextDay:          ['Next', 'Далі'],
+  dayOrder:         ['Order of the days', 'Порядок днів'],
   history:          ['Workout history', 'Історія тренувань'],
   historySub:       {en:{one:'{n} workout · last {date}', other:'{n} workouts · last {date}'},
                      uk:{one:'{n} тренування · останнє {date}', few:'{n} тренування · останнє {date}', many:'{n} тренувань · останнє {date}', other:'{n} тренування · останнє {date}'}},
