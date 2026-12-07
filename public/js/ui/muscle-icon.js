@@ -199,13 +199,24 @@ const EQ_ART=(function(){
       R(5.4,27.4,3.4,9.2,1.2,S);
   };
   const barbell=r(28,30.9,32,2.2,1.1,B)+ln(36,31,36,33,0.6,S)+ln(52,31,52,33,0.6,S)+barSide(0)+barSide(1);
-  /* A hex dumbbell: rubber heads with their facets, steel collars, a knurled
-     handle. */
-  const head=x=>r(x,17,15,30,2.5,H)+'<path d="M'+x+' 24.5H'+(x+15)+'M'+x+' 39.5H'+(x+15)+'" stroke="'+S+'" stroke-width="1"/>'+
-    r(x+1.5,25.2,12,13.6,1,B).replace(B,'color-mix(in srgb,var(--bm-hi) 82%,var(--bm-base))');
-  const dumbbell=r(30,29,28,6,3,B)+[34,37,40,48,51,54].map(x=>ln(x,30.2,x,33.8,0.7,S)).join('')+
-    r(25.5,25,5,14,1.5,B).replace('/>',' stroke="'+S+'" stroke-width=".9"/>')+r(57.5,25,5,14,1.5,B).replace('/>',' stroke="'+S+'" stroke-width=".9"/>')+
-    head(10.5)+head(62.5);
+  /* A hex dumbbell from the side, a little from above: two heavy six-sided
+     heads, each showing its top facet (lit), front facet and bottom facet
+     (darkest) and its outer end face; a short thick handle that narrows a
+     little towards the middle. Volume from flat facets, no outline. */
+  const MID='color-mix(in srgb,var(--bm-hi) 62%,var(--bm-base))', END='color-mix(in srgb,var(--bm-base) 70%,var(--bm-sil))';
+  const hexHead=function(x,m){
+    const X=v=>m?88-v:v, poly=(pts,f)=>'<polygon points="'+pts.map(q=>X(q[0])+','+q[1]).join(' ')+'" fill="'+f+'"/>';
+    return poly([[x,23],[x+20,23],[x+20,41],[x,41]],MID)+
+      poly([[x+1,14],[x+19,14],[x+20,23],[x,23]],H)+
+      poly([[x,41],[x+20,41],[x+19,50],[x+1,50]],B)+
+      poly([[x,23],[x+1,14],[x-4,17],[x-7,23],[x-7,41],[x-4,47],[x+1,50],[x,41]],END)+
+      poly([[x-7,23],[x-4,17],[x+1,14],[x,23]],MID)+poly([[x-7,41],[x,41],[x+1,50],[x-4,47]],S)+
+      poly([[x+20,25],[x+22.5,26],[x+22.5,38],[x+20,39]],B);
+  };
+  const dumbbell=hexHead(10,0)+hexHead(10,1)+
+    '<path d="M32.5 26.3Q44 28.6 55.5 26.3V37.7Q44 35.4 32.5 37.7Z" fill="'+B+'"/>'+
+    '<path d="M33 27.2Q44 29.3 55 27.2" fill="none" stroke="'+H+'" stroke-width="1" opacity=".55"/>'+
+    [37,40,43,46,49,52].map(x=>ln(x,29.6,x,34.4,0.7,S)).join('');
   const kettlebell=p('M32 24C42.5 24 50 31.5 50 41C50 47.5 47.3 52.5 44.5 56H19.5C16.7 52.5 14 47.5 14 41C14 31.5 21.5 24 32 24Z',H)+
     p('M18.5 32C17 15 23 8 32 8S47 15 45.5 32H39.5C40.5 19.5 37.5 14.5 32 14.5S23.5 19.5 24.5 32Z',B)+r(20,54,24,4,2,B);
   const plate=c(32,32,26,H)+c(32,32,18.5,B)+c(32,32,6.5,S)+r(29,8,6,5,2.5,B)+r(29,51,6,5,2.5,B);
@@ -238,7 +249,7 @@ const EQ_ART=(function(){
   const out={
     barbell, dumbbell, kettlebell, plate, machine:stack, cable, smith, bodyweight:body, own:body, band, other:ball,
     /* the groups: a group of several draws two of its own, overlapped */
-    free: g(8.8,-5.6,0.8,barbell)+g(19.8,32.4,0.55,dumbbell),
+    free: g(8.8,-6.5,0.8,barbell)+g(21,31,0.52,dumbbell),
     all: g(32,14,0.72,plate)+g(6,10,0.8,kettlebell)
   };
   /* Every picture on the same 88x64 field, so all tiles share one scale. */
