@@ -72,7 +72,7 @@ function mbDiscardSheet(){
     '<p class="muted sm" style="margin-top:8px">'+esc(((ST.planDraft||{}).mb||{}).name||'План без назви')+
     ' зникне назовсім. Скасувати це не вийде.</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="mbDrop();closeSheet();NAV=[];render()">Видалити</button>');
+    '<button class="btn block danger" id="mbdrop" style="margin-top:8px" onclick="mbDrop();closeSheet();NAV=[];render()">'+icon('trash',16)+' Видалити</button>');
 }
 /* Shown wherever a plan is started, so the draft is findable without
    remembering it exists. */

@@ -246,7 +246,9 @@ function runDerived(){
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
   if(!RUN)return'<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p></div>';
+    '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
+    /* The way out is a button, not only a sentence (audit D6). */
+    '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';
   const P=RUN, meso=P.run!=='plain', first=!!onboardStep();
   const days=P.days.filter(d=>d.slots.length), setsOf=d=>sum(d.slots.map(s=>+s.sets||0));
   const choice=(v,title,tag,sub)=>'<button class="choice" role="radio" aria-checked="'+((v==='meso')===meso)+'" onclick="runPick(\''+v+'\')">'+

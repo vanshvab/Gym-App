@@ -6,6 +6,7 @@ strings('train',{
 
   /* a week of a plan (domain/week-flow.js) */
   otherDay:         ['Another day', 'Інший день'],
+  pickPlan:         ['Choose a programme', 'Обрати програму'],
   logTitle:         ['D{n} · {name} · W{w}', 'Д{n} · {name} · Т{w}'],
   logTitleDl:       ['D{n} · {name} · Deload', 'Д{n} · {name} · Розвантаження'],
   dropSet:          ['− Set', '− Сет'],
@@ -236,4 +237,10 @@ strings('deload',{
                uk:{one:'У плані — {n} тиждень накопичення. Розвантаження ще не почато, тож його можна скасувати.', few:'У плані — {n} тижні накопичення. Розвантаження ще не почато, тож його можна скасувати.', many:'У плані — {n} тижнів накопичення. Розвантаження ще не почато, тож його можна скасувати.', other:'У плані — {n} тижня накопичення. Розвантаження ще не почато, тож його можна скасувати.'}},
   undo:       ['Undo the deload', 'Скасувати розвантаження'],
   undone:     ['The planned weeks are back', 'Заплановані тижні повернуто'],
+});
+
+/* activities: the history sheet with nothing in it (ui/screen-activities.js) */
+strings('acts',{
+  none: ['No activities yet. Strength sessions live on the Training tab; here go runs, rides, swims, walks — logged by hand or brought in from Garmin.', 'Активностей ще немає. Силові — на вкладці «Тренування»; тут біг, вело, плавання, ходьба — записані вручну або з Garmin.'],
+  add:  ['Log an activity', 'Записати активність'],
 });

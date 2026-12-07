@@ -37,7 +37,6 @@
  "mesoEdit|tap|div.vcticks>span.r.tr>button.abbr",
  "mesoEdit|tap|div.vcticks>span.tl>button.abbr",
  "mesoEdit|tap|div.vcticks>span>button.abbr",
- "mesoEdit|tap|p.muted.sm>button.abbr",
  "mesoNew|old-back|button.backlink",
  "mesoNew|tap|button.btn.block",
  "mesoNew|tap|div.card>button.btn.sm",
@@ -55,6 +54,5 @@
  "tab-prog|tap|div.vcticks>span.tl>button.abbr",
  "tab-prog|tap|div.vcticks>span>button.abbr",
  "tab-train|spill|div.bento>div.tile.tall>div.cap",
- "tab-train|tap|div.hero>div.tiny.dim>button.abbr",
  "tab-train|tap|div.spread.acthead>div.row>button.iconbtn.sm"
 ]

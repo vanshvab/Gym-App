@@ -51,6 +51,9 @@ function actRowHtml(a){
 }
 function actAllSheet(){
   let h='<h3>'+esc(tr('Історія'))+'</h3>',mo='',body='';
+  /* Nothing logged yet: say why the list is empty and what to do, in the same sheet. */
+  if(!acts().length){sheet(h+'<p class="muted sm" id="actnone">'+esc(t('acts.none'))+'</p>'+
+    '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('acts.add'),'actSheet()','primary',' id="actnoneadd"')+'</div>');return}
   acts().forEach(a=>{
     const m=a.date.slice(0,7);
     if(m!==mo){if(body)h+=body+'</div>';mo=m;

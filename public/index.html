@@ -1222,7 +1222,11 @@ nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:
 .hsheet .hhead{margin-top:4px;padding-right:44px}
 .hexd{padding:12px 0;border-bottom:1px solid var(--line)}
 .hexd:last-of-type{border-bottom:0}
-.abbr{display:inline-flex;align-items:center;gap:3px;padding:0;font:inherit;color:inherit;vertical-align:baseline}
+.abbr{display:inline-flex;align-items:center;gap:3px;padding:0;font:inherit;color:inherit;vertical-align:baseline;
+  min-height:44px;margin-block:-14px}
+/* A term button is a 44 px target pulled into its line by its margins, so the
+   line keeps its height (audit recheck: "RIR 0 (i)" was 51 × 20). */
+@supports (height:1lh){.abbr{vertical-align:top;margin-block:calc((1lh - 44px) / 2)}}
 .abbr:active{opacity:.55}
 .vcchips .k-info{order:9;margin-left:auto}
 .sethead span:has(.k-info){display:flex;align-items:center;justify-content:center;white-space:nowrap}
