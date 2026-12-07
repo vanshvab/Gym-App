@@ -269,6 +269,42 @@ const card=X=>{const r=X.msRows();return r.length?r[0]:null};
       'a deletion with its tombstone was treated as a loss');
   });
 
+  /* Deleting is allowed for, but only in the list it happened in. The mark
+     counts a list's own tombstones: if it counted every tombstone in the
+     state, then deleting three workouts would quietly license the
+     measurements to lose three records — the exact hole this guard exists to
+     close, reopened by the allowance meant to let deletion work. */
+  t('a deletion in one list does not license a loss in another',function(){
+    const d=device(worker,env,token);
+    d.CL().rev=9;
+    d.ST.profile.ms=[{date:'2026-12-07'},{date:'2026-11-01'}];
+    d.ST.sessions=[{id:'s1',date:'2026-12-01'},{id:'s2',date:'2026-12-02'},{id:'s3',date:'2026-12-03'}];
+    d.syncRememberHistory(d.ST);
+    /* Three workouts deleted the way the app deletes them. */
+    d.ST.sessions=[]; ['s1','s2','s3'].forEach(id=>d.dropRec('sess',id));
+    /* And one check-in lost with nothing deleting it. */
+    const short={profile:{ms:[{date:'2026-11-01'}]},sessions:[],gone:d.ST.gone};
+    const flagged=d.syncPushShrinks(short);
+    ok(flagged&&flagged.list==='measurements',
+      'a check-in going missing was licensed by the workouts deleted elsewhere: '+JSON.stringify(flagged));
+    /* The workouts themselves are a real deletion and must still be allowed. */
+    const ok2=d.syncPushShrinks({profile:{ms:d.ST.profile.ms},sessions:[],gone:d.ST.gone});
+    is(ok2,null,'deleting the workouts was treated as a loss');
+  });
+
+  /* The journal travels with the state, so two devices' lines join into one
+     list: it can arrive longer than either device ever kept, and in no
+     particular order. It is cut back where the state arrives. */
+  t('the journal is trimmed and newest first after two devices merge theirs',function(){
+    const d=device(worker,env,token);
+    const many=[];
+    for(let i=0;i<70;i++)many.push({at:1000+i,kept:'measurements',n:1,days:['2026-12-'+((i%28)+1)]});
+    const out=d.syncTidy({synclog:many.slice()});
+    ok(out.synclog.length<=30,'the journal arrived '+out.synclog.length+' lines long');
+    is(out.synclog[0].at,1069,'the newest line is not first');
+    ok(out.synclog.every((e,i,l)=>i===0||l[i-1].at>=e.at),'the journal is not in order');
+  });
+
   /* ---------- deleting on purpose still deletes ----------
      The rule is "a tombstone and nothing else", so the tombstone has to
      work: a session deleted on one device stays deleted everywhere. */

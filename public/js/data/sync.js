@@ -270,6 +270,12 @@ function syncTidy(s){
     const l=pick(s);
     if(Array.isArray(l)&&l.every(x=>x&&x.date))l.sort(syncByDate);
   });
+  /* The journal travels, so two devices' lines join into one list and it can
+     arrive longer than either kept. Newest first, and trimmed here. */
+  if(Array.isArray(s.synclog)){
+    s.synclog.sort((x,y)=>(y.at||0)-(x.at||0));
+    if(s.synclog.length>SYNC_LOG_MAX)s.synclog.length=SYNC_LOG_MAX;
+  }
   return s;
 }
 /* What arrives is filled in against a blank store, one level down as well as
@@ -343,11 +349,18 @@ const syncWhen=x=>(x&&(x.date||x.id))||'?';
    back, and sends that. A record deleted on purpose has a tombstone, and
    the tombstones are counted in, so deleting still works. */
 function syncHistMark(st){
-  const m={};
+  const m={}, gone=syncRec(st.gone)?st.gone:{};
   SYNC_HISTORY.forEach(function(h){
     const l=h[1](st);
     if(!Array.isArray(l))return;
-    m[h[0]]={n:l.length,gone:Object.keys(syncRec(st.gone)?st.gone:{}).length};
+    /* Only this list's OWN tombstones. Counting every tombstone in the state
+       would let a workout deleted on purpose license a check-in to go
+       missing — the very loss this guard is here to catch. A list with no
+       tombstone kind (measurements, weigh-ins, photo days) is never
+       shortened on purpose, so it gets no allowance at all. */
+    const kind=h[3];
+    const n=kind?Object.keys(gone).filter(k=>k.indexOf(kind+':')===0).length:0;
+    m[h[0]]={n:l.length,gone:n};
   });
   return m;
 }
