@@ -98,7 +98,7 @@ function bodyTape(){
   let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
   if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
-  h+='<div class="bhead"><div><span>'+esc(tr('Останні'))+' · '+esc(fmtD(cur.date))+'</span></div><button class="btn sm" onclick="msSheet(\''+cur.date+'\')">'+esc(tr('Змінити'))+'</button></div>';
+  h+='<div class="bhead"><div><span>'+esc(tr('Останні'))+' · '+esc(fmtD(cur.date))+'</span></div></div>';
   h+='<div class="msgrid">'+MS_MAIN.filter(k=>cur[k]!=null).map(function(k){
     const v=+cur[k], p=prev&&prev[k]!=null?+prev[k]:null, d=p==null?null:Math.round((v-p)*10)/10;
     return'<div><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+fmtNum(v,{maximumFractionDigits:1})+'<small> '+esc(tr('см'))+'</small></b>'+
@@ -247,7 +247,7 @@ function bpSlots(d){
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
     return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
-      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
+      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':bpPoseIcon(p,34))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
   }).join('')+'</div>';
 }
@@ -269,9 +269,9 @@ function bpSlotMenu(pose,ask){
       '<button onclick="bpOneSave(\''+ask+'\',\''+pose+'\')"><span class="grow">'+esc(fmtD(ask))+'</span></button>'+
       '<button onclick="bpOneSave(\''+d+'\',\''+pose+'\')"><span class="grow">'+esc(fmtD(d))+'</span></button></div>';
   }else{
-    h+='<div class="menu">'+
-      '<button onclick="msToCam(\''+pose+'\')">'+icon('camera',20)+'<span class="grow">'+esc(t('body.inApp'))+'</span></button>'+
-      '<button id="bppick" onclick="bpPickFiles(\''+pose+'\')">'+icon('upload',20)+'<span class="grow">'+esc(t('body.fromPhotos'))+'</span></button>'+
+    h+=bpRules()+'<div class="menu">'+
+      '<button onclick="bpRulesDone();msToCam(\''+pose+'\')">'+icon('camera',20)+'<span class="grow">'+esc(t('body.inApp'))+'</span></button>'+
+      '<button id="bppick" onclick="bpRulesDone();bpPickFiles(\''+pose+'\')">'+icon('upload',20)+'<span class="grow">'+esc(t('body.fromPhotos'))+'</span></button>'+
       (has?'<button id="bpdel" onclick="bpDelInline(\''+pose+'\')">'+icon('trash',20)+'<span class="grow bad">'+esc(t('body.delPhoto'))+'</span></button>':'')+
       '</div>';
   }

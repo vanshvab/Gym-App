@@ -69,7 +69,15 @@ const ICON={
 "drop": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />",
 "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />",
 "share": "<path d=\"M12 2v13\" /> <path d=\"m16 6-4-4-4 4\" /> <path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />",
-"sliders": "<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />"
+"sliders": "<path d=\"M10 5H3\" /> <path d=\"M12 19H3\" /> <path d=\"M14 3v4\" /> <path d=\"M16 17v4\" /> <path d=\"M21 12h-9\" /> <path d=\"M21 19h-5\" /> <path d=\"M21 5h-7\" /> <path d=\"M8 10v4\" /> <path d=\"M8 12H3\" />",
+"poseFront": "<circle cx=\"12\" cy=\"4.5\" r=\"2.2\" /> <path d=\"M7.5 9h9\" /> <path d=\"M12 9v6\" /> <path d=\"M7.5 9 6 15\" /> <path d=\"M16.5 9 18 15\" /> <path d=\"m12 15-2.5 7\" /> <path d=\"m12 15 2.5 7\" />",
+"poseSide": "<circle cx=\"12\" cy=\"4.5\" r=\"2.2\" /> <path d=\"M12 8.5v6.5\" /> <path d=\"m12 9.5 2.5 4.5\" /> <path d=\"m12 15-2 7\" /> <path d=\"m12 15 3 7\" />",
+"poseBack": "<circle cx=\"12\" cy=\"4.5\" r=\"2.2\" /> <path d=\"M7.5 9h9\" /> <path d=\"M12 9v6\" /> <path d=\"m9.5 11.5 2.5 2 2.5-2\" /> <path d=\"M7.5 9 6 15\" /> <path d=\"M16.5 9 18 15\" /> <path d=\"m12 15-2.5 7\" /> <path d=\"m12 15 2.5 7\" />",
+"frameFull": "<path d=\"M4 8V5a1 1 0 0 1 1-1h3\" /> <path d=\"M16 4h3a1 1 0 0 1 1 1v3\" /> <path d=\"M20 16v3a1 1 0 0 1-1 1h-3\" /> <path d=\"M8 20H5a1 1 0 0 1-1-1v-3\" /> <circle cx=\"12\" cy=\"8.5\" r=\"1.4\" /> <path d=\"M12 10.5v4\" /> <path d=\"m12 14.5-1.5 2.5\" /> <path d=\"m12 14.5 1.5 2.5\" />",
+"phoneUp": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"14\" rx=\"2\" /> <path d=\"M11 14.5h2\" /> <path d=\"M4 21h16\" /> <path d=\"M12 17v4\" />",
+"lightEven": "<circle cx=\"12\" cy=\"12\" r=\"3.5\" /> <path d=\"M12 2.5v2\" /> <path d=\"M12 19.5v2\" /> <path d=\"m4.9 4.9 1.4 1.4\" /> <path d=\"m17.7 17.7 1.4 1.4\" /> <path d=\"M2.5 12h2\" /> <path d=\"M19.5 12h2\" /> <path d=\"m4.9 19.1 1.4-1.4\" /> <path d=\"m17.7 6.3 1.4-1.4\" />",
+"samePlace": "<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
+"clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
 };
 function icon(name,size,_w,strong){
   const d=ICON[name]; if(!d)return'';

@@ -139,18 +139,18 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       is(shot.live,0,'camera tracks still running after the screen closed');
     });
 
-    /* No earlier photo of a pose: front and back get a body outline, side its lines only. */
+    /* No earlier photo of a pose: every pose gets an outline to stand in (the body figure for front and back, a drawn one for side), the frame corners and the pose's tip. */
     const fig=await P.evaluate(function(){
       ST.profile.bp=ST.profile.bp.filter(x=>x.date==='2026-12-06');save();
       const out={};
       ['front','side'].forEach(function(pose){NAV=[{screen:'body',params:{}},{screen:'bpCam',params:{pose:pose}}];render();
-        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide')}});
+        out[pose]={ghost:!!document.querySelector('.bpghost'),svg:!!document.querySelector('.bpfig svg'),lines:!!document.querySelector('.bpguide'),frame:!!document.querySelector('.bpframe svg'),tip:!!document.querySelector('.bpposetip svg')&&document.querySelector('.bpposetip span').textContent.length>20}});
       NAV=[];render();
       return out;
     });
-    t(lang+': with nothing earlier to match, front shows a body outline and every pose its lines',function(){
-      is(fig.front,{ghost:false,svg:true,lines:true});
-      is(fig.side,{ghost:false,svg:false,lines:true});
+    t(lang+': with nothing earlier to match, every pose shows an outline, the frame, its lines and how to stand',function(){
+      is(fig.front,{ghost:false,svg:true,lines:true,frame:true,tip:true});
+      is(fig.side,{ghost:false,svg:true,lines:true,frame:true,tip:true});
     });
 
     await P.evaluate(REFUSED);
@@ -163,6 +163,28 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
       is(no.msg,lang==='uk'?'Немає доступу до камери. Дозволь його в налаштуваннях браузера або обери фото з галереї.':
         'No access to the camera. Allow it in the browser settings, or pick a photo from the gallery.');
       is(no.gal,{primary:true,file:true,text:lang==='uk'?'З галереї':'From gallery'});
+    });
+
+    /* How to take photos that can be compared: the rules in the photo menu (open the first time, a line after),
+       a pose icon on an empty tile, and no Change button on the Measurements card. */
+    const tips=await P.evaluate(function(){
+      ST.settings.bpRulesSeen=false;ST.profile.bp=[];ST.profile.ms=[{date:'2026-12-05',waist:82,neck:38}];save();NAV=[{screen:'body',params:{}}];render();
+      const card=document.querySelector('.bhead')&&document.querySelector('.bhead').parentElement.innerText;
+      const change=!!document.querySelector('.bhead button');
+      msSheet();
+      const tiles=[].map.call(document.querySelectorAll('.bpslot'),b=>({pose:b.dataset.pose,svgs:b.querySelectorAll('svg').length,path:(b.querySelector('svg')||{innerHTML:''}).innerHTML}));
+      bpSlotTap('front');
+      const first={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length,icons:document.querySelectorAll('.bprule svg').length};
+      bpRulesDone();const seen=ST.settings.bpRulesSeen;
+      bpSlotTap('side');
+      const later={open:document.querySelector('.bprulebox').open,rules:document.querySelectorAll('.bprule').length};
+      return{change:change,hasCard:!!card,tiles:tiles,first:first,seen:seen,later:later};
+    });
+    t(lang+': no Change button on the Measurements card; empty tiles show their pose; the photo tips are open once, then folded',function(){
+      is(tips.hasCard,true); is(tips.change,false);
+      is(tips.tiles.map(x=>[x.pose,x.svgs]),[['front',1],['side',1],['back',1]]);
+      ok(new Set(tips.tiles.map(x=>x.path)).size===3,'the three tiles show the same picture');
+      is(tips.first,{open:true,rules:6,icons:6}); is(tips.seen,true); is(tips.later,{open:false,rules:6});
     });
 
     t(lang+': no page errors',function(){is(p.errors,[])});

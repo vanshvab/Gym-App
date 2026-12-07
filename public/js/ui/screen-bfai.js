@@ -36,6 +36,9 @@ function bfaiView(){
   const prev=s.bfAiPrev==='none'?null:(days.indexOf(s.bfAiPrev)>0?s.bfAiPrev:(days[1]||null));
   return{on:s.bfAiOn===true,now:now,prev:prev,days:days,poses:now?bfaiPosesOf(bpList().find(r=>r.date===now)):[]};
 }
+/* A failure said in plain words with what to do, in a card, and a way to try again. */
+const bfaiErrCard=text=>'<div class="bfailim bfaierr" role="alert">'+icon('warn',22)+'<div><b>'+esc(t('body.aiErrTitle'))+'</b><p class="sm">'+esc(text)+'</p>'+
+  uiBtn(t('body.aiRetry'),'bfaiRun()','')+'</div></div>';
 const bfaiBlocked=()=>!!(BFAI.limit&&Date.now()<BFAI.limit.until);
 function bfaiConfWord(c){return c==='high'?t('body.aiConfHigh'):c==='low'?t('body.aiConfLow'):t('body.aiConfMed')}
 function bfaiNote(n){
@@ -43,6 +46,11 @@ function bfaiNote(n){
     n==='clothing_differs'?t('body.nCloth'):n==='blurry'?t('body.nBlur'):n==='partial_body'?t('body.nPart'):
     n==='heavy_clothing'?t('body.nHeavy'):t('body.nPump');
 }
+/* What would make the NEXT photos better: one plain line per code the model gave. */
+const BFAI_TIPS={too_dark:'body.tipDark',harsh_light:'body.tipHarsh',too_close:'body.tipClose',tilted:'body.tipTilt',busy_background:'body.tipBg',
+  partial_body:'body.tipPart',blurry:'body.tipBlur',heavy_clothing:'body.tipHeavy',pump_or_flex:'body.tipPump',
+  lighting_differs:'body.tipLight',pose_differs:'body.tipPose',distance_differs:'body.tipDist',clothing_differs:'body.tipCloth'};
+const bfaiTips=r=>(r.notes||[]).filter(n=>BFAI_TIPS[n]).map(n=>t(BFAI_TIPS[n]));
 function bfaiTrend(r){
   const d=fmtD(r.prev);
   return r.trend==='leaner'?t('body.aiLeaner',{date:d}):r.trend==='same'?t('body.aiSame',{date:d}):
@@ -65,6 +73,8 @@ function bfaiResult(r){
     else h+='<p class="sm">'+esc(t('body.aiNotComp'))+' '+esc((r.notes.length?r.notes.map(bfaiNote):[t('body.nPose')]).join(', '))+'</p>';
   }
   if(navy!=null)h+='<p class="sm">'+esc(t('body.aiTape',{bf:one(navy)}))+'</p>';
+  const tips=bfaiTips(r);
+  if(tips.length)h+='<div class="bfaitips"><b class="sm">'+esc(t('body.aiTipsTitle'))+'</b>'+tips.map(x=>'<p class="sm muted">'+esc(x)+'</p>').join('')+'</div>';
   const wp=typeof weightPace==='function'?weightPace():null;
   if(wp)h+='<p class="sm">'+esc(t('body.aiWeight'))+': '+esc(tr(weightPaceText(wp)))+'</p>';
   if(rd.apart)h+='<p class="sm muted">'+esc(t('body.aiApart',{n:Math.round(rd.gap)}))+'</p>';
@@ -83,8 +93,8 @@ function viewBfAi(){
   const list=bfaiList(), last=(BFAI.cached&&list.find(r=>r.id===BFAI.cached))||list[0];
   let state;
   if(BFAI.busy)state=uiWait(t('body.aiBusy'));
-  else if(BFAI.refuse)state='<p class="sm bfaistate">'+esc(BFAI.refuse)+'</p>';
-  else if(BFAI.err)state='<p class="sm bfaistate">'+esc(BFAI.err)+'</p>';
+  else if(BFAI.refuse)state=bfaiErrCard(BFAI.refuse);
+  else if(BFAI.err)state=bfaiErrCard(BFAI.err);
   else state=last?bfaiResult(last):'';
   const limit=bfaiBlocked()?'<div class="bfailim" role="status">'+icon('warn',22)+'<div><b>'+esc(t('body.aiLimitTitle'))+'</b>'+
     '<p class="sm">'+esc(aiLimitText(BFAI.limit.data))+'</p></div></div>':'';
@@ -195,7 +205,7 @@ async function bfaiRun(){
   }catch(e){
     const c=(e&&(e.code||(e.data&&e.data.error)))||'bodyai.down';
     if(c==='bodyai.limit')BFAI=Object.assign({},BFAI0,{limit:{data:e.data,until:Date.now()+Math.max(60000,+(e.data&&e.data.retry)||0)}});
-    else BFAI=Object.assign({},BFAI0,{err:c==='bodyai.minor'?t('body.aiMinor'):c==='bodyai.shape'?t('body.aiErrShape'):c==='bodyai.photo'?t('body.aiErrPhoto'):t('body.aiErrDown')});
+    else BFAI=Object.assign({},BFAI0,{err:c==='bodyai.minor'?t('body.aiMinor'):c==='bodyai.shape'||c==='bodyai.unclear'?t('body.aiErrUnclear'):c==='bodyai.photo'?t('body.aiErrPhoto'):t('body.aiErrDown')});
   }
   render();
 }

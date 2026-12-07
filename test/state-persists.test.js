@@ -81,6 +81,10 @@ const CONTROLS=[
    read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
 
+  {name:'the photo tips: once they have been shown in full they are folded away',
+   do:"bpRulesDone()",
+   read:"({seen:ST.settings.bpRulesSeen})"},
+
   {name:'body fat from photos: consent and the set to compare with',
    do:"bfaiAgree();bfaiSetPrev('none')",
    read:"({on:ST.settings.bfAiOn,at:ST.settings.bfAiAt>0,v:ST.settings.bfAiPrev})"},

@@ -413,9 +413,24 @@ button.bpslot{font:inherit;padding:0}
 .bfailim{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-4);border-radius:var(--r-sm);
   background:color-mix(in srgb,var(--warn) 10%,var(--tile));border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 .bfailim>svg{flex:0 0 auto;color:var(--warn)}
-.bfailim>div{display:flex;flex-direction:column;gap:var(--sp-1)}
+.bfailim>div{display:flex;flex-direction:column;gap:var(--sp-2)}
 .bfailim p{margin:0}
+.bfaierr .k-btn{align-self:flex-start}
+.bfaitips{display:flex;flex-direction:column;gap:var(--sp-1)}
+.bfaitips p{margin:0}
 .bfaithumb{cursor:default;aspect-ratio:1}
+.bpslot svg{color:var(--fg-3)}
+.bpframe{display:grid;pointer-events:none;color:rgba(255,255,255,.7)}
+.bpframe svg{width:100%;height:100%}
+.bpsil svg{height:100%;width:auto;color:rgba(255,255,255,.4)}
+.bpposetip{display:flex;gap:var(--sp-3);align-items:center;color:var(--fg-2)}
+.bpposetip svg{flex:0 0 auto}
+.bprulebox{background:var(--tile);border-radius:var(--r-sm);padding:0 var(--sp-4)}
+.bprulebox summary{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);cursor:pointer;list-style:none;font-weight:600}
+.bprulebox summary::-webkit-details-marker{display:none}
+.bprules{display:flex;flex-direction:column;gap:var(--sp-3);padding-bottom:var(--sp-4)}
+.bprule{display:flex;gap:var(--sp-3);align-items:center;font-size:var(--fs-sm);color:var(--fg-2)}
+.bprule svg{flex:0 0 auto;color:var(--fg)}
 .k-bar .k-btn:disabled:not([aria-busy="true"]){opacity:.4}
 .bfaidel,.bfaimore{width:var(--tap);height:var(--tap)}
 .bfaires{display:flex;flex-direction:column;gap:var(--sp-2)}
@@ -424,7 +439,7 @@ button.bpslot{font:inherit;padding:0}
 .bpohead .iconbtn{width:var(--tap);height:var(--tap)}
 /* compare and camera (ui/screen-bphoto.js). Layers are stacked in one grid
    cell rather than positioned, so nothing here is absolute. */
-.bpstage{display:grid;border-radius:var(--r);overflow:hidden;background:var(--tile-2);aspect-ratio:3/4;max-height:56vh}
+.bpstage{display:grid;border-radius:var(--r);overflow:hidden;background:var(--tile-2);aspect-ratio:3/4;max-height:48vh}
 .bpstage.bppairs{grid-template-columns:1fr 1fr;gap:2px;aspect-ratio:3/2}
 .bpslide>*{grid-area:1/1;min-width:0;min-height:0}
 .bptop{display:grid;clip-path:inset(0 0 0 var(--cut,50%))}

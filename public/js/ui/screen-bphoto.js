@@ -16,6 +16,29 @@
    Layer rule: UI only. */
 
 const bpPoseName=p=>p==='side'?t('body.side'):p==='back'?t('body.back'):t('body.front');
+const BP_POSE_ICON={front:'poseFront',side:'poseSide',back:'poseBack'};
+const bpPoseIcon=(p,size)=>icon(BP_POSE_ICON[p]||'poseFront',size||24);
+const bpPoseTip=p=>p==='side'?t('body.camTipSide'):p==='back'?t('body.camTipBack'):t('body.camTipFront');
+/* The rules for photos that can be compared, each with its own icon. The first
+   time they are open; after that they are one line to tap. Shown in the photo
+   menu (screen-body.js); bpRulesDone() is what the menu's buttons call first. */
+const BP_RULES=[['repeat','body.rulePose'],['frameFull','body.ruleFrame'],['phoneUp','body.rulePhone'],
+  ['lightEven','body.ruleLight'],['samePlace','body.rulePlace'],['clothesMin','body.ruleClothes']];
+function bpRules(){
+  return'<details class="bprulebox"'+(ST.settings.bpRulesSeen!==true?' open':'')+'><summary>'+icon('info',18)+'<span class="grow">'+esc(t('body.ruleTitle'))+'</span></summary>'+
+    '<div class="bprules">'+BP_RULES.map(r=>'<div class="bprule">'+icon(r[0],22)+'<span>'+esc(t(r[1]))+'</span></div>').join('')+'</div></details>';
+}
+function bpRulesDone(){if(ST.settings.bpRulesSeen!==true){ST.settings.bpRulesSeen=true;save()}}
+/* An outline of a standing person, head to feet, for the camera when the
+   body figure is not there (side view; no body data yet). */
+function bpSilSvg(pose){
+  const body=pose==='side'
+    ?'<path d="M126 80q24-12 48 0l4 70q0 40-10 56l-4 166h-22l4-110h-4l-8 110h-22l18-166q-12-16-12-56z"/><path d="M150 92l6 96"/>'
+    :'<path d="M118 78q32-12 64 0l18 12 14 98-14 4-14-72v78l-4 176h-26l-6-130-6 130h-26l-4-176v-78l-14 72-14-4 14-98z"/>'+
+      (pose==='back'?'<path d="M150 74v112" stroke-dasharray="3 6"/>':'');
+  return'<svg viewBox="0 0 300 400" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round" aria-hidden="true">'+
+    '<circle cx="150" cy="46" r="21"/>'+body+'</svg>';
+}
 const bpHas=(r,p)=>!!(r&&r.poses&&r.poses.indexOf(p)>=0);
 
 /* ---------- compare ---------- */
@@ -105,13 +128,17 @@ function viewBpCam(params){
   const done=(bpList().find(x=>x.date===day)||{poses:[]}).poses.length;
   const shoot=t('body.shoot');
   const fig=(pose!=='side'&&typeof bodyFig==='function')?bodyFig(bodyData(),pose==='back'?'b':'f',null):'';
+  /* The frame: four corners that mark what must fit, over the head and feet lines. */
+  const frame='<span class="bpframe"><svg viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">'+
+    '<path d="M14 56V14h42M244 14h42v42M286 344v42h-42M56 386H14v-42"/></svg></span>';
   const stage='<div class="bpcam'+(cs.facing==='user'?' mirror':'')+'" id="bpcam" data-pose="'+pose+'">'+
     (okCam?'<video id="bpvid" playsinline muted autoplay></video>':'<span class="bpnone">'+esc(t('body.noCam'))+'</span>')+
-    (gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig">'+fig+'</span>')+
-    '<span class="bpguide"></span></div>';
+    (gid?'<img class="bpghost" data-photo="'+gid+'" alt="">':'<span class="bpfig'+(fig?'':' bpsil')+'">'+(fig||bpSilSvg(pose))+'</span>')+
+    frame+'<span class="bpguide"></span></div>';
   const body=uiStack(
     uiChips(BP_POSES.map(p=>[p,bpPoseName(p)+(bpHas(bpList().find(x=>x.date===day),p)?' ✓':'')]),pose,'bpCamPose'),
     stage,
+    '<p class="sm bpposetip">'+bpPoseIcon(pose,26)+'<span>'+esc(bpPoseTip(pose))+'</span></p>',
     '<p class="tiny dim" id="bpcammsg">'+esc(done?t('body.saved',{done:done}):t('body.camTip'))+'</p>')+
     uiStack(
       uiList([
@@ -156,7 +183,7 @@ function bpCamSync(screen){
 function bpCamRefused(){
   const v=document.getElementById('bpvid');
   if(v){const s=document.createElement('span');s.className='bpnone';s.textContent=t('body.camDenied');v.replaceWith(s)}
-  document.querySelectorAll('#bpcam .bpguide,#bpcam .bpfig,#bpcam .bpghost').forEach(e=>e.remove());
+  document.querySelectorAll('#bpcam .bpguide,#bpcam .bpfig,#bpcam .bpghost,#bpcam .bpframe').forEach(e=>e.remove());
   const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camTip');
   const sh=document.getElementById('bpshoot'); if(sh)sh.remove();
   const fl=document.querySelector('.k-bar label.k-btn');

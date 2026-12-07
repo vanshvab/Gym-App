@@ -31,9 +31,11 @@ const envelope=(text,model)=>({id:'msg_01XFDUDYJgAACzvnptvVoYEL',type:'message',
 async function net(url,init){
   if(!/^https:\/\/api\.anthropic\.com\/v1\/messages$/.test(url))throw new Error('unexpected host '+url);
   SENT.push({url,headers:init.headers,body:JSON.parse(init.body)});
-  if(REPLY==='timeout'){const e=new Error('The operation was aborted');e.name='AbortError';throw e}
-  if(typeof REPLY==='number')return new Response(JSON.stringify({type:'error',error:{type:REPLY===529?'overloaded_error':'invalid_request_error',message:'x'}}),{status:REPLY});
-  return new Response(JSON.stringify(envelope(REPLY,JSON.parse(init.body).model)),{status:200,headers:{'content-type':'application/json'}});
+  /* REPLY may be a list: one answer per call, the last one repeating. */
+  const R=Array.isArray(REPLY)?(REPLY.length>1?REPLY.shift():REPLY[0]):REPLY;
+  if(R==='timeout'){const e=new Error('The operation was aborted');e.name='AbortError';throw e}
+  if(typeof R==='number')return new Response(JSON.stringify({type:'error',error:{type:R===529?'overloaded_error':'invalid_request_error',message:'x'}}),{status:R});
+  return new Response(JSON.stringify(envelope(R,JSON.parse(init.body).model)),{status:200,headers:{'content-type':'application/json'}});
 }
 const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_high:18,confidence:'medium',comparable:null,trend:null,notes:[]},o||{}));
 
@@ -132,10 +134,45 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     for(const k of ['no_body','several_people','minor']){REPLY=JSON.stringify({refuse:k,range_low:null,range_high:null});
       const r=await post(req()); is(r.data,{refuse:k});}
   });
-  await t('a reply that is not the shape asked for is not shown: prose, out of range, too wide, no confidence',async function(){
-    for(const x of ['You look lean, about 15%.',GOOD({range_low:1,range_high:4}),GOOD({range_low:10,range_high:30}),GOOD({confidence:'sure'}),'{"refuse":"ugly"}']){
-      REPLY=x; const r=await post(req()); is(r.data,{off:true,reason:'bodyai.shape'},x.slice(0,30));
+  const rows=()=>W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo'").get().n;
+  const lastRow=()=>W.DB.db.prepare("SELECT model,tok_in,tok_out,usd FROM ai_calls WHERE kind='bodyfat_photo' ORDER BY created_at DESC, rowid DESC LIMIT 1").get();
+  await t('a reply that is never the shape asked for, from any of the three attempts: "unclear", never shown, never counted',async function(){
+    for(const x of ['You look lean, about 15%.',GOOD({range_low:10,range_high:30}),GOOD({confidence:'sure'}),'{"refuse":"ugly"}',GOOD({range_low:null})]){
+      REPLY=x; const n=SENT.length, before=rows(); const r=await post(req());
+      is(r.data,{off:true,reason:'bodyai.unclear'},x.slice(0,30)); is(SENT.length-n,3,'attempts: sonnet, sonnet again, opus');
+      is(rows(),before,'a failed estimate was counted');
     }
+  });
+  await t('a ```json fence or a sentence around the object is read; a range a point past the ends is pulled back, not thrown away',async function(){
+    REPLY='```json\n'+GOOD()+'\n```'; is((await post(req())).data.lo,14);
+    REPLY='Here is my estimate: '+GOOD({range_low:15,range_high:19})+' Hope it helps.'; is((await post(req())).data.lo,15);
+    REPLY=GOOD({range_low:2,range_high:6}); const r=await post(req()); is([r.data.lo,r.data.hi],[3,7],'2–6 → 3–6 → widened to four points from 3');
+  });
+  await t('an unreadable first answer: the same model is asked again, told why, and the estimate is ONE ledger row with the tokens of both',async function(){
+    REPLY=['Sorry, I cannot tell.',GOOD({range_low:12,range_high:16})]; const n=SENT.length, before=rows();
+    const r=await post(req()); is([r.status,r.data.lo,r.data.hi],[200,12,16]); is(SENT.length-n,2);
+    is(SENT[n].body.model,'claude-sonnet-5-5'); is(SENT[n+1].body.model,'claude-sonnet-5-5');
+    ok(!/previous answer could not be used/.test(textOf(SENT[n])),'the first prompt already carries the retry note');
+    ok(/previous answer could not be used \(it was not a JSON object\)/.test(textOf(SENT[n+1])),textOf(SENT[n+1]).slice(-300));
+    is(rows()-before,1,'ledger rows'); const row=lastRow(); is([row.tok_in,row.tok_out],[6824,122],'3412+3412 in, 61+61 out');
+  });
+  await t('two unreadable answers: the stronger model gets the photos, and is the one that is written down',async function(){
+    REPLY=['no','still no',GOOD({range_low:11,range_high:15})]; const n=SENT.length;
+    const r=await post(req()); is([r.data.lo,r.data.hi],[11,15]); is(SENT.length-n,3);
+    is(SENT[n+2].body.model,'claude-opus-5-5'); is(lastRow().model,'claude-opus-5-5');
+    is(imgsOf(SENT[n+2]),imgsOf(SENT[n]),'the stronger model saw other photos');
+  });
+  await t('a soft refusal of a normal photo (no_body / not_photo) goes straight to the stronger model, which can estimate',async function(){
+    for(const k of ['no_body','not_photo']){
+      REPLY=[JSON.stringify({refuse:k,range_low:null,range_high:null}),GOOD({range_low:13,range_high:17})]; const n=SENT.length;
+      const r=await post(req()); is([r.data.lo,r.data.hi],[13,17],k); is(SENT.length-n,2); is(SENT[n+1].body.model,'claude-opus-5-5');
+    }
+    ok(/shirtless|ordinary fitness progress photos/.test(textOf(SENT[SENT.length-1])),'the prompt does not say a bare chest is normal');
+  });
+  await t('if the stronger model refuses too, the refusal is passed on; minor and several_people are never second-guessed',async function(){
+    REPLY=[JSON.stringify({refuse:'no_body'}),JSON.stringify({refuse:'no_body'})]; let n=SENT.length;
+    is((await post(req())).data,{refuse:'no_body'}); is(SENT.length-n,2);
+    for(const k of ['minor','several_people']){REPLY=JSON.stringify({refuse:k}); n=SENT.length; is((await post(req())).data,{refuse:k}); is(SENT.length-n,1,k)}
   });
   await t('Claude down, slow or overloaded: a reason, never a 500, and the call is not counted',async function(){
     for(const x of ['timeout',529,500]){
@@ -170,6 +207,13 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     is([r.status,r.data.error,r.data.limit],[429,'bodyai.limit','strong']); is(SENT.length,n);
     /* the earliest of the two was written seconds ago: free again in ~24 h */
     ok(r.data.retry>23.9*3600*1000&&r.data.retry<=24*3600*1000,'retry '+r.data.retry);
+  });
+  const W4=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'2'}});
+  const w=W4.user('unlucky');
+  await t('failed estimates do not use up the allowance: three failures, then two good ones still go through',async function(){
+    REPLY='nonsense'; for(let i=0;i<3;i++)is((await W4.call('POST','ai/bodyfat-photo',req(),w)).data.reason,'bodyai.unclear');
+    REPLY=GOOD(); is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,200); is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,200);
+    is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,429);
   });
   const W2=await H.boot({net,env:{}});
   await t('no key configured: off with a reason, nothing sent',async function(){
