@@ -41,8 +41,8 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
   /* Fifty calls from one account in a few seconds is what a script does; the
      abuse guard (worker/ai-guard.js, test/ai-guard.test.js) would stop them
      after ten. This stand tests the reader, not the guard, so the guard's
-     pace limits are set out of reach here, as BODY_AI_DAY is. */
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',BODY_AI_DAY:'50',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+     pace limits and the strong allowance are set out of reach here. */
+  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'1000',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const ivan=W.user('ivan'), kid=W.user('kid'), one=W.user('one');
   const req=(o)=>Object.assign({consent:true,sex:'m',born:1995,height:181,pose:'front',now:JPG},o||{});
   const post=(b,who)=>W.call('POST','ai/bodyfat-photo',b,who||ivan);
@@ -113,14 +113,25 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     ok(!JSON.stringify(W.DB.db.prepare('SELECT * FROM ai_calls').all()).includes(JPG.slice(0,40)),'the photo is in the ledger');
   });
 
-  /* The person's own limit: once a day unless BODY_AI_DAY says otherwise. */
+  /* Sonnet is a strong model, so the call counts against the shared strong
+     allowance (AI_STRONG_DAY, generous by default) — no allowance of its own
+     any more (Ivan, 7 Dec: "so people do not keep running into it"). */
   const W1=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test'}});
   const u=W1.user('daily');
-  await t('once a day by default: the second is 429 bodyai.limit and is not sent',async function(){
+  await t('a second and a third photo the same day go through: no once-a-day allowance',async function(){
     REPLY=GOOD();
-    is((await W1.call('POST','ai/bodyfat-photo',req(),u)).status,200);
-    const n=SENT.length; const r=await W1.call('POST','ai/bodyfat-photo',req(),u);
-    is([r.status,r.data.error],[429,'bodyai.limit']); is(SENT.length,n);
+    for(let i=0;i<3;i++)is((await W1.call('POST','ai/bodyfat-photo',req(),u)).status,200,'photo '+(i+1));
+  });
+  const W3=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'2'}});
+  const v=W3.user('strong');
+  await t('past the strong allowance: 429 bodyai.limit with when, and nothing is sent',async function(){
+    REPLY=GOOD();
+    is((await W3.call('POST','ai/bodyfat-photo',req(),v)).status,200);
+    is((await W3.call('POST','ai/bodyfat-photo',req(),v)).status,200);
+    const n=SENT.length; const r=await W3.call('POST','ai/bodyfat-photo',req(),v);
+    is([r.status,r.data.error,r.data.limit],[429,'bodyai.limit','strong']); is(SENT.length,n);
+    /* the earliest of the two was written seconds ago: free again in ~24 h */
+    ok(r.data.retry>23.9*3600*1000&&r.data.retry<=24*3600*1000,'retry '+r.data.retry);
   });
   const W2=await H.boot({net,env:{}});
   await t('no key configured: off with a reason, nothing sent',async function(){

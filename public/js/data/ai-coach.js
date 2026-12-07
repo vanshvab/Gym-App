@@ -13,6 +13,7 @@ const AI_COACH={swap:'ai/swap',weekly:'ai/weekly',draft:'ai/draft',timeout:9000,
 /* One answer per question per visit: opening the same screen twice asks once. */
 const AI_COACH_MEMO={};
 
+
 /* The network, with a clock on it: a reply that comes after the person has
    already chosen helps nobody. */
 async function aiCoachCall(path,body){

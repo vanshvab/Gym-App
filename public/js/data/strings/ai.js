@@ -1,5 +1,14 @@
 /* OVERHUMAN — strings of the AI screens: swap a movement, the block draft.
    English first, Ukrainian beside it (core/lang.js). */
+strings('ailimit',{
+  burst:    ['Too many AI requests in a row. Try again {when}.','Забагато запитів до AI поспіль. Спробуй {when}.'],
+  share:    ['Far more AI use today than anyone makes by hand. Try again {when}.','Сьогодні звернень до AI набагато більше, ніж робить людина вручну. Спробуй {when}.'],
+  strong:   ['Today’s detailed analyses are used up. More {when}.','Детальні аналізи на сьогодні використано. Знову можна {when}.'],
+  breaker:  ['AI is paused for now — everything else works on its rules. Back {when}.','AI зараз на паузі — решта працює за правилами. Знову {when}.'],
+  inMin:    {en:{one:'in {n} minute',other:'in {n} minutes'},uk:{one:'через {n} хвилину',few:'через {n} хвилини',many:'через {n} хвилин',other:'через {n} хвилини'}},
+  at:       ['at {time}','о {time}'],
+  tomorrow: ['tomorrow at {time}','завтра о {time}'],
+});
 strings('swap',{
   title:      ['Swap exercise','Замінити вправу'],
   keeps:      ['Sets, reps and RIR stay the same','Сети, повтори й RIR лишаються ті самі'],
@@ -18,7 +27,7 @@ strings('swap',{
   whyKnown:   ['Already in your history','Вже є у твоїй історії'],
   srcAi:      ['Order and reasons by AI, from the list the rules made','Порядок і причини — від AI, з переліку, який склали правила'],
   srcAsking:  ['Picking the best options…','Підбираю найкращі варіанти…'],
-  srcLimit:   ['AI limit for today is used up — picked by the rules','Ліміт AI на сьогодні вичерпано — підібрано за правилами'],
+  srcLimit:   ['{why} Picked by the rules.','{why} Підібрано за правилами.'],
   srcRule:    ['Picked by the rules: the same muscles, a similar movement, the equipment you have','Підібрано за правилами: ті самі мʼязи, схожий рух, доступне обладнання'],
 });
 strings('draft',{
@@ -51,7 +60,7 @@ strings('draft',{
   open:       ['Open in the editor','Відкрити в редакторі'],
   srcBusy:    ['Making the draft… Meanwhile, the rules’ version.','Складаю чернетку… Поки що — версія за правилами.'],
   srcAi:      ['The week is by AI, from catalogue exercises; the rules checked volume, frequency and time.','Тиждень — від AI, з вправ каталогу; правила перевірили обсяги, частоту й час.'],
-  srcLimit:   ['AI limit for today is used up — a draft by the rules.','Ліміт AI на сьогодні вичерпано — чернетка за правилами.'],
+  srcLimit:   ['{why} A draft by the rules.','{why} Чернетка за правилами.'],
   srcRule:    ['A draft by the rules: a library program for your days, gym and priorities.','Чернетка за правилами: бібліотечна програма під твої дні, зал і пріоритети.'],
   name:       ['Draft','Чернетка'],
 });

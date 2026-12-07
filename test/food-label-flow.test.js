@@ -102,10 +102,11 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     await pg.click('#label_fail .btn.primary');await pg.waitForTimeout(900);
     eq([asked,await val('nf_p')],[[1],'27'],'"try again" reads the kept photo');
   });
-  await t('over the day\'s limit: says so and does not ask the second model',async()=>{
-    plan={1:{off:true,reason:'limit',limit:'userDay'},2:right};asked=[];
+  await t('over a ceiling: says so with when, and does not ask the second model',async()=>{
+    /* the Worker's own shape (aiRoom): which ceiling, and ms until it frees */
+    plan={1:{off:true,reason:'limit',limit:'burst',retry:5*60*1000},2:right};asked=[];
     await read(); eq(asked,[1]);
-    eq(await pg.$eval('#label_fail p',e=>e.textContent),'Today’s label reading limit is used up. Try again tomorrow, or type the values from the packet.');
+    eq(await pg.$eval('#label_fail p',e=>e.textContent),'Too many AI requests in a row. Try again in 5 minutes.');
   });
   await t('offline and signed out: no request at all, the reason said',async()=>{
     asked=[];

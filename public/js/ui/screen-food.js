@@ -1337,9 +1337,12 @@ function labelWait(step){
 /* Why the label could not be read, and the two ways on. */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
   unread:'food.labelFail_unread',photo:'food.labelFail_photo'};
+/* A ceiling reached (worker aiRoom): said with when it can be tried again. */
+let LABEL_LIMIT=null;
 function labelFail(why){
+  const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(LABEL_FAIL[why]||LABEL_FAIL.unread);
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
-    '<p class="muted sm">'+esc(t(LABEL_FAIL[why]||LABEL_FAIL.unread))+'</p>'+
+    '<p class="muted sm">'+esc(say)+'</p>'+
     (LABEL_PHOTO?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
     '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\'})">'+esc(t('food.labelByHand'))+'</button></div>');
 }
@@ -1349,7 +1352,7 @@ async function labelAsk(img,step){
   const timer=setTimeout(function(){if(ac)ac.abort()},LABEL_STEP_MS);
   try{
     const j=await api('food/label',Object.assign({method:'POST',body:{image:img,step:step}},ac?{signal:ac.signal}:{}));
-    if(j&&j.off)return {off:j.reason};
+    if(j&&j.off)return {off:j.reason,limit:j.reason==='limit'?j:null};
     const r=j&&j.text?labelRead(j.text):null;
     return r?{read:r}:{error:'shape'};
   }catch(e){return {error:e&&e.name==='AbortError'?'slow':'net'}}
@@ -1371,7 +1374,7 @@ async function readLabel(blob){
     if(step>1)labelWait(step);
     const a=await labelAsk(img,step);
     if(!live())return;                           // closed while waiting: nothing opens behind the person's back
-    if(a.off){off=a.off;if(a.off==='limit')break;continue}
+    if(a.off){off=a.off;if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
     if(a.read&&a.read.ok){best=a.read;break}
     /* Not good enough to stop on: kept if it is the best seen, and the next
        model asked. Fewer doubtful fields is better. */

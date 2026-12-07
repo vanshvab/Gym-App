@@ -14,9 +14,11 @@
    - Share: one account may not spend more than AI_USER_SHARE of the day's
      budget (default a quarter), so one runaway client cannot use up the
      day for everyone. In money, not in calls, so it scales with the model.
-   - The day's budget itself (AI_DAY_USD) stays a hard stop, checked by
-     aiRoom(); this file tells Ivan when the day reaches half of it, 80 % and
-     all of it, and when an account hits its share — once each a day, by
+   - The day's budget (AI_DAY_USD) is a SIGNAL since Ivan's rule of 7 Dec
+     (nobody is refused for it); the hard stop is the breaker AI_DAY_USD_MAX,
+     checked by aiRoom(). This file tells Ivan when the day reaches half of
+     the signal, 80 % and all of it, when it reaches the breaker, and when an
+     account hits its share — once each a day, by
      letter to ALERT_EMAIL (default hello@overhuman.app, which forwards to
      him). The letter carries numbers and an opaque account id, nothing a
      person typed.
@@ -57,7 +59,7 @@ export async function aiGuard(env, me, own, dayUsd) {
 
 /* After a call is settled: has the day's spending crossed a mark? */
 export const BUDGET_MARKS = [0.5, 0.8, 1];
-export async function aiBudgetWatch(env, dayUsd) {
+export async function aiBudgetWatch(env, dayUsd, maxUsd) {
   if (!(dayUsd > 0)) return;
   const s = await env.DB.prepare('SELECT COALESCE(SUM(usd), 0) AS usd, COUNT(*) AS n FROM ai_calls WHERE created_at > ?1')
     .bind(Date.now() - 86400e3).first();
@@ -66,8 +68,11 @@ export async function aiBudgetWatch(env, dayUsd) {
     if (spent < dayUsd * mark) continue;
     await ownerAlert(env, 'budget:' + mark, `AI: ${Math.round(mark * 100)} % of the day's budget spent`,
       `$${spent.toFixed(4)} of $${dayUsd.toFixed(2)} in the last 24 hours, ${s.n} calls.` +
-      (mark >= 1 ? ' Further AI calls are refused (the app falls back to its rules) until spending rolls off.' : ''));
+      (mark >= 1 ? ' People are still served: this is a signal. Only the breaker ($' + (maxUsd > 0 ? maxUsd.toFixed(2) : '—') + ') stops AI calls.' : ''));
   }
+  if (maxUsd > 0 && spent >= maxUsd)
+    await ownerAlert(env, 'breaker', `AI stopped by the breaker`,
+      `$${spent.toFixed(4)} in the last 24 hours reached the breaker ($${maxUsd.toFixed(2)}). AI calls are refused and the app runs on its rules until spending rolls off. Most likely a loop in our code: check ai_calls.`);
 }
 
 /* One letter per key per UTC day: the first INSERT wins, every later one

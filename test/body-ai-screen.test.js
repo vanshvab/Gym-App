@@ -15,7 +15,7 @@
      - a photo estimate more than 5 points from the tape says so;
      - a range under the healthy floor gives the neutral note, no target;
      - the numbers survive a reload; deleting all leaves none and tombstones;
-     - the second try in a day is told it is used up.
+     - past the strong allowance a try is told it is used up, and when.
 
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -50,13 +50,13 @@ const SEED=`(async function(){for(const d of ['2026-11-01','2026-11-29'])for(con
 const PROFILE="ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:'2026-11-29',neck:40.5,abdomen:91.5}];";
 const W={uk:{
   consent:'Що надсилається',visual:'візуальна оцінка, ±3–5 %, не DEXA',leaner:'Помітно сухіше, ніж ',tape:'За замірами: 18,9 %',
-  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Сьогодні вже використано',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
+  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
  en:{consent:'What is sent',visual:'visual estimate, ±3–5 %, not DEXA',leaner:'Visibly leaner than on ',tape:'From the tape: 18.9 %',
-  apart:'disagree by 9 points',low:'below the range',limit:'Already used today',minor:'Not available under 18.',born:'year of birth'}};
+  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',minor:'Not available under 18.',born:'year of birth'}};
 
 (async function(){
   for(const lang of ['uk','en']){
-    const S=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',BODY_AI_DAY:'2'}});
+    const S=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_STRONG_DAY:'2'}});
     const u=S.user('ivan');
     const signin=`CL().token=${JSON.stringify(u.token)};CL().user={handle:'ivan',name:'Ivan'};`;
     const p=await boot({lang,seed:'none',clock:'2026-12-06T10:00:00',state:signin+PROFILE});
@@ -109,7 +109,7 @@ const W={uk:{
     await p.page.evaluate("bfaiRun()");
     await p.page.waitForFunction(()=>!BFAI.busy,null,{timeout:8000});await p.page.waitForTimeout(150);
     const lim=await txt();
-    t(lang+': the third try today (limit 2 here) is told it is used up, and keeps the earlier answer',function(){
+    t(lang+': the third try today (strong allowance 2 here) is told it is used up and when, and keeps the earlier answer',function(){
       ok(lim.indexOf(L.limit)>=0,lim); is(SENT.length-n0,2,'calls that reached Claude');
     });
     const low=await p.page.evaluate("ST.profile.bfAi.unshift({id:'x1',date:'2026-12-06',pose:'front',prev:null,lo:3,hi:7,conf:'low',comparable:null,trend:null,notes:[],at:1});BFAI={busy:false,err:'',refuse:''};save();render();document.getElementById('bfairesult').innerText");

@@ -97,8 +97,8 @@ t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()
   const seen=[];const W=await boot({net:net({},seen),env:{}}),me=W.user('ivan');
   is((await W.call('POST','food/label',{image:IMG,step:1},me)).data,{off:true,reason:'unset'});
 });
-t('twelve label photos at once spend no more than the daily ceiling',async()=>{
-  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({AI_USER_DAY:'4'},ENV)}),me=W.user('ivan');
+t('twelve label photos at once (a script, not a hand) pass no more than the burst ceiling',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({},ENV,{AI_BURST_MIN:'4'})}),me=W.user('ivan');
   const img=i=>'data:image/png;base64,'+Buffer.from('label photo '+i).toString('base64');
   const out=await Promise.all(Array.from({length:12},(_,i)=>W.call('POST','food/label',{image:img(i),step:1},me)));
   const read=out.filter(r=>r.status===200&&r.data.text).length, limited=out.filter(r=>r.data&&r.data.reason==='limit').length;

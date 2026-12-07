@@ -147,7 +147,10 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   model TEXT,
   tok_in INTEGER,
   tok_out INTEGER,
-  usd REAL
+  usd REAL,
+  -- 'strong' (Sonnet, Opus and up: a generous allowance a day) or 'light'
+  -- (Haiku, DeepSeek: none) — worker/index.js aiTier
+  tier TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
 -- the whole app's spending for a day is a scan over time alone

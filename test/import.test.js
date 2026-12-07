@@ -13,7 +13,7 @@ const FILES=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
- 'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
+ 'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 /* Every boot gets its own recorders. The async tests here are started
    together and interleave, so one shared array makes a test's assertions
@@ -662,10 +662,11 @@ t('a failed assistant says so, once, and the import carries on',async()=>{
 
 t('a ceiling is said in words too, not just swallowed',async()=>{
   const A=boot();
-  A.io.reply={off:true,reason:'limit',limit:'userDay'};
+  /* the Worker's shape: which ceiling, ms until it frees (aiRoom) */
+  A.io.reply={off:true,reason:'limit',limit:'burst',retry:3*60*1000};
   is(await A.aiSuggestMapping(['Date'],[['2026-03-15']]),null);
   is(A.io.toasts.length,1);
-  ok(/Ліміт/.test(A.io.toasts[0].msg),'the ceiling is named: ');
+  ok(/Забагато запитів до AI поспіль\. Спробуй через 3 хвилини\./.test(A.io.toasts[0].msg),'the ceiling and when: '+A.io.toasts[0].msg);
 });
 
 t('signed out, the assistant is not asked at all',async()=>{

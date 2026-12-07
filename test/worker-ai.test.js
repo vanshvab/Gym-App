@@ -51,7 +51,10 @@ function makeDB(){
 /* Every provider's reply is scripted, so a test can say "Claude is down". */
 let PLAN={};
 const CALLS=[];
+const MAILS=[];
 async function fakeFetch(url,opt){
+  /* Resend, for the letter to Ivan when the day's spend passes the signal. */
+  if(/resend\.com/.test(url)){MAILS.push(JSON.parse(opt.body));return{ok:true,status:200,json:async()=>({id:'m'})}}
   const who=/anthropic/.test(url)?'claude':'deepseek';
   CALLS.push({who,body:opt&&opt.body,headers:opt&&opt.headers});
   const p=PLAN[who];
@@ -63,20 +66,20 @@ async function fakeFetch(url,opt){
 const claudeBody=t=>({content:[{type:'text',text:t}],usage:{input_tokens:1000,output_tokens:200}});
 const dsBody=t=>({choices:[{message:{content:t}}],usage:{prompt_tokens:1000,completion_tokens:200}});
 
-const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),
+const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),
   'const AI_TIMEOUT=50;',
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
   'let aiReady=false;',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),
-  lift('aiRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiContent'),lift('aiCall'),lift('aiPlanReady'),lift('aiAsk'),lift('aiHash')].join('\n');
+  lift('aiRoom'),lift('aiGuardRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiContent'),lift('aiCall'),lift('aiPlanReady'),lift('aiAsk'),lift('aiHash')].join('\n');
 /* worker/ai-guard.js is an ES module the lifted functions import; it is
    loaded when the run starts (below) and reached through GUARD. */
 const GUARD={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch',
-  SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall}')(
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits',
+  SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
-  (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a));
+  (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a));
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
@@ -171,37 +174,76 @@ await t('the key goes in the header the provider expects, and only there',async(
   ok(!String(CALLS[0].body).includes('sk-'),'never in the body');
 });
 
-/* ---------- the ceilings ---------- */
-await t('a stolen session runs out of calls for the day',async()=>{
+/* ---------- the ceilings (Ivan, 7 Dec: none on the everyday models) ----------
+   Every expected number below is the policy as Ivan worded it, worked out
+   here from the rows the test writes — not read off aiRoom. */
+const MIN=60*1000, HOUR=60*MIN, DAY=24*HOUR;
+/* History spaced 10 minutes apart: never a burst, however many there are. */
+function history(DB,n,model,user,spacing){
+  const t0=Date.now();
+  for(let i=0;i<n;i++)DB.db.prepare('INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run('h'+i+Math.random(),user||'u1','import',t0-(i+1)*(spacing||10*MIN)%DAY,'claude',model,0,0,0.0001,/sonnet|opus/.test(model)?'strong':'light');
+}
+await t('the everyday models have no allowance: the 120th Haiku call of the day goes through',async()=>{
   PLAN={claude:'{"cols":{}}'};
-  const DB=makeDB();
-  const env=Object.assign(ENV({AI_USER_DAY:'3'}),{DB});
-  for(let i=0;i<3;i++)ok(!(await API.aiAsk(env,ME,'import','q'+i)).off,'call '+i+' allowed');
-  const r=await API.aiAsk(env,ME,'import','q4');
-  is(r,{off:true,reason:'limit',limit:'userDay'});
-  is(DB.rows.length,3,'and the fourth was never sent');
+  const DB=makeDB(); await API.aiAsk(Object.assign(ENV(),{DB}),ME,'import','warm');   /* tables */
+  history(DB,119,'claude-haiku-5-5','u1',11*MIN);
+  const r=await API.aiAsk(Object.assign(ENV(),{DB}),ME,'import','q');
+  ok(!r.off,'refused: '+JSON.stringify(r));
 });
-
-await t('and over weeks, by the month',async()=>{
+await t('Sonnet and up: a generous allowance a day, and the answer says when the next one is free',async()=>{
   PLAN={claude:'{"cols":{}}'};
-  const DB=makeDB();
-  /* five calls spread over a fortnight: under the daily ceiling every day */
-  const day=24*3600*1000;
-  for(let i=0;i<5;i++)DB.rows.push({user_id:'u1',kind:'import',created_at:Date.now()-(i+1)*2*day,usd:0.0001});
-  const env=Object.assign(ENV({AI_USER_DAY:'20',AI_USER_MONTH:'5'}),{DB});
-  is(await API.aiAsk(env,ME,'import','q'),{off:true,reason:'limit',limit:'userMonth'});
+  const DB=makeDB(); const env=Object.assign(ENV({AI_STRONG_DAY:'30'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');
+  history(DB,30,'claude-sonnet-5-5','u1',20*MIN);
+  const strong=[{up:'claude',model:'claude-sonnet-5-5'}];
+  const r=await API.aiAsk(env,ME,'bodyfat','q',{plan:strong});
+  is([r.off,r.reason,r.limit],[true,'limit','strong']);
+  /* the 30th strong call back is the one that has to leave the 24 h window:
+     written 30 × 20 min ago, so it leaves in 24 h − 600 min = 840 min */
+  const want=DAY-30*20*MIN;
+  ok(Math.abs(r.retry-want)<5000,'retry '+r.retry+' want ~'+want);
+  ok(!(await API.aiAsk(env,ME,'import','light')).off,'a light model is not touched by the strong allowance');
 });
-
-await t('one person cannot spend the whole day for everyone',async()=>{
+await t('a route that may end on a strong model counts against the strong allowance from the start',async()=>{
   PLAN={claude:'{"cols":{}}'};
-  const DB=makeDB();
-  DB.rows.push({user_id:'someone-else',kind:'import',created_at:Date.now()-1000,usd:0.49});
-  const env=Object.assign(ENV({AI_DAY_USD:'0.50'}),{DB});
-  /* still room for a cent */
-  ok(!(await API.aiAsk(env,ME,'import','q')).off,'under the budget it goes through');
-  DB.rows.push({user_id:'someone-else',kind:'import',created_at:Date.now()-1000,usd:0.02});
-  is(await API.aiAsk(env,ME,'import','q2'),{off:true,reason:'limit',limit:'budget'},
-    'over it, nobody gets served');
+  const DB=makeDB(); const env=Object.assign(ENV({AI_STRONG_DAY:'1'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');
+  history(DB,1,'claude-sonnet-5-5','u1',20*MIN);
+  const r=await API.aiAsk(env,ME,'import','q',{plan:[{up:'claude',model:'claude-haiku-5-5'},{up:'claude',model:'claude-sonnet-5-5'}]});
+  is(r.limit,'strong','a light first step let a strong fallback past its allowance');
+});
+await t('a script, not a person: past the guard\'s calls a minute, refused with a minute to wait',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');            /* one call just now */
+  history(DB,9,'claude-haiku-5-5','u1',3*1000);        /* nine more in the last 27 s: ten in the minute */
+  const r=await API.aiAsk(env,ME,'import','q');
+  is([r.reason,r.limit,r.retry],['limit','burst',60000]);
+});
+await t('the app\'s budget is a signal: past it people are still served, and the letter says so',async()=>{
+  PLAN={claude:'{"cols":{}}'}; MAILS.length=0;
+  const DB=makeDB(); const env=Object.assign(ENV({AI_DAY_USD:'0.50',AI_USER_SHARE:'1000',RESEND_API_KEY:'re_test'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');
+  DB.rows.push({user_id:'someone-else',kind:'import',created_at:Date.now()-1000,usd:0.60});
+  ok(!(await API.aiAsk(env,ME,'import','q1')).off,'over the signal, still served');
+  ok(!(await API.aiAsk(env,ME,'import','q2')).off,'and again');
+  /* the letter itself is the guard's (test/ai-guard.test.js reads it); here:
+     claimed once for the day, at the 100 % mark */
+  const marks=DB.db.prepare("SELECT k FROM owner_alerts WHERE k LIKE 'budget:1:%'").all();
+  is(marks.length,1,'one 100 % letter claimed for the day, not one per call');
+});
+await t('only the breaker refuses, for a loop in our own code',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_DAY_USD:'2',AI_DAY_USD_MAX:'25'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');
+  DB.rows.push({user_id:'loop',kind:'import',created_at:Date.now()-1000,usd:25});
+  const r=await API.aiAsk(env,ME,'import','q');
+  is([r.reason,r.limit],['limit','breaker']); ok(r.retry>0,'with a time to try again');
+});
+await t('which models are strong: Sonnet, Opus and up by name; Haiku and DeepSeek are not',async()=>{
+  is(['claude-sonnet-5-5','claude-opus-5-5','claude-mythos-5-2','claude-haiku-5-5','deepseek-flash','deepseek-v4-pro'].map(API.aiTier),
+    ['strong','strong','strong','light','light','light']);
 });
 
 await t('what a call cost is written down, so the budget can be counted',async()=>{
@@ -258,13 +300,13 @@ await t('different pictures are different questions',async()=>{
 /* ---------- the knobs ---------- */
 await t('every ceiling is a variable with a sane default',async()=>{
   const d=API.aiLimits({});
-  is([d.userDay,d.userMonth,d.dayUsd,d.maxTokens],[20,150,0.50,600]);
-  const set=API.aiLimits({AI_USER_DAY:'5',AI_DAY_USD:'0.05',AI_MAX_TOKENS:'200'});
-  is([set.userDay,set.dayUsd,set.maxTokens],[5,0.05,200]);
+  is([d.strongDay,d.dayUsd,d.dayUsdMax,d.maxTokens],[30,2,25,600]);
+  const set=API.aiLimits({AI_STRONG_DAY:'5',AI_DAY_USD:'0.05',AI_MAX_TOKENS:'200'});
+  is([set.strongDay,set.dayUsd,set.maxTokens],[5,0.05,200]);
   /* nonsense falls back rather than becoming NaN, which would compare false
      against every ceiling and quietly disable all of them */
-  const junk=API.aiLimits({AI_USER_DAY:'soon',AI_DAY_USD:'-3'});
-  is([junk.userDay,junk.dayUsd],[20,0.50],'a bad value is not an unlimited one');
+  const junk=API.aiLimits({AI_STRONG_DAY:'soon',AI_DAY_USD_MAX:'-3'});
+  is([junk.strongDay,junk.dayUsdMax],[30,25],'a bad value is not an unlimited one');
 });
 
 await t('a long input is cut before it is paid for',async()=>{
@@ -346,13 +388,13 @@ await t('an explanation is refused for an invented figure, length or markup',asy
 /* ---------- B7: twenty requests at once, one ceiling ----------
    The ceiling was checked first and the call written to the ledger only after
    the provider answered. Requests that arrived together all saw room, so a
-   person (or a loop) could spend many times the daily limit in one burst.
-   Each call is now reserved before it is made. Expected: exactly the ceiling
-   (AI_USER_DAY) go through, the rest are refused as 'limit'. */
-await t('a burst of requests at once cannot pass the daily ceiling',async()=>{
+   person (or a loop) could spend many times the ceiling in one burst.
+   Each call is now reserved before it is made. Expected: no more than the
+   ceiling (AI_BURST) go through, the rest are refused as 'limit'. */
+await t('a burst of requests at once cannot pass the ceiling',async()=>{
   PLAN={claude:'{"cols":{}}'};
   const DB=makeDB();
-  const env=Object.assign(ENV({AI_USER_DAY:'5'}),{DB});
+  const env=Object.assign(ENV({AI_BURST:'5'}),{DB});
   const out=await Promise.all(Array.from({length:12},(_,i)=>API.aiAsk(env,ME,'import','q'+i)));
   const went=out.filter(r=>!r.off).length, refused=out.filter(r=>r.off&&r.reason==='limit').length;
   ok(went<=5,'no more than the ceiling went through: '+went);

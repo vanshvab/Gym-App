@@ -128,7 +128,6 @@ strings('body',{
   aiRefMany:    ['There is more than one person in the photo. Use a photo of just you.', 'На фото більше однієї людини. Обери фото лише з тобою.'],
   aiRefPhoto:   ['This does not look like a photo. Use a camera photo.', 'Це не схоже на фото. Обери знімок з камери.'],
   aiRefMinor:   ['The photo looks like someone under 18, so there is no estimate.', 'На фото, схоже, людина до 18 років, тож оцінки немає.'],
-  aiErrLimit:   ['Already used today. Try again tomorrow.', 'Сьогодні вже використано. Спробуй завтра.'],
   aiErrDown:    ['The AI is not reachable now. Nothing was kept; try later.', 'AI зараз недоступний. Нічого не збережено; спробуй пізніше.'],
   aiErrShape:   ['The AI answered in a way that cannot be shown. Nothing was kept.', 'Відповідь AI не вдалося показати. Нічого не збережено.'],
   aiErrSign:    ['Sign in to use this.', 'Щоб скористатися, увійди в акаунт.'],

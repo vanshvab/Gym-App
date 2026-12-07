@@ -117,7 +117,7 @@ await t('when the paid reply was refused, the call still counts — with what bo
 await t('both fail the check: off with a reason, nothing cached, next try asks again',async()=>{
   const S=await stand(); CALLS=[]; PLAN={deepseek:'{"kind":"program","days":[]}',claude:'{"nope":1}'};
   const r=await S.call('POST','import/structure',{kind:'program',text:'D1 Bench 3x8'},S.me);
-  is(r.data,{off:true,reason:'shape',limit:null});
+  is(r.data,{off:true,reason:'shape',limit:null,retry:null});
   is(S.DB.db.prepare('SELECT COUNT(*) n FROM ai_cache').get().n,0,'a refused answer is not cached: ');
   CALLS=[]; PLAN={deepseek:P};
   is((await S.call('POST','import/structure',{kind:'program',text:'D1 Bench 3x8'},S.me)).data.ok,true);
@@ -129,10 +129,11 @@ await t('the same picture twice is one call',async()=>{
   const r=await S.call('POST','import/structure',{kind:'program',images:[JPG]},S.me);
   is([r.data.ok,r.data.cached,CALLS.length],[true,true,1]);
 });
-await t('over the day\'s limit: off with the limit, no provider asked',async()=>{
-  const S=await stand({AI_USER_DAY:'0'}); CALLS=[]; PLAN={deepseek:P};
+await t('over a ceiling: off with which one and when, no provider asked',async()=>{
+  const S=await stand({AI_BURST_MIN:'0'}); CALLS=[]; PLAN={deepseek:P};
   const r=await S.call('POST','import/structure',{text:'D1 Bench 3x8'},S.me);
-  is([r.data.off,r.data.reason,r.data.limit,CALLS.length],[true,'limit','userDay',0]);
+  is([r.data.off,r.data.reason,r.data.limit,CALLS.length],[true,'limit','burst',0]);
+  ok(r.data.retry>0,'with when: '+r.data.retry);
 });
 await t('no key, no upstream message and no model reply ever reaches the client on failure',async()=>{
   const S=await stand(); CALLS=[]; PLAN={deepseek:401,claude:'Sorry, I cannot help with that.'};

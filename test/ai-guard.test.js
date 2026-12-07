@@ -117,9 +117,11 @@ function history(W, id, n, agoMs, usd) {
     await explain(W, me, 'e');                                   // $0.5001: all of it
     subj = W.log.mail.map(m => m.subject);
     ok(subj.length === 3 && /80 %/.test(subj[1]) && /100 %/.test(subj[2]), JSON.stringify(subj));
-    ok(/refused/.test(W.log.mail[2].text), 'the 100 % letter does not say what happens next');
+    /* row 81 (Ivan): the day's budget is a signal, not a refusal — people are
+       still served past it; only the breaker (AI_DAY_USD_MAX) stops calls */
+    ok(/still served/.test(W.log.mail[2].text), 'the 100 % letter does not say what happens next');
     const after = await explain(W, me, 'f');
-    ok(after.data.reason === 'limit' && after.data.limit === 'budget', JSON.stringify(after.data));
+    ok(after.data.text && !after.data.off, 'refused past the budget: ' + JSON.stringify(after.data));
     ok(W.log.mail.length === 3, 'a fourth letter');
   });
 

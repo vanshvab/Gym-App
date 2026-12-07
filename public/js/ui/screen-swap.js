@@ -48,6 +48,7 @@ function swapListHTML(list){
    spinner; the rule-made list is already on screen under it. */
 function swapSrcHtml(){
   const k=swapSrcKey();
+  if(k==='swap.srcLimit')return esc(t(k,{why:aiLimitText(SWAP_UI.limit)}));
   return k==='swap.srcAsking'?uiWaitIn(t('swap.srcAsking')):esc(t(k));
 }
 function swapSrcKey(){
@@ -66,6 +67,7 @@ function swapLoad(ei,from){
     if(SWAP_UI.from!==from||SWAP_UI.ei!==ei)return;          // the screen moved on
     if(r&&r.pick)SWAP_UI.ai=r;
     SWAP_UI.state=r&&r.off&&r.reason==='limit'?'limit':(r&&r.pick?'ai':'rule');
+    SWAP_UI.limit=SWAP_UI.state==='limit'?r:null;
     /* In place: same rows, same heights, nothing jumps. */
     const box=document.getElementById('swlist'), src=document.getElementById('swsrc');
     if(box)box.innerHTML=swapListHTML(swapRows());

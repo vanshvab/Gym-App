@@ -632,7 +632,7 @@ function coachWhy(i){
   box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+uiWaitIn('Думаю…')+'</p>';
   api('ai/explain',{method:'POST',body:{brief:brief,lang:LANGUAGE()}}).then(function(r){
     const b=$('#anwhy'); if(!b)return;
-    if(!r||r.off||!r.text){b.innerHTML=coachWhyRule(x,r&&r.reason);return}
+    if(!r||r.off||!r.text){b.innerHTML=coachWhyRule(x,r&&r.reason==='limit'?r:(r&&r.reason));return}
     if(explainInvented(r.text,brief)){b.innerHTML=coachWhyRule(x,'invented');return}
     COACHWHY[key]=r.text;
     b.innerHTML=coachWhyHtml(r.text);
@@ -645,10 +645,12 @@ function coachWhyHtml(text){
 }
 /* The rule's template: a why and one to three actions, and a line saying it
    is the general advice, so nobody takes it for advice about them. */
+/* `reason` is the Worker's answer when a ceiling was reached ({limit,retry}):
+   the line then says when the AI can be asked again (aiLimitText). */
 function coachWhyRule(note,reason){
   const r=explainTemplate(note); if(!r)return'';
   const T=s=>esc(tr(s)), mark=h=>abbrHas(h)?abbrMark(h):h;
+  const lim=reason&&typeof reason==='object'?esc(aiLimitText(reason))+' ':'';
   return'<div class="anwhy"><p>'+mark(T(r.why))+'</p><ul>'+r.do.map(d=>'<li>'+T(d)+'</li>').join('')+'</ul>'+
-    '<small>'+T(reason==='limit'?'Ліміт AI на сьогодні вичерпано, тому тут загальна порада для такого пункту.'
-      :'Загальна порада для такого пункту.')+'</small></div>';
+    '<small>'+lim+T('Загальна порада для такого пункту.')+'</small></div>';
 }

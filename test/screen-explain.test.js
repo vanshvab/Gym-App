@@ -47,7 +47,8 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     window.api=async function(){return{off:true,reason:'unset'}};
     coachWhy(0); await wait(); res.off=read();
 
-    window.api=async function(){return{off:true,reason:'limit'}};
+    /* the Worker's shape (aiRoom): which ceiling, and ms until it frees */
+    window.api=async function(){return{off:true,reason:'limit',limit:'burst',retry:5*60*1000}};
     coachWhy(0); await wait(); res.limit=read();
 
     window.api=async function(){return{text:'Ти на 40% нижче норми.'}};
@@ -86,8 +87,9 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
   t('with no model the rule\'s template answers instead',function(){
     ok(/Загальна порада/.test(out.off),'an unavailable model left the screen empty: '+out.off);
   });
-  t('a spent allowance says which it is',function(){
-    ok(/Ліміт/.test(out.limit),'a spent allowance reads like a failure: '+out.limit);
+  t('a ceiling says which it is and when to try again',function(){
+    ok(/Забагато запитів до AI поспіль\. Спробуй через 5 хвилин\./.test(out.limit),'a ceiling reads like a failure: '+out.limit);
+    ok(/Загальна порада/.test(out.limit),'and the rule\'s template still answers: '+out.limit);
   });
   t('an invented number is thrown away',function(){
     ok(!/40/.test(out.invented),'"40%" reached the screen — a number nobody counted');

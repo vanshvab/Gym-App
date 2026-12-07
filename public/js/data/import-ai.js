@@ -63,7 +63,7 @@ async function aiSuggestMapping(columns,sampleRows){
        like a broken feature: the person pressed a thing and nothing happened.
        The mapper carries on by itself either way. */
     if(r&&r.off&&r.reason==='limit'){
-      aiSaidOnce('Ліміт помічника на сьогодні вичерпано',
+      aiSaidOnce(aiLimitText(r),
         'Стовпці доведеться вибрати вручну — усе інше працює як завжди');
       return null;
     }

@@ -28,15 +28,16 @@
    the model reaches the screen: notes are codes the app words itself, so
    nothing about looks can be said.
 
-   Order: session → consent and age → the person's own limit (BODY_AI_DAY,
-   default 1 a day) → the photos → the shared AI ledger (aiReserve: the
-   per-user and per-day budgets every AI feature shares) → one call → check.
+   Order: session → consent and age → the photos → the shared AI ledger
+   (aiReserve: Sonnet is a strong model, so the call counts against the
+   generous strong allowance every such feature shares, AI_STRONG_DAY, and
+   the abuse guards — no allowance of its own any more: Ivan, 7 Dec, "so
+   people do not keep running into it") → one call → check.
    Error codes, never sentences: bodyai.consent, bodyai.minor, bodyai.body,
    bodyai.photo, bodyai.limit, bodyai.unset, bodyai.down, bodyai.shape.   */
 
 export const BODYAI = {
   model: 'claude-sonnet-5-5',
-  perDay: 1,
   maxImgB64: 1600 * 1024,                // one photo as base64, ~1.2 MB of JPEG
   minImgBytes: 2000,
   maxTokens: 300,
@@ -141,16 +142,11 @@ export async function bodyAiRoute(env, me, body, dep) {
   if (d.error) return dep.json({ error: d.error }, d.error === 'bodyai.minor' ? 403 : 400);
   if (!env.AI_IMPORT_KEY) return dep.json({ off: true, reason: 'bodyai.unset' });
   await dep.aiTables(env);
-  const perDay = Number.isFinite(+env.BODY_AI_DAY) && +env.BODY_AI_DAY >= 0 ? +env.BODY_AI_DAY : BODYAI.perDay;
-  const used = await env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM ai_calls WHERE user_id = ?1 AND kind = 'bodyfat_photo' AND created_at > ?2"
-  ).bind(me.id, Date.now() - 24 * 3600 * 1000).first();
-  if (used && used.n >= perDay) return dep.json({ error: 'bodyai.limit' }, 429);
   const model = env.BODY_AI_MODEL || BODYAI.model;
   /* An image is about 1 600 tokens at the size the app sends. */
   const est = dep.aiCost(model, (d.prev ? 2 : 1) * 1600 + 500, BODYAI.maxTokens);
-  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est);
-  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no }, 429);
+  const seat = await dep.aiReserve(env, me, 'bodyfat_photo', est, model);
+  if (seat.no) return dep.json({ error: 'bodyai.limit', limit: seat.no, retry: seat.retry }, 429);
   const r = await bodyAiCall(env, model, d);
   if (r.down) {
     if (!r.refused) await dep.aiRelease(env, seat.id);

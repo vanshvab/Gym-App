@@ -76,7 +76,7 @@ strings('weekly',{
   srcAi:        ['Written by AI from the numbers the rules counted.','Текст — від AI, з цифр, які порахували правила.'],
   srcRule:      ['Counted by the rules from your own records.','Пораховано правилами з твоїх записів.'],
   srcAsking:    ['Writing the summary…','Пишу підсумок…'],
-  srcLimit:     ['Today’s AI limit is used up — this is the rules’ version.','Ліміт AI на сьогодні вичерпано — це версія правил.'],
+  srcLimit:     ['{why} This is the rules’ version.','{why} Це версія за правилами.'],
 
   noWorkouts:   ['No workouts logged this week','Цього тижня тренувань не записано'],
   focusStart:   ['Start with one workout — the rest will follow','Почни з одного тренування — решта підлаштується'],

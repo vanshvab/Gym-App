@@ -87,6 +87,7 @@ function weeklySumHTML(f,decs){
 /* While the AI writes, the line says so with the kit's spinner. */
 function weeklySrcHtml(isNow){
   const k=weeklySrcKey(isNow);
+  if(k==='weekly.srcLimit')return esc(t(k,{why:aiLimitText(WEEKLY_UI.limit)}));
   return k==='weekly.srcAsking'?uiWaitIn(t('weekly.srcAsking')):esc(t(k));
 }
 function weeklySrcKey(isNow){
@@ -264,6 +265,7 @@ function weeklyLoad(f,decs){
     if(WEEKLY_UI.week!==f.week)return;
     if(r&&!r.off)WEEKLY_UI.ai=r;
     WEEKLY_UI.state=r&&r.off&&r.reason==='limit'?'limit':(WEEKLY_UI.ai?'ai':'rule');
+    WEEKLY_UI.limit=WEEKLY_UI.state==='limit'?r:null;
     const b=document.getElementById('wkai'), src=document.getElementById('wksrc');
     if(b)b.innerHTML=weeklyAiHTML(true);
     if(src)src.innerHTML=weeklySrcHtml(true);

@@ -141,7 +141,7 @@ async function bfaiRun(){
     BFAI={busy:false,err:'',refuse:''};
   }catch(e){
     const c=(e&&(e.code||(e.data&&e.data.error)))||'bodyai.down';
-    BFAI={busy:false,refuse:'',err:c==='bodyai.limit'?t('body.aiErrLimit'):c==='bodyai.minor'?t('body.aiMinor'):c==='bodyai.shape'?t('body.aiErrShape'):t('body.aiErrDown')};
+    BFAI={busy:false,refuse:'',err:c==='bodyai.limit'?aiLimitText(e&&e.data):c==='bodyai.minor'?t('body.aiMinor'):c==='bodyai.shape'?t('body.aiErrShape'):t('body.aiErrDown')};
   }
   render();
 }
