@@ -36,7 +36,9 @@ function activityStats(days){
     const ws=addDays(weekStart(today()),-7*w);
     let any=false;
     for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=today()&&(lift[d]||move[d])){any=true;break}}
-    if(!any)break;
+    /* The week still going has had no chance to end: with nothing in it yet
+       it neither counts nor breaks the run. */
+    if(!any){if(w===0)continue;break}
     streak++;
     if(w>520)break;                                  // ten years is enough
   }
@@ -1143,10 +1145,10 @@ function actWindow(r){
   const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-11);return{from:iso(d),to:t};
 }
 function activityCard(){
-  const r=actRange(), W=actWindow(r), D=actDays(), t=today();
+  const r=actRange(), W=actWindow(r), D=actDays(), now=today();
   let lifted=0,active=0;
-  for(let d=W.from;d<=W.to&&d<=t;d=addDays(d,1)){if(D.sets[d])lifted++;if(D.sets[d]||D.move[d])active++}
-  const span=Math.max(1,(Math.min(+new Date(W.to),+new Date(t))-new Date(W.from))/864e5+1);
+  for(let d=W.from;d<=W.to&&d<=now;d=addDays(d,1)){if(D.sets[d])lifted++;if(D.sets[d]||D.move[d])active++}
+  const span=Math.max(1,(Math.min(+new Date(W.to),+new Date(now))-new Date(W.from))/864e5+1);
   const avg=lifted/(span/7);
   const st=activityStats(1);
   let title='';
@@ -1167,55 +1169,75 @@ function activityCard(){
     '<div class="seg" style="margin-top:12px">'+ACT_RANGES.map(([k,l])=>
       '<button aria-pressed="'+(r===k)+'" onclick="setActRange(\''+k+'\')">'+l+'</button>').join('')+'</div>'+
     '<div class="spread acthead"><b>'+esc(title)+'</b>'+nav+'</div>'+
-    '<div class="actstats">'+
+    '<div class="actstats'+(r==='w'?'':' x4')+'">'+
       '<div><b class="num">'+lifted+'</b><span>'+wordSessions(lifted)+'</span></div>'+
       '<div><b class="num">'+active+'</b><span>'+
         plural3(active,'активний день','активні дні','активних днів')+'</span></div>'+
       (r==='w'?'':'<div><b class="num">'+fmtNum(fnum(avg,1))+'</b><span>на тиждень</span></div>')+
-      '<div><b class="num">'+st.streak+'</b><span>'+plural3(st.streak,'тиждень поспіль','тижні поспіль','тижнів поспіль')+'</span></div>'+
+      '<div><b class="num">'+st.streak+'</b><span>'+esc(t('train.streakLabel'))+uiInfo({label:t('train.streakTitle'),onclick:'actStreakInfo()'})+'</span></div>'+
     '</div>'+body+'</div>';
 }
 function actLevel(n,mx){if(!n)return 0;const k=n/Math.max(mx,1);return k>0.75?4:k>0.5?3:k>0.25?2:1}
 const WD7=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
 function actWeekBars(W,D){
-  const t=today(); let mx=0; const ds=[];
+  const now=today(); let mx=0; const ds=[];
   for(let i=0;i<7;i++){const d=addDays(W.from,i);ds.push(d);mx=Math.max(mx,D.sets[d]||0)}
   mx=Math.max(mx,12);
-  return'<div class="actweek">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>t;
+  return'<div class="actweek" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+ds.map((d,i)=>{const n=D.sets[d]||0, fut=d>now;
     const h=n?Math.max(10,n/mx*100):0;
-    return'<div class="'+(d===t?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
-      '<span class="bar"><i style="height:'+h.toFixed(0)+'%"></i>'+(D.move[d]&&!n?'<u></u>':'')+'</span>'+
+    return'<div data-d="'+d+'" class="'+(d===now?'today ':'')+(fut?'fut':'')+'"><em class="num">'+(n||'')+'</em>'+
+      '<span class="bar"><i style="height:'+h.toFixed(0)+'%"></i>'+(D.move[d]&&!fut?'<u></u>':'')+'</span>'+
       '<small>'+tr(WD7[i])+'</small></div>'}).join('')+'</div>'+
-    '<div class="actlegend"><span>Робочі сети за день</span>'+(Object.keys(D.move).length?'<span><u class="mvk"></u>Інша активність</span>':'')+'</div>';
+    '<div class="actlegend"><span>Робочі сети за день</span>'+(Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
 }
 function actCalendar(W,D){
-  const t=today(), lead=(new Date(W.from+'T12:00:00').getDay()+6)%7;
+  const now=today(), lead=(new Date(W.from+'T12:00:00').getDay()+6)%7;
   let c=WD7.map(x=>'<span class="wd">'+tr(x)+'</span>').join('');
   for(let i=0;i<lead;i++)c+='<span></span>';
   for(let d=W.from;d<=W.to;d=addDays(d,1)){
-    const cls=(D.sets[d]?'on':(D.move[d]?'mv':''))+(d===t?' today':'')+(d>t?' fut':'');
-    c+='<span class="day '+cls+'">'+(+d.slice(8))+'</span>';
+    const cls=(D.sets[d]?'on':'')+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+(d>now?' fut':'');
+    c+='<span class="day '+cls+'" data-d="'+d+'">'+(+d.slice(8))+'</span>';
   }
-  return'<div class="actcal">'+c+'</div>'+
-    '<div class="actlegend"><span><u class="onk"></u>Тренування</span><span><u class="mvk"></u>Інша активність</span></div>';
+  return'<div class="actcal" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+c+'</div>'+
+    '<div class="actlegend"><span><u class="onk"></u>Тренування</span><span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span></div>';
 }
+/* One day is a cell: the level is how many sets, a dot is another kind of
+   movement on the same day, a ring is today, a faint dot is a day to come.
+   Month edges are stepped by day, the way a calendar prints them. */
 function actHeat(W,D){
-  const t=today(); let mx=0; Object.keys(D.sets).forEach(d=>{if(d>=W.from)mx=Math.max(mx,D.sets[d])});
+  const now=today(); let mx=0; Object.keys(D.sets).forEach(d=>{if(d>=W.from)mx=Math.max(mx,D.sets[d])});
+  const mo=d=>d.slice(0,7);
   let cols='',labs='',seen=-1;
   for(let ws=W.from;ws<=W.to;ws=addDays(ws,7)){
-    const m=new Date(ws+'T12:00:00'); const mm=new Date(addDays(ws,6)+'T12:00:00');
-    const first=mm.getDate()<=7&&mm.getMonth()!==seen;
-    if(first){seen=mm.getMonth();labs+='<span class="ms">'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
+    const mm=new Date(addDays(ws,6)+'T12:00:00');
+    if(mm.getDate()<=7&&mm.getMonth()!==seen){seen=mm.getMonth();labs+='<span>'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
     else labs+='<span></span>';
     let col='';
     for(let i=0;i<7;i++){const d=addDays(ws,i);
-      col+='<i class="'+(d>t?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):(D.move[d]?'mv':'')))+(d===t?' today':'')+'" title="'+d+'"></i>'}
-    cols+='<div'+(first&&ws>W.from?' class="ms"':'')+'>'+col+'</div>';
+      const edge=(i>0&&mo(addDays(d,-1))!==mo(d)?' mt':'')+(ws>W.from&&mo(addDays(d,-7))!==mo(d)?' ml':'');
+      col+='<i data-d="'+d+'" class="'+(d>now?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):''))+(D.move[d]&&d<=now?' mv':'')+(d===now?' today':'')+edge+'"></i>'}
+    cols+='<div>'+col+'</div>';
   }
   const side=WD7.map(x=>'<span>'+tr(x)+'</span>').join('');
-  return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div><div class="cols">'+cols+'</div></div></div>'+
-    '<div class="actlegend"><span class="scale">Менше <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Більше</span>'+
-    (Object.keys(D.move).length?'<span><u class="mvk"></u>Інша активність</span>':'')+'</div>';
+  return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div>'+
+    '<div class="cols" role="group" aria-label="'+esc(t('train.mapName'))+'" onclick="actTap(event)">'+cols+'</div></div></div>'+
+    '<div class="actlegend"><span class="scale">'+esc(t('train.legendLess'))+' <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> '+esc(t('train.legendMore'))+'</span>'+
+    (Object.keys(D.move).length?'<span><u class="mvk"></u>'+esc(t('train.legendOther'))+'</span>':'')+'</div>';
+}
+/* A tap on a day says what was there; a day with a workout offers to open it. */
+function actTap(e){
+  const c=e.target.closest&&e.target.closest('[data-d]'); if(!c)return;
+  const d=c.getAttribute('data-d'), now=today(), D=actDays();
+  const ses=ST.sessions.filter(x=>x.date===d), mv=(typeof acts==='function'?acts():[]).filter(x=>x.date===d);
+  const parts=[];
+  if(ses.length)parts.push(histName(ses[0])+' · '+t('train.mapSets',{n:D.sets[d]}));
+  mv.forEach(a=>parts.push(tr((ACT[a.type]||ACT.other).n)));
+  const sub=parts.length?parts.join(' · '):d>now?t('train.mapLater'):t('train.mapRest');
+  toast(fmtDate(d,{weekday:'short',day:'numeric',month:'short'}),{kind:'info',icon:ses.length?'barbell':mv.length?'heart':'info',sub:sub,
+    action:ses.length?{label:t('train.mapOpen'),fn:()=>histOpen(ses[0].id)}:null});
+}
+function actStreakInfo(){
+  sheet('<h3>'+esc(t('train.streakTitle'))+'</h3><p class="sm">'+esc(t('train.streakBody'))+'</p>');
 }
 function actYear(W,D){
   const ms=[]; const d=new Date(W.from+'T12:00:00');
