@@ -96,6 +96,20 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const txt=await v("$('#pf_over')&&$('#pf_over').textContent");
     if(!txt||!/\b25\b/.test(txt))throw new Error('expected the limit as 25 pieces, got '+txt);
   });
+  /* Design recheck N1: on an SE, 500 g of rice showed "17…" for its
+     calories. The base catalogue's dry white rice is 365 kcal/100 g, so
+     500 g is 365 × 5 = 1825 kcal — all four digits, at every width. */
+  await t('N1: 500 g of rice shows all of 1825 kcal on SE, 13, Pro Max and a 320 px phone',async()=>{
+    for(const w of [320,375,390,430]){
+      await pg.setViewportSize({width:w,height:740});
+      await pg.evaluate(()=>{const f=FOOD_BASE.find(x=>x.name==='Рис білий, сухий');if(!f)throw new Error('no rice in the base');NAV=[];openPortion(f)});
+      await pg.waitForTimeout(200); await pg.fill('#pf_q','500'); await pg.evaluate(()=>pfCalc()); await pg.waitForTimeout(100);
+      eq(await v("$('.fdn b').textContent"),'1825',w+' px kcal');
+      const cut=await pg.evaluate(()=>[...document.querySelectorAll('.fdn b')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent));
+      eq(cut,[],w+' px cut');
+    }
+    await pg.setViewportSize({width:390,height:844});
+  });
   await t('no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');

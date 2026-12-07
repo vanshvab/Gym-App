@@ -1017,7 +1017,10 @@ function pfBody(g){
   const e=4*p+9*fa+4*c||1;
   const col=function(v,l,share,cls,unit){
     return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
-      '<b class="num'+(String(v).length>4?' long':'')+'">'+v+(unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+esc(tr(l))+'</span></div>';
+      /* --n: how many characters wide the figure is (a unit counts half, it is
+         drawn at half size), so the CSS can fit it in its column at any
+         phone width instead of cutting it: "1825" on an SE was "18…". */
+      '<b class="num" style="--n:'+(String(v).length+(unit&&v!=='—'?(1+unit.length)/2:0))+'">'+v+(unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+esc(tr(l))+'</span></div>';
   };
   const tg=dayTargets(foodDay());   // not `t`: that is the text function
   /* v is null for a macro the source did not give: an empty ring and a dash. */
