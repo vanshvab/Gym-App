@@ -81,8 +81,14 @@ function swapWhyKeys(codes){
 }
 
 /* Put `id` in place of entry `ei` of the draft. Returns the index of the
-   entry that now holds the new movement, or -1 when nothing was done. */
-function draftSwap(d,ei,id){
+   entry that now holds the new movement, or -1 when nothing was done.
+
+   A swap is in place (Ivan, 7 Dec: "it makes a new one and leaves the old
+   one"): same place, same sets, those already done stay done as typed.
+   how === 'keep' — chosen by the lifter when sets are done — leaves the done
+   sets under the old movement and puts the new one right after it with the
+   sets still to do. */
+function draftSwap(d,ei,id,how){
   const en=d&&d.entries&&d.entries[ei];
   if(!en||!exById(id)||en.exId===id)return -1;
   const m=ST.mesos.find(x=>x.id===d.mesoId);
@@ -94,7 +100,7 @@ function draftSwap(d,ei,id){
   if(en.tgt&&en.tgt.sec!=null)tgt.sec=en.tgt.sec;
   const done=en.sets.filter(s=>s.done), left=en.sets.filter(s=>!s.done);
   const fresh=s=>Object.assign({},s,{w:sg?sg.w:'',done:false});
-  if(done.length){
+  if(done.length&&how==='keep'){
     /* Sets already done stay where they were done. The rest go on. */
     if(!left.length)left.push(Object.assign({},en.sets[en.sets.length-1]));
     en.sets=done;
@@ -109,6 +115,6 @@ function draftSwap(d,ei,id){
   const orig=en.was||en.exId;
   en.was=orig===id?null:orig;
   en.exId=id; en.hint=sg?sg.why:null; en.tgt=tgt;
-  en.sets=en.sets.map(fresh);
+  en.sets=en.sets.map(s=>s.done?s:fresh(s));
   return ei;
 }

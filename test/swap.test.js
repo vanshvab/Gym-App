@@ -141,15 +141,31 @@ t('a swap keeps the number of sets, the rep range and the week\'s RIR, and recor
   is(en.was,null,'swapping back still reads as a swap');
   ok('was' in en,'cleared by deleting the field, which cannot travel between devices');
 });
-t('sets already done stay with the movement they were done on',()=>{
+t('asked to keep them, sets already done stay with the movement they were done on',()=>{
   const d=freshDraft(), en=d.entries[0];
   en.sets[0].done=true; en.sets[0].reps=8;
-  const at=A.draftSwap(d,0,'s_dumbbell_bench_press');
+  const at=A.draftSwap(d,0,'s_dumbbell_bench_press','keep');
   is(at,1,'the new movement is not right after the old one');
   is(d.entries[0].exId,'s_bench_press'); is(d.entries[0].sets.length,1); ok(d.entries[0].sets[0].done);
   is(d.entries[1].exId,'s_dumbbell_bench_press'); is(d.entries[1].sets.length,2);
   ok(d.entries[1].sets.every(s=>!s.done),'a done set moved to a movement it was not done on');
   is(d.entries[1].was,'s_bench_press');
+});
+/* Ivan, 7 Dec: "I press swap and it makes a new one, and leaves the old one
+   with its progress". A swap is in place unless he chose to keep the done
+   sets under the old name: the same number of movements, the new one where
+   the old one was, every set with it — those done stay done as he typed them. */
+t('a swap with sets already done is in place: no second movement, the done sets go with it',()=>{
+  const d=freshDraft(), n=d.entries.length, en=d.entries[0];
+  en.sets[0].done=true; en.sets[0].reps=8; en.sets[0].warm=true;
+  en.sets[1].done=true; en.sets[1].reps=9;
+  is(A.draftSwap(d,0,'s_dumbbell_bench_press'),0,'not in place');
+  is(d.entries.length,n,'a movement was added');
+  is(d.entries[0].exId,'s_dumbbell_bench_press');
+  is(d.entries[0].was,'s_bench_press');
+  is(d.entries[0].sets.length,3,'sets were lost');
+  is(d.entries[0].sets.map(s=>[!!s.done,s.reps,!!s.warm]),[[true,8,true],[true,9,false],[false,'',false]],'the done sets changed');
+  is(d.entries[1].exId!=='s_dumbbell_bench_press',true,'the new movement is also after the old one');
 });
 t('the finished session keeps the mark, and the plan sees a swap',()=>{
   const d=freshDraft();

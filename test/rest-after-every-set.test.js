@@ -48,7 +48,11 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       const el=document.querySelector('#rest');
       if(!el)return{shown:false,rest:ST.draft.rest};
       const b=el.getBoundingClientRect(), top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
-      return{shown:b.width>0&&b.top>=0&&b.bottom<=innerHeight,onTop:!!top&&el.contains(top),
+      /* Nothing of the logger's bar is covered (Ivan's video: the island hid
+         the clock, the sets and Finish): the topmost element at the middle of
+         each of its controls is that control. */
+      const covered=[...document.querySelectorAll('#barRow button, #barRow .logstat')].filter(c=>{const r=c.getBoundingClientRect();return r.bottom>b.top+0.5&&r.top<b.bottom-0.5&&r.right>b.left&&r.left<b.right}).length;
+      return{shown:b.width>0&&b.top>=0&&b.bottom<=innerHeight,onTop:!!top&&el.contains(top)&&!covered,covered,
         txt:(document.querySelector('#restv')||{}).textContent,rest:ST.draft.rest,cls:document.body.classList.contains('hasrest')};
     });
 

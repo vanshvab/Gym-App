@@ -191,6 +191,16 @@ strings('rest',{
   pushOn:   ['Turn on', 'Увімкнути'],
 });
 
+/* swapping a movement that already has sets done (screen-swap.js swapPick) */
+strings('swapq',{
+  title:   {en:{one:'{n} set already done', other:'{n} sets already done'},
+            uk:{one:'{n} сет уже зроблено', few:'{n} сети вже зроблено', many:'{n} сетів уже зроблено', other:'{n} сета вже зроблено'}},
+  all:     ['Replace everything', 'Замінити все'],
+  allSub:  ['The done sets move to {name}', 'Зроблені сети перейдуть до вправи {name}'],
+  keep:    ['Keep the done sets as {name}', 'Лишити зроблені як {name}'],
+  keepSub: ['{name} goes in after it with the sets left', '{name} піде після неї з рештою сетів'],
+});
+
 /* plates on the bar (domain/plates.js) */
 strings('plates',{
   chip:    ['Plates', 'Диски'],

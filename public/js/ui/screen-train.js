@@ -663,6 +663,17 @@ function oddSheet(ei,si){
 function oddKeep(ei,si){const s=ST.draft.entries[ei].sets[si];s.ok=setSig(s);save();closeSheet();render()}
 function oddSwap(ei,si){const s=ST.draft.entries[ei].sets[si],w=s.w;s.w=s.reps;s.reps=w;save();closeSheet();render()}
 function oddWarm(ei,si){ST.draft.entries[ei].sets[si].warm=true;save();closeSheet();render()}
+/* Bring movement ei into view under the header, smoothly (at once with
+   reduce-motion), and only if it is not already in the upper part of the
+   screen — a swap made in view must not move the page at all. */
+function logShowEntry(ei){
+  const el=document.querySelector('.exhead[data-ei="'+ei+'"]'); if(!el||!onLog())return;
+  const bar=document.querySelector('.appbar'), hb=bar?bar.getBoundingClientRect().bottom:0;
+  const top=el.getBoundingClientRect().top, vh=window.visualViewport?window.visualViewport.height:innerHeight;
+  if(top>=hb+4&&top<=hb+(vh-hb)*0.5)return;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,window.scrollY+top-hb-12),behavior:calm?'auto':'smooth'});
+}
 function oddFocus(ei,si,f){
   if(!onLog())openLog();
   const el=$('#'+(f==='w'?'sw_':'sr_')+ei+'_'+si); if(!el)return;
@@ -996,17 +1007,21 @@ function drawRest(){
   if(d&&d.rest&&!left){d.rest=null;save()}
   document.body.classList.toggle('hasrest',!!(left&&onLog()));
   if(!left||!onLog()){if(el)el.remove();return left}
-  /* The rest timer is a Live Activity in the Island: a ring that empties
-     around the timer glyph, the time large, and ±15 / skip as round keys. */
+  /* The rest is the app bar's first row while it runs (Ivan, 7 Dec: the
+     island over the header hid the clock, the sets and Finish). It takes the
+     place of the title and the day, at the same height, so nothing under the
+     bar moves when a rest starts or ends: the timer glyph, the time, ±15 and
+     skip as 44 pt keys, and a line that empties along the bottom. */
   let pill=el;
-  if(!pill){pill=document.createElement('div');pill.className='resttimer';pill.id='rest';
-    pill.innerHTML='<span class="iwell rw">'+icon('timer',22,0,true)+'</span>'+
+  if(!pill){pill=document.createElement('div');pill.className='restrow';pill.id='rest';pill.setAttribute('role','timer');
+    pill.innerHTML='<span class="rwell">'+icon('timer',20,0,true)+'</span>'+
       '<span class="rtext"><span>'+esc(tr('Відпочинок'))+'</span><b class="num" id="restv"></b></span>'+
       '<button class="rkey" onclick="bumpRest(-15)" aria-label="−15">−15</button>'+
       '<button class="rkey" onclick="bumpRest(15)" aria-label="+15">+15</button>'+
       '<button class="rkey skip" onclick="skipRest()" aria-label="'+esc(tr('Пропустити'))+'">'+icon('fwd',18)+'</button>'+
       '<i class="rbar"><i id="rarc"></i></i>';
-    document.body.appendChild(pill)}
+    const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
+    if(bar&&row)bar.insertBefore(pill,row);else document.body.appendChild(pill)}
   $('#restv').textContent=fmtClock(left);
   const tot=(d.rest&&d.rest.total)||left, arc=$('#rarc');
   if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';

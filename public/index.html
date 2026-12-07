@@ -226,6 +226,27 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
 .appbar.log .grow{flex-basis:100%}
 .appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
+/* The rest timer, while it runs, IS the first row of the logger's bar: it
+   takes the place of the title and the day at their height (the title row is
+   47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
+.appbar .restrow{display:none}
+body.hasrest .appbar.log .grow{display:none}
+body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
+  position:relative;animation:restIn .22s ease-out both}
+@keyframes restIn{from{opacity:0}to{opacity:1}}
+.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,159,10,.18);color:var(--rest-fg)}
+.restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
+.restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
+.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,159,10,.16);color:var(--rest-fg);
+  font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.restrow .rkey.skip{background:var(--ctl);color:var(--fg)}
+.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:rgba(255,159,10,.2);overflow:hidden}
+.restrow .rbar i{display:block;height:100%;width:100%;background:#FF9F0A;border-radius:2px;transition:width 1s linear}
+:root{--rest-fg:#FF9F0A}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--rest-fg:#9A5200}}
+:root[data-theme="light"]{--rest-fg:#9A5200}
+@media (prefers-reduced-motion:reduce){body.hasrest .appbar.log .restrow{animation:none}.restrow .rbar i{transition:none}}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
   font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
 .iconbtn.plain{background:none!important;color:var(--fg-2)}

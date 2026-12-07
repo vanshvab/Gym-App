@@ -74,14 +74,34 @@ function swapLoad(ei,from){
     if(src)src.innerHTML=swapSrcHtml();
   });
 }
-function swapTake(id){
-  const ei=SWAP_UI.ei;
-  if(draftSwap(ST.draft,ei,id)<0)return;
-  save();
-  SWAP_UI.ei=-1;SWAP_UI.from='';
-  back();
-}
+function swapTake(id){swapPick(SWAP_UI.ei,id)}
 function swapSearch(){
   const ei=SWAP_UI.ei;
-  pickExercise(function(id){if(draftSwap(ST.draft,ei,id)>=0){save();SWAP_UI.ei=-1;SWAP_UI.from='';back()}});
+  pickExercise(function(id){swapPick(ei,id)});
+}
+/* The swap is in place. With sets already done, one short question first:
+   move them with it, or keep them under the old movement and put the new one
+   after it (domain/swap.js draftSwap). A choice of two, no typing: a popup
+   over this screen, never over another popup. */
+function swapPick(ei,id){
+  const d=ST.draft, en=d&&d.entries&&d.entries[ei];
+  if(!en||!exById(id)||en.exId===id)return;
+  const n=en.sets.filter(s=>s.done).length;
+  if(!n){swapApply(ei,id,'all');return}
+  const q="'"+esc(id)+"'", nw=exShown(exById(id)), old=exShown(exById(en.exId));
+  sheet('<h3>'+esc(t('swapq.title',{n}))+'</h3>'+
+    uiList([
+      uiRow({label:esc(t('swapq.all')),sub:esc(t('swapq.allSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'all')"}),
+      uiRow({label:esc(t('swapq.keep',{name:old})),sub:esc(t('swapq.keepSub',{name:nw})),raw:true,chev:true,cls:'wk-wrap',onclick:'swapApply('+ei+','+q+",'keep')"})]));
+}
+function swapApply(ei,id,how){
+  const at=draftSwap(ST.draft,ei,id,how);
+  if(at<0)return;
+  save();
+  if($('#scrim .sheetc'))closeSheet();
+  SWAP_UI.ei=-1;SWAP_UI.from='';
+  back();
+  /* Back in the logger where the lifter was; the movement just swapped is
+     brought into view, smoothly, only if it is not there already. */
+  requestAnimationFrame(function(){logShowEntry(at)});
 }
