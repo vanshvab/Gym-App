@@ -1920,9 +1920,9 @@ nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
 .sheet{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .sheet.dragging{transition:none}
 .scrim{transition:background .22s linear}
-.sheet h3{font-size:var(--fs-xl);margin:6px 56px 22px 0}
-.sheetx{position:absolute;top:26px;right:18px;width:36px;height:36px;border-radius:50%;background:var(--ctl);
-  display:grid;place-items:center;color:var(--fg-2);z-index:2}
+.sheet h3{font-size:var(--fs-xl);margin:6px 0 22px}
+/* Visually hidden, still read by VoiceOver (the sheet's way out for a reader). */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .sheet{position:relative}
 /* Equipment pictures (exPic, muscle-icon.js) */
 /* The tones of the equipment drawing need a solid ground (see .flttile). */

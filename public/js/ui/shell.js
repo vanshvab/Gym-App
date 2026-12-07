@@ -193,7 +193,46 @@ function fitScrim(){
 /* fitScrim runs from vvSync() in kit.js — the one keyboard listener — when the
    viewport actually changes, never per keystroke: re-measuring on every
    letter is what made the Add food sheet jump. */
-function closeSheet(){SHEET=null;renderSheet()}
+function closeSheet(){
+  /* Closed by the code: the sheet's own Save or Cancel ran, so a draft the kit
+     kept for it is done with. A form that names its own draft (msSheet) ends it
+     itself with uiFormDone. */
+  if(SHEETDRAFT&&typeof uiFormDone==='function')uiFormDone(SHEETDRAFT);
+  sheetFormGone();
+  SHEETDRAFT=null;SHEET=null;renderSheet();
+}
+/* Closed by the person — pulled down, the backdrop, Esc, the reader's button:
+   what was typed is written to the draft before the sheet goes, and the same
+   sheet opened again fills it back in. */
+function sheetSoftClose(){
+  if(typeof uiFormKeep==='function')uiFormKeep();
+  sheetFormGone();
+  SHEETDRAFT=null;SHEET=null;renderSheet();
+}
+/* The form that lived in the sheet is gone with it: the next sheet must not
+   read the old one as its own. */
+function sheetFormGone(){
+  if(typeof FORMNOW!=='undefined'&&FORMNOW&&(FORMNOW.root==='#scrim'||(FORMNOW.root&&FORMNOW.root.nodeType&&!FORMNOW.root.isConnected)))FORMNOW=null;
+}
+/* A sheet that takes typing and does not name a draft of its own gets one from
+   the kit, named after what the sheet shows (the same record draws the same
+   sheet). Checked after the opener has had its turn to call uiFormDraft. */
+let SHEETDRAFT=null;
+function sheetDraftId(html){let h=5381;for(let i=0;i<html.length;i++)h=((h<<5)+h+html.charCodeAt(i))|0;return'sheet:'+(h>>>0).toString(36)}
+function sheetDraftWatch(d){
+  const html=String(SHEET||'');
+  SHEETDRAFT=null;
+  Promise.resolve().then(function(){
+    if(!d.isConnected||typeof uiFormDraft!=='function')return;
+    if(!d.querySelector('input[id]:not([type=hidden]),textarea[id],select[id]'))return;
+    if(typeof FORMNOW!=='undefined'&&FORMNOW&&FORMNOW.root&&(FORMNOW.root==='#scrim'||(FORMNOW.root.nodeType&&d.contains(FORMNOW.root))||(typeof FORMNOW.root==='string'&&d.querySelector(FORMNOW.root))))return;
+    SHEETDRAFT=sheetDraftId(html);
+    uiFormDraft(SHEETDRAFT,'#scrim');
+  });
+}
+if(typeof document!=='undefined')document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&SHEET&&document.getElementById('scrim'))sheetSoftClose();
+});
 /* Locking the page while a sheet is over it.
 
    The class goes on html as well as body: html is the document's scrolling
@@ -220,17 +259,27 @@ function renderSheet(){
   sheetState(!!SHEET);
   if(!SHEET){camGuard();return}
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
-  /* Every sheet gets a visible way out, top right, and that button and a
-     deliberate pull downwards are the only two. Tapping the backdrop used to
-     close it as well, which meant a sheet could vanish mid-sentence from a
-     thumb landing an inch wide of a field — a thing you did not ask for and
-     cannot undo. A sheet now stays until it is closed on purpose. */
+  /* No close button on a sheet (Ivan, 7 Dec: "these crosses go everywhere").
+     A sheet is left the iOS way: pulled down by its grab bar or head, a tap on
+     the dimmed backdrop, Esc on a keyboard. Nothing typed is lost on the way
+     out — sheetSoftClose() keeps it in the form draft first. VoiceOver still
+     needs a way out it can find, so the one close button is there for the
+     reader only (.vh): no size, no paint, still in the accessibility tree. */
   d.innerHTML='<div class="sheet"><div class="grabwrap"><div class="grab"></div></div>'+
-    '<button class="sheetx" onclick="closeSheet()" aria-label="'+esc(tr('Закрити'))+'">'+icon('close',16)+'</button><div class="sheetc">'+tr(SHEET)+'</div></div>';
+    '<div class="sheetc">'+tr(SHEET)+'</div>'+
+    '<button class="vh sheetclose" onclick="sheetSoftClose()" aria-label="'+esc(tr('Закрити'))+'"></button></div>';
+  d.addEventListener('click',function(e){
+    if(e.target!==d)return;
+    /* With the keyboard up the first tap outside only puts it away, as on iOS. */
+    const a=document.activeElement;
+    if(document.documentElement.classList.contains('kb')&&a&&d.contains(a)&&a.blur){a.blur();return}
+    sheetSoftClose();
+  });
   document.body.appendChild(d);
   sheetFix(d.querySelector('.sheet'));
   fitScrim();
   dragToClose(d);
+  sheetDraftWatch(d);
   camGuard();          // new content in the sheet: a camera whose video was replaced is off
 }
 
@@ -282,7 +331,7 @@ function dragToClose(scrim){
     y0=null; sh.classList.remove('dragging');
     if(far||fast){
       sh.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
-      setTimeout(closeSheet,180);
+      setTimeout(sheetSoftClose,180);
     }else{ sh.style.transform='';scrim.style.background='' }
   };
 

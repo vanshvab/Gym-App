@@ -44,8 +44,8 @@ const FAKE=`(()=>{
     Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange'))},hidden);
 
   await t('the scanner opens one camera',async()=>{await home();await scanner();eq(await live(),1)});
-  await t('closing the scanner with its × turns the camera off',async()=>{
-    await pg.click('#scrim .sheetx');await wait(100);eq(await live(),0);
+  await t('closing the scanner (the close button VoiceOver reads) turns the camera off',async()=>{
+    await pg.evaluate(()=>document.querySelector('#scrim .sheetclose').click());await wait(100);eq(await live(),0);
   });
   await t('swiping the sheet down (closeSheet) turns it off',async()=>{await scanner();await pg.evaluate(()=>closeSheet());await wait(100);eq(await live(),0)});
   await t('opening another sheet over it ("enter the code") turns it off',async()=>{await scanner();await pg.evaluate(()=>codeSheet());await wait(100);eq(await live(),0)});
