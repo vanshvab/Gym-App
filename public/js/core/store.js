@@ -165,8 +165,28 @@ const allEx=()=>CAT.concat(ST.customEx);
    is short and read as it stands. A Map, not an object: an id from an import
    can be any string, and "constructor" is a string. */
 const _CATIDX=new Map();
+/* The lifter's own corrections to a built-in movement: ST.exOv[id] =
+   {name?, pri?, sec?, eq?, t?, track?, at}. The id stays, so every logged set
+   and every plan slot keeps pointing at the same movement; only what it is
+   called and what it trains change. A record with no fields is "back to the
+   catalogue" — a value, so it travels; `at` lets the newer decision win
+   (data/sync.js). Written by exOvEdit() in domain/exercise-search.js.
+   The merged object is cached per record, so a draw reads the same object. */
+const EX_OV_FIELDS=['name','pri','sec','eq','t','track'];
+const _OVC=new Map();
 function exById(id){
   if(!_CATIDX.size)CAT.forEach(e=>_CATIDX.set(e.id,e));
-  return _CATIDX.get(id)||ST.customEx.find(e=>e.id===id)||null;
+  const c=_CATIDX.get(id);
+  if(c){
+    const o=ST.exOv&&ST.exOv[id];
+    if(!o||!EX_OV_FIELDS.some(k=>o[k]!=null))return c;
+    const hit=_OVC.get(id); if(hit&&hit.o===o)return hit.e;
+    const e=Object.assign({},c);
+    EX_OV_FIELDS.forEach(k=>{if(o[k]!=null)e[k]=Array.isArray(o[k])?o[k].slice():o[k]});
+    e.ov=true;
+    _OVC.set(id,{o,e});
+    return e;
+  }
+  return ST.customEx.find(e=>e.id===id)||null;
 }
 const exName=id=>{const e=exById(id);return e?e.name:'—'};

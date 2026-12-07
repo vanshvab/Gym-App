@@ -129,6 +129,14 @@ const CONTROLS=[
    also:x=>{is(x.was,'s_bench_press','the mark of what was replaced did not stick');
             ok(x.ex!=='s_bench_press','the swap itself did not stick')}},
 
+  {name:'a built-in exercise changed by the lifter',
+   do:"newExSheet({id:'s_bench_press'});NX.name='Мій жим';NX.sec=['sdelt'];saveNewEx()",
+   read:"({t:exTitle('s_bench_press'),sec:exById('s_bench_press').sec})"},
+
+  {name:'a plan archived, and the order of the plans',
+   do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
+   read:"ST.mesos.map(m=>[m.archived||false,typeof m.ord])"},
+
   {name:'the answers of the block draft',
    do:"draftSet('days',5);draftSet('min',75);draftSet('goal','cut');draftSet('prio','glutes')",
    read:"({d:ST.draftIn.days,m:ST.draftIn.min,g:ST.draftIn.goal,p:ST.draftIn.prio})"},

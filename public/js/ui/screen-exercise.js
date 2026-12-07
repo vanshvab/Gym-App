@@ -170,8 +170,10 @@ function viewEx(p){
       ).join(' · ')+'</div></div>';
   });
 
-  if(ex.custom)h+='<div class="row" style="margin-top:14px"><button class="btn sm grow" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">Змінити</button>'+
-    '<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button></div>';
+  /* Every movement can be changed: one's own in place, a built-in by the
+     lifter's own correction kept beside the catalogue. Only one's own can go. */
+  h+='<div class="row" style="margin-top:14px"><button class="btn grow" id="exedit" onclick="newExSheet({id:this.dataset.id})" data-id="'+esc(id)+'">'+esc(t('exform.editEx'))+'</button>'+
+    (ex.custom?'<button class="btn sm danger grow" onclick="delEx(this.dataset.id)" data-id="'+esc(id)+'">Видалити</button>':'')+'</div>';
   return h;
 }
 /* The technique in a sheet: the movement playing on top (start and finish
@@ -208,6 +210,8 @@ function exNoteSave(id,v){
 function afterRenderEx(){
   const q=$('#exq'); if(q)q.value=window.__exq||'';
   const nn=$('#nx_name'); if(nn&&NX&&nn.value!==NX.name)nn.value=NX.name;
+  const no=$('#nx_note'); if(no&&NX&&no.value!==(NX.note||''))no.value=NX.note||'';
+  if(NX)nxSaveBtn();
   const n=$('#exnote'); if(n)n.value=(ST.exNotes&&ST.exNotes[n.dataset.id]&&ST.exNotes[n.dataset.id].t)||'';
 }
 
@@ -315,101 +319,105 @@ function viewExList(){
    Your own exercise: create and edit
    ============================================================ */
 let NX=null, NX0='';
-/* Your own exercise, as a page: the name, then one grouped list — what a set
-   records, target muscles, assisting muscles, equipment, type — where each
-   row opens its own page of choices and Назад brings you back. Two walls of
-   21 muscle chips each, plus a select, read as a form to fight with.
+/* One form for making a movement and for changing one — your own or a
+   built-in — on the kit: a screen header with Back, the name, then every
+   choice laid out as chips on the same screen (what a set records, with a
+   line saying what the logger will ask for; type; equipment; target and
+   assisting muscles), the note, and Save on the bottom bar once something
+   has changed. Nothing is filled in for the lifter: a new movement starts
+   with no equipment, no type and no kind, and cannot be saved until each is
+   chosen — a default nobody chose is a wrong answer nobody notices.
 
-   o: {id} to edit one of your own, {cb} to hand the new id to whoever asked
-   (the picker), {q:1} to start from what was typed in the picker's search. */
-const NX_TRACKS=[['wr','Вага × повт.','Жим, тяга, присід'],['reps','Повт.','Підтягування, віджимання, бруси'],
-  ['time','Час','Планка, вис, утримання'],['dist','Км і час','Доріжка, велосипед, гребля'],
-  ['dur','Один блок часу','Розминка, заминка, розтяжка, мобіліті']];
-const NX_TYPES=[['compound','Базова','Працює кілька суглобів: присід, жим, тяга'],['isolation','Ізоляція','Працює один суглоб: згинання, розведення']];
-const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t]);
+   o: {id} a movement to change (own: edited in place; built-in: the change
+   is kept beside the catalogue, see exOvEdit), {cb} to hand a new id to
+   whoever asked (the picker), {q:1} to start from the picker's search text. */
+const NX_TRACKS=['wr','reps','time','dist','dur'];
+function nxTrackName(k){return{wr:t('exform.track_wr'),reps:t('exform.track_reps'),time:t('exform.track_time'),dist:t('exform.track_dist'),dur:t('exform.track_dur')}[k]||''}
+function nxTrackHint(k){return{wr:t('exform.hint_wr'),reps:t('exform.hint_reps'),time:t('exform.hint_time'),dist:t('exform.hint_dist'),dur:t('exform.hint_dur')}[k]||''}
+const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t,(NX.note||'').trim()]);
 function newExSheet(o){
   o=o||{};
-  const e=o.id?ST.customEx.find(x=>x.id===o.id):null;
-  let name=e?e.name:'';
+  const e=o.id?exById(o.id):null, cat=!!(e&&!e.custom);
+  let name=e?exShown(e):'';
   if(!e&&o.q){const el=$('#sq')||$('#exq');if(el)name=cleanName(el.value)}
-  NX={id:e?e.id:null,name:name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
-      eq:e?e.eq:'barbell',t:e?e.t:'isolation',track:e?exTrack(e):'wr',cb:o.cb||null};
+  NX={id:e?e.id:null,cat,name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
+      eq:e?e.eq:null,t:e?e.t:null,track:e?exTrack(e):null,note:(e&&ST.exNotes&&ST.exNotes[e.id]&&ST.exNotes[e.id].t)||'',
+      locked:!!(e&&exHasHistory(e.id)),cb:o.cb||null,showSec:!!(e&&(e.sec||[]).length)};
   NX0=e?nxSnap():'';
   if(SHEET)closeSheet();
   go('newEx');
 }
 function nxReady(){
-  return !!NX&&!!NX.name.trim()&&(NX.pri.length>0||!trackVolume(NX.track))&&nxSnap()!==NX0;
+  return !!NX&&!!NX.name.trim()&&!!NX.track&&!!NX.eq&&!!NX.t&&(NX.pri.length>0||!trackVolume(NX.track))&&nxSnap()!==NX0;
 }
-/* The form, a screen of its own (it takes typing). Each row opens its own
-   screen of choices; Back brings the choice home. */
 function viewNewEx(){
-  if(!NX)return'<button class="backlink" onclick="back()">‹ Назад</button>';
-  const lab=(a,k)=>{const r=a.find(x=>x[0]===k);return r?r[1]:''};
-  const row=(k,label,val,pic,empty)=>'<button type="button" class="nxrow" onclick="go(\'newExOpt\',{k:\''+k+'\'})">'+
-    '<span class="grow">'+esc(tr(label))+'</span>'+(pic||'')+
-    '<span class="nxval'+(empty?' nxnone':'')+'">'+esc(val)+'</span>'+icon('fwd',14)+'</button>';
-  const mus=a=>a.map(k=>tr(mn(k))).join(', ');
-  return'<div class="nxtop"><button class="backlink" onclick="back()">‹ Назад</button>'+
-      '<button type="button" class="btn sm primary holds" id="nx_save" '+(nxReady()?'':'hidden ')+'onclick="saveNewEx()">'+esc(tr(NX.id?'Зберегти':'Створити'))+'</button></div>'+
-    '<h2 class="ptitle" style="margin:6px 0 16px">'+esc(tr(NX.id?'Змінити вправу':'Своя вправа'))+'</h2>'+
-    '<div id="nxbox"><input type="text" id="nx_name" class="nxname" maxlength="'+EX_NAME_MAX+'" autocomplete="off" placeholder="'+esc(tr('Назва вправи'))+'" oninput="NX.name=this.value;nxSaveBtn()">'+
-    '<div class="nxlist">'+
-      row('track','Що записуєш',tr(lab(NX_TRACKS,NX.track)))+
-      row('pri',!trackVolume(NX.track)?'Цільові мʼязи · не обовʼязково':'Цільові мʼязи',NX.pri.length?mus(NX.pri):tr('Обери'),
-        NX.pri.length?'<span class="nxpic">'+musIcon({pri:NX.pri},24)+'</span>':'',!NX.pri.length)+
-      row('sec','Допоміжні мʼязи',NX.sec.length?mus(NX.sec):tr('Немає'),'',!NX.sec.length)+
-      row('eq','Обладнання',tr(eqLabel(NX.eq)),exPic({eq:NX.eq},26))+
-      row('t','Тип',tr(lab(NX_TYPES,NX.t)))+
-    '</div>'+
-    (NX.pri.indexOf('neck')>=0?'<p class="tiny dim" style="margin:12px 4px 0">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':'')+
-    '</div>';
+  if(!NX)return uiScreen({title:'',body:''});
+  const chips=(items,cur,fn,id)=>'<div id="'+id+'">'+uiChips(items,cur,fn)+'</div>';
+  const sec=(title,body,note)=>'<div class="k-stack"><div class="k-sec">'+esc(title)+'</div>'+body+(note?'<p class="tiny dim">'+esc(note)+'</p>':'')+'</div>';
+  /* One wrapping row in body order (chest, back, shoulders, arms, legs, core,
+     neck): group captions only repeated the names, "Chest / Chest". */
+  const musChips=(g)=>uiChips([].concat.apply([],MUS_GROUPS.map(G=>G.mus))
+    .filter(k=>g==='pri'||NX.pri.indexOf(k)<0).map(k=>[k,mn(k)]),NX[g],g==='pri'?'nxPri':'nxSec');
+  const body=uiStack(
+    uiField({id:'nx_name',label:t('exform.name'),value:'',place:t('exform.namePlace'),oninput:'nxName(this.value)'}),
+    sec(t('exform.track'),NX.locked?
+        '<p class="sm" id="nx_track">'+esc(nxTrackName(NX.track))+'</p>':
+        chips(NX_TRACKS.map(k=>[k,nxTrackName(k)]),NX.track,'nxTrack','nx_track'),
+      NX.locked?t('exform.trackLocked'):NX.track?nxTrackHint(NX.track):t('exform.trackPick')),
+    sec(t('exform.type'),chips([['compound',t('exform.type_compound')],['isolation',t('exform.type_isolation')]],NX.t,'nxType','nx_type'),NX.t==='compound'?t('exform.typeHint_compound'):NX.t==='isolation'?t('exform.typeHint_isolation'):''),
+    sec(t('exform.eq'),chips(EX_EQ.map(k=>[k,eqLabel(k)]),NX.eq,'nxEq','nx_eq')),
+    sec(trackVolume(NX.track||'wr')?t('exform.pri'):t('exform.priOpt'),'<div id="nx_pri" class="k-stack">'+musChips('pri')+'</div>',t('exform.priHint')),
+    NX.showSec?sec(t('exform.sec'),'<div id="nx_sec" class="k-stack">'+musChips('sec')+'</div>',t('exform.secHint')):
+      uiRow({label:t('exform.secAdd'),onclick:'nxShowSec()',chev:true,raw:false}),
+    (NX.pri.indexOf('neck')>=0?'<p class="tiny dim">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':''),
+    uiField({id:'nx_note',label:t('exform.note'),value:'',place:t('exform.notePlace'),oninput:'nxNote(this.value)'}),
+    (NX.cat&&exOvActive(NX.id)?uiBtn(t('exform.reset'),'nxReset()','ghost'):'')
+  );
+  return uiScreen({title:NX.id?t('exform.editTitle'):t('exform.newTitle'),body:body,
+    bar:uiBtn(NX.id?'Зберегти':'Створити','saveNewEx()','primary',' id="nx_save"')});
 }
-function nxSaveBtn(){const b=$('#nx_save');if(b)b.hidden=!nxReady()}
-function nxPickRow(call,label,sub,on,pic,off){
-  return'<button type="button" class="nxrow nxopt'+(on?' on':'')+(off?' off':'')+'" '+(off?'disabled ':'')+'onclick="'+call+'">'+(pic||'')+
-    '<span class="grow"><span class="nxl">'+esc(tr(label))+'</span>'+(sub?'<span class="nxs">'+esc(tr(sub))+'</span>':'')+'</span>'+
-    (on?icon('check',20):'')+'</button>';
-}
-/* One screen of choices. A single choice (what is logged, equipment, type)
-   goes straight back; muscles stay open while you pick several. */
-function viewNewExOpt(p){
-  if(!NX)return'<button class="backlink" onclick="back()">‹ Назад</button>';
-  const k=p&&p.k, head=(t,note)=>'<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<h2 class="ptitle" style="margin:6px 0 '+(note?'4px':'16px')+'">'+esc(tr(t))+'</h2>'+(note?'<p class="muted sm" style="margin:0 2px 14px">'+esc(note)+'</p>':'');
-  if(k==='track')return head('Що записуєш')+'<div class="nxlist">'+NX_TRACKS.map(t=>nxPickRow('nxSet(\'track\',\''+t[0]+'\')',t[1],t[2],NX.track===t[0])).join('')+'</div>';
-  if(k==='t')return head('Тип')+'<div class="nxlist">'+NX_TYPES.map(t=>nxPickRow('nxSet(\'t\',\''+t[0]+'\')',t[1],t[2],NX.t===t[0])).join('')+'</div>';
-  if(k==='eq')return head('Обладнання')+EQ_GROUPS.map(g=>'<div class="sectitle">'+esc(tr(g.n))+'</div><div class="nxlist">'+
-    g.eq.map(q=>nxPickRow('nxSet(\'eq\',\''+q+'\')',eqLabel(q),'',NX.eq===q,exPic({eq:q},30))).join('')+'</div>').join('');
-  const g=k==='sec'?'sec':'pri', a=NX[g], max=g==='pri'?2:4;
-  return head(g==='pri'?'Цільові мʼязи':'Допоміжні мʼязи',
-      tr(g==='pri'?'До двох':'До чотирьох, не обовʼязково')+' · '+tr('обрано')+' '+a.length+'/'+max)+
-    MUS_GROUPS.map(G=>'<div class="sectitle">'+esc(tr(G.n))+'</div><div class="nxlist">'+
-      G.mus.map(m=>{
-        const taken=g==='sec'&&NX.pri.indexOf(m)>=0;
-        return nxPickRow('nxMusTog(\''+g+'\',\''+m+'\')',mn(m),taken?'цільовий':'',a.indexOf(m)>=0,'<span class="nxpic">'+musIcon({pri:[m]},26)+'</span>',taken);
-      }).join('')+'</div>').join('');
-}
-function nxSet(k,v){NX[k]=v;back()}
+/* Save sits on the bottom bar and shows only once the form is complete and
+   different. Typing toggles it without a redraw, so the field keeps focus. */
+function nxSaveBtn(){const b=$('#nx_save'),bar=b&&b.closest('.k-bar');if(bar)bar.hidden=!nxReady()}
+function nxName(v){NX.name=v;nxSaveBtn()}
+function nxNote(v){NX.note=v;nxSaveBtn()}
+function nxRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function nxTrack(v){if(NX.locked)return;NX.track=v;nxRedraw()}
+function nxType(v){NX.t=v;nxRedraw()}
+function nxEq(v){NX.eq=v;nxRedraw()}
+function nxShowSec(){NX.showSec=true;nxRedraw()}
 /* Target muscles: up to two, a third replaces the oldest. Assisting: up to
    four, never one that is already a target. */
+function nxPri(k){nxMusTog('pri',k)}
+function nxSec(k){nxMusTog('sec',k)}
 function nxMusTog(g,k){
   const a=NX[g],i=a.indexOf(k);
   if(i>=0)a.splice(i,1);
   else if(g==='pri'){if(a.length>=2)a.shift();NX.sec=NX.sec.filter(x=>x!==k);a.push(k)}
   else{if(NX.pri.indexOf(k)>=0)return;if(a.length>=4){toast(tr('Не більше чотирьох'));return}a.push(k)}
-  const y=window.scrollY; render(); window.scrollTo(0,y);
+  nxRedraw();
+}
+function nxReset(){
+  const id=NX.id;
+  confirmSheet(t('exform.resetQ'),t('exform.resetBody'),t('exform.reset'),function(){
+    exOvReset(id);NX=null;
+    while(NAV.length&&NAV[NAV.length-1].screen==='newEx')NAV.pop();
+    render();
+  });
 }
 function saveNewEx(){
-  const r=NX.id?updateCustomEx(NX.id,NX):addCustomEx(NX);
+  if(!nxReady())return;
+  const r=NX.cat?exOvEdit(NX.id,NX):NX.id?updateCustomEx(NX.id,NX):addCustomEx(NX);
   if(r.err){
     if(r.err==='name')toast('Введи назву');
     else if(r.err==='muscle')toast('Обери цільовий мʼяз');
+    else if(r.err==='track')toast(t('exform.trackLocked'));
     else if(r.err==='dup')toast('Така вправа вже є: '+exShown(r.dup));
     else toast('Не вдалось зберегти вправу');
     return;
   }
-  const cb=NX.cb, edited=!!NX.id, id=r.ex.id;
+  const cb=NX.cb, edited=!!NX.id, id=r.ex.id, note=(NX.note||'').trim();
+  if(note!==((ST.exNotes&&ST.exNotes[id]&&ST.exNotes[id].t)||''))exNoteSave(id,note);
   NX=null;
   /* Leave the form (and any choice screen above it) before handing the new
      movement on, so the caller acts on the screen it came from. */

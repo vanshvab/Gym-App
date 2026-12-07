@@ -46,8 +46,6 @@
  "mesoNew|tap|div.card>button.btn.sm",
  "mesoNew|tap|div.card>div.spread>button.iconbtn",
  "mesoNew|tap|div.row.wrap>button.pill",
- "newExOpt|old-back|button.backlink",
- "newEx|old-back|div.nxtop>button.backlink",
  "tab-food|tap|div.grow>div.row>button.btn.sm",
  "tab-me|tap|div.mehead>button.iconbtn.mehgear",
  "tab-me|tap|div.sechead>button.seclink",

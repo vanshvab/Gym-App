@@ -716,6 +716,7 @@ function exMenu(ei){
       row('repeat','Замінити вправу','closeSheet();go(\'swap\',{ei:'+ei+'})')+
       row('label',en.ss?'Налаштувати суперсет':'Додати в суперсет','ssSheet('+ei+')',en.ss?'Суперсет '+ssLetter(en.ss):'')+
       row('info','Техніка виконання',"closeSheet();exTechOpen('"+en.exId+"')")+
+      row('edit',t('exform.editEx'),"newExSheet({id:'"+en.exId+"'})")+
     '</div>'+
     '<button class="btn block ghost danger" style="margin-top:14px" onclick="rmEntry('+ei+')">'+icon('trash',16)+' '+esc(tr('Прибрати з тренування'))+'</button>');
 }

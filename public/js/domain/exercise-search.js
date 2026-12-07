@@ -13,6 +13,8 @@ const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function exTitle(x){
   const e=typeof x==='string'?exById(x):x;
   if(!e)return'—';
+  /* A name the lifter gave a built-in is theirs, in either language. */
+  if(e.ov&&ST.exOv&&ST.exOv[e.id]&&ST.exOv[e.id].name)return e.name;
   return hasOwn(EXN,e.id)?EXN[e.id][0]:e.name;
 }
 
@@ -367,11 +369,46 @@ function updateCustomEx(id,o){
   if(!cur)return{err:'missing'};
   const r=buildCustomEx(o,id);
   if(r.err)return r;
+  if(r.ex.track!==exTrack(cur)&&exHasHistory(id))return{err:'track'};
   ['name','pri','sec','eq','t','track'].forEach(k=>cur[k]=r.ex[k]);
   if(r.ex.rirMin)cur.rirMin=r.ex.rirMin; else delete cur.rirMin;
   r.ex=cur; r.saved=save();
   return r;
 }
+
+/* ---------- changing a built-in movement ----------
+   A built-in cannot be edited in place — the catalogue is shared and fixed —
+   so what the lifter changes is kept beside it (ST.exOv, see exById). Only
+   what differs from the catalogue is stored; the same values as the catalogue
+   store nothing. The form validates exactly as for one's own movement. */
+const exHasHistory=id=>(ST.sessions||[]).some(s=>(s.entries||[]).some(en=>en.exId===id))||
+  !!(ST.draft&&(ST.draft.entries||[]).some(en=>en.exId===id));
+function exOvEdit(id,o){
+  const base=CAT.find(e=>e.id===id); if(!base)return{err:'missing'};
+  const r=buildCustomEx(o,id);
+  if(r.err)return r;
+  /* What a movement records cannot change under sets already logged. */
+  if(r.ex.track!==exTrack(exById(id))&&exHasHistory(id))return{err:'track'};
+  const rec={at:Date.now()};
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(r.ex.name!==base.name&&!(hasOwn(EXN,id)&&r.ex.name===EXN[id][0]))rec.name=r.ex.name;
+  if(!same(r.ex.pri,base.pri))rec.pri=r.ex.pri;
+  if(!same(r.ex.sec,base.sec||[]))rec.sec=r.ex.sec;
+  if(r.ex.eq!==base.eq)rec.eq=r.ex.eq;
+  if(r.ex.t!==base.t)rec.t=r.ex.t;
+  if(r.ex.track!==exTrack(base))rec.track=r.ex.track;
+  ST.exOv=ST.exOv||{};
+  ST.exOv[id]=rec;
+  return{ex:exById(id),saved:save()};
+}
+/* Back to the catalogue: an empty record, so the reset travels. */
+function exOvReset(id){
+  if(!CAT.some(e=>e.id===id))return false;
+  ST.exOv=ST.exOv||{};
+  ST.exOv[id]={at:Date.now()};
+  return save();
+}
+const exOvActive=id=>!!(ST.exOv&&ST.exOv[id]&&EX_OV_FIELDS.some(k=>ST.exOv[id][k]!=null));
 
 /* ---------- putting right what was stored before the kinds existed ----------
 

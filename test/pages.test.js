@@ -29,25 +29,19 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(n>0&&n<all,'back filter did not narrow: '+n+' of '+all);
     ok(await pg.$eval('#pchips .flt.on',e=>/Спина/.test(e.textContent)),'the button does not say what it is set to');
   });
-  await t('own exercise is a screen of its own; its choice screens come back to it with the name kept',async()=>{
+  await t('own exercise is one screen of its own: every choice on it, nothing chosen for the lifter, Save once complete',async()=>{
     await run(()=>newExSheet({cb:pickTake}));
     ok(await has('#nx_name'),'own-exercise screen did not open');
     ok(!(await has('#scrim')),'own exercise opened as a popup');
-    ok(!(await has('#nxbox .pill')),'muscle chip walls are still there');
+    ok(!(await has('#nx_track .k-chip.on'))&&!(await has('#nx_type .k-chip.on'))&&!(await has('#nx_eq .k-chip.on')),'a kind, type or equipment was chosen before the lifter chose one');
     await pg.fill('#nx_name','Тест-тяга');
-    ok(await pg.$eval('#nx_save',e=>e.hidden),'Save shows before a target muscle is chosen');
-    await run(()=>go('newExOpt',{k:'pri'}));
-    ok(await has('.nxopt'),'muscle choices screen did not open');
-    await run(()=>nxMusTog('pri','back'));
-    await run(()=>back());
-    ok(await pg.$eval('#nx_name',e=>e.value)==='Тест-тяга','the typed name was lost on the way back');
-    ok(!(await pg.$eval('#nx_save',e=>e.hidden)),'Save did not appear once the form was complete');
-    await run(()=>go('newExOpt',{k:'eq'}));
-    await run(()=>nxSet('eq','dumbbell'));
-    ok(await has('#nx_name'),'a single choice did not go straight back to the form');
+    ok(await pg.$eval('#nx_save',e=>e.closest('.k-bar').hidden),'Save shows before the form is complete');
+    await run(()=>nxTrack('wr'));await run(()=>nxType('compound'));await run(()=>nxEq('dumbbell'));await run(()=>nxPri('back'));
+    ok(await pg.$eval('#nx_name',e=>e.value)==='Тест-тяга','the typed name was lost on a redraw');
+    ok(!(await pg.$eval('#nx_save',e=>e.closest('.k-bar').hidden)),'Save did not appear once the form was complete');
     await run(()=>saveNewEx());
     ok(!(await has('#nx_name'))&&!(await has('#sq')),'saving did not leave the form and the picker');
-    ok(await pg.evaluate(()=>{const e=ST.customEx.find(x=>x.name==='Тест-тяга');return !!e&&e.eq==='dumbbell'&&e.pri[0]==='back'&&window.__got===e.id}),'the exercise was not saved with its choices or not handed to the caller');
+    ok(await pg.evaluate(()=>{const e=ST.customEx.find(x=>x.name==='Тест-тяга');return !!e&&e.eq==='dumbbell'&&e.pri[0]==='back'&&e.t==='compound'&&window.__got===e.id}),'the exercise was not saved with its choices or not handed to the caller');
   });
   await t('a portion is a screen of its own; Back returns to the food search',async()=>{
     await run(()=>{NAV=[];render();addFoodSheet()});
