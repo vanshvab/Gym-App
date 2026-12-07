@@ -2330,6 +2330,13 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 .setrow[data-del]{position:relative;touch-action:pan-y}
 .exchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chipbtn.static{background:none}
+.prow{display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
+.prow p{margin:0}
+.prowh{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2)}
+.prowh b{font-size:var(--fs-lg)}
+.prow .pbar{display:block;align-self:flex-start;height:80px;width:auto;max-width:100%}
+/* The gym's bar and plates: chosen in the body map's violet (Ivan), white on it at AA. */
+.pchips .k-chip.on{background:var(--pick-strong,#6D28D9);color:#fff}
 .chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;background:var(--ctl);
   font-size:var(--fs-sm);font-weight:600}
 .exnote{display:flex!important;align-items:flex-start;gap:8px}

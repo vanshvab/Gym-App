@@ -40,10 +40,10 @@ const CONTROLS=[
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},
   {name:'the bar of your gym, picked on its chip in the plates sheet',
-   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0);document.querySelector('#platebar .k-chip:nth-child(2)').click()",
+   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platebar .k-chip:nth-child(2)').click()",
    read:"ST.profile.gym.bar"},
   {name:'a plate your gym does not have, tapped off in the plates sheet',
-   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0);document.querySelector('#platehave .k-chip.on').click()",
+   do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platehave .k-chip.on').click()",
    read:"JSON.stringify(ST.profile.gym.plates)"},
 
   {name:'progress by exercise: All instead of Current, tapped on its chip',

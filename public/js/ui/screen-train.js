@@ -1448,27 +1448,91 @@ function actYear(W,D){
 
 /* Plates on each side for every working set of a barbell lift, and the gym's
    bar and plates as chips under it. A popup: no typing. */
-function plateSheet(ei){
-  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
-  const G=plateGym();
-  const rows=en.sets.map((s,si)=>({s,si})).filter(x=>!x.s.warm||x.s.w>0).map(x=>{
-    const w=+(x.s.w===''?(en.tgt&&en.tgt.w)||0:x.s.w), r=platesFor(w,G.bar,G.plates);
-    const label=x.s.warm?'W':String(en.sets.slice(0,x.si).filter(y=>!y.warm).length+1);
-    const what=!(w>0)?'—':r.under?t('plates.under',{bar:fmtNum(G.bar)}):!r.side.length?t('plates.empty'):
-      r.side.map(fmtNum).join(' + ')+(r.exact?'':' · '+t('plates.near',{kg:fmtNum(r.total)}));
-    return'<div class="lrow" data-plate-row="'+x.si+'"><span class="emic"><b>'+label+'</b></span><span class="grow"><b class="num">'+(w>0?fmtNum(w)+' кг':'—')+'</b>'+
-      '<small style="display:block">'+esc(what)+'</small></span></div>';
-  });
-  sheet('<h3>'+esc(t('plates.title'))+'</h3><p class="tiny dim" style="margin:-4px 0 10px">'+esc(t('plates.perSide',{bar:fmtNum(G.bar)}))+'</p>'+
-    '<div class="card" style="padding:4px 14px">'+rows.join('')+'</div>'+
-    '<div class="k-sec" style="margin-top:14px">'+esc(t('plates.bar'))+'</div>'+
-    '<div id="platebar">'+uiChips(BAR_CHOICES.map(k=>[String(k),fmtNum(k)+' кг']),String(G.bar),'plateBarPick')+'</div>'+
-    '<div class="k-sec" style="margin-top:10px">'+esc(t('plates.have'))+'</div>'+
-    '<div id="platehave">'+uiChips(PLATE_ALL.map(k=>[String(k),fmtNum(k)]),G.plates.map(String),'platePick')+'</div>');
-  window.__plateEi=ei;
+/* ---------- how to load the bar ----------
+   Ivan, 7 Dec, on the old sheet: "I don't know what this is, but it's
+   awful". A list of "W 50 kg / 15" lines said nothing about what 15 was,
+   repeated the same line for every set of the same weight, and the gym's
+   choices were black chips over everything.
+   Now, the way Strong and Hevy draw it: one row per weight the movement
+   uses today, a barbell seen from the side with what goes on ONE end in the
+   competition colours (IWF: 25 red, 20 blue, 15 yellow, 10 green; 5 and the
+   change plates light), the sentence "70 kg = bar 20 + 25 on each side",
+   and which sets it is for (W1–W2, 1–3). A load the plates cannot make says
+   so and shows the nearest one that they can. The gym's bar and plates are
+   one summary row at the bottom; it opens them in the same sheet, chosen
+   in the body map's violet. */
+const PLATE_LOOK={25:['#D7263D',60,12],20:['#1F6FEB',56,11],15:['#E8B923',50,10],10:['#2DA44E',44,9],
+  5:['#F2F2F4',34,7],2.5:['#B9B9BF',28,6],2:['#B9B9BF',26,6],1.25:['#B9B9BF',22,5],1:['#B9B9BF',20,5],0.5:['#B9B9BF',18,4]};
+/* One end of the bar, plates as on it: biggest at the collar. */
+function plateBarSvg(side){
+  const H=64, mid=H/2;
+  let x=34, body='';
+  side.forEach(p=>{const L=PLATE_LOOK[p]||['#B9B9BF',20,5],h=L[1],w=L[2];
+    body+='<rect x="'+x+'" y="'+(mid-h/2)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+L[0]+'" stroke="rgba(0,0,0,.28)" stroke-width="1"/>';x+=w+1.5});
+  const end=Math.max(x+10,96);
+  return'<svg class="pbar" viewBox="0 0 '+(end+4)+' '+H+'" width="'+(end+4)+'" height="'+H+'" aria-hidden="true">'+
+    '<rect x="0" y="'+(mid-2)+'" width="26" height="4" rx="2" fill="var(--fg-3)"/>'+
+    '<rect x="26" y="'+(mid-8)+'" width="6" height="16" rx="1.5" fill="var(--fg-2)"/>'+
+    '<rect x="32" y="'+(mid-4)+'" width="'+(end-32)+'" height="8" rx="2" fill="var(--fg-3)"/>'+body+'</svg>';
 }
-function plateBarPick(v){plateSetBar(+v);plateSheet(window.__plateEi)}
-function platePick(v){plateToggle(+v);plateSheet(window.__plateEi)}
+/* "1–3", "W1–W2, 5": a list of set labels with runs joined. */
+function plateRuns(nums,pre){
+  const out=[];let a=null,b=null;
+  nums.concat([null]).forEach(n=>{if(a!=null&&n===b+1){b=n;return}if(a!=null)out.push(a===b?pre+a:pre+a+'–'+pre+b);a=n;b=n});
+  return out;
+}
+/* The weights the movement uses today, each with the sets it is for. */
+function plateGroups(en,G){
+  const by={}, order=[];
+  let wi=0, ni=0;
+  en.sets.forEach(s=>{
+    const lab=s.warm?(++wi):(++ni);
+    const w=+(s.w===''||s.w==null?(!s.warm&&en.tgt&&en.tgt.w)||0:s.w);
+    if(!(w>0))return;
+    const k=String(Math.round(w*1000)/1000);
+    if(!by[k]){by[k]={w,warm:[],work:[]};order.push(k)}
+    by[k][s.warm?'warm':'work'].push(lab);
+  });
+  return order.map(k=>{
+    const g=by[k], exact=platesFor(g.w,G.bar,G.plates);
+    const make=exact.exact||exact.under?exact:platesFor(plateNearest(g.w,G.bar,G.plates),G.bar,G.plates);
+    return Object.assign(g,{r:make,exact:exact.exact,under:exact.under,sets:plateRuns(g.warm,'W').concat(plateRuns(g.work,''))});
+  });
+}
+function plateSheet(ei,view){
+  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
+  window.__plateEi=ei;
+  const G=plateGym();
+  if(view==='gym'){
+    sheet('<h3>'+esc(t('plates.gymTitle'))+'</h3>'+
+      '<div class="k-stack">'+
+        '<div class="k-sec">'+esc(t('plates.bar'))+'</div>'+
+        '<div id="platebar" class="pchips">'+uiChips(BAR_CHOICES.map(k=>[String(k),fmtNum(k)+' кг']),String(G.bar),'plateBarPick')+'</div>'+
+        '<div class="k-sec">'+esc(t('plates.have'))+'</div>'+
+        '<div id="platehave" class="pchips">'+uiChips(PLATE_ALL.map(k=>[String(k),fmtNum(k)]),G.plates.map(String),'platePick')+'</div>'+
+        uiBtn(t('plates.back'),'plateSheet('+ei+')')+
+      '</div>');
+    return;
+  }
+  const rows=plateGroups(en,G).map(g=>{
+    const line=g.under?t('plates.under',{bar:fmtNum(G.bar)}):
+      !g.r.side.length?t('plates.eqEmpty',{kg:fmtNum(g.r.total)}):
+      t('plates.eq',{kg:fmtNum(g.r.total),bar:fmtNum(G.bar),side:g.r.side.map(fmtNum).join(' + ')});
+    return'<div class="prow" data-plate-w="'+fmtNum(g.w)+'">'+
+      '<div class="prowh"><b class="num">'+fmtNum(g.w)+' кг</b><span class="tiny dim">'+esc(t('plates.sets',{list:g.sets.join(', ')}))+'</span></div>'+
+      (g.under?'':plateBarSvg(g.r.side))+
+      '<p class="sm">'+esc(line)+'</p>'+
+      (!g.exact&&!g.under?'<p class="tiny warnline">'+esc(t('plates.near',{kg:fmtNum(g.r.total)}))+'</p>':'')+
+    '</div>';
+  });
+  sheet('<h3>'+esc(t('plates.title'))+'</h3>'+
+    '<div class="k-stack">'+
+      (rows.length?rows.join(''):'<p class="sm muted">'+esc(t('plates.none'))+'</p>')+
+      uiList([uiRow({label:esc(t('plates.gymRow',{bar:fmtNum(G.bar)})),sub:esc(G.plates.slice().sort((a,b)=>b-a).map(fmtNum).join(', ')+' кг'),raw:true,chev:true,onclick:'plateSheet('+ei+",'gym')"})])+
+    '</div>');
+}
+function plateBarPick(v){plateSetBar(+v);plateSheet(window.__plateEi,'gym')}
+function platePick(v){plateToggle(+v);plateSheet(window.__plateEi,'gym')}
 
 /* One muscle's soreness row in the workout, RP's four answers. */
 const SORE_SHORT=()=>[t('sore.l0'),t('sore.l1'),t('sore.l2'),t('sore.l3')];

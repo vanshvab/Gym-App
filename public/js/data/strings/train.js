@@ -259,14 +259,19 @@ strings('snd',{
 
 /* plates on the bar (domain/plates.js) */
 strings('plates',{
-  chip:    ['Plates', 'Диски'],
-  title:   ['Plates on each side', 'Диски на кожну сторону'],
-  perSide: ['On a {bar} kg bar', 'На грифі {bar} кг'],
-  empty:   ['Empty bar', 'Порожній гриф'],
-  under:   ['Lighter than the {bar} kg bar', 'Легше за гриф {bar} кг'],
-  near:    ['exactly cannot be made, nearest {kg} kg', 'точно не скласти, найближче {kg} кг'],
-  bar:     ['Bar in your gym', 'Гриф у твоєму залі'],
-  have:    ['Plates in your gym, kg', 'Диски в твоєму залі, кг'],
+  chip:     ['Load the bar', 'Зібрати штангу'],
+  title:    ['How to load the bar', 'Як зібрати штангу'],
+  eq:       ['{kg} kg = bar {bar} + {side} on each side', '{kg} кг = гриф {bar} + на кожен бік {side}'],
+  eqEmpty:  ['{kg} kg = the empty bar', '{kg} кг = порожній гриф'],
+  sets:     ['Sets {list}', 'Сети {list}'],
+  under:    ['Lighter than the {bar} kg bar', 'Легше за гриф {bar} кг'],
+  near:     ['Cannot be made exactly with your plates, nearest {kg} kg', 'Точно не скласти твоїми дисками, найближче {kg} кг'],
+  none:     ['No weight in the sets yet', 'У сетах ще немає ваги'],
+  gymRow:   ['Your gym: bar {bar} kg', 'Твій зал: гриф {bar} кг'],
+  gymTitle: ['Bar and plates in your gym', 'Гриф і диски в твоєму залі'],
+  bar:      ['Bar', 'Гриф'],
+  have:     ['Plates, kg', 'Диски, кг'],
+  back:     ['Done', 'Готово'],
 });
 
 /* soreness before training a muscle, RP's scale (domain/soreness.js) */

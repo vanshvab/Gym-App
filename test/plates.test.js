@@ -19,6 +19,7 @@ const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
+const ok=(c,what)=>{if(c){pass++;console.log('PASS '+what.split(':')[0])}else{fail++;console.log('FAIL '+what)}};
 
 (async()=>{
   const a=await boot({lang:'uk',seed:'lifter',state:"beginDay(ST.mesos.find(m=>m.active),0,4);"});
@@ -43,8 +44,14 @@ const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++
   await a.screen('openLog()','[data-plates]');
   await a.value("(function(){const en=ST.draft.entries[0];en.sets.filter(s=>!s.warm).forEach(s=>{s.w=90});save();render();return 1})()");
   await p.click('[data-plates="0"]');await p.waitForTimeout(150);
-  const first=await a.value("(function(){const en=ST.draft.entries[0],si=en.sets.findIndex(s=>!s.warm);return document.querySelector('[data-plate-row=\"'+si+'\"] small').textContent})()");
-  is(first,'25 + 10','the first working set of 90 kg reads 25 + 10');
+  /* Ivan, 7 Dec: one row per weight, the sentence and which sets — not a
+     bare "W 50 kg / 15" line per set. */
+  const r90=await a.value("(function(){const e=document.querySelectorAll('#scrim [data-plate-w=\"90\"]');return{n:e.length,txt:e[0]?e[0].innerText:'',plates:e[0]?e[0].querySelectorAll('svg rect').length:0}})()");
+  is(r90.n,1,'90 kg is one row for all its sets');
+  ok(/90 кг = гриф 20 \+ на кожен бік 25 \+ 10|90 kg = bar 20 \+ 25 \+ 10 on each side/.test(r90.txt),'the row does not say how: '+r90.txt);
+  ok(/Сети 1–|Sets 1–/.test(r90.txt),'the row does not say which sets: '+r90.txt);
+  is(r90.plates,3+2,'the drawing has the bar (3 parts) and two plates on the end');
+  await a.value("(function(){plateSheet(0,'gym');return 1})()");await p.waitForTimeout(120);
   await p.click('#platehave .k-chip[onclick*="\'25\'"]');await p.waitForTimeout(120);
   await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
   is(await a.value("plateGym().plates.indexOf(25)"),-1,'taking the 25s out of the gym is kept after a reload');
