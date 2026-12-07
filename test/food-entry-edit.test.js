@@ -1,0 +1,115 @@
+/* OVERHUMAN — changing and copying a diary entry, deleting one with Undo
+
+   What Ivan asked for (BACKLOG row 15): tap an entry to change its amount,
+   unit, time or day; copy it; swipe it away and be able to take it back.
+
+   The food is a real Open Food Facts reply (test/fixtures/real): Mondelez,
+   code 7622202249785, 552 kcal per 100 g. Expected figures worked out by hand
+   from that label: 250 g → 552 × 2.5 = 1380 kcal; 100 g → 552 kcal; the day's
+   total after a copy of 250 g next to the original 250 g is 2 × 1380 = 2760.
+
+     node test/food-entry-edit.test.js
+*/
+const {boot}=require('./probe.js');
+const OFF=require('./fixtures/real/off-products.json');
+const RAW=OFF['7622202249785'];
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
+
+(async()=>{
+  let P;
+  try{P=await boot({lang:'en',seed:'lifter',clockRun:'2026-12-06T19:30:00',
+    page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}})}
+  catch(e){console.log('boot failed: '+e.message);P=null}
+  if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+  const pg=P.page;
+  pg.on('pageerror',e=>console.log('PAGEERR '+String(e.stack).split('\n').slice(0,4).join(' | ')));
+  const ev=(f,a)=>pg.evaluate(f,a);
+  const settle=()=>pg.waitForTimeout(250);
+  const log=()=>ev(()=>ST.food.log.map(x=>({id:x.id,g:x.g,date:x.date,t:x.t==null?null:x.t,qty:x.qty==null?null:x.qty,unit:x.unit==null?null:x.unit,at:x.at||0})));
+  const fresh=async()=>{
+    await ev(r=>{ST.food.log=[];ST.gone={};FDAY=null;const per=offFood(r).per;
+      addFood({date:today(),t:8*60,name:'Mondelez test',g:100,per,code:'7622202249785'});save();NAV=[];setTab('food');render()},RAW);
+    await settle();
+  };
+  const open=async()=>{await pg.tap('.tlitem .tlopen');await settle()};
+
+  await t('the label really says 552 kcal per 100 g',async()=>eq(await ev(r=>offFood(r).per.kcal,RAW),552));
+
+  await fresh();
+  await t('tapping an entry opens its own screen; Save is not offered until something changes',async()=>{
+    await open();
+    eq(await ev(()=>NAV[NAV.length-1].screen),'foodedit');
+    eq(await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),true,'Save hidden at first');
+    eq(await ev(()=>document.querySelector('#fe_q').value),'100');
+    eq(await ev(()=>document.querySelector('#fe_t').value),'08:00');
+  });
+  await t('typing 250 shows 250 g · 1380 kcal and offers Save',async()=>{
+    await pg.fill('#fe_q','250');await settle();
+    eq(await ev(()=>document.querySelector('#fe_tot').textContent),await ev(()=>fmtNum(250)+' g · '+fmtNum(1380)+' kcal'));
+    eq(await ev(()=>document.querySelector('[data-save]').classList.contains('k-idle')),false);
+  });
+  await t('Save changes the entry in place: amount, time, day — one entry, stamped as a decision',async()=>{
+    const before=(await log())[0];
+    await pg.fill('#fe_t','09:30');
+    await ev(()=>{const d=document.querySelector('#fe_d');d.value=addDays(today(),-1);d.dispatchEvent(new Event('input',{bubbles:true}))});
+    await pg.tap('[data-save]');await settle();
+    const L=await log();
+    eq(L.length,1,'still one entry');
+    eq([L[0].id,L[0].g,L[0].t,L[0].qty,L[0].unit],[before.id,250,570,null,null]);
+    eq(L[0].date,await ev(()=>addDays(today(),-1)));
+    eq(L[0].at>0,true,'stamped with at');
+    eq(await ev(()=>NAV.some(n=>n.screen==='foodedit')),false,'left the edit screen');
+  });
+  await t('a change survives a real reload',async()=>{
+    await pg.reload();await pg.waitForFunction(()=>typeof ST!=='undefined'&&ST.food&&ST.food.log.length>0);
+    const L=await log(); eq([L[0].g,L[0].t],[250,570]);
+  });
+  await t('an amount past the limit is refused and nothing changes',async()=>{
+    await ev(()=>{NAV=[];setTab('food');FDAY=addDays(today(),-1);render()});await settle();
+    await open();
+    await pg.fill('#fe_q','5000.1');await settle();
+    await pg.tap('[data-save]');await settle();
+    eq((await log())[0].g,250,'unchanged');
+    eq(await ev(()=>NAV[NAV.length-1].screen),'foodedit','still on the form');
+    await ev(()=>{NAV=[];render()});
+  });
+  await t('Copy files the same food again as a new entry on the day and time in the form',async()=>{
+    await ev(()=>{NAV=[];setTab('food');FDAY=addDays(today(),-1);render()});await settle();
+    await open();
+    /* The refused 5000.1 above is still in the form's draft: the app asks to carry on with it. */
+    await pg.fill('#fe_q','250');
+    await ev(()=>{const d=document.querySelector('#fe_d');d.value=today();d.dispatchEvent(new Event('input',{bubbles:true}))});
+    await pg.tap('.k-bar .k-btn:not([data-save])');await settle();
+    const L=await log();
+    eq(L.length,2);
+    eq(L[0].id!==L[1].id,true,'its own id');
+    eq(L.map(x=>x.g),[250,250]);
+    eq(L.map(x=>x.date).sort(),[await ev(()=>addDays(today(),-1)),await ev(()=>today())].sort());
+    eq(await ev(()=>sumFood(ST.food.log.filter(x=>x.date===today()||x.date===addDays(today(),-1))).kcal),2760,'2 × 1380');
+  });
+  await t('delete at once with Undo: gone and tombstoned, then back under a new id',async()=>{
+    await fresh();
+    const id=(await log())[0].id;
+    await ev(()=>{const b=document.querySelector('.tlitem .iconbtn.del');b.click()});await settle();
+    eq((await log()).length,0,'removed without asking');
+    eq(await ev(i=>!!ST.gone['food:'+i],id),true,'tombstone');
+    await pg.tap('#island .iact');await settle();
+    const L=await log();
+    eq(L.length,1,'back');
+    eq(L[0].id!==id,true,'new id');
+    eq([L[0].g,L[0].t],[100,480]);
+  });
+  await t('the delete button on the edit screen goes back to the day and offers Undo too',async()=>{
+    await fresh();await open();
+    await pg.tap('.k-head .iconbtn.del');await settle();
+    eq((await log()).length,0);
+    eq(await ev(()=>NAV.some(n=>n.screen==='foodedit')),false);
+  });
+  console.log('errors:',JSON.stringify(P.errors));
+  await t('no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  await P.close&&P.close();
+  process.exit(fail?1:0);
+})();

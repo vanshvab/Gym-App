@@ -350,9 +350,14 @@ function hourRow(label,items,hour,win,now){
   }
   h+='<div class="tlcard">';
   items.forEach(function(i){
-    h+='<div class="tlitem">'+foodIcon(i.name,32)+'<div class="grow"><span class="nm">'+usr(i.name)+'</span>'+
-      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+esc(t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}))+'</span></div>'+
-      delBtn(t('food.delEntry'),t('food.delEntryBody'),function(){rmFood(safeId(i.id))})+'</div>';
+    /* A tap opens the entry to change; a swipe (or the trash) removes it at
+       once, and the toast offers Undo — a meal is cheap to put back, so it is
+       not asked about first. */
+    const dk=delKey('','',function(){return rmFood(safeId(i.id))},t('food.entryRemoved'));
+    h+='<div class="tlitem"><button type="button" class="tlopen" aria-label="'+esc(t('food.entryOpen',{name:i.name}))+'" onclick="editEntry(\''+safeId(i.id)+'\')">'+
+      foodIcon(i.name,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
+      '<span class="tiny dim num">'+(i.g?amountText(i.g,i.qty,i.unit)+' · ':'')+esc(t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}))+'</span></span></button>'+
+      '<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
   });
   if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>';
   return h+'</div></div></div>';
@@ -757,8 +762,11 @@ const safeId=s=>String(s==null?'':s).replace(/[^A-Za-z0-9_-]/g,'');
 /* dropRec writes the deletion down, so that the other device does not hand
    the meal back on the next merge — see core/store.js. */
 function rmFood(id){
-  (ST.food.log||[]).forEach(function(f){if(safeId(f.id)===id)dropRec('food',f.id)});
+  const gone=(ST.food.log||[]).filter(function(f){return safeId(f.id)===id});
+  gone.forEach(function(f){dropRec('food',f.id)});
   ST.food.log=ST.food.log.filter(f=>safeId(f.id)!==id);save();render();
+  /* Undo puts the entry back under a new id (restoreFood). */
+  return gone.length?function(){gone.forEach(restoreFood);render()}:null;
 }
 function goalsSheet(){
   const g=ST.food.goals;
@@ -821,7 +829,8 @@ searchDef('food',{
       '<button onclick="scanSheet(\'barcode\')">'+icon('scan',22)+'<span>Штрихкод</span></button>'+
       '<button onclick="scanSheet(\'label\')">'+icon('label',22)+'<span>Етикетка</span></button>'+
       '<button onclick="codeSheet()">'+icon('edit',22)+'<span>Ввести код</span></button>'+
-      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>';
+      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>'+
+      '<button type="button" class="rcopen" onclick="openRecipe()">'+icon('food',20)+'<span>'+esc(t('food.rcOpen'))+'</span></button>';
   },
   /* What this phone can answer with, at once: saved, recent, own foods and
      the base list, by brand and name in any order. */
@@ -849,7 +858,7 @@ function foodHome(){
   const fav=favList(), rec=ST.food.recent||[], own=ST.food.custom||[];
   let h='';
   if(fav.length){
-    h+='<div class="sublabel">Збережені</div><div class="favrow">'+fav.slice(0,30).map(function(x){
+    h+='<div class="sublabel">'+esc(t('food.favourites'))+'</div><div class="favrow">'+fav.slice(0,30).map(function(x){
       const i=fpick(x);
       return'<div class="favtile"><button class="favpic" onclick="pickFood('+i+')" aria-label="'+esc(x.name)+'">'+foodPic(x,56)+'</button>'+
         '<button class="favadd" onclick="quickFood('+i+')" aria-label="'+esc(tr('Додати'))+'">'+icon('plus',16,0,true)+'</button>'+
@@ -884,6 +893,7 @@ function pickFood(i){const x=FPICK[i];if(x)openPortion(x)}
 function quickFood(i){
   const x=FPICK[i]; if(!x)return;
   const g=lastPortion(x);
+  if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
   render();
@@ -980,11 +990,11 @@ function viewPortion(){
   if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
   const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
   const body='<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
-      '<div class="tiny dim" style="margin-top:3px">'+esc(tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
+      '<div class="tiny dim" style="margin-top:3px">'+esc(f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
     '<div id="pf_body">'+pfBody(g)+'</div>'+
     '<div class="fdacts">'+
-      '<button onclick="toCustom()">'+icon('edit',22)+'<span>У свої</span></button>'+
-      '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>Зберегти</span></button></div>'+
+      '<button onclick="toCustom()">'+icon('edit',22)+'<span>'+esc(t('food.editAsOwn'))+'</span></button>'+
+      '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>'+esc(t('food.toFavourites'))+'</span></button></div>'+
     '<div id="pf_more">'+pfMore(g)+'</div>'+
     /* The unit is chosen on a segmented control in plain sight; with one
        unit there is nothing to choose and no control. */
@@ -992,7 +1002,7 @@ function viewPortion(){
         return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':'');
   const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8" value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
-    uiBtn('Додати','savePortion()','primary');
+    uiBtn(rcPicking()?t('food.rcAddTo'):'Додати','savePortion()','primary');
   return uiScreen({body:body,bar:bar});
 }
 /* The amount box opens holding the last portion. Focused, all of it is
@@ -1110,8 +1120,9 @@ function pfDetails(f){
 }
 /* Said in the unit the box is in: "up to 5000 g", or "up to 25 pieces" when
    a piece weighs 200 g. */
-function pfOverText(){
-  const u=PFU[+(($('#pf_u')||{}).value)||(PFST?PFST.u:0)]||PFU[0];
+function pfOverText(us,i){
+  us=us||PFU;
+  const u=us[i!=null?i:+(($('#pf_u')||{}).value)||(PFST?PFST.u:0)]||us[0];
   const max=Math.floor(FOOD_MAX_G/u.g*10)/10;
   return t('food.tooMuch',{max:fmtNum(max)+' '+tr(u.n)});
 }
@@ -1137,14 +1148,15 @@ function pfFav(){
   if(!PF)return;
   const on=toggleFav(Object.assign({},PF,{g:pfGrams()||PF.g||null}));
   const b=$('#pf_fav'); if(b)b.setAttribute('aria-pressed',String(on));
-  toast(on?'Додано до збережених':'Прибрано зі збережених',{kind:'ok'});
+  toast(t(on?'food.favAdded':'food.favRemoved'),{kind:'ok'});
 }
 /* "To my foods": a copy that is yours to rename and correct. */
-function toCustom(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
+function toCustom(){if(PF&&PF.parts){openRecipe(PF);return}if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
 function savePortion(){
   const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
   if(!foodAmountOk(g)){toast(pfOverText());const q=$('#pf_q');if(q){q.focus()}return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
+  if(rcPicking()){rcPut(PF,g);return}
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
     date:foodDay(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
   /* Back to the day the food went into: leave the portion and the search. */
@@ -1153,6 +1165,202 @@ function savePortion(){
   if(SHEET)closeSheet();
   render();junkSheet(tip);
 }
+/* ---------- changing a diary entry ----------
+   A screen of its own (it takes typing): the amount in any unit the food has,
+   the day, the time. Save shows only once something differs from what the
+   entry says; Copy files the same food again under the day and time in the
+   form. Both go through domain/food.js, which stamps the decision. */
+const hmOf=m=>typeof m==='number'&&isFinite(m)?String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'';
+const minOf=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));return m?+m[1]*60+ +m[2]:null};
+function entryFood(e){
+  const k=foodKey(e), f=ST.food||{};
+  for(const l of [f.custom,f.fav,f.recent]){const x=(l||[]).find(function(y){return foodKey(y)===k});if(x)return x}
+  return e;
+}
+function entryUnits(e){
+  const u=foodUnits(Object.assign({},entryFood(e),{name:e.name}));
+  if(e.unit&&+e.qty>0&&!u.some(function(x){return x.n===e.unit}))u.push({n:String(e.unit),g:e.g/e.qty});
+  return u;
+}
+let FEU=[];
+function editEntry(id){
+  if(!foodEntry(id))return;
+  go('foodedit',{id:id});
+  uiFormDraft('fe:'+id,'.k-screen');
+}
+function viewFoodEdit(p){
+  const e=foodEntry(p&&p.id);
+  if(!e)return uiScreen({title:t('food.entryEdit'),body:''});
+  const units=FEU=entryUnits(e);
+  const ui=Math.max(0,units.findIndex(function(x){return x.n===e.unit}));
+  const qty=e.unit&&+e.qty>0?e.qty:e.g/units[ui].g;
+  const dk=delKey('','',function(){const back=rmFood(safeId(e.id));goBackFromEntry();return back},t('food.entryRemoved'));
+  const body=uiStack(
+    '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
+    uiField({id:'fe_q',label:t('food.entryAmount'),mode:'decimal',value:fnum(qty,2),oninput:'feCalc();uiDirty(this)'}),
+    '<input type="hidden" id="fe_u" value="'+ui+'">'+
+    (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
+      return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===ui)+'" onclick="fePickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':''),
+    '<div class="tiny dim num" id="fe_tot" role="status"></div>',
+    uiField({id:'fe_d',type:'date',label:t('food.entryDay'),value:e.date,oninput:'uiDirty(this)'}),
+    uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}));
+  const bar=uiBtn(t('food.entryCopy'),'feCopy()','')+uiBtn(t('food.entrySave'),'feSave()','primary k-idle',' data-save');
+  return uiScreen({title:t('food.entryEdit'),body:body,bar:bar,right:'<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button>'});
+}
+function goBackFromEntry(){while(NAV.length&&NAV[NAV.length-1].screen==='foodedit')NAV.pop();render()}
+/* What the form says, as a patch (null while the amount is not one). */
+function feRead(){
+  const q=decNum(($('#fe_q')||{}).value), u=FEU[+(($('#fe_u')||{}).value)||0]||FEU[0];
+  const e=foodEntry((NAV[NAV.length-1]||{}).params&&NAV[NAV.length-1].params.id);
+  if(!e||!u)return null;
+  return{e:e,g:(q>0?q:0)*u.g,qty:q,unit:u.n,date:($('#fe_d')||{}).value,t:minOf(($('#fe_t')||{}).value)};
+}
+function feCalc(){
+  const r=feRead(), el=$('#fe_tot'); if(!r||!el)return;
+  el.textContent=foodAmountOk(r.g)?t('food.entryTotal',{g:fmtNum(fnum(r.g)),kcal:fmtNum(fnum(r.e.per.kcal*r.g/100))}):'';
+}
+function fePickUnit(i){
+  const h=$('#fe_u'), q=$('#fe_q'); if(!h||!FEU[i]||!q)return;
+  const was=FEU[+h.value]||FEU[0], g=(decNum(q.value)||0)*was.g;
+  h.value=i;
+  document.querySelectorAll('.fdunits [data-u]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.u===i)));
+  q.value=fnum(g>0?g/FEU[i].g:1,2);
+  feCalc();uiDirty(q);
+}
+function feGo(fn){
+  const r=feRead(); if(!r)return;
+  if(!foodAmountOk(r.g)){toast(r.g>0?pfOverText(FEU,+(($('#fe_u')||{}).value)||0):t('food.entryAmount'));return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||r.date>dayMax()){toast(t('food.entryDay'));return}
+  const o={g:r.g,qty:r.qty,unit:r.unit,date:r.date,t:r.t};
+  const e=fn(r.e.id,o); if(!e)return;
+  uiFormDone('fe:'+r.e.id);
+  FDAY=r.date===today()?null:r.date;
+  goBackFromEntry();
+  return e;
+}
+function feSave(){feGo(editFood)}
+function feCopy(){
+  const e=feGo(copyFood);
+  if(e)toast(t('food.entryCopied',{date:e.date===today()?t('food.today'):e.date}),{kind:'ok'});
+}
+if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запис',open:function(){}});
+
+/* ---------- a recipe ----------
+   A screen of its own: name, the ingredients (each picked through the same
+   search and portion screens as any food, then kept here with its grams),
+   the weight after cooking, the servings. The one place that works out the
+   result is recipeFood() in domain/food.js; this only shows it. What is
+   typed, and the ingredient list, is kept as a form draft on every change
+   (CLAUDE.md), so a restart or the photo picker does not lose a half-made
+   recipe. Whether a pick is an ingredient or a meal is read off the screen
+   stack: a recipe screen below the search means "ingredient". */
+let RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:'');
+const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
+function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
+/* The ingredient list rides in a hidden field of the form, so the page being
+   hidden (which re-reads the form's fields) keeps it with the typed text. */
+function rcKeep(){
+  RC.dirty=true;
+  const h=$('#rc_items'); if(h)h.value=JSON.stringify(RC.items);
+  if(typeof formDraftPut==='function')formDraftPut(rcDraftId(),rcFields());
+}
+function rcRead(){
+  const v=function(id){const e=$('#'+id);return e?e.value:null};
+  const n=v('rc_n'),w=v('rc_w'),sv=v('rc_s');
+  if(n!=null)RC.name=n; if(w!=null)RC.w=w; if(sv!=null)RC.s=sv;
+}
+function openRecipe(food){
+  const key=food&&food.parts?foodKey(food):null;
+  const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:'')):null;
+  if(d&&d.f){
+    let items=[];try{items=JSON.parse(d.f.rc_items||'[]')}catch(e){}
+    RC={key:key,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true};
+  }else if(key){
+    RC={key:key,name:food.name,w:food.cook&&food.cook.w?String(food.cook.w):'',s:String((food.cook&&food.cook.s)||1),
+      items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false};
+  }else RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+  if(SHEET)closeSheet();
+  go('recipe');
+  uiFormDraft(rcDraftId(),'#rc_form');
+}
+function rcResult(){
+  return recipeFood({name:RC.name,items:RC.items,cookedG:decNum(RC.w),servings:decNum(RC.s)});
+}
+function rcList(){
+  if(!RC.items.length)return'<p class="tiny dim">'+esc(t('food.rcEmpty'))+'</p>';
+  return RC.items.map(function(x,i){
+    return'<div class="rcing"><span class="grow"><span class="nm">'+usr(x.name)+'</span>'+
+      '<span class="tiny dim num">'+esc(t('food.kcalN',{n:fnum(x.per.kcal*x.g/100)}))+'</span></span>'+
+      '<input type="text" inputmode="decimal" autocomplete="off" id="rc_g'+i+'" maxlength="8" value="'+esc(fnum(x.g,1))+'" '+
+        'aria-label="'+esc(t('food.rcGramsOf',{name:x.name}))+'" oninput="rcGrams('+i+',this)">'+
+      '<span class="tiny dim">'+esc(tr('г'))+'</span>'+
+      '<button type="button" class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="rcDrop('+i+')">'+icon('trash',18)+'</button></div>';
+  }).join('');
+}
+function rcSum(){
+  const r=rcResult();
+  if(!r)return'';
+  const w=r.cook.w||r.parts.reduce(function(a,x){return a+x.g},0);
+  const macro=function(l,v){return macroL(l)+' '+(macroKnown(v)?fmtNum(fnum(v,1)):'—')};
+  return'<b class="num">'+esc(t('food.rcPer100',{kcal:fmtNum(fnum(r.per.kcal))}))+'</b>'+
+    '<span class="tiny dim num">'+esc(macro('p',r.per.p))+'  '+esc(macro('f',r.per.f))+'  '+esc(macro('c',r.per.c))+'</span>'+
+    '<span class="tiny dim num">'+esc(t('food.rcWhole',{g:fmtNum(fnum(w)),kcal:fmtNum(fnum(r.per.kcal*w/100))}))+'</span>'+
+    (r.cook.s>1?'<span class="tiny dim num">'+esc(t('food.rcServing',{g:fmtNum(fnum(w/r.cook.s)),kcal:fmtNum(fnum(r.per.kcal*w/r.cook.s/100))}))+'</span>':'');
+}
+/* Redraw only what depends on the ingredients; the fields keep the cursor. */
+function rcDraw(){
+  const l=$('#rc_list'); if(l)l.innerHTML=rcList();
+  const m=$('#rc_sum'); if(m)m.innerHTML=rcSum();
+  const b=document.querySelector('.k-bar [data-save]');
+  if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
+}
+function rcEdited(){rcRead();rcKeep();rcDraw()}
+function rcGrams(i,el){
+  const g=decNum(el.value); if(!RC.items[i])return;
+  if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=g;
+  rcKeep();
+  const m=$('#rc_sum'); if(m)m.innerHTML=rcSum();
+  const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
+}
+function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
+function rcAdd(){rcRead();rcKeep();FCAT=null;openSearch('food')}
+/* A food chosen while a recipe is open joins it, in the amount given. */
+function rcPut(f,g){
+  RC.items.push({name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}});
+  rcKeep();
+  while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
+  if(SHEET)closeSheet();
+  render();
+  toast(t('food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
+}
+function viewRecipe(){
+  const r=rcResult();
+  const body='<div id="rc_form">'+uiStack(
+    uiField({id:'rc_n',label:t('food.rcName'),value:RC.name,oninput:'rcEdited()'}),
+    '<div id="rc_list" class="k-stack">'+rcList()+'</div>',
+    uiBtn(t('food.rcAddIng'),'rcAdd()',''),
+    uiField({id:'rc_w',label:t('food.rcCooked'),mode:'decimal',value:RC.w,oninput:'rcEdited()'}),
+    uiField({id:'rc_s',label:t('food.rcServings'),mode:'numeric',value:RC.s,oninput:'rcEdited()'}),
+    '<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>')+
+    '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"></div>';
+  const bar=uiBtn(t('food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
+  return uiScreen({title:t('food.rcTitle'),body:body,bar:bar});
+}
+function rcSave(){
+  rcRead();
+  const f=rcResult();
+  if(!f){toast(t('food.rcIncomplete'));return}
+  const own=ST.food.custom||[];
+  const old=RC.key?own.find(function(x){return foodKey(x)===RC.key}):null;
+  ST.food.custom=[f].concat(own.filter(function(x){return foodKey(x)!==foodKey(f)&&(!old||x!==old)})).slice(0,200);
+  uiFormDone(rcDraftId());
+  RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+  while(NAV.length&&NAV[NAV.length-1].screen==='recipe')NAV.pop();
+  save();openPortion(f);
+}
+if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Рецепт',open:function(){openRecipe(null)}});
+
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
 function newFoodSheet(pre,note,marks){

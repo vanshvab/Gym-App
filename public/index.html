@@ -1473,7 +1473,7 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
    maximum-scale=1 in the viewport would also stop it, by taking pinch-zoom
    away from everyone for good — not a trade worth making. */
 input,select,textarea{font-size:16px}
-input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],input[type=datetime-local],select,textarea{
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],input[type=datetime-local],input[type=time],select,textarea{
   width:100%;padding:13px 14px;border-radius:var(--r-sm);background:var(--tile-2);border:1px solid var(--line);
   /* A form control carries an intrinsic minimum width of its own, and inside
      a flex or grid child that minimum wins over width:100%. The field then
@@ -2385,6 +2385,14 @@ textarea{resize:vertical;min-height:76px}
 .tlitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .tlitem .nm{display:block;font-weight:600;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlitem .tiny{display:block;margin-top:2px}
+.tlopen{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;text-align:left}
+.tlopen .grow{min-width:0}
+.rcopen{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:var(--r-sm);background:var(--ctl);font-weight:500;text-align:left}
+.rcing{display:flex;align-items:center;gap:var(--sp-2);min-height:48px}
+.rcing .grow{min-width:0;display:flex;flex-direction:column}
+.rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rcing input{width:84px;flex:none;text-align:right}
+.rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
 .tlmore{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-2)}
 
 /* ---- when to eat ---- */

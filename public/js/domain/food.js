@@ -104,6 +104,80 @@ function addFood(o){
   return true;
 }
 
+/* ---------- changing a diary entry ----------
+   A person edits an entry's amount, unit, day or time, or copies it to
+   another day; both are DECISIONS, so the entry carries `at` and the merge
+   (data/sync.js) takes the newer one whole. Grams stay the truth: unit and
+   qty are only how the amount was said, and a plain-grams entry writes them
+   as null (a field cannot be deleted across devices). */
+const foodEntry=id=>(ST.food.log||[]).find(function(f){return f.id===id})||null;
+/* What the form said, checked: null when it cannot be an entry. */
+function foodPatch(o){
+  if(!o||!foodAmountOk(o.g))return null;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||'')))return null;
+  const p={g:Math.round(o.g*10)/10,date:o.date,qty:null,unit:null};
+  if(o.unit&&o.unit!=='г'&&+o.qty>0){p.qty=+o.qty;p.unit=String(o.unit).slice(0,30)}
+  if(o.t!=null&&isFinite(o.t))p.t=clamp(Math.round(o.t),0,1439);
+  return p;
+}
+function editFood(id,o){
+  const e=foodEntry(id), p=foodPatch(o);
+  if(!e||!p)return null;
+  Object.assign(e,p,{at:Date.now()});
+  save();
+  return e;
+}
+/* The same food again, as a new entry (its own id), on the day and at the
+   time the form says. */
+function copyFood(id,o){
+  const e=foodEntry(id), p=foodPatch(o);
+  if(!e||!p)return null;
+  const c=Object.assign({},e,p,{id:uid(),at:Date.now()});
+  ST.food.log.push(c);
+  save();
+  return c;
+}
+/* Undo of a delete: the entry comes back under a NEW id, because the old one
+   is already in the tombstones (and may be on the other device by now). */
+function restoreFood(e){
+  if(!e||!foodAmountOk(e.g))return null;
+  const c=Object.assign({},e,{id:uid(),at:Date.now()});
+  ST.food.log.push(c);
+  save();
+  return c;
+}
+
+/* ---------- a recipe: one food made of several ----------
+   Ingredients with their weights, the weight after cooking (water leaves, so
+   100 g of the finished dish is not 100 g of what went in) and how many
+   servings it makes. The result is an ordinary own food with its energy and
+   macros PER 100 g OF THE FINISHED DISH, so logging 250 g of it is the same as
+   logging any other food. A macro that one ingredient does not give stays
+   unknown for the whole dish (null, shown as a dash), never counted as 0.
+   `parts` keeps what went in, so the recipe can be opened and changed. */
+const RECIPE_MAX_G=20000;
+function recipeFood(o){
+  o=o||{};
+  const name=String(o.name||'').trim().slice(0,80);
+  const items=(o.items||[]).filter(function(i){return i&&i.per&&foodAmountOk(i.g)});
+  if(!name||!items.length)return null;
+  const raw=items.reduce(function(a,i){return a+ +i.g},0);
+  const cooked=+o.cookedG>0?+o.cookedG:0;
+  const w=cooked||raw;
+  if(!(w>0)||w>RECIPE_MAX_G||raw>RECIPE_MAX_G)return null;
+  const per={};
+  ['kcal','p','c','f'].forEach(function(k){
+    per[k]=items.some(function(i){return !macroKnown(i.per[k])})?null
+      :Math.round(items.reduce(function(a,i){return a+ +i.per[k]*i.g/100},0)/w*1000)/10;
+  });
+  if(!(per.kcal>0))return null;
+  const servings=clamp(Math.round(+o.servings)||1,1,50);
+  return{name:name,src:'recipe',code:null,per:per,
+    units:servings>1?[{n:'порція',g:Math.round(w/servings*10)/10}]:[],
+    parts:items.map(function(i){return{name:String(i.name||'').slice(0,80),g:Math.round(+i.g*10)/10,per:{kcal:i.per.kcal,p:i.per.p,c:i.per.c,f:i.per.f}}}),
+    cook:{w:cooked||null,s:servings}};
+}
+
 /* ---------- favourites ----------
    A food is the same food when it has the same barcode, or — with no barcode
    — the same name. That is the key recents already de-duplicate on. */
@@ -111,7 +185,7 @@ function addFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food

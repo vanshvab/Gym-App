@@ -2871,6 +2871,8 @@ Object.assign(DICT,{
   "Двофотонна рентгенівська абсорбціометрія": "Dual-energy X-ray absorptiometry",
   "Скан у клініці, що точно розділяє тіло на жир, мʼязи й кістки, з похибкою близько 1–2 пунктів. Наприклад, DEXA може показати 16 %, а оцінка за фото — 13–19 %. Застосунок такого скану не робить: його оцінки лише наближені.": "A scan in a clinic that splits the body into fat, muscle and bone, off by about 1–2 points. For example, DEXA might show 16 % where a photo estimate says 13–19 %. The app does not do such a scan: its estimates are only approximate.",
   "Показник": "Metric",
+  "Змінити запис": "Edit entry",
+  "Рецепт": "Recipe",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",
