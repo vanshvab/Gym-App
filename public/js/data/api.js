@@ -609,13 +609,12 @@ function chatFit(){
   /* The keyboard is up when the visible height is well short of the window. */
   v.classList.toggle('kb',!!vv&&window.innerHeight-hgt>120);
 }
-if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
-  const refit=function(){
-    const t=document.getElementById('thread'), end=t&&t.scrollHeight-t.scrollTop-t.clientHeight<80;
-    chatFit(); if(end)chatToEnd(false);
-  };
-  window.visualViewport.addEventListener('resize',refit);
-  window.visualViewport.addEventListener('scroll',function(){chatFit()});
+/* Called by vvSync() in kit.js, the one keyboard listener: refit the open
+   chat, and keep the last message in sight if it was in sight. */
+function chatRefit(){
+  if(!document.getElementById('chatv'))return;
+  const t=document.getElementById('thread'), end=t&&t.scrollHeight-t.scrollTop-t.clientHeight<80;
+  chatFit(); if(end)chatToEnd(false);
 }
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */

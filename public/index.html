@@ -1772,7 +1772,12 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
-.sheet{background:var(--tile);border-radius:26px 26px 0 0;max-height:88vh;overflow-y:auto;
+.sheet{background:var(--tile);border-radius:26px 26px 0 0;overflow-y:auto;
+  /* Never taller than what can be seen: the limit is the visible height (--vvh
+     on #scrim, from visualViewport), so with the keyboard up the sheet's top,
+     title and ✕ stay on screen and its content scrolls inside it. 88vh
+     measured the whole window and the keyboard pushed the top off (K2). */
+  max-height:min(88dvh,calc(var(--vvh,100dvh) - max(16px,env(safe-area-inset-top,0px))));
   padding-block:10px 22px;
   padding-left:max(18px,env(safe-area-inset-left,0px));
   padding-right:max(18px,env(safe-area-inset-right,0px));
@@ -2651,6 +2656,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
    home indicator: whatever is on the bottom edge sits on the keyboard. */
 html.kb{--safe-b:0px;--nav-h:0px}
 html.kb nav.tabbar{display:none!important}
+html.kb body{padding-bottom:0}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
 .k-headr{display:flex;align-items:center;gap:var(--sp-2)}
@@ -2701,11 +2707,14 @@ html.kb nav.tabbar{display:none!important}
 /* The one BottomBar: on the bottom edge above the tab bar (or on the keyboard),
    full width, with the home-indicator inset inside it — never a floating slab. */
 .k-idle{visibility:hidden}
-.k-bar{position:sticky;bottom:var(--nav-h);z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
+.k-bar{position:sticky;bottom:calc(var(--nav-h) + var(--kbh,0px));z-index:5;display:flex;gap:var(--sp-2);align-items:center;margin-top:auto;
   margin-left:calc(-1 * max(18px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));
   padding:var(--sp-3) max(18px,env(safe-area-inset-right,0px)) calc(var(--sp-3) + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line)}
-body.k-hasbar main{padding-bottom:0}
+/* With the keyboard up (iOS lays it over the page) the page gets the
+   keyboard's height at its end, so its last line can still be scrolled above
+   the bar; 0 otherwise. */
+body.k-hasbar main{padding-bottom:var(--kbh,0px)}
 /* Nothing moves sideways. overflow-y:auto on its own turns overflow-x to auto
    as well (CSS computes the other axis that way), and iOS then lets a finger
    drag a whole sheet, page or search sideways and bounce it back. Every
@@ -2714,7 +2723,10 @@ body.k-hasbar main{padding-bottom:0}
    they move their own content, never the screen. main stays overflow-x:clip
    (hidden would make it a scroll container and unstick every sticky bar). */
 html,body{overscroll-behavior-x:none}
-.scrim,.sheet,.sheet .sfscroll,.srch,.srchbody,.chatv,.chatv .thread,.wheel,.whcol,.annames,textarea{overflow-x:hidden;overscroll-behavior-x:none}
+/* The fixed layers themselves never scroll at all (overflow-x:hidden alone
+   would turn their y axis to auto and let the scrim scroll a sheet off). */
+.scrim,.srch,.chatv{overflow:hidden;overscroll-behavior:none}
+.sheet,.sheet .sfscroll,.srchbody,.chatv .thread,.wheel,.whcol,.annames,textarea{overflow-x:hidden;overscroll-behavior-x:none}
 /* States (kit.js): spinner, status line, skeleton, progress, busy button. */
 .k-spin{flex:none;display:inline-block;width:1.1em;height:1.1em;border-radius:50%;box-sizing:border-box;
   border:2px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:k-rot .8s linear infinite}

@@ -53,10 +53,20 @@
 function vvSync(){
   if(typeof window==='undefined'||!window.visualViewport)return;
   const vv=window.visualViewport, r=document.documentElement;
-  r.style.setProperty('--vvh',Math.round(vv.height)+'px');
-  r.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');
+  const h=Math.round(vv.height), top=Math.round(vv.offsetTop);
+  r.style.setProperty('--vvh',h+'px');
+  r.style.setProperty('--vvt',top+'px');
+  /* iOS lays the keyboard OVER the page: the layout viewport keeps its height
+     and only the visual one shrinks. --kbh is how much of the layout
+     viewport's bottom the keyboard covers, so a bar sticky to the bottom can
+     stand on the keyboard instead of behind it. Where the browser shrinks the
+     page itself (resizes-content) it is 0. */
+  r.style.setProperty('--kbh',Math.max(0,Math.round(window.innerHeight-h-top))+'px');
   /* The keyboard is up when the visible height falls well short of the window. */
   r.classList.toggle('kb',window.innerHeight-vv.height>120);
+  /* Every layer that follows the keyboard is refitted from here, once. */
+  if(typeof fitScrim==='function')fitScrim();
+  if(typeof chatRefit==='function')chatRefit();
   kitFit();
 }
 /* A screen with a bottom bar fills the visible height, so a short page still

@@ -212,7 +212,11 @@ function LINT(o){
 const only0=(sheet,kb)=>sheet||kb==='x';
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
-(async()=>{
+/* Two halves, so each stays well inside the runner's time limit: this file
+   lints the screens, test/layout-lint-sheets.test.js the sheets. They share
+   the one baseline; each judges only its own lines (sheet ones start "sheet:"). */
+async function main(part){
+  const mine=k=>part==='sheets'?k.startsWith('sheet:'):!k.startsWith('sheet:');
   let P;
   try{P=await boot({lang:'uk',seed:'lifter',clock:LINT_CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
@@ -221,7 +225,7 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
   const found={}; // key -> first context
   for(const [dev,w,h] of DEVICES)for(const lang of LANGS){
     await pg.setViewportSize({width:w,height:h});
-    for(const S of SCREENS.concat(SHEETS)){
+    for(const S of (part==='sheets'?SHEETS:SCREENS)){
       const sheet=S.id.startsWith('sheet:');
       /* Full rules: with the keyboard on the iPhone 13. The sideways rules:
          with the keyboard on every iPhone. */
@@ -239,13 +243,15 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
             if(!kb&&!S.input&&await pg.$('#scrim input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#scrim textarea'))
               {S.input='#scrim input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#scrim textarea';kbs.push(dev==='13'?true:'x')}
           }
-          if(kb){await pg.setViewportSize({width:w,height:h-300});await pg.evaluate(function(i){const e=document.querySelector(i);if(e)e.focus();document.documentElement.classList.add('kb');document.documentElement.style.setProperty('--vvh',innerHeight+'px');if(typeof kitFit==='function')kitFit()},S.input)}
+          /* The keyboard as iOS raises it: the window keeps its height, only
+             visualViewport shrinks (probe.keyboard). */
+          if(kb)await P.keyboard(300,S.input);
           await pg.waitForTimeout(only0(sheet,kb)?140:260);
           const only=(sheet||kb==='x')?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
-          if(kb)await pg.setViewportSize({width:w,height:h});
-        }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=dev+'/'+lang}
+          if(kb)await P.keyboard(0);
+        }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=dev+'/'+lang;if(kb)await P.keyboard(0)}
         if(sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
       }
     }
@@ -255,11 +261,12 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
     let cur='';keys.forEach(k=>{const [s,c,sl]=k.split('|');if(s!==cur){cur=s;console.log('\n## '+s)}console.log('  '+c.padEnd(10)+sl+'   ('+found[k]+')')});
     const by={};keys.forEach(k=>{const c=k.split('|')[1];by[c]=(by[c]||0)+1});console.log('\nby check:',JSON.stringify(by),' total',keys.length);
   }
-  if(REBASE){fs.writeFileSync(BASE,JSON.stringify(keys,null,1)+'\n');console.log('baseline written: '+keys.length)}
-  const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
-  let fresh=keys.filter(k=>base.indexOf(k)<0), gone=base.filter(k=>keys.indexOf(k)<0);
+  const all=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
+  const others=all.filter(k=>!mine(k)), base=all.filter(mine);
+  if(REBASE){fs.writeFileSync(BASE,JSON.stringify(others.concat(keys).sort(),null,1)+'\n');console.log('baseline written: '+keys.length)}
+  let fresh=REBASE?[]:keys.filter(k=>base.indexOf(k)<0), gone=REBASE?[]:base.filter(k=>keys.indexOf(k)<0);
   /* --prune takes fixed lines out — the only edit to the list that needs no agreement. */
-  if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(base.filter(k=>keys.indexOf(k)>=0),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
+  if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(others.concat(base.filter(k=>keys.indexOf(k)>=0)).sort(),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
   await t('no screen has a layout violation that is not already on the list',async()=>{
     if(fresh.length)throw new Error(fresh.length+' new:\n    '+fresh.map(k=>k+'  ('+found[k]+')').join('\n    '));
   });
@@ -272,4 +279,6 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
   if(P.errors.length){console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '));fail++}
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
-})();
+}
+module.exports={main};
+if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

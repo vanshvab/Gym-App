@@ -75,8 +75,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   `uiList` / `uiRow`, `uiChips`, `uiField`, `uiBtn`, `uiStack`. No one-off margins, no `position:absolute`, no inline
   spacing: spacing is the `--sp-*` tokens and the `gap` of a kit container. A primitive never has an outer margin.
 - The keyboard has one implementation: `vvSync()` in kit.js keeps `--vvh` / `--vvt` / `html.kb` from `visualViewport`
-  (the viewport asks for `interactive-widget=resizes-content`). Every full-height layer sizes itself from those; with
-  the keyboard up the tab bar steps aside and nothing keeps room for the home indicator.
+  (the viewport asks for `interactive-widget=resizes-content`), plus `--kbh`, how much of the page the keyboard covers
+  where iOS lays it over the page. It is the only `visualViewport` listener and refits the sheet and the chat itself.
+  Every full-height layer sizes itself from those: a sheet is never taller than `--vvh`, the bottom bar stands on the
+  keyboard (`bottom: --kbh`); with the keyboard up the tab bar steps aside and nothing keeps room for the home
+  indicator. Tests raise the keyboard the iOS way — the window keeps its height, only `visualViewport` shrinks
+  (`probe.keyboard(px, field)`); `test/keyboard-steady.test.js` types 30 characters into every field on three iPhones.
 - Waiting, working, done and failed have one look, the kit's states: `uiWait` / `uiWaitIn` (spinner + what is
   happening, a live status), `uiSkel` (a list loading), `uiProgress` (a long job, `uiProgressSet` moves it),
   `uiBusy(button, work)` (spinner in the button at the same width, no second tap), `toast(msg,{kind})` for the

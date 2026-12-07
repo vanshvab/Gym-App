@@ -159,6 +159,30 @@ class Probe{
   }
   /* Page errors are never background noise. */
   clean(){ return !this.errors.length }
+  /* The keyboard the way iOS Safari does it: the window keeps its height and
+     only visualViewport shrinks (Chromium resizing the window is the Android
+     way, and hides the iOS bugs). px > 0 raises a keyboard that tall, 0 lowers
+     it. The app's one keyboard listener, vvSync(), is run as the real event
+     would run it. */
+  async keyboard(px,focus){
+    await this.page.evaluate(function(a){
+      if(!window.__realVV)window.__realVV=window.visualViewport;
+      if(a.px>0){
+        const h=innerHeight-a.px;
+        Object.defineProperty(window,'visualViewport',{configurable:true,value:{width:innerWidth,height:h,offsetTop:0,offsetLeft:0,
+          pageTop:scrollY,pageLeft:0,scale:1,addEventListener:function(){},removeEventListener:function(){}}});
+      }else Object.defineProperty(window,'visualViewport',{configurable:true,value:window.__realVV});
+      vvSync();
+      /* iOS then scrolls the focused field into the visible part, inside the
+         nearest box that can scroll (a sheet, a list). */
+      if(a.focus){const e=document.querySelector(a.focus);if(e){e.focus({preventScroll:true});
+        const vh=window.visualViewport.height, r=e.getBoundingClientRect(), d=r.bottom+8-vh;
+        if(d>0)for(let p=e.parentElement;p;p=p.parentElement){const c=getComputedStyle(p);
+          if(/auto|scroll/.test(c.overflowY)&&p.scrollHeight>p.clientHeight){p.scrollTop+=d;break}}}}
+    },{px:px||0,focus:focus||null});
+    await this.page.waitForTimeout(120);
+    return this;
+  }
   async shot(file){ await this.page.screenshot({path:file,fullPage:false}); return this }
   async close(){ await this.browser.close(); this.srv.close() }
 }
