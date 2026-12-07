@@ -122,3 +122,16 @@ strings('exform',{
   resetBody:     ['Name, muscles, equipment and type return to the catalogue. Your logged sets stay.', 'Назва, мʼязи, обладнання й тип повернуться до каталогу. Записані сети лишаться.'],
   editEx:        ['Edit exercise', 'Редагувати вправу'],
 });
+
+/* progress by exercise (domain/ex-progress.js) */
+strings('prog',{
+  title:       ['Progress by exercise', 'Прогрес по вправах'],
+  current:     ['Current', 'Поточні'],
+  all:         ['All', 'Усі'],
+  up:          ['Rising', 'Росте'],
+  flat:        ['Holding', 'Стоїть'],
+  down:        ['Falling', 'Падає'],
+  few:         ['Too few sessions to tell', 'Замало сесій, щоб сказати'],
+  none:        ['Nothing logged yet.', 'Записів ще немає.'],
+  noneCurrent: ['Nothing from the current plan or the last 4 weeks yet. Older history is under All.', 'Ще нічого з поточного плану чи за 4 тижні. Старіша історія — в «Усі».'],
+});

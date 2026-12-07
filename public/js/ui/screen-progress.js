@@ -66,22 +66,22 @@ function viewProg(){
   h+='<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>';
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
 
-  const used=allEx().filter(e=>ST.sessions.some(s=>s.entries.some(x=>x.exId===e.id)));
-  h+='<div class="sectitle">Прогрес по вправах</div>';
-  if(!used.length)h+='<p class="muted sm">Записів ще немає.</p>';
-  else{
-    h+='<div class="card">'+used.map((e,ei)=>{
-      const tr6=exTrend(e.id,6);
-      const first=tr6[0]?tr6[0].e1rm:0,last=tr6[tr6.length-1]?tr6[tr6.length-1].e1rm:0;
-      const d=first?((last-first)/first*100):0;
-      /* The movement in the reader's language (a lifter's own one as typed),
-         the numbers written the language's way, the change with a real minus. */
-      return'<div class="lrow"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+e.id+'\'})">'+
-        '<span class="nm sm">'+usr(exNameIn(e))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(ei===0?abbrInfo('E1RM'):'')+' '+
-        esc(t('prog.e1rmLine',{kg:fmtFix(last,1),n:tr6.length}))+'</div></button>'+
-        '<span class="pill '+(d>1?'ok':(d<-1?'bad':''))+'">'+esc(fmtSigned(d,1))+'%'+'</span></div>';
-    }).join('')+'</div>';
-  }
+  /* What is trained now by default; the whole history behind one tap.
+     Rising, holding, falling, then too few sessions (domain/ex-progress.js). */
+  const allEx_=!!ST.settings.exProgAll, rows=exProgressList(allEx_);
+  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div>'+
+    '<div id="expscope">'+uiChips([['cur',t('prog.current')],['all',t('prog.all')]],allEx_?'all':'cur','exProgScope')+'</div>';
+  if(!rows.length)h+='<p class="muted sm">'+esc(allEx_?t('prog.none'):t('prog.noneCurrent'))+'</p>';
+    const head={up:t('prog.up'),flat:t('prog.flat'),down:t('prog.down'),new:t('prog.few')};
+    let cur='';
+    rows.forEach((r,i)=>{
+      if(r.dir!==cur){h+=(cur?'</div>':'')+'<div class="tiny dim" style="margin:12px 2px 6px">'+esc(head[r.dir])+'</div><div class="card" data-dir="'+r.dir+'">';cur=r.dir}
+      h+='<div class="lrow" data-ex="'+esc(r.id)+'"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+esc(r.id)+'\'})">'+
+        '<span class="nm sm">'+usr(exNameIn(exById(r.id)))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(i===0?abbrInfo('E1RM'):'')+' '+
+        esc(t('prog.e1rmLine',{kg:fmtFix(r.e1rm,1),n:r.n}))+'</div></button>'+
+        (r.d==null?'':'<span class="pill '+(r.dir==='up'?'ok':r.dir==='down'?'bad':'')+'">'+esc(fmtSigned(r.d,1))+'%</span>')+'</div>';
+    });
+    h+='</div>';
 
   const fa=failAudit(28);
   if(fa.tot)h+='<div class="sectitle">Сети до відмови · 28 днів</div><div class="card">'+
@@ -91,3 +91,5 @@ function viewProg(){
     (fa.unrated?' Без RIR: '+fa.unrated+' сетів — вони не оцінюються.':'')+'</p></div>';
   return h;
 }
+
+function exProgScope(v){ST.settings.exProgAll=v==='all';save();const y=window.scrollY;render();window.scrollTo(0,y)}

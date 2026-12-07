@@ -36,6 +36,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
    so it is answered before the targets are read. Everything else is
    independent. */
 const CONTROLS=[
+  {name:'progress by exercise: All instead of Current, tapped on its chip',
+   do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
+   read:"ST.settings.exProgAll"},
+
   {name:'the model explainer on Strategy, put away with "Got it"',
    do:"TAB='strat';NAV=[];render();stratIntroDone()",
    read:"ST.food.modelIntro"},
