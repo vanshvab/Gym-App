@@ -29,6 +29,11 @@ function net(plan,seen){
     const p=plan[who];
     if(p==='hang')return new Promise((_,no)=>{const s=opt&&opt.signal;if(s)s.addEventListener('abort',()=>{const e=new Error('aborted');e.name='AbortError';no(e)})});
     if(typeof p==='number')return new Response('{}',{status:p});
+    /* An error in the provider's own documented envelope: Anthropic
+       {"type":"error","error":{"type","message"}}, DeepSeek/OpenAI
+       {"error":{"message","type","code"}}. */
+    if(p&&typeof p==='object')return new Response(JSON.stringify(who==='claude'?{type:'error',error:{type:p.type,message:p.message}}
+      :{error:{message:p.message,type:p.type,param:null,code:p.type}}),{status:p.status,headers:{'content-type':'application/json'}});
     const env=who==='claude'?{content:[{type:'text',text:p}],usage:{input_tokens:1700,output_tokens:300}}
       :{choices:[{message:{role:'assistant',content:p}}],usage:{prompt_tokens:1700,completion_tokens:300}};
     return new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}});
@@ -63,7 +68,8 @@ t('a provider that is down, rate-limited or hangs gives {off:"down"} and costs n
   for(const bad of [503,429,'hang']){
     const seen=[];const W=await boot({net:net({deepseek:bad},seen),env:ENV}),me=W.user('ivan');
     const r=await W.call('POST','food/label',{image:IMG,step:1},me);
-    is(r.data,{off:true,reason:'down'},String(bad));
+    const slow=bad==='hang';
+    is([r.data.off,r.data.reason,r.data.provider,r.data.status],[true,slow?'slow':'down','deepseek',slow?0:bad],String(bad));
     is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n,0,'released, not counted: '+bad);
   }
 });
@@ -95,7 +101,24 @@ t('bad input is 400 before any money is spent; no session is 401',async()=>{
 });
 t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()=>{
   const seen=[];const W=await boot({net:net({},seen),env:{}}),me=W.user('ivan');
-  is((await W.call('POST','food/label',{image:IMG,step:1},me)).data,{off:true,reason:'unset'});
+  is((await W.call('POST','food/label',{image:IMG,step:1},me)).data,{off:true,reason:'unset',provider:'deepseek'});
+});
+/* What Ivan saw on 7 Dec: a clear label, "the table could not be read", and
+   no way to tell why. A provider that refuses the request now says so, with
+   its status and its own short reason, so the phone can show it. */
+t('a provider that refuses (4xx) says who, the status and its own reason; the call stays on the ledger',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:{status:400,type:'invalid_request_error',message:'image input is not supported by this model'},
+    claude:{status:401,type:'authentication_error',message:'invalid x-api-key'}},seen),env:ENV}),me=W.user('ivan');
+  const a=await W.call('POST','food/label',{image:IMG,step:1},me), b=await W.call('POST','food/label',{image:IMG,step:2},me);
+  is([a.data.reason,a.data.provider,a.data.status,a.data.why],['refused','deepseek',400,'image input is not supported by this model']);
+  is([b.data.reason,b.data.provider,b.data.status,b.data.why],['refused','claude',401,'invalid x-api-key']);
+  is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='label'").get().n,2,'refused calls are kept');
+});
+t('an answer wrapped in a sentence still counts and is cached',async()=>{
+  const seen=[];const W=await boot({net:net({claude:'Here is the declaration:\n'+ANSWER+'\nHope this helps.'},seen),env:ENV}),me=W.user('ivan');
+  await W.call('POST','food/label',{image:IMG,step:2},me);
+  const again=await W.call('POST','food/label',{image:IMG,step:2},me);
+  is(again.data.cached,true); is(seen.length,1);
 });
 t('twelve label photos at once (a script, not a hand) pass no more than the burst ceiling',async()=>{
   const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({},ENV,{AI_BURST_MIN:'4'})}),me=W.user('ivan');
@@ -104,6 +127,15 @@ t('twelve label photos at once (a script, not a hand) pass no more than the burs
   const read=out.filter(r=>r.status===200&&r.data.text).length, limited=out.filter(r=>r.data&&r.data.reason==='limit').length;
   ok(read<=4,'read no more than the ceiling: '+read); is(read+limited,12);
   is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls WHERE user_id=?').get(me.id).n,read,'the ledger matches');
+});
+/* Ivan, 7 Dec: a limit is never the reason a label is not read. The cheap
+   models carry no daily allowance (row 81), so a day ceiling of 4 and a
+   tiny budget turn nothing away below the abuse guard's burst. */
+t('label photos under the burst ceiling are all read whatever the day allowance says',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({AI_USER_DAY:'1',AI_STRONG_DAY:'1'},ENV)}),me=W.user('ivan');
+  const img=i=>'data:image/png;base64,'+Buffer.from('under '+i).toString('base64');
+  const out=[];for(let i=0;i<8;i++)out.push(await W.call('POST','food/label',{image:img(i),step:1},me));
+  is(out.filter(r=>r.status===200&&r.data.text).length,8,'all read');
 });
 
 (async()=>{

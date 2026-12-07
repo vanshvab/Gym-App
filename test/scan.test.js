@@ -40,8 +40,7 @@ const MISSES=[
   'garofalo-high-protein-8000139939860.jpg -30','garofalo-high-protein-8000139939860.jpg half',
   'axa-4korn-barcode-7044416013622.jpg +30','axa-4korn-barcode-7044416013622.jpg -30',
   'first-price-egg-7035620053573.jpg +30','first-price-egg-7035620053573.jpg -30','first-price-egg-7035620053573.jpg half',
-  'ecorod-organic-4820153600065.jpg +30','ecorod-organic-4820153600065.jpg -30',
-  'anglamark-raris-7340011301660.jpg -30'
+  'ecorod-organic-4820153600065.jpg +30','ecorod-organic-4820153600065.jpg -30'
 ];
 
 /* EAN-13 by the book: guard 101, six digits in an L/G pattern picked by the

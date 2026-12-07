@@ -359,6 +359,7 @@ const AI_PRICE_FALLBACK = { in: 1.00, out: 4.00 };   /* an unknown model is assu
 const AI_STRONG = /sonnet|opus|mythos|fable/i;
 const aiTier = model => AI_STRONG.test(String(model || '')) ? 'strong' : 'light';
 const AI_TIMEOUT = 20000;
+const AI_IMG_TIMEOUT = 25000;
 
 const aiNum = (v, d) => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; };
 function aiLimits(env) {
@@ -566,7 +567,7 @@ async function aiAsk(env, me, kind, prompt, opt) {
      counted against the strong allowance from the start. */
   const dear = steps.map(s => s.model).find(m => aiTier(m) === 'strong') || steps[0].model;
   const seat = await aiReserve(env, me, kind, est, dear);
-  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry };
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
 
   /* What the earlier steps already cost: a reply that failed the caller's
      check (opt.next) was still paid for. */
@@ -618,7 +619,9 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
   const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
   if (!img) throw { retry: false };
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT);
+  /* A picture takes a model longer than text: 25 s, inside the phone's
+     30 s for a step, so the phone hears the real reason, not its own timeout. */
+  const timer = setTimeout(() => ctl.abort(), AI_IMG_TIMEOUT);
   try {
     const claude = name === 'claude';
     /* Each provider's own documented shape for an image in a message:
@@ -636,8 +639,16 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
         ? { model, max_tokens: maxTokens, temperature: 0, messages: [{ role: 'user', content }] }
         : { model, max_tokens: maxTokens, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
     });
-    if (res.status === 429 || res.status >= 500) throw { retry: true };
-    if (!res.ok) throw { retry: false };
+    if (!res.ok) {
+      /* The provider's own short reason ("image input is not supported",
+         "invalid x-api-key") travels back with the status, so the phone can
+         say what really happened. It is the provider's text about our
+         request, never the photo or anything the person wrote. */
+      let why = '';
+      try { const j = await res.json(); why = String((j.error && (j.error.message || j.error.type)) || j.message || '').slice(0, 160) } catch (x) {}
+      console.warn('ai image', name, model, res.status, why);
+      throw { retry: res.status === 429 || res.status >= 500, status: res.status, why };
+    }
     const d = await res.json();
     const text = claude
       ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
@@ -645,8 +656,10 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
     const u = d.usage || {};
     return { text: String(text || ''), tin: u.input_tokens || u.prompt_tokens || 0, tout: u.output_tokens || u.completion_tokens || 0, model, provider: name };
   } catch (e) {
-    if (e && e.retry === false) throw e;
-    throw { retry: true };
+    if (e && (e.retry === false || e.status)) throw e;
+    const slow = e && e.name === 'AbortError';
+    console.warn('ai image', name, model, slow ? 'timeout' : 'network', String(e && e.message || '').slice(0, 120));
+    throw { retry: true, slow };
   } finally { clearTimeout(timer); }
 }
 /* Returns {text,provider,model,cached?} or {off:true,reason}. `opt.hash`
@@ -655,7 +668,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
   const L = aiLimits(env);
-  if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset' };
+  if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
   if (opt.hash) {
     const hit = await env.DB.prepare('SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2')
@@ -675,9 +688,14 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
     ).bind(opt.hash, kind, r.text, now()).run();
     return { text: r.text, provider: r.provider, model: r.model };
   } catch (e) {
-    if (e && e.retry === false) return { off: true, reason: 'refused' };
+    /* refused: the provider said no to this request (4xx — a bad key, a
+       model that takes no pictures); down: it did not answer (5xx, 429, a
+       network error); slow: past AI_IMG_TIMEOUT. A refused call is kept in
+       the ledger, the others cost nothing and are released. */
+    const out = { off: true, provider: name, model, status: (e && e.status) || 0, why: (e && e.why) || '' };
+    if (e && e.retry === false) return Object.assign(out, { reason: 'refused' });
     await aiRelease(env, seat.id);
-    return { off: true, reason: 'down' };
+    return Object.assign(out, { reason: e && e.slow ? 'slow' : 'down' });
   }
 }
 /* Every number an explanation is allowed to say: the ones the rules counted,
@@ -1124,6 +1142,14 @@ const AI_VISION_PROMPT =
    the second model, or the person, when it does not hold. Bump the version
    when the wording changes: it is part of the cache key. */
 const AI_LABEL_V = 'label-2';
+/* The JSON object in a model's answer: the whole answer, or the span from
+   its first "{" to its last "}" when the model wrapped it in a sentence or a
+   code fence despite being told not to. */
+function aiJsonObject(t) {
+  const s = String(t || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { const o = JSON.parse(s.slice(a, b + 1)); return o && typeof o === 'object' ? o : null } catch (e) { return null }
+}
 const AI_LABEL_PROMPT = [
   'You read the nutrition declaration on a photo of a food package and return ONLY a JSON object, no prose, no code fence.',
   'The declaration may be a table or a paragraph, in any language (Norwegian bokmål or nynorsk, Swedish, Danish, Finnish, Estonian, Latvian, Lithuanian, English, German, Italian, Ukrainian), with several languages on one row separated by "/".',
@@ -1483,9 +1509,9 @@ async function api(req, env, url, ctx) {
     const hash = await aiHash(AI_LABEL_V + ':' + step + ':' + img);
     const r = await aiAskImage(env, me, 'label', name, AI_LABEL_PROMPT, img, {
       hash, maxTokens: 700,
-      /* Only an answer that is at least a JSON object is kept; whether its
-         numbers hold is the phone's call, after it arrives. */
-      valid: t => { try { const o = JSON.parse(String(t).replace(/^\s*```(?:json)?|```\s*$/g, '')); return !!o && typeof o === 'object' && !!o.per100 } catch (e) { return false } },
+      /* Only an answer that holds a JSON object with per100 is kept; whether
+         its numbers hold is the phone's call, after it arrives. */
+      valid: t => { const o = aiJsonObject(t); return !!o && !!o.per100 },
     });
     return json(r);
   }

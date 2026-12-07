@@ -77,10 +77,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await pg.evaluate(()=>closeSheet());await settle(1200);
     eq([await screen(),await sheetOpen()],[null,false],'no page opened behind the person\'s back');
   });
-  await t('a code nobody has says so, with the label and by-hand ways in',async()=>{
+  await t('a code nobody has goes straight to photographing the label, keeping the code',async()=>{
     mode='ok';
     await pg.evaluate(()=>{NAV=[];render();lookupCode('4000000000000')});await settle(300);
-    eq(await pg.$$eval('#scrim .sheetc .btn',b=>b.length),2);
+    eq(await pg.evaluate(()=>LABEL_CODE),'4000000000000');
+    eq(await pg.$eval('#scancode',e=>e.textContent.indexOf('4000000000000')>=0),true);
   });
   await t('no page errors',async()=>eq(P.errors,[]));
   await P.close();

@@ -28,9 +28,16 @@ ZXingWASM.prepareZXingModule({
 });
 
 /* What is printed on food: EAN-13/8, UPC-A/E, ITF-14 on multipacks, Code 128
-   on some own-brand and deli labels. Fewer formats is faster. */
-const FORMATS=['EAN13','EAN8','UPCA','UPCE','ITF','Code128'];
-const OPTS={tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,formats:FORMATS,maxNumberOfSymbols:1};
+   on some own-brand and deli labels, and — on fresh meat, fish and ready
+   meals — a GS1 DataMatrix or a QR code (GS1 Digital Link) holding the
+   product number with the batch and the date. Norfersk Karbonadedeig has
+   only a DataMatrix.
+   textMode HRI writes GS1 data as "(01)07020097009833(17)…", which the page
+   reads the product number from (gtinFrom in domain/food.js). Up to four
+   codes are returned from one frame: a packet can carry a recipe QR next to
+   its barcode, and the page takes the first that holds a product number. */
+const FORMATS=['EAN13','EAN8','UPCA','UPCE','ITF','Code128','DataMatrix','QRCode'];
+const OPTS={tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,formats:FORMATS,textMode:'HRI',maxNumberOfSymbols:4};
 /* The long side a frame is read at. 1280 keeps a small code's bars two
    pixels wide or more from a 1080p camera; going lower lost King Oscar. */
 const LONG=1280;
@@ -68,8 +75,9 @@ function view(src,t){
 
 async function read(src,tries){
   for(const t of tries){
-    const r=await ZXingWASM.readBarcodes(view(src,t),OPTS);
-    if(r&&r[0]&&r[0].text)return {text:r[0].text,format:r[0].format,angle:t.deg||0,how:t.full?'full':t.tile?'tile':t.deg?'turn':'frame'};
+    const r=(await ZXingWASM.readBarcodes(view(src,t),OPTS)||[]).filter(function(x){return x&&x.text});
+    if(r.length)return {text:r[0].text,format:r[0].format,texts:r.map(function(x){return x.text}),formats:r.map(function(x){return x.format}),
+      angle:t.deg||0,how:t.full?'full':t.tile?'tile':t.deg?'turn':'frame'};
   }
   return null;
 }

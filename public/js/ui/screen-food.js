@@ -1225,10 +1225,12 @@ function lookupCode(code){
         '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">'+esc(t('food.enterByHand'))+'</button>');
     });
 }
+/* A code the shop database does not know goes straight to the label: the
+   camera opens on Label with the code kept, the table is read, and the food
+   is saved under that code — so the next scan of the same packet finds it on
+   this phone at once (foodByCode looks here first). */
 function lookupMiss(code){
-  sheet('<h3>Не знайдено</h3><p class="muted sm">Цього коду немає в базі. Відскануй етикетку — числа прочитаються самі — або введи вручну.</p>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="scanSheet(\'label\')">Сканувати етикетку</button>'+
-    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">Ввести вручну</button>');
+  scanSheet('label',{code:String(code)});
 }
 /* ---------- the camera: barcode and label ----------
    One camera, two modes, switched over the picture the way MacroFactor does
@@ -1241,8 +1243,13 @@ function lookupMiss(code){
    the track rather than the browser name, and says so plainly when the phone
    will not do it. */
 let SCANMODE='barcode';
-function scanSheet(mode){
+/* The code a label photo will be saved under: set when the camera opens on
+   Label because a scanned code was not found, cleared by any other opening
+   and by switching to Barcode. */
+let LABEL_CODE=null;
+function scanSheet(mode,opt){
   SCANMODE=mode==='label'?'label':'barcode';
+  LABEL_CODE=opt&&opt.code&&SCANMODE==='label'?String(opt.code):null;
   sheet('<h3>Сканер</h3><div class="cam" id="cam" data-mode="'+SCANMODE+'">'+
     '<video id="scanvideo" playsinline muted></video>'+
     '<div class="camframe" aria-hidden="true"></div>'+
@@ -1257,8 +1264,12 @@ function scanSheet(mode){
       '</div></div>'+
     '<button class="camshot" id="cm_s" aria-label="'+esc(tr('Зняти етикетку'))+'" onclick="labelShot()"><i></i></button>'+
     '</div>'+
-    '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+scanHint()+'</p>'+
-    '<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>');
+    /* Why the camera opened on Label, in a line of its own that a camera
+       error in #scanmsg cannot overwrite. */
+    (LABEL_CODE?'<p class="sm" id="scancode" style="margin:10px 0 0">'+esc(t('food.missToLabel',{code:LABEL_CODE}))+'</p>':'')+
+    '<p class="tiny muted" id="scanmsg" style="margin-top:10px">'+esc(scanHint())+'</p>'+
+    (LABEL_CODE?'<button class="btn block ghost sm" id="cm_hand" style="margin-top:6px" onclick="stopScan();newFoodSheet({code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button>'
+      :'<button class="btn block ghost sm" style="margin-top:6px" onclick="stopScan();codeSheet()">Ввести код вручну</button>'));
   startScan();
 }
 function scanHint(){
@@ -1269,6 +1280,7 @@ function scanHint(){
    would tear the video out from under the stream. */
 function scanMode(m){
   SCANMODE=m==='label'?'label':'barcode';
+  if(SCANMODE==='barcode'){LABEL_CODE=null;const sc=$('#scancode');if(sc)sc.remove()}
   const c=$('#cam'); if(c)c.setAttribute('data-mode',SCANMODE);
   const b=$('#cm_b'), l=$('#cm_l');
   if(b)b.setAttribute('aria-selected',String(SCANMODE==='barcode'));
@@ -1336,15 +1348,41 @@ function labelWait(step){
 }
 /* Why the label could not be read, and the two ways on. */
 const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
-  unread:'food.labelFail_unread',photo:'food.labelFail_photo'};
+  unread:'food.labelFail_unread',photo:'food.labelFail_photo',unset:'food.labelFail_unset',models:'food.labelFail_models'};
+const LABEL_MODEL={deepseek:'DeepSeek',claude:'Claude'};
+const LABEL_WHY={unset:'food.labelWhy_unset',refused:'food.labelWhy_refused',down:'food.labelWhy_down',slow:'food.labelWhy_slow',
+  net:'food.labelWhy_net',shape:'food.labelWhy_shape',limit:'food.labelWhy_limit'};
+/* What each model did, one short phrase each — the real reason, shown under
+   the message: "DeepSeek: refused the request (400 · image input is not
+   supported) · Claude: not set up". */
+function labelTries(tries){
+  return (tries||[]).map(function(x){
+    const said=x.status?x.status+(x.why?' · '+x.why:''):'';
+    return (LABEL_MODEL[x.model]||x.model)+': '+t(LABEL_WHY[x.what]||LABEL_WHY.down,{status:said});
+  }).join(' · ');
+}
+/* The main reason, from what the two models did: both not set up → the
+   server is not configured; a model that answered without a table → the
+   photo; refused, down, slow or unreachable → our side, not the photo. */
+function labelWhy(tries){
+  const w=(tries||[]).map(function(x){return x.what});
+  if(!w.length)return 'unread';
+  if(w.every(function(x){return x==='unset'}))return 'unset';
+  if(w.indexOf('limit')>=0)return 'limit';
+  if(w.indexOf('shape')>=0)return 'unread';
+  if(w.every(function(x){return x==='net'})&&typeof navigator!=='undefined'&&navigator.onLine===false)return 'offline';
+  return 'models';
+}
 /* A ceiling reached (worker aiRoom): said with when it can be tried again. */
 let LABEL_LIMIT=null;
-function labelFail(why){
+function labelFail(why,tries){
+  const detail=tries&&tries.length?labelTries(tries):'';
   const say=why==='limit'&&LABEL_LIMIT?aiLimitText(LABEL_LIMIT):t(LABEL_FAIL[why]||LABEL_FAIL.unread);
   sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(say)+'</p>'+
+    (detail?'<p class="tiny muted" id="label_why" style="margin:8px 0 0">'+esc(detail)+'</p>':'')+
     (LABEL_PHOTO?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
-    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\'})">'+esc(t('food.labelByHand'))+'</button></div>');
+    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\',code:LABEL_CODE})">'+esc(t('food.labelByHand'))+'</button></div>');
 }
 /* One step: the answer checked, or {off} / {error}. */
 async function labelAsk(img,step){
@@ -1352,10 +1390,13 @@ async function labelAsk(img,step){
   const timer=setTimeout(function(){if(ac)ac.abort()},LABEL_STEP_MS);
   try{
     const j=await api('food/label',Object.assign({method:'POST',body:{image:img,step:step}},ac?{signal:ac.signal}:{}));
-    if(j&&j.off)return {off:j.reason,limit:j.reason==='limit'?j:null};
+    if(j&&j.off)return {off:j.reason,limit:j.reason==='limit'?j:null,status:j.status||0,why:j.why||''};
     const r=j&&j.text?labelRead(j.text):null;
     return r?{read:r}:{error:'shape'};
-  }catch(e){return {error:e&&e.name==='AbortError'?'slow':'net'}}
+  }catch(e){
+    const slow=e&&(e.name==='AbortError'||e.code==='timeout');
+    return {error:slow?'slow':e&&(e.code==='offline'||e.code==='unreachable')?'net':'down',status:e&&e.status||0};
+  }
   finally{clearTimeout(timer)}
 }
 async function readLabel(blob){
@@ -1369,24 +1410,27 @@ async function readLabel(blob){
   labelWait(1);
   let img; try{img=await labelJpeg(blob)}catch(e){labelFail('photo');return}
   if(!live())return;                             // closed while the photo was being prepared
-  let best=null, off=null;
+  let best=null;
+  const tries=[];
   for(const step of [1,2]){
     if(step>1)labelWait(step);
     const a=await labelAsk(img,step);
     if(!live())return;                           // closed while waiting: nothing opens behind the person's back
-    if(a.off){off=a.off;if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
+    const model=step===1?'deepseek':'claude';
+    if(a.off||a.error){tries.push({model:model,what:a.off||a.error,status:a.status||0,why:a.why||''});if(a.off==='limit'){LABEL_LIMIT=a.limit;break}continue}
     if(a.read&&a.read.ok){best=a.read;break}
     /* Not good enough to stop on: kept if it is the best seen, and the next
        model asked. Fewer doubtful fields is better. */
     if(a.read&&(!best||a.read.fields.length<best.fields.length))best=a.read;
   }
-  if(!best){labelFail(off==='limit'?'limit':(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'unread');return}
+  if(!best){labelFail(labelWhy(tries),tries);return}
   labelForm(best);
 }
 /* The checked read in the form: doubtful fields marked, and a line saying what
    to compare with the packet. */
 function labelForm(r){
   const food=labelFood(r);
+  if(LABEL_CODE)food.code=LABEL_CODE;
   const formField={kcal:'nf_k',protein:'nf_p',carbs:'nf_c',fat:'nf_f'};
   const marks=r.fields.map(function(k){return formField[k]}).filter(Boolean);
   const basis=r.basis==='ml'?t('food.labelPerMl'):t('food.labelPerG');
@@ -1406,7 +1450,19 @@ function labelForm(r){
    Frames go to the worker as fast as it reads them, never queued: while one
    is being read the next camera frame is simply skipped, so the reader is
    always on the newest picture. That is 10–15 a second on a phone. */
-const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
+const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf','data_matrix','qr_code'];
+/* A native detector that does not know DataMatrix or QR refuses the whole
+   list; it then gets the retail formats alone rather than nothing. */
+function scanDetector(){
+  try{return new window.BarcodeDetector({formats:SCAN_FORMATS})}
+  catch(e){try{return new window.BarcodeDetector({formats:SCAN_FORMATS.slice(0,6)})}catch(x){return null}}
+}
+/* The product number among what was read: the first code that holds one
+   (a recipe QR next to the barcode holds none and is passed over). */
+function scanGtin(texts){
+  for(const x of texts||[]){const g=gtinFrom(x);if(g)return g}
+  return null;
+}
 let SCANW=null, SCANW_N=0;
 const SCANW_WAIT={};
 let SCANW_DEAD=false;
@@ -1452,12 +1508,15 @@ function scanPhoto(input){
   const done=c=>{stopScan();lookupCode(c)};
   const fail=()=>msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.');
   if('BarcodeDetector' in window){
-    createImageBitmap(f).then(b=>new window.BarcodeDetector({formats:SCAN_FORMATS}).detect(b))
-      .then(r=>{(r&&r.length)?done(r[0].rawValue):fail()}).catch(fail);
-    return;
+    const det=scanDetector();
+    if(det){
+      createImageBitmap(f).then(b=>det.detect(b))
+        .then(r=>{const g=scanGtin((r||[]).map(x=>x.rawValue));g?done(g):fail()}).catch(fail);
+      return;
+    }
   }
   createImageBitmap(f,{imageOrientation:'from-image'})
-    .then(b=>scanRead(b,true)).then(r=>{r&&r.text?done(r.text):fail()}).catch(fail);
+    .then(b=>scanRead(b,true)).then(r=>{const g=r&&scanGtin(r.texts||[r.text]);g?done(g):fail()}).catch(fail);
 }
 let SCAN=null;
 /* The camera: the back one, 1080p where the phone gives it (a small code
@@ -1489,16 +1548,17 @@ function startScan(){
     v.setAttribute('playsinline','');v.muted=true;
     camShow(v,stream);
     scanTune(stream.getVideoTracks()[0]);
-    const det=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:SCAN_FORMATS}):null;
+    const det=('BarcodeDetector' in window)?scanDetector():null;
     if(!det&&!scanWorker()){msg(t('food.scanNoWorker'));return}
     const me=SCAN;
     const next=()=>{if(SCAN!==me)return;me.t=setTimeout(frame,66)};       // at most ~15 a second
     const frame=()=>{
       if(SCAN!==me)return;
       if(SCANMODE!=='barcode'||!v.videoWidth){next();return}
-      if(det){det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue);else next()}).catch(next);return}
+      if(det){det.detect(v).then(r=>{const g=scanGtin((r||[]).map(x=>x.rawValue));if(g)hit(g);else next()}).catch(next);return}
       createImageBitmap(v).then(b=>scanRead(b,false)).then(r=>{
-        if(r&&r.text){hit(r.text);return}
+        const g=r&&r.text?scanGtin(r.texts||[r.text]):null;
+        if(g){hit(g);return}
         if(r&&r.error&&SCANW_DEAD){msg(t('food.scanWorkerFail'));return}
         next()}).catch(next);
     };

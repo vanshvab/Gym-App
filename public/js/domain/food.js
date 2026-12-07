@@ -11,6 +11,44 @@ const dayTotals=d=>sumFood(dayFood(d));
    read a 13-digit EAN as the 12-digit UPC-A it extends ("0" in front), and
    the same tin must not be "not found" because of it. */
 const codeKey=c=>String(c==null?'':c).replace(/\D/g,'').replace(/^0+/,'');
+/* ---------- what a code on a packet holds ----------
+   A retail barcode (EAN-13/8, UPC) holds the product number, the GTIN, and
+   nothing else. Fresh meat, fish and ready meals increasingly carry a GS1
+   DataMatrix or a QR code instead or as well: the GTIN plus the batch, the
+   use-by date, the weight. Norfersk Karbonadedeig (Ivan, 7 Dec) has only a
+   DataMatrix. gtinFrom() takes what any of them read as and returns the
+   product number to look up, or null when the code holds none (a QR with a
+   recipe link):
+     "7020097009833"                                  plain digits, as read
+     "(01)07020097009833(17)261215(10)L4521"          GS1 DataMatrix / QR, HRI text
+     "\u001d0107020097009833172612151…"               the same, raw, FNC1 as GS
+     "]d2010702009700983317…"                          raw with the symbology id
+     "https://id.gs1.org/01/07020097009833/10/L4521"  GS1 Digital Link (any domain;
+                                                      "gtin" is the long name of 01)
+   A GTIN-14 that starts with 0 is the GTIN-13 on the shelf (the leading 0
+   only pads it): 07020097009833 → 7020097009833. Inside GS1 data the check
+   digit must hold — a misread digit is no product, not a wrong one. */
+function gtinCheckOk(d){
+  if(!/^\d{8}$|^\d{12,14}$/.test(d))return false;
+  let sum=0;
+  for(let i=d.length-2,w=3;i>=0;i--,w=4-w)sum+=(+d[i])*w;
+  return (10-sum%10)%10===+d[d.length-1];
+}
+function gtinShelf(d){return d.length===14&&d[0]==='0'?d.slice(1):d}
+function gtinFrom(text){
+  let s=String(text==null?'':text).trim().replace(/^\][A-Za-z]\d/,'');
+  if(/^\d{6,14}$/.test(s))return gtinShelf(s);
+  let m=/\(01\)\s*(\d{14})/.exec(s);
+  if(!m)m=/^[\u001d]?01(\d{14})/.exec(s);
+  if(!m&&/^https?:\/\//i.test(s)){
+    const path=s.replace(/^https?:\/\/[^/]+/i,'').split(/[?#]/)[0].split('/').filter(Boolean);
+    for(let i=0;i<path.length-1;i++){
+      if((path[i]==='01'||path[i].toLowerCase()==='gtin')&&/^\d{8,14}$/.test(path[i+1])){m=[0,('00000000000000'+path[i+1]).slice(-14)];break}
+    }
+  }
+  if(!m||!gtinCheckOk(m[1]))return null;
+  return gtinShelf(m[1]);
+}
 /* The person's own copy of a product wins over everything: a food they made
    or corrected, then a favourite, then a recent one, then the newest logged
    entry with that code. Only when none has it does the search go out to

@@ -97,6 +97,21 @@ t('King Oscar with one misread protein is flagged, not "repaired" by moving rows
   eq([r.per.protein,r.per.fat,r.per.salt],[16.2,k.per100.fat,k.per100.salt],'as read');
   eq(r.ok,false); ok(r.fields.includes('protein'),'protein marked');
 });
+/* Ivan's photo, 7 Dec: Norfersk Karbonadedeig (7020097009833), declaration
+   on one line in Norwegian — "Næringsinnhold pr 100g: Energi 525kJ/125kcal,
+   fett 5,0g hvorav mettede 2,3g, karbohydrat 0,0g hvorav sukkerarter 0,0g,
+   protein 20,0g, salt 0,1g". By hand: 4·20 + 4·0 + 9·5 = 125 kcal, exactly
+   as printed; 125 kcal × 4.184 = 523 kJ against 525 printed. It must pass. */
+t('Norfersk Karbonadedeig, read as printed, passes the check',()=>{
+  const r=X.labelRead(JSON.stringify({basis:'g',per100:{kj:525,kcal:125,fat:5.0,sat:2.3,carbs:0.0,sugar:0.0,fiber:null,protein:20.0,salt:0.1},
+    portion:null,name:'Norfersk Karbonadedeig',pack:null,confidence:{kj:.95,kcal:.95,fat:.95,sat:.95,carbs:.95,sugar:.95,fiber:0,protein:.95,salt:.95}}));
+  eq(r.ok,true,'ok'); eq(r.fields,[],'nothing marked'); eq(r.shifted,null);
+  eq([r.per.kcal,r.per.protein,r.per.fat,r.per.carbs],[125,20,5,0]);
+});
+t('the same answer wrapped in a sentence by the model is still read',()=>{
+  const r=X.labelRead('Here is the JSON:\n{"basis":"g","per100":{"kj":525,"kcal":125,"fat":5,"sat":2.3,"carbs":0,"sugar":0,"fiber":null,"protein":20,"salt":0.1},"portion":null,"name":null,"pack":null,"confidence":{}}\nDone.');
+  eq(!!r,true); eq(r.per.kcal,125);
+});
 t('King Oscar: the "per boks 60 g" column taken for per 100 g adds up by energy, and is still caught',()=>{
   const k=E.products['king-oscar-tuna-7027110111870'], wrong=answer(k);
   wrong.per100=Object.assign({},wrong.portion.values);              // the model copied the 60 g column into per100

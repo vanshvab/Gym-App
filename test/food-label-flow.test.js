@@ -108,6 +108,23 @@ const portionTaken=JSON.stringify(Object.assign(JSON.parse(right),{per100:JSON.p
     await read(); eq(asked,[1]);
     eq(await pg.$eval('#label_fail p',e=>e.textContent),'Too many AI requests in a row. Try again in 5 minutes.');
   });
+  /* What Ivan saw on 7 Dec: a clear label and "the table could not be read",
+     whatever had really gone wrong. Now each model's outcome is said. */
+  await t('both models failing on our side: says it is not the photo, and what each model did',async()=>{
+    plan={1:{off:true,reason:'refused',provider:'deepseek',status:400,why:'image input is not supported'},2:{off:true,reason:'unset',provider:'claude'}};asked=[];
+    await read(); eq(asked,[1,2]);
+    eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_models')"));
+    eq(await pg.$eval('#label_why',e=>e.textContent),'DeepSeek: refused the request (400 · image input is not supported) · Claude: not set up');
+  });
+  await t('neither model set up: says the server is not configured',async()=>{
+    plan={1:{off:true,reason:'unset',provider:'deepseek'},2:{off:true,reason:'unset',provider:'claude'}};asked=[];
+    await read(); eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_unset')"));
+  });
+  await t('a model that answers without a table: the photo is the reason',async()=>{
+    plan={1:'I cannot see a nutrition table.',2:{off:true,reason:'down',provider:'claude',status:503}};asked=[];
+    await read(); eq(await pg.$eval('#label_fail p',e=>e.textContent),await v("t('food.labelFail_unread')"));
+    eq(await pg.$eval('#label_why',e=>e.textContent),'DeepSeek: answered without a nutrition table · Claude: didn’t answer');
+  });
   await t('offline and signed out: no request at all, the reason said',async()=>{
     asked=[];
     await pg.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false})});

@@ -31,7 +31,7 @@ t('both decode paths read the same formats: what is printed on food',()=>{
 t('frames are never queued, and the worker stops with the scanner',()=>{
   ok(/function stopScan\(\)\{[\s\S]*?scanWorkerStop\(\)/.test(UI),'stopScan stops the worker');
   ok(/postMessage\(\{id:id,frame:frame,still:!!still\},\[frame\]\)/.test(UI),'the frame is transferred, not copied');
-  ok(/scanRead\(b,false\)\)\.then\(r=>\{\s*if\(r&&r\.text\)\{hit\(r\.text\);return\}[\s\S]{0,160}?next\(\)\}\)/.test(UI),'the next frame is taken only after this one is read');
+  ok(/scanRead\(b,false\)\)\.then\(r=>\{[\s\S]{0,120}?if\(g\)\{hit\(g\);return\}[\s\S]{0,160}?next\(\)\}\)/.test(UI),'the next frame is taken only after this one is read');
 });
 t('the camera asks for 1080p, continuous focus and a little zoom where the phone allows',()=>{
   ok(/width:\{ideal:1920\},height:\{ideal:1080\}/.test(UI));

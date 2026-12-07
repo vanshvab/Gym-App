@@ -54,7 +54,11 @@ function labelNum(v){
 function labelFromAI(reply){
   let o=reply;
   if(typeof o==='string'){
-    try{o=JSON.parse(o.trim().replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(e){return null}
+    /* The object itself, or the span from the first "{" to the last "}"
+       when the model wrapped it in a sentence or a code fence. */
+    const a=o.indexOf('{'), b=o.lastIndexOf('}');
+    if(a<0||b<=a)return null;
+    try{o=JSON.parse(o.slice(a,b+1))}catch(e){return null}
   }
   if(!o||typeof o!=='object'||!o.per100||typeof o.per100!=='object')return null;
   const per={}, conf={}, c=o.confidence&&typeof o.confidence==='object'?o.confidence:{};
