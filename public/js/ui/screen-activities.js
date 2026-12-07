@@ -145,10 +145,13 @@ const REC_V={go:['ok','Можна тренуватись на повну','По�
   easy:['bad','Краще легкий день','Кілька показників помітно гірші за норму. Зроби легке тренування на половину сетів або відпочинь.']};
 const REC_MODES=[['day','День'],['week','Тиждень'],['month','Місяць'],['q','3 міс']];
 const REC_PREV={week:'проти попередніх 7 днів',month:'проти попередніх 30 днів',q:'проти попередніх 90 днів'};
-let RECP={mode:'day',off:0,k:'sleep'};
+let RECP={mode:'day',off:0};
 function recMode(m){RECP.mode=m;RECP.off=0;render()}
 function recNav(d){RECP.off=Math.max(0,RECP.off+d);render()}
-function recPick(k){RECP.k=k;render()}
+/* The metric last looked at is a choice the lifter made: kept in settings,
+   so it is the slide that opens next time, on this phone and the next. */
+function recK(){return(ST.settings&&ST.settings.recK)||'sleep'}
+function recPick(k){ST.settings.recK=k;save();recSlideTo(k,true)}
 
 const recClock=min=>{min=Math.round(min);return Math.floor(min/60)+':'+String(min%60).padStart(2,'0')};
 /* A metric's value the way a row prints it: sleep as 7:05, steps with their
@@ -299,22 +302,57 @@ function recChart(m,mode){
 }
 function recPeriodCard(S){
   if(!S||!S.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(tr('За цей період даних годинника немає. Перейди на інший період стрілками.'))+'</p></div>';
-  const m=S.metrics.find(x=>x.k===RECP.k)||S.metrics[0], d=recDelta(m);
-  const cell=(l,x)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+esc(recFmt(m.k,x.v))+'</b><small>'+esc(recDay(x.date))+'</small></div>';
+  const k=S.metrics.some(x=>x.k===recK())?recK():S.metrics[0].k;
+  /* One slide per metric, each with its own chart for the period, best,
+     worst and the days with data. The strip moves sideways on its own; the
+     page never does (HSCROLL in the layout lint). */
   let h='<div class="card rec">'+
+    '<div class="recslides" id="recsl" onscroll="recSlid()" aria-roledescription="carousel">'+S.metrics.map(m=>recSlide(m,S)).join('')+'</div>'+
+    (S.metrics.length>1?'<div class="recdots" role="tablist" aria-label="'+esc(tr('Показник'))+'">'+S.metrics.map(m=>
+      '<button role="tab" data-k="'+m.k+'" aria-label="'+esc(tr(REC_N[m.k]))+'" aria-selected="'+(m.k===k)+'" onclick="recPick(\''+m.k+'\')"><i></i></button>').join('')+'</div>':'');
+  h+=S.metrics.map(x=>{const dx=recDelta(x);
+    return'<button class="recrow'+(x.k===k?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+(x.k===k)+'" onclick="recPick(\''+x.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[x.k]))+'</span>'+
+      '<small>'+(x.prev!=null?esc(tr('було'))+' '+esc(recFmt(x.k,x.prev)):esc(tr('мало даних для порівняння')))+'</small></span>'+
+      (dx.arrow?'<span class="recchip '+dx.cls+'">'+dx.arrow+' '+esc(tr(dx.txt))+'</span>':(x.prev!=null?'<span class="recchip">'+esc(tr('без змін'))+'</span>':''))+
+      '<b class="num recval">'+esc(recFmt(x.k,x.avg))+(REC_UNIT[x.k]?'<i>'+esc(tr(REC_UNIT[x.k]))+'</i>':'')+'</b></button>'}).join('');
+  /* the drawn strip opens on the kept metric, without an animation */
+  setTimeout(()=>recSlideTo(k,false),0);
+  return h+recSrc(S.last)+'</div>';
+}
+function recSlide(m,S){
+  const d=recDelta(m);
+  const cell=(l,x)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+esc(recFmt(m.k,x.v))+'</b><small>'+esc(recDay(x.date))+'</small></div>';
+  return'<section class="recslide" data-k="'+m.k+'" aria-label="'+esc(tr(REC_N[m.k]))+'">'+
     '<div class="rechead"><div class="grow"><button class="recn" onclick="recInfo(\''+m.k+'\')">'+esc(tr(REC_N[m.k]))+''+uiInfoGlyph()+'</button>'+
       '<small class="'+d.cls+'">'+(d.arrow?'<span class="recarr">'+d.arrow+'</span> '+esc(tr(d.txt))+' '+esc(tr(REC_PREV[S.mode])):esc(d.txt))+'</small></div>'+
       '<div class="recbig"><b class="num">'+esc(recFmt(m.k,m.avg))+(REC_UNIT[m.k]?'<i>'+esc(tr(REC_UNIT[m.k]))+'</i>':'')+'</b><span class="tiny dim">'+esc(tr('у середньому'))+'</span></div></div>'+
     '<div class="recplot">'+recChart(m,S.mode)+'</div>'+
     '<div class="recbw">'+(m.days>1?cell('Найкраще',m.best)+cell('Найгірше',m.worst):'')+
       '<div><span class="tiny dim">'+esc(tr('Днів із даними'))+'</span><b class="num">'+m.days+'<i>/ '+S.n+'</i></b></div>'+
-      '<p class="tiny dim">'+esc(tr(S.mode==='q'?'Пунктир — середнє за період. Жирна лінія — середнє за 7 днів, тонка — окремі дні.':'Пунктир — середнє за період.'))+'</p></div>';
-  h+=S.metrics.map(x=>{const dx=recDelta(x);
-    return'<button class="recrow'+(x.k===m.k?' on':'')+'" aria-pressed="'+(x.k===m.k)+'" onclick="recPick(\''+x.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[x.k]))+'</span>'+
-      '<small>'+(x.prev!=null?esc(tr('було'))+' '+esc(recFmt(x.k,x.prev)):esc(tr('мало даних для порівняння')))+'</small></span>'+
-      (dx.arrow?'<span class="recchip '+dx.cls+'">'+dx.arrow+' '+esc(tr(dx.txt))+'</span>':(x.prev!=null?'<span class="recchip">'+esc(tr('без змін'))+'</span>':''))+
-      '<b class="num recval">'+esc(recFmt(x.k,x.avg))+(REC_UNIT[x.k]?'<i>'+esc(tr(REC_UNIT[x.k]))+'</i>':'')+'</b></button>'}).join('');
-  return h+recSrc(S.last)+'</div>';
+      '<p class="tiny dim">'+esc(tr(S.mode==='q'?'Пунктир — середнє за період. Жирна лінія — середнє за 7 днів, тонка — окремі дні.':'Пунктир — середнє за період.'))+'</p></div>'+
+  '</section>';
+}
+/* Show a metric's slide: rows and dots follow, nothing is redrawn. */
+function recSlideTo(k,smooth){
+  const box=document.getElementById('recsl'); if(!box)return;
+  const el=box.querySelector('.recslide[data-k="'+k+'"]'); if(!el)return;
+  box.scrollTo({left:el.offsetLeft-box.offsetLeft,behavior:smooth?'smooth':'auto'});
+  recMark(k);
+}
+function recMark(k){
+  document.querySelectorAll('.recdots [data-k]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k)));
+  document.querySelectorAll('.rec .recrow[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',String(b.dataset.k===k))});
+}
+/* A swipe that settles on another slide is a pick too. */
+let REC_SLID=0;
+function recSlid(){
+  clearTimeout(REC_SLID);
+  REC_SLID=setTimeout(()=>{
+    const box=document.getElementById('recsl'); if(!box||!box.clientWidth)return;
+    const i=Math.round(box.scrollLeft/box.clientWidth), el=box.children[i]; if(!el)return;
+    const k=el.dataset.k; recMark(k);
+    if(k!==recK()){ST.settings.recK=k;save()}
+  },140);
 }
 
 /* ---------- what the numbers say together ---------- */

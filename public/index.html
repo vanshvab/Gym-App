@@ -1354,6 +1354,14 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .pipbtn.on{background:var(--accent);color:var(--accent-ink)}
 .pipbtn:active{transform:scale(.96)}
 /* import: reading / failed — one box, same place and min height in both states */
+/* recovery: one slide per metric, the strip moves its own content sideways */
+.recslides{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+.recslides::-webkit-scrollbar{display:none}
+.recslide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.recdots{display:flex;justify-content:center;gap:0}
+.recdots button{width:22px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0}
+.recdots i{width:6px;height:6px;border-radius:50%;background:var(--fg-3);opacity:.45;transition:opacity .2s,width .2s}
+.recdots [aria-selected="true"] i{width:16px;border-radius:3px;opacity:1;background:var(--fg)}
 .pistate{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-height:220px;justify-content:center;
   padding:var(--sp-6) var(--sp-4);border-radius:var(--r);background:var(--tile);text-align:center}
 .pistate b{font-size:var(--fs-md);font-weight:700}

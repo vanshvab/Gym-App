@@ -82,6 +82,10 @@ const CONTROLS=[
    read:"ST.settings.distMode",
    also:x=>is(x,'muscle','the radar came back on the groups view')},
 
+  {name:'the recovery metric last looked at',
+   /* a row of the Recovery card, tapped the way its own button does it */
+   do:"recPick('hrv')", read:"ST.settings.recK", also:x=>is(x,'hrv','the Recovery card opened on another metric')},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},
