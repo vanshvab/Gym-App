@@ -16,7 +16,9 @@ const CYR=/[А-Яа-яЇїІіЄєҐґ]/;
 (async()=>{
   for(const lang of ['uk','en']){
     let P;
-    try{P=await boot({lang,seed:'lifter'})}catch(e){P=null}
+    /* No service worker: Playwright's route() cannot see a request the worker
+       answers itself, and these are the network's answers, not the cache's. */
+    try{P=await boot({lang,seed:'lifter',page:{serviceWorkers:'block'}})}catch(e){P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ctx=pg.context();
     /* One route per case; the app asks /api/friends, as the friends tab does. */
