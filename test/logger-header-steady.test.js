@@ -18,7 +18,8 @@
    Through the running app (test/probe.js), shared lifter fixture, uk and en,
    iPhone SE, 13 and Pro Max:
      · one layer: the totals bar is inside the app bar, and nothing in the
-       page is sticky at the top;
+       page is sticky at the top; every button in it is 44 x 44 or more (the
+       layout lint skips the app bar, so it is measured here);
      · every animation frame of a smooth scroll (wheel in small steps) and of
        three real seconds of the clock ticking: the bar's top 0, its height,
        every element in it at the same place to the pixel — 0 px of movement;
@@ -72,6 +73,10 @@ const RECORDER=`window.__rec=[];window.__recOn=true;(function f(){if(!window.__r
       return{inside:ab.contains(lb),count:document.querySelectorAll('.logbar').length,stickyInPage,abPos:getComputedStyle(ab).position}});
     ok(layer.inside&&layer.count===1&&layer.abPos==='sticky',tag+'the totals bar is a row of the app bar — one sticky layer',JSON.stringify(layer));
     ok(!layer.stickyInPage.length,tag+'nothing in the page is sticky at the top under the header',layer.stickyInPage.join(','));
+    /* The layout lint skips the app bar (it is chrome), so the header's own
+       taps are measured here: every button at least 44 x 44 pt. */
+    const taps=await p.evaluate(()=>[...document.querySelectorAll('.appbar button')].map(b=>{const r=b.getBoundingClientRect();return[b.getAttribute('aria-label')||b.textContent.trim(),Math.round(r.width*10)/10,Math.round(r.height*10)/10]}));
+    ok(taps.length>=2&&taps.every(t=>t[1]>=44&&t[2]>=44),tag+'every button in the header is at least 44 x 44',JSON.stringify(taps));
 
     /* 1. A smooth scroll, every frame. */
     await p.evaluate(RECORDER);

@@ -209,9 +209,11 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
    apart on an iPhone and drift by a fraction of a pixel against each other
    while the page scrolls: the header shook, and the rows scrolling beneath
    showed through the seam as stray lines under the day's name. One layer
-   cannot drift against itself. Its height is fixed (--lbar), so nothing in
-   it can change the bar's height either. */
-:root{--lbar:53px}
+   cannot drift against itself. Its height is fixed (--lbar: one 44 pt tap
+   row, its 12 px foot and the 1 px line), so nothing in it can change the
+   bar's height either. The layout lint skips the app bar, so its taps are
+   measured in test/logger-header-steady.test.js. */
+:root{--lbar:calc(var(--tap) + 13px)}
 .appbar .barrow{display:none}
 .appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
 .appbar.log .grow{flex-basis:100%}
@@ -2240,11 +2242,11 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 .typerow.danger,.typerow.danger .mk{color:var(--bad)}
 .logbar{display:flex;align-items:center;gap:var(--sp-2);height:var(--lbar);box-sizing:border-box;padding:0 0 12px;
   border-bottom:1px solid var(--line)}
-.logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
-.logbar .iconbtn{flex:none}
+.logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap;min-height:var(--tap);padding:0 12px}
+.logbar .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
 /* The totals bar is one line at every width and every reading: nothing in it
-   wraps, and the clock keeps room for 59:59, so the sets and stimulus beside
-   it do not step sideways at 10:00 (nor the bar grow a line on an SE). */
+   wraps, and the clock keeps room for 1:00:00 (below), so the sets and
+   stimulus beside it never step sideways (nor the bar grow a line on an SE). */
 .logbar{contain:layout}
 .logstat{min-width:0;flex:0 1 auto}
 .logstat b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1;white-space:nowrap}
