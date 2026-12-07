@@ -916,7 +916,7 @@ function quickFood(i){
 let FOOD_NET_MS=10000;
 function offGet(url){
   const o=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(FOOD_NET_MS)}:{};
-  return fetch(url,o).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+  return jsonFetch(url,o);
 }
 /* cb(list, {offDown}) — offDown: neither Open Food Facts endpoint answered
    (no connection, an error, or past FOOD_NET_MS). That is not the same as
@@ -1208,15 +1208,16 @@ function lookupCode(code){
     uiWait(t('food.lookupCode',{code:code}),{start:true})+'</div>');
   const ac=typeof AbortController==='function'?new AbortController():null;
   const timer=setTimeout(function(){if(ac)ac.abort()},LOOKUP_MS);
-  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS,ac?{signal:ac.signal}:{})
-    .then(r=>r.json()).then(j=>{
+  jsonFetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS,ac?{signal:ac.signal}:{})
+    .catch(e=>{if(e.status===404&&e.data&&e.data.status===0)return e.data;throw e})   // OFF says "no such product" with a 404 and JSON
+    .then(j=>{
       clearTimeout(timer); if(!live())return;
       const f=j&&j.status!==0&&j.product?offFood(Object.assign({code:code},j.product)):null;
       if(!f){lookupMiss(code);return}
       openPortion(f);            // openPortion closes the sheet itself
     }).catch(e=>{
       clearTimeout(timer); if(!live())return;
-      const slow=e&&e.name==='AbortError';
+      const slow=e&&(e.code==='timeout'||e.name==='AbortError');
       sheet('<h3>'+esc(t(slow?'food.lookupSlow':'food.lookupOffline'))+'</h3><p class="muted sm">'+esc(t('food.lookupCode',{code:code}))+'</p>'+
         '<button class="btn block primary" style="margin-top:12px" onclick="lookupCode(\''+safeId(code)+'\')">'+esc(t('food.retry'))+'</button>'+
         '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({code:\''+safeId(code)+'\'})">'+esc(t('food.enterByHand'))+'</button>');
@@ -1403,13 +1404,19 @@ function labelForm(r){
 const SCAN_FORMATS=['ean_13','ean_8','upc_a','upc_e','code_128','itf'];
 let SCANW=null, SCANW_N=0;
 const SCANW_WAIT={};
+let SCANW_DEAD=false;
 function scanWorker(){
   if(SCANW)return SCANW;
+  if(SCANW_DEAD)return null;
   if(typeof Worker!=='function'||typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function')return null;
   try{
     SCANW=new Worker('js/scan-worker.js');
     SCANW.onmessage=function(e){const d=e.data||{},w=SCANW_WAIT[d.id];if(w){delete SCANW_WAIT[d.id];w(d)}};
-    SCANW.onerror=function(){Object.keys(SCANW_WAIT).forEach(function(k){SCANW_WAIT[k]({text:null,error:'worker'});delete SCANW_WAIT[k]})};
+    /* A worker that cannot load (its script missing offline, say) fires
+       error once: it is handled here, so it is not an uncaught error on the
+       page, and it is not started again for every frame. */
+    SCANW.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();SCANW_DEAD=true;try{SCANW.terminate()}catch(x){}SCANW=null;
+      Object.keys(SCANW_WAIT).forEach(function(k){SCANW_WAIT[k]({text:null,error:'worker'});delete SCANW_WAIT[k]})};
   }catch(e){SCANW=null}
   return SCANW;
 }
@@ -1485,7 +1492,10 @@ function startScan(){
       if(SCAN!==me)return;
       if(SCANMODE!=='barcode'||!v.videoWidth){next();return}
       if(det){det.detect(v).then(r=>{if(r&&r.length)hit(r[0].rawValue);else next()}).catch(next);return}
-      createImageBitmap(v).then(b=>scanRead(b,false)).then(r=>{if(r&&r.text)hit(r.text);else next()}).catch(next);
+      createImageBitmap(v).then(b=>scanRead(b,false)).then(r=>{
+        if(r&&r.text){hit(r.text);return}
+        if(r&&r.error&&SCANW_DEAD){msg(t('food.scanWorkerFail'));return}
+        next()}).catch(next);
     };
     frame();
   }).catch(()=>msg('Камера недоступна. Відкрий сторінку через https і дозволь доступ, або введи код вручну.'));

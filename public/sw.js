@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v243';
+const CACHE = 'overhuman-v244';
 const SHELL = [
   './',
   './index.html',
@@ -165,7 +165,11 @@ const SHELL = [
    offline. The './js/' lines still in SHELL above are no longer used — they
    are the old second copy, being retired (CLAUDE.md, "A new script goes into
    public/index.html"); only SHELL's static files count. */
-const STATIC = SHELL.filter(u => !u.startsWith('./js/'));
+/* Loaded by code rather than by a <script> tag, so not in index.html's
+   list: the barcode reader's worker and its engine. Scanning a barcode needs
+   no network (the lookup asks this phone first), so they are kept offline. */
+const LAZY = ['./js/scan-worker.js', './js/vendor/zxing-wasm-3.1.8/zxing-reader.js', './js/vendor/zxing-wasm-3.1.8/zxing_reader.wasm'];
+const STATIC = SHELL.filter(u => !u.startsWith('./js/')).concat(LAZY);
 const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
   .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));
 
@@ -263,7 +267,11 @@ self.addEventListener('fetch', e => {
           return r;
         });
       })
-      .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      /* Offline: what is cached, and index.html only for a page load. A
+         script, a worker or a data file that is not cached gets an honest
+         network error — answered with index.html it ran HTML as code
+         ("Unexpected token '<'", the scanner's worker offline). */
+      .catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
 

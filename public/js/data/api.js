@@ -44,7 +44,11 @@ async function api(path,opts){
     if(typeof navigator!=='undefined'&&navigator.onLine===false)throw fail('offline',apiSay('net.offline'));
     throw fail('unreachable',apiSay('net.unreachable'));
   }
-  let data={}; try{data=await res.json()}catch(e){}
+  /* Read as JSON only when it says it is JSON: an HTML page (a 404 page, a
+     Wi-Fi login portal) is never handed to the parser. A 200 that is not
+     JSON did not come from the Worker, so the server was not reached. */
+  const r=await jsonRead(res), data=r.data||{};
+  if(res.ok&&!r.json)throw fail('unreachable',apiSay('net.unreachable'),res.status);
   if(res.status===401&&CL().token){CL().token=null;CL().user=null;save()}
   if(!res.ok){
     const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
@@ -53,6 +57,32 @@ async function api(path,opts){
     e.data=data;throw e;
   }
   return data;
+}
+/* The body of a reply, parsed only when its content type says JSON (and a
+   204 is an empty answer). Shared by api() and jsonFetch(). */
+async function jsonRead(res){
+  if(res.status===204)return {data:{},json:true};
+  const type=String(res.headers&&res.headers.get&&res.headers.get('content-type')||'');
+  if(!/\bjson\b/i.test(type))return {data:null,json:false};
+  try{return {data:await res.json(),json:true}}catch(e){return {data:null,json:false}}
+}
+/* A JSON request to an outside service (Open Food Facts), failing the way
+   api() does — an Error with a code: offline, unreachable, timeout (the
+   caller's own time limit or AbortSignal), server (5xx), refused (another
+   error status, with .status and .data), reply (an answer that is not JSON). */
+async function jsonFetch(url,opts){
+  const fail=(code,status,data)=>{const e=new Error(code);e.code=code;e.status=status||0;e.data=data||{};return e};
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)throw fail('offline');
+  let res;
+  try{res=await fetch(url,opts||{})}
+  catch(e){
+    if(e&&(e.name==='AbortError'||e.name==='TimeoutError'))throw fail('timeout');
+    throw fail(typeof navigator!=='undefined'&&navigator.onLine===false?'offline':'unreachable');
+  }
+  const r=await jsonRead(res);
+  if(!res.ok)throw fail(res.status>=500?'server':'refused',res.status,r.data);
+  if(!r.json)throw fail('reply',res.status);
+  return r.data;
 }
 const signedIn=()=>!!(CL().token&&CL().user);
 
