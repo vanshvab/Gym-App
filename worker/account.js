@@ -26,6 +26,10 @@
    letter could not be sent), erase.failed (the database refused; nothing
    was deleted). */
 
+import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
+import { json } from './lib/http.js';
+import { once } from './lib/db.js';
+
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
 export const ERASE_TRIES = 5;                 // wrong tries before the code burns
 export const ERASE_GAP = 60 * 1000;           // at most one letter a minute
@@ -76,33 +80,14 @@ export const NOT_PERSONAL = {
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
 };
 
-const ERASE_READY = new WeakSet();
 export async function accountTables(env) {
-  if (ERASE_READY.has(env.DB)) return;
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS account_erase (
+  return once(env, 'account', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS account_erase (
     user_id TEXT PRIMARY KEY, code_hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
-    expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)`).run();
-  ERASE_READY.add(env.DB);
+    expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)`).run());
 }
 
-const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
-const out = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: JSON_H });
-
-async function sha256(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-const eraseHash = (uid, code) => sha256('erase:' + uid + ':' + code);
-function sameHex(a, b) {
-  a = String(a || ''); b = String(b || '');
-  let d = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
-  return d === 0;
-}
-function sixDigits() {
-  const a = new Uint32Array(1); crypto.getRandomValues(a);
-  return String(a[0] % 1000000).padStart(6, '0');
-}
+const out = (d, s = 200) => json(d, s);
+const eraseHash = (uid, code) => sha256Hex('erase:' + uid + ':' + code);
 
 /* The route, or null when the path is not this module's. `me` is the signed-in
    person (the caller has already answered 401 without one); `body` has been

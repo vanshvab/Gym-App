@@ -13,6 +13,7 @@
    Names are typed by people: "BPC-157", "bpc 157", "БПЦ 157" are one thing.
    They are folded to a key: lower case, Cyrillic transliterated, everything
    but letters and digits dropped. */
+import { once } from './lib/db.js';
 import { recs } from './input.js';
 
 export const RESEARCH_K = 30;
@@ -25,14 +26,13 @@ export function researchKey(s) {
   return t.replace(/[^a-z0-9]/g, '').replace(/^bpts/, 'bpc').slice(0, 40);
 }
 
-let READY = false;
 async function tables(env) {
-  if (READY) return;
+  return once(env, 'research:tables', async env => {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS research (
     cid TEXT NOT NULL, key TEXT NOT NULL, label TEXT NOT NULL, metrics TEXT NOT NULL, updated_at INTEGER NOT NULL,
     PRIMARY KEY (cid, key))`).run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_research_key ON research(key)').run();
-  READY = true;
+  });
 }
 const num = v => (typeof v === 'number' && isFinite(v)) ? Math.round(v * 1000) / 1000 : null;
 function cleanMetrics(m) {

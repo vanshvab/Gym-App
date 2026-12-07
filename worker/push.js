@@ -11,6 +11,7 @@
 
    A push that comes back 404/410 means the phone dropped the subscription
    (app removed, permission withdrawn): the row is deleted, nothing retried. */
+import { once } from './lib/db.js';
 import { recs } from './input.js';
 
 const enc = new TextEncoder();
@@ -27,9 +28,8 @@ const cat = (...a) => {
   return out;
 };
 
-let READY = false;
 export async function pushTables(env) {
-  if (READY) return;
+  return once(env, 'push:pushTables', async env => {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS push_subs (
       endpoint TEXT PRIMARY KEY, user_id TEXT NOT NULL, p256dh TEXT NOT NULL,
@@ -46,7 +46,7 @@ export async function pushTables(env) {
       user_id TEXT PRIMARY KEY, off TEXT NOT NULL DEFAULT '[]', q_on INTEGER NOT NULL DEFAULT 0,
       q_from INTEGER NOT NULL DEFAULT 22, q_to INTEGER NOT NULL DEFAULT 8, tz TEXT NOT NULL DEFAULT 'UTC')`),
   ]);
-  READY = true;
+  });
 }
 
 async function vapid(env) {
@@ -252,14 +252,13 @@ export async function dropSub(env, userId, endpoint) {
    the due day, twice more that day four hours apart, then once a day for two
    more days — five at most — and stops as soon as the app reports a new due
    date (which it does when the tape is written). Quiet between 22:00 and 8:00. */
-let RREADY = false;
 async function remindTables(env) {
-  if (RREADY) return;
+  return once(env, 'push:remindTables', async env => {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS reminders (
     user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, due TEXT NOT NULL,
     hour INTEGER NOT NULL, tz TEXT NOT NULL, sends INTEGER NOT NULL DEFAULT 0, last_sent INTEGER,
     PRIMARY KEY (user_id, kind))`).run();
-  RREADY = true;
+  });
 }
 const REMIND_MAX = 5;
 export async function saveReminder(env, userId, b) {
@@ -313,12 +312,11 @@ export async function runReminders(env, origin) {
    sends what is due in the person's own time zone: at its time, and once
    more an hour later if it is still not ticked. Items at the same minute go
    out as one notification. */
-let SREADY = false;
 async function suppTables(env) {
-  if (SREADY) return;
+  return once(env, 'push:suppTables', async env => {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS supp_plans (
     user_id TEXT PRIMARY KEY, on_ INTEGER NOT NULL, tz TEXT NOT NULL, items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}')`).run();
-  SREADY = true;
+  });
 }
 export async function saveSupps(env, userId, b) {
   await suppTables(env);
@@ -447,16 +445,15 @@ export async function clearRest(env, userId) {
    person's own time zone. The app re-sends whenever the plan moves, so a day
    already trained, or a goal already reached, is marked done and stays
    quiet. The words are written here, in the reader's language. */
-let PREADY = false;
 async function planTables(env) {
-  if (PREADY) return;
+  return once(env, 'push:planTables', async env => {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS plans (
       user_id TEXT NOT NULL, kind TEXT NOT NULL, on_ INTEGER NOT NULL, tz TEXT NOT NULL,
       items TEXT NOT NULL, sent TEXT NOT NULL DEFAULT '{}', PRIMARY KEY (user_id, kind))`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
-  PREADY = true;
+  });
 }
 const PLAN_KINDS = ['train', 'water', 'meal'];
 export async function savePlan(env, userId, b) {

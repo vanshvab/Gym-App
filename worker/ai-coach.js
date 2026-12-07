@@ -13,6 +13,7 @@
         is never served again from the cache.
    The model is reached only through aiAsk() in index.js (limits, fallback,
    ledger); it arrives as a dependency so this file can be tested alone. */
+import { once } from './lib/db.js';
 
 const EX_RE = /^[a-z0-9_]{2,60}$/;
 const words = s => String(s).trim().split(/\s+/).filter(Boolean).length;
@@ -194,9 +195,8 @@ export function weeklyParse(text, d) {
   return out;
 }
 
-let weeklyReady = false;
 export async function weeklyTables(env) {
-  if (weeklyReady) return;
+  return once(env, 'coach:weeklyTables', async env => {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_weekly (
       user_id TEXT NOT NULL, week TEXT NOT NULL, lang TEXT NOT NULL, body TEXT NOT NULL,
@@ -206,7 +206,7 @@ export async function weeklyTables(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS weekly_prefs (
       user_id TEXT PRIMARY KEY, dow INTEGER NOT NULL, hour INTEGER NOT NULL, tz TEXT NOT NULL, at INTEGER NOT NULL)`),
   ]);
-  weeklyReady = true;
+  });
 }
 
 /* POST /api/ai/weekly — below the session gate. */

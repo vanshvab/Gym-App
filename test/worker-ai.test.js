@@ -69,17 +69,19 @@ const dsBody=t=>({choices:[{message:{content:t}}],usage:{prompt_tokens:1000,comp
 const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),
   'const AI_TIMEOUT=50;',
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
-  'let aiReady=false;',
-  lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),
+  lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),lift('aiMake'),
   lift('aiRoom'),lift('aiGuardRoom'),lift('aiReserve'),lift('aiSettle'),lift('aiRelease'),lift('aiContent'),lift('aiCall'),lift('aiPlanReady'),lift('aiAsk'),lift('aiHash')].join('\n');
 /* worker/ai-guard.js is an ES module the lifted functions import; it is
    loaded when the run starts (below) and reached through GUARD. */
 const GUARD={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits',
+/* worker/lib/ (sha256, once) is an ES module too, reached through LIB. */
+const LIB={};
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
-  (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a));
+  (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a),
+  (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a));
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',
@@ -96,6 +98,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
 
 (async()=>{
   Object.assign(GUARD,await import(require('path').join(__dirname,'..','worker','ai-guard.js')));
+  Object.assign(LIB,await import(require('path').join(__dirname,'..','worker','lib','crypto.js')),await import(require('path').join(__dirname,'..','worker','lib','db.js')));
 
 await t('with nothing configured the layer is simply absent',async()=>{
   const env=Object.assign(ENV(),{DB:makeDB(),AI_IMPORT_KEY:'',DEEPSEEK_API_KEY:''});

@@ -190,9 +190,9 @@ function claims(doc) {
   });
 
   /* ---------- 5. ARCHITECTURE.md and the files ---------- */
-  await t('ARCHITECTURE.md names every file of core/, domain/, data/ and worker/', () => {
+  await t('ARCHITECTURE.md names every file of core/, domain/, data/, worker/ and worker/lib/', () => {
     const missing = [];
-    [['public/js/core', 'core/'], ['public/js/domain', 'domain/'], ['public/js/data', 'data/'], ['worker', 'worker/']].forEach(([d, pre]) =>
+    [['public/js/core', 'core/'], ['public/js/domain', 'domain/'], ['public/js/data', 'data/'], ['worker', 'worker/'], ['worker/lib', 'worker/lib/']].forEach(([d, pre]) =>
       ls(d).filter(f => /\.js$/.test(f)).forEach(f => { if (ARCH.indexOf('`' + pre + f + '`') < 0) missing.push(pre + f) }));
     ok(ARCH.indexOf('`data/strings/*.js`') >= 0, 'the strings folder is not described');
     is(missing, [], 'files the architecture does not mention:');

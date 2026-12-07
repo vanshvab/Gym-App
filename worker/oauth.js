@@ -19,6 +19,9 @@
    intercepted on the way back — a redirect through a phone's browser passes
    through more hands than a server-to-server call.                         */
 
+import { randomHex, sha256Raw, sha256Hex, b64url, b64urlDecode, sameHex } from './lib/crypto.js';
+import { once } from './lib/db.js';
+
 const OA_FLOW_TTL = 10 * 60 * 1000;   /* long enough to pick an account */
 const OA_CODE_TTL = 60 * 1000;        /* the app redeems it immediately */
 
@@ -32,29 +35,15 @@ const GOOGLE = {
 const PROVIDERS = { google: GOOGLE };
 
 const oaNow = () => Date.now();
-function oaRandom(bytes) {
-  const a = new Uint8Array(bytes); crypto.getRandomValues(a);
-  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-async function oaSha256Raw(s) {
-  return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-}
-async function oaSha256Hex(s) {
-  return [...(await oaSha256Raw(s))].map(b => b.toString(16).padStart(2, '0')).join('');
-}
+const oaRandom = randomHex;
+const oaSha256Raw = sha256Raw;
+const oaSha256Hex = sha256Hex;
 /* base64url, which is what PKCE and JWT both speak and what btoa does not. */
-function oaB64Url(bytes) {
-  let s = ''; bytes.forEach(b => { s += String.fromCharCode(b) });
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function oaB64UrlDecode(s) {
-  const t = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
-  return atob(t);
-}
+const oaB64Url = b64url;
+const oaB64UrlDecode = b64urlDecode;
 
-let oaReady = false;
-async function oauthTables(env) {
-  if (oaReady) return;
+async function oauthTables(env) { return once(env, 'oauth', oauthMake); }
+async function oauthMake(env) {
   await env.DB.batch([
     /* The link is to the provider's own stable subject, not to the address.
        An address can change hands, and Apple hands out a different one per
@@ -79,7 +68,6 @@ async function oauthTables(env) {
       code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
       expires_at INTEGER NOT NULL, used_at INTEGER)`)
   ]);
-  oaReady = true;
 }
 
 /* The address to come back to. Built from the request, never from anything
@@ -158,12 +146,8 @@ function oaReadIdToken(idToken, clientId, P, nowMs) {
    code — could be opened in yours and sign you in to their account
    (login CSRF): the state alone proves the server issued it, not to whom. */
 const OA_STATE_COOKIE = 'oh_oa';
-function oaSame(a, b) {
-  a = String(a || ''); b = String(b || '');
-  let d = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
-  return d === 0 && a.length > 0;
-}
+/* Equal in constant time, and never equal when empty (no cookie is not a match). */
+const oaSame = (a, b) => String(a || '').length > 0 && sameHex(a, b);
 /* The state from a Cookie header, or ''. */
 function oaStateFromCookie(header) {
   const m = String(header || '').match(new RegExp('(?:^|;\\s*)' + OA_STATE_COOKIE + '=([0-9a-f]{16,128})'));

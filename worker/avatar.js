@@ -21,14 +21,15 @@
 
    Errors are codes (avatar.type, avatar.size, avatar.dims, avatar.empty,
    avatar.limit), turned into words on the phone. */
+import { once } from './lib/db.js';
+import { json, fail } from './lib/http.js';
 
 export const AVA_MIN = 1024, AVA_MAX = 64 * 1024;
 export const AVA_EDGE_MIN = 64, AVA_EDGE_MAX = 512;
 export const AVA_PUTS = 20, AVA_WIN = 24 * 3600 * 1000;   // uploads per person per day
 
-const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
-const out = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: JSON_H });
-const no = (code, s = 400) => out({ error: code }, s);
+const out = (d, s = 200) => json(d, s);
+const no = (code, s = 400) => fail(code, s);
 
 /* Width and height from a JPEG's frame header, or null when there is none.
    Walks the marker segments from the start; every SOF marker except DHT
@@ -77,16 +78,15 @@ const toB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s +=
 
 /* The table, on first use, for the databases made before it (both Cloudflare
    accounts); schema.sql has it for new ones. */
-const READY = new WeakSet();
 export async function avatarTables(env) {
-  if (READY.has(env.DB)) return;
+  return once(env, 'avatar:avatarTables', async env => {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS avatars (
       user_id TEXT PRIMARY KEY, data BLOB NOT NULL, v INTEGER NOT NULL)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL)`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at)'),
   ]);
-  READY.add(env.DB);
+  });
 }
 
 /* One more upload today for this person; false when over the cap. */

@@ -16,8 +16,10 @@ import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
+import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
+import { json } from './lib/http.js';
+import { once } from './lib/db.js';
 
-const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
 const MAX_ATTEMPTS = 5;                    // wrong codes per code
@@ -29,23 +31,8 @@ const CODE_REQS_DAY = 12;                 // codes requested per address per 24 
 const IP_WINDOW = 15 * 60 * 1000, IP_MAX = 40;   // sign-in calls per network per 15 min
 
 const now = () => Date.now();
-const uid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
-const json = (data, status = 200, extra) =>
-  new Response(JSON.stringify(data), { status, headers: { ...JSON_H, ...(extra || {}) } });
 const bad = (msg, status = 400) => json({ error: msg }, status);
 
-async function sha256(s) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function randomHex(bytes) {
-  const a = new Uint8Array(bytes); crypto.getRandomValues(a);
-  return [...a].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function sixDigits() {
-  const a = new Uint32Array(1); crypto.getRandomValues(a);
-  return String(a[0] % 1000000).padStart(6, '0');
-}
 const normEmail = e => String(e || '').trim().toLowerCase();
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
@@ -215,23 +202,15 @@ async function createSession(env, userId) {
 /* A code is stored only as a hash salted with its own row id, so the table
    alone does not let anybody sign in, and compared in constant time. */
 const codeHash = (id, code) => sha256('login:' + id + ':' + code);
-function sameHex(a, b) {
-  a = String(a || ''); b = String(b || '');
-  let d = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
-  return d === 0;
-}
 /* The columns and table the limits need, added to databases made before
-   them. Once per database, not once per isolate: tests and the two
-   Cloudflare accounts each have their own. */
-const AUTH_READY = new WeakSet();
-async function authTables(env) {
-  if (AUTH_READY.has(env.DB)) return;
+   them. Once per database (lib/db.js), not once per isolate: tests and the
+   two Cloudflare accounts each have their own. */
+async function authTables(env) { return once(env, 'auth', authMake); }
+async function authMake(env) {
   await env.DB.prepare('ALTER TABLE login_codes ADD COLUMN code_hash TEXT').run().catch(() => {});
   await env.DB.prepare('DROP TABLE IF EXISTS auth_hits').run().catch(() => {});   // replaced by rate_hits
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rate_hits (k TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER NOT NULL)`).run();
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_rate_hits ON rate_hits(k, at)').run();
-  AUTH_READY.add(env.DB);
 }
 /* Calls per network, per bucket. One more call from this address in this
    bucket; false when it is over the limit. The address is kept only as a
@@ -395,9 +374,8 @@ function aiCost(model, tin, tout) {
 
 /* The ledger. Columns beyond the original four are added on first use, so a
    database made before this existed needs no migration run by hand. */
-let aiReady = false;
-async function aiTables(env) {
-  if (aiReady) return;
+async function aiTables(env) { return once(env, 'ai', aiMake); }
+async function aiMake(env) {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_calls (
       id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, created_at INTEGER NOT NULL)`),
@@ -409,7 +387,6 @@ async function aiTables(env) {
   ]);
   for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
-  aiReady = true;
 }
 /* The allowances, checked with the call's own reservation counted (`own`,
    taken back out of the totals). Returns null, or {no, retry}: which one,
@@ -753,11 +730,7 @@ const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 /* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
 const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost };
 /* SHA-256 of whatever is being asked about, for the cache key. */
-async function aiHash(s) {
-  const b = new TextEncoder().encode(String(s));
-  const d = await crypto.subtle.digest('SHA-256', b);
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
-}
+async function aiHash(s) { return sha256(s); }
 
 /* ---------- router ---------- */
 /* ---------- the import assistant ----------
@@ -831,9 +804,8 @@ async function importSuggest(env, me, body) {
    logs are more than that. The tables are created here on first use, so no
    deploy needs a manual migration; schema.sql lists them too. */
 const STATE_PART = 1500000, STATE_MAX = 40 * 1024 * 1024;
-let stateReady = false;
-async function stateTables(env) {
-  if (stateReady) return;
+async function stateTables(env) { return once(env, 'state', stateMake); }
+async function stateMake(env) {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS user_state (
       user_id TEXT PRIMARY KEY, rev INTEGER NOT NULL, enc TEXT NOT NULL,
@@ -847,7 +819,6 @@ async function stateTables(env) {
       user_id TEXT NOT NULL, rev INTEGER NOT NULL, at INTEGER NOT NULL,
       PRIMARY KEY (user_id, rev))`),
   ]);
-  stateReady = true;
 }
 async function readState(env, userId) {
   const meta = await env.DB.prepare('SELECT * FROM user_state WHERE user_id = ?1').bind(userId).first();

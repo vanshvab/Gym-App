@@ -9,7 +9,7 @@
    is easy; what matters is that an unverified address cannot take over an
    account, that a replayed callback cannot sign anybody in twice, and that
    a token never has to travel in a URL.                                   */
-const fs=require('fs'),path=require('path'),vm=require('vm');
+const fs=require('fs'),path=require('path');
 
 /* ---------- a small D1 ----------
    Tables as maps, and only the statements this file issues. It reports
@@ -97,21 +97,12 @@ function claims(over){
     email:'Ivan@Example.com',email_verified:true,name:'Ivan'},over||{});
 }
 
-/* ---------- load the module for real ---------- */
-const SRC=fs.readFileSync(path.join(__dirname,'..','worker','oauth.js'),'utf8')
-  .replace(/^export\s*\{[\s\S]*?\};?\s*$/m,'');
-function loadOauth(){
-  const ctx={console,Math,Object,Array,String,Number,JSON,RegExp,Date,Promise,Error,
-    URL,URLSearchParams,TextEncoder,Uint8Array,crypto:require('crypto').webcrypto,
-    btoa:s=>Buffer.from(s,'binary').toString('base64'),
-    atob:s=>Buffer.from(s,'base64').toString('binary'),
-    fetch:fakeFetch,parseInt,parseFloat,isNaN,Buffer,AbortSignal};
-  vm.createContext(ctx);
-  vm.runInContext(SRC,ctx);
-  vm.runInContext('globalThis.__o={oauthStart,oauthCallback,oauthExchange,oaReadIdToken,OA_CODE_TTL,OA_STATE_COOKIE,oaStateFromCookie};',ctx);
-  return ctx.__o;
-}
-const O=loadOauth();
+/* ---------- load the module for real ----------
+   As an ES module, the way the Worker loads it (it imports worker/lib/ since
+   D2), with fetch pointed at the fake providers above. */
+let O=null;
+const SRC=fs.readFileSync(path.join(__dirname,'..','worker','oauth.js'),'utf8');
+
 
 let pass=0,fail=0;
 const T=[];
@@ -399,6 +390,8 @@ t('a code for an account that has gone buys nothing',async()=>{
 });
 
 (async()=>{
+  globalThis.fetch=fakeFetch;
+  O=await import(path.join(__dirname,'..','worker','oauth.js'));
   for(const [n,f] of T){
     try{await f();console.log('PASS '+n);pass++}
     catch(e){console.log('FAIL '+n+': '+e.message);fail++}
