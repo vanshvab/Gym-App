@@ -124,7 +124,7 @@ function bodyFat(){
   let h='<div class="sectitle">'+esc(t('body.bfTitle'))+'</div><div class="card" id="bfcard">';
   if(s.need){
     const msg=s.need==='sex'?t('body.bfNeedSex'):s.need==='height'?t('body.bfNeedHeight'):sex==='f'?t('body.bfNeedF'):t('body.bfNeedM');
-    return h+'<p class="sm muted bfneed">'+esc(msg)+'</p></div>';
+    return h+'<p class="sm muted bfneed">'+esc(msg)+'</p>'+bfaiEntry()+'</div>';
   }
   const one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
   h+='<div class="bhead"><div><b class="num">'+one(s.now)+'<small> %</small></b>'+
@@ -133,7 +133,12 @@ function bodyFat(){
   if(s.delta!=null)h+='<p class="sm bfdelta '+(s.delta>0?'up':s.delta<0?'down':'')+'">'+
     esc(t('body.bfChange',{delta:(s.delta>0?'+':s.delta<0?'−':'')+one(Math.abs(s.delta)),date:fmtD(s.since)}))+'</p>';
   if(s.series.length>1)h+='<div class="chartbox">'+lineChart(s.series.slice(0,40).reverse().map(x=>({l:fmtD(x.date),v:x.bf,date:x.date})),{label:t('body.bfChart')})+'</div>';
-  return h+'</div>';
+  return h+bfaiEntry()+'</div>';
+}
+/* The way to the photo estimate: off until the person turns it on there. */
+function bfaiEntry(){
+  const l=Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[], last=l[0];
+  return'<div class="bfailink">'+uiList([uiRow({label:t('body.aiRow'),value:ST.settings.bfAiOn!==true?t('body.aiOff'):last?t('body.aiRange',{lo:fmtNum(last.lo),hi:fmtNum(last.hi)}):'',chev:true,onclick:"go('bfAi')"})])+'</div>';
 }
 function bfInfo(){
   const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});

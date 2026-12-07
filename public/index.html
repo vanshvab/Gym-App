@@ -396,6 +396,12 @@ button.bpslot{font:inherit;padding:0}
 .bfinfo{width:var(--tap);height:var(--tap)}
 .bfdelta{margin:var(--sp-2) 0 0;color:var(--fg-2)}
 #bfcard .chartbox{margin-top:var(--sp-3)}
+.bfailink{margin-top:var(--sp-3)}
+.bfaiwarn{color:var(--warn)}
+.bfaidel{width:var(--tap);height:var(--tap)}
+.bfaires{display:flex;flex-direction:column;gap:var(--sp-2)}
+.bfaires p{margin:0}
+.bfairange{font-size:var(--fs-2xl);line-height:1.1}
 .bpohead .iconbtn{width:var(--tap);height:var(--tap)}
 /* compare and camera (ui/screen-bphoto.js). Layers are stacked in one grid
    cell rather than positioned, so nothing here is absolute. */
@@ -2650,6 +2656,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/records.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/bodyfat.js"></script>
+<script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
 <script src="js/domain/food-kind.js"></script>
 <script src="js/domain/food-junk.js"></script>
@@ -2744,6 +2751,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
+<script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>
 <script src="js/ui/screen-profile.js"></script>
 <script src="js/ui/screen-body.js"></script>

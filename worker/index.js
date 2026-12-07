@@ -12,6 +12,7 @@ import { readBody, readForm, str, list, recs } from './input.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
+import { bodyAiRoute } from './body-ai.js';
 
 const JSON_H = { 'content-type': 'application/json; charset=utf-8' };
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -579,6 +580,8 @@ function aiInventedNumber(text, given) {
 
 /* What worker/ai-coach.js is given instead of importing this file. */
 const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
+/* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
+const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost };
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) {
   const b = new TextEncoder().encode(String(s));
@@ -1262,6 +1265,7 @@ async function api(req, env, url, ctx) {
   if (p === 'ai/weekly' && method === 'POST') return weeklyRoute(env, me, body, AI_DEP);
   if (p === 'ai/weekly-prefs' && method === 'POST') return weeklyPrefsRoute(env, me, body, AI_DEP);
   if (p === 'ai/draft' && method === 'POST') return draftRoute(env, me, body, AI_DEP);
+  if (p === 'ai/bodyfat-photo' && method === 'POST') return bodyAiRoute(env, me, body, BODY_AI_DEP);
   if (p === 'ai/explain' && method === 'POST') {
     const brief = body && body.brief;
     if (!brief || typeof brief.code !== 'string' || !brief.code)

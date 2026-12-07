@@ -58,7 +58,7 @@ function viewBpCmp(){
       uiList([
         uiRow({label:t('body.before'),value:fmtD(v.a),chev:true,onclick:"bpPickDay('a')"}),
         uiRow({label:t('body.after'),value:fmtD(v.b),chev:true,onclick:"bpPickDay('b')"})]),
-      '<p class="tiny dim">'+esc(t('body.onDevice'))+'</p>');
+      '<p class="tiny dim">'+esc(ST.settings.bfAiOn===true?t('body.onDeviceAi'):t('body.onDevice'))+'</p>');
   return uiScreen({title:t('body.cmpTitle'),body:body});
 }
 function bpSetPose(p){ST.settings.bpPose=p;save();render()}
@@ -117,7 +117,7 @@ function viewBpCam(params){
       uiList([
         switchRow(t('body.ghost'),cs.ghost,'bpCamGhost'),
         uiRow({label:t('body.timer'),end:uiChips([['0',t('body.timerOff')],['3',t('body.seconds',{n:3})],['10',t('body.seconds',{n:10})]],String(cs.timer),'bpCamTimer')})]),
-      '<p class="tiny dim">'+esc(t('body.onDevice'))+'</p>');
+      '<p class="tiny dim">'+esc(ST.settings.bfAiOn===true?t('body.onDeviceAi'):t('body.onDevice'))+'</p>');
   const bar=(okCam?'<button type="button" class="k-btn" aria-label="'+esc(t('body.flip'))+'" onclick="bpCamFlip()">'+icon('repeat',20)+'</button>':'')+
     /* With a camera the gallery is the second way in, an icon; without one it is the only way, and says so. */
     '<label class="k-btn'+(okCam?'':' primary grow')+'"'+(okCam?' aria-label="'+esc(t('body.gallery'))+'"':'')+'>'+icon('upload',18)+(okCam?'':esc(t('body.gallery')))+

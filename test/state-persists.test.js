@@ -63,6 +63,10 @@ const CONTROLS=[
    read:"({ai:ST.settings.aiImport,on:ST.impDraft.wdraft.items[0].on,sets:ST.impDraft.wdraft.items[0].exercises[0].sets.length,at:typeof ST.impDraft.at})",
    also:x=>{is(x.on,false,'the workout ticked off must be stored as false');is(x.sets,3);is(x.at,'number','the draft carries no `at`')}},
 
+  {name:'body fat from photos: consent, pose and the photo to compare with',
+   do:"bfaiAgree();bfaiSetPose('side');bfaiSetPrev('none')",
+   read:"({on:ST.settings.bfAiOn,at:ST.settings.bfAiAt>0,p:ST.settings.bfAiPose,v:ST.settings.bfAiPrev})"},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},

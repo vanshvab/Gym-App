@@ -29,6 +29,8 @@ const ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Apple','iPhone',
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
+  /* The photo estimate names who gets the photos and what it is not: the model, its maker, the scan. */
+  'AI','Claude','Anthropic','DEXA',
 ]);
 const KNOWN={
   /* The lifter fixture: plan and day names a person typed, an imported Hevy
