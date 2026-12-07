@@ -189,6 +189,8 @@ export async function notify(env, userId, msg, origin) {
       try {
         const r = await fetch(s.endpoint, {
           method: 'POST',
+          /* A push service that hangs must not hold the reminder run (rule 2: every outside call has a deadline). */
+          signal: AbortSignal.timeout(10000),
           headers: {
             authorization: await vapidHeader(env, s.endpoint, origin),
             'content-encoding': 'aes128gcm',

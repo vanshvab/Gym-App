@@ -301,12 +301,6 @@ async function userForEmail(env, email) {
 const pub = u => ({ id: u.id, handle: u.handle, name: u.name || u.handle, last_seen: u.last_seen });
 
 /* ---------- friends ---------- */
-async function friendIds(env, userId) {
-  const { results } = await env.DB.prepare(
-    `SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted'`
-  ).bind(userId).all();
-  return (results || []).map(r => r.friend_id);
-}
 async function areFriends(env, a, b) {
   const r = await env.DB.prepare(
     `SELECT 1 FROM friends WHERE user_id = ?1 AND friend_id = ?2 AND status = 'accepted'`
@@ -855,23 +849,6 @@ async function stateTables(env) {
   ]);
   stateReady = true;
 }
-/* The feed's two newer tables, created on first use for the same reason as
-   the state tables: the database was made before they existed and nobody
-   should have to run a migration by hand to get a comment. */
-let feedReady = false;
-async function feedTables(env) {
-  if (feedReady) return;
-  await env.DB.batch([
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS comments (
-      id TEXT PRIMARY KEY, workout_id TEXT NOT NULL, user_id TEXT NOT NULL,
-      body TEXT NOT NULL, created_at INTEGER NOT NULL)`),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_comments_w ON comments(workout_id, created_at)'),
-    env.DB.prepare(`CREATE TABLE IF NOT EXISTS workout_photos (
-      workout_id TEXT PRIMARY KEY, user_id TEXT NOT NULL,
-      data TEXT NOT NULL, created_at INTEGER NOT NULL)`),
-  ]);
-  feedReady = true;
-}
 async function readState(env, userId) {
   const meta = await env.DB.prepare('SELECT * FROM user_state WHERE user_id = ?1').bind(userId).first();
   if (!meta) return { rev: 0 };
@@ -938,7 +915,7 @@ async function writeState(env, me, body) {
       Only when all three come back empty do we say the link cannot be read. */
 const HEVY_API = 'https://api.hevyapp.com/v1/';
 async function hevyGet(key, path) {
-  const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' } });
+  const res = await fetch(HEVY_API + path, { headers: { 'api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
   if (res.status === 401 || res.status === 403) throw Object.assign(new Error('key'), { code: 401 });
   if (!res.ok) throw Object.assign(new Error('upstream'), { code: 502 });
   return res.json();
@@ -1040,7 +1017,9 @@ async function renderPage(env, url) {
         /* Pictures and fonts are most of the bytes and none of the meaning,
            and browser time is the thing being spent. */
         rejectResourceTypes: ['image', 'media', 'font']
-      })
+      }),
+      /* The page gets 20 s inside the browser; the call itself a little more. */
+      signal: AbortSignal.timeout(30000)
     });
     /* 429 is the free plan's two limits: ten minutes of browser time a day,
        and one of these calls every ten seconds. Worth telling apart from a
@@ -1081,7 +1060,7 @@ function hevyMeta(html) {
 async function hevyPreview(url) {
   if (!/^https:\/\/(?:api\.)?hevyapp\.com\/[A-Za-z0-9/_-]+\.jpg$/.test(url)) return null;
   try {
-    const res = await fetch(url, { headers: { accept: 'image/jpeg' } });
+    const res = await fetch(url, { headers: { accept: 'image/jpeg' }, signal: AbortSignal.timeout(10000) });
     if (!res.ok) return null;
     const buf = await res.arrayBuffer();
     /* A preview is a couple of hundred kilobytes; anything far over that is
@@ -1101,7 +1080,7 @@ async function hevyLink(body, env, mayRender) {
   /* 1. the plain HTML: free, instant, and right the day Hevy renders on the server */
   let found = [], meta = null;
   try {
-    const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' } });
+    const res = await fetch(target, { headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0 OVERHUMAN' }, signal: AbortSignal.timeout(10000) });
     if (res.ok) { const html = await res.text(); found = hevyRoutinesIn(html); meta = hevyMeta(html); }
   } catch (e) {}
   if (found.length) return json({ folders: [], routines: found, meta: meta });
@@ -1134,30 +1113,7 @@ async function hevyLink(body, env, mayRender) {
     browser: canRender && !!mayRender, signin: canRender && !mayRender });
 }
 
-/* ---------- reading a picture of a program with a vision model ----------
-   The reader on the phone is Tesseract, and Tesseract reads what is written
-   rather than what it means: on a Hevy "save as image" it gets the words but
-   has to be told the page is in columns, and on a photograph of a screen,
-   at an angle, under a lamp, it gets a good deal of nothing.
-
-   This is the second try, not the first. The phone reads every picture; this
-   runs only when that came back thin, because it costs an account's Workers
-   AI allowance and the on-device read costs nothing and is usually right.
-
-   It is a binding, not a key: with no [ai] binding the function returns null
-   and the import carries on with whatever the phone read. The app loses a
-   fallback, not a feature (SECURITY.md: the app works without the AI layer).
-
-   WHAT LEAVES THE DEVICE: the picture the person chose to import, and
-   nothing else — no store, no history, no account. It is sent to the
-   account's own Workers AI, not to a third party.                          */
-const AI_VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
-const AI_VISION_PROMPT =
-  'This image is a workout program. List every exercise exactly as written, ' +
-  'one per line, in the form: NAME | SETS | REP RANGE. Keep the day headings ' +
-  'on their own line, written exactly as they appear. Do not translate, do not ' +
-  'rename, do not invent an exercise that is not in the image, and do not add ' +
-  'any commentary. If a value is not shown, leave it out rather than guessing.';
+/* ---------- reading a food label with a model that sees the picture ---------- */
 /* The back of a food packet, read by a model that sees the picture. The
    answer is strict JSON and is NOT trusted as it comes: the phone checks it
    (domain/food-label.js — energy against 4/4/9/2 with fibre, ranges, the
@@ -1193,32 +1149,6 @@ const AI_LABEL_PROMPT = [
   '9. confidence: how sure you are that each per100 value is exactly what is printed, 0 to 1.'
 ].join('\n');
 
-async function aiReadProgramImage(env, dataUrl, prompt) {
-  if (!env || !env.AI) return null;
-  const url = String(dataUrl || '');
-  if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(url)) return null;
-  /* Six megabytes of base64 is not a screenshot of a program. Measured on the
-     string: decoding it only to measure would cost the memory this is
-     guarding against. */
-  if (url.length > 8 * 1024 * 1024) return null;
-  try {
-    /* The data URL goes as it is. Cloudflare's own example passes a base64
-       string in `image`, and the alternative — decoding to a Uint8Array and
-       spreading it into a plain array — builds a JS array of several million
-       numbers inside a Worker to say the same thing. */
-    const r = await env.AI.run(AI_VISION_MODEL, {
-      image: url,
-      prompt: prompt || AI_VISION_PROMPT,
-      max_tokens: 2048
-    });
-    /* The documented field is `response`; `result` and `description` appear
-       in older examples of the same model, so all three are read rather than
-       assuming which one this account's version returns. */
-    const text = (r && (r.response || r.result || r.description || r.text)) || '';
-    return typeof text === 'string' && text.trim().length > 20 ? text : null;
-  } catch (e) { return null; }
-}
-
 /* ---------- USDA FoodData Central ----------
    Only Foundation and SR Legacy: the measured generic foods. The Branded
    set is the same packets Open Food Facts already has, worse. The answer is
@@ -1232,7 +1162,7 @@ async function fdcGet(env, path) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const ck = new Request('https://fdc.cache/' + path);
   if (cache) { const hit = await cache.match(ck); if (hit) return hit.json(); }
-  const r = await fetch(u, { headers: { accept: 'application/json' } });
+  const r = await fetch(u, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
   if (!r.ok) { const e = new Error('fdc ' + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   if (cache) await cache.put(ck, new Response(JSON.stringify(j), {

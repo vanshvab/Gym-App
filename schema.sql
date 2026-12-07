@@ -74,9 +74,10 @@ CREATE TABLE IF NOT EXISTS likes (
   PRIMARY KEY (workout_id, user_id)
 );
 
--- A word under someone's workout. The Worker creates this and the photo
--- table on first use too (feedTables in worker/index.js), so a database made
--- before they existed does not need a migration run by hand.
+-- A word under someone's workout. Created with the rest of this file; a
+-- database made before it existed gets it by applying this file again (every
+-- statement is IF NOT EXISTS). The Worker's on-first-use copy, feedTables, was
+-- never called and was removed in D2.
 CREATE TABLE IF NOT EXISTS comments (
   id         TEXT PRIMARY KEY,
   workout_id TEXT NOT NULL,
