@@ -6,6 +6,10 @@ strings('train',{
 
   /* a week of a plan (domain/week-flow.js) */
   otherDay:         ['Another day', 'Інший день'],
+  logTitle:         ['D{n} · {name} · W{w}', 'Д{n} · {name} · Т{w}'],
+  logTitleDl:       ['D{n} · {name} · Deload', 'Д{n} · {name} · Розвантаження'],
+  dropSet:          ['− Set', '− Сет'],
+  dropSetA:         ['Remove the last set', 'Прибрати останній сет'],
   nextDay:          ['Next', 'Далі'],
   dayOrder:         ['Order of the days', 'Порядок днів'],
   history:          ['Workout history', 'Історія тренувань'],

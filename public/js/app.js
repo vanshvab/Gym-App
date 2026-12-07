@@ -85,7 +85,7 @@ function render(){
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
     isDeload(m,w)?'Розвантаження':(m.plain?'Тиждень '+w:t('block.weekOf',{w:w,n:totalWeeks(m)}))+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
-  if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
+  if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?draftTitle(ST.draft):'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global

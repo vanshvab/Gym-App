@@ -401,7 +401,7 @@ function beginDay(m,dayIdx,week){
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
   ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
-    dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),entries,plan:planSnapshot(entries),rest:null,fin:{}};
+    dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:day.name,w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -522,7 +522,7 @@ function viewLog(){
     /* A block of time is one block: nothing to add a set to. */
     if(trackHasSets(tk))
       h+='<div class="row" style="margin-top:8px"><button class="btn sm grow" onclick="addSet('+ei+')">'+icon('plus',16)+'Додати сет</button>'+
-         (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="Прибрати останній сет">− Сет</button>':'')+'</div>';
+         (en.sets.length>1?'<button class="btn sm" style="flex:0 0 auto" onclick="dropSet('+ei+')" aria-label="'+esc(t('train.dropSetA'))+'">'+esc(t('train.dropSet'))+'</button>':'')+'</div>';
     h+='</section>';
   });
   h+='<button class="btn block" style="margin-top:18px" onclick="pickExercise(function(id){addEntry(id)})">'+icon('plus',18)+'Додати вправу</button>';
@@ -1283,3 +1283,13 @@ function blockSheet(id){
   window.__blockId=id;
 }
 function blockPick(v){const m=ST.mesos.find(x=>x.id===window.__blockId);if(m)blockSetWeeks(m,+v);blockSheet(window.__blockId);render()}
+
+/* The workout's title in the reader's language: day, its name as the lifter
+   wrote it, week ("D1 · Upper Heavy · W4", "Д1 · Upper Heavy · Т4"). The
+   stored dayName stays as it was for the history and exports. */
+function draftTitle(d){
+  if(!d)return'—';
+  const T=d.title;
+  if(!T||typeof T!=='object')return d.dayName||'—';
+  return T.dl?t('train.logTitleDl',{n:T.n,name:T.name}):t('train.logTitle',{n:T.n,name:T.name,w:T.w});
+}

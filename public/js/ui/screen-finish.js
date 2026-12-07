@@ -30,7 +30,7 @@ function viewFinish(){
 
   let h='<button class="btn sm ghost" onclick="back()">‹ До тренування</button>'+
     '<h2 style="font-size:28px;margin:14px 0 4px">Підсумок тренування</h2>'+
-    '<p class="muted sm" style="margin:0 0 14px">'+esc(d.dayName)+'</p>';
+    '<p class="muted sm" style="margin:0 0 14px">'+esc(draftTitle(d))+'</p>';
 
   h+='<div class="bento">'+
     finTile('Тривалість',min,'хв')+
