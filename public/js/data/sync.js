@@ -613,7 +613,9 @@ function syncSoon(){
 const SYNC_FIELDS=['settings','water','profile',['food','goals'],'learn',
   /* The folders of the programmes: four flat maps, every value one answer of
      its own (domain/plan-folders.js). */
-  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in']];
+  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
+  ['plans','fcolor'],['plans','ficon'],['plans','pcolor'],['plans','picon'],['plans','pnote'],
+  'plans'];                              // and the one plain value beside them: plans.sort
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the
    like. What is nested — the water log, the weigh-ins — is history rather

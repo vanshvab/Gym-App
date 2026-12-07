@@ -85,7 +85,7 @@ public/
 | `domain/rebuild.js` | Той самий тиждень роботи на іншу кількість днів |
 | `domain/plan-edit.js` | Правка плану, що вже йде |
 | `domain/plan-list.js` | Плани людини списком: який увімкнено, порядок, дії |
-| `domain/plan-folders.js` | Папки програм: чотири плоскі мапи в `ST.plans` (назва, порядок, згорнута, де лежить програма), кожне значення зі своїм штампом у синку |
+| `domain/plan-folders.js` | Папки програм і вигляд: плоскі мапи в `ST.plans` (назва, порядок, згорнута, колір, іконка папки; де лежить програма, її колір, іконка, опис) і сортування, кожне значення зі своїм штампом у синку |
 | `domain/plan-status.js` | Стан програми (активна, не завершено, завершено), що зробить перехід на іншу, повернення після перерви, один активний план після синку (`normalizePlans`) |
 | `domain/week-flow.js` | Як проживається тиждень плану: лише вперед, наступний день |
 | `domain/deload.js` | Делоад раніше: рішення, до/після, скасування |
@@ -188,7 +188,7 @@ public/
 | Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js` |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
-| Екрани | `ui/screen-*.js` — по файлу на екран чи область; `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
+| Екрани | `ui/screen-*.js` — по файлу на екран чи область; `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
 (zxing-cpp у WebAssembly).

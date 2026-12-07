@@ -62,7 +62,7 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
   .concat([{id:'sheet:plan exercise',go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];render();peSlot(0,0)"},
     /* a programme's sheet and the question asked before switching away from a block */
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
-    {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
+    {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
     {id:'sheet:plan switch',go:"NAV=[{screen:'plans'}];render();planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"},
     {id:'sheet:plan return',go:"NAV=[{screen:'plans'}];render();planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
@@ -99,8 +99,10 @@ const SCREENS=[
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
-  {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}NAV=[{screen:'plans'}]"},
+  {id:'plans',     go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}]"},
   {id:'planFolder',go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
+  {id:'planPick',  go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"},
+  {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},

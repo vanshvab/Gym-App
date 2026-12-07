@@ -165,7 +165,7 @@ function viewHow(first){
     uiTitle(esc(tr('Що тренуємо?')),{sub:esc(tr('Далі однаково: записуєш сети — наступний тиждень підлаштовується.'))})+
     /* The lifter's own programmes first: the one they are looking for is more
        often one they already have than a new one. */
-    (first?'':plansEntry())+planDraftCard()+
+    (first?'':planDirNow()?'<p class="sm muted" id="howdir">'+esc(t('plans.howDir',{name:planFolderById(planDirNow()).name}))+'</p>':plansEntry())+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+
@@ -300,6 +300,9 @@ function viewRun(){
   }
 
   h+='<button class="btn block primary" style="margin-top:16px" onclick="runStart()">'+(meso?'Почати мезоцикл':'Почати без блоку')+'</button>'+
+    /* Made, filed and left for another day: whatever is on stays on. Not on
+       the first run, where there is nothing else to train. */
+    (first||P.onto?'':'<button class="btn block" id="runlater" style="margin-top:8px" onclick="runStartNow(true)">'+esc(t('plans.saveLater'))+'</button>')+
     /* The same way past as on the step before: nobody is held here. */
     (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
   return h;
@@ -314,9 +317,10 @@ function runStart(){
   if(P.onto||!(P.days||[]).some(d=>d&&d.slots&&d.slots.length)){runStartNow();return}
   planSwitch({off:planOffOfDays(String(P.name||'').trim()||P.src||'',P.days),go:runStartNow});
 }
-function runStartNow(){
+/* later — save it for later: the plan is made and filed, nothing is switched. */
+function runStartNow(later){
   const P=RUN; if(!P)return;
-  const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,
+  const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,idle:later===true,
     weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
   /* A day added to a plan that was already running replaces it rather than
@@ -334,7 +338,9 @@ function runStartNow(){
   else if(P.dirName){const f=planFolderNamed(P.dirName);planMove(r.meso,f?f.id:planFolderAdd(P.dirName))}
   /* A plan that came through the builder was its draft; it is a plan now. */
   if(P===MB){ST.planDraft=null;MB=null;save()}
-  RUN=null;VW=null;NAV=[];TAB='train';
+  RUN=null;VW=null;TAB='train';
+  if(later===true){NAV=[{screen:'plans',params:{}}];toast(t('plans.savedLater'),{kind:'ok',sub:t('plans.waitsHere')});render();window.scrollTo(0,0);return}
+  NAV=[];
   toast(r.meso.plain?'План розпочато':'Мезоцикл розпочато');render();window.scrollTo(0,0);
 }
 

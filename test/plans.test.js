@@ -49,7 +49,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
 
     /* 3. The list: the program on top and marked, the old plan under it. */
     await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow');
-    const rows=await a.value("[...document.querySelectorAll('.plrow')].map(r=>({id:r.dataset.plan,on:!!r.querySelector('.pill.ok')}))");
+    const rows=await a.value("[...document.querySelectorAll('.plrow')].map(r=>({id:r.dataset.plan,on:!!r.querySelector('.plst.ok')}))");
     is(rows[0],{id:FB,on:true},lang+': the plan that is on stands first, marked');
     ok(rows.some(r=>r.id===UL&&!r.on),lang+': the earlier plan is listed, not marked');
 
@@ -57,7 +57,7 @@ const TRAIN_D2="(function(){const m=ST.mesos.find(x=>x.active);beginDay(m,1,4);"
     await p.waitForTimeout(150);
     must(await p.$('#scrim [data-act="play"]'),'the plan sheet did not open with a Continue action');
     const acts=await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)");
-    is(acts,['play','repeat','edit','copy','folder','archive','delete'],lang+': the sheet offers continue, start over, edit, duplicate, move to a folder, archive, delete');
+    is(acts,['play','repeat','edit','sliders','copy','folder','archive','delete'],lang+': the sheet offers continue, start over, edit, name and look, duplicate, move, archive, delete');
     await p.click('#scrim [data-act="play"]');
     await p.waitForTimeout(200);
     is(await a.value("({on:ST.mesos.find(m=>m.active).id,w:mesoWeek(ST.mesos.find(m=>m.id==='"+UL+"')),"+

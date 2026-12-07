@@ -153,12 +153,16 @@ const CONTROLS=[
    do:"newExSheet({id:'s_bench_press'});NX.name='Мій жим';NX.sec=['sdelt'];saveNewEx()",
    read:"({t:exTitle('s_bench_press'),sec:exById('s_bench_press').sec})"},
 
-  {name:'a folder made, renamed and folded, and a plan moved into it',
-   do:"(function(){go('planFolder');document.querySelector('#pf_name').value='Cut';planFolderSave();const f=planFolders()[0].id;"+
-      "go('planFolder',{id:f});document.querySelector('#pf_name').value='Cut 2027';planFolderSave();"+
-      "planMoveDo(ST.mesos.find(m=>m.name!=='Block length probe').id,f);planFolderToggle(f);NAV=[]})()",
-   read:"[planFolders().map(f=>[f.name,f.shut]),ST.mesos.filter(m=>planFolderOf(m)).length]",
-   also:x=>is(x,[[['Cut 2027',true]],1],'one folder, renamed, folded shut, with one plan in it')},
+  {name:'a folder made with a colour, programmes ticked into it, renamed, folded; a programme\'s look; the sorting',
+   do:"(function(){const el=s=>document.querySelector(s),P=ST.mesos.find(m=>m.name!=='Block length probe');"+
+      "const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);save();"+
+      "go('planFolder');el('#pf_name').value='Cut';planLookPick('pf_color',el('#pf_colors [data-v=blue]'));planFolderSave();"+
+      "const f=planFolders()[0].id;planPickToggle(P.id);planPickDone();"+
+      "go('planFolder',{id:f});el('#pf_name').value='Cut 2027';planLookPick('pf_icon',el('#pf_icons [data-v=flame]'));planFolderSave();"+
+      "go('planLook',{id:P.id});el('#pl_note').value='Main block';planLookPick('pl_color',el('#pl_colors [data-v=pink]'));planLookSave();"+
+      "planFolderToggle(f);planSortDo('recent');NAV=[]})()",
+   read:"(function(){const P=ST.mesos.find(m=>m.name!=='Block length probe'&&planFolderOf(m));return[planFolders().map(f=>[f.name,f.color,f.icon,f.shut]),P?planLook(P):null,planSort()]})()",
+   also:x=>is(x,[[['Cut 2027','blue','flame',true]],{color:'pink',icon:'',note:'Main block'},'recent'],'the folder, the programme in it with its look, and the sorting')},
 
   {name:'a plan archived, and the order of the plans',
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",

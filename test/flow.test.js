@@ -301,7 +301,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
      A block counts its weeks "of N"; a plan run without one has no N. */
   const rows=a.buttons().filter(b=>b.on.indexOf('planSheet(')===0);
   is(rows.map(b=>/тиждень \d+ з \d+/.test(b.label)?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
-  ok(/Активний/.test(rows[0].label)&&!/Активний/.test(rows[1].label),'and only the first is marked as on');
+  ok(/Активна/.test(rows[0].label)&&!/Активна/.test(rows[1].label),'and only the first is marked as on');
   a.tap('Спліт по групах').tap('Почати заново');
   is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0,'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');

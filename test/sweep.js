@@ -14,8 +14,10 @@ const SCREENS=[
   ['library',    "NAV=[{screen:'lib',params:{}}]"],
   ['how',        "NAV=[{screen:'how',params:{}}]"],
   /* My programs: the list with a folder in it, and the folder's name screen. */
-  ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}NAV=[{screen:'plans',params:{}}]"],
+  ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
   ['folder name', "NAV=[{screen:'planFolder',params:{}}]"],
+  ['add existing programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'planPick',params:{folder:planFolders()[1].id,fresh:true}}]"],
+  ['program look', "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]"],
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
   ['activities', "NAV=[{screen:'acts',params:{}}]"],
@@ -113,8 +115,10 @@ const LANG_SHEETS=[
      The fixture's block stands at its last week, so the switch sheet is the
      "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
   ['plan',          "planSheet(ST.mesos[0].id)"],
-  ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}planMoveSheet(ST.mesos[0].id)"],
-  ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}planFolderSheet(planFolders()[0].id)"],
+  ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planMoveSheet(ST.mesos[0].id)"],
+  ['plan: add',     "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planAddSheet(planFolders()[0].id)"],
+  ['plan: sort',    "planSortSheet()"],
+  ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}planFolderSheet(planFolders()[0].id)"],
   ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
   ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],

@@ -25,6 +25,17 @@ const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:text
    screens: the builder edits the first half, the run screen the second, and
    a plan that skips the builder — a library program taken as written — is
    the same object made here and handed straight to the run screen. */
+/* The folder a plan being made belongs to: the one "New program here" was
+   tapped in. It rides on the route — the nearest "What do we train?" entry
+   under the screen on top — so a flow started anywhere else has none, and
+   nothing has to be remembered or cleared. */
+function planDirNow(){
+  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='how'){
+    const d=NAV[i].params&&NAV[i].params.dir;
+    return d&&planFolderById(d)?d:'';
+  }
+  return'';
+}
 function planState(from){
   const P={name:from?from.name:'',run:'meso',weeks:null,startRIR:3,endRIR:0,
     kind:from?from.kind:'custom',tpl:from?from.tpl:null,focus:from?from.focus:null,
@@ -33,7 +44,7 @@ function planState(from){
   P.src=from&&from.src?from.src:null;
   /* The folder the plan lands in when it is started: one that exists (dir),
      or one by name, made if it is not there yet (dirName). */
-  P.dir=from&&from.dir?from.dir:'';P.dirName=from&&from.dirName?from.dirName:'';
+  P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
   /* What had to change to fit this gym and this body (domain/avoid.js). */
   P.fixes=from&&from.fixes?from.fixes:null;
   /* The days exactly as the library gave them. While they still read the

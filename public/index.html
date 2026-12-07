@@ -44,7 +44,7 @@
    Contrast on the card: dark — body 17.6:1, secondary 7.4, tertiary 5.2,
    --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
-  --bg:#08080A; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
+  --bg:#08080A; --pl-ink:0%; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
@@ -76,7 +76,7 @@
 }
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
-    --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+    --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
     --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267; --wdf:#2a82e6; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
@@ -88,7 +88,7 @@
   }
 }
 :root[data-theme="light"]{
-  --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
+  --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
   --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267; --wdf:#2a82e6; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
@@ -2978,12 +2978,52 @@ button[aria-busy="true"]:disabled{opacity:1}
 .plfn{flex:none;color:var(--fg-3);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .plftog .pill{flex:none;min-height:24px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
 .plfmore{flex:none;width:var(--tap);height:var(--tap)}
-.plrow .pill{flex:none;min-height:26px;padding:0 var(--sp-3);font-size:var(--fs-xs)}
+/* A program's state leads the line under its name, as a word in the state's colour. */
+.plst{font-weight:600;color:var(--fg-2)}
+.plst.ok{color:var(--ok)}
+.plst.warn{color:var(--warn)}
 /* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
-.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .plfolder{gap:var(--sp-1)}
 .plfempty{margin:0;padding:var(--sp-2) 0}
 #plansentry{margin-bottom:var(--sp-3)}
+.plfempty{display:flex;flex-direction:column;gap:var(--sp-2)}
+.plfempty p{margin:0}
+.pladd .k-label{color:var(--fg-2);font-weight:500}
+.plftog .pltile{width:28px;height:28px}
+.plftog .pltile svg{width:16px;height:16px}
+/* A folder's or a program's colour. The names are the data (domain/plan-folders.js, PLAN_COLORS); what each
+   looks like is here, one tone that reads on both themes: the icon in it, the tile a tint of it. */
+.pltile[data-c="red"],.plsw[data-c="red"]{--c:#E5484D}
+.pltile[data-c="orange"],.plsw[data-c="orange"]{--c:#E8730C}
+.pltile[data-c="amber"],.plsw[data-c="amber"]{--c:#C28A00}
+.pltile[data-c="green"],.plsw[data-c="green"]{--c:#2F9E66}
+.pltile[data-c="teal"],.plsw[data-c="teal"]{--c:#0F9B8E}
+.pltile[data-c="blue"],.plsw[data-c="blue"]{--c:#3B82F6}
+.pltile[data-c="violet"],.plsw[data-c="violet"]{--c:#8B6CF0}
+.pltile[data-c="pink"],.plsw[data-c="pink"]{--c:#DB4F9A}
+/* --pl-ink: how much the tone is darkened where it is drawn as an icon — none on the dark theme, a fifth on the
+   light one, so the icon keeps 3:1 against its own tint (measured: 3.8–4.5 light, 3.9–4.7 dark). */
+.k-ic.pltile[data-c]{background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
+/* The pickers on the look screens: swatches and icons, 44 px each, the chosen one ringed. */
+.plpicks{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.plsw,.plic{flex:none;width:var(--tap);height:var(--tap);display:grid;place-items:center;border:0;border-radius:50%;background:var(--ctl);color:var(--fg-2)}
+.plsw i{width:22px;height:22px;border-radius:50%;background:var(--c,transparent);box-shadow:inset 0 0 0 2px var(--line-strong,var(--fg-3))}
+.plsw[data-c=""] i{background:none}
+.plsw:not([data-c=""]) i{box-shadow:none}
+.plsw[aria-pressed="true"],.plic[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.plpicks.pltile[data-c] .plic[aria-pressed="true"]{color:color-mix(in srgb,var(--c),#000 var(--pl-ink,0%))}
+.plpicks .plic[aria-pressed="true"]{color:var(--fg)}
+/* The list to tick (planPick): a ring that fills. */
+.plcheck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-3);color:var(--bg)}
+.plpick[aria-pressed="true"] .plcheck{background:var(--fg);box-shadow:none}
+/* Hold a program and drag it (ui/plan-drag.js): it lifts, the place it would land is marked. */
+#plgroups .plrow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plrow.pdlift{position:relative;z-index:5;border-radius:var(--r-sm);background:var(--tile-2);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.plrow.pdbefore{box-shadow:inset 0 2px 0 var(--fg)}
+.plrow.pdafter{box-shadow:inset 0 -2px 0 var(--fg)}
+.plgroup.pdzone>.plfhead .plfname,.plgroup.pdzone>.k-sec{text-decoration:underline;text-underline-offset:4px}
+.plgroup.pdinto{border-radius:var(--r-sm);box-shadow:0 0 0 2px var(--fg)}
 /* Switching away from a block (ui/plan-switch.js): what it does, as three short facts. */
 .pswbody{display:flex;flex-direction:column;gap:var(--sp-3)}
 .pswbody p{margin:0}
@@ -3151,6 +3191,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-onboard.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/plan-switch.js"></script>
+<script src="js/ui/plan-drag.js"></script>
 <script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>

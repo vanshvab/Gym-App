@@ -974,7 +974,10 @@ function startPlan(o){
     weeks:o.weeks||rampForecast(days).weeks,
     startRIR:plain?null:o.startRIR,endRIR:plain?null:o.endRIR,
     kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus});
-  activateMeso(m);
+  /* o.idle — saved for later: the plan is made and stands in the list, and
+     whatever is on stays on. */
+  if(o.idle){m.active=false;m.run={s:'off',at:Date.now()};ST.mesos.push(m)}
+  else activateMeso(m);
   onboard().done=true;
   return{ok:true,meso:m,saved:save()};
 }

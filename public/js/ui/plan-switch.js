@@ -76,7 +76,7 @@ function planSwitchGo(){
   if(c.kind==='finish')planFinishEarly(cur);
   o.go();
   if(c.kind==='finish')toast(t('plans.finToast',{name:cur.name}),{kind:'event'});
-  else if(c.kind==='stop')toast(t('plans.stoppedToast',{name:cur.name,w:c.week}),{kind:'info',sub:t('plans.stoppedToastSub')});
+  else if(c.kind==='stop')toast(t('plans.stoppedToast',{name:cur.name,w:c.week}),{kind:'info',sub:t('plans.waitsHere')});
 }
 
 /* ---------- one workout off plan ---------- */
