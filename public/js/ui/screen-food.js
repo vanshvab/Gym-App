@@ -290,11 +290,17 @@ function dayJudgeNote(d,t){
    second step. The entries that have no clock (everything imported, and
    everything logged before entries carried one) get a row of their own at the
    top rather than being dropped into an hour they were never in. */
-let FHOUR=null;
-function addAt(h){FHOUR=(h==null?null:+h);addFoodSheet()}
-/* The time an entry being saved should carry: the hour its button was, or now
-   when the sheet was opened from the page's own button. */
-function pickTime(){return FHOUR==null?null:FHOUR*60}
+let FHOUR=null, FMEAL=null, FMEALT=null;
+function addAt(h){FHOUR=(h==null?null:+h);FMEAL=null;FMEALT=null;addFoodSheet()}
+/* "+ Add" on a meal: the food goes into that meal, at its time. */
+function addToMeal(mid){
+  const g=dayMeals(foodDay()).find(function(x){return x.id===mid});
+  FHOUR=null;FMEAL=g?mid:null;FMEALT=g?(g.items.length?g.items[g.items.length-1].t:g.t):null;
+  addFoodSheet();
+}
+/* The time an entry being saved should carry: the meal's or the hour's
+   whose button opened the search, or now from the page's own button. */
+function pickTime(){return FMEALT!=null?FMEALT:FHOUR==null?null:FHOUR*60}
 
 /* Everything the diary gains goes through here, so the one thing worth
    saying about a day's first food is said wherever that food came from —
@@ -332,17 +338,6 @@ function junkSheet(tip){
     '<button class="btn block ghost" style="margin-top:8px" onclick="closeSheet()">'+esc(t('food.junkOk'))+'</button>');
 }
 
-/* What the colours mean, said once above the day rather than guessed at.
-   Three of them, and the fourth state — asleep — is simply dimmed. */
-function mealLegend(win){
-  const has=function(k){return win.some(function(h){return h.kind===k})};
-  const dot=function(k,key){return has(k)?'<span class="wkey w-'+k+'"><i></i>'+esc(t(key))+'</span>':''};
-  return'<div class="wlegend">'+
-    dot('best','food.winTraining')+
-    dot('good','food.winPlan')+
-    dot('avoid','food.winBed')+
-    '<button class="wkey lnk" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button></div>';
-}
 /* One hour on the day's timeline. The time is plain text in a column of its
    own; the meal-window colour is a stretch of the rail beside it, so a run
    of "around training" hours reads as one band instead of a stack of bars;
@@ -357,44 +352,143 @@ function entryMeta(i){
     t('food.itemLine',{kcal:fnum(i.per.kcal*i.g/100),p:fnum(i.per.p*i.g/100)}).split(' · ').map(esc));
   return parts.map(function(x,k){return '<span>'+x+(k<parts.length-1?' ·':'')+'</span>'}).join(' ');
 }
-function hourRow(label,items,hour,win,now){
-  const k=win?win.kind:'', kc=items.reduce(function(s,i){return s+i.per.kcal*i.g/100},0);
-  let h='<div class="tlr'+(items.length?' has':'')+(k?' k-'+k:'')+(now?' now':'')+'"'+
-    (win&&win.why?' title="'+esc(tr(win.why))+'"':'')+'>'+
-    '<div class="tlt"><span class="num">'+esc(label)+'</span>'+(items.length?'<b class="num">'+esc(fmtNum(fnum(kc)))+'<small> '+esc(t('food.kcal'))+'</small></b>':'')+'</div>'+
-    '<div class="tlrail"><i></i></div><div class="tlb">';
-  if(!items.length){
-    h+=hour==null?'':'<button class="tlempty" type="button" aria-label="'+esc(t('food.addAt',{time:label}))+'" onclick="addAt('+hour+')">'+icon('plus',14)+'</button>';
-    return h+'</div></div>';
-  }
-  h+='<div class="tlcard">';
-  items.forEach(function(i){
-    /* A tap opens the entry to change; a swipe (or the trash) removes it at
-       once, and the toast offers Undo — a meal is cheap to put back, so it is
-       not asked about first. */
-    const dk=delKey('','',function(){return rmFood(safeId(i.id))},t('food.entryRemoved'));
-    h+='<div class="tlitem"><button type="button" class="tlopen" aria-label="'+esc(t('food.entryOpen',{name:i.name}))+'" onclick="editEntry(\''+safeId(i.id)+'\')">'+
-      foodIcon(i.name,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
-      '<span class="tiny dim num tlmeta">'+entryMeta(i)+'</span></span></button>'+
-      '<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
-  });
-  if(hour!=null)h+='<div class="tlacts"><button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
-    (items.length>1?'<button class="tlmore" type="button" onclick="dishFromHour(\''+esc(foodDay())+'\','+hour+')">'+icon('food',14)+' '+esc(t('food.saveAsDish'))+'</button>':'')+'</div>';
-  return h+'</div></div></div>';
+/* ---------- the diary as meals ----------
+   One card per meal with food in it: its name and time, what it comes to,
+   its entries in order, and "+ Add" for more of that meal. Hold an entry and
+   drag it — up or down inside the meal, or onto another meal's card — to put
+   it there; the entry's own screen does the same with buttons. */
+function mealName(g){
+  if(g.none)return t('food.noTime');
+  if(g.name)return g.name;
+  return g.id==='b'?t('food.mealB'):g.id==='l'?t('food.mealL'):g.id==='d'?t('food.mealD'):t('food.mealS');
 }
-/* A run of empty hours folded into one line ("01:00 – 06:00"), so the night
-   and the long afternoon do not take a screen each. Tapped, it opens. */
-let FOPEN={};
-function hourGap(a,b,win){
-  const k=win?win.kind:'';
-  return'<div class="tlr gap'+(k?' k-'+k:'')+'"><div class="tlt"><span class="num">'+esc(hourLabel(a))+'</span></div>'+
-    '<div class="tlrail"><i></i></div><div class="tlb"><button class="tlfold" type="button" onclick="foldOpen('+a+','+b+')">'+
-    '<span class="num">'+esc(hourLabel(a))+' – '+esc(hourLabel(b+1>23?0:b+1))+'</span>'+icon('down',14)+'</button></div></div>';
+function mealCard(g){
+  const d=foodDay();
+  return'<section class="mcard" data-mid="'+esc(g.id)+'">'+
+    '<div class="mhead"><button type="button" class="mtitle" aria-label="'+esc(t('food.mealMenu',{meal:mealName(g)}))+'" onclick="mealMenu(\''+esc(g.id)+'\')">'+
+      '<b>'+esc(mealName(g))+'</b>'+(g.none?'':'<span class="num dim">'+esc(hmOf(g.items[0].t!=null?g.items[0].t:g.t))+'</span>')+icon('more',16)+'</button>'+
+      '<span class="mtot num">'+esc(t('food.mealTot',{kcal:fmtNum(fnum(g.tot.kcal)),p:fmtNum(fnum(g.tot.p))}))+'</span></div>'+
+    '<div class="mlist">'+g.items.map(function(i){
+      const dk=delKey('','',function(){return rmFood(safeId(i.id))},t('food.entryRemoved'));
+      return'<div class="tlitem" data-id="'+esc(safeId(i.id))+'"><button type="button" class="tlopen" aria-label="'+esc(t('food.entryOpen',{name:i.name}))+'" onclick="if(!FDRAGGED)editEntry(\''+safeId(i.id)+'\')">'+
+        foodIcon(i.name,32)+'<span class="grow"><span class="nm">'+usr(i.name)+'</span>'+
+        '<span class="tiny dim num tlmeta">'+entryMeta(i)+'</span></span></button>'+
+        '<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
+    }).join('')+'</div>'+
+    (g.none?'':'<button class="tlmore" type="button" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>')+
+    '</section>';
 }
-/* A tap on a folded run opens every hour in it, so the whole stretch can be
-   scrolled through and an hour in the middle tapped. Opening only the first
-   hour left the rest folded again behind it: 00:00 – 21:00 took 21 taps. */
-function foldOpen(a,b){for(let i=a;i<=b;i++)FOPEN[i]=1;render()}
+/* A short choice, no typing: rename (a screen of its own), save the meal as
+   a dish, take away a meal of your own. */
+function mealMenu(mid){
+  const g=dayMeals(foodDay()).find(function(x){return x.id===mid}); if(!g)return;
+  sheet('<h3>'+esc(mealName(g))+'</h3>'+uiStack(
+    g.none?'':'<button type="button" class="btn block" onclick="closeSheet();mealEdit(\''+esc(mid)+'\')">'+esc(t('food.mealRename'))+'</button>',
+    g.items.length?'<button type="button" class="btn block" onclick="closeSheet();dishFromMeal(\''+esc(foodDay())+'\',\''+esc(mid)+'\')">'+esc(t('food.mealSaveDish'))+'</button>':'',
+    g.own?'<button type="button" class="btn block danger" onclick="closeSheet();mealSet(\''+esc(mid)+'\',{off:true});render()">'+esc(t('food.mealHide'))+'</button>':''));
+}
+/* Naming a meal takes typing, so it is a screen: the name, and for a meal of
+   your own also its time. */
+let ME=null;
+function mealEdit(mid){
+  const g=mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null;
+  ME={id:mid,own:!g||!!g.own,name:g?mealName(g):'',t:g?g.t:minsNow()};
+  if(SHEET)closeSheet();
+  go('mealedit');
+  uiFormDraft('me:'+(mid||'new'),'.k-screen');
+}
+function viewMealEdit(){
+  if(!ME)return uiScreen({title:t('food.mealNew'),body:''});
+  const body=uiStack(uiField({id:'me_n',label:t('food.mealName'),value:ME.name,oninput:'meDirty()'}),
+    ME.own?'<label class="pftime"><span>'+esc(t('food.when'))+'</span><input type="time" id="me_t" value="'+hmOf(ME.t)+'" onchange="meDirty()" aria-label="'+esc(t('food.when'))+'"></label>':'');
+  return uiScreen({title:ME.id?t('food.mealRename'):t('food.mealNew'),body:body,
+    bar:uiBtn(t('food.mealSave'),'meSave()','primary k-idle',' data-save')});
+}
+function meDirty(){const b=document.querySelector('[data-save]');if(b)b.classList.toggle('k-idle',!String(($('#me_n')||{}).value||'').trim())}
+function meSave(){
+  const n=String(($('#me_n')||{}).value||'').trim(); if(!n)return;
+  const tm=minOf(($('#me_t')||{}).value);
+  mealSet(ME.id,ME.own?{name:n,t:tm!=null?tm:ME.t}:{name:n});
+  uiFormDone('me:'+(ME.id||'new'));
+  ME=null;
+  while(NAV.length&&NAV[NAV.length-1].screen==='mealedit')NAV.pop();
+  render();
+}
+if(typeof uiFormDef==='function')uiFormDef('me',{title:'Прийом',open:function(){}});
+
+/* Hold, then drag. The hold (420 ms, no more than 8 px of drift) tells it
+   apart from a scroll, a tap and the sideways swipe that deletes. While a row
+   is held the page does not scroll under the finger; near the top or bottom
+   edge it scrolls by itself. Dropped on a card, the entry goes there, in the
+   place the line shows. */
+let FDRAG=null, FDRAGGED=false;
+function mealDrag(){
+  if(typeof document==='undefined'||mealDrag.on)return; mealDrag.on=true;
+  let hold=null, x0=0, y0=0, pid=null, cand=null;
+  const clear=function(){
+    document.querySelectorAll('.mcard.drop,.tlitem.dropb').forEach(function(e){e.classList.remove('drop','dropb')});
+    const l=document.querySelector('.mlist.dropend');if(l)l.classList.remove('dropend');
+  };
+  const target=function(x,y){
+    clear();
+    const el=document.elementFromPoint(x,y), card=el&&el.closest&&el.closest('.mcard');
+    if(!card)return null;
+    card.classList.add('drop');
+    const rows=[...card.querySelectorAll('.tlitem')].filter(function(r){return r!==FDRAG.el});
+    let idx=rows.length;
+    for(let k=0;k<rows.length;k++){const r=rows[k].getBoundingClientRect();if(y<r.top+r.height/2){idx=k;break}}
+    if(idx<rows.length)rows[idx].classList.add('dropb');else card.querySelector('.mlist').classList.add('dropend');
+    return{mid:card.dataset.mid,idx:idx};
+  };
+  let raf=null, ly=0;
+  const edge=function(){
+    raf=null; if(!FDRAG)return;
+    const h=window.innerHeight, v=ly<90?-(90-ly)/6:ly>h-150?(ly-(h-150))/6:0;
+    if(v){window.scrollBy(0,v);FDRAG.oy-=v;raf=requestAnimationFrame(edge)}
+  };
+  document.addEventListener('pointerdown',function(e){
+    const row=e.target.closest&&e.target.closest('.mcard .tlitem');
+    if(!row||e.target.closest('.del')||!e.isPrimary)return;
+    x0=e.clientX;y0=e.clientY;pid=e.pointerId;cand=row;FDRAGGED=false;
+    clearTimeout(hold);
+    hold=setTimeout(function(){
+      if(!cand)return;
+      /* The swipe that deletes is waiting on the same finger: let it go. */
+      try{document.dispatchEvent(new PointerEvent('pointercancel',{pointerId:pid,isPrimary:true,bubbles:true}))}catch(_){}
+      FDRAG={el:cand,id:cand.dataset.id,oy:y0,t:null};
+      cand.classList.add('dragging');
+      haptic('tap');
+    },420);
+  },{capture:true});
+  document.addEventListener('pointermove',function(e){
+    if(e.pointerId!==pid)return;
+    if(!FDRAG){if(cand&&Math.hypot(e.clientX-x0,e.clientY-y0)>8){clearTimeout(hold);cand=null}return}
+    FDRAGGED=true;
+    ly=e.clientY;
+    FDRAG.el.style.transform='translateY('+(e.clientY-FDRAG.oy)+'px)';
+    const tg=target(e.clientX,e.clientY);
+    if(tg&&(!FDRAG.t||tg.mid!==FDRAG.t.mid||tg.idx!==FDRAG.t.idx))haptic('tap');
+    FDRAG.t=tg;
+    if(!raf)raf=requestAnimationFrame(edge);
+  },{capture:true});
+  document.addEventListener('touchmove',function(e){if(FDRAG)e.preventDefault()},{passive:false});
+  const end=function(e){
+    if(e&&e.pointerId!==pid&&e.isTrusted)return;
+    clearTimeout(hold);cand=null;
+    if(!FDRAG)return;
+    const d=FDRAG; FDRAG=null; clear();
+    d.el.classList.remove('dragging');d.el.style.transform='';
+    if(e&&e.type==='pointerup'&&d.t){
+      const e0=(ST.food.log||[]).find(function(x){return safeId(x.id)===d.id});
+      if(e0&&moveFood(e0.id,d.t.mid,d.t.idx)){haptic('ok');render()}
+    }
+    setTimeout(function(){FDRAGGED=false},350);
+  };
+  document.addEventListener('pointerup',end,{capture:true});
+  document.addEventListener('pointercancel',function(e){if(e.isTrusted)end(e)},{capture:true});
+}
+mealDrag();
+
 /* The hour in the reader's own format. Asking the browser for the hour alone
    gives "7 AM" where the locale uses one and a bare "7" where it does not,
    which on a column of them reads as a list numbers rather than as times — so
@@ -405,38 +499,24 @@ function hourLabel(i){
   return (i<10?'0':'')+i+':00';
 }
 function dayItems(d){
-  const f=hourFood(d), tot=dayTotals(d);
+  const tot=dayTotals(d), groups=dayMeals(d);
   let h='<div class="spread" style="margin-top:18px"><div class="sectitle" style="margin:0">'+esc(t('food.diary'))+'</div>'+
     '<span class="tiny dim num">'+esc(t('food.kcalN',{n:tot.kcal}))+'</span></div>';
-  /* The windows, when the person has asked for them. Off by default: an
-     unexplained colour down the side of a day is noise, and this one is
-     making a claim that has to be earned. */
-  const win=(typeof mwOn==='function'&&mwOn())?mealWindows({}):null;
-  if(win)h+=mealLegend(win);
   /* Offered where it matters, once: until the person has told the app their
-     hours (or said not now), the diary asks for them right above itself
-     instead of leaving the setting to be found in a menu. */
-  else if(typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
+     hours (or said not now), the diary asks for them right above itself —
+     the meals below are made from those hours. */
+  if(typeof mwState==='function'&&!mwState().set&&!mwState().later&&d===today())
     h+='<div class="mwhint">'+icon('clock',20)+'<div class="grow"><b>'+esc(t('food.mwHint'))+'</b>'+
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealSheet()">'+esc(t('food.setUp'))+'</button>'+
       '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(t('food.notNow'))+'</button></div></div></div>';
-  h+='<div class="tl">';
-  if(f.none.length)h+=hourRow(t('food.noTime'),f.none,null,null,false);
-  /* Empty hours fold into runs of three or more — never across a change of
-     window colour, never over the current hour, and not once opened. */
-  const nowH=d===today()?new Date().getHours():-1;
-  const kind=function(i){return win&&win[i]?win[i].kind:''};
-  for(let i=0;i<24;){
-    if(!(f.by[i]||[]).length&&i!==nowH&&!FOPEN[i]){
-      let j=i;
-      while(j+1<24&&!(f.by[j+1]||[]).length&&j+1!==nowH&&!FOPEN[j+1]&&kind(j+1)===kind(i))j++;
-      if(j-i>=2){h+=hourGap(i,j,win?win[i]:null);i=j+1;continue}
-    }
-    h+=hourRow(hourLabel(i),f.by[i]||[],i,win?win[i]:null,i===nowH);
-    i++;
-  }
-  h+='</div>';
+  /* The meals with food in them are cards; the empty ones are one row of
+     buttons under them, not a screen of empty hours. */
+  const full=groups.filter(function(g){return g.items.length}), empty=groups.filter(function(g){return!g.items.length});
+  h+='<div class="meals" id="meals">'+full.map(mealCard).join('')+'</div>';
+  h+='<div class="mempty">'+empty.map(function(g){
+      return'<button type="button" class="pill" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(mealName(g))+' <span class="num dim">'+esc(hmOf(g.t))+'</span></button>'}).join('')+
+    '<button type="button" class="pill" onclick="mealEdit(null)">'+icon('plus',14)+' '+esc(t('food.mealNew'))+'</button></div>';
   /* A gap of five waking hours without protein is the one thing on this
      screen that is about muscle rather than about habit, so it is said in
      words under the timeline rather than left to a colour. */
@@ -924,7 +1004,7 @@ function quickFood(i){
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
-    date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом'}));
+    date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом',mid:FMEAL}));
   render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
   if(tip)junkSheet(tip);else addedToast(x.name,g);
@@ -1082,13 +1162,13 @@ function pfDelDish(){
     if(delDish(id)){PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
   });
 }
-/* "Save as a dish" under an hour of the diary: what was eaten then, with
-   its weights, becomes a new dish to name. */
-function dishFromHour(d,hour){
-  const items=dayFood(d).filter(function(e){return Math.floor((e.t||0)/60)===hour});
-  if(!items.length)return;
-  RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
-    items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
+/* "Save the meal as a dish": what was eaten in it, with its weights,
+   becomes a new dish to name. */
+function dishFromMeal(d,mid){
+  const g=dayMeals(d).find(function(x){return x.id===mid});
+  if(!g||!g.items.length)return;
+  RC={key:null,id:null,name:g.name||'',w:'',s:'1',dirty:true,
+    items:g.items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
   if(SHEET)closeSheet();
   go('recipe');
   uiFormDraft(rcDraftId(),'#rc_form');
@@ -1251,7 +1331,7 @@ function savePortion(){
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   if(rcPicking()){rcPut(PF,g);return}
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
-    date:foodDay(),t:PFST&&PFST.t!=null?PFST.t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
+    date:foodDay(),t:PFST&&PFST.t!=null?PFST.t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом',mid:FMEAL}));
   /* Back to the day the food went into: leave the portion and the search. */
   PFST=null;
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
@@ -1297,9 +1377,22 @@ function viewFoodEdit(p){
       return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===ui)+'" onclick="fePickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':''),
     '<div class="num fetot" id="fe_tot" role="status"></div>',
     uiField({id:'fe_d',type:'date',label:t('food.entryDay'),value:e.date,oninput:'uiDirty(this)'}),
-    uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}));
+    uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}),
+    /* Which meal it is in — the drag, said with buttons. */
+    feMeals(e));
   const bar=uiBtn(t('food.entryCopy'),'feCopy()','')+uiBtn(t('food.entrySave'),'feSave()','primary k-idle',' data-save');
   return uiScreen({title:t('food.entryEdit'),body:body,bar:bar,right:'<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button>'});
+}
+function feMeals(e){
+  const ms=foodMeals(e.date), cur=mealOfEntry(e,ms);
+  return'<div class="k-field"><span class="k-flabel">'+esc(t('food.entryMeal'))+'</span>'+
+    '<input type="text" hidden id="fe_m" tabindex="-1" aria-hidden="true" value="'+esc(cur||'')+'"><div class="mempty" role="group" aria-label="'+esc(t('food.entryMeal'))+'">'+ms.map(function(m){
+      return'<button type="button" class="pill'+(m.id===cur?' acc':'')+'" data-m="'+esc(m.id)+'" aria-pressed="'+(m.id===cur)+'" onclick="fePickMeal(this)">'+esc(mealName(m))+'</button>'}).join('')+'</div></div>';
+}
+function fePickMeal(b){
+  const h=$('#fe_m'); if(!h)return; h.value=b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(function(x){const on=x===b;x.classList.toggle('acc',on);x.setAttribute('aria-pressed',String(on))});
+  uiDirty(h);
 }
 function goBackFromEntry(){while(NAV.length&&NAV[NAV.length-1].screen==='foodedit')NAV.pop();render()}
 /* What the form says, as a patch (null while the amount is not one). */
@@ -1307,7 +1400,7 @@ function feRead(){
   const q=decNum(($('#fe_q')||{}).value), u=FEU[+(($('#fe_u')||{}).value)||0]||FEU[0];
   const e=foodEntry((NAV[NAV.length-1]||{}).params&&NAV[NAV.length-1].params.id);
   if(!e||!u)return null;
-  return{e:e,g:(q>0?q:0)*u.g,qty:q,unit:u.n,date:($('#fe_d')||{}).value,t:minOf(($('#fe_t')||{}).value)};
+  return{e:e,g:(q>0?q:0)*u.g,qty:q,unit:u.n,date:($('#fe_d')||{}).value,t:minOf(($('#fe_t')||{}).value),mid:($('#fe_m')||{}).value||null};
 }
 function feCalc(){
   const r=feRead(), el=$('#fe_tot'); if(!r||!el)return;
@@ -1325,7 +1418,7 @@ function feGo(fn){
   const r=feRead(); if(!r)return;
   if(!foodAmountOk(r.g)){toast(r.g>0?pfOverText(FEU,+(($('#fe_u')||{}).value)||0):t('food.entryAmount'));return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||r.date>dayMax()){toast(t('food.entryDay'));return}
-  const o={g:r.g,qty:r.qty,unit:r.unit,date:r.date,t:r.t};
+  const o={g:r.g,qty:r.qty,unit:r.unit,date:r.date,t:r.t,mid:r.mid};
   const e=fn(r.e.id,o); if(!e)return;
   uiFormDone('fe:'+r.e.id);
   FDAY=r.date===today()?null:r.date;

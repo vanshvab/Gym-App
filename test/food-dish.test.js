@@ -78,13 +78,14 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await ev(()=>{const i=FPICK.findIndex(x=>isDish(x));quickFood(i)});await settle();
     eq(await ev(()=>ST.food.log.map(x=>x.g)),[250]);
   });
-  await t('"Save as a dish" under an hour of the diary opens a dish with what was eaten then',async()=>{
+  await t('"Save the meal as a dish" in a meal\'s menu opens a dish with what was eaten in it',async()=>{
     await ev(()=>{ST.food.log=[];const r=FOOD_BASE.find(x=>x.base==='rice-w-r'),c=FOOD_BASE.find(x=>x.base==='chk-raw');
-      addFood({date:today(),t:13*60+5,name:r.en,g:150,per:r.per});addFood({date:today(),t:13*60+20,name:c.en,g:300,per:c.per});
+      addFood({date:today(),t:13*60+5,name:r.en,g:150,per:r.per,mid:'l'});addFood({date:today(),t:13*60+20,name:c.en,g:300,per:c.per,mid:'l'});
       NAV=[];setTab('food');render()});await settle();
-    const btn=await ev(()=>[...document.querySelectorAll('.tlacts .tlmore')].filter(b=>/dish/.test(b.textContent)).length);
-    eq(btn,1,'one button, under 13:00');
-    await ev(()=>dishFromHour(today(),13));await settle();
+    await ev(()=>mealMenu('l'));await settle();
+    const b=await ev(()=>[...document.querySelectorAll('#scrim .btn')].filter(x=>/dish/.test(x.textContent)).length);
+    eq(b,1,'offered in the menu');
+    await ev(()=>{closeSheet();dishFromMeal(today(),'l')});await settle();
     eq(await ev(()=>[NAV[NAV.length-1].screen,RC.items.map(x=>x.g)]),['recipe',[150,300]]);
   });
   console.log('\n'+pass+' passed, '+fail+' failed');

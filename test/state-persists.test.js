@@ -130,6 +130,15 @@ const CONTROLS=[
    do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));const i=document.querySelector('#pf_t');i.value='08:15';i.dispatchEvent(new Event('change'));savePortion()",
    read:"ST.food.log.filter(x=>x.name&&/Chicken|Курят/.test(x.name)).map(x=>x.t).join(',')"},
 
+  {name:'a meal renamed on its own screen',
+   do:"NAV=[];mealEdit('b');document.querySelector('#me_n').value='Pre-gym';meSave()",
+   read:"JSON.stringify((ST.food.meals||[]).filter(x=>x.id==='b').map(x=>x.name))"},
+
+  {name:'an entry moved into another meal',
+   do:"ST.food.log=ST.food.log.filter(x=>x.name!=='Moved egg');addFood({date:today(),t:480,name:'Moved egg',g:100,per:{kcal:155,p:12.6,c:1.1,f:10.6}});"+
+      "moveFood(ST.food.log.find(x=>x.name==='Moved egg').id,'d',0)",
+   read:"JSON.stringify(ST.food.log.filter(x=>x.name==='Moved egg').map(x=>[x.mid,x.o]))"},
+
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

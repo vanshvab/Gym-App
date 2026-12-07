@@ -93,6 +93,7 @@ function addFood(o){
      grams everything is computed from. Grams stay the truth. */
   if(o.unit&&o.unit!=='г'&&+o.qty>0){e.qty=+o.qty;e.unit=String(o.unit).slice(0,30)}
   if(o.nut&&Object.keys(o.nut).length)e.nut=o.nut;
+  if(o.mid)e.mid=String(o.mid).slice(0,40);
   ST.food.log.push(e);
   /* The portion goes with it, so the + beside a recent food logs what was
      eaten last time rather than an abstract 100 g. */
@@ -118,6 +119,7 @@ function foodPatch(o){
   const p={g:Math.round(o.g*10)/10,date:o.date,qty:null,unit:null};
   if(o.unit&&o.unit!=='г'&&+o.qty>0){p.qty=+o.qty;p.unit=String(o.unit).slice(0,30)}
   if(o.t!=null&&isFinite(o.t))p.t=clamp(Math.round(o.t),0,1439);
+  if(o.mid)p.mid=String(o.mid).slice(0,40);
   return p;
 }
 function editFood(id,o){
@@ -373,6 +375,95 @@ function hourFood(d){
   Object.keys(by).forEach(function(h){by[h].sort(function(a,b){return a.t-b.t})});
   return {by:by,none:none};
 }
+/* ---------- meals: the day's entries in groups ----------
+   The meals are the ones in My day (domain/day.js): its first meal is
+   breakfast, its last is dinner, the one nearest one o'clock is lunch and
+   the rest are snacks. ST.food.meals holds what the person changed: a meal
+   renamed ({id, name, at}), one of their own added ({id, name, t, at}), or
+   one put away ({id, off:true, at}) — values, never a deleted field, so the
+   choice travels between devices; `at` makes the merge take the newer
+   decision whole.
+   An entry belongs to the meal it was put in (e.mid); one never put
+   anywhere goes to the meal nearest its time — read, never written. Its
+   place inside the meal is e.o, else its time. */
+const MEAL_LUNCH=13*60;
+function foodMeals(d){
+  let times=(typeof dayFor==='function'?dayFor(d||today()).meals:null)||[];
+  times=times.filter(function(x){return typeof x==='number'&&isFinite(x)}).sort(function(a,b){return a-b});
+  if(!times.length)times=[8*60,MEAL_LUNCH,19*60];
+  const base=[];
+  if(times.length===1)base.push({id:'b',t:times[0]});
+  else{
+    let li=-1;
+    if(times.length>2){let best=1e9;for(let i=1;i<times.length-1;i++){const dd=Math.abs(times[i]-MEAL_LUNCH);if(dd<best){best=dd;li=i}}}
+    let sn=0;
+    times.forEach(function(x,i){
+      base.push({id:i===0?'b':i===times.length-1?'d':i===li?'l':'s'+(++sn),t:x});
+    });
+  }
+  const own=Array.isArray(ST.food.meals)?ST.food.meals:[];
+  const byId={};own.forEach(function(r){if(r&&r.id)byId[r.id]=r});
+  const out=base.map(function(b){const r=byId[b.id]||{};return{id:b.id,t:b.t,name:r.name||null,off:!!r.off}});
+  own.forEach(function(r){if(r&&r.id&&!out.some(function(x){return x.id===r.id})&&typeof r.t==='number')out.push({id:r.id,t:r.t,name:r.name||null,off:!!r.off,own:true})});
+  return out.filter(function(x){return!x.off}).sort(function(a,b){return a.t-b.t});
+}
+function mealOfEntry(e,meals){
+  if(e&&e.mid&&meals.some(function(m){return m.id===e.mid}))return e.mid;
+  const t=typeof e.t==='number'&&isFinite(e.t)?e.t:null;
+  if(t==null||!meals.length)return meals.length?meals[0].id:null;
+  let best=meals[0], dd=1e9;
+  meals.forEach(function(m){const x=Math.abs(m.t-t);if(x<dd){dd=x;best=m}});
+  return best.id;
+}
+const entryPlace=e=>typeof e.o==='number'&&isFinite(e.o)?e.o:(typeof e.t==='number'?e.t:0);
+/* The day as meals, each with its entries in order and what they come to. */
+function dayMeals(d){
+  const meals=foodMeals(d), by={}, none=[];
+  meals.forEach(function(m){by[m.id]=[]});
+  /* What came with no clock and was never put in a meal (an import, an old
+     entry) stays apart, at the top, rather than being guessed into one. */
+  dayFood(d).forEach(function(e){
+    const timed=typeof e.t==='number'&&isFinite(e.t)&&e.t>=0&&e.t<=1439;
+    if(!timed&&!(e.mid&&by[e.mid])){none.push(e);return}
+    const id=mealOfEntry(e,meals);if(id&&by[id])by[id].push(e)});
+  const out=meals.map(function(m){
+    const items=by[m.id].slice().sort(function(a,b){return entryPlace(a)-entryPlace(b)||(a.t||0)-(b.t||0)});
+    return Object.assign({},m,{items:items,tot:sumFood(items)});
+  });
+  return none.length?[{id:'_none',t:null,name:null,none:true,items:none,tot:sumFood(none)}].concat(out):out;
+}
+/* Put an entry into a meal at a place (index among that meal's entries).
+   Moving to another meal takes that meal's time, as Ivan asked; a move
+   inside a meal keeps the time. Both are the person's decision: `at`. */
+function moveFood(id,mid,index){
+  const e=(ST.food.log||[]).find(function(f){return f.id===id}); if(!e)return null;
+  const groups=dayMeals(e.date), g=groups.find(function(x){return x.id===mid}); if(!g)return null;
+  const from=mealOfEntry(e,groups);
+  const rest=g.items.filter(function(x){return x!==e});
+  const i=Math.max(0,Math.min(rest.length,index==null?rest.length:index));
+  rest.splice(i,0,e);
+  const now=Date.now();
+  rest.forEach(function(x,k){
+    const o=(k+1)*10;
+    if(x===e){x.mid=mid;x.o=o;if(from!==mid)x.t=g.items.length&&g.items[0]!==e?g.items[0].t:g.t;x.at=now}
+    else if(x.o!==o||x.mid!==mid){x.o=o;x.mid=mid;x.at=now}
+  });
+  save();
+  return e;
+}
+/* Rename a meal, add one of your own, or put one away. */
+function mealSet(id,patch){
+  if(!Array.isArray(ST.food.meals))ST.food.meals=[];
+  let r=ST.food.meals.find(function(x){return x.id===id});
+  if(!r){r={id:id||('m'+uid()),name:null,off:false};ST.food.meals.push(r)}
+  if(patch.name!==undefined)r.name=String(patch.name||'').trim().slice(0,40)||null;
+  if(patch.t!==undefined&&isFinite(patch.t))r.t=clamp(Math.round(patch.t),0,1439);
+  if(patch.off!==undefined)r.off=!!patch.off;
+  r.at=Date.now();
+  save();
+  return r;
+}
+
 /* What one list of entries comes to. */
 function sumFood(list){
   const t={kcal:0,p:0,c:0,f:0};
