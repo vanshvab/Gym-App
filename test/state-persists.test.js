@@ -213,7 +213,10 @@ const CONTROLS=[
   {name:'the length of the running block, picked on its chip',
    /* A second, resting plan of its own: the weekly report above edits the active one. */
    do:"const m=programMeso('fb3',null,3);m.active=false;m.name='Block length probe';ST.mesos.push(m);save();blockSheet(m.id);document.querySelector('#blockweeks .k-chip:last-child').click()",
-   read:"(ST.mesos.find(x=>x.name==='Block length probe')||{}).weeks"}
+   read:"(ST.mesos.find(x=>x.name==='Block length probe')||{}).weeks"},
+  {name:'the rest after a warm-up set, picked on its wheel in the rest sheet',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
+   read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"}
 ];
 
 (async function(){

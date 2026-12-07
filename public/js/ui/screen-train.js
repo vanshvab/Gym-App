@@ -678,9 +678,12 @@ function doneSet(ei,si){
     if(tk==='reps'&&s.reps===''){toast('Внеси повтори');return}
     if(tk==='wr'&&(s.w===''||s.reps==='')){toast('Внеси вагу і повтори');return}
     s.done=true;
-    /* A warm-up is not a set to recover from: the rest timer stays put. */
-    if(!s.warm&&trackHasSets(tk)&&ssLast(ei))startRest(en.rest,ei);
+    /* A rest after every set, a warm-up included (Ivan, 7 Dec): a warm-up
+       gets the shorter one (warmup.js warmRest). Inside a superset the next
+       movement follows at once; the rest starts after the last of the group. */
+    if(trackHasSets(tk)&&ssLast(ei))startRest(s.warm?warmRest(en):en.rest,ei);
     if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+s.w+' '+tr('кг')+' × '+s.reps});
+    else if(ST.draft.rest)restPushHint();
   } else s.done=false;
   save();render();
 }
@@ -867,12 +870,32 @@ function saveNote(ei){ST.draft.entries[ei].note=$('#nt').value;save();closeSheet
 function editRest(ei){
   const en=ST.draft.entries[ei];
   const cur=en.rest||ST.settings.rest||150;
+  /* A movement with warm-ups gets the second wheel: the shorter rest after a
+     warm-up set (warmup.js warmRest — what it would be is where it opens). */
+  const warm=en.sets.some(x=>x.warm);
   sheet('<h3>Відпочинок</h3>'+
+    (warm?'<p class="sm muted">'+esc(t('rest.work'))+'</p>':'')+
     wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
-    '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\'))">Готово</button>');
-  wheelInit('w_rest');
+    (warm?'<p class="sm muted">'+esc(t('rest.warm'))+'</p>'+wheelHTML('w_wrest',REST_STEPS,warmRest(en),t('rest.warm')):'')+
+    '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\')'+(warm?',wheelVal(\'w_wrest\')':'')+')">Готово</button>');
+  wheelInit('w_rest');if(warm)wheelInit('w_wrest');
 }
-function setRest(ei,v){ST.draft.entries[ei].rest=v;save();closeSheet();render()}
+function setRest(ei,v,wv){
+  const en=ST.draft.entries[ei];en.rest=v;
+  /* Kept only when it differs from what the rule gives, so a later change of
+     the working rest still moves the warm-up rest with it. */
+  if(wv!=null){en.wrest=0;const rule=warmRest(en);en.wrest=wv===rule?0:wv}
+  save();closeSheet();render();
+}
+/* The first rest of a lifter whose phone will not say when it ends — the app
+   is not on the home screen, or notifications are off — says so once, with
+   the button that fixes it (pushOn: the iPhone steps, or the permission). */
+function restPushHint(){
+  if(ST.settings.restHint||!signedIn()||!onLog())return;
+  const st=pushState(); if(st!=='off'&&st!=='home'&&st!=='denied')return;
+  ST.settings.restHint=true;save();
+  toast(t('rest.pushHint'),{kind:'event',icon:'bell',action:{label:t('rest.pushOn'),fn:pushOn}});
+}
 function cancelDraft(){
   if(!ST.draft)return;
   const n=sessionStats(draftDone()).sets;

@@ -183,6 +183,14 @@ strings('warm',{
   autoSub: ['2–3 lighter sets before the first heavy lift of each muscle. They count towards nothing.', '2–3 легші сети перед першою важкою вправою на мʼяз. Нікуди не рахуються.'],
 });
 
+/* the rest timer (screen-train.js editRest, restPushHint) */
+strings('rest',{
+  work:     ['Working sets', 'Робочі сети'],
+  warm:     ['Warm-up sets', 'Розминкові сети'],
+  pushHint: ['Turn on notifications to know when your rest is over', 'Увімкни сповіщення, щоб знати, коли відпочинок скінчиться'],
+  pushOn:   ['Turn on', 'Увімкнути'],
+});
+
 /* plates on the bar (domain/plates.js) */
 strings('plates',{
   chip:    ['Plates', 'Диски'],

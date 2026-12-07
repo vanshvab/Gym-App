@@ -28,6 +28,18 @@ const WARM_STEPS_HEAVY=[[0.4,8],[0.6,5],[0.8,3]];
 const WARM_STEPS_LIGHT=[[0.5,8],[0.75,4]];
 const WARM_BAR={barbell:20,smith:20};
 
+/* The rest after a warm-up set. A ramp set is light, so the pause is short:
+   half the working rest, rounded to 15 s, never under 60 s nor over 90 s
+   (Ivan, 7 Dec: a rest after EVERY set, 60–90 s after a warm-up; the usual
+   short pauses of a ramp, Nippard / RP). A rest the lifter set for this
+   movement's warm-ups (en.wrest) wins. */
+const WARM_REST_MIN=60, WARM_REST_MAX=90;
+function warmRest(en){
+  if(en&&en.wrest>0)return en.wrest;
+  const r=(en&&en.rest>0)?en.rest:((ST.settings&&ST.settings.rest)||150);
+  return Math.min(WARM_REST_MAX,Math.max(WARM_REST_MIN,Math.round(r/2/15)*15));
+}
+
 const autoWarmOn=()=>!(ST.settings&&ST.settings.autoWarm===false);
 
 /* The ramp for a working weight W on movement ex: [{w, reps}]. */
