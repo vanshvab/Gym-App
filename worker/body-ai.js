@@ -55,7 +55,9 @@ export const BODYAI = {
   maxTokens: 1000,                       // room for the zone-by-zone reading before the range
   promptV: 2,                            // the brief's version; the app keys its saved estimates by it (PF_PROMPT in photofat.js)
   escalate: 'claude-opus-5-5',
-  timeout: 30000,
+  timeout: 30000,                        // one attempt
+  budget: 75000,                         // all attempts together: the app gives up at 90 s, and a reply it no longer waits for is paid for and lost
+  minLeft: 20000,                        // below this a new attempt cannot finish, so none is started
   minWidth: 4,
 };
 /* What the model may say about the photos. The first group is about comparing
@@ -242,8 +244,8 @@ export function bodyAiRead(text, d) {
 export const bodyAiParse = (text, d) => bodyAiRead(text, d).ok || null;
 
 /* One call to Claude with the pictures. Throws nothing: {text,tin,tout} or {down:true}. */
-async function bodyAiCall(env, model, d, why) {
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), BODYAI.timeout);
+async function bodyAiCall(env, model, d, why, limit) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), Math.min(BODYAI.timeout, limit));
   const img = x => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.data } });
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -279,8 +281,11 @@ export async function bodyAiRoute(env, me, body, dep) {
      skips straight to the stronger model. */
   const plan = [{ model, why: null }, { model, why: 'x' }, { model: strong, why: 'x' }];
   let tin = 0, tout = 0, usd = 0, last = model, why = null, answered = false, soft = null, out = null;
+  const t0 = Date.now();
   for (let i = 0; i < plan.length && !out; i++) {
-    const r = await bodyAiCall(env, plan[i].model, d, answered && plan[i].why ? why : null);
+    const left = BODYAI.budget - (Date.now() - t0);
+    if (left <= BODYAI.minLeft && i > 0) break;
+    const r = await bodyAiCall(env, plan[i].model, d, answered && plan[i].why ? why : null, left);
     if (r.down) { if (r.refused) break; why = 'down'; continue; }
     answered = true; last = plan[i].model;
     tin += r.tin; tout += r.tout; usd += dep.aiCost(plan[i].model, r.tin, r.tout);

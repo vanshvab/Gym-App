@@ -25,12 +25,13 @@ const PNG=fs.readFileSync(path.join(__dirname,'..','public','icon-180.png')).toS
 const YEAR=new Date().getUTCFullYear();
 
 /* The Messages API, as it answers. */
-let REPLY=null; const SENT=[];
+let REPLY=null, DELAY=0; const SENT=[];
 const envelope=(text,model)=>({id:'msg_01XFDUDYJgAACzvnptvVoYEL',type:'message',role:'assistant',model:model||'claude-sonnet-5-5',
   content:[{type:'text',text}],stop_reason:'end_turn',stop_sequence:null,usage:{input_tokens:3412,output_tokens:61}});
 async function net(url,init){
   if(!/^https:\/\/api\.anthropic\.com\/v1\/messages$/.test(url))throw new Error('unexpected host '+url);
   SENT.push({url,headers:init.headers,body:JSON.parse(init.body)});
+  if(DELAY)await new Promise((res,rej)=>{const to=setTimeout(res,DELAY);if(init.signal)init.signal.addEventListener('abort',()=>{clearTimeout(to);const e=new Error('The operation was aborted');e.name='AbortError';rej(e)})});
   /* REPLY may be a list: one answer per call, the last one repeating. */
   const R=Array.isArray(REPLY)?(REPLY.length>1?REPLY.shift():REPLY[0]):REPLY;
   if(R==='timeout'){const e=new Error('The operation was aborted');e.name='AbortError';throw e}
@@ -273,6 +274,19 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     REPLY=GOOD(); await post(req()); ok(SENT[SENT.length-1].body.max_tokens>=900,'max_tokens '+SENT[SENT.length-1].body.max_tokens);
     const M=await import('../worker/body-ai.js'); const pf=fs.readFileSync(path.join(__dirname,'..','public','js','domain','photofat.js'),'utf8');
     const m=/PF_PROMPT\s*=\s*(\d+)/.exec(pf); ok(m,'the app has no prompt version'); is(+m[1],M.BODYAI.promptV,'worker and app disagree on the prompt version');
+  });
+
+  await t('the attempts share one time budget, so the app never gives up on a call the Worker is still paying for',async function(){
+    const M=await import('../worker/body-ai.js'), keep={b:M.BODYAI.budget,m:M.BODYAI.minLeft};
+    try{
+      M.BODYAI.budget=120; M.BODYAI.minLeft=30; DELAY=100; REPLY='no json at all';
+      let n=SENT.length, before=rows(); const r=await post(req());
+      is(SENT.length-n,1,'a second attempt was started with 20 ms of the budget left'); is(r.data,{off:true,reason:'bodyai.unclear'}); is(rows(),before,'a failed estimate was counted');
+      /* an attempt that hangs is cut at what is left of the budget, not at the full 30 s */
+      M.BODYAI.budget=100; M.BODYAI.minLeft=10; DELAY=900; n=SENT.length; const t0=Date.now(); const r2=await post(req());
+      ok(Date.now()-t0<600,'the hanging attempt ran '+(Date.now()-t0)+' ms'); is(SENT.length-n,1); is(r2.data,{off:true,reason:'bodyai.down'});
+    }finally{DELAY=0;M.BODYAI.budget=keep.b;M.BODYAI.minLeft=keep.m}
+    ok(keep.b>=60000&&keep.b<=80000,'the real budget must leave room under the app\'s 90 s limit: '+keep.b);
   });
   const W2=await H.boot({net,env:{}});
   await t('no key configured: off with a reason, nothing sent',async function(){

@@ -61,9 +61,11 @@ const RETAKE=n=>`(async function(){const c=document.createElement('canvas');c.wi
 const PROFILE="ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:'2026-11-29',neck:40.5,abdomen:91.5}];";
 const W={uk:{
   consent:'Що надсилається',visual:'візуальна оцінка, ±3–5 %, не DEXA',leaner:'Помітно сухіше, ніж ',tape:'Заміри 18,9 %',notYet:'Ще не оцінено',dexa:'Що таке DEXA',range:'За фото',guess:'Найімовірніше 15 %',
-  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',errT:'Не вдалося оцінити',tips:'Щоб наступна оцінка була точнішою',dark:'Більше світла на тобі',close:'Відійди далі',retry:'Спробувати ще',partial:'Є лише 1 з 3 ракурсів',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
+  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',errT:'Не вдалося оцінити',tips:'Щоб наступна оцінка була точнішою',dark:'Більше світла на тобі',close:'Відійди далі',retry:'Спробувати ще',partial:'Є лише 1 з 3 ракурсів',minor:'Недоступно до 18 років.',born:'вкажи рік народження',
+  e:{offline:'Немає зʼєднання',net:'Сервер недосяжний',slow:'тривала надто довго',session:'Сесія завершилась',rate:'Забагато запитів',big:'завеликі',down:'не відповідає'}},
  en:{consent:'What is sent',visual:'visual estimate, ±3–5 %, not DEXA',leaner:'Visibly leaner than on ',tape:'Tape 18.9 %',notYet:'Not estimated yet',dexa:'What DEXA is',range:'Photo range',guess:'Best guess 15 %',
-  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',errT:'Could not estimate',tips:'For a better estimate next time',dark:'More light on you',close:'Step back',retry:'Try again',partial:'Only 1 of 3 angles',minor:'Not available under 18.',born:'year of birth'}};
+  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',errT:'Could not estimate',tips:'For a better estimate next time',dark:'More light on you',close:'Step back',retry:'Try again',partial:'Only 1 of 3 angles',minor:'Not available under 18.',born:'year of birth',
+  e:{offline:'You are offline',net:'could not be reached',slow:'took too long',session:'session ended',rate:'Too many requests',big:'too large',down:'did not answer'}}};
 
 (async function(){
   for(const lang of ['uk','en']){
@@ -169,6 +171,35 @@ const W={uk:{
       ok(low.indexOf(L.tips)>=0&&low.indexOf(L.dark)>=0&&low.indexOf(L.close)>=0,'no tips for the next photos: '+low);
       is(tipsFold,{closed:true,n:2},'the tips are a folded checklist with an icon each');
     });
+
+    /* Each way the call can fail has its own words: the person is told what happened and what to do, never "did not answer" for all of them. */
+    const bad=async(n,arm,disarm)=>{
+      await p.page.evaluate(RETAKE(n)); await arm();
+      await p.page.evaluate("BFAI=Object.assign({},BFAI0);render();bfaiRun()");
+      try{await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.err,null,{timeout:12000})}catch(e){console.log('STATE',await p.value('JSON.stringify({b:BFAI.busy,e:BFAI.err,l:!!BFAI.limit,chk:BFAI.chk,on:navigator.onLine,tok:!!CL().token})'));throw e}await p.page.waitForTimeout(100);
+      const o={txt:await txt(),retry:await p.value("!!document.querySelector('.bfaierr .k-btn')")}; await disarm(); return o;
+    };
+    const answer=(status,body)=>async()=>{await p.page.route('**/api/ai/bodyfat-photo',r=>r.fulfill({status,contentType:'application/json',body:JSON.stringify(body)}))};
+    const unarm=async()=>{await p.page.unroute('**/api/ai/bodyfat-photo')};
+    const cases=[
+      ['offline',7,async()=>{await p.page.context().setOffline(true);await p.page.route('**/api/ai/bodyfat-photo',r=>r.abort('internetdisconnected'))},async()=>{await p.page.context().setOffline(false);await unarm()}],
+      ['net',8,async()=>{await p.page.route('**/api/ai/bodyfat-photo',r=>r.abort('failed'))},unarm],
+      ['slow',9,async()=>{await p.page.evaluate("API_TIMEOUT.slow=300");await p.page.route('**/api/ai/bodyfat-photo',async r=>{await new Promise(x=>setTimeout(x,1500));try{await r.abort()}catch(e){}})},async()=>{await p.page.evaluate("API_TIMEOUT.slow=90000");await unarm()}],
+      ['session',10,answer(401,{error:'auth.required'}),unarm],
+      ['rate',11,answer(429,{error:'rate'}),unarm],
+      ['big',12,answer(413,{error:'too_large'}),unarm],
+      ['down',13,answer(500,{error:'boom'}),unarm],
+    ];
+    const got={};
+    for(const c of cases){got[c[0]]=await bad(c[1],c[2],c[3]); if(c[0]==='session')await p.page.evaluate(signin+"save()")}
+    t(lang+': offline, server unreachable, too slow, session ended, too many requests, photos too big and a server fault each get their own sentence and a Try again',function(){
+      for(const k of Object.keys(got)){
+        ok(got[k].txt.indexOf(L.e[k])>=0,k+': '+got[k].txt); ok(got[k].retry,k+': no Try again');
+        for(const o of Object.keys(got))if(o!==k)ok(got[k].txt.indexOf(L.e[o])<0,k+' says the words of '+o+': '+got[k].txt);
+        ok(!/bodyai|\b4\d\d\b|\b5\d\d\b|net\./i.test(got[k].txt),k+' leaks a code: '+got[k].txt);
+      }
+    });
+    t(lang+': none of those reached Claude',function(){is(SENT.length-n0,6)});
     await p.page.evaluate(RETAKE(5));
     await p.page.evaluate("render();bfaiRun()");
     await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.limit,null,{timeout:8000});await p.page.waitForTimeout(150);

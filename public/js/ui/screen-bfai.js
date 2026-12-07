@@ -248,6 +248,21 @@ async function bfaiSend(set){
   for(const p of BP_POSES)if(set[p])out[p]=await bfaiPrep(set[p]);
   return out;
 }
+/* What went wrong, in words that say what to do. The code is the Worker's (bodyai.*) or api()'s own
+   (offline, unreachable, timeout); a bare status is the fallback when the server gave no code. */
+function bfaiErrText(e,c){
+  const st=e&&e.status||0;
+  if(c==='bodyai.minor')return t('body.aiMinor');
+  if(c==='bodyai.shape'||c==='bodyai.unclear')return t('body.aiErrUnclear');
+  if(c==='bodyai.photo')return t('body.aiErrPhoto');
+  if(c==='offline')return t('body.aiErrOffline');
+  if(c==='unreachable')return t('body.aiErrNet');
+  if(c==='timeout')return t('body.aiErrSlow');
+  if(st===401)return t('body.aiErrSession');
+  if(st===413)return t('body.aiErrBig');
+  if(st===429)return t('body.aiErrRate');
+  return t('body.aiErrDown');
+}
 async function bfaiRun(){
   const v=bfaiView(); if(BFAI.busy||bfaiBlocked()||!v.on||!v.now)return;
   if(!signedIn()){BFAI=Object.assign({},BFAI0,{chk:{sig:bfaiSig(v),need:true,hit:null},err:t('body.aiErrSign')});render();return}
@@ -274,7 +289,7 @@ async function bfaiRun(){
   }catch(e){
     const c=(e&&(e.code||(e.data&&e.data.error)))||'bodyai.down';
     if(c==='bodyai.limit')BFAI=Object.assign({},BFAI0,failed,{limit:{data:e.data,until:Date.now()+Math.max(60000,+(e.data&&e.data.retry)||0)}});
-    else BFAI=Object.assign({},BFAI0,failed,{err:c==='bodyai.minor'?t('body.aiMinor'):c==='bodyai.shape'||c==='bodyai.unclear'?t('body.aiErrUnclear'):c==='bodyai.photo'?t('body.aiErrPhoto'):t('body.aiErrDown')});
+    else BFAI=Object.assign({},BFAI0,failed,{err:bfaiErrText(e,c)});
   }
   render();
 }
