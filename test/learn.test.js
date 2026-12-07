@@ -21,7 +21,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
-  'domain/week-flow.js','domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js',
+  'domain/week-flow.js','domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js','domain/fit.js','domain/garmin.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 function boot(){
@@ -677,6 +677,73 @@ t('deload: where state arrives, old records take the new shape and weeks follow 
   is([stale.weeks,!!stale.closed[3]],[3,true],'weeks that merged back to 5 over an active deload');
   is([undone.weeks,JSON.stringify(undone.closed)],[5,'{"1":1,"2":1}'],'weeks left short after an undo arrived');
   is(B.normalizeDeload(),false,'the second run changed something');
+});
+
+/* ---------- today's load hint from sleep and HRV ----------
+   Daily records shaped as the Garmin import stores them (garmin.js: hrv in
+   ms, sleep.total in minutes, filed under the wake-up date). Hand numbers
+   (Python, statistics.stdev — the n−1 sample deviation):
+     HRV week 50 52 55 48 53 51 56 → on ln, mean ≈ 52 ms, mean − SD ≈ 49.x ms:
+       44 ms is low, 51 ms is not
+     sleep week 450 430 470 440 460 455 445 min → mean 450, mean − SD ≈ 437:
+       400 min is low (under 7 h and under 437), 425 is not (under 437 but
+       not under 7 h)
+     a short sleeper, 390 380 400 385 395 390 388 → mean 390, mean − SD ≈ 383:
+       385 min is under 7 h but not under their own usual — not low        */
+function readyWeek(B,hrv,sleep,today,last){
+  B.ST.daily={};
+  hrv.forEach((v,i)=>{const d=B.addDays(today,-(i+1));(B.ST.daily[d]=B.ST.daily[d]||{}).hrv=v});
+  sleep.forEach((v,i)=>{const d=B.addDays(today,-(i+1));(B.ST.daily[d]=B.ST.daily[d]||{}).sleep={total:v}});
+  B.ST.daily[today]=last;
+}
+const HW=[50,52,55,48,53,51,56], SW=[450,430,470,440,460,455,445];
+t('readiness: low HRV against the lifter\'s own week',()=>{
+  const {api:B}=boot(), d='2026-12-06';
+  readyWeek(B,HW,SW,d,{hrv:44,sleep:{total:450}});
+  let r=B.dayReady(d);
+  is([r.bad,r.hrv.low,r.hrv.mean,r.hrv.n,r.sleep.low],[true,true,52,7,false]);
+  readyWeek(B,HW,SW,d,{hrv:51,sleep:{total:450}});
+  is(B.dayReady(d).bad,false,'51 ms called low');
+});
+t('readiness: short sleep needs both — under 7 h and under the lifter\'s own usual',()=>{
+  const {api:B}=boot(), d='2026-12-06';
+  readyWeek(B,HW,SW,d,{hrv:53,sleep:{total:400}});
+  is([B.dayReady(d).bad,B.dayReady(d).sleep.mean],[true,450]);
+  readyWeek(B,HW,SW,d,{hrv:53,sleep:{total:425}});
+  is(B.dayReady(d).bad,false,'425 min (7 h 5) called short');
+  readyWeek(B,HW,[390,380,400,385,395,390,388],d,{hrv:53,sleep:{total:385}});
+  is(B.dayReady(d).bad,false,'a 6.5 h sleeper at 6 h 25 was called short against their own usual');
+});
+t('readiness: silent with under four days of history, without last night, or with learning off',()=>{
+  const {api:B}=boot(), d='2026-12-06';
+  readyWeek(B,[50,52,55],[450,430,470],d,{hrv:30,sleep:{total:200}});
+  is([B.dayReady(d).bad,B.dayReady(d).hrv,B.dayReady(d).sleep],[false,null,null],'three days were read as a usual');
+  readyWeek(B,HW,SW,d,{});
+  is(B.dayReady(d).bad,false,'no reading last night, yet a hint');
+  readyWeek(B,HW,SW,d,{hrv:44});
+  B.setLearnOn(false);is(B.dayReady(d).bad,false);
+  B.ST.daily=null;B.setLearnOn(true);is(B.dayReady(d).bad,false,'no daily data threw or hinted');
+});
+t('readiness: the target keeps its weight and loses one rep; a single and a good day are untouched',()=>{
+  const {api:B}=boot(), d='2026-12-06';
+  readyWeek(B,HW,SW,d,{hrv:44,sleep:{total:450}});
+  const r=B.dayReady(d), tg={w:80,reps:8,rir:2,k:'add'};
+  const a=B.readyAdjust(tg,r);
+  is([a.w,a.reps,a.rir,a.k],[80,7,3,'add']);ok(a.ready===r,'the reason did not travel with the target');
+  is(tg.reps,8,'the original target was changed');
+  is(B.readyAdjust({w:140,reps:1,rir:1},r),{w:140,reps:1,rir:1});
+  is(B.readyAdjust(tg,{bad:false}),tg);is(B.readyAdjust(null,r),null);
+});
+
+t('readiness through the Garmin importer: export-format rows in, the same verdict out',()=>{
+  const {api:B}=boot();
+  const src=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','garmin-format','week-bad-night.json'),'utf8'));
+  B.ST.daily=B.garminDays(src);
+  is(Object.keys(B.ST.daily).length,8,'the importer did not read eight days');
+  /* deep + light + rem: the importer leaves awake time out of the total */
+  is([B.ST.daily['2026-12-06'].sleep.total,B.ST.daily['2026-12-06'].hrv],[400,44]);
+  const r=B.dayReady('2026-12-06');
+  is([r.bad,r.hrv.low,r.hrv.mean,r.sleep.low,r.sleep.mean],[true,true,52,true,450],'the hand numbers above');
 });
 
 /* ---------- rest between sessions: the soreness check-in ---------- */
