@@ -108,7 +108,7 @@ function bfaiResult(r){
   const sex=SEX(), bf=bfSummary(sex,HEIGHT(),ST.profile.ms), navy=bf.now!=null?bf.now:null, rd=pfRead(r,sex,navy);
   let h='<div class="card bfaires" id="bfairesult"><b class="num bfairange">'+esc(t('body.aiRange',{lo:fmtNum(r.lo),hi:fmtNum(r.hi)}))+'</b>'+
     '<div class="bfairow"><span class="bfaiconf '+esc(r.conf)+'">'+esc(t('body.aiConf',{c:bfaiConfWord(r.conf)}))+'</span>'+
-    uiInfo({label:t('body.aiInfoLabel'),onclick:'bfaiInfo()'})+'<span class="tiny dim">'+esc(fmtD(r.src||r.date))+'</span></div>'+
+    uiInfo({label:t('body.aiInfoLabel'),onclick:'bfaiInfo()'})+'</div>'+
     bfaiScale(r,navy);
   const used=pfPoses(r).length;
   if(used&&used<3)h+='<p class="sm muted">'+esc(t('body.aiFromN',{n:used}))+'</p>';
@@ -139,7 +139,7 @@ function viewBfAi(){
   else if(BFAI.refuse)state=bfaiErrCard(BFAI.refuse);
   else if(BFAI.err)state=bfaiErrCard(BFAI.err);
   else if(shown)state=bfaiResult(shown);
-  else if(v.now)state='<div class="card bfaires bfaiempty"><b>'+esc(t('body.aiNotYet'))+'</b><p class="sm muted">'+esc(t('body.aiNotYetSub'))+'</p></div>';
+  else if(v.now&&!bfaiBlocked())state='<div class="card bfaires bfaiempty"><b>'+esc(t('body.aiNotYet'))+'</b><p class="sm muted">'+esc(t('body.aiNotYetSub'))+'</p></div>';
   else state='';
   const limit=bfaiBlocked()?'<div class="bfailim" role="status">'+icon('warn',22)+'<div><b>'+esc(t('body.aiLimitTitle'))+'</b>'+
     '<p class="sm">'+esc(aiLimitText(BFAI.limit.data))+'</p></div></div>':'';

@@ -109,6 +109,7 @@ const W={uk:{
       ok(/13[–-]17\s*%/.test(res),res);
       ok(res.indexOf(L.leaner)>=0,'no trend in words: '+res); ok(res.indexOf(L.tape)>=0,'no tape estimate on the scale: '+res);
       ok(res.indexOf(L.range)>=0&&res.indexOf(L.guess)>=0,'no legend for the scale: '+res);
+      ok(!/29 лист|29 Nov/.test(res),'the date of the set is repeated on the card: '+res);
     });
     const ui=await p.value("(function(){const r=document.querySelector('#bfairesult'),b=r.querySelector('.bfaiband'),pt=r.querySelector('.bfaipt'),tp=r.querySelector('.bfaitape');return{svg:!!r.querySelector('svg.bfaiscale'),chip:!!r.querySelector('.bfaiconf'),i:!!r.querySelector('.k-info'),"+
       "w:+b.getAttribute('width'),x:+b.getAttribute('x'),pt:+pt.getAttribute('x1'),tape:+tp.getAttribute('cx'),big:parseFloat(getComputedStyle(r.querySelector('.bfairange')).fontSize)>=28}})()");
@@ -175,6 +176,7 @@ const W={uk:{
     t(lang+': past the strong allowance a warning card says it is used up and when; Estimate is off; the earlier answer stays',function(){
       ok(lim.indexOf(L.limit)>=0,lim); is(SENT.length-n0,6,'calls that reached Claude'); is(card,{card:true,off:true,svg:true});
       ok(/13[–-]17|3[–-]7/.test(lim),'the earlier answers are gone: '+lim);
+      ok(!/Tap Estimate|Натисни «Оцінити»/.test(lim),'tells you to tap a button that is off: '+lim);
     });
     await p.page.evaluate("bfaiRun()");
     t(lang+': a tap on the disabled button sends nothing',function(){is(SENT.length-n0,6)});
