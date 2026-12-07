@@ -45,7 +45,7 @@
    --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
   --bg:#08080A; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
-  --fg:#F5F5F7; --fg-2:#A3A3AD; --fg-3:#8B8B95;
+  --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
   /* Notification material: the Island is black, a banner is glass — lighter
@@ -74,24 +74,24 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-    --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
+    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
+    --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
   }
 }
 :root[data-theme="light"]{
   --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-  --fg:#0B0B0D; --fg-2:#55555E; --fg-3:#6B6B74;
+  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#2F7D55; --warn:#7A5A1E; --bad:#A33A3A; --cool:#5A5A66;
+  --signal:#55555F; --ok:#276B48; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
 }
@@ -494,14 +494,14 @@ button.bpslot{font:inherit;padding:0}
 .sppool{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--tile-2)}
 .sppool>span{display:block;font-size:var(--fs-xs);color:var(--fg-3)}
 .spgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr;gap:6px 8px;margin-top:10px;font-size:var(--fs-sm);align-items:baseline}
-.spgrid>span:nth-child(-n+4){font-size:10px;color:var(--fg-3)}
+.spgrid>span:nth-child(-n+4){font-size:var(--fs-xs);color:var(--fg-3)}
 .spgrid b{font-weight:600}
-.spgrid b i{font-style:normal;font-size:10px;color:var(--fg-3);font-weight:400}
+.spgrid b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:400}
 .spgrid .up{color:var(--ok)}
 .spgrid .down{color:var(--warn)}
 .spcmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .spcmp>div{padding:10px;border-radius:10px;background:var(--tile-2)}
-.spcmp span{display:block;font-size:10px;color:var(--fg-3)}
+.spcmp span{display:block;font-size:var(--fs-xs);color:var(--fg-3)}
 .spcmp b{display:block;margin-top:2px;font-size:var(--fs-md)}
 .spcmp b.up{color:var(--ok)}
 .setsec{margin:22px 4px 8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}
@@ -648,9 +648,9 @@ button.bpslot{font:inherit;padding:0}
 .pgavg span{font-size:var(--fs-xs)}
 .pgchart{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:22px;align-items:end}
 .pgline{position:absolute;left:0;right:0;border-top:1px dashed var(--line-strong);pointer-events:none;z-index:2}
-.pgline span{position:absolute;right:0;top:-17px;font-size:10px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.pgline span{position:absolute;right:0;top:-17px;font-size:var(--fs-xs);color:var(--fg-3);font-variant-numeric:tabular-nums}
 .pgcol{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0;padding:0;border:0;background:none;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pgk{font-size:10px;text-align:center;color:var(--fg-3);margin-bottom:4px;white-space:nowrap}
+.pgk{font-size:var(--fs-xs);text-align:center;color:var(--fg-3);margin-bottom:4px;white-space:nowrap}
 .pgbar{display:flex;flex-direction:column;gap:2px;border-radius:8px;transition:opacity .2s,transform .2s}
 .pgbar i{display:block;min-height:3px}
 .pgbar i:first-child{border-radius:8px 8px 2px 2px}
@@ -696,11 +696,11 @@ button.bpslot{font:inherit;padding:0}
 .pgweek span{font-size:var(--fs-xs);color:var(--fg-3)}
 .prow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
 .pcol{display:flex;flex-direction:column;align-items:stretch;min-width:0}
-.pkc{font-size:10px;text-align:center;color:var(--accent-ink);background:var(--hi);
+.pkc{font-size:var(--fs-xs);text-align:center;color:var(--accent-ink);background:var(--hi);
   border-radius:999px;padding:2px 0;margin-bottom:4px;font-variant-numeric:tabular-nums}
 .pstack{display:flex;flex-direction:column;justify-content:flex-end;height:190px;gap:3px}
 .pblk{display:flex;align-items:center;justify-content:center;border-radius:5px;
-  font-size:10px;color:#101014;font-weight:600;overflow:hidden;min-height:16px}
+  font-size:var(--fs-xs);color:#101014;font-weight:600;overflow:hidden;min-height:16px}
 .pday{text-align:center;font-size:var(--fs-xs);color:var(--fg-3);margin-top:6px}
 .pcol.on .pday{color:var(--fg);font-weight:600}
 .pcol.on .pstack{outline:1px solid var(--fg-3);outline-offset:3px;border-radius:7px}
@@ -852,7 +852,7 @@ button.bpslot{font:inherit;padding:0}
 /* Where a number came from, on the number itself. Three states that read at
    a glance: yours is filled, measured is outlined, an estimate is dashed —
    the dash says "not settled yet" without a word. */
-.srcm{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;
+.srcm{display:inline-block;margin-top:5px;font-size:var(--fs-xs);font-weight:700;
   letter-spacing:.02em;padding:2px 7px;border-radius:7px;line-height:1.4}
 .srcm.you{background:var(--fg);color:var(--bg)}
 .srcm.meas{color:var(--fg-2);box-shadow:inset 0 0 0 1.5px var(--line-strong)}
@@ -1033,9 +1033,9 @@ body.search-open nav.tabbar{display:none}
 .actcal .day.on{background:var(--fg);color:var(--bg)}
 .actcal .day.mv{background:transparent;box-shadow:inset 0 0 0 2px var(--hi);color:var(--fg)}
 .actcal .day.today{outline:2px solid var(--fg);outline-offset:2px}
-.actcal .day.fut{background:transparent;color:var(--fg-3);opacity:.55}
+.actcal .day.fut{background:transparent;color:var(--fg-3)}
 .actheat{display:flex;gap:6px}
-.actheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:10px;color:var(--fg-3)}
+.actheat .side{display:grid;grid-template-rows:14px repeat(7,1fr);gap:4px;font-size:var(--fs-xs);color:var(--fg-3)}
 .actheat .side span{display:flex;align-items:center}
 .actheat .main{flex:1;min-width:0}
 .actheat .mos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;height:14px;font-size:var(--fs-xs);color:var(--fg-3);margin-bottom:4px}
@@ -1081,12 +1081,12 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cyring .t{fill:none;stroke:var(--zone-0);stroke-width:7}
 .cyring .a{fill:none;stroke:var(--bad);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px}
 .cyring b{position:relative;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1}
-.cyring small{position:relative;font-size:10px;color:var(--fg-3)}
+.cyring small{position:relative;font-size:var(--fs-xs);color:var(--fg-3)}
 .cyhero .grow b{display:block;font-size:var(--fs-lg);font-weight:700}
 .cyhero .grow span{display:block;margin-top:3px;font-size:var(--fs-sm);color:var(--fg-3)}
 .cydays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cyday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:14px;background:var(--ctl)}
-.cyday span{font-size:10px;color:var(--fg-3);text-transform:uppercase}
+.cyday span{font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase}
 .cyday b{font-size:var(--fs-md);font-weight:700}
 .cyday i{width:6px;height:6px;border-radius:50%}
 .cyday i.flow{background:var(--bad)}.cyday i.dot{background:var(--fg-3)}
@@ -1120,7 +1120,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .cyen button{height:100%;display:flex;align-items:flex-end;padding:0;border-radius:10px;background:none}
 .cyen i{display:block;width:100%;border-radius:8px;background:var(--ctl);transition:background .2s}
 .cyen button[aria-pressed="true"] i{background:var(--hi)}
-.cyends{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--fg-3)}
+.cyends{display:flex;justify-content:space-between;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .cychips{display:flex;flex-wrap:wrap;gap:6px}
 .cychip{padding:9px 13px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 .cychip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -1172,15 +1172,15 @@ button.meava{padding:0;border:0;cursor:pointer}
 .metile:last-child:nth-child(odd){grid-column:1/-1;min-height:0}
 .mehgear{flex:0 0 auto;margin-left:auto}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-  background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  background:#D93636;color:#fff;font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 nav.tabbar button{position:relative}
 nav.tabbar .badge{position:absolute;top:8px;left:50%;margin-left:6px;box-shadow:0 0 0 2px var(--bg)}
 .metile{position:relative}
 .metile>.badge{position:absolute;top:14px;right:14px}
 .crewseg{display:flex;width:100%;margin-bottom:16px}
 .crewseg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.crewseg .badge{height:16px;min-width:16px;font-size:10px;padding:0 4px}
-.pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:10px}
+.crewseg .badge{height:16px;min-width:16px;font-size:var(--fs-xs);padding:0 4px}
+.pill .badge{margin-left:6px;height:16px;min-width:16px;font-size:var(--fs-xs)}
 .lrow .badge{flex:0 0 auto}
 .pushnudge{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
 .pnrow{display:flex;align-items:flex-start;gap:12px}
@@ -1577,7 +1577,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .sets.noeffort .sethead,.sets.noeffort .setrow{grid-template-columns:32px 72px minmax(0,1fr) minmax(0,1fr) 40px}
 .setrow .prev{font-size:var(--fs-sm);color:var(--fg-3);text-align:center;line-height:1.15;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.setrow .prev .x{opacity:.55}
+.setrow .prev .x{color:var(--fg-3)}
 /* The set-type marker. A letter rather than a colour alone, so it survives a
    greyscale screen and a colour-blind reader. */
 .setrow .n[data-t="W"],.mk[data-t="W"]{color:var(--warn)}
@@ -1662,14 +1662,16 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vcplot{position:relative;height:300px;padding-left:26px}
 .vcgrid{position:absolute;left:0;right:0;top:0;bottom:44px;pointer-events:none}
 .vcgrid span{position:absolute;left:26px;right:0;height:1px;background:var(--line)}
-.vcgrid em{position:absolute;left:-26px;top:-7px;width:20px;text-align:right;font-style:normal;font-size:10px;color:var(--fg-3)}
+.vcgrid em{position:absolute;left:-26px;top:-7px;width:20px;text-align:right;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3)}
 .vcscroll{position:relative;display:flex;gap:8px;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
   padding:0 8px 0 4px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
   -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .vcscroll::-webkit-scrollbar{display:none}
-.vccol{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;height:100%;scroll-snap-align:start;padding:0;
-  opacity:.62;transition:opacity .25s}
-.vccol.on{opacity:1}
+.vccol{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;height:100%;scroll-snap-align:start;padding:0}
+/* The muscles not picked step back by their bars only: their names and
+   numbers keep full contrast (AA); the picked one is bold and bright. */
+.vccol .vcfill{transition:opacity .25s}
+.vccol:not(.on) .vcfill{opacity:.62}
 .vcbar{position:relative;flex:1;width:100%;border-radius:12px;background:color-mix(in srgb,var(--fg) 4%,transparent)}
 .vccol.on .vcbar{background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .vczone{position:absolute;left:0;right:0;background:var(--zone-1);border-top:1px dashed var(--zone-2);border-bottom:1px dashed var(--zone-2)}
@@ -1733,7 +1735,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vrz{fill:none;stroke:var(--hi);opacity:.55;stroke-width:2.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px}
 .vring.vzero{opacity:.45}
 .vrsvg b{position:relative;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1}
-.vrsvg i{position:absolute;top:calc(50% + 11px);font-style:normal;font-size:10px;font-weight:600;color:var(--fg-3)}
+.vrsvg i{position:absolute;top:calc(50% + 11px);font-style:normal;font-size:var(--fs-xs);font-weight:600;color:var(--fg-3)}
 .vrname{margin-top:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;line-height:1.2}
 .vrst{margin-top:2px;font-size:var(--fs-xs);line-height:1.25}
 .vlegend{margin:0 0 6px}
@@ -2292,7 +2294,7 @@ textarea{resize:vertical;min-height:76px}
 .tlr{display:grid;grid-template-columns:48px 14px minmax(0,1fr);min-height:36px}
 .tlt{display:flex;flex-direction:column;align-items:flex-end;padding-top:9px;font-size:12px;color:var(--fg-3);line-height:1.2}
 .tlt b{font-size:11px;font-weight:600;color:var(--fg-2);margin-top:3px;text-align:right}
-.tlt b small{display:block;font-size:9px;font-weight:500;color:var(--fg-3)}
+.tlt b small{display:block;font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
 .tlr.has .tlt span{color:var(--fg);font-weight:600}
 .tlrail{position:relative}
 .tlrail::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line)}
@@ -2400,7 +2402,7 @@ textarea{resize:vertical;min-height:76px}
 .dcell{position:relative;flex:0 0 calc((100% - 30px) / 7);min-width:40px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;
   gap:2px;padding:7px 0 8px;border-radius:12px;background:var(--ctl);color:var(--fg-3);transition:background .2s,color .2s}
 .dcell:active{transform:scale(.94)}
-.dwk{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.dwk{font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .dcell b{font-size:16px;font-weight:600;line-height:1.15;color:var(--fg-2)}
 .dbar{display:block;width:18px;height:3px;border-radius:2px;margin-top:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
 .dbar i{display:block;height:100%;border-radius:2px;background:var(--hi)}
@@ -2727,6 +2729,9 @@ html,body{overscroll-behavior-x:none}
    would turn their y axis to auto and let the scrim scroll a sheet off). */
 .scrim,.srch,.chatv{overflow:hidden;overscroll-behavior:none}
 .sheet,.sheet .sfscroll,.srchbody,.chatv .thread,.wheel,.whcol,.annames,textarea{overflow-x:hidden;overscroll-behavior-x:none}
+/* No text under 11 px (rule 12, audit V16): a <small> inside small text
+   would otherwise land at 10. */
+small{font-size:max(var(--fs-xs),.85em)}
 /* States (kit.js): spinner, status line, skeleton, progress, busy button. */
 .k-spin{flex:none;display:inline-block;width:1.1em;height:1.1em;border-radius:50%;box-sizing:border-box;
   border:2px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:k-rot .8s linear infinite}

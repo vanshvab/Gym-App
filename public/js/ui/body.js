@@ -156,7 +156,8 @@ function bodyMap(weights,o){
   SELG=null; BODYPICK=null;
   /* With a pick handler every muscle is a button: a tap opens that group. */
   return'<div class="bm'+(o.cls?' '+o.cls:'')+(o.pick?' pick':'')+'" id="'+id+'" data-side="'+side+'"'+
-    (o.pick?' onclick="bodyTap(event,\''+o.pick+'\')"':'')+'>'+
+    /* A picking map is a group VoiceOver can find and name (audit D14). */
+    (o.pick?' role="group" aria-label="'+esc(t('a11y.bodyMap'))+'" onclick="bodyTap(event,\''+o.pick+'\')"':'')+'>'+
     '<div class="bmrow">'+
       '<div class="bmfig" data-s="f">'+f0+'</div>'+
       '<div class="bmfig" data-s="b">'+b0+'</div>'+

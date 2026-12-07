@@ -25,9 +25,9 @@ function lineChart(pts,opt){
   const dec=(y1-y0)>=6?0:((y1-y0)>=1.2?1:2);
   let g='';[0,.5,1].forEach(f=>{const v=y0+(y1-y0)*f,y=Y(v).toFixed(1);
     g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">'+fmtFix(v,dec)+'</text>'});
+       '<text x="'+(L-5)+'" y="'+(+y+3.5)+'" font-size="12" text-anchor="end" fill="var(--fg-3)">'+fmtFix(v,dec)+'</text>'});
   let lbl='';[0,pts.length-1].forEach(i=>{if(pts.length<2)return;
-    lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i?'end':'start')+'" fill="currentColor" opacity=".55">'+esc(pts[i].l)+'</text>'});
+    lbl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="12" text-anchor="'+(i?'end':'start')+'" fill="var(--fg-3)">'+esc(pts[i].l)+'</text>'});
   const dots=pts.map((p,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(i===pts.length-1?3.4:2)+'" fill="var(--hi)"/>').join('');
   /* Marks: a vertical line at the points named in opt.mark, by index. The
      cycle uses them to put the first day of a period on the weight chart,
@@ -81,7 +81,7 @@ function barChart(items,opt){
     const h=Math.max(it.v>0?2:0,(it.v/mx)*span), x=L+i*step+(step-bw)/2, y=y0-h;
     const show=(n-1-i)%everyN===0;
     const lab=it.v>0&&(opt.values!==false)
-      ? '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".9">'+it.v+'</text>'
+      ? '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="12" text-anchor="middle" fill="currentColor" opacity=".9">'+it.v+'</text>'
       : '';
     /* The end labels are pulled inside the box so they are not half cut off
        by it: the first hangs off the left edge and the last off the right. */
@@ -89,7 +89,7 @@ function barChart(items,opt){
     const lx=anch==='start'?L:(anch==='end'?W-R:cx);
     return'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+
       '" rx="3" fill="'+(it.c||'var(--hi)')+'"/>'+lab+
-      (show?'<text x="'+lx.toFixed(1)+'" y="'+(H-7)+'" font-size="10.5" text-anchor="'+anch+'" fill="currentColor" opacity=".6">'+esc(it.l)+'</text>':'');
+      (show?'<text x="'+lx.toFixed(1)+'" y="'+(H-7)+'" font-size="12" text-anchor="'+anch+'" fill="var(--fg-3)">'+esc(it.l)+'</text>':'');
   }).join('');
   return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label||'Графік')+'" style="color:var(--fg-2)">'+g+bars+'</svg>';
 }

@@ -257,12 +257,12 @@ function recChart(m,mode){
     g+='<line x1="0" y1="'+y0+'" x2="'+W+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".22"/>';
     pts.forEach((p,i)=>{
       const cx=i*step+step/2;
-      g+='<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".6">'+
+      g+='<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="var(--fg-3)">'+
         esc(new Date(p.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}))+'</text>';
-      if(p.v==null){g+='<text x="'+cx.toFixed(1)+'" y="'+(y0-6)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".35">—</text>';return}
+      if(p.v==null){g+='<text x="'+cx.toFixed(1)+'" y="'+(y0-6)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".35">—</text>';return}
       const y=Y(p.v);
       g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,y0-y).toFixed(1)+'" rx="4" fill="'+tone(p.v)+'"/>'+
-        '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".9">'+
+        '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".9">'+
         esc(m.k==='steps'?coachN(p.v/1000,1):f(p.v))+'</text>';
     });
     const ya=Y(m.avg).toFixed(1);
@@ -274,7 +274,7 @@ function recChart(m,mode){
     const X=i=>L+i*(W-L-R)/(n-1), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
     [0,.5,1].forEach(q=>{const v=y0+(y1-y0)*q,y=Y(v).toFixed(1);
       g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
-        '<text x="'+(L-6)+'" y="'+(+y+3.5)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".55">'+esc(m.k==='steps'?coachN(v/1000,1):f(v))+'</text>'});
+        '<text x="'+(L-6)+'" y="'+(+y+3.5)+'" font-size="11" text-anchor="end" fill="var(--fg-3)">'+esc(m.k==='steps'?coachN(v/1000,1):f(v))+'</text>'});
     const path=arr=>{let d='',pen=false;arr.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return d};
     const raw=pts.map(p=>p.v);
     if(mode==='q'){
@@ -294,7 +294,7 @@ function recChart(m,mode){
       g+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(bw[0].v).toFixed(1)+'" r="3.6" fill="'+bw[1]+'" stroke="var(--tile)" stroke-width="1.5"/>';
     });
     [[0,'start'],[Math.floor((n-1)/2),'middle'],[n-1,'end']].forEach(function(xl){
-      g+='<text x="'+X(xl[0]).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+xl[1]+'" fill="currentColor" opacity=".55">'+esc(fmtD(pts[xl[0]].date))+'</text>'});
+      g+='<text x="'+X(xl[0]).toFixed(1)+'" y="'+(H-6)+'" font-size="11" text-anchor="'+xl[1]+'" fill="var(--fg-3)">'+esc(fmtD(pts[xl[0]].date))+'</text>'});
   }
   return'<svg class="chart recchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(tr(REC_N[m.k]))+'" style="color:var(--fg-2)">'+g+'</svg>';
 }

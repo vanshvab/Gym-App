@@ -13,4 +13,6 @@ strings('a11y',{
   exSearch:   ['Search exercises','Пошук вправ'],
   exNote:     ['Notes on this exercise','Нотатки до вправи'],
   dayName:    ['Day name','Назва дня'],
+  message:    ['Message','Повідомлення'],
+  bodyMap:    ['Muscle map: tap a muscle to open it','Карта мʼязів: торкнись мʼяза, щоб відкрити'],
 });

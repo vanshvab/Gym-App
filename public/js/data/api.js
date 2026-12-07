@@ -585,7 +585,7 @@ function viewChat(){
   /* Messages still on their way out are shown in place, greyed, so the thread
      answers immediately and a slow network is visible rather than silent. */
   h+='<div class="thread" id="thread">'+chatThread()+'</div>';
-  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" '+
+  h+='<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
      'placeholder="'+esc(tr('Напиши повідомлення'))+'" oninput="chatGrow(this)" '+
      'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg()}">'+
      esc(CHAT.draft||'')+'</textarea>'+
