@@ -38,5 +38,15 @@ t('a test passes only on a "0 failed" summary',()=>{
   is(verdict('3 passed, 0 failed\n(timed out after 240 s)\n').ok,true,'the summary is what counts, the timeout kill comes after it');
 });
 
+t('after a rebase only a test reading BOTH changes runs again',()=>{
+  /* What arrived touched the Worker; this commit touched the kit. The Worker
+     test does not read the kit, so main already passed it as it is; the
+     browser test does not read the Worker, so this checkout already passed it. */
+  const both=(t,a,m)=>affected(t,a,DEPS)&&affected(t,m,DEPS);
+  is(both('test/worker-security.test.js',['worker/index.js'],['public/js/ui/kit.js']),false);
+  is(both('test/swipe-row.test.js',['worker/index.js'],['public/js/ui/kit.js']),false);
+  is(both('test/swipe-row.test.js',['public/index.html'],['public/js/ui/kit.js']),true,'a test that reads both runs');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

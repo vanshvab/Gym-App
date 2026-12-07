@@ -5,6 +5,13 @@
      node scripts/run-tests.js a.test.js ...   just these
      JOBS=3 node scripts/run-tests.js          how many at once (default: CPUs + 1)
      node scripts/run-tests.js --changed A B   only the tests whose inputs differ between commits A and B
+     LIST=1 node scripts/run-tests.js --changed …   print the chosen tests, run nothing
+     node scripts/run-tests.js --changed A B C D
+                                               only the tests whose inputs changed in BOTH A..B and C..D.
+                                               ship.sh passes (what arrived on main) and (this commit): a test
+                                               untouched by what arrived gives the result this checkout already
+                                               saw; one untouched by this commit gives the result main already
+                                               passed with. Only a test that reads both changes is new ground.
      node scripts/run-tests.js --weekdays      every test twice more, with "today" moved to the coming
                                                Monday and the coming Sunday (same time of day): a test
                                                that only passes on some days of the week fails here
@@ -40,10 +47,13 @@ if(require.main!==module){module.exports={affected,verdict};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
-  const [,from,to]=files;
-  const changed=git('diff','--name-only',from,to).split('\n').filter(Boolean);
-  files=ALL.filter(t=>affected(t,changed,deps));
-  console.log(`${changed.length} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)} → re-running ${files.length} of ${ALL.length} test files`);
+  const [,from,to,from2,to2]=files;
+  const changed=changedFiles(from,to), mine=from2?changedFiles(from2,to2):null;
+  files=ALL.filter(t=>affected(t,changed,deps)&&(!mine||affected(t,mine,deps)));
+  console.log(`${changed.length} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)}`+
+    (mine?`, ${mine.length} in ${git('rev-parse','--short',from2)}..${git('rev-parse','--short',to2)}`:'')+
+    ` → re-running ${files.length} of ${ALL.length} test files`);
+  if(process.env.LIST){files.forEach(f=>console.log('  '+f));process.exit(0)}
   if(!files.length){console.log('0 test files, 0 passed, 0 failed — nothing they read changed');process.exit(0)}
 }else if(files[0]==='--weekdays'){
   /* Each day is its own full run, so one day's failures are reported as that day's. */
@@ -60,6 +70,16 @@ if(files[0]==='--changed'){
 }else if(!files.length)files=ALL;
 files=files.map(f=>path.relative(ROOT,path.resolve(ROOT,f))).sort();
 
+/* Files that differ between two commits. A cache-version bump alone does not
+   count as a change to sw.js: every push makes one, and every browser test
+   reads sw.js, so it would re-run them all for a number. */
+function changedFiles(a,b){
+  return git('diff','--name-only',a,b).split('\n').filter(Boolean).filter(f=>{
+    if(f!=='public/sw.js')return true;
+    const d=git('diff','-U0',a,b,'--','public/sw.js').split('\n').filter(l=>/^[-+](?![-+])/.test(l));
+    return d.some(l=>!/overhuman-v\d+/.test(l));
+  });
+}
 /* Could this change alter what this test sees? */
 function affected(test,changed,deps){
   const d=deps[test];

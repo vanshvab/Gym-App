@@ -107,7 +107,9 @@ for try in $(seq 1 20); do
   git fetch -q origin main
   if [ "$(git rev-parse origin/main)" != "$base" ]; then
     git rebase -q origin/main || { echo "STOP: conflict while rebasing onto the newer main (not a list line). Resolve, git rebase --continue, run again."; exit 1; }
-    node scripts/run-tests.js --changed "$base" origin/main || { echo "STOP: tests failing after rebase, commit stays local."; exit 1; }
+    # Only tests that read both what arrived and what this commit changes: the
+    # rest already passed — here before the rebase, or on main as it stands.
+    node scripts/run-tests.js --changed "$base" origin/main origin/main HEAD || { echo "STOP: tests failing after rebase, commit stays local."; exit 1; }
     base=$(git rev-parse origin/main)
   fi
   rem=$(git show origin/main:public/sw.js | grep -o "overhuman-v[0-9]*" | head -1 | tr -dc 0-9)
