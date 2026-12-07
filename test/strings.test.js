@@ -120,6 +120,9 @@ const FAMILIES={
   'mus.name.':()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=Object.keys(MUS)',c);
     return c.IDS;},
+  'mus.group.':()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
+    vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=MUS_GROUPS.map(g=>g.k)',c);
+    return c.IDS;},
 };
 /* Every source file except the string tables and the engine itself. */
 function sources(){

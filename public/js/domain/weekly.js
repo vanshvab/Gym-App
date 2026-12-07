@@ -76,6 +76,10 @@ function weeklyFacts(from){
   f.food=weeklyFood(from,to);
   f.foodLog=weeklyFoodLog(from,to);
   f.volume=weeklyVolume(sess,m);
+  /* The same sets as f.volume, kept as a weekly figure per muscle with the
+     indirect half-sets beside them, for the distribution radar (ui/radar.js
+     and domain/distribution.js). One week, so `weeks` is 1. */
+  f.dist=distSets(sess,1);
   f.lifts=weeklyLifts(from,to);
   f.recovery=weeklyRecovery(from,to);
   f.photos=weeklyPhotos(from,to);

@@ -24,4 +24,15 @@ strings('mus',{
   'name.obliques': ['Obliques', 'Косі'],
   'name.erectors': ['Spinal erectors', 'Розгиначі спини'],
   'name.cuff':     ['Rotator cuff', 'Ротатори плеча'],
+
+  /* The groups of MUS_GROUPS (domain/muscles.js), for the axes of the
+     distribution radar and anywhere else a group is named in text. A group
+     has no landmarks of its own — nothing is ever summed across one. */
+  'group.chest':     ['Chest', 'Груди'],
+  'group.back':      ['Back', 'Спина'],
+  'group.shoulders': ['Shoulders', 'Плечі'],
+  'group.arms':      ['Arms', 'Руки'],
+  'group.legs':      ['Legs', 'Ноги'],
+  'group.core':      ['Core', 'Кор'],
+  'group.neck':      ['Neck', 'Шия'],
 });

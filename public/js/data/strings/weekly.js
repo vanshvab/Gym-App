@@ -9,7 +9,6 @@ strings('weekly',{
 
   secWeight:    ['Weight','Вага'],
   secFood:      ['Food','Харчування'],
-  secVolume:    ['Volume by muscle','Обсяг по мʼязах'],
   secLifts:     ['Lifts','Вправи'],
   secRecovery:  ['Sleep and recovery','Сон і відновлення'],
   secPhotos:    ['Photos of the week','Фото тижня'],
@@ -38,12 +37,8 @@ strings('weekly',{
   foodAdd:      ['Log food','Записати їжу'],
   foodDays:     WEEKLY_PL('{n} logged day counted','{n} logged days counted','Враховано {n} записаний день','Враховано {n} записані дні','Враховано {n} записаних днів'),
 
-  volBelow:     ['Below MEV','Нижче MEV'],
-  volIn:        ['Between MEV and MRV','Між MEV і MRV'],
-  volAbove:     ['Above MRV','Вище MRV'],
-  volV:         ['{v} of {lo}–{hi}','{v} з {lo}–{hi}'],
-  whatMev:      ['What MEV means','Що таке MEV'],
-  whatMrv:      ['What MRV means','Що таке MRV'],
+  /* The volume section is the shared distribution card now (ui/radar.js):
+     its words live in data/strings/dist.js. */
 
   liftUp:       ['Going up','Росте'],
   liftFlat:     ['Holding','Стоїть'],

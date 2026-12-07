@@ -2528,6 +2528,41 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 
 /* ============================================================
+   RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
+   Three rings are MEV / MAV / MRV; the filled shape is the period on screen
+   and the dashed outline the one before it. Monochrome but for the dot on
+   each spoke, where ok / warn / bad repeat what the row underneath says in
+   words. The svg scales to the card, so every size inside it is a viewBox
+   unit, not a pixel.
+   ============================================================ */
+.rdrcard{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4)}
+.rdrbox{width:100%;max-width:272px}
+.rdr{display:block;width:100%;height:auto}
+/* The rings are solid and quiet; the only dashed thing on the chart is the
+   period before, so a dash never has two meanings at once. */
+.rdrring{fill:none;stroke:var(--line);stroke-width:1}
+.rdrring.edge{stroke:color-mix(in srgb,var(--fg-3) 70%,transparent);stroke-width:1.2}
+.rdrspoke{stroke:var(--line);stroke-width:1}
+.rdrprev{fill:none;stroke:var(--fg-3);stroke-width:1.6;stroke-dasharray:5 4}
+.rdrnow{fill:color-mix(in srgb,var(--hi) 20%,transparent);stroke:var(--hi);stroke-width:2;
+  stroke-linejoin:round}
+.rdrdot{fill:var(--hi)}
+.rdrdot.none,.rdrdot.below{fill:var(--warn)}
+.rdrdot.above{fill:var(--bad)}
+.rdrname{fill:var(--fg-2);font-family:var(--font-ui);font-size:10px;font-weight:600}
+.rdrname.sm{font-size:8.5px}
+.rdrname.on{fill:var(--fg)}
+.rdrkey{margin:0;text-align:center}
+/* The muscles of an open axis: the numbers, then what to do about them. */
+.rdrdet{padding:0 var(--sp-4) var(--sp-3);border-bottom:1px solid var(--line);background:var(--tile-2)}
+.rdrdet:last-child{border-bottom:0}
+.rdrmus{margin:var(--sp-3) 0 0;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.35}
+.rdrmus b{color:var(--fg);font-weight:600}
+.rdrmus .num{font-variant-numeric:tabular-nums}
+.rdradv{display:block;margin-top:2px;color:var(--fg-3)}
+.rdrrow.on .k-label{font-weight:600}
+
+/* ============================================================
    KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer
    margins, spaced only by the gap of their container.
    ============================================================ */
@@ -2649,6 +2684,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/coach.js"></script>
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/day.js"></script>
+<script src="js/data/strings/dist.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/learn.js"></script>
@@ -2674,6 +2710,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/validate.js"></script>
 <script src="js/domain/records.js"></script>
 <script src="js/domain/training.js"></script>
+<script src="js/domain/distribution.js"></script>
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>
@@ -2768,6 +2805,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-learn.js"></script>
 <script src="js/ui/ready-hint.js"></script>
 <script src="js/ui/volchart.js"></script>
+<script src="js/ui/radar.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>

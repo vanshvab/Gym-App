@@ -44,7 +44,7 @@ function viewWeekly(p){
     '<div id="wkai" class="wk-flat">'+weeklyAiHTML(isNow)+'</div>',
     weeklySumHTML(f,decs),
     isNow?weeklyDecHTML(f,decs):'',
-    weeklyWeightHTML(f,prev),weeklyFoodHTML(f,prev,isNow),weeklyVolumeHTML(f),weeklyLiftsHTML(f),
+    weeklyWeightHTML(f,prev),weeklyFoodHTML(f,prev,isNow),weeklyVolumeHTML(f,prev),weeklyLiftsHTML(f),
     weeklyRecoveryHTML(f),weeklyPhotosHTML(f),
     uiList([
       isNow?uiRow({label:t('weekly.when',{day:t(WEEKLY_DAYS[weeklyPref().dow]),time:wkTime(weeklyPref().hour)}),chev:true,onclick:'weeklyWhen()'}):'',
@@ -133,18 +133,15 @@ function weeklyFoodHTML(f,prev,isNow){
     uiRow({label:esc(t('weekly.foodDays',{n:d.days})),sub:L.logged>L.counted?esc(t('weekly.foodOff',{n:L.logged-L.counted})):'',raw:true,cls:'wk-wrap'})];
   return uiList(rows,title);
 }
-function weeklyVolumeHTML(f){
-  const title=t('weekly.secVolume');
+function weeklyVolumeHTML(f,prev){
+  const title=t('dist.title');
   if(!f.volume.length)return wkNone(title);
-  const st=x=>x.v<x.mev?['bad','weekly.volBelow']:(x.v>x.mrv?['warn','weekly.volAbove']:['ok','weekly.volIn']);
-  return uiList(f.volume.slice().sort((a,b)=>(a.v/a.mev)-(b.v/b.mev)).map(x=>{
-    const s=st(x);
-    return uiRow({label:esc(tr(mn(x.m))),sub:'<span class="wk-'+s[0]+'">'+esc(t(s[1]))+'</span>',raw:true,
-      end:wkNum(t('weekly.volV',{v:x.v,lo:x.mev,hi:x.mrv}))});
-  }).concat([
-    /* What the two words mean, one tap each — rows, so the tap is a full row. */
-    uiRow({label:esc(t('weekly.whatMev')),raw:true,chev:true,onclick:"abbrSheet(ABBR_KEY.MEV)"}),
-    uiRow({label:esc(t('weekly.whatMrv')),raw:true,chev:true,onclick:"abbrSheet(ABBR_KEY.MRV)"})]),title);
+  /* The radar and the list under it are one shared card (ui/radar.js), so
+     the monthly report shows the same thing for a longer period and the two
+     cannot drift apart. It carries the groups/detailed switch, the bars with
+     each muscle's own range, and the balance lines when there is a real
+     difference to report. */
+  return radarCard({dir:f.dist.dir,ind:f.dist.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,title:title});
 }
 function weeklyLiftsHTML(f){
   const title=t('weekly.secLifts');

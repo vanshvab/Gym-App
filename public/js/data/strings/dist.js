@@ -1,0 +1,52 @@
+/* OVERHUMAN — strings: the muscle distribution radar (ui/radar.js).
+   English first, Ukrainian beside it (core/lang.js). A sentence with a number
+   is one key with placeholders, never pieces glued together. */
+strings('dist',{
+  title:        ['Muscle distribution','Розподіл по мʼязах'],
+  modeGroup:    ['Groups','Групи'],
+  modeMuscle:   ['Detailed','Детально'],
+  rings:        ['Rings: MEV, MAV, MRV','Кільця: MEV, MAV, MRV'],
+  prevRing:     ['dashed — the period before','пунктир — попередній період'],
+  perWeek:      ['sets a week, averaged','сетів на тиждень, у середньому'],
+  what:         ['What MEV, MAV and MRV mean','Що означають MEV, MAV і MRV'],
+
+  /* Spoken for a reader who cannot see the chart. */
+  alt:          ['Sets per muscle against its own landmarks.','Сети по кожному мʼязу проти його орієнтирів.'],
+  altLow:       ['Short of the growth zone: {v}.','Не доходить до зони росту: {v}.'],
+  altHigh:      ['Over the ceiling: {v}.','Понад стелю: {v}.'],
+  altAll:       ['Everything is inside its range.','Усе в межах свого діапазону.'],
+
+  /* A plural entry picks its form from {n} (core/lang.js), so the count is
+     always called n. Fractions — a month averages 7,5 sets a week — fall to
+     the Ukrainian 'other' form. */
+  sets:         {en:{one:'{n} set',other:'{n} sets'},
+                 uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сета'}},
+  indirect:     ['{v} indirect','{v} непрямих'],
+  range:        ['{lo}–{hi} a week','{lo}–{hi} на тиждень'],
+  ofRange:      ['{v} of {lo}–{hi}','{v} з {lo}–{hi}'],
+
+  'st.none':    ['Not trained','Не тренується'],
+  'st.below':   ['Below MEV','Нижче MEV'],
+  'st.prod':    ['In the growth zone','У зоні росту'],
+  'st.over':    ['Top of the range','Верхній край'],
+  'st.above':   ['Over MRV','Понад MRV'],
+
+  /* The same five, said about a group of muscles. The muscle named beside the
+     line is the one the word is about. */
+  'gr.none':    ['A muscle with no work','Є мʼяз без роботи'],
+  'gr.below':   ['A muscle under MEV','Є мʼяз нижче MEV'],
+  'gr.prod':    ['All in the growth zone','Усі в зоні росту'],
+  'gr.over':    ['All at the top of the range','Усі на верхньому краї'],
+  'gr.above':   ['All over MRV','Усі понад MRV'],
+
+  /* Balance. Each line names both counts, so the number is the argument. */
+  'bal.pushpull.a': ['More pressing than pulling: {hi} sets to {lo}','Жимів більше, ніж тяг: {hi} проти {lo}'],
+  'bal.pushpull.b': ['More pulling than pressing: {hi} sets to {lo}','Тяг більше, ніж жимів: {hi} проти {lo}'],
+  'balWhy.pushpull':['Shoulders hold up better when pulling at least matches pressing.','Плечі тримаються краще, коли тяг не менше, ніж жимів.'],
+  'bal.updown.a':   ['Upper body gets more than legs: {hi} sets to {lo}','Верх отримує більше, ніж ноги: {hi} проти {lo}'],
+  'bal.updown.b':   ['Legs get more than upper body: {hi} sets to {lo}','Ноги отримують більше, ніж верх: {hi} проти {lo}'],
+  'balWhy.updown':  ['Legs carry the most muscle, so they have the most to gain.','На ногах найбільше мʼязів — і найбільше, що можна виростити.'],
+  'bal.delts.a':    ['Front delts get more than rear: {hi} sets to {lo}','Передні дельти отримують більше за задні: {hi} проти {lo}'],
+  'bal.delts.b':    ['Rear delts get more than front: {hi} sets to {lo}','Задні дельти отримують більше за передні: {hi} проти {lo}'],
+  'balWhy.delts':   ['Pressing already works the front delts; the rear ones grow from pulling.','Жими вже навантажують передні дельти; задні ростуть від тяг.'],
+});

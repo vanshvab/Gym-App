@@ -71,6 +71,13 @@ const CONTROLS=[
    do:"bfaiAgree();bfaiSetPose('side');bfaiSetPrev('none')",
    read:"({on:ST.settings.bfAiOn,at:ST.settings.bfAiAt>0,p:ST.settings.bfAiPose,v:ST.settings.bfAiPrev})"},
 
+  {name:'the distribution radar: groups or detailed, through its own chip',
+   /* The chip on the weekly report. A view the lifter chose is a choice like
+      any other: it is in settings, so it is stamped and travels. */
+   do:"NAV=[{screen:'weekly'}];render();radarSetMode('muscle')",
+   read:"ST.settings.distMode",
+   also:x=>is(x,'muscle','the radar came back on the groups view')},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},
