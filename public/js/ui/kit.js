@@ -98,7 +98,9 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   const settle=function(){vvSync();requestAnimationFrame(function(){requestAnimationFrame(vvSync)});setTimeout(vvSync,400)};
   window.addEventListener('pageshow',settle);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)settle()});
-  window.addEventListener('focusout',function(){setTimeout(settle,0)});
+  /* Only when the keyboard was up: moving between two fields must not refit
+     a sheet while the person types. */
+  window.addEventListener('focusout',function(){if(document.documentElement.classList.contains('kb'))setTimeout(settle,0)});
   vvSync();
 }
 
