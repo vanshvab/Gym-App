@@ -2683,7 +2683,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 /* Exercise filters (screen-exercise.js filterBar / filterPanel). */
 .fltbar{display:flex;gap:var(--sp-2)}
 .srchead .fltbar{margin-top:var(--sp-3)}
-.flt{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:var(--tap);padding:0 12px 0 14px;
+.flt{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;height:var(--tap);padding:0 12px 0 14px;
   border-radius:12px;background:var(--ctl);color:var(--fg);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .flt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flt svg{flex:none;color:var(--fg-3)}
@@ -2706,6 +2706,9 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .fltcap{max-width:100%;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .fltsub{display:flex;flex-direction:column;gap:var(--sp-2);min-height:calc(var(--tap)*2 + var(--sp-2)*3 + 20px)}
 .fltsub .k-sec{margin:0}
+.fltfound{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.fltfound .k-sec{margin:0}
+.fltclear{min-height:var(--tap);padding:0 var(--sp-2);border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .k-headr .iconbtn{width:var(--tap);height:var(--tap)}
 @media (max-height:640px){.fltfig,.fltfig svg{height:48px}}
 .search-open .scrim{z-index:70}

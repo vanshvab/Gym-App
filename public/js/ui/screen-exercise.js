@@ -249,10 +249,12 @@ const fltPlain=v=>String(v||'').replace(/^=/,'');
 /* The muscle's name as a filter part. "Back" is already the group's name, so
    the muscle under it says which part of the back it is. */
 const fltMusName=k=>k==='back'?t('exflt.backSub'):tr(mn(k));
+/* On a filter button there is room for a word, not for "Lats & upper back". */
+const fltMusShort=k=>k==='back'?t('exflt.backShort'):tr(mn(k));
 function fltLabel(kind,v){
   if(kind==='m'){
     if(!v)return tr('Усі мʼязи');
-    const g=v.charAt(0)==='='?null:musGroupBy(v); return g?tr(g.n):fltMusName(fltPlain(v));
+    const g=v.charAt(0)==='='?null:musGroupBy(v); return g?tr(g.n):fltMusShort(fltPlain(v));
   }
   if(!v)return tr('Усе обладнання');
   const g=v.charAt(0)==='='?null:eqGroupBy(v); return g?tr(g.n):eqLabel(fltPlain(v));
@@ -322,8 +324,11 @@ function exRowHTML(e,act){
    describes, so they stay one list. `found` is how many matched when the list
    is narrowed, 0 when it is not. */
 function exLetter(e){const c=String(exShown(e)).trim().charAt(0).toUpperCase();return/\p{L}/u.test(c)?c:'#'}
-function exListHTML(shown,q,rowFn,found){
-  const head=found?'<div class="k-sec">'+esc(tr('Знайдено'))+' · '+found+'</div>':'';
+function exListHTML(shown,q,rowFn,found,clearJs){
+  /* "Found · N" and, when a filter is on, the way to switch them all off
+     without opening either sheet. */
+  const head=found?'<div class="fltfound"><span class="k-sec">'+esc(tr('Знайдено'))+' · '+found+'</span>'+
+    (clearJs?'<button type="button" class="fltclear" onclick="'+clearJs+'">'+esc(t('exflt.clear'))+'</button>':'')+'</div>':'';
   if(String(q||'').trim())return head+uiList(shown.map(rowFn));
   const groups=[];
   shown.forEach(e=>{const l=exLetter(e),g=groups[groups.length-1];
@@ -345,7 +350,7 @@ function viewExList(){
       (m||eq)?uiBtn('Зняти фільтри',"window.__exm='';window.__exeq='';render()"):'',
       uiBtn('+ Створити свою вправу','newExSheet({q:1})','primary'));
   }else{
-    body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0)+
+    body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0,(m||eq)?"window.__exm='';window.__exeq='';window.__exn=0;render()":'')+
       (shown.length<list.length?uiBtn('Показати ще','exMore()'):'');
   }
   /* Making your own is the quiet thing here, not the loudest: a plus in the
@@ -524,7 +529,7 @@ function pickBody(q){
   ];
   if(!narrowed){const rec=recentEx(8);if(rec.length)parts.push(uiList(rec.map(pickRow),'Останні'))}
   if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>');
-  else parts.push(exListHTML(shown,q,pickRow,narrowed?list.length:0));
+  else parts.push(exListHTML(shown,q,pickRow,narrowed?list.length:0,(m||eq)?"window.__pickm='';window.__pickeq='';window.__pickn=0;fillPick()":''));
   if(shown.length<list.length)parts.push(uiBtn('Показати ще','pickMore()'));
   return'<div class="k-body">'+parts.join('')+'</div>';
 }

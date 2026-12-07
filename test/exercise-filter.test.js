@@ -41,7 +41,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
 
 (async()=>{
   for(const lang of ['en','uk']){
-    const P=await boot({lang,seed:'lifter'});
+    const P=await boot({lang,seed:'lifter',page:{viewport:{width:320,height:568}}});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     for(const ctx of ['ex','pick']){
       const open=async()=>{
@@ -111,6 +111,23 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         const label=(await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .sheetc button')].pop().textContent)).trim();
         ok(label.indexOf(String(n))>=0,'the button says '+JSON.stringify(label)+' but the list has '+n);
         await P.page.evaluate(()=>{fltTile('');});
+      });
+      await reset(P);
+      await t(tag+'with nothing chosen, both filter buttons say their whole name on a small phone',async()=>{
+        await reset(P);await open();
+        const cut=await P.page.evaluate(()=>[...document.querySelectorAll('.fltbar .flt span')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent));
+        is(cut.join('|'),'','cut off: «All equipment» in Ukrainian lost its end on an iPhone SE');
+      });
+      await t(tag+'a filter that is on can be cleared from the list, and its button fits a small phone',async()=>{
+        await P.page.evaluate(c=>{fltOpen(c,'m');fltTile('back');fltSub('=back');fltDone()},ctx);
+        const fits=await P.page.evaluate(()=>{const b=document.querySelector('.flt.on span');return b.scrollWidth<=b.clientWidth+1});
+        ok(fits,'the label of the lats button is cut off: it must be short enough for the button');
+        ok(await P.page.$('.fltclear'),'no way to clear the filter from the list');
+        const total=await P.value("CAT.length");
+        await P.page.evaluate(()=>document.querySelector('.fltclear').click());
+        await P.page.waitForTimeout(80);
+        is(await countOf(P,ctx),total,'cleared');
+        ok(!(await P.page.$('.fltclear')),'the clear control stays after clearing');
       });
       await reset(P);
     }
