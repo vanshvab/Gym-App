@@ -36,6 +36,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
    so it is answered before the targets are read. Everything else is
    independent. */
 const CONTROLS=[
+  {name:'the model explainer on Strategy, put away with "Got it"',
+   do:"TAB='strat';NAV=[];render();stratIntroDone()",
+   read:"ST.food.modelIntro"},
+
   {name:'what the profile was told',
    do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},

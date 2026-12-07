@@ -161,7 +161,9 @@ function stratShortcuts(){
     const last=foodState().lastCheckIn, since=last?Math.min(7,dayGap(last,today())):7, due=checkInDue();
     let d='';for(let i=0;i<7;i++)d+='<i class="'+(i<since?'f':'')+'"></i>';
     tiles.push(['Чек-ін',due?(last?'Час для чек-іну':'Перший чек-ін'):tr('Через')+' '+(7-since)+' '+plural3(7-since,'день','дні','днів'),
-      '<span class="vis vweek'+(due?' due':'')+'">'+d+'</span>','checkInSheet()',due]);
+      /* The seven bars are the days since the last check-in; the count beside
+         them says so in figures (audit D8: the bars had no caption). */
+      '<span class="vis vweek'+(due?' due':'')+'" aria-hidden="true">'+d+'<b class="num">'+since+'/7</b></span>','checkInSheet()',due]);
   }
   if(typeof hasCycle==='function'&&hasCycle()){ // cycle: a ring, today marked
     const d=typeof cycleDay==='function'?cycleDay():null, lens=typeof cycleLens==='function'?cycleLens():[];
@@ -174,8 +176,10 @@ function stratShortcuts(){
   { // goal: the weekly rate, with its direction
     const ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), sign=dietSign(ph.kind);
     const ar=sign>0?'trendUp':sign<0?'trendDown':'minus';
-    tiles.push(['Ціль',DIET_KIND_N[ph.kind]||'',
-      '<span class="vis vgoal">'+icon(ar,22,0,true)+'<b class="num">'+(sign?(sign>0?'+':'−')+(Math.round(pre.pct*100)/100)+'%':'±0')+'</b></span>','phaseSheet()']);
+    /* The rate is per week: said under the figure, where it has room on an SE
+       (audit D8 — "+0.18%" alone did not say over what). */
+    tiles.push(['Ціль',(DIET_KIND_N[ph.kind]||'')+(sign?' · '+tr('% ваги на тиждень'):''),
+      '<span class="vis vgoal">'+icon(ar,22,0,true)+'<b class="num">'+(sign?(sign>0?'+':'−')+fmtNum(Math.round(pre.pct*100)/100)+'%':'±0')+'</b></span>','phaseSheet()']);
   }
   { // today: the program's target for this very day
     const g=dayTargets(today()), P=(g.p||0)*4, F=(g.f||0)*9, Cc=(g.c||0)*4, T=P+F+Cc;
@@ -239,7 +243,7 @@ function stratTargets(){
       cell(g.p,' '+tr('г'),'Білок','var(--mp)','p')+
       cell(g.f,' '+tr('г'),'Жири','var(--mf)','f')+
       cell(g.c,' '+tr('г'),'Вуглеводи','var(--mc)','c')+'</div>';
-  if(!has)h+=stratNeeds();
+  if(!has)h+='<p class="tiny muted">'+esc(t('food.modelBelow'))+'</p>';
   else if(goalsEstimated())h+='<p class="tiny" style="margin:12px 0 0;color:var(--warn)">'+
     esc(tr('Поки що це оцінка, а не вимір. Записуй їжу й зважуйся — на чек-іні числа стануть твоїми власними.'))+'</p>';
   /* The gap between the plan and the week that actually happened. It is the
@@ -268,22 +272,6 @@ function protSheet(){
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();render()">'+esc(tr('Готово'))+'</button>');
 }
 function protPickS(v){setProtLevel(v);protSheet();render()}
-
-/* What the model still needs before it can give a first target, counted
-   live, so "not yet" comes with how far there is to go. The rule is the
-   engine's own (measureNeeds): over the last 14 days, at least 7 days of
-   food, two weigh-ins in each week, and one weigh-in before the window. */
-function stratNeeds(){
-  const n=measureNeeds(usableWindow());
-  const row=(ok,t,v,of)=>'<div class="stnr'+(ok?' ok':'')+'"><span class="stnc">'+(ok?icon('check',14):'')+'</span>'+
-    '<span class="grow">'+esc(tr(t))+'</span><b class="num">'+v+(of!=null?'<small> / '+of+'</small>':'')+'</b></div>';
-  return'<p class="tiny muted" style="margin:14px 0 8px">'+esc(tr('Перші цілі зʼявляться самі, щойно буде все це:'))+'</p>'+
-    row(n.food>=n.needFood,'Днів із записаною їжею за 2 тижні',n.food,n.needFood)+
-    row(n.weighA>=2,'Зважувань у перший тиждень',n.weighA,2)+
-    row(n.weighB>=2,'Зважувань у другий тиждень',n.weighB,2)+
-    row(n.before,'Зважування до початку цих 2 тижнів',n.before?1:0,1)+
-    '<p class="tiny muted" style="margin:10px 0 0">'+esc(tr('Швидше: перенеси історію з MacroFactor чи Garmin у «Більше → Імпорт і дані» — тоді цілі будуть одразу. Або задай їх вручну.'))+'</p>';
-}
 
 /* ---------- the goal ---------- */
 function stratGoal(){
@@ -374,57 +362,78 @@ function stratDesign(){
 }
 
 /* ---------- what feeds the model ----------
-   The honest part. Four streams go into the plan, each is in a different
-   state of readiness, and each changes something different. A row says what
-   it has, and what it does — not "connected", which says nothing. */
-let SXOK=[];
-function stratRow(ok,title,value,what){
-  SXOK.push(ok);
-  const i=sx(title,value,what,'');
-  return'<button class="sxin" onclick="stratInfo('+i+')"><span class="idot '+(ok===2?'on':(ok===1?'part':''))+'"></span>'+
-    '<b>'+esc(tr(title))+'</b><em class="num">'+esc(tr(value))+'</em></button>';
+   One sentence on where the targets stand and what is left to do, the
+   model's readiness as a bar, then each source as a row: how far it is to
+   what the model needs, what it gives the model, and the one action that
+   moves it. Sources already in place fold away under "Ready: …".
+   The food and weigh-in thresholds are the engine's own (modelReadiness →
+   measureNeeds in domain/nutrition.js); the old tiles had their own
+   (10 of 14 days, 4 weigh-ins) that matched nothing the model checked.
+   The first times, four cards explain the model; "Got it" keeps them away
+   (ST.food.modelIntro, a value that syncs), and the (i) brings them back. */
+let STRAT_INTRO=false;
+function stratIntroToggle(){STRAT_INTRO=!STRAT_INTRO;render()}
+function stratIntroDone(){ST.food.modelIntro=true;STRAT_INTRO=false;save();render()}
+function stratIntro(){
+  const kcal=Math.round(80*0.005*KCAL_PER_KG/7/10)*10;
+  const cards=[[t('food.mi1T'),t('food.mi1')],[t('food.mi2T'),t('food.mi2')],
+    [t('food.mi3T'),t('food.mi3',{kcal:kcal})],[t('food.mi4T'),t('food.mi4')]];
+  return'<div class="hstrip mintro">'+cards.map(function(c,i){
+    return'<div class="mcard"><span class="mstep num">'+(i+1)+' / 4</span><b>'+esc(c[0])+'</b>'+
+      '<p>'+esc(c[1])+'</p>'+
+      (i===3?uiBtn(t('food.modelGotIt'),'stratIntroDone()','primary'):'')+'</div>';
+  }).join('')+'</div>';
+}
+function stratSrc(o){
+  const pct=o.need>0?Math.min(100,Math.round(o.have/o.need*100)):(o.done?100:0);
+  return'<div class="mrow'+(o.done?' done':'')+'"><div class="mrowh">'+(o.done?'<span class="mtick">'+icon('check',14)+'</span>':'')+
+    '<b>'+esc(t(o.title))+'</b><span class="num">'+esc(o.val)+'</span></div>'+
+    (o.need>0?'<div class="mbar" role="progressbar" aria-valuenow="'+o.have+'" aria-valuemax="'+o.need+'"><i style="width:'+pct+'%"></i></div>':'')+
+    '<p>'+esc(o.why)+'</p>'+(o.go&&!o.done?uiBtn(t(o.goT),o.go):'')+'</div>';
 }
 function stratInputs(){
-  SXOK=[];
-  let h='<div class="sxgrid">';
-
-  /* food */
-  let fed=0; for(let i=0;i<14;i++){const d=addDays(today(),-i); if(dayFood(d).length&&dayCounted(d,dayTotals(d).kcal))fed++}
-  h+=stratRow(fed>=10?2:(fed?1:0),'Їжа',fed+' з 14 днів записано',
-    'Середнє спожите за ці дні — одна з двох цифр, з яких рахуються витрати. День, визнаний неповним, не береться.');
-
-  /* the scale */
-  const bw=(ST.profile.bw||[]).filter(function(x){return dayGap(x.date,today())<14});
-  h+=stratRow(bw.length>=4?2:(bw.length?1:0),'Вага',bw.length+' зважувань за 14 днів',
-    'Друга цифра. Береться не остання вага, а тренд: денні коливання води й вмісту кишківника більші за тижневу зміну жиру.');
-
-  /* training */
-  const ws=weekStart(today()), v=weeklyVol(ws), vi=weeklyInd(ws);
-  let sets=0; Object.keys(MUS).forEach(function(k){sets+=(v[k]||0)+(vi[k]||0)*0.5});
-  const m=ST.mesos.find(function(x){return x.active});
-  h+=stratRow(sets>0?2:0,'Тренування',Math.round(sets)+' сетів цього тижня'+(m?' · тиждень '+fnum(mesoWeek(m)):''),
-    'Тренувальні дні зсувають вуглеводи на себе, а обʼєм проти MEV/MAV/MRV веде свій власний план — сети на наступний тиждень рахуються з болю, пампу й зміни результату.');
-
-  /* the tape */
-  const ms=(ST.profile.ms||[]);
-  const last=ms.length?ms[ms.length-1]:null;
-  h+=stratRow(last?(dayGap(last.date,today())<30?2:1):0,'Заміри',
-    last?fmtD(last.date)+(dayGap(last.date,today())>=30?' · давно':''):'ще немає',
-    'Сантиметр ловить те, чого не бачить ваги: на масі талія, що росте швидше за груди, означає, що темп завеликий.');
-
-  /* sleep and how the days have felt */
-  if(typeof privDay==='function'&&asksWellbeing()){
-    let n=0,sl=0,en=0;
-    for(let i=0;i<7;i++){
-      const r=privDay(addDays(today(),-i));
-      if(r&&typeof r.sleep==='number'){n++;sl+=r.sleep;en+=(typeof r.energy==='number'?r.energy:0)}
-    }
-    h+=stratRow(n>=4?2:(n?1:0),'Сон і самопочуття',
-      n?('сон '+(sl/n).toFixed(1)+' · енергія '+(en/n).toFixed(1)+' з 5, за '+n+' дн.'):'ще немає відповідей',
-      'Падіння сну й енергії на тлі того самого обʼєму — перша ознака, що відновлення не встигає. Це не міняє калорій само собою: воно читається разом із результатом у залі, перш ніж додавати сети.');
+  const r=modelReadiness(), n=r.n, f=foodState(), plan=f.plan;
+  const measured=!goalsEstimated()&&f.goals&&f.goals.kcal>0&&plan&&plan.tdee>0;
+  /* the sentence on top */
+  let line;
+  if(measured)line=t('food.modelMeasured',{kcal:fnum(Math.round(plan.tdee))});
+  else if(r.ok)line=t('food.modelCheckin');
+  else{
+    const fl=r.food.left, wl=r.weigh.left;
+    const what=fl&&wl?t('food.modelAnd',{a:t('food.modelMoreFood',{n:fl}),b:t('food.modelMoreWLc',{n:wl})})
+      :(fl?t('food.modelMoreFood',{n:fl}):t('food.modelMoreW',{n:wl}));
+    line=t('food.modelLeft',{what:what});
   }
-  const ready=SXOK.filter(function(x){return x===2}).length;
-  return'<div class="sectitle">Що живить модель <span class="sxready">'+ready+' / '+SXOK.length+'</span></div>'+h+'</div>';
+  /* the sources */
+  const src=[];
+  src.push({title:'food.mFood',have:r.food.have,need:r.food.need,done:r.food.done,
+    val:t('food.mFoodVal',{have:r.food.have,n:r.food.need}),why:t('food.mFoodWhy',{days:n.days}),go:'TAB=\'food\';NAV=[];render();addFoodSheet()',goT:'food.mFoodGo'});
+  src.push({title:'food.mWeigh',have:r.weigh.have,need:r.weigh.need,done:r.weigh.done,
+    val:t('food.mWeighVal',{have:r.weigh.have,need:r.weigh.need}),why:t('food.mWeighWhy',{per:n.needWeigh,days:n.days}),go:'bwSheet()',goT:'food.mWeighGo'});
+  const plannedDays=dayTrainDays().length, done=weekSessions(weekStart(today())).length;
+  if(plannedDays)src.push({title:'food.mTrain',have:Math.min(done,plannedDays),need:plannedDays,done:done>=plannedDays,
+    val:t('food.mTrainVal',{have:done,n:plannedDays}),why:t('food.mTrainWhy'),go:'TAB=\'train\';NAV=[];render()',goT:'food.mTrainGo'});
+  const ms=ST.profile.ms||[], last=ms.length?ms[ms.length-1]:null, every=(ST.settings.msEvery===2?2:1)*7;
+  const fresh=!!last&&dayGap(last.date,today())<=every;
+  src.push({title:'food.mTape',have:fresh?1:0,need:0,done:fresh,
+    val:last?t('food.mTapeVal',{date:fmtD(last.date)}):t('food.mTapeNone'),why:t('food.mTapeWhy'),go:'msSheet()',goT:'food.mTapeGo'});
+  if(typeof privDay==='function'&&asksWellbeing()){
+    let k=0;for(let i=0;i<7;i++){const d=privDay(addDays(today(),-i));if(d&&typeof d.sleep==='number')k++}
+    src.push({title:'food.mFeel',have:Math.min(k,4),need:4,done:k>=4,val:t('food.mFeelVal',{have:k,n:7}),why:t('food.mFeelWhy')});
+  }
+  const todo=src.filter(function(x){return !x.done}), ready=src.filter(function(x){return x.done});
+  const intro=!measured&&(!f.modelIntro||STRAT_INTRO)||STRAT_INTRO;
+  let h='<div class="sectitle mhead"><span>'+esc(t('food.modelTitle'))+'</span>'+
+    '<button type="button" class="k-btn ghost micon" aria-label="'+esc(t('food.modelInfo'))+'" aria-pressed="'+intro+'" onclick="stratIntroToggle()">'+icon('info',18)+'</button></div>';
+  h+='<div class="mwrap">'+(intro?stratIntro():'');
+  h+='<div class="card mcardm"><p class="mline">'+esc(line)+'</p>'+
+    (measured?'':'<div class="mready"><div class="mbar big"><i style="width:'+r.pct+'%"></i></div><span class="tiny dim">'+esc(t('food.modelPct',{pct:r.pct}))+'</span></div>')+
+    todo.map(stratSrc).join('')+
+    (ready.length?'<details class="mdone"><summary>'+esc(t('food.modelDone',{list:ready.map(function(x){return t(x.title)}).join(', ')}))+'</summary>'+
+      '<div class="mdoneb">'+ready.map(stratSrc).join('')+'</div></details>':'')+
+    (!measured&&!r.ok?'<p class="tiny muted">'+esc(tr('Швидше: перенеси історію з MacroFactor чи Garmin у «Більше → Імпорт і дані» — тоді цілі будуть одразу. Або задай їх вручну.'))+'</p>':'')+
+    '</div></div>';
+  return h;
 }
 
 /* ---------- what has actually changed ----------

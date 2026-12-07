@@ -1,10 +1,14 @@
-/* OVERHUMAN — design audit 2026-12-06, the nutrition findings (V11, D5).
+/* OVERHUMAN — design audit 2026-12-06, the nutrition findings (V11, D5, D8).
 
    V11  The water sheet and "Цілі вручну" showed Save before anything changed.
         Now Save is drawn hidden (it keeps its place, so the sheet does not grow
         while typing) and shows once a field differs from what it was drawn
         with, hiding again when the value goes back.
    D5   The phase screen's title was a 15 px sheet heading; now the kit's title.
+   D8   Strategy: "Зважувань у перший тиждень 4 / 2" read as more than the
+        whole; the check-in tile's seven bars had no figure; "+0.18%" had no
+        "per week". The weigh-in rows are now one row of the model card,
+        counted up to what the engine needs (see test/model-feeds.test.js).
 
 
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
@@ -39,6 +43,9 @@ async function run(lang){
   await p.page.evaluate('closeSheet()');
   await p.screen("TAB='food';NAV=[{screen:'phase',params:{}}]",'.k-title');
   o.phaseTitle=await p.textOf('.k-title');
+  o.tiles=await p.page.evaluate(()=>{const d=document.createElement('div');d.innerHTML=stratShortcuts();
+    return {week:(d.querySelector('.vweek b')||{}).textContent,goal:d.querySelector('.vgoal').closest('button').textContent}});
+  o.since=await p.value("(function(){var l=foodState().lastCheckIn;return l?Math.min(7,dayGap(l,today())):7})()");
   o.clean=p.clean(); o.errors=p.errors;
   await p.close();
   return o;
@@ -53,6 +60,9 @@ async function run(lang){
       is(r.w0,true,'drawn');is(r.w1,false,'changed');is(r.w2,true,'back');
     });
     t(r.lang+' V11: "targets by hand" shows Save only after a figure changes',function(){is(r.g0,true,'drawn');is(r.g1,false,'changed')});
+    t(r.lang+' D8: the check-in bars carry their figure, the goal rate says per week',function(){
+      is(r.tiles.week,r.since+'/7');ok(/(ваги на тиждень|of bodyweight a week)/.test(r.tiles.goal),r.tiles.goal);
+    });
     t(r.lang+' no page errors',function(){ok(r.clean,r.errors.join(' | '))});
   });
   t('D5: the phase screen has the kit title, in both languages',function(){is(uk.phaseTitle,'Фаза');is(en.phaseTitle,'Phase')});

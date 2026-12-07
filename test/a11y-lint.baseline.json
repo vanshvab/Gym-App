@@ -48,8 +48,6 @@
  "progress|small|span.tl>button.abbr>i",
  "progress|small|span.vcbar>span.vcval.num>small",
  "progress|small|span>button.abbr>i",
- "strategy|small|div.stnr.ok>b.num>small",
- "strategy|small|div.stnr>b.num>small",
  "training|contrast|div.tile.w2>div.actcal>span.day.fut",
  "training|contrast|div.tiny.dim>button.abbr>i",
  "training|small|div.tile.tall>div.cap>span.abbri",

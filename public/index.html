@@ -591,13 +591,34 @@ button.bpslot{font:inherit;padding:0}
 .sxtile span{font-size:var(--fs-xs);color:var(--fg-3)}
 .sxtile b{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:800;line-height:1.1}
 .sxtile b small{font-size:var(--fs-xs);font-weight:600;color:var(--fg-3);margin-left:2px}
-.sxtile em{font-style:normal;font-size:10px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.sxgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sxin{display:grid;grid-template-columns:10px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:3px;align-items:center;padding:14px;border:0;border-radius:var(--r);background:var(--tile);text-align:left;color:var(--fg);cursor:pointer}
-.sxin:active{transform:scale(.97)}
-.sxin .idot{grid-row:1;margin:0}
-.sxin b{font-size:var(--fs-sm);font-weight:600}
-.sxin em{grid-column:2;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the sub-line wraps: no text is cut short (it said "kcal · with your…") */
+.sxtile em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);overflow-wrap:anywhere;max-width:100%}
+/* What feeds the model (strategy): a sentence, the readiness bar, a row per
+   source with its progress, why it matters and one action; ready ones fold. */
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.micon{min-width:var(--tap);padding:0;color:var(--fg-2)}
+.micon[aria-pressed="true"]{color:var(--fg)}
+.mcardm{display:grid;gap:var(--sp-4)}
+.mline{margin:0;font-size:var(--fs-md);font-weight:600;line-height:1.35}
+.mready{display:grid;gap:var(--sp-1)}
+.mbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.mbar.big{height:10px;border-radius:5px}
+.mbar i{display:block;height:100%;background:var(--fg);border-radius:inherit}
+.mrow.done .mbar i{background:var(--ok)}
+.mrow{display:grid;gap:var(--sp-2);padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.mrowh{display:flex;align-items:baseline;gap:var(--sp-2)}
+.mrowh b{flex:1;font-size:var(--fs-sm)}
+.mrowh .num{font-size:var(--fs-sm);color:var(--fg-2);text-align:right}
+.mtick{display:inline-grid;place-items:center;width:16px;color:var(--ok);align-self:center}
+.mrow p{margin:0;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
+.mrow .k-btn{justify-self:start}
+.mdone summary{min-height:var(--tap);display:flex;align-items:center;font-size:var(--fs-sm);color:var(--fg-2);cursor:pointer;border-top:1px solid var(--line)}
+.mdoneb{display:grid;gap:var(--sp-3);padding-top:var(--sp-3)}
+.mwrap{display:grid;gap:var(--sp-3)}
+.mcard{flex:0 0 82%;scroll-snap-align:start;display:grid;align-content:start;gap:var(--sp-2);padding:var(--sp-4);border-radius:var(--r);background:var(--tile)}
+.mcard b{font-size:var(--fs-md)}
+.mcard p{margin:0;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
+.mstep{font-size:var(--fs-xs);color:var(--fg-3)}
 .sxready{float:right;font-size:var(--fs-sm);font-weight:600;color:var(--fg-3);font-family:inherit}
 .sxval{font-family:var(--font-brand);font-size:28px;font-weight:800}
 .sxrow{padding:12px 0;border-top:1px solid var(--line)}
@@ -1095,6 +1116,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .vweek{gap:4px}
 .vweek i{width:12px;height:30px;border-radius:4px;background:var(--zone-0)}
 .vweek i.f{background:var(--hi)}
+.vweek b{font-size:var(--fs-xs);color:var(--fg-2);align-self:flex-end}
 .vweek.due i.f{background:var(--fg)}
 .vcyc{position:relative;width:44px;justify-content:center}
 .vcyc svg{position:absolute;inset:0;width:44px;height:44px}
@@ -1107,11 +1129,7 @@ button.meava{padding:0;border:0;cursor:pointer}
 .vmac{width:100%}
 .vmac .bar{display:flex;gap:3px;width:100%;height:12px}
 .vmac .bar i{border-radius:4px;min-width:6px}
-.stnr{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-sm)}
 .stnc{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;border:1.5px solid var(--line-strong);color:var(--accent-ink)}
-.stnr.ok .stnc{background:var(--ok);border-color:var(--ok)}
-.stnr b{font-weight:700}.stnr small{font-weight:500;color:var(--fg-3)}
-.stnr.ok .grow{color:var(--fg-3)}
 .sttg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sttc{position:relative;padding-left:10px}
 .sttc i{position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:2px}

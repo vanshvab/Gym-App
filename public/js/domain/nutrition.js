@@ -69,8 +69,24 @@ function measureNeeds(days){
   const from=addDays(today(),-days), mid=addDays(from,Math.floor(days/2)), t=today();
   let a=0,b=0,before=false;
   ST.profile.bw.forEach(x=>{if(x.date<=from)before=true;if(x.date<from||x.date>t)return;if(x.date<mid)a++;else b++});
-  return{days,fed,food:fed.length,partial:part,needFood,weighA:a,weighB:b,needWeigh:2,before,
-    ok:fed.length>=needFood&&a>=2&&b>=2&&before};
+  const needWeigh=2;
+  return{days,fed,food:fed.length,partial:part,needFood,weighA:a,weighB:b,needWeigh,before,
+    ok:fed.length>=needFood&&a>=needWeigh&&b>=needWeigh&&before};
+}
+/* How ready the model is, for the strategy screen: the same needs as
+   measureNeeds, folded into two progress counts and one share. The weigh-ins
+   are counted the way the engine asks for them — up to needWeigh in each half
+   of the window plus the one before it — so "3 of 5" can be filled to 5 and
+   never past it. pct is the mean of the two shares. */
+function modelReadiness(){
+  const n=measureNeeds(usableWindow());
+  const wNeed=2*n.needWeigh+1;
+  const wHave=Math.min(n.weighA,n.needWeigh)+Math.min(n.weighB,n.needWeigh)+(n.before?1:0);
+  const fHave=Math.min(n.food,n.needFood);
+  return{n,ok:n.ok,
+    food:{have:fHave,need:n.needFood,left:n.needFood-fHave,done:fHave>=n.needFood},
+    weigh:{have:wHave,need:wNeed,left:wNeed-wHave,done:wHave>=wNeed},
+    pct:Math.round((fHave/n.needFood+wHave/wNeed)/2*100)};
 }
 /* The same, in words, for the screen that has to say why there is no number. */
 function measureNeedsText(n){
