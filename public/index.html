@@ -393,24 +393,28 @@ main{padding-block:8px 44px;
 /* the bottle. --wbs is its scale: the drawing is 120 x 224 units */
 .wbot{--wbs:.86;display:block;flex:none;width:calc(120px*var(--wbs));height:auto;overflow:visible}
 @media (max-width:360px){.wbot{--wbs:.72}.whero{gap:var(--sp-3)}}
-.wbcap,.wbring{fill:var(--wcap,#5f5f69)}
-.wbstrap{fill:none;stroke:var(--wcap,#5f5f69);stroke-width:4.4;stroke-linecap:round}
-.wbrid{stroke:#000;stroke-width:1;opacity:.2}
-.wbcaphi{stroke:#fff;stroke-width:1.2;stroke-linecap:round;opacity:.3}
-.wbneck{fill:color-mix(in srgb,var(--fg) 10%,transparent)}
-.wbglass{fill:color-mix(in srgb,#9ccfff 9%,transparent)}
-.wbhi{opacity:1}
-.wbsh{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.12}
-.wbrim{fill:none;stroke:#fff;stroke-width:1.2;opacity:.1}
-.wbline{fill:none;stroke:color-mix(in srgb,var(--fg) 26%,transparent);stroke-width:2.2;stroke-linejoin:round}
-.wbwave{animation:wbw 3.6s linear infinite}
-.wbwave.b{fill:#9fd6ff;opacity:.6;animation-duration:5.4s;animation-direction:reverse}
-@keyframes wbw{from{transform:translateX(0)}to{transform:translateX(40px)}}
-.wbrise{animation:wbr .7s cubic-bezier(.2,.7,.2,1)}
-@keyframes wbr{from{transform:translateY(var(--dy))}to{transform:translateY(0)}}
-.wbsplash{transform-box:fill-box;transform-origin:50% 0;animation:wbs .8s ease-out}
-@keyframes wbs{0%{transform:scaleY(1)}30%{transform:scaleY(2.2)}100%{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.wbwave,.wbrise,.wbsplash{animation:none}}
+/* the bottle in the mannequin's three flat tones (see waterBottle) */
+.wbot{--wb-sil:color-mix(in srgb,var(--fg) 14%,var(--tile));--wb-base:color-mix(in srgb,var(--fg) 38%,var(--tile));
+  --wb-hi:var(--wdf,#3590f0)}
+.wbcap,.wbring{fill:var(--wb-base)}
+.wbstrap{fill:none;stroke:var(--wb-base);stroke-width:4;stroke-linecap:round}
+.wbneck{fill:var(--wb-sil)}
+.wbbody{fill:var(--wb-sil)}
+.wbfill,.wbwave{fill:var(--wb-hi)}
+.wbsurf{fill:none;stroke:color-mix(in srgb,var(--wb-hi) 70%,#000);stroke-width:1;vector-effect:non-scaling-stroke}
+.wbsep{fill:none;stroke:var(--wb-sil);stroke-width:1.4}
+/* At rest the surface is a calm, nearly flat line. A rise: the water moves up
+   from where it was (one transform, easing out) while the surface makes one
+   wave that slides a single period and flattens to that calm line, so the last
+   frame is the resting picture and nothing jumps. */
+.wbcrest{transform:scaleY(.3)}
+.wbwater.rise{animation:wbrise 600ms cubic-bezier(.22,1,.36,1) both}
+@keyframes wbrise{from{transform:translateY(var(--dy))}to{transform:none}}
+.wbcrest.slosh{animation:wbslosh 1400ms cubic-bezier(.25,.6,.35,1) both}
+/* two keyframes only: an easing is applied per segment, so a middle keyframe
+   made the wave slow almost to a stop half way and set off again */
+@keyframes wbslosh{from{transform:translateX(0) scaleY(1)}to{transform:translateX(-40px) scaleY(.3)}}
+@media (prefers-reduced-motion:reduce){.wbwater.rise,.wbcrest.slosh{animation:none}}
 /* the taps */
 .wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--tap);gap:var(--sp-2)}
 .wbtns .btn{padding-left:var(--sp-2);padding-right:var(--sp-2);white-space:nowrap}

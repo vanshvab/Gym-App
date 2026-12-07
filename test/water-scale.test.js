@@ -48,12 +48,17 @@ async function run(lang,unit){
   out.sub=(await txt('.wpill')).join('|');
   const before=await p.value('JSON.stringify(ST.water.log)');
   await p.page.click('.wbtns .btn.primary');
-  out.rise=await p.page.evaluate(()=>{const e=document.querySelector('.wbot .wbrise');return e?e.getAttribute('style'):null});
+  out.rise=await p.page.evaluate(()=>{const e=document.querySelector('.wbot .wbwater.rise');return e?e.getAttribute('style'):null});
   out.after=await p.value('JSON.stringify(ST.water.log)');
   out.before=before;
-  /* a plain redraw with nothing added does not splash again */
+  /* a redraw half way through goes on from the same moment (the same rise,
+     started that many ms ago), and once the motion is over a redraw is still */
+  await p.page.waitForTimeout(200);
   await p.page.evaluate('render()');
-  out.rest=await p.page.evaluate(()=>!document.querySelector('.wbot .wbrise'));
+  out.mid=await p.page.evaluate(()=>{const e=document.querySelector('.wbot .wbwater.rise');return e?e.getAttribute('style'):null});
+  await p.page.waitForTimeout(1500);
+  await p.page.evaluate('render()');
+  out.rest=await p.page.evaluate(()=>!document.querySelector('.wbot .wbwater.rise,.wbot .wbcrest.slosh'));
   /* a reading does not write */
   out.stable=await p.value('JSON.stringify(ST.water)');
   await p.page.evaluate('render()');
@@ -83,10 +88,11 @@ async function run(lang,unit){
   t('fl oz chosen: the same card in fl oz and nothing in ml',function(){
     is(oz.readout,'40|/100floz');is(oz.btns.join(','),'+8floz,+17floz');is(oz.sub,'60flozleft');
   });
-  t('adding a serving makes the water rise 11.4 px from where it was, once',function(){
+  t('adding a serving makes the water rise 11.4 px from where it was, once, and a redraw half way does not restart it',function(){
     ok(u.after!==u.before,'the tap did not log');
     ok(/--dy:11\.4px/.test(u.rise||''),'rise '+u.rise);
-    ok(u.rest,'a plain redraw splashes again');
+    ok(/--dy:11\.4px/.test(u.mid||'')&&/animation-delay:-([2-9]\d\d)ms/.test(u.mid||''),'a redraw at ~200 ms restarted the rise: '+u.mid);
+    ok(u.rest,'after the motion a redraw moves the water again');
   });
   t('drawing does not write the state',function(){is(u.stable,u.stable2)});
   [u,e,oz].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
