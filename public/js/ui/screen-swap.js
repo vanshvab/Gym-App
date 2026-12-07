@@ -27,7 +27,7 @@ function viewSwap(p){
     :uiList([uiRow({label:esc(t('swap.none')),raw:true,cls:'wk-wrap'})]);
   return uiScreen({title:t('swap.title'),body:from+body+
     uiList([uiRow({pic:icon('search',20),label:esc(t('swap.find')),raw:true,chev:true,onclick:'swapSearch()'})])+
-    (list.length?'<p class="k-sub wk-src" id="swsrc">'+esc(t(swapSrcKey()))+'</p>':'')});
+    (list.length?'<p class="k-sub wk-src" id="swsrc">'+swapSrcHtml()+'</p>':'')});
 }
 /* The rows the screen shows: the AI's pick when there is one, the rules'
    top five otherwise. Always the rules' candidates, in either case. */
@@ -43,6 +43,12 @@ function swapListHTML(list){
     const line=c.ai!=null?c.ai:swapWhyKeys(c.why).map(k=>t(k)).join(' · ');
     return uiRow({pic:exPic(e,40),label:esc(exShown(e)),sub:esc(line),raw:true,chev:true,cls:'wk-wrap',onclick:"swapTake('"+esc(c.id)+"')"});
   }),t('swap.same'));
+}
+/* While the AI is still ordering the list, the line says so with the kit's
+   spinner; the rule-made list is already on screen under it. */
+function swapSrcHtml(){
+  const k=swapSrcKey();
+  return k==='swap.srcAsking'?uiWaitIn(t('swap.srcAsking')):esc(t(k));
 }
 function swapSrcKey(){
   if(SWAP_UI.ai&&SWAP_UI.ai.pick)return'swap.srcAi';
@@ -63,7 +69,7 @@ function swapLoad(ei,from){
     /* In place: same rows, same heights, nothing jumps. */
     const box=document.getElementById('swlist'), src=document.getElementById('swsrc');
     if(box)box.innerHTML=swapListHTML(swapRows());
-    if(src)src.textContent=t(swapSrcKey());
+    if(src)src.innerHTML=swapSrcHtml();
   });
 }
 function swapTake(id){

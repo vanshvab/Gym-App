@@ -22,6 +22,24 @@
                    aria-label: {id, size, onclick, sub, cls}. Wherever a movement
                    is shown with its picture, a tap on either opens the same thing.
 
+   States — the one way the app shows it is working, waiting or done:
+     uiSpin()            the spinner alone (inside a line of text or a button).
+     uiWait(text,o)      a status line: spinner + what is happening. Takes the
+                         place results will take (rule 9). o.start = left aligned.
+     uiWaitIn(text)      the same, inline in a line of text.
+     uiSkel(n)           n grey placeholder rows while a list loads.
+     uiProgress(f,text,id) a bar for a long job: f 0…1, or null when unknown;
+                         uiProgressSet(id,f) moves it without a redraw.
+     uiBusy(btn,work)    a button while its work runs: spinner in place of the
+                         label at the same width, disabled against a double
+                         tap, a haptic on success or failure. Returns work().
+     haptic(kind)        'tap' (a choice), 'ok' (done), 'bad' (failed),
+                         'heavy' (a moment). Android vibrates; iOS 18 ticks
+                         through a native switch. Only from inside a tap.
+   toast(msg,{kind}) in shell.js is the result: ok / warn / bad / event.
+   With reduce-motion on, nothing turns or slides: the spinner and an unknown
+   progress breathe (opacity only) and skeletons stand still.
+
    The keyboard has one implementation, here: vvSync() keeps --vvh / --vvt /
    html.kb from window.visualViewport, and every full-height layer (screens,
    the search, the chat, sheets) sizes itself from those. The viewport meta
@@ -94,7 +112,10 @@ function uiKeep(el,fn){
 const uiAttr=s=>String(s==null?'':s).replace(/"/g,'&quot;');
 function uiStack(){return'<div class="k-stack">'+Array.prototype.slice.call(arguments).filter(Boolean).join('')+'</div>'}
 function uiBtn(label,onclick,kind,extra){
-  return'<button type="button" class="k-btn'+(kind?' '+kind:'')+'" onclick="'+uiAttr(onclick)+'"'+(extra||'')+'>'+esc(tr(label))+'</button>';
+  /* A button drawn busy (extra holds aria-busy="true") shows the kit's spinner
+     over its label, at the same width, as uiBusy() does. */
+  const busy=/aria-busy="true"/.test(extra||'');
+  return'<button type="button" class="k-btn'+(kind?' '+kind:'')+'" onclick="'+uiAttr(onclick)+'"'+(extra||'')+'>'+(busy?uiBusyInner(esc(tr(label))):esc(tr(label)))+'</button>';
 }
 function uiBack(js){
   return'<button type="button" class="k-back" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'back()')+'">'+icon('back',22)+'</button>';
@@ -128,6 +149,67 @@ function uiExBtn(o){
     exPic(e,o.size||34)+'<span class="k-ext"><span class="k-exn">'+esc(name)+'</span>'+(o.sub?'<span class="k-exs">'+o.sub+'</span>':'')+'</span></button>';
 }
 function uiBar(html){return'<div class="k-bar">'+html+'</div>'}
+
+/* ---------- states ---------- */
+function uiSpin(){return'<span class="k-spin" aria-hidden="true"></span>'}
+function uiWait(text,o){
+  o=o||{};
+  return'<div class="k-wait'+(o.start?' start':'')+'" role="status" aria-live="polite">'+uiSpin()+'<span>'+esc(tr(text))+'</span></div>';
+}
+/* The same, inside a line of text (a message's "sending", a row's status). */
+function uiWaitIn(text){return'<span class="k-waitin" role="status">'+uiSpin()+'<span>'+esc(tr(text))+'</span></span>'}
+function uiSkel(n){
+  let h='';for(let i=0;i<(n||3);i++)h+='<i></i>';
+  return'<div class="k-skel" aria-hidden="true">'+h+'</div>';
+}
+function uiProgress(f,text,id){
+  const known=typeof f==='number'&&f>=0, pct=known?Math.round(Math.min(1,f)*100):0;
+  return'<div class="k-progw"'+(id?' id="'+id+'"':'')+'>'+(text?'<div class="k-wait start" role="status" aria-live="polite">'+uiSpin()+'<span>'+esc(tr(text))+'</span></div>':'')+
+    '<div class="k-prog'+(known?'':' ind')+'" role="progressbar" aria-valuemin="0" aria-valuemax="100"'+(known?' aria-valuenow="'+pct+'"':'')+
+    (text?' aria-label="'+esc(tr(text))+'"':'')+'><i'+(known?' style="width:'+pct+'%"':'')+'></i></div></div>';
+}
+/* Move a drawn bar on without redrawing what is around it. */
+function uiProgressSet(id,f){
+  const w=document.getElementById(id), p=w&&w.querySelector('.k-prog'), i=p&&p.querySelector('i'); if(!i)return;
+  const pct=Math.round(Math.max(0,Math.min(1,+f||0))*100);
+  p.classList.remove('ind');p.setAttribute('aria-valuenow',pct);i.style.width=pct+'%';
+}
+/* What a busy button holds, for a screen that draws its button busy itself
+   (with aria-busy="true" disabled on the button). */
+function uiBusyInner(html){return'<span class="k-bstack"><span class="k-blabel">'+html+'</span>'+uiSpin()+'</span>'}
+async function uiBusy(btn,work){
+  const b=typeof btn==='string'?document.querySelector(btn):btn;
+  if(!b)return work();
+  if(b.getAttribute('aria-busy')==='true')return undefined;   // a second tap while the first runs
+  const html=b.innerHTML, was=b.disabled;
+  b.setAttribute('aria-busy','true');b.disabled=true;
+  /* The label stays, invisible, so the button keeps its width; the spinner
+     sits on top of it in the same grid cell. */
+  b.innerHTML=uiBusyInner(html);
+  const done=function(){if(b.getAttribute('aria-busy')==='true'){b.innerHTML=html;b.disabled=was;b.removeAttribute('aria-busy')}};
+  try{const r=await work();done();haptic('ok');return r}
+  catch(e){done();haptic('bad');throw e}
+}
+/* One haptic for the whole app. Android has navigator.vibrate. iOS Safari has
+   not, but since iOS 18 toggling a native switch plays the system tick, so a
+   detached switch is clicked once and dropped. Both only work inside a tap. */
+const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18]};
+function haptic(kind){
+  try{
+    if(typeof navigator!=='undefined'&&navigator.vibrate){navigator.vibrate(HAPTIC_MS[kind]||HAPTIC_MS.tap);return}
+    if(typeof document==='undefined'||!/iPhone|iPad/.test(navigator.userAgent||''))return;
+    const l=document.createElement('label'), i=document.createElement('input');
+    i.type='checkbox';i.setAttribute('switch','');l.setAttribute('aria-hidden','true');l.style.display='none';
+    l.appendChild(i);document.head.appendChild(l);l.click();
+    if(kind==='bad'||kind==='heavy')setTimeout(function(){l.click();l.remove()},90);else l.remove();
+  }catch(e){}
+}
+/* A choice made — a segment, a chip, a switch — answers with the light tick,
+   as iOS pickers do. Plain buttons do not: haptics are for moments, not taps. */
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest&&e.target.closest('.seg button,.k-chip,.chip,input[type=checkbox],input[type=radio]');
+  if(t&&!t.closest('[aria-hidden="true"]'))haptic('tap');
+},true);
 function uiScreen(o){
   const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
   return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+

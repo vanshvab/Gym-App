@@ -77,6 +77,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - The keyboard has one implementation: `vvSync()` in kit.js keeps `--vvh` / `--vvt` / `html.kb` from `visualViewport`
   (the viewport asks for `interactive-widget=resizes-content`). Every full-height layer sizes itself from those; with
   the keyboard up the tab bar steps aside and nothing keeps room for the home indicator.
+- Waiting, working, done and failed have one look, the kit's states: `uiWait` / `uiWaitIn` (spinner + what is
+  happening, a live status), `uiSkel` (a list loading), `uiProgress` (a long job, `uiProgressSet` moves it),
+  `uiBusy(button, work)` (spinner in the button at the same width, no second tap), `toast(msg,{kind})` for the
+  result, and `haptic(kind)` — the only haptic. No still "Шукаю…" text: `test/no-static-wait.test.js` fails on a wait
+  string that is not handed to the kit. With reduce-motion nothing turns or slides; a wait only breathes.
 - Nothing moves sideways: screens, sheets, the search and the chat scroll only up and down (and a sheet is pulled down
   to close). A vertical scroller pins its x axis (`overflow-y:auto` alone makes `overflow-x` auto, and iOS then drags
   and bounces the whole layer sideways) — that is one rule in the kit block of `index.html`, extended there, never per

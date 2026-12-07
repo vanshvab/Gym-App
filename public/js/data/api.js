@@ -30,7 +30,7 @@ function authSheet(){
     'Увійди тією самою поштою на кожному пристрої — тренування, програма й профіль будуть усюди однакові.</p>'+
     '<label class="field" style="margin-top:14px"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com"></label>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
+    '<button class="btn block primary" id="au_go" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
     '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
     googleBtn());
 }
@@ -87,9 +87,11 @@ async function authRequest(){
   const email=(au('au_mail').value||'').trim().toLowerCase();
   if(!email){toast('Введи пошту');return}
   CL().email=email;save();
-  au('au_msg').textContent=tr('Надсилаю…');
+  /* The button says it is working (kit uiBusy); the line under it is for
+     what came back. */
+  au('au_msg').textContent='';
   try{
-    await api('auth/request',{method:'POST',body:{email,lang:LANGUAGE()}});
+    await uiBusy(au('au_go'),()=>api('auth/request',{method:'POST',body:{email,lang:LANGUAGE()}}));
     sheet('<h3>Код надіслано</h3>'+
       '<p class="muted sm">Лист пішов на <b>'+esc(email)+'</b>. Код — у темі листа й у ньому самому. Введи його тут.</p>'+
       '<label class="field" style="margin-top:14px"><span>Код доступу</span>'+
@@ -100,7 +102,7 @@ async function authRequest(){
       'autocomplete="one-time-code" placeholder="000000" '+
       'oninput="this.value=this.value.replace(/\\D/g,\'\');if(this.value.length===6)authVerify()" '+
       'style="font-size:26px;text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums"></label>'+
-      '<button class="btn block primary" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
+      '<button class="btn block primary" id="au_vgo" style="margin-top:12px" onclick="authVerify()">Увійти</button>'+
       '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
       '<button class="btn block ghost sm" style="margin-top:10px" onclick="authSheet()">Інша адреса</button>');
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
@@ -108,9 +110,9 @@ async function authRequest(){
 async function authVerify(){
   const code=(au('au_code').value||'').trim();
   if(code.length<6){toast('Код із шести цифр');return}
-  au('au_msg').textContent=tr('Перевіряю…');
+  au('au_msg').textContent='';
   try{
-    const r=await api('auth/verify',{method:'POST',body:{email:CL().email,code}});
+    const r=await uiBusy(au('au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code}}));
     authLanded(r);
   }catch(err){const el=au('au_msg');if(el)el.textContent=tr(err.message)}
 }
@@ -167,17 +169,15 @@ async function saveAccount(){
   /* A tap used to do nothing visible for as long as the network took, and a
      refusal came back looking exactly like the help text under it. Both now
      say what they are. */
-  if(b){b.disabled=true;b.textContent=tr('Зберігаю…')}
   if(m){m.textContent='';m.style.color=''}
   try{
-    const r=await api('me',{method:'POST',body:{handle:handleBare($('#ac_h').value),name:$('#ac_n').value}});
+    const r=await uiBusy(b,()=>api('me',{method:'POST',body:{handle:handleBare($('#ac_h').value),name:$('#ac_n').value}}));
     /* A 200 with a body that is not the user — a captive portal, a proxy, a
        stray HTML page — would otherwise set the account to undefined and look
        exactly like being signed out. */
     if(!r||!r.user||!r.user.handle)throw new Error('Неочікувана відповідь сервера. Спробуй ще раз.');
     CL().user=r.user;save();closeSheet();render();toast('Збережено');
   }catch(err){
-    if(b){b.disabled=false;b.textContent=tr('Зберегти')}
     if(m){m.style.color='var(--bad)';
       m.textContent=tr(err&&err.message?err.message:'Не вдалось зберегти — немає звʼязку. Спробуй ще раз.')}
   }
@@ -217,7 +217,7 @@ function viewCrew(){
   const d=CREWDATA[CREW];
   if(d===undefined){
     if(!CREWBUSY[CREW]){CREWBUSY[CREW]=1;setTimeout(loadCrew,0)}
-    return h+'<p class="muted sm center" style="padding:20px">Завантажую…</p>';
+    return h+uiSkel(4);
   }
   if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку з сервером.</p>';
   if(CREW==='feed')return h+renderFeed(d);
@@ -292,7 +292,7 @@ async function openComments(id){
 function commDraw(){
   const c=COMM; if(!c)return;
   let h='<h3>Коментарі</h3>';
-  if(c.list===undefined)h+='<p class="muted sm center" style="padding:20px">Завантажую…</p>';
+  if(c.list===undefined)h+=uiWait('Завантажую…');
   else if(c.list===null)h+='<p class="muted sm center" style="padding:20px">'+esc(c.err||'Немає звʼязку.')+'</p>';
   else if(!c.list.length)h+='<p class="muted sm" style="margin:10px 0 0">Ще нічого не написано. Будь першим.</p>';
   else h+='<div class="stack" style="margin-top:12px;gap:14px">'+c.list.map(function(m){
@@ -514,7 +514,7 @@ function viewChat(){
      bar floating over a black gap, which is what a page-flow chat did. */
   let h='<div class="chatv" id="chatv"><div class="chathead">'+
     '<button class="iconbtn plain chatback" aria-label="'+esc(tr('Чати'))+'" onclick="back()">'+icon('back',22)+'</button>';
-  if(d===undefined)return h+'</div><p class="muted sm center" style="padding:20px">Завантажую…</p></div>';
+  if(d===undefined)return h+'</div>'+uiWait('Завантажую…')+'</div>';
   if(d===null)return h+'</div><p class="muted sm center" style="padding:20px">Немає звʼязку.</p></div>';
   h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div></div>';
   /* Messages still on their way out are shown in place, greyed, so the thread
@@ -565,7 +565,7 @@ function chatThread(){
     h+='<div class="bub '+side+' '+pos+(r.first?' first':'')+(r.last?' tail':'')+'"'+
       (r.m.pending?' style="opacity:.55"':'')+'>'+usr(r.m.body)+'</div>';
     if(r.last)h+='<div class="bubw'+(r.m.mine?'':' you')+(r.m.pending?' pend':'')+'">'+
-      (r.m.pending?esc(tr('Надсилаю…')):esc(chatWhen(r.m.at)))+'</div>';
+      (r.m.pending?uiWaitIn('Надсилаю…'):esc(chatWhen(r.m.at)))+'</div>';
   });
   return h;
 }

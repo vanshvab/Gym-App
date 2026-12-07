@@ -42,7 +42,7 @@ function obAuth(){
     '<div class="card" style="margin-top:16px"><label class="field"><span>Пошта</span>'+
     '<input type="email" id="au_mail" inputmode="email" autocomplete="email" value="'+esc(e)+'" placeholder="you@example.com" '+
     'onkeydown="if(event.key===\'Enter\')authRequest()"></label>'+
-    '<button class="btn block primary" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
+    '<button class="btn block primary" id="au_go" style="margin-top:12px" onclick="authRequest()">Надіслати код</button>'+
     '<div id="au_msg" class="tiny muted center" style="margin-top:10px"></div>'+
     googleBtn()+'</div>'+
     '<button class="btn block ghost" style="margin-top:12px" onclick="obSet(\'auth\')">Продовжити без акаунта</button>';

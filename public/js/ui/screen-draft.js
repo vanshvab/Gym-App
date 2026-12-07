@@ -45,7 +45,7 @@ function viewDraft(){
     '<div class="k-sec">'+esc(t('draft.level'))+'</div>'+uiChips([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel')+
     '<div class="k-sec">'+esc(t('draft.prio'))+'</div>'+uiChips(Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>[k,tr(mn(k))]),s.prio,'draftPrio')+
     uiList([uiRow({pic:icon('info',20),label:esc(t('draft.gym')),raw:true,chev:true,onclick:'gymSheet()'})])+
-    uiBtn(t(s.res?'draft.again':'draft.make'),'draftMake()','primary',DRAFT_UI.busy?' disabled':'')+
+    uiBtn(t(s.res?'draft.again':'draft.make'),'draftMake()','primary',DRAFT_UI.busy?' disabled aria-busy="true"':'')+
     '<div id="dres" class="wk-flat">'+draftResultHTML()+'</div>';
   return uiScreen({title:t('draft.title'),body:body});
 }
@@ -62,7 +62,7 @@ function draftResultHTML(){
     r.flags&&r.flags.length?[uiRow({pic:icon('info',20),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
       end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
   h+=uiBtn(t('draft.open'),'draftOpen()','primary')+
-    '<p class="k-sub wk-src" id="dsrc">'+esc(t(draftSrcKey(r)))+'</p>';
+    '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(t(draftSrcKey(r))))+'</p>';
   return h;
 }
 function draftSrcKey(r){

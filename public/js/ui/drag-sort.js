@@ -24,7 +24,7 @@ function dsLift(){
   d.h=d.row.getBoundingClientRect().height;
   d.list.classList.add('dsing'); d.row.classList.add('dslift');
   rows.forEach(r=>{if(r!==d.row)r.style.transition='transform .18s ease'});
-  if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+  haptic('tap');
 }
 function dsMove(ev){
   const d=DS; if(!d||ev.pointerId!==d.id)return;
@@ -39,7 +39,7 @@ function dsMove(ev){
     d.rows.forEach((r,i)=>{if(r===d.row)return;
       const s=(d.from<to&&i>d.from&&i<=to)?-d.h:(d.from>to&&i<d.from&&i>=to)?d.h:0;
       r.style.transform=s?'translateY('+s+'px)':''});
-    if(navigator.vibrate)try{navigator.vibrate(4)}catch(e){}}
+    haptic('tap');}
 }
 function dsEnd(commit){
   const d=DS; if(!d)return; DS=null; clearTimeout(d.t);

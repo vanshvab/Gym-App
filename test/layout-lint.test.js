@@ -101,6 +101,9 @@ const SCREENS=[
 
 /* Runs inside the page. Returns [{c, s, d}]. */
 function LINT(o){
+  /* Measure the screen as it rests: an entrance still running (a tab, a sheet)
+     reads as out of place, and under a loaded machine it is still running. */
+  try{document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}})}catch(e){}
   const out=[], W=innerWidth, H=window.visualViewport?visualViewport.height:innerHeight;
   const root=(o.root&&document.querySelector(o.root))||document.getElementById('view');
   const cs=e=>getComputedStyle(e);

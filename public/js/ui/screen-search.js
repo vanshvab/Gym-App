@@ -129,7 +129,7 @@ function searchGo(){
 function searchLive(q,seq){
   const d=SEARCHES[SEARCH_ID]; if(!d||!d.live)return;
   const stat=$('#sstat');
-  if(stat)stat.innerHTML=tr('<span class="srchwait">'+esc(tr('Шукаю в базі магазинів…'))+'</span>');
+  if(stat)stat.innerHTML='<span class="srchwait">'+uiWaitIn('Шукаю в базі магазинів…')+'</span>';
   d.live(q,function(html,empty){
     /* The query moved on while this was in the air: its answer is not an
        answer to anything the person is looking at. */

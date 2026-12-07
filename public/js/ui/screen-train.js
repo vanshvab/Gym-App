@@ -733,7 +733,7 @@ function reorderEntries(_,from,to){
   document.addEventListener('pointerdown',e=>{
     const h=e.target.closest&&e.target.closest('.exhead[data-ei]'); if(!h||e.target.closest('.iconbtn'))return;
     x0=e.clientX;y0=e.clientY;clearTimeout(t);
-    t=setTimeout(()=>{t=null;if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+    t=setTimeout(()=>{t=null;haptic('tap');
       const eat=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',eat,true);setTimeout(()=>document.removeEventListener('click',eat,true),400);
       reorderSheet()},450);
   },{passive:true});

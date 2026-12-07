@@ -83,8 +83,9 @@ function importForget(i){
 }
 async function importPicked(inp){
   const list=Array.prototype.slice.call(inp.files||[]); if(!list.length)return;
-  const msg=$('#imp_msg'), say=s=>{const m=$('#imp_msg');if(m)m.textContent=s};
-  say(tr('Читаю файли…'));
+  /* Every step of the reading is a wait: the kit's spinner line. */
+  const msg=$('#imp_msg'), say=s=>{const m=$('#imp_msg');if(m)m.innerHTML=uiWaitIn(s)};
+  say('Читаю файли…');
   /* A big archive takes a minute on a phone; the screen going dark would
      suspend the page halfway. */
   let lock=null; try{if(navigator.wakeLock)lock=await navigator.wakeLock.request('screen')}catch(e){}

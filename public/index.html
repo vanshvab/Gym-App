@@ -551,12 +551,6 @@ button.bpslot{font:inherit;padding:0}
    One question a screen, with the bar that says how far through it is. */
 .wizbar{height:3px;border-radius:2px;background:var(--ctl);overflow:hidden;margin-top:2px}
 .wizbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
-.wizdots{display:flex;gap:10px;justify-content:center}
-.wizdots i{width:10px;height:10px;border-radius:50%;background:var(--fg-3);animation:wizp 1s infinite ease-in-out}
-.wizdots i:nth-child(2){animation-delay:.15s}
-.wizdots i:nth-child(3){animation-delay:.3s}
-@keyframes wizp{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.wizdots i{animation:none;opacity:.6}}
 
 /* ---- the strategy screen ----
    The planned week: one column a day, each macro a block whose height is the
@@ -1279,8 +1273,6 @@ body.hasrest .island{top:calc(env(safe-area-inset-top,0px) + 96px)}
 .srcgrid b{font-size:var(--fs-md);font-weight:700;margin-top:6px}
 .srcgrid span:last-child{font-size:var(--fs-sm);color:var(--fg-3);line-height:1.35}
 .iwell2{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ctl);color:var(--fg)}
-.pibar{height:6px;border-radius:3px;background:var(--ctl);overflow:hidden;margin-top:8px}
-.pibar i{display:block;height:100%;width:8%;background:var(--fg);border-radius:3px;transition:width .3s}
 .pinote{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;
   background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:var(--fs-sm);line-height:1.4}
 .pinote svg{flex:0 0 auto;color:var(--warn)}
@@ -2387,10 +2379,6 @@ textarea{resize:vertical;min-height:76px}
 .camframe{position:absolute;left:12%;right:12%;top:38%;height:22%;border:2px solid rgba(255,255,255,.85);border-radius:16px;
   box-shadow:0 0 0 2000px rgba(0,0,0,.25);transition:all .25s ease;pointer-events:none}
 .cam[data-mode="label"] .camframe{left:8%;right:8%;top:16%;height:64%}
-/* Food lookup spinner — local until the shared spinner from the design chat lands; then replace. */
-.fspin{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line-strong);border-top-color:var(--fg);animation:fspin .8s linear infinite}
-@keyframes fspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.fspin{animation-duration:2.4s}}
 .camshot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;
   border:4px solid #fff;display:none;place-items:center;background:transparent}
 .camshot i{width:52px;height:52px;border-radius:50%;background:#fff;transition:transform .1s}
@@ -2537,6 +2525,36 @@ body.k-hasbar main{padding-bottom:0}
    (hidden would make it a scroll container and unstick every sticky bar). */
 html,body{overscroll-behavior-x:none}
 .scrim,.sheet,.sheet .sfscroll,.srch,.srchbody,.chatv,.chatv .thread,.wheel,.whcol,.annames,textarea{overflow-x:hidden;overscroll-behavior-x:none}
+/* States (kit.js): spinner, status line, skeleton, progress, busy button. */
+.k-spin{flex:none;display:inline-block;width:1.1em;height:1.1em;border-radius:50%;box-sizing:border-box;
+  border:2px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:k-rot .8s linear infinite}
+@keyframes k-rot{to{transform:rotate(360deg)}}
+.k-wait{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);color:var(--fg-2);font-size:var(--fs-sm)}
+.k-wait.start{justify-content:flex-start}
+.k-waitin{display:inline-flex;align-items:center;gap:var(--sp-1)}
+.k-skel{display:flex;flex-direction:column;gap:var(--sp-2)}
+.k-skel i{display:block;height:var(--row-h);border-radius:var(--r);
+  background:linear-gradient(90deg,var(--tile) 0%,var(--tile-2) 50%,var(--tile) 100%);background-size:200% 100%;animation:k-shim 1.3s ease-in-out infinite}
+@keyframes k-shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.k-progw{display:flex;flex-direction:column;gap:var(--sp-2)}
+.k-prog{height:6px;border-radius:999px;background:var(--ctl);overflow:hidden}
+.k-prog>i{display:block;height:100%;border-radius:inherit;background:var(--fg);transition:width .2s ease}
+.k-prog.ind>i{width:35%;animation:k-ind 1.2s ease-in-out infinite}
+@keyframes k-ind{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+.k-bstack{display:inline-grid;place-items:center}
+.k-bstack>*{grid-area:1/1}
+.k-blabel{visibility:hidden;display:inline-flex;align-items:center;gap:inherit}
+[aria-busy="true"]{cursor:progress}
+/* Busy is not "unavailable": the button keeps its colour, only the spinner says wait. */
+button[aria-busy="true"]:disabled{opacity:1}
+@keyframes k-breathe{0%,100%{opacity:.35}50%{opacity:1}}
+/* Reduce-motion stops every animation in the app (the * rule above). A wait
+   still has to look alive, so these two come back as a change of opacity
+   only — nothing turns or slides. !important on a class outranks the *. */
+@media (prefers-reduced-motion:reduce){
+  .k-spin{animation:k-breathe 1.6s ease-in-out infinite!important;border-color:currentColor}
+  .k-prog.ind>i{width:100%;animation:k-breathe 1.6s ease-in-out infinite!important}
+}
 .k-bar>.k-btn{flex:0 0 auto}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */

@@ -146,9 +146,7 @@ function wizCalc(){
    почнеться арифметика. */
 function wizApply(){
   sheet('<div class="wizbar"><i style="width:100%"></i></div>'+
-    '<div class="center" style="padding:60px 0">'+
-    '<div class="wizdots"><i></i><i></i><i></i></div>'+
-    '<p class="muted sm" style="margin-top:24px">Вирівнюю план під ціль…</p></div>');
+    '<div style="padding:60px 0">'+uiWait('Вирівнюю план під ціль…')+'</div>');
   setTimeout(function(){
     setDietStyle(SW.style);
     if(SW.bf!==''&&SW.bf!=null){

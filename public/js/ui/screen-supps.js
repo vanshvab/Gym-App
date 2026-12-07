@@ -147,7 +147,7 @@ function suppPatterns(){
       });
       h+='</div>';
     }
-    h+='<div class="sppool" id="pool_'+x.id.replace(/[^a-z0-9_]/gi,'')+'">'+(researchOn()?'<span>'+esc(tr('Інші користувачі: завантажую…'))+'</span>':
+    h+='<div class="sppool" id="pool_'+x.id.replace(/[^a-z0-9_]/gi,'')+'">'+(researchOn()?uiWaitIn('Інші користувачі: завантажую…'):
       '<span>'+esc(tr('Що помічали інші з тим самим — анонімно, за згодою.'))+' <button class="linkbtn" onclick="researchSheet()">'+esc(tr('Докладніше'))+'</button></span>')+'</div>';
     h+='</div>';
   });

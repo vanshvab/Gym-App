@@ -42,7 +42,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await pg.evaluate(()=>{NAV=[];TAB='food';render();codeSheet()});await settle();
     await pg.fill('#bc','5700419083360');
     await pg.evaluate(()=>lookupCode(document.getElementById('bc').value));await settle(100);
-    eq(!!(await pg.$('#lookup_wait .fspin')),true,'a spinner while waiting');
+    eq(!!(await pg.$('#lookup_wait .k-spin')),true,'a spinner while waiting');
     await settle(1200);
     eq(await screen(),'portion','the product page');
     eq(await sheetOpen(),false,'no sheet left on top of it');

@@ -49,7 +49,7 @@ function viewWeekly(p){
     uiList([
       isNow?uiRow({label:t('weekly.when',{day:t(WEEKLY_DAYS[weeklyPref().dow]),time:wkTime(weeklyPref().hour)}),chev:true,onclick:'weeklyWhen()'}):'',
       uiRow({label:t('weekly.archive'),chev:true,onclick:"go('weeklyArchive')"})]),
-    '<p class="k-sub wk-src" id="wksrc">'+esc(t(weeklySrcKey(isNow)))+'</p>'].join('');
+    '<p class="k-sub wk-src" id="wksrc">'+weeklySrcHtml(isNow)+'</p>'].join('');
   setTimeout(function(){if(typeof hydratePhotos==='function')hydratePhotos()},0);
   return uiScreen({title:t('weekly.title'),body:body});
 }
@@ -83,6 +83,11 @@ function weeklySumHTML(f,decs){
   const group=(key,items,cls)=>items.length?uiList(items.map(x=>uiRow({label:esc(t(x.k,x.p)),sub:esc(names(x)),raw:true,cls:'wk-wrap'})),t(key)):'';
   return group('weekly.good',s.good)+group('weekly.bad',s.bad)+
     (s.focus.length&&!(decs||[]).length?group('weekly.focus',s.focus):'');
+}
+/* While the AI writes, the line says so with the kit's spinner. */
+function weeklySrcHtml(isNow){
+  const k=weeklySrcKey(isNow);
+  return k==='weekly.srcAsking'?uiWaitIn(t('weekly.srcAsking')):esc(t(k));
 }
 function weeklySrcKey(isNow){
   if(isNow&&WEEKLY_UI.ai)return'weekly.srcAi';
@@ -264,7 +269,7 @@ function weeklyLoad(f,decs){
     WEEKLY_UI.state=r&&r.off&&r.reason==='limit'?'limit':(WEEKLY_UI.ai?'ai':'rule');
     const b=document.getElementById('wkai'), src=document.getElementById('wksrc');
     if(b)b.innerHTML=weeklyAiHTML(true);
-    if(src)src.textContent=t(weeklySrcKey(true));
+    if(src)src.innerHTML=weeklySrcHtml(true);
   });
 }
 

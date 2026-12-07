@@ -18,7 +18,7 @@ function wheelBind(id,fn){
     const i=Math.max(0,Math.min(el.querySelectorAll('.whit').length-1,Math.round(el.scrollTop/WH_ROW)));
     mark(i);
     clearTimeout(t);
-    t=setTimeout(()=>{if(i!==last){last=i;if(navigator.vibrate)try{navigator.vibrate(3)}catch(e){};fn(i)}},140);
+    t=setTimeout(()=>{if(i!==last){last=i;haptic('tap');fn(i)}},140);
   },{passive:true});
   /* A tap on a value goes to it. */
   el.addEventListener('click',e=>{const it=e.target.closest('.whit');if(it)el.scrollTo({top:+it.getAttribute('data-i')*WH_ROW,behavior:'smooth'})});

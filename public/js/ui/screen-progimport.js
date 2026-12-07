@@ -78,7 +78,9 @@ function piPaste(){
   piGot([parseProgramText(v)]);
 }
 function piPickFile(){const i=$('#pi_file');if(!i)return;i.value='';i.click()}
-function piBusy(msg){sheet('<h3>'+esc(tr(msg))+'</h3><div class="pibar"><i id="pi_prog"></i></div><p class="tiny muted" style="margin-top:10px">'+
+/* The wait while a program is read: the kit's progress (the bar moves with
+   uiProgressSet('pi_prog',f), or breathes while the length is unknown). */
+function piBusy(msg,f){sheet(uiProgress(f==null?null:f,msg,'pi_prog')+'<p class="tiny muted" style="margin-top:10px">'+
   esc(tr('Усе читається на телефоні.'))+'</p>')}
 /* One file per day is how a phone actually holds a program: Hevy shows one
    routine per screen, so six days are six screenshots. Reading one at a time
@@ -88,14 +90,14 @@ function piBusy(msg){sheet('<h3>'+esc(tr(msg))+'</h3><div class="pibar"><i id="p
 async function piFile(inp){
   const files=[].slice.call((inp&&inp.files)||[]); if(!files.length)return;
   const bar=function(v,i){
-    const b=$('#pi_prog'); if(b)b.style.width=Math.round(((i+(v||0))/files.length)*100)+'%';
+    uiProgressSet('pi_prog',(i+(v||0))/files.length);
   };
   const out=[], failed=[];
   for(let i=0;i<files.length;i++){
     const f=files[i], k=piKind(f);
     piBusy(files.length>1
       ? tr('Читаю')+' '+(i+1)+' '+tr('з')+' '+files.length+'…'
-      : (k==='image'?'Читаю зображення…':k==='pdf'?'Читаю PDF…':'Читаю файл…'));
+      : (k==='image'?'Читаю зображення…':k==='pdf'?'Читаю PDF…':'Читаю файл…'),i/files.length);
     try{
       const p=await readProgramFile(f,function(v){bar(v,i)});
       /* A screenshot often catches the end of the routine above it: a lone
@@ -144,12 +146,13 @@ async function piHevy(k){
 }
 async function piLink(u){
   if(!/hevy\.com\//i.test(u)){toast('Це посилання не відкривається',{kind:'warn',sub:'Збережи програму як файл чи скриншот'});return}
-  piBusy('Відкриваю посилання…');
+  piBusy('Відкриваю посилання…');   // length unknown until the picture arrives
   let p=null;
   /* Reading the preview picture is OCR on the phone and takes a few seconds,
      so the wait says what it is doing rather than sitting on one line. */
+  let reading=false;
   try{p=await readHevyLink(u,function(f){
-    piBusy('Читаю програму з посилання… '+Math.round((f||0)*100)+'%');
+    if(!reading){reading=true;piBusy('Читаю програму з посилання…',f)}else uiProgressSet('pi_prog',f);
   })}catch(e){}
   if(p&&p.length)return piGot(p);
   piLinkHelp(u);

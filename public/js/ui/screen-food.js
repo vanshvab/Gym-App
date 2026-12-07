@@ -733,7 +733,7 @@ function stripCenter(smooth){
 function pickDay(d){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>dayMax())return;
   FDAY=d===today()?null:d;
-  if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+  haptic('tap');
   render();
   setTimeout(function(){stripCenter(true)},0);
 }
@@ -1017,7 +1017,7 @@ function miniRing(pct,col){
 function pfMore(g){
   const n=PF.nut||{}, k=g/100;
   if(!Object.keys(n).length)
-    return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">Завантажую повний склад з USDA…</p>'
+    return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">'+uiWaitIn('Завантажую повний склад з USDA…')+'</p>'
       :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
   const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale()};
   const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6)',other:'var(--hi)'};
@@ -1151,8 +1151,7 @@ function lookupCode(code){
   if(mine){openPortion(mine);return}
   const n=++LOOKUP_N, live=()=>n===LOOKUP_N&&!!$('#lookup_wait');
   sheet('<div id="lookup_wait"><h3>'+esc(t('food.lookupWait'))+'</h3>'+
-    '<div class="row" style="gap:12px;align-items:center"><span class="fspin" aria-hidden="true"></span>'+
-    '<p class="muted sm" style="margin:0">'+esc(t('food.lookupCode',{code:code}))+'</p></div></div>');
+    uiWait(t('food.lookupCode',{code:code}),{start:true})+'</div>');
   const ac=typeof AbortController==='function'?new AbortController():null;
   const timer=setTimeout(function(){if(ac)ac.abort()},LOOKUP_MS);
   fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS,ac?{signal:ac.signal}:{})
@@ -1275,8 +1274,7 @@ async function labelOCR(blob,onProgress){
   try{const r=await w.recognize(blob);return r.data.text||''}finally{w.terminate()}
 }
 async function readLabel(blob){
-  const step=function(t,p){sheet('<h3>Читаю етикетку…</h3><p class="muted sm">'+esc(tr(t))+'</p>'+
-    (p!=null?'<div class="mtrack" style="margin-top:12px"><div class="mfill" style="width:'+Math.round(p*100)+'%;background:var(--hi)"></div></div>':''))};
+  const step=function(t,p){sheet(uiProgress(p,'Читаю етикетку…')+'<p class="muted sm">'+esc(tr(t))+'</p>')};
   step('Розпізнаю текст на фото',0);
   let r={found:0};
   try{r=parseLabel(await labelOCR(blob,function(p){step('Розпізнаю текст на фото',p)}))}catch(e){}
@@ -1329,7 +1327,7 @@ function scanWorkerStop(){if(SCANW){try{SCANW.terminate()}catch(e){}SCANW=null}O
 /* A read is felt and heard: a short buzz where the phone allows it (not on
    an iPhone) and a short tick, so the person knows to stop aiming. */
 function scanFeedback(){
-  try{if(navigator.vibrate)navigator.vibrate(40)}catch(e){}
+  haptic('heavy');
   try{
     const a=SCAN&&SCAN.audio; if(!a)return;
     const o=a.createOscillator(), g=a.createGain();
@@ -1341,7 +1339,7 @@ function scanFeedback(){
 function scanPhoto(input){
   const f=input&&input.files&&input.files[0]; if(!f)return;
   const msg=s=>{const m=$('#scanmsg');if(m)m.textContent=tr(s)};
-  msg('Читаю фото…');
+  const m0=$('#scanmsg'); if(m0)m0.innerHTML=uiWaitIn('Читаю фото…');
   const done=c=>{stopScan();lookupCode(c)};
   const fail=()=>msg('Штрихкод на фото не знайдено. Спробуй зняти ближче, щоб смуги були різкі й уся ширина коду була у кадрі, або введи код вручну.');
   if('BarcodeDetector' in window){

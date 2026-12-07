@@ -98,7 +98,7 @@ function toast(msg,opt){
   opt=opt||{};
   const kind=opt.kind||toastKind(msg), ic=opt.icon||{ok:'check',warn:'warn',bad:'warn',info:'info',event:/розвантаж/i.test(msg)?'sleep':/блок/i.test(msg)?'flame':'star'}[kind]||'info';
   let el=$('#island'); if(el)el.remove(); clearTimeout(TOASTT);
-  el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role','status');
+  el=document.createElement('div');el.id='island';el.className='island k-'+kind;el.msg=tr(msg);el.setAttribute('role',kind==='bad'?'alert':'status');
   /* Composed like an iOS banner, minus the app-name line — these are the
      app talking inside itself: an icon tile, the title in semibold and the
      detail in regular (the app's own heading/body weights), an action. */
@@ -122,7 +122,7 @@ function toast(msg,opt){
   /* An event (a record, a finished block) is a moment, not a status: it opens
      wider out of the Island, stays longer and gives one light tap where the
      phone can. */
-  if(kind==='event'){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  if(kind==='event')haptic('ok');else if(kind==='bad')haptic('bad');
   TOASTT=setTimeout(hide,opt.action?7000:kind==='event'?4200:2800);
 }
 /* core/store.js calls this when the browser refuses a write. Once a minute at
@@ -633,7 +633,7 @@ function coachWhy(i){
   if(!brief||typeof signedIn!=='function'||!signedIn()){box.innerHTML=coachWhyRule(x,'');return}
   const key=JSON.stringify(brief);
   if(COACHWHY[key]){box.innerHTML=coachWhyHtml(COACHWHY[key]);return}
-  box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Думаю…'))+'</p>';
+  box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+uiWaitIn('Думаю…')+'</p>';
   api('ai/explain',{method:'POST',body:{brief:brief,lang:LANGUAGE()}}).then(function(r){
     const b=$('#anwhy'); if(!b)return;
     if(!r||r.off||!r.text){b.innerHTML=coachWhyRule(x,r&&r.reason);return}

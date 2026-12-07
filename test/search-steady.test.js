@@ -43,7 +43,7 @@ const TYPED='куда воно сука літає і чому блять ст';
   /* Every state the live search can be in, driven from here so the test
      does not depend on Open Food Facts being up. */
   const STATES=[
-    {at:5,  js:"$('#sstat').innerHTML='<span class=\"srchwait\">Шукаю в базі магазинів…</span>'"},
+    {at:5,  js:"$('#sstat').innerHTML='<span class=\"srchwait\">'+uiWaitIn('Шукаю в базі магазинів…')+'</span>'"},
     {at:12, js:"$('#slive').innerHTML=foodRows(FOOD_BASE.slice(0,30),false)"},
     {at:20, js:"$('#sstat').innerHTML='<span class=\"srchwait\">У базі магазинів нічого.</span>'"},
     {at:28, js:"$('#sstat').innerHTML=''"},
