@@ -8,12 +8,15 @@
 
    Layer rule: UI only; the routine itself is domain/day.js. */
 
-let DAYPART='wk';                    // which part is on screen: 'wk' | 'we'
+/* Which part is on screen: 'wk' | 'we'. Kept, not held in a variable —
+   iOS stops the app in the background and the weekend tab was gone when it
+   came back (core/view.js). */
+const DAYPART=()=>viewOf('day.part','wk')==='we'?'we':'wk';
 const DAY_WD=[0,1,2,3,4,5,6];
 const dayWdShort=i=>new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
 
 function viewDay(){
-  const s=dayState(), part=DAYPART==='we'&&s.we?s.we:s.wk, pk=DAYPART==='we'&&s.we?'we':'wk';
+  const s=dayState(), we=DAYPART()==='we'&&s.we, part=we?s.we:s.wk, pk=we?'we':'wk';
   const time=(id,label,v,fn)=>'<div class="k-row">'+dtField(id,{kind:'time',value:dayHHMM(v),label:label,onpick:fn})+'</div>';
   const seg=s.we?'<div class="seg" role="group" aria-label="'+esc(t('day.weekend'))+'">'+
     [['wk',t('day.weekdays')],['we',t('day.weekend')]].map(o=>'<button type="button" aria-pressed="'+(pk===o[0])+'" onclick="dayPartS(\''+o[0]+'\')">'+esc(o[1])+'</button>').join('')+'</div>':'';
@@ -63,12 +66,12 @@ function dayChanged(){
   render();
 }
 const dayHm=v=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):null};
-function dayCur(r){return DAYPART==='we'&&r.we?r.we:r.wk}
-function dayPartS(k){DAYPART=k==='we'?'we':'wk';render()}
+function dayCur(r){return DAYPART()==='we'&&r.we?r.we:r.wk}
+function dayPartS(k){viewSet('day.part',k==='we'?'we':'wk');render()}
 function dayWeekendS(v){
   const r=dayEdit();
   r.we=v==='1'?dayClone(r.wk):null;
-  DAYPART=v==='1'?'we':'wk';
+  viewSet('day.part',v==='1'?'we':'wk');
   dayChanged();
 }
 function dayTimeS(k,v){const m=dayHm(v);if(m==null)return;dayCur(dayEdit())[k]=m;dayChanged()}

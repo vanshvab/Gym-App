@@ -130,9 +130,17 @@ function importUseMapping(f,map){
   return[];
 }
 function learnMapping(rec){
+  /* When it was taught. A format forgotten earlier left a tombstone, and a
+     tombstone cannot be deleted — a delete does not travel between devices.
+     This is what tells the merge that the person put this one back after
+     that (syncSweepGone in data/sync.js). */
+  rec.at=Date.now();
   ST.importMaps=[rec].concat((ST.importMaps||[]).filter(m=>m.sig!==rec.sig)).slice(0,40);
 }
 function forgetMapping(sig){
+  /* The deletion is written down, or the other device teaches this one the
+     same format again on the next merge. The signature is the id here. */
+  dropRec('impmap',sig);
   ST.importMaps=(ST.importMaps||[]).filter(m=>m.sig!==sig);
   return save();
 }

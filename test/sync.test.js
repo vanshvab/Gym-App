@@ -567,6 +567,121 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is(A.ST.sessions.map(x=>x.id),['s1'],'the other device handed the deleted workout back');
   });
 
+  /* Ivan, 7 December: "supplements like creatine spam again and again even
+     if I unselect them. I don't have omega-3, I take the tick off, and after
+     a while it is back."
+
+     The stack is a list of what the person chose to take. Arrays are merged
+     by joining them on id, so a supplement removed here is simply taken back
+     off the copy that still has it — and a tick cannot be un-ticked by
+     removing a row, because nothing says the removal was meant.
+
+     A tombstone is the wrong tool for a tick: a tombstone is forever, and
+     this is a switch the person flips both ways. So the whole list is one
+     answer, stamped when it changes, and the side that answered later wins
+     it entire — off included. Both directions are checked below, because a
+     tombstone would pass the first half and fail the second.
+
+     The removal here is written exactly as suppRemove() writes it
+     (domain/supplements.js), and the check under this one fails if that
+     stops being true, so this stand-in cannot drift away from the app. */
+  t('a supplement taken off the list stays off on the other device',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.ST.supps={stack:[{id:'creatine',dose:'5 g',time:'09:00',days:'all',auto:true},
+                       {id:'omega3',  dose:'2 g',time:'09:00',days:'all',auto:true}],log:{}};
+    A.save(); await A.syncNow(true);
+    await B.syncNow(true);
+    is(B.ST.supps.stack.map(x=>x.id),['creatine','omega3'],'the stack reached the second device');
+
+    /* The tick comes off on the phone. */
+    B.ST.supps.stack=B.ST.supps.stack.filter(x=>x.id!=='omega3'); B.save();
+    await B.syncNow(false);
+
+    /* And meanwhile the other device has ticked today's creatine as taken —
+       which is what makes this happen at all. A plain pull takes the
+       account's copy and the removal arrives; a device with something of its
+       own to send pushes from an older revision, the two states are merged,
+       and a merge JOINS the two lists. That is the "after a while it is
+       back": any day Ivan ticks a supplement before the sync catches up. */
+    A.ST.supps.log={'2026-12-07':{creatine:true}}; A.save();
+    await A.syncNow(false);
+    is(A.ST.supps.stack.map(x=>x.id),['creatine'],'omega-3 came back after the tick was taken off');
+    await B.syncNow(true);
+    is(B.ST.supps.stack.map(x=>x.id),['creatine'],'omega-3 was handed back to the device that removed it');
+
+    /* And it must be possible to take it again — the thing a tombstone
+       would make impossible for ever. */
+    A.ST.supps.stack.push({id:'omega3',dose:'2 g',time:'09:00',days:'all',auto:true}); A.save();
+    await A.syncNow(false);
+    await B.syncNow(true);
+    is(B.ST.supps.stack.map(x=>x.id).sort(),['creatine','omega3'],'a supplement taken again did not travel');
+  });
+
+  /* The stamp is taken by comparing the list with what it was at the last
+     save, so what is kept for that comparison must be a copy. A screen that
+     removes a tick with splice() changes the list in place, and a baseline
+     holding the same array would change with it and report that nothing had
+     happened — the removal would travel without a time on it and lose the
+     next merge. Written with splice on purpose: it is the shape that breaks
+     it, and nothing stops the next writer using it. */
+  t('a tick removed in place is still stamped, so it still wins the merge',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.ST.supps={stack:[{id:'creatine',dose:'5 g',time:'09:00',days:'all',auto:true},
+                       {id:'omega3',  dose:'2 g',time:'09:00',days:'all',auto:true}],log:{}};
+    A.save(); await A.syncNow(true); await B.syncNow(true);
+
+    A.ST.supps.stack.splice(1,1); A.save();            // in place, not a filter
+    await A.syncNow(false);
+    B.ST.supps.log={'2026-12-07':{creatine:true}}; B.save();
+    await B.syncNow(false);                            // 409 here: the two are merged
+    is(B.ST.supps.stack.map(x=>x.id),['creatine'],'a tick removed in place was not stamped, so the merge undid it');
+  });
+
+  t('the other lists that hold a person\'s choices behave the same way',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.ST.food.fav=[{name:'Skyr'},{name:'Oats'}];
+    A.ST.profile.gym={eq:{},no:['hack-squat','pec-deck'],asked:true};
+    A.ST.profile.inj=[{id:'i1',area:'knee',how:'tweak'},{id:'i2',area:'shoulder',how:'tweak'}];
+    /* A list that sits at the top of the state rather than inside a section:
+       its path is one name long, which is its own case in the code. */
+    A.ST.friends=[{id:'f1',handle:'knut'},{id:'f2',handle:'maria'}];
+    A.save(); await A.syncNow(true);
+    await B.syncNow(true);
+    is(B.ST.food.fav.map(x=>x.name),['Skyr','Oats'],'favourites reached the second device');
+
+    B.ST.food.fav=B.ST.food.fav.filter(x=>x.name!=='Oats');
+    B.ST.profile.gym.no=B.ST.profile.gym.no.filter(x=>x!=='pec-deck');
+    B.ST.profile.inj=B.ST.profile.inj.filter(x=>x.id!=='i2');
+    B.ST.friends=B.ST.friends.filter(x=>x.id!=='f2');
+    B.save(); await B.syncNow(false);
+    /* The other device has something of its own to send, so the two states
+       are merged rather than one taken whole — see the test above. */
+    A.ST.sessions=[sess('a1','2026-12-06')]; A.save();
+    await A.syncNow(false);
+    is(A.ST.food.fav.map(x=>x.name),['Skyr'],'a favourite came back after it was removed');
+    is(A.ST.profile.gym.no,['hack-squat'],'a machine marked as back in the gym was marked missing again');
+    is(A.ST.profile.inj.map(x=>x.id),['i1'],'an injury that healed came back');
+    is(A.ST.friends.map(x=>x.id),['f1'],'a friend who was removed came back');
+  });
+
+  /* The stand-ins above are only honest while the app removes these the same
+     way. Each of these writers is a plain filter with no tombstone — which
+     is what makes the list a pick list rather than a history. */
+  t('the pick lists are still removed by a plain filter',()=>{
+    const want=[
+      ['public/js/domain/supplements.js','function suppRemove','s.stack=s.stack.filter'],
+      ['public/js/domain/food.js',       'function toggleFav', 'ST.food.fav=was?l.filter'],
+    ];
+    want.forEach(function([f,head,shape]){
+      const src=fs.readFileSync(path.join(ROOT,f),'utf8');
+      const i=src.indexOf(head);
+      ok(i>=0,f+' no longer holds '+head);
+      const near=src.slice(i,i+260);
+      ok(near.indexOf(shape)>=0,f+': '+head+' no longer removes with '+shape);
+      ok(near.indexOf('dropRec(')<0,f+': '+head+' now writes a tombstone, so the pick-list rule is the wrong one for it');
+    });
+  });
+
   t('without a session there is no state to read or write',async()=>{
     const W=await world();
     const r=await worker.fetch(new Request('https://overhuman.app/api/state'),W.env);

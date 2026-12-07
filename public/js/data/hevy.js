@@ -494,6 +494,7 @@ function undoImport(id){
   (was.food||[]).forEach(o=>{if(!taken[o.date]){ST.food.log.push(o);back[o.date]=1}});
   out.back+=Object.keys(back).length;
 
+  dropRec('imp',id);                       // or the undone import is on the list again tomorrow
   ST.imports=ST.imports.filter(x=>x.id!==id);
   /* what other files hold of this one's — records it lost to them — went
      with it, and must not come back when they are undone in their turn */

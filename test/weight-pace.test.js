@@ -50,7 +50,7 @@ async function read(lang){
   out.phase=await p.value('phasePace()');
   await p.screen("TAB='train';NAV=[]",'.bento .tile .sub');
   out.home=await p.textOf('.bento .tile .sub');
-  await p.screen("TAB='me';NAV=[];MECH='bw'",'.mech span');
+  await p.screen("TAB='me';NAV=[];mechS('bw')",'.mech span');
   out.profile=await p.textOf('.mech span');
   await p.sheet('bwSheet()','#scrim p.tiny b.num');
   out.sheet=await p.textOf('#scrim p.tiny b.num');

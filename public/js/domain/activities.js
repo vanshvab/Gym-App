@@ -34,6 +34,10 @@ function addAct(a){
 function rmAct(id){
   const a=acts().find(x=>x.id===id);
   if(a&&a.ext){ST.extGone=ST.extGone||[];if(ST.extGone.indexOf(a.ext)<0)ST.extGone.push(a.ext)}
+  /* And one typed by hand needs the ordinary tombstone: activities are a
+     history (SYNC_HISTORY), so without it the next sync does not merely join
+     the deleted one back — it puts it back on purpose. */
+  dropRec('act',id);
   ST.activities=acts().filter(x=>x.id!==id); return save();
 }
 

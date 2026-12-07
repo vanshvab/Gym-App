@@ -6,7 +6,9 @@
 /* ============================================================
    SCREEN: progress
    ============================================================ */
-let PRANGE='w';
+/* By weeks or by months — the person's choice, so it is kept rather than
+   held in a variable that a reload empties (core/view.js). */
+const PRANGE=()=>viewOf('prog.range','w')==='m'?'m':'w';
 /* The week drawn on the body, with the muscle open under the chart outlined.
    Its own function so picking a column can redraw it in place. */
 function progBody(){
@@ -30,9 +32,9 @@ function progVolHTML(){
    and the note — so the card keeps its height when the mode changes. */
 function progTrendHTML(){
   let h='<div class="row wrap tiny" style="margin-bottom:8px">'+
-     '<button class="pill '+(PRANGE==='w'?'acc':'')+'" onclick="progRange(\'w\',this)">По тижнях</button>'+
-     '<button class="pill '+(PRANGE==='m'?'acc':'')+'" onclick="progRange(\'m\',this)">По місяцях</button></div>';
-  if(PRANGE==='w'){
+     '<button class="pill '+(PRANGE()==='w'?'acc':'')+'" onclick="progRange(\'w\',this)">По тижнях</button>'+
+     '<button class="pill '+(PRANGE()==='m'?'acc':'')+'" onclick="progRange(\'m\',this)">По місяцях</button></div>';
+  if(PRANGE()==='w'){
     const h12=weekHistory(10);
     h+='<div class="tiny dim" style="margin-bottom:4px">Стимулюючі повтори'+abbrInfo('STIM')+'</div><div class="chartbox">'+
       barChart(h12.map(x=>({l:fmtD(x.ws),v:x.stim})),{label:'Стимулюючі повтори по тижнях'})+'</div>'+
@@ -50,7 +52,7 @@ function progTrendHTML(){
 }
 /* A switch redraws only its own card, and the switch stays under the finger. */
 function progRange(r,el){
-  PRANGE=r;
+  viewSet('prog.range',r==='m'?'m':'w');
   uiKeep(el,()=>uiRedraw('progtrend',progTrendHTML())||render());
 }
 function viewProg(){

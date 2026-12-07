@@ -10,7 +10,11 @@
    tiles that open in a sheet — the shape MacroFactor's More tab and Hevy's
    profile both settled on. The old page stacked every card of settings,
    integrations, weight and data one under another, a scroll of forms. */
-let MECH='dur';   // which figure the chart on "More" shows
+/* Which figure the chart on "More" shows. A choice, so it is kept rather
+   than lost on the next reload (core/view.js). */
+const ME_CHARTS={dur:1,vol:1,sets:1,bw:1};
+const MECH=()=>{const k=viewOf('me.chart','dur');return ME_CHARTS[k]?k:'dur'};
+const mechS=k=>{viewSet('me.chart',k);render()};
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
@@ -73,10 +77,10 @@ function meChart(){
     wk.push({a,dur:ss.reduce((t,x)=>t+(x.durationMin||0),0),vol:ss.reduce((t,x)=>t+sessionStats(x).vol,0),sets:ss.reduce((t,x)=>t+sessionStats(x).sets,0)})}
   const cur=wk[wk.length-1];
   const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
-    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[MECH];
+    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[MECH()];
   let h='<div class="card mechart"><div class="mech">';
   let body='';
-  if(MECH==='bw'){
+  if(MECH()==='bw'){
     const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
     h+='<div><b class="num">'+(last?fmtNum(last.kg)+' '+tr('кг'):'—')+'</b>'+
       (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
@@ -84,13 +88,13 @@ function meChart(){
     body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
   }else{
     h+='<div><b class="num">'+esc(head)+'</b><span>'+esc(tr('цього тижня'))+'</span></div><span class="tiny dim">'+esc(tr('12 тижнів'))+'</span>';
-    const k=MECH, f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
+    const k=MECH(), f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
     body=barChart(wk.map((x,i)=>({l:fmtD(x.a),v:f(k==='dur'?Math.round(x.dur/6)/10:x[k]),c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),
       {h:170,values:false,label:tr('За тижнями')});
   }
   h+='</div><div class="mebody">'+body+'</div>'+
     '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].map(([k,t])=>
-      '<button aria-pressed="'+(MECH===k)+'" onclick="MECH=\''+k+'\';render()">'+esc(tr(t))+'</button>').join('')+'</div></div>';
+      '<button aria-pressed="'+(MECH()===k)+'" onclick="mechS(\''+k+'\')">'+esc(tr(t))+'</button>').join('')+'</div></div>';
   return h;
 }
 function bwSheet(){

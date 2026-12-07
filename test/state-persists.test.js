@@ -225,7 +225,39 @@ const CONTROLS=[
    read:"(ST.mesos.find(x=>x.name==='Block length probe')||{}).weeks"},
   {name:'the rest after a warm-up set, picked on its wheel in the rest sheet',
    do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const i=Math.max(0,ST.draft.entries.findIndex(e=>e.sets.some(s=>s.warm)));editRest(i);setRest(i,wheelVal('w_rest'),45)",
-   read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"}
+   read:"(ST.draft.entries.find(e=>e.wrest>0)||{}).wrest"},
+
+  /* The view choices. Each of these lived in a `let` at the top of its
+     screen file until 7 December, so every one of them was gone the moment
+     iOS stopped the app in the background — the same complaint as a
+     supplement coming back: the app did not remember what it was told.
+     Changed here through the screen's own handler, as every row above, and
+     read back through the screen's own getter rather than out of the state:
+     what matters is what the screen SHOWS after the reload, and a getter
+     that ignored what was stored would pass a state-only check. */
+  {name:'My day: the weekend tab, chosen on its chip',
+   do:"NAV=[{screen:'day',params:{}}];render();dayPartS('we')",
+   read:"DAYPART()",
+   /* The value asserted, not merely compared with itself: these all have a
+      default, and a getter that ignored what was stored would return that
+      default both before and after the reload and quietly agree. */
+   also:v=>{if(v!=='we')throw new Error('the weekend tab is not what came back: '+v)}},
+  {name:'Progress: by months instead of by weeks',
+   do:"TAB='prog';NAV=[];render();progRange('m',null)",
+   read:"PRANGE()",
+   also:v=>{if(v!=='m')throw new Error('the months chip is not what came back: '+v)}},
+  {name:'More: the chart switched to volume',
+   do:"TAB='me';NAV=[];render();mechS('vol')",
+   read:"MECH()",
+   also:v=>{if(v!=='vol')throw new Error('the volume chart is not what came back: '+v)}},
+  {name:'Food: the week card switched to what is left',
+   do:"dashWkMode('left')",
+   read:"WGMODE()",
+   also:v=>{if(v!=='left')throw new Error('what is left is not what came back: '+v)}},
+  {name:'Recovery: the period switched to a week',
+   do:"recMode('week')",
+   read:"RECP.mode",
+   also:v=>{if(v!=='week')throw new Error('the week period is not what came back: '+v)}},
 ];
 
 (async function(){
@@ -254,6 +286,17 @@ const CONTROLS=[
   }
 
   t('the reload drew the app without errors',function(){ok(p.clean(),p.errors.join(' ; '))});
+
+  /* A view choice reaches storage in the same breath, not on the next
+     redraw that happens to save for its own reasons. Read straight out of
+     localStorage, because that is the only way to tell the two apart. */
+  const wrote=await p.page.evaluate(function(){
+    viewSet('probe.save','x');
+    try{const raw=JSON.parse(localStorage.getItem(KEY));return raw.settings.view['probe.save']}catch(e){return 'unreadable: '+e.message}
+  });
+  t('a view choice is in storage the moment it is made',function(){
+    is(wrote,'x','viewSet did not write through, so the choice survives only if something else saves');
+  });
 
   /* And the one the merge used to undo: a choice carries when it was made,
      so a device holding an older copy cannot hand it back. */

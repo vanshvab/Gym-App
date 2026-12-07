@@ -9,7 +9,9 @@
 /* ============================================================
    Food tab — day log, weekly grid, insights, habits
    ============================================================ */
-let WGMODE='consumed';
+/* Eaten or left — the person's choice on the week card, kept rather than
+   reset on every reload (core/view.js). */
+const WGMODE=()=>viewOf('food.week','consumed')==='left'?'left':'consumed';
 
 /* A number for the page: whatever was stored, what is printed is a number. */
 const fnum=(n,d)=>{n=+n;if(!isFinite(n))n=0;const k=Math.pow(10,d||0);return Math.round(n*k)/k};
@@ -660,7 +662,7 @@ function dashWeek(){
   const ws=weekStart(today()), open=foodDay(), g0=ST.food.goals, t0=today();
   const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
   const val=(tt,k)=>k==='kcal'?tt.kcal:tt[k];
-  const show=(v,goal)=>WGMODE==='consumed'?v:Math.max(0,goal-v);
+  const show=(v,goal)=>WGMODE()==='consumed'?v:Math.max(0,goal-v);
   const ot=dayTotals(open);
   let h='<div class="dashttl">Тиждень по БЖВ</div><div class="dwbody"><div class="dwkey">'+
     DASH_MACROS.map(function(m){
@@ -679,13 +681,13 @@ function dashWeek(){
     });
     h+='</button>';
   });
-  h+='</div>'+uiChips([['consumed','Спожито'],['left','Лишилось']],WGMODE,'dashWkMode')+'</div>';
+  h+='</div>'+uiChips([['consumed','Спожито'],['left','Лишилось']],WGMODE(),'dashWkMode')+'</div>';
   return h;
 }
 
 /* Consumed or left: a view of the same week, kept for this session only like
    the open day. */
-function dashWkMode(v){WGMODE=v==='left'?'left':'consumed';render()}
+function dashWkMode(v){viewSet('food.week',v==='left'?'left':'consumed');render()}
 
 /* ---------- insight cards ---------- */
 function insightCard(title,sub,body,value,unit){

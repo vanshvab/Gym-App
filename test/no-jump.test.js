@@ -57,11 +57,11 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(r.kept,what+': the whole screen was redrawn for a change in one card');
   };
 
-  await P.screen("TAB='prog';NAV=[];PRANGE='w';VWK=0",'#progtrend');
+  await P.screen("TAB='prog';NAV=[];progRange('w',null);VWK=0",'#progtrend');
   await t('Progress → Trend: By month and back to By week keep the switch under the finger, the card redrawn alone',async()=>{
-    check(await tapAt('button[onclick^="progRange(\'m\'"]',300,'.anlist',"PRANGE==='m'"),'By month');
-    check(await tapAt('button[onclick^="progRange(\'w\'"]',300,'.anlist',"PRANGE==='w'"),'By week');
-    check(await tapAt('button[onclick^="progRange(\'m\'"]',600,'.anlist',"PRANGE==='m'"),'By month, low on the screen');
+    check(await tapAt('button[onclick^="progRange(\'m\'"]',300,'.anlist',"PRANGE()==='m'"),'By month');
+    check(await tapAt('button[onclick^="progRange(\'w\'"]',300,'.anlist',"PRANGE()==='w'"),'By week');
+    check(await tapAt('button[onclick^="progRange(\'m\'"]',600,'.anlist',"PRANGE()==='m'"),'By month, low on the screen');
   });
   await t('Progress → weekly volume: ‹ and › keep the arrow under the finger, the card redrawn alone',async()=>{
     check(await tapAt('button[onclick^="vcWeek(1"]',300,'#progtrend','VWK===1'),'previous week');

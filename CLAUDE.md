@@ -46,6 +46,16 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Removing a record from a synced list calls `dropRec(kind, id)` (`core/store.js`) in the same breath. States are merged
   by joining arrays on id, so a record this device no longer has is otherwise taken straight back off the one that
   still has it. `test/sync.test.js` scans for a removal with no tombstone nearby and fails on it.
+- Every list in the state is one of four kinds, and `test/sync-picks.test.js` holds all of them and fails on a new list
+  that is none: a RECORD of something that happened (tombstone, `SYNC_GONE`, usually also `SYNC_HISTORY`); a list of
+  TICKS the person flips both ways (`SYNC_PICKS`); or one the app only ever builds or adds to, which says why in a line.
+  A tick is not a tombstone: a tombstone is forever, so it would make taking omega-3 again impossible. The whole list is
+  one answer instead, stamped as it changes, and the side that answered later takes it entire — shorter included. A
+  tombstoned kind that the merge never reads fails there too; `dropRec('bfai')` was written for months and read nowhere.
+- A view choice — a tab, a period, a metric, a sort — goes through `viewOf` / `viewSet` (`core/view.js`), never a `let`
+  at the top of a screen: iOS stops the app in the background and the chosen tab is gone. New ones get a row in
+  `test/state-persists.test.js`, read back through the screen's own getter and asserted against the value chosen, not
+  merely compared with itself — a getter that ignored storage would pass that.
 - A reading does not write. State is cleaned up once where it ARRIVES — `normalizeFood()` at boot and after a sync —
   never on every read during a draw: a read that rewrites changes the state's hash and makes the sync carry news nobody
   made, and a `delete` done there cannot travel. Where a record is created lazily, the read returns the defaults

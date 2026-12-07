@@ -146,8 +146,12 @@ const REC_V={go:['ok','Можна тренуватись на повну','По�
   easy:['bad','Краще легкий день','Кілька показників помітно гірші за норму. Зроби легке тренування на половину сетів або відпочинь.']};
 const REC_MODES=[['day','День'],['week','Тиждень'],['month','Місяць'],['q','3 міс']];
 const REC_PREV={week:'проти попередніх 7 днів',month:'проти попередніх 30 днів',q:'проти попередніх 90 днів'};
-let RECP={mode:'day',off:0};
-function recMode(m){RECP.mode=m;RECP.off=0;render()}
+/* Which period the recovery card shows. The period is the person's choice
+   and is kept (core/view.js); how far back they have stepped is not — that
+   is where they are now, and it starts at today. */
+const recModeOk=m=>REC_MODES.some(x=>x[0]===m);
+let RECP={get mode(){const m=viewOf('rec.period','day');return recModeOk(m)?m:'day'},off:0};
+function recMode(m){viewSet('rec.period',recModeOk(m)?m:'day');RECP.off=0;render()}
 function recNav(d){RECP.off=Math.max(0,RECP.off+d);render()}
 /* The metric last looked at is a choice the lifter made: kept in settings,
    so it is the slide that opens next time, on this phone and the next. */

@@ -151,7 +151,13 @@ function ageNow(){
    Imported activities keep their own older list (ST.extGone), because that
    one records an id from the watch rather than one of ours and the import
    reads it when deciding what to bring in again. */
-const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1};
+const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
+  /* An activity typed by hand, an import taken back, a file format the
+     import was taught: each is a record of something that happened and each
+     is removed by hand, so each needs its tombstone. A manual activity was
+     the worst of the three — activities are in SYNC_HISTORY, so a deleted
+     one was not merely joined back but deliberately put back. */
+  act:1,imp:1,impmap:1};
 const GONE_MAX=4000;
 function goneAll(){
   if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};

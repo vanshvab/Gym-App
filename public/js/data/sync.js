@@ -222,12 +222,31 @@ function syncKeepDecisions(incoming,local){
    Where each kind lives is written once, here, because the merge is the
    only place that has to know. */
 const SYNC_GONE=[
-  ['food',       s=>(s.food||{}).log,    x=>x.id],
-  ['foodCustom', s=>(s.food||{}).custom, x=>x.id],
-  ['ex',         s=>s.customEx,          x=>x.id],
-  ['sess',       s=>s.sessions,          x=>x.id],
-  ['supp',       s=>(s.supps||{}).custom,x=>x.id],
-  ['meso',       s=>s.mesos,             x=>x.id],
+  ['food',       s=>(s.food||{}).log,    x=>x.id,  (s,v)=>{if(s.food)s.food.log=v}],
+  ['foodCustom', s=>(s.food||{}).custom, x=>x.id,  (s,v)=>{if(s.food)s.food.custom=v}],
+  ['ex',         s=>s.customEx,          x=>x.id,  (s,v)=>{s.customEx=v}],
+  ['sess',       s=>s.sessions,          x=>x.id,  (s,v)=>{s.sessions=v}],
+  ['supp',       s=>(s.supps||{}).custom,x=>x.id,  (s,v)=>{if(s.supps)s.supps.custom=v}],
+  ['meso',       s=>s.mesos,             x=>x.id,  (s,v)=>{s.mesos=v}],
+  /* An activity typed by hand: an id of ours, so a tombstone like the rest.
+     One from a watch keeps its own older list (ST.extGone), because the
+     import reads that when deciding what to bring in again. */
+  ['act',        s=>s.activities,        x=>x.id,  (s,v)=>{s.activities=v}],
+  /* The body-fat readings worked out from photos. dropRec('bfai') was being
+     written and nothing ever read it, because the kind had no row here — so
+     a reading deleted on one device was joined back off the other. */
+  ['bfai',       s=>s.profile&&s.profile.bfAi, x=>x.id, (s,v)=>{(s.profile=s.profile||{}).bfAi=v}],
+  ['imp',        s=>s.imports,           x=>x.id,  (s,v)=>{s.imports=v}],
+  /* A taught file format is keyed by the signature of its columns, which is
+     also how the merge joins the list (syncKey, 's:'). Unlike everything
+     above it, the same id can come BACK: forget the format, import another
+     file of that shape, teach it again — and the columns give the same
+     signature. So this row carries a fifth entry, when the person put it
+     there (`at`, written by learnMapping), and a record taught after it was
+     forgotten stands. Without it the import would silently never remember
+     that shape again, and a tombstone cannot be deleted: a delete does not
+     travel, so the other device would hand it straight back. */
+  ['impmap',     s=>s.importMaps,        x=>x.sig, (s,v)=>{s.importMaps=v}, x=>x.at],
 ];
 function syncSweepGone(out,local,server){
   const g=Object.assign({},syncRec(server.gone)?server.gone:{});
@@ -235,18 +254,16 @@ function syncSweepGone(out,local,server){
   for(const k in lg)if(!(k in g)||lg[k]>g[k])g[k]=lg[k];
   out.gone=g;
   if(!Object.keys(g).length)return out;
-  for(const [kind,pick,idOf] of SYNC_GONE){
+  for(const [kind,pick,idOf,put,timeOf] of SYNC_GONE){
     const list=pick(out);
     if(!Array.isArray(list))continue;
-    const kept=list.filter(x=>!(x&&g[kind+':'+String(idOf(x))]));
-    if(kept.length!==list.length){
-      if(kind==='food'&&out.food)out.food.log=kept;
-      else if(kind==='foodCustom'&&out.food)out.food.custom=kept;
-      else if(kind==='ex')out.customEx=kept;
-      else if(kind==='sess')out.sessions=kept;
-      else if(kind==='supp'&&out.supps)out.supps.custom=kept;
-      else if(kind==='meso')out.mesos=kept;
-    }
+    const kept=list.filter(function(x){
+      if(!x)return true;                          // junk, but not this function's to drop
+      const tomb=g[kind+':'+String(idOf(x))];
+      if(!tomb)return true;
+      return timeOf?(+timeOf(x)||0)>tomb:false;   // put back after it was deleted
+    });
+    if(kept.length!==list.length)put(out,kept);
   }
   return out;
 }
@@ -322,8 +339,13 @@ const SYNC_HISTORY=[
   ['measurements', s=>s.profile&&s.profile.ms,   (s,v)=>{(s.profile=s.profile||{}).ms=v},null],
   ['weigh-ins',    s=>s.profile&&s.profile.bw,   (s,v)=>{(s.profile=s.profile||{}).bw=v},null],
   ['photo days',   s=>s.profile&&s.profile.bp,   (s,v)=>{(s.profile=s.profile||{}).bp=v},null],
+  /* Each of these is a record of something that happened on a day, so each
+     belongs here by the rule above; all three were simply missing. */
+  ['body-fat readings',  s=>s.profile&&s.profile.bf,  (s,v)=>{(s.profile=s.profile||{}).bf=v},  null],
+  ['photo body-fat',     s=>s.profile&&s.profile.bfAi,(s,v)=>{(s.profile=s.profile||{}).bfAi=v},'bfai'],
+  ['soreness check-ins', s=>s.soreLog,                (s,v)=>{s.soreLog=v},                     null],
   ['food entries', s=>s.food&&s.food.log,        (s,v)=>{(s.food=s.food||{}).log=v},    'food'],
-  ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               null],
+  ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               'act'],
 ];
 const SYNC_LOG_MAX=30;
 function syncNote(st,what){
@@ -468,7 +490,7 @@ function syncCombine(server){
   /* A deletion is a decision like any other and travels in both
      directions, including to the device that has never synced: otherwise a
      new phone resurrects everything its owner ever threw away. */
-  return syncSweepGone(fresh?out:syncByTime(out,local,server),local,server);
+  return syncSweepGone(syncSettlePicks(fresh?out:syncByTime(out,local,server),local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -567,7 +589,7 @@ async function syncPull(){
        merge, so a device that was behind can have written its stale copy
        over a newer decision. Those are kept here, and what was deleted
        stays deleted, exactly as on the merging path. */
-    syncApply(syncSweepGone(syncKeepDecisions(server,local),local,server));
+    syncApply(syncSweepGone(syncSettlePicks(syncKeepDecisions(server,local),local,server),local,server));
   }else syncApply(syncCombine(server));
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
   CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
@@ -627,6 +649,68 @@ function syncFlat(root){
     if(!o)continue;
     for(const k in o){const v=o[k];if(k!=='at'&&(v===null||typeof v!=='object'))out[key+'.'+k]=v}
   }
+  for(const p of SYNC_PICKS){
+    const o=syncPath(root,p.slice(0,-1)); if(!o)continue;
+    const v=o[p[p.length-1]];
+    /* As text, not the array itself: suppAdd pushes into the list in place,
+       and a baseline holding the same array would change with it and report
+       that nothing had happened. */
+    if(Array.isArray(v))out[syncPickKey(p)]=JSON.stringify(v);
+  }
+  return out;
+}
+
+/* ---------- a list of ticks is one answer ----------
+   Ivan, 7 December: "supplements like creatine spam again and again even if
+   I unselect them. I take the tick off omega-3 and after a while it is
+   back." The stack is a list of what he chose to take, and a merge JOINS two
+   lists — so the supplement he removed here was taken straight back off the
+   copy that still had it. Any day he ticks something as taken before the
+   sync has caught up, this device pushes from an older revision, the two
+   states are merged, and the removal is undone.
+
+   A tombstone is the wrong tool, and this is the line between the two: a
+   tombstone is for a record of something that HAPPENED — a workout, a meal,
+   a check-in — and it is forever. A tick is a switch the person flips both
+   ways, so a tombstone would make taking omega-3 again impossible.
+
+   So the whole list is one answer. It is stamped when it changes, exactly
+   like a setting that can be switched off, and the side that answered later
+   takes it entire — shorter included. Removal and taking it up again both
+   travel, because both are answers.
+
+   Each entry is the path to the list: the last name is the field, what comes
+   before it is where it lives. A new list whose membership is somebody's
+   choice goes here, and `test/sync-picks.test.js` fails until it does. */
+const SYNC_PICKS=[
+  ['supps','stack'],        // what I take
+  ['food','fav'],           // my favourite foods
+  ['profile','gym','no'],   // the machines my gym does not have
+  ['profile','inj'],        // what hurts
+  ['profile','limb'],       // a limb out of action
+  ['profile','events'],     // what changed in my life (removed by index: splice)
+  ['friends'],
+];
+const syncPickKey=p=>'pick:'+p.join('.');
+/* Settle the pick lists between two states by when each was last answered.
+   Runs on every path, like the decisions and the history above: a push
+   replaces the account's copy, so a device that was behind can have written
+   its own longer list over a removal, and the pull that follows must undo
+   that rather than hand the removal back. */
+function syncSettlePicks(out,local,server){
+  /* A device that has never synced takes the account's answers whole — the
+     same rule as syncByTime and syncKeepDecisions. Otherwise a phone where
+     somebody ticked one supplement before signing in would wipe the list
+     the account already held. */
+  if(!CL().rev)return out;
+  const la=syncRec(local.stamps)?local.stamps:{}, sa=syncRec(server.stamps)?server.stamps:{};
+  for(const p of SYNC_PICKS){
+    const key=syncPickKey(p), lt=+la[key]||0, st=+sa[key]||0;
+    if(lt===st)continue;
+    const from=lt>st?local:server, f=p[p.length-1];
+    const src=syncPath(from,p.slice(0,-1)), dst=syncPath(out,p.slice(0,-1));
+    if(src&&dst&&Array.isArray(src[f]))dst[f]=src[f].slice();
+  }
   return out;
 }
 let SYNCBASE=null;                 // the flat values as they were at the last save
@@ -649,6 +733,7 @@ function syncByTime(out,local,server){
   const stamps=Object.assign({},sa);
   for(const k in la)if(!(k in stamps)||la[k]>stamps[k])stamps[k]=la[k];
   for(const k in stamps){
+    if(k.indexOf('pick:')===0)continue;     // a whole list, settled by syncSettlePicks
     const lt=+la[k]||0, st=+sa[k]||0;
     if(lt===st)continue;
     const from=lt>st?local:server;

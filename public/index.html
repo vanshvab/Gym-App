@@ -2896,6 +2896,16 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 
 /* ============================================================
+   SHARE — the picture a person sends on (ui/share-card.js). The preview is
+   the image itself, at the ratio it will arrive in, so what is on screen is
+   what is sent.
+   ============================================================ */
+.shareimg{display:block;width:100%;max-width:300px;margin:var(--sp-3) auto 0;
+  border-radius:var(--r);border:1px solid var(--line)}
+.sharenote{margin:var(--sp-3) 0 0;text-align:center}
+.sharebar{margin-top:var(--sp-4)}
+
+/* ============================================================
    RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
    Three rings are MEV / MAV / MRV; the filled shape is the period on screen
    and the dashed outline the one before it. Monochrome but for the dot on
@@ -3264,6 +3274,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/core/dates.js"></script>
 <script src="js/core/store.js"></script>
 <script src="js/core/drafts.js"></script>
+<script src="js/core/view.js"></script>
 <script src="js/core/lang.js"></script>
 <script src="js/data/strings/a11y.js"></script>
 <script src="js/data/strings/account.js"></script>
@@ -3282,6 +3293,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/ready.js"></script>
+<script src="js/data/strings/share.js"></script>
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/train.js"></script>
@@ -3337,6 +3349,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/swap.js"></script>
 <script src="js/domain/weekly.js"></script>
 <script src="js/domain/stats.js"></script>
+<script src="js/domain/month.js"></script>
 <script src="js/domain/draft.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/deload.js"></script>
@@ -3413,6 +3426,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/ready-hint.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/radar.js"></script>
+<script src="js/ui/share-card.js"></script>
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
