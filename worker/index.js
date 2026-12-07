@@ -1263,8 +1263,11 @@ async function api(req, env, url, ctx) {
   /* --- pooled, anonymous research: no session on purpose, so nothing sent
      here can be tied to an account (worker/research.js) --- */
   if (p === 'research' && (method === 'POST' || method === 'DELETE') && !(await rateAllowed(env, req, 'research'))) return tooMany();
-  if (p === 'research' && method === 'POST') return json(await researchPut(env, body));
-  if (p === 'research' && method === 'DELETE') return json(await researchDrop(env, body.cid));
+  /* A refusal is a 400 with its code (research.cid), not a 200 carrying an error. */
+  if (p === 'research' && (method === 'POST' || method === 'DELETE')) {
+    const r = method === 'POST' ? await researchPut(env, body) : await researchDrop(env, body.cid);
+    return r && r.error ? bad('research.' + r.error, 400) : json(r);
+  }
   if (p === 'research' && method === 'GET') return json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') }));
 
   /* --- generic foods from USDA FoodData Central: no account needed, nothing
@@ -1473,20 +1476,19 @@ async function api(req, env, url, ctx) {
 
   if (p === 'feed' && method === 'GET') {
     await avatarTables(env);
-    const ids = await friendIds(env, me.id);
-    const all = [me.id, ...ids];
-    const ph = all.map((_, i) => '?' + (i + 1)).join(',');
+    /* Friends are joined in SQL, not bound one parameter each: D1 allows 100
+       bound parameters, so a person with 99 friends got a 500 for a feed. */
     const { results } = await env.DB.prepare(
       `SELECT w.id, w.user_id, w.date, w.title, w.meso, w.week, w.duration_min, w.volume_kg, w.sets,
               w.payload, u.handle, u.name, a.v AS ava,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
-              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?${all.length + 1}) AS liked,
+              (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?1) AS liked,
               (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
        LEFT JOIN avatars a ON a.user_id = w.user_id
-       WHERE w.user_id IN (${ph})
+       WHERE w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted')
        ORDER BY w.date DESC, w.created_at DESC LIMIT 40`
-    ).bind(...all, me.id).all();
+    ).bind(me.id).all();
     return json({
       feed: (results || []).map(r => {
         let p = {}; try { p = JSON.parse(r.payload) || {}; } catch { p = {}; }
@@ -1751,15 +1753,18 @@ async function api(req, env, url, ctx) {
 
   if (p === 'invites/respond' && method === 'POST') {
     const st = body.status === 'going' ? 'going' : 'declined';
-    await env.DB.prepare(
+    const r = await env.DB.prepare(
       'UPDATE invite_guests SET status=?1, responded_at=?2 WHERE invite_id=?3 AND user_id=?4'
-    ).bind(st, now(), String(body.id || ''), me.id).run();
+    ).bind(st, now(), str(body.id, 60), me.id).run();
+    /* Nothing changed means no such invitation for this person: not "ok". */
+    if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ status: st });
   }
 
   if (p === 'invites/cancel' && method === 'POST') {
-    await env.DB.prepare('UPDATE invites SET cancelled_at=?1 WHERE id=?2 AND host_id=?3')
-      .bind(now(), String(body.id || ''), me.id).run();
+    const r = await env.DB.prepare('UPDATE invites SET cancelled_at=?1 WHERE id=?2 AND host_id=?3 AND cancelled_at IS NULL')
+      .bind(now(), str(body.id, 60), me.id).run();
+    if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
   }
 

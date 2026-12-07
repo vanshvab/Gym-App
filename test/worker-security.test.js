@@ -452,6 +452,41 @@ t('an endpoint already stored that is not a push service is never sent to',async
   ok(!sent.some(u=>u.includes('evil.example')),'the stored non-push address was not: '+sent.join(' '));
 });
 
+/* ---------- B9: answers that said the wrong thing ---------- */
+t('a person with 120 friends still gets a feed (D1 binds at most 100 parameters)',async()=>{
+  const W=await boot(), me=W.user('ivan');
+  const ins=W.DB.db.prepare("INSERT INTO friends (user_id,friend_id,status,requested_by,created_at) VALUES (?,?,'accepted',?,1)");
+  let last;
+  for(let i=0;i<120;i++){const f=W.user('f'+i);ins.run(me.id,f.id,me.id);ins.run(f.id,me.id,me.id);last=f}
+  W.DB.db.prepare("INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at) VALUES ('w1',?,'2026-12-05','Upper A','',1,60,8000,18,'{}',1)").run(last.id);
+  const r=await W.call('GET','feed',undefined,me);
+  is(r.status,200);
+  ok(r.data.feed.some(x=>x.id==='w1'&&x.handle==='f119'),'the 120th friend\'s workout is in it');
+  const stranger=W.user('stranger');
+  W.DB.db.prepare("INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at) VALUES ('w2',?,'2026-12-06','Legs','',1,60,8000,18,'{}',1)").run(stranger.id);
+  ok(!(await W.call('GET','feed',undefined,me)).data.feed.some(x=>x.id==='w2'),'and nobody else\'s');
+});
+t('research: a refusal is a 400 with its code, not a 200 carrying an error',async()=>{
+  const W=await boot();
+  const r=await W.call('POST','research',{cid:'short',items:[]});
+  is([r.status,r.data.error],[400,'research.cid']);
+  is((await W.call('DELETE','research',{cid:'x'})).status,400);
+});
+t('answering or cancelling an invitation that is not yours is 404, not "ok"',async()=>{
+  const W=await boot(), a=W.user('anna'), b=W.user('bjorn'), c=W.user('carl');
+  const ins=W.DB.db.prepare("INSERT INTO friends (user_id,friend_id,status,requested_by,created_at) VALUES (?,?,'accepted',?,1)");
+  ins.run(a.id,b.id,a.id);ins.run(b.id,a.id,a.id);
+  const inv=await W.call('POST','invites',{starts_at:Date.now()+864e5,guests:['bjorn'],place:'Voss',note:'Legs'},a);
+  is(inv.status,200); const id=inv.data.id||inv.data.invite&&inv.data.invite.id;
+  ok(id,'invite id: '+JSON.stringify(inv.data));
+  is((await W.call('POST','invites/respond',{id,status:'going'},c)).status,404,'carl was not invited');
+  is((await W.call('POST','invites/respond',{id:'nope',status:'going'},b)).status,404,'no such invitation');
+  is((await W.call('POST','invites/respond',{id,status:'going'},b)).status,200,'bjorn was');
+  is((await W.call('POST','invites/cancel',{id},b)).status,404,'only the host cancels');
+  is((await W.call('POST','invites/cancel',{id},a)).status,200);
+  is((await W.call('POST','invites/cancel',{id},a)).status,404,'already cancelled');
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

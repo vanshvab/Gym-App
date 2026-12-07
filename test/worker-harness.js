@@ -19,9 +19,13 @@ function d1(){
   const db=new DatabaseSync(':memory:');
   db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
   const meta=r=>({success:true,meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}});
+  /* D1 binds at most 100 parameters per statement (SQLite's own default is
+     32766): a query that builds `IN (?1,…,?120)` works here only if it would
+     work there. The error text is D1's. */
+  const D1_MAX_PARAMS=100;
   const stmt=(sql,args=[])=>({
     sql,
-    bind:(...a)=>stmt(sql,a),
+    bind:(...a)=>{if(a.length>D1_MAX_PARAMS)throw new Error('D1_ERROR: too many SQL variables at offset 0: SQLITE_ERROR');return stmt(sql,a)},
     first:async col=>{const r=db.prepare(sql).get(...args)||null;return col&&r?r[col]:r},
     all:async()=>({results:db.prepare(sql).all(...args),success:true}),
     run:async()=>meta(db.prepare(sql).run(...args)),
