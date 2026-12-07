@@ -105,18 +105,82 @@ function musIcon(e,size){
 /* Hevy's way: a round thumbnail of a person doing the movement, on white.
    A movement with no drawing shows what it is done with, in a round tile of
    the same size, so a list keeps one rhythm down its left edge. */
-function exPic(e,size){
-  const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
-  const ph=e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
-  const src='img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg';
-  const eqIcon='<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i>';
-  /* The photo lies over the equipment icon in the same cell: while it loads,
-     and for good when it cannot (offline, the photo host blocked), the icon
-     shows. Removing a failed photo used to leave an empty grey square beside
-     the exercise's name in the logger. */
-  if(ph)return '<span class="exthumb ph" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+eqIcon+
-    '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
-  return '<span class="exthumb eq" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+eqIcon+'</span>';
+function exPic(e,size,o){
+  const s=size||30, k=musIconKey(e), label=k&&typeof mn==='function'?mn(k):'';
+  /* What stands for the movement when there is no photo: its muscle on the
+     mannequin, framed close; the equipment only for a movement that names no
+     muscle. Ivan, on the list: every row showed the same small dumbbell and
+     told him nothing. */
+  const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other')+'</i>';
+  const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
+  /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
+     Elsewhere — the logger, a swap, a session — a photo of a real person lies
+     over it when there is one, and the mannequin shows while it loads and for
+     good when it cannot. */
+  const ph=!(o&&o.fig)&&e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
+  if(ph)return box('ph'+(k?' mt':''),fig+'<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">');
+  return box(k?'mt':'eq',fig);
+}
+/* ---------- the mannequin in a row ----------
+   Sixty to five hundred rows each drawing the body map (hundreds of paths)
+   would be megabytes of markup. So the map is put on the page once, as
+   groups: each side's silhouette, each side's muscles, and each side's layers
+   of every muscle. A row is a small <svg> framed on its muscle with four or
+   five <use> pointing at those groups and painting them: the silhouette and
+   the muscles in the thumbnail's greys, the assisting muscles in a pale
+   violet, the target muscle in the body map's violet. */
+const MT_FRAME={};
+/* A page with a real document to put the shared drawings in. A render outside
+   the browser (the flow tests' small DOM) gets the rows without them. */
+const domReady=()=>typeof document!=='undefined'&&!!document.body&&typeof document.getElementById==='function'&&
+  typeof document.querySelector==='function'&&typeof document.createElement==='function';
+function mtSprite(){
+  const fig=bodyData(), id='mtsprite-'+(fig===BODY_FEMALE?'f':'m');
+  if(!domReady()||document.getElementById(id))return id;
+  const old=document.querySelector('svg[id^="mtsprite-"]'); if(old)old.remove();
+  const P=function(ent){const a=ent.split(',');return'<path transform="translate('+a[0]+' '+a[1]+')" d="'+a.slice(4).join(',')+'"/>'};
+  let h='';
+  ['f','b'].forEach(function(side){
+    h+='<g id="'+id+'-s'+side+'">'+Object.keys(fig.s).filter(l=>bodySide(fig,fig.s[l])===side).map(l=>P(fig.s[l])).join('')+'</g>';
+    const mine=Object.keys(fig[side]).filter(l=>bodySide(fig,fig[side][l])===side);
+    h+='<g id="'+id+'-a'+side+'">'+mine.map(l=>P(fig[side][l])).join('')+'</g>';
+    Object.keys(MUS).forEach(function(k){
+      const ls=mine.filter(l=>bodyGroups(l).indexOf(k)>=0);
+      if(ls.length)h+='<g id="'+id+'-'+k+'-'+side+'">'+ls.map(l=>P(fig[side][l])).join('')+'</g>';
+    });
+  });
+  const d=document.createElement('div');
+  d.innerHTML='<svg id="'+id+'" class="spritebox" width="0" height="0" aria-hidden="true" focusable="false"><defs>'+h+'</defs></svg>';
+  document.body.appendChild(d.firstChild);
+  return id;
+}
+/* Which side, and the square around the target muscle: half as wide again
+   as the muscle, never closer than a fifth of the body's height, so an upper
+   arm reads as an arm. Worked out once per muscle and figure. */
+function mtFrame(k){
+  const fig=bodyData(), key=(fig===BODY_FEMALE?'f':'m')+k;
+  if(MT_FRAME[key])return MT_FRAME[key];
+  const w={}; w[k]=1;
+  const side=miSide(fig,w);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  Object.keys(fig[side]).forEach(function(l){
+    const ent=fig[side][l]; if(bodySide(fig,ent)!==side||bodyGroups(l).indexOf(k)<0)return;
+    const a=ent.split(','), x=+a[0], y=+a[1];
+    x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+(+a[2])); y1=Math.max(y1,y+(+a[3]));
+  });
+  const full=bodySpan(fig,side);
+  if(x0>x1){x0=full[0];y0=full[1];x1=full[0]+full[2];y1=full[1]+full[3]}
+  const d=Math.max(x1-x0,y1-y0,full[3]/5)*1.5, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  return MT_FRAME[key]={side:side,vb:Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)};
+}
+function musThumb(e){
+  const id=mtSprite(), k=musIconKey(e), f=mtFrame(k), side=f.side;
+  const u=(g,paint)=>'<use href="#'+id+'-'+g+'" fill="'+paint+'"/>';
+  const has=g=>!domReady()||!!document.getElementById(id+'-'+g);
+  let h=u('s'+side,'var(--bm-sil)')+u('a'+side,'var(--bm-base)');
+  (e.sec||[]).forEach(function(m){if(m!==k&&has(m+'-'+side))h+=u(m+'-'+side,'var(--mt-sec)')});
+  (e.pri||[]).forEach(function(m){if(has(m+'-'+side))h+=u(m+'-'+side,'var(--pick)')});
+  return '<svg viewBox="'+f.vb+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+h+'</svg>';
 }
 
 /* ---------- the pictures of the exercise filters ----------
@@ -256,6 +320,22 @@ const EQ_ART=(function(){
   Object.keys(out).forEach(k=>{if(!W[k])out[k]='<g transform="translate(12 0)">'+out[k]+'</g>'});
   return out;
 })();
+/* The same drawings for a list: each is put on the page once, as a <symbol>,
+   and a row points at it. Drawn inline, sixty rows were sixty copies of up to
+   2 KB each, every one of them passed through tr() on every redraw. The
+   tones still come from the row's thumbnail: custom properties reach into
+   what <use> draws. */
+function eqSprite(){
+  if(!domReady()||document.getElementById('eqsprite'))return;
+  const d=document.createElement('div');
+  d.innerHTML='<svg id="eqsprite" width="0" height="0" aria-hidden="true" focusable="false">'+
+    Object.keys(EQ_ART).map(k=>'<symbol id="eqs-'+k+'" viewBox="0 0 88 64">'+EQ_ART[k]+'</symbol>').join('')+'</svg>';
+  document.body.appendChild(d.firstChild);
+}
+function eqUse(k){
+  eqSprite();
+  return '<svg viewBox="0 0 88 64" aria-hidden="true"><use href="#eqs-'+(EQ_ART[k]?k:'other')+'"/></svg>';
+}
 /* One piece of equipment, or an equipment group (EQ_GROUPS key), as a tile
    picture. A key with no drawing gets the "other" one. */
 function eqArt(k){

@@ -26,8 +26,10 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     const all=await pg.evaluate(()=>exFilter('', '', '').length);
     await run(()=>fltTile('back'));
     ok(await has('#scrim .fltparts'),'a group with parts shows them in the same sheet');
-    await run(()=>fltDone());
-    ok(!(await has('#scrim')),'the sheet stayed open after Done');
+    ok(await has('#scrim'),'a choice closed the sheet: it must wait for Show');
+    await run(()=>fltApply());
+    await pg.waitForTimeout(400);
+    ok(!(await has('#scrim')),'the sheet stayed open after Show');
     const n=await pg.evaluate(()=>exFilter('','back','').length);
     ok(n>0&&n<all,'back filter did not narrow: '+n+' of '+all);
     ok(await pg.$eval('#pchips .flt.on',e=>/Спина/.test(e.textContent)),'the button does not say what it is set to');

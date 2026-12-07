@@ -1915,10 +1915,19 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
   display:grid;place-items:center;color:var(--fg-2);z-index:2}
 .sheet{position:relative}
 /* Equipment pictures (exPic, muscle-icon.js) */
-.exthumb{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:24%;background:var(--ctl);overflow:hidden}
+/* The tones of the equipment drawing need a solid ground (see .flttile). */
+.exthumb{--tbg:color-mix(in srgb,var(--fg) 8%,var(--tile));flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:24%;background:var(--tbg);overflow:hidden;
+  --bm-sil:color-mix(in srgb,var(--fg) 14%,var(--tbg));--bm-base:color-mix(in srgb,var(--fg) 38%,var(--tbg));--bm-hi:var(--fg)}
+.exthumb i.exart{display:grid;place-items:center;width:92%;height:92%;background:none;-webkit-mask:none;mask:none}
+.exthumb i.exart svg{display:block;width:100%;height:auto}
+#eqsprite,.spritebox{display:block;width:0;height:0;overflow:hidden}
+/* The mannequin in a row (exPic → musThumb): the figure fills the tile. */
+.exthumb.mt{--mt-sec:color-mix(in srgb,var(--pick) 38%,var(--bm-base))}
+.exthumb i.mtfig{width:100%;height:100%}
+.exthumb.mt svg{display:block;width:100%;height:100%}
 .exthumb i{display:block;width:86%;height:86%;background:var(--fg);
   -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
-.exthumb.eq i{width:58%;height:58%;background:var(--fg-2)}
+
 /* Exercise card: progression, table, records */
 .exprog{display:flex;flex-direction:column;gap:14px}
 .exseg{display:flex;width:100%}
@@ -2115,9 +2124,9 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .exhpic{flex:none;padding:0;border-radius:24%;line-height:0;margin-top:4px}
 .exhpic .exthumb{border-radius:22%}
 .exthumb img{display:block;width:100%;height:100%;object-fit:contain}
-.exthumb.ph{background:var(--ctl);display:inline-grid;grid-template:100% / 100%;place-items:center}
+.exthumb.ph{display:inline-grid;grid-template:100% / 100%;place-items:center}
 .exthumb.ph>*{grid-area:1/1}
-.exthumb.ph i{width:58%;height:58%;background:var(--fg-2)}
+
 .exthumb.ph img{object-fit:cover}
 .exframe.fig{background:var(--ctl)}
 .exframe.fig img{inset:4%;width:92%;height:92%;object-fit:contain}
@@ -2703,19 +2712,57 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
    tile's own colour is made solid from the sheet behind it (--tile). */
 .flttile{--tbg:color-mix(in srgb,var(--fg) 8%,var(--tile));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:var(--sp-2) var(--sp-1) var(--sp-3);
   border:0;border-radius:var(--r-sm);background:var(--tbg);color:var(--fg);font:inherit}
-.flttile.on{--tbg:color-mix(in srgb,var(--pick) 16%,var(--tile));box-shadow:inset 0 0 0 2px var(--pick)}
+.flttile.on{--tbg:color-mix(in srgb,var(--pick) 7%,color-mix(in srgb,var(--fg) 13%,var(--tile)));box-shadow:inset 0 0 0 1.5px var(--pick)}
+.flttile.on .fltcap{color:var(--fg)}
+/* The tick of a chosen tile, as Photos marks a chosen picture: the picture
+   itself is left as it is. Laid in the picture's own grid cell, top right. */
+.flttile{display:grid;grid-template-areas:"fig" "cap" "n";justify-items:center}
+.fltfig{grid-area:fig}.fltcap{grid-area:cap}.fltn{grid-area:n}
+.fltok{grid-area:fig;justify-self:end;align-self:start;display:none;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:var(--pick);color:#fff}
+.flttile.on .fltok{display:grid}
 /* Chosen, the picture keeps its greys and only its lit part turns violet: a
    muscle or the working part of the equipment — the colour the body map uses
    for a trained muscle. */
-.flttile.on .fltfig{--bm-hi:var(--pick)}
+/* Muscles only: the lit muscle of a chosen tile is the body map's violet,
+   the colour that means a trained muscle. Equipment keeps its greys. */
+.fltgrid.fm .flttile.on:not(.all) .fltfig{--bm-hi:var(--pick)}
 /* The three tones of the body map and of the equipment drawings, opaque and
    mixed from the tile's own colours: a translucent tone laid over a lit part
    vanished into it. */
 .fltfig{display:grid;place-items:center;width:100%;height:64px;
   --bm-sil:color-mix(in srgb,currentColor 14%,var(--tbg));--bm-base:color-mix(in srgb,currentColor 38%,var(--tbg));--bm-hi:currentColor}
 .fltfig svg{display:block;width:100%;height:64px}
-.fltcap{max-width:100%;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:break-word}
-.flthead{display:flex;align-items:center;gap:var(--sp-1);margin:0 56px 22px 0}
+/* Two lines kept for every caption, so a level of one-line names and a level
+   with «Біцепс стегна» are the same height and the sheet does not move. */
+.fltcap{max-width:100%;min-height:2.4em;display:flex;align-items:center;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:break-word}
+.fltn{font-size:var(--fs-xs);font-weight:500;line-height:1;color:var(--fg-2);font-variant-numeric:tabular-nums}
+/* A tile that would give nothing: dimmed, and it cannot be chosen. */
+.flttile:disabled{opacity:.38}
+/* The two levels side by side in one row: the row is as tall as the taller
+   level, so moving between them changes nothing above or below. Only the
+   track moves, sideways, inside a box that clips it — the sheet itself never
+   scrolls sideways. */
+.fltsheet{display:flex;flex-direction:column;gap:var(--sp-4)}
+.fltvp{overflow:hidden}
+/* Show stays in reach: on a small phone the tiles scroll under it rather than
+   pushing it below the sheet's edge. A ring of the sheet's colour hides what
+   passes behind it. */
+#fltshow{position:sticky;bottom:max(var(--sp-3),env(safe-area-inset-bottom,0px));box-shadow:0 0 0 var(--sp-3) var(--tile);z-index:1}
+.flttrack{display:grid;grid-template-columns:100% 100%;transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.fltsheet[data-level="1"] .flttrack{transform:translateX(-100%)}
+.fltpane{min-width:0;transition:visibility 0s}
+.fltpane[inert]{visibility:hidden;transition:visibility 0s .35s}
+.fltpane .fltgrid{padding-bottom:var(--sp-1)}
+/* In and out like an iOS sheet: up on a spring, the backdrop fading in rather
+   than arriving dark; going, down and faded, with no frame of black between. */
+.scrim:has(.fltsheet){animation-duration:.3s}
+.scrim.out{opacity:0;transition:opacity .26s ease}
+.scrim.out .sheet{transform:translateY(100%);transition:transform .26s cubic-bezier(.3,0,.8,.15)}
+@media (prefers-reduced-motion:reduce){.flttrack,.fltpane,.scrim.out,.scrim.out .sheet{transition:none}}
+/* Both levels' heads are one height — the title alone and ‹ with the group's
+   name — so the tiles start at the same line on both. */
+.flthead,.sheet .fltpane>h3{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap);margin:0 56px 22px 0}
 .flthead .iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .sheet .flthead h3{flex:1;min-width:0;margin:0}
 .fltfound{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}

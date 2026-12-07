@@ -230,21 +230,38 @@ function exFilter(q,m,eq){
 }
 /* Filters: two buttons under the search — muscles and equipment — each saying
    what it is set to. A tap opens a short sheet (no typing in it, so a sheet is
-   the right container): a grid of groups, each with a picture of what it is —
-   a small body with that muscle lit, the equipment drawn — and, for a group
-   with parts, a row of chips under it for the part. Choosing "All", a group
-   with no parts, or a part closes it; the list behind has already changed.
+   the right container) with a grid of picture tiles.
+
+   Ivan's video, 7 Dec: a tap on a tile closed the sheet and threw him back to
+   the list; to change his mind he had to open it again; the sheet jumped in
+   height between levels and the screen flashed black between them; a group
+   sometimes opened its parts and sometimes applied; and Rear delts + Barbell
+   ended on "Nothing found". So:
+
+     · a tap only CHOOSES — the tile turns violet and the count on the button
+       changes as you go; "Show N exercises" applies and closes, ✕ or a pull
+       down leaves the list as it was;
+     · a group with parts slides its parts in from the right, inside the same
+       sheet, and ‹ slides back; the two levels sit side by side in one row, so
+       the sheet is as tall as the taller one and does not jump; "All" inside
+       the parts is the whole group;
+     · every tile says how many exercises it would give with the other filter
+       and the search as they are; a tile that would give none is dimmed and
+       cannot be chosen;
+     · nothing is redrawn while the sheet is open: a choice repaints the tiles
+       and the button in place.
 
    A part is stored as '=key' so it is exactly that muscle or that equipment:
    'back' alone is the group (back, traps, erectors) and 'machine' alone is the
-   group (machine, cable, Smith), which is why the part could never be reached
-   by its bare key (exMatchMus / exMatchEq read the '=').
+   group (machine, cable, Smith); exMatchMus / exMatchEq read the '='.
 
    ctx 'ex' is the exercise list (state in window.__exm/__exeq, redrawn by
    render), ctx 'pick' the picker (window.__pickm/__pickeq, fillPick).       */
 const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>render(),q:()=>window.__exq||''},
            pick:{m:'__pickm',eq:'__pickeq',n:'__pickn',draw:()=>fillPick(),q:()=>searchNow()}};
-let FLTOPEN=null;   // {ctx, kind:'m'|'eq'} while the filter sheet is open
+/* While the sheet is open: {ctx, kind, g (the group whose parts are shown),
+   m, eq (the choice being made, not yet applied)}. */
+let FLTOPEN=null;
 const fltPlain=v=>String(v||'').replace(/^=/,'');
 /* The muscle's name as a filter part. "Back" is already the group's name, so
    the muscle under it says which part of the back it is. */
@@ -265,13 +282,6 @@ function filterBar(ctx){
     '<span>'+esc(fltLabel(kind,v))+'</span>'+icon('down',14)+'</button>';
   return'<div class="fltbar">'+btn('m',m)+btn('eq',eq)+'</div>';
 }
-/* The sheet opens on the groups, or on the parts of the group that is set, so
-   a lifter who chose "Lats" sees it chosen among its neighbours. */
-function fltOpen(ctx,kind){
-  const c=FLT[ctx], cur=window[kind==='m'?c.m:c.eq]||'', g=fltGroupOf(kind,cur);
-  FLTOPEN={ctx,kind,g:g&&fltParts(kind,g).length>1?g.k:null};
-  fltSheet();
-}
 /* The group a stored value belongs to — the value is the group's key, a part
    of it, or empty. */
 function fltGroupOf(kind,v){
@@ -281,54 +291,134 @@ function fltGroupOf(kind,v){
 }
 const fltParts=(kind,g)=>kind==='m'?g.mus:g.eq;
 const fltGroups=kind=>kind==='m'?MUS_GROUPS:EQ_GROUPS;
-function fltSet(v){
-  const o=FLTOPEN; if(!o)return;
-  const c=FLT[o.ctx]; window[o.kind==='m'?c.m:c.eq]=v; window[c.n]=0; c.draw();
+const fltHasParts=(kind,g)=>!!g&&fltParts(kind,g).length>1;
+/* The sheet opens where the choice is: on the parts of the group that is
+   set, ‹ and the group's name above them as the way up. */
+function fltOpen(ctx,kind){
+  const c=FLT[ctx], m=window[c.m]||'', eq=window[c.eq]||'', g=fltGroupOf(kind,kind==='m'?m:eq);
+  FLTOPEN={ctx,kind,m,eq,g:fltHasParts(kind,g)?g.k:null};
+  fltSheet();
 }
-function fltDone(){FLTOPEN=null;closeSheet()}
-/* A group tile. One with parts sets the group and shows its parts in the same
-   sheet (never a sheet on a sheet); "All" and a group with no parts answer
-   the question and close it. */
-function fltTile(v){
-  const o=FLTOPEN; if(!o)return;
-  fltSet(v);
-  const g=v?fltGroups(o.kind).filter(x=>x.k===v)[0]:null;
-  if(g&&fltParts(o.kind,g).length>1){o.g=g.k;fltSheet()} else fltDone();
+/* How many exercises a value of this filter gives with the other filter and
+   the search as they stand in the sheet. Counted once per draw from the
+   searched list, so a tile costs a pass over a few hundred rows. */
+function fltCount(v){
+  const o=FLTOPEN, c=FLT[o.ctx];
+  if(!o.base)o.base=exFilter(c.q(),'','');
+  const m=o.kind==='m'?v:o.m, eq=o.kind==='eq'?v:o.eq;
+  let n=0; o.base.forEach(e=>{if(exMatchMus(e,m)&&exMatchEq(e,eq))n++}); return n;
 }
-/* A part tile, or "All" of the group: the last step, so it closes. */
-function fltPart(v){fltSet(v);fltDone()}
-/* Back to the groups; what is set stays set. */
-function fltBack(){const o=FLTOPEN;if(!o)return;o.g=null;fltSheet()}
+const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
    drawn in the same three tones. */
 const fltPic=(kind,keys,art,near)=>kind==='m'?(near?musFigureNear(keys):musFigure(keys)):eqArt(art);
+function fltTileHTML(fn,v,label,pic){
+  return'<button type="button" class="flttile" data-v="'+esc(v)+'" onclick="'+fn+'(this.dataset.v)">'+
+    '<span class="fltfig">'+pic+'</span><span class="fltok" aria-hidden="true">'+icon('check',11,0,1)+'</span>'+
+    '<span class="fltcap">'+esc(label)+'</span><span class="fltn"></span></button>';
+}
+/* The parts of a group, the second level. */
+function fltPartsHTML(g){
+  const kind=FLTOPEN.kind;
+  return'<div class="flthead"><button type="button" class="iconbtn plain" onclick="fltBack()" aria-label="'+
+      esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'">'+icon('back',22)+'</button><h3>'+esc(tr(g.n))+'</h3></div>'+
+    '<div class="fltgrid '+(kind==='m'?'c4 fm':'c3')+' fltparts">'+
+      fltTileHTML('fltPick',g.k,t('exflt.all'),fltPic(kind,g.mus||[],g.k,1))+
+      fltParts(kind,g).map(k=>fltTileHTML('fltPick','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1))).join('')+
+    '</div>';
+}
 function fltSheet(){
   const o=FLTOPEN; if(!o)return;
-  const kind=o.kind, c=FLT[o.ctx], cur=window[kind==='m'?c.m:c.eq]||'', cg=fltGroupOf(kind,cur);
-  const tile=(fn,v,label,pic,on)=>'<button type="button" class="flttile'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="'+fn+'(\''+v+'\')">'+
-    '<span class="fltfig">'+pic+'</span><span class="fltcap">'+esc(label)+'</span></button>';
-  const cols=kind==='m'?'c4':'c3';
-  const g=o.g?fltGroups(kind).filter(x=>x.k===o.g)[0]:null;
-  let head, grid;
-  if(g){
-    head='<div class="flthead"><button type="button" class="iconbtn plain" onclick="fltBack()" aria-label="'+
-      esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'">'+icon('back',22)+'</button><h3>'+esc(tr(g.n))+'</h3></div>';
-    grid=tile('fltPart',g.k,t('exflt.all'),fltPic(kind,g.mus||[],g.k,1),cur===g.k)+
-      fltParts(kind,g).map(k=>tile('fltPart','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1),cur==='='+k)).join('');
-  }else{
-    head='<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>';
-    grid=tile('fltTile','',t('exflt.all'),fltPic(kind,Object.keys(MUS),'all'),!cur)+
-      fltGroups(kind).map(x=>tile('fltTile',x.k,tr(x.n),fltPic(kind,x.mus||[],x.k),!!cg&&cg.k===x.k)).join('');
+  const kind=o.kind, g=o.g?fltGroups(kind).filter(x=>x.k===o.g)[0]:null;
+  const groups='<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>'+
+    '<div class="fltgrid '+(kind==='m'?'c4 fm':'c3')+'">'+
+      fltTileHTML('fltTile','',t('exflt.all'),fltPic(kind,Object.keys(MUS),'all')).replace('class="flttile"','class="flttile all"')+
+      fltGroups(kind).map(x=>fltTileHTML('fltTile',x.k,tr(x.n),fltPic(kind,x.mus||[],x.k))).join('')+
+    '</div>';
+  o.base=null;
+  sheet('<div class="fltsheet" data-level="'+(g?1:0)+'">'+
+    '<div class="fltvp"><div class="flttrack">'+
+      '<section class="fltpane" data-p="0"'+(g?' inert':'')+'>'+groups+'</section>'+
+      '<section class="fltpane" data-p="1"'+(g?'':' inert')+'>'+(g?fltPartsHTML(g):'')+'</section>'+
+    '</div></div>'+
+    uiBtn(t('exflt.show',{n:0}),'fltApply()','primary',' id="fltshow"')+'</div>');
+  fltPaint();
+}
+/* A choice repaints in place: which tile is on, every count, which tiles can
+   still be chosen, and the button. */
+function fltPaint(){
+  const o=FLTOPEN, root=$('#scrim .fltsheet'); if(!o||!root)return;
+  const cur=fltCur(), cg=fltGroupOf(o.kind,cur);
+  root.querySelectorAll('.flttile').forEach(function(b){
+    const v=b.dataset.v, part=!!b.closest('.fltparts');
+    const on=part?v===cur:(v===''?!cur:!!cg&&cg.k===v);
+    const n=fltCount(v);
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+    b.disabled=!n&&!on;
+    b.querySelector('.fltn').textContent=fmtNum(n);
+  });
+  const n=fltCount(cur), s=$('#fltshow');
+  if(s)s.textContent=t('exflt.show',{n:n});
+}
+/* A group tile: chooses the group; one with parts also slides them in. */
+function fltTile(v){
+  const o=FLTOPEN; if(!o)return;
+  if(o.kind==='m')o.m=v; else o.eq=v;
+  const g=v?fltGroups(o.kind).filter(x=>x.k===v)[0]:null;
+  if(fltHasParts(o.kind,g)){
+    o.g=g.k;
+    const root=$('#scrim .fltsheet'), p1=root&&root.querySelector('.fltpane[data-p="1"]');
+    if(p1){p1.innerHTML=tr(fltPartsHTML(g));fltLevel(1)}
   }
-  const n=exFilter(c.q(),window[c.m]||'',window[c.eq]||'').length;
-  sheet(head+uiStack('<div class="fltgrid '+cols+(g?' fltparts':'')+'">'+grid+'</div>',
-    uiBtn(t('exflt.show',{n:n}),'fltDone()','primary')));
+  fltPaint();
+}
+/* A part, or "All" of the group. */
+function fltPick(v){
+  const o=FLTOPEN; if(!o)return;
+  if(o.kind==='m')o.m=v; else o.eq=v;
+  fltPaint();
+}
+/* Back to the groups; the choice stays. */
+function fltBack(){const o=FLTOPEN;if(!o)return;o.g=null;fltLevel(0)}
+/* Slide between the two levels: one class, the movement is CSS. The level
+   out of view is inert, so neither a finger nor VoiceOver reaches it. */
+function fltLevel(n){
+  const root=$('#scrim .fltsheet'); if(!root)return;
+  root.querySelectorAll('.fltpane').forEach(function(p){p.inert=+p.dataset.p!==n});
+  /* a frame after new parts are put in, so the slide starts from where it is */
+  requestAnimationFrame(function(){root.dataset.level=String(n)});
+}
+/* "Show N exercises": the choice becomes the filter, the list is redrawn while
+   the sheet is still over it, then the sheet goes down and the list comes
+   back to its top. */
+function fltApply(){
+  const o=FLTOPEN; if(!o)return;
+  const c=FLT[o.ctx]; window[c.m]=o.m; window[c.eq]=o.eq; window[c.n]=0;
+  FLTOPEN=null;
+  c.draw();
+  const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const s=$('#scrim');
+  const done=function(){
+    closeSheet();
+    if(o.ctx==='ex'&&typeof window.scrollTo==='function')window.scrollTo({top:0,behavior:still?'auto':'smooth'});
+  };
+  if(s&&!still){s.classList.add('out');setTimeout(done,260)} else done();
+}
+/* Nothing found with both filters on: say which one to take off and how many
+   that would give, as the way out — not a dead end with "Clear filters". */
+function fltRescue(ctx,q,m,eq){
+  const c=FLT[ctx], set=(mv,ev)=>"window['"+c.m+"']='"+mv+"';window['"+c.eq+"']='"+ev+"';window['"+c.n+"']=0;FLT['"+ctx+"'].draw()";
+  const out=[];
+  if(eq){const n=exFilter(q,m,'').length;if(n)out.push(uiBtn(t('exflt.drop',{what:fltLabel('eq',eq),n:n}),set(m,'')))}
+  if(m){const n=exFilter(q,'',eq).length;if(n)out.push(uiBtn(t('exflt.drop',{what:fltLabel('m',m),n:n}),set('',eq)))}
+  if(m&&eq&&!out.length)out.push(uiBtn(t('exflt.clear'),set('','')));
+  return out.join('');
 }
 function exRowHTML(e,act){
   /* The picture goes first, so a list scanned down the left edge is read by
      what each movement trains before it is read by its name. Changing or
      deleting one of your own is on its card. */
-  return uiRow({pic:exPic(e,36),raw:true,label:esc(exShown(e)),
+  return uiRow({pic:exPic(e,48,{fig:1}),raw:true,label:esc(exShown(e)),
     sub:esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
 }
 /* The rows of a list of movements. With nothing typed they read alphabetically
@@ -360,7 +450,7 @@ function viewExList(){
        lifter forgot is lit is the likeliest reason an obvious lift is
        missing. */
     body=top+uiStack('<p class="sm muted">'+esc(tr('Нічого не знайдено.'))+'</p>',
-      (m||eq)?uiBtn('Зняти фільтри',"window.__exm='';window.__exeq='';render()"):'',
+      fltRescue('ex',q,m,eq),
       uiBtn('+ Створити свою вправу','newExSheet({q:1})','primary'));
   }else{
     body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0,(m||eq)?"window.__exm='';window.__exeq='';window.__exn=0;render()":'')+
@@ -541,7 +631,7 @@ function pickBody(q){
     uiBtn('+ Створити свою вправу','newExSheet({cb:pickTake,q:1})')
   ];
   if(!narrowed){const rec=recentEx(8);if(rec.length)parts.push(uiList(rec.map(pickRow),'Останні'))}
-  if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>');
+  if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>',fltRescue('pick',q||'',m,eq));
   else parts.push(exListHTML(shown,q,pickRow,narrowed?list.length:0,(m||eq)?"window.__pickm='';window.__pickeq='';window.__pickn=0;fillPick()":''));
   if(shown.length<list.length)parts.push(uiBtn('Показати ще','pickMore()'));
   return'<div class="k-body">'+parts.join('')+'</div>';

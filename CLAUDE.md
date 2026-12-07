@@ -12,7 +12,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - A Save button appears only after something actually changed. Everywhere.
 - Settings and secondary information sit behind a tap (summary row → sheet). No permanent captions such as "set forever".
 - Every abbreviation (MEV, MAV, MRV, RIR, RPE, 1ПМ, HRV …) gets an (i) through `abbrInfo()`.
-- Exercises show photos of real people (free-exercise-db). There is no drawn stand-in: a movement the photo set has nothing for shows its equipment icon in lists and no picture on its card.
+- A list of movements (exercise list, picker) shows each one as the mannequin with its target muscle lit in the body map's
+  violet and its assisting muscles pale (`exPic(e, size, {fig:1})`) — Ivan's decision, 7 Dec: a photo per row did not
+  say what a movement trains. Elsewhere (logger, swap, a session) a photo of a real person (free-exercise-db) lies over
+  that mannequin. A movement that names no muscle shows its equipment drawing. One shared sprite, `<use>` per row.
 - Brand: the OH icon and the Unbounded wordmark. No "Built, not born".
 
 ## Text

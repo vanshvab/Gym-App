@@ -282,6 +282,8 @@ strings('exflt',{
   backSub:   ['Lats & upper back', 'Широчі й верх спини'],
   backShort: ['Lats', 'Широчі'],
   clear:     ['Clear filters', 'Зняти фільтри'],
+  drop:      {en:{one:'Remove “{what}” — {n} exercise', other:'Remove “{what}” — {n} exercises'},
+              uk:{one:'Прибрати «{what}» — {n} вправа', few:'Прибрати «{what}» — {n} вправи', many:'Прибрати «{what}» — {n} вправ', other:'Прибрати «{what}» — {n} вправи'}},
   show:      {en:{one:'Show {n} exercise', other:'Show {n} exercises'},
               uk:{one:'Показати {n} вправу', few:'Показати {n} вправи', many:'Показати {n} вправ', other:'Показати {n} вправи'}},
   new:       ['New exercise', 'Нова вправа'],
