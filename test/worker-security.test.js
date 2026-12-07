@@ -524,7 +524,11 @@ t('the sign-in letter is sent with a deadline: a Resend that never answers is gi
   const W=await boot({env:MAILENV,net:(url,init)=>new Promise((res,rej)=>{sig=init&&init.signal;
     if(sig)sig.addEventListener('abort',()=>rej(Object.assign(new Error('aborted'),{name:'TimeoutError'})))})});
   const p=W.call('POST','auth/request',{email:'ivan@example.no'});
-  await new Promise(r=>setTimeout(r,50));
+  /* Wait for the letter to be on its way, not for a fixed 50 ms: before it the
+     Worker hashes the code and the token on the thread pool, and under a full
+     parallel run that took longer than 50 ms often enough to fail this test
+     about once a day (row 61). The deadline is generous; it only ends a hang. */
+  for(let i=0;i<500&&!sig;i++)await new Promise(r=>setTimeout(r,10));
   ok(sig&&typeof sig.aborted==='boolean','the request carries no abort signal: it can hang for as long as Resend does');
   /* Not the real 10 s: the deadline exists, so end it the way it ends. */
   if(!sig.aborted)sig.dispatchEvent(new Event('abort'));
