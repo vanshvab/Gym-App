@@ -101,35 +101,32 @@ function addWater(ml,d){
 }
 function clearWater(d){const w=waterState();delete w.log[d||today()];save()}
 
-/* The scales on the bottle. Each mark is a height as a fraction of the goal
-   (1 = the goal line); the screen only places them. Pure arithmetic, so
-   test/water-scale.test.js can check them against sums done by hand.
-   Millilitres: quarters of the goal, to the nearest 50 (10 under a litre,
-   where 50 would repeat). */
-function waterMarks(goal){
-  if(!(goal>0))return[];
-  const r=goal<1000?10:50;
-  return[.25,.5,.75,1].map(function(f){return{f:f,ml:Math.round(goal*f/r)*r}});
-}
-/* Glasses: a tick at every serving, a number on every k-th so that at most
-   four are written; none at all when the ticks would be under ~4 px apart. */
-function waterGlassMarks(goal,serve){
-  if(!(goal>0)||!(serve>0))return[];
-  const n=Math.floor(goal/serve+1e-9);
-  if(n<1||n>24)return[];
-  const every=Math.ceil(n/4), out=[];
-  for(let k=1;k<=n;k++)out.push({f:k*serve/goal,n:k,label:k%every===0});
-  return out;
-}
-/* Fluid ounces (US, 29.5735 ml): the smallest round step that keeps it to six
-   marks or fewer, every one numbered. */
+/* The unit the person drinks by, chosen in the water sheet: 'ml' or 'floz'
+   (US fluid ounces). Everything is stored in ml; only what is shown and typed
+   goes through these two. */
 const WATER_OZ=29.5735;
-function waterOzMarks(goal){
+/* a reading does not write: no stored unit means ml */
+const waterUnit=()=>ST.water&&ST.water.unit==='floz'?'floz':'ml';
+function setWaterUnit(u){const w=waterState();w.unit=u==='floz'?'floz':'ml';save();return w.unit}
+const waterFrom=ml=>waterUnit()==='floz'?Math.round(ml/WATER_OZ):Math.round(ml);
+const waterToMl=v=>{const x=+v;return isFinite(x)&&x>0?Math.round(waterUnit()==='floz'?x*WATER_OZ:x):0};
+
+/* The scale printed on the bottle, in the chosen unit. Each mark is a height
+   as a fraction of the goal (1 = the goal line) and the number to print there;
+   the screen only places them. Pure arithmetic, so test/water-scale.test.js can
+   check them against sums done by hand.
+   ml: quarters of the goal to the nearest 50 (10 under a litre, where 50 would
+   repeat). fl oz: the smallest round step (2, 4, 8 ... 128) that keeps it to six
+   marks or fewer, every one numbered. */
+function waterMarks(goal,unit){
   if(!(goal>0))return[];
-  const oz=goal/WATER_OZ, step=[2,4,8,16,32,64,128].find(function(s){return Math.floor(oz/s)<=6});
-  const out=[];
-  for(let k=1;k*step<=oz+1e-9;k++)out.push({f:k*step*WATER_OZ/goal,n:k*step,label:true});
-  return out;
+  if(unit==='floz'){
+    const oz=goal/WATER_OZ, step=[2,4,8,16,32,64,128].find(function(s){return Math.floor(oz/s)<=6}), out=[];
+    for(let k=1;k*step<=oz+1e-9;k++)out.push({f:k*step*WATER_OZ/goal,v:k*step});
+    return out;
+  }
+  const r=goal<1000?10:50;
+  return[.25,.5,.75,1].map(function(f){return{f:f,v:Math.round(goal*f/r)*r}});
 }
 
 /* The last n days, oldest first, each with what the goal was that day. The

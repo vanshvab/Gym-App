@@ -119,8 +119,8 @@ const CONTROLS=[
    read:"({kcal:ST.food.goals.kcal,p:ST.food.goals.p})"},
 
   {name:'the water tracker and its goal',
-   do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;save()",
-   read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve})"},
+   do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
+   read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},
 
   {name:'hand landmarks put back to the table',
    do:"lmSave('chest',{mev:8,mav:15,mrv:19});lmReset('chest')",

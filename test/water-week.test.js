@@ -17,11 +17,11 @@
 
    Expected, worked out by hand:
      at 20:21 — days with an entry that are over: Thu, Fri, Sat
-       average 4250 / 3 = 1416.7 ml → "1,4"; goal 2950 → "2,95"; reached on 0
-       "В середньому 1,4 л з 2,95 · ціль 0 з 3 днів"
-       "Average 1.4 L of 2.95 · goal met on 0 of 3 days"
+       average 4250 / 3 = 1416.7 ml → 1417; goal 2950; reached on 0
+       "В середньому 1 417 мл з 2 950 · ціль 0 з 3 днів"
+       "Average 1,417 ml of 2,950 · goal met on 0 of 3 days"
      at 23:30 — Sunday's bedtime has passed, Sunday joins:
-       average 4750 / 4 = 1187.5 ml → "1,2"; "з 4 днів"
+       average 4750 / 4 = 1187.5 ml → 1188; "з 4 днів"
      with bedtime at 00:30 (after midnight), at 23:30 Sunday is still open:
        back to the three-day line.
 
@@ -54,9 +54,13 @@ async function run(lang,clock,bed){
   }
   await p.page.evaluate('pickDay(today())');
   out.log=await p.value('JSON.stringify(ST.water.log)');
-  out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wsum');return e?e.textContent:null});
+  out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wsum');return e?e.textContent.replace(/\s/g,' '):null});
   out.cols=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>({v:b.querySelector('.wdv').textContent,
-    today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wdf'),goal:b.querySelector('.wdt').classList.contains('goal')})));
+    today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wdf'),hit:b.classList.contains('hit'),h:(b.querySelector('.wdf')||{style:{}}).style.height||'',line:getComputedStyle(b.querySelector('.wdt')).backgroundImage})));
+  /* a day at the goal, and one past it: both full, marked */
+  await p.page.evaluate('ST.water.log[addDays(today(),-6)]=2950;ST.water.log[addDays(today(),-5)]=3300;render()');
+  out.hitDay=await p.page.evaluate(()=>{const b=document.querySelectorAll('.wweek .wd');const r=[0,1].map(i=>{const f=b[i].querySelector('.wdf');return{hit:b[i].classList.contains('hit'),h:f.style.height,check:getComputedStyle(f,'::after').content!=='none'}});return r[0].h===r[1].h?r[0]:{bad:r}});
+  await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
   /* tap Thursday's column */
   await p.page.click('.wweek .wd:nth-child(4)');
   await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-current]');
@@ -84,17 +88,24 @@ async function run(lang,clock,bed){
     is(a.log,JSON.stringify({'2026-12-03':1500,'2026-12-04':1250,'2026-12-05':1500,'2026-12-06':500}));
   });
   t('Sunday 20:21: the line counts only Thu–Sat, the days with an entry that are over — not 0 of 7',function(){
-    is(a.sum,'В середньому 1,4 л з 2,95 · ціль 0 з 3 днів');
-    is(e.sum,'Average 1.4 L of 2.95 · goal met on 0 of 3 days');
+    is(a.sum,'В середньому 1 417 мл з 2 950 · ціль 0 з 3 днів');
+    is(e.sum,'Average 1,417 ml of 2,950 · goal met on 0 of 3 days');
   });
   t('a day with nothing logged shows a dash and no bar, not a zero',function(){
     for(let i=0;i<3;i++){is(a.cols[i].v,'—','Mon–Wed value');ok(!a.cols[i].fill,'Mon–Wed bar')}
-    is(a.cols[3].v,'1,5 л');is(a.cols[4].v,'1,3 л');is(a.cols[6].v,'0,5 л');
+    is(a.cols[3].v,'1500');is(a.cols[4].v,'1250');is(a.cols[6].v,'500');
   });
-  t('today is marked, the open day is current, every column has the goal line',function(){
+  t('today is marked, the open day is current, no column carries a goal line',function(){
     ok(a.cols[6].today&&!a.cols.slice(0,6).some(c=>c.today),'today mark');
     is(a.cols[6].cur,'date','open day');
-    ok(a.cols.every(c=>c.goal),'goal line');
+    ok(a.cols.every(c=>c.line==='none'),'a goal line is drawn on a column');
+  });
+  t('a column is as tall as the share of the goal drunk: 1500, 1250, 1500, 500 of 2950',function(){
+    is(JSON.stringify(a.cols.slice(3).map(c=>c.h)),JSON.stringify(['51%','42%','51%','17%']));
+    ok(!a.cols.some(c=>c.hit),'nothing reached the goal this week');
+  });
+  t('a day that reached the goal is a full column with the check',function(){
+    ok(a.hitDay&&a.hitDay.hit&&a.hitDay.h==='100%'&&a.hitDay.check,JSON.stringify(a.hitDay));
   });
   t('tapping Thursday opens Thursday on the whole food screen',function(){
     is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1500');
@@ -104,10 +115,10 @@ async function run(lang,clock,bed){
   });
   t('a column of the macro week opens its day',function(){is(a.dashDay,'2026-12-01')});
   t('after bedtime (23:30, bed 23:00) Sunday joins the count',function(){
-    is(late.sum,'В середньому 1,2 л з 2,95 · ціль 0 з 4 днів');
+    is(late.sum,'В середньому 1 188 мл з 2 950 · ціль 0 з 4 днів');
   });
   t('with bedtime after midnight, Sunday stays open at 23:30',function(){
-    is(lateNight.sum,'В середньому 1,4 л з 2,95 · ціль 0 з 3 днів');
+    is(lateNight.sum,'В середньому 1 417 мл з 2 950 · ціль 0 з 3 днів');
   });
   [a,e,late,lateNight].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
 

@@ -1,27 +1,26 @@
-/* OVERHUMAN — the water bottle's scales and level.
+/* OVERHUMAN — the water bottle's scale, its level, and the one unit of the card.
 
-   What Ivan asked for: a bottle with volume marks on the side, the level
-   inside rising in proportion to what was drunk, and no second row of twelve
-   glasses saying the same thing again.
+   What Ivan asked for: a bottle with volume marks printed on it, the level
+   inside rising in proportion to what was drunk, no second row of glasses, one
+   scale in the unit chosen in the settings (his is ml) and the same unit
+   everywhere on the card — readout, buttons, week, summary.
 
    Expected values, worked out by hand for the goal 2950 ml, serving 250 ml:
      ml marks — quarters 737.5 / 1475 / 2212.5 / 2950 to the nearest 50:
        750, 1500, 2200, 2950 (heights 0.25, 0.5, 0.75, 1)
-     glasses  — floor(2950/250) = 11 ticks; at most four numbers, so every
-       ceil(11/4) = 3rd is written: 3, 6, 9. Tick k stands at k*250/2950.
      fl oz    — 2950/29.5735 = 99.75 oz. Steps 2, 4, 8 give 49, 24, 12 marks
        (over six); 16 gives 6 → marks 16..96, the 16 at 16*29.5735/2950.
-   Goal 1500: 6 glasses, every 2nd numbered (2, 4, 6). Goal 100 with a serving
-   of 250: no glass fits, no glass ticks. Goal 6250: 25 ticks, too dense, none.
+       The card in fl oz: 2950 ml = 99.75 → 100, 250 ml = 8.45 → 8,
+       500 ml = 16.9 → 17, 1180 ml = 39.9 → 40.
    Goal 800: ml to the nearest 10 (a 50 would repeat): 200, 400, 600, 800.
 
-   The level (the water's surface is at y = 166 - 110 * level):
-     1180 ml of 2950 → level 0.4   → y 122.0
-     2950 ml          → level 1     → y 56.0
-     3500 ml          → past the goal, capped at 1.12 → y 42.8
-   Adding a serving of 250 raises the level by 250/2950 of 110 = 9.3 px: the
-   water starts that far below where it ends (--dy) and rises. With no entry
-   there is no water at all.
+   The level (the water's surface is at y = 166 - 114 * level):
+     1180 ml of 2950 → level 0.4   → y 120.4
+     2950 ml          → level 1     → y 52.0
+     3500 ml          → past the goal, capped at 1.12 → y 38.3
+   Adding a serving of 250 raises the level by 250/2950 of 114 = 9.66 px: the
+   water starts that far below where it ends (--dy 9.7px) and rises. With no
+   entry there is no water at all.
 
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -35,11 +34,11 @@ const near=(a,b,m)=>{if(Math.abs(a-b)>1e-6)throw new Error((m||'')+' got '+a+' w
 
 /* the domain functions, loaded the way the page loads them */
 const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','water.js'),'utf8');
-const D=new Function(src+';return{waterMarks,waterGlassMarks,waterOzMarks}')();
+const D=new Function(src+';return{waterMarks}')();
 
 const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log={};";
-async function run(lang){
-  const p=await boot({lang,seed:'lifter',state:SEED});
+async function run(lang,unit){
+  const p=await boot({lang,seed:'lifter',state:SEED+(unit?"setWaterUnit('"+unit+"');":"")});
   if(!p)return null;
   const out={};
   await p.screen("TAB='food';NAV=[];FDAY=null",'.wbot');
@@ -50,8 +49,12 @@ async function run(lang){
     await p.page.evaluate('ST.water.log={};ST.water.log[today()]='+ml+';render()');
     out[k]=await y();
   }
-  out.labels=await p.page.evaluate(()=>[...document.querySelectorAll('.wbot .wbt')].map(e=>e.textContent.replace(/\s/g,'')));
   await p.page.evaluate('ST.water.log={};ST.water.log[today()]=1180;render()');
+  const txt=sel=>p.page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\s/g,'')),sel);
+  out.labels=await txt('.wbot .wbt');
+  out.readout=(await txt('.readout')).join('|');
+  out.btns=await txt('.wbtns .btn:not(.wic)');
+  out.sub=(await txt('.wsub')).join('|');
   const before=await p.value('JSON.stringify(ST.water.log)');
   await p.page.click('.wbtns .btn.primary');
   out.rise=await p.page.evaluate(()=>{const e=document.querySelector('.wbot .wbrise');return e?e.getAttribute('style'):null});
@@ -73,48 +76,45 @@ async function run(lang){
   const u=await run('uk');
   if(!u){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const e=await run('en');
+  const oz=await run('en','floz');
 
   t('ml marks are quarters of the goal to the nearest 50',function(){
-    is(JSON.stringify(D.waterMarks(2950).map(m=>m.ml)),'[750,1500,2200,2950]');
-    is(JSON.stringify(D.waterMarks(2950).map(m=>m.f)),'[0.25,0.5,0.75,1]');
-    is(JSON.stringify(D.waterMarks(800).map(m=>m.ml)),'[200,400,600,800]');
-    is(D.waterMarks(0).length,0);
-  });
-  t('glasses: a tick per serving, at most four numbers',function(){
-    const g=D.waterGlassMarks(2950,250);
-    is(g.length,11);
-    is(JSON.stringify(g.filter(m=>m.label).map(m=>m.n)),'[3,6,9]');
-    near(g[2].f,750/2950);
-    is(JSON.stringify(D.waterGlassMarks(1500,250).filter(m=>m.label).map(m=>m.n)),'[2,4,6]');
-    is(D.waterGlassMarks(100,250).length,0,'no glass fits');
-    is(D.waterGlassMarks(6250,250).length,0,'too dense');
-    is(D.waterGlassMarks(2950,0).length,0);
+    is(JSON.stringify(D.waterMarks(2950,'ml').map(m=>m.v)),'[750,1500,2200,2950]');
+    is(JSON.stringify(D.waterMarks(2950,'ml').map(m=>m.f)),'[0.25,0.5,0.75,1]');
+    is(JSON.stringify(D.waterMarks(800,'ml').map(m=>m.v)),'[200,400,600,800]');
+    is(D.waterMarks(0,'ml').length,0);
   });
   t('fl oz: the round step that keeps it to six marks',function(){
-    const o=D.waterOzMarks(2950);
-    is(JSON.stringify(o.map(m=>m.n)),'[16,32,48,64,80,96]');
+    const o=D.waterMarks(2950,'floz');
+    is(JSON.stringify(o.map(m=>m.v)),'[16,32,48,64,80,96]');
     near(o[0].f,16*29.5735/2950);
     ok(o.every(m=>m.f>0&&m.f<=1),'inside the bottle');
-    is(D.waterOzMarks(0).length,0);
+    is(D.waterMarks(0,'floz').length,0);
   });
   t('no water with no entry; the level is proportional to the goal',function(){
     ok(u.empty,'empty bottle draws water');
-    is(u['40'],'122.0');is(u['100'],'56.0');
+    is(u['40'],'120.4');is(u['100'],'52.0');
   });
-  t('past the goal the level climbs a little way and stops',function(){is(u.over,'42.8')});
+  t('past the goal the level climbs a little way and stops',function(){is(u.over,'38.3')});
   t('the old row of glasses is gone',function(){ok(!u.glassRow&&!e.glassRow)});
-  t('the scales are in the language\'s unit: glasses in Ukrainian, fl oz in English',function(){
-    ok(u.labels.includes('3')&&u.labels.includes('9')&&u.labels.includes('скл.'),'uk glasses '+u.labels);
-    ok(e.labels.includes('96')&&e.labels.includes('floz')&&!e.labels.includes('скл.'),'en oz '+e.labels);
-    ok(u.labels.includes('750')&&u.labels.includes('мл')&&e.labels.includes('ml'),'ml scale');
+  t('ml chosen: one scale in ml, and the card says ml everywhere — no litres, no ounces',function(){
+    is(u.labels.join(','),'750,1500,2200,2950,мл');
+    is(e.labels.join(','),'750,1500,2200,2950,ml');
+    is(u.readout,'1180/2950мл');is(e.readout,'1,180/2,950ml');
+    is(u.btns.join(','),'+250мл,+500мл');is(e.btns.join(','),'+250ml,+500ml');
+    is(e.sub,'1,770mlleft');is(u.sub,'1770мллишилось');
   });
-  t('adding a serving makes the water rise 9.3 px from where it was, once',function(){
+  t('fl oz chosen: the same card in fl oz and nothing in ml',function(){
+    is(oz.labels.join(','),'16,32,48,64,80,96,floz');
+    is(oz.readout,'40/100floz');is(oz.btns.join(','),'+8floz,+17floz');is(oz.sub,'60flozleft');
+  });
+  t('adding a serving makes the water rise 9.7 px from where it was, once',function(){
     ok(u.after!==u.before,'the tap did not log');
-    ok(/--dy:9\.3px/.test(u.rise||''),'rise '+u.rise);
+    ok(/--dy:9\.7px/.test(u.rise||''),'rise '+u.rise);
     ok(u.rest,'a plain redraw splashes again');
   });
   t('drawing does not write the state',function(){is(u.stable,u.stable2)});
-  [u,e].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
+  [u,e,oz].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
 
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
