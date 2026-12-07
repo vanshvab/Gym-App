@@ -185,7 +185,7 @@ export async function notify(env, userId, msg, origin) {
     const out = localize(msg, await userLang(env, userId));
     if (g === 'quiet') out.quiet = true;
     const payload = JSON.stringify(out).slice(0, 3000);
-    await Promise.all(results.map(async s => {
+    await Promise.all(results.filter(s => pushEndpointOk(s.endpoint)).map(async s => {
       try {
         const r = await fetch(s.endpoint, {
           method: 'POST',
@@ -205,14 +205,38 @@ export async function notify(env, userId, msg, origin) {
   } catch (e) { console.log('notify failed', e && e.message); }
 }
 
+/* Where a subscription may point. A push is a POST, signed with this app's
+   VAPID key, to whatever endpoint was stored — so an endpoint is accepted only
+   on the browsers' own push services, never an arbitrary https address (the
+   Worker would otherwise post signed requests anywhere it was told to). */
+const PUSH_HOSTS = [
+  /^fcm\.googleapis\.com$/,                    // Chrome, Edge, Android
+  /^updates\.push\.services\.mozilla\.com$/,  // Firefox
+  /^web\.push\.apple\.com$/,                   // Safari, iOS home-screen apps
+  /^[a-z0-9-]+\.notify\.windows\.com$/,         // legacy Edge (WNS)
+];
+export function pushEndpointOk(ep) {
+  if (typeof ep !== 'string' || ep.length > 1024) return false;
+  let u; try { u = new URL(ep); } catch (e) { return false; }
+  return u.protocol === 'https:' && !u.port && !u.username && !u.password && PUSH_HOSTS.some(h => h.test(u.hostname));
+}
+/* The keys are fixed-size: p256dh is a 65-byte P-256 point, auth 16 bytes,
+   both base64url. Anything else cannot encrypt a push. */
+const b64uLen = (s, n) => typeof s === 'string' && /^[A-Za-z0-9_-]+={0,2}$/.test(s) &&
+  Math.floor(s.replace(/=+$/, '').length * 3 / 4) === n;
+
+/* Save this device's subscription for this person. Returns 'ok', 'bad' (not a
+   push service, or broken keys) or 'taken' (the endpoint belongs to another
+   account: it is not handed over — the client starts a fresh subscription,
+   which gets a new endpoint). */
 export async function saveSub(env, userId, sub) {
   await pushTables(env);
-  const ep = String(sub && sub.endpoint || ''), k = sub && sub.keys || {};
-  if (!/^https:\/\//.test(ep) || !k.p256dh || !k.auth) return false;
-  await env.DB.prepare(`INSERT INTO push_subs (endpoint,user_id,p256dh,auth,created_at) VALUES (?1,?2,?3,?4,?5)
-    ON CONFLICT(endpoint) DO UPDATE SET user_id=?2, p256dh=?3, auth=?4`)
-    .bind(ep, userId, String(k.p256dh), String(k.auth), Date.now()).run();
-  return true;
+  const ep = sub && sub.endpoint, k = (sub && sub.keys) || {};
+  if (!pushEndpointOk(ep) || !b64uLen(k.p256dh, 65) || !b64uLen(k.auth, 16)) return 'bad';
+  const r = await env.DB.prepare(`INSERT INTO push_subs (endpoint,user_id,p256dh,auth,created_at) VALUES (?1,?2,?3,?4,?5)
+    ON CONFLICT(endpoint) DO UPDATE SET p256dh=?3, auth=?4 WHERE push_subs.user_id = ?2`)
+    .bind(ep, userId, k.p256dh, k.auth, Date.now()).run();
+  return r && r.meta && r.meta.changes ? 'ok' : 'taken';
 }
 
 export async function dropSub(env, userId, endpoint) {

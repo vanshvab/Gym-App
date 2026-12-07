@@ -157,7 +157,17 @@ async function pushSubscribe(){
     const k=await api('push/key');
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
   }
-  await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}});
+  try{await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}})}
+  catch(e){
+    /* This browser's subscription is still registered to another account
+       (it signed out somewhere the unsubscribe never reached). The server
+       will not hand it over, so this phone starts a fresh one. */
+    if(e.code!=='push.sub_taken')throw e;
+    await sub.unsubscribe();
+    const k=await api('push/key');
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k.key)});
+    await api('push/sub',{method:'POST',body:{sub:sub.toJSON(),lang:LANGUAGE()}});
+  }
   notifSync(true);
   planSync(true);
 }

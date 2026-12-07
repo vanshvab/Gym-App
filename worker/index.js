@@ -1309,7 +1309,11 @@ async function api(req, env, url, ctx) {
   /* --- push subscriptions --- */
   if (p === 'push/key' && method === 'GET') return json({ key: await vapidPublic(env) });
   if (p === 'push/sub' && method === 'POST') {
-    if (!(await saveSub(env, me.id, body.sub))) return bad('Неповна підписка');
+    const saved = await saveSub(env, me.id, body.sub);
+    if (saved === 'bad') return bad('Неповна підписка');
+    /* The endpoint is another account's: not handed over. The app starts a
+       fresh subscription (a new endpoint) and sends that instead. */
+    if (saved === 'taken') return bad('push.sub_taken', 409);
     if (body.lang) await saveLang(env, me.id, body.lang);
     return json({ ok: true });
   }

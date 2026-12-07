@@ -404,6 +404,54 @@ t('the paid browser step runs only for a signed-in person',async()=>{
 
 /* B7 through a real route (a burst of label photos) lives in test/worker-label.test.js. */
 
+/* ---------- B8: push subscriptions ----------
+   Any https address was accepted as a "push endpoint", and notify() then sent
+   it a POST signed with the app's VAPID key — the Worker made requests
+   wherever a caller pointed it. And the upsert moved an endpoint to whoever
+   saved it last, so knowing someone's endpoint took their notifications. */
+const b64u=n=>require('crypto').randomBytes(n).toString('base64url');
+/* The shape PushSubscription.toJSON() gives in Chrome: a 65-byte P-256 key, 16-byte auth. */
+/* A real P-256 public key, as a browser makes one: random bytes are not a
+   point on the curve, so encryption would fail before any request is made. */
+const p256=()=>{const {publicKey}=require('crypto').generateKeyPairSync('ec',{namedCurve:'P-256'});
+  return publicKey.export({format:'jwk'})&&Buffer.concat([Buffer.from([4]),Buffer.from(publicKey.export({format:'jwk'}).x,'base64url'),Buffer.from(publicKey.export({format:'jwk'}).y,'base64url')]).toString('base64url')};
+const subFor=ep=>({endpoint:ep,expirationTime:null,keys:{p256dh:p256(),auth:b64u(16)}});
+const FCM='https://fcm.googleapis.com/fcm/send/dQw4w9WgXcQ:APA91bH-real-shape-token';
+
+t('a push endpoint must be a browser push service',async()=>{
+  const W=await boot(), me=W.user('ivan');
+  for(const ep of ['https://evil.example/collect','https://169.254.169.254/latest/meta-data','http://fcm.googleapis.com/fcm/send/x',
+                   'https://fcm.googleapis.com:8443/fcm/send/x','https://user:pw@fcm.googleapis.com/x','https://fcm.googleapis.com.evil.example/x','not a url'])
+    is((await W.call('POST','push/sub',{sub:subFor(ep)},me)).status,400,ep);
+  for(const ep of [FCM,'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABl','https://web.push.apple.com/QOuF1a2b3c','https://wns2-db5p.notify.windows.com/w/?token=x'])
+    is((await W.call('POST','push/sub',{sub:subFor(ep)},me)).status,200,ep);
+  const bad=subFor(FCM);bad.keys.p256dh='BNc';
+  is((await W.call('POST','push/sub',{sub:bad},me)).status,400,'keys of the wrong size cannot encrypt anything');
+  is(W.DB.db.prepare("SELECT COUNT(*) n FROM push_subs WHERE endpoint NOT LIKE 'https://fcm.googleapis.com/%' AND endpoint NOT LIKE 'https://updates.push.services.mozilla.com/%' AND endpoint NOT LIKE 'https://web.push.apple.com/%' AND endpoint NOT LIKE 'https://%.notify.windows.com/%'").get().n,0);
+});
+
+t('someone else\'s subscription cannot be taken over',async()=>{
+  const W=await boot(), a=W.user('anna'), b=W.user('bjorn');
+  is((await W.call('POST','push/sub',{sub:subFor(FCM)},a)).status,200);
+  const r=await W.call('POST','push/sub',{sub:subFor(FCM)},b);
+  is([r.status,r.data.error],[409,'push.sub_taken']);
+  is(W.DB.db.prepare('SELECT user_id FROM push_subs WHERE endpoint=?').get(FCM).user_id,a.id,'still hers');
+  const again=subFor(FCM);
+  is((await W.call('POST','push/sub',{sub:again},a)).status,200,'her own device can renew its keys');
+  is(W.DB.db.prepare('SELECT p256dh FROM push_subs WHERE endpoint=?').get(FCM).p256dh,again.keys.p256dh);
+});
+
+t('an endpoint already stored that is not a push service is never sent to',async()=>{
+  const sent=[];
+  const W=await boot({net:async url=>{sent.push(String(url));return new Response('',{status:201})}}), a=W.user('anna'), b=W.user('bjorn');
+  W.DB.db.prepare('INSERT INTO push_subs (endpoint,user_id,p256dh,auth,created_at) VALUES (?,?,?,?,1)').run('https://evil.example/collect',b.id,p256(),b64u(16));
+  W.DB.db.prepare('INSERT INTO push_subs (endpoint,user_id,p256dh,auth,created_at) VALUES (?,?,?,?,1)').run(FCM,b.id,p256(),b64u(16));
+  await W.call('POST','friends/request',{handle:'bjorn'},a);    // notifies bjorn
+  await W.settle();
+  ok(sent.some(u=>u.startsWith('https://fcm.googleapis.com/')),'his real subscription was sent to (the check can see a send): '+sent.join(' '));
+  ok(!sent.some(u=>u.includes('evil.example')),'the stored non-push address was not: '+sent.join(' '));
+});
+
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);
