@@ -29,11 +29,10 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   try{P=await boot({lang:'en',seed:'lifter'})}catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, v=e=>P.value(e), ctx=pg.context();
-  /* The service worker installs on the first load and takes the page on the
-     next: from here on it answers, as on the phone. */
-  await pg.reload({waitUntil:'load'}); await pg.waitForTimeout(1500);
-  await t('the service worker is in control',async()=>eq(await v('!!(navigator.serviceWorker&&navigator.serviceWorker.controller)'),true));
-
+  /* Answers made up by page.route come first, before the service worker
+     controls the page: Playwright does not route a request a controlling
+     worker has seen, even one it passes on, so under load these would
+     reach the real (absent) network instead. */
   const why=code=>pg.evaluate(c=>(new Function('return ('+c+')'))().then(()=>'resolved',e=>e.code+'|'+(e instanceof SyntaxError?'syntax':'')),code);
   await pg.route(/example-html\.openfoodfacts\.org/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>Wi-Fi login</body></html>'}));
   await t('an outside HTML page with status 200 is "reply", never a SyntaxError',async()=>eq(await why("jsonFetch('https://example-html.openfoodfacts.org/x')"),'reply|'));
@@ -53,6 +52,15 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(h,await v("t('food.lookupOffline')"),'sheet title');
     await pg.evaluate(()=>closeSheet()); await pg.unroute(/world\.openfoodfacts\.org\/api\/v2\/product/);
   });
+
+  /* The service worker installs on the first load and takes the page on the
+     next: from here on it answers, as on the phone. */
+  /* Wait for it to be active (installing caches the shell, slow under load),
+     reload, then wait until it actually controls the page — not a fixed sleep. */
+  await pg.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active)),null,{timeout:30000,polling:250}).catch(()=>{});
+  await pg.reload({waitUntil:'load'});
+  await pg.waitForFunction(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller),null,{timeout:20000}).catch(()=>{});
+  await t('the service worker is in control',async()=>eq(await v('!!(navigator.serviceWorker&&navigator.serviceWorker.controller)'),true));
 
   await ctx.setOffline(true);
   await t('offline, a script that is not cached gets a network error, not index.html',async()=>{

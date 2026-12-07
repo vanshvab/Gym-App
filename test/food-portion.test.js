@@ -104,7 +104,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
       await pg.setViewportSize({width:w,height:740});
       await pg.evaluate(()=>{const f=FOOD_BASE.find(x=>x.name==='Рис білий, сухий');if(!f)throw new Error('no rice in the base');NAV=[];openPortion(f)});
       await pg.waitForTimeout(200); await pg.fill('#pf_q','500'); await pg.evaluate(()=>pfCalc()); await pg.waitForTimeout(100);
-      eq(await v("$('.fdn b').textContent"),'1825',w+' px kcal');
+      eq(await v("$('.fdn b').textContent.replace(/\\D/g,'')"),'1825',w+' px kcal (digits; the group separator is the locale\'s)');
       const cut=await pg.evaluate(()=>[...document.querySelectorAll('.fdn b')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent));
       eq(cut,[],w+' px cut');
     }
