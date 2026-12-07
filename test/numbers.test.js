@@ -29,7 +29,7 @@ function boot(lang){
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isNaN,isFinite,Error,
     localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
   vm.createContext(ctx);
-  vm.runInContext(['core/dates.js','core/store.js','core/lang.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
+  vm.runInContext(['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
     ';ST.settings.lang='+JSON.stringify(lang)+';globalThis.A={fmtNum,fmtFix,fmtSigned};',ctx);
   return ctx.A;
 }

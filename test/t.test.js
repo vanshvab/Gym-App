@@ -12,7 +12,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const SRC=['core/dates.js','core/store.js','core/lang.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+const SRC=['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
 
 /* languages: what the device lists (undefined = no navigator at all).
    stored: the language picked in the settings, or nothing. */

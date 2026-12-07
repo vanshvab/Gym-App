@@ -20,7 +20,7 @@ function boot(lang){
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,isNaN,isFinite,Error,Map,Set,
     localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
   vm.createContext(ctx);
-  const files=['core/dates.js','core/store.js','core/lang.js','domain/muscles.js','domain/catalog.js',
+  const files=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js',
     'domain/exercise-names.js','domain/exercise-search.js'];
   vm.runInContext(files.map(rd).join('\n;\n')+(lang?';ST.settings.lang='+JSON.stringify(lang):'')+
     ';globalThis.A={exNameIn,exNames,CAT,ST};',ctx);

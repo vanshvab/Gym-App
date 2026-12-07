@@ -18,7 +18,7 @@
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
+const FILES=['core/dates.js','core/store.js','core/drafts.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/import-formats.js','domain/imports.js','data/hevy.js',
  'domain/set-spec.js','domain/program-text.js','data/ex-match.js','data/new-exercise.js','data/program-import.js'];
 function boot(mem){

@@ -13,7 +13,7 @@
      4. the cycle-length rule refuses a gap that is not a cycle            */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/lang.js','core/private.js','domain/muscles.js',
+const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js',
   'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js',
   'domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js'];
 

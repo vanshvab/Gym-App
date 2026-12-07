@@ -206,6 +206,13 @@ function msSheet(date){
     '<div class="sectitle" style="margin-top:18px">'+esc(tr('Фото'))+'</div>'+bpSlots(d)+
     '<button class="btn block primary" style="margin-top:16px" onclick="msSave()">'+esc(tr('Зберегти'))+'</button>';
   sheet(h);hydratePhotos();
+  /* Everything typed in here is kept as it is typed, and again the moment the
+     page is hidden, and comes back after a restart — one line, the shared
+     layer in ui/form-draft.js. The draft is named after the day, so two
+     check-ins never fill each other in. The photos already survive on their
+     own: bpStore writes each one the moment it is picked, and the date coming
+     back with the form is what brings them with it. */
+  uiFormDraft('ms:'+d,'#scrim');
 }
 /* The typed values while the same sheet shows a photo's menu (rule 11: the
    next step replaces the sheet's content, never a popup over it). Held for
@@ -217,6 +224,10 @@ function msGather(){
   MEASURE_KEYS.concat(['fat']).forEach(function(k){const el=$('#ms_'+k);if(el&&el.value!=='')vals[k]=el.value});
   return{date:d,vals:vals};
 }
+/* How to reopen this form when the app offers to carry on with it. */
+if(typeof uiFormDef==='function')uiFormDef('ms',{title:'Нові заміри',open:function(f){
+  TAB='me';NAV=[{screen:'body',params:{}}];render();msSheet(f&&f.ms_d?f.ms_d:null);
+}});
 function msSave(){
   const d=$('#ms_d').value||today(), rec={date:d}; let n=0;
   MEASURE_KEYS.concat(['fat']).forEach(function(k){
@@ -227,6 +238,8 @@ function msSave(){
   if(!n&&!hasPh){toast('Введи хоча б один замір');return}
   if(n)addMeasure(rec);
   MSDRAFT=null;
+  /* Saved, so the draft has done its job. */
+  if(typeof uiFormDone==='function')uiFormDone('ms:'+d);
   save();closeSheet();toast(tr('Заміри збережено'));
   if(typeof remindSync==='function')remindSync();
   render();

@@ -38,7 +38,7 @@ function boot(lang){
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
   vm.createContext(ctx);
   const order=files.slice().sort((a,b)=>html.indexOf('js/data/strings/'+a)-html.indexOf('js/data/strings/'+b));
-  const src=['core/dates.js','core/store.js','core/lang.js'].concat(order.map(f=>'data/strings/'+f))
+  const src=['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].concat(order.map(f=>'data/strings/'+f))
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';ST.settings.lang='+JSON.stringify(lang)+';globalThis.A={t,STR};',ctx);
   return ctx.A;

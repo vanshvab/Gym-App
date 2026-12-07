@@ -19,7 +19,7 @@ const latinOk=w=>/^[A-Z0-9][A-Z0-9-]*$/.test(w)||/^(kg|mg|ml|g|mcg|IU)$/i.test(w
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,RegExp,Intl,ST:{settings:{lang:'uk'}},
     localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},document:undefined,window:undefined};
   vm.createContext(ctx);
-  const files=['core/dates.js','core/store.js','core/lang.js',...fs.readdirSync(path.join(ROOT,'data/strings')).map(f=>'data/strings/'+f),'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/supplements.js','data/i18n.js'];
+  const files=['core/dates.js','core/store.js','core/drafts.js','core/lang.js',...fs.readdirSync(path.join(ROOT,'data/strings')).map(f=>'data/strings/'+f),'domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js','domain/supplements.js','data/i18n.js'];
   const src=files.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+'\n;globalThis.__x={SUPPS,bothLangs,EXN,exById,exNames,setL:l=>{ST.settings.lang=l}};',ctx);
   const X=ctx.__x;

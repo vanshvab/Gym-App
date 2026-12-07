@@ -45,6 +45,11 @@ function blank(){return{
      did it and when, kept in the state so it survives a reload and reaches
      the other device. See phaseNote() in domain/nutrition.js. */
   phlog:[],
+  /* What was typed into a form and not saved yet — see core/drafts.js. Ivan
+     filled in a measurement check-in, left to take the photo, and came back
+     to an empty form. Not synced: an unfinished sentence is not a decision
+     anybody made (SYNC_SKIP in data/sync.js). */
+  forms:{},
   /* Water. Off until switched on, and no goal until one is set or a weight
      exists to work a suggestion from — see domain/water.js. */
   water:{on:false,goal:0,serve:250,log:{}},

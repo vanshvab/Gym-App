@@ -46,7 +46,7 @@ function d1(){
 
 /* A device: the whole app's state layer plus the nutrition domain, which is
    where the phase lives. Nothing is stubbed that decides anything. */
-const DOMAIN=['core/dates.js','core/store.js','core/private.js',
+const DOMAIN=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/muscles.js','domain/catalog.js','domain/exercise-names.js','domain/exercise-search.js',
   'domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/plan-edit.js',
   'domain/session.js','domain/validate.js','domain/records.js','domain/training.js',

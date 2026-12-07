@@ -51,6 +51,13 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   differently goes in `SYNC_DECISIONS`.
 - Every write to the diet phase calls `phaseNote()` (`domain/nutrition.js`), and the journal lives in `ST.phlog`. When
   the rate card asks again, `phaseStory()` says who set it and when — the same question was guessed at four times.
+- A form or a sheet that takes typing keeps what is in it as it is typed, and again the moment the page is hidden
+  (`visibilitychange`, `pagehide`): iOS stops a PWA in the background and the photo picker reloads the page, so the
+  screen is not a place anything is kept. One layer — `uiFormDraft(id, root)` after the form is drawn,
+  `uiFormDone(id)` when it is saved, `uiFormDef(id, …)` once where it is defined (`ui/form-draft.js`,
+  `core/drafts.js`). A draft is kept only while something differs from what the form was drawn with, is named after
+  what it edits (`ms:2026-12-07`) so two of the same form never fill each other in, and never syncs — an unfinished
+  sentence is not a decision. `test/form-draft.test.js` types, hides the page, reloads for real and opens the form.
 - `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
   the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
 
@@ -130,6 +137,16 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   reload (`test/probe.js`); property-based checks of the arithmetic (volume, MEV/MRV, calories, progression) against an
   independent formula; mutation checks on the logic that decides training; contract tests against recorded API replies;
   screenshots on iPhone 13 in dark and light; and a layout-stability check.
+
+## Working alongside other sessions
+
+- One zone of files = one chat in a wave. Several sessions run at once, each in its own part of the code; a file
+  outside your zone is touched only when the work cannot be done otherwise, minimally, and the commit says why.
+  A task that fits nobody's zone goes to the coordinator, not to whichever chat is free.
+- While the work is in progress, run only the tests of the files you changed. The whole set runs once, in
+  `scripts/ship.sh`, which is what decides whether it is green — not a hundred runs on the way there.
+- Every command that can take minutes is given a timeout, and a long one runs in the background rather than
+  holding the session.
 
 ## Before pushing
 

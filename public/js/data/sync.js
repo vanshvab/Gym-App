@@ -21,7 +21,11 @@
    Layer rule: files under domain/ and core/ never touch the DOM or the network.
 */
 
-const SYNC_SKIP=['cloud','draft'];
+/* 'forms' is what is being typed right now and not saved (core/drafts.js):
+   it belongs to this device and this moment, not to the account. */
+/* 'forms' is what is being typed right now and not saved (core/drafts.js):
+   it belongs to this device and this moment, not to the account. */
+const SYNC_SKIP=['cloud','draft','forms'];
 let SYNCT=null, SYNCING=null, SYNCAGAIN=false, LASTPULL=0;
 
 function syncSnapshot(){

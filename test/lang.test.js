@@ -33,7 +33,7 @@ function boot(){
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
     LOC:()=>'uk-UA'};
   vm.createContext(ctx);
-  const files=['core/dates.js','core/store.js','domain/muscles.js','domain/catalog.js',
+  const files=['core/dates.js','core/store.js','core/drafts.js','domain/muscles.js','domain/catalog.js',
     'domain/exercise-names.js','domain/exercise-detail.js'];
   const src=files.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+'\n;globalThis.__api={CAT,MUS,EXN,EXD,EQ_UK,EQ_EN};',ctx);

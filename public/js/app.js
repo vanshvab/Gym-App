@@ -172,6 +172,9 @@ try{if(dayMigrate())save()}catch(e){}
    record: "Warm Up — Reps 1–1, Rest 2:30" is in the saved plan, not only on
    the screen, so it is put right here, where state arrives. */
 try{if(fixTimedRecords())save()}catch(e){}
+/* Drafts of forms that were never saved: the stale and the empty ones go
+   here, where state arrives, and never during a draw. */
+try{if(normalizeFormDrafts())save()}catch(e){}
 ST.mesos.forEach(function(m){delete m.viewWeek});   // the glance week used to be saved; see screen-train.js
 /* Whatever an earlier version left in the draft, the logger has to be able to
    draw it — otherwise the first screen after a restart is a blank page. */
@@ -194,6 +197,10 @@ render();
    the first render so that the app is already on screen while the code is
    traded, and so a failure has somewhere to show itself. */
 if(typeof authLanding==='function')authLanding();
+/* A form that was filled in and never saved — the app was stopped in the
+   background, or picking a photo reloaded the page. Offered once, after the
+   first draw, and only when nothing else is open (ui/form-draft.js). */
+if(typeof uiFormResumeAsk==='function')setTimeout(function(){try{uiFormResumeAsk()}catch(e){}},600);
 if(LOADBROKEN)toast('Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.');
 
 /* ---------- updates ----------
