@@ -142,6 +142,12 @@ const CONTROLS=[
    do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
    read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},
 
+  {name:'the Statistics choices: period, step, muscles',
+   /* The screen's own chips, as a tap calls them. */
+   do:"NAV=[{screen:'stats'}];render();statsPer('y1');statsStep('m');statsMus('calves');statsMus('biceps')",
+   read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
+   also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
+
   {name:'a decision of the weekly report applied, then undone',
    /* The report's own buttons: Apply on the first decision, then Undo. A
       six-week block, so next week is a hard one and there is a decision. */

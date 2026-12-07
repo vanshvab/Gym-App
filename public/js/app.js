@@ -28,6 +28,7 @@ function viewFor(cur,ob){
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
+    if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='day')return viewDay();

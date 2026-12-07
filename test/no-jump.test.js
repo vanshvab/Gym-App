@@ -67,6 +67,13 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     check(await tapAt('button[onclick^="vcWeek(1"]',300,'#progtrend','VWK===1'),'previous week');
     check(await tapAt('button[onclick^="vcWeek(-1"]',300,'#progtrend','VWK===0'),'next week');
   });
+  await t('Statistics: a period, a day of the week and a step keep the chip under the finger, redrawing only their part',async()=>{
+    await P.screen("TAB='prog';NAV=[{screen:'stats'}];STATS_UI.ws=null;STATS_UI.day=null",'#stser'); await noAnchor();
+    check(await tapAt('button[onclick^="statsPer(\'y1\'"]',200,'#stbody .k-sec',"statsPref().per==='y1'"),'period: year');
+    const d=await P.value("statsWeekView(weekStart(today())).days[0].date");
+    check(await tapAt('button[onclick^="statsDay(\''+d+'\'"]',300,'#stsum .k-sec',"STATS_UI.day==='"+d+"'"),'a day of the week');
+    check(await tapAt('button[onclick^="statsStep(\'m\'"]',400,'#stbody .k-sec',"statsPref().step==='m'"),'step: by month');
+  });
   await t('uiKeep: a redraw that shortens what is above the tapped control, or replaces the control itself, leaves it where it was',async()=>{
     await P.screen("TAB='prog';NAV=[]",'#progtrend'); await noAnchor();
     const r=await pg.evaluate(()=>{

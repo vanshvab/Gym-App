@@ -93,6 +93,8 @@ const SCREENS=[
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},
+  {id:'stats',     go:"NAV=[{screen:'stats'}];STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false"},
+  {id:'statsDay',  go:"NAV=[{screen:'stats'}];const d=ST.sessions.reduce((a,s)=>s.date>a?s.date:a,'');STATS_UI.ws=weekStart(d);STATS_UI.day=d;STATS_UI.zero=true"},
   {id:'mesoDraft', go:"NAV=[{screen:'mesoDraft'}];render();draftMake()"},
   {id:'chat',      go:"NAV=[{screen:'chat'}];const n=Date.now();CHAT={id:'x',handle:'m',data:{with:{name:'masha',handle:'masha'},messages:[{at:n-90000000,mine:false,body:'Привіт'},{at:n-1000,mine:true,body:'Привіт!'}]},pending:[],draft:''}", root:'#chatv', input:'#msg_in'},
   /* Last, because they lengthen the block: with next week a hard one the

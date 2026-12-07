@@ -132,10 +132,19 @@ function uiRow(o){
 function uiList(rows,title){
   return(title?'<div class="k-sec">'+esc(tr(title))+'</div>':'')+'<div class="k-list">'+rows.join('')+'</div>';
 }
-/* cur is the chosen value, or a list of them for a pick-several question. */
+/* cur is the chosen value, or a list of them for a pick-several question.
+   fn gets the value and the chip itself, so a redraw can keep the chip under
+   the finger (uiKeep). */
 function uiChips(items,cur,fn){
   const on=v=>Array.isArray(cur)?cur.indexOf(v)>=0:v===cur;
-  return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(on(it[0])?' on':'')+'" aria-pressed="'+on(it[0])+'" onclick="'+fn+'(\''+it[0]+'\')">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
+  return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(on(it[0])?' on':'')+'" aria-pressed="'+on(it[0])+'" onclick="'+fn+'(\''+it[0]+'\',this)">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
+}
+/* Figure tiles, two to a row: a label, the figure (the thing to read first)
+   and a line under it. Texts arrive translated (t()), so they are not passed
+   through tr() again. */
+function uiTiles(items){
+  return'<div class="k-tiles">'+items.map(it=>'<div class="k-tile"><span class="k-tlabel">'+esc(it.label)+'</span>'+
+    '<span class="k-tvalue">'+esc(it.value)+'</span>'+(it.sub?'<span class="k-tsub">'+esc(it.sub)+'</span>':'')+'</div>').join('')+'</div>';
 }
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+

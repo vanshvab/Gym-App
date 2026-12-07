@@ -1864,6 +1864,10 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
    so the strip needs no place in the lint's list of sideways strips. */
 .wk-phs{display:flex;flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
 .wk-ph{width:72px;height:96px;object-fit:cover;border-radius:10px;flex:none;background:var(--ctl)}
+.st-body{padding:var(--sp-3) var(--sp-2)}
+.st-chart{padding:var(--sp-3) var(--sp-2) var(--sp-2);color:var(--fg-2)}
+.st-svg{display:block;width:100%;height:auto}
+.st-swatch{width:28px;height:8px;color:var(--fg)}
 .wkopen{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin-bottom:6px}
 .wkopen b{display:block}
 .wkopen small{display:block;color:var(--fg-3);font-size:var(--fs-sm)}
@@ -2626,6 +2630,11 @@ html.kb nav.tabbar{display:none!important}
 .k-label{font-weight:500}
 .k-sub{font-size:var(--fs-xs);color:var(--fg-3)}
 .k-value{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-sm)}
+.k-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+.k-tile{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;padding:var(--sp-3) var(--sp-4);background:var(--tile);border-radius:var(--r)}
+.k-tlabel{font-size:var(--fs-sm);color:var(--fg-2)}
+.k-tvalue{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);overflow-wrap:anywhere}
+.k-tsub{font-size:var(--fs-xs);color:var(--fg-2)}
 .k-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
 .k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-4);border-radius:999px;
   background:var(--ctl);color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
@@ -2724,6 +2733,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/ready.js"></script>
+<script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/weekly.js"></script>
@@ -2771,6 +2781,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/explain.js"></script>
 <script src="js/domain/swap.js"></script>
 <script src="js/domain/weekly.js"></script>
+<script src="js/domain/stats.js"></script>
 <script src="js/domain/draft.js"></script>
 <script src="js/domain/recovery.js"></script>
 <script src="js/domain/deload.js"></script>
@@ -2844,6 +2855,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-progress.js"></script>
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
+<script src="js/ui/screen-stats.js"></script>
 <script src="js/ui/screen-bphoto.js"></script>
 <script src="js/ui/screen-bfai.js"></script>
 <script src="js/ui/screen-draft.js"></script>

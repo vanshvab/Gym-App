@@ -59,6 +59,7 @@ function viewProg(){
   const c=coach();
   /* The week in review: one row, a screen of its own behind it. */
   h+=weeklyOpenRow();
+  h+=statsOpenRow();
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 

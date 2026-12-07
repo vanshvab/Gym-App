@@ -76,7 +76,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   await t('the barcode lookup waits with the spinner, not still text (Ivan\'s "Searching…" sheet)',async()=>{
     await pg.route(/openfoodfacts/,()=>{});                        // the answer never comes
     await pg.evaluate(()=>{NAV=[];render();lookupCode('4260686521343')});
-    await pg.waitForTimeout(150);
+    /* Wait for the sheet, not a fixed 150 ms: under the parallel test run the
+       sheet can take longer to draw, and the check turned red with nothing wrong. */
+    await pg.waitForSelector('#lookup_wait',{timeout:5000}).catch(()=>{});
     ok(await pg.$('#lookup_wait .k-wait[role="status"] .k-spin'),'the lookup sheet has no live spinner');
     await pg.evaluate(()=>closeSheet());
   });
