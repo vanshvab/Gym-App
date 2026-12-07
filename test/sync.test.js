@@ -207,7 +207,14 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     await B.syncNow(true);
     B.ST.sessions.unshift(sess('b1','2026-11-05')); B.save(); await B.syncNow(false);
     await A.syncNow(true); is(ids(A),['a1','a2','b1']);
-    A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='a1'); A.save(); await A.syncNow(false);
+    /* Deleted the way the app deletes: the record goes and a tombstone is
+       written in the same breath (dropRec, the rule at the top of
+       core/store.js). That is what makes it a deletion rather than a loss —
+       a record that simply stops being in a pushed state is now put back
+       (syncKeepHistory), because that is how Ivan's 7 December check-in
+       disappeared. test/history-survives.test.js holds the other side. */
+    A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='a1'); A.dropRec('sess','a1'); A.save();
+    await A.syncNow(false);
     await B.syncNow(true); is(ids(B),['a2','b1'],'a workout deleted on one device must not come back');
   });
 

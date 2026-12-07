@@ -27,6 +27,9 @@
    it belongs to this device and this moment, not to the account. */
 const SYNC_SKIP=['cloud','draft','forms'];
 let SYNCT=null, SYNCING=null, SYNCAGAIN=false, LASTPULL=0;
+/* Set while a push is pulling first to put its own history back, so the
+   pull's own push does not turn around and do it again. */
+let SYNCFIX=false;
 
 function syncSnapshot(){
   const o={};
@@ -114,7 +117,19 @@ function syncMerge(a,b,d){
   if(Array.isArray(a)&&Array.isArray(b)){
     const seen={}, out=[];
     a.forEach(x=>{seen[syncKey(x)]=out.length;out.push(x)});
-    b.forEach(x=>{const k=syncKey(x);if(!(k in seen)){seen[k]=out.length;out.push(x)}});
+    b.forEach(function(x){
+      const k=syncKey(x);
+      if(!(k in seen)){seen[k]=out.length;out.push(x);return}
+      /* The same record on both sides. Keeping `a` whole throws away every
+         field only `b` has: one check-in measured on the phone (waist, hips)
+         and finished on the laptop (chest) came back as half of itself, and
+         nothing said so. The two are merged by the same rules as everything
+         else — `a` wins where both answered, `b` fills the gaps, and a
+         record carrying `at` is still taken whole from whoever decided
+         later. */
+      const i=seen[k];
+      if(syncRec(out[i])&&syncRec(x))out[i]=syncMerge(out[i],x);
+    });
     return out;
   }
   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
@@ -237,10 +252,24 @@ function syncSweepGone(out,local,server){
 }
 
 /* One active mesocycle, whichever side had one first. */
+/* Every list of days, newest first, in the order the screens read them.
+   The lists are joined by identity when two copies merge, which appends
+   whatever the other side had at the END — so a check-in made today could
+   come back after one from November. The screens take ms[0] as "the latest",
+   and a read may not sort the state it is drawing (a read that writes makes
+   the sync carry news nobody made), so the order is put right HERE, where
+   the state arrives. Ivan's 7 December measurements were in the state the
+   whole time; the card simply showed the first row of an unsorted list. */
+const SYNC_SORTED=[s=>s.sessions,s=>s.profile&&s.profile.ms,
+  s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities];
+const syncByDate=(x,y)=>x.date<y.date?1:x.date>y.date?-1:0;
 function syncTidy(s){
   let seen=false;
   (s.mesos||[]).forEach(m=>{if(m.active){if(seen)m.active=false;seen=true}});
-  (s.sessions||[]).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0);
+  SYNC_SORTED.forEach(function(pick){
+    const l=pick(s);
+    if(Array.isArray(l)&&l.every(x=>x&&x.date))l.sort(syncByDate);
+  });
   return s;
 }
 /* What arrives is filled in against a blank store, one level down as well as
@@ -263,8 +292,120 @@ function syncFill(base,inc){
   }
   return out;
 }
+/* ---------- a record of something that happened never disappears ----------
+
+   Ivan's 7 December check-in was in the state and the card showed November,
+   because a merged list came back unsorted (SYNC_SORTED above). Looking for
+   that turned up the sharper edge: a list that ARRIVES is the whole answer,
+   so any path that takes the account's copy — and a pull with nothing
+   changed locally takes it entire — replaces this device's history with
+   whatever the account holds. A device that pushed a stale state, a restored
+   backup, a tab left open for a week: each one can delete history on every
+   other device, silently, without anybody deleting anything.
+
+   So history is kept here, on EVERY path, the way decisions are. A record
+   this device holds and the arriving state does not is put back, unless it
+   was deliberately deleted — a tombstone (SYNC_GONE) is the only thing that
+   removes a record, which is the rule written at the top of this file.
+
+   And when something is put back, the journal says so: what, how many, and
+   which days. Four times the phase was guessed at before `phlog` was added;
+   this is the same tool for the same reason. */
+const SYNC_HISTORY=[
+  ['sessions',     s=>s.sessions,                (s,v)=>{s.sessions=v},                 'sess'],
+  ['measurements', s=>s.profile&&s.profile.ms,   (s,v)=>{(s.profile=s.profile||{}).ms=v},null],
+  ['weigh-ins',    s=>s.profile&&s.profile.bw,   (s,v)=>{(s.profile=s.profile||{}).bw=v},null],
+  ['photo days',   s=>s.profile&&s.profile.bp,   (s,v)=>{(s.profile=s.profile||{}).bp=v},null],
+  ['food entries', s=>s.food&&s.food.log,        (s,v)=>{(s.food=s.food||{}).log=v},    'food'],
+  ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               null],
+];
+const SYNC_LOG_MAX=30;
+function syncNote(st,what){
+  if(!Array.isArray(st.synclog))st.synclog=[];
+  st.synclog.unshift(Object.assign({at:Date.now()},what));
+  if(st.synclog.length>SYNC_LOG_MAX)st.synclog.length=SYNC_LOG_MAX;
+}
+/* The day a record is about, for the journal — a date, or an id. */
+const syncWhen=x=>(x&&(x.date||x.id))||'?';
+/* How much history this device has held, per list: the number of records and
+   the newest day. Kept beside the session (CL(), local to this device) and
+   updated whenever a state arrives or is accepted.
+
+   It exists because a push REPLACES the account's copy. Defending the
+   arriving state (syncKeepHistory, below) saves the device that pulls, but
+   not the account: a device whose own copy has lost history — a tab from
+   last week, a restored backup, a state cut short by a bug — writes that
+   shortened history over everybody's. The next device to install the app
+   fresh then gets the short copy and has nothing of its own to put back.
+
+   So a push that would make a list shorter than this device has held does
+   not go out. It pulls first, which merges the two and brings the records
+   back, and sends that. A record deleted on purpose has a tombstone, and
+   the tombstones are counted in, so deleting still works. */
+function syncHistMark(st){
+  const m={};
+  SYNC_HISTORY.forEach(function(h){
+    const l=h[1](st);
+    if(!Array.isArray(l))return;
+    m[h[0]]={n:l.length,gone:Object.keys(syncRec(st.gone)?st.gone:{}).length};
+  });
+  return m;
+}
+function syncRememberHistory(st){
+  const c=CL(), was=syncRec(c.hist)?c.hist:{}, now=syncHistMark(st), out={};
+  Object.keys(now).forEach(function(k){
+    /* The high-water mark, allowing for whatever has been deleted on
+       purpose since: a device that deleted ten sessions is not "missing" ten. */
+    const w=was[k];
+    out[k]=(w&&w.n-(now[k].gone-w.gone)>now[k].n)?w:now[k];
+  });
+  c.hist=out;
+}
+/* Would this push shorten a history? Then it must not be sent as it is. */
+function syncPushShrinks(snap){
+  const c=CL(), was=syncRec(c.hist)?c.hist:null;
+  if(!was||!CL().rev)return null;
+  const now=syncHistMark(snap);
+  for(const k in was){
+    const w=was[k], n=now[k];
+    if(!w||!n)continue;
+    const deleted=Math.max(0,n.gone-w.gone);      // removed on purpose since
+    if(n.n<w.n-deleted)return{list:k,had:w.n,sending:n.n,deleted:deleted};
+  }
+  return null;
+}
+
+function syncKeepHistory(out,local){
+  if(!syncRec(out)||!syncRec(local))return out;
+  const gone=Object.assign({},syncRec(local.gone)?local.gone:{},syncRec(out.gone)?out.gone:{});
+  const idOf={};
+  SYNC_GONE.forEach(function(g){idOf[g[0]]=g[2]});
+  SYNC_HISTORY.forEach(function(h){
+    const name=h[0], pick=h[1], put=h[2], kind=h[3];
+    const mine=pick(local);
+    if(!Array.isArray(mine)||!mine.length)return;
+    const theirs=pick(out);
+    const have={};
+    if(Array.isArray(theirs))theirs.forEach(function(x){have[syncKey(x)]=1});
+    const back=mine.filter(function(x){
+      if(have[syncKey(x)])return false;
+      /* Deleted on purpose stays deleted. */
+      return !(kind&&idOf[kind]&&gone[kind+':'+String(idOf[kind](x))]);
+    });
+    if(!back.length)return;
+    put(out,(Array.isArray(theirs)?theirs:[]).concat(back));
+    syncNote(out,{kept:name,n:back.length,days:back.slice(0,6).map(syncWhen),
+      note:'the arriving state did not have '+back.length+' of this device\'s '+name});
+  });
+  return out;
+}
+
 function syncApply(state){
   const keep={cloud:ST.cloud,draft:ST.draft};
+  /* Both paths come through here — the merge and the pure take-it-whole — so
+     this is where history is defended and where every list of days is put in
+     order, rather than in one of the two callers. */
+  state=syncTidy(syncKeepHistory(state||{},ST));
   /* What this device held before the account's copy replaced it, so that a
      phase arriving with its rate unanswered can be recorded against the one
      it displaced. Four times Ivan has re-chosen the same rate and every
@@ -287,6 +428,7 @@ function syncApply(state){
   const ph=ST.food&&ST.food.phase;
   if(ph&&ph.kind&&ph.at&&ST.profile)ST.profile.goal=ph.kind;
   syncRemember(ST);
+  syncRememberHistory(ST);
   if(typeof phaseNote==='function'&&ph&&ph.fresh&&was&&!was.fresh)
     phaseNote('sync: the account handed back a phase with no rate',ph,
       {note:'this device had '+(was.kind||'?')+'/'+(was.preset||'?')+' at '+(was.at||0)+', the account '+(ph.at||0)});
@@ -346,12 +488,40 @@ async function syncPush(){
   /* Never send a decision older than the newest this device has held: the
      account's copy is replaced outright by a push, so one stale device
      would otherwise undo a choice for every other. */
-  const json=JSON.stringify(syncGuardPush(syncSnapshot())), h=syncHash(json);
+  const snap=syncGuardPush(syncSnapshot());
+  /* A push replaces the account's copy, so a device that has lost history
+     must not send it: it pulls first, which merges the account's copy back
+     in, and the pull sends the result. */
+  const shrank=syncPushShrinks(snap);
+  if(shrank&&!SYNCFIX){
+    syncNote(ST,{held:shrank.list,n:shrank.had,sending:shrank.sending,
+      note:'a push would have shortened '+shrank.list+' from '+shrank.had+' to '+shrank.sending+
+        '; pulled the account\'s copy instead'});
+    save();
+    /* Fetched outright, not through syncPull: this device is AT the
+       account's revision — that is how it came to be sending a short state
+       in the first place — and a pull at the same revision fetches nothing
+       and pushes. The copy is merged in (local wins where both answered,
+       the account fills the gaps), and the merged state is what goes out. */
+    SYNCFIX=true;
+    try{
+      const got=await api('state');
+      if(got&&got.rev){
+        const server=await syncUnpack(got.enc,got.data);
+        syncApply(syncCombine(server));
+        CL().rev=got.rev; CL().hash=null; CL().syncedAt=got.updated_at; save();
+        if(typeof render==='function')render();
+      }
+      return await syncPush();
+    }finally{SYNCFIX=false}
+  }
+  const json=JSON.stringify(snap), h=syncHash(json);
   if(h===CL().hash)return;
   const pk=await syncPack(json);
   try{
     const r=await api('state',{method:'POST',body:{base:CL().rev||0,enc:pk.enc,data:pk.data}});
     CL().rev=r.rev; CL().hash=h; CL().syncedAt=r.updated_at;
+    syncRememberHistory(ST);
     save();
   }catch(err){
     if(err.status===409&&err.data&&err.data.rev){

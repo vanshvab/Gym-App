@@ -167,6 +167,19 @@ const mLabel=k=>{const m=MEASURE.find(x=>x[0]===k);return m?m[1]:k};
 
 /* A day's measurements. Only the fields actually present are written, so a day
    where only the waist was measured does not blank the rest. */
+/* The measurements, newest first — a sorted COPY, not the stored array.
+   addMeasure keeps the stored list in order, but a list that arrives from
+   the other device is joined by identity and can come back in any order, and
+   a read may not sort the state it is drawing (that would make the sync
+   carry news nobody made). Everything that wants "the latest check-in" asks
+   for it here, so no screen depends on the order of the array again: the
+   card read ms[0] and showed a November check-in while December's sat
+   further down the list, and the strategy screen read ms[length-1] and
+   called the OLDEST one the last. */
+function msRows(list){
+  return (list||(ST.profile&&ST.profile.ms)||[]).filter(r=>r&&r.date).slice()
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+}
 function addMeasure(rec){
   if(!ST.profile.ms)ST.profile.ms=[];
   const d=rec.date||today();

@@ -412,7 +412,9 @@ function stratInputs(){
   const plannedDays=dayTrainDays().length, done=weekSessions(weekStart(today())).length;
   if(plannedDays)src.push({title:'food.mTrain',have:Math.min(done,plannedDays),need:plannedDays,done:done>=plannedDays,
     val:t('food.mTrainVal',{have:done,n:plannedDays}),why:t('food.mTrainWhy'),go:'TAB=\'train\';NAV=[];render()',goT:'food.mTrainGo'});
-  const ms=ST.profile.ms||[], last=ms.length?ms[ms.length-1]:null, every=(ST.settings.msEvery===2?2:1)*7;
+  /* msRows is newest first; this read ms[length-1] and called the oldest
+     check-in the last one. */
+  const ms=msRows(), last=ms.length?ms[0]:null, every=(ST.settings.msEvery===2?2:1)*7;
   const fresh=!!last&&dayGap(last.date,today())<=every;
   src.push({title:'food.mTape',have:fresh?1:0,need:0,done:fresh,
     val:last?t('food.mTapeVal',{date:fmtD(last.date)}):t('food.mTapeNone'),why:t('food.mTapeWhy'),go:'msSheet()',goT:'food.mTapeGo'});

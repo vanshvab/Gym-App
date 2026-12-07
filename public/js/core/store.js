@@ -45,6 +45,11 @@ function blank(){return{
      did it and when, kept in the state so it survives a reload and reaches
      the other device. See phaseNote() in domain/nutrition.js. */
   phlog:[],
+  /* What a sync put back, and when: a record this device held that the
+     arriving state did not (syncKeepHistory in data/sync.js). The same tool
+     as phlog, for the same reason — a disappearance nobody can reconstruct
+     afterwards. */
+  synclog:[],
   /* What was typed into a form and not saved yet — see core/drafts.js. Ivan
      filled in a measurement check-in, left to take the photo, and came back
      to an empty form. Not synced: an unfinished sentence is not a decision

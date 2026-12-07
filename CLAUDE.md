@@ -58,6 +58,15 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   `core/drafts.js`). A draft is kept only while something differs from what the form was drawn with, is named after
   what it edits (`ms:2026-12-07`) so two of the same form never fill each other in, and never syncs — an unfinished
   sentence is not a decision. `test/form-draft.test.js` types, hides the page, reloads for real and opens the form.
+- A record of something that happened — a session, a check-in, a weigh-in, a day's photos, a meal — is removed by a
+  tombstone and by nothing else. Not by a pull that takes the account's copy whole, not by a device pushing a state
+  that no longer has it. `syncKeepHistory` puts back anything in `SYNC_HISTORY` that this device holds and the
+  arriving state does not, and `syncPushShrinks` stops a push that would shorten a history: it fetches the account's
+  copy, merges, and sends that. Both write to `ST.synclog`, the journal for this, as `phlog` is for the phase.
+- A list of days arrives in order. Two copies merge by joining their lists, which appends the other side's records at
+  the END, so `syncTidy` sorts every list in `SYNC_SORTED` where the state ARRIVES. Screens still never trust the
+  order: "the latest check-in" is `msRows()[0]`, a sorted copy, because a read may not sort the state it is drawing.
+  Ivan's 7 December measurements were in the state the whole time and the card drew November.
 - `test/state-persists.test.js` is the standing claim: change a control the way its own screen changes it, reload, and
   the value is still there. A new control goes into its `CONTROLS` table. `test/sync.test.js` covers the other device.
 

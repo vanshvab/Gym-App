@@ -26,7 +26,7 @@ function msSet(){
   return {day:typeof s.msDay==='number'?s.msDay:6, hour:typeof dayMorningHour==='function'?dayMorningHour(msDueRaw(s.msDay)):9,
     every:s.msEvery===2?2:1, on:s.msRemind!==false};
 }
-const msLast=()=>{const a=(ST.profile.ms||[]);return a.length?a[0].date:null};
+const msLast=()=>{const a=msRows();return a.length?a[0].date:null};
 const bpList=()=>ST.profile.bp||(ST.profile.bp=[]);
 /* The check-in date this round: the chosen weekday, once the interval has
    nearly run since the last one (three days of slack either way, so a
@@ -94,7 +94,7 @@ function bodyBW(){
 }
 
 function bodyTape(){
-  const ms=ST.profile.ms||[], cur=ms[0], prev=ms[1];
+  const ms=msRows(), cur=ms[0], prev=ms[1];
   let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
   if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
@@ -192,7 +192,7 @@ function bfInfo(){
    as its placeholder, and the three photos underneath. Only what is typed is
    written — a day where only the waist was measured keeps the rest blank. */
 function msSheet(date){
-  const d=date||today(), ms=ST.profile.ms||[], saved=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
+  const d=date||today(), ms=msRows(), saved=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
   /* What was typed before the sheet showed a photo's menu comes back as it was. */
   const row=MSDRAFT&&MSDRAFT.date===d?Object.assign({},saved,MSDRAFT.vals):saved;
   let h='<h3>'+esc(tr(date?'Заміри':'Нові заміри'))+'</h3>'+
