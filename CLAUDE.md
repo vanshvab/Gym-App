@@ -96,6 +96,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   `layout-lint.baseline.json` lists the ones not yet fixed; it may only get shorter. A screen moved onto the kit takes
   its lines out. `--report` prints them by screen.
 
+- `test/a11y-lint.test.js` checks every screen and sheet in dark and light, both languages: text contrast WCAG AA
+  (4.5:1, large text 3:1, composed through opacity and translucent backgrounds), placeholder contrast, text under
+  11 px, a name for every button, link and field (a placeholder is not a name — VoiceOver gets `aria-label` from a
+  key in `data/strings/a11y.js` or the area's own strings), and nothing tapped that is not a button. Its
+  `a11y-lint.baseline.json` may only get shorter, like layout-lint's.
+
 ## Code
 
 - Plain JS globals, no build step. Top-level names are unique across files (`test/globals.test.js`).

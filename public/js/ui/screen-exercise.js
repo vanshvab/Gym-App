@@ -154,7 +154,7 @@ function viewEx(p){
      translation layer rewrites whatever is in the markup. */
   const nt=ST.exNotes&&ST.exNotes[id];
   h+='<div class="sectitle">Нотатки</div><div class="card">'+
-    '<textarea id="exnote" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
+    '<textarea id="exnote" aria-label="'+esc(t('a11y.exNote'))+'" data-id="'+esc(id)+'" maxlength="2000" rows="4" placeholder="Налаштування тренажера, хват, що відчуваєш, на що зважати наступного разу" '+
       'oninput="exNoteInput(this)" onblur="exNoteSave(this.dataset.id,this.value)"></textarea>'+
     '<p class="tiny dim" id="exnotestate" style="margin-top:6px">'+(nt&&nt.d?'Збережено '+esc(fmtD(nt.d)):'Зберігається на цьому пристрої')+'</p></div>';
 
@@ -292,7 +292,7 @@ function exMore(){window.__exn=(window.__exn||0)+1;render()}
 function viewExList(){
   const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
   const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
-  const top=uiStack('<input type="text" id="exq" placeholder="'+esc(tr('Пошук'))+'" autocomplete="off">',filterBar('ex'));
+  const top=uiStack('<input type="text" id="exq" aria-label="'+esc(t('a11y.exSearch'))+'" placeholder="'+esc(tr('Пошук'))+'" autocomplete="off">',filterBar('ex'));
   let body;
   if(FLTOPEN&&FLTOPEN.ctx==='ex')body=top+filterPanel('ex');
   else if(!list.length){

@@ -134,7 +134,7 @@ function viewMesoNew(){
   h+='<div class="sectitle">Дні</div>';
   MB.days.forEach((d,di)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread">'+
-      '<input type="text" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
+      '<input type="text" aria-label="'+esc(t('a11y.dayName'))+'" value="'+esc(d.name)+'" oninput="MB.days['+di+'].name=this.value" style="font-weight:600">'+
       '<button class="iconbtn" onclick="MB.days.splice('+di+',1);render()">✕</button></div>';
     d.slots.forEach((s,si)=>{
       const at='MB.days['+di+'].slots['+si+']', rr=repRange(exById(s.exId)), tk=exTrack(exById(s.exId)), ts=trackSlot(tk);
