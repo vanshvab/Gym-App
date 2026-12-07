@@ -19,6 +19,12 @@
      history   records of something that happened that are never removed at
                all, and are put BACK when an arriving state has lost them
                (SYNC_HISTORY). A list is usually both this and `gone`.
+     stamped   every record carries `at`, when the person decided it, and
+               nothing is ever removed from the list — putting one away
+               writes a value (`off`) instead. The join plus the per-record
+               stamp is then the whole protection, and it is finer than a
+               pick list: two devices that renamed different records keep
+               both.
      built     the app builds it from something else, or only ever adds to
                it, so there is nothing to protect. Each one says why.
 
@@ -57,6 +63,8 @@ const ARRAYS={
   'profile.bp':    'history',
   'profile.bf':    'history',
   'soreLog':       'history',
+  /* each record answered and stamped on its own */
+  'food.meals':    'stamped',
   /* nothing to protect */
   'food.recent':   'built: the last foods logged, read back off the log; no row is removed by hand',
   'extGone':       'built: ids of activities a watch export must not bring back, only ever added to',
@@ -66,6 +74,16 @@ const ARRAYS={
 const RULES=p=>String(ARRAYS[p]||'').split(' ');
 const hasRule=(p,r)=>RULES(p).some(x=>x===r||x.indexOf(r+':')===0);
 const field=p=>p.slice(p.lastIndexOf('.')+1);
+/* A path as it is written in the code: the last two names of it, so that
+   `food.meals` does not also match `profile.day.wk.meals`, which is a
+   different list that happens to end in the same word. A path of one name
+   has to be preceded by a dot or stand alone (`ST.extGone`). */
+const tailOf=p=>{
+  const parts=p.split('.');
+  return parts.length>1?parts.slice(-2).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\.')
+                       :'(?:^|[^\\w.])'+parts[0];
+};
+const tailsRe=(paths,after)=>new RegExp('(?:'+paths.map(tailOf).join('|')+')'+after);
 
 /* ---------- the tables, out of the app itself ---------- */
 function boot(){
@@ -104,6 +122,16 @@ function probe(){
   });
   return st;
 }
+/* Every file of the app, vendored libraries aside. */
+function srcFiles(){
+  const out=[];
+  (function w(d){for(const f of fs.readdirSync(d)){
+    const q=path.join(d,f);
+    if(fs.statSync(q).isDirectory()){if(f!=='vendor')w(q)}
+    else if(f.endsWith('.js'))out.push(q);
+  }})(path.join(ROOT,'public','js'));
+  return out;
+}
 const reaches=(pick,st)=>{const v=pick(st);return Array.isArray(v)&&typeof v[0]==='string'&&v[0][0]==='@'?v[0].slice(1):null};
 
 /* ---------- the four rules ---------- */
@@ -124,12 +152,7 @@ t('a list the app starts keeping later is one of the four kinds too',function(){
   /* blank() cannot be the whole answer: most of these are attached the first
      time somebody answers something (suppEdit, gymEdit, injuriesEdit…). The
      shape of that is an assignment of an empty array, so it can be found. */
-  const files=[];
-  (function w(d){for(const f of fs.readdirSync(d)){
-    const p=path.join(d,f);
-    if(fs.statSync(p).isDirectory()){if(f!=='vendor')w(p)}
-    else if(f.endsWith('.js'))files.push(p);
-  }})(path.join(ROOT,'public','js'));
+  const files=srcFiles();
   const known={}; Object.keys(ARRAYS).forEach(p=>{known[field(p)]=1});
   /* The names that are not state: a draft being built, a local accumulator. */
   const NOT_STATE={entries:1,sets:1,days:1,rows:1,out:1,list:1,parts:1,items:1,files:1};
@@ -196,6 +219,34 @@ t('every history is a row the merge puts back',function(){
   });
 });
 
+t('a stamped list stamps every record, and nothing is removed from it',function(){
+  /* Both halves are what makes the join enough on its own: a record with no
+     time cannot win against a stale copy, and a record REMOVED from a list
+     with no tombstone comes straight back. */
+  const stamped=Object.keys(ARRAYS).filter(p=>hasRule(p,'stamped'));
+  ok(stamped.length,'no stamped list to check, so this proves nothing');
+  const files=srcFiles();
+  const WRITE=tailsRe(stamped,'\\.push\\(');
+  const RM=new RegExp(tailsRe(stamped,'\\s*=\\s*[^;]*\\.filter\\(').source+'|'+
+                      tailsRe(stamped,'\\.splice\\(').source);
+  const bad=[], unstamped=[];
+  for(const p of files){
+    const lines=fs.readFileSync(p,'utf8').split('\n');
+    lines.forEach(function(line,i){
+      const where=path.relative(ROOT,p)+':'+(i+1)+'  '+line.trim().slice(0,70);
+      if(RM.test(line))bad.push(where);
+      /* The stamp goes on where the record is written, not merely somewhere
+         in the same file: `at` is set all over a file like food.js, and a
+         file-wide search would pass a writer that forgot it. */
+      if(!WRITE.test(line))return;
+      const near=lines.slice(Math.max(0,i-6),i+10).join('\n');
+      if(!/\bat\s*[:=]\s*(Date\.now\(\)|now\b)/.test(near))unstamped.push(where);
+    });
+  }
+  ok(!bad.length,'a record is removed from a stamped list, which has no tombstone, so it comes back:\n   '+bad.join('\n   '));
+  ok(!unstamped.length,'a record is added to a stamped list without the time it was decided, so a stale copy beats it:\n   '+unstamped.join('\n   '));
+});
+
 t('a list that is only built is never removed from by hand',function(){
   /* A removal from one of these would mean it is not "built" at all, and the
      rule on it is the wrong one. Each built list also says why in one line. */
@@ -204,13 +255,9 @@ t('a list that is only built is never removed from by hand',function(){
     const why=String(ARRAYS[p]);
     ok(/^built: .{20,}/.test(why),p+': a built list must say in one line why there is nothing to protect');
   });
-  const files=[];
-  (function w(d){for(const f of fs.readdirSync(d)){
-    const q=path.join(d,f);
-    if(fs.statSync(q).isDirectory()){if(f!=='vendor')w(q)}else if(f.endsWith('.js'))files.push(q);
-  }})(path.join(ROOT,'public','js'));
-  const names=built.map(field).join('|');
-  const RM=new RegExp('\\.(?:'+names+')\\s*=\\s*[^;]*\\.filter\\(|\\.(?:'+names+')\\.splice\\(');
+  const files=srcFiles();
+  const RM=new RegExp(tailsRe(built,'\\s*=\\s*[^;]*\\.filter\\(').source+'|'+
+                      tailsRe(built,'\\.splice\\(').source);
   const bad=[];
   for(const p of files){
     fs.readFileSync(p,'utf8').split('\n').forEach(function(line,i){

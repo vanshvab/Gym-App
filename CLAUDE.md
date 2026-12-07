@@ -46,9 +46,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - Removing a record from a synced list calls `dropRec(kind, id)` (`core/store.js`) in the same breath. States are merged
   by joining arrays on id, so a record this device no longer has is otherwise taken straight back off the one that
   still has it. `test/sync.test.js` scans for a removal with no tombstone nearby and fails on it.
-- Every list in the state is one of four kinds, and `test/sync-picks.test.js` holds all of them and fails on a new list
+- Every list in the state is one of five kinds, and `test/sync-picks.test.js` holds all of them and fails on a new list
   that is none: a RECORD of something that happened (tombstone, `SYNC_GONE`, usually also `SYNC_HISTORY`); a list of
-  TICKS the person flips both ways (`SYNC_PICKS`); or one the app only ever builds or adds to, which says why in a line.
+  TICKS the person flips both ways (`SYNC_PICKS`); a STAMPED list whose records each carry `at` and are never removed,
+  only switched off, which the test checks at the line that writes the record; or one the app only ever builds or adds
+  to, which says why in a line.
   A tick is not a tombstone: a tombstone is forever, so it would make taking omega-3 again impossible. The whole list is
   one answer instead, stamped as it changes, and the side that answered later takes it entire — shorter included. A
   tombstoned kind that the merge never reads fails there too; `dropRec('bfai')` was written for months and read nowhere.
