@@ -145,6 +145,10 @@ strings('food',{
   waterBarDay:  ['{day}: {ml} ml. Open this day', '{day}: {ml} мл. Відкрити цей день'],
   waterBarNone: ['{day}: nothing logged. Open this day', '{day}: нічого не записано. Відкрити цей день'],
   waterL:       ['{v} L', '{v} л'],
+  waterOver:    ['{ml} ml over the goal', '{ml} мл понад ціль'],
+  waterUnitMl:  ['ml', 'мл'],
+  waterUnitGl:  ['glasses', 'скл.'],
+  waterUnitOz:  ['fl oz', 'унц.'],
 
   /* strategy: what feeds the model */
   modelTitle:   ['What feeds the model', 'Що живить модель'],

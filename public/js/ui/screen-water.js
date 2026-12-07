@@ -6,58 +6,72 @@
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
-/* The bottle: a real silhouette — cap, neck, rounded shoulders — with the
-   water clipped to it, a gradient for depth, a surface that moves, and
-   quarter marks on the glass. The water stays water-coloured past the goal;
-   reaching it is marked with a check, not by turning the water green. */
-const WB_BODY='M31 24 L31 29 C31 35 12 37 12 52 L12 130 Q12 144 26 144 L54 144 Q68 144 68 130 L68 52 C68 37 49 35 49 29 L49 24 Z';
-function waterBottle(ml,goal){
-  const pct=goal>0?Math.max(0,Math.min(1,ml/goal)):0, done=goal>0&&ml>=goal;
+/* The bottle: a clear wide-mouth trail bottle drawn from scratch — straight
+   cylinder, rounded shoulders, wide neck, a cap on a loop. Own shapes, no
+   maker's name or mark on it.
+   The water inside rises in proportion to what was drunk against the goal
+   (full line = the goal, at the foot of the shoulders); past the goal it climbs
+   a little way into the shoulders and the readout says by how much.
+   Two scales stand on the glass. Right: millilitres, at quarters of the goal.
+   Left: the same height in the unit the language drinks by — glasses of the
+   serving, or fluid ounces in English (domain/water.js, waterGlassMarks and
+   waterOzMarks). Together they replace the old row of twelve glasses, which
+   said the same thing a second time.
+   When water has just been added the level rises from where it was and the
+   surface splashes once; with reduced motion nothing moves (index.html).
+   Units are pixels (viewBox = the size it is shown at), so the labels are a
+   real 11px. */
+const WB_Y1=166, WB_H=110, WB_OVER=.12;   /* floor, height of 100 %, headroom past it */
+const WB_BODY='M46 30 L46 32 C46 40 30 42 30 58 L30 150 Q30 166 46 166 L78 166 Q94 166 94 150 L94 58 C94 42 78 40 78 32 L78 30 Z';
+const wbY=f=>WB_Y1-WB_H*f;
+function waterLevel(ml,goal){return goal>0?Math.max(0,Math.min(1+WB_OVER,ml/goal)):0}
+function waterBottle(ml,goal,prev){
+  const lv=waterLevel(ml,goal), done=goal>0&&ml>=goal;
   const id='wb'+(waterBottle.n=(waterBottle.n||0)+1);
-  const y0=40, y1=144, top=y1-(y1-y0)*pct;
+  const top=wbY(lv), rise=prev!=null&&ml>prev?Math.max(0,wbY(waterLevel(prev,goal))-top):0;
   /* one period of the surface is 40 units; the path is drawn over twice the
      width so sliding it by one period loops seamlessly */
   let wave='M-40 '+top.toFixed(1);
-  for(let x=-40;x<120;x+=40)wave+=' q10 -3.2 20 0 q10 3.2 20 0';
-  wave+=' L120 150 L-40 150 Z';
-  let ticks='';[.25,.5,.75].forEach(f=>{const y=(y1-(y1-y0)*f).toFixed(1);ticks+='<line x1="60" x2="66" y1="'+y+'" y2="'+y+'"/>'});
-  return'<svg class="wbot" viewBox="0 0 80 150" role="img" aria-label="'+esc(tr('Вода'))+' '+fmtNum(fnum(ml))+' / '+fmtNum(fnum(goal))+'">'+
+  for(let x=-40;x<140;x+=40)wave+=' q10 -3.2 20 0 q10 3.2 20 0';
+  wave+=' L140 180 L-40 180 Z';
+  const en=LANGUAGE()==='en';
+  const marks=waterMarks(goal), aux=en?waterOzMarks(goal):waterGlassMarks(goal,waterState().serve);
+  let sc='';
+  marks.forEach(function(m){const y=wbY(m.f).toFixed(1);
+    sc+='<line class="wbtk" x1="94" x2="100" y1="'+y+'" y2="'+y+'"/><text class="wbt" x="104" y="'+(+y+4)+'">'+fmtNum(m.ml)+'</text>'});
+  aux.forEach(function(m){const y=wbY(m.f).toFixed(1);
+    sc+='<line class="wbtk'+(m.label?'':' mi')+'" x1="'+(m.label?24:27)+'" x2="30" y1="'+y+'" y2="'+y+'"/>'+
+       (m.label?'<text class="wbt e" x="20" y="'+(+y+4)+'">'+fmtNum(m.n)+'</text>':'')});
+  if(marks.length)sc+='<text class="wbt u" x="104" y="'+(wbY(1)-12)+'">'+esc(t('food.waterUnitMl'))+'</text>'+
+    (aux.length?'<text class="wbt u e" x="20" y="'+(wbY(1)-12)+'">'+esc(t(en?'food.waterUnitOz':'food.waterUnitGl'))+'</text>':'');
+  return'<svg class="wbot" viewBox="0 0 138 176" role="img" aria-label="'+esc(tr('Вода'))+' '+fmtNum(fnum(ml))+' / '+fmtNum(fnum(goal))+'">'+
     '<defs><clipPath id="'+id+'c"><path d="'+WB_BODY+'"/></clipPath>'+
       '<linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1f6fe5"/></linearGradient>'+
-      '<linearGradient id="'+id+'s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
-    /* cap with ridges */
-    '<rect x="29" y="2" width="22" height="14" rx="4" class="wbcap"/>'+
-    '<path d="M33 5v8M37 5v8M41 5v8M45 5v8" class="wbrid"/>'+
-    '<rect x="31" y="15" width="18" height="10" rx="2" class="wbneck"/>'+
+      '<linearGradient id="'+id+'s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".16" stop-color="#fff" stop-opacity=".30"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
+    /* the loop the cap hangs on, behind the neck */
+    '<path class="wbloop" d="M48 11 C32 11 32 31 47 31"/>'+
+    /* cap, with grip ridges, and the neck thread under it */
+    '<rect x="44" y="3" width="36" height="17" rx="5" class="wbcap"/>'+
+    '<path d="M51 7v9M56 7v9M61 7v9M66 7v9M71 7v9" class="wbrid"/>'+
+    '<rect x="46" y="19" width="32" height="11" rx="2" class="wbneck"/>'+
+    '<path d="M46 24h32" class="wbrid2"/>'+
     /* empty glass */
     '<path d="'+WB_BODY+'" class="wbglass"/>'+
-    /* water */
-    (pct>0?'<g clip-path="url(#'+id+'c)"><path class="wbwave" d="'+wave+'" fill="url(#'+id+'g)"/>'+
-      '<path class="wbwave b" d="'+wave+'" fill="url(#'+id+'g)" opacity=".45"/></g>':'')+
-    /* shine and marks over everything */
+    /* water: clipped to the glass, rises from where it was */
+    (lv>0?'<g clip-path="url(#'+id+'c)"><g'+(rise>0?' class="wbrise" style="--dy:'+rise.toFixed(1)+'px"':'')+'>'+
+      '<g'+(rise>0?' class="wbsplash"':'')+'><path class="wbwave" d="'+wave+'" fill="url(#'+id+'g)"/>'+
+      '<path class="wbwave b" d="'+wave+'" fill="url(#'+id+'g)" opacity=".45"/></g></g></g>':'')+
+    /* shine over everything, the wall's inner edge, then the outline */
     '<path d="'+WB_BODY+'" fill="url(#'+id+'s)"/>'+
-    '<g class="wbtick">'+ticks+'</g>'+
+    '<path d="M34 60 V148" class="wbwall"/>'+
     '<path d="'+WB_BODY+'" class="wbline"/>'+
-    (done?'<g transform="translate(52 118)"><circle r="11" class="wbok"/><path d="M-5 0l3.5 3.5L5.5-4" class="wbokm"/></g>':'')+
+    '<g>'+sc+'</g>'+
+    (done?'<g transform="translate(62 138)"><circle r="11" class="wbok"/><path d="M-5 0l3.5 3.5L5.5-4" class="wbokm"/></g>':'')+
     '</svg>';
 }
-/* The glasses: tumblers, narrower at the foot, each filled to what was
-   drunk of it, the half-finished one half full. Over about a dozen the row
-   stops being countable, so past that the bottle carries it alone. */
-function waterGlasses(ml,goal,serve){
-  if(!(goal>0)||!(serve>0))return'';
-  const n=Math.ceil(goal/serve);
-  if(n>14)return'';
-  let h='<div class="wglasses">';
-  for(let i=0;i<n;i++){
-    const f=Math.max(0,Math.min(1,(ml-i*serve)/serve)), y=4+24*(1-f);
-    h+='<svg class="wg" viewBox="0 0 20 30" aria-hidden="true"><defs><clipPath id="wgc'+i+'"><path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z"/></clipPath></defs>'+
-      '<path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z" class="wgg"/>'+
-      (f>0?'<rect x="0" y="'+y.toFixed(1)+'" width="20" height="30" clip-path="url(#wgc'+i+')" class="wgw'+(f<1?' part':'')+'"/>':'')+
-      '<path d="M2 3 L18 3 L16 27 Q16 28 15 28 L5 28 Q4 28 4 27 Z" class="wgl"/></svg>';
-  }
-  return h+'</div>';
-}
+/* What was drawn last per day, so a rise can start from it. A screen-only
+   memory of the picture, not state: nothing here is stored or synced. */
+const waterDrawn={};
 
 /* The card on the food tab. Absent entirely until the tracker is switched
    on: see domain/water.js for why it is off by default. */
@@ -67,9 +81,10 @@ function waterCard(){
      yesterday is entered on yesterday. Nothing is drunk on a day ahead. */
   const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), dq="'"+d+"'";
   const goal=waterGoal(), ml=waterOf(d), serve=waterState().serve;
-  const left=Math.max(0,goal-ml);
+  const left=Math.max(0,goal-ml), over=goal>0?Math.max(0,ml-goal):0, prev=waterDrawn[d];
+  waterDrawn[d]=ml;
   let h='<div class="sectitle">Вода</div><div class="card"><div class="wrow">'+
-    '<div class="wleft">'+waterBottle(ml,goal)+'</div>'+
+    '<div class="wleft">'+waterBottle(ml,goal,prev)+'</div>'+
     '<div class="grow">'+
       '<div class="readout"><b class="num">'+fmtNum(fnum(ml))+'</b><span>'+
         /* "/ 2500 ml" rather than "з 2500 мл": the preposition would need a
@@ -77,9 +92,8 @@ function waterCard(){
            words. The slash says the same thing in both languages. */
         (goal>0?'/ '+fmtNum(fnum(goal))+' мл':'мл сьогодні')+'</span></div>'+
       '<div class="tiny dim" style="margin-top:2px">'+
-        (left>0?fmtNum(fnum(left))+' мл лишилось':'ціль набрано')+
+        (left>0?fmtNum(fnum(left))+' мл лишилось':over>0?esc(t('food.waterOver',{ml:fmtNum(fnum(over))})):'ціль набрано')+
         (waterGoalSource()==='default'?' · '+esc(tr('орієнтир, поки не зважишся')):'')+'</div>'+
-      waterGlasses(ml,goal,serve)+
     '</div></div>';
   h+='<div class="wbtns">'+
     '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+fmtNum(fnum(serve))+' мл</button>'+

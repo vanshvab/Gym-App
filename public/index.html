@@ -314,29 +314,37 @@ main{padding-block:8px 44px;
 .cc.now{outline:1.5px solid var(--fg);outline-offset:1.5px}
 
 /* ---- water ----
-   A bottle that fills, a row of glasses and the week under it. The bottle
-   carries the day at a glance; the glasses say how many servings that is,
-   which is the unit a person actually drinks in. */
+   A bottle that fills, with its own scales (ml, and glasses or fl oz), and the
+   week under it. The scales are what the row of glasses used to say. */
 .wrow{display:flex;gap:14px;align-items:center}
 .wleft{flex:0 0 auto}
-.wbot{display:block;width:76px;height:auto;overflow:visible}
+.wrow .grow{min-width:0}
+.wrow .readout{flex-wrap:wrap;gap:0 7px}
+.wrow .readout b{font-size:32px}
+.wbot{display:block;width:138px;height:auto;flex:none;overflow:visible}
 .wbcap{fill:var(--fg-2)}
 .wbrid{stroke:var(--tile);stroke-width:1.4;stroke-linecap:round;opacity:.5}
-.wbneck{fill:color-mix(in srgb,var(--fg) 14%,transparent)}
+.wbrid2{stroke:color-mix(in srgb,var(--fg) 22%,transparent);stroke-width:1.2}
+.wbloop{fill:none;stroke:var(--fg-2);stroke-width:2.4;stroke-linecap:round}
+.wbneck{fill:color-mix(in srgb,var(--fg) 12%,transparent)}
 .wbglass{fill:color-mix(in srgb,#7cc4ff 10%,var(--ctl))}
-.wbline{fill:none;stroke:color-mix(in srgb,var(--fg) 22%,transparent);stroke-width:1.6}
-.wbtick line{stroke:color-mix(in srgb,var(--fg) 30%,transparent);stroke-width:1.4;stroke-linecap:round}
+.wbline{fill:none;stroke:color-mix(in srgb,var(--fg) 26%,transparent);stroke-width:1.6;stroke-linejoin:round}
+.wbwall{fill:none;stroke:color-mix(in srgb,var(--fg) 14%,transparent);stroke-width:1.2;stroke-linecap:round}
+.wbtk{stroke:color-mix(in srgb,var(--fg) 45%,transparent);stroke-width:1.4;stroke-linecap:round}
+.wbtk.mi{stroke:color-mix(in srgb,var(--fg) 28%,transparent)}
+.wbt{font-size:11px;font-weight:500;fill:var(--fg-3);font-variant-numeric:tabular-nums}
+.wbt.e{text-anchor:end}
+.wbt.u{font-weight:600}
 .wbwave{animation:wbw 3.2s linear infinite}
 .wbwave.b{animation-duration:4.8s;animation-direction:reverse}
 @keyframes wbw{from{transform:translateX(0)}to{transform:translateX(40px)}}
-@media (prefers-reduced-motion:reduce){.wbwave{animation:none}}
+.wbrise{animation:wbr .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes wbr{from{transform:translateY(var(--dy))}to{transform:translateY(0)}}
+.wbsplash{transform-box:fill-box;transform-origin:50% 0;animation:wbs .8s ease-out}
+@keyframes wbs{0%{transform:scaleY(1)}30%{transform:scaleY(2.2)}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.wbwave,.wbrise,.wbsplash{animation:none}}
 .wbok{fill:var(--tile);stroke:#1f6fe5;stroke-width:2}
 .wbokm{fill:none;stroke:#1f6fe5;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.wglasses{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
-.wg{width:16px;height:24px;display:block}
-.wgg{fill:color-mix(in srgb,#7cc4ff 8%,var(--ctl))}
-.wgw{fill:#3b8cf0}.wgw.part{fill:#7cb8f5}
-.wgl{fill:none;stroke:color-mix(in srgb,var(--fg) 25%,transparent);stroke-width:1.3;stroke-linejoin:round}
 .idnum{flex-direction:row!important;align-items:center;gap:8px}
 .idv.idnum input{width:3.4ch;flex:0 0 auto;max-width:none;text-align:left;font-variant-numeric:tabular-nums;letter-spacing:0}
 .idv input[type=date]{min-height:24px;color:var(--fg)}
@@ -567,7 +575,8 @@ button.bpslot{font:inherit;padding:0}
 .idv .seg{width:100%}
 .menu .idrow .idreq{width:auto;min-height:0;border:0;background:none;justify-content:flex-start;padding:0;font-size:var(--fs-xs);font-weight:600;color:var(--hi)}
 .qabtn svg{vertical-align:-3px;margin-right:4px}
-.wbtns{display:grid;grid-template-columns:1fr 1fr 48px 48px;gap:8px;margin-top:14px}
+.wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 44px;gap:8px;margin-top:14px}
+.wbtns .btn{padding-left:8px;padding-right:8px;white-space:nowrap}
 .wbtns .wic{padding:0;display:grid;place-items:center}
 .wbtns .wic:disabled{opacity:.35}
 /* The water week: seven columns, each a button that opens its day. No gap
