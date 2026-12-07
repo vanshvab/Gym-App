@@ -2952,6 +2952,33 @@ button[aria-busy="true"]:disabled{opacity:1}
 }
 .k-bar>.k-btn{flex:0 0 auto}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
+/* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
+   (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
+.placts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-2)}
+.placts .k-btn{padding:0 var(--sp-3);min-width:0}
+.plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
+.plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
+  background:none;color:var(--fg);font:inherit;text-align:left}
+.plfchev{flex:none;display:grid;place-items:center;width:var(--sp-5);color:var(--fg-3)}
+.plfname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-lg);font-weight:700}
+.plfn{flex:none;color:var(--fg-3);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.plftog .pill{flex:none;min-height:24px;padding:0 var(--sp-2);font-size:var(--fs-xs)}
+.plfmore{flex:none;width:var(--tap);height:var(--tap)}
+.plrow .pill{flex:none;min-height:26px;padding:0 var(--sp-3);font-size:var(--fs-xs)}
+/* A program's name and where it stands are never cut short: on a narrow phone they wrap. */
+.plrow .k-label,.plrow .k-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.plfolder{gap:var(--sp-1)}
+.plfempty{margin:0;padding:var(--sp-2) 0}
+#plansentry{margin-bottom:var(--sp-3)}
+/* Switching away from a block (ui/plan-switch.js): what it does, as three short facts. */
+.pswbody{display:flex;flex-direction:column;gap:var(--sp-3)}
+.pswbody p{margin:0}
+.pswfacts{display:flex;flex-direction:column;gap:var(--sp-2);margin:0;padding:var(--sp-3);border-radius:var(--r-sm);background:var(--ctl)}
+.pswfact{display:flex;flex-direction:column;gap:2px}
+.pswfact dt,.pswfact dd{margin:0}
+/* Its three actions stand on the sheet's bottom edge; on a short phone the facts scroll under them. */
+.pswacts{position:sticky;bottom:0;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3) 0 var(--sp-1);background:var(--tile)}
+.sheet h3:has(+ .pswbody){margin-bottom:var(--sp-3)}
 /* My day (ui/screen-day.js): a meal row is its time and a trash icon; the weekday picker sits under its label. */
 .dayml .dtf{flex:1;min-width:0}
 .daywd{flex-wrap:wrap}
@@ -2993,6 +3020,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/net.js"></script>
+<script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prog.js"></script>
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/stats.js"></script>
@@ -3010,7 +3038,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/stimulus.js"></script>
 <script src="js/domain/meso.js"></script>
 <script src="js/domain/plan-list.js"></script>
+<script src="js/domain/plan-folders.js"></script>
 <script src="js/domain/week-flow.js"></script>
+<script src="js/domain/plan-status.js"></script>
 <script src="js/domain/ex-progress.js"></script>
 <script src="js/domain/warmup.js"></script>
 <script src="js/domain/plates.js"></script>
@@ -3106,6 +3136,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-mbquick.js"></script>
 <script src="js/ui/screen-onboard.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
+<script src="js/ui/plan-switch.js"></script>
+<script src="js/ui/screen-plans.js"></script>
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/screen-food.js"></script>
 <script src="js/ui/screen-checkin.js"></script>

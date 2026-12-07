@@ -34,10 +34,11 @@ const SCREENS=[
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'bpCmp',params:{}}]", "NAV=[{screen:'bpCam',params:{}}]", "NAV=[{screen:'bfAi',params:{}}]", "NAV=[{screen:'how',params:{}}]",
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
+  "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','waterSheet','gymSheet','dataSheet',
-  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet'];
+  'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst'];
 
 (async function(){
   const p=await boot({lang:'uk',seed:'lifter'});

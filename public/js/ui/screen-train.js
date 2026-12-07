@@ -59,7 +59,7 @@ function viewTrainBody(m){
      column of slogans: a person with no plan needs to know what to tap.
      Two routes in, and the one that imports a history from another app,
      which is the third real way someone arrives here. */
-  if(!m)return(ST.planDraft?planDraftCard():'')+
+  if(!m)return plansEntry()+(ST.planDraft?planDraftCard():'')+
     '<div class="card" style="margin-top:4px">'+
     uiTitle(esc(tr('З чого почнемо')),{sub:esc(tr('Далі сети, запас до відмови й розвантаження веде застосунок.'))})+
     '<button class="btn block primary" style="margin-top:18px" onclick="go(\'how\')">Обрати готову програму</button>'+
@@ -71,7 +71,7 @@ function viewTrainBody(m){
       sub:t('train.historySub',{n:ST.sessions.length,date:fmtDate(ST.sessions.reduce((a,x)=>x.date>a?x.date:a,''))}),chev:true,onclick:"go('history')"})])+'</div>'+trainTiles():'');
 
   const cur=mesoWeek(m), w=viewWeek(m), dl=isDeload(m,w), fin=mesoFinished(m);
-  let h=reopenCard(m)+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
+  let h=plansEntry()+reopenCard(m)+(fin?'':overdueCard(m,w))+trainSignals(m)+trainBento(m,w);
   h+='<div class="sechead"><div class="sectitle">Тижні</div>'+infoBtn('RIR')+'</div>';
   h+='<div class="weeks">';
   /* A block shows all of its weeks: that is its shape. A plan run without a
@@ -239,7 +239,10 @@ function deloadUndoTap(id){
 }
 function startRepeat(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  activateMeso(repeatMeso(m));VW=null;NAV=[];toast('Новий блок розпочато');render();
+  planSwitch({off:null,go:function(){
+    const next=repeatMeso(m);activateMeso(next);planMove(next,planFolderOf(m));
+    VW=null;NAV=[];toast('Новий блок розпочато');render();
+  }});
 }
 
 /* The tab opens on what matters today, in tiles, before any list. */
@@ -368,7 +371,12 @@ function newSetFor(tk,w){
   if(tk==='dur'){st.w='';st.reps='';st.rir=''}
   return st;
 }
-function beginDay(m,dayIdx,week){
+/* `off` — one workout off plan (ui/plan-switch.js): the day is taken from
+   `m` as it stands, but the workout belongs to no plan. It carries no plan id
+   and no week, so it marks no day of any block done, moves no week on and
+   feeds no plan's progression; it is history, and the week's volume counts
+   it like any other session. `m` may be a plan that was never stored. */
+function beginDay(m,dayIdx,week,off){
   const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
   const entries=day.slots.map((sl,si)=>{
     const ex=exById(sl.exId), ks=ex?ex.pri:[];
@@ -410,7 +418,11 @@ function beginDay(m,dayIdx,week){
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
-  ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
+  ST.draft=off?
+    {id:uid(),date:today(),started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:soreFb,
+      off:{from:m.name||'',day:dayBare(day.name)},dayName:dayBare(day.name),title:{off:true,name:dayBare(day.name)},
+      entries,plan:planSnapshot(entries),rest:null,fin:{}}:
+    {id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
     dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
@@ -449,7 +461,7 @@ function viewLog(){
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
      the tabs, and the same bar brings the lifter back here. */
-  const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'Без блоку';
+  const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):d.off?t('plans.offLogSub'):'Без блоку';
   let h='<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
@@ -1329,5 +1341,6 @@ function draftTitle(d){
   const T=d.title;
   if(!T||typeof T!=='object')return d.dayName||'—';
   const name=dayBare(T.name);
+  if(T.off)return t('plans.offLogTitle',{name});
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});
 }

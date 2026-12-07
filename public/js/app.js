@@ -23,6 +23,8 @@ function viewFor(cur,ob){
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learn')return viewLearn();
     if(cur.screen==='how')return viewHow();
+    if(cur.screen==='plans')return viewPlans();
+    if(cur.screen==='planFolder')return viewPlanFolder(cur.params);
     if(cur.screen==='strategy')return viewStrategy();
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
@@ -140,6 +142,7 @@ function render(){
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);
   try{afterRenderEx()}catch(e){}
   try{chatFit()}catch(e){}
+  try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
@@ -172,6 +175,8 @@ try{normalizeFood()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
+/* One plan on, by the latest decision any device made (domain/plan-status.js). */
+try{if(normalizePlans())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
 try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they

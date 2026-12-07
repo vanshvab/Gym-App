@@ -226,7 +226,10 @@ function piFit(name,ex){
    (data/ex-match.js). Only an exact match carries an exercise; a similar one
    carries candidates and waits for the person — nothing is substituted. */
 function programDraft(prog){
-  return{name:prog.name||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
+  /* `from` — the app the program came from, when the reader knows it: a
+     program brought over from Hevy is filed with the others from there
+     (draftToPlan, dirName). */
+  return{name:prog.name||'',from:prog.source||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
     let r=matchExercise(it.name,{aiIds:it.aiIds});
     /* nothing in the catalogue: a new exercise is proposed — or, when one of
        the person's own already has this name, that one is offered instead */
@@ -283,7 +286,10 @@ function piMakeMissing(dr){
   return made;
 }
 function draftToPlan(dr){
-  return{name:dr.name||'',kind:'custom',src:'import',
+  /* A Hevy folder is a program here (its routines are the days), so it keeps
+     the folder's name and lands in a folder of its own kind, "Hevy", beside
+     whatever else came from there (ui/screen-onboard.js, runStartNow). */
+  return{name:dr.name||'',kind:'custom',src:'import',dirName:dr.from==='hevy'?'Hevy':'',
     days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(it=>{
       const ex=exById(it.exId), tk=ex?exTrack(ex):'wr';
       /* a block of time keeps its minutes as written, or the kind's default */

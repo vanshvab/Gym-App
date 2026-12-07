@@ -162,13 +162,15 @@ function viewHow(first){
     /* What happens afterwards is the same either way and will be obvious
        the first time it happens; it did not need forty words here, in front
        of a person who has not chosen anything yet. */
-    uiTitle(esc(tr('Що тренуємо?')),{sub:esc(tr('Далі однаково: записуєш сети — наступний тиждень підлаштовується.'))})+planDraftCard()+
+    uiTitle(esc(tr('Що тренуємо?')),{sub:esc(tr('Далі однаково: записуєш сети — наступний тиждень підлаштовується.'))})+
+    /* The lifter's own programmes first: the one they are looking for is more
+       often one they already have than a new one. */
+    (first?'':plansEntry())+planDraftCard()+
     '<div class="stack">'+
     opt('Готова програма','Все тіло, верх/низ, штовхай/тягни/ноги — або фокус на одній зоні.',"go('lib')")+
     opt('Свій план','Свої дні, вправи, сети й повтори з нуля.',"mbQuick()")+
     opt('Перенести програму','З Hevy, PDF, фото, таблиці чи тексту.',"go('progImport')")+
     '</div>'+
-    planRows()+
     /* The way past. The first two steps each had one — "продовжити без
        акаунта", "ні, починаю з нуля" — and this one had none, so anybody who
        did not want to build a plan right now was held here with the tab bar
@@ -306,6 +308,14 @@ function viewRun(){
    domain/meso.js (startPlan); this reads the screen, reports and moves on. */
 function runStart(){
   const P=RUN; if(!P)return;
+  /* Starting this plan switches the one that is on off; when that would leave
+     a block unfinished the lifter is asked first (ui/plan-switch.js). A plan
+     that replaces itself — a day added to it — is an edit, not a switch. */
+  if(P.onto||!(P.days||[]).some(d=>d&&d.slots&&d.slots.length)){runStartNow();return}
+  planSwitch({off:planOffOfDays(String(P.name||'').trim()||P.src||'',P.days),go:runStartNow});
+}
+function runStartNow(){
+  const P=RUN; if(!P)return;
   const r=startPlan({name:String(P.name||'').trim()||P.src||'Мій план',days:P.days,run:P.run,
     weeks:planWeeks(P),startRIR:P.startRIR,endRIR:P.endRIR,kind:P.kind,tpl:P.tpl,focus:P.focus});
   if(!r.ok){toast('Додай хоча б одну вправу');return}
@@ -318,6 +328,10 @@ function runStart(){
     ST.mesos=(ST.mesos||[]).filter(function(m){return m.id!==P.onto});
     save();
   }
+  /* A plan started from inside a folder, or brought over from an app whose
+     plans are kept together, lands in that folder (domain/plan-folders.js). */
+  if(P.dir&&planFolderById(P.dir))planMove(r.meso,P.dir);
+  else if(P.dirName){const f=planFolderNamed(P.dirName);planMove(r.meso,f?f.id:planFolderAdd(P.dirName))}
   /* A plan that came through the builder was its draft; it is a plan now. */
   if(P===MB){ST.planDraft=null;MB=null;save()}
   RUN=null;VW=null;NAV=[];TAB='train';
@@ -540,7 +554,7 @@ function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0
    two ends of the RIR ramp are what the fields open on. */
 function runFromPlan(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
-  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus});
+  const P=planState({name:repeatMeso(m).name,src:m.name,days:weekOneDays(m),kind:m.kind,tpl:m.tpl,focus:m.focus,dir:planFolderOf(m)});
   if(!m.plain){P.startRIR=m.startRIR;P.endRIR=m.endRIR}
   runOpen(P);
 }

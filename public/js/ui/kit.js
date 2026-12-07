@@ -145,7 +145,7 @@ function uiBack(js){
 }
 function uiRow(o){
   const tag=o.onclick?'button type="button"':'div', end=o.onclick?'button':'div';
-  return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.del?' data-del="'+uiAttr(o.del)+'"':'')+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
+  return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.del?' data-del="'+uiAttr(o.del)+'"':'')+(o.attr?' '+o.attr:'')+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
     (o.pic?'<span class="k-pic">'+o.pic+'</span>':'')+
     '<span class="k-main"><span class="k-label">'+(o.raw?o.label:esc(tr(o.label)))+'</span>'+
       (o.sub?'<span class="k-sub">'+(o.raw?o.sub:o.rawSub?esc(o.sub):esc(tr(o.sub)))+'</span>':'')+'</span>'+

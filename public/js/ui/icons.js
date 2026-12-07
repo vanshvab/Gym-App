@@ -11,6 +11,7 @@
    nothing rather than a broken box.                                        */
 const ICON={
 "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+"folder": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
 "archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />",
 "back": "<path d=\"m15 18-6-6 6-6\" />",
 "barbell": "<rect x=\"1.5\" y=\"8\" width=\"3\" height=\"8\" rx=\"1.2\"/><rect x=\"4.5\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.6\"/><path d=\"M8.5 12h7\"/><rect x=\"15.5\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.6\"/><rect x=\"19.5\" y=\"8\" width=\"3\" height=\"8\" rx=\"1.2\"/>",

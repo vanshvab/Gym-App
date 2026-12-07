@@ -714,7 +714,7 @@ function exHurts(exId,area){
    workout in a sheet. Everything older lives on its own screen, by month.
    A wall of fifteen full receipts pushed the data settings off the page. */
 const HIST_STRIP=6;
-function histName(s){return (s.dayName||'Тренування').replace(/^D\d+\s*·\s*/,'').replace(/\s*·\s*W\d+$/,'')}
+function histName(s){if(s&&s.off)return t('plans.offLogTitle',{name:s.dayName||s.off.day||''});return (s.dayName||'Тренування').replace(/^D\d+\s*·\s*/,'').replace(/\s*·\s*W\d+$/,'')}
 function histVol(v){return v>=1000?(Math.round(v/100)/10).toLocaleString(LOC())+' т':v.toLocaleString(LOC())+' кг'}
 function historyStrip(){
   const all=ST.sessions;

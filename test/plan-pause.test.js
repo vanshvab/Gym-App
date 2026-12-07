@@ -1,6 +1,12 @@
 /* OVERHUMAN — a plan put on pause keeps its place; back after more than ten
    days, the lifter is asked to repeat the last week
 
+   Since 2026-12-07 a break of more than 14 days advises a new block from
+   week 1 instead, and "repeat the last week" stays on offer under it
+   (domain/plan-status.js, planReturnAdvice; test/plan-switch.test.js checks
+   which of the three is advised when). What is checked HERE is unchanged:
+   what Repeat and Carry on do to the plan.
+
    Decided with the owner (2026-12-06): switching to another program pauses a
    mesocycle in its exact state (week + days done) and Continue brings it
    back there. After a pause of more than 10 days (illness, holiday) the app
@@ -37,7 +43,7 @@ async function scenario(lang,daysLater,choice){
   must(before.cur===4&&before.weeks===4,'the fixture block should stand at week 4 of 4 (+deload), got '+JSON.stringify([before.cur,before.weeks]));
   await p.clock.setFixedTime(new Date(Date.now()+daysLater*864e5));
   const id=await a.value("ST.mesos.find(x=>x.name==='Upper/Lower').id");
-  await a.screen("NAV=[{screen:'how',params:{}}]",'.plrow[data-plan="'+id+'"]');
+  await a.screen("NAV=[{screen:'plans',params:{}}]",'.plrow[data-plan="'+id+'"]');
   await p.click('.plrow[data-plan="'+id+'"]');await p.waitForTimeout(120);
   await p.click('#scrim [data-act="play"]');await p.waitForTimeout(150);
   const asked=!!(await p.$('#pauserepeat'));

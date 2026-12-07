@@ -67,7 +67,6 @@ strings('train',{
   doRest:           ['Do the days left', 'Зробити дні, що лишились'],
 
   /* the lifter's plans (ui/plan-sheet.js) */
-  yourPlans:        ['Your plans', 'Твої плани'],
   planActive:       ['Active', 'Активний'],
   planSub:          ['{days} days · {ex} exercises', 'Днів: {days} · вправ: {ex}'],
   planAtWeek:       ['week {w} of {of}', 'тиждень {w} з {of}'],
@@ -94,7 +93,6 @@ strings('train',{
   pauseWhy:         ['After a break like this, part of the strength needs a week to come back. Repeating week {prev} first is easier on the joints; week {w} follows it, and the block grows by a week.', 'Після такої перерви сила повертається не одразу — на це йде близько тижня. Якщо спершу повторити тиждень {prev}, суглобам буде легше; тиждень {w} піде слідом, а блок стане на тиждень довшим.'],
   pauseRepeat:      ['Repeat week {w} (recommended)', 'Повторити тиждень {w} (рекомендовано)'],
   pauseGo:          ['Carry on with week {w}', 'Продовжити з тижня {w}'],
-  archiveN:         ['Archive · {n}', 'Архів · {n}'],
   planDelete:       ['Delete plan', 'Видалити план'],
   planDeleteQ:      ['Delete “{name}”?', 'Видалити «{name}»?'],
   planDeleteBody:   ['The plan goes for good. Your logged workouts stay in the history.', 'План зникне назавжди. Записані тренування лишаться в історії.'],

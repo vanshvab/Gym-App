@@ -13,6 +13,9 @@ const SCREENS=[
   ['profile',    "TAB='me';NAV=[]"],
   ['library',    "NAV=[{screen:'lib',params:{}}]"],
   ['how',        "NAV=[{screen:'how',params:{}}]"],
+  /* My programs: the list with a folder in it, and the folder's name screen. */
+  ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}NAV=[{screen:'plans',params:{}}]"],
+  ['folder name', "NAV=[{screen:'planFolder',params:{}}]"],
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
   ['activities', "NAV=[{screen:'acts',params:{}}]"],
@@ -73,7 +76,8 @@ const SHEETS=[
   ['stimulus',       'stimSheet'],
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
-  ['gym and body',   'gymSheet']
+  ['gym and body',   'gymSheet'],
+  ['workout open',   'planDraftFirst']
 ];
 
 /* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and
@@ -105,6 +109,15 @@ const LANG_SCREENS=[
    account sheet needs someone signed in, the superset and odd-set sheets an
    open workout. (In SHEETS they can only report "needs state".) */
 const LANG_SHEETS=[
+  /* A programme's own sheet and what it leads to (ui/plan-sheet.js, plan-switch.js).
+     The fixture's block stands at its last week, so the switch sheet is the
+     "finish the block" one; the stop one is drawn by test/plan-switch.test.js. */
+  ['plan',          "planSheet(ST.mesos[0].id)"],
+  ['plan: move',    "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}planMoveSheet(ST.mesos[0].id)"],
+  ['plan: folder',  "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027');planFolderAdd('2028');planMove(ST.mesos[0],f);}planFolderSheet(planFolders()[0].id)"],
+  ['plan: switch',  "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"],
+  ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
+  ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],
   ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
   ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],
   ['odd set',  "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries[0].sets[0].w=900;oddSheet(0,0)"],

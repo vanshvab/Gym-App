@@ -275,7 +275,11 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   /* a plan half built must not be lost by looking at a ready program */
   a.tap('Інша програма');is(a.top,'how');
   ok(a.view.indexOf('Крок')<0&&a.tabs,'not the first run any more');
-  ok(a.view.indexOf('Твої плани')>=0&&a.has('Верх / низ'),'the plan already there is offered');
+  /* The plans already there are one tap away, on a screen of their own
+     ("My programs", ui/screen-plans.js), not a list under the choices. */
+  a.tap('Мої програми');is(a.top,'plans');
+  ok(a.has('Верх / низ'),'the plan already there is offered');
+  a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.tap('Продовжити пізніше');is(a.top,'how');
   a.tap('Готова програма').tap('Спліт по групах').tap('Обрати цю програму');
@@ -291,10 +295,13 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   is([m.name,m.plain,m.kind,a.st.mesos.length,a.st.planDraft],['Руки вдома',undefined,'custom',3,null]);
 
   /* the plan already there, started again — and run the other way */
-  a.tap('Інша програма');
+  a.tap('Інша програма').tap('Мої програми');
   /* The plan that is on first and marked, then the rest newest first; a tap
-     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them. */
-  is(a.buttons().map(b=>/· (мезоцикл|без блоку) (›|Активний)$/.exec(b.label)).filter(Boolean).map(x=>x[1]),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
+     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them.
+     A block counts its weeks "of N"; a plan run without one has no N. */
+  const rows=a.buttons().filter(b=>b.on.indexOf('planSheet(')===0);
+  is(rows.map(b=>/тиждень \d+ з \d+/.test(b.label)?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first, and each says how it was run');
+  ok(/Активний/.test(rows[0].label)&&!/Активний/.test(rows[1].label),'and only the first is marked as on');
   a.tap('Спліт по групах').tap('Почати заново');
   is(a.top,'run');ok(a.checked()[0].indexOf('Мезоцикл')===0,'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');

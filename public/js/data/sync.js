@@ -436,6 +436,7 @@ function syncApply(state){
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
+  if(typeof normalizePlans==='function')try{normalizePlans()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;
@@ -609,7 +610,10 @@ function syncSoon(){
 
    Written here, in the one place every change already passes through, so a
    screen that changes a setting needs to know nothing about any of this. */
-const SYNC_FIELDS=['settings','water','profile',['food','goals'],'learn'];
+const SYNC_FIELDS=['settings','water','profile',['food','goals'],'learn',
+  /* The folders of the programmes: four flat maps, every value one answer of
+     its own (domain/plan-folders.js). */
+  ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in']];
 const syncPath=(o,p)=>{for(const k of [].concat(p)){if(!syncRec(o))return null;o=o[k]}return syncRec(o)?o:null};
 /* The plain values of the tracked sections, flattened to 'water.on' and the
    like. What is nested — the water log, the weigh-ins — is history rather

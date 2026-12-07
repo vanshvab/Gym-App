@@ -31,6 +31,9 @@ function planState(from){
     days:from?from.days.map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
   P.src=from&&from.src?from.src:null;
+  /* The folder the plan lands in when it is started: one that exists (dir),
+     or one by name, made if it is not there yet (dirName). */
+  P.dir=from&&from.dir?from.dir:'';P.dirName=from&&from.dirName?from.dirName:'';
   /* What had to change to fit this gym and this body (domain/avoid.js). */
   P.fixes=from&&from.fixes?from.fixes:null;
   /* The days exactly as the library gave them. While they still read the
@@ -552,10 +555,11 @@ function peDropSlot(){
   });
 }
 function delMeso(id){
+  /* One way to delete a plan (domain/plan-list.js). No other plan is
+     switched on in its place: which one to train next is the lifter's to say,
+     and the Training tab stands on "My programs" until they do. */
+  if(ST.draft&&ST.draft.mesoId===id){planDraftFirst();return}
   confirmSheet('Видалити план?','Збережені тренування залишаться в історії.','Видалити',function(){
-    dropRec('meso',id);
-    ST.mesos=ST.mesos.filter(m=>m.id!==id);
-    if(ST.mesos.length&&!ST.mesos.some(m=>m.active))ST.mesos[ST.mesos.length-1].active=true;
-    save();VW=null;NAV=[];render();
+    planDelete(ST.mesos.find(m=>m.id===id));VW=null;NAV=[];render();
   });
 }

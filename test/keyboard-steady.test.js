@@ -33,6 +33,7 @@ const CASES=[
   {id:'measure',    go:"NAV=[];render();msSheet()"},
   {id:'portion',    go:"NAV=[];openPortion(FOOD_BASE[0])",   input:'#pf_q', bar:true, digits:true},
   {id:'new exercise',go:"NAV=[];newExSheet({})",             input:'#nx_name'},
+  {id:'folder name', go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
 ];
 const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=search],input[type=email],input:not([type]),textarea';
 

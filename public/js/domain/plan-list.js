@@ -69,7 +69,7 @@ function planDuplicate(m,name){
 function planArchive(m,on){
   if(!m)return false;
   m.archived=!!on;
-  if(on&&m.active)m.active=false;
+  if(on&&m.active){m.active=false;m.run=runLeft(m)}
   return save();
 }
 

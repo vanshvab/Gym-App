@@ -151,7 +151,41 @@ function newMeso(o){
   if(plain)m.plain=true;
   return m;
 }
-function activateMeso(m){ST.mesos.forEach(x=>x.active=false);m.active=true;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);return save()}
+/* ---------- which plan is on, and how the one before it was left ----------
+   One plan is on at a time. Switching another one on is a decision, and so is
+   what it does to the plan that was on, so both are written down with the
+   moment they were made:
+
+     m.run = {s:'on', at}
+     m.run = {s:'stopped', at, week, day, date}   a block left before its end:
+                                                  the week it stood in, the days
+                                                  of that week already trained,
+                                                  the calendar day it was left
+     m.run = {s:'done', at, week, day, date}      a block closed by hand with
+                                                  only its last week or deload
+                                                  left (plan-status.js)
+     m.run = {s:'off', at}                        nothing to keep a place in: a
+                                                  plain plan, a finished block,
+                                                  a block never trained
+
+   A record carrying `at` is taken whole from whichever device decided later
+   (data/sync.js, syncMerge), and `active` follows the records where a state
+   arrives (plan-status.js, normalizePlans). A plan made before this was
+   written has no record and is read off its sessions instead (planStatus).
+   The sessions are never touched: a stopped block keeps its exact place. */
+function runLeft(m,now){
+  const at=now||Date.now();
+  if(m.plain||mesoFinished(m)||!ST.sessions.some(s=>s.mesoId===m.id))return{s:'off',at};
+  const w=mesoWeek(m);
+  return{s:'stopped',at,week:w,day:m.days.filter((d,i)=>dayDone(m,w,i)).length,date:today()};
+}
+function activateMeso(m){
+  const at=Date.now();
+  ST.mesos.forEach(x=>{if(x!==m&&x.active){x.active=false;x.run=runLeft(x,at)}});
+  m.active=true;m.run={s:'on',at};
+  if(ST.mesos.indexOf(m)<0)ST.mesos.push(m);
+  return save();
+}
 
 /* Plans made before the deload count had its own field keep it at the end of ws. */
 function plannedSets(m,d,s,w){
