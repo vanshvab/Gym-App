@@ -52,20 +52,25 @@ async function boot(o){
   try{ ({chromium}=require('playwright')) }
   catch(e){ return null }                       // the caller decides whether to skip
 
-  /* The app is served with the Worker's own security headers (CSP and the
-     rest, worker/headers.js), so whatever the policy would block on a phone
-     is blocked here too — and reported below as a page error. */
-  const SEC=Object.assign({},(await import(path.join(__dirname,'..','worker','headers.js'))).SECURITY_HEADERS);
+  /* Each file is served with the headers Cloudflare's asset layer gives it —
+     those in public/_headers, read the way Cloudflare reads them
+     (test/asset-headers.js) — since the page and its scripts never reach the
+     Worker. So whatever the policy blocks on a phone is blocked here too and
+     reported below as a page error, and a policy missing from _headers is
+     missing here as well (test/asset-security-headers.test.js fails on that). */
+  const {headersFor}=require('./asset-headers.js');
   /* One addition, for the tests themselves: they open screens by evaluating
      strings in the page (eval(a.go)). The app may not — test/no-eval.test.js
      holds the app's own code to that — so the policy is otherwise the real one. */
-  SEC['content-security-policy']=SEC['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
+  const secFor=function(u){const h=headersFor(u);
+    if(h['content-security-policy'])h['content-security-policy']=h['content-security-policy'].replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
+    return h};
   const srv=http.createServer(function(q,r){
     let f=path.join(ROOT,q.url.split('?')[0]);
     if(f.endsWith(path.sep))f+='index.html';
     fs.readFile(f,function(e,d){
       if(e){r.writeHead(404);r.end();return}
-      r.writeHead(200,Object.assign({'content-type':TYPE[path.extname(f)]||'text/plain'},SEC));r.end(d);
+      r.writeHead(200,Object.assign({'content-type':TYPE[path.extname(f)]||'text/plain'},secFor(q.url.split('?')[0])));r.end(d);
     });
   });
   await new Promise(function(r){srv.listen(0,r)});
