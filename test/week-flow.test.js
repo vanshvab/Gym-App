@@ -66,6 +66,24 @@ const heroDay="(function(){const b=document.querySelector('.hero .btn.primary');
     is(a.clean(),true,lang+': nothing threw');
     await a.close();
   }
+  /* Where a change for a muscle goes after a session: the session that will
+     really train it next. PPL: chest is trained on D1 (Push A) and D4 (Push B).
+     Worked out by hand: D1 done, D4 open → D4 this week; D4 done BEFORE D1 →
+     no chest day left this week → D1 next week. By index it was D4 this week,
+     a day already trained. */
+  {
+    const a=await boot({lang:'uk',seed:'none',state:"activateMeso(programMeso('ppl6',null,6));"});
+    const nx=await a.value("(function(){const m=ST.mesos.find(x=>x.active),k='chest';"+
+      "const chk=function(c){if(!c)throw new Error('the PPL program should train chest on D1 and D4 only')};"+
+      "chk(m.days.map((d,i)=>muscleSlots(m,i,k).length>0).join()==='true,false,false,true,false,false');"+
+      "const run=d=>{beginDay(m,d,1);ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.w=40;s.reps=10;s.rir=2;s.done=true}));commitSession(ST.draft,{now:Date.now()})};"+
+      "run(0);const a=nextMuscleDay(m,k,1,0);"+
+      "ST.sessions=ST.sessions.filter(s=>s.mesoId!==m.id);run(3);run(0);const b=nextMuscleDay(m,k,1,0);"+
+      "return{a,b}})()");
+    is(nx.a,{week:1,day:3},'D1 done, D4 open: the next chest session is D4 this week');
+    is(nx.b,{week:2,day:0},'D4 done before D1: the next chest session is D1 next week, not D4 again');
+    await a.close();
+  }
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

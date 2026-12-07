@@ -613,9 +613,18 @@ function changeMuscleSets(m,d,k,fromWeek,delta){
   }
   return done;
 }
+/* The session that will really train muscle k next after day d of week w.
+   Days go in any order inside a week (domain/week-flow.js), so "next" is not
+   the next index: it is a day of this week not done yet, else the same day
+   next week. Looking by index sent the change to a day already trained when
+   the lifter had done D4 before D1. */
 function nextMuscleDay(m,k,w,d){
-  for(let ww=w;ww<=m.weeks;ww++)for(let dd=(ww===w?d+1:0);dd<m.days.length;dd++)
-    if(muscleSlots(m,dd,k).length)return{week:ww,day:dd};
+  for(let dd=0;dd<m.days.length;dd++)
+    if(dd!==d&&!dayDone(m,w,dd)&&muscleSlots(m,dd,k).length)return{week:w,day:dd};
+  for(let ww=w+1;ww<=m.weeks;ww++){
+    if(muscleSlots(m,d,k).length)return{week:ww,day:d};
+    for(let dd=0;dd<m.days.length;dd++)if(muscleSlots(m,dd,k).length)return{week:ww,day:dd};
+  }
   return null;
 }
 
