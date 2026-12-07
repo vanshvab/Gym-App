@@ -359,7 +359,9 @@ main{padding-block:8px 44px;
 .msform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msform label{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--tile-2);position:relative}
 .msform span{font-size:var(--fs-xs);color:var(--fg-3)}
-.msform input{border:0!important;background:none!important;padding:0!important;font-size:var(--fs-lg);font-weight:700;box-shadow:none!important;width:100%}
+.msform input{border:0!important;background:none!important;padding:0!important;font-size:var(--fs-lg);font-weight:700;color:var(--fg);box-shadow:none!important;width:100%}
+/* The last check-in's value is a hint, not an answer: thin and grey, so what was typed stands out (Ivan, 7 Dec). */
+.msform input::placeholder{color:var(--fg-3);font-weight:400;opacity:1}
 .msform i{position:absolute;right:12px;bottom:12px;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3)}
 .bpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bpslot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/4;border-radius:14px;background:var(--tile-2);border:1px dashed var(--line-strong);overflow:hidden;color:var(--fg-3);font-size:var(--fs-xs);cursor:pointer}
@@ -386,6 +388,17 @@ button.bpslot{font:inherit;padding:0}
 .bodyscr>.sectitle:first-child{margin-top:0}
 .crewoff{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
 .bpgl{white-space:nowrap}
+.bpmenuhead{display:flex}
+.bpmenuimg{max-height:40vh;object-fit:contain;margin-bottom:var(--sp-3)}
+.menu label.menulabel{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:0 var(--sp-4);cursor:pointer;border-bottom:1px solid var(--line)}
+.menu button{gap:var(--sp-3)}
+.menu .bad{color:var(--bad)}
+.bpodel{margin-top:var(--sp-4)}
+.bfparts{margin-top:var(--sp-3)}
+.bfchart{margin-top:var(--sp-3)}
+.bflegend{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-2);font-size:var(--fs-xs);color:var(--fg-2)}
+.bfkey{display:inline-flex;align-items:center;gap:var(--sp-1,4px)}
+.bfchart .chart{color:var(--fg-2)}
 .bpohead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .bpohead h3{margin:0}
 .btn.sm.bpgo{min-height:var(--tap)}

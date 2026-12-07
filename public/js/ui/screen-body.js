@@ -115,44 +115,86 @@ function bodyTape(){
   return h+'</div>';
 }
 
-/* ---------- body fat from the tape ----------
-   An estimate and labelled as one: the number, its error band, the change
-   since the first estimate and the line over time. With a piece missing it
-   asks for exactly that piece (domain/bodyfat.js). */
+/* ---------- body fat: the tape, the photo and both together ----------
+   The main number is the combined estimate (domain/bodyfat.js bfCombine):
+   the newest tape reading and the newest photo estimate, each brought to
+   today along the weight change and weighed by how far each can be trusted.
+   Under it, each source as it was taken; on the chart, a line for each and
+   one for the combined. With nothing to go on it asks for the one missing
+   piece. */
+const bfInput=asOf=>({sex:SEX(),height:HEIGHT(),ms:ST.profile.ms,photos:Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[],bw:ST.profile.bw,asOf:asOf||today()});
+const bfOne=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
 function bodyFat(){
-  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms);
+  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), c=bfCombine(bfInput());
   let h='<div class="sectitle">'+esc(t('body.bfTitle'))+'</div><div class="card" id="bfcard">';
-  if(s.need){
+  if(!c){
     const msg=s.need==='sex'?t('body.bfNeedSex'):s.need==='height'?t('body.bfNeedHeight'):sex==='f'?t('body.bfNeedF'):t('body.bfNeedM');
     return h+'<p class="sm muted bfneed">'+esc(msg)+'</p>'+bfaiEntry()+'</div>';
   }
-  const one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
-  h+='<div class="bhead"><div><b class="num">'+one(s.now)+'<small> %</small></b>'+
-      '<span>'+esc(t('body.bfEst',{err:s.err}))+' · '+esc(fmtD(s.date))+'</span></div>'+
+  const both=c.parts.length>1;
+  h+='<div class="bhead"><div><b class="num">'+bfOne(c.bf)+'<small> %</small></b>'+
+      '<span>'+esc(both?t('body.bfComb',{se:bfOne(c.se)}):c.parts[0].kind==='tape'?t('body.bfEst',{err:c.parts[0].se}):t('body.bfPhotoOnly',{se:bfOne(c.se)}))+'</span></div>'+
     '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+icon('info',20)+'</button></div>';
-  if(s.delta!=null)h+='<p class="sm bfdelta '+(s.delta>0?'up':s.delta<0?'down':'')+'">'+
-    esc(t('body.bfChange',{delta:(s.delta>0?'+':s.delta<0?'−':'')+one(Math.abs(s.delta)),date:fmtD(s.since)}))+'</p>';
-  if(s.series.length>1)h+='<div class="chartbox">'+lineChart(s.series.slice(0,40).reverse().map(x=>({l:fmtD(x.date),v:x.bf,date:x.date})),{label:t('body.bfChart')})+'</div>';
+  const rows=[];
+  c.parts.forEach(function(p){
+    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):t('body.bfFromPhoto'),sub:fmtD(p.date),
+      value:p.kind==='tape'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
+  });
+  const wp=typeof weightPace==='function'?weightPace():null;
+  if(wp)rows.push(uiRow({label:t('body.aiWeight'),value:weightPaceText(wp)}));
+  h+='<div class="bfparts">'+uiList(rows)+'</div>';
+  if(c.apart)h+='<p class="sm bfaiwarn">'+esc(t('body.aiApart',{n:Math.round(c.gap)}))+'</p>';
+  if(s.delta!=null&&!both)h+='<p class="sm bfdelta">'+
+    esc(t('body.bfChange',{delta:(s.delta>0?'+':s.delta<0?'−':'')+bfOne(Math.abs(s.delta)),date:fmtD(s.since)}))+'</p>';
+  h+=bfChart();
   return h+bfaiEntry()+'</div>';
+}
+/* Three lines on one date axis: combined (solid), tape (dashed), photo
+   (dotted). Monochrome, told apart by the stroke and named in the legend. */
+function bfChart(){
+  const L=bfLines(bfInput()), all=L.comb.concat(L.tape,L.photo);
+  if(L.comb.length<2&&L.tape.length<2&&L.photo.length<2)return'';
+  const days=all.map(x=>x.date).sort(), d0=days[0], d1=days[days.length-1], span=Math.max(1,bfDays(d0,d1));
+  const vals=all.map(x=>x.v), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
+  const mid=(mn+mx)/2, half=Math.max((mx-mn)/2,2)*1.15, y0=mid-half, y1=mid+half;
+  const W=320,H=130,Lm=34,R=8,T=10,B=22;
+  const X=d=>Lm+bfDays(d0,d)/span*(W-Lm-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  const path=(pts,dash,w,op)=>pts.length?'<path d="'+pts.map((p,i)=>(i?'L':'M')+X(p.date).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ')+'" fill="none" stroke="currentColor" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' opacity="'+op+'" stroke-linecap="round" stroke-linejoin="round"/>'+
+    pts.map(p=>'<circle cx="'+X(p.date).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="2.2" fill="currentColor" opacity="'+op+'"/>').join(''):'';
+  let g='';[0,.5,1].forEach(f=>{const v=y0+(y1-y0)*f,y=Y(v).toFixed(1);
+    g+='<line x1="'+Lm+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity=".18"/>'+
+       '<text x="'+(Lm-5)+'" y="'+(+y+3.5)+'" font-size="11" text-anchor="end" fill="currentColor">'+fmtNum(v,{maximumFractionDigits:0})+'</text>'});
+  g+='<text x="'+Lm+'" y="'+(H-6)+'" font-size="11" fill="currentColor">'+esc(fmtD(d0))+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" font-size="11" text-anchor="end" fill="currentColor">'+esc(fmtD(d1))+'</text>';
+  const key=(dash,txt)=>'<span class="bfkey"><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" stroke-width="2"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/></svg>'+esc(txt)+'</span>';
+  return'<div class="chartbox bfchart"><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t('body.bfChart'))+'">'+g+
+    path(L.tape,'5 4',1.5,.7)+path(L.photo,'1.5 3.5',1.5,.7)+path(L.comb,'',2.4,1)+'</svg>'+
+    '<div class="bflegend">'+key('',t('body.bfLineComb'))+(L.tape.length?key('5 4',t('body.bfFromTape')):'')+(L.photo.length?key('1.5 3.5',t('body.bfFromPhoto')):'')+'</div></div>';
 }
 /* The way to the photo estimate: off until the person turns it on there. */
 function bfaiEntry(){
   const l=Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[], last=l[0];
   return'<div class="bfailink">'+uiList([uiRow({label:t('body.aiRow'),value:ST.settings.bfAiOn!==true?t('body.aiOff'):last?t('body.aiRange',{lo:fmtNum(last.lo),hi:fmtNum(last.hi)}):'',chev:true,onclick:"go('bfAi')"})])+'</div>';
 }
+/* Where each number comes from, how rough each is, and why they differ. */
 function bfInfo(){
-  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), one=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
-  sheet('<h3>'+esc(t('body.bfInfoTitle'))+'</h3>'+
-    (s.now!=null?'<p class="sm"><b>'+esc(t('body.bfRange',{bf:one(s.now),lo:one(Math.max(0,s.now-s.err)),hi:one(s.now+s.err)}))+'</b></p>':'')+
-    '<p class="sm muted">'+esc(t('body.bfInfo',{err:s.err||(sex==='f'?BF_ERR.f:BF_ERR.m)}))+'</p>'+
-    '<p class="sm muted">'+esc(sex==='f'?t('body.bfSitesF'):t('body.bfSitesM'))+'</p>');
+  const sex=SEX(), c=bfCombine(bfInput());
+  let h='<h3>'+esc(t('body.bfInfoTitle'))+'</h3>';
+  if(c)h+='<p class="sm"><b>'+esc(t('body.bfRange',{bf:bfOne(c.bf),lo:bfOne(Math.max(0,c.bf-c.se)),hi:bfOne(c.bf+c.se)}))+'</b></p>';
+  h+='<p class="sm muted">'+esc(t('body.bfInfoTape',{err:sex==='f'?BF_ERR.f:BF_ERR.m}))+'</p>'+
+    '<p class="sm muted">'+esc(t('body.bfInfoPhoto'))+'</p>'+
+    '<p class="sm muted">'+esc(t('body.bfInfoComb'))+'</p>'+
+    '<p class="sm muted">'+esc(t('body.bfInfoWhy'))+'</p>'+
+    '<p class="sm muted">'+esc(sex==='f'?t('body.bfSitesF'):t('body.bfSitesM'))+'</p>';
+  sheet(h);
 }
 
 /* One sheet for a whole check-in: the date, every site with the last value
    as its placeholder, and the three photos underneath. Only what is typed is
    written — a day where only the waist was measured keeps the rest blank. */
 function msSheet(date){
-  const d=date||today(), ms=ST.profile.ms||[], row=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
+  const d=date||today(), ms=ST.profile.ms||[], saved=ms.find(r=>r.date===d)||{}, prev=ms.find(r=>r.date<d)||ms[0]||{};
+  /* What was typed before the sheet showed a photo's menu comes back as it was. */
+  const row=MSDRAFT&&MSDRAFT.date===d?Object.assign({},saved,MSDRAFT.vals):saved;
   let h='<h3>'+esc(tr(date?'Заміри':'Нові заміри'))+'</h3>'+
     '<div class="field"><span>'+esc(tr('Дата'))+'</span>'+dtField('ms_d',{kind:'date',value:d,max:today()})+'</div>'+
     '<p class="tiny dim" style="margin:8px 0 12px">'+esc(tr('Зранку, до їжі, стрічка щільно, але без затискання. Обидві сторони окремо.'))+'</p>'+
@@ -165,6 +207,16 @@ function msSheet(date){
     '<button class="btn block primary" style="margin-top:16px" onclick="msSave()">'+esc(tr('Зберегти'))+'</button>';
   sheet(h);hydratePhotos();
 }
+/* The typed values while the same sheet shows a photo's menu (rule 11: the
+   next step replaces the sheet's content, never a popup over it). Held for
+   this session; keeping it across closing the app is the shared draft
+   mechanism's job (🧩). Cleared once saved. */
+let MSDRAFT=null;
+function msGather(){
+  const d=msDate(), vals={};
+  MEASURE_KEYS.concat(['fat']).forEach(function(k){const el=$('#ms_'+k);if(el&&el.value!=='')vals[k]=el.value});
+  return{date:d,vals:vals};
+}
 function msSave(){
   const d=$('#ms_d').value||today(), rec={date:d}; let n=0;
   MEASURE_KEYS.concat(['fat']).forEach(function(k){
@@ -174,6 +226,7 @@ function msSave(){
   const hasPh=bpList().some(x=>x.date===d);
   if(!n&&!hasPh){toast('Введи хоча б один замір');return}
   if(n)addMeasure(rec);
+  MSDRAFT=null;
   save();closeSheet();toast(tr('Заміри збережено'));
   if(typeof remindSync==='function')remindSync();
   render();
@@ -193,27 +246,59 @@ function bpSlots(d){
   const r=bpList().find(x=>x.date===d)||{poses:[]};
   return'<div class="bpslots">'+BP_POSES.map(function(p){
     const has=r.poses.indexOf(p)>=0;
-    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" onclick="bpSlotTap(\''+p+'\')">'+(has?'<img data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
+    return'<button type="button" class="bpslot'+(has?' has':'')+'" data-pose="'+p+'" aria-label="'+esc(bpPoseName(p))+'" onclick="bpSlotTap(\''+p+'\')">'+
+      (has?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="">':icon('camera',22))+
       '<span>'+esc(bpPoseName(p))+'</span></button>';
-  }).join('')+'</div><div id="bpchoice" class="bpchoice"></div>';
+  }).join('')+'</div>';
 }
 const msDate=()=>{const e=$('#ms_d');return e&&e.value?e.value:today()};
+/* A tile's menu, in place of the measurements: the app's camera (pose guide,
+   timer), the photo library (several at once), and Delete when there is a
+   photo. Back returns to the measurements with what was typed. */
 function bpSlotTap(pose){
-  const c=$('#bpchoice'); if(!c)return;
-  c.innerHTML='<p class="tiny dim">'+esc(bpPoseName(pose))+'</p><div class="bpchoicebtns">'+
-    '<button type="button" class="btn" onclick="msToCam(\''+pose+'\')">'+icon('camera',18)+esc(t('body.inApp'))+'</button>'+
-    '<label class="btn">'+icon('upload',18)+esc(t('body.fromPhotos'))+
-      '<input type="file" accept="image/*" multiple class="bpfile" onchange="bpPicked(this,\''+pose+'\')"></label></div>';
+  MSDRAFT=msGather();
+  bpSlotMenu(pose,null);
+}
+function bpSlotMenu(pose,ask){
+  const d=MSDRAFT?MSDRAFT.date:today(), has=bpHas(bpList().find(x=>x.date===d),pose);
+  let h='<div class="bpmenuhead">'+uiBack("msSheet('"+d+"')")+'</div>'+
+    '<h3>'+esc(bpPoseName(pose))+' · '+esc(fmtD(d))+'</h3>';
+  if(has)h+='<img class="bpbig bpmenuimg" data-photo="'+bpId(d,pose)+'" data-miss="'+esc(t('body.notHere'))+'" alt="">';
+  if(ask){
+    h+='<p class="sm">'+esc(t('body.takenOn',{date:fmtD(ask)}))+'</p><div class="menu">'+
+      '<button onclick="bpOneSave(\''+ask+'\',\''+pose+'\')"><span class="grow">'+esc(fmtD(ask))+'</span></button>'+
+      '<button onclick="bpOneSave(\''+d+'\',\''+pose+'\')"><span class="grow">'+esc(fmtD(d))+'</span></button></div>';
+  }else{
+    h+='<div class="menu">'+
+      '<button onclick="msToCam(\''+pose+'\')">'+icon('camera',20)+'<span class="grow">'+esc(t('body.inApp'))+'</span></button>'+
+      '<button id="bppick" onclick="bpPickFiles(\''+pose+'\')">'+icon('upload',20)+'<span class="grow">'+esc(t('body.fromPhotos'))+'</span></button>'+
+      (has?'<button id="bpdel" onclick="bpDelInline(\''+pose+'\')">'+icon('trash',20)+'<span class="grow bad">'+esc(t('body.delPhoto'))+'</span></button>':'')+
+      '</div>';
+  }
+  sheet(h);hydratePhotos();
+}
+/* The library, opened from a tap (no file field drawn in the sheet: a
+   popup holds no input, rule 11). No `capture`, so iOS offers the library,
+   files and the camera, and several can be picked at once. */
+function bpPickFiles(pose){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
+  inp.onchange=function(){bpPicked(inp,pose)};
+  inp.click();
+}
+/* Delete asks once, on the same row: a second tap on "Delete for good". */
+function bpDelInline(pose){
+  const b=$('#bpdel'); if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure='1';b.querySelector('span').textContent=t('body.delSure');return}
+  const d=MSDRAFT?MSDRAFT.date:today();
+  bpDel(d,pose);msSheet(d);
 }
 /* Whatever was typed is kept before the sheet gives way to a screen. */
 function msKeepTyped(){
-  const d=msDate(), rec={date:d}; let n=0;
-  MEASURE_KEYS.concat(['fat']).forEach(function(k){
-    const el=$('#ms_'+k); if(!el||el.value==='')return;
-    const v=decNum(el.value); if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}
-  });
+  const g=MSDRAFT||msGather(), rec={date:g.date}; let n=0;
+  Object.keys(g.vals).forEach(function(k){const v=decNum(g.vals[k]);if(v>0&&v<300){rec[k]=Math.round(v*10)/10;n++}});
   if(n){addMeasure(rec);toast(tr('Заміри збережено'))}
-  return d;
+  MSDRAFT=null;
+  return g.date;
 }
 function msToCam(pose){const d=msKeepTyped();closeSheet();go('bpCam',{pose:pose,date:d})}
 /* Picked from the library: one picture goes to the tapped pose (asking
@@ -221,28 +306,21 @@ function msToCam(pose){const d=msKeepTyped();closeSheet();go('bpCam',{pose:pose,
    is given its pose and day. */
 async function bpPicked(input,pose){
   const files=Array.prototype.slice.call(input.files||[]); if(!files.length)return;
-  const d=msDate();
+  const d=MSDRAFT?MSDRAFT.date:today();
   if(files.length>1){msKeepTyped();closeSheet();bpSortOpen(files,d,pose);return}
   const f=files[0], shot=await photoFileDate(f);
-  if(shot&&shot!==d){
-    window.__bpf=f;
-    $('#bpchoice').innerHTML='<p class="sm">'+esc(t('body.takenOn',{date:fmtD(shot)}))+'</p><div class="bpchoicebtns">'+
-      '<button type="button" class="btn primary" onclick="bpOneSave(\''+shot+'\',\''+pose+'\')">'+esc(fmtD(shot))+'</button>'+
-      '<button type="button" class="btn" onclick="bpOneSave(\''+d+'\',\''+pose+'\')">'+esc(fmtD(d))+'</button></div>';
-    return;
-  }
-  window.__bpf=f; bpOneSave(d,pose);
+  window.__bpf=f;
+  if(shot&&shot!==d){bpSlotMenu(pose,shot);return}
+  bpOneSave(d,pose);
 }
 async function bpOneSave(day,pose){
   const f=window.__bpf; window.__bpf=null; if(!f)return;
+  const d=MSDRAFT?MSDRAFT.date:today();
   try{
     const blob=await photoShrink(f); await bpStore(day,pose,blob);
-    const c=$('#bpchoice'); if(c)c.innerHTML=day===msDate()?'':'<p class="sm">'+esc(t('body.savedTo',{date:fmtD(day)}))+'</p>';
-    const slot=document.querySelector('.bpslot[data-pose="'+pose+'"]');
-    if(slot&&day===msDate()){slot.classList.add('has');const s=slot.querySelector('svg');if(s)s.remove();
-      let img=slot.querySelector('img');if(!img){img=document.createElement('img');slot.prepend(img)}img.src=URL.createObjectURL(blob)}
-    if(!$('#ms_d'))render();
+    if(day!==d)toast(t('body.savedTo',{date:fmtD(day)}));
   }catch(e){toast(t('body.saveFail'))}
+  msSheet(d);
 }
 /* Keep one picture: into the device store, then the day's list of poses. */
 async function bpStore(d,pose,blob){
@@ -256,7 +334,7 @@ function bodyPhotos(){
   const l=bpList();
   let h='<div class="sectitle">'+esc(tr('Фото'))+'</div><div class="card">';
   if(!l.length)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Три кадри — спереду, збоку, ззаду — при тому самому світлі й місці. Через місяць саме вони покажуть, що змінилось.'))+'</p>'+
-    '<button class="btn block primary" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(tr('Перші фото'))+'</button></div>';
+    '<button class="btn block primary" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button></div>';
   const v=bpView(), a=v.b||l[0].date, b=v.a&&v.a!==a?v.a:null;
   const row=r=>bpList().find(x=>x.date===r);
   h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b))+' → '+esc(fmtD(a)):esc(fmtD(a)))+'</span></div>'+
@@ -265,13 +343,13 @@ function bodyPhotos(){
     const cell=d=>bpHas(row(d),p)?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="" onclick="bpOpen(\''+d+'\',\''+p+'\')">':'<span class="bpno">—</span>';
     return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(bpPoseName(p))+'</span></div>';
   }).join('')+'</div>';
-  h+='<button class="btn block" style="margin-top:12px" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(tr('Нові фото'))+'</button>';
   return h+'</div>';
 }
 function bpOpen(d,p){
-  sheet('<div class="bpohead"><h3>'+esc(fmtD(d))+' · '+esc(bpPoseName(p))+'</h3>'+
-      '<button class="iconbtn" aria-label="'+esc(t('body.del'))+'" onclick="bpDelAsk(\''+d+'\',\''+p+'\')">'+icon('trash',20)+'</button></div>'+
-    '<img class="bpbig" data-photo="'+bpId(d,p)+'" alt="">');
+  /* The sheet's own close sits top right; Delete is at the bottom, apart from it. */
+  sheet('<h3>'+esc(fmtD(d))+' · '+esc(bpPoseName(p))+'</h3>'+
+    '<img class="bpbig" data-photo="'+bpId(d,p)+'" data-miss="'+esc(t('body.notHere'))+'" alt="">'+
+    '<div class="menu bpodel"><button onclick="bpDelAsk(\''+d+'\',\''+p+'\')">'+icon('trash',20)+'<span class="grow bad">'+esc(t('body.delPhoto'))+'</span></button></div>');
   hydratePhotos();
 }
 function bpDelAsk(d,p){confirmSheet(t('body.delAsk'),t('body.delBody'),t('body.del'),function(){bpDel(d,p)})}

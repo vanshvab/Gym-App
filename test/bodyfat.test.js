@@ -15,7 +15,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const src=fs.readFileSync(path.join(__dirname,'..','public','js','domain','bodyfat.js'),'utf8');
 const ctx={Math,Number,isFinite};vm.createContext(ctx);
-vm.runInContext(src+';globalThis.B={navyBf,bfSites,bfSeries,bfSummary,BF_ERR};',ctx);
+vm.runInContext(src+';globalThis.B={navyBf,bfSites,bfSeries,bfSummary,BF_ERR,bfCarry,bfCombine,bfLines,bfWeightOn};',ctx);
 const B=ctx.B;
 
 let pass=0,fail=0;
@@ -98,6 +98,42 @@ t('the summary names the one thing missing',function(){
   is(B.bfSummary('m',null,[]).need,'height');
   is(B.bfSummary('m',181,[{date:'2026-11-01',waist:90}]).need,'tape');
   is(B.bfSummary('m',181,[{date:'2026-11-01',neck:40,waist:90}]).delta,null,'one day has no change');
+});
+
+/* ---------- the combined estimate ---------- */
+t('carried along the weight (Forbes): 20 % at 100 kg, 2 kg lost → 19.07 %',function(){
+  /* FM 20 kg; fat share of the change 20/(20+10.4) = 0.6579; −2 kg → −1.316 kg fat;
+     18.684 / 98 = 19.065 % */
+  near(B.bfCarry(20,100,98),19.065,0.005);
+  near(B.bfCarry(20,100,100),20,1e-9,'no weight change, no change');
+});
+t('tape 21.0 % on 1 Dec (86 kg) and a photo 13–17 % on 5 Dec (85 kg), asked on 6 Dec (85 kg): 18.1 ± 2.6 %, 5.5 apart',function(){
+  /* tape at 86 kg: FM 18.06, share 18.06/28.46 = 0.6346, −1 kg → FM 17.426 → 20.50 %;
+     se = √(3.5² + (0.25·1/85·100)²) = √(12.25+0.0865) = 3.512
+     photo mid 15 at 85 kg (5 Dec, the 6 Dec weigh-in is the nearest) → 15.0, se 4 (medium)
+     weights 1/3.512² = 0.08107, 1/16 = 0.0625 → (20.50·0.08107+15·0.0625)/0.14357 = 18.11
+     se = √(1/0.14357) = 2.639 */
+  const c=B.bfCombine({sex:'m',height:181,ms:[{date:'2026-12-01',neck:40,abdomen:94}],
+    photos:[{date:'2026-12-05',lo:13,hi:17,conf:'medium'}],bw:[{date:'2026-12-01',kg:86},{date:'2026-12-06',kg:85}],asOf:'2026-12-06'});
+  is([c.bf,c.se,c.gap,c.apart],[18.1,2.6,5.5,true]);
+  is(c.parts.map(p=>[p.kind,p.at]),[['tape',20.5],['photo',15]]);
+});
+t('together steadier than either; one source alone keeps its own error; older than six weeks is left out',function(){
+  const base={sex:'m',height:181,bw:[],asOf:'2026-12-06'};
+  const tape=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-01',neck:40,abdomen:94}],photos:[]}));
+  is([tape.parts.length,tape.se],[1,3.5]);
+  const both=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-01',neck:40,abdomen:94}],photos:[{date:'2026-12-02',lo:18,hi:22,conf:'high'}]}));
+  ok(both.se<3.5&&both.se<3.5,'combined error '+both.se+' is not below the best single one');
+  is(B.bfCombine(Object.assign({},base,{ms:[{date:'2026-10-01',neck:40,abdomen:94}],photos:[]})),null,'a 66-day-old reading');
+  is(B.bfCombine(Object.assign({},base,{ms:[],photos:[]})),null);
+});
+t('the photo\'s error follows its confidence: low 5, medium 4, high 3.5',function(){
+  ['low','medium','high'].forEach((c,i)=>is(B.bfCombine({sex:'m',height:181,ms:[],photos:[{date:'2026-12-06',lo:14,hi:18,conf:c}],bw:[],asOf:'2026-12-06'}).se,[5,4,3.5][i]));
+});
+t('the chart lines: each source on its own days, the combined on every day either was taken',function(){
+  const L=B.bfLines({sex:'m',height:181,ms:[{date:'2026-11-01',neck:40,abdomen:94},{date:'2026-11-29',neck:40.5,abdomen:91.5}],
+    photos:[{date:'2026-11-20',lo:16,hi:20,conf:'medium'}],bw:[]});
+  is([L.tape.map(x=>x.date),L.photo.map(x=>x.date),L.comb.map(x=>x.date)],[['2026-11-01','2026-11-29'],['2026-11-20'],['2026-11-01','2026-11-20','2026-11-29']]);
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

@@ -60,6 +60,32 @@ const WORDS={
         ok(!need[k].num,k+' still shows a percentage');
       });
     });
+    /* Tape + photo + weight: the combined estimate is the main number, each source under it, a line for each. */
+    const comb=await p.page.evaluate(function(){
+      closeSheet();ST.profile.sex='m';ST.profile.height=181;
+      ST.profile.ms=[{date:'2026-11-01',neck:40,abdomen:94},{date:'2026-12-01',neck:40,abdomen:94}];
+      ST.profile.bfAi=[{id:'p1',date:'2026-12-05',pose:'front',prev:null,lo:13,hi:17,conf:'medium',comparable:null,trend:null,notes:[],at:1}];
+      ST.profile.bw=[{date:'2026-12-06',kg:85},{date:'2026-12-01',kg:86}];save();NAV=[{screen:'body',params:{}}];render();
+      const c=document.getElementById('bfcard');
+      return{main:c.querySelector('.bhead b.num').innerText,rows:[...c.querySelectorAll('.bfparts .k-row')].length,
+        lines:c.querySelectorAll('.bfchart svg.chart path').length,keys:c.querySelectorAll('.bflegend .bfkey').length,txt:c.innerText};
+    });
+    t(lang+': tape + photo + weight: 18.1 % (worked by hand in test/bodyfat.test.js) is the main number, both sources and the gap under it, three lines on the chart',function(){
+      ok(/^18[,.]1/.test(comb.main),'main number '+comb.main);
+      ok(comb.rows>=2,'rows '+comb.rows); is([comb.lines,comb.keys],[3,3]);
+      ok(/13[–-]17/.test(comb.txt),'the photo range is not shown: '+comb.txt);
+      ok(new RegExp(lang==='uk'?'розходяться на 6 пунктів':'disagree by 6 points').test(comb.txt),'the 5.5-point gap is not said: '+comb.txt);
+    });
+    /* Ivan, 7 Dec: last time's values in the new check-in's fields looked like typed ones. */
+    await p.page.evaluate("msSheet()");await p.page.waitForSelector('#ms_waist');
+    await p.page.fill('#ms_neck','41');
+    const ph=await p.page.evaluate(function(){
+      const typed=getComputedStyle(document.getElementById('ms_neck')), hint=getComputedStyle(document.getElementById('ms_abdomen'),'::placeholder');
+      return{typedW:+typed.fontWeight,hintW:+hint.fontWeight,typedC:typed.color,hintC:hint.color,hasHint:!!document.getElementById('ms_abdomen').placeholder&&document.getElementById('ms_abdomen').placeholder!=='—'};
+    });
+    t(lang+': last check-in\'s values are a thin grey hint, clearly not the bold typed value',function(){
+      ok(ph.hasHint,'no hint shown'); ok(ph.typedW-ph.hintW>=300,'weights '+ph.typedW+' vs '+ph.hintW); ok(ph.typedC!==ph.hintC,'same colour '+ph.typedC);
+    });
     t(lang+': no page errors',function(){is(p.errors,[])});
     await p.close();
   }

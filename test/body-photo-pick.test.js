@@ -71,26 +71,46 @@ function mmJpeg(date){
     const sheetCap=await p.value("document.querySelectorAll('#scrim input[type=file][capture]').length");
     await P.fill('#ms_waist','84.5');
     await P.click('.bpslot[data-pose="side"]');
-    const choice=await p.value("({btns:document.querySelectorAll('#bpchoice .btn').length,multi:!!document.querySelector('#bpchoice input[type=file][multiple]'),cap:document.querySelector('#bpchoice input[type=file]').hasAttribute('capture'),waist:document.getElementById('ms_waist').value})");
-    t(lang+': a tile offers the app camera or the library, in the same sheet, with what was typed still there',function(){
-      is(sheetCap,0,'inputs with capture in the sheet'); is(choice,{btns:2,multi:true,cap:false,waist:'84.5'});
+    /* Ivan, 7 Dec: the two buttons under the tiles were crooked and the second
+       ran off the screen. A tile now opens its menu in the same sheet. */
+    const menu=await p.value("({tiles:!!document.querySelector('#scrim .bpslots'),under:!!document.querySelector('#bpchoice'),rows:document.querySelectorAll('#scrim .menu > *').length,pick:!!document.getElementById('bppick'),del:!!document.getElementById('bpdel'),back:!!document.querySelector('#scrim .k-back'),wide:Math.max(...[...document.querySelectorAll('#scrim .menu > *')].map(e=>e.getBoundingClientRect().right))<=innerWidth})");
+    t(lang+': a tile opens its menu in the same sheet — camera or library, no Delete without a photo, nothing off the screen',function(){
+      is(sheetCap,0,'inputs with capture in the sheet');
+      is(menu,{tiles:false,under:false,rows:2,pick:true,del:false,back:true,wide:true});
+    });
+    await P.click('#scrim .k-back');
+    const kept=await p.value("document.getElementById('ms_waist').value");
+    t(lang+': Back returns to the measurements with the typed waist still there',function(){is(kept,'84.5')});
+
+    /* One photo from another day: asked in the menu, then filed on the day chosen, and back to the measurements. */
+    await P.click('.bpslot[data-pose="side"]');
+    {const [fc]=await Promise.all([P.waitForEvent('filechooser'),P.click('#bppick')]);
+     ok(fc.isMultiple(),'the library does not take several photos');await fc.setFiles(FX('photo-exif-2025-10-12.jpg'));}
+    await P.waitForFunction(()=>/2025|12/.test((document.querySelector('#scrim .sheetc')||{}).innerText||'')&&document.querySelectorAll('#scrim .menu button').length===2,null,{timeout:5000});
+    const ask=await p.textOf('#scrim .sheetc');
+    await P.click('#scrim .menu button:first-child');
+    await P.waitForFunction(()=>(ST.profile.bp||[]).some(r=>r.date==='2025-10-12')&&document.getElementById('ms_waist'),null,{timeout:5000});
+    const filed=await P.evaluate(async()=>({rec:ST.profile.bp.find(r=>r.date==='2025-10-12').poses,blob:!!(await photoGet(bpId('2025-10-12','side'))),today:!!ST.profile.bp.find(r=>r.date==='2026-12-06'),waist:document.getElementById('ms_waist').value}));
+    t(lang+': one library photo taken on 12 Oct asks which day, lands on 12 Oct as Side, and the waist is still typed',function(){
+      ok(/12/.test(ask),'the question does not name the day it was taken: '+ask);
+      is(filed,{rec:['side'],blob:true,today:false,waist:'84.5'});
     });
 
-    /* One photo from another day: asked, then filed on the day chosen. */
-    await P.setInputFiles('#bpchoice input[type=file]',FX('photo-exif-2025-10-12.jpg'));
-    await P.waitForFunction(()=>document.querySelectorAll('#bpchoice .btn').length===2&&/2025|12/.test(document.getElementById('bpchoice').innerText),null,{timeout:5000});
-    const ask=await p.textOf('#bpchoice');
-    await P.click('#bpchoice .btn.primary');
-    await P.waitForFunction(()=>(ST.profile.bp||[]).some(r=>r.date==='2025-10-12'),null,{timeout:5000});
-    const filed=await P.evaluate(async()=>({rec:ST.profile.bp.find(r=>r.date==='2025-10-12').poses,blob:!!(await photoGet(bpId('2025-10-12','side'))),today:!!ST.profile.bp.find(r=>r.date==='2026-12-06')}));
-    t(lang+': one library photo taken on 12 Oct asks which day, and lands on 12 Oct as Side',function(){
-      ok(/12/.test(ask),'the question does not name the day it was taken: '+ask);
-      is(filed,{rec:['side'],blob:true,today:false});
-    });
+    /* A tile with a photo offers Delete, which asks once more on the same row. */
+    await P.evaluate("ST.profile.bp.push({date:'2026-12-06',poses:['back']});save()");
+    await P.evaluate(async()=>{const c=document.createElement('canvas');c.width=60;c.height=80;await photoPut(bpId('2026-12-06','back'),await new Promise(r=>c.toBlob(r,'image/jpeg')))});
+    await P.evaluate("msSheet('2026-12-06')");await P.waitForSelector('.bpslot[data-pose="back"]');
+    await P.click('.bpslot[data-pose="back"]');
+    await P.click('#bpdel');
+    const still=await p.value("(ST.profile.bp.find(r=>r.date==='2026-12-06')||{poses:[]}).poses.indexOf('back')>=0");
+    await P.click('#bpdel');
+    await P.waitForSelector('#ms_waist');
+    const gone=await P.evaluate(async()=>({rec:!!(ST.profile.bp.find(r=>r.date==='2026-12-06')||{poses:[]}).poses.length,blob:!!(await photoGet(bpId('2026-12-06','back')))}));
+    t(lang+': Delete in the menu asks once more, then removes the photo and its record',function(){ok(still,'gone on the first tap');is(gone,{rec:false,blob:false})});
 
     /* The app camera takes over: what was typed is saved first, and the camera files under the sheet's day. */
     await P.click('.bpslot[data-pose="front"]');
-    await P.click('#bpchoice .btn:not(label)');
+    await P.click('#scrim .menu button:first-child');
     await P.waitForSelector('#bpcam');
     const cam=await p.value("({waist:(ST.profile.ms.find(r=>r.date==='2026-12-06')||{}).waist,p:NAV[NAV.length-1].params})");
     t(lang+': "Take in the app" keeps the typed waist and opens the camera on that pose and day',function(){
@@ -101,7 +121,7 @@ function mmJpeg(date){
     await p.screen("NAV=[{screen:'body',params:{}}]",'.card');
     await p.sheet("msSheet()",'.bpslots');
     await P.click('.bpslot[data-pose="front"]');
-    await P.setInputFiles('#bpchoice input[type=file]',[FX('photo-exif-2025-10-12.jpg'),FX('photo-exif-ifd0-2024-03-05.jpg'),FX('avatar-256.jpg')]);
+    await (await Promise.all([P.waitForEvent('filechooser'),P.click('#bppick')]))[0].setFiles([FX('photo-exif-2025-10-12.jpg'),FX('photo-exif-ifd0-2024-03-05.jpg'),FX('avatar-256.jpg')]);
     await P.waitForSelector('.bpsortrow');
     const sorted=await p.value("BPSORT.rows");
     t(lang+': three picked go to the sorting screen: front, side, back from the tapped tile, each on its EXIF day or the check-in\'s',function(){
