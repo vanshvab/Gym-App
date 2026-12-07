@@ -431,6 +431,36 @@ else{
     await P.page.click('.wk-step:not([disabled]) >> nth=1'); await P.page.waitForTimeout(150);
     is(await P.value("JSON.stringify(NAV[NAV.length-1].params)"),'{}','back to this week');
   });
+  await e2e('the radar\'s muscle names: at least 12 px drawn (11 in the detailed view), inside the chart, AA contrast on the card (recheck N2)',async()=>{
+    const vp=P.page.viewportSize();
+    for(const [mode,scheme,width] of [['group','dark',375],['muscle','dark',375],['group','light',430],['muscle','light',390]]){
+      await P.page.setViewportSize({width:width,height:vp.height}); await P.page.emulateMedia({colorScheme:scheme});
+      await P.page.evaluate(m=>{ST.settings.distMode=m;TAB='prog';NAV=[{screen:'weekly',params:{}}];render()},mode);
+      await P.page.waitForTimeout(150);
+      const r=JSON.parse(await P.value(`JSON.stringify((function(){
+        const svg=document.querySelector('.rdr'); if(!svg)return null;
+        const k=svg.getScreenCTM().a, box=svg.getBoundingClientRect();
+        const rgb=c=>c.match(/[\\d.]+/g).slice(0,3).map(Number);
+        const lum=c=>{const v=rgb(c).map(x=>{x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)});return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
+        let bgEl=svg; while(bgEl&&(getComputedStyle(bgEl).backgroundColor==='rgba(0, 0, 0, 0)'||getComputedStyle(bgEl).backgroundColor==='transparent'))bgEl=bgEl.parentElement;
+        const bg=getComputedStyle(bgEl||document.body).backgroundColor;
+        return [...svg.querySelectorAll('.rdrname')].map(e=>{const b=e.getBoundingClientRect(),c=getComputedStyle(e);
+          const L1=lum(c.fill),L2=lum(bg);
+          return{t:e.textContent,px:parseFloat(c.fontSize)*k,in:b.left>=box.left-0.5&&b.right<=box.right+0.5&&b.top>=box.top-0.5&&b.bottom<=box.bottom+0.5,
+            cr:(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05)}});
+      })())`));
+      const what=mode+' '+scheme+' '+width;
+      ok(r&&r.length>=3,what+': no radar names on the report');
+      const min=mode==='muscle'?11:12;
+      r.forEach(x=>{
+        ok(x.px>=min-0.05,what+': "'+x.t+'" is drawn at '+x.px.toFixed(1)+' px');
+        ok(x.in,what+': "'+x.t+'" runs out of the chart');
+        ok(x.cr>=4.5,what+': "'+x.t+'" contrast '+x.cr.toFixed(2));
+      });
+    }
+    await P.page.evaluate(()=>{ST.settings.distMode='group'});
+    await P.page.setViewportSize(vp); await P.page.emulateMedia({colorScheme:null});
+  });
   await e2e('the source line closes the report, and its end clears the tab bar',async()=>{
     is(await P.value("document.querySelector('.k-body').lastElementChild.id"),'wksrc');
     await P.page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight)); await P.page.waitForTimeout(150);

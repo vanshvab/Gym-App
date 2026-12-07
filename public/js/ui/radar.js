@@ -23,9 +23,13 @@
 
 /* The circle, and the room the names need around it. Both are viewBox units:
    the svg is scaled to the card's width, so a name that fits here fits on
-   every phone. The longest group name — "Shoulders" — needs about 52 of the
-   64 units of padding at ten units of font. */
-const RADAR_R=80, RADAR_PAD=64;
+   every phone. The box (.rdrbox) is at most as wide as the viewBox, so on a
+   phone a unit is a pixel and the names are drawn at their real size: 12 px
+   for the groups, 11 px for the fourteen muscles (they were 10 and 8.5
+   units scaled down to 9.4 and 8 px — under the 11 px floor; recheck N2).
+   A name starts 12 units out from the circle, so it has PAD − 12 = 70 units:
+   about 6.4 a character at 12 px (10 characters), 5.8 at 11 px (12). */
+const RADAR_R=70, RADAR_PAD=82;
 let RADAR_OPEN=null;                     // the axis opened in the list, in memory like VSEL
 
 /* The keys written out in full, not built from pieces: a key assembled at
@@ -59,12 +63,11 @@ const radarName=(k,mode)=>{
    chart always carries the name in full. Fourteen spokes in the detailed view
    is where this bites, and a cut name beside the right dot still says which
    muscle it is. */
-/* What fits inside RADAR_PAD, in viewBox units: about 5.3 units a character
-   at ten, and 4.5 at the smaller size the detailed view uses. A name longer
+/* What fits beside the circle (see RADAR_PAD). A name longer
    than that is cut HERE rather than by the card's edge, which is what was
    happening: the card hides its overflow, so "Біцепс стегна" simply lost its
    first letters and read as a different muscle. */
-const RADAR_NAME_MAX={group:11,muscle:12};
+const RADAR_NAME_MAX={group:10,muscle:12};
 const radarShort=(x,mode)=>{
   const max=RADAR_NAME_MAX[mode]||RADAR_NAME_MAX.group;
   return x.length>max?x.slice(0,max-1).trim()+'…':x;
@@ -116,7 +119,7 @@ function radarSvg(cur,prev,mode){
     const p=radarPoint(cx,cy,j,n,RADAR_R+12), dx=p[0]-cx;
     const anc=Math.abs(dx)<6?'middle':(dx>0?'start':'end');
     h+='<text class="rdrname'+(mode==='muscle'?' sm':'')+(RADAR_OPEN===a.k?' on':'')+
-      '" x="'+radarR1(p[0])+'" y="'+radarR1(p[1]+(mode==='muscle'?3.4:4))+
+      '" x="'+radarR1(p[0])+'" y="'+radarR1(p[1]+(mode==='muscle'?4:4.4))+
       '" text-anchor="'+anc+'">'+esc(radarShort(radarName(a.k,mode),mode))+'</text>';
   });
   h+='</svg>';
