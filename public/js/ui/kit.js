@@ -148,10 +148,12 @@ function uiRow(o){
   return'<'+tag+' class="k-row'+(o.cls?' '+o.cls:'')+'"'+(o.del?' data-del="'+uiAttr(o.del)+'"':'')+(o.onclick?' onclick="'+uiAttr(o.onclick)+'"':'')+'>'+
     (o.pic?'<span class="k-pic">'+o.pic+'</span>':'')+
     '<span class="k-main"><span class="k-label">'+(o.raw?o.label:esc(tr(o.label)))+'</span>'+
-      (o.sub?'<span class="k-sub">'+(o.raw?o.sub:esc(tr(o.sub)))+'</span>':'')+'</span>'+
+      (o.sub?'<span class="k-sub">'+(o.raw?o.sub:o.rawSub?esc(o.sub):esc(tr(o.sub)))+'</span>':'')+'</span>'+
     (o.value!=null&&o.value!==''?'<span class="k-value">'+esc(tr(String(o.value)))+'</span>':'')+
     (o.end||'')+(o.chev?icon('fwd',14):'')+'</'+end+'>';
 }
+/* An icon in a tile, the leading picture of a row (uiRow {pic}). */
+function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}
 function uiList(rows,title){
   return(title?'<div class="k-sec">'+esc(tr(title))+'</div>':'')+'<div class="k-list">'+rows.join('')+'</div>';
 }

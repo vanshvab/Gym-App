@@ -1070,7 +1070,10 @@ body.search-open nav.tabbar{display:none}
 .actheat i.l3,.actlegend i.l3{background:color-mix(in srgb,var(--fg) 76%,transparent)}
 .actheat i.l4,.actlegend i.l4{background:var(--fg)}
 .actheat i.mv{background:var(--hi)}
-.actheat i.fut{background:transparent}
+.actheat i.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--zone-0)}
+.actheat i.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg)}
+.actheat .cols>div.ms{box-shadow:-2px 0 0 -1px var(--line-strong)}
+.actheat .mos span.ms{box-shadow:-2px 0 0 -1px var(--line-strong)}
 .actlegend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 14px;margin-top:14px;font-size:var(--fs-xs);color:var(--fg-3)}
 .actlegend>span{display:inline-flex;align-items:center;gap:6px}
 .actlegend .scale i{width:11px}
@@ -1568,8 +1571,8 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .dotgrid i.mv{background:var(--hi)}
 
 /* ---- week strip ---- */
-.weeks{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
-.weeks .wk{flex:0 0 auto;scroll-snap-align:start;min-width:66px;padding:13px 8px;border-radius:var(--r-sm);
+.weeks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(52px,1fr);gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+.weeks .wk{scroll-snap-align:start;min-width:0;padding:13px 4px;border-radius:var(--r-sm);
   background:var(--tile);text-align:center}
 .weeks .wk b{display:block;font-family:var(--font-display);font-size:17px;font-weight:500}
 .weeks .wk i{display:block;font-style:normal;font-size:11px;color:var(--fg-3);margin-top:4px}
@@ -2716,7 +2719,7 @@ html.kb body{padding-bottom:0}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
-.k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(-1 * var(--sp-3))}
+.k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
 .k-list{background:var(--tile);border-radius:var(--r);overflow:hidden}
 .k-row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);
   border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:var(--fs-md);text-align:left;background:none}
@@ -2724,6 +2727,7 @@ html.kb body{padding-bottom:0}
 /* An on/off switch row (switchRow, shell.js) sits in a kit list with a row's own insets. */
 .k-list>.swrow{padding:var(--sp-2) var(--sp-4);min-height:var(--row-h)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
+.k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
 .k-pic{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:32px}
 .k-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .k-label,.k-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

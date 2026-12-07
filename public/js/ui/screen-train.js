@@ -107,15 +107,24 @@ function viewTrainBody(m){
   if(!fin&&w===cur&&doneN<m.days.length&&(doneN>0||weekOverdue(m,w)))
     h+='<button class="btn sm ghost block" id="endweek" style="margin-top:10px" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button>';
 
-  /* The rest of the training section as one grouped list, the way iOS lays
-     out "more places to go": four pill buttons in a 2x2 grid read as a pile
-     of leftovers rather than as navigation. */
-  h+='<div class="menu" style="margin-top:16px">'+
-     '<button onclick="go(\'mesoEdit\',{id:\''+m.id+'\'})"><span>План і обʼєм</span><i>›</i></button>'+
-     '<button onclick="go(\'exList\')"><span>Вправи</span><i>›</i></button>'+
-     '<button onclick="go(\'acts\')"><span>Активності</span><i>›</i></button>'+
-     '<button onclick="go(\'how\')"><span>Інша програма</span><i>›</i></button></div>';
+  /* The rest of the training section as one grouped list, each row with what
+     is behind it: an icon, the name and a line from the data. */
+  h+=trainManage(m,w);
   return h;
+}
+function trainManage(m,w){
+  const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
+  const own=(ST.customEx||[]).length, last=(typeof acts==='function'?acts():[])[0];
+  const what=last?tr((ACT[last.type]||ACT.other).n):'';
+  return'<div id="trainmanage" class="k-stack" style="margin-top:var(--sp-5)">'+uiList([
+    uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
+      sub:t('train.planLine',{n:sets,name:m.name||''})}),
+    uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
+      sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
+    uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
+      sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
+    uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
+  ],t('train.manage'))+'</div>';
 }
 function emptyDay(id,i,w){
   const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;
@@ -1195,14 +1204,15 @@ function actHeat(W,D){
   let cols='',labs='',seen=-1;
   for(let ws=W.from;ws<=W.to;ws=addDays(ws,7)){
     const m=new Date(ws+'T12:00:00'); const mm=new Date(addDays(ws,6)+'T12:00:00');
-    if(mm.getDate()<=7&&mm.getMonth()!==seen){seen=mm.getMonth();labs+='<span>'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
+    const first=mm.getDate()<=7&&mm.getMonth()!==seen;
+    if(first){seen=mm.getMonth();labs+='<span class="ms">'+mm.toLocaleDateString(LOC(),{month:'short'}).replace(/\.$/,'')+'</span>'}
     else labs+='<span></span>';
     let col='';
     for(let i=0;i<7;i++){const d=addDays(ws,i);
-      col+='<i class="'+(d>t?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):(D.move[d]?'mv':'')))+'" title="'+d+'"></i>'}
-    cols+='<div>'+col+'</div>';
+      col+='<i class="'+(d>t?'fut':(D.sets[d]?'l'+actLevel(D.sets[d],mx):(D.move[d]?'mv':'')))+(d===t?' today':'')+'" title="'+d+'"></i>'}
+    cols+='<div'+(first&&ws>W.from?' class="ms"':'')+'>'+col+'</div>';
   }
-  const side=WD7.map((x,i)=>'<span>'+(i%2?'':tr(x))+'</span>').join('');
+  const side=WD7.map(x=>'<span>'+tr(x)+'</span>').join('');
   return'<div class="actheat"><div class="side"><span></span>'+side+'</div><div class="main"><div class="mos">'+labs+'</div><div class="cols">'+cols+'</div></div></div>'+
     '<div class="actlegend"><span class="scale">Менше <i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> Більше</span>'+
     (Object.keys(D.move).length?'<span><u class="mvk"></u>Інша активність</span>':'')+'</div>';

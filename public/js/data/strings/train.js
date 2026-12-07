@@ -2,6 +2,15 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('train',{
   setRemoved: ['Set {n} removed', 'Сет {n} прибрано'],
+  /* the list under the days on the Training tab */
+  manage:       ['Manage', 'Керування'],
+  planLine:     {en:{one:'{name} · {n} set a week', other:'{name} · {n} sets a week'},
+                 uk:{one:'{name} · {n} сет на тиждень', few:'{name} · {n} сети на тиждень', many:'{name} · {n} сетів на тиждень', other:'{name} · {n} сета на тиждень'}},
+  exSub:        ['{n} in the catalogue', '{n} у каталозі'],
+  exSubOwn:     ['{n} in the catalogue · {c} yours', '{n} у каталозі · {c} своїх'],
+  actLast:      ['Last: {what} · {date}', 'Остання: {what} · {date}'],
+  actNone:      ['Runs, rides, swims — or a watch export', 'Біг, вело, плавання — або дані годинника'],
+  otherSub:     ['Pick a ready program or import one', 'Обрати готову програму або імпортувати'],
   undo:       ['Undo',            'Відмінити'],
 
   /* a week of a plan (domain/week-flow.js) */
