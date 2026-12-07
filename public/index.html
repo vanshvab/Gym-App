@@ -953,7 +953,14 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
    the sheet upwards by 66px and the field jumped out from under the thumb
    mid-word. The space is kept from the start; what changes is whether the
    button is there to be pressed. */
-.btn[hidden].holds,.btn.holds[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+/* A Save button that only appears once something changed must hold its place
+   from the start (V4), and hold it with the SAME box it will have: a visible
+   .btn is inline-flex, an inline-level box that sits in a line box and takes
+   its parent's leading with it. Held as `display:block` it was 6 px shorter,
+   so the sheet's content grew by 6 px the moment the first character was
+   typed — under the thumb, mid-word, and on an iPhone SE the sheet is
+   scrollable, so the content growing moves what is on screen. */
+.btn[hidden].holds,.btn.holds[hidden]{display:inline-flex!important;visibility:hidden;pointer-events:none}
 .searchbox:focus-within{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
 /* The full-screen search (js/ui/screen-search.js). Fixed to the visual
    viewport, because on an iPhone the keyboard does not shrink the layout
