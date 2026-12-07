@@ -180,14 +180,18 @@ function trainSignals(m){
     '<p class="tiny muted" style="margin:7px 0 0">Розвантаження позаду. Наступний блок починається знову з малого обʼєму.</p>'+
     '<div class="row" style="margin-top:12px"><button class="btn primary sm grow" onclick="startRepeat(\''+m.id+'\')">Повторити програму</button>'+
     '<button class="btn sm grow" onclick="go(\'how\')">Обрати іншу</button></div></div>';
+  /* Gone into the deload early and not trained it yet: it can be taken back. */
+  if(deloadCanUndo(m))h+='<div class="card" id="dlundo" style="margin-bottom:14px"><b class="sm">'+esc(t('deload.earlyTitle',{w:endedWeek(m)+1}))+'</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">'+esc(t('deload.earlySub',{n:m.ended.planned}))+'</p>'+
+    '<button class="btn sm block" id="dlundobtn" style="margin-top:12px" onclick="deloadUndoTap(\''+m.id+'\')">'+esc(t('deload.undo'))+'</button></div>';
   const sg=mesoSignals(m);
   /* In the deload nothing is left to act on; the finding is simply kept in view. */
-  if(!sg.live)return sg.atMRV.length?'<div class="card" style="margin-bottom:14px"><b class="sm">MRV цього блоку: '+sg.atMRV.map(mn).join(', ')+'</b>'+
-    '<p class="tiny muted" style="margin:7px 0 0">Ці межі збережено в профілі — наступний блок їх уже врахує.</p></div>':'';
+  if(!sg.live)return h+(sg.atMRV.length?'<div class="card" style="margin-bottom:14px"><b class="sm">MRV цього блоку: '+sg.atMRV.map(mn).join(', ')+'</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">Ці межі збережено в профілі — наступний блок їх уже врахує.</p></div>':'');
   if(sg.endNow)h+='<div class="card" style="margin-bottom:14px"><b class="sm">Час на розвантаження</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">Уперлись у MRV: '+sg.atMRV.map(mn).join(', ')+
     '. Це половина груп або більше — далі накопичувати нема куди.</p>'+
-    '<button class="btn primary sm block" style="margin-top:12px" onclick="askEndAccumulation(\''+m.id+'\')">Почати розвантаження</button></div>';
+    '<button class="btn primary sm block" id="dlask" style="margin-top:12px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button></div>';
   else if(sg.atMRV.length)h+='<div class="card" style="margin-bottom:14px"><b class="sm">MRV: '+sg.atMRV.map(mn).join(', ')+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">Двічі поспіль не вдалось повторити повтори минулого тижня.'+
     (sg.rec.length?' Наступна сесія для цих груп — відновлювальна: половина сетів, повторів і ваги.':' Сетів тепер менше, ніж було на межі.')+'</p></div>';
@@ -195,12 +199,33 @@ function trainSignals(m){
     '<p class="tiny muted" style="margin:7px 0 0">Один раз — ще не висновок. Сети не додаю; якщо повториться — це MRV.</p></div>';
   return h;
 }
-function askEndAccumulation(id){
+/* Going into the deload now (domain/deload.js, the self-learning chat's):
+   the case in numbers — which muscles hit their ceiling — and the coming week
+   as planned next to the deload week that would replace it, per muscle and in
+   total. Apply cuts accumulation; until the deload is trained it can be undone. */
+function deloadSheet(id){
+  const m=ST.mesos.find(x=>x.id===id), A=m&&deloadAdvice(m); if(!A){closeSheet();render();return}
+  const rows=Object.keys(A.muscles).filter(k=>MUS[k]).sort((a,b)=>A.muscles[b].before-A.muscles[a].before).map(k=>
+    uiRow({label:mn(k),value:fmtNum(A.muscles[k].before)+' → '+fmtNum(A.muscles[k].after)}));
+  const rirB=A.days[0]&&A.days[0].rows[0]?A.days[0].rows[0].before.rir:null;
+  sheet('<h3>'+esc(t('deload.title'))+'</h3>'+
+    '<p class="tiny dim">'+abbrMark(esc(t('deload.why',{n:A.atMRV.length,of:A.trained.length,list:A.atMRV.map(mn).join(', ')})))+'</p>'+
+    '<div class="k-sec" style="margin-top:12px">'+esc(t('deload.compare',{w:A.next}))+'</div>'+
+    '<div id="dlrows">'+uiList(rows.concat([uiRow({label:t('deload.total'),value:fmtNum(A.sets.before)+' → '+fmtNum(A.sets.after),cls:'dltot'}),
+      uiRow({label:'RIR',value:(rirB==null?'—':fmtNum(rirB))+' → '+fmtNum(DELOAD_RIR)})]))+'</div>'+
+    '<p class="tiny dim">'+esc(t('deload.how'))+'</p>'+
+    '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('deload.apply'),"deloadApplyTap('"+id+"')",'primary',' id="dlapply"')+
+    '<p class="tiny dim">'+esc(t('deload.undoNote'))+'</p></div>');
+}
+function deloadApplyTap(id){
   const m=ST.mesos.find(x=>x.id===id);
-  confirmSheet('Почати розвантаження?','Тижні накопичення, що лишились, буде знято. Наступний тиждень — розвантаження.','Почати розвантаження',function(){
-    if(endAccumulation(m)){VW=null;toast('Далі — тиждень розвантаження')}
-    render();
-  });
+  if(m&&deloadStart(m)){VW=null;toast(t('deload.started'))}
+  closeSheet();render();
+}
+function deloadUndoTap(id){
+  const m=ST.mesos.find(x=>x.id===id);
+  if(m&&deloadUndo(m)){VW=null;toast(t('deload.undone'))}
+  render();
 }
 function startRepeat(id){
   const m=ST.mesos.find(x=>x.id===id); if(!m)return;
@@ -1074,7 +1099,7 @@ function finishSession(update){
           :FBWHY[r.why]||'')+'</div></div><span class="pill '+cls+'">'+tag+'</span></div>';
     });
     if(mesoSignals(m).endNow)h+='<p class="sm" style="margin-top:12px">Уперлась у межу половина груп або більше. Час закінчувати накопичення.</p>'+
-      '<button class="btn block primary" style="margin-top:10px" onclick="closeSheet();askEndAccumulation(\''+m.id+'\')">Почати розвантаження</button>';
+      '<button class="btn block primary" style="margin-top:10px" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';
     h+='<button class="btn block '+(mesoSignals(m).endNow?'ghost':'primary')+'" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
     sheet(h);
   }

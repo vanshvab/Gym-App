@@ -215,3 +215,21 @@ strings('block',{
   whyRepeat:  ['A RIR shows twice when the block is longer than the steps from start to end: the extra weeks are spent at 2 first, then 3 — never by repeating the last week, the one closest to failure. In those weeks it is the sets that grow.', 'RIR повторюється, коли тижнів більше, ніж кроків від старту до кінця: зайві тижні йдуть спершу на RIR 2, потім 3 — і ніколи не повторюють останній тиждень, найближчий до відмови. У такі тижні ростуть сети.'],
   early:      ['The deload can still come earlier if fatigue piles up — the app will say so.', 'Розвантаження може прийти й раніше, якщо накопичиться втома, — застосунок про це скаже.'],
 });
+
+/* going into the deload early (domain/deload.js, deloadSheet) */
+strings('deload',{
+  see:        ['See the deload', 'Подивитись розвантаження'],
+  title:      ['Deload now?', 'Розвантаження зараз?'],
+  why:        ['{n} of {of} trained muscles have hit their limit (MRV): {list}. Past it, sets add fatigue rather than growth.', 'Уперлись у межу (MRV) {n} з {of} мʼязів, що тренуються: {list}. Далі сети додають утому, а не ріст.'],
+  compare:    ['Sets in week {w}: planned → deload', 'Сети тижня {w}: заплановано → розвантаження'],
+  total:      ['All muscles', 'Усі мʼязи'],
+  how:        ['The deload week: half of week 1\'s sets, week 1\'s weights for the first half of the week and half of them after. Then the next block starts low again.', 'Тиждень розвантаження: половина сетів першого тижня, вага першого тижня в першій половині тижня і половина ваги — у другій. Далі новий блок знову з малого обʼєму.'],
+  apply:      ['Start the deload', 'Почати розвантаження'],
+  undoNote:   ['You can take it back until the first deload workout.', 'Можна скасувати до першого тренування розвантаження.'],
+  started:    ['Next: the deload week', 'Далі — тиждень розвантаження'],
+  earlyTitle: ['Deload brought forward to week {w}', 'Розвантаження перенесено на тиждень {w}'],
+  earlySub:   {en:{one:'The plan had {n} week of building. Nothing of the deload is trained yet, so it can be undone.', other:'The plan had {n} weeks of building. Nothing of the deload is trained yet, so it can be undone.'},
+               uk:{one:'У плані — {n} тиждень накопичення. Розвантаження ще не почато, тож його можна скасувати.', few:'У плані — {n} тижні накопичення. Розвантаження ще не почато, тож його можна скасувати.', many:'У плані — {n} тижнів накопичення. Розвантаження ще не почато, тож його можна скасувати.', other:'У плані — {n} тижня накопичення. Розвантаження ще не почато, тож його можна скасувати.'}},
+  undo:       ['Undo the deload', 'Скасувати розвантаження'],
+  undone:     ['The planned weeks are back', 'Заплановані тижні повернуто'],
+});
