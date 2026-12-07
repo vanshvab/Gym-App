@@ -166,7 +166,9 @@ function phaseDraw(){
 }
 function viewPhase(){
   if(!PH)phaseSheet();
-  return uiBack()+phaseBody();
+  /* A screen like the others: the kit's header and its 28 px title, not a
+     15 px sheet heading left over from when this was a sheet (audit D5). */
+  return uiScreen({title:'Фаза',body:phaseBody()});
 }
 /* The sheet is redrawn when a pill is tapped; what was typed is kept. */
 function phaseRead(){
@@ -189,7 +191,7 @@ function phaseBody(){
      and the trade-off under it, sources folded away), and the details. The
      old version printed every source for every option at once and labelled
      the recommended pace "Рекомендований" twice. */
-  let h='<h3>Фаза</h3><div class="seg">'+DIET_KINDS.map(k=>'<button aria-pressed="'+(PH.kind===k)+
+  let h='<div class="seg">'+DIET_KINDS.map(k=>'<button aria-pressed="'+(PH.kind===k)+
     '" onclick="phaseKind(\''+k+'\')">'+DIET_KIND_N[k]+'</button>').join('')+'</div>'+
     '<div class="sectitle">Темп</div><div class="stack" style="gap:8px">';
   dietPresets(PH.kind).forEach(p=>{
@@ -751,11 +753,11 @@ function goalsSheet(){
   const g=ST.food.goals;
   sheet('<h3>Цілі вручну</h3>'+
     '<p class="muted sm">Зазвичай не потрібно: програма сама рахує цілі й щотижня їх уточнює. Числа звідси замінять середні цілі програми до наступного чек-іну — далі модель знову запропонує свої.</p>'+
-    '<div class="row" style="margin-top:12px"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" value="'+fnum(g.kcal)+'"></label>'+
-    '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" value="'+fnum(g.p)+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" value="'+fnum(g.c)+'"></label>'+
-    '<label class="field grow"><span>Жири, г</span><input type="number" id="g_f" value="'+fnum(g.f)+'"></label></div>'+
-    '<button class="btn block primary" style="margin-top:14px" onclick="saveGoals()">Зберегти</button>'+
+    '<div class="row" style="margin-top:12px"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" oninput="uiDirty(this)" value="'+fnum(g.kcal)+'"></label>'+
+    '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" oninput="uiDirty(this)" value="'+fnum(g.p)+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" oninput="uiDirty(this)" value="'+fnum(g.c)+'"></label>'+
+    '<label class="field grow"><span>Жири, г</span><input type="number" id="g_f" oninput="uiDirty(this)" value="'+fnum(g.f)+'"></label></div>'+
+    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="saveGoals()">Зберегти</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">Порахувати з моделі</button>');
 }
 function saveGoals(){

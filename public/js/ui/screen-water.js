@@ -130,14 +130,14 @@ function waterSheet(){
   const w=waterState(), sug=waterSuggest(), goal=waterGoal();
   sheet('<h3>Вода</h3>'+
     '<div class="row"><label class="field grow"><span>Ціль, мл</span>'+
-      '<input type="number" id="w_goal" inputmode="numeric" min="0" max="10000" step="50" value="'+esc(w.goal||'')+'" placeholder="'+(sug||'')+'"></label>'+
+      '<input type="number" id="w_goal" inputmode="numeric" min="0" max="10000" step="50" oninput="uiDirty(this)" value="'+esc(w.goal||'')+'" placeholder="'+(sug||'')+'"></label>'+
     '<label class="field grow"><span>Порція, мл</span>'+
-      '<input type="number" id="w_serve" inputmode="numeric" min="50" max="2000" step="50" value="'+esc(w.serve)+'"></label></div>'+
+      '<input type="number" id="w_serve" inputmode="numeric" min="50" max="2000" step="50" oninput="uiDirty(this)" value="'+esc(w.serve)+'"></label></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">'+
       (sug?'Орієнтир від ваги — '+fnum(sug)+' мл: 35 мл на кілограм. Це початкова точка, а не норма: у кожного вона своя, і поле вище важить більше за цю оцінку.'
           :'Орієнтир рахується від ваги, а ваги ще немає. Задай ціль вручну або зважся.')+'</p>'+
     (goal>0?'<p class="tiny dim" style="margin:8px 0 0">Зараз у силі: '+fnum(goal)+' мл'+(w.goal>0?' (твоя)':' (орієнтир)')+'</p>':'')+
-    '<button class="btn block primary" style="margin-top:14px" onclick="waterSave()">Зберегти</button>'+
+    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="waterSave()">Зберегти</button>'+
     '<button class="btn block ghost" style="margin-top:8px" onclick="waterOffAsk()">Вимкнути трекер</button>');
 }
 function waterSave(){

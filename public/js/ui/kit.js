@@ -210,6 +210,20 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
   const t=e.target&&e.target.closest&&e.target.closest('.seg button,.k-chip,.chip,input[type=checkbox],input[type=radio]');
   if(t&&!t.closest('[aria-hidden="true"]'))haptic('tap');
 },true);
+/* A Save button appears only after something changed (CLAUDE.md, design).
+   The button carries data-save and is drawn with .k-idle: hidden, but it
+   keeps its place, so the sheet does not grow under the finger while typing
+   (rule 9). Each field calls uiDirty(this) on input; the button shows as soon
+   as any field in the same sheet or screen differs from the value it was
+   drawn with (the browser keeps that as defaultValue), and hides again when
+   every field is back where it was. */
+function uiDirty(el){
+  const box=el&&el.closest?el.closest('#scrim,.k-screen,#view'):null; if(!box)return;
+  const changed=[].some.call(box.querySelectorAll('input,select,textarea'),function(f){
+    return f.type==='checkbox'||f.type==='radio'?f.checked!==f.defaultChecked:f.value!==f.defaultValue;
+  });
+  [].forEach.call(box.querySelectorAll('[data-save]'),function(b){b.classList.toggle('k-idle',!changed)});
+}
 function uiScreen(o){
   const back=o.back===false?'':uiBack(typeof o.back==='string'?o.back:null);
   return'<div class="k-screen'+(o.bar?' has-bar':'')+'">'+
