@@ -1121,18 +1121,20 @@ function savePortion(){
 }
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;
-function newFoodSheet(pre,note){
+function newFoodSheet(pre,note,marks){
   NF=pre||{};
+  marks=marks||[];
+  const mk=function(id){return marks.indexOf(id)>=0?' class="nfmark" aria-invalid="true"':''};
   const v=function(k){return NF.per&&NF.per[k]!=null?fnum(NF.per[k],1):''};
   const portion=(NF.units||[]).find(function(u){return/^порція/.test(u.n)});
   sheet('<h3>'+(NF.name?'Свій продукт':'Новий продукт')+'</h3>'+(note||'<p class="tiny muted">Значення на 100 г.</p>')+
-    '<label class="field" style="margin-top:10px"><span>Бренд і назва</span><input type="text" id="nf_n" maxlength="80" value="'+esc(NF.name||'')+'" placeholder="Fjordland Proteinbowl"></label>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="text" inputmode="decimal" id="nf_k" value="'+v('kcal')+'"></label>'+
-    '<label class="field grow"><span>Білок, г</span><input type="text" inputmode="decimal" id="nf_p" value="'+v('p')+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="text" inputmode="decimal" id="nf_c" value="'+v('c')+'"></label>'+
-    '<label class="field grow"><span>Жири, г</span><input type="text" inputmode="decimal" id="nf_f" value="'+v('f')+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Порція, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_s" value="'+(portion?fnum(portion.g):'')+'" placeholder="400"></label>'+
-    '<label class="field grow"><span>1 шт, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_u" placeholder="50"></label></div>'+
+    '<label class="field" style="margin-top:10px"><span>Бренд і назва</span><input type="text" id="nf_n" maxlength="80" value="'+esc(NF.name||'')+'" placeholder="'+esc(t('food.namePh'))+'"></label>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="text" inputmode="decimal" id="nf_k"'+mk('nf_k')+' value="'+v('kcal')+'"></label>'+
+    '<label class="field grow"><span>Білок, г</span><input type="text" inputmode="decimal" id="nf_p"'+mk('nf_p')+' value="'+v('p')+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="text" inputmode="decimal" id="nf_c"'+mk('nf_c')+' value="'+v('c')+'"></label>'+
+    '<label class="field grow"><span>Жири, г</span><input type="text" inputmode="decimal" id="nf_f"'+mk('nf_f')+' value="'+v('f')+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Порція, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_s" value="'+(portion?fnum(portion.g):'')+'"></label>'+
+    '<label class="field grow"><span>1 шт, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_u"></label></div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
 }
 function saveNewFood(){
@@ -1256,13 +1258,18 @@ function scanFile(input){
   scanPhoto(input);
 }
 /* ---------- reading a label ----------
-   The frame (or the photo) is read on the phone with Tesseract — the same
-   reader the program import uses, already on the device after first use —
-   and the text goes through domain/food-label.js. When that finds fewer than
-   all four numbers, or numbers that do not add up, and the person is signed
-   in, the picture is sent to the account's own vision model as a second try
-   and its answer goes through the same reader. Either way the numbers land
-   in an editable form: a label read wrong is fixed before it is saved. */
+   The photo goes to a model that sees pictures — DeepSeek V4.1 Flash first,
+   Claude Haiku when Flash fails, times out or its answer does not hold
+   (worker route food/label, one step per request). Its strict-JSON answer is
+   believed only after domain/food-label.js has checked it: energy against
+   4/4/9/2 with fibre, kJ against kcal, ranges, the sum of the grams,
+   saturates under fat, sugars under carbohydrate, and a row shift tried.
+   The numbers land in the form either way, the doubtful ones marked.
+
+   There is no quiet stand-in reader. Offline, not signed in, over the day's
+   limit, or both models failing: the sheet says so plainly and offers to try
+   again (the photo is kept on the phone until then) or to type the numbers
+   from the packet. */
 function labelShot(){
   const v=$('#scanvideo');
   if(!v||!v.videoWidth){toast('Камера ще не готова');return}
@@ -1286,33 +1293,71 @@ function labelJpeg(blob){
     img.src=url;
   });
 }
-async function labelOCR(blob,onProgress){
-  const T=await loadScript(PI_OCR,'Tesseract');
-  const base=new URL('js/vendor/tesseract/',location.href).href;
-  const w=await T.createWorker(['eng'],1,{workerPath:base+'worker-5.1.1.min.js',corePath:base+'core/',langPath:base+'lang/',gzip:true,
-    workerBlobURL:false,logger:m=>{if(onProgress&&m.status==='recognizing text')onProgress(m.progress)}});
-  try{const r=await w.recognize(blob);return r.data.text||''}finally{w.terminate()}
+let LABEL_PHOTO=null;   // the last label photo, kept here until it is read or replaced
+let LABEL_STEP_MS=30000, LABEL_RUN=0;   // let: a test shortens it. The server gives each model 20 s; the rest is the upload
+function labelWait(step){
+  sheet('<div id="label_wait"><h3>'+esc(t('food.labelWait'))+'</h3>'+
+    uiWait(t(step===1?'food.labelStep1':'food.labelStep2'),{start:true})+'</div>');
+}
+/* Why the label could not be read, and the two ways on. */
+const LABEL_FAIL={offline:'food.labelFail_offline',signin:'food.labelFail_signin',limit:'food.labelFail_limit',
+  unread:'food.labelFail_unread',photo:'food.labelFail_photo'};
+function labelFail(why){
+  sheet('<div id="label_fail"><h3>'+esc(t('food.labelFailTitle'))+'</h3>'+
+    '<p class="muted sm">'+esc(t(LABEL_FAIL[why]||LABEL_FAIL.unread))+'</p>'+
+    (LABEL_PHOTO?'<button class="btn block primary" style="margin-top:12px" onclick="readLabel(LABEL_PHOTO)">'+esc(t('food.retry'))+'</button>':'')+
+    '<button class="btn block" style="margin-top:8px" onclick="newFoodSheet({src:\'label\'})">'+esc(t('food.labelByHand'))+'</button></div>');
+}
+/* One step: the answer checked, or {off} / {error}. */
+async function labelAsk(img,step){
+  const ac=typeof AbortController==='function'?new AbortController():null;
+  const timer=setTimeout(function(){if(ac)ac.abort()},LABEL_STEP_MS);
+  try{
+    const j=await api('food/label',Object.assign({method:'POST',body:{image:img,step:step}},ac?{signal:ac.signal}:{}));
+    if(j&&j.off)return {off:j.reason};
+    const r=j&&j.text?labelRead(j.text):null;
+    return r?{read:r}:{error:'shape'};
+  }catch(e){return {error:e&&e.name==='AbortError'?'slow':'net'}}
+  finally{clearTimeout(timer)}
 }
 async function readLabel(blob){
-  const step=function(t,p){sheet(uiProgress(p,'Читаю етикетку…')+'<p class="muted sm">'+esc(tr(t))+'</p>')};
-  step('Розпізнаю текст на фото',0);
-  let r={found:0};
-  try{r=parseLabel(await labelOCR(blob,function(p){step('Розпізнаю текст на фото',p)}))}catch(e){}
-  if((r.found<4||!r.ok)&&typeof signedIn==='function'&&signedIn()){
-    step('Перевіряю ще раз точнішою моделлю');
-    try{
-      const j=await api('food/label',{method:'POST',body:{image:await labelJpeg(blob)}});
-      const r2=j&&j.text?parseLabel(j.text):null;
-      if(r2&&(r2.found>r.found||(r2.found===r.found&&r2.ok&&!r.ok)))r=r2;
-    }catch(e){}
+  if(!blob)return;
+  LABEL_PHOTO=blob;
+  /* This read is live while its wait sheet is on screen and no newer read
+     has started; closed or replaced, it stops and opens nothing. */
+  const run=++LABEL_RUN, live=function(){return run===LABEL_RUN&&!!$('#label_wait')};
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){labelFail('offline');return}
+  if(!(typeof signedIn==='function'&&signedIn())){labelFail('signin');return}
+  labelWait(1);
+  let img; try{img=await labelJpeg(blob)}catch(e){labelFail('photo');return}
+  if(!live())return;                             // closed while the photo was being prepared
+  let best=null, off=null;
+  for(const step of [1,2]){
+    if(step>1)labelWait(step);
+    const a=await labelAsk(img,step);
+    if(!live())return;                           // closed while waiting: nothing opens behind the person's back
+    if(a.off){off=a.off;if(a.off==='limit')break;continue}
+    if(a.read&&a.read.ok){best=a.read;break}
+    /* Not good enough to stop on: kept if it is the best seen, and the next
+       model asked. Fewer doubtful fields is better. */
+    if(a.read&&(!best||a.read.fields.length<best.fields.length))best=a.read;
   }
-  const per={kcal:r.kcal,p:r.p,c:r.c,f:r.f};
-  const note=r.found===0?'<p class="tiny" style="color:var(--warn)">Таблицю не вдалось прочитати. Введи значення з етикетки вручну — на 100 г.</p>'
-    :(r.ok?'<p class="tiny muted">Прочитано з етикетки, на 100 г. Глянь, чи збігається, і додай назву.</p>'
-      :'<p class="tiny" style="color:var(--warn)">Прочитано не все або числа не сходяться з калоріями. Звір з етикеткою — значення на 100 г.</p>');
-  newFoodSheet({src:'label',per:per},note);
+  if(!best){labelFail(off==='limit'?'limit':(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'unread');return}
+  labelForm(best);
 }
-
+/* The checked read in the form: doubtful fields marked, and a line saying what
+   to compare with the packet. */
+function labelForm(r){
+  const food=labelFood(r);
+  const formField={kcal:'nf_k',protein:'nf_p',carbs:'nf_c',fat:'nf_f'};
+  const marks=r.fields.map(function(k){return formField[k]}).filter(Boolean);
+  const basis=r.basis==='ml'?t('food.labelPerMl'):t('food.labelPerG');
+  const say=r.ok?t('food.labelOk',{basis:basis})
+    :(marks.length?t('food.labelCheck',{basis:basis}):t('food.labelCheckOther',{basis:basis}));
+  const note='<p class="tiny'+(r.ok?' muted':'')+'" id="label_note"'+(r.ok?'':' style="color:var(--warn)"')+'>'+esc(say)+
+    (r.shifted?' '+esc(t('food.labelShifted')):'')+'</p>';
+  newFoodSheet(food,note,marks);
+}
 /* ---------- reading a barcode ----------
    Android's Chrome has a native BarcodeDetector, which reads at any angle and
    is used where it exists. Everywhere else — every iPhone — the reader is

@@ -96,22 +96,7 @@ t('favourites toggle, and are keyed by barcode before name',()=>{
   eq(X.toggleFav(shop[0]),false);eq(X.isFav(shop[0]),false);
   X.toggleFav(X.FOOD_BASE[0]);eq(X.isFav({base:X.FOOD_BASE[0].base,name:'other'}),true);
 });
-t('a real label photo, read by Tesseract, gives 153 kcal · P 10 · C 17 · F 4.4 per 100 g',()=>{
-  const r=X.parseLabel(fs.readFileSync(path.join(__dirname,'fixture-label-fjordland.txt'),'utf8'));
-  eq([r.kcal,r.p,r.c,r.f,r.ok],[153,10,17,4.4,true]);
-});
-t('labels in English and Ukrainian, kJ only, of-which rows skipped',()=>{
-  let r=X.parseLabel('Nutrition per 100g\nEnergy 1046 kJ / 250 kcal\nFat 9.0 g\nof which saturates 5 g\nCarbohydrate 30 g\nof which sugars 12 g\nProtein 12 g');
-  eq([r.kcal,r.p,r.c,r.f,r.ok],[250,12,30,9,true]);
-  r=X.parseLabel('Енергетична цінність 1500 кДж / 358 ккал\nЖири 1,5 г\nв т.ч. насичені 0,3 г\nВуглеводи 72 г\nБілки 12 г');
-  eq([r.kcal,r.p,r.c,r.f],[358,12,72,1.5]);
-  r=X.parseLabel('Energi 418 kJ\nFett 2 g\nKarbohydrat 15 g\nProtein 3 g');
-  eq(r.kcal,100);
-});
-t('a label that is not a label says so: nothing found, not zeros',()=>{
-  const r=X.parseLabel('Omslaget sorteres som kartong.');
-  eq([r.found,r.kcal,r.p],[0,null,null]);
-});
+/* Label reading moved to a model with strict JSON: test/food-label.test.js. */
 t('Open Food Facts nutriments: grams per 100 g into each row’s unit, sodium from salt',()=>{
   const n=X.nutFromOFF({'fiber_100g':2.8,'vitamin-c_100g':0.012,'salt_100g':0.77,'vitamin-d_100g':0.0000014});
   eq([n.fiber,n.vitc,n.sodium,n.vitd],[2.8,12,308,1.4]);

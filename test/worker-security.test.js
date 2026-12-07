@@ -402,19 +402,7 @@ t('the paid browser step runs only for a signed-in person',async()=>{
   ok(seen.some(u=>/api\.cloudflare\.com/.test(u)),'signed in: rendering may run');
 });
 
-/* ---------- B7 through a real route: a burst of label photos ---------- */
-t('twelve label photos at once spend no more than the daily ceiling',async()=>{
-  /* Workers AI, as its binding answers: { response: text }. */
-  const AI={run:async()=>{await new Promise(r=>setTimeout(r,5));return{response:'Energy 1550 kJ / 370 kcal; Protein 13 g'}}};
-  const W=await boot({env:{AI,AI_USER_DAY:'4'}}), me=W.user('ivan');
-  const img=i=>'data:image/png;base64,'+Buffer.from('label photo '+i).toString('base64');
-  const out=await Promise.all(Array.from({length:12},(_,i)=>W.call('POST','food/label',{image:img(i)},me)));
-  const read=out.filter(r=>r.status===200&&r.data.text).length;
-  const limited=out.filter(r=>r.data&&r.data.off&&r.data.reason==='limit').length;
-  ok(read<=4,'read no more than the ceiling: '+read);
-  is(read+limited,12);
-  is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE user_id=?").get(me.id).n,read,'the ledger matches');
-});
+/* B7 through a real route (a burst of label photos) lives in test/worker-label.test.js. */
 
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}

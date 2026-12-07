@@ -545,6 +545,83 @@ async function aiAsk(env, me, kind, prompt, opt) {
   if (!spent) return { off: true, reason: 'refused' };
   return { off: true, reason: 'shape' };
 }
+/* ---------- asking a model about a picture ----------
+   The same reservation, ledger and cache as aiAsk, for a question that comes
+   with an image. One provider per call, named by the caller: the label reader
+   asks DeepSeek first and Claude second, and decides on the phone whether the
+   first answer was good enough (domain/food-label.js checks it), so each step
+   is its own call, reserved, counted and cached on its own. */
+const AI_IMG_TOKENS = 1600;   /* what one ~1600 px photo costs as input, for the estimate only */
+function aiImageParts(dataUrl) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  return m ? { type: m[1], b64: m[2] } : null;
+}
+async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
+  const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
+  if (!img) throw { retry: false };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AI_TIMEOUT);
+  try {
+    const claude = name === 'claude';
+    /* Each provider's own documented shape for an image in a message:
+       Anthropic's base64 image block, and the OpenAI-style image_url part
+       DeepSeek's chat endpoint takes. */
+    const content = claude
+      ? [{ type: 'image', source: { type: 'base64', media_type: img.type, data: img.b64 } }, { type: 'text', text: prompt }]
+      : [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }];
+    const res = await fetch(up.url, {
+      method: 'POST', signal: ctl.signal,
+      headers: claude
+        ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
+        : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
+      body: JSON.stringify(claude
+        ? { model, max_tokens: maxTokens, temperature: 0, messages: [{ role: 'user', content }] }
+        : { model, max_tokens: maxTokens, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content }] }),
+    });
+    if (res.status === 429 || res.status >= 500) throw { retry: true };
+    if (!res.ok) throw { retry: false };
+    const d = await res.json();
+    const text = claude
+      ? (((d.content || []).find(x => x.type === 'text') || {}).text || '')
+      : (((d.choices || [])[0] || {}).message || {}).content || '';
+    const u = d.usage || {};
+    return { text: String(text || ''), tin: u.input_tokens || u.prompt_tokens || 0, tout: u.output_tokens || u.completion_tokens || 0, model, provider: name };
+  } catch (e) {
+    if (e && e.retry === false) throw e;
+    throw { retry: true };
+  } finally { clearTimeout(timer); }
+}
+/* Returns {text,provider,model,cached?} or {off:true,reason}. `opt.hash`
+   caches; `opt.valid(text)` decides whether an answer may be cached (a reply
+   that is not even the asked-for JSON is not kept for a month). */
+async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
+  opt = opt || {};
+  const L = aiLimits(env);
+  if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset' };
+  await aiTables(env);
+  if (opt.hash) {
+    const hit = await env.DB.prepare('SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2')
+      .bind(opt.hash, now() - L.imgDays * 24 * 3600 * 1000).first();
+    if (hit && hit.text) return { text: hit.text, cached: true, provider: name, model: env[AI_UP[name].model] };
+  }
+  const maxOut = opt.maxTokens || L.maxTokens;
+  const model = env[AI_UP[name].model];
+  const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut));
+  if (seat.no) return { off: true, reason: 'limit', limit: seat.no };
+  try {
+    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut);
+    r.usd = aiCost(r.model, r.tin, r.tout);
+    await aiSettle(env, seat.id, r);
+    if (opt.hash && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
+      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
+    ).bind(opt.hash, kind, r.text, now()).run();
+    return { text: r.text, provider: r.provider, model: r.model };
+  } catch (e) {
+    if (e && e.retry === false) return { off: true, reason: 'refused' };
+    await aiRelease(env, seat.id);
+    return { off: true, reason: 'down' };
+  }
+}
 /* Every number an explanation is allowed to say: the ones the rules counted,
    plus 1, 2 and 3, which a short list and an ordinary sentence need. Kept
    here as well as in the client because the client can be modified and this
@@ -982,15 +1059,32 @@ const AI_VISION_PROMPT =
   'on their own line, written exactly as they appear. Do not translate, do not ' +
   'rename, do not invent an exercise that is not in the image, and do not add ' +
   'any commentary. If a value is not shown, leave it out rather than guessing.';
-/* The back of a food packet. Asked for in the same plain shape a label is
-   printed in, so the answer goes through the same reader on the phone
-   (domain/food-label.js) as Tesseract's text does — no separate trust. */
-const AI_LABEL_PROMPT =
-  'This image is a food nutrition facts table. Copy the per 100 g column only, ' +
-  'one nutrient per line, exactly in this form:\nEnergy NUMBER kcal\nFat NUMBER g\n' +
-  'Carbohydrate NUMBER g\nProtein NUMBER g\nUse a point as the decimal separator. ' +
-  'Do not include sugars, saturates, fibre or salt. If kcal is not printed, give ' +
-  'Energy NUMBER kJ instead. Do not guess a value that is not in the image.';
+/* The back of a food packet, read by a model that sees the picture. The
+   answer is strict JSON and is NOT trusted as it comes: the phone checks it
+   (domain/food-label.js — energy against 4/4/9/2 with fibre, ranges, the
+   sum of the grams, saturates under fat, sugars under carbohydrate) and asks
+   the second model, or the person, when it does not hold. Bump the version
+   when the wording changes: it is part of the cache key. */
+const AI_LABEL_V = 'label-2';
+const AI_LABEL_PROMPT = [
+  'You read the nutrition declaration on a photo of a food package and return ONLY a JSON object, no prose, no code fence.',
+  'The declaration may be a table or a paragraph, in any language (Norwegian bokmål or nynorsk, Swedish, Danish, Finnish, Estonian, Latvian, Lithuanian, English, German, Italian, Ukrainian), with several languages on one row separated by "/".',
+  'Shape:',
+  '{"basis":"g"|"ml","per100":{"kj":n,"kcal":n,"fat":n,"sat":n,"carbs":n,"sugar":n,"fiber":n,"protein":n,"salt":n},',
+  ' "portion":{"size":n,"unit":"g"|"ml","values":{same keys as per100}}|null,',
+  ' "name":string|null,"pack":{"amount":n,"unit":"g"|"ml"}|null,',
+  ' "confidence":{"kj":0..1,"kcal":0..1,"fat":0..1,"sat":0..1,"carbs":0..1,"sugar":0..1,"fiber":0..1,"protein":0..1,"salt":0..1}}',
+  'Rules:',
+  '1. per100 is the "per 100 g" or "per 100 ml" column. Never take the per-portion column, a "%" / reference-intake column, or the per-package column for per100. basis says whether it is per 100 g or per 100 ml.',
+  '2. Copy numbers exactly as printed, with a point as decimal separator (print "4,4" -> 4.4). Do not compute, convert or round. "<0,1" or "<0,5" or "trace" -> 0.',
+  '3. A value that is not printed, or not legible (cut off, folded, glare), is null and its confidence is 0. Never guess and never fill a value from your own knowledge of the product.',
+  '4. kj and kcal as printed; if only one is printed the other is null.',
+  '5. "of which saturates" (hvorav mettede, varav mättat, heraf mættede, з них насичені, ...) is sat, never fat. "of which sugars" (sukkerarter, sockerarter, цукри, ...) is sugar, never carbs. fiber is dietary fibre (kostfiber, kostfibre, харчові волокна). salt is salt in g; if only sodium is printed, salt is null.',
+  '6. ROW SHIFT: on many Nordic labels each number is printed one line ABOVE or BELOW its name (for example "345 kJ (82 kcal)" on the heading line, so every following number sits one line higher than its name). Match numbers to names by their ORDER in the declaration, not by which line they share. Check your matching: kcal should be about 4*protein + 4*carbs + 9*fat + 2*fiber (within 10 %). If it is not, try shifting all numbers by one row up or down and keep the matching that passes.',
+  '7. portion: only if the package prints a per-portion column or line; size and unit from its heading (e.g. "per boks 60 g" -> 60 g), values from that column. Otherwise null.',
+  '8. name: brand and product name if printed on this photo, else null. pack: the net quantity if printed ("Nettovekt 675 g", "Маса нетто 300 g", "1,75 L" -> 1750 ml); ignore tolerances like "minus 3%". Otherwise null.',
+  '9. confidence: how sure you are that each per100 value is exactly what is printed, 0 to 1.'
+].join('\n');
 
 async function aiReadProgramImage(env, dataUrl, prompt) {
   if (!env || !env.AI) return null;
@@ -1307,30 +1401,28 @@ async function api(req, env, url, ctx) {
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
   }
 
-  /* A photo of a nutrition table that the phone's own reader could not make
-     sense of. Same checks, same cache, same per-person ceilings as the
-     program picture above; a different question. */
+  /* A photo of a nutrition declaration, read by a model. `step` 1 asks
+     DeepSeek (V4.1 Flash, which sees images), `step` 2 asks Claude Haiku —
+     the phone moves to step 2 when step 1 fails, times out, or its answer
+     does not pass the check in domain/food-label.js. Nothing else reads
+     labels any more: no Tesseract, no Workers AI. Each step is reserved,
+     counted and cached on its own (the cache key is the picture, the step
+     and the prompt version). */
   if (p === 'food/label' && method === 'POST') {
     const img = String(body.image || '');
-    if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img))
-      return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
+    if (!aiImageParts(img)) return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
     if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
-    if (!env.AI) return json({ off: true, reason: 'unset' });
-    await aiTables(env);
-    const hash = await aiHash('label:' + img.slice(0, 200000));
-    const L = aiLimits(env);
-    const hit = await env.DB.prepare(
-      'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
-    ).bind(hash, now() - L.imgDays * 24 * 3600 * 1000).first();
-    if (hit && hit.text) return json({ text: hit.text, cached: true });
-    const seat = await aiReserve(env, me, 'label', 0);
-    if (seat.no) return json({ off: true, reason: 'limit', limit: seat.no });
-    const text = await aiReadProgramImage(env, img, AI_LABEL_PROMPT);
-    await aiSettle(env, seat.id, { provider: 'workers-ai', model: AI_VISION_MODEL, tin: 0, tout: 0, usd: 0 });
-    if (text) await env.DB.prepare(
-      'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
-    ).bind(hash, 'label', text, now()).run();
-    return json({ text: text || '' });
+    const step = body.step === 2 ? 2 : body.step === 1 || body.step == null ? 1 : 0;
+    if (!step) return bad('step: 1 або 2');
+    const name = step === 1 ? 'deepseek' : 'claude';
+    const hash = await aiHash(AI_LABEL_V + ':' + step + ':' + img);
+    const r = await aiAskImage(env, me, 'label', name, AI_LABEL_PROMPT, img, {
+      hash, maxTokens: 700,
+      /* Only an answer that is at least a JSON object is kept; whether its
+         numbers hold is the phone's call, after it arrives. */
+      valid: t => { try { const o = JSON.parse(String(t).replace(/^\s*```(?:json)?|```\s*$/g, '')); return !!o && typeof o === 'object' && !!o.per100 } catch (e) { return false } },
+    });
+    return json(r);
   }
 
   if (p === 'state' && method === 'GET') { await stateTables(env); return json(await readState(env, me.id)); }

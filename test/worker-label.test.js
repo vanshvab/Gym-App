@@ -1,0 +1,112 @@
+/* The label route on the real worker: POST /api/food/label
+
+   Step 1 asks DeepSeek, step 2 asks Claude, each in its own documented
+   image format; each step is reserved, counted and cached on its own; nothing
+   else reads labels (no Workers AI). The providers are replaced by fakes that
+   answer in each API's own envelope — Anthropic's messages reply and the
+   OpenAI-style chat completion DeepSeek returns — and fail the way they do
+   (429, 5xx, a hang). The models' real answers on Ivan's photos are in
+   test/label-golden.test.js.
+
+     node test/worker-label.test.js
+*/
+const {boot}=require('./worker-harness');
+let pass=0,fail=0;
+const T=[];const t=(n,f)=>T.push([n,f]);
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
+
+const IMG='data:image/jpeg;base64,'+Buffer.from('a label photo').toString('base64');
+const ANSWER=JSON.stringify({basis:'g',per100:{kj:607,kcal:144,fat:4.0,sat:1.0,carbs:0,sugar:0,fiber:null,protein:27,salt:1.0},
+  portion:{size:60,unit:'g',values:{kj:364,kcal:86,fat:2.4,sat:0.6,carbs:0,sugar:0,fiber:null,protein:16,salt:0.6}},name:'King Oscar Tunfisk',pack:null,confidence:{}});
+const ENV={AI_IMPORT_KEY:'sk-claude',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-ds',DEEPSEEK_MODEL:'deepseek-flash',AI_PROVIDERS:'claude,deepseek'};
+
+/* A provider fake: plan[who] is a reply text, a status number, or 'hang'. */
+function net(plan,seen){
+  return async(url,opt)=>{
+    const who=/anthropic/.test(String(url))?'claude':/deepseek/.test(String(url))?'deepseek':'other';
+    const body=opt&&opt.body?JSON.parse(opt.body):null; seen.push({who,body,headers:opt&&opt.headers});
+    const p=plan[who];
+    if(p==='hang')return new Promise((_,no)=>{const s=opt&&opt.signal;if(s)s.addEventListener('abort',()=>{const e=new Error('aborted');e.name='AbortError';no(e)})});
+    if(typeof p==='number')return new Response('{}',{status:p});
+    const env=who==='claude'?{content:[{type:'text',text:p}],usage:{input_tokens:1700,output_tokens:300}}
+      :{choices:[{message:{role:'assistant',content:p}}],usage:{prompt_tokens:1700,completion_tokens:300}};
+    return new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}});
+  };
+}
+
+t('step 1 asks DeepSeek with the picture as an image_url part, and answers with its text',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:ENV}),me=W.user('ivan');
+  const r=await W.call('POST','food/label',{image:IMG,step:1},me);
+  is(r.status,200); is([r.data.provider,r.data.model],['deepseek','deepseek-flash']); is(r.data.text,ANSWER);
+  is(seen.map(s=>s.who),['deepseek'],'one call, to DeepSeek only');
+  const c=seen[0].body.messages[0].content;
+  ok(c.some(x=>x.type==='image_url'&&x.image_url.url===IMG),'the photo as image_url');
+  ok(c.some(x=>x.type==='text'&&/ROW SHIFT/.test(x.text)&&/per100/.test(x.text)),'the strict prompt with the row-shift rule');
+  is(seen[0].body.temperature,0); is(seen[0].body.response_format,{type:'json_object'});
+});
+t('step 2 asks Claude with an Anthropic base64 image block',async()=>{
+  const seen=[];const W=await boot({net:net({claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
+  const r=await W.call('POST','food/label',{image:IMG,step:2},me);
+  is([r.data.provider,r.data.model],['claude','claude-haiku-5-5']);
+  const img=seen[0].body.messages[0].content.find(x=>x.type==='image');
+  is(img.source,{type:'base64',media_type:'image/jpeg',data:Buffer.from('a label photo').toString('base64')});
+  is(seen[0].headers['anthropic-version'],'2023-06-01');
+});
+t('nothing else is asked: no Workers AI, even when its binding is there',async()=>{
+  let ran=0;const seen=[];
+  const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({AI:{run:async()=>{ran++;return{response:'Energy 100 kcal'}}}},ENV)}),me=W.user('ivan');
+  await W.call('POST','food/label',{image:IMG,step:1},me);
+  is(ran,0);
+});
+t('a provider that is down, rate-limited or hangs gives {off:"down"} and costs nothing; the phone then asks step 2',async()=>{
+  for(const bad of [503,429,'hang']){
+    const seen=[];const W=await boot({net:net({deepseek:bad},seen),env:ENV}),me=W.user('ivan');
+    const r=await W.call('POST','food/label',{image:IMG,step:1},me);
+    is(r.data,{off:true,reason:'down'},String(bad));
+    is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n,0,'released, not counted: '+bad);
+  }
+});
+t('each step is cached on its own, by the picture: the same photo again costs nothing',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER,claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
+  await W.call('POST','food/label',{image:IMG,step:1},me);
+  const again=await W.call('POST','food/label',{image:IMG,step:1},me);
+  is(again.data.cached,true); is(seen.length,1,'step 1 answered from the cache');
+  await W.call('POST','food/label',{image:IMG,step:2},me);
+  is(seen.map(s=>s.who),['deepseek','claude'],'step 2 is a different question');
+  is(W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='label'").get().n,2,'two real calls counted');
+  const row=W.DB.db.prepare("SELECT provider,model,tok_in,tok_out,usd FROM ai_calls WHERE provider='deepseek'").get();
+  is([row.model,row.tok_in,row.tok_out],['deepseek-flash',1700,300]); ok(row.usd>0,'its cost is on the ledger');
+});
+t('an answer that is not the asked-for JSON is returned but not cached',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:'I cannot see a table here.'},seen),env:ENV}),me=W.user('ivan');
+  await W.call('POST','food/label',{image:IMG,step:1},me);
+  await W.call('POST','food/label',{image:IMG,step:1},me);
+  is(seen.length,2,'asked again: a refusal is not kept for a month');
+});
+t('bad input is 400 before any money is spent; no session is 401',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:ENV}),me=W.user('ivan');
+  is((await W.call('POST','food/label',{image:IMG,step:1})).status,401);
+  is((await W.call('POST','food/label',{image:'http://x/y.jpg',step:1},me)).status,400);
+  is((await W.call('POST','food/label',{image:'data:image/gif;base64,AAAA',step:1},me)).status,400);
+  is((await W.call('POST','food/label',{image:IMG,step:3},me)).status,400);
+  is((await W.call('POST','food/label',{},me)).status,400);
+  is(seen.length,0);
+});
+t('no keys: {off:"unset"}, so the phone says it cannot read labels here',async()=>{
+  const seen=[];const W=await boot({net:net({},seen),env:{}}),me=W.user('ivan');
+  is((await W.call('POST','food/label',{image:IMG,step:1},me)).data,{off:true,reason:'unset'});
+});
+t('twelve label photos at once spend no more than the daily ceiling',async()=>{
+  const seen=[];const W=await boot({net:net({deepseek:ANSWER},seen),env:Object.assign({AI_USER_DAY:'4'},ENV)}),me=W.user('ivan');
+  const img=i=>'data:image/png;base64,'+Buffer.from('label photo '+i).toString('base64');
+  const out=await Promise.all(Array.from({length:12},(_,i)=>W.call('POST','food/label',{image:img(i),step:1},me)));
+  const read=out.filter(r=>r.status===200&&r.data.text).length, limited=out.filter(r=>r.data&&r.data.reason==='limit').length;
+  ok(read<=4,'read no more than the ceiling: '+read); is(read+limited,12);
+  is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls WHERE user_id=?').get(me.id).n,read,'the ledger matches');
+});
+
+(async()=>{
+  for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+  console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
+})();

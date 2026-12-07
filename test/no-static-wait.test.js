@@ -19,7 +19,7 @@ const KIT=/\b(uiWait|uiWaitIn|uiProgress|uiBusy)\s*\(/;
 /* Local helpers that draw a wait through the kit. Each is checked below. */
 const WRAPPERS={
   'ui/screen-import.js':['say'],          // the import's running status line
-  'ui/screen-food.js':['step'],           // the label being read: uiProgress in a sheet
+  'ui/screen-food.js':['labelWait'],      // the label being read: uiWait in a sheet
 };
 /* \b in a JS regex knows only Latin letters, so the Cyrillic verb ends with a
    look-ahead for "no letter follows" instead. */
