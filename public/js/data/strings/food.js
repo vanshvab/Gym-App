@@ -45,6 +45,8 @@ strings('food',{
   notNow:         ['Not now', 'Не зараз'],
 
   /* macros a source leaves out (🍽 food tracker) */
+  searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
+  searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
   tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],
   macroUnknown: ['The source gives no number for the macros marked —. They are left out of the day’s totals, not counted as 0.',
                  'Для макросів із позначкою — у джерелі немає числа. Вони не рахуються як 0 — їх просто немає в сумі дня.'],

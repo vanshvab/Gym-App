@@ -824,7 +824,9 @@ searchDef('food',{
   },
   live:function(q,show){
     if(q.trim().length<3){show('',true);return}
-    foodOnline(q,function(list){
+    if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
+    foodOnline(q,function(list,info){
+      if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
       if(!list.length){show('У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
       show('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false),false);
     });
@@ -897,25 +899,37 @@ function quickFood(i){
    proteinbowl", "proteinbowl kylling" and "fjordland" alone all find the
    same packet. Products sold in Norway come first. If the new service does
    not answer, the old endpoint is asked instead. */
+/* How long a shop-database request may take before it counts as not
+   answering. A let: the test shortens it. */
+let FOOD_NET_MS=10000;
+function offGet(url){
+  const o=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(FOOD_NET_MS)}:{};
+  return fetch(url,o).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+/* cb(list, {offDown}) — offDown: neither Open Food Facts endpoint answered
+   (no connection, an error, or past FOOD_NET_MS). That is not the same as
+   "nothing found", and the screen says which it was: an error turned into an
+   empty list sent people to rewrite a query for a product that exists. */
 function foodOnline(q,cb){
-  let out=[], done=0, want=/^[\x20-\x7e]+$/.test(q)?2:1;
-  const hand=function(list){out=out.concat(list);if(++done>=want)cb(out)};
+  let out=[], done=0, offDown=false;
+  const want=/^[\x20-\x7e]+$/.test(q)?2:1;
+  const hand=function(list){out=out.concat(list||[]);if(++done>=want)cb(out,{offDown:offDown})};
   const old=function(){
-    return fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
+    return offGet('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
       '&search_simple=1&action=process&json=1&page_size=30&fields='+OFF_FIELDS)
-      .then(r=>r.json()).then(j=>hand((j.products||[]).map(offFood).filter(Boolean)));
+      .then(function(j){return (j.products||[]).map(offFood).filter(Boolean)});
   };
-  fetch('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=30&fields='+OFF_FIELDS)
-    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
-    .then(j=>{
+  offGet('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=30&fields='+OFF_FIELDS)
+    .then(function(j){
       const hits=j.hits||[];
       if(!hits.length)return old();
       const no=hits.filter(h=>(h.countries_tags||[]).indexOf('en:norway')>=0);
-      hand(no.concat(hits.filter(h=>no.indexOf(h)<0)).map(offFood).filter(Boolean));
-    })
-    .catch(()=>old().catch(()=>hand([])));
+      return no.concat(hits.filter(h=>no.indexOf(h)<0)).map(offFood).filter(Boolean);
+    },old)
+    .then(hand,function(){offDown=true;hand([])});
   /* USDA's generic foods are named in English, so an English query asks it
-     too — "egg fried", "salmon cooked". A Ukrainian query has the base list. */
+     too — "egg fried", "salmon cooked". A Ukrainian query has the base list.
+     USDA failing alone is not reported: Open Food Facts is the shop database. */
   if(want===2)api('food/usda?q='+encodeURIComponent(q))
     .then(j=>hand((j.foods||[]).map(usdaFood).filter(Boolean)))
     .catch(()=>hand([]));
