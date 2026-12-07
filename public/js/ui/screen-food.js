@@ -378,7 +378,8 @@ function hourRow(label,items,hour,win,now){
       '<span class="tiny dim num tlmeta">'+entryMeta(i)+'</span></span></button>'+
       '<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button></div>';
   });
-  if(hour!=null)h+='<button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>';
+  if(hour!=null)h+='<div class="tlacts"><button class="tlmore" type="button" onclick="addAt('+hour+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
+    (items.length>1?'<button class="tlmore" type="button" onclick="dishFromHour(\''+esc(foodDay())+'\','+hour+')">'+icon('food',14)+' '+esc(t('food.saveAsDish'))+'</button>':'')+'</div>';
   return h+'</div></div></div>';
 }
 /* A run of empty hours folded into one line ("01:00 – 06:00"), so the night
@@ -848,8 +849,7 @@ searchDef('food',{
       '<button onclick="scanSheet(\'barcode\')">'+icon('scan',22)+'<span>Штрихкод</span></button>'+
       '<button onclick="scanSheet(\'label\')">'+icon('label',22)+'<span>Етикетка</span></button>'+
       '<button onclick="codeSheet()">'+icon('edit',22)+'<span>Ввести код</span></button>'+
-      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>'+
-      '<button type="button" class="rcopen" onclick="openRecipe()">'+icon('food',20)+'<span>'+esc(t('food.rcOpen'))+'</span></button>';
+      '<button onclick="newFoodSheet()">'+icon('plus',22)+'<span>Свій продукт</span></button></div>';
   },
   /* What this phone can answer with, at once: saved, recent, own foods and
      the base list, by brand and name in any order. */
@@ -884,13 +884,23 @@ function foodHome(){
         '<span class="favnm">'+fName(x)+'</span></div>';
     }).join('')+'</div>';
   }
+  /* My dishes, with the way to make one, right under the favourites: a dish
+     is what a person eats again and again. Inside a dish being built the
+     section is left out — the dish is already open. */
+  if(!rcPicking()){
+    const dishes=dishList();
+    h+='<div class="sublabel">'+esc(t('food.myDishes'))+'</div>'+
+      '<button type="button" class="rcopen" onclick="openRecipe()">'+icon('plus',20)+'<span>'+esc(t('food.rcOpen'))+'</span></button>'+
+      (dishes.length?foodRows(dishes.slice(0,25),true):'');
+  }
   /* The generic foods by category: rice, eggs, chicken without typing. */
   h+='<div class="sublabel">Базові продукти</div><div class="fcats">'+FOOD_CATS.map(function(c){
     return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
   }).join('')+'</div>';
   if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
   if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec.slice(0,25),true);
-  if(own.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(own.slice(0,25),true);
+  const mine=own.filter(function(x){return!isDish(x)});
+  if(mine.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(mine.slice(0,25),true);
   return h;
 }
 function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];const b=$('#sres');if(b)b.innerHTML=tr(foodHome())}
@@ -996,34 +1006,95 @@ function openPortion(f){
   /* Never eaten before: a food counted in pieces or servings opens on one of
      them ("1 шт (велике)"), the way it is thought of; the rest on grams. */
   if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return/^(шт|порція)/.test(x.n)});
+  if(u<0&&!(+f.g>0))u=units.findIndex(function(x){return x.n==='уся страва'});
   if(u<0)u=0;
   PFU=units;
   /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
-  PFST={u:u,q:fnum(qty,2)};
+  PFST={u:u,q:fnum(qty,2),t:pickTime()!=null?pickTime():minsNow()};
   if(SHEET)closeSheet();
   go('portion');
   if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
 }
+/* A food's page. What is decided here is the amount, so the amount and its
+   unit lead, the result for that amount sits in one block under them, and
+   Add stands in the bar at the bottom with the time it will be logged at.
+   The day's targets are one quiet line — what is left after this — and the
+   full composition stays folded until asked for. Favourite is the star in
+   the header; anything else that can be done to the food is behind "…". */
 function viewPortion(){
   if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
   const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
-  const body='<div class="phead">'+foodPic(f,52)+'<div class="grow"><h3 style="margin:0">'+fName(f)+'</h3>'+
-      '<div class="tiny dim" style="margin-top:3px">'+esc(f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт')))+'</div></div></div>'+
-    '<div id="pf_body">'+pfBody(g)+'</div>'+
-    '<div class="fdacts">'+
-      '<button onclick="toCustom()">'+icon('edit',22)+'<span>'+esc(t('food.editAsOwn'))+'</span></button>'+
-      '<button id="pf_fav" aria-pressed="'+isFav(f)+'" onclick="pfFav()">'+icon('star',22)+'<span>'+esc(t('food.toFavourites'))+'</span></button></div>'+
-    '<div id="pf_more">'+pfMore(g)+'</div>'+
+  const picking=rcPicking();
+  const right='<button type="button" class="iconbtn plain" id="pf_fav" aria-pressed="'+isFav(f)+'" aria-label="'+esc(t('food.toFavourites'))+'" onclick="pfFav()">'+icon('star',20)+'</button>'+
+    (pfMenuItems().length?'<button type="button" class="iconbtn plain" id="pf_menu" aria-label="'+esc(t('food.more'))+'" onclick="pfMenu()">'+icon('more',20)+'</button>':'');
+  const body='<div class="pfx">'+
+    '<div class="phead">'+foodPic(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
+      '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
     /* The unit is chosen on a segmented control in plain sight; with one
        unit there is nothing to choose and no control. */
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fmtNum(fnum(x.g,1))+' г')+'</button>'}).join('')+'</div>':'');
+        return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')"><span>'+esc(x.n)+'</span>'+((x.n==='г'||x.n==='мл'||/\d/.test(x.n))?'':'<small class="num">'+fmtNum(fnum(x.g,1))+' г</small>')+'</button>'}).join('')+'</div>':'')+
+    '<div id="pf_body">'+pfBody(g)+'</div>'+
+    (picking?'':'<label class="pftime"><span>'+esc(t('food.when'))+'</span>'+
+      '<input type="time" id="pf_t" value="'+hmOf(PFST.t)+'" onchange="pfTime(this)" aria-label="'+esc(t('food.when'))+'"></label>')+
+    '<details class="pfnut"><summary>'+esc(t('food.fullComp'))+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
+    '</div>';
   const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8" value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
-    uiBtn(rcPicking()?t('food.rcAddTo'):'Додати','savePortion()','primary');
-  return uiScreen({body:body,bar:bar});
+    uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"');
+  return uiScreen({body:body,bar:bar,right:right});
 }
+function pfSource(f){
+  return f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
+}
+const pfAddLabel=()=>t('food.addAtT',{time:hmOf(PFST&&PFST.t!=null?PFST.t:minsNow())});
+function pfTime(el){
+  const m=minOf(el.value); if(m==null||!PFST)return;
+  PFST.t=m;
+  const b=$('#pf_add'); if(b&&!rcPicking())b.textContent=pfAddLabel();
+}
+/* What else can be done to this food. A product from a shop's database
+   whose numbers are wrong is corrected under its own code; one that turned
+   out to be something else is read off its label again. Your own food is
+   simply changed; a dish is changed, duplicated or deleted. */
+function pfMenuItems(){
+  const f=PF; if(!f)return[];
+  if(f.src==='recipe')return[[t('food.dishEdit'),'pfEditDish()'],[t('food.dishDup'),'pfDupDish()'],[t('food.dishDelete'),'pfDelDish()',1]];
+  if(f.src==='custom'||f.src==='label')return[[t('food.foodChange'),'pfFix()']];
+  if(f.code)return[[t('food.wrongNumbers'),'pfFix()'],[t('food.otherProduct'),'pfOther()']];
+  return[];
+}
+function pfMenu(){
+  const it=pfMenuItems(); if(!it.length)return;
+  sheet('<h3>'+fName(PF)+'</h3>'+uiStack.apply(null,it.map(function(x){
+    return'<button type="button" class="btn block'+(x[2]?' danger':'')+'" onclick="closeSheet();'+x[1]+'">'+esc(x[0])+'</button>'})));
+}
+function pfEditDish(){if(PF)openRecipe(PF)}
+function pfDupDish(){
+  const d=PF&&dupDish(PF.id,t('food.dishCopyName',{name:PF.name}));
+  if(d){NAV.pop();openPortion(d);toast(t('food.dishDuped'),{kind:'ok'})}
+}
+function pfDelDish(){
+  if(!PF)return;
+  const id=PF.id, name=PF.name;
+  confirmSheet(t('food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
+    if(delDish(id)){PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
+  });
+}
+/* "Save as a dish" under an hour of the diary: what was eaten then, with
+   its weights, becomes a new dish to name. */
+function dishFromHour(d,hour){
+  const items=dayFood(d).filter(function(e){return Math.floor((e.t||0)/60)===hour});
+  if(!items.length)return;
+  RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
+    items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
+  if(SHEET)closeSheet();
+  go('recipe');
+  uiFormDraft(rcDraftId(),'#rc_form');
+}
+function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
+function pfOther(){if(PF&&PF.code)scanSheet('label',{code:PF.code})}
 /* The amount box opens holding the last portion. Focused, all of it is
    selected, so what is typed replaces it: typing 250 into "100" gave
    "100250". The selection waits a tick (iOS places the caret after focus),
@@ -1034,42 +1105,47 @@ function pfGrams(){
   const q=decNum(($('#pf_q')||{}).value), u=PFU[+(($('#pf_u')||{}).value)||0]||PFU[0];
   return (q>0?q:0)*u.g;
 }
+/* The result for the amount in the box: energy large, the three macros in
+   grams beside it, and under them ONE bar — how this food's energy splits
+   between protein, fat and carbohydrate (4, 9 and 4 kcal a gram) — in the
+   macro colours the day's summary uses. Then one line on the day: what is
+   left of the target once this is in. */
 function pfBody(g){
   /* Past the limit nothing is worked out: 553 300 kcal on screen is a number
-     nobody ate, and the line above the columns says what to fix. */
+     nobody ate, and the line above the block says what to fix. */
   const over=g>FOOD_MAX_G; if(over)g=0;
   const f=PF, k=g/100, kc=f.per.kcal*k, p=macroOr0(f.per.p)*k, fa=macroOr0(f.per.f)*k, c=macroOr0(f.per.c)*k;
   /* Shares of the energy only when all three are known: with one missing
      the other two would be shown as a bigger part than they are. */
   const all=macroKnown(f.per.p)&&macroKnown(f.per.f)&&macroKnown(f.per.c);
-  const e=4*p+9*fa+4*c||1;
-  const col=function(v,l,share,cls,unit){
-    return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
-      /* --n: how many characters wide the figure is (a unit counts half, it is
-         drawn at half size), so the CSS can fit it in its column at any
-         phone width instead of cutting it: "1825" on an SE was "18…". */
-      '<b class="num" style="--n:'+(String(v).length+(unit&&v!=='—'?(1+unit.length)/2:0))+'">'+v+(unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+esc(tr(l))+'</span></div>';
-  };
-  const tg=dayTargets(foodDay());   // not `t`: that is the text function
-  /* v is null for a macro the source did not give: an empty ring and a dash. */
-  const ring=function(v,goal,l,colr){
-    const pct=goal>0&&v!=null?v/goal:0;
-    return'<div class="fdring">'+miniRing(pct,colr)+'<b class="num">'+(goal>0&&v!=null?Math.round(pct*100)+'%':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
-  };
+  const e=4*p+9*fa+4*c;
+  const sh=all&&!over&&e>0?{p:Math.round(400*p/e),f:Math.round(900*fa/e),c:Math.round(400*c/e)}:null;
   const dash=function(x){return over?'—':x};
-  return(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0 0 8px">'+esc(pfOverText())+'</p>':'')+
-    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fmtNum(fnum(kc))),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p','г')+
-      col(dash(macroTxt(f.per.f,k,1)),'Жири',all&&!over?9*fa/e:null,'f','г')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи',all&&!over?4*c/e:null,'c','г')+'</div>'+
-    /* What the three badges are: the share of this food's calories each macro
-       brings (4 kcal per gram of protein or carbohydrate, 9 of fat). */
-    (all&&!over?'<p class="tiny dim" id="pf_share" style="margin:6px 0 0;text-align:center">'+esc(t('food.shareNote'))+'</p>':'')+
-    (all?'':'<p class="tiny muted" id="pf_gap" style="margin-top:8px">'+esc(t('food.macroUnknown'))+'</p>')+
-    '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
-    /* No targets yet: four empty rings with a dash said nothing; one line
-       says why and what makes them appear. */
-    (+tg.kcal>0?'<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
-      ring(macroKnown(f.per.f)?fa:null,+tg.f,'Жири','var(--warn)')+ring(macroKnown(f.per.c)?c:null,+tg.c,'Вуглеводи','var(--cool)')+'</div>'
-      :'<p class="tiny muted" id="pf_notarget" style="margin:0">'+esc(t('food.sharesLater'))+'</p>');
+  /* --n: how many characters wide the figure is (a unit counts half, it is
+     drawn at half size), so the CSS fits it in its column at any phone
+     width instead of cutting it: "1825" on an SE was "18…". */
+  const col=function(v,l,cls,unit){
+    return'<div class="fdn'+(cls?' m-'+cls:'')+'"><b class="num" style="--n:'+(String(v).length+(unit&&v!=='—'?(1+unit.length)/2:0))+'">'+v+
+      (unit&&v!=='—'?'<small> '+esc(tr(unit))+'</small>':'')+'</b><span>'+(cls?'<i class="mdot" aria-hidden="true"></i>':'')+esc(tr(l))+'</span></div>';
+  };
+  let h=(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0">'+esc(pfOverText())+'</p>':'')+
+    '<div class="pfsum'+(over?' dim':'')+'">'+
+      '<div class="pfkc">'+col(dash(fmtNum(fnum(kc))),t('food.kcalWord'),'','')+'</div>'+
+      '<div class="fdnums">'+col(dash(macroTxt(f.per.p,k,1)),'Білок','p','г')+col(dash(macroTxt(f.per.f,k,1)),'Жири','f','г')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи','c','г')+'</div>'+
+      (sh?'<div class="pfratio" id="pf_ratio" role="img" aria-label="'+esc(t('food.ratioSaid',{p:sh.p,f:sh.f,c:sh.c}))+'">'+
+          '<i class="m-p" style="flex:'+sh.p+'"></i><i class="m-f" style="flex:'+sh.f+'"></i><i class="m-c" style="flex:'+sh.c+'"></i></div>'+
+        '<p class="tiny dim pfratiol" aria-hidden="true">'+esc(t('food.ratioSaid',{p:sh.p,f:sh.f,c:sh.c}))+'</p>':'')+
+      (all?'':'<p class="tiny muted" id="pf_gap">'+esc(t('food.macroUnknown'))+'</p>')+
+    '</div>';
+  /* The day, said once and quietly. No targets yet: why, and what makes them. */
+  const d=foodDay(), tg=dayTargets(d);   // not `t`: that is the text function
+  if(!(+tg.kcal>0))return h+'<p class="tiny muted" id="pf_notarget">'+esc(t('food.dayLater'))+'</p>';
+  const eaten=+dayTotals(d).kcal||0, after=eaten+(over?0:kc), left=Math.round(+tg.kcal-after);
+  const w=function(x){return Math.max(0,Math.min(100,x/+tg.kcal*100)).toFixed(1)+'%'};
+  h+='<div class="pfday" id="pf_day">'+
+    '<div class="pfdaybar" aria-hidden="true"><i class="was" style="width:'+w(eaten)+'"></i><i class="now" style="width:'+w(Math.min(after,+tg.kcal)-Math.min(eaten,+tg.kcal))+'"></i></div>'+
+    '<p class="tiny" id="pf_left">'+esc(left>=0?t('food.leftAfter',{kcal:fmtNum(left)}):t('food.overAfter',{kcal:fmtNum(-left)}))+'</p></div>';
+  return h;
 }
 /* Under the strip on a day still to come: what can and cannot happen there.
    Its own function because viewFood keeps the day's totals in a local `t`. */
@@ -1081,11 +1157,6 @@ function dayAheadNote(d){
 function dayGapNote(d){
   const g=foodGaps(dayFood(d));
   return g.n?'<p class="tiny muted" id="food_gap" style="margin-top:8px">'+esc(t('food.dayGaps',{n:g.n}))+'</p>':'';
-}
-function miniRing(pct,col){
-  const R=26, L=2*Math.PI*R, v=Math.max(0,Math.min(1,pct));
-  return'<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="'+R+'" fill="none" stroke="var(--ctl)" stroke-width="5"/>'+
-    (v>0?'<circle cx="32" cy="32" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(L*v).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 32 32)"/>':'')+'</svg>';
 }
 /* The detailed rows for this amount. A row appears only when the source
    gave the nutrient; a group with nothing in it is left out. */
@@ -1169,15 +1240,13 @@ function pfFav(){
   const b=$('#pf_fav'); if(b)b.setAttribute('aria-pressed',String(on));
   toast(t(on?'food.favAdded':'food.favRemoved'),{kind:'ok'});
 }
-/* "To my foods": a copy that is yours to rename and correct. */
-function toCustom(){if(PF&&PF.parts){openRecipe(PF);return}if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
 function savePortion(){
   const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
   if(!foodAmountOk(g)){toast(pfOverText());const q=$('#pf_q');if(q){q.focus()}return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   if(rcPicking()){rcPut(PF,g);return}
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
-    date:foodDay(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
+    date:foodDay(),t:PFST&&PFST.t!=null?PFST.t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));
   /* Back to the day the food went into: leave the portion and the search. */
   PFST=null;
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
@@ -1274,7 +1343,7 @@ if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запи�
    (CLAUDE.md), so a restart or the photo picker does not lose a half-made
    recipe. Whether a pick is an ingredient or a meal is read off the screen
    stack: a recipe screen below the search means "ingredient". */
-let RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+let RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
 const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:'');
 const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
@@ -1295,11 +1364,11 @@ function openRecipe(food){
   const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:'')):null;
   if(d&&d.f){
     let items=[];try{items=JSON.parse(d.f.rc_items||'[]')}catch(e){}
-    RC={key:key,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true};
+    RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true};
   }else if(key){
-    RC={key:key,name:food.name,w:food.cook&&food.cook.w?String(food.cook.w):'',s:String((food.cook&&food.cook.s)||1),
+    RC={key:key,id:food.id||null,name:food.name,w:food.cook&&food.cook.w?String(food.cook.w):'',s:String((food.cook&&food.cook.s)||1),
       items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false};
-  }else RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+  }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
   if(SHEET)closeSheet();
   go('recipe');
   uiFormDraft(rcDraftId(),'#rc_form');
@@ -1365,21 +1434,22 @@ function viewRecipe(){
     '<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>')+
     '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"></div>';
   const bar=uiBtn(t('food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
-  return uiScreen({title:t('food.rcTitle'),body:body,bar:bar});
+  return uiScreen({title:RC.id||RC.key?t('food.rcTitle'):t('food.dishNew'),body:body,bar:bar});
 }
 function rcSave(){
   rcRead();
   const f=rcResult();
   if(!f){toast(t('food.rcIncomplete'));return}
-  const own=ST.food.custom||[];
-  const old=RC.key?own.find(function(x){return foodKey(x)===RC.key}):null;
-  ST.food.custom=[f].concat(own.filter(function(x){return foodKey(x)!==foodKey(f)&&(!old||x!==old)})).slice(0,200);
+  /* A dish saved before dishes had ids is found by its key once, then gets one. */
+  const legacy=!RC.id&&RC.key?(ST.food.custom||[]).find(function(x){return foodKey(x)===RC.key&&x.id==null}):null;
+  if(legacy)legacy.id=uid();
+  const d=saveDish(f,RC.id||(legacy&&legacy.id));
   uiFormDone(rcDraftId());
-  RC={key:null,name:'',w:'',s:'1',items:[],dirty:false};
+  RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
   while(NAV.length&&NAV[NAV.length-1].screen==='recipe')NAV.pop();
-  save();openPortion(f);
+  openPortion(d);
 }
-if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Рецепт',open:function(){openRecipe(null)}});
+if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(){openRecipe(null)}});
 
 /* ---------- own food: new, copied, or read off a label ---------- */
 let NF=null;

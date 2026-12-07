@@ -41,11 +41,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('recipeFood with a cooked weight of 750 g and 3 servings',async()=>{
     const r=await ev(()=>recipeFood({name:'Chicken rice',items:window.__it,cookedG:750,servings:3}));
     eq(r.per,{kcal:121,p:10.4,c:16,f:1.2});
-    eq(r.units,[{n:'порція',g:250}]); eq(r.src,'recipe'); eq(r.parts.map(p=>[p.name,p.g]),[['Rice, white, raw',150],['Chicken breast, raw',300]]);
+    eq(r.units,[{n:'уся страва',g:750},{n:'порція',g:250}]); eq(r.src,'recipe'); eq(r.parts.map(p=>[p.name,p.g]),[['Rice, white, raw',150],['Chicken breast, raw',300]]);
   });
   await t('without a cooked weight the dish weighs what went in (450 g → 201.7 kcal per 100 g)',async()=>{
     const r=await ev(()=>recipeFood({name:'x',items:window.__it}));
-    eq(r.per.kcal,201.7); eq(r.units,[]);
+    eq(r.per.kcal,201.7); eq(r.units,[{n:'уся страва',g:450}]);
   });
   await t('a macro one ingredient does not give stays unknown for the whole dish',async()=>{
     const r=await ev(()=>{const a=window.__it.map(x=>Object.assign({},x,{per:Object.assign({},x.per)}));a[1].per.p=null;return recipeFood({name:'x',items:a,cookedG:750})});
@@ -104,7 +104,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('Save files an own food of source "recipe" with its parts, and opens its portion screen',async()=>{
     await pg.tap('[data-save]');await settle();
     const c=await ev(()=>ST.food.custom.map(x=>({n:x.name,s:x.src,k:x.per.kcal,u:x.units,parts:x.parts.length})));
-    eq(c,[{n:'Chicken rice',s:'recipe',k:121,u:[{n:'порція',g:250}],parts:2}]);
+    eq(c,[{n:'Chicken rice',s:'recipe',k:121,u:[{n:'уся страва',g:750},{n:'порція',g:250}],parts:2}]);
     eq(await ev(()=>NAV[NAV.length-1].screen),'portion');
     eq(await ev(()=>formDraftOf('rc')),null,'the draft is gone');
   });

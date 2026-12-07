@@ -156,6 +156,41 @@ function undoAddFood(e){
   save();
 }
 
+/* ---------- my dishes ----------
+   A dish is an own food (ST.food.custom, src 'recipe') that keeps its parts.
+   It has an id, so renaming it changes the one dish rather than leaving a
+   second one under the old name on the other device, and it carries `at`
+   (a person's decision), so the merge takes the newer version whole.
+   Deleting it leaves a tombstone, like any synced record. */
+const isDish=x=>!!(x&&x.src==='recipe'&&Array.isArray(x.parts));
+function dishList(){return(ST.food.custom||[]).filter(isDish)}
+function dishById(id){return id?(ST.food.custom||[]).find(function(x){return x.id===id})||null:null}
+/* f: what recipeFood made; id: the dish being changed, or null for a new one. */
+function saveDish(f,id){
+  if(!f)return null;
+  const own=ST.food.custom||[], old=dishById(id);
+  const d=Object.assign({},f,{id:old?old.id:uid(),at:Date.now()});
+  ST.food.custom=[d].concat(own.filter(function(x){return x!==old&&!(x.id==null&&foodKey(x)===foodKey(d))})).slice(0,200);
+  save();
+  return d;
+}
+function dupDish(id,name){
+  const o=dishById(id); if(!o)return null;
+  const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:Date.now(),name:String(name||o.name).slice(0,80)});
+  ST.food.custom=[d].concat(ST.food.custom||[]).slice(0,200);
+  save();
+  return d;
+}
+function delDish(id){
+  const o=dishById(id); if(!o)return false;
+  dropRec('foodCustom',o.id);
+  ST.food.custom=(ST.food.custom||[]).filter(function(x){return x!==o});
+  const k=foodKey(o);
+  if(Array.isArray(ST.food.fav))ST.food.fav=ST.food.fav.filter(function(x){return foodKey(x)!==k});
+  save();
+  return true;
+}
+
 /* ---------- a recipe: one food made of several ----------
    Ingredients with their weights, the weight after cooking (water leaves, so
    100 g of the finished dish is not 100 g of what went in) and how many
@@ -182,7 +217,9 @@ function recipeFood(o){
   if(!(per.kcal>0))return null;
   const servings=clamp(Math.round(+o.servings)||1,1,50);
   return{name:name,src:'recipe',code:null,per:per,
-    units:servings>1?[{n:'порція',g:Math.round(w/servings*10)/10}]:[],
+    /* The whole dish is a unit of its own (eat it all, or a part in grams);
+       a dish of several servings also has "порція". */
+    units:[{n:'уся страва',g:Math.round(w*10)/10}].concat(servings>1?[{n:'порція',g:Math.round(w/servings*10)/10}]:[]),
     parts:items.map(function(i){return{name:String(i.name||'').slice(0,80),g:Math.round(+i.g*10)/10,per:{kcal:i.per.kcal,p:i.per.p,c:i.per.c,f:i.per.f}}}),
     cook:{w:cooked||null,s:servings}};
 }
@@ -290,7 +327,12 @@ function toggleFav(x){
   return !was;
 }
 /* The portion a one-tap add uses: the last one logged, else 100 g. */
-const lastPortion=x=>(x&&+x.g>0?+x.g:100);
+/* A dish never eaten before: one serving, or the whole dish when it makes one. */
+function lastPortion(x){
+  if(x&&+x.g>0)return +x.g;
+  if(isDish(x)){const u=(x.units||[]).find(function(v){return v.n==='порція'})||(x.units||[])[0];if(u&&+u.g>0)return +u.g}
+  return 100;
+}
 
 /* ---------- searching what is already on the phone ----------
    Brand and product name are one string here ("Fjordland · Proteinbowl"),

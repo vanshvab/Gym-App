@@ -2462,6 +2462,7 @@ textarea{resize:vertical;min-height:76px}
 .rcing .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .rcing input{width:84px;flex:none;text-align:right}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
+.tlacts{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
 .tlmore{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-2)}
 
 /* ---- when to eat ---- */
@@ -2617,17 +2618,41 @@ textarea{resize:vertical;min-height:76px}
 .fdn:first-child b{font-size:min(36px,calc(100cqi / (var(--n,4) * .68)))}
 .fdn b small{font-size:.5em;font-weight:600;color:var(--fg-3)}
 .fdn span{font-size:12px;color:var(--fg-3)}
-.fdpill{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;margin-bottom:4px;background:var(--ctl)}
-.fdpill.p,.fdpill.f,.fdpill.c{color:var(--fg-2)}
-.fdacts{display:flex;gap:14px;margin-top:16px}
-.fdacts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--fg-2)}
-.fdacts button svg{box-sizing:content-box;padding:15px;border-radius:16px;background:var(--ctl);color:var(--fg)}
-.fdacts button:active svg{transform:scale(.94)}
+/* The food page (viewPortion). One column, never wider than a phone's
+   reading width on a big screen. Macro colours are the day summary's. */
+.pfx{display:flex;flex-direction:column;gap:var(--sp-4);max-width:560px;width:100%;margin-inline:auto}
+.pfx .phead{margin:0;padding:0}
+.pfname{margin:0;font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.pfsum{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4);border-radius:16px;background:var(--tile)}
+.pfsum.dim{opacity:.55}
+.m-p{--mc:var(--fg)} .m-f{--mc:var(--warn)} .m-c{--mc:var(--fg-3)}
+#pf_body{display:flex;flex-direction:column;gap:var(--sp-4)}
+#pf_body p{margin:0}
+.pfsum .fdnums{grid-template-columns:repeat(3,1fr);align-items:start}
+.pfkc .fdn{flex-direction:row;align-items:baseline;justify-content:center;gap:var(--sp-2)}
+.pfkc .fdn b{font-size:44px}
+.pfkc .fdn span{font-size:var(--fs-md)}
+.pfsum .fdn span{white-space:nowrap}
+.pfsum .fdnums .fdn b{font-size:min(24px,calc(100cqi / 4))}
+.fdn .mdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);margin-right:5px;vertical-align:1px}
+.pfratio{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
+.pfratio i{background:var(--mc);min-width:2px}
+.pfratiol{margin:0;text-align:center}
+.pfday{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pfday p{margin:0;color:var(--fg-2)}
+.pfdaybar{display:flex;height:4px;border-radius:2px;background:var(--ctl);overflow:hidden}
+.pfdaybar .was{background:var(--fg-3)} .pfdaybar .now{background:var(--hi)}
+.pftime{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:14px;background:var(--tile)}
+.pftime span{font-weight:500}
+.pftime input{width:auto;min-height:var(--tap);border:0!important;background:var(--ctl)!important;border-radius:10px;padding:4px 10px!important;font-weight:600}
+.pfnut{border-radius:var(--r);background:var(--tile);padding:0 var(--sp-4)}
+.pfnut summary{min-height:var(--tap);display:flex;align-items:center;font-weight:500;cursor:pointer;list-style:none}
+.pfnut summary::-webkit-details-marker{display:none}
+.pfnut summary .pfchev{margin-left:auto;display:flex;color:var(--fg-3);transition:transform .15s}
+.pfnut[open] summary .pfchev{transform:rotate(180deg)}
+.pfnut:not([open]) #pf_more{display:none}
+.pfnut[open]{padding-bottom:var(--sp-4)}
 #pf_fav[aria-pressed="true"] svg{color:var(--warn);fill:currentColor}
-.fdrings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.fdring{position:relative;display:flex;flex-direction:column;align-items:center}
-.fdring b{position:absolute;top:21px;left:0;right:0;font-size:14px}
-.fdring span{font-size:12px;color:var(--fg-3);margin-top:4px}
 .nutrow{padding:9px 0}
 .nutrow .spread>span:first-child{flex:1;font-size:var(--fs-sm)}
 .nutrow .num{min-width:92px;text-align:right}
@@ -2645,6 +2670,10 @@ textarea{resize:vertical;min-height:76px}
 .fdunit{flex:none;padding:0 8px 0 4px;color:var(--fg-2);font-size:var(--fs-md)}
 .fdunits{display:flex}
 .fdunits button{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdunits button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.fdunits button{white-space:normal;text-align:center;padding-block:var(--sp-1)}
+.fdunits button span{max-width:100%;overflow-wrap:anywhere}
+.fdunits button small{font-size:12px;font-weight:500;opacity:.75}
 .fdamt select{flex:0 0 auto;max-width:45%;border:0!important;background:transparent!important;color:var(--fg-2);text-align:right;padding:12px 4px!important}
 .fdbar .btn{flex:0 0 auto;min-width:104px}
 /* ---- camera: barcode and label ---- */

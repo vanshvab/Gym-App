@@ -2873,6 +2873,8 @@ Object.assign(DICT,{
   "Показник": "Metric",
   "Змінити запис": "Edit entry",
   "Рецепт": "Recipe",
+  "уся страва": "whole dish",
+  "Страва": "Dish",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

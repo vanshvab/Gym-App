@@ -121,6 +121,15 @@ const CONTROLS=[
    do:'',
    read:"({kcal:ST.food.goals.kcal,p:ST.food.goals.p})"},
 
+  {name:'a dish saved from two foods, 750 g cooked in 3 servings',
+   do:"const r=FOOD_BASE.find(x=>x.base==='rice-w-r'),c=FOOD_BASE.find(x=>x.base==='chk-raw');NAV=[];openRecipe();"+
+      "RC.items=[{name:r.en,g:150,per:r.per},{name:c.en,g:300,per:c.per}];RC.name='Rice bowl';RC.w='750';RC.s='3';render();rcSave()",
+   read:"JSON.stringify(dishList().map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
+
+  {name:'a food logged at the time picked on its page (08:15)',
+   do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));const i=document.querySelector('#pf_t');i.value='08:15';i.dispatchEvent(new Event('change'));savePortion()",
+   read:"ST.food.log.filter(x=>x.name&&/Chicken|Курят/.test(x.name)).map(x=>x.t).join(',')"},
+
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

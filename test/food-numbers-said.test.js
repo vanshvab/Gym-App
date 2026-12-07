@@ -48,27 +48,31 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
     const open=async()=>{await pg.evaluate(r=>{const f=offFood(r);f.name='Oreo';ST.food.recent=ST.food.recent.filter(x=>x.code!==f.code);openPortion(f)},RAW);await pg.waitForTimeout(300)};
     await open();
-    await t(lang+': portion with no target — one line says why, no empty rings',async()=>{
-      eq(await v("!!$('#pf_notarget')"),true,'line'); eq(await v("document.querySelectorAll('.fdring').length"),0,'rings');
+    await t(lang+': portion with no target — one line says why, no day bar',async()=>{
+      eq(await v("!!$('#pf_notarget')"),true,'line'); eq(await v("!!$('#pf_day')"),false,'day bar');
     });
     await t(lang+': macros carry their unit, kcal its label',async()=>{
       const cols=await pg.evaluate(()=>[...document.querySelectorAll('.fdn b')].map(b=>b.textContent.trim()));
       eq(cols.slice(1).map(x=>x.endsWith(unitG)),[true,true,true],'units on '+JSON.stringify(cols));
       eq(cols[0].replace(/\D/g,''),'552','kcal at 100 g');
     });
-    await t(lang+': the % badges are 6 / 54 / 40 and are explained, in one neutral colour',async()=>{
-      eq(await pg.evaluate(()=>[...document.querySelectorAll('.fdpill')].filter(e=>e.style.visibility!=='hidden').map(e=>e.textContent)),['6%','54%','40%']);
-      eq(await v("!!$('#pf_share')"),true,'note');
-      const cols=await pg.evaluate(()=>[...document.querySelectorAll('.fdpill.p,.fdpill.f,.fdpill.c')].map(e=>getComputedStyle(e).color));
-      eq(new Set(cols).size,1,'colours '+JSON.stringify(cols));
+    /* Ivan, 7 Dec: the three % pills over the numbers were noise. One bar now
+       splits the energy 6 / 54 / 40 (worked out in the header), said in words. */
+    await t(lang+': one bar splits the energy 6 / 54 / 40 and says so in words',async()=>{
+      eq(await pg.evaluate(()=>[...document.querySelectorAll('#pf_ratio i')].map(e=>e.style.flexGrow||e.style.flex.split(' ')[0])),['6','54','40']);
+      eq(await v("/6\\D+54\\D+40/.test($('#pf_ratio').getAttribute('aria-label'))"),true,'spoken');
+      eq(await v("document.querySelectorAll('.fdpill,.fdring').length"),0,'no pills, no rings');
     });
 
-    /* With a target the rings come back, with numbers. */
+    /* With a target: one line on what is left. The day's target here is the
+       rest-day figure dayTargets gives (2332 of a 2500 base); 1380 kcal are
+       already logged (250 g above), so 2332 − 1380 − 552 = 400 left. */
     await pg.evaluate(()=>{ST.food.goals={kcal:2500,p:160,c:300,f:80,fib:30};render()});await pg.waitForTimeout(200);
-    await t(lang+': with a 2500 kcal target the rings are there: 552 kcal is 22 %',async()=>{
+    await t(lang+': with a target one line says what is left after this food',async()=>{
       eq(await v("!!$('#pf_notarget')"),false,'line gone');
-      eq(await v("document.querySelectorAll('.fdring').length"),4,'rings');
-      eq(await v("$('.fdring b').textContent"),'22%');
+      const tg=await v("dayTargets(foodDay()).kcal");
+      const left=tg-1380-552;
+      eq(await v("$('#pf_left').textContent.replace(/\\D/g,'')"),String(left),'left of '+tg);
     });
     await t(lang+': no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
     await P.close();
