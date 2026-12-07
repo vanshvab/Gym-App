@@ -11,14 +11,18 @@
      minute; the defaults (10 and 120) are far past that and far short of a
      loop. A cached answer never reaches this check, so asking the same
      thing again costs nothing and counts nothing.
-   - Share: one account may not spend more than AI_USER_SHARE of the day's
-     budget (default a quarter), so one runaway client cannot use up the
-     day for everyone. In money, not in calls, so it scales with the model.
+   - Share: one account may not spend more than AI_USER_DAY_USD in 24 hours
+     (default $2, never below USER_DAY_USD_FLOOR, $1). That is hundreds of
+     label scans or table reads on Haiku/DeepSeek — no person gets near it;
+     it only stops one runaway client or a stolen session. In money, not in
+     calls, so it scales with the model. It does NOT depend on AI_DAY_USD:
+     a quarter of the signal budget ($0.125 of $0.50) was a wall a person
+     hit after a few imports (Ivan, 7 Dec: no limits on the cheap models).
    - The day's budget (AI_DAY_USD) is a SIGNAL since Ivan's rule of 7 Dec
      (nobody is refused for it); the hard stop is the breaker AI_DAY_USD_MAX,
      checked by aiRoom(). This file tells Ivan when the day reaches half of
      the signal, 80 % and all of it, when it reaches the breaker, and when an
-     account hits its share — once each a day, by
+     account hits its cap — once each a day, by
      letter to ALERT_EMAIL (default hello@overhuman.app, which forwards to
      him). The letter carries numbers and an opaque account id, nothing a
      person typed.
@@ -29,17 +33,23 @@
 
 const num = (v, d) => { const n = parseFloat(v); return isFinite(n) && n >= 0 ? n : d; };
 
+/* The per-account cap never goes under this, whatever the variable says:
+   below ~$1 a day the cap stops being about abuse and starts refusing people. */
+export const USER_DAY_USD_FLOOR = 1;
+
 export function guardLimits(env) {
   return {
     perMin: num(env.AI_BURST_MIN, 10),
     perHour: num(env.AI_BURST_HOUR, 120),
-    share: num(env.AI_USER_SHARE, 0.25),
+    userDayUsd: Math.max(USER_DAY_USD_FLOOR, num(env.AI_USER_DAY_USD, 2)),
   };
 }
 
 /* null to go ahead, or why not: 'burst' | 'share'. `own` is the reservation
-   already written for this call ({usd}); it is taken back out of the counts. */
-export async function aiGuard(env, me, own, dayUsd) {
+   already written for this call ({usd}); it is taken back out of the counts.
+   The fourth argument (the day's signal budget, which index.js still passes)
+   is ignored on purpose: the cap is the account's own, see above. */
+export async function aiGuard(env, me, own) {
   const G = guardLimits(env), t = Date.now();
   const r = await env.DB.prepare(
     `SELECT SUM(created_at > ?2) AS m, SUM(created_at > ?3) AS h,
@@ -48,10 +58,11 @@ export async function aiGuard(env, me, own, dayUsd) {
   ).bind(me.id, t - 60e3, t - 3600e3, t - 86400e3).first();
   const one = own ? 1 : 0, mine = own ? (own.usd || 0) : 0;
   if ((r.m || 0) - one >= G.perMin || (r.h || 0) - one >= G.perHour) return 'burst';
-  if (dayUsd > 0 && (r.usd || 0) - mine >= dayUsd * G.share) {
-    await ownerAlert(env, 'share:' + me.id, `AI: one account reached its share of the day's budget`,
+  if ((r.usd || 0) - mine >= G.userDayUsd) {
+    await ownerAlert(env, 'share:' + me.id, `AI: one account reached its daily cap`,
       `Account ${me.id} has spent $${(r.usd || 0).toFixed(4)} on AI in the last 24 hours, ` +
-      `${Math.round(G.share * 100)} % of the day's budget ($${dayUsd.toFixed(2)}). Its further calls are refused until the 24 hours roll on.`);
+      `its cap ($${G.userDayUsd.toFixed(2)}, AI_USER_DAY_USD). Its further calls are refused until the 24 hours roll on. ` +
+      `No person gets near this: look for a loop or a stolen session.`);
     return 'share';
   }
   return null;
