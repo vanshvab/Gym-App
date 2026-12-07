@@ -94,3 +94,45 @@ function planReorder(from,to){
   r.forEach((m,i)=>{m.ord=i});
   return save();
 }
+
+/* ---------- coming back after a pause ----------
+   A plan switched away from keeps its exact place. Coming back after more
+   than PAUSE_DAYS (illness, a holiday), the strength from the last week is
+   not all there, so the lifter is asked whether to repeat the last week —
+   recommended — or carry on. */
+const PAUSE_DAYS=10;
+/* Whole days since the plan was last trained; 0 when it never was. */
+function planPauseDays(m,now){
+  if(!m||!(ST.sessions||[]).some(s=>s.mesoId===m.id))return 0;
+  const p=String(planLastUsed(m)).split('-'); if(p.length!==3)return 0;
+  return Math.floor(((now||Date.now())-new Date(+p[0],+p[1]-1,+p[2]).getTime())/864e5);
+}
+/* Is there a last week to repeat? Not in week 1, not in the deload (it is
+   easy already), not in a plain plan (it has no climb). */
+function planCanRepeatWeek(m){
+  if(!m||m.plain||mesoFinished(m))return false;
+  const w=mesoWeek(m);
+  return w>=2&&!isDeload(m,w);
+}
+/* Repeat the last week: a copy of week w−1's sets and reserve is put in as
+   week w, and the rest of the block moves one week later — the block grows by
+   one week, the climb is not skipped. Days already done in week w stay done. */
+function planRepeatWeek(m){
+  if(!planCanRepeatWeek(m))return false;
+  const w=mesoWeek(m);
+  plainExtend(m,w);
+  if(!m.rirs||m.rirs.length<m.weeks)m.rirs=rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  m.days.forEach(d=>d.slots.forEach(sl=>{
+    if(sl.dl===undefined)sl.dl=sl.ws.length>m.weeks?sl.ws[sl.ws.length-1]:sl.ws[m.weeks-1];
+    sl.ws.splice(w-1,0,sl.ws[w-2]);
+    sl.ws.length=m.weeks+1;
+  }));
+  m.rirs.splice(w-1,0,m.rirs[w-2]);
+  m.rirs.length=m.weeks+1;
+  Object.keys(m.mus||{}).forEach(k=>{const r=m.mus[k]&&m.mus[k].resume;if(r&&r.week>=w)r.week++});
+  /* The self-learning reads a block lengthened by a pause as such, not as a
+     block that climbed a week longer (learn-obs.js, lrnPauseWeeks). */
+  m.pauseWeeks=(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).concat([w]);
+  m.weeks++;
+  return save();
+}

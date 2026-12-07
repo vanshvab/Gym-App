@@ -52,7 +52,10 @@ function planDo(what,id){
   const m=ST.mesos.find(x=>x.id===id); if(!m){closeSheet();return}
   if(what==='resume'){
     if(ST.draft){closeSheet();toast('Спочатку заверши поточне тренування');return}
-    planResume(m);closeSheet();VW=null;NAV=[];TAB='train';render();window.scrollTo(0,0);return;
+    planResume(m);
+    const gap=planPauseDays(m);
+    if(gap>PAUSE_DAYS&&planCanRepeatWeek(m)){pauseSheet(id,gap);return}
+    closeSheet();VW=null;NAV=[];TAB='train';render();window.scrollTo(0,0);return;
   }
   if(what==='restart'){closeSheet();runFromPlan(id);return}
   if(what==='edit'){closeSheet();go('mesoEdit',{id:id});return}
@@ -83,4 +86,20 @@ function planArchiveSheet(){
   sheet('<h3>'+esc(t('train.archive'))+'</h3><div class="menu emenu">'+
     a.map(m=>'<button onclick="planSheet(\''+m.id+'\')"><span class="grow">'+esc(m.name)+'<small>'+esc(t('train.planSub',{days:m.days.length,ex:sum(m.days.map(d=>d.slots.length))}))+'</small></span></button>').join('')+
     '</div>');
+}
+
+/* Back after more than ten days away: repeat the last week, or carry on.
+   Same sheet, new content — never a second popup. */
+function pauseSheet(id,gap){
+  const m=ST.mesos.find(x=>x.id===id); if(!m)return;
+  const w=mesoWeek(m);
+  sheet('<h3>'+esc(t('train.pauseQ',{n:gap}))+'</h3>'+
+    '<p class="muted sm">'+esc(t('train.pauseWhy',{w:w,prev:w-1}))+'</p>'+
+    '<button class="btn block primary" id="pauserepeat" style="margin-top:14px" onclick="pauseDo(\''+id+'\',true)">'+esc(t('train.pauseRepeat',{w:w-1}))+'</button>'+
+    '<button class="btn block" id="pausego" style="margin-top:8px" onclick="pauseDo(\''+id+'\',false)">'+esc(t('train.pauseGo',{w:w}))+'</button>');
+}
+function pauseDo(id,repeat){
+  const m=ST.mesos.find(x=>x.id===id);
+  if(m&&repeat)planRepeatWeek(m);
+  closeSheet();VW=null;NAV=[];TAB='train';render();window.scrollTo(0,0);
 }

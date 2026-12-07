@@ -73,6 +73,16 @@ const lrnHits=(en,k)=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&lrnLifts(e
 
 /* The evidence one block holds about one muscle: [] or up to one break and
    one hold, plus why a block was left out. */
+/* ---------- weeks that are not evidence ----------
+   A week the lifter ended by hand with this muscle's session skipped
+   (m.skip[w], domain/week-flow.js) carried less than its plan: read as a
+   full week its sets would look like what the muscle held, which they were
+   not. Such a week is no data — not zero, not a smaller "held". A week put
+   in by "repeat the last week" after a pause (m.pauseWeeks, plan-list.js)
+   rebuilt what the break took; it is no evidence of how long a block can
+   climb. */
+const lrnSkipped=(m,w,k)=>{const S=m.skip&&m.skip[w];return !!(S&&(!k||(S.mus||[]).indexOf(k)>=0))};
+const lrnPauseWeeks=m=>(Array.isArray(m.pauseWeeks)?m.pauseWeeks:[]).length;
 function lrnBlockObs(m,k){
   const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week)&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
@@ -90,7 +100,7 @@ function lrnBlockObs(m,k){
   }
   /* The most a whole week carried with no drop in it, before any break. */
   const weeks={};
-  ss.forEach(s=>{if(st.mrvWeek&&s.week>=st.mrvWeek)return;(weeks[s.week]=weeks[s.week]||[]).push(s)});
+  ss.forEach(s=>{if(st.mrvWeek&&s.week>=st.mrvWeek)return;if(lrnSkipped(m,s.week,k))return;(weeks[s.week]=weeks[s.week]||[]).push(s)});
   let best=0,bestW=null;
   Object.keys(weeks).forEach(w=>{
     const list=weeks[w], scores=list.map(s=>{const p=perfByMuscle(m,s)[k];return p?p.score:null}).filter(x=>x!=null);
@@ -177,13 +187,19 @@ function lrnBlockWeeks(m){
   const share=lrnShare(ss);
   if(share<LRN.rirShare)return{obs:[],skip:'rir',share};
   const ran=ended?endedWeek(m):m.weeks, st=m.mus||{};
+  /* The weeks that climbed: not a week repeated after a pause, not a week
+     ended with sessions skipped. */
+  let skippedW=0;for(let w=1;w<=ran;w++)if(lrnSkipped(m,w))skippedW++;
+  const climbed=ran-lrnPauseWeeks(m)-skippedW;
+  if(climbed<1)return{obs:[],skip:'skipped'};
   const trained=Object.keys(plannedDirect(m,ran)).filter(k=>MUS[k]);
   const atMRV=trained.filter(k=>st[k]&&st[k].mrv>0&&(st[k].mrvWeek||0)<=ran);
   const fatigue=atMRV.length>=2&&atMRV.length*2>=trained.length;
   if(ended&&!fatigue)return{obs:[],skip:'reason'};
-  const base={block:m.id,name:m.name,w:1,atMRV:atMRV.length,trained:trained.length};
-  const out=[Object.assign({kind:'held',v:ran},base)];
-  if(fatigue)out.push(Object.assign({kind:'break',v:ran+1},base));
+  const base={block:m.id,name:m.name,w:1,atMRV:atMRV.length,trained:trained.length,
+    paused:lrnPauseWeeks(m),skippedWeeks:skippedW};
+  const out=[Object.assign({kind:'held',v:climbed},base)];
+  if(fatigue)out.push(Object.assign({kind:'break',v:climbed+1},base));
   return{obs:out,skip:null};
 }
 function learnWeeks(){
@@ -207,6 +223,7 @@ function lrnBlockStart(m,k){
   const all=ST.sessions.filter(s=>s.mesoId===m.id&&(s.week===1||s.week===2)&&
     (s.entries||[]).some(en=>lrnHits(en,k)&&workSets(en).length));
   const w1=all.filter(s=>s.week===1), w2=all.filter(s=>s.week===2);
+  if(lrnSkipped(m,1,k)||lrnSkipped(m,2,k))return{obs:[],skip:'skipped'};
   if(!w1.length||!w2.length||isDeload(m,2))return{obs:[],skip:null};
   let n=0,r=0;
   all.forEach(s=>s.entries.forEach(en=>{if(!lrnHits(en,k))return;workSets(en).forEach(x=>{n++;if(setRIR(x)!=null)r++})}));
