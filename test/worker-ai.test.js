@@ -364,14 +364,15 @@ await t('the two halves agree, so neither can be the lenient one',async function
     });
 });
 await t('the route exists, is a POST, and refuses a body with no verdict',async function(){
-  ok(/p === 'ai\/explain' && method === 'POST'/.test(src),'the explain route is not registered');
+  const r=require('./worker-route-table.js').routeFor(require('./worker-route-table.js').routeTable(src),'POST','ai/explain');
+  ok(r&&r.auth==='user','the explain route is not registered for a signed-in POST');
   ok(/typeof brief\.code !== 'string'/.test(src),'a body with no verdict code is accepted');
   ok(/aiExplainFault\(r\.text, given\)/.test(src),'the reply is returned without being checked');
   ok(/reason: fault/.test(src),'a rejected reply is not reported as rejected, so the client cannot fall back');
   ok(/valid: txt => !aiExplainFault\(txt, given\)/.test(src),'a reply the route refuses still goes into the cache');
 });
 await t('and it is metered and cached like every other AI call',async function(){
-  const route=src.slice(src.indexOf("p === 'ai/explain'"),src.indexOf("p === 'ai/explain'")+3000);
+  const route=require('./worker-route-table.js').routeFor(require('./worker-route-table.js').routeTable(src),'POST','ai/explain').src;
   ok(/aiHash\(/.test(route),'no cache key, so the same question is paid for twice');
   ok(/aiAsk\(env, me, 'explain'/.test(route),'it does not go through aiAsk, so no limits and no logging');
   ok(/if \(r\.off\)/.test(route),'an unavailable model is not reported, so the client cannot fall back to the rules');

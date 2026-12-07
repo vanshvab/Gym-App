@@ -19,6 +19,7 @@ import { accountRoute } from './account.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+import { dispatch, checkRoutes } from './router.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
 const SESSION_TTL = 180 * 24 * 3600 * 1000;
@@ -1167,22 +1168,21 @@ async function usdaFood(env, id) {
   } catch (e) { return bad('USDA не відповідає', e.status === 429 ? 429 : 502); }
 }
 
-async function api(req, env, url, ctx) {
-  /* Pushes go out after the answer: a slow push service must not slow a send. */
-  const later = pr => { if (ctx && ctx.waitUntil) ctx.waitUntil(pr); else return pr; };
-  const p = url.pathname.replace(/^\/api\//, '');
-  const method = req.method;
-  /* Always a plain object (worker/input.js): null, an array or broken JSON
-     is an empty request, which each route refuses with 400 — never a 500. */
-  const body = method === 'POST' || method === 'DELETE' ? await readBody(req) : {};
-  if (!body) return bad('Запит завеликий', 413);
+/* Sign-in through Google: how oauth.js finds or reads an account. */
+const OA_DEPS = { userForEmail, userById: (e, id) =>
+  e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
+/* Deleting the account: the letter with its code. */
+const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
 
+/* Every /api route, in one table (worker/router.js applies auth, the rate
+   limit and the body read in that order, the same for all). The sign-in
+   routes are public by nature; everything else that is public says why. */
+const ROUTES = checkRoutes([
   /* --- public --- */
-  if (p === 'auth/request' && method === 'POST') {
+  { method: 'POST', path: 'auth/request', auth: 'public', rate: 'auth', handler: async ({ env, url, body }) => {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи робочу адресу пошти');
     await authTables(env);
-    if (!(await ipAllowed(env, req))) return bad('Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429);
     const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_codes WHERE email = ?1 AND created_at > ?2')
       .bind(email, now() - 24 * 3600 * 1000).first();
     if (today && today.n >= CODE_REQS_DAY) return bad('Забагато кодів за добу. Спробуй завтра', 429);
@@ -1211,28 +1211,24 @@ async function api(req, env, url, ctx) {
     const sent = await sendLoginEmail(env, email, code, token, url.origin, body.lang === 'en' ? 'en' : 'uk');
     if (!sent) return bad('Лист не вдалось надіслати. Це не твоя помилка — пошта застосунку не відповідає. Спробуй за кілька хвилин.', 502);
     return json({ sent: true });
-  }
+  } },
 
   /* ---------- signing in with a provider ----------
      Above the session gate, because nobody doing this has a session yet.
      The browser is sent away and comes back; everything that matters
      happens in oauth.js, and the two deps below are the only things it
      needs from this file. */
-  const OA_DEPS = { userForEmail, userById: (e, id) =>
-    e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 
-  const oaStart = p.match(/^auth\/([a-z]+)\/start$/);
-  if (oaStart && method === 'GET') {
-    const r = await oauthStart(env, url, oaStart[1]);
+  { method: 'GET', path: /^auth\/([a-z]+)\/start$/, auth: 'public', handler: async ({ env, url, m }) => {
+    const r = await oauthStart(env, url, m[1]);
     if (r.error) return bad(r.error, r.status || 400);
     /* The state, pinned to this browser for the ten minutes the flow lives.
        Lax is what lets it ride along on Google's top-level redirect back. */
     return new Response(null, { status: 302, headers: { location: r.redirect,
       'set-cookie': `${OA_STATE_COOKIE}=${r.state}; Path=/api/auth; Max-Age=600; HttpOnly; Secure; SameSite=Lax` } });
-  }
-  const oaBack = p.match(/^auth\/([a-z]+)\/callback$/);
-  if (oaBack && method === 'GET') {
-    const r = await oauthCallback(env, url, oaBack[1], OA_DEPS, oaStateFromCookie(req.headers.get('cookie')));
+  } },
+  { method: 'GET', path: /^auth\/([a-z]+)\/callback$/, auth: 'public', handler: async ({ req, env, url, m }) => {
+    const r = await oauthCallback(env, url, m[1], OA_DEPS, oaStateFromCookie(req.headers.get('cookie')));
     /* The pin is spent either way. */
     const clear = `${OA_STATE_COOKIE}=; Path=/api/auth; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
     /* A failure here is read by a person looking at a browser, not by the
@@ -1240,68 +1236,61 @@ async function api(req, env, url, ctx) {
        leaving them on a bare JSON page they cannot do anything with. */
     const to = r.error ? url.origin + '/?signin_error=' + encodeURIComponent(r.error) : r.redirect;
     return new Response(null, { status: 302, headers: { location: to, 'set-cookie': clear } });
-  }
+  } },
   /* The one-time code, traded for a session. This is the only step that
      hands out a token, and it happens over a POST the app makes itself —
      so the token is never in a URL, a history entry or a Referer header. */
-  if (p === 'auth/exchange' && method === 'POST') {
+  { method: 'POST', path: 'auth/exchange', auth: 'public', handler: async ({ env, body }) => {
     const r = await oauthExchange(env, body.code, OA_DEPS);
     if (r.error) return bad(r.error, r.status || 401);
     return json({ token: await createSession(env, r.user.id), user: pub(r.user) });
-  }
+  } },
 
-  if (p === 'auth/verify' && method === 'POST') {
+  { method: 'POST', path: 'auth/verify', auth: 'public', rate: 'auth', handler: async ({ env, body }) => {
     const email = normEmail(body.email);
     if (!validEmail(email)) return bad('Вкажи адресу пошти');
     await authTables(env);
-    if (!(await ipAllowed(env, req))) return bad('Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429);
     const r = await consumeCode(env, email, body.code);
     if (r.error) return bad(r.error, r.status || 401);
     const u = await userForEmail(env, email);
     return json({ token: await createSession(env, u.id), user: pub(u) });
-  }
+  } },
 
   /* Program import from Hevy: no account needed, nothing stored. */
-  if ((p === 'import/hevy' || p === 'import/hevy-link') && method === 'POST' && !(await rateAllowed(env, req, 'hevy'))) return tooMany();
-  if (p === 'import/hevy' && method === 'POST') return hevyImport(body);
+  { method: 'POST', path: 'import/hevy', auth: 'public', rate: 'hevy', handler: async ({ body }) => hevyImport(body) },
   /* Rendering in a real browser costs money per page, so it runs only for a
      signed-in person; signed out, the free steps still run. */
-  if (p === 'import/hevy-link' && method === 'POST') return hevyLink(body, env, !!(await currentUser(req, env)));
+  { method: 'POST', path: 'import/hevy-link', auth: 'optional', rate: 'hevy', handler: async ({ env, body, me }) => hevyLink(body, env, !!me) },
 
   /* --- pooled, anonymous research: no session on purpose, so nothing sent
      here can be tied to an account (worker/research.js) --- */
-  if (p === 'research' && (method === 'POST' || method === 'DELETE') && !(await rateAllowed(env, req, 'research'))) return tooMany();
   /* A refusal is a 400 with its code (research.cid), not a 200 carrying an error. */
-  if (p === 'research' && (method === 'POST' || method === 'DELETE')) {
+  { method: ['POST', 'DELETE'], path: 'research', auth: 'public', rate: 'research', handler: async ({ env, method, body }) => {
     const r = method === 'POST' ? await researchPut(env, body) : await researchDrop(env, body.cid);
     return r && r.error ? bad('research.' + r.error, 400) : json(r);
-  }
-  if (p === 'research' && method === 'GET') return json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') }));
+  } },
+  { method: 'GET', path: 'research', auth: 'public', handler: async ({ env, url }) => json(await researchGet(env, { cat: url.searchParams.get('cat'), label: url.searchParams.get('label') })) },
 
   /* --- generic foods from USDA FoodData Central: no account needed, nothing
      stored about the person. The key stays here (FDC_API_KEY; DEMO_KEY when
      unset, which USDA rate-limits per address), answers are cached at the
      edge for a week because the SR tables do not change. --- */
-  if ((p === 'food/usda' || p.startsWith('food/usda/')) && method === 'GET' && !(await rateAllowed(env, req, 'usda'))) return tooMany();
-  if (p === 'food/usda' && method === 'GET') return usdaSearch(env, url.searchParams.get('q'));
-  if (p.startsWith('food/usda/') && method === 'GET') return usdaFood(env, p.slice('food/usda/'.length));
+  { method: 'GET', path: 'food/usda', auth: 'public', rate: 'usda', handler: async ({ env, url }) => usdaSearch(env, url.searchParams.get('q')) },
+  { method: 'GET', path: /^food\/usda\/(.+)$/, auth: 'public', rate: 'usda', handler: async ({ env, m }) => usdaFood(env, m[1]) },
 
   /* --- everything below needs a session --- */
-  const me = await currentUser(req, env);
-  if (!me) return bad('Потрібен вхід', 401);
 
   /* --- the profile photo friends see (worker/avatar.js) --- */
-  const ava = await avatarRoute(env, me, p, method, body, areFriends);
-  if (ava) return ava;
+  { method: ['POST', 'DELETE'], path: 'avatar', auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
+  { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
 
   /* --- deleting the account and everything about the person (worker/account.js) --- */
-  const acct = await accountRoute(env, me, p, method, body, { mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
-  if (acct) return acct;
+  { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
-  if (p === 'me' && method === 'GET') return json({ user: pub(me), email: me.email });
+  { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
-  if (p === 'pulse' && method === 'GET') {
+  { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {
     const r = await env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
@@ -1319,11 +1308,11 @@ async function api(req, env, url, ctx) {
       requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
-  }
+  } },
 
   /* --- push subscriptions --- */
-  if (p === 'push/key' && method === 'GET') return json({ key: await vapidPublic(env) });
-  if (p === 'push/sub' && method === 'POST') {
+  { method: 'GET', path: 'push/key', auth: 'user', handler: async ({ env }) => json({ key: await vapidPublic(env) }) },
+  { method: 'POST', path: 'push/sub', auth: 'user', handler: async ({ env, body, me }) => {
     const saved = await saveSub(env, me.id, body.sub);
     if (saved === 'bad') return bad('Неповна підписка');
     /* The endpoint is another account's: not handed over. The app starts a
@@ -1331,34 +1320,33 @@ async function api(req, env, url, ctx) {
     if (saved === 'taken') return bad('push.sub_taken', 409);
     if (body.lang) await saveLang(env, me.id, body.lang);
     return json({ ok: true });
-  }
-  if (p === 'push/lang' && method === 'POST') {
+  } },
+  { method: 'POST', path: 'push/lang', auth: 'user', handler: async ({ env, body, me }) => {
     if (!(await saveLang(env, me.id, body.lang))) return bad('Невідома мова');
     return json({ ok: true });
-  }
-  if (p === 'push/plan' && method === 'POST') {
+  } },
+  { method: 'POST', path: 'push/plan', auth: 'user', handler: async ({ env, body, me }) => {
     if (!(await savePlan(env, me.id, body))) return bad('Невідомий план');
     return json({ ok: true });
-  }
-  if (p === 'push/prefs' && method === 'POST') { await saveSettings(env, me.id, body); return json({ ok: true }); }
-  if (p === 'push/rest' && method === 'POST') {
+  } },
+  { method: 'POST', path: 'push/prefs', auth: 'user', handler: async ({ env, body, me }) => { await saveSettings(env, me.id, body); return json({ ok: true }); } },
+  { method: 'POST', path: 'push/rest', auth: 'user', handler: async ({ env, url, body, me }) => {
     if (!(await setRest(env, me.id, body, url.origin))) return bad('Невірний час відпочинку');
     return json({ ok: true });
-  }
-  if (p === 'push/rest' && method === 'DELETE') { await clearRest(env, me.id); return json({ ok: true }); }
-  if (p === 'supps' && method === 'POST') { await saveSupps(env, me.id, body); return json({ ok: true }); }
-  if (p === 'reminders' && method === 'POST') {
+  } },
+  { method: 'DELETE', path: 'push/rest', auth: 'user', handler: async ({ env, me }) => { await clearRest(env, me.id); return json({ ok: true }); } },
+  { method: 'POST', path: 'supps', auth: 'user', handler: async ({ env, body, me }) => { await saveSupps(env, me.id, body); return json({ ok: true }); } },
+  { method: 'POST', path: 'reminders', auth: 'user', handler: async ({ env, body, me }) => {
     if (!(await saveReminder(env, me.id, body))) return bad('Неповне нагадування');
     return json({ ok: true });
-  }
-  if (p === 'push/sub' && method === 'DELETE') { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); }
+  } },
+  { method: 'DELETE', path: 'push/sub', auth: 'user', handler: async ({ env, body, me }) => { await dropSub(env, me.id, body.endpoint); return json({ ok: true }); } },
 
-  if (p === 'import/suggest' && method === 'POST') return importSuggest(env, me, body);
+  { method: 'POST', path: 'import/suggest', auth: 'user', handler: async ({ env, body, me }) => importSuggest(env, me, body) },
   /* A program or logged workouts, read by a model into the app's fixed shape
      (worker/import-ai.js). Replaces import/vision: nothing basic reads a
      picture any more, on the phone or here. */
-  if (p === 'import/structure' && method === 'POST')
-    return importStructureRoute(env, me, body, { bad, json, aiAsk, aiHash, aiPlanReady });
+  { method: 'POST', path: 'import/structure', auth: 'user', handler: async ({ env, body, me }) => importStructureRoute(env, me, body, { bad, json, aiAsk, aiHash, aiPlanReady }) },
 
   /* ---------- why the analysis says what it says ----------
      The rules have already decided. This route explains their decision in
@@ -1374,12 +1362,12 @@ async function api(req, env, url, ctx) {
      is the half that cannot be skipped by a modified client. */
   /* The coach's other AI features (worker/ai-coach.js): each checks its own
      body and reaches a model only through aiAsk(). */
-  if (p === 'ai/swap' && method === 'POST') return swapRoute(env, me, body, AI_DEP);
-  if (p === 'ai/weekly' && method === 'POST') return weeklyRoute(env, me, body, AI_DEP);
-  if (p === 'ai/weekly-prefs' && method === 'POST') return weeklyPrefsRoute(env, me, body, AI_DEP);
-  if (p === 'ai/draft' && method === 'POST') return draftRoute(env, me, body, AI_DEP);
-  if (p === 'ai/bodyfat-photo' && method === 'POST') return bodyAiRoute(env, me, body, BODY_AI_DEP);
-  if (p === 'ai/explain' && method === 'POST') {
+  { method: 'POST', path: 'ai/swap', auth: 'user', handler: async ({ env, body, me }) => swapRoute(env, me, body, AI_DEP) },
+  { method: 'POST', path: 'ai/weekly', auth: 'user', handler: async ({ env, body, me }) => weeklyRoute(env, me, body, AI_DEP) },
+  { method: 'POST', path: 'ai/weekly-prefs', auth: 'user', handler: async ({ env, body, me }) => weeklyPrefsRoute(env, me, body, AI_DEP) },
+  { method: 'POST', path: 'ai/draft', auth: 'user', handler: async ({ env, body, me }) => draftRoute(env, me, body, AI_DEP) },
+  { method: 'POST', path: 'ai/bodyfat-photo', auth: 'user', handler: async ({ env, body, me }) => bodyAiRoute(env, me, body, BODY_AI_DEP) },
+  { method: 'POST', path: 'ai/explain', auth: 'user', handler: async ({ env, body, me }) => {
     const brief = body && body.brief;
     if (!brief || typeof brief.code !== 'string' || !brief.code)
       return bad('Очікується вердикт правила: {brief:{code,…}}');
@@ -1418,7 +1406,7 @@ async function api(req, env, url, ctx) {
     const fault = aiExplainFault(r.text, given);
     if (fault) return json({ off: true, reason: fault });
     return json({ text: String(r.text || '').trim(), cached: !!r.cached });
-  }
+  } },
 
   /* A photo of a nutrition declaration, read by a model. `step` 1 asks
      DeepSeek (V4.1 Flash, which sees images), `step` 2 asks Claude Haiku —
@@ -1427,7 +1415,7 @@ async function api(req, env, url, ctx) {
      labels any more: no Tesseract, no Workers AI. Each step is reserved,
      counted and cached on its own (the cache key is the picture, the step
      and the prompt version). */
-  if (p === 'food/label' && method === 'POST') {
+  { method: 'POST', path: 'food/label', auth: 'user', handler: async ({ env, body, me }) => {
     const img = String(body.image || '');
     if (!aiImageParts(img)) return bad('Очікується зображення: data:image/jpeg|png|webp у base64');
     if (img.length > 8 * 1024 * 1024) return bad('Зображення завелике', 413);
@@ -1442,12 +1430,12 @@ async function api(req, env, url, ctx) {
       valid: t => { const o = aiJsonObject(t); return !!o && !!o.per100 },
     });
     return json(r);
-  }
+  } },
 
-  if (p === 'state' && method === 'GET') { await stateTables(env); return json(await readState(env, me.id)); }
-  if (p === 'state' && method === 'POST') { await stateTables(env); return writeState(env, me, body); }
+  { method: 'GET', path: 'state', auth: 'user', handler: async ({ env, me }) => { await stateTables(env); return json(await readState(env, me.id)); } },
+  { method: 'POST', path: 'state', auth: 'user', handler: async ({ env, body, me }) => { await stateTables(env); return writeState(env, me, body); } },
 
-  if (p === 'me' && method === 'POST') {
+  { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     const name = str(body.name, 40) || null;
     let handle = str(body.handle, 60).toLowerCase();
     if (handle && handle !== me.handle) {
@@ -1458,16 +1446,16 @@ async function api(req, env, url, ctx) {
     await env.DB.prepare('UPDATE users SET handle = ?1, name = ?2 WHERE id = ?3')
       .bind(handle, name, me.id).run();
     return json({ user: { ...pub(me), handle, name: name || handle } });
-  }
+  } },
 
-  if (p === 'auth/logout' && method === 'POST') {
+  { method: 'POST', path: 'auth/logout', auth: 'user', handler: async ({ req, env }) => {
     const m = (req.headers.get('authorization') || '').match(/^Bearer\s+(.+)$/i);
     if (m) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?1').bind(await sha256(m[1])).run();
     return json({ ok: true });
-  }
+  } },
 
   /* --- workouts --- */
-  if (p === 'workouts' && method === 'POST') {
+  { method: 'POST', path: 'workouts', auth: 'user', handler: async ({ env, body, me }) => {
     const items = recs(body.workouts, 50);
     const stmt = env.DB.prepare(
       `INSERT INTO workouts (id,user_id,date,title,meso,week,duration_min,volume_kg,sets,payload,created_at)
@@ -1484,9 +1472,9 @@ async function api(req, env, url, ctx) {
     ));
     if (batch.length) await env.DB.batch(batch);
     return json({ saved: batch.length });
-  }
+  } },
 
-  if (p === 'feed' && method === 'GET') {
+  { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
     await avatarTables(env);
     /* Friends are joined in SQL, not bound one parameter each: D1 allows 100
        bound parameters, so a person with 99 friends got a 500 for a feed. */
@@ -1515,12 +1503,12 @@ async function api(req, env, url, ctx) {
         };
       }),
     });
-  }
+  } },
 
   /* A word under someone's workout. Readable by exactly whoever can see the
      workout itself, which is the same rule likes run on, so the check lives
      in one place: a comment must never be the thing that leaks a session. */
-  if (p === 'comments') {
+  { method: ['GET', 'POST', 'DELETE'], path: 'comments', auth: 'user', handler: async ({ env, url, method, body, me }) => {
     const wid = String((method === 'GET' ? url.searchParams.get('workout_id') : body.workout_id) || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
@@ -1559,10 +1547,9 @@ async function api(req, env, url, ctx) {
       await env.DB.prepare('DELETE FROM comments WHERE id = ?1').bind(cid).run();
       return json({ deleted: 1 });
     }
-    return bad('Метод не підтримано', 405);
-  }
+  } },
 
-  if (p === 'likes' && (method === 'POST' || method === 'DELETE')) {
+  { method: ['POST', 'DELETE'], path: 'likes', auth: 'user', handler: async ({ env, method, body, me }) => {
     const wid = String(body.workout_id || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
     if (!w) return bad('Тренування не знайдено', 404);
@@ -1575,10 +1562,10 @@ async function api(req, env, url, ctx) {
       await env.DB.prepare('DELETE FROM likes WHERE workout_id = ?1 AND user_id = ?2').bind(wid, me.id).run();
     const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM likes WHERE workout_id = ?1').bind(wid).first();
     return json({ likes: c.n, liked: method === 'POST' });
-  }
+  } },
 
   /* --- friends --- */
-  if (p === 'friends' && method === 'GET') {
+  { method: 'GET', path: 'friends', auth: 'user', handler: async ({ env, me }) => {
     await avatarTables(env);
     const { results } = await env.DB.prepare(
       `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen, a.v AS ava
@@ -1593,9 +1580,9 @@ async function api(req, env, url, ctx) {
         ava: r.status === 'accepted' && r.ava != null ? r.ava : null,
       })),
     });
-  }
+  } },
 
-  if (p === 'friends/request' && method === 'POST') {
+  { method: 'POST', path: 'friends/request', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     if (h === me.handle) return bad('Це ти');
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
@@ -1623,9 +1610,9 @@ async function api(req, env, url, ctx) {
     ]);
     later(notify(env, other.id, { kind: 'request', title: me.name || me.handle, body: L('Хоче додати тебе в друзі · @' + me.handle, 'Wants to add you as a friend · @' + me.handle), tag: 'fr-' + me.handle, url: '/?open=friends' }, url.origin));
     return json({ status: 'pending' });
-  }
+  } },
 
-  if (p === 'friends/respond' && method === 'POST') {
+  { method: 'POST', path: 'friends/respond', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -1655,9 +1642,9 @@ async function api(req, env, url, ctx) {
       env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(other.id, me.id),
     ]);
     return json({ status: 'none' });
-  }
+  } },
 
-  if (p === 'friends' && method === 'DELETE') {
+  { method: 'DELETE', path: 'friends', auth: 'user', handler: async ({ env, body, me }) => {
     const h = String(body.handle || '').trim().toLowerCase();
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -1666,10 +1653,10 @@ async function api(req, env, url, ctx) {
       env.DB.prepare('DELETE FROM friends WHERE user_id=?1 AND friend_id=?2').bind(other.id, me.id),
     ]);
     return json({ status: 'none' });
-  }
+  } },
 
   /* --- messages --- */
-  if (p === 'messages' && method === 'GET') {
+  { method: 'GET', path: 'messages', auth: 'user', handler: async ({ env, url, me, m }) => {
     const h = (url.searchParams.get('with') || '').trim().toLowerCase();
     if (!h) {
       const { results } = await env.DB.prepare(
@@ -1698,9 +1685,9 @@ async function api(req, env, url, ctx) {
       with: { handle: other.handle, name: other.name || other.handle },
       messages: (results || []).reverse().map(m => ({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at })),
     });
-  }
+  } },
 
-  if (p === 'messages' && method === 'POST') {
+  { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const h = String(body.to || '').trim().toLowerCase();
     const text = String(body.body || '').trim().slice(0, 2000);
     if (!text) return bad('Порожнє повідомлення');
@@ -1711,10 +1698,10 @@ async function api(req, env, url, ctx) {
       .bind(uid(), me.id, other.id, text, now()).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));
     return json({ ok: true });
-  }
+  } },
 
   /* --- joint sessions --- */
-  if (p === 'invites' && method === 'GET') {
+  { method: 'GET', path: 'invites', auth: 'user', handler: async ({ env, me }) => {
     const { results } = await env.DB.prepare(
       `SELECT i.*, u.handle AS host_handle, u.name AS host_name
        FROM invites i JOIN users u ON u.id = i.host_id
@@ -1736,9 +1723,9 @@ async function api(req, env, url, ctx) {
       });
     }
     return json({ invites: out });
-  }
+  } },
 
-  if (p === 'invites' && method === 'POST') {
+  { method: 'POST', path: 'invites', auth: 'user', handler: async ({ env, url, later, body, me }) => {
     const at = +body.starts_at;
     if (!at || at < now() - 3600 * 1000) return bad('Вкажи час у майбутньому');
     const handles = list(body.guests, 20).map(h => str(h, 60).toLowerCase()).filter(Boolean);
@@ -1761,9 +1748,9 @@ async function api(req, env, url, ctx) {
     const when = new Date(at).toISOString();
     for (const gid of guests) later(notify(env, gid, { kind: 'invite', title: me.name || me.handle, body: L('Кличе на тренування', 'Invites you to train'), at: when, tag: 'inv-' + id, url: '/?open=invites' }, url.origin));
     return json({ id });
-  }
+  } },
 
-  if (p === 'invites/respond' && method === 'POST') {
+  { method: 'POST', path: 'invites/respond', auth: 'user', handler: async ({ env, body, me }) => {
     const st = body.status === 'going' ? 'going' : 'declined';
     const r = await env.DB.prepare(
       'UPDATE invite_guests SET status=?1, responded_at=?2 WHERE invite_id=?3 AND user_id=?4'
@@ -1771,17 +1758,26 @@ async function api(req, env, url, ctx) {
     /* Nothing changed means no such invitation for this person: not "ok". */
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ status: st });
-  }
+  } },
 
-  if (p === 'invites/cancel' && method === 'POST') {
+  { method: 'POST', path: 'invites/cancel', auth: 'user', handler: async ({ env, body, me }) => {
     const r = await env.DB.prepare('UPDATE invites SET cancelled_at=?1 WHERE id=?2 AND host_id=?3 AND cancelled_at IS NULL')
       .bind(now(), str(body.id, 60), me.id).run();
     if (!r || !r.meta || !r.meta.changes) return bad('Запрошення не знайдено', 404);
     return json({ ok: true });
-  }
+  } },
+]);
 
+/* The router's refusals, in the words the app already shows. */
+function refuse(kind, x) {
+  if (kind === 'auth') return bad('Потрібен вхід', 401);
+  if (kind === 'large') return bad('Запит завеликий', 413);
+  if (kind === 'rate') return x.bucket === 'auth' ? bad('Забагато спроб входу з цієї мережі. Спробуй за 15 хвилин', 429) : tooMany();
+  if (kind === 'method') return json({ error: 'Метод не підтримано' }, 405, { allow: x.allow.join(', ') });
   return bad('Невідомий запит', 404);
 }
+const ROUTER_HOOKS = { currentUser, rateAllowed, readBody, refuse };
+const api = (req, env, url, ctx) => dispatch(ROUTES, req, env, url, ctx, ROUTER_HOOKS);
 
 export default {
   /* Hourly (wrangler.toml [triggers]): the measurement reminders. */

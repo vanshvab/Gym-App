@@ -8,77 +8,41 @@
    AI allowance and is metered per person was telling strangers the server
    was broken instead of that they were not signed in.
 
-   These are read off the source rather than executed: api() is one long
-   function over a dozen helpers, a live binding, a database and a vision
-   model, and standing all of that up would test the mocks. What went wrong
-   here is a question of ORDER, and order is exactly what a file can be asked
-   about honestly.                                                           */
+   Since D2 the routes are one table (worker/index.js ROUTES) and one
+   dispatcher (worker/router.js) applies session → rate limit → body →
+   handler for all of them. The questions are the same; they are now asked
+   of the table, read as data (test/worker-route-table.js), and of the
+   dispatcher, run with stand-in hooks.                                     */
 const fs=require('fs'),path=require('path');
 const SRC=fs.readFileSync(path.join(__dirname,'..','worker','index.js'),'utf8');
+const { routeTable, routeFor }=require('./worker-route-table.js');
+const TABLE=routeTable(SRC);
 
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
-/* The body of api(), with comments and string literals blanked so that the
-   word "me" inside a route path or a message cannot be mistaken for the
-   session. Lengths are preserved, so every index still lines up with the
-   real file. */
-function apiBody(){
-  const i=SRC.indexOf('async function api(req, env, url, ctx)');
-  if(i<0)throw new Error('api() not found');
-  let d=0,j=SRC.indexOf('{',i),end=j;
-  for(let k=j;k<SRC.length;k++){
-    if(SRC[k]==='{')d++;
-    else if(SRC[k]==='}'){d--;if(!d){end=k;break}}
-  }
-  return SRC.slice(i,end+1);
-}
-function blank(s){
-  let out='',i=0;
-  const keep=n=>{out+=' '.repeat(n)};
-  while(i<s.length){
-    const c=s[i], n=s[i+1];
-    if(c==='/'&&n==='*'){const e=s.indexOf('*/',i+2);const z=e<0?s.length:e+2;keep(z-i);i=z;continue}
-    if(c==='/'&&n==='/'){const e=s.indexOf('\n',i);const z=e<0?s.length:e;keep(z-i);i=z;continue}
-    if(c==='\''||c==='"'||c==='`'){
-      let k=i+1;
-      while(k<s.length&&s[k]!==c){if(s[k]==='\\')k++;k++}
-      keep(Math.min(k,s.length-1)-i+1);i=k+1;continue;
-    }
-    out+=c;i++;
-  }
-  return out;
-}
-
-t('nothing above the session gate reads the session',()=>{
-  const body=blank(apiBody());
-  const gate=body.indexOf('const me = await currentUser');
-  ok(gate>0,'the gate is there');
-  const above=body.slice(0,gate);
-  const hit=/\bme\b/.exec(above);
-  ok(!hit,'`me` is used '+(hit?('at '+hit.index+' of '+gate):'')+
-     ' before it exists — that is a ReferenceError the catch turns into a 500');
+t('no public route reads the session',()=>{
+  /* The router hands `me` only to 'user' and 'optional' routes. A public
+     handler that takes it would read null and answer for nobody. */
+  const bad=TABLE.filter(r=>r.auth==='public'&&r.uses.indexOf('me')>=0).map(r=>r.methods+' '+r.path);
+  ok(!bad.length,'public routes that take `me`: '+bad.join(', '));
+  ok(TABLE.length>40,'the table was read ('+TABLE.length+' routes)');
 });
 
-t('the gate answers 401, not something a caller has to guess at',()=>{
-  const body=apiBody();
-  const gate=body.indexOf('const me = await currentUser');
-  const after=body.slice(gate,gate+260);
-  ok(/if \(!me\) return bad\(/.test(after),'a missing session is refused right there');
-  ok(/401/.test(after),'and refused as 401');
+t('a route that needs a session is refused with 401 by the router',()=>{
+  const r=fs.readFileSync(path.join(__dirname,'..','worker','router.js'),'utf8');
+  ok(/if \(!me && found\.auth === 'user'\) return hooks\.refuse\('auth'\)/.test(r),'the router refuses a missing session');
+  ok(/kind === 'auth'\) return bad\('[^']+', 401\)/.test(SRC),'and the Worker says it as 401');
 });
 
-t('every import route is below the gate',()=>{
-  /* They all either cost money or are metered per person. import/hevy and
-     import/hevy-link are the deliberate exceptions — parsing a pasted key or
-     a public link needs no account, and the comment above them says so — but
-     neither may read `me`, which the first test already enforces. */
-  const body=blank(apiBody());
-  const gate=body.indexOf('const me = await currentUser');
-  ['import/structure','import/suggest'].forEach(r=>{
-    const at=apiBody().indexOf("'"+r+"'");
-    ok(at>gate,r+' is handled before the session is known');
+t('every import route that costs money needs a session',()=>{
+  /* import/hevy and import/hevy-link are the deliberate exceptions —
+     parsing a pasted key or a public link needs no account. */
+  ['import/structure','import/suggest'].forEach(p=>{
+    const r=routeFor(TABLE,'POST',p);
+    ok(r,p+' is in the table');
+    ok(r.auth==='user',p+' is '+r.auth+', not user');
   });
 });
 

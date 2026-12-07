@@ -90,19 +90,16 @@ t('an unknown handle is 404',async()=>{
    request must be refused as one (4xx), on every route, signed in or not.
 
    This is a property check, not a list of cases: every route the Worker
-   declares is found in its source, and each is hit with bodies that are not
+   declares is read off its route table, and each is hit with bodies that are not
    objects, with every field it reads set to each wrong type, and — through a
    real, valid body the app itself sends — with each field of that body and of
    its first list entry broken in turn. None of it may produce a 5xx.        */
 const fs=require('fs'),path=require('path');
 const WSRC=fs.readFileSync(path.join(__dirname,'..','worker','index.js'),'utf8');
 const ALLSRC=['index.js','push.js','research.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','worker',f),'utf8')).join('\n');
-const ROUTES=[...new Set([
-  ...[...WSRC.matchAll(/p === '([^']+)' && (?:\(method === '(POST)' \|\| method === '(DELETE)'\)|method === '(POST|DELETE)')/g)]
-    .flatMap(m=>m[4]?[m[4]+' '+m[1]]:[m[2]+' '+m[1],m[3]+' '+m[1]]),
-  /* a route that branches on the method inside, e.g. `if (p === 'comments')` */
-  ...[...WSRC.matchAll(/if \(p === '([^']+)'\) \{/g)].flatMap(m=>['POST '+m[1],'DELETE '+m[1]])
-])]
+const { routeTable, routeKeys }=require('./worker-route-table.js');
+/* Every POST and DELETE the route table declares with a plain path. */
+const ROUTES=[...new Set(routeKeys(routeTable(WSRC),['POST','DELETE']))]
   /* Signing out ends the session the other calls are made with, so it goes
      last — otherwise every route after it is only ever tried signed out. */
   .sort((a,b)=>(a==='POST auth/logout')-(b==='POST auth/logout'));
