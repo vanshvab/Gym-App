@@ -48,7 +48,14 @@ function hydratePhotos(){
     if(img.dataset.done)return;
     img.dataset.done=1;
     photoGet(img.dataset.photo).then(function(b){
-      if(!b){img.hidden=true;return}
+      /* Not on this phone (taken on another device: photos never leave the one
+         they were taken on). Where the screen gave a caption for that, say it
+         instead of leaving an empty grey box (design audit D12). */
+      if(!b){
+        if(img.dataset.miss&&img.parentNode){const s=document.createElement('span');s.className='bpnone';s.textContent=img.dataset.miss;img.replaceWith(s)}
+        else img.hidden=true;
+        return;
+      }
       const u=URL.createObjectURL(b);
       img.onload=function(){URL.revokeObjectURL(u)};
       img.src=u;

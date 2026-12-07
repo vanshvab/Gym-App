@@ -52,6 +52,11 @@ strings('body',{
   sortSaved:    {en:{one:'{n} photo saved', other:'{n} photos saved'},
                  uk:{one:'Збережено {n} фото', few:'Збережено {n} фото', many:'Збережено {n} фото', other:'Збережено {n} фото'}},
 
+  /* a photo the list has but this phone does not */
+  notHere:      ['This photo is on another device', 'Це фото на іншому пристрої'],
+  notHereShort: ['Other device', 'Інший пристрій'],
+  bwLabel:      ['Weight today, kg', 'Вага сьогодні, кг'],
+
   /* the camera */
   camTitle:     ['Progress photos', 'Фото прогресу'],
   shoot:        ['Take photo', 'Зробити фото'],

@@ -66,21 +66,22 @@ const msIsDue=()=>msDue()<=today();
 
 /* ---------- the screen ---------- */
 function viewBody(){
-  let h='<button class="backlink" onclick="back()">‹ Назад</button><h2 class="ptitle" style="margin:4px 0 16px">'+tr('Тіло')+'</h2>';
+  let h='';
   const due=msIsDue(), s=msSet();
   if(due)h+='<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
     '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
     '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
   h+=bodyWeight()+bodyTape()+bodyFat()+bodyPhotos()+bodyRemind();
-  return h;
+  /* On the kit: the icon Back and the title like every other screen (design audit V12). */
+  return uiScreen({title:'Тіло',body:'<div class="bodyscr">'+h+'</div>'});
 }
 
 function bodyWeight(){
   const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
   let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+
-    '<div class="bhead"><div><b class="num">'+(last?String(last.kg).replace('.',LOC()==='uk-UA'?',':'.'):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
+    '<div class="bhead"><div><b class="num">'+(last?fmtNum(last.kg,{maximumFractionDigits:1}):'—')+'<small> '+esc(tr('кг'))+'</small></b>'+
     '<span>'+(last?esc(fmtD(last.date))+(wp?' · '+esc(tr(weightPaceText(wp))):''):esc(tr('ще не записано')))+'</span></div></div>'+
-    '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" placeholder="'+(last?last.kg:'—')+'">'+
+    '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" aria-label="'+esc(t('body.bwLabel'))+'" placeholder="'+(last?fmtNum(last.kg,{maximumFractionDigits:1}):'—')+'">'+
     '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
   if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>';
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
@@ -100,16 +101,16 @@ function bodyTape(){
   h+='<div class="bhead"><div><span>'+esc(tr('Останні'))+' · '+esc(fmtD(cur.date))+'</span></div><button class="btn sm" onclick="msSheet(\''+cur.date+'\')">'+esc(tr('Змінити'))+'</button></div>';
   h+='<div class="msgrid">'+MS_MAIN.filter(k=>cur[k]!=null).map(function(k){
     const v=+cur[k], p=prev&&prev[k]!=null?+prev[k]:null, d=p==null?null:Math.round((v-p)*10)/10;
-    return'<div><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+v+'<small> '+esc(tr('см'))+'</small></b>'+
-      (d?'<em class="'+(d>0?'up':'down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</em>':'<em>&nbsp;</em>')+'</div>';
+    return'<div><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+fmtNum(v,{maximumFractionDigits:1})+'<small> '+esc(tr('см'))+'</small></b>'+
+      (d?'<em class="'+(d>0?'up':'down')+'">'+(d>0?'+':'−')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+'</em>':'<em>&nbsp;</em>')+'</div>';
   }).join('')+'</div>';
   const rest=MEASURE_KEYS.filter(k=>MS_MAIN.indexOf(k)<0&&cur[k]!=null);
   if(rest.length)h+='<details class="msmore"><summary>'+esc(tr('Усі заміри'))+' · '+rest.length+'</summary>'+rest.map(function(k){
     const p=prev&&prev[k]!=null?Math.round((cur[k]-prev[k])*10)/10:null;
-    return'<div class="msline"><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+cur[k]+' '+esc(tr('см'))+'</b><em>'+(p?(p>0?'+':'−')+Math.abs(p):'')+'</em></div>';
+    return'<div class="msline"><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+fmtNum(cur[k],{maximumFractionDigits:1})+' '+esc(tr('см'))+'</b><em>'+(p?(p>0?'+':'−')+fmtNum(Math.abs(p),{maximumFractionDigits:1}):'')+'</em></div>';
   }).join('')+'</details>';
   if(ms.length>1)h+='<details class="msmore"><summary>'+esc(tr('Історія'))+' · '+ms.length+'</summary>'+ms.slice(0,24).map(r=>
-    '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+r.waist:'')+'</b><em>›</em></button>').join('')+'</details>';
+    '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+fmtNum(r.waist,{maximumFractionDigits:1}):'')+'</b><em>›</em></button>').join('')+'</details>';
   h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button>';
   return h+'</div>';
 }
@@ -256,7 +257,7 @@ function bodyPhotos(){
   h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b))+' → '+esc(fmtD(a)):esc(fmtD(a)))+'</span></div>'+
     (l.length>1?'<button class="btn sm bpgo" onclick="go(\'bpCmp\')">'+esc(t('body.compare'))+'</button>':'')+'</div>';
   h+='<div class="bpcmp">'+BP_POSES.map(function(p){
-    const cell=d=>bpHas(row(d),p)?'<img data-photo="'+bpId(d,p)+'" alt="" onclick="bpOpen(\''+d+'\',\''+p+'\')">':'<span class="bpno">—</span>';
+    const cell=d=>bpHas(row(d),p)?'<img data-miss="'+esc(t('body.notHereShort'))+'" data-photo="'+bpId(d,p)+'" alt="" onclick="bpOpen(\''+d+'\',\''+p+'\')">':'<span class="bpno">—</span>';
     return'<div class="bppose"><div class="bppair">'+(b?cell(b):'')+cell(a)+'</div><span>'+esc(bpPoseName(p))+'</span></div>';
   }).join('')+'</div>';
   h+='<button class="btn block" style="margin-top:12px" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(tr('Нові фото'))+'</button>';

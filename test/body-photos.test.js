@@ -156,12 +156,13 @@ const REFUSED=`navigator.mediaDevices.getUserMedia=function(){return Promise.rej
     await P.evaluate(REFUSED);
     await p.screen("NAV=[{screen:'body',params:{}},{screen:'bpCam',params:{}}]",'#bpcam');
     await P.waitForTimeout(300);
-    const no=await P.evaluate("({dis:document.getElementById('bpshoot').disabled,msg:document.getElementById('bpcammsg').textContent,file:!!document.querySelector('.bpfile')})");
-    t(lang+': a refused camera says so, stops the shutter and keeps the gallery',function(){
-      ok(no.dis,'the shutter still works with no camera');
+    const no=await P.evaluate("({shoot:!!document.getElementById('bpshoot'),msg:(document.querySelector('#bpcam .bpnone')||{}).textContent,gal:(function(){const l=document.querySelector('.k-bar label.k-btn');return l?{primary:l.classList.contains('primary'),file:!!l.querySelector('.bpfile'),text:l.innerText.trim()}:null})()})");
+    /* Design audit D11: the reason sits in the viewfinder, the shutter goes, the gallery is the main button with its word. */
+    t(lang+': a refused camera says so in the viewfinder, drops the shutter and makes the gallery the main action',function(){
+      ok(!no.shoot,'the shutter is still there with no camera');
       is(no.msg,lang==='uk'?'Немає доступу до камери. Дозволь його в налаштуваннях браузера або обери фото з галереї.':
         'No access to the camera. Allow it in the browser settings, or pick a photo from the gallery.');
-      ok(no.file,'no way in from the gallery');
+      is(no.gal,{primary:true,file:true,text:lang==='uk'?'З галереї':'From gallery'});
     });
 
     t(lang+': no page errors',function(){is(p.errors,[])});

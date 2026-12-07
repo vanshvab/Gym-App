@@ -376,6 +376,9 @@ button.bpslot{font:inherit;padding:0}
 .bpsortimg{width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r-sm,10px)}
 .bpsortctl{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 .bpsortctl p{margin:0}
+.bodyscr>.sectitle:first-child{margin-top:0}
+.crewoff{display:flex;flex-direction:column;align-items:center;gap:var(--sp-3)}
+.bpgl{white-space:nowrap}
 .bpohead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
 .bpohead h3{margin:0}
 .btn.sm.bpgo{min-height:var(--tap)}
@@ -412,8 +415,9 @@ button.bpslot{font:inherit;padding:0}
   linear-gradient(to bottom,transparent calc(94% - 1px),rgba(255,255,255,.45) calc(94% - 1px),rgba(255,255,255,.45) 94%,transparent 94%),
   linear-gradient(to right,transparent calc(50% - .5px),rgba(255,255,255,.25) calc(50% - .5px),rgba(255,255,255,.25) calc(50% + .5px),transparent calc(50% + .5px))}
 .bpfile{display:none}
+.bpcam .bpnone{color:#d1d1d6}
 .wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
-.wdpick button{min-height:36px;padding:0;border-radius:10px;border:0;background:var(--ctl);font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-transform:capitalize}
+.wdpick button{min-height:var(--tap);padding:0;border-radius:10px;border:0;background:var(--ctl);font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);text-transform:capitalize}
 .wdpick button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .spempty{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
 .spempty>i{font-style:normal;color:var(--fg-3)}
@@ -2586,6 +2590,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/coach.js"></script>
+<script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/learn.js"></script>

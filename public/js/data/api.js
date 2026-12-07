@@ -219,7 +219,8 @@ function viewCrew(){
     if(!CREWBUSY[CREW]){CREWBUSY[CREW]=1;setTimeout(loadCrew,0)}
     return h+uiSkel(4);
   }
-  if(d===null)return h+'<p class="muted sm center" style="padding:20px">Немає звʼязку з сервером.</p>';
+  /* Design audit V10: the reason, and a way to try again without leaving. */
+  if(d===null)return h+'<div class="empty crewoff"><p class="sm">'+esc(t('crew.offline'))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
   if(CREW==='feed')return h+renderFeed(d);
   if(CREW==='friends')return h+renderFriends(d);
   if(CREW==='invites')return h+renderInvites(d);

@@ -35,7 +35,7 @@ function bpView(){
 function bpImg(d,pose){
   const r=bpList().find(x=>x.date===d);
   if(!bpHas(r,pose))return'<span class="bpnone">'+esc(t('body.noPose',{date:fmtD(d)}))+'</span>';
-  return'<img class="bpimg" data-photo="'+bpId(d,pose)+'" alt="'+esc(bpPoseName(pose)+' · '+fmtD(d))+'" onclick="bpOpen(\''+d+'\',\''+pose+'\')">';
+  return'<img class="bpimg" data-miss="'+esc(t('body.notHere'))+'" data-photo="'+bpId(d,pose)+'" alt="'+esc(bpPoseName(pose)+' · '+fmtD(d))+'" onclick="bpOpen(\''+d+'\',\''+pose+'\')">';
 }
 function viewBpCmp(){
   const l=bpList(), v=bpView();
@@ -148,9 +148,21 @@ function bpCamSync(screen){
     const vv=document.getElementById('bpvid'); if(vv)camShow(vv,st); else camClose();
   }).catch(function(){
     BPCAM=null;
-    const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camDenied');
-    const sh=document.getElementById('bpshoot'); if(sh)sh.disabled=true;
+    bpCamRefused();
   });
+}
+/* The camera was refused: the viewfinder says why, the shutter goes, and the
+   gallery becomes the main button (design audit D11). */
+function bpCamRefused(){
+  const v=document.getElementById('bpvid');
+  if(v){const s=document.createElement('span');s.className='bpnone';s.textContent=t('body.camDenied');v.replaceWith(s)}
+  document.querySelectorAll('#bpcam .bpguide,#bpcam .bpfig,#bpcam .bpghost').forEach(e=>e.remove());
+  const m=document.getElementById('bpcammsg'); if(m)m.textContent=t('body.camTip');
+  const sh=document.getElementById('bpshoot'); if(sh)sh.remove();
+  const fl=document.querySelector('.k-bar label.k-btn');
+  if(fl){fl.classList.add('primary','grow');fl.removeAttribute('aria-label');
+    if(!fl.querySelector('.bpgl')){const s=document.createElement('span');s.className='bpgl';s.textContent=t('body.gallery');fl.insertBefore(s,fl.querySelector('input'))}}
+  const fp=document.querySelector('.k-bar button[onclick="bpCamFlip()"]'); if(fp)fp.remove();
 }
 function bpCamStop(){
   if(CAM.owner==='bpcam'||CAM.paused==='bpcam')camClose();

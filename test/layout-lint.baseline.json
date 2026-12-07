@@ -1,7 +1,6 @@
 [
  "acts|old-back|button.backlink",
  "acts|tap|div.spread>button.iconbtn",
- "body|old-back|button.backlink",
  "body|tap|div.setrow2>div.wdpick>button",
  "chat|spill|div#thread>div.bub.me",
  "chat|tap|div.chathead>button.iconbtn.plain",
