@@ -373,3 +373,13 @@ if(typeof document!=='undefined'&&document.addEventListener){
     }
   });
 }
+
+/* ---------- a suggested value: dim until it is the lifter's ----------
+   A field the app pre-fills with a suggestion (a usual portion, a value to
+   start from) carries data-sug: drawn like a placeholder (index.html), it is
+   still a real value — saving reads it as it is — and typing over it, or
+   any edit, makes it the person's own: full colour, bold. The screen keeps
+   its own flag so a redraw does not bring the dim look back (Ivan, 7 Dec:
+   "examples must be dimmer, everywhere"). */
+if(typeof document!=='undefined'&&document.addEventListener)
+  document.addEventListener('input',function(e){const f=e.target;if(f&&f.hasAttribute&&f.hasAttribute('data-sug'))f.removeAttribute('data-sug')},true);

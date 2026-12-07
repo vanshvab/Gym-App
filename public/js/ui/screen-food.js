@@ -1204,7 +1204,7 @@ function openPortion(f){
   PFU=units;
   /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
-  PFST={u:u,q:fnum(qty,2),t:pickTime()!=null?pickTime():minsNow()};
+  PFST={u:u,q:fnum(qty,2),t:pickTime()!=null?pickTime():minsNow(),sug:true};
   if(SHEET)closeSheet();
   go('portion');
   if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
@@ -1233,7 +1233,7 @@ function viewPortion(){
       '<input type="time" id="pf_t" value="'+hmOf(PFST.t)+'" onchange="pfTime(this)" aria-label="'+esc(t('food.when'))+'"></label>')+
     '<details class="pfnut"><summary>'+esc(t('food.fullComp'))+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
     '</div>';
-  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8" value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8"'+(PFST.sug?' data-sug':'')+' value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
     uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"');
   return uiScreen({body:body,bar:bar,right:right});
@@ -1426,7 +1426,7 @@ function pfOverText(us,i){
   return t('food.tooMuch',{max:fmtNum(max)+' '+tr(u.n)});
 }
 function pfCalc(){
-  const q=$('#pf_q'); if(PFST&&q)PFST.q=q.value;
+  const q=$('#pf_q'); if(PFST&&q){PFST.q=q.value;PFST.sug=false}
   const g=pfGrams();
   const b=$('#pf_body'); if(b)b.innerHTML=tr(pfBody(g));
   const m=$('#pf_more'); if(m)m.innerHTML=tr(pfMore(g));

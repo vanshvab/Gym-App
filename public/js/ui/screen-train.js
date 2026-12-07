@@ -363,8 +363,13 @@ function startDay(mesoId,dayIdx,week){
   beginDay(m,dayIdx,week);
 }
 /* An empty set in the shape its movement records. */
+/* Which of a set's numbers the app filled in (s.as {w,reps}), rather than
+   the lifter: a suggestion, drawn dim until typed over or ticked. Cleared by
+   writing false, never by deleting a field (CLAUDE.md, state). */
+const setSug=(s,k)=>!!(s&&s.as&&s.as[k]===true);
+function setOwn(s,k){if(setSug(s,k))s.as=Object.assign({},s.as,{[k]:false})}
 function newSetFor(tk,w){
-  const st={w:w==null?'':w,reps:'',rir:'',done:false,warm:false,fail:false};
+  const st={w:w==null?'':w,reps:'',rir:'',done:false,warm:false,fail:false,as:{w:w!=null&&w!==''&&w!==0,reps:false}};
   if(tk==='time'||tk==='dur')st.sec='';
   if(tk==='dist'){st.km='';st.sec=''}
   if(tk==='reps'&&st.w==='')st.w=0;
@@ -415,7 +420,7 @@ function beginDay(m,dayIdx,week,off){
      before the plan snapshot, which reads working sets only. */
   if(autoWarmOn())warmupTargets(entries).forEach(i=>{
     const en=entries[i], W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
-    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w}));
+    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}}));
     en.sets=ramp.concat(en.sets);
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
@@ -580,6 +585,10 @@ function viewLog(){
          already in the draft. */
       const v=timed?null:draftVerdict(d,ei,si,odd), bad=f=>v&&v.flags.some(x=>x.field===f)?' class="oddin"':'';
       /* Any set, not only the last: swiped away at once, with Undo. */
+      /* A number the app put in (the plan's target, a warm-up ramp, the set
+         above copied) is a suggestion until the lifter types over it or
+         ticks the set: shown as the placeholder — dim — never as typed. */
+      const sugW=!s.done&&setSug(s,'w'), sugR=!s.done&&setSug(s,'reps');
       const dk=en.sets.length>1?delKey('','',function(){return rmSet(ei,si)},t('train.setRemoved',{n:si+1})):'';
       h+='<div class="setwrap"><div class="setrow '+(s.done?'done':'')+'"'+(dk?' data-del="'+dk+'"':'')+'>'+
         '<button class="n" data-t="'+setMark(s,en,si)+'" onclick="setTypeSheet('+ei+','+si+')" aria-label="Тип сета">'+setMark(s,en,si)+'</button>'+
@@ -592,8 +601,8 @@ function viewLog(){
         tk==='dist'?
           '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''?'':wShow(s.w,en.exId))+'" placeholder="'+(tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?'<span></span>':'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -672,6 +681,7 @@ function setVal(ei,si,k,v){
      reads either separator. Reps stay a plain number — no separator, no
      problem. */
   const s=ST.draft.entries[ei].sets[si], n=(k==='w'||k==='km'||k==='min')?decNum(v):parseFloat(v);
+  setOwn(s,k);
   /* Cardio time is typed in minutes and kept in seconds, like every duration. */
   if(k==='min'){s.sec=(v===''||n===null||isNaN(n))?'':Math.round(n*60);save();updateHeader();return}
   s[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(ST.draft.entries[ei].exId)*1000)/1000:n);
@@ -761,7 +771,7 @@ function doneSet(ei,si,opt){
     if(tk==='wr'&&(s.w===''||s.reps==='')){toast('Внеси вагу і повтори');return}
     /* A pair of dumbbells, never asked: one or both? Once, here (wSheet). */
     if(+s.w>0&&wPair(en.exId)&&!wMode(en.exId)){wSheet(ei,si);return}
-    s.done=true;
+    s.done=true; s.as={w:false,reps:false};
     /* A rest after every set, a warm-up included (Ivan, 7 Dec): a warm-up
        gets the shorter one (warmup.js warmRest). Inside a superset the next
        movement follows at once; the rest starts after the last of the group. */

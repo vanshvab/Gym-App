@@ -99,7 +99,7 @@ function draftSwap(d,ei,id,how){
     lo:lo||null,hi:hi||null};
   if(en.tgt&&en.tgt.sec!=null)tgt.sec=en.tgt.sec;
   const done=en.sets.filter(s=>s.done), left=en.sets.filter(s=>!s.done);
-  const fresh=s=>Object.assign({},s,{w:sg?sg.w:'',done:false});
+  const fresh=s=>Object.assign({},s,{w:sg?sg.w:'',done:false,as:{w:!!(sg&&sg.w>0),reps:false}});
   if(done.length&&how==='keep'){
     /* Sets already done stay where they were done. The rest go on. */
     if(!left.length)left.push(Object.assign({},en.sets[en.sets.length-1]));

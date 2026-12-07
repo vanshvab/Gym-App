@@ -80,7 +80,7 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267; --wdf:#2a82e6; --wcap:#222227;
+    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
@@ -93,7 +93,7 @@
 }
 :root[data-theme="light"]{
   --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267; --wdf:#2a82e6; --wcap:#222227;
+  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
@@ -474,7 +474,7 @@ main{padding-block:8px 44px;
 .msform span{font-size:var(--fs-xs);color:var(--fg-3)}
 .msform input{border:0!important;background:none!important;padding:0!important;font-size:var(--fs-lg);font-weight:700;color:var(--fg);box-shadow:none!important;width:100%}
 /* The last check-in's value is a hint, not an answer: thin and grey, so what was typed stands out (Ivan, 7 Dec). */
-.msform input::placeholder{color:var(--fg-3);font-weight:400;opacity:1}
+.msform input::placeholder{color:var(--ph);font-weight:400;opacity:1}
 .msform i{position:absolute;right:12px;bottom:12px;font-style:normal;font-size:var(--fs-xs);color:var(--fg-3)}
 .bpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bpslot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:3/4;border-radius:14px;background:var(--tile-2);border:1px dashed var(--line-strong);overflow:hidden;color:var(--fg-3);font-size:var(--fs-xs);cursor:pointer}
@@ -1758,11 +1758,11 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
    a single line of equal pieces rather than four different widgets. */
 .setrow input,.setrow .n,.setrow .fbtn,.setrow .ck{height:40px;border-radius:10px!important}
 
-.setrow input{padding:0 2px!important;min-height:0!important;text-align:center;font-weight:600;border-radius:9px!important;
+.setrow input{padding:0 2px!important;min-height:0!important;text-align:center;font-weight:700;border-radius:9px!important;
   background:transparent!important;border:1.5px solid var(--line-strong)!important;font-size:17px!important}
 .setrow.done input{border-color:transparent!important}
 .setrow input:focus{background:var(--ctl)!important;outline:none}
-.setrow input::placeholder{color:var(--fg-3);font-weight:500}
+.setrow input::placeholder{color:var(--ph);font-weight:400}
 .setrow .n{width:32px;background:var(--ctl);font-family:var(--font-display);
   font-size:var(--fs-md);font-weight:700;color:var(--fg);display:grid;place-items:center}
 .setrow.done{background:color-mix(in srgb,var(--ok) 20%,transparent)!important}
@@ -3039,6 +3039,14 @@ html.kb body{padding-bottom:0}
    so "400" written as an example never looks like 400 typed in. One rule for
    every field; a screen does not restyle it. */
 ::placeholder{color:var(--ph);opacity:1;font-weight:400}
+/* A number typed or confirmed is the strong one: full colour, bold. The
+   app's suggestion (a target, last time, an example) is only ever the
+   placeholder above — dim and regular — and typing replaces it (Ivan, 7 Dec:
+   "the numbers that are examples or last results must be dimmer, everywhere").
+   test/hint-vs-typed.test.js measures the two states on every number field. */
+input[inputmode=decimal],input[inputmode=numeric],input[type=number]{color:var(--fg);font-weight:700}
+input[inputmode=decimal]::placeholder,input[inputmode=numeric]::placeholder,input[type=number]::placeholder{color:var(--ph);font-weight:400}
+input[data-sug]{color:var(--ph)!important;font-weight:400!important}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-5);

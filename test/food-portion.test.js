@@ -66,6 +66,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
        the caret moved there on purpose, after the tap has done its selecting. */
     await pg.tap('#pf_q'); await pg.waitForTimeout(450);
     await pg.evaluate(()=>{const q=$('#pf_q');q.setSelectionRange(3,3)});   // the person put the caret at the end
+    await pg.waitForTimeout(60);                                             // (its selectionchange arrives before the keys)
     await pg.keyboard.type('250'); await pg.waitForTimeout(150);
     eq(await v("$('#pf_q').value"),'100250','box');
     eq(await v("!!$('#pf_over')"),true,'warning shown');
