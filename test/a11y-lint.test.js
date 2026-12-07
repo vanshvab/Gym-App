@@ -50,7 +50,7 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go
 /* Runs inside the page. Returns [{c, s, d}]. */
 function A11Y(o){
   const out=[],root=(o.root&&document.querySelector(o.root))||document.getElementById('view');
-  const cs=e=>getComputedStyle(e);
+  const cs=(e,p)=>getComputedStyle(e,p||null);
   const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;
     for(let p=e;p&&p!==document;p=p.parentElement){const c=cs(p);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.02)return false}return true};
   const sel=e=>{const a=[];for(let p=e,i=0;p&&p!==root&&i<3;p=p.parentElement,i++){

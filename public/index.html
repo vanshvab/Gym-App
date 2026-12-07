@@ -45,7 +45,7 @@
    --hi as text 6.1. Light — 18.9 / 7.1 / 5.0 / 5.6. Floor for text is 4.5. */
 :root{
   --bg:#08080A; --tile:#141417; --tile-2:#1D1D21; --line:rgba(255,255,255,.07);
-  --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3;
+  --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
   /* Notification material: the Island is black, a banner is glass — lighter
@@ -74,7 +74,7 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069;
+    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
@@ -86,7 +86,7 @@
 }
 :root[data-theme="light"]{
   --bg:#F4F4F6; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069;
+  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#626267;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.06); --isl-shadow:.18;
@@ -2703,6 +2703,11 @@ html.kb body{padding-bottom:0}
 .k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-4);border-radius:999px;
   background:var(--ctl);color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .k-chip.on{background:var(--fg);color:var(--bg)}
+/* A placeholder is a hint, never a value. It sits at the dim end of what
+   still reads (AA 4.5:1 on the field, a11y-lint holds it), regular weight,
+   so "400" written as an example never looks like 400 typed in. One rule for
+   every field; a screen does not restyle it. */
+::placeholder{color:var(--ph);opacity:1;font-weight:400}
 .k-field{display:flex;flex-direction:column;gap:var(--sp-2)}
 .k-flabel{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
 .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:var(--tap);padding:0 var(--sp-5);

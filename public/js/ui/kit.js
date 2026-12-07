@@ -90,6 +90,15 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   window.visualViewport.addEventListener('resize',vvSync);
   window.visualViewport.addEventListener('scroll',vvSync);
   window.addEventListener('orientationchange',function(){setTimeout(vvSync,250)});
+  /* Coming back to the app (app switcher, lock screen, another app) or the
+     keyboard going down: iOS settles the viewport after its own animation and
+     the resize that would say so may never come. So the kit reads it again
+     then, at once and once settled, and a stale keyboard state never lifts a
+     bottom bar or hides the tab bar. */
+  const settle=function(){vvSync();requestAnimationFrame(function(){requestAnimationFrame(vvSync)});setTimeout(vvSync,400)};
+  window.addEventListener('pageshow',settle);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)settle()});
+  window.addEventListener('focusout',function(){setTimeout(settle,0)});
   vvSync();
 }
 
