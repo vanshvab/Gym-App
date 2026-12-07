@@ -138,6 +138,7 @@ function setSheet(){
       '<b class="num" id="p_rest">'+fmtRest(PREST)+'</b>'+
       '<span class="istep"><button aria-label="−" onclick="restStep(-1)">'+icon('minus',18)+'</button><i></i><button aria-label="+" onclick="restStep(1)">'+icon('plus',18)+'</button></span></div>'+
     switchRow(t('warm.auto'),autoWarmOn(),'setAutoWarmS',{sub:t('warm.autoSub')})+
+    soundsRow()+
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
     (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
     '</div>';

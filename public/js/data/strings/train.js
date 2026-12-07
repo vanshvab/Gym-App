@@ -189,6 +189,10 @@ strings('rest',{
   warm:     ['Warm-up sets', 'Розминкові сети'],
   pushHint: ['Turn on notifications to know when your rest is over', 'Увімкни сповіщення, щоб знати, коли відпочинок скінчиться'],
   pushOn:   ['Turn on', 'Увімкнути'],
+  sound:    ['Sound at the end of the rest', 'Звук у кінці відпочинку'],
+  soundSub: ['Beeps on the last 5 seconds while the app is open', 'Сигнали на останніх 5 секундах, коли апка відкрита'],
+  on:       ['On', 'Увімк.'],
+  off:      ['Off', 'Вимк.'],
 });
 
 /* swapping a movement that already has sets done (screen-swap.js swapPick) */
@@ -199,6 +203,58 @@ strings('swapq',{
   allSub:  ['The done sets move to {name}', 'Зроблені сети перейдуть до вправи {name}'],
   keep:    ['Keep the done sets as {name}', 'Лишити зроблені як {name}'],
   keepSub: ['{name} goes in after it with the sets left', '{name} піде після неї з рештою сетів'],
+});
+
+/* the running workout's bar on other screens (ui/workout-bar.js) */
+strings('wkb',{
+  setOf:   ['Set {n} of {of}', 'Сет {n} із {of}'],
+  warm:    ['Warm-up', 'Розминка'],
+  allDone: ['All sets ticked', 'Усі сети відмічено'],
+  none:    ['No exercises yet', 'Вправ ще немає'],
+});
+
+/* a pair of dumbbells: the weight of one or of both (screen-train.js wSheet) */
+strings('wmode',{
+  q:        ['Is that one dumbbell or both together?', 'Це вага однієї гантелі чи обох разом?'],
+  one:      ['One dumbbell', 'Однієї гантелі'],
+  oneSub:   ['{kg} kg in each hand', 'По {kg} кг у кожній руці'],
+  both:     ['Both together', 'Обох разом'],
+  bothSub:  ['{kg} kg in each hand', 'По {kg} кг у кожній руці'],
+  chipOne:  ['kg: one dumbbell', 'кг: 1 гантель'],
+  chipBoth: ['kg: both together', 'кг: обидві разом'],
+});
+
+/* the bar on the keyboard while a set is typed (screen-train.js logKbBar) */
+strings('kbar',{
+  name: ['Set entry', 'Введення сету'],
+  less: ['One step less', 'На крок менше'],
+  more: ['One step more', 'На крок більше'],
+  prev: ['As last time', 'Як минулого разу'],
+  next: ['Next', 'Далі'],
+});
+
+/* sounds of the three moments (ui/sounds.js) */
+strings('snd',{
+  title:    ['Sounds', 'Звуки'],
+  ev_rest:  ['End of rest', 'Кінець відпочинку'],
+  ev_start: ['Workout start', 'Старт тренування'],
+  ev_gym:   ['"Time for the gym" reminder', 'Нагадування «час у зал»'],
+  k_beep:   ['Beep', 'Біп'],
+  k_bell:   ['Bell', 'Дзвіночок'],
+  k_gong:   ['Gong', 'Гонг'],
+  k_wego:   ['We go gym!', 'Погнали в зал (We go gym!)'],
+  k_custom: ['Your own file', 'Свій файл'],
+  k_none:   ['No sound', 'Без звуку'],
+  ownPick:  ['Choose a file…', 'Вибрати файл…'],
+  ownRule:  ['mp3, m4a or wav, up to 10 s and 1 MB. Kept only on this phone.', 'mp3, m4a або wav, до 10 с і 1 МБ. Зберігається лише на цьому телефоні.'],
+  ownNone:  ['No file chosen on this phone yet', 'На цьому телефоні ще немає файлу'],
+  notAudio: ['That is not a sound file', 'Це не звуковий файл'],
+  tooBig:   ['The file is over 1 MB', 'Файл більший за 1 МБ'],
+  tooLong:  ['The sound is longer than 10 s', 'Звук довший за 10 с'],
+  saved:    ['Sound saved on this phone', 'Звук збережено на цьому телефоні'],
+  sec:      ['s', 'с'],
+  back:     ['Back', 'Назад'],
+  limit:    ['A notification\'s own sound is the phone\'s and cannot be changed; these play while the app is open or once you open it from the reminder.', 'Звук самого сповіщення — системний і не змінюється; ці звуки грають, коли апка відкрита або відкрита з нагадування.'],
 });
 
 /* plates on the bar (domain/plates.js) */

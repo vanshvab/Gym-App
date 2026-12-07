@@ -50,6 +50,28 @@
    Layer rule: UI only. */
 
 /* ---------- the keyboard: one implementation ---------- */
+/* How tall the visible page is with no keyboard. iOS Safari lays the
+   keyboard over the page and keeps window.innerHeight; an iPhone home-screen
+   app (Ivan's) and Android shrink the window itself, so innerHeight falls
+   with the keyboard and "innerHeight − visible height" stays near 0 — the tab
+   bar never stepped aside there (Ivan's video, 7 Dec). So the height before
+   the keyboard is remembered while a field has the focus, and the keyboard
+   is measured against it. With nothing focused it follows the window (a
+   resized desktop window, a rotation); a new width starts it again. */
+let VVBASE=0, VVW=0;
+function vvTyping(e){
+  e=e||document.activeElement;
+  if(!e||e===document.body)return false;
+  if(e.isContentEditable)return true;
+  if(e.tagName==='TEXTAREA')return!e.readOnly;
+  return e.tagName==='INPUT'&&!e.readOnly&&!/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(e.type||'');
+}
+function vvBase(h){
+  const w=window.innerWidth;
+  if(w!==VVW||!vvTyping()){VVW=w;VVBASE=0}
+  VVBASE=Math.max(VVBASE,window.innerHeight,vvTyping()?0:h);
+  return VVBASE;
+}
 function vvSync(){
   if(typeof window==='undefined'||!window.visualViewport)return;
   const vv=window.visualViewport, r=document.documentElement;
@@ -62,8 +84,13 @@ function vvSync(){
      stand on the keyboard instead of behind it. Where the browser shrinks the
      page itself (resizes-content) it is 0. */
   r.style.setProperty('--kbh',Math.max(0,Math.round(window.innerHeight-h-top))+'px');
-  /* The keyboard is up when the visible height falls well short of the window. */
-  r.classList.toggle('kb',window.innerHeight-vv.height>120);
+  /* The keyboard is up when the visible height falls well short of what it
+     was without one (vvBase). */
+  const was=r.classList.contains('kb'), kb=vvBase(vv.height)-vv.height>120;
+  r.classList.toggle('kb',kb);
+  /* A screen that keeps its field in one place over the keyboard (the
+     logger) hears it once, after the change, instead of listening itself. */
+  if(kb!==was&&document.dispatchEvent)document.dispatchEvent(new Event(kb?'kb:up':'kb:down'));
   /* Every layer that follows the keyboard is refitted from here, once. */
   if(typeof fitScrim==='function')fitScrim();
   if(typeof chatRefit==='function')chatRefit();
@@ -78,7 +105,8 @@ function kitFit(){
   document.body.classList.toggle('k-hasbar',ks.length>0);
   if(!ks.length)return;
   const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
-  const bar=document.getElementById('tabbar'), nav=bar&&getComputedStyle(bar).display!=='none'?bar.offsetHeight:0;
+  const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
+  const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
   ks.forEach(function(k){
     k.style.minHeight='';
     const top=k.getBoundingClientRect().top+(window.scrollY||0);
@@ -101,6 +129,10 @@ if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
   /* Only when the keyboard was up: moving between two fields must not refit
      a sheet while the person types. */
   window.addEventListener('focusout',function(){if(document.documentElement.classList.contains('kb'))setTimeout(settle,0)});
+  /* The height before the keyboard, taken the moment a field is focused —
+     the keyboard is not up yet then. Not a refit: moving between two fields
+     must not refit a sheet while the person types. */
+  document.addEventListener('focusin',function(){if(!document.documentElement.classList.contains('kb'))vvBase(window.visualViewport.height)});
   vvSync();
 }
 
@@ -290,4 +322,54 @@ function uiInfo(o){
   const run=o.onclick||'';
   return'<span class="k-info" role="button" tabindex="0" aria-label="'+esc(o.label||'')+'" onclick="'+run+'" '+
     'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){'+run+'}">'+uiInfoGlyph()+'</span>';
+}
+
+/* ---------- a number field: the tap selects it, typing replaces it ----------
+   Ivan, 7 Dec: "when I tap the field, select all of it, so the new text
+   replaces the old" — to turn 80 into 60 he had to rub the digits out.
+   Every short number field in the app (a set's weight and reps, a portion,
+   a measurement, water, a goal): inputmode numeric / decimal, type=number,
+   or data-selall. A long text (a name, a note) keeps the caret where it was
+   tapped (data-noselall opts a number out).
+   The whole value is selected on focus, after the tap has placed its caret.
+   And whatever iOS did to that selection (a second tap, its own handles),
+   the first key typed after the focus still replaces the value: a digit
+   starts the number again, Backspace empties it. One delegated listener,
+   here, for every field drawn now or later. */
+const SELALL_Q='input[inputmode=decimal],input[inputmode=numeric],input[type=number],input[data-selall]';
+let SELFRESH=null, SELAT=0;
+function selAllField(e){
+  return!!(e&&e.matches&&e.matches(SELALL_Q)&&!e.matches('[data-noselall],[readonly],[disabled]'));
+}
+function selAll(e){try{e.select()}catch(x){}}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('focusin',function(ev){
+    const e=ev.target; if(!selAllField(e)){SELFRESH=null;return}
+    SELFRESH=e; SELAT=Date.now();
+    selAll(e);
+    /* iOS and Chrome on Android put the caret where the finger lifted, after focus. */
+    setTimeout(function(){if(document.activeElement===e&&SELFRESH===e)selAll(e)},0);
+  });
+  document.addEventListener('focusout',function(ev){if(ev.target===SELFRESH)SELFRESH=null});
+  /* The tap's own caret (the first ~350 ms) is overruled; a caret the person
+     moves after that is theirs: typing then goes where they put it. */
+  document.addEventListener('selectionchange',function(){
+    const e=SELFRESH; if(!e||document.activeElement!==e)return;
+    let all=true; try{all=e.selectionStart===0&&e.selectionEnd===e.value.length}catch(x){}
+    if(all)return;
+    if(Date.now()-SELAT<350)selAll(e);else SELFRESH=null;
+  });
+  document.addEventListener('keydown',function(ev){if(SELFRESH&&/^(Arrow|Home|End|Page)/.test(ev.key||''))SELFRESH=null});
+  /* The first key after the focus replaces, even if the selection was lost. */
+  document.addEventListener('beforeinput',function(ev){
+    const e=ev.target; if(e!==SELFRESH)return;
+    SELFRESH=null;
+    if(!e.value)return;
+    let all=false; try{all=e.selectionStart===0&&e.selectionEnd===e.value.length}catch(x){all=true}
+    if(all)return;
+    if(ev.inputType==='insertText'||ev.inputType==='insertReplacementText'||/^delete/.test(ev.inputType||'')){
+      e.value='';
+      if(/^delete/.test(ev.inputType||'')){ev.preventDefault();e.dispatchEvent(new Event('input',{bubbles:true}))}
+    }
+  });
 }

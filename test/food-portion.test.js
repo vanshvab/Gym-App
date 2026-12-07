@@ -62,7 +62,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   await open();
   await t('the old slip, typed after the 100: told, not logged',async()=>{
-    await pg.tap('#pf_q'); await pg.waitForTimeout(100);
+    /* A tap now selects the whole box (kit.js, Ivan 7 Dec), so the slip needs
+       the caret moved there on purpose, after the tap has done its selecting. */
+    await pg.tap('#pf_q'); await pg.waitForTimeout(450);
     await pg.evaluate(()=>{const q=$('#pf_q');q.setSelectionRange(3,3)});   // the person put the caret at the end
     await pg.keyboard.type('250'); await pg.waitForTimeout(150);
     eq(await v("$('#pf_q').value"),'100250','box');

@@ -258,6 +258,15 @@ const CONTROLS=[
    do:"recMode('week')",
    read:"RECP.mode",
    also:v=>{if(v!=='week')throw new Error('the week period is not what came back: '+v)}},
+  {name:'a pair of dumbbells typed as both together, picked in its question',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();const id='s_dumbbell_bench_press';const i=ST.draft.entries.findIndex(e=>e.exId===id);if(i<0)ST.draft.entries.push({exId:id,src:null,note:'',rest:150,ss:null,tgt:{},sets:[{w:'',reps:'',rir:'',done:false,warm:false}]});const k=i<0?ST.draft.entries.length-1:i;save();render();wSheet(k);wPick(k,'both',-1)",
+   read:"(ST.settings.wmode||{}).s_dumbbell_bench_press"},
+  {name:'the sound at the end of the rest switched off in the rest sheet',
+   do:"if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}NAV=[{screen:'log',params:{}}];render();ST.settings.restSound=true;editRest(0);restSoundToggle();closeSheet()",
+   read:"ST.settings.restSound"},
+  {name:'the gong picked for the end of the rest in the sounds sheet',
+   do:"soundsSheet();sndEvent('rest');sndPick('rest','gong');closeSheet()",
+   read:"(ST.settings.sounds||{}).rest"}
 ];
 
 (async function(){

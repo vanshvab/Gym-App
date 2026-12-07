@@ -30,7 +30,7 @@ const SCREENS=[['me',"NAV=[];TAB='me'"],['train',"NAV=[];TAB='train'"]];
 
 /* Where the bar is: shown or not, its bottom edge, and what is lifted. */
 const READ=()=>{const b=document.getElementById('tabbar'),cs=getComputedStyle(b),r=b.getBoundingClientRect();
-  return{shown:cs.display!=='none',bottom:Math.round(r.bottom),h:innerHeight,transform:cs.transform,
+  return{shown:cs.display!=='none'&&cs.visibility!=='hidden',bottom:Math.round(r.bottom),h:innerHeight,transform:cs.transform,
     kb:document.documentElement.classList.contains('kb'),
     kbh:getComputedStyle(document.documentElement).getPropertyValue('--kbh').trim()}};
 /* iOS's viewport, faked: the window keeps its height, only visualViewport

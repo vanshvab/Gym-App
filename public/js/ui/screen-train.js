@@ -353,6 +353,8 @@ function stimSheet(){
 /* ---------- start / resume a session ---------- */
 function startDay(mesoId,dayIdx,week){
   if(ST.draft){toast('Спочатку заверши поточне тренування');openLog();return}
+  /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
+  sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
   if(dayDone(m,week,dayIdx)){
     confirmSheet('Цей день уже записано','Почати його ще раз? У тижні зʼявиться друге тренування цього дня.','Почати ще раз',function(){beginDay(m,dayIdx,week)});
@@ -430,11 +432,65 @@ function beginDay(m,dayIdx,week,off){
 /* ============================================================
    SCREEN: logger
    ============================================================ */
+/* ---------- dumbbell weight: one dumbbell or both ----------
+   Ivan, 7 Dec: "30 kg is ONE dumbbell, per arm — show how to enter the
+   weight, or ask". A pair of dumbbells (or kettlebells) is kept as ONE
+   value in the state, the weight of one — Hevy's and Strong's convention,
+   and what his Hevy history holds — whatever he types in. Per movement he
+   says whether he types one dumbbell or both together; the logger shows and
+   reads in that, so 30 (one) and 60 (together) are the same set and never
+   double the tonnage. Asked once, at the first ticked set of such a
+   movement; the chip under the movement's name says it and changes it.
+   A single-arm movement holds one dumbbell by definition: not asked. */
+const WPAIR_EQ={dumbbell:1,kettlebell:1};
+function wPair(exId){const e=exById(exId);return !!(e&&WPAIR_EQ[e.eq])}
+function wSingle(exId){const e=exById(exId);return !!e&&/single[ _-]?arm|one[ _-]?arm|unilateral|одн(ією|ою) рук/i.test(e.id+' '+(e.name||'')+' '+exTitle(e.id))}
+/* '' (not answered yet: shown as one), 'one' or 'both'. */
+function wMode(exId){
+  if(!wPair(exId))return'';
+  if(wSingle(exId))return'one';
+  const m=(ST.settings.wmode||{})[exId];
+  return m==='both'||m==='one'?m:'';
+}
+const wK=exId=>wMode(exId)==='both'?2:1;
+/* Stored (one dumbbell) → as typed and shown. */
+function wShow(w,exId){if(w===''||w==null||isNaN(w))return w;const k=wK(exId);return k===1?w:Math.round(w*k*100)/100}
+function wSet(exId,mode){
+  const a=Object.assign({},ST.settings.wmode||{});a[exId]=mode;ST.settings.wmode=a;
+}
+function wChip(ei){
+  const en=ST.draft.entries[ei]; if(!wPair(en.exId))return'';
+  const k=wMode(en.exId)==='both'?'wmode.chipBoth':'wmode.chipOne';
+  return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',18)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
+    '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',18)+'<span>'+esc(t(k))+'</span></button>';
+}
+/* The question, and the same choice from the chip. w: the weight just typed,
+   so the answer reads in his own number ("30 kg each" / "15 kg each"). */
+function wSheet(ei,si){
+  const en=ST.draft.entries[ei]; if(!en)return;
+  const s=si!=null?en.sets[si]:null, typed=s&&+s.w>0?wShow(+s.w,en.exId):0;
+  const go=m=>"wPick("+ei+",'"+m+"',"+(si!=null?si:-1)+")";
+  sheet('<h3>'+esc(t('wmode.q'))+'</h3>'+
+    uiList([
+      uiRow({label:esc(t('wmode.one')),sub:typed?esc(t('wmode.oneSub',{kg:kgStr(typed)})):'',raw:true,chev:true,onclick:go('one')}),
+      uiRow({label:esc(t('wmode.both')),sub:typed?esc(t('wmode.bothSub',{kg:kgStr(Math.round(typed/2*100)/100)})):'',raw:true,chev:true,onclick:go('both')})]));
+}
+/* Answered: the movement's numbers as typed so far meant the answer, so the
+   stored ones (kept as one dumbbell) are put right for this workout. Then
+   the tick that asked goes on. */
+function wPick(ei,mode,si){
+  const en=ST.draft.entries[ei]; if(!en)return;
+  const was=wK(en.exId); wSet(en.exId,mode); const now=wK(en.exId);
+  if(si>=0&&was!==now)en.sets.forEach(x=>{if(!x.done&&x.w!==''&&x.w!=null&&!isNaN(x.w))x.w=Math.round(x.w*was/now*100)/100});
+  save();closeSheet();
+  if(si>=0)doneSet(ei,si);else render();
+}
+
 function targetLine(en){
   const tg=en.tgt; if(!tg)return'';
   const a=[];
   if(tg.sec)return t('train.tgt',{what:fmtLen(tg.sec)});
-  if(tg.w!=null&&tg.reps!=null)a.push(tg.w>0?t('train.tgtKgReps',{kg:kgStr(tg.w),n:tg.reps}):t('train.tgtReps',{n:tg.reps}));
+  if(tg.w!=null&&tg.reps!=null)a.push(tg.w>0?t('train.tgtKgReps',{kg:kgStr(wShow(tg.w,en.exId)),n:tg.reps}):t('train.tgtReps',{n:tg.reps}));
   else if(tg.lo&&tg.hi)a.push(t('train.tgtRange',{lo:tg.lo,hi:tg.hi}));
   if(tg.rir!=null)a.push('RIR '+tg.rir);
   return a.length?t('train.tgt',{what:a.join(' · ')}):'';
@@ -489,7 +545,7 @@ function viewLog(){
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
     h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
-       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button>'+
+       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button>'+wChip(ei)+
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',18)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
@@ -512,13 +568,13 @@ function viewLog(){
     en.sets.forEach((s,si)=>{
       const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
       const ps=!s.warm&&prevWork[wi]&&prevWork[wi].done?prevWork[wi]:null;
-      const pw=ps?ps.w:'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
+      const pw=ps?wShow(ps.w,en.exId):'кг', pr=(en.tgt&&en.tgt.reps!=null)?en.tgt.reps:(ps?ps.reps:'повт');
       /* Last time, in a column of its own. It used to be the placeholder
          inside the weight box, which disappears the moment anything is typed
          — exactly when it is wanted, because you enter the weight and then
          want to check the reps against last time. */
       const prevCell=!ps?'—':(tk==='time'||tk==='dur')?fmtLen(ps.sec||0):tk==='dist'?((ps.km?ps.km+' км':'')+(ps.km&&ps.sec?' · ':'')+(ps.sec?fmtLen(ps.sec):'')||'—'):
-        (kgStr(ps.w)+'<span class="x"> × </span>'+ps.reps);
+        (kgStr(wShow(ps.w,en.exId))+'<span class="x"> × </span>'+ps.reps);
       /* Saved on every keystroke, not on leaving the field: a value half typed
          when the lifter taps another tab — or when iOS kills the app — is
          already in the draft. */
@@ -536,8 +592,8 @@ function viewLog(){
         tk==='dist'?
           '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="decimal" autocomplete="off" aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' value="'+(s.w===''?'':s.w)+'" placeholder="'+(tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
-        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
+        '<input type="text" inputmode="decimal" autocomplete="off"  step="0.5" aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''?'':wShow(s.w,en.exId))+'" placeholder="'+(tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+        '<input type="number" inputmode="numeric" aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''?'':s.reps)+'" placeholder="'+pr+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?'<span></span>':'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
@@ -618,7 +674,7 @@ function setVal(ei,si,k,v){
   const s=ST.draft.entries[ei].sets[si], n=(k==='w'||k==='km'||k==='min')?decNum(v):parseFloat(v);
   /* Cardio time is typed in minutes and kept in seconds, like every duration. */
   if(k==='min'){s.sec=(v===''||n===null||isNaN(n))?'':Math.round(n*60);save();updateHeader();return}
-  s[k]=(v===''||n===null||isNaN(n))?'':n;
+  s[k]=(v===''||n===null||isNaN(n))?'':(k==='w'?Math.round(n/wK(ST.draft.entries[ei].exId)*1000)/1000:n);
   save();updateHeader();refreshOdd(ei);
 }
 /* ---------- strange data ----------
@@ -679,21 +735,39 @@ function oddFocus(ei,si,f){
   const el=$('#'+(f==='w'?'sw_':'sr_')+ei+'_'+si); if(!el)return;
   el.scrollIntoView({block:'center'});el.focus();if(el.select)el.select();
 }
-function doneSet(ei,si){
+/* What the boxes show greyed when they are empty: the target, else last
+   time's working set at the same place. A tick on an empty row takes those,
+   as Hevy does (Ivan, 7 Dec). Kept as one dumbbell, like everything stored. */
+function setGuess(en,si){
+  const s=en.sets[si], prev=lastPerf(en.exId,ST.draft.id);
+  const wi=en.sets.slice(0,si).filter(x=>!x.warm).length;
+  const pw=prev?prev.entry.sets.filter(x=>!x.warm):[];
+  const ps=!s.warm&&pw[wi]&&pw[wi].done?pw[wi]:null, tg=en.tgt||{};
+  return{w:tg.w>0?tg.w:(ps&&ps.w!==''&&ps.w!=null?ps.w:''),reps:tg.reps!=null&&tg.reps!==''?tg.reps:(ps?ps.reps:'')};
+}
+/* opt.pad: ticked by choosing its RIR in the pad. The rest then starts only
+   for the latest set ticked, never again for one re-rated before it. */
+function doneSet(ei,si,opt){
   const en=ST.draft.entries[ei],s=en.sets[si];
   if(!s.done){
     const tk=exTrack(exById(en.exId));
+    if(tk==='wr'||tk==='reps'){const g=setGuess(en,si);
+      if(tk==='wr'&&s.w===''&&g.w!=='')s.w=g.w;
+      if(s.reps===''&&g.reps!==''&&g.reps!=null)s.reps=g.reps}
     if(tk==='dur'&&!(s.sec>0)){toast('Внеси час');return}
     if(tk==='time'&&!(s.sec>0)){toast('Внеси час');return}
     if(tk==='dist'&&!(s.sec>0||s.km>0)){toast('Внеси дистанцію або час');return}
     if(tk==='reps'&&s.reps===''){toast('Внеси повтори');return}
     if(tk==='wr'&&(s.w===''||s.reps==='')){toast('Внеси вагу і повтори');return}
+    /* A pair of dumbbells, never asked: one or both? Once, here (wSheet). */
+    if(+s.w>0&&wPair(en.exId)&&!wMode(en.exId)){wSheet(ei,si);return}
     s.done=true;
     /* A rest after every set, a warm-up included (Ivan, 7 Dec): a warm-up
        gets the shorter one (warmup.js warmRest). Inside a superset the next
        movement follows at once; the rest starts after the last of the group. */
-    if(trackHasSets(tk)&&ssLast(ei))startRest(s.warm?warmRest(en):en.rest,ei);
-    if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+s.w+' '+tr('кг')+' × '+s.reps});
+    const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
+    if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):en.rest,ei);
+    if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
     else if(ST.draft.rest)restPushHint();
   } else s.done=false;
   save();render();
@@ -759,7 +833,7 @@ function rirPad(ei){
   const on='background:var(--accent);color:var(--accent-ink);border-color:transparent';
   /* The buttons carry whichever scale is set; setRir() is handed the shown
      number and converts. Nothing below the UI learns which scale it was. */
-  let h='<h3>'+effortName()+' для сетів</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
+  let h='<div class="rirpad"></div><h3>'+effortName()+' для сетів</h3><p class="muted sm">'+EFFORT_SCALES[effortScale()].d+'</p>';
   en.sets.forEach((s,si)=>{
     h+='<div class="lrow"><span class="grow sm">Сет '+(si+1)+(s.warm?' (W)':'')+'</span>'+
       effortChoices().map(v=>'<button class="btn sm" style="padding:9px 11px;'+
@@ -768,11 +842,18 @@ function rirPad(ei){
   h+='<button class="btn block primary" style="margin-top:12px" onclick="closeSheet()">Готово</button>';
   sheet(h);
 }
+/* Choosing a set's RIR ticks it (Ivan, 7 Dec): the same as its ✓ — the
+   weight and reps it shows, the record, the rest (once, for the latest set).
+   Changing or clearing the RIR of a set already ticked leaves it ticked. */
 function setRir(ei,si,v){
   const s=ST.draft.entries[ei].sets[si];
   if(s.rir===v){s.rir='';s.fail=false}            // tap the same value again to clear it
   else{s.rir=v;s.fail=v===0}
-  save();rirPad(ei);render();
+  if(s.rir!==''&&!s.done){doneSet(ei,si,{pad:true});save()}
+  else{save();render()}
+  /* Redrawn only if it is still the sheet open: the tick may have asked
+     something of its own (one dumbbell or both). */
+  if($('#scrim .rirpad'))rirPad(ei);
 }
 function addSet(ei){
   const en=ST.draft.entries[ei],last=en.sets.filter(s=>!s.warm).slice(-1)[0];
@@ -888,9 +969,12 @@ function editRest(ei){
     (warm?'<p class="sm muted">'+esc(t('rest.work'))+'</p>':'')+
     wheelHTML('w_rest',REST_STEPS,cur,'Відпочинок')+
     (warm?'<p class="sm muted">'+esc(t('rest.warm'))+'</p>'+wheelHTML('w_wrest',REST_STEPS,warmRest(en),t('rest.warm')):'')+
+    uiList([uiRow({label:esc(t('rest.sound')),sub:esc(t('rest.soundSub')),raw:true,value:t(restSoundOn()?'rest.on':'rest.off'),onclick:'restSoundToggle()',cls:'rsound'})])+
     '<button class="btn block primary" style="margin-top:14px" onclick="setRest('+ei+',wheelVal(\'w_rest\')'+(warm?',wheelVal(\'w_wrest\')':'')+')">Готово</button>');
   wheelInit('w_rest');if(warm)wheelInit('w_wrest');
 }
+/* The sound row changes in place: the wheels keep where they were turned. */
+function editRestRedraw(){const r=$('#scrim .rsound');if(!r)return;const v=r.querySelector('.k-value,.val,.k-rowv');if(v)v.textContent=t(restSoundOn()?'rest.on':'rest.off')}
 function setRest(ei,v,wv){
   const en=ST.draft.entries[ei];en.rest=v;
   /* Kept only when it differs from what the rule gives, so a later change of
@@ -969,7 +1053,7 @@ function showMuscles(){
    The timer is an end time kept in the draft, so it is saved with the sets
    and reads the same after a reload. On the logger it is the pill with its
    controls; on any other screen the workout bar carries the countdown. */
-function startRest(sec,ei){if(!ST.draft)return;ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
+function startRest(sec,ei){if(!ST.draft)return;restAudio();ST.draft.rest=restStart(sec,Date.now(),ei);save();drawRest();restSync()}
 /* The push for the end of the rest. The page is frozen as soon as the phone
    locks, so the server sends it (worker/push.js RestTimer). This compares the
    rest the draft holds with the one last handed to the server and sends only
@@ -1023,6 +1107,7 @@ function drawRest(){
     const bar=document.querySelector('.appbar'), row=document.getElementById('barRow');
     if(bar&&row)bar.insertBefore(pill,row);else document.body.appendChild(pill)}
   $('#restv').textContent=fmtClock(left);
+  pill.classList.toggle('ending',left<=5);
   const tot=(d.rest&&d.rest.total)||left, arc=$('#rarc');
   if(arc)arc.style.width=(100*left/Math.max(tot,1)).toFixed(1)+'%';
   return left;
@@ -1034,8 +1119,56 @@ function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const 
    tab asleep — costs nothing: the next one is right again. */
 function tickWorkout(){
   if(!ST.draft){const el=$('#rest');if(el)el.remove();restSync();return}
-  drawRest();updateHeader();tickWorkoutBar();restSync();
+  restCue();drawRest();updateHeader();tickWorkoutBar();restSync();
 }
+
+/* ---------- the last seconds of a rest ----------
+   Ivan, 7 Dec: "no countdown, like the last 5 seconds, and no vibration".
+   With the app open: the last five seconds the time grows and beats once a
+   second (index.html .restrow.ending), a short beep on 5…1 and a longer one
+   at 0, and a tick of the haptic with each. Phone locked or the app away:
+   the push (worker/push.js RestTimer) says it.
+   The sound is Web Audio, made here (no file): unlocked by the tap that
+   starts the rest — iOS plays nothing a page did not start from a tap — and
+   asked to mix with whatever is playing (navigator.audioSession 'ambient',
+   Safari 16.4+), so music keeps going; that session also stays quiet with
+   the ring/silent switch on. Switched off in the rest sheet
+   (settings.restSound === false).
+   The haptic is the kit's (haptic()): navigator.vibrate where there is one
+   (Android); on an iPhone the switch-control trick, which iOS answers only
+   inside a tap — so on an iPhone the countdown is heard and seen, and felt
+   only where Safari lets a page buzz on its own (it does not, as of iOS 26). */
+let RESTAC=null, RESTCUE={end:0,last:99}, RESTFAST=0;
+const restSoundOn=()=>ST.settings.restSound!==false;
+/* The app's one audio context (ui/sounds.js sndCtx), made in the tap. */
+function restAudio(){RESTAC=sndCtx();return RESTAC}
+function restBeep(long){
+  if(!restSoundOn()||!RESTAC||RESTAC.state==='closed')return false;
+  try{
+    const a=RESTAC, t0=a.currentTime, o=a.createOscillator(), g=a.createGain(), d=long?0.6:0.09;
+    o.type='sine'; o.frequency.setValueAtTime(long?988:880,t0);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(0.25,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+d+0.02);
+    return true;
+  }catch(e){return false}
+}
+/* Run every 200 ms over the last seconds (and once a second otherwise):
+   each second from 5 to 1 is said once, and the end once — not when a rest
+   that ran out long ago is found on coming back to the app. */
+function restCue(){
+  const r=ST.draft&&ST.draft.rest;
+  if(!r){if(RESTFAST){clearInterval(RESTFAST);RESTFAST=0}return}
+  if(r.end!==RESTCUE.end)RESTCUE={end:r.end,last:99};
+  const now=Date.now(), left=Math.ceil((r.end-now)/1000);
+  if(left<=6&&left>0&&!RESTFAST)RESTFAST=setInterval(function(){restCue();drawRest();if(typeof logKbRest==='function')logKbRest()},200);
+  if(document.hidden)return;
+  if(left>=1&&left<=5&&left<RESTCUE.last){RESTCUE.last=left;restBeep(false);haptic('tap')}
+  /* The end: the sound chosen for it (ui/sounds.js — a beep unless changed). */
+  else if(left<=0&&RESTCUE.last>0){RESTCUE.last=0;if(now-r.end<3000){if(restSoundOn())sndPlay('rest');haptic('heavy')}}
+  if(left<=0&&RESTFAST){clearInterval(RESTFAST);RESTFAST=0}
+}
+function restSoundToggle(){ST.settings.restSound=!restSoundOn();save();if(restSoundOn()){restAudio();restBeep(false)}editRestRedraw()}
+
 setInterval(tickWorkout,1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tickWorkout()});
 
@@ -1381,4 +1514,93 @@ function draftTitle(d){
   const name=dayBare(T.name);
   if(T.off)return t('plans.offLogTitle',{name});
   return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});
+}
+
+/* ---------- typing a set: the bar on the keyboard ----------
+   Ivan, 7 Dec: with the number pad up the tab bar stayed over it and the
+   header ate the rest, the list jumped at every move between fields, and
+   the pad's ✓ only closed it. Hevy and Strong answer this with a bar of
+   their own on the keyboard; so does this:
+     − / +   one step (2.5 kg, or one rep) from what is in the box;
+     ↺       last time's number for this set (the Previous column);
+     Далі ✓  the next box — weight, reps, then the next set's weight.
+   Kept on the system number pad rather than a keypad of our own: the same
+   keyboard as every other number in the app (a portion, a measurement),
+   with VoiceOver, dictation and a hardware keyboard as they are. Its keys
+   never take the focus (pointerdown is held), so the keyboard stays up and
+   moving on is a tap, not a new keyboard.
+
+   The box being typed into stands in one place: its row is brought to a
+   fixed line above the bar (one more row visible under it), smoothly, as
+   the keyboard rises and at every move. A move inside the row does not
+   scroll; to the next set the page glides by one row. While the keyboard is
+   up the header keeps only the totals row (index.html, html.kb .appbar.log)
+   — a transform, nothing under it reflows. */
+const LOGKB_Q='#view input[id^="sw_"],#view input[id^="sr_"]';
+function logKbField(e){return!!(e&&e.matches&&e.matches(LOGKB_Q))}
+function logKbBar(){
+  let b=document.getElementById('numbar'); if(b)return b;
+  b=document.createElement('div');b.id='numbar';b.className='numbar';b.setAttribute('role','toolbar');
+  b.setAttribute('aria-label',t('kbar.name'));
+  b.innerHTML='<span class="nbrest num" id="nbrest"></span>'+
+    '<button class="nbk" data-k="dn" aria-label="'+esc(t('kbar.less'))+'">−</button>'+
+    '<button class="nbk" data-k="up" aria-label="'+esc(t('kbar.more'))+'">+</button>'+
+    '<button class="nbk" data-k="prev" aria-label="'+esc(t('kbar.prev'))+'">'+icon('repeat',18)+'</button>'+
+    '<button class="nbk next" data-k="next"><span>'+esc(t('kbar.next'))+'</span>'+icon('check',18)+'</button>';
+  /* Held: the box keeps the focus, the keyboard stays up. */
+  const hold=function(e){if(e.target.closest&&e.target.closest('button'))e.preventDefault()};
+  b.addEventListener('pointerdown',hold);b.addEventListener('mousedown',hold);
+  b.addEventListener('click',function(e){const k=e.target.closest&&e.target.closest('button');if(k)logKbKey(k.getAttribute('data-k'))});
+  document.body.appendChild(b);
+  return b;
+}
+function logKbKey(k){
+  const f=document.activeElement; if(!logKbField(f))return;
+  if(k==='next'){
+    const all=[...document.querySelectorAll(LOGKB_Q)].filter(x=>x===f||!x.closest('.setrow.done'));
+    const nx=all[all.indexOf(f)+1];
+    if(nx){nx.focus({preventScroll:true});logKbKeep(nx)}else f.blur();
+    return;
+  }
+  let v;
+  if(k==='prev'){v=f.getAttribute('data-prev');if(v===''||v==null)return}
+  else{
+    const w=f.id.indexOf('sw_')===0, cur=decNum(f.value!==''?f.value:(f.placeholder||'')), st=w?2.5:1;
+    v=String(Math.max(0,Math.round(((cur==null||isNaN(cur)?0:cur)+(k==='up'?st:-st))*100)/100));
+  }
+  f.value=v; f.dispatchEvent(new Event('input',{bubbles:true}));
+  try{f.setSelectionRange(f.value.length,f.value.length)}catch(x){}
+}
+/* The fixed line: the focused row's bottom one row and a gap above the bar. */
+function logKbLine(row){
+  const vv=window.visualViewport, nb=document.getElementById('numbar');
+  const bot=(vv?vv.offsetTop+vv.height:innerHeight)-(nb&&nb.offsetHeight||0);
+  return bot-row.getBoundingClientRect().height-12;
+}
+function logKbKeep(f){
+  f=f||document.activeElement;
+  if(!logKbField(f)||!document.documentElement.classList.contains('kb'))return;
+  const row=f.closest('.setwrap')||f, d=row.getBoundingClientRect().bottom-logKbLine(row);
+  if(Math.abs(d)<2)return;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,window.scrollY+d),behavior:calm?'auto':'smooth'});
+}
+function logKbSync(){
+  const on=onLog()&&logKbField(document.activeElement);
+  document.body.classList.toggle('numbar-on',on);
+  if(on){logKbBar();logKbRest()}
+}
+function logKbRest(){
+  const el=document.getElementById('nbrest'); if(!el)return;
+  const left=ST.draft?restLeft(ST.draft.rest,Date.now()):0;
+  el.textContent=left?fmtClock(left):'';
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('focusin',function(e){
+    logKbSync();
+    if(logKbField(e.target))requestAnimationFrame(function(){logKbKeep(e.target)});
+  });
+  document.addEventListener('focusout',function(){setTimeout(logKbSync,0)});
+  document.addEventListener('kb:up',function(){logKbSync();requestAnimationFrame(function(){logKbKeep()})});
+  setInterval(function(){if(document.body.classList.contains('numbar-on'))logKbRest()},1000);
 }

@@ -123,7 +123,9 @@ function openTarget(v){
     toast('+'+fnum(sv)+' мл',{kind:'ok',icon:'drop',sub:fnum(ml)+(g>0?' / '+fnum(g):'')+' мл'});
     setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);
     return}
-  if(v==='train'){TAB='train';CHAT=null;NAV=[];render();return}
+  /* The "time for the gym" reminder opens here: its sound (ui/sounds.js,
+     "We go gym!" unless changed) — at once if iOS allows, else at the first tap. */
+  if(v==='train'){TAB='train';CHAT=null;NAV=[];render();if(typeof sndPlay==='function')sndPlay('gym');return}
   if(v==='food'){TAB='food';CHAT=null;NAV=[];render();return}
   /* The Sunday push: the week in review, over the progress tab. */
   if(v==='weekly'){TAB='prog';CHAT=null;NAV=[{screen:'weekly',params:{}}];render();return}

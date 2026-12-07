@@ -42,14 +42,27 @@ function sessionMinutes(d,now){
   if(f&&typeof f.dur==='number'&&f.dur>=0)return Math.round(f.dur);
   return Math.round(elapsedSec(d&&d.started,now)/60);
 }
-/* Where the lifter is: the first movement with a set still open. */
+/* Where the lifter is (the workout bar): the movement of the last ticked set
+   if it has a set left, else the next open one after it, and only then a
+   movement before it that was skipped (Ivan, 7 Dec: the bar named one he had
+   passed over). n is the working set's number as he counts it (warm-ups
+   apart), work how many working sets the movement has; a warm-up next is
+   warm with n 0. */
 function draftCursor(d){
   const en=(d&&d.entries)||[];
-  for(let i=0;i<en.length;i++){
-    const j=en[i].sets.findIndex(s=>!s.done);
-    if(j>=0)return{ei:i,si:j,exId:en[i].exId,of:en[i].sets.length};
-  }
-  return en.length?{ei:en.length-1,si:-1,exId:en[en.length-1].exId,of:en[en.length-1].sets.length}:null;
+  if(!en.length)return null;
+  let last=-1;
+  en.forEach((e,i)=>{if((e.sets||[]).some(s=>s.done))last=i});
+  const order=[];
+  for(let i=Math.max(0,last);i<en.length;i++)order.push(i);
+  for(let i=0;i<Math.max(0,last);i++)order.push(i);
+  const at=(i,j)=>{
+    const sets=en[i].sets||[], s=sets[j], work=sets.filter(x=>!x.warm).length;
+    const n=s&&!s.warm?sets.slice(0,j+1).filter(x=>!x.warm).length:0;
+    return{ei:i,si:j,exId:en[i].exId,of:sets.length,n,work,warm:!!(s&&s.warm)};
+  };
+  for(const i of order){const j=(en[i].sets||[]).findIndex(s=>!s.done);if(j>=0)return at(i,j)}
+  return at(en.length-1,-1);
 }
 
 /* A draft read back from storage, made safe to draw.

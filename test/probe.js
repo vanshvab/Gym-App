@@ -173,6 +173,9 @@ class Probe{
           pageTop:scrollY,pageLeft:0,scale:1,addEventListener:function(){},removeEventListener:function(){}}});
       }else Object.defineProperty(window,'visualViewport',{configurable:true,value:window.__realVV});
       vvSync();
+      /* The tab bar's slide (index.html) is let finish, so what is measured
+         next is the state the keyboard leaves, not a frame of the way there. */
+      document.getAnimations().forEach(function(x){const t=x.effect&&x.effect.target;if(t&&t.id==='tabbar')x.finish()});
       /* iOS then scrolls the focused field into the visible part, inside the
          nearest box that can scroll (a sheet, a list). */
       if(a.focus){const e=document.querySelector(a.focus);if(e){e.focus({preventScroll:true});

@@ -662,10 +662,25 @@ t('session minutes: the clock, unless a duration was typed at the finish',()=>{
 });
 t('the cursor is the first set still open',()=>{
   const en=(exId,n,done)=>({exId,sets:Array.from({length:n},(_,i)=>({done:i<done}))});
-  is(A.draftCursor({entries:[en('a',3,3),en('b',3,1)]}),{ei:1,si:1,exId:'b',of:3});
-  is(A.draftCursor({entries:[en('a',2,2)]}),{ei:0,si:-1,exId:'a',of:2},'all ticked');
+  is(A.draftCursor({entries:[en('a',3,3),en('b',3,1)]}),{ei:1,si:1,exId:'b',of:3,n:2,work:3,warm:false});
+  is(A.draftCursor({entries:[en('a',2,2)]}),{ei:0,si:-1,exId:'a',of:2,n:0,work:2,warm:false},'all ticked');
   is(A.draftCursor({entries:[]}),null);
   is(A.draftCursor(null),null,'a draft with nothing in it does not throw');
+});
+/* Ivan, 7 Dec: the bar over the swap screen said "Dumbbell bench · Set 1 of
+   3" while he was on the incline press with its warm-ups and a set ticked —
+   the first movement with an open set was one he had skipped. Where the
+   lifter is: the movement of the last ticked set if it has a set left, else
+   the next open one after it, and only then anything before it. Sets are
+   counted as he counts them: working sets, a warm-up said as a warm-up. */
+t('the cursor follows the last ticked set, and counts working sets',()=>{
+  const en=(exId,sets)=>({exId,sets:sets.split('').map(c=>({done:c==='x'||c==='W',warm:c==='w'||c==='W'}))});
+  const d={entries:[en('db','...'),en('inc','WWWx..'),en('fly','...')]};
+  is(A.draftCursor(d),{ei:1,si:4,exId:'inc',of:6,n:2,work:3,warm:false},'not where the lifter is');
+  is(A.draftCursor({entries:[en('db','...'),en('inc','WWWxxx'),en('fly','...')]}).exId,'fly','the next movement after a finished one');
+  is(A.draftCursor({entries:[en('db','...'),en('inc','WWWxxx')]}).exId,'db','a skipped one only when nothing is left after');
+  const w=A.draftCursor({entries:[en('a','ww..')]});
+  is([w.si,w.warm,w.n],[0,true,0],'a warm-up next is said as a warm-up');
 });
 
 /* ============================================================
@@ -904,6 +919,17 @@ t('a deliberately light session is not read as strange',()=>{
   is(codes(judge(S(40,8,2),{easy:true})),null,'a deload is light on purpose');
   is(codes(judge(S(40,8,2))),['light'],'the same load on an ordinary day is not');
   is(codes(judge(S(40,8,2,{warm:true}))),null,'nor is a set marked as a warm-up');
+});
+/* Ivan, 7 Dec: 30 kg × 10 on a dumbbell row flagged "half your usual load
+   (about 80 kg)" with 25 × 12 and 30 × 6 in the Previous column. Whatever
+   older sessions hold, a set near the last session's top is not half. */
+t('a load near last time is never "half the usual"',()=>{
+  const p=A.profileOf([H('2026-10-05',[S(80,10,2),S(80,10,1)]),H('2026-10-12',[S(80,10,2),S(80,9,1)]),H('2026-10-19',[S(82.5,9,2),S(80,9,1)]),
+    H('2026-11-30',[S(25,12,2),S(30,6,1)])]);
+  ok(!p.thin,'the fixture is too thin to judge — the case is out of date');
+  is(p.lastTop,30,'the last session\'s top');
+  is(codes(judge(S(30,10,2),{p,eq:'dumbbell'})),null,'30 against last time\'s 30 was flagged');
+  is(codes(judge(S(12.5,10,2),{p,eq:'dumbbell'})),['light'],'and well under both is still said');
 });
 t('a set still being typed is not judged, and "it is correct" silences the numbers it was said about',()=>{
   is(judge({w:100,reps:'',rir:'',done:false,warm:false}),null,'half typed');

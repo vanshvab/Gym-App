@@ -46,6 +46,9 @@ function workoutBarShown(){
   if(!ST.draft)return false;
   const top=NAV.length?NAV[NAV.length-1].screen:null;
   if(top==='log'||top==='finish')return false;
+  /* The logger's own steps (the swap screen, the search reached from it) are
+     part of the logger: the bar would cover their last rows (Ivan, 7 Dec). */
+  if(top==='swap'||document.body.classList.contains('search-open'))return false;
   /* A step with its own bottom bar (a portion, a new exercise) owns the bottom
      edge until it is left: the bar would otherwise lie on top of its button. */
   return !document.querySelector('.k-screen.has-bar');
@@ -57,7 +60,7 @@ function renderWorkoutBar(){
   if(!show){if(el)el.remove();return}
   const d=ST.draft, c=draftCursor(d);
   if(!el){el=document.createElement('div');el.id='wkbar';el.className='wkbar';document.body.appendChild(el)}
-  const where=c?(c.si>=0?'Сет '+(c.si+1)+' із '+c.of:'Усі сети відмічено'):'Вправ ще немає';
+  const where=c?(c.si<0?t('wkb.allDone'):c.warm?t('wkb.warm'):t('wkb.setOf',{n:c.n,of:c.work})):t('wkb.none');
   el.innerHTML=tr(
     '<button class="wkmain" onclick="openLog()" aria-label="Повернутись до тренування">'+
       '<span class="wkdot" aria-hidden="true"></span>'+

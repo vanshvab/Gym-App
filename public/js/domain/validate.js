@@ -91,6 +91,11 @@ function profileOf(rows,exId){
     exId:exId||null,
     maxW:all.reduce((a,s)=>Math.max(a,s.w||0),0),
     typW:median(tops),
+    /* The top load of the most recent normal session — what the logger shows
+       as "last time". A set near it is not "half the usual" whatever older
+       sessions say (Ivan, 7 Dec: 30 kg flagged against "about 80" with 25 and
+       30 right there in the Previous column). */
+    lastTop:tops.length?tops[0]:0,
     repMin:nreps.length?Math.min.apply(null,nreps):0,
     repMax:all.reduce((a,s)=>Math.max(a,s.reps||0),0),
     /* The step the load has actually moved in: the largest weight every load
@@ -213,7 +218,7 @@ function judgeSet(s,ctx){
 
     if(!thin&&!ctx.easy){
       /* 5. Half the usual load and not marked as a warm-up. */
-      if(p.typW>0&&w>0&&w<p.typW*0.5&&!flags.some(f=>f.code==='today_w'))
+      if(p.typW>0&&w>0&&w<p.typW*0.5&&!(p.lastTop>0&&w>=p.lastTop*0.8)&&!flags.some(f=>f.code==='today_w'))
         add('light','w','Удвічі легше за твою звичну вагу в цій вправі (близько '+kgStr(p.typW)+' кг). Якщо це розминка — познач сет розминковим.','warm');
       /* 6. A third of the fewest reps ever done here, at a load that is not a
          heavy single. */

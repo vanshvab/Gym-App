@@ -226,6 +226,26 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
 .appbar.log .grow{flex-basis:100%}
 .appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
+/* Typing a set: the header keeps only the totals row. The whole bar slides
+   up by the title row (a transform — nothing under it reflows) and the title
+   (or the rest row) fades, so the status bar shows only the bar's colour.
+   The rest still counts on the keyboard's bar (#numbar). */
+.appbar.log{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.appbar.log .grow,.appbar.log .restrow{transition:opacity .2s ease-out}
+html.kb .appbar.log{transform:translateY(calc(-1 * var(--abar)))}
+html.kb .appbar.log .grow,html.kb .appbar.log .restrow{opacity:0;pointer-events:none}
+/* The bar on the keyboard (screen-train.js logKbBar): on its edge, one tap
+   high, never taking the focus from the box. */
+.numbar{display:none;position:fixed;left:0;right:0;bottom:var(--kbh,0px);z-index:40;height:52px;box-sizing:border-box;
+  align-items:center;gap:var(--sp-2);padding:4px max(12px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px);
+  border-top:1px solid var(--line)}
+html.kb body.numbar-on .numbar{display:flex}
+.numbar .nbrest{flex:1;min-width:0;font-weight:700;color:var(--rest-fg)}
+.numbar .nbk{min-width:var(--tap);height:var(--tap);flex:none;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);
+  font-size:var(--fs-lg);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.numbar .nbk.next{background:var(--accent);color:var(--accent-ink);font-size:var(--fs-md)}
+@media (prefers-reduced-motion:reduce){.appbar.log,.appbar.log .grow,.appbar.log .restrow{transition:none}}
 /* The rest timer, while it runs, IS the first row of the logger's bar: it
    takes the place of the title and the day at their height (the title row is
    47 px: 28 + 3 + 16), so nothing under the bar moves and nothing is covered. */
@@ -246,7 +266,11 @@ body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;heigh
 :root{--rest-fg:#FF9F0A}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--rest-fg:#9A5200}}
 :root[data-theme="light"]{--rest-fg:#9A5200}
-@media (prefers-reduced-motion:reduce){body.hasrest .appbar.log .restrow{animation:none}.restrow .rbar i{transition:none}}
+/* The last five seconds: the time grows and beats once a second. */
+.restrow .rtext b{display:inline-block;transform-origin:0 70%}
+.restrow.ending .rtext b{animation:restBeat 1s ease-out infinite}
+@keyframes restBeat{0%{transform:scale(1.18)}60%{transform:scale(1.06)}100%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){body.hasrest .appbar.log .restrow{animation:none}.restrow .rbar i{transition:none}.restrow.ending .rtext b{animation:none;transform:scale(1.06)}}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
   font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
 .iconbtn.plain{background:none!important;color:var(--fg-2)}
@@ -2297,11 +2321,15 @@ nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
 .wktime i{font-style:normal;font-size:11px;color:var(--warn)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
+/* Over the search (food, an exercise to add or swap in) and with the keyboard
+   up it would lie on the results and over the keys (Ivan, 7 Dec): it steps aside. */
+body.search-open .wkbar,html.kb .wkbar{display:none}
 
 /* ---- a set that does not make sense: highlighted, explained, never refused ---- */
 .setwrap{display:flex;flex-direction:column;gap:4px}
 .setrow[data-del]{position:relative;touch-action:pan-y}
 .exchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chipbtn.static{background:none}
 .chipbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;background:var(--ctl);
   font-size:var(--fs-sm);font-weight:600}
 .exnote{display:flex!important;align-items:flex-start;gap:8px}
@@ -2950,7 +2978,14 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 /* With the keyboard up the tab bar steps aside and nothing keeps room for the
    home indicator: whatever is on the bottom edge sits on the keyboard. */
 html.kb{--safe-b:0px;--nav-h:0px}
-html.kb nav.tabbar{display:none!important}
+/* It slides down and fades as the keyboard rises, and back as it goes —
+   transform and opacity only, in step with the iOS keyboard (~250 ms,
+   ease-out on the way back); hidden from taps and VoiceOver once away.
+   With reduce-motion it simply goes and comes. */
+nav.tabbar{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease-out,visibility 0s}
+html.kb nav.tabbar{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s ease-in,visibility 0s .25s}
+@media (prefers-reduced-motion:reduce){nav.tabbar,html.kb nav.tabbar{transition:none}}
 html.kb body{padding-bottom:0}
 .k-screen{display:flex;flex-direction:column;gap:var(--sp-4)}
 .k-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);min-height:var(--tap)}
@@ -3219,7 +3254,7 @@ button[aria-busy="true"]:disabled{opacity:1}
     border-top:0;border-right:1px solid var(--line);background:var(--bg);
     -webkit-backdrop-filter:none;backdrop-filter:none}
   /* The keyboard of a tablet does not take the sidebar away. */
-  html.kb:not(.chat-open) body:not(.search-open) nav.tabbar:not([style*="none"]){display:flex!important}
+  html.kb:not(.chat-open) body:not(.search-open) nav.tabbar:not([style*="none"]){display:flex!important;transform:none;opacity:1;visibility:visible;pointer-events:auto}
   nav.tabbar .tbrand{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 10px;margin-bottom:var(--sp-4)}
   nav.tabbar .tbrand img{flex:none;border-radius:7px}
   nav.tabbar .tbrand span{font-family:var(--font-brand);font-size:var(--fs-sm);font-weight:800;letter-spacing:.06em;white-space:nowrap}
@@ -3398,6 +3433,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/wheel.js"></script>
 <script src="js/ui/picker.js"></script>
 <script src="js/ui/kit.js"></script>
+<script src="js/ui/sounds.js"></script>
 <script src="js/ui/form-draft.js"></script>
 <script src="js/ui/workout-bar.js"></script>
 <script src="js/ui/screen-train.js"></script>
