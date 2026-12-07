@@ -86,8 +86,8 @@ const CONTROLS=[
    read:"({seen:ST.settings.bpRulesSeen})"},
 
   {name:'body fat from photos: consent and the set to compare with',
-   do:"bfaiAgree();bfaiSetPrev('none')",
-   read:"({on:ST.settings.bfAiOn,at:ST.settings.bfAiAt>0,v:ST.settings.bfAiPrev})"},
+   do:"bfaiAgree();bfaiSetPrev('none');bfaiSetSrc('2026-11-01')",
+   read:"({on:ST.settings.bfAiOn,at:ST.settings.bfAiAt>0,v:ST.settings.bfAiPrev,s:ST.settings.bfAiSrc})"},
 
   {name:'the distribution radar: groups or detailed, through its own chip',
    /* The chip on the weekly report. A view the lifter chose is a choice like

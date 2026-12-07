@@ -29,6 +29,7 @@
 
 const PF_FLOOR={m:6,f:14};
 const PF_GAP=5;
+const PF_PROMPT=2;                                    // the version of the question put to the model (worker BODYAI.promptV): part of the cache key, so a better brief is asked once per set
 const PF_POSES=['front','side','back'];
 const PF_NOTES=['lighting_differs','pose_differs','distance_differs','clothing_differs','blurry','partial_body','heavy_clothing','pump_or_flex',
   'too_dark','harsh_light','too_close','tilted','busy_background'];
@@ -54,9 +55,10 @@ function pfRecord(r,meta){
   if(['low','medium','high'].indexOf(r.confidence)<0)return null;
   const poses=pfPoses({poses:m.poses});
   if(!poses.length)return null;
+  const pt=typeof r.pt==='number'&&r.pt>=lo&&r.pt<=hi?Math.round(r.pt*10)/10:(lo+hi)/2;
   const comparable=m.prev?r.comparable===true:null;
   const trend=m.prev?(comparable&&['leaner','same','fuller','unclear'].indexOf(r.trend)>=0?r.trend:'unclear'):null;
-  return{id:m.id,date:m.date,src:m.src||null,poses:poses,prev:m.prev||null,key:m.key||null,lo:lo,hi:hi,conf:r.confidence,
+  return{id:m.id,date:m.date,src:m.src||null,poses:poses,prev:m.prev||null,key:m.key||null,lo:lo,hi:hi,pt:pt,conf:r.confidence,
     comparable:comparable,trend:trend,notes:(Array.isArray(r.notes)?r.notes:[]).filter(n=>PF_NOTES.indexOf(n)>=0),at:m.at};
 }
 

@@ -60,10 +60,10 @@ const RETAKE=n=>`(async function(){const c=document.createElement('canvas');c.wi
 /* 181 cm, neck 40.5, abdomen 91.5 → 18.9 % by the tape (worked by hand in test/body-fat-screen.test.js). */
 const PROFILE="ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=[{date:'2026-11-29',neck:40.5,abdomen:91.5}];";
 const W={uk:{
-  consent:'Що надсилається',visual:'візуальна оцінка, ±3–5 %, не DEXA',leaner:'Помітно сухіше, ніж ',tape:'За замірами: 18,9 %',
-  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',same:'Ті самі фото, що й раніше',errT:'Не вдалося оцінити',tips:'Щоб наступна оцінка була точнішою',dark:'Більше світла на тобі',close:'Відійди далі',retry:'Спробувати ще',partial:'Є лише 1 з 3 ракурсів',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
- en:{consent:'What is sent',visual:'visual estimate, ±3–5 %, not DEXA',leaner:'Visibly leaner than on ',tape:'From the tape: 18.9 %',
-  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',same:'The same photos as before',errT:'Could not estimate',tips:'For a better estimate next time',dark:'More light on you',close:'Step back',retry:'Try again',partial:'Only 1 of 3 angles',minor:'Not available under 18.',born:'year of birth'}};
+  consent:'Що надсилається',visual:'візуальна оцінка, ±3–5 %, не DEXA',leaner:'Помітно сухіше, ніж ',tape:'Заміри 18,9 %',notYet:'Ще не оцінено',dexa:'Що таке DEXA',range:'За фото',guess:'Найімовірніше 15 %',
+  apart:'розходяться на 9 пунктів',low:'нижче меж',limit:'Детальні аналізи на сьогодні використано',errT:'Не вдалося оцінити',tips:'Щоб наступна оцінка була точнішою',dark:'Більше світла на тобі',close:'Відійди далі',retry:'Спробувати ще',partial:'Є лише 1 з 3 ракурсів',minor:'Недоступно до 18 років.',born:'вкажи рік народження'},
+ en:{consent:'What is sent',visual:'visual estimate, ±3–5 %, not DEXA',leaner:'Visibly leaner than on ',tape:'Tape 18.9 %',notYet:'Not estimated yet',dexa:'What DEXA is',range:'Photo range',guess:'Best guess 15 %',
+  apart:'disagree by 9 points',low:'below the range',limit:'Today’s detailed analyses are used up',errT:'Could not estimate',tips:'For a better estimate next time',dark:'More light on you',close:'Step back',retry:'Try again',partial:'Only 1 of 3 angles',minor:'Not available under 18.',born:'year of birth'}};
 
 (async function(){
   for(const lang of ['uk','en']){
@@ -106,26 +106,42 @@ const W={uk:{
       is(SENT.length-n0,1,'requests'); is(sent.messages[0].content.filter(x=>x.type==='image').length,5,'2 earlier + 3 now');
       const txt=sent.messages[0].content.find(x=>x.type==='text').text;
       ok(txt.indexOf('Image 1: EARLIER, front view.')>=0&&txt.indexOf('Image 5: NOW, back view.')>=0,txt.slice(0,300));
-      ok(/13[–-]17\s*%/.test(res),res); ok(res.indexOf(L.visual)>=0,'no "visual estimate": '+res);
-      ok(res.indexOf(L.leaner)>=0,'no trend in words: '+res); ok(res.indexOf(L.tape)>=0,'no tape estimate beside it: '+res);
-      ok(!/\b15(?:[.,]\d)?\s*%/.test(res),'a single number was shown: '+res);
+      ok(/13[–-]17\s*%/.test(res),res);
+      ok(res.indexOf(L.leaner)>=0,'no trend in words: '+res); ok(res.indexOf(L.tape)>=0,'no tape estimate on the scale: '+res);
+      ok(res.indexOf(L.range)>=0&&res.indexOf(L.guess)>=0,'no legend for the scale: '+res);
     });
+    const ui=await p.value("(function(){const r=document.querySelector('#bfairesult'),b=r.querySelector('.bfaiband'),pt=r.querySelector('.bfaipt'),tp=r.querySelector('.bfaitape');return{svg:!!r.querySelector('svg.bfaiscale'),chip:!!r.querySelector('.bfaiconf'),i:!!r.querySelector('.k-info'),"+
+      "w:+b.getAttribute('width'),x:+b.getAttribute('x'),pt:+pt.getAttribute('x1'),tape:+tp.getAttribute('cx'),big:parseFloat(getComputedStyle(r.querySelector('.bfairange')).fontSize)>=28}})()");
+    t(lang+': the result is a big range, a scale with the photo band, the point inside it and the tape ring, a confidence chip and an (i)',function(){
+      ok(ui.svg&&ui.chip&&ui.i&&ui.big,JSON.stringify(ui)); ok(ui.pt>ui.x&&ui.pt<ui.x+ui.w,'the point is outside the band '+JSON.stringify(ui)); ok(ui.tape>ui.x+ui.w,'the tape (18.9) should sit right of the 13–17 band');
+    });
+    const info=await p.value("(document.querySelector('#bfairesult .k-info').click(),document.querySelector('#scrim').innerText)");
+    t(lang+': "visual estimate, ±3–5, not DEXA" is behind the (i), not on the card',function(){
+      ok(info.indexOf(L.visual)>=0,info); ok(res.indexOf(L.visual)<0,'on the card: '+res);
+    });
+    await p.page.evaluate("closeSheet()");
     const saved=await p.value("ST.profile.bfAi.map(r=>[r.lo,r.hi,r.trend,r.prev,r.src,r.poses.join(),r.key.length])");
     t(lang+': only numbers, the day, the angles and a fingerprint are kept',function(){is(saved,[[13,17,'leaner','2026-11-01','2026-11-29','front,side,back',32]])});
-    const main=await p.value("({result:!!document.querySelector('#bfairesult'),before:(document.querySelector('#bfairesult').compareDocumentPosition(document.querySelector('.bpslots'))&Node.DOCUMENT_POSITION_FOLLOWING)>0})");
-    t(lang+': the estimate is the main block, above the photos',function(){is(main,{result:true,before:true})});
+    const main=await p.value("({result:!!document.querySelector('#bfairesult'),before:(document.querySelector('.bpslots').compareDocumentPosition(document.querySelector('#bfairesult'))&Node.DOCUMENT_POSITION_FOLLOWING)>0})");
+    t(lang+': the photo set is on top, the estimate under it',function(){is(main,{result:true,before:true})});
+    await p.page.waitForTimeout(400);
+    const bar1=await p.value("({bar:!!document.querySelector('.k-bar'),run:[...document.querySelectorAll('.k-btn')].some(b=>/Estimate|Оцінити/.test(b.innerText)),dexa:/DEXA/.test(document.querySelector('.k-body').innerText)})");
+    t(lang+': an estimated set has no Estimate button, no grey paragraph about the cache and no DEXA row on the screen',function(){is(bar1,{bar:false,run:false,dexa:false})});
 
     await p.page.evaluate("BFAI=Object.assign({},BFAI0);render();bfaiRun()");
-    await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.cached,null,{timeout:8000});await p.page.waitForTimeout(150);
-    const again=await txt();
-    t(lang+': the same photos again: the saved estimate, said so, nothing sent',function(){
-      is(SENT.length-n0,1,'a repeat reached Claude'); ok(again.indexOf(L.same)>=0,again);
+    await p.page.waitForFunction(()=>!BFAI.busy&&BFAI.chk&&BFAI.chk.hit,null,{timeout:8000});await p.page.waitForTimeout(150);
+    const again=await p.value("({res:!!document.getElementById('bfairesult'),bar:!!document.querySelector('.k-bar')})");
+    t(lang+': the same photos asked again: the saved estimate, no button, nothing sent',function(){
+      is(SENT.length-n0,1,'a repeat reached Claude'); is(again,{res:true,bar:false});
     });
     is(await p.value("ST.profile.bfAi.length"),1);
 
     REPLY=JSON.stringify({refuse:null,range_low:8,range_high:12,confidence:'low',comparable:false,trend:'leaner',notes:['lighting_differs']});
-    await p.page.evaluate("ST.settings.bfAiPrev='none';save();render();bfaiRun()");
-    await p.page.waitForFunction(()=>!BFAI.busy&&!BFAI.cached&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
+    await p.page.evaluate("bfaiSetPrev('none')");await p.page.waitForTimeout(200);
+    const back=await p.value("({bar:[...document.querySelectorAll('.k-bar .k-btn')].some(b=>/Estimate|Оцінити/.test(b.innerText)),empty:document.querySelector('.bfaiempty')&&document.querySelector('.bfaiempty').innerText})");
+    t(lang+': changing "Compare with" is a new question: the button comes back and the card says not estimated yet',function(){ok(back.bar&&back.empty.indexOf(L.notYet)>=0,JSON.stringify(back))});
+    await p.page.evaluate("bfaiRun()");
+    await p.page.waitForFunction(()=>!BFAI.busy&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
     const apart=await p.textOf('#bfairesult');
     t(lang+': no earlier set is another question, so a new estimate; 10 % by the photo against 18.9 % by the tape: both shown, and the gap said',function(){
       is(SENT.length-n0,2); is(SENT[SENT.length-1].messages[0].content.filter(x=>x.type==='image').length,3);
@@ -143,11 +159,14 @@ const W={uk:{
     });
     REPLY=JSON.stringify({refuse:null,range_low:3,range_high:7,confidence:'low',comparable:null,trend:null,notes:['too_dark','too_close']});
     await p.page.evaluate("document.querySelector('.bfaierr .k-btn').click()");
-    await p.page.waitForFunction(()=>!BFAI.busy&&!BFAI.cached&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
+    await p.page.waitForFunction(()=>!BFAI.busy&&document.getElementById('bfairesult'),null,{timeout:8000});await p.page.waitForTimeout(150);
+    const tipsFold=await p.value("({closed:!document.querySelector('.bfaitips').open,n:document.querySelectorAll('.bfaitips .bprule svg').length})");
+    await p.page.evaluate("document.querySelector('.bfaitips').open=true");
     const low=await p.textOf('#bfairesult');
     t(lang+': a retaken photo is a new estimate; a range under the healthy floor gets the neutral note and no target',function(){
       is(SENT.length-n0,6); ok(low.indexOf(L.low)>=0,low);
       ok(low.indexOf(L.tips)>=0&&low.indexOf(L.dark)>=0&&low.indexOf(L.close)>=0,'no tips for the next photos: '+low);
+      is(tipsFold,{closed:true,n:2},'the tips are a folded checklist with an icon each');
     });
     await p.page.evaluate(RETAKE(5));
     await p.page.evaluate("render();bfaiRun()");
@@ -155,13 +174,13 @@ const W={uk:{
     const lim=await txt(), card=await p.value("({card:!!document.querySelector('.bfailim'),off:document.querySelector('.k-bar .k-btn').disabled,svg:!!document.querySelector('.bfailim svg')})");
     t(lang+': past the strong allowance a warning card says it is used up and when; Estimate is off; the earlier answer stays',function(){
       ok(lim.indexOf(L.limit)>=0,lim); is(SENT.length-n0,6,'calls that reached Claude'); is(card,{card:true,off:true,svg:true});
-      ok(/13|3[–-]7/.test(lim),'the earlier answer is gone: '+lim);
+      ok(/13[–-]17|3[–-]7/.test(lim),'the earlier answers are gone: '+lim);
     });
     await p.page.evaluate("bfaiRun()");
     t(lang+': a tap on the disabled button sends nothing',function(){is(SENT.length-n0,6)});
     const more=await p.value("(bfaiMore(),document.querySelector('#scrim').innerText)");
-    t(lang+': Delete all and Turn off are behind the ⋯ menu, not on the screen',function(){
-      ok(/Delete all|Видалити всі/.test(more)&&/Turn off|Вимкнути/.test(more),more);
+    t(lang+': What DEXA is, Delete all and Turn off are behind the ⋯ menu, not on the screen',function(){
+      ok(/Delete all|Видалити всі/.test(more)&&/Turn off|Вимкнути/.test(more)&&more.indexOf(L.dexa)>=0,more);
     });
     const onScreen=await p.value("(closeSheet(),document.querySelector('.k-screen').innerText)");
     t(lang+': and not on the screen itself',function(){ok(!/Delete all estimates|Видалити всі оцінки|Turn off|Вимкнути/.test(onScreen),onScreen)});

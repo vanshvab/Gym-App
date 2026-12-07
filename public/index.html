@@ -454,7 +454,24 @@ button.bpslot{font:inherit;padding:0}
 .bfaidel,.bfaimore{width:var(--tap);height:var(--tap)}
 .bfaires{display:flex;flex-direction:column;gap:var(--sp-2)}
 .bfaires p{margin:0}
-.bfairange{font-size:var(--fs-2xl);line-height:1.1}
+.bfairange{font-size:var(--fs-3xl);line-height:1.1}
+.bfairow{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.bfaiconf{display:inline-flex;align-items:center;min-height:28px;padding:0 var(--sp-3);border-radius:999px;background:var(--tile-2);color:var(--fg-2);font-size:var(--fs-sm);font-weight:600}
+.bfaiconf.high{color:var(--ok)}
+.bfaiconf.low{color:var(--warn)}
+.bfaiscale{width:100%;height:auto;display:block;margin-top:var(--sp-2)}
+.bfaitrack{fill:var(--tile-2)}
+.bfaiband{fill:var(--fg)}
+.bfaipt{stroke:var(--bg);stroke-width:3}
+.bfaitape{fill:var(--tile);stroke:var(--fg);stroke-width:2.5}
+.bfaiticks{display:flex;justify-content:space-between}
+.bfaileg{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);color:var(--fg-2)}
+.bfaileg span{display:inline-flex;align-items:center;gap:var(--sp-2)}
+.bfaikey{display:inline-block;flex:0 0 auto}
+.bfaikey.band{width:14px;height:8px;border-radius:4px;background:var(--fg)}
+.bfaikey.pt{width:14px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--fg) 0 40%,var(--bg) 40% 60%,var(--fg) 60%)}
+.bfaikey.tape{width:10px;height:10px;border-radius:50%;border:2px solid var(--fg)}
+.bfaitips{background:var(--tile-2)}
 .bpohead .iconbtn{width:var(--tap);height:var(--tap)}
 /* compare and camera (ui/screen-bphoto.js). Layers are stacked in one grid
    cell rather than positioned, so nothing here is absolute. */

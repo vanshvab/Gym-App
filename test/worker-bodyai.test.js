@@ -68,7 +68,7 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
   await t('one photo: a range and a confidence, no trend; the picture went as an image block to Sonnet, with no personal text',async function(){
     REPLY=GOOD();
     const r=await post(req());
-    is(r.status,200); is(r.data,{refuse:null,lo:14,hi:18,confidence:'medium',comparable:null,trend:null,notes:[]});
+    is(r.status,200); is(r.data,{refuse:null,lo:14,hi:18,pt:16,confidence:'medium',comparable:null,trend:null,notes:[]});
     const s=SENT[SENT.length-1];
     is(s.body.model,'claude-sonnet-5-5'); is(s.headers['x-api-key'],'sk-test');
     const c=s.body.messages[0].content;
@@ -80,7 +80,7 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
   await t('two photos: earlier first; comparable and leaner come back as a trend',async function(){
     REPLY=GOOD({comparable:true,trend:'leaner',range_low:13,range_high:17});
     const r=await post(req({prev:JPG}));
-    is(r.data,{refuse:null,lo:13,hi:17,confidence:'medium',comparable:true,trend:'leaner',notes:[]});
+    is(r.data,{refuse:null,lo:13,hi:17,pt:15,confidence:'medium',comparable:true,trend:'leaner',notes:[]});
     is(SENT[SENT.length-1].body.messages[0].content.filter(x=>x.type==='image').length,2);
   });
   /* A check-in is up to three photos in ONE request. Variants of the real JPEG
@@ -90,6 +90,7 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
   ok([FR,SI,BA,OF,OS].every(x=>x!==JPG&&x.length===JPG.length)&&new Set([FR,SI,BA,OF,OS]).size===5,'variants are not distinct');
   const imgsOf=(s)=>s.body.messages[0].content.filter(x=>x.type==='image').map(x=>x.source.data);
   const textOf=(s)=>s.body.messages[0].content.find(x=>x.type==='text').text;
+  const sysOf=(s)=>{const x=s.body.system;return typeof x==='string'?x:Array.isArray(x)?x.map(b=>b.text||'').join('\n'):''};
   const set=(o)=>({consent:true,sex:'f',born:1995,height:168,now:o.now,prev:o.prev});
   await t('a set of three photos is ONE call: front, side, back in that order, named in the prompt, one ledger row',async function(){
     REPLY=GOOD(); const rows=()=>W.DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE kind='bodyfat_photo' AND provider='claude'").get().n;
@@ -167,7 +168,7 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
       REPLY=[JSON.stringify({refuse:k,range_low:null,range_high:null}),GOOD({range_low:13,range_high:17})]; const n=SENT.length;
       const r=await post(req()); is([r.data.lo,r.data.hi],[13,17],k); is(SENT.length-n,2); is(SENT[n+1].body.model,'claude-opus-5-5');
     }
-    ok(/shirtless|ordinary fitness progress photos/.test(textOf(SENT[SENT.length-1])),'the prompt does not say a bare chest is normal');
+    ok(/shirtless|ordinary progress photos/.test(sysOf(SENT[SENT.length-1])+textOf(SENT[SENT.length-1])),'the prompt does not say a bare chest is normal');
   });
   await t('if the stronger model refuses too, the refusal is passed on; minor and several_people are never second-guessed',async function(){
     REPLY=[JSON.stringify({refuse:'no_body'}),JSON.stringify({refuse:'no_body'})]; let n=SENT.length;
@@ -214,6 +215,64 @@ const GOOD=(o)=>JSON.stringify(Object.assign({refuse:null,range_low:14,range_hig
     REPLY='nonsense'; for(let i=0;i<3;i++)is((await W4.call('POST','ai/bodyfat-photo',req(),w)).data.reason,'bodyai.unclear');
     REPLY=GOOD(); is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,200); is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,200);
     is((await W4.call('POST','ai/bodyfat-photo',req(),w)).status,429);
+  });
+
+  /* ---------- the prompt: a specialist's brief, read back by the reader ---------- */
+  await t('the brief is a system prompt: role, per-sex reference looks, zones, distortions, honesty about error',async function(){
+    REPLY=GOOD(); await post(req()); const sys=sysOf(SENT[SENT.length-1]);
+    ok(sys.length>1500,'no real system prompt ('+sys.length+' chars)');
+    ok(/body.composition/i.test(sys)&&/progress photos/i.test(sys),'no role');
+    ok(/MEN/.test(sys)&&/WOMEN/.test(sys),'no per-sex calibration');
+    ok(/vein|vascular/i.test(sys)&&/upper abs|upper-abdominal|top two/i.test(sys)&&/soft|rounded/i.test(sys),'men reference looks missing');
+    ok(/8 to 10 points higher/i.test(sys),'women are not shifted against men');
+    for(const z of ['abdomen','flanks','lower back','chest','arms','shoulders','thighs','face'])ok(new RegExp(z,'i').test(sys),'zone '+z+' missing');
+    for(const x of ['flex','pump','overhead|top light|downward light','wide-angle|wide angle','filter','distance','clothing'])ok(new RegExp(x,'i').test(sys),'distortion '+x+' missing');
+    ok(/error|margin/i.test(sys)&&/cannot say|can't say|not possible to say/i.test(sys),'no rule for a change smaller than the error');
+    ok(/never.{0,40}(looks|attractive)/i.test(sys),'looks are not ruled out');
+    for(const r of ['no_body','several_people','not_photo','minor'])ok(sys.indexOf(r)>=0,'refusal '+r+' lost');
+  });
+  await t('a comparison asks for comparability first, then change by zone; a single set never mentions an earlier one',async function(){
+    REPLY=GOOD(); await post(req()); const one=textOf(SENT[SENT.length-1]);
+    REPLY=GOOD({comparable:true,trend:'same'}); await post(req({prev:JPG})); const two=textOf(SENT[SENT.length-1]);
+    ok(/comparable/i.test(two)&&/before/i.test(two)&&/zone/i.test(two),'comparison order not asked: '+two.slice(0,200));
+    ok(!/EARLIER/.test(one),'a single set talks about an earlier one');
+  });
+  await t('context travels as numbers: weight, weekly change, waist, neck, abdomen; absurd numbers are dropped',async function(){
+    REPLY=GOOD(); await post(req({kg:82.4,kgWeek:-0.45,waist:84,neck:38,abdomen:86}));
+    const x=textOf(SENT[SENT.length-1]);
+    ok(/82\.4 kg/.test(x)&&/-0\.45 kg per week/.test(x)&&/waist 84 cm/.test(x)&&/neck 38 cm/.test(x)&&/abdomen 86 cm/.test(x),'context missing: '+x);
+    ok(/do not (copy|derive)|not copy/i.test(x+sysOf(SENT[SENT.length-1])),'does not say the estimate is visual');
+    REPLY=GOOD(); const r=await post(req({kg:5,kgWeek:99,waist:'x',neck:-3,abdomen:900})); is(r.status,200);
+    const y=textOf(SENT[SENT.length-1]); ok(!/weight|waist|neck|abdomen/i.test(y.split('Rules')[0]+y.slice(0,0)) || !/ 5 kg|99 kg|900 cm|-3 cm/.test(y),'absurd context reached the model: '+y);
+  });
+  await t('the answer carries a point inside the range; a point outside, or none, becomes the middle',async function(){
+    REPLY=GOOD({point:15.4}); is((await post(req())).data.pt,15.4);
+    REPLY=GOOD({point:30}); is((await post(req())).data.pt,16);
+    REPLY=GOOD({point:'x'}); is((await post(req())).data.pt,16);
+    REPLY=GOOD({range_low:15,range_high:16,point:15.5}); const r=(await post(req())).data; is([r.lo,r.hi,r.pt],[14,18,15.5],'a 1-point range is widened');
+  });
+  await t('zones come before the range in the schema and are read leniently',async function(){
+    REPLY=GOOD({zones:[{z:'abdomen',v:'soft',c:'high'},{z:'flanks',v:'x'},7,null]}); is((await post(req())).status,200);
+    REPLY=GOOD({zones:'nonsense'}); is((await post(req())).data.lo,14);
+    const txt=sysOf(SENT[SENT.length-1])+textOf(SENT[SENT.length-1]);
+    ok(txt.indexOf('"zones"')>=0&&txt.indexOf('"zones"')<txt.indexOf('"range_low"'),'zones are not asked first');
+  });
+  await t('photo quality per angle turns into the app\'s own tip codes; bad values are dropped',async function(){
+    REPLY=GOOD({quality:{front:{light:'dark',frame:'ok',pose:'flexed',background:'busy'},side:{light:'harsh',frame:'close',pose:'tilted'},back:{light:'ok',frame:'partial',pose:'ok',background:'ok'},hand:{light:'dark'}}});
+    const r=(await post(req())).data;
+    for(const c of ['too_dark','pump_or_flex','busy_background','harsh_light','too_close','tilted','partial_body'])ok(r.notes.indexOf(c)>=0,c+' not derived: '+r.notes);
+    is(r.notes.length,new Set(r.notes).size,'duplicates');
+    REPLY=GOOD({quality:{front:{light:'spooky',frame:5}}}); is((await post(req())).data.notes,[]);
+  });
+  await t('tips: only the app\'s codes, at most three, in the order given',async function(){
+    REPLY=GOOD({tips:['too_dark','looks_great','tilted','busy_background','blurry']});
+    ok((await post(req())).data.notes.indexOf('looks_great')<0,'a made-up code got through');
+    REPLY=GOOD({tips:['too_dark','tilted','busy_background','blurry'],notes:[]}); is((await post(req())).data.notes,['too_dark','tilted','busy_background']);
+  });
+  await t('room to think, and one prompt version for the worker and the app (the cache key)',async function(){
+    REPLY=GOOD(); await post(req()); ok(SENT[SENT.length-1].body.max_tokens>=900,'max_tokens '+SENT[SENT.length-1].body.max_tokens);
+    const M=await import('../worker/body-ai.js'); const pf=fs.readFileSync(path.join(__dirname,'..','public','js','domain','photofat.js'),'utf8');
+    const m=/PF_PROMPT\s*=\s*(\d+)/.exec(pf); ok(m,'the app has no prompt version'); is(+m[1],M.BODYAI.promptV,'worker and app disagree on the prompt version');
   });
   const W2=await H.boot({net,env:{}});
   await t('no key configured: off with a reason, nothing sent',async function(){
