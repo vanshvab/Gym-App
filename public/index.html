@@ -204,6 +204,18 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 /* The line under a page title: one gap, everywhere. */
 .appbar .sub{font-size:var(--fs-sm);color:var(--fg-2);margin-top:3px;font-weight:500;line-height:16px}
 .appbar .right{margin-left:auto;display:flex;gap:9px;align-items:center}
+/* The logger's totals (clock, sets, Finish) are a second row OF the app bar,
+   not a sticky bar of their own under it. Two sticky layers are composited
+   apart on an iPhone and drift by a fraction of a pixel against each other
+   while the page scrolls: the header shook, and the rows scrolling beneath
+   showed through the seam as stray lines under the day's name. One layer
+   cannot drift against itself. Its height is fixed (--lbar), so nothing in
+   it can change the bar's height either. */
+:root{--lbar:53px}
+.appbar .barrow{display:none}
+.appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--lbar))}
+.appbar.log .grow{flex-basis:100%}
+.appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
 .backlink{display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 0;margin:-6px 0 6px;
   font-size:var(--fs-lg);font-weight:500;color:var(--hi)}
 .iconbtn.plain{background:none!important;color:var(--fg-2)}
@@ -2200,16 +2212,19 @@ body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area
 .typerow .tiny{display:block;margin-top:2px}
 .typerow .tick{color:var(--fg)}
 .typerow.danger,.typerow.danger .mk{color:var(--bad)}
-.logbar{position:sticky;top:var(--abh,0px);z-index:10;display:flex;align-items:center;gap:var(--sp-3);padding:10px 0 12px;
-  background:var(--bg);border-bottom:1px solid var(--line)}
+.logbar{display:flex;align-items:center;gap:var(--sp-2);height:var(--lbar);box-sizing:border-box;padding:0 0 12px;
+  border-bottom:1px solid var(--line)}
 .logbar .btn{margin-left:auto;flex:0 0 auto;white-space:nowrap}
+.logbar .iconbtn{flex:none}
 /* The totals bar is one line at every width and every reading: nothing in it
    wraps, and the clock keeps room for 59:59, so the sets and stimulus beside
    it do not step sideways at 10:00 (nor the bar grow a line on an SE). */
 .logbar{contain:layout}
 .logstat{min-width:0;flex:0 1 auto}
 .logstat b{display:block;font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:700;line-height:1.1;white-space:nowrap}
-.logstat #durv{min-width:3.8ch}
+/* Room for 1:00:00 from the first second: workouts run past an hour, and
+   the sets and stimulus beside the clock must not step sideways then. */
+.logstat #durv{min-width:5ch}
 .logstat span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .logsub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 4px;font-size:var(--fs-sm);color:var(--fg-2)}
 .exblock{padding:18px 0 16px;border-bottom:1px solid var(--line)}
@@ -2833,6 +2848,7 @@ button[aria-busy="true"]:disabled{opacity:1}
     <h1 id="barTitle">OVERHUMAN</h1>
     <div class="sub" id="barSub">—</div>
   </div>
+  <div class="barrow" id="barRow"></div>
 </header>
 
 <main id="view"></main>

@@ -427,26 +427,30 @@ function targetLine(en){
   if(tg.rir!=null)a.push('RIR '+tg.rir);
   return a.length?t('train.tgt',{what:a.join(' · ')}):'';
 }
+/* The running totals as one flat bar, the way Hevy carries them: collapse,
+   three figures with their names under them, Finish. No card around it — a
+   box inside the page made the logger read as a stack of panels. Drawn as
+   the app bar's second row (app.js render, #barRow): one sticky layer with
+   the title, so the two cannot drift apart while the page scrolls. */
+function logBarHtml(d){
+  if(!d)return'';
+  const st=sessionStats(d), dur=elapsedSec(d.started,Date.now());
+  return'<div class="logbar">'+
+    '<button class="iconbtn" onclick="minimizeLog()" aria-label="'+esc(t('train.lbMin'))+'">'+icon('down',18)+'</button>'+
+    '<div class="logstat"><b class="num" id="durv">'+fmtClock(dur)+'</b><span>'+esc(t('train.lbTime'))+'</span></div>'+
+    '<div class="logstat"><b class="num">'+st.sets+'</b><span>'+esc(t('train.lbSets'))+'</span></div>'+
+    '<div class="logstat"><b class="num">'+st.stim+'</b><span>'+esc(t('train.lbStim'))+'</span></div>'+
+    '<button class="btn primary sm" onclick="finishPrompt()">'+esc(t('train.lbFinish'))+'</button></div>';
+}
 function viewLog(){
   const d=ST.draft;
   if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
-  const m=ST.mesos.find(x=>x.id===d.mesoId), st=sessionStats(d);
-  const dur=elapsedSec(d.started,Date.now()), odd={};
-  const big='font-family:var(--font-display);font-size:22px';
+  const m=ST.mesos.find(x=>x.id===d.mesoId), odd={};
 
   /* Leaving this screen ends nothing: the workout carries on in the bar above
      the tabs, and the same bar brings the lifter back here. */
-  /* The running totals as one flat bar, the way Hevy carries them: collapse,
-     three figures with their names under them, Finish. No card around it —
-     a box inside the page made the logger read as a stack of panels. */
   const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):'Без блоку';
-  let h='<div class="logbar">'+
-    '<button class="iconbtn" onclick="minimizeLog()" aria-label="Згорнути тренування">'+icon('down',18)+'</button>'+
-    '<div class="logstat"><b class="num" id="durv">'+fmtClock(dur)+'</b><span>Час</span></div>'+
-    '<div class="logstat"><b class="num">'+st.sets+'</b><span>Сети</span></div>'+
-    '<div class="logstat"><b class="num">'+st.stim+'</b><span>Стим. повт.</span></div>'+
-    '<button class="btn primary sm" onclick="finishPrompt()">Завершити</button></div>'+
-    '<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
+  let h='<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
