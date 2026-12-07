@@ -68,6 +68,9 @@ async function boot(o){
   /* o.clock freezes the wall clock (an ISO time): a screen that shows what is
      due "today" or "now" must not change its layout with the hour of the run. */
   if(o.clock)await page.clock.setFixedTime(new Date(o.clock));
+  /* The weekday sweep (run-tests.js --weekdays) moves "today" for a test that
+     has not fixed its own clock: the page runs from the same shifted moment. */
+  else if(!o.clockRun&&+process.env.FAKE_SHIFT_DAYS)await page.clock.install({time:new Date(Date.now())});
   /* o.clockRun starts the clock at an ISO time and lets it run: for a probe
      that needs a known hour AND real time passing between taps (a frozen
      Date.now makes every two taps look 0 ms apart, and the double-tap guard

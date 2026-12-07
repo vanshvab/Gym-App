@@ -131,6 +131,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 1. All tests green: `node scripts/run-tests.js` (parallel; prints the failing files and "N passed, 0 failed").
    A test passes only on its "0 failed" summary — a crash, a timeout or a SKIP is a failure.
+   `node scripts/run-tests.js --weekdays` runs everything again as if today were Monday and as if it were Sunday
+   (Node's clock and the page's both): a test that reads "this week" must pass on every day of it. It runs nightly.
 2. UI changes are checked on a screenshot: Playwright scripts live in `/home/claude/qa` (Chrome at `/usr/bin/google-chrome`, iPhone 13, dark and light).
    Anything that drives the running app — a test or a throwaway probe — boots through `test/probe.js`. It refuses to
    measure until the language, the screen and the seeded state are each verified, and a broken assumption throws

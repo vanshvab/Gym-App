@@ -5,6 +5,9 @@
      node scripts/run-tests.js a.test.js ...   just these
      JOBS=3 node scripts/run-tests.js          how many at once (default: CPUs + 1)
      node scripts/run-tests.js --changed A B   only the tests whose inputs differ between commits A and B
+     node scripts/run-tests.js --weekdays      every test twice more, with "today" moved to the coming
+                                               Monday and the coming Sunday (same time of day): a test
+                                               that only passes on some days of the week fails here
 
    Which tests a change can affect is not guessed from file names. Every run
    traces each test (scripts/trace/): every file of the repo it read, streamed,
@@ -42,6 +45,18 @@ if(files[0]==='--changed'){
   files=ALL.filter(t=>affected(t,changed,deps));
   console.log(`${changed.length} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)} → re-running ${files.length} of ${ALL.length} test files`);
   if(!files.length){console.log('0 test files, 0 passed, 0 failed — nothing they read changed');process.exit(0)}
+}else if(files[0]==='--weekdays'){
+  /* Each day is its own full run, so one day's failures are reported as that day's. */
+  const now=new Date(), dow=now.getDay();
+  const days=[['Monday',(8-dow)%7||7],['Sunday',(7-dow)%7||7]];
+  let bad=0;
+  for(const [name,shift] of days){
+    console.log('--- as if today were '+name+' ('+new Date(Date.now()+shift*864e5).toDateString()+')');
+    const r=require('child_process').spawnSync(process.execPath,[__filename],{cwd:ROOT,stdio:'inherit',
+      env:Object.assign({},process.env,{FAKE_SHIFT_DAYS:String(shift),SKIP_DEPS_WRITE:'1'})});
+    if(r.status!==0)bad++;
+  }
+  process.exit(bad?1:0);
 }else if(!files.length)files=ALL;
 files=files.map(f=>path.relative(ROOT,path.resolve(ROOT,f))).sort();
 
@@ -81,7 +96,7 @@ function runOne(file){
     try{fs.unlinkSync(trace)}catch(e){}
     const T=path.join(ROOT,'scripts','trace');
     const env=Object.assign({},process.env,{TRACE_OUT:trace,
-      NODE_OPTIONS:((process.env.NODE_OPTIONS||'')+` --require ${T}/reads.cjs --import ${T}/esm.mjs`).trim()});
+      NODE_OPTIONS:((process.env.NODE_OPTIONS||'')+` --require ${T}/reads.cjs --import ${T}/esm.mjs`+(process.env.FAKE_SHIFT_DAYS?` --require ${T}/fake-day.cjs`:'')).trim()});
     const p=spawn(process.execPath,[file],{cwd:ROOT,env,stdio:['ignore','pipe','pipe']});
     let out='';
     p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);
@@ -102,7 +117,8 @@ function runOne(file){
   await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{
     while(queue.length)await runOne(queue.shift());
   }));
-  try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps))}catch(e){}
+  /* A weekday run records nothing: its timings and traces are of a pretend day. */
+  if(!process.env.SKIP_DEPS_WRITE)try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps))}catch(e){}
   results.sort((a,b)=>a.file.localeCompare(b.file));
   const bad=results.filter(r=>!r.ok);
   for(const r of bad){
