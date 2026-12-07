@@ -373,6 +373,21 @@ main{padding-block:8px 44px;
 .stratnow p{margin:0}
 /* the day's four questions in a sheet: the sheet is the surface, no card inside it */
 .wellsh .card{padding:0;background:none;border:0;box-shadow:none}
+/* ---- your own supplement: the form (screen-supps.js) ---- */
+.soform .sochip{position:relative;cursor:pointer}
+.soform .sochip input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.soform .sochip:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+.soform .sochip.on{background:var(--fg);color:var(--bg)}
+.soform .sorow{display:flex;gap:var(--sp-3)}
+.soform .sorow>.grow{flex:1 1 0;min-width:0}
+.soform .sodep{margin-top:var(--sp-3)}
+.soform .sotimes{display:flex;flex-direction:column;gap:var(--sp-3)}
+.soform .sotime{display:flex;flex-direction:column;gap:var(--sp-2)}
+.soform .soaddt{align-self:flex-start;padding:0 var(--sp-3)}
+.soform .somsg{margin:0}
+.soform select,.soform textarea{font:inherit}
+/* a state, not a look: whatever the element's own display, hidden wins */
+.soform .sohide{display:none!important}
 /* ---- water ----
    One card, four parts — the day and the settings, the bottle with the figure,
    the taps, the week — as the card's own flex children with one gap, so the

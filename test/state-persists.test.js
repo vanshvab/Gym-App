@@ -162,7 +162,10 @@ const CONTROLS=[
 
   {name:'a supplement of the lifter\'s own',
    do:"(ST.supps||(ST.supps={})).custom=[{id:'s1',name:'Creatine',dose:'5 g'}];save()",
-   read:"JSON.stringify(suppCustom())"},
+   read:"JSON.stringify(suppCustom().filter(function(x){return x.id==='s1'}))"},
+  {name:'your own supplement, saved from its screen: 2 mg every 7 days at 09:00, 10 mg in stock',
+   do:"suppOwn();document.querySelector('#so_n').value='Reta';document.querySelector('#so_amt').value='2';document.querySelector('#so_kind_every').checked=true;document.querySelector('#so_every').value='7';document.querySelector('#so_t0').value='09:00';document.querySelector('#so_left').value='10';soSync();suppOwnSave()",
+   read:"(function(){var d=suppCustom().find(function(x){return x.n==='Reta'});return d&&[d.amount,d.sched.kind,d.sched.every,d.stock.left].join(' ')})()"},
 
   {name:'a movement swapped mid-workout, and what it replaced',
    /* The swap screen's own path: open it, take the first candidate. */

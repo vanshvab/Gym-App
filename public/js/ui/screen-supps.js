@@ -24,9 +24,15 @@ function suppCard(){
     const def=suppDef(x.id), tk=suppTaken(x.id,d), late=isNow&&tk==null&&hm(x.time)!=null&&now>hm(x.time)+60, off=ahead?' disabled':'';
     h+='<div class="sprow'+(tk===true?' on':'')+'">'+
       '<span class="sptime num'+(late?' late':'')+'">'+esc(x.time)+'</span>'+
-      '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(tr(def.n))+'</b><span>'+esc(x.dose||'')+'</span></button>'+
+      '<button class="spname" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(def.custom?def.n:tr(def.n))+'</b><span>'+esc(suppCardSub(x,d))+'</span></button>'+
       '<button class="spno" aria-label="'+esc(tr('Пропущено'))+'" aria-pressed="'+(tk===false)+'" onclick="suppTick(\''+x.id+'\',false)"'+off+'>'+icon('close',14)+'</button>'+
       '<button class="spck" aria-label="'+esc(tr('Прийнято'))+'" aria-pressed="'+(tk===true)+'" onclick="suppTick(\''+x.id+'\',true)"'+off+'>'+icon('check',18)+'</button></div>';
+  });
+  /* what runs out, and where the next injection goes */
+  suppCustom().forEach(function(c){
+    const st=suppStock(c.id); if(!st||(!st.low&&st.left>0))return;
+    h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+
+      esc(st.left<=0?t('supp.card.out',{name:c.n}):t('supp.card.low',{name:c.n,d:st.days}))+'</span></button>';
   });
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
@@ -34,10 +40,20 @@ function suppCard(){
     '<button class="btn sm grow" onclick="suppPick()">'+icon('settings',16)+esc(tr('Налаштувати'))+'</button></div>';
   return h+'</div>';
 }
-/* Taken, not taken, or back to unanswered when the same is tapped again. */
+/* Under the name: the dose, how many of today's doses are in, and for an
+   injection that rotates, the site the next one goes to. */
+function suppCardSub(x,d){
+  const id=x.id, k=suppSlots(x).length, parts=[suppDoseText(id)];
+  if(k>1)parts.push(t('supp.card.of',{done:suppDoneCount(id,d),n:k}));
+  const site=suppNextSite(id); if(site&&suppTaken(id,d)!==true)parts.push(t('supp.card.site',{s:t(SO_K.site[site])}));
+  return parts.filter(Boolean).join(' · ');
+}
+/* Taken, not taken, or back to unanswered when the same is tapped again.
+   Several doses a day: the check adds one and the cross takes one back. */
 function suppTick(id,v){
   const d=typeof foodDay==='function'?foodDay():today();
   if(d>today())return;                       // nothing is taken on a day that has not come
+  if(suppMulti(id)){suppMark(id,d,v);save();render();suppSync();return}
   const cur=suppTaken(id,d);
   suppMark(id,d,cur===v?null:v);save();render();suppSync();
 }
@@ -59,7 +75,7 @@ function suppPick(){
   });
   /* The person's own: anything else, a prescription, a peptide. */
   h+='<div class="setsec">'+esc(tr('Своє'))+'</div><div class="menu">'+
-    suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppDetail(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc(x.dose||'')+' · '+esc(tr(SUPP_ON[x.on]))+'</span></button>'+
+    suppCustom().map(x=>'<div class="sppick"><button class="grow spinfo" onclick="suppOwn(\''+x.id+'\')"><b>'+esc(x.n)+'</b><span>'+esc([suppDoseText(x.id),suppSchedText(x.id)].filter(Boolean).join(' · '))+'</span></button>'+
       '<button class="sptog" aria-pressed="true" aria-label="'+esc(tr('Видалити'))+'" onclick="suppDropAsk(\''+x.id+'\')">'+icon('trash',16)+'</button></div>').join('')+
     '<button class="spadd" onclick="suppOwn()">'+icon('plus',16)+esc(tr('Додати своє'))+'</button></div>';
   /* The hours are My day's (Settings → My day); here only a summary that
@@ -89,7 +105,8 @@ function suppAbout(id){
 /* One of mine: time, dose, which days. */
 function suppDetail(id){
   const d=suppDef(id), x=suppMine().find(y=>y.id===id); if(!d||!x)return;
-  const ideal=d.at==='own'?null:suppIdeal(id);
+  if(d.custom){suppOwn(id);return}
+  const ideal=suppIdeal(id);
   sheet('<h3>'+esc(tr(d.n))+'</h3>'+
     (d.why?'<p class="sm" style="margin:0 0 6px;color:var(--fg-2)">'+esc(tr(d.why))+'</p>':
       '<p class="tiny dim" style="margin:0 0 6px">'+esc(tr('Своє: доза й час — твої. Застосунок нічого не радить і цілей через це не міняє, лише показує закономірності.'))+'</p>')+
@@ -102,24 +119,125 @@ function suppDetail(id){
     '</div><button class="btn block" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
   window['suppDaysS_'+id.replace(/[^a-z0-9_]/gi,'')]=function(v){suppSet(id,{days:v});save();suppDetail(id);render();suppSync()};
 }
-/* Something of the person's own. */
-function suppOwn(){
-  sheet('<h3>'+esc(tr('Своє'))+'</h3>'+
-    '<p class="tiny dim" style="margin:0 0 10px">'+esc(tr('Будь-що поза списком, зокрема за рецептом. Доз і часу застосунок не радить і на цілі та обʼєм це не впливає — лише позначки й закономірності.'))+'</p>'+
-    '<label class="field"><span>'+esc(tr('Назва'))+'</span><input type="text" id="so_n" maxlength="40"></label>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>'+esc(tr('Доза'))+'</span><input type="text" id="so_d" maxlength="30"></label>'+
-    '<div class="field grow"><span>'+esc(tr('Час'))+'</span>'+dtField('so_t',{kind:'time',value:'09:00'})+'</div></div>'+
-    '<div class="setsec">'+esc(tr('На що дивитись'))+'</div><div class="seg" id="so_on" data-v="energy" style="display:flex">'+
-      [['sleep','Сон'],['recovery','Відновлення'],['train','Тренування'],['energy','Енергія']].map(o=>'<button aria-pressed="'+(o[0]==='energy')+'" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</div>'+
-    '<div class="seg" id="so_e" data-v="chronic" style="display:flex;margin-top:8px">'+
-      [['chronic','Діє тижнями'],['acute','Того ж дня']].map(o=>'<button aria-pressed="'+(o[0]==='chronic')+'" onclick="segPick(this,\''+o[0]+'\')">'+esc(tr(o[1]))+'</button>').join('')+'</div>'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="suppOwnSave()">'+esc(tr('Додати'))+'</button>'+
-    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>');
+/* ---------- something of the person's own ----------
+   A screen of its own (it takes typing — CLAUDE.md, Search and sheets), built
+   from the kit. Choices are radio buttons and checkboxes dressed as chips, so
+   the Save button (uiDirty) and the draft layer (uiFormDraft) read them like
+   any field. What depends on the kind of schedule is shown or hidden, never
+   added or removed, so a draft brought back after a reload finds every field.
+   The model and its rules are in domain/supplements.js. */
+const SO_TIMES=4;
+/* code → key, each key written out whole (test/strings.test.js) */
+const SO_K={
+  unit:{mg:'supp.unit.mg',mcg:'supp.unit.mcg',g:'supp.unit.g',iu:'supp.unit.iu',ml:'supp.unit.ml',caps:'supp.unit.caps',tabs:'supp.unit.tabs',drops:'supp.unit.drops',scoops:'supp.unit.scoops'},
+  form:{capsule:'supp.form.capsule',tablet:'supp.form.tablet',powder:'supp.form.powder',liquid:'supp.form.liquid',injection:'supp.form.injection',drops:'supp.form.drops',other:'supp.form.other'},
+  kind:{daily:'supp.kind.daily',every:'supp.kind.every',weekdays:'supp.kind.weekdays',cycle:'supp.kind.cycle',train:'supp.kind.train',prn:'supp.kind.prn'},
+  site:{abdL:'supp.site.abdL',abdR:'supp.site.abdR',thighL:'supp.site.thighL',thighR:'supp.site.thighR',armL:'supp.site.armL',armR:'supp.site.armR'},
+  sched:{daily:'supp.sched.daily',train:'supp.sched.train',prn:'supp.sched.prn'},
+  err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock'}};
+let SO_ID=null;                    // the record being edited, or null for a new one
+function suppOwn(id){
+  SO_ID=id||null;
+  if(SHEET)closeSheet();
+  go('suppOwn',{id:SO_ID});
+  uiFormDraft('so:'+(SO_ID||'new'),'.k-screen');
+  soSync();
+}
+uiFormDef('so',{title:'Своє',open:function(){go('suppOwn',{id:SO_ID})}});
+/* radio / checkbox chips: name groups them, id is what the draft keeps */
+function soChips(name,items,cur,type){
+  return'<div class="k-chips" role="'+(type==='checkbox'?'group':'radiogroup')+'">'+items.map(function(it){
+    const on=Array.isArray(cur)?cur.indexOf(it[0])>=0:cur===it[0], id='so_'+name+'_'+it[0];
+    return'<label class="k-chip sochip'+(on?' on':'')+'"><input type="'+(type||'radio')+'" name="so_'+name+'" id="'+id+'" value="'+it[0]+'"'+
+      (on?' checked':'')+' onchange="soSync();uiDirty(this)">'+esc(it[1])+'</label>';
+  }).join('')+'</div>';
+}
+function soField(id,label,value,o){
+  o=o||{};
+  return'<label class="k-field'+(o.cls?' '+o.cls:'')+'"><span class="k-flabel">'+esc(label)+'</span>'+
+    '<input type="'+(o.type||'text')+'" id="'+id+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+
+    ' autocomplete="off"'+(o.place?' placeholder="'+esc(o.place)+'"':'')+' value="'+esc(value==null?'':String(value))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
+}
+function viewSuppOwn(p){
+  const id=p&&p.id||null, d=id?suppCustom().find(x=>x.id===id):null, x=id?suppMine().find(y=>y.id===id):null;
+  const sc=d&&d.sched||{kind:'daily',start:today()}, times=(x&&x.times&&x.times.length?x.times:(x&&x.time?[x.time]:['09:00']));
+  const wd=t('supp.own.wdShort').split(',');
+  /* what belongs to another kind or form starts hidden in the markup itself,
+     so a redraw never flashes it; soSync() keeps it right as choices change */
+  const form=d?d.form:'capsule', dep=kinds=>' sodep'+(kinds.split(' ').indexOf(sc.kind)<0?' sohide':'')+'" data-for="'+kinds;
+  let tf='';
+  for(let i=0;i<SO_TIMES;i++)tf+='<label class="sotime'+(i<Math.max(1,times.length)?'':' sohide')+'" data-i="'+i+'"><span class="k-flabel">'+esc(t('supp.own.timeN',{n:i+1}))+'</span>'+
+    '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
+  const body=uiStack(
+    soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh')}),
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+'</span><div class="sorow">'+
+      soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow'})+
+      '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit" onchange="uiDirty(this)">'+
+        SUPP_UNITS.map(u=>'<option value="'+u+'"'+((d?d.unit:'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
+      '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p></div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.sched'))+'</span>'+soChips('kind',SUPP_KINDS.map(k=>[k,t(SO_K.kind[k])]),sc.kind)+
+      '<div class="'+dep('every')+'">'+soField('so_every',t('supp.own.every'),sc.every||7,{mode:'numeric'})+'</div>'+
+      '<div class="'+dep('weekdays')+'">'+soChips('wd',[1,2,3,4,5,6,7].map(n=>[String(n),wd[n-1]]),(sc.days||[]).map(String),'checkbox')+'</div>'+
+      '<div class="sorow'+dep('cycle')+'">'+soField('so_on',t('supp.own.on'),sc.on||8,{mode:'numeric',cls:'grow'})+soField('so_off',t('supp.own.off'),sc.off||4,{mode:'numeric',cls:'grow'})+'</div>'+
+      '<div class="'+dep('every cycle weekdays daily')+'">'+soField('so_start',t('supp.own.start'),sc.start||today(),{type:'date'})+'</div>'+
+      '<div class="sotimes'+dep('daily every weekdays cycle train')+'">'+tf+
+        '<button type="button" class="k-btn ghost soaddt'+(times.length>=SO_TIMES?' sohide':'')+'" onclick="soMoreTime()">'+icon('plus',16)+esc(t('supp.own.addTime'))+'</button></div>'+
+      '<p class="tiny dim somsg'+dep('prn')+'">'+esc(t('supp.own.prnNote'))+'</p></div>',
+    '<div class="sodep'+(form==='injection'?'':' sohide')+'" data-for-form="injection">'+soChips('rot',[['1',t('supp.own.rotate')]],d&&d.rotate?'1':'','checkbox')+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.stock'))+'</span>'+
+      soField('so_left',t('supp.own.leftAny'),d&&d.stock?String(d.stock.left).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal'})+
+      '<p class="tiny dim somsg">'+esc(t('supp.own.stockNote'))+'</p></div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.watch'))+'</span>'+
+      soChips('on',[['sleep',tr('Сон')],['recovery',tr('Відновлення')],['train',tr('Тренування')],['energy',tr('Енергія')]],d?d.on:'energy')+'</div>',
+    '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.effect'))+'</span>'+
+      soChips('eff',[['chronic',tr('Діє тижнями')],['acute',tr('Того ж дня')]],d?d.effect:'chronic')+'</div>',
+    '<label class="k-field"><span class="k-flabel">'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this)">'+esc(d?d.note||'':'')+'</textarea></label>',
+    d?uiBtn(t('supp.own.del'),"suppDropAsk('"+d.id+"')",'danger'):''
+  );
+  return uiScreen({title:d?t('supp.own.edit'):t('supp.own.new'),body:'<div class="soform">'+body+'</div>',
+    bar:uiBtn(d?t('supp.own.save'):t('supp.own.add'),'suppOwnSave()','primary k-idle',' data-save')});
+}
+/* Show what belongs to the chosen kind and form; mark the chosen chips. */
+function soSync(){
+  const root=document.querySelector('.soform'); if(!root)return;
+  const v=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
+  const kind=v('kind'), form=v('form');
+  root.querySelectorAll('.sochip').forEach(l=>{const i=l.querySelector('input');l.classList.toggle('on',i.checked)});
+  root.querySelectorAll('[data-for]').forEach(e=>e.classList.toggle('sohide',e.dataset.for.split(' ').indexOf(kind)<0));
+  root.querySelectorAll('[data-for-form]').forEach(e=>e.classList.toggle('sohide',e.dataset.forForm!==form));
+  /* a time field with a value is always shown, so a draft brings all of them back */
+  root.querySelectorAll('.sotime').forEach(l=>{if(l.querySelector('input').value)l.classList.remove('sohide')});
+  const more=root.querySelector('.soaddt'); if(more)more.classList.toggle('sohide',!root.querySelector('.sotime.sohide'));
+}
+function soMoreTime(){const l=document.querySelector('.soform .sotime.sohide');if(l){l.classList.remove('sohide');const i=l.querySelector('input');i.focus()}soSync()}
+/* The form as the model takes it. Numbers typed with a comma are numbers. */
+function soRead(){
+  const root=document.querySelector('.soform'), $v=id=>{const e=root.querySelector('#'+id);return e?e.value.trim():''};
+  const num=s=>s===''?null:+String(s).replace(',','.').replace(/\s/g,'');
+  const pick=n=>{const c=root.querySelector('input[name="so_'+n+'"]:checked');return c?c.value:''};
+  const kind=pick('kind');
+  const times=[...root.querySelectorAll('.sotime:not(.sohide) input')].map(i=>i.value).filter(Boolean);
+  return{n:$v('so_n'),form:pick('form'),amount:num($v('so_amt')),unit:$v('so_unit'),
+    sched:{kind,start:$v('so_start')||today(),every:num($v('so_every')),on:num($v('so_on')),off:num($v('so_off')),
+      days:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value)},
+    times:kind==='prn'?[]:times,rotate:!!(root.querySelector('#so_rot_1')||{}).checked,
+    stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff')};
+}
+/* The schedule in a few words: "раз на 7 днів", "Пн, Чт · 2 рази на день". */
+function suppSchedText(id){
+  const d=suppCustom().find(x=>x.id===id), x=suppMine().find(y=>y.id===id); if(!d||!d.sched)return'';
+  const sc=d.sched, wd=t('supp.own.wdShort').split(','), k=x?suppSlots(x).length:1;
+  const base=sc.kind==='every'?t('supp.sched.every',{n:sc.every}):sc.kind==='cycle'?t('supp.sched.cycle',{on:sc.on,off:sc.off}):
+    sc.kind==='weekdays'?sc.days.map(n=>wd[n-1]).join(', '):t(SO_K.sched[sc.kind]);
+  return base+(k>1?' · '+t('supp.sched.times',{n:k}):'');
 }
 function suppOwnSave(){
-  const n=$('#so_n').value.trim(); if(!n){toast('Введи назву');return}
-  suppAddCustom({n,dose:$('#so_d').value,time:$('#so_t').value,on:$('#so_on').dataset.v,effect:$('#so_e').dataset.v});
-  save();suppPick();render();suppSync();
+  const o=soRead(), err=suppCustomError(o);
+  if(err){toast(t(SO_K.err[err]),{kind:'warn'});return}
+  const d=suppSaveCustom(o,SO_ID); if(!d)return;
+  uiFormDone('so:'+(SO_ID||'new'));
+  save();back();suppSync();
 }
 
 /* ---------- patterns ---------- */

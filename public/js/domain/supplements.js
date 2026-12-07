@@ -139,12 +139,90 @@ const SUPP_ON={train:'тренування',sleep:'сон',recovery:'відно�
    engine's targets and volume do not change because of them. */
 function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
 const suppDef=id=>SUPPS.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
-function suppAddCustom(o){
-  const s=suppEdit(), n=String(o&&o.n||'').trim().slice(0,40); if(!n)return null;
-  const d={id:'c_'+uid(),n,dose:String(o.dose||'').slice(0,30),at:'own',days:o.days==='train'?'train':'all',
-    effect:o.effect==='acute'?'acute':'chronic',on:SUPP_ON[o.on]?o.on:'energy',custom:true,g:'own',why:'',tip:''};
-  s.custom=suppCustom().concat([d]);
-  s.stack.push({id:d.id,dose:d.dose,time:hm(o.time)!=null?o.time:'09:00',days:d.days,auto:false});
+const suppOwnClock=d=>!!d&&(d.custom||d.at==='own');
+/* ---------- your own: the schedule, the dose, the stock ----------
+   A person adds what they really take — a supplement the catalogue does not
+   have, or a medicine — and it has to hold what they really do: 2 mg once a
+   week is not "every day at 09:00". The record (ST.supps.custom, one per id,
+   merged by id, removed only by a tombstone) carries:
+     n        the name as typed
+     amount   the dose as a number, or null — left empty, it reads "from my
+              doctor" and the app never fills it in (screen-supps.js)
+     unit     SUPP_UNITS
+     form     SUPP_FORMS; an injection may rotate its site (rotate, si)
+     sched    {kind, start, every, days, on, off} — SUPP_KINDS below
+     stock    {left} in the dose's unit, or null
+     note     the person's own words
+     info     {cls, status} from the lookup (domain/supp-safety.js), or null
+     at       when the person last changed it: two devices editing the same
+              record keep the newer one whole (CLAUDE.md, State)
+   The times live on the stack entry beside it (times[], time = the first),
+   as for a catalogue item, so the reminders and the day card read both alike. */
+const SUPP_UNITS=['mg','mcg','g','iu','ml','caps','tabs','drops','scoops'];
+const SUPP_FORMS=['capsule','tablet','powder','liquid','injection','drops','other'];
+const SUPP_SITES=['abdL','abdR','thighL','thighR','armL','armR'];
+const SUPP_KINDS=['daily','every','weekdays','cycle','train','prn'];
+/* The keys of their words, written out whole so the string checks can see
+   every one (test/strings.test.js). */
+const SUPP_UNIT_N={mg:'supp.unitN.mg',mcg:'supp.unitN.mcg',g:'supp.unitN.g',iu:'supp.unitN.iu',ml:'supp.unitN.ml',
+  caps:'supp.unitN.caps',tabs:'supp.unitN.tabs',drops:'supp.unitN.drops',scoops:'supp.unitN.scoops'};
+const SUPP_TIMES_MAX=6;
+/* The schedule as given, or null when it is not one. Refused, not mended:
+   a form that saved "every 0 days" as something else would lie about it. */
+function suppSched(o){
+  o=o||{};
+  const kind=SUPP_KINDS.includes(o.kind)?o.kind:null; if(!kind)return null;
+  const start=/^\d{4}-\d{2}-\d{2}$/.test(o.start||'')?o.start:today();
+  const int=(v,lo,hi)=>{const n=Math.round(+v);return isFinite(n)&&n>=lo&&n<=hi?n:null};
+  const out={kind,start};
+  if(kind==='every'){out.every=int(o.every,2,90);if(out.every==null)return null}
+  if(kind==='weekdays'){const d=[...new Set((o.days||[]).map(x=>int(x,1,7)).filter(x=>x!=null))].sort();if(!d.length)return null;out.days=d}
+  if(kind==='cycle'){out.on=int(o.on,1,52);out.off=int(o.off,1,52);if(out.on==null||out.off==null)return null}
+  return out;
+}
+/* What is wrong with a form, as a code the screen turns into a sentence
+   (supp.err.*), or '' when it can be saved. */
+function suppCustomError(o){
+  o=o||{};
+  if(!String(o.n||'').trim())return'name';
+  const a=o.amount==null||o.amount===''?null:+o.amount;
+  if(a!=null&&!(isFinite(a)&&a>0&&a<100000))return'amount';
+  if(!SUPP_UNITS.includes(o.unit||'mg'))return'amount';
+  const sc=o.sched||{};
+  if(!suppSched(sc))return sc.kind==='every'?'every':sc.kind==='weekdays'?'days':sc.kind==='cycle'?'cycle':'times';
+  const raw=(o.times||[]).map(String);
+  if(raw.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))return'times';
+  if(sc.kind!=='prn'&&!raw.length)return'times';
+  const l=o.stock&&o.stock.left!=null&&o.stock.left!==''?+o.stock.left:null;
+  if(l!=null&&!(isFinite(l)&&l>=0&&l<1e6))return'stock';
+  return'';
+}
+function suppSaveCustom(o,id){
+  o=o||{};
+  if(suppCustomError(o))return null;
+  const n=String(o.n).trim().slice(0,40), amount=o.amount==null||o.amount===''?null:+o.amount, unit=o.unit||'mg';
+  const form=SUPP_FORMS.includes(o.form)?o.form:'other', sched=suppSched(o.sched);
+  const times=sched.kind==='prn'?[]:[...new Set((o.times||[]).map(String))].sort().slice(0,SUPP_TIMES_MAX);
+  const left=o.stock&&o.stock.left!=null&&o.stock.left!==''?+o.stock.left:null;
+  const s=suppEdit(), list=suppCustom().slice(), i=id?list.findIndex(x=>x.id===id):-1;
+  const was=i>=0?list[i]:null;
+  const d=Object.assign({},was||{},{id:was?was.id:'c_'+uid(),n,amount,unit,form,sched,
+    rotate:form==='injection'&&!!o.rotate,si:was&&typeof was.si==='number'?was.si:-1,
+    stock:left==null?null:{left:Math.round(left*1000)/1000},note:String(o.note||'').slice(0,200),
+    info:o.info!==undefined?o.info:(was?was.info||null:null),
+    custom:true,g:'own',days:sched.kind==='train'?'train':'all',
+    effect:o.effect==='acute'?'acute':o.effect==='chronic'?'chronic':(was&&was.effect)||'chronic',
+    on:SUPP_ON[o.on]?o.on:(was&&SUPP_ON[was.on]?was.on:'energy'),why:'',tip:'',
+    at:Date.now()});
+  /* `at` on a catalogue item is its timing anchor ('pre', 'bed' …); on a
+     record of one's own it is the decision stamp the merge reads. Custom items
+     are always on their own clock — suppOwnClock() — so nothing confuses the two. */
+  delete d.dose;
+  if(i>=0)list[i]=d;else list.push(d);
+  s.custom=list;
+  const x=s.stack.find(y=>y.id===d.id);
+  const entry={id:d.id,time:times[0]||'',times,days:d.days,auto:false};
+  if(x)Object.assign(x,entry);else s.stack.push(entry);
   return d;
 }
 function suppDropCustom(id){const s=suppEdit();dropRec('supp',id);s.custom=suppCustom().filter(x=>x.id!==id);suppRemove(id)}
@@ -191,7 +269,7 @@ function suppIdeal(id,date){
   const d=suppDef(id), s=date?suppDayHours(suppState(),date):suppState(); if(!d)return'08:00';
   /* 00:00 is a real bedtime: `||` read it as missing and put "before bed" at 22:00. */
   const or=(v,d)=>v==null?d:v, tr=or(hm(s.train),1080), bed=or(hm(s.bed),1380), wake=or(hm(s.wake),450);
-  if(d.at==='own'){const x=suppState().stack.find(y=>y.id===id);return x?x.time:'09:00'}
+  if(suppOwnClock(d)){const x=suppState().stack.find(y=>y.id===id);return x?x.time:'09:00'}
   if(d.at==='pre')return hmStr(tr-(d.pre||45));
   if(d.at==='bed')return hmStr(bed-(d.bed||60));
   if(d.at==='wake')return hmStr(wake+15);       // before breakfast, on an empty stomach
@@ -213,31 +291,123 @@ function suppSet(id,o){
   if(o.auto){x.auto=true;x.time=suppIdeal(id)}
 }
 /* Times that follow the anchors move when the anchors do. */
-function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!==false&&d&&d.at!=='own')x.time=suppIdeal(x.id)})}
+function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!==false&&d&&!suppOwnClock(d))x.time=suppIdeal(x.id)})}
 
 /* Is it on the plan for this date? Training-day ones follow the week's plan
    (dayTargets' notion of a training day), so a rest day does not ask for
    pre-workout caffeine. */
 function suppDue(x,d){
+  const def=suppDef(x.id);
+  if(def&&def.custom&&def.sched)return suppDueSched(def.sched,d);
   if(x.days!=='train')return true;
+  return suppTrainDay(d);
+}
+function suppTrainDay(d){
   if(typeof weekTrainPlan!=='function')return true;
   const p=weekTrainPlan(weekStart(d));
   return !!p[d];
+}
+/* Days between two ISO dates, counted in local calendar days (noon, so a
+   clock change cannot make a day 23 or 25 hours long). */
+const suppDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function suppDueSched(sc,d){
+  if(sc.kind==='prn')return false;
+  const n=suppDays(sc.start,d); if(n<0)return false;
+  if(sc.kind==='every')return n%sc.every===0;
+  if(sc.kind==='weekdays'){const w=new Date(d+'T12:00:00').getDay()||7;return sc.days.includes(w)}
+  if(sc.kind==='cycle')return Math.floor(n/7)%(sc.on+sc.off)<sc.on;
+  if(sc.kind==='train')return suppTrainDay(d);
+  return true;
+}
+function suppDueOn(id,d){const x=suppMine().find(y=>y.id===id);return !!x&&suppDue(x,d)}
+/* The times of day it is taken: a catalogue item has one, its own item as many
+   as were given; as-needed has none. */
+function suppSlots(x){
+  const def=suppDef(x.id);
+  if(def&&def.custom&&def.sched&&def.sched.kind==='prn')return[];
+  const t=Array.isArray(x.times)&&x.times.length?x.times:[x.time];
+  return t.filter(v=>hm(v)!=null);
 }
 function suppToday(d){
   d=d||today();
   return suppMine().filter(x=>suppDue(x,d)).slice().sort((a,b)=>(hm(a.time)||0)-(hm(b.time)||0));
 }
 
-/* ---------- taken or not ---------- */
-const suppTaken=(id,d)=>{const l=suppState().log[d||today()];return l?l[id]:undefined};
+/* ---------- taken or not ----------
+   A day's entry is true / false for one dose a day (as it always was), and a
+   count for an item taken several times a day or as needed: how many of the
+   day's doses have been taken. Slot k of the day is taken when k < count. */
+const suppTaken=(id,d)=>{
+  const l=suppState().log[d||today()], v=l?l[id]:undefined;
+  if(typeof v!=='number')return v;
+  const x=suppMine().find(y=>y.id===id), k=x?suppSlots(x).length:1;
+  return k?(v>=k?true:undefined):(v>0?true:undefined);
+};
+function suppDoneCount(id,d){const l=suppState().log[d||today()], v=l?l[id]:undefined;return typeof v==='number'?v:(v===true?1:0)}
+const suppMulti=id=>{const x=suppMine().find(y=>y.id===id);return !!x&&suppSlots(x).length!==1};
 function suppMark(id,d,v){
   const s=suppEdit(), k=d||today();
   s.log[k]=s.log[k]||{};
-  if(v==null)delete s.log[k][id]; else s.log[k][id]=!!v;
+  const before=suppDoneCount(id,k);
+  if(suppMulti(id)){
+    const x=suppMine().find(y=>y.id===id), cap=suppSlots(x).length||99;
+    if(v==null)delete s.log[k][id];
+    else s.log[k][id]=Math.max(0,Math.min(cap,before+(v?1:-1)));
+  }else if(v==null)delete s.log[k][id]; else s.log[k][id]=!!v;
+  suppUsed(id,suppDoneCount(id,k)-before);
   /* A year is plenty to read a pattern from. */
   const cut=addDays(today(),-366);
   Object.keys(s.log).forEach(x=>{if(x<cut)delete s.log[x]});
+}
+/* A dose taken (+1) or put back (−1): the stock goes down or up by one dose,
+   and an injection's site moves on or back. */
+function suppUsed(id,n){
+  if(!n)return;
+  const def=suppCustom().find(x=>x.id===id); if(!def)return;
+  let changed=false;
+  if(def.stock&&typeof def.stock.left==='number'){
+    const per=def.amount!=null&&!/^(caps|tabs|drops|scoops)$/.test(def.unit)?def.amount:(def.amount||1);
+    def.stock.left=Math.max(0,Math.round((def.stock.left-n*per)*1000)/1000);changed=true;
+  }
+  if(def.rotate&&def.form==='injection'){
+    /* si is the last site used (−1: none yet). Forward it wraps round the
+       list; back from the first one it returns to "none yet". */
+    const L=SUPP_SITES.length, v=(typeof def.si==='number'?def.si:-1)+n;
+    def.si=v<-1?((v%L)+L)%L:v>=L?v%L:v;
+    changed=true;
+  }
+  if(changed)def.at=Date.now();
+}
+function suppNextSite(id){
+  const def=suppCustom().find(x=>x.id===id);
+  if(!def||!def.rotate||def.form!=='injection')return null;
+  return SUPP_SITES[((typeof def.si==='number'?def.si:-1)+1)%SUPP_SITES.length];
+}
+/* How long the stock lasts: what is left, in doses a day on average over the
+   schedule. As-needed has no average, so no estimate — only what is left. */
+const SUPP_LOW_DAYS=7;
+function suppPerDay(def,x){
+  const k=suppSlots(x).length, sc=def.sched; if(!sc||sc.kind==='prn')return null;
+  if(sc.kind==='every')return k/sc.every;
+  if(sc.kind==='weekdays')return k*sc.days.length/7;
+  if(sc.kind==='cycle')return k*sc.on/(sc.on+sc.off);
+  if(sc.kind==='train'){if(typeof weekTrainPlan!=='function')return k*3/7;const p=weekTrainPlan(weekStart(today()));return k*Object.values(p).filter(Boolean).length/7}
+  return k;
+}
+function suppStock(id){
+  const def=suppCustom().find(x=>x.id===id), x=suppMine().find(y=>y.id===id);
+  if(!def||!x||!def.stock||typeof def.stock.left!=='number')return null;
+  const left=def.stock.left, per=def.amount||1, pd=suppPerDay(def,x);
+  const days=pd?Math.floor(left/per/pd+1e-9):null;
+  return{left,days,low:days!=null&&days<=SUPP_LOW_DAYS};
+}
+/* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
+   free-text dose as it was typed; empty when left to the doctor. */
+function suppDoseText(id){
+  const def=suppDef(id); if(!def)return'';
+  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String((x&&x.dose)||def.dose||'')}
+  if(def.amount==null)return'';
+  return t(SUPP_UNIT_N[def.unit],{v:fmtNum(def.amount,{maximumFractionDigits:3})});
 }
 
 /* ---------- what clashes ----------
@@ -359,8 +529,11 @@ function suppSchedule(){
     const d=addDays(today(),i);
     suppToday(d).forEach(function(x){
       const def=suppDef(x.id);
-      const auto=x.auto!==false&&def.at!=='own';
-      out.push({date:d,time:auto?suppIdeal(x.id,d):x.time,id:x.id,name:def.n,taken:suppTaken(x.id,d)===true});
+      const auto=x.auto!==false&&!suppOwnClock(def);
+      const slots=auto?[suppIdeal(x.id,d)]:suppSlots(x), done=suppDoneCount(x.id,d);
+      slots.forEach(function(tm,k){
+        out.push({date:d,time:tm,id:x.id,name:def.n,taken:slots.length===1?suppTaken(x.id,d)===true:k<done});
+      });
     });
   }
   return out;

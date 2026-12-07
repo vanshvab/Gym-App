@@ -98,6 +98,7 @@ const LANG_SCREENS=[
   ['portion: own food',  "NAV=[];openPortion({name:'Fjordland · Proteinbowl',per:{kcal:153,p:10,c:17,f:4.4},units:[{n:'порція',g:400}],nut:{fiber:2.8,sugars:5.1,sat:0.7,sodium:308}})"],
   ['phase',         "NAV=[];phaseSheet()"],
   ['strategy',      "NAV=[{screen:'strategy',params:{}}]"],
+  ['own supplement',"NAV=[];suppOwn()"],
   ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
   ['weekly',        "NAV=[{screen:'weekly',params:{}}]"],
   ['weekly archive',"NAV=[{screen:'weeklyArchive',params:{}}]"],

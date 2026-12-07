@@ -30,6 +30,7 @@ function viewFor(cur,ob){
     if(cur.screen==='planPick')return viewPlanPick(cur.params);
     if(cur.screen==='planLook')return viewPlanLook(cur.params);
     if(cur.screen==='strategy')return viewStrategy();
+    if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='swap')return viewSwap(cur.params);

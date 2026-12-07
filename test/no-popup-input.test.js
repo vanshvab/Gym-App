@@ -32,7 +32,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const STILL_TYPING=[
   'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','importFilesSheet','peRenameDay','peRenamePlan','peSlot',
-  'bwSheet','gymSheet','importSheet','suppDetail','suppOwn','editNote','waterSheet',
+  'bwSheet','gymSheet','importSheet','suppDetail','editNote','waterSheet',
 ];
 
 /* Every function whose body renders a popup, with that body. */
