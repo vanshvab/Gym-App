@@ -17,7 +17,7 @@ function soreBlock(m,w,rec){
   let h='';
   /* Why this day and not the next in order — one line. */
   if(r.passed>=0&&r.because.length)h+='<p class="tiny dim" id="recwhy">'+esc(t(r.sore?'sore.becauseSore':'sore.because',
-    {mus:r.because.map(mn).join(', '),day:m.days[r.day].name}))+'</p>';
+    {mus:r.because.map(mn).join(', '),day:dayBare(m.days[r.day].name)}))+'</p>';
   if(said.length){
     const sore=said.filter(x=>x[1].level>0);
     h+='<div id="sorechk">'+uiRow({label:sore.length?t('sore.saidSore'):t('sore.saidOk'),

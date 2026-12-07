@@ -28,7 +28,7 @@ const NUMBOX='width:58px;padding:11px 4px;text-align:center;-moz-appearance:text
 function planState(from){
   const P={name:from?from.name:'',run:'meso',weeks:null,startRIR:3,endRIR:0,
     kind:from?from.kind:'custom',tpl:from?from.tpl:null,focus:from?from.focus:null,
-    days:from?from.days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
+    days:from?from.days.map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
   P.src=from&&from.src?from.src:null;
   /* What had to change to fit this gym and this body (domain/avoid.js). */
@@ -363,7 +363,7 @@ function viewMesoEdit(p){
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,di,si,w),0);
     h+='<div class="card peday" id="peday'+di+'">'+
       '<div class="pedayhead"><span class="idx">D'+(di+1)+'</span>'+
-      '<button class="grow pedayname" onclick="peRenameDay('+di+')"><b>'+esc(d.name)+'</b>'+
+      '<button class="grow pedayname" onclick="peRenameDay('+di+')"><b>'+esc(dayBare(d.name))+'</b>'+
         '<span class="tiny dim">'+(d.slots.length?d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets):'порожній')+'</span></button>'+
       '<button class="iconbtn plain" aria-label="'+esc(tr('Дії з днем'))+'" onclick="peDayMenu('+di+')">'+icon('more',18)+'</button></div>';
     if(!d.slots.length)h+='<p class="tiny muted" style="margin:10px 0 0">Додай вправи тут — або почни цей день у залі й додавай їх по ходу: після тренування збережу їх як цей день.</p>';
@@ -416,13 +416,13 @@ function peRenamePlan(){
 }
 function peRenameDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
-  sheet('<h3>Назва дня</h3><input type="text" id="pe_dn" value="'+esc(d.name)+'" maxlength="40" autocomplete="off" placeholder="Push, Ноги, Верх…" oninput="$(\'#pe_ok\').hidden=!this.value.trim()||this.value.trim()===this.defaultValue">'+
+  sheet('<h3>Назва дня</h3><input type="text" id="pe_dn" value="'+esc(dayBare(d.name))+'" maxlength="40" autocomplete="off" placeholder="Push, Ноги, Верх…" oninput="$(\'#pe_ok\').hidden=!this.value.trim()||this.value.trim()===this.defaultValue">'+
     '<button class="btn block primary" id="pe_ok" hidden style="margin-top:14px" onclick="if(planRenameDay(peM(),'+di+',$(\'#pe_dn\').value)){closeSheet();peRedraw()}">Зберегти</button>');
 }
 function peDayMenu(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
   const n=m.days.length;
-  sheet('<h3>'+esc(d.name)+'</h3>'+
+  sheet('<h3>'+esc(dayBare(d.name))+'</h3>'+
     '<div class="menu" style="margin-top:6px">'+
     '<button onclick="closeSheet();peRenameDay('+di+')"><span>Перейменувати</span><i>›</i></button>'+
     (n>1?'<button id="pedayorder" onclick="peDayOrderSheet()"><span>'+esc(t('train.dayOrder'))+'</span><i>›</i></button>':'')+
@@ -438,13 +438,13 @@ function peDayOrderSheet(){
   const m=peM(); if(!m)return;
   sheet('<h3>'+esc(t('train.dayOrder'))+'</h3><p class="tiny dim" style="margin:-4px 0 12px">'+esc(tr('Утримуй і тягни'))+'</p>'+
     '<div class="menu roword" data-sort="peDayOrderMove" data-sortarg="0">'+
-    m.days.map((d,i)=>'<div class="rorow" data-sortrow><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow"><b>'+esc(d.name)+'</b></span><span class="rograb">'+icon('drag',18)+'</span></div>').join('')+
+    m.days.map((d,i)=>'<div class="rorow" data-sortrow><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow"><b>'+esc(dayBare(d.name))+'</b></span><span class="rograb">'+icon('drag',18)+'</span></div>').join('')+
     '</div><button class="btn block primary" style="margin-top:14px" onclick="closeSheet()">'+esc(tr('Готово'))+'</button>');
 }
 function peDayOrderMove(_,from,to){planMoveDay(peM(),from,to);peRedraw();peDayOrderSheet()}
 function peDropDay(di){
   const m=peM(), d=m&&m.days[di]; if(!d)return;
-  confirmSheet('Видалити «'+d.name+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){
+  confirmSheet('Видалити «'+dayBare(d.name)+'»?','Його тренування лишаться в історії. День і його вправи зникнуть із плану.','Видалити',function(){
     planDropDay(peM(),di);peRedraw();
   });
 }

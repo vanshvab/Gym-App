@@ -12,9 +12,16 @@
    few and as light as gets the lifter ready):
      working weight 60 kg or more  → 40 % × 8, 60 % × 5, 80 % × 3
      under 60 kg                   → 50 % × 8, 75 % × 4
-   each rounded to what the gym loads (meso.js roundLoad), never under an
-   empty bar for a bar lift, never as heavy as the working weight, and no two
-   the same. Switched off with settings.autoWarm === false. */
+   each rounded to what the gym loads, never under an empty bar for a bar
+   lift, never as heavy as the working weight, and no two the same. A barbell
+   warm-up is a load this gym's bar and plates make exactly (plates.js
+   plateNearest, the lifter's own gym record); anything else rounds to the
+   usual step (meso.js roundLoad). Switched off with settings.autoWarm ===
+   false.
+
+   Each set the ramp makes carries `gw`, the weight the app chose. The set
+   check (validate.js) does not question a number the app chose itself: a
+   27.5 kg warm-up before 70 kg was flagged as "not on your 5 kg step". */
 
 const WARM_HEAVY_KG=60;
 const WARM_STEPS_HEAVY=[[0.4,8],[0.6,5],[0.8,3]];
@@ -26,9 +33,10 @@ const autoWarmOn=()=>!(ST.settings&&ST.settings.autoWarm===false);
 /* The ramp for a working weight W on movement ex: [{w, reps}]. */
 function warmupRamp(W,ex){
   if(!(W>0)||!ex)return[];
-  const bar=WARM_BAR[ex.eq]||0, out=[];
+  const G=ex.eq==='barbell'?plateGym():null;
+  const bar=G?G.bar:(WARM_BAR[ex.eq]||0), out=[];
   (W>=WARM_HEAVY_KG?WARM_STEPS_HEAVY:WARM_STEPS_LIGHT).forEach(([p,reps])=>{
-    let w=roundLoad(W*p);
+    let w=G?plateNearest(W*p,G.bar,G.plates):roundLoad(W*p);
     if(bar&&w<bar)w=bar;
     if(!(w>0)||w>=W)return;
     if(out.length&&out[out.length-1].w===w)return;

@@ -118,6 +118,19 @@ function targetRIR(m,w,exId){
    (dl). RP adds sets only when recovery warrants it, so a new plan is flat:
    week 1's count carried forward, and feedback moves it from there. The old
    built-in "+1 set every second week" guess is gone.                         */
+/* A day's name without a number the app already shows. A routine imported
+   as "D1 - Upper Heavy" was drawn as "D1 · D1 - Upper Heavy" everywhere the
+   app puts its own D1 in front, and after a reorder the copied number is
+   wrong anyway. So a leading day number — D1, Д1, Day 1, День 1, Dag 1,
+   followed by a dash, dot, colon, bar or space — is dropped; a name that is
+   nothing but the number keeps it. Applied where a plan is made (newMeso) and
+   where a name is drawn, so plans stored before this read clean too. */
+const DAY_NUM_PREFIX=/^\s*(?:d|д|day|день|dag)\s*\d{1,2}(?:\s*[-–—·:.|/)]+\s*|\s+)(?=\S)/iu;
+function dayBare(name){
+  const s=String(name==null?'':name), b=s.replace(DAY_NUM_PREFIX,'').trim();
+  return b||s.trim();
+}
+
 function newMeso(o){
   /* A plain plan starts with the one week it is in and a flat reserve; the
      length and the two ends of a ramp are a block's to choose. */
@@ -128,7 +141,7 @@ function newMeso(o){
   const m={id:uid(),name:o.name,weeks,start:o.start||today(),goal:o.goal||ST.profile.goal,
     startRIR:sR,endRIR:eR,rirs:rirSchedule(weeks,sR,eR),active:true,
     kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
-    days:o.days.filter(d=>d.slots.length).map(d=>({name:d.name,slots:d.slots.map(s=>{
+    days:o.days.filter(d=>d.slots.length).map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>{
       const rr=repRange(exById(s.exId)), n=clamp(Math.round(s.sets)||3,1,SLOT_MAX);
       const sl={exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
         rest:s.rest||ST.settings.rest,ws:Array(weeks).fill(n),dl:Math.max(1,Math.round(n/2))};

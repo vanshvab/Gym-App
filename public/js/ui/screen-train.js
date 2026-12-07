@@ -99,7 +99,7 @@ function viewTrainBody(m){
     const sets=d.slots.reduce((a,_,si)=>a+plannedSets(m,i,si,w),0);
     const empty=!d.slots.length;
     h+='<button class="daycard '+(done?'done':'')+(i===recIdx?' next':'')+'" data-day="'+i+'" onclick="'+(empty&&!done?'emptyDay(\''+m.id+'\','+i+','+w+')':'startDay(\''+m.id+'\','+i+','+w+')')+'">'+
-      '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(d.name)+'</span>'+
+      '<span class="idx">D'+(i+1)+'</span><span class="grow"><span class="nm">'+esc(dayBare(d.name))+'</span>'+
       '<div class="tiny muted">'+(empty?esc(tr('порожній — заповни або почни й додавай по ходу')):d.slots.length+' '+exWord(d.slots.length)+' · '+sets+' '+setWord(sets))+'</div></span>'+
       (done?'<span class="pill ok">Готово</span>':i===recIdx?'<span class="pill">'+esc(t('train.nextDay'))+'</span>':'<span class="dim">›</span>')+'</button>';
   });
@@ -119,7 +119,7 @@ function viewTrainBody(m){
 }
 function emptyDay(id,i,w){
   const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;
-  sheet('<h3>'+esc(d.name)+'</h3>'+
+  sheet('<h3>'+esc(dayBare(d.name))+'</h3>'+
     '<p class="muted sm" style="margin-top:6px">У плані цей день ще порожній.</p>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')">Почати й додавати по ходу</button>'+
     '<p class="tiny muted center" style="margin:6px 0 0">Після тренування вправи збережуться як цей день.</p>'+
@@ -134,7 +134,7 @@ function otherDaySheet(id){
   sheet('<h3>'+esc(t('train.otherDayTitle'))+'</h3><div class="menu emenu">'+
     openDays(m,w).map(i=>{
       const d=m.days[i], tired=dayMuscles(m,i).filter(k=>recent[k]);
-      return'<button data-day="'+i+'" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')"><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow">'+esc(d.name)+
+      return'<button data-day="'+i+'" onclick="closeSheet();startDay(\''+id+'\','+i+','+w+')"><span class="emic"><b>D'+(i+1)+'</b></span><span class="grow">'+esc(dayBare(d.name))+
         '<small>'+esc(i===rec?t('train.recommended'):tired.length?t('train.tiredLine',{list:tired.map(mn).join(', ')}):t('train.restedLine'))+'</small></span></button>';
     }).join('')+'</div>');
 }
@@ -144,7 +144,7 @@ function endWeekSheet(id){
   const w=mesoWeek(m), S=weekSkipSummary(m,w);
   sheet('<h3>'+esc(t('train.endWeekQ',{w:w}))+'</h3>'+
     '<p class="muted sm" id="endsum">'+esc(t('train.skippedDays',{n:S.days.length}))+': '+
-      esc(S.days.map(d=>'D'+(d+1)+' '+m.days[d].name).join(', '))+'</p>'+
+      esc(S.days.map(d=>'D'+(d+1)+' '+dayBare(m.days[d].name)).join(', '))+'</p>'+
     (S.mus.length?'<p class="muted sm" style="margin-top:8px">'+esc(t('train.skippedMus',{list:S.mus.map(mn).join(', ')}))+'</p>':'')+
     '<p class="tiny dim" style="margin-top:8px">'+esc(t('train.endWeekHow'))+'</p>'+
     '<div class="row" style="margin-top:14px"><button class="btn grow" onclick="closeSheet()">'+esc(tr('Скасувати'))+'</button>'+
@@ -394,13 +394,13 @@ function beginDay(m,dayIdx,week){
      before the plan snapshot, which reads working sets only. */
   if(autoWarmOn())warmupTargets(entries).forEach(i=>{
     const en=entries[i], W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
-    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true}));
+    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w}));
     en.sets=ramp.concat(en.sets);
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
   ST.draft={id:uid(),date:today(),started:Date.now(),mesoId:m.id,week,dayIdx,fb:soreFb,
-    dayName:'D'+(dayIdx+1)+' · '+day.name+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:day.name,w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,fin:{}};
+    dayName:'D'+(dayIdx+1)+' · '+dayBare(day.name)+' · '+(dl?'DELOAD':'W'+week),title:{n:dayIdx+1,name:dayBare(day.name),w:week,dl:!!dl},entries,plan:planSnapshot(entries),rest:null,fin:{}};
   VW=null;LOGY=0;save();openLog();
 }
 
@@ -1285,10 +1285,13 @@ function blockPick(v){const m=ST.mesos.find(x=>x.id===window.__blockId);if(m)blo
 
 /* The workout's title in the reader's language: day, its name as the lifter
    wrote it, week ("D1 · Upper Heavy · W4", "Д1 · Upper Heavy · Т4"). The
-   stored dayName stays as it was for the history and exports. */
+   stored dayName stays English for the history and exports. The name goes
+   through dayBare (meso.js): a day imported as "D1 - Upper Heavy" read
+   "D1 · D1 - Upper Heavy · W…" and ran off the header on an SE. */
 function draftTitle(d){
   if(!d)return'—';
   const T=d.title;
   if(!T||typeof T!=='object')return d.dayName||'—';
-  return T.dl?t('train.logTitleDl',{n:T.n,name:T.name}):t('train.logTitle',{n:T.n,name:T.name,w:T.w});
+  const name=dayBare(T.name);
+  return T.dl?t('train.logTitleDl',{n:T.n,name}):t('train.logTitle',{n:T.n,name,w:T.w});
 }

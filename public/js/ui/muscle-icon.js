@@ -108,9 +108,13 @@ function musIcon(e,size){
 function exPic(e,size){
   const s=size||30, label=(e&&typeof mn==='function'&&musIconKey(e))?mn(musIconKey(e)):'';
   const ph=e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
-  if(ph)return '<span class="exthumb ph" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+
-    '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
-  const box='<span class="exthumb eq" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">';
   const src='img/eq/'+((e&&e.eq&&EQ_ICONS[e.eq])?e.eq:'other')+'.svg';
-  return box+'<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i></span>';
+  const eqIcon='<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i>';
+  /* The photo lies over the equipment icon in the same cell: while it loads,
+     and for good when it cannot (offline, the photo host blocked), the icon
+     shows. Removing a failed photo used to leave an empty grey square beside
+     the exercise's name in the logger. */
+  if(ph)return '<span class="exthumb ph" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+eqIcon+
+    '<img src="'+EXIMG_BASE+ph+'/1.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>';
+  return '<span class="exthumb eq" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+eqIcon+'</span>';
 }

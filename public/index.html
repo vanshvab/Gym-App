@@ -2020,7 +2020,9 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 .exhpic{flex:none;padding:0;border-radius:24%;line-height:0;margin-top:4px}
 .exhpic .exthumb{border-radius:22%}
 .exthumb img{display:block;width:100%;height:100%;object-fit:contain}
-.exthumb.ph{background:var(--ctl)}
+.exthumb.ph{background:var(--ctl);display:inline-grid;grid-template:100% / 100%;place-items:center}
+.exthumb.ph>*{grid-area:1/1}
+.exthumb.ph i{width:58%;height:58%;background:var(--fg-2)}
 .exthumb.ph img{object-fit:cover}
 .exframe.fig{background:var(--ctl)}
 .exframe.fig img{inset:4%;width:92%;height:92%;object-fit:contain}

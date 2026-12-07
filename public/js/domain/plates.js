@@ -51,3 +51,21 @@ function platesFor(total,bar,plates){
   out.exact=rest<1e-6;
   return out;
 }
+
+/* The load nearest to `total` that this bar and these plates can make
+   exactly, never under the empty bar; a tie goes to the lighter one. Every
+   plate is taken to come in pairs as often as needed, so any sum of the
+   plates per side is a load the gym can put on the bar — found by counting
+   the reachable per-side sums in 0.25 kg units (no plate is finer), which is
+   exact for odd sets too (no 1.25 kg, a 2 kg pair) where greedy is not. */
+function plateNearest(total,bar,plates){
+  if(!(total>bar))return bar;
+  const U=4, list=(plates||[]).map(p=>Math.round(p*U)).filter(p=>p>0);
+  if(!list.length)return bar;
+  const want=(total-bar)/2*U, top=Math.ceil(want)+Math.max.apply(null,list);
+  const can=new Uint8Array(top+1); can[0]=1;
+  for(let s=1;s<=top;s++)for(const p of list)if(s>=p&&can[s-p]){can[s]=1;break}
+  let best=0, gap=Infinity;
+  for(let s=0;s<=top;s++)if(can[s]){const g=Math.abs(s-want);if(g<gap-1e-9){gap=g;best=s}}
+  return Math.round((bar+2*best/U)*1000)/1000;
+}

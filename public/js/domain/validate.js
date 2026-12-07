@@ -229,10 +229,15 @@ function judgeSet(s,ctx){
     }
   }
 
-  /* 7. A load the plates cannot make. */
-  if(w>0&&!swapped&&!flags.some(f=>f.field==='w')){
+  /* 7. A load the plates cannot make. Not asked of a number the app chose
+     itself — a warm-up the ramp built (`gw`, warmup.js, rounded to this gym's
+     plates) or the plan's own target — and a warm-up is not held to the step
+     of the working sets: it is lighter, loaded with the small plates, and
+     the profile above never learns from it (workSets leaves warm-ups out). */
+  const appChose=(s.gw!=null&&+s.gw===w)||(!s.warm&&+tgt.w>0&&+tgt.w===w);
+  if(w>0&&!swapped&&!appChose&&!flags.some(f=>f.field==='w')){
     const c=Math.round(w*100);
-    if(p.step&&c%Math.round(p.step*100)!==0)
+    if(p.step&&!s.warm&&c%Math.round(p.step*100)!==0)
       add('step','w',kgStr(w)+' кг не лягає на крок '+kgStr(p.step)+' кг, яким досі змінювалась вага в цій вправі.');
     else if(c%25!==0)
       add('step','w',kgStr(w)+' кг — звичайними млинцями й кроком тренажера таку вагу не скласти.');
