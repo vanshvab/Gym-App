@@ -9,15 +9,49 @@
    ============================================================ */
 function CL(){ if(!ST.cloud)ST.cloud={token:null,user:null,synced:{},email:''}; return ST.cloud }
 
+/* How long a request may take before the person is told so. Photos read by
+   AI, the AI coach and the whole-state sync are slow by nature. */
+const API_TIMEOUT={normal:30000,slow:90000,slowPaths:/^(ai\/|import\/(vision|suggest|hevy-link)|food\/label|state$)/};
+
+/* One request to the Worker. Every way it can fail ends as an Error with a
+   sentence the person can act on, in their language, and a `code` a screen
+   can branch on — never a raw "Failed to fetch":
+     offline      the phone has no connection
+     unreachable  it has one, but the server cannot be reached
+     timeout      the server did not answer in time
+     server       the server failed (5xx) — not the person's doing
+     <server's>   a refusal the server explains: {error:{code,message}}, or {error:'area.key'}
+                  (that string is the code), or {error:'a sentence'} (code 'refused');
+                  .status is the HTTP status, the message is the server's own words
+   A request the caller cancelled (its own AbortSignal) is rethrown as it is. */
+/* The sentence for a key, or the key itself where core/lang.js is not loaded
+   (a headless harness), which is what t() returns for a key it does not know. */
+const apiSay=(k,p)=>typeof t==='function'?t(k,p):k;
 async function api(path,opts){
   opts=opts||{};
   const h=Object.assign({},opts.headers||{});
   if(opts.body!==undefined){h['content-type']='application/json';opts.body=JSON.stringify(opts.body)}
   if(CL().token)h.authorization='Bearer '+CL().token;
-  const res=await fetch('/api/'+path,Object.assign({},opts,{headers:h}));
+  const limit=opts.timeout||(API_TIMEOUT.slowPaths.test(path)?API_TIMEOUT.slow:API_TIMEOUT.normal);
+  const clock=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(limit):null;
+  const signal=opts.signal&&clock&&AbortSignal.any?AbortSignal.any([opts.signal,clock]):(opts.signal||clock||undefined);
+  const fail=(code,msg,status)=>{const e=new Error(msg);e.code=code;e.status=status||0;return e};
+  let res;
+  try{res=await fetch('/api/'+path,Object.assign({},opts,{headers:h,signal}))}
+  catch(e){
+    if(opts.signal&&opts.signal.aborted)throw e;                       // the caller cancelled it
+    if(e&&e.name==='TimeoutError'||(clock&&clock.aborted))throw fail('timeout',apiSay('net.slow'));
+    if(typeof navigator!=='undefined'&&navigator.onLine===false)throw fail('offline',apiSay('net.offline'));
+    throw fail('unreachable',apiSay('net.unreachable'));
+  }
   let data={}; try{data=await res.json()}catch(e){}
   if(res.status===401&&CL().token){CL().token=null;CL().user=null;save()}
-  if(!res.ok){const e=new Error(data.error||('Помилка '+res.status));e.status=res.status;e.data=data;throw e}
+  if(!res.ok){
+    const er=data&&data.error, said=typeof er==='string'?er:(er&&typeof er.message==='string'?er.message:'');
+    const e=res.status>=500&&(!said||res.status===500)?fail('server',apiSay('net.server'),res.status)
+      :fail(er&&er.code||(/^[a-z][a-z_]*(\.[a-z_]+)+$/.test(said)?said:(res.status>=500?'server':'refused')),said||apiSay('net.failed',{n:res.status}),res.status);
+    e.data=data;throw e;
+  }
   return data;
 }
 const signedIn=()=>!!(CL().token&&CL().user);
