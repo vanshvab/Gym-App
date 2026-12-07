@@ -2364,9 +2364,11 @@ textarea{resize:vertical;min-height:76px}
 /* ---- a food's page ---- */
 .phead{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-right:36px}
 .fdnums{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px;align-items:end;text-align:center}
-.fdn{display:flex;flex-direction:column;align-items:center;gap:2px}
-.fdn b{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.fdn{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.fdn b{font-size:24px;font-weight:700;letter-spacing:-.02em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdn:first-child b{font-size:36px}
+.fdn b.long{font-size:18px}
+.fdn:first-child b.long{font-size:26px}
 .fdn span{font-size:12px;color:var(--fg-3)}
 .fdpill{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;margin-bottom:4px;background:var(--ctl)}
 .fdpill.p{color:var(--signal)}.fdpill.f{color:var(--warn)}.fdpill.c{color:var(--cool)}

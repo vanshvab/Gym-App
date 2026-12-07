@@ -306,7 +306,7 @@ function pickTime(){return FHOUR==null?null:FHOUR*60}
    nothing to anybody. */
 function logFood(o){
   const d=o.date||today(), was=dayFood(d).length;
-  addFood(o);
+  if(!addFood(o))return null;
   if(typeof junkFirst!=='function'||d!==today())return null;
   return junkFirst(o,{before:was,protein:mealGoal('p'),meals:mealsPerDay()});
 }
@@ -965,17 +965,25 @@ function viewPortion(){
        unit there is nothing to choose and no control. */
     (units.length>1?'<div class="seg fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
         return'<button type="button" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="pfPickUnit('+i+')">'+esc(x.n)+((x.n==='г'||x.n==='мл')?'':' · '+fnum(x.g,1)+' г')+'</button>'}).join('')+'</div>':'');
-  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" value="'+esc(PFST.q)+'" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
+  const bar='<label class="fdamt grow"><input type="text" inputmode="decimal" autocomplete="off" id="pf_q" maxlength="8" value="'+esc(PFST.q)+'" onfocus="pfSel(this)" onmouseup="if(this._sel){this._sel=0;event.preventDefault()}" oninput="pfCalc()" aria-label="'+esc(tr('Кількість'))+'">'+
       '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
     uiBtn('Додати','savePortion()','primary');
   return uiScreen({body:body,bar:bar});
 }
+/* The amount box opens holding the last portion. Focused, all of it is
+   selected, so what is typed replaces it: typing 250 into "100" gave
+   "100250". The selection waits a tick (iOS places the caret after focus),
+   and the mouseup that ends a click is kept from undoing it. */
+function pfSel(el){el._sel=1;setTimeout(function(){try{el.setSelectionRange(0,el.value.length)}catch(e){}},0)}
 /* Grams for what is in the amount box now. */
 function pfGrams(){
   const q=decNum(($('#pf_q')||{}).value), u=PFU[+(($('#pf_u')||{}).value)||0]||PFU[0];
   return (q>0?q:0)*u.g;
 }
 function pfBody(g){
+  /* Past the limit nothing is worked out: 553 300 kcal on screen is a number
+     nobody ate, and the line above the columns says what to fix. */
+  const over=g>FOOD_MAX_G; if(over)g=0;
   const f=PF, k=g/100, kc=f.per.kcal*k, p=macroOr0(f.per.p)*k, fa=macroOr0(f.per.f)*k, c=macroOr0(f.per.c)*k;
   /* Shares of the energy only when all three are known: with one missing
      the other two would be shown as a bigger part than they are. */
@@ -983,7 +991,7 @@ function pfBody(g){
   const e=4*p+9*fa+4*c||1;
   const col=function(v,l,share,cls){
     return'<div class="fdn">'+(share==null?'<i class="fdpill" style="visibility:hidden">0%</i>':'<i class="fdpill '+cls+'">'+Math.round(share*100)+'%</i>')+
-      '<b class="num">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
+      '<b class="num'+(String(v).length>4?' long':'')+'">'+v+'</b><span>'+esc(tr(l))+'</span></div>';
   };
   const tg=dayTargets(foodDay());   // not `t`: that is the text function
   /* v is null for a macro the source did not give: an empty ring and a dash. */
@@ -991,8 +999,10 @@ function pfBody(g){
     const pct=goal>0&&v!=null?v/goal:0;
     return'<div class="fdring">'+miniRing(pct,colr)+'<b class="num">'+(goal>0&&v!=null?Math.round(pct*100)+'%':'—')+'</b><span>'+esc(tr(l))+'</span></div>';
   };
-  return'<div class="fdnums">'+col(fnum(kc),'Калорії',null,'')+col(macroTxt(f.per.p,k,1),'Білок',all?4*p/e:null,'p')+
-      col(macroTxt(f.per.f,k,1),'Жири',all?9*fa/e:null,'f')+col(macroTxt(f.per.c,k,1),'Вуглеводи',all?4*c/e:null,'c')+'</div>'+
+  const dash=function(x){return over?'—':x};
+  return(over?'<p class="tiny" id="pf_over" role="alert" style="color:var(--bad);margin:0 0 8px">'+esc(pfOverText())+'</p>':'')+
+    '<div class="fdnums'+(over?' dim':'')+'">'+col(dash(fnum(kc)),'Калорії',null,'')+col(dash(macroTxt(f.per.p,k,1)),'Білок',all&&!over?4*p/e:null,'p')+
+      col(dash(macroTxt(f.per.f,k,1)),'Жири',all&&!over?9*fa/e:null,'f')+col(dash(macroTxt(f.per.c,k,1)),'Вуглеводи',all&&!over?4*c/e:null,'c')+'</div>'+
     (all?'':'<p class="tiny muted" id="pf_gap" style="margin-top:8px">'+esc(t('food.macroUnknown'))+'</p>')+
     '<div class="sectitle" style="margin-top:18px">Частка від цілей дня</div>'+
     '<div class="fdrings">'+ring(kc,+tg.kcal,'Калорії','var(--hi)')+ring(macroKnown(f.per.p)?p:null,+tg.p,'Білок','var(--signal)')+
@@ -1064,6 +1074,13 @@ function pfDetails(f){
     done(nutFromFDC((hit.nut||[]).map(x=>({nutrientNumber:x.n,value:x.v}))));
   }).catch(fail)}
 }
+/* Said in the unit the box is in: "up to 5000 g", or "up to 25 pieces" when
+   a piece weighs 200 g. */
+function pfOverText(){
+  const u=PFU[+(($('#pf_u')||{}).value)||(PFST?PFST.u:0)]||PFU[0];
+  const max=Math.floor(FOOD_MAX_G/u.g*10)/10;
+  return t('food.tooMuch',{max:fmtNum(max)+' '+tr(u.n)});
+}
 function pfCalc(){
   const q=$('#pf_q'); if(PFST&&q)PFST.q=q.value;
   const g=pfGrams();
@@ -1079,7 +1096,7 @@ function pfPickUnit(i){
 }
 function pfUnit(){
   const u=PFU[+(($('#pf_u')||{}).value)||0]; const q=$('#pf_q');
-  if(q)q.value=(u.n==='г'||u.n==='мл')?'100':'1';
+  if(q){q.value=(u.n==='г'||u.n==='мл')?'100':'1';if(document.activeElement===q)pfSel(q)}
   pfCalc();
 }
 function pfFav(){
@@ -1092,6 +1109,7 @@ function pfFav(){
 function toCustom(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
 function savePortion(){
   const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
+  if(!foodAmountOk(g)){toast(pfOverText());const q=$('#pf_q');if(q){q.focus()}return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
     date:foodDay(),t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом'}));

@@ -45,6 +45,7 @@ strings('food',{
   notNow:         ['Not now', 'Не зараз'],
 
   /* macros a source leaves out (🍽 food tracker) */
+  tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],
   macroUnknown: ['The source gives no number for the macros marked —. They are left out of the day’s totals, not counted as 0.',
                  'Для макросів із позначкою — у джерелі немає числа. Вони не рахуються як 0 — їх просто немає в сумі дня.'],
   dayAhead:     ['This day hasn’t come yet: plan food here. Water and supplements are ticked on the day, and planned food counts in no total until then.',

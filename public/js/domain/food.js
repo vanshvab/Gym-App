@@ -41,7 +41,14 @@ function foodGaps(list){
 /* Minutes since midnight, which is how an entry carries its clock: one small
    number, no time zone and no parsing, and it sorts. */
 const minsNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+/* The most one entry can hold: 5 kg of a food, or 5 l of a drink. That is
+   past anything eaten at one sitting (a whole big watermelon is about that),
+   so more is a typing slip, not a meal — "100" left in the box with "250"
+   typed after it made 100 250 g. Refused and said, never trimmed to fit. */
+const FOOD_MAX_G=5000;
+const foodAmountOk=g=>isFinite(g)&&+g>0&&+g<=FOOD_MAX_G;
 function addFood(o){
+  if(!foodAmountOk(o.g))return false;
   const t=(o.t==null||!isFinite(o.t))?minsNow():clamp(Math.round(o.t),0,1439);
   const e={id:uid(),date:o.date||today(),t:t,name:o.name,g:o.g,per:o.per,meal:o.meal||'Прийом',code:o.code||null};
   /* The amount as the person entered it — "2 шт", "1 порція" — next to the
@@ -56,6 +63,7 @@ function addFood(o){
     .concat(ST.food.recent.filter(x=>foodKey(x)!==key)).slice(0,40);
   if(ST.food.fav)ST.food.fav.forEach(function(x){if(foodKey(x)===key){x.g=o.g;x.qty=e.qty||null;x.unit=e.unit||null}});
   save();
+  return true;
 }
 
 /* ---------- favourites ----------
