@@ -136,3 +136,66 @@ function planRepeatWeek(m){
   m.weeks++;
   return save();
 }
+
+/* ---------- the length of a block ----------
+   How many weeks of accumulation before the deload: 3 to 8, chosen when the
+   plan starts and changeable while it runs, never below the week the lifter
+   is in (weeks trained keep their RIR; the rest is recomputed). RP runs 4–6
+   weeks of accumulation for most; a newer lifter recovers between sessions
+   faster and can climb longer, an advanced one meets fatigue sooner.
+   (RP, "Mesocycle progression" help article and The Renaissance Diet / Scientific
+   Principles of Hypertrophy Training: MEV to MRV over a mesocycle, usually
+   4–6 weeks, then a deload.)
+
+   The recommendation, strongest first:
+     learned   the length the lifter's own blocks showed and the lifter
+               accepted (meso.js learnedWeeks, from the self-learning)
+     level     from the block draft's answer: new 6, intermediate 5, advanced 4
+     forecast  when no level was given: how many weeks the plan's own sets
+               take to reach MAV (meso.js rampForecast)
+   The lifter's own choice always stands over all three; the deload can still
+   come earlier when fatigue piles up (the engine's own signal). */
+const BLOCK_MIN=3, BLOCK_MAX=8;
+const LEVEL_WEEKS={new:6,mid:5,adv:4};
+function blockWeeksRec(days){
+  const own=learnedWeeks(); if(own)return{weeks:own,why:'learned'};
+  const lv=ST.planDraft&&ST.planDraft.level;
+  if(LEVEL_WEEKS[lv])return{weeks:LEVEL_WEEKS[lv],why:'level'};
+  return{weeks:clamp(rampForecast(days||[]).weeks,BLOCK_MIN,BLOCK_MAX),why:'forecast'};
+}
+/* A running block's length can change until its deload starts. */
+function blockCanResize(m){return !!m&&!m.plain&&!mesoFinished(m)&&!isDeload(m,mesoWeek(m))}
+/* The week in progress counts as kept once a day of it is logged. */
+function blockKept(m){
+  const w=mesoWeek(m), started=ST.sessions.some(s=>s.mesoId===m.id&&s.week===w);
+  return w-1+(started?1:0);
+}
+function blockWeeksMin(m){return Math.max(BLOCK_MIN,blockKept(m),1)}
+/* The RIR of every accumulation week for a length of n: the weeks already
+   kept as they were, the rest from the schedule for n weeks, never above the
+   week before it (RIR only comes down inside a block). */
+function blockRirsFor(m,n){
+  const old=(m.rirs&&m.rirs.length>=m.weeks)?m.rirs:rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  const fresh=rirSchedule(n,m.startRIR,m.endRIR), keep=old.slice(0,Math.min(blockKept(m),n));
+  const out=keep.slice(); let last=keep.length?keep[keep.length-1]:Infinity;
+  for(let i=keep.length;i<n;i++){const v=Math.min(fresh[i],last);out.push(v);last=v}
+  return out;
+}
+/* Change a running block to n accumulation weeks. A new week takes the sets
+   of the week before it (the progression adds from there); a shortened block
+   drops weeks not yet trained. The deload's sets stay. */
+function blockSetWeeks(m,n){
+  if(!blockCanResize(m))return false;
+  n=clamp(Math.round(+n)||0,blockWeeksMin(m),BLOCK_MAX);
+  if(n===m.weeks)return false;
+  m.rirs=blockRirsFor(m,n);
+  m.days.forEach(d=>d.slots.forEach(sl=>{
+    if(sl.dl===undefined)sl.dl=sl.ws.length>m.weeks?sl.ws[sl.ws.length-1]:sl.ws[m.weeks-1];
+    const ws=sl.ws.slice(0,m.weeks);
+    while(ws.length<n)ws.push(ws[ws.length-1]);
+    ws.length=n; sl.ws=ws;
+  }));
+  Object.keys(m.mus||{}).forEach(k=>{const r=m.mus[k]&&m.mus[k].resume;if(r&&r.week>n)r.week=n});
+  m.weeks=n;
+  return save();
+}

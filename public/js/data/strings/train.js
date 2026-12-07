@@ -199,3 +199,19 @@ strings('pain',{
   saved:  ['Marked: {area}', 'Позначено: {area}'],
   hold:   ['Loads a painful place ({area}): weight held, a swap is one tap away', 'Навантажує болюче місце ({area}): вага не росте, заміна — в одну дію'],
 });
+
+/* the length of a block (domain/plan-list.js, blockSheet) */
+strings('block',{
+  weekOf:     ['Week {w} of {n}', 'Тиждень {w} з {n}'],
+  shape:      {en:{one:'{n} week building + deload', other:'{n} weeks building + deload'},
+               uk:{one:'{n} тиждень накопичення + розвантаження', few:'{n} тижні накопичення + розвантаження', many:'{n} тижнів накопичення + розвантаження', other:'{n} тижня накопичення + розвантаження'}},
+  title:      ['Length of the block', 'Довжина блоку'],
+  rec_learned:['Recommended {n}: the length your own blocks have shown.', 'Рекомендовано {n}: таку довжину показали твої власні блоки.'],
+  rec_level:  ['Recommended {n} for your level: a newer lifter can climb longer, an advanced one meets fatigue sooner.', 'Рекомендовано {n} для твого рівня: новачок може рости довше, досвідчений швидше впирається у втому.'],
+  rec_forecast:['Recommended {n}: about how long this plan\'s sets take to reach the growth zone.', 'Рекомендовано {n}: приблизно стільки тижнів сети цього плану доходять до зони росту.'],
+  kept:       {en:{one:'Not shorter than {n} week: weeks already trained stay.', other:'Not shorter than {n} weeks: weeks already trained stay.'},
+               uk:{one:'Не коротше {n} тижня: уже натреновані тижні лишаються.', few:'Не коротше {n} тижнів: уже натреновані тижні лишаються.', many:'Не коротше {n} тижнів: уже натреновані тижні лишаються.', other:'Не коротше {n} тижня: уже натреновані тижні лишаються.'}},
+  rirTitle:   ['Reps in reserve by week', 'Запас до відмови по тижнях'],
+  whyRepeat:  ['A RIR shows twice when the block is longer than the steps from start to end: the extra weeks are spent at 2 first, then 3 — never by repeating the last week, the one closest to failure. In those weeks it is the sets that grow.', 'RIR повторюється, коли тижнів більше, ніж кроків від старту до кінця: зайві тижні йдуть спершу на RIR 2, потім 3 — і ніколи не повторюють останній тиждень, найближчий до відмови. У такі тижні ростуть сети.'],
+  early:      ['The deload can still come earlier if fatigue piles up — the app will say so.', 'Розвантаження може прийти й раніше, якщо накопичиться втома, — застосунок про це скаже.'],
+});

@@ -153,7 +153,7 @@ const CONTROLS=[
 
   {name:'a plan archived, and the order of the plans',
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
-   read:"ST.mesos.map(m=>[m.archived||false,typeof m.ord])"},
+   read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
   {name:'soreness today, from its own popup',
    do:"soreSheet(1);sorePick('chest:strong');sorePick('back:bit');soreDone()",
@@ -188,6 +188,10 @@ const CONTROLS=[
    read:"(function(){const w=ST.weekly[weeklyWindow(new Date()).from],id=Object.keys(w.applied)[0];return{id:id,undone:w.applied[id].undone,"+
         "plan:JSON.stringify(ST.mesos.find(x=>x.active).days.map(d=>d.slots.map(s=>s.ws)))}})()",
    also:x=>is(x.undone,true,'undone must be stored as true, not as a missing field')},
+  {name:'the length of the running block, picked on its chip',
+   /* A second, resting plan of its own: the weekly report above edits the active one. */
+   do:"const m=programMeso('fb3',null,3);m.active=false;m.name='Block length probe';ST.mesos.push(m);save();blockSheet(m.id);document.querySelector('#blockweeks .k-chip:last-child').click()",
+   read:"(ST.mesos.find(x=>x.name==='Block length probe')||{}).weeks"}
 ];
 
 (async function(){

@@ -83,7 +83,7 @@ function render(){
   /* A plan run without a block has no "out of": its weeks are not counted
      towards an end. */
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
-    isDeload(m,w)?'Розвантаження':'Тиждень '+w+(m.plain?'':'/'+m.weeks)+' · RIR '+rirLabel(m,w))}
+    isDeload(m,w)?'Розвантаження':(m.plain?'Тиждень '+w:t('block.weekOf',{w:w,n:totalWeeks(m)}))+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?ST.draft.dayName:'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);

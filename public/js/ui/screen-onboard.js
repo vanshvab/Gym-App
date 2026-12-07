@@ -233,9 +233,8 @@ function runMesoSub(){
     rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'.</span>';
 }
 function runRirLine(){
-  const fc=rampForecast(RUN.days);
   return'RIR по тижнях: <b class="num">'+rirSchedule(planWeeks(RUN),RUN.startRIR,RUN.endRIR).join(' → ')+'</b>, далі розвантаження.'+
-    (RUN.weeks&&RUN.weeks!==fc.weeks?' <button class="tiny link" onclick="RUN.weeks=null;runKeep();render()">Повернути розрахункову довжину</button>':'');
+    (RUN.weeks&&RUN.weeks!==blockWeeksRec(RUN.days).weeks?' <button class="tiny link" onclick="RUN.weeks=null;runKeep();render()">Повернути розрахункову довжину</button>':'');
 }
 /* What follows from the three fields, redrawn in place so that the field the
    lifter has just tapped into keeps its focus and its keyboard (the reason is

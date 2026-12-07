@@ -84,6 +84,9 @@ function viewTrainBody(m){
       '<b>'+(d?'DL':'W'+i)+'</b><i>RIR '+rirLabel(m,i)+'</i></div>';
   }
   h+='</div>';
+  /* The block's shape in words, and its length behind a tap (blockSheet). */
+  if(!m.plain)h+='<div id="blockrow">'+uiList([uiRow({label:t('block.weekOf',{w:Math.min(w,totalWeeks(m)),n:totalWeeks(m)}),
+    sub:t('block.shape',{n:m.weeks}),chev:blockCanResize(m),onclick:blockCanResize(m)?"blockSheet('"+m.id+"')":''})])+'</div>';
 
   if(dl)h+='<div class="card" style="margin-top:12px"><b class="sm">Тиждень розвантаження</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">Половина сетів і повторів, вага першого тижня; у другій половині тижня — половина ваги. '+
@@ -1234,3 +1237,24 @@ function soreLogSet(v){
   if(m)soreAnswer(m,d.week,d.dayIdx,{[k]:lvl===3?(f.strong?2:1):0});
   const y=window.scrollY; render(); window.scrollTo(0,y);
 }
+
+/* The length of a running block: 3–8 weeks of accumulation as chips, the one
+   recommended marked, the RIR of each week for the length picked, and why a
+   RIR can repeat. Weeks already trained cannot be dropped (domain/plan-list.js).
+   The pick is applied at once — a chip is the answer — and the sheet redraws. */
+function blockSheet(id){
+  const m=ST.mesos.find(x=>x.id===id); if(!m||!blockCanResize(m)){closeSheet();return}
+  const rec=blockWeeksRec(m.days), lo=blockWeeksMin(m), rirs=m.rirs&&m.rirs.length>=m.weeks?m.rirs.slice(0,m.weeks):rirSchedule(m.weeks,m.startRIR,m.endRIR);
+  const opts=[];for(let n=lo;n<=BLOCK_MAX;n++)opts.push([String(n),String(n)+(n===rec.weeks?' ★':'')]);
+  const rep=rirs.some((r,i)=>i>0&&r===rirs[i-1]);
+  sheet('<h3>'+esc(t('block.title'))+'</h3>'+
+    '<p class="tiny dim" id="blockrec">'+esc({learned:t('block.rec_learned',{n:rec.weeks}),level:t('block.rec_level',{n:rec.weeks}),forecast:t('block.rec_forecast',{n:rec.weeks})}[rec.why])+'</p>'+
+    '<div id="blockweeks" style="margin-top:12px">'+uiChips(opts,String(m.weeks),'blockPick')+'</div>'+
+    (lo>BLOCK_MIN?'<p class="tiny dim">'+esc(t('block.kept',{n:lo}))+'</p>':'')+
+    '<div class="k-sec" style="margin-top:14px">'+esc(t('block.rirTitle'))+'</div>'+
+    '<p class="sm num" id="blockrirs">'+rirs.map((r,i)=>'<span class="nowrap">W'+(i+1)+' '+r+'</span>').join(' · ')+' · <span class="nowrap">DL</span></p>'+
+    (rep?'<p class="tiny dim" id="blockrep">'+esc(t('block.whyRepeat'))+'</p>':'')+
+    '<p class="tiny dim" id="blockearly">'+esc(t('block.early'))+'</p>');
+  window.__blockId=id;
+}
+function blockPick(v){const m=ST.mesos.find(x=>x.id===window.__blockId);if(m)blockSetWeeks(m,+v);blockSheet(window.__blockId);render()}

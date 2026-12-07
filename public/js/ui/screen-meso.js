@@ -87,7 +87,8 @@ function planDraftCard(){
 }
 /* How long a mesocycle on these days runs: the lifter's number if one was
    typed, otherwise the ramp forecast. */
-const planWeeks=P=>P.weeks||rampForecast(P.days).weeks;
+/* The lifter's own length, else the recommendation (domain/plan-list.js). */
+const planWeeks=P=>P.weeks||blockWeeksRec(P.days).weeks;
 /* ---------- what follows from the fields ----------
    The card under the days is derived from what is typed. It used to be
    refreshed by redrawing the whole screen when a field was left — and a
