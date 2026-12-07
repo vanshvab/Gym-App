@@ -123,11 +123,17 @@ function viewEx(p){
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
   let h='<button class="backlink" onclick="back()">‹ Назад</button>';
-  /* The picture is a small rounded square beside the name; the movement
-     itself, start and finish, plays inside "Техніка виконання". */
+  /* The technique is the first thing on the card, not one tap behind a
+     button: the movement playing, start and finish, under the name, and the
+     steps right under it (Ivan: "where did the technique videos go?" — they
+     were behind a small button). A movement the photo set has no frames for
+     shows its steps alone; frames that cannot load take their box with them. */
   const fr=typeof exFrames==='function'?exFrames(ex.id,ex):null;
-  h+='<div class="exhead2">'+(fr?'<button class="exhpic" aria-label="'+esc(tr('Техніка виконання'))+'" onclick="exTechOpen(\''+esc(id)+'\')">'+exPic(ex,52)+'</button>':'')+
-    '<div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
+  h+='<div class="exhead2"><div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
+  if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
+    '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
+  if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
+  else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
 
   /* The names, and the same thing drawn: full strength for what the movement
      is for, a little under half for what it also uses. */
@@ -138,13 +144,6 @@ function viewEx(p){
   h+='<p class="tiny muted" style="margin-top:4px">'+esc(eqLabel(ex.eq))+' · '+(ex.t==='compound'?'Базова':'Ізоляція')+(ex.custom?' · своя':'')+'</p>';
   h+=exLenNote(ex);
 
-  /* description, with the technique one tap behind it */
-  if(d||fr){
-    if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p>';
-    h+='<button class="btn sm block" style="margin-top:12px" onclick="exTechOpen(\''+esc(id)+'\')">'+esc(tr('Техніка виконання'))+'</button>';
-  }else if(ex.custom){
-    h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
-  }
 
   /* progression: one figure to watch, how it moved, the chart, the period */
   h+='<div class="sectitle">Прогресія</div>'+exProgress(rows);

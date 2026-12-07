@@ -285,4 +285,5 @@ strings('exflt',{
   show:      {en:{one:'Show {n} exercise', other:'Show {n} exercises'},
               uk:{one:'Показати {n} вправу', few:'Показати {n} вправи', many:'Показати {n} вправ', other:'Показати {n} вправи'}},
   new:       ['New exercise', 'Нова вправа'],
+  techPic:   ['{name}: how it is done, start and finish', '{name}: як виконувати, початок і кінець'],
 });

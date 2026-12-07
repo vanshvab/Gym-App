@@ -154,24 +154,22 @@ function mtSprite(){
   document.body.appendChild(d.firstChild);
   return id;
 }
-/* Which side, and the square around the target muscle: half as wide again
-   as the muscle, never closer than a fifth of the body's height, so an upper
-   arm reads as an arm. Worked out once per muscle and figure. */
+/* Which side, and which half of the body: the upper half from the head to the
+   hips for the trunk, shoulders, arms and neck, the lower half from the hips
+   to the feet for the legs. A whole half, with room around it, so the figure
+   sits inside the rounded tile and the lit muscle is read in its place on a
+   body — a close crop around the muscle alone was a violet blob cut by the
+   tile's corners (Ivan, 7 Dec, the adductors). Worked out once per muscle and
+   figure. */
+const MT_LOWER={glutes:1,abduct:1,adduct:1,quads:1,hams:1,calves:1,tibialis:1};
 function mtFrame(k){
   const fig=bodyData(), key=(fig===BODY_FEMALE?'f':'m')+k;
   if(MT_FRAME[key])return MT_FRAME[key];
   const w={}; w[k]=1;
-  const side=miSide(fig,w);
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  Object.keys(fig[side]).forEach(function(l){
-    const ent=fig[side][l]; if(bodySide(fig,ent)!==side||bodyGroups(l).indexOf(k)<0)return;
-    const a=ent.split(','), x=+a[0], y=+a[1];
-    x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+(+a[2])); y1=Math.max(y1,y+(+a[3]));
-  });
-  const full=bodySpan(fig,side);
-  if(x0>x1){x0=full[0];y0=full[1];x1=full[0]+full[2];y1=full[1]+full[3]}
-  const d=Math.max(x1-x0,y1-y0,full[3]/5)*1.5, cx=(x0+x1)/2, cy=(y0+y1)/2;
-  return MT_FRAME[key]={side:side,vb:Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)};
+  const side=miSide(fig,w), sp=bodySpan(fig,side);
+  const low=!!MT_LOWER[k], y0=sp[1]+sp[3]*(low?0.40:0), y1=sp[1]+sp[3]*(low?1:0.58);
+  const d=Math.max(sp[2],y1-y0)*1.1, cx=sp[0]+sp[2]/2, cy=(y0+y1)/2;
+  return MT_FRAME[key]={side:side,low:low,vb:Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)};
 }
 function musThumb(e){
   const id=mtSprite(), k=musIconKey(e), f=mtFrame(k), side=f.side;
@@ -180,7 +178,7 @@ function musThumb(e){
   let h=u('s'+side,'var(--bm-sil)')+u('a'+side,'var(--bm-base)');
   (e.sec||[]).forEach(function(m){if(m!==k&&has(m+'-'+side))h+=u(m+'-'+side,'var(--mt-sec)')});
   (e.pri||[]).forEach(function(m){if(has(m+'-'+side))h+=u(m+'-'+side,'var(--pick)')});
-  return '<svg viewBox="'+f.vb+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+h+'</svg>';
+  return '<svg class="'+(f.low?'lo':'up')+'" viewBox="'+f.vb+'" preserveAspectRatio="xMidYMid meet" shape-rendering="geometricPrecision" aria-hidden="true">'+h+'</svg>';
 }
 
 /* ---------- the pictures of the exercise filters ----------
