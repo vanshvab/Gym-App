@@ -11,12 +11,7 @@ let PIMP=null;   // {progs:[...], draft, busy, msg}
    link, an account key or plain text. Hevy is one app among many. */
 function viewProgImport(){
   const chip=(ic,t)=>'<span>'+icon(ic,14)+t+'</span>';
-  return'<button class="backlink" onclick="back()">‹ Назад</button>'+
-    '<h2 class="ptitle" style="margin-top:4px">Перенести програму</h2>'+
-    '<p class="muted sm" style="margin:8px 0 0">З будь-якого застосунку, від тренера чи з інтернету. Спершу покажу прочитане — ти перевіриш.</p>'+
-    /* While reading, or after a read that failed, that state stands where
-       the card was — same place, nothing jumps. */
-    (PIMP&&PIMP.read?piReadHtml():
+  const hero=PIMP&&PIMP.read?piReadHtml():
     /* One card, two ways in: a file, or whatever was copied. The fanned
        tiles say "anything goes" before a word is read. */
     '<div class="pihero">'+
@@ -26,17 +21,21 @@ function viewProgImport(){
       '<button class="btn block primary" onclick="piPickFile()">'+icon('upload',18)+' Обрати файли</button>'+
       '<div class="pichips">'+chip('camera','Скриншот')+chip('note','PDF')+chip('meso','Excel · CSV')+'</div>'+
       '<div class="pisep"></div>'+
+      /* the field's name is said out loud too, not only shown as a placeholder (audit D15) */
       '<div class="pipaste">'+
-        '<textarea id="pi_in" rows="1" placeholder="'+esc(tr('Посилання чи текст'))+'" oninput="piSense(this.value)"></textarea>'+
+        '<textarea id="pi_in" rows="1" aria-label="'+esc(tr('Посилання чи текст'))+'" placeholder="'+esc(tr('Посилання чи текст'))+'" oninput="piSense(this.value)"></textarea>'+
         '<button class="pipbtn" id="pi_go" onclick="piPasteOrRead()">'+esc(tr('Вставити'))+'</button></div>'+
-      '<span id="pi_kind" class="pikind"></span>'+
-    '</div>')+
-    '<input type="file" id="pi_file" accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" '+
-      'multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" onchange="piFile(this)">'+
-    '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>'+
-    '<div class="sectitle">Не програма, а історія?</div>'+
-    '<div class="menu"><button onclick="importFilesSheet()"><span>Тренування, вага, заміри з файлів</span><i>›</i></button>'+
-    '<button onclick="importSheet()"><span>Відновити резервну копію</span><i>›</i></button></div>';
+      '<span id="pi_kind" class="pikind" aria-live="polite"></span>'+
+    '</div>';
+  /* On the kit (audit V12): its own Back, title and spacing; the reading or
+     failed state stands where the card was — same place, nothing jumps. */
+  return uiScreen({title:'Перенести програму',body:uiStack(
+    '<p class="muted sm">З будь-якого застосунку, від тренера чи з інтернету. Спершу покажу прочитане — ти перевіриш.</p>',
+    hero,
+    '<input type="file" id="pi_file" hidden accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" multiple onchange="piFile(this)">'+
+    '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>',
+    uiList([uiRow({label:'Тренування, вага, заміри з файлів',onclick:'importFilesSheet()',chev:true}),
+            uiRow({label:'Відновити резервну копію',onclick:'importSheet()',chev:true})],'Не програма, а історія?'))});
 }
 /* Empty field: the button pastes from the clipboard. Something in it: the
    same button reads it. One control, never a dead one. */
