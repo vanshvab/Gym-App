@@ -282,7 +282,6 @@ strings('exflt',{
   backSub:   ['Lats & upper back', 'Широчі й верх спини'],
   backShort: ['Lats', 'Широчі'],
   clear:     ['Clear filters', 'Зняти фільтри'],
-  hint:      ['Pick a group to narrow it down', 'Обери групу, щоб звузити вибір'],
   show:      {en:{one:'Show {n} exercise', other:'Show {n} exercises'},
               uk:{one:'Показати {n} вправу', few:'Показати {n} вправи', many:'Показати {n} вправ', other:'Показати {n} вправи'}},
   new:       ['New exercise', 'Нова вправа'],

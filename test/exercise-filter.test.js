@@ -33,7 +33,8 @@ const GROUPS_M=['chest','back','shoulders','arms','legs','core','neck'], GROUPS_
 const sheetText=p=>p.page.evaluate(()=>{
   const o=[],w=document.createTreeWalker(document.querySelector('#scrim'),NodeFilter.SHOW_TEXT);
   let n;while(n=w.nextNode()){const s=n.nodeValue.trim();if(s)o.push(s)}return o});
-const chips=p=>p.page.evaluate(()=>[...document.querySelectorAll('#scrim .k-chip')].map(b=>b.textContent.trim()));
+/* The parts of an open group: the captions of its tiles. */
+const chips=p=>p.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltparts .fltcap')].map(b=>b.textContent.trim()));
 const reset=p=>p.page.evaluate(()=>{window.__exm=window.__exeq=window.__pickm=window.__pickeq='';FLTOPEN=null;closeSheet()});
 const countOf=(p,ctx)=>p.value(ctx==='ex'
   ?"exFilter(window.__exq||'',window.__exm||'',window.__exeq||'').length"
@@ -58,7 +59,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
           groups.forEach(g=>states.push([kind,g]));
         }
         for(const [kind,v] of states){
-          await P.page.evaluate(a=>{fltOpen(a.c,a.k);if(a.v)fltTile(a.v)},{c:ctx,k:kind,v});
+          await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v)},{c:ctx,k:kind,v});
           await P.page.waitForTimeout(60);
           if(!(await P.page.$('#scrim .sheetc'))){ok(!v||(kind==='m'?!MUS_PARTS[v]:!EQ_PARTS[v]),'the sheet closed on '+v+' which has parts');continue}
           const txt=(await sheetText(P)).join(' | ');
@@ -66,12 +67,56 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
           else ok(!LAT.test(txt.replace(/\d+/g,'')),kind+' '+(v||'all')+' shows English: '+txt);
           await P.page.evaluate(()=>fltDone());
         }
+        await reset(P);
+      });
+      await t(tag+'every tile has a picture, and the equipment is drawn in the body map\'s three tones',async()=>{
+        for(const kind of ['m','eq']){
+          for(const v of ['',...(kind==='m'?GROUPS_M:GROUPS_EQ)]){
+            await P.page.evaluate(a=>{fltOpen(a.c,a.k);fltBack();if(a.v)fltTile(a.v);if(!document.querySelector('#scrim'))fltOpen(a.c,a.k)},{c:ctx,k:kind,v});
+            const bad=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .flttile')].filter(b=>{
+              const svg=b.querySelector('.fltfig svg');if(!svg)return true;
+              const fills=[...svg.querySelectorAll('[fill],[stroke]')].map(e=>(e.getAttribute('fill')||'')+(e.getAttribute('stroke')||''));
+              return !fills.some(f=>/--bm-hi/.test(f))||fills.some(f=>/#[0-9a-f]{3}/i.test(f));
+            }).map(b=>b.textContent.trim()));
+            is(bad.join(','),'',kind+' '+(v||'all')+': a tile with no picture, no lit part, or a fixed colour');
+          }
+          await reset(P);
+        }
+        /* Every muscle part shows its muscle lit. A rear delt, a glute and an
+           abductor drew the front of the body with nothing lit on it: their
+           drawn shapes serve two groups each and the side was chosen as if they
+           served one. Counted on the drawing itself: a lit layer is a path in
+           the --bm-hi group. */
+        for(const g of Object.keys(MUS_PARTS)){
+          await P.page.evaluate(a=>{fltOpen(a.c,'m');fltBack();fltTile(a.g)},{c:ctx,g});
+          const dark=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltparts .flttile')].filter(b=>
+            !b.querySelector('g[fill="var(--bm-hi)"] path')).map(b=>b.textContent.trim()));
+          is(dark.join(','),'',g+': a part with nothing lit');
+          /* No caption breaks inside a word or spills out of its tile. */
+          const broken=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltcap')].filter(c=>{
+            const r=document.createRange();r.selectNodeContents(c);const lines=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));
+            const words=c.textContent.trim().split(/\s+/).length;return lines.size>words||c.scrollWidth>c.clientWidth+1}).map(c=>c.textContent));
+          is(broken.join(','),'',g+': a caption broken inside a word');
+          await P.page.evaluate(()=>fltDone());
+        }
+        /* Every tone of a picture is solid: a translucent tone laid over the lit
+           part vanished into it (the plate drew as a plain white disc). */
+        await P.page.evaluate(c=>{fltOpen(c,'eq');fltBack();fltTile('free')},ctx);
+        const see=await P.page.evaluate(()=>[...document.querySelectorAll('#scrim .fltfig')].flatMap(f=>
+          ['--bm-sil','--bm-base'].map(v=>{const d=document.createElement('i');d.style.color='var('+v+')';f.appendChild(d);
+            const c=getComputedStyle(d).color;d.remove();return c})).filter(c=>/rgba|\/ 0\.|, 0\.\d+\)$/.test(c)));
+        is(see.join(' | '),'','translucent tone');
+        await reset(P);
+        /* no two equipment pictures alike */
+        const arts=await P.page.evaluate(()=>{const k=['all','free','machine','own','band','other','barbell','dumbbell','kettlebell','plate','cable','smith'];
+          return k.map(x=>eqArt(x))});
+        is(new Set(arts).size,arts.length,'two equipment tiles share one picture');
       });
       await t(tag+'the parts are named as the reader expects',async()=>{
         if(lang!=='en')return;
         await P.page.evaluate(c=>{fltOpen(c,'eq');fltTile('free')},ctx);
         is((await chips(P)).join(','),'All,Barbell,Dumbbell,Kettlebell,Plate');
-        await P.page.evaluate(()=>fltTile('machine'));
+        await P.page.evaluate(()=>{fltBack();fltTile('machine')});
         is((await chips(P)).join(','),'All,Machine,Cable,Smith machine','Block must read Cable');
         await P.page.evaluate(c=>{fltDone();fltOpen(c,'m');fltTile('back')},ctx);
         is((await chips(P)).join(','),'All,Lats & upper back,Traps,Spinal erectors','a second "Back" under "Back" is the bug');
@@ -89,17 +134,20 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         ok(want.lats<want.back&&want.mach<want.machG,'the premise: the catalogue has both');
         await P.page.evaluate(c=>{fltOpen(c,'m');fltTile('back')},ctx);
         is(await countOf(P,ctx),want.back,'Back (group)');
-        await P.page.evaluate(()=>fltSub('=back'));
+        await P.page.evaluate(()=>fltPart('=back'));
         is(await countOf(P,ctx),want.lats,'the lats part');
-        await P.page.evaluate(()=>fltSub('back'));
+        ok(!(await P.page.$('#scrim')),'a part is the last step: the sheet closes');
+        await P.page.evaluate(c=>fltOpen(c,'m'),ctx);
+        ok(await P.page.$('#scrim .fltparts .flttile.on'),'reopened, the sheet shows the chosen part among its group');
+        await P.page.evaluate(()=>fltPart('back'));
         is(await countOf(P,ctx),want.back,'All back');
-        await P.page.evaluate(()=>fltTile(''));
+        await P.page.evaluate(c=>{fltOpen(c,'m');fltBack();fltTile('')},ctx);
         is(await countOf(P,ctx),total,'All muscles');
         await P.page.evaluate(c=>{fltOpen(c,'eq');fltTile('machine')},ctx);
         is(await countOf(P,ctx),want.machG,'Machines (group)');
-        await P.page.evaluate(()=>fltSub('=machine'));
+        await P.page.evaluate(()=>fltPart('=machine'));
         is(await countOf(P,ctx),want.mach,'the machine part');
-        await P.page.evaluate(()=>fltTile(''));
+        await P.page.evaluate(c=>{fltOpen(c,'eq');fltBack();fltTile('')},ctx);
         is(await countOf(P,ctx),total,'All equipment');
         ok(!(await P.page.$('#scrim')),'"All" closes the sheet');
       });
@@ -119,7 +167,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
         is(cut.join('|'),'','cut off: «All equipment» in Ukrainian lost its end on an iPhone SE');
       });
       await t(tag+'a filter that is on can be cleared from the list, and its button fits a small phone',async()=>{
-        await P.page.evaluate(c=>{fltOpen(c,'m');fltTile('back');fltSub('=back');fltDone()},ctx);
+        await P.page.evaluate(c=>{fltOpen(c,'m');fltTile('back');fltPart('=back')},ctx);
         const fits=await P.page.evaluate(()=>{const b=document.querySelector('.flt.on span');return b.scrollWidth<=b.clientWidth+1});
         ok(fits,'the label of the lats button is cut off: it must be short enough for the button');
         ok(await P.page.$('.fltclear'),'no way to clear the filter from the list');

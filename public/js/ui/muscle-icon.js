@@ -129,15 +129,124 @@ function exPic(e,size){
    the tile (currentColor), so the lit muscle is the text colour in either
    theme and in a chosen tile. */
 const MI_FIGS={};
+/* Which side shows more of these muscles. Counted through bodyGroups(), which
+   knows that one drawn layer can serve two groups (the rear deltoid shape is
+   rdelt and sdelt, the glute shape glutes and abduct); bodyBestSide() looks a
+   layer up as if it served one, so a rear delt or a glute alone opened on the
+   front with nothing lit. */
+function miSide(fig,w){
+  let f=0,b=0;
+  ['f','b'].forEach(function(side){
+    Object.keys(fig[side]||{}).forEach(function(lid){
+      if(bodySide(fig,fig[side][lid])!==side)return;
+      if(bodyGroups(lid).some(g=>w[g])){if(side==='f')f++;else b++}
+    });
+  });
+  return b>f?'b':'f';
+}
 function musFigure(keys){
   const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':'+keys.join(',');
   if(MI_FIGS[id])return MI_FIGS[id];
   const w={}; keys.forEach(k=>{w[k]=1});
-  return MI_FIGS[id]=bodyFig(fig,bodyBestSide(fig,w),w);
+  return MI_FIGS[id]=bodyFig(fig,miSide(fig,w),w);
 }
-/* What a movement is done with, in the same drawing the list rows use, for a
-   tile. One mark per piece of equipment, all in the one style. */
-function eqMark(k){
-  const src='img/eq/'+(EQ_ICONS[k]?k:'other')+'.svg';
-  return '<i style="-webkit-mask-image:url('+src+');mask-image:url('+src+')"></i>';
+/* The same figure framed on the muscles: for the parts of a group, where a
+   biceps on a whole body 64 px tall is a few pixels and cannot be told from
+   the triceps. A square around what is lit, half as wide again, never closer
+   than a third of the body's height, so the arm or the leg it belongs to is
+   still in the picture. */
+function musFigureNear(keys){
+  const fig=bodyData(), id=(fig===BODY_FEMALE?'f':'m')+':near:'+keys.join(',');
+  if(MI_FIGS[id])return MI_FIGS[id];
+  const w={}; keys.forEach(k=>{w[k]=1});
+  const side=miSide(fig,w), svg=bodyFig(fig,side,w);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  Object.keys(fig[side]).forEach(function(lid){
+    const ent=fig[side][lid]; if(bodySide(fig,ent)!==side)return;
+    if(!bodyGroups(lid).some(g=>w[g]))return;
+    const a=ent.split(','), x=+a[0], y=+a[1];
+    x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x+(+a[2])); y1=Math.max(y1,y+(+a[3]));
+  });
+  if(x0>x1)return MI_FIGS[id]=svg;
+  const full=bodySpan(fig,side), d=Math.max(x1-x0,y1-y0,full[3]/3)*1.5, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  return MI_FIGS[id]=svg.replace(/viewBox="[^"]*"/,'viewBox="'+Math.round(cx-d/2)+' '+Math.round(cy-d/2)+' '+Math.round(d)+' '+Math.round(d)+'"');
+}
+/* What a movement is done with, drawn the way the muscle tiles are drawn: filled
+   shapes in the body map's three tones on a 64x64 grid — --bm-sil (the darkest,
+   frames and holes), --bm-base (the object), --bm-hi (the part that does the
+   work, lit like a trained muscle). The tones come from the tile through
+   currentColor, so a chosen tile inverts exactly as a muscle tile does. */
+const EQ_ART=(function(){
+  const S='var(--bm-sil)', B='var(--bm-base)', H='var(--bm-hi)';
+  const r=(x,y,w,h,rx,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+f+'"/>';
+  const c=(x,y,rad,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+f+'"/>';
+  const p=(d,f)=>'<path d="'+d+'" fill="'+f+'"/>';
+  const l=(d,w,f)=>'<path d="'+d+'" fill="none" stroke="'+f+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  /* pieces, each placed by a translate so a group can reuse them */
+  const g=(x,y,s,inner)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+inner+'</g>';
+  /* Wide pieces are drawn on 88x64 (W below), the rest on 64x64 and centred. */
+  const ln=(x1,y1,x2,y2,w,f)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+f+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  const pl=(x,w,h,f)=>r(x,32-h/2,w,h,1.2,f).replace('/>',' stroke="'+S+'" stroke-width=".9"/>');
+  /* An Olympic bar from the side: the long grip, a fixed collar, the plates
+     from the largest on the inside to the smallest outside, a clamp, and the
+     thicker sleeve standing out past them. The outer face of the last plate
+     is turned a little towards you, hub and all. */
+  const barSide=function(m){
+    const X=x=>m?88-x:x, R=(x,y,w,h,rx,f)=>r(m?88-x-w:x,y,w,h,rx,f), P=(x,w,h,f)=>pl(m?88-x-w:x,w,h,f);
+    return R(2,29.6,26,4.8,1.6,B)+R(27,26.5,3.2,11,1,S)+
+      P(22,5,46,H)+P(17,5,38,H)+P(12.5,4.5,29,H)+P(9,3.5,21,H)+
+      '<ellipse cx="'+X(9)+'" cy="32" rx="1.8" ry="10.5" fill="'+B+'" stroke="'+S+'" stroke-width=".9"/>'+
+      R(5.4,27.4,3.4,9.2,1.2,S);
+  };
+  const barbell=r(28,30.9,32,2.2,1.1,B)+ln(36,31,36,33,0.6,S)+ln(52,31,52,33,0.6,S)+barSide(0)+barSide(1);
+  /* A hex dumbbell: rubber heads with their facets, steel collars, a knurled
+     handle. */
+  const head=x=>r(x,17,15,30,2.5,H)+'<path d="M'+x+' 24.5H'+(x+15)+'M'+x+' 39.5H'+(x+15)+'" stroke="'+S+'" stroke-width="1"/>'+
+    r(x+1.5,25.2,12,13.6,1,B).replace(B,'color-mix(in srgb,var(--bm-hi) 82%,var(--bm-base))');
+  const dumbbell=r(30,29,28,6,3,B)+[34,37,40,48,51,54].map(x=>ln(x,30.2,x,33.8,0.7,S)).join('')+
+    r(25.5,25,5,14,1.5,B).replace('/>',' stroke="'+S+'" stroke-width=".9"/>')+r(57.5,25,5,14,1.5,B).replace('/>',' stroke="'+S+'" stroke-width=".9"/>')+
+    head(10.5)+head(62.5);
+  const kettlebell=p('M32 24C42.5 24 50 31.5 50 41C50 47.5 47.3 52.5 44.5 56H19.5C16.7 52.5 14 47.5 14 41C14 31.5 21.5 24 32 24Z',H)+
+    p('M18.5 32C17 15 23 8 32 8S47 15 45.5 32H39.5C40.5 19.5 37.5 14.5 32 14.5S23.5 19.5 24.5 32Z',B)+r(20,54,24,4,2,B);
+  const plate=c(32,32,26,H)+c(32,32,18.5,B)+c(32,32,6.5,S)+r(29,8,6,5,2.5,B)+r(29,51,6,5,2.5,B);
+  /* A selectorised stack: frame, two guide rods through every plate, the
+     top plate on its cable, the pin in the third plate and those three lifted
+     off the rest. */
+  const plate1=(y,f)=>r(17,y,30,4.6,1,f).replace('/>',' stroke="'+S+'" stroke-width=".8"/>')+c(32,y+2.3,0.9,S);
+  const stack=r(8,4,4.5,55,1.5,S)+r(51.5,4,4.5,55,1.5,S)+r(8,4,48,4,1.5,S)+r(5,56,54,4,2,S)+
+    c(32,10.5,3.6,B)+c(32,10.5,1.3,S)+r(31.2,12,1.6,5,0.8,B)+
+    r(20,8,1.6,48,0.8,B)+r(42.4,8,1.6,48,0.8,B)+
+    r(16,16.5,32,3.5,1.2,B)+plate1(20.5,H)+plate1(25.5,H)+plate1(30.5,H)+r(44,31.6,9,2.4,1.2,H)+c(54,32.8,2,H)+
+    plate1(38,B)+plate1(43,B)+plate1(48,B)+plate1(53,B).replace('height="4.6"','height="3"');
+  const cable=r(42,5,9,52,3,S)+r(38,55,17,4,2,S)+c(46.5,14,6,B)+c(46.5,14,2.2,S)+l('M41 16.5L23 36',2.6,B)+
+    l('M23 36L14 52M23 36L30 53',4.5,H)+c(14,53,3.6,H)+c(30,54,3.6,H)+c(23,36,3.2,B);
+  const smith=r(11,5,4,52,2,S)+r(49,5,4,52,2,S)+r(7,55,50,4,2,S)+r(4,25,56,4,2,B)+
+    r(4,16,6,22,2.5,H)+r(54,16,6,22,2.5,H)+r(10,21,3,12,1.5,H)+r(51,21,3,12,1.5,H)+r(15,23,3,8,1.5,B)+r(46,23,3,8,1.5,B);
+  /* a push-up from the side: the lit parts are the ones that work */
+  const body=r(4,53,56,3,1.5,S)+l('M8 49L27 41.5',6.5,B)+l('M27 41.5L44 34',9,H)+l('M45 34.5L46 50',6,H)+
+    r(42,49,9,3.5,1.75,B)+c(52,29.5,5.2,B);
+  /* A tube expander: foam grips with end caps, a strap and ring at each end,
+     the tube hanging in a loose curve between them. */
+  const grip=x=>r(x,9,24,9,4.5,H)+r(x,9.6,3,7.8,1.4,B)+r(x+21,9.6,3,7.8,1.4,B)+
+    '<path d="M'+(x+5)+' 18L'+(x+12)+' 25L'+(x+19)+' 18" fill="none" stroke="'+S+'" stroke-width="2" stroke-linejoin="round"/>'+
+    '<circle cx="'+(x+12)+'" cy="26.5" r="2.6" fill="none" stroke="'+B+'" stroke-width="1.6"/>';
+  const band=l('M20 29C18 52 34 58 44 58S70 52 68 29',4,B)+l('M20 29C18 52 34 58 44 58S70 52 68 29',1,S).replace('stroke-width="1"','stroke-width="1" opacity=".5"')+
+    grip(8)+grip(56);
+  const ball=c(32,33,24,B)+p('M8.3 28.5H55.7A24 24 0 0 1 55.7 37.5H8.3A24 24 0 0 1 8.3 28.5Z',H)+
+    l('M32 9C22 18 22 48 32 57',2.4,S)+l('M32 9C42 18 42 48 32 57',2.4,S);
+  const W={barbell:1,dumbbell:1,band:1,free:1,all:1};
+  const out={
+    barbell, dumbbell, kettlebell, plate, machine:stack, cable, smith, bodyweight:body, own:body, band, other:ball,
+    /* the groups: a group of several draws two of its own, overlapped */
+    free: g(8.8,-5.6,0.8,barbell)+g(19.8,32.4,0.55,dumbbell),
+    all: g(32,14,0.72,plate)+g(6,10,0.8,kettlebell)
+  };
+  /* Every picture on the same 88x64 field, so all tiles share one scale. */
+  Object.keys(out).forEach(k=>{if(!W[k])out[k]='<g transform="translate(12 0)">'+out[k]+'</g>'});
+  return out;
+})();
+/* One piece of equipment, or an equipment group (EQ_GROUPS key), as a tile
+   picture. A key with no drawing gets the "other" one. */
+function eqArt(k){
+  return '<svg viewBox="0 0 88 64" aria-hidden="true">'+(EQ_ART[k]||EQ_ART.other)+'</svg>';
 }

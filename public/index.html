@@ -2693,19 +2693,24 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
    it the row of parts (screen-exercise.js fltSheet). */
 .fltgrid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:var(--sp-2)}
 .fltgrid.c3{--cols:3}
-.flttile{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:var(--sp-2) var(--sp-1) var(--sp-3);
-  border:0;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font:inherit}
-.flttile.on{background:var(--fg);color:var(--bg)}
+/* On a 320-wide phone four columns leave 65 px a tile, and «Передпліччя» broke
+   in the middle of the word: three columns there. */
+@media (max-width:359px){.fltgrid.c4{--cols:3}}
+/* --ctl is translucent, and a tone mixed from it would be translucent too: the
+   tile's own colour is made solid from the sheet behind it (--tile). */
+.flttile{--tbg:color-mix(in srgb,var(--fg) 8%,var(--tile));display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;min-height:var(--tap);padding:var(--sp-2) var(--sp-1) var(--sp-3);
+  border:0;border-radius:var(--r-sm);background:var(--tbg);color:var(--fg);font:inherit}
+.flttile.on{--tbg:var(--fg);color:var(--bg)}
+/* The three tones of the body map and of the equipment drawings, opaque and
+   mixed from the tile's own colours: a translucent tone laid over a lit part
+   vanished into it. */
 .fltfig{display:grid;place-items:center;width:100%;height:64px;
-  --bm-sil:color-mix(in srgb,currentColor 12%,transparent);--bm-base:color-mix(in srgb,currentColor 30%,transparent);--bm-hi:currentColor}
+  --bm-sil:color-mix(in srgb,currentColor 14%,var(--tbg));--bm-base:color-mix(in srgb,currentColor 38%,var(--tbg));--bm-hi:currentColor}
 .fltfig svg{display:block;width:100%;height:64px}
-.fltfig i{display:block;width:44px;height:44px;background:currentColor;
-  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
-.fltall{display:grid;grid-template-columns:repeat(2,26px);gap:var(--sp-1);justify-content:center}
-.fltall i{width:26px;height:26px}
-.fltcap{max-width:100%;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:anywhere}
-.fltsub{display:flex;flex-direction:column;gap:var(--sp-2);min-height:calc(var(--tap)*2 + var(--sp-2)*3 + 20px)}
-.fltsub .k-sec{margin:0}
+.fltcap{max-width:100%;font-size:var(--fs-xs);font-weight:600;line-height:1.2;text-align:center;overflow-wrap:break-word}
+.flthead{display:flex;align-items:center;gap:var(--sp-1);margin:0 56px 22px 0}
+.flthead .iconbtn{width:var(--tap);height:var(--tap);flex:none}
+.sheet .flthead h3{flex:1;min-width:0;margin:0}
 .fltfound{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
 .fltfound .k-sec{margin:0}
 .fltclear{min-height:var(--tap);padding:0 var(--sp-2);border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}

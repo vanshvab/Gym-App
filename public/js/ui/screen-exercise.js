@@ -265,7 +265,13 @@ function filterBar(ctx){
     '<span>'+esc(fltLabel(kind,v))+'</span>'+icon('down',14)+'</button>';
   return'<div class="fltbar">'+btn('m',m)+btn('eq',eq)+'</div>';
 }
-function fltOpen(ctx,kind){FLTOPEN={ctx,kind};fltSheet()}
+/* The sheet opens on the groups, or on the parts of the group that is set, so
+   a lifter who chose "Lats" sees it chosen among its neighbours. */
+function fltOpen(ctx,kind){
+  const c=FLT[ctx], cur=window[kind==='m'?c.m:c.eq]||'', g=fltGroupOf(kind,cur);
+  FLTOPEN={ctx,kind,g:g&&fltParts(kind,g).length>1?g.k:null};
+  fltSheet();
+}
 /* The group a stored value belongs to — the value is the group's key, a part
    of it, or empty. */
 function fltGroupOf(kind,v){
@@ -274,42 +280,49 @@ function fltGroupOf(kind,v){
   return(v.charAt(0)==='='?null:eqGroupBy(v))||EQ_GROUPS.filter(g=>g.eq.indexOf(k)>=0)[0]||null;
 }
 const fltParts=(kind,g)=>kind==='m'?g.mus:g.eq;
+const fltGroups=kind=>kind==='m'?MUS_GROUPS:EQ_GROUPS;
 function fltSet(v){
   const o=FLTOPEN; if(!o)return;
   const c=FLT[o.ctx]; window[o.kind==='m'?c.m:c.eq]=v; window[c.n]=0; c.draw();
 }
 function fltDone(){FLTOPEN=null;closeSheet()}
-/* A tile: All, or a group. A group with parts stays open for the part; all
-   others have answered. */
+/* A group tile. One with parts sets the group and shows its parts in the same
+   sheet (never a sheet on a sheet); "All" and a group with no parts answer
+   the question and close it. */
 function fltTile(v){
   const o=FLTOPEN; if(!o)return;
   fltSet(v);
-  const g=v?fltGroupOf(o.kind,v):null;
-  if(g&&fltParts(o.kind,g).length>1)fltSheet(); else fltDone();
+  const g=v?fltGroups(o.kind).filter(x=>x.k===v)[0]:null;
+  if(g&&fltParts(o.kind,g).length>1){o.g=g.k;fltSheet()} else fltDone();
 }
-function fltSub(v){fltSet(v);fltSheet()}
-const FLT_ALL_EQ=['barbell','machine','cable','bodyweight'];
+/* A part tile, or "All" of the group: the last step, so it closes. */
+function fltPart(v){fltSet(v);fltDone()}
+/* Back to the groups; what is set stays set. */
+function fltBack(){const o=FLTOPEN;if(!o)return;o.g=null;fltSheet()}
+/* The picture of a tile: the body with these muscles lit, or the equipment
+   drawn in the same three tones. */
+const fltPic=(kind,keys,art,near)=>kind==='m'?(near?musFigureNear(keys):musFigure(keys)):eqArt(art);
 function fltSheet(){
   const o=FLTOPEN; if(!o)return;
   const kind=o.kind, c=FLT[o.ctx], cur=window[kind==='m'?c.m:c.eq]||'', cg=fltGroupOf(kind,cur);
-  const groups=kind==='m'?MUS_GROUPS:EQ_GROUPS;
-  const tile=(v,label,pic,on)=>'<button type="button" class="flttile'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="fltTile(\''+v+'\')">'+
+  const tile=(fn,v,label,pic,on)=>'<button type="button" class="flttile'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="'+fn+'(\''+v+'\')">'+
     '<span class="fltfig">'+pic+'</span><span class="fltcap">'+esc(label)+'</span></button>';
-  let grid=tile('',t('exflt.all'),kind==='m'?musFigure(Object.keys(MUS)):'<span class="fltall">'+FLT_ALL_EQ.map(eqMark).join('')+'</span>',!cur);
-  groups.forEach(g=>{
-    grid+=tile(g.k,tr(g.n),kind==='m'?musFigure(g.mus):eqMark(g.eq[0]),!!cg&&cg.k===g.k);
-  });
-  /* The part row has the same room whether it holds chips or the hint, so the
-     tiles above do not move when a group is chosen. */
-  let sub;
-  if(cg&&fltParts(kind,cg).length>1){
-    const items=[[cg.k,t('exflt.all')]].concat(fltParts(kind,cg).map(k=>['='+k,kind==='m'?fltMusName(k):eqLabel(k)]));
-    sub='<div class="k-sec">'+esc(tr(cg.n))+'</div>'+uiChips(items,cur,'fltSub');
-  }else sub='<p class="sm muted">'+esc(t('exflt.hint'))+'</p>';
+  const cols=kind==='m'?'c4':'c3';
+  const g=o.g?fltGroups(kind).filter(x=>x.k===o.g)[0]:null;
+  let head, grid;
+  if(g){
+    head='<div class="flthead"><button type="button" class="iconbtn plain" onclick="fltBack()" aria-label="'+
+      esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'">'+icon('back',22)+'</button><h3>'+esc(tr(g.n))+'</h3></div>';
+    grid=tile('fltPart',g.k,t('exflt.all'),fltPic(kind,g.mus||[],g.k,1),cur===g.k)+
+      fltParts(kind,g).map(k=>tile('fltPart','='+k,kind==='m'?fltMusName(k):eqLabel(k),fltPic(kind,[k],k,1),cur==='='+k)).join('');
+  }else{
+    head='<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>';
+    grid=tile('fltTile','',t('exflt.all'),fltPic(kind,Object.keys(MUS),'all'),!cur)+
+      fltGroups(kind).map(x=>tile('fltTile',x.k,tr(x.n),fltPic(kind,x.mus||[],x.k),!!cg&&cg.k===x.k)).join('');
+  }
   const n=exFilter(c.q(),window[c.m]||'',window[c.eq]||'').length;
-  sheet('<h3>'+esc(t(kind==='m'?'exflt.muscles':'exflt.equipment'))+'</h3>'+
-    uiStack('<div class="fltgrid '+(kind==='m'?'c4':'c3')+'">'+grid+'</div>','<div class="fltsub">'+sub+'</div>',
-      uiBtn(t('exflt.show',{n:n}),'fltDone()','primary')));
+  sheet(head+uiStack('<div class="fltgrid '+cols+(g?' fltparts':'')+'">'+grid+'</div>',
+    uiBtn(t('exflt.show',{n:n}),'fltDone()','primary')));
 }
 function exRowHTML(e,act){
   /* The picture goes first, so a list scanned down the left edge is read by

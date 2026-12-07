@@ -25,7 +25,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(!(await has('#slocal .fltpanel')),'the options are drawn over the results again');
     const all=await pg.evaluate(()=>exFilter('', '', '').length);
     await run(()=>fltTile('back'));
-    ok(await has('#scrim .k-chips'),'a group with parts shows them in the same sheet');
+    ok(await has('#scrim .fltparts'),'a group with parts shows them in the same sheet');
     await run(()=>fltDone());
     ok(!(await has('#scrim')),'the sheet stayed open after Done');
     const n=await pg.evaluate(()=>exFilter('','back','').length);
