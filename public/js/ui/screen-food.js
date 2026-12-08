@@ -313,12 +313,13 @@ function dayReadCard(d){
   const M={p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')};
   let h='<div class="card fdread" id="fd_read" style="margin-top:12px">';
   if(e.mode==='pro'){
-    h+='<div class="fdtab num">'+[['kcal','mKcal',''],['p','mP',' г'],['f','mF',' г'],['c','mC',' г']].map(function(r){
-      const x=e[r[0]], u=r[2]?tr(r[2]):'';
-      return'<span>'+esc(t('food.'+r[1]))+'</span><span>'+fdNum(x.v)+' / '+fdNum(x.goal)+esc(u)+'</span>'+
+    const ML={kcal:t('food.mKcal'),p:t('food.mP'),f:t('food.mF'),c:t('food.mC')};
+    h+='<div class="fdtab num">'+[['kcal',''],['p',' г'],['f',' г'],['c',' г']].map(function(r){
+      const x=e[r[0]], u=r[1]?tr(r[1]):'';
+      return'<span>'+esc(ML[r[0]])+'</span><span>'+fdNum(x.v)+' / '+fdNum(x.goal)+esc(u)+'</span>'+
         '<span class="'+devCls(x,d===t0).trim()+'">'+(x.diff?esc(fdSign(x.diff))+esc(u)+' ('+esc(fdSign(x.pct,1))+'%)':'0')+'</span>';
     }).join('')+'</div>';
-    if(Math.abs(e.topKcal)>=50)h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(t('food.proTop',{macro:M[e.top],macroG:t('food.m'+e.top.toUpperCase()+'g'),diff:fdSign(e[e.top].diff),kcal:fdSign(e.topKcal)}))+'</p>';
+    if(Math.abs(e.topKcal)>=50)h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(t('food.proTop',{macro:M[e.top],macroG:{p:t('food.mPg'),f:t('food.mFg'),c:t('food.mCg')}[e.top],diff:fdSign(e[e.top].diff),kcal:fdSign(e.topKcal)}))+'</p>';
     const w=fdWeekNow(d,e); if(w)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.proWeek',{diff:fdSign(w.diff)}))+'</p>';
     return h+'</div>';
   }
@@ -404,8 +405,8 @@ function weekReportCard(){
   const at=+ST.settings.foodModeAt||0, wsMs=new Date(ws+'T00:00:00').getTime();
   if(at>=wsMs&&at<wsMs+7*86400000)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.modeChanged',{day:fdWeekday(new Date(at).toISOString().slice(0,10)),mode:t(pro?'food.modePro':'food.modeSoft')}))+'</p>';
   const table='<div class="fdtab fdtab4 num" style="margin-top:10px"><span class="dim">'+esc(t('food.wrAvgHead'))+'</span><span class="dim">'+esc(t('food.wrFact'))+'</span><span class="dim">'+esc(t('food.wrGoal'))+'</span><span class="dim">'+esc(t('food.wrDev'))+'</span>'+
-    [['kcal','mKcal'],['p','mP'],['f','mF'],['c','mC']].map(function(r){const x=w[r[0]];
-      return'<span>'+esc(t('food.'+r[1]))+'</span><span>'+fdNum(x.avg)+'</span><span>'+fdNum(x.avgGoal)+'</span><span>'+(x.avgDiff?esc(fdSign(x.avgDiff))+(r[0]==='p'?'':' ('+esc(fdSign(x.pct,1))+'%)'):'0')+'</span>'}).join('')+'</div>';
+    [['kcal',t('food.mKcal')],['p',t('food.mP')],['f',t('food.mF')],['c',t('food.mC')]].map(function(r){const x=w[r[0]];
+      return'<span>'+esc(r[1])+'</span><span>'+fdNum(x.avg)+'</span><span>'+fdNum(x.avgGoal)+'</span><span>'+(x.avgDiff?esc(fdSign(x.avgDiff))+(r[0]==='p'?'':' ('+esc(fdSign(x.pct,1))+'%)'):'0')+'</span>'}).join('')+'</div>';
   if(pro){
     h+=table;
     const L=[t('food.wrSum',{v:fdNum(w.kcal.sum),goal:fdNum(w.kcal.goal),diff:fdSign(w.kcal.diff),pct:fdSign(w.kcal.pct,1)}),
