@@ -43,7 +43,9 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
   "ST.supps=ST.supps||{};suppAdd('creatine');";
 
 async function run(lang,clock,bed){
-  const p=await boot({lang,seed:'lifter',clock,state:SEED+(bed!=null?"dayEdit().wk.sleep="+bed+";dayEdit().we=null;":"")});
+  /* The clocks below are +01:00 times; the page's zone is pinned to match,
+     or on a UTC machine 23:30 reads 22:30 and bedtime has not passed. */
+  const p=await boot({lang,seed:'lifter',clock,page:{timezoneId:'Europe/Oslo'},state:SEED+(bed!=null?"dayEdit().wk.sleep="+bed+";dayEdit().we=null;":"")});
   if(!p)return null;
   const out={lang};
   await p.screen("TAB='food';NAV=[];FDAY=null",'.wweek');
