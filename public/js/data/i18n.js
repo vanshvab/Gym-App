@@ -2877,6 +2877,7 @@ Object.assign(DICT,{
   "Страва": "Dish",
   "Відповідь надіслано: йду": "Sent: you're going",
   "Відповідь надіслано: не зможу": "Sent: you can't make it",
+  "упаковка": "pack",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

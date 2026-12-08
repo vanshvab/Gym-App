@@ -143,9 +143,18 @@ function render(){
     const v=V(), dir=NAV.length>NAVDEPTH?'push':(NAV.length<NAVDEPTH?'pop':'tab');
     v.classList.remove('nav','push','pop','tab'); void v.offsetWidth; v.classList.add('nav',dir);
   }
+  /* A screen pushed on top opens at its own top. It used to keep the page
+     offset of the one under it (clamped to its own height), so a food's page
+     opened from a scrolled diary started part-way down and then jumped as
+     the number pad came up and the page height changed under it. */
+  const pushed=now!=null&&now!==was&&NAV.length>NAVDEPTH;
   NAVDEPTH=NAV.length;
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
+  /* The screen's height first: a page drawn anew has lost the min-height
+     kitFit gave it, and restoring the scroll on the shorter page clamped it
+     — the page moved up by the difference on every redraw near its end. */
+  try{kitFit()}catch(e){}
   if(keepY&&Math.abs(window.scrollY-keepY)>=1)window.scrollTo(0,keepY);
   Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
@@ -166,7 +175,7 @@ function render(){
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
-  else if(now!==was&&(was==='log'||now==='finish'))window.scrollTo(0,0);
+  else if(now!==was&&(was==='log'||now==='finish'||pushed))window.scrollTo(0,0);
   SCREEN=now;SCREENTAB=TAB;saveUI();
 }
 function applyTheme(){

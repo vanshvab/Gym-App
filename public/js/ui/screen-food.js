@@ -1596,7 +1596,9 @@ function pfCalc(){
 function pfPickUnit(i){
   const h=$('#pf_u'); if(!h||!PFU[i])return; h.value=i; if(PFST)PFST.u=i;
   unitChipsMark(i);
-  const l=$('#pf_ul'); if(l)l.textContent=PFU[i].n;
+  /* Through tr() like the rest of the page: textContent skips the render
+     pass, so switching back to grams showed "г" in an English page. */
+  const l=$('#pf_ul'); if(l)l.textContent=tr(PFU[i].n);
   pfUnit();
 }
 function pfUnit(){

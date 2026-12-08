@@ -117,11 +117,19 @@ function kitFit(){
   const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
+  /* The number pad is a fixed layer the body already keeps room for
+     (html.pad body{padding-bottom:--padh}). Filling the whole visible height
+     as well left the page that much taller than the screen with nothing in
+     it: the page above the pad scrolled and jumped under the finger — on
+     focus, on a key, on a flick — while the pad and the bar stood still. */
+  const pad=document.documentElement.classList.contains('pad')?(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--padh'))||0):0;
   ks.forEach(function(k){
-    k.style.minHeight='';
+    /* Measured as it stands and written only when it differs: clearing it
+       first shortened the page for a moment, and a page scrolled near its end
+       was pulled up by that much. */
     const top=k.getBoundingClientRect().top+(window.scrollY||0);
-    const need=Math.floor(vh-nav-top);
-    if(need>0)k.style.minHeight=need+'px';
+    const need=Math.ceil(vh-nav-pad-top), want=need>0?need+'px':'';
+    if(k.style.minHeight!==want)k.style.minHeight=want;
   });
 }
 if(typeof window!=='undefined'&&window.visualViewport&&window.addEventListener){
@@ -276,6 +284,7 @@ function padOpen(el){
   const r=document.documentElement;
   r.classList.add('pad');
   r.style.setProperty('--padh',p.offsetHeight+'px');
+  kitFit();
   try{el.setSelectionRange(0,el.value.length)}catch(_){}
   if(typeof haptic==='function')haptic('tap');
 }
@@ -283,7 +292,7 @@ function padClose(){
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
-  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh')}
+  if(typeof document!=='undefined'){document.documentElement.classList.remove('pad');document.documentElement.style.removeProperty('--padh');kitFit()}
 }
 function padKey(k){
   const el=PADEL; if(!el||!document.contains(el)){padClose();return}
