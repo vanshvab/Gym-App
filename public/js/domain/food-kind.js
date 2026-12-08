@@ -20,6 +20,39 @@ const FOOD_KIND_RULES=[
   ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk|makrell i tomat|sardin|консерв/],
   ['jar-pb',/peanut butter|peanøttsmør|арахісова паста|nut butter|nøttesmør|nutella/],
   ['jar-jam',/\bjam\b|syltetøy|marmelade|варення|варенье|джем|конфітюр/],
+  /* the Ukrainian and Norwegian table, by name, before the meat, fish and
+     dough rules below would call varenyky with meat a steak, chicken
+     cutlets a leg or fish cakes a fillet */
+  ['borscht',/борщ|borsch|borscht|borsjtsj|капусняк/],
+  ['holubtsi',/голубц|cabbage roll|kålrulett|kåldolm|golubts|holubts/],
+  ['varenyky',/вареник|varenyk|vareniki|pierog/],
+  ['pelmeni',/пельмен|pelmen/],
+  ['syrnyky',/сирник|сырник|syrnyk|syrnik/],
+  ['deruny',/дерун|драник|deruny|draniki|potato pancake|rösti|rosti|potetkak/],
+  ['nalysnyky',/налисник|налистник|блинчик|blintz|blini|crepe|crêpe/],
+  ['fish-cakes',/fiskekak|fiskebolle|fiskeburger|fish ?cake|fishcake|рибн[іa] котлет|рыбн[ыа]е котлет/],
+  ['gratin',/grateng|gratin|запіканк|запеканк|lasagne|лазань|moussaka|мусака/],
+  ['cutlet',/котлет|cutlet|kotelett|kjøttkak|kjøttboll|karbonade|frikadel|фрикадел|тефтел|meatball|біточк|биточк|зраз|шніцель|шницель|schnitzel|снітсель/],
+  ['skewer-chicken',/(шашлик|шашлык|spyd|skewer|souvlaki|сувлак).*(кур|chicken|kylling|індич|индей|turkey)|(курин|куряч|chicken|kylling)\S* ?(шашлик|шашлык|spyd|skewer)/],
+  ['skewer-veg',/(овоч|vegetable|grønnsak|veggie)\S*.*(шашлик|spyd|skewer|гриль|grill)|grillgrønnsak|grilled vegetables/],
+  ['skewer',/шашлик|шашлык|shashlik|kebab ?spyd|grillspyd|spyd|skewer|souvlaki|сувлак/],
+  ['stuffed-flatbread',/шаурм|шаверм|shawarma|döner|doner|kebab|gyros|хачапур|chebure|чебурек/],
+  /* the usual salads, before the fish, chicken and potato rules below */
+  ['salad-shuba',/(^| )шуб|herring under/],
+  ['salad-olivier',/олів.?є|оливье|olivier|potetsalat|potato salad|картопл\S* салат|rekesalat|italiensk salat|egg ?salad|eggesalat/],
+  ['salad-vinaigrette',/вінегрет|винегрет|vinaigrette|буряков\S* салат|beet ?root salad|beet salad|rødbetsalat|свекольн/],
+  ['salad-greek',/грецьк\S* салат|греческ\S* салат|greek salad|gresk salat|horiatiki|tomato salad|овочев\S* салат|салат з помідор/],
+  ['salad-caesar',/цезар|caesar|kyllingsalat|chicken salad|салат з курк/],
+  ['salad-coleslaw',/coleslaw|коулслоу|капустян\S* салат|kålsalat|cabbage salad|морквян\S* салат|по-корейськ|carrot salad|gulrotsalat/],
+  ['salo',/(^| )сало( |$)|\bsalo\b|шпик|smult|spekk/],
+  ['sausage',/сосис|сардельк|wienerpølse|grillpølse|pølse|sausage|frankfurter|hot ?dog|хот-дог|хотдог|ковбаск/],
+  ['bowl-with-spoon',/grøt/],
+  /* the dairy shelf: what is spread, spooned or poured, before cheese,
+     yoghurt and milk take the rest */
+  ['cream-cheese',/philadelphia|cream ?cheese|kremost|smøreost|крем-сир|крем сир|вершковий сир|сир вершковий|сливочный сыр|творожный сыр|mascarpone|маскарпоне/],
+  ['sour-cream',/sour cream|rømme|сметан|crème fraîche|creme fraiche/],
+  ['cottage-cheese',/cottage|hytteost|творог|кисломолочн|сир домашн|зернист/],
+  ['cream-carton',/fløte|вершки|сливки|(heavy|whipping|double|single|cooking) cream/],
   /* drinks first: a juice, a shake or a coffee is named after what is in it.
      Brand words are matched as whole words — "cola" must not find
      chocolate, nor "brus" bruschetta. */
@@ -33,6 +66,11 @@ const FOOD_KIND_RULES=[
   ['latte',/latte|cappuccino|flat ?white|macchiato|mocha|лате|капучино/],
   ['coffee-togo',/coffee|kaffe|americano|cold brew|iskaffe|кава|кофе/],
   ['teacup-without-handle',/\btea\b|\bte\b|чай|matcha/],
+  ['juice-orange',/appelsinjuice|appelsinjus|orange ?juice|(сік|сок|juice|jus|nektar|nectar).*(апельсин|orange|appelsin|мандарин)|апельсинов\S* (сік|сок)/],
+  ['juice-apple',/eplejuice|eplejus|apple ?juice|(сік|сок|juice|jus|nektar|nectar).*(яблу|яблок|apple|eple)|(яблучн|яблочн)\S* (сік|сок)/],
+  ['juice-tomato',/tomatjuice|tomato ?juice|(сік|сок|juice).*(томат|tomat)|томатн\S* (сік|сок)/],
+  ['juice-berry',/(^| )морс|cranberry|tranebær|журавлин|клюкв|(сік|сок|juice|jus|nektar|saft).*(вишн|ягід|ягод|berry|bær|гранат|pomegran|виноград|grape)|(вишнев|гранатов|виноградн)\S* (сік|сок)/],
+  ['compote',/compote|компот|узвар|kompott/],
   ['juice-bottle',/juice|\bjus\b|сік|сок|nektar|nectar/],
   ['beverage-box',/smoothie|смузі/],
   ['powder-tub',/whey|isolate|casein powder|protein ?powder|proteinpulver|gainer|creatine|kreatin|креатин|сироватков/],
@@ -41,7 +79,7 @@ const FOOD_KIND_RULES=[
   ['wine-glass',/\b(wine|vin|вино)\b/],
   ['glass-of-milk',/kefir|кефір|кефир|ряжанк|biola|cultura/],
   ['chocolate-bar',/milk chocolate|melkesjokolade|молочний шоколад/],
-  ['milk-carton',/milk|melk|молок/],
+  ['milk-carton',/milk|melk|mjølk|молок|молоч|mleko|\blait\b|leche/],
   /* a drink named only as a drink: "Fruktdrikk", "напій фруктовий" (after
      the energy, protein and milk drinks above, which say what they are) */
   ['juice-bottle',/drikk|drink|напій|напо[їі]|напиток/],
@@ -49,20 +87,20 @@ const FOOD_KIND_RULES=[
   /* dairy and eggs */
   ['egg',/\begg|eggs|\begg\b|яйц|яєц|яєчн|яичн|яйк|omelet|омлет/],
   ['yogurt-cup',/yog|yoghurt|jogurt|йогурт|skyr|kvarg|quark|cottage|сир кисломол|творог|кисломол|\bfrozen yo/],
-  ['bowl-with-spoon',/\boat|havre|porridge|grøt|вівсян|овсян|хлоп/],
+  ['bowl-with-spoon',/\boat|havre|porridge|grøt|(^| )каша( |$)|kasha|вівсян|овсян|хлоп/],
   ['cereal-box',/frokostbland|cereal|corn ?flakes|cornflakes|granola|müsli|musli|muesli|cheerios|пластів|мюслі|гранол/],
-  ['cheese-wedge',/chees|\bost\b|ostehøvel|norvegia|jarlsberg|mozzarel|моцарел|parmes|cheddar|feta|brie|gouda|(^| )сир( |$)|сыр|halloumi|ricotta|mascarpone|brunost|geitost/],
+  ['cheese-wedge',/chees|\bost\b|ostehøvel|norvegia|jarlsberg|mozzarel|моцарел|parmes|cheddar|feta|brie|gouda|(^| )сир( |$)|сыр|halloumi|ricotta|brunost|geitost|бринз|сулугун/],
   ['butter',/butter|smør|масло вершк|сливочн|margarin|bremykt/],
 
   /* meat and fish — a soup named after its meat is still a soup */
-  ['steaming-bowl',/soup|suppe|(^| )суп( |$)|борщ|бульйон|бульон/],
+  ['steaming-bowl',/soup|suppe|(^| )суп( |$)|бульйон|бульон|юшк|солянк|окрошк|розсольник|(^| )уха( |$)|\bsodd\b/],
   ['bacon',/bacon|бекон|sidefles/],
   ['poultry-leg',/chicken|kylling|курк|куриц|куряч|курин|(^| )кур( |$)|курят|turkey|kalkun|індич|индей|\bduck\b/],
   ['fish',/fish|fisk|(^| )риб|рибн|(^| )рыб|salmon|laks|лосос|сьомг|cod|torsk|тріск|треск|tuna|tunfisk|тунец|тунець|makrell|mackerel|скумбр|\bsei\b|seifil|hyse|haddock|ørret|trout|sild|herring|оселед|сельд/],
   ['shrimp',/shrimp|prawn|reker|креветк/],
   ['crab',/crab|krabbe|краб/],
   ['cut-of-meat',/kjøttdeig|kjøttboll|kjøttkak|minced|\bmince\b|ground (beef|pork|meat)|beef|storfe|okse|яловичин|говядин|pork|svin|свинин|свиняч|свин|biff|steak|стейк|entrecote|indrefil|lamb|lam\b|баранин|\bham\b|skinke|шинк|ветчин|kebab|karbonade|фарш|м'ясо|мясо|meat|kjøtt/],
-  ['meat-on-bone',/ribbe|ribs|ребр|pinnekjøtt|wienerpølse|pølse|sausage|ковбас|колбас|сосис|salami|салямі|салями/],
+  ['meat-on-bone',/ribbe|ribs|ребр|pinnekjøtt|холодец|холодець|сюльт|\bsylte|wienerpølse|pølse|sausage|ковбас|колбас|сосис|salami|салямі|салями/],
 
   /* grains and dishes */
   ['spaghetti',/pasta|spaghetti|spagetti|макарон|спагет|penne|fusilli|lasagn|nudl|noodle|локшин|лапш|tortellin|ravioli/],
@@ -77,13 +115,13 @@ const FOOD_KIND_RULES=[
   ['dumpling',/dumpling|вареник|пельмен|gyoza|dim ?sum/],
   ['pancakes',/pancake|pannekake|млинц|блин|оладк|сирник|сырник|lapper/],
   ['waffle',/waffle|vaffel|вафл/],
-  ['croissant',/croissant|круасан|круассан|wienerbrød|bolle|булоч|kanelbolle|skolebrød/],
+  ['croissant',/croissant|круасан|круассан|пиріж|пирож|пампуш|wienerbrød|bolle|булоч|kanelbolle|skolebrød/],
   ['bagel',/bagel|бейгл/],
   ['baguette-bread',/baguett|багет|ciabatta|чіабат/],
   ['bread',/bread|brød|хліб|хлеб|loaf|rundstykk|knekkebrød|crispbread|fullkorn|grovbrød|рисові хлібці|хлібц|wasa|kneip/],
   ['flatbread',/flatbread|naan|pita|піта|лаваш|lavash/],
   ['steaming-bowl',/soup|suppe|суп|борщ|borsch|бульйон|бульон|broth|ramen|pho\b/],
-  ['pot-of-food',/stew|gryte|рагу|chili|chilli|плов|plov|lapskaus|toro|middag|dinner|ready meal|ferdigrett|fjordland/],
+  ['pot-of-food',/stew|gryte|fårikål|farikal|печеня|жарке|жаркое|гуляш|gulasj|goulash|бограч|бігус|бигус|рагу|chili|chilli|плов|plov|lapskaus|toro|middag|dinner|ready meal|ferdigrett|fjordland/],
   ['green-salad',/salad|salat|салат|bowl/],
 
   /* fruit */
