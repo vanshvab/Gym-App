@@ -71,6 +71,12 @@ function formDraftPut(id,f){
   ST.forms[id]=r;
   return save();
 }
+/* The start-up question has been put about this draft; formDraftPut writes a
+   fresh record, so typing again clears the mark. */
+function formDraftAsked(id){
+  const r=ST.forms&&ST.forms[id]; if(!r||r.asked)return false;
+  r.asked=true;return save();
+}
 /* Saved, or thrown away on purpose. */
 function formDraftDrop(id){
   if(!ST.forms||!ST.forms[id])return false;

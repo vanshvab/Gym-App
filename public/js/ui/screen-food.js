@@ -716,7 +716,7 @@ function meSave(){
   while(NAV.length&&NAV[NAV.length-1].screen==='mealedit')NAV.pop();
   render();
 }
-if(typeof uiFormDef==='function')uiFormDef('me',{title:'Прийом',open:function(){}});
+if(typeof uiFormDef==='function')uiFormDef('me',{title:'Прийом',open:function(f,id){const k=String(id||'').slice(3);mealEdit(k&&k!=='new'?k:null)}});
 
 /* Hold, then drag. The hold (420 ms, no more than 8 px of drift) tells it
    apart from a scroll, a tap and the sideways swipe that deletes. While a row
@@ -1879,7 +1879,7 @@ function feCopy(){
   const e=feGo(copyFood);
   if(e)toast(t('food.entryCopied',{date:e.date===today()?t('food.today'):e.date}),{kind:'ok'});
 }
-if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запис',open:function(){}});
+if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запис',open:function(f,id){const k=String(id||'').slice(3);if(k&&foodEntry(k))editEntry(k);else formDraftDrop(id)}});
 
 /* ---------- a recipe ----------
    A screen of its own: name, the ingredients (each picked through the same

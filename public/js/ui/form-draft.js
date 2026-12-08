@@ -158,14 +158,18 @@ function uiFormDone(id){
    what it will do and is never the default. */
 function uiFormResume(id){
   const r=formDraftOf(id), def=uiFormDefOf(id);
+  formDraftAsked(id);
   closeSheet();
   if(!r||!def||typeof def.open!=='function')return;
-  def.open(r.f);
+  def.open(r.f,id);
 }
 function uiFormResumeDrop(id){closeSheet();formDraftDrop(id);if(typeof render==='function')render()}
 
 function uiFormResumeAsk(){
-  const list=formDraftList().filter(function(d){return uiFormDefOf(d.id)});
+  /* Once "Carry on" has been chosen the draft belongs to its form, which
+     fills it in whenever it is opened; asking at every start about the same
+     thing was the app nagging (Ivan, 8 Dec). New typing asks again. */
+  const list=formDraftList().filter(function(d){return uiFormDefOf(d.id)&&!(formsAll()[d.id]||{}).asked});
   if(!list.length)return false;
   const d=list[0], def=uiFormDefOf(d.id);
   /* Something is already open — an onboarding step, an import being checked.

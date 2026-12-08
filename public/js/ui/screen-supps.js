@@ -143,7 +143,9 @@ function suppOwn(id){
   uiFormDraft('so:'+(SO_ID||'new'),'.k-screen');
   soSync();
 }
-uiFormDef('so',{title:'Своє',open:function(){go('suppOwn',{id:SO_ID})}});
+/* Carried on from the start-up question: the same opener, so the draft is
+   filled in and watched again. */
+uiFormDef('so',{title:'Своє',open:function(f,id){const k=String(id||'').split(':')[1];suppOwn(k&&k!=='new'?k:null)}});
 /* radio / checkbox chips: name groups them, id is what the draft keeps */
 function soChips(name,items,cur,type){
   return'<div class="k-chips" role="'+(type==='checkbox'?'group':'radiogroup')+'">'+items.map(function(it){
