@@ -427,6 +427,17 @@ function fSelBar(){
       act('trash','food.actDelete','fActDelete()','bad')+
     '</div></div>';
 }
+/* The bar is drawn with the page but lives on <body>, beside the tab bar.
+   Inside main it was trapped in main's stacking layer (z-index:1, and a
+   transform while a sheet is up or a screen slides in): every layer at the
+   body's level — the workout bar, the toast — lay over it, and iOS WebKit
+   hit-tests a fixed child of a composited, transformed parent where it was,
+   not where it is drawn. The bar showed, and no tap reached its buttons. */
+function fSelMount(){
+  const old=document.querySelectorAll('body>#fselbar'), b=V().querySelector('#fselbar');
+  old.forEach(function(x){x.remove()});
+  if(b)document.body.appendChild(b);
+}
 function fActEdit(){const e=fSelEntries()[0];FSEL={};if(e)editEntry(safeId(e.id))}
 function fActDish(){
   const items=fSelEntries(); FSEL={};

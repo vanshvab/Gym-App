@@ -49,6 +49,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await bar(),'2 picked');
     eq(await ev(()=>[...document.querySelectorAll('#fselbar .fselacts .k-chip')].length),4);
   });
+  await t('the bar lives on <body>, above the tab bar and the workout bar, and a real tap reaches every button',async()=>{
+    eq(await ev(()=>document.querySelector('#fselbar').parentElement===document.body),true,'parent');
+    eq(await ev(()=>[...document.querySelectorAll('#fselbar button')].every(b=>{b.scrollIntoView({inline:'nearest'});const r=b.getBoundingClientRect();
+      const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&b.contains(h)})),true,'hit-test');
+  });
   await t('the page keeps room for the bar: the last entry is above it',async()=>{
     await ev(()=>window.scrollTo(0,document.scrollingElement.scrollHeight));await settle();
     const r=await ev(()=>{const rows=[...document.querySelectorAll('.tlitem')];const last=rows[rows.length-1].getBoundingClientRect().bottom;
@@ -79,6 +84,11 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq((await log()).map(x=>x.n),['Egg, boiled']);
     await pg.tap('#island .iact');await settle();
     eq((await log()).length,2);
+  });
+  await t('leaving the diary takes the bar away',async()=>{
+    await tapRow('Egg');
+    eq(await ev(()=>{setTab('train');render();const gone=!document.querySelector('#fselbar');setTab('food');render();return gone}),true);
+    await ev(()=>{FSEL={};render()});
   });
   await t('✕ drops the pick, and so does a tap outside the entries',async()=>{
     await tapRow('Egg');

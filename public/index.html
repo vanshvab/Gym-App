@@ -2576,8 +2576,9 @@ textarea{resize:vertical;min-height:76px}
 .tlitem.sel .fpick{background:var(--bm-hi);box-shadow:none}
 .tlitem.sel{background:color-mix(in srgb,var(--bm-hi) 12%,transparent);border-radius:12px}
 .fselroom{padding-bottom:96px}
-.fselbar{position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:30;display:flex;align-items:center;gap:var(--sp-2);
+.fselbar{position:fixed;left:0;right:0;bottom:var(--nav-h);z-index:35;display:flex;align-items:center;gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-3);background:var(--tile);box-shadow:0 -1px 0 var(--line),0 -8px 24px rgba(0,0,0,.18);max-width:var(--page-max,100%);margin-inline:auto}
+body:has(>#fselbar) .wkbar{visibility:hidden}
 .fselbar.in{animation:fselin .2s ease-out}
 @keyframes fselin{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fselbar.in{animation:none}}
