@@ -1350,6 +1350,16 @@ searchDef('food',{
     if(!String(q||'').trim())return foodHome();
     const mine=foodMatches(q,favList().concat(ST.food.recent||[],ST.food.custom||[]));
     const base=foodMatches(q,FOOD_BASE);
+    FSUG=null;
+    if(!mine.length&&!base.length&&String(q).trim().length>=3){
+      /* Nothing matches as typed: what it most likely meant, instead of an
+         empty page (domain/food.js foodSuggest). */
+      const s=foodSuggest(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_BASE));
+      if(s.foods.length){FSUG=s;
+        return'<div class="sublabel">'+esc(t('food.didYouMean'))+'</div>'+
+          (s.fix?'<button type="button" class="k-chip fsugq" onclick="foodSugQ()">'+icon('search',14)+'<span>'+esc(s.fix)+'</span></button>':'')+
+          foodRows(s.foods,false);}
+    }
     return(mine.length?'<div class="sublabel">У тебе</div>'+foodRows(mine.slice(0,8),true):'')+
       (base.length?'<div class="sublabel">Базові продукти</div>'+foodRows(base.slice(0,12),false):'');
   },
@@ -1358,11 +1368,15 @@ searchDef('food',{
     if(typeof navigator!=='undefined'&&navigator.onLine===false){show(t('food.searchOffline'),true);return}
     foodOnline(q,function(list,info){
       if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
-      if(!list.length){show('У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
+      /* With suggestions on the page, an empty shop answer says nothing. */
+      if(!list.length){show(FSUG?'':'У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
       show('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false),false);
     });
   }
 });
+let FSUG=null;
+/* The corrected query, put in the field as if typed. */
+function foodSugQ(){const i=$('#sq');if(!i||!FSUG||!FSUG.fix)return;i.value=FSUG.fix;searchTyped();searchGo()}
 function addFoodSheet(){FCAT=null;openSearch('food')}
 /* What the sheet shows before anything is typed. */
 function foodHome(){

@@ -34,7 +34,7 @@ t('every rule points at a picture that exists',()=>{
 });
 t('names in four languages get the right picture',()=>{
   const want={'Appelsin Juice By Sunniva':'juice-bottle','Coop Kjøttdeig Av Svin 9%':'cut-of-meat','Gresk Yoghurt':'yogurt-cup',
-    'Fresh Jumbo Cage Eggs':'egg','Яйце, варене':'egg','КРУПА МАННА':'cooked-rice','Seifilet':'fish','Mozzarella By Eldorado':'cheese-wedge',
+    'Fresh Jumbo Cage Eggs':'egg','Яйце, варене':'egg','КРУПА МАННА':'semolina','Seifilet':'white-fish','Mozzarella By Eldorado':'cheese-wedge',
     'Espresso':'espresso','Chicken Breast Grilled':'poultry-leg','Вода':'bottle-water','Сир твердий':'cheese-wedge','Banan':'banana','xyz':'fork-and-knife'};
   Object.keys(want).forEach(n=>eq(X.foodKind(n),want[n],n));
 });

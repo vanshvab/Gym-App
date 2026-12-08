@@ -361,6 +361,69 @@ function foodMatches(q,list,hay){
   });
   return out;
 }
+/* ---------- "did you mean" ----------
+   When nothing matches, the query is most often a typo ("грчка"), a word
+   typed on the wrong keyboard ("uhtxrf" for "гречка"), or a form the list
+   does not hold. Each query word is held against the words of the foods'
+   names in every language, by edit distance (an adjacent swap counts as one)
+   with a prefix allowed — "кури" finds "куряче" — and the foods whose names
+   come closest are offered, with the corrected query when there is one.
+   Nothing is offered that is further than a typo away: one edit in a word
+   of up to five letters, two up to eight, three beyond. */
+const KB_EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,.', KB_UK='\u0439\u0446\u0443\u043a\u0435\u043d\u0433\u0448\u0449\u0437\u0445\u0457\u0444\u0456\u0432\u0430\u043f\u0440\u043e\u043b\u0434\u0436\u0454\u044f\u0447\u0441\u043c\u0438\u0442\u044c\u0431\u044e';   // the Ukrainian layout, key for key (escaped: a keyboard, not a phrase)
+function kbSwap(s){
+  return String(s).split('').map(function(ch){const lo=ch.toLowerCase();
+    let i=KB_EN.indexOf(lo);if(i>=0)return KB_UK[i];i=KB_UK.indexOf(lo);return i>=0?KB_EN[i]:ch}).join('');
+}
+function editDist(a,b,cap){
+  const n=a.length,m=b.length; if(Math.abs(n-m)>cap)return cap+1;
+  let p2=null,p=[];for(let j=0;j<=m;j++)p.push(j);
+  for(let i=1;i<=n;i++){const c=[i];let lo=i;
+    for(let j=1;j<=m;j++){
+      let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+      c.push(v);if(v<lo)lo=v}
+    if(lo>cap)return cap+1;p2=p;p=c}
+  return p[m];
+}
+const sugCap=w=>w.length<=5?1:w.length<=8?2:3;
+/* How far one query word is from a name word: whole, or as its beginning. */
+function wordDist(q,w){
+  const cap=sugCap(q);
+  let d=editDist(q,w,cap);
+  if(w.length>q.length)d=Math.min(d,editDist(q,w.slice(0,q.length),cap));
+  return d;
+}
+function foodSuggest(q,list){
+  const tries=[foldText(q),foldText(kbSwap(q))].filter(function(x,i,a){return x&&a.indexOf(x)===i});
+  let best=null;
+  tries.forEach(function(fq){
+    const qw=fq.split(' ').filter(function(w){return w.length>=2});
+    if(!qw.length)return;
+    const scored=[];const seen={};
+    (list||[]).forEach(function(x){
+      const k=foodKey(x); if(seen[k])return; seen[k]=1;
+      /* The folded word to compare, and the word as written to show. */
+      const words=[];
+      String([x.name,x.en||'',x.no||'',x.k||'',x.brand||''].join(' ')).toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function(raw){
+        const v=foldText(raw); if(v.length>=2)words.push([v,raw])});
+      let total=0, fix=[];
+      for(const w of qw){
+        let d=sugCap(w)+1, at='';
+        for(const v of words){const e=wordDist(w,v[0]);if(e<d){d=e;at=v[1]}}
+        if(d>sugCap(w))return;
+        total+=d;fix.push(at);
+      }
+      scored.push({x:x,d:total,fix:fix});
+    });
+    scored.sort(function(a,b){return a.d-b.d||String(a.x.name).length-String(b.x.name).length});
+    if(scored.length&&(!best||scored[0].d<best.list[0].d))best={q:fq,list:scored};
+  });
+  if(!best)return{fix:null,foods:[]};
+  const top=best.list[0], fix=top.fix.join(' ');
+  /* Only the nearest: one edit further is already another food. */
+  return{fix:fix&&foldText(fix)!==foldText(q)?fix:null,foods:best.list.filter(function(s){return s.d===top.d}).slice(0,6).map(function(s){return s.x})};
+}
 /* A day split into the hours it was eaten in. Entries written before the log
    carried a clock, and every entry imported from another app, have no time at
    all — they are not guessed at and not dropped: they come back under `none`

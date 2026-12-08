@@ -21,6 +21,8 @@ strings('food',{
   junkAddMeal:    ['Add a proper meal', 'Додати нормальний прийом'],
   junkOk:         ['Got it', 'Ясно'],
 
+  didYouMean:     ['Did you mean', 'Можливо, йдеться про'],
+
   /* the diary */
   diary:          ['Diary', 'Щоденник'],
   kcalN:          ['{n} kcal', '{n} ккал'],

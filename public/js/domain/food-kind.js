@@ -17,9 +17,43 @@ const FOOD_KIND_RULES=[
   ['candy',/haribo|vingummi|seigmenn|gummy|gummies|жуйк/],
   /* packets named after what is in them: tuna in water is a tin, not water;
      strawberry jam is a jar, not a strawberry */
-  ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk|makrell i tomat|sardin|консерв/],
+  ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk(?!.*(loin|steak|biff|filet))|makrell i tomat|sardin|консерв/],
   ['jar-pb',/peanut butter|peanøttsmør|арахісова паста|nut butter|nøttesmør|nutella/],
   ['jar-jam',/\bjam\b|syltetøy|marmelade|варення|варенье|джем|конфітюр/],
+  /* coffee, cocoa, tea and matcha, by what they are — before "milk" and the
+     plain coffee rule below take them */
+  ['coffee-togo',/(coffee|кава|kaffe|latte|лате|капучино|cappuccino).*(to ?go|з собою|take ?away)/],
+  ['matcha-latte',/(matcha|матч).*(latte|лате)|(latte|лате).*(matcha|матч)/],
+  ['matcha',/matcha|матча/],
+  ['espresso',/espresso|ristretto|еспресо|эспрессо/],
+  ['latte',/latte|cappuccino|flat ?white|macchiato|mocha|лате|капучино|(^| )раф( |$)/],
+  ['americano-milk',/(americano|американо|кава|кофе|coffee|kaffe).*(з молоком|с молоком|with milk|med melk)|кава з молоком|kaffe med melk/],
+  ['americano',/americano|американо|filter ?coffee|filterkaffe|чорна кава|black coffee|(^| )кава( |$)|(^| )kaffe( |$)|(^| )coffee( |$)|(^| )кофе( |$)/],
+  ['cocoa',/какао|cocoa|kakao|hot chocolate|гарячий шоколад|горячий шоколад|varm sjokolade/],
+  ['tea',/\btea\b|(^| )te( |$)|(^| )чай|(^| )чаю/],
+  /* wraps, rolls, sweets */
+  ['sushi-rolls',/(^| )рол(и|ів|л)?( |$)|maki|futomaki|uramaki|california roll|philadelphia roll|sushiroll|kimbap/],
+  ['shawarma',/шаурм|шаверм|shawarma|gyros|гірос|durum|дюрюм/],
+  ['kebab',/kebab(?! ?spyd)|кебаб|döner|doner|донер/],
+  ['bonbon',/цукерк|конфет|bonbon|pralin|трюфел|truffle|(^| )sweets( |$)|godteri|smågodt|sjokoladebit|мармелад|льодяник/],
+  /* grains and porridges, each its own */
+  ['buckwheat',/гречк|гречан|гречнев|buckwheat|bokhvete|kasha/],
+  ['millet',/пшон|millet|hirse/],
+  ['bulgur',/булгур|bulgur|кускус|couscous/],
+  ['quinoa',/кіноа|киноа|quinoa/],
+  ['barley',/перлов|ячн|ячмін|pearl barley|barley|byggryn|perlegryn/],
+  ['semolina',/(^| )манн|манка|semolina|semulje|mannagrøt/],
+  ['polenta',/кукурудзян\S* (крупа|каша)|polenta|полента|мамалиг|банош|grits/],
+  /* fish by kind; herring under a fur coat is the salad */
+  ['salad-shuba',/(^| )шуб|herring under/],
+  ['tuna-steak',/(тунц|тунець|тунец|tuna|tunfisk).*(стейк|steak|fillet|філе|loin|sashimi)|(стейк|steak|філе|fillet).*(тунц|тунець|tuna)/],
+  ['white-fish',/(^| )хек|минтай|тріск|треск|torsk|(^| )cod( |$)|(^| )sei( |$)|seifilet|hyse|haddock|pangasius|пангасіус|tilapia|тиляпі|тілапі|судак|камбал|flounder|kveite|halibut|палтус|lysing|біла риба|white ?fish|fiskefilet|fiskepinn|fish ?fingers|рибн\S* палич/],
+  ['fish-silver',/оселед|сельд|herring|(^| )sild|скумбр|mackerel|makrell|шпрот|sprat|кільк|anchov|анчоус|sardine|сардин/],
+  /* meat that has a picture of its own */
+  ['veal',/телят|veal|kalv/],
+  ['kovbasa',/ковбас(?!к)|колбас(?!к)|salami|салямі|салями|pepperoni|пепероні|сервелат|servelat|kabanos|кабанос|fenalår/],
+  ['butter',/вершков\S* масл|масло вершк|(^| )масло( |$)/],
+  ['seeds',/насінн|насіння|семечк|(^| )seeds( |$)|(^| )frø( |$)|solsikkefrø|chia|чіа|(^| )льон|flax|кунжут|sesame/],
   /* the Ukrainian and Norwegian table, by name, before the meat, fish and
      dough rules below would call varenyky with meat a steak, chicken
      cutlets a leg or fish cakes a fillet */
@@ -36,7 +70,7 @@ const FOOD_KIND_RULES=[
   ['skewer-chicken',/(шашлик|шашлык|spyd|skewer|souvlaki|сувлак).*(кур|chicken|kylling|індич|индей|turkey)|(курин|куряч|chicken|kylling)\S* ?(шашлик|шашлык|spyd|skewer)/],
   ['skewer-veg',/(овоч|vegetable|grønnsak|veggie)\S*.*(шашлик|spyd|skewer|гриль|grill)|grillgrønnsak|grilled vegetables/],
   ['skewer',/шашлик|шашлык|shashlik|kebab ?spyd|grillspyd|spyd|skewer|souvlaki|сувлак/],
-  ['stuffed-flatbread',/шаурм|шаверм|shawarma|döner|doner|kebab|gyros|хачапур|chebure|чебурек/],
+  ['stuffed-flatbread',/шаурм|шаверм|shawarma|döner|doner|kebab|gyros|хачапур|khachapur|chebure|чебурек/],
   /* the usual salads, before the fish, chicken and potato rules below */
   ['salad-shuba',/(^| )шуб|herring under/],
   ['salad-olivier',/олів.?є|оливье|olivier|potetsalat|potato salad|картопл\S* салат|rekesalat|italiensk salat|egg ?salad|eggesalat/],
@@ -69,7 +103,7 @@ const FOOD_KIND_RULES=[
   ['juice-orange',/appelsinjuice|appelsinjus|orange ?juice|(сік|сок|juice|jus|nektar|nectar).*(апельсин|orange|appelsin|мандарин)|апельсинов\S* (сік|сок)/],
   ['juice-apple',/eplejuice|eplejus|apple ?juice|(сік|сок|juice|jus|nektar|nectar).*(яблу|яблок|apple|eple)|(яблучн|яблочн)\S* (сік|сок)/],
   ['juice-tomato',/tomatjuice|tomato ?juice|(сік|сок|juice).*(томат|tomat)|томатн\S* (сік|сок)/],
-  ['juice-berry',/(^| )морс|cranberry|tranebær|журавлин|клюкв|(сік|сок|juice|jus|nektar|saft).*(вишн|ягід|ягод|berry|bær|гранат|pomegran|виноград|grape)|(вишнев|гранатов|виноградн)\S* (сік|сок)/],
+  ['juice-berry',/(^| )морс|(cranberr|tranebær|журавлин|клюкв|вишн|cherry|kirsebær|гранат|pomegranate|berry|bær|ягід|ягод)\S*.*(juice|jus|сік|сок|saft|nektar)|(сік|сок|juice|jus|nektar|saft).*(вишн|ягід|ягод|berry|bær|гранат|pomegran|виноград|grape)|(вишнев|гранатов|виноградн)\S* (сік|сок)/],
   ['compote',/compote|компот|узвар|kompott/],
   ['juice-bottle',/juice|\bjus\b|сік|сок|nektar|nectar/],
   ['beverage-box',/smoothie|смузі/],
@@ -125,6 +159,25 @@ const FOOD_KIND_RULES=[
   ['green-salad',/salad|salat|салат|bowl/],
 
   /* fruit */
+  /* fruit and vegetables drawn here, before the emoji rules below (a pumpkin,
+     "гарбуз", would otherwise read as a watermelon, "арбуз") */
+  ['dried-fruit',/курага|урюк|чорнослив|prune|sviske|фінік|(^| )dates?( |$)|dadler|dried fruit|сухофрукт|tørket frukt/],
+  ['plum',/(^| )слив(а|и|ою|у)?( |$)|(^| )plums?( |$)|plomme/],
+  ['pomegranate',/(^| )гранат|pomegranate|granateple/],
+  ['fig',/інжир|инжир|(^| )figs?( |$)|fiken/],
+  ['persimmon',/хурм|persimmon|(^| )kaki( |$)|sharon/],
+  ['raspberry',/малин|raspberr|bringebær/],
+  ['currant',/смородин|currant|(^| )rips|solbær/],
+  ['gooseberry',/аґрус|агрус|крижовник|gooseberr|stikkelsbær/],
+  ['cranberry',/журавлин|клюкв|cranberr|tranebær|брусниц|lingonberr|tyttebær/],
+  ['pumpkin',/гарбуз|pumpkin|gresskar|тыкв|butternut/],
+  ['beetroot',/буряк|бурак|свекл|beetroot|(^| )beets?( |$)|rødbet/],
+  ['radish',/редис|редьк|radish|reddik/],
+  ['green-beans',/стручков|green beans|string beans|haricot|aspargesbønn/],
+  ['asparagus',/спарж|asparag|asparges/],
+  ['zucchini',/кабач|zucchini|courgette|squash|цукіні/],
+  ['celery',/селер|celery|selleri/],
+  ['cabbage',/^(?!.*(цвітн|cauliflower|blomkål)).*(капуст|cabbage|hodekål|kvitkål|(^| )kål( |$)|savoy)/],
   ['banana',/banan|банан/],
   ['pineapple',/pineapple|ananas|ананас/],
   ['red-apple',/apple|eple|яблу|яблок/],
@@ -135,7 +188,7 @@ const FOOD_KIND_RULES=[
   ['cherries',/cherr|kirsebær|вишн|черешн/],
   ['blueberries',/blueberr|blåbær|чорниц|черник|berries|bær\b|ягід|ягод|bringebær|raspberr|малин/],
   ['pear',/pear|pære|груш/],
-  ['peach',/peach|fersken|персик|nectarin|nektarin|apricot|aprikos|абрикос/],
+  ['peach',/peach|fersken|персик|nectarin|nektarin|нектарин|apricot|aprikos|абрикос/],
   ['watermelon',/watermelon|vannmelon|кавун|арбуз/],
   ['melon',/melon|диня|дыня/],
   ['mango',/mango|манго/],
