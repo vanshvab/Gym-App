@@ -82,7 +82,7 @@ function uiFormFields(root){
 /* Put what is in the form now into the draft. Called from the input listener,
    and straight away when the page is hidden. */
 function uiFormKeep(){
-  if(!FORMNOW)return false;
+  if(!FORMNOW||formLeft())return false;
   if(FORMT){clearTimeout(FORMT);FORMT=null}
   const got=uiFormFields(FORMNOW.root);
   /* The form is gone from the screen — a sheet closed, a screen left. What
@@ -118,11 +118,22 @@ function uiFormFill(id,root){
   return n;
 }
 
+/* Where the person is: the screen on top and the tab. A form registered on one
+   screen is over once this changes. Its root is a selector — '.k-screen' — and
+   every screen has one, so a form left with Back and never saved went on
+   catching the typing on the next screen: the amount on a food's page was
+   kept as a draft of "Edit entry", and the app asked about an "Unsaved entry"
+   that had in fact been added (Ivan, 8 Dec). */
+function formWhere(){
+  const top=typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1]:null;
+  return (top?top.screen+':'+NAV.length+':'+JSON.stringify(top.params||{}):'root')+'|'+(typeof TAB!=='undefined'?TAB:'');
+}
+function formLeft(){if(FORMNOW&&FORMNOW.at!==formWhere()){FORMNOW=null;return true}return false}
 /* The one line a form calls after it is drawn: what was typed comes back, and
    from here on every change is kept. */
 function uiFormDraft(id,root){
   const n=uiFormFill(id,root);
-  FORMNOW={id:id,root:root};
+  FORMNOW={id:id,root:root,at:formWhere()};
   /* Anything already dirty — a filled draft — should offer its Save. */
   if(n&&typeof uiDirty==='function'){
     const box=typeof root==='string'?document.querySelector(root):root;
@@ -177,7 +188,7 @@ function uiFormResumeAsk(){
    breaks. */
 if(typeof document!=='undefined'&&document.addEventListener){
   const touch=function(e){
-    if(!FORMNOW)return;
+    if(!FORMNOW||formLeft())return;
     const el=e.target;
     if(!el||!el.id||!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName||''))return;
     if(el.hasAttribute('data-nodraft')||el.type==='file'||el.type==='password')return;

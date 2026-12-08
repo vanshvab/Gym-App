@@ -81,6 +81,15 @@ function formDraftDrop(id){
    stale and empty records go, and anything an older version left that is not
    shaped like a draft goes with them. Returns true when it changed the state,
    so the caller saves once. */
+/* A draft of the entry or meal editor holding none of that editor's own
+   fields (fe_…, me_…) was written by another screen's typing while the
+   editor was already gone (ui/form-draft.js, formWhere) — the amount of a
+   food that was in fact added. It is not anything the person left unsaved. */
+function formForeign(id,r){
+  const p=String(id).split(':')[0];
+  if(p!=='fe'&&p!=='me')return false;
+  return !Object.keys((r&&r.f)||{}).some(function(k){return k.indexOf(p+'_')===0});
+}
 function normalizeFormDrafts(){
   if(!ST.forms||typeof ST.forms!=='object'||Array.isArray(ST.forms)){
     const had=ST.forms!==undefined&&!(ST.forms&&typeof ST.forms==='object'&&!Array.isArray(ST.forms));
@@ -90,7 +99,7 @@ function normalizeFormDrafts(){
   let moved=false;
   Object.keys(ST.forms).forEach(function(id){
     const r=ST.forms[id];
-    if(!formHas(r)||!formFresh(r)){delete ST.forms[id];moved=true}
+    if(!formHas(r)||!formFresh(r)||formForeign(id,r)){delete ST.forms[id];moved=true}
   });
   return moved;
 }
