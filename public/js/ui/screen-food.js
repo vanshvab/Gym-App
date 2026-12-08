@@ -360,7 +360,8 @@ function dayCleanCard(d){
     const bad=list.filter(function(x){return!macroKnown(x.per&&x.per.kcal)||['p','f','c'].some(function(k){return!macroKnown(x.per&&x.per[k])})});
     const miss=['kcal','p','f','c'].filter(function(k){return bad.some(function(x){return!macroKnown(x.per&&x.per[k])})})
       .map(function(k){return{kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}[k]});
-    const names=bad.slice(0,3).map(function(x){return'«'+String(x.name||'').slice(0,30)+'»'}).join(', ');
+    const q=LANGUAGE()==='en'?['“','”']:['«','»'];
+    const names=bad.slice(0,3).map(function(x){return q[0]+String(x.name||'').slice(0,30)+q[1]}).join(', ');
     title=pro?t('food.cleanProT'):t('food.cleanGapSoftT');
     body=t(pro?'food.cleanGapPro':'food.cleanGapSoft',{n:bad.length,what:miss.join(', '),names:names});
     if(bad[0])acts.push([t('food.cleanFix'),"editEntry('"+safeId(bad[0].id)+"')"]);

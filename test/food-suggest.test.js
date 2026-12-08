@@ -23,5 +23,9 @@ t('the correction keeps the letter й: "яйцо" → "яйце", not "яице"
 t('a Russian spelling finds the Ukrainian food: "кураче филе"',()=>is(names('кураче филе').every(n=>/Куряче філе/.test(n)),true));
 t('only the nearest are offered, never a different food one edit further: "грчка" offers no chicken',()=>is(names('грчка').some(n=>/Куряче/.test(n)),false));
 t('a short word is allowed one edit only: "бурак" is not turned into "курка"',()=>is(S('бурак').foods.length,0));
+/* English is the app's first language: the same in English. */
+t('English: "bukwheat" → "buckwheat", "chiken brest" → "chicken breast", "bananna" → "banana"',()=>{is(S('bukwheat').fix,'buckwheat');is(S('chiken brest').fix,'chicken breast');is(S('bananna').fix,'banana')});
+t('English: "ommelette" and "omlette" find the omelette, "cotage chese" the cottage cheese',()=>{is(S('ommelette').fix,'omelette');is(S('omlette').fix,'omelette');is(S('cotage chese').fix,'cottage cheese')});
+t('English: the foods offered are the ones the corrected word names ("salmn" → salmon only)',()=>is(S('salmn').foods.every(x=>/salmon/i.test(x.en)),true));
 t('no food is offered for what is no food',()=>is(S('xyzqw'),{fix:null,foods:[]}));
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

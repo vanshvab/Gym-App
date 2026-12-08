@@ -51,7 +51,7 @@ const FOOD_BASE=[
   ['egg-raw','Яйце, сире','Egg, whole, raw','Egg, rått','куряче',143,12.6,0.7,9.5,[U_EGG_L,{n:'шт (середнє)',g:44}],'Egg, whole, raw, fresh'],
   ['egg-boil','Яйце, варене','Egg, hard-boiled','Egg, kokt','круто зварене відварне',155,12.6,1.1,10.6,[U_EGG_L,{n:'шт (середнє)',g:44}],'Egg, whole, cooked, hard-boiled'],
   ['egg-fry','Яйце, смажене','Egg, fried','Egg, stekt','яєчня глазунья',196,13.6,0.8,14.8,[{n:'шт',g:46}],'Egg, whole, cooked, fried'],
-  ['egg-scr','Омлет / яєчня-бовтанка','Egg, scrambled','Eggerøre','скрембл',149,10,1.6,11,[{n:'з 1 яйця',g:61}],'Egg, whole, cooked, scrambled'],
+  ['egg-scr','Омлет / яєчня-бовтанка','Egg, scrambled','Eggerøre','скрембл omelette omelet omelett',149,10,1.6,11,[{n:'з 1 яйця',g:61}],'Egg, whole, cooked, scrambled'],
   ['egg-white','Яєчний білок','Egg white, raw','Eggehvite','білки',52,10.9,0.7,0.2,[{n:'з 1 яйця',g:33}],'Egg, white, raw, fresh'],
   ['#meat','Мʼясо й риба'],
   ['chk-raw','Куряче філе, сире','Chicken breast, raw','Kyllingfilet, rå','грудка курка курятина',120,22.5,0,2.6,[],'Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw'],
