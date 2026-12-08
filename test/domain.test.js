@@ -2835,14 +2835,14 @@ t('the fallback weight pace needs real data and reads kilograms a week',()=>{
   put([0,3,6,9,12,15,18],d=>80+d*0.08);                       // 0.56 kg a week down, 0.7 % of bodyweight
   const p=B.weightPace();
   is([Math.round(p.perWeek*100)/100,Math.round(p.pct*100)/100,p.n,p.span],[-0.56,-0.69,7,19]);
-  ok(note(B,'Темп сушки в нормі'),'0.7 % a week is inside 0.5–1 %');
+  ok(note(B,'Темп сушки в межах цілі'),'0.7 % a week is inside 0.5–1 %');
   put([0,3,6,9,12,15,18],()=>80);
-  ok(note(B,'Вага майже не йде вниз').k==='bad','a cut that stands still');
+  ok(note(B,'Вага майже не змінюється').k==='bad','a cut that stands still');
   put([0,3,6,9,12,15,18],d=>80+d*0.15);                       // 1.05 kg a week, 1.3 %
-  ok(note(B,'Вага падає надто швидко'),'past 1 % a week');
+  ok(note(B,'Вага знижується швидше за цільовий темп'),'past 1 % a week');
   B.ST.profile.goal='bulk';
   put([0,3,6,9,12,15,18],d=>80-d*0.04);                       // +0.28 kg a week, 0.35 %
-  ok(note(B,'Темп набору в нормі'),'0.35 % a week on a bulk');
+  ok(note(B,'Темп набору в межах цілі'),'0.35 % a week on a bulk');
   B.ST.profile.goal='maintain';
   ok(!B.coach().some(x=>/Темп|Вага/.test(x.t)),'no goal to hold the pace against, no verdict');
 });
@@ -2852,18 +2852,18 @@ t('protein is judged per kilogram over finished days, and not on three of them',
   B.ST.profile.goal='bulk';B.addBW(80);
   const eat=(back,p)=>B.ST.food.log.push({id:B.uid(),date:B.addDays(B.today(),-back),g:100,name:'x',per:{kcal:2500,p,c:300,f:80}});
   [1,2,3].forEach(d=>eat(d,100));
-  ok(!note(B,'Білка замало')&&!note(B,'Білка достатньо'),'three days: silence');
+  ok(!note(B,'Білок нижче діапазону')&&!note(B,'Білок у діапазоні'),'three days: silence');
   eat(4,100);
-  const low=note(B,'Білка замало');
+  const low=note(B,'Білок нижче діапазону');
   /* Ukrainian writes the decimal with a comma (Intl, uk-UA): 1,3, not 1.3. */
   ok(low&&/^100 г\/день · 1,3 г\/кг · 4 дні/.test(low.s),low&&low.s);
-  ok(/128–176 г на день/.test(low.p)&&/близько 28 г/.test(low.p),low.p);
+  ok(/128–176 г на день/.test(low.p)&&/приблизно на 28 г/.test(low.p),low.p);
   eat(0,5);                                                   // breakfast so far today
-  ok(/^100 г\/день/.test(note(B,'Білка замало').s),'today is still being eaten and is left out');
+  ok(/^100 г\/день/.test(note(B,'Білок нижче діапазону').s),'today is still being eaten and is left out');
   B.ST.food.log.forEach(x=>{x.per.p=140});
-  ok(note(B,'Білка достатньо'),'1.75 g/kg on a bulk');
+  ok(note(B,'Білок у діапазоні'),'1.75 g/kg on a bulk');
   B.ST.profile.goal='cut';
-  ok(note(B,'Білка замало'),'the same 1.75 g/kg is under the 1.8 a cut asks for');
+  ok(note(B,'Білок нижче діапазону'),'the same 1.75 g/kg is under the 1.8 a cut asks for');
   is(B.nutritionCoach().filter(x=>/Білок|Білка/.test(x.t)).length,0,'and it is said once, not twice');
 });
 t('the week note says where the block is, and the list comes out worst first',()=>{

@@ -36,6 +36,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
    so it is answered before the targets are read. Everything else is
    independent. */
 const CONTROLS=[
+  {name:'the food reading mode, Professional chosen on its segment in Settings',
+   do:"setSheet();[...document.querySelectorAll('#p_fmode .seg button')][0].click()",
+   read:"({m:ST.settings.foodMode,at:ST.settings.foodModeAt>0,r:foodMode()})",
+   also:x=>is(x.r,'pro','the getter did not read the stored mode')},
   {name:'automatic warm-up sets switched off in the profile',
    do:"setAutoWarmS('0')",
    read:"ST.settings.autoWarm"},

@@ -63,7 +63,7 @@ t('the numbers the rule already printed on screen count as given',function(){
     'the line the person is already looking at was treated as invented');
 });
 t('a decimal is matched by value, not by spelling',function(){
-  const b=A.explainBrief({code:'cutslow',t:'Вага майже не йде вниз',s:'-0,1% ваги на тиждень',items:[]});
+  const b=A.explainBrief({code:'cutslow',t:'Вага майже не змінюється',s:'-0,1% ваги на тиждень',items:[]});
   is(A.explainInvented('Втрата -0.1% на тиждень — це майже нічого.',b),'',
     'the same number written with a dot instead of a comma was called invented');
 });

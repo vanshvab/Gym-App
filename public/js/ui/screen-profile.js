@@ -142,7 +142,11 @@ function setSheet(){
     switchRow('Рахувати розминкові сети в підсумках',!!ST.settings.countWarm,'setWarmS',{sub:'Сети й тоннаж у тренуванні, історії та графіках. В обʼєм за тиждень проти MEV/MAV/MRV і в прогресію розминка не йде ніколи.'})+
     (typeof asksWellbeing==='function'?switchRow('Питати «Як день» після тренування',asksWellbeing(),'setWellS'):'')+
     '</div>';
+  const fm=typeof foodMode==='function'?foodMode():'soft';
   h+=sec('Харчування')+'<div class="card setcard">'+
+    '<div class="setrow2" id="p_fmode"><span>'+esc(t('food.modeLbl'))+'</span><div class="seg">'+
+      [['pro','food.modePro'],['soft','food.modeSoft']].map(x=>'<button aria-pressed="'+(fm===x[0])+'" onclick="setFoodModeS(\''+x[0]+'\')">'+esc(t(x[1]))+'</button>').join('')+'</div>'+
+      '<p class="tiny dim" style="margin:8px 0 0">'+esc(t(fm==='pro'?'food.modeProSub':'food.modeSoftSub'))+'</p></div>'+
     switchRow('Більше вуглеводів у дні тренувань',cc==='on','setCCS2',{sub:'Тижнева сума та сама — змінюється лише розподіл по днях'})+
     switchRow('Трекер води',waterOn(),'setWaterS')+
     /* The hours themselves are asked in a sheet of their own: four questions
@@ -179,6 +183,12 @@ const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */
 function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}
+/* Stored as a value with the moment it was chosen: the weekly report says
+   when a week was re-read in another mode. */
+function setFoodModeS(v){
+  ST.settings.foodMode=v==='pro'?'pro':'soft';ST.settings.foodModeAt=Date.now();save();setSheet();render();
+  toast(t('food.modeSet',{mode:t(v==='pro'?'food.modePro':'food.modeSoft')}),{kind:'ok'});
+}
 function setCCS(v){ST.settings.cycleCarbs=v==='on';save();setSheet();render()}
 function setWellS(v){setAskWellbeing(v==='1');setSheet();render()}
 function profileSheet(){setSheet()}

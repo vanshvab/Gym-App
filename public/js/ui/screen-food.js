@@ -37,8 +37,9 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
-  h+=dayJudgeNote(d,tot);
-  h+=dayGapNote(d);
+  h+=dayReadCard(d);
+  const cw=d<today()?dayCleanWhy(d):'';
+  h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
 
   h+='<div class="row" style="margin-top:12px"><button class="btn primary grow" onclick="addAt(null)">+ '+esc(t('food.add'))+'</button>'+
      '<button class="btn qabtn" onclick="quickAddSheet()">'+icon('edit',16)+' '+esc(t('food.kcalByHand'))+'</button></div>';
@@ -68,6 +69,7 @@ function viewFood(){
      longer behind this gate, which is what used to leave this screen empty. */
   let logged=false;
   for(let i=0;i<14&&!logged;i++)logged=dayFood(addDays(today(),-i)).length>0;
+  h+=weekReportCard();
   if(logged){
     h+=insights(ck);
   }
@@ -286,6 +288,148 @@ function dayJudgeNote(d,t){
       '<button class="tiny link" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
   return'<div class="tiny dim" style="margin-top:10px">Записано не все? '+
     '<button class="tiny link" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
+}
+/* ---------- the day and the week, read in the chosen mode ----------
+   The arithmetic is domain/nutrition.js (dayEval, weekEval); this only says
+   it. A deviation is never red: what grows with it is emphasis — grade 0
+   says nothing, 1 is plain text, 2 the warning tone — and the size is
+   measured the same way in both modes. A day still being eaten is not
+   "under" anything, so only what is already over is graded on it. */
+function devCls(r,open){
+  if(!r||!r.grade)return'';
+  if(open&&r.diff<0)return'';
+  return' dev'+r.grade;
+}
+const fdSign=(n,d)=>fmtSigned(fnum(n,d),d);
+const fdNum=n=>fmtNum(fnum(n));
+function fdWeekday(d){return new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'')}
+function dayReadCard(d){
+  const t0=today(); if(d>t0||!dayFood(d).length)return'';
+  if(d<t0&&!dayClean(d))return'';
+  const e=dayEval(d); if(!e)return'';
+  /* Today is read only once it is past its target: before that the day is
+     simply not finished. */
+  if(d===t0&&!(e.kcal.diff>0&&!e.kcal.ok))return'';
+  const M={p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')};
+  let h='<div class="card fdread" id="fd_read" style="margin-top:12px">';
+  if(e.mode==='pro'){
+    h+='<div class="fdtab num">'+[['kcal','mKcal',''],['p','mP',' г'],['f','mF',' г'],['c','mC',' г']].map(function(r){
+      const x=e[r[0]], u=r[2]?tr(r[2]):'';
+      return'<span>'+esc(t('food.'+r[1]))+'</span><span>'+fdNum(x.v)+' / '+fdNum(x.goal)+esc(u)+'</span>'+
+        '<span class="'+devCls(x,d===t0).trim()+'">'+(x.diff?esc(fdSign(x.diff))+esc(u)+' ('+esc(fdSign(x.pct,1))+'%)':'0')+'</span>';
+    }).join('')+'</div>';
+    if(Math.abs(e.topKcal)>=50)h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(t('food.proTop',{macro:M[e.top],macroG:t('food.m'+e.top.toUpperCase()+'g'),diff:fdSign(e[e.top].diff),kcal:fdSign(e.topKcal)}))+'</p>';
+    const w=fdWeekNow(d,e); if(w)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.proWeek',{diff:fdSign(w.diff)}))+'</p>';
+    return h+'</div>';
+  }
+  const k=e.kcal, macroOk=e.f.ok&&e.c.ok;
+  const title=k.ok?(macroOk&&e.p.ok?t('food.softIn'):t('food.softKcalIn')):(k.diff>0?t('food.softAbove'):t('food.softBelow'));
+  h+='<b class="sm">'+esc(title)+'</b>';
+  h+='<p class="sm" style="margin:6px 0 0">'+esc(t(k.ok?'food.softKcalBand':'food.softKcal',{v:fdNum(k.v),goal:fdNum(k.goal),diff:fdSign(k.diff),band:fdNum(k.band)}));
+  if(!k.ok&&e.top!=='p'&&Math.sign(e.topKcal)===Math.sign(k.diff)&&Math.abs(e.topKcal)>=Math.abs(k.diff)/2)
+    h+=' '+esc(t('food.softTop',{macro:M[e.top],v:fdNum(e[e.top].v),goal:fdNum(e[e.top].goal)}));
+  h+='</p><p class="sm" style="margin:6px 0 0">'+esc(e.p.diff>=0?t('food.softPOk'):t('food.softPShort',{v:fdNum(e.p.v),goal:fdNum(e.p.goal),n:fdNum(-e.p.diff)}))+'</p>';
+  if(k.ok)['f','c'].forEach(function(m){const x=e[m];if(x.ok)return;
+    const Mc=t(m==='f'?'food.mF':'food.mC');
+    h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t(x.diff>0?'food.softMacroUp':'food.softMacroDn',{Macro:Mc,diff:fdSign(x.diff),band:fdNum(foodBand(m,x.goal))}))+'</p>'});
+  if(!k.ok){const w=fdWeekNow(d,e);
+    if(w){const line=w.even&&w.even.avg?t('food.softEven',{avg:fdNum(w.even.avg)}):w.even&&w.even.over?t('food.softWeekOut',{n:fdNum(Math.abs(w.even.over))}):
+      Math.abs(w.diff)<=w.band?t('food.softWeekIn',{diff:fdSign(w.diff),band:fdNum(w.band)}):'';
+      if(line)h+='<p class="tiny dim" style="margin:8px 0 0">'+esc(line)+'</p>'}}
+  return h+'</div>';
+}
+/* This week up to and including the day on screen, when it is this week:
+   the closed clean days plus the open one. */
+function fdWeekNow(d,e){
+  const ws=weekStart(today()); if(weekStart(d)!==ws)return null;
+  const w=weekEval(ws);
+  let diff=w.n?w.kcal.diff:0;
+  if(d===today())diff+=e.kcal.diff;
+  let goal=0;for(let i=0;i<7;i++)goal+=+dayTargets(addDays(ws,i)).kcal||0;
+  return{diff:diff,band:Math.round(goal*FOOD_WEEK_BAND),even:w.even||null};
+}
+/* A day that is out of the statistics: why, in the mode's voice, and what can
+   be done — leave it out, delete it, count it (an estimate can be wrong),
+   or complete the food that has no figures. */
+function dayCleanCard(d){
+  const why=dayCleanWhy(d), id=safeId(d), pro=foodMode()==='pro';
+  const list=dayFood(d), tt=dayTotals(d), m=(ST.food.days||{})[d];
+  let title, body, acts=[];
+  if(why==='gaps'){
+    const bad=list.filter(function(x){return!macroKnown(x.per&&x.per.kcal)||['p','f','c'].some(function(k){return!macroKnown(x.per&&x.per[k])})});
+    const miss=['kcal','p','f','c'].filter(function(k){return bad.some(function(x){return!macroKnown(x.per&&x.per[k])})})
+      .map(function(k){return{kcal:t('food.kcal'),p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}[k]});
+    const names=bad.slice(0,3).map(function(x){return'«'+String(x.name||'').slice(0,30)+'»'}).join(', ');
+    title=pro?t('food.cleanProT'):t('food.cleanGapSoftT');
+    body=t(pro?'food.cleanGapPro':'food.cleanGapSoft',{n:bad.length,what:miss.join(', '),names:names});
+    if(bad[0])acts.push([t('food.cleanFix'),"editEntry('"+safeId(bad[0].id)+"')"]);
+    acts.push([t('food.cleanExclude'),"fDayExclude('"+id+"')"]);
+  }else if(why==='partial'){
+    if(m&&m.by==='me'){title=pro?t('food.cleanProT'):t('food.cleanOut');body=t('food.cleanMine');
+      acts.push([t('food.cleanBack'),"clearDayMark('"+id+"');render()"]);}
+    else{const ref=m&&m.ref>0?m.ref:0;
+      title=pro?t('food.cleanProT'):t('food.cleanSoftT');
+      body=t(pro?'food.cleanPro':'food.cleanSoft',{kcal:fdNum(tt.kcal),pct:ref?Math.round(tt.kcal/ref*100):'—',ref:ref?fdNum(ref):'—'});
+      acts.push([t('food.cleanCount'),"setDayCounted('"+id+"',true);render()"]);}
+  }else return'';
+  acts.push([t('food.cleanDelete'),"fDayClear('"+id+"')"]);
+  return'<div class="card fdclean" id="fd_clean" style="margin-top:12px"><b class="sm">'+esc(title)+'</b>'+
+    '<p class="sm" style="margin:6px 0 0">'+esc(body)+'</p>'+
+    uiStack.apply(null,acts.map(function(a,i){return'<button type="button" class="btn block sm'+(i===acts.length-1?' ghost':'')+'" onclick="'+a[1]+'">'+esc(a[0])+'</button>'}))+'</div>';
+}
+function fDayExclude(d){setDayCounted(d,false);render();toast(t('food.cleanExcluded'),{kind:'info',action:{label:t('train.undo'),fn:function(){clearDayMark(d);render()}}})}
+function fDayClear(d){
+  const n=dayFood(d).length; if(!n)return;
+  confirmSheet(t('food.cleanDelQ',{n:n,date:fDayLabel(d)}),t('food.cleanDelBody'),t('food.cleanDelete'),function(){
+    const gone=(ST.food.log||[]).filter(function(e){return e.date===d});
+    gone.forEach(function(e){dropRec('food',e.id)});
+    const ids=gone.map(function(e){return e.id});
+    ST.food.log=ST.food.log.filter(function(e){return ids.indexOf(e.id)<0});
+    save();render();
+    toast(t('food.removedN',{n:gone.length}),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){gone.forEach(restoreFood);render()}}});
+  });
+}
+/* The week's report: this week once two of its days are closed and clean,
+   else the week before. */
+function weekReportCard(){
+  let ws=weekStart(today()), w=weekEval(ws);
+  if(w.n<2){ws=addDays(ws,-7);w=weekEval(ws)}
+  if(!w.n)return'';
+  const of=w.n, pro=w.mode==='pro', rng=fmtDate(ws,{day:'numeric'})+'–'+fmtDate(addDays(ws,6),{day:'numeric',month:'short'});
+  const M={p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')};
+  let h='<div class="card fdweek" id="fd_week" style="margin-top:12px"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+
+    '<div class="tiny dim" style="margin-top:2px">'+esc(t('food.wrCounted',{n:w.n}))+
+    (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'')+'</div>';
+  if(w.n<2)return h+'<p class="tiny muted" style="margin:8px 0 0">'+esc(t('food.wrFew'))+'</p></div>';
+  const at=+ST.settings.foodModeAt||0, wsMs=new Date(ws+'T00:00:00').getTime();
+  if(at>=wsMs&&at<wsMs+7*86400000)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.modeChanged',{day:fdWeekday(new Date(at).toISOString().slice(0,10)),mode:t(pro?'food.modePro':'food.modeSoft')}))+'</p>';
+  const table='<div class="fdtab fdtab4 num" style="margin-top:10px"><span class="dim">'+esc(t('food.wrAvgHead'))+'</span><span class="dim">'+esc(t('food.wrFact'))+'</span><span class="dim">'+esc(t('food.wrGoal'))+'</span><span class="dim">'+esc(t('food.wrDev'))+'</span>'+
+    [['kcal','mKcal'],['p','mP'],['f','mF'],['c','mC']].map(function(r){const x=w[r[0]];
+      return'<span>'+esc(t('food.'+r[1]))+'</span><span>'+fdNum(x.avg)+'</span><span>'+fdNum(x.avgGoal)+'</span><span>'+(x.avgDiff?esc(fdSign(x.avgDiff))+(r[0]==='p'?'':' ('+esc(fdSign(x.pct,1))+'%)'):'0')+'</span>'}).join('')+'</div>';
+  if(pro){
+    h+=table;
+    const L=[t('food.wrSum',{v:fdNum(w.kcal.sum),goal:fdNum(w.kcal.goal),diff:fdSign(w.kcal.diff),pct:fdSign(w.kcal.pct,1)}),
+      t('food.wrMad',{v:fdNum(w.mad),pct:String(w.madPct).replace('.',LANGUAGE()==='en'?'.':',')}),
+      t('food.wrInPro',{n:w.inDay.length,of:of}),
+      t('food.wrPHit',{n:w.pHit.length,of:of})+(w.pShort.length?'; '+t('food.wrPShort',{list:w.pShort.map(function(x){return fdWeekday(x.d)+' '+fdSign(x.diff)+' '+tr('г')}).join(', ')}):'')];
+    if(w.big&&Math.abs(w.big.kcal)>=50)L.push(t('food.wrBig',{day:fdWeekday(w.big.d),macro:M[w.big.k],diff:fdSign(w.big.g)}));
+    if(w.drift)L.push(t('food.wrDrift',{n:w.drift.n,of:of,dir:t(w.drift.dir>0?'food.wrDirUp':'food.wrDirDn')}));
+    return h+L.map(function(x){return'<p class="tiny" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+'</div>';
+  }
+  const L=[];
+  L.push(t(w.kcal.ok?'food.wrSoftKcalIn':'food.wrSoftKcalOut',{diff:fdSign(w.kcal.diff),band:fdNum(w.kcal.band),n:of}));
+  const outDays=w.days.filter(function(x){return x.state==='ok'&&w.inDay.indexOf(x.d)<0});
+  L.push(t('food.wrSoftDays',{n:w.inDay.length,of:of})+(outDays.length?' '+t('food.wrSoftDaysOut',{list:outDays.map(function(x){return fdWeekday(x.d)+' ('+fdSign(x.e.kcal.diff)+')'}).join(', ')}):''));
+  if(w.drift)L.push(t('food.wrDrift',{n:w.drift.n,of:of,dir:t(w.drift.dir>0?'food.wrDirUp':'food.wrDirDn')}));
+  let pl=t('food.wrSoftP',{avg:fdNum(w.p.avg),n:w.pHit.length,of:of});
+  if(w.pShort.length){const v=w.pShort.map(function(x){return-x.diff});pl+=' '+t('food.wrSoftPShort',{lo:Math.min.apply(null,v),hi:Math.max.apply(null,v)})}
+  L.push(pl);
+  ['f','c'].forEach(function(m){const x=w[m], Mc=t(m==='f'?'food.mF':'food.mC');
+    L.push(x.ok?t('food.wrSoftMacroIn',{Macro:Mc,pct:fdSign(x.pct,1)}):t('food.wrSoftMacroOut',{Macro:Mc,avg:fdNum(x.avg),goal:fdNum(x.avgGoal),pct:fdSign(x.pct,1)}))});
+  if(w.big&&(!w.kcal.ok||!w.f.ok||!w.c.ok)&&Math.abs(w.big.kcal)>=150)L.push(t('food.wrSoftBig',{day:fdWeekday(w.big.d)}));
+  h+=L.map(function(x){return'<p class="sm" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('');
+  if(w.excluded.length)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.wrLeftOut',{list:w.excluded.map(function(x){return fdWeekday(x.d)}).join(', ')}))+'</p>';
+  return h+'<details class="fddet" style="margin-top:8px"><summary class="tiny">'+esc(t('food.wrDetails'))+'</summary>'+table+'</details></div>';
 }
 /* ---------- the day, hour by hour ----------
    The whole day, not only the hours with something in them: the empty ones
@@ -798,7 +942,7 @@ function foodDash(){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
-      '<section class="dashcard">'+dashDay(t,g)+'</section>'+
+      '<section class="dashcard">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
       '<section class="dashcard">'+dashEnergy()+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
@@ -818,7 +962,7 @@ function dashDot(el){
 /* An arc open at the bottom, 281 degrees of it, with the three figures the
    reference puts around it: what is left, what has gone in, what the target
    is. A full circle would have nowhere to put them. */
-function dashRing(val,goal){
+function dashRing(val,goal,grade){
   /* An explicit arc rather than a dashed circle. A dash pattern depends on
      where the circle's path happens to start and which way it is wound, which
      is a thing to guess at; two endpoints worked out from the angles are not.
@@ -836,7 +980,7 @@ function dashRing(val,goal){
   return'<svg class="dring" viewBox="0 0 150 150" role="img" aria-label="'+
     esc(tr('Спожито'))+' '+val+' / '+goal+'">'+
     arc(SWEEP,'var(--ctl)')+
-    arc(SWEEP*pct,over?'var(--bad)':'var(--hi)')+'</svg>';
+    arc(SWEEP*pct,over&&grade===2?'var(--warn)':over&&grade===1?'var(--fg-2)':'var(--hi)')+'</svg>';
 }
 /* The day, read in one glance: what is left as the headline — that is what
    the screen is opened for — with eaten and target under it, the share eaten
@@ -849,20 +993,22 @@ function dashEaten(kcal){
     '<span class="dlab">'+esc(t('food.kcalEaten'))+'</span>'+
     '<div class="dsub"><span>'+esc(t('food.noTargetYet'))+'</span></div>';
 }
-function dashDay(t,g){
+function dashDay(t,g,d){
   g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
   const has=g.kcal>0, left=g.kcal-t.kcal, over=has&&left<0;
+  /* How far off, graded the same in both modes (dayEval); never red. */
+  const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
     '<div class="dhero"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
-      (has?'<b class="num dbig'+(over?' over':'')+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
-        '<span class="dlab">'+esc(tr(over?'ккал понад ціль':'ккал лишилось'))+'</span>'+
+      (has?'<b class="num dbig'+kc+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
+        '<span class="dlab">'+esc(tr(over?'ккал понад ціль':open||!ev?'ккал лишилось':'ккал до цілі'))+'</span>'+
         '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
           '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
       :dashEaten(t.kcal))+'</div>'+
-      '<div class="dringbox">'+dashRing(t.kcal,g.kcal)+'<b class="num'+(over?' over':'')+'">'+(has?pct+'%':'')+'</b></div></div>';
+      '<div class="dringbox">'+dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
   h+='<div class="mtiles">';
   [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]
     .forEach(function(r){
@@ -870,7 +1016,7 @@ function dashDay(t,g){
       h+='<div class="mtile"><span class="mt-n"><i style="background:'+r[3]+'"></i>'+esc(tr(r[0]))+'</span>'+
         '<b class="num">'+v+'<small>'+(goal>0?' / '+goal:'')+' '+esc(tr('г'))+'</small></b>'+
         '<span class="mtrack"><span class="mfill" style="width:'+p+'%;background:'+r[3]+'"></span></span>'+
-        '<span class="mt-l num'+(goal>0&&rest<0?' over':'')+'">'+(goal>0?(rest>=0?rest+' г '+esc(tr('лишилось')):'+'+(-rest)+' г '+esc(tr('понад'))):'')+'</span></div>';
+        '<span class="mt-l num'+devCls(ev&&ev[r[1]],open)+'">'+(goal>0?(rest>=0?rest+' г '+esc(tr(open||!ev?'лишилось':'до цілі')):'+'+(-rest)+' г '+esc(tr('понад'))):'')+'</span></div>';
     });
   h+='</div>';
   if(!has)h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
@@ -1090,12 +1236,13 @@ function dayStrip(sel){
   for(let i=DAYSTRIP-1;i>=-DAYAHEAD;i--){
     const d=addDays(t,-i), dt=new Date(d+'T00:00:00');
     const kc=dayTotals(d).kcal, goal=+dayTargets(d).kcal||0;
-    const pct=goal>0?Math.min(1,kc/goal):(kc>0?1:0), over=goal>0&&kc>goal*1.05;
+    const pct=goal>0?Math.min(1,kc/goal):(kc>0?1:0), off=goal>0?kc-goal:0, bd=goal>0?foodBand('kcal',goal):0;
+    const over=off>bd?(off>2*bd?'dev2':'dev1'):'';
     h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(d>t?' fut':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
       ' aria-label="'+esc(foodDayWord(d))+(kc>0?', '+kc+' '+tr('ккал'):'')+'" onclick="pickDay(\''+d+'\')">'+
       '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'').slice(0,2))+'</span>'+
       '<b class="num">'+dt.getDate()+'</b>'+
-      '<span class="dbar"><i class="'+(over?'over':'')+'" style="width:'+Math.round(pct*100)+'%"></i></span></button>';
+      '<span class="dbar"><i class="'+over+'" style="width:'+Math.round(pct*100)+'%"></i></span></button>';
   }
   return h+'</div>';
 }

@@ -2683,7 +2683,8 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dcell b{font-size:16px;font-weight:600;line-height:1.15;color:var(--fg-2)}
 .dbar{display:block;width:18px;height:3px;border-radius:2px;margin-top:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
 .dbar i{display:block;height:100%;border-radius:2px;background:var(--hi)}
-.dbar i.over{background:var(--bad)}
+.dbar i.dev1{background:var(--fg-2)}
+.dbar i.dev2{background:var(--warn)}
 .dcell.has b{color:var(--fg)}
 .dcell.fut:not(.on){background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .dcell.fut:not(.on) b{color:var(--fg-3)}
@@ -2701,13 +2702,23 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dpct.over{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .dhero{display:flex;align-items:center;gap:12px;margin-top:10px}
 .dbig{display:block;font-family:var(--font-display);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
-.dbig.over{color:var(--bad)}
+/* A deviation is graded, never red (ui/screen-food.js devCls): within the
+   band nothing changes, up to twice it the figure stands out in plain text,
+   beyond that it takes the warning tone. */
+.dbig.dev1,.dringbox b.dev1,.mt-l.dev1,.fdtab .dev1{color:var(--fg);font-weight:700}
+.dbig.dev2,.dringbox b.dev2,.mt-l.dev2,.fdtab .dev2{color:var(--warn)}
+.fdtab{display:grid;grid-template-columns:auto 1fr auto;gap:4px var(--sp-3);font-size:var(--fs-sm);align-items:baseline}
+.fdtab>span:nth-child(3n+2){text-align:right;color:var(--fg-2)}
+.fdtab>span:nth-child(3n){text-align:right}
+.fdtab4{grid-template-columns:auto 1fr 1fr auto;font-size:var(--fs-xs)}
+.fdtab4>span{text-align:right;color:inherit}
+.fdtab4>span:nth-child(4n+1){text-align:left}
+.fddet summary{cursor:pointer;color:var(--fg-2)}
 .dlab{display:block;font-size:var(--fs-sm);color:var(--fg-2);margin-top:4px}
 .dsub{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--fg-3)}
 .dsub i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .dringbox{position:relative;flex:0 0 112px;width:112px;display:grid;place-items:center}
 .dringbox b{position:absolute;font-size:22px;font-weight:700;letter-spacing:-.02em}
-.dringbox b.over{color:var(--bad)}
 .dringbox .dring{max-width:112px}
 .mtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .mtile{min-width:0;padding:11px 11px 10px;border-radius:14px;background:var(--ctl);display:flex;flex-direction:column;gap:5px}
@@ -2718,7 +2729,6 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtile .mtrack{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .mtile .mfill{display:block;height:100%;border-radius:2px}
 .mt-l{font-size:11px;color:var(--fg-3);white-space:nowrap}
-.mt-l.over{color:var(--bad)}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;

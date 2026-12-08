@@ -987,6 +987,130 @@ function dayTargets(d){
 }
 const DAYKIND={train:'день тренування',rest:'день відпочинку',deload:'делоад',flat:''};
 
+/* ============================================================
+   Two ways of reading a day against its targets (ST.settings.foodMode)
+
+   The targets, the check-in and the arithmetic are the same in both; the
+   mode decides only how a day and a week are judged and said.
+
+   'pro'   every day stands alone; any deviation is a deviation, to the gram.
+           A day is "on plan" within rounding (±1%). No carry-over.
+   'soft'  kcal, fat and carbs have a band around the day's target —
+           FOOD_BAND share, but never narrower than its floor in units — and
+           the week is judged by its sum against FOOD_WEEK_BAND. Protein is
+           as strict as in 'pro' for a shortfall; above target it is fine up
+           to FOOD_P_OVER. Nothing carries into the next week.
+
+   Safeguards on the soft side, so the band is room and not a loophole:
+   the week is tighter than the day (±3% against ±5%, so seven days at +4.9%
+   come out over); protein is never balanced across days; only clean days
+   count (dayClean); and the one forward-looking figure — what the rest of
+   the week would average for the week to land back in its band — is shown
+   only when the week is already out, only when it stays within FOOD_EVEN_CAP
+   of the remaining days' targets and, on a cut, above the floor. Otherwise
+   the overrun is simply stated; nothing is "made up".
+   ============================================================ */
+const FOOD_BAND={kcal:[0.05,50],f:[0.05,3],c:[0.05,8]}, FOOD_WEEK_BAND=0.03, FOOD_EVEN_CAP=0.10, FOOD_P_OVER=0.10, FOOD_PRO_EXACT=0.01;
+function foodMode(){return ST.settings&&ST.settings.foodMode==='pro'?'pro':'soft'}
+function foodBand(k,goal){const b=FOOD_BAND[k];return b?Math.max(Math.abs(goal)*b[0],b[1]):0}
+/* A day fit for the statistics: finished, logged, not judged incomplete, and
+   every entry with all four numbers known. */
+function dayCleanWhy(d){
+  if(d>=today())return'open';
+  const list=dayFood(d); if(!list.length)return'empty';
+  if(!dayCounted(d,dayTotals(d).kcal))return'partial';
+  if(list.some(function(x){return!macroKnown(x.per&&x.per.kcal)})||foodGaps(list).n)return'gaps';
+  return'';
+}
+const dayClean=d=>dayCleanWhy(d)==='';
+/* One day against its targets. How far each figure is from its target in
+   units and per cent, whether that is within what the mode allows, and how
+   far outside: `grade` is 0 within, 1 up to twice the band, 2 beyond — for
+   the screen to say a little more as a deviation grows, not to colour
+   every gram. Null with no target. */
+function dayEval(d,mode){
+  mode=mode||foodMode();
+  const g=dayTargets(d), t=dayTotals(d);
+  if(!(+g.kcal>0))return null;
+  const one=function(k){
+    const goal=Math.round(+g[k]||0), v=Math.round(+t[k]||0), diff=v-goal, pct=goal?diff/goal*100:0;
+    let band, ok;
+    if(k==='p'){band=0;ok=mode==='pro'?Math.abs(pct)<=FOOD_PRO_EXACT*100:(diff>=0&&pct<=FOOD_P_OVER*100)}
+    else{band=foodBand(k,goal);ok=mode==='pro'?Math.abs(pct)<=FOOD_PRO_EXACT*100:Math.abs(diff)<=band}
+    /* The grade is measured against the soft band in both modes: the same
+       deviation is the same size whichever way it is said. */
+    const ref=k==='p'?Math.max(goal*0.05,5):foodBand(k,goal);
+    const off=k==='p'&&diff>0?Math.max(0,diff-goal*FOOD_P_OVER):Math.abs(diff);
+    const grade=off<=ref?0:off<=2*ref?1:2;
+    return{k:k,v:v,goal:goal,diff:diff,pct:Math.round(pct*10)/10,band:Math.round(band),ok:ok,grade:grade};
+  };
+  const r={mode:mode,kcal:one('kcal'),p:one('p'),f:one('f'),c:one('c')};
+  r.ok=r.kcal.ok&&r.p.ok&&r.f.ok&&r.c.ok;
+  /* The macro that moved the energy most, in kcal. */
+  const e={p:r.p.diff*4,f:r.f.diff*9,c:r.c.diff*4};
+  r.top=['f','c','p'].sort(function(a,b){return Math.abs(e[b])-Math.abs(e[a])})[0];
+  r.topKcal=Math.round(e[r.top]);
+  return r;
+}
+/* A week, Monday `ws`, against its targets: what the clean days add up to,
+   day by day and as a sum. */
+function weekEval(ws,mode){
+  mode=mode||foodMode();
+  const t0=today(), days=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i), why=dayCleanWhy(d);
+    if(why){days.push({d:d,state:why});continue}
+    const e=dayEval(d,mode);
+    days.push(e?{d:d,state:'ok',e:e}:{d:d,state:'notarget'});
+  }
+  const ok=days.filter(function(x){return x.state==='ok'}), n=ok.length;
+  const out={mode:mode,ws:ws,days:days,n:n,
+    excluded:days.filter(function(x){return x.state==='partial'||x.state==='gaps'}).map(function(x){return{d:x.d,why:x.state}})};
+  if(!n)return out;
+  ['kcal','p','f','c'].forEach(function(k){
+    const v=sum(ok.map(function(x){return x.e[k].v})), goal=sum(ok.map(function(x){return x.e[k].goal}));
+    out[k]={sum:v,goal:goal,diff:v-goal,pct:goal?Math.round((v-goal)/goal*1000)/10:0,
+      avg:Math.round(v/n),avgGoal:Math.round(goal/n),avgDiff:Math.round((v-goal)/n)};
+    if(k!=='p'){out[k].band=Math.round(goal*FOOD_WEEK_BAND);out[k].ok=Math.abs(v-goal)<=goal*FOOD_WEEK_BAND}
+  });
+  out.mad=Math.round(sum(ok.map(function(x){return Math.abs(x.e.kcal.diff)}))/n);
+  out.madPct=out.kcal.goal?Math.round(out.mad/(out.kcal.goal/n)*1000)/10:0;
+  out.inDay=ok.filter(function(x){return mode==='pro'?Math.abs(x.e.kcal.pct)<=FOOD_PRO_EXACT*100:x.e.kcal.ok}).map(function(x){return x.d});
+  out.pHit=ok.filter(function(x){return x.e.p.diff>=0}).map(function(x){return x.d});
+  out.pShort=ok.filter(function(x){return x.e.p.diff<0}).map(function(x){return{d:x.d,diff:x.e.p.diff}});
+  /* Four or more days off the same way is a direction, not noise. */
+  const up=ok.filter(function(x){return x.e.kcal.diff>0}).length, dn=ok.filter(function(x){return x.e.kcal.diff<0}).length;
+  out.drift=up>=4&&up>dn?{dir:1,n:up}:dn>=4&&dn>up?{dir:-1,n:dn}:null;
+  /* The largest single deviation, in kcal of the macro that caused it. */
+  let big=null;
+  ok.forEach(function(x){const e=x.e,m={p:e.p.diff*4,f:e.f.diff*9,c:e.c.diff*4};
+    ['f','c','p'].forEach(function(k){if(!big||Math.abs(m[k])>Math.abs(big.kcal))big={d:x.d,k:k,g:e[k].diff,kcal:Math.round(m[k])}})});
+  out.big=big;
+  if(mode==='soft')out.even=weekEvenOut(ws,days);
+  return out;
+}
+/* What the rest of this week would average for the week's calories to land
+   back in its band — only when it is out, at least two days are closed and
+   the figure stays within FOOD_EVEN_CAP of those days' targets (and above
+   the floor on a cut). {avg} when it does; {over} — the overrun, said as it
+   is — when it does not; null when there is nothing to say. */
+function weekEvenOut(ws,days){
+  const t0=today(); if(ws!==weekStart(t0))return null;
+  const shut=days.filter(function(x){return x.state==='ok'});
+  if(shut.length<2)return null;
+  const rest=[];for(let i=0;i<7;i++){const d=addDays(ws,i);if(d>=t0)rest.push(d)}
+  if(!rest.length)return null;
+  const goalRest=sum(rest.map(function(d){return +dayTargets(d).kcal||0}));
+  const goalShut=sum(shut.map(function(x){return x.e.kcal.goal})), diff=sum(shut.map(function(x){return x.e.kcal.diff}));
+  const band=(goalShut+goalRest)*FOOD_WEEK_BAND;
+  if(Math.abs(diff)<=band)return null;
+  const need=goalRest-(diff>0?diff-band:diff+band), avg=need/rest.length, ref=goalRest/rest.length;
+  const fl=ST.profile.goal==='cut'&&ST.food.plan&&ST.food.plan.floor>0?ST.food.plan.floor:0;
+  const over=Math.round(diff>0?diff-band:diff+band);
+  if(Math.abs(avg-ref)>ref*FOOD_EVEN_CAP||(fl&&avg<fl))return{over:over};
+  return{avg:Math.round(avg/10)*10,days:rest.length,over:over};
+}
+
 /* ---------- coach rules that need both sides ---------- */
 function nutritionCoach(){
   const out=[], e=expenditure();
