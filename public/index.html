@@ -3050,7 +3050,7 @@ html.pad body{padding-bottom:var(--padh,0px)}
 .kpk.fn{background:var(--ctl);font-size:20px}
 .kpk.done{background:var(--accent);color:var(--accent-ink);font-size:var(--fs-md);font-weight:600}
 .kpk:active{transform:scale(.96)}
-[data-pad]{caret-color:transparent;cursor:pointer}
+[data-pad],label:has([data-pad]){caret-color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fdamt:has([data-pad].padon),[data-pad].padon:not(.fdamt *){box-shadow:inset 0 0 0 2px var(--bm-hi)}
 [data-pad].fresh{color:var(--fg)}
 [data-pad].fresh::selection{background:color-mix(in srgb,var(--bm-hi) 40%,transparent)}

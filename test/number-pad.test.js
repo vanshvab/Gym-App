@@ -63,6 +63,21 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await key('hide');await settle();
     eq(await ev(()=>[!!document.getElementById('kpad'),document.documentElement.classList.contains('pad'),getComputedStyle(document.getElementById('tabbar')).display!=='none']),[false,false,true]);
   });
+  await t('a tap anywhere on the amount box opens the pad — the unit, the padding — and the field keeps the focus',async()=>{
+    for(const at of ['unit','edge']){
+      if(await ev(()=>!!document.getElementById('kpad')))await key('hide');
+      await settle();
+      const p=await ev(at=>{const r=(at==='unit'?document.querySelector('#pf_ul'):document.querySelector('.fdamt')).getBoundingClientRect();
+        return at==='unit'?[r.left+r.width/2,r.top+r.height/2]:[r.left+3,r.top+r.height/2]},at);
+      await pg.touchscreen.tap(p[0],p[1]);await settle();
+      eq(await ev(()=>[!!document.getElementById('kpad'),document.activeElement&&document.activeElement.id]),[true,'pf_q'],at);
+    }
+  });
+  await t('the pad lies over the tab bar and every bottom layer, and the bar stands on it',async()=>{
+    eq(await ev(()=>{const z=e=>+getComputedStyle(e).zIndex||0, p=document.getElementById('kpad');
+      return [z(p)>z(document.getElementById('tabbar')),getComputedStyle(document.getElementById('tabbar')).display,
+        Math.abs(document.querySelector('.k-bar').getBoundingClientRect().bottom-p.getBoundingClientRect().top)<2]}),[true,'none',true]);
+  });
   await t('a hardware keyboard types through the same keys (laptop, iPad keyboard)',async()=>{
     await pg.tap('#pf_q');await settle();
     await pg.keyboard.type('75');await pg.keyboard.press('Backspace');await pg.keyboard.type('0');

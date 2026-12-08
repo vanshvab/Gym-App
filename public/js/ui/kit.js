@@ -308,8 +308,32 @@ function padKey(k){
   if(typeof haptic==='function')haptic('tap');
 }
 if(typeof document!=='undefined'&&document.addEventListener){
+  /* The field is the whole box it sits in (the amount's label with its unit),
+     not only the text inside it. And the pad opens on the finger lifting:
+     iOS Safari sends no click for a tap on something it does not think is
+     clickable (the unit, the box's padding) and none at all when the tap
+     fell within the double-tap window, so the pad hung on a click never
+     opened there. */
+  const padFor=function(t){
+    if(!t||!t.closest)return null;
+    const f=t.closest('[data-pad]'); if(f)return f;
+    const box=t.closest('label,.fdamt');
+    return box&&box.querySelector('[data-pad]');
+  };
+  let padUp=0;
+  document.addEventListener('pointerup',function(e){
+    if(e.pointerType==='mouse'||!e.isPrimary)return;
+    const f=padFor(e.target); if(!f)return;
+    padUp=Date.now();padOpen(f);
+    /* The bar has just risen onto the pad, so the click that follows this
+       finger would land on whatever is under it now (a key of the pad). */
+    try{f.focus({preventScroll:true})}catch(_){}
+  },true);
+  /* Nor the mousedown before it, which would take the focus off the field. */
+  document.addEventListener('touchend',function(e){if(Date.now()-padUp<600&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
   document.addEventListener('click',function(e){
-    const f=e.target&&e.target.closest&&e.target.closest('[data-pad]');
+    if(Date.now()-padUp<600){e.stopPropagation();e.preventDefault();padUp=0;return}
+    const f=padFor(e.target);
     if(f){padOpen(f);return}
     /* A tap outside the pad and its field puts the pad away. */
     if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar')))padClose();

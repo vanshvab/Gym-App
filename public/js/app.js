@@ -304,6 +304,6 @@ document.addEventListener('touchend',function(e){
   var t=Date.now(), el=e.target, p=e.changedTouches&&e.changedTouches[0];
   var still=!!(TAPXY&&p&&Math.abs(p.clientX-TAPXY[0])<10&&Math.abs(p.clientY-TAPXY[1])<10);
   if(!still){LASTTAP=0;return}
-  if(t-LASTTAP<300&&!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable],button,a,[onclick],[role=button]')))e.preventDefault();
+  if(t-LASTTAP<300&&!(el&&el.closest&&el.closest('input,textarea,select,[contenteditable],button,a,[onclick],[role=button],label')))e.preventDefault();
   LASTTAP=t;
 },{passive:false});
