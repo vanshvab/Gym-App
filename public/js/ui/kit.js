@@ -403,6 +403,15 @@ async function uiBusy(btn,work){
    not, but since iOS 18 toggling a native switch plays the system tick, so a
    detached switch is clicked once and dropped. Both only work inside a tap. */
 const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18]};
+/* The iPhone tick is a click on a hidden switch in <head> — and that click is
+   a real event, dispatched while the tap that caused it is still being
+   handled. Every document-level click handler saw it as a tap "outside":
+   the diary dropped its pick before the bar's button ran (Edit, Copy, Move
+   did nothing), the number pad shut the moment it opened. It is stopped at
+   the window, before any of them; the switch still flips and still ticks. */
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('click',function(e){
+  if(e.target&&document.head&&document.head.contains(e.target))e.stopImmediatePropagation();
+},true);
 function haptic(kind){
   try{
     if(typeof navigator!=='undefined'&&navigator.vibrate){navigator.vibrate(HAPTIC_MS[kind]||HAPTIC_MS.tap);return}
