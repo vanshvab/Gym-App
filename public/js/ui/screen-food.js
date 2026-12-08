@@ -18,8 +18,10 @@ const fnum=(n,d)=>{n=+n;if(!isFinite(n))n=0;const k=Math.pow(10,d||0);return Mat
 /* A change with its sign, the language's way and a real minus (core/lang.js). */
 const sgn=(n,d)=>fmtSigned(fnum(n,d),d);
 /* Lines in the shape the coach uses: {k,t,p}. */
+/* On the food tab a finding is never red: what is off the phase's pace is
+   said in the warning tone, the same as any other deviation here. */
 function coachLines(list){
-  return list.map(x=>'<div class="coach '+esc(x.k)+'">'+(x.t?'<b>'+esc(x.t)+'</b>':'')+'<p>'+esc(x.p)+'</p></div>').join('');
+  return list.map(x=>'<div class="coach '+esc(x.k==='bad'?'warn':x.k)+'">'+(x.t?'<b>'+esc(x.t)+'</b>':'')+'<p>'+esc(x.p)+'</p></div>').join('');
 }
 
 function viewFood(){

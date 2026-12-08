@@ -2724,11 +2724,11 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtile{min-width:0;padding:11px 11px 10px;border-radius:14px;background:var(--ctl);display:flex;flex-direction:column;gap:5px}
 .mt-n{font-size:12px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-n i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.mtile b{font-size:17px;font-weight:700;white-space:nowrap}
-.mtile b small{font-size:11px;font-weight:500;color:var(--fg-3)}
+.mtile b{font-size:clamp(14px,4.4vw,17px);font-weight:700;white-space:nowrap}
+.mtile b small{font-size:clamp(10px,3vw,11px);font-weight:500;color:var(--fg-3)}
 .mtile .mtrack{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .mtile .mfill{display:block;height:100%;border-radius:2px}
-.mt-l{font-size:11px;color:var(--fg-3);white-space:nowrap}
+.mt-l{font-size:clamp(10px,3vw,11px);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
