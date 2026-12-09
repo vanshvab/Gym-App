@@ -24,7 +24,7 @@ function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);
   if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
 (async function(){
-  const p=await boot({lang:'uk',seed:'none',state:"ST.sessions=[];ST.profile.bw=[];ST.profile.ms=[];"});
+  const p=await boot({lang:'uk',seed:'none',clockRun:'2026-12-08T12:00:00',state:"ST.sessions=[];ST.profile.bw=[];ST.profile.ms=[];"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
 
   const r=await p.page.evaluate(async function(){
