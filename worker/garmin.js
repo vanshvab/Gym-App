@@ -51,7 +51,7 @@ export function garminConfig(env) {
     authUrl: env.GARMIN_AUTH_URL || 'https://connect.garmin.com/oauth2Confirm',
     tokenUrl: env.GARMIN_TOKEN_URL || 'https://diauth.garmin.com/di-oauth2-service/oauth/token',
     api: env.GARMIN_API_BASE || 'https://apis.garmin.com/wellness-api/rest',
-    personal: { tokenUrl: env.GARMIN_PERSONAL_TOKEN_URL || '', base: env.GARMIN_PERSONAL_API_BASE || '', paths },
+    personal: { tokenUrl: env.GARMIN_PERSONAL_TOKEN_URL || 'https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token', base: env.GARMIN_PERSONAL_API_BASE || '', paths },
   };
 }
 const starterReady = c => !!(c.clientId && c.secret && c.key && c.hook);
@@ -401,7 +401,8 @@ async function personalAccess(env, row) {
   const c = garminConfig(env);
   if (row.access_enc && row.access_exp > now()) return openText(c.key, row.access_enc);
   const key = await openText(c.key, row.key_enc); if (!key) throw Object.assign(new Error('key unreadable'), { code: 'key' });
-  const res = await fetch(c.personal.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ apiKey: key }), signal: AbortSignal.timeout(10000) });
+  /* Garmin's Personal API page: POST with the key as 'Authorization: ApiKey <key>', no body. */
+  const res = await fetch(c.personal.tokenUrl, { method: 'POST', headers: { authorization: 'ApiKey ' + key }, signal: AbortSignal.timeout(10000) });
   if (res.status === 429) throw Object.assign(new Error('429'), { code: 429, retry: +res.headers.get('retry-after') || 0 });
   if (!res.ok) throw Object.assign(new Error('token ' + res.status), { code: res.status });
   const tk = await res.json();

@@ -38,7 +38,7 @@ async function net(url,init){
   if(url==='https://apis.garmin.com/wellness-api/rest/user/id')return J({userId:'G-'+auth.replace('Bearer AT-','')});
   if(url==='https://apis.garmin.com/wellness-api/rest/user/permissions')return J(['ACTIVITY_EXPORT','HEALTH_EXPORT']);
   if(url==='https://apis.garmin.com/wellness-api/rest/user/registration')return new Response(null,{status:204});
-  if(url==='https://personal.test/token'){if(PERSONAL429)return new Response('',{status:429,headers:{'retry-after':'120'}});return J({access_token:'PAT',expires_in:86400})}
+  if(url==='https://personal.test/token'){if(!/^ApiKey \S{16,}$/.test(auth))return new Response('',{status:401});if(PERSONAL429)return new Response('',{status:429,headers:{'retry-after':'120'}});return J({access_token:'PAT',expires_in:86400})}
   if(url.startsWith('https://personal.test/api/activities'))return J([{activityId:9001,activityType:'RUNNING',startTimeInSeconds:1765180800,startTimeOffsetInSeconds:3600,durationInSeconds:1800,distanceInMeters:5000,averageHeartRateInBeatsPerMinute:150,deviceName:'Forerunner 965'}]);
   if(url.startsWith('https://personal.test/api/sleep'))return J({sleep:[{calendarDate:'2026-12-08',deepSleepDurationInSeconds:3600,lightSleepDurationInSeconds:12000,remSleepInSeconds:5400,awakeDurationInSeconds:600,startTimeInSeconds:1765150000,durationInSeconds:21600}]});
   throw new Error('network unavailable in tests: '+url);
