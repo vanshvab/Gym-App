@@ -22,15 +22,16 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), w=ms=>pg.waitForTimeout(ms);
-    let GRANTS=[]; const calls=[];
+    let GRANTS=[]; const calls=[], BASE=pg.url();
     await pg.route('**/api/claude/**',async route=>{
       const u=new URL(route.request().url()), p=u.pathname.replace('/api/claude/','');calls.push(route.request().method()+' '+p+' '+(route.request().postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(p==='grants')return J({url:'https://overhuman.app/mcp',grants:GRANTS});
       if(p==='request')return u.searchParams.get('id')==='dead'?J({error:'claude.expired'},410):J({client:'Claude',host:'claude.ai',local:false});
-      if(p==='decide')return J({redirect:'/?done=1'});
+      if(p==='decide')return J({redirect:'https://claude.ai/api/mcp/auth_callback?code=c0de&state=s1'});
       return J({ok:true});
     });
+    await pg.route('https://claude.ai/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p id="back">Claude</p>'}));
     const wide=()=>ev(()=>document.documentElement.scrollWidth>innerWidth+1);
     await t(lang+': the address to paste, the steps, read-only said; nothing connected yet',async()=>{
       GRANTS=[];await ev(()=>{NAV=[];TAB='me';claudeOpen()});await w(400);
@@ -55,7 +56,8 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
       eq(await wide(),false,'wider than 320 px');
       await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await w(800);
       ok(calls.some(c=>/^POST decide .*"allow":true/.test(c)),calls.join('|'));
-      eq(await ev(()=>location.search),'?done=1');
+      await pg.waitForURL(/claude\.ai\/api\/mcp\/auth_callback\?code=c0de/,{timeout:15000});
+      await pg.goto(BASE,{waitUntil:'load'});await pg.waitForFunction(()=>typeof render==='function',null,{timeout:15000});
     });
     await t(lang+': an expired request says so instead of asking',async()=>{
       await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await w(500);

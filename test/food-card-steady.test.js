@@ -51,8 +51,11 @@ const FOOD={name:'FISKEGRATENG',src:'label',per:{kcal:177,p:8,c:12,f:10},units:[
       eq(r,true);
     });
     await t(lang+': keys and units move nothing above the bar',async()=>{
-      await ev(()=>window.scrollTo(0,99999));await pg.waitForTimeout(80);
       const at=()=>ev(()=>Math.round(document.querySelector('.pfname').getBoundingClientRect().top)+'@'+scrollY);
+      /* Measured from a page that has settled: on a loaded machine the pad's
+         height lands a few frames late and the first reading was taken
+         before it (the run then failed on its own start, not on a key). */
+      let prev='';for(let i=0;i<20;i++){await ev(()=>window.scrollTo(0,99999));await pg.waitForTimeout(120);const a=await at();if(a===prev)break;prev=a}
       const first=await at(), seen=new Set([first]);
       for(const k of ['9','9','9','9','del','del','del','del','1']){await pg.tap('#kpad [data-k="'+k+'"]');await pg.waitForTimeout(40);seen.add(await at())}
       for(const i of [2,1,0,1]){await pg.tap('.fdunits [data-u="'+i+'"]');await pg.waitForTimeout(60);seen.add(await at())}
