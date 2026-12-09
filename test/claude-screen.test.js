@@ -1,0 +1,68 @@
+/* OVERHUMAN — the Claude screen and the "allow Claude?" step, in the running app
+
+   The server's answers are stood in (the Worker side, with the whole OAuth
+   dance, is test/worker-mcp.test.js). Checked here: the address to paste and
+   the list of connections, the consent step that Claude's sign-in opens as
+   /?claude=<id> — who asks, where the answer goes, Allow sends the browser
+   back where the server says — in both languages, at 320 px with nothing
+   wider than the screen.
+
+     node test/claude-screen.test.js
+*/
+const {boot}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
+(async()=>{
+  for(const lang of ['en','uk']){
+    let P;
+    try{P=await boot({lang,seed:'lifter',clockRun:'2026-12-09T10:00:00',state:SIGNIN,page:{viewport:{width:320,height:640},hasTouch:true,isMobile:true}})}
+    catch(e){console.log('boot failed: '+e.message);P=null}
+    if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
+    const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), w=ms=>pg.waitForTimeout(ms);
+    let GRANTS=[]; const calls=[];
+    await pg.route('**/api/claude/**',async route=>{
+      const u=new URL(route.request().url()), p=u.pathname.replace('/api/claude/','');calls.push(route.request().method()+' '+p+' '+(route.request().postData()||''));
+      const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
+      if(p==='grants')return J({url:'https://overhuman.app/mcp',grants:GRANTS});
+      if(p==='request')return u.searchParams.get('id')==='dead'?J({error:'claude.expired'},410):J({client:'Claude',host:'claude.ai',local:false});
+      if(p==='decide')return J({redirect:'/?done=1'});
+      return J({ok:true});
+    });
+    const wide=()=>ev(()=>document.documentElement.scrollWidth>innerWidth+1);
+    await t(lang+': the address to paste, the steps, read-only said; nothing connected yet',async()=>{
+      GRANTS=[];await ev(()=>{NAV=[];TAB='me';claudeOpen()});await w(400);
+      const s=await ev(()=>document.querySelector('.k-screen').innerText);
+      ok(s.indexOf('https://overhuman.app/mcp')>=0,s);ok(/Read only|Лише читання/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
+      eq(await wide(),false,'wider than 320 px');
+    });
+    await t(lang+': a connection is listed and Disconnect asks first, then sends its id',async()=>{
+      GRANTS=[{id:'g1',name:'Claude',since:Date.parse('2026-12-01T10:00:00Z'),used:null}];
+      await ev(()=>claudeOpen());await w(400);
+      ok(await ev(()=>!!document.getElementById('c_list')),'no list');
+      await ev(()=>claudeRevokeAsk('g1'));await w(200);
+      eq(calls.filter(c=>/^POST revoke/.test(c)).length,0,'revoked before asking');
+      await pg.click('#scrim button.primary, #scrim .btn.danger, #scrim button:last-child');await w(400);
+      ok(calls.some(c=>/^POST revoke .*"g1"/.test(c)),calls.join('|'));
+    });
+    await t(lang+': Claude\'s sign-in opens the request: who asks, where it goes back, Allow sends the browser there',async()=>{
+      await ev(()=>{history.replaceState(null,'','/?claude=abcdef0123456789');claudeBack()});await w(600);
+      const s=await ev(()=>document.querySelector('.k-screen').innerText);
+      ok(/Claude asks to read|Claude просить доступ/.test(s),s);ok(s.indexOf('claude.ai')>=0,'the host');
+      eq(await ev(()=>location.search),'','the request id left in the address');
+      eq(await wide(),false,'wider than 320 px');
+      await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await w(800);
+      ok(calls.some(c=>/^POST decide .*"allow":true/.test(c)),calls.join('|'));
+      eq(await ev(()=>location.search),'?done=1');
+    });
+    await t(lang+': an expired request says so instead of asking',async()=>{
+      await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await w(500);
+      ok(/expired|застарів/.test(await ev(()=>document.querySelector('.k-screen').innerText)));
+    });
+    await t(lang+': no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
+    await P.close();
+  }
+  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})();

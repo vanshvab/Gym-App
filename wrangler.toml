@@ -14,7 +14,7 @@ not_found_handling = "single-page-application"
 # the Worker at all, while fetch('/api/auth/google/start') from the page
 # worked perfectly: a redirect the app could see, and a sign-in that silently
 # did nothing. These paths belong to the Worker and are asked of it first.
-run_worker_first = ["/api/*", "/login", "/login/*"]
+run_worker_first = ["/api/*", "/login", "/login/*", "/mcp", "/oauth/*", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server"]
 
 [[d1_databases]]
 binding = "DB"
@@ -127,7 +127,7 @@ name = "overhuman"
 directory = "public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/login", "/login/*"]
+run_worker_first = ["/api/*", "/login", "/login/*", "/mcp", "/oauth/*", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*", "/.well-known/oauth-authorization-server"]
 
 [[env.legacy.d1_databases]]
 binding = "DB"

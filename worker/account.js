@@ -74,6 +74,9 @@ export const ERASE = [
   ['garmin_personal',  'DELETE FROM garmin_personal WHERE user_id = ?1'],
   ['garmin_oauth_flow','DELETE FROM garmin_oauth_flow WHERE user_id = ?1'],
   ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
+  ['mcp_tokens',       'DELETE FROM mcp_tokens WHERE user_id = ?1'],
+  ['mcp_grants',       'DELETE FROM mcp_grants WHERE user_id = ?1'],
+  ['mcp_requests',     'DELETE FROM mcp_requests WHERE user_id = ?1'],
   ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
   ['users',            'DELETE FROM users WHERE id = ?1'],
 ];
@@ -84,6 +87,7 @@ export const NOT_PERSONAL = {
   ai_cache:   'answers keyed by a hash of the question, shared by everyone who asks the same; no user id',
   oauth_flow: 'a sign-in in progress (state, PKCE verifier), ten minutes, before anyone is known',
   push_vapid: 'the server\'s own key pair for Web Push',
+  mcp_clients: 'apps that registered to offer sign-in (Claude registers itself): a name and return addresses, no user id',
   research:   'anonymous pooled patterns under a code made on the phone; the server cannot link it to an account (withdrawn from the phone)',
 };
 

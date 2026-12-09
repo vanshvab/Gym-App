@@ -40,6 +40,7 @@ function viewFor(cur,ob){
     if(cur.screen==='mesoDraft')return viewDraft();
     if(cur.screen==='body')return viewBody();
     if(cur.screen==='garmin')return viewGarmin();
+    if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);

@@ -214,6 +214,7 @@ public/
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
 | `worker/avatar.js` | Фото профілю для друзів, перевірене за байтами |
 | `worker/push.js` | Web Push (VAPID), нагадування, таймер відпочинку (Durable Object `RestTimer`) |
+| `worker/mcp.js` | Конектор Claude: MCP-сервер `/mcp` (лише читання знімка стану), власний OAuth (метадані RFC 9728/8414, реєстрація клієнта RFC 7591, PKCE S256, ротація refresh-токенів), згода в застосунку через `/?claude=` — див. `docs/CLAUDE-CONNECTOR.md` |
 | `worker/garmin.js` | Garmin Connect: Starter Access (OAuth2 PKCE, зашифровані токени, стеля активних підключень, черга, вебхуки, нормалізація, cron) і Personal API лише для власника — див. `docs/GARMIN.md` |
 | `worker/research.js` | Анонімні зведення без сесії, показ лише від K учасників |
 | `worker/lib/crypto.js` | SHA-256, випадкові значення, шестизначні коди, порівняння за сталий час, base64url — одна копія для всіх модулів |

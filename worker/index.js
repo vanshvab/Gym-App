@@ -16,6 +16,7 @@ import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
+import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
@@ -224,6 +225,7 @@ const RATE = {
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
+  claude:   { max: 3000, win: 60 * 1000 },                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 async function rateAllowed(env, req, bucket) {
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
@@ -1296,6 +1298,11 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'integrations/garmin/data', auth: 'user', handler: async ({ env, url, me }) => garminData(env, url, me) },
   { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
+  /* --- Claude connector (worker/mcp.js, docs/CLAUDE-CONNECTOR.md): the app's side of sign-in and the list of connections --- */
+  { method: 'GET', path: 'claude/request', auth: 'user', handler: async ({ env, url, me }) => mcpRequestInfo(env, url, me) },
+  { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => mcpDecide(env, me, body) },
+  { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
+  { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
@@ -1805,6 +1812,7 @@ export default {
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
+      mcpSweep(env).catch(e => console.log('mcp', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },
@@ -1850,6 +1858,24 @@ async function serveRequest(req, env, ctx) {
          in the URL and no cookie — the app authenticates with the bearer
          token it is given, and a cookie nothing reads is only a liability. */
       return new Response(null, { status: 303, headers: { location: '/?signin=' + await issueExchange(env, u.id) } });
+    }
+
+    /* The Claude connector (worker/mcp.js): the MCP endpoint, the discovery
+       documents and the OAuth endpoints Claude calls. Outside /api because
+       their addresses are fixed by the MCP and OAuth specifications. */
+    const cp = url.pathname;
+    if (cp === '/mcp') return mcpHandle(req, env, { readState: async (e, id) => { await stateTables(e); return readState(e, id); }, ready: authTables });
+    if (cp === '/.well-known/oauth-protected-resource' || cp === '/.well-known/oauth-protected-resource/mcp') return mcpProtectedResource(env);
+    if (cp === '/.well-known/oauth-authorization-server') return mcpAuthServer(env);
+    if (cp === '/oauth/register' || cp === '/oauth/authorize' || cp === '/oauth/token' || cp === '/oauth/revoke') {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS' } });
+      const want = cp === '/oauth/authorize' ? 'GET' : 'POST';
+      if (req.method !== want) return new Response(null, { status: 405, headers: { allow: want } });
+      if (!(await rateAllowed(env, req, 'claude'))) return tooMany();
+      if (cp === '/oauth/register') return mcpRegister(env, (await readBody(req)) || {});
+      if (cp === '/oauth/authorize') return mcpAuthorize(env, url);
+      if (cp === '/oauth/token') return mcpToken(env, await readForm(req));
+      return mcpRevoke(env, await readForm(req));
     }
 
     if (url.pathname.startsWith('/api/')) {

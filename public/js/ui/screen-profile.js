@@ -158,7 +158,10 @@ function setSheet(){
     '</div>';
   /* Garmin Connect: its own screen (ui/screen-garmin.js). */
   h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
-    '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
+    '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>'+
+    /* Claude: its own screen (ui/screen-claude.js). */
+    '<button class="card idsum" id="p_claude" onclick="closeSheet();claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+
+    '<small>'+esc(typeof claudeRowSub==='function'?claudeRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
     h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+

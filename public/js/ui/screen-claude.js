@@ -1,0 +1,90 @@
+/* OVERHUMAN — Claude: the connector screen and the "allow Claude?" step (worker/mcp.js)
+
+   Claude (claude.ai, Desktop, mobile, Claude Code) reads this account through
+   the MCP server at /mcp, read only. Adding it happens in Claude: the person
+   pastes the address there, Claude sends the browser to our sign-in, and the
+   server hands the request to this app as /?claude=<id>. Here the signed-in
+   person sees who asks and where the answer goes, and allows or refuses.
+   The server decides everything that matters — which account, what is read,
+   whether a connection still counts; this screen only asks and lists. */
+let CSTAT=null, CASK=null;
+const CLAUDE_NAME='Claude';
+async function claudeLoad(){
+  if(!signedIn()){CSTAT={signedOut:true};return}
+  try{CSTAT=await api('claude/grants')}catch(e){CSTAT={error:e.message}}
+}
+function claudeOpen(){go('claude');CSTAT=null;claudeLoad().then(render)}
+function claudeRowSub(){
+  if(!CSTAT||!CSTAT.grants)return'';
+  return CSTAT.grants.length?t('claude.rowOn'):t('claude.rowOff');
+}
+const cWhen=ms=>ms?fmtDate(new Date(ms).toISOString().slice(0,10),{day:'numeric',month:'short'}):'—';
+function viewClaude(params){
+  if(params&&params.ask)return viewClaudeAsk(params.ask);
+  const s=CSTAT, p=(x,cls)=>'<p class="'+(cls||'sm')+'" style="margin:0">'+esc(x)+'</p>';
+  let body;
+  if(!s)body=uiWait(CLAUDE_NAME);
+  else if(s.signedOut)body=uiStack(p(t('claude.intro')),p(t('claude.signIn'),'sm muted'),uiBtn(tr('Увійти поштою'),'authSheet()','primary'));
+  else if(s.error)body=uiStack(p(s.error,'sm muted'),uiBtn(t('food.retry'),'claudeOpen()'));
+  else{
+    const steps=['claude.step1','claude.step2','claude.step3','claude.step4'].map((k,i)=>p((i+1)+'. '+t(k))).join('');
+    body=uiStack(p(t('claude.intro')),p(t('claude.readOnly'),'sm muted'),
+      '<div class="card" id="c_how">'+uiStack('<b class="sm">'+esc(t('claude.howT'))+'</b>',steps,
+        '<code id="c_url" translate="no" style="word-break:break-all">'+esc(s.url)+'</code>',
+        uiBtn(t('claude.copy'),'claudeCopy()'))+'</div>',
+      p(t('claude.synced'),'tiny dim'),
+      s.grants.length?'<div class="card" id="c_list">'+uiStack('<b class="sm">'+esc(t('claude.listT'))+'</b>',
+        s.grants.map(g=>'<div class="k-stack">'+p((g.name||CLAUDE_NAME)+' · '+t('claude.since',{when:cWhen(g.since)}))+
+          p(g.used?t('claude.used',{when:cWhen(g.used)}):t('claude.notUsed'),'tiny dim')+
+          uiBtn(t('claude.disconnect'),"claudeRevokeAsk('"+esc(g.id)+"')",'ghost')+'</div>').join(''))+'</div>'
+        :p(t('claude.none'),'sm muted'));
+  }
+  return uiScreen({title:CLAUDE_NAME,body:body});
+}
+async function claudeCopy(){
+  const u=CSTAT&&CSTAT.url; if(!u)return;
+  try{await navigator.clipboard.writeText(u);toast(t('claude.copied'),{kind:'ok'})}catch(e){toast(u,{kind:'info'})}
+}
+function claudeRevokeAsk(id){
+  confirmSheet(t('claude.discQ'),t('claude.discBody'),t('claude.disconnect'),async function(){
+    try{await api('claude/revoke',{method:'POST',body:{id:id}});toast(t('claude.discDone'),{kind:'ok'})}catch(e){toast(e.message,{kind:'bad'})}
+    await claudeLoad();render();
+  });
+}
+
+/* ---------- the request from Claude ---------- */
+function viewClaudeAsk(id){
+  const p=(x,cls)=>'<p class="'+(cls||'sm')+'" style="margin:0">'+esc(x)+'</p>';
+  let body;
+  if(!signedIn())body=uiStack(p(t('claude.askSignIn')),uiBtn(tr('Увійти поштою'),'authSheet()','primary'));
+  else if(!CASK||CASK.id!==id){body=uiWait(CLAUDE_NAME);claudeAskLoad(id)}
+  else if(CASK.error)body=uiStack(p(t('claude.expired'),'sm muted'),uiBtn(t('claude.toList'),'claudeOpen()'));
+  else body=uiStack('<b>'+esc(t('claude.askT',{name:CASK.client||CLAUDE_NAME}))+'</b>',
+    p(t('claude.askWhat')),p(t('claude.readOnly'),'sm muted'),
+    p(t('claude.askBack',{host:CASK.host}),'sm'),
+    CASK.local?p(t('claude.askLocal'),'sm warn'):'',
+    uiBtn(t('claude.allow'),"claudeDecide(this,'"+esc(id)+"',true)",'primary'),
+    uiBtn(t('claude.deny'),"claudeDecide(this,'"+esc(id)+"',false)",'ghost'));
+  return uiScreen({title:CLAUDE_NAME,body:body});
+}
+let CASKING=false;
+async function claudeAskLoad(id){
+  if(CASKING)return; CASKING=true;
+  try{const r=await api('claude/request?id='+encodeURIComponent(id));CASK=Object.assign({id:id},r)}
+  catch(e){CASK={id:id,error:true}}
+  finally{CASKING=false}
+  render();
+}
+async function claudeDecide(btn,id,allow){
+  try{const r=await uiBusy(btn,()=>api('claude/decide',{method:'POST',body:{id:id,allow:allow}}));
+    if(allow)haptic('success');
+    location.href=r.redirect}
+  catch(e){CASK={id:id,error:true};render()}
+}
+/* Claude's sign-in hands over as /?claude=<id>. */
+function claudeBack(){
+  const m=/[?&]claude=([0-9a-f]{8,64})/.exec(location.search||''); if(!m)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  TAB='me';NAV=[{screen:'claude',params:{ask:m[1]}}];CASK=null;render();
+}
+if(typeof window!=='undefined')window.addEventListener('load',function(){setTimeout(function(){try{claudeBack()}catch(e){}},300)});
