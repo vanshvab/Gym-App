@@ -202,7 +202,7 @@ t('a muscle above MRV loses the sets above it, as many as its slots can give',()
 });
 t('the pace against the phase band: inside ok, the wrong way bad, too fast or slow warn — property over 2000 cases',()=>{
   for(let i=0;i<2000;i++){
-    const sign=[-1,1][i%2], a=+(Math.random()*1.2).toFixed(2), b=+(a+Math.random()*0.8).toFixed(2);
+    const sign=[-1,1][i%2], a=+(0.05+Math.random()*1.15).toFixed(2), b=+(a+0.05+Math.random()*0.75).toFixed(2);   // a phase band is never 0–0: that is no direction to be wrong about (1 run in ~150 drew it)
     const lo=sign<0?-b:a, hi=sign<0?-a:b, pace=+((Math.random()*4-2)).toFixed(2);
     const want=pace>=lo&&pace<=hi?'ok':(pace*sign<0?'bad':'warn');
     is(A.weeklyPaceState({pace,lo,hi}),want,JSON.stringify({pace,lo,hi}));
