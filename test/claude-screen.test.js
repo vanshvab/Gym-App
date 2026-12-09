@@ -36,7 +36,9 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     await t(lang+': the address to paste, the steps, read-only said; nothing connected yet',async()=>{
       GRANTS=[];await ev(()=>{NAV=[];TAB='me';claudeOpen()});await w(400);
       const s=await ev(()=>document.querySelector('.k-screen').innerText);
-      ok(s.indexOf('https://overhuman.app/mcp')>=0,s);ok(/Read only|Лише читання/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
+      ok(s.indexOf('https://overhuman.app/mcp')>=0,s);
+      const opened=await ev(()=>{let u=null;const o=window.open;window.open=x=>{u=x;return null};claudeConnect();window.open=o;return u});
+      eq(opened,'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl=https%3A%2F%2Foverhuman.app%2Fmcp','Claude\'s install link');ok(/Read only|Лише читання/.test(s),'read-only');ok(/Nothing connected|нічого не підключено/.test(s),'empty list');
       eq(await wide(),false,'wider than 320 px');
     });
     await t(lang+': a connection is listed and Disconnect asks first, then sends its id',async()=>{

@@ -3,8 +3,8 @@
 People connect their own Claude (claude.ai, Desktop, mobile, Claude Code) to their OVERHUMAN account and ask Claude about their data. Read only.
 
 ## For the person
-1. In Claude: Settings → Connectors → Add custom connector.
-2. URL: `https://overhuman.app/mcp`. Authentication: OAuth, automatic registration (DCR) — the default.
+1. In the app: Settings → Integrations → Claude → Connect Claude. It opens Claude's install link (`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl=…`), the dialog filled in; Claude Desktop / Code: add a custom connector with `https://overhuman.app/mcp` by hand.
+2. Confirm in Claude (Claude always asks; an install link cannot skip it).
 3. Connect → the app opens on "Claude asks to read your account" → Allow → back in Claude.
 4. Withdraw: Settings → Integrations → Claude → Disconnect in the app, or remove the connector in Claude.
 

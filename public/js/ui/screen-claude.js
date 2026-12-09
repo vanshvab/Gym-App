@@ -27,9 +27,9 @@ function viewClaude(params){
   else if(s.signedOut)body=uiStack(p(t('claude.intro')),p(t('claude.signIn'),'sm muted'),uiBtn(tr('Увійти поштою'),'authSheet()','primary'));
   else if(s.error)body=uiStack(p(s.error,'sm muted'),uiBtn(t('food.retry'),'claudeOpen()'));
   else{
-    const steps=['claude.step1','claude.step2','claude.step3','claude.step4'].map((k,i)=>p((i+1)+'. '+t(k))).join('');
     body=uiStack(p(t('claude.intro')),p(t('claude.readOnly'),'sm muted'),
-      '<div class="card" id="c_how">'+uiStack('<b class="sm">'+esc(t('claude.howT'))+'</b>',steps,
+      uiBtn(t('claude.connect'),'claudeConnect()','primary'),p(t('claude.connectHint'),'tiny dim'),
+      '<div class="card" id="c_how">'+uiStack('<b class="sm">'+esc(t('claude.manualT'))+'</b>',
         '<code id="c_url" translate="no" style="word-break:break-all">'+esc(s.url)+'</code>',
         uiBtn(t('claude.copy'),'claudeCopy()'))+'</div>',
       p(t('claude.synced'),'tiny dim'),
@@ -40,6 +40,13 @@ function viewClaude(params){
         :p(t('claude.none'),'sm muted'));
   }
   return uiScreen({title:CLAUDE_NAME,body:body});
+}
+/* Claude's install link opens its "Add custom connector" dialog with the
+   name and address filled in (claude.com/docs/connectors/building/directory-vs-custom);
+   Claude still asks the person to confirm, and then sends them here to allow. */
+function claudeConnect(){
+  const u=CSTAT&&CSTAT.url; if(!u)return;
+  window.open('https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=OVERHUMAN&connectorUrl='+encodeURIComponent(u),'_blank','noopener');
 }
 async function claudeCopy(){
   const u=CSTAT&&CSTAT.url; if(!u)return;
