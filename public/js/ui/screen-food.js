@@ -992,8 +992,9 @@ function dashRing(val,goal,grade){
    each, not only what has gone in. */
 /* The headline of a day with no target. Its own function: dashDay's `t` is
    the day's totals, not the text function. */
+const fdLen=n=>{const d=String(Math.round(Math.abs(+n||0))).length;return d>=7?' l7':d>=5?' l5':''};
 function dashEaten(kcal){
-  return'<b class="num dbig" id="day_eaten">'+kcal.toLocaleString(LOC())+'</b>'+
+  return'<b class="num dbig'+fdLen(kcal)+'" id="day_eaten">'+kcal.toLocaleString(LOC())+'</b>'+
     '<span class="dlab">'+esc(t('food.kcalEaten'))+'</span>'+
     '<div class="dsub"><span>'+esc(t('food.noTargetYet'))+'</span></div>';
 }
@@ -1007,7 +1008,7 @@ function dashDay(t,g,d){
     '<div class="dhero"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
-      (has?'<b class="num dbig'+kc+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
+      (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
         '<span class="dlab">'+esc(tr(over?'ккал понад ціль':open||!ev?'ккал лишилось':'ккал до цілі'))+'</span>'+
         '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
           '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
@@ -1778,8 +1779,11 @@ function pfFav(){
   toast(t(on?'food.favAdded':'food.favRemoved'),{kind:'ok'});
 }
 function savePortion(){
-  const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');return}
-  if(!foodAmountOk(g)){toast(pfOverText());const q=$('#pf_q');if(q){q.focus()}return}
+  /* Refused: the pad's Done has already put the pad away, so it comes back
+     on the amount — the fix is typed there, not hunted for. */
+  const again=function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)};
+  const g=pfGrams(); if(!(g>0)){toast('Вкажи кількість');again();return}
+  if(!foodAmountOk(g)){toast(pfOverText());again();return}
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   if(rcPicking()){rcPut(PF,g);return}
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,

@@ -2702,6 +2702,9 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dpct.over{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
 .dhero{display:flex;align-items:center;gap:12px;margin-top:10px}
 .dbig{display:block;font-family:var(--font-display);font-size:46px;font-weight:700;letter-spacing:-.03em;line-height:1}
+/* Five digits and more (a day far over, or an import's mistake) step down so
+   the headline stays inside its half of the card. */
+.dbig.l5{font-size:clamp(28px,9vw,40px)}.dbig.l7{font-size:clamp(22px,7vw,32px)}
 /* A deviation is graded, never red (ui/screen-food.js devCls): within the
    band nothing changes, up to twice it the figure stands out in plain text,
    beyond that it takes the warning tone. */
@@ -2725,11 +2728,17 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mtile{min-width:0;padding:11px 11px 10px;border-radius:14px;background:var(--ctl);display:flex;flex-direction:column;gap:5px}
 .mt-n{font-size:12px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-n i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.mtile b{font-size:clamp(14px,4.4vw,17px);font-weight:700;white-space:nowrap}
+/* A figure past its target can run to five digits ("1 375 / 180 г"): the
+   target then drops under it instead of leaving the tile. */
+.mtile b{font-size:clamp(14px,4.4vw,17px);font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.mtile b small{display:inline-block;white-space:nowrap}
+/* On the narrowest phones the target goes under the figure in every tile, so
+   the three tiles stay alike rather than wrapping one by one. */
+@media (max-width:359px){.mtile b small{display:block}}
 .mtile b small{font-size:clamp(10px,3vw,11px);font-weight:500;color:var(--fg-3)}
 .mtile .mtrack{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
 .mtile .mfill{display:block;height:100%;border-radius:2px}
-.mt-l{font-size:clamp(10px,3vw,11px);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-l{font-size:clamp(10px,3vw,11px);color:var(--fg-3);line-height:1.25}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .acts4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;
