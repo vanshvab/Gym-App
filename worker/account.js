@@ -29,6 +29,7 @@
 import { sha256Hex, sameHex, sixDigits } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+import { garminForget } from './garmin.js';
 
 export const ERASE_TTL = 10 * 60 * 1000;      // a code works for 10 minutes
 export const ERASE_TRIES = 5;                 // wrong tries before the code burns
@@ -67,6 +68,12 @@ export const ERASE = [
   ['login_codes',      'DELETE FROM login_codes WHERE email = ?2'],
   ['owner_alerts',     "DELETE FROM owner_alerts WHERE k = 'share:' || ?1"],
   ['account_erase',    'DELETE FROM account_erase WHERE user_id = ?1'],
+  ['garmin_records',   'DELETE FROM garmin_records WHERE user_id = ?1'],
+  ['garmin_events',    'DELETE FROM garmin_events WHERE user_id = ?1'],
+  ['garmin_waitlist',  'DELETE FROM garmin_waitlist WHERE user_id = ?1'],
+  ['garmin_personal',  'DELETE FROM garmin_personal WHERE user_id = ?1'],
+  ['garmin_oauth_flow','DELETE FROM garmin_oauth_flow WHERE user_id = ?1'],
+  ['garmin_connections','DELETE FROM garmin_connections WHERE user_id = ?1'],
   ['sessions',         'DELETE FROM sessions WHERE user_id = ?1'],
   ['users',            'DELETE FROM users WHERE id = ?1'],
 ];
@@ -135,6 +142,9 @@ export async function accountRoute(env, me, p, method, body, dep) {
    and for an erasure done by hand on a request by email. */
 export async function eraseUser(env, me) {
   await accountTables(env);
+  /* Garmin is told the consent is withdrawn before its tokens are erased
+     (its terms require it), and the freed slot goes to the waitlist. */
+  await garminForget(env, me);
   /* Many tables are made on first use (push, avatars, the weekly report…), so
      a database where nobody ever used a feature does not have its table — and
      one statement on a missing table would fail the whole batch, refusing

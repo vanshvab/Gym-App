@@ -73,6 +73,13 @@ AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
 ALERT_EMAIL    = "hello@overhuman.app"
 
+# Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
+# under Garmin's ~1,000-user Starter limit; the owner is the only account
+# allowed the Personal API. Secrets (never here): GARMIN_CLIENT_ID,
+# GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
+GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
+GARMIN_OWNER_EMAIL = "vanshvab@gmail.com"
+
 # DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
 #   npx wrangler secret put DEEPSEEK_API_KEY
 
@@ -152,6 +159,13 @@ AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
 ALERT_EMAIL    = "hello@overhuman.app"
+
+# Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
+# under Garmin's ~1,000-user Starter limit; the owner is the only account
+# allowed the Personal API. Secrets (never here): GARMIN_CLIENT_ID,
+# GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
+GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
+GARMIN_OWNER_EMAIL = "vanshvab@gmail.com"
 
 [env.legacy.ai]
 binding = "AI"

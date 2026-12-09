@@ -16,6 +16,7 @@ import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
+import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -222,6 +223,7 @@ const RATE = {
   hevy:     { max: 20, win: 60 * 60 * 1000 },             // reading a Hevy key or link
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
+  garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
 };
 async function rateAllowed(env, req, bucket) {
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
@@ -1285,6 +1287,16 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: /^avatar\/.+$/, auth: 'user', handler: async ({ env, p, method, body, me }) => avatarRoute(env, me, p, method, body, areFriends) },
 
   /* --- deleting the account and everything about the person (worker/account.js) --- */
+  /* --- Garmin Connect (worker/garmin.js, docs/GARMIN.md) --- */
+  { method: 'GET', path: 'integrations/garmin/status', auth: 'user', handler: async ({ env, me }) => garminStatus(env, me) },
+  { method: 'POST', path: 'integrations/garmin/connect', auth: 'user', handler: async ({ env, url, me }) => garminConnect(env, url, me) },
+  { method: 'GET', path: 'integrations/garmin/oauth/callback', auth: 'public', handler: async ({ env, url, later }) => garminCallback(env, url, later) },
+  { method: 'POST', path: 'integrations/garmin/disconnect', auth: 'user', handler: async ({ env, url, me }) => garminDisconnect(env, url, me) },
+  { method: ['POST', 'DELETE'], path: 'integrations/garmin/waitlist', auth: 'user', handler: async ({ env, method, me }) => garminWaitlist(env, me, method) },
+  { method: 'GET', path: 'integrations/garmin/data', auth: 'user', handler: async ({ env, url, me }) => garminData(env, url, me) },
+  { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
+  { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
+  { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
   { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
@@ -1792,6 +1804,7 @@ export default {
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
+      garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),
       env.DB.prepare('DELETE FROM rate_hits WHERE until < ?1').bind(now()).run().catch(() => {})
     ]));
   },

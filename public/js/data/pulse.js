@@ -131,6 +131,7 @@ function openTarget(v){
   if(v==='weekly'){TAB='prog';CHAT=null;NAV=[{screen:'weekly',params:{}}];render();return}
   if(v==='water'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.wrow');if(e)e.scrollIntoView({block:'center'})},100);return}
   if(v==='supps'){TAB='food';CHAT=null;NAV=[];render();setTimeout(function(){const e=$('.spcard');if(e)e.scrollIntoView({block:'center'})},100);return}
+  if(v==='garmin'){TAB='me';CHAT=null;if(typeof garminOpen==='function'){NAV=[];garminOpen()}return}
   if(v==='body'||v==='measure'){TAB='me';CHAT=null;NAV=[{screen:'body',params:{}}];render();if(v==='measure'&&typeof msSheet==='function')msSheet();return}
   const c=/^chat:([a-z0-9_.-]{2,32})$/i.exec(v);
   if(c){openChat(c[1].toLowerCase());return}

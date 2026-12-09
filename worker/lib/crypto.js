@@ -33,6 +33,31 @@ export function sameHex(a, b) {
   return d === 0;
 }
 
+/* Secrets kept at rest (Garmin access and refresh tokens, the owner's personal
+   API key): AES-GCM with a 256-bit key given as base64 in a Worker secret, a
+   fresh 96-bit IV per value, stored as "v1.<iv>.<ciphertext>" in base64url.
+   null when the key is missing or the value does not open: a token that
+   cannot be read is treated as no token, never as an error page. */
+async function aesKey(b64) {
+  const raw = Uint8Array.from(atob(String(b64 || '')), c => c.charCodeAt(0));
+  if (raw.length !== 32) throw new Error('the encryption key must be 32 bytes (base64)');
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+export async function sealText(b64key, text) {
+  const k = await aesKey(b64key), iv = new Uint8Array(12); crypto.getRandomValues(iv);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(String(text))));
+  return 'v1.' + b64url(iv) + '.' + b64url(ct);
+}
+export async function openText(b64key, sealed) {
+  try {
+    const [v, ivs, cts] = String(sealed || '').split('.');
+    if (v !== 'v1' || !ivs || !cts) return null;
+    const bin = s => Uint8Array.from(b64urlDecode(s), c => c.charCodeAt(0));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bin(ivs) }, await aesKey(b64key), bin(cts));
+    return new TextDecoder().decode(pt);
+  } catch (e) { return null; }
+}
+
 /* base64url without padding (PKCE, JWT), and back to a binary string. */
 export function b64url(bytes) {
   let s = ''; bytes.forEach(b => { s += String.fromCharCode(b) });

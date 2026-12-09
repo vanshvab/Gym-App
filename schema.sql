@@ -300,3 +300,84 @@ CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
 CREATE TABLE IF NOT EXISTS account_erase (
   user_id TEXT PRIMARY KEY, code_hash TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
   expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+
+-- ---------- Garmin Connect (worker/garmin.js, docs/GARMIN.md) ----------
+-- One connection per person. Starter Access (OAuth2 PKCE, Garmin pushes to
+-- the webhooks). Tokens are sealed with AES-GCM (GARMIN_TOKEN_KEY) and never
+-- leave the Worker. status 'active' is what counts against the Starter cap.
+CREATE TABLE IF NOT EXISTS garmin_connections (
+  user_id        TEXT PRIMARY KEY,
+  garmin_user_id TEXT NOT NULL,
+  status         TEXT NOT NULL,            -- 'active' | 'revoked'
+  access_enc     TEXT,
+  refresh_enc    TEXT,
+  access_exp     INTEGER,
+  refresh_exp    INTEGER,
+  permissions    TEXT,                     -- JSON list, as Garmin last reported it
+  device_name    TEXT,                     -- the last device seen in a push
+  last_push_at   INTEGER,
+  created_at     INTEGER NOT NULL,
+  updated_at     INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_conn_gid ON garmin_connections(garmin_user_id, status);
+CREATE INDEX IF NOT EXISTS idx_garmin_conn_status ON garmin_connections(status);
+-- A trip to Garmin's consent page: state and PKCE verifier, ten minutes.
+CREATE TABLE IF NOT EXISTS garmin_oauth_flow (
+  state      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  verifier   TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at    INTEGER
+);
+-- Every pushed summary, once: the same summary sent twice is one row
+-- (garmin user, kind, summary id, hash of the payload). The payload is kept
+-- only until it is processed.
+CREATE TABLE IF NOT EXISTS garmin_events (
+  id             TEXT PRIMARY KEY,
+  garmin_user_id TEXT NOT NULL,
+  user_id        TEXT,
+  kind           TEXT NOT NULL,
+  ext_id         TEXT NOT NULL,
+  payload_hash   TEXT NOT NULL,
+  payload        TEXT,
+  received_at    INTEGER NOT NULL,
+  processed_at   INTEGER,
+  attempts       INTEGER NOT NULL DEFAULT 0,
+  error          TEXT,
+  UNIQUE (garmin_user_id, kind, ext_id, payload_hash)
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_events_todo ON garmin_events(processed_at, received_at);
+-- What the app reads: normalized activities and days, by source.
+CREATE TABLE IF NOT EXISTS garmin_records (
+  user_id     TEXT NOT NULL,
+  source_type TEXT NOT NULL,                -- 'garmin_starter' | 'garmin_personal'
+  kind        TEXT NOT NULL,                -- 'activity' | 'daily' | 'sleep' | 'hrv' | 'stress'
+  ext_id      TEXT NOT NULL,
+  date        TEXT,
+  device_name TEXT,
+  data        TEXT NOT NULL,                -- JSON, the app's own field names
+  updated_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, source_type, kind, ext_id)
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_records_since ON garmin_records(user_id, updated_at);
+-- Waiting for a Starter slot. invited_at: a slot was offered (held 48 h).
+CREATE TABLE IF NOT EXISTS garmin_waitlist (
+  user_id    TEXT PRIMARY KEY,
+  created_at INTEGER NOT NULL,
+  invited_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_wait_order ON garmin_waitlist(invited_at, created_at);
+-- The owner's Personal API key (GARMIN_OWNER_EMAIL only): sealed key, the
+-- 24-hour access token it was exchanged for, and the pull's back-off.
+CREATE TABLE IF NOT EXISTS garmin_personal (
+  user_id       TEXT PRIMARY KEY,
+  key_enc       TEXT NOT NULL,
+  access_enc    TEXT,
+  access_exp    INTEGER,
+  last_pull_at  INTEGER,
+  backoff_until INTEGER,
+  fails         INTEGER NOT NULL DEFAULT 0,
+  last_error    TEXT,
+  updated_at    INTEGER NOT NULL
+);

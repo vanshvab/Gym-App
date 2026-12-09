@@ -46,7 +46,7 @@ function viewActs(){
 function actRowHtml(a){
   const T=ACT[a.type]||ACT.other, main=a.dist?fmtNum(fnum(Math.round(a.dist*10)/10,1))+' '+tr('км'):actTime(a.dur);
   return'<button class="actrow" onclick="actDetail(\''+safeId(a.id)+'\')"><span class="actic">'+esc(T.u)+'</span>'+
-    '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?'Garmin':a.source==='strava'?'Strava':a.source):'')+'</small></span>'+
+    '<span class="grow"><b>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</b><small>'+fmtD(a.date)+(a.dist?' · '+actTime(a.dur):'')+(a.source&&a.source!=='manual'?' · '+esc(a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source):'')+'</small></span>'+
     '<span class="num actmain">'+esc(main)+'</span></button>';
 }
 function actAllSheet(){
@@ -76,7 +76,7 @@ function actDetail(id){
   if(a.kcal)g+=cell('Ккал',a.kcal);
   if(a.load)g+=cell('Навантаження',a.load);
   sheet('<div class="emhead"><span class="actic big">'+esc(T.u)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
-      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · Garmin':a.source==='strava'?' · Strava':'')+'</span></div></div>'+
+      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+escgarminSrc(a.dev):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
     '<div class="actgrid">'+g+'</div>'+
     (a.ex&&a.ex.length?actExHtml(a):'')+
     (a.note?'<p class="sm muted" style="margin:14px 0 0">'+esc(a.note)+'</p>':'')+
@@ -207,6 +207,9 @@ function recoverySection(){
 }
 function recSrc(date){
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(date+'T00:00:00'))/864e5);
+  /* Through Garmin Connect: the device named, and no archive to re-import. */
+  const dd=(ST.daily||{})[date]||{};
+  if(dd.via)return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(t('garmin.recAuto',{device:dd.dev||'Garmin',date:fmtD(date)}))+'</span></div>';
   return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(tr('Дані з годинника Garmin за'))+' '+fmtD(date)+(age>1?' · '+esc(tr('застарілі'))+' ('+age+' '+esc(tr('дн.'))+')':'')+(age>1?'. ':' · ')+
     esc(tr('Норма — твоє середнє за 30 днів. Оновлюються, коли імпортуєш новий архів.'))+'</span>'+
     '<button class="btn sm ghost" onclick="importFilesSheet()">'+esc(tr('Оновити'))+'</button></div>';

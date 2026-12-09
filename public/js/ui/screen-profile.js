@@ -156,6 +156,9 @@ function setSheet(){
       '<button class="btn sm" onclick="mealSheet()">'+
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
+  /* Garmin Connect: its own screen (ui/screen-garmin.js). */
+  h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b>'+esc(GARMIN_NAME)+'</b>'+
+    '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
     h+=sec('Сповіщення')+'<button class="card idsum" onclick="notifSheet()"><span class="grow" style="min-width:0"><b>'+esc(tr('Сповіщення'))+'</b>'+
