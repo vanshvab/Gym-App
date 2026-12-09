@@ -113,12 +113,12 @@ async function inviteNext(env, origin) {
 
 /* ---------- Garmin's endpoints ---------- */
 async function tokenCall(c, form) {
-  const res = await fetch(c.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString() });
+  const res = await fetch(c.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString(), signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error('token ' + res.status);
   return res.json();
 }
 async function api(c, token, path, init) {
-  return fetch(c.api + path, Object.assign({}, init || {}, { headers: Object.assign({ authorization: 'Bearer ' + token }, (init && init.headers) || {}) }));
+  return fetch(c.api + path, Object.assign({}, init || {}, { headers: Object.assign({ authorization: 'Bearer ' + token }, (init && init.headers) || {}), signal: AbortSignal.timeout(10000) }));
 }
 async function storeTokens(env, userId, tk) {
   const c = garminConfig(env), t = now();
@@ -401,7 +401,7 @@ async function personalAccess(env, row) {
   const c = garminConfig(env);
   if (row.access_enc && row.access_exp > now()) return openText(c.key, row.access_enc);
   const key = await openText(c.key, row.key_enc); if (!key) throw Object.assign(new Error('key unreadable'), { code: 'key' });
-  const res = await fetch(c.personal.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ apiKey: key }) });
+  const res = await fetch(c.personal.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ apiKey: key }), signal: AbortSignal.timeout(10000) });
   if (res.status === 429) throw Object.assign(new Error('429'), { code: 429, retry: +res.headers.get('retry-after') || 0 });
   if (!res.ok) throw Object.assign(new Error('token ' + res.status), { code: res.status });
   const tk = await res.json();
@@ -428,7 +428,7 @@ export async function garminPersonalPull(env, me, body) {
     for (const k of Object.keys(PERSONAL_KIND)) {
       const tpl = c.personal.paths[k]; if (!tpl) continue;
       const path = String(tpl).replace(/{(from|to|fromDate|toDate)}/g, (_, x) => dates[x]);
-      const res = await fetch(c.personal.base + path, { headers: { authorization: 'Bearer ' + token } });
+      const res = await fetch(c.personal.base + path, { headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(10000) });
       if (res.status === 429) throw Object.assign(new Error('429'), { code: 429, retry: +res.headers.get('retry-after') || 0 });
       if (!res.ok) throw Object.assign(new Error(k + ' ' + res.status), { code: res.status });
       const data = await res.json();

@@ -157,7 +157,7 @@ function setSheet(){
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
   /* Garmin Connect: its own screen (ui/screen-garmin.js). */
-  h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b>'+esc(GARMIN_NAME)+'</b>'+
+  h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
     '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>';
   if(signedIn()){
     const ps=typeof pushState==='function'?pushState():'none';
