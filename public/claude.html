@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OVERHUMAN for Claude</title>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="icon.png">
+<style>
+  :root{color-scheme:dark light}
+  body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0a0b;color:#e9e9ec}
+  @media (prefers-color-scheme:light){body{background:#fff;color:#141416}}
+  main{max-width:680px;margin:0 auto;padding:32px 20px 64px}
+  nav{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;margin:0 0 24px}
+  h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+  h2{font-size:19px;margin:32px 0 8px}
+  section+section{margin-top:72px;padding-top:32px;border-top:1px solid #8884}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:8px 8px 8px 0;border-bottom:1px solid #8883}
+  code{word-break:break-all}
+  .muted{opacity:.7;font-size:14px}
+  a{color:#4f8cff}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#en" hreflang="en">English</a><a href="#uk" hreflang="uk">Українська</a><a href="privacy.html">Privacy · Конфіденційність</a><a href="/">OVERHUMAN</a></nav>
+
+<section id="en" lang="en">
+<h1>OVERHUMAN for Claude</h1>
+<p class="muted">Connector documentation · read only</p>
+<p>OVERHUMAN is a strength-training, nutrition and recovery tracker. The connector lets Claude read your own OVERHUMAN data — workouts, food, bodyweight, measurements, sleep, HRV and activities — so you can ask about your progress in plain language. Claude cannot change anything in your account.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>An OVERHUMAN account (free, at <a href="https://overhuman.app">overhuman.app</a>) with your data synced to it.</li>
+  <li>A Claude account.</li>
+</ul>
+
+<h2>Connect</h2>
+<ol>
+  <li>In the OVERHUMAN app: Settings → Integrations → Claude → <b>Connect Claude</b>. Claude opens with the connector filled in; confirm it. (Or in Claude: Settings → Connectors → Add custom connector, URL <code>https://overhuman.app/mcp</code>.)</li>
+  <li>Claude sends you to OVERHUMAN. Sign in if asked, check what is requested, and press <b>Allow</b>.</li>
+  <li>You are back in Claude. Ask away.</li>
+</ol>
+
+<h2>Disconnect</h2>
+<p>In the app: Settings → Integrations → Claude → Disconnect. Or remove the connector in Claude. Access ends at once. Deleting your OVERHUMAN account also ends it.</p>
+
+<h2>Tools</h2>
+<table>
+<tr><th>Tool</th><th>What it returns</th></tr>
+<tr><td><code>get_overview</code></td><td>Goal, profile basics, latest bodyweight, current training block, food targets, how much data exists.</td></tr>
+<tr><td><code>get_workouts</code></td><td>Strength sessions in a date range with every set (kg, reps, RIR).</td></tr>
+<tr><td><code>get_exercise_history</code></td><td>One exercise over time: best set, estimated 1RM (Epley), volume.</td></tr>
+<tr><td><code>get_nutrition</code></td><td>Calories, protein, carbs and fat by day, with targets; optionally each food.</td></tr>
+<tr><td><code>get_body</code></td><td>Bodyweight and body measurements.</td></tr>
+<tr><td><code>get_recovery</code></td><td>Sleep, HRV, resting heart rate, steps and activities such as runs.</td></tr>
+</table>
+<p>All tools are read-only. 300 calls per connection per hour.</p>
+
+<h2>Examples</h2>
+<ul>
+  <li>“How has my bench press progressed over the last two months?”</li>
+  <li>“Did I hit my protein target this week? Which days were short?”</li>
+  <li>“Compare my sleep on training days and rest days.”</li>
+  <li>“Summarise my last four weeks of training and suggest what to change next block.”</li>
+</ul>
+
+<h2>Data and privacy</h2>
+<p>Claude reads only the account of the person who allowed it, and only when asked. What it reads goes to Anthropic under your Claude account and Anthropic's terms. OVERHUMAN keeps only the connection (which app, when it was made and last used) and its access tokens as one-way hashes. Friends, drafts, settings, photos, cycle data and the day check-ins are never returned. See the <a href="privacy.html">privacy policy</a>.</p>
+
+<h2>Support</h2>
+<p><a href="mailto:hello@overhuman.app">hello@overhuman.app</a></p>
+</section>
+
+<section id="uk" lang="uk">
+<h1>OVERHUMAN для Claude</h1>
+<p class="muted">Документація конектора · лише читання</p>
+<p>OVERHUMAN — трекер силових тренувань, харчування й відновлення. Конектор дає Claude читати твої власні дані з OVERHUMAN — тренування, їжу, вагу, заміри, сон, HRV і активності, — щоб питати про свій прогрес звичайними словами. Claude нічого не може змінити в акаунті.</p>
+
+<h2>Що потрібно</h2>
+<ul>
+  <li>Акаунт OVERHUMAN (безкоштовний, на <a href="https://overhuman.app">overhuman.app</a>) із синхронізованими даними.</li>
+  <li>Акаунт Claude.</li>
+</ul>
+
+<h2>Підключення</h2>
+<ol>
+  <li>У застосунку OVERHUMAN: Налаштування → Інтеграції → Claude → <b>Підключити Claude</b>. Відкриється Claude із заповненим конектором — підтвердь. (Або в Claude: Settings → Connectors → Add custom connector, адреса <code>https://overhuman.app/mcp</code>.)</li>
+  <li>Claude відкриє OVERHUMAN. Увійди, якщо попросить, перевір, що запитують, і натисни <b>Дозволити</b>.</li>
+  <li>Ти знову в Claude. Питай.</li>
+</ol>
+
+<h2>Відключення</h2>
+<p>У застосунку: Налаштування → Інтеграції → Claude → Відключити. Або видали конектор у Claude. Доступ закривається одразу. Видалення акаунта OVERHUMAN теж його закриває.</p>
+
+<h2>Інструменти</h2>
+<table>
+<tr><th>Інструмент</th><th>Що повертає</th></tr>
+<tr><td><code>get_overview</code></td><td>Мета, основне з профілю, остання вага, поточний блок, цілі харчування, скільки є даних.</td></tr>
+<tr><td><code>get_workouts</code></td><td>Силові тренування за період з усіма підходами (кг, повтори, RIR).</td></tr>
+<tr><td><code>get_exercise_history</code></td><td>Одна вправа в часі: найкращий підхід, розрахунковий 1ПМ (Епплі), обсяг.</td></tr>
+<tr><td><code>get_nutrition</code></td><td>Калорії, білки, вуглеводи й жири по днях із цілями; за бажанням — кожен продукт.</td></tr>
+<tr><td><code>get_body</code></td><td>Вага й заміри тіла.</td></tr>
+<tr><td><code>get_recovery</code></td><td>Сон, HRV, пульс спокою, кроки й активності, як-от біг.</td></tr>
+</table>
+<p>Усі інструменти лише читають. 300 викликів на підключення за годину.</p>
+
+<h2>Приклади</h2>
+<ul>
+  <li>«Як ріс мій жим лежачи за останні два місяці?»</li>
+  <li>«Чи вистачало мені білка цього тижня? Яких днів — ні?»</li>
+  <li>«Порівняй мій сон у дні тренувань і дні відпочинку.»</li>
+  <li>«Підсумуй останні чотири тижні тренувань і порадь, що змінити в наступному блоці.»</li>
+</ul>
+
+<h2>Дані й конфіденційність</h2>
+<p>Claude читає лише акаунт людини, яка це дозволила, і лише коли його питають. Прочитане потрапляє до Anthropic у межах твого акаунта Claude і за умовами Anthropic. OVERHUMAN зберігає лише саме підключення (який застосунок, коли створено й коли востаннє використано) і токени доступу як односторонні хеші. Друзі, чернетки, налаштування, фото, дані циклу й відповіді «Як день» ніколи не передаються. Докладніше — у <a href="privacy.html">політиці конфіденційності</a>.</p>
+
+<h2>Підтримка</h2>
+<p><a href="mailto:hello@overhuman.app">hello@overhuman.app</a></p>
+</section>
+</main>
+</body>
+</html>
