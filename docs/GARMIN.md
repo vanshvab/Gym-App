@@ -30,15 +30,15 @@ Vars (`wrangler.toml`, both `[vars]` and `[env.legacy.vars]`):
 |---|---|
 | `GARMIN_STARTER_MAX_ACTIVE_USERS` | `900` |
 | `GARMIN_OWNER_EMAIL` | `vanshvab@gmail.com` |
-| `GARMIN_PERSONAL_TOKEN_URL` | — the Personal API token endpoint (see below) |
-| `GARMIN_PERSONAL_API_BASE` | — the Personal API base URL |
-| `GARMIN_PERSONAL_PATHS` | — JSON, e.g. `{"activities":"/…?start={from}&end={to}","sleep":"/…?startDate={fromDate}&endDate={toDate}","hrv":"…","dailies":"…","stress":"…"}`; `{from}`/`{to}` are epoch seconds, `{fromDate}`/`{toDate}` are YYYY-MM-DD |
+| `GARMIN_PERSONAL_TOKEN_URL` | optional — default Garmin's documented token endpoint |
+| `GARMIN_PERSONAL_API_BASE` | optional — default `https://personal.connectapi.garmin.com` |
+| `GARMIN_PERSONAL_PATHS` | optional, replaces the defaults (`PERSONAL_PATHS` in worker/garmin.js) — JSON, e.g. `{"activities":"/…?start={from}&end={to}","sleep":"/…?startDate={fromDate}&endDate={toDate}","hrv":"…","dailies":"…","stress":"…"}`; `{from}`/`{to}` are epoch seconds, `{fromDate}`/`{toDate}` are YYYY-MM-DD |
 
 Optional overrides: `GARMIN_AUTH_URL` (default `https://connect.garmin.com/oauth2Confirm`),
 `GARMIN_TOKEN_URL` (default `https://diauth.garmin.com/di-oauth2-service/oauth/token`),
 `GARMIN_API_BASE` (default `https://apis.garmin.com/wellness-api/rest`) — the values in Garmin's OAuth2 PKCE specification.
 
-Without the four secrets the Starter side answers `503 garmin.unset` and the screen says the connection is not available; without the Personal vars the owner panel says so.
+Without the four secrets the Starter side answers `503 garmin.unset` and the screen says the connection is not available; the Personal API needs only `GARMIN_TOKEN_KEY`.
 
 ## URLs to register in the Garmin Developer Portal
 
@@ -64,6 +64,6 @@ Disconnect / account deletion: `DELETE /user/registration` at Garmin (required b
 
 ## Not verified against Garmin yet — check when access is granted
 
-- **Personal API**: Garmin's public pages describe it (key → 24-hour token, 28 read endpoints, ranges of 28–31 days, one year for daily summaries) but the exact token request and endpoint paths are taken from configuration, not hard-coded. The token call sends `{"apiKey": "<key>"}` as JSON to `GARMIN_PERSONAL_TOKEN_URL` — adjust `personalAccess()` in `worker/garmin.js` to Garmin's swagger if it differs. Garmin's terms for it: own use only, not for a commercial service to other users — which is why it is owner-only and never mixed with Starter.
+- **Personal API**: Garmin's public pages describe it (key → 24-hour token, 28 read endpoints, ranges of 28–31 days, one year for daily summaries) and Garmin's own client (github.com/garmin/connect-personal-api-python) gives the rest: the token is `POST …/personal-api-key/token` with `Authorization: ApiKey <key>`, answered with the bare JWT as text; the read paths are the defaults in `PERSONAL_PATHS`. Their replies are Garmin Connect's format (`fromConnect()` maps it); the field names were taken from Connect's known format, not from a recorded reply — replace the test's replies with a recorded, de-identified one at the first real pull. Garmin's terms for it: own use only, not for a commercial service to other users — which is why it is owner-only and never mixed with Starter.
 - **Push payload field names** follow the Health API (`summaryId`, `activityType`, `startTimeInSeconds`, `calendarDate`, `lastNightAvg`, `bodyBatteryValuesTimeOffsetMap`…). `garminNormalize()` is the one place to adjust.
 - Starter apps show as "unverified" on Garmin's consent page until Enterprise onboarding (reported by developers).

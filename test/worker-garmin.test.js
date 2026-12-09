@@ -23,6 +23,9 @@ const ENV={GARMIN_CLIENT_ID:'cid',GARMIN_CLIENT_SECRET:'csecret',GARMIN_TOKEN_KE
 
 /* Garmin, as the spec describes it. Each code maps to a Garmin user. */
 const NETLOG=[]; let PERSONAL429=false;
+/* The token endpoint answers with the bare JWT as text (Garmin's client, auth.py, reads response.text and the exp claim). */
+const b64u=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+const JWT=b64u({alg:'RS256'})+'.'+b64u({exp:Math.floor(Date.now()/1000)+86400,scope:['PERSONAL_API_FITNESS_READ']})+'.sig';
 const J=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:{'content-type':'application/json'}});
 async function net(url,init){
   url=String(url); const body=init&&init.body?String(init.body):''; NETLOG.push((init&&init.method||'GET')+' '+url);
@@ -38,7 +41,19 @@ async function net(url,init){
   if(url==='https://apis.garmin.com/wellness-api/rest/user/id')return J({userId:'G-'+auth.replace('Bearer AT-','')});
   if(url==='https://apis.garmin.com/wellness-api/rest/user/permissions')return J(['ACTIVITY_EXPORT','HEALTH_EXPORT']);
   if(url==='https://apis.garmin.com/wellness-api/rest/user/registration')return new Response(null,{status:204});
-  if(url==='https://personal.test/token'){if(!/^ApiKey \S{16,}$/.test(auth))return new Response('',{status:401});if(PERSONAL429)return new Response('',{status:429,headers:{'retry-after':'120'}});return J({access_token:'PAT',expires_in:86400})}
+  if(url==='https://personal.test/token'){if(!/^ApiKey \S{16,}$/.test(auth))return new Response('',{status:401});if(PERSONAL429)return new Response('',{status:429,headers:{'retry-after':'120'}});return new Response(JWT,{status:200})}
+  /* Garmin's real Personal API host and paths (garmin/connect-personal-api-python, client.py), Connect-format replies. */
+  if(url==='https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token')return /^ApiKey \S{16,}$/.test(auth)?new Response(JWT,{status:200}):new Response('',{status:401});
+  if(url.startsWith('https://personal.connectapi.garmin.com/')){
+    if(auth!=='Bearer '+JWT)return new Response('',{status:401});
+    const p=new URL(url);
+    if(p.pathname==='/activitylist-service/activities/search/activities'&&p.searchParams.get('startDate')&&p.searchParams.get('endDate'))
+      return J([{activityId:777,activityName:'Evening Run',activityType:{typeKey:'running'},startTimeLocal:'2026-12-07 19:10:00',startTimeGMT:'2026-12-07 18:10:00',duration:2700,distance:7500,averageHR:148,maxHR:171,calories:520}]);
+    if(p.pathname==='/sleep-service/sleep/dailySleepSummariesByDate')return J([{dailySleepDTO:{calendarDate:'2026-12-08',deepSleepSeconds:4800,lightSleepSeconds:13200,remSleepSeconds:6000,awakeSleepSeconds:900,sleepScores:{overall:{value:81}}}}]);
+    if(/^\/hrv-service\/hrv\/daily\/\d{4}-\d\d-\d\d\/\d{4}-\d\d-\d\d$/.test(p.pathname))return J({hrvSummaries:[{calendarDate:'2026-12-08',lastNightAvg:54}]});
+    if(p.pathname.startsWith('/usersummary-service/stats/stress/daily/'))return new Response('',{status:403});
+    if(p.pathname==='/usersummary-service/v2/dailysummaries')return new Response('',{status:200});
+  }
   if(url.startsWith('https://personal.test/api/activities'))return J([{activityId:9001,activityType:'RUNNING',startTimeInSeconds:1765180800,startTimeOffsetInSeconds:3600,durationInSeconds:1800,distanceInMeters:5000,averageHeartRateInBeatsPerMinute:150,deviceName:'Forerunner 965'}]);
   if(url.startsWith('https://personal.test/api/sleep'))return J({sleep:[{calendarDate:'2026-12-08',deepSleepDurationInSeconds:3600,lightSleepDurationInSeconds:12000,remSleepInSeconds:5400,awakeDurationInSeconds:600,startTimeInSeconds:1765150000,durationInSeconds:21600}]});
   throw new Error('network unavailable in tests: '+url);
@@ -167,6 +182,20 @@ async function net(url,init){
     await eraseUser(W.env,{id:owner.id,email:'owner@example.no'});
     for(const tb of ['garmin_connections','garmin_records','garmin_personal','garmin_waitlist','garmin_oauth_flow','garmin_events'])
       is(W.DB.db.prepare('SELECT COUNT(*) n FROM '+tb+' WHERE user_id=?').get(owner.id).n,0,tb);
+  });
+  await t('Personal API with no paths configured: Garmin\'s own host and endpoints, the Connect format read, a kind Garmin refuses does not cost the others',async()=>{
+    const env2=Object.assign({},ENV); delete env2.GARMIN_PERSONAL_TOKEN_URL; delete env2.GARMIN_PERSONAL_API_BASE; delete env2.GARMIN_PERSONAL_PATHS;
+    const W2=await H.boot({env:env2,net}); const o2=W2.user('owner');
+    is((await W2.call('POST','integrations/garmin/personal/key',{key:'PERSONAL-KEY-0123456789'},o2)).status,200);
+    const r=await W2.call('POST','integrations/garmin/personal/pull',{days:7},o2);
+    is([r.status,r.data.records,r.data.refused],[200,3,['stress 403']]);
+    const rows=W2.DB.db.prepare("SELECT kind,data FROM garmin_records WHERE user_id=? ORDER BY kind").all(o2.id).map(x=>[x.kind,JSON.parse(x.data)]);
+    /* By hand: 2700 s = 45 min, 7500 m = 7.5 km, 19:10 local; sleep 80+220+100 = 400 min. */
+    is(rows[0],['activity',{type:'run',date:'2026-12-07',t:'19:10',ext:'garmin:777',gtype:'running',name:'Evening Run',dur:45,dist:7.5,hr:148,hrMax:171,kcal:520}]);
+    is(rows[1],['hrv',{hrv:54}]);
+    is(rows[2],['sleep',{sleep:{deep:80,light:220,rem:100,awake:15,total:400,score:81}}]);
+    const exp=W2.DB.db.prepare('SELECT access_exp FROM garmin_personal WHERE user_id=?').get(o2.id).access_exp;
+    ok(exp>Date.now()+22*3600e3&&exp<Date.now()+24*3600e3,'the token\'s end read off the JWT, an hour early');
   });
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL harness: '+(e&&e.stack||e));console.log('\n0 passed, 1 failed');process.exit(1)});

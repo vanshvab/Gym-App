@@ -40,10 +40,20 @@ const INVITE_HOLD = 48 * 3600 * 1000;
 const out = (d, s = 200) => json(d, s);
 
 /* ---------- configuration ---------- */
+/* The Personal API's read endpoints, as Garmin's own client calls them
+   (github.com/garmin/connect-personal-api-python, client.py). Ranges are
+   inclusive calendar dates; stress allows 28 days a call, sleep 31. */
+const PERSONAL_PATHS = {
+  activities: '/activitylist-service/activities/search/activities?start=0&limit=100&startDate={fromDate}&endDate={toDate}',
+  dailies: '/usersummary-service/v2/dailysummaries?startDate={fromDate}&endDate={toDate}',
+  sleep: '/sleep-service/sleep/dailySleepSummariesByDate?startDate={fromDate}&endDate={toDate}',
+  hrv: '/hrv-service/hrv/daily/{fromDate}/{toDate}',
+  stress: '/usersummary-service/stats/stress/daily/{fromDate}/{toDate}',
+};
 export function garminConfig(env) {
   const cap = Math.max(1, Math.min(990, parseInt(env.GARMIN_STARTER_MAX_ACTIVE_USERS || '900', 10) || 900));
-  let paths = {};
-  try { paths = JSON.parse(env.GARMIN_PERSONAL_PATHS || '{}') || {}; } catch (e) { paths = {}; }
+  let paths = PERSONAL_PATHS;
+  try { if (env.GARMIN_PERSONAL_PATHS) paths = JSON.parse(env.GARMIN_PERSONAL_PATHS) || {}; } catch (e) { paths = PERSONAL_PATHS; }
   return {
     clientId: env.GARMIN_CLIENT_ID || '', secret: env.GARMIN_CLIENT_SECRET || '',
     key: env.GARMIN_TOKEN_KEY || '', hook: env.GARMIN_WEBHOOK_SECRET || '', cap,
@@ -51,7 +61,8 @@ export function garminConfig(env) {
     authUrl: env.GARMIN_AUTH_URL || 'https://connect.garmin.com/oauth2Confirm',
     tokenUrl: env.GARMIN_TOKEN_URL || 'https://diauth.garmin.com/di-oauth2-service/oauth/token',
     api: env.GARMIN_API_BASE || 'https://apis.garmin.com/wellness-api/rest',
-    personal: { tokenUrl: env.GARMIN_PERSONAL_TOKEN_URL || 'https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token', base: env.GARMIN_PERSONAL_API_BASE || '', paths },
+    personal: { tokenUrl: env.GARMIN_PERSONAL_TOKEN_URL || 'https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token',
+      base: env.GARMIN_PERSONAL_API_BASE || 'https://personal.connectapi.garmin.com', paths },
   };
 }
 const starterReady = c => !!(c.clientId && c.secret && c.key && c.hook);
@@ -405,11 +416,70 @@ async function personalAccess(env, row) {
   const res = await fetch(c.personal.tokenUrl, { method: 'POST', headers: { authorization: 'ApiKey ' + key }, signal: AbortSignal.timeout(10000) });
   if (res.status === 429) throw Object.assign(new Error('429'), { code: 429, retry: +res.headers.get('retry-after') || 0 });
   if (!res.ok) throw Object.assign(new Error('token ' + res.status), { code: res.status });
-  const tk = await res.json();
-  const access = tk.access_token || tk.accessToken; if (!access) throw new Error('no token');
+  /* Garmin answers with the token itself as plain text, a JWT whose exp says
+     when it ends (Garmin's client, auth.py); JSON is read too, in case. */
+  const text = (await res.text()).trim();
+  let access = text, exp = 0;
+  if (text[0] === '{') { try { const tk = JSON.parse(text); access = tk.access_token || tk.accessToken || ''; exp = +tk.expires_in ? now() / 1000 + +tk.expires_in : 0; } catch (e) { access = ''; } }
+  if (!access) throw new Error('no token');
+  if (!exp) { try { const p = access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); exp = +JSON.parse(atob(p + '='.repeat((4 - p.length % 4) % 4))).exp || 0; } catch (e) { exp = 0; } }
+  if (!exp) exp = now() / 1000 + 86400;
   await env.DB.prepare('UPDATE garmin_personal SET access_enc = ?1, access_exp = ?2 WHERE user_id = ?3')
-    .bind(await sealText(c.key, access), now() + Math.max(60, (+tk.expires_in || +tk.expiresIn || 86400) - 600) * 1000, row.user_id).run();
+    .bind(await sealText(c.key, access), Math.max(now() + 60000, exp * 1000 - 3600000), row.user_id).run();
   return access;
+}
+/* The Personal API speaks Garmin Connect's own format, not the Health API's
+   that the pushes use: the list may be bare or inside an object. */
+function personalItems(data) {
+  if (Array.isArray(data)) return data;
+  if (!data || typeof data !== 'object') return [];
+  const arr = Object.values(data).find(Array.isArray);
+  if (arr) return arr;
+  return data.dailySleepDTO ? [data] : [];
+}
+const sec = ms => +ms ? Math.round(+ms / 1000) : undefined;
+/* One Connect-format record in the Health API's field names, so one
+   normalizer reads both. A record already in those names passes as it is. */
+export function fromConnect(kind, it) {
+  if (!it || typeof it !== 'object') return it;
+  if (kind === 'activity') {
+    if (it.startTimeInSeconds) return it;
+    const typeKey = it.activityType && typeof it.activityType === 'object' ? it.activityType.typeKey : it.activityType;
+    const loc = String(it.startTimeLocal || ''), gmt = String(it.startTimeGMT || '');
+    const tl = Date.parse(loc.replace(' ', 'T') + 'Z'), tg = Date.parse(gmt.replace(' ', 'T') + 'Z');
+    if (!isFinite(tl)) return null;
+    return { activityId: it.activityId, activityName: it.activityName, activityType: String(typeKey || '').toUpperCase(),
+      startTimeInSeconds: Math.round((isFinite(tg) ? tg : tl) / 1000), startTimeOffsetInSeconds: isFinite(tg) ? Math.round((tl - tg) / 1000) : 0,
+      durationInSeconds: it.duration, distanceInMeters: it.distance, totalElevationGainInMeters: it.elevationGain,
+      averageHeartRateInBeatsPerMinute: it.averageHR, maxHeartRateInBeatsPerMinute: it.maxHR, activeKilocalories: it.calories,
+      deviceName: it.deviceName || undefined };
+  }
+  const s = it.dailySleepDTO || it;
+  if (kind === 'sleep') {
+    if (s.deepSleepDurationInSeconds != null) return s;
+    const sc = s.sleepScores && s.sleepScores.overall ? s.sleepScores.overall.value : undefined;
+    const st = sec(s.sleepStartTimestampGMT), en = sec(s.sleepEndTimestampGMT);
+    return { calendarDate: s.calendarDate, deepSleepDurationInSeconds: s.deepSleepSeconds, lightSleepDurationInSeconds: s.lightSleepSeconds,
+      remSleepInSeconds: s.remSleepSeconds, awakeDurationInSeconds: s.awakeSleepSeconds, overallSleepScore: sc != null ? { value: sc } : undefined,
+      startTimeInSeconds: st, durationInSeconds: st && en ? en - st : undefined };
+  }
+  if (kind === 'daily') {
+    if (it.restingHeartRateInBeatsPerMinute != null || it.steps != null) return it;
+    const pick = (...v) => v.find(x => x != null && isFinite(+x));
+    const mv = it.movement || {}, hr = it.heartRate || {}, st = it.stress || {}, en = it.energy || it.calories || {};
+    return { calendarDate: it.calendarDate, steps: pick(it.totalSteps, mv.steps, mv.totalSteps),
+      restingHeartRateInBeatsPerMinute: pick(it.restingHeartRate, hr.restingValue, hr.resting, hr.restingHeartRate),
+      activeKilocalories: pick(it.activeKilocalories, en.active, en.activeKilocalories),
+      averageStressLevel: pick(it.averageStressLevel, st.averageLevel, st.avgLevel, st.overall),
+      moderateIntensityDurationInSeconds: pick(it.moderateIntensityMinutes * 60), vigorousIntensityDurationInSeconds: pick(it.vigorousIntensityMinutes * 60) };
+  }
+  if (kind === 'stress') {
+    if (it.averageStressLevel != null) return it;
+    const v = it.values || {};
+    const lvl = [v.overallStressLevel, v.avgStressLevel, v.averageStressLevel, it.overallStressLevel, it.avgStressLevel].find(x => x != null && isFinite(+x));
+    return { calendarDate: it.calendarDate, averageStressLevel: lvl };
+  }
+  return it;                                               // hrv: lastNightAvg and calendarDate, the same names
 }
 const PERSONAL_KIND = { activities: 'activity', dailies: 'daily', sleep: 'sleep', hrv: 'hrv', stress: 'stress' };
 export async function garminPersonalPull(env, me, body) {
@@ -420,24 +490,31 @@ export async function garminPersonalPull(env, me, body) {
   const row = await env.DB.prepare('SELECT * FROM garmin_personal WHERE user_id = ?1').bind(me.id).first();
   if (!row) return out({ error: 'garmin.noKey' }, 409);
   if (row.backoff_until && row.backoff_until > now()) return out({ error: 'garmin.backoff', retryAt: row.backoff_until }, 429);
-  const days = Math.max(1, Math.min(31, parseInt(body.days, 10) || 7));
+  const days = Math.max(1, Math.min(28, parseInt(body.days, 10) || 7));
   const to = Math.floor(now() / 1000), from = to - days * 86400;
   const dates = { from, to, fromDate: new Date(from * 1000).toISOString().slice(0, 10), toDate: new Date(to * 1000).toISOString().slice(0, 10) };
   let n = 0;
+  const got = {}, bad = [];
   try {
     const token = await personalAccess(env, row);
     for (const k of Object.keys(PERSONAL_KIND)) {
       const tpl = c.personal.paths[k]; if (!tpl) continue;
       const path = String(tpl).replace(/{(from|to|fromDate|toDate)}/g, (_, x) => dates[x]);
-      const res = await fetch(c.personal.base + path, { headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(10000) });
+      const res = await fetch(c.personal.base + path, { headers: { authorization: 'Bearer ' + token, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
       if (res.status === 429) throw Object.assign(new Error('429'), { code: 429, retry: +res.headers.get('retry-after') || 0 });
-      if (!res.ok) throw Object.assign(new Error(k + ' ' + res.status), { code: res.status });
-      const data = await res.json();
-      const items = Array.isArray(data) ? data : (Array.isArray(data[k]) ? data[k] : Object.values(data).find(Array.isArray) || []);
-      for (const it of items.slice(0, 2000)) { const r = garminNormalize(PERSONAL_KIND[k], it); if (r) { await putRecord(env, me.id, 'garmin_personal', r); n++; } }
+      if (res.status === 401) throw Object.assign(new Error('401'), { code: 401 });
+      /* One kind Garmin refuses (a permission not granted, a device that does
+         not measure it) does not cost the others. */
+      if (!res.ok) { bad.push(k + ' ' + res.status); continue; }
+      const text = await res.text(); if (!text.trim()) { got[k] = 0; continue; }
+      got[k] = 0;
+      for (const it of personalItems(JSON.parse(text)).slice(0, 2000)) {
+        const r = garminNormalize(PERSONAL_KIND[k], fromConnect(PERSONAL_KIND[k], it));
+        if (r) { await putRecord(env, me.id, 'garmin_personal', r); n++; got[k]++; }
+      }
     }
-    await env.DB.prepare('UPDATE garmin_personal SET last_pull_at = ?1, fails = 0, last_error = NULL, backoff_until = NULL WHERE user_id = ?2').bind(now(), me.id).run();
-    return out({ ok: true, records: n, days });
+    await env.DB.prepare('UPDATE garmin_personal SET last_pull_at = ?1, fails = 0, last_error = ?2, backoff_until = NULL WHERE user_id = ?3').bind(now(), bad.length ? bad.join(', ').slice(0, 120) : null, me.id).run();
+    return out({ ok: true, records: n, days, kinds: got, refused: bad });
   } catch (e) {
     /* 429: wait as Garmin says, else 15 minutes doubling to a day. */
     const fails = (row.fails || 0) + 1;
