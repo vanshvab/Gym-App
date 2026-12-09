@@ -60,8 +60,8 @@ function garminOwnerCard(o){
   const p=(x,cls)=>'<p class="'+(cls||'tiny dim')+'" style="margin:0">'+esc(x)+'</p>';
   return'<div class="card" id="g_owner">'+uiStack('<b class="sm">'+esc(t('garmin.ownerT'))+'</b>',p(t('garmin.ownerBody'),'sm muted'),
     o.ready?'':p(t('garmin.ownerUnset')),
-    o.key?p(t('garmin.keyOn')):'',
-    '<label class="k-field"><span class="k-flabel">'+esc(t('garmin.keyLabel'))+'</span><input type="password" id="g_key" data-nodraft autocomplete="off"></label>',
+    o.key?p(t('garmin.keyOn'),'sm'):'',
+    '<label class="k-field"><span class="k-flabel">'+esc(t(o.key?'garmin.keyReplace':'garmin.keyLabel'))+'</span><input type="password" id="g_key" data-nodraft autocomplete="off"></label>',
     uiBtn(t('garmin.keySave'),'garminKeySave(this)'),
     o.key&&o.ready?uiBtn(t('garmin.pull'),'garminPull(this)','primary'):'',
     o.lastPull?p(t('garmin.lastPull',{when:gWhen(o.lastPull)})):'',
