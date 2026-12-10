@@ -12,9 +12,10 @@
                              food, meso, prog, more; badge on me)
      a swipe moves between   train · food · prog · me (strat is a tap only)
      the desktop's columns   train, food, strat, prog, me, crew
-     a start with a workout  train/food/prog/me come back as they were;
+     a start minutes later   every tab of the bar comes back as it was
+                             (T05: a fresh place restores, Strategy too);
                              crew comes back as More with Friends open;
-                             strat and anything unknown leave the tab alone
+                             anything unknown opens the cold tab
 
    And no file but ui/tabs.js may hold a list of tab ids again. */
 const fs=require('fs'),path=require('path');
@@ -26,9 +27,9 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
 const BAR=[['train','Тренування'],['food','Їжа'],['strat','Стратегія'],['prog','Прогрес'],['me','Більше']];
 const SWIPE=['train','food','prog','me'];
 const DESK=['train','food','strat','prog','me','crew'];
-/* saved tab -> [TAB after start, top screen after start]; TAB starts as 'food' to see "left alone" */
-const RESTORE={train:['train',null],food:['food',null],prog:['prog',null],me:['me',null],
-  crew:['me','crew'],strat:['food',null],nonsense:['food',null]};
+/* saved tab, five minutes ago -> [TAB after start, top screen after start]; the cold tab is the gym (T05) */
+const RESTORE={train:['train',null],food:['food',null],strat:['strat',null],prog:['prog',null],me:['me',null],
+  crew:['me','crew'],nonsense:['train',null]};
 
 (async function(){
   const P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844}}});
@@ -60,14 +61,14 @@ const RESTORE={train:['train',null],food:['food',null],prog:['prog',null],me:['m
     await t('the desktop splits the same tabs into columns',async function(){
       eq(await pg.evaluate(function(){return DESK_COL_TABS.slice()}),DESK,'DESK_COL_TABS');
     });
-    await t('a start with a workout open returns to the same place',async function(){
+    await t('a start minutes after leaving returns to the same tab',async function(){
       const got=await pg.evaluate(function(cases){
-        const out={};const was=ST.draft;ST.draft=ST.draft||{date:today(),ex:[]};
+        const out={};
         Object.keys(cases).forEach(function(k){
-          localStorage.setItem(UIKEY,JSON.stringify({tab:k,at:null,y:0}));
+          localStorage.setItem(UIKEY,JSON.stringify({v:2,tab:k,nav:[],ys:[0],logY:0,at:Date.now()-5*60000}));
           TAB='food';NAV=[];restoreUI();
           out[k]=[TAB,NAV.length?NAV[NAV.length-1].screen:null]});
-        ST.draft=was;return out},RESTORE);
+        return out},RESTORE);
       eq(got,RESTORE,'restoreUI');
     });
     await t('tabResolve: a tab is itself, friends is More with Friends open, the unknown is nothing',async function(){

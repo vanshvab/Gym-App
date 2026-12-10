@@ -222,6 +222,7 @@ try{
 if(CL().token)cloudPush();
 restoreUI();
 render();
+resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after
    the first render so that the app is already on screen while the code is
    traded, and so a failure has somewhere to show itself. */
@@ -256,7 +257,7 @@ function swCheck(){if(SWREG&&SWREG.update)SWREG.update().catch(function(){})}
    Those are the three tests, and none of them is "a workout exists". */
 function swSafe(){
   const a=document.activeElement;
-  const inLogger=TAB==='train'&&NAV.some(x=>x.screen==='log'||x.screen==='finish');
+  const inLogger=TAB===tabGym()&&NAV.some(x=>x.screen==='log'||x.screen==='finish');
   return !inLogger&&!$('#scrim .sheetc')&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 if('serviceWorker' in navigator){

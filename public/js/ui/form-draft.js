@@ -169,7 +169,13 @@ function uiFormResumeAsk(){
   /* Once "Carry on" has been chosen the draft belongs to its form, which
      fills it in whenever it is opened; asking at every start about the same
      thing was the app nagging (Ivan, 8 Dec). New typing asks again. */
-  const list=formDraftList().filter(function(d){return uiFormDefOf(d.id)&&!(formsAll()[d.id]||{}).asked});
+  /* A start that came back to the place the person left minutes ago has
+     redrawn a form screen, which refilled itself from its draft: asking
+     about it would be asking about what is in front of them (flows.md 4.4).
+     A form in a sheet is not reopened, so its draft is still offered. */
+  const onScreen=function(d){return typeof RESUMED!=='undefined'&&RESUMED&&
+    Object.keys(d.f||{}).some(function(k){return /^[\w-]+$/.test(k)&&!!document.getElementById(k)})};
+  const list=formDraftList().filter(function(d){return uiFormDefOf(d.id)&&!(formsAll()[d.id]||{}).asked&&!onScreen(d)});
   if(!list.length)return false;
   const d=list[0], def=uiFormDefOf(d.id);
   /* Something is already open — an onboarding step, an import being checked.

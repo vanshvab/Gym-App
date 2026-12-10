@@ -5,44 +5,72 @@
    from all that, a control to throw the workout away.
 */
 
-/* Where the lifter was. Kept outside the app state on purpose: it is not data,
-   it is the position of a finger, and it must not travel with an export. iOS
-   kills a web app in the background without warning, so this is written as it
-   changes, not on the way out. */
+/* Where the person was. Kept outside the app state on purpose: it is not
+   data, it is the position of a finger, and it must not travel with an export.
+   iOS kills a web app in the background without warning, so this is written
+   as it changes — every navigation, every stop of a scroll, and the moment the
+   page is hidden — not on the way out. Where to go with it on the next start
+   is decided in core/resume.js (resumeTarget); this file only reads and
+   writes it. */
 const UIKEY='overhuman.ui';
 let LOGY=0;
+let UIYS=[];              // the scroll of each level of the stack: [tab page, first screen, …]
+let RESUMED=false;        // this start came back to a recorded place (rule 3): no "carry on?" about forms
+let RESUME_Y=null;        // the scroll to put back once the first draw is on screen
+let RESUMED_BY='';        // which rule decided this start: first-run, link, place, workout, cold
 function saveUI(){
   try{
-    const top=NAV.length?NAV[NAV.length-1].screen:null;
-    localStorage.setItem(UIKEY,JSON.stringify({tab:TAB,at:top==='log'||top==='finish'?top:null,y:LOGY}));
+    UIYS.length=NAV.length+1;
+    for(let i=0;i<UIYS.length;i++)UIYS[i]=Math.max(0,Math.round(+UIYS[i]||0));
+    localStorage.setItem(UIKEY,JSON.stringify({v:2,tab:TAB,nav:NAV.map(function(x){return {screen:x.screen,params:x.params||{}}}),
+      ys:UIYS,logY:Math.round(LOGY),at:Date.now()}));
   }catch(e){}
 }
-/* On start, with a workout still open: back to the tab the lifter was on, and
-   into the logger at the same scroll position if that is where they were. A
-   workout found with no record of the place opens in the logger. */
+/* Whether the address carries a link that decides where the app opens:
+   a pulse action, Claude's request, Garmin's return, a friend's invitation,
+   or the way back from signing in. */
+function uiLinked(){return typeof location!=='undefined'&&/[?&](open|claude|garmin|add|signin|signin_error)=/.test(location.search||'')}
+/* Whether the app can draw a screen of this name (the routes of viewFor). */
+function uiKnownScreen(name){
+  return /^[A-Za-z]+$/.test(name)&&viewFor.toString().indexOf("cur.screen==='"+name+"'")>=0;
+}
 function restoreUI(){
-  if(!ST.draft)return;
-  let u=null;
-  try{u=JSON.parse(localStorage.getItem(UIKEY)||'null')}catch(e){}
-  if(!u){NAV=[{screen:'log',params:{}}];return}
-  /* The registry says which tabs come back and where an alias leads
-     (ui/tabs.js). Friends used to be set here and then wiped by the next
-     line, so a start from Friends landed on More with nothing open. */
-  const r=tabResolve(u.tab);
-  if(r)TAB=r.tab;
-  LOGY=+u.y||0;
-  NAV=u.at?[{screen:'log',params:{}}]:(r?r.nav:[]);
-  if(u.at==='finish')NAV.push({screen:'finish',params:{}});
+  let raw=null;try{raw=localStorage.getItem(UIKEY)}catch(e){}
+  const to=resumeTarget(resumeRead(raw),Date.now(),{
+    onboarding:!!onboardStep(),link:uiLinked(),draft:!!ST.draft,
+    tab:tabResolve,
+    screen:uiKnownScreen});
+  if(!to){RESUMED_BY=uiLinked()?'link':'first-run';return}
+  RESUMED_BY=to.fresh?'place':ST.draft?'workout':'cold';
+  TAB=to.tab;
+  NAV=to.nav.map(function(x){return {screen:x.screen,params:Object.assign({},x.params)}});
+  LOGY=to.logY||0;
+  RESUMED=!!to.fresh;
+  UIYS=(to.ys||[]).slice();
+  /* Back from a restored screen returns to where the tab's own page was. */
+  if(to.fresh&&NAV.length&&UIYS[0]!=null)ROOTY[TAB]=UIYS[0];
+  const top=NAV.length?NAV[NAV.length-1].screen:null;
+  RESUME_Y=top==='log'||top==='finish'?null:(to.y||0);
+}
+/* After the first draw: the scroll back where it was, and once more when
+   photos have filled in and the page has grown — unless the person has
+   scrolled in the meantime. */
+function resumeScroll(){
+  if(RESUME_Y==null)return;
+  const y=RESUME_Y;RESUME_Y=null;
+  window.scrollTo(0,y);
+  const at=window.scrollY;
+  setTimeout(function(){if(Math.abs(window.scrollY-at)<2&&Math.abs(window.scrollY-y)>=1)window.scrollTo(0,y)},450);
 }
 let UISCROLL=0;
 window.addEventListener('scroll',function(){
-  if(!ST.draft||!onLog())return;
-  LOGY=window.scrollY;
+  UIYS[NAV.length]=window.scrollY;
+  if(ST.draft&&onLog())LOGY=window.scrollY;
   clearTimeout(UISCROLL);UISCROLL=setTimeout(saveUI,300);
 },{passive:true});
 /* iOS gives a page a last word when it is hidden, and often nothing after. */
-document.addEventListener('visibilitychange',function(){if(document.hidden&&ST.draft){if(onLog())LOGY=window.scrollY;saveUI();save()}});
-window.addEventListener('pagehide',function(){if(ST.draft){if(onLog())LOGY=window.scrollY;saveUI();save()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){UIYS[NAV.length]=window.scrollY;if(ST.draft&&onLog())LOGY=window.scrollY;saveUI();if(ST.draft)save()}});
+window.addEventListener('pagehide',function(){UIYS[NAV.length]=window.scrollY;if(ST.draft&&onLog())LOGY=window.scrollY;saveUI();if(ST.draft)save()});
 
 /* ---------- the bar ---------- */
 function workoutBarShown(){

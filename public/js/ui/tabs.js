@@ -19,11 +19,12 @@
               over More)
      swipe    a sideways swipe moves to it (Strategy is reached by a tap only)
      desk     on a wide screen its page flows in two columns
-     restore  a start with a workout open may come back to it */
+     restore  a start may come back to it
+     gym      the tab the logger belongs to */
 const TABS=[
-  {id:'train', label:'Тренування', icon:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'train', label:'Тренування', icon:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true},
   {id:'food',  label:'Їжа',        icon:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'strat', label:'Стратегія',  icon:'meso',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:false},
+  {id:'strat', label:'Стратегія',  icon:'meso',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:true},
   {id:'prog',  label:'Прогрес',    icon:'prog',  root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
   {id:'me',    label:'Більше',     icon:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
   {id:'crew',  label:'Друзі',      icon:'crew',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
@@ -32,6 +33,7 @@ const TABS=[
 const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
+const tabGym=()=>(TABS.find(x=>x.gym)||TABS[0]).id;
 /* Where a tab name leads: {tab, nav} — the tab and the screens to open over
    it — or null for a name that is no tab. A tab that may be restored is
    itself; a name with an alias goes where the alias says. */
