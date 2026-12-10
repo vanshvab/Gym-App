@@ -479,7 +479,11 @@ let PFOCUS='necktraps';
 function viewProgram(p){
   const P=progById(p.id); if(!P)return viewLib();
   const focus=P.spec?PFOCUS:null, per=progPer(P), plan=programPlan(P.id,focus,per);
-  const days=plan.days, fc=rampForecast(days), fq=programFrequency(days);
+  /* The minutes the lifter has for a session (T38): the week is fitted to them
+     here, so every number below — sets, frequency, volume against MEV — is the
+     fitted week's, not the written one's. */
+  const TMIN=viewOf('libMin',0), fit=programFit(plan.days,TMIN), days=fit.days;
+  const fc=rampForecast(days), fq=programFrequency(days);
   let h='<button class="backlink" onclick="libBack()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0 4px">'+programName(P.id,focus)+' · '+dayWord(plan.n)+'</h2>'+
     '<p class="muted sm">'+P.who+'</p>';
@@ -489,6 +493,8 @@ function viewProgram(p){
   h+='<div class="sectitle">Днів на тиждень</div>'+dayPills(plan.n,P.spec?0:P.per,'progDays')+
     (P.spec&&plan.same?'<p class="tiny muted" style="margin:10px 2px 0">'+focusBaseLine(plan)+' На 3, 4 і 6 днів фокус написано окремо; на 2 і 5 — перебудовано.</p>':'')+
     rebuildNote(plan);
+  h+='<div class="sectitle">'+esc(t('time.title'))+'</div>'+timePills(TMIN,'progMin')+
+    '<p class="tiny muted" style="margin:10px 2px 0">'+(fit.scale.ok?esc(t('time.tuned',{n:fit.scale.n,x:fmtFix(fit.scale.scale,2)})):esc(t('time.hint')))+'</p>'+timeFitNote(fit,TMIN);
   if(P.spec){
     const ff=focusFreq(focus,days);
     h+='<div class="sectitle">Що ростимо</div><div class="row wrap">'+
@@ -510,7 +516,7 @@ function viewProgram(p){
   h+='<div class="sectitle">Тиждень</div>';
   days.forEach((d,i)=>{
     h+='<div class="card" style="margin-bottom:10px"><div class="spread"><b class="sm">D'+(i+1)+' · '+d.name+'</b>'+
-      '<span class="tiny dim num">'+sum(d.slots.map(s=>s.sets))+' сетів</span></div>'+
+      '<span class="tiny dim num">'+sum(d.slots.map(s=>s.sets))+' сетів · '+esc(t('time.dayLine',{n:Math.round(fit.minutes[i])}))+'</span></div>'+
       d.slots.map(s=>'<div class="lrow" style="padding:9px 0"><span class="grow">'+exLink(s.exId,'sm')+'</span>'+
         '<span class="num tiny muted">'+s.sets+' × '+s.repLow+'–'+s.repHigh+'</span></div>').join('')+'</div>';
   });
@@ -534,6 +540,25 @@ function viewProgram(p){
   return h;
 }
 function progDays(n){LIBDAYS=n;render()}
+/* The minutes a session may take: a choice that has to survive iOS stopping
+   the app, so it is a view choice, not a variable of this screen. */
+function progMin(n){viewSet('libMin',viewOf('libMin',0)===n?0:n);render()}
+function timePills(cur,fn){
+  return'<div class="row wrap">'+[0].concat(TIME_CHOICES).map(n=>
+    '<button class="pill '+(cur===n?'acc':'')+'" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+esc(n?t('time.min',{n:n}):t('time.none'))+'</button>').join('')+'</div>';
+}
+/* What fitting took out, and what that left below MEV — with the numbers. */
+function timeFitNote(fit,min){
+  if(!min)return'';
+  const lines=[];
+  if(fit.removedSets)lines.push('<p class="tiny muted" style="margin:0">'+esc(t('time.removedSets',{n:fit.removedSets}))+'</p>');
+  if(fit.removedSlots.length)lines.push('<p class="tiny muted" style="margin:0">'+abbrMark(esc(t('time.removedEx',{n:fit.removedSlots.length})))+'</p>');
+  if(fit.over.length)lines.push('<p class="tiny" style="margin:0;color:var(--warn)">'+esc(t('time.over',{n:min}))+'</p>');
+  if(fit.below.length)lines.push('<b class="sm">'+abbrMark(esc(t('time.belowTitle')))+'</b>'+
+    fit.below.map(b=>'<p class="tiny" style="margin:0;color:var(--warn)">'+esc(t('time.belowRow',{m:mn(b.k),sets:b.after,mev:b.mev,missing:b.missing,min:b.minutes}))+'</p>').join('')+
+    '<p class="tiny muted" style="margin:0">'+abbrMark(esc(t('time.belowHint')))+'</p>');
+  return lines.length?'<div class="card" style="margin-top:12px;display:grid;gap:8px">'+lines.join('')+'</div>':'';
+}
 /* The library's "start this program": the program exactly as shown — focus
    and number of days included — goes to the run screen. No draft is made:
    nothing has been built yet, and a plan half built elsewhere stays as it is. */
@@ -551,8 +576,8 @@ function startProgram(id){
    squat because they said their gym has no leg press. */
 function progSeed(id,kind){
   const P=progById(id), f=P.spec?PFOCUS:null, name=programName(id,f);
-  const r=fixPlan(programDays(id,f,progPer(P)));
-  return{name:name,src:name,days:r.days,kind:kind,tpl:id,focus:f,lib:true,fixes:r.notes};
+  const r=fixPlan(programDays(id,f,progPer(P))), fit=programFit(r.days,viewOf('libMin',0));
+  return{name:name,src:name,days:fit.days,kind:kind,tpl:id,focus:f,lib:true,fixes:r.notes};
 }
 function editProgram(id){openBuilder(progSeed(id,'library'));window.scrollTo(0,0)}
 /* A plan the lifter already has, started again: its days at week-1 sets, and

@@ -50,6 +50,11 @@ const CONTROLS=[
    do:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));render();plateSheet(0,'gym');document.querySelector('#platehave .k-chip.on').click()",
    read:"JSON.stringify(ST.profile.gym.plates)"},
 
+  {name:'the minutes a library program is fitted to, tapped on its pill on the program screen',
+   do:"TAB='prog';NAV=[{screen:'prog',params:{id:'ul4'}}];render();progMin(45)",
+   read:"viewOf('libMin',0)",
+   also:x=>is(x,45,'the getter did not read the stored minutes')},
+
   {name:'progress by exercise: All instead of Current, tapped on its chip',
    do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
    read:"ST.settings.exProgAll"},
