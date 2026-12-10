@@ -30,6 +30,10 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const {boot}=require('./probe.js');
 const {SCREENS,SHEETS,LINT_CLOCK}=require('./layout-lint.test.js');
 const BASE=path.join(__dirname,'ui-inventory.baseline.json');
+/* A control renamed with Ivan's yes: {from, to, allowed:"дозвіл Івана, <date>"}.
+   The old key may then be absent, as long as the new one is in the app. */
+const RENAMES=path.join(__dirname,'ui-inventory.renames.json');
+const PERMIT=/^дозвіл Івана, \d{4}-\d\d-\d\d$/;
 const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--report');
 
 /* Runs inside the page. Returns the keys of every visible control in a layer. */
@@ -114,13 +118,16 @@ function committedBase(){
 }
 
 /* The judgement, kept apart from the browser so it can be tested on its own. */
-function judge(base,found,head){
+function judge(base,found,head,renames){
   const tail=function(k){return k.slice(k.indexOf('|')+1)};
   const here=new Set(found.map(tail));
-  const gone=base.filter(function(k){return !here.has(tail(k))});
+  const okRename=function(r){return r&&PERMIT.test(String(r.allowed||''))&&typeof r.to==='string'&&here.has(tail(r.to))};
+  const renamed=function(k){return (renames||[]).some(function(r){return r.from===k&&okRename(r)})};
+  const gone=base.filter(function(k){return !here.has(tail(k))&&!renamed(k)});
   const shrunk=head?head.filter(function(k){return base.indexOf(k)<0}):[];
   const fresh=found.filter(function(k){return base.indexOf(k)<0});
-  return {gone,shrunk,fresh};
+  const badRenames=(renames||[]).filter(function(r){return !okRename(r)}).map(function(r){return JSON.stringify(r)});
+  return {gone,shrunk,fresh,badRenames};
 }
 
 let pass=0,fail=0;
@@ -138,6 +145,11 @@ async function main(){
     if(r2.gone.join()!=='a|button|Delete')throw new Error('a missing control was not caught: '+r2.gone);
     if(judge(base,['a|button|Save','a|link|Delete','b|button|Close'],null).gone.length!==1)throw new Error('a different role passed as the same control');
     if(judge(base,found,['x|button|Old']).shrunk.join()!=='x|button|Old')throw new Error('a baseline that lost a committed key was not caught');
+    const ren=[{from:'a|button|Delete',to:'a|button|Remove',allowed:'дозвіл Івана, 2026-12-10'}];
+    const now=['a|button|Save','a|button|Remove','b|button|Close'];
+    if(judge(base,now,null,ren).gone.length)throw new Error('a rename with Ivan\'s yes was refused');
+    if(judge(base,now,null,[{from:'a|button|Delete',to:'a|button|Remove',allowed:'yes'}]).gone.length!==1)throw new Error('a rename without his yes was accepted');
+    if(judge(base,['a|button|Save','b|button|Close'],null,ren).gone.length!==1)throw new Error('a rename to a control that is not there was accepted');
   });
   const R=await collect();
   if(!R){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}
@@ -149,7 +161,11 @@ async function main(){
     fs.writeFileSync(BASE,JSON.stringify(all,null,1)+'\n');console.log('baseline: '+old.length+' -> '+all.length);
   }
   const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
-  const J=judge(base,found,committedBase());
+  const renames=fs.existsSync(RENAMES)?JSON.parse(fs.readFileSync(RENAMES,'utf8')):[];
+  const J=judge(base,found,committedBase(),renames);
+  await t('every rename carries Ivan\'s yes and its new name is in the app',async function(){
+    if(J.badRenames.length)throw new Error(J.badRenames.join('; '));
+  });
   await t('every screen and sheet opened',async function(){
     if(R.broken.length)throw new Error(R.broken.join('; '));
   });

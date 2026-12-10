@@ -1,0 +1,4 @@
+[
+ {"from":"log|button|Plates","to":"log|button|Load the bar","allowed":"дозвіл Івана, 2026-12-10",
+  "why":"the logger's chip «Диски» became «Як зібрати штангу» (the bar loader); Ivan confirmed it is a rename, 10 Dec"}
+]
