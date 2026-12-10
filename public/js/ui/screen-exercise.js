@@ -115,14 +115,17 @@ function exTechHTML(d){
   return h;
 }
 function viewEx(p){
-  const ex=exById(p.id); if(!ex)return'<p>Вправу не знайдено</p>';
+  const ex=exById(p.id); if(!ex)return uiScreen({body:'<p>'+esc(tr('Вправу не знайдено'))+'</p>'});
+  return uiScreen({body:viewExBody(ex)});
+}
+function viewExBody(ex){
   const id=ex.id, P=prs(id), rows=exRows(id);
   const d=exDetail(id,LANGUAGE()==='en'?'en':'uk');
   /* The English name under the Ukrainian one, the way gyms say it — a name in
      another language, marked as such (lang, translate="no"), not interface. */
   const sub=LANGUAGE()==='uk'&&exTitle(ex)!==ex.name?'<p class="tiny dim" lang="en" translate="no" style="margin-top:2px">'+esc(ex.name)+'</p>':'';
 
-  let h='<button class="backlink" onclick="back()">‹ Назад</button>';
+  let h='';
   /* The technique is the first thing on the card, not one tap behind a
      button: the movement playing, start and finish, under the name, and the
      steps right under it (Ivan: "where did the technique videos go?" — they
@@ -209,7 +212,6 @@ function exNoteSave(id,v){
 /* Called by render() after the markup is in place: text that the lifter typed is
    put in as a value, never as markup, and never passes through tr(). */
 function afterRenderEx(){
-  const q=$('#exq'); if(q)q.value=window.__exq||'';
   const nn=$('#nx_name'); if(nn&&NX&&nn.value!==NX.name)nn.value=NX.name;
   const no=$('#nx_note'); if(no&&NX&&no.value!==(NX.note||''))no.value=NX.note||'';
   if(NX)nxSaveBtn();
@@ -256,7 +258,7 @@ function exFilter(q,m,eq){
 
    ctx 'ex' is the exercise list (state in window.__exm/__exeq, redrawn by
    render), ctx 'pick' the picker (window.__pickm/__pickeq, fillPick).       */
-const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>render(),q:()=>window.__exq||''},
+const FLT={ex:{m:'__exm',eq:'__exeq',n:'__exn',draw:()=>exDraw(),q:()=>exQuery()},
            pick:{m:'__pickm',eq:'__pickeq',n:'__pickn',draw:()=>fillPick(),q:()=>searchNow()}};
 /* While the sheet is open: {ctx, kind, g (the group whose parts are shown),
    m, eq (the choice being made, not yet applied)}. */
@@ -437,11 +439,43 @@ function exListHTML(shown,q,rowFn,found,clearJs){
     if(g&&g.l===l)g.rows.push(rowFn(e)); else groups.push({l:l,rows:[rowFn(e)]})});
   return head+groups.map(g=>uiStack(uiList(g.rows,g.l))).join('');
 }
-function exMore(){window.__exn=(window.__exn||0)+1;render()}
+function exMore(){window.__exn=(window.__exn||0)+1;exDraw()}
+/* The list's search is the shared full-screen search; its query lives in
+   SEARCHQ so the list behind it shows the same narrowing after Back. */
+const exQuery=()=>(typeof searchFor==='function'?searchFor('exlist'):'');
+/* A filter or "show more" repaints whichever of the two is on screen; the
+   search's field is never redrawn. */
+function exDraw(){
+  const cur=NAV[NAV.length-1];
+  if(cur&&cur.screen==='search'&&$('#slocal')){
+    const pc=$('#pchips'),pl=$('#slocal');
+    if(pc)pc.innerHTML=tr(filterBar('ex'));
+    pl.innerHTML=tr(exSearchBody(searchNow()));
+    if(pl.parentNode)pl.parentNode.scrollTop=0;
+  }else render();
+}
+function exSearchBody(q){
+  const m=window.__exm||'', eq=window.__exeq||'';
+  const list=exFilter(q||'',m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
+  const parts=[];
+  if(!list.length)parts.push('<p class="muted sm">'+esc(tr('Нічого не знайдено.'))+'</p>',fltRescue('ex',q||'',m,eq),uiBtn('+ Створити свою вправу','newExSheet({q:1})'));
+  else{
+    parts.push(exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(String(q||'').trim()||m||eq)?list.length:0,(m||eq)?"window.__exm='';window.__exeq='';window.__exn=0;exDraw()":''));
+    if(shown.length<list.length)parts.push(uiBtn('Показати ще','exMore()'));
+  }
+  return'<div class="k-body">'+parts.join('')+'</div>';
+}
+searchDef('exlist',{
+  title:'Вправи',
+  label:function(){return t('a11y.exSearch')},
+  placeholder:'Пошук',
+  head:function(){return'<div id="pchips">'+filterBar('ex')+'</div>'},
+  body:function(q){return exSearchBody(q)}
+});
 function viewExList(){
-  const q=window.__exq||'', m=window.__exm||'', eq=window.__exeq||'';
+  const q=exQuery(), m=window.__exm||'', eq=window.__exeq||'';
   const list=exFilter(q,m,eq), cap=EX_PAGE*(1+(window.__exn||0)), shown=list.slice(0,cap);
-  const top=uiStack('<input type="text" id="exq" aria-label="'+esc(t('a11y.exSearch'))+'" placeholder="'+esc(tr('Пошук'))+'" autocomplete="off">',filterBar('ex'));
+  const top=uiStack('<button type="button" class="searchbox exqbtn" onclick="openSearch(\'exlist\')" aria-label="'+esc(t('a11y.exSearch'))+'">'+icon('search',18)+'<span class="exqtxt'+(q?'':' muted')+'">'+esc(q||tr('Пошук'))+'</span></button>',filterBar('ex'));
   let body;
   if(!list.length){
     /* Say which of the two narrowed it to nothing, and offer to undo that
@@ -452,7 +486,7 @@ function viewExList(){
       fltRescue('ex',q,m,eq),
       uiBtn('+ Створити свою вправу','newExSheet({q:1})','primary'));
   }else{
-    body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0,(m||eq)?"window.__exm='';window.__exeq='';window.__exn=0;render()":'')+
+    body=top+exListHTML(shown,q,e=>exRowHTML(e,"go('ex',{id:'"+esc(e.id)+"'})"),(q.trim()||m||eq)?list.length:0,(m||eq)?"window.__exm='';window.__exeq='';window.__exn=0;exDraw()":'')+
       (shown.length<list.length?uiBtn('Показати ще','exMore()'):'');
   }
   /* Making your own is the quiet thing here, not the loudest: a plus in the
@@ -484,7 +518,7 @@ function newExSheet(o){
   o=o||{};
   const e=o.id?exById(o.id):null, cat=!!(e&&!e.custom);
   let name=e?exShown(e):'';
-  if(!e&&o.q){const el=$('#sq')||$('#exq');if(el)name=cleanName(el.value)}
+  if(!e&&o.q){const el=$('#sq');if(el)name=cleanName(el.value)}
   NX={id:e?e.id:null,cat,name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
       eq:e?e.eq:null,t:e?e.t:null,track:e?exTrack(e):null,note:(e&&ST.exNotes&&ST.exNotes[e.id]&&ST.exNotes[e.id].t)||'',
       locked:!!(e&&exHasHistory(e.id)),cb:o.cb||null,showSec:!!(e&&(e.sec||[]).length)};

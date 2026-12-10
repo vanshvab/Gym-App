@@ -73,7 +73,7 @@ const SCREENS=[
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
-  {id:'exList',    go:"NAV=[{screen:'exList'}]", input:'#exq'},
+  {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
   {id:'newEx',     go:"NAV=[];newExSheet({})", input:'#nx_name'},
   {id:'exEdit',    go:"NAV=[];newExSheet({id:'s_bench_press'})", input:'#nx_name'},
@@ -117,6 +117,7 @@ const SCREENS=[
      report carries its decisions — as offered, then applied with Undo. */
   {id:'weeklyFocus',  go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}]"},
   {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
+  {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"}
 ];
 
 /* Runs inside the page. Returns [{c, s, d}]. */

@@ -23,13 +23,15 @@ function finTile(cap,val,unit){
 }
 function viewFinish(){
   const d=ST.draft;
-  if(!d)return'<div class="empty"><b>Активного тренування немає</b></div>';
+  if(!d)return uiScreen({body:'<div class="empty"><b>'+esc(tr('Активного тренування немає'))+'</b></div>'});
+  return uiScreen({body:viewFinishBody(d)});
+}
+function viewFinishBody(d){
   const f=d.fin=d.fin||{}, m=ST.mesos.find(x=>x.id===d.mesoId), sess=draftDone(), st=sessionStats(sess);
   const min=sessionMinutes(d,Date.now()), open=sum(d.entries.map(en=>en.sets.filter(s=>!s.done).length));
   const odd=draftOdd(d,true), dv=durationVerdict(min), ch=m?routineChanges(d):[];
 
-  let h='<button class="btn sm ghost" onclick="back()">‹ До тренування</button>'+
-    '<h2 style="font-size:28px;margin:14px 0 4px">Підсумок тренування</h2>'+
+  let h='<h2 style="font-size:28px;margin:0 0 4px">Підсумок тренування</h2>'+
     '<p class="muted sm" style="margin:0 0 14px">'+esc(draftTitle(d))+'</p>';
 
   h+='<div class="bento">'+

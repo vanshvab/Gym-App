@@ -68,7 +68,7 @@ function viewSearch(p){
         '<button class="srchback" onclick="closeSearch()" aria-label="'+esc(tr('Назад'))+'">'+icon('back',20)+'</button>'+
         '<label class="searchbox grow">'+icon('search',18)+
           '<input type="search" id="sq" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" '+
-            'placeholder="'+esc(tr(d.placeholder||'Пошук'))+'" aria-label="'+esc(tr(d.title||'Пошук'))+'" '+
+            'placeholder="'+esc(tr(d.placeholder||'Пошук'))+'" aria-label="'+esc(d.label?d.label():tr(d.title||'Пошук'))+'" '+
             'value="'+esc(q)+'" oninput="searchTyped()" '+
             'onkeydown="if(event.key===\'Enter\'){event.preventDefault();searchGo()}">'+
         '</label>'+

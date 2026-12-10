@@ -168,7 +168,6 @@ function render(){
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
-  const q=$('#exq'); if(q){q.oninput=function(){window.__exq=this.value;render();const e=$('#exq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
   /* The first run is one question at a time: no tabs to wander off into. */
   $('#tabbar').style.display=ob?'none':'';
   renderTabs();

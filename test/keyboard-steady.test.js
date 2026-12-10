@@ -35,6 +35,9 @@ const CASES=[
      not the system keyboard: test/food-page-steady.test.js holds it still. */
   {id:'new exercise',go:"NAV=[];newExSheet({})",             input:'#nx_name'},
   {id:'folder name', go:"NAV=[{screen:'planFolder',params:{}}]", input:'#pf_name'},
+  /* V21: the note on the finish screen sat far down a long page; focusing it
+     must bring it above the keyboard and typing must not move it. */
+  {id:'finish note', go:"NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));NAV=[{screen:'finish',params:{}}]", input:'#fin_note'},
   {id:'program note', go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
 ];
 const FIELD='input[type=text]:not([readonly]),input[type=number],input[type=search],input[type=email],input:not([type]),textarea';

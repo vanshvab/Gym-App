@@ -1132,6 +1132,9 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
   background:var(--ctl);color:var(--fg-3)}
 .searchbox input{border:0!important;background:transparent!important;padding:13px 0!important;min-width:0;color:var(--fg)}
 .searchbox input:focus{outline:none}
+.exqbtn{width:100%;min-height:44px;border:0;text-align:left;font:inherit;cursor:pointer}
+.exqbtn .exqtxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exqbtn .exqtxt:not(.muted){color:var(--fg)}
 /* V4. A Save button that appears only after something changed — which is
    the rule — must not move everything else when it does. A sheet is pinned
    to the bottom, so a button taking its height on the first keystroke grew

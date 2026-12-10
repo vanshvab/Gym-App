@@ -46,7 +46,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     for(const ctx of ['ex','pick']){
       const open=async()=>{
-        if(ctx==='ex')await P.screen("NAV=[{screen:'exList',params:{}}]",'#exq');
+        if(ctx==='ex')await P.screen("NAV=[{screen:'exList',params:{}}]",'.exqbtn');
         else await P.screen("window.__pick=function(){};window.__pickm='';window.__pickeq='';window.__pickn=0;NAV=[{screen:'search',params:{id:'exercise'}}]",'#sq');
       };
       await open();
@@ -266,7 +266,7 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
     }
     await t(lang+': a row shows the movement\'s muscle on the mannequin, from one shared drawing',async()=>{
       await reset(P);
-      await P.screen("NAV=[{screen:'exList',params:{}}]",'#exq');
+      await P.screen("NAV=[{screen:'exList',params:{}}]",'.exqbtn');
       const r=await P.page.evaluate(()=>{
         const rows=[...document.querySelectorAll('.k-list .k-row')];
         const lit=rows.filter(rw=>[...rw.querySelectorAll('.exthumb.mt use')].some(u=>u.getAttribute('fill')==='var(--pick)'));

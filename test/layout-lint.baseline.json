@@ -4,7 +4,6 @@
  "chat|tap|div.chathead>button.iconbtn.plain",
  "chat|tap|div.composer>button.btn.primary",
  "chat|tap|div.composer>textarea#msg_in",
- "ex|old-back|button.backlink",
  "ex|spill|div.card.exprog>div.seg.exseg>button",
  "ex|spill|div.exrecs>div.exrec>span.tiny.dim",
  "ex|tap|div#bm2>div.bmsw>button",
