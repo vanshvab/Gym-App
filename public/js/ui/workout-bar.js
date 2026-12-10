@@ -25,10 +25,13 @@ function restoreUI(){
   let u=null;
   try{u=JSON.parse(localStorage.getItem(UIKEY)||'null')}catch(e){}
   if(!u){NAV=[{screen:'log',params:{}}];return}
-  if(['train','food','prog','me'].indexOf(u.tab)>=0)TAB=u.tab;
-  else if(u.tab==='crew'){TAB='me';NAV=[{screen:'crew',params:{}}]}
+  /* The registry says which tabs come back and where an alias leads
+     (ui/tabs.js). Friends used to be set here and then wiped by the next
+     line, so a start from Friends landed on More with nothing open. */
+  const r=tabResolve(u.tab);
+  if(r)TAB=r.tab;
   LOGY=+u.y||0;
-  NAV=u.at?[{screen:'log',params:{}}]:[];
+  NAV=u.at?[{screen:'log',params:{}}]:(r?r.nav:[]);
   if(u.at==='finish')NAV.push({screen:'finish',params:{}});
 }
 let UISCROLL=0;

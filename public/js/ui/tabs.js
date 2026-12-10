@@ -3,6 +3,45 @@
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 
+/* ---------- the registry ----------
+   The one table of tabs (redesign T04, docs/redesign/architecture.md § 2).
+   The bar, the swipe between tabs, the desktop's dashboard columns, the start
+   with a workout open and viewFor() all read it; no other file lists tab ids
+   (test/tabs-registry.test.js fails on one). Loaded before shell.js, which
+   builds SWIPE_TABS from it.
+
+     id       the value of TAB — never renamed: saved places on phones and the
+              tests name them
+     label    the name, as the bar and screen readers say it
+     icon     the bar's glyph
+     root     draws the tab's own page
+     bar      shown in the bar (crew is a tab with no button: Friends opens
+              over More)
+     swipe    a sideways swipe moves to it (Strategy is reached by a tap only)
+     desk     on a wide screen its page flows in two columns
+     restore  a start with a workout open may come back to it */
+const TABS=[
+  {id:'train', label:'Тренування', icon:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'food',  label:'Їжа',        icon:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'strat', label:'Стратегія',  icon:'meso',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:false},
+  {id:'prog',  label:'Прогрес',    icon:'prog',  root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'me',    label:'Більше',     icon:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
+  {id:'crew',  label:'Друзі',      icon:'crew',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
+];
+/* A name that is not a tab of its own and where it leads. */
+const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
+const tabOf=id=>TABS.find(x=>x.id===id)||null;
+const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
+/* Where a tab name leads: {tab, nav} — the tab and the screens to open over
+   it — or null for a name that is no tab. A tab that may be restored is
+   itself; a name with an alias goes where the alias says. */
+function tabResolve(id){
+  const t=tabOf(id);
+  if(t&&t.restore)return {tab:t.id,nav:[]};
+  if(TAB_ALIAS[id])return {tab:TAB_ALIAS[id].tab,nav:TAB_ALIAS[id].nav.map(x=>Object.assign({},x,{params:Object.assign({},x.params)}))};
+  return null;
+}
+
 /* ---------- tab bar ---------- */
 /* Icons alone. Five labels at 10px across a phone is a row of grey text
    under a row of grey glyphs, and every reference draws this bar as icons
@@ -16,16 +55,16 @@ function renderTabs(){
      rather than behind More for the reason the question came in: it was
      reachable only through the phase card on the food tab, which is to say
      it was not reachable. */
-  const t=[['train','Тренування','train'],['food','Їжа','food'],['strat','Стратегія','meso'],['prog','Прогрес','prog'],['me','Більше','more']];
+  const t=TABS.filter(x=>x.bar);
   /* On a wide screen the same bar is the sidebar (index.html, the desktop
      block): the wordmark heads it and each tab shows its name beside the icon.
      Both are in the markup always and hidden on a phone, so there is one bar
      and one list of tabs, not a second navigation for the desktop. */
   $('#tabbar').innerHTML='<div class="tbrand" aria-hidden="true"><img src="icon-180.png" width="28" height="28" alt=""><span>OVERHUMAN</span></div>'+
-    t.map(([k,l,ic])=>
+    t.map(({id:k,label:l,icon:ic,badge:b})=>
     '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tr(l))+'" title="'+esc(tr(l))+'" '+
     (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'<span class="tlbl" aria-hidden="true">'+esc(tr(l))+'</span>'+
-    (k==='me'&&typeof pulseTotal==='function'?badge(pulseTotal()):'')+'</button>').join('');
+    (b&&typeof pulseTotal==='function'?badge(pulseTotal()):'')+'</button>').join('');
 }
 
 /* The bar is pinned by CSS alone: `position:fixed; bottom:0` with the home

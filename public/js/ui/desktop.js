@@ -23,7 +23,7 @@
 
 const DESK_WIDE='(min-width:768px)', DESK_COLS='(min-width:1280px)';
 /* Tabs whose own screen is a dashboard of independent cards. */
-const DESK_COL_TABS=['train','food','strat','prog','me','crew'];
+const DESK_COL_TABS=tabIds(x=>x.desk);   // the registry, ui/tabs.js
 /* What opens a section, and what stays above the columns at full width. */
 const DESK_SEC='.sectitle,.sechead,.k-sec';
 const DESK_HEAD='.k-tgroup,.daystrip,.mehead,.mestats,.backlink';

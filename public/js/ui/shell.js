@@ -511,7 +511,7 @@ const wheelVal=id=>{const w=$('#'+id);return w?+w.dataset.val:null};
 
    It also has to be clearly horizontal, or every slightly slanted scroll
    would change the tab under the reader. */
-const SWIPE_TABS=['train','food','prog','me'];
+const SWIPE_TABS=tabIds(x=>x.swipe);   // the registry, ui/tabs.js
 const SWIPE_MIN=60;      // px across before it is a swipe at all
 const SWIPE_EDGE=28;     // px at either edge that belong to the browser
 const SWIPE_SLOPE=1.7;   // how much more horizontal than vertical it must be

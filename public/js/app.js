@@ -65,12 +65,8 @@ function viewFor(cur,ob){
     return viewBroken(new Error(tr('Невідомий екран')+': '+String(cur.screen||'')));
   }
   if(ob)return viewOnboard(ob);
-  if(TAB==='train')return viewTrain();
-  if(TAB==='food')return viewFood();
-  if(TAB==='strat')return viewStrategy();
-  if(TAB==='crew')return viewCrew();
-  if(TAB==='prog')return viewProg();
-  return viewMe();
+  /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
+  return (tabOf(TAB)||tabOf('me')).root();
 }
 let NAVDEPTH=0;
 function render(){
