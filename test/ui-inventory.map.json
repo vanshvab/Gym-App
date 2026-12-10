@@ -5753,6 +5753,13 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "tab-food|button|Breakfast": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "tab-food|button|By hour": {
   "tab": "food",
   "mode": "log",
@@ -5788,6 +5795,13 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "tab-food|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "tab-food|button|Fri": {
   "tab": "food",
   "mode": "log",
@@ -5795,7 +5809,21 @@
   "block": "viewFood",
   "view": "як є"
  },
+ "tab-food|button|Lunch": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
  "tab-food|button|Mon": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|New meal": {
   "tab": "food",
   "mode": "log",
   "screen": "viewFood",
@@ -5831,6 +5859,13 @@
   "view": "як є"
  },
  "tab-food|button|Set up": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "viewFood",
+  "block": "viewFood",
+  "view": "як є"
+ },
+ "tab-food|button|Snack": {
   "tab": "food",
   "mode": "log",
   "screen": "viewFood",

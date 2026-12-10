@@ -682,6 +682,13 @@ function mealCard(g){
     (g.none?'':'<button class="tlmore" type="button" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>')+
     '</section>';
 }
+/* One row of add-buttons, one per meal given (its name and time), then a new meal.
+   In the meals view these are the meals still empty; in the hours view, all of them. */
+function mealPills(groups){
+  return'<div class="fmempty">'+groups.map(function(g){
+    return'<button type="button" class="pill" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(mealName(g))+' <span class="num dim">'+esc(hmOf(g.t))+'</span></button>'}).join('')+
+    '<button type="button" class="pill" onclick="mealEdit(null)">'+icon('plus',14)+' '+esc(t('food.mealNew'))+'</button></div>';
+}
 /* A short choice, no typing: rename (a screen of its own), save the meal as
    a dish, take away a meal of your own. */
 function mealMenu(mid){
@@ -888,11 +895,12 @@ function dayItems(d){
        buttons under them. */
     const groups=dayMeals(d), full=groups.filter(function(g){return g.items.length}), empty=groups.filter(function(g){return!g.items.length});
     h+='<div class="fmeals" id="meals">'+full.map(mealCard).join('')+'</div>';
-    h+='<div class="fmempty">'+empty.map(function(g){
-        return'<button type="button" class="pill" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(mealName(g))+' <span class="num dim">'+esc(hmOf(g.t))+'</span></button>'}).join('')+
-      '<button type="button" class="pill" onclick="mealEdit(null)">'+icon('plus',14)+' '+esc(t('food.mealNew'))+'</button></div>';
+    h+=mealPills(empty);
   }else{
     const f=hourFood(d);
+    /* Quick add by meal (Ivan, 10 Dec: the Breakfast / Lunch / Dinner / Snack buttons
+       come back): every meal of the day, at its time, and a new one. */
+    h+=mealPills(dayMeals(d));
     /* Each hour with food says which meal it begins, once: the first hour of
        a meal carries its name, the next hours of the same meal do not. */
     const meals=foodMeals(d);
