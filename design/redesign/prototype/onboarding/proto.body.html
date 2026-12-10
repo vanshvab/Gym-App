@@ -18,7 +18,9 @@ const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const XK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
 const SPORT={strength:['Силові','зал, дім або вулиця'],run:['Біг','шосе, трейл, доріжка'],bike:['Велосипед','шосе, гравій, станок'],swim:['Плавання','басейн, відкрита вода'],other:['Інше','йога, ігрові, ходьба…']};
-const SN={strength:'Сила',run:'Біг',bike:'Вело',swim:'Плавання'};
+const SN={strength:'Силове',run:'Біг',bike:'Вело',swim:'Плавання'};
+const WN={strength:'Силові тренування',run:'Біг',bike:'Велосипед',swim:'Плавання'}, ADVN={strength:'силові',run:'біг',bike:'вело',swim:'плавання'};
+const RSHORT={20:'до 30',30:'30–45',45:'45–60',60:'60–90',90:'90+'};
 const KIND={full:'все тіло',upper:'верх',lower:'низ',push:'жими',pull:'тяги',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
 const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], DFULL=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
 const GROUP={body:['Форма тіла','мʼязи, жир, вага'],perform:['Спортивний результат','покращити час чи дистанцію, підготуватись до змагань'],health:['Здоровʼя і довголіття','сила, серце, сон — без гонитви']};
@@ -64,6 +66,18 @@ const PEOPLE=[
  ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
 
 const a=()=>S.a;
+/* A date is typed as digits and shown as ДД.ММ.РРРР whatever the phone's own format. What is half typed is kept as typed. */
+const isoToUk=iso=>iso?iso.split('-').reverse().join('.'):'';
+const dateShown=(f,iso)=>(S.raw&&S.raw[f]!=null)?S.raw[f]:isoToUk(iso);
+function dateTyped(el,f){
+  const d=el.value.replace(/\D/g,'').slice(0,8), t=d.length>4?d.slice(0,2)+'.'+d.slice(2,4)+'.'+d.slice(4):d.length>2?d.slice(0,2)+'.'+d.slice(2):d;
+  el.value=t;S.raw=S.raw||{};S.raw[f]=t;
+  if(d.length<8)return null;
+  const dd=+d.slice(0,2),mm=+d.slice(2,4),yy=+d.slice(4), dt=new Date(Date.UTC(yy,mm-1,dd));
+  const ok=dt.getUTCFullYear()===yy&&dt.getUTCMonth()===mm-1&&dt.getUTCDate()===dd&&yy>=1920&&yy<=2100;
+  el.classList.toggle('bad',!ok);
+  return ok?yy+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0'):null;
+}
 const have=()=>a().have||ST.PRESET[a().place||'big'];
 function go(id){S.scr=id;keep();draw();const b=$.querySelector('.body');if(b)b.scrollTop=0}
 function fwd(){go(F.next(a(),S.scr))}
@@ -110,7 +124,7 @@ function weekAdvice(pl){
   const total=n.strength+n.run+n.bike+n.swim, lvS=c.level.strength, lvE=c.level.endur;
   const lv=F.starter(a())?'new':W.topLevel(c);
   wk.notes.forEach(function(x){
-    if(x.rule==='room'&&x.what==='trimmed')out.push(['w','У вільні дні вміщується менше, ніж ти хочеш: '+x.cut.map(k=>SN[k.sport].toLowerCase()+' '+k.kept+' із '+k.asked).join(', ')+'. Додай день або дозволь більше тренувань на день.']);
+    if(x.rule==='room'&&x.what==='trimmed')out.push(['w','У вільні дні вміщується менше, ніж ти хочеш: '+x.cut.map(k=>ADVN[k.sport]+' '+k.kept+' із '+k.asked).join(', ')+'. Додай день або дозволь більше тренувань на день.']);
     if(x.rule==='R1')out.push(['w','Одна силова на тиждень мʼязи не ростить: для росту кожному мʼязу треба щонайменше два тренування.']);
   });
   if(wk.notes.some(x=>x.rule==='R8'))out.push(['w','Жодного дня без тренувань. Раджу зняти одне або дозволити два на день, щоб лишився день відпочинку.']);
@@ -143,7 +157,8 @@ const V={
    return'<div class="body"><div class="brand">OVERHUMAN</div><div class="hero"><h1>Зберемо твій план</h1>'+
    '<p class="sub" style="margin:0">Пʼять–сім коротких запитань, до хвилини. Будь-яке можна пропустити й відповісти пізніше — там, де воно знадобиться.</p></div>'+
    '<div class="list">'+r('stub','auth','Вже маю акаунт','Увійти й продовжити зі своїми даними')+r('stub','import','Перенести дані','Hevy, MacroFactor, CSV, програма з PDF чи фото')+
-     r('people','','Готові сценарії','Для перевірки прототипу: 15 різних людей')+'</div></div>'+
+'</div>'+
+   '<div class="proto"><span>Лише в прототипі — у застосунку цього не буде</span><button data-act="people">Готові сценарії для перевірки ›</button></div></div>'+
    '<div class="bar"><button class="btn pri" data-act="start">Почати</button><button class="btn txt" data-act="stub" data-v="skip">Пропустити все</button></div>'},
  stub(){const t={auth:['Вхід','Тут відкривається теперішній екран входу: код на пошту або Google. Якщо в акаунті вже є дані, запитань немає — одразу застосунок.'],
    import:['Перенесення даних','Тут відкривається теперішній імпорт: Hevy, MacroFactor, будь-який CSV, програма з PDF чи фото. Після імпорту запитання про досвід і програму вже не ставляться — відповіді є в історії.'],
@@ -171,7 +186,7 @@ const V={
  event(){const e=F.endur(a()), tri=e.length>=3, kinds=tri?EVK.tri:EVK[e[0]], ev=a().event;
    let h='<div class="list">'+row({act:'ev',v:'no',b:'Ні, просто хочу прогресувати',on:S.ev===false&&a().event===null})+row({act:'ev',v:'yes',b:'Так, є старт',on:!!S.ev})+'</div>';
    if(S.ev)h+='<div class="sec">Який</div><div class="pills" style="flex-wrap:wrap">'+kinds.map(k=>'<button class="pill" style="flex:1 1 30%" data-act="evk" data-v="'+k[0]+'" aria-pressed="'+(ev&&ev.kind===k[0])+'">'+k[1]+'</button>').join('')+'</div>'+
-     '<div class="list"><div class="field"><label for="evd">Дата старту</label><input id="evd" type="date" data-f="evdate" value="'+esc((ev&&ev.date)||'')+'"></div></div>';
+     '<div class="list"><div class="field"><label for="evd">Дата старту</label><input id="evd" type="text" inputmode="numeric" maxlength="10" placeholder="ДД.ММ.РРРР" data-f="evdate" value="'+esc(dateShown('evdate',ev&&ev.date))+'"></div></div>';
    return top()+'<div class="body"><h1>Готуєшся до старту?</h1><p class="sub">Із датою план рахується від неї назад.</p>'+h+'</div>'+bar('Далі',S.ev?!!(ev&&ev.kind):a().event===null)},
  place(){const p=a().place;let h='<div class="list">'+ST.PLACE.map(x=>row({act:'place',v:x[0],b:x[1],s:x[2],on:p===x[0]})).join('')+'</div>';
    if(p){const hv=have(), pre=ST.PRESET[p], can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, sub=pre.length>2;
@@ -179,7 +194,7 @@ const V={
      const grp=function(items,mode){return ST.GROUPS.map(function(g){const it=items.filter(s=>s.group===g[0]);if(!it.length)return'';
        const n=mode==='gone'?it.filter(s=>hv.indexOf(s.id)<0).length:it.filter(s=>hv.indexOf(s.id)>=0).length, key=mode+':'+g[0];
        return'<details class="acc"'+(S.acc===key?' open':'')+' data-g="'+key+'"><summary><b>'+g[1]+'</b><span class="'+(n&&mode==='gone'?'neg':'')+'">'+(mode==='gone'?(n?'немає: '+n:'є все'):(n?'є: '+n:'—'))+'</span><i></i></summary>'+
-         it.map(s=>'<button class="row'+(mode==='gone'?' gone':'')+'" data-act="st" data-v="'+s.id+'" aria-pressed="'+(mode==='gone'?hv.indexOf(s.id)<0:hv.indexOf(s.id)>=0)+'"><span class="tx"><b>'+s.uk+'</b></span><span class="ck sq">'+(mode==='gone'?XK:CK)+'</span></button>').join('')+'</details>'}).join('')};
+         it.map(s=>'<button class="row'+(mode==='gone'?' gone':'')+'" data-act="st" data-v="'+s.id+'" aria-pressed="'+(mode==='gone'?hv.indexOf(s.id)<0:hv.indexOf(s.id)>=0)+'"><span class="tx"><b>'+s.uk+'</b>'+(s.hint?'<small>'+s.hint+'</small>':'')+'</span><span class="ck sq">'+(mode==='gone'?XK:CK)+'</span></button>').join('')+'</details>'}).join('')};
      if(sub){
        h+='<div class="sec">Чого там немає?</div><div class="adv"><span>Нічого не відмічай, якщо є все. Відмічене '+'<b>викреслю</b>'+' — вправи на це заміню.</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні'+(gone.length?' · немає: '+gone.length:'')+'.</span></div>'+
          '<div class="list">'+grp(ST.ST.filter(s=>pre.indexOf(s.id)>=0),'gone')+'</div>';
@@ -192,8 +207,10 @@ const V={
    return top()+'<div class="body"><h1>Де тренуєш силу?</h1><p class="sub">Обери найближче. Далі — лише те, що відрізняється.</p>'+h+'</div>'+bar('Далі',!!p)},
  week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));
    const total=keys.reduce((t,k)=>t+(c.n[k]||0),0), adv=pl.week?weekAdvice(pl):[];
-   let h=keys.map(k=>'<div class="sp"><div class="step"><b>'+SN[k]+'</b><div><button data-act="ndec" data-v="'+k+'" aria-label="Менше: '+SN[k]+'">−</button><output>'+(c.n[k]||0)+'</output><button data-act="ninc" data-v="'+k+'" aria-label="Більше: '+SN[k]+'">+</button></div></div>'+
-     '<select data-f="mins:'+k+'" aria-label="Тривалість: '+SN[k]+'">'+F.RANGES.map(r=>'<option value="'+r[0]+'"'+((c.mins[k]||45)===r[0]?' selected':'')+'>'+r[1]+' на тренування</option>').join('')+'</select></div>').join('');
+   const where=(ST.PLACE.filter(p=>p[0]===a().place)[0]||[])[1];
+   let h=keys.map(k=>'<div class="sp"><div class="step"><span class="tx"><b>'+WN[k]+'</b><small>разів на тиждень</small></span><div><button data-act="ndec" data-v="'+k+'" aria-label="Менше: '+WN[k]+'">−</button><output>'+(c.n[k]||0)+'</output><button data-act="ninc" data-v="'+k+'" aria-label="Більше: '+WN[k]+'">+</button></div></div>'+
+     '<div class="rngl"><span>Хвилин на одне тренування</span></div>'+
+     '<div class="rng" role="group" aria-label="Тривалість: '+WN[k]+'">'+F.RANGES.map(r=>'<button data-act="mins" data-v="'+k+':'+r[0]+'" aria-pressed="'+((c.mins[k]||45)===r[0])+'">'+RSHORT[r[0]]+'</button>').join('')+'</div></div>').join('');
    const nfree=c.days.filter(Boolean).length;
    h+='<div class="sec">Дні, коли можеш тренуватись</div><div class="dayp">'+DN.map((d,i)=>'<button data-act="free" data-v="'+i+'" aria-pressed="'+!!c.days[i]+'" aria-label="'+DFULL[i]+(c.days[i]?': можу':': не можу')+'"><span class="mk">'+(c.days[i]?CK:XK)+'</span><b>'+d+'</b></button>').join('')+'</div>'+
      '<p class="note">'+(nfree===7?'Усі сім днів вільні. Торкнись дня, в який не можеш, — приберу його.':'Вільних днів: '+nfree+' із 7. Закреслені дні лишаю без тренувань.')+'</p>';
@@ -206,7 +223,7 @@ const V={
    const fld=(id,k,label,attrs,val)=>'<div class="field'+(miss.indexOf(k)>=0&&!x[k]?' need':'')+'"><label for="'+id+'">'+label+'</label>'+nbtn(k)+'<input id="'+id+'" data-f="'+k+'" '+attrs+' value="'+esc(val||'')+'"></div>';
    return top()+'<div class="body"><h1>Трохи про тебе</h1><p class="sub">Для калорій, білка й пульсових зон. Що пропустиш — спитаю там, де знадобиться.</p>'+
    '<div class="sec">Орієнтири для розрахунків '+nbtn('sex')+'</div><div class="list">'+sx('f','Жіночі','трекер циклу, жіночі норми калорій і жиру')+sx('m','Чоловічі','чоловічі норми калорій і жиру')+sx('','Пропустити','суворіша межа калорій, без зауважень за статтю')+'</div>'+
-   '<div class="list">'+fld('bd','bday','Дата народження','type="date"',x.bday)+fld('ht','height','Зріст, см','type="number" inputmode="numeric" min="120" max="230" placeholder="—"',x.height)+
+   '<div class="list">'+fld('bd','bday','Дата народження','type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="ДД.ММ.РРРР"',dateShown('bday',x.bday))+fld('ht','height','Зріст, см','type="number" inputmode="numeric" min="120" max="230" placeholder="—"',x.height)+
    fld('wt','weight','Вага, кг','type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="—"',x.weight)+'</div></div>'+bar('Показати мій план',true)},
  plan(){const x=a(), pl=F.plan(x), wk=pl.week, c=pl.cfg;
    let h='<h1>Твій план</h1><p class="sub">Усе можна змінити — тут або пізніше.</p>';
@@ -232,9 +249,9 @@ const V={
      '<p>Вправи — лише з того, що є: '+can+' із '+CAT.length+' у каталозі.'+(pr.why==='nothing'?' Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.':'')+'</p>'+
      '<div class="links"><button data-act="stub2">Інша програма</button><button data-act="stub2">Свій план</button><button data-act="stub2">Перенести програму</button></div></div>'}
    const PH={bulk:'Масонабір',cut:'Сушка',maintain:'Підтримка'};
-   h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp&&!pl.food.minor?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
-     (pl.food.recomp&&!pl.food.minor?'<p>Калорії на рівні підтримки, білка багато: вага стоїть, а склад тіла міняється. Успіх видно по замірах, фото й робочих вагах.</p>':'')+
-     (pl.food.minor?'<p class="w">До 18 років дефіцит калорій не ставимо: харчування на підтримці, білок у нормі.</p>':'')+
+   h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
+     (pl.food.swapped?'<p>До 18 років замість дефіциту калорій — рекомпозиція: калорії на рівні підтримки, багато білка й силові. Мета та сама — менше жиру й більше мʼязів, — а організму вистачає на ріст.</p>':
+      pl.food.recomp?'<p>Калорії на рівні підтримки, білка багато: вага стоїть, а склад тіла міняється. Успіх видно по замірах, фото й робочих вагах.</p>':'')+
      (pl.food.targets?'<p>Калорії й білок рахуються з твого зросту, ваги й віку за правилами застосунку.</p>':'<p>Калорії й білок порахую, щойно буде '+pl.food.need.map(k=>({weight:'вага',height:'зріст',bday:'дата народження',sex:'відповідь про орієнтири'}[k])).join(', ')+'. Решту вже маю.</p><div class="links"><button data-act="tobody">Додати: '+pl.food.need.map(k=>({weight:'вагу',height:'зріст',bday:'дату народження',sex:'орієнтири'}[k])).join(', ')+'</button></div>')+'</div>';
    h+='<div class="card"><h2>Здоровʼя</h2><p>'+(pl.health.who?'Ціль тижня: 150 активних хвилин і 2 силові тренування — рекомендація ВООЗ для дорослих. Щодня: сон, пульс спокою, кроки.':'Щодня: сон і вага; з годинником — пульс спокою й відновлення.')+'</p><div class="links"><button data-act="stub2">Підключити Garmin</button></div></div>';
    h+='<div class="list"><button class="row" data-act="stub2"><span class="tx"><b>Травми чи обмеження</b></span><span class="end">Немає ›</span></button>'+
@@ -259,11 +276,11 @@ document.addEventListener('click',function(e){
   if(act==='close')return closeSheet();
   if(act==='note'){e.stopPropagation();e.preventDefault();return note(v)}
   if(act==='pick'){closeSheet();setGoal(v);return fwd()}
-  if(act==='start'){S.a={};S.ev=false;S.grp=null;return go('sports')}
+  if(act==='start'){S.a={};S.ev=false;S.grp=null;S.raw={};return go('sports')}
   if(act==='restart'){S={scr:'welcome',a:{},ev:false,grp:null};keep();return draw()}
   if(act==='back')return back(); if(act==='next'||act==='skip')return fwd();
   if(act==='stub'){S.stub=v;return go('stub')} if(act==='people')return go('people');
-  if(act==='person'){S.a=JSON.parse(JSON.stringify(PEOPLE[+v][1]));S.ev=!!S.a.event;return go('plan')}
+  if(act==='person'){S.a=JSON.parse(JSON.stringify(PEOPLE[+v][1]));S.ev=!!S.a.event;S.raw={};return go('plan')}
   if(act==='sport'){let s=x.sports||[];if(v==='none')s=s[0]==='none'?[]:['none'];else{s=s.filter(k=>k!=='none');tog(s,v)}x.sports=s;delete x.n;
     if(x.goal&&F.goalsFor(x).indexOf(x.goal)<0)delete x.goal;return redraw()}
   if(act==='grp'){S.grp=S.grp===v?null:v;return redraw()}
@@ -276,14 +293,15 @@ document.addEventListener('click',function(e){
   if(act==='ninc'||act==='ndec'){const c=F.weekOf(x);x.n=Object.assign({},c.n);x.n[v]=Math.max(v==='strength'&&F.strengthIn(x)?1:(F.endur(x).indexOf(v)>=0?1:0),Math.min(v==='strength'?6:7,(x.n[v]||0)+(act==='ninc'?1:-1)));return redraw()}
   if(act==='free'){const c=F.weekOf(x);x.free=c.days.slice();x.free[+v]=x.free[+v]?0:1;if(!x.free.some(Boolean))x.free[+v]=1;return redraw()}
   if(act==='perday'){x.perDay=+v;return redraw()}
+  if(act==='mins'){const q=v.split(':');x.mins=Object.assign({},F.weekOf(x).mins);x.mins[q[0]]=+q[1];return redraw()}
   if(act==='sex'){x.sex=v;return redraw()}
   if(act==='tobody'){S.miss=F.plan(x).food.need;return go('body')} if(act==='toweek')return go('week'); if(act==='save')return go('save'); if(act==='done')return go('done');
   if(act==='stub2'){b.textContent='Відкриває наявний екран';b.disabled=true;return}
 });
 document.addEventListener('toggle',function(e){const d=e.target;if(d&&d.classList&&d.classList.contains('acc')){S.acc=d.open?d.dataset.g:(S.acc===d.dataset.g?null:S.acc);keep()}},true);
 function field(e){const f=e.target.dataset&&e.target.dataset.f;if(!f)return;const x=a(),v=e.target.value;
-  if(f==='evdate')x.event=Object.assign({},x.event,{date:v});else if(f==='bday')x.bday=v||undefined;
-  else if(f.indexOf('mins:')===0){x.mins=Object.assign({},F.weekOf(x).mins);x.mins[f.slice(5)]=+v}
+  if(f==='evdate'){if(e.type==='input')x.event=Object.assign({},x.event,{date:dateTyped(e.target,f)||undefined})}
+  else if(f==='bday'){if(e.type==='input')x.bday=dateTyped(e.target,f)||undefined}
   else x[f]=v?+v:undefined;keep()}
 document.addEventListener('input',field);document.addEventListener('change',field);
 draw();

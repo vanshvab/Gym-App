@@ -42,6 +42,12 @@ must(F.goalsFor({sports:['strength']}).join()==='muscle,lose,recomp,keep,health'
 must(F.goalsFor({sports:['none']}).join()==='muscle,lose,recomp,health','goals for a starter');
 must(F.goalGroups({sports:['run']}).map(g=>g.id).join()==='body,perform,health','three groups with an endurance sport');
 must(F.plan({sports:['strength'],goal:'lose',bday:'2010-03-01',place:'big'},'2026-12-10').food.phase==='maintain','a minor on a cut');
+{const m=g=>F.plan({sports:['strength'],goal:g,bday:'2010-03-01',place:'big'},'2026-12-10').food;
+ must(m('lose').recomp&&m('lose').swapped,'a minor asking for a cut is not given a recomposition');
+ must(m('muscle').phase==='bulk'&&!m('muscle').swapped,'a minor is kept from a bulk');
+ must(m('recomp').recomp&&m('keep').phase==='maintain'&&!m('keep').recomp,'a minor: recomposition and maintenance as asked');
+ must(F.goalsFor({sports:['strength'],bday:'2010-03-01'}).join()===F.goalsFor({sports:['strength']}).join(),'age changes which goals are offered');
+ must(F.plan({sports:['strength'],goal:'lose',bday:'2008-12-10',place:'big'},'2026-12-10').food.phase==='cut','eighteen today and still kept from a cut')}
 must(F.age('1990-12-11','2026-12-10')===35&&F.age('1990-12-10','2026-12-10')===36,'age on the day before and on the birthday');
 must(F.program({place:'home',have:['dumbbell','bench']},3).id==='db4'&&F.program({place:'home',have:[]},3).id==='bw3'&&F.program({place:'street',have:['pullbar','dipbars']},4).id==='yard4','home programmes by what is there');
 
@@ -70,7 +76,7 @@ const rows=P.map(function(x){const a=x[1],p=F.path(a),pl=F.plan(a,'2026-12-10');
   const wk=pl.week?pl.week.days.map((L,d)=>L.length?D[d]+' '+L.map(s=>SN[s.sport]+' '+K[s.kind]).join(' → '):'').filter(Boolean).join('; '):'без плану тренувань';
   const broken=pl.week?pl.week.notes.filter(n=>/^R/.test(n.rule)&&n.what!=='double').map(n=>n.rule).filter((v,i,A)=>A.indexOf(v)===i).join(' '):'';
   return{who:x[0],screens:p.length,week:wk,note:broken||'—',prog:pl.program?pl.program.id+' × '+pl.program.per+(pl.program.cap?' · до '+pl.program.cap+' сетів':''):'—',
-    food:(pl.food.recomp&&!pl.food.minor?'рекомпозиція':{bulk:'масонабір',cut:'сушка',maintain:'підтримка'}[pl.food.phase])+(pl.food.minor?' (до 18 — без дефіциту)':''),open:pl.lead}});
+    food:(pl.food.recomp?'рекомпозиція':{bulk:'масонабір',cut:'сушка',maintain:'підтримка'}[pl.food.phase])+(pl.food.swapped?' (до 18 — замість сушки)':''),open:pl.lead}});
 if(process.argv.indexOf('--md')>=0){
   console.log('| Хто | Екранів | Тиждень | Компроміси | Програма сили | Харчування |\n|---|---|---|---|---|---|');
   rows.forEach(r=>console.log('| '+[r.who,r.screens,r.week,r.note,r.prog,r.food].join(' | ')+' |'));

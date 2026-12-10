@@ -91,11 +91,16 @@ function plan(a,today){
   const cfg=weekOf(a), anyPlan=cfg.n.strength+cfg.n.run+cfg.n.bike+cfg.n.swim>0, wk=anyPlan?W.build(cfg):null;
   const sdays=wk?wk.days.filter(L=>L.some(s=>s.sport==='strength')).length:0;
   const yrs=age(a.bday,today), minor=yrs!=null&&yrs<18;
-  const phase=minor?'maintain':a.goal==='muscle'?'bulk':a.goal==='lose'?'cut':'maintain';
+  /* Age closes one thing only: a calorie deficit before 18. A minor who asks for a cut is given a recomposition
+     instead — maintenance calories, protein held high, strength training — and every other goal is theirs as it is
+     anyone's (Ivan, 10 Dec: fewer limits by age, and recomposition always on offer). */
+  const swapped=minor&&a.goal==='lose';
+  const phase=a.goal==='muscle'?'bulk':a.goal==='lose'&&!minor?'cut':'maintain';
   const need=[];if(!a.weight)need.push('weight');if(!a.height)need.push('height');if(!a.bday)need.push('bday');if(a.sex==null)need.push('sex');
   const E=endur(a), lead=a.goal==='perform'&&E.length?E[0]:(sdays?'gym':(E[0]||'other'));
-  return{cfg:cfg,week:wk,program:program(a,sdays),
-    food:{phase,recomp:a.goal==='recomp',targets:need.length?null:'ready',need,minor},
+  const prog=program(a,sdays); if(prog&&swapped)prog.hold=false;      // a recomposition grows its volume
+  return{cfg:cfg,week:wk,program:prog,
+    food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
     health:{who:a.goal==='health'},lead:lead};
 }
 const api={ENDUR,RANGES,BODY_GOALS,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
