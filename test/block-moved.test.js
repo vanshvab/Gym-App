@@ -111,6 +111,7 @@ function READ(o){
     }
   }
   if(!nodes)return null;
+  window.__BLOCK=nodes;                       // for test/block-content.test.js, which reads the same block
   const box=function(e){return e.getBoundingClientRect()};
   const r0=box(nodes[0]);
   let L=Infinity,T=Infinity,R=-Infinity,B=-Infinity;
@@ -157,6 +158,39 @@ function compare(ref,now){
 let pass=0,fail=0;
 function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PASS '+n);pass++},function(e){console.log('FAIL '+n+': '+e.message);fail++})}
 
+/* The page every block test draws on: the lifter seeded with a fixed random
+   sequence, the state above, the reader in the page, the fixed bars hidden.
+   Shared with test/block-content.test.js. */
+async function bootBlocks(){
+  const garmin=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','garmin-format','week-bad-night.json'),'utf8'));
+  /* The lifter's weigh-ins are drawn with Math.random (fixture-lifter.js), so
+     the seed is run here with a fixed sequence: the same 84.1 every time. */
+  const P=await boot({lang:'uk',seed:'none',clock:CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
+  if(!P)return null;
+  const pg=P.page;
+  await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
+  const seeded=await pg.evaluate(function(){
+    let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
+    seedDemo();save();return ST.sessions.length});
+  must(seeded>0,'the lifter fixture seeded no sessions');
+  await pg.addScriptTag({content:'window.__READ='+READ.toString()+';window.__DIFF='+DIFF.toString()});
+  await pg.evaluate('('+STATE.toString()+')('+JSON.stringify({garmin})+')');
+  /* the fixed bars would sit over a full-page picture of the block */
+  await pg.addStyleTag({content:'nav.tabbar,.appbar,#wbar,.wbar{visibility:hidden!important}'});
+  return P;
+}
+/* Draw one block where `o.where` says, in o.lang and o.theme, and read it
+   (window.__READ). Returns what READ returns; window.__BLOCK holds its elements. */
+async function drawBlock(pg,r,o){
+  await pg.evaluate(function(a){
+    if(SHEET)closeSheet();
+    ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
+    eval(a.go);render();window.scrollTo(0,0);
+  },{lang:o.lang,theme:o.theme,go:o.where});
+  await pg.waitForTimeout(220);
+  return pg.evaluate(function(x){return window.__READ(x)},{fn:r.fn||null,sel:r.sel||null});
+}
+
 async function main(){
   await t('the judge: a moved margin, a lost wrapper or a shifted box is a difference',async function(){
     const ref={html:'<div class="card">x</div>',geo:{margin:'0px 0px 16px 0px',chain:['div.bodyscr','div.scr'],boxes:['div 0 0 343 100','b 16 16 40 20']}};
@@ -169,21 +203,9 @@ async function main(){
     const mar=JSON.parse(JSON.stringify(ref));mar.geo.margin='12px 0px 16px 0px';
     if(!compare(ref,mar).length)throw new Error('a changed margin passed');
   });
-  const garmin=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','garmin-format','week-bad-night.json'),'utf8'));
-  /* The lifter's weigh-ins are drawn with Math.random (fixture-lifter.js), so
-     the seed is run here with a fixed sequence: the same 84.1 every time. */
-  const P=await boot({lang:'uk',seed:'none',clock:CLOCK,page:{viewport:{width:390,height:664},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}});
+  const P=await bootBlocks();
   if(!P){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(1)}
   const pg=P.page;
-  await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
-  const seeded=await pg.evaluate(function(){
-    let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
-    seedDemo();save();return ST.sessions.length});
-  must(seeded>0,'the lifter fixture seeded no sessions');
-  await pg.addScriptTag({content:'window.__READ='+READ.toString()+';window.__DIFF='+DIFF.toString()});
-  await pg.evaluate('('+STATE.toString()+')('+JSON.stringify({garmin})+')');
-  /* the fixed bars would sit over a full-page picture of the block */
-  await pg.addStyleTag({content:'nav.tabbar,.appbar,#wbar,.wbar{visibility:hidden!important}'});
   const rows=MOVED.filter(function(r){return !ONLY||ONLY.split(',').indexOf(r.id)>=0});
   const problems={}, missing=[], empty=[];
   let wrote=0, compared=0;
@@ -196,13 +218,7 @@ async function main(){
         for(const r of rows){
           const capturing=CAPTURE||RECAPTURE;
           const where=capturing?r.from:(r.to||r.from);
-          await pg.evaluate(function(a){
-            if(SHEET)closeSheet();
-            ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
-            eval(a.go);render();window.scrollTo(0,0);
-          },{lang,theme,go:where});
-          await pg.waitForTimeout(220);
-          const got=await pg.evaluate(function(o){return window.__READ(o)},{fn:r.fn||null,sel:r.sel||null});
+          const got=await drawBlock(pg,r,{lang,theme,where});
           if(!got||got.empty){empty.push(r.id+' '+combo+(got?' (draws nothing)':' (not found on its screen)'));continue}
           const d=path.join(DIR,r.id), fj=path.join(d,combo+'.json'), fp=path.join(d,combo+'.png');
           const png=await pg.screenshot({clip:got.clip,fullPage:true});
@@ -243,4 +259,4 @@ async function main(){
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
 if(require.main===module)main();
-module.exports={compare,MOVED};
+module.exports={compare,MOVED,bootBlocks,drawBlock};
