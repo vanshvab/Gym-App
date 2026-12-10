@@ -129,7 +129,7 @@
 | 2 | Картки стану тижня | `reopenCard()`, `overdueCard()` | як є | на місці |
 | 3 | Сигнали блоку: MRV, «час на розвантаження», «повтори просіли», «блок завершено», скасувати ранній делоад | `trainSignals()` | як є | на місці |
 | 4 | Картка тренування дня: наступне тренування, «Почати», «Інший день», питання про біль | `trainBento()`, `otherDaySheet()`, `soreBlock()` | як є | на місці |
-| 5 | Плитки: вага тіла, стимулюючі повтори, активність (тиждень / місяць / 3 міс / рік) | `trainTiles()`, `stimSheet()`, `activityCard()` | як є | на місці |
+| 5 | Плитки: вага тіла, стимулюючі повтори, активність (тиждень / місяць / 3 міс / рік) | `trainTiles()`, `stimSheet()`, `activityCard()` | як є; плитка «Вага тіла» тепер відкриває «Здоровʼя» на картці ваги (C2, дозвіл Івана 10.12) | на місці |
 | 6 | Тижні мезоциклу (W1…DL), рядок «Тиждень N з M» | `viewTrainBody()`, `blockSheet()` | як є | на місці |
 | 7 | Картка «Тиждень розвантаження» | `viewTrainBody()` | як є | на місці |
 | 8 | Дні D1…: картки днів, «Завершити тиждень» | `viewTrainBody()`, `emptyDay()`, `endWeekSheet()` | як є | на місці |
@@ -225,12 +225,12 @@
 
 | Блок | Функція | Вигляд | Місце |
 |---|---|---|---|
-| Заголовок, «Назад», «+» (записати) | `viewActs()`, `actSheet()` | як є | на місці; входи: «Керування» в кожному режимі «Спорту» і плитка в «Інше» |
+| Заголовок, «Назад», «+» (записати) | `viewActs()`; «+» відкриває екран `actNew` замість листа `actSheet()` (C1, дозвіл Івана 10.12; поля ті самі) | як є | на місці; входи: «Керування» в кожному режимі «Спорту» і плитка в «Інше» |
 | Відновлення | `recoverySection()` | див. розділ 2, блок 3 | переїхало у «Здоровʼя» |
 | Цей тиждень | `actWeekCard()` | вдосконалити (дозвіл Івана 10.12) — `improve.md`, § 4 | переїхало в «Аналітика · Загальна» |
 | Тріатлон · 90 днів | `triCard()` | як є | переїхало в «Аналітика · Загальна» |
 | Історія: 5 рядків, «Уся історія» | `actRowHtml()`, `actAllSheet()` | вдосконалити (дозвіл Івана 10.12) — `improve.md`, § 5 | на місці |
-| Одне тренування, видалення | `actDetail()`, `actDelAsk()` | як є | на місці |
+| Одне тренування, видалення | екран `act` замість листа `actDetail()` (C1, дозвіл Івана 10.12); `actDelAsk()` | екран замість листа | на місці |
 
 ## 4. Вкладка 3 — Їжа (`food`)
 
@@ -425,7 +425,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet` |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet` |
-| Спорт: активності | `actSheet`, `actAllSheet` |
+| Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
 | Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `waterSheet`, `mealSheet`, `checkInSheet` |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
