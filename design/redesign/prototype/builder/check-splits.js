@@ -12,6 +12,7 @@ const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{lan
 vm.createContext(ctx);
 vm.runInContext(FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
   '\n;this.__x={ROLE,MUS,CAT,RAW,PROGRAMS,pickEx,exById,rebuildDays};',ctx);
+const TIME=require('../onboarding/flow.js').TIME;      // the accepted time rule, one copy
 const X=ctx.__x, S=require('./splits.js'), fail=[], BIG=['chest','back','quads','hams','sdelt','biceps','triceps','calves'];
 const SESSION=25, MUSCLE=12;
 const written=raw=>{const used={};return raw.map(d=>({name:d[0],slots:d.slice(1).map(s=>{const ex=X.pickEx(s[0],used);return ex?{role:s[0],exId:ex.id,sets:s[1],repLow:s[2],repHigh:s[3]}:null}).filter(Boolean)}))};
@@ -37,6 +38,10 @@ S.SPLITS.forEach(function(p){const tag=p.id, bad=m=>fail.push(tag+': '+m);
     M.sess.forEach(s=>{if(s.tot<15||s.tot>21)bad(s.name+' '+s.tot+' sets, the references carry 15–21 a day')})}
   {const all=[].concat.apply([],p.days.map(d=>d.slice(1))), n23=all.filter(s=>s[1]===2||s[1]===3).length;
    if(n23/all.length<0.75)bad('only '+Math.round(100*n23/all.length)+' % of slots are 2 or 3 sets')}
+  /* how long each day takes by the accepted time rule (warm-up sets not counted), and the label says so */
+  M.mins=days.map(d=>TIME.base+d.slots.reduce((a,s)=>a+s.sets*(X.exById(s.exId).t==='compound'?TIME.compound:TIME.isolation),0));
+  {const lo=Math.floor(Math.min.apply(null,M.mins)/5)*5, hi=Math.ceil(Math.max.apply(null,M.mins)/5)*5; M.time=lo+'–'+hi;
+   if(p.time!==M.time)bad('time says '+p.time+', the rule gives '+M.time+' ('+M.mins.join('/')+' min)')}
   /* one movement, one place in a day */
   days.forEach(d=>{const ids=d.slots.map(s=>s.exId);if(new Set(ids).size!==ids.length)bad(d.name+' has the same movement twice')});
   /* heavy work first: a day never opens with an isolation movement while it holds a compound */

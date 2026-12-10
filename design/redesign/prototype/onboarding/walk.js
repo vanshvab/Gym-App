@@ -74,6 +74,14 @@ must(F.goalsFor({sports:['run','strength']}).join()==='muscle,lose,recomp,keep,s
  for(let r=S.reps[0];r<=S.reps[1];r++)for(let q=F.rirAt(r,S)[0];q<=F.rirAt(r,S)[1];q++)must(epley(r+q)>=0.785,'strength: '+r+' reps with '+q+' in reserve is under 80 %');
  must(epley(6+3)<0.785,'the rule "reps + reserve ≤ 8" removes nothing');
  must(F.rirAt(8,N).join()==='2,3','a beginner is not held to the 80 % rule');
+ /* the accepted time rule, on the note's own worked examples (time-rule-t38) — numbers written from the note */
+ must(F.setsIn(45)===8&&F.setsIn(60)===11&&F.setsIn(90)===18,'time: a mixed day holds 8 sets in 45 min, 11 in 60, 18 in 90');
+ must(F.setsIn(30,F.TIME.isolation)===7&&F.setsIn(30,F.TIME.compound)===3,'time: 30 min is 7 single-joint sets or 3 compound ones');
+ must(F.sessionMins({compound:9,isolation:9})===89,'time: nine compound and nine single-joint sets take 8 + 54 + 27 = 89 min');
+ must(F.sessionMins({compound:3})-F.sessionMins({})===18&&F.sessionMins({isolation:3})-F.sessionMins({})===9,'time: three compound sets free 18 min, three single-joint sets 9');
+ must(F.setsIn(8)===0&&F.setsIn(5)===0,'time: nothing fits in the warm-up');
+ {const c=m=>F.plan({sports:['strength'],goal:'muscle',place:'big',mins:{strength:m}},'2026-12-10').program.cap;
+  must(c(20)===3&&c(30)===6&&c(45)===9&&c(60)===14&&c(90)===20,'time: the caps by range are 3 · 6 · 9 · 14 · 20, got '+[20,30,45,60,90].map(c).join(' · '))}
  /* mobility: zones, not minutes "for everything" */
  const P=m=>F.plan({sports:['strength'],goal:'muscle',place:'big',mobility:m},'2026-12-10');
  const mo=P(['hips','ankles']);

@@ -103,6 +103,14 @@ function mobTap(v,k){const L=mobList(v);if(!k)return[];const i=L.indexOf(k);if(i
 function mobilityOf(v,per){const L=mobList(v);if(!L.length||!(per>0))return null;
   const each=Math.min(MOBILITY.sessionMins,Math.ceil(MOBILITY.weekMins/per));
   return{zones:L,when:MOBILITY.when,each:each,mins:each*L.length,week:each*per}}
+/* How long a session takes — accepted by Ivan on 10 Dec (the project's note time-rule-t38; the first guess, 2.75 min
+   a set, did not hold against nine of his logged sessions). Minutes = 8 to set up and warm up + sets × minutes by the
+   kind of movement + 1 a warm-up set. A compound set costs 6 (3–5 min of rest and the set), a single-joint set 3, a
+   superset 2, an unknown kind 4.5 — which is also a day that mixes the two evenly. After five logged sessions of
+   one's own the numbers are scaled by the median of real over modelled time (learnAfter). */
+const TIME={base:8,compound:6,isolation:3,unknown:4.5,superset:2,warmup:1,learnAfter:5};
+const sessionMins=c=>TIME.base+(c.compound||0)*TIME.compound+(c.isolation||0)*TIME.isolation+(c.unknown||0)*TIME.unknown+(c.superset||0)*TIME.superset+(c.warmup||0)*TIME.warmup;
+const setsIn=(mins,each)=>mins>TIME.base?Math.floor((mins-TIME.base)/(each||TIME.unknown)):0;
 let FITS=null; const useFits=fn=>{FITS=fn};
 function focusList(v,per){
   const raw=Array.isArray(v)?v:(v?[v]:[]), list=raw.filter((k,i)=>FOCUS.indexOf(k)>=0&&raw.indexOf(k)===i).slice(0,FOCUS_MAX);
@@ -128,9 +136,9 @@ function program(a,days){
   else if(has('pullbar')){id=per<=3?'yard3':'yard4';why='bar-only'}
   else{id='bw3';why='nothing'}
   const m=(a.mins&&a.mins.strength)||null;
-  /* Work sets that fit: about 8 minutes of warm-up, then 2 min 45 s a set. A parameter to be checked against real
-     logged sessions before it is code. The middle of the range is used. */
-  const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?Math.round((mid-8)/2.75):null;
+  /* Work sets that fit, by the accepted time rule (TIME below) for a day that mixes compound and single-joint work.
+     The middle of the range is used. */
+  const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?setsIn(mid):null;
   const lvl=(a.level&&a.level.strength)||(starter(a)?'new':null);
   /* An emphasis is offered wherever the app has it written: a gym program on two days or more. '' and anything
      unknown mean none — the answer is always a value. */
@@ -165,6 +173,6 @@ function plan(a,today){
     food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
     health:{who:a.goal==='health'},mobility:prog?mobilityOf(a.mobility,prog.per):null,lead:lead};
 }
-const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,STYLE,MOBILITY,styleOf,rirAt,mobList,mobTap,mobilityOf,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
+const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,STYLE,MOBILITY,TIME,sessionMins,setsIn,styleOf,rirAt,mobList,mobTap,mobilityOf,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.OBF=api;
 })(typeof window!=='undefined'?window:globalThis);
