@@ -40,6 +40,9 @@ strings('supp',{
   'own.dose':['Dose','Доза'], 'own.amount':['Amount','Скільки'], 'own.unit':['Unit','Одиниця'],
   'own.doseNote':['Leave it empty when a doctor sets the dose — the app never fills one in.','Залиш порожнім, якщо дозу призначає лікар, — застосунок її ніколи не підставляє.'],
   'own.sched':['When','Коли'],
+  /* the one medical note: at the end of the list, the catalogue entry and the own form */
+  'note.medical':['Not medical advice. If you take medicines, have a health condition or are pregnant, ask a doctor first: a doctor sets the dose and checks how it combines with your medicines.',
+                  'Це не медична порада. Якщо приймаєш ліки, маєш захворювання чи під час вагітності, спершу порадься з лікарем: дозу й поєднання з ліками визначає лікар.'],
   'kind.daily':['Every day','Щодня'], 'kind.every':['Every few days','Раз на кілька днів'], 'kind.weekdays':['On weekdays','По днях тижня'],
   'kind.cycle':['In cycles','Курсами'], 'kind.train':['Training days','Дні тренувань'], 'kind.prn':['As needed','За потреби'],
   'own.every':['Every … days','Кожні … днів'], 'own.on':['Weeks on','Тижнів приймати'], 'own.off':['Weeks off','Тижнів перерви'],

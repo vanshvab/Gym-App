@@ -92,7 +92,8 @@ function suppPick(){
      leads there, and this list's own switch. */
   h+=dayLinkRow()+'<div class="card setcard">'+
     switchRow('Нагадування',!!s.remind,'suppRemindS')+
-    '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>';
+    '<p class="tiny dim" style="margin:4px 0 8px">'+esc(tr('Час «до тренування» і «перед сном» рахується від цих годин. На телефон — коли ввімкнені сповіщення.'))+'</p></div>'+
+    suppMedNote();
   sheet(h);
 }
 function suppToggle(id){if(suppHas(id))suppRemove(id);else suppAdd(id);save();suppPick();render();suppSync()}
@@ -110,8 +111,11 @@ function suppAbout(id){
     '<p class="sm" style="margin:14px 0 0;color:var(--fg-2)">'+esc(tr(d.why))+'</p>'+
     '<p class="tiny dim" style="margin:8px 0 0">'+esc(tr(d.tip))+'</p>'+
     '<button class="btn block '+(on?'':'primary')+'" style="margin-top:16px" onclick="suppToggle(\''+id+'\')">'+esc(tr(on?'Прибрати':'Додати'))+'</button>'+
-    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>');
+    '<button class="linkbtn" style="display:block;margin:12px auto 0" onclick="suppPick()">'+esc(tr('Назад'))+'</button>'+
+    suppMedNote());
 }
+/* Not medical advice — the same sentence wherever a dose is shown or typed. */
+function suppMedNote(){return'<p class="tiny dim spmed">'+esc(t('supp.note.medical'))+'</p>'}
 /* One of mine: time, dose, which days. */
 function suppDetail(id){
   const d=suppDef(id), x=suppMine().find(y=>y.id===id); if(!d||!x)return;
@@ -316,7 +320,8 @@ function viewSuppOwn(p){
     '<label class="k-field"><span class="k-flabel">'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this)">'+esc(d?d.note||'':'')+'</textarea></label>',
     d?soFxHtml(d):'',
     d?suppStackNotes().filter(n=>n.names.indexOf(d.n)>=0).map(n=>'<p class="sm sored">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></p>').join(''):'',
-    d?uiBtn(t('supp.own.del'),"suppDropAsk('"+d.id+"')",'danger'):''
+    d?uiBtn(t('supp.own.del'),"suppDropAsk('"+d.id+"')",'danger'):'',
+    suppMedNote()
   );
   return uiScreen({title:d?t('supp.own.edit'):t('supp.own.new'),body:'<div class="soform">'+body+'</div>',
     bar:uiBtn(d?t('supp.own.save'):t('supp.own.add'),'suppOwnSave()','primary k-idle',' data-save')});
