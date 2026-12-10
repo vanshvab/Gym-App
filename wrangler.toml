@@ -85,6 +85,9 @@ GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
+# "1" lets workouts go to the watch through the Training API - only after the request body
+# is written against the portal specification (docs/GARMIN.md). Both environments.
+GARMIN_TRAINING_ON = "0"
 # The account that acts on reports between people (worker/safety.js): sees them
 # under Friends > Reports and removes the content or dismisses the report.
 OWNER_EMAIL = "vanshvab@gmail.com"
@@ -181,6 +184,9 @@ GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
+# "1" lets workouts go to the watch through the Training API - only after the request body
+# is written against the portal specification (docs/GARMIN.md). Both environments.
+GARMIN_TRAINING_ON = "0"
 # The account that acts on reports between people (worker/safety.js): sees them
 # under Friends > Reports and removes the content or dismisses the report.
 OWNER_EMAIL = "vanshvab@gmail.com"

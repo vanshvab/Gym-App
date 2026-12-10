@@ -480,6 +480,45 @@ export async function garminCapture(env, me, method) {
   return out({ pushes: (results || []).map(r => ({ kind: r.kind, at: r.created_at, body: { [ARRAY_OF[r.kind] || r.kind]: [JSON.parse(r.payload)] } })) });
 }
 
+/* ---------- workouts to the watch (Training API) ----------
+   The app builds each workout as FIT workout steps (public/js/domain/garmin-workout.js).
+   The Training API's own JSON is documented only in the Garmin Developer
+   Portal, so nothing is sent until GARMIN_TRAINING_ON is "1" — set once the
+   request body has been written against that specification and tested on its
+   examples. Until then the request is checked in full and refused honestly
+   (503 garmin.training_off), so the screen can say why. */
+const GW_LIMIT = { workouts: 60, steps: 100, name: 60, key: 80 };
+function gwCheck(body) {
+  const ws = body && body.workouts;
+  if (!Array.isArray(ws) || !ws.length || ws.length > GW_LIMIT.workouts) return 'workouts';
+  for (const w of ws) {
+    if (!w || typeof w !== 'object') return 'workout';
+    if (typeof w.key !== 'string' || !w.key || w.key.length > GW_LIMIT.key) return 'key';
+    if (typeof w.name !== 'string' || w.name.length > GW_LIMIT.name) return 'name';
+    if (w.date != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(w.date))) return 'date';
+    if (!Array.isArray(w.steps) || !w.steps.length || w.steps.length > GW_LIMIT.steps) return 'steps';
+    for (const st of w.steps) {
+      if (!st || typeof st !== 'object') return 'step';
+      for (const k of ['messageIndex', 'intensity', 'durationType', 'durationValue', 'targetValue', 'exerciseCategory', 'exerciseName', 'exerciseWeight'])
+        if (st[k] != null && !(typeof st[k] === 'number' && isFinite(st[k]) && st[k] >= 0 && st[k] < 1e7)) return 'step.' + k;
+      if (st.wktStepName != null && (typeof st.wktStepName !== 'string' || st.wktStepName.length > 50)) return 'step.name';
+    }
+  }
+  return null;
+}
+export async function garminWorkouts(env, me, body) {
+  const bad = gwCheck(body); if (bad) return out({ error: 'garmin.bad_workout', field: bad }, 400);
+  if (String(env.GARMIN_TRAINING_ON || '') !== '1') return out({ error: 'garmin.training_off' }, 503);
+  await garminTables(env);
+  const conn = await env.DB.prepare("SELECT permissions FROM garmin_connections WHERE user_id = ?1 AND status = 'active'").bind(me.id).first();
+  if (!conn) return out({ error: 'garmin.not_connected' }, 409);
+  let perms = null; try { perms = JSON.parse(conn.permissions || 'null'); } catch (e) {}
+  if (Array.isArray(perms) && !perms.includes('WORKOUT_IMPORT')) return out({ error: 'garmin.no_workout_permission' }, 403);
+  /* Reached only once GARMIN_TRAINING_ON is set: the body for the Training API
+     goes here, written from the portal's specification. */
+  return out({ error: 'garmin.training_off' }, 503);
+}
+
 /* ---------- the Personal API (accounts on GARMIN_PERSONAL_EMAILS) ---------- */
 function personalOnly(env, me) { return isGarminPersonal(env, me) ? null : out({ error: 'garmin.personal' }, 403); }
 export async function garminPersonalKey(env, me, method, body) {

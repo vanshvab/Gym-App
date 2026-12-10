@@ -107,6 +107,10 @@ const CONTROLS=[
    /* a row of the Recovery card, tapped the way its own button does it */
    do:"recPick('hrv')", read:"ST.settings.recK", also:x=>is(x,'hrv','the Recovery card opened on another metric')},
 
+  {name:'consent to send the plan to Garmin',
+   /* the sheet's own button; the meso is the seeded one */
+   do:"garminSendYes((ST.mesos[0]||{}).id,1)", read:"ST.settings.garminSendOk", also:x=>is(x,true,'the Garmin consent was asked again after a reload')},
+
   {name:'meals a day and the rest timer',
    do:"ST.settings.meals=6;ST.settings.rest=180;save()",
    read:"({m:ST.settings.meals,r:ST.settings.rest})"},

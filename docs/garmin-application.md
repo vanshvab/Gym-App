@@ -43,7 +43,7 @@ here is answered from the texts in section 2.
 | Address | *the ENK's registered address, Voss, Norway* |
 | Primary Sales Region | Europe |
 | Technical Support Language | English |
-| APIs | Health API, Activity API |
+| APIs | Health API, Activity API, Training API |
 | Expected users | up to 900 (Starter's cap; the app enforces it) |
 | Business model | section 2.3 |
 
@@ -66,6 +66,13 @@ here is answered from the texts in section 2.
 > strength training. We use them to show the person's own readings in the app: a recovery card, an activities
 > list, and a rule-based weekly summary that, for example, flags a week of short sleep before adding training
 > volume. We do not use GPS tracks or location. Data is delivered by Garmin's push notifications only.
+
+### 2.2a Training API (workouts to the watch)
+
+> Lifters can send a day of their strength plan, or the whole training block, to Garmin Connect so the workout runs
+> on the watch: each exercise with its sets, target reps, suggested weight and rest. Exercises carry the FIT
+> exercise category and name. A workout is sent only when the person chooses it and has allowed the transfer, with a
+> link to Garmin's privacy policy. Changed plans replace what was sent, and deleted ones are removed.
 
 ### 2.3 Business model
 
@@ -140,6 +147,7 @@ included") and makes no backfill call.
 | No selling of End User Personal Data (§15.5); use limited to display in the app (§4.1(b)) | same | Privacy page; nothing sold, no ads |
 | AI processing needs an AI Transparency Statement and explicit, withdrawable consent (§15.10) | same | Garmin data is kept out of AI: `weeklyRequest` drops recovery when the week holds Starter readings |
 | Privacy policy, consent, easy withdrawal, data-subject rights (§15.4) | same | `privacy.html#garmin`; Disconnect; account deletion |
+| Notice and explicit consent before data goes TO Garmin, with a link to Garmin's privacy policy (§4.5) | Developer Program Agreement | `ui/garmin-send.js`: asks once (`settings.garminSendOk`), links https://www.garmin.com/privacy/connect/; privacy page |
 | Retention only for the account's life or until deletion is asked, whichever comes first; deletion afterwards | same, Annex A | Purge on disconnect, deregistration, permission withdrawal: server and every device |
 | Call Delete User Registration when the app offers "Disconnect" or "Delete My Account" | OAuth2 PKCE specification | `release()` → `DELETE /user/registration` |
 | Security program; tell Garmin within 24 h of a confirmed breach (§5.1(f)–(h)) | same | Tokens sealed; **breach contact: write to Garmin within 24 hours** (keep their contact from the approval mail) |
@@ -201,6 +209,15 @@ domain move must not lose the connections. The vars (`GARMIN_STARTER_MAX_ACTIVE_
 7. To record real payloads for the tests: set `GARMIN_CAPTURE = "1"` (a commit to `wrangler.toml`, both
    environments), connect again, sync a day, download from the Personal API panel, follow
    `test/fixtures/garmin-push/README.md`, then set it back to `"0"`.
+
+**D2. Workouts to the watch (Training API)**
+1. In the portal, enable the **Training API** for the app; the consent page then also asks for workout import
+   (permission `WORKOUT_IMPORT`).
+2. Download the Training API specification from the portal and give it to the Garmin chat. The request body is
+   written and tested against it, and only then is `GARMIN_TRAINING_ON = "1"` set (both environments). Until then the
+   "Send to Garmin watch" row says honestly that it is not available yet.
+3. **30 days' notice (§6.6):** before switching it on, write to Garmin (the contact from the approval mail) that the app
+   adds a new way of showing and sending Garmin data: workouts to the watch, completed strength sets back in the log.
 
 **E. While it is "unverified"**
 Developers report that Starter apps show as "unverified" on Garmin's consent page until Garmin reviews them, and
