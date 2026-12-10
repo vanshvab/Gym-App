@@ -34,7 +34,7 @@ function files(d){return fs.readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isD
       const r=await pg.evaluate(function(a){
         if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
         if(SHEET)closeSheet();
-        eval(a.go);if(!a.sheet)render();
+        ST.settings.newDesign=false;eval(a.go);if(!a.sheet)render();      // classic unless the entry turns the new design on
         /* the drawing's signature: its elements and their geometry, as the browser reads them back */
         const sig=el=>[...el.children].map(c=>c.tagName.toLowerCase()+':'+[...c.attributes].filter(a=>/^(d|cx|cy|r|x1|x2|y1|y2|points)$/.test(a.name)).map(a=>a.name+'='+a.value).sort().join(',')).join('|');
         const ref=document.createElementNS('http://www.w3.org/2000/svg','svg');ref.innerHTML=ICON.info;const d=sig(ref), out=[];let n=0;

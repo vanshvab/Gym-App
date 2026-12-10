@@ -67,6 +67,8 @@ function viewProg(){
 
   h+='<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>';
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
+  /* the new design: the twelve-week chart moves here from More, without its Weight mode (R3, Ivan 10 Dec) */
+  if(ndOn())h+=meChart({noWeight:true});
 
   /* What is trained now by default; the whole history behind one tap.
      Rising, holding, falling, then too few sessions (domain/ex-progress.js). */

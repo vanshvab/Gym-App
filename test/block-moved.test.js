@@ -259,4 +259,4 @@ async function main(){
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
 if(require.main===module)main();
-module.exports={compare,MOVED,bootBlocks,drawBlock};
+module.exports={compare,MOVED,bootBlocks,drawBlock,READ,STATE,CLOCK};

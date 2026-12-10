@@ -1986,6 +1986,15 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 /* The wordmark and the tab names are for the sidebar on a wide screen (the
    desktop block at the end of <head>); a phone keeps the bar icons only. */
 nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
+/* The new design (beta) names each tab under its icon (Ivan, Q8): the icon moves up, the name sits under it
+   in the quiet shade, 11 px, and the live tab's name takes the text colour with its icon. */
+@media (max-width:1023px){
+  nav.tabbar.tcap button{flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding-top:8px}
+  nav.tabbar.tcap button svg{width:24px;height:24px}
+  nav.tabbar.tcap .tlbl{display:block;font-size:11px;line-height:1.1;font-weight:600;max-width:100%;padding:0 2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg-2)}
+  nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--fg)}
+}
 
 /* ---- sheet ---- */
 .scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;align-items:end}
@@ -3153,6 +3162,17 @@ html.kb body{padding-bottom:0}
 .k-tvalue{font-size:var(--fs-xl);font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg);overflow-wrap:anywhere}
 .k-tsub{font-size:var(--fs-xs);color:var(--fg-2)}
 .k-chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+/* the switch above a tab's page (uiScope): buttons sized by their words, so six fit on an SE */
+.k-scopewrap{padding-bottom:var(--sp-4)}
+.k-scope button{flex:1 1 auto;min-width:var(--tap);padding:0 var(--sp-2)}
+.k-scope button[aria-selected="true"]{background:var(--seg-on);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
+.endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
+.hero .endname + .tiny{margin-top:var(--sp-1)}
+.endact{margin-top:var(--sp-3)}
+.ndsoon{margin-top:var(--sp-3)}
+.ndsoon p{margin:var(--sp-2) 0 0}
+.hfold{margin-top:var(--sp-3)}
 .k-chip{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);min-width:var(--tap);padding:0 var(--sp-4);border-radius:999px;
   background:var(--ctl);color:var(--fg-2);font:inherit;font-size:var(--fs-sm);font-weight:600}
 .k-chip.on{background:var(--fg);color:var(--bg)}
@@ -3464,6 +3484,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/imp.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/mus.js"></script>
+<script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/prog.js"></script>
@@ -3517,6 +3538,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/meal-windows.js"></script>
 <script src="js/domain/day.js"></script>
 <script src="js/domain/activities.js"></script>
+<script src="js/domain/endur-stats.js"></script>
 <script src="js/domain/fit.js"></script>
 <script src="js/domain/garmin.js"></script>
 <script src="js/domain/avoid.js"></script>
@@ -3627,6 +3649,8 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-import.js"></script>
 <script src="js/ui/screen-progimport.js"></script>
 <script src="js/ui/desktop.js"></script>
+<script src="js/ui/screen-health.js"></script>
+<script src="js/ui/screen-sport.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

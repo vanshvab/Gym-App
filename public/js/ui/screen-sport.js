@@ -1,0 +1,126 @@
+/* OVERHUMAN — Sport, Food and Analytics with their switches: the new design (beta;
+   redesign T08, T10, T11, ia.md § 3–5).
+
+   Compositions. Gym is the training screen as it is; Food's Diary and Strategy
+   are the two screens as they are; Analytics' Gym is Progress as it is. What is
+   new — cycling, running, swimming and the rest — is drawn from the person's
+   own workouts (domain/endur-stats.js). What the app cannot compute yet (a
+   plan, zones, records, load and form) is named as coming, never shown with a
+   made-up number.
+
+   Layer rule: files under domain/ and core/ never touch the DOM. */
+
+const SPORT_SCOPES=['gym','bike','run','swim','other'];
+const FOOD_SCOPES=['log','strategy','recipes'];
+const STATS_SCOPES=['all','gym','bike','run','swim','other'];
+const SCOPE_LABEL={gym:()=>t('nd.gym'),bike:()=>t('nd.bike'),run:()=>t('nd.run'),swim:()=>t('nd.swim'),other:()=>t('nd.other'),
+  all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes')};
+const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]()]);
+/* What a switch shows: the stored choice, or the default — never written while drawing. */
+function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
+
+/* ---------- Sport ---------- */
+function viewSport(){
+  const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
+  const bar=uiScope({key:'sport.scope',items:scopeItems(SPORT_SCOPES),cur:sc,label:t('nd.scSport')});
+  return bar+(sc==='gym'?viewTrain():viewEndur(sc));
+}
+/* The kind a new workout of the sport starts as, in the Activities form. */
+const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
+
+function viewEndur(sc){
+  const list=sportActs(acts(),sc), T=today();
+  let h='';
+  const td=list.find(a=>a.date===T);
+  if(td)h+='<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
+    '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
+    '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
+    '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
+  else if(sc==='other'||!list.length)h+='<div class="hero"><h3 class="endname">'+esc(t('nd.logAct'))+'</h3>'+
+    '<div class="tiny muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</div>'+
+    '<div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+
+    (list.length||sc==='other'?'':uiBtn(t('nd.connect'),"go('garmin')",''))+'</div></div>';
+  if(list.length){
+    h+=endurWeek(list,sc);
+    h+='<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
+      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>';
+    if(sc!=='other')h+='<div class="hfold">'+uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('nd.logAct')),onclick:"actSheet('"+SPORT_FIRST[sc]+"')",chev:true})])+'</div>';
+  }
+  h+='<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
+    uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true}),
+    uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]);
+  if(sc!=='other')h+=ndSoon(t('nd.soonSport'));
+  return h;
+}
+/* This week of the sport: workouts, time, distance, climb; time against last week. */
+function endurWeek(list,sc){
+  const ws=weekStart(today()), w=endurSum(list,sc,ws,addDays(ws,7)), p=endurSum(list,sc,addDays(ws,-7),ws);
+  const hrs=v=>Math.round(v/6)/10;
+  const d=hrs(w.dur)-hrs(p.dur);
+  const swim=sc==='swim';
+  const tiles=[{label:t('nd.workouts'),value:String(w.n)},
+    {label:t('nd.time'),value:fmtNum(hrs(w.dur))+' '+t('nd.h'),sub:t('nd.vsLast',{d:fmtSigned(Math.round(d*10)/10,1)||'0',u:t('nd.h')})}];
+  if(w.dist)tiles.push({label:t('nd.distance'),value:swim?fmtNum(Math.round(w.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(w.dist*10)/10)+' '+t('nd.km')});
+  if(w.elev&&!swim)tiles.push({label:t('nd.climb'),value:fmtNum(Math.round(w.elev))+' '+t('nd.m')});
+  return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles(tiles);
+}
+/* One sport's whole history, by month, with the same rows. */
+function viewEndurHist(p){
+  const sc=p&&ENDUR_SPORTS.indexOf(p.sc)>=0?p.sc:'other', list=sportActs(acts(),sc);
+  let h='',mo='',body='';
+  list.forEach(function(a){
+    const m=a.date.slice(0,7);
+    if(m!==mo){if(body)h+=body+'</div>';mo=m;
+      const dt=new Date(a.date+'T00:00:00');h+='<div class="actmo">'+esc(dt.toLocaleDateString(LOC(),{month:'long'})+' '+dt.getFullYear())+'</div>';body='<div class="card actlist">'}
+    body+=actRowHtml(a);
+  });
+  if(body)h+=body+'</div>';
+  return uiScreen({title:t('nd.'+sc)+' · '+t('nd.history'),body:'<div>'+h+'</div>'});
+}
+/* What is coming to a screen, said once, with no figure in it. */
+function ndSoon(text){
+  return'<div class="card ndsoon"><b class="sm">'+esc(t('nd.soonT'))+'</b><p class="tiny muted">'+esc(text)+'</p></div>';
+}
+
+/* ---------- Food ---------- */
+function viewFoodTab(){
+  const sc=scopeOf('food.scope',FOOD_SCOPES,'log');
+  const bar=uiScope({key:'food.scope',items:scopeItems(FOOD_SCOPES),cur:sc,label:t('nd.scFood')});
+  return bar+(sc==='log'?viewFood():sc==='strategy'?viewStrategy():viewRecipes());
+}
+/* The person's own dishes (a saved food made of parts, ui/screen-food.js), each
+   opening its recipe; a new one starts an empty recipe. */
+function viewRecipes(){
+  const list=(ST.food.custom||[]).filter(x=>x&&x.parts&&x.parts.length&&!x.off);
+  const add=uiBtn(t('nd.rcNew'),'openRecipe(null)','primary');
+  if(!list.length)return'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.rcNone'))+'</p><div class="k-stack endact">'+add+'</div></div>';
+  return uiList(list.map(function(f){
+    const per=f.per&&f.per.kcal!=null&&f.cook&&f.cook.w&&f.cook.s?Math.round(f.per.kcal*f.cook.w/100/f.cook.s):null;
+    return uiRow({pic:uiPic('food'),raw:true,label:esc(f.name||''),sub:per!=null?esc(t('nd.rcKcal',{n:per})):'',
+      onclick:"openRecipe(dishById('"+safeId(f.id)+"'))",chev:true})}))+'<div class="k-stack endact">'+add+'</div>';
+}
+
+/* ---------- Analytics ---------- */
+function viewAnalytics(){
+  const sc=scopeOf('stats.scope',STATS_SCOPES,endurAny(acts())?'all':'gym');
+  const bar=uiScope({key:'stats.scope',items:scopeItems(STATS_SCOPES),cur:sc,label:t('nd.scStats')});
+  let h='';
+  if(sc==='gym')h=viewProg();
+  else if(sc==='all')h=weeklyOpenRow()+actWeekCard()+triCard();
+  else h=statsSport(sc);
+  return bar+h;
+}
+/* One sport: the last four weeks, and its time by week over twelve. */
+function statsSport(sc){
+  const list=sportActs(acts(),sc), T=today();
+  let h=weeklyOpenRow();
+  if(!list.length)return h+'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>';
+  const ws=weekStart(T), s4=endurSum(list,sc,addDays(ws,-21),addDays(ws,7));
+  const tiles=[{label:t('nd.workouts'),value:String(s4.n)},{label:t('nd.time'),value:fmtNum(Math.round(s4.dur/6)/10)+' '+t('nd.h')}];
+  if(s4.dist)tiles.push({label:t('nd.distance'),value:sc==='swim'?fmtNum(Math.round(s4.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(s4.dist*10)/10)+' '+t('nd.km')});
+  h+='<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles);
+  const wk=endurWeeks(list,sc,12,T);
+  h+='<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+
+    barChart(wk.map((x,i)=>({l:fmtD(x.from),v:Math.round(x.dur/6)/10,c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),{h:150,values:false,label:t('nd.weeks12')})+'</div>';
+  return h+ndSoon(t('nd.soonStats'));
+}

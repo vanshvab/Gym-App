@@ -214,6 +214,28 @@ function uiChips(items,cur,fn){
   const on=v=>Array.isArray(cur)?cur.indexOf(v)>=0:v===cur;
   return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(on(it[0])?' on':'')+'" aria-pressed="'+on(it[0])+'" onclick="'+fn+'(\''+it[0]+'\',this)">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
 }
+/* The switch above a tab's page (redesign T01, architecture.md § 4): Sport's
+   Gym · Bike · Run · Swim · Other, Food's Diary · Strategy · Recipes,
+   Analytics' six modes. One row of buttons sized by their words, so six fit on
+   an iPhone SE in either language with no sideways strip. The choice is a view
+   choice — viewOf / viewSet, kept and synced — and each mode keeps its own
+   scroll for the visit.
+     o.key    the view key ('sport.scope')
+     o.items  [[value, label]] — labels arrive translated (t())
+     o.cur    the value on screen (the stored one or the default; the default is
+              never written while drawing)
+     o.label  what the group is called, for VoiceOver */
+function uiScope(o){
+  return'<div class="k-scopewrap"><div class="seg k-scope" role="tablist" aria-label="'+esc(o.label||'')+'">'+o.items.map(function(it){const on=it[0]===o.cur;
+    return'<button type="button" role="tab" aria-selected="'+on+'" onclick="scopeSet(\''+o.key+'\',\''+it[0]+'\',\''+o.cur+'\')">'+esc(it[1])+'</button>'}).join('')+'</div></div>';
+}
+const SCOPEY={};                          // the scroll of each mode, for this visit: 'key:value' → y
+function scopeSet(key,val,was){
+  if(val===was)return;
+  SCOPEY[key+':'+was]=window.scrollY;
+  viewSet(key,val);render();
+  window.scrollTo(0,SCOPEY[key+':'+val]||0);
+}
 /* Figure tiles, two to a row: a label, the figure (the thing to read first)
    and a line under it. Texts arrive translated (t()), so they are not passed
    through tr() again. */

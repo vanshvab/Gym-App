@@ -56,6 +56,10 @@ function viewFor(cur,ob){
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
+    /* the new design (beta): the two folded parts of Recovery, and one sport's history */
+    if(cur.screen==='recPat')return viewRecPatterns();
+    if(cur.screen==='recHow')return viewRecImprove();
+    if(cur.screen==='endurHist')return viewEndurHist(cur.params);
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
        bar, and nothing to say the app had not simply died. A name reaches
@@ -70,6 +74,8 @@ function viewFor(cur,ob){
 }
 let NAVDEPTH=0;
 function render(){
+  /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
+  tabsApply();
   /* A row left hanging open would survive a redraw with no way to close it:
      the element it was is gone. See ui/swipe-row.js. */
   if(typeof swrClose==='function')swrClose();
@@ -103,7 +109,7 @@ function render(){
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
+  const showBar=ob||(!cur&&TAB==='train'&&(!ndOn()||viewOf('sport.scope','gym')==='gym'))||(cur&&(cur.screen==='log'||cur.screen==='finish'));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */

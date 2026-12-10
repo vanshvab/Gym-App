@@ -178,4 +178,32 @@ const UK_KNOWN={
 };
 const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KNOWN[k])));
 
-module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET};
+/* The new design (beta, Settings → App; ui/tabs.js): its tabs, every mode of the
+   three switches and its new screens. Each entry turns the setting on, so these
+   go LAST in any list that draws them: after them the setting stays on. A mode is
+   put in the view state as its switch would put it. */
+const nd=(go)=>"ST.settings.newDesign=true;"+go;
+const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
+const ND_SCREENS=[
+  ['nd-health',        nd("NAV=[];TAB='health'")],
+  ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
+  ['nd-sport-bike',    nd(ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-sport-run',     nd(ndMode('sport.scope','run')+"NAV=[];TAB='train'")],
+  ['nd-sport-swim',    nd(ndMode('sport.scope','swim')+"NAV=[];TAB='train'")],
+  ['nd-sport-other',   nd(ndMode('sport.scope','other')+"NAV=[];TAB='train'")],
+  ['nd-food-log',      nd(ndMode('food.scope','log')+"NAV=[];TAB='food'")],
+  ['nd-food-strategy', nd(ndMode('food.scope','strategy')+"NAV=[];TAB='food'")],
+  ['nd-food-recipes',  nd(ndMode('food.scope','recipes')+"NAV=[];TAB='food'")],
+  ['nd-stats-all',     nd(ndMode('stats.scope','all')+"NAV=[];TAB='prog'")],
+  ['nd-stats-gym',     nd(ndMode('stats.scope','gym')+"NAV=[];TAB='prog'")],
+  ['nd-stats-bike',    nd(ndMode('stats.scope','bike')+"NAV=[];TAB='prog'")],
+  ['nd-stats-swim',    nd(ndMode('stats.scope','swim')+"NAV=[];TAB='prog'")],
+  ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
+  ['nd-more',          nd("NAV=[];TAB='me'")],
+  ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
+  ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
+  ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
+];
+/* The language sweeps draw them too (after everything else in their list). */
+LANG_SCREENS.push(...ND_SCREENS);
+module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

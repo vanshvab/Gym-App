@@ -44,7 +44,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
     {id:'plan',     go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
-  ]);
+  ]).concat(require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));   // the new design (beta)
 const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,sheet:true,go:"NAV=[];TAB='train';render();try{"+fn+"("+(args||'')+")}catch(e){}"}));
 
 /* Runs inside the page. Returns [{c, s, d}]. */
@@ -143,14 +143,16 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
           if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
           if(SHEET)closeSheet();
           ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
-          eval(a.go);if(!a.sheet)render();
-        },{lang,theme,go:S.go,sheet:!!S.sheet});
+          window.__bodyn=a.nd?BODYN:null;      // the new design's body maps must not shift the next pass's #bm ids
+          ST.settings.newDesign=false;eval(a.go);if(!a.sheet)render();      // every entry starts in the classic design; the new design's own entries turn it on
+        },{lang,theme,go:S.go,sheet:!!S.sheet,nd:S.id.indexOf('nd-')===0});
         if(S.sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
         await pg.waitForTimeout(120);
         const root=S.sheet?'#scrim':(await pg.$('.srch'))?'.srch':null;
         const v=await pg.evaluate(function(o){return window.__A11Y(o)},{root});
         drawn++;
         v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=theme+'/'+lang+' '+x.d});
+        await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});
       }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=theme+'/'+lang}
       if(S.sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
     }
@@ -160,7 +162,11 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
     const by={};keys.forEach(k=>{const c=k.split('|')[1];by[c]=(by[c]||0)+1});console.log('\nby check:',JSON.stringify(by),' total',keys.length,' renders',drawn)}
   if(REBASE){fs.writeFileSync(BASE,JSON.stringify(keys,null,1)+'\n');console.log('baseline written: '+keys.length)}
   const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
-  let fresh=keys.filter(k=>base.indexOf(k)<0),gone=base.filter(k=>keys.indexOf(k)<0);
+  /* The new design's screens ('nd-…') draw today's blocks: a violation already listed
+     for the block under its old screen is the block's own, not new (as in layout-lint). */
+  const tailOf=k=>k.slice(k.indexOf('|')).replace(/#bm\d+/g,'#bm');
+  const known=new Set(base.map(tailOf));
+  let fresh=keys.filter(k=>base.indexOf(k)<0&&!(k.indexOf('nd-')===0&&known.has(tailOf(k)))),gone=base.filter(k=>keys.indexOf(k)<0);
   if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(base.filter(k=>keys.indexOf(k)>=0),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
   await t('it drew the screens (both themes, both languages)',async()=>{if(drawn<4*SCREENS.length)throw new Error('only '+drawn+' renders')});
   await t('no screen has an accessibility violation that is not already on the list',async()=>{

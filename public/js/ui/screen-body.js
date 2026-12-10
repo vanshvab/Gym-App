@@ -66,16 +66,21 @@ const msIsDue=()=>msDue()<=today();
 
 /* ---------- the screen ---------- */
 function viewBody(){
-  let h='';
-  const due=msIsDue(), s=msSet();
-  if(due)h+='<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
-    '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
-    '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
+  let h=bodyDue();
   h+=bodyWeight()+bodyTape()+bodyFat()+bodyPhotos()+bodyRemind();
   /* On the kit: the icon Back and the title like every other screen (design audit V12). */
   return uiScreen({title:'Тіло',body:'<div class="bodyscr">'+h+'</div>'});
 }
 
+/* "Time to measure", when it is: its own function so the new design's Health
+   draws the same card (ui/screen-health.js). */
+function bodyDue(){
+  if(!msIsDue())return'';
+  const s=msSet();
+  return'<div class="card bdue"><span class="metic">'+icon('ruler',20)+'</span><div class="grow"><b>'+esc(tr('Час замірів'))+'</b>'+
+    '<span>'+esc(tr(s.every===2?'Сантиметр і три фото — раз на два тижні':'Сантиметр і три фото — раз на тиждень'))+'</span></div>'+
+    '<button class="btn sm primary" onclick="msSheet()">'+esc(tr('Почати'))+'</button></div>';
+}
 function bodyWeight(){
   const bw=ST.profile.bw||[], last=bw[0], wp=weightPace(), pts=bw.slice(0,60).reverse();
   let h='<div class="sectitle">'+esc(tr('Вага'))+'</div><div class="card">'+

@@ -118,7 +118,9 @@ const SCREENS=[
   {id:'weeklyFocus',  go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}]"},
   {id:'weeklyApplied',go:"const m=ST.mesos.find(x=>x.active);if(m.weeks<6){m.weeks=6;m.days.forEach(d=>d.slots.forEach(s=>{while(s.ws.length<6)s.ws.push(s.ws[s.ws.length-1])}))}NAV=[{screen:'weekly'}];render();const d=weeklyDecisions(weeklyFacts(weeklyWindow(new Date()).from))[0];if(d)weeklyApplyTap(d.id)"},
   {id:'search-exercises', go:"NAV=[{screen:'exList',params:{}}];openSearch('exlist');"}
-];
+].concat(
+  /* the new design (beta): its tabs, modes and screens, last — they leave the setting on (test/sweep.js) */
+  require('./sweep.js').ND_SCREENS.map(([id,go])=>({id,go})));
 
 /* Runs inside the page. Returns [{c, s, d}]. */
 function LINT(o){
@@ -272,8 +274,11 @@ async function main(part){
           await pg.evaluate(function(a){
             if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
             if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
-            ST.settings.lang=a.lang; eval(a.go); if(!a.sheet)render();
-          },{lang,go:S.go,sheet});
+            ST.settings.lang=a.lang; ST.settings.newDesign=false;
+            /* the new design's screens draw body maps too; their numbers must not shift the next pass's ids */
+            window.__bodyn=a.nd?BODYN:null;
+            eval(a.go); if(!a.sheet)render();
+          },{lang,go:S.go,sheet,nd:S.id.indexOf('nd-')===0});
           if(sheet){
             if(!(await pg.$('#scrim .sheet')))continue;          // cannot open on the fixture
             /* A sheet that takes typing is also checked with the keyboard up. */
@@ -287,6 +292,7 @@ async function main(part){
           const only=(sheet||kb==='x')?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
+          await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});
           if(kb)await P.keyboard(0);
         }catch(e){const k=S.id+'|broken|'+String(e.message).slice(0,60);if(!found[k])found[k]=dev+'/'+lang;if(kb)await P.keyboard(0)}
         if(sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
@@ -301,7 +307,15 @@ async function main(part){
   const all=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
   const others=all.filter(k=>!mine(k)), base=all.filter(mine);
   if(REBASE){fs.writeFileSync(BASE,JSON.stringify(others.concat(keys).sort(),null,1)+'\n');console.log('baseline written: '+keys.length)}
-  let fresh=REBASE?[]:keys.filter(k=>base.indexOf(k)<0), gone=REBASE?[]:base.filter(k=>keys.indexOf(k)<0);
+  /* The new design (beta) draws today's blocks in new places (screen ids 'nd-…'). A
+     violation of a kept block is the block's own, already on the list under its
+     old screen: it is not new, and it is fixed where it is listed. Anything else
+     on a new screen is new. The body map numbers its drawings (#bm5, #bm6 …) as
+     it goes, so the number is left out of that match. */
+  const tailOf=k=>k.slice(k.indexOf('|')).replace(/#bm\d+/g,'#bm');
+  const known=new Set(base.map(tailOf));
+  const inherited=k=>k.indexOf('nd-')===0&&known.has(tailOf(k));
+  let fresh=REBASE?[]:keys.filter(k=>base.indexOf(k)<0&&!inherited(k)), gone=REBASE?[]:base.filter(k=>keys.indexOf(k)<0);
   /* --prune takes fixed lines out — the only edit to the list that needs no agreement. */
   if(PRUNE&&gone.length){fs.writeFileSync(BASE,JSON.stringify(others.concat(base.filter(k=>keys.indexOf(k)>=0)).sort(),null,1)+'\n');console.log('pruned '+gone.length);gone=[]}
   await t('no screen has a layout violation that is not already on the list',async()=>{

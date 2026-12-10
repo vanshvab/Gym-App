@@ -286,7 +286,25 @@ const CONTROLS=[
    read:"ST.settings.restSound"},
   {name:'the gong picked for the end of the rest in the sounds sheet',
    do:"soundsSheet();sndEvent('rest');sndPick('rest','gong');closeSheet()",
-   read:"(ST.settings.sounds||{}).rest"}
+   read:"(ST.settings.sounds||{}).rest"},
+
+  /* the new design (beta): the switch in Settings, and the three switches above its tabs */
+  {name:'the new design switched on in Settings',
+   do:"setSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
+   read:"({s:ST.settings.newDesign,on:ndOn()})",
+   also:x=>is(x.on,true,'the getter did not read the stored switch')},
+  {name:'Sport on Bike, tapped on its switch',
+   do:"NAV=[];TAB='train';render();document.querySelectorAll('.k-scope [role=tab]')[1].click()",
+   read:"({v:viewOf('sport.scope',''),g:scopeOf('sport.scope',SPORT_SCOPES,'gym')})",
+   also:x=>is(x.g,'bike','the screen\'s getter did not read the stored mode')},
+  {name:'Food on Recipes, tapped on its switch',
+   do:"NAV=[];TAB='food';render();document.querySelectorAll('.k-scope [role=tab]')[2].click()",
+   read:"({v:viewOf('food.scope',''),g:scopeOf('food.scope',FOOD_SCOPES,'log')})",
+   also:x=>is(x.g,'recipes','the screen\'s getter did not read the stored mode')},
+  {name:'Analytics on Run, tapped on its switch',
+   do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-scope [role=tab]')[3].click()",
+   read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
+   also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')}
 ];
 
 (async function(){

@@ -111,6 +111,8 @@ function viewTrainBody(m){
 
   /* The rest of the training section as one grouped list, each row with what
      is behind it: an icon, the name and a line from the data. */
+  /* the new design: the history strip moves here from More, between the days and Manage (ia.md 3.1) */
+  if(ndOn())h+=historyStrip();
   h+=trainManage(m,w);
   h+=garminSendBlock(m,w);           // a block of its own: ui/garmin-send.js
   return h;

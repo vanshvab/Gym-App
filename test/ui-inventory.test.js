@@ -93,7 +93,7 @@ async function collect(){
       await pg.evaluate(function(a){
         if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}
         if(SHEET)closeSheet(); document.documentElement.classList.remove('kb');
-        ST.settings.lang='en'; eval(a.go); if(!a.sheet)render();
+        ST.settings.lang='en'; ST.settings.newDesign=false; eval(a.go); if(!a.sheet)render();
       },{go:S.go,sheet});
       if(sheet&&!(await pg.$('#scrim .sheet')))continue;      // cannot open on the fixture
       await pg.waitForTimeout(sheet?140:260);

@@ -32,14 +32,15 @@ function viewMe(){
     '<div><b class="num">'+ST.sessions.length+'</b><span>'+esc(tr('тренувань'))+'</span></div>'+
     '<div><b class="num">'+streak+'</b><span>'+esc(tr('тижнів поспіль'))+'</span></div>'+
     '<div><b class="num">'+(bw?fmtNum(bw.kg)+'<small>'+esc(tr('кг'))+'</small>':'—')+'</b><span>'+esc(tr('вага'))+'</span></div></div>';
-  h+=meChart();
+  const nd=ndOn();              // the new design: the chart is in Analytics, the strip in Sport, Body in Health (R1, R2)
+  if(!nd)h+=meChart();
   const inj=injuries().length, lp=learnProposals().length;
   /* Each thing in one place only. History is the strip below, weight is in
      the chart above, settings are the gear in the header. */
   const T=[
     ['crew','Друзі',acc?(PULSE.unread?'Нових повідомлень: '+PULSE.unread:PULSE.requests?'Запитів у друзі: '+PULSE.requests:PULSE.invites?'Запрошень: '+PULSE.invites:'Стрічка й повідомлення'):'Увійти поштою',acc?"go('crew')":'authSheet()',acc?PULSE.requests+PULSE.unread+PULSE.invites:0],
-    ['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
-    ['barbell','Вправи','Каталог і рекорди',"go('exList')"],
+    nd?null:['ruler','Тіло',msIsDue()?'Час замірів':'Вага, заміри, фото',"go('body')",msIsDue()&&msSet().on?1:0],
+    nd?null:['barbell','Вправи','Каталог і рекорди',"go('exList')"],
     /* The screen that holds sleep, HRV, resting heart rate, Body Battery,
        readiness and everything that is not a lifting session. It existed,
        it was routed, and nothing in the app led to it: Ivan imported a
@@ -50,10 +51,10 @@ function viewMe(){
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']
-  ];
+  ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+icon(ic,20)+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
-  h+=historyStrip();
+  if(!nd)h+=historyStrip();
   return h;
 }
 /* What the Activities tile says it holds, out of what is actually there:
@@ -71,16 +72,18 @@ function actsSub(){
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at
    a time, picked under it. Bodyweight is one of the figures, with its own
    button to log today's weight, so it has no second home. */
-function meChart(){
+/* noWeight: the new design's Analytics draws it without the Weight mode (R3) — weight lives in Health. */
+function meChart(o){
+  const noW=!!(o&&o.noWeight), mech=noW&&MECH()==='bw'?'dur':MECH();
   const W=12,w0=weekStart(today()),wk=[];
   for(let i=W-1;i>=0;i--){const a=addDays(w0,-7*i),ss=ST.sessions.filter(x=>x.date>=a&&x.date<addDays(a,7));
     wk.push({a,dur:ss.reduce((t,x)=>t+(x.durationMin||0),0),vol:ss.reduce((t,x)=>t+sessionStats(x).vol,0),sets:ss.reduce((t,x)=>t+sessionStats(x).sets,0)})}
   const cur=wk[wk.length-1];
   const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
-    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[MECH()];
+    vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[mech];
   let h='<div class="card mechart"><div class="mech">';
   let body='';
-  if(MECH()==='bw'){
+  if(mech==='bw'){
     const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
     h+='<div><b class="num">'+(last?fmtNum(last.kg)+' '+tr('кг'):'—')+'</b>'+
       (wp?'<span>'+esc(tr(weightPaceText(wp)))+'</span>':'<span>'+esc(tr('вага тіла'))+'</span>')+'</div>'+
@@ -88,13 +91,13 @@ function meChart(){
     body=bwp.length>1?lineChart(bwp.map(b=>({l:fmtD(b.date),v:b.kg})),{label:'Вага тіла'}):'<p class="muted sm center" style="padding:28px 0">'+esc(tr('Запиши вагу хоча б двічі'))+'</p>';
   }else{
     h+='<div><b class="num">'+esc(head)+'</b><span>'+esc(tr('цього тижня'))+'</span></div><span class="tiny dim">'+esc(tr('12 тижнів'))+'</span>';
-    const k=MECH(), f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
+    const k=mech, f=v=>k==='vol'?(v>=1000?Math.round(v/100)/10:v):v;
     body=barChart(wk.map((x,i)=>({l:fmtD(x.a),v:f(k==='dur'?Math.round(x.dur/6)/10:x[k]),c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),
       {h:170,values:false,label:tr('За тижнями')});
   }
   h+='</div><div class="mebody">'+body+'</div>'+
-    '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].map(([k,t])=>
-      '<button aria-pressed="'+(MECH()===k)+'" onclick="mechS(\''+k+'\')">'+esc(tr(t))+'</button>').join('')+'</div></div>';
+    '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].filter(x=>!(noW&&x[0]==='bw')).map(([k,t])=>
+      '<button aria-pressed="'+(mech===k)+'" onclick="mechS(\''+k+'\')">'+esc(tr(t))+'</button>').join('')+'</div></div>';
   return h;
 }
 function bwSheet(){
@@ -170,7 +173,8 @@ function setSheet(){
   /* Theme, language and units are set once and then left alone: one row
      that says what they are, the switches a tap away. */
   const thN={'':'Як у системі',dark:'Темна',light:'Світла'}[ST.settings.theme||''];
-  h+=sec('Застосунок')+'<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
+  h+=sec('Застосунок')+'<div class="card setcard" id="p_nd">'+switchRow(t('nd.toggle'),ndOn(),'setNdS',{sub:t('nd.toggleSub')})+'</div>'+
+    '<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
   h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
@@ -186,6 +190,13 @@ function setSheet(){
   if(typeof askVersion==='function')askVersion();
 }
 const EFFORT_SHORT={rir:'RIR',rpe:'RPE',none:'Не питати'};
+/* The new design, on or off: a value either way (CLAUDE.md, State). Turning it on
+   from Strategy lands on Food in its Strategy mode — the same page. */
+function setNdS(v){
+  const on=v==='1';
+  if(on&&TAB==='strat'&&viewOf('food.scope','log')!=='strategy')viewSet('food.scope','strategy');
+  ST.settings.newDesign=on;save();setSheet();render();
+}
 function setWarmS(v){ST.settings.countWarm=v==='1';save();setSheet();render()}
 /* Off is stored as false, never as a missing field (CLAUDE.md, State). */
 function setAutoWarmS(v){ST.settings.autoWarm=v==='1';save();setSheet();render()}
