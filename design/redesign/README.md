@@ -50,3 +50,5 @@ Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.
   files and the catalogue's names inlined); published at https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K.
   `python3 build.py && node shots.js` rebuilds it and takes the screens.
 - `screens/9-onboarding-a…d` — goal and level; place and week; four plans; the same in the light theme.
+  `9-onboarding-e…` — the screens reworked after Ivan's comments on the prototype: welcome, what the gym lacks,
+  free days, body data with its info sheet.

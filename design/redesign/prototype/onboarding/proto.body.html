@@ -15,6 +15,7 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const XK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
 const SPORT={strength:['Силові','зал, дім або вулиця'],run:['Біг','шосе, трейл, доріжка'],bike:['Велосипед','шосе, гравій, станок'],swim:['Плавання','басейн, відкрита вода'],other:['Інше','йога, ігрові, ходьба…']};
 const SN={strength:'Сила',run:'Біг',bike:'Вело',swim:'Плавання'};
@@ -87,6 +88,20 @@ function sheet(g){const G=GOAL[g];
     '<button class="btn pri" data-act="pick" data-v="'+g+'">Обрати</button><button class="btn" data-act="close">Закрити</button></div>';
   $sh.classList.add('on');
 }
+const NOTE={
+ sex:['Орієнтири для розрахунків',[['Що це','Від відповіді залежать норми харчування й те, які функції зʼявляються. Це не про тренувальну програму: досліджень, що жінкам і чоловікам потрібен різний обсяг чи частота силових, немає, тож правила обсягу однакові.'],
+   ['Жіночі','Зʼявляється трекер циклу: перший день, самопочуття, позначки на графіку ваги. Він пояснює стрибки ваги від води (у перший день у середньому плюс 0,3–0,5 кг) і підлаштовує вікно, за яким рахується витрата калорій, під довжину твого циклу. Нижня межа калорій — від 35 ккал на кг безжирової маси, орієнтири жиру в тілі — 18 / 23 / 28 %, клітковина — від 25 г. На схемах мʼязів — жіноча фігура. Записи про цикл лишаються в окремому сховищі на пристрої.'],
+   ['Чого застосунок не робить','Не міняє програму за фазами циклу: за зведенням 78 досліджень вплив фази на результат близький до нуля, а фазу з календаря точно не визначити. Натомість програма підлаштовується під справжній день — якщо повтори впали, сети не додаються.'],
+   ['Чоловічі','Нижня межа калорій — від 30 ккал на кг безжирової маси, орієнтири жиру — 10 / 15 / 20 %, клітковина — від 35 г. На схемах мʼязів — чоловіча фігура.'],
+   ['Пропустити','Беру суворішу межу калорій і не показую зауважень, що залежать від статі. Вказати можна будь-коли в профілі.']]],
+ bday:['Дата народження',[['Навіщо','З віку рахуються калорії й пульсові зони. До 18 років застосунок не ставить дефіцит калорій.'],['Чому повна дата','Вік міняється в день народження, а не першого січня: з роком без дати розрахунки пів року були б на рік неточні.']]],
+ height:['Зріст',[['Навіщо','Разом із вагою й віком дає базову витрату калорій. Без зросту норму калорій і білка не порахувати.']]],
+ weight:['Вага',[['Навіщо','Калорії, норма білка й темп набору чи сушки рахуються від ваги. Далі вага записується в «Здоровʼї», і застосунок щотижня звіряє її з темпом.']]]};
+function note(k){const N=NOTE[k];
+  $sh.innerHTML='<div class="sh"><h3>'+N[0]+'</h3>'+N[1].map(x=>'<div><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join('')+'<button class="btn pri" data-act="close">Зрозуміло</button></div>';
+  $sh.classList.add('on');
+}
+const nbtn=k=>'<span class="ibtn" role="button" tabindex="0" data-act="note" data-v="'+k+'" aria-label="Навіщо це">'+INFO+'</span>';
 const closeSheet=()=>{$sh.classList.remove('on');$sh.innerHTML=''};
 
 /* what the week's notes say, in words a person reads */
@@ -124,12 +139,12 @@ function whyLines(pl){
 }
 
 const V={
- welcome(){return'<div class="body"><div class="brand">OVERHUMAN</div><div class="hero"><h1>Зберемо твій план</h1>'+
-   '<p class="sub" style="margin:0">Пʼять–сім коротких запитань, до хвилини. Будь-яке можна пропустити й відповісти пізніше — там, де воно знадобиться.</p>'+
-   '<span class="tag">Прототип · відповіді лишаються лише в цьому браузері</span></div></div>'+
-   '<div class="bar"><button class="btn pri" data-act="start">Почати</button><button class="btn" data-act="stub" data-v="auth">У мене вже є акаунт</button>'+
-   '<button class="btn" data-act="stub" data-v="import">Переношу дані з Hevy чи іншого застосунку</button>'+
-   '<button class="btn txt" data-act="people">Готові сценарії для перевірки</button><button class="btn txt" data-act="stub" data-v="skip">Пропустити все — показати застосунок</button></div>'},
+ welcome(){const r=(act,v,t,s)=>'<button class="row" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+'><span class="tx"><b>'+t+'</b><small>'+s+'</small></span><span class="end">›</span></button>';
+   return'<div class="body"><div class="brand">OVERHUMAN</div><div class="hero"><h1>Зберемо твій план</h1>'+
+   '<p class="sub" style="margin:0">Пʼять–сім коротких запитань, до хвилини. Будь-яке можна пропустити й відповісти пізніше — там, де воно знадобиться.</p></div>'+
+   '<div class="list">'+r('stub','auth','Вже маю акаунт','Увійти й продовжити зі своїми даними')+r('stub','import','Перенести дані','Hevy, MacroFactor, CSV, програма з PDF чи фото')+
+     r('people','','Готові сценарії','Для перевірки прототипу: 15 різних людей')+'</div></div>'+
+   '<div class="bar"><button class="btn pri" data-act="start">Почати</button><button class="btn txt" data-act="stub" data-v="skip">Пропустити все</button></div>'},
  stub(){const t={auth:['Вхід','Тут відкривається теперішній екран входу: код на пошту або Google. Якщо в акаунті вже є дані, запитань немає — одразу застосунок.'],
    import:['Перенесення даних','Тут відкривається теперішній імпорт: Hevy, MacroFactor, будь-який CSV, програма з PDF чи фото. Після імпорту запитання про досвід і програму вже не ставляться — відповіді є в історії.'],
    skip:['Без запитань','Застосунок відкривається порожнім. Кожен екран сам попросить те, чого йому бракує: «Їжа» — зріст і вагу, «Спорт» — програму, «Здоровʼя» — дату народження для пульсових зон.']}[S.stub||'auth'];
@@ -159,27 +174,40 @@ const V={
      '<div class="list"><div class="field"><label for="evd">Дата старту</label><input id="evd" type="date" data-f="evdate" value="'+esc((ev&&ev.date)||'')+'"></div></div>';
    return top()+'<div class="body"><h1>Готуєшся до старту?</h1><p class="sub">Із датою план рахується від неї назад.</p>'+h+'</div>'+bar('Далі',S.ev?!!(ev&&ev.kind):a().event===null)},
  place(){const p=a().place;let h='<div class="list">'+ST.PLACE.map(x=>row({act:'place',v:x[0],b:x[1],s:x[2],on:p===x[0]})).join('')+'</div>';
-   if(p){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length;
-     h+='<div class="sec">Що там є</div><div class="adv"><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні з цим набором.</span><span>Прибери те, чого немає, або додай те, що є: програму зберу лише з доступного.</span></div><div class="list">'+
-     ST.GROUPS.map(function(g){const items=ST.ST.filter(s=>s.group===g[0]), on=items.filter(s=>hv.indexOf(s.id)>=0).length;
-       return'<details class="acc"'+(S.acc===g[0]?' open':'')+' data-g="'+g[0]+'"><summary><b>'+g[1]+'</b><span>'+on+' із '+items.length+'</span><i></i></summary>'+
-         items.map(s=>row({act:'st',v:s.id,b:s.uk,on:hv.indexOf(s.id)>=0,sq:1})).join('')+'</details>'}).join('')+'</div>'}
-   return top()+'<div class="body"><h1>Де тренуєш силу?</h1><p class="sub">Обери найближче — нижче зʼявиться список, який можна поправити.</p>'+h+'</div>'+bar('Далі',!!p)},
+   if(p){const hv=have(), pre=ST.PRESET[p], can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, sub=pre.length>2;
+     const gone=pre.filter(k=>hv.indexOf(k)<0), extra=hv.filter(k=>pre.indexOf(k)<0);
+     const grp=function(items,mode){return ST.GROUPS.map(function(g){const it=items.filter(s=>s.group===g[0]);if(!it.length)return'';
+       const n=mode==='gone'?it.filter(s=>hv.indexOf(s.id)<0).length:it.filter(s=>hv.indexOf(s.id)>=0).length, key=mode+':'+g[0];
+       return'<details class="acc"'+(S.acc===key?' open':'')+' data-g="'+key+'"><summary><b>'+g[1]+'</b><span class="'+(n&&mode==='gone'?'neg':'')+'">'+(mode==='gone'?(n?'немає: '+n:'є все'):(n?'є: '+n:'—'))+'</span><i></i></summary>'+
+         it.map(s=>'<button class="row'+(mode==='gone'?' gone':'')+'" data-act="st" data-v="'+s.id+'" aria-pressed="'+(mode==='gone'?hv.indexOf(s.id)<0:hv.indexOf(s.id)>=0)+'"><span class="tx"><b>'+s.uk+'</b></span><span class="ck sq">'+(mode==='gone'?XK:CK)+'</span></button>').join('')+'</details>'}).join('')};
+     if(sub){
+       h+='<div class="sec">Чого там немає?</div><div class="adv"><span>Нічого не відмічай, якщо є все. Відмічене '+'<b>викреслю</b>'+' — вправи на це заміню.</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні'+(gone.length?' · немає: '+gone.length:'')+'.</span></div>'+
+         '<div class="list">'+grp(ST.ST.filter(s=>pre.indexOf(s.id)>=0),'gone')+'</div>';
+       const rest=ST.ST.filter(s=>pre.indexOf(s.id)<0);
+       if(rest.length)h+='<div class="sec">Є ще щось? <span style="font-weight:400">необовʼязково</span></div><div class="list">'+grp(rest,'have')+'</div>';
+     }else{
+       h+='<div class="sec">Що в тебе є?</div><div class="adv"><span>'+(p==='home'?'Нічого немає — теж варіант: програма з власною вагою.':'Турнік і бруси вже відмічені. Додай, якщо є ще щось.')+'</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні.</span></div>'+
+         '<div class="list">'+grp(ST.ST.filter(s=>s.group!=='legs'&&s.group!=='upper'&&s.group!=='cardio'&&s.group!=='smith'&&!s.rare),'have')+'</div>';
+     }}
+   return top()+'<div class="body"><h1>Де тренуєш силу?</h1><p class="sub">Обери найближче. Далі — лише те, що відрізняється.</p>'+h+'</div>'+bar('Далі',!!p)},
  week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));
    const total=keys.reduce((t,k)=>t+(c.n[k]||0),0), adv=pl.week?weekAdvice(pl):[];
    let h=keys.map(k=>'<div class="sp"><div class="step"><b>'+SN[k]+'</b><div><button data-act="ndec" data-v="'+k+'" aria-label="Менше: '+SN[k]+'">−</button><output>'+(c.n[k]||0)+'</output><button data-act="ninc" data-v="'+k+'" aria-label="Більше: '+SN[k]+'">+</button></div></div>'+
      '<select data-f="mins:'+k+'" aria-label="Тривалість: '+SN[k]+'">'+F.RANGES.map(r=>'<option value="'+r[0]+'"'+((c.mins[k]||45)===r[0]?' selected':'')+'>'+r[1]+' на тренування</option>').join('')+'</select></div>').join('');
-   h+='<div class="sec">Дні, коли можеш</div><div class="dayp">'+DN.map((d,i)=>'<button data-act="free" data-v="'+i+'" aria-pressed="'+!!c.days[i]+'">'+d+'</button>').join('')+'</div>';
+   const nfree=c.days.filter(Boolean).length;
+   h+='<div class="sec">Дні, коли можеш тренуватись</div><div class="dayp">'+DN.map((d,i)=>'<button data-act="free" data-v="'+i+'" aria-pressed="'+!!c.days[i]+'" aria-label="'+DFULL[i]+(c.days[i]?': можу':': не можу')+'"><span class="mk">'+(c.days[i]?CK:XK)+'</span><b>'+d+'</b></button>').join('')+'</div>'+
+     '<p class="note">'+(nfree===7?'Усі сім днів вільні. Торкнись дня, в який не можеш, — приберу його.':'Вільних днів: '+nfree+' із 7. Закреслені дні лишаю без тренувань.')+'</p>';
    h+='<div class="sec">Тренувань на день, не більше</div><div class="seg">'+[1,2,3].map(n=>'<button data-act="perday" data-v="'+n+'" aria-pressed="'+(c.perDay===n)+'">'+n+'</button>').join('')+'</div>';
    h+='<div class="adv"><span><b>'+total+' на тиждень</b>'+(pl.week?' · '+pl.week.days.filter(L=>L.length).length+' днів із тренуваннями, '+pl.week.days.filter(L=>L.length>1).length+' — по два й більше':'')+'</span>'+
      (adv.length?adv.map(x=>'<span class="'+x[0]+'">'+x[1]+'</span>').join(''):'<span>Тиждень складається без компромісів. Розклад по днях — на наступному екрані.</span>')+'</div>';
    return top()+'<div class="body"><h1>Твій тиждень</h1><p class="sub">Я запропонував за твоєю ціллю й досвідом. Зміни кількість, тривалість і дні — розставлю сам.</p>'+h+'</div>'+bar('Далі',total>0)},
- body(){const x=a();
+ body(){const x=a(), miss=S.miss||[];
+   const sx=(v,t,s)=>'<button class="row" data-act="sex" data-v="'+v+'" aria-pressed="'+(x.sex===v)+'"><span class="tx"><b>'+t+'</b><small>'+s+'</small></span><span class="ck">'+CK+'</span></button>';
+   const fld=(id,k,label,attrs,val)=>'<div class="field'+(miss.indexOf(k)>=0&&!x[k]?' need':'')+'"><label for="'+id+'">'+label+'</label>'+nbtn(k)+'<input id="'+id+'" data-f="'+k+'" '+attrs+' value="'+esc(val||'')+'"></div>';
    return top()+'<div class="body"><h1>Трохи про тебе</h1><p class="sub">Для калорій, білка й пульсових зон. Що пропустиш — спитаю там, де знадобиться.</p>'+
-   '<div class="sec">Орієнтири для розрахунків</div><div class="pills">'+pill('sex','f','Жіночі',x.sex==='f')+pill('sex','m','Чоловічі',x.sex==='m')+pill('sex','','Не вказувати',x.sex==='')+'</div>'+
-   '<div class="list"><div class="field"><label for="bd">Дата народження</label><input id="bd" type="date" data-f="bday" value="'+esc(x.bday||'')+'"></div>'+
-   '<div class="field"><label for="ht">Зріст, см</label><input id="ht" type="number" inputmode="numeric" min="120" max="230" data-f="height" value="'+esc(x.height||'')+'" placeholder="—"></div>'+
-   '<div class="field"><label for="wt">Вага, кг</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" step="0.1" data-f="weight" value="'+esc(x.weight||'')+'" placeholder="—"></div></div></div>'+bar('Показати мій план',true)},
+   '<div class="sec">Орієнтири для розрахунків '+nbtn('sex')+'</div><div class="list">'+sx('f','Жіночі','трекер циклу, жіночі норми калорій і жиру')+sx('m','Чоловічі','чоловічі норми калорій і жиру')+sx('','Пропустити','суворіша межа калорій, без зауважень за статтю')+'</div>'+
+   '<div class="list">'+fld('bd','bday','Дата народження','type="date"',x.bday)+fld('ht','height','Зріст, см','type="number" inputmode="numeric" min="120" max="230" placeholder="—"',x.height)+
+   fld('wt','weight','Вага, кг','type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="—"',x.weight)+'</div></div>'+bar('Показати мій план',true)},
  plan(){const x=a(), pl=F.plan(x), wk=pl.week, c=pl.cfg;
    let h='<h1>Твій план</h1><p class="sub">Усе можна змінити — тут або пізніше.</p>';
    if(wk){
@@ -207,7 +235,7 @@ const V={
    h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp&&!pl.food.minor?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
      (pl.food.recomp&&!pl.food.minor?'<p>Калорії на рівні підтримки, білка багато: вага стоїть, а склад тіла міняється. Успіх видно по замірах, фото й робочих вагах.</p>':'')+
      (pl.food.minor?'<p class="w">До 18 років дефіцит калорій не ставимо: харчування на підтримці, білок у нормі.</p>':'')+
-     (pl.food.targets?'<p>Калорії й білок рахуються з твого зросту, ваги й віку за правилами застосунку.</p>':'<p>Щоб порахувати калорії й білок, бракує: '+pl.food.need.map(k=>({weight:'ваги',height:'зросту',bday:'дати народження',sex:'орієнтирів'}[k])).join(', ')+'.</p><div class="links"><button data-act="tobody">Додати зараз</button></div>')+'</div>';
+     (pl.food.targets?'<p>Калорії й білок рахуються з твого зросту, ваги й віку за правилами застосунку.</p>':'<p>Калорії й білок порахую, щойно буде '+pl.food.need.map(k=>({weight:'вага',height:'зріст',bday:'дата народження',sex:'відповідь про орієнтири'}[k])).join(', ')+'. Решту вже маю.</p><div class="links"><button data-act="tobody">Додати: '+pl.food.need.map(k=>({weight:'вагу',height:'зріст',bday:'дату народження',sex:'орієнтири'}[k])).join(', ')+'</button></div>')+'</div>';
    h+='<div class="card"><h2>Здоровʼя</h2><p>'+(pl.health.who?'Ціль тижня: 150 активних хвилин і 2 силові тренування — рекомендація ВООЗ для дорослих. Щодня: сон, пульс спокою, кроки.':'Щодня: сон і вага; з годинником — пульс спокою й відновлення.')+'</p><div class="links"><button data-act="stub2">Підключити Garmin</button></div></div>';
    h+='<div class="list"><button class="row" data-act="stub2"><span class="tx"><b>Травми чи обмеження</b></span><span class="end">Немає ›</span></button>'+
      (pr?'<button class="row" data-act="stub2"><span class="tx"><b>Як вести програму</b></span><span class="end">Мезоцикл ›</span></button>':'')+'</div>';
@@ -229,6 +257,7 @@ document.addEventListener('click',function(e){
   const act=b.dataset.act,v=b.dataset.v,x=a();
   if(act==='info'){e.stopPropagation();e.preventDefault();return sheet(v)}
   if(act==='close')return closeSheet();
+  if(act==='note'){e.stopPropagation();e.preventDefault();return note(v)}
   if(act==='pick'){closeSheet();setGoal(v);return fwd()}
   if(act==='start'){S.a={};S.ev=false;S.grp=null;return go('sports')}
   if(act==='restart'){S={scr:'welcome',a:{},ev:false,grp:null};keep();return draw()}
@@ -248,14 +277,15 @@ document.addEventListener('click',function(e){
   if(act==='free'){const c=F.weekOf(x);x.free=c.days.slice();x.free[+v]=x.free[+v]?0:1;if(!x.free.some(Boolean))x.free[+v]=1;return redraw()}
   if(act==='perday'){x.perDay=+v;return redraw()}
   if(act==='sex'){x.sex=v;return redraw()}
-  if(act==='tobody')return go('body'); if(act==='toweek')return go('week'); if(act==='save')return go('save'); if(act==='done')return go('done');
+  if(act==='tobody'){S.miss=F.plan(x).food.need;return go('body')} if(act==='toweek')return go('week'); if(act==='save')return go('save'); if(act==='done')return go('done');
   if(act==='stub2'){b.textContent='Відкриває наявний екран';b.disabled=true;return}
 });
 document.addEventListener('toggle',function(e){const d=e.target;if(d&&d.classList&&d.classList.contains('acc')){S.acc=d.open?d.dataset.g:(S.acc===d.dataset.g?null:S.acc);keep()}},true);
-document.addEventListener('change',function(e){const f=e.target.dataset&&e.target.dataset.f;if(!f)return;const x=a(),v=e.target.value;
+function field(e){const f=e.target.dataset&&e.target.dataset.f;if(!f)return;const x=a(),v=e.target.value;
   if(f==='evdate')x.event=Object.assign({},x.event,{date:v});else if(f==='bday')x.bday=v||undefined;
   else if(f.indexOf('mins:')===0){x.mins=Object.assign({},F.weekOf(x).mins);x.mins[f.slice(5)]=+v}
-  else x[f]=v?+v:undefined;keep()});
+  else x[f]=v?+v:undefined;keep()}
+document.addEventListener('input',field);document.addEventListener('change',field);
 draw();
 })();
 </script>
