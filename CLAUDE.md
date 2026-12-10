@@ -15,6 +15,12 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   mandatory and the baseline can only grow (`node test/ui-inventory.test.js --grow` adds new controls; the test fails
   if a committed key leaves the file).
 
+## Integrations and rights (Ivan, 10 Dec)
+
+- Integrations only through official APIs and within the service's terms: no unofficial libraries, no scraping, no
+  getting round limits. Data, images and sounds are our own or under a licence that allows the use. The legal frame
+  (trademarks, GDPR, app-store rules) is checked before the code is written.
+
 ## Design
 
 - Apple / Hevy-like. Monochrome, with `ok` / `warn` / `bad` as the only accent colours.

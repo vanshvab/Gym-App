@@ -1,0 +1,23 @@
+{
+ "html": "<div class=\"sectitle\">Measurements</div>\n<div class=\"card\"><p class=\"sm muted\" style=\"margin:0 0 12px\">Waist, chest, arms, thighs — what the scale can't see. On a bulk, a waist growing faster than the chest says the pace is too fast.</p><button class=\"btn block primary\" onclick=\"msSheet()\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"></path> <path d=\"m14.5 12.5 2-2\"></path> <path d=\"m11.5 9.5 2-2\"></path> <path d=\"m8.5 6.5 2-2\"></path> <path d=\"m17.5 15.5 2-2\"></path></svg>First measurements</button></div>",
+ "geo": {
+  "margin": "28px 0px 12px 0px",
+  "chain": [
+   "div.bodyscr",
+   "div.k-body",
+   "div.k-screen"
+  ],
+  "boxes": [
+   "div 0 0 339 33",
+   "div 0 45 339 164.5",
+   "p 20 65 299 58.5",
+   "button 20 135.5 299 54",
+   "svg 76 153.5 18 18",
+   "path 77.5 155 15 15",
+   "path 87 161.5 1.5 1.5",
+   "path 84.5 159 1.5 1.5",
+   "path 82.5 157 1.5 1.5",
+   "path 89 163.5 1.5 1.5"
+  ]
+ }
+}

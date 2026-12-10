@@ -1,0 +1,21 @@
+{
+ "html": "<div class=\"sectitle\">Цей тиждень</div>\n<div class=\"card actgrid\"><div><span class=\"tiny dim\">Силових</span><b class=\"num\">0</b></div><div><span class=\"tiny dim\">Кардіо</span><b class=\"num\">0</b></div><div><span class=\"tiny dim\">Час кардіо</span><b class=\"num\">0<i>год</i></b></div></div>",
+ "geo": {
+  "margin": "28px 0px 12px 0px",
+  "chain": [],
+  "boxes": [
+   "div 0 0 394 33",
+   "div 0 45 394 91.5",
+   "div 20 65 111.5 51.5",
+   "span 20 65 111.5 19.5",
+   "b 20 86.5 111.5 30",
+   "div 141.5 65 111.5 51.5",
+   "span 141.5 65 111.5 19.5",
+   "b 141.5 86.5 111.5 30",
+   "div 262.5 65 111.5 51.5",
+   "span 262.5 65 111.5 19.5",
+   "b 262.5 86.5 111.5 30",
+   "i 279 96.5 18 14"
+  ]
+ }
+}

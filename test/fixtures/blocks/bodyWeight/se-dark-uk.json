@@ -1,0 +1,46 @@
+{
+ "html": "<div class=\"sectitle\">Вага</div>\n<div class=\"card\"><div class=\"bhead\"><div><b class=\"num\">84<small> кг</small></b><span>07 груд. · −0,12 кг/тиждень · 0,14% ваги</span></div></div><div class=\"bwin\"><input type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" step=\"0.1\" id=\"bwin\" aria-label=\"Вага сьогодні, кг\" placeholder=\"84\" autocorrect=\"off\" spellcheck=\"false\" autocapitalize=\"off\"><button class=\"btn primary\" onclick=\"bodyBW()\">Записати</button></div><div class=\"chartbox\" style=\"margin-top:14px\"><svg class=\"chart\" viewBox=\"0 0 320 130\" role=\"img\" aria-label=\"Вага тіла\" style=\"color:var(--fg-2)\"><line x1=\"38\" y1=\"108.0\" x2=\"312\" y2=\"108.0\" stroke=\"currentColor\" stroke-width=\".5\" opacity=\".18\"></line><text x=\"33\" y=\"111.5\" font-size=\"12\" text-anchor=\"end\" fill=\"var(--fg-3)\">81</text><line x1=\"38\" y1=\"60.0\" x2=\"312\" y2=\"60.0\" stroke=\"currentColor\" stroke-width=\".5\" opacity=\".18\"></line><text x=\"33\" y=\"63.5\" font-size=\"12\" text-anchor=\"end\" fill=\"var(--fg-3)\">84</text><line x1=\"38\" y1=\"12.0\" x2=\"312\" y2=\"12.0\" stroke=\"currentColor\" stroke-width=\".5\" opacity=\".18\"></line><text x=\"33\" y=\"15.5\" font-size=\"12\" text-anchor=\"end\" fill=\"var(--fg-3)\">88</text><path d=\"M38.0 58.5 L65.4 53.9 L92.8 58.5 L120.2 63.1 L147.6 61.5 L175.0 58.5 L202.4 56.9 L229.8 63.1 L257.2 60.0 L284.6 58.5 L312.0 66.1 L 312.0 108 L 38 108 Z\" fill=\"var(--hi)\" opacity=\".06\"></path><path d=\"M38.0 58.5 L65.4 53.9 L92.8 58.5 L120.2 63.1 L147.6 61.5 L175.0 58.5 L202.4 56.9 L229.8 63.1 L257.2 60.0 L284.6 58.5 L312.0 66.1\" fill=\"none\" stroke=\"var(--hi)\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"></path><circle cx=\"38.0\" cy=\"58.5\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"65.4\" cy=\"53.9\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"92.8\" cy=\"58.5\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"120.2\" cy=\"63.1\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"147.6\" cy=\"61.5\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"175.0\" cy=\"58.5\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"202.4\" cy=\"56.9\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"229.8\" cy=\"63.1\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"257.2\" cy=\"60.0\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"284.6\" cy=\"58.5\" r=\"2\" fill=\"var(--hi)\"></circle><circle cx=\"312.0\" cy=\"66.1\" r=\"3.4\" fill=\"var(--hi)\"></circle><text x=\"38.0\" y=\"124\" font-size=\"12\" text-anchor=\"start\" fill=\"var(--fg-3)\">17 лист.</text><text x=\"312.0\" y=\"124\" font-size=\"12\" text-anchor=\"end\" fill=\"var(--fg-3)\">07 груд.</text></svg></div></div>",
+ "geo": {
+  "margin": "28px 0px 12px 0px",
+  "chain": [
+   "div.bodyscr",
+   "div.k-body",
+   "div.k-screen"
+  ],
+  "boxes": [
+   "div 0 0 339 33",
+   "div 0 45 339 294",
+   "div 20 65 299 52.5",
+   "div 20 65 206 52.5",
+   "b 20 65 206 30",
+   "small 67 78 20.5 16",
+   "span 20 101 206 16.5",
+   "div 20 131.5 299 52",
+   "input 20 131.5 181 52",
+   "button 209 131.5 110 52",
+   "div 20 197.5 299 121.5",
+   "svg 20 197.5 299 121.5",
+   "line 55.5 298.5 256 0",
+   "text 40 290.5 11 14",
+   "line 55.5 253.5 256 0",
+   "text 37 246 14 14",
+   "line 55.5 208.5 256 0",
+   "text 37 201 14 14",
+   "path 55.5 248 256 50.5",
+   "path 55.5 248 256 11.5",
+   "circle 53.5 250.5 3.5 3.5",
+   "circle 79 246 3.5 3.5",
+   "circle 105 250.5 3.5 3.5",
+   "circle 130.5 254.5 3.5 3.5",
+   "circle 156 253 3.5 3.5",
+   "circle 181.5 250.5 3.5 3.5",
+   "circle 207 249 3.5 3.5",
+   "circle 233 254.5 3.5 3.5",
+   "circle 258.5 251.5 3.5 3.5",
+   "circle 284 250.5 3.5 3.5",
+   "circle 308.5 256 6.5 6.5",
+   "text 55.5 302.5 40 14",
+   "text 268 302.5 43.5 14"
+  ]
+ }
+}

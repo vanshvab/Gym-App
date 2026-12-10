@@ -1,0 +1,41 @@
+{
+ "html": "<div class=\"card mechart\"><div class=\"mech\"><div><b class=\"num\">0 min</b><span>this week</span></div><span class=\"tiny dim\">12 weeks</span></div><div class=\"mebody\"><svg class=\"chart\" viewBox=\"0 0 320 170\" role=\"img\" aria-label=\"By week\" style=\"color:var(--fg-2)\"><line x1=\"2\" y1=\"148\" x2=\"318\" y2=\"148\" stroke=\"currentColor\" stroke-width=\".7\" opacity=\".22\"></line><line x1=\"2\" y1=\"83.0\" x2=\"318\" y2=\"83.0\" stroke=\"currentColor\" stroke-width=\".5\" opacity=\".11\"></line><line x1=\"2\" y1=\"18.0\" x2=\"318\" y2=\"18.0\" stroke=\"currentColor\" stroke-width=\".5\" opacity=\".11\"></line><rect x=\"6.7\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"33.1\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"59.4\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><text x=\"67.8\" y=\"163\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--fg-3)\">05 Oct</text><rect x=\"85.7\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"112.1\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"138.4\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><text x=\"146.8\" y=\"163\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--fg-3)\">26 Oct</text><rect x=\"164.7\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"191.1\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"217.4\" y=\"18.0\" width=\"16.9\" height=\"130.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><text x=\"225.8\" y=\"163\" font-size=\"12\" text-anchor=\"middle\" fill=\"var(--fg-3)\">16 Nov</text><rect x=\"243.7\" y=\"18.0\" width=\"16.9\" height=\"130.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"270.1\" y=\"18.0\" width=\"16.9\" height=\"130.0\" rx=\"3\" fill=\"color-mix(in srgb,var(--hi) 55%,transparent)\"></rect><rect x=\"296.4\" y=\"148.0\" width=\"16.9\" height=\"0.0\" rx=\"3\" fill=\"var(--hi)\"></rect><text x=\"318.0\" y=\"163\" font-size=\"12\" text-anchor=\"end\" fill=\"var(--fg-3)\">07 Dec</text></svg></div><div class=\"seg mech-seg\"><button aria-pressed=\"true\" onclick=\"mechS('dur')\">Duration</button><button aria-pressed=\"false\" onclick=\"mechS('vol')\">Volume</button><button aria-pressed=\"false\" onclick=\"mechS('sets')\">Sets</button><button aria-pressed=\"false\" onclick=\"mechS('bw')\">Weight</button></div></div>",
+ "geo": {
+  "margin": "18px 0px 0px 0px",
+  "chain": [],
+  "boxes": [
+   "div 0 0 339 312",
+   "div 16 18 307 44.5",
+   "div 16 18 73.5 44.5",
+   "b 16 18 73.5 24",
+   "span 16 46 73.5 16.5",
+   "span 276.5 22 46.5 16.5",
+   "div 16 72.5 307 163",
+   "svg 16 72.5 307 163",
+   "line 18 214.5 303 0",
+   "line 18 152.5 303 0",
+   "line 18 90 303 0",
+   "rect 22.5 214.5 16 0",
+   "rect 48 214.5 16 0",
+   "rect 73 214.5 16 0",
+   "text 62.5 218 37 15",
+   "rect 98 214.5 16 0",
+   "rect 123.5 214.5 16 0",
+   "rect 149 214.5 16 0",
+   "text 139 218 36 15",
+   "rect 174 214.5 16 0",
+   "rect 199.5 214.5 16 0",
+   "rect 224.5 90 16 124.5",
+   "text 214.5 218 37 15",
+   "rect 250 90 16 124.5",
+   "rect 275 90 16 124.5",
+   "rect 300.5 214.5 16 0",
+   "text 283 218 38 15",
+   "div 16 248 307 50",
+   "button 19 251 74 44",
+   "button 95 251 74 44",
+   "button 170.5 251 74 44",
+   "button 246.5 251 74 44"
+  ]
+ }
+}
