@@ -16,7 +16,7 @@ const path=require('path'),fs=require('fs');
   await tap('[data-act=goal][data-v=muscle]');
   await tap('[data-act=lvS][data-v=adv]');await tap('[data-act=lvE][data-v=mid]');await shot('level');await tap('[data-act=next]');
   await tap('[data-act=place][data-v=small]');await shot('place',true);
-  await p.click('details[data-g=legs] summary');await tap('[data-act=st][data-v=hack]');await shot('place-legs',true);await tap('[data-act=next]');
+  await p.click('details:has([data-act=st][data-v=hack]) summary');await tap('[data-act=st][data-v=hack]');await shot('place-legs',true);await tap('[data-act=next]');
   await shot('week',true);
   await tap('[data-act=ninc][data-v=swim]');await tap('[data-act=ninc][data-v=swim]');await tap('[data-act=perday][data-v="2"]');await shot('week-2',true);await tap('[data-act=next]');
   await tap('[data-act=sex][data-v=m]');await p.fill('#bd','1992-07-21');await p.dispatchEvent('#bd','change');await p.fill('#ht','183');await p.dispatchEvent('#ht','change');await p.fill('#wt','84');await p.dispatchEvent('#wt','change');await shot('body');await tap('[data-act=next]');

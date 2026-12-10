@@ -29,9 +29,9 @@ const GOAL={
  muscle:['Масонабір','Більше їжі, мʼязи ростуть','Їси трохи більше, ніж витрачаєш. Мʼязи ростуть, вага повільно йде вгору.',
    'Ставить фазу «масонабір» і темп набору за твоїм досвідом. Рахує калорії й білок, щотижня звіряє вагу з темпом і каже, коли додати чи прибрати їжі.',
    'Силові від 3 разів на тиждень, кожен мʼяз двічі. Обсяг росте з тижня в тиждень від мінімуму до межі відновлення, потім тиждень розвантаження.'],
- lose:['Сушка / Схуднення','Дефіцит калорій, мʼязи зберігаємо','Їси менше, ніж витрачаєш. Жир іде, мʼязи лишаються.',
-   'Ставить фазу «сушка» з темпом, який не зʼїдає мʼязи. Рахує калорії й підвищений білок, щотижня звіряє вагу з темпом.',
-   'Силові лишаються — саме вони зберігають мʼязи. Обсяг тримаємо рівним, робочі ваги не знижуємо. Ходьба й легке кардіо додають витрату.'],
+ lose:['Сушка / Схуднення','Дефіцит калорій, мʼязи намагаємось зберегти','Їси менше, ніж витрачаєш. Жир іде, мʼязи намагаємось зберегти.',
+   'Ставить фазу «сушка» з помірним темпом, щоб втратити якомога менше мʼязів. Рахує калорії й підвищений білок, щотижня звіряє вагу з темпом.',
+   'Силові лишаються — саме вони допомагають зберегти мʼязи. Обсяг тримаємо рівним, робочі ваги не знижуємо. Ходьба й легке кардіо додають витрату.'],
  recomp:['Рекомпозиція','Вага на місці: мʼязів більше, жиру менше','Вага стоїть, а склад тіла міняється: мʼязів більше, жиру менше.',
    'Калорії на рівні підтримки, білок на верхній межі норми. Успіх показує замірами, фото й робочими вагами, а не цифрою на вагах.',
    'Силові обовʼязкові, щонайменше двічі на тиждень. Обсяг росте з тижня в тиждень, як на масонаборі.'],
@@ -123,7 +123,7 @@ const NOTE={
    ['Без акценту','Усі групи отримують повний обсяг. У перші місяці в залі росте все, тож акцент ще не потрібен — але обрати його можна.']]],
  height:['Зріст',[['Навіщо','Разом із вагою й віком дає базову витрату калорій. Без зросту норму калорій і білка не порахувати.']]],
  weight:['Вага',[['Навіщо','Калорії, норма білка й темп набору чи сушки рахуються від ваги. Далі вага записується в «Здоровʼї», і застосунок щотижня звіряє її з темпом.']]]};
-function note(k){const N=NOTE[k];
+function note(k){const N=typeof NOTE[k]==='function'?NOTE[k]():NOTE[k];
   $sh.innerHTML='<div class="sh"><h3>'+N[0]+'</h3>'+N[1].map(x=>'<div><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join('')+'<button class="btn pri" data-act="close">Зрозуміло</button></div>';
   $sh.classList.add('on');
 }
@@ -133,6 +133,7 @@ const closeSheet=()=>{$sh.classList.remove('on');$sh.innerHTML=''};
 
 /* The emphasis: one question inside the program card, "none" chosen until the person picks. Every number under it
    is read off the app's own program logic for this number of days (FT, built by focus-table.js). */
+const kv=L=>'<dl class="kv">'+L.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl>';
 const times=n=>n+' '+(n===1?'раз':n>=2&&n<=4?'рази':'разів');
 const zkey=l=>FT.order.filter(z=>l.indexOf(z)>=0).join('+');
 if(FT)F.useFits((l,per)=>{const q=FT.days[per]&&FT.days[per].by[zkey(l)];return !!(q&&q.ok)});
@@ -153,13 +154,13 @@ function focusBlock(pr){
     '<button data-act="focus" data-v="" aria-pressed="'+!L.length+'">Без акценту</button>'+
     FT.order.map(f=>'<button data-act="focus" data-v="'+f+'" aria-pressed="'+(L.indexOf(f)>=0)+'"'+(off(f)?' aria-disabled="true"':'')+'>'+FT.zones[f].uk+'</button>').join('')+'</div>';
   if(S.fwhy)h+='<p class="w" role="status">'+S.fwhy+'</p>';
-  if(!L.length)return h+'<p>Усі групи мʼязів отримують повний обсяг і ростуть рівно. Акцент можна додати й пізніше.</p>';
+  if(!L.length)return h;
   h+='<div class="fnum'+(W.mus.length>2?' q':'')+'">'+W.mus.map(t=>'<div><em>'+t.uk+'</em><b>'+t.sets+' <i>сетів</i></b><u>'+times(t.freq)+' на тиждень</u>'+
       '<span>'+(t.sets0?'без акценту: '+t.sets0+' · '+times(t.freq0):'без акценту прямих сетів немає')+'</span></div>').join('')+'</div>'+
-    '<p>Решта груп — на обсязі, що втримує набране'+(W.week<W.week0?', тому тиждень легший: '+W.week+' сетів замість '+W.week0+'.':W.week===W.week0?'; тиждень той самий за обсягом — '+W.week+' сетів.':'; тиждень — '+W.week+' сетів, без акценту '+W.week0+'.')+' Це перший тиждень, далі обсяг '+(two?'зон':'зони')+' росте.</p>';
-  if(!D.same)h+='<p>Окремо на '+pr.per+' дн. акцент не написано — тиждень перебудовано з програми на '+D.from+'.</p>';
-  if(Math.min.apply(null,W.mus.map(t=>t.freq))<3)h+='<p class="w">Спеціалізація — це 3–4 тренування зони на тиждень, а тут виходить менше. Зона отримує більше обʼєму, ніж решта, але спеціалізацією це вже не є.</p>';
-  if(L.indexOf('necktraps')>=0)h+='<p>Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. Обʼєм на старті малий.</p>';
+    kv([['Решта груп','Тримає набране'],['Тиждень',W.week!==W.week0?W.week+' сетів замість '+W.week0:W.week+' сетів'],['Далі','Обсяг '+(two?'зон':'зони')+' росте щотижня']]);
+  if(!D.same)h+='<p>Тиждень перебудовано з програми на '+D.from+'.</p>';
+  if(Math.min.apply(null,W.mus.map(t=>t.freq))<3)h+='<p class="w">Зона тренується менше 3 разів на тиждень: обʼєму більше, але це ще не спеціалізація.</p>';
+  if(L.indexOf('necktraps')>=0)h+='<p>Шия — в кінці тренувань, обʼєм на старті малий.</p>';
   return h;
 }
 /* what the week's notes say, in words a person reads */
@@ -199,7 +200,7 @@ function whyLines(pl){
 const V={
  welcome(){const r=(act,v,t,s)=>'<button class="row" data-act="'+act+'"'+(v?' data-v="'+v+'"':'')+'><span class="tx"><b>'+t+'</b><small>'+s+'</small></span><span class="end">›</span></button>';
    return'<div class="body"><div class="brand">OVERHUMAN</div><div class="hero"><h1>Зберемо твій план</h1>'+
-   '<p class="sub" style="margin:0">Пʼять–сім коротких запитань, до хвилини. Будь-яке можна пропустити й відповісти пізніше — там, де воно знадобиться.</p></div>'+
+   '<p class="sub" style="margin:0">До хвилини. Будь-яке запитання можна пропустити.</p></div>'+
    '<div class="list">'+r('stub','auth','Вже маю акаунт','Увійти й продовжити зі своїми даними')+r('stub','import','Перенести дані','Hevy, MacroFactor, CSV, програма з PDF чи фото')+
 '</div>'+
    '<div class="proto"><span>Лише в прототипі — у застосунку цього не буде</span><button data-act="people">Готові сценарії для перевірки ›</button></div></div>'+
@@ -211,12 +212,12 @@ const V={
  people(){return top()+'<div class="body"><h1>Готові сценарії</h1><p class="sub">Тап відкриває план цієї людини. «Назад» проведе її запитаннями у зворотному порядку.</p><div class="list">'+
    PEOPLE.map((p,i)=>'<button class="row" data-act="person" data-v="'+i+'"><span class="tx"><b>'+esc(p[0])+'</b><small>'+F.path(p[1]).length+' запитань</small></span><span class="end">›</span></button>').join('')+'</div></div>'},
  sports(){const s=a().sports||[];
-   return top()+'<div class="body"><h1>Чим займаєшся або плануєш?</h1><p class="sub">Можна кілька — далі налаштуємо кожне окремо.</p><div class="tiles">'+
+   return top()+'<div class="body"><h1>Чим займаєшся або плануєш?</h1><p class="sub">Можна кілька.</p><div class="tiles">'+
    Object.keys(SPORT).map(k=>'<button class="tile" data-act="sport" data-v="'+k+'" aria-pressed="'+(s.indexOf(k)>=0)+'"><b>'+SPORT[k][0]+'</b><span>'+SPORT[k][1]+'</span></button>').join('')+
    '<button class="tile" data-act="sport" data-v="none" aria-pressed="'+(s[0]==='none')+'"><b>Поки нічим</b><span>хочу почати</span></button></div></div>'+bar('Далі',s.length>0)},
  goal(){const gs=F.goalGroups(a()), cur=a().goal;
    /* three short sections, everything in view: nothing to open, no arrow (Ivan, 10 Dec) */
-   return top()+'<div class="body"><h1>Що зараз головне?</h1><p class="sub">Одне. Змінити можна будь-коли. Натисни ⓘ, щоб побачити, що це і який буде план.</p>'+
+   return top()+'<div class="body"><h1>Що зараз головне?</h1><p class="sub">Одне. Змінити можна будь-коли.</p>'+
    gs.map(g=>'<div class="sec">'+GROUP[g.id]+'</div><div class="list">'+g.goals.map(k=>row({act:'goal',v:k,b:GOAL[k][0],s:GOAL[k][1],on:cur===k,end:ibtn(k)})).join('')+'</div>').join('')+'</div>'},
  level(){const l=a().level||{}, e=F.endur(a());let h='';
    if(F.hasS(a()))h+='<div class="sec">Рівень у силових</div><div class="list">'+LV_S.map(x=>row({act:'lvS',v:x[0],b:x[1],s:x[2],on:l.strength===x[0]})).join('')+'</div>';
@@ -236,15 +237,15 @@ const V={
        return'<details class="acc"'+(S.acc===key?' open':'')+' data-g="'+key+'"><summary><b>'+g[1]+'</b><span class="'+(n&&mode==='gone'?'neg':'')+'">'+(mode==='gone'?(n?'немає: '+n:'є все'):(n?'є: '+n:'—'))+'</span><span class="chev" aria-hidden="true">'+CHEV+'</span></summary>'+
          it.map(s=>'<button class="row'+(mode==='gone'?' gone':'')+'" data-act="st" data-v="'+s.id+'" aria-pressed="'+(mode==='gone'?hv.indexOf(s.id)<0:hv.indexOf(s.id)>=0)+'"><span class="tx"><b>'+s.uk+'</b>'+(s.hint?'<small>'+s.hint+'</small>':'')+'</span><span class="ck sq">'+(mode==='gone'?XK:CK)+'</span></button>').join('')+'</details>'}).join('')};
      if(sub){
-       h+='<div class="sec">Чого там немає?</div><div class="adv"><span>Нічого не відмічай, якщо є все. Відмічене '+'<b>викреслю</b>'+' — вправи на це заміню.</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні'+(gone.length?' · немає: '+gone.length:'')+'.</span></div>'+
+       h+='<div class="sec">Чого там немає?<i>'+can+' із '+CAT.length+' вправ</i></div>'+
          '<div class="list">'+grp(ST.ST.filter(s=>pre.indexOf(s.id)>=0),'gone')+'</div>';
        const rest=ST.ST.filter(s=>pre.indexOf(s.id)<0);
        if(rest.length)h+='<div class="sec">Є ще щось? <span style="font-weight:400">необовʼязково</span></div><div class="list">'+grp(rest,'have')+'</div>';
      }else{
-       h+='<div class="sec">Що в тебе є?</div><div class="adv"><span>'+(p==='home'?'Нічого немає — теж варіант: програма з власною вагою.':'Турнік і бруси вже відмічені. Додай, якщо є ще щось.')+'</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні.</span></div>'+
+       h+='<div class="sec">Що в тебе є?<i>'+can+' із '+CAT.length+' вправ</i></div>'+
          '<div class="list">'+grp(ST.ST.filter(s=>s.group!=='legs'&&s.group!=='upper'&&s.group!=='cardio'&&s.group!=='smith'&&!s.rare),'have')+'</div>';
      }}
-   return top()+'<div class="body"><h1>Де проходять силові тренування?</h1><p class="sub">Обери найближче. Далі — лише те, що відрізняється.</p>'+h+'</div>'+bar('Далі',!!p)},
+   return top()+'<div class="body"><h1>Де проходять силові тренування?</h1>'+h+'</div>'+bar('Далі',!!p)},
  week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));
    const total=keys.reduce((t,k)=>t+(c.n[k]||0),0), adv=pl.week?weekAdvice(pl):[];
    const where=(ST.PLACE.filter(p=>p[0]===a().place)[0]||[])[1];
@@ -257,11 +258,11 @@ const V={
    h+='<div class="sec">Тренувань на день, не більше</div><div class="seg">'+[1,2,3].map(n=>'<button data-act="perday" data-v="'+n+'" aria-pressed="'+(c.perDay===n)+'">'+n+'</button>').join('')+'</div>';
    h+='<div class="adv"><span><b>'+total+' на тиждень</b>'+(pl.week?' · '+pl.week.days.filter(L=>L.length).length+' днів із тренуваннями, '+pl.week.days.filter(L=>L.length>1).length+' — по два й більше':'')+'</span>'+
      (adv.length?adv.map(x=>'<span class="'+x[0]+'">'+x[1]+'</span>').join(''):'<span>Тиждень складається без компромісів. Розклад по днях — на наступному екрані.</span>')+'</div>';
-   return top()+'<div class="body"><h1>Твій тиждень</h1><p class="sub">Я запропонував за твоєю ціллю й досвідом. Зміни кількість, тривалість і дні — розставлю сам.</p>'+h+'</div>'+bar('Далі',total>0)},
+   return top()+'<div class="body"><h1>Твій тиждень</h1><p class="sub">Запропоновано за ціллю й досвідом. Усе можна змінити.</p>'+h+'</div>'+bar('Далі',total>0)},
  body(){const x=a(), miss=S.miss||[];
    const sx=(v,t,s)=>'<button class="row" data-act="sex" data-v="'+v+'" aria-pressed="'+(x.sex===v)+'"><span class="tx"><b>'+t+'</b><small>'+s+'</small></span><span class="ck">'+CK+'</span></button>';
    const fld=(id,k,label,attrs,val)=>'<div class="field'+(miss.indexOf(k)>=0&&!x[k]?' need':'')+'"><label for="'+id+'">'+label+'</label>'+nbtn(k)+'<input id="'+id+'" data-f="'+k+'" '+attrs+' value="'+esc(val||'')+'"></div>';
-   return top()+'<div class="body"><h1>Трохи про тебе</h1><p class="sub">Для калорій, білка й пульсових зон. Що пропустиш — спитаю там, де знадобиться.</p>'+
+   return top()+'<div class="body"><h1>Трохи про тебе</h1><p class="sub">Для калорій, білка й пульсових зон.</p>'+
    '<div class="sec">Орієнтири для розрахунків '+nbtn('sex')+'</div><div class="list">'+sx('f','Жіночі','трекер циклу, жіночі норми калорій і жиру')+sx('m','Чоловічі','чоловічі норми калорій і жиру')+sx('','Пропустити','суворіша межа калорій, без зауважень за статтю')+'</div>'+
    '<div class="list">'+fld('bd','bday','Дата народження','type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="ДД.ММ.РРРР"',dateShown('bday',x.bday))+fld('ht','height','Зріст, см','type="number" inputmode="numeric" min="120" max="230" placeholder="—"',x.height)+
    fld('wt','weight','Вага, кг','type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="—"',x.weight)+'</div></div>'+bar('Показати мій план',true)},
@@ -282,15 +283,26 @@ const V={
    }
    const pr=pl.program;
    if(pr){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, r=F.RANGES.filter(q=>q[0]===c.mins.strength)[0];
+     const st=F.STYLE[pr.style], mn=x=>String(x/60).replace('.',','), strong=pr.style==='strength';
+     const startT=pr.start==='mev'?'Найменший обсяг для росту':pr.start==='history'?'З твоєї історії':'Середній обсяг';
+     NOTE.style=()=>strong?['Стиль — сила',[
+        ['Що це','Мета — піднімати більше в головних вправах. Тому в них мало повторів, довгий відпочинок і '+st.rir.join('–')+' повтори в запасі.'],
+        ['Як росте навантаження','Спершу вага: вона додається, коли всі сети лишаються в межах запасу. Сетів менше, ніж для росту мʼязів, — вирішують вага й техніка.'],
+        ['Решта вправ','Допоміжні вправи йдуть як для росту мʼязів: '+F.STYLE.hypertrophy.reps.join('–')+' повторів.']]]
+      :['Стиль — ріст мʼязів',[
+        ['Що це','Повторів більше, відпочинок коротший. Спершу ростуть повтори, потім вага.'],
+        ['Старт',pr.start==='mev'?'Із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.'],
+        ['Як росте навантаження',pr.hold?'Обсяг тримаємо рівним, не нарощуємо.':'Обсяг росте з тижня в тиждень, потім тиждень розвантаження.']]
+        .concat(pr.cap&&r?[['Скільки вміщується','У '+r[1]+' вміщується близько '+pr.cap+' робочих сетів на тренування. Яким мʼязам цього мало до мінімуму для росту, покажу на плані програми.']]:[])];
      h+='<div class="card"><h2>'+PROG[pr.id]+(pr.focus.length?' · '+pr.focus.map(k=>FT.zones[k].uk).join(' + '):'')+' <span>'+pr.per+' дн. на тиждень</span></h2>'+
-     (pr.style==='strength'?'<p><b>Стиль — сила.</b> Головні вправи: '+F.STYLE.strength.reps.join('–')+' повторів, '+F.STYLE.strength.rir.join('–')+' в запасі, відпочинок '+F.STYLE.strength.rest.map(x=>x/60).join('–')+' хв; спершу росте вага. Решта вправ — як для росту мʼязів.</p>':'')+
-     (pr.style==='strength'?'<p>Сетів менше, ніж для росту мʼязів: вирішують вага й техніка. Вага додається, коли всі сети лишаються в межах запасу.</p>':'<p>'+(pr.start==='mev'?'Старт із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.')+
-     (pr.hold?' Обсяг тримаємо рівним, не нарощуємо.':' Обсяг росте з тижня в тиждень, потім розвантаження.')+'</p>')+
-     (pr.cap&&r?'<p>У '+r[1]+' вміщується близько '+pr.cap+' робочих сетів на тренування. Яким мʼязам цього мало до мінімуму для росту, покажу на плані програми.</p>':'')+
-     '<p>Вправи — лише з того, що є: '+can+' із '+CAT.length+' у каталозі.'+(pr.why==='nothing'?' Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.':'')+'</p>'+
+     '<h3>'+(strong?'Сила':'Ріст мʼязів')+nbtn('style')+(strong?'<i>головні вправи</i>':'')+'</h3>'+
+     '<div class="fnum s3"><div><em>Повтори</em><b>'+st.reps.join('–')+'</b></div><div><em>У запасі</em><b>'+(!strong&&pr.start==='mev'?'3':st.rir.join('–'))+'</b></div><div><em>Відпочинок</em><b>'+st.rest.map(mn).join('–')+' <i>хв</i></b></div></div>'+
+     kv((strong?[['Прогрес','Спершу вага'],['Решта вправ','Як для росту мʼязів']]
+              :[['Старт',startT],['Обсяг',pr.hold?'Рівний':'Росте щотижня']].concat(pr.cap&&r?[['За тренування','≈ '+pr.cap+' сетів']]:[]))
+        .concat([['Доступні вправи',can+' із '+CAT.length]]))+
+     (pr.why==='nothing'?'<p class="w">Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.</p>':'')+
      (pr.focusable?focusBlock(pr):'')+
      '<h3>Мобільність'+nbtn('mobility')+'</h3><div class="fx" role="group" aria-label="Мобільність"><button data-act="mob" data-v="" aria-pressed="'+!x.mobility+'">Без неї</button><button data-act="mob" data-v="1" aria-pressed="'+!!x.mobility+'">'+F.MOBILITY.mins+' хв після тренування</button></div>'+
-     (pl.mobility?'<p>Короткий блок після кожного силового: рухи на суглоби, які працювали, і утримання по 30 секунд. Тренування не замінює.</p>':'')+
      '<div class="links"><button data-act="stub2">Інша програма</button><button data-act="stub2">Свій план</button><button data-act="stub2">Перенести програму</button></div></div>'}
    const PH={bulk:'Масонабір',cut:'Сушка',maintain:'Підтримка'};
    h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
@@ -305,7 +317,7 @@ const V={
  save(){return top()+'<div class="body"><h1>Зберегти план?</h1><p class="sub">З акаунтом план і тренування будуть на всіх твоїх пристроях. Теперішній екран входу, без змін.</p></div>'+
    '<div class="bar"><button class="btn pri" data-act="done">Продовжити з Google</button><button class="btn" data-act="done">Код на пошту</button><button class="btn txt" data-act="done">Поки без акаунта</button></div>'},
  done(){const pl=F.plan(a()), T={gym:'Спорт · Зал',run:'Спорт · Біг',bike:'Спорт · Вело',swim:'Спорт · Плавання',other:'Спорт · Інше'}[pl.lead];
-   return top()+'<div class="body"><div class="hero"><h1>Готово</h1><p class="sub" style="margin:0">Застосунок відкривається на «'+T+'»'+(pl.program?' з першим тренуванням програми.':'.')+' Перемикач у «Спорті» й «Аналітиці» вже стоїть на твоєму виді спорту.</p></div></div>'+
+   return top()+'<div class="body"><div class="hero"><h1>Готово</h1><p class="sub" style="margin:0">Застосунок відкривається на «'+T+'»'+(pl.program?' з першим тренуванням програми.':'.')+'</p></div></div>'+
    '<div class="bar"><button class="btn pri" data-act="restart">Пройти ще раз</button><button class="btn" data-act="people">Готові сценарії</button></div>'}
 };
 function draw(){$.innerHTML=(V[S.scr]||V.welcome)()}
