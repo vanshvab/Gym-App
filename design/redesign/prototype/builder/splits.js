@@ -7,10 +7,15 @@
    heavy work first, every muscle twice a week), not copied from anyone's program. check-splits.js holds them to the
    same checks test/domain.test.js runs on the programs the app already has.
 
-   `per` days a week, `freq` the headline: how often each of the eight big muscles is trained. */
+   `per` days a week, `freq` the headline: how often each of the eight big muscles is trained.
+   `first` marks the templates Ivan chose to add first (10 Dec, 21:51): Upper/Lower on four or five days (four is the
+   library's own ul4), PPL + Upper/Lower on five, Full Body on three with dumbbells at home, Full Body on four with an
+   arms and weak-points day. PPL on three days is not written at all: every muscle once a week, under the project's
+   floor of twice. The size of a five-day week follows the two reference programs (the project's private notes): about
+   90 working sets, 15–21 a day, 5–8 movements a day, two or three sets a movement. */
 (function(root){
 const SPLITS=[
- {id:'ulppl5',n:'Upper/Lower + PPL · 5 дн.',en:'Upper/Lower + PPL · 5 days',per:5,freq:2,time:'50–65',
+ {id:'ulppl5',n:'PPL + Upper/Lower · 5 дн.',en:'PPL + Upper/Lower · 5 days',per:5,freq:2,first:true,time:'50–65',
   why:'Пʼять днів без дня, де мʼяз працює раз на тиждень: кожна група двічі — раз у дні PPL і раз у дні Upper або Lower.',
   days:[
    ['Push', ['press',3,6,10],['ohp',3,8,12],['fly',2,12,20],['lateral',4,12,20],['tricep',4,10,15]],
@@ -18,7 +23,7 @@ const SPLITS=[
    ['Legs', ['squat',3,6,10],['hinge',3,6,10],['legext',2,12,20],['legcurl',2,10,15],['calf',3,10,15],['abs',3,10,20]],
    ['Upper',['incline',3,8,12],['row',3,8,12],['pull',3,10,15],['lateral',4,15,25],['bicep',3,10,15],['bicep',2,12,20],['tricep',3,12,20]],
    ['Lower',['squat',3,10,15],['legcurl',3,10,15],['legext',2,15,25],['thrust',2,8,12],['calf',3,12,20],['abs',3,10,20]]]},
- {id:'ul5',n:'Upper/Lower + Arms · 5 дн.',en:'Upper/Lower + Arms · 5 days',per:5,freq:2,time:'45–60',
+ {id:'ul5',n:'Upper/Lower + Arms · 5 дн.',en:'Upper/Lower + Arms · 5 days',per:5,freq:2,first:true,time:'45–60',
   why:'Upper/Lower із пʼятим коротким днем: руки й дельти отримують третє тренування свіжими, а дні Upper стають коротшими.',
   /* the fifth day carries two "weak point" slots; with no emphasis chosen they go to the delts */
   days:[
@@ -33,6 +38,15 @@ const SPLITS=[
    ['Upper',    ['press',3,6,10],['row',3,6,10],['pull',4,8,12],['lateral',4,12,20],['bicep',3,10,15],['bicep',3,12,20],['tricep',3,10,15]],
    ['Lower',    ['squat',3,6,10],['hinge',3,6,10],['legext',2,10,15],['legcurl',2,10,15],['calf',4,10,15],['abs',3,10,20]],
    ['Full Body',['squat',3,10,15],['incline',3,8,12],['pull',3,8,12],['legcurl',2,12,20],['lateral',4,15,25],['bicep',4,10,15],['tricep',3,12,20],['calf',2,12,20]]]},
+ {id:'fb4arms',n:'Full Body + Arms · 5 дн.',en:'Full Body + Arms · 5 days',per:5,freq:2,first:true,time:'45–55',
+  why:'Чотири тренування на все тіло й короткий пʼятий день: руки й дельти окремо, тому дні Full Body коротші.',
+  /* as in ul5, the last two slots of the fifth day are the weak-point slots; with no emphasis they go to the delts */
+  days:[
+   ['Full Body A',['squat',3,6,10],['press',3,6,10],['row',3,8,12],['legcurl',2,10,15],['lateral',3,12,20],['calf',3,10,15]],
+   ['Full Body B',['hinge',3,6,10],['pull',3,8,12],['incline',3,8,12],['legext',2,12,20],['bicep',3,10,15],['tricep',3,10,15]],
+   ['Full Body C',['squat',3,10,15],['row',3,10,15],['fly',2,12,20],['legcurl',3,10,15],['lateral',3,15,25],['abs',3,10,20]],
+   ['Full Body D',['pull',3,10,15],['press',2,10,15],['legext',2,15,25],['thrust',2,8,12],['calf',3,12,20],['bicep',2,12,20],['tricep',2,12,20]],
+   ['Arms',       ['bicep',3,10,15],['tricep',4,10,15],['bicep',3,12,20],['lateral',4,15,25],['rear',3,15,25]]]},
  {id:'fb4',n:'Full Body · 4 дн.',en:'Full Body · 4 days',per:4,freq:2,time:'50–60',
   why:'Чотири коротші тренування на все тіло: кожна група 3–4 рази на тиждень малими порціями.',
   days:[
@@ -40,7 +54,7 @@ const SPLITS=[
    ['Full Body B',['hinge',3,6,10],['pull',3,8,12],['incline',3,8,12],['legext',2,12,20],['lateral',3,15,25],['bicep',2,12,20],['tricep',2,12,20]],
    ['Full Body C',['squat',3,10,15],['row',3,10,15],['fly',2,12,20],['legcurl',3,10,15],['lateral',2,12,20],['bicep',3,10,15],['calf',2,12,20],['abs',3,10,20]],
    ['Full Body D',['pull',3,10,15],['press',2,10,15],['legcurl',2,12,20],['legext',2,15,25],['lateral',3,15,25],['bicep',2,12,20],['tricep',3,10,15],['calf',2,15,25]]]},
- {id:'dbfb3',n:'Гантелі вдома · Full Body · 3 дн.',en:'Dumbbells at home · Full Body · 3 days',per:3,freq:2,home:1,time:'55–65',
+ {id:'dbfb3',n:'Гантелі вдома · Full Body · 3 дн.',en:'Dumbbells at home · Full Body · 3 days',per:3,freq:2,home:1,first:true,time:'55–65',
   why:'Пара гантелей і лава або підлога, три дні. Для тих, кому чотири дні вдома забагато.',
   days:[
    ['Full Body A',['dsplit',3,8,12],['dpress',3,6,12],['drow',4,8,12],['drdl',3,8,12],['dlat',3,12,20],['dcurl',4,10,15],['dtri',2,10,15],['dcalf',2,10,15]],

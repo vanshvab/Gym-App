@@ -31,6 +31,12 @@ S.SPLITS.forEach(function(p){const tag=p.id, bad=m=>fail.push(tag+': '+m);
     Object.keys(s.per).forEach(k=>{if(s.per[k]>MUSCLE)bad(s.name+' '+k+' '+s.per[k]+' sets in one session')})});
   Object.keys(M.dir).forEach(k=>{const L=X.MUS[k],n=M.dir[k];if(n>L.mav)bad(k+' '+n+' above MAV '+L.mav);if(!L.opt&&n<Math.max(L.mev,1))bad(k+' '+n+' below MEV '+L.mev)});
   BIG.forEach(k=>{if(!(M.dir[k]>0))bad(k+' untrained');else if(M.freq[k]<p.freq)bad(k+' only '+M.freq[k]+'x a week')});
+  /* the size of a week, against the two reference programs (numbers written from the project's private notes, not
+     from this code): five days carry 80–95 working sets, 15–21 a day; at least three slots in four are 2 or 3 sets */
+  if(p.per===5){if(M.total<80||M.total>95)bad('five-day week of '+M.total+' sets, the references carry about 90');
+    M.sess.forEach(s=>{if(s.tot<15||s.tot>21)bad(s.name+' '+s.tot+' sets, the references carry 15–21 a day')})}
+  {const all=[].concat.apply([],p.days.map(d=>d.slice(1))), n23=all.filter(s=>s[1]===2||s[1]===3).length;
+   if(n23/all.length<0.75)bad('only '+Math.round(100*n23/all.length)+' % of slots are 2 or 3 sets')}
   /* one movement, one place in a day */
   days.forEach(d=>{const ids=d.slots.map(s=>s.exId);if(new Set(ids).size!==ids.length)bad(d.name+' has the same movement twice')});
   /* heavy work first: a day never opens with an isolation movement while it holds a compound */
@@ -45,13 +51,16 @@ S.SPLITS.forEach(function(p){const tag=p.id, bad=m=>fail.push(tag+': '+m);
   /* a semi-deload of this split still trains every big muscle */
   BIG.forEach(k=>{if(Math.round(M.dir[k]*S.DELOAD.semi.vol)<1)bad('semi-deload leaves '+k+' untrained')});
   out.push({p,days,M})});
+/* what Ivan chose to add first, by hand: four templates, and no three-day PPL anywhere */
+if(S.SPLITS.filter(p=>p.first).map(p=>p.id).sort().join()!=='dbfb3,fb4arms,ul5,ulppl5')fail.push('the first four are '+S.SPLITS.filter(p=>p.first).map(p=>p.id).join());
+S.SPLITS.forEach(p=>{if(p.per===3&&p.days.some(d=>/^(Push|Pull|Legs)/.test(d[0])))fail.push(p.id+': PPL on three days trains a muscle once a week')});
 S.CHAINS.forEach(c=>c.of.forEach(id=>{if(!S.BLOCKS.some(b=>b.id===id))fail.push('chain '+c.id+' names '+id)}));
 if(!(S.DELOAD.full.vol<S.DELOAD.semi.vol&&S.DELOAD.semi.vol<1))fail.push('deloads out of order');
 /* the same measure on the app's own library, so the two can be read side by side */
 const lib=['fb3','ul4','ppl6'].map(id=>({id,M:measure(written(X.RAW[id]))}));
 const md=process.argv.includes('--md');
 out.forEach(function(o){const p=o.p,M=o.M;
-  if(md){console.log('\n**'+p.en.split(' · ')[0]+'** (`'+p.id+'`, '+p.per+' дн., '+M.total+' сетів на тиждень)\n');
+  if(md){console.log('\n**'+p.en.split(' · ')[0]+'** (`'+p.id+'`, '+p.per+' дн., '+M.total+' сетів на тиждень'+(p.first?', перша черга':'')+')\n');
     console.log('| День | Сетів | Вправи (сети × повтори) |\n|---|---|---|');
     o.days.forEach(d=>console.log('| '+d.name+' | '+d.slots.reduce((a,s)=>a+s.sets,0)+' | '+d.slots.map(s=>X.exById(s.exId).name+' '+s.sets+'×'+s.repLow+'–'+s.repHigh).join(' · ')+' |'));
     console.log('\nНа тиждень: '+BIG.map(k=>X.MUS[k].n.toLowerCase()+' '+M.dir[k]+' ('+M.freq[k]+'×)').join(', ')+'.')}
