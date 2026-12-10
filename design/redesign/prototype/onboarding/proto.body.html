@@ -5,6 +5,7 @@
 <script>/*WEEK*/</script>
 <script>/*FLOW*/</script>
 <script>const CAT=/*CAT*/[];</script>
+<script>const FT=/*FOCUS*/null;</script>
 <script>
 (function(){
 const F=window.OBF, W=window.OBW, ST=window.OBS, $=document.getElementById('app'), $sh=document.getElementById('sheet');
@@ -109,15 +110,52 @@ const NOTE={
    ['Чоловічі','Нижня межа калорій — від 30 ккал на кг безжирової маси, орієнтири жиру — 10 / 15 / 20 %, клітковина — від 35 г. На схемах мʼязів — чоловіча фігура.'],
    ['Пропустити','Беру суворішу межу калорій і не показую зауважень, що залежать від статі. Вказати можна будь-коли в профілі.']]],
  bday:['Дата народження',[['Навіщо','З віку рахуються калорії й пульсові зони. До 18 років застосунок не ставить дефіцит калорій.'],['Чому повна дата','Вік міняється в день народження, а не першого січня: з роком без дати розрахунки пів року були б на рік неточні.']]],
+ focus:['Акцент',[['Що це','Одна зона, яку ростимо швидше за решту. Вона отримує більше сетів і частіше стоїть у тижні.'],
+   ['Як із цим працює застосунок','Решта груп переходить на обсяг, що втримує набране. Тому тиждень не важчає, а сил на акцент вистачає. '+(FT?(function(){const c=FT.days[4].by.chest,m=c.mus[0];return'Приклад на 4 дні, груди: '+m.sets0+' → '+m.sets+' сетів, '+m.freq0+' → '+m.freq+' рази на тиждень; увесь тиждень '+c.week0+' → '+c.week+' сетів.'})():'')],
+   ['Одна або дві зони','Акцент — це обмін: зона бере сили, які вивільняє решта тіла. Дві зони вміщуються не завжди, і застосунок перевіряє кожну пару за своєю програмою для твоєї кількості днів: тренування не довше за стелю, тиждень не важчий, ніж без акценту, кожна зона отримує стільки ж, як сама. Не беруться разом зони, де одна втомлює другу: груди й руки (трицепс), спина й руки (біцепс), спина й дельти, ноги й сідничні. Три зони не пропонуються: на 3–5 днів тиждень із ними здебільшого важчий, ніж узагалі без акценту.'],
+   ['Скільки триває','Один мезоцикл. Після нього — інша зона або програма без акценту. Змінити можна в «Спорт · Зал».'],
+   ['Без акценту','Усі групи отримують повний обсяг. У перші місяці в залі росте все, тож акцент ще не потрібен — але обрати його можна.']]],
  height:['Зріст',[['Навіщо','Разом із вагою й віком дає базову витрату калорій. Без зросту норму калорій і білка не порахувати.']]],
  weight:['Вага',[['Навіщо','Калорії, норма білка й темп набору чи сушки рахуються від ваги. Далі вага записується в «Здоровʼї», і застосунок щотижня звіряє її з темпом.']]]};
 function note(k){const N=NOTE[k];
   $sh.innerHTML='<div class="sh"><h3>'+N[0]+'</h3>'+N[1].map(x=>'<div><h4>'+x[0]+'</h4><p>'+x[1]+'</p></div>').join('')+'<button class="btn pri" data-act="close">Зрозуміло</button></div>';
   $sh.classList.add('on');
 }
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 const nbtn=k=>'<span class="ibtn" role="button" tabindex="0" data-act="note" data-v="'+k+'" aria-label="Навіщо це">'+INFO+'</span>';
 const closeSheet=()=>{$sh.classList.remove('on');$sh.innerHTML=''};
 
+/* The emphasis: one question inside the program card, "none" chosen until the person picks. Every number under it
+   is read off the app's own program logic for this number of days (FT, built by focus-table.js). */
+const times=n=>n+' '+(n===1?'раз':n>=2&&n<=4?'рази':'разів');
+const zkey=l=>FT.order.filter(z=>l.indexOf(z)>=0).join('+');
+if(FT)F.useFits((l,per)=>{const q=FT.days[per]&&FT.days[per].by[zkey(l)];return !!(q&&q.ok)});
+/* why a second zone does not go with the first on this number of days — the limit it breaks, in the app's own numbers */
+function pairWhy(a,b,per){
+  const q=FT.days[per].by[zkey([a,b])], w=q.why[0], A=FT.zones[a].uk, B=FT.zones[b].uk, both='«'+A+'» і «'+B+'»';
+  if(w.code==='apart')return both+' разом не беруться: рухи зони «'+FT.zones[w.by].uk+'» втомлюють '+w.kUk.toLowerCase()+' раніше, ніж до зони «'+FT.zones[w.of].uk+'» дійде черга. Акцент має сенс, коли зона працює свіжою. Обери одну зараз, другу — наступним блоком.';
+  if(w.code==='heavy')return both+' разом на '+per+' дн. — це '+w.n+' сетів на тиждень, більше, ніж у програмі без акценту ('+w.plain+'). Решті тіла не лишається, на чому відпочити, тож це вже не акцент.';
+  if(w.code==='weak'||w.code==='mev')return 'На '+per+' дн. обидві зони повністю не вміщуються: '+(w.kUk||'одна із зон').toLowerCase()+' отримує '+w.n+' сетів'+(w.alone?' замість '+w.alone:'')+'. Обери одну зону.';
+  if(w.code==='session')return both+' разом на '+per+' дн. — це тренування на '+w.n+' сетів, а стеля — '+FT.ceil.session+'.';
+  return both+' разом на '+per+' дн. не вміщуються в межі програми.';
+}
+function focusBlock(pr){
+  const D=FT.days[pr.per], L=pr.focus, two=L.length===2, W=L.length?D.by[zkey(L)]:null;
+  const canPair=Object.keys(D.by).some(k=>k.indexOf('+')>0&&D.by[k].ok);
+  const off=k=>L.indexOf(k)<0&&(L.length>=F.FOCUS_MAX||(L.length===1&&F.focusTap(L,k,pr.per).why));
+  let h='<h3>Акцент'+nbtn('focus')+'<i>'+(canPair?'одна або дві зони':'одна зона')+'</i></h3><div class="fx" role="group" aria-label="Акцент">'+
+    '<button data-act="focus" data-v="" aria-pressed="'+!L.length+'">Без акценту</button>'+
+    FT.order.map(f=>'<button data-act="focus" data-v="'+f+'" aria-pressed="'+(L.indexOf(f)>=0)+'"'+(off(f)?' aria-disabled="true"':'')+'>'+FT.zones[f].uk+'</button>').join('')+'</div>';
+  if(S.fwhy)h+='<p class="w" role="status">'+S.fwhy+'</p>';
+  if(!L.length)return h+'<p>Усі групи мʼязів отримують повний обсяг і ростуть рівно. Акцент можна додати й пізніше.</p>';
+  h+='<div class="fnum'+(W.mus.length>2?' q':'')+'">'+W.mus.map(t=>'<div><em>'+t.uk+'</em><b>'+t.sets+' <i>сетів</i></b><u>'+times(t.freq)+' на тиждень</u>'+
+      '<span>'+(t.sets0?'без акценту: '+t.sets0+' · '+times(t.freq0):'без акценту прямих сетів немає')+'</span></div>').join('')+'</div>'+
+    '<p>Решта груп — на обсязі, що втримує набране'+(W.week<W.week0?', тому тиждень легший: '+W.week+' сетів замість '+W.week0+'.':W.week===W.week0?'; тиждень той самий за обсягом — '+W.week+' сетів.':'; тиждень — '+W.week+' сетів, без акценту '+W.week0+'.')+' Це перший тиждень, далі обсяг '+(two?'зон':'зони')+' росте.</p>';
+  if(!D.same)h+='<p>Окремо на '+pr.per+' дн. акцент не написано — тиждень перебудовано з програми на '+D.from+'.</p>';
+  if(Math.min.apply(null,W.mus.map(t=>t.freq))<3)h+='<p class="w">Спеціалізація — це 3–4 тренування зони на тиждень, а тут виходить менше. Зона отримує більше обʼєму, ніж решта, але спеціалізацією це вже не є.</p>';
+  if(L.indexOf('necktraps')>=0)h+='<p>Шия стоїть у кінці тренувань: втомлена шия під штангою чи у важкій тязі — зайвий ризик. Обʼєм на старті малий.</p>';
+  return h;
+}
 /* what the week's notes say, in words a person reads */
 function weekAdvice(pl){
   const wk=pl.week, c=pl.cfg, out=[], n=c.n, asked=Object.assign({},n,a().n||{});
@@ -175,7 +213,7 @@ const V={
    gs.map(function(g){
      if(g.id!=='body'){const k=g.goals[0];return'<div class="grp'+(cur===k?' on':'')+'">'+row({act:'goal',v:k,b:GROUP[g.id][0],s:GROUP[g.id][1],on:cur===k,end:ibtn(k)})+'</div>'}
      return'<div class="grp'+(F.BODY_GOALS.indexOf(cur)>=0?' on':'')+'"><button class="row" data-act="grp" data-v="body" aria-expanded="'+(open==='body')+'"><span class="tx"><b>'+GROUP.body[0]+'</b><small>'+
-       (F.BODY_GOALS.indexOf(cur)>=0?GOAL[cur][0]:GROUP.body[1])+'</small></span><span class="end">'+(open==='body'?'⌃':'⌄')+'</span></button>'+
+       (F.BODY_GOALS.indexOf(cur)>=0?GOAL[cur][0]:GROUP.body[1])+'</small></span><span class="chev'+(open==='body'?' up':'')+'" aria-hidden="true">'+CHEV+'</span></button>'+
        (open==='body'?'<div class="subs">'+g.goals.map(k=>row({act:'goal',v:k,b:GOAL[k][0],s:GOAL[k][1],on:cur===k,end:ibtn(k)})).join('')+'</div>':'')+'</div>';
    }).join('')+'</div>'},
  level(){const l=a().level||{}, e=F.endur(a());let h='';
@@ -193,7 +231,7 @@ const V={
      const gone=pre.filter(k=>hv.indexOf(k)<0), extra=hv.filter(k=>pre.indexOf(k)<0);
      const grp=function(items,mode){return ST.GROUPS.map(function(g){const it=items.filter(s=>s.group===g[0]);if(!it.length)return'';
        const n=mode==='gone'?it.filter(s=>hv.indexOf(s.id)<0).length:it.filter(s=>hv.indexOf(s.id)>=0).length, key=mode+':'+g[0];
-       return'<details class="acc"'+(S.acc===key?' open':'')+' data-g="'+key+'"><summary><b>'+g[1]+'</b><span class="'+(n&&mode==='gone'?'neg':'')+'">'+(mode==='gone'?(n?'немає: '+n:'є все'):(n?'є: '+n:'—'))+'</span><i></i></summary>'+
+       return'<details class="acc"'+(S.acc===key?' open':'')+' data-g="'+key+'"><summary><b>'+g[1]+'</b><span class="'+(n&&mode==='gone'?'neg':'')+'">'+(mode==='gone'?(n?'немає: '+n:'є все'):(n?'є: '+n:'—'))+'</span><span class="chev" aria-hidden="true">'+CHEV+'</span></summary>'+
          it.map(s=>'<button class="row'+(mode==='gone'?' gone':'')+'" data-act="st" data-v="'+s.id+'" aria-pressed="'+(mode==='gone'?hv.indexOf(s.id)<0:hv.indexOf(s.id)>=0)+'"><span class="tx"><b>'+s.uk+'</b>'+(s.hint?'<small>'+s.hint+'</small>':'')+'</span><span class="ck sq">'+(mode==='gone'?XK:CK)+'</span></button>').join('')+'</details>'}).join('')};
      if(sub){
        h+='<div class="sec">Чого там немає?</div><div class="adv"><span>Нічого не відмічай, якщо є все. Відмічене '+'<b>викреслю</b>'+' — вправи на це заміню.</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні'+(gone.length?' · немає: '+gone.length:'')+'.</span></div>'+
@@ -242,11 +280,12 @@ const V={
    }
    const pr=pl.program;
    if(pr){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, r=F.RANGES.filter(q=>q[0]===c.mins.strength)[0];
-     h+='<div class="card"><h2>'+PROG[pr.id]+' <span>'+pr.per+' дн. на тиждень</span></h2>'+
+     h+='<div class="card"><h2>'+PROG[pr.id]+(pr.focus.length?' · '+pr.focus.map(k=>FT.zones[k].uk).join(' + '):'')+' <span>'+pr.per+' дн. на тиждень</span></h2>'+
      '<p>'+(pr.start==='mev'?'Старт із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.')+
      (pr.hold?' Обсяг тримаємо рівним, не нарощуємо.':' Обсяг росте з тижня в тиждень, потім розвантаження.')+'</p>'+
      (pr.cap&&r?'<p>У '+r[1]+' вміщується близько '+pr.cap+' робочих сетів на тренування. Яким мʼязам цього мало до мінімуму для росту, покажу на плані програми.</p>':'')+
      '<p>Вправи — лише з того, що є: '+can+' із '+CAT.length+' у каталозі.'+(pr.why==='nothing'?' Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.':'')+'</p>'+
+     (pr.focusable?focusBlock(pr):'')+
      '<div class="links"><button data-act="stub2">Інша програма</button><button data-act="stub2">Свій план</button><button data-act="stub2">Перенести програму</button></div></div>'}
    const PH={bulk:'Масонабір',cut:'Сушка',maintain:'Підтримка'};
    h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
@@ -294,6 +333,11 @@ document.addEventListener('click',function(e){
   if(act==='free'){const c=F.weekOf(x);x.free=c.days.slice();x.free[+v]=x.free[+v]?0:1;if(!x.free.some(Boolean))x.free[+v]=1;return redraw()}
   if(act==='perday'){x.perDay=+v;return redraw()}
   if(act==='mins'){const q=v.split(':');x.mins=Object.assign({},F.weekOf(x).mins);x.mins[q[0]]=+q[1];return redraw()}
+  if(act==='focus'){const pr=F.plan(x).program, cur=pr?pr.focus:[];
+    if(!v){x.focus=[];S.fwhy=null;return redraw()}
+    const r=F.focusTap(cur,v,pr.per);x.focus=r.list;
+    S.fwhy=r.why==='max'?'Не більше двох зон одразу. Акцент працює, бо решта тіла в цей час відпочиває на малому обсязі; якщо підняти все — не підніметься нічого. Зніми одну зону, щоб обрати іншу.':r.why==='fit'?pairWhy(cur[0],v,pr.per):null;
+    return redraw()}
   if(act==='sex'){x.sex=v;return redraw()}
   if(act==='tobody'){S.miss=F.plan(x).food.need;return go('body')} if(act==='toweek')return go('week'); if(act==='save')return go('save'); if(act==='done')return go('done');
   if(act==='stub2'){b.textContent='Відкриває наявний екран';b.disabled=true;return}

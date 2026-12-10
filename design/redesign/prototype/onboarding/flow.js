@@ -64,6 +64,32 @@ function weekOf(a){
 }
 
 /* The strength programme: the library's own ids (domain/programs.js), chosen by what the place has. */
+/* The zones a program can lean on, and the programs that can carry one — the app's own FOCUS and SPEC_BASE
+   (domain/programs.js); walk.js --repo checks that the two lists still match them. */
+const FOCUS=['necktraps','chest','back','delts','arms','legs','glutes'], FOCUS_BASE=['fb3','ul4','ppl6'];
+/* Up to two zones, in the order they were chosen (the first opens the session). An emphasis works because the rest of
+   the body is held at what keeps it: RP defines a prioritised muscle's volume as the one it can take "if you … reduce
+   the training for other muscles substantially", and with three zones the app's own weeks stop being lighter than the
+   same program with none (focus-table.js: every triple on three days, 23 of 35 on four and on five). So FOCUS_MAX is 2.
+   A pair is kept only when the program logic carries it on this number of days — `fits`, read off the app by
+   focus-table.js (session and per-muscle ceilings, each zone no less than alone, the week no heavier than with no
+   emphasis, and no pair in which one zone tires the other before its turn) and handed in with useFits(); a pair that does not fit falls back to the zone chosen first. */
+const FOCUS_MAX=2;
+let FITS=null; const useFits=fn=>{FITS=fn};
+function focusList(v,per){
+  const raw=Array.isArray(v)?v:(v?[v]:[]), list=raw.filter((k,i)=>FOCUS.indexOf(k)>=0&&raw.indexOf(k)===i).slice(0,FOCUS_MAX);
+  if(list.length===2&&FITS&&!FITS(list,per))return list.slice(0,1);
+  return list;
+}
+/* What tapping zone `k` does to the list: off if it was on; on if there is room and the pair fits; otherwise nothing,
+   with the reason — 'max' or 'fit' — for the screen to say. */
+function focusTap(v,k,per){
+  const list=focusList(v,per), i=list.indexOf(k);
+  if(i>=0)return{list:list.filter(x=>x!==k),why:null};
+  if(list.length>=FOCUS_MAX)return{list,why:'max'};
+  if(list.length===1&&FITS&&!FITS([list[0],k],per))return{list,why:'fit'};
+  return{list:list.concat([k]),why:null};
+}
 function program(a,days){
   if(!days)return null;
   const have=a.have||S.PRESET[a.place||'big'], has=k=>have.indexOf(k)>=0, per=Math.min(6,days);
@@ -78,7 +104,10 @@ function program(a,days){
      logged sessions before it is code. The middle of the range is used. */
   const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?Math.round((mid-8)/2.75):null;
   const lvl=(a.level&&a.level.strength)||(starter(a)?'new':null);
-  return{id,per,why,cap,start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep'};
+  /* An emphasis is offered wherever the app has it written: a gym program on two days or more. '' and anything
+     unknown mean none — the answer is always a value. */
+  const focusable=FOCUS_BASE.indexOf(id)>=0&&per>=2, focus=focusable?focusList(a.focus,per):[];
+  return{id,per,why,cap,start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus};
 }
 function age(bday,today){
   if(!bday)return null;
@@ -103,6 +132,6 @@ function plan(a,today){
     food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
     health:{who:a.goal==='health'},lead:lead};
 }
-const api={ENDUR,RANGES,BODY_GOALS,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
+const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.OBF=api;
 })(typeof window!=='undefined'?window:globalThis);

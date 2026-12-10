@@ -5,6 +5,10 @@ const F=require('./flow.js'),S=require('./stations.js');
 const fail=[];const must=(c,m)=>{if(!c&&fail.length<30)fail.push(m)};
 const subsets=xs=>xs.reduce((r,x)=>r.concat(r.map(s=>s.concat([x]))),[[]]).filter(s=>s.length);
 const sportSets=subsets(['strength','run','bike','swim','other']).concat([['none']]);
+/* which pairs of zones the app's program logic carries — read off the app by focus-table.js when --repo is given */
+let PAIRS=null; const PROBE=[['chest','back'],['chest','arms'],['back','delts'],['arms','legs'],['necktraps','chest'],['legs','glutes']];
+{const i=process.argv.indexOf('--repo'); if(i>0){PAIRS=JSON.parse(require('child_process').execFileSync('node',[require('path').join(__dirname,'focus-table.js'),'--repo',process.argv[i+1],'--json'],{maxBuffer:1<<26}).toString());
+  F.useFits((l,per)=>{const k=F.FOCUS.filter(z=>l.indexOf(z)>=0).join('+');return !!(PAIRS.days[per]&&PAIRS.days[per].by[k]&&PAIRS.days[per].by[k].ok)})}}
 let n=0,maxLen=0;const lens={};
 for(const sports of sportSets)for(const goal of F.goalsFor({sports}))for(const lv of ['new','mid','adv'])for(const place of Object.keys(S.PRESET))for(const perDay of [undefined,1,2,3])for(const free of [undefined,[1,1,1,1,1,0,0],[1,0,1,0,1,1,0]]){
   const a={sports,goal,level:{strength:lv,endur:lv},place,have:S.PRESET[place],perDay,free};
@@ -14,6 +18,19 @@ for(const sports of sportSets)for(const goal of F.goalsFor({sports}))for(const l
   must(p.length<=7,'more than seven screens: '+tag);must(new Set(p).size===p.length,'a screen twice: '+tag);
   let id='sports',steps=0;while(id!=='plan'&&steps<20){const nx=F.next(a,id);must(nx==='plan'||F.prev(a,nx)===id,'back is not the inverse at '+id+': '+tag);id=nx;steps++}
   must(id==='plan','never arrives: '+tag);
+  /* an emphasis changes the program's focus and nothing else: not the path, the week, the food */
+  {const strip=o=>JSON.stringify(o,(k,v)=>k==='focus'?undefined:v), W=x=>F.plan(Object.assign({},a,{focus:x}),'2026-12-10');
+   const f=W(['chest']), g=W('no-such'), h=W(['chest','arms','legs']), d=W(['chest','chest']), old=W('chest');
+   must(strip(f)===strip(pl)&&F.path(Object.assign({},a,{focus:['chest']})).join()===p.join(),'an emphasis moved something besides the program: '+tag);
+   must(!pl.program||pl.program.focus.length===0,'an emphasis nobody chose: '+tag);
+   must(!f.program||(f.program.focus.join()==='chest')===f.program.focusable,'an emphasis offered and not taken, or taken where it is not written: '+tag);
+   must(!g.program||g.program.focus.length===0,'an unknown emphasis kept: '+tag);
+   must(!h.program||h.program.focus.length<=F.FOCUS_MAX,'more zones than an emphasis can hold: '+tag);
+   must(!d.program||d.program.focus.length<=1,'the same zone twice: '+tag);
+   must(!old.program||old.program.focus.join()===f.program.focus.join(),'a single key (the earlier form of the answer) read differently from a list: '+tag);
+   must(!pl.program||pl.program.focusable===(F.FOCUS_BASE.indexOf(pl.program.id)>=0&&pl.program.per>=2),'emphasis offered on the wrong program: '+tag);
+   if(PAIRS&&f.program&&f.program.focusable)for(const pr of PROBE){const q=W(pr).program.focus, fit=PAIRS.days[f.program.per].by[pr.join('+')].ok;
+     must(fit?q.join()===pr.join():q.join()===pr[0],'a pair kept against the program logic, or dropped though it fits: '+pr.join('+')+' on '+f.program.per+' days')}}
   const asksWeek=p.indexOf('week')>=0;
   must(asksWeek===!!pl.week,'a week without its question, or the question without a week: '+tag);
   if(pl.week){
@@ -42,6 +59,13 @@ must(F.goalsFor({sports:['strength']}).join()==='muscle,lose,recomp,keep,health'
 must(F.goalsFor({sports:['none']}).join()==='muscle,lose,recomp,health','goals for a starter');
 must(F.goalGroups({sports:['run']}).map(g=>g.id).join()==='body,perform,health','three groups with an endurance sport');
 must(F.plan({sports:['strength'],goal:'lose',bday:'2010-03-01',place:'big'},'2026-12-10').food.phase==='maintain','a minor on a cut');
+/* the two lists flow.js keeps are the app's own: --repo reads them off domain/programs.js */
+{const i=process.argv.indexOf('--repo'); if(i>0){const src=require('fs').readFileSync(require('path').join(process.argv[i+1],'public/js/domain/programs.js'),'utf8');
+  const blk=src.slice(src.indexOf('const FOCUS={'),src.indexOf('const roleMuscle')), keys=(blk.match(/^  ([a-z]+):\{n:'/gm)||[]).map(x=>x.trim().split(':')[0]);
+  const base=(src.match(/const SPEC_BASE=\{([^}]*)\}/)||['',''])[1].split(',').map(x=>x.split(':')[0].trim());
+  must(keys.join()===F.FOCUS.join(),'FOCUS differs from the app: '+keys.join()+' vs '+F.FOCUS.join());
+  must(base.join()===F.FOCUS_BASE.join(),'FOCUS_BASE differs from the app: '+base.join());
+  console.log('emphasis lists match the app:',keys.length,'zones on',base.length,'programs')}}
 {const m=g=>F.plan({sports:['strength'],goal:g,bday:'2010-03-01',place:'big'},'2026-12-10').food;
  must(m('lose').recomp&&m('lose').swapped,'a minor asking for a cut is not given a recomposition');
  must(m('muscle').phase==='bulk'&&!m('muscle').swapped,'a minor is kept from a bulk');
@@ -69,13 +93,14 @@ const P=[
  ['Бігун, хоче ще й мʼязи',{sports:['run'],goal:'muscle',level:{endur:'mid'},place:'big',sex:'m',bday:'1996-09-09',height:181,weight:70}],
  ['Лише вихідні й середа: зал 3 + біг 3',{sports:['strength','run'],goal:'keep',level:{strength:'mid',endur:'mid'},place:'big',n:{strength:3,run:3},free:[0,0,1,0,0,1,1],perDay:2}],
  ['Лише йога й футбол («Інше»), схуднення',{sports:['other'],goal:'lose',sex:'m',bday:'1990-12-01',height:179,weight:95}],
+ ['Зал 4 дні, масонабір, акцент на груди й спину',{sports:['strength'],goal:'muscle',level:{strength:'mid'},place:'big',n:{strength:4},focus:['chest','back'],sex:'m',bday:'1994-05-20',height:182,weight:80}],
  ['Пропустив усе після першого екрана',{sports:['strength']}],
  ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
 const D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],SN={strength:'сила',run:'біг',bike:'вело',swim:'плав.'},K={full:'все тіло',upper:'верх',lower:'низ',push:'жим',pull:'тяга',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
 const rows=P.map(function(x){const a=x[1],p=F.path(a),pl=F.plan(a,'2026-12-10');must(p.length<=7,'person over seven: '+x[0]);
   const wk=pl.week?pl.week.days.map((L,d)=>L.length?D[d]+' '+L.map(s=>SN[s.sport]+' '+K[s.kind]).join(' → '):'').filter(Boolean).join('; '):'без плану тренувань';
   const broken=pl.week?pl.week.notes.filter(n=>/^R/.test(n.rule)&&n.what!=='double').map(n=>n.rule).filter((v,i,A)=>A.indexOf(v)===i).join(' '):'';
-  return{who:x[0],screens:p.length,week:wk,note:broken||'—',prog:pl.program?pl.program.id+' × '+pl.program.per+(pl.program.cap?' · до '+pl.program.cap+' сетів':''):'—',
+  return{who:x[0],screens:p.length,week:wk,note:broken||'—',prog:pl.program?pl.program.id+' × '+pl.program.per+(pl.program.cap?' · до '+pl.program.cap+' сетів':'')+(pl.program.focus.length?' · акцент: '+pl.program.focus.map(k=>({necktraps:'шия і трапеції',chest:'груди',back:'спина',delts:'дельти',arms:'руки',legs:'ноги',glutes:'сідничні'})[k]).join(' + '):''):'—',
     food:(pl.food.recomp?'рекомпозиція':{bulk:'масонабір',cut:'сушка',maintain:'підтримка'}[pl.food.phase])+(pl.food.swapped?' (до 18 — замість сушки)':''),open:pl.lead}});
 if(process.argv.indexOf('--md')>=0){
   console.log('| Хто | Екранів | Тиждень | Компроміси | Програма сили | Харчування |\n|---|---|---|---|---|---|');

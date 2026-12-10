@@ -41,7 +41,7 @@ Known limits of the concept, for whoever takes task T00 on:
 Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.md`; tasks T36–T44.
 
 - `flow.js` — which questions are asked and what the answers decide. `node walk.js` walks every combination of answers
-  and nineteen named people (`--md` prints them as a table).
+  and twenty named people (`--md` prints them as a table).
 - `week.js` — a week built from sessions per sport, one to three a day, by rules with their sources in the header.
   `node walk-week.js` builds 6,384 weeks and holds each against the rules.
 - `stations.js` — what stands in a place to train, and what each movement of the catalogue needs.
@@ -49,6 +49,12 @@ Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.
 - `proto.head.html` + `proto.body.html` + `build.py` — the clickable page (the app's tokens and fonts, the three logic
   files and the catalogue's names inlined); published at https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K.
   `python3 build.py && node shots.js` rebuilds it and takes the screens.
+- `prototype/onboarding/focus-table.js` — what an emphasis of one zone or two does to the week (sets, visits, the
+  week's total) for 2–6 days, and which pairs go together, computed by booting the app's own program logic; one zone
+  through it is checked to be the app's own week. `build.py` inlines it, so the numbers and the refusals on the plan
+  are never typed. `shots-focus.js`, `shots-focus2.js` take `screens/9-onboarding-h…k`.
+- `prototype/onboarding/zone-reach.js` — which zones each kind of place can carry, from the real catalogue and the
+  stations (`docs/redesign/program-builder.md`, 4.1).
 - `screens/9-onboarding-a…d` — goal and level; place and week; four plans; the same in the light theme.
   `9-onboarding-e…` — the screens reworked after Ivan's comments on the prototype: welcome, what the gym lacks,
   free days, body data with its info sheet.
