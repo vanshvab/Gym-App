@@ -22,7 +22,7 @@ const SPORT={strength:['Силові','зал, дім або вулиця'],run:
 const SN={strength:'Силове',run:'Біг',bike:'Вело',swim:'Плавання'};
 const WN={strength:'Силові тренування',run:'Біг',bike:'Велосипед',swim:'Плавання'}, ADVN={strength:'силові',run:'біг',bike:'вело',swim:'плавання'};
 const RSHORT={20:'до 30',30:'30–45',45:'45–60',60:'60–90',90:'90+'};
-const KIND={full:'все тіло',upper:'верх',lower:'низ',push:'жими',pull:'тяги',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
+const KIND={full:'Full Body',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs',easy:'легке',hard:'швидке',long:'довге'};
 const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], DFULL=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
 const GROUP={body:'Тіло',perform:'Результат',health:'Здоровʼя'};
 const GOAL={
@@ -46,10 +46,10 @@ const GOAL={
    'Більшість тренувань легкі, швидких небагато. Силові 1–2 рази на тиждень для підтримки, не напередодні ключових.'],
  health:['Здоровʼя і довголіття','Сила, серце, сон і вага — без гонитви','Сила, серце, сон і вага в нормі — надовго.',
    'Ставить тижневу мету: 150 активних хвилин і 2 силові тренування (рекомендація ВООЗ для дорослих). Стежить за сном, пульсом спокою й відновленням.',
-   'Дві силові на все тіло й легке кардіо або ходьба. Без двох важких днів поспіль.']};
+   'Дві силові Full Body й легке кардіо або ходьба. Без двох важких днів поспіль.']};
 const LV_S=[['new','Початковий','менше пів року'],['mid','Середній','від пів року до 2 років'],['adv','Досвідчений','понад 2 роки регулярно']];
 const LV_E=[['new','Початковий','починаю або з перервами'],['mid','Середній','регулярно, 1–3 рази на тиждень'],['adv','Досвідчений','4+ рази на тиждень або змагаюсь']];
-const PROG={fb3:'Все тіло',ul4:'Верх / низ',ppl6:'Штовхай / тягни / ноги',db4:'Гантелі вдома · верх і низ',yard3:'Майданчик · все тіло',yard4:'Майданчик · тягни й штовхай',bw3:'Власна вага · все тіло'};
+const PROG={fb3:'Full Body',ul4:'Upper / Lower',ppl6:'PPL',db4:'Гантелі вдома · Upper / Lower',yard3:'Майданчик · Full Body',yard4:'Майданчик · Pull / Push',bw3:'Власна вага · Full Body'};
 const EVK={run:[['5k','5 км'],['10k','10 км'],['half','Півмарафон'],['full','Марафон'],['trail','Трейл']],bike:[['fondo','Гран-фондо'],['race','Гонка'],['tt','Заїзд на час']],
   swim:[['ow','Відкрита вода'],['pool','Басейн']],tri:[['sprint','Спринт'],['oly','Олімпійська'],['703','70.3'],['im','Ironman']]};
 const PEOPLE=[
@@ -239,11 +239,11 @@ const V={
      if(sub){
        h+='<div class="sec">Чого там немає?<i>'+can+' із '+CAT.length+' вправ</i></div>'+
          '<div class="list">'+grp(ST.ST.filter(s=>pre.indexOf(s.id)>=0),'gone')+'</div>';
-       const rest=ST.ST.filter(s=>pre.indexOf(s.id)<0);
+       const rest=ST.ST.filter(s=>pre.indexOf(s.id)<0&&!s.homeOnly);
        if(rest.length)h+='<div class="sec">Є ще щось? <span style="font-weight:400">необовʼязково</span></div><div class="list">'+grp(rest,'have')+'</div>';
      }else{
        h+='<div class="sec">Що в тебе є?<i>'+can+' із '+CAT.length+' вправ</i></div>'+
-         '<div class="list">'+grp(ST.ST.filter(s=>s.group!=='legs'&&s.group!=='upper'&&s.group!=='cardio'&&s.group!=='smith'&&!s.rare),'have')+'</div>';
+         '<div class="list">'+grp(ST.ST.filter(s=>s.group!=='legs'&&s.group!=='upper'&&s.group!=='cardio'&&s.group!=='smith'&&(!s.rare||s.home)),'have')+'</div>';
      }}
    return top()+'<div class="body"><h1>Де проходять силові тренування?</h1>'+h+'</div>'+bar('Далі',!!p)},
  week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));

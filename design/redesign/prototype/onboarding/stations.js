@@ -10,14 +10,16 @@
    it over the real catalogue: every movement resolves, every station is needed by something, and the list each
    station unlocks is printed to be read by eye. */
 (function(root){
-/* id, group, name (uk), name (en), rare, hint — a rare station is off in the "big gym" preset until ticked; a hint is
-   one line for a name not everyone knows.
+/* id, group, name (uk), name (en), rare, hint, where — a rare station is off in the "big gym" preset until ticked; a hint
+   is one line for a name not everyone knows; where: 'h' is also offered at home and outdoors, 'H' only there.
    Loose plates are not a station: where there is a barbell there are plates (Ivan, 10 Dec), so a movement that needs a
    plate needs the barbell's. */
 const ST=[
  ['barbell','free','Штанга з дисками','Barbell and plates'],
  ['ezbar','free','EZ-гриф','EZ bar',0,'вигнутий гриф для згинань і розгинань рук'],
  ['trapbar','free','Трап-гриф','Trap bar',1,'шестикутний гриф, у середину якого стають'],
+ ['ssb','free','Гриф для присідань із ручками','Safety squat bar',1,'гриф із мʼякими упорами на плечі й ручками попереду'],
+ ['fixedbar','free','Фіксовані штанги','Fixed-weight barbells',1,'штанги з незмінною вагою на стійці, зазвичай до 40–50 кг'],
  ['dumbbell','free','Гантелі','Dumbbells'],
  ['kettlebell','free','Гирі','Kettlebells'],
  ['rack','frame','Силова рама або стійки','Power rack or squat stands'],
@@ -27,9 +29,12 @@ const ST=[
  ['decline','frame','Лава з від’ємним нахилом','Decline bench',1],
  ['preacher','frame','Лава Скотта','Preacher bench',0,'похила підставка під руки для згинань на біцепс'],
  ['pullbar','frame','Турнік','Pull-up bar'],
+ ['doorbar','frame','Турнік у дверний отвір','Doorway pull-up bar',1,'знімний турнік; без махових рухів','H'],
  ['dipbars','frame','Бруси','Dip bars'],
  ['hyper','frame','Гіперекстензія','Back extension bench',0,'лава з упором для стегон: розгинання спини'],
  ['ghd','frame','Тренажер GHD','Glute-ham developer',1,'лава для підйомів корпуса на біцепс стегна й сідниці'],
+ ['revhyper','frame','Реверс-гіперекстензія','Reverse hyper',1,'лежиш грудьми на опорі й піднімаєш ноги з вагою'],
+ ['nordic','frame','Упор для нордичних згинань','Nordic curl anchor',1,'валик або ремінь, що тримає гомілки, коли опускаєшся вперед'],
  ['landmine','frame','Т-тяга (упор для грифа)','T-bar row / landmine',0,'кріплення, в яке вставляють кінець грифа: тяга Т-грифа, жим під кутом'],
  ['box','frame','Тумба або степ','Plyo box or step'],
  ['legpress','legs','Жим ногами','Leg press'],
@@ -41,7 +46,9 @@ const ST=[
  ['abductor','legs','Зведення й розведення стегон','Hip abduction / adduction'],
  ['hipthrust','legs','Сідничний міст у тренажері','Hip thrust machine',1],
  ['glutekick','legs','Махи ногою в тренажері','Glute kickback machine',1],
- ['squatmach','legs','Інші тренажери для присідань','Belt, pendulum or V squat',1,'присідання з поясом, маятник, V-присід'],
+ ['beltsquat','legs','Присідання з поясом','Belt squat',1,'вага висить на поясі, спина не навантажена'],
+ ['pendulum','legs','Маятникове присідання','Pendulum squat',1,'платформа під плечима ходить по дузі'],
+ ['squatmach','legs','V-присід або інший тренажер для присідань','V squat or squat machine',1,'присідання між важелями з упором на плечі'],
  ['chestpress','upper','Жим від грудей у тренажері','Chest press machine'],
  ['pecdeck','upper','Метелик (пек-дек)','Pec deck / reverse fly',0,'зведення рук перед собою; у зворотний бік — задні дельти'],
  ['rowmach','upper','Тяга в тренажері','Row machine'],
@@ -63,7 +70,8 @@ const ST=[
  ['elliptical','cardio','Еліпс','Elliptical'],
  ['rower','cardio','Гребний тренажер','Rowing machine'],
  ['stairs','cardio','Степер','Stair climber'],
- ['skierg','cardio','SkiErg, Assault bike','SkiErg, Assault bike',1],
+ ['airbike','cardio','Аеробайк','Air bike',1,'велотренажер із вентилятором і рухомими ручками'],
+ ['skierg','cardio','Лижний тренажер','SkiErg',1,'тяга двох рукояток згори донизу стоячи'],
  ['bands','small','Гуми','Bands'],
  ['trx','small','Петлі TRX','Suspension trainer'],
  ['rings','small','Кільця','Rings'],
@@ -71,8 +79,12 @@ const ST=[
  ['ball','small','Фітбол, слайдери','Stability ball, sliders'],
  ['medball','small','Медбол, канати, скакалка','Med ball, ropes, jump rope'],
  ['sled','small','Сани','Sled',1],
- ['grip','small','Еспандер, ролик для передпліч','Gripper, wrist roller',1]
-].map(x=>({id:x[0],group:x[1],uk:x[2],en:x[3],rare:!!x[4],hint:x[5]||''}));
+ ['grip','small','Еспандер, ролик для передпліч','Gripper, wrist roller',1],
+ ['foamroller','small','Масажний ролик','Foam roller',0,'циліндр, по якому прокочують мʼязи'],
+ ['dipbelt','small','Пояс для обтяження','Dip belt',1,'пояс із ланцюгом: підтягування й бруси з вагою','h'],
+ ['vest','small','Жилет з обтяженням','Weighted vest',1,'жилет із вагою: підтягування, бруси, віджимання','h'],
+ ['parallettes','small','Паралетки','Parallettes',1,'низькі бруси для підлоги','h']
+].map(x=>({id:x[0],group:x[1],uk:x[2],en:x[3],rare:!!x[4],hint:x[5]||'',home:!!x[6],homeOnly:x[6]==='H'}));
 /* One line for every name a person might not know. Asked for by Ivan on the prototype: "що це?" */
 const HINT={
  rack:'стійки, з яких знімають штангу для присідань і жимів',benchpress:'лава зі стійками для жиму лежачи',incline:'спинка піднімається: жими й тяги під кутом',
@@ -84,7 +96,7 @@ const HINT={
  shouldermach:'жим угору сидячи',lateralmach:'підйом рук у сторони з опором: середні дельти',armmach:'згинання на біцепс і розгинання на трицепс у тренажері',
  pullover:'рух рук згори донизу по дузі: найширші',abmach:'скручування й повороти корпуса з вагою',neckmach:'тренажери для шиї та шрагів',
  latpull:'тяга рукоятки зверху до грудей сидячи',lowrow:'тяга рукоятки до пояса сидячи',smith:'штанга, що ходить по напрямних',
- rower:'імітація веслування',stairs:'нескінченні сходи',skierg:'лижний тренажер для рук і велотренажер із вентилятором',
+ rower:'імітація веслування',stairs:'нескінченні сходи',
  trx:'ремені з ручками, що кріпляться вгорі: вправи з власною вагою',rings:'гімнастичні кільця на ременях',abwheel:'колесо з ручками для розкочувань',
  ball:'великий мʼяч і ковзні диски під стопи',medball:'набивний мʼяч, важкі канати, скакалка',sled:'платформа з вагою, яку штовхають або тягнуть по підлозі',
  grip:'кистьовий еспандер і ролик для намотування'};
@@ -99,14 +111,15 @@ function need(ex){
   const add=function(){for(let i=0;i<arguments.length;i++)if(out.indexOf(arguments[i])<0)out.push(arguments[i])};
   if(eq==='machine'){
     if(has(/Treadmill/))add('treadmill'); else if(has(/Stationary bike/))add('bikeerg'); else if(has(/Elliptical/))add('elliptical');
-    else if(has(/Rowing Machine/))add('rower'); else if(has(/Stair/))add('stairs'); else if(has(/Ski Erg|Assault/))add('skierg');
+    else if(has(/Rowing Machine/))add('rower'); else if(has(/Stair/))add('stairs'); else if(has(/Ski Erg/))add('skierg'); else if(has(/Assault|Air Bike/))add('airbike');
     else if(has(/Leg Press/))add('legpress');
     else if(has(/Hack Squat/))add('hack');
-    else if(has(/Belt Squat|Pendulum|V Squat|Machine Squat/))add('squatmach');
+    else if(has(/Belt Squat/))add('beltsquat'); else if(has(/Pendulum/))add('pendulum');
+    else if(has(/V Squat|Machine Squat/))add('squatmach');
     else if(has(/Leg Extension/))add('legext'); else if(has(/Leg Curl/))add('legcurl');
     else if(has(/Seated Calf/))add('calfseat'); else if(has(/Calf/))add('calfstand');
     else if(has(/Abduction|Adduction/))add('abductor'); else if(has(/Hip Thrust/))add('hipthrust'); else if(has(/Glute Kickback/))add('glutekick');
-    else if(has(/Reverse Hyper|Back Extension Machine/))add('hyper');
+    else if(has(/Reverse Hyper/))add('revhyper'); else if(has(/Back Extension Machine/))add('hyper');
     else if(has(/Assisted/))add('assist');
     else if(has(/Pec Deck/))add('pecdeck');
     else if(has(/Pullover/))add('pullover');
@@ -134,10 +147,11 @@ function need(ex){
   if(eq==='other'){
     if(has(/Suspension/))add('trx'); else if(has(/Sled/))add('sled'); else if(has(/Wrist Roller|Gripper/))add('grip');
     else if(has(/Ball Slam|Battle Ropes|Wall Ball|Jump Rope/))add('medball');
+    else if(has(/Foam Roll/))add('foamroller');
     return out;                                  // partner work, warm-up, swimming: nothing that stands in a gym
   }
   if(eq==='barbell'){
-    if(has(/Trap Bar/))add('trapbar'); else if(has(/EZ Bar/))add('ezbar'); else add('barbell');
+    if(has(/Trap Bar/))add('trapbar'); else if(has(/EZ Bar/))add('ezbar'); else if(has(/Safety Bar/))add('ssb'); else add('barbell');
     if(has(/Landmine|T-Bar|Meadows/))add('landmine');
     if(has(/Preacher/))add('preacher');
     if(has(/Incline|Spider|Seated Overhead|Seal Row/))add('incline');
@@ -159,14 +173,19 @@ function need(ex){
   if(eq==='bodyweight'){
     if(has(/Ring /))add('rings');
     else if(has(/Pull Up|Chin Up|Hanging|Toes to Bar|Dead Hang|Front Lever|Muscle Up|Windshield/))add('pullbar');
-    else if(has(/^Dip$|Weighted Dip|Triceps Dip$|Parallel Bars|L Sit|L-Sit|Captains Chair/)&&!has(/Floor|Bench/))add('dipbars');
+    else if(has(/L Sit|L-Sit/))add('parallettes');             // low bars are enough; dip bars stand in for them (ALT)
+    else if(has(/^Dip$|Weighted Dip|Triceps Dip$|Parallel Bars|Captains Chair/)&&!has(/Floor|Bench/))add('dipbars');
     /* an inverted row needs something to pull on, and the library's own bodyweight programme (bw3) already says
        so: loops, rings or the edge of a table. No station. */
     else if(has(/Glute Ham Raise/))add('ghd');
+    else if(has(/^Nordic Curl/))add('nordic');
     else if(has(/Back Extension/))add('hyper');
     else if(has(/Ab Wheel/))add('abwheel');
     else if(has(/Slider|Stability Ball|Adductor Slide/))add('ball');
     else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up|Feet Elevated/))add(has(/Box Jump/)?'box':'bench');
+    /* extra weight has to hang on something: a belt, a vest, a dumbbell between the feet (ALT) */
+    if(has(/^Weighted (Pull Up|Chin Up|Dip)$/))add('dipbelt');
+    if(has(/^Weighted Push Up$/))add('vest');
     return out;
   }
   return out;
@@ -182,7 +201,18 @@ const PRESET={
 };
 const PLACE=[['big','Великий зал','тренажери, блоки, вільна вага — є майже все'],['small','Невеликий зал','готель, офіс, будинок: гантелі, блок, кілька тренажерів'],
   ['garage','Домашній зал','стійка, штанга, лава'],['home','Вдома','гантелі, гуми або нічого'],['street','Вулиця','турнік і бруси']];
-const available=(ex,have)=>need(ex).every(id=>have.indexOf(id)>=0);
-const api={ST,GROUPS,PRESET,PLACE,need,available};
+/* One thing can stand in for another. A doorway bar is a pull-up bar without the swinging; a rack of fixed barbells is
+   a barbell for what is lifted light and off the floor or a bench; a dumbbell between the feet is a dip belt. */
+const ALT={pullbar:['doorbar'],barbell:['fixedbar'],ezbar:['fixedbar'],dipbelt:['vest','dumbbell'],vest:['barbell'],
+  nordic:['ghd','smith','barbell','latpull'],parallettes:['dipbars']};
+function altOk(id,ex,list){
+  if(id==='pullbar')return!/Muscle Up|Kipping|Toes to Bar|Windshield|Front Lever/.test(ex.name);
+  /* fixed bars are short and light: arm work, rows and raises — never a press, a squat or a pull from the floor */
+  if(id==='barbell')return ex.eq==='barbell'&&!list.some(x=>x==='rack'||x==='benchpress'||x==='landmine'||x==='box')&&
+    /Curl|Skull Crusher|Extension|Row|Raise|Wrist/.test(ex.name)&&!/Press|Calf|Seal|Rollout/.test(ex.name);
+  return true}
+const met=(id,ex,list,have)=>have.indexOf(id)>=0||(ALT[id]||[]).some(a=>have.indexOf(a)>=0&&altOk(id,ex,list));
+const available=(ex,have)=>{const L=need(ex);return L.every(id=>met(id,ex,L,have))};
+const api={ST,GROUPS,PRESET,PLACE,ALT,altOk,need,available};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.OBS=api;
 })(typeof window!=='undefined'?window:globalThis);

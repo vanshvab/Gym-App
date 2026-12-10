@@ -108,7 +108,7 @@ const P=[
  ['Зал 3 дні, сила, з мобільністю',{sports:['strength'],goal:'strong',level:{strength:'mid'},place:'big',n:{strength:3},mobility:true,sex:'f',bday:'1990-08-02',height:168,weight:62}],
  ['Пропустив усе після першого екрана',{sports:['strength']}],
  ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
-const D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],SN={strength:'сила',run:'біг',bike:'вело',swim:'плав.'},K={full:'все тіло',upper:'верх',lower:'низ',push:'жим',pull:'тяга',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
+const D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],SN={strength:'сила',run:'біг',bike:'вело',swim:'плав.'},K={full:'Full Body',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs',easy:'легке',hard:'швидке',long:'довге'};
 const rows=P.map(function(x){const a=x[1],p=F.path(a),pl=F.plan(a,'2026-12-10');must(p.length<=7,'person over seven: '+x[0]);
   const wk=pl.week?pl.week.days.map((L,d)=>L.length?D[d]+' '+L.map(s=>SN[s.sport]+' '+K[s.kind]).join(' → '):'').filter(Boolean).join('; '):'без плану тренувань';
   const broken=pl.week?pl.week.notes.filter(n=>/^R/.test(n.rule)&&n.what!=='double').map(n=>n.rule).filter((v,i,A)=>A.indexOf(v)===i).join(' '):'';
