@@ -1,0 +1,6 @@
+# regenerable outputs of shoot2.js / blocks.js / gallery.py / lint.js (README: how to rebuild)
+out2/*.png
+out2/blocks/
+out2/gallery/img/
+out2/gallery/pack/
+*.log

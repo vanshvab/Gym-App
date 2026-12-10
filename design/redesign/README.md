@@ -62,3 +62,26 @@ Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.
 - `screens/9-onboarding-a…d` — goal and level; place and week; four plans; the same in the light theme.
   `9-onboarding-e…` — the screens reworked after Ivan's comments on the prototype: welcome, what the gym lacks,
   free days, body data with its info sheet.
+
+## T00 + T06 — navigation, endurance screens, "was / now" (🎨, 10 Dec)
+
+The running app with an overlay (`prototype/inject.js` for T00, `prototype/improve.js` for T06, styles in
+`prototype/proto.css`); the app's code is not changed. Every designed block is drawn by its own function.
+Published for Ivan: https://claude.ai/artifact/PKXiNtfL4hoEibyLE9nT8a
+
+Rebuild (from `prototype/`, each boots the app through `test/probe.js` on `seed.js`):
+
+    node shoot2.js [name-filter]   screenshots -> out2/*.png + out2/index.json (screens.js: the list and the setup)
+    node taps.js                   the 23 daily scenarios of flows.md §2, tapped for real -> out2/taps.json
+    node blocks.js                 every moved block, live app vs new place, element by element -> out2/blocks.json
+    node lint.js [--live] [name]   the app's own layout-lint and a11y-lint over the overlay (or the live app)
+    python3 -I gallery.py          the review page -> out2/gallery/ (img/ locally, pack/ for the published page)
+
+Results of 10 Dec: blocks 48 of 52 identical (the other 4 are the 12-week chart without the Weight mode, R3);
+taps 23 of 23 within flows.md; lint: no new violation in new blocks. The kept blocks' own lint findings (recovery
+rows, body cards) exist in the live app on the same data — the app's lint fixture has no watch or food week, so
+its baseline never sees them.
+
+Placeholders on purpose: load / fitness / fatigue / form, plan, zones, records, races and gear figures (computed in
+stages 2–7); sport marks are emoji until T20; §1 band of the norm uses ±10 % (sleep ±30 min) until T18 returns the
+edges; §2's two figures are read off the finding's sentence until T18 returns them as fields.
