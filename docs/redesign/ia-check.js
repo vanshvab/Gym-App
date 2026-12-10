@@ -12,7 +12,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','..');
 const ia=fs.readFileSync(path.join(__dirname,'ia.md'),'utf8');
 /* Named in ia.md, not written yet. */
-const NEW=['viewHealth','viewSport','viewEndur','viewAnalytics','uiScope'];
+const NEW=['viewHealth','viewSport','viewEndur','viewAnalytics','viewRecipes','uiScope'];
 
 const src={};
 (function walk(d){

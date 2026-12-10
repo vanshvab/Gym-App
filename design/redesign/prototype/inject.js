@@ -71,13 +71,21 @@ function pStats(sc){
     '<div class="sectitle">Обсяг по тижнях</div><div class="card">'+barChart([[ '27 жовт.',92],['03 лист.',110],['10 лист.',84],['17 лист.',126],['24 лист.',118],['01 груд.',131]].map(function(x){const v=x[1];return{l:x[0],v:sc==='run'?Math.round(v/4.4):sc==='swim'?Math.round(v/27*10)/10:v}}))+'</div>'+
     pLoadCard('Навантаження і форма · '+S.n.toLowerCase());
 }
+function pRecipes(){
+  const R=[['Курка з рисом і овочами','4 порції · порція 380 г','486 ккал · Б 42 · Ж 11 · В 52'],['Вівсянка з бананом і горіхами','1 порція · 420 г','512 ккал · Б 19 · Ж 17 · В 68'],
+    ['Лосось із картоплею','2 порції · порція 410 г','534 ккал · Б 36 · Ж 22 · В 44'],['Сирники запечені','6 порцій · порція 150 г','238 ккал · Б 24 · Ж 7 · В 18'],['Борщ','8 порцій · порція 350 г','196 ккал · Б 11 · Ж 8 · В 19']];
+  return uiTitle('Рецепти',{sub:'Твої страви: склад, порції, калорії та макроси на порцію'})+
+    '<button class="btn block primary" style="margin-top:4px" onclick="">+ Новий рецепт</button>'+
+    '<div class="sectitle">Мої страви</div>'+uiList(R.map(function(r){return uiRow({pic:uiPic('food'),raw:true,label:r[0],sub:r[2]+'<br>'+r[1],value:'Додати',chev:true,onclick:''})}))+
+    '<p class="tiny muted" style="margin-top:12px">Тап по страві — порція і запис у щоденник. Страви також знаходяться в пошуку їжі.</p>';
+}
 const _vf=viewFor;
 viewFor=function(cur){
   if(cur)return _vf(cur);
   const sport=[['gym','Зал'],['bike','Вело'],['run','Біг'],['swim','Плавання'],['other','Інше']];
   if(TAB==='health')return pHealth();
   if(TAB==='train')return pScope('sport',sport)+(PS.sport==='gym'?_vf(null):pEndur(PS.sport));
-  if(TAB==='food')return pScope('food',[['log','Щоденник'],['strategy','Стратегія']])+(PS.food==='log'?viewFood():viewStrategy());
+  if(TAB==='food')return pScope('food',[['log','Щоденник'],['strategy','Стратегія'],['recipes','Рецепти']])+(PS.food==='log'?viewFood():PS.food==='strategy'?viewStrategy():pRecipes());
   if(TAB==='prog')return pScope('stats',[['all','Загальна']].concat(sport))+(PS.stats==='gym'?viewProg():PS.stats==='all'?pAll():pStats(PS.stats));
   return _vf(null);
 };

@@ -31,7 +31,7 @@ const TABS=[
   {id:'train',  label:'tab.sport',     icon:'train', root:viewSport,
      scope:{key:'sport.scope', items:['gym','bike','run','swim','other'], def:()=>'gym'}},
   {id:'food',   label:'tab.food',      icon:'food',  root:viewFoodTab,
-     scope:{key:'food.scope',  items:['log','strategy'], def:()=>'log'}},
+     scope:{key:'food.scope',  items:['log','strategy','recipes'], def:()=>'log'}},
   {id:'prog',   label:'tab.analytics', icon:'prog',  root:viewAnalytics,
      scope:{key:'stats.scope', items:['all','gym','bike','run','swim','other'], def:statsScopeDefault}},
   {id:'me',     label:'tab.more',      icon:'more',  root:viewMe}
@@ -59,7 +59,7 @@ const TAB_ALIAS={strat:{tab:'food',scope:'strategy'}, crew:{tab:'me',nav:[{scree
 |---|---|---|
 | `viewHealth()` | `ui/screen-health.js` | Смуга дня (новий блок, `healthToday()`), далі блоки тіла в обгортці `.bodyscr`, `recoverySection()`, `cycleCard()` у порядку з `ia.md`, розділ 2. «Закономірності» і «Як покращити» згортає **обгортка** (розкривна секція kit навколо готового HTML блоку), а не сам блок. |
 | `viewSport()` | `ui/screen-sport.js` | `uiScope` + за режимом: `viewTrain()` (зал) або `viewEndur(scope)`. |
-| `viewFoodTab()` | `ui/screen-food.js` (кінець файла) | `uiScope` + `viewFood()` або `viewStrategy()`. |
+| `viewFoodTab()` | `ui/screen-food.js` (кінець файла) | `uiScope` + `viewFood()`, `viewStrategy()` або новий список страв `viewRecipes()` (`ia.md`, 4.3). |
 | `viewAnalytics()` | `ui/screen-analytics.js` | `uiScope` + `viewProg()` (зал) або нові режими. |
 
 Де блок треба **вийняти** з наявної функції `view*` чи **вставити** в неї, змінюється лише рядок

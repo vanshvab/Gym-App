@@ -3,11 +3,17 @@
 What Ivan was shown as the first visual of the redesign in `docs/redesign/`. It is a concept, not app code:
 nothing here is loaded by the app, and nothing in `public/` was changed to make it.
 
-- `screens/` — five captioned sheets, three phone screens each (iPhone 13, dark; one light).
+- `screens/` — what Ivan saw: sheets A–E (three phone screens each, first screenful; iPhone 13, dark, one light),
+  sheets 1–6 "was / now" (every screen at full length, the current app beside the redesign, so each kept block can
+  be found in its new place), and the new Recipes mode of Food.
 - `prototype/inject.js` — a throwaway overlay for the running app. It replaces `renderTabs` and `viewFor` in the
   page so the app draws the new shell: five tabs with labels, the mode switch, Health as a composition, the
   endurance modes and the Analytics modes. Every existing block is drawn by its own function, unchanged;
   the new blocks reuse the classes of the cards named as their models in `docs/redesign/ia.md`.
+- `prototype/seed.js` — demonstration data for the pictures (food days, a diet phase, measurements, recovery
+  days, activities): the fixture lifter has sessions and weigh-ins only.
+- `prototype/full.js` then `prototype/pairs.js` — the full-length "was / now" sheets: the app as it is, then the
+  same app with the overlay, side by side. Output goes to `prototype/full/` and `prototype/pairs/`.
 - `prototype/shoot.js` — boots the app through `test/probe.js` with the demo lifter, seeds demonstration
   recovery days and activities (the fixture has none), injects the overlay and takes the screenshots into
   `prototype/out/`. Run: `node design/redesign/prototype/shoot.js` (optionally a name filter, e.g. `sport`).
