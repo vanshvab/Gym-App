@@ -35,3 +35,13 @@ Known limits of the concept, for whoever takes task T00 on:
   Brief: `docs/redesign/improve.md` §8; task T35.
 - `prototype/radar.js` draws it (`node radar.js` from `prototype/`, writes `radar/`). Positions and states come from
   the app's own `distShape()`; the sets per muscle and the four totals are picked by hand for the picture.
+
+## First run (Ivan, 10 Dec)
+
+- `prototype/onboarding/flow.js` — which questions are asked and what the answers decide; no DOM. `walk.js` walks every
+  combination of answers and the seventeen named people through it (`node walk.js`, `node walk.js --md`).
+- `prototype/onboarding/proto.src.html` + `build.py` — the clickable page (the app's tokens and fonts, `flow.js` inlined);
+  published at https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K. `shots.js` clicks through it and takes the screens.
+- `screens/9-onboarding-flow-dark.jpg`, `-light.jpg` — the eight screens; `9-onboarding-plans-dark.jpg` — four plans.
+- The spec is `docs/redesign/onboarding.md`; tasks T36–T42.
+
