@@ -134,7 +134,7 @@ function bodyFat(){
   const both=c.parts.length>1;
   h+='<div class="bhead"><div><b class="num">'+bfOne(c.bf)+'<small> %</small></b>'+
       '<span>'+esc(both?t('body.bfComb',{se:bfOne(c.se)}):c.parts[0].kind==='tape'?t('body.bfEst',{err:c.parts[0].se}):t('body.bfPhotoOnly',{se:bfOne(c.se)}))+'</span></div>'+
-    '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+icon('info',20)+'</button></div>';
+    '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+uiInfoGlyph()+'</button></div>';
   const rows=[];
   c.parts.forEach(function(p){
     rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):t('body.bfFromPhoto'),sub:fmtD(p.date),

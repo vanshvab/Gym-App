@@ -432,7 +432,7 @@ function stratInputs(){
   const todo=src.filter(function(x){return !x.done}), ready=src.filter(function(x){return x.done});
   const intro=!measured&&(!f.modelIntro||STRAT_INTRO)||STRAT_INTRO;
   let h='<div class="sectitle mhead"><span>'+esc(t('food.modelTitle'))+'</span>'+
-    '<button type="button" class="k-btn ghost micon" aria-label="'+esc(t('food.modelInfo'))+'" aria-pressed="'+intro+'" onclick="stratIntroToggle()">'+icon('info',18)+'</button></div>';
+    '<button type="button" class="k-btn ghost micon" aria-label="'+esc(t('food.modelInfo'))+'" aria-pressed="'+intro+'" onclick="stratIntroToggle()">'+uiInfoGlyph()+'</button></div>';
   h+='<div class="mwrap">'+(intro?stratIntro():'');
   h+='<div class="card mcardm"><p class="mline">'+esc(line)+'</p>'+
     (measured?'':'<div class="mready"><div class="mbar big"><i style="width:'+r.pct+'%"></i></div><span class="tiny dim">'+esc(t('food.modelPct',{pct:r.pct}))+'</span></div>')+

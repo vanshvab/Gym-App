@@ -83,7 +83,7 @@ function bfaiTrend(r){
   return r.trend==='leaner'?t('body.aiLeaner',{date:d}):r.trend==='same'?t('body.aiSame',{date:d}):
     r.trend==='fuller'?t('body.aiFuller',{date:d}):t('body.aiUnclear',{date:d});
 }
-const bfaiDexaRow=()=>uiList([uiRow({label:t('body.dexaWhat'),pic:icon('info',18),chev:true,onclick:"abbrSheet('DEXA')"})]);
+const bfaiDexaRow=()=>uiList([uiRow({label:t('body.dexaWhat'),pic:uiInfoGlyph(),chev:true,onclick:"abbrSheet('DEXA')"})]);
 const bfaiOne=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
 /* The estimate on a scale: the photo range as a bar, the best guess as a line, the tape as a ring.
    Drawn as one SVG (no positioning), the ends of the scale under it. */
@@ -182,7 +182,7 @@ function bfaiOff(){ST.settings.bfAiOn=false;save();BFAI=Object.assign({},BFAI0);
 /* The ⋯ menu: the things that are not the point of the screen. */
 function bfaiMore(){
   sheet('<h3>'+esc(t('body.aiMore'))+'</h3><div class="menu">'+
-    '<button onclick="abbrSheet(\'DEXA\')">'+icon('info',18)+'<span class="grow">'+esc(t('body.dexaWhat'))+'</span></button>'+
+    '<button onclick="abbrSheet(\'DEXA\')">'+uiInfoGlyph()+'<span class="grow">'+esc(t('body.dexaWhat'))+'</span></button>'+
     (bfaiList().length?'<button onclick="bfaiDelAllAsk()">'+icon('trash',18)+'<span class="grow">'+esc(t('body.aiDelAll'))+'</span></button>':'')+
     '<button onclick="closeSheet();bfaiOff()">'+icon('close',18)+'<span class="grow">'+esc(t('body.aiTurnOff'))+'</span></button></div>');
 }

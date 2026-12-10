@@ -623,7 +623,7 @@ let NOTESOPEN=false;
    muscles are drawn as bars against their landmark instead of a sentence. */
 const COACH_SYM={bad:'!',warn:'!',ok:'✓'};
 /* The neutral note's mark is the one (i) icon (icons.js), not a drawn letter. */
-const coachSym=(k,big)=>COACH_SYM[k]||icon('info',big?22:17);
+const coachSym=k=>COACH_SYM[k]||uiInfoGlyph();
 let COACHLIST=[];
 function coachNotes(list,o){
   o=o||{};
@@ -653,7 +653,7 @@ function coachSheet(i){
   const x=COACHLIST[i]; if(!x)return;
   let t=esc(tr(x.t)), u=x.s?esc(tr(x.s)):'', marked=false;
   if(abbrHas(t)){t=abbrMark(t);marked=true} else if(abbrHas(u)){u=abbrMark(u);marked=true}
-  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+coachSym(x.k,1)+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
+  let h='<div class="anhead"><span class="ansym big '+esc(x.k||'')+'">'+coachSym(x.k)+'</span><div><h3>'+t+'</h3>'+(x.s?'<span class="tiny dim">'+u+'</span>':'')+'</div></div>';
   if(x.items&&x.items.length){
     h+='<div class="anbars">'+x.items.map(function(it,n){
       const name=it.raw?usr(it.l):esc(tr(it.l));

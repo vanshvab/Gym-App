@@ -44,7 +44,7 @@ function viewDraft(){
     '<div class="k-sec">'+esc(t('draft.min'))+'</div>'+uiChips(DRAFT_MIN.map(n=>[String(n),fmtNum(n)]),String(s.min),'draftMin')+
     '<div class="k-sec">'+esc(t('draft.level'))+'</div>'+uiChips([['new',t('draft.lvNew')],['mid',t('draft.lvMid')],['adv',t('draft.lvAdv')]],s.level,'draftLevel')+
     '<div class="k-sec">'+esc(t('draft.prio'))+'</div>'+uiChips(Object.keys(MUS).filter(k=>!MUS[k].opt&&draftFocus(k)).map(k=>[k,tr(mn(k))]),s.prio,'draftPrio')+
-    uiList([uiRow({pic:icon('info',20),label:esc(t('draft.gym')),raw:true,chev:true,onclick:'gymSheet()'})])+
+    uiList([uiRow({pic:uiInfoGlyph(),label:esc(t('draft.gym')),raw:true,chev:true,onclick:'gymSheet()'})])+
     uiBtn(t(s.res?'draft.again':'draft.make'),'draftMake()','primary',DRAFT_UI.busy?' disabled aria-busy="true"':'')+
     '<div id="dres" class="wk-flat">'+draftResultHTML()+'</div>';
   return uiScreen({title:t('draft.title'),body:body});
@@ -59,7 +59,7 @@ function draftResultHTML(){
   h+='<p class="k-sub wk-src">'+esc(t('draft.next',{n:pr.weeks,rir:pr.endRIR,d:pr.weeks+1}))+'</p>';
   /* RIR is explained by a row of its own: an (i) inside a line is a 17 px tap. */
   h+=uiList([uiRow({label:esc(t('draft.whatRir')),raw:true,chev:true,onclick:'abbrSheet(ABBR_KEY.RIR)'})].concat(
-    r.flags&&r.flags.length?[uiRow({pic:icon('info',20),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
+    r.flags&&r.flags.length?[uiRow({pic:uiInfoGlyph(),label:esc(t('draft.flags')),raw:true,chev:true,cls:'wk-wrap',
       end:'<span class="wk-num">'+fmtNum(r.flags.length)+'</span>',onclick:'draftFlags()'})]:[]));
   h+=uiBtn(t('draft.open'),'draftOpen()','primary')+
     '<p class="k-sub wk-src" id="dsrc">'+(DRAFT_UI.busy?uiWaitIn(t('draft.srcBusy')):esc(draftSrcText(r)))+'</p>';

@@ -25,7 +25,7 @@ const bpPoseTip=p=>p==='side'?t('body.camTipSide'):p==='back'?t('body.camTipBack
 const BP_RULES=[['repeat','body.rulePose'],['frameFull','body.ruleFrame'],['phoneUp','body.rulePhone'],
   ['lightEven','body.ruleLight'],['samePlace','body.rulePlace'],['clothesMin','body.ruleClothes']];
 function bpRules(){
-  return'<details class="bprulebox"'+(ST.settings.bpRulesSeen!==true?' open':'')+'><summary>'+icon('info',18)+'<span class="grow">'+esc(t('body.ruleTitle'))+'</span></summary>'+
+  return'<details class="bprulebox"'+(ST.settings.bpRulesSeen!==true?' open':'')+'><summary>'+uiInfoGlyph()+'<span class="grow">'+esc(t('body.ruleTitle'))+'</span></summary>'+
     '<div class="bprules">'+BP_RULES.map(r=>'<div class="bprule">'+icon(r[0],22)+'<span>'+esc(t(r[1]))+'</span></div>').join('')+'</div></details>';
 }
 function bpRulesDone(){if(ST.settings.bpRulesSeen!==true){ST.settings.bpRulesSeen=true;save()}}

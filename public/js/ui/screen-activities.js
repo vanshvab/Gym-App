@@ -216,8 +216,8 @@ function recSrc(date){
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(date+'T00:00:00'))/864e5);
   /* Through Garmin Connect: the device named, and no archive to re-import. */
   const dd=(ST.daily||{})[date]||{};
-  if(dd.via)return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
-  return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(tr('Дані з годинника Garmin за'))+' '+fmtD(date)+(age>1?' · '+esc(tr('застарілі'))+' ('+age+' '+esc(tr('дн.'))+')':'')+(age>1?'. ':' · ')+
+  if(dd.via)return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
+  return'<div class="recsrc">'+uiInfoGlyph()+'<span>'+esc(tr('Дані з годинника Garmin за'))+' '+fmtD(date)+(age>1?' · '+esc(tr('застарілі'))+' ('+age+' '+esc(tr('дн.'))+')':'')+(age>1?'. ':' · ')+
     esc(tr('Норма — твоє середнє за 30 днів. Оновлюються, коли імпортуєш новий архів.'))+'</span>'+
     '<button class="btn sm ghost" onclick="importFilesSheet()">'+esc(tr('Оновити'))+'</button></div>';
 }
