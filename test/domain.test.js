@@ -11,7 +11,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
   'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
-  'data/strings/coach.js','data/strings/mus.js'];
+  'data/strings/coach.js','data/strings/mus.js','data/strings/food.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */

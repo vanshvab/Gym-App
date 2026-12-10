@@ -91,8 +91,14 @@ function modelReadiness(){
 /* The same, in words, for the screen that has to say why there is no number. */
 function measureNeedsText(n){
   n=n||measureNeeds(usableWindow()); const out=[];
-  if(n.food<n.needFood)out.push('Днів із записаною їжею: '+n.food+' із останніх '+n.days+'. Мінімум — '+n.needFood+'.'+
-    (n.partial?' Ще '+n.partial+' записано не повністю, і в розрахунок вони не йдуть.':''));
+  /* Only finished days are counted (measureNeeds), and the sentence says so:
+     "0 of 14" beside 702 kcal logged today read as a bug (QA, 10 Dec). */
+  if(n.food<n.needFood){
+    const now=Math.round(dayTotals(today()).kcal||0);
+    out.push(t('food.needFood',{n:n.food,days:n.days,need:n.needFood})+
+      (n.partial?' '+t('food.needPart',{n:n.partial}):'')+
+      (now>0?' '+t('food.needToday',{kcal:now}):''));
+  }
   const brk=(typeof measureFrom==='function')?measureFrom():null;
   if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)
     out.push('Позначено, що з '+brk+' усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине '+DIET.LOOP.minWindow+' днів від тієї дати. Лишилось '+(DIET.LOOP.minWindow-dayGap(brk,today()))+'.');
@@ -485,6 +491,20 @@ function retarget(){
    that a single day's target (dayTargets) is held to it as well. */
 function cutFloor(ph,w){
   if(ph.kind!=='cut'||!w)return null;
+  const lean=leanMass();
+  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal;
+}
+/* The floor a single day is held to on a cut. The plan's own figure when one
+   has been written; until then (the starting estimate, the manual style) the
+   same floor worked out from today's trend weight — a day used to run free
+   there, and Ivan's rest day landed at 2 094 kcal under a floor of 2 154.
+   Reads only: nothing is written while targets are drawn. */
+function dayFloor(){
+  if(ST.profile.goal!=='cut')return 0;
+  const p=ST.food&&ST.food.plan;
+  if(p&&p.floor>0)return p.floor;
+  const w=trendAt(trendSeries(30),today());
+  if(!(w>0))return 0;
   const lean=leanMass();
   return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal;
 }
@@ -968,16 +988,19 @@ function dayTargets(d){
   /* On a cut no single day is taken under the energy-availability floor: the
      shift off rest days is as large as the room above the floor allows, and
      when the target already sits on the floor there is no shift at all. */
-  const fl=ST.profile.goal==='cut'&&ST.food.plan&&ST.food.plan.floor>0?ST.food.plan.floor:0;
+  const fl=dayFloor();
   /* Carbohydrate taken off each rest day, and what each training day gains
      from it. With few training days the gain per day would balloon (two
      sessions a week would put ~180 g on each), so it is capped at 35% of the
      day's carbohydrate and the rest-day cut shrinks to match: the week still
      adds up, the days just swing less. */
-  let shift=Math.round(g.c*0.22);
-  if(fl)shift=Math.min(shift,Math.floor((g.kcal-fl)/4));
+  const cap=fl?Math.floor((g.kcal-fl)/4):Infinity;
+  let shift=Math.min(Math.round(g.c*0.22),cap);
   let add=Math.min(Math.round(shift*rest/n),Math.round(g.c*0.35));
   shift=Math.round(add*n/rest);
+  /* Rounding the gain back into a cut can land a gram past the room above the
+     floor (2 g of room, four training days: 2 → 3 g): step the gain down. */
+  if(shift>cap){add=Math.floor(cap*rest/n);shift=Math.round(add*n/rest)}
   if(shift<=0||add<=0)return Object.assign({},g,{kind:'flat'});
   const t=!!plan[d];
   let c=t ? g.c+add : g.c-shift;
@@ -1105,7 +1128,7 @@ function weekEvenOut(ws,days){
   const band=(goalShut+goalRest)*FOOD_WEEK_BAND;
   if(Math.abs(diff)<=band)return null;
   const need=goalRest-(diff>0?diff-band:diff+band), avg=need/rest.length, ref=goalRest/rest.length;
-  const fl=ST.profile.goal==='cut'&&ST.food.plan&&ST.food.plan.floor>0?ST.food.plan.floor:0;
+  const fl=dayFloor();
   const over=Math.round(diff>0?diff-band:diff+band);
   if(Math.abs(avg-ref)>ref*FOOD_EVEN_CAP||(fl&&avg<fl))return{over:over};
   return{avg:Math.round(avg/10)*10,days:rest.length,over:over};
