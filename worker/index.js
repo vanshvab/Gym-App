@@ -18,7 +18,7 @@ import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
-import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron } from './garmin.js';
+import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
@@ -1296,6 +1296,7 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'integrations/garmin/oauth/callback', auth: 'public', handler: async ({ env, url, later }) => garminCallback(env, url, later) },
   { method: 'POST', path: 'integrations/garmin/disconnect', auth: 'user', handler: async ({ env, url, me }) => garminDisconnect(env, url, me) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/waitlist', auth: 'user', handler: async ({ env, method, me }) => garminWaitlist(env, me, method) },
+  { method: ['GET', 'DELETE'], path: 'integrations/garmin/capture', auth: 'user', handler: async ({ env, method, me }) => garminCapture(env, me, method) },
   { method: 'GET', path: 'integrations/garmin/data', auth: 'user', handler: async ({ env, url, me }) => garminData(env, url, me) },
   { method: 'POST', path: /^integrations\/garmin\/webhooks\/([A-Za-z0-9_-]{16,128})\/([A-Za-z_]{2,40})$/, auth: 'public', rate: 'garmin', handler: async ({ env, later, body, m }) => garminWebhook(env, m[1], body, later) },
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },

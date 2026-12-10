@@ -175,7 +175,8 @@ async function net(url,init){
   });
   await t('the owner\'s address is vanshvab@gmail.com unless configured',async()=>{
     const {garminConfig}=await import(require('path').join(__dirname,'..','worker','garmin.js'));
-    is(garminConfig({}).owner,'vanshvab@gmail.com');is(garminConfig({GARMIN_STARTER_MAX_ACTIVE_USERS:'5000'}).cap,990,'the cap never above 990');
+    is(garminConfig({}).personalEmails,['vanshvab@gmail.com']);is(garminConfig({GARMIN_OWNER_EMAIL:'Old@X.no'}).personalEmails,['old@x.no'],'the old single address still counts');
+    is(garminConfig({GARMIN_PERSONAL_EMAILS:' a@x.no, B@x.no ,',GARMIN_OWNER_EMAIL:'old@x.no'}).personalEmails,['a@x.no','b@x.no'],'the list wins, trimmed, lower-case');is(garminConfig({GARMIN_STARTER_MAX_ACTIVE_USERS:'5000'}).cap,990,'the cap never above 990');
   });
   await t('erasing an account tells Garmin and leaves no Garmin row behind',async()=>{
     const {eraseUser}=await import(require('path').join(__dirname,'..','worker','account.js'));
@@ -196,6 +197,24 @@ async function net(url,init){
     is(rows[2],['sleep',{sleep:{deep:80,light:220,rem:100,awake:15,total:400,score:81}}]);
     const exp=W2.DB.db.prepare('SELECT access_exp FROM garmin_personal WHERE user_id=?').get(o2.id).access_exp;
     ok(exp>Date.now()+22*3600e3&&exp<Date.now()+24*3600e3,'the token\'s end read off the JWT, an hour early');
+  });
+  await t('Personal API for two listed accounts: each its own key and its own data; a third account is refused',async()=>{
+    const env3=Object.assign({},ENV,{GARMIN_PERSONAL_EMAILS:'owner@example.no, wife@example.no'}); delete env3.GARMIN_OWNER_EMAIL;
+    const W3=await H.boot({env:env3,net}); const o=W3.user('owner'), w=W3.user('wife'), x=W3.user('xavier');
+    is((await W3.call('POST','integrations/garmin/personal/key',{key:'OWNER-KEY-0123456789'},o)).status,200);
+    is((await W3.call('POST','integrations/garmin/personal/key',{key:'WIFE-KEY-01234567890'},w)).status,200);
+    const keys=W3.DB.db.prepare('SELECT user_id,key_enc FROM garmin_personal ORDER BY user_id').all();
+    is(keys.map(r=>r.user_id),[o.id,w.id]); ok(keys[0].key_enc!==keys[1].key_enc,'one shared sealed key');
+    is((await W3.call('POST','integrations/garmin/personal/pull',{days:7},o)).status,200);
+    const mine=(await W3.call('GET','integrations/garmin/data?since=0',undefined,o)).data.records.length;
+    const hers=(await W3.call('GET','integrations/garmin/data?since=0',undefined,w)).data.records.length;
+    ok(mine>0,'the owner pulled nothing'); is(hers,0,'the owner\'s pull reached the wife\'s account');
+    const sw=(await W3.call('GET','integrations/garmin/status',undefined,w)).data.personal, so=(await W3.call('GET','integrations/garmin/status',undefined,o)).data.personal;
+    is([!!sw,sw.key,sw.lastPull,sw.capacity],[true,true,null,null],'her panel: her key, her (no) pull, no app capacity');
+    ok(so.capacity&&so.capacity.cap===2,'the first address sees the capacity');
+    for(const [m,pth,b] of [['POST','personal/key',{key:'XAVIER-KEY-0123456789'}],['POST','personal/pull',{days:7}],['GET','capture',undefined]])
+      is((await W3.call(m,'integrations/garmin/'+pth,b,x)).status,403,pth);
+    is((await W3.call('GET','integrations/garmin/status',undefined,x)).data.personal,undefined,'no panel for a third account');
   });
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL harness: '+(e&&e.stack||e));console.log('\n0 passed, 1 failed');process.exit(1)});

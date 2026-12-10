@@ -205,11 +205,18 @@ function recoverySection(){
   h+=recImproveHtml(P);
   return h;
 }
+/* Garmin's API Brand Guidelines: readings that came through Garmin's API
+   carry "Garmin [device model]" right under the card's top, not in a footnote.
+   The newest day that came that way names the device. */
+function recAttr(dates){
+  const daily=ST.daily||{}, d=(dates||[]).filter(Boolean).slice().sort().reverse().find(x=>daily[x]&&daily[x].via);
+  return d?'<div class="recattr">'+esc(garminSrc(daily[d].dev))+'</div>':'';
+}
 function recSrc(date){
   const age=Math.round((new Date(today()+'T00:00:00')-new Date(date+'T00:00:00'))/864e5);
   /* Through Garmin Connect: the device named, and no archive to re-import. */
   const dd=(ST.daily||{})[date]||{};
-  if(dd.via)return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(t('garmin.recAuto',{device:dd.dev||'Garmin',date:fmtD(date)}))+'</span></div>';
+  if(dd.via)return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(t('garmin.recAuto',{device:garminSrc(dd.dev),date:fmtD(date)}))+'</span></div>';
   return'<div class="recsrc">'+icon('info',14)+'<span>'+esc(tr('Дані з годинника Garmin за'))+' '+fmtD(date)+(age>1?' · '+esc(tr('застарілі'))+' ('+age+' '+esc(tr('дн.'))+')':'')+(age>1?'. ':' · ')+
     esc(tr('Норма — твоє середнє за 30 днів. Оновлюються, коли імпортуєш новий архів.'))+'</span>'+
     '<button class="btn sm ghost" onclick="importFilesSheet()">'+esc(tr('Оновити'))+'</button></div>';
@@ -220,7 +227,7 @@ function recoveryCard(date,newest){
   const R=recoveryRead(date);
   if(!R||!R.metrics.length)return'<div class="card rec"><p class="muted sm" style="margin:0;padding:16px">'+esc(tr('За цей день даних годинника немає. Перейди на інший день стрілками.'))+'</p></div>';
   const V=REC_V[R.verdict];
-  let h='<div class="card rec">'+
+  let h='<div class="card rec">'+recAttr([R.date])+
     '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(tr(V[1]))+'</b><span>'+esc(tr(V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>'<button class="recrow" onclick="recInfo(\''+m.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[m.k]))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'')+'">'+esc(recCmp(m))+'</small></span>'+recSpark(m.series,m.lvl)+
@@ -314,7 +321,7 @@ function recPeriodCard(S){
   /* One slide per metric, each with its own chart for the period, best,
      worst and the days with data. The strip moves sideways on its own; the
      page never does (HSCROLL in the layout lint). */
-  let h='<div class="card rec">'+
+  let h='<div class="card rec">'+recAttr(S.from&&S.to?Array.from({length:Math.max(1,S.n||1)},(_,i)=>addDays(S.from,i)):[S.last])+
     '<div class="recslides" id="recsl" onscroll="recSlid()" aria-roledescription="carousel">'+S.metrics.map(m=>recSlide(m,S)).join('')+'</div>'+
     (S.metrics.length>1?'<div class="recdots" role="tablist" aria-label="'+esc(tr('Показник'))+'">'+S.metrics.map(m=>
       '<button role="tab" data-k="'+m.k+'" aria-label="'+esc(tr(REC_N[m.k]))+'" aria-selected="'+(m.k===k)+'" onclick="recPick(\''+m.k+'\')"><i></i></button>').join('')+'</div>':'');

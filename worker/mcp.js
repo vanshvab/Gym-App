@@ -422,10 +422,17 @@ const TOOLS = [
     run(st, a) {
       const r = range(a, 14, 120), isGone = gone(st), d = st.daily && typeof st.daily === 'object' ? st.daily : {};
       const xg = new Set(Array.isArray(st.extGone) ? st.extGone : []);
-      const strip = o => { const c = Object.assign({}, o); delete c.via; delete c.at; return c; };
+      /* What came through Garmin's Starter connection is left out: Garmin's
+         Developer Program Agreement (§5.2(o)) forbids passing it to a third
+         party's product without Garmin's written approval. The phone marks
+         those readings (via 'garmin_starter', gk = which fields). */
+      const GK = ['rhr', 'steps', 'akcal', 'stress', 'im', 'sleep', 'hrv', 'bb'];
+      const strip = o => { const c = Object.assign({}, o);
+        if (c.via === 'garmin_starter' || Array.isArray(c.gk)) { (Array.isArray(c.gk) ? c.gk : GK).forEach(k => { delete c[k]; }); if (c.via === 'garmin_starter') delete c.dev; }
+        delete c.via; delete c.at; delete c.gk; return c; };
       return { range: r,
-        days: Object.keys(d).filter(k => inR(k, r)).sort().reverse().map(k => Object.assign({ date: k }, strip(d[k]))),
-        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
+        days: Object.keys(d).filter(k => inR(k, r)).sort().reverse().map(k => Object.assign({ date: k }, strip(d[k]))).filter(x => Object.keys(x).length > 1),
+        activities: (Array.isArray(st.activities) ? st.activities : []).filter(x => x && x.via !== 'garmin_starter' && inR(x.date, r) && !isGone('act', x.id) && !xg.has(x.ext))
           .sort((x, y) => x.date < y.date ? 1 : -1).map(x => ({ date: x.date, time: x.t || null, type: x.type || null, name: x.name || null, duration_min: x.dur || null, distance_km: x.dist || null, avg_hr: x.hr || null, kcal: x.kcal || null, source: x.source || null, device: x.dev || null })) };
     } },
 ];

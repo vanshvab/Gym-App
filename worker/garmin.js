@@ -57,7 +57,11 @@ export function garminConfig(env) {
   return {
     clientId: env.GARMIN_CLIENT_ID || '', secret: env.GARMIN_CLIENT_SECRET || '',
     key: env.GARMIN_TOKEN_KEY || '', hook: env.GARMIN_WEBHOOK_SECRET || '', cap,
-    owner: String(env.GARMIN_OWNER_EMAIL || 'vanshvab@gmail.com').trim().toLowerCase(),
+    /* Who may use the Personal API: GARMIN_PERSONAL_EMAILS, comma-separated;
+       GARMIN_OWNER_EMAIL, the single address it replaced, still counts when the
+       list is not set. The first address is the app's owner (sees the Starter
+       capacity). */
+    personalEmails: String(env.GARMIN_PERSONAL_EMAILS || env.GARMIN_OWNER_EMAIL || 'vanshvab@gmail.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean),
     authUrl: env.GARMIN_AUTH_URL || 'https://connect.garmin.com/oauth2Confirm',
     tokenUrl: env.GARMIN_TOKEN_URL || 'https://diauth.garmin.com/di-oauth2-service/oauth/token',
     api: env.GARMIN_API_BASE || 'https://apis.garmin.com/wellness-api/rest',
@@ -67,10 +71,13 @@ export function garminConfig(env) {
 }
 const starterReady = c => !!(c.clientId && c.secret && c.key && c.hook);
 const personalReady = c => !!(c.key && c.personal.tokenUrl && c.personal.base && Object.keys(c.personal.paths).length);
-/* The one test for the owner: the signed-in account's own address, which
-   every sign-in here has verified (a code by mail, or Google's verified
-   address). */
-export const isGarminOwner = (env, me) => !!(me && me.email && String(me.email).trim().toLowerCase() === garminConfig(env).owner);
+/* The one test for the Personal API: the signed-in account's own address,
+   which every sign-in here has verified (a code by mail, or Google's verified
+   address), is on the list. Each such account has its own key, its own token
+   and its own records (garmin_personal and garmin_records by user_id). */
+const myEmail = me => String(me && me.email || '').trim().toLowerCase();
+export const isGarminPersonal = (env, me) => !!(myEmail(me) && garminConfig(env).personalEmails.includes(myEmail(me)));
+const isGarminAdmin = (env, me) => !!(myEmail(me) && garminConfig(env).personalEmails[0] === myEmail(me));
 
 export async function garminTables(env) { return once(env, 'garmin', garminMake); }
 async function garminMake(env) {
@@ -86,6 +93,9 @@ async function garminMake(env) {
     'CREATE INDEX IF NOT EXISTS idx_garmin_records_since ON garmin_records(user_id, updated_at)',
     'CREATE TABLE IF NOT EXISTS garmin_waitlist (user_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, invited_at INTEGER)',
     'CREATE INDEX IF NOT EXISTS idx_garmin_wait_order ON garmin_waitlist(invited_at, created_at)',
+    'CREATE TABLE IF NOT EXISTS garmin_purges (user_id TEXT PRIMARY KEY, activity_at INTEGER, health_at INTEGER)',
+    'CREATE TABLE IF NOT EXISTS garmin_capture (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, created_at INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS idx_garmin_capture_user ON garmin_capture(user_id, created_at)',
     'CREATE TABLE IF NOT EXISTS garmin_personal (user_id TEXT PRIMARY KEY, key_enc TEXT NOT NULL, access_enc TEXT, access_exp INTEGER, last_pull_at INTEGER, backoff_until INTEGER, fails INTEGER NOT NULL DEFAULT 0, last_error TEXT, updated_at INTEGER NOT NULL)',
   ];
   await env.DB.batch(ddl.map(s => env.DB.prepare(s)));
@@ -222,6 +232,29 @@ export async function garminCallback(env, url, later) {
 }
 async function deregisterToken(c, token) { try { await api(c, token, '/user/registration', { method: 'DELETE' }); } catch (e) {} }
 
+/* ---------- consent: what a withdrawal removes ----------
+   Garmin's permissions (OAuth2 PKCE spec, user/permissions): ACTIVITY_EXPORT
+   covers the activities, HEALTH_EXPORT the day, sleep, HRV and stress
+   summaries. A person who takes one back in Garmin Connect, disconnects here
+   or deregisters there has the data it covered removed from the server, and
+   the time is kept (garmin_purges) so each of their phones removes its own
+   copy when it next asks for the status. */
+const CAT_OF = { activity: 'activity', daily: 'health', sleep: 'health', hrv: 'health', stress: 'health' };
+const PERM_OF = { activity: 'ACTIVITY_EXPORT', health: 'HEALTH_EXPORT' };
+const KINDS_OF = { activity: ['activity'], health: ['daily', 'sleep', 'hrv', 'stress'] };
+async function purge(env, userId, cats) {
+  const t = now(), st = [];
+  for (const cat of cats) {
+    const ks = KINDS_OF[cat];
+    st.push(env.DB.prepare("DELETE FROM garmin_records WHERE user_id = ?1 AND source_type = 'garmin_starter' AND kind IN (" + ks.map((_, i) => '?' + (i + 2)).join(',') + ')').bind(userId, ...ks));
+  }
+  st.push(env.DB.prepare('INSERT INTO garmin_purges (user_id, activity_at, health_at) VALUES (?1, ?2, ?3) ON CONFLICT(user_id) DO UPDATE SET activity_at = COALESCE(?2, activity_at), health_at = COALESCE(?3, health_at)')
+    .bind(userId, cats.includes('activity') ? t : null, cats.includes('health') ? t : null));
+  await env.DB.batch(st);
+}
+/* What a connection may still receive: every category until Garmin has said otherwise. */
+const permitted = (conn, cat) => { try { const p = JSON.parse(conn.permissions || 'null'); return !Array.isArray(p) || p.includes(PERM_OF[cat]); } catch (e) { return true; } };
+
 /* ---------- disconnect, and everything that frees a slot ---------- */
 async function release(env, userId, origin, opts) {
   const conn = await env.DB.prepare('SELECT * FROM garmin_connections WHERE user_id = ?1').bind(userId).first();
@@ -231,6 +264,7 @@ async function release(env, userId, origin, opts) {
     env.DB.prepare("DELETE FROM garmin_records WHERE user_id = ?1 AND source_type = 'garmin_starter'").bind(userId),
     env.DB.prepare('DELETE FROM garmin_events WHERE user_id = ?1').bind(userId),
   ]);
+  if (conn) await purge(env, userId, ['activity', 'health']);
   if (conn && conn.status === 'active') await inviteNext(env, origin);
 }
 export async function garminDisconnect(env, url, me) {
@@ -254,13 +288,19 @@ export async function garminStatus(env, me) {
     available: starterReady(c),
     connected: conn && conn.status === 'active' ? { since: conn.created_at, device: conn.device_name || null, lastPush: conn.last_push_at || null } : null,
     full: !cap.free, waitlist: await waitlistPos(env, me.id), lastRecord: last && last.t || null,
+    purged: await purgedAt(env, me.id),
   };
-  if (isGarminOwner(env, me)) {
+  if (isGarminPersonal(env, me)) {
     const p = await env.DB.prepare('SELECT last_pull_at, backoff_until, last_error, access_exp FROM garmin_personal WHERE user_id = ?1').bind(me.id).first();
-    o.owner = { ready: personalReady(c), key: !!p, lastPull: p && p.last_pull_at || null, backoffUntil: p && p.backoff_until || null, error: p && p.last_error || null,
-      capacity: { used: cap.used + (cap.mine ? 1 : 0), cap: c.cap } };
+    o.personal = { ready: personalReady(c), key: !!p, lastPull: p && p.last_pull_at || null, backoffUntil: p && p.backoff_until || null, error: p && p.last_error || null,
+      capacity: isGarminAdmin(env, me) ? { used: cap.used + (cap.mine ? 1 : 0), cap: c.cap } : null,
+      capture: String(env.GARMIN_CAPTURE || '') === '1' ? ((await env.DB.prepare('SELECT COUNT(*) AS n FROM garmin_capture WHERE user_id = ?1').bind(me.id).first()) || {}).n || 0 : null };
   }
   return out(o);
+}
+async function purgedAt(env, userId) {
+  const p = await env.DB.prepare('SELECT activity_at, health_at FROM garmin_purges WHERE user_id = ?1').bind(userId).first();
+  return { activity: p && p.activity_at || null, health: p && p.health_at || null };
 }
 export async function garminWaitlist(env, me, method) {
   await garminTables(env);
@@ -371,10 +411,18 @@ export async function garminProcess(env, origin) {
     try {
       await env.DB.prepare('UPDATE garmin_events SET attempts = attempts + 1 WHERE id = ?1').bind(ev.id).run();
       const it = JSON.parse(ev.payload || '{}');
-      const conn = await env.DB.prepare("SELECT user_id FROM garmin_connections WHERE garmin_user_id = ?1 AND status = 'active'").bind(ev.garmin_user_id).first();
+      const conn = await env.DB.prepare("SELECT user_id, permissions FROM garmin_connections WHERE garmin_user_id = ?1 AND status = 'active'").bind(ev.garmin_user_id).first();
+      if (conn) await capture(env, conn.user_id, ev.kind, it);
       if (ev.kind === 'dereg') { if (conn) await release(env, conn.user_id, origin, { fromGarmin: true }); }
-      else if (ev.kind === 'perm') { if (conn) await env.DB.prepare('UPDATE garmin_connections SET permissions = ?1, updated_at = ?2 WHERE user_id = ?3').bind(JSON.stringify(it.permissions || []), now(), conn.user_id).run(); }
-      else if (conn) {
+      else if (ev.kind === 'perm') {
+        if (conn) {
+          const perms = Array.isArray(it.permissions) ? it.permissions.map(String) : [];
+          await env.DB.prepare('UPDATE garmin_connections SET permissions = ?1, updated_at = ?2 WHERE user_id = ?3').bind(JSON.stringify(perms), now(), conn.user_id).run();
+          const gone = Object.keys(PERM_OF).filter(cat => !perms.includes(PERM_OF[cat]));
+          if (gone.length) await purge(env, conn.user_id, gone);
+        }
+      }
+      else if (conn && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
         const r = garminNormalize(ev.kind, it);
         if (r) {
           await putRecord(env, conn.user_id, 'garmin_starter', r);
@@ -391,10 +439,51 @@ export async function garminProcess(env, origin) {
   await env.DB.prepare('DELETE FROM garmin_events WHERE processed_at IS NOT NULL AND processed_at < ?1').bind(now() - 7 * 86400 * 1000).run();
 }
 
-/* ---------- the owner's Personal API ---------- */
-function ownerOnly(env, me) { return isGarminOwner(env, me) ? null : out({ error: 'garmin.owner' }, 403); }
+/* ---------- recording a Personal API account's own pushes (GARMIN_CAPTURE=1) ----------
+   Garmin publishes its summary formats only inside the Developer Portal, so
+   the tests' payloads stay invented until real ones are recorded. With
+   GARMIN_CAPTURE=1 the OWN pushes of the accounts on GARMIN_PERSONAL_EMAILS (nobody else's) are kept here,
+   de-identified — the Garmin user id becomes a marker, tokens, callback URLs
+   and coordinates are dropped, ids are replaced by a hash — at most 60, for
+   14 days, for test/fixtures/garmin-push/ (its README says how). */
+const ARRAY_OF = { activity: 'activities', daily: 'dailies', sleep: 'sleeps', hrv: 'hrv', stress: 'stressDetails', perm: 'userPermissionsChange', dereg: 'deregistrations' };
+async function deid(v, key) {
+  if (Array.isArray(v)) { const o = []; for (const x of v) o.push(await deid(x)); return o; }
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const k of Object.keys(v)) {
+      if (/token|callback|latitude|longitude|polyline|samples/i.test(k)) continue;
+      if (k === 'userId') { o[k] = 'GARMIN_USER'; continue; }
+      if (k === 'summaryId' || k === 'activityId' || k === 'parentSummaryId') { o[k] = (typeof v[k] === 'number' ? 'n' : 's') + (await sha256Hex(String(v[k]))).slice(0, 10); continue; }
+      o[k] = await deid(v[k], k);
+    }
+    return o;
+  }
+  return v;
+}
+async function capture(env, userId, kind, it) {
+  if (String(env.GARMIN_CAPTURE || '') !== '1') return;
+  const u = await env.DB.prepare('SELECT email FROM users WHERE id = ?1').bind(userId).first();
+  if (!isGarminPersonal(env, { email: u && u.email })) return;
+  const t = now();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO garmin_capture (id, user_id, kind, payload, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid(), userId, kind, JSON.stringify(await deid(it)), t),
+    env.DB.prepare('DELETE FROM garmin_capture WHERE user_id = ?1 AND (created_at < ?2 OR id NOT IN (SELECT id FROM garmin_capture WHERE user_id = ?1 ORDER BY created_at DESC LIMIT 60))').bind(userId, t - 14 * 86400 * 1000),
+  ]);
+}
+/* GET: the recorded pushes, each as the body Garmin sent ({activities:[…]}); DELETE: forget them. */
+export async function garminCapture(env, me, method) {
+  const no = personalOnly(env, me); if (no) return no;
+  await garminTables(env);
+  if (method === 'DELETE') { await env.DB.prepare('DELETE FROM garmin_capture WHERE user_id = ?1').bind(me.id).run(); return out({ ok: true }); }
+  const { results } = await env.DB.prepare('SELECT kind, payload, created_at FROM garmin_capture WHERE user_id = ?1 ORDER BY created_at, kind').bind(me.id).all();
+  return out({ pushes: (results || []).map(r => ({ kind: r.kind, at: r.created_at, body: { [ARRAY_OF[r.kind] || r.kind]: [JSON.parse(r.payload)] } })) });
+}
+
+/* ---------- the Personal API (accounts on GARMIN_PERSONAL_EMAILS) ---------- */
+function personalOnly(env, me) { return isGarminPersonal(env, me) ? null : out({ error: 'garmin.personal' }, 403); }
 export async function garminPersonalKey(env, me, method, body) {
-  const no = ownerOnly(env, me); if (no) return no;
+  const no = personalOnly(env, me); if (no) return no;
   const c = garminConfig(env);
   await garminTables(env);
   if (method === 'DELETE') { await env.DB.prepare('DELETE FROM garmin_personal WHERE user_id = ?1').bind(me.id).run(); await env.DB.prepare("DELETE FROM garmin_records WHERE user_id = ?1 AND source_type = 'garmin_personal'").bind(me.id).run(); return out({ ok: true }); }
@@ -483,7 +572,7 @@ export function fromConnect(kind, it) {
 }
 const PERSONAL_KIND = { activities: 'activity', dailies: 'daily', sleep: 'sleep', hrv: 'hrv', stress: 'stress' };
 export async function garminPersonalPull(env, me, body) {
-  const no = ownerOnly(env, me); if (no) return no;
+  const no = personalOnly(env, me); if (no) return no;
   const c = garminConfig(env);
   if (!personalReady(c)) return out({ error: 'garmin.personalUnset' }, 503);
   await garminTables(env);
@@ -537,10 +626,10 @@ export async function garminCron(env, origin) {
      tell Garmin. Refreshed a month before its end. */
   const { results } = await env.DB.prepare("SELECT * FROM garmin_connections WHERE status = 'active' AND refresh_exp IS NOT NULL AND refresh_exp < ?1 LIMIT 20").bind(now() + 30 * 86400 * 1000).all();
   for (const conn of results || []) { try { conn.access_exp = 0; await accessFor(env, conn); } catch (e) { console.log('garmin refresh', e && e.message); } }
-  /* The owner's daily pull, when the Personal API is set up. */
+  /* Each listed account's daily pull, with its own key, when the Personal API is set up. */
   if (personalReady(c)) {
     const p = await env.DB.prepare('SELECT g.user_id, u.email FROM garmin_personal g JOIN users u ON u.id = g.user_id WHERE (g.last_pull_at IS NULL OR g.last_pull_at < ?1) AND (g.backoff_until IS NULL OR g.backoff_until < ?2)')
       .bind(now() - 24 * 3600 * 1000, now()).all();
-    for (const r of p.results || []) if (isGarminOwner(env, { email: r.email })) await garminPersonalPull(env, { id: r.user_id, email: r.email }, { days: 2 });
+    for (const r of p.results || []) if (isGarminPersonal(env, { email: r.email })) await garminPersonalPull(env, { id: r.user_id, email: r.email }, { days: 2 });
   }
 }

@@ -9,13 +9,16 @@
 let GSTAT=null, GBUSY=false;
 /* A product name, the same in every language. */
 const GARMIN_NAME='Garmin Connect';
-const garminSrc=dev=>dev?'Garmin · '+dev:'Garmin';
+/* Garmin's API Brand Guidelines: data from the API is attributed as
+   "Garmin [device model]", or as Garmin when the model is not known. */
+const garminSrc=dev=>!dev?'Garmin':/^garmin\b/i.test(dev)?String(dev):'Garmin '+dev;
 async function garminLoad(){
   if(!signedIn()){GSTAT={signedOut:true};return}
   try{GSTAT=await api('integrations/garmin/status')}catch(e){GSTAT={error:e.message};return}
   /* Remembered, so the phone asks for new data only while connected. */
-  const on=!!GSTAT.connected||!!GSTAT.owner;
+  const on=!!GSTAT.connected||!!GSTAT.personal;
   if(!!ST.settings.garminOn!==on){ST.settings.garminOn=on;save()}
+  garminPurge(GSTAT.purged);
 }
 function garminOpen(){go('garmin');GSTAT=null;garminLoad().then(render)}
 function garminRowSub(){
@@ -32,10 +35,14 @@ function viewGarmin(){
   else{
     const parts=[];
     if(s.connected){
+      /* No button to press: Garmin pushes as the watch syncs and the app
+         fetches what is new whenever it opens. The card says when Garmin last
+         sent something — or, before the first push, what to expect. */
+      const last=s.connected.lastPush;
       parts.push('<div class="card" id="g_on">'+uiStack('<b class="sm">'+esc(t('garmin.connected'))+'</b>',
-        s.connected.device?p(t('garmin.device',{name:s.connected.device}),'sm muted'):'',
-        p(s.lastRecord?t('garmin.lastData',{when:gWhen(s.lastRecord)}):t('garmin.noData'),'tiny dim'))+'</div>');
-      parts.push(uiBtn(t('garmin.syncNow'),'garminSyncNow(this)','primary'));
+        s.connected.device?p(garminSrc(s.connected.device),'sm muted'):'',
+        p(last?t('garmin.lastSync',{when:gWhen(last)}):t('garmin.waitFirst'),'sm'),
+        last?'':p(t('garmin.noHistory'),'tiny dim'))+'</div>');
       parts.push(uiBtn(t('garmin.disconnect'),'garminDisconnectAsk()','ghost'));
     }else if(!s.available){
       parts.push(p(t('garmin.intro')),p(t('garmin.unavailable'),'sm muted'));
@@ -44,22 +51,22 @@ function viewGarmin(){
         p(t('garmin.intro')),uiBtn(t('garmin.connect'),'garminConnect(this)','primary'));
     }else if(s.waitlist||s.full){
       parts.push('<div class="card" id="g_full">'+uiStack('<b class="sm">'+esc(t('garmin.fullT'))+'</b>',
-        p(t('garmin.fullBody',{n:s.waitlist?s.waitlist.position:'—'}),'sm muted'))+'</div>',
+        p(s.waitlist?t('garmin.fullBody',{n:s.waitlist.position}):t('garmin.fullJoin'),'sm muted'))+'</div>',
         s.waitlist?uiBtn(t('garmin.leaveQueue'),'garminLeave(this)','ghost'):uiBtn(t('garmin.joinQueue'),'garminJoin(this)','primary'));
     }else{
       parts.push(p(t('garmin.intro')),p(t('garmin.privacy'),'tiny dim'),uiBtn(t('garmin.connect'),'garminConnect(this)','primary'));
     }
-    if(s.owner)parts.push(garminOwnerCard(s.owner));
+    if(s.personal)parts.push(garminPersonalCard(s.personal));
     body=uiStack.apply(null,parts);
   }
   return uiScreen({title:GARMIN_NAME,body:body});
 }
-/* Shown only when the server says this account is the owner; the server
-   refuses these calls to anyone else regardless (403). */
-function garminOwnerCard(o){
+/* Shown only when the server says this account is on the Personal API list;
+   the server refuses these calls to anyone else regardless (403). */
+function garminPersonalCard(o){
   const p=(x,cls)=>'<p class="'+(cls||'tiny dim')+'" style="margin:0">'+esc(x)+'</p>';
-  return'<div class="card" id="g_owner">'+uiStack('<b class="sm">'+esc(t('garmin.ownerT'))+'</b>',p(t('garmin.ownerBody'),'sm muted'),
-    o.ready?'':p(t('garmin.ownerUnset')),
+  return'<div class="card" id="g_personal">'+uiStack('<b class="sm">'+esc(t('garmin.persT'))+'</b>',p(t('garmin.persBody'),'sm muted'),
+    o.ready?'':p(t('garmin.persUnset')),
     o.key?p(t('garmin.keyOn'),'sm'):'',
     '<label class="k-field"><span class="k-flabel">'+esc(t(o.key?'garmin.keyReplace':'garmin.keyLabel'))+'</span><input type="password" id="g_key" data-nodraft autocomplete="off"></label>',
     uiBtn(t('garmin.keySave'),'garminKeySave(this)'),
@@ -68,6 +75,8 @@ function garminOwnerCard(o){
     o.backoffUntil&&o.backoffUntil>Date.now()?p(t('garmin.backoff',{when:gWhen(o.backoffUntil)})):'',
     o.error?p(t('garmin.pullErr',{why:o.error})):'',
     o.capacity?p(t('garmin.capacity',{used:o.capacity.used,cap:o.capacity.cap})):'',
+    o.capture!=null?p(t('garmin.captured',{n:o.capture}),'sm muted'):'',
+    o.capture?uiBtn(t('garmin.capDl'),'garminCapDl(this)'):'',
     o.key?uiBtn(t('garmin.keyDel'),'garminKeyDel()','ghost'):'')+'</div>';
 }
 const gErr=e=>{const k=e&&e.message||'';return /garmin\.unset/.test(k)?t('garmin.err_unset'):k};
@@ -84,6 +93,15 @@ function garminDisconnectAsk(){
     await garminLoad();render();
   });
 }
+/* This account's own recorded pushes (GARMIN_CAPTURE=1), de-identified on the
+   server, saved as one file for test/fixtures/garmin-push/ (its README). */
+async function garminCapDl(btn){
+  try{const r=await uiBusy(btn,()=>api('integrations/garmin/capture'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));
+    a.download='garmin-push-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch(e){toast(gErr(e),{kind:'bad'})}
+}
 async function garminKeySave(btn){
   const i=$('#g_key'), key=i?i.value.trim():''; if(!key)return;
   try{await uiBusy(btn,()=>api('integrations/garmin/personal/key',{method:'POST',body:{key:key}}));if(i)i.value='';toast(t('garmin.keySaved'),{kind:'ok'})}
@@ -91,7 +109,7 @@ async function garminKeySave(btn){
   await garminLoad();render();
 }
 function garminKeyDel(){
-  confirmSheet(t('garmin.keyDel'),t('garmin.ownerBody'),t('garmin.keyDel'),async function(){
+  confirmSheet(t('garmin.keyDel'),t('garmin.persBody'),t('garmin.keyDel'),async function(){
     try{await api('integrations/garmin/personal/key',{method:'DELETE',body:{}});toast(t('garmin.keyGone'),{kind:'ok'})}catch(e){toast(gErr(e),{kind:'bad'})}
     await garminLoad();render();
   });
@@ -99,11 +117,6 @@ function garminKeyDel(){
 async function garminPull(btn){
   try{const r=await uiBusy(btn,()=>api('integrations/garmin/personal/pull',{method:'POST',body:{days:7}}));
     toast(t('garmin.pulled',{n:r.records||0}),{kind:'ok'});await garminSync(true)}
-  catch(e){toast(gErr(e),{kind:'bad'})}
-  await garminLoad();render();
-}
-async function garminSyncNow(btn){
-  try{const n=await uiBusy(btn,()=>garminSync(true));toast(n?t('garmin.synced',{n:n}):t('garmin.upToDate'),{kind:'ok'})}
   catch(e){toast(gErr(e),{kind:'bad'})}
   await garminLoad();render();
 }
@@ -140,10 +153,45 @@ function garminApply(records){
       return;
     }
     if(!r.date)return;
-    ST.daily[r.date]=Object.assign({},ST.daily[r.date]||{},r.data||{},{via:via},dev?{dev:dev}:{});
+    const old=ST.daily[r.date]||{}, day=Object.assign({},old,r.data||{},{via:via},dev?{dev:dev}:{});
+    /* Which readings of the day came through Garmin's API, so withdrawing
+       consent removes exactly those (garminPurge) and nothing typed or imported. */
+    if(via==='garmin_starter')day.gk=Array.from(new Set([].concat(old.gk||[],Object.keys(r.data||{})))).sort();
+    ST.daily[r.date]=day;
   });
   acts().sort(function(x,y){return x.date<y.date?1:-1});
   save();
+}
+/* ---------- consent withdrawn: this phone removes its copy ----------
+   The server says when it last removed Garmin data of a kind (a permission
+   taken back in Garmin Connect, Disconnect, deregistration). Each phone does
+   the same to what it holds when it next sees that time — only what came
+   through the Starter connection: an archive import or the Personal
+   API is the person's own file and stays. Activities get their tombstone; a
+   day keeps whatever did not come from Garmin and is stamped with the
+   server's time, so every phone writes the same record and the merge takes
+   it whole instead of joining the removed readings back. */
+const GARMIN_HEALTH_KEYS=['rhr','steps','akcal','stress','im','sleep','hrv','bb'];
+function garminPurge(p){
+  if(!p||typeof p!=='object')return;
+  const A=+p.activity||0, Hh=+p.health||0; let changed=false;
+  if(A>(+ST.settings.garminPurgedA||0)){
+    acts().filter(a=>a.via==='garmin_starter').forEach(a=>dropRec('act',a.id));
+    ST.activities=acts().filter(a=>a.via!=='garmin_starter');
+    ST.settings.garminPurgedA=A; changed=true;
+  }
+  if(Hh>(+ST.settings.garminPurgedH||0)){
+    const daily=ST.daily&&typeof ST.daily==='object'?ST.daily:{};
+    Object.keys(daily).forEach(function(d){
+      const dd=daily[d]; if(!dd||(dd.via!=='garmin_starter'&&!dd.gk))return;
+      const drop=new Set([].concat(dd.gk||GARMIN_HEALTH_KEYS,['gk','via','dev','at']));
+      const kept={}; Object.keys(dd).forEach(k=>{if(!drop.has(k))kept[k]=dd[k]});
+      if(dd.via!=='garmin_starter'){if(dd.via)kept.via=dd.via;if(dd.dev)kept.dev=dd.dev}
+      kept.at=Hh; daily[d]=kept;
+    });
+    ST.settings.garminPurgedH=Hh; changed=true;
+  }
+  if(changed)save();
 }
 /* Back from Garmin's consent page: ?garmin=connected|full|denied|expired|taken|error. */
 function garminBack(){

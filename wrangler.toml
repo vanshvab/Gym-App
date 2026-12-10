@@ -75,10 +75,16 @@ ALERT_EMAIL    = "hello@overhuman.app"
 
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account
-# allowed the Personal API. Secrets (never here): GARMIN_CLIENT_ID,
+# allowed the Personal API (GARMIN_PERSONAL_EMAILS). Secrets (never here): GARMIN_CLIENT_ID,
 # GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
 GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
-GARMIN_OWNER_EMAIL = "vanshvab@gmail.com"
+# Accounts that may use the Personal API, comma-separated: each has its own
+# key, token and data. (GARMIN_OWNER_EMAIL, the single address before it, is
+# still read when this is unset.) The first one is the app's owner.
+GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
+# "1" records the owner's OWN pushes, de-identified, for the tests
+# (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
+GARMIN_CAPTURE = "0"
 
 # DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
 #   npx wrangler secret put DEEPSEEK_API_KEY
@@ -162,10 +168,16 @@ ALERT_EMAIL    = "hello@overhuman.app"
 
 # Garmin Connect (worker/garmin.js, docs/GARMIN.md). The Starter cap stays
 # under Garmin's ~1,000-user Starter limit; the owner is the only account
-# allowed the Personal API. Secrets (never here): GARMIN_CLIENT_ID,
+# allowed the Personal API (GARMIN_PERSONAL_EMAILS). Secrets (never here): GARMIN_CLIENT_ID,
 # GARMIN_CLIENT_SECRET, GARMIN_TOKEN_KEY, GARMIN_WEBHOOK_SECRET.
 GARMIN_STARTER_MAX_ACTIVE_USERS = "900"
-GARMIN_OWNER_EMAIL = "vanshvab@gmail.com"
+# Accounts that may use the Personal API, comma-separated: each has its own
+# key, token and data. (GARMIN_OWNER_EMAIL, the single address before it, is
+# still read when this is unset.) The first one is the app's owner.
+GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
+# "1" records the owner's OWN pushes, de-identified, for the tests
+# (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
+GARMIN_CAPTURE = "0"
 
 [env.legacy.ai]
 binding = "AI"

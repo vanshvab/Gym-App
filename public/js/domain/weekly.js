@@ -82,6 +82,11 @@ function weeklyFacts(from){
   f.dist=distSets(sess,1);
   f.lifts=weeklyLifts(from,to);
   f.recovery=weeklyRecovery(from,to);
+  /* Readings that came through Garmin's Starter connection (ui/screen-garmin.js
+     marks them via:'garmin_starter') stay out of what the AI is shown: Garmin's
+     Developer Program Agreement asks for a separate AI consent (§15.10), which
+     the app does not take, so the rules use them and the AI does not. */
+  f.recGarmin=weeklyGarminApi(from,to);
   f.photos=weeklyPhotos(from,to);
   return f;
 }
@@ -329,12 +334,16 @@ function weeklySummary(f,decs){
   return{good:good.slice(0,4),bad:bad.slice(0,4),focus:focus.slice(0,3)};
 }
 
+function weeklyGarminApi(from,to){
+  const daily=ST.daily&&typeof ST.daily==='object'?ST.daily:{};
+  return Object.keys(daily).some(d=>d>=from&&d<=to&&daily[d]&&(daily[d].via==='garmin_starter'||Array.isArray(daily[d].gk)));
+}
 /* What the AI is shown: the facts and the decisions, catalogue ids and
    numbers only. No photo leaves the device — only how many there were. */
 function weeklyRequest(f,decs,lang){
   const w=f.weight?{trend:f.weight.trend,prev:f.weight.prev,pace:f.weight.pace,target:f.weight.target}:null;
   const facts={week:f.week,sessions:f.sessions,weight:w,food:f.food,volume:f.volume,lifts:f.lifts,
-    recovery:f.recovery,photos:f.photos?{n:f.photos.reduce((a,r)=>a+r.poses.length,0)}:null,
+    recovery:f.recGarmin?null:f.recovery,photos:f.photos?{n:f.photos.reduce((a,r)=>a+r.poses.length,0)}:null,
     decisions:(decs||[]).map(d=>Object.assign({},d))};
   return{week:f.week,lang:lang==='en'?'en':'uk',facts:facts};
 }

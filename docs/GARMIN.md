@@ -1,13 +1,13 @@
 # Garmin Connect — setup notes
 
 Code: `worker/garmin.js` (server), `public/js/ui/screen-garmin.js` (screen and sync),
-`schema.sql` (tables `garmin_*`). Tests: `test/worker-garmin.test.js`, `test/garmin-screen.test.js`.
+`schema.sql` (tables `garmin_*`). Tests: `test/worker-garmin.test.js`, `test/worker-garmin-consent.test.js`, `test/garmin-screen.test.js`, `test/worker-mcp.test.js` (Starter data kept out).
 
 ## Two modes, kept apart
 
-| | Starter Access (everyone) | Personal API (owner only) |
+| | Starter Access (everyone) | Personal API (listed accounts only) |
 |---|---|---|
-| Who | any signed-in account | `GARMIN_OWNER_EMAIL` (default `vanshvab@gmail.com`); every other account gets **403** on the server |
+| Who | any signed-in account | the accounts on `GARMIN_PERSONAL_EMAILS` (comma-separated; `GARMIN_OWNER_EMAIL` is the fallback; default `vanshvab@gmail.com`), each with its own key, token and records; every other account gets **403** on the server |
 | Auth | OAuth2 + PKCE (S256), state, one-time | a personal key made on Garmin Connect Web → 24-hour access token (no refresh token: a new token is asked for with the key) |
 | Data | **push**: Garmin POSTs summaries to our webhooks as the watch syncs; no history, no pull | **pull**: on request (Owner panel) and once a day by the cron |
 | Records | `source_type = 'garmin_starter'` | `source_type = 'garmin_personal'` |
@@ -29,7 +29,7 @@ Vars (`wrangler.toml`, both `[vars]` and `[env.legacy.vars]`):
 | Name | Default |
 |---|---|
 | `GARMIN_STARTER_MAX_ACTIVE_USERS` | `900` |
-| `GARMIN_OWNER_EMAIL` | `vanshvab@gmail.com` |
+| `GARMIN_PERSONAL_EMAILS` | `vanshvab@gmail.com` — add more, comma-separated; the first sees the Starter capacity |
 | `GARMIN_PERSONAL_TOKEN_URL` | optional — default Garmin's documented token endpoint |
 | `GARMIN_PERSONAL_API_BASE` | optional — default `https://personal.connectapi.garmin.com` |
 | `GARMIN_PERSONAL_PATHS` | optional, replaces the defaults (`PERSONAL_PATHS` in worker/garmin.js) — JSON, e.g. `{"activities":"/…?start={from}&end={to}","sleep":"/…?startDate={fromDate}&endDate={toDate}","hrv":"…","dailies":"…","stress":"…"}`; `{from}`/`{to}` are epoch seconds, `{fromDate}`/`{toDate}` are YYYY-MM-DD |
@@ -58,12 +58,48 @@ The route reads every top-level array it knows in the body (`activities`, `daili
 
 A slot is free while `active Starter connections + slots offered to the waitlist (48 h) < cap`. It is checked when Connect is pressed (409 `garmin.full` → the person is put on `garmin_waitlist`) and again inside the single SQL statement that writes the link on the callback, so two people returning at once cannot both take the last slot; the one refused is deregistered at Garmin and queued. Disconnect, Garmin's deregistration push and account deletion free the slot and offer it (push notification) to the longest-waiting person, held 48 hours.
 
+## Seamless, and what Starter does not give
+
+After Connect nothing is pressed: Garmin pushes as the watch syncs, the cron and each push turn them into records,
+and the app fetches what is new whenever it opens or comes back to the front (`garminSync`). The Garmin screen shows
+"Last sync with Garmin" (the last push, `last_push_at`). Before the first push it says the data comes by itself and
+that earlier days are not included. **No backfill:** Starter is push-only with no historical data (Enterprise has
+one month or more), so no `/backfill` call is made. The application pack is `docs/garmin-application.md`.
+
+## Consent: withdrawn → removed, on the server and on every device
+
+- A User Permissions Change push without `HEALTH_EXPORT` deletes the day, sleep, HRV and stress records, and one
+  without `ACTIVITY_EXPORT` deletes the activities. A late push of a withdrawn kind is not stored.
+- Disconnect, a Deregistration push and account deletion remove both kinds.
+- Each removal writes its time to `garmin_purges`, and the status returns it as `purged.{activity,health}`. The
+  phone (`garminPurge`) then removes what came through Starter. Activities get a tombstone (`dropRec('act')`).
+  A day loses exactly the readings Garmin sent (`gk`, recorded on arrival) and is stamped with the server's time,
+  so every phone writes the identical record and the merge takes it whole. Archive imports and the Personal
+  API data are the person's own files and stay.
+
+## Garmin data stays inside the app
+
+The Developer Program Agreement forbids passing End User Data to a third party's product without written approval
+(§5.2(o)), and asks for a separate AI consent before AI processing (§15.10). So Starter data (`via:'garmin_starter'`):
+- is left out of the Claude connector (`worker/mcp.js` `get_recovery`);
+- is left out of what the weekly AI is shown (`weeklyRequest`: recovery is null when the week holds Starter
+  readings). The rule-based summary still uses it.
+
+Attribution follows the API Brand Guidelines: "Garmin [device model]" (`garminSrc`), at the top of the Recovery card,
+in activity rows and on the Garmin screen.
+
+## Recording real payloads (`GARMIN_CAPTURE`)
+
+`GARMIN_CAPTURE = "1"` (wrangler.toml, both envs) records the own pushes of the accounts on `GARMIN_PERSONAL_EMAILS`, de-identified: the user id becomes
+a marker, tokens, callbacks and coordinates are dropped, and ids are hashed. At most 60 are kept, for 14 days. Each downloads their own from the Personal API panel (`GET /api/integrations/garmin/capture`, 403 for anyone else). Steps:
+`test/fixtures/garmin-push/README.md`.
+
 ## Disconnect and deletion
 
-Disconnect / account deletion: `DELETE /user/registration` at Garmin (required by Garmin when consent is withdrawn in our app), tokens nulled, the person's `garmin_starter` records and events deleted, the slot freed. Account deletion then erases every `garmin_*` row (`worker/account.js ERASE`). Data already delivered stays on the phone.
+Disconnect / account deletion: `DELETE /user/registration` at Garmin (required by Garmin when consent is withdrawn in our app), tokens nulled, the person's `garmin_starter` records and events deleted, the slot freed. Account deletion then erases every `garmin_*` row (`worker/account.js ERASE`). The phones remove the Starter data when they next see the status (above).
 
 ## Not verified against Garmin yet — check when access is granted
 
-- **Personal API**: Garmin's public pages describe it (key → 24-hour token, 28 read endpoints, ranges of 28–31 days, one year for daily summaries) and Garmin's own client (github.com/garmin/connect-personal-api-python) gives the rest: the token is `POST …/personal-api-key/token` with `Authorization: ApiKey <key>`, answered with the bare JWT as text; the read paths are the defaults in `PERSONAL_PATHS`. Their replies are Garmin Connect's format (`fromConnect()` maps it); the field names were taken from Connect's known format, not from a recorded reply — replace the test's replies with a recorded, de-identified one at the first real pull. Garmin's terms for it: own use only, not for a commercial service to other users — which is why it is owner-only and never mixed with Starter.
+- **Personal API**: Garmin's public pages describe it (key → 24-hour token, 28 read endpoints, ranges of 28–31 days, one year for daily summaries) and Garmin's own client (github.com/garmin/connect-personal-api-python) gives the rest: the token is `POST …/personal-api-key/token` with `Authorization: ApiKey <key>`, answered with the bare JWT as text; the read paths are the defaults in `PERSONAL_PATHS`. Their replies are Garmin Connect's format (`fromConnect()` maps it); the field names were taken from Connect's known format, not from a recorded reply — replace the test's replies with a recorded, de-identified one at the first real pull. Garmin's terms for it: own use only, not for a commercial service to other users — which is why it is limited to a short list of named accounts (GARMIN_PERSONAL_EMAILS), each reading only its own data with its own key, never offered to the public and never mixed with Starter.
 - **Push payload field names** follow the Health API (`summaryId`, `activityType`, `startTimeInSeconds`, `calendarDate`, `lastNightAvg`, `bodyBatteryValuesTimeOffsetMap`…). `garminNormalize()` is the one place to adjust.
 - Starter apps show as "unverified" on Garmin's consent page until Enterprise onboarding (reported by developers).

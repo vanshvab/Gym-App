@@ -368,6 +368,23 @@ CREATE TABLE IF NOT EXISTS garmin_waitlist (
   invited_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_garmin_wait_order ON garmin_waitlist(invited_at, created_at);
+-- When Garmin data of a kind was last removed for a person (a permission taken
+-- back, Disconnect, deregistration): each phone removes its own copy then.
+CREATE TABLE IF NOT EXISTS garmin_purges (
+  user_id     TEXT PRIMARY KEY,
+  activity_at INTEGER,
+  health_at   INTEGER
+);
+-- The owner's own pushes, de-identified, only while GARMIN_CAPTURE=1: at most
+-- 60, 14 days, to replace the invented payloads in the tests.
+CREATE TABLE IF NOT EXISTS garmin_capture (
+  id         TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  kind       TEXT NOT NULL,
+  payload    TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_capture_user ON garmin_capture(user_id, created_at);
 -- The owner's Personal API key (GARMIN_OWNER_EMAIL only): sealed key, the
 -- 24-hour access token it was exchanged for, and the pull's back-off.
 CREATE TABLE IF NOT EXISTS garmin_personal (

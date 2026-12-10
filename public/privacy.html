@@ -27,7 +27,7 @@
 
 <section id="en" lang="en">
 <h1>Privacy</h1>
-<p class="muted">OVERHUMAN (overhuman.app) · updated 7 December 2026, deletion in the app</p>
+<p class="muted">OVERHUMAN (overhuman.app) · updated 10 December 2026, Garmin Connect</p>
 
 <h2>Who is responsible</h2>
 <p>OVERHUMAN is run by its owner, a private person in Norway, who decides how the data described here is used (the data controller under the GDPR, which applies in Norway through the EEA Agreement). Write to <a href="mailto:hello@overhuman.app">hello@overhuman.app</a> about anything on this page.</p>
@@ -53,7 +53,7 @@
   <li><b>Account:</b> email address, name and nickname you choose; if you sign in with Google, Google's ID for your account.</li>
   <li><b>Your app data:</b> workouts, plans and mesocycles, food diary, water, weight and measurements, sex, birth year and height (they enter the calculations), supplements you chose, settings, imports.</li>
   <li><b>What you share with friends:</b> a summary of each workout (name, date, duration, total volume, the exercises and how many sets), likes, comments, messages, workout invitations, and a 256 px profile photo if you add one. Only your friends see them. Removing the profile photo deletes it from the server at once.</li>
-  <li><b>Garmin Connect, if you connect it:</b> Garmin's ID for your Garmin account, the access tokens Garmin issues (encrypted), and the summaries Garmin sends as your watch syncs — workouts, sleep, HRV, stress, Body Battery and daily activity, with the device name. They are kept only to deliver them to your devices, and you connect Garmin by your explicit consent (Art. 9(2)(a)), which you withdraw by disconnecting: we then delete the Garmin data on our server, delete the tokens and tell Garmin to stop sharing. Deleting your account does the same.</li>
+  <li><b>Garmin Connect, if you connect it:</b> Garmin's ID for your Garmin account, the access tokens Garmin issues (encrypted), and the summaries Garmin sends as your watch syncs — workouts, sleep, HRV, stress, Body Battery and daily activity, with the device name. They are kept while you stay connected, to deliver them to your devices (<a href="#garmin">more below</a>), and you connect Garmin by your explicit consent (Art. 9(2)(a)), which you withdraw by disconnecting: we then delete the Garmin data on our server, delete the tokens and tell Garmin to stop sharing. Deleting your account does the same.</li>
   <li><b>Claude (by Anthropic), if you connect it:</b> when you add OVERHUMAN as a connector in your own Claude account and allow it in the app, Claude can read — never change — the training, food, bodyweight, measurements, sleep, HRV and activities your account holds, when you ask it something. What it reads goes to Anthropic under your Claude account and Anthropic's terms, not ours. We keep only the connection itself (which app, when it was made and last used) and the access tokens as one-way hashes. The basis is your explicit consent (Art. 9(2)(a)); disconnecting in the app or in Claude ends it at once, and deleting your account removes it.</li>
   <li><b>Reminders:</b> the address your browser gives for notifications, your time zone, quiet hours, and what to remind you of and when.</li>
   <li><b>Technical records:</b> a fingerprint (hash) of your sign-in session and of sign-in codes, never the codes themselves; a record of each AI request (which feature, when, which model, how many tokens, what it cost — not what was asked); AI answers kept for reuse so the same question is not paid twice; your weekly report; and, to stop abuse, a fingerprint (hash) of your network address for a short time — the address itself is not stored.</li>
@@ -101,6 +101,17 @@
   <li>It is an observation, not a study: it does not mean a substance causes anything, and it is not medical advice.</li>
 </ul>
 
+<h2 id="garmin">Garmin Connect</h2>
+<ul>
+  <li><b>Only if you connect it.</b> Connecting takes you to Garmin's own page, where you choose what to share. OVERHUMAN never asks for your Garmin password.</li>
+  <li><b>What arrives:</b> from the moment you connect (earlier days are not passed on), as your watch syncs with Garmin Connect — activities (type, start time, duration, distance, heart rate, calories), daily summaries (steps, resting heart rate, stress, intensity minutes), sleep (stages and score), overnight HRV, Body Battery, and the device model. No GPS tracks or location.</li>
+  <li><b>What for:</b> only to show your watch's readings in the app beside your training — the Recovery card, your activities, and the rule-based weekly summary. Never for advertising, never sold, never shared with anyone.</li>
+  <li><b>Not sent to AI and not given to Claude.</b> Data from Garmin is not part of what AI features send, and the Claude connector does not read it.</li>
+  <li><b>Where it is kept:</b> on our server (Cloudflare) while you stay connected, so each of your devices receives it, and in the app on your devices. What Garmin sends is turned into these readings and the message itself is deleted; the delivery log goes after 7 days.</li>
+  <li><b>Withdrawing:</b> tap Disconnect in the app, remove OVERHUMAN in the Garmin Connect app, or take back one permission there. We delete what you withdrew from our server, delete the access tokens, tell Garmin to stop sharing, and your devices remove the Garmin data the next time they open. Deleting your account does the same.</li>
+  <li><b>Garmin's part:</b> Garmin's handling of your data is governed by <a href="https://www.garmin.com/privacy/connect/">Garmin's privacy policy</a>. Garmin and Garmin Connect are trademarks of Garmin Ltd. or its subsidiaries; OVERHUMAN is not made or endorsed by Garmin.</li>
+</ul>
+
 <h2>How long</h2>
 <ul>
   <li>Account and app data: as long as the account exists.</li>
@@ -126,7 +137,7 @@
 
 <section id="uk" lang="uk">
 <h1>Конфіденційність</h1>
-<p class="muted">OVERHUMAN (overhuman.app) · оновлено 7 грудня 2026 р., видалення в застосунку</p>
+<p class="muted">OVERHUMAN (overhuman.app) · оновлено 10 грудня 2026 р., Garmin Connect</p>
 
 <h2>Хто відповідає</h2>
 <p>OVERHUMAN веде його власник, приватна особа в Норвегії, яка вирішує, як використовуються описані тут дані (контролер за GDPR, що діє в Норвегії через Угоду про ЄЕП). З будь-якого питання щодо цієї сторінки пиши на <a href="mailto:hello@overhuman.app">hello@overhuman.app</a>.</p>
@@ -152,7 +163,7 @@
   <li><b>Акаунт:</b> пошта, імʼя й нікнейм, які ти обираєш; при вході через Google — ідентифікатор твого акаунта Google.</li>
   <li><b>Дані застосунку:</b> тренування, плани й мезоцикли, щоденник їжі, вода, вага й заміри, стать, рік народження й зріст (вони входять у розрахунки), обрані добавки, налаштування, імпорти.</li>
   <li><b>Те, чим ти ділишся з друзями:</b> підсумок кожного тренування (назва, дата, тривалість, загальний обʼєм, вправи й кількість сетів), лайки, коментарі, повідомлення, запрошення на тренування і фото профілю 256 px, якщо ти його додаєш. Бачать це лише твої друзі. Прибереш фото профілю — воно одразу зникне й із сервера.</li>
-  <li><b>Garmin Connect, якщо ти його підключаєш:</b> ідентифікатор твого акаунта Garmin, токени доступу, які видає Garmin (зашифровані), і підсумки, які Garmin надсилає, коли годинник синхронізується, — тренування, сон, HRV, стрес, Body Battery й денна активність, з назвою пристрою. Вони зберігаються лише для доставки на твої пристрої, а підключення відбувається за твоєю явною згодою (ст. 9(2)(a)), яку ти відкликаєш, відключивши Garmin: тоді ми видаляємо дані Garmin на сервері, видаляємо токени й повідомляємо Garmin, що доступ закрито. Видалення акаунта робить те саме.</li>
+  <li><b>Garmin Connect, якщо ти його підключаєш:</b> ідентифікатор твого акаунта Garmin, токени доступу, які видає Garmin (зашифровані), і підсумки, які Garmin надсилає, коли годинник синхронізується, — тренування, сон, HRV, стрес, Body Battery й денна активність, з назвою пристрою. Вони зберігаються, поки підключення діє, для доставки на твої пристрої (<a href="#garmin-uk">докладніше нижче</a>), а підключення відбувається за твоєю явною згодою (ст. 9(2)(a)), яку ти відкликаєш, відключивши Garmin: тоді ми видаляємо дані Garmin на сервері, видаляємо токени й повідомляємо Garmin, що доступ закрито. Видалення акаунта робить те саме.</li>
   <li><b>Claude (від Anthropic), якщо ти його підключаєш:</b> коли ти додаєш OVERHUMAN як конектор у своєму акаунті Claude і дозволяєш це в застосунку, Claude може читати — але не змінювати — тренування, їжу, вагу, заміри, сон, HRV і активності з твого акаунта, коли ти його про щось питаєш. Прочитане потрапляє до Anthropic у межах твого акаунта Claude і за умовами Anthropic, а не нашими. Ми зберігаємо лише саме підключення (який застосунок, коли створено й коли востаннє використано) і токени доступу як односторонні хеші. Підстава — твоя явна згода (ст. 9(2)(a)); відключення в застосунку чи в Claude припиняє доступ одразу, а видалення акаунта прибирає його.</li>
   <li><b>Нагадування:</b> адреса, яку браузер дає для сповіщень, часовий пояс, тихі години, про що й коли нагадувати.</li>
   <li><b>Технічні записи:</b> відбиток (хеш) сесії входу та кодів входу, а не самі коди; запис кожного запиту до ШІ (яка функція, коли, яка модель, скільки токенів, скільки коштувало — без змісту запиту); відповіді ШІ, збережені, щоб те саме питання не оплачувати двічі; твій тижневий звіт; і, щоб зупиняти зловживання, відбиток (хеш) твоєї мережевої адреси на короткий час — сама адреса не зберігається.</li>
@@ -198,6 +209,17 @@
   <li><b>Іншим показується</b>, лише коли за назвою щонайменше 30 людей; менша кількість не розкривається.</li>
   <li><b>Відкликання:</b> вимкни участь у «Налаштування → Приватне» — усе надіслане під твоїм кодом видаляється одразу, а код забувається.</li>
   <li>Це спостереження, а не дослідження: воно не означає, що речовина щось спричиняє, і не є медичною порадою.</li>
+</ul>
+
+<h2 id="garmin-uk">Garmin Connect</h2>
+<ul>
+  <li><b>Лише якщо ти його підключаєш.</b> Підключення відкриває сторінку самого Garmin, де ти обираєш, чим ділитися. OVERHUMAN ніколи не просить твій пароль Garmin.</li>
+  <li><b>Що надходить:</b> з моменту підключення (попередні дні не передаються), коли годинник синхронізується з Garmin Connect, — активності (тип, час початку, тривалість, відстань, пульс, калорії), денні підсумки (кроки, пульс спокою, стрес, хвилини інтенсивності), сон (фази й оцінка), нічний HRV, Body Battery і модель пристрою. Жодних GPS-треків чи місцезнаходження.</li>
+  <li><b>Навіщо:</b> лише щоб показувати показники годинника в застосунку поруч із тренуваннями — у картці «Відновлення», в активностях і в щотижневому підсумку за правилами. Ніколи для реклами, ніколи не продаються і нікому не передаються.</li>
+  <li><b>Не йдуть у ШІ і не дістаються Claude.</b> Дані з Garmin не входять у те, що надсилають функції ШІ, і конектор Claude їх не читає.</li>
+  <li><b>Де зберігаються:</b> на нашому сервері (Cloudflare), поки підключення діє, щоб кожен твій пристрій їх отримав, і в застосунку на твоїх пристроях. Те, що надсилає Garmin, перетворюється на ці показники, а саме повідомлення видаляється; журнал доставки — через 7 днів.</li>
+  <li><b>Відкликання:</b> натисни «Відключити» в застосунку, прибери OVERHUMAN у застосунку Garmin Connect або відклич там один дозвіл. Ми видаляємо з сервера те, чого стосується відкликання, видаляємо токени доступу, повідомляємо Garmin припинити передачу, а твої пристрої видаляють дані Garmin, щойно відкриються. Видалення акаунта робить те саме.</li>
+  <li><b>Частина Garmin:</b> те, як Garmin обробляє твої дані, визначає <a href="https://www.garmin.com/privacy/connect/">політика конфіденційності Garmin</a>. Garmin і Garmin Connect — торговельні марки Garmin Ltd. або її дочірніх компаній; OVERHUMAN не створений і не схвалений Garmin.</li>
 </ul>
 
 <h2>Як довго</h2>

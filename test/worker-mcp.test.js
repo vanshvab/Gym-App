@@ -36,8 +36,15 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     {id:'f1',date:'2026-12-08',name:'Greek yogurt',g:200,per:{kcal:150,p:10,c:20,f:5},meal:'Breakfast'},
     {id:'f2',date:'2026-12-08',name:'Rice',g:100,per:{kcal:130,p:2.7,c:28,f:0.3},meal:'Lunch'},
     {id:'f3',date:'2026-12-08',name:'Deleted cake',g:100,per:{kcal:400,p:5,c:50,f:20}}],days:{}},
-  daily:{'2026-12-08':{hrv:54,rhr:52,sleep:{total:420},via:'garmin_starter'}},
-  activities:[{id:'a1',date:'2026-12-06',t:'09:15',type:'run',dur:30,dist:5,hr:150,source:'garmin',ext:'garmin:9'}],
+  /* 8 Dec: the owner's own Personal API pull — the person's own data, passed on.
+     7 Dec: came through Garmin's Starter connection, with a reading typed by
+     hand beside it — only the typed one may reach Claude (Garmin's agreement,
+     §5.2(o)). */
+  daily:{'2026-12-08':{hrv:54,rhr:52,sleep:{total:420},via:'garmin_personal'},
+         '2026-12-07':{hrv:57,sleep:{total:400},note:'slept badly',via:'garmin_starter',gk:['hrv','sleep'],dev:'Forerunner 965'},
+         '2026-12-05':{rhr:50,via:'garmin_starter',gk:['rhr']}},
+  activities:[{id:'a1',date:'2026-12-06',t:'09:15',type:'run',dur:30,dist:5,hr:150,source:'garmin',ext:'garmin:9'},
+    {id:'a2',date:'2026-12-07',type:'bike',dur:60,dist:20,source:'garmin',via:'garmin_starter',ext:'garmin:10'}],
   gone:{'sess:s0':1,'food:f3':1},extGone:[],friends:[{handle:'secretfriend'}],forms:{x:{text:'private draft'}}};
 
 (async()=>{
@@ -140,7 +147,8 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     const b=(await call(T.access_token,'get_body',{from:'2026-11-01',to:'2026-12-08'})).structuredContent;
     is(b.bodyweight,[{date:'2026-12-08',kg:61.2},{date:'2026-12-01',kg:60.8}]); is(b.measurements,[{date:'2026-12-01',what:'waist',value:70}]);
     const rc=(await call(T.access_token,'get_recovery',{from:'2026-12-01',to:'2026-12-08'})).structuredContent;
-    is(rc.days,[{date:'2026-12-08',hrv:54,rhr:52,sleep:{total:420}}]); is(rc.activities[0].distance_km,5);
+    is(rc.days,[{date:'2026-12-08',hrv:54,rhr:52,sleep:{total:420}},{date:'2026-12-07',note:'slept badly'}],'no Starter reading, the typed note kept, an all-Starter day gone');
+    is(rc.activities.map(x=>x.distance_km),[5],'the Starter ride left out');
     const o=await call(T.access_token,'get_overview');
     is([o.structuredContent.bodyweight_latest,o.structuredContent.data.sessions,o.structuredContent.training_block.name],[{date:'2026-12-08',kg:61.2},2,'Glutes block']);
     const all=JSON.stringify(o)+JSON.stringify(rc)+JSON.stringify(b);
