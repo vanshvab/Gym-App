@@ -3,7 +3,7 @@
    give the same week.
 
    What it is given (`c`):
-     goal    'muscle' | 'lose' | 'recomp' | 'keep' | 'perform' | 'health'
+     goal    'muscle' | 'lose' | 'recomp' | 'keep' | 'strong' | 'perform' | 'health'
      level   {strength:'new'|'mid'|'adv', endur:'new'|'mid'|'adv'}
      n       sessions a week per sport: {strength, run, bike, swim}
      days    which days are free: seven booleans, Monday first (default: all)
@@ -78,7 +78,7 @@ function sessionsOf(c){
   for(let i=longs.length-1;i>=2;i--){longs[i].kind='easy';notes.push({rule:'R7',what:'long→easy',sport:longs[i].sport})}
   E.forEach(finish);
   const S=strengthSessions(c.n.strength);
-  if((c.goal==='muscle'||c.goal==='recomp')&&(c.n.strength|0)===1)notes.push({rule:'R1',what:'one-strength'});
+  if(lifts(c.goal)&&(c.n.strength|0)===1)notes.push({rule:'R1',what:'one-strength'});
   return{list:S.concat(E),notes:notes};
 }
 
@@ -92,6 +92,8 @@ function topLevel(c){
 }
 /* ---------- what an arrangement costs ---------- */
 const cyc=d=>(d+7)%7;
+/* goals that are about lifting itself: muscle, recomposition, strength — strength work is never cut under two days */
+const lifts=g=>g==='muscle'||g==='recomp'||g==='strong';
 function cost(days,c,explain){
   const lvS=(c.level&&c.level.strength)||'mid', lvE=(c.level&&c.level.endur)||'mid';
   const lv=topLevel(c);
@@ -155,7 +157,7 @@ function build(c){
   const sum=()=>sportsIn.reduce((t,k)=>t+c.n[k],0);
   /* What each sport is not cut below while another can still give: two strength days when the goal is muscle (R1),
      otherwise one of everything chosen. Only when every sport is at its floor does the least important one go. */
-  const floor=k=>k==='strength'&&(c.goal==='muscle'||c.goal==='recomp')?Math.min(2,asked[k]|0):1;
+  const floor=k=>k==='strength'&&lifts(c.goal)?Math.min(2,asked[k]|0):1;
   while(sum()>room){
     let pool=sportsIn.filter(k=>c.n[k]>floor(k));
     if(!pool.length)pool=sportsIn.filter(k=>c.n[k]>0&&!(k==='strength'&&floor(k)===2&&sportsIn.some(x=>x!=='strength'&&c.n[x]>0)));
@@ -244,19 +246,19 @@ function build(c){
 function suggest(a,freeDays){
   const lvS=(a.level&&a.level.strength)||'new', lvE=(a.level&&a.level.endur)||'new', i={new:0,mid:1,adv:2};
   const E=(a.sports||[]).filter(s=>SPORTS.indexOf(s)>=0), n={strength:0,run:0,bike:0,swim:0};
-  const wantS=(a.sports||[]).indexOf('strength')>=0||(a.sports||[])[0]==='none'||a.goal==='muscle'||a.goal==='recomp'||a.goal==='health';
-  if(wantS)n.strength=a.goal==='muscle'||a.goal==='recomp'?[3,4,5][i[lvS]]:a.goal==='lose'?[3,3,4][i[lvS]]:2;
+  const wantS=(a.sports||[]).indexOf('strength')>=0||(a.sports||[])[0]==='none'||lifts(a.goal)||a.goal==='health';
+  if(wantS)n.strength=lifts(a.goal)?[3,4,5][i[lvS]]:a.goal==='lose'?[3,3,4][i[lvS]]:2;
   if(a.goal==='perform'){
     if(E.length===1)n[E[0]]=[3,4,5][i[lvE]];
     else E.forEach(function(s,k){n[s]=[2,k===0?3:2,3][i[lvE]]});
     if(wantS)n.strength=E.length>=2&&lvE==='new'?1:2;
   }else E.forEach(function(s){n[s]=a.goal==='health'?2:(E.length>1?1:2)});
-  if((a.sports||[])[0]==='none')n.strength=a.goal==='muscle'||a.goal==='recomp'?3:2;
+  if((a.sports||[])[0]==='none')n.strength=lifts(a.goal)?3:2;
   const lv=(a.sports||[])[0]==='none'?'new':topLevel({n:{strength:wantS&&(a.sports||[]).indexOf('strength')>=0?1:0,run:E.length?1:0},level:{strength:lvS,endur:lvE}});
   /* the proposal stays inside the level's budget: the sport with the most gives one up first, the later-named on a
      tie; strength is not proposed under two days when it is in the plan at all and the goal is muscle or health */
   const keys=['strength'].concat(E), sum=()=>keys.reduce((t,k)=>t+n[k],0);
-  const floor=k=>k==='strength'&&n.strength>=2&&(a.goal==='muscle'||a.goal==='recomp'||a.goal==='health')?2:1;
+  const floor=k=>k==='strength'&&n.strength>=2&&(lifts(a.goal)||a.goal==='health')?2:1;
   while(sum()>BUDGET[lv]){
     const pool=keys.filter(k=>n[k]>floor(k)); if(!pool.length)break;
     const top=Math.max.apply(null,pool.map(k=>n[k]));

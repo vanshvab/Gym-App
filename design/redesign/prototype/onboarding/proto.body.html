@@ -24,7 +24,7 @@ const WN={strength:'Силові тренування',run:'Біг',bike:'Вел
 const RSHORT={20:'до 30',30:'30–45',45:'45–60',60:'60–90',90:'90+'};
 const KIND={full:'все тіло',upper:'верх',lower:'низ',push:'жими',pull:'тяги',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
 const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], DFULL=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
-const GROUP={body:['Форма тіла','мʼязи, жир, вага'],perform:['Спортивний результат','покращити час чи дистанцію, підготуватись до змагань'],health:['Здоровʼя і довголіття','сила, серце, сон — без гонитви']};
+const GROUP={body:'Тіло',perform:'Результат',health:'Здоровʼя'};
 const GOAL={
  muscle:['Масонабір','Більше їжі, мʼязи ростуть','Їси трохи більше, ніж витрачаєш. Мʼязи ростуть, вага повільно йде вгору.',
    'Ставить фазу «масонабір» і темп набору за твоїм досвідом. Рахує калорії й білок, щотижня звіряє вагу з темпом і каже, коли додати чи прибрати їжі.',
@@ -38,7 +38,10 @@ const GOAL={
  keep:['Підтримка','Тримати форму й вагу','Тримаєш форму й вагу, які маєш.',
    'Калорії на рівні підтримки, звичайна норма білка. Стежить, щоб вага й сили не сповзали.',
    'Тренувань стільки, скільки обереш. Обсяг рівний, без гонитви за прогресом.'],
- perform:['Спортивний результат','Покращити час чи дистанцію, підготуватись до змагань','Хочеш бігти, їхати чи плисти швидше або далі, чи готуєшся до старту.',
+ strong:['Сила','Піднімати більше в головних вправах','Хочеш стати сильнішим: більша вага у присіді, жимі, тязі, підтягуванні. Розмір мʼязів — супутній результат, не мета.',
+   'Головні вправи — важко й коротко: 3–6 повторів, 1–3 повтори в запасі, відпочинок 3–5 хвилин. Спершу росте вага, потім повтори. Решта вправ — як для росту мʼязів. Стежить за розрахунковим максимумом у головних вправах.',
+   'Та сама програма за днями, інше навантаження головних вправ. Харчування — на підтримці, без дефіциту.'],
+ perform:['Час і дистанція','Покращити час чи дистанцію, підготуватись до змагань','Хочеш бігти, їхати чи плисти швидше або далі, чи готуєшся до старту.',
    'Будує тиждень навколо ключових тренувань: довге, швидке, решта легкі. Рахує навантаження й форму; до старту веде від дати назад.',
    'Більшість тренувань легкі, швидких небагато. Силові 1–2 рази на тиждень для підтримки, не напередодні ключових.'],
  health:['Здоровʼя і довголіття','Сила, серце, сон і вага — без гонитви','Сила, серце, сон і вага в нормі — надовго.',
@@ -110,6 +113,9 @@ const NOTE={
    ['Чоловічі','Нижня межа калорій — від 30 ккал на кг безжирової маси, орієнтири жиру — 10 / 15 / 20 %, клітковина — від 35 г. На схемах мʼязів — чоловіча фігура.'],
    ['Пропустити','Беру суворішу межу калорій і не показую зауважень, що залежать від статі. Вказати можна будь-коли в профілі.']]],
  bday:['Дата народження',[['Навіщо','З віку рахуються калорії й пульсові зони. До 18 років застосунок не ставить дефіцит калорій.'],['Чому повна дата','Вік міняється в день народження, а не першого січня: з роком без дати розрахунки пів року були б на рік неточні.']]],
+ mobility:['Мобільність',[['Що це','Рухливість суглобів: наскільки вільно й під контролем ти рухаєшся в повній амплітуді.'],
+   ['Як із цим працює застосунок','Додає короткий блок після силового або в день відпочинку — за твоїм вибором. Силові вправи в повній амплітуді самі покращують рухливість приблизно так само, як розтяжка, тому блок — доповнення, а не обовʼязок.'],
+   ['Кому варто','Якщо щось заважає сісти глибоко, підняти руки над головою чи дістати до підлоги — увімкни. Якщо ні — силових у повній амплітуді досить.']]],
  focus:['Акцент',[['Що це','Одна зона, яку ростимо швидше за решту. Вона отримує більше сетів і частіше стоїть у тижні.'],
    ['Як із цим працює застосунок','Решта груп переходить на обсяг, що втримує набране. Тому тиждень не важчає, а сил на акцент вистачає. '+(FT?(function(){const c=FT.days[4].by.chest,m=c.mus[0];return'Приклад на 4 дні, груди: '+m.sets0+' → '+m.sets+' сетів, '+m.freq0+' → '+m.freq+' рази на тиждень; увесь тиждень '+c.week0+' → '+c.week+' сетів.'})():'')],
    ['Одна або дві зони','Акцент — це обмін: зона бере сили, які вивільняє решта тіла. Дві зони вміщуються не завжди, і застосунок перевіряє кожну пару за своєю програмою для твоєї кількості днів: тренування не довше за стелю, тиждень не важчий, ніж без акценту, кожна зона отримує стільки ж, як сама. Не беруться разом зони, де одна втомлює другу: груди й руки (трицепс), спина й руки (біцепс), спина й дельти, ноги й сідничні. Три зони не пропонуються: на 3–5 днів тиждень із ними здебільшого важчий, ніж узагалі без акценту.'],
@@ -208,14 +214,10 @@ const V={
    return top()+'<div class="body"><h1>Чим займаєшся або плануєш?</h1><p class="sub">Можна кілька — далі налаштуємо кожне окремо.</p><div class="tiles">'+
    Object.keys(SPORT).map(k=>'<button class="tile" data-act="sport" data-v="'+k+'" aria-pressed="'+(s.indexOf(k)>=0)+'"><b>'+SPORT[k][0]+'</b><span>'+SPORT[k][1]+'</span></button>').join('')+
    '<button class="tile" data-act="sport" data-v="none" aria-pressed="'+(s[0]==='none')+'"><b>Поки нічим</b><span>хочу почати</span></button></div></div>'+bar('Далі',s.length>0)},
- goal(){const gs=F.goalGroups(a()), cur=a().goal, open=S.grp||(F.BODY_GOALS.indexOf(cur)>=0?'body':null);
+ goal(){const gs=F.goalGroups(a()), cur=a().goal;
+   /* three short sections, everything in view: nothing to open, no arrow (Ivan, 10 Dec) */
    return top()+'<div class="body"><h1>Що зараз головне?</h1><p class="sub">Одне. Змінити можна будь-коли. Натисни ⓘ, щоб побачити, що це і який буде план.</p>'+
-   gs.map(function(g){
-     if(g.id!=='body'){const k=g.goals[0];return'<div class="grp'+(cur===k?' on':'')+'">'+row({act:'goal',v:k,b:GROUP[g.id][0],s:GROUP[g.id][1],on:cur===k,end:ibtn(k)})+'</div>'}
-     return'<div class="grp'+(F.BODY_GOALS.indexOf(cur)>=0?' on':'')+'"><button class="row" data-act="grp" data-v="body" aria-expanded="'+(open==='body')+'"><span class="tx"><b>'+GROUP.body[0]+'</b><small>'+
-       (F.BODY_GOALS.indexOf(cur)>=0?GOAL[cur][0]:GROUP.body[1])+'</small></span><span class="chev'+(open==='body'?' up':'')+'" aria-hidden="true">'+CHEV+'</span></button>'+
-       (open==='body'?'<div class="subs">'+g.goals.map(k=>row({act:'goal',v:k,b:GOAL[k][0],s:GOAL[k][1],on:cur===k,end:ibtn(k)})).join('')+'</div>':'')+'</div>';
-   }).join('')+'</div>'},
+   gs.map(g=>'<div class="sec">'+GROUP[g.id]+'</div><div class="list">'+g.goals.map(k=>row({act:'goal',v:k,b:GOAL[k][0],s:GOAL[k][1],on:cur===k,end:ibtn(k)})).join('')+'</div>').join('')+'</div>'},
  level(){const l=a().level||{}, e=F.endur(a());let h='';
    if(F.hasS(a()))h+='<div class="sec">Рівень у силових</div><div class="list">'+LV_S.map(x=>row({act:'lvS',v:x[0],b:x[1],s:x[2],on:l.strength===x[0]})).join('')+'</div>';
    if(e.length)h+='<div class="sec">Рівень: '+e.map(s=>SN[s].toLowerCase()).join(', ')+'</div><div class="list">'+LV_E.map(x=>row({act:'lvE',v:x[0],b:x[1],s:x[2],on:l.endur===x[0]})).join('')+'</div>';
@@ -242,7 +244,7 @@ const V={
        h+='<div class="sec">Що в тебе є?</div><div class="adv"><span>'+(p==='home'?'Нічого немає — теж варіант: програма з власною вагою.':'Турнік і бруси вже відмічені. Додай, якщо є ще щось.')+'</span><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні.</span></div>'+
          '<div class="list">'+grp(ST.ST.filter(s=>s.group!=='legs'&&s.group!=='upper'&&s.group!=='cardio'&&s.group!=='smith'&&!s.rare),'have')+'</div>';
      }}
-   return top()+'<div class="body"><h1>Де тренуєш силу?</h1><p class="sub">Обери найближче. Далі — лише те, що відрізняється.</p>'+h+'</div>'+bar('Далі',!!p)},
+   return top()+'<div class="body"><h1>Де проходять силові тренування?</h1><p class="sub">Обери найближче. Далі — лише те, що відрізняється.</p>'+h+'</div>'+bar('Далі',!!p)},
  week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));
    const total=keys.reduce((t,k)=>t+(c.n[k]||0),0), adv=pl.week?weekAdvice(pl):[];
    const where=(ST.PLACE.filter(p=>p[0]===a().place)[0]||[])[1];
@@ -281,11 +283,14 @@ const V={
    const pr=pl.program;
    if(pr){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, r=F.RANGES.filter(q=>q[0]===c.mins.strength)[0];
      h+='<div class="card"><h2>'+PROG[pr.id]+(pr.focus.length?' · '+pr.focus.map(k=>FT.zones[k].uk).join(' + '):'')+' <span>'+pr.per+' дн. на тиждень</span></h2>'+
-     '<p>'+(pr.start==='mev'?'Старт із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.')+
-     (pr.hold?' Обсяг тримаємо рівним, не нарощуємо.':' Обсяг росте з тижня в тиждень, потім розвантаження.')+'</p>'+
+     (pr.style==='strength'?'<p><b>Стиль — сила.</b> Головні вправи: '+F.STYLE.strength.reps.join('–')+' повторів, '+F.STYLE.strength.rir.join('–')+' в запасі, відпочинок '+F.STYLE.strength.rest.map(x=>x/60).join('–')+' хв; спершу росте вага. Решта вправ — як для росту мʼязів.</p>':'')+
+     (pr.style==='strength'?'<p>Сетів менше, ніж для росту мʼязів: вирішують вага й техніка. Вага додається, коли всі сети лишаються в межах запасу.</p>':'<p>'+(pr.start==='mev'?'Старт із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.')+
+     (pr.hold?' Обсяг тримаємо рівним, не нарощуємо.':' Обсяг росте з тижня в тиждень, потім розвантаження.')+'</p>')+
      (pr.cap&&r?'<p>У '+r[1]+' вміщується близько '+pr.cap+' робочих сетів на тренування. Яким мʼязам цього мало до мінімуму для росту, покажу на плані програми.</p>':'')+
      '<p>Вправи — лише з того, що є: '+can+' із '+CAT.length+' у каталозі.'+(pr.why==='nothing'?' Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.':'')+'</p>'+
      (pr.focusable?focusBlock(pr):'')+
+     '<h3>Мобільність'+nbtn('mobility')+'</h3><div class="fx" role="group" aria-label="Мобільність"><button data-act="mob" data-v="" aria-pressed="'+!x.mobility+'">Без неї</button><button data-act="mob" data-v="1" aria-pressed="'+!!x.mobility+'">'+F.MOBILITY.mins+' хв після тренування</button></div>'+
+     (pl.mobility?'<p>Короткий блок після кожного силового: рухи на суглоби, які працювали, і утримання по 30 секунд. Тренування не замінює.</p>':'')+
      '<div class="links"><button data-act="stub2">Інша програма</button><button data-act="stub2">Свій план</button><button data-act="stub2">Перенести програму</button></div></div>'}
    const PH={bulk:'Масонабір',cut:'Сушка',maintain:'Підтримка'};
    h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
@@ -322,7 +327,6 @@ document.addEventListener('click',function(e){
   if(act==='person'){S.a=JSON.parse(JSON.stringify(PEOPLE[+v][1]));S.ev=!!S.a.event;S.raw={};return go('plan')}
   if(act==='sport'){let s=x.sports||[];if(v==='none')s=s[0]==='none'?[]:['none'];else{s=s.filter(k=>k!=='none');tog(s,v)}x.sports=s;delete x.n;
     if(x.goal&&F.goalsFor(x).indexOf(x.goal)<0)delete x.goal;return redraw()}
-  if(act==='grp'){S.grp=S.grp===v?null:v;return redraw()}
   if(act==='goal'){setGoal(v);return fwd()}
   if(act==='lvS'||act==='lvE'){x.level=x.level||{};x.level[act==='lvS'?'strength':'endur']=v;delete x.n;return redraw()}
   if(act==='ev'){S.ev=v==='yes';x.event=S.ev?(x.event||{}):null;keep();if(!S.ev)return fwd();return redraw()}
@@ -333,6 +337,7 @@ document.addEventListener('click',function(e){
   if(act==='free'){const c=F.weekOf(x);x.free=c.days.slice();x.free[+v]=x.free[+v]?0:1;if(!x.free.some(Boolean))x.free[+v]=1;return redraw()}
   if(act==='perday'){x.perDay=+v;return redraw()}
   if(act==='mins'){const q=v.split(':');x.mins=Object.assign({},F.weekOf(x).mins);x.mins[q[0]]=+q[1];return redraw()}
+  if(act==='mob'){x.mobility=!!v;return redraw()}
   if(act==='focus'){const pr=F.plan(x).program, cur=pr?pr.focus:[];
     if(!v){x.focus=[];S.fwhy=null;return redraw()}
     const r=F.focusTap(cur,v,pr.per);x.focus=r.list;

@@ -26,12 +26,14 @@ const starter=a=>(a.sports||[]).length===1&&a.sports[0]==='none';
 const grows=a=>a.goal==='muscle'||a.goal==='recomp';
 /* Strength is in the plan when it was chosen, when nothing was, when the goal is about muscle, and when it is
    health (WHO 2020: muscle-strengthening work on 2+ days a week). */
-const strengthIn=a=>hasS(a)||starter(a)||grows(a)||a.goal==='health';
+const strengthIn=a=>hasS(a)||starter(a)||grows(a)||a.goal==='strong'||a.goal==='health';
 
 /* The goal is asked in two steps: three groups, and inside "body" the four directions a body can take. */
 function goalGroups(a){
   const g=[{id:'body',goals:starter(a)?['muscle','lose','recomp']:BODY_GOALS}];
-  if(endur(a).length)g.push({id:'perform',goals:['perform']});
+  /* a result to chase: getting stronger for one who lifts, a time or a distance for one who runs, rides or swims */
+  const res=(hasS(a)?['strong']:[]).concat(endur(a).length?['perform']:[]);
+  if(res.length)g.push({id:'perform',goals:res});
   g.push({id:'health',goals:['health']});
   return g;
 }
@@ -75,6 +77,15 @@ const FOCUS=['necktraps','chest','back','delts','arms','legs','glutes'], FOCUS_B
    focus-table.js (session and per-muscle ceilings, each zone no less than alone, the week no heavier than with no
    emphasis, and no pair in which one zone tires the other before its turn) and handed in with useFits(); a pair that does not fit falls back to the zone chosen first. */
 const FOCUS_MAX=2;
+/* How the main lifts are loaded in each style — a proposal for Ivan, in one place. Reps, reps left before failure,
+   rest in seconds. Strength keeps away from failure on heavy compound lifts and rests long; the rest of the session
+   (single-joint work) is loaded as for muscle in both styles. */
+const STYLE={hypertrophy:{reps:[6,15],rir:[0,3],rest:[90,180],progress:'reps, then load'},
+             strength:{reps:[3,6],rir:[1,3],rest:[180,300],progress:'load first'}};
+/* Mobility is an add-on, not a third style: a short block after lifting or on a rest day. Lifting through a full
+   range already improves range of motion about as much as stretching does (Afonso et al. 2021, 11 trials), so the
+   block is offered, never imposed, and never replaces the session. */
+const MOBILITY={mins:10,when:'after'};
 let FITS=null; const useFits=fn=>{FITS=fn};
 function focusList(v,per){
   const raw=Array.isArray(v)?v:(v?[v]:[]), list=raw.filter((k,i)=>FOCUS.indexOf(k)>=0&&raw.indexOf(k)===i).slice(0,FOCUS_MAX);
@@ -106,8 +117,12 @@ function program(a,days){
   const lvl=(a.level&&a.level.strength)||(starter(a)?'new':null);
   /* An emphasis is offered wherever the app has it written: a gym program on two days or more. '' and anything
      unknown mean none — the answer is always a value. */
-  const focusable=FOCUS_BASE.indexOf(id)>=0&&per>=2, focus=focusable?focusList(a.focus,per):[];
-  return{id,per,why,cap,start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus};
+  /* What the lifting is for. Muscle grows across a wide range of loads when sets are taken near failure; maximal
+     strength wants heavy loads (Schoenfeld et al. 2017, low- vs high-load meta-analysis). So the two styles share
+     the program and differ in how its main lifts are loaded — STYLE below; accessory work stays as it is. */
+  const style=a.goal==='strong'?'strength':'hypertrophy';
+  const focusable=style==='hypertrophy'&&FOCUS_BASE.indexOf(id)>=0&&per>=2, focus=focusable?focusList(a.focus,per):[];
+  return{id,per,why,cap,style,start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus};
 }
 function age(bday,today){
   if(!bday)return null;
@@ -130,8 +145,8 @@ function plan(a,today){
   const prog=program(a,sdays); if(prog&&swapped)prog.hold=false;      // a recomposition grows its volume
   return{cfg:cfg,week:wk,program:prog,
     food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
-    health:{who:a.goal==='health'},lead:lead};
+    health:{who:a.goal==='health'},mobility:a.mobility?{mins:MOBILITY.mins,when:MOBILITY.when}:null,lead:lead};
 }
-const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
+const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,STYLE,MOBILITY,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.OBF=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -6,9 +6,9 @@ const path=require('path');
   const c=await b.newContext({viewport:{width:390,height:2400},deviceScaleFactor:2,isMobile:true,hasTouch:true,colorScheme:th,locale:'uk-UA'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.goto('file://'+path.join(__dirname,'index.html'));const tap=s=>p.click(s,{force:true});
   await tap('[data-act=start]');await tap('[data-act=sport][data-v=strength]');await tap('[data-act=next]');
-  if(name==='pair'){await p.setViewportSize({width:390,height:844});await p.waitForTimeout(150);await p.screenshot({path:'shots/g-'+th+'-goal-closed.png'});await tap('[data-act=grp]');await p.waitForTimeout(300);await p.screenshot({path:'shots/g-'+th+'-goal-open.png'});await p.setViewportSize({width:390,height:2400})}
-  else await tap('[data-act=grp]');
-  await tap('.subs [data-act=goal][data-v=muscle]');await tap('[data-act=lvS][data-v=mid]');await tap('[data-act=next]');
+  if(name==='pair'){await p.setViewportSize({width:390,height:844});await p.waitForTimeout(150);await p.screenshot({path:'shots/g-'+th+'-goal-closed.png'});await p.waitForTimeout(300);await p.screenshot({path:'shots/g-'+th+'-goal-open.png'});await p.setViewportSize({width:390,height:2400})}
+  
+  await tap('[data-act=goal][data-v=muscle]');await tap('[data-act=lvS][data-v=mid]');await tap('[data-act=next]');
   await tap('[data-act=place][data-v=big]');
   if(name==='pair'){await p.setViewportSize({width:390,height:844});await p.waitForTimeout(150);await p.screenshot({path:'shots/g-'+th+'-place.png'});await p.setViewportSize({width:390,height:2400})}
   await tap('[data-act=next]');

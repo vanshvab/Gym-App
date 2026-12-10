@@ -28,7 +28,7 @@ for(const sports of sportSets)for(const goal of F.goalsFor({sports}))for(const l
    must(!h.program||h.program.focus.length<=F.FOCUS_MAX,'more zones than an emphasis can hold: '+tag);
    must(!d.program||d.program.focus.length<=1,'the same zone twice: '+tag);
    must(!old.program||old.program.focus.join()===f.program.focus.join(),'a single key (the earlier form of the answer) read differently from a list: '+tag);
-   must(!pl.program||pl.program.focusable===(F.FOCUS_BASE.indexOf(pl.program.id)>=0&&pl.program.per>=2),'emphasis offered on the wrong program: '+tag);
+   must(!pl.program||pl.program.focusable===(pl.program.style==='hypertrophy'&&F.FOCUS_BASE.indexOf(pl.program.id)>=0&&pl.program.per>=2),'emphasis offered on the wrong program: '+tag);
    if(PAIRS&&f.program&&f.program.focusable)for(const pr of PROBE){const q=W(pr).program.focus, fit=PAIRS.days[f.program.per].by[pr.join('+')].ok;
      must(fit?q.join()===pr.join():q.join()===pr[0],'a pair kept against the program logic, or dropped though it fits: '+pr.join('+')+' on '+f.program.per+' days')}}
   const asksWeek=p.indexOf('week')>=0;
@@ -40,7 +40,7 @@ for(const sports of sportSets)for(const goal of F.goalsFor({sports}))for(const l
     must(F.strengthIn(a)||sd===0,'strength nobody asked for: '+tag);
     must(!sd||!!pl.program,'strength days with no programme: '+tag);
     must(!pl.program||p.indexOf('place')>=0,'a programme without asking where: '+tag);
-    {const room=pl.cfg.days.filter(Boolean).length*pl.cfg.perDay, kinds=F.endur(a).length+(F.strengthIn(a)?1:0)+(F.grows(a)?1:0);
+    {const room=pl.cfg.days.filter(Boolean).length*pl.cfg.perDay, kinds=F.endur(a).length+(F.strengthIn(a)?1:0)+(F.grows(a)||a.goal==='strong'?1:0);   // two strength days are kept for muscle, recomposition and strength
      if(room>=kinds)F.endur(a).forEach(s=>must(flat.some(x=>x.sport===s),'a chosen sport with no session: '+s+' '+tag))}
     if(F.grows(a))must(sd>=2||(free&&free.filter(Boolean).length<2),'a muscle goal with fewer than two strength days: '+tag);
     /* what is proposed untouched never breaks the hard rules */
@@ -55,7 +55,18 @@ for(const sports of sportSets)for(const goal of F.goalsFor({sports}))for(const l
     must({big:/fb3|ul4|ppl6/,small:/fb3|ul4|ppl6/,garage:/fb3|ul4|ppl6/,home:/bw3/,street:/yard/}[place].test(id),'the wrong programme for the place: '+id+' '+tag)}
   must(['bulk','cut','maintain'].indexOf(pl.food.phase)>=0,'phase: '+tag);
 }
-must(F.goalsFor({sports:['strength']}).join()==='muscle,lose,recomp,keep,health','goals for a lifter');
+must(F.goalsFor({sports:['strength']}).join()==='muscle,lose,recomp,keep,strong,health','goals for a lifter');
+must(F.goalsFor({sports:['run']}).indexOf('strong')<0,'strength as a goal offered to someone who does not lift');
+must(F.goalsFor({sports:['run','strength']}).join()==='muscle,lose,recomp,keep,strong,perform,health','both results for one who lifts and runs');
+{const st=F.plan({sports:['strength'],goal:'strong',place:'big',focus:['chest']},'2026-12-10'), hy=F.plan({sports:['strength'],goal:'muscle',place:'big'},'2026-12-10');
+ must(st.program.style==='strength'&&hy.program.style==='hypertrophy','the style follows the goal');
+ must(!st.program.focusable&&st.program.focus.length===0,'an emphasis — a way to grow a zone — offered in the strength style');
+ must(st.program.id===hy.program.id,'the two styles do not share the program');
+ must(st.food.phase==='maintain','strength does not ask for a cut or a surplus by itself');
+ must(F.STYLE.strength.reps[1]<=6&&F.STYLE.strength.rest[0]>=180&&F.STYLE.strength.rir[0]>=1,'strength: heavy, long rest, not to failure');
+ const mo=F.plan({sports:['strength'],goal:'muscle',place:'big',mobility:true},'2026-12-10');
+ must(mo.mobility&&mo.mobility.mins===10&&hy.mobility===null,'mobility is there when asked for and only then');
+ must(JSON.stringify(Object.assign({},mo,{mobility:null}))===JSON.stringify(hy),'mobility changed something besides itself')}
 must(F.goalsFor({sports:['none']}).join()==='muscle,lose,recomp,health','goals for a starter');
 must(F.goalGroups({sports:['run']}).map(g=>g.id).join()==='body,perform,health','three groups with an endurance sport');
 must(F.plan({sports:['strength'],goal:'lose',bday:'2010-03-01',place:'big'},'2026-12-10').food.phase==='maintain','a minor on a cut');
@@ -94,13 +105,14 @@ const P=[
  ['Лише вихідні й середа: зал 3 + біг 3',{sports:['strength','run'],goal:'keep',level:{strength:'mid',endur:'mid'},place:'big',n:{strength:3,run:3},free:[0,0,1,0,0,1,1],perDay:2}],
  ['Лише йога й футбол («Інше»), схуднення',{sports:['other'],goal:'lose',sex:'m',bday:'1990-12-01',height:179,weight:95}],
  ['Зал 4 дні, масонабір, акцент на груди й спину',{sports:['strength'],goal:'muscle',level:{strength:'mid'},place:'big',n:{strength:4},focus:['chest','back'],sex:'m',bday:'1994-05-20',height:182,weight:80}],
+ ['Зал 3 дні, сила, з мобільністю',{sports:['strength'],goal:'strong',level:{strength:'mid'},place:'big',n:{strength:3},mobility:true,sex:'f',bday:'1990-08-02',height:168,weight:62}],
  ['Пропустив усе після першого екрана',{sports:['strength']}],
  ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
 const D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],SN={strength:'сила',run:'біг',bike:'вело',swim:'плав.'},K={full:'все тіло',upper:'верх',lower:'низ',push:'жим',pull:'тяга',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
 const rows=P.map(function(x){const a=x[1],p=F.path(a),pl=F.plan(a,'2026-12-10');must(p.length<=7,'person over seven: '+x[0]);
   const wk=pl.week?pl.week.days.map((L,d)=>L.length?D[d]+' '+L.map(s=>SN[s.sport]+' '+K[s.kind]).join(' → '):'').filter(Boolean).join('; '):'без плану тренувань';
   const broken=pl.week?pl.week.notes.filter(n=>/^R/.test(n.rule)&&n.what!=='double').map(n=>n.rule).filter((v,i,A)=>A.indexOf(v)===i).join(' '):'';
-  return{who:x[0],screens:p.length,week:wk,note:broken||'—',prog:pl.program?pl.program.id+' × '+pl.program.per+(pl.program.cap?' · до '+pl.program.cap+' сетів':'')+(pl.program.focus.length?' · акцент: '+pl.program.focus.map(k=>({necktraps:'шия і трапеції',chest:'груди',back:'спина',delts:'дельти',arms:'руки',legs:'ноги',glutes:'сідничні'})[k]).join(' + '):''):'—',
+  return{who:x[0],screens:p.length,week:wk,note:broken||'—',prog:pl.program?pl.program.id+' × '+pl.program.per+(pl.program.cap?' · до '+pl.program.cap+' сетів':'')+(pl.program.style==='strength'?' · стиль: сила':'')+(pl.mobility?' · мобільність '+pl.mobility.mins+' хв':'')+(pl.program.focus.length?' · акцент: '+pl.program.focus.map(k=>({necktraps:'шия і трапеції',chest:'груди',back:'спина',delts:'дельти',arms:'руки',legs:'ноги',glutes:'сідничні'})[k]).join(' + '):''):'—',
     food:(pl.food.recomp?'рекомпозиція':{bulk:'масонабір',cut:'сушка',maintain:'підтримка'}[pl.food.phase])+(pl.food.swapped?' (до 18 — замість сушки)':''),open:pl.lead}});
 if(process.argv.indexOf('--md')>=0){
   console.log('| Хто | Екранів | Тиждень | Компроміси | Програма сили | Харчування |\n|---|---|---|---|---|---|');

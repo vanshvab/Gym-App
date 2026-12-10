@@ -52,7 +52,11 @@ Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.
 - `prototype/onboarding/focus-table.js` — what an emphasis of one zone or two does to the week (sets, visits, the
   week's total) for 2–6 days, and which pairs go together, computed by booting the app's own program logic; one zone
   through it is checked to be the app's own week. `build.py` inlines it, so the numbers and the refusals on the plan
-  are never typed. `shots-focus.js`, `shots-focus2.js` take `screens/9-onboarding-h…k`.
+  are never typed. `shots-focus2.js` and `shots-style.js` take `screens/9-onboarding-j…l`.
+- `prototype/program-format/` — someone else's program, as written: `read-pdf.py` reads its tables cell by cell,
+  `format.js` is the shape that holds blocks, weeks, two effort targets, last-set techniques, authored substitutions
+  and choice slots, and answers whether the app's mesocycle can carry it; `check.js` proves it on real programs
+  (which are not in the repository) with the app's own exercise matcher. `docs/redesign/program-import.md`.
 - `prototype/onboarding/zone-reach.js` — which zones each kind of place can carry, from the real catalogue and the
   stations (`docs/redesign/program-builder.md`, 4.1).
 - `screens/9-onboarding-a…d` — goal and level; place and week; four plans; the same in the light theme.

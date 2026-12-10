@@ -158,8 +158,9 @@ h1{font:700 28px/1.15 var(--font);margin:8px 0 0;text-wrap:balance;letter-spacin
 .sp .step .tx small{font-size:13px;color:var(--fg-3)}
 .rngl{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--fg-3);margin-top:2px}
 .rngl b{color:var(--fg-2)}
-.chev{width:36px;height:36px;border-radius:18px;background:var(--ctl);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .2s}
-.chev svg{width:20px;height:20px}
+/* the arrow of a group that opens: a plain bold chevron, no plate (Ivan, 10 Dec) */
+.chev{width:28px;height:28px;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;flex:none;transition:transform .2s}
+.chev svg{width:24px;height:24px}
 .chev.up{transform:rotate(180deg)}
 .acc[open] summary .chev{transform:rotate(180deg)}
 .acc summary span.chev{color:var(--fg);font-size:0}
