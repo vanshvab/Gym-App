@@ -85,6 +85,9 @@ GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
+# The account that acts on reports between people (worker/safety.js): sees them
+# under Friends > Reports and removes the content or dismisses the report.
+OWNER_EMAIL = "vanshvab@gmail.com"
 
 # DEEPSEEK_API_KEY and AI_IMPORT_KEY are secrets, never vars:
 #   npx wrangler secret put DEEPSEEK_API_KEY
@@ -178,6 +181,9 @@ GARMIN_PERSONAL_EMAILS = "vanshvab@gmail.com,masha.1506.9916@gmail.com"
 # "1" records the owner's OWN pushes, de-identified, for the tests
 # (test/fixtures/garmin-push/README.md); "0" otherwise. Both environments.
 GARMIN_CAPTURE = "0"
+# The account that acts on reports between people (worker/safety.js): sees them
+# under Friends > Reports and removes the content or dismisses the report.
+OWNER_EMAIL = "vanshvab@gmail.com"
 
 [env.legacy.ai]
 binding = "AI"

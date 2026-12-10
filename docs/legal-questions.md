@@ -126,7 +126,7 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 | R5 | **Transfer safeguards not stated** for the US providers (Art. 13(1)(f): the mechanism and how to get a copy). | 2 | 3 | 6 medium | Confirm DPF / SCCs per provider, accept each DPA, add one line per provider to the page. | Ivan + lawyer |
 | R6 | **Retention not enforced**: AI ledger, cached answers, expired sessions and sign-in-code fingerprints are never purged. | 2 | 3 | 6 medium | Nightly purge in the cron with stated periods; page states them. | 🛡 |
 | R7 | **Body-fat estimate sends more than photos** (since f69c342: weight, weekly change, waist, neck, abdomen; Opus on retry). Page updated and the test now ties it to the code; the consent screen's own wording must say the same. | 2 | 3 | 6 medium | Check the consent screen text lists the same items. | 📸 |
-| R8 | Friends features without report/block (App Store 1.2 for user-generated content). | 2 | 4 | 8 medium | Report and block in the friends area before a store release. | 📸 |
+| R8 | Friends features without report/block (App Store 1.2) — DONE 10 Dec: report a comment, message, workout or person (six reasons, a copy of the content kept, one letter to the owner per report), mutual block that ends the friendship and hides each other everywhere, owner queue (Friends → Reports: remove or dismiss), terms clause with zero tolerance and the 24-hour promise (`worker/safety.js`). Open: suspending an account is not built — the owner can remove content and delete an account by hand. | 2 | 1 | 2 low | — | done |
 
 ## Свої добавки й ліки, AI-пошук і шар безпеки (7.12.2026)
 

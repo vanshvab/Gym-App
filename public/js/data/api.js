@@ -341,6 +341,7 @@ function feedActions(w){
     feedAct(w.liked,'heart',w.likes,'Лайк','toggleLike(\''+w.id+'\','+(w.liked?'false':'true')+')','var(--bad)')+
     feedAct(false,'comment',w.comments,'Коментарі','openComments(\''+w.id+'\')')+
     (w.mine?'':feedAct(false,'send',0,'Написати','openChat(\''+esc(w.handle)+'\')'))+
+    (w.mine?'':feedAct(false,'more',0,t('crew.more'),'safMore({handle:\''+esc(w.handle)+'\',kind:\'workout\',id:\''+esc(w.id)+'\',friend:true})'))+
     '</div>';
 }
 /* ---------- comments ---------- */
@@ -365,7 +366,8 @@ function commDraw(){
       '<b class="sm">'+usr(m.name)+'</b>'+(m.mine?' <span class="pill">ти</span>':'')+
       '<div class="tiny dim" style="margin-top:1px">@'+usr(m.handle)+' · '+esc(commWhen(m.at))+'</div>'+
       '<div class="sm" style="margin-top:5px;white-space:pre-wrap">'+usr(m.body)+'</div></div>'+
-      (m.mine?'<button class="fact" aria-label="'+esc(tr('Видалити'))+'" onclick="delComment(\''+m.id+'\')">'+icon('trash',17)+'</button>':'')+
+      (m.mine?'<button class="fact" aria-label="'+esc(tr('Видалити'))+'" onclick="delComment(\''+m.id+'\')">'+icon('trash',17)+'</button>'
+        :'<button class="fact" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(m.handle)+'\',kind:\'comment\',id:\''+esc(m.id)+'\',back:\'comments\'})">'+icon('more',17)+'</button>')+
     '</div>';
   }).join('')+'</div>';
   /* The field is live even while the list loads: there is nothing to read
@@ -439,16 +441,22 @@ function renderFriends(d){
     inc.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
-      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button></div>').join('')+'</div>';
+      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button>'+
+      '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',kind:\'user\'})">'+icon('more',16)+'</button></div>').join('')+'</div>';
   if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div><div class="card">'+
     ok.map(f=>'<div class="lrow">'+avaFor(f.handle,f.name,f.ava)+'<div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
-      '<button class="iconbtn" aria-label="'+esc(tr('Видалити з друзів'))+'" onclick="unfriend(\''+esc(f.handle)+'\',\''+esc(f.name).replace(/'/g,'')+'\')">'+icon('trash',16)+'</button></div>').join('')+'</div>';
+      '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',name:\''+esc(f.name).replace(/'/g,'')+'\',kind:\'user\',friend:true})">'+icon('more',16)+'</button></div>').join('')+'</div>';
   if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div><div class="card">'+
     out.map(f=>'<div class="lrow"><span class="grow sm">@'+esc(f.handle)+'</span>'+
       '<span class="pill">чекає</span></div>').join('')+'</div>';
   if(!fr.length)h+='<div class="empty"><b>Друзів ще немає</b><p class="sm">Додай когось за нікнеймом.</p></div>';
+  /* Who is blocked, behind a tap; and, for the owner only, the reports to act on. */
+  const extra=[];
+  if(d.reports!=null)extra.push(uiRow({label:esc(t('crew.reports')),raw:true,value:String(d.reports),chev:true,onclick:'safReports()',cls:'safreports'}));
+  if(d.blocked)extra.push(uiRow({label:esc(t('crew.blockedList')),raw:true,value:String(d.blocked),chev:true,onclick:'safBlockedSheet()',cls:'safblocked'}));
+  if(extra.length)h+='<div class="safrows">'+uiList(extra)+'</div>';
   return h;
 }
 function addFriendPrompt(pre){
@@ -505,7 +513,7 @@ async function addFriend(){
     closeSheet();
     toast(r.status==='accepted'?'Тепер ви друзі':r.status==='pending'?'Запит надіслано':'Ви вже друзі');
     setCrew('friends');pulse();
-  }catch(e){$('#fr_msg').textContent=tr(e.message)}
+  }catch(e){$('#fr_msg').textContent=e.code==='block.first'?t('crew.blockFirst'):tr(e.message)}
 }
 async function respondFriend(handle,accept){
   try{
@@ -522,6 +530,109 @@ async function removeFriend(handle){
 }
 function unfriend(handle,name){
   confirmSheet(tr('Видалити з друзів?'),'@'+handle+' · '+tr('Листування закриється. Додати знову можна новим запитом.'),'Видалити',function(){removeFriend(handle)});
+}
+
+/* ---------- reporting and blocking (worker/safety.js, App Store 1.2) ----------
+   One sheet of actions for a person or something of theirs, then the next
+   step drawn into the same sheet (a popup never opens over another): the
+   reasons, then the thank-you with the offer to block. Choices only, no
+   typing. o = {handle, name?, kind: 'workout'|'comment'|'user', id?,
+   friend?, back?} — back:'comments' returns to the comments sheet once the
+   report is sent. */
+let SAF=null;
+/* code → key, each key written out whole (test/strings.test.js) */
+const SAF_WHY={spam:'crew.why.spam',abuse:'crew.why.abuse',sexual:'crew.why.sexual',hate:'crew.why.hate',violence:'crew.why.violence',other:'crew.why.other'};
+const SAF_KIND={comment:'crew.kind.comment',message:'crew.kind.message',workout:'crew.kind.workout',user:'crew.kind.user'};
+function safMore(o){SAF=o;safDraw()}
+/* Where "Back" and "Done" return to: the comments sheet this came from, or nowhere. */
+function safDone(){const o=SAF;SAF=null;if(o&&o.back==='comments'&&COMM)commDraw();else closeSheet()}
+function safDraw(){
+  const o=SAF; if(!o)return;
+  const h=o.handle, rows=[];
+  const what={workout:t('crew.reportPost'),comment:t('crew.reportComment'),user:t('crew.reportUser',{h:h})}[o.kind];
+  if(what)rows.push(uiRow({label:esc(what),raw:true,pic:uiPic('warn'),onclick:'safReasons()',cls:'safreport'}));
+  rows.push(uiRow({label:esc(t('crew.block',{h:h})),raw:true,pic:uiPic('close'),onclick:'safBlockAsk()',cls:'safblock'}));
+  if(o.friend)rows.push(uiRow({label:esc(t('crew.unfriend')),raw:true,pic:uiPic('trash'),onclick:"SAF=null;unfriend('"+esc(h)+"','"+esc(o.name||h).replace(/'/g,'')+"')",cls:'safunfriend'}));
+  sheet('<div class="safsheet">'+uiStack('<h3>@'+usr(h)+'</h3>',uiList(rows),uiBtn(o.back?'Назад':'Скасувати','safDone()'))+'</div>');
+}
+function safReasons(){
+  const o=SAF; if(!o)return;
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.why'))+'</h3>',
+    uiList(Object.keys(SAF_WHY).map(k=>uiRow({label:esc(t(SAF_WHY[k])),raw:true,onclick:"safSend('"+k+"',this)",cls:'safwhy','attr':'data-why="'+k+'"'}))),
+    uiBtn('Назад','safDraw()'))+'</div>');
+}
+async function safSend(reason,el){
+  const o=SAF; if(!o)return;
+  try{
+    await uiBusy(el,()=>api('reports',{method:'POST',body:{kind:o.kind,id:o.kind==='user'?o.handle:o.id,reason:reason}}));
+    if(SAF!==o)return;
+    sheet('<div class="safsheet safthanks">'+uiStack('<h3>'+esc(t('crew.done'))+'</h3>','<p class="sm">'+esc(t('crew.reported'))+'</p>',
+      uiBtn(t('crew.block',{h:o.handle}),'safBlockAsk()','danger'),uiBtn(t('crew.done'),'safDone()','primary'))+'</div>');
+  }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+function safErr(e){
+  const k={'report.own':'crew.err.report.own','report.gone':'crew.err.report.gone','report.many':'crew.err.report.many'}[e&&e.code];
+  return t(k||'crew.err.other');
+}
+function safBlockAsk(){
+  const o=SAF; if(!o)return;
+  const h=o.handle;
+  confirmSheet(t('crew.blockQ',{h:h}),t('crew.blockWhat'),t('crew.blockOk'),function(){safBlock(h)});
+}
+async function safBlock(h){
+  SAF=null;
+  try{
+    await api('blocks',{method:'POST',body:{handle:h}});
+    toast(t('crew.blocked',{h:h}));
+    if(typeof haptic==='function')haptic('ok');
+    /* Out of their conversation, and every list redrawn without them. */
+    if(CHAT&&CHAT.handle===h){CHAT=null;NAV=[];}
+    CREWDATA={};setCrew(CREW);if(typeof pulse==='function')pulse();
+  }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+async function safBlockedSheet(){
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.blockedList'))+'</h3>',uiWait('Завантажую…'))+'</div>');
+  let list=null;
+  try{list=(await api('blocks')).blocked||[]}catch(e){toast(safErr(e),{kind:'warn'});return}
+  if(!$('#scrim .safsheet'))return;
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.blockedList'))+'</h3>',
+    list.length?uiList(list.map(b=>uiRow({label:usr(b.name),raw:true,sub:'@'+usr(b.handle),
+      end:uiBtn(t('crew.unblock'),"safUnblock('"+esc(b.handle)+"',this)",'sm')}))):'<p class="sm muted">'+esc(t('crew.blockedNone'))+'</p>',
+    uiBtn(t('crew.done'),'closeSheet()'))+'</div>');
+}
+async function safUnblock(h,el){
+  try{
+    await uiBusy(el,()=>api('blocks',{method:'DELETE',body:{handle:h}}));
+    toast(t('crew.unblocked',{h:h}));
+    CREWDATA.friends=undefined;delete CREWBUSY.friends;
+    safBlockedSheet();
+    if(CREW==='friends')render();
+  }catch(e){toast(safErr(e),{kind:'warn'})}
+}
+/* The owner's queue: what was reported, by whom, about whom, and the copy of
+   it kept when it was reported. Remove takes the content; dismiss closes. */
+async function safReports(){
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',uiWait('Завантажую…'))+'</div>');
+  let list=null;
+  try{list=(await api('reports')).reports||[]}catch(e){toast(safErr(e),{kind:'warn'});return}
+  if(!$('#scrim .safsheet'))return;
+  sheet('<div class="safsheet">'+uiStack('<h3>'+esc(t('crew.reports'))+'</h3>',
+    list.length?list.map(r=>'<div class="card safrep">'+uiStack(
+      '<b class="sm">'+esc(t(SAF_KIND[r.kind]||SAF_KIND.user))+'</b>',
+      '<span class="tiny dim">'+esc(t('crew.reportBy',{by:r.by||'—',about:r.about||'—',why:t(SAF_WHY[r.reason]||SAF_WHY.other)}))+'</span>',
+      '<p class="sm safcopy">'+usr(r.content||'')+'</p>',
+      '<div class="k-chips">'+(r.kind==='user'?'':uiBtn(t('crew.remove'),"safResolve('"+esc(r.id)+"','remove',this)",'danger sm'))+
+        uiBtn(t('crew.dismiss'),"safResolve('"+esc(r.id)+"','dismiss',this)",'sm')+'</div>')+'</div>').join('')
+      :'<p class="sm muted">'+esc(t('crew.reportsNone'))+'</p>',
+    uiBtn(t('crew.done'),'closeSheet()'))+'</div>');
+}
+async function safResolve(id,action,el){
+  try{
+    await uiBusy(el,()=>api('reports/resolve',{method:'POST',body:{id:id,action:action}}));
+    CREWDATA.friends=undefined;delete CREWBUSY.friends;
+    safReports();
+    if(CREW==='friends')render();
+  }catch(e){toast(safErr(e),{kind:'warn'})}
 }
 
 /* ---------- messages ---------- */
@@ -581,7 +692,8 @@ function viewChat(){
     '<button class="iconbtn plain chatback" aria-label="'+esc(tr('Чати'))+'" onclick="back()">'+icon('back',22)+'</button>';
   if(d===undefined)return h+'</div>'+uiWait('Завантажую…')+'</div>';
   if(d===null)return h+'</div><p class="muted sm center" style="padding:20px">Немає звʼязку.</p></div>';
-  h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div></div>';
+  h+='<div class="grow chatwho"><b>'+usr(d.with.name)+'</b><span>@'+usr(d.with.handle)+'</span></div>'+
+    '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(d.with.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
   /* Messages still on their way out are shown in place, greyed, so the thread
      answers immediately and a slow network is visible rather than silent. */
   h+='<div class="thread" id="thread">'+chatThread()+'</div>';

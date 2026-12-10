@@ -89,7 +89,7 @@ export async function aiBudgetWatch(env, dayUsd, maxUsd) {
 /* One letter per key per UTC day: the first INSERT wins, every later one
    finds the row and sends nothing. Never throws — an alert that fails must
    not fail the call it rode on. */
-async function ownerAlert(env, key, subject, text) {
+export async function ownerAlert(env, key, subject, text) {
   try {
     const k = key + ':' + new Date().toISOString().slice(0, 10);
     const r = await env.DB.prepare('INSERT OR IGNORE INTO owner_alerts (k, at) VALUES (?1, ?2)').bind(k, Date.now()).run();

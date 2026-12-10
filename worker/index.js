@@ -14,9 +14,10 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, guardLimits } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, guardLimits, ownerAlert } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
+import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -1178,6 +1179,7 @@ const OA_DEPS = { userForEmail, userById: (e, id) =>
   e.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(id).first() };
 /* Deleting the account: the letter with its code. */
 const ERASE_DEP = env => ({ mail: (to, code, lang) => sendEraseEmail(env, to, code, lang) });
+const SAFETY_DEP = { areFriends, ownerAlert };
 
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
@@ -1306,6 +1308,10 @@ const ROUTES = checkRoutes([
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
+  /* Reporting and blocking (worker/safety.js). */
+  { method: ['GET', 'POST', 'DELETE'], path: 'blocks', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  { method: ['GET', 'POST'], path: 'reports', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
+  { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
   { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
@@ -1498,7 +1504,7 @@ const ROUTES = checkRoutes([
   } },
 
   { method: 'GET', path: 'feed', auth: 'user', handler: async ({ env, p, me }) => {
-    await avatarTables(env);
+    await avatarTables(env); await safetyTables(env);
     /* Friends are joined in SQL, not bound one parameter each: D1 allows 100
        bound parameters, so a person with 99 friends got a 500 for a feed. */
     const { results } = await env.DB.prepare(
@@ -1506,7 +1512,7 @@ const ROUTES = checkRoutes([
               w.payload, u.handle, u.name, a.v AS ava,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id) AS likes,
               (SELECT COUNT(*) FROM likes l WHERE l.workout_id = w.id AND l.user_id = ?1) AS liked,
-              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id) AS comments
+              (SELECT COUNT(*) FROM comments c WHERE c.workout_id = w.id AND ${notBlockedSql('c.user_id', '?1')}) AS comments
        FROM workouts w JOIN users u ON u.id = w.user_id
        LEFT JOIN avatars a ON a.user_id = w.user_id
        WHERE w.user_id = ?1 OR w.user_id IN (SELECT friend_id FROM friends WHERE user_id = ?1 AND status = 'accepted')
@@ -1539,11 +1545,14 @@ const ROUTES = checkRoutes([
       return bad('Це тренування тобі не видно', 403);
 
     if (method === 'GET') {
+      /* Two people who blocked each other do not see each other's words,
+         even under a friend they share (worker/safety.js). */
+      await safetyTables(env);
       const { results } = await env.DB.prepare(
         `SELECT c.id, c.user_id, c.body, c.created_at, u.handle, u.name
            FROM comments c JOIN users u ON u.id = c.user_id
-          WHERE c.workout_id = ?1 ORDER BY c.created_at LIMIT 200`
-      ).bind(wid).all();
+          WHERE c.workout_id = ?1 AND ${notBlockedSql('c.user_id', '?2')} ORDER BY c.created_at LIMIT 200`
+      ).bind(wid, me.id).all();
       return json({
         comments: (results || []).map(r => ({
           id: r.id, mine: r.user_id === me.id, handle: r.handle,
@@ -1589,13 +1598,17 @@ const ROUTES = checkRoutes([
 
   /* --- friends --- */
   { method: 'GET', path: 'friends', auth: 'user', handler: async ({ env, me }) => {
-    await avatarTables(env);
+    await avatarTables(env); await safetyTables(env);
+    const nb = await env.DB.prepare('SELECT COUNT(*) AS n FROM blocks WHERE user_id = ?1').bind(me.id).first();
+    /* The owner also gets the number of open reports: the friends tab is where they are acted on. */
+    const mod = isOwner(env, me) ? await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'").first() : null;
     const { results } = await env.DB.prepare(
       `SELECT f.friend_id, f.status, f.requested_by, u.handle, u.name, u.last_seen, a.v AS ava
        FROM friends f JOIN users u ON u.id = f.friend_id
        LEFT JOIN avatars a ON a.user_id = f.friend_id WHERE f.user_id = ?1`
     ).bind(me.id).all();
     return json({
+      blocked: nb ? nb.n : 0, reports: mod ? mod.n : null,
       friends: (results || []).map(r => ({
         handle: r.handle, name: r.name || r.handle, status: r.status,
         incoming: r.status === 'pending' && r.requested_by !== me.id, last_seen: r.last_seen,
@@ -1610,6 +1623,11 @@ const ROUTES = checkRoutes([
     if (h === me.handle) return bad('Це ти');
     const other = await env.DB.prepare('SELECT * FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Такого нікнейма немає', 404);
+    /* A blocked person is told what a stranger would be: no such nickname.
+       The one who blocked is told to unblock first. */
+    const blocked = await blockBetween(env, me.id, other.id);
+    if (blocked === 'by-them') return bad('Такого нікнейма немає', 404);
+    if (blocked === 'by-me') return json({ error: 'block.first' }, 409);
     const existing = await env.DB.prepare('SELECT status FROM friends WHERE user_id = ?1 AND friend_id = ?2')
       .bind(me.id, other.id).first();
     if (existing) {
@@ -1725,6 +1743,7 @@ const ROUTES = checkRoutes([
 
   /* --- joint sessions --- */
   { method: 'GET', path: 'invites', auth: 'user', handler: async ({ env, me }) => {
+    await safetyTables(env);
     const { results } = await env.DB.prepare(
       `SELECT i.*, u.handle AS host_handle, u.name AS host_name
        FROM invites i JOIN users u ON u.id = i.host_id
@@ -1736,8 +1755,8 @@ const ROUTES = checkRoutes([
     for (const i of results || []) {
       const g = await env.DB.prepare(
         `SELECT u.handle, u.name, g.status FROM invite_guests g JOIN users u ON u.id=g.user_id
-         WHERE g.invite_id = ?1`
-      ).bind(i.id).all();
+         WHERE g.invite_id = ?1 AND (u.id = ?2 OR ${notBlockedSql('u.id', '?2')})`
+      ).bind(i.id, me.id).all();
       const mine = (g.results || []).find(x => x.handle === me.handle);
       out.push({
         id: i.id, host: i.host_handle, host_name: i.host_name || i.host_handle,

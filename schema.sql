@@ -295,6 +295,33 @@ CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL
 CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
 
+-- Blocking and reporting between people (worker/safety.js; App Store 1.2).
+-- A block is one row per direction it was made in; either row keeps the two
+-- apart. A report keeps a copy of what was reported (`content`), so the owner
+-- can judge it even after it is gone. Created by the Worker if missing.
+CREATE TABLE IF NOT EXISTS blocks (
+  user_id    TEXT NOT NULL,
+  blocked_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, blocked_id)
+);
+CREATE INDEX IF NOT EXISTS idx_blocks_b ON blocks(blocked_id);
+CREATE TABLE IF NOT EXISTS reports (
+  id             TEXT PRIMARY KEY,
+  reporter_id    TEXT NOT NULL,
+  kind           TEXT NOT NULL,          -- 'comment' | 'message' | 'workout' | 'user'
+  target_id      TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  reason         TEXT NOT NULL,
+  content        TEXT,
+  status         TEXT NOT NULL DEFAULT 'open',
+  created_at     INTEGER NOT NULL,
+  resolved_at    INTEGER,
+  action         TEXT,
+  UNIQUE (reporter_id, kind, target_id)
+);
+CREATE INDEX IF NOT EXISTS idx_reports_open ON reports(status, created_at);
+
 -- Deleting an account (worker/account.js): the emailed confirmation code, as a
 -- hash, one per person, for 10 minutes. Created by the Worker if missing.
 CREATE TABLE IF NOT EXISTS account_erase (
