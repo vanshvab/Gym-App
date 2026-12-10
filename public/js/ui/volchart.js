@@ -19,11 +19,11 @@ const VC_WORD={none:'Немає сетів',below:'Нижче MEV',prod:'Зон�
 
 function vcAdvice(k,n){
   const L=lm(k),st=volStatus(k,n),f=x=>Math.round(x*10)/10;
-  if(st==='none')return tr('Почни з')+' '+L.mev+' '+plural3(L.mev,'сету','сетів','сетів')+' '+tr('на тиждень — це MEV.');
-  if(st==='below')return tr('До зони росту ще')+' '+f(L.mev-n)+' '+plural3(Math.ceil(L.mev-n),'сет','сети','сетів')+'.';
-  if(st==='prod')return tr('Ріст іде. Можна додати ще до')+' '+f(L.mav-n)+' '+plural3(Math.ceil(L.mav-n),'сету','сетів','сетів')+'.';
-  if(st==='over')return tr('Біля стелі. Не додавай, тримай або знижуй.');
-  return tr('Понад MRV на')+' '+f(n-L.mrv)+' — '+tr('зріж, відновлення не встигає.');
+  if(st==='none')return t('vol.advNone',{n:L.mev});
+  if(st==='below')return t('vol.advBelow',{n:f(L.mev-n)});
+  if(st==='prod')return t('vol.advProd',{n:f(L.mav-n)});
+  if(st==='over')return t('vol.advOver');
+  return t('vol.advAbove',{n:f(n-L.mrv)});
 }
 
 /* data: {muscle: direct sets}, ind: {muscle: indirect}, keys: which muscles. */
@@ -67,6 +67,9 @@ function volChart(data,ind,keys,opts){
   h+='</div></div><div class="vcdetail" id="vcdetail">'+vcDetail(VSEL)+'</div></div>';
   return h;
 }
+/* The noun after the number under a column: "sets", "сети". The key carries the
+   number so every plural form is checked with it; the big number is drawn apart. */
+function vcSetsWord(n){return t('vol.sets',{n:Math.round(n)}).replace(/^\S+\s+/,'')}
 function vcDetail(k){
   if(!VCH)return'';
   if(!k)return'<p class="vcadv" style="margin:12px 0 0">'+esc(tr('Цього тижня сетів ще немає. Торкнись мʼяза або стовпчика, щоб побачити його межі.'))+'</p>';
@@ -74,7 +77,7 @@ function vcDetail(k){
   const M=Math.max(L.mrv*1.15,n*1.05),P=v=>Math.min(100,v/M*100).toFixed(2)+'%';
   return'<div class="vcdh"><div class="grow"><b>'+esc(mn(k))+'</b>'+
       '<span class="vcst" style="color:'+(st==='below'||st==='none'?'var(--fg-2)':col)+'"><i style="background:'+col+'"></i>'+esc(tr(VC_WORD[st]))+'</span></div>'+
-      '<div class="vcbig"><b class="num">'+fmtNum(n)+'</b><span>'+esc(plural3(Math.round(n),'сет','сети','сетів'))+(i?' · '+fmtSigned(i)+' '+esc(tr('непрямих')):'')+'</span></div></div>'+
+      '<div class="vcbig"><b class="num">'+fmtNum(n)+'</b><span>'+esc(vcSetsWord(n))+(i?' · '+fmtSigned(i)+' '+esc(tr('непрямих')):'')+'</span></div></div>'+
     '<div class="vcscale"><span class="vcsz" style="left:'+P(L.mev)+';width:calc('+P(L.mav)+' - '+P(L.mev)+')"></span>'+
       '<span class="vcsm" style="left:'+P(L.mrv)+'"></span>'+
       '<span class="vcsf" style="width:'+P(n)+';background:'+col+'"></span>'+
@@ -118,7 +121,7 @@ function vcLmReset(){lmReset(window.__vl.k);closeSheet();render()}
 function vcPick(k){
   VSEL=k; VUSER=true;
   document.querySelectorAll('.vccol').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  const d=$('#vcdetail'); if(d)d.innerHTML=vcDetail(k);
+  const d=$('#vcdetail'); if(d)d.innerHTML=tr(vcDetail(k));
   const b=$('.vcbody'); if(b&&typeof progBody==='function')b.innerHTML=tr(progBody());
   vcReveal();
 }

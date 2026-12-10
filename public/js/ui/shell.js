@@ -688,17 +688,17 @@ function coachWhy(i){
   const brief=explainBrief(x);
   /* Signed out the allowance cannot be metered, so the call could only come
      back 401: the template answers straight away. */
-  if(!brief||typeof signedIn!=='function'||!signedIn()){box.innerHTML=coachWhyRule(x,'');return}
+  if(!brief||typeof signedIn!=='function'||!signedIn()){box.innerHTML=tr(coachWhyRule(x,''));return}
   const key=JSON.stringify(brief);
-  if(COACHWHY[key]){box.innerHTML=coachWhyHtml(COACHWHY[key]);return}
+  if(COACHWHY[key]){box.innerHTML=tr(coachWhyHtml(COACHWHY[key]));return}
   box.innerHTML='<p class="tiny dim" style="margin:10px 0 0">'+uiWaitIn('Думаю…')+'</p>';
   api('ai/explain',{method:'POST',body:{brief:brief,lang:LANGUAGE()}}).then(function(r){
     const b=$('#anwhy'); if(!b)return;
-    if(!r||r.off||!r.text){b.innerHTML=coachWhyRule(x,r&&r.reason==='limit'?r:(r&&r.reason));return}
-    if(explainInvented(r.text,brief)){b.innerHTML=coachWhyRule(x,'invented');return}
+    if(!r||r.off||!r.text){b.innerHTML=tr(coachWhyRule(x,r&&r.reason==='limit'?r:(r&&r.reason)));return}
+    if(explainInvented(r.text,brief)){b.innerHTML=tr(coachWhyRule(x,'invented'));return}
     COACHWHY[key]=r.text;
-    b.innerHTML=coachWhyHtml(r.text);
-  }).catch(function(){const b=$('#anwhy');if(b)b.innerHTML=coachWhyRule(x,'down')});
+    b.innerHTML=tr(coachWhyHtml(r.text));
+  }).catch(function(){const b=$('#anwhy');if(b)b.innerHTML=tr(coachWhyRule(x,'down'))});
 }
 /* The model's words, set apart, with a line that says whose they are. */
 function coachWhyHtml(text){

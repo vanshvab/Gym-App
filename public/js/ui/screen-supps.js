@@ -217,22 +217,22 @@ async function soLook(btn){
   let info=k?{cls:k.cls,status:k.status,form:k.form,src:'known'}:null;
   if(info)soApply(name,info);
   if(!signedIn()){if(!info)box.innerHTML='<p class="tiny dim somsg">'+esc(t('supp.look.signin'))+'</p>';return}
-  if(!info)box.innerHTML=soLookHtml(name,null,'busy');
+  if(!info)box.innerHTML=tr(soLookHtml(name,null,'busy'));
   try{
     const r=await uiBusy(btn,()=>api('ai/supp-lookup',{method:'POST',body:{name:name.trim(),lang:LANGUAGE()}}));
     const a=r&&r.info;
-    if(!a||a.cls==='other'&&a.status==='unknown'){if(!info)box.innerHTML=soLookHtml(name,null,r&&r.off?'off':'none');return}
+    if(!a||a.cls==='other'&&a.status==='unknown'){if(!info)box.innerHTML=tr(soLookHtml(name,null,r&&r.off?'off':'none'));return}
     /* a known name keeps its class and status from the app's own list */
     info=Object.assign({},a,k?{cls:k.cls,status:k.status}:{},{form:(k&&k.form)||a.form,src:k?'known':'ai'});
     soApply(name,info);
-  }catch(e){if(!info)box.innerHTML=soLookHtml(name,null,'off')}
+  }catch(e){if(!info)box.innerHTML=tr(soLookHtml(name,null,'off'))}
 }
 /* Put the answer under the name and fill in what may be filled in: the form;
    for a supplement, a daily or weekly schedule. Nothing else — no dose. */
 function soApply(name,info){
   SO_INFO=info;
   const root=document.querySelector('.soform'), box=document.querySelector('#so_look'); if(!root||!box)return;
-  box.innerHTML=soLookHtml(name,info);
+  box.innerHTML=tr(soLookHtml(name,info));
   const set=(id)=>{const e=root.querySelector('#'+id);if(e&&!e.checked){e.checked=true;uiDirty(e)}};
   if(info.form)set('so_form_'+info.form);
   if(suppPrefillOk(info.status)){

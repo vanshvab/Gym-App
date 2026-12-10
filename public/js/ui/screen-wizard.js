@@ -122,7 +122,7 @@ function wizGoal(){
   return'<div class="row">'+
     '<label class="field grow"><span>Цільова вага, кг</span>'+
       '<input type="text" inputmode="decimal" autocomplete="off" step="0.1"  value="'+esc(SW.goalW||'')+
-      '" placeholder="'+(w?fnum(w,1):'—')+'" oninput="SW.goalW=decNum(this.value)||null"></label>'+
+      '" placeholder="'+(w?fmtNum(fnum(w,1)):'—')+'" oninput="SW.goalW=decNum(this.value)||null"></label>'+
     '<label class="field grow"><span>Тижнів</span>'+
       '<input type="number" inputmode="numeric" min="1" max="104" value="'+esc(SW.weeks||'')+
       '" placeholder="8" oninput="SW.weeks=+this.value||null"></label></div>'+

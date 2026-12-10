@@ -70,8 +70,8 @@ function swapLoad(ei,from){
     SWAP_UI.limit=SWAP_UI.state==='limit'?r:null;
     /* In place: same rows, same heights, nothing jumps. */
     const box=document.getElementById('swlist'), src=document.getElementById('swsrc');
-    if(box)box.innerHTML=swapListHTML(swapRows());
-    if(src)src.innerHTML=swapSrcHtml();
+    if(box)box.innerHTML=tr(swapListHTML(swapRows()));
+    if(src)src.innerHTML=tr(swapSrcHtml());
   });
 }
 function swapTake(id){swapPick(SWAP_UI.ei,id)}

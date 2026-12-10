@@ -92,8 +92,8 @@ function actWeekCard(){
   const steps=dailyAvg('steps',7,today());
   const c=(l,v,u)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b></div>';
   return'<div class="sectitle">'+esc(tr('Цей тиждень'))+'</div><div class="card actgrid">'+
-    c('Силових',st,'')+c('Кардіо',w.n,'')+c('Час кардіо',Math.round(w.dur/60*10)/10,'год')+
-    (w.dist?c('Дистанція',Math.round(w.dist*10)/10,'км'):'')+(steps!=null?c('Кроків на день',Math.round(steps).toLocaleString(LOC()),''):'')+'</div>';
+    c('Силових',st,'')+c('Кардіо',w.n,'')+c('Час кардіо',fmtNum(Math.round(w.dur/60*10)/10),'год')+
+    (w.dist?c('Дистанція',fmtNum(Math.round(w.dist*10)/10),'км'):'')+(steps!=null?c('Кроків на день',Math.round(steps).toLocaleString(LOC()),''):'')+'</div>';
 }
 /* Triathlon: three disciplines, 90 days, with the gap named. */
 function triCard(){
@@ -111,7 +111,7 @@ function triCard(){
   let h='<div class="sectitle">Тріатлон · 90 днів</div><div class="card">'+
     '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+
     TRI.map(t=>'<div><div class="tiny dim">'+names[t]+'</div>'+
-      '<b class="num" style="font-family:var(--font-display);font-size:22px">'+(Math.round(by[t].dist*10)/10||0)+'</b>'+
+      '<b class="num" style="font-family:var(--font-display);font-size:22px">'+fmtNum(Math.round(by[t].dist*10)/10||0)+'</b>'+
       '<span class="tiny dim"> км</span><div class="tiny dim num">'+by[t].n+' разів</div></div>').join('')+'</div>';
   h+='<p class="tiny muted" style="margin:12px 0 0">'+
     (missing.length?'Не закрито: '+missing.map(t=>names[t]).join(', ')+'. Тріатлон рахується, коли є всі три.'

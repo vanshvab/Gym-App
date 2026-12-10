@@ -1129,7 +1129,7 @@ function insights(ck){
         spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),'ккал/день')
       : insightCard('Витрати','за 14 днів','<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||'Потрібно 7+ днів записаної їжі та зважувань.')+'</div>','—','');
 
-  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fnum(tw[tw.length-1],2),'кг')
+  h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),'кг')
       : insightCard('Тренд ваги','за 14 днів','<div class="tiny dim">Потрібно більше зважувань.</div>','—','');
 
   h+=eb ? insightCard('Енергобаланс','за 14 днів',
@@ -1967,8 +1967,8 @@ function rcSum(){
 }
 /* Redraw only what depends on the ingredients; the fields keep the cursor. */
 function rcDraw(){
-  const l=$('#rc_list'); if(l)l.innerHTML=rcList();
-  const m=$('#rc_sum'); if(m)m.innerHTML=rcSum();
+  const l=$('#rc_list'); if(l)l.innerHTML=tr(rcList());
+  const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
   const b=document.querySelector('.k-bar [data-save]');
   if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
@@ -1977,7 +1977,7 @@ function rcGrams(i,el){
   const g=decNum(el.value); if(!RC.items[i])return;
   if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=g;
   rcKeep();
-  const m=$('#rc_sum'); if(m)m.innerHTML=rcSum();
+  const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
@@ -2005,7 +2005,7 @@ function rcPhotoRow(){
 }
 function rcPhotoDraw(){
   const r=$('#rc_ph'); if(!r)return;
-  r.innerHTML=rcPhotoRow();
+  r.innerHTML=tr(rcPhotoRow());
   try{hydratePhotos()}catch(e){}
   rcDraw();
 }

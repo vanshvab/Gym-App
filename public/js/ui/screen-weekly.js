@@ -267,8 +267,8 @@ function weeklyLoad(f,decs){
     WEEKLY_UI.state=r&&r.off&&r.reason==='limit'?'limit':(WEEKLY_UI.ai?'ai':'rule');
     WEEKLY_UI.limit=WEEKLY_UI.state==='limit'?r:null;
     const b=document.getElementById('wkai'), src=document.getElementById('wksrc');
-    if(b)b.innerHTML=weeklyAiHTML(true);
-    if(src)src.innerHTML=weeklySrcHtml(true);
+    if(b)b.innerHTML=tr(weeklyAiHTML(true));
+    if(src)src.innerHTML=tr(weeklySrcHtml(true));
   });
 }
 

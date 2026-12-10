@@ -21,6 +21,9 @@ const SCREENS=[
   ['exercises',  "NAV=[{screen:'exList',params:{}}]"],
   ['exercise',   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"],
   ['activities', "NAV=[{screen:'acts',params:{}}]"],
+  /* Swims, runs and rides with kilometres that are not whole: a decimal point
+     was printed bare there. */
+  ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
   ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
@@ -108,6 +111,17 @@ const LANG_SCREENS=[
   ['plan',          "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"],
   ['swap',          "NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"],
   ['new exercise',  "NAV=[];newExSheet({})"],
+  /* The day's new screens: the exercise filters (a tile is a muscle or a piece
+     of equipment, the sheet drills into a group), the list with nothing in it,
+     and the diary with entries on it. */
+  /* In-place updates: a tap on a column rewrites its detail card without a
+     redraw of the screen. That text once skipped the translator. (The tap runs
+     after the draw that follows this line.) */
+  ['volume: a column opened', "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];setTimeout(function(){vcPick('chest')},0)"],
+  ['volume: the last column opened', "NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}];setTimeout(function(){vcPick(VCH.keys[VCH.keys.length-1])},0)"],
+  ['exercises: nothing found', "window.__exq='zzqqxx';NAV=[{screen:'exList',params:{}}]"],
+  ['exercises: filtered',      "window.__exq='';window.__exm='chest';window.__exeq='barbell';NAV=[{screen:'exList',params:{}}]"],
+  ['food: diary with entries', "TAB='food';NAV=[];ST.food.log=[];[[LANGUAGE()==='en'?'Kefir':'Кефір',250,{kcal:40,p:3.4,c:4.7,f:1}],[LANGUAGE()==='en'?'Oats':'Вівсянка',80,{kcal:370,p:13,c:60,f:7}],[LANGUAGE()==='en'?'Cola':'Кола',330,{kcal:42,p:0,c:10.6,f:0}]].forEach(function(r,i){addFood({name:r[0],g:r[1],per:r[2],meal:['Сніданок','Обід','Вечеря'][i],t:480+i*240})})"],
   ['block draft',   "NAV=[{screen:'mesoDraft',params:{}}];render();if(typeof draftMake==='function')draftMake()"],
 ];
 
@@ -127,8 +141,41 @@ const LANG_SHEETS=[
   ['plan: one-off', "planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}});planOffSheet()"],
   ['plan: return',  "planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"],
   ['account',  "CL().token='t';CL().user={handle:'ivan',name:'Ivan'};editAccount()"],
+  ['filter: muscles',       "window.__exm='';window.__exeq='';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','m')"],
+  ['filter: a muscle group',"window.__exm='arms';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','m')"],
+  ['filter: equipment',     "window.__exm='';window.__exeq='';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','eq')"],
+  ['filter: an equipment group',"window.__exeq=EQ_GROUPS[0].eq[0];NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','eq')"],
+  ['water',                 "TAB='food';NAV=[];waterSheet()"],
+  ['first food is junk',    "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'liquid',kcal:139,protein:150,meals:4}))"],
+  ['first sweet is junk',   "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'sweet',kcal:520,protein:150,meals:4}))"],
   ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],
   ['odd set',  "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ST.draft.entries[0].sets[0].w=900;oddSheet(0,0)"],
 ];
 
-module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS};
+/* Latin words that are the same in every language: brands, units, the names a
+   lifter uses for an exercise. Shared by the Ukrainian sweeps. */
+const UK_ALLOWED=new Set([
+  'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Apple','iPhone',
+  'CSV','PDF','zip','https','com','HRV','Body','Battery',
+  'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
+  'AI','Claude','Anthropic','DEXA',
+  'JM','TRX','EZ-'
+]);
+
+/* Latin words on screen that are data or quotation, not interface text. */
+const UK_KNOWN={
+  /* The lifter fixture: plan and day names a person typed, the account name,
+     and a packaged food passed to the food page by name. Data, not interface.
+     (Exercise names are the catalogue's Ukrainian ones now — exNameIn.) */
+  fixture:['Upper','Lower','Heavy','Light','Ivan','Fjordland','Proteinbowl'],
+  /* Hevy's own menu, quoted so the person can find the export there. */
+  hevyMenu:['Profile','Settings','Export','Data'],
+  /* Titles and journals of the papers the phase sheet cites — a citation is
+     quoted in its own language. */
+  citations:['Bulk','Bulking','Eur','Fast','Gain','Garthe','Helms','How','Like','Med','Nippard','Nuckols','Open',
+    'Pro','Sci','Science','Sport','Sports','To','Using','Weight','When','al','an','choose','effective','et','gain',
+    'muscle','phase','to'],
+};
+const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KNOWN[k])));
+
+module.exports={SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET};

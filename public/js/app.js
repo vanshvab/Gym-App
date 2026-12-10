@@ -109,7 +109,7 @@ function render(){
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
   const onLog=!!(cur&&cur.screen==='log'&&ST.draft), row=$('#barRow');
   if(bar&&bar.classList)bar.classList.toggle('log',onLog);
-  if(row)row.innerHTML=onLog?logBarHtml(ST.draft):'';
+  if(row)row.innerHTML=tr(onLog?logBarHtml(ST.draft):'');
   /* Sticky bars inside a screen (the logger's totals) sit under the app bar
      by --abh, which index.html works out from the bar's fixed height — never
      measured here, where it went stale between redraws. */
