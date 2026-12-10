@@ -34,6 +34,16 @@ function suppCard(){
     h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+
       esc(st.left<=0?t('supp.card.out',{name:c.n}):t('supp.card.low',{name:c.n,d:st.days}))+'</span></button>';
   });
+  /* a red-flag symptom ticked today, two of a kind, losing weight fast */
+  suppCustom().forEach(function(c){
+    if(suppFxRed(c.id,d).length)h+='<button class="spwarn" onclick="suppOwn(\''+c.id+'\')">'+icon('warn',14)+'<span>'+esc(t('supp.card.red',{name:c.n}))+'</span></button>';
+  });
+  suppStackNotes().forEach(function(n){
+    h+='<div class="spwarn">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></div>';
+  });
+  const fast=suppFastLoss();
+  if(fast)h+='<div class="spnote"><b class="sm">'+esc(t('supp.fast.t',{pct:fmtNum(fast.pct,{maximumFractionDigits:1})}))+'</b><span class="tiny dim">'+
+    esc(fast.protein?t('supp.fast.p',{g:fast.protein}):t('supp.fast.p0'))+'</span></div>';
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
   h+='<div class="spfoot"><button class="btn sm grow" onclick="suppPatterns()">'+icon('trendUp',16)+esc(tr('Закономірності'))+'</button>'+
@@ -137,7 +147,7 @@ const SO_K={
   err:{name:'supp.err.name',amount:'supp.err.amount',every:'supp.err.every',days:'supp.err.days',cycle:'supp.err.cycle',times:'supp.err.times',stock:'supp.err.stock'}};
 let SO_ID=null;                    // the record being edited, or null for a new one
 function suppOwn(id){
-  SO_ID=id||null;
+  SO_ID=id||null;SO_INFO=null;
   if(SHEET)closeSheet();
   go('suppOwn',{id:SO_ID});
   uiFormDraft('so:'+(SO_ID||'new'),'.k-screen');
@@ -146,6 +156,111 @@ function suppOwn(id){
 /* Carried on from the start-up question: the same opener, so the draft is
    filled in and watched again. */
 uiFormDef('so',{title:'Своє',open:function(f,id){const k=String(id||'').split(':')[1];suppOwn(k&&k!=='new'?k:null)}});
+/* ---------- what it is, and what to watch for ----------
+   "Look it up" beside the name. A known name (domain/supp-safety.js) is
+   recognised at once, without the network or an account; with an account the
+   AI adds a sentence of what it is, the evidence and the usual form
+   (worker/supp-lookup.js). The answer sits in one place under the name —
+   working, nothing found and the answer share it (CLAUDE.md, the kit's
+   states). What is filled in: the form, and for a supplement that it is
+   taken daily or weekly. For anything a doctor prescribes or nobody approved:
+   the form only, and the dose field says it comes from the doctor. */
+let SO_INFO=null;                  // {cls,status,what,evidence,side,src:'known'|'ai'} for the form on screen
+function soLookHtml(name,info,state){
+  if(state==='busy')return uiWaitIn(t('supp.look.busy'));
+  if(state==='off')return'<p class="tiny dim somsg">'+esc(t('supp.look.off'))+'</p>';
+  if(state==='none')return'<p class="tiny dim somsg">'+esc(t('supp.look.none'))+'</p>';
+  if(!info)return'<p class="tiny dim somsg">'+esc(t('supp.look.why'))+'</p>';
+  const ST_K={supplement:'supp.st.supplement',otc:'supp.st.otc',rx:'supp.st.rx',investigational:'supp.st.investigational',unapproved:'supp.st.unapproved',unknown:'supp.st.unknown'};
+  const EV_K={strong:'supp.ev.strong',moderate:'supp.ev.moderate',weak:'supp.ev.weak',none:'supp.ev.none'};
+  const warn=info.status==='investigational'||info.status==='unapproved';
+  let h='<div class="solook">'+
+    '<div class="sobadges"><span class="sobadge'+(warn?' warn':'')+'">'+esc(t(ST_K[info.status]||ST_K.unknown))+'</span>'+
+      (info.evidence?'<span class="sobadge">'+esc(t(EV_K[info.evidence]))+'</span>':'')+'</div>'+
+    (info.what?'<p class="sm sowhat">'+usr(info.what)+'</p>':'')+
+    (info.side&&info.side.length?'<p class="tiny dim somsg">'+esc(t('supp.look.side'))+': '+info.side.map(usr).join(', ')+'</p>':'')+
+    '<p class="tiny dim somsg">'+esc(t(info.src==='ai'?'supp.look.ai':'supp.look.known'))+'</p>'+
+    '</div>';
+  return h+soSafetyHtml(name,info);
+}
+/* The safety block: red flags first, then what to raise with the doctor,
+   what is common, the grey-market line, the sources. Facts from the labels,
+   the same for everyone; the only action is the doctor. */
+function soSafetyHtml(name,info){
+  const c=info&&SUPP_CLASSES[info.cls], grey=suppGrey(info);
+  if(!c&&!grey&&!(info&&(info.status==='rx'||info.status==='investigational')))return'';
+  const RED={abdpain:'supp.red.abdpain',vomit:'supp.red.vomit',hypo:'supp.red.hypo',gall:'supp.red.gall',neck:'supp.red.neck',allergy:'supp.red.allergy',jaund:'supp.red.jaund',chest:'supp.red.chest'};
+  const CON={mtc:'supp.contra.mtc',pancr:'supp.contra.pancr',preg:'supp.contra.preg',anaest:'supp.contra.anaest'};
+  const COM={nausea:'supp.com.nausea',diarr:'supp.com.diarr',constip:'supp.com.constip',appetite:'supp.com.appetite'};
+  const SRC={dailymed:'supp.src.dailymed',trials:'supp.src.trials',fda:'supp.src.fda',lillyReta:'supp.src.lillyReta',drugsReta:'supp.src.drugsReta'};
+  const list=(title,codes,keys,cls)=>codes&&codes.length?'<div class="sosafe-'+cls+'"><b class="sm">'+esc(t(title))+'</b><ul>'+codes.map(k=>'<li>'+esc(t(keys[k]))+'</li>').join('')+'</ul></div>':'';
+  let h='<div class="sosafe" role="note"><span class="k-flabel">'+esc(t('supp.safe.title'))+'</span>';
+  if(c)h+=list('supp.safe.red',c.red,RED,'red')+'<p class="tiny somsg">'+esc(t('supp.safe.emerg'))+'</p>'+
+    list('supp.safe.contra',c.contra,CON,'contra')+list('supp.safe.common',c.common,COM,'common');
+  if(grey)h+='<p class="sm sogrey">'+icon('warn',14)+'<span>'+esc(t('supp.safe.grey'))+'</span></p>';
+  h+='<div class="sosrc"><b class="tiny">'+esc(t('supp.safe.src'))+'</b>'+suppSources(name,info).map(s=>
+    '<a href="'+esc(s.u)+'" target="_blank" rel="noopener">'+esc(t(SRC[s.k]))+'</a>').join('')+
+    '<span class="tiny dim">'+esc(t('supp.safe.asof',{d:fmtDate(SUPP_SAFETY_ASOF)}))+'</span></div>'+
+    '<p class="tiny dim somsg">'+esc(t('supp.safe.disc'))+'</p></div>';
+  return h;
+}
+
+/* Tap "Look it up": the known list at once; then the AI with an account. */
+async function soLook(btn){
+  const box=document.querySelector('#so_look'), name=(document.querySelector('#so_n')||{}).value||'';
+  if(!box||!name.trim()){toast(t('supp.err.name'),{kind:'warn'});return}
+  const k=suppKnown(name);
+  let info=k?{cls:k.cls,status:k.status,form:k.form,src:'known'}:null;
+  if(info)soApply(name,info);
+  if(!signedIn()){if(!info)box.innerHTML='<p class="tiny dim somsg">'+esc(t('supp.look.signin'))+'</p>';return}
+  if(!info)box.innerHTML=soLookHtml(name,null,'busy');
+  try{
+    const r=await uiBusy(btn,()=>api('ai/supp-lookup',{method:'POST',body:{name:name.trim(),lang:LANGUAGE()}}));
+    const a=r&&r.info;
+    if(!a||a.cls==='other'&&a.status==='unknown'){if(!info)box.innerHTML=soLookHtml(name,null,r&&r.off?'off':'none');return}
+    /* a known name keeps its class and status from the app's own list */
+    info=Object.assign({},a,k?{cls:k.cls,status:k.status}:{},{form:(k&&k.form)||a.form,src:k?'known':'ai'});
+    soApply(name,info);
+  }catch(e){if(!info)box.innerHTML=soLookHtml(name,null,'off')}
+}
+/* Put the answer under the name and fill in what may be filled in: the form;
+   for a supplement, a daily or weekly schedule. Nothing else — no dose. */
+function soApply(name,info){
+  SO_INFO=info;
+  const root=document.querySelector('.soform'), box=document.querySelector('#so_look'); if(!root||!box)return;
+  box.innerHTML=soLookHtml(name,info);
+  const set=(id)=>{const e=root.querySelector('#'+id);if(e&&!e.checked){e.checked=true;uiDirty(e)}};
+  if(info.form)set('so_form_'+info.form);
+  if(suppPrefillOk(info.status)){
+    if(info.sched==='daily')set('so_kind_daily');
+    if(info.sched==='weekly'){set('so_kind_every');const ev=root.querySelector('#so_every');if(ev&&!ev.value){ev.value='7';uiDirty(ev)}}
+  }
+  const amt=root.querySelector('#so_amt');
+  if(amt)amt.placeholder=suppPrefillOk(info.status)?'':t('supp.dose.doctor');
+  soSync();
+}
+/* The side-effect diary for today, on the item's own screen: its class's red
+   flags and common effects as switches. A tap is kept at once (it is a
+   diary, not part of the form); a red flag ticked says it is a reason to see
+   a doctor. */
+function soFxHtml(d){
+  const c=d&&d.info&&SUPP_CLASSES[d.info.cls]; if(!c)return'';
+  const RED={abdpain:'supp.red.abdpain',vomit:'supp.red.vomit',hypo:'supp.red.hypo',gall:'supp.red.gall',neck:'supp.red.neck',allergy:'supp.red.allergy',jaund:'supp.red.jaund',chest:'supp.red.chest'};
+  const COM={nausea:'supp.com.nausea',diarr:'supp.com.diarr',constip:'supp.com.constip',appetite:'supp.com.appetite'};
+  const f=suppFx(d.id,today()), red=suppFxRed(d.id,today());
+  const chip=(code,key,isRed)=>'<button type="button" class="k-chip sofx'+(isRed?' red':'')+(f[code]===true?' on':'')+'" aria-pressed="'+(f[code]===true)+'" onclick="soFx(\''+d.id+'\',\''+code+'\')">'+esc(t(key))+'</button>';
+  return'<div class="k-field" id="so_fx"><span class="k-flabel">'+esc(t('supp.fx.title'))+'</span>'+
+    '<p class="tiny dim somsg">'+esc(t('supp.fx.note'))+'</p>'+
+    '<div class="k-chips">'+c.common.map(x=>chip(x,COM[x],false)).join('')+c.red.map(x=>chip(x,RED[x],true)).join('')+'</div>'+
+    (red.length?'<p class="sm sored" role="alert">'+icon('warn',14)+'<span>'+esc(t('supp.fx.red'))+' '+esc(t('supp.safe.emerg'))+'</span></p>':'')+'</div>';
+}
+function soFx(id,code){
+  const cur=suppFx(id,today())[code]===true;
+  suppFxSet(id,today(),code,!cur);save();
+  const d=suppCustom().find(x=>x.id===id), box=document.querySelector('#so_fx');
+  if(box&&d)box.outerHTML=soFxHtml(d);
+}
+
 /* radio / checkbox chips: name groups them, id is what the draft keeps */
 function soChips(name,items,cur,type){
   return'<div class="k-chips" role="'+(type==='checkbox'?'group':'radiogroup')+'">'+items.map(function(it){
@@ -162,6 +277,8 @@ function soField(id,label,value,o){
 }
 function viewSuppOwn(p){
   const id=p&&p.id||null, d=id?suppCustom().find(x=>x.id===id):null, x=id?suppMine().find(y=>y.id===id):null;
+  /* what is known about it: kept on the record, or found on this screen */
+  if(!SO_INFO||SO_INFO._for!==(id||'new'))SO_INFO=d&&d.info?Object.assign({},d.info,{src:suppKnown(d.n)?'known':'ai',_for:id||'new'}):null;
   const sc=d&&d.sched||{kind:'daily',start:today()}, times=(x&&x.times&&x.times.length?x.times:(x&&x.time?[x.time]:['09:00']));
   const wd=t('supp.own.wdShort').split(',');
   /* what belongs to another kind or form starts hidden in the markup itself,
@@ -172,9 +289,11 @@ function viewSuppOwn(p){
     '<input type="time" id="so_t'+i+'" value="'+esc(times[i]||'')+'" aria-label="'+esc(t('supp.own.timeN',{n:i+1}))+'" oninput="uiDirty(this)" onchange="uiDirty(this)"></label>';
   const body=uiStack(
     soField('so_n',t('supp.own.name'),d?d.n:'',{max:40,place:t('supp.own.namePh')}),
+    '<div class="solookrow">'+uiBtn(t('supp.look.btn'),'soLook(this)','ghost')+'</div><div id="so_look">'+soLookHtml(d?d.n:'',SO_INFO)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.form'))+'</span>'+soChips('form',SUPP_FORMS.map(f=>[f,t(SO_K.form[f])]),form)+'</div>',
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.dose'))+'</span><div class="sorow">'+
-      soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow'})+
+      soField('so_amt',t('supp.own.amount'),d&&d.amount!=null?String(d.amount).replace('.',LANGUAGE()==='uk'?',':'.'):'',{mode:'decimal',cls:'grow',
+        place:SO_INFO&&!suppPrefillOk(SO_INFO.status)?t('supp.dose.doctor'):''})+
       '<label class="k-field grow"><span class="k-flabel">'+esc(t('supp.own.unit'))+'</span><select id="so_unit" onchange="uiDirty(this)">'+
         SUPP_UNITS.map(u=>'<option value="'+u+'"'+((d?d.unit:'mg')===u?' selected':'')+'>'+esc(t(SO_K.unit[u]))+'</option>').join('')+'</select></label></div>'+
       '<p class="tiny dim somsg">'+esc(t('supp.own.doseNote'))+'</p></div>',
@@ -195,6 +314,8 @@ function viewSuppOwn(p){
     '<div class="k-field"><span class="k-flabel">'+esc(t('supp.own.effect'))+'</span>'+
       soChips('eff',[['chronic',tr('Діє тижнями')],['acute',tr('Того ж дня')]],d?d.effect:'chronic')+'</div>',
     '<label class="k-field"><span class="k-flabel">'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.own.notePh'))+'" oninput="uiDirty(this)">'+esc(d?d.note||'':'')+'</textarea></label>',
+    d?soFxHtml(d):'',
+    d?suppStackNotes().filter(n=>n.names.indexOf(d.n)>=0).map(n=>'<p class="sm sored">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></p>').join(''):'',
     d?uiBtn(t('supp.own.del'),"suppDropAsk('"+d.id+"')",'danger'):''
   );
   return uiScreen({title:d?t('supp.own.edit'):t('supp.own.new'),body:'<div class="soform">'+body+'</div>',
@@ -224,7 +345,8 @@ function soRead(){
     sched:{kind,start:$v('so_start')||today(),every:num($v('so_every')),on:num($v('so_on')),off:num($v('so_off')),
       days:[...root.querySelectorAll('input[name="so_wd"]:checked')].map(i=>+i.value)},
     times:kind==='prn'?[]:times,rotate:!!(root.querySelector('#so_rot_1')||{}).checked,
-    stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff')};
+    stock:{left:num($v('so_left'))},note:$v('so_note'),on:pick('on'),effect:pick('eff'),
+    info:SO_INFO&&SO_INFO.cls?{cls:SO_INFO.cls,status:SO_INFO.status}:(SO_INFO===null?null:undefined)};
 }
 /* The schedule in a few words: "раз на 7 днів", "Пн, Чт · 2 рази на день". */
 function suppSchedText(id){

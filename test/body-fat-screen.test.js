@@ -29,7 +29,8 @@ const WORDS={
 (async function(){
   for(const lang of ['uk','en']){
     const W=WORDS[lang];
-    const p=await boot({lang,seed:'none',state:"ST.profile.sex='m';ST.profile.height=181;"+TAPE});
+    /* The combined estimate below is worked by hand as asked on 6 Dec (test/bodyfat.test.js); the photo's weight decays with age, so the page runs from that day. */
+    const p=await boot({lang,seed:'none',clockRun:'2026-12-06T12:00:00',state:"ST.profile.sex='m';ST.profile.height=181;"+TAPE});
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await p.screen("NAV=[{screen:'body',params:{}}]",'#bfcard');
     const card=await p.textOf('#bfcard'), chart=await p.value("!!document.querySelector('#bfcard svg')");

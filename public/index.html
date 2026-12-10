@@ -386,6 +386,21 @@ main{padding-block:8px 44px;
 .soform .soaddt{align-self:flex-start;padding:0 var(--sp-3)}
 .soform .somsg{margin:0}
 .soform select,.soform textarea{font:inherit}
+/* the lookup's answer and the safety block, under the name */
+.soform .solookrow{display:flex}
+.soform .solook{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-2)}
+.soform .sobadges{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.soform .sobadge{padding:4px 10px;border-radius:999px;background:var(--ctl);font-size:var(--fs-xs);font-weight:600}
+.soform .sobadge.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--fg)}
+.soform .sowhat{margin:0}
+.soform .sosafe{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-3);padding:var(--sp-4);border-radius:var(--r-sm);background:var(--ctl)}
+.soform .sosafe ul{margin:var(--sp-1) 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:var(--sp-1)}
+.soform .sosafe-red b{color:var(--bad)}
+.soform .sogrey,.soform .sored{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0}
+.soform .sored{color:var(--bad)}
+.soform .sosrc{display:flex;flex-direction:column;gap:var(--sp-1)}
+.soform .sosrc a{min-height:var(--tap);display:flex;align-items:center;color:var(--fg);text-decoration:underline}
+.soform .sofx.red.on{background:var(--bad);color:#fff}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
 /* ---- water ----
@@ -3505,6 +3520,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/import-structure.js"></script>
 <script src="js/domain/program-text.js"></script>
 <script src="js/domain/supplements.js"></script>
+<script src="js/domain/supp-safety.js"></script>
 <script src="js/data/i18n.js"></script>
 <script src="js/data/api.js"></script>
 <script src="js/data/pulse.js"></script>

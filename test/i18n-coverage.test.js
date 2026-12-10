@@ -43,6 +43,7 @@ const INPUT_ONLY=[
   /const IMPORT_WORDS=\{[\s\S]*?\n\};/,        // words a column may be called by
   /const AXES=\{[\s\S]*?\n\};/,                // each label carries its own `en`
   /\bfrom:'[^'\n]*'/g,                           // where a format row came from, for the source reader
+  /const SUPP_KNOWN_UK=\{[^}]*\};/,          // Ukrainian spellings people type for a known compound — input only
   /const TOAST_KIND=\[[\s\S]*?\n\];/               // message prefixes matched to a kind, never shown
 ];
 
