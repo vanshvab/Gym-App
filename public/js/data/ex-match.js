@@ -58,6 +58,69 @@ function exmAlias(name){
   return ex||null;
 }
 
+
+/* Names programs use for a catalogue movement, written the author's way.
+   Each is the SAME movement as the id beside it — what the author adds (a
+   tempo, a pause, a partial, a grip note) is how the slot is done, and the
+   slot keeps it; the catalogue does not grow a copy per spelling. Keyed by
+   exmKey(), so case and punctuation never matter. A name that is a different
+   movement (another prime mover) is a catalogue entry of its own instead. */
+const EXM_SYN={
+  '1 arm half kneeling lat pulldown':'s_single_arm_lat_pulldown','half kneeling 1 arm lat pulldown':'s_single_arm_lat_pulldown',
+  '1 arm lat pull in':'s_single_arm_lat_pulldown',
+  '45 hyperextension':'s_back_extension',
+  'arm out single arm db row':'s_single_arm_dumbbell_row','elbows in 1 arm db row':'s_single_arm_dumbbell_row','kroc row':'s_single_arm_dumbbell_row',
+  'bent over cable pec flye':'s_cable_fly','cable crossover ladder':'s_cable_fly',
+  'bent over reverse db flye':'s_rear_delt_fly','db rear delt swing':'s_rear_delt_fly',
+  'cable reverse flye':'s_cable_rear_delt_fly','reverse cable flye':'s_cable_rear_delt_fly','rear delt 45 cable flye':'s_cable_rear_delt_fly',
+  'close grip barbell incline press':'s_close_grip_incline_barbell_press','close grip db incline press':'s_close_grip_incline_dumbbell_press',
+  'close grip seated cable row':'s_seated_cable_row','lat focused cable row':'s_seated_cable_row',
+  'concentration cable curl':'s_single_arm_cable_curl',
+  'corpse crunch':'s_crunch',
+  'cross body cable y raise':'s_cross_body_cable_y_raise','cross body cable y raise side delt':'s_cross_body_cable_y_raise',
+  'cross body lat pull around':'s_cross_body_lat_pull_around',
+  'cuffed behind the back lateral raise':'s_behind_the_back_cable_lateral_raise',
+  'copenhagen hip adduction':'s_copenhagen_hip_adduction',
+  'db calf jumps':'s_dumbbell_calf_jump','leg press calf jumps':'s_leg_press_calf_jump',
+  'db floor skull crusher':'s_dumbbell_skull_crusher',
+  'db scott curl':'s_dumbbell_preacher_curl','slow eccentric db scott curl':'s_dumbbell_preacher_curl',
+  'decline plate weighted crunch':'s_decline_crunch',
+  'dual cable triceps press':'s_triceps_pushdown',
+  'dual handle lat pulldown':'s_lat_pulldown','omni grip lat pulldown':'s_lat_pulldown','overhand lat pulldown':'s_lat_pulldown',
+  'ez bar modified bicep 21s':'s_21s_bicep_curl',
+  'egyptian cable lateral raise':'s_cable_lateral_raise',
+  'flat to incline db flye':'s_dumbbell_fly',
+  'hammer cheat curl':'s_hammer_curl',
+  'high bar box squat':'s_box_squat',
+  'high incline smith machine press':'s_smith_machine_incline_press','low incline smith machine press':'s_smith_machine_incline_press',
+  'low incline machine press':'s_incline_machine_press',
+  'inverse db zottman curl':'s_zottman_curl','inverse zottman curl':'s_zottman_curl',
+  'llpt plank':'s_plank',
+  'larsen press':'s_feet_up_bench_press',
+  'lean in constant tension db lateral raise':'s_leaning_lateral_raise',
+  'med ball close grip pushup':'s_diamond_push_up',
+  'n1 style cross body triceps extension':'s_single_arm_cable_pushdown','single arm tricep pressdown':'s_single_arm_cable_pushdown',
+  'omni direction face pull':'s_face_pull',
+  'omni grip machine chest supported row':'s_seated_machine_row','overhand machine row':'s_seated_machine_row',
+  'omni grip pull up':'s_pull_up',
+  'plate shrug':'s_dumbbell_shrug',
+  'press around':'s_cable_chest_press',
+  'reverse grip ez bar curl':'s_reverse_curl',
+  'roman chair leg raise':'s_captains_chair_leg_raise',
+  'seated db french press':'s_overhead_dumbbell_extension',
+  'single arm cable tricep kickback':'s_cable_kickback',
+  'standing db arnold press':'s_arnold_press','standing dumbbell arnold press':'s_arnold_press',
+  'straight bar lat prayer':'s_straight_arm_pulldown',
+  'super rom overhand cable row':'s_wide_grip_cable_row',
+  'triceps diverging pressdown long rope or 2 ropes':'s_rope_pushdown',
+  'wide grip band assisted pull up':'s_band_assisted_pull_up',
+  'wide grip t bar row':'s_t_bar_row'
+};
+function exmSyn(name){
+  const id=EXM_SYN[exmKey(String(name||'').replace(/\([^)]*\)/g,' '))]||EXM_SYN[exmKey(name)];
+  return id?exById(id):null;
+}
+
 /* name → {status:'exact'|'similar'|'none', ex, how, cands:[ex…]}
    opt.aiIds: catalogue ids a model suggested for this name. */
 function matchExercise(name,opt){
@@ -66,6 +129,8 @@ function matchExercise(name,opt){
   if(!n)return{status:'none',ex:null,how:null,cands:[]};
   const al=exmAlias(n);
   if(al)return{status:'exact',ex:al,how:'alias',cands:[]};
+  const sy=exmSyn(n);
+  if(sy)return{status:'exact',ex:sy,how:'known',cands:[]};
   const vs=exmVariants(n);
   for(const v of vs){
     const hv=typeof matchHevy==='function'?matchHevy(v):null;

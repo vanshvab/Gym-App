@@ -1222,7 +1222,10 @@ t('every movement with a picture is a movement that exists',()=>{
   /* The photo set is of people lifting; there is no photograph of "Warm Up"
      and there should not be one. Those show their equipment icon instead. */
   const nph=A.CAT.filter(e=>!A.EXIMG[e.id]&&A.trackVolume(A.exTrack(e))).length;
-  ok(nph<=30,'nearly every movement has a photo: '+nph+' without');
+  /* 32: the seven T56 movements (close-grip incline presses, Copenhagen
+     adduction, cross-body Y-raise and lat pull-around, calf jumps) are not in
+     the photo set — a photo of the near movement would show the wrong one. */
+  ok(nph<=32,'nearly every movement has a photo: '+nph+' without');
   /* There is no drawn stand-in any more: a movement the photo set has nothing
      for simply has no picture, and the list falls back to the equipment
      icon. The one thing that must not happen is a path to a file that is no
