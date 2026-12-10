@@ -1,0 +1,263 @@
+</style>
+<div id="app" aria-live="polite"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<script>/*STATIONS*/</script>
+<script>/*WEEK*/</script>
+<script>/*FLOW*/</script>
+<script>const CAT=/*CAT*/[];</script>
+<script>
+(function(){
+const F=window.OBF, W=window.OBW, ST=window.OBS, $=document.getElementById('app'), $sh=document.getElementById('sheet');
+const KEY='oh.onboard.proto.v2';
+let S={scr:'welcome',a:{},ev:false,grp:null};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.scr)S=r}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
+const SPORT={strength:['Силові','зал, дім або вулиця'],run:['Біг','шосе, трейл, доріжка'],bike:['Велосипед','шосе, гравій, станок'],swim:['Плавання','басейн, відкрита вода'],other:['Інше','йога, ігрові, ходьба…']};
+const SN={strength:'Сила',run:'Біг',bike:'Вело',swim:'Плавання'};
+const KIND={full:'все тіло',upper:'верх',lower:'низ',push:'жими',pull:'тяги',legs:'ноги',easy:'легке',hard:'швидке',long:'довге'};
+const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'], DFULL=['понеділок','вівторок','середа','четвер','пʼятниця','субота','неділя'];
+const GROUP={body:['Форма тіла','мʼязи, жир, вага'],perform:['Спортивний результат','швидше, далі або старт'],health:['Здоровʼя і довголіття','сила, серце, сон — без гонитви']};
+const GOAL={
+ muscle:['Масонабір','Більше їжі, мʼязи ростуть','Їси трохи більше, ніж витрачаєш. Мʼязи ростуть, вага повільно йде вгору.',
+   'Ставить фазу «масонабір» і темп набору за твоїм досвідом. Рахує калорії й білок, щотижня звіряє вагу з темпом і каже, коли додати чи прибрати їжі.',
+   'Силові від 3 разів на тиждень, кожен мʼяз двічі. Обсяг росте з тижня в тиждень від мінімуму до межі відновлення, потім тиждень розвантаження.'],
+ lose:['Сушка / схуднення','Дефіцит калорій, мʼязи зберігаємо','Їси менше, ніж витрачаєш. Жир іде, мʼязи лишаються.',
+   'Ставить фазу «сушка» з темпом, який не зʼїдає мʼязи. Рахує калорії й підвищений білок, щотижня звіряє вагу з темпом.',
+   'Силові лишаються — саме вони зберігають мʼязи. Обсяг тримаємо рівним, робочі ваги не знижуємо. Ходьба й легке кардіо додають витрату.'],
+ recomp:['Рекомпозиція','Вага на місці: мʼязів більше, жиру менше','Вага стоїть, а склад тіла міняється: мʼязів більше, жиру менше.',
+   'Калорії на рівні підтримки, білок на верхній межі норми. Успіх показує замірами, фото й робочими вагами, а не цифрою на вагах.',
+   'Силові обовʼязкові, щонайменше двічі на тиждень. Обсяг росте з тижня в тиждень, як на масонаборі.'],
+ keep:['Підтримка','Тримати форму й вагу','Тримаєш форму й вагу, які маєш.',
+   'Калорії на рівні підтримки, звичайна норма білка. Стежить, щоб вага й сили не сповзали.',
+   'Тренувань стільки, скільки обереш. Обсяг рівний, без гонитви за прогресом.'],
+ perform:['Спортивний результат','Швидше, далі або підготовка до старту','Хочеш бігти, їхати чи плисти швидше або далі, чи готуєшся до старту.',
+   'Будує тиждень навколо ключових тренувань: довге, швидке, решта легкі. Рахує навантаження й форму; до старту веде від дати назад.',
+   'Більшість тренувань легкі, швидких небагато. Силові 1–2 рази на тиждень для підтримки, не напередодні ключових.'],
+ health:['Здоровʼя і довголіття','Сила, серце, сон і вага — без гонитви','Сила, серце, сон і вага в нормі — надовго.',
+   'Ставить тижневу мету: 150 активних хвилин і 2 силові тренування (рекомендація ВООЗ для дорослих). Стежить за сном, пульсом спокою й відновленням.',
+   'Дві силові на все тіло й легке кардіо або ходьба. Без двох важких днів поспіль.']};
+const LV_S=[['new','Початковий','менше пів року'],['mid','Середній','від пів року до 2 років'],['adv','Досвідчений','понад 2 роки регулярно']];
+const LV_E=[['new','Початковий','починаю або з перервами'],['mid','Середній','регулярно, 1–3 рази на тиждень'],['adv','Досвідчений','4+ рази на тиждень або змагаюсь']];
+const PROG={fb3:'Все тіло',ul4:'Верх / низ',ppl6:'Штовхай / тягни / ноги',db4:'Гантелі вдома · верх і низ',yard3:'Майданчик · все тіло',yard4:'Майданчик · тягни й штовхай',bw3:'Власна вага · все тіло'};
+const EVK={run:[['5k','5 км'],['10k','10 км'],['half','Півмарафон'],['full','Марафон'],['trail','Трейл']],bike:[['fondo','Гран-фондо'],['race','Гонка'],['tt','Заїзд на час']],
+  swim:[['ow','Відкрита вода'],['pool','Басейн']],tri:[['sprint','Спринт'],['oly','Олімпійська'],['703','70.3'],['im','Ironman']]};
+const PEOPLE=[
+ ['Новачок у залі, масонабір',{sports:['strength'],goal:'muscle',level:{strength:'new'},place:'big',mins:{strength:60},sex:'m',bday:'2001-05-14',height:180,weight:72}],
+ ['Зал 4 + плавання 3, двічі на день',{sports:['strength','swim'],goal:'muscle',level:{strength:'mid',endur:'mid'},place:'big',n:{strength:4,swim:3},perDay:2,sex:'m',bday:'1992-07-21',height:183,weight:84}],
+ ['Зал 5 + вело 2, рекомпозиція',{sports:['strength','bike'],goal:'recomp',level:{strength:'adv',endur:'mid'},place:'big',n:{strength:5,bike:2},perDay:2,sex:'m',bday:'1990-01-30',height:178,weight:80}],
+ ['Усього потроху: зал, біг, вело, плавання',{sports:['strength','run','bike','swim'],goal:'keep',level:{strength:'mid',endur:'mid'},place:'small',n:{strength:3,run:2,bike:1,swim:1},perDay:2}],
+ ['Досвідчений, зал, сушка',{sports:['strength'],goal:'lose',level:{strength:'adv'},place:'big',mins:{strength:60},sex:'m',bday:'1991-03-02',height:182,weight:88}],
+ ['Дім із гантелями, схуднення, до 30 хв',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'home',have:['dumbbell','bench','bands'],n:{strength:3},mins:{strength:20},sex:'f',bday:'1994-08-20',height:166,weight:74}],
+ ['Вулиця: турнік і бруси',{sports:['strength'],goal:'recomp',level:{strength:'mid'},place:'street',n:{strength:4}}],
+ ['Бігунка, півмарафон, 4 бігові + 2 силові',{sports:['run','strength'],goal:'perform',level:{endur:'mid',strength:'new'},event:{kind:'half',date:'2027-04-18'},place:'big',n:{run:4,strength:2},sex:'f',bday:'1993-06-30',height:168,weight:58}],
+ ['Велосипедист, результат',{sports:['bike'],goal:'perform',level:{endur:'adv'},event:null,sex:'m',bday:'1985-10-11',height:178,weight:71}],
+ ['Тріатлет 3/3/3 + 2 силові',{sports:['swim','bike','run','strength'],goal:'perform',level:{endur:'adv',strength:'mid'},event:{kind:'703',date:'2027-06-12'},place:'big',n:{swim:3,bike:3,run:3,strength:2},perDay:2,sex:'m',bday:'1989-02-27',height:184,weight:77}],
+ ['Довголіття, 54 роки, з нуля',{sports:['none'],goal:'health',place:'home',have:['dumbbell'],sex:'m',bday:'1972-04-03',height:176,weight:86}],
+ ['Скинути вагу, з нуля, зал',{sports:['none'],goal:'lose',place:'big',sex:'f',bday:'1997-11-15',height:164,weight:82}],
+ ['Лише середа й вихідні: зал 3 + біг 3',{sports:['strength','run'],goal:'keep',level:{strength:'mid',endur:'mid'},place:'big',n:{strength:3,run:3},free:[0,0,1,0,0,1,1],perDay:2}],
+ ['Лише йога й футбол, схуднення',{sports:['other'],goal:'lose',sex:'m',bday:'1990-12-01',height:179,weight:95}],
+ ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
+
+const a=()=>S.a;
+const have=()=>a().have||ST.PRESET[a().place||'big'];
+function go(id){S.scr=id;keep();draw();const b=$.querySelector('.body');if(b)b.scrollTop=0}
+function fwd(){go(F.next(a(),S.scr))}
+function back(){
+  if(S.scr==='people'||S.scr==='stub')return go('welcome');
+  if(S.scr==='save')return go('plan'); if(S.scr==='done')return go('save');
+  const p=F.prev(a(),S.scr);go(p||'welcome');
+}
+function redraw(){const b=$.querySelector('.body'),y=b?b.scrollTop:0;keep();draw();const n=$.querySelector('.body');if(n)n.scrollTop=y}
+function top(){
+  const p=F.path(a()), i=S.scr==='plan'?p.length:p.indexOf(S.scr), q=i>=0&&S.scr!=='plan';
+  return'<div class="top"><button class="ib" data-act="back" aria-label="Назад">'+BACK+'</button>'+
+    (i>=0?'<div class="prog" role="img" aria-label="Крок '+Math.min(i+1,p.length)+' із '+p.length+'">'+p.map((_,j)=>'<i class="'+(j<=i?'on':'')+'"></i>').join('')+'</div>':'<span></span>')+
+    (q?'<button class="ib" data-act="skip">Пропустити</button>':'<span style="min-width:44px"></span>')+'</div>';
+}
+const bar=(label,ok,act)=>'<div class="bar"><button class="btn pri" data-act="'+(act||'next')+'"'+(ok===false?' disabled':'')+'>'+label+'</button></div>';
+const row=(o)=>'<button class="row" data-act="'+o.act+'" data-v="'+esc(o.v)+'" aria-pressed="'+!!o.on+'"><span class="tx"><b>'+esc(o.b)+'</b>'+(o.s?'<small>'+esc(o.s)+'</small>':'')+'</span>'+(o.end||'')+'<span class="ck'+(o.sq?' sq':'')+'">'+CK+'</span></button>';
+const pill=(act,v,label,on)=>'<button class="pill" data-act="'+act+'" data-v="'+v+'" aria-pressed="'+!!on+'">'+label+'</button>';
+const ibtn=g=>'<span class="ibtn" role="button" tabindex="0" data-act="info" data-v="'+g+'" aria-label="Що це і як працює">'+INFO+'</span>';
+function sheet(g){const G=GOAL[g];
+  $sh.innerHTML='<div class="sh"><h3>'+G[0]+'</h3><div><h4>Що це</h4><p>'+G[2]+'</p></div><div><h4>Як із цим працює застосунок</h4><p>'+G[3]+'</p></div><div><h4>Який буде план</h4><p>'+G[4]+'</p></div>'+
+    '<button class="btn pri" data-act="pick" data-v="'+g+'">Обрати</button><button class="btn" data-act="close">Закрити</button></div>';
+  $sh.classList.add('on');
+}
+const closeSheet=()=>{$sh.classList.remove('on');$sh.innerHTML=''};
+
+/* what the week's notes say, in words a person reads */
+function weekAdvice(pl){
+  const wk=pl.week, c=pl.cfg, out=[], n=c.n, asked=Object.assign({},n,a().n||{});
+  const total=n.strength+n.run+n.bike+n.swim, lvS=c.level.strength, lvE=c.level.endur;
+  const lv=F.starter(a())?'new':W.topLevel(c);
+  wk.notes.forEach(function(x){
+    if(x.rule==='room'&&x.what==='trimmed')out.push(['w','У вільні дні вміщується менше, ніж ти хочеш: '+x.cut.map(k=>SN[k.sport].toLowerCase()+' '+k.kept+' із '+k.asked).join(', ')+'. Додай день або дозволь більше тренувань на день.']);
+    if(x.rule==='R1')out.push(['w','Одна силова на тиждень мʼязи не ростить: для росту кожному мʼязу треба щонайменше два тренування.']);
+  });
+  if(wk.notes.some(x=>x.rule==='R8'))out.push(['w','Жодного дня без тренувань. Раджу зняти одне або дозволити два на день, щоб лишився день відпочинку.']);
+  if(c.perDay>c.advisedPerDay&&wk.days.some(L=>L.length>c.advisedPerDay))out.push(['w','Для твого рівня раджу не більше '+c.advisedPerDay+' на день: відновлення не встигає за '+c.perDay+'.']);
+  if(total>W.BUDGET[lv])out.push(['w','Це більше, ніж я радив би для твого рівня (до '+W.BUDGET[lv]+' на тиждень). Можна, але стеж за сном і відновленням.']);
+  if(wk.notes.some(x=>x.rule==='R9'&&x.what==='load'))out.push(['w','Є перевантажений день: забагато важкого поспіль для твого рівня.']);
+  return out;
+}
+function whyLines(pl){
+  const wk=pl.week, c=pl.cfg, out=[], shared=wk.days.filter(L=>L.length>1);
+  const mixed=shared.filter(L=>L.some(s=>s.sport==='strength')&&L.some(s=>s.sport!=='strength'));
+  if(mixed.length){out.push('Силу й кардіо в один день розвожу щонайменше на 6 годин: упритул сила росте гірше (Robineau та ін., 2016).');
+    out.push(c.goal==='perform'?'У спільний день першим іде ключове тренування — довге чи швидке.':'У спільний день першою йде сила, на свіжу голову.')}
+  const swimLeg=wk.days.some(L=>L.some(s=>s.sport==='strength'&&s.legs>0)&&L.some(s=>s.sport==='swim'));
+  const rideUpper=wk.days.some(L=>L.some(s=>s.sport==='strength'&&s.legs===0)&&L.some(s=>s.sport==='run'||s.sport==='bike'));
+  if(swimLeg||rideUpper)out.push('Плавання ставлю до дня ніг, біг і вело — до дня верху: після кардіо ногам потрібна доба, а жим лежачи від бігу не страждає (Sporer і Wenger, 2003).');
+  const names=d=>DFULL[d];
+  wk.notes.filter(x=>x.rule==='R4'&&x.what==='legs-before-key').forEach(x=>out.push(names(x.day).replace(/^./,m=>m.toUpperCase())+': наступного дня ключове тренування, тож ноги на силовому — без відмови.'));
+  wk.notes.filter(x=>x.rule==='R7'&&x.what==='key-back-to-back').forEach(x=>out.push('Два важкі дні поспіль ('+names(x.day)+' і '+names((x.day+1)%7)+'): інакше тиждень не складається. День після них — легкий або вільний.'));
+  wk.notes.filter(x=>x.rule==='R6').slice(0,1).forEach(x=>out.push('Швидких тренувань лишив '+x.cap+' на тиждень на всі види разом; решта легкі. Більшість обсягу має бути легкою (Seiler, 2010).'));
+  wk.notes.filter(x=>x.rule==='R2').slice(0,1).forEach(x=>out.push('Ті самі мʼязи два дні поспіль ('+names(x.day)+' і '+names((x.day+1)%7)+'): у вільні дні інакше не стає. Другого дня — менше сетів.'));
+  const rest=wk.days.map((L,d)=>L.length?-1:d).filter(d=>d>=0);
+  if(rest.length)out.push((rest.length===1?names(rest[0]).replace(/^./,m=>m.toUpperCase())+' — день':'Дні')+' без тренувань'+(rest.length>1?': '+rest.map(names).join(', '):'')+'.');
+  if(wk.days.some(L=>L.some(s=>s.sport==='strength'))&&(wk.cfg.n.run||wk.cfg.n.bike||wk.cfg.n.swim))out.push('Поєднання сили й витривалості не забирає ні мʼязів, ні максимальної сили (Schumann та ін., 2022, 43 дослідження) — важить лише, як їх розставити.');
+  return out;
+}
+
+const V={
+ welcome(){return'<div class="body"><div class="brand">OVERHUMAN</div><div class="hero"><h1>Зберемо твій план</h1>'+
+   '<p class="sub" style="margin:0">Пʼять–сім коротких запитань, до хвилини. Будь-яке можна пропустити й відповісти пізніше — там, де воно знадобиться.</p>'+
+   '<span class="tag">Прототип · відповіді лишаються лише в цьому браузері</span></div></div>'+
+   '<div class="bar"><button class="btn pri" data-act="start">Почати</button><button class="btn" data-act="stub" data-v="auth">У мене вже є акаунт</button>'+
+   '<button class="btn" data-act="stub" data-v="import">Переношу дані з Hevy чи іншого застосунку</button>'+
+   '<button class="btn txt" data-act="people">Готові сценарії для перевірки</button><button class="btn txt" data-act="stub" data-v="skip">Пропустити все — показати застосунок</button></div>'},
+ stub(){const t={auth:['Вхід','Тут відкривається теперішній екран входу: код на пошту або Google. Якщо в акаунті вже є дані, запитань немає — одразу застосунок.'],
+   import:['Перенесення даних','Тут відкривається теперішній імпорт: Hevy, MacroFactor, будь-який CSV, програма з PDF чи фото. Після імпорту запитання про досвід і програму вже не ставляться — відповіді є в історії.'],
+   skip:['Без запитань','Застосунок відкривається порожнім. Кожен екран сам попросить те, чого йому бракує: «Їжа» — зріст і вагу, «Спорт» — програму, «Здоровʼя» — дату народження для пульсових зон.']}[S.stub||'auth'];
+   return top()+'<div class="body"><h1>'+t[0]+'</h1><p class="sub" style="margin:0">'+t[1]+'</p></div>'+bar('Назад до початку',true,'back')},
+ people(){return top()+'<div class="body"><h1>Готові сценарії</h1><p class="sub">Тап відкриває план цієї людини. «Назад» проведе її запитаннями у зворотному порядку.</p><div class="list">'+
+   PEOPLE.map((p,i)=>'<button class="row" data-act="person" data-v="'+i+'"><span class="tx"><b>'+esc(p[0])+'</b><small>'+F.path(p[1]).length+' запитань</small></span><span class="end">›</span></button>').join('')+'</div></div>'},
+ sports(){const s=a().sports||[];
+   return top()+'<div class="body"><h1>Чим займаєшся або плануєш?</h1><p class="sub">Можна кілька — далі налаштуємо кожне окремо.</p><div class="tiles">'+
+   Object.keys(SPORT).map(k=>'<button class="tile" data-act="sport" data-v="'+k+'" aria-pressed="'+(s.indexOf(k)>=0)+'"><b>'+SPORT[k][0]+'</b><span>'+SPORT[k][1]+'</span></button>').join('')+
+   '<button class="tile" data-act="sport" data-v="none" aria-pressed="'+(s[0]==='none')+'"><b>Поки нічим</b><span>хочу почати</span></button></div></div>'+bar('Далі',s.length>0)},
+ goal(){const gs=F.goalGroups(a()), cur=a().goal, open=S.grp||(F.BODY_GOALS.indexOf(cur)>=0?'body':null);
+   return top()+'<div class="body"><h1>Що зараз головне?</h1><p class="sub">Одне. Змінити можна будь-коли. Натисни ⓘ, щоб побачити, що це і який буде план.</p>'+
+   gs.map(function(g){
+     if(g.id!=='body'){const k=g.goals[0];return'<div class="grp'+(cur===k?' on':'')+'">'+row({act:'goal',v:k,b:GROUP[g.id][0],s:GROUP[g.id][1],on:cur===k,end:ibtn(k)})+'</div>'}
+     return'<div class="grp'+(F.BODY_GOALS.indexOf(cur)>=0?' on':'')+'"><button class="row" data-act="grp" data-v="body" aria-expanded="'+(open==='body')+'"><span class="tx"><b>'+GROUP.body[0]+'</b><small>'+
+       (F.BODY_GOALS.indexOf(cur)>=0?GOAL[cur][0]:GROUP.body[1])+'</small></span><span class="end">'+(open==='body'?'⌃':'⌄')+'</span></button>'+
+       (open==='body'?'<div class="subs">'+g.goals.map(k=>row({act:'goal',v:k,b:GOAL[k][0],s:GOAL[k][1],on:cur===k,end:ibtn(k)})).join('')+'</div>':'')+'</div>';
+   }).join('')+'</div>'},
+ level(){const l=a().level||{}, e=F.endur(a());let h='';
+   if(F.hasS(a()))h+='<div class="sec">Рівень у силових</div><div class="list">'+LV_S.map(x=>row({act:'lvS',v:x[0],b:x[1],s:x[2],on:l.strength===x[0]})).join('')+'</div>';
+   if(e.length)h+='<div class="sec">Рівень: '+e.map(s=>SN[s].toLowerCase()).join(', ')+'</div><div class="list">'+LV_E.map(x=>row({act:'lvE',v:x[0],b:x[1],s:x[2],on:l.endur===x[0]})).join('')+'</div>';
+   const ok=(!F.hasS(a())||l.strength)&&(!e.length||l.endur);
+   return top()+'<div class="body"><h1>Який у тебе досвід?</h1><p class="sub">Від цього залежить, з якого обсягу почнемо.</p>'+h+'</div>'+bar('Далі',!!ok)},
+ event(){const e=F.endur(a()), tri=e.length>=3, kinds=tri?EVK.tri:EVK[e[0]], ev=a().event;
+   let h='<div class="list">'+row({act:'ev',v:'no',b:'Ні, просто хочу прогресувати',on:S.ev===false&&a().event===null})+row({act:'ev',v:'yes',b:'Так, є старт',on:!!S.ev})+'</div>';
+   if(S.ev)h+='<div class="sec">Який</div><div class="pills" style="flex-wrap:wrap">'+kinds.map(k=>'<button class="pill" style="flex:1 1 30%" data-act="evk" data-v="'+k[0]+'" aria-pressed="'+(ev&&ev.kind===k[0])+'">'+k[1]+'</button>').join('')+'</div>'+
+     '<div class="list"><div class="field"><label for="evd">Дата старту</label><input id="evd" type="date" data-f="evdate" value="'+esc((ev&&ev.date)||'')+'"></div></div>';
+   return top()+'<div class="body"><h1>Готуєшся до старту?</h1><p class="sub">Із датою план рахується від неї назад.</p>'+h+'</div>'+bar('Далі',S.ev?!!(ev&&ev.kind):a().event===null)},
+ place(){const p=a().place;let h='<div class="list">'+ST.PLACE.map(x=>row({act:'place',v:x[0],b:x[1],s:x[2],on:p===x[0]})).join('')+'</div>';
+   if(p){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length;
+     h+='<div class="sec">Що там є</div><div class="adv"><span><b>'+can+' із '+CAT.length+'</b> вправ каталогу доступні з цим набором.</span><span>Прибери те, чого немає, або додай те, що є: програму зберу лише з доступного.</span></div><div class="list">'+
+     ST.GROUPS.map(function(g){const items=ST.ST.filter(s=>s.group===g[0]), on=items.filter(s=>hv.indexOf(s.id)>=0).length;
+       return'<details class="acc"'+(S.acc===g[0]?' open':'')+' data-g="'+g[0]+'"><summary><b>'+g[1]+'</b><span>'+on+' із '+items.length+'</span><i></i></summary>'+
+         items.map(s=>row({act:'st',v:s.id,b:s.uk,on:hv.indexOf(s.id)>=0,sq:1})).join('')+'</details>'}).join('')+'</div>'}
+   return top()+'<div class="body"><h1>Де тренуєш силу?</h1><p class="sub">Обери найближче — нижче зʼявиться список, який можна поправити.</p>'+h+'</div>'+bar('Далі',!!p)},
+ week(){const pl=F.plan(a()), c=pl.cfg, keys=['strength'].concat(F.endur(a())).filter(k=>k!=='strength'||F.strengthIn(a()));
+   const total=keys.reduce((t,k)=>t+(c.n[k]||0),0), adv=pl.week?weekAdvice(pl):[];
+   let h=keys.map(k=>'<div class="sp"><div class="step"><b>'+SN[k]+'</b><div><button data-act="ndec" data-v="'+k+'" aria-label="Менше: '+SN[k]+'">−</button><output>'+(c.n[k]||0)+'</output><button data-act="ninc" data-v="'+k+'" aria-label="Більше: '+SN[k]+'">+</button></div></div>'+
+     '<select data-f="mins:'+k+'" aria-label="Тривалість: '+SN[k]+'">'+F.RANGES.map(r=>'<option value="'+r[0]+'"'+((c.mins[k]||45)===r[0]?' selected':'')+'>'+r[1]+' на тренування</option>').join('')+'</select></div>').join('');
+   h+='<div class="sec">Дні, коли можеш</div><div class="dayp">'+DN.map((d,i)=>'<button data-act="free" data-v="'+i+'" aria-pressed="'+!!c.days[i]+'">'+d+'</button>').join('')+'</div>';
+   h+='<div class="sec">Тренувань на день, не більше</div><div class="seg">'+[1,2,3].map(n=>'<button data-act="perday" data-v="'+n+'" aria-pressed="'+(c.perDay===n)+'">'+n+'</button>').join('')+'</div>';
+   h+='<div class="adv"><span><b>'+total+' на тиждень</b>'+(pl.week?' · '+pl.week.days.filter(L=>L.length).length+' днів із тренуваннями, '+pl.week.days.filter(L=>L.length>1).length+' — по два й більше':'')+'</span>'+
+     (adv.length?adv.map(x=>'<span class="'+x[0]+'">'+x[1]+'</span>').join(''):'<span>Тиждень складається без компромісів. Розклад по днях — на наступному екрані.</span>')+'</div>';
+   return top()+'<div class="body"><h1>Твій тиждень</h1><p class="sub">Я запропонував за твоєю ціллю й досвідом. Зміни кількість, тривалість і дні — розставлю сам.</p>'+h+'</div>'+bar('Далі',total>0)},
+ body(){const x=a();
+   return top()+'<div class="body"><h1>Трохи про тебе</h1><p class="sub">Для калорій, білка й пульсових зон. Що пропустиш — спитаю там, де знадобиться.</p>'+
+   '<div class="sec">Орієнтири для розрахунків</div><div class="pills">'+pill('sex','f','Жіночі',x.sex==='f')+pill('sex','m','Чоловічі',x.sex==='m')+pill('sex','','Не вказувати',x.sex==='')+'</div>'+
+   '<div class="list"><div class="field"><label for="bd">Дата народження</label><input id="bd" type="date" data-f="bday" value="'+esc(x.bday||'')+'"></div>'+
+   '<div class="field"><label for="ht">Зріст, см</label><input id="ht" type="number" inputmode="numeric" min="120" max="230" data-f="height" value="'+esc(x.height||'')+'" placeholder="—"></div>'+
+   '<div class="field"><label for="wt">Вага, кг</label><input id="wt" type="number" inputmode="decimal" min="30" max="250" step="0.1" data-f="weight" value="'+esc(x.weight||'')+'" placeholder="—"></div></div></div>'+bar('Показати мій план',true)},
+ plan(){const x=a(), pl=F.plan(x), wk=pl.week, c=pl.cfg;
+   let h='<h1>Твій план</h1><p class="sub">Усе можна змінити — тут або пізніше.</p>';
+   if(wk){
+     const ev=x.goal==='perform'&&x.event&&x.event.date?(function(){const w=Math.max(0,Math.round((new Date(x.event.date)-new Date())/6048e5));
+       const nm=[].concat(EVK.run,EVK.bike,EVK.swim,EVK.tri).filter(k=>k[0]===x.event.kind).map(k=>k[1])[0]||'Старт';
+       return'<p>'+nm+' · '+x.event.date.split('-').reverse().join('.')+' · через '+w+' тижн. План рахується від дати назад.</p>'})():'';
+     const total=[].concat.apply([],wk.days).length;
+     h+='<div class="card"><h2>Тиждень <span>'+total+' тренувань</span></h2>'+ev+'<div class="cal">'+wk.days.map(function(L,d){
+       return'<div class="d"><b>'+DN[d]+'</b><div class="ss">'+(L.length?L.map(function(s,i){
+         const m=c.mins[s.sport], r=F.RANGES.filter(q=>q[0]===m)[0];
+         return(i?'<span class="gap">через '+s.gap+'+ год</span>':'')+'<span class="s"><b>'+SN[s.sport]+'</b><span>'+KIND[s.kind]+(r?' · '+r[1]:'')+'</span>'+(s.key?'<em class="k">ключове</em>':'')+'</span>'}).join(''):'<span class="rest">відпочинок</span>')+'</div></div>'}).join('')+'</div>'+
+       '<div class="links"><button data-act="toweek">Змінити тиждень</button></div></div>';
+     const adv=weekAdvice(pl); if(adv.length)h+='<div class="adv">'+adv.map(q=>'<span class="'+q[0]+'">'+q[1]+'</span>').join('')+'</div>';
+     const why=whyLines(pl); if(why.length)h+='<div class="card"><h2>Чому саме так</h2><ul class="why">'+why.map(t=>'<li>'+t+'</li>').join('')+'</ul></div>';
+   }
+   const pr=pl.program;
+   if(pr){const hv=have(), can=CAT.filter(ex=>ST.available({name:ex[0],eq:ex[1]},hv)).length, r=F.RANGES.filter(q=>q[0]===c.mins.strength)[0];
+     h+='<div class="card"><h2>'+PROG[pr.id]+' <span>'+pr.per+' дн. на тиждень</span></h2>'+
+     '<p>'+(pr.start==='mev'?'Старт із найменшого обсягу, що дає ріст; до відмови лишаємо 3 повтори.':pr.start==='history'?'Стартовий обсяг — із твоєї історії, щойно вона зʼявиться; до того середній.':'Обсяг — між мінімумом для росту й робочою зоною.')+
+     (pr.hold?' Обсяг тримаємо рівним, не нарощуємо.':' Обсяг росте з тижня в тиждень, потім розвантаження.')+'</p>'+
+     (pr.cap&&r?'<p>У '+r[1]+' вміщується близько '+pr.cap+' робочих сетів на тренування. Яким мʼязам цього мало до мінімуму для росту, покажу на плані програми.</p>':'')+
+     '<p>Вправи — лише з того, що є: '+can+' із '+CAT.length+' у каталозі.'+(pr.why==='nothing'?' Для спини потрібне місце, за що потягнути: петлі, гуми або край стола.':'')+'</p>'+
+     '<div class="links"><button data-act="stub2">Інша програма</button><button data-act="stub2">Свій план</button><button data-act="stub2">Перенести програму</button></div></div>'}
+   const PH={bulk:'Масонабір',cut:'Сушка',maintain:'Підтримка'};
+   h+='<div class="card"><h2>Харчування <span>'+(pl.food.recomp&&!pl.food.minor?'Рекомпозиція':PH[pl.food.phase])+'</span></h2>'+
+     (pl.food.recomp&&!pl.food.minor?'<p>Калорії на рівні підтримки, білка багато: вага стоїть, а склад тіла міняється. Успіх видно по замірах, фото й робочих вагах.</p>':'')+
+     (pl.food.minor?'<p class="w">До 18 років дефіцит калорій не ставимо: харчування на підтримці, білок у нормі.</p>':'')+
+     (pl.food.targets?'<p>Калорії й білок рахуються з твого зросту, ваги й віку за правилами застосунку.</p>':'<p>Щоб порахувати калорії й білок, бракує: '+pl.food.need.map(k=>({weight:'ваги',height:'зросту',bday:'дати народження',sex:'орієнтирів'}[k])).join(', ')+'.</p><div class="links"><button data-act="tobody">Додати зараз</button></div>')+'</div>';
+   h+='<div class="card"><h2>Здоровʼя</h2><p>'+(pl.health.who?'Ціль тижня: 150 активних хвилин і 2 силові тренування — рекомендація ВООЗ для дорослих. Щодня: сон, пульс спокою, кроки.':'Щодня: сон і вага; з годинником — пульс спокою й відновлення.')+'</p><div class="links"><button data-act="stub2">Підключити Garmin</button></div></div>';
+   h+='<div class="list"><button class="row" data-act="stub2"><span class="tx"><b>Травми чи обмеження</b></span><span class="end">Немає ›</span></button>'+
+     (pr?'<button class="row" data-act="stub2"><span class="tx"><b>Як вести програму</b></span><span class="end">Мезоцикл ›</span></button>':'')+'</div>';
+   if(!wk)h+='<p class="note">Плану тренувань немає: твої заняття записуватимуться в «Спорт · Інше», а харчування й здоровʼя працюють одразу.</p>';
+   return top()+'<div class="body">'+h+'</div>'+bar('Почати',true,'save')},
+ save(){return top()+'<div class="body"><h1>Зберегти план?</h1><p class="sub">З акаунтом план і тренування будуть на всіх твоїх пристроях. Теперішній екран входу, без змін.</p></div>'+
+   '<div class="bar"><button class="btn pri" data-act="done">Продовжити з Google</button><button class="btn" data-act="done">Код на пошту</button><button class="btn txt" data-act="done">Поки без акаунта</button></div>'},
+ done(){const pl=F.plan(a()), T={gym:'Спорт · Зал',run:'Спорт · Біг',bike:'Спорт · Вело',swim:'Спорт · Плавання',other:'Спорт · Інше'}[pl.lead];
+   return top()+'<div class="body"><div class="hero"><h1>Готово</h1><p class="sub" style="margin:0">Застосунок відкривається на «'+T+'»'+(pl.program?' з першим тренуванням програми.':'.')+' Перемикач у «Спорті» й «Аналітиці» вже стоїть на твоєму виді спорту.</p></div></div>'+
+   '<div class="bar"><button class="btn pri" data-act="restart">Пройти ще раз</button><button class="btn" data-act="people">Готові сценарії</button></div>'}
+};
+function draw(){$.innerHTML=(V[S.scr]||V.welcome)()}
+function tog(list,v){const i=list.indexOf(v);if(i>=0)list.splice(i,1);else list.push(v);return list}
+function setGoal(v){a().goal=v;delete a().n;S.grp=null;keep()}
+document.addEventListener('click',function(e){
+  const b=e.target.closest('[data-act]');
+  if(!b){if(e.target===$sh)closeSheet();return}
+  if(b.disabled)return;
+  const act=b.dataset.act,v=b.dataset.v,x=a();
+  if(act==='info'){e.stopPropagation();e.preventDefault();return sheet(v)}
+  if(act==='close')return closeSheet();
+  if(act==='pick'){closeSheet();setGoal(v);return fwd()}
+  if(act==='start'){S.a={};S.ev=false;S.grp=null;return go('sports')}
+  if(act==='restart'){S={scr:'welcome',a:{},ev:false,grp:null};keep();return draw()}
+  if(act==='back')return back(); if(act==='next'||act==='skip')return fwd();
+  if(act==='stub'){S.stub=v;return go('stub')} if(act==='people')return go('people');
+  if(act==='person'){S.a=JSON.parse(JSON.stringify(PEOPLE[+v][1]));S.ev=!!S.a.event;return go('plan')}
+  if(act==='sport'){let s=x.sports||[];if(v==='none')s=s[0]==='none'?[]:['none'];else{s=s.filter(k=>k!=='none');tog(s,v)}x.sports=s;delete x.n;
+    if(x.goal&&F.goalsFor(x).indexOf(x.goal)<0)delete x.goal;return redraw()}
+  if(act==='grp'){S.grp=S.grp===v?null:v;return redraw()}
+  if(act==='goal'){setGoal(v);return fwd()}
+  if(act==='lvS'||act==='lvE'){x.level=x.level||{};x.level[act==='lvS'?'strength':'endur']=v;delete x.n;return redraw()}
+  if(act==='ev'){S.ev=v==='yes';x.event=S.ev?(x.event||{}):null;keep();if(!S.ev)return fwd();return redraw()}
+  if(act==='evk'){x.event=Object.assign({},x.event,{kind:v});return redraw()}
+  if(act==='place'){x.place=v;x.have=ST.PRESET[v].slice();S.acc=null;return redraw()}
+  if(act==='st'){x.have=tog(have().slice(),v);const d=b.closest('details');S.acc=d?d.dataset.g:null;return redraw()}
+  if(act==='ninc'||act==='ndec'){const c=F.weekOf(x);x.n=Object.assign({},c.n);x.n[v]=Math.max(v==='strength'&&F.strengthIn(x)?1:(F.endur(x).indexOf(v)>=0?1:0),Math.min(v==='strength'?6:7,(x.n[v]||0)+(act==='ninc'?1:-1)));return redraw()}
+  if(act==='free'){const c=F.weekOf(x);x.free=c.days.slice();x.free[+v]=x.free[+v]?0:1;if(!x.free.some(Boolean))x.free[+v]=1;return redraw()}
+  if(act==='perday'){x.perDay=+v;return redraw()}
+  if(act==='sex'){x.sex=v;return redraw()}
+  if(act==='tobody')return go('body'); if(act==='toweek')return go('week'); if(act==='save')return go('save'); if(act==='done')return go('done');
+  if(act==='stub2'){b.textContent='Відкриває наявний екран';b.disabled=true;return}
+});
+document.addEventListener('toggle',function(e){const d=e.target;if(d&&d.classList&&d.classList.contains('acc')){S.acc=d.open?d.dataset.g:(S.acc===d.dataset.g?null:S.acc);keep()}},true);
+document.addEventListener('change',function(e){const f=e.target.dataset&&e.target.dataset.f;if(!f)return;const x=a(),v=e.target.value;
+  if(f==='evdate')x.event=Object.assign({},x.event,{date:v});else if(f==='bday')x.bday=v||undefined;
+  else if(f.indexOf('mins:')===0){x.mins=Object.assign({},F.weekOf(x).mins);x.mins[f.slice(5)]=+v}
+  else x[f]=v?+v:undefined;keep()});
+draw();
+})();
+</script>
+</body>
+</html>

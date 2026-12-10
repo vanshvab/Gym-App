@@ -38,10 +38,15 @@ Known limits of the concept, for whoever takes task T00 on:
 
 ## First run (Ivan, 10 Dec)
 
-- `prototype/onboarding/flow.js` — which questions are asked and what the answers decide; no DOM. `walk.js` walks every
-  combination of answers and the seventeen named people through it (`node walk.js`, `node walk.js --md`).
-- `prototype/onboarding/proto.src.html` + `build.py` — the clickable page (the app's tokens and fonts, `flow.js` inlined);
-  published at https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K. `shots.js` clicks through it and takes the screens.
-- `screens/9-onboarding-flow-dark.jpg`, `-light.jpg` — the eight screens; `9-onboarding-plans-dark.jpg` — four plans.
-- The spec is `docs/redesign/onboarding.md`; tasks T36–T42.
+Everything is in `prototype/onboarding/`. The spec is `docs/redesign/onboarding.md`; tasks T36–T44.
 
+- `flow.js` — which questions are asked and what the answers decide. `node walk.js` walks every combination of answers
+  and nineteen named people (`--md` prints them as a table).
+- `week.js` — a week built from sessions per sport, one to three a day, by rules with their sources in the header.
+  `node walk-week.js` builds 6,384 weeks and holds each against the rules.
+- `stations.js` — what stands in a place to train, and what each movement of the catalogue needs.
+  `node check-stations.js` runs it over the real `public/js/domain/catalog.js` (`--list` prints what each station unlocks).
+- `proto.head.html` + `proto.body.html` + `build.py` — the clickable page (the app's tokens and fonts, the three logic
+  files and the catalogue's names inlined); published at https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K.
+  `python3 build.py && node shots.js` rebuilds it and takes the screens.
+- `screens/9-onboarding-a…d` — goal and level; place and week; four plans; the same in the light theme.
