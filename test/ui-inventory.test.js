@@ -11,13 +11,14 @@
      test/ui-inventory.baseline.json   every key ever seen. It can only grow:
                                        a key that was in the committed list is
                                        still in it (checked against git HEAD).
-     test/ui-inventory.moves.json      the one way a key may leave: an entry
-                                       {from, to, allowed} where `allowed` says
-                                       "дозвіл Івана, <date>" and `to` is on
-                                       screen now. Nothing else counts.
 
-   A key in the baseline that is not on screen and not in the moves map is a
-   red test. New controls are free: they are reported and `--grow` adds them.
+   Moving a control to another screen, or reordering, is allowed (Ivan, 10 Dec):
+   a control counts as present when its role and name are found on ANY screen
+   or sheet. Only a control that is found nowhere is gone, and that is a red
+   test. Showing it differently is not this test's business (the rule in
+   CLAUDE.md asks Ivan first for any change to a designed block).
+
+   New controls are free: they are reported and `--grow` adds them.
    Control keys are read in English, on an iPhone 13, so a missing translation
    cannot hide one. `--report` prints what was found.
 
@@ -29,9 +30,7 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');
 const {boot}=require('./probe.js');
 const {SCREENS,SHEETS,LINT_CLOCK}=require('./layout-lint.test.js');
 const BASE=path.join(__dirname,'ui-inventory.baseline.json');
-const MOVES=path.join(__dirname,'ui-inventory.moves.json');
 const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--report');
-const PERMIT=/дозвіл Івана, \d{4}-\d\d-\d\d/;
 
 /* Runs inside the page. Returns the keys of every visible control in a layer. */
 function INV(o){
@@ -115,17 +114,13 @@ function committedBase(){
 }
 
 /* The judgement, kept apart from the browser so it can be tested on its own. */
-function judge(base,found,moves,head){
-  const problems=[];
-  const here=new Set(found);
-  const gone=base.filter(function(k){return !here.has(k)});
-  const bad=gone.filter(function(k){
-    const m=moves.find(function(x){return x.from===k});
-    return !(m&&PERMIT.test(String(m.allowed||''))&&here.has(m.to));
-  });
+function judge(base,found,head){
+  const tail=function(k){return k.slice(k.indexOf('|')+1)};
+  const here=new Set(found.map(tail));
+  const gone=base.filter(function(k){return !here.has(tail(k))});
   const shrunk=head?head.filter(function(k){return base.indexOf(k)<0}):[];
   const fresh=found.filter(function(k){return base.indexOf(k)<0});
-  return {gone:bad,shrunk,fresh};
+  return {gone,shrunk,fresh};
 }
 
 let pass=0,fail=0;
@@ -133,19 +128,16 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
 
 async function main(){
   /* the judge itself: it can fail */
-  await t('the judge: a key that is not on screen is a failure, a permitted move is not',async function(){
+  await t('the judge: a control found nowhere is a failure, a control moved to another screen is not',async function(){
     const base=['a|button|Save','a|button|Delete','b|button|Close'];
     const found=['a|button|Save','c|button|Delete','b|button|Close','a|button|New'];
-    const r1=judge(base,found,[],null);
-    if(r1.gone.join()!=='a|button|Delete')throw new Error('missing control not caught: '+r1.gone);
-    if(r1.fresh.join()!=='c|button|Delete,a|button|New')throw new Error('new control not reported: '+r1.fresh);
-    const mv=[{from:'a|button|Delete',to:'c|button|Delete',allowed:'дозвіл Івана, 2026-12-10'}];
-    if(judge(base,found,mv,null).gone.length)throw new Error('a permitted move was refused');
-    const noPermit=[{from:'a|button|Delete',to:'c|button|Delete',allowed:'ok'}];
-    if(judge(base,found,noPermit,null).gone.length!==1)throw new Error('a move without Ivan\'s permission was accepted');
-    const toNowhere=[{from:'a|button|Delete',to:'z|button|Nope',allowed:'дозвіл Івана, 2026-12-10'}];
-    if(judge(base,found,toNowhere,null).gone.length!==1)throw new Error('a move to a control that is not there was accepted');
-    if(judge(base,found,[],['x|button|Old']).shrunk.join()!=='x|button|Old')throw new Error('a baseline that lost a committed key was not caught');
+    const r1=judge(base,found,null);
+    if(r1.gone.length)throw new Error('a moved control was reported gone: '+r1.gone);
+    if(r1.fresh.join()!=='c|button|Delete,a|button|New')throw new Error('new controls not reported: '+r1.fresh);
+    const r2=judge(base,['a|button|Save','b|button|Close'],null);
+    if(r2.gone.join()!=='a|button|Delete')throw new Error('a missing control was not caught: '+r2.gone);
+    if(judge(base,['a|button|Save','a|link|Delete','b|button|Close'],null).gone.length!==1)throw new Error('a different role passed as the same control');
+    if(judge(base,found,['x|button|Old']).shrunk.join()!=='x|button|Old')throw new Error('a baseline that lost a committed key was not caught');
   });
   const R=await collect();
   if(!R){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}
@@ -157,15 +149,14 @@ async function main(){
     fs.writeFileSync(BASE,JSON.stringify(all,null,1)+'\n');console.log('baseline: '+old.length+' -> '+all.length);
   }
   const base=fs.existsSync(BASE)?JSON.parse(fs.readFileSync(BASE,'utf8')):[];
-  const moves=fs.existsSync(MOVES)?JSON.parse(fs.readFileSync(MOVES,'utf8')):[];
-  const J=judge(base,found,moves,committedBase());
+  const J=judge(base,found,committedBase());
   await t('every screen and sheet opened',async function(){
     if(R.broken.length)throw new Error(R.broken.join('; '));
   });
   await t('the baseline is not empty (it would then guard nothing)',async function(){
     if(base.length<50)throw new Error('only '+base.length+' keys — run with --grow');
   });
-  await t('nothing that was in the app has gone, and nothing was moved without Ivan\'s permission',async function(){
+  await t('nothing that was in the app has gone, (a move to another screen is fine)',async function(){
     if(J.gone.length)throw new Error(J.gone.length+' gone:\n    '+J.gone.join('\n    '));
   });
   await t('the baseline only grows: every key committed before is still in it',async function(){

@@ -4,14 +4,16 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 ## Nothing goes (Ivan, 10 Dec — first rule, above all others)
 
-- Everything that is in the app stays. Improving, adding and fixing bugs are free. Removing anything (a field, button,
-  screen, function, setting), changing behaviour, logic or calculations, or moving a function somewhere else happens
-  only with Ivan's explicit permission: propose first, then wait.
+- Everything that is in the app stays: no visual and no function is removed. We improve, we do not make worse.
+  WITHOUT permission: add new things, fix bugs, move elements and blocks between screens and reorder them, redo the
+  look of what is plain text (no designed block).
+  ONLY with Ivan's permission: remove anything; change the look, content or behaviour of any designed block, card,
+  chart or screen (all of them, not just examples); change logic or calculations. Propose first, then wait.
 - `test/ui-inventory.test.js` holds it: it walks every screen and sheet of the lint, keys each control by screen + role +
-  accessible name (never class or position) and compares with `test/ui-inventory.baseline.json`. Anything gone is a red
-  test and `ship.sh` stops. A move to another screen goes only through `test/ui-inventory.moves.json`, an entry
-  `{from, to, allowed:"дозвіл Івана, <date>"}`. The test is mandatory and the baseline can only grow
-  (`node test/ui-inventory.test.js --grow` adds new controls; the test fails if a committed key leaves the file).
+  accessible name (never class or position) and compares with `test/ui-inventory.baseline.json`. A control found on
+  any screen counts as present (moving is allowed); one found nowhere is a red test and `ship.sh` stops. The test is
+  mandatory and the baseline can only grow (`node test/ui-inventory.test.js --grow` adds new controls; the test fails
+  if a committed key leaves the file).
 
 ## Design
 
