@@ -26,3 +26,10 @@ Known limits of the concept, for whoever takes task T00 on:
 - The moved blocks (history strip in Gym, the 12-week chart in Analytics · Gym) are placed by moving DOM nodes
   after the draw. The real move is a change of the composing `view*` function (`docs/redesign/architecture.md`, 3).
 - Activity rows still show emoji; the mannequin-style sport icons are task T20.
+
+## Month radar (Ivan, 10 Dec)
+
+- `screens/8-new-month-radar-dark.png`, `…-light.png` — "Distribution this month" in Analytics · Gym: the app's own
+  radar (`ui/radar.js`) fed a month, the month before as a grey shape under it. Task T35 in `docs/redesign/tasks.md`.
+- `prototype/radar.js` draws it (`node radar.js` from `prototype/`, writes `radar/`). The sets per muscle are picked by
+  hand for the picture; in the app they come from `distSets()`.
