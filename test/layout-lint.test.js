@@ -316,5 +316,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main};
+module.exports={main,SCREENS,SHEETS,LINT_CLOCK};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

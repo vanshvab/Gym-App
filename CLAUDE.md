@@ -2,6 +2,17 @@
 
 Short on purpose. Each line is a rule that has already been decided; do not reopen it in passing.
 
+## Nothing goes (Ivan, 10 Dec — first rule, above all others)
+
+- Everything that is in the app stays. Improving, adding and fixing bugs are free. Removing anything (a field, button,
+  screen, function, setting), changing behaviour, logic or calculations, or moving a function somewhere else happens
+  only with Ivan's explicit permission: propose first, then wait.
+- `test/ui-inventory.test.js` holds it: it walks every screen and sheet of the lint, keys each control by screen + role +
+  accessible name (never class or position) and compares with `test/ui-inventory.baseline.json`. Anything gone is a red
+  test and `ship.sh` stops. A move to another screen goes only through `test/ui-inventory.moves.json`, an entry
+  `{from, to, allowed:"дозвіл Івана, <date>"}`. The test is mandatory and the baseline can only grow
+  (`node test/ui-inventory.test.js --grow` adds new controls; the test fails if a committed key leaves the file).
+
 ## Design
 
 - Apple / Hevy-like. Monochrome, with `ok` / `warn` / `bad` as the only accent colours.
