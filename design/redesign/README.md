@@ -1,0 +1,22 @@
+# Redesign concept — first pass (10 Dec 2026)
+
+What Ivan was shown as the first visual of the redesign in `docs/redesign/`. It is a concept, not app code:
+nothing here is loaded by the app, and nothing in `public/` was changed to make it.
+
+- `screens/` — five captioned sheets, three phone screens each (iPhone 13, dark; one light).
+- `prototype/inject.js` — a throwaway overlay for the running app. It replaces `renderTabs` and `viewFor` in the
+  page so the app draws the new shell: five tabs with labels, the mode switch, Health as a composition, the
+  endurance modes and the Analytics modes. Every existing block is drawn by its own function, unchanged;
+  the new blocks reuse the classes of the cards named as their models in `docs/redesign/ia.md`.
+- `prototype/shoot.js` — boots the app through `test/probe.js` with the demo lifter, seeds demonstration
+  recovery days and activities (the fixture has none), injects the overlay and takes the screenshots into
+  `prototype/out/`. Run: `node design/redesign/prototype/shoot.js` (optionally a name filter, e.g. `sport`).
+
+Known limits of the concept, for whoever takes task T00 on:
+- Numbers on the new blocks (load, form, plan of the week, thresholds, the start) are invented for the picture.
+  In the app they come from `domain/` only (`docs/redesign/flows.md`, section 7).
+- The tab bar is drawn with a solid background and labels by a style override; the real one is the kit's job (T01).
+- The six-item switch in Analytics scrolls sideways on a phone; whether that or icons — Q12 in `decisions.md`.
+- The moved blocks (history strip in Gym, the 12-week chart in Analytics · Gym) are placed by moving DOM nodes
+  after the draw. The real move is a change of the composing `view*` function (`docs/redesign/architecture.md`, 3).
+- Activity rows still show emoji; the mannequin-style sport icons are task T20.
