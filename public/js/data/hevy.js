@@ -630,6 +630,8 @@ function workoutsRun(text,batch,a){
     have[key]=1; added++;
   });
 
+  /* a copy of a workout already here under an older key folds into it */
+  normalizeSessions();
   ST.sessions.sort((a,b)=>a.date<b.date?1:-1);
   save();
   batch.ex=made.filter(e=>ST.customEx.some(c=>c.id===e.id)).map(e=>e.id);

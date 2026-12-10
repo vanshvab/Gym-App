@@ -405,6 +405,61 @@ const SRC_HERE='OVERHUMAN';       // a record typed into this app carries no sou
 const SAME_KG=0.15, SAME_CM=0.3, DENSER=1.2, FULLER=1.03;
 const sessionSrc=s=>s.src||(s.hevy?'Hevy':SRC_HERE);
 
+/* ---------- one imported workout, one record ----------
+   An import gives each workout a fresh id, and two copies of the state merge
+   by joining their lists on id. So the same Hevy workout imported on two
+   devices — or once by an older version (which wrote only `hevy`, no `src`)
+   and again later — came out as two records, and every count stood on both:
+   Ivan's 147 workouts were 292 (11 Dec). Here, where the state arrives (boot
+   and after a sync), copies of one imported workout become one:
+
+     the same workout = the same import key (Hevy's start as written, spaces
+     tidied; another app's `ext`), or — when an older copy wrote the key
+     another way — the same app and the same minute it started, with the same
+     working sets. Two real workouts never start in the same minute; two on
+     one day with one title and one set count stay two.
+
+   Which copy stays is decided by the records alone, so every device picks the
+   same one: more sets kept, then the one that names its source, then the
+   smaller id. It takes from the other whatever it lacks, the import that
+   brought the other now points at it, and the other gets its tombstone so no
+   device joins it back. Returns how many copies went. */
+const sessImported=x=>!!(x&&(x.hevy||x.ext));
+const sessImpKey=x=>x.hevy?'Hevy|'+String(x.hevy).trim().replace(/\s+/g,' '):x.ext?'X|'+String(x.ext).trim():'';
+const sessWork=x=>(x.entries||[]).reduce((a,e)=>a+(e.sets||[]).filter(st=>!st.warm).length,0);
+const sessLook=x=>x.started?sessionSrc(x)+'|'+Math.floor(+x.started/60000)+'|'+sessWork(x):'';
+function sessKeep(a,b){
+  const sa=(a.entries||[]).reduce((n,e)=>n+(e.sets||[]).length,0), sb=(b.entries||[]).reduce((n,e)=>n+(e.sets||[]).length,0);
+  if(sa!==sb)return sa>sb?a:b;
+  if(!!a.src!==!!b.src)return a.src?a:b;
+  return String(a.id)<=String(b.id)?a:b;
+}
+function normalizeSessions(){
+  const list=ST.sessions||[]; if(list.length<2)return 0;
+  const byKey={}, byLook={}, gone=new Map();
+  for(const x of list){
+    if(!sessImported(x))continue;
+    const k=sessImpKey(x), l=sessLook(x);
+    const twin=(k&&byKey[k])||(l&&byLook[l]);
+    if(twin&&twin!==x&&!gone.has(twin.id)){
+      const keep=sessKeep(twin,x), drop=keep===twin?x:twin;
+      for(const f of Object.keys(drop))if(keep[f]===undefined||keep[f]===null||keep[f]==='')keep[f]=drop[f];
+      gone.set(drop.id,keep.id);
+      byKey[sessImpKey(keep)]=keep; if(sessLook(keep))byLook[sessLook(keep)]=keep;
+      continue;
+    }
+    if(k)byKey[k]=x; if(l)byLook[l]=x;
+  }
+  if(!gone.size)return 0;
+  ST.sessions=list.filter(x=>!gone.has(x.id));
+  gone.forEach((keepId,dropId)=>dropRec('sess',dropId));
+  (ST.imports||[]).forEach(b=>{
+    if(!Array.isArray(b.sessions))return;
+    b.sessions=Array.from(new Set(b.sessions.map(id=>gone.has(id)?gone.get(id):id)));
+  });
+  return gone.size;
+}
+
 /* view   what the store holds now: {bw, ms, food, sessions}
    files  [{name, app, kind, parcel}] in the order they are to be applied
    choices {overlapKey: 'new'|'old'} — the person's, where he made one
