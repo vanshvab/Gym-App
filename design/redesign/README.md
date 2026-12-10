@@ -27,9 +27,11 @@ Known limits of the concept, for whoever takes task T00 on:
   after the draw. The real move is a change of the composing `view*` function (`docs/redesign/architecture.md`, 3).
 - Activity rows still show emoji; the mannequin-style sport icons are task T20.
 
-## Month radar (Ivan, 10 Dec)
+## Distribution radar (Ivan, 10 Dec)
 
-- `screens/8-new-month-radar-dark.png`, `…-light.png` — "Distribution this month" in Analytics · Gym: the app's own
-  radar (`ui/radar.js`) fed a month, the month before as a grey shape under it. Task T35 in `docs/redesign/tasks.md`.
-- `prototype/radar.js` draws it (`node radar.js` from `prototype/`, writes `radar/`). The sets per muscle are picked by
-  hand for the picture; in the app they come from `distSets()`.
+- `screens/8-radar-dark.png`, `8-radar-light.png` — the radar as the second style of the picture in the weekly volume
+  card of Analytics · Gym: the Body · Radar switch, the period, the period before as a grey shape, the growth zone,
+  one sentence of verdict and four totals with their change. `8-radar-body-view-dark.png` is the same card on Body.
+  Brief: `docs/redesign/improve.md` §8; task T35.
+- `prototype/radar.js` draws it (`node radar.js` from `prototype/`, writes `radar/`). Positions and states come from
+  the app's own `distShape()`; the sets per muscle and the four totals are picked by hand for the picture.
