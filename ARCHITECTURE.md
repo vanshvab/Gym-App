@@ -156,6 +156,7 @@ public/
 | `domain/garmin.js` | Експорт Garmin: що з архіву що означає і що варто взяти |
 | `domain/garmin-ex.js` | Коди вправ Garmin (офіційний профіль FIT) і яка з них кожна наша вправа; генерує `scripts/garmin-exercises.js` |
 | `domain/garmin-workout.js` | День плану як тренування Garmin: кроки FIT workout_step (вправа, повтори/час, вага, відпочинок, повтор) |
+| `domain/sport-map.js` | Тип активності Garmin (слова профілю FIT / ключ Garmin Connect) → спорт gym/bike/run/swim/other і підтип; невідоме → other |
 
 ## data/
 
