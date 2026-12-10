@@ -13,7 +13,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   accessible name (never class or position) and compares with `test/ui-inventory.baseline.json`. A control found on
   any screen counts as present (moving is allowed); one found nowhere is a red test and `ship.sh` stops. The test is
   mandatory and the baseline can only grow (`node test/ui-inventory.test.js --grow` adds new controls; the test fails
-  if a committed key leaves the file).
+  if a committed key leaves the file). Every key also has its row in `test/ui-inventory.map.json` — where it lives
+  after the redesign, checked against `docs/redesign/ia.md` by `test/ia-map.test.js` (`--write` adds rows for new keys).
 
 ## Integrations and rights (Ivan, 10 Dec)
 

@@ -1,0 +1,157 @@
+/* The inventory map — T02 of the redesign (docs/redesign/tasks.md).
+
+   test/ui-inventory.baseline.json holds every control the app has (Ivan's
+   rule: nothing goes). docs/redesign/ia.md says where every screen and sheet
+   lives after the redesign. This map joins the two: one row per control of
+   the baseline — the tab, the mode, the screen and the block it belongs to
+   after the redesign, and whether it is drawn as it is ("як є"), improved
+   with Ivan's yes ("вдосконалити") or new ("новий").
+
+     test/ui-inventory.map.json   { "<baseline key>": {tab, mode, screen, block, view} }
+
+   The tests:
+     1. every control of the baseline has a row, and no row is for a control
+        the baseline does not hold
+     2. no row leads nowhere: its tab is a tab, its mode is one of that tab's
+        modes in ia.md, its screen is a route or a sheet ia.md places — under
+        the same tab ia.md places it
+     3. docs/redesign/ia-check.js exits 0 (every route and sheet of the code
+        has a place in ia.md, and ia.md names no function the code lacks)
+
+   A disagreement between the baseline and ia.md is not fixed quietly here:
+   it goes to the coordinator.
+
+   Rows are written by `--write`, from the screen each control was found on
+   (SCREEN_OF below) and the place ia.md gives that screen; it adds rows for
+   controls new to the baseline and never changes a row that is there. The
+   block is the screen's own, or a sheet's own name: the baseline is read per
+   screen, not per block, so a block inside a tab's page is named by the
+   page until the inventory reads blocks. */
+const fs=require('fs'),path=require('path'),cp=require('child_process');
+const ROOT=path.join(__dirname,'..');
+const BASE=path.join(__dirname,'ui-inventory.baseline.json');
+const MAP=path.join(__dirname,'ui-inventory.map.json');
+const IA=path.join(ROOT,'docs','redesign','ia.md');
+const WRITE=process.argv.includes('--write');
+
+const TAB_OF={'Здоровʼя':'health','Спорт':'train','Їжа':'food','Аналітика':'prog','Інше':'me'};
+/* The modes of each tab, from ia.md § 1 (the table of uiScope keys). */
+const MODES={health:[],train:['gym','bike','run','swim','other'],food:['log','strategy','recipes'],
+  prog:['all','gym','bike','run','swim','other'],me:[]};
+const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання':'swim','Щоденник':'log','Стратегія':'strategy','Рецепти':'recipes','Загальна':'all'};
+
+/* The screen of the inventory (layout-lint's ids) -> the route or sheet of
+   the code it draws. A tab's own page is its tab root; "shell" is the bar. */
+const SCREEN_OF={
+  'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
+  exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search','portion-full':'portion',
+  bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
+  swapOver:'swap',statsDay:'stats',
+  'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'checkInSheet','sheet:enter code':'codeSheet',
+  'sheet:coverage':'coverageSheet','sheet:delete account':'erase','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
+  'sheet:import':'importSheet','sheet:new food':'newFoodSheet','sheet:partial days':'partialDaysSheet','sheet:label camera':'scanSheet',
+  'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
+  'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
+  'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
+  'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet'
+};
+/* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
+const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},
+  viewMe:{tab:'me',mode:null},tabbar:{tab:'shell',mode:null}};
+
+/* ia.md § 8 and § 9 read into {name: {tab, mode}}. A route placed "звідки
+   викликано" (search) lives wherever it was opened from: tab "any". */
+function readIA(text){
+  const place={};
+  const sec=function(n){const a=text.indexOf('\n## '+n+'.');const b=text.indexOf('\n## ',a+5);return text.slice(a,b<0?undefined:b)};
+  const where=function(cell){
+    const m=cell.match(/(Здоровʼя|Спорт|Їжа|Аналітика|Інше)(?:\s*·\s*(\S+?))?(?=[\s:;(,]|$)/);
+    if(!m)return /звідки/.test(cell)?{tab:'any',mode:null}:null;
+    return {tab:TAB_OF[m[1]],mode:m[2]&&MODE_OF[m[2]]||null};
+  };
+  sec(8).split('\n').filter(function(l){return /^\| `/.test(l)}).forEach(function(l){
+    const c=l.split('|').map(function(x){return x.trim()});
+    const w=where(c[3]);(c[1].match(/`(\w+)`/g)||[]).forEach(function(r){place[r.replace(/`/g,'')]=w});
+  });
+  sec(9).split('\n').filter(function(l){return /^\| [^-|]/.test(l)&&/`/.test(l)}).forEach(function(l){
+    const c=l.split('|').map(function(x){return x.trim()});
+    const w=/Усюди/.test(c[1])?{tab:'any',mode:null}:where(c[1]);
+    (c[2].match(/`(\w+)`/g)||[]).forEach(function(r){place[r.replace(/`/g,'')]=w});
+  });
+  return place;
+}
+
+/* The search lives where it was opened from (ia.md § 8): the food search
+   from the diary, the exercise picker from the gym. */
+const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'}};
+function rowFor(key,place){
+  const scr=key.split('|')[0], name=SCREEN_OF[scr]||scr;
+  const at=ROOTS[name]||OPENED_FROM[scr]||place[name];
+  if(!at)return null;
+  return {tab:at.tab,mode:at.mode,screen:name,block:/^sheet:/.test(scr)?scr.slice(6):name,view:'як є'};
+}
+
+/* The judgement, apart from the files so it can be checked on its own. */
+function judge(base,map,place,tabs){
+  const out=[];
+  base.forEach(function(k){if(!map[k])out.push('no row: '+k)});
+  Object.keys(map).forEach(function(k){
+    const r=map[k];
+    if(base.indexOf(k)<0){out.push('row for a control the baseline does not hold: '+k);return}
+    if(!r||!r.screen){out.push('row with no screen: '+k);return}
+    if(['як є','вдосконалити','новий'].indexOf(r.view)<0)out.push('view "'+r.view+'": '+k);
+    if(r.tab==='shell'){if(r.screen!=='tabbar')out.push('the bar row names a screen: '+k);return}
+    if(tabs.indexOf(r.tab)<0){out.push('tab "'+r.tab+'" is no tab: '+k);return}
+    if(r.mode!=null&&(MODES[r.tab]||[]).indexOf(r.mode)<0)out.push('mode "'+r.mode+'" is not a mode of '+r.tab+': '+k);
+    if(ROOTS[r.screen]){if(ROOTS[r.screen].tab!==r.tab)out.push(r.screen+' is the page of '+ROOTS[r.screen].tab+', not '+r.tab+': '+k);return}
+    const p=place[r.screen];
+    if(!p){out.push('screen '+r.screen+' has no place in ia.md: '+k);return}
+    if(p.tab!=='any'&&p.tab!==r.tab)out.push(r.screen+' lives under '+p.tab+' in ia.md, the row says '+r.tab+': '+k);
+  });
+  return out;
+}
+
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+
+const ia=fs.readFileSync(IA,'utf8'), place=readIA(ia);
+const TABS_ALL=Object.keys(MODES);
+const base=JSON.parse(fs.readFileSync(BASE,'utf8'));
+let map=fs.existsSync(MAP)?JSON.parse(fs.readFileSync(MAP,'utf8')):{};
+if(WRITE){
+  let added=0;const lost=[];
+  base.forEach(function(k){if(map[k])return;const r=rowFor(k,place);if(r){map[k]=r;added++}else lost.push(k)});
+  const sorted={};Object.keys(map).sort().forEach(function(k){sorted[k]=map[k]});
+  fs.writeFileSync(MAP,JSON.stringify(sorted,null,1)+'\n');
+  console.log('rows added: '+added+(lost.length?'; no place for '+lost.length+': '+lost.slice(0,8).join(', '):''));
+  map=sorted;
+}
+
+t('the judge: a missing row, a row to nowhere and a row under the wrong tab are caught',function(){
+  const P={stats:{tab:'prog',mode:null},search:{tab:'any',mode:null}};
+  const b=['stats|button|A','stats|button|B'];
+  const good={'stats|button|A':{tab:'prog',mode:'gym',screen:'stats',block:'stats',view:'як є'},'stats|button|B':{tab:'prog',mode:null,screen:'stats',block:'stats',view:'як є'}};
+  if(judge(b,good,P,TABS_ALL).length)throw new Error('a good map was refused: '+judge(b,good,P,TABS_ALL));
+  const miss=Object.assign({},good);delete miss['stats|button|B'];
+  if(!judge(b,miss,P,TABS_ALL).length)throw new Error('a missing row passed');
+  const nowhere=JSON.parse(JSON.stringify(good));nowhere['stats|button|A'].screen='gone';
+  if(!judge(b,nowhere,P,TABS_ALL).length)throw new Error('a row to a screen ia.md does not place passed');
+  const wrong=JSON.parse(JSON.stringify(good));wrong['stats|button|A'].tab='food';
+  if(!judge(b,wrong,P,TABS_ALL).length)throw new Error('a row under the wrong tab passed');
+  const badMode=JSON.parse(JSON.stringify(good));badMode['stats|button|A'].mode='recipes';
+  if(!judge(b,badMode,P,TABS_ALL).length)throw new Error('a mode of another tab passed');
+});
+t('ia.md places the routes and sheets the inventory reaches',function(){
+  const want=Object.values(SCREEN_OF).concat(base.map(function(k){return k.split('|')[0]}).filter(function(s){return !SCREEN_OF[s]}));
+  const none=[...new Set(want)].filter(function(n){return !ROOTS[n]&&!place[n]});
+  if(none.length)throw new Error('no place in ia.md for: '+none.join(', '));
+});
+t('every control of the baseline has a row, and every row leads somewhere',function(){
+  const p=judge(base,map,place,TABS_ALL);
+  if(p.length)throw new Error(p.length+':\n    '+p.slice(0,15).join('\n    '));
+});
+t('docs/redesign/ia-check.js finds every route and sheet in ia.md (exit 0)',function(){
+  const r=cp.spawnSync(process.execPath,[path.join(ROOT,'docs','redesign','ia-check.js')],{encoding:'utf8'});
+  if(r.status!==0)throw new Error('exit '+r.status+':\n'+r.stdout.trim());
+});
+console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
