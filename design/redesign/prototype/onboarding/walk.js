@@ -63,10 +63,31 @@ must(F.goalsFor({sports:['run','strength']}).join()==='muscle,lose,recomp,keep,s
  must(!st.program.focusable&&st.program.focus.length===0,'an emphasis — a way to grow a zone — offered in the strength style');
  must(st.program.id===hy.program.id,'the two styles do not share the program');
  must(st.food.phase==='maintain','strength does not ask for a cut or a surplus by itself');
- must(F.STYLE.strength.reps[1]<=6&&F.STYLE.strength.rest[0]>=180&&F.STYLE.strength.rir[0]>=1,'strength: heavy, long rest, not to failure');
- const mo=F.plan({sports:['strength'],goal:'muscle',place:'big',mobility:true},'2026-12-10');
- must(mo.mobility&&mo.mobility.mins===10&&hy.mobility===null,'mobility is there when asked for and only then');
- must(JSON.stringify(Object.assign({},mo,{mobility:null}))===JSON.stringify(hy),'mobility changed something besides itself')}
+ /* the accepted numbers (strength-style.md), written out by hand */
+ const S=F.styleOf('strength','mid'), N=F.styleOf('strength','new'), epley=n=>1/(1+n/30);
+ must(S.load===0.8&&S.reps.join()==='3,6'&&S.rir.join()==='1,3'&&S.rest.join()==='120,300'&&S.timer===180&&S.sets.join()==='2,4'&&S.first&&S.perWeek===2,'strength: the accepted numbers');
+ must(N.reps.join()==='5,8'&&N.rir.join()==='2,3'&&N.rest.join()==='120,120'&&N.timer===120&&N.load===null,'strength for a beginner: lighter and further from failure');
+ must(F.styleOf('hypertrophy','new').reps.join()==='6,15','a beginner growing muscle is not given the strength row');
+ must(F.rirAt(6,S).join()==='1,2'&&F.rirAt(5,S).join()==='1,3'&&F.rirAt(4,S).join()==='1,3'&&F.rirAt(3,S).join()==='1,3','reserve by reps: 6 → 1–2, 5 and under → 1–3');
+ /* the reason for the rule, by a published formula and not by the code: every allowed pair stays at about 80 %, and the
+    pair the rule removes (six reps, three in reserve) does not */
+ for(let r=S.reps[0];r<=S.reps[1];r++)for(let q=F.rirAt(r,S)[0];q<=F.rirAt(r,S)[1];q++)must(epley(r+q)>=0.785,'strength: '+r+' reps with '+q+' in reserve is under 80 %');
+ must(epley(6+3)<0.785,'the rule "reps + reserve ≤ 8" removes nothing');
+ must(F.rirAt(8,N).join()==='2,3','a beginner is not held to the 80 % rule');
+ /* mobility: zones, not minutes "for everything" */
+ const P=m=>F.plan({sports:['strength'],goal:'muscle',place:'big',mobility:m},'2026-12-10');
+ const mo=P(['hips','ankles']);
+ must(hy.mobility===null&&P([]).mobility===null&&P(true).mobility===null&&P(['nose']).mobility===null,'mobility is there only when a zone is chosen');
+ must(mo.mobility.zones.join()==='hips,ankles'&&mo.mobility.when==='after','mobility: the zones asked for, after the session');
+ must(mo.program.per===3&&mo.mobility.each===4&&mo.mobility.mins===8&&mo.mobility.week===12,'three days (the default): 4 min a zone a session, 8 min a session, 12 min a zone a week');
+ {const m4=F.plan({sports:['strength'],goal:'muscle',place:'big',n:{strength:4},mobility:['hips','ankles']},'2026-12-10');
+  must(m4.program.per===4&&m4.mobility.each===3&&m4.mobility.mins===6&&m4.mobility.week===12,'four days: 3 min a zone a session, 6 min a session, 12 min a zone a week')}
+ must(F.mobilityOf(['hips'],2).each===4&&F.mobilityOf(['hips'],2).week===8,'two days: capped at 4 min a session');
+ must(F.mobilityOf(['hips'],3).each===4&&F.mobilityOf(['hips'],6).each===2&&F.mobilityOf(['hips'],6).week===12,'three days 4 min, six days 2 min');
+ must(F.mobList(['hips','ankles','hams']).join()==='hips,ankles'&&F.mobList(['hips','hips']).join()==='hips','two zones at most, each once');
+ must(F.mobTap(['hips'],'hips').length===0&&F.mobTap(['hips','ankles'],'hams').join()==='hips,ankles'&&F.mobTap(['hips'],'').length===0,'a tap adds, removes, and never makes a third');
+ must(JSON.stringify(Object.assign({},mo,{mobility:null}))===JSON.stringify(hy),'mobility changed something besides itself');
+ must(F.plan({sports:['strength'],goal:'muscle',place:'home'},'2026-12-10').program.mobSuggest===true&&hy.program.mobSuggest===false,'suggested to those who train with body weight alone, and only to them')}
 must(F.goalsFor({sports:['none']}).join()==='muscle,lose,recomp,health','goals for a starter');
 must(F.goalGroups({sports:['run']}).map(g=>g.id).join()==='body,perform,health','three groups with an endurance sport');
 must(F.plan({sports:['strength'],goal:'lose',bday:'2010-03-01',place:'big'},'2026-12-10').food.phase==='maintain','a minor on a cut');
@@ -105,7 +126,7 @@ const P=[
  ['Лише вихідні й середа: зал 3 + біг 3',{sports:['strength','run'],goal:'keep',level:{strength:'mid',endur:'mid'},place:'big',n:{strength:3,run:3},free:[0,0,1,0,0,1,1],perDay:2}],
  ['Лише йога й футбол («Інше»), схуднення',{sports:['other'],goal:'lose',sex:'m',bday:'1990-12-01',height:179,weight:95}],
  ['Зал 4 дні, масонабір, акцент на груди й спину',{sports:['strength'],goal:'muscle',level:{strength:'mid'},place:'big',n:{strength:4},focus:['chest','back'],sex:'m',bday:'1994-05-20',height:182,weight:80}],
- ['Зал 3 дні, сила, з мобільністю',{sports:['strength'],goal:'strong',level:{strength:'mid'},place:'big',n:{strength:3},mobility:true,sex:'f',bday:'1990-08-02',height:168,weight:62}],
+ ['Зал 3 дні, сила, з мобільністю',{sports:['strength'],goal:'strong',level:{strength:'mid'},place:'big',n:{strength:3},mobility:['hips','ankles'],sex:'f',bday:'1990-08-02',height:168,weight:62}],
  ['Пропустив усе після першого екрана',{sports:['strength']}],
  ['16 років, хоче «сушку»',{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}]];
 const D=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],SN={strength:'сила',run:'біг',bike:'вело',swim:'плав.'},K={full:'Full Body',upper:'Upper',lower:'Lower',push:'Push',pull:'Pull',legs:'Legs',easy:'легке',hard:'швидке',long:'довге'};

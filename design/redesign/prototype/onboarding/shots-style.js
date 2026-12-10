@@ -8,7 +8,7 @@ const path=require('path');
   await p.waitForTimeout(200);await p.screenshot({path:'shots/s-goal.png'});
   await tap('[data-act=goal][data-v=strong]');await tap('[data-act=lvS][data-v=mid]');await tap('[data-act=lvE][data-v=mid]');await tap('[data-act=next]');
   await tap('[data-act=place][data-v=big]');await tap('[data-act=next]');await tap('[data-act=next]');await tap('[data-act=next]');
-  await p.setViewportSize({width:390,height:2000});await tap('[data-act=mob][data-v="1"]');await p.waitForTimeout(200);
+  await p.setViewportSize({width:390,height:2000});await tap('[data-act=mob][data-v=hips]');await tap('[data-act=mob][data-v=ankles]');await p.waitForTimeout(200);
   const card=await p.evaluateHandle(()=>[...document.querySelectorAll('.card')].find(c=>c.querySelector('[data-act=mob]')));
   console.log(await p.evaluate(()=>{const c=[...document.querySelectorAll('.card')].find(c=>c.querySelector('[data-act=mob]'));const r=c.getBoundingClientRect();return{t:c.querySelector('h2').textContent,focus:!!c.querySelector('[data-act=focus]'),mob:[...c.querySelectorAll('[data-act=mob][aria-pressed=true]')].map(e=>e.textContent).join(),over:[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+0.5).length}}),'errors',errs.slice(0,2));
   await card.asElement().screenshot({path:'shots/s-plan.png'});

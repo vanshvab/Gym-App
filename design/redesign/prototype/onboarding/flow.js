@@ -77,15 +77,32 @@ const FOCUS=['necktraps','chest','back','delts','arms','legs','glutes'], FOCUS_B
    focus-table.js (session and per-muscle ceilings, each zone no less than alone, the week no heavier than with no
    emphasis, and no pair in which one zone tires the other before its turn) and handed in with useFits(); a pair that does not fit falls back to the zone chosen first. */
 const FOCUS_MAX=2;
-/* How the main lifts are loaded in each style — a proposal for Ivan, in one place. Reps, reps left before failure,
-   rest in seconds. Strength keeps away from failure on heavy compound lifts and rests long; the rest of the session
-   (single-joint work) is loaded as for muscle in both styles. */
+/* How the main lifts are loaded in each style, in one place. Reps, reps left before failure, rest in seconds.
+   Accepted by Ivan on 10 Dec after docs/redesign/strength-style.md (twelve sources). Strength: loads from 80 % of the
+   maximum (ACSM 2026; Currier et al. 2023), which is what the rule "reps + reserve ≤ 8" keeps — six reps with three in
+   reserve is a nine-rep load, about 77 %; closeness to failure does not decide strength (Robinson et al. 2024); rest
+   past two minutes for the trained, one to two for the untrained (Grgic et al. 2018); the main lift first, two to four
+   sets, twice a week. A beginner starts lighter — 5–8 reps, further from failure (Rhea et al. 2003) — and that is a
+   cautious choice, not a measured optimum. The rest of the session is loaded as for muscle in both styles. */
 const STYLE={hypertrophy:{reps:[6,15],rir:[0,3],rest:[90,180],progress:'reps, then load'},
-             strength:{reps:[3,6],rir:[1,3],rest:[180,300],progress:'load first'}};
-/* Mobility is an add-on, not a third style: a short block after lifting or on a rest day. Lifting through a full
-   range already improves range of motion about as much as stretching does (Afonso et al. 2021, 11 trials), so the
-   block is offered, never imposed, and never replaces the session. */
-const MOBILITY={mins:10,when:'after'};
+             strength:{load:0.8,reps:[3,6],rir:[1,3],sum:8,rest:[120,300],timer:180,sets:[2,4],first:true,perWeek:2,progress:'load first',
+                       novice:{load:null,reps:[5,8],rir:[2,3],sum:null,rest:[120,120],timer:120}}};
+/* the numbers for this person: a beginner's strength work is the novice row laid over the style */
+function styleOf(style,level){const s=STYLE[style]||STYLE.hypertrophy, o=Object.assign({},s,style==='strength'&&level==='new'?s.novice:null);delete o.novice;return o}
+/* reps in reserve allowed at `reps`: never so many that the load falls under the style's floor */
+const rirAt=(reps,s)=>s.sum?[s.rir[0],Math.max(s.rir[0],Math.min(s.rir[1],s.sum-reps))]:s.rir.slice();
+/* Mobility is an add-on, not a third style, and off unless chosen. Lifting with load through a full range improves
+   range of motion as much as stretching does; training with body weight alone did not (Alizadeh et al. 2023, 55
+   studies) — so it is suggested to those who train with nothing. The dose is counted per zone: gains stop rising past
+   about 10 minutes a week and 4 minutes a session for one muscle group (Ingram et al. 2025), so a person picks one or
+   two zones and each gets up to 4 minutes after every lifting session. After, not before: a long static stretch
+   before heavy work costs performance (Behm et al. 2016). */
+const MOBILITY={when:'after',max:2,weekMins:10,sessionMins:4,zones:['hips','ankles','shoulders','tspine','hams']};
+function mobList(v){const out=[];(Array.isArray(v)?v:[]).forEach(k=>{if(MOBILITY.zones.indexOf(k)>=0&&out.indexOf(k)<0&&out.length<MOBILITY.max)out.push(k)});return out}
+function mobTap(v,k){const L=mobList(v);if(!k)return[];const i=L.indexOf(k);if(i>=0){L.splice(i,1);return L}return L.length<MOBILITY.max?L.concat([k]):L}
+function mobilityOf(v,per){const L=mobList(v);if(!L.length||!(per>0))return null;
+  const each=Math.min(MOBILITY.sessionMins,Math.ceil(MOBILITY.weekMins/per));
+  return{zones:L,when:MOBILITY.when,each:each,mins:each*L.length,week:each*per}}
 let FITS=null; const useFits=fn=>{FITS=fn};
 function focusList(v,per){
   const raw=Array.isArray(v)?v:(v?[v]:[]), list=raw.filter((k,i)=>FOCUS.indexOf(k)>=0&&raw.indexOf(k)===i).slice(0,FOCUS_MAX);
@@ -122,7 +139,8 @@ function program(a,days){
      the program and differ in how its main lifts are loaded — STYLE below; accessory work stays as it is. */
   const style=a.goal==='strong'?'strength':'hypertrophy';
   const focusable=style==='hypertrophy'&&FOCUS_BASE.indexOf(id)>=0&&per>=2, focus=focusable?focusList(a.focus,per):[];
-  return{id,per,why,cap,style,start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus};
+  return{id,per,why,cap,style,level:lvl||'mid',start:lvl==='new'?'mev':lvl==='adv'?'history':'mev-mav',hold:a.goal==='lose'||a.goal==='keep',focusable,focus,
+    mobSuggest:['bw3','yard3','yard4'].indexOf(id)>=0};
 }
 function age(bday,today){
   if(!bday)return null;
@@ -145,8 +163,8 @@ function plan(a,today){
   const prog=program(a,sdays); if(prog&&swapped)prog.hold=false;      // a recomposition grows its volume
   return{cfg:cfg,week:wk,program:prog,
     food:{phase,recomp:a.goal==='recomp'||swapped,swapped:swapped,targets:need.length?null:'ready',need,minor},
-    health:{who:a.goal==='health'},mobility:a.mobility?{mins:MOBILITY.mins,when:MOBILITY.when}:null,lead:lead};
+    health:{who:a.goal==='health'},mobility:prog?mobilityOf(a.mobility,prog.per):null,lead:lead};
 }
-const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,STYLE,MOBILITY,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
+const api={ENDUR,RANGES,BODY_GOALS,FOCUS,FOCUS_BASE,FOCUS_MAX,STYLE,MOBILITY,styleOf,rirAt,mobList,mobTap,mobilityOf,useFits,focusList,focusTap,endur,hasS,starter,grows,strengthIn,goalGroups,goalsFor,path,next,prev,weekDefaults,weekOf,program,age,plan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.OBF=api;
 })(typeof window!=='undefined'?window:globalThis);
