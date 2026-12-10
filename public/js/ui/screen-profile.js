@@ -173,7 +173,7 @@ function setSheet(){
   h+=sec('Застосунок')+'<button class="card idsum" onclick="appSheet()"><span class="grow" style="min-width:0">'+
     '<b>'+esc(tr('Тема, мова, одиниці'))+'</b><small>'+esc(tr(thN))+' · '+(LANGUAGE()==='en'?'English':'Українська')+' · '+esc(tr('кг'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Asked only of someone it can concern; the answer is already intimate. */
-  h+=sec('Приватне')+'<div class="card setcard">'+(typeof researchRow==='function'?researchRow():'')+
+  h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
     (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';

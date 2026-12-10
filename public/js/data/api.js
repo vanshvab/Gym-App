@@ -142,7 +142,10 @@ function authLanded(r){
      for the account; it goes on now, whichever door the sign-in came through. */
   if(typeof inviteFlush==='function')inviteFlush();
   if(typeof openFlush==='function')openFlush();
-  syncNow(true).then(()=>cloudPush()).then(()=>{render();if(typeof avaPush==='function')avaPush()});render();
+  /* The account's consents decide whether there is a copy to fetch; the two
+     questions are asked here, at sign-in, if the account has no answer yet. */
+  (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
+    .then(()=>cloudPush()).then(()=>{render();if(typeof avaPush==='function')avaPush()});render();
 }
 /* The sign-in form exists twice: inline on the first-run screen and in a
    sheet. The one in the open sheet is the one being typed into. */

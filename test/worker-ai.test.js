@@ -76,12 +76,14 @@ const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),c
 const GUARD={};
 /* worker/lib/ (sha256, once) is an ES module too, reached through LIB. */
 const LIB={};
-const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once',
+const API=new Function('now','uid','crypto','fetch','setTimeout','clearTimeout','AbortController','TextEncoder','aiGuard','aiBudgetWatch','guardLimits','sha256','once','consentGranted',
   SETUP+';return{aiLimits,aiProviders,aiCost,aiRoom,aiAsk,aiHash,aiCall,aiTier}')(
   ()=>Date.now(), ()=>'id'+Math.random(), require('crypto').webcrypto, fakeFetch,
   setTimeout, clearTimeout, AbortController, TextEncoder,
   (...a)=>GUARD.aiGuard(...a), (...a)=>GUARD.aiBudgetWatch(...a), (...a)=>GUARD.guardLimits(...a),
-  (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a));
+  (...a)=>LIB.sha256Hex(...a), (...a)=>LIB.once(...a),
+  /* The person here has consented to AI (the gate itself: test/worker-consent.test.js). */
+  async()=>true);
 
 const ENV=o=>Object.assign({
   AI_IMPORT_KEY:'sk-claude', AI_IMPORT_MODEL:'claude-haiku-5-5',

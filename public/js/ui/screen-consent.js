@@ -1,0 +1,69 @@
+/* OVERHUMAN — asking for the two consents, and changing them later
+   (data/consent.js, worker/consent.js; legal R3, App Store 5.1.2(i)).
+
+   Asked once each, right after sign-in or at the first start after this
+   arrived, one question at a time in the same sheet: first whether the
+   account keeps a copy, then whether AI may explain. Each is a choice between
+   two buttons, nothing typed (a popup, CLAUDE.md "Search and sheets"). A
+   sheet pulled away unanswered is asked again at the next start: no answer is
+   not a yes. Settings → Private holds both as switches. */
+let CONSENTQ=null;                    // the question on screen, or null
+let CONSENTTRY=0;                     // waits for another sheet to close, a few times
+function consentAsk(next0){
+  if(!signedIn())return;
+  const c=CL().consent; if(!c)return;                 // not read from the account yet
+  const next=c.sync===null?'sync':(c.ai===null?'ai':null);
+  if(!next){CONSENTQ=null;return}
+  /* Another sheet is open (a link opened at sign-in, a friend request): the
+     question waits for it rather than replacing it. */
+  if(SHEET&&!CONSENTQ&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
+  CONSENTQ=next;
+  sheet(consentHtml(next));
+}
+/* Each question's keys, written out whole (test/strings.test.js reads them). */
+const CONSENT_K={
+  sync:['consent.sync.title','consent.sync.lead','consent.sync.what','consent.sync.where','consent.sync.never','consent.sync.undo','consent.sync.yes','consent.sync.no'],
+  ai:['consent.ai.title','consent.ai.lead','consent.ai.what','consent.ai.who','consent.ai.without',null,'consent.ai.yes','consent.ai.no']};
+function consentHtml(kind){
+  const k=CONSENT_K[kind];
+  return'<div class="cnsheet" data-consent="'+kind+'">'+uiStack(
+    '<h3>'+esc(t(k[0]))+'</h3>',
+    '<p class="sm">'+esc(t(k[1]))+'</p>',
+    '<p class="sm cnfact">'+esc(t(k[2]))+'</p>',
+    '<p class="sm cnfact">'+esc(t(k[3]))+'</p>',
+    '<p class="tiny dim">'+esc(t(k[4]))+'</p>',
+    k[5]?'<p class="tiny dim">'+esc(t(k[5]))+'</p>':'',
+    uiBtn(t(k[6]),"consentAnswer('"+kind+"',true,this)",'primary',' data-yes'),
+    uiBtn(t(k[7]),"consentAnswer('"+kind+"',false,this)",'',' data-no'),
+    '<a class="tiny cnlink" href="/privacy.html" target="_blank" rel="noopener">'+esc(t('consent.privacy'))+'</a>')+'</div>';
+}
+async function consentAnswer(kind,yes,el){
+  try{await uiBusy(el,()=>consentSet(kind,yes))}
+  catch(e){toast(t('consent.fail'),{kind:'warn'});return}
+  CONSENTQ=null;
+  if(kind==='sync'&&yes)syncNow(true);
+  const c=CL().consent||{};
+  /* The next question goes into the same sheet. */
+  if(c.ai===null)consentAsk(true);else closeSheet();
+}
+
+/* ---------- Settings → Private ---------- */
+function consentRows(){
+  if(!signedIn())return'';
+  return switchRow(t('consent.row.sync'),consentOk('sync'),'consentSyncS',{sub:t('consent.row.syncSub')})+
+    switchRow(t('consent.row.ai'),consentOk('ai'),'consentAiS',{sub:t('consent.row.aiSub')});
+}
+function consentSyncS(v){
+  if(v==='1'){consentSwitch('sync',true);return}
+  /* Off deletes the account's copy: asked first, said plainly. */
+  confirmSheet(t('consent.off.q'),t('consent.off.body'),t('consent.off.ok'),function(){consentSwitch('sync',false)});
+}
+function consentAiS(v){consentSwitch('ai',v==='1')}
+async function consentSwitch(kind,on){
+  try{
+    await consentSet(kind,on);
+    toast(t('consent.saved'),{kind:'ok'});
+    if(kind==='sync'&&on)syncNow(true);
+  }catch(e){toast(t('consent.fail'),{kind:'warn'})}
+  if(typeof setSheet==='function')setSheet();
+}

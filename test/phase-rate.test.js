@@ -68,7 +68,7 @@ function device(worker,env,token){
     '__hash:function(){return syncHash(JSON.stringify(syncSnapshot()))},'+
     'syncKeepDecisions,syncGuardPush};',ctx);
   const X=ctx.__x; X.__mem=mem;
-  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.save()}
+  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};X.save()}
   return X;
 }
 /* Closing the app and opening it again: the same storage, a fresh program. */
@@ -112,6 +112,8 @@ function seed(X){
   /* A real session row, hashed the way the Worker stores it. */
   const token=crypto.randomBytes(32).toString('hex');
   DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
+    DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
     .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
 

@@ -52,7 +52,7 @@ function device(worker,env,token){
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null};',ctx);
   const X=ctx.__x;
-  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.save()}
+  if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};X.save()}
   return X;
 }
 const sess=(id,date)=>({id,date,name:'Day '+id,entries:[]});
@@ -136,6 +136,8 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
+    DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
     return{env,DB,token,dev:()=>device(worker,env,token)};

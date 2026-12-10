@@ -56,13 +56,18 @@ async function boot(opts){
   const waits=[];
   const ctx={waitUntil:p=>waits.push(Promise.resolve(p).catch(()=>{}))};
   let n=0;
-  /* A real account: a users row and a session whose token is only stored hashed. */
-  function user(handle,name){
+  /* A real account: a users row and a session whose token is only stored hashed.
+     It has said yes to both consents (worker/consent.js) — the account every
+     test before them stood for, which kept a copy and used AI. A test about
+     the consents themselves passes {consent:false}. The rows are written the
+     way the consent route writes them (schema.sql's own table). */
+  function user(handle,name,o){
     const id='u'+(++n), token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)')
       .run(id,handle+'@example.no',handle,name||handle,1);
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),id,1,Date.now()+1e10);
+    if(!(o&&o.consent===false))['sync','ai'].forEach(k=>DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(id,k,'1'));
     return{id,handle,token};
   }
   /* body: an object is sent as JSON; a string is sent as it is, so a

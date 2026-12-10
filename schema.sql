@@ -295,6 +295,18 @@ CREATE TABLE IF NOT EXISTS avatars (user_id TEXT PRIMARY KEY, data BLOB NOT NULL
 CREATE TABLE IF NOT EXISTS avatar_hits (user_id TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_avatar_hits ON avatar_hits(user_id, at);
 
+-- What the person agreed to (worker/consent.js): the account keeping a copy
+-- of their data ('sync') and AI features ('ai'). The decision, when, and the
+-- version of the wording shown. Created by the Worker if missing.
+CREATE TABLE IF NOT EXISTS consents (
+  user_id  TEXT NOT NULL,
+  kind     TEXT NOT NULL,
+  granted  INTEGER NOT NULL,
+  at       INTEGER NOT NULL,
+  v        TEXT NOT NULL,
+  PRIMARY KEY (user_id, kind)
+);
+
 -- Blocking and reporting between people (worker/safety.js; App Store 1.2).
 -- A block is one row per direction it was made in; either row keeps the two
 -- apart. A report keeps a copy of what was reported (`content`), so the owner

@@ -156,7 +156,8 @@ public/
 | Файл | Відповідає за |
 |---|---|
 | `data/api.js` | Хмарний клієнт: `api()` з кодами помилок, вхід, акаунт, друзі. Токен сесії — `ST.cloud` |
-| `data/sync.js` | Стан акаунта на кожному пристрої: злиття, ревізії, захист рішень і захист історії (запис зникає лише з tombstone), журнал `ST.synclog` |
+| `data/sync.js` | Стан акаунта на кожному пристрої: злиття, ревізії, захист рішень і захист історії (запис зникає лише з tombstone), журнал `ST.synclog`, лише за згодою на копію в акаунті (`syncAllowed`) |
+| `data/consent.js` | Дві згоди з акаунта (копія даних, ШІ): `consentLoad` / `consentSet`, копія на пристрої в `CL().consent`; питання — `ui/screen-consent.js` |
 | `data/pulse.js` | Що чекає (повідомлення, запити, запрошення) — одним дешевим запитом |
 | `data/avatars.js` | Фото профілю: своє на сервер, друзів — з сервера |
 | `data/photos.js` | Фото на пристрої (IndexedDB), зменшені й без EXIF |
@@ -191,7 +192,7 @@ public/
 | Оболонка | `ui/shell.js` (маршрут, листи, тости), `ui/tabs.js`, `ui/workout-bar.js`, `ui/desktop.js` (широкий екран: діалоги, Escape, дві колонки; вигляд — блок `<style id="desktop">` в index.html) |
 | Kit і дрібні контроли | `ui/kit.js`, `ui/icons.js`, `ui/picker.js`, `ui/wheel.js`, `ui/drag-sort.js`, `ui/swipe-row.js`, `ui/camera.js` (одна камера на застосунок) |
 | Графіки | `ui/charts.js` (SVG вручну, без бібліотек), `ui/radar.js`, `ui/volchart.js`, `ui/body.js`, `ui/muscle-icon.js` |
-| Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
+| Екрани | `ui/screen-*.js` — по файлу на екран чи область (`ui/screen-erase.js` — видалення акаунта, `ui/screen-consent.js` — дві згоди й перемикачі в «Приватне»); `ui/plan-sheet.js`, `ui/plan-switch.js`, `ui/plan-drag.js`, `ui/ready-hint.js`, `ui/sore-checkin.js` |
 
 Поза шарами: `js/scan-worker.js` — зчитувач штрихкодів у Web Worker
 (zxing-cpp у WebAssembly).
@@ -215,6 +216,7 @@ public/
 | `worker/router.js` | Таблиця маршрутів `/api`: кожен маршрут каже `auth` (`public` / `optional` / `user`) і ліміт; `dispatch()` для всіх однаково — сесія → ліміт → тіло → обробник; 404, 405 з `Allow`. Сама таблиця `ROUTES` — у `index.js` |
 | `worker/account.js` | Видалення акаунта: код на пошту, потім усе про людину однією транзакцією; кожна таблиця або в `ERASE`, або в `NOT_PERSONAL` |
 | `worker/safety.js` | Скарги й блокування між людьми (App Store 1.2): блок взаємний і повний (кінець дружби, запрошень, коментарі сховані в обидва боки — `notBlockedSql`), скарга лише на те, що людина бачить, з копією вмісту й одним листом власнику; власник (`OWNER_EMAIL`) прибирає вміст або відхиляє скаргу |
+| `worker/consent.js` | Згоди, які тримає акаунт: `sync` (без неї `POST /api/state` → 403 `consent.sync`; відкликання видаляє копію) і `ai` (без неї `aiAsk` / `aiAskImage` → `{off, reason:'consent'}`) |
 | `worker/avatar.js` | Фото профілю для друзів, перевірене за байтами |
 | `worker/push.js` | Web Push (VAPID), нагадування, таймер відпочинку (Durable Object `RestTimer`) |
 | `worker/mcp.js` | Конектор Claude: MCP-сервер `/mcp` (лише читання знімка стану), власний OAuth (метадані RFC 9728/8414, реєстрація клієнта RFC 7591, PKCE S256, ротація refresh-токенів), згода в застосунку через `/?claude=` — див. `docs/CLAUDE-CONNECTOR.md` |

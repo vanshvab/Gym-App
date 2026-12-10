@@ -17,6 +17,7 @@ import { importStructureRoute } from './import-ai.js';
 import { aiGuard, aiBudgetWatch, guardLimits, ownerAlert } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
+import { consentRoute, consentGranted } from './consent.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture } from './garmin.js';
@@ -533,6 +534,8 @@ function aiPlanReady(env, plan) {
 }
 async function aiAsk(env, me, kind, prompt, opt) {
   opt = opt || {};
+  /* Nothing goes to an AI provider without the person's consent (worker/consent.js). */
+  if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent' };
   const L = aiLimits(env);
   /* opt.plan: a route that has its own fixed models (the import reader)
      names them; everything else follows AI_PROVIDERS and each provider's
@@ -668,6 +671,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
    that is not even the asked-for JSON is not kept for a month). */
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
+  if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent', provider: name };
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
@@ -1462,7 +1466,11 @@ const ROUTES = checkRoutes([
   } },
 
   { method: 'GET', path: 'state', auth: 'user', handler: async ({ env, me }) => { await stateTables(env); return json(await readState(env, me.id)); } },
-  { method: 'POST', path: 'state', auth: 'user', handler: async ({ env, body, me }) => { await stateTables(env); return writeState(env, me, body); } },
+  /* The account keeps a copy only with the person's consent (worker/consent.js, legal R3). */
+  { method: 'POST', path: 'state', auth: 'user', handler: async ({ env, body, me }) => {
+    if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
+    await stateTables(env); return writeState(env, me, body); } },
+  { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     const name = str(body.name, 40) || null;

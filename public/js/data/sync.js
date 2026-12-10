@@ -519,8 +519,12 @@ function syncEmpty(s){
 }
 
 /* ---------- the two directions ---------- */
+/* Only with the person's consent to keep a copy in the account
+   (data/consent.js, worker/consent.js): without it nothing is sent and
+   nothing is fetched — the data lives on this phone. */
+function syncAllowed(){const c=CL().consent;return !!(c&&c.sync&&c.sync.granted)}
 async function syncPush(){
-  if(!signedIn())return;
+  if(!signedIn()||!syncAllowed())return;
   /* Never send a decision older than the newest this device has held: the
      account's copy is replaced outright by a push, so one stale device
      would otherwise undo a choice for every other. */
@@ -560,6 +564,11 @@ async function syncPush(){
     syncRememberHistory(ST);
     save();
   }catch(err){
+    /* The consent was withdrawn on another device: this one stops too. */
+    if(err.status===403&&err.code==='consent.sync'){
+      CL().consent=Object.assign({},CL().consent||{},{sync:{granted:false,at:Date.now(),v:'?'}});CL().rev=0;CL().hash=null;save();
+      return;
+    }
     if(err.status===409&&err.data&&err.data.rev){
       const server=await syncUnpack(err.data.enc,err.data.data);
       syncApply(syncCombine(server));
@@ -571,7 +580,7 @@ async function syncPush(){
   }
 }
 async function syncPull(){
-  if(!signedIn())return;
+  if(!signedIn()||!syncAllowed())return;
   LASTPULL=Date.now();
   const r=await api('state');
   if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
@@ -759,4 +768,8 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}
 });
-window.addEventListener('load',()=>{if(signedIn())syncNow(true)});
+/* The account's consents first: they decide whether there is anything to sync. */
+window.addEventListener('load',()=>{if(signedIn())(typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{
+  if(typeof consentAsk==='function')consentAsk();
+  return syncNow(true);
+})});

@@ -51,7 +51,9 @@
 <h2>On our server when you sign in</h2>
 <ul>
   <li><b>Account:</b> email address, name and nickname you choose; if you sign in with Google, Google's ID for your account.</li>
-  <li><b>Your app data:</b> workouts, plans and mesocycles, food diary, water, weight and measurements, sex, birth year and height (they enter the calculations), supplements you chose, settings, imports.</li>
+  <li><b>Your app data, only if you agree to keep a copy in your account:</b> workouts, plans and mesocycles, food diary, water, weight and measurements, sex, birth year and height (they enter the calculations), supplements you chose, settings, imports. You are asked when you sign in; without it all of this stays on your phone and the server refuses to store it.</li>
+  <li><b>Your answers to the two consents</b> (a copy in the account, AI): the answer, when you gave it and which version of the wording you saw.</li>
+  <li><b>Reports and blocks:</b> who you blocked; a report you make — what kind of thing, the reason you chose, and a copy of what you reported as it was then, so it can be judged even if it is deleted. Only the person who runs OVERHUMAN reads reports, and acts on them within 24 hours.</li>
   <li><b>What you share with friends:</b> a summary of each workout (name, date, duration, total volume, the exercises and how many sets), likes, comments, messages, workout invitations, and a 256 px profile photo if you add one. Only your friends see them. Removing the profile photo deletes it from the server at once.</li>
   <li><b>Garmin Connect, if you connect it:</b> Garmin's ID for your Garmin account, the access tokens Garmin issues (encrypted), and the summaries Garmin sends as your watch syncs — workouts, sleep, HRV, stress, Body Battery and daily activity, with the device name. They are kept while you stay connected, to deliver them to your devices (<a href="#garmin">more below</a>), and you connect Garmin by your explicit consent (Art. 9(2)(a)), which you withdraw by disconnecting: we then delete the Garmin data on our server, delete the tokens and tell Garmin to stop sharing. Deleting your account does the same.</li>
   <li><b>Claude (by Anthropic), if you connect it:</b> when you add OVERHUMAN as a connector in your own Claude account and allow it in the app, Claude can read — never change — the training, food, bodyweight, measurements, sleep, HRV and activities your account holds, when you ask it something. What it reads goes to Anthropic under your Claude account and Anthropic's terms, not ours. We keep only the connection itself (which app, when it was made and last used) and the access tokens as one-way hashes. The basis is your explicit consent (Art. 9(2)(a)); disconnecting in the app or in Claude ends it at once, and deleting your account removes it.</li>
@@ -61,9 +63,9 @@
 
 <h2>Why we may use it</h2>
 <ul>
-  <li><b>To give you the service you ask for</b> (GDPR Art. 6(1)(b)): the account, keeping your data in sync, friends, reminders, the AI features you open.</li>
-  <li><b>To keep the service safe</b> (legitimate interest, Art. 6(1)(f)): the short-lived fingerprint of your network address, limits on AI use, the record of AI cost.</li>
-  <li><b>With your separate, explicit consent</b> (Art. 9(2)(a)): the body-fat estimate from photos and the shared patterns. You can withdraw it at any time; what was done before stays lawful.</li>
+  <li><b>To give you the service you ask for</b> (GDPR Art. 6(1)(b)): the account, friends, reminders.</li>
+  <li><b>To keep the service safe</b> (legitimate interest, Art. 6(1)(f)): the short-lived fingerprint of your network address, limits on AI use, the record of AI cost, reports and blocks.</li>
+  <li><b>With your separate, explicit consent</b> (Art. 9(2)(a)): keeping a copy of your data in your account, the AI features, the body-fat estimate from photos and the shared patterns. You can withdraw it at any time — the first two in Settings → Private, where turning the copy off deletes it from the server at once; what was done before stays lawful. Without the AI consent nothing is sent to any AI provider and explanations come from the app's templates.</li>
 </ul>
 
 <h2>What AI features send, and where</h2>
@@ -161,7 +163,9 @@
 <h2>На нашому сервері, якщо ти входиш в акаунт</h2>
 <ul>
   <li><b>Акаунт:</b> пошта, імʼя й нікнейм, які ти обираєш; при вході через Google — ідентифікатор твого акаунта Google.</li>
-  <li><b>Дані застосунку:</b> тренування, плани й мезоцикли, щоденник їжі, вода, вага й заміри, стать, рік народження й зріст (вони входять у розрахунки), обрані добавки, налаштування, імпорти.</li>
+  <li><b>Дані застосунку, лише якщо ти погоджуєшся зберігати копію в акаунті:</b> тренування, плани й мезоцикли, щоденник їжі, вода, вага й заміри, стать, рік народження й зріст (вони входять у розрахунки), обрані добавки, налаштування, імпорти. Питаємо при вході; без згоди все це лишається на телефоні, а сервер відмовляється це зберігати.</li>
+  <li><b>Твої відповіді на дві згоди</b> (копія в акаунті, ШІ): відповідь, коли її дано і яку версію тексту було показано.</li>
+  <li><b>Скарги й блокування:</b> кого ти блокуєш; скарга, яку ти подаєш, — на що, обрана причина і копія того, на що скарга, як воно було тоді, щоб це можна було оцінити, навіть якщо його видалять. Скарги читає лише людина, яка веде OVERHUMAN, і реагує протягом 24 годин.</li>
   <li><b>Те, чим ти ділишся з друзями:</b> підсумок кожного тренування (назва, дата, тривалість, загальний обʼєм, вправи й кількість сетів), лайки, коментарі, повідомлення, запрошення на тренування і фото профілю 256 px, якщо ти його додаєш. Бачать це лише твої друзі. Прибереш фото профілю — воно одразу зникне й із сервера.</li>
   <li><b>Garmin Connect, якщо ти його підключаєш:</b> ідентифікатор твого акаунта Garmin, токени доступу, які видає Garmin (зашифровані), і підсумки, які Garmin надсилає, коли годинник синхронізується, — тренування, сон, HRV, стрес, Body Battery й денна активність, з назвою пристрою. Вони зберігаються, поки підключення діє, для доставки на твої пристрої (<a href="#garmin-uk">докладніше нижче</a>), а підключення відбувається за твоєю явною згодою (ст. 9(2)(a)), яку ти відкликаєш, відключивши Garmin: тоді ми видаляємо дані Garmin на сервері, видаляємо токени й повідомляємо Garmin, що доступ закрито. Видалення акаунта робить те саме.</li>
   <li><b>Claude (від Anthropic), якщо ти його підключаєш:</b> коли ти додаєш OVERHUMAN як конектор у своєму акаунті Claude і дозволяєш це в застосунку, Claude може читати — але не змінювати — тренування, їжу, вагу, заміри, сон, HRV і активності з твого акаунта, коли ти його про щось питаєш. Прочитане потрапляє до Anthropic у межах твого акаунта Claude і за умовами Anthropic, а не нашими. Ми зберігаємо лише саме підключення (який застосунок, коли створено й коли востаннє використано) і токени доступу як односторонні хеші. Підстава — твоя явна згода (ст. 9(2)(a)); відключення в застосунку чи в Claude припиняє доступ одразу, а видалення акаунта прибирає його.</li>
@@ -171,9 +175,9 @@
 
 <h2>На якій підставі</h2>
 <ul>
-  <li><b>Щоб надати сервіс, який ти просиш</b> (GDPR, ст. 6(1)(b)): акаунт, синхронізація даних, друзі, нагадування, функції ШІ, які ти відкриваєш.</li>
-  <li><b>Щоб сервіс був безпечним</b> (законний інтерес, ст. 6(1)(f)): короткочасний відбиток мережевої адреси, обмеження використання ШІ, облік вартості ШІ.</li>
-  <li><b>За твоєю окремою явною згодою</b> (ст. 9(2)(a)): оцінка жиру за фото і спільні закономірності. Згоду можна відкликати будь-коли; те, що зроблено до того, лишається законним.</li>
+  <li><b>Щоб надати сервіс, який ти просиш</b> (GDPR, ст. 6(1)(b)): акаунт, друзі, нагадування.</li>
+  <li><b>Щоб сервіс був безпечним</b> (законний інтерес, ст. 6(1)(f)): короткочасний відбиток мережевої адреси, обмеження використання ШІ, облік вартості ШІ, скарги й блокування.</li>
+  <li><b>За твоєю окремою явною згодою</b> (ст. 9(2)(a)): копія твоїх даних в акаунті, функції ШІ, оцінка жиру за фото і спільні закономірності. Згоду можна відкликати будь-коли — перші дві в «Налаштування» → «Приватне», де вимкнення копії одразу видаляє її з сервера; те, що зроблено до того, лишається законним. Без згоди на ШІ жодному постачальнику ШІ нічого не надсилається, а пояснення беруться з шаблонів застосунку.</li>
 </ul>
 
 <h2>Що надсилають функції ШІ і куди</h2>
