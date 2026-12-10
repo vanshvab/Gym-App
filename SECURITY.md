@@ -158,7 +158,7 @@ Content-Security-Policy:
   default-src 'self'
   script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'
   style-src 'self' 'unsafe-inline'
-  img-src 'self' data: blob: https://cdn.jsdelivr.net
+  img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org
   font-src 'self'
   connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:
   worker-src 'self' blob:
@@ -181,7 +181,9 @@ X-Frame-Options: DENY
   з кешу й тягне їх через `fetch()`, а запити service worker'а підкоряються `connect-src`
   його власного скрипта. Без цього 7 грудня зникли всі фото вправ
   (`test/exercise-photo-live.test.js`).
-  Це єдиний сторонній хост, і лише для картинок: **скриптів зі сторонніх хостів
+- `img-src https://images.openfoodfacts.org` — фото упаковки продукту з Open Food Facts (лише показ картинки в `<img>`;
+  `*.openfoodfacts.org` у `connect-src` уже був для запитів до їхнього API).
+  Сторонні хости — лише для картинок: **скриптів зі сторонніх хостів
   немає**, бо CDN-скрипт — це чужий код з повними правами в застосунку.
 
 ## Видалення акаунта

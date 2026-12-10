@@ -17,7 +17,8 @@
 
    THE DAILY REFERENCES are the US/Canadian DRIs for adults (RDA, or AI where
    there is no RDA; for sodium the chronic-disease reduction intake), with the
-   male figure where the sexes differ unless the profile says female. Amino
+   male figure where the sexes differ unless the profile says female, and
+   the 19-50 figure unless the age (NUT_AGE) says another. Amino
    acids are the WHO/FAO/UNU 2007 requirements per kilogram of bodyweight,
    times the trend weight. They are a reference line, not a target the app
    steers by — the engine steers by kcal and protein only.
@@ -127,7 +128,22 @@ function nutRef(d,ctx){
   ctx=ctx||{};
   if(d.grp==='amino'){const w=+ctx.kg||75;return d.m?nutR2(d.m*w/1000):null}
   if(d.k==='fiber'&&ctx.kcal>0)return Math.round(ctx.kcal/1000*14);
+  const age=+ctx.age;
+  if(age>0){
+    const hit=NUT_AGE.find(function(r){return r[0]===d.k&&age>=r[1]&&age<=r[2]&&(r[3]==='*'||r[3]===(ctx.female?'f':'m'))});
+    if(hit)return hit[4];
+  }
   const v=ctx.female&&d.w!=null?d.w:d.m;
   return v==null?null:v;
 }
+/* Where the adult figure above (19-50) is not the one for this age:
+   [key, from, to, 'm' | 'f' | '*', figure] — the NIH tables for 19-30, 51-70
+   and 71 and over. Under 19 they differ more and the app is for adults. */
+const NUT_AGE=[
+  ['magnesium',19,30,'m',400],['magnesium',19,30,'f',310],
+  ['iron',51,200,'f',8],
+  ['calcium',51,200,'f',1200],['calcium',71,200,'m',1200],
+  ['b6',51,200,'m',1.7],['b6',51,200,'f',1.5],
+  ['vitd',71,200,'*',20]
+];
 const nutName=d=>(typeof LANGUAGE==='function'&&LANGUAGE()==='en')?d.en:d.uk;

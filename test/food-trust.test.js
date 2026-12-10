@@ -184,4 +184,108 @@ t('an Open Food Facts name escaped as HTML reads as the packet says, quotes and 
   eq(X.offText('Ben &amp; Jerry&#39;s &lt;3 &#x27;x&#x27;'),"Ben & Jerry's <3 'x'");
 });
 
+/* ---------- F3: a product whose numbers cannot be true ---------- */
+
+/* Open Food Facts is typed by shoppers. The replies below are the real ones
+   (above), each changed by ONE slip of the kinds the database actually
+   carries: the kJ figure typed into the kcal field, a decimal point lost.
+   The expected values are worked out by hand from the packet. */
+const slip=(code,over)=>{const p=JSON.parse(JSON.stringify(OFF[code]));Object.assign(p.nutriments,over);return X.offFood(Object.assign({code:code},p))};
+const FREIA='7622202249785';   // 552 kcal = 2302.8 kJ; protein 7.6, carbs 55, fat 33, fibre 2.2 per 100 g
+
+t('kilojoules typed into the kcal field are read as kilojoules: 2302.8 kJ / 4.184 = 550 kcal',()=>{
+  eq(slip(FREIA,{'energy-kcal_100g':2302.8}).per.kcal,550);
+});
+t('a fat of 330 g in 100 g (a lost decimal point) is not offered: nothing honest can be counted',()=>{
+  eq(slip(FREIA,{fat_100g:330}),null);
+});
+t('more than 100 g of protein, carbs and fat in 100 g is not offered, and nor is 1400 kcal',()=>{
+  eq(slip(FREIA,{proteins_100g:60,carbohydrates_100g:55,fat_100g:33}),null,'148 g in 100 g');
+  eq(slip(FREIA,{'energy-kcal_100g':1400}),null,'pure fat is 9 x 100 = 900 kcal, the most there is');
+});
+t('energy that the macros cannot make is offered, with what they do make',()=>{
+  /* Freia: 4x7.6 + 4x55 + 9x33 = 547.4 kcal (fibre at 4 kcal), 543 with fibre at 2: about 545 */
+  const hi=slip(FREIA,{'energy-kcal_100g':900}), lo=slip(FREIA,{'energy-kcal_100g':300});
+  eq([hi.per.kcal,hi.chk],[900,{by:545,was:900}]);
+  eq([lo.per.kcal,lo.chk],[300,{by:545,was:300}]);
+});
+t('the twelve real replies keep their offers and none is doubted',()=>{
+  const got=Object.keys(OFF).map(c=>{const f=offOf(c);return f?(f.chk?'doubted':'ok'):'none'});
+  eq(got.filter(x=>x==='doubted'),[],'Kakaopulver is 20 % above its macros: cocoa fibre, not an error');
+  eq(got.filter(x=>x==='none').length,1,'only the milk with no nutriments is left out');
+  eq(offOf(FREIA).per.kcal,552);
+});
+
+/* ---------- F4: how millilitres turn into grams ---------- */
+
+/* USDA and the base list give nutrients per 100 g, so 250 ml is not 250 g:
+   a glass of orange juice is 262 g, of olive oil 228 g. Open Food Facts
+   gives a drink per 100 ml, and 1 ml there IS one unit of its figures.
+   The densities are worked out from the weights USDA publishes for a
+   measure of known volume: a cup is 236.588 ml, a fl oz 29.5735 ml, a
+   tablespoon 14.7868 ml. */
+t('density from a USDA measure: grams in it over the millilitres it holds',()=>{
+  eq(X.densityFromPortions([{n:'cup',g:244}]),1.031,'whole milk, 1 cup = 244 g: 244 / 236.588');
+  eq(X.densityFromPortions([{n:'cup',g:248}]),1.048,'orange juice, 1 cup = 248 g: 248 / 236.588');
+  eq(X.densityFromPortions([{n:'tbsp',g:13.5}]),0.913,'olive oil, 1 tbsp = 13.5 g: 13.5 / 14.7868');
+  eq(X.densityFromPortions([{n:'fl oz',g:30.5}]),1.031,'30.5 / 29.5735');
+  eq(X.densityFromPortions([{n:'slice',g:30}]),null,'a slice has no volume');
+  eq(X.densityFromPortions([{n:'cup',g:50}]),null,'0.21 g/ml is not a liquid: the measure is of something else');
+});
+t('a USDA drink opens in ml with its own density, so 250 ml of juice is 262 g',()=>{
+  const oj={name:'Orange juice, raw',en:'Orange juice, raw',fdc:1,src:'usda',per:{kcal:45,p:0.7,c:10.4,f:0.2},units:[{n:'cup',g:248}]};
+  eq(X.foodUnits(oj)[0],{n:'мл',g:1.048});
+  eq(Math.round(250*X.foodUnits(oj)[0].g),262);
+});
+t('with no measure given a drink takes the density of what it is: milk 1.03, juice 1.04, beer 1, tea 1',()=>{
+  const mk=n=>({name:n,en:n,fdc:1,src:'usda',per:{kcal:1},units:[]});
+  eq(X.foodUnits(mk('Milk, reduced fat'))[0],{n:'мл',g:1.03},'USDA whole milk: 244 g in 236.588 ml');
+  eq(X.foodUnits(mk('Apple juice, canned'))[0],{n:'мл',g:1.04});
+  eq(X.foodUnits(mk('Beer, regular'))[0],{n:'мл',g:1},'USDA beer: 12 fl oz = 356 g = 1.003 g/ml');
+  eq(X.foodUnits(mk('Tea, brewed'))[0],{n:'мл',g:1},'brewed tea is water');
+  eq(X.foodUnits({name:'Молоко знежирене',fdc:2,src:'usda',per:{kcal:34},units:[]})[0],{n:'мл',g:1.03},'by its Ukrainian name');
+});
+t('a packet\'s drink from Open Food Facts stays 1 ml = 1 unit of its per-100 ml figures',()=>{
+  eq(X.foodUnits(offOf('8717624835445'))[0],{n:'мл',g:1},'real Chocolade melk, per 100 ml: its milk density is not applied twice');
+  eq(X.foodUnits({name:'Tine Lettmelk',src:'off',liquid:true,per:{kcal:41}})[0],{n:'мл',g:1});
+});
+
+/* ---------- F5: a woman's, and an older person's, daily references ---------- */
+
+/* The U.S./Canadian DRIs for adults, 19-50, as the NIH Office of Dietary
+   Supplements prints them — typed in here from those tables, not from the
+   catalogue: [key, men, women]. Every row of the catalogue that differs by
+   sex must be exactly this, and the rest must be the same for both. */
+const NIH=[['fiber',38,25],['o3',1.6,1.1],['ala',1.6,1.1],['o6',17,12],['b1',1.2,1.1],['b2',1.3,1.1],['b3',16,14],['vita',900,700],['vitc',90,75],
+  ['vitk',120,90],['iron',8,18],['magnesium',420,320],['manganese',2.3,1.8],['potassium',3400,2600],['zinc',11,8],['choline',550,425]];
+t('the daily references of men and women are the NIH figures, and the other rows are the same for both',()=>{
+  const by=k=>X.NUTRIENTS.find(d=>d.k===k);
+  NIH.forEach(([k,m,w])=>eq([by(k).m,by(k).w],[m,w],k));
+  X.NUTRIENTS.filter(d=>d.m!=null&&!NIH.some(r=>r[0]===k(d))&&d.grp!=='amino').forEach(d=>eq(d.w,d.m,d.k+' is the same for both'));
+  function k(d){return d.k}
+});
+/* Past 50 the figures move: iron falls to 8 mg for a woman (the monthly loss
+   has ended), calcium rises to 1200 mg for a woman from 51 and a man from 71,
+   B6 to 1.7 (men) and 1.5 (women) from 51, vitamin D to 20 mcg from 71;
+   at 19-30 magnesium is 400 and 310. */
+t('references follow age as well as sex: iron, calcium, B6, vitamin D, magnesium',()=>{
+  const ref=(k,sex,age)=>X.nutRef(X.NUTRIENTS.find(d=>d.k===k),{female:sex==='f',age:age});
+  eq([ref('iron','f',40),ref('iron','f',51),ref('iron','m',51)],[18,8,8],'iron');
+  eq([ref('calcium','f',50),ref('calcium','f',51),ref('calcium','m',70),ref('calcium','m',71)],[1000,1200,1000,1200],'calcium');
+  eq([ref('b6','m',50),ref('b6','m',51),ref('b6','f',51)],[1.3,1.7,1.5],'B6');
+  eq([ref('vitd','f',70),ref('vitd','f',71),ref('vitd','m',71)],[15,20,20],'vitamin D');
+  eq([ref('magnesium','m',25),ref('magnesium','f',25),ref('magnesium','m',35),ref('magnesium','f',35)],[400,310,420,320],'magnesium');
+  eq(ref('iron','f',undefined),18,'with no age, the adult figure');
+});
+
+/* ---------- a product's picture ---------- */
+t('a product keeps its front picture only from Open Food Facts\' own image host',()=>{
+  const U='https://images.openfoodfacts.org/images/products/762/220/224/9785/front_en.3.200.jpg';
+  eq(slip(FREIA,{}).img,undefined,'the recorded reply carries no picture field');
+  const withImg=u=>X.offFood(Object.assign({code:FREIA,image_front_small_url:u},OFF[FREIA]));
+  eq(withImg(U).img,U);
+  eq(withImg('https://evil.example/x.jpg').img,undefined,'another host');
+  eq(withImg('http://images.openfoodfacts.org/a.jpg').img,undefined,'not https');
+  eq(withImg('https://images.openfoodfacts.org/a.jpg"onerror="x').img,undefined,'a quote in the address');
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

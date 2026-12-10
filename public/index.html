@@ -2764,6 +2764,9 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .acts4 button:active{transform:scale(.97);background:var(--ctl-press)}
 .ficon{display:inline-grid;place-items:center;flex:0 0 auto;color:var(--fg-3)}
 .ficon svg{display:block}
+.ficon .fimg{display:none;object-fit:cover;border-radius:var(--r-sm,8px)}
+.ficon.in .fimg{display:block}
+.ficon.in svg{display:none}
 .favrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 6px;margin:0 -2px;scrollbar-width:none}
 .favrow::-webkit-scrollbar{display:none}
 .favtile{position:relative;flex:0 0 84px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center}

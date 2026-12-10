@@ -26,17 +26,17 @@ function photoTx(mode,fn){
 const photoPut=(id,blob)=>photoTx('readwrite',s=>s.put(blob,id));
 const photoGet=id=>photoTx('readonly',s=>s.get(id)).catch(function(){return null});
 const photoDel=id=>photoTx('readwrite',s=>s.delete(id)).catch(function(){});
-/* A camera file, scaled so its longest side is PHOTO_EDGE, as a JPEG blob. */
-function photoShrink(file){
+/* A camera file, scaled so its longest side is `edge` (PHOTO_EDGE by default), as a JPEG blob. */
+function photoShrink(file,edge,q){
   return new Promise(function(res,rej){
     const url=URL.createObjectURL(file), img=new Image();
     img.onload=function(){
-      const k=Math.min(1,PHOTO_EDGE/Math.max(img.naturalWidth,img.naturalHeight));
+      const k=Math.min(1,(edge||PHOTO_EDGE)/Math.max(img.naturalWidth,img.naturalHeight));
       const c=document.createElement('canvas');
       c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       URL.revokeObjectURL(url);
-      c.toBlob(function(b){b?res(b):rej(new Error('encode'))},'image/jpeg',PHOTO_Q);
+      c.toBlob(function(b){b?res(b):rej(new Error('encode'))},'image/jpeg',q||PHOTO_Q);
     };
     img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('decode'))};
     img.src=url;
@@ -57,7 +57,7 @@ function hydratePhotos(){
         return;
       }
       const u=URL.createObjectURL(b);
-      img.onload=function(){URL.revokeObjectURL(u)};
+      img.onload=function(){URL.revokeObjectURL(u);if(img.parentNode&&img.parentNode.classList&&img.parentNode.classList.contains('ficon'))img.parentNode.classList.add('in')};
       img.src=u;
     });
   });

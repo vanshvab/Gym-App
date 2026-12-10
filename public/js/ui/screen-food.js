@@ -1311,6 +1311,20 @@ function foodIcon(name,size){
 /* The picture is chosen from the English name when there is one: base and
    USDA foods have it, and it is the name the rules are surest about. */
 const foodPic=(x,s)=>foodIcon((x&&(x.en||x.name))||'',s);
+/* The packet's own photo where Open Food Facts has one: the icon until it has
+   loaded and where it fails (CLAUDE.md: a photo or the drawing, never both).
+   The address was checked where the food was read (offImage), and the CSP
+   lets only that host through. */
+function foodThumb(x,size){
+  const h=foodPic(x,size);
+  /* A dish's own photo lives on this device only (IndexedDB, data/photos.js);
+     hydratePhotos() fills it in and raises `in` when it has loaded. Where it is
+     not here (another phone) the img hides itself and the drawing stays. */
+  if(x&&x.ph&&x.id&&/^[\w-]+$/.test(x.id))
+    return h.replace('</span>','<img class="fimg" alt="" data-photo="dish:'+x.id+'" width="'+size+'" height="'+size+'"></span>');
+  if(!(x&&x.img&&/^https:\/\/images\.openfoodfacts\.org\/[\w\/.\-]+$/.test(x.img)))return h;
+  return h.replace('</span>','<img class="fimg" alt="" src="'+x.img+'" width="'+size+'" height="'+size+'" decoding="async" onload="this.parentNode.classList.add(\'in\')" onerror="this.remove()"></span>');
+}
 const fName=x=>usr(typeof baseName==='function'?baseName(x):x.name);
 /* "2 шт (100 г)" or "150 г" — the amount the way it was entered. */
 /* "2 шт (100 г)". A unit whose name already says its weight — "порція
@@ -1476,7 +1490,7 @@ function foodOnline(q,cb){
   const hand=function(list){out=out.concat(list||[]);if(++done>=want)cb(out,{offDown:offDown})};
   const old=function(){
     return offGet('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+
-      '&search_simple=1&action=process&json=1&page_size=30&fields='+OFF_FIELDS)
+      '&search_simple=1&action=process&json=1&page_size=30&fields='+OFF_FIELDS+OFF_IMG_FIELDS)
       .then(function(j){return (j.products||[]).map(offFood).filter(Boolean)});
   };
   offGet('https://search.openfoodfacts.org/search?q='+encodeURIComponent(q)+'&page_size=30&fields='+OFF_FIELDS)
@@ -1552,7 +1566,7 @@ function viewPortion(){
   const right='<button type="button" class="iconbtn plain" id="pf_fav" aria-pressed="'+isFav(f)+'" aria-label="'+esc(t('food.toFavourites'))+'" onclick="pfFav()">'+icon('star',20)+'</button>'+
     (pfMenuItems().length?'<button type="button" class="iconbtn plain" id="pf_menu" aria-label="'+esc(t('food.more'))+'" onclick="pfMenu()">'+icon('more',20)+'</button>':'');
   const body='<div class="pfx">'+
-    '<div class="phead">'+foodPic(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
+    '<div class="phead">'+foodThumb(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
       '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
 '<div id="pf_body">'+pfBody(g)+'</div>'+
     (picking?'':'<label class="pftime"><span>'+esc(t('food.when'))+'</span>'+
@@ -1602,9 +1616,9 @@ function pfDupDish(){
 }
 function pfDelDish(){
   if(!PF)return;
-  const id=PF.id, name=PF.name;
+  const id=PF.id, name=PF.name, ph=PF.ph;
   confirmSheet(t('food.dishDelete'),t('food.dishDelBody',{name:name}),'Видалити',function(){
-    if(delDish(id)){PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
+    if(delDish(id)){if(ph)photoDel('dish:'+id);PF=null;PFST=null;back();toast(t('food.dishDeleted'),{kind:'info',icon:'trash'})}
   });
 }
 /* "Save as a dish" under an hour of the diary: what was eaten then, with
@@ -1669,6 +1683,7 @@ function pfBody(g){
           '<i class="m-p" style="flex:'+sh.p+'"></i><i class="m-f" style="flex:'+sh.f+'"></i><i class="m-c" style="flex:'+sh.c+'"></i></div>'+
         '<p class="tiny dim pfratiol" aria-hidden="true">'+esc(t('food.ratioSaid',{p:sh.p,f:sh.f,c:sh.c}))+'</p>':'')+
       (all?'':'<p class="tiny muted" id="pf_gap">'+esc(t('food.macroUnknown'))+'</p>')+
+      (f.chk?'<p class="tiny" id="pf_chk" style="color:var(--warn)">'+esc(t('food.doubtful',{by:fmtNum(f.chk.by),was:fmtNum(f.chk.was)}))+'</p>':'')+
     '</div>';
   /* The day, said once and quietly. No targets yet: why, and what makes them. */
   const d=foodDay(), tg=dayTargets(d);   // not `t`: that is the text function
@@ -1701,7 +1716,7 @@ function pfMore(g){
   if(!Object.keys(n).length)
     return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">'+uiWaitIn('Завантажую повний склад з USDA…')+'</p>'
       :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
-  const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale()};
+  const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale(),age:(typeof ageNow==='function'?ageNow():null)};
   const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6)',other:'var(--hi)'};
   let h='';
   NUT_GROUPS.forEach(function(gr){
@@ -1917,10 +1932,10 @@ function openRecipe(food){
   const d=typeof formDraftOf==='function'?formDraftOf('rc'+(key?':'+key:'')):null;
   if(d&&d.f){
     let items=[];try{items=JSON.parse(d.f.rc_items||'[]')}catch(e){}
-    RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true};
+    RC={key:key,id:food&&food.id||null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true,ph:food&&food.ph?1:0};
   }else if(key){
     RC={key:key,id:food.id||null,name:food.name,w:food.cook&&food.cook.w?String(food.cook.w):'',s:String((food.cook&&food.cook.s)||1),
-      items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false};
+      items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false,ph:food.ph?1:0};
   }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
   if(SHEET)closeSheet();
   go('recipe');
@@ -1976,10 +1991,45 @@ function rcPut(f,g){
   render();
   toast(t('food.rcAdded',{name:RC.items[RC.items.length-1].name}),{kind:'ok'});
 }
+/* The dish's photo: chosen from the camera or the gallery, shrunk, and kept on
+   this phone only. It is stored when the dish is saved (the id is known then);
+   until then the shrunk picture waits in RC.pic. */
+const DISH_EDGE=720, DISH_Q=.8;
+function rcPhotoRow(){
+  const has=!!(RC.pic||(RC.ph&&RC.id));
+  const pic=RC.pic?'<span class="ficon in" style="width:40px;height:40px"><img class="fimg" alt="" src="'+RC.picUrl+'" width="40" height="40"></span>'
+    :(RC.ph&&RC.id?'<span class="ficon" style="width:40px;height:40px"><img class="fimg" alt="" data-photo="dish:'+esc(RC.id)+'" width="40" height="40"></span>':uiPic('camera'));
+  const btn=function(ic,label,js,cls){return'<button type="button" class="iconbtn'+(cls||'')+'" aria-label="'+esc(label)+'" onclick="'+js+'">'+icon(ic,18)+'</button>'};
+  return uiList([uiRow({label:t('food.dishPhoto'),pic:pic,raw:true,
+    end:btn('camera',t('food.dishPhotoPick'),'rcPhotoPick()')+(has?btn('trash',tr('Видалити'),'rcPhotoAsk()',' del'):'')})]);
+}
+function rcPhotoDraw(){
+  const r=$('#rc_ph'); if(!r)return;
+  r.innerHTML=rcPhotoRow();
+  try{hydratePhotos()}catch(e){}
+  rcDraw();
+}
+function rcPhotoPick(){const i=$('#rc_photo'); if(i)i.click()}
+function rcPhotoFile(inp){
+  const f=inp.files&&inp.files[0]; inp.value='';
+  if(!f)return;
+  photoShrink(f,DISH_EDGE,DISH_Q).then(function(b){
+    if(RC.picUrl)URL.revokeObjectURL(RC.picUrl);
+    RC.pic=b; RC.picUrl=URL.createObjectURL(b);
+    rcKeep(); rcPhotoDraw();
+  },function(){toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'})});
+}
+function rcPhotoAsk(){confirmSheet(t('food.dishPhotoDrop'),t('food.dishPhotoDropBody'),'Прибрати',rcPhotoDrop)}
+function rcPhotoDrop(){
+  if(RC.picUrl)URL.revokeObjectURL(RC.picUrl);
+  RC.pic=null; RC.picUrl=null; RC.ph=0;
+  rcKeep(); rcPhotoDraw();
+}
 function viewRecipe(){
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t('food.rcName'),value:RC.name,oninput:'rcEdited()'}),
+    '<div id="rc_ph">'+rcPhotoRow()+'</div><input type="file" id="rc_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onchange="rcPhotoFile(this)">',
     '<div id="rc_list" class="k-stack">'+rcList()+'</div>',
     uiBtn(t('food.rcAddIng'),'rcAdd()',''),
     uiField({id:'rc_w',label:t('food.rcCooked'),mode:'decimal',value:RC.w,oninput:'rcEdited()'}),
@@ -1993,14 +2043,25 @@ function rcSave(){
   rcRead();
   const f=rcResult();
   if(!f){toast(t('food.rcIncomplete'));return}
+  if(RC.saving)return;
   /* A dish saved before dishes had ids is found by its key once, then gets one. */
   const legacy=!RC.id&&RC.key?(ST.food.custom||[]).find(function(x){return foodKey(x)===RC.key&&x.id==null}):null;
   if(legacy)legacy.id=uid();
-  const d=saveDish(f,RC.id||(legacy&&legacy.id));
-  uiFormDone(rcDraftId());
-  RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
-  while(NAV.length&&NAV[NAV.length-1].screen==='recipe')NAV.pop();
-  openPortion(d);
+  const pid=RC.id||(legacy&&legacy.id)||uid(), old=dishById(pid), pic=RC.pic, ph=RC.ph?1:0;
+  RC.saving=true;
+  const done=function(has){
+    const d=saveDish(f,pid,{id:pid,ph:has});
+    uiFormDone(rcDraftId());
+    if(RC.picUrl)URL.revokeObjectURL(RC.picUrl);
+    RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+    while(NAV.length&&NAV[NAV.length-1].screen==='recipe')NAV.pop();
+    openPortion(d);
+  };
+  if(pic)photoPut('dish:'+pid,pic).then(function(){done(1)},function(){toast(tr('Це фото не відкрилось. Спробуй інше'),{kind:'warn'});done(ph)});
+  else{
+    if(!ph&&old&&old.ph)photoDel('dish:'+pid);
+    done(ph);
+  }
 }
 if(typeof uiFormDef==='function')uiFormDef('rc',{title:'Страва',open:function(){openRecipe(null)}});
 
@@ -2061,7 +2122,7 @@ function lookupCode(code){
     uiWait(t('food.lookupCode',{code:code}),{start:true})+'</div>');
   const ac=typeof AbortController==='function'?new AbortController():null;
   const timer=setTimeout(function(){if(ac)ac.abort()},LOOKUP_MS);
-  jsonFetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS,ac?{signal:ac.signal}:{})
+  jsonFetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'?fields='+OFF_FIELDS+OFF_IMG_FIELDS,ac?{signal:ac.signal}:{})
     .catch(e=>{if(e.status===404&&e.data&&e.data.status===0)return e.data;throw e})   // OFF says "no such product" with a 404 and JSON
     .then(j=>{
       clearTimeout(timer); if(!live())return;

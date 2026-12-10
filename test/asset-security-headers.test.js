@@ -37,6 +37,21 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } cat
     if (bad.length) throw new Error(bad.length + ' gaps, e.g. ' + bad.slice(0, 4).join('; '));
   });
 
+  /* Ivan allowed one host more, 10 Dec: a product's picture comes from
+     images.openfoodfacts.org, and only as an image. Nothing else moved:
+     every other directive is the value it had before. */
+  await t('Open Food Facts pictures may be shown (img-src), and no other directive changed', () => {
+    const CSP = SECURITY_HEADERS['content-security-policy'];
+    const d = Object.fromEntries(CSP.split('; ').map(x => [x.split(' ')[0], x.split(' ').slice(1).join(' ')]));
+    const same = { 'default-src': "'self'", 'script-src': "'self' 'unsafe-inline' 'wasm-unsafe-eval'", 'style-src': "'self' 'unsafe-inline'",
+      'font-src': "'self'", 'connect-src': "'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:",
+      'worker-src': "'self' blob:", 'media-src': "'self' blob:", 'manifest-src': "'self'", 'frame-ancestors': "'none'",
+      'base-uri': "'self'", 'form-action': "'self'", 'object-src': "'none'" };
+    if (d['img-src'] !== "'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org") throw new Error('img-src: ' + d['img-src']);
+    for (const [k, v] of Object.entries(same)) if (d[k] !== v) throw new Error(k + ' changed: ' + d[k]);
+    if (Object.keys(d).length !== Object.keys(same).length + 1) throw new Error('directives: ' + Object.keys(d).join(' '));
+  });
+
   await t('the page keeps its no-cache next to the security headers', () => {
     for (const u of ['/', '/index.html', '/sw.js', '/js/core/store.js'])
       if (headersFor(u, rules)['cache-control'] !== 'no-cache') throw new Error(u + ': ' + headersFor(u, rules)['cache-control']);

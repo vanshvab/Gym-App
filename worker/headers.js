@@ -13,13 +13,14 @@
    own fetches obey the connect-src it was served with, so the set's folder is
    in connect-src too (without it every photo failed, 7 Dec,
    test/exercise-photo-live.test.js) — decodes barcodes with WebAssembly, and is
-   never framed. No code is built from strings (no eval, no new Function):
+   never framed. A product's picture comes from images.openfoodfacts.org, as an image
+   only (img-src; not connect-src: the page never fetches it). No code is built from strings (no eval, no new Function):
    test/no-eval.test.js holds the app to that. */
 export const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org",
   "font-src 'self'",
   "connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:",
   "worker-src 'self' blob:",

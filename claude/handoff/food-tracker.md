@@ -20,13 +20,21 @@ Rules: CLAUDE.md + project rules. Ship only via scripts/ship.sh. Reply to Ivan i
 ## Shared number pad (kit.js) — for the logger chat and anyone
 - `uiPadField({id,value,label,oninput,sug,max,attrs})` draws the field (inputmode="none": no system keyboard); a tap on any `[data-pad]` opens the pad, `padOpen(el)` / `padClose()` by hand. Keys 1–9 0 , / space ⌫ hide Done; first key replaces; `data-done="fnName"` on the field names the global function run on Done; hardware keys map to the same keys. While up: `html.pad` (tab bar away, `--padh` lifts `.k-bar`). `decNum()` reads fractions ("1 1/2" = 1.5). Test: test/number-pad.test.js. The portion uses it; the set logger still uses the system pad (screen-train.js note) — switch by drawing its fields with uiPadField.
 
+## Wave 3 (10 Dec) — OFF photos, dish photo, F3–F5
+Others changed food while this chat was idle (8–9 Dec): 39a71ea/8a7f95d (diary bar Edit/Copy/Move on iPhone), 2cf3b43 (number pad opens on tap), e0e4279 (product page no longer shakes), 122a889/56ae0dc (Professional/Soft modes, new pictures), b22c1ca/6d3e33e ("unsaved entry").
+- **OFF product photo.** `https://images.openfoodfacts.org` is the one host added to `img-src` (worker/headers.js = public/_headers, SECURITY.md, PROVIDER table in docs-match-code). `offFood` keeps `food.img` only if it matches that host (`offImage`); `foodThumb(x,size)` draws it over the mannequin (class `in` on load, `onerror` removes it). Fields `image_front_small_url,image_small_url` are asked from the legacy search and the v2 product call only; search-a-licious is not asked (its `fields` support was not verifiable) — add there if it accepts them.
+- **F3** OFF plausibility (`offFits`, food-sources.js): kJ slip (kcal ≈ kJ) is converted; impossible rows (>900 kcal, a macro >100 g, p+c+f >105 g) are dropped; a row whose kcal does not match Atwater from its macros gets `food.chk {by,was}` and the product page shows the `food.doubtful` line. Real OFF replies: none of 12 doubted.
+- **F4** densities (food.js `liquidDensity`, `densityFromPortions`): USDA/base drinks open in ml with the density from their own cup/fl oz/tbsp/tsp portion, else by name (milk 1.03, juice/soda 1.04, cream 1.01, wine 0.99), else 1. OFF/label liquids stay 1 ml = 1 unit (their `_100g` is per 100 ml already).
+- **F5** female norms (nutrients.js `NUT_AGE`, `nutRef` with `ctx.age`): magnesium 19–30, iron/calcium 51+, B6 51+, vitamin D 71+ (NIH ODS).
+- **Dish photo.** Chosen from camera/gallery on the dish screen (`#rc_photo`, `rcPhotoRow/File/Drop`), shrunk (`photoShrink(file,720,.8)`), stored in IndexedDB `overhuman-photos` under `dish:<id>`; the dish carries only `ph:1/0` (never deleted). Device-only: on another device the img hides itself and the drawing stays. Copy of a dish starts with `ph:0`; deleting a dish deletes the picture. `hydratePhotos` now raises `in` on a `.ficon` parent. Test: test/food-dish-photo.test.js.
+
 ## Open
 - Golden set: Norfersk photo itself is not in test/fixtures/labels (only its values in food-label.test.js) — needs Ivan's photo.
-- OFF product photos: CSP img-src in worker/headers.js (🛡 zone) blocks images.openfoodfacts.org.
+- OFF photos and search-a-licious: not verified live (sandbox has no egress to OFF); check a barcode scan on overhuman.app after deploy.
 - Drag is verified in Chromium touch emulation only; check on iPhone (hold 420 ms, edge auto-scroll).
 - Meal windows colour legend (mwOn) is no longer drawn in the diary (hours are gone); the gap warning stays.
-- Dish photo not done.
-- design-audit rest: F3 OFF plausibility, F4 densities, F5 female norms.
+- F3–F5 were not defined in the audits (only named in food-trust.test.js); read as above — tell me if Ivan meant something else.
+- Dish photo is not copied when a dish is duplicated, and is not kept in the unfinished-form draft (a blob).
 
 ## Pitfalls
 - Service worker controls the page: page.route can't intercept same-origin fetches after it takes control; route before SW control.

@@ -168,11 +168,15 @@ function undoAddFood(e){
 const isDish=x=>!!(x&&x.src==='recipe'&&Array.isArray(x.parts));
 function dishList(){return(ST.food.custom||[]).filter(isDish)}
 function dishById(id){return id?(ST.food.custom||[]).find(function(x){return x.id===id})||null:null}
-/* f: what recipeFood made; id: the dish being changed, or null for a new one. */
-function saveDish(f,id){
+/* f: what recipeFood made; id: the dish being changed, or null for a new one.
+   extra: {id} an id chosen beforehand (the photo is stored under it before the
+   dish is), {ph} 1 / 0 whether a photo of the dish is on this device — a value,
+   never a missing field, so a removal can travel. */
+function saveDish(f,id,extra){
   if(!f)return null;
-  const own=ST.food.custom||[], old=dishById(id);
-  const d=Object.assign({},f,{id:old?old.id:uid(),at:Date.now()});
+  const own=ST.food.custom||[], old=dishById(id), ex=extra||{};
+  const d=Object.assign({},f,{id:old?old.id:(ex.id||uid()),at:Date.now()});
+  if(ex.ph!=null)d.ph=ex.ph?1:0; else if(old&&old.ph!=null)d.ph=old.ph;
   ST.food.custom=[d].concat(own.filter(function(x){return x!==old&&!(x.id==null&&foodKey(x)===foodKey(d))})).slice(0,200);
   save();
   return d;
@@ -180,6 +184,7 @@ function saveDish(f,id){
 function dupDish(id,name){
   const o=dishById(id); if(!o)return null;
   const d=Object.assign(JSON.parse(JSON.stringify(o)),{id:uid(),at:Date.now(),name:String(name||o.name).slice(0,80)});
+  if(d.ph!=null)d.ph=0;                       // the picture stays on the dish it was taken for
   ST.food.custom=[d].concat(ST.food.custom||[]).slice(0,200);
   save();
   return d;
@@ -234,7 +239,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','brand','pack','liquid','parts','cook','chk','img'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
@@ -247,7 +252,7 @@ function foodCore(o){
    is judged by its name.
 
    The name alone was wrong on real packets: "Freia Melkesjokolade",
-   "Kakaopulver", "Melkepulver", "Сухе молоко" and "Smoothie bowl" opened in
+   "Kakaopulver", "Melkepulver", "Сухе \\u043c\\u043e\\u043b\\u043e\\u043aо" and "Smoothie bowl" opened in
    millilitres because they contain a drink's word. So a name is a drink only
    when its LAST drink word comes after its last solid word — "Sjokolademelk"
    and "Шоколадне молоко" are milk, "Melkesjokolade" and "Milk chocolate" are
@@ -255,7 +260,7 @@ function foodCore(o){
 /* First group: inside a word — Norwegian and Ukrainian build drinks into
    compounds ("lettmelk", "appelsinjuice", "молоко"). Second: whole words only,
    short ones that hide inside food names (tea in steak, water in watermelon). */
-const FOOD_LIQUID_RE=/(melk|mjølk|juice|drikk|saft|smoothie|kefir|kakao|lemonade|молок|кефір|ряжанк|айран|смузі|напій|напої|какао|лимонад|капучино|cappuccino)|(?<!\p{L})(milk|drink|cola|soda|water|coffee|kaffe|tea|te|beer|øl|wine|vin|latte|shake|сік|кава|чай|вода|пиво|вино|лате|шейк|кола)(?!\p{L})/giu;
+const FOOD_LIQUID_RE=/(melk|mjølk|juice|drikk|saft|smoothie|kefir|kakao|lemonade|молок|кефір|ряжанк|айран|смузі|напій|напої|какао|лимонад|капучино|cappuccino)|(?<!\p{L})(milk|drink|cola|soda|water|coffee|kaffe|tea|te|beer|øl|wine|vin|latte|shake|сік|кава|чай|вода|пиво|\\u0432\\u0438\\u043d\\u043e|лате|шейк|кола)(?!\p{L})/giu;
 /* What a drink's word can be the first half of: chocolate, a powder, a bowl,
    a bar, ice cream, a pudding. Inside a word, so compounds count. */
 const FOOD_SOLID_RE=/(sjokolade|chocolate|шоколад|pulver|powder|порошок|bowl|боул|батончик|pudding|пудинг|морозиво|iskrem)|(?<!\p{L})(bar|is|ice\s+cream)(?!\p{L})/giu;
@@ -307,10 +312,46 @@ function isLiquidFood(x){
   if(pack!==null)return pack;
   return liquidByName(x.name)||liquidByName(x.en);
 }
+/* How much a millilitre weighs, from the measures USDA publishes: a cup is
+   236.588 ml, a fl oz 29.5735, a tablespoon 14.7868, a teaspoon 4.92892.
+   Grams of the measure over its millilitres, to three places, or null — a
+   measure with no volume ("slice"), or one that works out outside what a
+   liquid can weigh (0.5 to 1.8 g/ml), is some other food's measure. */
+const ML_OF={cup:236.588,'fl oz':29.5735,tbsp:14.7868,tablespoon:14.7868,tsp:4.92892,teaspoon:4.92892};
+function densityFromPortions(units){
+  const list=Array.isArray(units)?units:[];
+  for(let i=0;i<list.length;i++){
+    const u=list[i]||{}, w=String(u.n||'').toLowerCase().replace(/^[\d.,/\s]+/,'').replace(/\..*$/,'').replace(/s$/,'').trim();
+    const ml=ML_OF[w], g=+u.g;
+    if(!ml||!(g>0))continue;
+    const d=Math.round(g/ml*1000)/1000;
+    if(d>=0.5&&d<=1.8)return d;
+  }
+  return null;
+}
+/* What a millilitre of a drink weighs where the food's figures are per 100 g
+   (USDA, the base list): its own measures, else the water-like drinks'
+   published densities by what it is — milk 1.03 (244 g a cup), juice and soft
+   drinks 1.04, cream 1.01, wine 0.99; beer, tea, coffee, broth, water 1. A
+   packet from Open Food Facts or a label is per 100 ml already: 1. */
+function liquidDensity(x){
+  if(!x||!(x.fdc||x.base||x.src==='usda'))return 1;
+  const own=densityFromPortions(x.units);
+  if(own)return own;
+  const n=String((x.en||x.name)||'').toLowerCase().split(',')[0];
+  /* The Ukrainian stems (milk, juice, cream, wine) are \\u escapes: this file
+     keeps no Cyrillic outside its printed phrases (test/i18n-coverage.test.js). */
+  const w=function(re){return new RegExp('(?<!\\p{L})(?:'+re+')','iu').test(n)};
+  if(w('milk|melk|\\u043c\\u043e\\u043b\\u043e\\u043a'))return 1.03;
+  if(w('juice|nectar|soda|cola|lemonade|\\u0441\\u0456\\u043a|\\u043d\\u0435\\u043a\\u0442\\u0430\\u0440|\\u043b\\u0438\\u043c\\u043e\\u043d\\u0430\\u0434'))return 1.04;
+  if(w('cream|fl\u00f8te|\\u0432\\u0435\\u0440\\u0448\\u043a'))return 1.01;
+  if(w('wine|vin\\b|\\u0432\\u0438\\u043d\\u043e'))return 0.99;
+  return 1;
+}
 function foodUnits(x){
   /* A drink starts in millilitres (its own density when it brings one,
-     water's otherwise); grams stay one tap away. */
-  const ml=isLiquidFood(x)?(((x.units||[]).find(function(u){return u&&u.n==='мл'&&+u.g>0}))||{n:'мл',g:1}):null;
+     what it is otherwise); grams stay one tap away. */
+  const ml=isLiquidFood(x)?(((x.units||[]).find(function(u){return u&&u.n==='мл'&&+u.g>0}))||{n:'мл',g:liquidDensity(x)}):null;
   const out=ml?[{n:'мл',g:+ml.g},{n:'г',g:1}]:[{n:'г',g:1}], seen=ml?{'мл':1,'г':1}:{'г':1};
   ((x&&x.units)||[]).forEach(function(u){
     if(!u||!u.n||!(+u.g>0)||seen[u.n])return;

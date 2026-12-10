@@ -253,7 +253,7 @@ function claims(doc) {
     'api.anthropic.com': 'Anthropic', 'api.deepseek.com': 'DeepSeek', 'api.resend.com': 'Resend',
     'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
-    '*.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
+    '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     'connect.garmin.com': 'Garmin', 'diauth.garmin.com': 'Garmin', 'apis.garmin.com': 'Garmin', 'personal.connectapi.garmin.com': 'Garmin',
   };
   const NOT_THIRD = {
