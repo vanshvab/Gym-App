@@ -63,6 +63,10 @@ t('every combination of choices gives a draft that keeps every rule',()=>{
       const slots=[];r.days.forEach(d=>d.slots.forEach(s=>{if(ex(s.exId).pri.indexOf(k)>=0)slots.push(s)}));
       /* The minutes may leave a muscle under MEV, and then the draft names it
          (T38: the plan never claims a volume the time cannot hold). */
+      /* A priority holds the rest at maintenance by design (RP specialization):
+         under MEV is then said once for all of them, and not below MV. */
+      const zone=prio.length?(A.FOCUS[A.draftFocus(prio[0])]||{mus:[]}).mus:[];
+      if(prio.length&&zone.indexOf(k)<0&&v>0&&v<L.mev&&r.flags.some(f=>f.key==='draft.flagMaint'&&f.mus.indexOf(k)>=0))return;
       if(v>0&&v<L.mev&&slots.some(s=>s.sets<6))ok(r.flags.some(f=>f.t==='Нижче MEV через час'&&f.mus.indexOf(k)>=0),tag+' '+k+' '+v+' under MEV '+L.mev+' with room to add, and nobody says it is the time');
       if(!v)ok(r.flags.some(f=>f.t==='Без прямих сетів'&&f.mus.indexOf(k)>=0),tag+' '+k+' has no sets and nobody says so');
     });
@@ -96,6 +100,23 @@ t('the block a draft opens with is as long as the level asked for: new 6, interm
   A.ST.profile.goal='bulk';A.ST.learn={on:true,dec:{'weeks:gain':{choice:'accept',v:5,at:1}}};
   is(A.draftPlan(r,{level:'new'}).weeks,5,'an accepted learned length outranks the level: ');
   A.ST.learn={on:true,dec:{}};A.ST.draftIn=null;
+});
+t('a priority muscle: the rest of the week stays at maintenance, as the specialization is written',()=>{
+  /* Algorithm audit A1, P1-2. What the lifter saw: "chest" as the priority on
+     4 days and 90 minutes — the library's chest focus (programs.js, RP
+     specialization: the chosen muscle between MEV and MAV, everything else at
+     maintenance, at or above MV) — came back with back, side delts and calves
+     raised to MEV, then 8 sets cut for time, biceps left at 4 — under the 6 the
+     focus wrote and under its maintenance (MV 6). The written week fits the 90
+     minutes (45–80 by the time model), so nothing should move. Expected: the
+     week exactly as written, counted here from the real library. */
+  const inp={goal:'bulk',days:4,min:90,level:'mid',prio:['chest']};
+  const written=direct(A.programDays('uls','chest',4)), r=A.draftRule(inp), got=direct(r.days);
+  is(written,{chest:14,back:6,sdelt:6,biceps:6,triceps:4,quads:6,hams:4,calves:4},'ASSUMPTION BROKEN: the written chest focus ');
+  is(got,written,'the drafted week: ');
+  /* every muscle outside the zone is at or above its maintenance (MV) */
+  Object.keys(got).forEach(k=>{if(k!=='chest')ok(got[k]>=A.lm(k).mv,k+' '+got[k]+' under its MV '+A.lm(k).mv)});
+  ok(r.flags.some(f=>f.key==='draft.flagMaint'),'the draft does not say the rest is held at maintenance');
 });
 t('a priority muscle gets more than it would without it',()=>{
   const a=direct(A.draftRule({goal:'bulk',days:4,min:75,level:'mid',prio:[]}).days).biceps||0;
