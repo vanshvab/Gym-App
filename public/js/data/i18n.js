@@ -15,69 +15,68 @@ const DICT={"Усе на місці — нічого не обходжу.": "Eve
 Object.assign(DICT,{"Видалені раніше вручну, тож не повертаю:": "Deleted by hand before, so not brought back:", "пам’ять браузера заповнена — імпорт не вміщається": "the browser's storage is full — the import does not fit"});
 Object.assign(DICT,{"архів в архіві завеликий, щоб розпакувати його на телефоні — розпакуй зовнішній і обери цей окремо": "the archive inside the archive is too big to unpack on a phone — unpack the outer one and pick this one on its own", "не вдалося прочитати:": "could not be read:", "Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.": "Part of the archive with workout files was skipped: it is too big to unpack on a phone. Strength sets from it were not taken."});
 Object.assign(DICT,{"активності, сон і відновлення": "activities, sleep and recovery", "Архіви zip теж: розпакую прямо на телефоні. Garmin: garmin.com → Акаунт → Керування даними → Експорт даних. Прийде лист із посиланням на архів — обирай його тут як є, розпаковувати не треба. Візьму активності з підходами силових, сон, HRV, пульс спокою, Body Battery, готовність і навантаження. Решту архіву не читаю.": "Zip archives too: I unpack them right on the phone. Garmin: garmin.com → Account → Data Management → Export Your Data. An email arrives with a link to the archive — pick it here as it is, no need to unpack it. I take activities with strength sets, sleep, HRV, resting heart rate, Body Battery, readiness and training load. The rest of the archive is not read.", "цей браузер не вміє розпаковувати zip — онови iOS або браузер": "this browser cannot unpack zip — update iOS or the browser", "архів пошкоджений або це не zip": "the archive is damaged or not a zip", "Garmin: читаю підсумки": "Garmin: reading summaries", "Garmin: шукаю підходи силових": "Garmin: looking for strength sets", "в архіві Garmin не знайшлось ні активностей, ні днів": "the Garmin archive has neither activities nor days", "архів Garmin не вдалося прочитати": "the Garmin archive could not be read", "Розпаковую": "Unpacking", "файл в архіві не вдалося розпакувати": "a file in the archive could not be unpacked", "архів в архіві не вдалося розпакувати": "an archive inside the archive could not be unpacked", "в архіві немає файлів, які я вмію читати": "the archive has no files I can read", "— експорт даних,": "— data export,", "Не беру": "Not taking", "активностей:": "activities:", "днів сну й відновлення:": "days of sleep and recovery:", "· силових": "· strength", ", з них із підходами": ", of them with sets", "· сон, HRV, пульс спокою, Body Battery, готовність, навантаження": "· sleep, HRV, resting heart rate, Body Battery, readiness, training load", "Не тренування, тож не беру:": "Not training, so not taken:", "(польоти, дихальні вправи, переходи тріатлону).": "(flights, breathwork, triathlon transitions).", "Силових без файла з підходами:": "Strength sessions without a sets file:", ". Для них лишаю те, що дав підсумок Garmin: вправа, сети, повтори, найбільша вага.": ". For those I keep Garmin's summary: exercise, sets, reps, top weight.", "Активностей": "Activities", "З підходами": "With sets", "Днів відновлення": "Days of recovery", "Активності — на екрані «Активності», там само картка відновлення.": "Activities are on the Activities screen, with the recovery card.", "Вправ:": "Exercises:", "7 дн:": "7 d:", "оцінка": "score", "мс": "ms", "Пульс спокою": "Resting HR", "після сну": "after sleep", "Готовність": "Readiness", "Останні дані:": "Latest data:", "Ходьба": "Walk"});
-let TRRE=null;
+let TRIE=null;
 
 /* The language itself — detectLang(), LANGUAGE(), LOC() — and the keyed text,
    t('area.key'), live in core/lang.js. This file is the old way: Ukrainian
    rendered output translated into English phrase by phrase, for the screens
    not yet moved to keys. */
-/* One pass, built as a trie.
-   The dictionary holds about 1900 phrases, and this used to compile them as
-   a flat alternation in which EVERY branch carried its own lookbehind:
-   (?<!\p{L})phrase one(?!\p{L})|(?<!\p{L})phrase two(?!\p{L})|…
-   At every position in the HTML the engine then re-tested a lookbehind up to
-   1900 times before it could move on. A redraw of the profile screen in
-   English cost 23ms on a laptop, which on a phone is the better part of a
-   tenth of a second on every tap, and the app felt slow when the rest of the
-   render was under 2ms.
+/* One pass over the text, walking a trie of the phrases.
 
-   Two changes, both of which keep the meaning exactly:
+   It used to be one regular expression built from the trie: 176 KB of
+   pattern for the ~4 300 phrases. Fast once compiled, but compiling it was
+   the slowest thing the app did: on a cold start in English (a fresh
+   process, phone-speed CPU) building it, compiling it and its first run took
+   ~2.1 s — DOMContentLoaded 3.1–3.3 s against 0.9–1.2 s in Ukrainian
+   (claude/qa/perf-2026-12-11.md). English is the main language (Ivan), so
+   every start paid it.
 
-   The guards move outside. A phrase must not begin or end inside a word, but
-   only when its own first or last character is a letter or digit — so the
-   keys fall into four groups by which guards they need, and each group gets
-   ONE lookbehind and one lookahead around the whole of it instead of one per
-   phrase. Four, not 1900.
-
-   And each group is a trie rather than a list, so shared prefixes are tested
-   once: "Тиждень", "Тиждень росту" and "Тижневий" walk one "Т". The optional
-   suffix is greedy, which still prefers the longest phrase at a position —
-   what sorting by length used to do. */
+   The walk does what the expression did, rule for rule:
+   - left to right; at each position the longest phrase that starts there,
+     then on from its end; no phrase there → one character on;
+   - a phrase whose first character is a letter or a digit does not start
+     right after a letter or digit, and one whose last character is a letter
+     or digit does not end right before one (\p{L} and the ASCII digits, as
+     the expression's guards were); when the longest one breaks its guard, the
+     next shorter one is taken;
+   - by code points, as the expression's u flag did.
+   test/tr-engine.test.js holds it to the old expression on every screen. */
+const TR_EDGE=/[\p{L}\d]/u;
 function buildTR(){
-  const edge=/[\p{L}\d]/u, esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const L='(?<![\\p{L}\\d])', R='(?![\\p{L}\\d])';
-  const root={};
+  const root=Object.create(null);
   Object.keys(DICT).forEach(function(k){
     if(!k)return;
     let n=root;
-    for(const ch of k){ n=n[ch]||(n[ch]={}) }
-    n['']=1;     // a phrase ends here. Not `_`: that is a character phrases contain ("цифри, _"), and it collided
+    for(const ch of k){ n=n[ch]||(n[ch]=Object.create(null)) }
+    n['']=k;     // a phrase ends here; the key itself, so the walk need not slice to look it up
   });
-  /* `ch` is the character that led into this node, which is the last
-     character of any phrase ending here — so this is where its right-hand
-     guard belongs. A node that both ends a phrase and continues into longer
-     ones offers the continuations first, and the bare guard last: the
-     alternation is ordered, so the longest phrase at a position still wins,
-     which is what sorting the old flat list by length achieved. */
-  function walk(n,ch){
-    const alts=Object.keys(n).filter(c=>c!=='').map(c=>esc(c)+walk(n[c],c));
-    if(n['']){
-      const g=edge.test(ch)?R:'';
-      return alts.length?'(?:'+alts.join('|')+'|'+g+')':g;
+  TRIE=root;
+}
+/* The code point at i (one or two UTF-16 units) and the one before i. */
+function trCp(s,i){const c=s.charCodeAt(i);return(c&0xFC00)===0xD800&&i+1<s.length&&(s.charCodeAt(i+1)&0xFC00)===0xDC00?s.substr(i,2):s[i]}
+function trCpBefore(s,i){if(i<=0)return'';const c=s.charCodeAt(i-1);return(c&0xFC00)===0xDC00&&i>=2&&(s.charCodeAt(i-2)&0xFC00)===0xD800?s.substr(i-2,2):s[i-1]}
+/* Every phrase of the dictionary in `s` replaced by its English. */
+function trWalk(s){
+  TRIE||buildTR();
+  const n=s.length;
+  let out='', last=0, i=0;
+  while(i<n){
+    const c0=trCp(s,i), first=TRIE[c0];
+    if(!first||(TR_EDGE.test(c0)&&TR_EDGE.test(trCpBefore(s,i)))){i+=c0.length;continue}
+    let node=first, ch=c0, j=i+c0.length, best=null, end=i;
+    for(;;){
+      if(node['']!==undefined&&!(TR_EDGE.test(ch)&&j<n&&TR_EDGE.test(trCp(s,j)))){best=node[''];end=j}
+      if(j>=n)break;
+      const nx=trCp(s,j), down=node[nx];
+      if(!down)break;
+      node=down; ch=nx; j+=nx.length;
     }
-    if(!alts.length)return'';
-    return alts.length===1?alts[0]:'(?:'+alts.join('|')+')';
+    if(best===null){i+=c0.length;continue}
+    const en=DICT[best];
+    out+=s.slice(last,i)+(en!==undefined?en:best);
+    last=i=end;
   }
-  /* The left-hand guard goes on each first character, so it is tested once
-     per distinct opening letter rather than once per phrase. */
-  const tops=Object.keys(root).filter(c=>c!=='')
-    .map(c=>(edge.test(c)?L:'')+esc(c)+walk(root[c],c));
-  try{ TRRE=new RegExp('(?:'+tops.join('|')+')','gu') }
-  catch(e){
-    const srt=Object.keys(DICT).sort((a,b)=>b.length-a.length);
-    TRRE=new RegExp('(?:'+srt.map(k=>(edge.test(k[0])?L:'')+esc(k)+
-      (edge.test(k[k.length-1])?R:'')).join('|')+')','gu');
-  }
+  return last?out+s.slice(last):s;
 }
 /* iOS offers to fill in a saved password, a credit card or an address above
    the keyboard whenever it cannot tell what a field is for. A field with no
@@ -131,16 +130,14 @@ function tr(s){
   if(s==null)return s;
   let out=String(s);
   if(LANGUAGE()==='en'){
-    TRRE||buildTR();
-    const rep=function(m){return DICT[m]!==undefined?DICT[m]:m};
-    if(out.indexOf(U0)<0)out=out.replace(TRRE,rep);
+    if(out.indexOf(U0)<0)out=trWalk(out);
     else out=out.split(U0).map(function(chunk,i){
-      if(i===0)return chunk.replace(TRRE,rep);
+      if(i===0)return trWalk(chunk);
       const j=chunk.indexOf(U1);
       /* An opening fence with no close is a bug upstream, not a reason to
          mangle the rest of the page: leave that chunk as it is. */
       if(j<0)return chunk;
-      return chunk.slice(0,j)+chunk.slice(j+1).replace(TRRE,rep);
+      return chunk.slice(0,j)+trWalk(chunk.slice(j+1));
     }).join('');
   } else if(out.indexOf(U0)>=0){
     out=out.split(U0).join('').split(U1).join('');
@@ -156,8 +153,7 @@ function bothLangs(s,key){
   if(key&&typeof STR!=='undefined'&&STR[key]){const e=STR[key];return{en:String(e.en),uk:String(e.uk!=null&&e.uk!==''?e.uk:e.en)}}
   if(s==null)return{uk:'',en:''};
   const x=String(s);
-  TRRE||buildTR();
-  return{uk:x,en:DICT[x]!==undefined?DICT[x]:x.replace(TRRE,function(m){return DICT[m]!==undefined?DICT[m]:m})};
+  return{uk:x,en:DICT[x]!==undefined?DICT[x]:trWalk(x)};
 }
 /* Everything on screen is redrawn in the new language, not only the view:
    an open sheet and the rest timer too, and a toast worded in the old one goes. */
