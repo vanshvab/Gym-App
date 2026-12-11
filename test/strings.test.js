@@ -124,6 +124,15 @@ const FAMILIES={
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=MUS_GROUPS.map(g=>g.k)',c);
     return c.IDS;},
 };
+/* Key families keyed by a catalogue id that cover only SOME ids: a movement's own technique and corrected
+   name (domain/exercise-text.js), written range by range as the catalogue audit goes. A key must name a
+   movement that exists; a movement need not have one. */
+const catIds=()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
+  vm.runInContext(['domain/muscles.js','domain/catalog.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.IDS=CAT.map(e=>e.id)',c);
+  return c.IDS;};
+const PARTIAL={};
+['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.']
+  .forEach(p=>{PARTIAL[p]=catIds});
 /* Every source file except the string tables and the engine itself. */
 function sources(){
   const out=[];
@@ -156,8 +165,13 @@ test('every key is used somewhere in the code',()=>{
      listed in FAMILIES below, where its keys are checked against the ids. */
   const fam=new Set();
   SRC.forEach(f=>{const re=/(['"])([a-z][\w-]*\.[\w-]+\.)\1\s*\+/g; let m; while((m=re.exec(f.src)))fam.add(m[2])});
-  none(keys.filter(k=>!used.has(k)&&!Array.from(fam).some(p=>k.indexOf(p)===0&&FAMILIES[p])),'key(s) defined and never used');
+  none(keys.filter(k=>!used.has(k)&&!Array.from(fam).some(p=>k.indexOf(p)===0&&(FAMILIES[p]||PARTIAL[p]))),'key(s) defined and never used');
 });
+
+Object.keys(PARTIAL).forEach(prefix=>test('every '+prefix+'<id> key names a movement of the catalogue',()=>{
+  const ids=PARTIAL[prefix]();
+  none(keys.filter(k=>k.indexOf(prefix)===0&&ids.indexOf(k.slice(prefix.length))<0).map(k=>k+' has no catalogue entry'),'key(s) for a movement that does not exist');
+}));
 
 Object.keys(FAMILIES).forEach(prefix=>test('every catalogue id has its '+prefix+'<id> key, and no key outlives its id',()=>{
   const ids=FAMILIES[prefix](), have=keys.filter(k=>k.indexOf(prefix)===0).map(k=>k.slice(prefix.length));
