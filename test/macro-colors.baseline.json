@@ -1,0 +1,5 @@
+[
+ "js/ui/screen-food.js: [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]",
+ "js/ui/screen-food.js: const DASH_MACROS=[['kcal','var(--hi)'],['p','var(--signal)'],['f','var(--warn)'],['c','var(--cool)']];",
+ "js/ui/screen-food.js: const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6"
+]

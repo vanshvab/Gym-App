@@ -71,7 +71,14 @@
      violet, resolved here so a tile that redefines --bm-hi still reaches it. */
   --pick:var(--bm-hi);
   /* protein, fat, carbohydrate — the same three wherever a macro is drawn */
-  --mp:#F08A6C; --mf:#EFC45E; --mc:#6BC48E;
+  /* The three macros, one colour each everywhere in the app (Ivan, 11 Dec, decisions M1): protein blue, fat orange,
+     carbohydrate aqua-green — picked by computation so they stay apart with every common colour blindness and by lightness;
+     each at least 3:1 on the page and on a card in its theme (test/macro-colors.test.js). Over the target is NOT a
+     colour change: the part past the target is hatched with --macro-over-hatch and marked with --macro-over. */
+  --macro-protein:#3A57E9; --macro-fat:#E69F00; --macro-carbs:#68DFD5;
+  --macro-over:var(--fg);
+  --macro-over-hatch:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--bg) 55%,transparent) 3px 5px);
+  --mp:var(--macro-protein); --mf:var(--macro-fat); --mc:var(--macro-carbs);
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
@@ -82,6 +89,7 @@
     --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
     --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
+  --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
@@ -95,6 +103,7 @@
   --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
   --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
+  --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
@@ -3175,6 +3184,8 @@ html.kb body{padding-bottom:0}
 /* a block group after the More tiles (More · Data, new design) keeps the block gap */
 .metiles+.k-blocks{margin-top:var(--sp-6)}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
+.k-group{display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.k-group>.k-sec{margin:0}
 .k-list{background:var(--tile);border-radius:var(--r);overflow:hidden}
 .k-row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);
   border-bottom:1px solid var(--line);color:var(--fg);font:inherit;font-size:var(--fs-md);text-align:left;background:none}
