@@ -11,8 +11,10 @@
    the formula in docs/redesign/load-model.md 2.1:
      rate at a heart rate  = w(hr) / w(threshold) × 100 per hour,
      w(hr) = x · 0.64 · e^(1.92·x),  x = (hr − rest) / (max − rest)
-     zone mid-points 55 / 65 / 75 / 85 / 95 % of max (104.5 / 123.5 / 142.5 /
-     161.5 / 180.5 beats with max 190)
+     zone mid-points 55 / 65 / 75 / 85 / 95 % of the WATCH's maximum — the
+     median, over the 24 months to the date, of avgHR ÷ time-weighted zone
+     mid-point on activities whose zones cover their duration (A3 audit D1;
+     worked out in Python beside this file's figures, and as the walk below)
    The whole-history check compares with an independent walk written in this
    file from the same document, never with what the code returned.
 
@@ -61,33 +63,34 @@ const actOn=(date,type)=>{const l=A.ST.activities.filter(a=>a.date===date&&a.typ
 
 /* ---------- single sessions, by hand ---------- */
 load(true);
-t('a 22.7-min run (zones 87/478/774/23 s, rest 52.5) is 16.7',()=>{
+t('a 22.7-min run (zones 87/478/774/23 s, rest 52.5) is 18.8',()=>{
   /* rest: 30 mornings to 2025-07-28 sum to 1574 → 52.5; reserve 137.5
      threshold x = 116.5/137.5 = 0.84727, w = 0.84727·0.64·e^1.62676 = 2.7584
-     rates (x at 104.5/123.5/142.5/161.5): 18.14 / 32.29 / 53.36 / 84.26 per hour
-     (87·18.14 + 478·32.29 + 774·53.36 + 23·84.26) / 3600 = 60 248 / 3600 = 16.74 */
+     watch base 196.34 (169 covered activities); mid-points 108.0 / 127.6 / 147.3 / 166.9
+     rates 20.32 / 36.18 / 60.03 / 95.33 per hour
+     (87·20.32 + 478·36.18 + 774·60.03 + 23·95.33) / 3600 = 67 717 / 3600 = 18.81 */
   const r=A.loadOfAct(actOn('2025-07-28','run'));
-  is(r.src,'zones'); is(r.est,false); near(r.load,16.74);
+  is(r.src,'zones'); is(r.est,false); near(r.load,18.81);
 });
-t('a 14.4-min ride (zones 92/377/159 s, rest 52.7) is 6.2',()=>{
-  /* rest: 1582/30 = 52.7; rates 18.07 / 32.22 / 53.30
-     (92·18.07 + 377·32.22 + 159·53.30) / 3600 = 22 285 / 3600 = 6.19 */
+t('a 14.4-min ride (zones 92/377/159 s, rest 52.7) is 6.9',()=>{
+  /* rest: 1582/30 = 52.7; base 196.33 (168); rates 20.25 / 36.11 / 59.97
+     (92·20.25 + 377·36.11 + 159·59.97) / 3600 = 25 012 / 3600 = 6.95 */
   const r=A.loadOfAct(actOn('2025-04-25','bike'));
-  is(r.src,'zones'); near(r.load,6.19);
+  is(r.src,'zones'); near(r.load,6.95);
 });
-t('a 75-min hard run (mostly zone 4, rest 50.8) is 97.2',()=>{
-  /* rest: 1525/30 = 50.8; rates 18.66 / 32.84 / 53.83 / 84.45 / 128.59
-     (6·18.66 + 37·32.84 + 1085·53.83 + 3233·84.45 + 133·128.59) / 3600
-     = 349 862 / 3600 = 97.18 */
+t('a 75-min hard run (mostly zone 4, rest 50.8) is 108.9',()=>{
+  /* rest: 1525/30 = 50.8; base 195.93 (126); rates 20.71 / 36.47 / 60.01 / 94.66 / 145.03
+     (6·20.71 + 37·36.47 + 1085·60.01 + 3233·94.66 + 133·145.03) / 3600
+     = 391 917 / 3600 = 108.87 */
   const r=A.loadOfAct(actOn('2025-01-05','run'));
-  is(r.src,'zones'); near(r.load,97.18);
+  is(r.src,'zones'); near(r.load,108.87);
 });
-t('a 6 h 53 min hike (rest 52.9) is 183.1, and a long easy day outweighs the hard run',()=>{
-  /* rest: 1588/30 = 52.9; rates 18.01 / 32.15 / 53.25 / 84.21
-     (7385·18.01 + 10749·32.15 + 3191·53.25 + 124·84.21) / 3600
-     = 658 992 / 3600 = 183.05 */
+t('a 6 h 53 min hike (rest 52.9) is 203.6, and a long easy day outweighs the hard run',()=>{
+  /* rest: 1588/30 = 52.9; base 195.84 (105); rates 20.01 / 35.73 / 59.38 / 94.40
+     (7385·20.01 + 10749·35.73 + 3191·59.38 + 124·94.40) / 3600
+     = 733 050 / 3600 = 203.62 */
   const r=A.loadOfAct(actOn('2024-08-24','hike'));
-  is(r.src,'zones'); near(r.load,183.05);
+  is(r.src,'zones'); near(r.load,203.62);
   ok(r.load>A.loadOfAct(actOn('2025-01-05','run')).load,'hike above the 75-min run');
 });
 
@@ -113,12 +116,19 @@ function ref(){
   const D=FIX.days, mean30=date=>{let s=0,n=0;for(let i=0;i<30;i++){const k=new Date(Date.parse(date+'T00:00:00Z')-i*864e5).toISOString().slice(0,10);
     const v=D[k]&&D[k].rhr;if(v!=null){s+=v;n++}}return n>=3?Math.round(s/n*10)/10:60};
   const w=(hr,rest)=>{const x=Math.max(0,(hr-rest)/(190-rest));return x*0.64*Math.exp(1.92*x)};
+  /* the watch's base: avgHR ÷ time-weighted zone mid-point on activities whose
+     zones cover their duration (±2 %, ≥ 10 min), median of the 24 months to the
+     date, at least 5; else the typed maximum 190 */
+  const MIDS=[0.55,0.65,0.75,0.85,0.95], gap=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+  const cov=FIX.acts.filter(a=>{if(!(a.hr>0)||!(a.dur>=10)||!Array.isArray(a.zones))return false;const s=a.zones.reduce((x,z)=>x+(z>0?z:0),0);return s>0&&Math.abs(s-a.dur*60)<=0.02*a.dur*60})
+    .map(a=>{const s=a.zones.reduce((x,z)=>x+(z>0?z:0),0),m=a.zones.reduce((x,z,i)=>x+(z>0?z*MIDS[i]:0),0);return{date:a.date,v:a.hr/(m/s)}});
+  const base=date=>{const v=cov.filter(x=>x.date<=date&&gap(x.date,date)<730).map(x=>x.v).sort((x,y)=>x-y),n=v.length;return n<5?190:n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2};
   const rate=(hr,rest)=>w(hr,rest)/w(169,rest)*100;
   const one=a=>{
     if(!(a.dur>0))return null;
     const h=a.dur/60, rpe=Math.round(+a.rpe), rest=mean30(a.date);
     if(a.type==='strength'){const k=!(rpe>0)?1:rpe<=5?0.7:rpe<=7?0.85:rpe<=8?1:1.15;return h*32*k}
-    if(a.zones&&a.zones.some(z=>z>0)){let L=0;[0.55,0.65,0.75,0.85,0.95].forEach((p,i)=>{if(a.zones[i]>0)L+=a.zones[i]/3600*rate(p*190,rest)});return L}
+    if(a.zones&&a.zones.some(z=>z>0)){let L=0;const B=base(a.date);[0.55,0.65,0.75,0.85,0.95].forEach((p,i)=>{if(a.zones[i]>0)L+=a.zones[i]/3600*rate(p*B,rest)});return L}
     if(a.hr>0)return h*rate(a.hr,rest);
     if(rpe>=1&&rpe<=10)return h*RPE_RATE[rpe];
     return null;

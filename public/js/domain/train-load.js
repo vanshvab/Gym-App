@@ -9,7 +9,9 @@
         pace (run)     t × (v / threshold)² × 100, flat ground only
         pace (swim)    t × (v / critical speed)³ × 100
         heart rate     Banister's weighting (Morton 1990), zones first,
-                       scaled so an hour at the threshold heart rate is 100
+                       scaled so an hour at the threshold heart rate is 100;
+                       a watch's zones are read against the maximum the
+                       watch itself uses (loadZoneBase), not the app's
         effort         t × rate(RPE)               (Foster 2001)
       t in hours. A logged gym session is counted from its sets (2.2); a
       watch's strength session with no sets from its time. Nothing known:
@@ -50,16 +52,51 @@ function loadHr(min,hr,P){
   return min/60*loadHrHour(hr,P);
 }
 /* Time in the watch's five zones, each counted at its mid-point (55, 65,
-   75, 85, 95 % of max). Zones are taken as given: when a watch reports more
-   time in zones than the session lasted, nothing is subtracted — a negative
-   stretch "below zone 1" would be a number nobody lived. Time the zones do
-   not cover is below zone 1 and adds nothing. */
+   75, 85, 95 % of the heart rate the zones are percent of — `base`, the
+   person's maximum unless said otherwise). Zones are taken as given: when a
+   watch reports more time in zones than the session lasted, nothing is
+   subtracted — a negative stretch "below zone 1" would be a number nobody
+   lived. Time the zones do not cover is below zone 1 and adds nothing. */
 const LOAD_ZMID=[0.55,0.65,0.75,0.85,0.95];
-function loadZones(zonesSec,durMin,P){
+function loadZones(zonesSec,durMin,P,base){
   if(!loadHrOk(P)||!Array.isArray(zonesSec))return 0;
+  const B=base>0?base:P.max;
   let L=0;
-  for(let i=0;i<5;i++){const s=+zonesSec[i];if(s>0)L+=s/3600*loadHrHour(LOAD_ZMID[i]*P.max,P)}
+  for(let i=0;i<5;i++){const s=+zonesSec[i];if(s>0)L+=s/3600*loadHrHour(LOAD_ZMID[i]*B,P)}
   return L;
+}
+/* What the watch's zones are percent of. A watch counts its zones against
+   the maximum set ON THE WATCH, which is not the app's (the third highest
+   seen, a typed value, the age formula). Read against the app's own, the
+   owner's real history lost about a tenth of every zone Load (A3 audit, D1):
+   his watch's zones sit on ≈199, the app's maximum was 174–192.
+   So it is read off the watch's own records: on an activity whose zones
+   cover its whole duration, the time-weighted mid-point of the zones is the
+   average heart rate, so  base = average HR ÷ Σ(time × mid-point) / Σ time.
+   The median of those of the 24 months up to the date, from at least 5 such
+   activities; fewer: null, and the person's maximum stands as before. An
+   estimate, recomputed from history every time, never stored. Recorded by
+   this app over Bluetooth (source 'ble'): those zones are the app's own
+   maximum already (ble-session.js), so they never feed this and never use it. */
+const LOAD_ZB={MIN:5,COVER:0.02,MIN_DUR:10,DAYS:730};
+const loadZbOwn=a=>!!a&&a.source!=='ble';
+function loadZoneBase(date){
+  return stMemo('loadZoneBase',[date],function(){
+    const all=stMemo('loadZoneBaseAll',[],function(){
+      const out=[];
+      (Array.isArray(ST.activities)?ST.activities:[]).forEach(function(a){
+        if(!loadZbOwn(a)||!a.date||!(a.hr>0)||!(a.dur>=LOAD_ZB.MIN_DUR)||!Array.isArray(a.zones))return;
+        let sum=0,mid=0;
+        for(let i=0;i<5;i++){const s=+a.zones[i];if(s>0){sum+=s;mid+=s*LOAD_ZMID[i]}}
+        if(!(sum>0)||Math.abs(sum-a.dur*60)>LOAD_ZB.COVER*a.dur*60)return;
+        out.push({date:a.date,v:a.hr/(mid/sum)});
+      });
+      return out;
+    });
+    const v=all.filter(x=>x.date<=date&&loadDiff(x.date,date)<LOAD_ZB.DAYS).map(x=>x.v).sort((x,y)=>x-y), n=v.length;
+    if(n<LOAD_ZB.MIN)return null;
+    return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
+  });
 }
 
 /* ---------- one activity ---------- */
@@ -88,7 +125,7 @@ function loadOfAct(a,P,T){
   if(a.type==='swim'&&a.dist>0&&T.css>0)
     return{load:t*Math.pow(a.dist*1000/(a.dur*60)/T.css,3)*100,src:'pace',est:false};
   if(loadHrOk(P)){
-    if(Array.isArray(a.zones)&&a.zones.some(z=>z>0))return{load:loadZones(a.zones,a.dur,P),src:'zones',est:!!P.est};
+    if(Array.isArray(a.zones)&&a.zones.some(z=>z>0))return{load:loadZones(a.zones,a.dur,P,loadZbOwn(a)?loadZoneBase(d):null),src:'zones',est:!!P.est};
     if(a.hr>0)return{load:loadHr(a.dur,a.hr,P),src:'hr',est:!!P.est};
   }
   if(!eb&&rpe>=1&&rpe<=10)return{load:t*LOAD.RPE_RATE[rpe],src:'rpe',est:false};
