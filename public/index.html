@@ -3271,7 +3271,10 @@ body:has(.obn) .appbar{display:none}
 html:has(.obn){--nav-h:0px}
 body:has(.obn){padding-bottom:0}
 .obn .k-body>.k-tgroup{margin-bottom:calc(var(--sp-4) - var(--sp-6))}
-.obn .k-bar .k-btn.primary{flex:1}
+.obn .k-bar{justify-content:flex-end}
+.obn .k-bar>.obn-cta{flex:0 0 auto;width:56px;height:56px;padding:0;border-radius:28px;overflow:hidden;white-space:nowrap}
+.obn .k-bar>.obn-cta.wide{flex:1 1 auto;width:auto;padding:0 var(--sp-5)}
+.obn-ctal{display:inline-flex;align-items:center;justify-content:center;min-width:0}
 .obn .k-headr{flex:1;min-width:0;justify-content:flex-end}
 .obn-prog{flex:1;display:flex;gap:var(--sp-1);min-width:0;max-width:200px}
 .obn-prog i{flex:1;height:4px;border-radius:2px;background:var(--ctl)}

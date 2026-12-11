@@ -22,6 +22,20 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   t('the flag on: the new first run opens on its welcome',()=>{});
   is(await pg.$('.obn-welcome')!==null,true,'welcome drawn:');
+  /* The main button is not redrawn in place: "Start" shrinks into the round arrow (FLIP, width and corners), measured
+     with the animation held at its first frame — it starts where and as wide as "Start" was. */
+  const flip=await pg.evaluate(()=>{const b=document.querySelector('.obn-cta').getBoundingClientRect();
+    obnGo('sports',1);const c=document.querySelector('.obn-cta'), an=c.getAnimations();an.forEach(a=>{a.pause();a.currentTime=0});
+    const r=c.getBoundingClientRect(), out={n:an.length,from:[Math.round(r.right),Math.round(r.width)],was:[Math.round(b.right),Math.round(b.width)]};
+    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>a.finish());return out});
+  t('the main button travels: its first frame is the old button, its last the round one',()=>{
+    if(flip.n<1)throw new Error('no animation on the button');
+    is(flip.from,flip.was,'first frame [right edge, width]:');is(flip.end,56,'round at the end:');
+  });
+  await pg.emulateMedia({reducedMotion:'reduce'});
+  const still=await pg.evaluate(()=>{obnGo('sports',1);const n=document.getAnimations().length;obnGo('welcome',-1);return n});
+  t('with reduce-motion nothing moves',()=>is(still,0,'animations running:'));
+  await pg.emulateMedia({reducedMotion:'no-preference'});
   await tap('.obn-welcome .k-bar .k-btn.primary');                    // Start
   await tap(row("obnSport('strength')"));await tap(row("obnSport('swim')"));
   await tap('.k-bar .k-btn.primary');                                 // Next → goal
