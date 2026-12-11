@@ -457,11 +457,18 @@ function refreshEstimate(){
   return false;
 }
 function estimateTdee(w){
+  const bmr=bmrEstimate(w); if(!bmr)return null;
+  return Math.round(bmr*EST_ACTIVITY/10)*10;
+}
+/* Resting expenditure, Mifflin–St Jeor (1990): 10 × kg + 6.25 × cm − 5 × age
+   + 5 for a man, −161 for a woman, the midpoint −78 when sex is not stated.
+   Missing height or age take the population middle. Also the resting share
+   that energy.js takes off a watch's calories. */
+function bmrEstimate(w){
   if(!(w>0))return null;
   const sx=SEX(), h=(typeof HEIGHT==='function'&&HEIGHT())||(sx==='f'?164:sx==='m'?178:171);
   const a=(typeof ageNow==='function'&&ageNow())||30;
-  const bmr=10*w+6.25*h-5*a+(sx==='m'?5:sx==='f'?-161:-78);
-  return Math.round(bmr*EST_ACTIVITY/10)*10;
+  return 10*w+6.25*h-5*a+(sx==='m'?5:sx==='f'?-161:-78);
 }
 /* After the phase changed: the same planned expenditure, the new rate. With
    no measurement yet, the same arithmetic runs on the starting guess, and
@@ -492,7 +499,7 @@ function retarget(){
 function cutFloor(ph,w){
   if(ph.kind!=='cut'||!w)return null;
   const lean=leanMass();
-  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal;
+  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()}).kcal;
 }
 /* The floor a single day is held to on a cut. The plan's own figure when one
    has been written; until then (the starting estimate, the manual style) the
@@ -506,7 +513,7 @@ function dayFloor(){
   const w=trendAt(trendSeries(30),today());
   if(!(w>0))return 0;
   const lean=leanMass();
-  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal;
+  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()}).kcal;
 }
 
 /* ---------- the weekly check-in ----------
@@ -864,7 +871,7 @@ function trainingLimits(){
   let atFloor=false;
   if(ph.kind==='cut'){
     const lean=leanMass(), w=trendAt(trendSeries(30),today());
-    if(w)atFloor=g.kcal<=dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX()}).kcal+50;
+    if(w)atFloor=g.kcal<=dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()}).kcal+50;
   }
   return Object.assign(dietTraining({kind:ph.kind,pct:ph.pct,deficit:e?e.tdee-e.intake:null,atFloor}),
     {weeksIn:phaseWeek(ph),measured:!!e,atFloor});

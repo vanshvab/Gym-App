@@ -33,7 +33,7 @@ function d1(){
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','core/lang.js','domain/muscles.js','domain/catalog.js',
   'domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js',
-  'domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/endur-stats.js','domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js',
+  'domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/programs.js','domain/rebuild.js','domain/coach.js',
   'domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/import-formats.js','domain/imports.js',
   'data/strings/ai.js','data/ai-limit.js','data/api.js','data/sync.js','data/import.js','data/import-ai.js','data/hevy.js'];
 function device(worker,env,token){
