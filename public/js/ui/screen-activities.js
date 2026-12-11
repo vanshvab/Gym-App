@@ -74,7 +74,9 @@ function actDetail(id){
   if(a.hr)g+=cell('Пульс',a.hr+' '+tr('уд/хв'));
   if(a.elev)g+=cell('Набір висоти',a.elev+' '+tr('м'));
   if(a.kcal)g+=cell('Ккал',a.kcal);
-  if(a.load)g+=cell('Навантаження',a.load);
+  /* Garmin's own training load, named as Garmin's: the app's Load is another
+     model (load-model.md 2.1, L12) and is never shown under Garmin's number. */
+  if(a.load)g+='<div><span class="tiny dim">'+esc(t('garmin.loadCell'))+'</span><b class="num">'+esc(String(a.load))+'</b></div>';
   sheet('<div class="emhead"><span class="actic big">'+esc(T.u)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
       '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
     '<div class="actgrid">'+g+'</div>'+
