@@ -20,10 +20,30 @@
    Values are in the units the FIT SDK reads and writes them (its Encoder and
    Decoder): exercise_weight in kilograms (the SDK applies the profile's ×100
    scale itself), duration_value as the profile's raw value (ms for time).
+
+   A cardio workout from the builder (domain/workout-build.js, ST.stw) becomes
+   the same kind of list, its repeats as repeat steps (nested repeats nest):
+     intensity        2 warmup, 0 active (work), 4 recovery (rest), 3 cooldown
+     duration_type    0 time (ms), 1 distance (raw cm: the profile's ×100)
+     target_type      4 power, 1 heart rate, 0 speed, 3 cadence, 2 open;
+                      target_value 0 = a custom range in
+                      custom_target_value_low / _high, raw:
+                        power   watts + 1000   (type workout_power: 0–1000 is % FTP)
+                        heart   beats + 100    (type workout_hr: 0–100 is % of max)
+                        speed   mm/s           (the profile's ×1000 on m/s)
+                        cadence rpm
+     cadence beside another target goes in secondary_target_* (fields 19–22).
+   Targets go in absolute units for the day the workout is sent for (stwAbs):
+   the watch has no idea of our thresholds, and a percent of FTP would be read
+   against the watch's own.
    Pure: data in, data out. No DOM, no state. */
 
 const GW_ACTIVE=0, GW_REST=1, GW_TIME=0, GW_REPS=29, GW_REPEAT=6;
 const GW_MAX_STEPS=100;          // a FIT workout holds at most this many steps here
+const GW_DIST=1, GW_T_SPEED=0, GW_T_HR=1, GW_T_OPEN=2, GW_T_CAD=3, GW_T_POWER=4;
+const GW_INTENSITY={warm:2,work:GW_ACTIVE,recover:4,cool:3};
+const GW_OFFSET={power:1000,hr:100};                 // workout_power / workout_hr offsets
+const GW_FIT_SPORT={run:1,bike:2,swim:5,strength:10};   // FIT sport, for the workout message
 
 /* One day. slots: the plan day's slots; o.sets(i) → sets for slot i this week;
    o.load(exId) → {w, reps} suggested, or null; o.timed(exId) → seconds if the
@@ -55,25 +75,70 @@ function gwExercise(sl,o){
   return st;
 }
 /* The model as FIT workout_step messages, in order. A repeat comes AFTER the
-   steps it repeats and points back at the first of them. */
+   steps it repeats and points back at the first of them; a repeat inside a
+   repeat does the same, so the outer one points back past the inner. */
 function gwFitSteps(model){
   const out=[];
-  for(const g of model.steps){
-    const from=out.length;
-    for(const s of g.steps){
-      if(s.kind==='rest')out.push({messageIndex:out.length,intensity:GW_REST,durationType:GW_TIME,durationValue:s.sec*1000});
-      else{
-        const f={messageIndex:out.length,intensity:GW_ACTIVE,wktStepName:s.name};
-        if(s.sec){f.durationType=GW_TIME;f.durationValue=s.sec*1000}else{f.durationType=GW_REPS;f.durationValue=s.reps}
-        if(s.cat!=null)f.exerciseCategory=s.cat;
-        if(s.sub!=null)f.exerciseName=s.sub;
-        if(s.kg)f.exerciseWeight=s.kg;
-        out.push(f);
-      }
+  (function emit(nodes){
+    for(const g of nodes||[]){
+      if(Array.isArray(g.steps)){
+        const from=out.length; emit(g.steps);
+        if(g.repeat>1)out.push({messageIndex:out.length,durationType:GW_REPEAT,durationValue:from,targetValue:g.repeat});
+      }else out.push(gwFitStep(g,out.length));
     }
-    if(g.repeat>1)out.push({messageIndex:out.length,durationType:GW_REPEAT,durationValue:from,targetValue:g.repeat});
-  }
+  })(model&&model.steps);
   return out.length>GW_MAX_STEPS?null:out;
+}
+function gwFitStep(s,i){
+  if(s.kind==='rest')return{messageIndex:i,intensity:GW_REST,durationType:GW_TIME,durationValue:s.sec*1000};
+  if(s.kind==='exercise'){
+    const f={messageIndex:i,intensity:GW_ACTIVE,wktStepName:s.name};
+    if(s.sec){f.durationType=GW_TIME;f.durationValue=s.sec*1000}else{f.durationType=GW_REPS;f.durationValue=s.reps}
+    if(s.cat!=null)f.exerciseCategory=s.cat;
+    if(s.sub!=null)f.exerciseName=s.sub;
+    if(s.kg)f.exerciseWeight=s.kg;
+    return f;
+  }
+  const f={messageIndex:i,intensity:GW_INTENSITY[s.kind]};
+  if(s.sec!=null){f.durationType=GW_TIME;f.durationValue=s.sec*1000}
+  else{f.durationType=GW_DIST;f.durationValue=Math.round(s.m*100)}
+  const raw=(type,v)=>type==='speed'?Math.round(v*1000):Math.round(v)+(GW_OFFSET[type]||0);
+  const code={power:GW_T_POWER,hr:GW_T_HR,speed:GW_T_SPEED};
+  if(s.tgt){
+    f.targetType=code[s.tgt.type]; f.targetValue=0;
+    f.customTargetValueLow=raw(s.tgt.type,s.tgt.lo); f.customTargetValueHigh=raw(s.tgt.type,s.tgt.hi);
+    if(s.cad){f.secondaryTargetType=GW_T_CAD;f.secondaryTargetValue=0;
+      f.secondaryCustomTargetValueLow=s.cad.lo;f.secondaryCustomTargetValueHigh=s.cad.hi}
+  }else if(s.cad){f.targetType=GW_T_CAD;f.targetValue=0;f.customTargetValueLow=s.cad.lo;f.customTargetValueHigh=s.cad.hi}
+  else f.targetType=GW_T_OPEN;
+  return f;
+}
+/* A builder workout (ST.stw) as Garmin steps for the day it is done.
+   {model} — the steps, as gwDay gives them, for gwFitSteps and gwHash;
+   {err} — why not: a builder check's code (stwCheck: 'sport', 'empty', …),
+   'thr' with `need` — a target whose threshold is not set for that day
+   (watts with no FTP are a guess, so nothing is sent), or 'long' — more
+   than GW_MAX_STEPS FIT steps, refused rather than cut. */
+function gwCardio(w,date){
+  const bad=stwCheck(w); if(bad.length)return{err:bad[0]};
+  date=date||today();
+  let need=null;
+  const conv=nodes=>nodes.map(function(x){
+    if(x.k==='rep')return{repeat:x.n,steps:conv(x.steps)};
+    const s={kind:x.k==='rest'?'recover':x.k};
+    if(x.dur.t==='time')s.sec=Math.round(x.dur.v); else s.m=x.dur.v;
+    if(x.tgt){
+      const a=stwAbs(x.tgt,w.sport,date);
+      if(a)s.tgt={type:x.tgt.m==='power'?'power':x.tgt.m==='hr'?'hr':'speed',lo:a.lo,hi:a.hi};
+      else if(!need)need=x.tgt.m;
+    }
+    if(x.cad)s.cad={lo:Math.round(x.cad.lo),hi:Math.round(x.cad.hi)};
+    return s;
+  });
+  const steps=conv(w.steps);
+  if(need)return{err:'thr',need:need};
+  const model={name:String(w.name||'').slice(0,60),sport:w.sport,steps:steps};
+  return gwFitSteps(model)?{model:model}:{err:'long'};
 }
 /* A short fingerprint of what the watch would show, to tell a changed plan
    from one already sent (FNV-1a over the FIT steps). */
