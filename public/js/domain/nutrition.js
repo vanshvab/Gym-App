@@ -1198,8 +1198,11 @@ function nutritionCoach(){
   return out;
 }
 
-/* Whether a week has passed since the last check-in. */
+/* Whether a week has passed since the last check-in: seven days, the same
+   week dietCorrect moves the plan on (DIET.LOOP.minDays). It said eight, so
+   on the seventh day the Strategy tile read "in 0 days" and nothing was due
+   (audit N12). */
 function checkInDue(){
   const last=foodState().lastCheckIn;
-  return !last || last<addDays(today(),-7);
+  return !last || last<=addDays(today(),-DIET.LOOP.minDays);
 }
