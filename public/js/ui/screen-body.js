@@ -98,26 +98,76 @@ function bodyBW(){
   addBW(Math.round(v*10)/10);toast(tr('Вагу записано'));render();
 }
 
+/* ---------- the tape (Measurements, design A — Ivan via the coordinator, 11 Dec) ----------
+   Six sites as tiles: the value, the change with its unit against that SITE's
+   own previous measurement (a check-in that skipped a site — 25 Oct held only
+   the abdomen — is not "no change"), the date it is measured from, and a trend
+   line over every check-in of that site. A change of 0 says "0 cm": it used to
+   be left blank, so an unchanged waist (84 → 84) looked like a missing one.
+   A tile opens that site's history. Good or bad is said only where the phase
+   rules say it, from the data: the waist and the abdomen, on a cut or a bulk,
+   for a change measured inside the current phase (see msTone). */
+/* One site's history, newest first: only the check-ins that measured it. */
+function msSeries(k){return msRows().filter(r=>r[k]!=null&&isFinite(+r[k])).map(r=>({d:r.date,v:+r[k]}))}
+const msFmt=v=>fmtNum(v,{maximumFractionDigits:1});
+/* "+1 cm", "−0.5 cm", "0 cm" — a true minus, the unit, and zero said as zero. */
+function msDelta(d){const a=Math.round(Math.abs(d)*10)/10;return t('body.msDelta',{sign:d>0&&a?'+':d<0&&a?'−':'',n:msFmt(a)})}
+/* The phase's own rule, and nothing past it: on a cut the waist (and the
+   abdomen) going down is the fat going, up is the wrong way; on a bulk a waist
+   that grows is the gain going to fat. Limbs get no verdict — they shrink on a
+   cut too. Only a change whose earlier value was measured inside the current
+   phase is read: a change that spans two phases says nothing about this one. */
+function msTone(k,cur,prev){
+  if(!(k==='waist'||k==='abdomen')||!prev)return'';
+  const ph=(typeof curPhase==='function')?curPhase():null;
+  if(!ph||!ph.start||prev.d<ph.start)return'';
+  const d=Math.round((cur.v-prev.v)*10)/10; if(!d)return'';
+  if(ph.kind==='cut')return d<0?'good':'bad';
+  if(ph.kind==='bulk')return d>0?'bad':'';
+  return'';
+}
+function msSpark(s){
+  const v=s.slice().reverse().map(x=>x.v); if(v.length<2)return'';
+  const W=96,H=24,mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),r=(mx-mn)||1;
+  const pts=v.map((y,i)=>[(i/(v.length-1)*(W-4)+2).toFixed(1),(H-2-(y-mn)/r*(H-4)).toFixed(1)]), last=pts[pts.length-1];
+  return'<svg class="msspark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts.map(p=>p.join(',')).join(' ')+
+    '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="2.4" fill="currentColor"/></svg>';
+}
 function bodyTape(){
-  const ms=msRows(), cur=ms[0], prev=ms[1];
+  const ms=msRows(), cur=ms[0];
   let h='<div class="sectitle">'+esc(tr('Заміри'))+'</div><div class="card">';
   if(!cur)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Талія, груди, руки, стегна — те, чого ваги не бачать. На масі талія, що росте швидше за груди, каже, що темп завеликий.'))+'</p>'+
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
-  h+='<div class="bhead"><div><span>'+esc(tr('Останні'))+' · '+esc(fmtD(cur.date))+'</span></div></div>';
+  const prevAll=ms[1]?ms[1].date:null;
+  h+='<div class="mshead">'+esc(t('body.msLatest',{date:fmtD(cur.date)}))+(prevAll?' · '+esc(t('body.msVs',{date:fmtD(prevAll)})):'')+'</div>';
   h+='<div class="msgrid">'+MS_MAIN.filter(k=>cur[k]!=null).map(function(k){
-    const v=+cur[k], p=prev&&prev[k]!=null?+prev[k]:null, d=p==null?null:Math.round((v-p)*10)/10;
-    return'<div><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+fmtNum(v,{maximumFractionDigits:1})+'<small> '+esc(tr('см'))+'</small></b>'+
-      (d?'<em class="'+(d>0?'up':'down')+'">'+(d>0?'+':'−')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+'</em>':'<em>&nbsp;</em>')+'</div>';
+    const s=msSeries(k), c=s[0], p=s[1], tone=msTone(k,c,p);
+    const d=p?Math.round((c.v-p.v)*10)/10:null;
+    return'<button type="button" class="mstile'+(tone?' '+tone:'')+'" onclick="msSite(\''+k+'\')"><span>'+esc(tr(mLabel(k)))+'</span>'+
+      '<b class="num">'+msFmt(c.v)+'<small> '+esc(t('body.msCm'))+'</small></b>'+
+      '<em class="num">'+(d==null?esc(t('body.msFirst')):esc(msDelta(d))+(p.d!==prevAll?' <i>'+esc(t('body.msSince',{date:fmtD(p.d)}))+'</i>':''))+'</em>'+
+      msSpark(s)+'</button>';
   }).join('')+'</div>';
   const rest=MEASURE_KEYS.filter(k=>MS_MAIN.indexOf(k)<0&&cur[k]!=null);
-  if(rest.length)h+='<details class="msmore"><summary>'+esc(tr('Усі заміри'))+' · '+rest.length+'</summary>'+rest.map(function(k){
-    const p=prev&&prev[k]!=null?Math.round((cur[k]-prev[k])*10)/10:null;
-    return'<div class="msline"><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+fmtNum(cur[k],{maximumFractionDigits:1})+' '+esc(tr('см'))+'</b><em>'+(p?(p>0?'+':'−')+fmtNum(Math.abs(p),{maximumFractionDigits:1}):'')+'</em></div>';
+  if(rest.length)h+='<details class="msmore"><summary><span><b>'+esc(tr('Усі заміри'))+'</b><small>'+esc(t('body.msMore',{n:rest.length,list:rest.slice(0,3).map(k=>tr(mLabel(k)).toLowerCase()).join(', ')}))+'</small></span><i aria-hidden="true">›</i></summary>'+rest.map(function(k){
+    const s=msSeries(k), p=s[1];
+    return'<div class="msline"><span>'+esc(tr(mLabel(k)))+'</span><b class="num">'+msFmt(cur[k])+' '+esc(t('body.msCm'))+'</b><em class="num">'+(p?esc(msDelta(s[0].v-p.v)):'')+'</em></div>';
   }).join('')+'</details>';
-  if(ms.length>1)h+='<details class="msmore"><summary>'+esc(tr('Історія'))+' · '+ms.length+'</summary>'+ms.slice(0,24).map(r=>
-    '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+fmtNum(r.waist,{maximumFractionDigits:1}):'')+'</b><em>›</em></button>').join('')+'</details>';
+  if(ms.length>1)h+='<details class="msmore"><summary><span><b>'+esc(tr('Історія'))+'</b><small>'+esc(t('body.msChecks',{n:ms.length,date:fmtD(ms[ms.length-1].date)}))+'</small></span><i aria-hidden="true">›</i></summary>'+ms.slice(0,24).map(r=>
+    '<button class="msline" onclick="msSheet(\''+r.date+'\')"><span>'+esc(fmtD(r.date))+'</span><b class="num">'+(r.waist!=null?esc(tr('Талія'))+' '+msFmt(r.waist):'')+'</b><em>›</em></button>').join('')+'</details>';
   h+='<button class="btn block" style="margin-top:12px" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button>';
   return h+'</div>';
+}
+/* One site's history: every check-in that measured it, newest first, each
+   with its change from the one before. Read only — editing a check-in is its
+   own sheet, reached from History. */
+function msSite(k){
+  const s=msSeries(k);
+  let h='<h3>'+esc(tr(mLabel(k)))+'</h3>'+(s.length>1?'<div class="mssite-sp">'+msSpark(s)+'</div>':'')+
+    '<div class="mssite">'+s.map(function(x,i){const p=s[i+1];
+      return'<div class="msline"><span>'+esc(fmtD(x.d))+'</span><b class="num">'+msFmt(x.v)+' '+esc(t('body.msCm'))+'</b><em class="num">'+(p?esc(msDelta(x.v-p.v)):'')+'</em></div>'}).join('')+'</div>';
+  sheet(h);
 }
 
 /* ---------- body fat: the tape, the photo and both together ----------

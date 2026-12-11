@@ -54,3 +54,7 @@ and targets, read from the live app on 11 Dec. No food names, only the totals th
 draws. Dates are kept: the test freezes its clock on that Friday. `test/food-week-card.test.js`
 holds the week card to it — four days 396–578 kcal over the target that the old grid drew as
 merely "full".
+
+`tape-ivan.json` — the owner's real tape check-ins (9, 19 Jan – 7 Dec 2026) as `msRows()` held them on
+11 Dec; Hevy import ids and source tags dropped, every value exact. The 25 Oct check-in has the abdomen
+only. `test/body-tape.test.js` holds the Measurements card to it: the waist 84 → 84 read blank.

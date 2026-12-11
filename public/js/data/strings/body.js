@@ -218,4 +218,15 @@ strings('body',{
   delAsk:       ['Delete this photo?', 'Видалити це фото?'],
   delBody:      ['It is removed from this phone for good.', 'Його буде видалено з телефона назавжди.'],
   del:          ['Delete', 'Видалити'],
+
+  /* the tape card */
+  msLatest:     ['Latest {date}', 'Останні {date}'],
+  msVs:         ['change vs {date}', 'зміна від {date}'],
+  msDelta:      ['{sign}{n} cm', '{sign}{n} см'],
+  msCm:         ['cm', 'см'],
+  msSince:      ['since {date}', 'від {date}'],
+  msFirst:      ['first measured', 'перший замір'],
+  msMore:       ['{n} more: {list}…', 'Ще {n}: {list}…'],
+  msChecks:     {en:{one:'{n} check-in since {date}', other:'{n} check-ins since {date}'},
+                 uk:{one:'{n} замір від {date}', few:'{n} заміри від {date}', many:'{n} замірів від {date}', other:'{n} заміру від {date}'}},
 });
