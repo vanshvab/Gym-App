@@ -470,15 +470,17 @@ function suggestLoad(exId,m,w,o){
   }
 
   const t=Math.max(m?targetRIR(m,w,exId):2,o.minRIR||0), rir=setRIR(b);
-  /* Landed exactly on the target, in a plan whose target does not move. In a
-     block that case needs no rule of its own: next week's reserve is lower,
-     and the arithmetic below turns the difference into load. A plain plan
-     has no lower reserve coming, so the same arithmetic would hand back the
-     same bar and the same reps for ever. There the step is asked for
-     outright, the way [GUIDE] orders it when weight cannot simply go up —
-     "you can add reps": one more rep at the same load, and from the top of
-     the rep range the next plate. */
-  const steady=!!(m&&m.plain)&&rir!=null&&rir===t;
+  /* Landed exactly on the target, and this week's target is that same
+     reserve. Where the target falls, the arithmetic below turns the
+     difference into load. Where it does not — a plain plan, and every block
+     of five weeks or more, whose schedule holds a level for two weeks
+     (rirSchedule: 3,3,2,2,1,0) — the same arithmetic hands back the same bar
+     and the same reps, which in a block also wore the reason "harder than the
+     target" (algorithm audit A1, P0-2). There the step is asked for outright,
+     the way [GUIDE] orders it when weight cannot simply go up — "you can add
+     reps": one more rep at the same load, and from the top of the rep range
+     the next plate. */
+  const steady=rir!=null&&rir===t;
   /* No load at all to compute from. Note this is L0, not the logged weight: a
      pull-up with an empty belt used to land here and could only ever be given
      another rep, when adding the first 2.5 kg to the belt is a real option.
