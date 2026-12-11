@@ -36,3 +36,15 @@ What it is evidence of: Garmin's effort scale is RPE × 10 — 159 activities at
 ("very light", average pulse 116) and 24 at raw 100. `test/garmin-real.test.js`
 holds the fixture to that and to having nobody in it. The load and deload brains
 (P1, P3) are tested on it.
+
+`hevy-ivan-full-anon.csv` and `hevy-measures-anon.csv` — the owner's full Hevy export of
+11 Dec 2026 (`workout_data.csv`: 145 workouts, 4164 rows; `measurement_data.csv`: 47 dates of
+weight and tape), made by `scripts/hevy-anon.js`. The raw files are not in the repo.
+
+De-identified how: every date moved back by the same 210 days (as the Garmin fixture);
+`description` and `exercise_notes` emptied; everything else exactly as logged.
+
+What it is evidence of: unlike the nine-workout file, this history has an RPE on 731 sets
+(6 to 10, halves included), 146 timed blocks, drop sets and failure sets, and 8 tape days
+with all 14 body columns. `test/hevy-real-full.test.js` imports both through the real
+importers. The nine-workout file stays: other tests hold exact numbers from it.
