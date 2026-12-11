@@ -194,6 +194,8 @@ function runOne(file){
   if(!process.env.SKIP_DEPS_WRITE)try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps));fs.writeFileSync(FNS,JSON.stringify(fns))}catch(e){}
   results.sort((a,b)=>a.file.localeCompare(b.file));
   const bad=results.filter(r=>!r.ok);
+  /* For the merge queue (scripts/ship-queue.js): which files failed, and how. */
+  if(process.env.FAILED_OUT)try{fs.writeFileSync(process.env.FAILED_OUT,JSON.stringify(bad.map(r=>({file:r.file,line:r.line,out:r.out.split('\n').slice(-40).join('\n')}))))}catch(e){}
   for(const r of bad){
     console.log('FAILED '+r.file+' | '+r.line);
     console.log(r.out.split('\n').filter(l=>/^FAIL|Error|ASSUMPTION|timed out/.test(l)).slice(0,8).map(l=>'    '+l).join('\n'));
