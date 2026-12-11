@@ -98,6 +98,17 @@ jobs:
             done
             cd "$GITHUB_WORKSPACE"
           fi
+          # Headless Chromium hints fonts fully unless told otherwise (crrev.com/536535),
+          # which snaps every glyph to whole pixels; the sessions' headless shell lays
+          # text out unhinted, at fractional widths (07 Dec · −0.12 kg/week: 235.2 px
+          # there, 238 px here). The same wrapper idea as the sessions' image: the
+          # real binary, with --font-render-hinting=none in front.
+          hs=$(ls -d "$PLAYWRIGHT_BROWSERS_PATH"/chromium_headless_shell-[0-9]*/chrome-headless-shell-linux64)
+          if [ ! -f "$hs/chrome-headless-shell.real" ]; then
+            mv "$hs/chrome-headless-shell" "$hs/chrome-headless-shell.real"
+            printf '#!/bin/sh\nexec "$(dirname "$0")/chrome-headless-shell.real" --font-render-hinting=none "$@"\n' > "$hs/chrome-headless-shell"
+            chmod +x "$hs/chrome-headless-shell"
+          fi
           "$PLAYWRIGHT_BROWSERS_PATH"/chromium-[0-9]*/chrome-linux64/chrome --version
           # System libraries for headless Chromium (already present on most images; quick when they are).
           sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null 2>&1 \
