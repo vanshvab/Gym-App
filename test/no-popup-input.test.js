@@ -33,13 +33,20 @@ const STILL_TYPING=[
   'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','importFilesSheet','peRenameDay','peRenamePlan','peSlot',
   'bwSheet','gymSheet','importSheet','suppDetail','editNote','waterSheet',
+  /* Not new: they lived in data/ (data/api.js), which this scan did not read
+     until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
+     scan took in data/ as well (11 Dec). Turning them into screens changes how
+     they look and work — that waits for Ivan's go-ahead. */
+  'addFriendPrompt','authRequest','authSheet','commDraw','editAccount','newInvite','shareInvite',
 ];
 
 /* Every function whose body renders a popup, with that body. */
+/* ui/ and data/ both: a popup drawn from data/ (until D1 is done) is still a popup. */
+const DATA=path.join(__dirname,'..','public','js','data');
 function popups(){
   const out={};
-  for(const f of fs.readdirSync(UI).filter(x=>x.endsWith('.js'))){
-    const s=fs.readFileSync(path.join(UI,f),'utf8');
+  for(const [dir,f] of [UI,DATA].flatMap(d=>fs.readdirSync(d).filter(x=>x.endsWith('.js')).map(x=>[d,x]))){
+    const s=fs.readFileSync(path.join(dir,f),'utf8');
     const re=/function\s+([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/g; let m;
     while((m=re.exec(s))){
       let d=0,j=m.index+m[0].length-1;

@@ -66,7 +66,7 @@ t('"Remove from friends" ends an accepted friendship',async()=>{
   /* The app's own button used to send respond(accept:false), which is now
      refused for an accepted friendship — so it must use DELETE /friends. */
   const fs=require('fs'),path=require('path');
-  const src=fs.readFileSync(path.join(__dirname,'..','public','js','data','api.js'),'utf8');
+  const src=fs.readFileSync(path.join(__dirname,'..','public','js','ui','screen-crew.js'),'utf8');
   const un=src.slice(src.indexOf('function unfriend('),src.indexOf('function unfriend(')+400);
   ok(!/respondFriend\(/.test(un),'unfriend must not decline a request that no longer exists');
   ok(/removeFriend\(/.test(un),'it removes the friend');

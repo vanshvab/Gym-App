@@ -220,6 +220,20 @@ function claims(doc) {
     is(bad, [], 'ARCHITECTURE.md: core/ and domain/ never touch the DOM:');
   });
 
+  /* data/ is on its way to the same rule (audit D1): its screens move to ui/.
+     ARCHITECTURE.md's "Відкрите (аудит D1)" paragraph is the list of data/ files
+     that still draw. A file that starts drawing without being named there fails,
+     and so does one named there that no longer draws — the list only shrinks,
+     and it always says the truth. */
+  await t('every file of data/ that still touches the screen is named as open in ARCHITECTURE.md, and only those', () => {
+    const para = (ARCH.match(/\*\*Відкрите \(аудит D1\):\*\*([\s\S]*?)\n\n/) || [, ''])[1];
+    ok(para, 'the "Відкрите (аудит D1)" paragraph is gone from ARCHITECTURE.md');
+    const named = (para.split(/Ціль:|\(/)[0].match(/`[\w-]+\.js`/g) || []).map(x => x.slice(1, -1)).sort();
+    const drawing = ls('public/js/data').filter(f => /\.js$/.test(f))
+      .filter(f => /document\.|\$\(|render\(\)|sheet\(|toast\(|window\./.test(noComments(rd('public/js/data/' + f)))).sort();
+    is(named, drawing, 'ARCHITECTURE.md (Відкрите, аудит D1) vs the data/ files that touch the screen:');
+  });
+
   /* ---------- 7. the public legal pages ---------- */
   /* public/privacy.html and public/terms.html tell people what happens to their
      data. Every promise below is read back off the code it describes. */
