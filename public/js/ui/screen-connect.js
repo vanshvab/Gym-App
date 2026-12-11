@@ -9,10 +9,12 @@
 
 /* The group in More: one list, two rows. */
 function ndDataGroup(){
-  return uiBlocks([uiList([
+  /* The title of a list sits on its list through a negative margin that only the gap of a
+     stack makes up (.k-sec); in a bare block there is no gap and the title touched the card. */
+  return uiBlocks([uiStack(uiList([
     uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('nd.conn')),sub:esc(t('nd.connSub')),onclick:'connectOpen()',chev:true}),
     uiRow({pic:uiPic('archive'),raw:true,label:esc(t('nd.io')),sub:esc(t('nd.ioSub')),onclick:"go('dataio')",chev:true})
-  ],t('nd.dataSec'))]);
+  ],t('nd.dataSec')))]);
 }
 
 /* Both statuses are asked for once on the way in; a row shows its status as
