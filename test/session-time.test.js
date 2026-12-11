@@ -169,6 +169,52 @@ t('a compound loses sets only after every isolation is at its floor (property)',
   })));
 });
 
+t('Upper/Lower at 60 minutes keeps chest on both upper days and leaves no minutes a cut compound set fits in (audit A1, P1-7)',()=>{
+  /* What the lifter saw: Upper/Lower × 4 at 60 minutes ended its upper days at
+     52 and 54 minutes, Upper B lost its only chest press (chest 2 sets once a
+     week) while Upper A kept two curls. Expected, from the written week and the
+     rule: both upper days have a chest movement in the written week, so both
+     keep one; and a day under its budget by at least a compound set's 6 minutes
+     (× Ivan's own scale) has no compound set left cut. Ivan's scale is the one
+     the library applies for him: the median real/model over his full Hevy
+     history (hevy-ivan-full-anon.csv, 145 sessions through the real importer). */
+  const P=new Function(fs.readFileSync(path.join(ROOT,'domain','imports.js'),'utf8').match(/^function parseCSV[\s\S]*?\n\}/m)[0]+';return parseCSV')();
+  const R=P(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8')),H=R[0],S={},tm=x=>new Date(x.replace(',','')).getTime();
+  R.slice(1).map(x=>Object.fromEntries(H.map((k,i)=>[k,x[i]]))).forEach(r=>{const k=r.title+'|'+r.start_time;
+    const q=S[k]=S[k]||{durationMin:Math.round((tm(r.end_time)-tm(r.start_time))/60000),entries:[]};
+    let e=q.entries.find(x=>x.name===r.exercise_title);if(!e){const m=A.matchExercise(r.exercise_title);e={name:r.exercise_title,exId:m.ex&&m.ex.id,sets:[]};q.entries.push(e)}
+    e.sets.push({warm:r.set_type==='warmup'})});
+  const full=A.timeScale(Object.values(S));
+  is([full.n,full.ok],[145,true],'ASSUMPTION BROKEN: the full history calibrates the scale ');
+  [1,full.scale].forEach(scale=>{
+    const ds=week('ul4'), r=A.fitDaysToTime(ds,60,scale);
+    const chestDays=d=>d.slots.some(s=>A.exById(s.exId).pri[0]==='chest');
+    is(ds.filter(chestDays).length,2,'ASSUMPTION BROKEN: the written week has chest on two days');
+    is(r.days.filter(chestDays).length,2,'scale '+scale.toFixed(3)+': days with a chest movement after the fit: ');
+  });
+});
+t('property: a day under its budget gives the minutes back — compound sets first, never past what was written (audit A1, P1-7)',()=>{
+  /* minutes by the written rule (claude/time-rule-t38.md), counted here */
+  const mins=(d,sc)=>{let m=8;const seen={};d.slots.forEach(x=>{const e=A.exById(x.exId),k=x.ss?'s':e.t;
+    m+=x.sets*(k==='s'?2:k==='compound'?6:k==='isolation'?3:4.5);
+    if(e.t==='compound'&&(e.pri||[]).length&&!(e.pri||[]).some(q=>seen[q])){e.pri.forEach(q=>seen[q]=1);m+=2}});return m*sc};
+  const sc=A.timeScale(real.map(x=>Object.assign({},x))).scale;
+  let cases=0;
+  A.PROGRAMS.filter(p=>!p.spec).forEach(p=>[3,4,5,6].forEach(n=>[45,60,75].forEach(budget=>[1,sc].forEach(scale=>{
+    let ds;try{ds=week(p.id,n)}catch(e){return}
+    if(!ds||!ds.length)return;cases++;
+    const r=A.fitDaysToTime(ds,budget,scale);
+    r.days.forEach((d,i)=>{
+      const free=budget-mins(d,scale);
+      const cut=d.slots.filter(x=>x.sets<ds[i].slots.find(o=>o.exId===x.exId&&o.repLow===x.repLow).sets);
+      const cc=cut.filter(x=>A.exById(x.exId).t==='compound'&&!x.ss);
+      cc.forEach(x=>ok(free<6*scale-1e-9,p.id+' '+n+'d '+budget+'min ×'+scale.toFixed(2)+' '+d.name+': '+free.toFixed(1)+' min free and '+A.exById(x.exId).name+' still cut'));
+      if(!cc.length)cut.filter(x=>A.exById(x.exId).t==='isolation'&&!x.ss).forEach(x=>ok(free<3*scale-1e-9,p.id+' '+n+'d '+budget+' '+d.name+': '+free.toFixed(1)+' min free, an isolation set still cut'));
+    });
+  }))));
+  ok(cases>=100,'only '+cases+' cases');
+});
+
 /* ---- what ended below MEV ---- */
 t('below MEV is named with numbers: sets now, MEV, how many are missing and what they cost in minutes',()=>{
   const day={name:'x',slots:[slot('s_lateral_raise',2)]};
