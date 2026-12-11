@@ -7,8 +7,9 @@
    cut. What this file adds is what the lifter needs to decide and to change
    their mind:
 
-     deloadAdvice(m)   null, or the case for deloading now: which muscles hit
-                       their ceiling, and the coming week as it is planned
+     deloadAdvice(m)   null, or the case for deloading now (why 'mrv': which
+                       muscles hit their ceiling; why 'systemic': strength
+                       held lower and recovery worse, deload-signal.js), and the coming week as it is planned
                        (BEFORE) next to the deload week that would replace it
                        (AFTER) — every slot's sets and reserve, and the total
      deloadStart(m)    end accumulation now (endAccumulation), remembering
@@ -23,7 +24,7 @@
 
    THE RECORD. endAccumulation writes m.ended = {planned, at:<week>, date}.
    Here that becomes a decision like any other, so it survives the sync:
-     m.ended = {planned, week, at:<ms decided>, date, closedBefore, undone}
+     m.ended = {planned, week, at:<ms decided>, date, closedBefore, undone, why}
    `at` is the moment the lifter decided (syncMerge takes the newer record
    whole) and `week` the last accumulation week. An old record, whose `at`
    still held the week, is rewritten once where state arrives
@@ -39,10 +40,17 @@
 const isEnded=m=>!!(m&&m.ended&&typeof m.ended==='object'&&!m.ended.undone);
 const endedWeek=m=>isEnded(m)?(m.ended.week!=null?m.ended.week:m.ended.at):null;
 
-/* The case for deloading now, or null when there is none. */
-function deloadAdvice(m){
+/* The case for deloading now, or null when there is none. Two reasons, the
+   first that holds: 'mrv' — most muscles at their ceiling (the engine's
+   endNow); 'systemic' — strength held lower on several movements while
+   recovery is worse (deload-signal.js), with its evidence. */
+function deloadAdvice(m,now){
   if(!m||m.plain||isEnded(m))return null;
-  const sg=mesoSignals(m); if(!sg.endNow)return null;
+  const sg=mesoSignals(m);
+  let why=null, evidence=null;
+  if(sg.endNow)why='mrv';
+  else if(typeof deloadSignal==='function'){evidence=deloadSignal(m,now);if(evidence)why='systemic'}
+  if(!why)return null;
   const w=mesoWeek(m);
   const last=ST.sessions.some(s=>s.mesoId===m.id&&s.week===w)?w:w-1;
   if(last<1||last>=m.weeks)return null;          // the deload is the next week anyway
@@ -58,16 +66,18 @@ function deloadAdvice(m){
     });
     days.push({name:d.name,rows});
   });
-  return{week:last,next,planned:m.weeks,atMRV:sg.atMRV.slice(),trained:sg.trained.slice(),days,
-    sets:{before,after},muscles:perMus};
+  const out={week:last,next,planned:m.weeks,atMRV:sg.atMRV.slice(),trained:sg.trained.slice(),days,
+    sets:{before,after},muscles:perMus,why};
+  if(why==='systemic')out.evidence=evidence;
+  return out;
 }
 /* Go into the deload now. Returns false when there is no case for it. */
-function deloadStart(m){
-  if(!deloadAdvice(m))return false;
+function deloadStart(m,now){
+  const A=deloadAdvice(m,now); if(!A)return false;
   const closedBefore=Object.assign({},m.closed||{});
   if(!endAccumulation(m))return false;
   const e=m.ended;
-  m.ended={planned:e.planned,week:e.at,at:Date.now(),date:e.date,closedBefore,undone:false};
+  m.ended={planned:e.planned,week:e.at,at:Date.now(),date:e.date,closedBefore,undone:false,why:A.why};
   return save();
 }
 function deloadCanUndo(m){
@@ -81,7 +91,7 @@ function deloadUndo(m){
   const e=m.ended;
   m.weeks=e.planned;
   m.closed=Object.assign({},e.closedBefore);
-  m.ended={planned:e.planned,week:e.week,at:Math.max(Date.now(),(e.at||0)+1),date:e.date,closedBefore:e.closedBefore,undone:true};
+  m.ended={planned:e.planned,week:e.week,at:Math.max(Date.now(),(e.at||0)+1),date:e.date,closedBefore:e.closedBefore,undone:true,why:e.why||null};
   return save();
 }
 /* Run once where state arrives (boot, after a sync): old records into the
