@@ -5,9 +5,11 @@
 
      node scripts/ci-shard.js INDEX TOTAL       test files of shard INDEX (1-based), one per line
      node scripts/ci-shard.js --plan TOTAL      every shard with its files and expected seconds
-     node scripts/ci-shard.js --weights A.json B.json …
-                                                merge run-tests.js duration files (.git/test-durations.json,
-                                                uploaded by each CI shard) into scripts/ci-weights.json
+     node scripts/ci-shard.js --weights FILE …  merge measured durations into scripts/ci-weights.json. A FILE
+                                                is run-tests.js's .git/test-durations.json, or a CI job's log:
+                                                each shard prints its own as one "CI-DURATIONS {…}" line
+                                                (sessions can read job logs; artifacts they cannot download).
+                                                Logs: gh api repos/vanshvab/gym-app/actions/jobs/<id>/logs
 
    Balance: longest-processing-time first — the longest test goes to the shard
    with the least work so far. Durations come from scripts/ci-weights.json,
@@ -59,7 +61,8 @@ if(a[0]==='--weights'){
   /* The newest measurement of a test wins; tests that no longer exist drop out. */
   const tests=new Set(allTests(ROOT)), out={};
   for(const f of a.slice(1)){
-    const d=JSON.parse(fs.readFileSync(f,'utf8'));
+    const txt=fs.readFileSync(f,'utf8'), line=/CI-DURATIONS (\{.*\})\s*$/m.exec(txt);
+    const d=JSON.parse(line?line[1]:txt);
     for(const k in d)if(tests.has(k)&&d[k]>0)out[k]=Math.round(d[k]);
   }
   const sorted={};Object.keys(out).sort().forEach(k=>sorted[k]=out[k]);

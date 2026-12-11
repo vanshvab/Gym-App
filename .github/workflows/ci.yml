@@ -6,6 +6,9 @@
 #   pull_request  — a chat's branch, tested merged with main as it is now
 #   merge_group   — the merge queue's candidate (main + the queued PRs before it);
 #                   this is the run that decides whether main moves
+#   push to main  — main itself after every merge (and every ship.sh push): the
+#                   alarm if two PRs green alone are red together; only the
+#                   newest main is kept running
 #   workflow_dispatch — run it by hand on any branch
 #
 # Deploys are not here: both Cloudflare accounts build main themselves
@@ -20,16 +23,18 @@ on:
     branches: [main]
   merge_group:
     types: [checks_requested]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer push to the same PR replaces its running check. A merge-queue run is
-# never cancelled: each group has its own ref, and the queue waits for it.
+# A newer push to the same PR (or a newer main) replaces its running check. A
+# merge-queue run is never cancelled: the queue waits for it.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
 
 env:
   SHARDS: 6
@@ -79,6 +84,19 @@ jobs:
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
+      # The fonts the sessions render with — the references of the picture
+      # tests (block-moved, screenshots) were taken there: Inter as the system
+      # sans-serif (the sessions' 56-prefer-inter.conf, copied here), Noto
+      # Color Emoji, DejaVu and Liberation as the rest. Without them a block
+      # with a fallback glyph differs by a few hundred pixels (11 Dec, bodyWeight).
+      - name: Fonts as in the sessions
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null
+          sudo cp .github/ci/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f >/dev/null
+          echo "sans-serif -> $(fc-match sans-serif)"
+
       - name: Run shard ${{ matrix.shard }}
         run: |
           mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS)
@@ -87,16 +105,11 @@ jobs:
           # which starves the browser tests here).
           JOBS=4 node scripts/run-tests.js "${files[@]}"
 
-      # Each shard's measured durations, to refresh scripts/ci-weights.json
-      # (node scripts/ci-shard.js --weights …). Kept a week.
-      - name: Keep durations
+      # Each shard's measured durations, one line in the job log, to refresh
+      # scripts/ci-weights.json (node scripts/ci-shard.js --weights <job logs>).
+      - name: Durations
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: durations-${{ matrix.shard }}
-          path: .git/test-durations.json
-          retention-days: 7
-          if-no-files-found: ignore
+        run: test -f .git/test-durations.json && echo "CI-DURATIONS $(cat .git/test-durations.json)" || true
 
   # The one status the ruleset requires. It reads the result of every shard,
   # so a skipped or cancelled shard is not a pass.

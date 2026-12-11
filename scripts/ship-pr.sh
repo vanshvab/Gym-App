@@ -131,10 +131,10 @@ out=$(git push -q origin "HEAD:refs/heads/$branch" 2>&1) || true
   || { say "$out" | grep -v -iE 'negotiat|moved|new location|^remote: *$'; die "the push of $branch did not land"; }
 n=$(pr_of_branch "$branch")
 if [ -z "$n" ]; then
-  body="$(git log --format='%b' -1 | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')
+  body="$(git log --format='%b' "$(git rev-list origin/main..HEAD | tail -1)" -1 | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')
 
 Shipped with scripts/ship-pr.sh. The merge queue lands it once the required status \`ci\` is green."
-  n=$(api "repos/$repo_slug/pulls" -f title="$(git log --format=%s -1 | cut -c1-250)" -f head="$branch" -f base=main -f body="$body" --jq .number) \
+  n=$(api "repos/$repo_slug/pulls" -f title="$(git log --format=%s origin/main..HEAD | tail -1 | cut -c1-250)" -f head="$branch" -f base=main -f body="$body" --jq .number) \
     || die "GitHub would not open the PR"
   say "PR #$n opened: https://github.com/$repo_slug/pull/$n"
 else
