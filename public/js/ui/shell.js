@@ -195,6 +195,17 @@ function onSaveFailed(){
   if(Date.now()-SAVEWARN<60000)return;
   SAVEWARN=Date.now();toast('Не вдалось зберегти — пам’ять браузера заповнена');
 }
+/* A sheet drawn again in place is shown at rest. A pull-down slides the sheet off
+   the screen and clears its backdrop (dragToClose), and a section sheet is then not
+   closed but replaced by its parent in this very box: without this the parent was
+   drawn below the screen under a transparent, blurred, tap-swallowing backdrop that
+   nothing removed (Ivan, 11 Dec 16:42, test/sheet-stuck.test.js). */
+function sheetAtRest(scrim){
+  if(!scrim||!scrim.style)return;
+  scrim.style.background='';
+  const sh=scrim.querySelector&&scrim.querySelector('.sheet');
+  if(sh){sh.style.transform='';sh.classList.remove('dragging')}
+}
 /* A sheet that is already open is updated in place: same box, same scroll,
    no slide-in. Re-rendering it from scratch on every tap (a toggle, a chip)
    replayed the entrance and threw the reader back to the top. */
@@ -215,7 +226,7 @@ function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=to!=null?to:y;camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sh.scrollTop=to!=null?to:y;camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
 }
