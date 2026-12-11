@@ -1243,19 +1243,29 @@ t('every movement with a picture is a movement that exists',()=>{
   ok(f&&/Barbell_Bench_Press/.test(f[0]),'the bench press shows a real person doing it');
   /* The photo set is of people lifting; there is no photograph of "Warm Up"
      and there should not be one. Those show their equipment icon instead. */
-  /* The 69 movements added from the Garmin list on 11 Dec have no verified photo yet: the photo set could not be
-     reached from the build machine to check each match by hand, and a near match would show the wrong lift.
-     They are read out of catalog.js between its marker comment and the warm-up, so a movement added there later
-     is not counted against the bound by accident, and any other movement still has to have its picture. */
-  const cs=fs.readFileSync(path.join(ROOT,'domain','catalog.js'),'utf8');
-  const a0=cs.indexOf('movements the Garmin exercise list names'),a1=cs.indexOf("X('Warm Up'");
-  const gap=new Set([...cs.slice(a0,a1).matchAll(/\bX\('((?:[^'\\]|\\.)*)'/g)].map(m=>'s_'+m[1].replace(/\\'/g,"'").toLowerCase().replace(/[^a-z0-9]+/g,'_')));
-  ok(a0>0&&a1>a0&&gap.size===69,'the Garmin-gap block of the catalogue was found: '+gap.size);
-  const nph=A.CAT.filter(e=>!gap.has(e.id)&&!A.EXIMG[e.id]&&A.trackVolume(A.exTrack(e))).length;
-  /* 32: the seven T56 movements (close-grip incline presses, Copenhagen
-     adduction, cross-body Y-raise and lat pull-around, calf jumps) are not in
-     the photo set — a photo of the near movement would show the wrong one. */
-  ok(nph<=32,'nearly every movement has a photo: '+nph+' without');
+  /* A photo is right because someone looked at it, not because there are many. Each audited range of the
+     catalogue has a manifest, test/fixtures/photo-check-<range>.json: which movements it covers (`range.re`
+     on the English name), who checked (`auditor`), when (`checked`) and how, and for every movement of the
+     range its verdict and the photo folder it shows, or null. A photo found to show another lift is removed and
+     recorded as such: wrong is worse than missing (hierarchy rule 12), so no count of photos is required.
+     For a covered range the map must equal its manifest; ranges not yet audited are not held. */
+  const mdir=path.join(__dirname,'fixtures'), mans=fs.readdirSync(mdir).filter(f=>/^photo-check-.+\.json$/.test(f))
+    .map(f=>Object.assign({file:f},JSON.parse(fs.readFileSync(path.join(mdir,f),'utf8'))));
+  const SHOWN={ok:1,replaced:1,added:1},HIDDEN={removed:1,none:1},bad=[],owner={};
+  mans.forEach(m=>{
+    if(!m.range||!m.range.re||!m.auditor||!/^\d{4}-\d{2}-\d{2}$/.test(m.checked||'')||!m.how)bad.push(m.file+': needs range.re, auditor, checked (date) and how');
+    const re=new RegExp(m.range&&m.range.re||'$^');
+    A.CAT.filter(e=>re.test(e.name)).forEach(e=>{
+      if(owner[e.id])bad.push(e.name+' is in two manifests: '+owner[e.id]+' and '+m.file);owner[e.id]=m.file;
+      const it=m.items&&m.items[e.id];
+      if(!it){bad.push(m.file+': no verdict for '+e.name);return}
+      if(!SHOWN[it.verdict]&&!HIDDEN[it.verdict])bad.push(m.file+': '+e.name+' has an unknown verdict '+it.verdict);
+      if(SHOWN[it.verdict]&&!it.photo)bad.push(m.file+': '+e.name+' is '+it.verdict+' but names no photo');
+      if(HIDDEN[it.verdict]&&it.photo)bad.push(m.file+': '+e.name+' is '+it.verdict+' but names a photo');
+      if((A.EXIMG[e.id]||null)!==(it.photo||null))bad.push(e.name+': the map shows '+(A.EXIMG[e.id]||'nothing')+', the check says '+(it.photo||'nothing'));
+    });
+  });
+  is(bad,[],'photos against what was looked at:');
   /* There is no drawn stand-in any more: a movement the photo set has nothing
      for simply has no picture, and the list falls back to the equipment
      icon. The one thing that must not happen is a path to a file that is no
