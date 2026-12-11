@@ -507,20 +507,23 @@ t('starting volume through the engine: room after week 1 in two blocks, Accept, 
   const r=B.learnStart('chest');
   is(r.obs.map(o=>[o.how,o.v1,o.kind,o.v]),[['room',8,'held',9],['room',8,'held',9]]);
   is(est(r),[9,8,11],'the independent numbers for "room at 8, twice"');
-  is(r.propose,8);
+  /* In force is the start the blocks really had, 8 (algorithm audit A1, P1-6;
+     it was the table MEV 6, so this proposed 8 — the start already in use).
+     The estimate 9 is within the step of 2 from 8: the proposal is 9. */
+  is([r.inForce,r.propose],[8,9]);
   ok(B.learnDecide('start:chest','accept')!==false);
-  is(B.ST.learn.dec['start:chest:gain'].v,8);
-  /* A block that starts chest at 6 is moved to the accepted 8 when repeated. */
+  is(B.ST.learn.dec['start:chest:gain'].v,9);
+  /* A block that starts chest at 6 is moved to the accepted 9 when repeated. */
   const id=n=>B.CAT.find(e=>e.name===n).id;
   const small=B.newMeso({name:'Small',weeks:4,goal:'bulk',days:[
     {name:'A',slots:[{exId:id('Dumbbell Bench Press'),sets:3},{exId:id('Lat Pulldown'),sets:3}]},
     {name:'B',slots:[{exId:id('Incline Dumbbell Press'),sets:3},{exId:id('Seated Cable Row'),sets:3}]}]});
   is(B.plannedDirect(small,1).chest,6);
   const next=B.repeatMeso(small);
-  is(B.plannedDirect(next,1).chest,8,'the repeated block ignored the accepted start');
+  is(B.plannedDirect(next,1).chest,9,'the repeated block ignored the accepted start');
   is(B.plannedDirect(next,1).back,6,'a muscle with nothing accepted moved');
   B.ST.profile.goal='cut';is(B.plannedDirect(B.repeatMeso(small),1).chest,6,'a gaining start reached a cut');
-  B.ST.profile.goal='bulk';B.ST.learn.on=false;is(B.plannedDirect(B.repeatMeso(small),1).chest,8,'an old stored off still dropped it');
+  B.ST.profile.goal='bulk';B.ST.learn.on=false;is(B.plannedDirect(B.repeatMeso(small),1).chest,9,'an old stored off still dropped it');
 });
 t('starting volume: week 2 that dropped is a break at the week-1 volume',()=>{
   const {api:B}=boot();

@@ -250,6 +250,21 @@ function lrnBlockStart(m,k){
   if(v2>v1)return{obs:[Object.assign({kind:'held',v:v1+1,how:'room'},base)],skip:null};
   return{obs:[Object.assign({kind:'held',v:v1,how:'fine'},base)],skip:null};
 }
+/* The start in force when nothing was accepted: week 1 of the latest block of
+   this goal group that trains the muscle — what the next "start again" would
+   begin from — not RP's table MEV. Compared with the table, a block that broke
+   at a start of 12 above an MEV of 10 found nothing to propose, and the next
+   one began at 12 again (algorithm audit A1, P1-6). The table only when no
+   block has trained the muscle. */
+function lrnStartNow(k,g){
+  let best=null;
+  (ST.mesos||[]).forEach(m=>{
+    if(!m||m.plain||lrnGroup(m.goal)!==g)return;
+    const v=plannedDirect(m,1)[k]||0; if(!(v>0))return;
+    if(!best||String(m.start||'')>=String(best.m.start||''))best={m,v};
+  });
+  return best?best.v:MUS[k].mev;
+}
 function learnStart(k){
   const T=MUS[k]; if(!T||T.prov)return null;
   const g=lrnGroup(ST.profile.goal), key='start:'+k+':'+g, d=learnRead().dec[key]||null;
@@ -260,7 +275,7 @@ function learnStart(k){
     if(r.skip)skipped.push({block:m.id,name:m.name,why:r.skip,share:r.share});
     r.obs.forEach(o=>obs.push(o));
   });
-  const acc=lrnAccepted(d), r=lrnStart(T,obs,acc||T.mev,g==='cut');
+  const acc=lrnAccepted(d), r=lrnStart(T,obs,acc||lrnStartNow(k,g),g==='cut');
   Object.assign(r,{type:'start',k:'start:'+k,mus:k,key,group:g,obs,skipped,dec:d,accepted:acc,hand:false});
   return lrnHold(r,d,false);
 }
