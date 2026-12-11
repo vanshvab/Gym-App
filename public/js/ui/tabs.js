@@ -106,7 +106,7 @@ function renderTabs(){
   if(bar.tkey!==key){
     bar.tkey=key;
     bar.innerHTML='<div class="tbrand" aria-hidden="true"><img src="icon-180.png" width="28" height="28" alt=""><span>OVERHUMAN</span></div>'+
-      (cap?'<span class="tpill" aria-hidden="true"></span>':'')+
+      (cap?'<span class="tglass k-glass" aria-hidden="true"></span><span class="tpill" aria-hidden="true"></span>':'')+
       t.map(({id:k,label:l,icon:ic})=>
       '<button onclick="setTab(\''+k+'\')" data-tab="'+k+'" aria-label="'+esc(tabLabel(l))+'" title="'+esc(tabLabel(l))+'">'+
       icon(ic,cap?24:26,0,false)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span></button>').join('');

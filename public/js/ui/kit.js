@@ -235,8 +235,9 @@ function uiChips(items,cur,fn){
               never written while drawing)
      o.label  what the group is called, for VoiceOver */
 function uiScope(o){
-  return'<div class="k-scopewrap"><div class="seg k-scope" role="tablist" aria-label="'+esc(o.label||'')+'">'+o.items.map(function(it){const on=it[0]===o.cur;
-    return'<button type="button" role="tab" aria-selected="'+on+'" onclick="scopeSet(\''+o.key+'\',\''+it[0]+'\',\''+o.cur+'\')">'+esc(it[1])+'</button>'}).join('')+'</div></div>';
+  /* o.glass: pinned under the top on the kit's glass; an item's third field names its icon (ui/icons.js) */
+  return'<div class="k-scopewrap'+(o.glass?' k-glassbar k-glass':'')+'"><div class="seg k-scope" role="tablist" aria-label="'+esc(o.label||'')+'">'+o.items.map(function(it){const on=it[0]===o.cur;
+    return'<button type="button" role="tab" aria-selected="'+on+'" onclick="scopeSet(\''+o.key+'\',\''+it[0]+'\',\''+o.cur+'\')">'+(it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18)+'</span>':'')+esc(it[1])+'</button>'}).join('')+'</div></div>';
 }
 const SCOPEY={};                          // the scroll of each mode, for this visit: 'key:value' → y
 function scopeSet(key,val,was){

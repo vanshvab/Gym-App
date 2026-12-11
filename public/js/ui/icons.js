@@ -80,6 +80,19 @@ const ICON={
 "samePlace": "<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />",
 "clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
 };
+/* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
+   24-px grid in the tab bar's line (stroke 1.75, round caps). gym is the tab bar's own Sport glyph. */
+Object.assign(ICON,{
+"bike": "<circle cx=\"5.5\" cy=\"16.5\" r=\"3.5\" /><circle cx=\"18.5\" cy=\"16.5\" r=\"3.5\" /><path d=\"M5.5 16.5 9.5 9h6l3 7.5\" /><path d=\"M9.5 9 12 16.5h-6.5\" /><path d=\"M14 5.5h2.5L15.5 9\" />",
+"run": "<circle cx=\"14.5\" cy=\"4.5\" r=\"1.8\" /><path d=\"m6 11.5 3.5-3 4 .8 2.2 3.2 3 1\" /><path d=\"m13.5 9.3-2.3 5.2 3.3 2.6V21\" /><path d=\"M11.2 14.5 9 18.5H5\" />",
+"swim": "<circle cx=\"16.5\" cy=\"6\" r=\"1.8\" /><path d=\"m4 12 4.5-3.5 3.5 2.5 3-2\" /><path d=\"M2 16.5c1.7 0 2.3-1.3 4-1.3s2.3 1.3 4 1.3 2.3-1.3 4-1.3 2.3 1.3 4 1.3 2.3-1.3 4-1.3\" /><path d=\"M2 20.5c1.7 0 2.3-1.3 4-1.3s2.3 1.3 4 1.3 2.3-1.3 4-1.3 2.3 1.3 4 1.3 2.3-1.3 4-1.3\" />",
+"hike": "<path d=\"m2.5 20 6.5-11 4.5 7 2.5-3.5 5.5 7.5z\" /><path d=\"m7.2 12 1.8 1.5 1.6-1.4\" />",
+"walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\" /><path d=\"m12.5 8.5-1.5 6.5 3 3v3\" /><path d=\"M11 15 9.5 21\" /><path d=\"m8.5 12 4-3.5 2.5 3 2.5 1\" />",
+"ski": "<circle cx=\"15.5\" cy=\"4.5\" r=\"1.8\" /><path d=\"m3 17.5 18 3.5\" /><path d=\"m7.5 12 4-3.5 3.5 2-2 4 3 3.5\" /><path d=\"m6.5 14.5 6.5 3.5\" />",
+"other": "<circle cx=\"7\" cy=\"7\" r=\"2.6\" /><circle cx=\"17\" cy=\"7\" r=\"2.6\" /><circle cx=\"7\" cy=\"17\" r=\"2.6\" /><circle cx=\"17\" cy=\"17\" r=\"2.6\" />",
+"overall": "<path d=\"m12 3 9 4.8-9 4.8-9-4.8z\" /><path d=\"m3 12.2 9 4.8 9-4.8\" /><path d=\"m3 16.4 9 4.8 9-4.8\" />",
+"gym": ICON.train
+});
 function icon(name,size,_w,strong){
   const d=ICON[name]; if(!d)return'';
   const s=size||20, w=strong?2:(s<=16?2:1.75);

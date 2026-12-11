@@ -91,8 +91,8 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
       const col=v=>{const d=document.createElement('i');d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
       return{bg:cs.backgroundColor,bgimg:cs.backgroundImage,shadow:cs.boxShadow,fg:col(root.getPropertyValue('--fg')),page:col(root.getPropertyValue('--bg')),
         text:getComputedStyle(b.querySelector('.tlbl')).color,icon:getComputedStyle(b).color,
-        panel:getComputedStyle(n,'::before').borderTopLeftRadius,pill:cs.borderTopLeftRadius,btn:getComputedStyle(b).borderTopLeftRadius,
-        inset:Math.round(p.getBoundingClientRect().bottom),panelBottom:Math.round(n.getBoundingClientRect().bottom-parseFloat(getComputedStyle(n,'::before').bottom))}},th);
+        panel:getComputedStyle(n.querySelector('.tglass')).borderTopLeftRadius,pill:cs.borderTopLeftRadius,btn:getComputedStyle(b).borderTopLeftRadius,
+        inset:Math.round(p.getBoundingClientRect().bottom),panelBottom:Math.round(n.querySelector('.tglass').getBoundingClientRect().bottom)}},th);
     ok(r.bg===r.fg&&r.bgimg==='none','pill '+r.bg+' / '+r.bgimg+', text colour '+r.fg);
     ok(r.text===r.page&&r.icon===r.page,'name '+r.text+', icon '+r.icon+', page '+r.page);
     ok(r.shadow==='none','the pill glows: '+r.shadow);
