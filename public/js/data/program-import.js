@@ -205,6 +205,10 @@ function piMergeParts(res,bare){
   }
   const days=[], unknownText=[]; let name='';
   progs.forEach(x=>{if(!name&&x.r.prog.name)name=x.r.prog.name;x.r.prog.days.forEach(d=>days.push(d));(x.r.prog.unknownText||[]).forEach(u=>unknownText.push(u))});
+  /* A block's title is printed once, over its first page: the parts after it
+     do not see it. A day the reader gave a week but no block stands in the
+     block of the day before it. */
+  days.forEach((d,i)=>{if(i&&!d.block&&d.week!=null&&days[i-1].block)d.block=days[i-1].block});
   return{kind:'program',prog:{name,days,unknownText,unread,pics},model:progs[0].r.model};
 }
 /* One part of a long document. An answer cut at the reader's own limits
@@ -304,9 +308,10 @@ async function piStructure(kind,text,images){
    what the review screen shows beside it: the words as written, what is
    doubtful, how sure the reader was. */
 function piFromStructure(v,flags){
-  return{name:v.name||'',days:v.days.map((d,di)=>({name:d.name||'',weekday:d.weekday,items:d.items.map((it,ii)=>({
-    name:it.name,raw:it.raw,sets:it.sets,repLow:it.repLow,repHigh:it.repHigh,rest:it.rest,rir:it.rir,rpe:it.rpe,
-    superset:it.superset,note:it.note,conf:it.conf,track:it.track,minutes:it.minutes,km:it.km,
+  return{name:v.name||'',days:v.days.map((d,di)=>({name:d.name||'',weekday:d.weekday,
+    block:d.block||'',week:d.week==null?null:d.week,deload:d.deload||null,restAfter:d.restAfter||null,items:d.items.map((it,ii)=>({
+    name:it.name,raw:it.raw,sets:it.sets,repLow:it.repLow,repHigh:it.repHigh,rest:it.rest,rir:it.rir,rpe:it.rpe,rpeLast:it.rpeLast,
+    technique:it.technique||'',superset:it.superset,note:it.note,conf:it.conf,track:it.track,minutes:it.minutes,km:it.km,
     flags:(flags||{})['d'+di+'.i'+ii]||[],bare:it.sets==null&&!it.track}))})),unknownText:v.unknownText||[]};
 }
 /* One file → {kind:'program', prog} or {kind:'workouts', value, flags}.
@@ -436,7 +441,9 @@ function programDraft(prog){
   /* `from` — the app the program came from, when the reader knows it: a
      program brought over from Hevy is filed with the others from there
      (draftToPlan, dirName). */
-  return{name:prog.name||'',from:prog.source||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),items:d.items.map(it=>{
+  return{name:prog.name||'',from:prog.source||'',days:(prog.days||[]).map((d,i)=>({name:d.name||('День '+(i+1)),
+    /* where the day stands in a program written over weeks (PROGF.fromDays) */
+    block:d.block||'',week:d.week||null,deload:d.deload||null,restAfter:d.restAfter||null,items:d.items.map(it=>{
     let r=matchExercise(it.name,{aiIds:it.aiIds});
     /* nothing in the catalogue: a new exercise is proposed — or, when one of
        the person's own already has this name, that one is offered instead */
@@ -451,7 +458,8 @@ function programDraft(prog){
       on:!(it.bare&&r.status!=='exact'),track:timed,minutes:timed?(it.minutes||null):null,km:timed==='dist'?(it.km||null):null,
       sets:timed?1:(it.sets||3),repLow:it.repLow||8,repHigh:it.repHigh||it.repLow||12,rest:it.rest||null,setsKnown:!!it.sets||!!timed,
       note:it.note||'',raw:it.raw||'',flags:(it.flags||[]).slice(),conf:it.conf==null?null:it.conf,
-      rir:it.rir==null?null:it.rir,superset:it.superset||null};
+      rir:it.rir==null?null:it.rir,rpe:it.rpe==null?null:it.rpe,rpeLast:it.rpeLast==null?null:it.rpeLast,
+      technique:it.technique||'',superset:it.superset||null};
   })}))};
 }
 /* Rows that still wait for the person: a similar match nobody has settled. */
@@ -492,22 +500,70 @@ function piMakeMissing(dr){
   if(made.length)save();
   return made;
 }
+/* The draft as the program's shape (domain/program-format.js). Rows are
+   named by the catalogue exercise they were settled to, so two weeks that
+   name the same movement in different words still line up; a row left out
+   or not settled is not part of the plan. */
+function draftProgram(dr){
+  return PROGF.fromDays((dr.days||[]).map(d=>Object.assign({},d,{items:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar')
+    .map(it=>Object.assign({},it,{name:it.exId,sets:it.setsKnown?it.sets:null}))})));
+}
+/* What the check screen states about the whole document — counted over
+   every row read, settled or not. */
+function draftShape(dr){
+  return PROGF.summary(PROGF.fromDays(((dr&&dr.days)||[]).map(d=>Object.assign({},d,{items:d.items.map(it=>Object.assign({},it,{sets:it.setsKnown?it.sets:null}))}))));
+}
+const draftWeeks=dr=>(dr.days||[]).some(d=>d.week!=null);
+/* One slot of the plan from a draft row. */
+function draftSlot(it){
+  const ex=exById(it.exId), tk=ex?exTrack(ex):'wr';
+  /* a block of time keeps its minutes as written, or the kind's default */
+  if(tk==='dur'||tk==='dist'){
+    const ts=trackSlot(tk), s={exId:it.exId,sets:1,repLow:1,repHigh:1,sec:it.minutes>0?Math.round(it.minutes*60):ts.sec};
+    if(tk==='dist'&&it.km>0)s.km=it.km;
+    return s;
+  }
+  const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
+  if(it.rest)s.rest=it.rest;
+  if(it.note)s.note=String(it.note).slice(0,200);
+  return s;
+}
+/* The reviewed draft as what the plan builder starts from.
+   A program written over weeks is not a list of days to train in a row: each
+   block becomes ONE mesocycle — the days of its first working week, the
+   author's sets for every working week and for the deload (PROGF.blockPlan →
+   newMeso's wk / dlw), its length the block's working weeks and its reserve
+   the author's. Later blocks wait as plans of their own (queue). A block
+   whose weeks change their movements is carried the same way for now — its
+   first working week — and says so (`leads`), until the program can lead
+   itself (T51). */
 function draftToPlan(dr){
   /* A Hevy folder is a program here (its routines are the days), so it keeps
      the folder's name and lands in a folder of its own kind, "Hevy", beside
      whatever else came from there (ui/screen-onboard.js, runStartNow). */
-  return{name:dr.name||'',kind:'custom',src:'import',dirName:dr.from==='hevy'?'Hevy':'',
-    days:dr.days.map(d=>({name:d.name,slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(it=>{
-      const ex=exById(it.exId), tk=ex?exTrack(ex):'wr';
-      /* a block of time keeps its minutes as written, or the kind's default */
-      if(tk==='dur'||tk==='dist'){
-        const ts=trackSlot(tk), s={exId:it.exId,sets:1,repLow:1,repHigh:1,sec:it.minutes>0?Math.round(it.minutes*60):ts.sec};
-        if(tk==='dist'&&it.km>0)s.km=it.km;
+  const base={name:dr.name||'',kind:'custom',src:'import',dirName:dr.from==='hevy'?'Hevy':''};
+  if(!draftWeeks(dr))return Object.assign(base,{days:dr.days.map(d=>({name:d.name,
+    slots:d.items.filter(it=>it.on&&it.exId&&it.how!=='similar').map(draftSlot)})).filter(d=>d.slots.length)});
+  const prog=draftProgram(dr), shape=PROGF.compat(prog);
+  /* the draft row behind a slot: the same day and place in the block's first working week */
+  const plans=prog.blocks.map((b,bi)=>{
+    const bp=PROGF.blockPlan(prog,bi);
+    const first=b.weeks.find(w=>!w.deload)||b.weeks[0];
+    const src=dr.days.filter(d=>(d.block||'')===b.name&&(d.week==null?1:d.week)===first.n);
+    const days=bp.days.map((d,di)=>{
+      const items=(src[di]?src[di].items:[]).filter(it=>it.on&&it.exId&&it.how!=='similar');
+      return{name:d.name,slots:d.slots.map((sl,si)=>{
+        const s=draftSlot(items[si]||{exId:sl.name,sets:sl.sets,repLow:sl.repLow,repHigh:sl.repHigh});
+        if(bp.fits&&sl.wk&&s.sets===sl.wk[0]){s.wk=sl.wk.slice();if(sl.dlw)s.dlw=sl.dlw}
         return s;
-      }
-      const s={exId:it.exId,sets:clamp(it.sets,1,10),repLow:clamp(it.repLow,1,50),repHigh:clamp(Math.max(it.repHigh,it.repLow),1,60)};
-      if(it.rest)s.rest=it.rest;
-      if(it.note)s.note=String(it.note).slice(0,200);
-      return s;
-    })})).filter(d=>d.slots.length)};
+      })};
+    }).filter(d=>d.slots.length);
+    const rir=v=>v==null?null:clamp(Math.round(v),0,4);
+    return{name:(dr.name||'')+(prog.blocks.length>1?' · '+(b.name||String(bi+1)):''),days,
+      weeks:bp.weeks,startRIR:rir(bp.startRIR),endRIR:rir(bp.endRIR),fits:bp.fits};
+  }).filter(p=>p.days.length);
+  if(!plans.length)return Object.assign(base,{days:[]});
+  const one=plans[0];
+  return Object.assign(base,{name:one.name,days:one.days,weeks:one.weeks,startRIR:one.startRIR,endRIR:one.endRIR,
+    leads:shape.mode,dirName:base.dirName||(plans.length>1?(dr.name||one.name):''),queue:plans.slice(1)});
 }

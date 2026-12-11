@@ -26,7 +26,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'data/api.js','data/sync.js',
   'domain/garmin-ex.js','domain/garmin.js','domain/import-formats.js','domain/imports.js','data/hevy.js',
-  'domain/set-spec.js','domain/program-text.js','data/program-import.js','data/ex-match.js','data/new-exercise.js',
+  'domain/set-spec.js','domain/program-text.js','domain/program-format.js','data/program-import.js','data/ex-match.js','data/new-exercise.js',
   'domain/garmin-link.js','data/garmin-link.js'];
 function boot(mem){
   mem=mem||{};
