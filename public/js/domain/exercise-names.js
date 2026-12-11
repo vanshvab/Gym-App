@@ -70,7 +70,7 @@ const EXN={
  s_svend_press:['Жим диска перед собою','плитка, plate press, disc press, plate press, plate squeeze svend press'],
  s_push_up:['Віджимання від підлоги','віджимання, pushup, press up, отжимания, отжимания от пола'],
  s_wide_push_up:['Віджимання широким хватом'],
- s_incline_push_up:['Віджимання від опори (руки вище)','elevated push up, knee push up, incline push ups'],
+ s_incline_push_up:['Віджимання від опори (руки вище)','elevated push up, incline push ups'],
  s_decline_push_up:['Віджимання з піднятими ногами','feet elevated push up'],
  s_deficit_push_up:['Віджимання з глибокою амплітудою','push up handles, pushup bars'],
  s_archer_push_up:['Віджимання лучником'],

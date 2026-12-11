@@ -201,7 +201,7 @@ function stationNeed(ex){
   if(eq==='cable'){
     if(has(/Lat Pulldown|^Straight Arm Pulldown/))add(has(/Straight Arm/)?'cable':'latpull');
     else if(has(/Seated Cable Row|Cable Row|Underhand Cable Row/))add('lowrow');
-    else if(has(/Fly|Crossover/)&&!has(/Single Arm|Rear Delt/))add('crossover');
+    else if((has(/Fly|Crossover/)&&!has(/Single Arm|Rear Delt/))||has(/^High Cable Curl$/))add('crossover');   // a high cable curl pulls two high pulleys at once
     else add('cable');
     if(has(/Incline|Bench Press|Lying|Preacher|Skull/))add(has(/Preacher/)?'preacher':has(/Incline/)?'incline':'bench');
     return out;
@@ -221,7 +221,7 @@ function stationNeed(ex){
     if(has(/Preacher/))add('preacher');
     if(has(/Incline|Spider|Seated Overhead|Seal Row/))add('incline');
     else if(has(/Decline/))add('decline');
-    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist/))add(has(/Bench Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
+    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Pullover|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist/))add(has(/Bench Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
     if(has(/Bench Press/)&&out.indexOf('benchpress')<0&&out.indexOf('incline')<0&&out.indexOf('decline')<0){const i=out.indexOf('bench');if(i>=0)out.splice(i,1);add('benchpress')}
     if(has(/Squat|Good Morning|Overhead Press|Push Press|Z Press|Rack Pull|Lunge|Step Up|Calf Raise|Split Jerk|Press Under|Thruster/)&&!has(/Landmine|Hack|Zercher|Seated/))add('rack');
     if(has(/Box Squat|Step Up/))add('box');
@@ -232,7 +232,7 @@ function stationNeed(ex){
     if(has(/Preacher/))add('preacher');
     else if(has(/Incline|Chest Supported|Spider|Prone|Arnold|Seated/)&&!has(/Seated Dumbbell Calf|Seated Hammer|Seated Dumbbell Curl|Seated Lateral|Seated Rear/))add('incline');
     else if(has(/Decline/))add('decline');
-    else if(has(/Bench Press|Fly|Squeeze Press|Pullover|Skull Crusher|Tate Press|Single Arm Dumbbell Row|Close Grip Dumbbell Press|Neutral Grip Dumbbell Press|Hip Thrust|Seated|Concentration|Wide-Elbow|Bulgarian|Step Up|Front Foot/)&&!has(/Floor/))add('bench');
+    else if(has(/Bench Press|Fly|Squeeze Press|Pullover|Skull Crusher|Tate Press|Single Arm Dumbbell Row|Close Grip Dumbbell Press|Neutral Grip Dumbbell Press|Hip Thrust|Seated|Concentration|Wide-Elbow|Bulgarian|Step Up|Leg Curl/)&&!has(/Floor/))add('bench');
     return out;
   }
   if(eq==='bodyweight'){
@@ -248,7 +248,8 @@ function stationNeed(ex){
     else if(has(/Back Extension/))add('hyper');
     else if(has(/Ab Wheel/))add('abwheel');
     else if(has(/Slider|Stability Ball|Adductor Slide/))add('ball');
-    else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up/))add(has(/Box Jump/)?'box':'bench');
+    else if(has(/Box Jump|Bench Dip|Decline (Crunch|Sit Up|Push Up)|Incline Push Up|^Dragon ?[Ff]l/))add(has(/Box Jump/)?'box':'bench');
+    else if(has(/^Incline Reverse Crunch$/))add('incline');
     /* extra weight has to hang on something: a belt, a vest, a dumbbell between the feet (ALT) */
     if(has(/^Weighted (Pull Up|Chin Up|Dip)$/))add('dipbelt');
     if(has(/^Weighted Push Up$/))add('vest');

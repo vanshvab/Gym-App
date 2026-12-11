@@ -56,7 +56,9 @@ const lit=n=>JSON.parse(GX.match(new RegExp('const '+n+'=(\\{.*?\\});'))[1]);
 const CAT=lit('GX_CAT'), NAME=lit('GX_NAME'), MAP=lit('GX_MAP');
 const camel=x=>x.toLowerCase().replace(/_([a-z0-9])/g,(m,c)=>c.toUpperCase());
 const REV={};          // 'benchPress|barbellBenchPress' → catalogue id, for pairs the table names
-/* 221 = 202 before the 11 Dec Garmin catalogue gap (69 movements); the 19 new rows are 17 Lying Triceps Extension to Close Grip Press + 2 Standing Cable Row, counted from the fixture against HEAD's table. */
+/* 260 = 202 before the 11 Dec Garmin catalogue gap (69 movements); +19 from it (17 Lying Triceps Extension to Close Grip Press + 2 Standing Cable Row);
+   +39 from the D-K catalogue audit, which gave four movements Garmin's own name: 19 incline barbell bench press, 14 face pull,
+   5 incline dumbbell bench press, 1 dumbbell biceps curl - counted from the fixture's rows, whose own names say the same lift. */
 Object.entries(MAP).forEach(([id,v])=>{
   if(v.length!==2)return;
   const c=Object.keys(CAT).find(k=>CAT[k]===v[0]), n=Object.keys(NAME[c]).find(k=>NAME[c][k]===v[1]);
@@ -65,9 +67,9 @@ Object.entries(MAP).forEach(([id,v])=>{
 const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
 const ROWS=[]; F.acts.filter(a=>a.type==='strength').forEach(a=>(a.ex||[]).forEach(e=>ROWS.push(e)));
 
-t('the fixture is the real history: 680 exercise rows, 221 of them a pair the table names',()=>{
+t('the fixture is the real history: 680 exercise rows, 260 of them a pair the table names',()=>{
   is(ROWS.length,680,'rows: ');
-  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,221,'named by the table: ');
+  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,260,'named by the table: ');
 });
 
 t('a pair the table names is that catalogue movement — checked by hand against GX_MAP',()=>{
@@ -88,7 +90,7 @@ t('every real row: exact only where the table names the pair, unknown for everyt
     else if(!e.cat||e.cat==='UNKNOWN'){is(r.status,'none',(e.cat||'no category')+': ');none++}
     else{is(r.status,'unknown',e.cat+'/'+e.sub+': ');unknown++}
   });
-  is([exact,unknown,none],[221,454,5],'exact, unknown, nothing recorded: ');
+  is([exact,unknown,none],[260,415,5],'exact, unknown, nothing recorded: ');
 });
 
 t('a category with no exercise name (the watch only said "lateral raise") is asked about, not guessed',()=>{
