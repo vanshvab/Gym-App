@@ -16,8 +16,12 @@
 #      phrase, the version) resolves itself (scripts/merge-lists.js); anything
 #      else stops for a person.
 #   4. With lock_branch set in scripts/ship.conf, step 3 runs holding a lock
-#      (that branch on origin, created atomically), so pushes queue instead of
+#      (that branch on origin, moved only forward), so pushes queue instead of
 #      overtaking each other. A lock older than 20 minutes is taken over.
+#   5. A push is retried only when it was really overtaken (main moved). Any
+#      other refusal (no access, too large, a rule) stops at once with git's
+#      own message and what to do (scripts/ship-push.sh); access is checked
+#      before the tests. Step 3 has a deadline, so it never turns for hours.
 set -euo pipefail
 # Run from a copy: the stash and the rebase below rewrite scripts/ship.sh
 # itself, and bash reads a script as it goes.
@@ -32,6 +36,7 @@ existing=(); for p in "${paths[@]}"; do [ -e "$p" ] && existing+=("$p"); done
 
 git config merge.ohlists.name "OVERHUMAN list lines (scripts/merge-lists.js)"
 git config merge.ohlists.driver "node scripts/merge-lists.js %O %A %B %P"
+git config push.negotiate true   # a shallow clone sends only what origin lacks
 lock_branch=""; [ -f scripts/ship.conf ] && lock_branch=$(sed -n 's/^lock_branch=//p' scripts/ship.conf | tr -d '[:space:]')
 
 version() { grep -o "overhuman-v[0-9]*" "${1:-public/sw.js}" | head -1 | tr -dc 0-9; }
@@ -50,6 +55,8 @@ if git diff --name-only --diff-filter=U | grep -q .; then echo "STOP: unresolved
 m=$(markers); [ -n "$m" ] && { echo "STOP: conflict markers left in: $m"; exit 1; }
 
 base=$(git rev-parse HEAD)
+# No right to push is found out now, in seconds — not after the whole suite.
+bash scripts/ship-push.sh --check || exit 1
 node scripts/run-tests.js || { echo "STOP: tests failing or skipped, nothing committed."; exit 1; }
 
 git add -A "${existing[@]}"
@@ -88,7 +95,11 @@ if [ -n "$lock_branch" ]; then
 fi
 
 # ---- 3. push: catch up with main, re-run only what that touched, bump, push
+# The deadline keeps a held lock well under the 20 minutes after which others
+# take it over, and a session without the lock from turning for hours.
+deadline=$(( $(date +%s) + ${SHIP_PUSH_DEADLINE:-$([ -n "$lock_branch" ] && echo 1080 || echo 1800)} ))
 for try in $(seq 1 20); do
+  [ "$(date +%s)" -gt "$deadline" ] && { echo "STOP: the push did not land before its deadline; nothing lost, commit is local. Run again."; exit 1; }
   git fetch -q origin main
   if [ "$(git rev-parse origin/main)" != "$base" ]; then
     git rebase -q origin/main || { echo "STOP: conflict while rebasing onto the newer main (not a list line). Resolve, git rebase --continue, run again."; exit 1; }
@@ -103,9 +114,11 @@ for try in $(seq 1 20); do
   [ "$cur" -gt "$rem" ] && n=$cur
   sed -i "s/overhuman-v[0-9]*/overhuman-v$n/" public/sw.js
   git commit -q --amend --no-edit public/sw.js
-  if git push -q origin HEAD:main 2>/dev/null; then
+  pushed=0; bash scripts/ship-push.sh || pushed=$?
+  if [ "$pushed" = 0 ]; then
     git status -sb | head -1; git log --oneline -1; echo "shipped v$n"; exit 0
   fi
+  [ "$pushed" = 10 ] || { echo "Nothing lost: the commit is local ($(git rev-parse --short HEAD))."; exit 1; }
   echo "push overtaken — catching up with main (try $try)"
 done
 echo "STOP: push kept being overtaken; nothing lost, commit is local. Run again."; exit 1

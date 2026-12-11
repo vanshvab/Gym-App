@@ -216,5 +216,7 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    catches up with main as often as it moved — re-running only the tests whose traced inputs changed in what arrived —
    moves the cache version past main's, and pushes. A list-line conflict resolves itself; any other conflict, a marker
    or a red test stops it with nothing pushed. With `lock_branch` set in `scripts/ship.conf`, pushes queue behind a
-   lock instead of overtaking each other. Never push by hand around it.
+   lock instead of overtaking each other (the lock branch only moves forward — never deleted, never forced). Only a
+   push that was really overtaken is retried; any other refusal stops at once with git's message and what to do
+   (`scripts/ship-push.sh`), and push access is checked before the tests. Never push by hand around it.
 4. One commit per finished item, with a clear English message, pushed straight to `main` — the owner has given standing approval for this repo.

@@ -9,7 +9,11 @@
    the same git commands that run against GitHub:
      - two sessions asking at once: exactly one holds the lock, the other
        waits, and gets it only once the first lets go;
-     - letting go removes only our own lock, never one taken over from us;
+     - letting go only ever moves the branch forward to "free" (the sessions'
+       proxy refuses to delete a branch: 11 Dec a lock nobody could release
+       stopped every push), and never frees a lock taken over from us;
+     - origin refusing the lock push itself (no right to push) stops at once
+       instead of waiting the whole limit;
      - a lock left by a session that died is taken over once it is stale,
        and a fresh one is not;
      - waiting has an end: no turn within the limit is a failure, not a hang.
@@ -30,6 +34,11 @@ execFileSync('git',['init','-q','--bare',origin]);
 const clone=name=>{const d=path.join(dir,name);execFileSync('git',['clone','-q',origin,d],{env:GENV,stdio:'ignore'});return d};
 const A=clone('a'), B=clone('b');
 const held=()=>{try{return git(A,'ls-remote',origin,'refs/heads/ship-lock').split('\t')[0]}catch(e){return ''}};
+/* What origin's lock says: "free", "held", or "" when there is no branch at all. */
+const state=()=>{const t=held();if(!t)return '';
+  const subj=execFileSync('git',['--git-dir',origin,'log','-1','--format=%s',t],{encoding:'utf8'}).trim();
+  return /^ship lock free/.test(subj)?'free':'held'};
+const parentOf=sha=>execFileSync('git',['--git-dir',origin,'log','-1','--format=%P',sha],{encoding:'utf8'}).trim();
 
 /* Runs the script in a clone; resolves with {code, out, err, at} when it exits. */
 function run(cwd,args,env){
@@ -73,17 +82,40 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     ok(second.out!==first[1].out&&held()===second.out,'origin does not hold the second session\'s lock');
     ok(/waiting for the push queue/.test(second.err),'the waiting session did not say it was waiting');
     await run(first[0]==='a'?B:A,['release','ship-lock',second.out]);
-    ok(held()==='','the lock is still there after both let go');
+    ok(state()==='free','the lock is not free after both let go: '+state());
+    ok(parentOf(held())===second.out,'letting go did not build on the holder\'s own commit');
   });
 
-  await t('letting go removes only our own lock, never one taken over from us',async()=>{
+  await t('letting go frees only our own lock, never one taken over from us',async()=>{
     clearLock();
     const ours=plantLock(0), theirs=plantLock(0);   // ours was taken over: origin now holds theirs
     ok(ours!==theirs&&held()===theirs,'setup: origin should hold the newer lock');
     await run(A,['release','ship-lock',ours]);
-    ok(held()===theirs,'releasing our old sha deleted the lock another session holds');
+    ok(held()===theirs&&state()==='held','releasing our old sha freed the lock another session holds');
     await run(A,['release','ship-lock',theirs]);
-    ok(held()==='','releasing the held sha did not delete it');
+    ok(state()==='free'&&parentOf(held())===theirs,'releasing the held sha did not free it');
+    /* A free lock is taken again at once — and the branch was never deleted on the way. */
+    const r=await run(B,['acquire','ship-lock'],{SHIP_LOCK_WAIT:'3'});
+    ok(r.code===0&&held()===r.out&&state()==='held','a free lock was not taken: '+JSON.stringify(r));
+    clearLock();
+  });
+
+  await t('the queue never deletes or forces the branch: both are refused by the sessions\' proxy',async()=>{
+    const s=fs.readFileSync(LOCK,'utf8').split('\n').filter(l=>!/^\s*#/.test(l)).join('\n');
+    ok(!/--delete|\s-d\s|--force|\s-f\s|\+\$sha|"\+\$new/.test(s.replace(/"\+\$ref:refs\/ship-lock\/tip"/,'')),'ship-lock.sh deletes or forces a branch on origin');
+  });
+
+  await t('origin refusing the lock push itself stops at once instead of waiting',async()=>{
+    clearLock();
+    const hook=path.join(origin,'hooks','pre-receive');
+    fs.writeFileSync(hook,'#!/bin/sh\necho "Permission to vanshvab/gym-app.git denied to session (403)" >&2\nexit 1\n',{mode:0o755});
+    try{
+      const t0=Date.now();
+      const r=await run(B,['acquire','ship-lock'],{SHIP_LOCK_WAIT:'20'});
+      ok(r.code===1&&r.out==='','it should fail without a lock: '+JSON.stringify(r));
+      ok(/STOP: the push queue cannot be taken/.test(r.err)&&/denied/.test(r.err),'git\'s refusal was not shown: '+r.err);
+      ok(Date.now()-t0<8000,'it waited instead of stopping');
+    }finally{fs.unlinkSync(hook)}
   });
 
   await t('a lock left by a session that died is taken over once stale, a fresh one is not',async()=>{
@@ -112,6 +144,8 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     ok(/lock_sha=\$\(bash scripts\/ship-lock\.sh acquire "\$lock_branch"\)/.test(s),'ship.sh does not acquire through ship-lock.sh');
     ok(/trap release EXIT/.test(s)&&/ship-lock\.sh release "\$lock_branch" "\$lock_sha"/.test(s),'ship.sh does not release on exit');
     ok(s.indexOf('ship-lock.sh acquire')<s.indexOf('# ---- 3. push'),'the lock is taken after the push started');
+    /* The holder gives up well before others would take the lock over. */
+    ok(/echo 1080/.test(s)&&1080<1200,'ship.sh holds the lock without a deadline under the takeover age');
   });
 
   fs.rmSync(dir,{recursive:true,force:true});
