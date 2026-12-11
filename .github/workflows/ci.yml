@@ -39,6 +39,12 @@ concurrency:
 env:
   SHARDS: 6
   PLAYWRIGHT_VERSION: 1.63.0      # the version the sessions run (test/probe.js)
+  # The browser the sessions run in Playwright's chromium slot: Chrome
+  # for Testing 158, not the 153 Playwright 1.63 ships. Text is laid out a
+  # little differently between them (0.5-3 px per box), and the picture tests'
+  # references were taken in the sessions. test/ci-shard.test.js compares this
+  # with the session's own browser and goes red when the image moves on.
+  CHROME_VERSION: 158.0.8127.107
   NODE_VERSION: 22.23.0           # node:sqlite and the sessions' Node 22
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../ms-playwright
   FORCE_COLOR: 0
@@ -72,16 +78,30 @@ jobs:
           path: |
             ${{ runner.temp }}/pw
             ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
-          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-v1
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-cft-${{ env.CHROME_VERSION }}-v1
 
       - name: Install Playwright
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
             npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
             "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+            # Put the sessions' Chrome for Testing into Playwright's slots (both
+            # the full browser and the headless shell), from Google's CfT bucket.
+            cft=https://storage.googleapis.com/chrome-for-testing-public/$CHROME_VERSION/linux64
+            cd "$PLAYWRIGHT_BROWSERS_PATH"
+            full=$(ls -d chromium-[0-9]* | head -1); shell=$(ls -d chromium_headless_shell-[0-9]* | head -1)
+            for pair in "$full chrome-linux64" "$shell chrome-headless-shell-linux64"; do
+              set -- $pair
+              curl -fsSL --retry 3 -o "$RUNNER_TEMP/$2.zip" "$cft/$2.zip"
+              rm -rf "$PLAYWRIGHT_BROWSERS_PATH/$1/$2"
+              unzip -q "$RUNNER_TEMP/$2.zip" -d "$PLAYWRIGHT_BROWSERS_PATH/$1"
+            done
+            cd "$GITHUB_WORKSPACE"
           fi
+          "$PLAYWRIGHT_BROWSERS_PATH"/chromium-[0-9]*/chrome-linux64/chrome --version
           # System libraries for headless Chromium (already present on most images; quick when they are).
-          sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null
+          sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null 2>&1 \
+            || echo "install-deps reported a problem (usually a third-party apt list); the tests will say if Chromium lacks a library"
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
@@ -93,8 +113,13 @@ jobs:
       # text box came out 0.5-3 px wider and 8 blocks failed (PR #1, 11 Dec).
       - name: Fonts as in the sessions
         run: |
-          sudo apt-get update -qq >/dev/null
-          sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null
+          # A third-party list on the runner image can fail to refresh (packages.microsoft.com
+          # answered 403 on 11 Dec); Ubuntu's own lists are what the fonts come from.
+          sudo apt-get update -qq >/dev/null 2>&1 || echo "apt-get update: some lists failed, using what is there"
+          for i in 1 2 3; do
+            sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null && break
+            [ "$i" = 3 ] && exit 1; sleep 10
+          done
           sudo cp .github/ci/fontconfig/*.conf /etc/fonts/conf.d/
           fc-cache -f >/dev/null
           echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 

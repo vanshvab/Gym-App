@@ -94,5 +94,18 @@ t('ci.yml agrees with itself and with ship.sh',()=>{
   ok(/permissions:\s*\n\s*contents: read/.test(y),'read-only token');
 });
 
+/* The picture tests' references were taken with the sessions' browser; CI
+   must run the same one. Here (a session, or CI after its install step) the
+   browser Playwright launches is asked its version. */
+t('CI pins the browser this machine runs',()=>{
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  const pin=(/^\s*CHROME_VERSION:\s*([\d.]+)/m.exec(y)||[])[1];ok(pin,'CHROME_VERSION missing');
+  const base=process.env.PLAYWRIGHT_BROWSERS_PATH;if(!base||!fs.existsSync(base))return;   // no Playwright browsers here
+  const slot=fs.readdirSync(base).find(d=>/^chromium-\d+$/.test(d));
+  const exe=slot&&path.join(base,slot,'chrome-linux64','chrome');if(!exe||!fs.existsSync(exe))return;
+  const v=(/(\d+\.\d+\.\d+\.\d+)/.exec(require('child_process').execFileSync(exe,['--version'],{encoding:'utf8'}))||[])[1];
+  ok(v===pin,'this machine runs Chrome '+v+', ci.yml pins '+pin+': set CHROME_VERSION to '+v+' (the block references were taken with it)');
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
