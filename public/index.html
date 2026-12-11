@@ -147,14 +147,8 @@ button{background:none;border:0;cursor:pointer;
   transition:transform .09s cubic-bezier(.3,.8,.4,1),opacity .09s ease}
 button:active{transform:scale(.975);opacity:.9}
 .btn.block:active,.daycard:active{transform:scale(.99)}
-/* And something has to happen between screens. Content was swapped in with
-   no motion, which reads as a jump rather than as an arrival. */
-@keyframes pushIn{from{opacity:.4;transform:translateX(36%)}to{opacity:1;transform:none}}
-@keyframes popIn{from{opacity:.4;transform:translateX(-24%)}to{opacity:1;transform:none}}
-@keyframes tabIn{from{opacity:0}to{opacity:1}}
-main.nav.push{animation:pushIn .34s cubic-bezier(.2,.9,.25,1)}
-main.nav.pop{animation:popIn .3s cubic-bezier(.2,.9,.25,1)}
-main.nav.tab{animation:tabIn .18s ease}
+/* And something has to happen between screens: the slide by direction is
+   ui/transition.js (WAAPI, transform and opacity only). */
 /* A sheet pulls the page back the way iOS stacks a card: the screen behind
    recedes and dims, so the sheet reads as above it rather than pasted on. */
 main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease,border-radius .38s}
@@ -182,7 +176,7 @@ body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
 .scrim{-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
 .scrim .sheet{animation:sheetIn .42s cubic-bezier(.2,.95,.25,1)}
 @media (prefers-reduced-motion:reduce){
-  button,main.nav,.scrim,.scrim .sheet,main,.appbar,.island,.island.tk-event,.resttimer{transition:none;animation:none}
+  button,.scrim,.scrim .sheet,main,.appbar,.island,.island.tk-event,.resttimer{transition:none;animation:none}
   body.sheet-open main,body.sheet-open .appbar{transform:none}
   button:active{transform:none}
 }
@@ -3844,6 +3838,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/tabs.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/ui/nav.js"></script>
+<script src="js/ui/transition.js"></script>
 <script src="js/data/ex-images.js"></script>
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
