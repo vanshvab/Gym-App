@@ -162,13 +162,14 @@ function syncMerge(a,b,d){
    carrying `at` is a decision: if this device holds a newer one than the
    state arriving, this device keeps it. Which records those are is listed
    here, once. */
-const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*']];
+const SYNC_DECISIONS=[['food','phase'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['thr','*']];
 /* A path ending in '*' stands for every key of that object: each answer to
    a learned proposal (learn.dec, one per muscle and goal) and each muscle's
    hand landmarks (profile.lmSet) is a decision of its own, stamped with `at`,
    and listing sixty paths by hand would go stale with the first new muscle.
    The keys are whatever the states at hand hold, plus any this device
-   remembers having decided. */
+   remembers having decided. Each training threshold (thr, domain/thresholds.js)
+   is a decision of its own in the same way, kept under its id. */
 function syncDecPaths(p,states,remembered){
   if(p[p.length-1]!=='*')return[p];
   const parent=p.slice(0,-1), pre=parent.join('.')+'.', keys={};
