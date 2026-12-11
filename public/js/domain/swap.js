@@ -33,29 +33,50 @@
 
 const SWAP_SHOW=5, SWAP_POOL=8;
 /* The reason codes, in the order they are said. */
-const SWAP_WHY=['same','part','family','len','eq','known'];
+const SWAP_WHY=['same','part','family','len','eq','strength','known'];
 /* Each reason's words, by key (data/strings/ai.js): the screen says them in
    the reader's language. */
-const SWAP_WHY_KEY={same:'swap.whySame',part:'swap.whyPart',family:'swap.whyFamily',len:'swap.whyLen',eq:'swap.whyEq',known:'swap.whyKnown'};
+const SWAP_WHY_KEY={same:'swap.whySame',part:'swap.whyPart',family:'swap.whyFamily',len:'swap.whyLen',eq:'swap.whyEq',strength:'swap.whyStrength',known:'swap.whyKnown'};
 const swapBase=x=>x&&(x.varOf||x.id);
+
+/* The place a movement is done at. A Smith machine and a cable stack are one
+   piece of kit each, so a taken one takes every movement on it. A machine is
+   one station per movement family (the leg press is not the lat pulldown).
+   Free weights are not a station: a taken dumbbell rack is not a thing.
+   When the station list of T44 (stations.js) arrives, this is the one place
+   to hand over to its need(ex). */
+function swapStation(e){
+  if(!e)return null;
+  if(typeof stationNeed==='function'){const s=stationNeed(e);if(s)return s}
+  if(e.eq==='smith'||e.eq==='cable')return e.eq;
+  if(e.eq==='machine')return'machine:'+(e.g||swapBase(e));
+  return null;
+}
+/* How many workouts a movement has been done in: what "I track my strength
+   on it" and "I do not feel it" both rest on. */
+const SWAP_TRACKED=3;
+const swapSeen=exId=>(typeof exUsage==='function'?exUsage():{})[exId]||0;
 
 function swapCandidates(exId,o){
   o=o||{};
   const e=exById(exId); if(!e||!e.pri||!e.pri.length)return[];
   const taken=o.taken||[], use=typeof exUsage==='function'?exUsage():{};
+  const station=o.busy?swapStation(e):null, tracked=swapSeen(exId)>=SWAP_TRACKED;
   const pri=e.pri.slice().sort().join('|'), main=e.pri[0];
   const blocked=id=>typeof exBlocked==='function'&&!!exBlocked(id);
   const cat=allEx(), order={}; cat.forEach((x,i)=>{order[x.id]=i});
   const pool=cat.filter(x=>
     x.id!==exId && x.pri && x.pri.length && x.t===e.t &&
     taken.indexOf(x.id)<0 && !blocked(x.id) &&
-    !(swapBase(x)===swapBase(e)&&x.eq===e.eq));
+    !(swapBase(x)===swapBase(e)&&x.eq===e.eq) &&
+    !(station&&swapStation(x)===station));
   const rank=x=>{
     const tier=x.pri.slice().sort().join('|')===pri?0:(x.pri.indexOf(main)>=0?1:2);
     const why=[tier===0?'same':'part'];
     if(e.g&&x.g===e.g)why.push('family');
     if(e.len&&x.len)why.push('len');
     if(x.eq!==e.eq)why.push('eq');
+    if(x.eq!==e.eq&&tracked)why.push('strength');
     if((use[x.id]||0)>0)why.push('known');
     /* The same helpers too: a hack squat shares the leg press's glutes, a
        lunge brings hamstrings and balance the leg press never asked for.
@@ -63,16 +84,142 @@ function swapCandidates(exId,o){
        is this one, and another machine is as good a stand-in as a bar. */
     const es=e.sec||[], xs=x.sec||[], union=es.concat(xs.filter(k=>es.indexOf(k)<0));
     const shared=union.length?xs.filter(k=>es.indexOf(k)>=0).length/union.length:1;
+    /* The slot's rep window: a stand-in that cannot be done in those reps
+       goes below one that can, inside its tier. */
+    let fit=1;
+    if(o.lo>0&&o.hi>0){const r=repRange(x);if(r[0]>o.hi||r[1]<o.lo)fit=0}
     const score=(e.g&&x.g===e.g?2:0)+(e.len&&x.len?2:0)+2*shared+Math.min(3,(use[x.id]||0)/4);
-    return{id:x.id,tier,score,why,n:use[x.id]||0};
+    return{id:x.id,tier,fit,score,why,n:use[x.id]||0};
   };
   const all=pool.map(rank).filter(c=>c.tier<2)
     /* A tie goes to the catalogue's order: the staple movements come first
        there, the rarer variants after. */
-    .sort((a,b)=>a.tier-b.tier||b.score-a.score||b.n-a.n||order[a.id]-order[b.id]);
+    
+    .sort((a,b)=>a.tier-b.tier||b.fit-a.fit||b.score-a.score||b.n-a.n||order[a.id]-order[b.id]);
   const t0=all.filter(c=>c.tier===0);
-  const out=t0.length>=3?t0:all;
+  let out=t0.length>=3?t0:all;
+  /* A beginner on a machine: another machine first. The movement stays
+     steady, and a barbell is a lot to learn in the middle of a workout. */
+  if(o.level==='new'&&e.eq==='machine'){
+    const m=out.filter(c=>exById(c.id).eq==='machine');
+    out=m.concat(out.filter(c=>exById(c.id).eq!=='machine'));
+  }
   return out.slice(0,o.max||SWAP_POOL).map(c=>({id:c.id,why:c.why}));
+}
+
+/* ---------- when nothing fits exactly ----------
+   The same main muscle with a different movement, said with what changes:
+   `helpers` — a muscle the original also worked gets no sets from this one;
+   `type` — compound for isolation or the other way round. Never a blocked
+   movement, never one already in the workout. */
+function swapNear(exId,o){
+  o=o||{};
+  const e=exById(exId); if(!e||!e.pri||!e.pri.length)return[];
+  const taken=o.taken||[], main=e.pri[0], station=o.busy?swapStation(e):null;
+  const es=e.sec||[], cat=allEx(), order={}; cat.forEach((x,i)=>{order[x.id]=i});
+  const rows=cat.filter(x=>x.id!==exId&&x.pri&&x.pri.indexOf(main)>=0&&taken.indexOf(x.id)<0&&
+    !(typeof exBlocked==='function'&&exBlocked(x.id))&&!(station&&swapStation(x)===station)).map(x=>{
+    const have=(x.pri||[]).concat(x.sec||[]);
+    const lost=es.some(k=>have.indexOf(k)<0);
+    const changes=[]; if(lost)changes.push('helpers'); if(x.t!==e.t)changes.push('type');
+    return{id:x.id,changes:changes,rank:changes.length*10+(x.t!==e.t?1:0)};
+  });
+  return rows.sort((a,b)=>a.rank-b.rank||order[a.id]-order[b.id]).slice(0,o.max||3).map(r=>({id:r.id,changes:r.changes}));
+}
+/* What the swap sheet shows: the exact stand-ins, or — only when there are
+   none — the nearest, with what changes. Both empty is said as it is. */
+function swapPlan(exId,o){
+  const exact=swapCandidates(exId,o);
+  return{exact:exact,near:exact.length?[]:swapNear(exId,o)};
+}
+
+/* ---------- the reason, asked first ----------
+   later   this workout only, the movement goes to the end, volume unchanged;
+   busy    this workout only, the whole station is out of the list;
+   gone    not in this gym: blocked for good, replaced in every day, Undo;
+   hurts   the existing injury path (exHurts);
+   nofeel  "I do not feel the muscle" — only after three workouts with the
+           movement, earlier it is getting used to it, not a reason;
+   plain   no reason: offered from the next block, allowed now. */
+function swapReasons(exId){
+  const r=['later','busy','gone','hurts'];
+  if(swapSeen(exId)>=SWAP_TRACKED)r.push('nofeel');
+  r.push('plain');
+  return r;
+}
+
+/* The body region "it hurts" files a movement under: the first region whose
+   muscles it works directly, then the first it only touches. The catalogue
+   knows muscles, not joints (avoid.js says so), so this is a filing place,
+   and the one movement is what gets blocked. */
+function swapArea(exId){
+  const e=exById(exId); if(!e)return'back';
+  const ks=Object.keys(INJURY_AREAS), pri=e.pri||[], sec=e.sec||[];
+  return ks.find(k=>pri.some(m=>INJURY_AREAS[k].pri.indexOf(m)>=0))||
+    ks.find(k=>pri.concat(sec).some(m=>INJURY_AREAS[k].near.indexOf(m)>=0))||'back';
+}
+
+/* Move entry `ei` to the end of the workout. Nothing about it changes. */
+function draftLater(d,ei){
+  const en=d&&d.entries&&d.entries[ei];
+  if(!en||ei>=d.entries.length-1||en.ss||en.sets.some(s=>s.done))return -1;
+  d.entries.splice(ei,1);d.entries.push(en);
+  return d.entries.length-1;
+}
+
+/* "Not in the gym": the movement is blocked from now on (profile.gym.no, a
+   list of ticks the sync already carries), and every slot of the block that
+   held it gets `to` instead. Returns what Undo needs. `to` may be null when
+   nothing fits: the slot then stays with its problem showing. */
+function swapGone(m,from,to){
+  const g=gymEdit(), added=g.no.indexOf(from)<0;
+  if(added)g.no.push(from);
+  const was=[];
+  if(m&&m.days&&to&&exById(to))m.days.forEach((d,di)=>(d.slots||[]).forEach((sl,si)=>{
+    if(sl.exId!==from)return;
+    was.push({di:di,si:si,exId:sl.exId,repLow:sl.repLow,repHigh:sl.repHigh});
+    planSwapSlot(m,di,si,to);
+  }));
+  save();
+  return{from:from,added:added,was:was};
+}
+function swapGoneUndo(m,rec){
+  if(!rec)return;
+  const g=gymEdit();
+  if(rec.added){const i=g.no.indexOf(rec.from);if(i>=0)g.no.splice(i,1)}
+  rec.was.forEach(w=>{
+    const sl=m&&m.days&&m.days[w.di]&&m.days[w.di].slots[w.si]; if(!sl)return;
+    sl.exId=w.exId;sl.repLow=w.repLow;sl.repHigh=w.repHigh;
+  });
+  save();
+}
+
+/* ---------- the same swap three times ----------
+   profile.swapRun[from] = {to, n, ask, at}: how many times in a row the slot
+   that planned `from` was filled with `to`. A different stand-in starts the
+   count again. `ask` is null until the lifter answers, then 'yes' or 'no' —
+   stored as a value, stamped, so a refusal travels between devices like a
+   yes does (syncMerge takes the newer answer whole). */
+const SWAP_ASK_AT=3;
+function swapRun(from){const r=ST.profile&&ST.profile.swapRun&&ST.profile.swapRun[from];return r||null}
+function swapNote(from,to){
+  if(!exById(from)||!exById(to)||from===to)return{ask:false};
+  const p=ST.profile; if(!p.swapRun)p.swapRun={};
+  const r=p.swapRun[from];
+  if(r&&r.to===to){r.n++;r.at=Date.now()}
+  else p.swapRun[from]={to:to,n:1,ask:null,at:Date.now()};
+  save();
+  const x=p.swapRun[from];
+  return{ask:x.n>=SWAP_ASK_AT&&x.ask===null,to:to};
+}
+function swapAnswer(from,yes){
+  const r=swapRun(from); if(!r)return;
+  r.ask=yes?'yes':'no';r.at=Date.now();save();
+}
+/* The movement that stands in for `from` in every plan, or null. */
+function swapPermanent(from){
+  const r=swapRun(from);
+  return r&&r.ask==='yes'&&exById(r.to)&&!(typeof exBlocked==='function'&&exBlocked(r.to))?r.to:null;
 }
 
 /* The reasons' keys, in the order of SWAP_WHY. */

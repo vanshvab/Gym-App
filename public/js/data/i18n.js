@@ -2927,6 +2927,8 @@ Object.assign(DICT,{
   "Запрошення не знайдено": "Invitation not found",
   "Назва не схожа на назву добавки чи ліків": "That does not look like the name of a supplement or a medicine",
   "до 30 хв": "under 30 min", "30–45 хв": "30–45 min", "45–60 хв": "45–60 min", "60–90 хв": "60–90 min", "понад 90 хв": "over 90 min",
+  "Забрано вправ, щоб вкластися в час": "Exercises removed to fit the time",
+  "Нижче MEV через час": "Below MEV because of the time",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

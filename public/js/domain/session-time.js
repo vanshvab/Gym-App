@@ -131,6 +131,15 @@ function fitDaysToTime(daysIn,budget,scale){
 }
 
 /* ---------- a library program for a given time ---------- */
+/* One label for how long a plan's days take: the shortest to the longest,
+   to five minutes ("55–70"), by the same model as everything above. The
+   library's cards, the draft and the program screen all say it this way. */
+function timeRange(days,scale){
+  const m=(days||[]).filter(d=>d.slots&&d.slots.length).map(d=>dayMinutes(d,scale||1));
+  if(!m.length)return'';
+  const r5=x=>Math.round(x/5)*5, lo=r5(Math.min.apply(null,m)), hi=r5(Math.max.apply(null,m));
+  return lo===hi?String(lo):lo+'–'+hi;
+}
 const TIME_CHOICES=[30,45,60,75,90];
 /* The days, fitted to `min` minutes a session (0 = no limit), with the scale
    from the person's own sessions. */

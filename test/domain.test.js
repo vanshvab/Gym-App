@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
-  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/mus.js'];
 
@@ -1094,11 +1094,23 @@ t('a plan that cannot fill a split falls back to whole-body sessions',()=>{
   is(sorted(direct(r.days)),sorted(direct(upperOnly)),'and the work is all still there');
   ok(r.days.every(d=>d.slots.length),'no empty day');
 });
-t('the session-time estimate reads as a range',()=>{
-  is(A.sessionTime([20,20]),'50–60');
-  is(A.sessionTime([]),'');
-  is(A.sessionTime([0,0]),'');
+t('the session-time label reads as a range, by the type-based model, to five minutes',()=>{
+  /* Worked by hand from the rule: a day of 4 sets of a compound and 3 of an
+     isolation: 8 + 4*6 + 3*3 + 2 warm-ups = 43 -> 45; a day of 6 isolation
+     sets: 8 + 18 = 26 -> 25. */
+  const c=id('Bench Press'), i=id('Lateral Raise');
+  is(A.timeRange([{slots:[{exId:c,sets:4},{exId:i,sets:3}]},{slots:[{exId:i,sets:6}]}]),'25–45');
+  is(A.timeRange([{slots:[{exId:i,sets:6}]},{slots:[{exId:i,sets:6}]}]),'25');
+  is(A.timeRange([]),'');
+  is(A.timeRange([{slots:[]}]),'');
 });
+t('every library program says how long its days take as the one time model works it out',()=>{
+  A.PROGRAMS.forEach(p=>{
+    const days=A.programDays(p.id,null,p.per);
+    is(p.time,A.timeRange(days),p.id+' label is stale');
+  });
+});
+
 
 /* ============================================================
    the exercise database  (domain/catalog.js, exercise-names.js,
@@ -1143,6 +1155,16 @@ t('every equipment type and every muscle has real coverage',()=>{
     const n=A.CAT.filter(e=>e.pri[0]===k).length, need=A.MUS[k].prov?5:10;
     ok(n>=need,'muscle '+k+': '+n+' movements, needs '+need);
   });
+});
+t('the heavy hinges and leg machines keep one rep in reserve in the last week (Ivan, O19, 10 Dec)',()=>{
+  const names=['Deadlift','Romanian Deadlift','Hack Squat','Leg Press','Pendulum Squat'];
+  const {B,m}=freshBlock();
+  names.forEach(n=>{
+    const e=A.CAT.find(x=>x.name===n);ok(e,n);is(e.rirMin,1,n+' has no floor');
+    ok(B.targetRIR(Object.assign({},m,{startRIR:0,endRIR:0,rirs:[0,0,0,0,0]}),3,e.id)>=1,n+' reached 0 reps in reserve');
+  });
+  /* a movement that was not named and is not about the bar falling keeps the old rule */
+  is(A.CAT.find(x=>x.name==='Cable Curl').rirMin,undefined);
 });
 t('loaded neck work keeps its reserve floor',()=>{
   const neck=A.CAT.filter(e=>e.pri.indexOf('neck')>=0);

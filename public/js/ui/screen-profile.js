@@ -735,7 +735,7 @@ function limbDrop(i){limbsOut().splice(i,1);save();gymSheet()}
    itself: this movement, this body, it hurts. Recorded against a region so
    the substitution has somewhere to hang, but it blocks the one movement. */
 function exHurts(exId,area){
-  const inj=injuries();
+  const inj=injuriesEdit();
   let x=inj.find(y=>y.area===area);
   if(!x){x={area:area,since:today(),off:[]};inj.push(x)}
   if(!x.off)x.off=[];

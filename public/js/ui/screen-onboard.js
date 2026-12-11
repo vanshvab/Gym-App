@@ -402,7 +402,7 @@ function libCard(p){
     '<b>'+p.n.split(' · ')[0]+' · '+dayWord(r.n)+'</b><div class="tiny muted" style="margin-top:4px">'+p.who+'</div>'+
     '<div class="row wrap tiny" style="margin-top:10px">'+
     (own?'':'<span class="pill cool">перебудовано: було '+dayWord(p.per)+'</span>')+
-    '<span class="pill">'+(own?p.time:sessionTime(r.perDay))+' хв</span>'+
+    '<span class="pill">'+timeRange(r.days)+' хв</span>'+
     '<span class="pill '+((own?p.weak:r.dropped.length)?'warn':'ok')+'">'+freqLabel(r)+'</span>'+
     (r.trimmed.length?'<span class="pill warn">обʼєм урізано</span>':'')+'</div>'+
     (p.cover?'<div class="tiny dim" style="margin-top:8px">'+p.cover+'</div>':'')+

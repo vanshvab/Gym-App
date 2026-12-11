@@ -283,6 +283,10 @@ function subFor(exId,used){
 function fixDay(slots){
   const out=[], notes=[], used=slots.map(s=>s.exId);
   slots.forEach(s=>{
+    /* A swap the lifter made permanent (swap.js): their stand-in is where the
+       original was, unless it is already in the day. */
+    const perm=typeof swapPermanent==='function'?swapPermanent(s.exId):null;
+    if(perm&&used.indexOf(perm)<0){used.push(perm);s=Object.assign({},s,{exId:perm})}
     const b=exBlocked(s.exId);
     if(!b){out.push(s);return}
     const alt=subFor(s.exId,used);

@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
-  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
+  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,render:()=>{},
@@ -61,12 +61,18 @@ t('every combination of choices gives a draft that keeps every rule',()=>{
       /* Under MEV only when the muscle has no slot, or every slot is full,
          and then it is said. */
       const slots=[];r.days.forEach(d=>d.slots.forEach(s=>{if(ex(s.exId).pri.indexOf(k)>=0)slots.push(s)}));
-      if(v<L.mev&&slots.some(s=>s.sets<6))throw new Error(tag+' '+k+' '+v+' under MEV '+L.mev+' with room to add');
+      /* The minutes may leave a muscle under MEV, and then the draft names it
+         (T38: the plan never claims a volume the time cannot hold). */
+      if(v>0&&v<L.mev&&slots.some(s=>s.sets<6))ok(r.flags.some(f=>f.t==='Нижче MEV через час'&&f.mus.indexOf(k)>=0),tag+' '+k+' '+v+' under MEV '+L.mev+' with room to add, and nobody says it is the time');
       if(!v)ok(r.flags.some(f=>f.t==='Без прямих сетів'&&f.mus.indexOf(k)>=0),tag+' '+k+' has no sets and nobody says so');
     });
-    /* Time: over the minutes only when it says so. */
-    const cap=Math.max(6,Math.floor(min/3));
-    if(r.days.some(d=>d.slots.reduce((a,s)=>a+s.sets,0)>cap))ok(r.flags.some(f=>f.t==='Довше, ніж ти маєш, хвилин'),tag+' over time and silent');
+    /* Time: over the minutes only when it says so. The minutes are worked out
+       here from the rule written in claude/time-rule-t38.md — 8 minutes, 6 a
+       compound set, 3 an isolation set, a minute for each of two warm-up sets
+       before a muscle's first compound — not read off session-time.js. */
+    const dayMin=d=>{let m=8;const seen={};d.slots.forEach(sl=>{const e=ex(sl.exId);m+=sl.sets*(e.t==='compound'?6:3);
+      if(e.t==='compound'&&!seen[e.pri[0]]){seen[e.pri[0]]=1;m+=2}});return m};
+    if(r.days.some(d=>dayMin(d)>min+1e-9))ok(r.flags.some(f=>f.t==='Довше, ніж ти маєш, хвилин'),tag+' over time and silent');
     n++;
   }
   ok(n===300,'combinations checked: '+n);

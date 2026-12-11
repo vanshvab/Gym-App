@@ -55,6 +55,11 @@ const CONTROLS=[
    read:"viewOf('libMin',0)",
    also:x=>is(x,45,'the getter did not read the stored minutes')},
 
+  {name:'"make it permanent" answered No after the third identical swap of a slot (swap sheet)',
+   do:"swapNote('s_overhead_press','s_seated_dumbbell_press');swapNote('s_overhead_press','s_seated_dumbbell_press');swapNote('s_overhead_press','s_seated_dumbbell_press');swapAnswer('s_overhead_press',false)",
+   read:"ST.profile.swapRun&&ST.profile.swapRun['s_overhead_press']&&ST.profile.swapRun['s_overhead_press'].ask",
+   also:x=>is(x,'no','a refusal is a value and must come back as one')},
+
   {name:'progress by exercise: All instead of Current, tapped on its chip',
    do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
    read:"ST.settings.exProgAll"},

@@ -244,6 +244,10 @@ else{
   await e2e('the swap button on the workout opens a screen of its own, not a popup',async()=>{
     await P.page.click('.exhead[data-ei="0"] button[onclick^="go(\'swap\'"]');
     await P.page.waitForTimeout(150);
+    ok(!(await P.page.$('#swlist')),'the list came before the reason was asked');
+    ok(await P.page.$('[onclick="swapWhy(\'busy\')"]'),'the reasons are not on the screen');
+    await P.page.click('[onclick="swapWhy(\'plain\')"]');
+    await P.page.waitForTimeout(150);
     ok(await P.page.$('#swlist .k-row'),'no candidate rows');
     ok(!(await P.page.$('#scrim.on, #scrim .sheetc')),'a sheet is open over the swap screen');
     is(await P.value("NAV[NAV.length-1].screen"),'swap');
@@ -272,6 +276,8 @@ else{
       window.__ask=null;window.api=async(p,o)=>{window.__ask=o.body;await new Promise(r=>setTimeout(r,300));
         const c=o.body.cands;return{pick:[{id:c[2].id,why:'Вільна вага на ті самі м’язи'},{id:c[0].id,why:'Найближчий рух'},{id:c[1].id,why:'Знайома вправа'}]}}});
     await P.page.evaluate(()=>{NAV.push({screen:'swap',params:{ei:1}});render()});
+    await P.page.waitForTimeout(80);
+    await P.page.click('[onclick="swapWhy(\'plain\')"]');
     await P.page.waitForTimeout(80);
     const box0=await P.page.$eval('#swlist',e=>{const r=e.getBoundingClientRect();return[r.top,r.height]});
     await P.page.waitForTimeout(500);

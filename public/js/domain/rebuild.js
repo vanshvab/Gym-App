@@ -265,10 +265,3 @@ function rebuildDays(days,want){
     moved:home.filter(k=>r.off[k]&&r.W[k]>0),
     sets:[sum(per0),sum(r.tot)],perDay:r.tot.filter(x=>x>0)};
 }
-/* Minutes a session of that many sets takes, as a range: a set and its rest
-   run between two and a half and three minutes in the library's own figures. */
-function sessionTime(perDay){
-  const a=perDay.filter(x=>x>0); if(!a.length)return'';
-  const r5=x=>Math.round(x/5)*5, lo=r5(Math.min.apply(null,a)*2.6), hi=r5(Math.max.apply(null,a)*3);
-  return lo===hi?String(lo):lo+'–'+hi;
-}

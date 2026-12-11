@@ -25,8 +25,9 @@
          volume        each muscle's direct sets in week 1 between its MEV
                        and its ceiling — MRV, or MAV on a cut, where recovery
                        is worse; sets added to its own slots or taken away
-         time          no session above what the minutes hold, at about
-                       three minutes a set with its rest (sessionTime)
+         time          no session above what the minutes hold, by the app's one
+                       time model (session-time.js); a muscle left under its
+                       MEV by the time is named with its numbers
          frequency     a muscle trained once a week is said, not hidden
        and returns the fixed days with every fix written down.
    The block itself — four weeks of accumulation, sets rising week to week,
@@ -37,7 +38,6 @@ const DRAFT_DAYS=[2,3,4,5,6];
 const DRAFT_MIN=[45,60,75,90];
 const DRAFT_LEVEL=['new','mid','adv'];
 const DRAFT_GOAL=['bulk','cut','maintain'];
-const DRAFT_SET_MIN=3;            // minutes a working set takes with its rest
 const DRAFT_SLOT=[1,6];
 const DRAFT_REPS=[4,30];
 const DRAFT_WEEKS=4;              // accumulation weeks; the deload is the fifth
@@ -153,23 +153,20 @@ function draftCheck(daysIn,inp,o){
   if(cut.length)say(inp.goal==='cut'?'Забрано сетів понад MAV — на сушці відновлення гірше':'Забрано сетів понад MRV',cut.length,cut);
   if(none.length)say('Без прямих сетів',none.length,none);
 
-  /* Time: what the minutes hold, taken from the muscles with most room
-     above their MEV, never below it. */
-  const cap=Math.max(6,Math.floor(inp.min/DRAFT_SET_MIN));
-  let trimmed=0, short=[];
-  days.forEach(d=>{
-    let tot=sum(d.slots.map(s=>s.sets)), guard=80;
-    while(tot>cap&&guard--){
-      const dir=draftDirect(days);
-      const room=s=>{const e=exById(s.exId);return Math.min.apply(null,e.pri.map(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0?(dir[k]||0)-L.mev:99}))};
-      const s=d.slots.filter(x=>x.sets>DRAFT_SLOT[0]&&room(x)>0).sort((a,b)=>room(b)-room(a))[0];
-      if(!s)break;
-      s.sets--;tot--;trimmed++;
-    }
-    if(tot>cap)short.push(d.name);
-  });
-  if(trimmed)say('Забрано сетів, щоб вкластися в час',trimmed);
-  if(short.length)say('Довше, ніж ти маєш, хвилин',sessionTime(days.map(d=>sum(d.slots.map(s=>s.sets)))));
+  /* Time: the minutes the lifter has, by the one time model of the app
+     (session-time.js: type of exercise, warm-ups, the person's own scale
+     after five sessions). Isolation sets go first, never below two; a muscle
+     that ends under its MEV because of the time is named with its numbers —
+     the draft never claims a volume the minutes cannot hold. */
+  const fit=programFit(days,inp.min);
+  days=fit.days;
+  if(fit.removedSets)say('Забрано сетів, щоб вкластися в час',fit.removedSets);
+  if(fit.removedSlots.length)say('Забрано вправ, щоб вкластися в час',fit.removedSlots.length);
+  const low=fit.below.filter(b=>b.after<b.mev).map(b=>b.k);
+  const now=draftDirect(days), gone=low.filter(k=>!now[k]);
+  if(low.length)say('Нижче MEV через час',low.length,low);
+  if(gone.length)say('Без прямих сетів',gone.length,gone);
+  if(fit.over.length)say('Довше, ніж ти маєш, хвилин',Math.round(Math.max.apply(null,fit.minutes)));
 
   /* Frequency: said, not forced — some movements only fit one day. */
   if(days.length>=2){

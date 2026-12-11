@@ -108,6 +108,7 @@ const SCREENS=[
   {id:'planLook',  go:"NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]", input:'#pl_note'},
   {id:'log',       go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
   {id:'swap',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}]"},
+  {id:'swapList', go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
   {id:'swapOver',  go:"ST.draft=null;NAV=[{screen:'swap',params:{ei:0}}]"},
   {id:'stats',     go:"NAV=[{screen:'stats'}];STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false"},
   {id:'statsDay',  go:"NAV=[{screen:'stats'}];const d=ST.sessions.reduce((a,s)=>s.date>a?s.date:a,'');STATS_UI.ws=weekStart(d);STATS_UI.day=d;STATS_UI.zero=true"},
