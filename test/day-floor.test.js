@@ -93,10 +93,14 @@ t('property: 1600–3400 kcal × 1–6 training days, no day under the floor, th
     for(let k=1600;k<=3400;k+=10){
       g.kcal=k;g.c=Math.max(60,Math.round((k-g.p*4-g.f*9)/4));
       const d=week(A,ws), rest=7-tr.length;
-      d.forEach(function(x){if(x.kind!=='flat'&&k>=floor)ok(x.kcal>=floor,k+' kcal, '+tr.length+' days: '+x.kind+' '+x.kcal+' < '+floor);
-        if(x.kind!=='flat'&&k<floor)ok(x.kcal>=k,'under the floor already, yet cut further: '+x.kcal)});
+      /* A target under the floor no longer leaves the days under it: each day
+         is raised to the floor in carbohydrate (claude/qa/algo-audit-nutrition.md,
+         N1; test/cut-floor-training.test.js). So the week's carbohydrate is seven
+         times the target's own, or seven times the floor's when that is higher. */
+      d.forEach(function(x){ok(x.kcal>=floor-1,k+' kcal, '+tr.length+' days: '+x.kind+' '+x.kcal+' < '+floor)});
+      const cWeek=k>=floor?g.c:g.c+Math.ceil((floor-k)/4);
       const sum=d.reduce((s,x)=>s+x.c,0);
-      ok(Math.abs(sum-7*g.c)<=Math.ceil(rest/2),k+' kcal, '+tr.length+' days: week '+sum+' vs '+7*g.c);
+      ok(Math.abs(sum-7*cWeek)<=Math.ceil(rest/2),k+' kcal, '+tr.length+' days: week '+sum+' vs '+7*cWeek);
       checked++;
     }
   });
