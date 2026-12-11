@@ -160,6 +160,15 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     ok(/lock_sha=\$\(bash scripts\/ship-lock\.sh acquire "\$lock_branch"\)/.test(s),'ship.sh does not acquire through ship-lock.sh');
     ok(/trap release EXIT/.test(s)&&/ship-lock\.sh release "\$lock_branch" "\$lock_sha"/.test(s),'ship.sh does not release on exit');
     ok(s.indexOf('ship-lock.sh acquire')<s.indexOf('# ---- 3. push'),'the lock is taken after the push started');
+    /* The release runs to its end whatever came before it: under set -e the
+       wait on the killed beat loop (143) ended the trap and the lock stayed held. */
+    const rel=s.slice(s.indexOf('release() {'),s.indexOf('trap release EXIT'));
+    ok(/^\s*set \+e/m.test(rel.split('\n').slice(1).filter(l=>!/^\s*#/.test(l))[0]||''),'release() does not start with set +e');
+    /* And for real: the trap with a killed beat loop still lets go. */
+    const sh='set -euo pipefail\nbeat_pid=""\n'+rel.replace(/unpark/,'true').replace(/\[ -n "\$lock_file" \][^\n]*\n/,'').replace(/\[ -n "\$lock_sha" \] && bash[^\n]*/,'echo RELEASED')+
+      'trap release EXIT\n( while sleep 30; do :; done ) & beat_pid=$!\nlock_sha=x\nexit 0\n';
+    const out=execFileSync('bash',['-c',sh],{encoding:'utf8'});
+    ok(/RELEASED/.test(out),'the EXIT trap stopped before letting go of the lock');
     /* The holder beats while it holds, and lets go of the newest beat. */
     ok(/ship-lock\.sh beat "\$lock_branch"/.test(s)&&/lock_sha=\$\(cat "\$lock_file"\)/.test(s),'ship.sh does not keep its lock alive, or releases a stale sha');
   });

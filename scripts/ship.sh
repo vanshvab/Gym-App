@@ -84,8 +84,11 @@ unpark() { [ "$parked" = 1 ] && { git stash pop -q || echo "NOTE: your other wor
 # ---- optional lock: one push at a time
 lock_sha=""; lock_file=""; beat_pid=""
 release() {
+  # Nothing here may end the script early: under set -e, wait on the killed
+  # beat loop returned 143 and the lock was never let go (11 Dec, v433).
+  set +e
   unpark
-  [ -n "$beat_pid" ] && kill "$beat_pid" 2>/dev/null; wait "$beat_pid" 2>/dev/null
+  [ -n "$beat_pid" ] && { kill "$beat_pid" 2>/dev/null; wait "$beat_pid" 2>/dev/null; }
   [ -n "$lock_file" ] && lock_sha=$(cat "$lock_file")
   [ -n "$lock_sha" ] && bash scripts/ship-lock.sh release "$lock_branch" "$lock_sha"
   return 0
