@@ -453,7 +453,12 @@ function logTargets(o){
 
 /* Targets for a given expenditure under the phase that is running. */
 function targetsFor(tdee,ph,w,lean){
-  const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null,sex:SEX()});
+  /* The floor a cut is held to is the same one every day is held to
+     (dayFloor): with the cost of training measured, availability plus that
+     cost. Without it the target was stopped at the allowance floor while the
+     days were held to the measured one — 2 300 kcal under a floor of 2 428 on
+     the owner's real week (claude/qa/algo-audit-nutrition.md, N1). */
+  const t=dietTarget({tdee,weight:w,kind:ph.kind,pct:ph.pct,ffm:lean?lean.ffm:null,sex:SEX(),exKcal:measuredExKcal()});
   const m=dietMacros({kcal:t.kcal,weight:w,ffm:lean?lean.ffm:null,bf:lean?lean.pct:null,sex:SEX(),
     kind:ph.kind,pct:ph.pct,meals:mealsPerDay(),perKg:protPerKg(ph.kind)});
   return{t,m};
@@ -581,7 +586,7 @@ function checkIn(){
      on. Only with an estimate — without one the floor is a bound on the model's
      own proposals, not a fact about this lifter, and the phase asks for it. */
   if(ph.kind==='cut'&&lean&&f.goals.kcal>0){
-    const fl=dietFloor({ffm:lean.ffm,weight:w,sex:SEX()});
+    const fl=dietFloor({ffm:lean.ffm,weight:w,sex:SEX(),exKcal:measuredExKcal()});
     /* The number in this sentence used to be the literal 30. It is now
        whatever the floor actually used, because that differs by sex and by
        whether the cost of exercise is known — printing 30 at someone whose
@@ -1022,7 +1027,13 @@ function clearPlanDay(d){delete planMarksEdit()[d]}
    moved off the week's rest days onto its training days, in proportion, so
    seven days still add up to seven times the daily goal. */
 function dayTargets(d){
-  const g=foodState().goals;
+  /* On a cut no day is under the energy floor — also when the targets in
+     force were written before the floor rose (more training measured, a
+     body-fat figure entered). The day's carbohydrate makes up the difference:
+     the same rule dietTarget applies, held here because targets are written
+     only at a phase change or a check-in. A target typed by hand is the
+     lifter's own and stays as typed; the check-in says it is under the floor. */
+  const g=dayGoalsFloored(foodState().goals);
   if(ST.settings.cycleCarbs===false)return Object.assign({},g,{kind:'flat'});
   /* Nothing to go on — no session in four weeks and no day marked — means
      no schedule to follow: guessing training days for someone who has not
@@ -1050,6 +1061,12 @@ function dayTargets(d){
   if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
   return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?(k==='train'?'train':'hard'):'rest')};
+}
+function dayGoalsFloored(g){
+  const fl=dayFloor();
+  if(!(fl>0)||!(g.kcal>0)||g.kcal>=fl||dietStyle()==='manual')return g;
+  const add=Math.ceil((fl-g.kcal)/4);
+  return Object.assign({},g,{kcal:g.kcal+add*4,c:(g.c||0)+add});
 }
 const DAYKIND={train:'день тренування',hard:'день важкого тренування',rest:'день відпочинку',deload:'делоад',flat:''};
 
