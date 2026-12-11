@@ -1,0 +1,124 @@
+/* The merge queue (scripts/ship-queue.js) on a scratch repository.
+
+   What went wrong (11 Dec, P0): about twenty sessions pushed through one lock
+   with no order, each re-running tests after every other push — three pushes
+   an hour, finished design work waiting for hours. Here three clones of a
+   small real repository (bare origin, the real ship-queue.js, ship-lock.sh and
+   ship-push.sh) queue three commits while the queue is held, so they form one
+   batch; the middle one breaks a test:
+     - they are served first come, first served (#1, #2, #3);
+     - the batch gets the FULL suite, turns red, the culprit is found by
+       running only the failing test on prefixes, dropped, and the rest gets
+       the full suite again before anything is pushed — two full runs, no gate
+       skipped;
+     - main gets the two green commits, in ticket order, with one cache-version
+       bump, and passes the full suite;
+     - the red commit's author gets exit 1 and the failing test's log, the
+       others exit 0; nothing of the red commit reaches main;
+     - status prints the results;
+     - the old lock is taken while the batch is tested and is free afterwards.
+
+     node test/ship-queue.test.js */
+const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync,spawn}=require('child_process');
+const ROOT=path.join(__dirname,'..');
+let pass=0,fail=0;
+function check(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'shipq-'));
+const RUNS=path.join(dir,'full-runs.log');
+const ENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@t',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t',
+  GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_COUNT:'2',GIT_CONFIG_KEY_0:'commit.gpgsign',GIT_CONFIG_VALUE_0:'false',GIT_CONFIG_KEY_1:'push.negotiate',GIT_CONFIG_VALUE_1:'false',
+  SHIP_QUEUE_POLL:'1',SHIP_QUEUE_BEAT:'2',SHIP_QUEUE_STALE:'60',SHIP_LOCK_POLL:'1',
+  SHIP_TEST_CMD:'node scripts/mini-run.js',MINI_RUNS:RUNS,CLAUDE_SESSION_URL:''});
+const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',env:ENV}).trim();
+const write=(d,f,s)=>{fs.mkdirSync(path.dirname(path.join(d,f)),{recursive:true});fs.writeFileSync(path.join(d,f),s)};
+
+/* ---- the scratch repository: the real queue scripts, a tiny test runner with the same contract */
+const origin=path.join(dir,'origin.git');
+execFileSync('git',['init','-q','--bare','-b','main',origin]);
+const seed=path.join(dir,'seed');execFileSync('git',['init','-q','-b','main',seed]);
+for(const f of ['ship-queue.js','ship-lock.sh','ship-push.sh'])write(seed,'scripts/'+f,fs.readFileSync(path.join(ROOT,'scripts',f),'utf8'));
+write(seed,'scripts/ship.conf','lock_branch=ship-lock\nqueue_branch=ship-queue\n');
+/* Same contract as scripts/run-tests.js: no arguments = every test (logged as a full run),
+   file arguments = those only; FAILED_OUT gets the failing files; exit 1 when red. */
+write(seed,'scripts/mini-run.js',`const fs=require('fs'),{spawnSync}=require('child_process');
+const files=process.argv.slice(2).length?process.argv.slice(2):fs.readdirSync('test').map(f=>'test/'+f);
+if(process.argv.length===2)fs.appendFileSync(process.env.MINI_RUNS,'full '+spawnSync('git',['log','--format=%s','-1']).stdout.toString().trim()+'\\n');
+const bad=[];for(const f of files){const r=spawnSync(process.execPath,[f],{encoding:'utf8'});if(r.status!==0)bad.push({file:f,line:'exit '+r.status,out:r.stdout+r.stderr})}
+if(process.env.FAILED_OUT)fs.writeFileSync(process.env.FAILED_OUT,JSON.stringify(bad));
+console.log(files.length+' test files, '+(files.length-bad.length)+' passed, '+bad.length+' failed');process.exit(bad.length?1:0);`);
+write(seed,'lib.js','exports.add=(a,b)=>a+b;\n');
+write(seed,'public/sw.js','const CACHE="overhuman-v7";\n');
+write(seed,'test/add.test.js',`if(require('../lib.js').add(2,3)!==5){console.log('FAIL add(2,3) should be 5');process.exit(1)}\n`);
+write(seed,'test/files.test.js',`const fs=require('fs');for(const f of fs.readdirSync('.').filter(f=>/^note-/.test(f)))if(!fs.readFileSync(f,'utf8').trim()){console.log('FAIL empty '+f);process.exit(1)}\n`);
+git(seed,'add','-A');git(seed,'commit','-q','-m','base');git(seed,'push','-q',origin,'main');
+const clone=name=>{const d=path.join(dir,name);execFileSync('git',['clone','-q','-b','main',origin,d],{env:ENV,stdio:'ignore'});return d};
+const A=clone('a'),B=clone('b'),C=clone('c');
+write(A,'note-a.txt','from A\n');git(A,'add','-A');git(A,'commit','-q','-m','A: a note');
+write(B,'lib.js','exports.add=(a,b)=>a-b;\n');git(B,'add','-A');git(B,'commit','-q','-m','B: breaks add');
+write(C,'note-c.txt','from C\n');git(C,'add','-A');git(C,'commit','-q','-m','C: another note');
+
+/* ---- hold the queue so the three tickets form one batch, then let go */
+const setHolder=h=>{
+  const tipLine=execFileSync('git',['ls-remote',origin,'refs/heads/ship-queue'],{encoding:'utf8'}).split('\t')[0].trim();
+  let st={next:1,tickets:[],holder:null,results:{}};
+  if(tipLine){git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}
+  st.holder=h;
+  const blob=execFileSync('git',['hash-object','-w','--stdin'],{cwd:seed,input:JSON.stringify(st),encoding:'utf8'}).trim();
+  const tree=execFileSync('git',['mktree'],{cwd:seed,input:`100644 blob ${blob}\tqueue.json\n`,encoding:'utf8'}).trim();
+  const c=git(seed,'commit-tree',tree,...(tipLine?['-p',tipLine]:[]),'-m','test holder');
+  git(seed,'push','-q',origin,c+':refs/heads/ship-queue');
+};
+const submit=d=>new Promise(res=>{
+  const p=spawn(process.execPath,['scripts/ship-queue.js','submit'],{cwd:d,env:ENV});
+  let out='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>out+=x);
+  p.on('close',code=>res({code,out}));
+});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');if(JSON.parse(git(seed,'show','refs/q:queue.json')).tickets.length>=n)return}catch(e){}await sleep(250)}throw new Error('tickets not queued')};
+
+(async()=>{
+  setHolder({id:'someone-else',who:'test',at:Date.now()});
+  const pa=submit(A);await waitQueued(1);
+  const pb=submit(B);await waitQueued(2);
+  const pc=submit(C);await waitQueued(3);
+  setHolder(null);                                   // the queue is free: one of them takes the batch
+  const [ra,rb,rc]=await Promise.all([pa,pb,pc]);
+  fs.writeFileSync(path.join(dir,'outputs.txt'),[ra.out,rb.out,rc.out].join('\n-----\n'));
+
+  const work=clone('check');
+  const log=git(work,'log','--format=%s','main').split('\n');
+
+  check('first come first served: tickets #1, #2, #3 in the order they were queued',()=>{
+    ok(/queued as #1/.test(ra.out)&&/queued as #2/.test(rb.out)&&/queued as #3/.test(rc.out),'ticket numbers: '+[ra,rb,rc].map(r=>(r.out.match(/queued as #\d/)||['?'])[0]));
+  });
+  check('main gets the two green commits in ticket order, and nothing of the red one',()=>{
+    is(log.slice(0,3),['C: another note','A: a note','base']);
+    is(fs.readFileSync(path.join(work,'lib.js'),'utf8'),'exports.add=(a,b)=>a+b;\n','the red change reached main');
+  });
+  check('one cache-version bump for the whole batch, past main\'s',()=>{
+    ok(/overhuman-v8"/.test(fs.readFileSync(path.join(work,'public/sw.js'),'utf8')),'sw.js: '+fs.readFileSync(path.join(work,'public/sw.js'),'utf8'));
+  });
+  check('the full suite ran on the batch, again after the red commit was dropped — and main passes it',()=>{
+    const runs=fs.readFileSync(RUNS,'utf8').trim().split('\n');
+    is(runs.length,2,'full runs: '+runs.join(' / '));
+    const r=require('child_process').spawnSync(process.execPath,['scripts/mini-run.js','test/add.test.js','test/files.test.js'],{cwd:work,encoding:'utf8'});
+    ok(r.status===0,'main is red: '+r.stdout);
+  });
+  check('the red commit\'s author gets exit 1 and the failing test\'s log; the others get exit 0',()=>{
+    is([ra.code,rb.code,rc.code],[0,1,0],'exit codes');
+    ok(/#2 dropped/.test(rb.out)&&/test\/add\.test\.js/.test(rb.out)&&/add\(2,3\) should be 5/.test(rb.out),'B was not told why: '+rb.out.slice(-600));
+    ok(/is in main/.test(ra.out)&&/is in main/.test(rc.out),'A or C was not told it landed');
+  });
+  check('status prints the results and an empty queue; the old lock is free',()=>{
+    const s=execFileSync(process.execPath,['scripts/ship-queue.js','status'],{cwd:A,env:ENV,encoding:'utf8'});
+    ok(/queued: nothing/.test(s)&&/holder: none/.test(s),'status: '+s);
+    ok(/pushed .*A: a note/.test(s)&&/pushed .*C: another note/.test(s)&&/dropped .*B: breaks add/.test(s),'results: '+s);
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-lock:refs/l');
+    ok(/^ship lock free/.test(git(seed,'log','-1','--format=%s','refs/l')),'the old lock was left held');
+  });
+  if(fail)console.log('outputs: '+path.join(dir,'outputs.txt'));else fs.rmSync(dir,{recursive:true,force:true});
+  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL the run: '+e.stack);process.exit(1)});

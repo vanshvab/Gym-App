@@ -242,7 +242,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    catches up with main as often as it moved — re-running only the tests that ran code changed on BOTH sides (for app
    scripts a browser test only served, by the functions that ran — `scripts/test-impact.js`; the nightly run does all) —
    moves the cache version past main's, and pushes. A list-line conflict resolves itself; any other conflict, a marker
-   or a red test stops it with nothing pushed. With `lock_branch` set in `scripts/ship.conf`, pushes queue behind a
+   or a red test stops it with nothing pushed. Pushes go through the merge queue (`queue_branch` in `scripts/ship.conf`,
+   `scripts/ship-queue.js`): first come first served; the holder puts every queued commit on main together, runs the
+   FULL suite once for the batch, drops only a commit that turns it red (its author gets the log), runs the full suite
+   again on the rest and pushes them together. `scripts/ship.sh status` prints the queue. Run ship.sh in the background
+   (`run_in_background`) and let it wait: it may be the one that runs the batch. Without a queue, `lock_branch` makes pushes queue behind a
    lock instead of overtaking each other (the lock branch only moves forward — never deleted, never forced). Only a
    push that was really overtaken is retried; any other refusal stops at once with git's message and what to do
    (`scripts/ship-push.sh`), and push access is checked before the tests. Never push by hand around it.

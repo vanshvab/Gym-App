@@ -18,6 +18,12 @@
 #   4. With lock_branch set in scripts/ship.conf, step 3 runs holding a lock
 #      (that branch on origin, moved only forward), so pushes queue instead of
 #      overtaking each other. A lock older than 20 minutes is taken over.
+#   6. With queue_branch set in scripts/ship.conf (11 Dec, P0), steps 3-5 are
+#      the merge queue instead (scripts/ship-queue.js): the commit takes a
+#      ticket, first come first served; whoever holds the queue puts every
+#      queued commit on main together, runs the FULL suite once for the batch,
+#      drops only a commit that turns it red (its author gets the log) and
+#      pushes the rest after another full run.  scripts/ship.sh status  prints it.
 #   5. A push is retried only when it was really overtaken (main moved). Any
 #      other refusal (no access, too large, a rule) stops at once with git's
 #      own message and what to do (scripts/ship-push.sh); access is checked
@@ -30,6 +36,7 @@ if [ -z "${SHIP_ROOT:-}" ]; then
   cp "$0" "$copy"; SHIP_ROOT="$root" exec bash "$copy" "$@"
 fi
 cd "$SHIP_ROOT"
+[ "${1:-}" = "status" ] && exec node scripts/ship-queue.js status
 msg="${1:?commit message}"; shift || true
 paths=("$@"); [ ${#paths[@]} -eq 0 ] && paths=(public worker test scripts schema.sql CLAUDE.md .gitattributes docs)
 existing=(); for p in "${paths[@]}"; do [ -e "$p" ] && existing+=("$p"); done
@@ -38,6 +45,7 @@ git config merge.ohlists.name "OVERHUMAN list lines (scripts/merge-lists.js)"
 git config merge.ohlists.driver "node scripts/merge-lists.js %O %A %B %P"
 git config push.negotiate true   # a shallow clone sends only what origin lacks
 lock_branch=""; [ -f scripts/ship.conf ] && lock_branch=$(sed -n 's/^lock_branch=//p' scripts/ship.conf | tr -d '[:space:]')
+queue_branch=""; [ -f scripts/ship.conf ] && queue_branch=$(sed -n 's/^queue_branch=//p' scripts/ship.conf | tr -d '[:space:]')
 
 version() { grep -o "overhuman-v[0-9]*" "${1:-public/sw.js}" | head -1 | tr -dc 0-9; }
 markers() { git diff --name-only HEAD -- "${existing[@]}" 2>/dev/null | xargs -r grep -lE '^(<<<<<<<|>>>>>>>) ' 2>/dev/null || true; }
@@ -95,6 +103,17 @@ if ! git diff --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; t
   git stash push -u -q -m "ship.sh: work not in this commit" && parked=1
 fi
 unpark() { [ "$parked" = 1 ] && { git stash pop -q || echo "NOTE: your other work is in 'git stash list' (ship.sh: work not in this commit)"; }; parked=0; }
+
+# ---- the merge queue (scripts/ship-queue.js), when it is switched on
+if [ -n "$queue_branch" ]; then
+  trap unpark EXIT
+  if node scripts/ship-queue.js submit; then
+    # The commit is in main (rebased by the queue): this checkout follows main.
+    git fetch -q origin main && git reset -q --keep origin/main
+    git log --oneline -1; echo "shipped v$(version)"; exit 0
+  fi
+  echo "Nothing lost: the commit is local ($(git rev-parse --short HEAD))."; exit 1
+fi
 
 # ---- optional lock: one push at a time
 lock_sha=""; lock_file=""; beat_pid=""
