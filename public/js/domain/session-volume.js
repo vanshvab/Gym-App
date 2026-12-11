@@ -6,10 +6,16 @@
    trains, how many sets each, and where that leaves the week.
 
    Counting is the one rule used everywhere (domain/training.js volumeOf):
-   a set counts 1 for every muscle the movement is FOR and 0.5 for every
-   muscle it also uses; warm-ups, sets marked odd and movements that are not
-   hypertrophy volume (cardio, timed work) count nothing. A set is planned
-   when it is in the workout, done when it is ticked with reps.
+   a set counts 1 for the muscle the movement is FOR, and that DIRECT count
+   is the only one held against MEV and MRV — RP's landmarks count a set
+   only where the muscle is the prime mover or is isolated, with the help it
+   gets from other lifts already inside the numbers. A muscle the movement
+   also uses gets half a set, kept apart as `ind` and shown beside, never
+   added in: it did, and the sheet called triceps "past MRV" on 24 when the
+   week held 17 direct sets against 18 (algorithm audit A1, P0-1).
+   Warm-ups, sets marked odd and movements that are not hypertrophy volume
+   (cardio, timed work) count nothing. A set is planned when it is in the
+   workout, done when it is ticked with reps.
 
    The week is the plan's week (the sessions logged in this block week), or,
    for a workout outside any plan, the calendar week from Monday. This
@@ -18,7 +24,8 @@
 
    Layer rule: domain. No DOM. */
 
-/* {muscle: {plan, done}} for the workout. */
+/* {muscle: {plan, done, iplan, idone}} for the workout: direct sets, and the
+   half sets a muscle gets as a helper, apart. */
 function sessPlanVolume(d){
   const out={};
   ((d&&d.entries)||[]).forEach(function(en){
@@ -26,9 +33,9 @@ function sessPlanVolume(d){
     const sets=(en.sets||[]).filter(function(s){return s&&!s.warm&&!s.odd});
     if(!sets.length)return;
     const plan=sets.length, done=sets.filter(isWork).length;
-    const add=function(k,f){const o=out[k]||(out[k]={plan:0,done:0});o.plan+=plan*f;o.done+=done*f};
-    (ex.pri||[]).forEach(function(k){add(k,1)});
-    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)<0)add(k,0.5)});
+    const row=function(k){return out[k]||(out[k]={plan:0,done:0,iplan:0,idone:0})};
+    (ex.pri||[]).forEach(function(k){const o=row(k);o.plan+=plan;o.done+=done});
+    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)>=0)return;const o=row(k);o.iplan+=plan*0.5;o.idone+=done*0.5});
   });
   return out;
 }
@@ -51,18 +58,21 @@ function sessWeekOthers(d){
   return weekSessions(weekStart(d.date||today())).filter(function(s){return s.id!==d.id});
 }
 
-/* One row per muscle the workout trains, most sets first:
-   {k, plan, done, before, now, after, mev, mrv, over}
-     before  sets for k earlier this week (direct + half of indirect)
-     now     before + what is already done today
-     after   before + everything planned today
-     over    after goes past MRV */
+/* One row per muscle the workout trains or uses, most direct sets first:
+   {k, plan, done, before, now, after, mev, mrv, over, ind, iplan}
+     plan, done  direct sets of this workout
+     before      direct sets for k earlier this week
+     now         before + what is already done today
+     after       before + everything planned today
+     over        after goes past MRV
+     ind         half sets k gets as a helper this week, today's planned ones included
+     iplan       of those, today's */
 function sessMuscleRows(d){
   const today=sessPlanVolume(d), v=volumeOf(sessWeekOthers(d));
   return Object.keys(today).filter(function(k){return MUS[k]}).map(function(k){
-    const L=lm(k)||{}, before=(v.dir[k]||0)+(v.ind[k]||0), t=today[k];
+    const L=lm(k)||{}, before=v.dir[k]||0, t=today[k];
     const mev=+L.mev||0, mrv=+L.mrv||0;
     return{k:k,plan:t.plan,done:t.done,before:before,now:before+t.done,after:before+t.plan,
-      mev:mev,mrv:mrv,over:mrv>0&&before+t.plan>mrv};
-  }).sort(function(a,b){return b.plan-a.plan||b.before-a.before||(a.k<b.k?-1:1)});
+      mev:mev,mrv:mrv,over:mrv>0&&before+t.plan>mrv,ind:(v.ind[k]||0)+t.iplan,iplan:t.iplan};
+  }).sort(function(a,b){return b.plan-a.plan||b.before-a.before||b.iplan-a.iplan||(a.k<b.k?-1:1)});
 }
