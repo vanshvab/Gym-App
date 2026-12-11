@@ -175,20 +175,19 @@ function renderFriends(d){
     '<button class="btn block" style="margin-top:12px" onclick="shareInvite()">'+icon('send',18)+'Поділитися лінком</button>'+
     '<p class="tiny muted" style="margin:10px 0 0">Лінк відкриє застосунок із уже вписаним нікнеймом. '+
     'Списку людей і пошуку в застосунку немає — інакше тебе не знайти.</p></div>';
-  if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div><div class="card">'+
-    inc.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
-      '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
-      '<button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
-      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button>'+
-      '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',kind:\'user\'})">'+icon('more',16)+'</button></div>').join('')+'</div>';
-  if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div><div class="card">'+
-    ok.map(f=>'<div class="lrow">'+avaFor(f.handle,f.name,f.ava)+'<div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
-      '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
-      '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
-      '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',name:\''+esc(f.name).replace(/'/g,'')+'\',kind:\'user\',friend:true})">'+icon('more',16)+'</button></div>').join('')+'</div>';
-  if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div><div class="card">'+
-    out.map(f=>'<div class="lrow"><span class="grow sm">@'+esc(f.handle)+'</span>'+
-      '<span class="pill">чекає</span></div>').join('')+'</div>';
+  /* A person is one kit row: avatar, name and @handle that shorten with an ellipsis, and the actions on the
+     right that never shrink or cover the text (a long name or code used to run under "Message"). Only the name
+     and handle are ever drawn - never an email (test/friends-privacy.test.js). */
+  const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
+  const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
+    (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
+  if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
+    end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
+      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button></span>'}))));
+  if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div>'+uiList(ok.map(f=>uiRow(Object.assign(who(f),{
+    end:'<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">'+esc(t('crew.message'))+'</button>'+more(f,true)}))));
+  if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div>'+uiList(out.map(f=>uiRow(Object.assign(who(f),{
+    end:'<span class="pill">чекає</span>'}))));
   if(!fr.length)h+='<div class="empty"><b>Друзів ще немає</b><p class="sm">Додай когось за нікнеймом.</p></div>';
   /* Who is blocked, behind a tap; and, for the owner only, the reports to act on. */
   const extra=[];

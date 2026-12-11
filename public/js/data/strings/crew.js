@@ -6,6 +6,7 @@ strings('crew',{
   retry:        ['Try again', 'Спробувати ще'],
   /* reporting and blocking (worker/safety.js) */
   more:         ['More', 'Ще'],
+  message:      ['Message', 'Написати'],
   reportPost:   ['Report this workout', 'Поскаржитись на тренування'],
   reportComment:['Report this comment', 'Поскаржитись на коментар'],
   reportUser:   ['Report @{h}', 'Поскаржитись на @{h}'],

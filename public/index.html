@@ -575,6 +575,14 @@ button.bpslot{font:inherit;padding:0}
 .bfneed{margin:0}
 .fava{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--tile-2);color:var(--fg-2);font-weight:600;font-size:var(--fs-sm)}
 .fava img{width:100%;height:100%;object-fit:cover}
+/* A person's row (friends): the larger avatar, and actions that keep their size so the name shortens instead */
+.fava.fava-lg{width:var(--ava-lg);height:var(--ava-lg);font-size:var(--fs-xl)}
+.crewrow .btn,.crewrow .iconbtn,.crewrow .pill{flex:none}
+.crewrow{padding-block:var(--sp-3)}
+/* a request has two answers: they take their own line under the name, so the name keeps its room */
+.crewrow.req{flex-wrap:wrap}
+.crewrow.req .k-main{flex:1 1 0}
+.crewrow.req .reqact{flex:1 0 100%;display:flex;gap:var(--sp-2);padding-left:calc(var(--ava-lg) + var(--sp-3))}
 .favrow{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
 .bfinfo{width:var(--tap);height:var(--tap)}
 .bfdelta{margin:var(--sp-2) 0 0;color:var(--fg-2)}
@@ -3194,7 +3202,7 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
    margins, spaced only by the gap of their container.
    ============================================================ */
 :root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
-  --tap:44px;--row-h:52px;--safe-b:env(safe-area-inset-bottom,0px);
+  --tap:44px;--row-h:52px;--ava-lg:52px;--safe-b:env(safe-area-inset-bottom,0px);
   --nav-h:calc(var(--tab-h) + env(safe-area-inset-bottom,0px))}
 /* With the keyboard up the tab bar steps aside and nothing keeps room for the
    home indicator: whatever is on the bottom edge sits on the keyboard. */
