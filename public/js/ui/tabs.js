@@ -96,12 +96,57 @@ function renderTabs(){
      block): the wordmark heads it and each tab shows its name beside the icon.
      Both are in the markup always and hidden on a phone, so there is one bar
      and one list of tabs, not a second navigation for the desktop. */
-  $('#tabbar').classList.toggle('tcap',t.some(x=>x.caption));
-  $('#tabbar').innerHTML='<div class="tbrand" aria-hidden="true"><img src="icon-180.png" width="28" height="28" alt=""><span>OVERHUMAN</span></div>'+
-    t.map(({id:k,label:l,icon:ic,badge:b})=>
-    '<button onclick="setTab(\''+k+'\')" aria-label="'+esc(tabLabel(l))+'" title="'+esc(tabLabel(l))+'" '+
-    (TAB===k?'aria-current="page"':'')+'>'+icon(ic,26,0,TAB===k)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span>'+
-    (b&&typeof pulseTotal==='function'?badge(pulseTotal()):'')+'</button>').join('');
+  const bar=$('#tabbar'), cap=t.some(x=>x.caption);
+  bar.classList.toggle('tcap',cap);
+  if(typeof document!=='undefined'&&document.documentElement)document.documentElement.classList.toggle('tcap',cap);
+  /* Drawn once, then updated in place: the beta's capsule animates the move
+     from one tab to the next, which a bar rebuilt on every render cannot do.
+     It is rebuilt only when the tabs or their names change (design, language). */
+  const key=(cap?'c|':'o|')+t.map(x=>x.id+':'+tabLabel(x.label)).join(',');
+  if(bar.tkey!==key){
+    bar.tkey=key;
+    bar.innerHTML='<div class="tbrand" aria-hidden="true"><img src="icon-180.png" width="28" height="28" alt=""><span>OVERHUMAN</span></div>'+
+      (cap?'<span class="tpill" aria-hidden="true"></span>':'')+
+      t.map(({id:k,label:l,icon:ic})=>
+      '<button onclick="setTab(\''+k+'\')" data-tab="'+k+'" aria-label="'+esc(tabLabel(l))+'" title="'+esc(tabLabel(l))+'">'+
+      icon(ic,cap?24:26,0,false)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span></button>').join('');
+    tabsMark(bar,t,cap,true);
+  }else tabsMark(bar,t,cap,false);
+}
+/* The live tab and the badge, on the buttons already there. In the beta
+   (Ivan, 11 Dec: the floating capsule, V2, with the expanding tab of his
+   example) the live tab is a pill with its icon filled and its name; the
+   pill slides and changes width to the next tab on a spring, and the other
+   icons slide to their new places (each animated from where it was: FLIP).
+   With reduce-motion everything simply stands in its new place. */
+function tabsMark(bar,t,cap,fresh){
+  const btns=[].slice.call(bar.querySelectorAll('button[data-tab]'));
+  const calm=typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pill=cap?bar.querySelector('.tpill'):null, anim=!!(pill&&!fresh&&!calm&&pill.animate);
+  const was=anim?btns.map(b=>b.getBoundingClientRect().left):null, pw=anim?pill.getBoundingClientRect():null;
+  let moved=false;
+  btns.forEach(function(b,i){
+    const x=t[i], on=TAB===x.id, had=b.getAttribute('aria-current')==='page';
+    if(on!==had||fresh){
+      if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+      const s=b.querySelector('svg');if(s)s.outerHTML=icon(x.icon,cap?24:26,0,on);
+      if(on!==had)moved=true;
+    }
+    const o=b.querySelector('.badge');if(o)o.remove();
+    if(x.badge&&typeof pulseTotal==='function')b.insertAdjacentHTML('beforeend',badge(pulseTotal()));
+  });
+  if(!pill)return;
+  const a=bar.querySelector('button[aria-current="page"]');
+  if(!a){pill.style.opacity='0';return}
+  const nr=bar.getBoundingClientRect(), ar=a.getBoundingClientRect();
+  const to='translateX('+Math.round(ar.left-nr.left)+'px)', w=Math.round(ar.width)+'px';
+  pill.style.opacity='1';pill.style.width=w;pill.style.transform=to;
+  if(!anim||!moved||!pw||pw.width<1)return;
+  const spring={duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'};
+  pill.animate([{transform:'translateX('+Math.round(pw.left-nr.left)+'px)',width:Math.round(pw.width)+'px'},{transform:to,width:w}],spring);
+  btns.forEach(function(b,i){const dx=was[i]-b.getBoundingClientRect().left;
+    if(Math.abs(dx)>0.5)b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],spring)});
+  const l=a.querySelector('.tlbl');if(l)l.animate([{opacity:0},{opacity:1}],{duration:200,delay:140,fill:'backwards'});
 }
 
 /* The bar is pinned by CSS alone: `position:fixed; bottom:0` with the home

@@ -101,12 +101,15 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   });
 
   /* ---------- 3. on: the structure, kept, and drawing writes nothing ---------- */
-  await t('on: Health · Sport · Food · Analytics · More, each named under its icon',async function(){
+  /* Ivan, 11 Dec: no names under the icons any more (Q8 reversed) - only the live tab shows its name, in its pill;
+     VoiceOver hears every tab's name. */
+  await t('on: Health · Sport · Food · Analytics · More, every one named for VoiceOver, only the live tab by its pill',async function(){
     await pg.evaluate(()=>setNdS('1'));
     eq(await bar(),['health','train','food','prog','me'],'tab bar');
-    eq(await pg.evaluate(()=>[document.getElementById('tabbar').classList.contains('tcap'),
-      [...document.querySelectorAll('#tabbar > button .tlbl')].map(e=>getComputedStyle(e).display==='none'?'':e.textContent)]),
-      [true,['Здоровʼя','Спорт','Їжа','Аналітика','Інше']],'captions');
+    eq(await pg.evaluate(()=>{NAV=[];TAB='food';render();return[document.getElementById('tabbar').classList.contains('tcap'),
+      [...document.querySelectorAll('#tabbar > button')].map(b=>b.getAttribute('aria-label')),
+      [...document.querySelectorAll('#tabbar > button .tlbl')].map(e=>getComputedStyle(e).display==='none'?'':e.textContent)]}),
+      [true,['Здоровʼя','Спорт','Їжа','Аналітика','Інше'],['','','Їжа','','']],'names');
     eq(await pg.evaluate(()=>SWIPE_TABS.slice()),['health','train','food','prog','me'],'swipe');
   });
   await t('on: it survives a real reload, and so does the mode of each switch',async function(){

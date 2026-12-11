@@ -1,0 +1,105 @@
+/* OVERHUMAN — the beta's tab bar: a floating capsule, the live tab a pill
+
+   Ivan, 11 Dec: no names under the icons (Q8 reversed); the bar a floating
+   glass capsule, lower than before (V2); the live tab a pill with its icon
+   filled and its name, which slides and changes width to the next tab
+   (his "Expandable Tab Bar" example). Every tab keeps its name for
+   VoiceOver; nothing of a page hides under the capsule; reduce-motion moves
+   nothing.
+
+   The running app (test/probe.js) on SE / 13 / Pro Max, Ukrainian and
+   English, every tab live in turn; taps through the browser's own input.
+
+     node test/tabbar-capsule.test.js                                        */
+const {boot}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m)}
+const DEVICES=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
+const TABS=['health','train','food','prog','me'];
+
+/* What the bar shows with one tab live. */
+const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClientRect();
+  const btn=[...n.querySelectorAll('button[data-tab]')].map(b=>{const r=b.getBoundingClientRect(),l=b.querySelector('.tlbl'),ls=getComputedStyle(l);
+    return{tab:b.dataset.tab,name:b.getAttribute('aria-label'),live:b.getAttribute('aria-current')==='page',w:r.width,h:r.height,l:r.left,r:r.right,
+      shown:ls.display!=='none',cut:l.scrollWidth>l.clientWidth+1}});
+  const p=n.querySelector('.tpill'),pr=p.getBoundingClientRect(),a=n.querySelector('[aria-current="page"]').getBoundingClientRect();
+  const z=document.createElement('div');z.style.cssText='position:fixed;height:var(--nav-h)';document.body.appendChild(z);const navh=z.getBoundingClientRect().height;z.remove();
+  return{btn,top:nr.top,h:innerHeight,W:innerWidth,navh,pill:{l:pr.left,w:pr.width,dl:Math.abs(pr.left-a.left),dw:Math.abs(pr.width-a.width),op:getComputedStyle(p).opacity}}};
+
+(async()=>{
+  const A=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}});
+  if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
+  const pg=A.page;
+  await pg.evaluate(()=>{ST.settings.newDesign=true;save();NAV=[];TAB='health';render()});
+
+  for(const [dev,w,h] of DEVICES)for(const lang of ['uk','en']){
+    await pg.setViewportSize({width:w,height:h});
+    await t(dev+' '+lang+': each tab in turn — named for VoiceOver, the pill under it, only its name shown and whole, taps ≥ 44',async function(){
+      const names=[];
+      for(const tab of TABS){
+        const r=await pg.evaluate(a=>{ST.settings.lang=a.lang;NAV=[];TAB=a.tab;render();return null},{lang,tab});
+        await A.settled();
+        const m=await pg.evaluate(READ);
+        m.btn.forEach(b=>{ok(b.name&&b.name.length>1,tab+': '+b.tab+' has no name for VoiceOver');
+          ok(b.w>=44&&b.h>=44,tab+': '+b.tab+' is '+Math.round(b.w)+'x'+Math.round(b.h)+', under 44');
+          ok(b.shown===b.live,tab+': '+b.tab+(b.shown?' shows its name though not live':' hides its name though live'));
+          ok(!b.cut,tab+': the name of '+b.tab+' is cut');
+          ok(b.l>=0&&b.r<=m.W,tab+': '+b.tab+' is past the edge')});
+        ok(m.btn.filter(b=>b.live).map(b=>b.tab).join()===tab,'live tab is not '+tab);
+        ok(m.pill.op==='1'&&m.pill.dl<1&&m.pill.dw<1,tab+': the pill is not under the live tab ('+JSON.stringify(m.pill)+')');
+        ok(Math.abs((m.h-m.top)-m.navh)<1,tab+': the bar takes '+(m.h-m.top)+' px but pages keep '+m.navh+' px for it');
+        names.push(m.btn.map(b=>b.name).join('|'));
+      }
+      ok(new Set(names).size===1,'the names change with the live tab');
+      ok(names[0]===(lang==='uk'?'Здоровʼя|Спорт|Їжа|Аналітика|Інше':'Health|Sport|Food|Analytics|More'),'names: '+names[0]);
+    });
+  }
+
+  await pg.setViewportSize({width:390,height:844});
+  await pg.evaluate(()=>{ST.settings.lang='uk';NAV=[];TAB='health';render()});await A.settled();
+  await t('lower than the bar it replaces: 56 px capsule + 8 px, against 58 px before (no home indicator here)',async function(){
+    const m=await pg.evaluate(READ);
+    ok(Math.round(m.h-m.top)===64,'the bar takes '+Math.round(m.h-m.top)+' px');
+  });
+  await t('the end of a page is above the capsule, not under it',async function(){
+    await pg.evaluate(()=>{NAV=[];TAB='me';render();window.scrollTo(0,1e6)});await A.settled();
+    const r=await pg.evaluate(()=>{const v=document.getElementById('view'),k=[...v.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().height>0);
+      const last=Math.max(...k.map(e=>e.getBoundingClientRect().bottom));return{last,top:document.getElementById('tabbar').getBoundingClientRect().top}});
+    ok(r.last<=r.top+1,'the page ends at '+Math.round(r.last)+', the bar starts at '+Math.round(r.top));
+  });
+  await t('a tap moves the pill on a spring, the same buttons slide (not redrawn), the new icon is filled',async function(){
+    await pg.evaluate(()=>{NAV=[];TAB='health';render();window.scrollTo(0,0)});await A.settled();
+    await pg.evaluate(()=>{window.__b=document.querySelector('#tabbar button[data-tab="prog"]')});
+    await pg.tap('#tabbar button[data-tab="prog"]');
+    const r=await pg.evaluate(()=>{const p=document.querySelector('#tabbar .tpill'),b=document.querySelector('#tabbar button[data-tab="prog"]');
+      return{pill:p.getAnimations().length,same:b===window.__b,cur:b.getAttribute('aria-current'),fill:getComputedStyle(b.querySelector('svg')).fill,
+        moved:[...document.querySelectorAll('#tabbar button')].filter(x=>x.getAnimations().length).length}});
+    ok(r.same,'the bar was redrawn, so nothing can slide');
+    ok(r.cur==='page','prog is not live after the tap');
+    ok(r.pill===1,'the pill did not animate ('+r.pill+')');
+    ok(r.moved>=3,'only '+r.moved+' buttons slid');
+    ok(r.fill&&r.fill!=='none','the live icon is not filled ('+r.fill+')');
+  });
+  if(A.errors.length){fail++;console.log('FAIL page errors: '+A.errors.slice(0,3).join(' | '))}
+  await A.close();
+
+  const B=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'}});
+  const q=B.page;
+  await q.evaluate(()=>{ST.settings.newDesign=true;save();NAV=[];TAB='health';render()});await B.settled();
+  await t('reduce-motion: the pill and the icons stand in their new place at once',async function(){
+    const r=await q.evaluate(async()=>{document.querySelector('#tabbar button[data-tab="food"]').click();await new Promise(z=>setTimeout(z,80));
+      if(document.querySelector('#tabbar [data-tab="food"]').getAttribute('aria-current')!=='page')throw new Error('food is not live 80 ms after the tap');return{n:document.getAnimations().filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#tabbar')).length,
+      d:Math.abs(document.querySelector('#tabbar .tpill').getBoundingClientRect().left-document.querySelector('#tabbar [aria-current]').getBoundingClientRect().left)}});
+    ok(r.n===0,r.n+' animations in the bar');ok(r.d<1,'the pill is '+r.d+' px off');
+  });
+  await t('the classic design keeps its bar: no capsule, no pill, no names, 58 px',async function(){
+    await q.evaluate(()=>{ST.settings.newDesign=false;save();NAV=[];TAB='train';render()});await B.settled();
+    const r=await q.evaluate(()=>{const n=document.getElementById('tabbar');return{cap:n.classList.contains('tcap')||document.documentElement.classList.contains('tcap'),
+      pill:!!n.querySelector('.tpill'),names:[...n.querySelectorAll('.tlbl')].filter(e=>getComputedStyle(e).display!=='none').length,h:Math.round(innerHeight-n.getBoundingClientRect().top)}});
+    ok(!r.cap&&!r.pill&&r.names===0&&r.h===58,JSON.stringify(r));
+  });
+  if(B.errors.length){fail++;console.log('FAIL page errors: '+B.errors.slice(0,3).join(' | '))}
+  await B.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});
