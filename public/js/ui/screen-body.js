@@ -396,7 +396,7 @@ function bodyRemind(){
   h+='<div class="setrow2"><span>'+esc(tr('День'))+'</span><div class="wdpick">'+WD_NAMES.map((n,i)=>
       '<button aria-pressed="'+(s.day===i)+'" onclick="msSetDay('+i+')">'+esc(new Date(2024,0,1+i).toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,''))+'</button>').join('')+'</div></div>'+
     pillRow('Як часто',[['1','Щотижня'],['2','Раз на 2 тижні']],String(s.every),'msSetEvery')+
-    uiRow({label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
+    uiRow({cls:'remhour',label:esc(tr('Година')),raw:true,sub:esc(t('day.morning'))+' · '+esc(t('day.open')),value:String(s.hour).padStart(2,'0')+':00',chev:true,onclick:'dayOpen()'});
   const tms=msTimes(s.hour);
   h+='<div class="msnext">'+
     (now?'<div class="msnhead">'+icon('calendar',18)+'<div class="grow"><b>'+esc(tr('Час замірів'))+'</b><span>'+esc(tr('Сантиметр і три фото — дві хвилини.'))+'</span></div>'+
