@@ -13,6 +13,7 @@
      tap         a control smaller than 44 px (40 px inside a logger set row)
      centre      a button's content more than 1.5 px off its centre
      stick       a block's heading glued to the card above it (under 8 px)
+     hgap        a group heading glued to the card under it (under 8 px)
      touch       two surfaces (cards, chips, fields, bars) glued together or
                  overlapping, with no gap between them
      under-nav   the end of the page hidden under the tab bar
@@ -212,6 +213,16 @@ function LINT(o){
       const hx=Math.min(A.r.right,hr.right)-Math.max(A.r.left,hr.left); if(hx<8||A.r.top>=hr.top)return;
       if(!near||A.r.bottom>near.r.bottom)near=A});
     if(near){const gap=hr.top-near.r.bottom;if(gap>-0.5&&gap<7.5)out.push({c:'stick',s:sel(near.e)+' / '+sel(hd),d:'gap '+gap.toFixed(1)})}
+  });
+  /* hgap: a group heading and the card right under it, at least --sp-2 apart (Ivan, 11 Dec: More · «Дані» sat on
+     its card). 'stick' only looked at the card ABOVE a heading and did not know the kit's own .k-sec; the
+     heading's margin of --sp-2 minus --sp-3 relied on a parent gap that a plain wrapper does not have. */
+  [...root.querySelectorAll('.k-sec,.sectitle,.k-sectitle')].filter(e=>vis(e)&&!skip(e)).forEach(hd=>{
+    const hr=hd.getBoundingClientRect(); let below=null;
+    surf.forEach(A=>{if(A.e.contains(hd)||hd.contains(A.e))return;
+      const hx=Math.min(A.r.right,hr.right)-Math.max(A.r.left,hr.left); if(hx<8||A.r.top<hr.top+1)return;
+      if(!below||A.r.top<below.r.top)below=A});
+    if(below){const gap=below.r.top-hr.bottom;if(gap>-30&&gap<7.5)out.push({c:'hgap',s:sel(hd)+' / '+sel(below.e),d:'gap '+gap.toFixed(1)})}
   });
   /* The screen title and the first block: one gap, --sp-4. The first thing
      after the title group, in document order, that is not inside it. */

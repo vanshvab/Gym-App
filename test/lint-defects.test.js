@@ -42,7 +42,11 @@ const CASES=[
   {n:'Health: «Вага» glued under «Як покращити» (no space between the blocks)',
    theme:'dark', go:ON+"TAB='health'", find:"#view .k-blocks", fault:'gap', heading:'#hweight>.sectitle', match:'#hweight>div.sectitle'},
   {n:'Health: «Нагадування» glued under «Фото тіла» (no space between the blocks)',
-   theme:'dark', go:ON+"TAB='health'", find:"#view .k-blocks", fault:'gap', heading:'#hremind>.sectitle', match:'#hremind>div.sectitle'}
+   theme:'dark', go:ON+"TAB='health'", find:"#view .k-blocks", fault:'gap', heading:'#hremind>.sectitle', match:'#hremind>div.sectitle'},
+  /* Ivan's iPhone, 11 Dec: More · «Дані» sat on its card (the kit's heading leaned on a parent gap that was not there) */
+  {n:'More: the «Дані» heading sits on its card (no space under a group heading)',
+   theme:'light', go:ON+"TAB='me'", find:"[...document.querySelectorAll('#view .k-group')].find(g=>/^(Дані|Data)$/.test(g.querySelector('.k-sec').textContent.trim()))",
+   js:true, fault:'hgap'}
 ];
 
 let pass=0,fail=0;
@@ -64,7 +68,7 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
     if(!el)return{missing:true};
     document.querySelectorAll('[data-lint-here]').forEach(x=>x.removeAttribute('data-lint-here'));
     el.parentElement.setAttribute('data-lint-here','');
-    const want=c.fault==='fill'?'contrast':c.fault==='gap'?'stick':'clip';
+    const want=c.fault==='fill'?'contrast':c.fault==='gap'?'stick':c.fault==='hgap'?'hgap':'clip';
     /* for a seam, only the finding on that block's heading counts */
     const hd=c.heading?document.querySelector(c.heading):null;
     const lint=()=>(c.fault==='fill'?window.__A11Y({root:'[data-lint-here]'}):window.__LINT({root:'[data-lint-here]'}))
@@ -73,6 +77,9 @@ function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.
     if(c.fault==='gap'){if(!hd)return{missing:true};
       /* the seam as it was: the space at the seam gone, and the heading's own margin with it */
       el.style.setProperty('gap','0','important');hd.style.setProperty('margin-top','0','important')}
+    else if(c.fault==='hgap'){
+      /* the group as it was: no gap of its own, the heading's margin of --sp-2 minus --sp-3 */
+      el.style.setProperty('gap','0','important');el.querySelector('.k-sec').style.setProperty('margin-bottom','-4px','important')}
     else if(c.fault==='fill'){el.style.setProperty('background','transparent','important');el.style.setProperty('background-image','none','important')}
     else{
       /* the card made shorter, 2 px at a time, until half of a line of its text is hidden — as on the canvas */

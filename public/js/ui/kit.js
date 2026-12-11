@@ -209,8 +209,12 @@ function uiRow(o){
 }
 /* An icon in a tile, the leading picture of a row (uiRow {pic}). */
 function uiPic(name){return'<span class="k-ic" aria-hidden="true">'+icon(name,20)+'</span>'}
+/* A titled list is one group with its own gap, heading to card --sp-2: the heading used to lean on the gap of
+   whatever held it (a margin of --sp-2 minus --sp-3), and under a parent with no gap it sat on the card
+   (Ivan, 11 Dec: More · «Дані»). */
 function uiList(rows,title){
-  return(title?'<div class="k-sec">'+esc(tr(title))+'</div>':'')+'<div class="k-list">'+rows.join('')+'</div>';
+  const list='<div class="k-list">'+rows.join('')+'</div>';
+  return title?'<div class="k-group"><div class="k-sec">'+esc(tr(title))+'</div>'+list+'</div>':list;
 }
 /* cur is the chosen value, or a list of them for a pick-several question.
    fn gets the value and the chip itself, so a redraw can keep the chip under
