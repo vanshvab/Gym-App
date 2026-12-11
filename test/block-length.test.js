@@ -18,7 +18,8 @@
      · to 2 weeks: refused down to 3 (the floor, and two weeks are kept);
      · the deload week and a finished block cannot be resized.
    Recommendation, strongest first: an accepted learned length (5), else the
-   block draft's level (new 6 · mid 5 · adv 4), else the plan's forecast.
+   block draft's level as the draft screen stores it (ST.draftIn.level; new 6 ·
+   mid 5 · adv 4), else the plan's forecast.
 
      node test/block-length.test.js                                        */
 const {boot,must}=require('./probe.js');
@@ -51,9 +52,9 @@ const M="ST.mesos.find(x=>x.active)";
 
     /* The recommendation. */
     is(await a.value("blockWeeksRec("+M+".days).why"),'forecast','no learned length, no level: the forecast');
-    await a.value("(ST.planDraft={level:'new'},1)");
+    await a.value("(ST.draftIn=Object.assign(draftInputs(),{level:'new'}),1)");
     is(await a.value("JSON.stringify(blockWeeksRec("+M+".days))"),'{"weeks":6,"why":"level"}','a new lifter: 6');
-    await a.value("(ST.planDraft={level:'adv'},1)");
+    await a.value("(ST.draftIn=Object.assign(draftInputs(),{level:'adv'}),1)");
     is(await a.value("blockWeeksRec("+M+".days).weeks"),4,'an advanced lifter: 4');
     await a.value("(ST.learn=Object.assign({},ST.learn,{on:true,dec:{'weeks:gain':{choice:'accept',v:5,at:Date.now()}}}),ST.profile.goal='bulk',1)");
     is(await a.value("JSON.stringify(blockWeeksRec("+M+".days))"),'{"weeks":5,"why":"learned"}','an accepted learned length outranks the level');

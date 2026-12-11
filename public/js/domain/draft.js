@@ -183,7 +183,12 @@ function draftCheck(daysIn,inp,o){
 
 /* What the builder is handed: the plan, its run settings and the account of
    what the rules did. */
+/* The block's length is the app's one recommendation for this level
+   (plan-list.js blockWeeksRec: a learned length first, then new 6 ·
+   intermediate 5 · advanced 4) — a fixed four whatever was answered said
+   something the run screen then contradicted (algorithm audit A1, P1-4). */
 function draftPlan(r,inp){
+  const wk=typeof blockWeeksRec==='function'?blockWeeksRec(r.days,inp.level).weeks:DRAFT_WEEKS;
   return{days:r.days,kind:'custom',src:r.src==='ai'?'Чернетка від AI, перевірена правилами':'Чернетка за правилами',
-    weeks:DRAFT_WEEKS,startRIR:3,endRIR:inp.level==='new'?1:0};
+    weeks:wk,startRIR:3,endRIR:inp.level==='new'?1:0};
 }

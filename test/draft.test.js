@@ -12,7 +12,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/meso.js','domain/plan-list.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/weekly.js','domain/draft.js','domain/recovery.js'];
 function boot(){
   const mem={};
@@ -76,6 +76,26 @@ t('every combination of choices gives a draft that keeps every rule',()=>{
     n++;
   }
   ok(n===300,'combinations checked: '+n);
+});
+t('the block a draft opens with is as long as the level asked for: new 6, intermediate 5, advanced 4',()=>{
+  /* Algorithm audit A1, P1-4. What the lifter saw: whatever level was answered,
+     the draft said "4 weeks of building, then a deload", and the run screen's
+     recommendation by level never applied — it read ST.planDraft.level, a
+     field the app never writes. The table is plan-list.js's (LEVEL_WEEKS,
+     RP's 4–6 weeks: a newer lifter recovers between sessions faster and can
+     climb longer, an advanced one meets fatigue sooner). The week is the real
+     library's, drafted by the rules. */
+  A.ST.learn={on:true,dec:{}};A.ST.draftIn=null;
+  const r=A.draftRule({goal:'bulk',days:4,min:90,level:'mid',prio:[]});
+  is(['new','mid','adv'].map(l=>A.draftPlan(r,{level:l}).weeks),[6,5,4],'draft weeks by level: ');
+  is(['new','mid','adv'].map(l=>A.draftPlan(r,{level:l}).endRIR),[1,0,0],'and the last reserve: ');
+  /* the level answered on the draft screen is the one the run screen reads */
+  A.ST.draftIn=Object.assign(A.draftInputs(),{level:'new'});
+  is(A.blockWeeksRec(r.days),{weeks:6,why:'level'},'run screen after answering "new": ');
+  /* a length the lifter's own blocks showed and he accepted still comes first */
+  A.ST.profile.goal='bulk';A.ST.learn={on:true,dec:{'weeks:gain':{choice:'accept',v:5,at:1}}};
+  is(A.draftPlan(r,{level:'new'}).weeks,5,'an accepted learned length outranks the level: ');
+  A.ST.learn={on:true,dec:{}};A.ST.draftIn=null;
 });
 t('a priority muscle gets more than it would without it',()=>{
   const a=direct(A.draftRule({goal:'bulk',days:4,min:75,level:'mid',prio:[]}).days).biceps||0;
