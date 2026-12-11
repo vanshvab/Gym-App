@@ -155,7 +155,7 @@ const LANG_SHEETS=[
 /* Latin words that are the same in every language: brands, units, the names a
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
-  'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Apple','iPhone',
+  'OVERHUMAN','OH','Hevy','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Apple','iPhone',
   'CSV','PDF','zip','https','com','HRV','Body','Battery',
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
@@ -203,6 +203,8 @@ const ND_SCREENS=[
   ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
   ['nd-patterns',      nd("NAV=[{screen:'recPat',params:{}}]")],
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
+  ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
+  ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);

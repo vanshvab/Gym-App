@@ -3146,6 +3146,8 @@ html.kb body{padding-bottom:0}
 .k-blk{min-width:0}
 .k-blk>:first-child{margin-top:0}
 .k-blk>:last-child{margin-bottom:0}
+/* a block group after the More tiles (More · Data, new design) keeps the block gap */
+.metiles+.k-blocks{margin-top:var(--sp-6)}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
 .k-list{background:var(--tile);border-radius:var(--r);overflow:hidden}
 .k-row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);
@@ -3652,6 +3654,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/garmin-send.js"></script>
 <script src="js/ui/screen-claude.js"></script>
+<script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/screen-erase.js"></script>
 <script src="js/ui/screen-consent.js"></script>
 <script src="js/ui/screen-body.js"></script>

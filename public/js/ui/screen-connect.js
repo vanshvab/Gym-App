@@ -1,0 +1,41 @@
+/* OVERHUMAN — More · Data in the new design (Ivan, 11 Dec): two rows, two screens.
+     «Підключення»     (connect) — the services the app talks to: Garmin Connect, Claude.
+     «Імпорт і експорт» (dataio) — files in (workouts, weight, food, programs) and the
+                                   lifter's own copy out.
+   Every row here opens something that already exists (garminOpen, claudeOpen,
+   importFilesSheet, progImport, coverageSheet, exportData, importSheet, wipe):
+   these screens only gather the ways in, they hold no logic of their own.
+   The classic design keeps its tile and Settings section (ia.md § 6 № 3). */
+
+/* The group in More: one list, two rows. */
+function ndDataGroup(){
+  return uiBlocks([uiList([
+    uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('nd.conn')),sub:esc(t('nd.connSub')),onclick:'connectOpen()',chev:true}),
+    uiRow({pic:uiPic('archive'),raw:true,label:esc(t('nd.io')),sub:esc(t('nd.ioSub')),onclick:"go('dataio')",chev:true})
+  ],t('nd.dataSec'))]);
+}
+
+/* Both statuses are asked for once on the way in; a row shows its status as
+   soon as it is known and stays without one when the server cannot say. */
+function connectOpen(){
+  go('connect');GSTAT=null;CSTAT=null;
+  Promise.all([garminLoad(),claudeLoad()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')render()});
+}
+function viewConnect(){
+  const row=(ic,name,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub||''),onclick:fn,chev:true});
+  return uiScreen({title:t('nd.conn'),body:uiStack(
+    uiList([row('heart',GARMIN_NAME,garminRowSub(),'garminOpen()'),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()')]),
+    ndSoon(t('nd.connSoon')))});
+}
+
+function viewDataIo(){
+  const has=ST.sessions.some(x=>x.imp||x.hevy)||(ST.imports||[]).length;
+  const row=(ic,k,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:esc(t(k)),sub:sub?esc(t(sub)):'',onclick:fn,chev:true});
+  return uiScreen({title:t('nd.io'),body:uiStack(
+    uiList([row('download','nd.ioFiles','nd.ioFilesSub','importFilesSheet()'),
+      row('meso','nd.ioProg','nd.ioProgSub',"go('progImport')"),
+      has?row('trendUp','nd.ioCov','nd.ioCovSub','coverageSheet()'):null].filter(Boolean),t('nd.ioImport')),
+    uiList([row('upload','nd.ioExport','','exportData()'),row('download','nd.ioRestore','','importSheet()')],t('nd.ioCopy')),
+    '<p class="tiny muted">'+esc(t('nd.ioNote'))+'</p>',
+    '<button class="pioff" onclick="wipe()">'+esc(t('nd.ioWipe'))+'</button>')});
+}

@@ -139,6 +139,27 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
       NAV=[];return out});
     eq(found,['prog:all×1'],'entries to acts');
   });
+  /* Ivan, 11 Dec: More · Data — «Підключення» and «Імпорт і експорт», one group.
+     Every way in that the classic tile and Settings gave is reached from it, and
+     More and Settings keep no second copy of those rows. */
+  await t('on: More · Data gathers the connections and every import and export, with no second copy',async function(){
+    const r=await pg.evaluate(()=>{const calls=sel=>[...document.querySelectorAll(sel+' [onclick]')].map(e=>e.getAttribute('onclick'));
+      TAB='me';NAV=[];render();const more=calls('body');
+      setSheet();const set=calls('#scrim');closeSheet();
+      NAV=[{screen:'connect'}];render();const conn=calls('.k-screen');
+      NAV=[{screen:'dataio'}];render();const io=calls('.k-screen');NAV=[];
+      const has=(l,re)=>l.filter(x=>re.test(x)).length;
+      return {group:[has(more,/connectOpen\(\)/),has(more,/go\('dataio'\)/),has(more,/dataSheet\(\)/)],
+        settings:[has(set,/connectOpen\(\)/),has(set,/garminOpen\(\)/),has(set,/claudeOpen\(\)/)],
+        conn:[has(conn,/garminOpen\(\)/),has(conn,/claudeOpen\(\)/)],
+        io:['importFilesSheet()',"go('progImport')",'exportData()','importSheet()','wipe()'].map(f=>io.filter(x=>x===f).length),
+        fns:['connectOpen','viewConnect','viewDataIo','importFilesSheet','coverageSheet','exportData','importSheet','wipe','garminOpen','claudeOpen'].filter(f=>typeof window[f]!=='function')}});
+    eq(r.group,[1,1,0],'More: Connections, Import and export, no old tile');
+    eq(r.settings,[1,0,0],'Settings: one row to Connections');
+    eq(r.conn,[1,1],'Connections: Garmin, Claude');
+    eq(r.io,[1,1,1,1,1],'Import and export: files, program, export, restore, erase');
+    eq(r.fns,[],'functions that are missing');
+  });
   await t('on: a mode never chosen is drawn from its default and is not written',async function(){
     const r=await pg.evaluate(()=>{delete ST.settings.view['sport.scope'];TAB='train';NAV=[];render();
       return [ST.settings.view['sport.scope']===undefined,(document.querySelector('.k-scope [aria-selected=true]').getAttribute('onclick')||'').indexOf("'gym'")>0]});

@@ -60,6 +60,9 @@ function viewFor(cur,ob){
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
+    /* More · Data in the new design: connections, and import & export (ui/screen-connect.js) */
+    if(cur.screen==='connect')return viewConnect();
+    if(cur.screen==='dataio')return viewDataIo();
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
        bar, and nothing to say the app had not simply died. A name reaches

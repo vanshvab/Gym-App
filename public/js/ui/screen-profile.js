@@ -51,10 +51,12 @@ function viewMe(){
     nd?null:['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
-    ['download','Імпорт і дані','Перенести, копія','dataSheet()']
+    /* new design: becomes the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
+    nd?null:['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+icon(ic,20)+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   if(!nd)h+=historyStrip();
   return h;
 }
@@ -160,8 +162,11 @@ function setSheet(){
       '<button class="btn sm" onclick="mealSheet()">'+
       esc(tr(typeof mwOn==='function'&&mwOn()?'Налаштовано':'Налаштувати'))+'</button></div>'+
     '</div>';
+  /* new design: one row to More · Data → Connections, where Garmin and Claude now live (Ivan, 11 Dec) */
+  if(ndOn())h+=sec('Інтеграції')+'<button class="card idsum" id="p_conn" onclick="closeSheet();connectOpen()"><span class="grow" style="min-width:0"><b>'+esc(t('nd.conn'))+'</b>'+
+    '<small>'+esc(t('nd.connSub'))+'</small></span>'+icon('fwd',16)+'</button>';
   /* Garmin Connect: its own screen (ui/screen-garmin.js). */
-  h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
+  else h+=sec('Інтеграції')+'<button class="card idsum" id="p_garmin" onclick="closeSheet();garminOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(GARMIN_NAME)+'</b>'+
     '<small>'+esc(typeof garminRowSub==='function'?garminRowSub():'')+'</small></span>'+icon('fwd',16)+'</button>'+
     /* Claude: its own screen (ui/screen-claude.js). */
     '<button class="card idsum" id="p_claude" onclick="closeSheet();claudeOpen()"><span class="grow" style="min-width:0"><b translate="no">'+esc(CLAUDE_NAME)+'</b>'+

@@ -102,14 +102,15 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
       });
 
-      await t(D+': Settings → Garmin Connect, Back → More with Settings open at its scroll',async function(){
+      /* beta: Settings' Integrations is one row, Connections (More · Data, Ivan 11 Dec) */
+      await t(D+': Settings → '+(nd?'Connections':'Garmin Connect')+', Back → More with Settings open at its scroll',async function(){
         await home(nd);
         await pg.evaluate(function(){setSheet()});await settle();
         await sheetScroll(300);
         const y0=(await at()).sy;
-        await clickIn('#p_garmin');
+        await clickIn(nd?'#p_conn':'#p_garmin');
         let w=await at();
-        eq([w.nav,w.sheet],[['garmin'],null],'Garmin opened as a screen');
+        eq([w.nav,w.sheet],[[nd?'connect':'garmin'],null],(nd?'Connections':'Garmin')+' opened as a screen');
         await clickIn('#view .k-back, #view .backlink');
         w=await at();
         eq([w.tab,w.nav],['me',[]],'after Back');
