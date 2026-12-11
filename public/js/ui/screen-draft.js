@@ -83,7 +83,7 @@ function draftSrcKey(r){
 function draftFlags(){
   const r=draftState().res; if(!r)return;
   sheet('<h3>'+esc(t('draft.flags'))+'</h3><div class="dflist">'+r.flags.map(f=>{
-    const lbl=esc(tr(f.t)), mark=abbrHas(lbl)?abbrMark(lbl):lbl;
+    const lbl=esc(f.key?t(f.key):tr(f.t)), mark=abbrHas(lbl)?abbrMark(lbl):lbl;
     return'<div class="dflag"><b>'+mark+(f.v?': <span class="num">'+esc(f.v)+'</span>':'')+'</b>'+
       (f.mus?'<small>'+esc(f.mus.map(k=>tr(mn(k))).join(', '))+'</small>':'')+'</div>';
   }).join('')+'</div>');

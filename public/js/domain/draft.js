@@ -131,16 +131,23 @@ function draftCheck(daysIn,inp,o){
     say('Перебудовано під кількість днів',was+' → '+days.length);
   }
 
-  /* Volume, muscle by muscle, against MEV and the ceiling. */
-  const raise=[], cut=[], none=[];
+  /* Volume, muscle by muscle, against MEV and the ceiling. With a priority
+     the week is RP's specialization: the chosen zone between MEV and MAV and
+     everything else held at maintenance (programs.js, FOCUS) — so outside the
+     zone the floor is MV, not MEV. Raising the rest to MEV undid the method
+     and then cost the zone its sets to the clock (algorithm audit A1, P1-2). */
+  const raise=[], cut=[], none=[], maint=[];
+  const prio=(inp.prio||[]).filter(k=>MUS[k]), fz=prio.length?FOCUS[draftFocus(prio[0])]:null, zone=fz?fz.mus:[];
   const muscles=Object.keys(MUS).filter(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0});
   const slotsOf=k=>{const a=[];days.forEach(d=>d.slots.forEach(s=>{const e=exById(s.exId);if(e&&e.pri.indexOf(k)>=0)a.push(s)}));return a};
   muscles.forEach(k=>{
     const L=lm(k), top=draftCeil(L,inp.goal), my=slotsOf(k);
+    const held=!!fz&&zone.indexOf(k)<0, floor=held?Math.min(L.mev,L.mv):L.mev;
     let n=draftDirect(days)[k]||0;
     if(!my.length){if(!n)none.push(k);return}
     let guard=60;
-    while(n<L.mev&&guard--){
+    if(held&&n<L.mev)maint.push(k);
+    while(n<floor&&guard--){
       const s=my.filter(x=>x.sets<DRAFT_SLOT[1]).sort((a,b)=>a.sets-b.sets)[0]; if(!s)break;
       s.sets++;n++; if(raise.indexOf(k)<0)raise.push(k);
     }
@@ -152,18 +159,20 @@ function draftCheck(daysIn,inp,o){
   if(raise.length)say('Додано сетів до MEV',raise.length,raise);
   if(cut.length)say(inp.goal==='cut'?'Забрано сетів понад MAV — на сушці відновлення гірше':'Забрано сетів понад MRV',cut.length,cut);
   if(none.length)say('Без прямих сетів',none.length,none);
+  if(maint.length)flags.push({t:'',key:'draft.flagMaint',v:String(maint.length),mus:maint});
 
   /* Time: the minutes the lifter has, by the one time model of the app
      (session-time.js: type of exercise, warm-ups, the person's own scale
      after five sessions). Isolation sets go first, never below two; a muscle
      that ends under its MEV because of the time is named with its numbers —
      the draft never claims a volume the minutes cannot hold. */
-  const fit=programFit(days,inp.min);
+  const had=draftDirect(days), fit=programFit(days,inp.min);
   days=fit.days;
   if(fit.removedSets)say('Забрано сетів, щоб вкластися в час',fit.removedSets);
   if(fit.removedSlots.length)say('Забрано вправ, щоб вкластися в час',fit.removedSlots.length);
   const low=fit.below.filter(b=>b.after<b.mev).map(b=>b.k);
-  const now=draftDirect(days), gone=low.filter(k=>!now[k]);
+  /* Every muscle the minutes left with no direct set, a maintained one too. */
+  const now=draftDirect(days), gone=muscles.filter(k=>had[k]>0&&!now[k]);
   if(low.length)say('Нижче MEV через час',low.length,low);
   if(gone.length)say('Без прямих сетів',gone.length,gone);
   if(fit.over.length)say('Довше, ніж ти маєш, хвилин',Math.round(Math.max.apply(null,fit.minutes)));
