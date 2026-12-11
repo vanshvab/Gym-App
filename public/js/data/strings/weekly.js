@@ -44,7 +44,7 @@ strings('weekly',{
   liftFlat:     ['Holding','Стоїть'],
   liftDown:     ['Going down','Падає'],
   e1rm:         ['{a} → {b} kg','{a} → {b} кг'],
-  liftsNote:    ['Best estimated 1RM this week against the four weeks before','Найкращий розрахунковий 1ПМ тижня проти чотирьох попередніх'],
+  liftsNote:    ['Last 3 sessions against the 3 before them. Up or down only when the best moved by at least one rep at ten (2.5 %) and the sessions agree; otherwise holding','Останні 3 тренування проти 3 попередніх. Росте чи падає — лише коли різниця найкращих результатів не менша за один повтор із десяти (2,5 %) і тренування це підтверджують; інакше тримається'],
 
   sleep:        ['Sleep','Сон'],
   hours:        ['{v} h','{v} год'],
