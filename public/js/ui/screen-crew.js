@@ -171,18 +171,18 @@ function renderFriends(d){
   const ok=fr.filter(f=>f.status==='accepted');
   let h='<div class="card"><div class="spread"><div class="grow">'+
     '<div class="tiny dim">Твій нікнейм</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
-    '<button class="btn sm" onclick="addFriendPrompt()">Додати</button></div>'+
+    '<button class="btn sm fadd" onclick="addFriendPrompt()">Додати</button></div>'+
     '<button class="btn block" style="margin-top:12px" onclick="shareInvite()">'+icon('send',18)+'Поділитися лінком</button>'+
     '<p class="tiny muted" style="margin:10px 0 0">Лінк відкриє застосунок із уже вписаним нікнеймом. '+
     'Списку людей і пошуку в застосунку немає — інакше тебе не знайти.</p></div>';
   if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div><div class="card">'+
-    inc.map(f=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
+    inc.map(f=>'<div class="lrow frow"><div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
       '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button>'+
       '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',kind:\'user\'})">'+icon('more',16)+'</button></div>').join('')+'</div>';
   if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div><div class="card">'+
-    ok.map(f=>'<div class="lrow">'+avaFor(f.handle,f.name,f.ava)+'<div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
+    ok.map(f=>'<div class="lrow frow">'+avaFor(f.handle,f.name,f.ava)+'<div class="grow"><span class="nm sm">'+esc(f.name)+'</span>'+
       '<div class="tiny dim">@'+esc(f.handle)+'</div></div>'+
       '<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">Написати</button>'+
       '<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\',name:\''+esc(f.name).replace(/'/g,'')+'\',kind:\'user\',friend:true})">'+icon('more',16)+'</button></div>').join('')+'</div>';
