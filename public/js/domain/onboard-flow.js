@@ -141,9 +141,10 @@ function obProgram(a,days){
   else if(has('pullbar')){id=per<=3?'yard3':'yard4';why='bar-only'}
   else{id='bw3';why='nothing'}
   const m=(a.mins&&a.mins.strength)||null;
-  /* Work sets that fit: about 8 minutes of warm-up, then 2 min 45 s a set. A parameter to be checked against real
-     logged sessions before it is code. The middle of the range is used. */
-  const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?Math.round((mid-8)/2.75):null;
+  /* Work sets that fit, by the app's one time model (session-time.js, T38/T59): the middle of the range less the
+     start, over the minutes a set of a mixed day takes — 3 · 6 · 9 · 14 · 20 for the five ranges. It was 2 min 45 s
+     a set, which promised 6 · 11 · 16 · 24 · 33 against what the model then kept (algorithm audit A1, P1-8). */
+  const mid={20:25,30:37,45:52,60:75,90:100}[m]||null, cap=mid?Math.max(0,Math.floor((mid-TIME.base)/TIME.perSet.unknown)):null;
   const lvl=(a.level&&a.level.strength)||(obStarter(a)?'new':null);
   /* An emphasis is offered wherever the app has it written: a gym program on two days or more. '' and anything
      unknown mean none — the answer is always a value. */
