@@ -979,36 +979,27 @@ function dayTargets(d){
   const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
     Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)});
   if(!known)return Object.assign({},g,{kind:'flat'});
-  const plan=weekTrainPlan(ws0);
-  const n=Object.keys(plan).filter(function(k){return plan[k]}).length, rest=7-n;
-  if(n<=0||rest<=0)return Object.assign({},g,{kind:'flat'});
+  const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
   const m=ST.mesos.find(x=>x.active);
   const deload=m&&isDeload(m,mesoWeek(m));
-  /* On a cut no single day is taken under the energy-availability floor: the
-     shift off rest days is as large as the room above the floor allows, and
-     when the target already sits on the floor there is no shift at all. */
+  /* Carbohydrate follows the kind of day (domain/fuel.js, docs/brain-spec.md
+     §4): the week's total is shared 3:5:7:9 over rest, training, hard and
+     long days, no day under 0.75 or over 1.75 of the mean. On a cut no single
+     day is taken under the energy-availability floor: its carbohydrate is the
+     lowest a day may go, and when the target already sits on the floor there
+     is no room and every day is the same. */
   const fl=dayFloor();
-  /* Carbohydrate taken off each rest day, and what each training day gains
-     from it. With few training days the gain per day would balloon (two
-     sessions a week would put ~180 g on each), so it is capped at 35% of the
-     day's carbohydrate and the rest-day cut shrinks to match: the week still
-     adds up, the days just swing less. */
-  const cap=fl?Math.floor((g.kcal-fl)/4):Infinity;
-  let shift=Math.min(Math.round(g.c*0.22),cap);
-  let add=Math.min(Math.round(shift*rest/n),Math.round(g.c*0.35));
-  shift=Math.round(add*n/rest);
-  /* Rounding the gain back into a cut can land a gram past the room above the
-     floor (2 g of room, four training days: 2 → 3 g): step the gain down. */
-  if(shift>cap){add=Math.floor(cap*rest/n);shift=Math.round(add*n/rest)}
-  if(shift<=0||add<=0)return Object.assign({},g,{kind:'flat'});
-  const t=!!plan[d];
-  let c=t ? g.c+add : g.c-shift;
+  const minC=fl?g.c-Math.floor((g.kcal-fl)/4):0;
+  const split=carbSplit(g.c,days.map(function(x){return FUEL.PART[kinds[x]]}),minC);
+  if(!split)return Object.assign({},g,{kind:'flat'});
+  const k=kinds[d]||'rest', t=k!=='rest';
+  let c=split[days.indexOf(d)];
   if(deload&&!(fl&&g.kcal+(Math.round(c*0.92)-g.c)*4<fl))c=Math.round(c*0.92);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
-  return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?'train':'rest')};
+  return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?(k==='train'?'train':'hard'):'rest')};
 }
-const DAYKIND={train:'день тренування',rest:'день відпочинку',deload:'делоад',flat:''};
+const DAYKIND={train:'день тренування',hard:'день важкого тренування',rest:'день відпочинку',deload:'делоад',flat:''};
 
 /* ============================================================
    Two ways of reading a day against its targets (ST.settings.foodMode)
@@ -1165,7 +1156,7 @@ function nutritionCoach(){
       p:'На легкому тижні калорій витрачається менше. Якщо їсти стільки ж, як на важкому, зайве піде в жир. На цей тиждень тримай калорії ближче до своїх витрат.'});
 
   const td=dayTargets(today());
-  if(td.kind==='train'||td.kind==='rest')
+  if(td.kind==='train'||td.kind==='hard'||td.kind==='rest')
     out.push({k:'cool',t:'Сьогодні '+DAYKIND[td.kind],s:'ціль '+td.kcal+' ккал · вуглеводів '+td.c+' г',
       p:'За тиждень калорій виходить стільки ж. Просто в дні тренувань вуглеводів більше, бо саме тоді вони потрібні для роботи, а в дні відпочинку — менше.'});
 

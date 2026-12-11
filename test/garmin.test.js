@@ -23,7 +23,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),zlib=require('zlib'
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
- 'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js',
+ 'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/endur-stats.js',
  'domain/activities.js','domain/fit.js','domain/garmin.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/zip.js','data/import.js','data/import-ai.js','data/hevy.js','data/garmin.js'];
 

@@ -13,11 +13,14 @@
      floor = (25 kcal + 5 allowance) × 0.85 (lean assumption for a man, no
              body-fat figure) × trend weight            (DIET.EA, FFM_ASSUME)
      room  = kcal − floor; shift ≤ floor(room/4) g of carbohydrate
-     add   = min(round(shift×4/3), round(c×0.35)); shift = round(add×3/4)
+   Since P4 (domain/fuel.js) the week is shared 3:5 over rest and training
+   days and a rest day may go no lower than the floor's carbohydrate:
+     min   = c − floor(room/4)
    With the trend at 84.78 kg: floor = 30 × 72.063 = 2162; target 2280 kcal,
-   268 g → room 118 → shift 29 → add 39, shift 29 → rest 239 g = 2164 kcal,
-   training 307 g = 2436 kcal. The week: 3×307 + 4×239 = 1877 g against
-   7×268 = 1876 — one gram of rounding (never more than rest/2).
+   268 g → room 118 → min 268 − 29 = 239 g (3:5 alone would give 208, so the
+   floor holds every rest day) → rest 239 g = 2164 kcal; the three training
+   days share 7×268 − 4×239 = 920 g → 306.67 → 307, 307, 306 g (2436 kcal on
+   a 307 day). The week is exact now: 1876 g = 7×268.
    The property: for every target from 1 600 to 3 400 kcal and 1–6 training
    days, no day is under the floor and the week's carbohydrate stays within
    rounding of seven times the day's. */
@@ -62,7 +65,8 @@ t('the case: no plan written yet, so no stored floor — and still no rest day u
   const d=week(A,ws);
   is(d.map(x=>x.kind),['rest','train','rest','train','rest','train','rest']);
   is([d[0].c,d[0].kcal,d[1].c,d[1].kcal],[239,2164,307,2436]);
-  is(d.reduce((s,x)=>s+x.c,0),1877,'week carbohydrate');
+  is(d.reduce((s,x)=>s+x.c,0),1876,'week carbohydrate, exact');
+  is(d.filter(x=>x.kind==='train').map(x=>x.c).sort(),[306,307,307],'training days');
 });
 t('a floor that IS stored still wins (the plan is the decision)',function(){
   const {A,ws}=lifter([1,3,5]);

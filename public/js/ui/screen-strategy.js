@@ -59,7 +59,7 @@ function stratProgram(){
   h+='<div class="pgchart" style="height:'+H+'px">'+
     '<div class="pgline" style="bottom:'+pct(g.kcal)+'%"></div>';
   days.forEach(function(x){
-    const t=x.t, on=x.d===sel.d, isT=t.kind==='train'||(t.kind==='deload'&&weekTrainPlan(ws)[x.d]);
+    const t=x.t, on=x.d===sel.d, isT=t.kind==='train'||t.kind==='hard'||(t.kind==='deload'&&weekTrainPlan(ws)[x.d]);
     const seg=function(v,k,col){const e=(v||0)*k;return e>0?'<i style="flex:'+e+' 0 0;background:'+col+'"></i>':''};
     h+='<button class="pgcol'+(on?' on':'')+(x.d===t0?' today':'')+(x.d<t0?' past':'')+'" onclick="PSEL=\''+x.d+'\';render()" aria-label="'+esc(wd(x.d,{weekday:'long'}))+'">'+
       '<span class="pgk num">'+fmtNum(fnum(x.kcal))+'</span>'+
@@ -206,7 +206,7 @@ function stratShortcuts(){
 function todaySheet(){
   const t=dayTargets(today()), g=foodState().goals, ph=curPhase(), src=goalSource();
   if(!(g.kcal>0))return goalsSheet();
-  const isT=t.kind==='train', d=Math.round(t.kcal-g.kcal);
+  const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
   const from=goalsEstimated()?'Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.':
     (src.kcal==='you'?'Задано вручну — до наступного чек-іну.':'Виміряно на чек-іні з твоєї їжі й ваги.');

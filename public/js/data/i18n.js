@@ -2930,6 +2930,7 @@ Object.assign(DICT,{
   "Забрано вправ, щоб вкластися в час": "Exercises removed to fit the time",
   "Нижче MEV через час": "Below MEV because of the time",
   "Виправлю оцінку зусилля (RPE) у вже записаних: ": "I'll correct the effort rating (RPE) of activities already here: ",
+  "день важкого тренування": "a hard training day",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",
