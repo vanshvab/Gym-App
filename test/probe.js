@@ -186,6 +186,31 @@ class Probe{
     await this.page.waitForTimeout(120);
     return this;
   }
+  /* Wait until every running animation that has an end has reached it, then
+     two frames for the layout after it. A slide-in read half-way is a frame
+     of the way there, not where the thing ends up: the number pad's 180 ms
+     entrance read 11 px short under the parallel runner (pages.test.js,
+     10 Dec), on code that was right. It waits on the animations' own end,
+     never on a guessed number of milliseconds, so a loaded machine only makes
+     it slower, never wrong. Endless ones (a spinner) are not waited for. */
+  async settled(){
+    await this.page.evaluate(function(){
+      const end=document.getAnimations().filter(function(a){
+        return a.playState==='running'&&a.effect&&isFinite(a.effect.getComputedTiming().endTime)});
+      return Promise.all(end.map(function(a){return a.finished.catch(function(){})})).then(function(){
+        return new Promise(function(r){requestAnimationFrame(function(){requestAnimationFrame(r)})})});
+    });
+    return this;
+  }
+  /* A tap the way a finger taps: on a control that has stopped moving, and
+     read after what it set off has finished. Every button answers a press
+     with a 90 ms scale (index.html, button:active); on a loaded machine that
+     was still running when the next tap came, Playwright found the button
+     "not stable", and its retry scrolls the element into view with another
+     alignment — for a button in a sticky bottom bar that threw the whole page
+     to its top (food-card-steady.test.js: "-205@283" became "78@0", 6 runs
+     of 60 under load, every one on such a retry; 0 of 60 with this). */
+  async tap(sel){ await this.settled(); await this.page.tap(sel); await this.settled(); return this }
   async shot(file){ await this.page.screenshot({path:file,fullPage:false}); return this }
   async close(){ await this.browser.close(); this.srv.close() }
 }

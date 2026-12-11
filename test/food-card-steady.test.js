@@ -45,6 +45,8 @@ const FOOD={name:'FISKEGRATENG',src:'label',per:{kcal:177,p:8,c:12,f:10},units:[
     });
     await t(lang+': with the pad up the page keeps no empty room under it',async()=>{
       eq(await ev(()=>!!document.getElementById('kpad')),true,'pad');
+      /* Where the pad ends up, not a frame of its 180 ms slide in (kpadin). */
+      await P.settled();
       /* The screen is filled to the edge of the pad, not past it. */
       const r=await ev(()=>{const k=document.querySelector('.k-screen'),p=document.getElementById('kpad');
         return Math.round(k.getBoundingClientRect().top+parseFloat(k.style.minHeight||0)+scrollY)<=Math.round(p.getBoundingClientRect().top+scrollY)});
@@ -57,12 +59,15 @@ const FOOD={name:'FISKEGRATENG',src:'label',per:{kcal:177,p:8,c:12,f:10},units:[
          before it (the run then failed on its own start, not on a key). */
       let prev='';for(let i=0;i<20;i++){await ev(()=>window.scrollTo(0,99999));await pg.waitForTimeout(120);const a=await at();if(a===prev)break;prev=a}
       const first=await at(), seen=new Set([first]);
-      for(const k of ['9','9','9','9','del','del','del','del','1']){await pg.tap('#kpad [data-k="'+k+'"]');await pg.waitForTimeout(40);seen.add(await at())}
-      for(const i of [2,1,0,1]){await pg.tap('.fdunits [data-u="'+i+'"]');await pg.waitForTimeout(60);seen.add(await at())}
+      /* P.tap: on a key that has stopped its press animation, read once
+         what the tap set off is over (probe.js says why a loaded machine
+         needs it). */
+      for(const k of ['9','9','9','9','del','del','del','del','1']){await P.tap('#kpad [data-k="'+k+'"]');seen.add(await at())}
+      for(const i of [2,1,0,1]){await P.tap('.fdunits [data-u="'+i+'"]');seen.add(await at())}
       eq([...seen],[first]);
     });
     await t(lang+': every word on the page is in the app\'s language, after switching units too',async()=>{
-      for(const i of [2,0]){await pg.tap('.fdunits [data-u="'+i+'"]');await pg.waitForTimeout(60)}
+      for(const i of [2,0])await P.tap('.fdunits [data-u="'+i+'"]');
       const txt=await ev(()=>{const s=document.querySelector('.k-screen').innerText;return s.split('FISKEGRATENG').join('')});
       const stray=lang==='en'?txt.match(/[а-яіїєґ]+/gi):txt.match(/\b(serving|pack|Protein|Fat|Carbs|Time|Full composition|Add at|kcal|From a label)\b/g);
       eq(stray,null,'stray words');
