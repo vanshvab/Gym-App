@@ -289,7 +289,7 @@ function dietTarget(o){
          by this model's own band that is maintenance, and it is called so. */
       const room=Math.max(0,o.tdee-fl.kcal), left=room*7/KCAL_PER_KG/o.weight*100, none=left<DIET.MAINT_BAND;
       kcal=none?dietRound10(o.tdee):Math.ceil(fl.kcal/10)*10;
-      stop={code:none?'noroom':'ea',floor:fl.kcal,asked:Math.round(asked),known:fl.known,assumed:!!fl.assumed,mass:fl.mass,
+      stop={code:none?'noroom':'ea',floor:fl.kcal,asked:Math.round(asked),known:fl.known,assumed:!!fl.assumed,mass:fl.mass,perKg:fl.perKg,ex:fl.ex,
         tdee:Math.round(o.tdee),room:Math.round(room),pct:none?0:dietFix(left,2)};
     }else if(kcal<fl.kcal)kcal=Math.ceil(fl.kcal/10)*10;       // rounding to ten is not a way under the floor
   }
@@ -455,7 +455,8 @@ function dietPace(o){
      A verdict that the printed numbers do not bear out is worse than none. */
   const got=dietFix(o.rate,2), lo=dietFix(loPct/100*w,2), hi=dietFix(hiPct/100*w,2), se=dietFix(o.rateSe||0,2);
   const out={kind,preset:p.id,got,lo,hi,se,gotPct:dietFix(o.rate/w*100,2),loPct,hiPct,aim:dietFix(sign*p.pct/100*w,2)};
-  if(o.daysIn!=null&&o.daysIn<Math.max(DIET.LOOP.settleDays,o.window||DIET.LOOP.window)){out.status='early';return out}
+  out.settle=Math.max(DIET.LOOP.settleDays,o.window||DIET.LOOP.window);
+  if(o.daysIn!=null&&o.daysIn<out.settle){out.status='early';return out}
   const off=got<lo?lo-got:(got>hi?got-hi:0);
   if(!off)out.status='on';
   else if(off<=se)out.status='edge';
@@ -469,21 +470,20 @@ function dietPaceLine(pc){
   if(!pc)return null;
   /* The band is read from its slow edge to its fast one, as the preset is. */
   const sg=n=>fmtSigned(n,2), cut=pc.kind==='cut';
-  const band=(cut?sg(pc.hi)+'…'+sg(pc.lo):sg(pc.lo)+'…'+sg(pc.hi))+' кг/тиждень.';
-  const seen=sg(pc.got)+' кг/тиждень за 21 день, ціль '+band;
-  if(pc.status==='early')return{k:'cool',code:'early',t:'Темп ще не оцінюю',
-    p:'Перші два тижні фази вага відповідає на обсяг їжі, воду й глікоген, а не на тканину.'};
-  if(pc.status==='on')return{k:'ok',code:'on',t:'Темп у межах цілі',p:seen};
-  if(pc.status==='edge')return{k:'ok',code:'edge',t:'Темп на краю цілі',
-    p:seen+' Відхилення менше за шум самих ваг — це ще не висновок.'};
-  if(pc.status==='wrong')return{k:'bad',code:'wrong',t:pc.kind==='bulk'?'На масі вага йде вниз':'На сушці вага йде вгору',p:seen};
+  const seen=t('food.paceSeen',{got:sg(pc.got),lo:cut?sg(pc.hi):sg(pc.lo),hi:cut?sg(pc.lo):sg(pc.hi)});
+  /* "Early" lasts as long as the phase keeps the model from judging: the
+     window in force (28 days), not the "two weeks" it used to say (audit N10). */
+  if(pc.status==='early')return{k:'cool',code:'early',t:t('food.paceEarlyT'),p:t('food.paceEarly',{n:pc.settle||DIET.LOOP.window})};
+  if(pc.status==='on')return{k:'ok',code:'on',t:t('food.paceOnT'),p:seen};
+  if(pc.status==='edge')return{k:'ok',code:'edge',t:t('food.paceEdgeT'),p:seen+' '+t('food.paceEdge')};
+  if(pc.status==='wrong')return{k:'bad',code:'wrong',t:t(pc.kind==='bulk'?'food.paceWrongBulkT':'food.paceWrongCutT'),p:seen};
   if(pc.kind==='bulk')return pc.status==='fast'
-    ?{k:'warn',code:'fast',t:'Набираєш швидше за ціль',p:seen+' Швидший набір у тренованого атлета — це жир, а не мʼязи.'}
-    :{k:'warn',code:'slow',t:'Набираєш повільніше за ціль',p:seen};
+    ?{k:'warn',code:'fast',t:t('food.paceBulkFastT'),p:seen+' '+t('food.paceBulkFast')}
+    :{k:'warn',code:'slow',t:t('food.paceBulkSlowT'),p:seen};
   if(pc.kind==='cut')return pc.status==='fast'
-    ?{k:'warn',code:'fast',t:'Скидаєш швидше за ціль',p:seen+' Що швидше йде вага, то більша частка втрати — мʼязи.'}
-    :{k:'warn',code:'slow',t:'Скидаєш повільніше за ціль',p:seen};
-  return{k:'warn',code:pc.status,t:pc.status==='up'?'Вага повзе вгору':'Вага повзе вниз',p:seen};
+    ?{k:'warn',code:'fast',t:t('food.paceCutFastT'),p:seen+' '+t('food.paceCutFast')}
+    :{k:'warn',code:'slow',t:t('food.paceCutSlowT'),p:seen};
+  return{k:'warn',code:pc.status,t:t(pc.status==='up'?'food.paceUpT':'food.paceDownT'),p:seen};
 }
 
 /* ---------- what the phase itself has to say ----------
@@ -505,8 +505,12 @@ function dietPhaseFlags(o){
       p:'RP ставить межу на 12 тижнях: далі втома від дієти росте швидше за результат. Чесний наступний крок — підтримка приблизно на дві третини цієї тривалості. Тижнів підтримки: '+Math.max(1,Math.round(wk*L.maintAfterCut))+'.'});
     else if(wk!=null&&o.preset==='fast'&&wk>L.fastCutMax)out.push({k:'warn',code:'fastCutLong',t:'Агресивний темп довше шести тижнів',
       p:'Темп 0,75–1% на тиждень розрахований на короткий відрізок: у RP це мінікат на 2–6 тижнів. Далі — або повільніше, або підтримка.'});
-    if(!bf)out.push({k:'warn',code:'noBodyFat',t:'Немає оцінки відсотка жиру',
-      p:'Без неї нижню межу калорій рахую від усієї ваги, ніби жиру немає зовсім. Це найсуворіший варіант, і він ріже доступний темп сушки. Білок теж точніше рахувати від безжирової маси. Внеси оцінку в налаштуваннях фази.'});
+    /* What the floor really stands on without an estimate: a lean build for
+       a stated sex (FFM_ASSUME), the whole weight only when sex is not stated
+       — the note used to say "the whole weight" to everyone (audit N4). */
+    if(!bf)out.push(FFM_ASSUME[o.sex]
+      ?{k:'warn',code:'noBodyFat',t:t('food.noBfT'),p:t('food.noBfAssumed',{lean:Math.round(FFM_ASSUME[o.sex]*100)})}
+      :{k:'warn',code:'noBodyFat',t:t('food.noBfT'),p:t('food.noBfWhole')});
     /* The men's framing — "from here the cut costs muscle" — is the wrong
        first thing to say to a woman. What low body fat plus a deficit costs
        her first is the cycle and the bone, and the note says that instead and
