@@ -80,7 +80,7 @@ function overlaps(){
       const d=CREWDATA.friends, mine=renderFriends(d);
       viewSet('crew.look','a'); const classic=renderFriends(d);
       ST.settings.newDesign=true; viewSet('crew.look','today'); const today=renderFriends(d);
-      return{classicIsOld:classic.indexOf('cl-root')<0&&classic===mine, todayHasPicker:today.indexOf('k-scope')>=0,
+      return{classicIsOld:classic.indexOf('cl-root')<0&&classic===mine, todayHasPicker:today.indexOf('k-seg')>=0&&today.indexOf('role="tablist"')>=0,
         todayIsOld:today.indexOf('cl-root')<0&&today.indexOf(mine)>=0}})()`);
     t(lang+': the classic design draws screen-crew.js as it was, whatever look is stored',()=>ok(hand.classicIsOld));
     t(lang+': in the beta the look "today" is screen-crew.js with the switch above it',()=>{ok(hand.todayHasPicker);ok(hand.todayIsOld)});

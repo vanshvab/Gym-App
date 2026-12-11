@@ -55,8 +55,9 @@ function chatBg(look){
 }
 function crewLookPick(){
   if(typeof ndOn!=='function'||!ndOn())return'';
-  return uiScope({key:'crew.look',cur:crewLook(),label:t('crewlook.pick'),
-    items:[['today',t('crewlook.today')],['a',t('crewlook.name.a')],['b',t('crewlook.name.b')],['c',t('crewlook.name.c')]]});
+  /* a value picker, so the plain form of the one switch (kit uiSeg), not the pinned mode switch */
+  return'<div class="cl-pick">'+uiSeg({key:'crew.look',cur:crewLook(),label:t('crewlook.pick'),
+    items:[['today',t('crewlook.today'),'clock'],['a',t('crewlook.name.a'),'comment'],['b',t('crewlook.name.b'),'flame'],['c',t('crewlook.name.c'),'image']]})+'</div>';
 }
 
 /* ---------- people ---------- */
