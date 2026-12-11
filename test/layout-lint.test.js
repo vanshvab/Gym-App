@@ -29,6 +29,9 @@
      x-axis      a box that scrolls up and down and leaves its x axis open
                  (overflow-y:auto alone makes overflow-x auto), so iOS lets
                  a finger drag it sideways even when nothing is wider
+     seg         a segmented switch (role=tablist, or .seg with two buttons or more) not drawn by the
+                 kit's one component, uiSeg (Ivan, 11 Dec 21:16: «one size, pinned, glass, icons»).
+                 Today's others are on the list, which only shrinks as screens move onto uiSeg
      x-wide      content wider than a layer (page, sheet, search, chat): the
                  second way a screen ends up dragged or cut off at the side
 
@@ -59,7 +62,9 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    dots and charts that move their own content inside a still screen. Swipe
    rows move with a transform, not a scroll, so they need no entry. A new
    strip is added here on purpose, never to silence the check. */
-const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides';
+/* .k-segstrip: the segmented switch's own slider (uiSeg, kit.js) — Ivan's decision 11 Dec 21:16: what does not
+   fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
+const HSCROLL='.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -234,6 +239,11 @@ function LINT(o){
     if(nx){const gap=nx.getBoundingClientRect().top-gb;if(Math.abs(gap-16)>1.5)out.push({c:'title-gap',s:sel(tg),d:Math.round(gap)+' px'})}
   }
   [...root.querySelectorAll('h2.ptitle')].filter(vis).forEach(h=>{if(!h.closest('.k-tgroup'))out.push({c:'title-raw',s:sel(h),d:'uiTitle()'})});
+  /* seg: every segmented switch is the kit's uiSeg (.k-seg). One drawn by hand — role=tablist or the old .seg with
+     two buttons or more — is a finding; the list of today's others only gets shorter. A strip of days or cards
+     (HSCROLL) is a list to swipe, not a switch. */
+  [...root.querySelectorAll('[role=tablist],.seg')].filter(e=>vis(e)&&!skip(e)&&!e.closest('.k-seg')&&!(o.hscroll&&e.matches(o.hscroll))&&e.querySelectorAll('button').length>=2)
+    .forEach(e=>out.push({c:'seg',s:sel(e),d:'uiSeg()'}));
   /* The old blue "‹ Назад" text link: screens use the kit's back (uiBack). */
   [...root.querySelectorAll('.backlink')].filter(vis).forEach(e=>out.push({c:'old-back',s:sel(e),d:'uiBack()'}));
   /* An (i) never lies over the words it explains. Ivan, 7 Dec: on the muscle
@@ -336,7 +346,8 @@ async function main(part){
              visualViewport shrinks (probe.keyboard). */
           if(kb)await P.keyboard(300,S.input);
           await pg.waitForTimeout(only0(sheet,kb)?140:260);
-          const only=(sheet||kb==='x')?XCHECKS:null;
+          /* sheets: the sideways rules, and 'seg' — a value picker in a sheet is the kit's switch too */
+          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg')):kb==='x'?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
           await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});

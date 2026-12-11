@@ -76,7 +76,7 @@ const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+0.05)/(Math.
     });
     await t(th+': a glass mode switch is pinned on the same glass and carries its icons',async function(){
       const r=await pg.evaluate(()=>{const v=document.getElementById('view');v.insertAdjacentHTML('afterbegin',uiScope({key:'x.t',items:[['a','Bike','bike'],['b','Run','run']],cur:'a',label:'x',glass:true}));
-        const w=v.querySelector('.k-glassbar'),cs=getComputedStyle(w);const o={pos:cs.position,bf:cs.backdropFilter||cs.webkitBackdropFilter,icons:w.querySelectorAll('button .k-sic svg').length,
+        const w=v.querySelector('.k-segbar'),cs=getComputedStyle(w);const o={pos:cs.position,bf:cs.backdropFilter||cs.webkitBackdropFilter,icons:w.querySelectorAll('button .k-sic svg').length,
           names:[...w.querySelectorAll('button')].map(b=>b.textContent.trim())};w.remove();return o});
       ok(r.pos==='sticky','position '+r.pos);ok(/blur/.test(r.bf),'backdrop '+r.bf);ok(r.icons===2,r.icons+' icons');ok(r.names.join()==='Bike,Run','names '+r.names);
     });

@@ -118,7 +118,7 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
     eq(await pg.evaluate(()=>ndOn()),true,'ndOn after reload');
     eq(await bar(),['health','train','food','prog','me'],'tab bar after reload');
     const sel=await pg.evaluate(()=>['train','food','prog'].map(k=>{TAB=k;NAV=[];render();
-      const b=document.querySelector('.k-scope [aria-selected=true]');return b?(b.getAttribute('onclick')||'').match(/scopeSet\('[^']+','(\w+)'/)[1]:null}));
+      const b=document.querySelector('.k-seg [aria-selected=true]');return b?(b.getAttribute('onclick')||'').match(/scopeSet\('[^']+','(\w+)'/)[1]:null}));
     eq(sel,['swim','strategy','other'],'the selected mode of Sport / Food / Analytics');
   });
   await t('on: drawing every tab and mode writes nothing to the state',async function(){
@@ -165,7 +165,7 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   });
   await t('on: a mode never chosen is drawn from its default and is not written',async function(){
     const r=await pg.evaluate(()=>{delete ST.settings.view['sport.scope'];TAB='train';NAV=[];render();
-      return [ST.settings.view['sport.scope']===undefined,(document.querySelector('.k-scope [aria-selected=true]').getAttribute('onclick')||'').indexOf("'gym'")>0]});
+      return [ST.settings.view['sport.scope']===undefined,(document.querySelector('.k-seg [aria-selected=true]').getAttribute('onclick')||'').indexOf("'gym'")>0]});
     eq(r,[true,true],'unwritten / Gym shown');
   });
   await t('on: Strategy, if it was open, becomes Food on its Strategy mode — the same page',async function(){

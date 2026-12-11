@@ -223,28 +223,84 @@ function uiChips(items,cur,fn){
   const on=v=>Array.isArray(cur)?cur.indexOf(v)>=0:v===cur;
   return'<div class="k-chips">'+items.map(it=>'<button type="button" class="k-chip'+(on(it[0])?' on':'')+'" aria-pressed="'+on(it[0])+'" onclick="'+fn+'(\''+it[0]+'\',this)">'+esc(tr(it[1]))+'</button>').join('')+'</div>';
 }
-/* The switch above a tab's page (redesign T01, architecture.md § 4): Sport's
-   Gym · Bike · Run · Swim · Other, Food's Diary · Strategy · Recipes,
-   Analytics' six modes. One row of buttons sized by their words, so six fit on
-   an iPhone SE in either language with no sideways strip. The choice is a view
-   choice — viewOf / viewSet, kept and synced — and each mode keeps its own
-   scroll for the visit.
-     o.key    the view key ('sport.scope')
-     o.items  [[value, label]] — labels arrive translated (t())
-     o.cur    the value on screen (the stored one or the default; the default is
-              never written while drawing)
-     o.label  what the group is called, for VoiceOver */
-function uiScope(o){
-  /* o.glass: pinned under the top on the kit's glass; an item's third field names its icon (ui/icons.js) */
-  return'<div class="k-scopewrap'+(o.glass?' k-glassbar k-glass':'')+'"><div class="seg k-scope" role="tablist" aria-label="'+esc(o.label||'')+'">'+o.items.map(function(it){const on=it[0]===o.cur;
-    return'<button type="button" role="tab" aria-selected="'+on+'" onclick="scopeSet(\''+o.key+'\',\''+it[0]+'\',\''+o.cur+'\')">'+(it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18)+'</span>':'')+esc(it[1])+'</button>'}).join('')+'</div></div>';
+/* The segmented switch — ONE component for every switch in the app (Ivan, 11 Dec 21:16: «pinned while
+   scrolling, glass like the tab bar, icons, what does not fit is a slider, nothing squeezed, one standard size»).
+   Two forms, one look and one size:
+     pinned (o.pin)  a screen's MODE switch: sticky under the header on the tab bar's glass (.k-glass);
+     plain           a VALUE picker inside a card, form or sheet (units, a period): the same strip on --ctl.
+   Every item is an icon and a name. All items of a switch are one width — the widest of them, never under
+   --seg-min — and one height, --tap (a grid of equal fr columns sized to the widest). When they do not fit
+   the strip is a sideways slider (scroll-snap, an edge fade on the side that has more) and the live item
+   scrolls itself into view. The live item is the tab bar's pill: the text colour with the page colour on
+   it, a rounded rectangle whose curve runs parallel to the bar's (--seg-r − --seg-in), and it slides from
+   the old item to the new one (reduce-motion: it simply stands there).
+     o.items  [[value, label, icon]] — labels arrive translated (t()); icon names ui/icons.js
+     o.cur    the value on screen (the stored one or the default; never written while drawing)
+     o.label  what the group is called, for VoiceOver
+     o.key    a view key ('sport.scope'): a tap goes through scopeSet → viewSet (kept, synced)
+     o.act    or the code a tap runs, {v} standing for the value ("segPick('fu',{v})")
+     o.id     the strip's id when there is no key (its sideways scroll is kept across redraws by id)
+   layout-lint holds it: a switch (role=tablist or .seg with two buttons or more) not drawn here is red,
+   and only this component's strip may scroll sideways among the switches. */
+function uiSeg(o){
+  const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
+  const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
+  const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip" id="'+sid+'">'+
+    '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'">'+
+    (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
+    items.map(function(it,i){const on=i===ci;
+      return'<button type="button" role="tab" data-i="'+i+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
+        (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
+    '</div></div></div>';
 }
+/* A tab's mode switch (redesign T01): the pinned form. The choice is a view choice — viewOf / viewSet, kept
+   and synced — and each mode keeps its own scroll for the visit. */
+function uiScope(o){return uiSeg(Object.assign({},o,{pin:true}))}
 const SCOPEY={};                          // the scroll of each mode, for this visit: 'key:value' → y
 function scopeSet(key,val,was){
   if(val===was)return;
   SCOPEY[key+':'+was]=window.scrollY;
   viewSet(key,val);render();
   window.scrollTo(0,SCOPEY[key+':'+val]||0);
+}
+/* Which item was live before a tap, so the pill can slide from it once the switch is drawn again. Read in the
+   capture phase, before the item's own onclick redraws the screen. */
+let SEGFROM=null;
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
+  const b=e.target&&e.target.closest&&e.target.closest('.k-segrow>button');if(!b)return;
+  const strip=b.closest('.k-segstrip'), on=strip.querySelector('.k-segrow>button[aria-selected="true"]');
+  SEGFROM={id:strip.id,i:on?+on.getAttribute('data-i'):-1};
+},true);
+function segEdges(){                      // the fade on the side that has more (this = the strip)
+  const s=this;
+  s.classList.toggle('fl',s.scrollLeft>1);
+  s.classList.toggle('fr',s.scrollLeft+s.clientWidth<s.scrollWidth-1);
+}
+/* After a switch is drawn (render() calls it; a sheet that redraws one calls it on its root): the live item
+   in full view, the edge fades, and the pill's slide from the item that was live. */
+function segSettle(root){
+  const calm=typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (root||document).querySelectorAll('.k-segstrip').forEach(function(s){
+    s.onscroll=segEdges;
+    const on=s.querySelector('.k-segrow>button[aria-selected="true"]'), from=SEGFROM&&SEGFROM.id===s.id?SEGFROM:null;
+    if(on){
+      const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth;
+      if(l<s.scrollLeft||r>s.scrollLeft+w){
+        const x=Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
+        if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
+      }
+      const pill=s.querySelector('.k-segpill'), i=+on.getAttribute('data-i');
+      if(from&&!calm&&pill&&pill.animate&&from.i>=0&&from.i!==i){
+        const old=s.querySelector('.k-segrow>button[data-i="'+from.i+'"]');
+        if(old){s.classList.add('moving');
+          const a=pill.animate([{transform:'translateX('+(old.offsetLeft-l)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.34,1.3,.5,1)'});
+          const done=function(){s.classList.remove('moving')};a.onfinish=done;a.oncancel=done}
+      }
+    }
+    segEdges.call(s);
+  });
+  SEGFROM=null;
 }
 /* Figure tiles, two to a row: a label, the figure (the thing to read first)
    and a line under it. Texts arrive translated (t()), so they are not passed

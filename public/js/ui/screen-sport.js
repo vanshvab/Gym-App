@@ -15,7 +15,9 @@ const FOOD_SCOPES=['log','strategy','recipes'];
 const STATS_SCOPES=['all','gym','bike','run','swim','other'];
 const SCOPE_LABEL={gym:()=>t('nd.gym'),bike:()=>t('nd.bike'),run:()=>t('nd.run'),swim:()=>t('nd.swim'),other:()=>t('nd.other'),
   all:()=>t('nd.all'),log:()=>t('nd.log'),strategy:()=>t('nd.strategy'),recipes:()=>t('nd.recipes')};
-const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]()]);
+/* each mode's icon (ui/icons.js) — the segmented switch draws an icon and a name in every item */
+const SCOPE_ICON={gym:'gym',bike:'bike',run:'run',swim:'swim',other:'other',all:'overall',log:'diary',strategy:'strategy',recipes:'recipes'};
+const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k](),SCOPE_ICON[k]]);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
 function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0?v:def}
 

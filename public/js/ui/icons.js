@@ -98,3 +98,18 @@ function icon(name,size,_w,strong){
   const s=size||20, w=strong?2:(s<=16?2:1.75);
   return'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 }
+
+/* The food modes and the rest of the activities for the segmented switches (uiSeg, Ivan 11 Dec 21:16: «add
+   icons»). Our own drawings, the same 24-px grid and line as the sports above. */
+Object.assign(ICON,{
+"diary": "<path d=\"M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z\" /><path d=\"M9 3v18\" /><path d=\"M12.5 8h3\" /><path d=\"M12.5 12h3\" />",
+"strategy": "<circle cx=\"6\" cy=\"18\" r=\"2\" /><path d=\"M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5\" /><path d=\"M18 3v7\" /><path d=\"M18 3h3.5l-1 1.75 1 1.75H18\" />",
+"recipes": "<path d=\"M3 12h18a9 9 0 0 1-18 0z\" /><path d=\"M9 3.5c-.8 1 .8 2-.2 3.5\" /><path d=\"M13 3.5c-.8 1 .8 2-.2 3.5\" /><path d=\"M8.5 21h7\" />",
+"approach": "<path d=\"M9 18h6\" /><path d=\"M10 21h4\" /><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\" />",
+"surf": "<path d=\"M17.5 2.5c-6 2-11.5 9-12.5 15l2.5 2.5c6-1 13-6.5 15-12.5z\" /><path d=\"m7.5 16.5 9-9\" /><path d=\"M2 22c1.5 0 2-1 3.5-1s2 1 3.5 1\" />",
+"paddle": "<path d=\"M2 17.5h20l-2 2.5H4z\" /><path d=\"M8 4l8 10\" /><path d=\"m15 12.5 2.5 3-1 .5-2.5-3z\" /><circle cx=\"10\" cy=\"8\" r=\"1.5\" />",
+"row": "<path d=\"M2 15.5h20l-2.5 3.5h-15z\" /><path d=\"M4 9.5 20 14\" /><path d=\"M2 8.5 5.5 9.5\" /><path d=\"M18.5 13.5 22 14.5\" /><circle cx=\"11\" cy=\"8\" r=\"1.5\" />",
+"climb": "<path d=\"M8 3h8l4 18H4z\" /><circle cx=\"10\" cy=\"9\" r=\"1\" /><circle cx=\"14.5\" cy=\"13\" r=\"1\" /><circle cx=\"9.5\" cy=\"17\" r=\"1\" />",
+"yoga": "<circle cx=\"12\" cy=\"4.5\" r=\"1.8\" /><path d=\"M12 8v6\" /><path d=\"M5 9.5l7 1.5 7-1.5\" /><path d=\"M6 20c2-3 4-5 6-6 2 1 4 3 6 6\" /><path d=\"M4 20h16\" />",
+"ball": "<circle cx=\"12\" cy=\"12\" r=\"9\" /><path d=\"m12 7.5 4 3-1.5 4.5h-5L8 10.5z\" /><path d=\"M12 3v4.5\" /><path d=\"m16 10.5 4.5-1.5\" /><path d=\"m14.5 15 2.5 4\" /><path d=\"m9.5 15-2.5 4\" /><path d=\"M8 10.5 3.5 9\" />"
+});
