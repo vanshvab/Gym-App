@@ -28,6 +28,9 @@ const NAMED=new Set();
 Object.values(MAP).forEach(v=>{if(v.length!==2)return;const c=Object.keys(CAT).find(k=>CAT[k]===v[0]);NAMED.add(c+'|'+Object.keys(NAME[c]).find(k=>NAME[c][k]===v[1]))});
 const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
 const ACT=Object.assign({id:'act_gx1'},F.acts.find(a=>a.type==='strength'&&a.ex&&a.ex.length>=5));
+/* typed by hand: the Ukrainian name a person gives the watch's movement */
+const UK_NAME='Моя вправа з годинника';
+let NEW=null;
 const TAPPABLE=ACT.ex.filter(e=>e.cat&&e.cat!=='UNKNOWN'&&!(e.sub&&NAMED.has(camel(e.cat)+'|'+camel(e.sub)))).length;
 
 (async()=>{
@@ -94,13 +97,44 @@ const TAPPABLE=ACT.ex.filter(e=>e.cat&&e.cat!=='UNKNOWN'&&!(e.sub&&NAMED.has(cam
       ok(f,'the exercise form did not open');
       is(f.name,sub,'name from the watch: ');
       ok(f.pri.length>0||f.eq,'nothing was filled in from the category');
+      /* two names: Garmin's English in the first field, the Ukrainian typed beside it */
+      const fields=await ev(()=>({en:(document.querySelector('#nx_name')||{}).value,uk:!!document.querySelector('#nx_uk'),
+        labels:[...document.querySelectorAll('label')].map(l=>l.innerText.trim())}));
+      is(fields.en,sub,'English name field: ');
+      ok(fields.uk,'no Ukrainian name field');
+      ok(fields.labels.includes(lang==='en'?'Name in English':'Назва англійською'),'first label: '+fields.labels.join(' | '));
+      ok(fields.labels.includes(lang==='en'?'Name in Ukrainian':'Назва українською'),'second label: '+fields.labels.join(' | '));
       const n0=await ev(()=>ST.customEx.length);
       await ev(()=>{nxTrack('wr');if(!NX.eq)nxEq('other');if(!NX.t)nxType('isolation');if(!NX.pri.length)nxPri('back')});
-      await ev(()=>saveNewEx()); await w(600);
+      await pg.tap('#nx_uk'); await pg.keyboard.type(UK_NAME); await w(200);
+      is(await ev(()=>NX.uk),UK_NAME,'typed: ');
+      await pg.tap('#nx_save'); await w(700);
       is(await ev(()=>ST.customEx.length),n0+1,'the exercise was not made: ');
       const id=await ev(c=>ST.exAliases[c]&&ST.exAliases[c].id,code);
       ok(/^u_/.test(String(id)),'the code is not linked to the new exercise: '+id);
-      is(await ev(c=>exById(ST.exAliases[c].id).custom,code),true);
+      const x=await ev(i=>{const e=exById(i);return{custom:e.custom,en:e.en,uk:e.uk}},id);
+      is(x,{custom:true,en:sub,uk:UK_NAME},'kept: ');
+      NEW={id,code};
+    });
+
+    await t(lang+': after a reload the new movement is named in this language — English never shows Cyrillic',async()=>{
+      await pg.reload({waitUntil:'load'}); await w(900);
+      const x=await ev(i=>{const e=exById(i);return e&&{uk:e.uk,en:e.en,shown:exShown(e)}},NEW.id);
+      ok(x,'the exercise is gone after reload');
+      is(x.shown,lang==='en'?x.en:UK_NAME,'shown: ');
+      await open();
+      const txt=await ev(()=>document.querySelector('#scrim').innerText);
+      ok(txt.includes(lang==='en'?x.en:UK_NAME),'the activity does not name it: '+txt.slice(0,300));
+      if(lang==='en')ok(!txt.includes(UK_NAME),'the Ukrainian name in the English activity');
+    });
+
+    await t(lang+': the same codes imported again ask nothing more than before',async()=>{
+      const left=await ev(()=>ST.activities[0].ex.filter(x=>gxResolve(x).status==='unknown').length);
+      await ev(a=>{ST.activities.push(Object.assign(JSON.parse(JSON.stringify(a)),{id:'act_gx2'}));save()},ACT);
+      await ev(()=>{NAV=[];closeSheet&&closeSheet();actDetail('act_gx2')}); await w(250);
+      await ev(()=>{const d=document.querySelector('#scrim details');if(d)d.open=true}); await w(100);
+      is(await rows(),left,'tappable rows in the second import: ');
+      is(left,TAPPABLE-3,'answered so far (pick, search, new): ');
     });
 
     await t(lang+': no page errors',async()=>{ok(P.clean(),'page errors: '+P.errors.join(' | '))});
