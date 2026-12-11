@@ -31,29 +31,34 @@ say() { printf '%s\n' "$*"; }
 die() { say "STOP: $*"; exit 1; }
 command -v gh >/dev/null || die "gh (GitHub CLI) is not installed in this session"
 
-pr_of_branch() { gh pr list -R "$repo_slug" --head "$1" --state open --json number --jq '.[0].number // empty' 2>/dev/null; }
+# REST only: GraphQL is closed to the sessions' proxy (403), so no `gh pr …`.
+api() { gh api "$@"; }
+pr_of_branch() { api "repos/$repo_slug/pulls?state=open&head=${repo_slug%/*}:$1" --jq '.[0].number // empty' 2>/dev/null || true; }
 
 # ---- the verdict on one PR: merged / failed / dirty / pending
 status() {
-  local n=$1 j
-  j=$(gh pr view "$n" -R "$repo_slug" --json state,mergeStateStatus,autoMergeRequest,statusCheckRollup,url)
-  # in the merge queue? (not among gh's --json fields)
-  q=$(gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){mergeQueueEntry{state position}}}}' \
-      -F o="${repo_slug%/*}" -F r="${repo_slug#*/}" -F n="$n" --jq '.data.repository.pullRequest.mergeQueueEntry // {} | tojson' 2>/dev/null || echo '{}')
+  local n=$1 p c
+  p=$(api "repos/$repo_slug/pulls/$n")
+  c=$(api "repos/$repo_slug/commits/$(node -e 'console.log(JSON.parse(process.argv[1]).head.sha)' "$p")/check-runs?per_page=100" 2>/dev/null || echo '{}')
+  # the merge queue's runs for this PR: branch gh-readonly-queue/main/pr-<n>-<sha>
+  g=$(api "repos/$repo_slug/actions/runs?event=merge_group&per_page=30" 2>/dev/null || echo '{}')
   node -e '
-    const p=JSON.parse(process.argv[1]), q=JSON.parse(process.argv[2]||"{}"), checks=p.statusCheckRollup||[];
-    const bad=checks.filter(c=>["FAILURE","CANCELLED","TIMED_OUT","ACTION_REQUIRED","ERROR"].includes(c.conclusion||c.state));
-    const run=checks.filter(c=>c.status&&c.status!=="COMPLETED"||c.state==="PENDING");
+    const p=JSON.parse(process.argv[1]), runs=(JSON.parse(process.argv[2]).check_runs||[]);
+    const mine=(JSON.parse(process.argv[3]).workflow_runs||[]).filter(r=>new RegExp("/pr-"+p.number+"-").test(r.head_branch||""));
+    const last=mine[0];   /* newest first */
+    const bad=runs.filter(r=>["failure","cancelled","timed_out","action_required","startup_failure"].includes(r.conclusion));
+    const going=runs.filter(r=>r.status!=="completed");
     let v="pending";
-    if(p.state==="MERGED")v="merged";
-    else if(p.state==="CLOSED")v="closed";
+    if(p.merged)v="merged";
+    else if(p.state==="closed")v="closed";
     else if(bad.length)v="failed";
-    else if(p.mergeStateStatus==="DIRTY")v="dirty";
-    else if(!q.state&&!p.autoMergeRequest)v="dropped";   /* the queue took it out: its merge-group run failed */
+    else if(p.mergeable_state==="dirty")v="dirty";
+    else if(last&&last.status==="completed"&&last.conclusion!=="success"&&!p.auto_merge)v="dropped";   /* its queue run failed and it is out */
     console.log(v);
-    console.error(`${p.url}  state=${p.state} merge=${p.mergeStateStatus} auto=${p.autoMergeRequest?"on":"off"} queue=${q.state?q.state+" #"+q.position:"-"} checks: ${checks.length-run.length-bad.length} ok, ${run.length} running, ${bad.length} failed`);
-    bad.forEach(c=>console.error("  failed: "+(c.name||c.context)+"  "+(c.detailsUrl||c.targetUrl||"")));
-  ' "$j" "$q"
+    console.error(`${p.html_url}  state=${p.merged?"merged":p.state} mergeable=${p.mergeable_state} auto-merge=${p.auto_merge?"on":"off"}  checks: ${runs.length-going.length-bad.length} ok, ${going.length} running, ${bad.length} failed`);
+    bad.forEach(r=>console.error("  failed: "+r.name+"  "+r.html_url));
+    if(last)console.error("  merge queue run: "+last.status+(last.conclusion?" "+last.conclusion:"")+"  "+last.html_url);
+  ' "$p" "$c" "$g"
 }
 
 if [ "${1:-}" = "--status" ]; then
@@ -129,19 +134,20 @@ if [ -z "$n" ]; then
   body="$(git log --format='%b' -1 | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')
 
 Shipped with scripts/ship-pr.sh. The merge queue lands it once the required status \`ci\` is green."
-  url=$(gh pr create -R "$repo_slug" --base main --head "$branch" --title "$(git log --format=%s -1)" --body "$body")
-  n=${url##*/}
-  say "PR #$n opened: $url"
+  n=$(api "repos/$repo_slug/pulls" -f title="$(git log --format=%s -1 | cut -c1-250)" -f head="$branch" -f base=main -f body="$body" --jq .number) \
+    || die "GitHub would not open the PR"
+  say "PR #$n opened: https://github.com/$repo_slug/pull/$n"
 else
   say "PR #$n updated"
 fi
-if ! out=$(gh pr merge "$n" -R "$repo_slug" --auto --squash 2>&1); then
-  if grep -qiE 'merge queue|merge strategy|not allowed' <<<"$out" && out2=$(gh pr merge "$n" -R "$repo_slug" --auto 2>&1); then :; else
-    say "$out"
-    say "The PR is open, but GitHub would not queue it: the ruleset for main (require PR + status ci + merge queue)"
-    say "and auto-merge are not switched on yet. Until Ivan switches them on, ship with scripts/ship.sh as before."
-    exit 3
-  fi
+# Auto-merge (the sessions' route for it). With the merge queue required on
+# main, auto-merge is how a PR enters the queue once its own checks pass.
+if ! out=$(api -X PUT "repos/$repo_slug/pulls/$n/ccr/auto_merge" -f merge_method=squash 2>&1); then
+  say "  GitHub: $out"
+  say "The PR is open, but GitHub would not turn on auto-merge for it: the ruleset for main (require PR +"
+  say "status ci + merge queue) and \"Allow auto-merge\" are not switched on yet. Until Ivan switches them on,"
+  say "ship with scripts/ship.sh as before (this PR can be closed)."
+  exit 3
 fi
 say "PR #$n is queued: it merges by itself once ci is green."
 [ "$wait" = 1 ] || { git checkout -q "${cur:-main}" 2>/dev/null || true; exit 0; }
@@ -160,7 +166,7 @@ while :; do
       exit 0 ;;
     failed)
       cat /tmp/ship-pr-$$.log
-      say "CI is red. The log:  gh run view -R $repo_slug --log-failed \$(gh run list -R $repo_slug --branch $branch -L1 --json databaseId --jq '.[0].databaseId')"
+      say "CI is red — the failing job's log is behind the link above (or: gh api repos/$repo_slug/actions/jobs/<job id>/logs)."
       say "Fix it here (you are on $branch) and run scripts/ship-pr.sh again with a message for the fix."
       exit 1 ;;
     dirty)
@@ -171,7 +177,7 @@ while :; do
     dropped)
       cat /tmp/ship-pr-$$.log
       say "The merge queue took PR #$n out: tested together with what landed before it, ci was red (or it was dequeued)."
-      say "The run: gh run list -R $repo_slug --event merge_group -L5. Fix on $branch and run scripts/ship-pr.sh again."
+      say "Its run is linked above. Fix on $branch and run scripts/ship-pr.sh again."
       exit 1 ;;
     closed) cat /tmp/ship-pr-$$.log; die "PR #$n was closed without merging" ;;
   esac
