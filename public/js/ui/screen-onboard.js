@@ -23,6 +23,7 @@ function onboardStep(){
 }
 function obSet(k){onboard()[k]=true;save();NAV=[];render();window.scrollTo(0,0)}
 function viewOnboard(step){
+  if(typeof obnOn==='function'&&obnOn())return viewObNew();   // the new first run, behind its flag (ui/screen-onboard-new.js, T37)
   if(step==='auth')return obAuth();
   if(step==='you')return obYou();
   if(step==='import')return obImport();

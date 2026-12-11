@@ -702,6 +702,10 @@ const SYNC_PICKS=[
   ['food','fav'],           // my favourite foods
   ['profile','gym','no'],   // the machines my gym does not have
   ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
+  ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too
+  ['profile','week','free'],// the days I can train (first run): seven ticks, Monday first
+  ['profile','focus'],      // the zones my program leans on (first run): [] is "no emphasis"
+  ['profile','mobility'],   // the mobility zones after a session (first run): [] is "none"
   ['profile','inj'],        // what hurts
   ['profile','limb'],       // a limb out of action
   ['profile','events'],     // what changed in my life (removed by index: splice)
