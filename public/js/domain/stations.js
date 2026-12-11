@@ -200,7 +200,7 @@ function stationNeed(ex){
   if(eq==='smith'){add('smith');if(has(/Bench|Incline|Decline|Shoulder Press|Hip Thrust/))add(has(/Incline|Shoulder/)?'incline':has(/Decline/)?'decline':'bench');return out}
   if(eq==='cable'){
     if(has(/Lat Pulldown|^Straight Arm Pulldown/))add(has(/Straight Arm/)?'cable':'latpull');
-    else if(has(/Seated Cable Row|Cable Row|Underhand Cable Row/))add('lowrow');
+    else if(has(/Cable Row/)&&!has(/Standing|Rotation/))add('lowrow');   // a standing row works off any pulley
     else if(has(/Fly|Crossover/)&&!has(/Single Arm|Rear Delt/))add('crossover');
     else add('cable');
     if(has(/Incline|Bench Press|Lying|Preacher|Skull/))add(has(/Preacher/)?'preacher':has(/Incline/)?'incline':'bench');
@@ -221,7 +221,7 @@ function stationNeed(ex){
     if(has(/Preacher/))add('preacher');
     if(has(/Incline|Spider|Seated Overhead|Seal Row/))add('incline');
     else if(has(/Decline/))add('decline');
-    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist/))add(has(/Bench Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
+    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist|Spoto Press/))add(has(/Bench Press|Spoto Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
     if(has(/Bench Press/)&&out.indexOf('benchpress')<0&&out.indexOf('incline')<0&&out.indexOf('decline')<0){const i=out.indexOf('bench');if(i>=0)out.splice(i,1);add('benchpress')}
     if(has(/Squat|Good Morning|Overhead Press|Push Press|Z Press|Rack Pull|Lunge|Step Up|Calf Raise|Split Jerk|Press Under|Thruster/)&&!has(/Landmine|Hack|Zercher|Seated/))add('rack');
     if(has(/Box Squat|Step Up/))add('box');
@@ -230,7 +230,7 @@ function stationNeed(ex){
   if(eq==='dumbbell'){
     add('dumbbell');
     if(has(/Preacher/))add('preacher');
-    else if(has(/Incline|Chest Supported|Spider|Prone|Arnold|Seated/)&&!has(/Seated Dumbbell Calf|Seated Hammer|Seated Dumbbell Curl|Seated Lateral|Seated Rear/))add('incline');
+    else if(has(/Incline|Chest Supported|Spider|Prone|Arnold|Seated/)&&!has(/Seated Dumbbell Calf|Single Leg Seated Calf|Seated Hammer|Seated Dumbbell Curl|Seated Lateral|Seated Rear/))add('incline');
     else if(has(/Decline/))add('decline');
     else if(has(/Bench Press|Fly|Squeeze Press|Pullover|Skull Crusher|Tate Press|Single Arm Dumbbell Row|Close Grip Dumbbell Press|Neutral Grip Dumbbell Press|Hip Thrust|Seated|Concentration|Wide-Elbow|Bulgarian|Step Up|Front Foot/)&&!has(/Floor/))add('bench');
     return out;
