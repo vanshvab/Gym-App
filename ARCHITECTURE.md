@@ -83,7 +83,8 @@ public/
 | `domain/exercise-detail.js` | Опис, техніка й помилки кожної вправи, обома мовами |
 | `domain/meso.js` | Рушій RP: спад RIR, приріст сетів за фідбеком, локальний MRV, делоад, підказка ваги й повторів |
 | `domain/programs.js` | Бібліотека готових програм — дані, що стають звичайним планом |
-| `domain/onboard-flow.js` | Перший запуск: які питання, у якому порядку (`OB_Q`, `obPath`/`obNext`/`obPrev`) і що з відповідей виходить (`obWeekOf`, `obProgram`, `obPlan`, `obAge`); перенесено з прототипу без змін поведінки. Спирається на `weekSuggest`/`weekBuild` (T43) і `STATIONS`/`STATION_PRESET` (T44) |
+| `domain/week-build.js` | Складання тижня з тренувань за видами спорту: `weekBuild`, `weekSuggest`, `weekCost`, `weekSessionsOf`, `weekTopLevel`; правила R1–R9, без годинника й випадковості |
+| `domain/onboard-flow.js` | Перший запуск: які питання, у якому порядку (`OB_Q`, `obPath`/`obNext`/`obPrev`) і що з відповідей виходить (`obWeekOf`, `obProgram`, `obPlan`, `obAge`); перенесено з прототипу без змін поведінки. Спирається на `weekSuggest`/`weekBuild` (`week-build.js`) і `STATIONS`/`STATION_PRESET` (`stations.js`) |
 | `domain/draft.js` | Блок під людину з шести відповідей (мета, дні, хвилини, рівень, пріоритети, зал) |
 | `domain/rebuild.js` | Той самий тиждень роботи на іншу кількість днів |
 | `domain/session-time.js` | Скільки триває тренування за типом вправи, підгонка програми під хвилини і мʼязи нижче MEV |
