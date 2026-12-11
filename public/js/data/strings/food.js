@@ -410,4 +410,23 @@ strings('food',{
   wkProtein:    ['Protein', 'Білок'],
   wkFat:        ['Fat', 'Жири'],
   wkCarbs:      ['Carbs', 'Вуглеводи'],
+
+
+  /* expenditure: why there is no number (measureNeedsText), the analytics card, the balance block */
+  needReset:    {en:{one:'You marked that everything changed on {date}. The older days no longer describe the present, so I count again: the number appears once {n} day has passed since that date. {left} to go.', other:'You marked that everything changed on {date}. The older days no longer describe the present, so I count again: the number appears once {n} days have passed since that date. {left} to go.'},
+                 uk:{one:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} день від тієї дати. Лишилось {left}.', few:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} дні від тієї дати. Лишилось {left}.', many:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} днів від тієї дати. Лишилось {left}.', other:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} дня від тієї дати. Лишилось {left}.'}},
+  needBefore:   ['No weigh-in at the start of the window: there is nothing to measure the weight change from.', 'Немає зважування на початок вікна: рух ваги нема від чого відміряти.'],
+  needWeigh:    ['Weigh-ins in the first half of the window: {a}, in the second: {b}. At least {need} in each are needed, otherwise the weight change is guessed, not measured.',
+                 'Зважувань за першу половину вікна: {a}, за другу: {b}. Потрібно щонайменше по {need} — інакше рух ваги не виміряний, а домислений.'],
+  needDefault:  ['At least 7 days of logged food and weigh-ins are needed.', 'Потрібно 7+ днів записаної їжі та зважувань.'],
+  expTitle:     ['Expenditure', 'Витрати'],
+  exp14:        ['last 14 days', 'за 14 днів'],
+  exp14se:      ['last 14 days · ±{se} kcal', 'за 14 днів · ±{se} ккал'],
+  kcalDay:      ['kcal/day', 'ккал/день'],
+  balTitle:     ['Energy balance', 'Енергобаланс'],
+  balNone:      ['Expenditure has not been measured yet. That takes at least two weeks of logged food and weigh-ins: the model works expenditure out from them, not from a formula.',
+                 'Витрати ще не виміряні. Для цього треба щонайменше два тижні записаної їжі й зважувань — модель рахує витрати з них, а не з формули.'],
+  balSpan:      ['Last 30 days, per day', 'За 30 днів, на день'],
+  balFood:      ['Food', 'Їжа'],
+  balDiff:      ['Difference', 'Різниця'],
 });

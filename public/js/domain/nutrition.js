@@ -101,9 +101,9 @@ function measureNeedsText(n){
   }
   const brk=(typeof measureFrom==='function')?measureFrom():null;
   if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)
-    out.push('Позначено, що з '+brk+' усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине '+DIET.LOOP.minWindow+' днів від тієї дати. Лишилось '+(DIET.LOOP.minWindow-dayGap(brk,today()))+'.');
-  if(!n.before)out.push('Немає зважування на початок вікна: рух ваги нема від чого відміряти.');
-  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push('Зважувань за першу половину вікна: '+n.weighA+', за другу: '+n.weighB+'. Потрібно щонайменше по '+n.needWeigh+' — інакше рух ваги не виміряний, а домислений.');
+    out.push(t('food.needReset',{date:fmtDate(brk,{day:'numeric',month:'long',year:'numeric'}),n:DIET.LOOP.minWindow,left:DIET.LOOP.minWindow-dayGap(brk,today())}));
+  if(!n.before)out.push(t('food.needBefore'));
+  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push(t('food.needWeigh',{a:n.weighA,b:n.weighB,need:n.needWeigh}));
   return out;
 }
 

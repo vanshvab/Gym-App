@@ -1037,20 +1037,20 @@ function dashDay(t,g,d){
 }
 function dashEnergy(){
   const b=(typeof energyBalance==='function')?energyBalance(30):null;
-  let h='<div class="dashttl">Енергобаланс</div>';
+  let h='<div class="dashttl">'+esc(t('food.balTitle'))+'</div>';
   if(!b)
-    return h+'<p class="tiny muted" style="margin:10px 0 0">Витрати ще не виміряні. Для цього треба щонайменше два тижні записаної їжі й зважувань — модель рахує витрати з них, а не з формули.</p>'+
-      '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>Їжа</span></div>'+
-      '<span class="eq">−</span><div><b class="num">—</b><span>Витрати</span></div>'+
-      '<span class="eq">=</span><div><b class="num">—</b><span>Різниця</span></div></div>';
+    return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone'))+'</p>'+
+      '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>'+esc(t('food.balFood'))+'</span></div>'+
+      '<span class="eq">−</span><div><b class="num">—</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
+      '<span class="eq">=</span><div><b class="num">—</b><span>'+esc(t('food.balDiff'))+'</span></div></div>';
   const s=b.diff>0?'+':'';
-  h+='<div class="tiny dim" style="margin-top:4px">За 30 днів, на день</div>'+
+  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan'))+'</div>'+
     '<div class="eqrow" style="margin-top:14px">'+
-      '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>Їжа</span></div>'+
+      '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span>'+
-      '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>Витрати</span></div>'+
+      '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span>'+
-      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>Різниця</span></div>'+
+      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
     '</div>';
   return h;
 }
@@ -1183,9 +1183,9 @@ function insights(ck){
   /* The measured figure with the width of its own doubt beside it; with no
      measurement, what exactly is missing instead of a number. */
   const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0;
-  h+=e ? insightCard('Витрати','за 14 днів'+(se?' · ±'+se+' ккал':''),
-        spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),'ккал/день')
-      : insightCard('Витрати','за 14 днів','<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||'Потрібно 7+ днів записаної їжі та зважувань.')+'</div>','—','');
+  h+=e ? insightCard(esc(t('food.expTitle')),esc(se?t('food.exp14se',{se:se}):t('food.exp14')),
+        spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
+      : insightCard(esc(t('food.expTitle')),esc(t('food.exp14')),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(t('food.needDefault')))+'</div>','—','');
 
   h+=tw.length>1 ? insightCard('Тренд ваги','за 14 днів',spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),'кг')
       : insightCard('Тренд ваги','за 14 днів','<div class="tiny dim">Потрібно більше зважувань.</div>','—','');
