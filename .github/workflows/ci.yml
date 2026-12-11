@@ -42,6 +42,7 @@ env:
   NODE_VERSION: 22.23.0           # node:sqlite and the sessions' Node 22
   PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../ms-playwright
   FORCE_COLOR: 0
+  TZ: Europe/Oslo                 # as in the sessions (and Ivan's own clock): "today" and "this week" agree
 
 jobs:
   test:
@@ -103,7 +104,17 @@ jobs:
           echo "${#files[@]} test files in this shard"
           # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
           # which starves the browser tests here).
-          JOBS=4 node scripts/run-tests.js "${files[@]}"
+          JOBS=4 node scripts/run-tests.js "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/run.log"
+          exit "${PIPESTATUS[0]}"
+
+      # run-tests.js shows the first lines of a failure; here each failing file
+      # runs once more alone with everything it says, so the log is enough to fix it.
+      - name: Failing tests in full
+        if: failure()
+        run: |
+          for f in $(sed -n 's/^FAILED \(test\/[^ ]*\) .*/\1/p' "$RUNNER_TEMP/run.log"); do
+            echo "::group::$f"; timeout 600 node "$f" || true; echo "::endgroup::"
+          done
 
       # Each shard's measured durations, one line in the job log, to refresh
       # scripts/ci-weights.json (node scripts/ci-shard.js --weights <job logs>).

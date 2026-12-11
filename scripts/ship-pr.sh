@@ -20,8 +20,9 @@
 #      the queue tests it with whatever lands before it and merges only green.
 #   5. It waits (default 60 min, SHIP_PR_DEADLINE seconds) and says how it ended:
 #      merged (then this checkout returns to main, up to date), red (which job,
-#      and the command for its log), or out of the queue for a conflict (merge
-#      origin/main into the branch, run again).
+#      with its link), taken out of the queue, or a conflict with main — which it
+#      first tries to settle itself by merging main in here, where list lines
+#      merge by themselves (scripts/merge-lists.js); only a real conflict stops.
 # Until the ruleset is on (no "require PR", no auto-merge in the repo) this
 # stops after opening the PR and says so: then ship with scripts/ship.sh.
 set -euo pipefail
@@ -110,7 +111,7 @@ m=$(git diff --name-only HEAD -- "${existing[@]}" | xargs -r grep -lE '^(<<<<<<<
 [ -n "$m" ] && die "conflict markers left in: $m"
 while IFS= read -r f; do
   [[ "$f" == *.js && -f "$f" ]] || continue
-  node --check "$f" 2>/dev/null || { node --check "$f"; die "$f does not parse"; }
+  node --check "$f" 2>/dev/null || { node --check "$f" || true; die "$f does not parse"; }
 done < <( { git diff --name-only origin/main -- "${existing[@]}"; git ls-files --others --exclude-standard -- "${existing[@]}"; } | sort -u)
 
 git add -A "${existing[@]}"
@@ -170,9 +171,20 @@ while :; do
       say "Fix it here (you are on $branch) and run scripts/ship-pr.sh again with a message for the fix."
       exit 1 ;;
     dirty)
+      # Main moved and GitHub cannot merge. Most often two PRs added a list
+      # line at the same place (a <script>, an i18n phrase) — GitHub's merge
+      # has no merge-lists.js; ours does. Merge main in here: if that is clean,
+      # push and keep waiting; a real conflict stops for a person.
+      say "main moved and conflicts with PR #$n — merging main into $branch here"
+      git fetch -q --depth=50 origin main
+      if git merge -q --no-edit origin/main 2>/dev/null && [ -z "$(git diff --name-only --diff-filter=U)" ]; then
+        git push -q origin "HEAD:refs/heads/$branch" 2>/dev/null || die "could not push the merge of main into $branch"
+        say "merged main in without a conflict (list lines resolve themselves); CI runs again"
+        sleep 30; continue
+      fi
       cat /tmp/ship-pr-$$.log
-      say "Main moved and now conflicts with this PR. On $branch: git fetch --depth=50 origin main && git merge origin/main,"
-      say "resolve, then run scripts/ship-pr.sh again."
+      say "A real conflict with main in:"; git diff --name-only --diff-filter=U
+      say "Resolve on $branch, git commit, then run scripts/ship-pr.sh again with a message."
       exit 1 ;;
     dropped)
       cat /tmp/ship-pr-$$.log
