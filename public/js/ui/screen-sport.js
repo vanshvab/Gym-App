@@ -35,30 +35,39 @@ function viewEndur(sc){
     '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
-  else if(sc==='other'||!list.length)parts.push('<div class="hero"><h3 class="endname">'+esc(t('nd.logAct'))+'</h3>'+
-    '<div class="tiny muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</div>'+
-    '<div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+
-    (list.length||sc==='other'?'':uiBtn(t('nd.connect'),"go('garmin')",''))+'</div></div>');
+  /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
+  else if(!list.length)parts.push('<div class="card ndsoon"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</p>'+
+    (sc==='other'?'':'<div class="k-stack endact">'+uiBtn(t('nd.connect'),"go('garmin')",'')+'</div>')+'</div>');
   if(list.length){
     parts.push(endurWeek(list,sc));
     parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
-      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+
-      (sc!=='other'?'<div class="hfold">'+uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('nd.logAct')),onclick:"actSheet('"+SPORT_FIRST[sc]+"')",chev:true})])+'</div>':''));
+      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>');
   }
+  parts.push(sportLogRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
   if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
   return parts;
 }
-/* This week of the sport: workouts, time, distance, climb; time against last week. */
+/* The one place a workout is logged from, the same main button on every mode (Gym has its own logger).
+   It is the main button of the concept canvas (Ivan, 10 Dec); QA found it as a big card on Other and a quiet row on Bike/Run. */
+function sportLogRow(sc){
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div>';
+}
+/* This week of the sport: workouts, time, distance, climb; time against last week.
+   A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */
 function endurWeek(list,sc){
   const ws=weekStart(today()), w=endurSum(list,sc,ws,addDays(ws,7)), p=endurSum(list,sc,addDays(ws,-7),ws);
   const hrs=v=>Math.round(v/6)/10;
+  if(!w.n){
+    const last=list.reduce((m,a)=>a.date>m?a.date:m,'');
+    return'<div class="sectitle">'+esc(t('nd.week'))+'</div><div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last)}))+'</p></div>';
+  }
   const d=hrs(w.dur)-hrs(p.dur);
   const swim=sc==='swim';
   const tiles=[{label:t('nd.workouts'),value:String(w.n)},
-    {label:t('nd.time'),value:fmtNum(hrs(w.dur))+' '+t('nd.h'),sub:t('nd.vsLast',{d:fmtSigned(Math.round(d*10)/10,1)||'0',u:t('nd.h')})}];
+    {label:t('nd.time'),value:fmtNum(hrs(w.dur))+' '+t('nd.h'),sub:d||p.dur?t('nd.vsLast',{d:fmtSigned(Math.round(d*10)/10,1)||'0',u:t('nd.h')}):''}];
   if(w.dist)tiles.push({label:t('nd.distance'),value:swim?fmtNum(Math.round(w.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(w.dist*10)/10)+' '+t('nd.km')});
   if(w.elev&&!swim)tiles.push({label:t('nd.climb'),value:fmtNum(Math.round(w.elev))+' '+t('nd.m')});
   return'<div class="sectitle">'+esc(t('nd.week'))+'</div>'+uiTiles(tiles);

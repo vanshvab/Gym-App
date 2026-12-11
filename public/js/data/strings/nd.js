@@ -58,6 +58,7 @@ strings('nd',{
   logAct:     ['Log a workout','Записати тренування'],
   logOther:   ['Skiing, hiking, walking, yoga and the rest — from a watch, a file or by hand.','Лижі, хайк, ходьба, йога та все інше — з годинника, з файла або вручну.'],
   week:       ['This week','Цей тиждень'],
+  weekNone:   ['Nothing logged this week yet. Last workout: {d}','Цього тижня ще нічого не записано. Останнє тренування: {d}'],
   workouts:   ['Workouts','Тренувань'],
   time:       ['Time','Час'],
   distance:   ['Distance','Дистанція'],
