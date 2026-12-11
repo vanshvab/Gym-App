@@ -118,6 +118,16 @@ t('a priority muscle: the rest of the week stays at maintenance, as the speciali
   Object.keys(got).forEach(k=>{if(k!=='chest')ok(got[k]>=A.lm(k).mv,k+' '+got[k]+' under its MV '+A.lm(k).mv)});
   ok(r.flags.some(f=>f.key==='draft.flagMaint'),'the draft does not say the rest is held at maintenance');
 });
+t('a second priority the library cannot carry yet is said, not dropped in silence',()=>{
+  /* Algorithm audit A1, P1-3: biceps and quads chosen; one focus at a time is
+     written (two zones are T46), so the week is the arms focus and quads stay
+     at maintenance. The draft has to say which one it did not prioritise. */
+  const r=A.draftRule({goal:'bulk',days:4,min:90,level:'mid',prio:['biceps','quads']});
+  const f=r.flags.find(x=>x.key==='draft.flagPrio2');
+  ok(f&&f.mus&&f.mus.join()==='quads','no word that quads were not prioritised: '+JSON.stringify(r.flags));
+  /* both in one zone: nothing to say */
+  ok(!A.draftRule({goal:'bulk',days:4,min:90,level:'mid',prio:['biceps','triceps']}).flags.some(x=>x.key==='draft.flagPrio2'),'arms covers both');
+});
 t('a priority muscle gets more than it would without it',()=>{
   const a=direct(A.draftRule({goal:'bulk',days:4,min:75,level:'mid',prio:[]}).days).biceps||0;
   const b=direct(A.draftRule({goal:'bulk',days:4,min:75,level:'mid',prio:['biceps']}).days).biceps||0;
