@@ -143,8 +143,15 @@ function newMeso(o){
     kind:o.kind||'rp',tpl:o.tpl||null,focus:o.focus||null,mus:{},closed:{},
     days:o.days.filter(d=>d.slots.length).map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>{
       const rr=repRange(exById(s.exId)), n=clamp(Math.round(s.sets)||3,1,SLOT_MAX);
+      /* A program brought over with its weeks written out (data/program-import.js,
+         PROGF.blockPlan) carries the author's sets for every working week (wk)
+         and for the deload (dlw). They are kept while week 1 still reads as the
+         author wrote it; a slot whose sets the lifter changed ramps from there. */
+      const wk=Array.isArray(s.wk)&&s.wk.length&&s.wk[0]===n?s.wk:null;
       const sl={exId:s.exId,repLow:s.repLow||rr[0],repHigh:s.repHigh||rr[1],note:s.note||'',
-        rest:s.rest||ST.settings.rest,ws:Array(weeks).fill(n),dl:Math.max(1,Math.round(n/2))};
+        rest:s.rest||ST.settings.rest,
+        ws:wk?Array.from({length:weeks},(_,i)=>clamp(Math.round(wk[Math.min(i,wk.length-1)])||n,1,SLOT_MAX)):Array(weeks).fill(n),
+        dl:wk&&s.dlw>0?clamp(Math.round(s.dlw),1,SLOT_MAX):Math.max(1,Math.round(n/2))};
       if(s.ss)sl.ss=s.ss;
       return sl;
     })}))};

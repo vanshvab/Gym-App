@@ -37,7 +37,11 @@ function planDirNow(){
   return'';
 }
 function planState(from){
-  const P={name:from?from.name:'',run:'meso',weeks:null,startRIR:3,endRIR:0,
+  /* A program brought over with its weeks (data/program-import.js) says how
+     many working weeks its block has and the reserve its author wrote. */
+  const num=(v,d)=>v!=null&&isFinite(v)?v:d;
+  const P={name:from?from.name:'',run:'meso',weeks:from&&from.weeks||null,
+    startRIR:from?num(from.startRIR,3):3,endRIR:from?num(from.endRIR,0):0,
     kind:from?from.kind:'custom',tpl:from?from.tpl:null,focus:from?from.focus:null,
     days:from?from.days.map(d=>({name:dayBare(d.name),slots:d.slots.map(s=>Object.assign({},s))})):[{name:'День 1',slots:[]}]};
   /* What the days were taken from, by name, for the line under the title. */
@@ -47,6 +51,9 @@ function planState(from){
   P.dir=from&&from.dir?from.dir:planDirNow();P.dirName=from&&from.dirName?from.dirName:'';
   /* What had to change to fit this gym and this body (domain/avoid.js). */
   P.fixes=from&&from.fixes?from.fixes:null;
+  /* The program's later blocks, each a plan of its own, filed beside this one
+     when it starts (ui/screen-onboard.js, runStartNow). */
+  P.queue=from&&Array.isArray(from.queue)?from.queue:[];
   /* The days exactly as the library gave them. While they still read the
      same, a new number of days is the library's to answer (mbDays). */
   P.lib=from&&from.lib?JSON.stringify(P.days):null;

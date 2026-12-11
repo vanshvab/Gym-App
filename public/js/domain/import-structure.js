@@ -4,8 +4,14 @@
    that shape, and the check every answer passes before the app looks at it:
 
      program:  {kind:"program", name, days:[{name, order, weekday|null,
-                 items:[{raw, name, sets, repLow, repHigh, rir, rpe, rest,
-                         superset:null|"A", note, conf}]}], unknownText:[...]}
+                 block:"", week:null|1…52, deload:null|"semi"|"full",
+                 restAfter:null|"optional"|"required",
+                 items:[{raw, name, sets, repLow, repHigh, rir, rpe, rpeLast,
+                         rest, superset:null|"A", technique, note, conf}]}],
+                 unknownText:[...]}
+     A program written over several weeks keeps each written week as its own
+     days, with the block and the week they stand in (domain/program-format.js
+     turns them into blocks and weeks); a one-week paste leaves them empty.
      workouts: {kind:"workouts", items:[{date|null, title, exercises:[{raw, name,
                  sets:[{w, unit:"kg"|"lb"|null, reps, rir, rpe,
                         type:"normal"|"warmup"|"drop"|"failure"}]}]}]}
@@ -33,7 +39,7 @@
 const isSS=()=>typeof parseSetSpec==='function'?{parseSetSpec,checkSetSpec,setSpecDiffers}:require('./set-spec.js');
 
 const IS_LIMIT={days:14,items:40,workouts:60,exercises:40,sets:30,unknown:20,
-  name:80,dayName:60,raw:200,note:300,title:80,text:200};
+  name:80,dayName:60,raw:200,note:300,title:80,text:200,block:60,tech:80,week:52};
 const IS_SET_TYPES=['normal','warmup','drop','failure'];
 const IS_CONF_LOW=0.6;
 /* A row that is time, not sets. The words are ones a plan or a log is
@@ -99,7 +105,12 @@ function checkProgramStructure(input){
     let wd=isNum(d.weekday);
     if(!(wd>=0&&wd<=6&&wd%1===0))wd=null;
     if(wd==null)wd=isWeekday(name);
-    const day={name:name,order:out.days.length,weekday:wd,items:[]};
+    const wk=isNum(d.week);
+    const day={name:name,order:out.days.length,weekday:wd,
+      block:isStr(d.block,IS_LIMIT.block),week:wk>=1&&wk<=IS_LIMIT.week&&wk%1===0?wk:null,
+      deload:d.deload==='semi'||d.deload==='full'?d.deload:null,
+      restAfter:d.restAfter==='optional'||d.restAfter==='required'?d.restAfter:null,items:[]};
+    if(d.week!=null&&day.week==null)dropped.push('d'+di+'.week');
     const items=Array.isArray(d.items)?d.items:[];
     if(items.length>IS_LIMIT.items)dropped.push('d'+di+'.items['+IS_LIMIT.items+'+]');
     items.slice(0,IS_LIMIT.items).forEach((it,ii)=>{
@@ -107,9 +118,11 @@ function checkProgramStructure(input){
       if(!isObj(it)){dropped.push('d'+di+'.i'+ii);return}
       const name=isStr(it.name,IS_LIMIT.name), raw=isStr(it.raw,IS_LIMIT.raw);
       if(!name){dropped.push('d'+di+'.i'+ii+'.name');return}
-      const row={raw:raw,name:name,sets:null,repLow:null,repHigh:null,rir:null,rpe:null,rest:null,
-        superset:null,note:isStr(it.note,IS_LIMIT.note),conf:null,track:null,minutes:null};
-      ['sets','repLow','repHigh','rir','rpe','rest'].forEach(k=>isField(row,it,k,flag,why=>{dropped.push(p+'.'+why);flag(p,'not-a-number')}));
+      const row={raw:raw,name:name,sets:null,repLow:null,repHigh:null,rir:null,rpe:null,rpeLast:null,rest:null,
+        superset:null,technique:isStr(it.technique,IS_LIMIT.tech),note:isStr(it.note,IS_LIMIT.note),conf:null,track:null,minutes:null};
+      ['sets','repLow','repHigh','rir','rpe','rpeLast','rest'].forEach(k=>isField(row,it,k,flag,why=>{dropped.push(p+'.'+why);flag(p,'not-a-number')}));
+      /* the last set's effort, when the author writes one apart from the early sets: RPE 1–10 */
+      if(row.rpeLast!=null&&!(row.rpeLast>=1&&row.rpeLast<=10)){row.rpeLast=null;flag(p,'rpe')}
       const ss=typeof it.superset==='string'?it.superset.trim().toUpperCase():'';
       if(/^[A-F]$/.test(ss))row.superset=ss;
       const conf=isNum(it.conf);
@@ -119,7 +132,7 @@ function checkProgramStructure(input){
       if(timed){
         /* time, not sets */
         Object.assign(row,isTime(it,raw,timed));
-        row.sets=row.repLow=row.repHigh=row.rir=row.rpe=null;
+        row.sets=row.repLow=row.repHigh=row.rir=row.rpe=row.rpeLast=null;
       }else{
         if(row.repLow==null&&row.repHigh!=null)row.repLow=row.repHigh;
         if(row.repHigh==null&&row.repLow!=null)row.repHigh=row.repLow;

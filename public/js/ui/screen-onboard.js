@@ -337,6 +337,12 @@ function runStartNow(later){
      plans are kept together, lands in that folder (domain/plan-folders.js). */
   if(P.dir&&planFolderById(P.dir))planMove(r.meso,P.dir);
   else if(P.dirName){const f=planFolderNamed(P.dirName);planMove(r.meso,f?f.id:planFolderAdd(P.dirName))}
+  /* A program of several blocks: the later ones wait in the same folder, made
+     now and switched off, each its own mesocycle (domain/program-format.js). */
+  (P.queue||[]).forEach(function(q){
+    const n=startPlan({name:q.name,days:q.days,weeks:q.weeks,startRIR:q.startRIR,endRIR:q.endRIR,kind:'custom',idle:true});
+    if(n.ok&&planFolderOf(r.meso))planMove(n.meso,planFolderOf(r.meso));
+  });
   /* A plan that came through the builder was its draft; it is a plan now. */
   if(P===MB){ST.planDraft=null;MB=null;save()}
   RUN=null;VW=null;TAB='train';
