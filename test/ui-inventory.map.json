@@ -1,17 +1,19 @@
 {
  "acts|button|Back": {
-  "tab": "train",
-  "mode": null,
+  "tab": "prog",
+  "mode": "all",
   "screen": "acts",
   "block": "acts",
-  "view": "як є"
+  "view": "як є",
+  "note": "рішення Івана 11.12: усі активності — Аналітика · Загальна"
  },
  "acts|button|Log activity": {
-  "tab": "train",
-  "mode": null,
+  "tab": "prog",
+  "mode": "all",
   "screen": "acts",
   "block": "acts",
-  "view": "як є"
+  "view": "як є",
+  "note": "рішення Івана 11.12: усі активності — Аналітика · Загальна"
  },
  "bfAiLimit|button|Back": {
   "tab": "health",

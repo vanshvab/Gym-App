@@ -55,6 +55,9 @@ function progRange(r,el){
   viewSet('prog.range',r==='m'?'m':'w');
   uiKeep(el,()=>uiRedraw('progtrend',progTrendHTML())||render());
 }
+/* Volume this week (body map, radar, sets against MEV / MRV and the block's week):
+   one function, drawn by Progress and, in the new design, on top of Analytics · Overall. */
+function progVolBlock(){return'<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>'}
 function viewProg(){
   let h=uiTitle(esc(tr('Прогрес')));
 
@@ -65,7 +68,7 @@ function viewProg(){
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
-  h+='<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>';
+  h+=progVolBlock();
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
   /* the new design: the twelve-week chart moves here from More, without its Weight mode (R3, Ivan 10 Dec) */
   if(ndOn())h+=meChart({noWeight:true});

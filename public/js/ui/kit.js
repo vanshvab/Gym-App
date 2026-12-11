@@ -183,6 +183,11 @@ function uiKeep(el,fn){
 
 /* ---------- primitives ---------- */
 const uiAttr=s=>String(s==null?'':s).replace(/"/g,'&quot;');
+/* The blocks of a tab, one after another: the container owns the space
+   between them (--sp-6), so a block moved from another screen never brings
+   or loses its own margin at the seam (Ivan, 11 Dec: Weight glued to How to
+   improve, Reminders glued to Body photos). Empty parts are left out. */
+function uiBlocks(parts){return'<div class="k-blocks">'+parts.filter(Boolean).map(function(x){return typeof x==='string'?'<div class="k-blk">'+x+'</div>':'<div class="k-blk'+(x.cls?' '+x.cls:'')+'"'+(x.id?' id="'+x.id+'"':'')+'>'+x.html+'</div>'}).join('')+'</div>'}
 function uiStack(){return'<div class="k-stack">'+Array.prototype.slice.call(arguments).filter(Boolean).join('')+'</div>'}
 function uiBtn(label,onclick,kind,extra){
   /* A button drawn busy (extra holds aria-busy="true") shows the kit's spinner

@@ -28,17 +28,20 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 
 /* The block-moved judge (compare) without the two things a new place changes by
-   design: the wrapper chain (a new parent) and the first element's TOP margin
-   (the space to whatever stands above it). Boxes may differ by half a pixel —
+   design: the wrapper chain (a new parent) and the element's TOP and BOTTOM
+   margins (the space to its neighbours, which uiBlocks owns in the new design). Boxes may differ by half a pixel —
    the rounding of a box that now sits at another fractional height — no more. */
 function same(a,b){
   const out=[];
-  if(a.html!==b.html)out.push(compare(a,{html:b.html,geo:a.geo})[0]);
-  const m=x=>x.split(' ').slice(1).join(' ');
+  /* the body map numbers its drawings as the page goes (#bm3, #bm4): the number is not the block */
+  const bm=x=>x.replace(/\bbm\d+\b/g,'bm');
+  if(bm(a.html)!==bm(b.html))out.push(compare({html:bm(a.html),geo:a.geo},{html:bm(b.html),geo:a.geo})[0]);
+  const m=x=>{const v=x.split(' ');return v[1]+' '+v[3]};
   if(m(a.geo.margin)!==m(b.geo.margin))out.push('margins '+a.geo.margin+' -> '+b.geo.margin);
   const A=a.geo.boxes,B=b.geo.boxes;
   if(A.length!==B.length)out.push('elements '+A.length+' -> '+B.length);
   else for(let i=0;i<A.length;i++){const x=A[i].split(' '),y=B[i].split(' ');
+    if(x[3]==='0'&&x[4]==='0'&&y[3]==='0'&&y[4]==='0')continue;      // an empty anchor (0 × 0) has a place, not a look
     if(x[0]!==y[0]||x.slice(1).some((v,k)=>Math.abs(+v-+y[k+1])>0.5)){out.push('box '+i+': '+A[i]+' -> '+B[i]);break}}
   return out;
 }
@@ -155,16 +158,18 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   const garmin=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','garmin-format','week-bad-night.json'),'utf8'));
   await bp.evaluate('('+STATE.toString()+')('+JSON.stringify({garmin})+')');
   await bp.addStyleTag({content:'nav.tabbar,.appbar,#wbar,.wbar{visibility:hidden!important}*,*::before,*::after{transition:none!important;animation:none!important}'});
-  const OLD={body:"NAV=[{screen:'body'}]",acts:"NAV=[{screen:'acts'}]",strategy:"NAV=[{screen:'strategy'}]",me:"NAV=[];TAB='me'",food:"NAV=[];TAB='food'"};
+  const OLD={body:"NAV=[{screen:'body'}]",acts:"NAV=[{screen:'acts'}]",strategy:"NAV=[{screen:'strategy'}]",me:"NAV=[];TAB='me'",food:"NAV=[];TAB='food'",prog:"NAV=[];TAB='prog'"};
   const NEW={health:"NAV=[];TAB='health'",gym:"viewSet('sport.scope','gym');NAV=[];TAB='train'",all:"viewSet('stats.scope','all');NAV=[];TAB='prog'",
     sgym:"viewSet('stats.scope','gym');NAV=[];TAB='prog'",log:"viewSet('food.scope','log');NAV=[];TAB='food'",pat:"NAV=[{screen:'recPat'}]",how:"NAV=[{screen:'recHow'}]"};
   const ROWS=[['bodyWeight','body','health'],['bodyTape','body','health'],['bodyFat','body','health'],['bodyPhotos','body','health'],['bodyRemind','body','health'],
     ['.bdue','body','health'],['__recTop','acts','health'],['__recPat','acts','pat'],['__recHow','acts','how'],['cycleCard','strategy','health'],
-    ['historyStrip','me','gym'],['actWeekCard','acts','all'],['triCard','acts','all'],['viewFood','food','log']];
+    ['historyStrip','me','gym'],['actWeekCard','acts','all'],['triCard','acts','all'],['viewFood','food','log'],
+    /* Overall is overall (Ivan, 11 Dec): the volume block of Progress, on top */
+    ['#progvol','prog','all']];
   const probs=[],missing=[];let n=0;
   const draw=async(go,nd,lang,theme)=>bp.evaluate(function(a){if(SHEET)closeSheet();ST.settings.lang=a.lang;ST.settings.theme=a.theme;applyTheme();
     ST.settings.newDesign=a.nd;eval(a.go);render();window.scrollTo(0,0)},{go,nd,lang,theme});
-  const read=r=>bp.evaluate(function(o){return window.__READ(o)},r[0].charAt(0)==='.'?{sel:r[0]}:{fn:r[0]});
+  const read=r=>bp.evaluate(function(o){return window.__READ(o)},'.#'.indexOf(r[0].charAt(0))>=0?{sel:r[0]}:{fn:r[0]});
   for(const [dev,w,h] of [['se',375,667],['13',390,664]])for(const theme of ['dark','light'])for(const lang of ['uk','en']){
     await bp.setViewportSize({width:w,height:h});await bp.emulateMedia({colorScheme:theme});
     for(const r of ROWS){

@@ -5,8 +5,14 @@
      h-scroll    the page can be dragged sideways
      off-x       something sticks out past the screen edge
      spill       text runs out of its own box
+     clip        a box that hides its overflow and is shorter than what is in
+                 it, so a line of its text is cut off or hidden (Ivan, 10 Dec,
+                 on the concept: a card of fixed height cut its last row —
+                 Form −9, Theme/language/units, Weekly report, the lifts list).
+                 A deliberate clamp (-webkit-line-clamp) is not a fault
      tap         a control smaller than 44 px (40 px inside a logger set row)
      centre      a button's content more than 1.5 px off its centre
+     stick       a block's heading glued to the card above it (under 8 px)
      touch       two surfaces (cards, chips, fields, bars) glued together or
                  overlapping, with no gap between them
      under-nav   the end of the page hidden under the tab bar
@@ -140,6 +146,23 @@ function LINT(o){
   if(document.documentElement.scrollWidth>W+1)out.push({c:'h-scroll',s:'document',d:document.documentElement.scrollWidth+'>'+W});
   const els=[...root.querySelectorAll('*')].filter(e=>!skip(e)&&vis(e));
   const surf=[];
+  /* clip: text of the box lies outside it, and the box hides it */
+  els.forEach(e=>{
+    const c=cs(e); if(!/hidden|clip/.test(c.overflowY))return;   /* not scrollHeight: content centred in a short box spills out at the top too, and that is not counted */
+    if(c.webkitLineClamp&&c.webkitLineClamp!=='none')return;
+    const r=e.getBoundingClientRect(), tw=document.createTreeWalker(e,NodeFilter.SHOW_TEXT); let cut='';
+    for(let n=tw.nextNode();n&&!cut;n=tw.nextNode()){
+      if(!n.nodeValue.trim()||!n.parentElement||!vis(n.parentElement))continue;
+      /* text inside a scroller of its own is meant to go past the edge: it scrolls */
+      let scrolls=false;for(let p=n.parentElement;p&&p!==e;p=p.parentElement)if(/auto|scroll/.test(cs(p).overflowY)){scrolls=true;break}
+      if(scrolls)continue;
+      /* a cut line: more than 40 % of its height hidden. A glyph box a little
+         taller than its line (a display face at line-height 1.1) is not a cut */
+      const rg=document.createRange();rg.selectNodeContents(n);
+      for(const q of rg.getClientRects())if(q.bottom-r.bottom>0.4*q.height||r.top-q.top>0.4*q.height){cut=n.nodeValue.trim().slice(0,24);break}
+    }
+    if(cut)out.push({c:'clip',s:sel(e),d:e.scrollHeight+'>'+e.clientHeight+' '+JSON.stringify(cut)});
+  });
   els.forEach(e=>{
     const r=e.getBoundingClientRect(), c=cs(e);
     if((r.right>W+1.5||r.left<-1.5)&&!clipX(e))out.push({c:'off-x',s:sel(e),d:Math.round(r.left)+'..'+Math.round(r.right)+' of '+W});
@@ -178,6 +201,18 @@ function LINT(o){
     if(gap>-0.5&&gap<5.5&&B.r.top>A.r.top)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'gap '+gap.toFixed(1)});
     else if(gap<=-0.5&&B.r.top>A.r.top&&B.r.top<A.r.bottom-2&&A.r.bottom<B.r.bottom)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'overlap '+(-gap).toFixed(1)});
   }
+  /* stick: a card and the heading of the next block right under it, with no
+     space between them (Ivan, 11 Dec, on the beta's Health: Weight under How
+     to improve, Reminders under Body photos — a block moved from another
+     screen lost its top margin). The heading of a block is at least --sp-2
+     below the card above it. */
+  [...root.querySelectorAll('.sectitle,.k-sectitle,.ptitle,h2,h3')].filter(e=>vis(e)&&!skip(e)).forEach(hd=>{
+    const hr=hd.getBoundingClientRect(); let near=null;
+    surf.forEach(A=>{if(A.e.contains(hd)||hd.contains(A.e))return;
+      const hx=Math.min(A.r.right,hr.right)-Math.max(A.r.left,hr.left); if(hx<8||A.r.top>=hr.top)return;
+      if(!near||A.r.bottom>near.r.bottom)near=A});
+    if(near){const gap=hr.top-near.r.bottom;if(gap>-0.5&&gap<7.5)out.push({c:'stick',s:sel(near.e)+' / '+sel(hd),d:'gap '+gap.toFixed(1)})}
+  });
   /* The screen title and the first block: one gap, --sp-4. The first thing
      after the title group, in document order, that is not inside it. */
   const tg=[...root.querySelectorAll('.k-tgroup,.k-screen>.k-title')].find(vis);
@@ -332,5 +367,5 @@ async function main(part){
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 }
-module.exports={main,SCREENS,SHEETS,LINT_CLOCK};
+module.exports={main,SCREENS,SHEETS,LINT_CLOCK,LINT};
 if(require.main===module)main(process.argv.includes('--sheets')?'sheets':'screens');

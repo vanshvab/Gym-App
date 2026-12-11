@@ -126,7 +126,8 @@ function A11Y(o){
 
 let pass=0,fail=0;
 function t(n,f){return f().then(()=>{console.log('PASS '+n);pass++},e=>{console.log('FAIL '+n+': '+e.message);fail++})}
-(async()=>{
+module.exports={A11Y};
+if(require.main===module)(async()=>{
   let P;
   try{P=await boot({lang:'uk',seed:'lifter',clock:CLOCK,page:{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Europe/Oslo'}})}catch(e){P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}

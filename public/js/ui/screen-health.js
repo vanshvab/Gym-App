@@ -5,19 +5,16 @@
    when it is, Recovery (the day's card; Patterns and How to improve as two rows
    that open them whole), then the body — weight, measurements, body fat,
    photos — the cycle, and the reminders. Every block is the same function the
-   old screens draw, in the same wrapper (.bodyscr), so it looks the same
+   old screens draw, in the same wrapper (.bodyscr), so it looks the same; uiBlocks owns the space
+   between them
    (test/new-design.test.js compares each with its old place).
 
    Layer rule: files under domain/ and core/ never touch the DOM. */
 
 function viewHealth(){
-  const body=healthToday()+
-    (bodyDue()?'<div class="bodyscr">'+bodyDue()+'</div>':'')+
-    recoverySection(true)+healthFolds()+
-    '<div class="bodyscr" id="hweight">'+bodyWeight()+bodyTape()+bodyFat()+bodyPhotos()+'</div>'+
-    cycleCard()+
-    '<div class="bodyscr">'+bodyRemind()+'</div>';
-  return uiTitle(esc(t('nd.tabHealth')))+body;
+  const bs=(html,id)=>html?{cls:'bodyscr',id:id,html:html}:'';
+  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(bodyDue()),recoverySection(true),healthFolds(),
+    bs(bodyWeight(),'hweight'),bs(bodyTape()),bs(bodyFat()),bs(bodyPhotos()),cycleCard(),bs(bodyRemind(),'hremind')]);
 }
 
 /* The day strip: up to four rows, each only when it has something to say —

@@ -3141,6 +3141,11 @@ html.kb body{padding-bottom:0}
 .k-tgroup+*{margin-top:0!important}
 .k-body{display:flex;flex-direction:column;gap:var(--sp-6);flex:1 1 auto}
 .k-stack{display:flex;flex-direction:column;gap:var(--sp-3)}
+/* uiBlocks: the one space between a tab's blocks; a block's own outer margins stop at its edge */
+.k-blocks{display:flex;flex-direction:column;gap:var(--sp-6)}
+.k-blk{min-width:0}
+.k-blk>:first-child{margin-top:0}
+.k-blk>:last-child{margin-bottom:0}
 .k-sec{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2);margin-bottom:calc(var(--sp-2) - var(--sp-3))}
 .k-list{background:var(--tile);border-radius:var(--r);overflow:hidden}
 .k-row{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--row-h);padding:var(--sp-2) var(--sp-4);

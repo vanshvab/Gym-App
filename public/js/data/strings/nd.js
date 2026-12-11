@@ -65,7 +65,7 @@ strings('nd',{
                'Тут ще немає жодного тренування. Підключи годинник — і вони зʼявляться самі, або запиши перше вручну.'],
   connect:    ['Connect Garmin','Підключити Garmin'],
   manage:     ['Manage','Керування'],
-  acts:       ['Activities','Активності'],
+  acts:       ['All activities','Усі активності'],
   actsSub:    ['Every kind together','Усі види разом'],
   soonT:      ['Coming to this screen','Скоро на цьому екрані'],
   soonSport:  ['The week\'s plan, zones and thresholds, records, races and gear. They arrive as the app learns to compute them from your workouts.',

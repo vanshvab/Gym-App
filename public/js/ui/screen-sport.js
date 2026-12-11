@@ -23,34 +23,33 @@ function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0
 function viewSport(){
   const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
   const bar=uiScope({key:'sport.scope',items:scopeItems(SPORT_SCOPES),cur:sc,label:t('nd.scSport')});
-  return bar+(sc==='gym'?viewTrain():viewEndur(sc));
+  return bar+(sc==='gym'?viewTrain():uiBlocks(viewEndur(sc)));
 }
 /* The kind a new workout of the sport starts as, in the Activities form. */
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportActs(acts(),sc), T=today();
-  let h='';
+  const list=sportActs(acts(),sc), T=today(), parts=[];
   const td=list.find(a=>a.date===T);
-  if(td)h+='<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
+  if(td)parts.push('<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(td.type==='other'&&td.name?td.name:tr((ACT[td.type]||ACT.other).n))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
-    '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
-  else if(sc==='other'||!list.length)h+='<div class="hero"><h3 class="endname">'+esc(t('nd.logAct'))+'</h3>'+
+    '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>');
+  else if(sc==='other'||!list.length)parts.push('<div class="hero"><h3 class="endname">'+esc(t('nd.logAct'))+'</h3>'+
     '<div class="tiny muted">'+esc(sc==='other'?t('nd.logOther'):t('nd.empty'))+'</div>'+
     '<div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+
-    (list.length||sc==='other'?'':uiBtn(t('nd.connect'),"go('garmin')",''))+'</div></div>';
+    (list.length||sc==='other'?'':uiBtn(t('nd.connect'),"go('garmin')",''))+'</div></div>');
   if(list.length){
-    h+=endurWeek(list,sc);
-    h+='<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
-      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>';
-    if(sc!=='other')h+='<div class="hfold">'+uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('nd.logAct')),onclick:"actSheet('"+SPORT_FIRST[sc]+"')",chev:true})])+'</div>';
+    parts.push(endurWeek(list,sc));
+    parts.push('<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
+      (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+
+      (sc!=='other'?'<div class="hfold">'+uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('nd.logAct')),onclick:"actSheet('"+SPORT_FIRST[sc]+"')",chev:true})])+'</div>':''));
   }
-  h+='<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
-    uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true}),
-    uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]);
-  if(sc!=='other')h+=ndSoon(t('nd.soonSport'));
-  return h;
+  /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([
+    uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})]));
+  if(sc!=='other')parts.push(ndSoon(t('nd.soonSport')));
+  return parts;
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week. */
 function endurWeek(list,sc){
@@ -106,21 +105,22 @@ function viewAnalytics(){
   const bar=uiScope({key:'stats.scope',items:scopeItems(STATS_SCOPES),cur:sc,label:t('nd.scStats')});
   let h='';
   if(sc==='gym')h=viewProg();
-  else if(sc==='all')h=weeklyOpenRow()+actWeekCard()+triCard();
-  else h=statsSport(sc);
+  /* Overall is overall (Ivan, 11 Dec): the gym's volume block on top, the same function as in Gym */
+  else if(sc==='all')h=uiBlocks([progVolBlock(),weeklyOpenRow(),actWeekCard(),triCard(),
+    uiList([uiRow({pic:uiPic('heart'),raw:true,label:esc(t('nd.acts')),sub:esc(t('nd.actsSub')),onclick:"go('acts')",chev:true})])]);
+  else h=uiBlocks(statsSport(sc));
   return bar+h;
 }
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
-  const list=sportActs(acts(),sc), T=today();
-  let h=weeklyOpenRow();
-  if(!list.length)return h+'<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>';
+  const list=sportActs(acts(),sc), T=today(), parts=[weeklyOpenRow()];
+  if(!list.length)return parts.concat('<div class="card ndsoon"><p class="sm muted">'+esc(t('nd.empty'))+'</p><div class="k-stack endact">'+uiBtn(t('nd.logIt'),"actSheet('"+SPORT_FIRST[sc]+"')",'primary')+'</div></div>');
   const ws=weekStart(T), s4=endurSum(list,sc,addDays(ws,-21),addDays(ws,7));
   const tiles=[{label:t('nd.workouts'),value:String(s4.n)},{label:t('nd.time'),value:fmtNum(Math.round(s4.dur/6)/10)+' '+t('nd.h')}];
   if(s4.dist)tiles.push({label:t('nd.distance'),value:sc==='swim'?fmtNum(Math.round(s4.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(s4.dist*10)/10)+' '+t('nd.km')});
-  h+='<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles);
+  parts.push('<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles));
   const wk=endurWeeks(list,sc,12,T);
-  h+='<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+
-    barChart(wk.map((x,i)=>({l:fmtD(x.from),v:Math.round(x.dur/6)/10,c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),{h:150,values:false,label:t('nd.weeks12')})+'</div>';
-  return h+ndSoon(t('nd.soonStats'));
+  parts.push('<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+
+    barChart(wk.map((x,i)=>({l:fmtD(x.from),v:Math.round(x.dur/6)/10,c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),{h:150,values:false,label:t('nd.weeks12')})+'</div>');
+  return parts.concat(ndSoon(t('nd.soonStats')));
 }
