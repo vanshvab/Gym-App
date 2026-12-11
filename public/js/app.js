@@ -150,6 +150,7 @@ function render(){
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
   V().innerHTML=tr(html);
+  try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as

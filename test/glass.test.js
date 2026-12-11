@@ -74,10 +74,10 @@ const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+0.05)/(Math.
       ok(r.g&&r.kit,'no .tglass.k-glass');ok(/blur/.test(r.bf),'backdrop '+r.bf);
       ok(/^none rgba\(0, 0, 0, 0\)$/.test(r.nav),'the nav paints '+r.nav);ok(r.before==='none'||r.before==='normal','the nav still draws a ::before');
     });
-    await t(th+': a glass mode switch is pinned on the same glass and carries its icons',async function(){
-      const r=await pg.evaluate(()=>{const v=document.getElementById('view');v.insertAdjacentHTML('afterbegin',uiScope({key:'x.t',items:[['a','Bike','bike'],['b','Run','run']],cur:'a',label:'x',glass:true}));
-        const w=v.querySelector('.k-segbar'),cs=getComputedStyle(w);const o={pos:cs.position,bf:cs.backdropFilter||cs.webkitBackdropFilter,icons:w.querySelectorAll('button .k-sic svg').length,
-          names:[...w.querySelectorAll('button')].map(b=>b.textContent.trim())};w.remove();return o});
+    await t(th+': a glass mode switch is pinned (a row of the sticky app bar) on the same glass and carries its icons',async function(){
+      const r=await pg.evaluate(()=>{const v=document.getElementById('view');v.insertAdjacentHTML('afterbegin',uiScope({key:'x.t',items:[['a','Bike','bike'],['b','Run','run']],cur:'a',label:'x'}));
+        segDock();const w=document.querySelector('.appbar .k-segbar'),cs=getComputedStyle(w);const o={pos:getComputedStyle(document.querySelector('.appbar')).position,bf:cs.backdropFilter||cs.webkitBackdropFilter,icons:w.querySelectorAll('button .k-sic svg').length,
+          names:[...w.querySelectorAll('button')].map(b=>b.textContent.trim())};render();return o});
       ok(r.pos==='sticky','position '+r.pos);ok(/blur/.test(r.bf),'backdrop '+r.bf);ok(r.icons===2,r.icons+' icons');ok(r.names.join()==='Bike,Run','names '+r.names);
     });
     if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.slice(0,3).join(' | '))}
