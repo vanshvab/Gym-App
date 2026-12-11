@@ -120,9 +120,10 @@ fi
 [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ] || die "nothing to ship: $branch has no change against main"
 
 # ---- 4. push, PR, queue
-git push -q -u origin "$branch" 2>&1 | grep -v -i 'negotiat' || true
-git rev-parse -q --verify "refs/remotes/origin/$branch" >/dev/null && [ "$(git rev-parse "origin/$branch")" = "$(git rev-parse HEAD)" ] \
-  || die "the push of $branch did not land (see git's message above)"
+out=$(git push -q origin "HEAD:refs/heads/$branch" 2>&1) || true
+# A shallow clone fetches main only, so no origin/<branch> ref appears: ask origin itself.
+[ "$(git ls-remote origin "refs/heads/$branch" | cut -f1)" = "$(git rev-parse HEAD)" ] \
+  || { say "$out" | grep -v -iE 'negotiat|moved|new location|^remote: *$'; die "the push of $branch did not land"; }
 n=$(pr_of_branch "$branch")
 if [ -z "$n" ]; then
   body="$(git log --format='%b' -1 | sed '/^Co-Authored-By:/d;/^Claude-Session:/d')
