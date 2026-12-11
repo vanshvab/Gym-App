@@ -85,6 +85,12 @@ function render(){
   if(typeof swrClose==='function')swrClose();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   const was=SCREEN, now=cur?cur.screen:null;
+  /* Arriving somewhere new slides from where the person went (ui/transition.js):
+     the visible part of the page being left, and its header, are kept live to
+     slide away. First, before anything here retitles the header. A redraw of
+     the screen already on shows no motion. */
+  let motion=null;
+  try{motion=ntBegin(was,SCREENTAB,NAVDEPTH,now)}catch(e){motion=null;try{ntFinish()}catch(_){}}
   /* The full-screen search covers everything, so the page under it must not
      scroll: with it loose, the document's scrollbar comes and goes and the
      search's own field shifts sideways by a pixel or two as you type. */
@@ -141,18 +147,9 @@ function render(){
   if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
+  /* The new page goes in where the old one stood (ui/transition.js). */
+  try{ntRelease()}catch(e){}
   V().innerHTML=tr(html);
-  /* Arriving somewhere new plays a short rise. A redraw of the screen you are
-     already on does not — animating every keystroke in the plan builder would
-     be a flicker, not a transition. */
-  if(now!==was||TAB!==SCREENTAB){
-    /* The iOS grammar of motion: a screen pushed onto the stack slides in from
-       the right, going back slides in from the left, switching tabs is a
-       plain cross-fade. One rise for all three said nothing about where the
-       person had gone. */
-    const v=V(), dir=NAV.length>NAVDEPTH?'push':(NAV.length<NAVDEPTH?'pop':'tab');
-    v.classList.remove('nav','push','pop','tab'); void v.offsetWidth; v.classList.add('nav',dir);
-  }
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -188,6 +185,7 @@ function render(){
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}
   else if(now!==was&&(was==='log'||now==='finish'||pushed))window.scrollTo(0,0);
+  try{ntPlay(motion)}catch(e){try{ntFinish()}catch(_){}}
   SCREEN=now;SCREENTAB=TAB;saveUI();navHistory();
 }
 
