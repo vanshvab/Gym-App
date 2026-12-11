@@ -42,6 +42,19 @@ lock_branch=""; [ -f scripts/ship.conf ] && lock_branch=$(sed -n 's/^lock_branch
 version() { grep -o "overhuman-v[0-9]*" "${1:-public/sw.js}" | head -1 | tr -dc 0-9; }
 markers() { git diff --name-only HEAD -- "${existing[@]}" 2>/dev/null | xargs -r grep -lE '^(<<<<<<<|>>>>>>>) ' 2>/dev/null || true; }
 
+# A commit that already passed the whole suite here, on main as it was then
+# (.git/ship-green: "<commit> <main it was tested on>"), is not tested whole
+# again: the push loop below catches it up with main and re-runs only what both
+# sides touched. A push stopped in the queue (11 Dec: 40 minutes behind ten
+# sessions) then costs minutes, not another full run.
+tested=0
+if [ -f .git/ship-green ] && read -r g_head g_base < .git/ship-green && [ "$g_head" = "$(git rev-parse HEAD)" ] \
+   && git diff --quiet HEAD -- "${existing[@]}" && [ -z "$(git ls-files --others --exclude-standard -- "${existing[@]}")" ] \
+   && git cat-file -e "$g_base^{commit}" 2>/dev/null; then
+  tested=1; base=$g_base
+  echo "$(git rev-parse --short HEAD) already passed every test on $(git rev-parse --short "$g_base") — catching up only"
+fi
+if [ "$tested" = 0 ]; then
 # ---- 1. rebase the work in progress onto the newest main, then test it all
 before=$(git stash list | wc -l)
 git stash push -u -q || true
@@ -71,6 +84,8 @@ elif [ "$(git rev-list --count origin/main..HEAD)" -eq 0 ]; then
   echo "nothing to commit"; exit 0
 else
   echo "nothing new to commit — pushing the commit(s) already made here"
+fi
+echo "$(git rev-parse HEAD) $base" > .git/ship-green
 fi
 
 # Work not in this commit (other paths) waits in a stash while the commit is
@@ -119,6 +134,7 @@ for try in $(seq 1 20); do
     # rest already passed — here before the rebase, or on main as it stands.
     node scripts/run-tests.js --changed "$base" origin/main origin/main HEAD || { echo "STOP: tests failing after rebase, commit stays local."; exit 1; }
     base=$(git rev-parse origin/main)
+    echo "$(git rev-parse HEAD) $base" > .git/ship-green
   fi
   rem=$(git show origin/main:public/sw.js | grep -o "overhuman-v[0-9]*" | head -1 | tr -dc 0-9)
   cur=$(version)

@@ -27,12 +27,13 @@
 # Settings for the tests (test/ship-lock.test.js), real values otherwise:
 #   SHIP_LOCK_POLL   seconds between tries (10)
 #   SHIP_LOCK_STALE  age after which a lock is taken over (600: four missed beats)
-#   SHIP_LOCK_WAIT   seconds to wait in all before giving up (2400)
+#   SHIP_LOCK_WAIT   seconds to wait in all before giving up (5400: ten sessions
+#                    queued at 10-25 minutes a turn outlasted 40 on 11 Dec)
 #   SHIP_LOCK_REMOTE remote name (origin)
 set -euo pipefail
 cmd=${1:?acquire|release}; branch=${2:?lock branch}
 remote=${SHIP_LOCK_REMOTE:-origin}
-poll=${SHIP_LOCK_POLL:-10}; stale=${SHIP_LOCK_STALE:-600}; limit=${SHIP_LOCK_WAIT:-2400}
+poll=${SHIP_LOCK_POLL:-10}; stale=${SHIP_LOCK_STALE:-600}; limit=${SHIP_LOCK_WAIT:-5400}
 ref="refs/heads/$branch"
 empty=$(git mktree </dev/null)
 who="$(hostname) ${CLAUDE_SESSION_URL:-} $$"

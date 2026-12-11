@@ -86,6 +86,12 @@ t('ship.sh retries only an overtaken push and stops on any other refusal',()=>{
   ok(/\[ "\$pushed" = 10 \] \|\| \{[^}]*exit 1; \}/.test(s),'ship.sh does not stop on a refusal that is not 10');
   ok(s.indexOf('ship-push.sh --check')>-1&&s.indexOf('ship-push.sh --check')<s.indexOf('node scripts/run-tests.js ||'),'access is not checked before the tests');
   ok(/deadline=/.test(s)&&/did not land before its deadline/.test(s),'the push loop has no deadline');
+  /* A commit that already passed the whole suite is caught up, not tested whole again —
+     but only that very commit with nothing else in the tree, and recorded only after green. */
+  const rec=s.indexOf('> .git/ship-green'), full=s.indexOf('node scripts/run-tests.js ||');
+  ok(rec>full,'the green record is written before the full run passed');
+  ok(/\[ "\$g_head" = "\$\(git rev-parse HEAD\)" \]/.test(s)&&/git diff --quiet HEAD --/.test(s)&&/ls-files --others/.test(s),'the skip does not insist on the same commit and a clean tree');
+  ok(/base=\$\(git rev-parse origin\/main\)\n\s*echo "\$\(git rev-parse HEAD\) \$base" > \.git\/ship-green/.test(s),'a catch-up does not move the green record');
 });
 
 fs.rmSync(dir,{recursive:true,force:true});
