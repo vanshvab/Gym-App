@@ -2037,7 +2037,8 @@ t('the stop fires through the whole engine, and says so',()=>{
   B.startPhase({preset:'fast',start:B.addDays(B.today(),-30)});
   const c=B.checkIn();
   is([c.measured.tdee,c.lean.ffm,c.stop.code,c.stop.floor,c.kcal],[2545,69.7,'ea',2091,2100]);
-  ok(c.flags.some(f=>f.code==='ea'&&f.k==='bad'&&/2091/.test(f.p)),'the coach line names the floor');
+  /* the number is written the language's way since the text moved onto keys (2 091) */
+  ok(c.flags.some(f=>f.code==='ea'&&f.k==='bad'&&/2\s?091/.test(f.p)),'the coach line names the floor');
   ok(c.p>=Math.round(2.3*69.7)&&c.macros.bind.p==='ffm','protein from fat-free mass: '+c.p);
   B.acceptCheckIn(c);
   is([B.ST.food.goals.kcal,B.ST.food.plan.floor],[2100,2091]);
@@ -2253,7 +2254,7 @@ t('every Ukrainian string of the nutrition engine has its English',()=>{
   is(tr('Маса · Рекомендований'),'Bulk · Recommended');
   is(tr('0.12–0.23% ваги на тиждень'),'0.12–0.23% of bodyweight a week');
   is(tr('2.61 г/кг × 70 кг безжирової маси = 182 г'),'2.61 g/kg × 70 kg of fat-free mass = 182 g');
-  is(tr('Крок корекції: +40 ккал'),'Correction step: +40 kcal');
+  /* 'Крок корекції' is a key now (food.ciStepT, test/nutrition-texts.test.js): its dictionary line is gone. */
   is(tr('Відсоток жиру 21%: верх розумного діапазону'),'Body fat 21%: the top of the sensible range');
 });
 t('the nutrition files keep the layering rule, and the model reads neither the store nor the clock',()=>{
