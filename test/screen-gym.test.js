@@ -77,7 +77,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
   t('both lists answer the same question the same way',function(){
     /* Equipment and machines alike: lit means the gym has it. */
     ok(a.eqOn>0,'no equipment reads as present');
-    const hack=a.rows.filter(function(r){return /Гакк/.test(r.name)})[0];
+    const hack=a.rows.filter(function(r){return /Гакк?-?присідання|Гак-присідання/i.test(r.name)})[0];
     ok(hack,'the machine marked absent is not in the list');
     is(hack.on,false,'a machine marked absent still reads as present');
     ok(a.rows.some(function(r){return r.on}),'nothing reads as present in the machine list');
