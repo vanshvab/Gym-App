@@ -60,6 +60,13 @@ t('a change is cut into the function it sits in; a table or a call at load is th
   is(I.unitsAt('function (',[1]),['*'],'a file that does not parse counts whole');
 });
 
+t('a NEW declaration that runs nothing counts by its name; a changed one, or one that runs something, is the whole file',()=>{
+  const after=APP.replace('const TABLE=[1,2,3];','const TABLE=[1,2,3];\nconst LISTENERS={};\nconst NOW=Date.now();');
+  is(I.unitsAt(after,[3],APP),['LISTENERS'],'a new inert table');
+  is(I.unitsAt(after,[4],APP),['*'],'a new value computed at load');
+  is(I.unitsAt(APP.replace('[1,2,3]','[1,2,4]'),[2],APP),['*'],'a changed table');
+});
+
 t('the units of a real diff: changed, removed, added files and non-script files',()=>{
   write('public/js/a.js',APP.replace('return x+1;','return x+2;').replace(/function g\(x\)\{\n  return x\*2;\n\}\n/,''));
   write('public/js/new.js','function n(){}\n');write('README.md','y\n');

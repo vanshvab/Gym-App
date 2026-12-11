@@ -55,7 +55,8 @@ const DEPS=path.join(ROOT,'.git','test-deps.json');
 const FNS=path.join(ROOT,'.git','test-fns.json');
 const impact=require('./test-impact.js');
 const {execFileSync}=require('child_process');
-const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
+const gitRaw=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:1e8});
+const git=(...a)=>gitRaw(...a).trim();   // file contents go through gitRaw: a trim would move their line numbers
 
 let deps={};try{deps=JSON.parse(fs.readFileSync(DEPS,'utf8'))}catch(e){}
 let fns={};try{fns=JSON.parse(fs.readFileSync(FNS,'utf8'))}catch(e){}
@@ -71,8 +72,8 @@ if(files[0]==='--changed'){
   /* Function by function (scripts/test-impact.js); WHOLE_FILES=1 for the old way. */
   let how='whole files';
   if(mine&&!process.env.WHOLE_FILES){
-    const ua=impact.unitsOfChange(git,from,to,changed);
-    const ub=impact.bridge(git,from,to,changed,impact.unitsOfChange(git,from2,to2,mine));
+    const ua=impact.unitsOfChange(gitRaw,from,to,changed);
+    const ub=impact.bridge(gitRaw,from,to,changed,impact.unitsOfChange(gitRaw,from2,to2,mine));
     changed=ua;mine=ub;how='by function';
   }
   files=ALL.filter(t=>affected(t,changed,deps)&&(!mine||affected(t,mine,deps)));

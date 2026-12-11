@@ -46,16 +46,32 @@ function topUnits(src){
       const d=s.declarations[0];
       if(d.id.type==='Identifier'&&d.init&&/^(Arrow)?FunctionExpression$/.test(d.init.type))name=d.id.name;
     }
-    return{from:s.loc.start.line,to:s.loc.end.line,name};
+    /* A const/let/var whose value is built without running anything (no call,
+       no new, no assignment, no function run at load): it changes no test by
+       itself — only the functions that read it, and those are units of their own. */
+    const decl=s.type==='VariableDeclaration'?s.declarations.filter(d=>d.id.type==='Identifier').map(d=>d.id.name):[];
+    const pure=name==='*'&&s.type==='VariableDeclaration'&&decl.length===s.declarations.length&&s.declarations.every(d=>!d.init||inert(d.init));
+    return{from:s.loc.start.line,to:s.loc.end.line,name,decl:pure?decl:null};
   });
+}
+function inert(n){
+  if(!n||typeof n!=='object')return true;
+  if(Array.isArray(n))return n.every(inert);
+  if(/^(CallExpression|NewExpression|TaggedTemplateExpression|AssignmentExpression|UpdateExpression|AwaitExpression|YieldExpression|ImportExpression)$/.test(n.type))return false;
+  if(/^(ArrowFunctionExpression|FunctionExpression)$/.test(n.type))return true;   // defined, not run
+  return Object.keys(n).every(k=>k==='loc'||k==='start'||k==='end'||k==='type'||inert(n[k]));
 }
 /* The units the given lines of src fall in. Lines between statements (blank,
    comments) change nothing that runs; a file that does not parse is '*'. */
-function unitsAt(src,lines){
+function unitsAt(src,lines,before){
   if(!lines.length)return[];
   const u=topUnits(src);if(!u)return['*'];
+  /* A NEW inert declaration counts by its name; a changed one is still '*'
+     (functions that ran read the old value). `before`: names in the old file. */
+  const old=before===undefined?null:new Set((topUnits(before)||[]).flatMap(x=>x.decl||[x.name]));
   const out=new Set();
-  for(const n of lines){const s=u.find(x=>n>=x.from&&n<=x.to);if(s)out.add(s.name)}
+  for(const n of lines){const s=u.find(x=>n>=x.from&&n<=x.to);if(!s)continue;
+    if(s.decl&&old&&s.decl.every(d=>!old.has(d)))s.decl.forEach(d=>out.add(d));else out.add(s.name)}
   return[...out];
 }
 /* For one side of a change (commits a..b): {file: [units]} for every .js file,
@@ -74,7 +90,7 @@ function unitsOfChange(git,a,b,files){
     const show=rev=>{try{return git('show',rev+':'+f)}catch(e){return null}};
     const before=show(a), after=show(b);
     if(before==null||after==null){out[f]=['*'];continue}    // added or removed whole: count it whole
-    out[f]=[...new Set(unitsAt(before,oldL).concat(unitsAt(after,newL)))];
+    out[f]=[...new Set(unitsAt(before,oldL).concat(unitsAt(after,newL,before)))];
   }
   return out;
 }
