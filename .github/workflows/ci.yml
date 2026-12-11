@@ -124,6 +124,12 @@ jobs:
           fc-cache -f >/dev/null
           echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
 
+      - name: DIAG fonts (temporary)
+        if: matrix.shard == 4
+        run: |
+          ls "$PLAYWRIGHT_BROWSERS_PATH"/*/ ; "$PLAYWRIGHT_BROWSERS_PATH"/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell --version || true
+          timeout 300 node test/_fontprobe.js 2>&1 | grep -A40 "^BLOCK" || true
+
       - name: Run shard ${{ matrix.shard }}
         run: |
           mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS)
