@@ -135,7 +135,9 @@ function draftCheck(daysIn,inp,o){
      the week is RP's specialization: the chosen zone between MEV and MAV and
      everything else held at maintenance (programs.js, FOCUS) — so outside the
      zone the floor is MV, not MEV. Raising the rest to MEV undid the method
-     and then cost the zone its sets to the clock (algorithm audit A1, P1-2). */
+     and then cost the zone its sets to the clock (algorithm audit A1, P1-2).
+     One zone at a time is written (two are T46): a second priority outside
+     the first's zone is said, not dropped in silence (P1-3). */
   const raise=[], cut=[], none=[], maint=[];
   const prio=(inp.prio||[]).filter(k=>MUS[k]), fz=prio.length?FOCUS[draftFocus(prio[0])]:null, zone=fz?fz.mus:[];
   const muscles=Object.keys(MUS).filter(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0});
@@ -160,6 +162,8 @@ function draftCheck(daysIn,inp,o){
   if(cut.length)say(inp.goal==='cut'?'Забрано сетів понад MAV — на сушці відновлення гірше':'Забрано сетів понад MRV',cut.length,cut);
   if(none.length)say('Без прямих сетів',none.length,none);
   if(maint.length)flags.push({t:'',key:'draft.flagMaint',v:String(maint.length),mus:maint});
+  const off=prio.slice(1).filter(k=>zone.indexOf(k)<0);
+  if(fz&&off.length)flags.push({t:'',key:'draft.flagPrio2',v:'',mus:off});
 
   /* Time: the minutes the lifter has, by the one time model of the app
      (session-time.js: type of exercise, warm-ups, the person's own scale
