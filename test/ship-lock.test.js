@@ -1,0 +1,120 @@
+/* The push queue (scripts/ship-lock.sh, used by scripts/ship.sh when
+   lock_branch is set): one push at a time across every session.
+
+   Why it exists: ten sessions pushing to main overtook each other, and each
+   overtaken push re-ran its tests against the newer main — chats stood one
+   and a half to two hours on a push (10 Dec).
+
+   Checked against a real bare repository with real, simultaneous processes —
+   the same git commands that run against GitHub:
+     - two sessions asking at once: exactly one holds the lock, the other
+       waits, and gets it only once the first lets go;
+     - letting go removes only our own lock, never one taken over from us;
+     - a lock left by a session that died is taken over once it is stale,
+       and a fresh one is not;
+     - waiting has an end: no turn within the limit is a failure, not a hang.
+
+     node test/ship-lock.test.js */
+const {spawn,execFileSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
+const LOCK=path.join(__dirname,'..','scripts','ship-lock.sh');
+let pass=0,fail=0;
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ship-lock-'));
+const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',env:GENV}).trim();
+const GENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@t',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t',GIT_TERMINAL_PROMPT:'0',GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'push.negotiate',GIT_CONFIG_VALUE_0:'false'});
+const origin=path.join(dir,'origin.git');
+execFileSync('git',['init','-q','--bare',origin]);
+const clone=name=>{const d=path.join(dir,name);execFileSync('git',['clone','-q',origin,d],{env:GENV,stdio:'ignore'});return d};
+const A=clone('a'), B=clone('b');
+const held=()=>{try{return git(A,'ls-remote',origin,'refs/heads/ship-lock').split('\t')[0]}catch(e){return ''}};
+
+/* Runs the script in a clone; resolves with {code, out, err, at} when it exits. */
+function run(cwd,args,env){
+  return new Promise(res=>{
+    const p=spawn('bash',[LOCK].concat(args),{cwd,env:Object.assign({},GENV,{SHIP_LOCK_POLL:'1'},env||{})});
+    let out='',err='';p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>err+=d);
+    /* A script that never stops waiting is a failure here, not a hung test. */
+    const kill=setTimeout(()=>{err+='\n(killed: still running after 30 s)';p.kill('SIGKILL')},30000);
+    p.on('close',code=>{clearTimeout(kill);res({code,out:out.trim(),err:err.trim(),at:Date.now()})});
+  });
+}
+/* A lock made by hand, dated `age` seconds ago, as a session that died would leave it. */
+let planted=0;
+function plantLock(age){
+  const empty=git(A,'mktree');
+  const when=String(Math.floor(Date.now()/1000)-age)+' +0000';
+  const sha=execFileSync('git',['commit-tree',empty,'-m','ship lock left behind '+(++planted)],{cwd:A,encoding:'utf8',
+    env:Object.assign({},GENV,{GIT_COMMITTER_DATE:when,GIT_AUTHOR_DATE:when})}).trim();
+  git(A,'push','-q','-f',origin,sha+':refs/heads/ship-lock');
+  return sha;
+}
+function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/ship-lock')}
+
+(async()=>{
+  await t('two sessions asking at once: one holds the lock, the other waits for it',async()=>{
+    clearLock();
+    const pa=run(A,['acquire','ship-lock']), pb=run(B,['acquire','ship-lock']);
+    const first=await Promise.race([pa.then(r=>['a',r]),pb.then(r=>['b',r])]);
+    ok(first[1].code===0&&/^[0-9a-f]{40}$/.test(first[1].out),'the first did not get the lock: '+JSON.stringify(first[1]));
+    ok(held()===first[1].out,'origin does not hold the winner\'s lock');
+    /* Three polls later the other is still waiting: it never got the lock as well. */
+    let other=null;(first[0]==='a'?pb:pa).then(r=>other=r);
+    await sleep(3500);
+    ok(other===null,'the second session got the lock while the first held it: '+JSON.stringify(other));
+    const let_go=Date.now();
+    const rel=await run(first[0]==='a'?A:B,['release','ship-lock',first[1].out]);
+    ok(rel.code===0,'release failed');
+    const second=await (first[0]==='a'?pb:pa);
+    ok(second.code===0&&/^[0-9a-f]{40}$/.test(second.out),'the second never got the lock: '+JSON.stringify(second));
+    ok(second.at>=let_go,'the second got it before the first let go');
+    ok(second.out!==first[1].out&&held()===second.out,'origin does not hold the second session\'s lock');
+    ok(/waiting for the push queue/.test(second.err),'the waiting session did not say it was waiting');
+    await run(first[0]==='a'?B:A,['release','ship-lock',second.out]);
+    ok(held()==='','the lock is still there after both let go');
+  });
+
+  await t('letting go removes only our own lock, never one taken over from us',async()=>{
+    clearLock();
+    const ours=plantLock(0), theirs=plantLock(0);   // ours was taken over: origin now holds theirs
+    ok(ours!==theirs&&held()===theirs,'setup: origin should hold the newer lock');
+    await run(A,['release','ship-lock',ours]);
+    ok(held()===theirs,'releasing our old sha deleted the lock another session holds');
+    await run(A,['release','ship-lock',theirs]);
+    ok(held()==='','releasing the held sha did not delete it');
+  });
+
+  await t('a lock left by a session that died is taken over once stale, a fresh one is not',async()=>{
+    clearLock();
+    const old=plantLock(600);                        // ten minutes old
+    const fresh=await run(B,['acquire','ship-lock'],{SHIP_LOCK_STALE:'1200',SHIP_LOCK_WAIT:'3'});
+    ok(fresh.code===1&&held()===old,'a 10-minute-old lock was taken over with a 20-minute limit');
+    const r=await run(B,['acquire','ship-lock'],{SHIP_LOCK_STALE:'300',SHIP_LOCK_WAIT:'5'});
+    ok(r.code===0&&held()===r.out&&r.out!==old,'a lock older than the limit was not taken over');
+    ok(/took over a lock left for 6\d\ds/.test(r.err),'the takeover was not reported with the lock\'s age: '+r.err);
+    clearLock();
+  });
+
+  await t('waiting has an end: no turn within the limit stops with a message',async()=>{
+    clearLock();plantLock(0);
+    const t0=Date.now();
+    const r=await run(B,['acquire','ship-lock'],{SHIP_LOCK_WAIT:'2'});
+    ok(r.code===1&&r.out==='','it should give up without a lock: '+JSON.stringify(r));
+    ok(/STOP: waited 2s/.test(r.err),'no STOP message: '+r.err);
+    ok(Date.now()-t0<15000,'it waited far past its limit');
+    clearLock();
+  });
+
+  await t('ship.sh takes its turn through the queue and always lets go',async()=>{
+    const s=fs.readFileSync(path.join(__dirname,'..','scripts','ship.sh'),'utf8');
+    ok(/lock_sha=\$\(bash scripts\/ship-lock\.sh acquire "\$lock_branch"\)/.test(s),'ship.sh does not acquire through ship-lock.sh');
+    ok(/trap release EXIT/.test(s)&&/ship-lock\.sh release "\$lock_branch" "\$lock_sha"/.test(s),'ship.sh does not release on exit');
+    ok(s.indexOf('ship-lock.sh acquire')<s.indexOf('# ---- 3. push'),'the lock is taken after the push started');
+  });
+
+  fs.rmSync(dir,{recursive:true,force:true});
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();

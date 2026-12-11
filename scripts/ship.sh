@@ -78,28 +78,13 @@ unpark() { [ "$parked" = 1 ] && { git stash pop -q || echo "NOTE: your other wor
 lock_sha=""
 release() {
   unpark
-  [ -n "$lock_sha" ] && git push -q origin --delete "refs/heads/$lock_branch" \
-    --force-with-lease="refs/heads/$lock_branch:$lock_sha" 2>/dev/null || true
+  [ -n "$lock_sha" ] && bash scripts/ship-lock.sh release "$lock_branch" "$lock_sha"
+  return 0
 }
 trap release EXIT
 if [ -n "$lock_branch" ]; then
-  empty=$(git mktree </dev/null)
-  waited=0
-  while :; do
-    lock_sha=$(echo "ship lock $(hostname) ${CLAUDE_SESSION_URL:-} $(date +%s)" | git commit-tree "$empty")
-    if git push -q origin "$lock_sha:refs/heads/$lock_branch" --force-with-lease="refs/heads/$lock_branch:" 2>/dev/null; then break; fi
-    held=$(git ls-remote origin "refs/heads/$lock_branch" | cut -f1)
-    if [ -n "$held" ]; then
-      git fetch -q origin "refs/heads/$lock_branch" 2>/dev/null || true
-      age=$(( $(date +%s) - $(git log -1 --format=%ct FETCH_HEAD 2>/dev/null || date +%s) ))
-      if [ "$age" -gt 1200 ] && git push -q origin "$lock_sha:refs/heads/$lock_branch" --force-with-lease="refs/heads/$lock_branch:$held" 2>/dev/null; then
-        echo "took over a lock left for ${age}s"; break
-      fi
-      [ $((waited % 60)) -eq 0 ] && echo "waiting for the push queue ($(git log -1 --format=%s FETCH_HEAD 2>/dev/null | cut -c1-60), ${age}s)"
-    fi
-    lock_sha=""; sleep 10; waited=$((waited+10))
-    [ "$waited" -gt 2400 ] && { echo "STOP: waited 40 min for the push queue; commit stays local"; exit 1; }
-  done
+  # scripts/ship-lock.sh: an atomic branch on origin; it waits its turn.
+  lock_sha=$(bash scripts/ship-lock.sh acquire "$lock_branch") || { echo "STOP: no turn in the push queue; commit stays local"; exit 1; }
 fi
 
 # ---- 3. push: catch up with main, re-run only what that touched, bump, push
