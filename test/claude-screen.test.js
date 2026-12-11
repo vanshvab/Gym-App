@@ -33,8 +33,19 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     });
     await pg.route('https://claude.ai/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<p id="back">Claude</p>'}));
     const wide=()=>ev(()=>document.documentElement.scrollWidth>innerWidth+1);
+    /* Waited for by what the screen shows, never by a number of ms: its
+       answer comes from the server, and on a loaded machine 400 ms was not
+       enough — the screen still said only "Claude" (the kit's wait line) and
+       three cases failed in ship (11 Dec). The app clears its answer (CSTAT
+       for the list, CASK for a request) as it asks and draws the moment the
+       answer lands, so: that answer is back, and no wait line is left. */
+    const loaded=v=>pg.waitForFunction(v=>{const k=document.querySelector('.k-screen');
+      /* a top-level let is not on window */
+      return Function('return '+v)()!=null&&!!k&&!k.querySelector('.k-wait')},v,{timeout:20000});
+    /* A call the page makes after a tap, by the stand-in server's own log. */
+    const called=async re=>{for(let i=0;i<300&&!calls.some(c=>re.test(c));i++)await w(50)};
     await t(lang+': the address to paste, the steps, read-only said; nothing connected yet',async()=>{
-      GRANTS=[];await ev(()=>{NAV=[];TAB='me';claudeOpen()});await w(400);
+      GRANTS=[];await ev(()=>{NAV=[];TAB='me';claudeOpen()});await loaded('CSTAT');
       const s=await ev(()=>document.querySelector('.k-screen').innerText);
       ok(s.indexOf('https://overhuman.app/mcp')>=0,s);
       const opened=await ev(()=>{let u=null;const o=window.open;window.open=x=>{u=x;return null};claudeConnect();window.open=o;return u});
@@ -43,26 +54,26 @@ const SIGNIN="CL().token='tok';CL().user={handle:'anna',name:'Anna'};";
     });
     await t(lang+': a connection is listed and Disconnect asks first, then sends its id',async()=>{
       GRANTS=[{id:'g1',name:'Claude',since:Date.parse('2026-12-01T10:00:00Z'),used:null}];
-      await ev(()=>claudeOpen());await w(400);
+      await ev(()=>claudeOpen());await loaded('CSTAT');
       ok(await ev(()=>!!document.getElementById('c_list')),'no list');
       await ev(()=>claudeRevokeAsk('g1'));await w(200);
       eq(calls.filter(c=>/^POST revoke/.test(c)).length,0,'revoked before asking');
-      await pg.click('#scrim button.primary, #scrim .btn.danger, #scrim button:last-child');await w(400);
+      await pg.click('#scrim button.primary, #scrim .btn.danger, #scrim button:last-child');await called(/^POST revoke/);
       ok(calls.some(c=>/^POST revoke .*"g1"/.test(c)),calls.join('|'));
     });
     await t(lang+': Claude\'s sign-in opens the request: who asks, where it goes back, Allow sends the browser there',async()=>{
-      await ev(()=>{history.replaceState(null,'','/?claude=abcdef0123456789');claudeBack()});await w(600);
+      await ev(()=>{history.replaceState(null,'','/?claude=abcdef0123456789');claudeBack()});await loaded('CASK');
       const s=await ev(()=>document.querySelector('.k-screen').innerText);
       ok(/Claude asks to read|Claude просить доступ/.test(s),s);ok(s.indexOf('claude.ai')>=0,'the host');
       eq(await ev(()=>location.search),'','the request id left in the address');
       eq(await wide(),false,'wider than 320 px');
-      await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await w(800);
+      await pg.click('.k-screen button[onclick^="claudeDecide"][onclick$="true)"]');await called(/^POST decide/);
       ok(calls.some(c=>/^POST decide .*"allow":true/.test(c)),calls.join('|'));
       await pg.waitForURL(/claude\.ai\/api\/mcp\/auth_callback\?code=c0de/,{timeout:15000});
       await pg.goto(BASE,{waitUntil:'load'});await pg.waitForFunction(()=>typeof render==='function',null,{timeout:15000});
     });
     await t(lang+': an expired request says so instead of asking',async()=>{
-      await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await w(500);
+      await ev(()=>{NAV=[{screen:'claude',params:{ask:'dead'}}];TAB='me';CASK=null;render()});await loaded('CASK');
       ok(/expired|застарів/.test(await ev(()=>document.querySelector('.k-screen').innerText)));
     });
     await t(lang+': no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
