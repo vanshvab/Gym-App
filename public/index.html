@@ -2440,6 +2440,13 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .sheet.sfix input[type=search]{-webkit-appearance:none;appearance:none}
 .sheet.sfix input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 /* A list row that opens or adds something: the whole row is the button. */
+/* Friends: a long name or code never pushes the button off the row or wraps it (QA 11 Dec, B2). */
+.frow>.grow{min-width:0}
+.frow .nm,.frow .tiny{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow>.btn,.frow>.iconbtn,.frow>.ava{flex:none}
+.frow>.btn{white-space:nowrap;min-height:var(--tap);min-width:var(--tap)}
+.btn.sm.fadd{min-height:var(--tap);white-space:nowrap}
+.frow>.iconbtn{width:var(--tap);height:var(--tap)}
 .lrow.tap{width:100%;text-align:left;min-height:56px}
 .lrow.tap::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);line-height:1;padding-left:8px}
 
