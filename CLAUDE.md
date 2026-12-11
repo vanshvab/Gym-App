@@ -117,6 +117,10 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - A popup is for a short answer with no keyboard: a confirmation, a choice between a few things, an (i). Anything that
   takes typing is a screen of its own, reached with `go()` and left with Back. `test/no-popup-input.test.js` holds the
   list of popups that still take typing; it may only get shorter.
+- One way back (Ivan, 11 Dec): Back, a sheet pulled down, its "‹ …" link and the browser's back return to exactly the
+  previous place with its scroll — `ui/nav.js`. No close writes a tab or an empty stack by hand. A sheet that leads to
+  a screen is in `SHEET_RETURN`, so the screen's Back reopens it; a section names its parent sheet in its backlink.
+  `test/nav-back.test.js` opens every stacked screen from its parent, old design and beta, and closes it.
 - A popup never opens over another. `sheet()` replaces what is in the one `#scrim`, so the next step is either a screen
   of its own or new content in the same sheet — never a second one on top.
 - A sheet that holds an input does not change height while the keyboard is open: it is pinned to the keyboard inset

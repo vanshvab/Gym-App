@@ -196,7 +196,7 @@ function uiBtn(label,onclick,kind,extra){
   return'<button type="button" class="k-btn'+(kind?' '+kind:'')+'" onclick="'+uiAttr(onclick)+'"'+(extra||'')+'>'+(busy?uiBusyInner(esc(tr(label))):esc(tr(label)))+'</button>';
 }
 function uiBack(js){
-  return'<button type="button" class="k-back" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'back()')+'">'+icon('back',22)+'</button>';
+  return'<button type="button" class="k-back" aria-label="'+esc(tr('Назад'))+'" onclick="'+uiAttr(js||'navBack()')+'">'+icon('back',22)+'</button>';
 }
 function uiRow(o){
   const tag=o.onclick?'button type="button"':'div', end=o.onclick?'button':'div';

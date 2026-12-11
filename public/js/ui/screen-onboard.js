@@ -158,7 +158,7 @@ function obRedoImport(){
 function viewHow(first){
   const opt=(title,sub,fn)=>'<button class="card" style="width:100%;text-align:left" onclick="'+fn+'"><div class="spread"><div>'+
     '<b>'+title+'</b><div class="tiny muted" style="margin-top:4px">'+sub+'</div></div><span class="dim">›</span></div></button>';
-  return(first?'':'<button class="backlink" onclick="back()">‹ Назад</button>')+
+  return(first?'':'<button class="backlink" onclick="navBack()">‹ Назад</button>')+
     /* What happens afterwards is the same either way and will be obvious
        the first time it happens; it did not need forty words here, in front
        of a person who has not chosen anything yet. */
@@ -247,7 +247,7 @@ function runDerived(){
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return'<button class="backlink" onclick="back()">‹ Назад</button>'+
+  if(!RUN)return'<button class="backlink" onclick="navBack()">‹ Назад</button>'+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
     /* The way out is a button, not only a sentence (audit D6). */
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';
@@ -416,7 +416,7 @@ function viewLib(){
   const srt=(a,b)=>n?((b.per===n)-(a.per===n)):0;
   const list=PROGRAMS.filter(x=>!x.spec&&!x.home).sort(srt);
   const home=PROGRAMS.filter(x=>x.home).sort(srt);
-  let h='<button class="backlink" onclick="back()">‹ Назад</button>'+
+  let h='<button class="backlink" onclick="navBack()">‹ Назад</button>'+
     '<h2 style="font-size:22px;margin:12px 0 4px">Готові програми</h2>'+
     /* Or none of these: a week drafted from the lifter's own answers
        (screen-draft.js) — the library fitted by rules, or laid out by the AI

@@ -152,6 +152,7 @@ function render(){
      opened from a scrolled diary started part-way down and then jumped as
      the number pad came up and the page height changed under it. */
   const pushed=now!=null&&now!==was&&NAV.length>NAVDEPTH;
+  const popped=NAV.length<NAVDEPTH;   // a level closed: the one under it comes back at its scroll (ui/nav.js)
   NAVDEPTH=NAV.length;
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
@@ -178,8 +179,9 @@ function render(){
   try{hydrateAvas()}catch(e){}
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
+  else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}
   else if(now!==was&&(was==='log'||now==='finish'||pushed))window.scrollTo(0,0);
-  SCREEN=now;SCREENTAB=TAB;saveUI();
+  SCREEN=now;SCREENTAB=TAB;saveUI();navHistory();
 }
 function applyTheme(){
   const t=ST.settings.theme;
@@ -229,6 +231,7 @@ try{
     setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:tr('Скасуй той імпорт в «Імпорт і дані» й імпортуй файл ще раз'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];render();dataSheet()}}})},1500)}
 }catch(e){}
 if(CL().token)cloudPush();
+navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)
 restoreUI();
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)

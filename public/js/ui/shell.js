@@ -7,7 +7,8 @@
 const $=s=>document.querySelector(s);
 const V=()=>$('#view');
 let TAB='train', NAV=[], SHEET=null;
-function go(screen,params){NAV.push({screen,params:params||{}});render()}
+/* The stack's own moves; ui/nav.js keeps the way back (scroll, the sheet a screen came from, the browser's back). */
+function go(screen,params){NAV.push(navEntry(screen,params));render()}
 /* ---------- abbreviations ----------
    The RP terms are kept — they are what every coach and video uses — but
    each one can be tapped for a plain explanation. One sheet holds them all,
@@ -163,9 +164,11 @@ function switchRow(label,on,fn,opt){
 }
 function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
+  const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=y;camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);c.innerHTML=tr(html);sh.scrollTop=to!=null?to:y;camGuard();return}
   renderSheet();
+  if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
 }
 /* A sheet whose body is a long list with a search on top (the exercise picker)
    is a fixed-height column: the head stays put, only the list scrolls. A sheet
@@ -199,6 +202,7 @@ function closeSheet(){
      itself with uiFormDone. */
   if(SHEETDRAFT&&typeof uiFormDone==='function')uiFormDone(SHEETDRAFT);
   sheetFormGone();
+  const sh=$('#scrim .sheet');navSheetClosed(sh&&sh.scrollTop);   // a screen opened now returns to this sheet
   SHEETDRAFT=null;SHEET=null;renderSheet();
 }
 /* Closed by the person — pulled down, the backdrop, Esc, the reader's button:
@@ -207,7 +211,10 @@ function closeSheet(){
 function sheetSoftClose(){
   if(typeof uiFormKeep==='function')uiFormKeep();
   sheetFormGone();
-  SHEETDRAFT=null;SHEET=null;renderSheet();
+  SHEETDRAFT=null;
+  if(navSheetDismiss())return;        // a section steps back up to the sheet it belongs to (ui/nav.js)
+  navSheetClosed(0);NAVLAST=null;
+  SHEET=null;renderSheet();
 }
 /* The form that lived in the sheet is gone with it: the next sheet must not
    read the old one as its own. */
@@ -257,6 +264,7 @@ function renderSheet(){
   let s=$('#scrim');
   if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();s.remove()}
   sheetState(!!SHEET);
+  if(typeof navHistory==='function')navHistory();   // a sheet is a step the browser's back can take (ui/nav.js)
   if(!SHEET){camGuard();return}
   const d=document.createElement('div');d.className='scrim';d.id='scrim';
   /* No close button on a sheet (Ivan, 7 Dec: "these crosses go everywhere").
