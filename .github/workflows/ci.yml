@@ -85,18 +85,19 @@ jobs:
           command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
 
-      # The fonts the sessions render with — the references of the picture
-      # tests (block-moved, screenshots) were taken there: Inter as the system
-      # sans-serif (the sessions' 56-prefer-inter.conf, copied here), Noto
-      # Color Emoji, DejaVu and Liberation as the rest. Without them a block
-      # with a fallback glyph differs by a few hundred pixels (11 Dec, bodyWeight).
+      # Text drawn as in the sessions, where the picture tests' references
+      # (block-moved, screenshots) were taken: their two fontconfig files, copied
+      # in .github/ci/fontconfig — no hinting, grayscale antialiasing
+      # (12-unhinted-grayscale), Inter as the system sans-serif (56-prefer-inter)
+      # — and the same fallback fonts. With Ubuntu's stock slight hinting every
+      # text box came out 0.5-3 px wider and 8 blocks failed (PR #1, 11 Dec).
       - name: Fonts as in the sessions
         run: |
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null
-          sudo cp .github/ci/56-prefer-inter.conf /etc/fonts/conf.d/
+          sudo cp .github/ci/fontconfig/*.conf /etc/fonts/conf.d/
           fc-cache -f >/dev/null
-          echo "sans-serif -> $(fc-match sans-serif)"
+          echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
 
       - name: Run shard ${{ matrix.shard }}
         run: |
