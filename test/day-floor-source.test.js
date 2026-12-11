@@ -37,4 +37,22 @@ t('N2: the phase is a bulk and profile.goal still says cut — no cut floor',()=
   ok(A.dayFloor()===0,'a bulk has no cut floor: '+A.dayFloor());
 });
 
+t('N3: a plan written four weeks ago stored a lower floor — the days are held to today\'s',()=>{
+  const then=lifter('2025-07-12');
+  then.ST.food.plan={tdee:2890,n:1,held:0,date:then.today(),kcal:then.ST.food.goals.kcal,floor:null};
+  then.retarget();
+  const stored=then.ST.food.plan.floor, goals=Object.assign({},then.ST.food.goals);
+  ok(stored>0&&stored<FLOOR,'precondition: the stored floor '+stored+' is under today\'s '+FLOOR);
+  const A=lifter(DAY);
+  A.ST.food.plan=Object.assign({},then.ST.food.plan);A.ST.food.goals=goals;
+  ok(A.dayFloor()===FLOOR,'floor '+A.dayFloor()+' want '+FLOOR);
+  week(A).forEach((d,i)=>ok(d.kcal>=FLOOR,'day '+i+' '+d.kcal+' under '+FLOOR));
+});
+
+t('N3: a stored floor higher than today\'s still holds (the plan is the decision)',()=>{
+  const A=lifter(DAY);
+  A.ST.food.plan={tdee:2900,n:2,held:0,date:A.addDays(DAY,-3),kcal:2500,floor:2500};
+  ok(A.dayFloor()===2500,'floor '+A.dayFloor());
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
