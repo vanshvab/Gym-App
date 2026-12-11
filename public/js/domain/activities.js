@@ -71,7 +71,8 @@ function actWeek(n){
    Recovery — what a watch measured overnight and through the day
    ST.daily holds one object per date (domain/garmin.js lists the fields).
    ============================================================ */
-const dailyDates=()=>Object.keys(ST.daily||{}).sort();
+/* Sorted once per state (stMemo, core/store.js): 938 days were sorted on every call. */
+const dailyDates=()=>stMemo('dailyDates',[],function(){return Object.keys(ST.daily||{}).sort()}).slice();
 /* The newest day that has the field, with its date, or null. */
 function dailyLast(k){
   const D=ST.daily||{}, ds=dailyDates();

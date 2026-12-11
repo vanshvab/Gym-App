@@ -137,6 +137,59 @@ function save(){
   return ok;
 }
 
+/* ---------- reads kept between draws ----------
+   A screen asks the same heavy question many times in one draw and again on
+   every tap: the Food tab's strip of 42 days asked for each day's kind of
+   training, which walked 7 weeks of 770 watch activities and every session
+   42 times — 220 ms of a 265 ms draw on a phone (perf, 11 Dec). stMemo keeps
+   an answer until anything it may have read could have moved:
+     - every save() (all edits go through it) starts a new generation;
+     - the state, or any top-level section of it, replaced, or a top-level
+       list changed in length, without one (a sync arriving, a test setting
+       the state);
+     - another day.
+   In memory only, and a read never writes the state. `calc` must read only
+   the state and its arguments; the caller hands out a copy if the answer is
+   an object someone might change. stMemoOf keeps one answer per record (an
+   activity, a session) the same way, keyed by the record itself. */
+const ST_MEMO={gen:0,seen:-1,day:'',dayNow:'',from:0,until:0,refs:[],map:new Map(),of:{}};
+SAVE_HOOKS.before.push(function(){ST_MEMO.gen++});
+function stMemoRefs(){
+  const s=(typeof ST!=='undefined'&&ST)||{}, r=[s];
+  for(const k in s){const v=s[k];r.push(v);if(Array.isArray(v))r.push(v.length)}
+  return r;
+}
+/* Forgets everything kept when the state may have moved since. */
+function stMemoCheck(){
+  /* today() builds a date string; asked for every record of a history it
+     cost more than the check itself, so the day is read again only once the
+     clock has left the day it was read on (either way: tests move clocks back). */
+  const now=Date.now();
+  if(now>=ST_MEMO.until||now<ST_MEMO.from){ST_MEMO.dayNow=today();const m=new Date(now);m.setHours(0,0,0,0);ST_MEMO.from=m.getTime();m.setHours(24,0,0,0);ST_MEMO.until=m.getTime()}
+  const refs=stMemoRefs(), old=ST_MEMO.refs, day=ST_MEMO.dayNow;
+  if(ST_MEMO.seen!==ST_MEMO.gen||ST_MEMO.day!==day||refs.length!==old.length||refs.some(function(x,i){return x!==old[i]})){
+    ST_MEMO.map=new Map(); ST_MEMO.of={}; ST_MEMO.refs=refs; ST_MEMO.seen=ST_MEMO.gen; ST_MEMO.day=day;
+  }
+}
+function stMemo(name,args,calc){
+  stMemoCheck();
+  const k=name+'|'+JSON.stringify(args);
+  if(ST_MEMO.map.has(k))return ST_MEMO.map.get(k);
+  /* The answer is handed back as worked out, and kept only if nothing was
+     forgotten while working it out (a nested read may find the state moved). */
+  const map=ST_MEMO.map, v=calc();
+  if(map===ST_MEMO.map)map.set(k,v);
+  return v;
+}
+function stMemoOf(name,rec,calc){
+  stMemoCheck();
+  const of=ST_MEMO.of, m=of[name]||(of[name]=new WeakMap());
+  if(m.has(rec))return m.get(rec);
+  const v=calc();
+  if(of===ST_MEMO.of)m.set(rec,v);
+  return v;
+}
+
 /* First run. Whoever already has a plan or a logged session is past it;
    an import alone does not count, because it happens inside the flow. */
 function onboard(){

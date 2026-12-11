@@ -1230,7 +1230,7 @@ function foodDayWord(d){
   if(d===now)return t('food.dayToday',{date});
   if(d===addDays(now,1))return t('food.dayTomorrow',{date});
   if(d===addDays(now,-1))return t('food.dayYesterday',{date});
-  const w=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
+  const w=fmtDateOf(LOC(),{weekday:'long',day:'numeric',month:'long'}).format(new Date(d+'T00:00:00'));
   return w.charAt(0).toUpperCase()+w.slice(1);
 }
 /* The last five weeks as a strip of days: small rounded tiles, the weekday
@@ -1253,7 +1253,7 @@ function dayStrip(sel){
     const over=off>bd?(off>2*bd?'dev2':'dev1'):'';
     h+='<button class="dcell'+(d===sel?' on':'')+(d===t?' now':'')+(d>t?' fut':'')+(kc>0?' has':'')+'" role="tab" aria-selected="'+(d===sel)+'"'+
       ' aria-label="'+esc(foodDayWord(d))+(kc>0?', '+kc+' '+tr('ккал'):'')+'" onclick="pickDay(\''+d+'\')">'+
-      '<span class="dwk">'+esc(dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'').slice(0,2))+'</span>'+
+      '<span class="dwk">'+esc(fmtDateOf(LOC(),{weekday:'short'}).format(dt).replace(/\.$/,'').slice(0,2))+'</span>'+
       '<b class="num">'+dt.getDate()+'</b>'+
       '<span class="dbar"><i class="'+over+'" style="width:'+Math.round(pct*100)+'%"></i></span></button>';
   }

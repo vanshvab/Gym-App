@@ -174,8 +174,13 @@ const rcvDow=date=>new Date(date+'T00:00:00').getDay();
 /* ---------- what the numbers say together ----------
    Returns up to five findings, most serious first:
      {id, k:'bad'|'warn'|'ok', w, t, p}
-   t is the finding with its figures, p what it means and what to do. */
+   t is the finding with its figures, p what it means and what to do.
+   Kept between draws (stMemo, core/store.js): it walks every session's best
+   sets and the whole watch history, ~60 ms of each Health draw on a phone. */
 function recoveryPatterns(mode,off){
+  return stMemo('recoveryPatterns',[mode,off],function(){return recoveryPatternsCalc(mode,off)}).map(function(x){return Object.assign({},x)});
+}
+function recoveryPatternsCalc(mode,off){
   let P=recoveryPeriod(mode,off); if(!P)return[];
   /* One day is not a period: a single night is read against the week it ends. */
   if(P.n<7)P=Object.assign({},P,{n:7,from:addDays(P.to,-6)});

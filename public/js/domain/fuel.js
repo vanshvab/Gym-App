@@ -50,15 +50,19 @@ const FUEL_ENDUR={bike:1,run:1,swim:1};
 /* Minutes of endurance work on a day (bike, run, swim — endur-stats' sports).
    Reads ST.activities without creating it. */
 function fuelEndurMin(d){
-  const list=(ST&&ST.activities)||[];
-  let m=0;
-  list.forEach(function(a){
-    if(!a||a.date!==d)return;
-    const sp=typeof actSport==='function'?actSport(a.type):a.type;
-    const v=+a.dur;
-    if(FUEL_ENDUR[sp]&&isFinite(v)&&v>0)m+=v;
+  /* All days at once, once per state (stMemo, core/store.js): the day strip
+     asks for 42 days, and each walked every activity. */
+  const by=stMemo('fuelEndurMin',[],function(){
+    const o={};
+    ((ST&&ST.activities)||[]).forEach(function(a){
+      if(!a||!a.date)return;
+      const sp=typeof actSport==='function'?actSport(a.type):a.type;
+      const v=+a.dur;
+      if(FUEL_ENDUR[sp]&&isFinite(v)&&v>0)o[a.date]=(o[a.date]||0)+v;
+    });
+    return o;
   });
-  return m;
+  return by[d]||0;
 }
 /* The kind a load and endurance minutes make, before any plan is consulted. */
 function fuelKindOf(load,endMin){
@@ -70,8 +74,11 @@ function fuelKindOf(load,endMin){
 }
 const fuelMedian=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null};
 
-/* The kind of each day of the week starting `ws`. */
-function fuelWeekKinds(ws){
+/* The kind of each day of the week starting `ws`. Kept between draws
+   (stMemo, core/store.js): the Food tab's day strip asks it for every one of
+   its 42 days, and each answer walks 7 weeks of activities and sessions. */
+function fuelWeekKinds(ws){return Object.assign({},stMemo('fuelWeekKinds',[ws],function(){return fuelWeekKindsCalc(ws)}))}
+function fuelWeekKindsCalc(ws){
   const plan=weekTrainPlan(ws), t=today(), out={};
   const hasLoad=typeof loadDays==='function';
   let L={};

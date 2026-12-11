@@ -35,9 +35,12 @@ function bwOn(date){
   if(!l.length)return 0;
   if(!date)return l[0].kg;                       // the list is newest first
   const t=new Date(date+'T00:00:00').getTime();
+  /* Each weigh-in's time read once per state (stMemo), not once per set: a
+     whole history asks this for every one of its 4 000 sets (perf, 11 Dec). */
+  const ts=stMemo('bwTimes',[],function(){return l.map(function(x){return new Date(x.date+'T00:00:00').getTime()})});
   let best=l[0],bd=Infinity;
   for(let i=0;i<l.length;i++){
-    const d=Math.abs(new Date(l[i].date+'T00:00:00').getTime()-t);
+    const d=Math.abs(ts[i]-t);
     if(d<bd){bd=d;best=l[i]}
   }
   return best.kg||0;

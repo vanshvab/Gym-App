@@ -63,8 +63,12 @@ const thrDays=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00
 /* The third highest maximum heart rate of the 24 months up to the date:
    a single spike (a strap's crackle) is left out by taking the third. */
 function hrMaxSeen(date){
-  const l=thrActs().filter(a=>a&&a.hrMax>0&&a.date<=date&&thrDays(a.date,date)<730)
-    .sort((a,b)=>b.hrMax-a.hrMax);
+  /* The history sorted once per state (stMemo), then the first three inside the
+     24 months: it was filtered and sorted whole for every date asked. The sort
+     is stable, so equal maxima keep their order, as before. */
+  const all=stMemo('hrMaxSorted',[],function(){return thrActs().filter(a=>a&&a.hrMax>0).sort((a,b)=>b.hrMax-a.hrMax)});
+  const l=[];
+  for(let i=0;i<all.length&&l.length<3;i++){const a=all[i];if(a.date<=date&&thrDays(a.date,date)<730)l.push(a)}
   return l.length>=3?{v:l[2].hrMax,act:l[2].id}:null;
 }
 function ageOn(bday,date){
@@ -73,26 +77,13 @@ function ageOn(bday,date){
   if(date.slice(5,10)<bday.slice(5,10))y--;
   return y>0?y:null;
 }
-/* hrOn is asked once per activity on every read of the load (loadDays), and
-   hrMaxSeen sorts the whole history each time, so the answer is kept per
-   date and sport. It is thrown away when anything it reads may have moved:
-   on every save() (all edits go through it, core/store.js), and when the
-   state or its thresholds, activities, days or profile are replaced or change
-   size without one (a sync arriving, a test setting the state). In memory
-   only — a read does not write the state. */
-const HR_MEMO={gen:0,seen:-1,refs:[],map:{}};
-if(typeof saveHook==='function')saveHook('before',function(){HR_MEMO.gen++});
-function hrMemoRefs(){
-  const s=ST||{}, n=o=>o&&typeof o==='object'?Object.keys(o).length:-1;
-  return[s,s.thr,s.activities,s.daily,s.profile,n(s.thr),Array.isArray(s.activities)?s.activities.length:-1,n(s.daily)];
-}
+/* hrOn is asked once per activity on every read of the load (loadDays), so
+   the answer is kept per date and sport (stMemo, core/store.js): thrown away
+   on every save() and whenever the state or a section of it is replaced. In
+   memory only — a read does not write the state. */
 function hrOn(date,sport){
   date=date||today(); sport=sport||'all';
-  const refs=hrMemoRefs();
-  if(HR_MEMO.seen!==HR_MEMO.gen||refs.some((r,i)=>r!==HR_MEMO.refs[i])){HR_MEMO.map={};HR_MEMO.refs=refs;HR_MEMO.seen=HR_MEMO.gen}
-  const k=date+'|'+sport;
-  if(!HR_MEMO.map[k])HR_MEMO.map[k]=hrCalc(date,sport);
-  return Object.assign({},HR_MEMO.map[k]);
+  return Object.assign({},stMemo('hrOn',[date,sport],function(){return hrCalc(date,sport)}));
 }
 /* {rest, max, thr, sex, est}: est is true when the threshold is the
    formula's (rest + 0.85 × reserve), not a test or a typed value. */

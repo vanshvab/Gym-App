@@ -160,7 +160,7 @@ t('a day to come: the plan says whether, the weekday median of six weeks says ho
   for(let i=0;i<7;i++)A.setPlanDay(A.addDays(ws,i),i===0||i===2||i===4);
   withLoad(A,L);
   is([0,1,2,3,4,5,6].map(i=>A.dayKindOf(A.addDays(ws,i))),['train','rest','hard','rest','train','rest','rest']);
-  A.setPlanDay(A.addDays(ws,2),false);
+  A.setPlanDay(A.addDays(ws,2),false); A.save();   // as the app does it (planSet, ui/screen-strategy.js): every edit is saved, and a kept answer is dropped on save (stMemo)
   is(A.dayKindOf(A.addDays(ws,2)),'rest','a day marked rest stays rest, whatever its weekday usually holds');
 });
 

@@ -119,7 +119,14 @@ function fmtDate(d,opts){
   if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)){const p=d.split('-');x=new Date(+p[0],+p[1]-1,+p[2])}
   else if(!(d instanceof Date))x=new Date(d);
   if(isNaN(x.getTime()))return'';
-  return new Intl.DateTimeFormat(LOC(),opts||{day:'numeric',month:'short'}).format(x);
+  return fmtDateOf(LOC(),opts||{day:'numeric',month:'short'}).format(x);
+}
+/* One formatter per language and pattern: making an Intl.DateTimeFormat costs
+   far more than using one, and a strip of 42 days made two per day (perf, 11 Dec). */
+const FMTDATE={};
+function fmtDateOf(loc,opts){
+  const k=loc+'|'+JSON.stringify(opts);
+  return FMTDATE[k]||(FMTDATE[k]=new Intl.DateTimeFormat(loc,opts));
 }
 
 /* The text for a key in the interface language, with {placeholders} filled.

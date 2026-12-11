@@ -136,7 +136,7 @@ function loadDays(from,to){
     if(keys.some(k=>seen[k]))return;
     keys.forEach(k=>{seen[k]=1});
     gymDay[s.date]=1;
-    put(s.date,'gym',loadOfSession(s).load);
+    put(s.date,'gym',stMemoOf('loadOfSession',s,function(){return loadOfSession(s)}).load);   // once per record per state (core/store.js)
   });
   const seenA={};
   (Array.isArray(ST.activities)?ST.activities:[]).forEach(function(a){
@@ -144,7 +144,7 @@ function loadDays(from,to){
     if(a.type==='strength'&&gymDay[a.date])return;
     const k=a.ext?'e:'+a.ext:(a.t?'t:'+a.date+a.t+a.type:'i:'+a.id);
     if(seenA[k])return; seenA[k]=1;
-    put(a.date,actSport(a.type),loadOfAct(a).load);
+    put(a.date,actSport(a.type),stMemoOf('loadOfAct',a,function(){return loadOfAct(a)}).load);
   });
   return out;
 }
