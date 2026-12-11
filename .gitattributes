@@ -1,5 +1,0 @@
-# Lists every session appends to: conflicts made only of list lines resolve
-# themselves (scripts/merge-lists.js; scripts/ship.sh registers the driver).
-public/index.html merge=ohlists
-public/sw.js merge=ohlists
-public/js/data/i18n.js merge=ohlists

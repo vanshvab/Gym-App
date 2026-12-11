@@ -1,0 +1,16 @@
+{
+ "next": 2,
+ "tickets": [
+  {
+   "n": 1,
+   "id": "vm-17666-1797029284053",
+   "who": "vm:17666",
+   "head": "4e1f03c1f7ae88a43886d4103772141e9f8b2919",
+   "base": "367409e1338f7d6d210622f731dd81ea78e182de",
+   "subject": "Merge queue for ship.sh (P0, 11 Dec): first come first served, in batches, every push through the full suite. About twenty sessions pushed through one lock with no order, each re-running tests after every other push - three pushes an hour. scripts/ship-queue.js keeps the queue on origin (branch ship-queue, only ever moved forward: queue.json with tickets, the holder and its beat, each ticket's result; a submitted commit is a parent of the queue commit that lists it, so the holder can fetch it). ship.sh commits and runs the full suite as before, then takes a ticket and waits; whoever holds the queue (taken over after 600 s without a beat) puts every queued ticket on the newest main in ticket order in a worktree of its own, bumps the cache version once, runs the FULL suite once, and pushes the batch. Red: the failing tests alone are run on prefixes to find the first ticket that breaks them (main alone failing blocks the batch instead of blaming anyone), that ticket is dropped with its log for its author, and the rest gets the full suite again before it is pushed. A ticket that does not apply is dropped with the conflict. The holder also takes the old ship-lock, so a session on an older ship.sh cannot push between test and push. scripts/ship.sh status prints holder, queue and last results. run-tests.js writes the failing files to FAILED_OUT. Test ship-queue (6) on a scratch repo with three clones and the real scripts, one commit red: FIFO, two full runs, main gets the two green ones in order with one bump and passes, the red author gets exit 1 and the test's log, status, the old lock left free; mutations LIFO, off-by-one culprit, push without the second full run and no bump each red.",
+   "at": 1797029284650
+  }
+ ],
+ "holder": null,
+ "results": {}
+}
