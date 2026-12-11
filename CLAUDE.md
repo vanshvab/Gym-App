@@ -1,5 +1,24 @@
 # OVERHUMAN — standing rules for anyone changing this repo
 
+## English is the source language (Ivan, 11 Dec, P0 — the very first rule, above everything below)
+
+- ENGLISH IS THE MAIN LANGUAGE. The English interface is not a translation of the Ukrainian one: every text a person
+  reads is written in English first. Ukrainian is the translation, kept beside it.
+- A new or changed text is a key and nothing else: `t('area.key')` (`core/lang.js`), its entry in
+  `public/js/data/strings/<area>.js` with the English first and the Ukrainian beside it, `{placeholders}` for numbers and
+  names, one key per sentence, plural forms where a number is counted. Never a Ukrainian or English literal in a screen.
+- FORBIDDEN: adding a phrase to `DICT` (`data/i18n.js`); writing Cyrillic in a string in `public/js/` (screens, domain,
+  core, app); gluing a sentence from pieces. The dictionary is run over the whole rendered page on every draw — it is the
+  reason English is second-class and the app is slow — and it only ever gets shorter, by moving screens onto keys.
+- `test/cyrillic-literals.test.js` blocks the push: a Cyrillic string literal under `public/js` (outside `data/`) or a
+  DICT key that the baseline (`test/cyrillic-literals.baseline.json`, `test/dict-keys.baseline.json`) does not hold is a
+  red test, and a reworded old line counts as new. The baseline can only fall: after moving a screen to keys run
+  `node scripts/cyr-scan.js --shrink` (it refuses if anything grew) and commit the two files; on a merge conflict in them
+  take either side and run `--shrink` again. Ukrainian that must stay in code (a letter range, a language detector) takes a
+  `cyr-ok <why>` comment on its line. `node scripts/cyr-scan.js --report` lists the files by how much old text they carry.
+- Moving a screen: take its Ukrainian phrases and their English from `DICT`, write them as keys (English first), replace the
+  literals with `t()`, then delete those DICT lines. Plan and order: `claude/handoff/languages-2026-12-11.md` (project docs).
+
 Short on purpose. Each line is a rule that has already been decided; do not reopen it in passing.
 
 ## Nothing goes (Ivan, 10 Dec — first rule, above all others)
@@ -44,9 +63,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 ## Text
 
-- Ukrainian, ти-form, gender-neutral (`test/gender.test.js`), no Russian.
-- Every string has its English in `DICT` in `public/js/data/i18n.js`. New entries go before the line `  "Закрити": "Close",`.
-  `tr()` replaces whole phrases, so a sentence built around a number needs each literal piece as its own key (`test/i18n-coverage.test.js`).
+- English is written first (rule at the top). The Ukrainian beside it is literary, ти-form, gender-neutral
+  (`test/gender.test.js`), no Russian; the English is natural and short, the way Apple and Hevy write.
+- Text lives in `public/js/data/strings/*.js` as keys, read with `t('area.key', {params})`. Nothing new goes into `DICT`
+  (`data/i18n.js`, the legacy phrase dictionary): `test/cyrillic-literals.test.js` fails on it. A screen still written in
+  Ukrainian is migrated whole, not patched phrase by phrase.
 - Explanations in plain everyday language, with a number as the example. No term explained with another term.
 - Analysis and advice only when the data backs it, with the numbers shown, most important first. Too little data is silence.
 

@@ -41,7 +41,7 @@ function waterBottle(ml,goal,mv){
   for(let x=-40;x<160;x+=40){const q=' q10 -3 20 0 q10 3 20 0';crest+=q;line+=q}
   crest+=' L160 '+(top+4).toFixed(1)+' L-40 '+(top+4).toFixed(1)+' Z';
   const move=rise>0?' style="--dy:'+rise.toFixed(1)+'px;animation-delay:-'+ago+'ms"':'';
-  return'<svg class="wbot" viewBox="0 0 120 224" role="img" aria-label="'+esc(tr('Вода'))+' '+fmtNum(fnum(ml))+' / '+fmtNum(fnum(goal))+'">'+
+  return'<svg class="wbot" viewBox="0 0 120 224" role="img" aria-label="'+esc(t('water.water'))+' '+fmtNum(fnum(ml))+' / '+fmtNum(fnum(goal))+'">'+
     '<defs><clipPath id="'+id+'c"><path d="'+WB_BODY+'"/></clipPath></defs>'+
     /* the strap: off the top of the cap, out, and down to the ring on the neck */
     '<path class="wbstrap" d="M60 15.5 H84 C103 15.5 105 47 92 48.5"/>'+
@@ -95,24 +95,24 @@ function waterCard(){
   const left=Math.max(0,goal-ml), over=goal>0?Math.max(0,ml-goal):0, mv=waterMove(d,ml);
   const v=n=>fmtNum(waterFrom(n));
   const dayName=d===today()?t('food.waterToday'):new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'short'});
-  const status=left>0?t('food.waterLeft',{v:v(left),u:u}):over>0?t('food.waterOver',{v:v(over),u:u}):tr('ціль набрано');
+  const status=left>0?t('food.waterLeft',{v:v(left),u:u}):over>0?t('food.waterOver',{v:v(over),u:u}):t('water.goalReached');
   /* One card, four parts with the same space between them, read top to bottom:
      which day (and the settings) · the bottle with what was drunk as the figure,
      the goal and what is left under it · the taps · the week. */
-  let h='<div class="sectitle">Вода</div><div class="card wcard">'+
+  let h='<div class="sectitle">'+t('water.water')+'</div><div class="card wcard">'+
     '<div class="whead"><span>'+esc(dayName)+'</span>'+
-      '<button class="iconbtn plain" aria-label="'+esc(tr('Налаштувати'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button></div>'+
+      '<button class="iconbtn plain" aria-label="'+esc(t('water.setUp'))+'" onclick="waterSheet()">'+icon('settings',18)+'</button></div>'+
     '<div class="whero">'+waterBottle(ml,goal,mv)+
     '<div class="wread">'+
       '<div class="readout"><b class="num">'+v(ml)+'</b></div>'+
       '<div class="wof">/ '+v(goal)+' '+esc(u)+'</div>'+
       '<span class="wpill'+(left>0?'':' ok')+'">'+esc(status)+'</span>'+
-      (waterGoalSource()==='default'?'<div class="tiny dim wsub">'+esc(tr('орієнтир, поки не зважишся'))+'</div>':'')+
+      (waterGoalSource()==='default'?'<div class="tiny dim wsub">'+esc(t('water.aRoughFigureUntil'))+'</div>':'')+
     '</div></div>';
   h+='<div class="wbtns">'+
     '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+v(serve)+' '+esc(u)+'</button>'+
     '<button class="btn" onclick="addWater(500,'+dq+');render()"'+(ahead?' disabled':'')+'>+ '+v(500)+' '+esc(u)+'</button>'+
-    '<button class="btn wic" aria-label="'+esc(tr('Прибрати останнє'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
+    '<button class="btn wic" aria-label="'+esc(t('water.takeTheLastOne'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
     '</div>';
   h+=waterWeekHtml(d,goal);
   return h+'</div>';
@@ -156,18 +156,18 @@ function waterWeekHtml(open,goal){
 /* Goal, serving and what the suggestion is based on. */
 function waterSheet(){
   const w=waterState(), sug=waterSuggest(), goal=waterGoal();
-  sheet('<h3>Вода</h3>'+
+  sheet('<h3>'+t('water.water')+'</h3>'+
     pillRow(esc(t('food.waterUnits')),[['ml',esc(t('food.waterUnitMl'))],['floz',esc(t('food.waterUnitOz'))]],waterUnit(),'setWaterUnitS')+
     '<div class="row"><label class="field grow"><span>'+esc(t('food.waterGoalLbl',{u:waterUnitName()}))+'</span>'+
       '<input type="number" id="w_goal" inputmode="numeric" min="0" step="1" oninput="uiDirty(this)" value="'+esc(w.goal?waterFrom(w.goal):'')+'" placeholder="'+(sug?waterFrom(sug):'')+'"></label>'+
     '<label class="field grow"><span>'+esc(t('food.waterServeLbl',{u:waterUnitName()}))+'</span>'+
       '<input type="number" id="w_serve" inputmode="numeric" min="1" step="1" oninput="uiDirty(this)" value="'+esc(waterFrom(w.serve))+'"></label></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">'+
-      (sug?'Орієнтир від ваги — '+fmtNum(fnum(sug))+' мл: 35 мл на кілограм. Це початкова точка, а не норма: у кожного вона своя, і поле вище важить більше за цю оцінку.'
-          :'Орієнтир рахується від ваги, а ваги ще немає. Задай ціль вручну або зважся.')+'</p>'+
-    (goal>0?'<p class="tiny dim" style="margin:8px 0 0">Зараз у силі: '+fmtNum(fnum(goal))+' мл'+(w.goal>0?' (твоя)':' (орієнтир)')+'</p>':'')+
-    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="waterSave()">Зберегти</button>'+
-    '<button class="btn block ghost" style="margin-top:8px" onclick="waterOffAsk()">Вимкнути трекер</button>');
+      (sug?t('water.hintFromWeight',{ml:fmtNum(fnum(sug))})
+          :t('water.theReferenceIsWorked'))+'</p>'+
+    (goal>0?'<p class="tiny dim" style="margin:8px 0 0">'+t(w.goal>0?'water.inForceYours':'water.inForceHint',{ml:fmtNum(fnum(goal))})+'</p>':'')+
+    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="waterSave()">'+t('water.save')+'</button>'+
+    '<button class="btn block ghost" style="margin-top:8px" onclick="waterOffAsk()">'+t('water.switchTheTrackerOff')+'</button>');
 }
 function setWaterUnitS(u){setWaterUnit(u);waterSheet();render()}
 function waterSave(){
@@ -176,6 +176,6 @@ function waterSave(){
   closeSheet();render();
 }
 function waterOffAsk(){
-  confirmSheet('Вимкнути трекер води?','Записи лишаться — картка просто зникне з екрана їжі. Увімкнути знову можна в профілі.',
-    'Вимкнути',function(){setWaterOn(false);closeSheet();render()});
+  confirmSheet(t('water.switchTheWaterTracker'),t('water.theRecordsStayThe'),
+    t('water.switchOff'),function(){setWaterOn(false);closeSheet();render()});
 }
