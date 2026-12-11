@@ -762,15 +762,10 @@ function syncByTime(out,local,server){
 }
 
 /* Every save stamps what changed and schedules a sync. store.js stays
-   ignorant of both; the hook is put on from here. */
-(function(){
-  const plain=save;
-  save=function(){
-    try{syncNoteChanges()}catch(e){}
-    try{syncRemember(ST)}catch(e){}
-    const ok=plain.apply(this,arguments);syncSoon();return ok;
-  };
-})();
+   ignorant of both: they are hooks in its registry (saveHook, core/store.js). */
+saveHook('before',syncNoteChanges);
+saveHook('before',function(){syncRemember(ST)});
+saveHook('after',function(){syncSoon()});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&Date.now()-LASTPULL>30000)syncNow(true);
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}

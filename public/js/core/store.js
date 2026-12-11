@@ -110,7 +110,23 @@ function bulkWrite(fn){
   SAVEHOLD--; if(!SAVEHOLD)save();
   return r;
 }
-function save(){if(SAVEHOLD)return true;try{localStorage.setItem(KEY,JSON.stringify(ST));return true}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();return false}}
+/* Who else has to know that the state changed — the sync stamps what changed
+   and schedules a push (data/sync.js). One registry instead of a file wrapping
+   save() from outside: 'before' runs ahead of the write, 'after' gets whether
+   it was written. Both run inside a bulk write too (the sync stamps each step).
+   A hook that throws never stops the write or the other hooks. */
+const SAVE_HOOKS={before:[],after:[]};
+function saveHook(when,fn){
+  if(!SAVE_HOOKS[when]||typeof fn!=='function')throw new Error('saveHook: before|after, fn');
+  SAVE_HOOKS[when].push(fn);
+}
+function save(){
+  for(const f of SAVE_HOOKS.before){try{f()}catch(e){}}
+  let ok=true;
+  if(!SAVEHOLD){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){if(typeof onSaveFailed==='function')onSaveFailed();ok=false}}
+  for(const f of SAVE_HOOKS.after){try{f(ok)}catch(e){}}
+  return ok;
+}
 
 /* First run. Whoever already has a plan or a logged session is past it;
    an import alone does not count, because it happens inside the flow. */
