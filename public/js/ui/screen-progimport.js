@@ -322,12 +322,16 @@ function viewProgReview(){
     uiField({id:'pi_name',label:t('imp.name'),value:dr.name,oninput:'PIMP.draft.name=this.value;piKeepSoon()'}),
     '<div class="pisum '+(need+flagged?'warn':'ok')+'" role="status">'+icon(need+flagged?'warn':'check',18,0,true)+'<span>'+esc(rows(need+flagged))+'</span></div>'
   ];
+  /* A program written over weeks: how much came across and what it becomes,
+     before the days themselves (domain/program-format.js). */
+  if(dr.days.some(d=>d.week!=null))parts.push(piShapeCard(dr));
   dr.days.forEach((d,di)=>{
+    const where=d.week!=null?(d.block?d.block+' · ':'')+t('imp.weekN',{n:d.week})+(d.deload?' · '+t('imp.deloadMark'):'')+' · ':'';
     parts.push(uiList(d.items.map((it,ii)=>{
       const ex=it.exId?exById(it.exId):null;
       return uiRow({raw:true,cls:'pirow2 '+piRowState(it,ex),onclick:'piEdit('+di+','+ii+')',
         label:esc(ex?exTitle(ex):it.name),sub:esc(piRowSub(it,ex)),value:piRowValue(it),chev:true});
-    }),(d.name||'')+(d.weekday!=null?'':'')));
+    }),where+(d.name||'')));
   });
   if((dr.unknownText||[]).length)parts.push(uiList(dr.unknownText.map(x=>uiRow({raw:true,label:esc(x)})),t('imp.notPlaced')));
   const pages=(dr.unread||[]).map(g=>g.from===g.to?t('imp.unreadPage',{n:g.from}):t('imp.unreadPages',g))
@@ -336,6 +340,20 @@ function viewProgReview(){
   if(pages.length)parts.push(uiList(pages.map(x=>uiRow({raw:true,cls:'wk-wrap',label:esc(x)})),t('imp.unreadTitle')));
   const bar=uiBtn(need?t('imp.createN',{n:need}):t('imp.create'),'piBuild()','primary',need?' disabled':'');
   return uiScreen({title:t('imp.reviewTitle'),body:uiStack.apply(null,parts),bar:bar});
+}
+/* The document in numbers: weeks (and how many are written differently, and
+   deloads), trainings, exercises read, and the mesocycles it becomes. */
+function piShapeCard(dr){
+  const sh=draftShape(dr), plan=draftToPlan(dr);
+  const n=1+((plan.queue||[]).length);
+  const weekSub=[sh.distinct<sh.weeks?t('imp.shapeDistinct',{n:sh.distinct}):'',sh.deloads?t('imp.shapeDeloads',{n:sh.deloads}):''].filter(Boolean).join(' · ');
+  const lead=sh.mode==='meso'?t('imp.lead_meso'):plan.days.some(d=>d.slots.some(s=>s.wk))?t('imp.lead_fits'):t('imp.lead_moves');
+  return uiList([
+    uiRow({label:t('imp.shapeWeeks'),sub:weekSub,value:String(sh.weeks)}),
+    uiRow({label:t('imp.shapeTrain'),value:String(sh.trainings)}),
+    uiRow({label:t('imp.shapeRows'),sub:sh.unread?t('imp.shapeNotRead',{n:sh.unread}):t('imp.shapeAllRead'),value:String(sh.rows)}),
+    uiRow({label:t('imp.shapeBecomes'),cls:'wk-wrap',sub:lead,value:t('imp.shapeMesos',{n:n})})
+  ],t('imp.shapeTitle'));
 }
 let PI_KEEPT=null;
 function piKeepSoon(){clearTimeout(PI_KEEPT);PI_KEEPT=setTimeout(piKeep,400)}

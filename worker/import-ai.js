@@ -67,9 +67,10 @@ export function importBody(b) {
 export function importPrompt(d) {
   const program =
     '{"kind":"program","name":string,"days":[{"name":string,"order":int,"weekday":0-6|null,' +
+    '"block":string,"week":int|null,"deload":null|"semi"|"full","restAfter":null|"optional"|"required",' +
     '"items":[{"raw":string,"name":string,"sets":int|null,"repLow":int|null,"repHigh":int|null,' +
-    '"rir":number|null,"rpe":number|null,"rest":seconds|null,"superset":null|"A".."F","minutes":int|null,"km":number|null,' +
-    '"note":string,"conf":0..1}]}],"unknownText":[string]}';
+    '"rir":number|null,"rpe":number|null,"rpeLast":number|null,"rest":seconds|null,"superset":null|"A".."F",' +
+    '"technique":string,"minutes":int|null,"km":number|null,"note":string,"conf":0..1}]}],"unknownText":[string]}';
   const workouts =
     '{"kind":"workouts","items":[{"date":"YYYY-MM-DD"|null,"title":string,"exercises":[{"raw":string,"name":string,"minutes":number|null,"km":number|null,' +
     '"sets":[{"w":number|null,"unit":"kg"|"lb"|null,"reps":int|null,"rir":number|null,"rpe":number|null,' +
@@ -88,6 +89,12 @@ export function importPrompt(d) {
     '- "A1/A2" or "superset" marks a superset group letter.',
     '- A warm-up or cardio block is one row with "minutes" (and "km" for distance) and no sets.',
     '- Keep the order of days and exercises exactly as on the page.',
+    '- A program written over several weeks: write EVERY week as it is written, each day with its "week" number',
+    '  and its "block" (phase/block title, "" if none). Do not merge or skip weeks that look alike. A deload week',
+    '  gets "deload": "semi" (lighter) or "full". A rest day written after a day is that day\'s "restAfter"',
+    '  ("optional" or "required"), not a day of its own. One written week only: "week" null, "block" "".',
+    '- Two effort columns (early sets / last set): "rpe" is the early sets, "rpeLast" the last set.',
+    '- "technique" is an intensity technique written for the row (drop set, myo-reps, partials…), as written.',
     '- "conf" is how sure you are you read that row correctly, 0 to 1.',
     '- Text you could not place goes to "unknownText".',
     'Answer with ONE JSON object and nothing else, in exactly one of these shapes:',
@@ -129,7 +136,7 @@ export async function importStructureRoute(env, me, body, dep) {
   const r = await dep.aiAsk(env, me, 'import', importPrompt(d), {
     plan, images: d.images, next: true, json: true,
     maxTokens: IMP.maxTokens, inChars: IMP.text + 4000, timeout: IMP.timeout,
-    hash: await dep.aiHash('structure:v2:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
+    hash: await dep.aiHash('structure:v3:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
     valid: txt => importRead(txt, d.kind),
   });
   if (r.off) return dep.json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null });
