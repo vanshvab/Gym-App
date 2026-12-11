@@ -15,22 +15,24 @@
 # saw "free" build on the same commit, origin takes the first and refuses the
 # second as not a fast-forward. Letting go builds on OUR held commit, so a lock
 # taken over from us is never released by us.
-# A held lock older than SHIP_LOCK_STALE seconds (default 1200) is taken over —
+# A held lock older than SHIP_LOCK_STALE seconds (default 600) is taken over —
 # a session that died while holding it must not stop everyone. A tip whose
 # subject is not "ship lock free" (the old delete-style locks too) is held.
 # The age is the tip's: a holder whose catch-up runs long (a shared file
 # changed, 167 tests, 17 minutes on 11 Dec) beats every few minutes, so only a
-# session that stopped beating is ever taken over.
+# session that stopped beating is ever taken over. Beats every 2 minutes, taken
+# over after 10 without one: a lock left by a dead session costs the queue 10
+# minutes, not 20 (11 Dec, twice).
 #
 # Settings for the tests (test/ship-lock.test.js), real values otherwise:
 #   SHIP_LOCK_POLL   seconds between tries (10)
-#   SHIP_LOCK_STALE  age after which a lock is taken over (1200)
+#   SHIP_LOCK_STALE  age after which a lock is taken over (600: four missed beats)
 #   SHIP_LOCK_WAIT   seconds to wait in all before giving up (2400)
 #   SHIP_LOCK_REMOTE remote name (origin)
 set -euo pipefail
 cmd=${1:?acquire|release}; branch=${2:?lock branch}
 remote=${SHIP_LOCK_REMOTE:-origin}
-poll=${SHIP_LOCK_POLL:-10}; stale=${SHIP_LOCK_STALE:-1200}; limit=${SHIP_LOCK_WAIT:-2400}
+poll=${SHIP_LOCK_POLL:-10}; stale=${SHIP_LOCK_STALE:-600}; limit=${SHIP_LOCK_WAIT:-2400}
 ref="refs/heads/$branch"
 empty=$(git mktree </dev/null)
 who="$(hostname) ${CLAUDE_SESSION_URL:-} $$"

@@ -100,7 +100,7 @@ if [ -n "$lock_branch" ]; then
   # While held, the lock beats every few minutes, so a long catch-up is never
   # taken for a dead session. The file holds the newest held sha for release.
   lock_file=$(mktemp); echo "$lock_sha" > "$lock_file"
-  ( while sleep "${SHIP_LOCK_BEAT:-240}"; do
+  ( while sleep "${SHIP_LOCK_BEAT:-120}"; do
       n=$(bash scripts/ship-lock.sh beat "$lock_branch" "$(cat "$lock_file")") && echo "$n" > "$lock_file" || exit 0
     done ) &
   beat_pid=$!

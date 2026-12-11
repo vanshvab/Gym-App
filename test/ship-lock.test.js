@@ -170,6 +170,8 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     const out=execFileSync('bash',['-c',sh],{encoding:'utf8'});
     ok(/RELEASED/.test(out),'the EXIT trap stopped before letting go of the lock');
     /* The holder beats while it holds, and lets go of the newest beat. */
+    const beat=+(s.match(/SHIP_LOCK_BEAT:-(\d+)/)||[])[1], stale=+(fs.readFileSync(LOCK,'utf8').match(/SHIP_LOCK_STALE:-(\d+)/)||[])[1];
+    ok(beat>0&&stale>=3*beat,'a held lock may be taken over between two beats: beat '+beat+' s, stale '+stale+' s');
     ok(/ship-lock\.sh beat "\$lock_branch"/.test(s)&&/lock_sha=\$\(cat "\$lock_file"\)/.test(s),'ship.sh does not keep its lock alive, or releases a stale sha');
   });
 
