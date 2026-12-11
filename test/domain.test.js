@@ -1251,6 +1251,12 @@ t('every movement with a picture is a movement that exists',()=>{
   const a0=cs.indexOf('movements the Garmin exercise list names'),a1=cs.indexOf("X('Warm Up'");
   const gap=new Set([...cs.slice(a0,a1).matchAll(/\bX\('((?:[^'\\]|\\.)*)'/g)].map(m=>'s_'+m[1].replace(/\\'/g,"'").toLowerCase().replace(/[^a-z0-9]+/g,'_')));
   ok(a0>0&&a1>a0&&gap.size===69,'the Garmin-gap block of the catalogue was found: '+gap.size);
+  /* the second batch (T-GX 2, 71 movements) sits after the last catalogue line; photos were checked one by one and
+     nine exist (ex-images.js), the rest have none for the same reason */
+  const b0=cs.indexOf('T-GX 2:'),b1=cs.indexOf('\n];',b0);
+  const gap2=[...cs.slice(b0,b1).matchAll(/\bX\('((?:[^'\\]|\\.)*)'/g)].map(m=>'s_'+m[1].replace(/\\'/g,"'").toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+  ok(b0>a1&&gap2.length===71,'the second Garmin block of the catalogue was found: '+gap2.length);
+  gap2.forEach(i=>gap.add(i));
   const nph=A.CAT.filter(e=>!gap.has(e.id)&&!A.EXIMG[e.id]&&A.trackVolume(A.exTrack(e))).length;
   /* 32: the seven T56 movements (close-grip incline presses, Copenhagen
      adduction, cross-body Y-raise and lat pull-around, calf jumps) are not in

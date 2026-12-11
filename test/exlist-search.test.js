@@ -22,7 +22,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
       await P.page.waitForSelector('#sq');
       ok(await P.page.evaluate(()=>!!document.querySelector('#srch')&&!!document.querySelector('#pchips')),'no shared search with the filters');
       const all=await P.page.evaluate(()=>document.querySelectorAll('#slocal .k-row').length);
-      await P.page.fill('#sq','squat');
+      /* 'split squat', not 'squat': the catalogue holds more than one 60-row page of squats now, and a narrowing that
+         still fills the page cannot be told from no narrowing */
+      await P.page.fill('#sq','split squat');
       await P.page.waitForTimeout(150);
       const r=await P.page.evaluate(()=>({rows:[...document.querySelectorAll('#slocal .k-row')].length,
         names:[...document.querySelectorAll('#slocal .k-row')].slice(0,3).map(x=>x.textContent.toLowerCase()),

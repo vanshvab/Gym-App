@@ -557,6 +557,17 @@ const EXIMG={
   s_stability_ball_leg_curl:"Ball_Leg_Curl",
   s_dumbbell_step_up:"Step-up_with_Knee_Raise",
   s_superman:"Superman",
+  /* T-GX (11 Dec): nine new Garmin movements that the photo set shows as the SAME movement, checked
+     one by one against the pinned commit's exercises.json (name, equipment, prime muscle). The rest have none. */
+  s_band_calf_raise:"Calf_Raises_-_With_Bands",
+  s_band_internal_rotation:"Internal_Rotation_with_Band",
+  s_band_upright_row:"Upright_Row_-_With_Bands",
+  s_behind_the_back_smith_machine_shrug:"Smith_Machine_Behind_the_Back_Shrug",
+  s_board_press:"Board_Press",
+  s_close_grip_ez_bar_curl:"Close-Grip_EZ_Bar_Curl",
+  s_dumbbell_clean:"Dumbbell_Clean",
+  s_neutral_grip_incline_dumbbell_press:"Hammer_Grip_Incline_DB_Bench_Press",
+  s_single_arm_kettlebell_swing:"One-Arm_Kettlebell_Swings",
 };
 /* The two frames of one movement, or null where there is no verified match. */
 function exFrames(id,e){
