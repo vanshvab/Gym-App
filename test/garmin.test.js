@@ -127,13 +127,13 @@ const DAYS={
   load:[{calendarDate:Date.UTC(2026,7,26),dailyTrainingLoadAcute:0,dailyTrainingLoadChronic:137,dailyAcuteChronicWorkloadRatio:0.4}],
   vo2:[{calendarDate:'2026-08-26',sport:'RUNNING',vo2MaxValue:45}]
 };
-function makeExport(){
+function makeExport(acts){
   const fitZip=makeZip([{name:'u_1.fit',data:Buffer.concat([makeFit(FIT_STRENGTH),Buffer.alloc(9000)])},   // real ones are tens of KB
     {name:'u_2.fit',data:Buffer.concat([makeFit({type:32,sport:0,sub:0,start:START}),Buffer.alloc(9000)])},   // monitoring: not a strength file
     {name:'u_3.fit',data:Buffer.concat([makeFit({type:4,sport:2,sub:0,start:START+500}),Buffer.alloc(9000)])}]);
   const F='DI_CONNECT/DI-Connect-Fitness/', W='DI_CONNECT/DI-Connect-Wellness/', M='DI_CONNECT/DI-Connect-Metrics/';
   return makeZip([
-    {name:F+'me@x.com_1_summarizedActivities.json',data:JSON.stringify([{summarizedActivitiesExport:ACTS}])},
+    {name:F+'me@x.com_1_summarizedActivities.json',data:JSON.stringify([{summarizedActivitiesExport:acts||ACTS}])},
     {name:'DI_CONNECT/DI-Connect-Aggregator/UDSFile_2026-08-01_2026-09-01.json',data:JSON.stringify(DAYS.uds)},
     {name:W+'2026-08-01_2026-09-01_1_sleepData.json',data:JSON.stringify(DAYS.sleep)},
     {name:W+'2026-08-01_2026-09-01_1_healthStatusData.json',data:JSON.stringify(DAYS.health)},
@@ -305,6 +305,45 @@ t('an import the browser cannot store is put back, not reported done',async()=>{
   ok(err&&/заповнена/.test(err),'said so: '+err);
   const now=JSON.parse(JSON.stringify(A.ST)); if(now.activities&&!now.activities.length)delete now.activities;
   is(JSON.stringify(now),before,'store as before: ');
+});
+
+/* ---------- effort (RPE) — 11 Dec ----------
+   What Ivan saw: 183 activities at RPE 10 with an average pulse of 118.
+   Garmin Connect stores the felt effort as RPE × 10 (10…100); the reader
+   divided only values above 10, so raw 10 — "very light", RPE 1 — went in as
+   RPE 10. Expected values by hand: 10/10 = 1, 100/10 = 10, 70/10 = 7. */
+const RPE_ACTS=[
+  {activityId:7,activityType:'walking',name:'Walk',startTimeLocal:1762418612000,duration:1800000,distance:200000,avgHr:118,workoutRpe:10},
+  {activityId:8,activityType:'running',name:'Race',startTimeLocal:1762505012000,duration:1500000,distance:500000,avgHr:182,workoutRpe:100},
+  {activityId:9,activityType:'cycling',name:'Ride',startTimeLocal:1762591412000,duration:3600000,distance:2500000,avgHr:140,workoutRpe:70}];
+t('Garmin effort: raw 10 is RPE 1, not RPE 10',async()=>{
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport(RPE_ACTS)])));
+  const by=id=>p.acts.find(a=>a.ext==='garmin:'+id);
+  is([by(7).rpe,by(8).rpe,by(9).rpe],[1,10,7],'rpe: ');
+  is([by(7).rpeRaw,by(8).rpeRaw,by(9).rpeRaw],[10,100,70],'raw kept: ');
+});
+t('Garmin effort: an RPE 10 stored by the old reader is set aside, and importing the archive again writes the true one',async()=>{
+  const A=boot(), p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport(RPE_ACTS)])));
+  A.importCommit([A.garminImportFile('old.zip',p)],{});
+  const act=id=>A.ST.activities.find(a=>a.ext==='garmin:'+id);
+  /* what the old reader left: raw 10 and raw 100 both as 10, no raw number */
+  [7,8].forEach(id=>{const a=act(id);delete a.rpeRaw;a.rpe=10});
+  delete act(9).rpeRaw;                                   // a 7 was read right; it stays 7
+  A.ST.activities.push({id:'hand1',type:'run',date:'2025-11-01',rpe:10});   // not from Garmin: not touched
+  is(A.normalizeGarminRpe(),2,'two set aside: ');
+  is([act(7).rpe,act(8).rpe,act(7).rpeWas,act(8).rpeWas],[null,null,10,10],'no guess, old value kept aside: ');
+  is(act(9).rpe,7,'a stored 7 is not ambiguous: ');
+  is(A.ST.activities.find(a=>a.id==='hand1').rpe,10,'a hand-entered 10 stays: ');
+  is(A.normalizeGarminRpe(),0,'idempotent: ');
+  const plan=A.importPlan([A.garminImportFile('new.zip',p)],{});
+  is(plan.files[0].n.fixed,3,'the archive repairs 7, 8 and gives 9 its raw: ');
+  is(plan.files[0].n.acts,0,'and adds nothing: ');
+  A.importCommit([A.garminImportFile('new.zip',p)],{});
+  is([act(7).rpe,act(8).rpe,act(9).rpe],[1,10,7],'true values: ');
+  is([act(7).rpeRaw,act(8).rpeRaw,act(7).rpeWas],[10,100,null],'raw written, aside cleared: ');
+  is(A.ST.activities.filter(a=>/^garmin:[789]$/.test(a.ext||'')).length,3,'no duplicate: ');
+  is(A.normalizeGarminRpe(),0,'a real RPE 10 with its raw number is left alone: ');
+  is(A.importPlan([A.garminImportFile('again.zip',p)],{}).files[0].n.fixed,0,'nothing left to repair: ');
 });
 
 Promise.all(LATER).then(()=>{

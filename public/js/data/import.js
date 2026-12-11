@@ -178,7 +178,7 @@ function importPlan(files,choices){
 function garminPlanFile(f,choices,taken){
   const want={acts:choices['garmin:acts']!=='off',days:choices['garmin:days']!=='off'};
   const g=garminPlan(garminView(),f.parcel,want,taken);
-  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,claim:g.claim,want:want,partial:[],
+  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,claim:g.claim,fix:g.fix,want:want,partial:[],
     n:Object.assign({sess:0,sessSame:0,sessSameDay:0,bw:0,bwRep:0,bwSame:0,ms:0,food:0,foodRep:0,foodSame:0},g.n)};
 }
 const batchKind=k=>k==='body'?'measures':k;

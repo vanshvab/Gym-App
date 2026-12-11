@@ -110,7 +110,10 @@ function garminActivity(a){
   set('cad',gNum(a.avgRunCadence||a.avgBikeCadence||a.avgSwimCadence,0,0));
   set('swolf',gNum(a.avgSwolf,0,0)); set('pool',gNum(a.poolLength/100,0,1));
   set('vo2',gNum(a.vO2MaxValue,0,0));
-  if(a.workoutRpe)set('rpe',gNum(a.workoutRpe>10?a.workoutRpe/10:a.workoutRpe,0,0));
+  /* Garmin Connect writes the felt effort as 10…100 (RPE × 10). Every value
+     from 10 up is divided — the old `> 10` read raw 10 (RPE 1, "very light")
+     as RPE 10. The raw number is kept so a stored value is never a guess. */
+  if(a.workoutRpe){const raw=+a.workoutRpe; if(isFinite(raw)&&raw>0){r.rpeRaw=raw; set('rpe',gNum(raw>=10?raw/10:raw,0,0))}}
   const z=[1,2,3,4,5].map(i=>Math.round((+a['hrTimeInZone_'+i]||0)/1000));
   if(z.some(x=>x>0))r.zones=z;
   if(a.parentId)r.multi='garmin:'+a.parentId;
@@ -272,6 +275,23 @@ function garminParcel(src,fits){
     n:{acts:acts.length,strength:strength.length,sets:strength.filter(a=>a.fit).length,days:dk.length,byType:byType}};
 }
 
+/* ---------- effort read by the old rule ----------
+   Until 11 Dec a raw Garmin effort of 10 (RPE 1) was stored as RPE 10 — 183 of
+   Ivan's activities, at an average heart rate of 118. A stored 10 without its
+   raw number cannot be told apart from a real RPE 10 (raw 100), so it is not
+   guessed at: the value is set aside (`rpeWas`), `rpe` becomes null, and the
+   next import of the archive writes the true one. Runs where state arrives
+   (boot, after a sync); once marked (`rpeRaw` present) a record is left alone.
+   Returns how many records changed. */
+function normalizeGarminRpe(){
+  let n=0;
+  (ST.activities||[]).forEach(a=>{
+    if(!a||a.src!=='Garmin'||'rpeRaw' in a)return;
+    if(a.rpe===10){a.rpeWas=10;a.rpe=null;a.rpeRaw=null;n++}
+  });
+  return n;
+}
+
 /* ---------- what writing it would do ----------
    view: {activities, daily}. An activity already here by its Garmin id is
    left as it is — a second, newer archive adds only what is new. A day
@@ -279,16 +299,23 @@ function garminParcel(src,fits){
    later word on the same watch); fields from other sources stay. */
 function garminPlan(view,parcel,want,taken){
   want=want||{acts:true,days:true};
-  const have={}; (view.activities||[]).forEach(a=>{if(a&&a.ext)have[a.ext]=1});
+  const have={}; (view.activities||[]).forEach(a=>{if(a&&a.ext)have[a.ext]=a});
   (taken||[]).forEach(x=>have[x]=1);                  // what an earlier file of the same pick already adds
   const gone={}; (view.gone||[]).forEach(x=>gone[x]=1);
   /* claim: what this archive holds that is here already. Written by another
      import, it is still this one's too — undoing that other import must not
      take away what this archive also brought. */
-  const out={acts:[],days:{},claim:{acts:[],days:[]},n:{acts:0,actsSame:0,actsGone:0,days:0,daysNew:0,daysSame:0,sets:0}};
+  const out={acts:[],days:{},claim:{acts:[],days:[]},fix:[],n:{acts:0,actsSame:0,actsGone:0,days:0,daysNew:0,daysSame:0,sets:0,fixed:0}};
   if(want.acts)parcel.acts.forEach(a=>{
     if(gone[a.ext]){out.n.actsGone++;return}
-    if(have[a.ext]){out.n.actsSame++;out.claim.acts.push(a.ext);return}
+    if(have[a.ext]){
+      out.n.actsSame++;out.claim.acts.push(a.ext);
+      /* The one field an older reading got wrong: effort. An activity already
+         here takes the archive's raw value, so importing the archive again
+         repairs what the `> 10` rule stored. Nothing else is touched. */
+      const o=have[a.ext];
+      if(o!==1&&a.rpeRaw!=null&&(o.rpeRaw!==a.rpeRaw||o.rpe!==a.rpe)){out.fix.push({ext:a.ext,rpe:a.rpe==null?null:a.rpe,rpeRaw:a.rpeRaw});out.n.fixed++}
+      return}
     out.acts.push(a); out.n.acts++; if(a.fit)out.n.sets++;
   });
   if(want.days){

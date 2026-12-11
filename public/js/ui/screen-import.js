@@ -368,7 +368,7 @@ function importPreviewSheet(){
   ready.forEach((f,i)=>{
     const pf=plan.files[i], n=pf.n, L=fileLine(f), p=f.parcel;
     if(f.kind==='garmin'){
-      news+=n.acts+n.days;
+      news+=n.acts+n.days+(n.fixed||0);   // a repaired effort is a write too
       /* "Everything is switched off" is about what this archive actually
          holds. Asking it of both categories was wrong the moment one of
          them was empty: its switch is not drawn, its `want` stays at the
@@ -763,6 +763,7 @@ function garminPreviewCard(f,pf,L){
     '</div>'+
     '<div class="tiny muted" style="margin-top:8px">'+(add.length?'Запишу — '+add.join(', ')+'.':'Нового тут немає.')+
     (had.length?' Уже є й лишиться як є — '+had.join(', ')+'.':'')+'</div>'+
+    (n.fixed?'<div class="tiny muted" style="margin-top:6px">'+tr('Виправлю оцінку зусилля (RPE) у вже записаних: ')+n.fixed+'.</div>':'')+
     (n.actsGone?'<div class="tiny muted" style="margin-top:6px">Видалені раніше вручну, тож не повертаю: '+n.actsGone+'.</div>':'')+
     (skN?'<div class="tiny muted" style="margin-top:6px">Не тренування, тож не беру: '+skN+' (польоти, дихальні вправи, переходи тріатлону).</div>':'')+
     (p.fitSkipped?'<div class="tiny muted" style="margin-top:6px">Частину архіву з файлами тренувань пропущено: вона завелика, щоб розпакувати її на телефоні. Підходи силових з неї не взято.</div>':'')+

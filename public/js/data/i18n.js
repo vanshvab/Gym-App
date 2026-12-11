@@ -2929,6 +2929,7 @@ Object.assign(DICT,{
   "до 30 хв": "under 30 min", "30–45 хв": "30–45 min", "45–60 хв": "45–60 min", "60–90 хв": "60–90 min", "понад 90 хв": "over 90 min",
   "Забрано вправ, щоб вкластися в час": "Exercises removed to fit the time",
   "Нижче MEV через час": "Below MEV because of the time",
+  "Виправлю оцінку зусилля (RPE) у вже записаних: ": "I'll correct the effort rating (RPE) of activities already here: ",
   "Закрити": "Close",
   "Знайдено": "Found",
   "Рядок — одне джерело. Смуга показує, які дні воно покриває між": "Each row is one source. The bar shows which days it covers between",

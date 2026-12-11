@@ -68,6 +68,10 @@ function garminWrite(pf,batch){
       acts().push(Object.assign({id:id},a,{src:'Garmin',imp:batch.id}));
       batch.acts.push(id);
     });
+    if((pf.fix||[]).length){
+      const by={}; pf.fix.forEach(f=>by[f.ext]=f);
+      acts().forEach(x=>{const f=x&&x.ext&&by[x.ext]; if(f){x.rpe=f.rpe;x.rpeRaw=f.rpeRaw;if('rpeWas' in x)x.rpeWas=null}});
+    }
     acts().sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
     Object.keys(pf.days).forEach(d=>{
       const old=ST.daily[d];

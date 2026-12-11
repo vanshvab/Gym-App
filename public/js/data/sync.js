@@ -460,6 +460,7 @@ function syncApply(state){
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
   if(typeof normalizePlans==='function')try{normalizePlans()}catch(e){}
   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
+  if(typeof normalizeGarminRpe==='function')try{normalizeGarminRpe()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}
   if(typeof fixTimedRecords==='function')try{fixTimedRecords()}catch(e){}
   const ph=ST.food&&ST.food.phase;

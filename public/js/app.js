@@ -203,6 +203,7 @@ try{if(normalizeDeload())save()}catch(e){}
 try{if(normalizePlans())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
 try{if(normalizeSessions())save()}catch(e){}
+try{if(normalizeGarminRpe())save()}catch(e){}
 /* The routine was kept twice (meal settings, supplements); read once into ST.profile.day. */
 try{if(dayMigrate())save()}catch(e){}
 /* Warm-ups, cool-downs and cardio stored before the app knew what they
