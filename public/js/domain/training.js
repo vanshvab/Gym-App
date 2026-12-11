@@ -60,6 +60,75 @@ function exTrend(exId,lim){
         fail:workSets(en).some(x=>x.fail)};
     }).reverse();
 }
+/* ---------- is a lift moving: the one rule ----------
+   The Analysis card, the progress list and the weekly report each used to
+   answer this with a rule of their own, and on the owner's real history the
+   card and the list disagreed on 58 % of the same lifts on the same day, in
+   opposite directions on 169 of 788 (audit A4, 11 Dec). The weekly report
+   held one week's best against the best of the four weeks before: a single
+   sample against the highest of several is lower even when nothing changed,
+   so a lifter whose strength stood still read "going down" 58 % of the time
+   and the real history got "N lifts going down" in 44 of 45 weeks.
+
+   Now one rule, here:
+     - the sessions of the last 56 days that are evidence about the lift: a
+       deload week, a recovery session and the first week of a block (which
+       starts well short of failure) are not;
+     - each session's best estimated 1RM (Epley, topSet; every entry of the
+       lift in the session, not only the first);
+     - the last 3 sessions against the 3 before them — the same number on
+       each side, so noise alone moves it up as often as down;
+     - like against like: when any of those sessions has a top set with no
+       RIR, none of them uses RIR (a logged reserve adds 3–10 % on its own);
+     - 2.5 % is the step: one more rep at ten reps, by Epley
+       ((30+11)/(30+10) = 1.025). A change of at least that is up or down;
+       anything smaller is holding.
+     - and the sessions must agree: at least 8 of the 9 pairs (each of the
+       last 3 against each of the 3 before) point the same way. On the
+       owner's real history one session's best scatters by 8 % around its
+       own line (median over 138 runs of six sessions), twice the textbook
+       4 %, so a single best-against-best is close to a coin: a lifter whose
+       strength stood still read up 38 % and down 37 % of the time. With the
+       agreement rule (a rank test, exact under no change: 2 of the 20
+       orderings of six sessions, 10 %): 9 % each way at 4 % or 8 % scatter,
+       and the wrong direction under 5 % when the lift really moves 1 % a
+       session. "Holding" then means "no clear change", which is the truth.
+   Six sessions at least, the last within six weeks of asOf; otherwise null.
+   Returns {state:'up'|'flat'|'down', ref, now, d (percent), n (sessions
+   compared), from, last}. Thresholds and windows are conventions; the
+   repeatability that makes one rep the step is Grgic 2020 (≈ 4 % per test). */
+const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;
+function liftTrend(exId,asOf){
+  const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
+  ST.sessions.forEach(s=>{
+    if(!s||!s.date||s.date<since||s.date>to)return;
+    const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
+    if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
+    const ens=(s.entries||[]).filter(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!ens.length)return;
+    const ctx={exId:exId,date:s.date};
+    let full=0,rated=false,bare=0;
+    ens.forEach(en=>{
+      const top=topSet(en,s.date);
+      if(top&&top.e1rm>full){full=top.e1rm;rated=setRIR(top)!=null}
+      workSets(en).forEach(x=>{const e=e1rm(loadIn(x,ctx),x.reps||0,0);if(e>bare)bare=e});
+    });
+    if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated});
+  });
+  if(rows.length<LIFT_MIN)return null;
+  rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
+  if(rows[rows.length-1].date<addDays(to,-LIFT_RECENT))return null;
+  const k=LIFT_K, use=rows.slice(-2*k);
+  const v=use.map(r=>use.every(x=>x.rated)?r.full:r.bare), a=v.slice(0,k), b=v.slice(k);
+  const ref=Math.max.apply(null,a), now=Math.max.apply(null,b);
+  if(!(ref>0))return null;
+  let agree=0; b.forEach(x=>a.forEach(y=>{agree+=x>y?1:(x===y?0.5:0)}));
+  /* A whole rep is a change: 117 against 120 is exactly −2.5 %, which the
+     floating point puts a hair either side, so the step carries a margin. */
+  const d=now/ref-1, step=LIFT_STEP-1e-9;
+  const up=d>=step&&agree>=LIFT_AGREE, down=d<=-step&&agree<=k*k-LIFT_AGREE;
+  return{state:up?'up':(down?'down':'flat'),ref:ref,now:now,d:d*100,n:2*k,agree:agree,
+    from:use[0].date,last:use[use.length-1].date};
+}
 /* One movement, period by period: how much of it was done, by week or by month.
    Every period in the window is returned, the empty ones with sets 0, so a
    table keeps its rhythm and a chart can leave the gaps out. `top` is the

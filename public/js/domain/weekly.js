@@ -22,8 +22,11 @@
                   against the mean of those days' own targets (dayTargets)
        volume     direct sets per muscle against its MEV and MRV, for every
                   muscle that was trained or that the plan trains
-       lifts      best e1RM this week against the best of the four weeks
-                  before, catalogue movements only: up / flat / down
+       lifts      the lifts trained this week, each read by liftTrend()
+                  (domain/training.js) as of the week's last day: the best of
+                  its last three sessions against the three before, up /
+                  flat / down — the rule the Analysis card and the progress
+                  list use, catalogue movements only
        recovery   the watch's sleep, HRV and resting heart rate this week
                   against the 30 days before (rcvMean)
        photos     the body photos taken in the week (dates, poses)
@@ -41,8 +44,6 @@
    away. It decides nothing: the decisions and their numbers are these.   */
 
 const WEEKLY_DEFAULT={dow:4,hour:18};            // Friday, 18:00
-const WEEKLY_UP=1.01;                            // e1RM: +1% is up …
-const WEEKLY_DOWN=0.97;                          // … −3% is down, between is flat
 const WEEKLY_KCAL_STEP=50;                       // a smaller change is noise, not a decision
 const WEEKLY_MAX_DEC=3;
 
@@ -159,22 +160,26 @@ function weeklyVolume(sess,m){
   });
   return out;
 }
-function weeklyLiftState(x){return x.now>x.prev*WEEKLY_UP?'up':(x.now<x.prev*WEEKLY_DOWN?'down':'flat')}
+/* A lift's verdict is liftTrend's. A row without one (an older stored
+   report) has only its two numbers: the step alone, no agreement check. */
+function weeklyLiftState(x){
+  if(x&&(x.state==='up'||x.state==='flat'||x.state==='down'))return x.state;
+  const d=x.now/x.prev-1, step=LIFT_STEP-1e-9;
+  return d>=step?'up':(d<=-step?'down':'flat');
+}
 function weeklyLifts(from,to){
-  const prevFrom=addDays(from,-28), best={};
+  const ids={};
   ST.sessions.forEach(s=>{
-    if(s.date<prevFrom||s.date>to)return;
-    const cur=s.date>=from;
-    (s.entries||[]).forEach(en=>{
-      if(!CAT.some(e=>e.id===en.exId)||!workSets(en).length)return;
-      const tp=topSet(en,s.date); if(!tp||!(tp.e1rm>0))return;
-      const b=best[en.exId]||(best[en.exId]={now:0,prev:0});
-      if(cur)b.now=Math.max(b.now,tp.e1rm); else b.prev=Math.max(b.prev,tp.e1rm);
-    });
+    if(!s||s.date<from||s.date>to)return;
+    (s.entries||[]).forEach(en=>{if(workSets(en).length&&CAT.some(e=>e.id===en.exId))ids[en.exId]=1});
   });
-  return Object.keys(best).filter(id=>best[id].now>0&&best[id].prev>0)
-    .map(id=>({ex:id,prev:weeklyR(best[id].prev),now:weeklyR(best[id].now)}))
-    .sort((a,b)=>Math.abs(b.now/b.prev-1)-Math.abs(a.now/a.prev-1)).slice(0,8);
+  return Object.keys(ids).map(id=>{
+    const tr=liftTrend(id,to);
+    /* Trained this week, but this week's session must be among the evidence
+       (a deload week is not). */
+    if(!tr||tr.last<from)return null;
+    return{ex:id,prev:weeklyR(tr.ref),now:weeklyR(tr.now),state:tr.state};
+  }).filter(Boolean).sort((a,b)=>Math.abs(b.now/b.prev-1)-Math.abs(a.now/a.prev-1)).slice(0,8);
 }
 function weeklyRecovery(from,to){
   if(typeof rcvMean!=='function')return null;
@@ -342,7 +347,9 @@ function weeklyGarminApi(from,to){
    numbers only. No photo leaves the device — only how many there were. */
 function weeklyRequest(f,decs,lang){
   const w=f.weight?{trend:f.weight.trend,prev:f.weight.prev,pace:f.weight.pace,target:f.weight.target}:null;
-  const facts={week:f.week,sessions:f.sessions,weight:w,food:f.food,volume:f.volume,lifts:f.lifts,
+  /* The Worker takes exactly {ex, prev, now} per lift (worker/ai-coach.js). */
+  const lifts=(f.lifts||[]).map(x=>({ex:x.ex,prev:x.prev,now:x.now}));
+  const facts={week:f.week,sessions:f.sessions,weight:w,food:f.food,volume:f.volume,lifts:lifts,
     recovery:f.recGarmin?null:f.recovery,photos:f.photos?{n:f.photos.reduce((a,r)=>a+r.poses.length,0)}:null,
     decisions:(decs||[]).map(d=>Object.assign({},d))};
   return{week:f.week,lang:lang==='en'?'en':'uk',facts:facts};

@@ -96,21 +96,15 @@ t('the real weeks, busiest and thinnest: direct sets per muscle against MEV and 
   F.volume.forEach(x=>{is(x.v,dir[x.m],x.m+' sets');is([x.mev,x.mrv],[A.lm(x.m).mev,A.lm(x.m).mrv],x.m+' landmarks')});
   });
 });
-t('the real week: lifts up / holding / down by Epley against the four weeks before',()=>{
-  /* Epley, as published: w × (1 + reps / 30). No reserve is on record. */
-  const ep=(w,r)=>w*(1+r/30);
-  const bestOf=(a,b)=>{const o={};SS.filter(s=>s.date>=a&&s.date<=b).forEach(s=>s.entries.forEach(en=>{
-    if(!A.CAT.some(e=>e.id===en.exId))return;
-    en.sets.filter(x=>!x.warm&&+x.w>0&&+x.reps>0).forEach(x=>{o[en.exId]=Math.max(o[en.exId]||0,ep(+x.w,+x.reps))})}));return o};
-  const now=bestOf(best.from,plus(best.from,6)), before=bestOf(plus(best.from,-28),plus(best.from,-1));
-  const both=Object.keys(now).filter(k=>before[k]);
-  is(F.lifts.length,Math.min(8,both.length),'lifts compared');
-  F.lifts.forEach(x=>{
-    ok(Math.abs(x.now-now[x.ex])<0.06,x.ex+' now '+x.now+' vs Epley '+now[x.ex]);
-    ok(Math.abs(x.prev-before[x.ex])<0.06,x.ex+' before '+x.prev+' vs Epley '+before[x.ex]);
-    const want=now[x.ex]>before[x.ex]*1.01?'up':(now[x.ex]<before[x.ex]*0.97?'down':'flat');
-    is(A.weeklyLiftState(x),want,x.ex);
-  });
+t('the real week: a lift is read only with six sessions of evidence — the nine-workout file has none, so no lift is called',()=>{
+  /* liftTrend (test/lift-trend.test.js holds the rule on the full real
+     export): the last 3 sessions against the 3 before, six at least, in the
+     56 days to the week's end. Counted here from the imported sessions. */
+  const to=plus(best.from,6), n={};
+  SS.filter(s=>s.date>plus(to,-56)&&s.date<=to).forEach(s=>new Set(s.entries.filter(en=>en.sets.some(x=>x.done&&!x.warm&&x.reps>0)).map(en=>en.exId)).forEach(id=>{n[id]=(n[id]||0)+1}));
+  const six=Object.keys(n).filter(id=>n[id]>=6&&A.CAT.some(e=>e.id===id));
+  is(six,[],'a lift of the real nine workouts with six sessions');
+  is(F.lifts,[],'no lift can be called on this file');
 });
 t('the real history has no weigh-ins, food, watch or photos: each part is "no data", never a guess',()=>{
   is([F.weight,F.food,F.recovery,F.photos],[null,null,null,null]);
@@ -233,7 +227,7 @@ t('each summary line names what it counts: the muscles and the lifts, as the fac
   if(inR.length)is(line('weekly.inRange').mus,inR,'between MEV and MRV');
   const under=F.volume.filter(x=>x.v<x.mev).map(x=>x.m);
   if(under.length)is(line('weekly.underMev').mus,under,'under MEV');
-  const up=F.lifts.filter(x=>x.now>x.prev*1.01).map(x=>x.ex);
+  const up=F.lifts.filter(x=>x.state==='up').map(x=>x.ex);
   if(up.length)is(line('weekly.liftsUp').ex,up,'going up');
   ok(inR.length+under.length+up.length,'the real week names nothing — the check would be vacuous');
   /* A decision already does what the focus line would say. */
