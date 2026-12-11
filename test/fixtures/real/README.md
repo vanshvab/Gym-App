@@ -18,3 +18,21 @@ through hevy-mcp). Weights exact; each date replaced by its distance in days fro
 last weigh-in, which both removes the calendar dates and lets a test put the history
 right before its own today. `test/weight-pace.test.js` uses it: every screen that
 shows a weight pace has to show the same one.
+
+`garmin-ivan-anon.json` — the owner's real Garmin Connect history (export of
+3 Dec 2026) as the state holds it after an import: 770 activities and 938 days of
+sleep, HRV, resting pulse, Body Battery, readiness and training load. Built by
+`scripts/garmin-anon.js` with the app's own reader (`garminReadZip`), so it is exactly
+what an import writes.
+
+De-identified how:
+- every date (and the sleep start/end times) moved back by the same 210 days — 30
+  whole weeks, so weekdays, order and gaps stay true;
+- activity names dropped (they name places); the Garmin type stays;
+- Garmin activity ids replaced by a running number (`garmin:a1` …);
+- every measured number exact.
+
+What it is evidence of: Garmin's effort scale is RPE × 10 — 159 activities at raw 10
+("very light", average pulse 116) and 24 at raw 100. `test/garmin-real.test.js`
+holds the fixture to that and to having nobody in it. The load and deload brains
+(P1, P3) are tested on it.
