@@ -106,7 +106,13 @@ function syncKey(x){
    Two devices' clocks can disagree by a few minutes. On a tie this device
    wins, which is the same rule the rest of this file follows.           */
 const syncAt=x=>(x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.at==='number'&&isFinite(x.at))?x.at:null;
-function syncMerge(a,b,d){
+/* `inRec`: the two sides are the same record, matched by id inside a list. A list INSIDE a
+   record — a plan day's movements, a day's slots, a workout's exercises and their sets — has
+   no ids of its own, so joining it by content made every changed movement a second one: a set
+   count raised on one device came back as the bench press planned twice, a corrected set as
+   the exercise logged twice (integration audit A5, P0-1, P0-2). Such a list is one answer and
+   is taken whole from the side that wins the record, never joined. */
+function syncMerge(a,b,d,inRec){
   if(a===undefined||a===null)return b;
   if(b===undefined||b===null)return a;
   const ta=syncAt(a), tb=syncAt(b);
@@ -114,6 +120,7 @@ function syncMerge(a,b,d){
     if(ta!==null&&tb!==null)return Object.assign({},ta>=tb?a:b);
     return Object.assign({},ta!==null?a:b);
   }
+  if(inRec&&(Array.isArray(a)||Array.isArray(b)))return a;
   if(Array.isArray(a)&&Array.isArray(b)){
     const seen={}, out=[];
     a.forEach(x=>{seen[syncKey(x)]=out.length;out.push(x)});
@@ -128,14 +135,14 @@ function syncMerge(a,b,d){
          record carrying `at` is still taken whole from whoever decided
          later. */
       const i=seen[k];
-      if(syncRec(out[i])&&syncRec(x))out[i]=syncMerge(out[i],x);
+      if(syncRec(out[i])&&syncRec(x))out[i]=syncMerge(out[i],x,undefined,true);
     });
     return out;
   }
   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
     const out={}, dd=(d&&typeof d==='object'&&!Array.isArray(d))?d:null;
     Object.keys(b).forEach(k=>out[k]=b[k]);
-    Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k],dd?dd[k]:undefined));
+    Object.keys(a).forEach(k=>out[k]=syncMerge(a[k],b[k],dd?dd[k]:undefined,inRec));
     return out;
   }
   if(d!==undefined&&a===d&&b!==d)return b;

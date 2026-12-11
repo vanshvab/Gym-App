@@ -1,0 +1,111 @@
+/* OVERHUMAN — a merge between two devices never invents, doubles or rolls back a record
+   (integration audit A5, claude/qa/algo-audit-integration.md).
+
+   Two devices, each with its own storage and the whole app's domain, talking to the real
+   Worker over an in-memory D1 built from schema.sql — the setup of test/sync.test.js, with
+   every domain file loaded so the app's own writers run (startPlan, setPlanned, the Hevy
+   import, garminApply). Data: the owner's real de-identified exports in test/fixtures/real/.
+
+   What each case expects is worked out by hand from the fixture, never read off the merge.
+
+     node test/sync-integrity.test.js
+*/
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+process.removeAllListeners('warning');
+const {DatabaseSync}=require('node:sqlite');
+const ROOT=path.join(__dirname,'..');
+const JS=path.join(ROOT,'public','js');
+const REAL=path.join(__dirname,'fixtures','real');
+
+/* The app's own scripts in load order: core, strings, domain; then the cloud client and the sync. */
+const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
+const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
+const BASE=ALL.filter(f=>/^(core|domain)\//.test(f)||/^data\/strings\//.test(f)||f==='data/food-icons.js');
+const EXTRA=['data/api.js','data/sync.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','ui/screen-garmin.js'];
+const SRC=BASE.concat(EXTRA).map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n');
+const NAMES=[...new Set([...SRC.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]))];
+
+function d1(){
+  const db=new DatabaseSync(':memory:');
+  db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
+  const stmt=(sql,args=[])=>({bind:(...a)=>stmt(sql,a),
+    first:async()=>db.prepare(sql).get(...args)||null,
+    all:async()=>({results:db.prepare(sql).all(...args)}),
+    run:async()=>{db.prepare(sql).run(...args);return{success:true}},
+    _run:()=>db.prepare(sql).run(...args)});
+  return{db,prepare:sql=>stmt(sql),batch:async l=>{db.exec('BEGIN');try{l.forEach(s=>s._run());db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}};
+}
+/* A device. `mem` given: the same storage opened again — the app restarted. */
+function device(worker,env,token,mem0){
+  const mem=Object.assign({},mem0||{}), on={};
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,Map,WeakMap,Set,isFinite,isNaN,parseFloat,parseInt,RegExp,Promise,
+    Blob,Response,CompressionStream,DecompressionStream,Uint8Array,btoa,atob,setTimeout:()=>0,clearTimeout(){},
+    navigator:{languages:['en-US'],onLine:true},
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
+    document:{addEventListener(){},visibilityState:'visible',querySelector:()=>null,documentElement:{setAttribute(){},removeAttribute(){}}},
+    window:{addEventListener(t,f){(on[t]=on[t]||[]).push(f)}},location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},
+    render(){},renderBg(){},toast(){},tr:s=>s,$:()=>null,sheet(){},closeSheet(){},
+    fetch:(u,o)=>worker.fetch(new Request('https://overhuman.app'+u,o),env)};
+  vm.createContext(ctx);
+  vm.runInContext(SRC+'\n;globalThis.__x={'+NAMES.map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
+    ',get ST(){return ST},set ST(v){ST=v}};',ctx);
+  const X=ctx.__x; X.mem=mem;
+  /* boot as app.js does: load, clean up where the state arrives; then the page's load event */
+  X.load(); try{X.normalizeFood()}catch(e){}
+  if(!mem0){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};
+    X.CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};X.save()}
+  X.loaded=()=>{(on.load||[]).forEach(f=>{try{f()}catch(e){}})};
+  return X;
+}
+async function world(){
+  const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
+  const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
+  const token=crypto.randomBytes(32).toString('hex');
+  DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+  DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
+  DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
+    .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);
+  return{dev:m=>device(worker,env,token,m)};
+}
+/* B is behind: it has not pulled since A changed something, and saves anything of its own.
+   Its push meets a newer revision, the two copies are merged and the result goes out. */
+async function conflict(A,B,changeOnA){
+  changeOnA(A); A.save(); await A.syncNow(false);
+  B.ST.settings.rest=(+B.ST.settings.rest||150)+5; B.save(); await B.syncNow(false);
+  await A.syncNow(true);
+}
+
+let pass=0,fail=0; const T=[];
+const t=(n,f)=>T.push([n,f]);
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+/* ---------- P0: a merge never doubles what is inside a record ---------- */
+const slotsPerDay=m=>m.days.map(d=>d.slots.length);
+t('a plan changed on one device keeps its movements once after a merge (no bench press planned twice)',async()=>{
+  const W=await world(), A=W.dev();
+  const m=A.programMeso('ul4'); A.activateMeso(m); A.save(); await A.syncNow(true);
+  const B=W.dev(); await B.syncNow(true);
+  const before=slotsPerDay(A.ST.mesos.find(x=>x.active));            // the plan as the library wrote it
+  ok(before.length===4&&before.every(n=>n>0),'precondition: a 4-day plan');
+  await conflict(A,B,X=>{const mm=X.ST.mesos.find(x=>x.active);X.setPlanned(mm,0,0,1,X.plannedSets(mm,0,0,1)+1)});
+  for(const [n,X] of [['A',A],['B',B]])is(slotsPerDay(X.ST.mesos.find(x=>x.active)),before,n+' movements per day: ');
+});
+t('a logged workout corrected on one device keeps its sets once after a merge',async()=>{
+  const W=await world(), A=W.dev();
+  A.hevyImport(fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8')); A.save(); await A.syncNow(true);
+  const B=W.dev(); await B.syncNow(true);
+  /* the real workout of 6 May 2026, 20:15: 5 exercises, 17 rows (python over the CSV) */
+  const pick=X=>X.ST.sessions.find(s=>s.started===A.ST.sessions.find(x=>x.date==='2026-05-06').started);
+  const shape=X=>{const s=pick(X);return[s.entries.length,s.entries.reduce((n,e)=>n+e.sets.length,0)]};
+  is(shape(A),[5,17],'precondition, as in the file: ');
+  await conflict(A,B,X=>{const s=pick(X);const en=s.entries.find(e=>e.sets.some(x=>!x.warm&&x.reps>0));
+    en.sets.find(x=>!x.warm&&x.reps>0).reps+=1});
+  for(const [n,X] of [['A',A],['B',B]])is(shape(X),[5,17],n+' exercises, sets: ');
+});
+if(require.main===module)setImmediate(async()=>{
+  for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
+    catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}
+  console.log(pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+});
