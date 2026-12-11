@@ -53,7 +53,10 @@ function setWaterOn(on){const w=waterState();w.on=!!on;save();return w.on}
 function waterSuggest(){
   const s=typeof trendSeries==='function'?trendSeries(30):null;
   const w=s&&typeof trendAt==='function'?trendAt(s,today()):null;
-  const bw=w||((ST.profile.bw||[]).length?ST.profile.bw[ST.profile.bw.length-1].kg:0);
+  /* The latest weigh-in when the trend has nothing recent: the list is kept
+     newest first (addBW, syncTidy), so it is the first, not the last — the
+     last was the OLDEST weight on record (audit N14). */
+  const bw=w||((ST.profile.bw||[]).length?ST.profile.bw[0].kg:0);
   if(!(bw>0))return null;
   return Math.round(bw*WATER_PER_KG/50)*50;      /* to the nearest 50 ml */
 }
