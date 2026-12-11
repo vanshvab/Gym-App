@@ -25,6 +25,15 @@ function viewSport(){
   const bar=uiScope({key:'sport.scope',items:scopeItems(SPORT_SCOPES),cur:sc,label:t('nd.scSport')});
   return bar+(sc==='gym'?viewTrain():uiBlocks(viewEndur(sc)));
 }
+/* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
+   the mode's name and its week in one figure. null where the Gym's own line applies. */
+function sportBarSub(){
+  if(!ndOn())return null;
+  const sc=scopeOf('sport.scope',SPORT_SCOPES,'gym');
+  if(sc==='gym')return null;
+  const ws=weekStart(today()), w=endurSum(sportActs(acts(),sc),sc,ws,addDays(ws,7));
+  return w.n?t('nd.barWeek',{s:t('nd.'+sc),h:fmtNum(Math.round(w.dur/6)/10)}):t('nd.barNone',{s:t('nd.'+sc)});
+}
 /* The kind a new workout of the sport starts as, in the Activities form. */
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
@@ -62,7 +71,7 @@ function endurWeek(list,sc){
   const hrs=v=>Math.round(v/6)/10;
   if(!w.n){
     const last=list.reduce((m,a)=>a.date>m?a.date:m,'');
-    return'<div class="sectitle">'+esc(t('nd.week'))+'</div><div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last)}))+'</p></div>';
+    return'<div class="sectitle">'+esc(t('nd.week'))+'</div><div class="card ndsoon ndweek0"><p class="sm muted">'+esc(t('nd.weekNone',{d:fmtD(last).replace(/ /g,'\u00a0')}))+'</p></div>';
   }
   const d=hrs(w.dur)-hrs(p.dur);
   const swim=sc==='swim';

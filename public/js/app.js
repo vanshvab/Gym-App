@@ -107,13 +107,15 @@ function render(){
   else if(m){const w=viewWeek(m);sub=m.name+' · '+(mesoFinished(m)?'Блок завершено':
     isDeload(m,w)?'Розвантаження':(m.plain?'Тиждень '+w:t('block.weekOf',{w:w,n:totalWeeks(m)}))+' · RIR '+rirLabel(m,w))}
   else sub='Програму не обрано';
+  /* Every Sport mode wears the same header as the Gym: the wordmark and a line naming the mode (ui/screen-sport.js). */
+  if(!cur&&!ob&&TAB==='train'&&typeof sportBarSub==='function'){const bs=sportBarSub();if(bs)sub=bs}
   if(cur&&(cur.screen==='log'||cur.screen==='finish')){title='Тренування';sub=ST.draft?draftTitle(ST.draft):'—'}
   $('#barTitle').textContent=tr(title);$('#barSub').textContent=tr(sub);
   /* The bar is the Training tab's own header, not chrome over every screen.
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=ob||(!cur&&TAB==='train'&&(!ndOn()||viewOf('sport.scope','gym')==='gym'))||(cur&&(cur.screen==='log'||cur.screen==='finish'));
+  const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */

@@ -8,6 +8,9 @@
 
    Expected values are written out here by hand from the seeded workouts, not read off the app.
 
+     №4  Bike / Run / Swim / Other began straight with the switch: no wordmark, no line naming the screen, while Gym has
+         the app bar. Now every mode wears the same bar (the wordmark + one line: "Bike · 0.5 h this week").
+
      node test/sport-screens.test.js
 */
 const {boot,must}=require('./probe.js');
@@ -42,7 +45,7 @@ const OLD=[{type:'bike',dist:10,dur:30,date:'2026-12-01'}];
     const p=await page(lang,'bike',OLD), r=await read(p);
     eq(r.tiles,0,'figure tiles on a week with no workouts');
     must(r.week0,'the empty-week card (.ndweek0) is not drawn');
-    must(/1 Dec|1 груд/i.test(r.week0),'the empty week does not name the last workout (Tue 1 Dec): '+r.week0);
+    must(/1\s(Dec|груд)/i.test(r.week0),'the empty week does not name the last workout (Tue 1 Dec): '+r.week0);
     must(!/\.\./.test(r.week0),'a doubled full stop after the short month ("груд.."): '+r.week0);
     must(!/0[.,]0/.test(r.text),'a "0,0" comparison is still on screen');
     await p.close();
@@ -70,6 +73,22 @@ const OLD=[{type:'bike',dist:10,dur:30,date:'2026-12-01'}];
     const on=await p.page.evaluate(()=>document.querySelector('#sportlog [onclick]').getAttribute('onclick'));
     eq(on,"actSheet('hike')",'what the button opens');
     await p.close();
+  });
+  await t('№4: every Sport mode has the same app bar — wordmark on top, one line naming the mode and its week; same height as Gym',async function(){
+    const rows=[['gym',[]],['bike',OLD],['bike',OLD.concat([{type:'bike',dist:12,dur:30,date:'2026-12-08'}])],['run',[]],['swim',[]],['other',[]]];
+    const hs=[],subs=[];
+    for(const [sc,acts] of rows){
+      const p=await boot({lang:'en',seed:'lifter',clock:CLOCK,state:SEED(sc,acts)});
+      probes.push(p);
+      await p.screen("TAB='train'",'.appbar');
+      const r=await p.page.evaluate(()=>{const b=document.querySelector('.appbar');return{hide:b.classList.contains('hide'),h:Math.round(b.getBoundingClientRect().height),title:document.getElementById('barTitle').textContent,sub:document.getElementById('barSub').textContent}});
+      eq(r.hide,false,sc+': app bar hidden');eq(r.title,'OVERHUMAN',sc+': wordmark');
+      hs.push(r.h);subs.push(r.sub);await p.close();
+    }
+    eq(new Set(hs).size,1,'the bar differs in height between modes: '+hs.join(','));
+    // worked out by hand from the seeds: no ride this week (the only one is Tue 1 Dec); a 30 min ride on Tue 8 Dec = 0.5 h
+    eq(subs.slice(1),['Bike · no workouts this week','Bike · 0.5 h this week','Run · no workouts this week','Swim · no workouts this week','Other · no workouts this week'],'the line under the wordmark');
+    must(subs[0]&&!/this week/.test(subs[0]),'Gym keeps its own line (the plan): '+subs[0]);
   });
   for(const p of probes)await p.close().catch(()=>{});
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
