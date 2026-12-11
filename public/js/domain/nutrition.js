@@ -568,7 +568,9 @@ function checkIn(){
   m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
     text:['Витрати з плану плюс енергія обраного темпу: '+fmtFix(Math.abs(t.perWeek),2)+' кг на тиждень по 7700 ккал за кілограм. Ту саму цифру беру в обидва боки, як MacroFactor: якою б не була справжня енергетична ціна кілограма, петля сходиться на тому самому темпі.'],
     src:['mfV3']};
-  if(t.stop)m.why.kcal.text.push('Число обмежене знизу: 30 ккал на кілограм безжирової маси.');
+  if(t.stop)m.why.kcal.text.push(t.stop.ex
+    ?nutT('food.kcalFloorByEx',{perKg:t.stop.perKg,ex:Math.round(t.stop.ex)})
+    :nutT('food.kcalFloorBy',{perKg:t.stop.perKg,allow:DIET.EA.allowance}));
   const from=addDays(today(),-14), target=targetOver(from,today());
   const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
   /* The verdict on the pace is judged on the one pace every screen shows —
@@ -580,7 +582,7 @@ function checkIn(){
   const wp=weightPace();
   const pace=wp?dietPace({kind:ph.kind,preset:ph.preset,weight:w,rate:wp.perWeek,rateSe:wp.se,daysIn,window:e.days}):null;
 
-  const flags=[], note=checkInNote(cor);
+  const flags=[], note=checkInNote(cor,{daysIn,window:e.days});
   if(cor.why==='held'||cor.why==='believed')flags.push(note);
   /* A contradiction that was held at the last check-in stays on the screen
      through the week that follows: that week is when the log gets checked. */
@@ -614,42 +616,43 @@ function checkIn(){
    gets them, now by way of the plan and its bounded step. */
 function proposeTargets(){ return checkIn() }
 
-/* What the correction did, in words. */
-function checkInNote(cor){
-  const sg=n=>(n>0?'+':(n<0?'−':''))+Math.abs(n), gap=sg(cor.gap), step=sg(cor.step);
-  const diff='Виміряні витрати відрізняються від плану на '+gap+' ккал.';
-  if(cor.why==='first')return{k:'cool',code:'first',t:'Перший вимір',
-    p:'Попереднього плану немає: беру виміряні витрати як є. Далі кожен новий вимір зсуватиме їх лише частково.'};
-  if(cor.why==='stale')return{k:'cool',code:'stale',t:'Старий план відкинуто',
-    p:'Йому понад пʼять тижнів — він описує інший місяць. Беру свіжий вимір як є.'};
-  if(cor.why==='soon')return{k:'cool',code:'soon',t:'Витрати в плані без змін',
-    p:'Від останньої корекції не минуло тижня. Частіше план не рухаю: тижневий вимір і так шумить.'};
-  if(cor.why==='settling')return{k:'cool',code:'settling',t:'Витрати в плані без змін',
-    p:'Фаза триває менше двох тижнів, і вікно виміру ще містить сам перехід: воду, глікоген, інший обсяг їжі. Корекція почнеться з третього тижня.'};
-  const wait=' План не чіпаю: урізати їжу через воду чи дірку в записах — класична помилка. Якщо так буде й на третьому чек-іні поспіль, прийму це як нові витрати.';
+/* t() under another name, for checkIn(), whose own `t` is the target. */
+const nutT=(k,p)=>t(k,p);
+/* What the correction did, in words. `o.window` is the measurement's own
+   window and `o.daysIn` the phase's age: the sentences used to say "14 days"
+   and "two weeks" whatever the window was (audit N10). */
+function checkInNote(cor,o){
+  o=o||{};
+  const w=o.window||DIET.LOOP.window;
+  const sg=n=>(n>0?'+':(n<0?'−':''))+fmtNum(Math.abs(n)), gap=sg(cor.gap), step=sg(cor.step);
+  const diff=t('food.ciDiff',{gap});
+  if(cor.why==='first')return{k:'cool',code:'first',t:t('food.ciFirstT'),p:t('food.ciFirst')};
+  if(cor.why==='stale')return{k:'cool',code:'stale',t:t('food.ciStaleT'),p:t('food.ciStale')};
+  if(cor.why==='soon')return{k:'cool',code:'soon',t:t('food.ciSameT'),p:t('food.ciSoon')};
+  if(cor.why==='settling')return{k:'cool',code:'settling',t:t('food.ciSameT'),
+    p:t('food.ciSettling',{n:Math.max(0,o.daysIn||0),w,need:Math.max(DIET.LOOP.settleDays,w)})};
+  const wait=' '+t('food.ciWait');
   if(cor.why==='held')return cor.doubt==='contra'
-    ?{k:'bad',code:'underlog',t:'Вага не сходиться із записаною їжею',
-      p:'За записами це дефіцит, який мав дати близько '+Math.abs(cor.pred)+' кг на тиждень униз, а вага за 14 днів униз не пішла. Найчастіше це їжа, якої немає в щоденнику: олія, перекуси, вихідні. Рідше — вода, яка ховає втрату й зійде сама.'+wait}
-    :{k:'bad',code:'underlog',t:'Вага не сходиться із записаною їжею',
-      p:'За 14 днів вага пішла так, ніби витрати впали на '+Math.abs(cor.gap)+' ккал на день. Витрати не падають на стільки за два тижні: це або вода, або їжа, якої немає в щоденнику.'+wait};
-  if(cor.why==='believed')return{k:'warn',code:'believed',t:'Розбіжність прийнято як нові витрати',
-    p:diff+' Вона тримається третій чек-ін поспіль, тож це вже не вода. Зсуваю план обмеженим кроком: '+step+' ккал. Якщо причина не у витратах, а в записах, цілі тепер занижені рівно на те, чого бракує в щоденнику.'};
-  const big=cor.big?' Розбіжність велика. Якщо змінилась активність — так і має бути; якщо ні, це вода або записи, і наступний вимір це покаже.':'';
-  if(cor.why==='bounded')return{k:'warn',code:'bounded',t:'Крок корекції обмежено: '+step+' ккал',
-    p:diff+' За один чек-ін план рухається щонайбільше на 4% витрат: один шумний тиждень не повинен перевертати цілі.'+big};
-  const part=cor.gain>=1?'усю різницю':(cor.gain>=0.5?'половину різниці':'третину різниці');
-  return{k:'ok',code:'step',t:cor.step?'Крок корекції: '+step+' ккал':'Витрати в плані без змін',
-    p:diff+' Беру '+part+': один двотижневий вимір шумить сильніше, ніж витрати встигають змінитись за тиждень.'+big};
+    ?{k:'bad',code:'underlog',t:t('food.ciUnderT'),p:t('food.ciContra',{kg:fmtFix(Math.abs(cor.pred),2),days:w})+wait}
+    :{k:'bad',code:'underlog',t:t('food.ciUnderT'),p:t('food.ciHuge',{days:w,gap:Math.abs(cor.gap)})+wait};
+  if(cor.why==='believed')return{k:'warn',code:'believed',t:t('food.ciBelievedT'),p:diff+' '+t('food.ciBelieved',{step})};
+  const big=cor.big?' '+t('food.ciBig'):'';
+  if(cor.why==='bounded')return{k:'warn',code:'bounded',t:t('food.ciBoundedT',{step}),p:diff+' '+t('food.ciBounded')+big};
+  const part=cor.gain>=1?'food.ciStepAll':(cor.gain>=0.5?'food.ciStepHalf':'food.ciStepThird');
+  return{k:'ok',code:'step',t:cor.step?t('food.ciStepT',{step}):t('food.ciSameT'),p:diff+' '+t(part,{w})+big};
 }
-/* The energy-availability stop, in words. */
+/* The energy-availability stop, in words. The figure per kilogram is the one
+   the floor used — 25 or 30 by sex, plus 5 set aside for training until it is
+   measured — not the literal 30 it used to print (audit N4). */
 function stopNote(st){
-  const bound=st.known?'':(st.assumed?' Оцінки відсотка жиру немає, тож межу пораховано з припущення худорлявої статури; зі своєю оцінкою вона стане точнішою.':' Межу пораховано від усієї ваги, бо оцінки відсотка жиру немає: з нею межа стане нижчою.');
-  if(st.code==='noroom'&&!st.known&&!st.assumed)return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
-    p:'Виміряні витрати — '+st.tdee+' ккал, а межа — '+st.floor+' ккал: без оцінки відсотка жиру вона рахується від усієї ваги, ніби жиру немає зовсім. Місця для дефіциту між ними немає. Внеси оцінку відсотка жиру в налаштуваннях фази — межа стане нижчою, і сушка порахується. Поки що ціль лишається на рівні витрат.'};
-  if(st.code==='noroom')return{k:'bad',code:'noroom',t:'Дефіциту нема куди ставити',
-    p:'Виміряні витрати — '+st.tdee+' ккал, а межа в 30 ккал на кілограм безжирової маси — '+st.floor+' ккал. Місця для дефіциту між ними немає. У людини, що тренується, такі низькі витрати найчастіше означають, що в щоденнику бракує їжі. Поки це так, сушку не рахую: ціль лишається на рівні витрат.'};
-  return{k:'bad',code:'ea',t:'Нижче цієї межі не опускаю',
-    p:'Для обраного темпу вийшло б '+st.asked+' ккал. Це менше ніж 30 ккал на кілограм безжирової маси — '+st.floor+' ккал. Нижче цього порогу описані збої гормонів, втрата мʼязів і проблеми з кістками. Ціль стоїть на межі, і темп вийде близько '+fmtFix(st.pct,2)+'% на тиждень. Хочеш швидше — додавай рух, а не забирай їжу.'+bound};
+  const allow=DIET.EA.allowance, ex=st.ex>0?Math.round(st.ex):0, lean=FFM_ASSUME[SEX()];
+  const bound=st.known?'':' '+(st.assumed&&lean?t('food.stopAssumed',{lean:Math.round(lean*100)}):t('food.stopWhole'));
+  if(st.code==='noroom'&&!st.known&&!st.assumed)return{k:'bad',code:'noroom',t:t('food.stopNoRoomT'),
+    p:t('food.stopNoRoomBw',{tdee:st.tdee,floor:st.floor})};
+  if(st.code==='noroom')return{k:'bad',code:'noroom',t:t('food.stopNoRoomT'),
+    p:t(ex?'food.stopNoRoomEx':'food.stopNoRoom',{tdee:st.tdee,floor:st.floor,perKg:st.perKg,allow,ex})};
+  return{k:'bad',code:'ea',t:t('food.stopEaT'),
+    p:t(ex?'food.stopEaEx':'food.stopEa',{asked:st.asked,floor:st.floor,perKg:st.perKg,allow,ex,pct:fmtFix(st.pct,2)})+bound};
 }
 /* Length and body fat, for the phase that is running. */
 function phaseNotes(ph,lean){
