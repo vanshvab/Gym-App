@@ -157,9 +157,17 @@ function planRepeatWeek(m){
    come earlier when fatigue piles up (the engine's own signal). */
 const BLOCK_MIN=3, BLOCK_MAX=8;
 const LEVEL_WEEKS={new:6,mid:5,adv:4};
-function blockWeeksRec(days){
+/* The level is the one given (a draft passes its own), else the lifter's
+   answer on the draft screen (ST.draftIn.level), else the first run's
+   (profile.level.strength). It read ST.planDraft.level, a field nothing
+   writes, so the level never applied (algorithm audit A1, P1-4). */
+function blockWeeksLevel(){
+  const d=ST.draftIn&&ST.draftIn.level, p=ST.profile&&ST.profile.level&&ST.profile.level.strength;
+  return LEVEL_WEEKS[d]?d:LEVEL_WEEKS[p]?p:null;
+}
+function blockWeeksRec(days,level){
   const own=learnedWeeks(); if(own)return{weeks:own,why:'learned'};
-  const lv=ST.planDraft&&ST.planDraft.level;
+  const lv=LEVEL_WEEKS[level]?level:blockWeeksLevel();
   if(LEVEL_WEEKS[lv])return{weeks:LEVEL_WEEKS[lv],why:'level'};
   return{weeks:clamp(rampForecast(days||[]).weeks,BLOCK_MIN,BLOCK_MAX),why:'forecast'};
 }
