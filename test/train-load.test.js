@@ -121,12 +121,13 @@ t('two different sessions on one day both count',()=>{
 });
 
 /* ---------- Step 3: series ---------- */
-t('100 a day from zero: on day 42 Fitness 63.2, Fatigue 99.8',()=>{
+t('100 a day from the first day: on day 42 Fitness 100, Fatigue 100 (A3 D3: a history does not start from rest)',()=>{
   const st=fresh();
   for(let i=0;i<42;i++)st.activities.push(actLoad(A.addDays(D0,i),100));
   const s=A.loadSeries(D0,A.addDays(D0,41));
-  /* 100·(1 − e^(−42/42)) = 63.21; 100·(1 − e^(−42/7)) = 99.75 */
-  near(s[41].fitness,63.2); near(s[41].fatigue,99.8); near(s[41].load,100);
+  /* raw: 100·(1 − e^(−42/42)) = 63.21 and 100·(1 − e^(−42/7)) = 99.75, each divided by the
+     weight seen so far — the same 1 − e^(−42/42) and 1 − e^(−42/7) — so 100 and 100 */
+  near(s[41].fitness,100); near(s[41].fatigue,100); near(s[41].load,100);
   is(s.length,42);
 });
 t('Form % divides by Fitness, never by less than 20',()=>{
@@ -242,17 +243,19 @@ t('property: moving time into a higher zone never lowers the load',()=>{
     ok(Math.abs(A.loadZones(z.map(x=>2*x),2*dur,P)-2*a)<1e-6,'zones not linear in time');
   }
 });
-t('property: Fitness and Fatigue stay between the smallest and largest daily load so far',()=>{
+t('property: Fitness and Fatigue stay between the smallest and largest daily load so far (a weighted average of them)',()=>{
   for(let run=0;run<40;run++){
     const st=fresh(); const n=50, loads=[];
     for(let i=0;i<n;i++){const L=rnd()<0.3?0:Math.round(rnd()*200);loads.push(L);if(L)st.activities.push(actLoad(A.addDays(D0,i),L))}
     const first=loads.findIndex(x=>x>0); if(first<0)continue;
     const ser=A.loadSeries(A.addDays(D0,first),A.addDays(D0,n-1));
-    /* the same model written out here: a day's value moves toward the day's load by (1 − e^(−1/τ)) */
-    let F=0,T=0,lo=Infinity,hi=-Infinity;
+    /* the same model written out here: a day's value moves toward the day's load by (1 − e^(−1/τ)),
+       divided by the weight seen so far, 1 − e^(−n/τ) after n days (A3 D3) */
+    let RF=0,RT=0,F=0,T=0,lo=Infinity,hi=-Infinity;
     ser.forEach(function(r,i){
-      const L=loads[first+i]; lo=Math.min(lo,L,0); hi=Math.max(hi,L);
-      F+=(L-F)*(1-Math.exp(-1/42)); T+=(L-T)*(1-Math.exp(-1/7));
+      const L=loads[first+i]; lo=Math.min(lo,L); hi=Math.max(hi,L);
+      RF+=(L-RF)*(1-Math.exp(-1/42)); RT+=(L-RT)*(1-Math.exp(-1/7));
+      F=RF/(1-Math.exp(-(i+1)/42)); T=RT/(1-Math.exp(-(i+1)/7));
       ok(Math.abs(r.load-L)<1e-6,'load of day '+i);
       if(r.fitness!=null){ok(r.fitness>=lo-1e-9&&r.fitness<=hi+1e-9,'fitness '+r.fitness+' outside '+lo+'…'+hi);ok(Math.abs(r.fitness-F)<1e-6,'fitness model')}
       if(r.fatigue!=null){ok(r.fatigue>=lo-1e-9&&r.fatigue<=hi+1e-9,'fatigue outside');ok(Math.abs(r.fatigue-T)<1e-6,'fatigue model')}
@@ -279,7 +282,8 @@ t('ramp: a week above 1.5 × the mean of the four before it, when that mean is a
    the days below −30 % independently of the code. */
 function tiredDays(loads,lastIdx){
   let F=0,T=0,cnt=0; const pct=[];
-  for(let i=0;i<=lastIdx;i++){const form=F-T;pct.push(form/Math.max(F,20));F+=(loads[i]-F)*(1-Math.exp(-1/42));T+=(loads[i]-T)*(1-Math.exp(-1/7))}
+  /* divided by the weight seen so far (A3 D3); the morning of day i has seen i days */
+  for(let i=0;i<=lastIdx;i++){const f=i?F/(1-Math.exp(-i/42)):0, g=i?T/(1-Math.exp(-i/7)):0;pct.push((f-g)/Math.max(f,20));F+=(loads[i]-F)*(1-Math.exp(-1/42));T+=(loads[i]-T)*(1-Math.exp(-1/7))}
   for(let i=lastIdx-6;i<=lastIdx;i++)if(pct[i]<-0.30)cnt++;
   return cnt;
 }

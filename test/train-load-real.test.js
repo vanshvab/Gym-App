@@ -149,7 +149,8 @@ t('every activity\'s load matches the independent walk; 6 are unknown (5 strengt
   is(unknown,6,'unknown'); is(R.nul,6,'reference unknown');
 });
 t('Fitness and Fatigue on every day of 31 months match the 42/7-day walk',()=>{
-  /* F += (L − F)(1 − e^(−1/42)), T += (L − T)(1 − e^(−1/7)), from the first day with load */
+  /* F += (L − F)(1 − e^(−1/42)), T += (L − T)(1 − e^(−1/7)), from the first day with load,
+     each divided by the weight seen so far, 1 − e^(−n/42) and 1 − e^(−n/7) (A3 audit D3) */
   const from=FIX.from,to=FIX.to, s=A.loadSeries(from,to);
   const kF=1-Math.exp(-1/42),kT=1-Math.exp(-1/7);
   let F=0,T=0,n=0,started=false;
@@ -159,8 +160,8 @@ t('Fitness and Fatigue on every day of 31 months match the 42/7-day walk',()=>{
     if(!started)return;
     n++; F+=(L-F)*kF; T+=(L-T)*kT;
     near(r.load,L,r.date+' load',1e-9);
-    if(n>=42)near(r.fitness,F,r.date+' fitness',1e-9); else is(r.fitness,null,r.date+' fitness before 42 days');
-    if(n>=14)near(r.fatigue,T,r.date+' fatigue',1e-9);
+    if(n>=42)near(r.fitness,F/(1-Math.exp(-n/42)),r.date+' fitness',1e-9); else is(r.fitness,null,r.date+' fitness before 42 days');
+    if(n>=14)near(r.fatigue,T/(1-Math.exp(-n/7)),r.date+' fatigue',1e-9);
   });
   is(n,938,'days from the first load to the end');
 });
