@@ -18,7 +18,9 @@
       the session is left out, and says so — never a guess.
    2. A day is the sum of its sessions; a session imported twice counts once.
    3. Fitness and Fatigue move toward each day's load with time constants of
-      42 and 7 days (Coggan); Form is the morning's Fitness − Fatigue.
+      42 and 7 days (Coggan), each divided by the weight its history has had
+      so far (a history is not a run of rest days before its first record);
+      Form is the morning's Fitness − Fatigue.
 
    Every number here is recomputed from history on every read; nothing is
    stored. What is stored is only what a person decided — the thresholds
@@ -213,11 +215,21 @@ function loadRun(to,sport){
   let start=null;
   for(let d=first;d<=to;d=addDays(d,1))if(of(d)>0){start=d;break}
   if(!start)return{rows:rows,first:null};
-  let F=0,T=0;
+  /* Both averages start from nothing on the first day with load, so read
+     plainly they describe the history as if every day before it had been a
+     rest day: at a steady load Form was −60 % on day 42 and "building" until
+     day 101 (A3 audit, D3). Each is divided by the weight the history has had
+     so far, 1 − (1 − k)^n after n days — the correction of an exponential
+     average that starts at zero (Kingma & Ba 2015, §3) — which makes it the
+     weighted average of the loads actually seen. A constant load reads Form 0;
+     after a few months the correction is gone (under 0.1 % at 300 days). */
+  const cF=n=>n>0?1-Math.pow(1-kF,n):1, cT=n=>n>0?1-Math.pow(1-kT,n):1;
+  let F=0,T=0,n=0;
   for(let d=start;d<=to;d=addDays(d,1)){
-    const L=of(d), F0=F, T0=T;
-    F=F0+(L-F0)*kF; T=T0+(L-T0)*kT;
-    rows.push({date:d,load:L,F0:F0,T0:T0,F:F,T:T,n:loadDiff(start,d)+1});
+    const L=of(d), m=n;
+    const F0=F/cF(m), T0=T/cT(m);
+    F=F+(L-F)*kF; T=T+(L-T)*kT; n++;
+    rows.push({date:d,load:L,F0:F0,T0:T0,F:F/cF(n),T:T/cT(n),n:loadDiff(start,d)+1});
   }
   return{rows:rows,first:start};
 }
