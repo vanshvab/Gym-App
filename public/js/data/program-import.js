@@ -45,12 +45,20 @@ function piKind(file){
   if(/^image\//.test(t)||/\.(png|jpe?g|heic|heif|webp)$/.test(n))return'image';
   return'text';
 }
-async function readPdfText(file){
+/* A PDF's words, page by page, from its text layer only — the pictures in it
+   are never decoded or sent. A bought guide is 20–100 pages of prose,
+   photos and tables; its text runs to 30 000–80 000 characters, far past
+   what one read takes, so the pages are kept apart here and read in parts
+   (piParts). Past PI_PDF_PAGES the read is refused with the page count
+   rather than cut short without a word. */
+const PI_PDF_PAGES=60;
+async function readPdfPages(file){
   const lib=await loadScript(PI_PDF,'pdfjsLib');
   lib.GlobalWorkerOptions.workerSrc=PI_PDFW;
   const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  const lines=[];
-  for(let p=1;p<=Math.min(doc.numPages,40);p++){
+  if(doc.numPages>PI_PDF_PAGES)throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES});
+  const pages=[];
+  for(let p=1;p<=doc.numPages;p++){
     const page=await doc.getPage(p), tc=await page.getTextContent();
     /* pdf.js gives runs of text with positions, not lines: a line is the runs
        that share a baseline, read left to right. */
@@ -61,9 +69,169 @@ async function readPdfText(file){
       if(!rows.has(y))rows.set(y,[]);
       rows.get(y).push({x,s:it.str});
     });
-    [...rows.keys()].sort((a,b)=>b-a).forEach(y=>lines.push(rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')));
+    pages.push([...rows.keys()].sort((a,b)=>b-a).map(y=>rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')).join('\n'));
+    if(page.cleanup)page.cleanup();
   }
-  return lines.join('\n');
+  if(doc.destroy)doc.destroy();
+  return pages;
+}
+/* ---------- a long text in parts ----------
+   One read is one model answer of at most IMP.maxTokens (worker/import-ai.js,
+   6 000) and at most IS_LIMIT.days (14) days. A six-day program is ~4 000
+   tokens of JSON and fits in ~4 000 characters of source, so a part is whole
+   pages up to PI_PART characters — never a page cut in two unless one page
+   alone is longer, then it is cut between lines. PI_PART stays well under
+   the server's IMP.text (20 000), which test/pdf-long-import.test.js holds.
+   Pages with no words (a photo, a cover, a scanned table) are not sent; they
+   are returned so the person is told which pages held only pictures.
+   Pure: pages in, parts out. Page numbers count from 1. */
+const PI_PART=4000, PI_PARTS_MAX=16, PI_PART_PAR=3;
+function piParts(pages,max){
+  max=max||PI_PART;
+  const parts=[], bare=[]; let cur=null;
+  const flush=()=>{if(cur){parts.push(cur);cur=null}};
+  (pages||[]).forEach((txt,i)=>{
+    const n=i+1, t=String(txt||'').trim();
+    if(!t){bare.push(n);return}
+    if(t.length>max){
+      flush();
+      let chunk='';
+      t.split('\n').forEach(line=>{
+        while(line.length>max){if(chunk){parts.push(piOne(chunk,n));chunk=''}parts.push(piOne(line.slice(0,max),n));line=line.slice(max)}
+        if(chunk&&chunk.length+1+line.length>max){parts.push(piOne(chunk,n));chunk=''}
+        chunk=chunk?chunk+'\n'+line:line;
+      });
+      if(chunk)parts.push(piOne(chunk,n));
+      return;
+    }
+    if(cur&&cur.text.length+2+t.length>max)flush();
+    if(cur){cur.text+='\n\n'+t;cur.to=n;cur.pages.push({n,text:t})}else cur=piOne(t,n);
+  });
+  flush();
+  return{parts,bare};
+}
+function piOne(text,n){return{text,from:n,to:n,pages:[{n,text}]}}
+/* A part in two, for a second try with shorter answers: between its pages
+   when it has several — a day's heading never parted from its rows — and
+   between lines only when it is one page. */
+function piHalves(p){
+  const ps=p.pages||[{n:p.from,text:p.text}];
+  const mk=list=>({text:list.map(x=>x.text).join('\n\n'),from:list[0].n,to:list[list.length-1].n,pages:list});
+  if(ps.length>1){const m=Math.ceil(ps.length/2);return[mk(ps.slice(0,m)),mk(ps.slice(m))]}
+  const mid=p.text.lastIndexOf('\n',Math.floor(p.text.length/2)), cut=mid>0?mid:Math.floor(p.text.length/2);
+  return[piOne(p.text.slice(0,cut),p.from),piOne(p.text.slice(cut),p.from)];
+}
+/* Runs of page numbers as ranges: [3,4,5,9] → [{from:3,to:5},{from:9,to:9}]. */
+function piRanges(nums){
+  const out=[];
+  nums.slice().sort((a,b)=>a-b).forEach(n=>{
+    const last=out[out.length-1];
+    if(last&&n<=last.to+1)last.to=Math.max(last.to,n);else out.push({from:n,to:n});
+  });
+  return out;
+}
+/* Reads that end the whole job at once: retrying the next part cannot help. */
+const PI_FATAL=['offline','signin','limit','consent','unset','slow'];
+/* The per-minute guard counts calls in the last 60 s: a part it refused waits
+   that long and is read again, at most PI_PACE.bursts times in one job. */
+const PI_PACE={burstWait:61000,bursts:4};
+/* Every part read, PI_PART_PAR at a time. A part the reader garbled is read
+   again as two halves (a shorter answer is the usual cure); a part that still
+   fails, and the pages with no words, are reported by page — never dropped
+   without a word. A part that holds no exercises (a foreword, a chapter on
+   sleep) is simply nothing. One fatal answer stops the job with that reason.
+   read(text) → a piReadResult or a PiReadError. onPart(done, of). */
+async function piReadParts(split,read,onPart){
+  const queue=split.parts.map((p,i)=>Object.assign({key:[i]},p)), got=[], failed=[];
+  let done=0, of=queue.length, fatal=null, empties=0, bursts=0, pause=null;
+  async function worker(){
+    while(queue.length&&!fatal){
+      if(pause){await pause;continue}   // the queue may have emptied meanwhile
+      const p=queue.shift();
+      try{const r=await read(p.text,p);got.push({p,r})}
+      catch(e){
+        const why=e&&e.why||'down';
+        if(why==='burst'){
+          queue.unshift(p);
+          if(!pause){
+            if(++bursts>PI_PACE.bursts){fatal=new PiReadError('limit');break}
+            pause=new Promise(ok=>setTimeout(ok,PI_PACE.burstWait)).then(()=>{pause=null});
+          }
+          continue;
+        }
+        if(PI_FATAL.indexOf(why)>=0){fatal=fatal||e;break}
+        if(why==='empty')empties++;
+        else if((why==='shape'||why==='full')&&(p.half||0)<3&&p.text.length>400){
+          const h=(p.half||0)+1;
+          piHalves(p).forEach((x,i)=>queue.push(Object.assign(x,{half:h,key:p.key.concat(i)})));
+          of+=2;
+        }
+        else failed.push({p,why:why==='full'?'shape':why});
+      }
+      done++; onPart&&onPart(done,of);
+    }
+  }
+  const n=Math.max(1,Math.min(PI_PART_PAR,queue.length));
+  await Promise.all(Array.from({length:n},worker));
+  if(fatal)throw fatal;
+  /* back in document order: a half after the part it was cut from */
+  const order=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]==null?-1:a[i],y=b[i]==null?-1:b[i];if(x!==y)return x-y}return 0};
+  return{got:got.sort((a,b)=>order(a.p.key,b.p.key)),failed,empties};
+}
+/* The parts' answers as one result, in page order. Programs: their days end
+   to end, the first name the reader gave. Logged workouts: their sessions,
+   with the flags renumbered (w0… are per answer). When parts disagree about
+   what the document is, the kind most parts saw wins and the others' pages
+   are named as not read. Nothing read at all → the reason most parts gave. */
+function piMergeParts(res,bare){
+  const progs=res.got.filter(x=>x.r.kind==='program'), wks=res.got.filter(x=>x.r.kind==='workouts');
+  const asWk=wks.length>progs.length;
+  const left=(asWk?progs:wks).map(x=>x.p);
+  const unread=piRanges([].concat.apply([],res.failed.map(f=>f.p).concat(left).map(p=>{const a=[];for(let i=p.from;i<=p.to;i++)a.push(i);return a})));
+  const pics=piRanges(bare||[]);
+  if(asWk){
+    const items=[], flags={};
+    wks.forEach(x=>{
+      const off=items.length;
+      Object.keys(x.r.flags||{}).forEach(k=>{flags[k.replace(/^w(\d+)/,(m,d)=>'w'+(+d+off))]=x.r.flags[k]});
+      x.r.value.items.forEach(w=>items.push(w));
+    });
+    return{kind:'workouts',value:{kind:'workouts',items},flags,model:wks[0].r.model,unread,pics};
+  }
+  if(!progs.length){
+    const whys=res.failed.map(f=>f.why);
+    const why=whys.length?whys.sort((a,b)=>whys.filter(w=>w===b).length-whys.filter(w=>w===a).length)[0]:'empty';
+    throw new PiReadError(why);
+  }
+  const days=[], unknownText=[]; let name='';
+  progs.forEach(x=>{if(!name&&x.r.prog.name)name=x.r.prog.name;x.r.prog.days.forEach(d=>days.push(d));(x.r.prog.unknownText||[]).forEach(u=>unknownText.push(u))});
+  return{kind:'program',prog:{name,days,unknownText,unread,pics},model:progs[0].r.model};
+}
+/* One part of a long document. An answer cut at the reader's own limits
+   (more than IS_LIMIT.days days or IS_LIMIT.items rows — the rest dropped by
+   the check) is read again in halves, so no day falls off the end; past
+   three halvings what was read is kept. */
+const PI_FULL=/^(days\[|d\d+\.items\[|items\[)/;
+function piPartReader(kind){
+  return async function(text,p){
+    const r=await piStructure(kind,text,[]);
+    if(r.full&&((p&&p.half)||0)<3)throw new PiReadError('full');
+    return piReadResult(r);
+  };
+}
+/* A PDF, read in parts. onStep('prepare') while its pages are read here,
+   then onStep('read', done, of) as the parts come back. */
+async function readPdfProgram(file,onStep,kind){
+  onStep('prepare');
+  const pages=await readPdfPages(file);
+  const split=piParts(pages,PI_PART);
+  /* nothing in the text layer: a scan, or pages saved as pictures */
+  if(!split.parts.length)throw new PiReadError('scan',{pages:pages.length});
+  if(split.parts.length>PI_PARTS_MAX)throw new PiReadError('long',{pages:pages.length,max:PI_PDF_PAGES});
+  const of=split.parts.length;
+  onStep('read',of>1?1:0,of>1?of:0);
+  const res=await piReadParts(split,piPartReader(kind),(done,all)=>{if(all>1)onStep('read',Math.min(done+1,all),all,true)});
+  return piMergeParts(res,split.bare);
 }
 async function readSheetRows(file){
   const X=await loadScript(PI_XLSX,'XLSX');
@@ -96,18 +264,41 @@ async function piImageData(file){
 /* Why the last read failed, for the screen to say the true thing:
    offline · limit · unset · shape · down. */
 let PI_WHY='';
-class PiReadError extends Error{constructor(why){super('read:'+why);this.why=why}}
+class PiReadError extends Error{constructor(why,info){super('read:'+why);this.why=why;this.info=info||null}}
+/* How long the phone waits for one read: the server may try two models, each
+   with IMP.timeout (60 s, worker/import-ai.js), before it answers. The phone
+   giving up first turned a slow but good read into "the reader didn't
+   answer" (api()'s normal wait is 30 s). */
+const PI_WAIT=2*60000+15000;
+/* What the server or the network said → the reason the screen states.
+   Every reason has its own sentence (ui/screen-progimport.js PI_WHY_TXT);
+   'down' is only for a server that truly did not answer. */
+function piWhyOf(e){
+  if(!e)return'down';
+  if(e.status===401)return'signin';
+  if(e.code==='offline')return'offline';
+  if(e.code==='timeout')return'slow';
+  if(e.code==='import.too_long'||e.status===413)return'long';
+  return'down';
+}
+function piWhyOff(r){
+  const why=r&&r.reason;
+  /* the per-minute guard (worker/ai-guard.js, AI_BURST_MIN): a long document
+     read in parts can meet it; it passes in a minute, so the parts wait */
+  if(why==='limit'&&r.limit==='burst')return'burst';
+  return['limit','unset','shape','consent','refused','empty'].indexOf(why)>=0?why:'down';
+}
 /* Text or pictures → the checked shape, or a PiReadError. */
 async function piStructure(kind,text,images){
   if(typeof navigator!=='undefined'&&navigator.onLine===false)throw new PiReadError('offline');
   let r=null;
-  try{r=await api('import/structure',{method:'POST',body:{kind:kind||'auto',text:text||'',images:images||[]}})}
-  catch(e){throw new PiReadError(e&&e.status===401?'signin':'down')}
-  if(!r||r.off||!r.ok)throw new PiReadError(r&&r.reason||'down');
+  try{r=await api('import/structure',{method:'POST',timeout:PI_WAIT,body:{kind:kind||'auto',text:text||'',images:images||[]}})}
+  catch(e){throw new PiReadError(piWhyOf(e))}
+  if(!r||r.off||!r.ok)throw new PiReadError(piWhyOff(r));
   /* checked again here: the client trusts no shape it did not check */
   const c=r.value&&r.value.kind==='workouts'?checkWorkoutsStructure(r.value):checkProgramStructure(r.value);
-  if(!c.ok)throw new PiReadError('shape');
-  return{kind:c.value.kind,value:c.value,flags:c.flags,model:r.model||''};
+  if(!c.ok)throw new PiReadError(c.reason==='empty'?'empty':'shape');
+  return{kind:c.value.kind,value:c.value,flags:c.flags,model:r.model||'',full:(r.dropped||[]).concat(c.dropped||[]).some(d=>PI_FULL.test(d))};
 }
 /* The checked program → the program the draft is made from. Each row keeps
    what the review screen shows beside it: the words as written, what is
@@ -119,7 +310,8 @@ function piFromStructure(v,flags){
     flags:(flags||{})['d'+di+'.i'+ii]||[],bare:it.sets==null&&!it.track}))})),unknownText:v.unknownText||[]};
 }
 /* One file → {kind:'program', prog} or {kind:'workouts', value, flags}.
-   onStep(stage) says what is happening: 'prepare' · 'read'. */
+   onStep(stage, done, of) says what is happening: 'prepare' · 'read', and
+   for a document read in parts, how many of them are back. */
 async function readProgramFile(file,onStep,kind){
   const k=piKind(file); onStep=onStep||(()=>{});
   if(k==='csv'){const t=parseTable(await file.text());return{kind:'program',prog:parseProgramTable([t.raw].concat(t.rows))}}
@@ -133,8 +325,9 @@ async function readProgramFile(file,onStep,kind){
     });
     return{kind:'program',prog};
   }
+  if(k==='pdf')return readPdfProgram(file,onStep,kind);
   onStep('prepare');
-  const text=k==='pdf'?await readPdfText(file):(k==='image'?'':await file.text());
+  const text=k==='image'?'':await file.text();
   const images=k==='image'?[await piImageData(file)]:[];
   onStep('read');
   return piReadResult(await piStructure(kind,text,images));
@@ -148,7 +341,21 @@ async function readProgramImages(files,onStep,kind){
   onStep('read');
   return piReadResult(await piStructure(kind,'',images));
 }
-async function readProgramText(text,kind){return piReadResult(await piStructure(kind,text,[]))}
+/* Pasted text: one read, as it always was — unless it is longer than one
+   read takes (a whole guide copied out), then in parts like a PDF, its
+   paragraphs standing in for pages. */
+const PI_TEXT_ONE=18000;
+async function readProgramText(text,kind,onStep){
+  if(String(text||'').length<=PI_TEXT_ONE)return piReadResult(await piStructure(kind,text,[]));
+  const split=piParts(String(text).split(/\n\s*\n/),PI_PART);
+  if(split.parts.length>PI_PARTS_MAX)throw new PiReadError('longText');
+  const res=await piReadParts(split,piPartReader(kind),
+    (done,all)=>{onStep&&onStep('read',Math.min(done+1,all),all,true)});
+  const r=piMergeParts(res,[]);
+  /* paragraphs are not pages: what failed is counted, not numbered */
+  if(r.prog){r.prog.unread=[];r.prog.textUnread=res.failed.length}
+  return r;
+}
 function piReadResult(r){
   return r.kind==='workouts'?{kind:'workouts',value:r.value,flags:r.flags,model:r.model}
     :{kind:'program',prog:piFromStructure(r.value,r.flags),model:r.model};

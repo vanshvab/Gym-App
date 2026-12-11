@@ -115,13 +115,35 @@ await t('when the paid reply was refused, the call still counts — with what bo
   ok(Math.abs(row.usd-want)<1e-9,'usd '+row.usd+' want '+want);
 });
 await t('both fail the check: off with a reason, nothing cached, next try asks again',async()=>{
-  const S=await stand(); CALLS=[]; PLAN={deepseek:'{"kind":"program","days":[]}',claude:'{"nope":1}'};
+  const S=await stand(); CALLS=[]; PLAN={deepseek:'{"kind":"program","days":[{"name":"D1","items":"x"}]',claude:'{"nope":1}'};
   const r=await S.call('POST','import/structure',{kind:'program',text:'D1 Bench 3x8'},S.me);
   is(r.data,{off:true,reason:'shape',limit:null,retry:null});
   is(S.DB.db.prepare('SELECT COUNT(*) n FROM ai_cache').get().n,0,'a refused answer is not cached: ');
   CALLS=[]; PLAN={deepseek:P};
   is((await S.call('POST','import/structure',{kind:'program',text:'D1 Bench 3x8'},S.me)).data.ok,true);
   is(CALLS.length,1);
+});
+/* A bought guide read in parts (data/program-import.js): most of its pages
+   are prose. Reading one is a true answer — no exercises — not a failure:
+   it is not sent on to the second model, and the phone hears 'empty'. */
+await t('a part with no exercises is "empty": one model asked, not two',async()=>{
+  const S=await stand(); CALLS=[]; PLAN={deepseek:'{"kind":"program","name":"","days":[],"unknownText":[]}',claude:P};
+  const r=await S.call('POST','import/structure',{kind:'program',text:'Chapter 2. Sleep well and eat enough protein.'},S.me);
+  is(r.data,{off:true,reason:'empty'});
+  is(CALLS.map(c=>c.who),['deepseek'],'the second model is not asked: ');
+  const n=S.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n;
+  is(n,1,'counted once: ');
+});
+/* "The reader didn't answer" (Ivan, 11 Dec): a 26-page PDF's text went in
+   one request and the 400 said nothing the phone could use. Too long now
+   has its own code, and the limit with it. */
+await t('text past the limit: 400 import.too_long with the limit, nothing spent',async()=>{
+  const S=await stand(); CALLS=[];
+  const r=await S.call('POST','import/structure',{kind:'auto',text:'Bench 3x8\n'.repeat(4000)},S.me);
+  is([r.status,r.data],[400,{error:{code:'import.too_long',max:20000}}]);
+  const b=await S.call('POST','import/structure',{kind:'diary',text:'x'},S.me);
+  is([b.status,b.data],[400,{error:{code:'import.bad_body'}}],'any other bad body: ');
+  is(CALLS.length,0);
 });
 await t('the same picture twice is one call',async()=>{
   const S=await stand(); CALLS=[]; PLAN={deepseek:P};

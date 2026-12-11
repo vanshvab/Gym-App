@@ -34,7 +34,7 @@ function viewProgImport(){
     hero,
     '<input type="file" id="pi_file" hidden accept="image/*,.pdf,.xlsx,.xls,.xlsm,.ods,.numbers,.csv,.tsv,.txt,.md,text/plain,text/csv,application/pdf" multiple onchange="piFile(this)">'+
     '<p class="piapps">'+esc(tr('Наприклад, з'))+' <b>Hevy</b>, <b>Strong</b>, <b>Fitbod</b> '+esc(tr('чи'))+' <b>Google Sheets</b></p>',
-    uiList([uiRow({label:'Тренування, вага, заміри з файлів',onclick:'importFilesSheet()',chev:true}),
+    uiList([uiRow({label:'Тренування, вага, заміри з файлів',cls:'wk-wrap',onclick:'importFilesSheet()',chev:true}),
             uiRow({label:'Відновити резервну копію',onclick:'importSheet()',chev:true})],'Не програма, а історія?'))});
 }
 /* Empty field: the button pastes from the clipboard. Something in it: the
@@ -77,7 +77,7 @@ function piPaste(){
   if(!k){toast('Додай посилання чи текст');return}
   if(k==='link')return piLink(piUrlIn(v)||v);
   if(k==='key')return piHevy(v);
-  piRun(()=>readProgramText(v,'auto'));
+  piRun(step=>readProgramText(v,'auto',step));
 }
 function piPickFile(){const i=$('#pi_file');if(!i)return;i.value='';i.click()}
 /* ---------- reading ----------
@@ -91,16 +91,21 @@ function piReadHtml(){
   /* the kit's wait (spinner + words, a live status, still under reduce-motion) */
   if(r.state==='busy')return'<div class="pistate">'+
     uiWait(r.n?t('imp.readingN',{n:r.n,of:r.of}):t(r.step==='prepare'?'imp.prepare':'imp.reading'))+
-    '<p>'+esc(t('imp.readingSub'))+'</p></div>';
+    '<p>'+esc(t(r.of>1&&r.parts?'imp.readingParts':'imp.readingSub'))+'</p></div>';
+  /* Try again only where trying again can help: not for a file that will
+     never fit, a scan, a switched-off consent or a server not set up. */
+  const again=['empty','unset','long','longText','scan','consent'].indexOf(r.why)<0;
   return'<div class="pistate bad" role="alert">'+icon('warn',22,0,true)+
-    '<b>'+esc(t('imp.failTitle'))+'</b><p>'+esc((PI_WHY_TXT[r.why]||PI_WHY_TXT.down)())+'</p>'+
-    uiStack(r.why!=='empty'&&r.why!=='unset'?uiBtn(t('imp.retry'),'piRetry()','primary'):'',uiBtn(t('imp.byHand'),'piByHand()',''))+'</div>';
+    '<b>'+esc(t('imp.failTitle'))+'</b><p>'+esc((PI_WHY_TXT[r.why]||PI_WHY_TXT.down)(r.info||{}))+'</p>'+
+    uiStack(again?uiBtn(t('imp.retry'),'piRetry()','primary'):'',uiBtn(t('imp.byHand'),'piByHand()',''))+'</div>';
 }
 let PI_LAST=null;   // the last read, to try again
 /* Why a read failed and what a flagged row is about, in words. Spelled out
    key by key so test/strings.test.js can see every key in use. */
 const PI_WHY_TXT={offline:()=>t('imp.why_offline'),limit:()=>t('imp.why_limit'),unset:()=>t('imp.why_unset'),
-  shape:()=>t('imp.why_shape'),down:()=>t('imp.why_down'),signin:()=>t('imp.why_signin'),empty:()=>t('imp.why_empty')};
+  shape:()=>t('imp.why_shape'),down:()=>t('imp.why_down'),signin:()=>t('imp.why_signin'),empty:()=>t('imp.why_empty'),
+  long:i=>i.pages?t('imp.why_long',{pages:i.pages,max:i.max}):t('imp.why_longText'),longText:()=>t('imp.why_longText'),
+  scan:()=>t('imp.why_scan'),slow:()=>t('imp.why_slow'),consent:()=>t('imp.why_consent'),refused:()=>t('imp.why_refused')};
 const PI_FLAG_TXT={sets:()=>t('imp.f_sets'),reps:()=>t('imp.f_reps'),'reps-order':()=>t('imp.f_reps-order'),
   rir:()=>t('imp.f_rir'),rpe:()=>t('imp.f_rpe'),rest:()=>t('imp.f_rest'),'low-conf':()=>t('imp.f_low-conf'),
   'no-sets':()=>t('imp.f_no-sets'),'not-a-number':()=>t('imp.f_not-a-number'),'raw-differs':()=>t('imp.f_raw-differs'),
@@ -123,11 +128,11 @@ function piRun(job){
     if(!NAV.length||NAV[NAV.length-1].screen!=='progImport')go('progImport');
     piState({state:'busy',step:'prepare'});
     try{
-      const r=await job(function(step,n,of){piState({state:'busy',step:step,n:n,of:of})});
+      const r=await job(function(step,n,of,parts){piState({state:'busy',step:step,n:n,of:of,parts:!!parts})});
       if(r.kind==='workouts'){piState(null);return piGotWorkouts(r)}
       piState(null); piGot([r.prog]);
     }catch(e){
-      piState({state:'error',why:e&&e.why||'down'});
+      piState({state:'error',why:e&&e.why||'down',info:e&&e.info||null});
     }
   });
 }
@@ -145,13 +150,15 @@ async function piFile(inp){
       if(r.kind==='workouts')wk=r; else progs.push(r.prog);
     }
     for(let i=0;i<rest.length;i++){
-      const f=rest[i], r=await readProgramFile(f,(st)=>step(st,rest.length>1?i+1:0,rest.length),'auto');
+      /* one file: its own parts' progress; several: which file is being read */
+      const f=rest[i], r=await readProgramFile(f,(st,pn,pof)=>rest.length>1?step(st,i+1,rest.length):step(st,pn||0,pof||0,(pof||0)>1),'auto');
       if(r.kind==='workouts')wk=r; else{if(r.prog.days.length===1&&!r.prog.days[0].name)r.prog.days[0].name=piDayName(f.name);progs.push(r.prog)}
     }
     if(wk&&!progs.length)return wk;
     const days=[]; progs.forEach(p=>p.days.forEach(d=>days.push(d)));
     if(!days.some(d=>d.items.length)){const e=new Error('empty');e.why='empty';throw e}
-    return{kind:'program',prog:{name:progs.length===1?progs[0].name:'',days:days,unknownText:[].concat.apply([],progs.map(p=>p.unknownText||[])),_file:files[0].name}};
+    return{kind:'program',prog:{name:progs.length===1?progs[0].name:'',days:days,unknownText:[].concat.apply([],progs.map(p=>p.unknownText||[])),
+      unread:[].concat.apply([],progs.map(p=>p.unread||[])),pics:[].concat.apply([],progs.map(p=>p.pics||[])),_file:files[0].name}};
   };
   if(needsAi)return piRun(job);
   /* tables only: read here, no model, no consent needed */
@@ -253,6 +260,11 @@ function piGot(progs){
 function piOpen(i){
   PIMP.draft=programDraft(PIMP.progs[i]);
   PIMP.draft.unknownText=PIMP.progs[i].unknownText||[];
+  /* pages of a long document the reader could not make out, or that hold only
+     pictures: named on the check so nothing is lost without a word */
+  PIMP.draft.unread=PIMP.progs[i].unread||[];
+  PIMP.draft.pics=PIMP.progs[i].pics||[];
+  PIMP.draft.textUnread=PIMP.progs[i].textUnread||0;
   piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
@@ -318,6 +330,10 @@ function viewProgReview(){
     }),(d.name||'')+(d.weekday!=null?'':'')));
   });
   if((dr.unknownText||[]).length)parts.push(uiList(dr.unknownText.map(x=>uiRow({raw:true,label:esc(x)})),t('imp.notPlaced')));
+  const pages=(dr.unread||[]).map(g=>g.from===g.to?t('imp.unreadPage',{n:g.from}):t('imp.unreadPages',g))
+    .concat((dr.pics||[]).map(g=>g.from===g.to?t('imp.picPage',{n:g.from}):t('imp.picPages',g)))
+    .concat(dr.textUnread?[t('imp.unreadText',{n:dr.textUnread})]:[]);
+  if(pages.length)parts.push(uiList(pages.map(x=>uiRow({raw:true,cls:'wk-wrap',label:esc(x)})),t('imp.unreadTitle')));
   const bar=uiBtn(need?t('imp.createN',{n:need}):t('imp.create'),'piBuild()','primary',need?' disabled':'');
   return uiScreen({title:t('imp.reviewTitle'),body:uiStack.apply(null,parts),bar:bar});
 }

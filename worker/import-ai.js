@@ -4,6 +4,9 @@
        text?:   up to IMP.text characters (a pasted program, a PDF's words),
        images?: up to IMP.images pictures, data:image/jpeg|png|webp;base64 }
    → { ok:true, value, flags, dropped, model, cached }  the checked shape
+   → { off:true, reason:'empty' }                      read, and it holds no exercises
+   → 400 { error:{ code:'import.too_long', max } }      text past IMP.text (the phone
+                                                       sends a long PDF in parts)
    → { off:true, reason }                              nothing usable; the app
                                                        says so and offers retry
                                                        or building by hand
@@ -102,20 +105,36 @@ export function importCheck(text, kind) {
   return o.kind === 'workouts' ? IS.checkWorkoutsStructure(o) : IS.checkProgramStructure(o);
 }
 
+/* A reading of a page that holds no exercises (a foreword, a chapter on
+   sleep — most of a bought guide) is a true answer, not a failed one: it is
+   neither retried on the second model nor charged twice, and the phone is
+   told 'empty' so it can go on to the next part of the document. */
+function importRead(text, kind) {
+  const c = importCheck(text, kind);
+  return c.ok || c.reason === 'empty';
+}
+
 export async function importStructureRoute(env, me, body, dep) {
   const d = importBody(body);
-  if (!d) return dep.bad('Очікується текст або до ' + IMP.images + ' зображень');
+  /* Codes, never sentences: the phone says it in the person's language
+     (data/program-import.js piWhyOf). Too long gets its own code — the phone
+     reads a long document in parts and must never hear "try again later"
+     for a text that will never fit. */
+  if (!d) {
+    const long = body && typeof body === 'object' && typeof body.text === 'string' && body.text.length > IMP.text;
+    return dep.bad(long ? { code: 'import.too_long', max: IMP.text } : { code: 'import.bad_body' });
+  }
   const plan = IMP_PLAN[d.images.length ? 'image' : 'text'];
   if (!dep.aiPlanReady(env, plan).length) return dep.json({ off: true, reason: 'unset' });
   const r = await dep.aiAsk(env, me, 'import', importPrompt(d), {
     plan, images: d.images, next: true, json: true,
     maxTokens: IMP.maxTokens, inChars: IMP.text + 4000, timeout: IMP.timeout,
     hash: await dep.aiHash('structure:v2:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
-    valid: txt => importCheck(txt, d.kind).ok,
+    valid: txt => importRead(txt, d.kind),
   });
   if (r.off) return dep.json({ off: true, reason: r.reason, limit: r.limit || null, retry: r.retry || null });
   const c = importCheck(r.text, d.kind);
-  if (!c.ok) return dep.json({ off: true, reason: 'shape' });
+  if (!c.ok) return dep.json({ off: true, reason: c.reason === 'empty' ? 'empty' : 'shape' });
   return dep.json({ ok: true, value: c.value, flags: c.flags, dropped: c.dropped,
     model: r.model || null, cached: !!r.cached });
 }
