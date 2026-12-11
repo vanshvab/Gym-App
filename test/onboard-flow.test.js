@@ -20,9 +20,10 @@
         from the code);
      4. the two emphasis lists are still the app's own (domain/programs.js).
 
-   Until T43 and T44 move week.js and stations.js into domain/, the
-   prototype's own files are handed in under the names onboard-flow.js calls
-   (weekSuggest, weekBuild, STATIONS, STATION_PRESET).
+   Until T43 moves week.js into domain/, the prototype's own file is handed in
+   under the names onboard-flow.js calls (weekSuggest, weekBuild). The stations
+   are the app's own (domain/stations.js, T44); the prototype's copy only
+   feeds OLD, for --parity.
 
    Not here: the pairs of zones read off the program logic (walk.js --repo
    runs focus-table.js over the app, minutes long); those stay with the
@@ -30,13 +31,14 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..'), PROTO=path.join(ROOT,'design','redesign','prototype','onboarding');
 const ctx=vm.createContext({console});
-for(const f of ['week.js','stations.js','flow.js'])vm.runInContext(fs.readFileSync(path.join(PROTO,f),'utf8'),ctx,{filename:f});
+for(const f of ['week.js','stations.js','flow.js'])vm.runInContext(fs.readFileSync(path.join(PROTO,f),'utf8'),ctx,{filename:f});   // OLD: the prototype, for --parity
+vm.runInContext(fs.readFileSync(path.join(ROOT,'public','js','domain','stations.js'),'utf8'),ctx,{filename:'domain/stations.js'});
 /* A week is built from its settings alone (no clock, no chance), and an
    emphasis or the prototype's own run asks for the same week again: each is
    built once. Both sides read the same builder, so the comparison stays fair. */
 vm.runInContext('(function(){const b=OBW.build,memo=new Map();OBW.build=function(cfg){const k=JSON.stringify(cfg);'+
   'if(!memo.has(k))memo.set(k,JSON.stringify(b(cfg)));return JSON.parse(memo.get(k))}})();',ctx);
-vm.runInContext('var weekSuggest=OBW.suggest, weekBuild=OBW.build, STATIONS=OBS.ST, STATION_PRESET=OBS.PRESET;',ctx);
+vm.runInContext('var weekSuggest=OBW.suggest, weekBuild=OBW.build; OBS={ST:STATIONS,PRESET:STATION_PRESET,need:stationNeed,available:stationsAvailable,ALT:STATION_ALT,altOk:stationAltOk};',ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT,'public','js','domain','onboard-flow.js'),'utf8'),ctx,{filename:'onboard-flow.js'});
 const G=n=>vm.runInContext(n,ctx);
 const OLD=G('OBF'), S=G('OBS');

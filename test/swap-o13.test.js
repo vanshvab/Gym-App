@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
-  'domain/activities.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/session-time.js','domain/recovery.js'];
+  'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/explain.js','domain/swap.js','domain/session-time.js','domain/recovery.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,render:()=>{},openLog:()=>{},
@@ -56,6 +56,15 @@ t('a taken Smith machine takes every Smith movement with it, a taken cable stack
     });
     ok(checked>0,eq+' nothing checked');
   });
+});
+t('with the station list: a taken rack takes every movement that needs the rack, and a machine squat is still offered',()=>{
+  fresh();
+  const sq=byName('Back Squat');
+  is(A.swapStation(sq),'rack');
+  const c=A.swapCandidates(sq.id,{busy:true,max:60});
+  ok(c.length>0,'something is offered');
+  c.forEach(k=>ok(A.stationNeed(ex(k.id)).indexOf('rack')<0,'offered '+k.id+' which needs the rack'));
+  ok(c.some(k=>ex(k.id).eq==='machine'||ex(k.id).eq==='dumbbell'),'a machine or dumbbell stand-in exists');
 });
 t('busy leaves the free-weight and machine answers that are not the taken station',()=>{
   fresh();

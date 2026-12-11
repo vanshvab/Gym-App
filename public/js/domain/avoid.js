@@ -95,10 +95,12 @@ const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
    profile used to write the empty record into the state, which the sync
    then carried as a change nobody had made. gymEdit() attaches it. */
 const GYM_DEFAULTS={eq:{},no:[],asked:false};
+/* `have` is the answer to "what stands in your gym", a list of station ids (domain/stations.js). null means it was
+   never asked, which blocks nothing; [] is an answer too — "nothing" — and blocks everything that needs a station. */
 function gymState(){
   const g=ST.profile&&ST.profile.gym;
-  if(!g)return{eq:{},no:[],asked:false};
-  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked};
+  if(!g)return{eq:{},no:[],asked:false,have:null};
+  return{eq:g.eq||{},no:g.no||[],asked:!!g.asked,have:Array.isArray(g.have)?g.have:null};
 }
 function gymEdit(){
   const p=ST.profile;
@@ -162,6 +164,12 @@ function exBlocked(exId){
   const g=gymState();
   if(g.no.indexOf(exId)>=0)return{why:'gone'};            // this machine is not in the gym
   if(!hasEq(e.eq))return{why:'eq',eq:e.eq};
+  /* The stations the gym has (T44): a movement is out when it needs one that is not there. `station` is the first
+     missing one, so the screen can say which. */
+  if(g.have){
+    const miss=stationsMissing(e,g.have);
+    if(miss.length)return{why:'station',station:miss[0],stations:miss};
+  }
   const all=(e.pri||[]).concat(e.sec||[]);
   /* A limb out of action first: it rules out the most and is the least
      ambiguous thing the person said. */
@@ -293,7 +301,7 @@ function fixDay(slots){
     if(alt){
       used.push(alt);
       out.push(Object.assign({},s,{exId:alt}));
-      notes.push({from:s.exId,to:alt,why:b.why,area:b.area,eq:b.eq});
+      notes.push({from:s.exId,to:alt,why:b.why,area:b.area,eq:b.eq,station:b.station});
       return;
     }
     if(b.why==='injury'||b.why==='limb'||b.why==='limbEq'){
@@ -301,7 +309,7 @@ function fixDay(slots){
       return;                                   // removed, not replaced
     }
     out.push(s);
-    notes.push({from:s.exId,to:null,why:b.why,area:b.area,eq:b.eq});
+    notes.push({from:s.exId,to:null,why:b.why,area:b.area,eq:b.eq,station:b.station});
   });
   if(!out.length&&slots.length){
     const keep=slots[slots.length-1];

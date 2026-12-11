@@ -43,6 +43,7 @@ const ARRAYS={
   'supps.stack':   'pick',
   'food.fav':      'pick',
   'profile.gym.no':'pick',
+  'profile.gym.have':'pick',
   'profile.inj':   'pick',
   'profile.limb':  'pick',
   'profile.events':'pick',

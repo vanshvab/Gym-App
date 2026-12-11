@@ -697,6 +697,7 @@ const SYNC_PICKS=[
   ['supps','stack'],        // what I take
   ['food','fav'],           // my favourite foods
   ['profile','gym','no'],   // the machines my gym does not have
+  ['profile','gym','have'], // the stations my gym has (T44): the whole list is one answer, empty included
   ['profile','inj'],        // what hurts
   ['profile','limb'],       // a limb out of action
   ['profile','events'],     // what changed in my life (removed by index: splice)

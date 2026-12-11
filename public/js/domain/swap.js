@@ -43,11 +43,17 @@ const swapBase=x=>x&&(x.varOf||x.id);
    piece of kit each, so a taken one takes every movement on it. A machine is
    one station per movement family (the leg press is not the lat pulldown).
    Free weights are not a station: a taken dumbbell rack is not a thing.
-   When the station list of T44 (stations.js) arrives, this is the one place
-   to hand over to its need(ex). */
+   Everything else asks the station list of T44 (stations.js). */
 function swapStation(e){
   if(!e)return null;
-  if(typeof stationNeed==='function'){const s=stationNeed(e);if(s)return s}
+  /* A Smith machine and a cable stack stay one piece of kit each: the gym's columns and the crossover are the one
+     taken area to the person at the door, whatever the finer station list says. */
+  if(e.eq==='smith'||e.eq==='cable')return e.eq;
+  /* With the stations (T44): the thing somebody can be standing at is the first need that is not loose weight —
+     a rack, a bench, a machine, a cable column. Loose weight is not "busy" as a station; a movement that needs
+     only that falls through to the older rule below, which knows the classes. */
+  const need=stationNeed(e).map(id=>STATIONS.find(x=>x.id===id)).filter(x=>x&&x.group!=='free'&&x.group!=='small'&&x.group!=='cardio');
+  if(need.length)return need[0].id;
   if(e.eq==='smith'||e.eq==='cable')return e.eq;
   if(e.eq==='machine')return'machine:'+(e.g||swapBase(e));
   return null;
