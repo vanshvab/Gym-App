@@ -556,7 +556,7 @@ async function syncPush(){
         const server=await syncUnpack(got.enc,got.data);
         syncApply(syncCombine(server));
         CL().rev=got.rev; CL().hash=null; CL().syncedAt=got.updated_at; save();
-        if(typeof render==='function')render();
+        if(typeof renderBg==='function')renderBg();
       }
       return await syncPush();
     }finally{SYNCFIX=false}
@@ -579,7 +579,7 @@ async function syncPush(){
       const server=await syncUnpack(err.data.enc,err.data.data);
       syncApply(syncCombine(server));
       CL().rev=err.data.rev; CL().hash=null; save();
-      if(typeof render==='function')render();
+      if(typeof renderBg==='function')renderBg();
       return syncPush();
     }
     throw err;
@@ -609,7 +609,7 @@ async function syncPull(){
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
   CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
   save();
-  if(typeof render==='function')render();
+  if(typeof renderBg==='function')renderBg();
   return syncPush();
 }
 /* One at a time; a change made while one runs is sent right after it. */

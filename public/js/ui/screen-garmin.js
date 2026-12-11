@@ -133,7 +133,7 @@ async function garminSync(force){
       since=r.next||since; more=!!r.more;
     }
     if(since!==(+ST.settings.garminAt||0)){ST.settings.garminAt=since;save()}
-    if(n&&!force)render();
+    if(n&&!force)renderBg();
   }finally{GBUSY=false}
   return n;
 }
@@ -201,7 +201,7 @@ function garminBack(){
   const said={connected:t('garmin.back_connected'),full:t('garmin.back_full'),denied:t('garmin.back_denied'),expired:t('garmin.back_expired'),taken:t('garmin.back_taken'),error:t('garmin.back_error')};
   toast(said[known.indexOf(k)>=0?k:'error'],{kind:k==='connected'?'ok':k==='full'?'info':'bad'});
   TAB='me';NAV=[{screen:'garmin',params:{}}];GSTAT=null;
-  garminLoad().then(function(){render();if(k==='connected')garminSync(true)});
+  garminLoad().then(function(){renderBg();if(k==='connected')garminSync(true)});
 }
 if(typeof window!=='undefined'){
   window.addEventListener('load',function(){setTimeout(function(){try{garminBack()}catch(e){}try{garminSync()}catch(e){}},800)});

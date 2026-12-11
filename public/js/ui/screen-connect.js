@@ -19,7 +19,7 @@ function ndDataGroup(){
    soon as it is known and stays without one when the server cannot say. */
 function connectOpen(){
   go('connect');GSTAT=null;CSTAT=null;
-  Promise.all([garminLoad(),claudeLoad()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')render()});
+  Promise.all([garminLoad(),claudeLoad()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')renderBg()});
 }
 function viewConnect(){
   const row=(ic,name,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub||''),onclick:fn,chev:true});

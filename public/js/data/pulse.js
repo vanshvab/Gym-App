@@ -42,7 +42,7 @@ function appBadge(){
    until the new one is here, so a refresh is never a flash of "Loading". */
 async function crewQuiet(k){
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
-  try{const d=await api(route);CREWDATA[k]=d;if(CREW===k&&!CHAT)render()}catch(e){}
+  try{const d=await api(route);CREWDATA[k]=d;if(CREW===k&&!CHAT)renderBg()}catch(e){}
 }
 
 let PULSEBUSY=false;
@@ -83,7 +83,7 @@ async function chatTick(){
   const lastId=m=>{const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
   if(lastId(fresh)===lastId(CHAT.data))return;
   CHAT.data=fresh;
-  const t=$('#thread'); if(!t){render();return}
+  const t=$('#thread'); if(!t){renderBg();return}
   const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<160;
   t.innerHTML=tr(chatThread());
   if(nearEnd)chatToEnd(true);

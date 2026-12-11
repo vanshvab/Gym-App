@@ -34,7 +34,7 @@ async function loadCrew(){
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
   try{CREWDATA[k]=await api(route)}catch(e){CREWDATA[k]=null}
   delete CREWBUSY[k];
-  if(CREW===k)render();
+  if(CREW===k)renderBg();
 }
 
 /* ---------- feed ---------- */

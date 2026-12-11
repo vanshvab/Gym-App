@@ -121,6 +121,11 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   previous place with its scroll — `ui/nav.js`. No close writes a tab or an empty stack by hand. A sheet that leads to
   a screen is in `SHEET_RETURN`, so the screen's Back reopens it; a section names its parent sheet in its backlink.
   `test/nav-back.test.js` opens every stacked screen from its parent, old design and beta, and closes it.
+- A redraw nobody tapped for — the sync, a 409 merged in, Garmin, a list or a thread arriving, anything after an
+  `await` or on a timer — calls `renderBg()` (`app.js`), never `render()`: while a field has the focus it waits for
+  the typing to end and carries what was typed into the new drawing. `render()` is for a tap (P0, 11 Dec: the sync
+  replaced the weight field under Ivan's finger). `test/typing-survives.test.js` types into every field of every
+  screen, signed in, while another device saves and every timer runs.
 - A popup never opens over another. `sheet()` replaces what is in the one `#scrim`, so the next step is either a screen
   of its own or new content in the same sheet — never a second one on top.
 - A sheet that holds an input does not change height while the keyboard is open: it is pinned to the keyboard inset

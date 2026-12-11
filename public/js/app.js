@@ -75,8 +75,9 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
-let NAVDEPTH=0;
+let NAVDEPTH=0, BGOWED=false, BGT=0;
 function render(){
+  BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
   tabsApply();
   /* A row left hanging open would survive a redraw with no way to close it:
@@ -186,6 +187,45 @@ function render(){
   else if(now!==was&&(was==='log'||now==='finish'||pushed))window.scrollTo(0,0);
   SCREEN=now;SCREENTAB=TAB;saveUI();navHistory();
 }
+
+/* ---------- redraws nobody asked for ----------
+   A redraw that comes from the background — the sync bringing another
+   device's state, a 409 merged in, Garmin's new records, a list that finished
+   loading — never takes a field from under the person typing in it (P0,
+   Ivan, 11 Dec: the weight field on Health closed its keyboard and emptied
+   itself a moment after "82," — the sync's render() replaced the field).
+   render() stays what a tap calls: the person asked for the new screen.
+   Everything that redraws on its own calls renderBg():
+     - while a field has the focus it only notes that a redraw is owed;
+     - the owed one runs once the typing is over (the focus left every field
+       and the tap that took it away is done, so a tap on Record still lands
+       on Record), or with the next render() of any kind;
+     - what was typed and not yet saved is carried into the new drawing:
+       a field drawn again with the same id and still as drawn gets it back.
+   test/typing-survives.test.js holds it for every field of every screen. */
+function renderBgTyping(){
+  const a=document.activeElement;
+  return !!(a&&a!==document.body&&document.contains(a)&&typeof vvTyping==='function'&&vvTyping(a));
+}
+function renderBg(){
+  if(renderBgTyping()){BGOWED=true;return false}
+  /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
+  const kept=[];
+  document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
+    if(!/^(checkbox|radio|file|hidden)$/.test(e.type)&&e.value!==e.defaultValue)kept.push([e.id,e.value]);
+  });
+  render();
+  kept.forEach(function(k){
+    const e=document.getElementById(k[0]);
+    if(e&&e.value===e.defaultValue&&e.value!==k[1]){e.value=k[1];e.dispatchEvent(new Event('input',{bubbles:true}))}
+  });
+  return true;
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('focusout',function(){
+  if(!BGOWED)return;
+  clearTimeout(BGT);
+  BGT=setTimeout(function(){if(BGOWED&&!renderBgTyping())renderBg()},400);
+});
 function applyTheme(){
   const t=ST.settings.theme;
   if(t)document.documentElement.setAttribute('data-theme',t);
