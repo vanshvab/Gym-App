@@ -94,6 +94,13 @@ function fitDaysToTime(daysIn,budget,scale){
   const removedSlots=[];let removedSets=0;
   const room=(s,dir)=>{const ex=exById(s.exId);if(!ex)return 99;
     return Math.min.apply(null,(ex.pri||[]).map(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0?(dir[k]||0)-L.mev:99}).concat([99]))};
+  /* share of MEV a muscle keeps without slot s; muscles with no MEV claim never limit */
+  const left=(s,dir)=>{const ex=exById(s.exId);if(!ex)return 99;
+    return Math.min.apply(null,(ex.pri||[]).map(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0?((dir[k]||0)-s.sets)/L.mev:99}).concat([99]))};
+  /* how far under MEV slot s's muscle is (negative = short) */
+  const short=(s,dir)=>{const ex=exById(s.exId);if(!ex)return 0;
+    return Math.min.apply(null,(ex.pri||[]).map(k=>{const L=lm(k);return L&&!L.opt&&L.mev>0?(dir[k]||0)-L.mev:99}).concat([99]))};
+  const orig=new Map();days.forEach(d=>d.slots.forEach(x=>orig.set(x,x.sets)));
   const stuck={};
   let guard=2000;
   for(;;){
@@ -108,15 +115,36 @@ function fitDaysToTime(daysIn,budget,scale){
     /* 2 */ s=byRoom(d.slots.filter(x=>x.sets>TIME.floor));
     if(s){s.sets--;removedSets++;continue}
     /* 3 */ if(d.slots.length>1){
-      const iso=d.slots.filter(x=>kind(x)==='isolation'),pool=d.slots;
-      const top=Math.max.apply(null,pool.map(x=>room(x,dir)));
-      const tied=pool.filter(x=>room(x,dir)===top);
+      /* The movement whose muscle keeps the largest share of its MEV once it
+         is gone. "Most room above MEV" took the muscle least short, so with
+         every muscle under MEV the day's only chest press went and two curls
+         stayed: chest once a week (algorithm audit A1, P1-7). */
+      const pool=d.slots, keep=x=>left(x,dir);
+      const top=Math.max.apply(null,pool.map(keep));
+      const tied=pool.filter(x=>keep(x)===top);
       const pick=last(tied.filter(x=>kind(x)==='isolation'))||last(tied);
       d.slots.splice(d.slots.indexOf(pick),1);
       removedSlots.push({exId:pick.exId,sets:pick.sets,day:d.name});continue;
     }
     stuck[over.i]=1;
   }
+  /* Minutes a removed movement left on the day go back to the sets cut from
+     the movements kept — never past what was written — the muscle furthest
+     under its MEV first. Ul4 at 60 minutes ended its upper days at 52–54 with
+     every upper muscle under MEV (P1-7). */
+  days.forEach(d=>{
+    for(let g=0;g<200;g++){
+      const dir=timeDirect(days), free=budget-dayMinutes(d,scale);
+      /* the reverse of the order things gave (Ivan's rule, T38): compound sets
+         come back before any isolation set does */
+      const cut=d.slots.filter(x=>x.sets<(orig.get(x)||0));
+      const comp=cut.filter(x=>timeKind(exById(x.exId))==='compound');
+      const c=(comp.length?comp:cut).filter(x=>timeSetMin(x)*(scale||1)<=free+1e-9);
+      if(!c.length)break;
+      c.sort((p,q)=>(short(p,dir)-short(q,dir))||(d.slots.indexOf(p)-d.slots.indexOf(q)));
+      c[0].sets++;removedSets--;
+    }
+  });
   const after=timeDirect(days);
   const below=[];
   Object.keys(before).forEach(k=>{
