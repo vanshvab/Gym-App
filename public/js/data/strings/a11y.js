@@ -20,4 +20,5 @@ strings('a11y',{
   dayName:    ['Day name','Назва дня'],
   message:    ['Message','Повідомлення'],
   bodyMap:    ['Muscle map: tap a muscle to open it','Карта мʼязів: торкнись мʼяза, щоб відкрити'],
+  islandHide: ['Hide the message','Сховати повідомлення'],
 });

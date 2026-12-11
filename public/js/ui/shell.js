@@ -118,26 +118,75 @@ function toast(msg,opt){
   const title=opt.sub?tr(msg):'', body=opt.sub?tr(opt.sub):tr(msg);
   el.innerHTML='<span class="iwell">'+icon(ic,20,0,true)+'</span>'+
     '<span class="itext">'+(title?'<b>'+esc(title)+'</b>':'')+'<span class="ibody'+(title?'':' solo')+'">'+esc(body)+'</span></span>'+
-    (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'');
-  if(opt.action)el.querySelector('.iact').onclick=function(){el.remove();opt.action.fn()};
-  el.onclick=function(e){if(!e.target.closest||!e.target.closest('.iact'))hide()};
-  /* Flick it down to dismiss. */
-  let y0=null;
-  if(el.addEventListener){
-    el.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
-    el.addEventListener('touchmove',e=>{if(y0==null)return;const dy=Math.max(0,e.touches[0].clientY-y0);
-      el.style.transform='translateX(-50%) translateY('+dy+'px)'},{passive:true});
-    el.addEventListener('touchend',e=>{if(y0==null)return;const dy=(e.changedTouches[0]||{}).clientY-y0;y0=null;
-      if(dy>24)hide();else el.style.transform=''});
-  }
+    (opt.action?'<button class="iact">'+esc(tr(opt.action.label))+'</button>':'')+
+    /* VoiceOver cannot swipe the island away: it gets a button of its own. */
+    '<button type="button" class="vh ihide" aria-label="'+esc(t('a11y.islandHide'))+'"></button>';
+  if(opt.action)el.querySelector('.iact').onclick=function(e){if(islandJustSwiped(el))return;el.remove();clearTimeout(TOASTT);opt.action.fn()};
+  const hb=el.querySelector&&el.querySelector('.ihide'); if(hb)hb.onclick=function(e){e.stopPropagation();hide()};
+  el.onclick=function(e){if(islandJustSwiped(el))return;if(!e.target.closest||!e.target.closest('.iact'))hide()};
   document.body.appendChild(el);
   toastFit(el);
-  function hide(){el.classList.add('out');setTimeout(()=>el.remove(),260)}
+  islandSwipe(el,hide,restart);
+  function hide(to){
+    clearTimeout(TOASTT);
+    if(!el.parentNode)return;
+    if(islandCalm()){el.remove();return}
+    /* Swiped away: it leaves the way the finger threw it, not down. */
+    if(to){el.style.transition='transform .2s ease-in,opacity .2s ease-in';el.style.transform=to;el.style.opacity='0'}
+    else el.classList.add('out');
+    setTimeout(()=>el.remove(),260);
+  }
+  function restart(){clearTimeout(TOASTT);TOASTT=setTimeout(hide,ISLAND_MS)}
   /* An event (a record, a finished block) is a moment, not a status: it opens
-     wider out of the Island, stays longer and gives one light tap where the
-     phone can. */
+     wider out of the Island and gives one light tap where the phone can. */
   if(kind==='event')haptic('ok');else if(kind==='bad')haptic('bad');
-  TOASTT=setTimeout(hide,opt.action?7000:kind==='event'?4200:2800);
+  restart();
+}
+/* How long the island stays: 4.5 s for every kind, Undo included — long
+   enough to read a line and reach the button, short enough not to sit over
+   the next thing (Ivan, 11 Dec: 4–5 s). */
+const ISLAND_MS=4500;
+function islandJustSwiped(el){return !!el.swipedAt&&Date.now()-el.swipedAt<400}
+function islandCalm(){return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+/* The island is thrown away with a finger: up, down or sideways. A swipe only
+   hides it — what the message is about stays done (a deleted set stays
+   deleted; Undo is the button). The island takes the gesture itself
+   (touch-action:none in its CSS), so the page under it never scrolls, and it
+   waits while it is held. A tap is still a tap: under 8 px of travel nothing
+   moves and the click goes to Undo or hides the island as before. */
+function islandSwipe(el,hide,restart){
+  if(!el.addEventListener)return;
+  let x0=null,y0=null,dx=0,dy=0,id=null;
+  const SLOP=8, GONE=40, base='translateX(-50%)';
+  el.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    x0=e.clientX;y0=e.clientY;dx=dy=0;id=e.pointerId;el.swiped=false;el.swipedAt=0;clearTimeout(TOASTT);
+  });
+  el.addEventListener('pointermove',function(e){
+    if(x0==null||e.pointerId!==id)return;
+    dx=e.clientX-x0;dy=e.clientY-y0;
+    if(!el.swiped&&Math.hypot(dx,dy)<SLOP)return;
+    if(!el.swiped){el.swiped=true;try{el.setPointerCapture(id)}catch(_){};el.style.animation='none';el.style.transition='none'}
+    el.style.transform=base+' translate('+dx+'px,'+dy+'px)';
+    el.style.opacity=String(Math.max(.3,1-Math.hypot(dx,dy)/240));
+  });
+  function end(e){
+    if(x0==null||e.pointerId!==id)return;
+    x0=y0=null;
+    if(!el.swiped){restart();return}
+    /* a click that follows this pointerup belongs to the swipe, not to Undo;
+       the next finger down clears it, so a tap right after still undoes */
+    el.swiped=false;el.swipedAt=Date.now();
+    if(Math.abs(dx)>=GONE||Math.abs(dy)>=GONE*0.6){
+      const W=window.innerWidth||400, H=window.innerHeight||800;
+      hide(Math.abs(dx)>Math.abs(dy)?base+' translate('+(dx>0?W:-W)+'px,'+dy+'px)':base+' translate('+dx+'px,'+(dy>0?H/3:-H/3)+'px)');
+    }else{
+      el.style.transition=islandCalm()?'none':'transform .2s ease-out,opacity .2s ease-out';
+      el.style.transform='';el.style.opacity='';restart();
+    }
+  }
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
 }
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
