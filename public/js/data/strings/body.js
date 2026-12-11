@@ -198,6 +198,7 @@ strings('body',{
 
   /* the camera */
   camTitle:     ['Progress photos', 'Фото прогресу'],
+  addPhotos:    ['Add photos', 'Додати фото'],
   shoot:        ['Take photo', 'Зробити фото'],
   gallery:      ['From gallery', 'З галереї'],
   ghost:        ['Last photo as a guide', 'Минуле фото як підказка'],

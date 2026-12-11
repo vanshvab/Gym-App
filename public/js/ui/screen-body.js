@@ -352,7 +352,7 @@ function bodyPhotos(){
   const l=bpList();
   let h='<div class="sectitle">'+esc(tr('Фото'))+'</div><div class="card">';
   if(!l.length)return h+'<p class="sm muted" style="margin:0 0 12px">'+esc(tr('Три кадри — спереду, збоку, ззаду — при тому самому світлі й місці. Через місяць саме вони покажуть, що змінилось.'))+'</p>'+
-    '<button class="btn block primary" onclick="msSheet()">'+icon('plus',18)+esc(tr('Нові заміри'))+'</button></div>';
+    '<button class="btn block primary" onclick="go(\'bpCam\')">'+icon('camera',18)+esc(t('body.addPhotos'))+'</button></div>';
   const v=bpView(), a=v.b||l[0].date, b=v.a&&v.a!==a?v.a:null;
   const row=r=>bpList().find(x=>x.date===r);
   h+='<div class="bhead"><div><span>'+(b?esc(fmtD(b))+' → '+esc(fmtD(a)):esc(fmtD(a)))+'</span></div>'+

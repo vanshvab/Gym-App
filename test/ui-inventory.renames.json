@@ -1,4 +1,6 @@
 [
  {"from":"log|button|Plates","to":"log|button|Load the bar","allowed":"дозвіл Івана, 2026-12-10",
-  "why":"the logger's chip «Диски» became «Як зібрати штангу» (the bar loader); Ivan confirmed it is a rename, 10 Dec"}
+  "why":"the logger's chip «Диски» became «Як зібрати штангу» (the bar loader); Ivan confirmed it is a rename, 10 Dec"},
+ {"from":"body|button|New measurements","to":"body|button|Add photos","allowed":"дозвіл Івана, 2026-12-11",
+  "why":"Photos empty-state button opened the measurements form; it now opens the photos and says so (QA 11 Dec №1). Ivan's yes relayed by the coordinator, 11 Dec 10:03"}
 ]
