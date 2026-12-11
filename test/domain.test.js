@@ -2529,11 +2529,12 @@ t('with no ramp to push the bar, a set on target asks for a rep, then for the ne
   s=B.suggestLoad(id('Lat Pulldown'),m,2,{lo:8,hi:12});
   is([s.w,s.reps,s.k],[62.5,10,'up'],'more in reserve than the target is still read as load');
   ok(B.LOADWHY.steady&&s.why===B.LOADWHY.up);
-  /* in a block the same set gets the answer it always got */
+  /* a block week whose target repeats is the same case (algorithm audit A1, P0-2):
+     the old answer was 30 × 8 'hold' — no progress, and "harder than the target" */
   const blk=started({weeks:6});                    // RIR 3, 3, 2, 2, 1, 0: weeks 1 and 2 share a target
   blk.run(1,0,{'Dumbbell Bench Press':[[30,8,3]],'Cable Fly':[[10,20,3]],'Lat Pulldown':[[60,10,3]]});
   s=blk.B.suggestLoad(id('Dumbbell Bench Press'),blk.m,2,{lo:6,hi:10});
-  is([s.w,s.reps,s.k],[30,8,'hold'],'the rule is the plain plan’s alone');
+  is([s.w,s.reps,s.k],[30,9,'steady'],'a block week with the same target: one more rep at the same load');
 });
 t('the one rest a plain plan takes by itself: a muscle at its limit gets a recovery session and comes back lower',()=>{
   const {B,m,run}=started({run:'plain'});
