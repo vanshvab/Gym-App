@@ -277,6 +277,11 @@ try{
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)
+/* The table of tabs first, then the place: restoreUI() asks tabResolve() whether
+   a saved tab exists, and the beta's Health is not in the classic table that
+   is loaded until tabsApply() runs. Without this a restart from Health landed
+   on Sport (QA 11 Dec, test/resume-tabs.test.js). */
+tabsApply();
 restoreUI();
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)

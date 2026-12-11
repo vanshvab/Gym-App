@@ -39,6 +39,7 @@ function restoreUI(){
   const to=resumeTarget(resumeRead(raw),Date.now(),{
     onboarding:!!onboardStep(),link:uiLinked(),draft:!!ST.draft,
     tab:tabResolve,
+    cold:ndOn()?TABS[0].id:RESUME_COLD_TAB,   // the beta opens its first tab, Health (Ivan, 11 Dec)
     screen:uiKnownScreen});
   if(!to){RESUMED_BY=uiLinked()?'link':'first-run';return}
   RESUMED_BY=to.fresh?'place':ST.draft?'workout':'cold';

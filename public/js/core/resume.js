@@ -23,8 +23,9 @@
      v:1  {tab, at:'log'|'finish'|null, y}   — the logger's place, with no time
 */
 const RESUME_MS=30*60*1000;
-/* The tab a cold start opens. "Health" once it exists (redesign stage 2, T09);
-   until then the gym, as today. */
+/* The tab a cold start opens in the classic design: the gym. The beta opens its
+   first tab, Health (Ivan, 11 Dec) — the caller passes it as has.cold. A workout
+   left open still opens the logger on the gym tab in both. */
 const RESUME_COLD_TAB='train';
 /* Screens that cannot be drawn from saved state alone: the camera, the chat,
    the check of an import, deleting the account, Claude's request for access.
@@ -57,7 +58,7 @@ function resumeRead(raw){
 
 /* rec  a record from resumeRead (or null)
    now  the time, in ms
-   has  {onboarding, link, draft, tab(id) -> {tab, nav} a saved name restores to
+   has  {onboarding, link, draft, cold (the tab a cold start opens, default RESUME_COLD_TAB), tab(id) -> {tab, nav} a saved name restores to
         (nav: screens an alias opens over it) or null, screen(name) -> whether
         the app can draw that screen}
    -> {tab, nav, y, logY, fresh} — where to open; or null when rule 1 or 2
@@ -65,7 +66,7 @@ function resumeRead(raw){
 function resumeTarget(rec, now, has){
   has=has||{};
   if(has.onboarding||has.link)return null;
-  const cold={tab:RESUME_COLD_TAB,nav:[],y:0,logY:0,fresh:false};
+  const cold={tab:has.cold||RESUME_COLD_TAB,nav:[],y:0,logY:0,fresh:false};
   if(!rec)return has.draft?{tab:RESUME_COLD_TAB,nav:[{screen:'log',params:{}}],y:0,logY:0,fresh:false}:cold;
   /* A record naming a screen the app does not have is not a place: it is
      dropped whole rather than half-drawn. */
