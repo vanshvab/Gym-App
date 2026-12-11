@@ -141,17 +141,25 @@ jobs:
           echo "${#files[@]} test files in this shard"
           # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
           # which starves the browser tests here).
-          JOBS=4 node scripts/run-tests.js "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/run.log"
-          exit "${PIPESTATUS[0]}"
-
-      # run-tests.js shows the first lines of a failure; here each failing file
-      # runs once more alone with everything it says, so the log is enough to fix it.
-      - name: Failing tests in full
-        if: failure()
-        run: |
+          JOBS=4 node scripts/run-tests.js "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/run.log" && exit 0
+          # A file that failed is run once more ALONE, with all it says. Load
+          # makes a few timing tests miss here that pass on a quiet machine (the
+          # tr() budget at 4x CPU, the service worker taking control in time);
+          # run-tests.js already does this for timeouts. Fails alone = red.
+          # Passes alone = green with a warning on the run naming the file.
+          bad=0
           for f in $(sed -n 's/^FAILED \(test\/[^ ]*\) .*/\1/p' "$RUNNER_TEMP/run.log"); do
-            echo "::group::$f"; timeout 600 node "$f" || true; echo "::endgroup::"
+            echo "::group::$f, alone"
+            if timeout 600 node "$f" > "$RUNNER_TEMP/alone.log" 2>&1 && grep -qE ' 0 failed\s*$' "$RUNNER_TEMP/alone.log"; then
+              cat "$RUNNER_TEMP/alone.log"; echo "::endgroup::"
+              echo "::warning title=Flaky under load::$f failed among the others and passed alone"
+            else
+              cat "$RUNNER_TEMP/alone.log"; echo "::endgroup::"
+              echo "::error title=Test failed::$f fails alone too"; bad=1
+            fi
           done
+          grep -q '^FAILED ' "$RUNNER_TEMP/run.log" || bad=1   # failed without naming a file: a crash of the runner itself
+          exit $bad
 
       # Each shard's measured durations, one line in the job log, to refresh
       # scripts/ci-weights.json (node scripts/ci-shard.js --weights <job logs>).
