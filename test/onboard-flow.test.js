@@ -43,6 +43,7 @@ vm.runInContext('(function(){const b=OBW.build,memo=new Map();OBW.build=function
 vm.runInContext('(function(){const b=weekBuild,memo=new Map();weekBuild=function(cfg){const k=JSON.stringify(cfg);'+
   'if(!memo.has(k))memo.set(k,JSON.stringify(b(cfg)));return JSON.parse(memo.get(k))}})();'+
   'OBS={ST:STATIONS,PRESET:STATION_PRESET,need:stationNeed,available:stationsAvailable,ALT:STATION_ALT,altOk:stationAltOk};',ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT,'public','js','domain','session-time.js'),'utf8'),ctx,{filename:'domain/session-time.js'});
 vm.runInContext(fs.readFileSync(path.join(ROOT,'public','js','domain','onboard-flow.js'),'utf8'),ctx,{filename:'onboard-flow.js'});
 const G=n=>vm.runInContext(n,ctx);
 const OLD=G('OBF'), S=G('OBS');
@@ -57,6 +58,16 @@ const TODAY='2026-12-10';
 const subsets=xs=>xs.reduce((r,x)=>r.concat(r.map(s=>s.concat([x]))),[[]]).filter(s=>s.length);
 const sportSets=subsets(['strength','run','bike','swim','other']).concat([['none']]);
 
+t('sets a session holds come from the app\'s one time model: 3 · 6 · 9 · 14 · 20 for the five ranges (T59; audit A1, P1-8)',function(){
+  /* What the first run would have shown: "up to 6 · 11 · 16 · 24 · 33 sets" from
+     the old 2.75 min a set, against what the time model keeps of a real day.
+     Expected numbers: docs/redesign/tasks.md T59 — the prototype's setsIn, the
+     middle of each range less the 8 minutes of a start, over 4.5 minutes a set
+     of a mixed day (claude/time-rule-t38.md): (25−8)/4.5 → 3, (37−8)/4.5 → 6,
+     (52−8)/4.5 → 9, (75−8)/4.5 → 14, (100−8)/4.5 → 20. */
+  const got=[20,30,45,60,90].map(m=>F.program({place:'big',mins:{strength:m}},4).cap);
+  if(JSON.stringify(got)!=='[3,6,9,14,20]')throw new Error('sets per session '+JSON.stringify(got));
+});
 t('the registry: seven questions in order, each with its field and its condition',function(){
   const ids=F.Q.map(q=>q.id).join();
   if(ids!=='sports,goal,level,event,place,week,body')throw new Error('questions '+ids);
@@ -198,12 +209,12 @@ const ANSWERS={
  'Пропустив усе після першого екрана':{sports:['strength']},
  '16 років, хоче «сушку»':{sports:['strength'],goal:'lose',level:{strength:'new'},place:'big',sex:'m',bday:'2010-03-01',height:175,weight:70}};
 const DOC=[
-  ['Новачок у залі, масонабір','6','Пн сила Full Body; Чт сила Full Body; Сб сила Full Body','—','fb3 × 3 · до 24 сетів','масонабір'],
-  ['Досвідчений, зал, сушка','6','Вт сила Upper; Чт сила Lower; Пт сила Upper; Нд сила Lower','—','ul4 × 4 · до 24 сетів','сушка'],
+  ['Новачок у залі, масонабір','6','Пн сила Full Body; Чт сила Full Body; Сб сила Full Body','—','fb3 × 3 · до 14 сетів','масонабір'],
+  ['Досвідчений, зал, сушка','6','Вт сила Upper; Чт сила Lower; Пт сила Upper; Нд сила Lower','—','ul4 × 4 · до 14 сетів','сушка'],
   ['Зал 4 + плавання 3, масонабір, двічі на день','6','Пн плав. довге; Вт сила Lower; Ср сила Upper; Чт плав. легке; Пт сила Lower → плав. легке; Нд сила Upper','—','ul4 × 4','масонабір'],
   ['Зал 5 + вело 2, рекомпозиція','6','Пн сила Lower; Вт сила Upper; Ср вело легке; Чт сила Lower; Пт сила Upper; Нд сила Upper → вело легке','—','ul4 × 5','рекомпозиція'],
   ['Усього потроху: зал 3, біг 2, вело 1, плавання 1','6','Пн сила Full Body → плав. легке; Вт біг легке; Ср вело легке; Чт сила Full Body; Пт біг легке; Сб сила Full Body','—','fb3 × 3','підтримка'],
-  ['Дім із гантелями, схуднення, 3 × до 30 хв','6','Пн сила Full Body; Чт сила Full Body; Сб сила Full Body','—','db4 × 3 · до 6 сетів','сушка'],
+  ['Дім із гантелями, схуднення, 3 × до 30 хв','6','Пн сила Full Body; Чт сила Full Body; Сб сила Full Body','—','db4 × 3 · до 3 сетів','сушка'],
   ['Вдома без обладнання, підтримка','6','Пн сила Full Body; Чт сила Full Body','—','bw3 × 2','підтримка'],
   ['Вулиця: турнік і бруси, рекомпозиція','6','Вт сила Upper; Чт сила Lower; Пт сила Upper; Нд сила Lower','—','yard4 × 4','рекомпозиція'],
   ['Бігунка, півмарафон, 4 бігові + 2 силові','7','Пн біг легке; Вт біг швидке; Ср сила Full Body; Чт біг легке; Сб біг довге; Нд сила Full Body','—','fb3 × 2','підтримка'],
