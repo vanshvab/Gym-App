@@ -118,16 +118,26 @@ function thrPropose(date){
   const best=(l,f)=>l.reduce((b,a)=>{const v=f(a);return v>0&&(!b||v>b.v)?{v:v,a:a}:b},null);
   const out=[], add=(kind,sport,was,v,a)=>out.push({kind:kind,sport:sport,was:was,v:v,act:a?a.id:null,date:a?a.date:null});
 
+  /* A FIRST power or pace threshold (none in force) is read only off a session
+     that was hard by heart rate: its average at least zone 4 of the threshold
+     heart rate in force (≥ 94 %, ZONES.hr). The best average of an easy ride
+     is not a test — on the owner's history a 22-min spin at 122 bpm gave
+     "88 W", and a threshold set too low multiplies every Load by its square
+     (A3 audit, D4). A session with no heart rate proves nothing. Against a
+     threshold already in force the rule is unchanged: higher by the margin. */
+  const hard=a=>{const thr=hrOn(a.date,'all').thr;return a.hr>0&&thr>0&&zoneOf('hr',a.hr/thr)>=4};
   const bp=best(win.filter(a=>(a.type==='bike'||a.type==='spin')&&!isEbike(a)&&a.dur>=20),a=>a.pw);
   if(bp){const v=Math.round(bp.v*0.95), cur=thrAt('power','bike',date);
-    if(cur==null||v>=cur*1.03)add('power','bike',cur,v,bp.a)}
+    if(cur==null?hard(bp.a):v>=cur*1.03)add('power','bike',cur,v,bp.a)}
 
   const br=best(win.filter(a=>(a.type==='run'||a.type==='treadmill')&&a.dur>=30&&a.dist>0&&flatRun(a)),a=>a.dist*1000/(a.dur*60));
-  if(br){const cur=thrAt('pace','run',date); if(cur==null||br.v>cur)add('pace','run',cur,br.v,br.a)}
+  if(br){const cur=thrAt('pace','run',date); if(cur==null?hard(br.a):br.v>cur)add('pace','run',cur,br.v,br.a)}
 
-  /* the threshold heart rate from the same sessions that gave power or pace */
+  /* the threshold heart rate from the same sessions that gave power or pace,
+     only above the one in force — the app's estimate included: compared with
+     a typed value alone, with none typed anything passed (122 under 172) */
   const bh=best([bp&&bp.a,br&&br.a].filter(Boolean),a=>a.hr);
-  if(bh){const cur=thrAt('hr','all',date); if(cur==null||bh.v>cur)add('hr','all',cur,bh.v,bh.a)}
+  if(bh){const cur=hrOn(date,'all').thr; if(cur==null||bh.v>cur)add('hr','all',cur,bh.v,bh.a)}
 
   /* critical swim speed: (400 − 200) / (t400 − t200), Wakayoshi 1992 */
   const swim=d=>win.filter(a=>a.type==='swim'&&a.dur>0&&Math.abs((a.dist||0)-d)<=0.02)
