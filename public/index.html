@@ -1181,6 +1181,122 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .bubw{align-self:flex-end;color:var(--dim);font-size:11px;margin:2px 2px 6px}
 .bubw.you{align-self:flex-start}
 .bubw.pend{opacity:.55}
+/* The crew's new look — three concepts behind viewOf('crew.look'), beta only (ui/crew-look.js, 🎨F). */
+.cl-root .iconbtn,.cl-chat .iconbtn,.cl-chat .btn.send{width:var(--tap);height:var(--tap);min-height:var(--tap)}
+.cl-chat .composer textarea{min-height:var(--tap);border-radius:22px}
+.fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
+.cl-big .fava.cl-ava{width:64px;height:64px;font-size:var(--fs-xl)}
+.cl-card .fava.cl-ava{width:72px;height:72px;font-size:var(--fs-xl)}
+.cl-thrd .fava.cl-ava{width:52px;height:52px}
+.fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
+.cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
+.cl-who{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-nm{font-size:var(--fs-md);font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-h{font-size:var(--fs-sm);color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-bio{font-size:var(--fs-sm);color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cl-note{margin:0;padding:0 var(--sp-2);font-size:var(--fs-xs);color:var(--fg-3)}
+.cl-mine{flex:none;max-width:55%;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a person: avatar · words · actions, each in its own column — the actions never sit over the words */
+.cl-person{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-3);row-gap:var(--sp-2);
+  min-height:var(--row-h);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
+.cl-person:last-child{border-bottom:0}
+.cl-acts{display:flex;align-items:center;gap:var(--sp-1)}
+.cl-req{grid-template-areas:"a w m" "a r r"}
+.cl-req>.fava{grid-area:a;align-self:start}
+.cl-req>.cl-who{grid-area:w}
+.cl-req>.cl-more{grid-area:m}
+.cl-reqacts{grid-area:r;display:flex;gap:var(--sp-2)}
+.cl-reqacts .k-btn{flex:1 1 0;min-width:0}
+.cl-wait{flex:none}
+.cl-big{grid-template-columns:minmax(0,1fr) auto;padding:0 var(--sp-2) 0 0}
+.cl-open{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;min-width:0;
+  padding:var(--sp-3) var(--sp-4);background:none;color:inherit;font:inherit;text-align:left}
+.cl-open>svg{color:var(--fg-3)}
+.cl-c .cl-nm{font-size:var(--fs-lg)}
+.cl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
+.cl-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;padding:var(--sp-4) var(--sp-3) var(--sp-3);text-align:center;
+  border-radius:var(--r);background:radial-gradient(120% 80% at 0 0,color-mix(in srgb,#E08A5A 14%,transparent),transparent 60%),var(--tile)}
+.cl-card .cl-who{flex:1 1 auto;align-items:center;width:100%}
+.cl-card .cl-who>*{max-width:100%}
+.cl-card .cl-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cl-cardacts{display:flex;align-items:center;gap:var(--sp-1);width:100%}
+.cl-cardacts .cl-cardmsg{flex:1 1 auto;min-width:0;padding:0 var(--sp-3)}
+/* the list of conversations */
+.cl-thrd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;min-height:72px;
+  padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left}
+.cl-thrd:last-child{border-bottom:0}
+.cl-top{display:flex;align-items:baseline;gap:var(--sp-2);min-width:0}
+.cl-top .cl-nm{flex:1 1 auto;min-width:0}
+.cl-at{flex:none;font-size:var(--fs-xs);color:var(--fg-3)}
+.cl-last{font-size:var(--fs-sm);color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-c .cl-last{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cl-thrd.unread .cl-last{color:var(--fg)}
+.cl-unread{min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:var(--fg);color:var(--bg);font-size:var(--fs-xs);font-weight:700}
+/* a conversation */
+.cl-chat .chathead{gap:var(--sp-2)}
+.cl-chat .thread{gap:0}
+.cl-run{display:flex;align-items:flex-end;gap:var(--sp-2);padding-top:var(--sp-2)}
+.cl-run.me{justify-content:flex-end}
+.cl-runava{flex:none;display:flex}
+.cl-bubs{display:flex;flex-direction:column;gap:2px;max-width:78%;min-width:0}
+.cl-run.me .cl-bubs{align-items:flex-end}
+.cl-run.you .cl-bubs{align-items:flex-start}
+.clb{position:relative;display:flex;flex-direction:column;gap:var(--sp-1);max-width:100%;padding:8px 13px;border-radius:19px;
+  font-size:15px;line-height:1.35;white-space:pre-wrap;word-break:break-word;touch-action:pan-y;transition:transform .18s}
+.clb.sw{transition:none}
+.clb.pend{opacity:.55}
+.clb.arm{box-shadow:0 0 0 2px var(--fg-3)}
+.clb.me.top,.clb.me.mid{border-bottom-right-radius:6px}
+.clb.me.mid,.clb.me.end{border-top-right-radius:6px}
+.clb.you.top,.clb.you.mid{border-bottom-left-radius:6px}
+.clb.you.mid,.clb.you.end{border-top-left-radius:6px}
+.cl-meta{padding:2px 4px 0;font-size:11px;color:var(--fg-3)}
+.cl-day{display:flex;justify-content:center;padding:var(--sp-3) 0 var(--sp-1)}
+.cl-day span{padding:3px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:600;color:var(--fg-2);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.cl-quiet{margin:0;padding:24px 0;text-align:center;font-size:var(--fs-sm);color:var(--fg-3)}
+.cl-off{padding:20px}
+.cl-quote{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 8px;border-left:3px solid currentColor;border-radius:6px;
+  background:color-mix(in srgb,currentColor 12%,transparent);font-size:13px;white-space:normal}
+.cl-quote b{font-weight:600}
+.cl-quote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-compose{flex:none;border-top:1px solid var(--line)}
+.cl-chat .composer{border-top:0}
+.cl-replybar{display:flex;align-items:center;gap:var(--sp-2);padding-top:var(--sp-2)}
+.cl-replybar .cl-quote{flex:1 1 auto;color:var(--fg)}
+.cl-replybar .iconbtn{flex:none}
+.cl-in{align-self:flex-end;display:inline-flex;align-items:center;gap:3px;font-size:11px;color:color-mix(in srgb,currentColor 72%,transparent)}
+/* A — clean: black and white, the iMessage tail */
+.cl-a .clb.me{background:var(--fg);color:var(--bg)}
+.cl-a .clb.you{background:var(--tile);color:var(--fg)}
+.cl-a .clb.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
+.cl-a .clb.me.tail::after{right:-6px;background:var(--fg);clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
+.cl-a .clb.you.tail::after{left:-6px;background:var(--tile);clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
+/* B — warm glass: copper for one's own words, glass for theirs */
+.cl-b .clb.me{background:linear-gradient(135deg,#A4522A,#6E2F1E);color:#FFFFFF}
+.cl-b .clb.you{background:color-mix(in srgb,var(--tile) 84%,transparent);color:var(--fg);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 14%,transparent)}
+.cl-b.cl-chat .chathead{border-bottom:0;padding:0 var(--sp-2);border-radius:var(--r)}
+.cl-b .cl-compose{border-top:0;padding:0 var(--sp-3);border-radius:var(--r) var(--r) 0 0}
+/* C — pattern: square corners, the time inside */
+.cl-c .clb{border-radius:16px}
+.cl-c .clb.me{background:color-mix(in srgb,var(--fg) 90%,var(--bg));color:var(--bg)}
+.cl-c .clb.you{background:var(--tile);color:var(--fg)}
+.cl-c .clb.me.end,.cl-c .clb.me.solo{border-bottom-right-radius:4px}
+.cl-c .clb.you.end,.cl-c .clb.you.solo{border-bottom-left-radius:4px}
+.cl-c.cl-chat .chathead{background:var(--tile);margin:0 calc(-1 * var(--sp-4));padding:0 var(--sp-2)}
+.cl-c .cl-compose{background:var(--tile);margin:0 calc(-1 * var(--sp-4));padding:0 var(--sp-4)}
+/* chat backgrounds — our own, drawn here; nothing fetched */
+.clbg-plain{background:var(--bg)}
+.clbg-dots{background:radial-gradient(color-mix(in srgb,var(--fg) 13%,transparent) 1px,transparent 1.6px) 0 0/18px 18px,var(--bg)}
+.clbg-lines{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fg) 7%,transparent) 0 1px,transparent 1px 16px),var(--bg)}
+.clbg-plates{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%238a8a8f' stroke-opacity='.26' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='28' cy='30' r='14'/%3E%3Ccircle cx='28' cy='30' r='4'/%3E%3Cg transform='rotate(-30 86 84)'%3E%3Crect x='68' y='78' width='6' height='12' rx='1.5'/%3E%3Crect x='98' y='78' width='6' height='12' rx='1.5'/%3E%3Cpath d='M74 84h24'/%3E%3C/g%3E%3Cpath d='M66 28h8l4-8 6 16 4-8h12'/%3E%3Ccircle cx='30' cy='96' r='9'/%3E%3Ccircle cx='30' cy='96' r='2.5'/%3E%3C/svg%3E") 0 0/120px 120px,var(--bg)}
+.clbg-dusk{background:linear-gradient(180deg,color-mix(in srgb,#E08A5A 16%,var(--bg)) 0%,color-mix(in srgb,#7A3B5C 10%,var(--bg)) 45%,var(--bg) 85%)}
+.cl-bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.cl-bgopt{display:flex;flex-direction:column;gap:var(--sp-1);min-height:var(--tap);padding:var(--sp-1);border-radius:var(--r-sm);
+  background:none;color:var(--fg);font:inherit;font-size:var(--fs-xs)}
+.cl-bgopt.on{box-shadow:inset 0 0 0 2px var(--fg)}
+.cl-sw{display:block;width:100%;height:64px;border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px var(--line)}
+.cl-bgname{text-align:center;overflow-wrap:anywhere}
 /* The composer sits above the tab bar and above the keyboard. */
 .composer{position:sticky;z-index:5;display:flex;gap:8px;align-items:flex-end;
   bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
@@ -3702,6 +3818,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/coach.js"></script>
 <script src="js/data/strings/consent.js"></script>
 <script src="js/data/strings/crew.js"></script>
+<script src="js/data/strings/crewlook.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/dist.js"></script>
 <script src="js/data/strings/draft.js"></script>
@@ -3813,6 +3930,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/api.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
+<script src="js/ui/crew-look.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
 <script src="js/data/research.js"></script>
