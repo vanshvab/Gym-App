@@ -1,0 +1,806 @@
+{
+ "range": {
+  "re": "^[D-Kd-k]",
+  "label": "D–K: movements whose English name starts with D to K"
+ },
+ "auditor": "🔎2, catalogue audit D–K",
+ "checked": "2026-12-11",
+ "how": "both frames of every folder looked at by eye, at the pinned commit; a photo is kept only when it shows the same movement, position, grip, number of working limbs and class of equipment",
+ "source": "free-exercise-db (public domain) @ f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
+ "items": {
+  "s_incline_barbell_press": {
+   "photo": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+   "verdict": "ok"
+  },
+  "s_incline_dumbbell_press": {
+   "photo": "Incline_Dumbbell_Press",
+   "verdict": "ok"
+  },
+  "s_dumbbell_bench_press": {
+   "photo": "Dumbbell_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_dip": {
+   "photo": "Parallel_Bar_Dip",
+   "verdict": "ok"
+  },
+  "s_front_squat": {
+   "photo": "Front_Barbell_Squat",
+   "verdict": "ok"
+  },
+  "s_hack_squat": {
+   "photo": "Hack_Squat",
+   "verdict": "ok"
+  },
+  "s_deadlift": {
+   "photo": "Barbell_Deadlift",
+   "verdict": "ok"
+  },
+  "s_hip_thrust": {
+   "photo": "Barbell_Hip_Thrust",
+   "verdict": "ok"
+  },
+  "s_face_pull": {
+   "photo": "Face_Pull",
+   "verdict": "ok"
+  },
+  "s_dumbbell_shrug": {
+   "photo": "Dumbbell_Shrug",
+   "verdict": "ok"
+  },
+  "s_dumbbell_curl": {
+   "photo": "Dumbbell_Bicep_Curl",
+   "verdict": "ok"
+  },
+  "s_incline_dumbbell_curl": {
+   "photo": "Incline_Dumbbell_Curl",
+   "verdict": "ok"
+  },
+  "s_hammer_curl": {
+   "photo": "Hammer_Curls",
+   "verdict": "ok"
+  },
+  "s_hanging_leg_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hanging_Leg_Raise",
+   "note": "knees bent to 90 degrees: it is the knee raise, not the straight-leg raise"
+  },
+  "s_decline_bench_press": {
+   "photo": "Decline_Barbell_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_decline_dumbbell_press": {
+   "photo": "Decline_Dumbbell_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_incline_machine_press": {
+   "photo": "Leverage_Incline_Chest_Press",
+   "verdict": "ok"
+  },
+  "s_decline_machine_press": {
+   "photo": "Leverage_Decline_Chest_Press",
+   "verdict": "ok"
+  },
+  "s_floor_press": {
+   "photo": "Floor_Press",
+   "verdict": "ok"
+  },
+  "s_dumbbell_floor_press": {
+   "photo": "Dumbbell_Floor_Press",
+   "verdict": "ok"
+  },
+  "s_kettlebell_floor_press": {
+   "photo": "One-Arm_Kettlebell_Floor_Press",
+   "verdict": "ok",
+   "note": "one arm shown; same press"
+  },
+  "s_dumbbell_fly": {
+   "photo": "Dumbbell_Flyes",
+   "verdict": "ok"
+  },
+  "s_incline_dumbbell_fly": {
+   "photo": "Incline_Dumbbell_Flyes",
+   "verdict": "ok"
+  },
+  "s_incline_cable_fly": {
+   "photo": "Incline_Cable_Flye",
+   "verdict": "ok"
+  },
+  "s_high_to_low_cable_fly": {
+   "photo": "Cable_Crossover",
+   "verdict": "ok"
+  },
+  "s_incline_cable_press": {
+   "photo": "Incline_Cable_Chest_Press",
+   "verdict": "ok"
+  },
+  "s_incline_push_up": {
+   "photo": "Incline_Push-Up",
+   "verdict": "ok"
+  },
+  "s_decline_push_up": {
+   "photo": "Decline_Push-Up",
+   "verdict": "ok"
+  },
+  "s_deficit_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pushups",
+   "note": "a plain push-up on the floor, hands not raised"
+  },
+  "s_iso_lateral_chest_press": {
+   "photo": "Leverage_Chest_Press",
+   "verdict": "ok"
+  },
+  "s_knee_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pushups",
+   "note": "a full push-up on the toes"
+  },
+  "s_iso_lateral_lat_pulldown": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Full_Range-Of-Motion_Lat_Pulldown",
+   "note": "a cable pulldown, not the plate-loaded lever machine"
+  },
+  "s_iso_lateral_row": {
+   "photo": "Leverage_Iso_Row",
+   "verdict": "ok"
+  },
+  "s_kettlebell_row": {
+   "photo": "Alternating_Kettlebell_Row",
+   "verdict": "ok"
+  },
+  "s_inverted_row": {
+   "photo": "Inverted_Row",
+   "verdict": "ok"
+  },
+  "s_feet_elevated_inverted_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Inverted_Row",
+   "note": "feet at floor level, not raised"
+  },
+  "s_dumbbell_pullover": {
+   "photo": "Bent-Arm_Dumbbell_Pullover",
+   "verdict": "ok"
+  },
+  "s_incline_dumbbell_shrug": {
+   "photo": "Middle_Back_Shrug",
+   "verdict": "replaced",
+   "was": "Dumbbell_Shrug",
+   "note": "chest-down on an incline bench, dumbbells hanging"
+  },
+  "s_isometric_neck_hold": {
+   "photo": "Isometric_Neck_Exercise_-_Front_And_Back",
+   "verdict": "ok"
+  },
+  "s_dumbbell_scaption_raise": {
+   "photo": "Dumbbell_Scaption",
+   "verdict": "ok"
+  },
+  "s_dumbbell_upright_row": {
+   "photo": "Standing_Dumbbell_Upright_Row",
+   "verdict": "ok"
+  },
+  "s_dumbbell_shoulder_press": {
+   "photo": "Standing_Dumbbell_Press",
+   "verdict": "replaced",
+   "was": "Dumbbell_Shoulder_Press",
+   "note": "standing press, dumbbells at the shoulders"
+  },
+  "s_dumbbell_push_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Dumbbell_Press",
+   "note": "a strict standing press, no leg drive"
+  },
+  "s_kettlebell_press": {
+   "photo": "Alternating_Kettlebell_Press",
+   "verdict": "ok"
+  },
+  "s_front_raise": {
+   "photo": "Front_Dumbbell_Raise",
+   "verdict": "ok"
+  },
+  "s_ez_bar_curl": {
+   "photo": "EZ-Bar_Curl",
+   "verdict": "ok"
+  },
+  "s_incline_hammer_curl": {
+   "photo": "Incline_Hammer_Curls",
+   "verdict": "ok"
+  },
+  "s_drag_curl": {
+   "photo": "Drag_Curl",
+   "verdict": "ok"
+  },
+  "s_high_cable_curl": {
+   "photo": "Overhead_Cable_Curl",
+   "verdict": "replaced",
+   "was": "High_Cable_Curls",
+   "note": "standing between two high pulleys"
+  },
+  "s_ez_bar_preacher_curl": {
+   "photo": "Preacher_Curl",
+   "verdict": "ok",
+   "note": "EZ bar on a preacher bench, enlarged and checked"
+  },
+  "s_dumbbell_preacher_curl": {
+   "photo": "One_Arm_Dumbbell_Preacher_Curl",
+   "verdict": "ok"
+  },
+  "s_incline_cable_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Biceps_Cable_Curl",
+   "note": "a standing cable curl, no incline bench"
+  },
+  "s_hammer_preacher_curl": {
+   "photo": "Preacher_Hammer_Dumbbell_Curl",
+   "verdict": "ok"
+  },
+  "s_dumbbell_skull_crusher": {
+   "photo": "Lying_Dumbbell_Tricep_Extension",
+   "verdict": "ok"
+  },
+  "s_dumbbell_kickback": {
+   "photo": "Tricep_Dumbbell_Kickback",
+   "verdict": "ok"
+  },
+  "s_jm_press": {
+   "photo": "JM_Press",
+   "verdict": "ok"
+  },
+  "s_diamond_push_up": {
+   "photo": "Push-Ups_-_Close_Triceps_Position",
+   "verdict": "ok"
+  },
+  "s_ez_bar_skull_crusher": {
+   "photo": "EZ-Bar_Skullcrusher",
+   "verdict": "ok"
+  },
+  "s_incline_skull_crusher": {
+   "photo": "Incline_Barbell_Triceps_Extension",
+   "verdict": "ok"
+  },
+  "s_farmers_walk": {
+   "photo": "Farmers_Walk",
+   "verdict": "ok",
+   "note": "farmer handles in the photo; same carry"
+  },
+  "s_dead_hang": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pullups",
+   "note": "a pull-up (the bug Ivan saw)"
+  },
+  "s_hand_gripper": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Olympic_Plate_Hand_Squeeze",
+   "note": "a plate pinch squeeze, not a gripper"
+  },
+  "s_finger_curl": {
+   "photo": "Finger_Curls",
+   "verdict": "ok"
+  },
+  "s_goblet_squat": {
+   "photo": "Goblet_Squat",
+   "verdict": "ok",
+   "note": "kettlebell in the photo; same hold and squat"
+  },
+  "s_dumbbell_squat": {
+   "photo": "Dumbbell_Squat",
+   "verdict": "ok"
+  },
+  "s_kettlebell_goblet_squat": {
+   "photo": "Goblet_Squat",
+   "verdict": "ok"
+  },
+  "s_dumbbell_lunge": {
+   "photo": "Dumbbell_Lunges",
+   "verdict": "ok"
+  },
+  "s_dumbbell_split_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Split_Squat_with_Dumbbells",
+   "note": "rear foot on a bench: a Bulgarian split squat"
+  },
+  "s_front_foot_elevated_split_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Split_Squat_with_Dumbbells",
+   "note": "rear foot on a bench, the opposite of this movement"
+  },
+  "s_dumbbell_step_up": {
+   "photo": "Dumbbell_Step_Ups",
+   "verdict": "replaced",
+   "was": "Step-up_with_Knee_Raise",
+   "note": "dumbbells at the sides, stepping onto a bench"
+  },
+  "s_dumbbell_thruster": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Squat",
+   "note": "a dumbbell squat with the weights at the sides, no press"
+  },
+  "s_jump_squat": {
+   "photo": "Freehand_Jump_Squat",
+   "verdict": "ok"
+  },
+  "s_heels_elevated_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bodyweight_Squat",
+   "note": "heels flat on the floor"
+  },
+  "s_dumbbell_romanian_deadlift": {
+   "photo": "Stiff-Legged_Dumbbell_Deadlift",
+   "verdict": "ok",
+   "note": "stiff-legged photo; hinge with soft knees, same lift"
+  },
+  "s_good_morning": {
+   "photo": "Good_Morning",
+   "verdict": "ok"
+  },
+  "s_deficit_deadlift": {
+   "photo": "Deficit_Deadlift",
+   "verdict": "ok"
+  },
+  "s_dumbbell_deadlift": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Stiff-Legged_Dumbbell_Deadlift",
+   "note": "a stiff-legged deadlift"
+  },
+  "s_kettlebell_deadlift": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_One-Legged_Deadlift",
+   "note": "a single-leg deadlift"
+  },
+  "s_dumbbell_leg_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_Leg_Curls",
+   "note": "a leg curl machine"
+  },
+  "s_glute_ham_raise": {
+   "photo": "Glute_Ham_Raise",
+   "verdict": "replaced",
+   "was": "Natural_Glute_Ham_Raise",
+   "note": "on the glute-ham developer"
+  },
+  "s_dumbbell_hip_thrust": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Hip_Thrust",
+   "note": "a barbell"
+  },
+  "s_glute_bridge": {
+   "photo": "Butt_Lift_Bridge",
+   "verdict": "ok"
+  },
+  "s_donkey_kick": {
+   "photo": "Glute_Kickback",
+   "verdict": "ok"
+  },
+  "s_hip_abduction_machine": {
+   "photo": "Thigh_Abductor",
+   "verdict": "ok"
+  },
+  "s_glute_focused_back_extension": {
+   "photo": "Hyperextensions_Back_Extensions",
+   "verdict": "ok",
+   "note": "plain 45-degree extension; same machine and range"
+  },
+  "s_kettlebell_swing": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "One-Arm_Kettlebell_Swings",
+   "note": "one arm; the two-hand swing is this movement"
+  },
+  "s_frog_pump": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Butt_Lift_Bridge",
+   "note": "a glute bridge with the feet flat and knees in line"
+  },
+  "s_fire_hydrant": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_donkey_calf_raise": {
+   "photo": "Donkey_Calf_Raises",
+   "verdict": "ok",
+   "note": "partner on the back in the photo; same position"
+  },
+  "s_dumbbell_calf_raise": {
+   "photo": "Standing_Dumbbell_Calf_Raise",
+   "verdict": "ok"
+  },
+  "s_dumbbell_calf_jump": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_decline_crunch": {
+   "photo": "Decline_Crunch",
+   "verdict": "ok"
+  },
+  "s_decline_sit_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Decline_Crunch",
+   "note": "a crunch, the trunk never comes up"
+  },
+  "s_dead_bug": {
+   "photo": "Dead_Bug",
+   "verdict": "ok"
+  },
+  "s_hollow_hold": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Jackknife_Sit-Up",
+   "note": "a jackknife sit-up"
+  },
+  "s_hanging_knee_raise": {
+   "photo": "Hanging_Leg_Raise",
+   "verdict": "ok"
+  },
+  "s_dumbbell_side_bend": {
+   "photo": "Dumbbell_Side_Bend",
+   "verdict": "ok"
+  },
+  "s_flutter_kick": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Flutter_Kicks",
+   "note": "prone on a bench (a reverse flutter kick), this one is done on the back"
+  },
+  "s_hip_adduction_machine": {
+   "photo": "Thigh_Adductor",
+   "verdict": "ok"
+  },
+  "s_external_rotation": {
+   "photo": "External_Rotation_with_Cable",
+   "verdict": "ok"
+  },
+  "s_dumbbell_external_rotation": {
+   "photo": "External_Rotation",
+   "verdict": "ok"
+  },
+  "s_internal_rotation": {
+   "photo": "Cable_Internal_Rotation",
+   "verdict": "ok"
+  },
+  "s_dumbbell_reverse_curl": {
+   "photo": "Standing_Dumbbell_Reverse_Curl",
+   "verdict": "ok"
+  },
+  "s_full_can_raise": {
+   "photo": "Dumbbell_Scaption",
+   "verdict": "ok",
+   "note": "scaption photo, thumbs up; the full can raise is this movement"
+  },
+  "s_jefferson_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Stiff-Legged_Dumbbell_Deadlift",
+   "note": "a flat-back stiff-legged deadlift"
+  },
+  "s_deadlift_high_pull": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Snatch_Pull",
+   "note": "a snatch pull: wide grip, the bar never reaches the chest"
+  },
+  "s_decline_dumbbell_fly": {
+   "photo": "Decline_Dumbbell_Flyes",
+   "verdict": "ok"
+  },
+  "s_downward_dog": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dragon_flag": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Flat_Bench_Lying_Leg_Raise",
+   "note": "a lying leg raise, hips stay on the bench"
+  },
+  "s_dragonfly": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_snatch": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "One-Arm_Kettlebell_Snatch",
+   "note": "a kettlebell, and only the start of the lift"
+  },
+  "s_elbow_to_knee": {
+   "photo": "Elbow_to_Knee",
+   "verdict": "ok"
+  },
+  "s_feet_up_bench_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Bench_Press_-_Medium_Grip",
+   "note": "feet on the floor"
+  },
+  "s_floor_triceps_dip": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dips_-_Triceps_Version",
+   "note": "a dip on parallel bars"
+  },
+  "s_frog_jump": {
+   "photo": "Frog_Hops",
+   "verdict": "ok"
+  },
+  "s_front_lever_hold": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_front_lever_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Front_Leg_Raises",
+   "note": "a standing leg swing"
+  },
+  "s_full_squat": {
+   "photo": "Barbell_Full_Squat",
+   "verdict": "ok"
+  },
+  "s_glute_kickback_on_floor": {
+   "photo": "Glute_Kickback",
+   "verdict": "ok"
+  },
+  "s_gorilla_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Alternating_Kettlebell_Row",
+   "note": "narrow stance, bells hanging: an alternating row, not the gorilla row"
+  },
+  "s_handstand_hold": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Handstand_Push-Ups",
+   "note": "the two frames play a handstand push-up"
+  },
+  "s_handstand_push_up": {
+   "photo": "Handstand_Push-Ups",
+   "verdict": "ok"
+  },
+  "s_hang_clean": {
+   "photo": "Hang_Clean",
+   "verdict": "ok"
+  },
+  "s_hang_snatch": {
+   "photo": "Hang_Snatch",
+   "verdict": "ok"
+  },
+  "s_heel_taps": {
+   "photo": "Alternate_Heel_Touchers",
+   "verdict": "ok"
+  },
+  "s_high_knee_skips": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_high_knees": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_hollow_rock": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Jackknife_Sit-Up",
+   "note": "a jackknife sit-up"
+  },
+  "s_jump_shrug": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Clean_Shrug",
+   "note": "a clean shrug, feet on the floor"
+  },
+  "s_jumping_jack": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Star_Jump",
+   "note": "a star jump from a squat"
+  },
+  "s_jumping_lunge": {
+   "photo": "Split_Jump",
+   "verdict": "ok"
+  },
+  "s_kettlebell_around_the_world": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_Halo",
+   "note": "file does not exist upstream (404), and a halo is another movement"
+  },
+  "s_kettlebell_clean": {
+   "photo": "Two-Arm_Kettlebell_Clean",
+   "verdict": "ok"
+  },
+  "s_kettlebell_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Bicep_Curl",
+   "note": "dumbbells"
+  },
+  "s_kettlebell_halo": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_Halo",
+   "note": "file does not exist upstream (404)"
+  },
+  "s_kettlebell_high_pull": {
+   "photo": "Kettlebell_Sumo_High_Pull",
+   "verdict": "ok"
+  },
+  "s_kettlebell_snatch": {
+   "photo": "One-Arm_Kettlebell_Snatch",
+   "verdict": "ok"
+  },
+  "s_kipping_pull_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pullups",
+   "note": "a strict pull-up"
+  },
+  "s_knee_raise_parallel_bars": {
+   "photo": "Knee_Hip_Raise_On_Parallel_Bars",
+   "verdict": "ok"
+  },
+  "s_kneeling_band_pulldown": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kneeling_High_Pulley_Row",
+   "note": "a cable, not a band"
+  },
+  "s_horizontal_leg_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Leg_Press",
+   "note": "a 45-degree sled"
+  },
+  "s_kettlebell_sumo_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Plie_Dumbbell_Squat",
+   "note": "a dumbbell"
+  },
+  "s_kettlebell_thruster": {
+   "photo": "Kettlebell_Thruster",
+   "verdict": "ok"
+  },
+  "s_incline_dumbbell_squeeze_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_hand_release_push_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_kettlebell_chest_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_kroc_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_ez_bar_pullover": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_radial_deviation": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_pronation_and_supination": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_front_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_lateral_step_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_heel_elevated_goblet_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_kettlebell_sumo_deadlift": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_deficit_reverse_lunge": {
+   "photo": "Elevated_Back_Lunge",
+   "verdict": "added",
+   "note": "barbell in the photo; same lunge from a raised platform"
+  },
+  "s_hack_squat_calf_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_hanging_oblique_knee_raise": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_incline_reverse_crunch": {
+   "photo": "Decline_Reverse_Crunch",
+   "verdict": "added",
+   "note": "reverse crunch on an inclined bench, holding the top"
+  },
+  "s_elevated_feet_plank": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_extended_plank": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_half_kneeling_cable_chop": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_dumbbell_chop": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_kettlebell_windmill": {
+   "photo": "Kettlebell_Windmill",
+   "verdict": "added",
+   "note": "kettlebell overhead, hinge to the side"
+  },
+  "s_foam_rolling": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_elliptical": {
+   "photo": null,
+   "verdict": "none",
+   "note": "Elliptical_Trainer shows it, left to the cardio rows owner"
+  },
+  "s_jump_rope": {
+   "photo": null,
+   "verdict": "none",
+   "note": "Rope_Jumping shows it, left to the cardio rows owner"
+  }
+ }
+}
