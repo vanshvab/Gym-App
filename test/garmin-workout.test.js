@@ -40,7 +40,7 @@ t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a supe
     {messageIndex:3,intensity:0,wktStepName:'Back Squat',durationType:29,durationValue:5,exerciseCategory:28,exerciseName:6},
     {messageIndex:4,intensity:1,durationType:0,durationValue:180000},
     {messageIndex:5,durationType:6,durationValue:3,targetValue:2},
-    {messageIndex:6,intensity:0,wktStepName:'Barbell Curl',durationType:29,durationValue:10,exerciseCategory:7},
+    {messageIndex:6,intensity:0,wktStepName:'Barbell Curl',durationType:29,durationValue:10,exerciseCategory:7,exerciseName:3},  // curl/barbellBicepsCurl = 3 in the FIT profile 21.223 (11 Dec catalogue audit)
     {messageIndex:7,intensity:0,wktStepName:'Rope Pushdown',durationType:29,durationValue:12,exerciseCategory:30},
     {messageIndex:8,intensity:1,durationType:0,durationValue:60000},
     {messageIndex:9,durationType:6,durationValue:6,targetValue:3}]);
