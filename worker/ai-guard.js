@@ -45,25 +45,46 @@ export function guardLimits(env) {
   };
 }
 
-/* null to go ahead, or why not: 'burst' | 'share'. `own` is the reservation
-   already written for this call ({usd}); it is taken back out of the counts.
+/* null to go ahead, or { no: 'burst' | 'share', retry } — why not, and how
+   many ms until this account may ask again. `own` is the reservation already
+   written for this call ({ id, usd }); it is left out of the counts (by id;
+   without one, one call is taken off).
+   The refusal and its wait come from ONE reading of the account's calls.
+   They used to come from two: aiGuard counted and refused, then index.js
+   counted the minute again to pick the wait — and in between a refused
+   sibling released its reservation (a long PDF reads three parts at once) or
+   a call aged out of the minute, the second count came out at the limit, and
+   a person refused for a minute was told to wait an hour (11 Dec).
+   The wait is exact: a window frees when the call that put it at its limit
+   leaves it, not a whole minute or hour later.
    The fourth argument (the day's signal budget, which index.js still passes)
    is ignored on purpose: the cap is the account's own, see above. */
 export async function aiGuard(env, me, own) {
   const G = guardLimits(env), t = Date.now();
+  const oid = own && own.id || '';
+  const one = own && !oid ? 1 : 0, mine = own ? (own.usd || 0) : 0;
+  const rows = (await env.DB.prepare(
+    `SELECT created_at FROM ai_calls WHERE user_id = ?1 AND created_at > ?2 AND id != ?3 ORDER BY created_at DESC`
+  ).bind(me.id, t - 3600e3, oid).all()).results || [];
   const r = await env.DB.prepare(
-    `SELECT SUM(created_at > ?2) AS m, SUM(created_at > ?3) AS h,
-            COALESCE(SUM(usd), 0) AS usd
-       FROM ai_calls WHERE user_id = ?1 AND created_at > ?4`
-  ).bind(me.id, t - 60e3, t - 3600e3, t - 86400e3).first();
-  const one = own ? 1 : 0, mine = own ? (own.usd || 0) : 0;
-  if ((r.m || 0) - one >= G.perMin || (r.h || 0) - one >= G.perHour) return 'burst';
+    'SELECT COALESCE(SUM(usd), 0) AS usd FROM ai_calls WHERE user_id = ?1 AND created_at > ?2'
+  ).bind(me.id, t - 86400e3).first();
+  /* rows: the account's other calls in the last hour, newest first */
+  const inMin = rows.filter(x => x.created_at > t - 60e3).length - one;
+  const inHour = rows.length - one;
+  /* a window of `span` ms holding `limit` calls frees when the limit-th
+     newest of them leaves it */
+  const frees = (limit, span) => Math.max(1000, (rows[limit - 1 + one] ? rows[limit - 1 + one].created_at : t) + span - t);
+  let wait = 0;
+  if (inMin >= G.perMin) wait = Math.max(wait, frees(G.perMin, 60e3));
+  if (inHour >= G.perHour) wait = Math.max(wait, frees(G.perHour, 3600e3));
+  if (wait) return { no: 'burst', retry: wait };
   if ((r.usd || 0) - mine >= G.userDayUsd) {
     await ownerAlert(env, 'share:' + me.id, `AI: one account reached its daily cap`,
       `Account ${me.id} has spent $${(r.usd || 0).toFixed(4)} on AI in the last 24 hours, ` +
       `its cap ($${G.userDayUsd.toFixed(2)}, AI_USER_DAY_USD). Its further calls are refused until the 24 hours roll on. ` +
       `No person gets near this: look for a loop or a stolen session.`);
-    return 'share';
+    return { no: 'share', retry: 24 * 3600 * 1000 };
   }
   return null;
 }

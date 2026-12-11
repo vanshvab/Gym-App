@@ -14,7 +14,7 @@ import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from 
 import { suppLookupRoute } from './supp-lookup.js';
 import { avatarRoute, avatarTables } from './avatar.js';
 import { importStructureRoute } from './import-ai.js';
-import { aiGuard, aiBudgetWatch, guardLimits, ownerAlert } from './ai-guard.js';
+import { aiGuard, aiBudgetWatch, ownerAlert } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
@@ -425,17 +425,10 @@ async function aiRoom(env, me, own) {
   if ((spent && spent.usd || 0) + (own ? own.usd || 0 : 0) >= L.dayUsdMax) return { no: 'breaker', retry: 3600 * 1000 };
   return null;
 }
-/* The abuse guard's answer with a time on it: past the per-minute count a
-   minute, past the hour's an hour, past one account's share of the day a day. */
+/* The abuse guard (worker/ai-guard.js): null, or { no, retry } — the refusal
+   and its wait read together, from one look at the account's calls. */
 async function aiGuardRoom(env, me, own) {
-  const L = aiLimits(env);
-  const g = await aiGuard(env, me, own, L.dayUsd);
-  if (!g) return null;
-  if (g === 'share') return { no: 'share', retry: 24 * 3600 * 1000 };
-  const m = await env.DB.prepare('SELECT COUNT(*) AS n FROM ai_calls WHERE user_id = ?1 AND created_at > ?2')
-    .bind(me.id, now() - 60e3).first();
-  const perMin = guardLimits(env).perMin;
-  return { no: 'burst', retry: (m && m.n || 0) > perMin ? 60e3 : 3600e3 };
+  return aiGuard(env, me, own, aiLimits(env).dayUsd);
 }
 /* A call is RESERVED before it is made, and the ceilings are checked with the
    reservation already counted. Checked first and written after the answer,
@@ -451,7 +444,7 @@ async function aiReserve(env, me, kind, estUsd, model) {
   ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier).run();
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
-  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { usd });
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd });
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }

@@ -224,7 +224,50 @@ await t('a script, not a person: past the guard\'s calls a minute, refused with 
   await API.aiAsk(env,ME,'import','warm');            /* one call just now */
   history(DB,9,'claude-haiku-5-5','u1',3*1000);        /* nine more in the last 27 s: ten in the minute */
   const r=await API.aiAsk(env,ME,'import','q');
-  is([r.reason,r.limit,r.retry],['limit','burst',60000]);
+  is([r.reason,r.limit],['limit','burst']);
+  /* the wait is when the minute frees, not a flat minute: the tenth call
+     back was made 27 s ago (9 × 3 s), so one leaves the window in 60 − 27 = 33 s */
+  ok(Math.abs(r.retry-33000)<2500,'retry '+r.retry+' want ~33000');
+});
+/* "Try again in 1 hour" for a minute's burst (11 Dec). A long PDF is read
+   three parts at once; when the guard refuses two of them together, each
+   releases its reservation. The refusal and its wait used to be read in two
+   separate counts, and a sibling's release landing between them brought the
+   second count down to the limit — which read as the HOUR window. Here the
+   sibling's reservation is deleted right after the guard first reads the
+   account's calls, exactly where that release fell. */
+await t('a burst refused while a sibling part lets go says minutes, not an hour',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');            /* one call just now */
+  history(DB,8,'claude-haiku-5-5','u1',3*1000);        /* eight more, 3…24 s ago */
+  DB.db.prepare("INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES ('sib','u1','import',?,'reserved','claude-haiku-5-5',0,0,0.0001,'light')").run(Date.now());
+  /* the sibling part lets go once the guard has looked */
+  const prep=DB.prepare.bind(DB); let gone=false;
+  DB.prepare=sql=>{const st=prep(sql);
+    if(gone||!/FROM ai_calls WHERE user_id = \?1/.test(sql)||/^\s*(INSERT|DELETE|UPDATE)/.test(sql))return st;
+    const wrap=b=>{const x=Object.create(b);
+      const after=async v=>{if(!gone){gone=true;DB.db.prepare("DELETE FROM ai_calls WHERE id='sib'").run()}return v};
+      x.first=(...a)=>b.first(...a).then(after);x.all=(...a)=>b.all(...a).then(after);x.bind=(...a)=>wrap(b.bind(...a));return x};
+    return wrap(st)};
+  const r=await API.aiAsk(env,ME,'import','q');
+  is([r.reason,r.limit],['limit','burst']);
+  /* ten others in the minute when it was refused: the sibling and the warm
+     call just now, and eight 3…24 s back; the tenth leaves in 60 − 24 = 36 s */
+  ok(gone,'the sibling never let go — the test did not reach the race');
+  ok(r.retry<60000,'told to wait '+Math.round(r.retry/60000)+' min');
+  ok(Math.abs(r.retry-36000)<2500,'retry '+r.retry+' want ~36000');
+});
+await t('the hour\'s guard: the wait is until the oldest call that counts leaves the hour',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10',AI_BURST_HOUR:'120'}),{DB});
+  await API.aiAsk(env,ME,'import','warm');            /* one call just now */
+  history(DB,120,'claude-haiku-5-5','u1',25*1000);     /* 120 more, 25 s apart: 25 s … 50 min back */
+  const r=await API.aiAsk(env,ME,'import','q');
+  is([r.reason,r.limit],['limit','burst']);
+  /* 121 others in the hour, three in the minute; the 120th newest is the
+     119th history call, 119 × 25 s = 2975 s back: it leaves in 3600 − 2975 = 625 s */
+  ok(Math.abs(r.retry-625000)<2500,'retry '+r.retry+' want ~625000');
 });
 await t('the app\'s budget is a signal: past it people are still served, and the letter says so',async()=>{
   PLAN={claude:'{"cols":{}}'}; MAILS.length=0;
