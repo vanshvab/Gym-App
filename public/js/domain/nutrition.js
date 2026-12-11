@@ -538,12 +538,15 @@ function dayFloor(){
      lag behind after a sync (see curPhase). Read without writing. */
   const ph=ST.food&&isRec(ST.food.phase)?ST.food.phase:null;
   if((ph?ph.kind:ST.profile.goal)!=='cut')return 0;
-  const p=ST.food&&ST.food.plan;
-  if(p&&p.floor>0)return p.floor;
+  const p=ST.food&&ST.food.plan, stored=p&&p.floor>0?p.floor:0;
+  /* The floor as it stands today. The plan's figure was right on the day it
+     was written; measured training and weight move every week, and a stale
+     figure let a day sit under today's floor (audit N3). The stored one still
+     holds when it is the higher: the plan is the decision. */
   const w=trendAt(trendSeries(30),today());
-  if(!(w>0))return 0;
+  if(!(w>0))return stored;
   const lean=leanMass();
-  return dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()}).kcal;
+  return Math.max(stored,dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()}).kcal);
 }
 
 /* ---------- the weekly check-in ----------
