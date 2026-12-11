@@ -1,48 +1,56 @@
-# Handoff — 🧠 Self-learning (2026-12-07)
+# Handoff — 🧠 Brains / self-learning (2026-12-11)
 
 ## State
-Shipped (main): per-muscle MRV learning, block length, starting volume, recovery
-(df10d67…7516829); MRV = middle of RP's range (MEV/MAV unchanged) with library audit;
-deload advice/start/undo; readiness hint from sleep/HRV (7516829); design audit D1,
-V15/V16, wheel-sheet reset (90058b6 — its commit message was wrongly copied from
-another chat's commit; the content is right); row 78 "learning always on, no switch"
-(7e38bc2, v275). Spec: project doc `claude/self-learning-spec.md`.
+- Shipped earlier (main): per-muscle MRV learning, block length, starting volume, recovery,
+  deload advice/start/undo, readiness hint (see git log up to 7e38bc2). Spec: project doc
+  `claude/self-learning-spec.md`.
+- **B1–B4 spec approved 11 Dec 2026** (coordinator for Ivan, all 10 points). No code yet.
+  - Public: `docs/redesign/load-model.md` (B1 = T22 step 1), `docs/brain-spec.md` (B4, B2, B3,
+    code map, minimum data, sources).
+  - Private (Ivan's real numbers, never into the repo — it is public): project doc
+    `claude/brain-spec-2026-12-11.md`.
+  - Implementation plan by area and model: project doc `claude/tasks/brain-plan-2026-12-11.md`.
 
-## Open tasks
-- Row 78 follow-up: none in code. Older cached app versions still read `learn.on`;
-  it is written back `true` by `normalizeLearn()` (boot via save(), and syncApply).
-- 7516829 readiness hint: verify on Ivan's real Garmin export (coordinator asks Ivan
-  for the file). Built on synthetic numbers in the export format:
-  `test/fixtures/garmin-format/week-bad-night.json`.
-- Waiting on 🏋 (their UI, my domain): deload button calling `deloadStart` (not
-  `endAccumulation`), readiness lines (`readyLines`/`readyAdjust`), soreness check-in
-  UI writing `soreCheck({mesoId,week,day,ok,sore:{k:1|2},strength})`.
+## Open tasks (all in the plan; 🧠 writes no more code here)
+- P1 train-load + thresholds (Opus) · P2 cardio → muscle rest (Opus, 🏋 one call) ·
+  P3 deload signal (Opus) · P4 carbs by day kind (Opus) · P5 energy availability (Opus) ·
+  P6 screens (🎨 Opus) · P7 keys uk/en (🌐 Sonnet) · P8 step-2 personal calibration (🧠 spec
+  is in load-model.md 2.3; build only after P1 has run on real accounts).
+- Real-data fixtures: de-identified export of the owner's history (dates shifted, no names)
+  into `test/fixtures/real/`; expected values are in the private doc.
+- Still open from before: readiness hint check on a real Garmin export; 🏋 UI for the deload
+  button (`deloadStart`), readiness lines, soreness check-in.
+
+## Decisions that are easy to get wrong
+- Gym ↔ cardio rate is ONE constant, `LOAD.GYM_SET = 3.0`, marked "convention": no study
+  gives it. Bounds seen on real data: 2.4 (heart rate) to 9 (effort × time).
+- Strength drop for the deload signal is the engine's own `perfOfSet() === 3`, same exercise
+  ON THE SAME PLAN DAY, twice in a row. A plain "top e1RM −3 %" fired on 30 % of real pairs.
+- Deload needs strength AND recovery (2 of HRV / sleep / resting HR beyond 0.5 SD of the own
+  28 days). Recovery alone was true on 9 % of real days.
+- Carbs: the old two-kind split is the special case of the new 3:5:7 parts (within 5 %).
+- Energy availability thresholds are the existing `DIET.SEX` ones (25 / 30); resting cost is
+  the app's own Mifflin formula; MET values must carry their Compendium code in the code.
+- Names: Load · Fitness · Fatigue · Form only (`test/no-terms.test.js`).
+- Sources were checked on 11 Dec; the unverified ones were removed (list in brain-spec.md 9).
+  Effort / exercise-type multipliers, zone tables and Form word bounds are marked conventions.
+
+## Data bugs found on the owner's account (handed to the coordinator)
+- Every Hevy session is in the state twice (292 for 147) → ⌚ P0.
+- Garmin RPE 1 is read as 10 (`garminActivity`: raw 10…100, only > 10 is divided) → ⌚ P0.
+- Probably: `dayTargets()` takes a rest day under the energy floor when `food.plan.floor` is
+  empty → 💊.
 
 ## Key files (mine)
-- `public/js/domain/learn.js` — the model: grid posterior, `LRN` constants, Wilson.
-- `public/js/domain/learn-obs.js` — evidence from blocks, proposals, `learnDecide`,
-  `normalizeLearn`, legacy `ST.profile.lm` migration.
-- `public/js/domain/muscle-rest.js` — `muscleRestH(k)` (48/72 h), soreness log format.
-- `public/js/domain/deload.js`, `public/js/domain/day-ready.js`, `public/js/ui/ready-hint.js`.
-- `public/js/ui/screen-learn.js`, `public/js/data/strings/learn.js`, `.../strings/ready.js`.
-- `public/js/domain/muscles.js` — `lm`, `lmLearned`, `lmDefault`, `lmSave`/`lmReset`,
-  `normalizeLandmarks` (shared with the engine; MRV table lives here).
-- Tests: `test/learn.test.js` (~68 tests, expected values worked out in Python).
+- `public/js/domain/learn.js`, `learn-obs.js` — the model and its evidence; `muscle-rest.js`
+  (48/72 h); `deload.js`, `day-ready.js`; `muscles.js` (`lm`, MRV table, shared with the engine).
+- `public/js/ui/screen-learn.js`, `ui/ready-hint.js`, `data/strings/learn.js`, `ready.js`.
+- Tests: `test/learn.test.js` (expected values worked out in Python).
 
 ## Rules that bite
-- Precedence: hand `lmSet` > accepted learned (clamped to [mav, mrv·1.25, 60]) > RP table.
-- Estimates are recomputed, never stored. Only answers are stored:
-  `ST.learn.dec[key]={choice,v,n,from,at}`; a new answer waits for NEW evidence (`n`).
-- Sync: `SYNC_DECISIONS` has `['learn','dec','*']`, `['profile','lmSet','*']`;
-  `SYNC_FIELDS` has `learn`. Deload undo is a stamped record (`undone:true`), never null.
-  `soreLog` is one record per answer (arrays merge by id, local wins) — read newest.
-- Readers never write: `learnRead()` for reads, `learnState()` only in writers.
-- Imported Hevy history has no RIR → teaches MRV nothing (by design, shown on screen).
-- A cut never raises an MRV; raising needs ≥2 blocks with ≥2 holds.
-- `a11y-lint` / `layout-lint` baselines only shrink — remove lines you fix, or ship fails.
-- Strings files must stay in alphabetical order (strings test).
-
-## Agreements
-- 🏋 owns logger/meso UI and `week-flow.js`; it calls `muscleRestH(k)` via `restH`.
-- Files outside my area touched by one line each: `meso.js` (learnedWeeks/learnedStart,
-  applyLearnedStarts in repeatMeso), `week-flow.js`, `app.js`/`sync.js` (normalize calls).
+- Precedence: hand `lmSet` > accepted learned (clamped) > RP table.
+- Estimates are recomputed, never stored; only answers are (`ST.learn.dec[key]`, with `at`,
+  in `SYNC_DECISIONS`). A new answer waits for NEW evidence (`n`). Readers never write.
+- Imported Hevy history has no RIR → teaches MRV nothing (by design).
+- A cut never raises an MRV. Deload undo is a stamped record, never null.
+- 🏋 owns the logger, meso UI and `week-flow.js`; it calls `muscleRestH(k)` via `restH`.
