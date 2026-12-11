@@ -66,6 +66,7 @@ const ARRAYS={
   'soreLog':       'history',
   /* each record answered and stamped on its own */
   'food.meals':    'stamped',
+  'stw':           'stamped',
   /* nothing to protect */
   'food.recent':   'built: the last foods logged, read back off the log; no row is removed by hand',
   'extGone':       'built: ids of activities a watch export must not bring back, only ever added to',
@@ -78,11 +79,12 @@ const field=p=>p.slice(p.lastIndexOf('.')+1);
 /* A path as it is written in the code: the last two names of it, so that
    `food.meals` does not also match `profile.day.wk.meals`, which is a
    different list that happens to end in the same word. A path of one name
-   has to be preceded by a dot or stand alone (`ST.extGone`). */
+   stands alone or follows `ST.` (`ST.extGone`): any other dot before it is
+   some other object's field of the same name. */
 const tailOf=p=>{
   const parts=p.split('.');
   return parts.length>1?parts.slice(-2).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\.')
-                       :'(?:^|[^\\w.])'+parts[0];
+                       :'(?:^|[^\\w.]|\\bST\\.)'+parts[0];
 };
 const tailsRe=(paths,after)=>new RegExp('(?:'+paths.map(tailOf).join('|')+')'+after);
 

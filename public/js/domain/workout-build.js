@@ -1,0 +1,185 @@
+/* OVERHUMAN — structured endurance workouts (🚴 builder, step 1: the model)
+   Layer rule: files under domain/ and core/ never touch the DOM.
+
+   A workout is a list of steps, the way a smart trainer or a watch runs one:
+     workout  {id, name, sport, tpl, steps:[node], at, off}
+     step     {id, k:'warm'|'work'|'rest'|'cool',
+               dur:{t:'time', v:seconds} | {t:'dist', v:metres},
+               tgt:{m, lo, hi} | null,     — percent of the threshold
+               cad:{lo, hi}?}              — cadence, optional
+     repeat   {id, k:'rep', n:1–99, steps:[node]}   (nests up to 3 deep)
+   Target metrics by sport: bike — power, hr; run — pace, hr; swim — css, hr.
+   A zone picked in the builder is stored as its range of percent
+   (stwZoneTgt), a value as lo = hi. Percent, not watts: when the threshold
+   moves, the workout still means what it meant. Watts and paces are worked
+   out for the day it is done (stwAbs), from the threshold in force then.
+
+   Totals (stwTotals): time, distance, planned load and time in zones, with
+   B1's formulas (docs/redesign/load-model.md 2.1) at each step's mid-point:
+     power, run pace   t × f² × 100      swim   t × f³ × 100
+     heart rate        loadHr at f × threshold heart rate
+   A step whose time cannot be known (a distance at a pace with no
+   threshold) is counted as unknown, and then there is no load — never a
+   guess. A step with no target counts its time and no load.
+
+   Saved workouts are a stamped list (ST.stw): every record carries `at`, an
+   edit stamps again, removing is switching off. Names of the templates are
+   our own structures, not copied from any platform.                       */
+
+const STW_KINDS=['warm','work','rest','cool'];
+const STW_METRICS={bike:['power','hr'],run:['pace','hr'],swim:['css','hr']};
+const STW_MAX={rounds:99,depth:3,steps:500,sec:24*3600};
+const STW_ZKIND={power:'power',hr:'hr',pace:'pace',css:'pace'};
+const STW_THR={power:['power','bike'],pace:['pace','run'],css:['css','swim']};
+
+/* ---------- zones and absolute targets ---------- */
+function stwZoneTgt(m,z){
+  const b=ZONES[STW_ZKIND[m]]; if(!b||!(z>=1&&z<=5))return null;
+  return{m:m,lo:z===1?40:b[z-2]+1,hi:z===5?150:b[z-1]};
+}
+/* {lo, hi, unit} for the date, or null with no threshold. Speeds in m/s. */
+function stwAbs(tgt,sport,date){
+  if(!tgt)return null;
+  date=date||today();
+  let thr=null, unit='';
+  if(tgt.m==='hr'){thr=hrOn(date,sport).thr;unit='bpm'}
+  else if(STW_THR[tgt.m]){thr=thrAt(STW_THR[tgt.m][0],STW_THR[tgt.m][1],date);unit=tgt.m==='power'?'W':'m/s'}
+  if(!(thr>0))return null;
+  const v=p=>unit==='m/s'?thr*p/100:Math.round(thr*p/100);
+  return{lo:v(tgt.lo),hi:v(tgt.hi),unit:unit};
+}
+
+/* ---------- walking the tree ---------- */
+/* Leaves in the order they are done, repeats expanded; each leaf inside a
+   repeat carries `round` (1…n of its innermost repeat). Copies, never the
+   stored objects. */
+function stwFlat(nodes){
+  const out=[];
+  (nodes||[]).forEach(function(x){
+    if(!x)return;
+    if(x.k==='rep'){for(let r=1;r<=x.n;r++)stwFlat(x.steps).forEach(l=>out.push(l.round?l:Object.assign(l,{round:r})));return}
+    out.push(Object.assign({},x));
+  });
+  return out;
+}
+function stwEach(nodes,mult,fn){
+  (nodes||[]).forEach(function(x){
+    if(!x)return;
+    if(x.k==='rep')stwEach(x.steps,mult*(x.n||0),fn); else fn(x,mult);
+  });
+}
+const stwF=tgt=>(tgt.lo+tgt.hi)/200;
+/* seconds of one step, or null when it cannot be known */
+function stwSec(s,sport,date){
+  if(s.dur.t==='time')return s.dur.v;
+  const th=s.tgt&&STW_THR[s.tgt.m]&&s.tgt.m!=='power'?thrAt(STW_THR[s.tgt.m][0],STW_THR[s.tgt.m][1],date):null;
+  return th>0?s.dur.v/(th*stwF(s.tgt)):null;
+}
+function stwDist(s,sec,date){
+  if(s.dur.t==='dist')return s.dur.v;
+  const th=s.tgt&&STW_THR[s.tgt.m]&&s.tgt.m!=='power'?thrAt(STW_THR[s.tgt.m][0],STW_THR[s.tgt.m][1],date):null;
+  return th>0&&sec!=null?sec*th*stwF(s.tgt):null;
+}
+
+/* {sec, m, load, zones:[5], steps, open, openSec, unknown} */
+function stwTotals(w,date){
+  date=date||today();
+  const sport=w&&w.sport, P=hrOn(date,sport==='bike'||sport==='run'||sport==='swim'?sport:'all');
+  const r={sec:0,m:0,load:0,zones:[0,0,0,0,0],steps:0,open:0,openSec:0,unknown:0};
+  let loadOk=true;
+  stwEach(w&&w.steps,1,function(s,mult){
+    r.steps+=mult;
+    const sec=stwSec(s,sport,date), d=stwDist(s,sec,date);
+    if(d!=null)r.m+=mult*d;
+    if(sec==null){r.unknown+=mult;if(s.tgt)loadOk=false;return}
+    r.sec+=mult*sec;
+    if(!s.tgt){r.open+=mult;r.openSec+=mult*sec;return}
+    const f=stwF(s.tgt), t=sec/3600;
+    let L=null;
+    if(s.tgt.m==='power'||s.tgt.m==='pace')L=t*f*f*100;
+    else if(s.tgt.m==='css')L=t*f*f*f*100;
+    else if(s.tgt.m==='hr'&&loadHrOk(P))L=loadHr(sec/60,P.thr*f,P);
+    if(L==null)loadOk=false; else r.load+=mult*L;
+    const z=zoneOf(STW_ZKIND[s.tgt.m],f);
+    if(z)r.zones[z-1]+=mult*sec;
+  });
+  if(!loadOk)r.load=null;
+  return r;
+}
+
+/* ---------- checking ---------- */
+/* Codes of what is wrong, in the order found: 'sport' · 'empty' · 'depth' ·
+   'repeat' · 'kind' · 'dur' · 'target' · 'cad' · 'long'. [] is a workout. */
+function stwCheck(w){
+  if(!w||!STW_METRICS[w.sport])return['sport'];
+  const out=[], bad=c=>{if(out.indexOf(c)<0)out.push(c)}, ms=STW_METRICS[w.sport];
+  const fin=x=>typeof x==='number'&&isFinite(x);
+  (function walk(nodes,depth){
+    if(!Array.isArray(nodes)||!nodes.length){bad('empty');return}
+    nodes.forEach(function(x){
+      if(!x||typeof x!=='object'){bad('kind');return}
+      if(x.k==='rep'){
+        if(depth+1>STW_MAX.depth){bad('depth');return}
+        if(!(Number.isInteger(x.n)&&x.n>=1&&x.n<=STW_MAX.rounds))bad('repeat');
+        walk(x.steps,depth+1);return;
+      }
+      if(STW_KINDS.indexOf(x.k)<0)bad('kind');
+      if(!x.dur||(x.dur.t!=='time'&&x.dur.t!=='dist')||!fin(x.dur.v)||x.dur.v<=0)bad('dur');
+      if(x.tgt!=null){
+        const g=x.tgt;
+        if(ms.indexOf(g.m)<0||!fin(g.lo)||!fin(g.hi)||g.lo<1||g.hi>300||g.lo>g.hi)bad('target');
+      }
+      if(x.cad!=null&&!(fin(x.cad.lo)&&fin(x.cad.hi)&&x.cad.lo>=20&&x.cad.hi<=200&&x.cad.lo<=x.cad.hi))bad('cad');
+    });
+  })(w.steps,0);
+  if(out.length)return out;
+  let n=0,sec=0;
+  stwEach(w.steps,1,function(s,mult){n+=mult;if(s.dur.t==='time')sec+=mult*s.dur.v});
+  if(n>STW_MAX.steps||sec>STW_MAX.sec)bad('long');
+  return out;
+}
+
+/* ---------- templates (our own structures) ----------
+   Percent of threshold: power for the bike, speed for the run, critical
+   speed for the swim. Time-based, so each has a length before any
+   threshold is known. */
+const stwS=(k,min,m,lo,hi)=>({k:k,dur:{t:'time',v:Math.round(min*60)},tgt:m?{m:m,lo:lo,hi:hi==null?lo:hi}:null});
+const stwR=(n,steps)=>({k:'rep',n:n,steps:steps});
+const STW_TPL={
+  endurance:{sports:['bike','run','swim'],build:sp=>{const m=sp==='bike'?'power':sp==='run'?'pace':'css';
+    return[stwS('warm',10,m,50,60),stwS('work',sp==='bike'?60:40,m,65,75),stwS('cool',5,m,50,55)]}},
+  recovery:{sports:['bike','run'],build:sp=>{const m=sp==='bike'?'power':'pace';return[stwS('work',30,m,45,55)]}},
+  sweetspot:{sports:['bike'],build:()=>[stwS('warm',10,'power',55,65),stwR(3,[stwS('work',12,'power',88,93),stwS('rest',5,'power',50,55)]),stwS('cool',10,'power',50,55)]},
+  threshold:{sports:['bike','run','swim'],build:sp=>{
+    if(sp==='bike')return[stwS('warm',10,'power',55,65),stwR(2,[stwS('work',20,'power',95,100),stwS('rest',5,'power',50,55)]),stwS('cool',10,'power',50,55)];
+    if(sp==='run')return[stwS('warm',10,'pace',70,80),stwR(3,[stwS('work',10,'pace',97,100),stwS('rest',2,'pace',60,70)]),stwS('cool',5,'pace',65,75)];
+    return[stwS('warm',8,'css',75,85),stwR(5,[stwS('work',5,'css',98,102),stwS('rest',1,null)]),stwS('cool',5,'css',70,80)]}},
+  vo2:{sports:['bike','run'],build:sp=>{const m=sp==='bike'?'power':'pace';
+    return[stwS('warm',12,m,55,70),stwR(5,[stwS('work',3,m,sp==='bike'?106:105,sp==='bike'?120:110),stwS('rest',3,m,45,60)]),stwS('cool',8,m,50,60)]}}
+};
+function stwIds(nodes){return(nodes||[]).map(x=>Object.assign({},x,{id:uid()},x.k==='rep'?{steps:stwIds(x.steps)}:{},
+  x.dur?{dur:Object.assign({},x.dur)}:{},x.tgt?{tgt:Object.assign({},x.tgt)}:{}))}
+function stwFromTpl(key,sport){
+  const t=STW_TPL[key]; if(!t||t.sports.indexOf(sport)<0)return null;
+  return{id:uid(),name:'',sport:sport,tpl:key,steps:stwIds(t.build(sport))};
+}
+
+/* ---------- saved workouts (ST.stw, stamped) ---------- */
+const stwList=()=>(Array.isArray(ST.stw)?ST.stw:[]).filter(w=>w&&!w.off);
+function stwSave(w){
+  if(stwCheck(w).length)return null;
+  if(!Array.isArray(ST.stw))ST.stw=[];
+  const copy=JSON.parse(JSON.stringify(w)), i=ST.stw.findIndex(x=>x&&x.id===copy.id);
+  if(i>=0){
+    ST.stw[i]=Object.assign(copy,{off:false,at:Math.max(Date.now(),(ST.stw[i].at||0)+1)});
+    save(); return ST.stw[i];
+  }
+  const r=Object.assign(copy,{id:copy.id||uid(),off:false,at:Date.now()});
+  ST.stw.push(r); save();
+  return r;
+}
+function stwOff(id){
+  const i=Array.isArray(ST.stw)?ST.stw.findIndex(x=>x&&x.id===id):-1; if(i<0)return null;
+  ST.stw[i]=Object.assign({},ST.stw[i],{off:true,at:Math.max(Date.now(),(ST.stw[i].at||0)+1)}); save();
+  return ST.stw[i];
+}

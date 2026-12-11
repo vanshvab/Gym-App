@@ -1,0 +1,197 @@
+/* OVERHUMAN — structured endurance workouts: the model (🚴 builder, step 1)
+
+   A workout is a list of steps (warm-up / work / rest / cool-down), each
+   lasting a time or a distance, aimed at a percent of a threshold (power,
+   heart rate, run pace, swim critical speed) as one value or a range,
+   with repeat blocks that can nest. Targets are stored as percent of the
+   threshold, so a workout stays right when the threshold moves; watts and
+   paces are worked out on the date it is done.
+
+   Planned load is B1's formula (docs/redesign/load-model.md 2.1) applied to
+   each step's target mid-point: power and run pace (t·f²·100), swim (t·f³·100),
+   heart rate (Banister). Expected values are worked by hand in the comment
+   beside each one; the property check rebuilds the totals with its own
+   recursive walk, not the code's.
+
+     node test/workout-build.test.js                                       */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const ROOT=path.join(__dirname,'..','public','js');
+const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
+  'domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js','domain/workout-build.js'];
+
+function boot(mem){
+  mem=mem||{};
+  const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{languages:['en-US']},
+    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
+  vm.createContext(ctx);
+  const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
+  const names=[...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
+  vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
+    ',get ST(){return ST},set ST(v){ST=v}};',ctx);
+  return {A:ctx.__api,mem};
+}
+
+let pass=0,fail=0;
+function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
+function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
+function is(got,want,label){if(JSON.stringify(got)!==JSON.stringify(want))throw new Error((label||'')+' got '+JSON.stringify(got)+', want '+JSON.stringify(want))}
+function near(got,want,label,tol){tol=tol==null?0.05:tol;if(typeof got!=='number'||!(Math.abs(got-want)<=tol))throw new Error((label||'')+' got '+got+', want '+want)}
+
+const {A,mem}=boot();
+const fresh=()=>{A.ST=A.blank();A.ST.activities=[];A.ST.daily={};return A.ST};
+const D='2026-12-10';
+const step=(k,sec,m,lo,hi,o)=>Object.assign({k,dur:{t:'time',v:sec},tgt:m?{m,lo,hi:hi==null?lo:hi}:null},o||{});
+const rep=(n,steps)=>({k:'rep',n,steps});
+const W=(sport,steps)=>({id:'w',name:'x',sport,steps});
+
+/* ---------- totals ---------- */
+t('a bike workout: time, planned load and time in zones',()=>{
+  fresh();
+  /* 10 min at 60 %, 3 × (10 min at 95–105 % + 5 min at 50 %), 5 min at 50 %
+     load: 10/60·0.6²·100 = 6.0; work 3·10/60·1.0²·100 = 50.0; rests 3·5/60·0.25·100 = 6.25; cool 5/60·0.25·100 = 2.083
+     total 64.33; time 10 + 45 + 5 = 60 min
+     zones (power: <56 · 56–75 · 76–90 · 91–105 · >105): 60 % → 2, 100 % → 4, 50 % → 1 */
+  const r=A.stwTotals(W('bike',[step('warm',600,'power',60),rep(3,[step('work',600,'power',95,105),step('rest',300,'power',50)]),step('cool',300,'power',50)]),D);
+  is(r.sec,3600); near(r.load,64.33,'load',0.01); is(r.zones,[1200,600,0,1800,0]); is(r.open,0); is(r.steps,8);
+});
+t('a run with a distance step takes its time from the target pace and the threshold',()=>{
+  const st=fresh(); A.thrSet('pace','run',4.0,'2026-01-01');
+  /* 2 km at 80 % of 4.0 m/s = 3.2 m/s → 625 s; load 625/3600·0.8²·100 = 11.11 */
+  const r=A.stwTotals(W('run',[{k:'work',dur:{t:'dist',v:2000},tgt:{m:'pace',lo:80,hi:80}}]),D);
+  is(r.sec,625); near(r.load,11.11,'',0.01); is(r.m,2000);
+  /* the same step with no threshold: its time is unknown, said so, never guessed */
+  fresh();
+  const u=A.stwTotals(W('run',[{k:'work',dur:{t:'dist',v:2000},tgt:{m:'pace',lo:80,hi:80}}]),D);
+  is(u.sec,0); is(u.unknown,1); is(u.load,null,'no load without the time');
+});
+t('a swim counts the cube of its speed',()=>{
+  fresh();
+  /* 10 min at 90 % of critical speed: 10/60·0.9³·100 = 12.15 */
+  near(A.stwTotals(W('swim',[step('work',600,'css',90)]),D).load,12.15,'',0.01);
+});
+t('a heart-rate target uses the B1 heart-rate formula at that heart rate',()=>{
+  const st=fresh(); A.thrSet('max','all',190,'2026-01-01'); A.thrSet('rest','all',50,'2026-01-01'); A.thrSet('hr','all',169,'2026-01-01');
+  /* 45 min at 140/169 = 82.84 %: loadHr(45, 140) = 38.1 (worked in test/train-load.test.js) */
+  near(A.stwTotals(W('run',[step('work',2700,'hr',140/169*100)]),D).load,38.1);
+});
+t('a step with no target counts its time, not a load',()=>{
+  fresh();
+  const r=A.stwTotals(W('bike',[step('work',600,'power',100),step('rest',300,null)]),D);
+  is(r.sec,900); near(r.load,16.67,'',0.01); is(r.open,1,'one step without a target');
+});
+t('nested repeats multiply',()=>{
+  fresh();
+  /* 2 × (3 × 1 min + 1 min) = 8 leaf steps, 8 min */
+  const r=A.stwTotals(W('bike',[rep(2,[rep(3,[step('work',60,'power',110)]),step('rest',60,'power',50)])]),D);
+  is(r.steps,8); is(r.sec,480);
+});
+t('the flat list expands repeats in order, each leaf marked with its round',()=>{
+  const f=A.stwFlat(W('bike',[step('warm',60,'power',50),rep(2,[step('work',60,'power',100),step('rest',30,'power',50)])]).steps);
+  is(f.map(x=>x.k+x.dur.v),['warm60','work60','rest30','work60','rest30']);
+  is(f.map(x=>x.round||0),[0,1,1,2,2]);
+});
+t('watts and paces for the date: from the threshold in force then',()=>{
+  const st=fresh(); A.thrSet('power','bike',250,'2026-01-01'); A.thrSet('power','bike',300,'2026-12-01');
+  /* 88–94 % of 250 = 220–235 W on 2026-11-01; of 300 = 264–282 W on 2026-12-10 */
+  is(A.stwAbs({m:'power',lo:88,hi:94},'bike','2026-11-01'),{lo:220,hi:235,unit:'W'});
+  is(A.stwAbs({m:'power',lo:88,hi:94},'bike',D),{lo:264,hi:282,unit:'W'});
+  fresh(); is(A.stwAbs({m:'power',lo:88,hi:94},'bike',D),null,'no FTP: no watts');
+});
+t('a zone picked as a target becomes its range of percent',()=>{
+  /* power zone 3 is 76–90 %, heart-rate zone 2 is 81–89 % (thresholds.js ZONES) */
+  is(A.stwZoneTgt('power',3),{m:'power',lo:76,hi:90}); is(A.stwZoneTgt('hr',2),{m:'hr',lo:81,hi:89});
+  is(A.stwZoneTgt('power',1),{m:'power',lo:40,hi:55}); is(A.stwZoneTgt('power',5),{m:'power',lo:106,hi:150});
+});
+
+/* ---------- property ---------- */
+let seed=777; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+function gen(depth){
+  const n=1+Math.floor(rnd()*4), out=[];
+  for(let i=0;i<n;i++){
+    if(depth<3&&rnd()<0.3)out.push(rep(1+Math.floor(rnd()*4),gen(depth+1)));
+    else{const lo=40+Math.round(rnd()*80),hi=lo+Math.round(rnd()*15);out.push(step(['warm','work','rest','cool'][Math.floor(rnd()*4)],30+Math.round(rnd()*900),rnd()<0.1?null:'power',lo,hi))}
+  }
+  return out;
+}
+/* totals written again: a recursive walk, multiplying by each repeat */
+function walk(nodes,mult,acc){
+  nodes.forEach(function(x){
+    if(x.k==='rep'){walk(x.steps,mult*x.n,acc);return}
+    acc.sec+=mult*x.dur.v; acc.steps+=mult;
+    if(x.tgt){const f=(x.tgt.lo+x.tgt.hi)/200;acc.load+=mult*x.dur.v/3600*f*f*100}else acc.open+=mult;
+  });
+  return acc;
+}
+t('property: totals equal an independent walk of 2 000 random nested workouts',()=>{
+  fresh();
+  for(let i=0;i<2000;i++){
+    const steps=gen(1), w=W('bike',steps), r=A.stwTotals(w,D), e=walk(steps,1,{sec:0,load:0,steps:0,open:0});
+    ok(r.sec===e.sec&&r.steps===e.steps&&r.open===e.open,'counts '+JSON.stringify([r.sec,r.steps,r.open])+' vs '+JSON.stringify([e.sec,e.steps,e.open]));
+    ok(Math.abs(r.load-e.load)<1e-6,'load '+r.load+' vs '+e.load);
+    ok(Math.abs(r.zones.reduce((a,b)=>a+b,0)+r.openSec-r.sec)<1e-9,'zones + open time = time');
+  }
+});
+
+/* ---------- validation (negatives) ---------- */
+t('an empty workout, a bad repeat, a bad duration or target are named, not built',()=>{
+  is(A.stwCheck(W('bike',[])),['empty']);
+  is(A.stwCheck(W('bike',[rep(0,[step('work',60,'power',100)])])),['repeat']);
+  is(A.stwCheck(W('bike',[step('work',0,'power',100)])),['dur']);
+  is(A.stwCheck(W('bike',[step('work',60,'power',110,90)])),['target']);
+  is(A.stwCheck(W('bike',[step('work',60,'power',0)])),['target']);
+  is(A.stwCheck(W('kayak',[step('work',60,null)])),['sport']);
+  is(A.stwCheck(W('bike',[step('work',60,'css',90)])),['target'],'a swim target on a bike');
+  is(A.stwCheck(W('bike',[step('work',60,'power',100)])),[]);
+});
+t('very long repeats and too deep nesting are refused',()=>{
+  is(A.stwCheck(W('bike',[rep(100,[step('work',60,'power',100)])])),['repeat'],'at most 99 rounds');
+  is(A.stwCheck(W('bike',[rep(2,[rep(2,[rep(2,[rep(2,[step('work',60,'power',100)])])])])])),['depth']);
+  /* 99 × 99 × 1 min = 9 801 steps, 163 h */
+  is(A.stwCheck(W('bike',[rep(99,[rep(99,[step('work',60,'power',100)])])])),['long']);
+});
+
+/* ---------- templates ---------- */
+t('every template is a valid workout for each sport it offers',()=>{
+  fresh();
+  const keys=Object.keys(A.STW_TPL); ok(keys.length>=5,'five templates at least');
+  keys.forEach(function(k){
+    A.STW_TPL[k].sports.forEach(function(sp){
+      const w=A.stwFromTpl(k,sp);
+      is(A.stwCheck(w),[],k+' '+sp); is(w.sport,sp); ok(w.tpl===k,'remembers its template');
+      ok(A.stwTotals(w,D).sec>=20*60,k+' lasts at least 20 min');
+    });
+  });
+  /* sweet spot is 88–93 % of threshold power in its work steps */
+  const ss=A.stwFlat(A.stwFromTpl('sweetspot','bike').steps).filter(s=>s.k==='work');
+  ok(ss.length&&ss.every(s=>s.tgt.lo===88&&s.tgt.hi===93),'sweet spot targets');
+});
+t('two workouts from one template share no step objects',()=>{
+  const a=A.stwFromTpl('vo2','bike'), b=A.stwFromTpl('vo2','bike');
+  a.steps[0].dur.v=1; ok(b.steps[0].dur.v!==1,'a template must be copied'); ok(a.id!==b.id);
+});
+
+/* ---------- state: saved, survives a reload, the newer decision wins a sync ---------- */
+t('saved through save(), stamped, and back after a reload',()=>{
+  fresh();
+  const w=A.stwSave(A.stwFromTpl('threshold','bike'));
+  ok(w.at>0&&w.off===false,'stamped and on');
+  const B=boot(mem).A; B.load();
+  const back=B.ST.stw.find(x=>x.id===w.id); ok(back,'not in the stored state');
+  is(back.steps,w.steps);
+});
+t('editing keeps the id and stamps again; switching off keeps the record',()=>{
+  fresh();
+  const w=A.stwSave(A.stwFromTpl('endurance','bike')), at=w.at;
+  const e=JSON.parse(JSON.stringify(w)); e.name='Long Sunday';
+  const w2=A.stwSave(e);
+  is(w2.id,w.id); is(A.ST.stw.length,1,'no copy'); ok(w2.at>at,'stamped later'); is(A.ST.stw[0].name,'Long Sunday');
+  A.stwOff(w.id); is(A.ST.stw.length,1); is(A.ST.stw[0].off,true);
+  is(A.stwList().length,0,'an off workout is not listed');
+});
+t('an invalid workout is not saved',()=>{
+  fresh();
+  is(A.stwSave(W('bike',[])),null); is((A.ST.stw||[]).length,0);
+});
+
+console.log(pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
