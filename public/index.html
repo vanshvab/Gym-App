@@ -3260,7 +3260,7 @@ html.kb body{padding-bottom:0}
    is squeezed; what does not fit scrolls sideways in the strip (snapping, a fade on the side that has more).
    The live item is the tab bar's pill: --fg with --bg on it, its curve parallel to the bar's (radius − inset).
    Pinned (a screen's mode switch): sticky under the header on the kit's glass, the tab bar's own surface. */
-:root{--seg-in:var(--sp-1);--seg-min:88px;--seg-r:calc(var(--r-sm) + var(--seg-in));--seg-top:calc(var(--abh) + var(--sp-2))}
+:root{--seg-in:var(--sp-1);--seg-min:88px;--seg-r:calc(var(--r-sm) + var(--seg-in))}
 .k-seg{border-radius:var(--seg-r);padding:var(--seg-in);background:var(--ctl);min-width:0}
 .k-segstrip{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
   scrollbar-width:none;border-radius:var(--r-sm);
@@ -3283,14 +3283,25 @@ html.kb body{padding-bottom:0}
 .k-segstrip.moving .k-segrow>button[aria-selected="true"]{background:none}
 .k-segrow>button[aria-selected="true"] svg{fill:currentColor;fill-opacity:.28}
 .k-segrow .k-sic{display:inline-flex;flex:none}
-.k-segbar{position:sticky;top:var(--seg-top);z-index:6;margin-bottom:var(--sp-4);background:none}
-.appbar.hide+main{--seg-top:calc(env(safe-area-inset-top,0px) + var(--sp-2))}
-.appbar.log+main{--seg-top:calc(var(--abh) + var(--lbar) + var(--sp-2))}
+/* Pinned = a row OF the app bar, never a sticky layer of its own (P0, Ivan 12 Dec 00:10: «why does it SHAKE when
+   scrolling?»). A second sticky layer under .appbar is composited apart from it on an iPhone and drifts 1–3 px
+   against it while the page scrolls — the logger's totals shook the same way and moved into the bar (above) — and
+   the gap between the two layers showed the page scrolling through. segDock() (kit.js) moves a tab's pinned switch
+   into #barSeg after each draw: one layer, solid under its whole height, nothing between header and switch. A tab
+   whose header is hidden gets the bar back with only this row (.segonly). Heights are fixed in CSS (--sbar: the
+   capsule and its foot), so nothing measured can make the bar move. */
+:root{--sbar:calc(var(--tap) + var(--seg-in)*2 + var(--sp-2))}
 .k-segbar.k-glass{background:color-mix(in srgb,var(--bg) var(--glass-a),transparent)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.k-segbar.k-glass{background:color-mix(in srgb,var(--bg) 94%,transparent)}}
-/* a section reached by scrolling into view stops below the pinned switch, not under it */
-html:has(.k-segbar){scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--tap) + var(--seg-in)*2 + var(--sp-4))}
-html:has(.appbar:not(.hide)+main .k-segbar){scroll-padding-top:calc(var(--abh) + var(--tap) + var(--seg-in)*2 + var(--sp-4))}
+.appbar .segslot{display:none}
+.appbar.hasseg{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--sbar))}
+.appbar.hasseg .grow{flex-basis:100%}
+.appbar.hasseg .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
+.appbar.hasseg.segonly{padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-2));height:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar))}
+.appbar.hasseg.segonly .grow{display:none}
+/* a section reached by scrolling into view stops below the bar, not under it */
+html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
+html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar))}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}
 .hero .endname + .tiny{margin-top:var(--sp-1)}
@@ -3650,6 +3661,7 @@ button[aria-busy="true"]:disabled{opacity:1}
     <div class="sub" id="barSub">—</div>
   </div>
   <div class="barrow" id="barRow"></div>
+  <div class="segslot" id="barSeg"></div>
 </header>
 
 <main id="view"></main>

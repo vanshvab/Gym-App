@@ -264,6 +264,22 @@ function scopeSet(key,val,was){
   viewSet(key,val);render();
   window.scrollTo(0,SCOPEY[key+':'+val]||0);
 }
+/* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
+   nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()
+   calls this right after the page is drawn; the strip's sideways scroll is carried over when the same switch
+   is drawn again. A tab whose header is hidden gets the bar back with only this row (.segonly). */
+function segDock(){
+  const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
+  if(!bar||!slot||!v)return;
+  const was=slot.querySelector('.k-segstrip'), wid=was?was.id:null, wx=was?was.scrollLeft:0;
+  const pin=v.querySelector('.k-segbar');
+  slot.textContent='';
+  if(!pin){bar.classList.remove('hasseg','segonly');return}
+  const hidden=bar.classList.contains('hide');
+  slot.appendChild(pin);
+  bar.classList.remove('hide');bar.classList.add('hasseg');bar.classList.toggle('segonly',hidden);
+  const s=pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
+}
 /* Which item was live before a tap, so the pill can slide from it once the switch is drawn again. Read in the
    capture phase, before the item's own onclick redraws the screen. */
 let SEGFROM=null;

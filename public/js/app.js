@@ -142,6 +142,7 @@ function render(){
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   V().innerHTML=tr(html);
+  try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   /* Arriving somewhere new plays a short rise. A redraw of the screen you are
      already on does not — animating every keystroke in the plan builder would
      be a flicker, not a transition. */
