@@ -73,10 +73,30 @@ function ageOn(bday,date){
   if(date.slice(5,10)<bday.slice(5,10))y--;
   return y>0?y:null;
 }
-/* {rest, max, thr, sex, est}: est is true when the threshold is the
-   formula's (rest + 0.85 × reserve), not a test or a typed value. */
+/* hrOn is asked once per activity on every read of the load (loadDays), and
+   hrMaxSeen sorts the whole history each time, so the answer is kept per
+   date and sport. It is thrown away when anything it reads may have moved:
+   on every save() (all edits go through it, core/store.js), and when the
+   state or its thresholds, activities, days or profile are replaced or change
+   size without one (a sync arriving, a test setting the state). In memory
+   only — a read does not write the state. */
+const HR_MEMO={gen:0,seen:-1,refs:[],map:{}};
+if(typeof saveHook==='function')saveHook('before',function(){HR_MEMO.gen++});
+function hrMemoRefs(){
+  const s=ST||{}, n=o=>o&&typeof o==='object'?Object.keys(o).length:-1;
+  return[s,s.thr,s.activities,s.daily,s.profile,n(s.thr),Array.isArray(s.activities)?s.activities.length:-1,n(s.daily)];
+}
 function hrOn(date,sport){
   date=date||today(); sport=sport||'all';
+  const refs=hrMemoRefs();
+  if(HR_MEMO.seen!==HR_MEMO.gen||refs.some((r,i)=>r!==HR_MEMO.refs[i])){HR_MEMO.map={};HR_MEMO.refs=refs;HR_MEMO.seen=HR_MEMO.gen}
+  const k=date+'|'+sport;
+  if(!HR_MEMO.map[k])HR_MEMO.map[k]=hrCalc(date,sport);
+  return Object.assign({},HR_MEMO.map[k]);
+}
+/* {rest, max, thr, sex, est}: est is true when the threshold is the
+   formula's (rest + 0.85 × reserve), not a test or a typed value. */
+function hrCalc(date,sport){
   const p=ST.profile||{};
   let max=thrAt('max',sport,date);
   if(max==null){const s=hrMaxSeen(date);if(s)max=s.v}
