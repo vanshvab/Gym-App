@@ -218,7 +218,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    spellings; identify a screen by selector, never by text.
 3. Ship with `scripts/ship.sh "English message" [paths…]`. It rebases on what other sessions pushed, runs every test
    in parallel (tracing which repo files each one reads), and commits without touching the cache version. Then it
-   catches up with main as often as it moved — re-running only the tests whose traced inputs changed in what arrived —
+   catches up with main as often as it moved — re-running only the tests that ran code changed on BOTH sides (for app
+   scripts a browser test only served, by the functions that ran — `scripts/test-impact.js`; the nightly run does all) —
    moves the cache version past main's, and pushes. A list-line conflict resolves itself; any other conflict, a marker
    or a red test stops it with nothing pushed. With `lock_branch` set in `scripts/ship.conf`, pushes queue behind a
    lock instead of overtaking each other (the lock branch only moves forward — never deleted, never forced). Only a

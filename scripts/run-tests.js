@@ -25,6 +25,19 @@
    appear literally in a test's source are added too (a fixture handed to
    ffmpeg is read outside Node).
 
+   For an app script a browser test only had served, the file is too coarse:
+   every such test loads every script. There the trace keeps which functions
+   ran (scripts/trace/coverage.cjs), and a change counts only when it touched
+   one of them or code that runs at load (scripts/test-impact.js) — so a
+   catch-up after a rebase re-runs the tests that ran code of BOTH sides, not
+   every test that loads the app.
+
+   Timeouts: a test gets 240 s or three times its last duration, whichever is
+   longer, more when the machine is busier than its cores (load average). A
+   test that timed out is run once more alone at the end: a timeout from the
+   load of three browsers at once is not a failing test, and a real hang times
+   out again.
+
    A test passes only when its last summary line says "N passed, 0 failed".
    No summary (a crash, a missing browser, a timeout) and "SKIP" are failures:
    a test that did not run is not a test that passed.
@@ -39,20 +52,33 @@ const TIMEOUT_MS=+(process.env.TEST_TIMEOUT_MS||240000);
 const JOBS=Math.max(1,+(process.env.JOBS||os.cpus().length+1));
 const CACHE=path.join(ROOT,'.git','test-durations.json');
 const DEPS=path.join(ROOT,'.git','test-deps.json');
+const FNS=path.join(ROOT,'.git','test-fns.json');
+const impact=require('./test-impact.js');
 const {execFileSync}=require('child_process');
 const git=(...a)=>execFileSync('git',a,{cwd:ROOT,encoding:'utf8'}).trim();
 
 let deps={};try{deps=JSON.parse(fs.readFileSync(DEPS,'utf8'))}catch(e){}
-if(require.main!==module){module.exports={affected,verdict};return}
+let fns={};try{fns=JSON.parse(fs.readFileSync(FNS,'utf8'))}catch(e){}
+let known={};try{known=JSON.parse(fs.readFileSync(CACHE,'utf8'))}catch(e){}
+const affected=(t,changed,d)=>impact.affected(t,changed,d,fns[t]);
+if(require.main!==module){module.exports={affected,verdict,parseTrace,timeoutFor};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
   const [,from,to,from2,to2]=files;
-  const changed=changedFiles(from,to), mine=from2?changedFiles(from2,to2):null;
+  let changed=changedFiles(from,to), mine=from2?changedFiles(from2,to2):null;
+  const n1=changed.length, n2=mine?mine.length:0;
+  /* Function by function (scripts/test-impact.js); WHOLE_FILES=1 for the old way. */
+  let how='whole files';
+  if(mine&&!process.env.WHOLE_FILES){
+    const ua=impact.unitsOfChange(git,from,to,changed);
+    const ub=impact.bridge(git,from,to,changed,impact.unitsOfChange(git,from2,to2,mine));
+    changed=ua;mine=ub;how='by function';
+  }
   files=ALL.filter(t=>affected(t,changed,deps)&&(!mine||affected(t,mine,deps)));
-  console.log(`${changed.length} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)}`+
-    (mine?`, ${mine.length} in ${git('rev-parse','--short',from2)}..${git('rev-parse','--short',to2)}`:'')+
-    ` → re-running ${files.length} of ${ALL.length} test files`);
+  console.log(`${n1} file(s) changed in ${git('rev-parse','--short',from)}..${git('rev-parse','--short',to)}`+
+    (mine?`, ${n2} in ${git('rev-parse','--short',from2)}..${git('rev-parse','--short',to2)}`:'')+
+    ` → re-running ${files.length} of ${ALL.length} test files (${how})`);
   if(process.env.LIST){files.forEach(f=>console.log('  '+f));process.exit(0)}
   if(!files.length){console.log('0 test files, 0 passed, 0 failed — nothing they read changed');process.exit(0)}
 }else if(files[0]==='--weekdays'){
@@ -80,13 +106,6 @@ function changedFiles(a,b){
     return d.some(l=>!/overhuman-v\d+/.test(l));
   });
 }
-/* Could this change alter what this test sees? */
-function affected(test,changed,deps){
-  const d=deps[test];
-  if(!d)return true;                                   // never traced: run it
-  const set=new Set(d), dirs=d.filter(x=>x.endsWith('/'));
-  return changed.some(c=>c===test||set.has(c)||dirs.some(dir=>c.startsWith(dir)&&!c.slice(dir.length).includes('/')));
-}
 /* Repo files named literally in a test's source (read outside Node, e.g. by ffmpeg). */
 let TRACKED=null;
 function literalDeps(test){
@@ -99,13 +118,36 @@ function literalDeps(test){
   return out;
 }
 
-let known={};try{known=JSON.parse(fs.readFileSync(CACHE,'utf8'))}catch(e){}
 const queue=files.slice().sort((a,b)=>(known[b]||5000)-(known[a]||5000));
 
 function verdict(out){
   const lines=out.split('\n').filter(l=>/^SKIP|passed, \d+ failed/.test(l));
   const last=lines[lines.length-1]||'';
   return{ok:/ 0 failed\s*$/.test(last)&&!/^SKIP/.test(last),line:last||'(no summary line)'};
+}
+
+/* What one test's trace says: every repo file it depends on, and — when every
+   page it opened was collected — the functions that ran in the scripts it only
+   served. A served file the test also read itself counts whole. */
+function parseTrace(lines){
+  const files=new Set(), served=new Set(), read=new Set(), fn={};let open=0,done=0;
+  for(const l of lines){
+    const p=l.split('\t');
+    if(p[0]==='cov'){if(p[1]==='open')open++;else if(p[1]==='done')done++;continue}
+    if(p[0]==='fn'&&p.length===3){(fn[p[1]]=fn[p[1]]||[]).push(p[2]);continue}
+    if(p[0]==='served'&&p.length===2){files.add(p[1]);served.add(p[1]);continue}
+    files.add(l);read.add(l);
+  }
+  const only=[...served].filter(f=>!read.has(f)).sort();
+  for(const k in fn)fn[k].sort();
+  return{files:[...files],fns:open>0&&open===done?{complete:true,served:only,fn}:{complete:false,served:[],fn:{}}};
+}
+/* 240 s, or three times the last duration if longer; stretched by how much
+   busier the machine is than its cores. */
+function timeoutFor(file,load,cpus){
+  load=load==null?os.loadavg()[0]:load;cpus=cpus||os.cpus().length;
+  const base=Math.max(TIMEOUT_MS,3*(known[file]||0));
+  return Math.round(base*Math.min(3,Math.max(1,load/cpus)));
 }
 
 const results=[];
@@ -116,18 +158,21 @@ function runOne(file){
     try{fs.unlinkSync(trace)}catch(e){}
     const T=path.join(ROOT,'scripts','trace');
     const env=Object.assign({},process.env,{TRACE_OUT:trace,
-      NODE_OPTIONS:((process.env.NODE_OPTIONS||'')+` --require ${T}/reads.cjs --import ${T}/esm.mjs`+(process.env.FAKE_SHIFT_DAYS?` --require ${T}/fake-day.cjs`:'')).trim()});
+      NODE_OPTIONS:((process.env.NODE_OPTIONS||'')+` --require ${T}/reads.cjs --require ${T}/coverage.cjs --import ${T}/esm.mjs`+(process.env.FAKE_SHIFT_DAYS?` --require ${T}/fake-day.cjs`:'')).trim()});
     const p=spawn(process.execPath,[file],{cwd:ROOT,env,stdio:['ignore','pipe','pipe']});
     let out='';
     p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);
-    const timer=setTimeout(()=>{out+='\n(timed out after '+TIMEOUT_MS/1000+' s)';p.kill('SIGKILL')},TIMEOUT_MS);
+    const limit=timeoutFor(file);
+    const timer=setTimeout(()=>{out+='\n(timed out after '+Math.round(limit/1000)+' s)';p.kill('SIGKILL')},limit);
     p.on('close',code=>{
       clearTimeout(timer);
       const ms=Date.now()-t0, v=verdict(out);
       known[file]=ms;
       let read=[];try{read=fs.readFileSync(trace,'utf8').split('\n').filter(Boolean);fs.unlinkSync(trace)}catch(e){}
-      deps[file]=[...new Set(read.concat(literalDeps(file),[file]))].sort();
-      results.push({file,ms,ok:v.ok,line:v.line,out});
+      const tr=parseTrace(read);
+      deps[file]=[...new Set(tr.files.concat(literalDeps(file),[file]))].sort();
+      fns[file]=tr.fns;
+      results.push({file,ms,ok:v.ok,line:v.line,out,timedOut:/\(timed out after/.test(out)});
       res();
     });
   });
@@ -137,8 +182,15 @@ function runOne(file){
   await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{
     while(queue.length)await runOne(queue.shift());
   }));
+  /* A timeout with three at a time is run once more, alone. */
+  const slow=results.filter(r=>!r.ok&&r.timedOut);
+  for(const r of slow){
+    results.splice(results.indexOf(r),1);
+    console.log('re-running alone after a timeout: '+r.file);
+    await runOne(r.file);
+  }
   /* A weekday run records nothing: its timings and traces are of a pretend day. */
-  if(!process.env.SKIP_DEPS_WRITE)try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps))}catch(e){}
+  if(!process.env.SKIP_DEPS_WRITE)try{fs.writeFileSync(CACHE,JSON.stringify(known));fs.writeFileSync(DEPS,JSON.stringify(deps));fs.writeFileSync(FNS,JSON.stringify(fns))}catch(e){}
   results.sort((a,b)=>a.file.localeCompare(b.file));
   const bad=results.filter(r=>!r.ok);
   for(const r of bad){
