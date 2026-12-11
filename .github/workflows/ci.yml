@@ -1,0 +1,174 @@
+# The gate for main: the whole suite ship.sh runs (scripts/run-tests.js — every
+# test/*.test.js, layout-lint and a11y-lint included), split into parallel
+# shards on GitHub's runners. One required status, "ci", is green only when
+# every shard is green.
+#
+#   pull_request  — a chat's branch, tested merged with main as it is now
+#   merge_group   — the merge queue's candidate (main + the queued PRs before it);
+#                   this is the run that decides whether main moves
+#   push to main  — main itself after every merge (and every ship.sh push): the
+#                   alarm if two PRs green alone are red together; only the
+#                   newest main is kept running
+#   workflow_dispatch — run it by hand on any branch
+#
+# Deploys are not here: both Cloudflare accounts build main themselves
+# (Workers Builds). This workflow has no secrets and only reads the repository.
+# Shards: scripts/ci-shard.js balances by scripts/ci-weights.json (seconds
+# measured here). Change SHARDS and the matrix together — test/ci-shard.test.js
+# checks they agree.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR (or a newer main) replaces its running check. A
+# merge-queue run is never cancelled: the queue waits for it.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+
+env:
+  SHARDS: 6
+  PLAYWRIGHT_VERSION: 1.63.0      # the version the sessions run (test/probe.js)
+  # The browser the sessions run in Playwright's chromium slot: Chrome
+  # for Testing 158, not the 153 Playwright 1.63 ships. Text is laid out a
+  # little differently between them (0.5-3 px per box), and the picture tests'
+  # references were taken in the sessions. test/ci-shard.test.js compares this
+  # with the session's own browser and goes red when the image moves on.
+  CHROME_VERSION: 158.0.8127.107
+  NODE_VERSION: 22.23.0           # node:sqlite and the sessions' Node 22
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../ms-playwright
+  FORCE_COLOR: 0
+  TZ: Europe/Oslo                 # as in the sessions (and Ivan's own clock): "today" and "this week" agree
+
+jobs:
+  test:
+    name: test ${{ matrix.shard }}/6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false            # every failing test is reported, not only the first shard's
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # No package.json in the repo (plain JS, no build step): Playwright is
+      # installed outside the tree and found through NODE_PATH, as in the sessions.
+      - name: Cache Playwright and its browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/pw
+            ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-cft-${{ env.CHROME_VERSION }}-v1
+
+      - name: Install Playwright
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+            # Put the sessions' Chrome for Testing into Playwright's slots (both
+            # the full browser and the headless shell), from Google's CfT bucket.
+            cft=https://storage.googleapis.com/chrome-for-testing-public/$CHROME_VERSION/linux64
+            cd "$PLAYWRIGHT_BROWSERS_PATH"
+            full=$(ls -d chromium-[0-9]* | head -1); shell=$(ls -d chromium_headless_shell-[0-9]* | head -1)
+            for pair in "$full chrome-linux64" "$shell chrome-headless-shell-linux64"; do
+              set -- $pair
+              curl -fsSL --retry 3 -o "$RUNNER_TEMP/$2.zip" "$cft/$2.zip"
+              rm -rf "$PLAYWRIGHT_BROWSERS_PATH/$1/$2"
+              unzip -q "$RUNNER_TEMP/$2.zip" -d "$PLAYWRIGHT_BROWSERS_PATH/$1"
+            done
+            cd "$GITHUB_WORKSPACE"
+          fi
+          # Headless Chromium hints fonts fully unless told otherwise (crrev.com/536535),
+          # which snaps every glyph to whole pixels; the sessions' headless shell lays
+          # text out unhinted, at fractional widths (07 Dec · −0.12 kg/week: 235.2 px
+          # there, 238 px here). The same wrapper idea as the sessions' image: the
+          # real binary, with --font-render-hinting=none in front.
+          hs=$(ls -d "$PLAYWRIGHT_BROWSERS_PATH"/chromium_headless_shell-[0-9]*/chrome-headless-shell-linux64)
+          if [ ! -f "$hs/chrome-headless-shell.real" ]; then
+            mv "$hs/chrome-headless-shell" "$hs/chrome-headless-shell.real"
+            printf '#!/bin/sh\nexec "$(dirname "$0")/chrome-headless-shell.real" --font-render-hinting=none "$@"\n' > "$hs/chrome-headless-shell"
+            chmod +x "$hs/chrome-headless-shell"
+          fi
+          "$PLAYWRIGHT_BROWSERS_PATH"/chromium-[0-9]*/chrome-linux64/chrome --version
+          # System libraries for headless Chromium (already present on most images; quick when they are).
+          sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null 2>&1 \
+            || echo "install-deps reported a problem (usually a third-party apt list); the tests will say if Chromium lacks a library"
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+
+      # Text drawn as in the sessions, where the picture tests' references
+      # (block-moved, screenshots) were taken: their two fontconfig files, copied
+      # in .github/ci/fontconfig — no hinting, grayscale antialiasing
+      # (12-unhinted-grayscale), Inter as the system sans-serif (56-prefer-inter)
+      # — and the same fallback fonts. With Ubuntu's stock slight hinting every
+      # text box came out 0.5-3 px wider and 8 blocks failed (PR #1, 11 Dec).
+      - name: Fonts as in the sessions
+        run: |
+          # A third-party list on the runner image can fail to refresh (packages.microsoft.com
+          # answered 403 on 11 Dec); Ubuntu's own lists are what the fonts come from.
+          sudo apt-get update -qq >/dev/null 2>&1 || echo "apt-get update: some lists failed, using what is there"
+          for i in 1 2 3; do
+            sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null && break
+            [ "$i" = 3 ] && exit 1; sleep 10
+          done
+          sudo cp .github/ci/fontconfig/*.conf /etc/fonts/conf.d/
+          fc-cache -f >/dev/null
+          echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
+
+      - name: Run shard ${{ matrix.shard }}
+        run: |
+          mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS)
+          echo "${#files[@]} test files in this shard"
+          # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
+          # which starves the browser tests here).
+          JOBS=4 node scripts/run-tests.js "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/run.log" && exit 0
+          # Red stays red: there is no green-on-retry (Ivan / coordinator, 12 Dec),
+          # as in ship.sh. Each failing file only runs once more alone so the log
+          # has everything it says; a pass alone is printed and the shard stays red.
+          for f in $(sed -n 's/^FAILED \(test\/[^ ]*\) .*/\1/p' "$RUNNER_TEMP/run.log"); do
+            echo "::group::$f, run again alone for its full output"
+            timeout 600 node "$f" || true
+            echo "::endgroup::"
+            echo "::error title=Test failed::$f"
+          done
+          exit 1
+
+      # Each shard's measured durations, one line in the job log, to refresh
+      # scripts/ci-weights.json (node scripts/ci-shard.js --weights <job logs>).
+      - name: Durations
+        if: always()
+        run: test -f .git/test-durations.json && echo "CI-DURATIONS $(cat .git/test-durations.json)" || true
+
+  # The one status the ruleset requires. It reads the result of every shard,
+  # so a skipped or cancelled shard is not a pass.
+  ci:
+    name: ci
+    if: always()
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every shard passed
+        run: |
+          echo "shards: ${{ needs.test.result }}"
+          test "${{ needs.test.result }}" = "success"
