@@ -76,11 +76,20 @@ function healthFolds(){
 /* The two blocks, each on a screen of its own, drawn by their own functions.
    Their section title is the screen's title. */
 const recNoTitle=h=>h.replace(/^<div class="sectitle">[^<]*<\/div>/,'');
+/* No night of the watch yet: the screen says why it is empty and what to do,
+   not just its title. Both screens open this way when ST.daily has no sleep,
+   HRV, resting pulse or Body Battery (e.g. restored by T05 on a fresh account). */
+function recEmpty(kind){
+  return'<div class="hero recempty"><h3 class="endname">'+esc(t(kind==='few'?'nd.recFewT':'nd.recEmptyT'))+'</h3>'+
+    '<div class="tiny muted">'+esc(t(kind==='how'?'nd.recEmptyHow':kind==='few'?'nd.recFewHow':'nd.recEmptyPat'))+'</div>'+
+    (kind==='few'?'':'<div class="k-stack endact">'+uiBtn(t('nd.connect'),"go('garmin')",'primary')+'</div>')+'</div>';
+}
 function viewRecPatterns(){
   const P=recoveryPeriod(RECP.mode,RECP.off);
-  return uiScreen({title:t('nd.patterns'),body:'<div>'+(P?recNoTitle(recPatternsHtml(P)):'')+'</div>'});
+  return uiScreen({title:t('nd.patterns'),body:'<div>'+(P?recNoTitle(recPatternsHtml(P)):recEmpty('pat'))+'</div>'});
 }
 function viewRecImprove(){
   const P=recoveryPeriod(RECP.mode,RECP.off);
-  return uiScreen({title:t('nd.improve'),body:'<div>'+(P?recNoTitle(recImproveHtml(P)):'')+'</div>'});
+  const h=P?recNoTitle(recImproveHtml(P)):'';
+  return uiScreen({title:t('nd.improve'),body:'<div>'+(h||recEmpty(P?'few':'how'))+'</div>'});
 }
