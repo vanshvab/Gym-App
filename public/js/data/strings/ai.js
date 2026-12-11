@@ -86,6 +86,7 @@ strings('draft',{
                    other:'Далі {n} тижня накопичення: сети ростуть щотижня, запас повторів зменшується до RIR {rir}. Тиждень {d} — розвантаження.'}},
   flags:      ['What the rules checked and fixed','Що перевірили й виправили правила'],
   flagMaint:  ['Held at maintenance while the priority grows','Тримаються на підтримці, поки росте пріоритет'],
+  flagPrio2:  ['Not a priority yet — one zone at a time','Ще не в пріоритеті — одна зона за раз'],
   whatRir:    ['What RIR means','Що таке RIR'],
   open:       ['Open in the editor','Відкрити в редакторі'],
   srcBusy:    ['Making the draft… Meanwhile, the rules’ version.','Складаю чернетку… Поки що — версія за правилами.'],
