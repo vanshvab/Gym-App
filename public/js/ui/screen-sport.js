@@ -129,6 +129,34 @@ function viewAnalytics(){
   else h=uiBlocks(statsSport(sc));
   return bar+h;
 }
+/* Time by week as columns: a scale on the left (0, half, top in hours), the hours written above each column, and a
+   tap on a column — or the week's label — reads that week out underneath ("Week of 7 Dec · 1.7 h").
+   Opens on this week. The readout is a reading, not a choice, so nothing is stored. */
+function weeksChart(wk){
+  const W=340,H=176,L=30,R=6,T=18,B=24,n=wk.length,hs=wk.map(x=>Math.round(x.dur/6)/10);
+  let top=Math.max(1,Math.ceil(Math.max.apply(null,hs)*1.1));
+  if(top>2&&top%2)top++;                                   // the half-way line lands on a whole number
+  const step=(W-L-R)/n, bw=Math.min(step*.64,18), y0=H-B, span=y0-T, Y=v=>y0-v/top*span;
+  const read=i=>t('nd.wkRead',{d:fmtD(wk[i].from),h:fmtNum(hs[i])});
+  let g='';
+  [0,.5,1].forEach(f=>{const v=top*f,y=Y(v).toFixed(1);
+    g+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" stroke-width=".5" opacity="'+(f?'.14':'.28')+'"/>'+
+      '<text x="'+(L-6)+'" y="'+(+y+4)+'" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">'+fmtNum(v)+'</text>'});
+  g+=wk.map((x,i)=>{
+    const h=hs[i],bh=h>0?Math.max(2,h/top*span):0,cx=L+i*step+step/2,last=i===n-1;
+    const lab=h>0?'<text x="'+cx.toFixed(1)+'" y="'+(y0-bh-4).toFixed(1)+'" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".9">'+fmtNum(h>=10?Math.round(h):h)+'</text>':'';
+    const dl=(n-1-i)%3===0?'<text x="'+(i===0?L:i===n-1?W-R:cx).toFixed(1)+'" y="'+(H-7)+'" font-size="11" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" fill="var(--fg-3)">'+esc(fmtD(x.from))+'</text>':'';
+    return'<rect class="wkb" x="'+(cx-bw/2).toFixed(1)+'" y="'+(y0-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" fill="'+(last?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)')+'"'+'/>'+lab+dl+
+      '<rect class="wkhit" x="'+(L+i*step).toFixed(1)+'" y="0" width="'+step.toFixed(1)+'" height="'+H+'" fill="transparent" role="button" tabindex="0" data-r="'+esc(read(i))+'" aria-label="'+esc(read(i))+'" onclick="sportWkPick(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();sportWkPick(this)}"/>';
+  }).join('');
+  return'<svg class="chart" viewBox="0 0 '+W+' '+H+'" aria-label="'+esc(t('nd.weeks12'))+'" style="color:var(--fg-2)">'+g+'</svg>'+
+    '<p class="sm muted wkread" role="status" aria-live="polite">'+esc(read(n-1))+'</p>';
+}
+function sportWkPick(el){
+  const svg=el.ownerSVGElement, hits=[].slice.call(svg.querySelectorAll('.wkhit')), bars=svg.querySelectorAll('.wkb'), i=hits.indexOf(el);
+  bars.forEach((b,j)=>b.setAttribute('fill',j===i?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'));
+  const out=svg.parentNode.querySelector('.wkread');if(out)out.textContent=el.getAttribute('data-r');
+}
 /* One sport: the last four weeks, and its time by week over twelve. */
 function statsSport(sc){
   const list=sportActs(acts(),sc), T=today(), parts=[weeklyOpenRow()];
@@ -138,7 +166,6 @@ function statsSport(sc){
   if(s4.dist)tiles.push({label:t('nd.distance'),value:sc==='swim'?fmtNum(Math.round(s4.dist*1000))+' '+t('nd.m'):fmtNum(Math.round(s4.dist*10)/10)+' '+t('nd.km')});
   parts.push('<div class="sectitle">'+esc(t('nd.sum4'))+'</div>'+uiTiles(tiles));
   const wk=endurWeeks(list,sc,12,T);
-  parts.push('<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+
-    barChart(wk.map((x,i)=>({l:fmtD(x.from),v:Math.round(x.dur/6)/10,c:i===wk.length-1?'var(--hi)':'color-mix(in srgb,var(--hi) 55%,transparent)'})),{h:150,values:false,label:t('nd.weeks12')})+'</div>');
+  parts.push('<div class="sectitle">'+esc(t('nd.weeks12'))+'</div><div class="card">'+weeksChart(wk)+'</div>');
   return parts.concat(ndSoon(t('nd.soonStats')));
 }

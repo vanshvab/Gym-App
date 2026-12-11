@@ -62,11 +62,15 @@ function volChart(data,ind,keys,opts){
         '<span class="vcfill" style="height:'+H(n)+';background:'+col+'"></span>'+
         (i?'<span class="vcind" style="bottom:'+H(n)+';height:'+H(i)+';--c:'+col+'"></span>':'')+
         '<span class="vcval num" style="bottom:calc('+H(n+i)+' + 6px)">'+fmtNum(n)+(i?'<small>'+fmtSigned(i)+'</small>':'')+'</span>'+
-      '</span><span class="vclab">'+esc(mn(k))+'</span></button>';
+      '</span><span class="vclab">'+vcWords(tr(mn(k)))+'</span></button>';
   });
   h+='</div></div><div class="vcdetail" id="vcdetail">'+vcDetail(VSEL)+'</div></div>';
   return h;
 }
+/* A muscle's name under its column, a word at a time: a word wider than the column ends in "…" instead of being cut
+   off at the edge ("Квадрицепс", "Hamstrings"); the full name is the column's aria-label and the first line of its
+   details when tapped. Words still wrap like text — each one is an inline box that is never wider than the label. */
+function vcWords(name){return String(name).split(' ').map(w=>'<span class="vcw">'+esc(w)+'</span>').join(' ')}
 /* The noun after the number under a column: "sets", "сети". The key carries the
    number so every plural form is checked with it; the big number is drawn apart. */
 function vcSetsWord(n){return t('vol.sets',{n:Math.round(n)}).replace(/^\S+\s+/,'')}

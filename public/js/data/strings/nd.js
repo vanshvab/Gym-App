@@ -60,6 +60,7 @@ strings('nd',{
   week:       ['This week','Цей тиждень'],
   barWeek:    ['{s} · {h} h this week','{s} · {h} год цього тижня'],
   barNone:    ['{s} · no workouts this week','{s} · цього тижня без тренувань'],
+  wkRead:     ['Week of {d} · {h} h','Тиждень з {d} · {h} год'],
   weekNone:   ['Nothing logged this week yet. Last workout: {d}','Цього тижня ще нічого не записано. Останнє тренування: {d}'],
   workouts:   ['Workouts','Тренувань'],
   time:       ['Time','Час'],
