@@ -126,10 +126,11 @@ function trainManage(m,w){
       sub:t('train.planLine',{n:sets,name:m.name||''})}),
     uiRow({pic:uiPic('barbell'),label:'Вправи',onclick:"go('exList')",chev:true,rawSub:true,
       sub:own?t('train.exSubOwn',{n:CAT.length,c:own}):t('train.exSub',{n:CAT.length})}),
-    uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
+    /* new design: all activities live in Analytics · Overall only (Ivan, 11 Dec; ia.md 3.1 №10) */
+    ndOn()?null:uiRow({pic:uiPic('heart'),label:'Активності',onclick:"go('acts')",chev:true,rawSub:true,
       sub:last?t('train.actLast',{what:what,date:fmtDate(last.date)}):t('train.actNone')}),
     uiRow({pic:uiPic('download'),label:'Інша програма',onclick:"go('how')",chev:true,rawSub:true,sub:t('train.otherSub')})
-  ])+'</div>';
+  ].filter(Boolean))+'</div>';
 }
 function emptyDay(id,i,w){
   const m=ST.mesos.find(x=>x.id===id), d=m&&m.days[i]; if(!d)return;

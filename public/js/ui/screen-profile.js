@@ -47,7 +47,8 @@ function viewMe(){
        Garmin archive, the data landed correctly, and he could not find a
        single number of it. A screen with no way in is a screen that is not
        there. */
-    ['heart','Активності',actsSub(),"go('acts')"],
+    /* new design: the tile moves to Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
+    nd?null:['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
     ['download','Імпорт і дані','Перенести, копія','dataSheet()']

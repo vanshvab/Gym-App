@@ -6029,11 +6029,12 @@
   "view": "як є"
  },
  "tab-me|button|Activities": {
-  "tab": "me",
-  "mode": null,
-  "screen": "viewMe",
-  "block": "viewMe",
-  "view": "як є"
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є",
+  "note": "переїхав: Аналітика · Загальна → «Усі активності» (рішення Івана 11.12)"
  },
  "tab-me|button|All #": {
   "tab": "me",
@@ -6456,11 +6457,12 @@
   "view": "як є"
  },
  "tab-train|button|Activities": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
+  "tab": "prog",
+  "mode": "all",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є",
+  "note": "переїхав: Аналітика · Загальна → «Усі активності» (рішення Івана 11.12)"
  },
  "tab-train|button|Another day": {
   "tab": "train",

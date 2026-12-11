@@ -127,6 +127,18 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
       NAV=[];return out});
     eq(moved,[],'drawn and changed the state');
   });
+  /* Ivan, 11 Dec: the list of all activities has one home in the beta —
+     Analytics · Overall → «Усі активності». Sport · Gym → Manage and the tile
+     in More lost their entry (a move, not a removal: the screen is the same). */
+  await t('on: the list of all activities is entered from Analytics · Overall and nowhere else',async function(){
+    const found=await pg.evaluate(()=>{const V=ST.settings.view, out=[];
+      const draws=[['health',null,null]].concat(SPORT_SCOPES.map(v=>['train','sport.scope',v]),FOOD_SCOPES.map(v=>['food','food.scope',v]),STATS_SCOPES.map(v=>['prog','stats.scope',v]),[['me',null,null]]);
+      for(const [tab,k,v] of draws){if(k)V[k]=v;TAB=tab;NAV=[];render();
+        const n=[...document.querySelectorAll('[onclick]')].filter(e=>/go\('acts'\)/.test(e.getAttribute('onclick'))).length;
+        if(n)out.push(tab+(v?':'+v:'')+'×'+n)}
+      NAV=[];return out});
+    eq(found,['prog:all×1'],'entries to acts');
+  });
   await t('on: a mode never chosen is drawn from its default and is not written',async function(){
     const r=await pg.evaluate(()=>{delete ST.settings.view['sport.scope'];TAB='train';NAV=[];render();
       return [ST.settings.view['sport.scope']===undefined,(document.querySelector('.k-scope [aria-selected=true]').getAttribute('onclick')||'').indexOf("'gym'")>0]});
