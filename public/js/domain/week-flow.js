@@ -65,13 +65,16 @@ function openDays(m,w){return m.days.map((d,i)=>i).filter(i=>!dayDone(m,w,i))}
    Returns {day, tired:[muscles of that day still recovering]}. */
 /* Which muscles count as not recovered right now: the learned window from
    the hours, corrected by what the lifter said today (domain/soreness.js —
-   a correction, never a replacement). {key: 'hours'|'min'|'strong'}. */
+   a correction, never a replacement), plus what yesterday's ride or run
+   left in the legs (domain/cardio-rest.js). {key: 'hours'|'min'|'strong'|'cardio'}. */
 function muscleTiredness(now){
   const h=typeof soreHoursSince==='function'?soreHoursSince(now):null, out={};
-  if(!h){Object.keys(recentMuscles(now)).forEach(k=>{out[k]='hours'});return out}
-  const ks=Object.keys(h).concat(soreStrongNow().filter(k=>h[k]==null));
-  ks.forEach(k=>{const r=soreTired(k,h[k]);if(r.t)out[k]=r.why});
-  return out;
+  if(!h)Object.keys(recentMuscles(now)).forEach(k=>{out[k]='hours'});
+  else{
+    const ks=Object.keys(h).concat(soreStrongNow().filter(k=>h[k]==null));
+    ks.forEach(k=>{const r=soreTired(k,h[k]);if(r.t)out[k]=r.why});
+  }
+  return typeof cardioTiredInto==='function'?cardioTiredInto(out,now):out;
 }
 function weekRecDay(m,w,now){
   const open=openDays(m,w); if(!open.length)return{day:-1,tired:[],passed:-1,because:[],sore:false};

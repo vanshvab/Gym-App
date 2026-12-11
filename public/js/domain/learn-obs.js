@@ -74,6 +74,10 @@ function lrnBadNight(date){
   const m=avg(vals), sd=Math.sqrt(sum(vals.map(v=>(v-m)*(v-m)))/(vals.length-1));
   return h<m-sd;
 }
+/* A session that started while cardio still had this muscle recovering
+   (domain/cardio-rest.js): a drop then says less about the muscle's volume,
+   as after a bad night. */
+const lrnAfterCardio=(s,k)=>typeof cardioTired==='function'&&!!cardioTired(lrnTime(s))[k];
 /* Movements that are not hypertrophy volume (cardio by distance, anything
    logged only by duration) never count as evidence about a muscle: the
    app's one rule for it, exCountsVolume (exercise-search.js). */
@@ -104,8 +108,8 @@ function lrnBlockObs(m,k){
     const wk=st.mrvWeek||null;
     /* The session that broke: the last one in that week to work the muscle. */
     const last=ss.filter(s=>wk==null||s.week===wk).sort((a,b)=>a.date<b.date?1:-1)[0];
-    const bad=!!(last&&lrnBadNight(last.date));
-    out.push({kind:'break',v:st.mrv,w:bad?LRN.half:1,block:m.id,name:m.name,date:last?last.date:null,bad});
+    const bad=!!(last&&lrnBadNight(last.date)), cardio=!!(last&&lrnAfterCardio(last,k));
+    out.push({kind:'break',v:st.mrv,w:bad||cardio?LRN.half:1,block:m.id,name:m.name,date:last?last.date:null,bad,cardio});
   }
   /* The most a whole week carried with no drop in it, before any break. */
   const weeks={};
