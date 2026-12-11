@@ -29,7 +29,7 @@
    current state and does nothing else. A sheet that leads to a screen should
    be here, or the screen's Back cannot return to it. */
 const SHEET_RETURN=['setSheet','notifSheet','appSheet','dataSheet','idSheet','gymSheet',
-  'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet'];
+  'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','gxAskSheet'];
 
 let NAVCALL=null;       // the builder drawing a sheet right now: "setSheet()"
 let NAVSELF=null;       // how to draw the open sheet again, or null

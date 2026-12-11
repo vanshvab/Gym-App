@@ -76,7 +76,7 @@ function actDetail(id){
   if(a.kcal)g+=cell('Ккал',a.kcal);
   if(a.load)g+=cell('Навантаження',a.load);
   sheet('<div class="emhead"><span class="actic big">'+esc(T.u)+'</span><div><h3>'+esc(a.type==='other'&&a.name?a.name:tr(T.n))+'</h3>'+
-      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+escgarminSrc(a.dev):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
+      '<span class="tiny dim">'+fmtD(a.date)+(a.t?' · '+esc(a.t):'')+(a.source==='garmin'?' · '+esc(garminSrc(a.dev)):a.source==='strava'?' · Strava':'')+'</span></div></div>'+
     '<div class="actgrid">'+g+'</div>'+
     (a.ex&&a.ex.length?actExHtml(a):'')+
     (a.note?'<p class="sm muted" style="margin:14px 0 0">'+esc(a.note)+'</p>':'')+
@@ -124,8 +124,7 @@ function triCard(){
 function actExHtml(a){
   const sets=sum(a.ex.map(e=>e.sets||0));
   return'<details style="margin-top:8px"><summary class="tiny muted">Вправ: '+a.ex.length+' · сетів: '+sets+'</summary>'+
-    a.ex.map(e=>'<div class="lrow tiny"><span class="grow">'+esc(e.n||'—')+'</span><span class="num muted">'+
-      (e.s?e.s.map(x=>(x[1]?fmtNum(fnum(x[1],2))+'×':'')+x[0]).join(', '):e.sets+'×'+(e.top?fmtNum(fnum(e.top,2))+' кг':''))+'</span></div>').join('')+
+    uiList(a.ex.map((e,i)=>gxExRow(a,e,i)))+
     '</details>';
 }
 

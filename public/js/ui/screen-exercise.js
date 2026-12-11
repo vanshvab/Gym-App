@@ -519,8 +519,11 @@ function newExSheet(o){
   const e=o.id?exById(o.id):null, cat=!!(e&&!e.custom);
   let name=e?exShown(e):'';
   if(!e&&o.q){const el=$('#sq');if(el)name=cleanName(el.value)}
-  NX={id:e?e.id:null,cat,name,pri:e?(e.pri||[]).slice():[],sec:e?(e.sec||[]).slice():[],
-      eq:e?e.eq:null,t:e?e.t:null,track:e?exTrack(e):null,note:(e&&ST.exNotes&&ST.exNotes[e.id]&&ST.exNotes[e.id].t)||'',
+  /* o.from: a starting point from the caller (a movement the watch named) — {name,pri,eq,t}; the form still asks. */
+  const from=!e&&o.from?o.from:null;
+  if(from&&from.name)name=cleanName(from.name);
+  NX={id:e?e.id:null,cat,name,pri:e?(e.pri||[]).slice():(from&&from.pri?from.pri.slice():[]),sec:e?(e.sec||[]).slice():[],
+      eq:e?e.eq:(from&&from.eq)||null,t:e?e.t:(from&&from.t)||null,track:e?exTrack(e):null,note:(e&&ST.exNotes&&ST.exNotes[e.id]&&ST.exNotes[e.id].t)||'',
       locked:!!(e&&exHasHistory(e.id)),cb:o.cb||null,showSec:!!(e&&(e.sec||[]).length)};
   NX0=e?nxSnap():'';
   if(SHEET)closeSheet();

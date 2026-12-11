@@ -1,7 +1,7 @@
 /* OVERHUMAN service worker.
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
-const CACHE = 'overhuman-v430';
+const CACHE = 'overhuman-v431';
 const SHELL = [
   './',
   './index.html',
@@ -63,6 +63,7 @@ const SHELL = [
   './js/domain/activities.js',
   './js/domain/fit.js',
   './js/domain/garmin.js',
+  './js/domain/garmin-link.js',
   './js/domain/stations.js',
   './js/domain/week-build.js',
   './js/domain/avoid.js',
@@ -101,6 +102,7 @@ const SHELL = [
   './js/data/avatars.js',
   './js/data/ex-match.js',
   './js/data/new-exercise.js',
+  './js/data/garmin-link.js',
   './js/data/workout-import.js',
   './js/data/program-import.js',
   './js/ui/camera.js',
