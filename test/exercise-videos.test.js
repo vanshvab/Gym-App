@@ -1,0 +1,173 @@
+/* OVERHUMAN — technique videos on the exercise card (Ivan, 11 Dec)
+
+   Part 1, the data (domain/exercise-videos.js), read whole with the real
+   catalogue:
+     - every entry has the agreed shape and a real catalogue id;
+     - only the three channels that were agreed (written out here, not read
+       from the file, so a new channel has to be added on purpose);
+     - the player address is youtube-nocookie, muted, inline, and plays the
+       chapter asked for;
+     - coverage cannot fall below what was verified (the floor only rises),
+       and the movements without a video are printed with the reason.
+   Part 2, the card in the running app (test/probe.js), both languages:
+     - opening a card requests NOTHING from YouTube or Google, and there is no
+       iframe until the tap;
+     - the tap puts the privacy-enhanced player, muted, in the same box —
+       the card does not move;
+     - offline the box says it needs the internet instead of opening a player;
+     - the policy (frame-src) lets the player in: a refusal is a page error.
+
+     node test/exercise-videos.test.js                                      */
+const fs=require('fs'),path=require('path'),vm=require('vm');
+const ROOT=path.join(__dirname,'..','public','js');
+
+let pass=0,fail=0;
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
+
+const ctx={console,Math,Object,Array,String,Number,JSON,RegExp};
+vm.createContext(ctx);
+['domain/muscles.js','domain/catalog.js','domain/exercise-videos.js'].forEach(f=>
+  vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f}));
+vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel};',ctx);
+const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel}=ctx.__o;
+const byId={};CAT.forEach(e=>byId[e.id]=e);
+
+/* How many movements were verified on 11 Dec (159 of the catalogue). A later
+   batch raises this number in the same commit; it never goes down. */
+const FLOOR=159;
+const TODAY=new Date().toISOString().slice(0,10);
+
+(async()=>{
+await t('every entry has the agreed shape',()=>{
+  const bad=[];
+  Object.entries(EXVID).forEach(([id,v])=>{
+    const keys=Object.keys(v).sort().join(',');
+    if(keys!=='channel,checked,end,lang,start,title,videoId')bad.push(id+': keys '+keys);
+    if(!/^[A-Za-z0-9_-]{11}$/.test(v.videoId))bad.push(id+': videoId '+v.videoId);
+    if(!Number.isInteger(v.start)||v.start<0)bad.push(id+': start');
+    if(!Number.isInteger(v.end)||v.end<0||(v.end>0&&v.end<=v.start))bad.push(id+': end');
+    if(v.lang!=='en')bad.push(id+': lang '+v.lang);
+    if(!/^\d{4}-\d\d-\d\d$/.test(v.checked)||v.checked>TODAY)bad.push(id+': checked '+v.checked);
+    if(typeof v.title!=='string'||!v.title.trim())bad.push(id+': no title');
+  });
+  is(bad,[],'bad entries:');
+});
+
+await t('every entry and every refusal is a movement in the catalogue, and no movement is both',()=>{
+  is(Object.keys(EXVID).filter(id=>!byId[id]),[],'videos for ids not in the catalogue:');
+  is(Object.keys(EXVID_NONE).filter(id=>!byId[id]),[],'refusals for ids not in the catalogue:');
+  is(Object.keys(EXVID_NONE).filter(id=>EXVID[id]),[],'both a video and a refusal:');
+  is(Object.entries(EXVID_NONE).filter(([,why])=>typeof why!=='string'||why.length<10).map(([id])=>id),[],'a refusal with no reason:');
+});
+
+await t('only the agreed channels: Renaissance Periodization, Jeff Nippard, PureGym',()=>{
+  is(Object.values(EXVID_CHANNELS).sort(),['Jeff Nippard','PureGym','Renaissance Periodization']);
+  is(Object.entries(EXVID).filter(([,v])=>!EXVID_CHANNELS[v.channel]).map(([id])=>id),[],'unknown channel:');
+});
+
+await t('the same video on two movements only where they are one movement (a straight-bar pushdown is the standard pushdown)',()=>{
+  const seen={},dup=[];
+  Object.entries(EXVID).forEach(([id,v])=>{if(seen[v.videoId])dup.push(seen[v.videoId]+' + '+id);else seen[v.videoId]=id});
+  is(dup,['s_straight_bar_pushdown + s_triceps_pushdown'],'shared videos:');
+});
+
+await t('player address: youtube-nocookie, muted, inline, autoplay after the tap, no foreign suggestions',()=>{
+  const u=new URL(exVideoUrl(exVideo('s_bench_press')));
+  is(u.origin,'https://www.youtube-nocookie.com');
+  is(u.pathname,'/embed/gMgvBspQ9lk');
+  ['mute','playsinline','autoplay'].forEach(k=>is(u.searchParams.get(k),'1',k));
+  is(u.searchParams.get('rel'),'0','rel');
+  /* a whole short clip loops (YouTube needs playlist=<id> for loop) */
+  is([u.searchParams.get('loop'),u.searchParams.get('playlist'),u.searchParams.get('start')],['1','gMgvBspQ9lk',null]);
+});
+
+await t('a chapter of a long video: Jeff Nippard RDL plays 1:22 (setup and execution) to 4:20 (where the mistakes chapter starts), once',()=>{
+  /* chapters read off the video page on 11 Dec: 1:22 "RDL setup and execution",
+     2:27 "RDL form and technique", 4:20 "Common RDL mistakes" */
+  const u=new URL(exVideoUrl(exVideo('s_romanian_deadlift')));
+  is([u.searchParams.get('start'),u.searchParams.get('end'),u.searchParams.get('loop'),u.searchParams.get('mute')],['82','260',null,'1']);
+  is(exVideoChannel(exVideo('s_romanian_deadlift')),'Jeff Nippard');
+});
+
+await t('a movement without a video, a custom movement and a bad id give nothing',()=>{
+  is(exVideo('s_cable_lateral_raise'),null);
+  is(exVideo('u_123'),null);
+  is(exVideo('toString'),null,'a key from Object.prototype');
+  is(exVideoUrl({videoId:'"><script>',start:0,end:0}),'');
+  is(exVideoUrl(null),'');
+});
+
+await t('coverage does not fall: at least '+FLOOR+' of '+CAT.length,()=>{
+  const have=CAT.filter(e=>EXVID[e.id]).length;
+  console.log('  coverage '+have+'/'+CAT.length);
+  const without=CAT.filter(e=>!EXVID[e.id]);
+  const why=without.filter(e=>EXVID_NONE[e.id]).map(e=>'    '+e.name+' — '+EXVID_NONE[e.id]);
+  console.log('  without a video, looked at ('+why.length+'):\n'+why.join('\n'));
+  console.log('  without a video, not reviewed yet: '+(without.length-why.length));
+  ok(have>=FLOOR,'coverage fell to '+have);
+});
+
+/* ---------- part 2: the card in the running app ---------- */
+const {boot}=require('./probe.js');
+for(const lang of ['en','uk']){
+  const P=await boot({lang,seed:'none',page:{hasTouch:true,isMobile:true,deviceScaleFactor:3}});
+  if(!P){console.log('FAIL playwright is not installed');fail++;break}
+  const yt=[];
+  P.page.on('request',r=>{const u=r.url();if(/youtube|ytimg|googlevideo|doubleclick|google\./i.test(u))yt.push(u)});
+  /* the network outside the test server is not the point here: answer every
+     YouTube request with an empty page, so the frame "loads" the same everywhere */
+  await P.page.route(/youtube-nocookie\.com/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>player</title>'}));
+
+  await t(lang+': opening the card asks YouTube for nothing and shows our own box, no iframe',async()=>{
+    await P.screen("go('ex',{id:'s_bench_press'})",'.exvid');
+    await P.page.waitForTimeout(400);
+    is(yt,[],'requests before the tap:');
+    is(await P.page.$$eval('iframe',f=>f.length),0,'iframes before the tap');
+    const lbl=await P.page.getAttribute('.exvid-play','aria-label');
+    ok(lang==='en'?/^Play the technique video for /.test(lbl):/^Увімкнути відео техніки: /.test(lbl),'aria-label '+lbl);
+    const cap=await P.page.textContent('.exvid-cap');
+    ok(cap.includes('Renaissance Periodization'),'channel not named: '+cap);
+    ok(lang==='en'?/^Technique video/.test(cap):/^Відео техніки/.test(cap),'caption '+cap);
+  });
+  await t(lang+': the tap puts the muted nocookie player in the same box; nothing below moves',async()=>{
+    const before=await P.page.$eval('.exvid',b=>{const r=b.getBoundingClientRect();return[Math.round(r.top),Math.round(r.height),Math.round(document.querySelector('.extech')?document.querySelector('.extech').getBoundingClientRect().top:-1)]});
+    await P.page.tap('.exvid-play');
+    await P.page.waitForTimeout(300);
+    const src=await P.page.getAttribute('.exvid iframe','src');
+    const u=new URL(src);
+    is([u.origin,u.searchParams.get('mute'),u.searchParams.get('playsinline')],['https://www.youtube-nocookie.com','1','1']);
+    const after=await P.page.$eval('.exvid',b=>{const r=b.getBoundingClientRect();return[Math.round(r.top),Math.round(r.height),Math.round(document.querySelector('.extech')?document.querySelector('.extech').getBoundingClientRect().top:-1)]});
+    is(after,before,'box top/height and the steps under it');
+    ok(yt.length>0&&yt.every(x=>/^https:\/\/www\.youtube-nocookie\.com\//.test(x)),'after the tap only nocookie is asked: '+yt.join(' '));
+    is(P.errors.filter(e=>/CSP/.test(e)),[],'policy refusals');
+  });
+  await t(lang+': offline the box says it needs the internet and opens no player',async()=>{
+    await P.page.context().setOffline(true);
+    await P.screen("go('ex',{id:'s_lat_pulldown'})",'.exvid');
+    const n=yt.length;
+    is(await P.page.$$eval('.exvid-play.off',x=>x.length),1,'offline face drawn');
+    await P.page.tap('.exvid-play');
+    await P.page.waitForTimeout(200);
+    is(await P.page.$$eval('iframe',f=>f.length),0,'iframe while offline');
+    is(yt.length,n,'requests while offline');
+    const cap=await P.page.textContent('.exvid-cap');
+    ok(lang==='en'?/^Needs the internet/.test(cap):/^Потрібен інтернет/.test(cap),'offline caption '+cap);
+    /* back online, the same tap plays */
+    await P.page.context().setOffline(false);
+    await P.page.tap('.exvid-play');
+    await P.page.waitForTimeout(200);
+    is(await P.page.$$eval('.exvid iframe',f=>f.length),1,'plays once back online');
+  });
+  await t(lang+': a movement with no video draws no box',async()=>{
+    await P.screen("go('ex',{id:'s_cable_lateral_raise'})",'.exhead2');
+    is(await P.page.$$eval('.exvid',x=>x.length),0);
+  });
+  await t(lang+': no page errors',async()=>is(P.errors,[]));
+  await P.close();
+}
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
+})();

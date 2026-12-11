@@ -2324,6 +2324,19 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .techsh .exframe{margin:2px 0 22px}
 /* On the card the movement plays under the name and its steps follow. */
 .exframe.extop{margin-top:var(--sp-3)}
+/* The technique video (ui/exercise-video.js): our own face until it is
+   tapped, then YouTube's player in exactly the same 16:9 box, so nothing
+   below it moves. */
+.exvid{width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--tile-2);margin-top:var(--sp-3)}
+.exvid-play{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--sp-3);padding:var(--sp-4);border:0;background:none;color:var(--fg);font:inherit;text-align:center;cursor:pointer}
+.exvid-ic{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--fg);color:var(--bg);flex:none}
+.exvid-play.off .exvid-ic{background:var(--ctl);color:var(--fg)}
+.exvid-cap{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;max-width:100%}
+.exvid-cap b{font-size:15px;line-height:20px;overflow-wrap:anywhere}
+.exvid-cap span{font-size:13px;line-height:18px;color:var(--fg-2);overflow-wrap:anywhere}
+.exvid-frame{display:block;width:100%;height:100%;border:0}
 .extech{margin-top:var(--sp-3)}
 .techsec{margin-top:24px}
 .techsec:first-of-type{margin-top:0}
@@ -3634,6 +3647,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/dist.js"></script>
 <script src="js/data/strings/draft.js"></script>
+<script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/imp.js"></script>
@@ -3663,6 +3677,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/exercise-names.js"></script>
 <script src="js/domain/exercise-search.js"></script>
 <script src="js/domain/exercise-detail.js"></script>
+<script src="js/domain/exercise-videos.js"></script>
 <script src="js/domain/load.js"></script>
 <script src="js/domain/stimulus.js"></script>
 <script src="js/domain/meso.js"></script>
@@ -3784,6 +3799,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>
 <script src="js/ui/screen-search.js"></script>
+<script src="js/ui/exercise-video.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
 <script src="js/ui/screen-meso.js"></script>
 <script src="js/ui/screen-mbquick.js"></script>
