@@ -69,5 +69,23 @@ t('a block that held at its start proposes nothing down',()=>{
   ok(!(r.dir<0),'a held start proposed going down: '+JSON.stringify([r.inForce,r.propose]));
 });
 
+t('an accepted start is where a block started from the run screen begins (startPlan)',()=>{
+  const A=fresh(); block(A,3,'2026-10-05');
+  ok(A.learnDecide('start:back','accept'),'the proposal could not be accepted');
+  const days=A.programDays('ul4',null,4);
+  is(days.reduce((a,d)=>a+d.slots.filter(s=>A.exById(s.exId).pri[0]==='back').reduce((b,s)=>b+s.sets,0),0),12,'ASSUMPTION BROKEN: the written week holds 12 back sets ');
+  const r=A.startPlan({name:'Upper/Lower',days,run:'meso',tpl:'ul4'});
+  ok(r.ok,'startPlan refused');
+  is(A.plannedDirect(r.meso,1).back,10,'week 1 back sets of the new block: ');
+  /* the rest of the plan is as written */
+  is(A.plannedDirect(r.meso,1).chest,8,'chest is untouched: ');
+});
+
+t('a plan run without a block takes no learned block start',()=>{
+  const A=fresh(); block(A,3,'2026-10-05');A.learnDecide('start:back','accept');
+  const r=A.startPlan({name:'Plain',days:A.programDays('ul4',null,4),run:'plain'});
+  is(A.plannedDirect(r.meso,1).back,12,'plain plan back sets: ');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
