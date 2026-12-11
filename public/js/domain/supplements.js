@@ -485,7 +485,9 @@ function suppPattern(id,days){
   days=days||90;
   const log=suppState().log, from=addDays(today(),-days);
   const marked=Object.keys(log).filter(k=>k>=from&&k<=today()&&log[k][id]!=null);
-  const yes=marked.filter(k=>log[k][id]===true), no=marked.filter(k=>log[k][id]===false);
+  /* Taken is every dose of the day: an item taken twice a day stores a
+     count, never true, and was read as never taken (audit N9). */
+  const yes=marked.filter(k=>suppTaken(id,k)===true), no=marked.filter(k=>suppTaken(id,k)!==true);
   const res={id,effect:d.effect,on:d.on,marked:marked.length,yes:yes.length,no:no.length,
     adherence:marked.length?Math.round(yes.length/marked.length*100):null,metrics:[],before:d.effect!=='acute'};
   const avgOf=(list,fn)=>{const v=list.map(fn).filter(x=>x!=null);return v.length?{m:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:{m:null,n:0}};
