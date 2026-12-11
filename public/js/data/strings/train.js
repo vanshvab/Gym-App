@@ -107,7 +107,9 @@ strings('train',{
   musKeyBefore: ['earlier this week', 'раніше цього тижня'],
   musKeyDone:   ['done today', 'зроблено сьогодні'],
   musKeyPlan:   ['still planned', 'ще заплановано'],
-  musCount:     ['A set counts 1 for the muscle the exercise is for and 0.5 for a muscle it also uses.', 'Сет рахується як 1 для мʼяза, на який вправа, і 0,5 — для допоміжного.'],
+  musCount:     ['MEV and MRV count the sets of exercises a muscle is the target of. A muscle an exercise only helps gets half a set, shown on its own line.', 'MEV і MRV рахують сети вправ, для яких мʼяз — цільовий. Мʼяз, що лише допомагає, отримує пів сету — окремим рядком.'],
+  musHelper:    ['Helper only today', 'Сьогодні лише допомагає'],
+  musInd:       ['+{n} as a helper this week, not counted in MEV or MRV', '+{n} як допоміжний за тиждень, не входить у MEV і MRV'],
 
   /* the logger: the set to aim for */
   tgt:        ['Target: {what}', 'Ціль: {what}'],

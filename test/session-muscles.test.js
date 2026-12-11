@@ -12,13 +12,15 @@
          Bench Press            chest | triceps, front delts   4 sets, 2 ticked, + 1 warm-up
          Close Grip Bench Press triceps | chest, front delts   3 sets, none ticked
        and earlier the same block week a session of Bench Press, 3 sets.
-       By the rule (direct 1, assisting 0.5; warm-ups count nothing):
-         chest    today 4 + 1.5 = 5.5 planned, 2 done;   week before 3     → 8.5
-         triceps  today 2 + 3   = 5   planned, 1 done;   week before 1.5   → 6.5
-         fdelt    today 2 + 1.5 = 3.5 planned, 1 done;   week before 1.5   → 5
+       By the rule (MEV and MRV hold DIRECT sets only — RP counts a set for the
+       prime mover; a helper gets 0.5, shown on its own line; warm-ups count
+       nothing; algorithm audit A1, P0-1):
+         chest    today 4 planned, 2 done; week before 3 → 7;  helper 1.5 (close grip)
+         triceps  today 3 planned, 0 done; week before 0 → 3;  helper 2 + 1.5 = 3.5
+         fdelt    no direct set: "helper only"; week 0 → 0;    helper 2 + 1.5 + 1.5 = 5
          the workout: 7 sets, 2 done (the warm-up is not a set of it)
        rows in that order; with the lifter's own chest MRV at 6 the chest row
-       says 2.5 past MRV and paints the part past it;
+       says 1 past MRV and paints the part past it;
      · MEV and MRV are explained once, in the key, through abbrInfo;
      · every piece of text in the sheet is at least 4.5:1 against the sheet
        (WCAG AA), in both themes; nothing in it is wider than the sheet.
@@ -89,18 +91,18 @@ const CONTRAST=`(function(){
     const got=await p.evaluate(()=>[...document.querySelectorAll('#scrim .smrow')].map(r=>({
       n:r.querySelector('.smn').textContent,d:r.querySelector('.smd').textContent,
       wk:r.querySelector('.smwk span').textContent,bad:!!r.querySelector('.smwk .bad'),over:!!r.querySelector('.smx'),
-      note:(r.querySelector('div.bad')||{}).textContent||''})));
+      note:(r.querySelector('div.bad')||{}).textContent||'',ind:(r.querySelector('.smind')||{}).textContent||''})));
     const names=await p.evaluate(()=>['chest','triceps','fdelt'].map(k=>tr(mn(k))));
     ok(JSON.stringify(got.map(r=>r.n))===JSON.stringify(names),tag+'rows: chest, triceps, front delts — most sets first',got.map(r=>r.n).join(', '));
     const dec=lang==='uk'?s=>s.replace('.',','):s=>s;
     const want=lang==='uk'
-      ?[['2 з 5,5 сьогодні','Тиждень 3 → 8,5'],['1 з 5 сьогодні','Тиждень 1,5 → 6,5'],['1 з 3,5 сьогодні','Тиждень 1,5 → 5']]
-      :[['2 of 5.5 today','Week 3 → 8.5'],['1 of 5 today','Week 1.5 → 6.5'],['1 of 3.5 today','Week 1.5 → 5']];
+      ?[['2 з 4 сьогодні','Тиждень 3 → 7','+1,5 '],['0 з 3 сьогодні','Тиждень 0 → 3','+3,5 '],['Сьогодні лише допомагає','Тиждень 0 → 0','+5 ']]
+      :[['2 of 4 today','Week 3 → 7','+1.5 '],['0 of 3 today','Week 0 → 3','+3.5 '],['Helper only today','Week 0 → 0','+5 ']];
     want.forEach((w,i)=>{const r=got[i]||{};
-      ok(r.d===w[0]&&r.wk===w[1],tag+names[i]+': '+w[0]+' · '+w[1],(r.d||'')+' · '+(r.wk||''))});
+      ok(r.d===w[0]&&r.wk===w[1]&&(r.ind||'').indexOf(w[2])===0,tag+names[i]+': '+w.join(' · '),(r.d||'')+' · '+(r.wk||'')+' · '+(r.ind||''))});
     const sum=await p.evaluate(()=>document.querySelector('#scrim .smsum').textContent);
     ok(sum===(lang==='uk'?'Зроблено 2 з 7 сетів':'2 of 7 sets done'),tag+'the workout: 2 of its 7 sets done, the warm-up not among them',sum);
-    ok(got[0]&&got[0].bad&&got[0].over&&got[0].note.indexOf(dec('2.5'))>=0,tag+'chest goes 2.5 past its MRV of 6: said, and the part past it painted',JSON.stringify(got[0]));
+    ok(got[0]&&got[0].bad&&got[0].over&&/(^|\D)1(\D|$)/.test(got[0].note),tag+'chest goes 1 past its MRV of 6 in direct sets: said, and the part past it painted',JSON.stringify(got[0]));
     ok(got.slice(1).every(r=>!r.bad&&!r.over),tag+'triceps and front delts stay under MRV and are not coloured');
 
     /* 3. MEV and MRV explained once, in the key. */
