@@ -90,8 +90,87 @@ const BYID = { s_superman: 'hyperextension', s_dead_hang: 'pullUp', s_plate_pinc
   s_cool_down: 'warmUp', s_stretching: 'warmUp', s_mobility: 'warmUp', s_foam_rolling: 'warmUp',
   s_elliptical: 'elliptical', s_stair_climber: 'stairStepper', s_ski_erg: 'cardio', s_running: 'run',
   s_tibialis_raise: null, s_weighted_tibialis_raise: null, s_band_dorsiflexion: null, s_seated_tibialis_raise: null, s_tib_bar_raise: null };
+/* The movements added on 11 Dec for names Garmin lists: its exact exercise name where one of its names is this
+   movement under other words (the word match above cannot see "Board Press" = barbellBoardBenchPress), else only the
+   category. A name that is not in that category's table stops the script. */
+const BYNAME = {
+  s_spoto_press: ['benchPress'],
+  s_board_press: ['benchPress','barbellBoardBenchPress'],
+  s_reverse_grip_incline_bench_press: ['benchPress','reverseGripInclineBenchPress'],
+  s_neutral_grip_incline_dumbbell_press: ['benchPress','neutralGripDumbbellInclineBenchPress'],
+  s_alternating_dumbbell_bench_press: ['benchPress','alternatingDumbbellChestPress'],
+  s_single_arm_incline_dumbbell_press: ['benchPress'],
+  s_incline_dumbbell_squeeze_press: ['benchPress'],
+  s_single_arm_pec_deck: ['flye'],
+  s_hand_release_push_up: ['pushUp','handReleasePushUp'],
+  s_staggered_hands_push_up: ['pushUp','staggeredHandsPushUp'],
+  s_landmine_chest_press: ['benchPress'],
+  s_kettlebell_chest_press: ['benchPress','kettlebellChestPress'],
+  s_alternating_dumbbell_row: ['row','alternatingDumbbellRow'],
+  s_standing_cable_row: ['row','cableRowStanding'],
+  s_kroc_row: ['row'],
+  s_ez_bar_pullover: ['pullUp','ezBarPullover'],
+  s_close_grip_chin_up: ['pullUp','closeGripChinUp'],
+  s_mixed_grip_pull_up: ['pullUp','mixedGripPullUp'],
+  s_wide_grip_barbell_shrug: ['shrug','wideGripBarbellShrug'],
+  s_single_leg_back_extension: ['hyperextension','singleLegBackExtension'],
+  s_single_arm_cable_row_with_rotation: ['row','singleArmCableRowAndRotation'],
+  s_alternating_dumbbell_shoulder_press: ['shoulderPress','alternatingDumbbellShoulderPress'],
+  s_cheat_curl: ['curl','cheatingBarbellBicepsCurl'],
+  s_alternating_incline_dumbbell_curl: ['curl','alternatingInclineDumbbellBicepsCurl'],
+  s_behind_the_back_reverse_wrist_curl: ['curl','behindTheBackBarbellReverseWristCurl'],
+  s_dumbbell_radial_deviation: ['curl'],
+  s_dumbbell_pronation_and_supination: ['curl'],
+  s_lying_triceps_extension_to_close_grip_press: ['tricepsExtension','lyingTricepsExtensionToCloseGripBenchPress'],
+  s_single_arm_overhead_dumbbell_extension: ['tricepsExtension','singleArmDumbbellOverheadTricepsExtension'],
+  s_wide_stance_barbell_squat: ['squat','wideStanceBarbellSquat'],
+  s_wide_stance_goblet_squat: ['squat','wideStanceGobletSquat'],
+  s_dumbbell_front_squat: ['squat','dumbbellFrontSquat'],
+  s_anderson_squat: ['squat'],
+  s_spanish_squat: ['squat'],
+  s_banded_terminal_knee_extension: ['squat'],
+  s_dumbbell_lateral_step_up: ['squat','lateralDumbbellStepUp'],
+  s_single_leg_box_squat: ['squat','singleLegBenchSquat'],
+  s_shrimp_squat: ['squat'],
+  s_barbell_split_squat: ['lunge','barbellSplitSquat'],
+  s_heel_elevated_goblet_squat: ['squat'],
+  s_barbell_single_leg_deadlift: ['deadlift','singleLegBarbellDeadlift'],
+  s_zercher_good_morning: ['legCurl','zercherGoodMorning'],
+  s_band_good_morning: ['legCurl','bandGoodMorning'],
+  s_b_stance_romanian_deadlift: ['deadlift'],
+  s_landmine_romanian_deadlift: ['deadlift'],
+  s_trap_bar_romanian_deadlift: ['deadlift'],
+  s_kettlebell_sumo_deadlift: ['deadlift','kettlebellSumoDeadlift'],
+  s_snatch_grip_deadlift: ['deadlift','wideGripBarbellDeadlift'],
+  s_single_leg_seated_leg_curl: ['legCurl'],
+  s_single_leg_lying_leg_curl: ['legCurl'],
+  s_sliding_reverse_lunge: ['lunge','reverseSlidingLunge'],
+  s_deficit_reverse_lunge: ['lunge'],
+  s_barbell_side_lunge: ['lunge','barbellSideLunge'],
+  s_banded_hip_thrust: ['hipRaise'],
+  s_b_stance_hip_thrust: ['hipRaise'],
+  s_marching_glute_bridge: ['hipRaise','marchingHipRaise'],
+  s_seated_banded_hip_abduction: ['hipStability'],
+  s_single_leg_seated_calf_raise: ['calfRaise'],
+  s_hack_squat_calf_raise: ['calfRaise'],
+  s_hanging_oblique_knee_raise: ['crunch','hangingKneeRaiseObliqueCrunch'],
+  s_incline_reverse_crunch: ['crunch','inclineReverseCrunch'],
+  s_elevated_feet_plank: ['plank','elevatedFeetPlank'],
+  s_extended_plank: ['plank','extendedPlank'],
+  s_side_plank_with_leg_lift: ['plank','sidePlankWithLegLift'],
+  s_half_kneeling_cable_chop: ['chop'],
+  s_dumbbell_chop: ['chop','dumbbellChop'],
+  s_kettlebell_windmill: ['core','kettlebellWindmill'],
+  s_single_arm_kettlebell_swing: ['hipSwing','singleArmKettlebellSwing'],
+  s_single_arm_dumbbell_swing: ['hipSwing','singleArmDumbbellSwing'],
+};
 const map = {}, stats = { named: 0, cat: 0, none: [] };
 for (const e of OURS) {
+  if (e.id in BYNAME) {
+    const [c, n] = BYNAME[e.id];
+    if (!(c in CAT) || (n && !(n in NAMES[c]))) throw new Error('BYNAME: ' + e.id + ' -> ' + c + '/' + n + ' is not in the FIT profile');
+    map[e.id] = n ? [CAT[c], NAMES[c][n]] : [CAT[c]]; n ? stats.named++ : stats.cat++; continue;
+  }
   const w = words(e.name), eq = EQW[e.eq] || [];
   const want = key(Array.from(new Set(w.concat(eq))));
   const hit = BY[want] || BY[key(w)];

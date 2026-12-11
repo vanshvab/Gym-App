@@ -87,7 +87,11 @@ async function collect(){
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   const found=new Set(), broken=[];
   let shell=false;
-  for(const S of SCREENS.concat(SHEETS)){
+  /* The exercise list shows 60 rows and "show more" for the rest, so a movement added to the catalogue pushes
+     later ones onto page two: they have not gone, but the first page alone no longer shows them. The list is
+     walked once more with every page open (last, so nothing after it inherits the open pages). */
+  const ALLPAGES={id:'exList',go:"window.__exn=99;NAV=[{screen:'exList'}]"};
+  for(const S of SCREENS.concat(SHEETS,[ALLPAGES])){
     const sheet=S.id.startsWith('sheet:');
     try{
       await pg.evaluate(function(a){
