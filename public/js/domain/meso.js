@@ -978,6 +978,11 @@ function startPlan(o){
     kind:o.kind||(o.tpl?'library':'custom'),tpl:o.tpl,focus:o.focus});
   /* o.idle — saved for later: the plan is made and stands in the list, and
      whatever is on stays on. */
+  /* A starting volume the lifter's own blocks showed and the lifter accepted
+     (learn-obs.js) is where every block begins, however it was started — it
+     was applied by "repeat the block" alone (algorithm audit A1, P1-5). A
+     plan run without a block has no block start to learn. */
+  if(!plain)applyLearnedStarts(m);
   if(o.idle){m.active=false;m.run={s:'off',at:Date.now()};ST.mesos.push(m)}
   else activateMeso(m);
   onboard().done=true;
