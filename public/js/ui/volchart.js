@@ -13,6 +13,22 @@ let VSEL=null;      // the muscle opened under the chart
 let VUSER=false;    // true once the lifter picked it, not the app
 let VWK=0;          // weeks back from this one, on the progress screen
 let VCH=null;       // the data the chart on screen was drawn from
+/* Steady on a redraw (Ivan, 11 Dec, Analytics on the phone: "the table keeps
+   lagging and jumping"). A redraw nobody tapped for — the sync arriving
+   (renderBg) — drew the same chart again and so:
+     - every bar collapsed and grew again (the 0.7 s entrance ran anew);
+     - the strip of columns, put back where the finger left it by render(),
+       was then thrown to the picked column by vcReveal();
+   and a tap on a column or a week swapped the card under the chart for one of
+   another height, pushing everything below it up or down.
+   VCSIG is what the chart on screen shows; drawn again with the same numbers
+   while it is still on screen has its bars put straight at their end (VCSTILL:
+   vcReveal finishes the entrance before the first frame, and the markup stays
+   exactly what it was). VCKEEP
+   says the strip was redrawn in place, so its scroll is already the person's.
+   VCDH is the tallest the card has been on this screen: it never gets shorter
+   while it is up, so nothing below it moves back and forth. */
+let VCSIG='', VCKEEP=false, VCSTILL=false, VCDH=0;
 
 const VC_COL={none:'var(--fg-3)',below:'var(--fg-2)',prod:'var(--hi)',over:'var(--warn)',above:'var(--bad)'};
 const VC_WORD={none:'Немає сетів',below:'Нижче MEV',prod:'Зона росту',over:'Верхній край',above:'Понад MRV'};
@@ -47,6 +63,9 @@ function volChart(data,ind,keys,opts){
   const cnt={prod:0,need:0,above:0,over:0};
   keys.forEach(k=>{const s=volStatus(k,data[k]||0);if(s==='prod')cnt.prod++;else if(s==='above')cnt.above++;else if(s==='over')cnt.over++;else cnt.need++});
   const chip=(n,c,t)=>n?'<span class="vcchip"><i style="background:'+c+'"></i><b class="num">'+n+'</b> '+esc(tr(t))+'</span>':'';
+  const onScreen=typeof document!=='undefined'&&typeof document.getElementById==='function'&&!!document.getElementById('vcscroll');
+  const sig=JSON.stringify([data,ind,keys]), still=onScreen&&sig===VCSIG;
+  VCSIG=sig; VCKEEP=onScreen; VCSTILL=still; if(!onScreen)VCDH=0;
   let h='<div class="vchart">';
   if(opts.head)h+=opts.head;
   h+='<div class="vcchips">'+infoBtn('MEV')+chip(cnt.prod,'var(--hi)','у зоні росту')+chip(cnt.need,'var(--fg-2)','треба додати')+
@@ -125,14 +144,35 @@ function vcLmReset(){lmReset(window.__vl.k);closeSheet();render()}
 function vcPick(k){
   VSEL=k; VUSER=true;
   document.querySelectorAll('.vccol').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-  const d=$('#vcdetail'); if(d)d.innerHTML=tr(vcDetail(k));
-  const b=$('.vcbody'); if(b&&typeof progBody==='function')b.innerHTML=tr(progBody());
+  const d=$('#vcdetail'); if(d){d.innerHTML=tr(vcDetail(k));vcHold()}
   vcReveal();
+  /* The body map under the card is drawn again after the tapped column and
+     the card have been painted: in one task the two took over 50 ms on a
+     slowed phone and the tap felt late. A newer tap wins. */
+  const paint=typeof requestAnimationFrame==='function'?requestAnimationFrame:function(f){f()};
+  paint(function(){setTimeout(function(){
+    if(VSEL!==k)return;
+    const b=$('.vcbody'); if(b&&typeof progBody==='function')b.innerHTML=tr(progBody());
+  },0)});
 }
-/* Bring the open column into view once the strip is on screen. */
+/* The card's height only ever grows while the chart is up (VCDH, above). */
+function vcHold(){
+  const d=$('#vcdetail'); if(!d||!d.getBoundingClientRect)return;
+  const h=d.getBoundingClientRect().height;          // exact, not rounded up: the card keeps its own height to the pixel
+  if(h>VCDH+0.01)VCDH=h;
+  if(VCDH)d.style.minHeight=VCDH+'px';
+}
+/* Bring the open column into view once the strip is on screen — not when the
+   same chart was only drawn again in place (render() has put the strip back
+   where the person had it). */
 function vcReveal(){
+  if(VCSTILL){VCSTILL=false;
+    document.querySelectorAll('#vcscroll .vcfill,#vcscroll .vcind').forEach(function(e){
+      if(e.getAnimations)e.getAnimations().forEach(function(a){try{a.finish()}catch(x){}})})}
+  vcHold();
+  const keep=VCKEEP; VCKEEP=false;
   const s=$('#vcscroll'),b=s&&s.querySelector&&s.querySelector('.vccol.on');
-  if(!s||!b)return;
+  if(!s||!b||keep)return;
   const l=b.offsetLeft-s.scrollLeft;
   if(l<0||l+b.clientWidth>s.clientWidth-20)s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.clientWidth/2;
 }
@@ -140,5 +180,8 @@ function vcReveal(){
    under the finger. */
 function vcWeek(d,el){
   VWK=Math.max(0,VWK+d);
+  const s0=$('#vcscroll'), x=s0?s0.scrollLeft:0;      // the strip stays where the finger left it
   uiKeep(el,()=>(typeof progVolHTML==='function'&&uiRedraw('progvol',progVolHTML()))||render());
+  const s=$('#vcscroll'); if(s&&x)s.scrollLeft=x;
+  VCKEEP=false; vcHold();
 }
