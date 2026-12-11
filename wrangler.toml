@@ -2,6 +2,13 @@ name = "overhuman"
 main = "worker/index.js"
 compatibility_date = "2026-09-01"
 
+# Each deploy gets its own service-worker cache name (scripts/stamp-sw.js):
+# on Workers Builds it becomes overhuman-v<N>-<commit>, anywhere else nothing
+# changes. Needed once main moves through pull requests, where a number bumped
+# in the commit either conflicts or repeats (claude/handoff/merge-queue.md).
+[build]
+command = "node scripts/stamp-sw.js"
+
 # The Worker serves /api/* and /login; everything else is the static app.
 [assets]
 directory = "public"
@@ -130,6 +137,10 @@ crons = ["*/15 * * * *"]
 # block once the domain has moved.
 [env.legacy]
 name = "overhuman"
+
+# The same stamp for the live site (build is set per environment here too).
+[env.legacy.build]
+command = "node scripts/stamp-sw.js"
 
 # Assets are not inherited either — a named environment replaces the block
 # wholesale — so the live site needs its own copy, run_worker_first included.

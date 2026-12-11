@@ -1,0 +1,113 @@
+# The gate for main: the whole suite ship.sh runs (scripts/run-tests.js — every
+# test/*.test.js, layout-lint and a11y-lint included), split into parallel
+# shards on GitHub's runners. One required status, "ci", is green only when
+# every shard is green.
+#
+#   pull_request  — a chat's branch, tested merged with main as it is now
+#   merge_group   — the merge queue's candidate (main + the queued PRs before it);
+#                   this is the run that decides whether main moves
+#   workflow_dispatch — run it by hand on any branch
+#
+# Deploys are not here: both Cloudflare accounts build main themselves
+# (Workers Builds). This workflow has no secrets and only reads the repository.
+# Shards: scripts/ci-shard.js balances by scripts/ci-weights.json (seconds
+# measured here). Change SHARDS and the matrix together — test/ci-shard.test.js
+# checks they agree.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same PR replaces its running check. A merge-queue run is
+# never cancelled: each group has its own ref, and the queue waits for it.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SHARDS: 6
+  PLAYWRIGHT_VERSION: 1.63.0      # the version the sessions run (test/probe.js)
+  NODE_VERSION: 22.23.0           # node:sqlite and the sessions' Node 22
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../ms-playwright
+  FORCE_COLOR: 0
+
+jobs:
+  test:
+    name: test ${{ matrix.shard }}/6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false            # every failing test is reported, not only the first shard's
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # No package.json in the repo (plain JS, no build step): Playwright is
+      # installed outside the tree and found through NODE_PATH, as in the sessions.
+      - name: Cache Playwright and its browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/pw
+            ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
+          key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-v1
+
+      - name: Install Playwright
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+          fi
+          # System libraries for headless Chromium (already present on most images; quick when they are).
+          sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+
+      - name: Run shard ${{ matrix.shard }}
+        run: |
+          mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS)
+          echo "${#files[@]} test files in this shard"
+          # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
+          # which starves the browser tests here).
+          JOBS=4 node scripts/run-tests.js "${files[@]}"
+
+      # Each shard's measured durations, to refresh scripts/ci-weights.json
+      # (node scripts/ci-shard.js --weights …). Kept a week.
+      - name: Keep durations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: durations-${{ matrix.shard }}
+          path: .git/test-durations.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The one status the ruleset requires. It reads the result of every shard,
+  # so a skipped or cancelled shard is not a pass.
+  ci:
+    name: ci
+    if: always()
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every shard passed
+        run: |
+          echo "shards: ${{ needs.test.result }}"
+          test "${{ needs.test.result }}" = "success"
