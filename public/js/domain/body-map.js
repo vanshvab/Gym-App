@@ -126,15 +126,19 @@ const BODY_BANDS=[
   {k:'over', o:1,  over:1} /* above MRV */
 ];
 
-/* sets -> band for one group. Indirect sets count half, the way the volume
-   engine counts them. Returns null when the group was not trained at all. */
+/* DIRECT sets -> band for one group, with the same edges as the volume bars
+   (training.js volStatus: under MEV · MEV to MAV · past MAV to MRV · past MRV),
+   so the picture and the bars beside it never read one week two ways. A
+   landmark of 0 is a landmark (RP: glutes grow on indirect work, MEV 0), not
+   a missing one — `L.mev||4` drew two glute sets "under MEV" (algorithm audit
+   A1, P1-1). Returns null when the group was not trained at all. */
 function bodyBand(k,sets){
   const n=+sets||0; if(!(n>0))return null;
   const L=(typeof lm==='function'&&lm(k))||null;
   if(!L)return BODY_BANDS[1];
-  if(n>(L.mrv||20))   return BODY_BANDS[3];
-  if(n>=(L.mav||12))  return BODY_BANDS[2];
-  if(n>=(L.mev||4))   return BODY_BANDS[1];
+  if(n>L.mrv)  return BODY_BANDS[3];
+  if(n>L.mav)  return BODY_BANDS[2];
+  if(n>=L.mev) return BODY_BANDS[1];
   return BODY_BANDS[0];
 }
 
