@@ -81,6 +81,25 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
     ok(r.moved>=3,'only '+r.moved+' buttons slid');
     ok(r.fill&&r.fill!=='none','the live icon is not filled ('+r.fill+')');
   });
+  /* Ivan, 11 Dec 14:27 (T-bar3): black, rounded rectangles. The pill is the text colour with the page colour on it
+     (black / white in light, the inverse in dark), no glow; the panel has the kit's card corner and the pill that
+     corner less its inset, so the curves run parallel. */
+  for(const th of ['light','dark'])await t(th+': the live pill is the text colour with the page colour on it, no glow; panel 20 px corner, pill 14 px',async function(){
+    await pg.emulateMedia({colorScheme:th});
+    const r=await pg.evaluate(a=>{ST.settings.theme=a;applyTheme();NAV=[];TAB='food';render();
+      const n=document.getElementById('tabbar'),p=n.querySelector('.tpill'),b=n.querySelector('[aria-current]'),cs=getComputedStyle(p),root=getComputedStyle(document.documentElement);
+      const col=v=>{const d=document.createElement('i');d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
+      return{bg:cs.backgroundColor,bgimg:cs.backgroundImage,shadow:cs.boxShadow,fg:col(root.getPropertyValue('--fg')),page:col(root.getPropertyValue('--bg')),
+        text:getComputedStyle(b.querySelector('.tlbl')).color,icon:getComputedStyle(b).color,
+        panel:getComputedStyle(n,'::before').borderTopLeftRadius,pill:cs.borderTopLeftRadius,btn:getComputedStyle(b).borderTopLeftRadius,
+        inset:Math.round(p.getBoundingClientRect().bottom),panelBottom:Math.round(n.getBoundingClientRect().bottom-parseFloat(getComputedStyle(n,'::before').bottom))}},th);
+    ok(r.bg===r.fg&&r.bgimg==='none','pill '+r.bg+' / '+r.bgimg+', text colour '+r.fg);
+    ok(r.text===r.page&&r.icon===r.page,'name '+r.text+', icon '+r.icon+', page '+r.page);
+    ok(r.shadow==='none','the pill glows: '+r.shadow);
+    ok(r.panel==='20px'&&r.pill==='14px'&&r.btn==='14px','corners: panel '+r.panel+', pill '+r.pill+', button '+r.btn);
+    ok(r.panelBottom-r.inset===6,'the pill sits '+(r.panelBottom-r.inset)+' px inside the panel, not 6');
+  });
+  await pg.emulateMedia({colorScheme:'dark'});await pg.evaluate(()=>{ST.settings.theme='dark';applyTheme()});
   if(A.errors.length){fail++;console.log('FAIL page errors: '+A.errors.slice(0,3).join(' | '))}
   await A.close();
 

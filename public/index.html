@@ -1991,29 +1991,33 @@ nav.tabbar button[aria-current="page"]{color:var(--fg)}
 nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
 nav.tabbar .tpill{display:none}
 /* The beta's bar (Ivan, 11 Dec, V2 + his "Expandable Tab Bar" example; the Q8 labels under the icons are gone):
-   a floating glass capsule over the bottom of the page, icons only, and the live tab a warm pill with its icon
-   filled and its name. The nav itself stays the full-width strip on the bottom edge (so everything that keeps room
+   a floating glass panel over the bottom of the page, icons only, and the live tab a pill with its icon filled and
+   its name. Ivan, 11 Dec 14:27 (decisions T-bar3): black, not copper, and rounded rectangles, not capsules — the panel
+   takes the kit's card radius (--r, 20 px), the pill the same corner less its 6 px inset (14 px), so the two curves
+   run parallel. The pill is the text colour with the page colour on it: black with white in the light theme, its
+   inverse in the dark one (a black pill on a dark panel would not read as the live tab). The nav itself stays the full-width strip on the bottom edge (so everything that keeps room
    for it — --nav-h, kitFit, the island, the bottom bars — is unchanged); the capsule is its ::before, the pill a
    span under the buttons that tabsMark() moves. Height: 56 px capsule + its gap above the home indicator. */
 @media (max-width:1023px){
-  html.tcap{--tcap-b:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));
+  html.tcap{--tcap-b:max(8px,calc(env(safe-area-inset-bottom,0px) - 12px));--tcap-r:var(--r,20px);--tcap-in:6px;
+    --tpill-r:calc(var(--tcap-r) - var(--tcap-in));
     --tab-h:calc(56px + var(--tcap-b) - env(safe-area-inset-bottom,0px))}
-  nav.tabbar.tcap{display:flex;align-items:flex-end;gap:2px;padding:0 18px calc(var(--tcap-b) + 6px);
+  nav.tabbar.tcap{display:flex;align-items:flex-end;gap:2px;padding:0 18px calc(var(--tcap-b) + var(--tcap-in));
     border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;
     background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 72%,transparent))}
-  nav.tabbar.tcap::before{content:'';position:absolute;left:12px;right:12px;bottom:var(--tcap-b);height:56px;border-radius:28px;
+  nav.tabbar.tcap::before{content:'';position:absolute;left:12px;right:12px;bottom:var(--tcap-b);height:56px;border-radius:var(--tcap-r);
     pointer-events:none;background:color-mix(in srgb,var(--bg) 72%,transparent);
     -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
     box-shadow:0 10px 30px rgba(0,0,0,var(--isl-shadow,.3)),inset 0 0 0 1px color-mix(in srgb,var(--fg) 10%,transparent)}
-  nav.tabbar.tcap .tpill{display:block;position:absolute;left:0;bottom:calc(var(--tcap-b) + 6px);height:44px;border-radius:22px;
-    pointer-events:none;opacity:0;background:linear-gradient(135deg,#B8633C,#8A3B22);box-shadow:0 4px 16px rgba(184,99,60,.35)}
+  nav.tabbar.tcap .tpill{display:block;position:absolute;left:0;bottom:calc(var(--tcap-b) + var(--tcap-in));height:44px;border-radius:var(--tpill-r);
+    pointer-events:none;opacity:0;background:var(--fg)}
   nav.tabbar.tcap button{flex:1 1 0;min-width:44px;height:44px;padding:0;display:flex;flex-direction:row;align-items:center;
-    justify-content:center;border-radius:22px;color:var(--fg-3);z-index:1}
+    justify-content:center;border-radius:var(--tpill-r);color:var(--fg-3);z-index:1}
   nav.tabbar.tcap button svg{width:24px;height:24px;flex:none}
-  nav.tabbar.tcap button[aria-current="page"]{flex:0 0 auto;padding:0 16px 0 14px;color:#fff}
+  nav.tabbar.tcap button[aria-current="page"]{flex:0 0 auto;padding:0 16px 0 14px;color:var(--bg)}
   nav.tabbar.tcap button[aria-current="page"] svg{fill:currentColor;fill-opacity:.28}
   nav.tabbar.tcap button[aria-current="page"] .tlbl{display:block;margin-left:8px;max-width:120px;overflow:hidden;white-space:nowrap;
-    text-overflow:ellipsis;font-size:var(--fs-sm,13px);font-weight:600;line-height:1.2;color:#fff}
+    text-overflow:ellipsis;font-size:var(--fs-sm,13px);font-weight:600;line-height:1.2;color:var(--bg)}
   nav.tabbar.tcap .badge{top:2px;margin-left:4px}
   nav.tabbar.tcap button[aria-current="page"] .badge{left:auto;right:-2px;top:-4px;margin-left:0}
 }
