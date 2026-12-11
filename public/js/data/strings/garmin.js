@@ -5,6 +5,7 @@ strings('garmin',{
   rowOn:       ['Connected', 'Підключено'],
   rowWait:     ['In the queue', 'У черзі'],
   rowOff:      ['Not connected', 'Не підключено'],
+  loadCell:    ['Garmin load', 'Навантаження Garmin'],
   intro:       ['Workouts, sleep, HRV, stress and Body Battery from your Garmin watch arrive as the watch syncs with Garmin Connect. Data from before connecting is not included.',
                 'Тренування, сон, HRV, стрес і Body Battery з годинника Garmin надходять, коли годинник синхронізується з Garmin Connect. Дані до моменту підключення не передаються.'],
   privacy:     ['They reach this app through our server, which keeps them only for delivery to your devices. Disconnecting deletes them from the server and tells Garmin to stop sharing.',
