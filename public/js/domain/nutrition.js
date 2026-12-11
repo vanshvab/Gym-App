@@ -534,7 +534,10 @@ function cutFloor(ph,w){
    there, and Ivan's rest day landed at 2 094 kcal under a floor of 2 154.
    Reads only: nothing is written while targets are drawn. */
 function dayFloor(){
-  if(ST.profile.goal!=='cut')return 0;
+  /* The phase is the decision; profile.goal is a second copy of it that can
+     lag behind after a sync (see curPhase). Read without writing. */
+  const ph=ST.food&&isRec(ST.food.phase)?ST.food.phase:null;
+  if((ph?ph.kind:ST.profile.goal)!=='cut')return 0;
   const p=ST.food&&ST.food.plan;
   if(p&&p.floor>0)return p.floor;
   const w=trendAt(trendSeries(30),today());
