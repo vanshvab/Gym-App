@@ -263,7 +263,7 @@ function dayCard(t,g){
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
     '<span class="pill '+(left<0?'bad':'ok')+'">'+(left<0?'+'+(-left)+' понад':left+' лишилось')+'</span></div>'+
     '<div class="mtrack" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--hi)')+'"></div></div>';
-  [['Б','p',g.p,'var(--hi)'],['В','c',g.c,'var(--cool)'],['Ж','f',g.f,'var(--warn)']].forEach(([l,k,gv,c])=>{
+  [['Б','p',g.p,'var(--macro-protein)'],['В','c',g.c,'var(--macro-carbs)'],['Ж','f',g.f,'var(--macro-fat)']].forEach(([l,k,gv,c])=>{
     h+='<div class="macro" style="margin-top:9px"><span class="dim">'+l+'</span>'+
       '<span class="mtrack"><span class="mfill" style="width:'+Math.min(100,t[k]/(gv||1)*100)+'%;background:'+c+'"></span></span>'+
       '<span class="num tiny" style="text-align:right">'+t[k]+' / '+gv+' г</span></div>';
@@ -1023,7 +1023,7 @@ function dashDay(t,g,d){
       :dashEaten(t.kcal))+'</div>'+
       '<div class="dringbox">'+dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
   h+='<div class="mtiles">';
-  [['Білок','p',g.p,'var(--signal)'],['Жири','f',g.f,'var(--warn)'],['Вуглеводи','c',g.c,'var(--cool)']]
+  [['Білок','p',g.p,'var(--macro-protein)'],['Жири','f',g.f,'var(--macro-fat)'],['Вуглеводи','c',g.c,'var(--macro-carbs)']]
     .forEach(function(r){
       const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
       h+='<div class="mtile"><span class="mt-n"><i style="background:'+r[3]+'"></i>'+esc(tr(r[0]))+'</span>'+
@@ -1064,41 +1064,91 @@ function macroL(k){
   return (LANGUAGE()==='en'?en:uk)[k]||k;
 }
 
-/* ---------- weekly grid, consumed or remaining ----------
-   One column per day of this week, each a button that opens its day on the
-   whole food screen (pickDay, the same as the strip at the top) so its food,
-   water and supplements can be put right there. Inside a column, four short
-   tracks — kcal, protein, fat, carbs — fill against the target. The macro
-   names and the open day's figures sit in a key above, which is what lets
-   the columns take the full width: seven 44 px tap targets on a 375 px phone,
-   where the old rows with a name on the left and a total on the right left
-   each day 30 px and no way to open it. */
-const DASH_MACROS=[['kcal','var(--hi)'],['p','var(--signal)'],['f','var(--warn)'],['c','var(--cool)']];
+/* ---------- the week, consumed or remaining (Ivan chose design A, 11 Dec) ----------
+   One column per day of this week, as tall as the day's calories, split by
+   where they came from — protein ×4, fat ×9, carbs ×4 — in the three macro
+   colours used everywhere a macro is drawn (--macro-protein / -fat / -carbs, decision M1). The day's own
+   target is a dashed line across its column, so a day past it is seen past it:
+   the old grid filled every track to 100 % and stopped, and four days 400–580
+   kcal over read as four days done. Over the column: the overshoot ("+578"),
+   or the day's calories, or in Remaining what is left. Each column is a button
+   that opens its day on the whole food screen (pickDay, as the strip at the
+   top). Under the columns the open day is read out macro by macro against its
+   target notch; past the notch the bar goes on hatched in the same colour and
+   says "+18 g over" in words — over is a signal of its own, never another
+   colour. */
+const WK_MACROS=[['p','food.wkProtein',4],['f','food.wkFat',9],['c','food.wkCarbs',4]];
+/* Drawing is the same for the same state (the tab tests compare two draws);
+   the motion is added after a tap instead: picking a day slides the
+   readout's bars in (wkMoved, from pickDay). Nothing about it is kept. */
+function wkDays(){
+  const ws=weekStart(today()), t0=today(), open=foodDay(), out=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i);
+    out.push({d,t:dayTotals(d),g:dayTargets(d),today:d===t0,ahead:d>t0,open:d===open,shut:d>dayMax(),
+      wd:new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'')});
+  }
+  return out;
+}
+/* The day's calories split by source. Logged kcal is the height; macros that
+   explain less of it than it holds (calories typed by hand, alcohol) leave the
+   rest as a neutral part instead of being stretched to fill it. */
+function wkParts(t){
+  const kc=Math.max(0,+t.kcal||0), e=WK_MACROS.map(m=>Math.max(0,(+t[m[0]]||0)*m[2]));
+  const sum=e.reduce((a,b)=>a+b,0);
+  if(!(kc>0))return[];
+  const k=sum>kc?kc/sum:1, parts=WK_MACROS.map((m,i)=>[m[0],e[i]*k/kc]);
+  const rest=1-parts.reduce((a,b)=>a+b[1],0);
+  if(rest>0.005)parts.push(['x',rest]);
+  return parts;
+}
 function dashWeek(){
-  const ws=weekStart(today()), open=foodDay(), g0=ST.food.goals, t0=today();
-  const days=[];for(let i=0;i<7;i++){const d=addDays(ws,i);days.push({d,t:dayTotals(d)})}
-  const val=(tt,k)=>k==='kcal'?tt.kcal:tt[k];
-  const show=(v,goal)=>WGMODE()==='consumed'?v:Math.max(0,goal-v);
-  const ot=dayTotals(open);
-  let h='<div class="dashttl">Тиждень по БЖВ</div><div class="dwbody"><div class="dwkey">'+
-    DASH_MACROS.map(function(m){
-      const goal=+g0[m[0]]||0;
-      return'<span class="dwk"><i style="background:'+m[1]+'"></i><span class="dwkl">'+esc(macroL(m[0]))+'</span>'+
-        '<b class="num">'+fmtNum(fnum(show(val(ot,m[0]),goal)))+'</b><span class="dwkg num">/ '+fmtNum(fnum(goal))+'</span></span>';
-    }).join('')+'</div><div class="dwgrid">';
-  days.forEach(function(x){
-    const wd=new Date(x.d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
-    h+='<button class="dwcol'+(x.d===t0?' today':'')+(x.d>t0?' ahead':'')+'" onclick="pickDay(\''+x.d+'\')"'+
-      (x.d===open?' aria-current="date"':'')+(x.d>dayMax()?' disabled':'')+'><span class="dwn">'+esc(wd)+'</span>';
-    DASH_MACROS.forEach(function(m){
-      const goal=+g0[m[0]]||0, v=val(x.t,m[0]);
-      const pct=goal?Math.min(100,show(v,goal)/goal*100):0;
-      h+='<span class="dwt"><span style="height:'+pct.toFixed(0)+'%;background:'+(v?m[1]:'var(--line)')+'"></span></span>';
-    });
-    h+='</button>';
+  const left=WGMODE()==='left', ds=wkDays();
+  const max=Math.max.apply(null,ds.map(x=>Math.max(+x.t.kcal||0,(+x.g.kcal||0)*1.3)))||1;
+  const od=foodDay(), ot=dayTotals(od), og=dayTargets(od);
+  let h='<div class="wkhead"><div class="dashttl">'+esc(t('food.wkTitle'))+'</div>'+
+    (og.kcal>0?'<span class="wktgt num"><i aria-hidden="true"></i>'+esc(t('food.wkTarget',{n:fmtNum(fnum(og.kcal))}))+'</span>':'')+'</div>'+
+    '<div class="dwbody"><div class="dwgrid">';
+  ds.forEach(function(x,i){
+    const kc=fnum(x.t.kcal), goal=fnum(x.g.kcal), over=goal>0?kc-goal:0;
+    const hp=kc/max*100, tp=goal/max*100;
+    const lab=x.ahead||!kc?'':over>0?'+'+fmtNum(over):left&&goal>0?fmtNum(goal-kc):fmtNum(kc);
+    const said=goal>0?t('food.wkDaySaid',{day:x.wd,n:fmtNum(kc),goal:fmtNum(goal)}):t('food.kcalN',{n:fmtNum(kc)});
+    h+='<button class="dwcol'+(x.today?' today':'')+(x.ahead?' ahead':'')+(x.open?' on':'')+'" onclick="pickDay(\''+x.d+'\')"'+
+      (x.open?' aria-current="date"':'')+(x.shut?' disabled':'')+' aria-describedby="dwd'+i+'">'+
+      '<span class="dwst" aria-hidden="true">'+
+        (left&&goal>0&&kc<goal&&!x.ahead?'<span class="dwghost" style="height:'+(tp-hp).toFixed(1)+'%;bottom:'+hp.toFixed(1)+'%"></span>':'')+
+        (kc>0?'<span class="dwbar" style="height:'+hp.toFixed(1)+'%">'+
+          wkParts(x.t).slice().reverse().map(p=>'<i class="m-'+p[0]+'" style="flex:'+p[1].toFixed(4)+'"></i>').join('')+
+          (over>0?'<b class="dwtin" style="bottom:'+(goal/kc*100).toFixed(1)+'%"></b>':'')+'</span>':'')+
+        (goal>0&&!(over>0)?'<span class="dwtl" style="bottom:'+tp.toFixed(1)+'%"></span>':'')+
+        (lab?'<span class="dwlab num'+(over>0&&!x.ahead?' over':'')+'" style="bottom:calc('+Math.max(hp,left&&kc<goal?tp:0).toFixed(1)+'% + 4px)">'+lab+'</span>':'')+
+      '</span><span class="dwn">'+esc(x.wd)+'</span>'+
+      '<span id="dwd'+i+'" hidden>'+esc(said)+'</span></button>';
   });
-  h+='</div>'+uiChips([['consumed','Спожито'],['left','Лишилось']],WGMODE(),'dashWkMode')+'</div>';
+  h+='</div>'+wkReadout(od,ot,og,left)+uiChips([['consumed','Спожито'],['left','Лишилось']],WGMODE(),'dashWkMode')+'</div>';
   return h;
+}
+/* The open day, macro by macro: the bar runs to what was eaten, the notch is
+   the target, and past it the bar goes on hatched — with the overshoot in
+   words, so it is read, not decoded from a colour. */
+function wkReadout(d,tt,g,left){
+  /* No heading of its own: the open column is lit and says its calories, and
+     the Day card one swipe back has the rest. The day is still said to VoiceOver. */
+  const date=new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});
+  let h='<div class="wkread" role="group" aria-label="'+esc(date)+'">';
+  WK_MACROS.forEach(function(m){
+    const v=fnum(tt[m[0]]), goal=fnum(g[m[0]]), over=goal>0&&v>goal;
+    const sc=Math.max(goal*1.5,v)||1, a=Math.min(v,goal>0?goal:v)/sc*100, b=over?(v-goal)/sc*100:0;
+    const note=over?t('food.wkOverG',{n:fmtNum(v-goal)}):left&&goal>0?t('food.wkLeftG',{n:fmtNum(goal-v)}):'';
+    h+='<div class="wkrr m-'+m[0]+'"><span class="wkrn"><i aria-hidden="true"></i>'+esc(t(m[1]))+'</span>'+
+      '<span class="wkrt" aria-hidden="true"><span class="wkra" style="width:'+a.toFixed(1)+'%"></span>'+
+        (b?'<span class="wkrb" style="width:'+b.toFixed(1)+'%"></span>':'')+
+        (goal>0?'<em style="left:'+(goal/sc*100).toFixed(1)+'%"></em>':'')+'</span>'+
+      '<span class="wkrv num"><b>'+fmtNum(v)+'</b>'+(goal>0?' / '+fmtNum(goal):'')+'</span>'+
+      (note?'<span class="wkrx'+(over?' over':'')+'">'+esc(note)+'</span>':'')+'</div>';
+  });
+  return h+'</div>';
 }
 
 /* Consumed or left: a view of the same week, kept for this session only like
@@ -1272,8 +1322,12 @@ function pickDay(d){
   FDAY=d===today()?null:d;
   haptic('tap');
   render();
+  wkMoved();
   setTimeout(function(){stripCenter(true)},0);
 }
+/* After a day is picked, its readout's bars slide in — on the drawn page, so
+   the drawing itself stays the same for the same state. */
+function wkMoved(){const r=document.querySelector('.wkread');if(r)r.classList.add('moved')}
 function shiftDay(n){FDAY=addDays(foodDay(),n);if(FDAY>dayMax())FDAY=dayMax();if(FDAY===today())FDAY=null;render()}
 /* The id rides in an inline handler, where escaping HTML is not enough: it is
    cut down to the characters an id is made of, on both sides of the compare. */
@@ -1725,7 +1779,9 @@ function pfMore(g){
     return PF.src==='base'||PF.q||PF.fdc?'<p class="tiny muted" id="pf_wait" style="margin-top:16px">'+uiWaitIn('Завантажую повний склад з USDA…')+'</p>'
       :'<p class="tiny muted" style="margin-top:16px">Детального складу для цього продукту немає: на упаковці тільки калорії й БЖВ.</p>';
   const ctx={kcal:+dayTargets(foodDay()).kcal||0,kg:pfKg(),female:pfFemale(),age:(typeof ageNow==='function'?ageNow():null)};
-  const GC={carb:'var(--cool)',fat:'var(--warn)',amino:'var(--signal)',vit:'var(--violet,#a78bfa)',min:'var(--pink,#f472b6)',other:'var(--hi)'};
+  /* the three macro groups in the macro colours (decision M1); vitamins, minerals and the rest keep theirs */
+  const GC={carb:'var(--macro-carbs)',fat:'var(--macro-fat)',amino:'var(--macro-protein)'};
+  GC.vit='var(--violet,#a78bfa)';GC.min='var(--pink,#f472b6)';GC.other='var(--hi)';
   let h='';
   NUT_GROUPS.forEach(function(gr){
     const rows=NUTRIENTS.filter(function(d){return d.grp===gr[0]&&n[d.k]!=null});

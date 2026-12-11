@@ -738,25 +738,46 @@ button.bpslot{font:inherit;padding:0}
 .idv .seg{width:100%}
 .menu .idrow .idreq{width:auto;min-height:0;border:0;background:none;justify-content:flex-start;padding:0;font-size:var(--fs-xs);font-weight:600;color:var(--hi)}
 .qabtn svg{vertical-align:-3px;margin-right:4px}
-/* The macro week on the food dashboard: a key, then seven day buttons. */
-.dwbody{display:grid;gap:var(--sp-3)}
-.dwkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-1) var(--sp-3)}
-.dwk{display:flex;align-items:baseline;gap:var(--sp-1);min-width:0;font-size:var(--fs-xs)}
-.dwk i{width:8px;height:8px;border-radius:2px;flex:none;align-self:center}
-.dwkl{color:var(--fg-2)}
-.dwk b{font-size:var(--fs-sm)}
-.dwkg{color:var(--fg-3);white-space:nowrap}
+/* The macro week on the food dashboard (design A, Ivan 11 Dec): seven day
+   buttons, each a calorie column split by macro (--mk from .m-p/.m-f/.m-c, the M1 tokens)
+   with the day's target as a dashed line; then the open day read out. */
+.wkhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);flex-wrap:wrap}
+.wktgt{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-xs);color:var(--fg-3)}
+.wktgt i{width:14px;border-top:1.5px dashed var(--fg-2)}
+.dwk{display:flex;align-items:baseline;gap:var(--sp-1);min-width:0;font-size:var(--fs-xs)} /* the day strip's weekday (kept from the old week key) */
+.dwbody{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
 .dwgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.dwcol{display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-1);min-width:0;min-height:44px;
-  padding:var(--sp-1);border:0;background:none;color:inherit;font:inherit;border-radius:8px;cursor:pointer}
+.dwcol{display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:44px;
+  padding:var(--sp-4) 0 0;border:0;background:none;color:inherit;font:inherit;border-radius:10px;cursor:pointer}
 .dwcol[aria-current]{background:color-mix(in srgb,var(--fg) 7%,transparent)}
-.dwcol.ahead .dwt{opacity:.4}
 .dwcol:disabled{opacity:.4;cursor:default}
-.dwn{font-size:var(--fs-xs);color:var(--fg-3);text-align:center;line-height:1.2}
-.dwcol.today .dwn{color:var(--fg);font-weight:700}
-.dwt{height:20px;border-radius:4px;background:color-mix(in srgb,var(--fg) 8%,transparent);display:flex;align-items:flex-end;overflow:hidden}
-.dwt span{display:block;width:100%}
-.dwcol.today .dwt{box-shadow:inset 0 0 0 1px var(--fg-3)}
+.dwst{position:relative;height:104px}
+.dwbar{position:absolute;left:var(--sp-1);right:var(--sp-1);bottom:0;display:flex;flex-direction:column;gap:1.5px;
+  border-radius:8px;overflow:hidden;transform-origin:bottom}
+.dwbar i{display:block;min-height:2px;background:var(--mk)}
+.dwbar .m-x{--mk:color-mix(in srgb,var(--fg) 22%,transparent)}
+.dwtin{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--tile)}
+.dwtl{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--fg-2)}
+.dwghost{position:absolute;left:var(--sp-1);right:var(--sp-1);border:1.5px dashed var(--fg-3);border-bottom:0;border-radius:8px 8px 0 0}
+.dwlab{position:absolute;left:-6px;right:-6px;font-size:var(--fs-xs);line-height:13px;text-align:center;color:var(--fg-3);white-space:nowrap}
+.dwlab.over{color:var(--macro-over);font-weight:700}
+.dwn{height:24px;line-height:24px;font-size:var(--fs-xs);color:var(--fg-3);text-align:center}
+.dwcol.today .dwn,.dwcol[aria-current] .dwn{color:var(--fg);font-weight:700}
+.wkread{display:grid;gap:var(--sp-2);padding:var(--sp-3);border-radius:14px;background:var(--ctl)}
+.wkrh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);font-size:var(--fs-sm);flex-wrap:wrap}
+.wkrh>b{font-weight:600}.wkrh .num{color:var(--fg-3)}.wkrh .num b{color:var(--fg)}
+.wkrr{display:grid;grid-template-columns:minmax(72px,auto) 1fr auto;align-items:center;column-gap:var(--sp-3);row-gap:2px;font-size:var(--fs-sm)}
+.wkrn{display:flex;align-items:center;gap:6px;color:var(--fg-2)}
+.wkrn i{width:8px;height:8px;border-radius:3px;background:var(--mk)}
+.wkrt{position:relative;display:flex;height:8px;border-radius:4px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.wkra{display:block;background:var(--mk);border-radius:4px 0 0 4px;transform-origin:left}
+.wkrb{display:block;background:var(--macro-over-hatch),var(--mk)}
+.wkrt em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--fg);border-radius:1px}
+.wkrv{color:var(--fg-3);white-space:nowrap}.wkrv b{color:var(--fg)}
+.wkrx{grid-column:2/4;font-size:var(--fs-xs);color:var(--fg-3)}.wkrx.over{color:var(--macro-over);font-weight:600}
+.wkread.moved .wkra,.wkread.moved .wkrb{animation:wkslide .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wkslide{from{transform:scaleX(0)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.wkread.moved .wkra,.wkread.moved .wkrb{animation:none}}
 
 /* ---- the program wizard ----
    One question a screen, with the bar that says how far through it is. */
@@ -2711,8 +2732,10 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .msecard{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .msecard b{font-size:var(--fs-sm)}
 .msecard .tiny{display:block;margin-top:4px;line-height:1.4}
-.mtag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ctl)}
-.mtag.p{color:var(--signal)}.mtag.c{color:var(--cool)}.mtag.f{color:var(--warn)}
+.mtag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--ctl);color:var(--fg-2)}
+/* the macro is its dot, in the one macro colour; the word stays readable text */
+.mtag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mk)}
+.mtag.p{--mk:var(--macro-protein)}.mtag.c{--mk:var(--macro-carbs)}.mtag.f{--mk:var(--macro-fat)}
 .msadv{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:var(--tile);border:1px solid var(--line)}
 .msadv>svg{flex:0 0 auto;color:var(--fg-3);margin-top:1px}
 .msadv b{display:block;font-size:var(--fs-sm)}

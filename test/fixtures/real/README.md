@@ -48,3 +48,9 @@ What it is evidence of: unlike the nine-workout file, this history has an RPE on
 (6 to 10, halves included), 146 timed blocks, drop sets and failure sets, and 8 tape days
 with all 14 body columns. `test/hevy-real-full.test.js` imports both through the real
 importers. The nine-workout file stays: other tests hold exact numbers from it.
+
+`food-week-ivan.json` — the owner's real food week (Mon 7 – Fri 11 Dec 2026) as day totals
+and targets, read from the live app on 11 Dec. No food names, only the totals the week card
+draws. Dates are kept: the test freezes its clock on that Friday. `test/food-week-card.test.js`
+holds the week card to it — four days 396–578 kcal over the target that the old grid drew as
+merely "full".

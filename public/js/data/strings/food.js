@@ -400,4 +400,14 @@ strings('food',{
   rateMaint:    ['within {v}% of bodyweight a week', 'у межах {v}% ваги на тиждень'],
   rateKg:       ['{from}–{to} kg/week', '{from}–{to} кг/тиждень'],
   rateKgMaint:  ['±{v} kg/week', '±{v} кг/тиждень'],
+
+  /* the week card on the dashboard */
+  wkTitle:      ['Weekly nutrition', 'Тиждень по БЖВ'],
+  wkTarget:     ['Target {n} kcal', 'Ціль {n} ккал'],
+  wkDaySaid:    ['{day}: {n} of {goal} kcal', '{day}: {n} з {goal} ккал'],
+  wkOverG:      ['+{n} g over', '+{n} г понад ціль'],
+  wkLeftG:      ['{n} g left', 'Лишилось {n} г'],
+  wkProtein:    ['Protein', 'Білок'],
+  wkFat:        ['Fat', 'Жири'],
+  wkCarbs:      ['Carbs', 'Вуглеводи'],
 });
