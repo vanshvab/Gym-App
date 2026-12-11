@@ -120,6 +120,15 @@ function saveHook(when,fn){
   if(!SAVE_HOOKS[when]||typeof fn!=='function')throw new Error('saveHook: before|after, fn');
   SAVE_HOOKS[when].push(fn);
 }
+/* What data/ found, for whoever shows it: data/ never draws (audit D1), it
+   emits; ui/ listens. emitData('pulse', {...}) → every onData('pulse', fn).
+   A listener that throws never stops the others. */
+const DATA_LISTENERS={};
+function onData(evt,fn){
+  if(typeof evt!=='string'||typeof fn!=='function')throw new Error('onData: name, fn');
+  (DATA_LISTENERS[evt]=DATA_LISTENERS[evt]||[]).push(fn);
+}
+function emitData(evt,payload){for(const f of DATA_LISTENERS[evt]||[]){try{f(payload)}catch(e){}}}
 function save(){
   for(const f of SAVE_HOOKS.before){try{f()}catch(e){}}
   let ok=true;

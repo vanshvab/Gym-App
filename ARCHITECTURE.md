@@ -44,9 +44,9 @@ public/
 `test/domain.test.js` перевіряє правило для кожного файлу `core/` і `domain/`.
 
 **Відкрите (аудит D1):** у `data/` частина файлів ще малює сама — `sync.js`,
-`pulse.js`, `avatars.js`, `hevy.js`, `i18n.js`, `import-ai.js`, `photos.js`,
-`program-import.js`, `research.js` (`api.js` вже ні: його екрани — `ui/account.js` і
-`ui/screen-crew.js`). Ціль: екрани з них переїжджають в `ui/`, `data/` лише публікує
+`avatars.js`, `hevy.js`, `i18n.js`, `import-ai.js`, `photos.js`,
+`program-import.js`, `research.js` (`api.js` і `pulse.js` вже ні: їхні екрани — `ui/account.js`,
+`ui/screen-crew.js`, `ui/pulse-ui.js`; data повідомляє екран через `emitData` / `onData`). Ціль: екрани з них переїжджають в `ui/`, `data/` лише публікує
 події, і тест «data/ не торкається DOM» стає таким самим, як для `domain/`.
 
 ### Стан
@@ -178,7 +178,7 @@ public/
 | `data/api.js` | Хмарний клієнт: `api()` з кодами помилок, сесія в стані (`authKeep` / `authForget`), підсумки тренувань у стрічку. Токен сесії — `ST.cloud`. Екрани входу й акаунта — `ui/account.js`, друзі, стрічка, чат і спільні тренування — `ui/screen-crew.js` |
 | `data/sync.js` | Стан акаунта на кожному пристрої: злиття, ревізії, захист рішень і захист історії (запис зникає лише з tombstone), журнал `ST.synclog`, лише за згодою на копію в акаунті (`syncAllowed`) |
 | `data/consent.js` | Дві згоди з акаунта (копія даних, ШІ): `consentLoad` / `consentSet`, копія на пристрої в `CL().consent`; питання — `ui/screen-consent.js` |
-| `data/pulse.js` | Що чекає (повідомлення, запити, запрошення) — одним дешевим запитом |
+| `data/pulse.js` | Що чекає (повідомлення, запити, запрошення) — одним дешевим запитом; підписка Web Push і заплановані нагадування. Бейджі, банер, живий чат, перемикач сповіщень — `ui/pulse-ui.js` (через `onData('pulse')`) |
 | `data/avatars.js` | Фото профілю: своє на сервер, друзів — з сервера |
 | `data/photos.js` | Фото на пристрої (IndexedDB), зменшені й без EXIF |
 | `data/research.js` | Участь в анонімних зведеннях (за згодою) |
