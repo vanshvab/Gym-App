@@ -82,9 +82,11 @@ fi
 unpark() { [ "$parked" = 1 ] && { git stash pop -q || echo "NOTE: your other work is in 'git stash list' (ship.sh: work not in this commit)"; }; parked=0; }
 
 # ---- optional lock: one push at a time
-lock_sha=""
+lock_sha=""; lock_file=""; beat_pid=""
 release() {
   unpark
+  [ -n "$beat_pid" ] && kill "$beat_pid" 2>/dev/null; wait "$beat_pid" 2>/dev/null
+  [ -n "$lock_file" ] && lock_sha=$(cat "$lock_file")
   [ -n "$lock_sha" ] && bash scripts/ship-lock.sh release "$lock_branch" "$lock_sha"
   return 0
 }
@@ -92,12 +94,19 @@ trap release EXIT
 if [ -n "$lock_branch" ]; then
   # scripts/ship-lock.sh: an atomic branch on origin; it waits its turn.
   lock_sha=$(bash scripts/ship-lock.sh acquire "$lock_branch") || { echo "STOP: no turn in the push queue; commit stays local"; exit 1; }
+  # While held, the lock beats every few minutes, so a long catch-up is never
+  # taken for a dead session. The file holds the newest held sha for release.
+  lock_file=$(mktemp); echo "$lock_sha" > "$lock_file"
+  ( while sleep "${SHIP_LOCK_BEAT:-240}"; do
+      n=$(bash scripts/ship-lock.sh beat "$lock_branch" "$(cat "$lock_file")") && echo "$n" > "$lock_file" || exit 0
+    done ) &
+  beat_pid=$!
 fi
 
 # ---- 3. push: catch up with main, re-run only what that touched, bump, push
-# The deadline keeps a held lock well under the 20 minutes after which others
-# take it over, and a session without the lock from turning for hours.
-deadline=$(( $(date +%s) + ${SHIP_PUSH_DEADLINE:-$([ -n "$lock_branch" ] && echo 1080 || echo 1800)} ))
+# The deadline stops a push that cannot land from turning for hours; the held
+# lock stays alive by its beat meanwhile.
+deadline=$(( $(date +%s) + ${SHIP_PUSH_DEADLINE:-2700} ))
 for try in $(seq 1 20); do
   [ "$(date +%s)" -gt "$deadline" ] && { echo "STOP: the push did not land before its deadline; nothing lost, commit is local. Run again."; exit 1; }
   git fetch -q origin main

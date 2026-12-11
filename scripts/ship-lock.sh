@@ -2,6 +2,7 @@
 # The push queue of scripts/ship.sh: one push at a time, across every session.
 #
 #   scripts/ship-lock.sh acquire BRANCH   waits for the lock, prints its sha
+#   scripts/ship-lock.sh beat BRANCH SHA  still holding: a fresh "held" on top, prints its sha
 #   scripts/ship-lock.sh release BRANCH SHA
 #
 # The lock is a branch on origin that only ever moves FORWARD: each state is an
@@ -17,6 +18,9 @@
 # A held lock older than SHIP_LOCK_STALE seconds (default 1200) is taken over —
 # a session that died while holding it must not stop everyone. A tip whose
 # subject is not "ship lock free" (the old delete-style locks too) is held.
+# The age is the tip's: a holder whose catch-up runs long (a shared file
+# changed, 167 tests, 17 minutes on 11 Dec) beats every few minutes, so only a
+# session that stopped beating is ever taken over.
 #
 # Settings for the tests (test/ship-lock.test.js), real values otherwise:
 #   SHIP_LOCK_POLL   seconds between tries (10)
@@ -70,6 +74,11 @@ acquire)
     sleep "$poll"; waited=$((waited + poll))
     [ "$waited" -ge "$limit" ] && { echo "STOP: waited ${limit}s for the push queue" >&2; exit 1; }
   done ;;
+beat)
+  sha=${3:?sha}
+  new=$(on_top "$sha" "ship lock held by $who (alive) $(date +%s%N)")
+  push_ff "$new" >/dev/null && { echo "$new"; exit 0; }
+  echo "NOTE: the push queue was taken over from this session" >&2; exit 1 ;;
 release)
   sha=${3:?sha}
   # Built on our own held commit: if the lock was taken over, this is not a

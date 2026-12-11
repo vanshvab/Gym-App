@@ -129,6 +129,22 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     clearLock();
   });
 
+  await t('a holder that beats is never taken over, however long it holds; one that stopped is',async()=>{
+    clearLock();
+    const old=plantLock(600);                               // held 10 minutes ago…
+    const b=await run(A,['beat','ship-lock',old]);          // …and still alive
+    ok(b.code===0&&held()===b.out&&state()==='held'&&parentOf(b.out)===old,'the beat did not move the lock forward: '+JSON.stringify(b));
+    const r=await run(B,['acquire','ship-lock'],{SHIP_LOCK_STALE:'300',SHIP_LOCK_WAIT:'3'});
+    ok(r.code===1&&held()===b.out,'a lock that beat a moment ago was taken over as stale');
+    /* A beat on a lock that was taken over fails and changes nothing. */
+    const theirs=plantLock(0);
+    const late=await run(A,['beat','ship-lock',b.out]);
+    ok(late.code===1&&held()===theirs,'a beat moved a lock another session holds');
+    await run(A,['release','ship-lock',b.out]);
+    ok(held()===theirs,'the old holder freed a lock taken over from it');
+    clearLock();
+  });
+
   await t('waiting has an end: no turn within the limit stops with a message',async()=>{
     clearLock();plantLock(0);
     const t0=Date.now();
@@ -144,8 +160,8 @@ function clearLock(){if(held())git(A,'push','-q',origin,'--delete','refs/heads/s
     ok(/lock_sha=\$\(bash scripts\/ship-lock\.sh acquire "\$lock_branch"\)/.test(s),'ship.sh does not acquire through ship-lock.sh');
     ok(/trap release EXIT/.test(s)&&/ship-lock\.sh release "\$lock_branch" "\$lock_sha"/.test(s),'ship.sh does not release on exit');
     ok(s.indexOf('ship-lock.sh acquire')<s.indexOf('# ---- 3. push'),'the lock is taken after the push started');
-    /* The holder gives up well before others would take the lock over. */
-    ok(/echo 1080/.test(s)&&1080<1200,'ship.sh holds the lock without a deadline under the takeover age');
+    /* The holder beats while it holds, and lets go of the newest beat. */
+    ok(/ship-lock\.sh beat "\$lock_branch"/.test(s)&&/lock_sha=\$\(cat "\$lock_file"\)/.test(s),'ship.sh does not keep its lock alive, or releases a stale sha');
   });
 
   fs.rmSync(dir,{recursive:true,force:true});
