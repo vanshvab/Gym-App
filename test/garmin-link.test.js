@@ -41,7 +41,8 @@ function boot(mem){
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';load();globalThis.A={get ST(){return ST},set ST(v){ST=v},save,load,CL,exById,allEx,exmKey,matchExercise,'+
     'gxCode,gxResolve,gxCandidates,gxLinkSet,gxLinkOf,gxNewProposal,GX_CATMUS,gExName,MUS,'+
-    'syncKeepDecisions,syncGuardPush,syncRemember,syncMerge};',ctx);
+    'syncKeepDecisions,syncGuardPush,syncRemember,syncMerge,addCustomEx,updateCustomEx,exNameIn,exTitle,findExByName,searchEx,'+
+    'gxTableId,gxReset(){GX_REV=null},get GX_MAP(){return GX_MAP}};',ctx);
   ctx.A.mem=mem;
   return ctx.A;
 }
@@ -210,6 +211,69 @@ t('two devices answered the same code: the later answer wins on a merge, and an 
   is(A.syncKeepDecisions({exAliases:{[key]:{id:'s_pull_up',at:1}}},mine).exAliases[key].id,'s_lat_pulldown','arriving older: ');
   is(A.syncKeepDecisions({exAliases:{[key]:{id:'s_pull_up',at:9000}}},mine).exAliases[key].id,'s_pull_up','arriving newer: ');
   is(A.syncGuardPush({exAliases:{}}).exAliases[key].id,'s_lat_pulldown','a state that never had it pushes it back: ');
+});
+
+/* ---------- two names for a movement made from the watch ----------
+   Garmin names its exercises in English only; the form asks for the Ukrainian
+   name beside it (rule 0: English first, Ukrainian beside it). The code and
+   the English name are Ivan's real ones (fixture row KNEELING_UNDERHAND_GRIP_LAT_PULLDOWN);
+   the Ukrainian is the translation a person would type, written here by hand. */
+const GEN='Kneeling underhand grip lat pulldown', GUK='Тяга верхнього блока зворотним хватом на колінах';
+const mkTwo=A=>A.addCustomEx({name:GEN,uk:GUK,pri:['back'],sec:[],eq:'cable',t:'compound',track:'wr'});
+
+t('a movement with two names reads in each language by its own name, never a mix',()=>{
+  const A=boot(); const r=mkTwo(A); ok(!r.err,'refused: '+r.err);
+  const x=A.exById(r.ex.id);
+  is([x.name,x.en,x.uk],[GEN,GEN,GUK],'kept: ');
+  is(A.exNameIn(x,'en'),GEN,'English: '); is(A.exNameIn(x,'uk'),GUK,'Ukrainian: ');
+  /* one name only (typed once): the same name in both languages, as before */
+  const r1=A.addCustomEx({name:'Sliding hip adduction',pri:['glutes'],eq:'other',t:'isolation',track:'wr'}); ok(!r1.err,'refused: '+r1.err); const one=r1.ex;
+  is([A.exNameIn(one,'en'),A.exNameIn(one,'uk'),one.uk,one.en],['Sliding hip adduction','Sliding hip adduction','',''],'one name: ');
+});
+
+t('it is found by its Ukrainian name, and a second one by either name is refused as a twin',()=>{
+  const A=boot(); const id=mkTwo(A).ex.id;
+  ok(A.searchEx('тяга верхнього блока зворотним хватом').some(x=>x.id===id),'search by the Ukrainian name missed it');
+  ok(A.searchEx('kneeling underhand').some(x=>x.id===id),'search by the English name missed it');
+  is((A.findExByName(GUK)||{}).id,id,'by the Ukrainian name: ');
+  is(A.addCustomEx({name:'Something else',uk:GUK,pri:['back'],eq:'cable',t:'compound',track:'wr'}).err,'dup','same Ukrainian name: ');
+  is(A.addCustomEx({name:GUK,pri:['back'],eq:'cable',t:'compound',track:'wr'}).err,'dup','typed as the main name: ');
+});
+
+t('two names survive a reload and reach the other device whole',()=>{
+  const A=boot(); const id=mkTwo(A).ex.id;
+  const B=boot(A.mem), x=B.exById(id);
+  is([x.en,x.uk],[GEN,GUK],'after reload: ');
+  const laptop=B.syncMerge({customEx:[]},{customEx:B.ST.customEx});
+  const y=laptop.customEx.find(e=>e.id===id);
+  is([y&&y.en,y&&y.uk],[GEN,GUK],'merged into a device that did not have it: ');
+});
+
+t('editing with one field rewrites the English too; clearing the Ukrainian is a value, not a missing field',()=>{
+  const A=boot(); const id=mkTwo(A).ex.id;
+  A.updateCustomEx(id,{name:'Kneeling lat pulldown',pri:['back'],eq:'cable',t:'compound',track:'wr'});   // a form with one field
+  is(A.exNameIn(id,'en'),'Kneeling lat pulldown','English after a one-field edit: ');
+  A.updateCustomEx(id,{name:'Kneeling lat pulldown',uk:'',pri:['back'],eq:'cable',t:'compound',track:'wr'});
+  const x=A.exById(id);
+  is([x.uk,x.en,'uk' in x,'en' in x],['','',true,true],'cleared: ');
+  is(A.exNameIn(id,'uk'),'Kneeling lat pulldown','Ukrainian falls back to the one name: ');
+});
+
+/* gxTable(): a (category, name) pair that two catalogue movements share is a
+   guess, so it names neither. The real table has no such pair today (checked
+   by the first test's second reading), so one is made here by giving a second
+   movement the same pair as s_lat_pulldown, then the table is put back. */
+t('a Garmin pair two of our movements share names neither, and is asked about',()=>{
+  const A=boot(); const e={cat:'PULL_UP',sub:'LAT_PULLDOWN'};
+  const pair=A.GX_MAP.s_lat_pulldown; ok(pair&&pair.length===2,'s_lat_pulldown no longer carries a pair');
+  is(A.gxTableId(e),'s_lat_pulldown','before: ');
+  const keep=A.GX_MAP.s_pull_up;
+  A.GX_MAP.s_pull_up=pair.slice(); A.gxReset();
+  try{
+    is(A.gxTableId(e),null,'a shared pair named one of them: ');
+    is(A.gxResolve(e).status,'unknown','a shared pair was not asked about: ');
+  }finally{A.GX_MAP.s_pull_up=keep; A.gxReset()}
+  is(A.gxTableId(e),'s_lat_pulldown','after: ');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

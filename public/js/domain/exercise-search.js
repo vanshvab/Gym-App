@@ -15,20 +15,30 @@ function exTitle(x){
   if(!e)return'—';
   /* A name the lifter gave a built-in is theirs, in either language. */
   if(e.ov&&ST.exOv&&ST.exOv[e.id]&&ST.exOv[e.id].name)return e.name;
-  return hasOwn(EXN,e.id)?EXN[e.id][0]:e.name;
+  if(hasOwn(EXN,e.id))return EXN[e.id][0];
+  return exOwnName(e,typeof LANGUAGE==='function'?LANGUAGE():'uk');
+}
+/* The name of a movement the lifter made, in one language. It carries an
+   English and a Ukrainian name when both were given (the form, when it starts
+   from a movement the watch named; an import that proposed both); otherwise
+   the one name it was typed with stands in every language, never a mix. */
+function exOwnName(e,lang){
+  if(lang==='uk'&&e.custom&&e.uk)return e.uk;
+  if(lang!=='uk'&&e.custom&&e.en)return e.en;
+  return e.name;
 }
 
 /* A movement's name in a given language, straight from the catalogue — for
    anything that is not drawn through the translation layer: a push, a text
    built for the server, a screen on keys. English is the catalogue's own
    name; Ukrainian is the EXN name where there is one, else the English (never
-   a mix). An exercise the lifter made keeps the name they typed in every
-   language. `lang` defaults to the interface language. */
+   a mix). An exercise the lifter made keeps the name they typed, or the name
+   they gave it in that language (exOwnName). `lang` defaults to the interface language. */
 function exNameIn(x,lang){
   const e=typeof x==='string'?exById(x):x;
   if(!e)return'—';
   const l=lang||(typeof LANGUAGE==='function'?LANGUAGE():'en');
-  return l==='uk'&&hasOwn(EXN,e.id)?EXN[e.id][0]:e.name;
+  return hasOwn(EXN,e.id)?(l==='uk'?EXN[e.id][0]:e.name):exOwnName(e,l);
 }
 /* Both at once, for a message that is worded later in the reader's language. */
 function exNames(x){ return{en:exNameIn(x,'en'),uk:exNameIn(x,'uk')} }
@@ -76,10 +86,11 @@ const MUS_WORDS={
 /* One entry per movement, rebuilt only when its name, muscles or equipment change. */
 const _SIDX=new Map();
 function exWords(e){
-  const k=e.id+'|'+e.name+'|'+(e.pri||[]).join()+'|'+e.eq;
+  const k=e.id+'|'+e.name+'|'+(e.custom?e.uk||'':'')+'|'+(e.pri||[]).join()+'|'+e.eq;
   const hit=_SIDX.get(e.id);
   if(hit&&hit.k===k)return hit;
-  const uk=hasOwn(EXN,e.id)?EXN[e.id]:null;
+  /* a movement of the lifter's own is found by its Ukrainian name too */
+  const uk=hasOwn(EXN,e.id)?EXN[e.id]:(e.custom&&e.uk&&e.uk!==e.name?[e.uk]:null);
   const split=s=>fold(s).split(' ').filter(Boolean);
   const names=split(e.name).concat(uk?split(uk[0]):[]);
   const alias=[];
@@ -339,7 +350,8 @@ function cleanName(s){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]
 /* The existing movement that goes by this name, English or Ukrainian, or null. */
 function findExByName(name,exceptId){
   const k=exKey(name); if(!k)return null;
-  return allEx().find(e=>e.id!==exceptId&&(exKey(e.name)===k||(hasOwn(EXN,e.id)&&exKey(EXN[e.id][0])===k)))||null;
+  return allEx().find(e=>e.id!==exceptId&&(exKey(e.name)===k||(hasOwn(EXN,e.id)&&exKey(EXN[e.id][0])===k)||
+    (e.custom&&e.uk&&exKey(e.uk)===k)))||null;
 }
 /* A cleaned exercise from form input, or {err}. err: 'name' (empty), 'muscle'
    (no target muscle that the landmarks know), 'dup' (with the one it matches). */
@@ -352,9 +364,14 @@ function buildCustomEx(o,exceptId){
      counted against the landmarks. */
   if(!pri.length&&trackVolume(track))return{err:'muscle'};
   const sec=[].concat(o.sec||[]).filter((k,i,a)=>hasOwn(MUS,k)&&pri.indexOf(k)<0&&a.indexOf(k)===i).slice(0,4);
-  const dup=findExByName(name,exceptId);
+  /* A Ukrainian name beside the main one (the form asks for it when it starts
+     from a movement the watch named in English): the main one is then the
+     English. Without it both stay '' — a value, so an edit that clears it
+     travels to the other device. */
+  const ukRaw=cleanName(o&&o.uk), uk=ukRaw&&exKey(ukRaw)!==exKey(name)?ukRaw:'';
+  const dup=findExByName(name,exceptId)||(uk?findExByName(uk,exceptId):null);
   if(dup)return{err:'dup',dup};
-  const ex={name,pri,sec,eq:EX_EQ.indexOf(o.eq)>=0?o.eq:'other',t:o.t==='compound'?'compound':'isolation',len:0,custom:true,track};
+  const ex={name,uk,en:uk?name:'',pri,sec,eq:EX_EQ.indexOf(o.eq)>=0?o.eq:'other',t:o.t==='compound'?'compound':'isolation',len:0,custom:true,track};
   if(pri.indexOf('neck')>=0)ex.rirMin=1;
   return{ex};
 }
@@ -375,6 +392,9 @@ function updateCustomEx(id,o){
   if(r.err)return r;
   if(r.ex.track!==exTrack(cur)&&exHasHistory(id))return{err:'track'};
   ['name','pri','sec','eq','t','track'].forEach(k=>cur[k]=r.ex[k]);
+  /* the two names are rewritten only by a form that showed both (o.uk given) */
+  if(o&&o.uk!=null){cur.uk=r.ex.uk;cur.en=r.ex.en}
+  else if(cur.en)cur.en=r.ex.name;                                   // one name shown, one name kept: never a stale English
   if(r.ex.rirMin)cur.rirMin=r.ex.rirMin; else delete cur.rirMin;
   r.ex=cur; r.saved=save();
   return r;

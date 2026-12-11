@@ -214,6 +214,7 @@ function exNoteSave(id,v){
 function afterRenderEx(){
   const nn=$('#nx_name'); if(nn&&NX&&nn.value!==NX.name)nn.value=NX.name;
   const no=$('#nx_note'); if(no&&NX&&no.value!==(NX.note||''))no.value=NX.note||'';
+  const nu=$('#nx_uk'); if(nu&&NX&&nu.value!==(NX.uk||''))nu.value=NX.uk||'';
   if(NX)nxSaveBtn();
   const n=$('#exnote'); if(n)n.value=(ST.exNotes&&ST.exNotes[n.dataset.id]&&ST.exNotes[n.dataset.id].t)||'';
 }
@@ -513,7 +514,7 @@ let NX=null, NX0='';
 const NX_TRACKS=['wr','reps','time','dist','dur'];
 function nxTrackName(k){return{wr:t('exform.track_wr'),reps:t('exform.track_reps'),time:t('exform.track_time'),dist:t('exform.track_dist'),dur:t('exform.track_dur')}[k]||''}
 function nxTrackHint(k){return{wr:t('exform.hint_wr'),reps:t('exform.hint_reps'),time:t('exform.hint_time'),dist:t('exform.hint_dist'),dur:t('exform.hint_dur')}[k]||''}
-const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t,(NX.note||'').trim()]);
+const nxSnap=()=>JSON.stringify([NX.name.trim(),NX.track,NX.pri,NX.sec,NX.eq,NX.t,(NX.note||'').trim(),NX.two?(NX.uk||'').trim():null]);
 function newExSheet(o){
   o=o||{};
   const e=o.id?exById(o.id):null, cat=!!(e&&!e.custom);
@@ -522,7 +523,12 @@ function newExSheet(o){
   /* o.from: a starting point from the caller (a movement the watch named) — {name,pri,eq,t}; the form still asks. */
   const from=!e&&o.from?o.from:null;
   if(from&&from.name)name=cleanName(from.name);
-  NX={id:e?e.id:null,cat,name,pri:e?(e.pri||[]).slice():(from&&from.pri?from.pri.slice():[]),sec:e?(e.sec||[]).slice():[],
+  /* Two names — English and Ukrainian — when the form starts from a movement
+     the watch named (Garmin has English names only) or edits one that already
+     has both. Then the first field is the English one. */
+  const two=!cat&&(!!from||!!(e&&e.custom&&e.uk&&e.uk!==e.name));
+  if(two&&e)name=e.en||e.name;
+  NX={id:e?e.id:null,cat,name,two,uk:two?((e&&e.uk)||(from&&from.uk)||''):null,pri:e?(e.pri||[]).slice():(from&&from.pri?from.pri.slice():[]),sec:e?(e.sec||[]).slice():[],
       eq:e?e.eq:(from&&from.eq)||null,t:e?e.t:(from&&from.t)||null,track:e?exTrack(e):null,note:(e&&ST.exNotes&&ST.exNotes[e.id]&&ST.exNotes[e.id].t)||'',
       locked:!!(e&&exHasHistory(e.id)),cb:o.cb||null,showSec:!!(e&&(e.sec||[]).length)};
   NX0=e?nxSnap():'';
@@ -541,7 +547,8 @@ function viewNewEx(){
   const musChips=(g)=>uiChips([].concat.apply([],MUS_GROUPS.map(G=>G.mus))
     .filter(k=>g==='pri'||NX.pri.indexOf(k)<0).map(k=>[k,mn(k)]),NX[g],g==='pri'?'nxPri':'nxSec');
   const body=uiStack(
-    uiField({id:'nx_name',label:t('exform.name'),value:'',place:t('exform.namePlace'),oninput:'nxName(this.value)'}),
+    uiField({id:'nx_name',label:NX.two?t('exform.nameEn'):t('exform.name'),value:'',place:t('exform.namePlace'),oninput:'nxName(this.value)'}),
+    NX.two?uiField({id:'nx_uk',label:t('exform.nameUk'),value:'',place:t('exform.nameUkPlace'),oninput:'nxUk(this.value)'}):'',
     sec(t('exform.track'),NX.locked?
         '<p class="sm" id="nx_track">'+esc(nxTrackName(NX.track))+'</p>':
         chips(NX_TRACKS.map(k=>[k,nxTrackName(k)]),NX.track,'nxTrack','nx_track'),
@@ -563,6 +570,7 @@ function viewNewEx(){
 function nxSaveBtn(){const b=$('#nx_save'),bar=b&&b.closest('.k-bar');if(bar)bar.hidden=!nxReady()}
 function nxName(v){NX.name=v;nxSaveBtn()}
 function nxNote(v){NX.note=v;nxSaveBtn()}
+function nxUk(v){NX.uk=v;nxSaveBtn()}
 function nxRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function nxTrack(v){if(NX.locked)return;NX.track=v;nxRedraw()}
 function nxType(v){NX.t=v;nxRedraw()}
