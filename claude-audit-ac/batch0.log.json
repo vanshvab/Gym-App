@@ -1,0 +1,2356 @@
+[
+ {
+  "id": "s_bench_press",
+  "name": "Bench Press",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Bench_Press_-_Medium_Grip",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_bench_press",
+  "name": "Close Grip Bench Press",
+  "changes": [],
+  "photo": {
+   "img": "Close-Grip_Barbell_Bench_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_fly",
+  "name": "Cable Fly",
+  "changes": [
+   [
+    "photo",
+    "Flat_Bench_Cable_Flyes",
+    "Cable_Crossover"
+   ]
+  ],
+  "photo": {
+   "img": "Cable_Crossover",
+   "v": "replaced",
+   "note": "old photo was lying on a bench"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chin_up",
+  "name": "Chin Up",
+  "changes": [],
+  "photo": {
+   "img": "Chin-Up",
+   "v": "ok",
+   "note": "underhand grip confirmed on a crop"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_row",
+  "name": "Barbell Row",
+  "changes": [],
+  "photo": {
+   "img": "Bent_Over_Barbell_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chest_supported_row",
+  "name": "Chest Supported Row",
+  "changes": [],
+  "photo": {
+   "img": "Leverage_Iso_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_back_squat",
+  "name": "Back Squat",
+  "changes": [
+   [
+    "sec",
+    "glutes,hams",
+    "glutes"
+   ]
+  ],
+  "photo": {
+   "img": "Barbell_Squat",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_belt_squat",
+  "name": "Belt Squat",
+  "changes": [
+   [
+    "photo",
+    "Hack_Squat",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hack squat machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bulgarian_split_squat",
+  "name": "Bulgarian Split Squat",
+  "changes": [],
+  "photo": {
+   "img": "Split_Squat_with_Dumbbells",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_lateral_raise",
+  "name": "Cable Lateral Raise",
+  "changes": [
+   [
+    "photo",
+    "Cable_Seated_Lateral_Raise",
+    "Standing_Low-Pulley_Deltoid_Raise"
+   ]
+  ],
+  "photo": {
+   "img": "Standing_Low-Pulley_Deltoid_Raise",
+   "v": "replaced",
+   "note": "old photo was seated with both arms"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_shrug",
+  "name": "Barbell Shrug",
+  "changes": [
+   [
+    "type",
+    "compound",
+    "isolation"
+   ]
+  ],
+  "photo": {
+   "img": "Barbell_Shrug",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_curl",
+  "name": "Barbell Curl",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_curl",
+  "name": "Cable Curl",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Biceps_Cable_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_crunch",
+  "name": "Cable Crunch",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Crunch",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_ab_wheel",
+  "name": "Ab Wheel",
+  "changes": [],
+  "photo": {
+   "img": "Ab_Roller",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_chest_press",
+  "name": "Cable Chest Press",
+  "changes": [
+   [
+    "photo",
+    "Cable_Chest_Press",
+    "Standing_Cable_Chest_Press"
+   ]
+  ],
+  "photo": {
+   "img": "Standing_Cable_Chest_Press",
+   "v": "replaced",
+   "note": "old photo was seated"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_archer_push_up",
+  "name": "Archer Push Up",
+  "changes": [
+   [
+    "photo",
+    "Push-Up_Wide",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: wide push-up"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_assisted_dip",
+  "name": "Assisted Dip",
+  "changes": [
+   [
+    "photo",
+    "Dip_Machine",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: seated dip machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_assisted_pull_up",
+  "name": "Assisted Pull Up",
+  "changes": [
+   [
+    "photo",
+    "Band_Assisted_Pull-Up",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: band, not the machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_assisted_chin_up",
+  "name": "Assisted Chin Up",
+  "changes": [
+   [
+    "photo",
+    "Band_Assisted_Pull-Up",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: band, overhand grip, not the machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_assisted_pull_up",
+  "name": "Band Assisted Pull Up",
+  "changes": [],
+  "photo": {
+   "img": "Band_Assisted_Pull-Up",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_lat_pulldown",
+  "name": "Close Grip Lat Pulldown",
+  "changes": [
+   [
+    "photo",
+    "Close-Grip_Front_Lat_Pulldown",
+    "V-Bar_Pulldown"
+   ]
+  ],
+  "photo": {
+   "img": "V-Bar_Pulldown",
+   "v": "replaced",
+   "note": "old photo used a straight bar; the card names the V-handle"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cross_body_lat_pull_around",
+  "name": "Cross-Body Lat Pull-Around",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_pulldown",
+  "name": "Band Pulldown",
+  "changes": [
+   [
+    "photo",
+    "Wide-Grip_Lat_Pulldown",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: cable machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bent_over_dumbbell_row",
+  "name": "Bent Over Dumbbell Row",
+  "changes": [],
+  "photo": {
+   "img": "Bent_Over_Two-Dumbbell_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chest_supported_t_bar_row",
+  "name": "Chest Supported T-Bar Row",
+  "changes": [],
+  "photo": {
+   "img": "Lying_T-Bar_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chest_supported_dumbbell_row",
+  "name": "Chest Supported Dumbbell Row",
+  "changes": [],
+  "photo": {
+   "img": "Dumbbell_Incline_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_row",
+  "name": "Band Row",
+  "changes": [
+   [
+    "photo",
+    "Seated_Cable_Rows",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: seated cable row"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_back_extension",
+  "name": "Back Extension",
+  "changes": [],
+  "photo": {
+   "img": "Hyperextensions_Back_Extensions",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_back_extension_machine",
+  "name": "Back Extension Machine",
+  "changes": [
+   [
+    "sec",
+    "glutes,hams",
+    "glutes"
+   ],
+   [
+    "photo",
+    "Hyperextensions_Back_Extensions",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: 45-degree bench, not the seated machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_shrug",
+  "name": "Cable Shrug",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Shrugs",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_behind_the_back_barbell_shrug",
+  "name": "Behind the Back Barbell Shrug",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Shrug_Behind_The_Back",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_y_raise",
+  "name": "Cable Y Raise",
+  "changes": [
+   [
+    "pri",
+    "traps",
+    "sdelt"
+   ],
+   [
+    "sec",
+    "rdelt",
+    "traps,rdelt"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cross_body_cable_y_raise",
+  "name": "Cross-Body Cable Y-Raise",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_neck_flexion",
+  "name": "Band Neck Flexion",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Front_And_Back",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_neck_extension",
+  "name": "Band Neck Extension",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Front_And_Back",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_neck_lateral_flexion",
+  "name": "Band Neck Lateral Flexion",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Sides",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_neck_flexion",
+  "name": "Cable Neck Flexion",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Front_And_Back",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_neck_extension",
+  "name": "Cable Neck Extension",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Front_And_Back",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chin_tuck",
+  "name": "Chin Tuck",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Front_And_Back",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_neck_lateral_flexion",
+  "name": "Cable Neck Lateral Flexion",
+  "changes": [
+   [
+    "photo",
+    "Isometric_Neck_Exercise_-_Sides",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: hand-resisted isometric"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chest_supported_lateral_raise",
+  "name": "Chest Supported Lateral Raise",
+  "changes": [
+   [
+    "photo",
+    "One-Arm_Incline_Lateral_Raise",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: side-lying, one arm"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_behind_the_back_cable_lateral_raise",
+  "name": "Behind the Back Cable Lateral Raise",
+  "changes": [
+   [
+    "photo",
+    "Cable_Seated_Lateral_Raise",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: seated, cables in front"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_lateral_raise",
+  "name": "Band Lateral Raise",
+  "changes": [],
+  "photo": {
+   "img": "Lateral_Raise_-_With_Bands",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_upright_row",
+  "name": "Barbell Upright Row",
+  "changes": [],
+  "photo": {
+   "img": "Upright_Barbell_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_upright_row",
+  "name": "Cable Upright Row",
+  "changes": [],
+  "photo": {
+   "img": "Upright_Cable_Row",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_arnold_press",
+  "name": "Arnold Press",
+  "changes": [],
+  "photo": {
+   "img": "Arnold_Dumbbell_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_overhead_press",
+  "name": "Band Overhead Press",
+  "changes": [],
+  "photo": {
+   "img": "Shoulder_Press_-_With_Bands",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_front_raise",
+  "name": "Barbell Front Raise",
+  "changes": [
+   [
+    "photo",
+    "Standing_Front_Barbell_Raise_Over_Head",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: bar is taken fully overhead"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_front_raise",
+  "name": "Cable Front Raise",
+  "changes": [],
+  "photo": {
+   "img": "Front_Cable_Raise",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bottoms_up_kettlebell_press",
+  "name": "Bottoms Up Kettlebell Press",
+  "changes": [
+   [
+    "sec",
+    "sdelt,forearm",
+    "sdelt,triceps,forearm"
+   ],
+   [
+    "photo",
+    "Bottoms_Up",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: a lying leg raise named Bottoms Up"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_chest_supported_rear_delt_fly",
+  "name": "Chest Supported Rear Delt Fly",
+  "changes": [
+   [
+    "photo",
+    "Lying_Rear_Delt_Raise",
+    "Reverse_Flyes"
+   ]
+  ],
+  "photo": {
+   "img": "Reverse_Flyes",
+   "v": "replaced",
+   "note": "old photo was on a flat bench; this one is chest down on an incline"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_rear_delt_fly",
+  "name": "Cable Rear Delt Fly",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Rear_Delt_Fly",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_rear_delt_row",
+  "name": "Cable Rear Delt Row",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Rope_Rear-Delt_Rows",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_pull_apart",
+  "name": "Band Pull Apart",
+  "changes": [],
+  "photo": {
+   "img": "Band_Pull_Apart",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_face_pull",
+  "name": "Band Face Pull",
+  "changes": [
+   [
+    "photo",
+    "Face_Pull",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: cable"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_alternating_dumbbell_curl",
+  "name": "Alternating Dumbbell Curl",
+  "changes": [
+   [
+    "photo",
+    "Dumbbell_Bicep_Curl",
+    "Dumbbell_Alternate_Bicep_Curl"
+   ]
+  ],
+  "photo": {
+   "img": "Dumbbell_Alternate_Bicep_Curl",
+   "v": "replaced",
+   "note": "old photo curled both arms at once"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cross_body_hammer_curl",
+  "name": "Cross Body Hammer Curl",
+  "changes": [],
+  "photo": {
+   "img": "Cross_Body_Hammer_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_concentration_curl",
+  "name": "Concentration Curl",
+  "changes": [],
+  "photo": {
+   "img": "Concentration_Curls",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bayesian_curl",
+  "name": "Bayesian Curl",
+  "changes": [],
+  "photo": {
+   "img": "Standing_One-Arm_Cable_Curl",
+   "v": "ok",
+   "note": "faces away from the low pulley, one arm"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_preacher_curl",
+  "name": "Cable Preacher Curl",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Preacher_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_preacher_curl",
+  "name": "Barbell Preacher Curl",
+  "changes": [],
+  "photo": {
+   "img": "Preacher_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_curl",
+  "name": "Band Curl",
+  "changes": [
+   [
+    "photo",
+    "Dumbbell_Bicep_Curl",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: dumbbells"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_barbell_curl",
+  "name": "Close Grip Barbell Curl",
+  "changes": [
+   [
+    "photo",
+    "Close-Grip_EZ_Bar_Curl",
+    "Close-Grip_Standing_Barbell_Curl"
+   ]
+  ],
+  "photo": {
+   "img": "Close-Grip_Standing_Barbell_Curl",
+   "v": "replaced",
+   "note": "old photo used an EZ bar"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_skull_crusher",
+  "name": "Cable Skull Crusher",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Lying_Triceps_Extension",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_kickback",
+  "name": "Cable Kickback",
+  "changes": [
+   [
+    "photo",
+    "Tricep_Dumbbell_Kickback",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: dumbbell"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bench_dip",
+  "name": "Bench Dip",
+  "changes": [],
+  "photo": {
+   "img": "Bench_Dips",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_dumbbell_press",
+  "name": "Close Grip Dumbbell Press",
+  "changes": [],
+  "photo": {
+   "img": "Close-Grip_Dumbbell_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_incline_barbell_press",
+  "name": "Close Grip Incline Barbell Press",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_incline_dumbbell_press",
+  "name": "Close Grip Incline Dumbbell Press",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_triceps_extension",
+  "name": "Bodyweight Triceps Extension",
+  "changes": [],
+  "photo": {
+   "img": "Body_Tricep_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_pushdown",
+  "name": "Band Pushdown",
+  "changes": [
+   [
+    "photo",
+    "Triceps_Pushdown",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: cable"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_overhead_triceps_extension",
+  "name": "Band Overhead Triceps Extension",
+  "changes": [],
+  "photo": {
+   "img": "Speed_Band_Overhead_Triceps",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_wrist_curl",
+  "name": "Barbell Wrist Curl",
+  "changes": [],
+  "photo": {
+   "img": "Seated_Palm-Up_Barbell_Wrist_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_reverse_wrist_curl",
+  "name": "Barbell Reverse Wrist Curl",
+  "changes": [],
+  "photo": {
+   "img": "Seated_Palms-Down_Barbell_Wrist_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_wrist_curl",
+  "name": "Cable Wrist Curl",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Wrist_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_reverse_curl",
+  "name": "Cable Reverse Curl",
+  "changes": [],
+  "photo": {
+   "img": "Reverse_Cable_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_box_squat",
+  "name": "Box Squat",
+  "changes": [],
+  "photo": {
+   "img": "Box_Squat",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_hack_squat",
+  "name": "Barbell Hack Squat",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Hack_Squat",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_step_up",
+  "name": "Barbell Step Up",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Step_Ups",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_walking_lunge",
+  "name": "Barbell Walking Lunge",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Walking_Lunge",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_reverse_lunge",
+  "name": "Barbell Reverse Lunge",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Lunge",
+   "v": "ok",
+   "note": "bottom position is the same; direction cannot be seen in two stills"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_squat",
+  "name": "Bodyweight Squat",
+  "changes": [],
+  "photo": {
+   "img": "Bodyweight_Squat",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_box_jump",
+  "name": "Box Jump",
+  "changes": [],
+  "photo": {
+   "img": "Front_Box_Jump",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_lunge",
+  "name": "Bodyweight Lunge",
+  "changes": [],
+  "photo": {
+   "img": "Bodyweight_Walking_Lunge",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_split_squat",
+  "name": "Bodyweight Split Squat",
+  "changes": [],
+  "photo": {
+   "img": "Split_Squats",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_backward_sled_drag",
+  "name": "Backward Sled Drag",
+  "changes": [],
+  "photo": {
+   "img": "Backward_Drag",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_bulgarian_split_squat",
+  "name": "Barbell Bulgarian Split Squat",
+  "changes": [
+   [
+    "photo",
+    "Barbell_Side_Split_Squat",
+    "One_Leg_Barbell_Squat"
+   ]
+  ],
+  "photo": {
+   "img": "One_Leg_Barbell_Squat",
+   "v": "replaced",
+   "note": "old photo was a barbell side lunge"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_leg_curl",
+  "name": "Cable Leg Curl",
+  "changes": [
+   [
+    "photo",
+    "Standing_Leg_Curl",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: leg curl machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_glute_bridge",
+  "name": "Barbell Glute Bridge",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Glute_Bridge",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_pull_through",
+  "name": "Cable Pull Through",
+  "changes": [
+   [
+    "sec",
+    "hams,back",
+    "hams,erectors"
+   ]
+  ],
+  "photo": {
+   "img": "Pull_Through",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_glute_kickback",
+  "name": "Cable Glute Kickback",
+  "changes": [],
+  "photo": {
+   "img": "One-Legged_Cable_Kickback",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_hip_abduction",
+  "name": "Cable Hip Abduction",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_banded_lateral_walk",
+  "name": "Banded Lateral Walk",
+  "changes": [],
+  "photo": {
+   "img": "Monster_Walk",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_curtsy_lunge",
+  "name": "Curtsy Lunge",
+  "changes": [],
+  "photo": {
+   "img": "Crossover_Reverse_Lunge",
+   "v": "ok",
+   "note": "unloaded; the row holds dumbbells"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_banded_clamshell",
+  "name": "Banded Clamshell",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_calf_raise",
+  "name": "Barbell Calf Raise",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Barbell_Calf_Raise",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_calf_raise",
+  "name": "Bodyweight Calf Raise",
+  "changes": [
+   [
+    "photo",
+    "Standing_Calf_Raises",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: calf machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_crunch",
+  "name": "Crunch",
+  "changes": [],
+  "photo": {
+   "img": "Crunches",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bicycle_crunch",
+  "name": "Bicycle Crunch",
+  "changes": [
+   [
+    "pri",
+    "obliques",
+    "abs"
+   ],
+   [
+    "sec",
+    "abs",
+    "obliques"
+   ]
+  ],
+  "photo": {
+   "img": "Air_Bike",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_woodchop",
+  "name": "Cable Woodchop",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Cable_Wood_Chop",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bird_dog",
+  "name": "Bird Dog",
+  "changes": [
+   [
+    "photo",
+    "Superman",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: Superman, lying prone"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_captains_chair_leg_raise",
+  "name": "Captains Chair Leg Raise",
+  "changes": [],
+  "photo": {
+   "img": "Knee_Hip_Raise_On_Parallel_Bars",
+   "v": "ok",
+   "note": "knees bent"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_side_bend",
+  "name": "Cable Side Bend",
+  "changes": [
+   [
+    "photo",
+    "One-Arm_High-Pulley_Cable_Side_Bends",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: high pulley; the card uses a low one"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_rollout",
+  "name": "Barbell Rollout",
+  "changes": [
+   [
+    "sec",
+    "back",
+    "—"
+   ],
+   [
+    "photo",
+    "Barbell_Ab_Rollout",
+    "Barbell_Ab_Rollout_-_On_Knees"
+   ]
+  ],
+  "photo": {
+   "img": "Barbell_Ab_Rollout_-_On_Knees",
+   "v": "replaced",
+   "note": "old photo started from the feet; the card kneels"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_hip_adduction",
+  "name": "Cable Hip Adduction",
+  "changes": [],
+  "photo": {
+   "img": "Cable_Hip_Adduction",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_copenhagen_plank",
+  "name": "Copenhagen Plank",
+  "changes": [
+   [
+    "sec",
+    "abs",
+    "obliques"
+   ],
+   [
+    "photo",
+    "Push_Up_to_Side_Plank",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: push-up to side plank"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_copenhagen_hip_adduction",
+  "name": "Copenhagen Hip Adduction",
+  "changes": [
+   [
+    "sec",
+    "abs",
+    "obliques"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cossack_squat",
+  "name": "Cossack Squat",
+  "changes": [
+   [
+    "pri",
+    "adduct",
+    "quads"
+   ],
+   [
+    "sec",
+    "quads,glutes",
+    "glutes,adduct"
+   ],
+   [
+    "photo",
+    "Bodyweight_Squat",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: plain bodyweight squat"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_external_rotation",
+  "name": "Band External Rotation",
+  "changes": [],
+  "photo": {
+   "img": "External_Rotation_with_Band",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cuban_press",
+  "name": "Cuban Press",
+  "changes": [],
+  "photo": {
+   "img": "Cuban_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_torso_rotation",
+  "name": "Cable Torso Rotation",
+  "changes": [
+   [
+    "photo",
+    "Torso_Rotation",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: exercise ball, no cable"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_dorsiflexion",
+  "name": "Band Dorsiflexion",
+  "changes": [
+   [
+    "photo",
+    "Smith_Machine_Reverse_Calf_Raises",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: Smith machine reverse calf raise"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_banded_hip_adduction",
+  "name": "Banded Hip Adduction",
+  "changes": [],
+  "photo": {
+   "img": "Band_Hip_Adductions",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_adductor_slide",
+  "name": "Adductor Slide",
+  "changes": [
+   [
+    "sec",
+    "abs",
+    "quads,glutes"
+   ],
+   [
+    "photo",
+    "Thigh_Adductor",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: seated adductor machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_back_extension",
+  "name": "Band Back Extension",
+  "changes": [
+   [
+    "photo",
+    "Hyperextensions_Back_Extensions",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: no band, 45-degree bench"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_21s_bicep_curl",
+  "name": "21s Bicep Curl",
+  "changes": [
+   [
+    "sec",
+    "—",
+    "forearm"
+   ]
+  ],
+  "photo": {
+   "img": "Barbell_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_ab_scissors",
+  "name": "Ab Scissors",
+  "changes": [],
+  "photo": {
+   "img": "Scissor_Kick",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_around_the_world",
+  "name": "Around The World",
+  "changes": [],
+  "photo": {
+   "img": "Around_The_Worlds",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_assisted_pistol_squat",
+  "name": "Assisted Pistol Squat",
+  "changes": [
+   [
+    "photo",
+    "Kettlebell_Pistol_Squat",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: unassisted, holding a kettlebell"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_ball_slam",
+  "name": "Ball Slam",
+  "changes": [
+   [
+    "sec",
+    "back,sdelt",
+    "back"
+   ]
+  ],
+  "photo": {
+   "img": "Overhead_Slam",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_battle_ropes",
+  "name": "Battle Ropes",
+  "changes": [
+   [
+    "pri",
+    "sdelt",
+    "fdelt"
+   ],
+   [
+    "sec",
+    "fdelt,abs",
+    "abs,forearm"
+   ],
+   [
+    "track",
+    "wr",
+    "time"
+   ]
+  ],
+  "photo": {
+   "img": "Battling_Ropes",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bear_crawl",
+  "name": "Bear Crawl",
+  "changes": [
+   [
+    "track",
+    "wr",
+    "time"
+   ],
+   [
+    "photo",
+    "Bear_Crawl_Sled_Drags",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: dragging a sled"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_behind_the_back_wrist_curl",
+  "name": "Behind the Back Wrist Curl",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_bench_press",
+  "name": "Cable Bench Press",
+  "changes": [
+   [
+    "photo",
+    "Cable_Chest_Press",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: seated"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bicycle_crunch_raised_legs",
+  "name": "Bicycle Crunch Raised Legs",
+  "changes": [
+   [
+    "photo",
+    "Air_Bike",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: plain bicycle crunch"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_burpee",
+  "name": "Burpee",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_burpee_broad_jump",
+  "name": "Burpee Broad Jump",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_burpee_over_the_bar",
+  "name": "Burpee Over the Bar",
+  "changes": [
+   [
+    "photo",
+    "Front_Box_Jump",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: box jump"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_pallof_press",
+  "name": "Cable Pallof Press",
+  "changes": [],
+  "photo": {
+   "img": "Pallof_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_twist_down_to_up",
+  "name": "Cable Twist Down to Up",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Cable_Lift",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_twist_up_to_down",
+  "name": "Cable Twist Up to Down",
+  "changes": [],
+  "photo": {
+   "img": "Standing_Cable_Wood_Chop",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_calf_extension_machine",
+  "name": "Calf Extension Machine",
+  "changes": [],
+  "photo": {
+   "img": "Calf_Press",
+   "v": "ok",
+   "note": "seated calf press, as the card describes"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_chest_fly",
+  "name": "Band Chest Fly",
+  "changes": [
+   [
+    "photo",
+    "Cable_Crossover",
+    "Cross_Over_-_With_Bands"
+   ]
+  ],
+  "photo": {
+   "img": "Cross_Over_-_With_Bands",
+   "v": "replaced",
+   "note": "old photo used cables"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_chest_press",
+  "name": "Band Chest Press",
+  "changes": [
+   [
+    "sec",
+    "triceps",
+    "triceps,fdelt"
+   ],
+   [
+    "photo",
+    "Leverage_Chest_Press",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: lever machine"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_clap_push_up",
+  "name": "Clap Push Up",
+  "changes": [
+   [
+    "sec",
+    "triceps",
+    "triceps,fdelt"
+   ]
+  ],
+  "photo": {
+   "img": "Plyo_Push-up",
+   "v": "ok",
+   "note": "plyo push-up; the clap is between the two frames"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_clean",
+  "name": "Clean",
+  "changes": [],
+  "photo": {
+   "img": "Clean",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_clean_and_jerk",
+  "name": "Clean and Jerk",
+  "changes": [],
+  "photo": {
+   "img": "Clean_and_Jerk",
+   "v": "ok",
+   "note": "frames show the clean"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_clean_and_press",
+  "name": "Clean and Press",
+  "changes": [
+   [
+    "pri",
+    "quads",
+    "fdelt"
+   ],
+   [
+    "sec",
+    "glutes,traps,fdelt,triceps",
+    "triceps,traps,quads,glutes"
+   ]
+  ],
+  "photo": {
+   "img": "Clean_and_Press",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_clean_pull",
+  "name": "Clean Pull",
+  "changes": [],
+  "photo": {
+   "img": "Clean_Pull",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_deadlift",
+  "name": "Band Deadlift",
+  "changes": [
+   [
+    "photo",
+    "Reverse_Band_Deadlift",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: barbell with bands hung from the rack"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_front_raise",
+  "name": "Band Front Raise",
+  "changes": [
+   [
+    "photo",
+    "Front_Dumbbell_Raise",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: dumbbells"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_hammer_curl",
+  "name": "Band Hammer Curl",
+  "changes": [
+   [
+    "photo",
+    "Hammer_Curls",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: dumbbells"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_lunge",
+  "name": "Barbell Lunge",
+  "changes": [],
+  "photo": {
+   "img": "Barbell_Lunge",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_bodyweight_russian_twist",
+  "name": "Bodyweight Russian Twist",
+  "changes": [
+   [
+    "photo",
+    "Russian_Twist",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: holds a plate"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cable_row_bar_grip",
+  "name": "Cable Row Bar Grip",
+  "changes": [
+   [
+    "photo",
+    "Seated_Cable_Rows",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: V-handle"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_spider_curl",
+  "name": "Barbell Spider Curl",
+  "changes": [],
+  "photo": {
+   "img": "Spider_Curl",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_squat",
+  "name": "Band Squat",
+  "changes": [],
+  "photo": {
+   "img": "Squats_-_With_Bands",
+   "v": "ok",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_sumo_squat",
+  "name": "Barbell Sumo Squat",
+  "changes": [
+   [
+    "photo",
+    "Barbell_Squat",
+    "removed"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "removed",
+   "note": "photo showed: narrow stance"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_board_press",
+  "name": "Board Press",
+  "changes": [
+   [
+    "pri",
+    "chest",
+    "triceps"
+   ],
+   [
+    "sec",
+    "triceps,fdelt",
+    "chest,fdelt"
+   ],
+   [
+    "photo",
+    "—",
+    "Board_Press"
+   ]
+  ],
+  "photo": {
+   "img": "Board_Press",
+   "v": "added",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_alternating_dumbbell_bench_press",
+  "name": "Alternating Dumbbell Bench Press",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_alternating_dumbbell_row",
+  "name": "Alternating Dumbbell Row",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_close_grip_chin_up",
+  "name": "Close Grip Chin Up",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_alternating_dumbbell_shoulder_press",
+  "name": "Alternating Dumbbell Shoulder Press",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cheat_curl",
+  "name": "Cheat Curl",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_alternating_incline_dumbbell_curl",
+  "name": "Alternating Incline Dumbbell Curl",
+  "changes": [
+   [
+    "photo",
+    "—",
+    "Alternate_Incline_Dumbbell_Curl"
+   ]
+  ],
+  "photo": {
+   "img": "Alternate_Incline_Dumbbell_Curl",
+   "v": "added",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_behind_the_back_reverse_wrist_curl",
+  "name": "Behind the Back Reverse Wrist Curl",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_anderson_squat",
+  "name": "Anderson Squat",
+  "changes": [
+   [
+    "sec",
+    "glutes,hams",
+    "glutes"
+   ]
+  ],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_banded_terminal_knee_extension",
+  "name": "Banded Terminal Knee Extension",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_split_squat",
+  "name": "Barbell Split Squat",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_single_leg_deadlift",
+  "name": "Barbell Single Leg Deadlift",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_band_good_morning",
+  "name": "Band Good Morning",
+  "changes": [
+   [
+    "photo",
+    "—",
+    "Band_Good_Morning"
+   ]
+  ],
+  "photo": {
+   "img": "Band_Good_Morning",
+   "v": "added",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_b_stance_romanian_deadlift",
+  "name": "B Stance Romanian Deadlift",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_barbell_side_lunge",
+  "name": "Barbell Side Lunge",
+  "changes": [
+   [
+    "photo",
+    "—",
+    "Barbell_Side_Split_Squat"
+   ]
+  ],
+  "photo": {
+   "img": "Barbell_Side_Split_Squat",
+   "v": "added",
+   "note": ""
+  },
+  "note": ""
+ },
+ {
+  "id": "s_banded_hip_thrust",
+  "name": "Banded Hip Thrust",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_b_stance_hip_thrust",
+  "name": "B Stance Hip Thrust",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "no matching photo in free-exercise-db"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_cool_down",
+  "name": "Cool Down",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "cardio / warm-up row"
+  },
+  "note": ""
+ },
+ {
+  "id": "s_assault_bike",
+  "name": "Assault Bike",
+  "changes": [],
+  "photo": {
+   "img": null,
+   "v": "none",
+   "note": "cardio / warm-up row"
+  },
+  "note": ""
+ }
+]
