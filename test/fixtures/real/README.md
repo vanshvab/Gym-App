@@ -58,3 +58,11 @@ merely "full".
 `tape-ivan.json` — the owner's real tape check-ins (9, 19 Jan – 7 Dec 2026) as `msRows()` held them on
 11 Dec; Hevy import ids and source tags dropped, every value exact. The 25 Oct check-in has the abdomen
 only. `test/body-tape.test.js` holds the Measurements card to it: the waist 84 → 84 read blank.
+
+`usda-sr-legacy.txt` — the USDA FoodData Central SR Legacy rows (April 2018, public domain)
+for every food of the app's base list (`data/foods.js`), recorded on 11 Dec 2026 from the
+official download, whose file name, size and SHA-256 are in the file's header. Not
+de-identified: it holds no person. Per 100 g: energy, protein, carbohydrate, fat, sugars, added
+sugars, fibre, saturated fat, sodium; USDA's Atwater factors for the row; its first household
+portions. `test/food-base.test.js` holds every base row to it, and `test/food-add.test.js`
+reads the factors from it.

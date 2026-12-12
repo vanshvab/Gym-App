@@ -1602,7 +1602,9 @@ function openPortion(f){
   go('portion');
   /* The pad comes up at once, on the amount, as the system keyboard did not. */
   setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
-  if(!f.nut||!Object.keys(f.nut).length)pfDetails(f);
+  /* A base row carries only sugars, fibre, saturates and sodium: the rest
+     of the profile still comes from USDA. */
+  if(baseNeedsProfile(f))pfDetails(f);
 }
 /* A food's page. What is decided here is the amount, so the amount and its
    unit lead, the result for that amount sits in one block under them, and

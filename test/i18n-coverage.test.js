@@ -27,9 +27,11 @@ const ROOT=path.join(__dirname,'..','public','js');
                              is search input, and Russian belongs there
      domain/exercise-search  input folding, never printed
      domain/exercise-detail  holds its own English beside each text
-     domain/food-base        every food carries its own `en` beside the
-                             Ukrainian name; the `k` words are search input.
-                             The unit names are in the dictionary.
+     data/foods.js           the base foods' rows (domain/food-base.js builds
+                             FOOD_BASE from them): every food carries its own
+                             `en` beside the Ukrainian name, every category its
+                             English in FOOD_CAT_NAMES; the `k` words are search
+                             input. The unit names are in the dictionary.
      domain/nutrients        each row holds its own English (nutName)
      domain/food-label       words a label may be printed in — input only
      domain/set-spec         words a set count, reps and rest may be written
@@ -42,7 +44,7 @@ const ROOT=path.join(__dirname,'..','public','js');
                              of the catalogue, which are English
    Inside a file, a block that is input only is cut out by name below. */
 const SKIP_FILES=['data/i18n.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js',
-  'domain/food-base.js','domain/nutrients.js','domain/food-label.js','domain/set-spec.js','domain/import-structure.js','domain/stations.js'];
+  'data/foods.js','domain/food-base.js','domain/nutrients.js','domain/food-label.js','domain/set-spec.js','domain/import-structure.js','domain/stations.js'];
 const INPUT_ONLY=[
   /const IMPORT_WORDS=\{[\s\S]*?\n\};/,        // words a column may be called by
   /const AXES=\{[\s\S]*?\n\};/,                // each label carries its own `en`

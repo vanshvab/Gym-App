@@ -24,7 +24,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const ctx={ST:{food:{log:[],recent:[],custom:[],fav:[],days:{},goals:{kcal:0,p:0,c:0,f:0}}},
   today:()=>'2026-12-04',uid:(()=>{let n=0;return()=>'id'+(++n)})(),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),save:()=>{},console};
 vm.createContext(ctx);
-['domain/food.js','domain/food-kind.js','domain/food-base.js','domain/food-label.js','domain/nutrients.js','data/food-icons.js']
+['domain/food.js','domain/food-kind.js','data/foods.js','domain/food-base.js','domain/food-label.js','domain/nutrients.js','data/food-icons.js']
   .forEach(f=>vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),ctx));
 const X=ctx;
 
@@ -69,10 +69,19 @@ t('word endings do not matter: варене / варена / варений',()=
   eq(X.foodMatches('смажене яйце',X.FOOD_BASE).map(x=>x.base),['egg-fry']);
   eq(X.foodMatches('варена гречка',X.FOOD_BASE).map(x=>x.base),['buck-c']);
 });
-/* Vegetables are left out: USDA's kcal for them uses lower Atwater factors
-   for their fibre-heavy carbohydrate, so 4/4/9 overshoots by design. */
+/* The factors are USDA's own for each row (test/fixtures/real/usda-sr-legacy.txt):
+   vegetables, cocoa, bran and spices carry lower ones for their fibre-heavy
+   carbohydrate, so a flat 4/4/9 overshoots them by design. Where USDA gives no
+   factors, 4/4/9. Balsamic vinegar is the one row whose energy is partly in
+   none of the three: acetic acid. */
+const SR_FACTORS={};
+fs.readFileSync(path.join(__dirname,'fixtures','real','usda-sr-legacy.txt'),'utf8').split('\n').filter(l=>l&&l[0]!=='#')
+  .forEach(l=>{const c=l.split('|');if(c[3])SR_FACTORS[c[0]]=c[3].split(',').map(Number)});
 t('every base food is sane: macros add up to its kcal within 15 %',()=>{
-  const bad=X.FOOD_BASE.filter(x=>{const c=4*x.per.p+4*x.per.c+9*x.per.f;return x.per.kcal>=50&&Math.abs(c-x.per.kcal)>x.per.kcal*0.15}).map(x=>x.en);
+  const bad=X.FOOD_BASE.filter(x=>{
+    if(x.base==='balsamic')return false;
+    const k=SR_FACTORS[x.fdc]||[4,9,4], c=k[0]*x.per.p+k[2]*x.per.c+k[1]*x.per.f;
+    return x.per.kcal>=50&&Math.abs(c-x.per.kcal)>x.per.kcal*0.15}).map(x=>x.en);
   eq(bad,[]);
 });
 t('units: grams first, then the food’s own, nothing weightless',()=>{
