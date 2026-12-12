@@ -22,19 +22,32 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   t('the flag on: the new first run opens on its welcome',()=>{});
   is(await pg.$('.obn-welcome')!==null,true,'welcome drawn:');
-  /* The main button is not redrawn in place: "Start" shrinks into the round arrow (FLIP, width and corners), measured
-     with the animation held at its first frame — it starts where and as wide as "Start" was. */
-  const flip=await pg.evaluate(()=>{const b=document.querySelector('.obn-cta').getBoundingClientRect();
-    obnGo('sports',1);const c=document.querySelector('.obn-cta'), an=c.getAnimations();an.forEach(a=>{a.pause();a.currentTime=0});
-    const r=c.getBoundingClientRect(), out={n:an.length,from:[Math.round(r.right),Math.round(r.width)],was:[Math.round(b.right),Math.round(b.width)]};
-    an.forEach(a=>a.finish());const e=c.getBoundingClientRect();out.end=Math.round(e.width);obnGo('welcome',-1);document.getAnimations().forEach(a=>a.finish());return out});
-  t('the main button travels: its first frame is the old button, its last the round one',()=>{
-    if(flip.n<1)throw new Error('no animation on the button');
-    is(flip.from,flip.was,'first frame [right edge, width]:');is(flip.end,56,'round at the end:');
+  /* One primary button, one place, one size on every step (Ivan, 12 Dec: a button that changed shape and size between
+     steps read as a glitch). Its rectangle is measured on each step, every step a fresh draw; all must be equal to the
+     welcome's, to the pixel. And the step that arrives is never blank: its first frame is already 40 % visible. */
+  const steady=await pg.evaluate(()=>{
+    const rect=()=>{const r=document.querySelector('.obn .k-bar .obn-cta').getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(Math.round).join(',')};
+    const P=ST.profile, keep=JSON.stringify(P), keepO=JSON.stringify(ST.onboard), out={};
+    P.sports=['strength','run'];P.aim='muscle';P.level={strength:'mid',endur:'mid'};P.gym={place:'big',have:STATION_PRESET.big.slice()};
+    ['welcome','sports','goal','level','place','week','body','plan'].forEach(id=>{ST.onboard.at=id;render();out[id]=rect()});
+    ST.onboard.at='welcome';render();obnGo('sports',1);
+    const an=document.querySelector('.obn .k-body').getAnimations()[0]; let first=null;
+    if(an){an.pause();an.currentTime=0;first=+getComputedStyle(document.querySelector('.obn .k-body')).opacity;an.finish()}
+    Object.assign(ST,{profile:JSON.parse(keep),onboard:JSON.parse(keepO)});save();render();
+    return{rects:out,first:first};
+  });
+  t('the main button stays the same size in the same place on every step',()=>{
+    const r=steady.rects, w=r.welcome;Object.keys(r).forEach(k=>is(r[k],w,k+' [x,y,w,h]:'));
+    if(+w.split(',')[2]<300)throw new Error('not full width: '+w);
+  });
+  t('the arriving step is never blank: first frame at least 40 % visible',()=>{
+    if(steady.first==null)throw new Error('no transition played');
+    if(steady.first<.39)throw new Error('first frame opacity '+steady.first);
   });
   await pg.emulateMedia({reducedMotion:'reduce'});
-  const still=await pg.evaluate(()=>{obnGo('sports',1);const n=document.getAnimations().length;obnGo('welcome',-1);return n});
-  t('with reduce-motion nothing moves',()=>is(still,0,'animations running:'));
+  const still=await pg.evaluate(()=>{obnGo('sports',1);const a=document.getAnimations(),k=a.map(x=>x.effect.getKeyframes().some(f=>f.transform&&f.transform!=='none'));
+    a.forEach(x=>x.finish());obnGo('welcome',-1);document.getAnimations().forEach(x=>x.finish());return k.filter(Boolean).length});
+  t('with reduce-motion nothing slides',()=>is(still,0,'sliding animations:'));
   await pg.emulateMedia({reducedMotion:'no-preference'});
   await tap('.obn-welcome .k-bar .k-btn.primary');                    // Start
   await tap(row("obnSport('strength')"));await tap(row("obnSport('swim')"));

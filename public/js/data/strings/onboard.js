@@ -4,7 +4,7 @@
    final wording in T42 — no sentence is added here that the prototype lacks. */
 strings('obn',{
   /* frame */
-  next:       ['Next','Далі'],
+  next:       ['Continue','Далі'],
   skip:       ['Skip','Пропустити'],
   skipAll:    ['Skip all','Пропустити все'],
   start:      ['Start','Почати'],

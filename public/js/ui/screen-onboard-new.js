@@ -45,54 +45,29 @@ const obnToday=()=>typeof today==='function'?today():new Date().toISOString().sl
 function obnProf(k){const p=ST.profile;if(!p[k]||typeof p[k]!=='object')p[k]={};return p[k]}
 function obnSet(fn){fn(ST.profile);save();render()}
 function obnGo(id,dir){
-  const was=obnSnap();
   onboard().at=id;save();render();window.scrollTo(0,0);
-  obnMorph(was,dir||1);
+  obnEnter(dir||1);
   if(id==='body')setTimeout(obnBodyDraft,0);
 }
 function obnNext(){obnGo(obNext(obnA(),obnAt()),1)}
 function obnBack(){const at=obnAt(), p=at==='auth'||at==='import'?null:obPrev(obnA(),at);obnGo(p||'welcome',-1)}
 
-/* ---------- moving from one question to the next (Ivan, 11 Dec: "the button moves, the new one appears") ----------
-   The main button is one element on every step: it never vanishes and redraws. Between steps it travels and changes
-   shape — the wide "Start" shrinks into the round arrow, the arrow grows back into "Show my plan" — FLIP: where it
-   was is measured before the redraw, where it is after, and the difference is played back with transform, width and
-   corner radius (the bar's height and everything around it stay put, rule 9). Its label fades in once the shape has
-   mostly arrived. The new step's content comes in from the side it is reached from; anything new in the bar rises in.
-   One implementation, here; with reduce-motion nothing moves at all. */
-const OBN_EASE='cubic-bezier(.2,.8,.2,1)', OBN_MS=420;
-function obnStill(){return typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate}
-function obnSnap(){
-  const b=document.querySelector('.obn .obn-cta');if(!b)return null;
-  const r=b.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,br:getComputedStyle(b).borderRadius};
-}
-function obnMorph(s,dir){
-  if(obnStill())return;
-  const b=document.querySelector('.obn .obn-cta');
-  if(b&&s){
-    const r=b.getBoundingClientRect(), br=getComputedStyle(b).borderRadius;
-    if(Math.abs(r.left-s.x)>.5||Math.abs(r.width-s.w)>.5){
-      /* The bar holds the button at its right edge (justify-content:flex-end), so while the width plays back the
-         layout itself moves the left edge: only the right edges' difference is a move. */
-      const dx=(s.x+s.w)-(r.left+r.width);
-      b.animate([{transform:'translate('+dx+'px,'+(s.y-r.top)+'px)',width:s.w+'px',borderRadius:s.br,flexGrow:0},
-                 {transform:'none',width:r.width+'px',borderRadius:br,flexGrow:0}],{duration:OBN_MS,easing:OBN_EASE});
-      const l=b.querySelector('.obn-ctal');
-      if(l)l.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:OBN_MS,easing:'ease-out'});
-    }
-  }else if(b)b.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:OBN_MS,easing:OBN_EASE});
+/* ---------- moving from one question to the next ----------
+   One primary button, one place, one size: full width in the kit's bottom bar on every step; only its words change
+   (Continue / Show my plan / Start). It is never re-shaped or moved, so nothing in the bar jumps (rule 9).
+   The step's content arrives the way pages do in the app (transitions handoff, 11 Dec): forward from the right,
+   Back from the left, 260 ms, transform and opacity only (compositor work, no layout). It starts at 40 % opacity, so
+   the screen is never empty. With reduce-motion nothing slides: the content only fades in, 160 ms. */
+const OBN_EASE='cubic-bezier(.22,.8,.3,1)';
+function obnStill(){return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}
+function obnEnter(dir){
   const body=document.querySelector('.obn .k-body');
-  if(body)body.animate([{opacity:0,transform:'translateX('+(dir<0?-24:24)+'px)'},{opacity:1,transform:'none'}],{duration:320,easing:OBN_EASE});
-  document.querySelectorAll('.obn .k-bar>.k-btn:not(.obn-cta)').forEach(x=>
-    x.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,delay:140,easing:OBN_EASE,fill:'backwards'}));
+  if(!body||!Element.prototype.animate)return;
+  if(obnStill())body.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});
+  else body.animate([{opacity:.4,transform:'translateX('+(dir<0?-32:32)+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:OBN_EASE});
 }
-/* The main button: round with an arrow on a question, wide with its words where the words matter (start, show the
-   plan). The round one is named for VoiceOver by the same words. */
-function obnCta(o){
-  return'<button type="button" class="k-btn primary obn-cta'+(o.wide?' wide':'')+'" aria-label="'+esc(o.label)+'" onclick="'+uiAttr(o.onclick)+'"'+(o.off?' disabled':'')+'>'+
-    '<span class="obn-ctal">'+(o.wide?esc(o.label):icon('fwd',22))+'</span></button>';
-}
-/* "Skip" keeps a value, never a missing field: the question is marked as passed. */
+/* The primary button: the kit's button, full width in the bar. Disabled is the kit's disabled (same shape, dimmed). */
+function obnCta(o){return uiBtn(o.label,o.onclick,'primary obn-cta',o.off?' disabled':'')}
 function obnSkip(){const o=onboard();if(!o.skip||typeof o.skip!=='object')o.skip={};o.skip[obnAt()]=true;obnNext()}
 function obnSkipAll(){const o=onboard();o.skipAll=true;o.done=true;save();render()}
 function obnStart(){onboard().done=true;onboard().at='done';save();NAV=[];render();window.scrollTo(0,0)}
@@ -149,7 +124,7 @@ function obnFrame(o){
   const head=i<0?'':bar+'<button type="button" class="k-btn ghost obn-skip" onclick="obnSkip()">'+esc(t('obn.skip'))+'</button>';
   return'<div class="obn">'+uiScreen({back:'obnBack()',right:head,
     title:null,body:uiTitle(esc(t(o.title)),{sub:o.sub?esc(t(o.sub)):''})+o.body,
-    bar:obnCta({label:t(o.nextLabel||'obn.next'),onclick:o.nextJs||'obnNext()',wide:!!o.nextLabel,off:o.ok===false})})+'</div>';
+    bar:obnCta({label:t(o.nextLabel||'obn.next'),onclick:o.nextJs||'obnNext()',off:o.ok===false})})+'</div>';
 }
 
 /* ---------- the screens ---------- */
@@ -162,11 +137,12 @@ function viewObNew(){
 }
 
 function obnWelcome(){
-  return'<div class="obn obn-welcome">'+uiScreen({back:false,body:
+  return'<div class="obn obn-welcome">'+uiScreen({back:false,
+    right:'<button type="button" class="k-btn ghost obn-skip" onclick="obnSkipAll()">'+esc(t('obn.skipAll'))+'</button>',body:
     '<div class="obn-brand">'+brandBlock()+'</div>'+uiTitle(esc(t('obn.wTitle')),{sub:esc(t('obn.wSub'))})+
     uiList([uiRow({raw:true,label:esc(t('obn.wAuth')),sub:esc(t('obn.wAuthSub')),onclick:"obnGo('auth')",chev:true}),
             uiRow({raw:true,label:esc(t('obn.wImport')),sub:esc(t('obn.wImportSub')),onclick:"obnGo('import')",chev:true})]),
-    bar:uiBtn(t('obn.skipAll'),'obnSkipAll()','ghost')+obnCta({label:t('obn.start'),onclick:"obnGo('sports')",wide:true})})+'</div>';
+    bar:obnCta({label:t('obn.start'),onclick:"obnGo('sports')"})})+'</div>';
 }
 
 const OBN_SPORTS=['strength','run','bike','swim','other'];
