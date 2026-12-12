@@ -1,6 +1,16 @@
 {
- "next": 19,
- "tickets": [],
+ "next": 20,
+ "tickets": [
+  {
+   "n": 19,
+   "id": "vm-21730-1797049244818",
+   "who": "vm:21730",
+   "head": "33ebf63d84dfa9b4af16ab721bf5b47fa942b45d",
+   "base": "4b8bfd81c383c0b291ff05e9e479f5423a465ad9",
+   "subject": "Health: the Today strip is one low sideways strip of cards, each an icon, one 44 px action button, the figure in large type and a weaker caption; same height, next card peeks (Ivan, variant B, 12 Dec)",
+   "at": 1797049246246
+  }
+ ],
  "holder": null,
  "results": {
   "vm-17666-1797029284053": {
