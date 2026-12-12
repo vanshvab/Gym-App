@@ -1,5 +1,5 @@
 {
- "next": 13,
+ "next": 14,
  "tickets": [
   {
    "n": 3,
@@ -90,6 +90,15 @@
    "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
    "subject": "Catalogue audit, shared mechanism for all four ranges (coordinator decision, 12 Dec 00:09). (a) domain/exercise-text.js, loaded right after exercise-detail.js: a movement with exd.* keys (exd.desc/s1..s6/m1..m4/safe.<id>, one strings file per range, data/strings/exd-<range>.js, English first) is put on its card as a family of one, so exDetail() and every reader stay as they are, safety note included; exn.name.<id> corrects the Ukrainian name (the old one stays a search word) and exn.find.<id> adds search words, so cyrillic-literals stays green. Legacy EXD/EXN rows stay until one cleanup commit after the audit. strings.test: catalogue-keyed families that cover only some ids (PARTIAL): every such key must name an existing movement. Test test/exercise-text.test.js, mutation-checked (no safety, no old-name word, key order). (b) test/domain.test.js: the photo COUNT bound (nph<=32) is replaced by a manifest check: every audited range has test/fixtures/photo-check-<range>.json (range, auditor, date, how, a verdict per movement) and the photo map must equal it; a photo removed as wrong is allowed (rule 12: wrong is worse than missing). First manifest: D-K, all 136 mapped photos looked at by eye: 41 showed another lift or variant and are removed (Dead Hang showed a pull-up), 5 replaced, 3 added. ARCHITECTURE.md lists the new file.",
    "at": 1797040036796
+  },
+  {
+   "n": 13,
+   "id": "vm-10828-1797040991192",
+   "who": "vm:10828",
+   "head": "e2474fb1c8ac70a7e2dfce743f19272da85aafe6",
+   "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
+   "subject": "Catalogue audit L-R: data fixes for the range's own rows, checked by an independent biomechanics review. Muscles: Plank Push Up counted as direct triceps -> abs; Rotary Torso -> obliques; Reverse Grip Concentration Curl -> forearm; Rack Pull -> glutes (hams, erectors, traps; the lats only hold the bar); Lateral Lunge -> quads like Lateral Squat; RDL / Low Bar Squat load the erectors, not the lats; front delt on the machine presses and one-arm push-up, traps on reverse pec deck, biceps on muscle-up, sdelt on push press; stabilisers no longer credited half a set (Nordic glutes, overhead lunge front delt, ring push-up abs, L-sit triceps, landmine rotation front delt, marching bridge abs; renegade row abs -> obliques). Never to failure (rirMin 1): Overhead Press, Rack Pull, Machine Squat, Power Clean, Power Snatch, Overhead Squat, Lying Triceps Extension to Close Grip Press. 13 bodyweight movements had no bodyweight share. Stations: Rear Delt Fly standing, Lying Triceps Extension to Close Grip Press on a bench. Garmin: 32 movements under Garmin's own exercise (FIT SDK 21.223, no shared names), Pallof Press core/cableCorePress (an anti-rotation press, not a chop); 59 more rows of Ivan's real watch history resolve without asking; garmin-workout expectations carry the two new FIT names (ropePressdown 19, plank 43). test/catalogue-audit-lr.test.js pins every value, mutation-checked.",
+   "at": 1797040996230
   }
  ],
  "holder": {
