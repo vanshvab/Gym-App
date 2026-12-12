@@ -1,5 +1,5 @@
 {
- "next": 14,
+ "next": 15,
  "tickets": [
   {
    "n": 3,
@@ -99,6 +99,15 @@
    "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
    "subject": "Catalogue audit L-R: data fixes for the range's own rows, checked by an independent biomechanics review. Muscles: Plank Push Up counted as direct triceps -> abs; Rotary Torso -> obliques; Reverse Grip Concentration Curl -> forearm; Rack Pull -> glutes (hams, erectors, traps; the lats only hold the bar); Lateral Lunge -> quads like Lateral Squat; RDL / Low Bar Squat load the erectors, not the lats; front delt on the machine presses and one-arm push-up, traps on reverse pec deck, biceps on muscle-up, sdelt on push press; stabilisers no longer credited half a set (Nordic glutes, overhead lunge front delt, ring push-up abs, L-sit triceps, landmine rotation front delt, marching bridge abs; renegade row abs -> obliques). Never to failure (rirMin 1): Overhead Press, Rack Pull, Machine Squat, Power Clean, Power Snatch, Overhead Squat, Lying Triceps Extension to Close Grip Press. 13 bodyweight movements had no bodyweight share. Stations: Rear Delt Fly standing, Lying Triceps Extension to Close Grip Press on a bench. Garmin: 32 movements under Garmin's own exercise (FIT SDK 21.223, no shared names), Pallof Press core/cableCorePress (an anti-rotation press, not a chop); 59 more rows of Ivan's real watch history resolve without asking; garmin-workout expectations carry the two new FIT names (ropePressdown 19, plank 43). test/catalogue-audit-lr.test.js pins every value, mutation-checked.",
    "at": 1797040996230
+  },
+  {
+   "n": 14,
+   "id": "vm-12381-1797041004796",
+   "who": "vm:12381",
+   "head": "e58dca13e143e3758e79e9e43083b5ceea475436",
+   "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
+   "subject": "P0 never leave a blurred screen behind: one owner of the scrim, a guard that repairs, a global test",
+   "at": 1797041005957
   }
  ],
  "holder": {
