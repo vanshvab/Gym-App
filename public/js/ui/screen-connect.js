@@ -23,10 +23,15 @@ function connectOpen(){
   go('connect');GSTAT=null;CSTAT=null;
   Promise.all([garminLoad(),claudeLoad()]).then(function(){if(NAV.length&&NAV[NAV.length-1].screen==='connect')renderBg()});
 }
+const ZWIFT_NAME='Zwift';
+/* Garmin and Zwift wear our own neutral line icons (a watch, a bike), never the services' logos: an official
+   mark goes in only from the service's own brand kit (Ivan, 11 Dec). Zwift is announced, not connected: a row
+   that says "Soon", with nothing to tap and no status. */
 function viewConnect(){
   const row=(ic,name,sub,fn)=>uiRow({pic:uiPic(ic),raw:true,label:'<span translate="no">'+esc(name)+'</span>',sub:esc(sub||''),onclick:fn,chev:true});
   return uiScreen({title:t('nd.conn'),body:uiStack(
-    uiList([row('heart',GARMIN_NAME,garminRowSub(),'garminOpen()'),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()')]),
+    uiList([row('clock',GARMIN_NAME,garminRowSub(),'garminOpen()'),row('comment',CLAUDE_NAME,claudeRowSub(),'claudeOpen()'),
+      uiRow({cls:'conn-soon',pic:uiPic('bike'),raw:true,label:'<span translate="no">'+esc(ZWIFT_NAME)+'</span>',value:t('nd.soonTag')})]),
     ndSoon(t('nd.connSoon')))});
 }
 
