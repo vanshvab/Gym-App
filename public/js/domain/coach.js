@@ -193,19 +193,30 @@ function coach(){
   //    the rate that was chosen (nutritionCoach); these fixed bands are only
   //    for when it has nothing to measure with. Shares of bodyweight, because
   //    a kilogram means a different thing on a different body.
+  //    The band is the rate that was chosen (the phase's preset, or the
+  //    recommended one when the phase is of another kind), judged the way
+  //    the phase judges it (dietPace: inside the band, or within the scale's
+  //    own noise of it). These used to be fixed bands — a cut 0.5–1 %, a bulk
+  //    "ok" up to 0.6 % — while the rate chosen is narrower: the owner, on the
+  //    recommended cut of 0.5–0.75 %, was told 0.42–0.85 kg
+  //    (claude/qa/algo-audit-nutrition.md, N5).
   const bp=phasePace()?null:weightPace();
   if(bp&&(g==='cut'||g==='bulk')){
+    const ph=ST.food&&ST.food.phase&&ST.food.phase.kind===g?ST.food.phase:null;
+    const pre=dietPreset(g,ph?ph.preset:null);
+    const pc=dietPace({kind:g,preset:pre.id,weight:bp.kg,rate:bp.perWeek,rateSe:bp.se});
     const kg=p=>r1(bp.kg*p/100,2);
     const line=t('coach.paceLine',{pace:weightPaceText(bp),w:bp.n,n:bp.span});
-    const cut={lo:kg(0.5),hi:kg(1)}, bulk={lo:kg(0.25),hi:kg(0.5)};
+    const band={lo:kg(pre.lo),hi:kg(pre.hi),plo:pre.lo,phi:pre.hi};
+    const ok=pc.status==='on'||pc.status==='edge';
     if(g==='cut'){
-      if(bp.pct>-0.25)say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',cut)});
-      else if(bp.pct<-1)say({k:'warn',code:'cutfast',t:t('coach.cutfastT'),s:line,p:t('coach.cutfastP',cut)});
-      else say({k:'ok',code:'cutok',t:t('coach.cutokT'),s:line,p:t('coach.cutokP',cut)});
+      if(!ok&&pc.status!=='fast')say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',band)});
+      else if(!ok)say({k:'warn',code:'cutfast',t:t('coach.cutfastT'),s:line,p:t('coach.cutfastP',band)});
+      else say({k:'ok',code:'cutok',t:t('coach.cutokT'),s:line,p:t('coach.cutokP',band)});
     } else if(!nc.some(x=>x.t==='Маса без профіциту')||bp.pct>=0.1){
-      if(bp.pct<0.1)say({k:'warn',code:'bulkslow',t:t('coach.bulkslowT'),s:line,p:t('coach.bulkslowP',bulk)});
-      else if(bp.pct>0.6)say({k:'warn',code:'bulkfast',t:t('coach.bulkfastT'),s:line,p:t('coach.bulkfastP',bulk)});
-      else say({k:'ok',code:'bulkok',t:t('coach.bulkokT'),s:line,p:t('coach.bulkokP',bulk)});
+      if(!ok&&pc.status!=='fast')say({k:'warn',code:'bulkslow',t:t('coach.bulkslowT'),s:line,p:t('coach.bulkslowP',band)});
+      else if(!ok)say({k:'warn',code:'bulkfast',t:t('coach.bulkfastT'),s:line,p:t('coach.bulkfastP',band)});
+      else say({k:'ok',code:'bulkok',t:t('coach.bulkokT'),s:line,p:t('coach.bulkokP',band)});
     }
   }
 
