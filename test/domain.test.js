@@ -2906,7 +2906,9 @@ t('the fallback weight pace needs real data and reads kilograms a week',()=>{
   ok(note(B,'Вага знижується швидше за цільовий темп'),'past 1 % a week');
   B.ST.profile.goal='bulk';
   put([0,3,6,9,12,15,18],d=>80-d*0.04);                       // +0.28 kg a week, 0.35 %
-  ok(note(B,'Темп набору в межах цілі'),'0.35 % a week on a bulk');
+  /* the band is the recommended bulk, 0.12–0.23 % a week (DIET_PRESETS), not
+     the coach's old fixed 0.1–0.6 % (audit N5): 0.35 % is past it */
+  ok(note(B,'Вага зростає швидше за цільовий темп'),'0.35 % a week is past the recommended bulk');
   B.ST.profile.goal='maintain';
   ok(!B.coach().some(x=>/Темп|Вага/.test(x.t)),'no goal to hold the pace against, no verdict');
 });
