@@ -6,16 +6,20 @@
      current   the movements of the plan that is on, and anything trained in
                the last 4 weeks (the default);
      all       everything ever logged.
-   Each is read over its last 6 sessions as the change of its best estimated
-   1RM (Epley, meso.js e1rm) from the first to the last of them, and sorted:
-   rising, holding, falling, then those with too few sessions to say. */
+   Each is read by liftTrend() (domain/training.js) — the rule the Analysis
+   card and the weekly report use, so a lift never reads up here and down
+   there: its last 3 sessions against the 3 before. A movement still trained
+   is read as of today; one left behind, as of its last session (what it was
+   doing when it stopped). Sorted rising, holding, falling, then those with
+   too little evidence to say (fewer than six sessions in the eight weeks to
+   that day). e1rm is the newest session's best; n the sessions it is read
+   over. */
 
-const EXP_SESSIONS=6;     /* sessions a trend is read over */
+const EXP_SESSIONS=6;     /* sessions counted for a movement too new to read */
 const EXP_RECENT=28;      /* days that make a movement "current" */
-const EXP_FLAT=1;         /* ±% that still counts as holding */
 
 function exProgressList(all,now){
-  const day=now?new Date(now).toISOString().slice(0,10):today();
+  const day=now?iso(new Date(now)):today();          // the person's own calendar day, not UTC's
   const since=addDays(day,-EXP_RECENT);
   const m=ST.mesos.find(x=>x.active), inPlan={};
   if(m)m.days.forEach(d=>d.slots.forEach(sl=>{inPlan[sl.exId]=1}));
@@ -24,11 +28,9 @@ function exProgressList(all,now){
   const rows=Object.keys(last).map(exById).filter(e=>e&&trackHasReps(exTrack(e)))
     .filter(e=>all||inPlan[e.id]||last[e.id]>=since)
     .map(e=>{
-      const t=exTrend(e.id,EXP_SESSIONS).filter(x=>x.e1rm>0);
-      const first=t[0]?t[0].e1rm:0, lastE=t.length?t[t.length-1].e1rm:0;
-      const d=t.length>=2&&first>0?(lastE-first)/first*100:null;
-      const dir=d==null?'new':d>EXP_FLAT?'up':d<-EXP_FLAT?'down':'flat';
-      return{id:e.id,e1rm:lastE,n:t.length,d,dir,last:last[e.id]};
+      const t=exTrend(e.id,EXP_SESSIONS).filter(x=>x.e1rm>0), lastE=t.length?t[t.length-1].e1rm:0;
+      const tr=liftTrend(e.id,last[e.id]>=addDays(day,-LIFT_RECENT)?day:last[e.id]);
+      return{id:e.id,e1rm:lastE,n:tr?tr.n:t.length,d:tr?tr.d:null,dir:tr?tr.state:'new',last:last[e.id]};
     });
   const rank={up:0,flat:1,down:2,new:3};
   return rows.sort((a,b)=>rank[a.dir]-rank[b.dir]||

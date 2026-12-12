@@ -2792,31 +2792,37 @@ t('with no plan only a finished week is held against the minimum',()=>{
 t('only the lifts trained now are checked for a plateau, over the last weeks',()=>{
   const {api:B}=boot();
   B.ST.profile.goal='bulk';
-  const m=B.newMeso({name:'t',weeks:6,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:3},{exId:id('Barbell Row'),sets:3}]}]});
+  const m=B.newMeso({name:'t',weeks:8,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:3},{exId:id('Barbell Row'),sets:3}]}]});
   B.activateMeso(m);
   /* Years of imported history, flat as a table, on 45 movements nobody trains now. */
   B.CAT.filter(e=>e.id!==id('Bench Press')&&e.id!==id('Barbell Row')).slice(0,45).forEach((e,i)=>{
     for(let k=0;k<5;k++)B.ST.sessions.push({id:B.uid(),date:B.addDays(B.today(),-400-k*7-i),entries:[{exId:e.id,sets:[S(50,10,2)]}]});
   });
   ok(!note(B,'Без прогресу')&&!note(B,'Сила падає'),'old history is history');
-  /* The bench stands still for four sessions; the row climbs. Week 1 of the
-     block is deliberately easy and is no evidence either way. */
-  [[5,28,100,100],[4,21,100,102.5],[3,14,100,105],[2,7,100,107.5]].forEach(r=>{
-    const s=trainDay(B,m,r[0]>5?5:7-r[0],0,{back:r[1]});
+  /* liftTrend (domain/training.js): the last 3 sessions against the 3
+     before, six at least. The bench stands still for six sessions (weeks 2–7,
+     a week apart); the row climbs 2.5 kg a week. Week 1 of the block is
+     deliberately easy and is no evidence either way. By hand, 3 sets × 10 at
+     RIR 2, Epley on reps + RIR: bench 100 × (1 + 12/30) = 140 every time,
+     140 → 140, holding; row 105 × 1.4 = 147 → 112.5 × 1.4 = 157.5, +7.1 %,
+     all 9 pairs up: going up, so not in the note. */
+  [[2,42,100,100],[3,35,100,102.5],[4,28,100,105],[5,21,100,107.5],[6,14,100,110],[7,7,100,112.5]].forEach(r=>{
+    const s=trainDay(B,m,r[0],0,{back:r[1]});
     s.entries[0].sets.forEach(x=>{x.w=r[2]});s.entries[1].sets.forEach(x=>{x.w=r[3]});
   });
   const n=note(B,'Без прогресу');
-  ok(n,'four sessions, the best of the last three no better than before');
+  ok(n,'six sessions, the last three no better than the three before');
   is(n.items.map(x=>x.l),[B.exTitle(B.exById(id('Bench Press')))],'the bench only: the row is moving');
   ok(/140 → 140 кг/.test(n.items[0].t),'with its numbers: '+n.items[0].t);
   ok(/^1 вправа/.test(n.s),n.s);
-  /* Three sessions are not four. */
+  /* Five sessions are not six. */
   B.ST.sessions.shift();
-  ok(!note(B,'Без прогресу'),'three sessions: not enough to call it');
+  ok(!note(B,'Без прогресу'),'five sessions: not enough to call it');
   /* On a cut holding the weight on the bar is the plan working. */
   trainDay(B,m,6,0,{back:1,w:100});B.ST.profile.goal='cut';
   ok(!note(B,'Без прогресу'),'a cut: standing still is not a fault');
-  /* …and falling is one on any goal: 100×10 down to 100×7. */
+  /* …and falling is one on any goal: 100×10 down to 100×7 on the newest
+     three, 100 × (1 + 9/30) = 130 against 140, −7.1 %, all 9 pairs down. */
   B.ST.sessions.filter(s=>s.mesoId===m.id).slice(0,3).forEach(s=>s.entries[0].sets.forEach(x=>{x.reps=7}));
   const d=note(B,'Сила падає');
   ok(d&&d.items.length===1&&/140 → 130 кг/.test(d.items[0].t),d&&d.items[0].t);
@@ -2829,10 +2835,23 @@ t('a deload, a recovery session and the first week of a block are not evidence a
   trainDay(B,m,1,0,{back:28,w:100});trainDay(B,m,2,0,{back:21,w:100});
   trainDay(B,m,3,0,{back:14,w:100});trainDay(B,m,5,0,{back:7,w:100});       // week 5 of a 4-week block: the deload
   is(B.coachLiftTrend(id('Bench Press')),null,'weeks 2 and 3 are all that counts: two sessions');
-  /* The same four with RIR written down only on the last: like against like. */
+  /* Five sessions of evidence and one that is not: never six. Two days a
+     week of a 4-week block — weeks 2, 3 and 4 (one day) are evidence; a
+     deload session or a week-1 session added makes six only if it is
+     wrongly counted. */
+  [['deload',5],['week 1',1]].forEach(([why,wk])=>{
+    const {api:D}=boot(); D.ST.profile.goal='bulk';
+    const m2=D.newMeso({name:'t',weeks:4,days:[{name:'A',slots:[{exId:id('Bench Press'),sets:3}]},{name:'B',slots:[{exId:id('Bench Press'),sets:3}]}]});
+    D.activateMeso(m2);
+    [[2,0,35],[2,1,33],[3,0,28],[3,1,26],[4,0,21]].forEach(r=>trainDay(D,m2,r[0],r[1],{back:r[2],w:100}));
+    trainDay(D,m2,wk,0,{back:wk===5?7:42,w:100});
+    is(D.coachLiftTrend(id('Bench Press')),null,'a '+why+' session is not the sixth piece of evidence');
+  });
+  /* Six sessions of the same 100 × 10, RIR written down only on the last:
+     like against like, so 133.3 against 133.3 — holding, not +10 %. */
   const {api:C}=boot();
   C.ST.profile.goal='bulk';
-  [28,21,14,7].forEach((b,i)=>C.ST.sessions.unshift({id:C.uid(),date:C.addDays(C.today(),-b),entries:[{exId:id('Bench Press'),sets:[S(100,10,i===3?3:null)]}]}));
+  [42,35,28,21,14,7].forEach((b,i)=>C.ST.sessions.unshift({id:C.uid(),date:C.addDays(C.today(),-b),entries:[{exId:id('Bench Press'),sets:[S(100,10,i===5?3:null)]}]}));
   is(C.coachLiftTrend(id('Bench Press')).state,'flat','a set that only had its RIR logged is not a stronger set');
 });
 t('failure the plan asked for is not a fault, and unrated sets are counted for what they are',()=>{
