@@ -2,15 +2,6 @@
  "next": 19,
  "tickets": [
   {
-   "n": 17,
-   "id": "vm-29540-1797045316012",
-   "who": "vm:29540",
-   "head": "395541a141babc1aefd7e7108e62b927c73e16e7",
-   "base": "03584036a4eff9f146185d715129ed1370206a4e",
-   "subject": "History row and profile tiles: the gap under the workout name is one spacing token, profile tiles keep titles on one top line and values on one bottom line in en and uk (QA 11 Dec, B3 no. 4 and 5); Friends: Add button label moved to a t() key",
-   "at": 1797045317524
-  },
-  {
    "n": 18,
    "id": "vm-14802-1797045370682",
    "who": "vm:14802",
@@ -20,11 +11,7 @@
    "at": 1797045371686
   }
  ],
- "holder": {
-  "id": "vm-29540-1797045316012",
-  "who": "vm:29540",
-  "at": 1797047065069
- },
+ "holder": null,
  "results": {
   "vm-17666-1797029284053": {
    "state": "cancelled",
@@ -121,6 +108,12 @@
    "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
    "state": "blocked",
    "log": "main itself fails test/sync-integrity.test.js — nothing in this batch is to blame\n\ntest/sync-integrity.test.js | 0 passed, 7 failed\nFAIL a plan changed on one device keeps its movements once after a merge (no bench press planned twice): evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a logged workout corrected on one device keeps its sets once after a merge: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL sets raised in the plan on one device are not undone by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a weigh-in corrected on one device is not put back by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a ride fetched from Garmin on two devices before they sync is counted once: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL the first change after the app is opened again is not lost to the account's older copy: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a Garmin archive imported on a new phone before signing in keeps its days: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\n0 passed, 7 failed\n"
+  },
+  "vm-29540-1797045316012": {
+   "at": 1797047088907,
+   "subject": "History row and profile tiles: the gap under the workout name is one spacing token, profile tiles keep titles on one top line and values on one bottom line in en and uk (QA 11 Dec, B3 no. 4 and 5); Friends: Add button label moved to a t() key",
+   "state": "pushed",
+   "sha": "4b8bfd81c383c0b291ff05e9e479f5423a465ad9"
   }
  }
 }
