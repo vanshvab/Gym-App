@@ -152,6 +152,21 @@ t('the first change after the app is opened again is not lost to the account\'s 
   for(const [n,X] of [['A',A],['B',B]])is([X.ST.water.on,X.ST.profile.height],[false,null],n+' water on, height: ');
 });
 
+/* ---------- P1-3: a new phone keeps what it imported before signing in ---------- */
+t('a Garmin archive imported on a new phone before signing in keeps its days',async()=>{
+  const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+  const W=await world(), A=W.dev(); A.hevyImport(fs.readFileSync(path.join(REAL,'hevy-ivan-anon.csv'),'utf8')); A.save(); await A.syncNow(true);
+  const B=W.dev(); B.CL().rev=0; B.CL().hash=null;                 // a phone that has never synced
+  const days=Object.keys(G.days).slice(0,60), acts=G.acts.slice(0,50);
+  B.ST.activities=acts.map((a,i)=>Object.assign({id:'g'+i},a,{src:'Garmin',imp:'b1'}));
+  days.forEach(d=>{B.ST.daily[d]=Object.assign({},G.days[d],{src:'Garmin',imp:'b1'})});
+  B.ST.imports=[{id:'b1',v:2,kind:'garmin',name:'garmin.zip',at:1,sessions:[],ex:[],bw:[],ms:[],msf:[],food:[],
+    acts:B.ST.activities.map(a=>a.id),daily:days.slice(),was:{bw:[],ms:[],food:[],daily:[]}}];
+  B.save(); await B.syncNow(true);
+  is([B.ST.activities.length,Object.keys(B.ST.daily).length,B.ST.imports.length>=1],[50,60,true],'activities, days, the import: ');
+  is(B.ST.sessions.length,A.ST.sessions.length,'and the account\'s workouts arrived: ');
+});
+
 if(require.main===module)setImmediate(async()=>{
   for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
     catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}
