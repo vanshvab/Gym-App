@@ -291,7 +291,41 @@ function syncSweepGone(out,local,server){
 const SYNC_SORTED=[s=>s.sessions,s=>s.profile&&s.profile.ms,
   s=>s.profile&&s.profile.bw,s=>s.profile&&s.profile.bp,s=>s.activities];
 const syncByDate=(x,y)=>x.date<y.date?1:x.date>y.date?-1:0;
+/* ---------- one activity from a watch, one record ----------
+   Each device that fetches from Garmin before it has synced writes the same activity under
+   an id of its own; joined by id, both copies stayed, and every sum that reads activities
+   directly — endurance minutes for the kind of day, training calories, the sport's weeks —
+   counted the ride twice (audit A5, P0-3: a real 14.4-minute ride read as 28.8). Here, where
+   the state arrives, copies with one `ext` are folded into the one with the smallest id —
+   the same choice on every device — taking any field it lacks from the others; the others
+   get a tombstone, so the device that still holds one drops it at its next merge, and an
+   import batch that listed it points at the one kept. */
+function syncFoldActs(s){
+  const l=s.activities; if(!Array.isArray(l)||l.length<2)return 0;
+  const by={};
+  l.forEach(a=>{if(syncRec(a)&&a.ext&&a.id!=null)(by[a.ext]=by[a.ext]||[]).push(a)});
+  const gone={}; let n=0;
+  Object.keys(by).forEach(ext=>{
+    const g=by[ext]; if(g.length<2)return;
+    g.sort((x,y)=>String(x.id)<String(y.id)?-1:String(x.id)>String(y.id)?1:0);
+    const keep=g[0];
+    g.slice(1).forEach(d=>{
+      for(const f of Object.keys(d))if(keep[f]===undefined||keep[f]===null||keep[f]==='')keep[f]=d[f];
+      gone[d.id]=keep.id; n++;
+    });
+  });
+  if(!n)return 0;
+  s.activities=l.filter(a=>!(syncRec(a)&&a.id in gone&&gone[a.id]!==a.id));
+  if(!syncRec(s.gone))s.gone={};
+  const t=Date.now();
+  Object.keys(gone).forEach(id=>{s.gone['act:'+id]=t});
+  (Array.isArray(s.imports)?s.imports:[]).forEach(b=>{
+    if(b&&Array.isArray(b.acts))b.acts=Array.from(new Set(b.acts.map(id=>id in gone?gone[id]:id)));
+  });
+  return n;
+}
 function syncTidy(s){
+  syncFoldActs(s);
   let seen=false;
   (s.mesos||[]).forEach(m=>{if(m.active){if(seen)m.active=false;seen=true}});
   SYNC_SORTED.forEach(function(pick){
