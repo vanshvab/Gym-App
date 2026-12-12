@@ -1,6 +1,16 @@
 {
- "next": 17,
- "tickets": [],
+ "next": 18,
+ "tickets": [
+  {
+   "n": 17,
+   "id": "vm-29540-1797045316012",
+   "who": "vm:29540",
+   "head": "395541a141babc1aefd7e7108e62b927c73e16e7",
+   "base": "03584036a4eff9f146185d715129ed1370206a4e",
+   "subject": "History row and profile tiles: the gap under the workout name is one spacing token, profile tiles keep titles on one top line and values on one bottom line in en and uk (QA 11 Dec, B3 no. 4 and 5); Friends: Add button label moved to a t() key",
+   "at": 1797045317524
+  }
+ ],
  "holder": null,
  "results": {
   "vm-17666-1797029284053": {
