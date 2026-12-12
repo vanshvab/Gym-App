@@ -17,11 +17,26 @@ const TREND_WARM = 180;       // days the trend is run in before the stretch tha
 
 /* Exponentially weighted trend, the same idea as a smoothed scale weight:
    daily noise (water, food in the gut) is damped, direction survives.
-   With a = 0.25 a weigh-in loses half its weight after 2.4 further weigh-ins
-   (ln 0.5 / ln 0.75), not after nine days as this comment used to say: it is
-   a seven-point average in the usual a = 2/(N+1) sense, and it trails a steady
-   climb by three weigh-ins. The step is per weigh-in, not per day — weighing
-   every other day doubles all of that. NUTRITION.md has the consequences.  */
+
+   The step is per DAY. A day with a weigh-in takes its value; a day between
+   two weigh-ins takes the straight line between them; days after the last
+   one hold it. Then t += 0.25 × (value − t), once a day: a weigh-in loses
+   half its weight after 2.4 days, it is a seven-day average in the usual
+   a = 2/(N+1) sense, and on a steady change it trails by three days whatever
+   the weighing rhythm. (MacroFactor describes its own trend the same way: a
+   moving average weighted to recent weigh-ins, with linear interpolation of
+   the gaps.)
+
+   It used to step once per WEIGH-IN, so the lag in days was three weigh-ins:
+   three days for someone weighing daily, twelve for someone weighing every
+   fourth day. When the rhythm changed inside the window the two ends lagged
+   by different amounts, and the difference read as weight change: on a
+   steady 0.7 kg a week, simulated, measured expenditure came out −160 kcal a
+   day (daily, then every fourth day) to +480 (weekly, then daily) — and on
+   the owner's real weigh-ins the trend sat at 84.8 kg while the last three
+   were 85.4, 84.4 and 82.6 (audit A4, 11 Dec). Interpolated, every rhythm
+   is within ±10 kcal; a daily weigher's trend is exactly what it was.
+   NUTRITION.md has the consequences. */
 function trendSeries(days){
   days=days||120;
   /* A weight that arrived as text (an edited backup) is a number again here;
@@ -32,21 +47,26 @@ function trendSeries(days){
     byDate[b.date]=k; if(!first||b.date<first)first=b.date;
   });
   if(!first)return [];
+  const dates=Object.keys(byDate).sort();
   const from=addDays(today(),-days), warm=addDays(from,-TREND_WARM);
   const out=[]; let t=null;
   const a=TREND_A;
   /* The walk starts half a year before the stretch that was asked for, not at
      the first weigh-in ever. By then an older reading weighs nothing — 0.75 to
-     the power of its age in weigh-ins — so the result is the same, and a
-     history of several years no longer costs a walk of several years. It used
-     to start at the first weigh-in under a guard of 2000 days: five and a half
+     the power of its age in days — so the result is the same, and a history
+     of several years no longer costs a walk of several years. It used to
+     start at the first weigh-in under a guard of 2000 days: five and a half
      years into a history the walk stopped short of today and the trend, and
      with it every measurement here, came back empty. */
-  let cur=first<warm?warm:first, guard=0;
+  let cur=first<warm?warm:first, guard=0, j=-1;
   while(cur<=today()&&guard++<days+TREND_WARM+5){
-    const v=byDate[cur];
-    if(v!=null) t = t==null ? v : t+a*(v-t);
-    if(t!=null&&cur>=from)out.push({date:cur,kg:v!=null?v:null,trend:Math.round(t*100)/100});
+    while(j+1<dates.length&&dates[j+1]<=cur)j++;
+    if(j>=0){
+      const d0=dates[j], d1=dates[j+1], v0=byDate[d0];
+      const v=(d0===cur||!d1)?v0:v0+(byDate[d1]-v0)*dayGap(d0,cur)/dayGap(d0,d1);
+      t = t==null ? v : t+a*(v-t);
+    }
+    if(t!=null&&cur>=from)out.push({date:cur,kg:byDate[cur]!=null?byDate[cur]:null,trend:Math.round(t*100)/100});
     cur=addDays(cur,1);
   }
   return out;
