@@ -32,6 +32,8 @@ const SLOTS=[{exId:'s_bench_press',repLow:6,repHigh:10,rest:120},{exId:'s_back_s
 const SETS=[3,2,3,2];
 const O={sets:i=>SETS[i],name:nameOf,load:id=>id==='s_bench_press'?{w:80,reps:8}:null,timed:()=>0};
 
+/* Since the catalogue audit L–R (12 Dec) Rope Pushdown and Plank also carry Garmin's own exercise name, read off the
+   FIT SDK 21.223 profile: tricepsExtensionExerciseName.ropePressdown = 19, plankExerciseName.plank = 43. */
 t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a superset repeats as one',()=>{
   is(gwFitSteps(gwDay('Upper A',SLOTS,O)),[
     {messageIndex:0,intensity:0,wktStepName:'Bench Press',durationType:29,durationValue:8,exerciseCategory:0,exerciseName:1,exerciseWeight:80},
@@ -41,14 +43,14 @@ t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a supe
     {messageIndex:4,intensity:1,durationType:0,durationValue:180000},
     {messageIndex:5,durationType:6,durationValue:3,targetValue:2},
     {messageIndex:6,intensity:0,wktStepName:'Barbell Curl',durationType:29,durationValue:10,exerciseCategory:7},
-    {messageIndex:7,intensity:0,wktStepName:'Rope Pushdown',durationType:29,durationValue:12,exerciseCategory:30},
+    {messageIndex:7,intensity:0,wktStepName:'Rope Pushdown',durationType:29,durationValue:12,exerciseCategory:30,exerciseName:19},
     {messageIndex:8,intensity:1,durationType:0,durationValue:60000},
     {messageIndex:9,durationType:6,durationValue:6,targetValue:3}]);
 });
 t('a held movement goes by time; one set needs no repeat; a slot with no sets this week is left out',()=>{
   const m=gwDay('Core',[{exId:'s_plank',rest:45},{exId:'s_bench_press',repLow:8,repHigh:8,rest:90}],
     {sets:i=>[1,0][i],name:nameOf,timed:id=>id==='s_plank'?60:0,load:()=>null});
-  is(gwFitSteps(m),[{messageIndex:0,intensity:0,wktStepName:'Plank',durationType:0,durationValue:60000,exerciseCategory:19},
+  is(gwFitSteps(m),[{messageIndex:0,intensity:0,wktStepName:'Plank',durationType:0,durationValue:60000,exerciseCategory:19,exerciseName:43},
     {messageIndex:1,intensity:1,durationType:0,durationValue:45000}]);
 });
 t('the lifter\'s own movement goes with its name only; the range is kept on the step for the screen',()=>{

@@ -221,7 +221,7 @@ function stationNeed(ex){
     if(has(/Preacher/))add('preacher');
     if(has(/Incline|Spider|Seated Overhead|Seal Row/))add('incline');
     else if(has(/Decline/))add('decline');
-    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist/))add(has(/Bench Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
+    else if(has(/Bench Press|Skull Crusher|JM Press|Hip Thrust|Seated Good Morning|Seated Barbell Wrist|^Wrist Curl|Barbell Wrist Curl|Barbell Reverse Wrist|^Lying Triceps Extension/))add(has(/Bench Press/)&&!has(/Close Grip|Feet Up|Pause|Wide Grip|Reverse Grip/)?'benchpress':'bench');
     if(has(/Bench Press/)&&out.indexOf('benchpress')<0&&out.indexOf('incline')<0&&out.indexOf('decline')<0){const i=out.indexOf('bench');if(i>=0)out.splice(i,1);add('benchpress')}
     if(has(/Squat|Good Morning|Overhead Press|Push Press|Z Press|Rack Pull|Lunge|Step Up|Calf Raise|Split Jerk|Press Under|Thruster/)&&!has(/Landmine|Hack|Zercher|Seated/))add('rack');
     if(has(/Box Squat|Step Up/))add('box');
@@ -232,7 +232,7 @@ function stationNeed(ex){
     if(has(/Preacher/))add('preacher');
     else if(has(/Incline|Chest Supported|Spider|Prone|Arnold|Seated/)&&!has(/Seated Dumbbell Calf|Seated Hammer|Seated Dumbbell Curl|Seated Lateral|Seated Rear/))add('incline');
     else if(has(/Decline/))add('decline');
-    else if(has(/Bench Press|Fly|Squeeze Press|Pullover|Skull Crusher|Tate Press|Single Arm Dumbbell Row|Close Grip Dumbbell Press|Neutral Grip Dumbbell Press|Hip Thrust|Seated|Concentration|Wide-Elbow|Bulgarian|Step Up|Front Foot/)&&!has(/Floor/))add('bench');
+    else if(has(/Bench Press|Fly|Squeeze Press|Pullover|Skull Crusher|Tate Press|Single Arm Dumbbell Row|Close Grip Dumbbell Press|Neutral Grip Dumbbell Press|Hip Thrust|Seated|Concentration|Wide-Elbow|Bulgarian|Step Up|Front Foot/)&&!has(/Floor|^Rear Delt Fly$/))add('bench');   // the bent-over rear delt fly is done standing (audit L–R)
     return out;
   }
   if(eq==='bodyweight'){

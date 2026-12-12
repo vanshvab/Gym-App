@@ -54,6 +54,7 @@ t('by hand, from the FIT SDK profile',()=>{
 t('the rules\' regressions: a leg press is a squat, the Tate press is triceps work',()=>{
   is(GX_MAP[byName('Narrow Stance Leg Press')][0],GX_CAT.squat);
   is(GX_MAP[byName('Tate Press')][0],GX_CAT.tricepsExtension);
-  is(GX_MAP[byName('Pallof Press')][0],GX_CAT.chop);
+  /* the Pallof press is an anti-rotation press: Garmin's core / cableCorePress, not a chop (catalogue audit L-R, 12 Dec) */
+  is(GX_MAP[byName('Pallof Press')][0],GX_CAT.core);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
