@@ -1,6 +1,16 @@
 {
- "next": 21,
- "tickets": [],
+ "next": 22,
+ "tickets": [
+  {
+   "n": 21,
+   "id": "vm-16860-1797064214707",
+   "who": "vm:16860",
+   "head": "a29a1fed315a075b8c613e27c13f2292021246cf",
+   "base": "44b920e46a315af83cb0f7f881d16bb9f74c9cd8",
+   "subject": "Merge queue: a failing test that a ticket added is never 'main itself fails'. On 12 Dec the whole batch (#3-#14) was blocked as 'main fails test/sync-integrity.test.js' - a test that does not exist on main: the Sync ticket added it, and it failed only together with the Food base ticket earlier in the batch. Bisection now runs, at each prefix, only the failing test files that exist there; where none exists the prefix counts as passing, so the ticket that added the test (or broke it) is the one dropped and the rest goes through the full suite again. Test ship-queue (9): D renames a function, E adds a test of a missing one; E alone is dropped with its log and D lands - blocked before the fix (mutation red).",
+   "at": 1797064215907
+  }
+ ],
  "holder": null,
  "results": {
   "vm-17666-1797029284053": {
