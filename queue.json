@@ -1,5 +1,5 @@
 {
- "next": 8,
+ "next": 9,
  "tickets": [
   {
    "n": 3,
@@ -45,6 +45,15 @@
    "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
    "subject": "Page transitions slide by direction (Ivan, 11 Dec, variant 1): a tab change brings the new page in from the side the tab bar's pill moves to while the old page drifts 30% the other way and fades, 260 ms ease-out, in the same task as the pill; a screen opens from the right over the page, Back and the browser's back close it to the right and the page returns from the left at its scroll; reduce-motion only fades the new page in. One implementation, ui/transition.js, called by render(); WAAPI on transform and opacity only. Not the View Transitions API: render() is synchronous and the app relies on it, and a VT snapshot lifts the page above the glass tab bar, whose blur would go blank for the whole slide. Instead the old main element becomes a fixed viewport-sized layer (main.nt-ghost) with only its on-screen children, each pinned where it stood (sticky headers stay stuck, swiped strips keep their place, nothing restyles), plus a copy of the header; the new page goes into a fresh main#view in its place, so the bar blurs both. While it slides the old page answers no document lookup (ids no CSS rule names, onclick and has-bar are stripped) and its number pad closes. Only a move the person made slides (render inside click/touchend/keydown/popstate...); a place the code opens just appears and ends any slide still running. Old pushIn/popIn/tabIn CSS removed. test/nav-motion.test.js through the running app, iPhone 13, en and uk: direction against the pill on 10 tab moves, the first frame equals the screen before the tap to the pixel (5 cases incl. a scrolled Analytics), push / Back / browser back with the scroll restored, fast taps leave one page and nothing of the motion, only transform/opacity animate and the bar never moves, the old page leaks no lookups, code-opened places do not slide, reduce-motion only fades; dir/header/pin/finish/calm/quiet/by-hand mutations each turn it red. Cost at 4x CPU, tap to next frame: +6..+33 ms median per tab.",
    "at": 1797039312634
+  },
+  {
+   "n": 8,
+   "id": "vm-12134-1797039356177",
+   "who": "vm:12134",
+   "head": "1358e8d7ec712600d49c61f47e25b75c3c9156e6",
+   "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
+   "subject": "GitHub gate: the whole suite in 6 parallel shards on pull_request / merge_group / push to main, one required status ci (.github/workflows/ci.yml, scripts/ci-shard.js); scripts/ship-pr.sh ships through a PR and auto-merge; each deploy stamps its own service-worker cache name (scripts/stamp-sw.js from wrangler [build], both envs) so PRs carry no version bump. Measured on PR #1: 6 m 12 s per run. Tests: ci-shard, ship-pr, stamp-sw (mutation-checked)",
+   "at": 1797039357475
   }
  ],
  "holder": {
