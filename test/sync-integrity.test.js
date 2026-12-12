@@ -140,6 +140,18 @@ t('a ride fetched from Garmin on two devices before they sync is counted once',a
   }
 });
 
+/* ---------- P1-2: the first change after a start is stamped ---------- */
+t('the first change after the app is opened again is not lost to the account\'s older copy',async()=>{
+  const W=await world(), A=W.dev();
+  A.ST.profile.name='Ivan'; A.ST.profile.height=181; A.ST.water={on:true,goal:2500,serve:250,log:{}}; A.save(); await A.syncNow(true);
+  const B0=W.dev(); await B0.syncNow(true);
+  const B=W.dev(B0.mem); B.loaded();                          // the same phone, the app opened again, offline
+  B.ST.water.on=false; B.ST.profile.height=null; B.save();      // the first thing done: water off, height cleared
+  A.ST.settings.rest=100; A.save(); await A.syncNow(false);     // the other device moved on meanwhile
+  await B.syncNow(false); await A.syncNow(true);
+  for(const [n,X] of [['A',A],['B',B]])is([X.ST.water.on,X.ST.profile.height],[false,null],n+' water on, height: ');
+});
+
 if(require.main===module)setImmediate(async()=>{
   for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
     catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}

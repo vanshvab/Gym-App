@@ -865,6 +865,13 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'&&SYNCT){clearTimeout(SYNCT);SYNCT=null;syncNow(false)}
 });
 /* The account's consents first: they decide whether there is anything to sync. */
+/* The baseline of what was already answered is taken when the page has loaded, before
+   anybody can tap: otherwise the first save() after a start only took the baseline, the
+   change made in it got no time, and a device that was offline or quick lost that change
+   to the account's older copy at its next merge (audit A5, P1-2: water switched off and a
+   height cleared came back on). */
+function syncBaseline(){if(!SYNCBASE){SYNCBASE=syncFlat(ST);SYNCRECBASE=syncRecFlat(ST)}}
+window.addEventListener('load',syncBaseline);
 window.addEventListener('load',()=>{if(signedIn())(typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{
   if(typeof consentAsk==='function')consentAsk();
   return syncNow(true);
