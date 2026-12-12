@@ -91,7 +91,7 @@ const sheetIds="[...document.querySelectorAll('#scrim button[id]')].map(b=>b.id)
 /* two devices: see test/plan-folders.test.js for the same harness */
 const SNAP="JSON.stringify(syncSnapshot())";
 const loadJs=s=>"(function(){ST=Object.assign(syncFill(blank(),JSON.parse("+JSON.stringify(s)+")),{cloud:ST.cloud,draft:null});"+
-  "CL().rev=1;SYNCBASE=syncFlat(ST);return 1})()";
+  "CL().rev=1;syncBaseReset();return 1})()";
 const mergeJs=s=>"(function(){syncApply(syncCombine(JSON.parse("+JSON.stringify(s)+")));return 1})()";
 const T0=Date.now(), MIN=60000;
 async function twoDevices(A,base,a,b,read){

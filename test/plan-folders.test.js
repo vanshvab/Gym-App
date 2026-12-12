@@ -65,7 +65,7 @@ const RUNS="JSON.stringify(ST.mesos.map(m=>[m.id,!!m.active,m.run||null]))";
 /* ---------- two devices, merged by the app's own code ---------- */
 const SNAP="JSON.stringify(syncSnapshot())";
 const loadJs=s=>"(function(){ST=Object.assign(syncFill(blank(),JSON.parse("+JSON.stringify(s)+")),{cloud:ST.cloud,draft:null});"+
-  "CL().rev=1;SYNCBASE=syncFlat(ST);return 1})()";
+  "CL().rev=1;syncBaseReset();return 1})()";
 const mergeJs=s=>"(function(){syncApply(syncCombine(JSON.parse("+JSON.stringify(s)+")));return 1})()";
 const T0=Date.parse('2026-12-07T09:00:00'), MIN=60000;
 /* base → device A does `a` at T0+10 min, device B does `b` at T0+20 min; the
