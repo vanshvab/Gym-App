@@ -393,34 +393,105 @@ function fDayClear(d){
     toast(t('food.removedN',{n:gone.length}),{kind:'info',icon:'trash',action:{label:t('train.undo'),fn:function(){gone.forEach(restoreFood);render()}}});
   });
 }
-/* The week's report: this week once two of its days are closed and clean,
-   else the week before. */
+/* The week's report (design A — coordinator for Ivan, 11 Dec 21:04): the
+   verdict first and large, the days as columns of their deviation from the
+   target with the allowed day range shaded (a tap opens the day), protein,
+   fat and carbs as fact against target in the macro colours, one piece of
+   advice taken from the numbers with the day it points at, and the service
+   lines small at the end. Every sentence the card used to say is still there,
+   under "Day by day" with the table. This week once two of its days are
+   closed and clean, else the week before. */
+const fdWeekdayLong=d=>new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long'});
 function weekReportCard(){
   let ws=weekStart(today()), w=weekEval(ws);
   if(w.n<2){ws=addDays(ws,-7);w=weekEval(ws)}
   if(!w.n)return'';
   const of=w.n, pro=w.mode==='pro', rng=fmtDate(ws,{day:'numeric'})+'–'+fmtDate(addDays(ws,6),{day:'numeric',month:'short'});
-  const M={p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')};
-  let h='<div class="card fdweek" id="fd_week" style="margin-top:12px"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+
-    '<div class="tiny dim" style="margin-top:2px">'+esc(t('food.wrCounted',{n:w.n}))+
-    (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'')+'</div>';
-  if(w.n<2)return h+'<p class="tiny muted" style="margin:8px 0 0">'+esc(t('food.wrFew'))+'</p></div>';
+  const head=function(pill){return'<div class="wrhead"><b class="sm">'+esc(t('food.wrTitle',{range:rng}))+'</b>'+(pill||'')+'</div>'};
+  const counted=esc(t('food.wrCounted',{n:w.n}))+
+    (w.excluded.length?' · '+esc(w.excluded.map(function(x){return t('food.wrLeft',{day:fdWeekday(x.d),why:t(x.why==='gaps'?'food.wrWhyGaps':'food.wrWhyPartial')})}).join(', ')):'');
+  if(w.n<2)return'<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+head('')+
+    '<p class="wrfoot">'+counted+'</p><p class="tiny muted" style="margin:0">'+esc(t('food.wrFew'))+'</p></div>';
+  const k=w.kcal, st=k.ok?'in':k.diff>0?'over':'under';
+  let h='<div class="card fdweek wrcard" id="fd_week" style="margin-top:12px">'+
+    head('<span class="wrpill '+st+'">'+esc(t(st==='in'?'food.wrIn':st==='over'?'food.wrOver':'food.wrUnder'))+'</span>')+
+    '<div class="wrbig num">'+esc(fdSign(k.diff))+'<small> '+esc(t('food.wrKcal'))+'</small></div>'+
+    '<div class="wrsub">'+esc(t('food.wrVerdictSub',{band:fdNum(k.band),n:w.inDay.length,of:of}))+'</div>'+
+    wrDays(w,pro)+wrMacros(w)+wrAdvice(w);
+  /* the service lines, small, at the end */
+  h+='<p class="wrfoot">'+counted;
   const at=+ST.settings.foodModeAt||0, wsMs=new Date(ws+'T00:00:00').getTime();
-  if(at>=wsMs&&at<wsMs+7*86400000)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.modeChanged',{day:fdWeekday(new Date(at).toISOString().slice(0,10)),mode:t(pro?'food.modePro':'food.modeSoft')}))+'</p>';
-  const table='<div class="fdtab fdtab4 num" style="margin-top:10px"><span class="dim">'+esc(t('food.wrAvgHead'))+'</span><span class="dim">'+esc(t('food.wrFact'))+'</span><span class="dim">'+esc(t('food.wrGoal'))+'</span><span class="dim">'+esc(t('food.wrDev'))+'</span>'+
-    [['kcal',t('food.mKcal')],['p',t('food.mP')],['f',t('food.mF')],['c',t('food.mC')]].map(function(r){const x=w[r[0]];
-      return'<span>'+esc(r[1])+'</span><span>'+fdNum(x.avg)+'</span><span>'+fdNum(x.avgGoal)+'</span><span>'+(x.avgDiff?esc(fdSign(x.avgDiff))+(r[0]==='p'?'':' ('+esc(fdSign(x.pct,1))+'%)'):'0')+'</span>'}).join('')+'</div>';
+  if(at>=wsMs&&at<wsMs+7*86400000)h+=' · '+esc(t('food.modeChanged',{day:fdWeekday(new Date(at).toISOString().slice(0,10)),mode:t(pro?'food.modePro':'food.modeSoft')}));
+  if(w.excluded.length)h+=' · '+esc(t('food.wrLeftOut',{list:w.excluded.map(function(x){return fdWeekday(x.d)}).join(', ')}));
+  h+='</p>';
+  /* Open or closed is a view choice, kept (viewOf): a redraw nobody tapped for —
+     a sync merging in, another device — used to fold it shut a moment after
+     it was opened (Ivan, 11 Dec 23:56). */
+  return h+'<details class="fddet wrdet"'+(viewOf('food.wrDet','0')==='1'?' open':'')+' ontoggle="wrDetToggle(this)"><summary><b>'+esc(t('food.wrDetails'))+'</b><i aria-hidden="true">›</i></summary>'+
+    wrLines(w,pro).map(function(x){return'<p class="tiny" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+wrTable(w)+'</details></div>';
+}
+/* The days: a column per day, up for over and down for under, against a zero
+   line; the shaded band is the day's allowed range (±1 % in the exact mode). */
+function wrDays(w,pro){
+  const ok=w.days.filter(function(x){return x.state==='ok'});
+  const mx=Math.max(400,Math.max.apply(null,ok.map(function(x){return Math.abs(x.e.kcal.diff)})));
+  const neg=ok.some(function(x){return x.e.kcal.diff<0}), pos=ok.some(function(x){return x.e.kcal.diff>0});
+  const Z=neg&&pos?50:neg?18:82, S=neg&&pos?46:72;              // where zero sits, how far a full bar reaches
+  let h='<div class="wrdays" style="--z:'+Z+'%">';
+  w.days.forEach(function(x){
+    const e=x.state==='ok'?x.e.kcal:null, wd=fdWeekday(x.d);
+    let col='';
+    if(e){
+      const dv=e.diff, hp=Math.abs(dv)/mx*S, band=pro?Math.abs(e.goal)*FOOD_PRO_EXACT:e.band, bp=band/mx*S, inr=w.inDay.indexOf(x.d)>=0;
+      col='<span class="wrband" style="top:'+(Z-bp).toFixed(1)+'%;height:'+(2*bp).toFixed(1)+'%"></span>'+
+        '<span class="wrbar'+(inr?' in':'')+'" style="height:'+hp.toFixed(1)+'%;'+(dv>=0?'bottom:'+(100-Z):'top:'+Z)+'%"></span>'+
+        '<span class="wrlab num" style="'+(dv>=0?'bottom:calc('+(100-Z)+'% + '+hp.toFixed(1)+'% + 2px)':'top:calc('+Z+'% + '+hp.toFixed(1)+'% + 2px)')+'">'+esc(fdSign(dv))+'</span>';
+    }
+    h+='<button type="button" class="wrday'+(e?'':' none')+'" onclick="pickDay(\''+x.d+'\')"'+(x.d>dayMax()?' disabled':'')+
+      (e?' aria-describedby="wrd'+x.d+'"':'')+'><span class="wrz" aria-hidden="true">'+col+'</span><span class="dwn">'+esc(wd)+'</span>'+
+      (e?'<span id="wrd'+x.d+'" hidden>'+esc(t('food.wrDaySaid',{diff:fdSign(e.diff)}))+'</span>':'')+'</button>';
+  });
+  return h+'</div>';
+}
+/* Protein, fat and carbs: the week's daily average against the target, the
+   part past it hatched, and what it means in a few words. */
+function wrMacros(w){
+  return'<div class="wrmac">'+[['p','food.wkProtein'],['f','food.wkFat'],['c','food.wkCarbs']].map(function(m){
+    const x=w[m[0]], v=x.avg, goal=x.avgGoal, sc=Math.max(goal*1.5,v)||1, a=Math.min(v,goal)/sc*100, b=v>goal?(v-goal)/sc*100:0;
+    const note=m[0]==='p'?t('food.wrPHitShort',{n:w.pHit.length,of:w.n}):x.ok?t('food.wrMacroIn'):t('food.wrPct',{v:fdSign(Math.round(x.pct))});
+    return'<div class="wkrr m-'+m[0]+'"><span class="wkrn"><i aria-hidden="true"></i>'+esc(t(m[1]))+'</span>'+
+      '<span class="wkrt" aria-hidden="true"><span class="wkra" style="width:'+a.toFixed(1)+'%"></span>'+(b?'<span class="wkrb" style="width:'+b.toFixed(1)+'%"></span>':'')+
+      (goal>0?'<em style="left:'+(goal/sc*100).toFixed(1)+'%"></em>':'')+'</span>'+
+      '<span class="wkrv num"><b>'+fdNum(v)+'</b> / '+fdNum(goal)+' '+esc(t('food.wrG'))+'</span>'+
+      '<span class="wkrx'+(m[0]!=='p'&&!x.ok?' over':'')+'">'+esc(note)+'</span></div>';
+  }).join('')+'</div>';
+}
+/* One piece of advice, and only when the numbers carry it: the week's calories
+   are out of range and one macro holds most of the gap (in kcal, protein ×4,
+   fat ×9, carbs ×4). It names that macro with its numbers and offers the day
+   that went furthest. */
+function wrAdvice(w){
+  if(w.kcal.ok||!w.kcal.diff)return'';
+  const dir=w.kcal.diff>0?1:-1, per={p:4,f:9,c:4};
+  const kk=Math.abs(w.kcal.avgDiff), cand=['p','f','c'].map(function(m){return{m:m,k:w[m].avgDiff*per[m]*dir}}).sort(function(a,b){return b.k-a.k})[0];
+  if(!(cand.k>0)||cand.k<kk/2)return'';
+  const x=w[cand.m], big=w.days.filter(function(d){return d.state==='ok'}).sort(function(a,b){return (b.e.kcal.diff-a.e.kcal.diff)*dir})[0];
+  return'<div class="wradv"><p class="sm">'+esc(t(dir>0?'food.wrAdviceOver':'food.wrAdviceUnder',{macro:t(cand.m==='p'?'food.mPl':cand.m==='f'?'food.mFl':'food.mCl'),
+      avg:fdNum(x.avg),goal:fdNum(x.avgGoal),mk:fdNum(Math.round(cand.k)),kk:fdNum(kk)}))+'</p>'+
+    uiBtn(t(dir>0?'food.wrBiggest':'food.wrSmallest',{day:fdWeekdayLong(big.d)}),"pickDay('"+big.d+"')",'primary')+'</div>';
+}
+/* What the card used to say, sentence by sentence — kept under Day by day. */
+function wrLines(w,pro){
+  const of=w.n, M={p:t('food.mPl'),f:t('food.mFl'),c:t('food.mCl')}, L=[];
   if(pro){
-    h+=table;
-    const L=[t('food.wrSum',{v:fdNum(w.kcal.sum),goal:fdNum(w.kcal.goal),diff:fdSign(w.kcal.diff),pct:fdSign(w.kcal.pct,1)}),
+    L.push(t('food.wrSum',{v:fdNum(w.kcal.sum),goal:fdNum(w.kcal.goal),diff:fdSign(w.kcal.diff),pct:fdSign(w.kcal.pct,1)}),
       t('food.wrMad',{v:fdNum(w.mad),pct:String(w.madPct).replace('.',LANGUAGE()==='en'?'.':',')}),
       t('food.wrInPro',{n:w.inDay.length,of:of}),
-      t('food.wrPHit',{n:w.pHit.length,of:of})+(w.pShort.length?'; '+t('food.wrPShort',{list:w.pShort.map(function(x){return fdWeekday(x.d)+' '+fdSign(x.diff)+' '+tr('г')}).join(', ')}):'')];
+      t('food.wrPHit',{n:w.pHit.length,of:of})+(w.pShort.length?'; '+t('food.wrPShort',{list:w.pShort.map(function(x){return fdWeekday(x.d)+' '+fdSign(x.diff)+' '+tr('г')}).join(', ')}):''));
     if(w.big&&Math.abs(w.big.kcal)>=50)L.push(t('food.wrBig',{day:fdWeekday(w.big.d),macro:M[w.big.k],diff:fdSign(w.big.g)}));
     if(w.drift)L.push(t('food.wrDrift',{n:w.drift.n,of:of,dir:t(w.drift.dir>0?'food.wrDirUp':'food.wrDirDn')}));
-    return h+L.map(function(x){return'<p class="tiny" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+'</div>';
+    return L;
   }
-  const L=[];
   L.push(t(w.kcal.ok?'food.wrSoftKcalIn':'food.wrSoftKcalOut',{diff:fdSign(w.kcal.diff),band:fdNum(w.kcal.band),n:of}));
   const outDays=w.days.filter(function(x){return x.state==='ok'&&w.inDay.indexOf(x.d)<0});
   L.push(t('food.wrSoftDays',{n:w.inDay.length,of:of})+(outDays.length?' '+t('food.wrSoftDaysOut',{list:outDays.map(function(x){return fdWeekday(x.d)+' ('+fdSign(x.e.kcal.diff)+')'}).join(', ')}):''));
@@ -429,12 +500,16 @@ function weekReportCard(){
   if(w.pShort.length){const v=w.pShort.map(function(x){return-x.diff});pl+=' '+t('food.wrSoftPShort',{lo:Math.min.apply(null,v),hi:Math.max.apply(null,v)})}
   L.push(pl);
   ['f','c'].forEach(function(m){const x=w[m], Mc=t(m==='f'?'food.mF':'food.mC');
-    L.push(x.ok?t('food.wrSoftMacroIn',{Macro:Mc,pct:fdSign(x.pct,1)}):t('food.wrSoftMacroOut',{Macro:Mc,avg:fdNum(x.avg),goal:fdNum(x.avgGoal),pct:fdSign(x.pct,1)}))});
+    L.push(x.ok?t('food.wrSoftMacroIn',{Macro:Mc,pct:fdSign(Math.round(x.pct))}):t('food.wrSoftMacroOut',{Macro:Mc,avg:fdNum(x.avg),goal:fdNum(x.avgGoal),pct:fdSign(Math.round(x.pct))}))});
   if(w.big&&(!w.kcal.ok||!w.f.ok||!w.c.ok)&&Math.abs(w.big.kcal)>=150)L.push(t('food.wrSoftBig',{day:fdWeekday(w.big.d)}));
-  h+=L.map(function(x){return'<p class="sm" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('');
-  if(w.excluded.length)h+='<p class="tiny dim" style="margin:6px 0 0">'+esc(t('food.wrLeftOut',{list:w.excluded.map(function(x){return fdWeekday(x.d)}).join(', ')}))+'</p>';
-  return h+'<details class="fddet" style="margin-top:8px"><summary class="tiny">'+esc(t('food.wrDetails'))+'</summary>'+table+'</details></div>';
+  return L;
 }
+function wrTable(w){
+  return'<div class="fdtab fdtab4 num" style="margin-top:10px"><span class="dim">'+esc(t('food.wrAvgHead'))+'</span><span class="dim">'+esc(t('food.wrFact'))+'</span><span class="dim">'+esc(t('food.wrGoal'))+'</span><span class="dim">'+esc(t('food.wrDev'))+'</span>'+
+    [['kcal',t('food.mKcal')],['p',t('food.mP')],['f',t('food.mF')],['c',t('food.mC')]].map(function(r){const x=w[r[0]];
+      return'<span>'+esc(r[1])+'</span><span>'+fdNum(x.avg)+'</span><span>'+fdNum(x.avgGoal)+'</span><span>'+(x.avgDiff?esc(fdSign(x.avgDiff))+(r[0]==='p'?'':' ('+esc(fdSign(Math.round(x.pct)))+'%)'):'0')+'</span>'}).join('')+'</div>';
+}
+function wrDetToggle(el){const v=el&&el.open?'1':'0';if(viewOf('food.wrDet','0')!==v)viewSet('food.wrDet',v)}
 /* ---------- the day, hour by hour ----------
    The whole day, not only the hours with something in them: the empty ones
    are the point — at a glance you can see the six-hour gap before dinner, and

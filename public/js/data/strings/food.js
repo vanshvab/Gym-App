@@ -429,4 +429,20 @@ strings('food',{
   balSpan:      ['Last 30 days, per day', 'За 30 днів, на день'],
   balFood:      ['Food', 'Їжа'],
   balDiff:      ['Difference', 'Різниця'],
+
+  /* the week report card (design A) */
+  wrIn:         ['In range', 'В межах'],
+  wrOver:       ['Over', 'Перебір'],
+  wrUnder:      ['Under', 'Недобір'],
+  wrKcal:       ['kcal', 'ккал'],
+  wrG:          ['g', 'г'],
+  wrVerdictSub: ['the week may be off by ±{band} kcal · {n} of {of} days in the day range', 'на тиждень допустимо ±{band} ккал · {n} з {of} днів у денних межах'],
+  wrDaySaid:    ['{diff} kcal against the target', '{diff} ккал від цілі'],
+  wrPHitShort:  ['target hit on {n} of {of} days', 'ціль — {n} з {of} днів'],
+  wrMacroIn:    ['in range', 'в межах'],
+  wrPct:        ['{v} % against the target', '{v} % від цілі'],
+  wrAdviceOver: ['Most of it is {macro}: {avg} g a day against {goal}, about {mk} of the {kk} kcal a day over.', 'Найбільше — {macro}: {avg} г на день проти {goal}, це ≈{mk} з {kk} ккал перебору на день.'],
+  wrAdviceUnder:['Most of the gap is {macro}: {avg} g a day against {goal}, about {mk} of the {kk} kcal a day short.', 'Найбільше бракує — {macro}: {avg} г на день проти {goal}, це ≈{mk} з {kk} ккал недобору на день.'],
+  wrBiggest:    ['The biggest day — {day}', 'Найбільший день — {day}'],
+  wrSmallest:   ['The smallest day — {day}', 'Найменший день — {day}'],
 });
