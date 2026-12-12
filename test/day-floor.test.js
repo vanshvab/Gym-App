@@ -16,11 +16,18 @@
    Since P4 (domain/fuel.js) the week is shared 3:5 over rest and training
    days and a rest day may go no lower than the floor's carbohydrate:
      min   = c − floor(room/4)
-   With the trend at 84.78 kg: floor = 30 × 72.063 = 2162; target 2280 kcal,
-   268 g → room 118 → min 268 − 29 = 239 g (3:5 alone would give 208, so the
-   floor holds every rest day) → rest 239 g = 2164 kcal; the three training
-   days share 7×268 − 4×239 = 920 g → 306.67 → 307, 307, 306 g (2436 kcal on
-   a 307 day). The week is exact now: 1876 g = 7×268.
+   The trend (per day since audit A4 D5: days between weigh-ins on a straight
+   line, t += 0.25 × (value − t) once a day), worked out from the fixture
+   outside the app: 83.26 kg (the last three weigh-ins 85.4, 84.4, 82.6; the
+   per-weigh-in trend it replaced said 84.78).
+   Starting estimate: Mifflin 10 × 83.26 + 6.25 × 181 − 5 × 30 + 5 = 1818.85,
+   × 1.55 = 2819 → 2820. Cut at 0.6 % a week: 0.006 × 83.26 × 7700 / 7 = 549.5
+   → 2270 kcal. Protein 2.2 g/kg → 183 g, fat 0.6 g/kg → 50 g, carbohydrate
+   (2270 − 732 − 450) / 4 = 272 g.
+   floor = 30 × 0.85 × 83.26 = 2123; room 147 → min 272 − 36 = 236 g (3:5
+   alone would give 211.6, so the floor holds every rest day) → rest 236 g =
+   2270 − 36 × 4 = 2126 kcal; the three training days share 7 × 272 − 4 × 236
+   = 960 g → 320 each (2462 kcal). The week is exact: 1904 g = 7 × 272.
    The property: for every target from 1 600 to 3 400 kcal and 1–6 training
    days, no day is under the floor and the week's carbohydrate stays within
    rounding of seven times the day's. */
@@ -56,17 +63,17 @@ function lifter(trainIdx){
 }
 const week=(A,ws)=>{const o=[];for(let i=0;i<7;i++)o.push(A.dayTargets(A.addDays(ws,i)));return o};
 
-t('the case: no plan written yet, so no stored floor — and still no rest day under 2162',function(){
+t('the case: no plan written yet, so no stored floor — and still no rest day under 2123',function(){
   const {A,ws,w}=lifter([1,3,5]);
   is(A.ST.food.plan,undefined,'precondition: no plan');
-  is(w,84.78,'trend weight');
-  const floor=Math.round(30*0.85*w);is(floor,2162,'floor by hand');
-  is(A.foodState().goals.kcal,2280);is(A.foodState().goals.c,268);
+  is(w,83.26,'trend weight');
+  const floor=Math.round(30*0.85*w);is(floor,2123,'floor by hand');
+  is(A.foodState().goals.kcal,2270);is(A.foodState().goals.c,272);
   const d=week(A,ws);
   is(d.map(x=>x.kind),['rest','train','rest','train','rest','train','rest']);
-  is([d[0].c,d[0].kcal,d[1].c,d[1].kcal],[239,2164,307,2436]);
-  is(d.reduce((s,x)=>s+x.c,0),1876,'week carbohydrate, exact');
-  is(d.filter(x=>x.kind==='train').map(x=>x.c).sort(),[306,307,307],'training days');
+  is([d[0].c,d[0].kcal,d[1].c,d[1].kcal],[236,2126,320,2462]);
+  is(d.reduce((s,x)=>s+x.c,0),1904,'week carbohydrate, exact');
+  is(d.filter(x=>x.kind==='train').map(x=>x.c).sort(),[320,320,320],'training days');
 });
 t('a floor that IS stored still wins (the plan is the decision)',function(){
   const {A,ws}=lifter([1,3,5]);
@@ -76,7 +83,7 @@ t('a floor that IS stored still wins (the plan is the decision)',function(){
 t('not on a cut: the floor does not apply',function(){
   const {A,ws}=lifter([1,3,5]);
   A.ST.profile.goal='bulk';A.foodState().phase.kind='bulk';
-  const d=week(A,ws);ok(d[0].kcal<2162,'a bulk day may sit below a cut floor: '+d[0].kcal);
+  const d=week(A,ws);ok(d[0].kcal<2123,'a bulk day may sit below a cut floor: '+d[0].kcal);
 });
 t('property: 1600–3400 kcal × 1–6 training days, no day under the floor, the week within rounding',function(){
   const sets=[[1],[1,4],[1,3,5],[0,1,3,5],[0,1,2,4,5],[0,1,2,3,4,5]];
