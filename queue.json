@@ -1,21 +1,7 @@
 {
  "next": 20,
- "tickets": [
-  {
-   "n": 19,
-   "id": "vm-21730-1797049244818",
-   "who": "vm:21730",
-   "head": "33ebf63d84dfa9b4af16ab721bf5b47fa942b45d",
-   "base": "4b8bfd81c383c0b291ff05e9e479f5423a465ad9",
-   "subject": "Health: the Today strip is one low sideways strip of cards, each an icon, one 44 px action button, the figure in large type and a weaker caption; same height, next card peeks (Ivan, variant B, 12 Dec)",
-   "at": 1797049246246
-  }
- ],
- "holder": {
-  "id": "vm-21730-1797049244818",
-  "who": "vm:21730",
-  "at": 1797050993185
- },
+ "tickets": [],
+ "holder": null,
  "results": {
   "vm-17666-1797029284053": {
    "state": "cancelled",
@@ -124,6 +110,12 @@
    "subject": "Page transitions slide by direction (Ivan, 11 Dec, variant 1): a tab change brings the new page in from the side the tab bar's pill moves to while the old page drifts 30% the other way and fades, 260 ms ease-out, in the same task as the pill; a screen opens from the right over the page, Back and the browser's back close it to the right and the page returns from the left at its scroll; reduce-motion only fades the new page in. One implementation, ui/transition.js, called by render(); WAAPI on transform and opacity only. Not the View Transitions API: render() is synchronous and the app relies on it, and a VT snapshot lifts the page above the glass tab bar, whose blur would go blank for the whole slide. Instead the old main element becomes a fixed viewport-sized layer (main.nt-ghost) with only its on-screen children, each pinned where it stood (sticky headers stay stuck, swiped strips keep their place, nothing restyles), plus a copy of the header; the new page goes into a fresh main#view in its place, so the bar blurs both. While it slides the old page answers no document lookup (ids no CSS rule names, onclick and has-bar are stripped) and its number pad closes. Only a move the person made slides (render inside click/touchend/keydown/popstate...); a place the code opens just appears and ends any slide still running. Old pushIn/popIn/tabIn CSS removed. test/nav-motion.test.js through the running app, iPhone 13, en and uk: direction against the pill on 10 tab moves, the first frame equals the screen before the tap to the pixel (5 cases incl. a scrolled Analytics), push / Back / browser back with the scroll restored, fast taps leave one page and nothing of the motion, only transform/opacity animate and the bar never moves, the old page leaks no lookups, code-opened places do not slide, reduce-motion only fades; dir/header/pin/finish/calm/quiet/by-hand mutations each turn it red. Cost at 4x CPU, tap to next frame: +6..+33 ms median per tab.",
    "state": "pushed",
    "sha": "388de0dc7452d7d56a217579ef9401c43782db07"
+  },
+  "vm-21730-1797049244818": {
+   "at": 1797051013657,
+   "subject": "Health: the Today strip is one low sideways strip of cards, each an icon, one 44 px action button, the figure in large type and a weaker caption; same height, next card peeks (Ivan, variant B, 12 Dec)",
+   "state": "pushed",
+   "sha": "2690bcb9ae7c93cf7b01f0820743e73d804e7aa8"
   }
  }
 }
