@@ -520,7 +520,7 @@ function syncApply(state){
      compared the account's state against what was here before the pull and
      marked every field as answered just now — which would make this device
      win every later merge by sheer coincidence of having synced. */
-  SYNCBASE=syncFlat(ST); SYNCRECBASE=syncRecFlat(ST);
+  syncBaseReset();
   save();
 }
 /* Never synced on this device: what the account holds wins every setting, and
@@ -566,7 +566,7 @@ function syncEmpty(s){
      pulse went with it, and the import could no longer be undone (audit A5, P1-3). */
   return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
     !(f.log||[]).length&&!(s.customEx||[]).length&&
-    !(s.activities||[]).length&&!Object.keys(syncRec(s.daily)?s.daily:{}).length&&!(s.imports||[]).length;
+    !(s.activities||[]).length&&!Object.keys(s.daily&&typeof s.daily==='object'?s.daily:{}).length&&!(s.imports||[]).length;
 }
 
 /* ---------- the two directions ---------- */
@@ -874,7 +874,10 @@ document.addEventListener('visibilitychange',()=>{
    change made in it got no time, and a device that was offline or quick lost that change
    to the account's older copy at its next merge (audit A5, P1-2: water switched off and a
    height cleared came back on). */
-function syncBaseline(){if(!SYNCBASE){SYNCBASE=syncFlat(ST);SYNCRECBASE=syncRecFlat(ST)}}
+/* The baseline as the state stands now: both what each field and what each record was.
+   Whatever installs a whole state (a pull, a test opening another device) calls this. */
+function syncBaseReset(){SYNCBASE=syncFlat(ST);SYNCRECBASE=syncRecFlat(ST)}
+function syncBaseline(){if(!SYNCBASE)syncBaseReset()}
 window.addEventListener('load',syncBaseline);
 window.addEventListener('load',()=>{if(signedIn())(typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{
   if(typeof consentAsk==='function')consentAsk();
