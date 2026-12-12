@@ -3336,11 +3336,14 @@ html:has(.appbar:not(.hide)+main .k-segbar){scroll-padding-top:calc(var(--abh) +
 .ndsoon{margin-top:var(--sp-3)}
 .ndsoon p{margin:var(--sp-2) 0 0}
 .hday-strip{gap:var(--sp-2)}
-.hday-card{flex:0 0 42%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:var(--tap);padding:var(--sp-3);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0}
+.hday-card{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-2) var(--sp-3);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0}
+.hday-top{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap)}
+.hday-ic{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+.hday-v{flex:1;min-width:0;font-size:var(--fs-lg);line-height:1.15;font-weight:600;overflow-wrap:anywhere}
+.hday-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);font-weight:600;white-space:nowrap}
+.hday-act:active{opacity:.6}
 .hday-l{font-size:var(--fs-xs);color:var(--fg-3);overflow-wrap:anywhere}
-.hday-v{font-size:var(--fs-lg);font-weight:600;overflow-wrap:anywhere}
-.hday-v small{font-size:var(--fs-xs);font-weight:400;color:var(--fg-3)}
-.hday-ok{position:absolute;top:var(--sp-3);right:var(--sp-3);display:grid;place-items:center;color:var(--ok)}
+.hday-ok{display:grid;place-items:center;color:var(--ok)}
 .hfold{margin-top:var(--sp-3)}
 /* The new first run (ui/screen-onboard-new.js, T37 concept, behind ST.settings.obNew). Kit tokens and gaps only.
    obn-pick, obn-fold, obn-step and obn-days are proposed to the Design Director as kit primitives. */
