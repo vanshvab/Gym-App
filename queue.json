@@ -1,5 +1,5 @@
 {
- "next": 11,
+ "next": 12,
  "tickets": [
   {
    "n": 3,
@@ -72,6 +72,15 @@
    "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
    "subject": "Sync: one baseline reset for fields and records (syncBaseReset); syncEmpty without syncRec. Found by the full suite on the five sync commits before they were pushed: test/plan-switch.test.js and test/plan-folders.test.js open 'the other device' in the same page by replacing ST and resetting SYNCBASE by hand, so the new per-record baseline (SYNCRECBASE) stayed the first device's and the second device's plan looked changed — the switch made on the first device lost. syncApply, syncBaseline and both test harnesses now call syncBaseReset(). The two test files are touched only on that line (owners: training/plans). test/learn.test.js extracts syncEmpty alone, so it no longer calls syncRec.",
    "at": 1797039512488
+  },
+  {
+   "n": 11,
+   "id": "vm-10261-1797039768035",
+   "who": "vm:10261",
+   "head": "967493db9b35d7bfcead880460676fce65932725",
+   "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
+   "subject": "T37 first run: one primary button (Ivan, 12 Dec: the morphing button read as a glitch). Undo the FLIP morph between a round arrow and a wide pill: the kit's primary button, full width in the bottom bar, same place and size on every step; only its words change (Continue / Show my plan / Start); disabled is the kit's dimmed state. Skip all moves to the welcome header, where Skip sits on every question, so the bar holds one button everywhere. The step's content arrives as pages do (transitions handoff): forward from the right, Back from the left, 260 ms, transform and opacity only, from 40% opacity so the screen is never empty; reduce-motion fades only. Tests: the button's rectangle equal on all eight steps and full width; the first frame of an arriving step at least 40% visible; no slide with reduce-motion; mutations red. Checked by real taps through the whole flow on SE / 13 / Pro Max, en and uk: one rectangle in every animation frame; each step draws in 11-29 ms at 4x CPU.",
+   "at": 1797039769120
   }
  ],
  "holder": {
