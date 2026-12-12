@@ -103,6 +103,26 @@ t('a logged workout corrected on one device keeps its sets once after a merge',a
     en.sets.find(x=>!x.warm&&x.reps>0).reps+=1});
   for(const [n,X] of [['A',A],['B',B]])is(shape(X),[5,17],n+' exercises, sets: ');
 });
+/* ---------- P1-1: an older copy never overwrites a newer change (rule 8) ---------- */
+t('sets raised in the plan on one device are not undone by a device that was behind',async()=>{
+  const W=await world(), A=W.dev();
+  const m=A.programMeso('ul4'); A.activateMeso(m); A.save(); await A.syncNow(true);
+  const B=W.dev(); await B.syncNow(true);
+  const was=A.plannedSets(A.ST.mesos.find(x=>x.active),0,0,1);
+  await conflict(A,B,X=>{const mm=X.ST.mesos.find(x=>x.active);X.setPlanned(mm,0,0,1,was+1)});
+  for(const [n,X] of [['A',A],['B',B]])is(X.plannedSets(X.ST.mesos.find(x=>x.active),0,0,1),was+1,n+' planned sets: ');
+});
+t('a weigh-in corrected on one device is not put back by a device that was behind',async()=>{
+  /* the owner's real weigh-ins (Hevy), placed to end today; the newest is 82.6 kg */
+  const BW=JSON.parse(fs.readFileSync(path.join(REAL,'hevy-bodyweight-anon.json'),'utf8')).weighins;
+  const W=await world(), A=W.dev();
+  BW.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo))); await A.syncNow(true);
+  const B=W.dev(); await B.syncNow(true);
+  is(B.ST.profile.bw.find(x=>x.date===B.today()).kg,82.6,'precondition: ');
+  await conflict(A,B,X=>X.addBW(82.4,X.today()));          // typed again: 82.4
+  for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.find(x=>x.date===X.today()).kg,82.4,n+' today\'s weight: ');
+  for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.length,BW.length,n+' weigh-ins: ');
+});
 if(require.main===module)setImmediate(async()=>{
   for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
     catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}

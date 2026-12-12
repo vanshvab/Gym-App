@@ -486,7 +486,7 @@ function syncApply(state){
      compared the account's state against what was here before the pull and
      marked every field as answered just now — which would make this device
      win every later merge by sheer coincidence of having synced. */
-  SYNCBASE=syncFlat(ST);
+  SYNCBASE=syncFlat(ST); SYNCRECBASE=syncRecFlat(ST);
   save();
 }
 /* Never synced on this device: what the account holds wins every setting, and
@@ -503,7 +503,7 @@ function syncCombine(server){
   /* A deletion is a decision like any other and travels in both
      directions, including to the device that has never synced: otherwise a
      new phone resurrects everything its owner ever threw away. */
-  return syncSweepGone(syncSettlePicks(fresh?out:syncByTime(out,local,server),local,server),local,server);
+  return syncSweepGone(syncSettleRecs(syncSettlePicks(fresh?out:syncByTime(out,local,server),local,server),local,server),local,server);
 }
 /* A device with nothing on it yet: no sessions, plans, weights or food — and
    nothing answered about the person either. That last part was missing, and
@@ -746,11 +746,60 @@ const syncStamps=()=>{if(!syncRec(ST.stamps))ST.stamps={};return ST.stamps};
    only takes the baseline: what was already on the device when it started
    was not answered now. */
 function syncNoteChanges(){
-  const now=syncFlat(ST);
-  if(!SYNCBASE){SYNCBASE=now;return}
+  const now=syncFlat(ST), recs=syncRecFlat(ST);
+  if(!SYNCBASE){SYNCBASE=now;SYNCRECBASE=recs;return}
   const st=syncStamps(), t=Date.now();
   for(const k in now)if(JSON.stringify(now[k])!==JSON.stringify(SYNCBASE[k]))st[k]=t;
-  SYNCBASE=now;
+  /* A record that was already here and changed: when. A new record needs no time —
+     nothing on another device can be an older copy of it. A record gone takes its time
+     with it, so the map stays the size of what is edited. */
+  const was=SYNCRECBASE||{};
+  for(const k in recs)if(k in was&&recs[k]!==was[k])st[k]=t;
+  for(const k in st)if(k.indexOf('rec:')===0&&!(k in recs))delete st[k];
+  SYNCBASE=now; SYNCRECBASE=recs;
+}
+
+/* ---------- a record changed later wins whole ----------
+   Records in a list that one device can edit while another still holds the old copy:
+   a plan (its sets move after every workout) and a day's weigh-in. Joined by id, the two copies used to be merged field by field with this
+   device winning — so a device that was behind put its older plan, its older set or its
+   older weight back over the newer one on every device (integration audit A5, P1-1; rule 8:
+   an older value never overwrites a newer one). Each such record now carries, in stamps,
+   when it was last changed on any device ('rec:<list>:<key>'), and the merge takes the
+   later one whole. Neither side changed it since it arrived: the ordinary merge, as before. */
+/* Plans and weigh-ins only, for now: they are what changes after it has synced, and they
+   are small. Fingerprinting every workout and activity on each save() doubled its cost
+   (24 ms on the owner's real 967 KB state); a workout corrected afterwards still merges
+   field by field, this device winning (audit A5, remaining). */
+const SYNC_RECS=[
+  ['mesos',    s=>s.mesos],
+  ['bw',       s=>s.profile&&s.profile.bw]
+];
+let SYNCRECBASE=null;
+/* 'rec:<list>:<key>' → a fingerprint of the record. */
+function syncRecFlat(root){
+  const out={};
+  for(const [name,pick] of SYNC_RECS){
+    const l=pick(root||{}); if(!Array.isArray(l))continue;
+    for(const x of l)if(syncRec(x))out['rec:'+name+':'+syncKey(x)]=syncHash(JSON.stringify(x));
+  }
+  return out;
+}
+function syncSettleRecs(out,local,server){
+  const la=syncRec(local.stamps)?local.stamps:{}, sa=syncRec(server.stamps)?server.stamps:{};
+  for(const [name,pick] of SYNC_RECS){
+    const l=pick(out); if(!Array.isArray(l))continue;
+    const pre='rec:'+name+':', byKey=list=>{const m={};(Array.isArray(list)?list:[]).forEach(x=>{if(syncRec(x))m[syncKey(x)]=x});return m};
+    const L=byKey(pick(local)), S=byKey(pick(server));
+    for(let i=0;i<l.length;i++){
+      const x=l[i]; if(!syncRec(x))continue;
+      const k=syncKey(x), lt=+la[pre+k]||0, st=+sa[pre+k]||0;
+      if(lt===st)continue;
+      const src=lt>st?L[k]:S[k];
+      if(src)l[i]=JSON.parse(JSON.stringify(src));
+    }
+  }
+  return out;
 }
 /* Settle the tracked fields between two states by when each was answered.
    A field nobody has a time for is left exactly as the ordinary merge left
@@ -760,7 +809,7 @@ function syncByTime(out,local,server){
   const stamps=Object.assign({},sa);
   for(const k in la)if(!(k in stamps)||la[k]>stamps[k])stamps[k]=la[k];
   for(const k in stamps){
-    if(k.indexOf('pick:')===0)continue;     // a whole list, settled by syncSettlePicks
+    if(k.indexOf('pick:')===0||k.indexOf('rec:')===0)continue;     // a whole list (syncSettlePicks) or a whole record (syncSettleRecs)
     const lt=+la[k]||0, st=+sa[k]||0;
     if(lt===st)continue;
     const from=lt>st?local:server;
