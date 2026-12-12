@@ -1,4 +1,5 @@
-/* The day strip "Today" (Ivan, 11 Dec): a strip of cards. The weight used
+/* The day strip "Today" (Ivan, 11 Dec; variant B, 12 Dec: icon + one action button on top,
+   the figure large, a weaker caption under it, all in ONE sideways strip). A strip of cards. The weight used
    to vanish once today's weight was logged; now it is always a tile — "Log",
    or today's number with a tick — and a tap puts the cursor in the field.
    Food is always a card too, and an action: "Log food" opens the same flow as
@@ -17,16 +18,16 @@ const draw=(pg,a)=>pg.evaluate(a=>{
   const g=foodState().goals;g.kcal=a.kcal;g.p=a.kcal?180:0;
   TAB='health';NAV=[];render();
   const tiles=[...document.querySelectorAll('.hday-card')],box=el=>el.getBoundingClientRect();
-  const by=re=>tiles.find(x=>re.test(x.getAttribute('onclick')||''));
+  const act=x=>x.querySelector('.hday-act'),by=re=>tiles.find(x=>re.test(act(x).getAttribute('onclick')||''));
   const clip=tiles.filter(x=>[...x.querySelectorAll('.hday-l,.hday-v')].some(e=>e.scrollWidth>e.clientWidth+1));
   const row=document.querySelector('.hday-strip'),cs=getComputedStyle(row);row.scrollTo({left:0,behavior:'instant'});
   const peek=tiles.some(x=>box(x).left<innerWidth&&box(x).right>innerWidth+1);
   return{n:tiles.length,w:by(/healthToWeight/),food:by(/addAt/),
     weight:by(/healthToWeight/)&&by(/healthToWeight/).textContent,tick:!!(by(/healthToWeight/)&&by(/healthToWeight/).querySelector('.hday-ok')),
     foodText:by(/addAt/)&&by(/addAt/).textContent,
-    foodGo:by(/addAt/)&&by(/addAt/).getAttribute('onclick'),
+    foodGo:by(/addAt/)&&act(by(/addAt/)).getAttribute('onclick'),
     clipped:clip.length,minH:Math.min(...tiles.map(x=>box(x).height)),minW:Math.min(...tiles.map(x=>box(x).width)),
-    rects:tiles.map(x=>[Math.round(box(x).left),Math.round(box(x).right)]),scrolls:row.scrollWidth>row.clientWidth+1,peek:peek,snap:cs.scrollSnapType,order:tiles.map(x=>x.getAttribute('onclick')).join('|'),
+    rects:tiles.map(x=>[Math.round(box(x).left),Math.round(box(x).right)]),scrolls:row.scrollWidth>row.clientWidth+1,peek:peek,snap:cs.scrollSnapType,order:tiles.map(x=>act(x).getAttribute('onclick')).join('|'),stripH:Math.round(box(row).height),heights:tiles.map(x=>Math.round(box(x).height)),btnH:Math.min(...tiles.map(x=>box(act(x)).height)),
     sx:document.documentElement.scrollWidth-innerWidth}},a);
 (async()=>{
   for(const lang of['en','uk'])for(const vw of[[375,667],[390,844],[430,932]]){
@@ -51,13 +52,19 @@ const draw=(pg,a)=>pg.evaluate(a=>{
         ok(r.food&&/addAt\(null\)/.test(r.foodGo),'no log-food card with kcal '+kcal+': '+r.foodGo);
         ok(/Log food|Записати їжу/.test(r.foodText),'not "Log food": '+r.foodText);
         if(kcal)ok(/\d/.test(r.foodText)&&/ккал|kcal/.test(r.foodText),'no kcal left: '+r.foodText);
-        else ok(/Nothing logged|Ще нічого|eaten|записано/.test(r.foodText),'no state without a goal: '+r.foodText)}
+        else ok(/Nothing logged|Нічого не|eaten|Записано/.test(r.foodText),'no state without a goal: '+r.foodText)}
       await draw(pg,{kg:84.3,kcal:2400});
       const tab=await pg.evaluate(()=>{document.querySelector('[onclick="addAt(null)"]').click();
         const top=NAV[NAV.length-1];return{tab:TAB,screen:top&&top.screen,id:top&&top.params&&top.params.id}});
       ok(tab.tab==='health','the tap moved to the tab '+tab.tab);
       ok(tab.screen==='search'&&tab.id==='food','the food search did not open: '+JSON.stringify(tab));
       await pg.evaluate(()=>{NAV=[];TAB='health';render()});
+    });
+    await t(L+'the strip is low (<= 96 px, the old one was 111), cards share one height, the action is a 44 px button',async()=>{
+      for(const a of[{kg:0,kcal:2400},{kg:84.3,kcal:0}]){const r=await draw(pg,a);
+        ok(r.stripH<=96,'strip is '+r.stripH+' px');
+        ok(Math.max(...r.heights)-Math.min(...r.heights)<=1,'card heights differ: '+r.heights);
+        ok(r.btnH>=44,'action button '+r.btnH+' px')}
     });
     await t(L+'a tap on the weight puts the cursor in the field',async()=>{
       await draw(pg,{kg:84.3,kcal:2400});
