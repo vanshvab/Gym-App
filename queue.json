@@ -1,21 +1,7 @@
 {
  "next": 21,
- "tickets": [
-  {
-   "n": 20,
-   "id": "vm-18973-1797053592957",
-   "who": "vm:18973",
-   "head": "c19e2fa326eb60b0b542a1cd009cd7dee7222b5b",
-   "base": "2690bcb9ae7c93cf7b01f0820743e73d804e7aa8",
-   "subject": "More -> Connections: Garmin and Zwift wear neutral line icons (watch, bike) and no logos; Zwift is an honest 'Soon' row with nothing to tap (coordinator, 11 Dec)",
-   "at": 1797053593872
-  }
- ],
- "holder": {
-  "id": "vm-18973-1797053592957",
-  "who": "vm:18973",
-  "at": 1797055340849
- },
+ "tickets": [],
+ "holder": null,
  "results": {
   "vm-17666-1797029284053": {
    "state": "cancelled",
@@ -130,6 +116,12 @@
    "subject": "Health: the Today strip is one low sideways strip of cards, each an icon, one 44 px action button, the figure in large type and a weaker caption; same height, next card peeks (Ivan, variant B, 12 Dec)",
    "state": "pushed",
    "sha": "2690bcb9ae7c93cf7b01f0820743e73d804e7aa8"
+  },
+  "vm-18973-1797053592957": {
+   "at": 1797055350118,
+   "subject": "More -> Connections: Garmin and Zwift wear neutral line icons (watch, bike) and no logos; Zwift is an honest 'Soon' row with nothing to tap (coordinator, 11 Dec)",
+   "state": "pushed",
+   "sha": "44b920e46a315af83cb0f7f881d16bb9f74c9cd8"
   }
  }
 }
