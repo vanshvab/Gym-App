@@ -171,7 +171,7 @@ function renderFriends(d){
   const ok=fr.filter(f=>f.status==='accepted');
   let h='<div class="card"><div class="spread"><div class="grow">'+
     '<div class="tiny dim">Твій нікнейм</div><b class="sm">@'+esc(CL().user.handle)+'</b></div>'+
-    '<button class="btn sm fadd" onclick="addFriendPrompt()">Додати</button></div>'+
+    '<button class="btn sm fadd" onclick="addFriendPrompt()">'+esc(t('crew.addFriend'))+'</button></div>'+
     '<button class="btn block" style="margin-top:12px" onclick="shareInvite()">'+icon('send',18)+'Поділитися лінком</button>'+
     '<p class="tiny muted" style="margin:10px 0 0">Лінк відкриє застосунок із уже вписаним нікнеймом. '+
     'Списку людей і пошуку в застосунку немає — інакше тебе не знайти.</p></div>';
