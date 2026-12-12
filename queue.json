@@ -1,5 +1,5 @@
 {
- "next": 10,
+ "next": 11,
  "tickets": [
   {
    "n": 3,
@@ -63,6 +63,15 @@
    "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
    "subject": "P0 nothing pinned shakes: the mode switch is a row OF the app bar, not a sticky layer of its own (Ivan, 12 Dec 00:10, iPhone, beta, Sport > Gym: 'why does it SHAKE when scrolling?'). Cause (c9ceb4c): the pinned switch was a second position:sticky layer 8 px under the sticky .appbar. An iPhone composites two sticky layers apart and they drift 1-3 px against each other while the page scrolls - the logger's totals shook the same way and were moved into the bar on 7 Dec (index.html says so) - and the 8 px between them showed the page scrolling through above the switch (coordinator measured the pill at 366/368, 225/227 between frames). Fix: kit.js segDock() moves a tab's pinned switch into #barSeg, a new row of the header (index.html), right after the page is drawn (app.js, one line beside segSettle); the bar is one layer, solid under its whole height, its height fixed in CSS (--sbar = capsule + foot), no JS on scroll. A tab whose header is hidden (Food, Analytics) gets the bar back with only this row (.segonly). The sideways scroll of the strip is carried across redraws. The class is hasseg (the old global .seg rule matched 'seg'). New global test/sticky-steady.test.js: every tab of both designs (each mode of Sport/Food/Analytics), the logger, SE/13/Pro Max en + 13 uk: (1) one top-pinned layer, the app bar - a second sticky layer is the iPhone drift a desktop browser cannot show; (2) nothing but the bar, the pinned element or the page background between the header and anything pinned (elementFromPoint across the band); (3) small one-frame steps and touch flings (Input.synthesizeScrollGesture): every pinned or fixed element's top read each animation frame never moves > 0.5 px once pinned, the bar's height never changes. 168 checks; the c9ceb4c code put back is red on 56 (both the second layer and content at y 76 under the header). seg.test and glass.test read the switch in the app bar.",
    "at": 1797039487656
+  },
+  {
+   "n": 10,
+   "id": "vm-1509-1797039511664",
+   "who": "vm:1509",
+   "head": "87a97c875e323c94b125fb7afd234f9e4e96191f",
+   "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
+   "subject": "Sync: one baseline reset for fields and records (syncBaseReset); syncEmpty without syncRec. Found by the full suite on the five sync commits before they were pushed: test/plan-switch.test.js and test/plan-folders.test.js open 'the other device' in the same page by replacing ST and resetting SYNCBASE by hand, so the new per-record baseline (SYNCRECBASE) stayed the first device's and the second device's plan looked changed — the switch made on the first device lost. syncApply, syncBaseline and both test harnesses now call syncBaseReset(). The two test files are touched only on that line (owners: training/plans). test/learn.test.js extracts syncEmpty alone, so it no longer calls syncRec.",
+   "at": 1797039512488
   }
  ],
  "holder": {
