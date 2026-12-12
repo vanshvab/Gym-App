@@ -1,5 +1,5 @@
 {
- "next": 16,
+ "next": 17,
  "tickets": [
   {
    "n": 3,
@@ -117,6 +117,15 @@
    "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
    "subject": "Catalogue: 71 more popular Garmin movements, checked against the first 69 by Garmin code and name; exact chop code; nine photos; no-duplicates test (T-GX 2)",
    "at": 1797041486851
+  },
+  {
+   "n": 16,
+   "id": "vm-10592-1797041563044",
+   "who": "vm:10592",
+   "head": "dbef3b0fff4b8df7773179c1694abb58776ce096",
+   "base": "c944f100eae95c1cebf9dfc2f688e0d4ec785f8d",
+   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
+   "at": 1797041564322
   }
  ],
  "holder": {
