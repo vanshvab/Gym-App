@@ -561,8 +561,12 @@ function syncEmpty(s){
     !!(w.on||w.goal>0||Object.keys(w.log||{}).length)||
     !!Object.keys((s.learn||{}).dec||{}).length||
     !!(s.soreLog||[]).length;
+  /* A watch archive or any file imported before signing in is on the device too: counted
+     as empty, the account's copy was taken whole and the days of sleep, HRV and resting
+     pulse went with it, and the import could no longer be undone (audit A5, P1-3). */
   return !told&&!(s.sessions||[]).length&&!(s.mesos||[]).length&&
-    !(f.log||[]).length&&!(s.customEx||[]).length;
+    !(f.log||[]).length&&!(s.customEx||[]).length&&
+    !(s.activities||[]).length&&!Object.keys(syncRec(s.daily)?s.daily:{}).length&&!(s.imports||[]).length;
 }
 
 /* ---------- the two directions ---------- */
