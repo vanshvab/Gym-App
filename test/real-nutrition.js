@@ -20,7 +20,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js',
   'domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/thresholds.js',
   'domain/train-load.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js',
-  'domain/weekly.js','domain/stats.js','domain/draft.js','domain/day.js','domain/supplements.js','domain/water.js',
+  'domain/weekly.js','domain/explain.js','domain/stats.js','domain/draft.js','domain/day.js','domain/supplements.js','domain/water.js',
   'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js',
   'data/strings/coach.js','data/strings/mus.js','data/strings/food.js','data/strings/supp.js','data/strings/water.js'];
 
