@@ -134,7 +134,7 @@ export async function importStructureRoute(env, me, body, dep) {
   const plan = IMP_PLAN[d.images.length ? 'image' : 'text'];
   if (!dep.aiPlanReady(env, plan).length) return dep.json({ off: true, reason: 'unset' });
   const r = await dep.aiAsk(env, me, 'import', importPrompt(d), {
-    plan, images: d.images, next: true, json: true,
+    plan, images: d.images, next: true, json: true, job: body && body.job,
     maxTokens: IMP.maxTokens, inChars: IMP.text + 4000, timeout: IMP.timeout,
     hash: await dep.aiHash('structure:v3:' + d.kind + ':' + d.text + ':' + d.images.join('|')),
     valid: txt => importRead(txt, d.kind),

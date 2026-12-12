@@ -61,7 +61,7 @@ function net(url,init){
   const env={choices:[{message:{content:JSON.stringify(transcribe(m?m[1]:''))}}],usage:{prompt_tokens:1000,completion_tokens:800}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:'',AI_BURST_MIN:'100'};
+const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
 async function wire(page,W){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());

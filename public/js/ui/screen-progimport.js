@@ -88,10 +88,14 @@ function piPickFile(){const i=$('#pi_file');if(!i)return;i.value='';i.click()}
 function piState(st){PIMP=Object.assign(PIMP||{progs:[]},{read:st});render()}
 function piReadHtml(){
   const r=PIMP&&PIMP.read; if(!r)return'';
+  if(r.state==='ask')return'<div class="pistate" role="status">'+icon('warn',22,0,true)+
+    '<b>'+esc(t('imp.scanAskTitle'))+'</b><p>'+esc(t('imp.scanAskBody',{n:r.pages,free:r.free}))+'</p>'+
+    uiStack(uiBtn(t('imp.scanAll',{n:r.pages}),'piScanPick(\'all\')','primary'),uiBtn(t('imp.scanFirst',{free:r.free}),'piScanPick(\'first\')',''),
+      uiBtn(t('imp.scanNone'),'piScanPick(\'none\')',''))+'</div>';
   /* the kit's wait (spinner + words, a live status, still under reduce-motion) */
   if(r.state==='busy')return'<div class="pistate">'+
-    uiWait(r.n?t('imp.readingN',{n:r.n,of:r.of}):t(r.step==='prepare'?'imp.prepare':'imp.reading'))+
-    '<p>'+esc(t(r.of>1&&r.parts?'imp.readingParts':'imp.readingSub'))+'</p></div>';
+    (r.n&&r.pages?uiWait(t('imp.readingPage',{n:r.n,of:r.of})):r.n?uiWait(t('imp.readingN',{n:r.n,of:r.of})):uiWait(t(r.step==='prepare'?'imp.prepare':'imp.reading')))+
+    '<p>'+esc(r.pages?t('imp.readingScan'):t(r.of>1&&r.parts?'imp.readingParts':'imp.readingSub'))+'</p></div>';
   /* Try again only where trying again can help: not for a file that will
      never fit, a scan, a switched-off consent or a server not set up. */
   const again=['empty','unset','long','longText','scan','consent'].indexOf(r.why)<0;
@@ -128,7 +132,7 @@ function piRun(job){
     if(!NAV.length||NAV[NAV.length-1].screen!=='progImport')go('progImport');
     piState({state:'busy',step:'prepare'});
     try{
-      const r=await job(function(step,n,of,parts){piState({state:'busy',step:step,n:n,of:of,parts:!!parts})});
+      const r=await job(function(step,n,of,parts){piState({state:'busy',step:step,n:n,of:of,parts:!!parts,pages:parts==='page'})});
       if(r.kind==='workouts'){piState(null);return piGotWorkouts(r)}
       piState(null); piGot([r.prog]);
     }catch(e){
@@ -136,6 +140,19 @@ function piRun(job){
     }
   });
 }
+/* A scan longer than PI_SCAN_ASK pages: each page is one paid read, so the
+   person chooses — all of them or the first ones — before anything is sent.
+   The question stands in the reading card itself, where the wait and the
+   error stand (rule 9): no sheet that could be swiped away and leave the
+   import waiting for an answer that never comes. */
+let PI_SCAN_PICK=null;
+function piScanAsk(o){
+  return new Promise(function(done){
+    PI_SCAN_PICK=function(how){PI_SCAN_PICK=null;piState({state:'busy',step:'read'});done(how)};
+    piState({state:'ask',pages:o.pages,free:o.free});
+  });
+}
+function piScanPick(how){if(PI_SCAN_PICK)PI_SCAN_PICK(how)}
 /* Several pictures are one program: a day a screenshot is how a phone holds
    it. They are read together, in the order they were picked. Spreadsheets
    and documents are read one by one and their days laid end to end. */
@@ -151,14 +168,14 @@ async function piFile(inp){
     }
     for(let i=0;i<rest.length;i++){
       /* one file: its own parts' progress; several: which file is being read */
-      const f=rest[i], r=await readProgramFile(f,(st,pn,pof)=>rest.length>1?step(st,i+1,rest.length):step(st,pn||0,pof||0,(pof||0)>1),'auto');
+      const f=rest[i], r=await readProgramFile(f,(st,pn,pof,unit)=>rest.length>1?step(st,i+1,rest.length):step(st,pn||0,pof||0,unit==='page'?'page':(pof||0)>1),'auto',piScanAsk);
       if(r.kind==='workouts')wk=r; else{if(r.prog.days.length===1&&!r.prog.days[0].name)r.prog.days[0].name=piDayName(f.name);progs.push(r.prog)}
     }
     if(wk&&!progs.length)return wk;
     const days=[]; progs.forEach(p=>p.days.forEach(d=>days.push(d)));
     if(!days.some(d=>d.items.length)){const e=new Error('empty');e.why='empty';throw e}
     return{kind:'program',prog:{name:progs.length===1?progs[0].name:'',days:days,unknownText:[].concat.apply([],progs.map(p=>p.unknownText||[])),
-      unread:[].concat.apply([],progs.map(p=>p.unread||[])),pics:[].concat.apply([],progs.map(p=>p.pics||[])),_file:files[0].name}};
+      unread:[].concat.apply([],progs.map(p=>p.unread||[])),skipped:[].concat.apply([],progs.map(p=>p.skipped||[])),pics:[].concat.apply([],progs.map(p=>p.pics||[])),_file:files[0].name}};
   };
   if(needsAi)return piRun(job);
   /* tables only: read here, no model, no consent needed */
@@ -265,6 +282,7 @@ function piOpen(i){
   PIMP.draft.unread=PIMP.progs[i].unread||[];
   PIMP.draft.pics=PIMP.progs[i].pics||[];
   PIMP.draft.textUnread=PIMP.progs[i].textUnread||0;
+  PIMP.draft.skipped=PIMP.progs[i].skipped||[];
   piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
@@ -336,6 +354,7 @@ function viewProgReview(){
   if((dr.unknownText||[]).length)parts.push(uiList(dr.unknownText.map(x=>uiRow({raw:true,label:esc(x)})),t('imp.notPlaced')));
   const pages=(dr.unread||[]).map(g=>g.from===g.to?t('imp.unreadPage',{n:g.from}):t('imp.unreadPages',g))
     .concat((dr.pics||[]).map(g=>g.from===g.to?t('imp.picPage',{n:g.from}):t('imp.picPages',g)))
+    .concat((dr.skipped||[]).map(g=>t('imp.skipPages',g)))
     .concat(dr.textUnread?[t('imp.unreadText',{n:dr.textUnread})]:[]);
   if(pages.length)parts.push(uiList(pages.map(x=>uiRow({raw:true,cls:'wk-wrap',label:esc(x)})),t('imp.unreadTitle')));
   const bar=uiBtn(need?t('imp.createN',{n:need}):t('imp.create'),'piBuild()','primary',need?' disabled':'');

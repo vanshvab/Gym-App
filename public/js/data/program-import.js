@@ -52,27 +52,42 @@ function piKind(file){
    (piParts). Past PI_PDF_PAGES the read is refused with the page count
    rather than cut short without a word. */
 const PI_PDF_PAGES=60;
-async function readPdfPages(file){
+async function piPdfOpen(file){
   const lib=await loadScript(PI_PDF,'pdfjsLib');
   lib.GlobalWorkerOptions.workerSrc=PI_PDFW;
   const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  if(doc.numPages>PI_PDF_PAGES)throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES});
-  const pages=[];
-  for(let p=1;p<=doc.numPages;p++){
-    const page=await doc.getPage(p), tc=await page.getTextContent();
-    /* pdf.js gives runs of text with positions, not lines: a line is the runs
-       that share a baseline, read left to right. */
-    const rows=new Map();
-    tc.items.forEach(it=>{
-      if(!it.str||!it.str.trim())return;
-      const y=Math.round(it.transform[5]/3)*3, x=it.transform[4];
-      if(!rows.has(y))rows.set(y,[]);
-      rows.get(y).push({x,s:it.str});
-    });
-    pages.push([...rows.keys()].sort((a,b)=>b-a).map(y=>rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')).join('\n'));
-    if(page.cleanup)page.cleanup();
-  }
-  if(doc.destroy)doc.destroy();
+  if(doc.numPages>PI_PDF_PAGES){if(doc.destroy)doc.destroy();throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES})}
+  return doc;
+}
+async function piPdfText(doc,p){
+  const page=await doc.getPage(p), tc=await page.getTextContent();
+  /* pdf.js gives runs of text with positions, not lines: a line is the runs
+     that share a baseline, read left to right. */
+  const rows=new Map();
+  tc.items.forEach(it=>{
+    if(!it.str||!it.str.trim())return;
+    const y=Math.round(it.transform[5]/3)*3, x=it.transform[4];
+    if(!rows.has(y))rows.set(y,[]);
+    rows.get(y).push({x,s:it.str});
+  });
+  if(page.cleanup)page.cleanup();
+  return[...rows.keys()].sort((a,b)=>b-a).map(y=>rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')).join('\n');
+}
+/* A page as a picture, for a scan: drawn by pdf.js at PI_IMG_EDGE on its
+   long side and sent as JPEG, the same size a photo of a page is sent at. */
+async function piPdfImage(doc,p){
+  const page=await doc.getPage(p), v1=page.getViewport({scale:1});
+  const k=PI_IMG_EDGE/Math.max(v1.width,v1.height), vp=page.getViewport({scale:k});
+  const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:g,viewport:vp}).promise;
+  if(page.cleanup)page.cleanup();
+  return c.toDataURL('image/jpeg',PI_IMG_Q);
+}
+async function readPdfPages(file){
+  const doc=await piPdfOpen(file), pages=[];
+  try{for(let p=1;p<=doc.numPages;p++)pages.push(await piPdfText(doc,p))}
+  finally{if(doc.destroy)doc.destroy()}
   return pages;
 }
 /* ---------- a long text in parts ----------
@@ -216,26 +231,57 @@ function piMergeParts(res,bare){
    the check) is read again in halves, so no day falls off the end; past
    three halvings what was read is kept. */
 const PI_FULL=/^(days\[|d\d+\.items\[|items\[)/;
-function piPartReader(kind){
+function piPartReader(kind,job){
   return async function(text,p){
-    const r=await piStructure(kind,text,[]);
+    const r=await piStructure(kind,text,[],job);
     if(r.full&&((p&&p.half)||0)<3)throw new PiReadError('full');
     return piReadResult(r);
   };
 }
 /* A PDF, read in parts. onStep('prepare') while its pages are read here,
    then onStep('read', done, of) as the parts come back. */
-async function readPdfProgram(file,onStep,kind){
+async function readPdfProgram(file,onStep,kind,ask){
   onStep('prepare');
-  const pages=await readPdfPages(file);
-  const split=piParts(pages,PI_PART);
-  /* nothing in the text layer: a scan, or pages saved as pictures */
-  if(!split.parts.length)throw new PiReadError('scan',{pages:pages.length});
-  if(split.parts.length>PI_PARTS_MAX)throw new PiReadError('long',{pages:pages.length,max:PI_PDF_PAGES});
-  const of=split.parts.length;
-  onStep('read',of>1?1:0,of>1?of:0);
-  const res=await piReadParts(split,piPartReader(kind),(done,all)=>{if(all>1)onStep('read',Math.min(done+1,all),all,true)});
-  return piMergeParts(res,split.bare);
+  const doc=await piPdfOpen(file);
+  try{
+    const pages=[]; for(let p=1;p<=doc.numPages;p++)pages.push(await piPdfText(doc,p));
+    const split=piParts(pages,PI_PART);
+    /* nothing in the text layer: a scan, or pages saved as pictures — read page by page as pictures */
+    if(!split.parts.length)return await piReadScan(doc,kind,onStep,ask);
+    if(split.parts.length>PI_PARTS_MAX)throw new PiReadError('long',{pages:pages.length,max:PI_PDF_PAGES});
+    const of=split.parts.length;
+    onStep('read',of>1?1:0,of>1?of:0);
+    const res=await piReadParts(split,piPartReader(kind,piJobId()),(done,all)=>{if(all>1)onStep('read',Math.min(done+1,all),all,true)});
+    return piMergeParts(res,split.bare);
+  }finally{if(doc.destroy)doc.destroy()}
+}
+/* ---------- a scan ----------
+   A PDF with no text at all is pictures of pages (a scan, a photo export).
+   Each page is drawn as a picture and read on its own through the same
+   reader as a photo (worker/import-ai.js, the vision models, every limit and
+   the cache: a page read before — the same picture — is not paid for again).
+   All pages are one job (the per-minute guard counts them once). Up to
+   PI_SCAN_ASK pages are read without asking; past that, `ask` puts the
+   choice to the person — all of them, or the first PI_SCAN_ASK — since each
+   page is one paid read (Ivan, 12 Dec). Pages not read are named. */
+const PI_SCAN_ASK=12;
+async function piReadScan(doc,kind,onStep,ask){
+  const n=doc.numPages;
+  let take=n;
+  if(n>PI_SCAN_ASK){
+    const how=ask?await ask({pages:n,free:PI_SCAN_ASK}):'first';
+    if(how==='none')throw new PiReadError('scan',{pages:n});
+    if(how!=='all')take=PI_SCAN_ASK;
+  }
+  const split={parts:Array.from({length:take},(_,i)=>({text:'',from:i+1,to:i+1,pages:[{n:i+1,text:''}]})),bare:[]};
+  const job=piJobId();
+  onStep('read',1,take,'page');
+  const res=await piReadParts(split,async(t,p)=>piReadResult(await piStructure(kind,'',[await piPdfImage(doc,p.from)],job)),
+    (done,all)=>onStep('read',Math.min(done+1,all),all,'page'));
+  const r=piMergeParts(res,[]);
+  if(take<n){const skip={from:take+1,to:n,free:take};
+    if(r.prog)r.prog.skipped=[skip];else r.skipped=[skip]}
+  return r;
 }
 async function readSheetRows(file){
   const X=await loadScript(PI_XLSX,'XLSX');
@@ -293,10 +339,15 @@ function piWhyOff(r){
   return['limit','unset','shape','consent','refused','empty'].indexOf(why)>=0?why:'down';
 }
 /* Text or pictures → the checked shape, or a PiReadError. */
-async function piStructure(kind,text,images){
+/* One import job, one id: the server's per-minute guard counts the parts of
+   a job as one request (worker/ai-guard.js); every other limit counts each. */
+const piJobId=()=>(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+async function piStructure(kind,text,images,job){
   if(typeof navigator!=='undefined'&&navigator.onLine===false)throw new PiReadError('offline');
   let r=null;
-  try{r=await api('import/structure',{method:'POST',timeout:PI_WAIT,body:{kind:kind||'auto',text:text||'',images:images||[]}})}
+  const body={kind:kind||'auto',text:text||'',images:images||[]};
+  if(job)body.job=job;
+  try{r=await api('import/structure',{method:'POST',timeout:PI_WAIT,body})}
   catch(e){throw new PiReadError(piWhyOf(e))}
   if(!r||r.off||!r.ok)throw new PiReadError(piWhyOff(r));
   /* checked again here: the client trusts no shape it did not check */
@@ -317,7 +368,7 @@ function piFromStructure(v,flags){
 /* One file → {kind:'program', prog} or {kind:'workouts', value, flags}.
    onStep(stage, done, of) says what is happening: 'prepare' · 'read', and
    for a document read in parts, how many of them are back. */
-async function readProgramFile(file,onStep,kind){
+async function readProgramFile(file,onStep,kind,ask){
   const k=piKind(file); onStep=onStep||(()=>{});
   if(k==='csv'){const t=parseTable(await file.text());return{kind:'program',prog:parseProgramTable([t.raw].concat(t.rows))}}
   if(k==='sheet'){
@@ -330,7 +381,7 @@ async function readProgramFile(file,onStep,kind){
     });
     return{kind:'program',prog};
   }
-  if(k==='pdf')return readPdfProgram(file,onStep,kind);
+  if(k==='pdf')return readPdfProgram(file,onStep,kind,ask);
   onStep('prepare');
   const text=k==='image'?'':await file.text();
   const images=k==='image'?[await piImageData(file)]:[];
@@ -354,7 +405,7 @@ async function readProgramText(text,kind,onStep){
   if(String(text||'').length<=PI_TEXT_ONE)return piReadResult(await piStructure(kind,text,[]));
   const split=piParts(String(text).split(/\n\s*\n/),PI_PART);
   if(split.parts.length>PI_PARTS_MAX)throw new PiReadError('longText');
-  const res=await piReadParts(split,piPartReader(kind),
+  const res=await piReadParts(split,piPartReader(kind,piJobId()),
     (done,all)=>{onStep&&onStep('read',Math.min(done+1,all),all,true)});
   const r=piMergeParts(res,[]);
   /* paragraphs are not pages: what failed is counted, not numbered */
