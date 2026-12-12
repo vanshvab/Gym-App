@@ -138,6 +138,23 @@ const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origi
     const r=require('child_process').spawnSync(process.execPath,['scripts/ship-queue.js','cancel','99'],{cwd:A,env:ENV,encoding:'utf8'});
     ok(r.status===1&&/no ticket #99/.test(r.stdout),'cancelling a missing ticket: '+r.stdout);
   });
+  /* 12 Dec: a ticket ADDS a test that fails with an earlier ticket of the batch. The test
+     is missing on main, so "main fails it" is false: bisect, drop only the adding ticket. */
+  {
+    const D=clone('d'),E=clone('e');
+    write(D,'lib.js','exports.plus=(a,b)=>a+b;exports.add=exports.plus;\n');git(D,'add','-A');git(D,'commit','-q','-m','D: rename add');
+    write(E,'test/new.test.js',`if(typeof require('../lib.js').sum!=='function'){console.log('FAIL no sum');process.exit(1)}\n`);
+    git(E,'add','-A');git(E,'commit','-q','-m','E: adds a test of sum');
+    setHolder({id:'someone-else',who:'test',at:Date.now()});
+    const pd=submit(D);await sleep(1500);const pe=submit(E);await sleep(1500);setHolder(null);
+    const [rd,re]=await Promise.all([pd,pe]);
+    const w2=clone('check2');
+    check('a failing test a ticket added is never "main fails": only that ticket is dropped',()=>{
+      is([rd.code,re.code],[0,1],'exit codes: '+re.out.slice(-300));
+      ok(!/blocked/.test(re.out)&&/dropped/.test(re.out),'E was not dropped alone: '+re.out.slice(-300));
+      is(git(w2,'log','-1','--format=%s'),'D: rename add');
+    });
+  }
   if(fail)console.log('outputs: '+path.join(dir,'outputs.txt'));else fs.rmSync(dir,{recursive:true,force:true});
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL the run: '+e.stack);process.exit(1)});

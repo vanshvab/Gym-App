@@ -194,7 +194,13 @@ async function serve(){
       log('red: '+bad.map(b=>b.file).join(', '));
       /* Which ticket? Prefix tips, without the bump: main alone, then halves. */
       const tips=ok.map(x=>x.tip), at=k=>k===0?git(['rev-parse',`${REMOTE}/main`]).trim():tips[k-1];
-      const failsAt=async k=>{git(['checkout','-q','--detach',at(k)],{cwd:wt});return(await failingIn(wt,files.length?files:null)).length>0};
+      /* Only the failing files that exist at that point: a test a ticket adds cannot fail
+         before it (12 Dec: a new test missing on main was read as "main itself fails"
+         and blocked the whole batch). None there = it passes there. */
+      const failsAt=async k=>{git(['checkout','-q','--detach',at(k)],{cwd:wt});
+        const here=files.filter(f=>tryGit(['cat-file','-e',at(k)+':'+f],{cwd:wt})!==null);
+        if(files.length&&!here.length)return false;
+        return(await failingIn(wt,here.length?here:null)).length>0};
       if(!files.length||await failsAt(0)){
         const why=files.length?'main itself fails '+files.join(', ')+' — nothing in this batch is to blame':'the test run failed as a whole';
         for(const t of batch)results[t.id]={state:'blocked',log:why+'\n\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)};
