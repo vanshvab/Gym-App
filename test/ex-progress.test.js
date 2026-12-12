@@ -11,8 +11,15 @@
 
    Expected values are computed here from the sessions themselves:
      current = the active plan's movements ∪ anything trained in 28 days;
-     a trend = best Epley 1RM w·(1+(reps+RIR)/30) of the first vs the last of
-     the last 6 sessions (Epley 1985), and the sort follows the sign.
+     a trend = the one rule of domain/training.js liftTrend (audit A4 D2):
+     each session's best Epley 1RM w·(1+(reps+RIR)/30) (Epley 1985), RIR
+     only when every compared session has it; the last 3 sessions against the
+     3 before, six at least in the 56 days to the day (deload weeks, recovery
+     entries and week 1 of a block are no evidence), the newest within 42;
+     up / down only for a change of at least 2.5 % (one rep at ten) with at
+     least 8 of the 9 session pairs agreeing, otherwise holding; fewer than
+     six sessions: too few. Worked out again below, in the page, for every
+     listed movement.
 
      node test/ex-progress.test.js                                        */
 const fs=require('fs'),path=require('path');
@@ -53,15 +60,34 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
     const rank={up:0,flat:1,down:2,new:3};
     is(order.every((d,i)=>i===0||rank[order[i-1]]<rank[d]),true,lang+': groups go rising, holding, falling, too few — each once ('+order.join(',')+')');
 
-    /* One trend checked against Epley worked out here: the bench press. */
-    const bench=await a.value("(function(){const ss=ST.sessions.filter(s=>s.entries.some(e=>e.exId==='s_bench_press')).sort((x,y)=>x.date<y.date?1:-1).slice(0,6).reverse();"+
-      "const best=s=>{let b=0;s.entries.find(e=>e.exId==='s_bench_press').sets.forEach(x=>{if(x.warm||!(x.reps>0)||x.done===false)return;"+
-      "const r=x.rir==null||x.rir===''?0:+x.rir;const v=x.w*(1+(x.reps+r)/30);if(v>b)b=v});return b};"+
-      "const f=best(ss[0]),l=best(ss[ss.length-1]);return Math.round((l-f)/f*1000)/10})()");
-    const pill=await a.value("(function(){const r=document.querySelector('[data-ex=\"s_bench_press\"] .pill');return r?parseFloat(r.textContent.replace('\u2212','-').replace(',','.')):null})()");
-    const minus=await a.value("(function(){const r=document.querySelector('[data-ex=\"s_bench_press\"] .pill');return r?r.textContent:''})()");
-    if(bench<0)is(minus.charAt(0),'\u2212',lang+': a fall is written with a real minus sign, not a hyphen');
-    is(pill,bench,lang+': the bench press shows the change of its best Epley 1RM over its last 6 sessions');
+    /* Every listed movement, its group and its percent, against the rule
+       worked out here (current movements as of today, old ones as of their
+       last session). */
+    const want=await a.value("(function(){"+
+      "const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};"+
+      "const td=add(today(),0),last={};ST.sessions.forEach(s=>s.entries.forEach(en=>{if(en.sets.some(x=>x.done&&!x.warm&&x.reps>0)&&(!last[en.exId]||s.date>last[en.exId]))last[en.exId]=s.date}));"+
+      "const out={};[...document.querySelectorAll('[data-ex]')].map(r=>r.dataset.ex).forEach(id=>{"+
+      "const asOf=last[id]>=add(td,-42)?td:last[id],rows=[];"+
+      "ST.sessions.forEach(s=>{if(s.date<add(asOf,-56)||s.date>asOf)return;const m=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);"+
+      "if(m&&!m.plain&&(s.week>m.weeks||s.week===1))return;"+
+      "let full=0,rated=false,bare=0,any=false;s.entries.filter(e=>e.exId===id&&!e.rec).forEach(e=>e.sets.forEach(x=>{if(!x.done||x.warm||x.odd||!(x.reps>0))return;any=true;"+
+      "const r=x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null),L=loadOf(x,id,s.date),v=L*(1+(x.reps+(r||0))/30),bv=L*(1+x.reps/30);if(v>full){full=v;rated=r!=null}if(bv>bare)bare=bv}));"+
+      "if(any&&full>0)rows.push({d:s.date,at:s.started||0,full,bare,rated})});"+
+      "rows.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.at-y.at);"+
+      "if(rows.length<6||rows[rows.length-1].d<add(asOf,-42)){out[id]={dir:'new',pct:null};return}"+
+      "const u=rows.slice(-6),all=u.every(r=>r.rated),v=u.map(r=>all?r.full:r.bare),A=v.slice(0,3),B=v.slice(3);"+
+      "const ref=Math.max(...A),now=Math.max(...B),d=now/ref-1;let pr=0;B.forEach(x=>A.forEach(y=>{pr+=x>y?1:x===y?0.5:0}));"+
+      "out[id]={dir:d>=0.025-1e-9&&pr>=8?'up':d<=-0.025+1e-9&&pr<=1?'down':'flat',pct:Math.round(d*1000)/10}});return out})()");
+    const got=await a.value("(function(){const o={};document.querySelectorAll('[data-dir]').forEach(c=>c.querySelectorAll('[data-ex]').forEach(r=>{"+
+      "const p=r.querySelector('.pill');o[r.dataset.ex]={dir:c.dataset.dir,pct:p?parseFloat(p.textContent.replace('−','-').replace(',','.')):null,txt:p?p.textContent:''}}));return o})()");
+    const ids=Object.keys(want);
+    is(ids.length>0&&ids.every(id=>got[id]&&got[id].dir===want[id].dir),true,lang+': every movement sits in the group the rule gives it ('+ids.filter(id=>!got[id]||got[id].dir!==want[id].dir).join(',')+')');
+    is(ids.filter(id=>!(got[id]&&got[id].pct===want[id].pct)),[],lang+': every percent is the rule\'s change of the best 1RM, last 3 sessions against the 3 before');
+    /* The verdicts themselves are held on the owner's full export, every
+       third week, against the same rule: test/lift-trend.test.js. Here it is
+       the screen: the group, the percent and how a fall is written. */
+    const falls=ids.filter(id=>want[id].pct<0);
+    is(falls.every(id=>got[id].txt.charAt(0)==='−'),true,lang+': a fall is written with a real minus sign, not a hyphen ('+falls.length+' falls)');
 
     is(a.clean(),true,lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();

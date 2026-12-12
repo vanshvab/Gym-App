@@ -35,9 +35,9 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/recovery.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/weekly.js','domain/ex-progress.js'];
-function boot(){
+function boot(D){
   const mem={};
-  const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,Map,RegExp,Intl,isNaN,isFinite,Error,render:()=>{},openLog:()=>{},toast:()=>{},
+  const ctx={console,Math,Date:D||Date,JSON,Object,Array,String,Number,Set,Map,RegExp,Intl,isNaN,isFinite,Error,render:()=>{},openLog:()=>{},toast:()=>{},
     localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}}};
   vm.createContext(ctx);
   const src=FILES.filter(f=>fs.existsSync(path.join(ROOT,f))).map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
@@ -52,6 +52,12 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
 
+/* The same app with its clock on a given day (core/dates.js today()). */
+function bootAt(when){
+  const RD=Date, fixed=new RD(when).getTime();
+  class FD extends RD{constructor(...a){if(a.length)super(...a);else super(fixed)} static now(){return fixed}}
+  return boot(FD);
+}
 const A=boot();
 const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
 ok(A.importCommit([A.importInspect('workout_data.csv',csv)],{}),'the verified Hevy adapter refused the real export');
@@ -140,6 +146,27 @@ t('the AI is shown each lift as {ex, prev, now} and nothing else — the Worker 
   const to=weeks[weeks.length-1], f=A.weeklyFacts(plus(to,-6));
   const r=A.weeklyRequest(f,[],'en');
   ok(r.facts.lifts.every(x=>Object.keys(x).sort().join()==='ex,now,prev'),JSON.stringify(r.facts.lifts[0]));
+});
+
+t('the Analysis card and the progress list read every real lift the same, every third week of the export',()=>{
+  /* Before: on the same lift and day they disagreed 58 % of the time, in
+     opposite directions on 169 of 788 (audit A4). The clock is moved to each
+     day so that "today" inside the app is that day. */
+  let n=0;
+  weeks.filter((w,i)=>i%3===0).forEach(day=>{
+    const B=bootAt(day+'T20:00:00');
+    ok(B.importCommit([B.importInspect('workout_data.csv',csv)],{}),'import');
+    B.ST.sessions=B.ST.sessions.filter(s=>s.date<=day);
+    const list={}; B.exProgressList(false).forEach(r=>list[r.id]=r);
+    B.coachLiftIds(null).forEach(id=>{
+      const c=B.coachLiftTrend(id), l=list[id]; if(!l)return;
+      const b=mine(id,day);
+      ok((c?c.state:'new')===l.dir,id+' '+day+': card '+(c?c.state:'none')+', list '+l.dir);
+      ok((b?b.state:'new')===l.dir,id+' '+day+': list '+l.dir+', rule by hand '+(b?b.state:'none'));
+      n++;
+    });
+  });
+  ok(n>100,'only '+n+' lift-days compared');
 });
 
 for(const [n,f] of T){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
