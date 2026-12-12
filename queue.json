@@ -1,5 +1,5 @@
 {
- "next": 5,
+ "next": 6,
  "tickets": [
   {
    "n": 3,
@@ -18,6 +18,15 @@
    "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
    "subject": "Catalogue audit S-Z, data part (all 171 movements read by hand; photos and technique follow on the shared text mechanism): muscles - bracing no longer counted as ab sets on one-arm presses and the Z press, Windshield Wiper is obliques (rotation), Spiderman no glutes, Sit Up no quads, Toes to Bar no forearm, safety bar squat and one-arm swings load the erectors not the lats, Shoulder Taps add obliques; type - trap bar and wide grip shrugs isolation (10-20 reps), squeeze press and one-leg dumbbell hip thrust compound; bodyweight share for 7 bodyweight movements; Garmin - 40 rows via BYNAME (seated/one-arm dumbbell press were sent as a bench press, swimming as a Pilates drill, sled work as a squat, warm-up as a running warm-up), garmin-link 221 -> 263 rows of the real history resolve exactly (counted per pair in the fixture); stations - a standing cable row needs any pulley, Spoto press a bench-press bench, one-leg seated calf raise a flat bench (stations.js, minimal). New test catalogue-audit-sz, 5 mutations red.",
    "at": 1797038686239
+  },
+  {
+   "n": 5,
+   "id": "vm-16639-1797039106771",
+   "who": "vm:16639",
+   "head": "8d2134ef5e48e09c6fd7246a80d6d4ef0f58cedf",
+   "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
+   "subject": "Catalogue audit A-C, part 1: data fixes and photo matches for the 168 movements named on a digit, A, B or C (only these rows). Every photo looked at by eye, both frames, and recorded in test/catalogue-audit-ac.photos.json (seen 2026-12-11): 10 replaced by the right one from the same pinned free-exercise-db set (Cable Fly standing crossover not a flat-bench fly, Close Grip Lat Pulldown V-bar, Barbell Bulgarian Split Squat rear foot on a bench not a side lunge, Cable Lateral Raise standing one arm, Chest Supported Rear Delt Fly on an incline, Close Grip Barbell Curl straight bar not EZ, Alternating Dumbbell Curl one arm at a time, Barbell Rollout from the knees, Cable Chest Press standing, Band Chest Fly with a band), 4 added (Alternating Incline Dumbbell Curl, Band Good Morning, Barbell Side Lunge, Board Press). 45 photos show another lift (e.g. Bottoms Up Kettlebell Press is a lying leg raise, Bird Dog a Superman, Band Curl dumbbells): marked 'wrong' with what they show and pinned; they come out with the shared per-range photo check (coordinator, 12 Dec), not here. Muscles from the joint action: Cable Y Raise sdelt (was traps), Cossack Squat quads, Clean and Press fdelt, Board Press triceps, Bicycle Crunch abs, Battle Ropes fdelt + timed, Bear Crawl timed, Cable Pull Through erectors (back = lats here), secondaries of Adductor Slide, Copenhagen x2, Band Chest Press, Clap Push Up, Bottoms Up Press, 21s, Barbell Rollout, Ball Slam. Stations: Board Press bench press, Around The World bench, Barbell Bulgarian bench. Garmin: 9 rows in the wrong category (Around The World was a sandbag drill, Back Extension the banded one, Battle Ropes a lateral raise...) and 35 exact names Garmin lists under other words (BYNAME), regenerated from FIT SDK 21.223; garmin-link 221->244 named rows counted from the real fixture by text pair, garmin-workout Barbell Curl exerciseName 3. Test test/catalogue-audit-ac.test.js, mutation-checked (muscle, photo, track, station).",
+   "at": 1797039107952
   }
  ],
  "holder": {
