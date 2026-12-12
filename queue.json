@@ -1,5 +1,5 @@
 {
- "next": 4,
+ "next": 5,
  "tickets": [
   {
    "n": 3,
@@ -9,6 +9,15 @@
    "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
    "subject": "Food base: 69 -> 215 USDA foods with sugars, fibre, saturated fat and sodium, each row checked against the recorded USDA source. Rows move to data/foods.js (English first, uk and no beside it, fdcId per row; FOOD_BASE keeps its shape) and are built by domain/food-base.js, which adds baseAmount/baseTotals (a recipe's totals per serving; a nutrient USDA did not measure stays null, never 0), saltFromSodium, the free-sugar flag (sugar, honey, syrup, jam, juice, chocolate, ketchup) and baseRefresh. Added: every ingredient of the six recipe samples and the spec's missing staples (raw potato and broccoli, onion, garlic, peppers, zucchini, mushrooms, lemon, whey, cocoa, frozen berries, water) every new ingredient of the 36 recipes in claude/tasks/recipes.md §10 (rocket, boiled beetroot, burger bun, canned corn among them; units for a garlic clove, a bun, a scoop of whey) plus grains, lean meat and fish, dairy, vegetables, fruit, legumes, nuts, seeds, oils and sauces. Source: USDA FoodData Central SR Legacy 2018-04 (CC0), recorded in test/fixtures/real/usda-sr-legacy.txt with the download's SHA-256. Corrections the check found: peanut butter 588->598 kcal, roasted thigh 209->179, cooked ground beef 217->230, whole-wheat and white bread, cheddar and mozzarella macros; oats, oatmeal, tofu and canned tuna now name the USDA row whose numbers they carry. Migration: normalizeFood (domain/nutrition.js, one line in the nutrition chat's file, needed so the refresh runs where the state arrives) calls baseRefresh: recents and favourites of base foods follow the corrected rows, amount, unit and a fetched USDA profile are kept; diary entries stay exactly as logged. screen-food.js, one line: the food page still fetches the full USDA profile for a base food now that base rows carry four nutrients (baseNeedsProfile). No new nutrient is shown in the UI. food-kind.js: pictures for the new foods; 'консерв' no longer gives canned tomatoes, corn, beans or chickpeas the tuna tin. ARCHITECTURE.md: the line for data/foods.js (docs-match-code). Tests: test/food-base.test.js (every row vs the fixture, energy with USDA's Atwater factors, sugar/fibre/saturates limits, free-sugar set, search in en and uk, coverage of all 36 recipes, two recipes by hand, 2000 random recipes vs the fixture, old state -> normalizeFood -> syncApply); food-add's energy check uses USDA's factors; food-suggest: 'бурак' is now beetroot, 'курок' is the probe. Mutation: 9 mutants, all red.",
    "at": 1797038521534
+  },
+  {
+   "n": 4,
+   "id": "vm-10595-1797038684929",
+   "who": "vm:10595",
+   "head": "3f1d217d691445fe7ae8df9e327747574acfae63",
+   "base": "b2986e813510be9ee2ef22c4ebe7b53c93fa43c9",
+   "subject": "Catalogue audit S-Z, data part (all 171 movements read by hand; photos and technique follow on the shared text mechanism): muscles - bracing no longer counted as ab sets on one-arm presses and the Z press, Windshield Wiper is obliques (rotation), Spiderman no glutes, Sit Up no quads, Toes to Bar no forearm, safety bar squat and one-arm swings load the erectors not the lats, Shoulder Taps add obliques; type - trap bar and wide grip shrugs isolation (10-20 reps), squeeze press and one-leg dumbbell hip thrust compound; bodyweight share for 7 bodyweight movements; Garmin - 40 rows via BYNAME (seated/one-arm dumbbell press were sent as a bench press, swimming as a Pilates drill, sled work as a squat, warm-up as a running warm-up), garmin-link 221 -> 263 rows of the real history resolve exactly (counted per pair in the fixture); stations - a standing cable row needs any pulley, Spoto press a bench-press bench, one-leg seated calf raise a flat bench (stations.js, minimal). New test catalogue-audit-sz, 5 mutations red.",
+   "at": 1797038686239
   }
  ],
  "holder": {
