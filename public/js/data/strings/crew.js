@@ -7,6 +7,12 @@ strings('crew',{
   /* reporting and blocking (worker/safety.js) */
   more:         ['More', 'Ще'],
   message:      ['Message', 'Написати'],
+  requestsIn:   ['Requests to you', 'Запити до тебе'],
+  friendsTitle: ['Friends', 'Друзі'],
+  requestsOut:  ['Sent requests', 'Надіслані запити'],
+  accept:       ['Accept', 'Прийняти'],
+  decline:      ['No', 'Ні'],
+  waiting:      ['waiting', 'чекає'],
   reportPost:   ['Report this workout', 'Поскаржитись на тренування'],
   reportComment:['Report this comment', 'Поскаржитись на коментар'],
   reportUser:   ['Report @{h}', 'Поскаржитись на @{h}'],

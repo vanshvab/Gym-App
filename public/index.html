@@ -169,6 +169,8 @@ main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease
    contain` on the sheet stops the scroll chaining out of it to begin with. */
 html.sheet-open,body.sheet-open{overflow:hidden}
 html.sheet-open{scrollbar-gutter:stable}
+/* the guard's one-frame reset of a page left blurred (ui/shell.js scrimGuard) */
+html.unstick main,html.unstick .appbar{transition:none!important;transform:none!important;filter:none!important}
 #scrim,.sheet,.sheetc{overscroll-behavior:contain}
 body.sheet-open main{transform:scale(.94) translateY(8px);filter:brightness(.7) blur(3px);border-radius:18px;overflow:hidden}
 body.sheet-open .appbar{transform:scale(.94);filter:brightness(.7) blur(3px)}
