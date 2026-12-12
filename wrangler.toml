@@ -51,6 +51,8 @@ DEEPSEEK_MODEL = "deepseek-flash"
 # SECURITY.md, "Стелі витрат", explains each). Ivan's rule of 7 Dec: the light
 # models (Haiku, DeepSeek) have no allowance per person at all.
 #   AI_STRONG_DAY   calls a person a day on Sonnet and stronger models
+#   AI_BURST_JOB       parts of one import job a minute (the job is one request
+#                      for AI_BURST_MIN; every part still counts for the rest)
 #   AI_BURST_MIN/HOUR  calls one account a minute / an hour, any model: far
 #                   past a hand on a phone, far short of a script
 #   AI_USER_DAY_USD the most one account may spend in 24 h, any model: an
@@ -65,6 +67,7 @@ DEEPSEEK_MODEL = "deepseek-flash"
 AI_STRONG_DAY  = "30"
 AI_BURST_MIN   = "10"
 AI_BURST_HOUR  = "120"
+AI_BURST_JOB   = "30"
 AI_USER_DAY_USD = "2"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
@@ -164,6 +167,7 @@ DEEPSEEK_MODEL = "deepseek-flash"
 AI_STRONG_DAY  = "30"
 AI_BURST_MIN   = "10"
 AI_BURST_HOUR  = "120"
+AI_BURST_JOB   = "30"
 AI_USER_DAY_USD = "2"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"

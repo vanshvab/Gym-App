@@ -83,10 +83,9 @@ function net(url,init){
   const env={choices:[{message:{content:JSON.stringify(transcribe(doc))}}],usage:{prompt_tokens:Math.ceil(prompt.length/4),completion_tokens:800}};
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
-/* AI_BURST_MIN raised: the real guard (10 a minute) makes a long document
-   wait a minute between parts, which the phone does (PI_PACE, checked on its
-   own below) — here it would only make the test wait. */
-const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:'',AI_BURST_MIN:'100'};
+/* The real per-minute guard (AI_BURST_MIN 10): the parts of one import are
+   one job and count as one request (Ivan, 12 Dec), so 9+ parts do not wait. */
+const KEYS={DEEPSEEK_API_KEY:'sk-ds-test',DEEPSEEK_MODEL:'deepseek-chat',AI_IMPORT_KEY:'',AI_IMPORT_MODEL:''};
 
 async function wire(page,W){
   await page.route('**/api/**',async function(route){
@@ -191,6 +190,9 @@ for(const lang of ['en','uk']){
   });
   t(L+'every request was under the server\'s limit, and there were several',()=>{
     ok(SENT.length>1,'one request of '+SENT[0]);
+    /* more requests than the per-minute guard's 10, in one job: none waited
+       (a wait is 61 s; the whole read is under the page's 60 s budget) */
+    ok(SENT.length>10,'only '+SENT.length+' requests: the guard was never reached');
     SENT.forEach(n=>ok(n<=IMP.text,n+' > '+IMP.text));
   });
   t(L+'the reading said how far it got (n of N)',()=>ok(r.seen.some(s=>/(Reading|Читаю) \d+ (of|з) \d+/.test(s)),r.seen.slice(0,3).join(' | ')));
@@ -204,8 +206,8 @@ for(const lang of ['en','uk']){
 const cases=[
   ['a PDF of more pages than one read takes: says how many, and the most',makePdf(guide(60)),{},
     {en:/has 66 pages; one read takes up to 60/,uk:/66 с\., а за раз читаю до 60/}],
-  ['a scan (pictures of pages, no text): says so',makePdf([[],[],[]]),{},
-    {en:/no text in it, only pictures/,uk:/немає тексту, лише зображення/}],
+  /* a scan (pictures of pages, no text) is no longer refused: it is read page by
+     page as pictures (Ivan, 12 Dec) — test/pdf-scan-import.test.js */
   ['AI switched off for the account: says where to turn it on',PDF,{user:{consent:false}},
     {en:/AI reading is switched off/,uk:/Читання з AI вимкнено/}],
   ['the day\'s AI budget used up (the breaker): says so',PDF,{env:{AI_DAY_USD_MAX:'0.0000001'}},

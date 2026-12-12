@@ -40,6 +40,8 @@ export const USER_DAY_USD_FLOOR = 1;
 export function guardLimits(env) {
   return {
     perMin: num(env.AI_BURST_MIN, 10),
+    /* calls of ONE job in a minute — a job id is the client's word, so it is capped */
+    perJob: num(env.AI_BURST_JOB, 30),
     perHour: num(env.AI_BURST_HOUR, 120),
     userDayUsd: Math.max(USER_DAY_USD_FLOOR, num(env.AI_USER_DAY_USD, 2)),
   };
@@ -64,20 +66,32 @@ export async function aiGuard(env, me, own) {
   const oid = own && own.id || '';
   const one = own && !oid ? 1 : 0, mine = own ? (own.usd || 0) : 0;
   const rows = (await env.DB.prepare(
-    `SELECT created_at FROM ai_calls WHERE user_id = ?1 AND created_at > ?2 AND id != ?3 ORDER BY created_at DESC`
+    `SELECT created_at, id, job FROM ai_calls WHERE user_id = ?1 AND created_at > ?2 AND id != ?3 ORDER BY created_at DESC`
   ).bind(me.id, t - 3600e3, oid).all()).results || [];
   const r = await env.DB.prepare(
     'SELECT COALESCE(SUM(usd), 0) AS usd FROM ai_calls WHERE user_id = ?1 AND created_at > ?2'
   ).bind(me.id, t - 86400e3).first();
   /* rows: the account's other calls in the last hour, newest first */
-  const inMin = rows.filter(x => x.created_at > t - 60e3).length - one;
   const inHour = rows.length - one;
   /* a window of `span` ms holding `limit` calls frees when the limit-th
      newest of them leaves it */
-  const frees = (limit, span) => Math.max(1000, (rows[limit - 1 + one] ? rows[limit - 1 + one].created_at : t) + span - t);
+  const frees = (list, limit, span) => Math.max(1000, (list[limit - 1 + one] ? list[limit - 1 + one].created_at : t) + span - t);
+  /* The minute counts REQUESTS: the parts of one job (one PDF read in parts,
+     own.job) are one request, so a long document does not wait a minute
+     between its rounds (Ivan, 12 Dec). A part of a job already in the minute
+     adds nothing; a job of its own is capped at perJob calls a minute. The
+     hour, the day and the money count every call, as before. */
+  const minute = rows.filter(x => x.created_at > t - 60e3);
+  const seen = new Set(), reqs = [];
+  minute.forEach(x => { const k = x.job || x.id; if (!seen.has(k)) { seen.add(k); reqs.push(x); } });
+  const joins = !!(own && own.job && seen.has(own.job));
   let wait = 0;
-  if (inMin >= G.perMin) wait = Math.max(wait, frees(G.perMin, 60e3));
-  if (inHour >= G.perHour) wait = Math.max(wait, frees(G.perHour, 3600e3));
+  if (!joins && reqs.length - one >= G.perMin) wait = Math.max(wait, frees(reqs, G.perMin, 60e3));
+  if (joins) {
+    const mine = minute.filter(x => x.job === own.job);
+    if (mine.length >= G.perJob) wait = Math.max(wait, Math.max(1000, mine[G.perJob - 1].created_at + 60e3 - t));
+  }
+  if (inHour >= G.perHour) wait = Math.max(wait, frees(rows, G.perHour, 3600e3));
   if (wait) return { no: 'burst', retry: wait };
   if ((r.usd || 0) - mine >= G.userDayUsd) {
     await ownerAlert(env, 'share:' + me.id, `AI: one account reached its daily cap`,

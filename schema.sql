@@ -151,7 +151,10 @@ CREATE TABLE IF NOT EXISTS ai_calls (
   usd REAL,
   -- 'strong' (Sonnet, Opus and up: a generous allowance a day) or 'light'
   -- (Haiku, DeepSeek: none) — worker/index.js aiTier
-  tier TEXT
+  tier TEXT,
+  -- the job a call belongs to (one PDF import read in parts): the per-minute
+  -- guard counts a job once — worker/ai-guard.js aiGuard
+  job TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_ai_calls_user ON ai_calls(user_id, created_at);
 -- the whole app's spending for a day is a scan over time alone

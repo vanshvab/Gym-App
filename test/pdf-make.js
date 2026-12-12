@@ -2,7 +2,9 @@
    each with a JPEG (test/fixtures/avatar-32.jpg) and lines of text, one text
    run per line. No copyrighted guide goes into the repository (O16); the
    tests write their own documents with this.
-     makePdf([[line, line, …], …]) → Buffer                                   */
+     makePdf([[line, line, …], …]) → Buffer
+   A page given as {scan: Buffer} is that JPEG over the whole page and no text
+   at all — a scanned page (test/fixtures/scan-page.jpg is one we drew).     */
 const fs=require('fs'),path=require('path');
 const JPG=fs.readFileSync(path.join(__dirname,'fixtures','avatar-32.jpg'));
 function jpgSize(b){for(let i=2;i<b.length;){const m=b[i+1],len=b.readUInt16BE(i+2);if(m>=0xC0&&m<=0xC3)return{h:b.readUInt16BE(i+5),w:b.readUInt16BE(i+7)};i+=2+len}return{w:32,h:32}}
@@ -13,9 +15,19 @@ function makePdf(pages){
   const font=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
   const {w,h}=jpgSize(JPG);
   const img=add({head:'<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+JPG.length+' >>',bin:JPG});
+  /* every scan picture once, before the pages, so the page ids below stay counted */
+  const scans=new Map();
+  pages.forEach(pg=>{if(pg&&pg.scan&&!scans.has(pg.scan)){const z=jpgSize(pg.scan);
+    scans.set(pg.scan,add({head:'<< /Type /XObject /Subtype /Image /Width '+z.w+' /Height '+z.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.scan.length+' >>',bin:pg.scan}))}});
   const kids=[], pagesId=objs.length+1+pages.length*2;
   pages.forEach(lines=>{
     const esc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    if(lines&&lines.scan){
+      const c='q 612 0 0 792 0 0 cm /Im1 Do Q';
+      const cs=add({head:'<< /Length '+c.length+' >>',bin:Buffer.from(c)});
+      kids.push(add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 '+scans.get(lines.scan)+' 0 R >> >> /Contents '+cs+' 0 R >>'));
+      return;
+    }
     let c='q 300 0 0 200 156 560 cm /Im1 Do Q\nBT /F1 10 Tf 14 TL 54 530 Td\n';
     lines.forEach(l=>{c+='('+esc(l)+') Tj T*\n'});
     c+='ET';

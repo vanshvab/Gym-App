@@ -258,6 +258,49 @@ await t('a burst refused while a sibling part lets go says minutes, not an hour'
   ok(r.retry<60000,'told to wait '+Math.round(r.retry/60000)+' min');
   ok(Math.abs(r.retry-36000)<2500,'retry '+r.retry+' want ~36000');
 });
+/* One import job = one request for the per-minute guard (Ivan, 12 Dec): a
+   guide read in 20 parts does not wait a minute between rounds. Every other
+   ceiling still counts each call. */
+const JOB='3f2a9c1e-77aa-4b1e-9d2c-0b5e6f7a8c9d';
+await t('one job of 20 parts inside a minute: none refused by the minute guard (10)',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  const out=[]; for(let i=0;i<20;i++)out.push(await API.aiAsk(env,ME,'import','part '+i,{job:JOB}));
+  is(out.filter(r=>r.off).map(r=>r.limit),[],'refused: ');
+  is(DB.db.prepare("SELECT COUNT(*) n FROM ai_calls WHERE job='import:'||?").get(JOB).n,20,'every call is still in the ledger: ');
+});
+await t('another job in the same minute: the guard still holds (nine other requests + one job = ten)',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  for(let i=0;i<5;i++)await API.aiAsk(env,ME,'import','part '+i,{job:JOB});      /* one request */
+  history(DB,9,'claude-haiku-5-5','u1',3*1000);                                    /* nine more, 3…27 s back */
+  const r=await API.aiAsk(env,ME,'import','other',{job:'9b1d2c3e-0000-4000-8000-123456789abc'});
+  is([r.reason,r.limit],['limit','burst']);
+  const same=await API.aiAsk(env,ME,'import','part 6',{job:JOB});
+  ok(!same.off,'a part of the job already counted was refused: '+JSON.stringify(same));
+});
+await t('a job is capped at 30 calls a minute (AI_BURST_JOB): the 31st waits',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  const out=[]; for(let i=0;i<31;i++)out.push(await API.aiAsk(env,ME,'import','p'+i,{job:JOB}));
+  is(out.slice(0,30).filter(r=>r.off).length,0); is([out[30].reason,out[30].limit],['limit','burst']);
+  ok(out[30].retry<=60000&&out[30].retry>50000,'wait '+out[30].retry);
+});
+await t('the money still counts every part: the breaker stops a job mid-way',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  /* a Haiku part costs 1000 × 0.10 + 200 × 0.50 per million = $0.0002: twenty are $0.004, past a $0.002 breaker */
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10',AI_DAY_USD_MAX:'0.002'}),{DB});
+  const out=[]; for(let i=0;i<20;i++)out.push(await API.aiAsk(env,ME,'import','part '+i,{job:JOB}));
+  const first=out.findIndex(r=>r.off);
+  ok(first>0&&first<20,'never stopped, or stopped at once: '+first);
+  is(out[first].limit,'breaker');
+});
+await t('a job id that is not one (too short, odd characters) is ignored: the minute counts each call',async()=>{
+  PLAN={claude:'{"cols":{}}'};
+  const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10'}),{DB});
+  const out=[]; for(let i=0;i<11;i++)out.push(await API.aiAsk(env,ME,'import','x'+i,{job:'a b'}));
+  is(out.slice(0,10).filter(r=>r.off).length,0); is(out[10].limit,'burst');
+});
 await t('the hour\'s guard: the wait is until the oldest call that counts leaves the hour',async()=>{
   PLAN={claude:'{"cols":{}}'};
   const DB=makeDB(); const env=Object.assign(ENV({AI_BURST_MIN:'10',AI_BURST_HOUR:'120'}),{DB});

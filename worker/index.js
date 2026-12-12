@@ -393,7 +393,7 @@ async function aiMake(env) {
       hash TEXT PRIMARY KEY, kind TEXT NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL)`),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS owner_alerts (k TEXT PRIMARY KEY, at INTEGER NOT NULL)'),
   ]);
-  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT'])
+  for (const c of ['provider TEXT', 'model TEXT', 'tok_in INTEGER', 'tok_out INTEGER', 'usd REAL', 'tier TEXT', 'job TEXT'])
     await env.DB.prepare('ALTER TABLE ai_calls ADD COLUMN ' + c).run().catch(() => {});
 }
 /* The allowances, checked with the call's own reservation counted (`own`,
@@ -437,14 +437,17 @@ async function aiGuardRoom(env, me, own) {
    at worst a few are refused that could have squeezed in. `model` is the
    dearest the call may reach (it decides the tier). Returns { id } to go
    ahead, or { no, retry }. */
-async function aiReserve(env, me, kind, estUsd, model) {
+async function aiReserve(env, me, kind, estUsd, model, job) {
   const id = uid(), usd = estUsd || 0, tier = aiTier(model);
+  /* job: the parts of one import share it, and the per-minute guard counts
+     them as one request (Ivan, 12 Dec); every other ceiling counts each call. */
+  const jb = typeof job === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(job) ? kind + ':' + job : null;
   await env.DB.prepare(
-    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8)'
-  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier).run();
+    'INSERT INTO ai_calls (id,user_id,kind,created_at,provider,model,tok_in,tok_out,usd,tier,job) VALUES (?1,?2,?3,?4,?5,?6,0,0,?7,?8,?9)'
+  ).bind(id, me.id, kind, now(), 'reserved', model || '', usd, tier, jb).run();
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
-  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd });
+  const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb });
   if (no) { await aiRelease(env, id); return no; }
   return { id };
 }
@@ -557,7 +560,7 @@ async function aiAsk(env, me, kind, prompt, opt) {
   /* The tier of the dearest step: a route that may end on a strong model is
      counted against the strong allowance from the start. */
   const dear = steps.map(s => s.model).find(m => aiTier(m) === 'strong') || steps[0].model;
-  const seat = await aiReserve(env, me, kind, est, dear);
+  const seat = await aiReserve(env, me, kind, est, dear, opt.job);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry };
 
   /* What the earlier steps already cost: a reply that failed the caller's
