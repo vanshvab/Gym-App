@@ -181,13 +181,13 @@ function renderFriends(d){
   const who=f=>({pic:avaFor(f.handle,f.name,f.ava,'fava-lg'),label:esc(f.name),sub:'@'+esc(f.handle),raw:true,cls:'crewrow'});
   const more=(f,friend)=>'<button class="iconbtn" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(f.handle)+'\','+
     (friend?'name:\''+esc(f.name).replace(/'/g,'')+'\',':'')+'kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',16)+'</button>';
-  if(inc.length)h+='<div class="sectitle" style="margin-top:18px">Запити до тебе</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
-    end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">Прийняти</button>'+
-      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">Ні</button></span>'}))));
-  if(ok.length)h+='<div class="sectitle" style="margin-top:18px">Друзі</div>'+uiList(ok.map(f=>uiRow(Object.assign(who(f),{
+  if(inc.length)h+='<div class="sectitle" style="margin-top:18px">'+esc(t('crew.requestsIn'))+'</div>'+uiList(inc.map(f=>uiRow(Object.assign(who(f),{cls:'crewrow req',
+    end:more(f,false)+'<span class="reqact"><button class="btn sm primary" onclick="respondFriend(\''+esc(f.handle)+'\',true)">'+esc(t('crew.accept'))+'</button>'+
+      '<button class="btn sm ghost" onclick="respondFriend(\''+esc(f.handle)+'\',false)">'+esc(t('crew.decline'))+'</button></span>'}))));
+  if(ok.length)h+='<div class="sectitle" style="margin-top:18px">'+esc(t('crew.friendsTitle'))+'</div>'+uiList(ok.map(f=>uiRow(Object.assign(who(f),{
     end:'<button class="btn sm" onclick="openChat(\''+esc(f.handle)+'\')">'+esc(t('crew.message'))+'</button>'+more(f,true)}))));
-  if(out.length)h+='<div class="sectitle" style="margin-top:18px">Надіслані запити</div>'+uiList(out.map(f=>uiRow(Object.assign(who(f),{
-    end:'<span class="pill">чекає</span>'}))));
+  if(out.length)h+='<div class="sectitle" style="margin-top:18px">'+esc(t('crew.requestsOut'))+'</div>'+uiList(out.map(f=>uiRow(Object.assign(who(f),{
+    end:'<span class="pill">'+esc(t('crew.waiting'))+'</span>'}))));
   if(!fr.length)h+='<div class="empty"><b>Друзів ще немає</b><p class="sm">Додай когось за нікнеймом.</p></div>';
   /* Who is blocked, behind a tap; and, for the owner only, the reports to act on. */
   const extra=[];

@@ -310,6 +310,81 @@ if(typeof document!=='undefined')document.addEventListener('keydown',function(e)
 
    The offset is put back by hand too. Taking the scrollbar away can move the
    page on its own, and nothing else would notice. */
+
+/* ---- One owner of backdrops, and a guard that never leaves one behind ----
+   (Ivan, 11 Dec 23:45, twice: "the screen stays blurred after I changed the theme / closed a menu" -
+   "this must not happen anywhere").
+
+   Backdrops: renderSheet() above is the ONLY place a scrim is made (test/scrim-guard.test.js reads
+   the source and fails on a second one). A scrim lives and dies with its sheet: SHEET set <=> one
+   #scrim holding one visible sheet, and html/body carry sheet-open exactly then.
+
+   The guard checks that after anything that can disturb it - every redraw, a setting changed, the
+   page coming back from the background, a rotation, a sheet closing - and repairs what is wrong:
+     - a scrim with no sheet, or a second scrim, is removed;
+     - a sheet that is set but has no scrim is drawn again (re-attached);
+     - a scrim whose sheet is parked off the screen, or whose backdrop is left overridden, and
+       is not in the middle of its slide-out, is put back at rest;
+     - sheet-open with no sheet is taken off;
+     - the page (main, the bar) still blurred or scaled long after the last sheet went - a
+       transition iOS did not finish - is reset with the transitions switched off for one frame. */
+/* A monotonic clock: a changed or frozen wall clock must not decide whether a close is still sliding. */
+const scrimNow=()=>(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+let SCRIMCLOSING=0, SHEETGONE=-1e9, SCRIMTIMER=0, SCRIMRAF=0;
+/* The backdrop layer is released before it is removed: a compositor that keeps a removed
+   backdrop-filter layer painted (seen after the theme changed under an open sheet) has nothing to keep. */
+function scrimRelease(s){
+  try{s.style.webkitBackdropFilter='none';s.style.backdropFilter='none';void s.offsetHeight}catch(e){}
+  s.remove();
+}
+function scrimGuard(){
+  if(typeof document==='undefined'||!document.body)return false;
+  let fixed=false;
+  const own=document.getElementById('scrim');
+  document.querySelectorAll('.scrim,#scrim').forEach(function(e){
+    if(e!==own||!SHEET){scrimRelease(e);fixed=true}
+  });
+  const live=SHEET?document.getElementById('scrim'):null;
+  if(SHEET&&!live){renderSheet();fixed=true}
+  else if(live&&scrimNow()>=SCRIMCLOSING){
+    const sh=live.querySelector('.sheet'), r=sh&&sh.getBoundingClientRect();
+    const away=!sh||(r&&r.top>=window.innerHeight-4)||(sh.style.transform&&sh.style.transform!=='none');
+    if(away||live.style.background){sheetAtRest(live);fixed=true}
+  }
+  const locked=document.documentElement.classList.contains('sheet-open')||document.body.classList.contains('sheet-open');
+  if(!SHEET&&locked){sheetState(false);fixed=true}
+  else if(SHEET&&!locked){sheetState(true);fixed=true}
+  if(!SHEET&&!locked&&scrimNow()-SHEETGONE>800){
+    const bad=['main','.appbar'].some(function(q){const e=document.querySelector(q);return e&&/blur/.test(getComputedStyle(e).filter||'')});
+    if(bad){
+      ['main','.appbar'].forEach(function(q){const e=document.querySelector(q);if(e&&e.style){e.style.filter='';e.style.transform=''}});   // an inline leftover
+      const h=document.documentElement;h.classList.add('unstick');void h.offsetHeight;
+      setTimeout(function(){h.classList.remove('unstick')},50);
+      fixed=true;
+    }
+  }
+  return fixed;
+}
+/* Looked at again once a transition has had time to finish, and on the next frame after any change. */
+function scrimGuardLater(){
+  if(typeof window==='undefined')return;
+  clearTimeout(SCRIMTIMER);SCRIMTIMER=setTimeout(scrimGuard,900);
+  scrimGuardSoon();
+}
+function scrimGuardSoon(){
+  if(typeof window==='undefined'||SCRIMRAF)return;
+  const run=function(){SCRIMRAF=0;scrimGuard()};
+  SCRIMRAF=typeof requestAnimationFrame==='function'?requestAnimationFrame(run):setTimeout(run,16);
+}
+if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined'){
+  new MutationObserver(scrimGuardSoon).observe(document.body||document.documentElement,{childList:true});
+  new MutationObserver(scrimGuardSoon).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme','lang']});
+  /* A page left blurred has no event to announce it: a slow look every 2 s (a few selectors and two style reads). */
+  const beat=setInterval(scrimGuard,2000);if(beat&&beat.unref)beat.unref();
+  ['visibilitychange','pageshow','resize','orientationchange'].forEach(function(n){
+    (n==='visibilitychange'?document:window).addEventListener(n,scrimGuardLater);
+  });
+}
 let SHEETY=0, SHEETLOCK=false;
 function sheetState(on){
   on=!!on;
@@ -319,10 +394,12 @@ function sheetState(on){
   if(!on&&SHEETLOCK&&typeof window!=='undefined'&&typeof window.scrollTo==='function'&&
      Math.abs((window.scrollY||0)-SHEETY)>1)window.scrollTo(0,SHEETY);
   SHEETLOCK=on;
+  if(!on)SHEETGONE=scrimNow();
+  scrimGuardLater();
 }
 function renderSheet(){
   let s=$('#scrim');
-  if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();s.remove()}
+  if(s){if(s.__drag&&s.__drag.abort)s.__drag.abort();scrimRelease(s)}
   sheetState(!!SHEET);
   if(typeof navHistory==='function')navHistory();   // a sheet is a step the browser's back can take (ui/nav.js)
   if(!SHEET){camGuard();return}
@@ -399,6 +476,7 @@ function dragToClose(scrim){
     y0=null; sh.classList.remove('dragging');
     if(far||fast){
       sh.style.transform='translateY(100%)';scrim.style.background='rgba(0,0,0,0)';
+      SCRIMCLOSING=scrimNow()+600;          // the slide-out is on purpose: the guard leaves it alone this long
       setTimeout(sheetSoftClose,180);
     }else{ sh.style.transform='';scrim.style.background='' }
   };
