@@ -81,39 +81,12 @@ function coachWeekLength(m){
 }
 
 /* ---------- is a lift moving ----------
-   Only the lifts of the active plan — or, with no plan, the ones trained in
-   the last six weeks. Each is read over its sessions of the last eight
-   weeks, leaving out what was easy on purpose: a deload week, a recovery
-   session, and the first week of a block, which starts well short of
-   failure. Like is compared with like: when every session has its RIR the
-   estimate uses it, and when some do not, none does — otherwise a set that
-   merely had its RIR written down would look like a stronger one.
-
-   Four sessions are needed: the best of the last three against the best
-   before them. One more rep at ten reps moves the estimate by 2.5 %, so
-   "no gain" is anything within 1 %, and "falling" is 5 % down — two reps.  */
-const COACH_LIFT_DAYS=56, COACH_LIFT_RECENT=42, COACH_LIFT_MIN=4;
-function coachLiftTrend(exId){
-  const since=addDays(today(),-COACH_LIFT_DAYS);
-  const rows=[];
-  ST.sessions.forEach(s=>{
-    if(s.date<since)return;
-    const mm=s.mesoId&&ST.mesos.find(x=>x.id===s.mesoId);
-    if(mm&&(isDeload(mm,s.week)||(!mm.plain&&s.week===1)))return;
-    const en=(s.entries||[]).find(e=>e.exId===exId&&!e.rec&&workSets(e).length); if(!en)return;
-    const top=topSet(en,s.date); if(!top||!(top.e1rm>0))return;
-    const ctx={exId:exId,date:s.date};
-    rows.push({date:s.date,at:s.started||0,rated:setRIR(top)!=null,full:top.e1rm,
-      bare:Math.max.apply(null,workSets(en).map(x=>e1rm(loadIn(x,ctx),x.reps,0)))});
-  });
-  if(rows.length<COACH_LIFT_MIN)return null;
-  rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
-  if(rows[rows.length-1].date<addDays(today(),-COACH_LIFT_RECENT))return null;
-  const rated=rows.every(r=>r.rated), v=rows.map(r=>rated?r.full:r.bare);
-  const ref=Math.max.apply(null,v.slice(0,-3)), now=Math.max.apply(null,v.slice(-3));
-  if(!(ref>0))return null;
-  return{n:rows.length,ref,now,state:now<ref*0.95?'down':(now<=ref*1.01?'flat':'up')};
-}
+   liftTrend() in domain/training.js: the one rule the weekly report and the
+   progress list read too (it used to be three rules that disagreed on 58 % of
+   the owner's real lifts). Only the lifts of the active plan — or, with no
+   plan, the ones trained in the last six weeks — are looked at. */
+const COACH_LIFT_RECENT=LIFT_RECENT;
+function coachLiftTrend(exId){return liftTrend(exId)}
 /* The lifts to look at. */
 function coachLiftIds(m){
   const ids={};
