@@ -123,6 +123,23 @@ t('a weigh-in corrected on one device is not put back by a device that was behin
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.find(x=>x.date===X.today()).kg,82.4,n+' today\'s weight: ');
   for(const [n,X] of [['A',A],['B',B]])is(X.ST.profile.bw.length,BW.length,n+' weigh-ins: ');
 });
+/* ---------- P0-3: one activity from a watch, one record ---------- */
+t('a ride fetched from Garmin on two devices before they sync is counted once',async()=>{
+  const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
+  const rides=G.acts.filter(a=>a.type==='bike').slice(-3);              // three real rides, as Garmin sent them
+  const rec=rides.map(a=>({kind:'activity',source:'garmin_starter',data:a}));
+  const W=await world(), A=W.dev(); A.ST.profile.name='Ivan'; A.save(); await A.syncNow(true);
+  const B=W.dev(); await B.syncNow(true);
+  A.garminApply(rec); B.garminApply(rec);
+  await A.syncNow(false); await B.syncNow(false); await A.syncNow(true); await B.syncNow(true);
+  const d=rides[2].date, minutes=rides.filter(r=>r.date===d).reduce((n,r)=>n+r.dur,0);   // from the fixture
+  for(const [n,X] of [['A',A],['B',B]]){
+    is(X.ST.activities.length,3,n+' activities: ');
+    is(X.ST.activities.map(a=>a.id).sort(),A.ST.activities.map(a=>a.id).sort(),n+' the same records on both: ');
+    is(X.fuelEndurMin(d),minutes,n+' endurance minutes on '+d+': ');
+  }
+});
+
 if(require.main===module)setImmediate(async()=>{
   for(const [n,f] of T){try{await f();pass++;console.log('PASS '+n)}
     catch(e){fail++;console.log('FAIL '+n+': '+(e.stack||e.message).split('\n').slice(0,3).join(' | '))}}
