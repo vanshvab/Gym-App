@@ -1,5 +1,5 @@
 {
- "next": 28,
+ "next": 29,
  "tickets": [
   {
    "n": 23,
@@ -45,6 +45,15 @@
    "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
    "subject": "Timing tests get the machine alone instead of being retried: tr-engine and logger-keyboard are @serial. Both went red in merge-queue batches and green alone (12 Dec): tr-engine holds the trie walk to 400 ms at 4x CPU, logger-keyboard reads the scroll glide frame by frame - next to two other browsers they measured the load, not the app. A budget relative to a baseline in the same page was measured and is not stable under load either (walk/baseline 5 to 16 with three CPU burners), so the measurement moves instead: a test that writes '@serial: <why>' at the start of a line in its first lines runs after the parallel ones, one at a time, with nothing beside it; its assertions are unchanged and it runs once (no green-on-retry, decision 12 Dec 01:38). test/run-tests-serial.test.js (4, the real runner on probe files): two @serial files each start only after every other file ended and never beside each other, unmarked files still overlap, a failing @serial file is reported once, both tests carry the mark; mutations no serial lane and the serial files run together each red. CLAUDE.md: the rule in Before pushing.",
    "at": 1797177621500
+  },
+  {
+   "n": 28,
+   "id": "vm-32255-1797178373471",
+   "who": "vm:32255",
+   "head": "d4a8fd085a6ada5d489f3d08fb7fcd226a4eb9be",
+   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
+   "subject": "T50: a guide written week by week comes in as what it is, not 48 separate days. domain/program-format.js is the prototype's format.js (design/redesign/prototype/program-format) moved unchanged inside one name, PROGF (its helpers would clash with app globals): readers, normalize, compat, style, weekView; the sameAs pass factored into link(). Added for the import: fromDays (the reader's days with block/week/deload/restAfter -> the program shape), summary (the check screen's numbers), blockPlan (a block as the app's mesocycle: days of its first working week, the author's sets per working week (wk) and deload (dlw), the reserve from the written RPE; fits=false with the week where movements change). The AI schema (domain/import-structure.js) and prompt (worker/import-ai.js, 🛡 zone, minimal: the reader must be told to keep weeks; cache key v3) carry block, week, deload, restAfter per day and rpeLast, technique per row - all optional, old answers still valid. data/program-import.js keeps them through the parts merge (a block title printed once carries to later parts), piFromStructure and programDraft; draftToPlan turns each block into ONE mesocycle (weeks = working weeks, wk/dlw, startRIR/endRIR) and later blocks into a queue; the check screen gets an 'In the document' card and 'Week n' on each day. 🏋 zone, minimal and needed for the written sets to reach the mesocycle: domain/meso.js newMeso uses a slot's wk/dlw while week 1 reads as written; ui/screen-meso.js planState carries weeks/startRIR/endRIR/queue; ui/screen-onboard.js runStartNow files queued blocks as switched-off plans in the same folder. Tests: test/program-format.test.js (check.js's hand-worked reader cases, a 12-week guide = 12 weeks/48 trainings/144 rows/1 deload, blockPlan wk 3,3,4,4,4,5,5,5,5,6,6 dlw 2 RIR 3->1, sameAs, two blocks, a movement change does not fit, 3 000 random programs as a property); test/program-weeks-import.test.js (real app + real Worker, en/uk: hand-built 12-week PDF -> check screen 12/48/144/1 mesocycle, plan 4 days x 11 weeks, started mesocycle ws/dl/rirs, reload, second device from the server, two blocks -> queue) - red on the old code with 48 days; pdf-long-import: block carry-over. Mutations (wk ignored, wk from week 1, no carry-over, no queue) each turn tests red. test/pdf-make.js: the hand-built PDF shared by the import tests.",
+   "at": 1797178375417
   }
  ],
  "holder": {
