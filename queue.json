@@ -1,5 +1,5 @@
 {
- "next": 49,
+ "next": 50,
  "tickets": [
   {
    "n": 34,
@@ -117,6 +117,15 @@
    "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
    "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
    "at": 1797186853729
+  },
+  {
+   "n": 49,
+   "id": "vm-31856-1797188749540",
+   "who": "vm:31856",
+   "head": "eacc67d0cbf0063b967c7a13a9af5c3febd0852c",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
+   "at": 1797188750333
   }
  ],
  "holder": {
