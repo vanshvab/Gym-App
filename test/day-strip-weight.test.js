@@ -35,7 +35,7 @@ const draw=(pg,a)=>pg.evaluate(a=>{
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page,L=lang+' '+vw[0]+': ';
     await t(L+'weight tile to log, then today\'s number with a tick',async()=>{
-      let r=await draw(pg,{kg:0,kcal:2400});ok(r.w,'no weight tile');ok(/Log|Записати/.test(r.weight),'not "Log": '+r.weight);
+      let r=await draw(pg,{kg:0,kcal:2400});ok(r.w,'no weight tile');ok(/Log weight|Додати вагу/.test(r.weight),'not "Log weight": '+r.weight);
       r=await draw(pg,{kg:84.3,kcal:2400});ok(r.w,'the weight tile vanished once logged');
       ok(/84[.,]3/.test(r.weight),'number missing: '+r.weight);ok(r.tick,'no tick');
     });
@@ -65,6 +65,42 @@ const draw=(pg,a)=>pg.evaluate(a=>{
         ok(r.stripH<=96,'strip is '+r.stripH+' px');
         ok(Math.max(...r.heights)-Math.min(...r.heights)<=1,'card heights differ: '+r.heights);
         ok(r.btnH>=44,'action button '+r.btnH+' px')}
+    });
+    await t(L+'a redraw nobody tapped for (renderBg: sync, timer) leaves the strip on the card it was on (Ivan, 12 Dec: it jumped back to the first card)',async()=>{
+      await draw(pg,{kg:84.3,kcal:2400});
+      const r=await pg.evaluate(async()=>{
+        const row=()=>document.querySelector('.hday-strip'),cards=()=>[...row().querySelectorAll('.hday-card')];
+        const at=i=>row().scrollTo({left:cards()[i].offsetLeft-cards()[0].offsetLeft,behavior:'instant'});
+        const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const seen=()=>{const b=row().getBoundingClientRect();return cards().findIndex(c=>{const x=c.getBoundingClientRect();return x.left>=b.left-1&&x.left<b.left+60})};
+        const out=[];
+        for(const i of[2,1]){at(i);await frame();const before=seen();
+          renderBg();await frame();await new Promise(r=>setTimeout(r,1100));
+          out.push({want:i,before:before,after:seen(),x:Math.round(row().scrollLeft)})}
+        return out}).catch(e=>{throw e});
+      for(const o of r)ok(o.after===o.want&&o.before===o.want,'after a background redraw the strip shows card '+o.after+', it was on '+o.want+' (scrollLeft '+o.x+')');
+    });
+    await t(L+'no work per frame: the strip has no scroll handler, and no neighbouring card is cut at the left edge at any stop',async()=>{
+      await draw(pg,{kg:84.3,kcal:2400});
+      const r=await pg.evaluate(async()=>{
+        const row=document.querySelector('.hday-strip'),cards=[...row.querySelectorAll('.hday-card')];
+        const out={handler:!!(row.onscroll||row.getAttribute('onscroll')),slivers:[]};
+        for(let i=0;i<cards.length;i++){row.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:'instant'});
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          cards.forEach((c,j)=>{if(j>=i)return;const x=c.getBoundingClientRect();if(x.right>1)out.slivers.push(i+':'+j+':'+Math.round(x.right))})}
+        return out});
+      ok(!r.handler,'a scroll handler on the strip');ok(r.slivers.length===0,'a card to the left is cut at an edge: '+r.slivers);
+    });
+    await t(L+'every card says what it is, shows the figure and names its action; the weight card: title, last or today\'s weight with its date, "Log weight"',async()=>{
+      let r=await draw(pg,{kg:0,kcal:2400});
+      const txt=await pg.evaluate(()=>[...document.querySelectorAll('.hday-card')].map(c=>({k:c.dataset.k,title:(c.querySelector('.hday-t')||{}).textContent,fig:(c.querySelector('.hday-v')||{}).textContent,act:c.querySelector('.hday-act').textContent})));
+      ok(txt.every(x=>x.title&&x.fig&&x.act),'a card lacks title, figure or action: '+JSON.stringify(txt));
+      const w=txt.find(x=>x.k==='weight');
+      ok(/^(Weight|Вага)$/.test(w.title),'weight title: '+w.title);
+      ok(/Log weight|Додати вагу/.test(w.act),'weight action: '+w.act);
+      r=await draw(pg,{kg:84.3,kcal:2400});
+      const w2=await pg.evaluate(()=>{const c=document.querySelector('.hday-card[data-k=weight]');return c.textContent});
+      ok(/84[.,]3/.test(w2),'today\'s weight missing: '+w2);
     });
     await t(L+'a tap on the weight puts the cursor in the field',async()=>{
       await draw(pg,{kg:84.3,kcal:2400});
