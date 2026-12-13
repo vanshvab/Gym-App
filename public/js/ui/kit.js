@@ -267,21 +267,34 @@ function scopeSet(key,val,was){
 /* A tab's pinned switch lives IN the app bar, as its second row (index.html, .appbar.seg): one sticky layer, so
    nothing can drift between header and switch and nothing shows through between them (P0, 12 Dec). render()
    calls this right after the page is drawn; the strip's sideways scroll is carried over when the same switch
-   is drawn again. A tab whose header is hidden gets the bar back with only this row (.segonly). */
+   is drawn again. A tab whose header is hidden gets the bar back with only this row (.segonly).
+   A row pinned under the switch (uiPin — the food diary's strip of days, Ivan 13 Dec) is one more row of the same
+   bar, by the same rule: never a sticky layer of its own. Its height is fixed in CSS (--prow), so nothing measured
+   can move the bar. Its own sideways scroll is recorded as it happens (PINX), for the screen it was made on, and
+   carried across redraws; a strip carried that way is marked data-kept so its screen does not re-centre it. One
+   pinned row per screen. */
+const PINX={};
+const pinWhere=()=>(typeof TAB!=='undefined'?TAB:'')+'/'+(typeof NAV!=='undefined'&&NAV.length?NAV[NAV.length-1].screen:'');
+function uiPin(html){return'<div class="k-pinrow">'+html+'</div>'}
 function segDock(){
   const bar=document.querySelector('.appbar'), slot=document.getElementById('barSeg'), v=document.getElementById('view');
   if(!bar||!slot||!v)return;
   const was=slot.querySelector('.k-segstrip'), wid=was?was.id:null, wx=was?was.scrollLeft:0;
-  const pin=v.querySelector('.k-segbar');
+  const pin=v.querySelector('.k-segbar'), row=v.querySelector('.k-pinrow');
   slot.textContent='';
-  if(!pin){bar.classList.remove('hasseg','segonly');return}
+  if(!pin&&!row){bar.classList.remove('hasseg','haspin','segonly');return}
   const hidden=bar.classList.contains('hide');
-  /* A mark where it stood, so a background redraw that keeps the page as it
-     is (app.js viewPut) can put it back and compare like with like. */
-  pin.parentNode.replaceChild(document.createComment('segdock'),pin);
-  slot.appendChild(pin);
-  bar.classList.remove('hide');bar.classList.add('hasseg');bar.classList.toggle('segonly',hidden);
-  const s=pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
+  /* A mark where each stood, so a background redraw that keeps the page as it
+     is (app.js viewPut) can put them back and compare like with like. */
+  if(pin){pin.parentNode.replaceChild(document.createComment('segdock'),pin);slot.appendChild(pin)}
+  if(row){row.parentNode.replaceChild(document.createComment('pindock'),row);slot.appendChild(row)}
+  bar.classList.remove('hide');bar.classList.toggle('hasseg',!!pin);bar.classList.toggle('haspin',!!row);bar.classList.toggle('segonly',hidden);
+  const s=pin&&pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
+  if(row){const here=pinWhere();row.querySelectorAll('[id]').forEach(function(e){
+    const k=PINX[e.id];
+    if(k&&k.at===here){e.scrollLeft=k.x;e.dataset.kept='1'}else delete PINX[e.id];
+    if(!e.__pinx){e.__pinx=1;e.addEventListener('scroll',function(){PINX[e.id]={x:e.scrollLeft,at:pinWhere()}},{passive:true})}
+  })}
 }
 /* Which item was live before a tap, so the pill can slide from it once the switch is drawn again. Read in the
    capture phase, before the item's own onclick redraws the screen. */

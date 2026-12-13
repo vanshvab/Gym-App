@@ -138,6 +138,9 @@ function ntGhost(v){
     const c=head.cloneNode(true);
     c.style.cssText='position:absolute;margin:0;top:'+hr.top+'px;left:'+(hr.left-vr.left)+'px;width:'+hr.width+'px;transform:none;filter:none';
     v.appendChild(c);
+    /* A copy starts unscrolled: a strip docked in the bar (a tab's switch, the diary's days) keeps its swipe. */
+    const src=head.querySelectorAll('*'), dst=c.querySelectorAll('*');
+    for(let i=0;i<src.length&&i<dst.length;i++)if(src[i].scrollLeft>0)dst[i].scrollLeft=src[i].scrollLeft;
   }
   ntQuiet(v);
   /* The number pad belongs to a field of the page being left: it goes now,

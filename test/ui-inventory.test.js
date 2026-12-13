@@ -104,10 +104,12 @@ async function collect(){
       const keys=await pg.evaluate(function(o){
         const root=document.querySelector(o.root)||document.getElementById('view');
         let k=window.__INV({root:root,screen:o.screen});
+        /* what a screen docks into the app bar (segDock: its pinned switch, its pinned row) is that screen's */
+        const dock=!o.sheet&&document.getElementById('barSeg');if(dock&&dock.children.length)k=k.concat(window.__INV({root:dock,screen:o.screen}));
         if(o.shell){const sh=document.querySelectorAll('nav.tabbar,#appbar,.appbar');
           sh.forEach(function(n){k=k.concat(window.__INV({root:n,screen:'shell'}))})}
         return k;
-      },{root:sheet?'#scrim':(S.root||'#view'),screen:S.id,shell:!shell});
+      },{root:sheet?'#scrim':(S.root||'#view'),screen:S.id,shell:!shell,sheet:sheet});
       shell=true; keys.forEach(function(k){found.add(k)});
     }catch(e){broken.push(S.id+': '+String(e.message).slice(0,80))}
     if(sheet)await pg.evaluate(function(){if(SHEET)closeSheet()});
