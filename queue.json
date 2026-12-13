@@ -1,5 +1,5 @@
 {
- "next": 26,
+ "next": 27,
  "tickets": [
   {
    "n": 22,
@@ -36,6 +36,15 @@
    "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
    "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
    "at": 1797177191972
+  },
+  {
+   "n": 26,
+   "id": "vm-17139-1797177215949",
+   "who": "vm:17139",
+   "head": "6c18fe06f435d3d107e2695d34b44701cb09ffbb",
+   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
+   "subject": "P0 nothing pinned shakes: the mode switch is a row OF the app bar, not a sticky layer of its own (Ivan, 12 Dec 00:10, iPhone, beta, Sport > Gym: 'why does it SHAKE when scrolling?'). Cause (c9ceb4c): the pinned switch was a second position:sticky layer 8 px under the sticky .appbar. An iPhone composites two sticky layers apart and they drift 1-3 px against each other while the page scrolls - the logger's totals shook the same way and were moved into the bar on 7 Dec (index.html says so) - and the 8 px between them showed the page scrolling through above the switch (coordinator measured the pill at 366/368, 225/227 between frames). Fix: kit.js segDock() moves a tab's pinned switch into #barSeg, a new row of the header (index.html), right after the page is drawn (app.js, one line beside segSettle); the bar is one layer, solid under its whole height, its height fixed in CSS (--sbar = capsule + foot), no JS on scroll. A tab whose header is hidden (Food, Analytics) gets the bar back with only this row (.segonly). The sideways scroll of the strip is carried across redraws. The class is hasseg (the old global .seg rule matched 'seg'). New global test/sticky-steady.test.js: every tab of both designs (each mode of Sport/Food/Analytics), the logger, SE/13/Pro Max en + 13 uk: (1) one top-pinned layer, the app bar - a second sticky layer is the iPhone drift a desktop browser cannot show; (2) nothing but the bar, the pinned element or the page background between the header and anything pinned (elementFromPoint across the band); (3) small one-frame steps and touch flings (Input.synthesizeScrollGesture): every pinned or fixed element's top read each animation frame never moves > 0.5 px once pinned, the bar's height never changes. 168 checks; the c9ceb4c code put back is red on 56 (both the second layer and content at y 76 under the header). seg.test and glass.test read the switch in the app bar.",
+   "at": 1797177216977
   }
  ],
  "holder": {
