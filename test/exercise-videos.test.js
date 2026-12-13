@@ -34,9 +34,10 @@ vm.runInContext('globalThis.__o={CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exV
 const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel}=ctx.__o;
 const byId={};CAT.forEach(e=>byId[e.id]=e);
 
-/* How many movements were verified on 11 Dec (159 of the catalogue). A later
-   batch raises this number in the same commit; it never goes down. */
-const FLOOR=159;
+/* How many movements were verified: 159 on 11 Dec, 206 on 13 Dec (batch 2,
+   PureGym demonstrations). A later batch raises this number in the same
+   commit; it never goes down. */
+const FLOOR=206;
 const TODAY=new Date().toISOString().slice(0,10);
 
 (async()=>{
