@@ -1,6 +1,27 @@
 /* OVERHUMAN — strings: the crew's Clean look in the beta (ui/crew-look.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('crewlook',{
+  /* Add a friend (full-screen page) and the invite link */
+  message:     ['Message', 'Написати'],
+  nickPh:      ['Nickname', 'Нікнейм'],
+  nickHow:     ['Type the whole nickname of the person you want to add. Nobody can be found by a few letters.', 'Введи нікнейм повністю. За кількома літерами нікого не знайти.'],
+  looking:     ['Looking…', 'Шукаю…'],
+  nobody:      ['Nobody has the nickname @{h}.', 'Нікнейма @{h} немає.'],
+  inviteSub:   ['Your personal link: share it, copy it or show the QR code', 'Твій особистий лінк: поділись, скопіюй або покажи QR-код'],
+  inviteHow:   ['Whoever opens your link and signs in is asked once, and then you are friends.', 'Хто відкриє твій лінк і ввійде, отримає одне запитання — і ви друзі.'],
+  qr:          ['QR code of your invite link', 'QR-код твого лінка-запрошення'],
+  shareBtn:    ['Share', 'Поділитися'],
+  copy:        ['Copy link', 'Скопіювати лінк'],
+  copyNo:      ['The phone did not let the link be copied. Press and hold it to copy.', 'Телефон не дав скопіювати. Натисни й потримай лінк, щоб скопіювати.'],
+  newLink:     ['New link', 'Новий лінк'],
+  newLinkQ:    ['Make a new link?', 'Зробити новий лінк?'],
+  newLinkWhat: ['The link you sent before stops working at once. Friends you already have stay.', 'Попередній лінк одразу перестане працювати. Друзі, які вже є, лишаться.'],
+  newLinkDone: ['New link ready', 'Новий лінк готовий'],
+  invQ:        ['{name} invited you', '{name} запрошує тебе'],
+  invWhat:     ['Become friends? You will see each other\'s workouts and can write to each other.', 'Стати друзями? Ви бачитимете тренування одне одного й зможете листуватися.'],
+  invYes:      ['Become friends', 'Стати друзями'],
+  invNo:       ['Not now', 'Не зараз'],
+  invGone:     ['This invite link no longer works. Ask for a new one.', 'Цей лінк-запрошення більше не працює. Попроси новий.'],
   /* the person */
   messageTo:   ['Message {name}', 'Написати: {name}'],
   you:         ['You', 'Ти'],

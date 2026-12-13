@@ -451,3 +451,13 @@ CREATE TABLE IF NOT EXISTS mcp_grants (id TEXT PRIMARY KEY, user_id TEXT NOT NUL
 CREATE INDEX IF NOT EXISTS idx_mcp_grants_user ON mcp_grants(user_id, revoked_at);
 CREATE TABLE IF NOT EXISTS mcp_tokens (hash TEXT PRIMARY KEY, grant_id TEXT NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER);
 CREATE INDEX IF NOT EXISTS idx_mcp_tokens_grant ON mcp_tokens(grant_id);
+
+-- Invite links (worker/invite.js): one live token per person; revoking stamps revoked_at and issues a new one.
+CREATE TABLE IF NOT EXISTS invite_links (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, revoked_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_invite_links_user ON invite_links(user_id, revoked_at);
+-- Who brought whom: written once for a new account, never changed (referral rewards read it later).
+CREATE TABLE IF NOT EXISTS invite_attr (user_id TEXT PRIMARY KEY, invited_by TEXT NOT NULL, token TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_invite_attr_by ON invite_attr(invited_by, at);
+-- Per-person limits for social calls (accepting invites, nickname lookups).
+CREATE TABLE IF NOT EXISTS social_hits (user_id TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_social_hits ON social_hits(user_id, kind, at);

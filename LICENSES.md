@@ -250,3 +250,12 @@ MIT license
 Copyright (c) 2017 sql.js authors (see AUTHORS)
 ```
 The full notice is `public/js/vendor/sqljs-1.17.0/LICENSE`.
+
+## qrcode-generator — the invite QR code
+
+`public/js/vendor/qrcode-generator-2.0.4.js` is `dist/qrcode.js` of
+`qrcode-generator` 2.0.4 by Kazuhiko Arase, MIT licence (the notice is kept at
+the top of the file), unmodified. It draws the QR code of a personal invite link
+on the phone (ui/crew-look.js), so the link never goes to a third-party QR
+service. Loaded only when the invite sheet opens. "QR Code" is a registered
+trademark of DENSO WAVE INCORPORATED.

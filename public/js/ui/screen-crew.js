@@ -239,6 +239,7 @@ function inviteFromUrl(){
 /* Called from the render loop: the sheet needs an account, and that may only
    arrive after the sign-in round trip. */
 function inviteFlush(){
+  if(typeof clInvFlush==='function')clInvFlush();   // a personal invite link (ui/crew-look.js)
   if(!ADDWANT||!CL().token||!CL().user)return;
   const h=ADDWANT; ADDWANT=null;
   if(h===(CL().user.handle||'').toLowerCase()){toast(t('crew.ownLink'));return}
@@ -607,5 +608,6 @@ function cancelInvite(id){
 document.addEventListener('DOMContentLoaded',function(){
   if(/^#t=/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);
   inviteFromUrl();
-  if(ADDWANT&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
+  if(typeof clInvFromUrl==='function')clInvFromUrl();
+  if((ADDWANT||(ST.settings&&ST.settings.invTok))&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
 });
