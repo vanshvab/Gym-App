@@ -578,4 +578,19 @@ strings('food',{
   ruleStart:    ['The model starts from 3 logged days and 2 weigh-ins on different days.', 'Модель почне рахувати від 3 записаних днів і 2 зважувань у різні дні.'],
   ruleWizard:   ['Phase saved. Targets start from an estimate and follow your own days from 3 logged days of food and 2 weigh-ins. Until then, log food and weigh yourself.',
                  'Фазу збережено. Цілі стартують з оцінки й ідуть за твоїми днями від 3 записаних днів їжі й 2 зважувань. До того записуй їжу й зважуйся.'],
+
+  /* the incomplete-day rule, said on the day (ui/screen-food.js dayJudgeNote) */
+  dayOutTitle:  ['This day is left out of the calculations', 'Цей день не йде в розрахунки'],
+  dayOutMe:     ['You marked this day as incomplete.', 'Цей день позначено як неповний вручну.'],
+  dayOutLow:    ['{kcal} kcal logged; a usual full day around then is about {ref}. A day counts from {min} kcal, 60 % of a usual one: under that, something was probably not logged. A day when you really ate little looks the same, so it is your call.',
+                 'Записано {kcal} ккал; звичний повний день тоді — близько {ref}. День рахується від {min} ккал, це 60 % звичного: менше — схоже, щось не записано. Так само виглядає день, коли справді мало їси, тож вирішувати тобі.'],
+  dayOutOne:    ['{kcal} kcal logged, all in one go; a usual full day around then is about {ref}. A day entered at once counts from {min} kcal, 85 % of a usual one: under that, it is more likely one meal than the whole day.',
+                 'Записано {kcal} ккал, усе за один раз; звичний повний день тоді — близько {ref}. День, унесений одним разом, рахується від {min} ккал, це 85 % звичного: менше — це радше один прийом їжі, ніж увесь день.'],
+  dayOutNoRef:  ['{kcal} kcal logged. It looks like not everything is in. A day when you really ate little looks the same, so it is your call.',
+                 'Записано {kcal} ккал. Схоже, записано не все. Так само виглядає день, коли справді мало їси, тож вирішувати тобі.'],
+  dayCountBtn:  ['This was the whole day — count it', 'Це весь день — рахувати'],
+  dayInMe:      ['You marked this day as complete.', 'Цей день позначено як повний вручну.'],
+  dayInBack:    ['Back to the estimate', 'Повернути оцінку'],
+  dayInAsk:     ['Not everything logged?', 'Записано не все?'],
+  dayInOut:     ['Don’t count this day', 'Не рахувати цей день'],
 });
