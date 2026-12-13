@@ -1,5 +1,5 @@
 {
- "next": 62,
+ "next": 63,
  "tickets": [
   {
    "n": 58,
@@ -27,6 +27,15 @@
    "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
    "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
    "at": 1797200816408
+  },
+  {
+   "n": 62,
+   "id": "vm-16801-1797203315066",
+   "who": "vm:16801",
+   "head": "9eb0e88a8b8e0afd31eb8ab268c6c9e5a158af40",
+   "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
+   "subject": "Analytics > Gym: the chart and exercise switches no longer move the page; Progress by exercise opens on a tap and says what 'too few' counted",
+   "at": 1797203316358
   }
  ],
  "holder": {
