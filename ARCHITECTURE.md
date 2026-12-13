@@ -84,6 +84,7 @@ public/
 | `domain/exercise-detail.js` | Опис, техніка й помилки кожної вправи, обома мовами |
 | `domain/exercise-videos.js` | Technique video per movement: YouTube id, chapter, channel, when it was checked; the nocookie player address |
 | `domain/exercise-text.js` | Власна техніка й виправлена назва вправи з ключів `exd.*` / `exn.*` (`data/strings/exd-<діапазон>.js`, англійська перша) замість спільного шаблону родини; аудит каталогу 11.12 |
+| `domain/exercise-merge.js` | Одна вправа — один запис каталогу (Іван, 13.12): мапа старий id → залишений (`EX_MERGED`), стара назва стає словом пошуку, а весь стан (сети, програми, мезоцикли, обране, нотатки, імпорт) переходить на залишений id при завантаженні й після синку |
 | `domain/meso.js` | Рушій RP: спад RIR, приріст сетів за фідбеком, локальний MRV, делоад, підказка ваги й повторів |
 | `domain/programs.js` | Бібліотека готових програм — дані, що стають звичайним планом |
 | `domain/week-build.js` | Складання тижня з тренувань за видами спорту: `weekBuild`, `weekSuggest`, `weekCost`, `weekSessionsOf`, `weekTopLevel`; правила R1–R9, без годинника й випадковості |

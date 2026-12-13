@@ -281,6 +281,10 @@ function exById(id){
     _OVC.set(id,{o,e});
     return e;
   }
-  return ST.customEx.find(e=>e.id===id)||null;
+  const own=ST.customEx.find(e=>e.id===id);
+  if(own)return own;
+  /* A movement folded into another (domain/exercise-merge.js) answers as the one it lives under. */
+  if(typeof exMergedId==='function'){const k=exMergedId(id);if(k!==id)return exById(k)}
+  return null;
 }
 const exName=id=>{const e=exById(id);return e?e.name:'—'};
