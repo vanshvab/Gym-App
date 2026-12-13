@@ -47,7 +47,7 @@ function stratProgram(){
     '<span>'+(ph.start?fmtD(ph.start):esc(tr('початок не задано')))+(ph.weeks?' · '+ph.weeks+' '+esc(tr('тиж')):'')+'</span></div>'+
     (g.kcal>0?'<div class="pgavg"><b class="num">'+fmtNum(fnum(g.kcal))+'</b><span>'+esc(tr('ккал/день у середньому'))+'</span></div>':'')+'</div>';
   if(!(g.kcal>0))
-    return h+'<p class="tiny muted" style="margin:12px 0 0">Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого. Записуй їжу і зважуйся — на це треба тиждень їжі й чотири зважування.</p>'+
+    return h+'<p class="tiny muted" style="margin:12px 0 0">'+esc(t('food.ruleNoWeek'))+'</p>'+
       '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="phaseSheet()">Обрати ціль</button></div></div>';
 
   const flat=days.every(function(x){return x.t.kind==='flat'});
@@ -208,7 +208,7 @@ function todaySheet(){
   if(!(g.kcal>0))return goalsSheet();
   const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
-  const from=goalsEstimated()?'Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.':
+  const from=goalsEstimated()?t('food.ruleEstimate'):
     (src.kcal==='you'?'Задано вручну — до наступного чек-іну.':'Виміряно на чек-іні з твоєї їжі й ваги.');
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
     '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
@@ -340,8 +340,8 @@ function stratDesign(){
   const ph=curPhase();
   const i1=sx(meas?'Виміряні витрати':'Витрати — оцінка',tdee?fmtNum(fnum(tdee))+' ккал':'—',
     meas?'Пораховано з того, скільки ти зʼїв і як за цей час рухалася вага за трендом. Це вимір, а не формула: жодна формула не знає твого NEAT.'
-        :(est?'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.'
-             :'Ще не виміряно. Треба тиждень записаної їжі й чотири зважування.'),
+        :(est?t('food.ruleEstimateWhy')
+             :t('food.ruleNotYet')),
     meas?'за '+(c?c.measured.days:14)+' днів':'');
   const i2=sx('Середня ціль',g.kcal>0?fmtNum(fnum(g.kcal))+' ккал':'—',
     g.kcal>0?'Витрати мінус (або плюс) твій темп: '+ratePct(ph.kind,dietPreset(ph.kind,ph.preset))+'.':'','');
@@ -451,7 +451,7 @@ function stratCheckins(){
   const hist=(foodState().checkins||[]).filter(function(x){return x.kcal>0});
   let h='<div class="sectitle">Чек-іни</div>';
   if(!hist.length)
-    return h+'<div class="card"><p class="tiny muted" style="margin:0">Ще жодного. Перший буде, коли набереться тиждень їжі й чотири зважування — тоді модель уперше зможе порівняти план із тим, що сталось.</p></div>';
+    return h+'<div class="card"><p class="tiny muted" style="margin:0">'+esc(t('food.ruleNoCheckin'))+'</p></div>';
   h+='<div class="card stack">';
   hist.slice(0,12).forEach(function(x,i){
     if(i===3)h+='<details class="ckmore"><summary>'+esc(tr('Раніші чек-іни'))+' · '+(Math.min(12,hist.length)-3)+'</summary>';

@@ -144,7 +144,7 @@ strings('food',{
   /* macros a source leaves out (🍽 food tracker) */
   kcalEaten:    ['kcal eaten', 'ккал спожито'],
   noTargetYet:  ['No target yet', 'Цілі ще немає'],
-  dayLater:     ['What is left of the day shows once your targets are worked out (a week of food, two of weigh-ins).', 'Залишок на день покажу, коли цілі буде розраховано (тиждень їжі, два тижні зважувань).'],
+  dayLater:     ['What is left of the day shows once your targets are worked out (3 days of food, 2 weigh-ins).', 'Залишок на день покажу, коли цілі буде розраховано (3 дні їжі, 2 зважування).'],
   searchOffline:['No connection, so the shop database can’t be searched. What is already on this phone is above.', 'Немає зʼєднання, тож базу магазинів не перевірити. Те, що вже є на телефоні, — вище.'],
   searchDown:   ['The shop database isn’t answering right now. Try again in a minute, or scan the label.', 'База магазинів зараз не відповідає. Спробуй за хвилину або відскануй етикетку.'],
   tooMuch:      ['Too much for one entry — up to {max}. Check the amount.', 'Забагато для одного запису — до {max}. Перевір кількість.'],
@@ -226,7 +226,7 @@ strings('food',{
 
   /* strategy: what feeds the model */
   modelTitle:   ['What feeds the model', 'Що живить модель'],
-  modelPct:     ['Model ready: {pct}%', 'Модель готова на {pct}%'],
+  modelPct:     ['Your own data in the expenditure figure: {pct}%', 'Твоїх даних у цифрі витрат: {pct}%'],
   modelMeasured:['Your targets come from your own days: the model measured {kcal} kcal a day.',
                  'Цілі рахуються з твоїх днів: модель виміряла {kcal} ккал на день.'],
   modelCheckin: ['There is enough data. Do the check-in and the model will measure your expenditure.',
@@ -259,8 +259,8 @@ strings('food',{
                  'Ще {n} записано не повністю, і в розрахунок вони не йдуть.'],
   mWeigh:       ['Weigh-ins', 'Зважування'],
   mWeighVal:    ['{have} of {need}', '{have} з {need}'],
-  mWeighWhy:    ['At least {per} in each half of the last {days} days and one before them. The model reads the trend, not one morning on the scale.',
-                 'Щонайменше {per} за кожну половину останніх {days} днів і одне до них. Модель читає тренд, а не один ранок на вагах.'],
+  mWeighWhy:    ['At least {per} weigh-ins on different days over the days you logged (last {days} days). The model reads the trend line through them, not one morning on the scale.',
+                 'Щонайменше {per} зважування в різні дні за записані дні (останні {days} днів). Модель читає лінію тренду через них, а не один ранок на вагах.'],
   mWeighGo:     ['Weigh in', 'Зважитись'],
   mTrain:       ['Training', 'Тренування'],
   mTrainVal:    {en:{one:'{have} of {n} session this week', other:'{have} of {n} sessions this week'},
@@ -415,10 +415,7 @@ strings('food',{
   /* expenditure: why there is no number (measureNeedsText), the analytics card, the balance block */
   needReset:    {en:{one:'You marked that everything changed on {date}. The older days no longer describe the present, so I count again: the number appears once {n} day has passed since that date. {left} to go.', other:'You marked that everything changed on {date}. The older days no longer describe the present, so I count again: the number appears once {n} days have passed since that date. {left} to go.'},
                  uk:{one:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} день від тієї дати. Лишилось {left}.', few:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} дні від тієї дати. Лишилось {left}.', many:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} днів від тієї дати. Лишилось {left}.', other:'Позначено, що з {date} усе змінилось. Старі дні більше не описують теперішній, тож рахую заново: число буде, коли мине {n} дня від тієї дати. Лишилось {left}.'}},
-  needBefore:   ['No weigh-in at the start of the window: there is nothing to measure the weight change from.', 'Немає зважування на початок вікна: рух ваги нема від чого відміряти.'],
-  needWeigh:    ['Weigh-ins in the first half of the window: {a}, in the second: {b}. At least {need} in each are needed, otherwise the weight change is guessed, not measured.',
-                 'Зважувань за першу половину вікна: {a}, за другу: {b}. Потрібно щонайменше по {need} — інакше рух ваги не виміряний, а домислений.'],
-  needDefault:  ['At least 7 days of logged food and weigh-ins are needed.', 'Потрібно 7+ днів записаної їжі та зважувань.'],
+  needDefault:  ['At least 3 logged days of food and 2 weigh-ins on different days are needed.', 'Потрібно щонайменше 3 записані дні їжі й 2 зважування в різні дні.'],
   expTitle:     ['Expenditure', 'Витрати'],
   exp14:        ['last 14 days', 'за 14 днів'],
   exp14se:      ['last 14 days · ±{se} kcal', 'за 14 днів · ±{se} ккал'],
@@ -534,4 +531,25 @@ strings('food',{
   paceCutSlowT: ['Losing slower than the target', 'Скидаєш повільніше за ціль'],
   paceUpT:      ['Weight is creeping up', 'Вага повзе вгору'],
   paceDownT:    ['Weight is creeping down', 'Вага повзе вниз'],
+
+  /* the one readiness rule (domain/nutrition.js measureNeeds, ADAPT), said the
+     same on every screen (claude/qa/bug-2026-12-13-adaptive-expenditure.md) */
+  needWeighN:   {en:{one:'{n} weigh-in over these days. At least {need} on different days are needed before the weight change counts.',
+                     other:'{n} weigh-ins over these days. At least {need} on different days are needed before the weight change counts.'},
+                 uk:{one:'{n} зважування за ці дні. Щоб урахувати рух ваги, потрібно щонайменше {need} у різні дні.',
+                     few:'{n} зважування за ці дні. Щоб урахувати рух ваги, потрібно щонайменше {need} у різні дні.',
+                     many:'{n} зважувань за ці дні. Щоб урахувати рух ваги, потрібно щонайменше {need} у різні дні.',
+                     other:'{n} зважування за ці дні. Щоб урахувати рух ваги, потрібно щонайменше {need} у різні дні.'}},
+  ruleNoWeek:   ['There is no week yet: the targets need your weight first. Then they start from an estimate and follow your own days, from 3 logged days of food and 2 weigh-ins.',
+                 'Тижня ще немає: спершу потрібна твоя вага. Далі цілі стартують з оцінки й ідуть за твоїми днями — від 3 записаних днів їжі та 2 зважувань.'],
+  ruleEstimate: ['An estimate for now: from 3 logged days and 2 weigh-ins it starts following your own food and weight.',
+                 'Поки що це оцінка: від 3 записаних днів і 2 зважувань вона почне йти за твоєю їжею й вагою.'],
+  ruleEstimateWhy:['Starting estimate from weight, height, age and sex (Mifflin–St Jeor × 1.55: training a few times a week and daily walking). From 3 logged days and 2 weigh-ins it moves toward what your own food and weight show, more with every day.',
+                 'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Від 3 записаних днів і 2 зважувань вона рухається до того, що показують твоя їжа й вага, і що далі, то більше.'],
+  ruleNotYet:   ['Not measured yet: it starts from 3 logged days and 2 weigh-ins on different days.', 'Ще не виміряно: почнеться від 3 записаних днів і 2 зважувань у різні дні.'],
+  ruleNoCheckin:['None yet. The first comes once there are 3 logged days and 2 weigh-ins: then the model can first compare the plan with what happened.',
+                 'Ще жодного. Перший буде, коли набереться 3 записані дні й 2 зважування: тоді модель уперше зможе порівняти план із тим, що сталось.'],
+  ruleStart:    ['The model starts from 3 logged days and 2 weigh-ins on different days.', 'Модель почне рахувати від 3 записаних днів і 2 зважувань у різні дні.'],
+  ruleWizard:   ['Phase saved. Targets start from an estimate and follow your own days from 3 logged days of food and 2 weigh-ins. Until then, log food and weigh yourself.',
+                 'Фазу збережено. Цілі стартують з оцінки й ідуть за твоїми днями від 3 записаних днів їжі й 2 зважувань. До того записуй їжу й зважуйся.'],
 });

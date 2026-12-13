@@ -74,45 +74,40 @@ function trendSeries(days){
 const trendAt=(s,d)=>{const r=s.filter(x=>x.date<=d);return r.length?r[r.length-1].trend:null};
 const dayGap=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
 
-/* What a measurement has to stand on, and how much of it there is.
-   Food: the last `days` finished days — today is still being eaten, and a
-   breakfast averaged in as a whole day pulled the figure down until dinner.
-   Weight: two weigh-ins in each half of the window. With none inside it the
-   trend simply stands still, and "weight did not move" would be an invention. */
+/* What the measurement stands on, and how much of it there is — ONE rule,
+   the adaptive one (adaptRaw): ADAPT.MIN_FOOD finished, counted days of food
+   and ADAPT.MIN_WEIGH weigh-ins on different days over them. Below that the
+   expenditure is the starting estimate; above it the measurement's share
+   grows with every day. The screens all read this (Diary, Strategy, the
+   check-in); they used to state three different rules (a week of food and
+   two of weigh-ins; 7 of 14 days and 2 + 2 + 1 weigh-ins; a week and four).
+   Food: today is still being eaten and is not counted. A day judged
+   incomplete (domain/food.js) is left out and counted apart. */
 function measureNeeds(days){
-  days=days||14;
-  /* A day judged incomplete (domain/food.js) is not intake: it is left out
-     exactly as an empty day is, and counted apart so the screen can say so. */
-  const fed=[]; let part=0;
-  for(let i=1;i<=days;i++){const d=addDays(today(),-i),k=dayTotals(d).kcal;if(k>0){if(dayCounted(d,k))fed.push(k);else part++}}
-  const needFood=Math.max(5,Math.round(days*0.5));
-  const from=addDays(today(),-days), mid=addDays(from,Math.floor(days/2)), t=today();
-  let a=0,b=0,before=false;
-  ST.profile.bw.forEach(x=>{if(x.date<=from)before=true;if(x.date<from||x.date>t)return;if(x.date<mid)a++;else b++});
-  const needWeigh=2;
-  return{days,fed,food:fed.length,partial:part,needFood,weighA:a,weighB:b,needWeigh,before,
-    ok:fed.length>=needFood&&a>=needWeigh&&b>=needWeigh&&before};
+  days=Math.min(days||loopWindow(),loopWindow());
+  const fed=[]; let part=0, first=null;
+  for(let i=days;i>=1;i--){const d=addDays(today(),-i),k=dayTotals(d).kcal;if(k>0){if(dayCounted(d,k)){fed.push(k);if(!first)first=d}else part++}}
+  const from=first?addDays(first,-1):addDays(today(),-days), t=today(), seen={};
+  (ST.profile.bw||[]).forEach(x=>{if(x.date>=from&&x.date<=t&&+x.kg>0)seen[x.date]=1});
+  const weigh=Object.keys(seen).length, a=adaptExpenditure();
+  return{days,fed,food:fed.length,partial:part,needFood:ADAPT.MIN_FOOD,weigh,needWeigh:ADAPT.MIN_WEIGH,
+    share:a?a.share:0,ok:!!(a&&a.share>0)};
 }
-/* How ready the model is, for the strategy screen: the same needs as
-   measureNeeds, folded into two progress counts and one share. The weigh-ins
-   are counted the way the engine asks for them — up to needWeigh in each half
-   of the window plus the one before it — so "3 of 5" can be filled to 5 and
-   never past it. pct is the mean of the two shares. */
+/* The same rule as two progress counts and one share, for the Strategy
+   screen: food and weigh-ins up to the minimum, and pct — how much of the
+   expenditure figure is your own data (0 until the minimum is met). */
 function modelReadiness(){
-  const n=measureNeeds(usableWindow());
-  const wNeed=2*n.needWeigh+1;
-  const wHave=Math.min(n.weighA,n.needWeigh)+Math.min(n.weighB,n.needWeigh)+(n.before?1:0);
-  const fHave=Math.min(n.food,n.needFood);
+  const n=measureNeeds();
+  const fHave=Math.min(n.food,n.needFood), wHave=Math.min(n.weigh,n.needWeigh);
   return{n,ok:n.ok,
     food:{have:fHave,need:n.needFood,left:n.needFood-fHave,done:fHave>=n.needFood},
-    weigh:{have:wHave,need:wNeed,left:wNeed-wHave,done:wHave>=wNeed},
-    pct:Math.round((fHave/n.needFood+wHave/wNeed)/2*100)};
+    weigh:{have:wHave,need:n.needWeigh,left:n.needWeigh-wHave,done:wHave>=n.needWeigh},
+    pct:Math.round(n.share*100)};
 }
-/* The same, in words, for the screen that has to say why there is no number. */
+/* The same, in words, for a screen that has to say why there is no
+   measurement yet. */
 function measureNeedsText(n){
-  n=n||measureNeeds(usableWindow()); const out=[];
-  /* Only finished days are counted (measureNeeds), and the sentence says so:
-     "0 of 14" beside 702 kcal logged today read as a bug (QA, 10 Dec). */
+  n=n||measureNeeds(); const out=[];
   if(n.food<n.needFood){
     const now=Math.round(dayTotals(today()).kcal||0);
     out.push(t('food.needFood',{n:n.food,days:n.days,need:n.needFood})+
@@ -120,10 +115,10 @@ function measureNeedsText(n){
       (now>0?' '+t('food.needToday',{kcal:now}):''));
   }
   const brk=(typeof measureFrom==='function')?measureFrom():null;
-  if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)
-    out.push(t('food.needReset',{date:fmtDate(brk,{day:'numeric',month:'long',year:'numeric'}),n:DIET.LOOP.minWindow,left:DIET.LOOP.minWindow-dayGap(brk,today())}));
-  if(!n.before)out.push(t('food.needBefore'));
-  else if(n.weighA<n.needWeigh||n.weighB<n.needWeigh)out.push(t('food.needWeigh',{a:n.weighA,b:n.weighB,need:n.needWeigh}));
+  if(brk&&dayGap(brk,today())<=ADAPT.MIN_FOOD)
+    out.push(t('food.needReset',{date:fmtDate(brk,{day:'numeric',month:'long',year:'numeric'}),n:ADAPT.MIN_FOOD,left:ADAPT.MIN_FOOD+1-dayGap(brk,today())}));
+  if(n.weigh<n.needWeigh)out.push(t('food.needWeighN',{n:n.weigh,need:n.needWeigh}));
+  if(!out.length&&!n.ok)out.push(t('food.needWeighN',{n:n.weigh,need:n.needWeigh}));
   return out;
 }
 
@@ -147,50 +142,134 @@ function loopWindow(){
   }
   return base;
 }
-/* The longest window the log can actually carry, up to the one asked for. A
-   four-week window needs four weeks of weigh-ins; a lifter in their first
-   fortnight has none, and waiting a month for a first target is worse than a
-   noisier first number. So it grows into place a week at a time. */
+/* The days the measurement actually spans, up to the one asked for: from
+   the first counted day of food in the window (never before the day the
+   person said something changed — domain/avoid.js) to today. With nothing
+   measured yet, the whole window it will be measured over. */
 function usableWindow(want){
   want=want||loopWindow();
-  const floor=DIET.LOOP.minWindow;
-  /* A window never reaches past the day the person said something changed:
-     averaging across a step reports a number that was never true on either
-     side of it. See domain/avoid.js. */
-  const brk=(typeof measureFrom==='function')?measureFrom():null;
-  if(brk){
-    const room=dayGap(brk,today());
-    if(room<floor)return floor;                 // too soon to measure anything
-    want=Math.min(want,room);
-  }
-  for(let d=want;d>=floor;d-=7)if(measureNeeds(d).ok)return d;
-  /* Nothing is usable yet, so the floor is returned rather than the target.
-     That is what the "what is missing" message is built from, and it should
-     describe the nearest window that will actually produce a number — telling
-     someone six days in that they need fourteen days of food is true of the
-     four-week window and useless to them. */
-  return floor;
+  const e=adaptExpenditure(today(),want);
+  return e&&e.share>0&&e.days>0?Math.min(want,e.days):want;
 }
 
-/* Expenditure over a window: what you ate, corrected by what the trend did. */
-function expenditure(days){
-  days=days||usableWindow();
-  /* Refuses rather than reports across a step change. A fortnight of saying
-     "no number yet, and here is why" is better than a month of carrying one
-     that stopped being true. */
+/* ============================================================
+   Adaptive expenditure (claude/qa/bug-2026-12-13-adaptive-expenditure.md)
+
+   Ivan, 13 Dec: on a cut he ate about 2 800 kcal, 400–500 over the target,
+   and still lost weight, and the app said nothing: no number at all until a
+   hard gate (seven logged days, two weigh-ins in each half of the window and
+   one before it) was passed. MacroFactor starts from the estimate and moves
+   it every day, trusting the data as much as there is of it. So does this.
+
+   MEASUREMENT over the window the food covers (up to ADAPT.WIN days, never
+   across a "something changed" date):
+     m = mean intake − slope × 7 700        (kcal a day)
+   slope is the least-squares line through the weigh-ins of the window, in kg
+   a day — the method weightPace() already uses. It replaces the difference
+   of two EWMA trend points, whose lag is counted in weigh-ins, not days: when
+   the weighing rhythm changed inside the window the old figure was off by
+   100–260 kcal a day (audit N7).
+   Its uncertainty:  var(m) = var(intake)/n + 7 700² × σ²/Sxx
+   σ, the scale's day-to-day noise around the line, is the residual variance
+   shrunk toward 0.5 % of bodyweight with two pseudo-points (convention; day-
+   to-day variation reaches about 1 %, Cheuvront 2013), so two weigh-ins are
+   never taken as noise-free and a long, noisy record speaks for itself.
+   PRIOR: the starting estimate (Mifflin–St Jeor × 1.55) with a standard
+   deviation of 15 % — about 10 % for the resting equation, more for the
+   activity factor (convention; no source gives one number).
+   BLEND by inverse variance:
+     E = (E0/σ0² + m/σm²) / (1/σ0² + 1/σm²),  σE² = 1 / (1/σ0² + 1/σm²)
+   so the measurement's share grows with logged days and weigh-ins, with no
+   threshold. It starts at ADAPT.MIN_FOOD logged days and two weigh-ins two
+   days apart; before that E is the estimate, said as such.
+   NO JUMPS: the figure of each day is held within ADAPT.STEP of the day
+   before (2 % a day, convention), walked from the window's first day, so it
+   is a function of the data alone and moves the way MacroFactor's does. */
+const ADAPT={WIN:28, MIN_FOOD:3, MIN_WEIGH:2, MIN_SPAN:2, PRIOR_SD:0.15, NOISE:0.005, NOISE_K:2, STEP:0.02, WEEK:0.10};  // @source S14
+/* The least-squares line through the weigh-ins `pts` ({date,kg}, any
+   order) from `from` to `to`, both days included: slope in kg a day and what
+   its uncertainty needs. null when there are too few or too close. */
+function weighLine(pts,from,to){
+  const ps=[];
+  pts.forEach(function(b){if(b.date>=from&&b.date<=to)ps.push({x:dayGap(from,b.date),y:b.kg})});
+  if(ps.length<ADAPT.MIN_WEIGH)return null;
+  const xs=ps.map(function(p){return p.x}), span=Math.max.apply(null,xs)-Math.min.apply(null,xs);
+  if(span<ADAPT.MIN_SPAN)return null;
+  const mx=avg(xs), my=avg(ps.map(function(p){return p.y}));
+  const sxx=sum(ps.map(function(p){return (p.x-mx)*(p.x-mx)}));
+  if(!(sxx>0))return null;
+  const b=sum(ps.map(function(p){return (p.x-mx)*(p.y-my)}))/sxx;
+  const rss=sum(ps.map(function(p){const r=p.y-(my+b*(p.x-mx));return r*r}));
+  const s0=ADAPT.NOISE*my, df=ps.length-2;
+  return{b:b,n:ps.length,sxx:sxx,mean:my,noise:Math.sqrt((rss+ADAPT.NOISE_K*s0*s0)/(df+ADAPT.NOISE_K)),span:span+1};
+}
+/* What the walk needs, read once: counted intake by day, the weigh-ins, the
+   window's earliest day, the prior. */
+function adaptData(d,win){
+  /* four weeks, or the length of the lifter's own cycle when one is kept
+     (loopWindow), so a cycle's water is averaged whole */
+  win=win||loopWindow();
+  const w0=trendAt(trendSeries(30),addDays(d,-1))||(ST.profile.bw&&ST.profile.bw[0]&&+ST.profile.bw[0].kg)||0;
+  const E0=w0>0?estimateTdee(w0):null; if(!E0)return null;
   const brk=(typeof measureFrom==='function')?measureFrom():null;
-  if(brk&&dayGap(brk,today())<DIET.LOOP.minWindow)return null;
-  const from=addDays(today(),-days), s=trendSeries(days+40);
-  const t0=trendAt(s,from), t1=trendAt(s,today());
-  if(t0==null||t1==null)return null;
-  const need=measureNeeds(days), fed=need.fed;
-  if(!need.ok)return null;                                       // too sparse to mean anything
-  const intake=avg(fed);
-  const dKg=t1-t0;
-  const tdee=intake-(dKg*KCAL_PER_KG)/days;
-  if(!(tdee>0)||!isFinite(tdee))return null;                     // not a measurement, whatever went in
-  return {tdee:Math.round(tdee),intake:Math.round(intake),dKg:Math.round(dKg*100)/100,
-          days,logged:fed.length,rate:Math.round((dKg/days*7)*100)/100,weighIns:need.weighA+need.weighB};
+  const lo=addDays(d,-3*win), tot={};
+  ST.food.log.forEach(function(x){
+    if(!x||!x.per||!isDay(x.date)||x.date<lo||x.date>=d)return;
+    tot[x.date]=(tot[x.date]||0)+macroOr0(x.per.kcal)*(+x.g||0)/100;
+  });
+  const fed={};
+  Object.keys(tot).forEach(function(x){const k=Math.round(tot[x]);if(k>0&&dayCounted(x,k))fed[x]=k});
+  const pts=[];
+  (ST.profile.bw||[]).forEach(function(b){const k=+b.kg;if(isDay(b.date)&&k>0&&isFinite(k))pts.push({date:b.date,kg:k})});
+  return{E0:E0,sd0:E0*ADAPT.PRIOR_SD,brk:brk,fed:fed,pts:pts,win:win};
+}
+/* The raw blend for the days before `d` (d itself is still being eaten). */
+function adaptRaw(D,d){
+  const out={prior:D.E0,priorSd:Math.round(D.sd0),tdee:D.E0,sd:Math.round(D.sd0),share:0,food:0,weighIns:0};
+  let start=addDays(d,-D.win);
+  if(D.brk&&D.brk>start)start=D.brk;
+  const fed=[];let first=null;
+  for(let x=start;x<d;x=addDays(x,1))if(D.fed[x]){fed.push(D.fed[x]);if(!first)first=x}
+  out.food=fed.length;
+  if(fed.length<ADAPT.MIN_FOOD)return out;
+  /* weigh-ins from the morning before the first counted day to the morning of d */
+  const ln=weighLine(D.pts,addDays(first,-1),d);
+  if(!ln)return out;
+  out.weighIns=ln.n;
+  const n=fed.length, im=avg(fed), iv=n>1?sum(fed.map(function(k){return (k-im)*(k-im)}))/(n-1):0;
+  const m=im-ln.b*KCAL_PER_KG, vm=iv/n+KCAL_PER_KG*KCAL_PER_KG*ln.noise*ln.noise/ln.sxx;
+  if(!(vm>0)||!isFinite(m))return out;
+  const a=1/(D.sd0*D.sd0), c=1/vm;
+  out.measured=Math.round(m); out.measuredSd=Math.round(Math.sqrt(vm));
+  out.tdee=(D.E0*a+m*c)/(a+c); out.sd=Math.round(Math.sqrt(1/(a+c))); out.share=c/(a+c);
+  out.intake=Math.round(im); out.rate=Math.round(ln.b*7*100)/100; out.days=dayGap(first,d);
+  out.dKg=Math.round(ln.b*out.days*100)/100;
+  return out;
+}
+/* The figure for day d (default today), walked day by day so that no day
+   moves more than ADAPT.STEP from the one before. The walk starts two
+   windows back: yesterday's walk and today's then run over the same days and
+   meet long before the end, so the figure seen on consecutive days moves by
+   no more than the step either (test/adaptive-expenditure.test.js). */
+function adaptExpenditure(d,win){
+  d=d||today();
+  const D=adaptData(d,win); if(!D)return null;
+  let prev=null, end=null;
+  for(let i=2*D.win;i>=0;i--){
+    const r=adaptRaw(D,addDays(d,-i));
+    prev=prev==null?r.tdee:clamp(r.tdee,prev*(1-ADAPT.STEP),prev*(1+ADAPT.STEP));
+    if(i===0)end=r;
+  }
+  return Object.assign({},end,{raw:Math.round(end.tdee),tdee:Math.round(prev),share:Math.round(end.share*100)/100});
+}
+/* Expenditure over a window: the adaptive figure once there is anything
+   measured in it (share > 0), null while it is still only the estimate.
+   `days` caps the window (the energy-balance card asks for 30). */
+function expenditure(days){
+  const a=adaptExpenditure(today(),days&&days<loopWindow()?days:null);
+  if(!a||!(a.share>0)||!(a.tdee>0))return null;
+  return{tdee:a.tdee,intake:a.intake,dKg:a.dKg,days:a.days,logged:a.food,rate:a.rate,weighIns:a.weighIns,
+    sd:a.sd,share:a.share,prior:a.prior,measured:a.measured,measuredSd:a.measuredSd};
 }
 function energyBalance(days){
   const e=expenditure(days); if(!e)return null;
@@ -561,7 +640,10 @@ function checkIn(){
   const s=trendSeries(40), w=trendAt(s,today()); if(!w)return null;
   const f=foodState(), ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), lean=leanMass(), noise=weightNoise();
   const plan=f.plan&&f.plan.tdee>0?f.plan:null, daysIn=phaseDays(ph);
-  const cor=dietCorrect({plan,measured:e.tdee,se:noise?noise.tdeeSe:0,intake:e.intake,got:e.rate,
+  /* The figure is already the blend of the estimate and the measurement,
+     held to 2 % a day: the plan follows it whole, up to 10 % a week, and the
+     holds (the log against the scale) still apply. */
+  const cor=dietCorrect({plan,measured:e.tdee,raw:e.measured,se:e.sd||0,intake:e.intake,got:e.rate,gain:1,bound:ADAPT.WEEK,
     rateSe:noise?noise.rateSe:0,daysIn,window:e.days,daysSince:plan&&plan.date?dayGap(plan.date,today()):null});
   if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
   const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;

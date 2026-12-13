@@ -24,17 +24,19 @@ function boot(lang){
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b){if(a!==b)throw new Error('got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const base={food:99,needFood:1,days:14,partial:0,weighA:2,weighB:1,needWeigh:3};
+/* One rule since 13 Dec (claude/qa/bug-2026-12-13-adaptive-expenditure.md):
+   two weigh-ins on different days over the logged days. The Ukrainian plural
+   is checked on 1, 2 and 5 (one / few / many). */
+const base={food:99,needFood:3,days:28,partial:0,needWeigh:2};
 const W={'en-US':{
-  noBefore:'No weigh-in at the start of the window: there is nothing to measure the weight change from.',
-  weigh:'Weigh-ins in the first half of the window: 2, in the second: 1. At least 3 in each are needed, otherwise the weight change is guessed, not measured.'},
+  1:'1 weigh-in over these days. At least 2 on different days are needed before the weight change counts.',
+  0:'0 weigh-ins over these days. At least 2 on different days are needed before the weight change counts.'},
  'uk-UA':{
-  noBefore:'Немає зважування на початок вікна: рух ваги нема від чого відміряти.',
-  weigh:'Зважувань за першу половину вікна: 2, за другу: 1. Потрібно щонайменше по 3 — інакше рух ваги не виміряний, а домислений.'}};
+  1:'1 зважування за ці дні. Щоб урахувати рух ваги, потрібно щонайменше 2 у різні дні.',
+  0:'0 зважувань за ці дні. Щоб урахувати рух ваги, потрібно щонайменше 2 у різні дні.'}};
 Object.keys(W).forEach(lang=>{
   const A=boot(lang);
-  t(lang+': no weigh-in at the start of the window',()=>is(A.measureNeedsText(Object.assign({},base,{before:null})).join('|'),W[lang].noBefore));
-  t(lang+': too few weigh-ins in a half',()=>is(A.measureNeedsText(Object.assign({},base,{before:{}})).join('|'),W[lang].weigh));
+  [1,0].forEach(n=>t(lang+': '+n+' weigh-ins',()=>is(A.measureNeedsText(Object.assign({},base,{weigh:n})).join('|'),W[lang][n])));
 });
 t('the card and the balance block carry no Ukrainian literal passed to the screen',()=>{
   const s=fs.readFileSync(path.join(ROOT,'ui','screen-food.js'),'utf8');
@@ -42,6 +44,6 @@ t('the card and the balance block carry no Ukrainian literal passed to the scree
     if(re.test(s))throw new Error('literal is back: '+re);
   });
   const n=fs.readFileSync(path.join(ROOT,'domain','nutrition.js'),'utf8');
-  if(/out\.push\('(Позначено|Немає зважування|Зважувань)/.test(n))throw new Error('a measureNeedsText sentence is a literal again');
+  if(/out\.push\('(Позначено|Немає зважування|Зважувань|зважуван)/.test(n))throw new Error('a measureNeedsText sentence is a literal again');
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

@@ -1399,35 +1399,72 @@ const ramp=g=>d=>Math.round((84+g*(d+40))*100)/100;       // a steady climb of g
 const lcg=seed=>{let s=seed;const u=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
   return()=>Math.sqrt(-2*Math.log(u()||1e-9))*Math.cos(2*Math.PI*u())};   // repeatable gaussian noise
 
+/* The adaptive expenditure worked out by hand, apart from the engine
+   (claude/qa/bug-2026-12-13-adaptive-expenditure.md). The measurement is the
+   mean counted intake less the least-squares slope of the weigh-ins times
+   7700 kcal/kg (Hall 2008: ~7700 per kg of mixed tissue); its variance is the
+   intake's scatter over n plus 7700^2 * sigma^2 / Sxx, the textbook variance
+   of a regression slope, with sigma^2 the residual variance shrunk toward
+   0.5 % of bodyweight by two pseudo-points. The prior is the starting
+   estimate with a 15 % sd. The two are blended by inverse variance.
+   kcal: counted intake per day; pts: the weigh-ins {x: day number, y: kg}. */
+function handBlend(kcal,pts,prior){
+  const n=kcal.length, im=kcal.reduce((a,b)=>a+b,0)/n;
+  const iv=n>1?kcal.reduce((a,k)=>a+(k-im)*(k-im),0)/(n-1):0;
+  const N=pts.length, mx=pts.reduce((a,p)=>a+p.x,0)/N, my=pts.reduce((a,p)=>a+p.y,0)/N;
+  let sxx=0,sxy=0;pts.forEach(p=>{sxx+=(p.x-mx)**2;sxy+=(p.x-mx)*(p.y-my)});
+  const b=sxy/sxx; let rss=0;pts.forEach(p=>{rss+=(p.y-my-b*(p.x-mx))**2});
+  const s2=(rss+2*(0.005*my)**2)/(N-2+2);
+  const m=im-b*7700, vm=iv/n+7700*7700*s2/sxx, vp=(0.15*prior)**2;
+  return{measured:m,tdee:(m/vm+prior/vp)/(1/vm+1/vp),share:vp/(vp+vm),sd:Math.sqrt(1/(1/vm+1/vp))};
+}
+/* The weigh-ins a test window reads: from the morning before the first fed
+   day (fedDays ago) to this morning, as the hand formula wants them. */
+const winPts=(B,fedDays)=>B.ST.profile.bw.filter(b=>b.date>=B.addDays(B.today(),-fedDays-1)&&b.date<=B.today())
+  .map(b=>({x:-B.dayGap(b.date,B.today()),y:+b.kg}));
+const flat14=(B,kcal)=>handBlend(Array(14).fill(kcal),winPts(B,14),B.expenditure().prior);
+
 /* ---------- measured, not predicted ---------- */
 t('measured expenditure: 2669 kcal in, +0.41 kg of trend in 14 days, 2443 kcal out',()=>{
   const {api:B}=boot();
   weigh(B,ramp(0.41/14));
   feed(B,i=>i<=4?2840:2600);                              // 37360 kcal in 14 days: a mean shown as 2669
   const e=B.expenditure(14);
-  is([e.intake,e.dKg,e.tdee],[2669,0.41,2443]);
-  is(e.tdee,Math.round(37360/14-0.41*B.KCAL_PER_KG/14),'intake, less the energy of the weight that moved');
-  is([e.logged,e.days,B.energyBalance(14).diff],[14,14,226]);
-  B.ST.profile.height=150;const short=B.expenditure(14).tdee;B.ST.profile.height=205;
-  is(B.expenditure(14).tdee,short,'height is not an input, and neither is anything else about the body');
+  const kc=[];for(let i=14;i>=1;i--)kc.push(i<=4?2840:2600);
+  const h=handBlend(kc,winPts(B,14),e.prior);
+  is([e.intake,e.dKg,e.measured],[2669,0.41,Math.round(h.measured)]);
+  ok(Math.abs(e.measured-(37360/14-0.41*B.KCAL_PER_KG/14))<=1,'the measurement: intake, less the energy of the weight that moved, 2443 (the weights are rounded to 10 g): '+e.measured);
+  is(e.tdee,Math.round(h.tdee),'the figure: the measurement blended with the estimate by their variances ('+Math.round(h.share*100)+' % measured)');
+  ok(e.share>0.9,'two weeks of food and daily weigh-ins: mostly measured, '+e.share);
+  is([e.logged,e.days,B.energyBalance(14).diff],[14,14,2669-Math.round(h.tdee)]);
+  /* Height moves only the estimate, and the figure only by the estimate's share. */
+  B.ST.profile.height=150;const short=B.expenditure(14);B.ST.profile.height=205;const tall=B.expenditure(14);
+  is(short.measured,tall.measured,'the measurement itself takes nothing about the body');
+  ok(Math.abs(tall.tdee-short.tdee)<=(1-e.share)*Math.abs(tall.prior-short.prior)+2,'and the figure moves only by the estimate\'s share: '+short.tdee+' -> '+tall.tdee);
 });
-t('no number is built on thin data: under a week of food, or a scale nobody stood on',()=>{
+/* No hard gate (Ivan, 13 Dec: "MacroFactor behaviour"): from three counted
+   days and two weigh-ins the figure starts to lean on the data, a little at
+   first and more with every day. Below that it is the estimate alone. */
+t('thin data moves the figure a little, not at all below three days, and more with every day',()=>{
   let {api:B}=boot();
-  weigh(B,ramp(0.03));feed(B,i=>i<=6?2700:0);             // six days of food
-  is(B.expenditure(14),null);is(B.checkIn(),null);is(B.proposeTargets(),null,'null, not a number');
-  is(B.measureNeedsText().length,1);ok(/6/.test(B.measureNeedsText()[0])&&/7/.test(B.measureNeedsText()[0]),'and it says what is missing');
-  ({api:B}=boot());weigh(B,ramp(0.03));feed(B,i=>i<=7?2700:0);
-  ok(B.expenditure(14),'seven days of food and two weeks of weigh-ins: measured');
+  weigh(B,ramp(0.03));feed(B,i=>i<=2?2700:0);             // two days of food
+  is(B.expenditure(14),null);is(B.checkIn(),null);is(B.proposeTargets(),null,'two days: still only the estimate');
+  is(B.measureNeedsText().length,1);ok(/2/.test(B.measureNeedsText()[0])&&/3/.test(B.measureNeedsText()[0]),'and it says what is missing: '+B.measureNeedsText()[0]);
+  const shares=[];
+  for(let n=3;n<=14;n++){({api:B}=boot());weigh(B,ramp(0.03));feed(B,i=>i<=n?2700:0);shares.push(B.expenditure(14).share)}
+  ok(shares[0]>0&&shares[0]<0.9,'three days: measured in part, '+shares[0]);
+  ok(shares.every((x,i)=>!i||x>=shares[i-1]),'and the share only grows with the days: '+shares.join(' '));
 
   ({api:B}=boot());feed(B,2700);B.ST.profile.bw=[{date:B.addDays(B.today(),-30),kg:84}];
   is(B.expenditure(14),null,'one old weigh-in and none since: "the weight did not move" would be an invention');
   ok(B.measureNeedsText().length===1);
-  ({api:B}=boot());feed(B,2700);weigh(B,d=>d%7?null:84);  // once a week
-  is(B.expenditure(14),null,'one weigh-in a week is not a trend');
-  ({api:B}=boot());feed(B,2700);weigh(B,d=>d%3?null:84);  // every third day
-  is(B.expenditure(14).tdee,2700,'two a week is the least that is');
-  ({api:B}=boot());feed(B,2700);weigh(B,d=>d>-10?84:null);
-  is(B.expenditure(14),null,'a scale bought ten days ago: nothing to measure the first day from');
+  ({api:B}=boot());feed(B,2700);weigh(B,d=>d===-3?84:null);
+  is(B.expenditure(14),null,'one weigh-in is not a line');
+  ({api:B}=boot());feed(B,2700);weigh(B,d=>d%7?null:84);  // once a week: two in the window
+  const wk=B.expenditure(14);
+  ({api:B}=boot());feed(B,2700);weigh(B,()=>84);
+  const daily=B.expenditure(14);
+  ok(wk&&daily&&wk.share<daily.share,'two weigh-ins count, but less than fifteen: '+wk.share+' < '+daily.share);
 });
 t('today is still being eaten: a breakfast is not averaged in as a whole day',()=>{
   const {api:B}=boot();weigh(B,ramp(0.02));feed(B,2700);
@@ -1452,7 +1489,9 @@ t('six years of weigh-ins: the trend still reaches today, and says what the whol
   let full=null;B.ST.profile.bw.slice().reverse().forEach(b=>{full=full==null?b.kg:full+0.25*(b.kg-full)});
   is(s[s.length-1].trend,Math.round(full*100)/100,'run in over half a year, it equals the trend of all six');
   feed(B,2900);
-  ok(B.expenditure(14).tdee>2700,'and expenditure is measured as before');
+  /* truth: 2900 in, 0.003 kg a day gained -> 2900 - 0.003 x 7700 = 2877 */
+  const six=B.expenditure(14);
+  ok(Math.abs(six.measured-2877)<=2*six.measuredSd,'and expenditure is measured as before, within its own two sd of 2877: '+six.measured+' +/- '+six.measuredSd);
   B.ST.profile.bw.push({date:'not a day',kg:300},{date:B.addDays(B.today(),-3),kg:'x'});
   is(B.trendSeries(30).length,31,'an entry with no day, or a weight that is not one, is no weigh-in');
 });
@@ -1671,13 +1710,15 @@ t('one absurd week cannot swing the targets',()=>{
      measurement by about half as much — 2.5 x 7700 / 28 rather than / 14.
      That dilution is the robustness the longer window buys, and the verdict
      is unchanged: held, no step, targets where they were. */
-  ok(b.c.cor.gap<-600,'though the measurement fell by '+(-b.c.cor.gap)+' kcal');
+  ok(b.c.cor.rawGap<-600,'though the measurement fell by '+(-b.c.cor.rawGap)+' kcal');
   ok(Math.abs(b.kcal-a.kcal)<=10,'targets as they were: '+a.kcal+' -> '+b.kcal);
   ok(b.c.flags.some(f=>f.code==='underlog'&&f.k==='bad'),'and it is said out loud');
   is(wet.B.ST.food.plan.held,1,'the plan remembers having seen it');
 
   const dry=lived({days:65,tdee:2900,water:d=>d>=58?-2.5:0}), p=dry.log[dry.log.length-2], q=dry.log[dry.log.length-1];
-  is([q.c.cor.why,q.c.cor.step],['bounded',Math.round(p.c.tdee*0.04)],'2.5 kg gone in a week: one step of 4 %');
+  /* The step bound is 10 % a week since the figure is the adaptive blend (ADAPT.WEEK): it
+     is already held to 2 % a day, so the weekly bound only stops a jump past it. */
+  is([q.c.cor.why,q.c.cor.step],['bounded',Math.round(p.c.tdee*0.10)],'2.5 kg gone in a week: one step of 10 %');
   /* Not a magnitude: the claim is that the bound is what is binding. The two
      directions are deliberately not symmetric — a drop the engine cannot
      believe is held outright, while a rise is taken in bounded steps, so by
@@ -1685,13 +1726,15 @@ t('one absurd week cannot swing the targets',()=>{
      before it. What has to be true is that the gap still exceeds the step and
      the step is the 4 % bound. */
   ok(q.c.cor.gap>q.c.cor.step,'the bound is still what is binding: gap '+q.c.cor.gap+' kcal against a step of '+q.c.cor.step);
-  ok(q.kcal-p.kcal<=Math.round(p.c.tdee*0.04)+10,'targets up by no more than that: '+p.kcal+' -> '+q.kcal);
+  ok(q.kcal-p.kcal<=Math.round(p.c.tdee*0.10)+10,'targets up by no more than that: '+p.kcal+' -> '+q.kcal);
 });
 t('a real change in expenditure is followed within weeks, not swallowed at once',()=>{
   const r=lived({days:120,tdee:d=>d<71?2900:3300}), at=d=>r.log.find(x=>x.day===d).c.tdee, base=at(71);
   const share=d=>(at(d)-base)/400;
   ok(share(78)<0.35,'one week on: tentative, '+Math.round(share(78)*100)+' %');
-  ok(share(92)>0.3&&share(92)<0.85,'three weeks on: about half, '+Math.round(share(92)*100)+' %');
+  /* Faster than the old 1/n averaging on purpose (Ivan, 13 Dec): three weeks
+     of a 28-day window lie on the new level, so most of it is in. */
+  ok(share(92)>0.5,'three weeks on: most of it, '+Math.round(share(92)*100)+' %');
   ok(share(113)>0.6,'six weeks on: most of it, '+Math.round(share(113)*100)+' %');
 });
 
@@ -1718,19 +1761,17 @@ t('the energy-availability stop: no target below the per-sex floor',()=>{
   }
 });
 /* ---------- how long the measurement window is ---------- */
-t('the window is four weeks, grows into place, and follows a cycle when there is one',()=>{
+t('the window is four weeks, measured from the first day there is, and follows a cycle when there is one',()=>{
   const {api:B}=boot();
   is(B.DIET.LOOP.window,28,'four weeks, not two');
-  /* Nothing logged at all: the floor, because that is the nearest window that
-     will produce a number and it is what the "what is missing" text is built
-     from. Telling someone six days in that they need fourteen days of food is
-     true of the four-week window and useless to them. */
-  is(B.usableWindow(),14,'with an empty log it aims at the floor first');
-  ok(/14/.test(B.measureNeedsText()[0]),'and the text names the achievable one: '+B.measureNeedsText()[0]);
-  /* Two weeks of data: two weeks, because four is not there yet. */
+  /* Nothing logged: the whole window it will be measured over, and the text
+     names the minimum that starts it, three days. */
+  is(B.usableWindow(),28,'with an empty log, the window it will use');
+  ok(/3/.test(B.measureNeedsText()[0]),'and the text names the minimum, three days: '+B.measureNeedsText()[0]);
+  /* Twenty days of data: the twenty days there are, not a week rounded off. */
   weigh(B,ramp(0),20);feed(B,2700,20);
-  is(B.usableWindow(),14,'a fortnight of log supports a fortnight');
-  is(B.expenditure().days,14,'and that is what the measurement uses');
+  is(B.usableWindow(),20,'twenty days of log: twenty days');
+  is(B.expenditure().days,20,'and that is what the measurement uses');
   /* A month of data: the full window. */
   const {api:C}=boot();
   weigh(C,ramp(0),40);feed(C,2700,40);
@@ -1886,12 +1927,17 @@ t('something changing breaks the measurement window instead of averaging across 
   is(B.expenditure().days,20);
   B.lifeEvents().length=0;
   B.addEvent('move',B.addDays(B.today(),-5));
-  is(B.expenditure(),null,'and five days in there is no number at all, rather than a stale one');
-  ok(B.measureNeedsText().some(x=>/5|Лишилось|Left/.test(x)),'the screen says how long is left: '+B.measureNeedsText()[0]);
+  is(B.expenditure().days,5,'five days in it is measured from the change only, never across it');
+  ok(B.expenditure().share<0.9,'and leans on the estimate while those days are few: '+B.expenditure().share);
+  B.lifeEvents().length=0;
+  B.addEvent('move',B.addDays(B.today(),-2));
+  is(B.expenditure(),null,'two days in there is no measurement at all, rather than a stale one');
+  ok(B.measureNeedsText().some(x=>/Лишилось|Left|3/.test(x)),'the screen says how long is left: '+B.measureNeedsText().join(' | '));
   /* A limb out of action files the event by itself: the date is known. */
   const {api:C}=boot();
   weigh(C,ramp(0),40);feed(C,2700,40);
   C.limbsOut().push({limb:'leg',side:'l',since:C.addDays(C.today(),-3)});
+  C.limbsOut()[0].since=C.addDays(C.today(),-2);
   is(C.expenditure(),null,'a cast on Monday is a new measurement from Monday');
 });
 
@@ -2046,7 +2092,7 @@ t('the stop fires through the whole engine, and says so',()=>{
   B.ST.profile.goal='cut';B.setBodyFat(17);
   B.startPhase({preset:'fast',start:B.addDays(B.today(),-30)});
   const c=B.checkIn();
-  is([c.measured.tdee,c.lean.ffm,c.stop.code,c.stop.floor,c.kcal],[2545,69.7,'ea',2091,2100]);
+  is([c.measured.tdee,c.lean.ffm,c.stop.code,c.stop.floor,c.kcal],[Math.round(flat14(B,2545).tdee),69.7,'ea',2091,2100]);
   /* the number is written the language's way since the text moved onto keys (2 091) */
   ok(c.flags.some(f=>f.code==='ea'&&f.k==='bad'&&/2\s?091/.test(f.p)),'the coach line names the floor');
   ok(c.p>=Math.round(2.3*69.7)&&c.macros.bind.p==='ffm','protein from fat-free mass: '+c.p);
@@ -2133,10 +2179,12 @@ t('a change of phase re-aims the targets at once, on the same measured expenditu
   { const r=B.startPhase({preset:'rec'}).targets;
     ok(r&&r.kcal>0&&B.goalSource().kcal==='estimate'&&!B.ST.food.plan,'no measurement yet: a starting estimate, marked as one, and no plan pretending to be measured'); }
   B.acceptCheckIn(B.checkIn());
-  is([B.ST.food.plan.tdee,B.ST.food.goals.kcal,B.checkInDue()],[2900,3060,false]);
+  /* The plan is the blended figure (handBlend), and the bulk target 160 above it, to ten. */
+  const E=Math.round(flat14(B,2900).tdee), r10=x=>Math.round(x/10)*10;
+  is([B.ST.food.plan.tdee,B.ST.food.goals.kcal,B.checkInDue()],[E,r10(E+160),false]);
   B.setBodyFat(17);
   const r=B.startPhase({kind:'cut',preset:'slow'});
-  is([r.targets.kcal,B.ST.food.plan.tdee,B.ST.food.plan.n],[2550,2900,1],'2900 less 0.375 % of 84 kg a week');
+  is([r.targets.kcal,B.ST.food.plan.tdee,B.ST.food.plan.n],[r10(E-0.00375*84*7700/7),E,1],E+' less 0.375 % of 84 kg a week');
   ok(B.ST.food.goals.p>168,'and protein goes up with the deficit');
   is(B.checkIn().cor.why,'soon','the plan itself is not touched again inside the week');
   is(B.ST.food.checkins.map(x=>x.why),['phase','first','estimate'],'the starting estimate stays in the history, under the measurement that replaced it');
@@ -2188,13 +2236,14 @@ t('whatever an import left in the nutrition fields, the engine neither throws no
      arrival, rather than on every read during a draw. So the arrival is
      what is reproduced here. */
   B.normalizeFood();
-  const c=B.checkIn();
-  is([c.phase.kind,c.measured.tdee,c.tdee,c.kcal,c.cor.why,c.cor.step],['maintain',2900,2900,2900,'step',0],'text that was a number is one again');
+  const c=B.checkIn(), E=Math.round(flat14(B,2900).tdee);
+  /* the plan arrived as '2900': the check-in steps from 2900 to the figure, all of the gap (gain 1) */
+  is([c.phase.kind,c.measured.tdee,c.tdee,c.kcal,c.cor.why,c.cor.step],['maintain',E,E,Math.round(E/10)*10,'step',E-2900],'text that was a number is one again');
   is(B.ST.food.plan,{tdee:2900,n:3,held:0,date:null,floor:null,kcal:3060});
   is([B.ST.food.phases,B.ST.food.checkins,B.ST.profile.bf],[[],[{date:'2026-01-01',kcal:3000}],[]],'what has no shape is dropped');
   is(B.ST.food.goals,{kcal:3000,p:175,c:0,f:0});
   is([typeof B.dayTargets(B.today()).kcal,B.checkInDue(),B.leanMass(),B.mealsPerDay()],['number',true,null,4]);
-  ok(B.acceptCheckIn(c)&&B.ST.food.plan.tdee===2900&&B.ST.food.goals.kcal===2900,'and what is written back is clean');
+  ok(B.acceptCheckIn(c)&&B.ST.food.plan.tdee===E&&B.ST.food.goals.kcal===Math.round(E/10)*10,'and what is written back is clean');
   ok(Array.isArray(B.coach())&&B.trainingLimits().phase==='maintain','the coach and the training side read it too');
 
   B.ST.food.phase={kind:'cut',preset:'__proto__',pct:99,start:'yesterday',weeks:'-3'};B.ST.profile.goal='cut';
@@ -2237,7 +2286,8 @@ t('the rules that tie food to training are still there',()=>{
   ok(has('Маса без профіциту'),'eating at maintenance on a bulk');
   const p=B.proposeTargets();
   ok(['kcal','p','c','f','tdee','perWeek','w'].every(k=>typeof p[k]==='number'),'proposeTargets keeps its shape');
-  is([p.tdee,p.kcal,p.perWeek,p.w],[2900,3060,0.15,84]);
+  const E=Math.round(flat14(B,2900).tdee);
+  is([p.tdee,p.kcal,p.perWeek,p.w],[E,Math.round((E+160)/10)*10,0.15,84]);
 });
 t('every Ukrainian string of the nutrition engine has its English',()=>{
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Map,document:{documentElement:{}},render(){},
