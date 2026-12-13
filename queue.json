@@ -1,5 +1,5 @@
 {
- "next": 25,
+ "next": 26,
  "tickets": [
   {
    "n": 22,
@@ -27,6 +27,15 @@
    "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
    "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
    "at": 1797177179773
+  },
+  {
+   "n": 25,
+   "id": "vm-13781-1797177190906",
+   "who": "vm:13781",
+   "head": "148a15d591eeae6a8ceca0bbd6049c3a06eedd49",
+   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
+   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
+   "at": 1797177191972
   }
  ],
  "holder": {
