@@ -1,5 +1,5 @@
 {
- "next": 44,
+ "next": 45,
  "tickets": [
   {
    "n": 34,
@@ -90,6 +90,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Weekly sets vs MEV/MRV: one rule on every screen — direct sets only, through volStatus",
    "at": 1797185098011
+  },
+  {
+   "n": 44,
+   "id": "vm-27685-1797185329438",
+   "who": "vm:27685",
+   "head": "e859f67561371213fe511726689acee6b5cfce4e",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
+   "at": 1797185331019
   }
  ],
  "holder": {
