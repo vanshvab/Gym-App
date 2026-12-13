@@ -1,5 +1,5 @@
 {
- "next": 65,
+ "next": 66,
  "tickets": [
   {
    "n": 58,
@@ -45,6 +45,15 @@
    "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
    "subject": "Diet -> training: a hard cut that stops set additions is said in the logger, on the Training tab and in the deload sheet",
    "at": 1797204146317
+  },
+  {
+   "n": 65,
+   "id": "vm-18804-1797205571869",
+   "who": "vm:18804",
+   "head": "fe05f65a02c6f0374a59ccc9a7e469d5b1b592bc",
+   "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
+   "subject": "T52: a guide printed as tables is read by rule, cell by cell, with no model and no page limit; the model reads only the pages that look like a program but hold no table. New domain/import-tables.js (⌚ zone, pure): the prototype reader design/redesign/prototype/program-format/read-pdf.py on what pdf.js gives - words with their place instead of drawn cells. The header is found by the word \"Exercise\" (a header cell printed on two lines is joined; a run pdf.js glued to it, \"WEEK 10 Exercise\", is cut before the word), a word belongs to the column it overlaps most, a record is a line with something in the sets or reps column and the wrapped lines of its name and notes join the nearest record, a day label printed sideways names the rows nearest to it, blocks from title pages, the week from the header's first cell, rest-day lines across the table, \"pick one\" tables as choices, and a program table runs on to the next page without its header. Out comes read-pdf.py's raw shape, which PROGF.normalize reads; `loose` names the pages with program-like lines and no table. Excel and CSV rows under an \"Exercise\" header take the same path (ptabFromRows); any other sheet keeps parseProgramTable. data/program-import.js: piPdfPage (words + text), readPdfProgram tries the rule first and keeps the 60-page limit only for the model path; piReadRuled sends only the loose pages, as one job, and if the model fails the tables still come in and those pages are named; piFromRule turns the rule's rows into the reader's shape so the check screen and the plan builder have one path. The check screen gets \"How it was read\": rows from tables and on how many pages, cells not read, pages read by the reader. Strings in imp.js, English first. Tests: import-tables (11; pages laid out the way the checked programs print theirs, every expected value read off the layout by hand; PROGF.normalize reads 0 unread cells; a regression for the glued header run - weeks stopped at 9); pdf-table-import (7 per language, real app + real Worker): a 64-page guide of 21 weeks x 3 days -> no call to the model, 21 weeks, 63 trainings, 189 rows, 0 cells unread (before: refused as over 60 pages); a table + a day written as lines + prose -> one call carrying only page 2; the model down -> the table's day still comes in and page 2 is named. Mutations (no two-line header, no wrapped lines, no carry-over, every unread page to the model, no rest days, no header split) each turn a test red. Ivan's two programs (320/320, 425/425 in program-import.md §2) are not in the repository and were not run here: that check is still to do on his files.",
+   "at": 1797205573105
   }
  ],
  "holder": {
