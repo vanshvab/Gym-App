@@ -22,12 +22,13 @@ function viewCrew(){
   }
   /* Design audit V10: the reason, and a way to try again without leaving. */
   if(d===null)return h+'<div class="empty crewoff"><p class="sm">'+esc(t('crew.offline'))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
-  if(CREW==='feed')return h+renderFeed(d);
-  /* the look (concept for Ivan, ui/crew-look.js): 'today' is drawn here, A/B/C there */
-  const look=crewLook();
-  if(CREW==='friends')return h+crewLookPick()+(look==='today'?renderFriends(d):clFriends(d,look));
-  if(CREW==='invites')return h+renderInvites(d);
-  return h+crewLookPick()+(look==='today'?renderChats(d):clChats(d,look));
+  /* The beta draws the Clean look (ui/crew-look.js, Ivan 13 Dec); the classic design draws these.
+     Feed and Together keep their content inside the look's root (its 44 px taps). */
+  const clean=crewLook()==='clean', wrap=function(x){return clean?'<div class="cl-root cl-clean">'+x+'</div>':x};
+  if(CREW==='feed')return h+wrap(renderFeed(d));
+  if(CREW==='friends')return h+(clean?clFriends(d):renderFriends(d));
+  if(CREW==='invites')return h+wrap(renderInvites(d));
+  return h+(clean?clChats(d):renderChats(d));
 }
 function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;render()}
 async function loadCrew(){
@@ -417,7 +418,7 @@ function chatRuns(ms){
   });
 }
 function viewChat(){
-  const look=crewLook(); if(look!=='today')return clChat(look);
+  if(crewLook()==='clean')return clChat();
   const d=CHAT.data;
   /* A conversation is a full screen of its own, like every messenger's: its
      own header with Back, the thread scrolling in the middle and the field on
@@ -468,7 +469,7 @@ function chatRefit(){
 /* The messages alone, so a live update can redraw them without touching the
    box being typed into. */
 function chatThread(){
-  const look=crewLook(); if(look!=='today')return clThread(look);
+  if(crewLook()==='clean')return clThread();
   let h='';
   const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
   if(!all.length)h+='<p class="muted sm center chatquiet">'+esc(t('crew.quiet'))+'</p>';
@@ -499,7 +500,8 @@ function chatToEnd(smooth){
 }
 /* Only the thread is redrawn around a send: replacing the box would close
    the keyboard after every message. */
-function chatRedraw(){const th=$('#thread');if(th)th.innerHTML=chatThread();else render()}
+/* tr() also takes off the marks usr() puts round what a person typed, so it stays on this path too. */
+function chatRedraw(){const th=$('#thread');if(th)th.innerHTML=tr(chatThread());else render()}
 async function sendMsg(){
   if(!CHAT)return;
   const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();

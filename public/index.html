@@ -1205,13 +1205,13 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .bub[data-pend]{opacity:.55}
 .fact.warm{color:var(--bad)}
 .thrbtn{text-align:left}
-/* The crew's new look — three concepts behind viewOf('crew.look'), beta only (ui/crew-look.js, 🎨F). */
+/* The crew in the beta: the Clean look (ui/crew-look.js; Ivan 13 Dec). */
+.cl-root .fact{min-width:var(--tap);min-height:var(--tap);justify-content:center}
+.cl-root .btn.sm{min-height:var(--tap)}
 .cl-root .iconbtn,.cl-chat .iconbtn,.cl-chat .btn.send{width:var(--tap);height:var(--tap);min-height:var(--tap)}
 .cl-chat .composer textarea{min-height:var(--tap);border-radius:22px}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
-.cl-big .fava.cl-ava{width:64px;height:64px;font-size:var(--fs-xl)}
-.cl-card .fava.cl-ava{width:72px;height:72px;font-size:var(--fs-xl)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
 .fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
 .cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
@@ -1233,19 +1233,6 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-reqacts{grid-area:r;display:flex;gap:var(--sp-2)}
 .cl-reqacts .k-btn{flex:1 1 0;min-width:0}
 .cl-wait{flex:none}
-.cl-big{grid-template-columns:minmax(0,1fr) auto;padding:0 var(--sp-2) 0 0}
-.cl-open{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;min-width:0;
-  padding:var(--sp-3) var(--sp-4);background:none;color:inherit;font:inherit;text-align:left}
-.cl-open>svg{color:var(--fg-3)}
-.cl-c .cl-nm{font-size:var(--fs-lg)}
-.cl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
-.cl-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;padding:var(--sp-4) var(--sp-3) var(--sp-3);text-align:center;
-  border-radius:var(--r);background:radial-gradient(120% 80% at 0 0,color-mix(in srgb,#E08A5A 14%,transparent),transparent 60%),var(--tile)}
-.cl-card .cl-who{flex:1 1 auto;align-items:center;width:100%}
-.cl-card .cl-who>*{max-width:100%}
-.cl-card .cl-nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-.cl-cardacts{display:flex;align-items:center;gap:var(--sp-1);width:100%}
-.cl-cardacts .cl-cardmsg{flex:1 1 auto;min-width:0;padding:0 var(--sp-3)}
 /* the list of conversations */
 .cl-thrd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--sp-3);width:100%;min-height:72px;
   padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);background:none;color:var(--fg);font:inherit;text-align:left}
@@ -1254,7 +1241,6 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-top .cl-nm{flex:1 1 auto;min-width:0}
 .cl-at{flex:none;font-size:var(--fs-xs);color:var(--fg-3)}
 .cl-last{font-size:var(--fs-sm);color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cl-c .cl-last{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .cl-thrd.unread .cl-last{color:var(--fg)}
 .cl-unread{min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:var(--fg);color:var(--bg);font-size:var(--fs-xs);font-weight:700}
 /* a conversation */
@@ -1289,27 +1275,12 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-replybar{display:flex;align-items:center;gap:var(--sp-2);padding-top:var(--sp-2)}
 .cl-replybar .cl-quote{flex:1 1 auto;color:var(--fg)}
 .cl-replybar .iconbtn{flex:none}
-.cl-in{align-self:flex-end;display:inline-flex;align-items:center;gap:3px;font-size:11px;color:color-mix(in srgb,currentColor 72%,transparent)}
-/* A — clean: black and white, the iMessage tail */
-.cl-a .clb.me{background:var(--fg);color:var(--bg)}
-.cl-a .clb.you{background:var(--tile);color:var(--fg)}
-.cl-a .clb.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
-.cl-a .clb.me.tail::after{right:-6px;background:var(--fg);clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
-.cl-a .clb.you.tail::after{left:-6px;background:var(--tile);clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
-/* B — warm glass: copper for one's own words, glass for theirs */
-.cl-b .clb.me{background:linear-gradient(135deg,#A4522A,#6E2F1E);color:#FFFFFF}
-.cl-b .clb.you{background:color-mix(in srgb,var(--tile) 84%,transparent);color:var(--fg);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 14%,transparent)}
-.cl-b.cl-chat .chathead{border-bottom:0;padding:0 var(--sp-2);border-radius:var(--r)}
-.cl-b .cl-compose{border-top:0;padding:0 var(--sp-3);border-radius:var(--r) var(--r) 0 0}
-/* C — pattern: square corners, the time inside */
-.cl-c .clb{border-radius:16px}
-.cl-c .clb.me{background:color-mix(in srgb,var(--fg) 90%,var(--bg));color:var(--bg)}
-.cl-c .clb.you{background:var(--tile);color:var(--fg)}
-.cl-c .clb.me.end,.cl-c .clb.me.solo{border-bottom-right-radius:4px}
-.cl-c .clb.you.end,.cl-c .clb.you.solo{border-bottom-left-radius:4px}
-.cl-c.cl-chat .chathead{background:var(--tile);margin:0 calc(-1 * var(--sp-4));padding:0 var(--sp-2)}
-.cl-c .cl-compose{background:var(--tile);margin:0 calc(-1 * var(--sp-4));padding:0 var(--sp-4)}
+/* Clean: black and white, the iMessage tail */
+.cl-clean .clb.me{background:var(--fg);color:var(--bg)}
+.cl-clean .clb.you{background:var(--tile);color:var(--fg)}
+.cl-clean .clb.tail::after{content:"";position:absolute;bottom:0;width:14px;height:17px}
+.cl-clean .clb.me.tail::after{right:-6px;background:var(--fg);clip-path:path("M0 0 C0 10 4 16 14 17 C8 17 0 13 0 4 Z")}
+.cl-clean .clb.you.tail::after{left:-6px;background:var(--tile);clip-path:path("M14 0 C14 10 10 16 0 17 C6 17 14 13 14 4 Z")}
 /* chat backgrounds — our own, drawn here; nothing fetched */
 .clbg-plain{background:var(--bg)}
 .clbg-dots{background:radial-gradient(color-mix(in srgb,var(--fg) 13%,transparent) 1px,transparent 1.6px) 0 0/18px 18px,var(--bg)}

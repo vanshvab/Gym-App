@@ -1,60 +1,37 @@
-/* OVERHUMAN — the crew's new look: three concepts for Ivan to choose from
-   (🎨F, 11 Dec; queue «📸 Friends & social», items 2 and 3).
+/* OVERHUMAN — the crew in the new design (beta): the Clean look.
 
-   Beta only, behind a view choice: viewOf('crew.look') is 'today', 'a', 'b'
-   or 'c'. With 'today', and always in the classic design, screen-crew.js
-   draws exactly what it drew before. The picker sits on top of Friends and
-   Chats in the beta, so Ivan can switch on his own phone with his own friends.
+   Ivan chose it on the live screen, 13 Dec 21:31 ("keep Clean, remove the
+   rest"): the Warm and Pattern concepts and their switch are gone. In the beta
+   Friends, Chats, Feed, Together and a conversation are drawn here; the classic
+   design keeps screen-crew.js's own screens (crewLook() is 'today' there).
 
-     A  Clean    monochrome and calm: black and white bubbles, the kit's lists,
-                 a 56 px avatar and an icon to write.
-     B  Warm     the Warm Glass direction (design/style-direction-warm-glass.md):
-                 a dotted page, glass header and composer, a copper bubble for
-                 one's own words; friends as cards with a large avatar.
-     C  Pattern  a messenger with a drawn background: square-cornered bubbles
-                 with the time and the ticks inside, the other person's avatar
-                 beside each run; friends as big rows, the whole row opens the chat.
-
-   All three share the same parts: the other person's avatar and name in the
-   header and beside their messages, runs grouped by time (chatRuns), the day
-   named once, the read status under one's last message, replying by swiping a
-   message to the right, a chat background of our own (CSS only, nothing
-   fetched or licensed) and the field above the keyboard (chatFit / vvSync).
-   Report and block stay where they were (safMore).
-
-   Where it plugs in: screen-crew.js asks crewLook() in viewCrew, viewChat and
-   chatThread and draws today's screens for 'today', these for A, B and C.
+   Clean: monochrome and calm — black and white bubbles with the iMessage tail,
+   kit list rows with a 56 px avatar, name / @nickname / bio and the actions in a
+   column of their own, so a long name never sits under a button. Shared parts:
+   the other person's face and name in the header and beside each of their runs,
+   runs grouped by time with the day named once, the read status under one's
+   last message, a reply by swiping a message right, a chat background of our
+   own (CSS only), the field above the keyboard (chatFit / vvSync); Report and
+   Block stay (safMore).
 
    WHAT THE SERVER DOES NOT KEEP YET (spec for 📸 in claude/handoff/design-f.md):
    a reply (POST messages {reply_to}; GET returns reply {id, body, mine}), the
    read time of one's own messages (GET returns read_at) and a short bio
-   (friends returns bio, item 4 with its legal check). Until then a quote, a
-   read line or a bio is drawn only where the data carries it — nothing is
-   guessed. A reply sent now shows its quote for this visit only.
+   (friends returns bio, with its legal check). Until then a quote, a read line
+   or a bio is drawn only where the data carries it — nothing is guessed. A reply
+   sent now shows its quote for this visit only.
 */
 
-const CREWLOOKS=['today','a','b','c'];
 const CHATBGS=['plain','dots','lines','plates','dusk'];
-const CHATBG_DEF={a:'plain',b:'dots',c:'plates'};
 /* background → its name, each key written out whole (test/strings.test.js) */
 const CHATBG_NAME={plain:'crewlook.bg.plain',dots:'crewlook.bg.dots',lines:'crewlook.bg.lines',plates:'crewlook.bg.plates',dusk:'crewlook.bg.dusk'};
 const CL_SWIPE=56;                       // px a message travels before it becomes a reply
 
-/* The look on screen. Not the beta, or a value this build does not know: today's. */
-function crewLook(){
-  if(typeof ndOn!=='function'||!ndOn())return'today';
-  const v=viewOf('crew.look','today');
-  return CREWLOOKS.indexOf(v)>=0?v:'today';
-}
-function chatBg(look){
-  const v=viewOf('chat.bg',CHATBG_DEF[look]||'plain');
+/* The look on screen: Clean in the beta, today's screens in the classic design. */
+function crewLook(){return typeof ndOn==='function'&&ndOn()?'clean':'today'}
+function chatBg(){
+  const v=viewOf('chat.bg','plain');
   return CHATBGS.indexOf(v)>=0?v:'plain';
-}
-function crewLookPick(){
-  if(typeof ndOn!=='function'||!ndOn())return'';
-  /* a value picker, so the plain form of the one switch (kit uiSeg), not the pinned mode switch */
-  return'<div class="cl-pick">'+uiSeg({key:'crew.look',cur:crewLook(),label:t('crewlook.pick'),
-    items:[['today',t('crewlook.today'),'clock'],['a',t('crewlook.name.a'),'comment'],['b',t('crewlook.name.b'),'flame'],['c',t('crewlook.name.c'),'image']]})+'</div>';
 }
 
 /* ---------- people ---------- */
@@ -103,14 +80,9 @@ function clChatBtn(p){
   return'<button type="button" class="iconbtn cl-msg" aria-label="'+esc(t('crewlook.messageTo',{name:clName(p)}))+'" '+
     'onclick="openChat(\''+esc(p.handle)+'\')">'+icon('comment',20)+'</button>';
 }
-/* One friend, in the look's own shape. */
-function clPerson(p,look){
+/* One friend: avatar, words, then the actions in their own column. */
+function clPerson(p){
   const ava=avaFor(p.handle,clName(p),p.ava,'cl-ava');
-  if(look==='b')return'<div class="cl-card">'+ava+clWho(p)+
-    '<div class="cl-cardacts">'+uiBtn(t('crewlook.message'),'openChat(\''+esc(p.handle)+'\')','primary cl-cardmsg')+clMore(p,true)+'</div></div>';
-  if(look==='c')return'<div class="cl-person cl-big">'+
-    '<button type="button" class="cl-open" aria-label="'+esc(t('crewlook.messageTo',{name:clName(p)}))+'" onclick="openChat(\''+esc(p.handle)+'\')">'+
-      ava+clWho(p)+icon('fwd',16)+'</button>'+clMore(p,true)+'</div>';
   return'<div class="cl-person">'+ava+clWho(p)+'<span class="cl-acts">'+clChatBtn(p)+clMore(p,true)+'</span></div>';
 }
 /* A request to answer: the two answers under the name, never beside it. */
@@ -123,7 +95,7 @@ function clSent(p){
   return'<div class="cl-person">'+avaFor(p.handle,clName(p),p.ava,'cl-ava')+clWho(p)+
     '<span class="pill cl-wait">'+esc(t('crewlook.waiting'))+'</span></div>';
 }
-function clFriends(d,look){
+function clFriends(d){
   const fr=d.friends||[];
   const inc=fr.filter(function(f){return f.status==='pending'&&f.incoming});
   const out=fr.filter(function(f){return f.status==='pending'&&!f.incoming});
@@ -136,16 +108,14 @@ function clFriends(d,look){
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
   if(inc.length)blocks.push(clGroup(t('crewlook.incoming'),'<div class="k-list">'+inc.map(clAsk).join('')+'</div>'));
-  if(ok.length)blocks.push(clGroup(t('crewlook.friends'),look==='b'
-    ?'<div class="cl-cards">'+ok.map(function(f){return clPerson(f,look)}).join('')+'</div>'
-    :'<div class="k-list">'+ok.map(function(f){return clPerson(f,look)}).join('')+'</div>'));
+  if(ok.length)blocks.push(clGroup(t('crewlook.friends'),'<div class="k-list">'+ok.map(clPerson).join('')+'</div>'));
   if(out.length)blocks.push(clGroup(t('crewlook.sent'),'<div class="k-list">'+out.map(clSent).join('')+'</div>'));
   if(!fr.length)blocks.push('<div class="empty"><b>'+esc(t('crewlook.none'))+'</b><p class="sm">'+esc(t('crewlook.noneHow'))+'</p></div>');
   const extra=[];
   if(d.reports!=null)extra.push(uiRow({label:esc(t('crew.reports')),raw:true,value:String(d.reports),chev:true,onclick:'safReports()',cls:'safreports'}));
   if(d.blocked)extra.push(uiRow({label:esc(t('crew.blockedList')),raw:true,value:String(d.blocked),chev:true,onclick:'safBlockedSheet()',cls:'safblocked'}));
   if(extra.length)blocks.push('<div class="safrows">'+uiList(extra)+'</div>');
-  return'<div class="cl-root cl-'+look+'">'+uiBlocks(blocks)+'</div>';
+  return'<div class="cl-root cl-clean">'+uiBlocks(blocks)+'</div>';
 }
 function clGroup(title,body){return'<div class="k-group"><div class="k-sec">'+esc(title)+'</div>'+body+'</div>'}
 
@@ -157,10 +127,10 @@ function clWhenShort(ts){
     ?d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})
     :d.toLocaleDateString(LOC(),{day:'numeric',month:'short'});
 }
-function clChats(d,look){
+function clChats(d){
   const th=d.threads||[];
-  if(!th.length)return'<div class="cl-root cl-'+look+'"><div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p></div></div>';
-  return'<div class="cl-root cl-'+look+'"><div class="k-list">'+th.map(function(x){
+  if(!th.length)return'<div class="cl-root cl-clean"><div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p></div></div>';
+  return'<div class="cl-root cl-clean"><div class="k-list">'+th.map(function(x){
     const p={handle:x.handle,name:x.name,ava:clAvaV(x.handle)};
     return'<button type="button" class="cl-thrd'+(x.unread?' unread':'')+'" onclick="openChat(\''+esc(x.handle)+'\')">'+
       avaFor(p.handle,clName(p),p.ava,'cl-ava')+
@@ -178,9 +148,9 @@ function clDay(ts){
   return d.toLocaleDateString(LOC(),{day:'numeric',month:'long'});
 }
 function clTime(ts){return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}
-function clChat(look){
+function clChat(){
   const d=CHAT.data;
-  let h='<div class="chatv cl-chat cl-'+look+' clbg-'+chatBg(look)+'" id="chatv"><div class="chathead cl-head'+(look==='b'?' k-glass':'')+'">'+
+  let h='<div class="chatv cl-chat cl-clean clbg-'+chatBg()+'" id="chatv"><div class="chathead cl-head">'+
     '<button class="iconbtn plain chatback" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
   if(d===undefined)return h+'</div>'+uiWait(t('crewlook.loading'))+'</div>';
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
@@ -189,8 +159,8 @@ function clChat(look){
     '<div class="grow chatwho"><b>'+usr(clName(w))+'</b><span>@'+usr(w.handle)+'</span></div>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crewlook.bg'))+'" onclick="clBgSheet()">'+icon('image',22)+'</button>'+
     '<button class="iconbtn plain" aria-label="'+esc(t('crew.more'))+'" onclick="safMore({handle:\''+esc(w.handle)+'\',kind:\'user\'})">'+icon('more',22)+'</button></div>';
-  h+='<div class="thread" id="thread">'+clThread(look)+'</div>';
-  h+='<div class="cl-compose'+(look==='b'?' k-glass':'')+'"><div id="clreply">'+clReplyBar()+'</div>'+
+  h+='<div class="thread" id="thread">'+clThread()+'</div>';
+  h+='<div class="cl-compose"><div id="clreply">'+clReplyBar()+'</div>'+
     '<div class="composer"><textarea id="msg_in" rows="1" maxlength="2000" aria-label="'+esc(t('a11y.message'))+'" '+
     'placeholder="'+esc(t('crewlook.write'))+'" oninput="chatGrow(this)" '+
     'onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();clSend()}">'+esc(CHAT.draft||'')+'</textarea>'+
@@ -208,7 +178,7 @@ function clQuote(m){
   return'<span class="cl-quote"><b>'+usr(who)+'</b><span>'+usr(String(r.body||'').slice(0,140))+'</span></span>';
 }
 /* Runs of one person's messages, from chatRuns (screen-crew.js), closed at a new day too. */
-function clThread(look){
+function clThread(){
   const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
   if(!all.length)return'<p class="cl-quiet">'+esc(t('crewlook.quiet'))+'</p>';
   const rs=chatRuns(all), w=d.with||{};
@@ -221,13 +191,11 @@ function clThread(look){
     if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?'<span class="cl-runava">'+avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava')+'</span>':'')+'<div class="cl-bubs">';
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
-    const inside=look==='c'&&!m.pending?'<span class="cl-in">'+esc(clTime(m.at))+(m.mine&&st?icon(st.read?'checks':'check',14):'')+'</span>':'';
     h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+inside+'</div>';
+      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
-      else if(look!=='c')h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
-      else if(st&&st.read)h+='<div class="cl-meta">'+esc(st.text)+'</div>';
+      else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
       h+='</div></div>';
     }
   });
@@ -319,7 +287,7 @@ if(typeof document!=='undefined'){
 
 /* ---------- the background: a short choice, so a sheet ---------- */
 function clBgSheet(){
-  const look=crewLook(), cur=chatBg(look);
+  const cur=chatBg();
   sheet('<div class="cl-bgsheet">'+uiStack('<h3>'+esc(t('crewlook.bg'))+'</h3>',
     '<div class="cl-bgs">'+CHATBGS.map(function(k){
       return'<button type="button" class="cl-bgopt'+(k===cur?' on':'')+'" aria-pressed="'+(k===cur)+'" onclick="clBgSet(\''+k+'\')">'+

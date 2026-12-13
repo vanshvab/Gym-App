@@ -314,14 +314,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
    also:x=>is(x.g,'run','the screen\'s getter did not read the stored mode')},
-  /* the crew's look (concept, ui/crew-look.js): the switch above Friends and Chats, and a chat's background */
-  {name:'the crew\'s look on Warm, tapped on its switch above Friends',
-   do:"scopeSet('crew.look','b',crewLook())",
-   read:"({v:viewOf('crew.look',''),g:crewLook()})",
-   also:x=>is(x.g,'b','the getter did not read the stored look')},
+  /* the crew (ui/crew-look.js): a chat's background */
   {name:'a chat background, Dusk picked in its sheet',
    do:"clBgSet('dusk');closeSheet()",
-   read:"({v:viewOf('chat.bg',''),g:chatBg('a')})",
+   read:"({v:viewOf('chat.bg',''),g:chatBg()})",
    also:x=>is(x.g,'dusk','the getter did not read the stored background')}
 ];
 
