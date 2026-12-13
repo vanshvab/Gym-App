@@ -11,10 +11,11 @@
 
    Numbers by hand:
    · the owner, real history (test/real-nutrition.js, 9 Aug 2025): trend
-     87.38 kg, measured training 571 kcal a day (test/cut-floor-training.test.js);
-     floor 25 × 0.85 × 87.38 + 571 = 2 428; the cold-start estimate
-     (10 × 87.38 + 6.25 × 181 − 150 + 5) × 1.55 → 2 880; recommended cut asks
-     2 880 − 87.38 × 0.006 × 1 100 = 2 303 → stopped at the floor.
+     86.89 kg (per-day trend, 0f0bfbf), measured training 569 kcal a day
+     (test/cut-floor-training.test.js); floor 25 × 0.85 × 86.89 + 569 = 2 415;
+     the cold-start estimate (10 × 86.89 + 6.25 × 181 − 150 + 5) × 1.55 → 2 880;
+     recommended cut asks 2 880 − 86.89 × 0.006 × 1 100 = 2 307 → stopped at
+     the floor.
    · a woman, 61 kg, no body-fat figure, nothing measured (no woman's history
      is among the fixtures; the numbers are the published constants):
      (30 + 5) × 0.78 × 61 = 1 665.3 → 1 665 kcal, 35 kcal per kg.
@@ -26,12 +27,12 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const num=s=>String(s).replace(/[\s  ,]/g,'');      // "2,428" / "2 428" → "2428"
 
-t('the owner\'s stop names 25 per kg plus his measured training, 571 kcal, and the floor 2 428',()=>{
+t('the owner\'s stop names 25 per kg plus his measured training, 569 kcal, and the floor 2 415',()=>{
   const A=lifter('2025-08-09');
-  const tg=A.dietTarget({tdee:2880,weight:87.38,kind:'cut',pct:0.6,sex:'m',exKcal:A.measuredExKcal()});
+  const tg=A.dietTarget({tdee:2880,weight:86.89,kind:'cut',pct:0.6,sex:'m',exKcal:A.measuredExKcal()});
   ok(tg.stop&&tg.stop.code==='ea','stopped');
   const n=A.stopNote(tg.stop), p=num(n.p);
-  ok(/25kcalperkilogram/.test(p)&&/571kcal/.test(p)&&/2428kcal/.test(p),n.p);
+  ok(/25kcalperkilogram/.test(p)&&/569kcal/.test(p)&&/2415kcal/.test(p),n.p);
   ok(!/30kcal/.test(p),'no literal 30: '+n.p);
   ok(/85%/.test(n.p),'says the lean build assumed: '+n.p);
 });
