@@ -9,15 +9,6 @@
    "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
    "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
    "at": 1797193397245
-  },
-  {
-   "n": 54,
-   "id": "vm-1512-1797194507143",
-   "who": "vm:1512",
-   "head": "8c08e83651eec89204826759798fe6658cdefce4",
-   "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
-   "subject": "Crew look B (Warm) is the beta's default (Ivan's pick, 13 Dec): Friends as photo tiles, the Chats list with faces, Feed and Together cards on the warm surface, and the conversation with copper own bubbles on the dot texture. crewLook() answers 'b' when nothing is chosen; the switch above Friends and Chats stays, so Now, Clean and Pattern are still one tap away; the classic design keeps today's screens. Feed and Together keep their content and take the look's surface (viewCrew wraps them in .cl-root.cl-b); their action icons and small buttons in a look are 44 px. Tile names never cut mid-word: two lines, then an ellipsis inside the card. Also fixes a bug of the previous commit before it reached main: chatRedraw lost its tr() pass, so a thread redrawn after a send showed the hidden marks usr() puts round people's words as boxes - regression test in crew-look.test.js (red without the fix in en and uk). Tests: crew-look (default is Warm; hand-over; marks), friends-long-names (🧩3's test now holds the look Now, still on the switch, since Warm is the default and is held by crew-look), state-persists (the look row now picks Clean, since Warm is the default and would prove nothing). Shots: 240 screens (SE/13/Pro Max, dark/light, en/uk; Feed, Friends, Chats, Together, conversation, keyboard + reply), 0 findings, including nothing under the tab bar at the end of each page.",
-   "at": 1797194508138
   }
  ],
  "holder": {
@@ -101,12 +92,6 @@
   "vm-12381-1797041004796": {
    "at": 1797044029623,
    "subject": "P0 never leave a blurred screen behind: one owner of the scrim, a guard that repairs, a global test",
-   "state": "blocked",
-   "log": "main itself fails test/sync-integrity.test.js — nothing in this batch is to blame\n\ntest/sync-integrity.test.js | 0 passed, 7 failed\nFAIL a plan changed on one device keeps its movements once after a merge (no bench press planned twice): evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a logged workout corrected on one device keeps its sets once after a merge: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL sets raised in the plan on one device are not undone by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a weigh-in corrected on one device is not put back by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a ride fetched from Garmin on two devices before they sync is counted once: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL the first change after the app is opened again is not lost to the account's older copy: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a Garmin archive imported on a new phone before signing in keeps its days: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\n0 passed, 7 failed\n"
-  },
-  "vm-10592-1797041563044": {
-   "at": 1797044029623,
-   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
    "state": "blocked",
    "log": "main itself fails test/sync-integrity.test.js — nothing in this batch is to blame\n\ntest/sync-integrity.test.js | 0 passed, 7 failed\nFAIL a plan changed on one device keeps its movements once after a merge (no bench press planned twice): evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a logged workout corrected on one device keeps its sets once after a merge: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL sets raised in the plan on one device are not undone by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a weigh-in corrected on one device is not put back by a device that was behind: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a ride fetched from Garmin on two devices before they sync is counted once: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL the first change after the app is opened again is not lost to the account's older copy: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\nFAIL a Garmin archive imported on a new phone before signing in keeps its days: evalmachine.<anonymous>:12194 | const FOOD_BASE=FOOD_ROWS.map(function(r){ |                 ^\n0 passed, 7 failed\n"
   },
@@ -325,6 +310,12 @@
    "subject": "Merge queue survives its holders (P0, 13 Dec: main got nothing from a9cf4f8 for two hours). Cause: holders are ship.sh runs inside chat sessions, which are stopped after a while (30 min for a background command by default, minutes after a chat's turn ends); a batch of ten (full suite ~28 min, bisection, full suite again) took over an hour, vm:1797 was stopped after 72 min mid-batch and vm:14971 began the same batch from zero - nothing was kept between holders. Fix: a batch is at most queue_batch=4 tickets (ship.conf); each result is written to the queue branch the moment it is known and the ticket leaves the queue then; full-suite verdicts and bisection probes are kept by git tree hash, so a holder that takes over reads them instead of running again (the same tickets on the same main give the same tree; every push still passed the full suite on exactly the tree pushed); status prints what the holder is doing. CLAUDE.md: ship.sh runs with timeout 7200000. test/ship-queue.test.js 12 checks: five tickets go as 4 + 1; a holder killed right after its red full suite -> the next one does not run it again, drops the culprit, pushes the rest, nothing left queued. Mutations no cap / no verdict reuse each red.",
    "state": "pushed",
    "sha": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9"
+  },
+  "vm-1512-1797194507143": {
+   "state": "cancelled",
+   "at": 1797194622532,
+   "subject": "Crew look B (Warm) is the beta's default (Ivan's pick, 13 Dec): Friends as photo tiles, the Chats list with faces, Feed and Together cards on the warm surface, and the conversation with copper own bubbles on the dot texture. crewLook() answers 'b' when nothing is chosen; the switch above Friends and Chats stays, so Now, Clean and Pattern are still one tap away; the classic design keeps today's screens. Feed and Together keep their content and take the look's surface (viewCrew wraps them in .cl-root.cl-b); their action icons and small buttons in a look are 44 px. Tile names never cut mid-word: two lines, then an ellipsis inside the card. Also fixes a bug of the previous commit before it reached main: chatRedraw lost its tr() pass, so a thread redrawn after a send showed the hidden marks usr() puts round people's words as boxes - regression test in crew-look.test.js (red without the fix in en and uk). Tests: crew-look (default is Warm; hand-over; marks), friends-long-names (🧩3's test now holds the look Now, still on the switch, since Warm is the default and is held by crew-look), state-persists (the look row now picks Clean, since Warm is the default and would prove nothing). Shots: 240 screens (SE/13/Pro Max, dark/light, en/uk; Feed, Friends, Chats, Together, conversation, keyboard + reply), 0 findings, including nothing under the tab bar at the end of each page.",
+   "log": "taken out of the queue by vm:3448"
   }
  },
  "verdicts": {
