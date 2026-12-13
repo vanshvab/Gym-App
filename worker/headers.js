@@ -15,14 +15,15 @@
    test/exercise-photo-live.test.js) — decodes barcodes with WebAssembly, and is
    never framed. The one thing the page frames is YouTube's privacy-enhanced
    player (frame-src), and only after a tap on an exercise card's technique
-   video (ui/exercise-video.js) — nothing from YouTube loads before that. A product's picture comes from images.openfoodfacts.org, as an image
+   video (ui/exercise-video.js) — nothing from YouTube loads before that; with the
+   player comes the video's thumbnail from i.ytimg.com (img-src), as its poster. A product's picture comes from images.openfoodfacts.org, as an image
    only (img-src; not connect-src: the page never fetches it). No code is built from strings (no eval, no new Function):
    test/no-eval.test.js holds the app to that. */
 export const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org",
+  "img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com",
   "font-src 'self'",
   "connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:",
   "worker-src 'self' blob:",

@@ -122,6 +122,8 @@ for(const lang of ['en','uk']){
   /* the network outside the test server is not the point here: answer every
      YouTube request with an empty page, so the frame "loads" the same everywhere */
   await P.page.route(/youtube-nocookie\.com/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>player</title>'}));
+  /* the poster shown while the player loads: a real 1x1 JPEG is not needed, an empty 404 is what YouTube answers for a missing thumbnail */
+  await P.page.route(/i\.ytimg\.com/,r=>r.fulfill({status:404,body:''}));
 
   await t(lang+': opening the card asks YouTube for nothing and shows our own box, no iframe',async()=>{
     await P.screen("go('ex',{id:'s_bench_press'})",'.exvid');
@@ -143,7 +145,7 @@ for(const lang of ['en','uk']){
     is([u.origin,u.searchParams.get('mute'),u.searchParams.get('playsinline')],['https://www.youtube-nocookie.com','1','1']);
     const after=await P.page.$eval('.exvid',b=>{const r=b.getBoundingClientRect();return[Math.round(r.top),Math.round(r.height),Math.round(document.querySelector('.extech')?document.querySelector('.extech').getBoundingClientRect().top:-1)]});
     is(after,before,'box top/height and the steps under it');
-    ok(yt.length>0&&yt.every(x=>/^https:\/\/www\.youtube-nocookie\.com\//.test(x)),'after the tap only nocookie is asked: '+yt.join(' '));
+    ok(yt.length>0&&yt.every(x=>/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//.test(x)),'after the tap only the nocookie player and its poster are asked: '+yt.join(' '));
     is(P.errors.filter(e=>/CSP/.test(e)),[],'policy refusals');
   });
   await t(lang+': a background redraw (the sync, every few seconds) leaves the playing video alone; a tap draws fresh',async()=>{
