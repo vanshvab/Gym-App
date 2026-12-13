@@ -52,15 +52,21 @@ function piKind(file){
    (piParts). Past PI_PDF_PAGES the read is refused with the page count
    rather than cut short without a word. */
 const PI_PDF_PAGES=60;
-async function piPdfOpen(file){
+async function piPdfOpen(file,any){
   const lib=await loadScript(PI_PDF,'pdfjsLib');
   lib.GlobalWorkerOptions.workerSrc=PI_PDFW;
   const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-  if(doc.numPages>PI_PDF_PAGES){if(doc.destroy)doc.destroy();throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES})}
+  if(!any&&doc.numPages>PI_PDF_PAGES){if(doc.destroy)doc.destroy();throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES})}
   return doc;
 }
-async function piPdfText(doc,p){
+async function piPdfText(doc,p){return(await piPdfPage(doc,p)).text}
+/* One page: its words with their place (domain/import-tables.js reads the
+   tables off them) and its text as lines. v: 0 upright, 1 turned to read
+   upwards, -1 downwards (a day label printed sideways). */
+async function piPdfPage(doc,p){
   const page=await doc.getPage(p), tc=await page.getTextContent();
+  const items=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const m=it.transform;
+    return{s:it.str,x:m[4],y:m[5],w:it.width||0,h:it.height||Math.hypot(m[2],m[3])||10,v:Math.abs(m[1])>Math.abs(m[0])?(m[1]>0?1:-1):0}});
   /* pdf.js gives runs of text with positions, not lines: a line is the runs
      that share a baseline, read left to right. */
   const rows=new Map();
@@ -71,7 +77,7 @@ async function piPdfText(doc,p){
     rows.get(y).push({x,s:it.str});
   });
   if(page.cleanup)page.cleanup();
-  return[...rows.keys()].sort((a,b)=>b-a).map(y=>rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')).join('\n');
+  return{items,text:[...rows.keys()].sort((a,b)=>b-a).map(y=>rows.get(y).sort((a,b)=>a.x-b.x).map(r=>r.s).join(' ')).join('\n')};
 }
 /* A page as a picture, for a scan: drawn by pdf.js at PI_IMG_EDGE on its
    long side and sent as JPEG, the same size a photo of a page is sent at. */
@@ -101,12 +107,13 @@ async function readPdfPages(file){
    are returned so the person is told which pages held only pictures.
    Pure: pages in, parts out. Page numbers count from 1. */
 const PI_PART=4000, PI_PARTS_MAX=16, PI_PART_PAR=3;
-function piParts(pages,max){
+function piParts(pages,max,only){
   max=max||PI_PART;
   const parts=[], bare=[]; let cur=null;
   const flush=()=>{if(cur){parts.push(cur);cur=null}};
   (pages||[]).forEach((txt,i)=>{
     const n=i+1, t=String(txt||'').trim();
+    if(only&&!only.has(n)){flush();return}     // a page read some other way: not sent, and no part runs across it
     if(!t){bare.push(n);return}
     if(t.length>max){
       flush();
@@ -242,9 +249,14 @@ function piPartReader(kind,job){
    then onStep('read', done, of) as the parts come back. */
 async function readPdfProgram(file,onStep,kind,ask){
   onStep('prepare');
-  const doc=await piPdfOpen(file);
+  const doc=await piPdfOpen(file,true);
   try{
-    const pages=[]; for(let p=1;p<=doc.numPages;p++)pages.push(await piPdfText(doc,p));
+    const got=[]; for(let p=1;p<=doc.numPages;p++)got.push(await piPdfPage(doc,p));
+    const pages=got.map(g=>g.text);
+    /* tables first, by rule (T52): the model reads only the pages the rule could not */
+    const rule=ptabReadPages(got);
+    if(rule.rows.length)return await piReadRuled(rule,pages,kind,onStep);
+    if(doc.numPages>PI_PDF_PAGES)throw new PiReadError('long',{pages:doc.numPages,max:PI_PDF_PAGES});
     const split=piParts(pages,PI_PART);
     /* nothing in the text layer: a scan, or pages saved as pictures — read page by page as pictures */
     if(!split.parts.length)return await piReadScan(doc,kind,onStep,ask);
@@ -254,6 +266,61 @@ async function readPdfProgram(file,onStep,kind,ask){
     const res=await piReadParts(split,piPartReader(kind,piJobId()),(done,all)=>{if(all>1)onStep('read',Math.min(done+1,all),all,true)});
     return piMergeParts(res,split.bare);
   }finally{if(doc.destroy)doc.destroy()}
+}
+/* ---------- tables read by rule (T52) ----------
+   A guide printed as tables (domain/import-tables.js) is read cell by cell,
+   with no model and no page limit. Pages that read like a program but hold no
+   table the rule found (`loose`) — and only those — go to the model, as one
+   job, within every AI_* limit; if the model cannot read them, the tables
+   still come in and those pages are named. The check screen says how much
+   came from where (`cover`). */
+async function piReadRuled(rule,pages,kind,onStep){
+  const prog=piFromRule(rule);
+  const loose=rule.loose||[];
+  prog.cover={rows:rule.rows.length,cells:prog.cellsUnread,rule:rule.read.length,ai:loose.length,pages:rule.pages};
+  delete prog.cellsUnread;
+  if(!loose.length)return{kind:'program',prog,model:''};
+  const split=piParts(pages,PI_PART,new Set(loose));
+  if(loose.length>PI_PDF_PAGES||split.parts.length>PI_PARTS_MAX)throw new PiReadError('long',{pages:loose.length,max:PI_PDF_PAGES});
+  const of=split.parts.length;
+  onStep('read',of>1?1:0,of>1?of:0);
+  let res;
+  try{res=await piReadParts(split,piPartReader(kind,piJobId()),(done,all)=>{if(all>1)onStep('read',Math.min(done+1,all),all,true)})}
+  catch(e){res={got:[],failed:split.parts.map(p=>({p,why:e&&e.why||'down'}))}}
+  const progs=res.got.filter(x=>x.r.kind==='program');
+  const add=[]; progs.forEach(x=>x.r.prog.days.forEach(d=>add.push(Object.assign({},d,{page:x.p.from}))));
+  prog.days=prog.days.concat(add).sort((a,b)=>a.page-b.page);
+  const missed=res.failed.map(f=>f.p).concat(res.got.filter(x=>x.r.kind!=='program').map(x=>x.p));
+  prog.unread=piRanges([].concat.apply([],missed.map(p=>{const a=[];for(let i=p.from;i<=p.to;i++)a.push(i);return a})));
+  prog.cover.aiRead=progs.reduce((n,x)=>n+(x.p.to-x.p.from+1),0);
+  return{kind:'program',prog,model:progs.length?progs[0].r.model:''};
+}
+/* The rule's raw rows → the program the draft is made from, in the same
+   shape the model's reading takes (piFromStructure), so the check screen and
+   the plan builder have one path. PROGF.normalize reads each cell; the
+   numbers kept are what was written: a range of reps as its two ends, a
+   written RPE range as its middle, rest as its middle in seconds. */
+function piFromRule(raw){
+  const p=PROGF.normalize(raw), days=[], mid=a=>a?(a[0]+a[1])/2:null;
+  let k=0;
+  p.blocks.forEach(b=>b.weeks.forEach(w=>w.days.forEach(d=>{
+    const first=raw.rows[k];
+    const items=d.rows.map(r=>{
+      const src=raw.rows[k++], c=src.cells, R=r.reps, timed=!!R&&R.kind==='time';
+      let lo=null,hi=null;
+      if(R&&(R.kind==='range'||R.kind==='fixed')){lo=R.lo;hi=R.hi}
+      else if(R&&R.kind==='list'){lo=Math.min.apply(null,R.list.map(x=>x[0]));hi=Math.max.apply(null,R.list.map(x=>x[1]))}
+      else if(R&&R.kind==='parts'){lo=R.parts[0][0];hi=R.parts[0][1]}
+      const none=x=>!x||/^\s*(n\/?a|none|-|—)\s*$/i.test(x);
+      return{name:r.name,raw:Object.keys(c).filter(f=>f!=='exercise').map(f=>c[f]).join(' · '),
+        sets:timed?1:r.sets,repLow:timed?null:lo,repHigh:timed?null:hi,rest:r.rest?Math.round(mid(r.rest)):null,rir:null,
+        rpe:r.effort.early?mid(r.effort.early):null,rpeLast:r.effort.last?mid(r.effort.last):null,
+        technique:none(c.technique)?'':c.technique,superset:r.group,note:none(c.note)?'':c.note,conf:1,
+        track:timed?'dur':null,minutes:timed?R.lo/60:null,km:null,flags:[],bare:r.sets==null&&!timed};
+    });
+    days.push({name:d.name||'',weekday:null,block:b.name,week:w.n,deload:w.deload,restAfter:d.restAfter,items,page:first?first.page:0});
+  })));
+  return{name:'',days,unknownText:[],unread:[],pics:[],cellsUnread:p.unread.length};
 }
 /* ---------- a scan ----------
    A PDF with no text at all is pictures of pages (a scan, a photo export).
@@ -370,15 +437,23 @@ function piFromStructure(v,flags){
    for a document read in parts, how many of them are back. */
 async function readProgramFile(file,onStep,kind,ask){
   const k=piKind(file); onStep=onStep||(()=>{});
-  if(k==='csv'){const t=parseTable(await file.text());return{kind:'program',prog:parseProgramTable([t.raw].concat(t.rows))}}
+  /* a table under an "Exercise" header is read the way a PDF's tables are (domain/import-tables.js); any other shape by parseProgramTable */
+  if(k==='csv'){const t=parseTable(await file.text()), rows=[t.raw].concat(t.rows), r=ptabFromRows(rows);
+    if(r){const prog=piFromRule(r);prog.cover={rows:r.rows.length,cells:prog.cellsUnread,rule:1,ai:0,pages:1};delete prog.cellsUnread;return{kind:'program',prog}}
+    return{kind:'program',prog:parseProgramTable(rows)}}
   if(k==='sheet'){
     const sheets=await readSheetRows(file), prog={name:(file.name||'').replace(/\.[^.]+$/,''),days:[]};
+    let cover=null;
     sheets.forEach(sh=>{
+      const r=ptabFromRows(sh.rows);
+      if(r){const q=piFromRule(r);q.days.forEach(d=>{if(!d.name)d.name=sh.name});prog.days=prog.days.concat(q.days);
+        cover=cover||{rows:0,cells:0,rule:0,ai:0,pages:sheets.length};cover.rows+=r.rows.length;cover.cells+=q.cellsUnread;cover.rule++;return}
       const p=parseProgramTable(sh.rows);
       /* A sheet that produced one unnamed day is a day named after the sheet. */
       if(p.days.length===1&&!p.days[0].name&&sheets.length>1)p.days[0].name=sh.name;
       prog.days=prog.days.concat(p.days);
     });
+    if(cover)prog.cover=cover;
     return{kind:'program',prog};
   }
   if(k==='pdf')return readPdfProgram(file,onStep,kind,ask);
