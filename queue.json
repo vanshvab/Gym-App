@@ -1,5 +1,5 @@
 {
- "next": 54,
+ "next": 55,
  "tickets": [
   {
    "n": 52,
@@ -18,6 +18,15 @@
    "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
    "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
    "at": 1797193397245
+  },
+  {
+   "n": 54,
+   "id": "vm-1512-1797194507143",
+   "who": "vm:1512",
+   "head": "8c08e83651eec89204826759798fe6658cdefce4",
+   "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
+   "subject": "Crew look B (Warm) is the beta's default (Ivan's pick, 13 Dec): Friends as photo tiles, the Chats list with faces, Feed and Together cards on the warm surface, and the conversation with copper own bubbles on the dot texture. crewLook() answers 'b' when nothing is chosen; the switch above Friends and Chats stays, so Now, Clean and Pattern are still one tap away; the classic design keeps today's screens. Feed and Together keep their content and take the look's surface (viewCrew wraps them in .cl-root.cl-b); their action icons and small buttons in a look are 44 px. Tile names never cut mid-word: two lines, then an ellipsis inside the card. Also fixes a bug of the previous commit before it reached main: chatRedraw lost its tr() pass, so a thread redrawn after a send showed the hidden marks usr() puts round people's words as boxes - regression test in crew-look.test.js (red without the fix in en and uk). Tests: crew-look (default is Warm; hand-over; marks), friends-long-names (🧩3's test now holds the look Now, still on the switch, since Warm is the default and is held by crew-look), state-persists (the look row now picks Clean, since Warm is the default and would prove nothing). Shots: 240 screens (SE/13/Pro Max, dark/light, en/uk; Feed, Friends, Chats, Together, conversation, keyboard + reply), 0 findings, including nothing under the tab bar at the end of each page.",
+   "at": 1797194508138
   }
  ],
  "holder": {
