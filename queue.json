@@ -1,5 +1,5 @@
 {
- "next": 45,
+ "next": 46,
  "tickets": [
   {
    "n": 34,
@@ -99,6 +99,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
    "at": 1797185331019
+  },
+  {
+   "n": 45,
+   "id": "vm-19299-1797185442479",
+   "who": "vm:19299",
+   "head": "ca024ac311a6e7437c044612960a4fb5a587d426",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
+   "at": 1797185445679
   }
  ],
  "holder": {
