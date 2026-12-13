@@ -131,7 +131,10 @@ function exTrend(exId,lim){
    compared), from, last}. Thresholds and windows are conventions; the
    repeatability that makes one rep the step is Grgic 2020 (≈ 4 % per test). */
 const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;  // @source S13
-function liftTrend(exId,asOf){
+/* The sessions liftTrend reads: those of the LIFT_DAYS to `asOf` that count as evidence (no deload week, no
+   recovery entry, no week 1 of a block, a rated or bare best). One function, so the Progress screen can say
+   how many such sessions a movement has when the rule says "too few". */
+function liftRows(exId,asOf){
   const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
   ST.sessions.forEach(s=>{
     if(!s||!s.date||s.date<since||s.date>to)return;
@@ -147,6 +150,10 @@ function liftTrend(exId,asOf){
     });
     if(full>0)rows.push({date:s.date,at:s.started||0,full:full,bare:bare,rated:rated});
   });
+  return rows;
+}
+function liftTrend(exId,asOf){
+  const to=asOf||today(), rows=liftRows(exId,to);
   if(rows.length<LIFT_MIN)return null;
   rows.sort((a,b)=>a.date<b.date?-1:(a.date>b.date?1:a.at-b.at));
   if(rows[rows.length-1].date<addDays(to,-LIFT_RECENT))return null;

@@ -1535,6 +1535,13 @@ button.meava{padding:0;border:0;cursor:pointer}
 .sttc span{display:block;margin-top:3px;font-size:var(--fs-xs);color:var(--fg-3)}
 .mechart{margin-top:18px;padding:18px 16px 14px}
 .mech{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+/* Progress by exercise: the summary is four equal cells, the toggle sits under the rows */
+#progex .pexsum{margin-top:var(--sp-3)}
+.pexsum .spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.pexsum .readout{flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0}
+.pexsum .readout b{font-size:var(--fs-xl,28px)}
+.pexsum .readout span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pextog{margin-top:var(--sp-3)}
 .mech b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
 .mech span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:4px}
 .mech .btn svg{vertical-align:-2px;margin-right:2px}

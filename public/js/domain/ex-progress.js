@@ -13,7 +13,8 @@
    doing when it stopped). Sorted rising, holding, falling, then those with
    too little evidence to say (fewer than six sessions in the eight weeks to
    that day). e1rm is the newest session's best; n the sessions it is read
-   over. */
+   over — for a movement the rule cannot read, the sessions that count in the
+   eight weeks (late: six or more, but the newest is over six weeks old). */
 
 const EXP_SESSIONS=6;     /* sessions counted for a movement too new to read */
 const EXP_RECENT=28;      /* days that make a movement "current" */
@@ -30,7 +31,14 @@ function exProgressList(all,now){
     .map(e=>{
       const t=exTrend(e.id,EXP_SESSIONS).filter(x=>x.e1rm>0), lastE=t.length?t[t.length-1].e1rm:0;
       const tr=liftTrend(e.id,last[e.id]>=addDays(day,-LIFT_RECENT)?day:last[e.id]);
-      return{id:e.id,e1rm:lastE,n:tr?tr.n:t.length,d:tr?tr.d:null,dir:tr?tr.state:'new',last:last[e.id]};
+      /* A movement the rule cannot read says why, in the rule's own window: how many sessions count as evidence
+         in the 56 days to that day, and whether the newest is within 42 — not "the last six ever", which read
+         as six sessions and still "too few". */
+      let n=t.length, late=false;
+      if(tr)n=tr.n;
+      else{const ev=liftRows(e.id,last[e.id]>=addDays(day,-LIFT_RECENT)?day:last[e.id]).sort((a,b)=>a.date<b.date?-1:1);
+        n=ev.length; late=n>=LIFT_MIN&&ev[n-1].date<addDays(day,-LIFT_RECENT)}
+      return{id:e.id,e1rm:lastE,n,d:tr?tr.d:null,dir:tr?tr.state:'new',last:last[e.id],late};
     });
   const rank={up:0,flat:1,down:2,new:3};
   return rows.sort((a,b)=>rank[a.dir]-rank[b.dir]||
