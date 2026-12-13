@@ -20,10 +20,9 @@ function viewMe(){
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
   const ini=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'O';
   const first=ST.sessions.length?ST.sessions[ST.sessions.length-1].date:null;
-  /* Weeks in a row with at least one workout, counting this week only once
-     it has one, so a Monday does not read as a broken streak. */
-  let streak=0;{let w=weekStart(today());const has=w0=>ST.sessions.some(x=>x.date>=w0&&x.date<addDays(w0,7));
-    if(!has(w))w=addDays(w,-7);while(has(w)){streak++;w=addDays(w,-7)}}
+  /* Trained weeks in a row — the same rule and number as the Training card
+     (weekStreak, domain/training.js). */
+  const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
     '<div class="grow"><b>'+esc(name)+'</b><span>'+
       (acc?'@'+esc(acc.handle)+(first?' · ':''):'')+(first?esc(t('profile.since',{date:fmtDate(first,{day:'numeric',month:'long',year:'numeric'}).replace(/\s*р\.$/,'')})):'')+'</span></div>'+

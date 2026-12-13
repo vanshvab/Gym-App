@@ -78,8 +78,7 @@ function monthStreak(ym){
   for(let ws=weekStart(r.from);ws<=weekStart(end);ws=addDays(ws,7)){
     const to=addDays(ws,6);
     if(to>end&&to>today())break;
-    const ss=ST.sessions.filter(s=>s.date>=ws&&s.date<=to&&s.date<=end);
-    run=(ss.some(sessionCounted)||countSets(ss))?run+1:0;
+    run=weekTrained(ws,to<end?to:end)?run+1:0;   // the one rule for a trained week, domain/training.js
     if(run>best)best=run;
   }
   return best;
