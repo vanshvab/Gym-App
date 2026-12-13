@@ -500,6 +500,7 @@ function syncApply(state){
      is a copy of that decision, so it follows. */
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
+  if(typeof phaseDue==='function')try{phaseDue()}catch(e){}   // a planned phase whose day has come (nutrition.js)
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}

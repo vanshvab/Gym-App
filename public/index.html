@@ -1655,7 +1655,7 @@ details.why{margin-top:12px;border-radius:14px;background:var(--ctl);padding:0 1
 details.why[open]{padding-bottom:16px}
 details.why summary{min-height:46px;display:flex;align-items:center;font-size:var(--fs-sm);font-weight:600;cursor:pointer;list-style:none}
 details.why summary::-webkit-details-marker{display:none}
-details.why summary::after{content:"›";margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);transform:rotate(90deg)}
+details.why summary::after{content:"›";flex:none;display:grid;place-items:center;width:1em;height:1em;overflow:hidden;margin-left:auto;color:var(--fg-3);font-size:var(--fs-xl);transform:rotate(90deg)}
 details.why[open] summary::after{transform:rotate(-90deg)}
 details.why p{margin:0 0 14px;font-size:var(--fs-sm);line-height:1.45}
 details.why p:last-child{margin-bottom:0}
@@ -3169,6 +3169,8 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dtbtn[aria-expanded="true"] b{color:var(--fg)}
 .dtw[hidden]{display:none}
 .dtw{padding:8px 0 4px}
+/* Opened near the bottom, the wheels and their Done scroll up clear of the floating tab bar, not under it. */
+.dtw{scroll-margin-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px) + var(--sp-4))}
 .dtwheels{display:flex;justify-content:center;margin-bottom:10px}
 .dtcols{position:relative;display:inline-flex;align-items:center;gap:2px;height:180px;padding:0 6px}
 .dtcols .whband{left:0;right:0;background:color-mix(in srgb,var(--fg) 9%,transparent)}
@@ -3176,6 +3178,18 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .dtcols.d .whcol:nth-child(3){width:78px}
 .dtcols.d .whcol:nth-child(4){width:66px}
 .dtcols.t .whcol{width:64px}
+/* Food → Phase, Duration (ui/screen-food.js): one card of rows — the weeks stepper, the start with its
+   three quick choices and the wheel opening under them across the whole card, the computed end. */
+/* The label is never cut: on a narrow phone a long value breaks onto two lines inside the stepper. */
+.phdur .k-main{flex:1 0 auto}
+.phstep{display:flex;align-items:center;gap:0;flex:0 1 auto;min-width:0}
+.phstep output{min-width:72px;text-align:center;font-weight:600;line-height:1.2}
+.phstart{flex-direction:column;align-items:stretch}
+.phstart .dtbtn{background:none;border:0;border-radius:0;padding:0;min-height:var(--tap)}
+.phstart .dtw{padding:var(--sp-2) 0 var(--sp-1)}
+.phnote{margin:0}
+.phwhen{color:var(--fg);font-weight:600}
+.phnext{margin-top:var(--sp-2);color:var(--fg-2)}
 .setcard .dtf{border-bottom:1px solid var(--line)}
 .setcard .dtf:last-child{border-bottom:0}
 .setcard .dtbtn{background:none;border:0;border-radius:0;padding:12px 0;min-height:52px;font-size:var(--fs-md)}
