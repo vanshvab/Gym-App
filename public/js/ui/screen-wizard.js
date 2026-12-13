@@ -169,6 +169,6 @@ function wizDone(){
     (g.kcal>0
       ? '<p class="muted sm" style="margin:0 0 4px">Ось тиждень і звідки взялося кожне число.</p>'+
         stratProgram()+stratDesign()
-      : '<p class="muted sm" style="margin:0">Фазу збережено. Цілі зʼявляться, коли рушій уперше виміряє витрати — на це треба тиждень записаної їжі й чотири зважування. До того записуй їжу й зважуйся.</p>')+
+      : '<p class="muted sm" style="margin:0">'+esc(t('food.ruleWizard'))+'</p>')+
     '<button class="btn block primary" style="margin-top:16px" onclick="wizEnd()">Готово</button>';
 }
