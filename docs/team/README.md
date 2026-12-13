@@ -3,7 +3,7 @@
 Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). This folder is now the reference everyone works from. The claude.ai project docs it was copied from are Ivan's archive. If the two ever disagree, this folder wins.
 
 ## Rules and structure
-- `hierarchy.md`: the roles, and rules 0, Q, D and 1–16 (English first, decide without asking, one owner per file, …).
+- `hierarchy.md`: the roles, and rules 0, Q, D, E and 1–16 (English first, decide without asking, one owner per file, …).
 - `areas.md`: the areas, and the files and directories each one owns (like CODEOWNERS).
 
 ## Work
@@ -11,6 +11,12 @@ Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). Thi
 - `p0/`: open P0 briefs, each with its Definition of Done:
   - `background-redraw.md`
   - `today-strip.md`
+- `specs/`: specs and decisions that are not P0:
+  - `cycle-tracking.md` (new area 🌸, Ivan 13 Dec)
+  - `strategy-phase-start.md` (Food → Strategy: future start and layout; 🎨D with 💊)
+  - `catalogue-no-duplicates.md` (Ivan's decision: one movement = one entry; do not reopen)
+  - `one-ecosystem-rule.md` (rule E: a feature is done only when its data is imported, exported, synced and used)
+  - `period-calendar-fixture.md` (the de-identified .pc fixture in `test/fixtures/real/`, with its SHA-256)
 - `handoffs/`: one file per area: state, decisions, open items, hashes. A session writes its handoff here before it stops (rule 15).
 
 ## The move

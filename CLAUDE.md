@@ -24,10 +24,14 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 ## Team (13 Dec: the work moved to Claude Code)
 
 - `docs/team/` is the source of truth for how the team works; the claude.ai project docs it came from are Ivan's archive.
-  Start there: `README.md`, then `hierarchy.md` (rules 0, Q, D, 1–16), `areas.md` (who owns which files — one owner per
+  Start there: `README.md`, then `hierarchy.md` (rules 0, Q, D, E, 1–16), `areas.md` (who owns which files — one owner per
   file; shared data files one ticket at a time), `queue.md`, `p0/` (open P0 briefs with their Definition of Done).
 - Before any task: check `queue.md`, `handoffs/` and `git log` that it is not done or claimed (rule 9). Before a session
   stops, it writes `docs/team/handoffs/<area>.md` (state, decisions, open items, hashes) in its last ship.sh ticket (rule 15).
+- Rule E, one ecosystem (Ivan, 13 Dec): a feature is not done until its data is (a) importable, (b) exportable,
+  (c) synced, (d) used by every module where the evidence supports it and (e) shown where it changes a decision, each
+  with a test on combined data. One import pipeline into one normalized store; modules read each other through shared
+  selectors, never copies. Full text: `docs/team/hierarchy.md`.
 
 ## Nothing goes (Ivan, 10 Dec — first rule, above all others)
 
