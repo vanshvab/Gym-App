@@ -39,6 +39,8 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
+  h+=ciAutoCard();
+  if(d===today())h+=adaptCard();
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
@@ -79,6 +81,42 @@ function viewFood(){
   /* The bar of actions for picked entries, and room under the page for it. */
   const sb=fSelBar();
   return sb?'<div class="fselroom">'+h+'</div>'+sb:h;
+}
+
+/* ---------- the model, said by numbers (domain/nutrition.js) ----------
+   The check-in that applied itself, once, with what changed and why and a way
+   back; and every day, what the days say and where the next check-in will
+   take the targets (claude/qa/bug-2026-12-13-adaptive-expenditure.md). */
+function ciAutoCard(){
+  const a=foodState().ciAuto;
+  if(!a||a.seen||a.undone||a.date<addDays(today(),-7))return'';
+  const p={was:fnum(a.was),kcal:fnum(a.kcal),intake:fnum(a.intake),rate:sgn(a.rate,2),tdee:fnum(a.tdee)};
+  return'<div class="card" id="ciauto" style="margin-top:12px"><b class="sm">'+esc(t('food.ciaTitle'))+'</b>'+
+    '<p class="tiny muted" style="margin:6px 0 0">'+esc(t(a.was>0?'food.ciaBody':'food.ciaBodyFirst',p))+'</p>'+
+    '<div class="row" style="margin-top:12px">'+uiBtn(t('food.ciaUndo'),'fCiUndo()')+uiBtn(t('food.ciaOk'),'fCiSeen()','primary grow')+'</div></div>';
+}
+function fCiSeen(){seenAutoCheckIn();render()}
+function fCiUndo(){
+  if(!undoAutoCheckIn())return;
+  render();toast(t('food.ciaUndone',{kcal:fnum(foodState().goals.kcal)}),{kind:'info'});
+}
+function adaptCard(){
+  const x=adaptInsight(); if(!x)return'';
+  const flat=Math.abs(x.rate)<0.05;
+  const burn=t(flat?'food.insBurnFlat':(x.rate<0?'food.insBurnLoss':'food.insBurnGain'),
+    {intake:fnum(x.intake),rate:fmtFix(Math.abs(x.rate),2),tdee:fnum(x.tdee),sd:fnum(x.sd)});
+  const share=t('food.insShare',{n:x.days,pct:Math.round(x.share*100)});
+  const day=fmtDate(x.next.date,{day:'numeric',month:'long'});
+  const same=Math.abs(x.next.kcal-x.now)<20;
+  const nx=x.next.mode==='manual'?t('food.insNextManual',{kcal:fnum(x.next.kcal)})
+    :(same?t('food.insNextSame',{day:day}):t(x.next.mode==='propose'?'food.insNextPropose':'food.insNext',{day:day,kcal:fnum(x.next.kcal),now:fnum(x.now)}));
+  const m=x.macros;
+  const mac=m&&m.p.want>0?t('food.insMacros',{n:m.n,p:m.p.have,pw:m.p.want,f:m.f.have,fw:m.f.want,c:m.c.have,cw:m.c.want}):'';
+  return'<div class="card" id="adaptcard" style="margin-top:12px"><b class="sm">'+esc(t('food.insTitle'))+'</b>'+
+    '<p class="sm" style="margin:6px 0 0">'+esc(burn)+'</p>'+
+    '<p class="tiny muted" style="margin:6px 0 0">'+esc(nx)+'</p>'+
+    (mac?'<p class="tiny muted" style="margin:6px 0 0">'+esc(mac)+'</p>':'')+
+    '<p class="tiny dim" style="margin:6px 0 0">'+esc(share)+'</p></div>';
 }
 
 /* ---------- the diet phase ---------- */
@@ -275,14 +313,14 @@ function dayCard(t,g){
    the number that made it look that way — and the person, who was there, can
    overrule it. Any other past day can be marked incomplete by hand: the same
    thing happens to a day logged here when dinner never got written down. */
-function dayJudgeNote(d,t){
-  if(d>=today()||!(t.kcal>0))return'';
+function dayJudgeNote(d,tot){
+  if(d>=today()||!(tot.kcal>0))return'';
   const m=(ST.food.days||{})[d], id=safeId(d);
-  if(!dayCounted(d,t.kcal)){
+  if(!dayCounted(d,tot.kcal)){
     /* The rule said on the day itself (domain/food.js judgeDay): a day counts
        from 60 % of a usual full day around it, 85 % when it was all entered
        at once. The numbers are this day's. */
-    const kc=fnum(t.kcal), ref=m&&m.ref>0?fnum(m.ref):0, one=m&&m.why==='one';
+    const kc=fnum(tot.kcal), ref=m&&m.ref>0?fnum(m.ref):0, one=m&&m.why==='one';
     const why=m&&m.by==='me'?t('food.dayOutMe')
       :(ref?t(one?'food.dayOutOne':'food.dayOutLow',{kcal:kc,ref:ref,min:fnum(Math.round(m.ref*(one?DAY_ONE:DAY_LOW)))})
         :t('food.dayOutNoRef',{kcal:kc}));

@@ -360,6 +360,8 @@ function normalizeFood(){
   if(!Array.isArray(p.bf)||!p.bf.every(okBf))
     p.bf=(Array.isArray(p.bf)?p.bf:[]).filter(isRec).map(x=>Object.assign(x,{pct:numOr(x.pct,0)})).filter(okBf);
   if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))f.lastCheckIn=null;
+  /* the last check-in applied on its own (autoCheckIn): a record or nothing */
+  if(f.ciAuto!==undefined&&!(isRec(f.ciAuto)&&isDay(f.ciAuto.date)&&f.ciAuto.kcal>0))f.ciAuto=null;
   /* Recents and favourites that are base foods follow the corrected rows (domain/food-base.js). */
   if(typeof baseRefresh==='function')baseRefresh(f);
   return f;
@@ -945,6 +947,60 @@ function acceptCheckIn(c){
   phaseNote('acceptCheckIn',c.phase);
   f.lastCheckIn=today();
   return save();
+}
+/* ---------- the check-in on its own (Ivan, 13 Dec: "like MacroFactor") ----------
+   Once a week the targets follow the expenditure by themselves, unless the
+   style is manual (the targets are the lifter's) or the lifter asked the
+   check-in only to propose (settings.ciPropose). What was in force before is
+   kept in food.ciAuto, so the card that says what changed can put it back.
+   Called where state arrives (app.js at boot), never during a draw. */
+function ciProposeOnly(){return (ST.settings||{}).ciPropose===true}
+function setCiProposeOnly(v){ST.settings.ciPropose=!!v;return save()}
+function autoCheckIn(){
+  if(dietStyle()==='manual'||ciProposeOnly()||!checkInDue())return false;
+  const c=checkIn(); if(!c||!(c.kcal>0)||!c.moved)return false;
+  const f=foodState(), was=f.goals&&f.goals.kcal>0?f.goals.kcal:0;
+  const before={goals:Object.assign({},f.goals),plan:f.plan?Object.assign({},f.plan):null};
+  if(!acceptCheckIn(c))return false;
+  if(f.checkins[0])f.checkins[0].auto=true;
+  f.ciAuto={date:today(),at:Date.now(),before,was,kcal:f.goals.kcal,tdee:c.tdee,intake:c.measured.intake,
+    rate:c.measured.rate,sd:c.measured.sd||0,share:c.measured.share||0,why:c.cor.why,seen:false,undone:false};
+  return save();
+}
+/* The card's two answers. Undo puts back the targets and the plan that were
+   in force, and says so in the history; the week is not re-run. */
+function seenAutoCheckIn(){
+  const f=foodState(); if(!f.ciAuto)return false;
+  f.ciAuto=Object.assign({},f.ciAuto,{seen:true,at:Date.now()});
+  return save();
+}
+function undoAutoCheckIn(){
+  const f=foodState(), a=f.ciAuto; if(!a||a.undone||!a.before)return false;
+  f.goals=Object.assign({},a.before.goals);
+  f.plan=a.before.plan?Object.assign({},a.before.plan):null;
+  logTargets({kcal:f.goals.kcal||0,p:f.goals.p||0,c:f.goals.c||0,f:f.goals.f||0,why:'undo'});
+  f.ciAuto=Object.assign({},a,{undone:true,seen:true,at:Date.now()});
+  return save();
+}
+/* What the days say, by numbers only, for the Diary: intake, the rate, the
+   expenditure that follows from them with its uncertainty, how much of it is
+   data, where the next check-in will take the targets, and where the macros
+   of the last finished days sit against them. null while there is no
+   measurement (expenditure() is null). */
+function adaptInsight(){
+  const e=expenditure(); if(!e)return null;
+  const w=trendAt(trendSeries(40),today()); if(!w)return null;
+  const f=foodState(), ph=curPhase(), g=f.goals||{};
+  const plan=f.plan&&f.plan.tdee>0?f.plan:null;
+  const tdee=plan?clamp(e.tdee,plan.tdee*(1-ADAPT.WEEK),plan.tdee*(1+ADAPT.WEEK)):e.tdee;
+  const next=targetsFor(tdee,ph,w,leanMass()).m.kcal;
+  const last=f.lastCheckIn, on=last?addDays(last,DIET.LOOP.minDays):today();
+  const sum={p:0,c:0,f:0}; let n=0;
+  for(let i=1;i<=7;i++){const d=addDays(today(),-i),x=dayTotals(d);
+    if(x.kcal>0&&dayCounted(d,x.kcal)){n++;sum.p+=x.p||0;sum.c+=x.c||0;sum.f+=x.f||0}}
+  const mac=n?{n,p:{have:Math.round(sum.p/n),want:g.p||0},c:{have:Math.round(sum.c/n),want:g.c||0},f:{have:Math.round(sum.f/n),want:g.f||0}}:null;
+  return{intake:e.intake,rate:e.rate,tdee:e.tdee,sd:e.sd,share:e.share,days:e.logged,
+    now:g.kcal||0,next:{kcal:next,date:on<today()?today():on,mode:dietStyle()==='manual'?'manual':(ciProposeOnly()?'propose':'auto')},macros:mac};
 }
 /* Decline it. The targets stay; a contradiction that was seen stays seen —
    otherwise skipping a check-in would be a way to never have it counted. */

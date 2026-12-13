@@ -106,4 +106,59 @@ t('below three counted days or two weigh-ins it is the estimate alone, and says 
   feed(A,3,2800);
   ok(A.modelReadiness().pct>0&&A.modelReadiness().ok,'from the third day the share is the readiness: '+A.modelReadiness().pct);
 });
+
+/* ---- the weekly check-in applies itself, says why, and can be undone ---- */
+t('a due check-in applies itself once, keeps what was in force, and Undo puts it back exactly',()=>{
+  const A=lifter(TODAY);
+  feed(A,14,2800);
+  A.ST.food.lastCheckIn=A.addDays(TODAY,-7);                    // a week since the last one: due
+  const before=JSON.parse(JSON.stringify(A.ST.food.goals)), plan0=A.ST.food.plan?JSON.parse(JSON.stringify(A.ST.food.plan)):null;
+  ok(A.autoCheckIn(),'applied');
+  const a=A.ST.food.ciAuto, e=A.expenditure();
+  is([a.date,a.was,a.kcal,a.tdee,a.intake,a.seen,a.undone],[TODAY,before.kcal,A.ST.food.goals.kcal,e.tdee,2800,false,false]);
+  ok(A.ST.food.goals.kcal!==before.kcal,'the targets moved: '+before.kcal+' -> '+A.ST.food.goals.kcal);
+  ok(A.ST.food.checkins[0].auto===true,'and the history says it applied itself');
+  ok(!A.autoCheckIn(),'not twice the same day');
+  ok(A.undoAutoCheckIn(),'undo');
+  is(A.ST.food.goals,before,'the targets before the check-in');
+  is(A.ST.food.plan,plan0,'and the plan');
+  is([A.ST.food.checkins[0].why,A.ST.food.ciAuto.undone],['undo',true]);
+  ok(!A.autoCheckIn(),'and the undone week is not re-run');
+});
+t('"propose only" and the manual style leave the targets to the lifter',()=>{
+  let A=lifter(TODAY);feed(A,14,2800);A.ST.food.lastCheckIn=A.addDays(TODAY,-7);
+  A.setCiProposeOnly(true);
+  const g=JSON.stringify(A.ST.food.goals);
+  ok(!A.autoCheckIn()&&JSON.stringify(A.ST.food.goals)===g,'propose only: nothing written');
+  is(A.adaptInsight().next.mode,'propose');
+  A.setCiProposeOnly(false);
+  ok(A.adaptInsight().next.mode==='auto');
+  A=lifter(TODAY);feed(A,14,2800);A.ST.food.lastCheckIn=A.addDays(TODAY,-7);
+  A.setDietStyle('manual');
+  ok(!A.autoCheckIn(),'manual: nothing written');
+  is(A.adaptInsight().next.mode,'manual');
+});
+t('"propose only" survives a reload',()=>{
+  const A=lifter(TODAY);
+  A.setCiProposeOnly(true);
+  A.ST=A.blank();A.load();
+  is(A.ciProposeOnly(),true);
+  A.setCiProposeOnly(false);A.ST=A.blank();A.load();
+  is([A.ciProposeOnly(),A.ST.settings.ciPropose],[false,false],'off is a value, not a missing field');
+});
+t('the insight is the numbers: intake, the figure, the next check-in, the macros against the targets',()=>{
+  const A=lifter(TODAY);
+  for(let i=1;i<=14;i++)A.ST.food.log.push({id:'m'+i,date:A.addDays(TODAY,-i),name:'x',g:100,per:{kcal:2800,p:180,c:300,f:100},meal:'m'});
+  A.ST.food.lastCheckIn=A.addDays(TODAY,-3);
+  const x=A.adaptInsight(), e=A.expenditure();
+  is([x.intake,x.tdee,x.sd,x.share,x.days],[2800,e.tdee,e.sd,e.share,14]);
+  is(x.next.date,A.addDays(TODAY,4),'the check-in a week after the last');
+  is([x.macros.n,x.macros.p.have,x.macros.c.have,x.macros.f.have],[7,180,300,100],'the last seven finished days');
+  is(x.macros.p.want,A.ST.food.goals.p);
+});
+t('a check-in record that arrived broken is dropped where it arrives',()=>{
+  const A=lifter(TODAY);
+  A.ST.food.ciAuto={date:'x'};A.normalizeFood();is(A.ST.food.ciAuto,null);
+  A.ST.food.ciAuto='junk';A.normalizeFood();is(A.ST.food.ciAuto,null);
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

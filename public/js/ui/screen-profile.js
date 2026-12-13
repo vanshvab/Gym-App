@@ -535,7 +535,7 @@ function gymCard(){
   if(miss)bits.push('немає обладнання: '+miss);
   if(no)bits.push('тренажерів немає: '+no);
   if(inj.length)bits.push('травм: '+inj.length);
-  if(limbsOut().length)bits.push('кінцівка не робоча: '+limbsOut().length);
+  if(limbsSeen().length)bits.push('кінцівка не робоча: '+limbsOut().length);
   return'<div class="sectitle">Зал і стан</div><div class="card">'+
     '<div class="lrow"><div class="grow"><span class="nm sm">Що обходити</span>'+
     '<div class="tiny dim">'+(bits.length?esc(bits.join(' · ')):'Чого немає в залі, що болить — програми підлаштуються самі')+'</div></div>'+
@@ -630,7 +630,7 @@ function gymSheet(){
   /* A limb out of action comes first because it is the bluntest thing a
      person can say and the one that changes the most. */
   h+='<div class="sectitle" style="margin-bottom:8px">Кінцівка не робоча</div>';
-  const lo=limbsOut();
+  const lo=limbsSeen();
   h+=lo.length?lo.map(function(x,i){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+
         esc((LIMB_OUT[x.limb]||{n:x.limb}).n)+(x.side?' · '+(x.side==='l'?'ліва':'права'):'')+'</span>'+
@@ -686,7 +686,7 @@ function gymSheet(){
      the person's to add. */
   h+='<div class="sectitle" style="margin-bottom:8px">Щось змінилось</div>'+
      '<p class="tiny muted" style="margin:0 0 8px">Рушій міряє витрати з їжі та руху ваги. Коли звичайний режим різко міняється, старі дні більше його не описують — і я рахую заново з цієї дати, а не усереднюю «до» і «після».</p>';
-  const ev=lifeEvents();
+  const ev=eventsSeen();
   h+=ev.length?ev.map(function(x,i){
       return'<div class="lrow"><span class="grow"><span class="nm sm">'+esc(EVENT_KINDS[x.kind]||x.kind)+'</span>'+
         '<span class="tiny dim" style="display:block">з '+esc(x.date)+(x.note?' · '+esc(x.note):'')+'</span></span>'+
