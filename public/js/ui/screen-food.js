@@ -279,17 +279,21 @@ function dayJudgeNote(d,t){
   if(d>=today()||!(t.kcal>0))return'';
   const m=(ST.food.days||{})[d], id=safeId(d);
   if(!dayCounted(d,t.kcal)){
-    const why=m&&m.by==='me'?'Цей день позначено як неповний вручну.'
-      :'Записано '+fmtNum(fnum(t.kcal))+' ккал'+(m&&m.ref?', а звичний повний день тоді — близько '+fmtNum(fnum(m.ref)):'')+
-       (m&&m.why==='one'?', і все внесено за один раз':'')+'. Схоже, записано не все. Це оцінка: так само виглядає день, коли справді мало їси.';
-    return'<div class="card" style="margin-top:12px"><div class="coach warn"><b>Цей день не йде в розрахунки</b><p>'+esc(why)+'</p></div>'+
-      '<button class="btn block sm" style="margin-top:12px" onclick="setDayCounted(\''+id+'\',true);render()">Це весь день — рахувати</button></div>';
+    /* The rule said on the day itself (domain/food.js judgeDay): a day counts
+       from 60 % of a usual full day around it, 85 % when it was all entered
+       at once. The numbers are this day's. */
+    const kc=fnum(t.kcal), ref=m&&m.ref>0?fnum(m.ref):0, one=m&&m.why==='one';
+    const why=m&&m.by==='me'?t('food.dayOutMe')
+      :(ref?t(one?'food.dayOutOne':'food.dayOutLow',{kcal:kc,ref:ref,min:fnum(Math.round(m.ref*(one?DAY_ONE:DAY_LOW)))})
+        :t('food.dayOutNoRef',{kcal:kc}));
+    return'<div class="card" style="margin-top:12px"><div class="coach warn"><b>'+esc(t('food.dayOutTitle'))+'</b><p>'+esc(why)+'</p></div>'+
+      '<button class="btn block sm" style="margin-top:12px" onclick="setDayCounted(\''+id+'\',true);render()">'+esc(t('food.dayCountBtn'))+'</button></div>';
   }
   if(m&&m.by==='me')
-    return'<div class="tiny dim" style="margin-top:10px">Цей день позначено як повний вручну. '+
-      '<button class="tiny link" onclick="clearDayMark(\''+id+'\');render()">Повернути оцінку</button></div>';
-  return'<div class="tiny dim" style="margin-top:10px">Записано не все? '+
-    '<button class="tiny link" onclick="setDayCounted(\''+id+'\',false);render()">Не рахувати цей день</button></div>';
+    return'<div class="tiny dim" style="margin-top:10px">'+esc(t('food.dayInMe'))+' '+
+      '<button class="tiny link" onclick="clearDayMark(\''+id+'\');render()">'+esc(t('food.dayInBack'))+'</button></div>';
+  return'<div class="tiny dim" style="margin-top:10px">'+esc(t('food.dayInAsk'))+' '+
+    '<button class="tiny link" onclick="setDayCounted(\''+id+'\',false);render()">'+esc(t('food.dayInOut'))+'</button></div>';
 }
 /* ---------- the day and the week, read in the chosen mode ----------
    The arithmetic is domain/nutrition.js (dayEval, weekEval); this only says
