@@ -95,7 +95,8 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await ev(()=>document.querySelector('#fselbar .iconbtn').click());await settle();
     eq(await bar(),null,'✕');
     await tapRow('Egg');
-    await ev(()=>{document.querySelector('.dash, .sectitle').scrollIntoView()});await settle();
+    /* the heading tapped is brought to the middle of the screen: at the page's top it can sit under the tab bar */
+    await ev(()=>{document.querySelector('.sectitle').scrollIntoView({block:'center'})});await settle();
     const p=await ev(()=>{const r=document.querySelector('.sectitle').getBoundingClientRect();return[r.left+5,r.top+r.height/2]});
     await pg.touchscreen.tap(p[0],p[1]);await settle();
     eq(await bar(),null,'outside');

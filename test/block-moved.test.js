@@ -99,7 +99,9 @@ function READ(o){
     /* The function's own output, translated as render() translates it, gives
        the run of elements to look for: same tags, same classes, same text. */
     const tpl=document.createElement('template');tpl.innerHTML=tr(window[o.fn]());
-    const want=[...tpl.content.children];
+    /* A row pinned into the app bar (uiPin, kit.js — the diary's strip of days) is not in the page: segDock moves it
+       into the bar after the draw, so it is not part of the run to find. */
+    const want=[...tpl.content.children].filter(function(e){return !e.matches('.k-pinrow')});
     if(!want.length)return {empty:true};
     const sig=function(e){return e.tagName+'.'+e.className+'|'+squash(e.textContent)};
     const ws=want.map(sig);
