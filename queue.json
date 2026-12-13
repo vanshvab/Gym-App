@@ -1,5 +1,5 @@
 {
- "next": 37,
+ "next": 38,
  "tickets": [
   {
    "n": 34,
@@ -27,6 +27,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Technique video keeps playing: the background redraw (renderBg, every few seconds while signed in) put the placeholder back over a playing clip within seconds - seen live on overhuman.app, 13 Dec. A player on the screen now holds renderBg like a field being typed in (app.js, one condition; exVideoHolds in ui/exercise-video.js); a tap-driven render() still draws fresh. Regression test in test/exercise-videos.test.js, en and uk; red with the app.js condition removed. app.js (Interface zone) touched only for this one condition.",
    "at": 1797183726492
+  },
+  {
+   "n": 37,
+   "id": "vm-14971-1797184663482",
+   "who": "vm:14971",
+   "head": "f6cf9169332ec2b13088049308d44aa245ed8cd8",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Fitness and Fatigue no longer start a history as if every earlier day were a rest day (A3 audit D3). Both averages started at 0 on the first day with load, so at a steady load Form read -60 % on day 42 ('tired', with the 'Fatigue high for long' warning the deload signal takes as recovery evidence without a watch) and 'building' until day 101; on the owner's real history (an archive that starts mid-season) days 42-120 read 'tired' on 36 mornings and warned on 30. Each average is now divided by the weight its history has had, 1 - (1 - k)^n after n days - the standard correction of an exponential average started at zero (Kingma & Ba 2015, section 3) - which makes it the weighted average of the loads actually seen; a constant load reads Form 0, and the plain model returns within months (under 0.1 % at 300 days). Owner's days 42-120 now: 3 tired mornings, 0 warnings. Test train-load-start: a steady load (by hand: Fitness = Fatigue = the load), a real step up still reads as work, the owner's 938 days against the corrected walk written out in the test; red on the old code (3 of 3), mutations (no correction, morning off by a day) red. train-load and train-load-real walks take the correction (day 42 of 100 a day: 100 and 100, by hand). load-model.md 2.4 says so.",
+   "at": 1797184664964
   }
  ],
  "holder": {
