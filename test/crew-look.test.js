@@ -76,6 +76,10 @@ function overlaps(){
 
     /* the hand-over: classic, and 'today' in the beta, draw what screen-crew.js draws */
     await open('friends');
+    const def=await P.value(`(function(){const was=ST.settings.newDesign;ST.settings.newDesign=true;
+      const v=ST.settings.view;if(v)delete v['crew.look'];
+      const r={look:crewLook(),warm:viewCrew().indexOf('cl-root cl-b')>=0};ST.settings.newDesign=was;return r})()`);
+    t(lang+': in the beta, with nothing chosen, the look is Warm (Ivan\'s pick, 13 Dec)',()=>{is(def.look,'b');ok(def.warm,'the friends list is not drawn Warm')});
     const hand=await P.value(`(function(){
       viewSet('crew.look','a'); const classic=viewCrew();
       ST.settings.newDesign=true; const a=viewCrew();
@@ -140,7 +144,9 @@ function overlaps(){
     t(lang+': the reply is sent with reply_to, and the bar is gone',()=>{
       ok(post,'nothing was posted');is(JSON.parse(post[1]).reply_to,'m1');
     });
-    const after=await P.value(`({bar:!!document.querySelector('#clreply .cl-replybar'),q:document.querySelectorAll('#thread .cl-quote').length})`);
+    const after=await P.value(`({bar:!!document.querySelector('#clreply .cl-replybar'),q:document.querySelectorAll('#thread .cl-quote').length,
+      marks:/[\\u0001\\u0002]/.test(document.getElementById('thread').textContent)})`);
+    t(lang+': the thread redrawn after a send shows the words without the hidden marks round them',()=>ok(!after.marks,'boxes around every message'));
     t(lang+': after the send, the quote stays on the message for this visit',()=>{ok(!after.bar);is(after.q,1)});
     t(lang+': no page errors',()=>ok(P.clean(),P.errors.join(' ; ')));
     await P.close();

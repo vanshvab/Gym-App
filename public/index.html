@@ -1195,6 +1195,8 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .fact.warm{color:var(--bad)}
 .thrbtn{text-align:left}
 /* The crew's new look — three concepts behind viewOf('crew.look'), beta only (ui/crew-look.js, 🎨F). */
+.cl-root .fact{min-width:var(--tap);min-height:var(--tap);justify-content:center}
+.cl-root .btn.sm{min-height:var(--tap)}
 .cl-root .iconbtn,.cl-chat .iconbtn,.cl-chat .btn.send{width:var(--tap);height:var(--tap);min-height:var(--tap)}
 .cl-chat .composer textarea{min-height:var(--tap);border-radius:22px}
 .cl-pick{padding-bottom:var(--sp-4)}
@@ -1227,6 +1229,8 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
   padding:var(--sp-3) var(--sp-4);background:none;color:inherit;font:inherit;text-align:left}
 .cl-open>svg{color:var(--fg-3)}
 .cl-c .cl-nm{font-size:var(--fs-lg)}
+/* B: Feed and Together take the warm surface of the friend cards */
+.cl-b .fcard,.cl-b .inv{background:radial-gradient(120% 80% at 0 0,color-mix(in srgb,#E08A5A 14%,transparent),transparent 60%),var(--tile)}
 .cl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 .cl-card{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-width:0;padding:var(--sp-4) var(--sp-3) var(--sp-3);text-align:center;
   border-radius:var(--r);background:radial-gradient(120% 80% at 0 0,color-mix(in srgb,#E08A5A 14%,transparent),transparent 60%),var(--tile)}
