@@ -102,6 +102,12 @@ strings('train',{
   musSum:       {en:{one:'{d} of {n} set done', other:'{d} of {n} sets done'},
                  uk:{one:'Зроблено {d} з {n} сету', few:'Зроблено {d} з {n} сетів', many:'Зроблено {d} з {n} сетів', other:'Зроблено {d} з {n} сету'}},
   musDone:      ['{d} of {p} today', '{d} з {p} сьогодні'],
+  /* the diet's hold on set additions (dietSetsRule, domain/nutrition.js) */
+  dietHold:       ['Hard cut: no sets added', 'Жорсткий дефіцит: сети не додаються'],
+  dietHoldDeficit:['You eat about {n} kcal a day less than you burn. Past 500 the plan keeps your sets where they are and adds none until the deficit is smaller.', 'Ти їси приблизно на {n} ккал на день менше, ніж витрачаєш. Понад 500 план тримає сети як є і не додає нових, доки дефіцит не зменшиться.'],
+  dietHoldRate:   ['Your goal is to lose {pct} % of your weight a week. Past 0.75 % the plan keeps your sets where they are and adds none.', 'Твоя ціль — мінус {pct} % ваги на тиждень. Понад 0,75 % план тримає сети як є і не додає нових.'],
+  dietHoldFloor:  ['Your calorie target sits at its lowest safe level. While it does, the plan keeps your sets where they are and adds none.', 'Твоя ціль калорій стоїть на найнижчому безпечному рівні. Поки так, план тримає сети як є і не додає нових.'],
+  dietHoldKeep:   ['Sets are not taken away for the diet: only a measured MRV does that.', 'Через дієту сети не забираються: це робить лише виміряний MRV.'],
   musWeek:      ['Week {a} → {b}', 'Тиждень {a} → {b}'],
   musOver:      ['{n} past MRV — more than this muscle recovers from in a week', 'На {n} понад MRV — більше, ніж мʼяз встигає відновити за тиждень'],
   musKeyBefore: ['earlier this week', 'раніше цього тижня'],

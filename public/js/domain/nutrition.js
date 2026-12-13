@@ -899,6 +899,29 @@ function trainingLimits(){
     {weeksIn:phaseWeek(ph),measured:!!e,atFloor});
 }
 
+/* What the diet does to set additions now, for every screen that has to say it
+   (the logger, the Training tab, the deload sheet) — the same rule the plan
+   engine applies when it plans next week (applyFeedback -> trainingLimits ->
+   dietTraining), read without writing: with no diet phase yet there is
+   nothing to say, so null (curPhase would create one).
+     hold     true: no set is added at all (a hard cut)
+     cap      'mav': on any cut a muscle's week does not climb past its MAV
+     why      the first reason of a hold, in the engine's order: 'deficit'
+              (past DIET.DEFICIT_HARD kcal a day, measured), 'rate' (a goal
+              past 0.75 % of bodyweight a week), 'floor' (target on the
+              energy-availability floor)
+     deficit  kcal a day, measured (null until expenditure is measured)
+     pct      the phase's weekly rate, % of bodyweight
+   Ivan via the coordinator, 13 Dec 21:13: when a hard cut stops set
+   additions, the deload card and the logger say so (audit A5). */
+function dietSetsRule(){
+  const f=foodState(); if(!f||!isRec(f.phase))return null;
+  const L=trainingLimits(); if(!L||L.phase!=='cut')return null;
+  const pct=Math.abs(+L.pct||0), def=L.deficit;
+  const why=L.addSets!==false?null:(def!=null&&def>DIET.DEFICIT_HARD)?'deficit':pct>0.75?'rate':L.atFloor?'floor':null;
+  return{hold:L.addSets===false,cap:L.ceiling==='mav'?'mav':null,why:why,deficit:def,pct:pct};
+}
+
 /* Logging habits — the grid of days actually recorded. */
 function habit(days,fn){
   const out=[];for(let i=days-1;i>=0;i--){const d=addDays(today(),-i);out.push({date:d,hit:fn(d)})}

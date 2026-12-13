@@ -198,6 +198,10 @@ function trainSignals(m){
   else if(sg.atMRV.length)h+='<div class="card" style="margin-bottom:14px"><b class="sm">MRV: '+sg.atMRV.map(mn).join(', ')+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">Двічі поспіль не вдалось повторити повтори минулого тижня.'+
     (sg.rec.length?' Наступна сесія для цих груп — відновлювальна: половина сетів, повторів і ваги.':' Сетів тепер менше, ніж було на межі.')+'</p></div>';
+  /* The diet's hold on set additions, beside the cards about MRV and the deload (dietSetsRule). */
+  const dh=typeof dietSetsRule==='function'?dietSetsRule():null;
+  if(dh&&dh.hold)h+='<div class="card" id="diethold" style="margin-bottom:14px"><b class="sm">'+esc(t('train.dietHold'))+'</b>'+
+    '<p class="tiny muted" style="margin:7px 0 0">'+esc(dietHoldWhy(dh))+' '+abbrMark(esc(t('train.dietHoldKeep')))+'</p></div>';
   if(sg.watch.length)h+='<div class="card" style="margin-bottom:14px"><b class="sm">Повтори просіли: '+sg.watch.map(mn).join(', ')+'</b>'+
     '<p class="tiny muted" style="margin:7px 0 0">Один раз — ще не висновок. Сети не додаю; якщо повториться — це MRV.</p></div>';
   return h;
@@ -217,8 +221,21 @@ function deloadSheet(id){
     '<div id="dlrows">'+uiList(rows.concat([uiRow({label:t('deload.total'),value:fmtNum(A.sets.before)+' → '+fmtNum(A.sets.after),cls:'dltot'}),
       uiRow({label:'RIR',value:(rirB==null?'—':fmtNum(rirB))+' → '+fmtNum(DELOAD_RIR)})]))+'</div>'+
     '<p class="tiny dim">'+esc(t('deload.how'))+'</p>'+
+    (function(){const dh=typeof dietSetsRule==='function'?dietSetsRule():null;
+      return dh&&dh.hold?'<p class="tiny dim" id="dldiet"><b>'+esc(t('train.dietHold'))+'</b><br>'+esc(dietHoldWhy(dh))+'</p>':''})()+
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('deload.apply'),"deloadApplyTap('"+id+"')",'primary',' id="dlapply"')+
     '<p class="tiny dim">'+esc(t('deload.undoNote'))+'</p></div>');
+}
+/* Why the diet holds the sets, in one sentence with its number. */
+function dietHoldWhy(dh){
+  if(!dh||!dh.hold)return'';
+  if(dh.why==='deficit')return t('train.dietHoldDeficit',{n:fmtNum(Math.round(dh.deficit))});
+  if(dh.why==='rate')return t('train.dietHoldRate',{pct:fmtNum(dh.pct,{maximumFractionDigits:2})});
+  return t('train.dietHoldFloor');
+}
+function dietHoldSheet(){
+  const dh=typeof dietSetsRule==='function'?dietSetsRule():null; if(!dh||!dh.hold){closeSheet();return}
+  sheet('<h3>'+esc(t('train.dietHold'))+'</h3><p class="sm">'+esc(dietHoldWhy(dh))+'</p><p class="tiny dim">'+abbrMark(esc(t('train.dietHoldKeep')))+'</p>');
 }
 function deloadApplyTap(id){
   const m=ST.mesos.find(x=>x.id===id);
@@ -517,6 +534,9 @@ function viewLog(){
      the tabs, and the same bar brings the lifter back here. */
   const tgt=m?(isDeload(m,d.week)?'Розвантаження · далеко від відмови':'Ціль тижня: RIR '+rirFor(m,d.week)):d.off?t('plans.offLogSub'):'Без блоку';
   let h='<div class="logsub"><span>'+abbrMark(tgt)+'</span><button class="link tiny" onclick="showMuscles()">'+esc(t('train.musTitle'))+'</button></div>';
+  /* A hard cut stops set additions (dietSetsRule): the logger says so, and why, behind a tap. */
+  const dh=m&&typeof dietSetsRule==='function'?dietSetsRule():null;
+  if(dh&&dh.hold)h+='<div class="logsub logdiet"><button class="link tiny" onclick="dietHoldSheet()">'+esc(t('train.dietHold'))+'</button></div>';
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+
