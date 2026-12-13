@@ -50,6 +50,39 @@ function plannedIndirect(m,w){
   }));
   return out;
 }
+/* ---------- the week streak: one rule for every screen ----------
+   A week is TRAINED when it holds at least one workout that counts
+   (sessionCounted) or one other activity — a ride, a run, a walk logged or
+   from the watch. The streak is how many trained weeks run back from now;
+   the week still going neither counts nor breaks the run until it has
+   something in it (Ivan, 7 Dec: "0 weeks in a row" on a Monday). The Training
+   card, the profile and the month report all read this; the profile used to
+   count workouts only and any session at all, so the two screens gave the
+   owner two different numbers under the same words (audit A5). */
+function trainedDays(){
+  return stMemo('trainedDays',[],function(){
+    const on={};
+    ST.sessions.forEach(function(s){if(s&&s.date&&sessionCounted(s))on[s.date]=1});
+    (ST.activities||[]).forEach(function(a){if(a&&a.date)on[a.date]=1});
+    return on;
+  });
+}
+/* Did the week from `ws` (a Monday) have training on a day from ws to `to`? */
+function weekTrained(ws,to){
+  const on=trainedDays();
+  for(let i=0;i<7;i++){const d=addDays(ws,i);if(d>to)break;if(on[d])return true}
+  return false;
+}
+/* Trained weeks in a row, counted back from the week of `asOf` (today). */
+function weekStreak(asOf){
+  asOf=asOf||today();
+  let n=0;
+  for(let w=0;w<=520;w++){                       // ten years is enough
+    if(weekTrained(addDays(weekStart(asOf),-7*w),asOf))n++;
+    else if(w>0)break;
+  }
+  return n;
+}
 const countSets=ss=>sum(ss.map(s=>sum((s.entries||[]).map(e=>workSets(e).length))));
 function exTrend(exId,lim){
   return ST.sessions.filter(s=>s.entries.some(e=>e.exId===exId))

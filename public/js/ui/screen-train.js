@@ -31,18 +31,7 @@ function activityStats(days){
   let lifted=0,moved=0;
   Object.keys(lift).forEach(d=>{if(inRange(d))lifted++});
   Object.keys(move).forEach(d=>{if(inRange(d)&&!lift[d])moved++});
-  let streak=0;
-  for(let w=0;;w++){
-    const ws=addDays(weekStart(today()),-7*w);
-    let any=false;
-    for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=today()&&(lift[d]||move[d])){any=true;break}}
-    /* The week still going has had no chance to end: with nothing in it yet
-       it neither counts nor breaks the run. */
-    if(!any){if(w===0)continue;break}
-    streak++;
-    if(w>520)break;                                  // ten years is enough
-  }
-  return{lifted,moved,streak};
+  return{lifted,moved,streak:weekStreak()};       // the one rule, domain/training.js
 }
 /* The wordmark, once. This used to be four brand elements stacked — the
    monogram tile, the wordmark, "Built, not born" and "Human is just the
