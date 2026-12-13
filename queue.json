@@ -50,7 +50,7 @@
  "holder": {
   "id": "vm-27385-1797197662529",
   "who": "vm:27385",
-  "at": 1797199997578,
+  "at": 1797200002944,
   "doing": "full suite on #55 #56 #57 (v480), tree 9f66c5d"
  },
  "results": {
@@ -357,6 +357,11 @@
  "verdicts": {
   "full:ea01eed432dd445e12b6ef76c06ac33c7a3b3cde": {
    "at": 1797194575427,
+   "state": "green",
+   "bad": []
+  },
+  "full:9f66c5de8a3e2a0a5948387b227da3df6474f817": {
+   "at": 1797200002944,
    "state": "green",
    "bad": []
   }
