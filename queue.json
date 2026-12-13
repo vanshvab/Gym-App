@@ -1,6 +1,16 @@
 {
- "next": 52,
- "tickets": [],
+ "next": 53,
+ "tickets": [
+  {
+   "n": 52,
+   "id": "vm-22750-1797192482379",
+   "who": "vm:22750",
+   "head": "204b3f8bc413685ac112069389b41ed20dbb53ff",
+   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
+   "subject": "Merge queue survives its holders (P0, 13 Dec: main got nothing from a9cf4f8 for two hours). Cause: holders are ship.sh runs inside chat sessions, which are stopped after a while (30 min for a background command by default, minutes after a chat's turn ends); a batch of ten (full suite ~28 min, bisection, full suite again) took over an hour, vm:1797 was stopped after 72 min mid-batch and vm:14971 began the same batch from zero - nothing was kept between holders. Fix: a batch is at most queue_batch=4 tickets (ship.conf); each result is written to the queue branch the moment it is known and the ticket leaves the queue then; full-suite verdicts and bisection probes are kept by git tree hash, so a holder that takes over reads them instead of running again (the same tickets on the same main give the same tree; every push still passed the full suite on exactly the tree pushed); status prints what the holder is doing. CLAUDE.md: ship.sh runs with timeout 7200000. test/ship-queue.test.js 12 checks: five tickets go as 4 + 1; a holder killed right after its red full suite -> the next one does not run it again, drops the culprit, pushes the rest, nothing left queued. Mutations no cap / no verdict reuse each red.",
+   "at": 1797192483276
+  }
+ ],
  "holder": null,
  "results": {
   "vm-31595-1797031408324": {
@@ -303,5 +313,6 @@
    "state": "dropped",
    "log": "Does not apply on main (37fdb1a):\nAuto-merging public/index.html\nAuto-merging public/js/data/strings/crew.js\nAuto-merging public/js/ui/screen-crew.js\nCONFLICT (content): Merge conflict in public/js/ui/screen-crew.js\nAuto-merging test/cyrillic-literals.baseline.json\nCONFLICT (content): Merge conflict in test/cyrillic-literals.baseline.json\nerror: could not apply c63004a... Crew screen on keys and tokens (rule 0 + rule 12; 🎨F, coordinator 13 Dec): ui/screen-crew.js - feed, comments, friends, invite link, chats, a conversation, joint sessions - carries no Cyrillic literal any more (102 -> 0; cyrillic-literals baseline shrunk). Every text is a key in data/strings/crew.js, English first and taken word for word from what DICT rendered, so every control keeps its accessible name (ui-inventory green); numbers through placeholders ({n} min, {n} kg, {n} h, 'Going: {names} · {n} invited'), no sentence glued from pieces; the one change of words is the host pill in Ukrainian ('host' -> 'організатор', strings.test refuses an untranslated value). Names, titles, places and notes people typed go through usr() and are never translated. All 38 inline styles are gone: spacing is the --sp-* tokens on classes in index.html (feed and invites are gap containers, sheets lean on the sheet's own gap), the liked heart is a class, the pending bubble a data attribute. The concept seam is closed now that 🧩3's friends-list fix (ecb56db) is in main: viewCrew, viewChat and chatThread ask crewLook() and draw today's screens or the A/B/C concept; the load-time wrapping in crew-look.js is removed. test/crew-look.test.js reads the hand-over through viewCrew (classic: no switch, no concept; beta 'today': switch + today's list; A: the concept). Shots: 80 screens (iPhone 13, dark/light, en/uk, incl. Feed and Together on 'today'), 0 findings.\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
- }
+ },
+ "verdicts": {}
 }
