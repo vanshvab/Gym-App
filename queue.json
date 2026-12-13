@@ -1,5 +1,5 @@
 {
- "next": 58,
+ "next": 59,
  "tickets": [
   {
    "n": 55,
@@ -27,6 +27,15 @@
    "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
    "subject": "Exercise card: a movement with a verified technique video shows the video alone - Ivan, 13 Dec, on Dumbbell Bench Press: 'If there is a video, the photo is not needed.' The photo frames stay for movements without a video. After the tap the box shows the video's own first frame (i.ytimg.com, only after the tap, img-src + privacy line in both languages) under the player in the same grid cell, so nothing flashes or moves. test/exercise-card.test.js, en/uk: video-only card, photo kept where there is no video, poster and player in one cell with the box and the text below unmoved; and at the end of the card the last line stands above the running-workout bar and the tab bar (old design and beta, iPhone SE and 13, with and without a workout) - measured fine today, guarded now. Mutation-checked (frames back, haswk padding removed, poster removed: all red). screen-exercise.js (Training zone) one condition; CSP/privacy/docs-match (Security zone) only the YouTube poster host.",
    "at": 1797197664394
+  },
+  {
+   "n": 58,
+   "id": "vm-23288-1797198181541",
+   "who": "vm:23288",
+   "head": "e77ea0a14bef78865c140b15b78443e7909e4d1b",
+   "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
+   "subject": "Kit: the tile grid - uiTileGrid / uiTile (Ivan, 13 Dec 21:41, with a reference: Activity 10.6k steps, Distance 5.2 km, Calories 326 kcal, Weekly goal 75 % with mini bars - 'some data should be shown like this, in several tiles, to save space and open on tap'). Two columns a --sp-3 apart, one row height --tile-h worked out from the tile's lines in tokens; span 'w' (two columns) or 't' (two rows). A tile: title + chevron, ONE number with its unit as the most visible thing, at most one line (sub, or delta written by the new uiSigned with a real minus U+2212 and the language's digits), at most one picture from data the caller passes (bars with null for a day without a record, spark, ring) - nothing drawn from nothing. The whole tile is one button (>= 44 px, named 'title, figure, line') that runs go - the metric's own full screen with Back. Loading (shimmer), no data (a dash and why/what to do, two lines) and failed (tap retries) take exactly the figure's place. data-metric / data-value let an adopting screen's test hold the tile's figure equal to its detail page's (same function). New data/strings/kit.js (en first). test/tile-grid.test.js on the lifter fixture's real records (test/tile-demo.js: newest weigh-in + weightPace, sessions per day this week, a tile in each state), SE/13/Pro Max x en/uk x light/dark: one size and every state in the same place, layout-lint and a11y-lint clean in the grid, the figures worked out independently from the records (weight to one decimal, pace with a real minus, bars in proportion), no picture without data, a tap anywhere on a tile runs its go, reduce-motion keeps the shimmer still; mutations red (auto rows, a hyphen minus, bar scale, spill + contrast, picture on an empty tile). docs/team/specs/tile-grid.md: the API and where it goes - Today first (inside the today-strip P0, owner 🎨B), then Body (📸), Analytics and endurance (🎨A), Food (🎨D); only metrics we have, each adoption with its equality test and rule-16 shots.",
+   "at": 1797198183390
   }
  ],
  "holder": {
