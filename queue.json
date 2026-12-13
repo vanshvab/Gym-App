@@ -1,5 +1,5 @@
 {
- "next": 30,
+ "next": 31,
  "tickets": [
   {
    "n": 23,
@@ -63,6 +63,15 @@
    "base": "0c9fd33c3791d42dd554c8583a3ebb2f39072105",
    "subject": "Sync: one baseline reset for fields and records (syncBaseReset); syncEmpty without syncRec. Found by the full suite on the five sync commits before they were pushed: test/plan-switch.test.js and test/plan-folders.test.js open 'the other device' in the same page by replacing ST and resetting SYNCBASE by hand, so the new per-record baseline (SYNCRECBASE) stayed the first device's and the second device's plan looked changed — the switch made on the first device lost. syncApply, syncBaseline and both test harnesses now call syncBaseReset(). The two test files are touched only on that line (owners: training/plans). test/learn.test.js extracts syncEmpty alone, so it no longer calls syncRec.",
    "at": 1797179005464
+  },
+  {
+   "n": 30,
+   "id": "vm-27750-1797179104156",
+   "who": "vm:27750",
+   "head": "bf7af7733d2aa299da7c1bcab4cda61d07e3285b",
+   "base": "0c9fd33c3791d42dd554c8583a3ebb2f39072105",
+   "subject": "docs/team: the team's rules and plan move into the repo for Claude Code (Ivan, 13 Dec 16:33: all work moves to Claude Code). Copies of the claude.ai project docs, which stay as Ivan's archive: hierarchy.md (rules 0, Q, D, 1-16 and the roles), queue.md, coordinator.md (the last coordinator handoff), claude-code-migration.md (the plan of the move, with a note that .gitignore must stop ignoring .claude/ wholesale before settings and agents are committed), p0/today-strip.md and p0/background-redraw.md (the open P0 briefs). New: areas.md (each area and the files it owns, like CODEOWNERS; shared data files one ticket at a time), README.md (the index), handoffs/ with the Tech Lead's handoff. CLAUDE.md gets a short Team section pointing to docs/team/ as the source of truth. Docs only: no app code, no settings, no secrets.",
+   "at": 1797179105171
   }
  ],
  "holder": {
