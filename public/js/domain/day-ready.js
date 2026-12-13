@@ -27,7 +27,7 @@
    The numbers behind every hint come back with it, so the logger can say
    why in figures ("HRV 41 ms, your week 55 ms") instead of asserting it. */
 
-const READY_DAYS=7, READY_MIN=4, READY_SLEEP_MIN=420;
+const READY_DAYS=7, READY_MIN=4, READY_SLEEP_MIN=420;  // @source S02
 
 function readyStats(vals){
   const n=vals.length, m=sum(vals)/n;

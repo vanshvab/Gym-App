@@ -47,7 +47,7 @@
    hence twice in a row and several movements). Every number is read off the
    history each time; only the lifter's "Not now" is stored.               */
 
-const DLS={LOOK:42, RECENT:14, REF:28, MIN_K:4, PRIOR:2,
+const DLS={LOOK:42, RECENT:14, REF:28, MIN_K:4, PRIOR:2,  // @source S03
   WEEK:7, BASE:28, NIGHTS:4, BASE_N:14, Z:0.5, SLEEP_OK:420, RHR_BEATS:2,
   SELF_N:3, QUIET:14, BREAK:10};
 

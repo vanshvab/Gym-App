@@ -32,7 +32,7 @@
 
    Returns codes and numbers only; the words live in the screens' keys.   */
 
-const FUEL={
+const FUEL={  // @source S04
   PART:{rest:3,train:5,hard:7,long:9},
   GKG:{rest:[3,5],train:[5,7],hard:[6,10],long:[8,12]},   // Burke 2011
   LOAD_TRAIN:20,      // a day under this load is a rest day

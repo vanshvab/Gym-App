@@ -18,10 +18,10 @@
 
 const MESO_MIN=4, MESO_MAX=6;   // accumulation weeks RP runs before a deload
 const SLOT_MAX=8;               // sets of one exercise in one session
-const MUSCLE_DAY_MAX=12;        // [GUIDE] "8-12 set per muscle per session maximum"
-const DAY_MAX=30;               // second-hand: a published summary of RP's book puts the usual
+const MUSCLE_DAY_MAX=12;        // [GUIDE] "8-12 set per muscle per session maximum"  @source S09
+const DAY_MAX=30;               // second-hand: a published summary of RP's book puts the usual  @source S09
                                 // session ceiling near 25 sets and calls 30+ suspect. No add past it.
-const DELOAD_RIR=5;             // a deload set is nowhere near failure
+const DELOAD_RIR=5;             // a deload set is nowhere near failure  @source S09
 const PLAIN_RIR=2;              // the reserve of a plan run without a block (see "a plan run without a block")
 
 /* ---------- RIR across the accumulation phase ----------
