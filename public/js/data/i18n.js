@@ -1093,7 +1093,6 @@ Object.assign(DICT,{
   "Це оцінка, а не факт: я порівнюю день із тим, скільки зазвичай записано в сусідні тижні, і виключаю той, де записано менше ніж 60% від цього, ": "This is an estimate, not a fact: I compare a day with how much is usually logged in the weeks around it, and leave out any that holds less than 60% of that, ",
   "або де все внесено за один раз і вийшло менше ніж 85%. Так само виглядає день, коли справді мало їси: через хворобу, дорогу чи навмисне голодування. ": "or where everything was entered in one go and came to less than 85%. A day when you genuinely ate little looks the same: illness, travelling, a deliberate fast. ",
   "Такий день поверни кнопкою «Рахувати». А день, де бракує одного прийому з чотирьох, я, навпаки, не помічу.": "Bring such a day back with the \u201cCount it\u201d button. And a day missing one meal out of four I will not notice at all.",
-  ", і все внесено за один раз": ", and everything was entered in one go",
   " і ": " and ",
   "Неповні дні": "Incomplete days",
   "Зараз таких днів немає.": "There are none right now.",
@@ -1244,17 +1243,10 @@ Object.assign(DICT,{
 Object.assign(DICT,{
   "Ще": "Another",
   "записано не повністю, і в розрахунок вони не йдуть.": "were logged incompletely and are left out of the calculation.",
-  "Цей день позначено як неповний вручну.": "This day was marked incomplete by hand.",
-  "Цей день позначено як повний вручну.": "This day was marked complete by hand.",
   "Записано": "Logged",
   "а звичний повний день тоді — близько": "while a usual full day at that time was about",
   "і все внесено за один раз": "and everything was entered in one sitting",
-  "Схоже, записано не все. Це оцінка: так само виглядає день, коли справді мало їси.": "It looks as if not everything was logged. This is a judgement: a day when you really ate little looks the same.",
-  "Цей день не йде в розрахунки": "This day is left out of the calculations",
-  "Це весь день — рахувати": "This is the whole day — count it",
   "Повернути оцінку": "Restore the judgement",
-  "Записано не все?": "Not everything logged?",
-  "Не рахувати цей день": "Leave this day out"
 });
 
 /* What is trained, then how it is run: the two questions, the screen where a

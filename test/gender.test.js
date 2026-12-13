@@ -92,7 +92,6 @@ const CASES=[
   {frag:'задає всі чотири числа сам',word:'сам',why:'subject: the engine, not the reader'},
   {frag:'каже, що намірив',word:'намірив',why:'subject: рушій'},
   {frag:'Сам цикл вести',word:'сам',why:'сам qualifies цикл, not the reader'},
-  {frag:'поки рушій не виміряв',word:'виміряв',why:'subject: рушій'},
   {frag:'план не чіпав',word:'чіпав',why:'subject: план'},
   {frag:'зсув обмеженим кроком',word:'зсув',why:'a noun: a shift. The -ув rule cannot tell a noun from a verb'},
   {frag:'зсув уперся в стелю',word:'зсув',why:'a noun: a shift'},
