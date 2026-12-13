@@ -247,6 +247,8 @@ try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
 /* One plan on, by the latest decision any device made (domain/plan-status.js). */
 try{if(normalizePlans())save()}catch(e){}
+/* A movement folded into another: every record follows it (domain/exercise-merge.js). */
+try{if(normalizeExMerged())save()}catch(e){}
 /* One imported workout, one record: copies joined in by a sync are folded (domain/imports.js). */
 try{if(normalizeSessions())save()}catch(e){}
 try{if(normalizeGarminRpe())save()}catch(e){}

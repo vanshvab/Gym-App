@@ -463,6 +463,7 @@ function syncApply(state){
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
   if(typeof normalizePlans==='function')try{normalizePlans()}catch(e){}
+  if(typeof normalizeExMerged==='function')try{normalizeExMerged()}catch(e){}
   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
   if(typeof normalizeGarminRpe==='function')try{normalizeGarminRpe()}catch(e){}
   if(typeof dayMigrate==='function')try{dayMigrate()}catch(e){}

@@ -291,6 +291,11 @@ function catIndex(){
     if(!_byBare.has(b))_byBare.set(b,[]);
     _byBare.get(b).push(e);
   });
+  /* A movement folded into another (domain/exercise-merge.js): its old name still means the kept one. */
+  if(typeof EX_MERGED_FROM!=='undefined')EX_MERGED_FROM.forEach(g=>{
+    const k=fullKey(g.name),to=exById(g.to);
+    if(to&&!_byName.has(k))_byName.set(k,to);
+  });
 }
 /* Returns {ex, v} for a Hevy title, or null when the catalogue has no match
    we are willing to claim. Order matters: the explicit table first, then the
