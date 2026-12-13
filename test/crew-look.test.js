@@ -77,13 +77,15 @@ function overlaps(){
     /* the hand-over: classic, and 'today' in the beta, draw what screen-crew.js draws */
     await open('friends');
     const hand=await P.value(`(function(){
-      const d=CREWDATA.friends, mine=renderFriends(d);
-      viewSet('crew.look','a'); const classic=renderFriends(d);
-      ST.settings.newDesign=true; viewSet('crew.look','today'); const today=renderFriends(d);
-      return{classicIsOld:classic.indexOf('cl-root')<0&&classic===mine, todayHasPicker:today.indexOf('k-seg')>=0&&today.indexOf('role="tablist"')>=0,
-        todayIsOld:today.indexOf('cl-root')<0&&today.indexOf(mine)>=0}})()`);
+      viewSet('crew.look','a'); const classic=viewCrew();
+      ST.settings.newDesign=true; const a=viewCrew();
+      viewSet('crew.look','today'); const today=viewCrew();
+      return{classicIsOld:classic.indexOf('cl-root')<0&&classic.indexOf('k-seg')<0&&classic.indexOf('frow')>=0,
+        aIsNew:a.indexOf('cl-root cl-a')>=0,
+        todayHasPicker:today.indexOf('k-seg')>=0&&today.indexOf('role="tablist"')>=0,
+        todayIsOld:today.indexOf('cl-root')<0&&today.indexOf('frow')>=0}})()`);
     t(lang+': the classic design draws screen-crew.js as it was, whatever look is stored',()=>ok(hand.classicIsOld));
-    t(lang+': in the beta the look "today" is screen-crew.js with the switch above it',()=>{ok(hand.todayHasPicker);ok(hand.todayIsOld)});
+    t(lang+': in the beta the look "today" is screen-crew.js with the switch above it, and A is the concept',()=>{ok(hand.todayHasPicker);ok(hand.todayIsOld);ok(hand.aIsNew)});
 
     for(const [dn,w,h] of [['SE',375,667],['13',390,844],['Pro Max',430,932]]){
       await P.page.setViewportSize({width:w,height:h});
