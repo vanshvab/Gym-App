@@ -14,7 +14,10 @@
    than lost on the next reload (core/view.js). */
 const ME_CHARTS={dur:1,vol:1,sets:1,bw:1};
 const MECH=()=>{const k=viewOf('me.chart','dur');return ME_CHARTS[k]?k:'dur'};
-const mechS=k=>{viewSet('me.chart',k);render()};
+/* One card, redrawn alone, with the tapped switch kept where the finger is: a full render() let the page above
+   or below change height and carried the control away from the finger (Ivan, 13 Dec, Analytics > Gym). */
+const mechS=(k,el)=>{viewSet('me.chart',k);const e=document.getElementById('mechart');
+  uiKeep(el,()=>{if(e)e.outerHTML=tr(meChart({noWeight:e.getAttribute('data-nw')==='1'}));else render()})};
 function viewMe(){
   const p=ST.profile,bw=p.bw[0],acc=signedIn()?CL().user:null;
   const name=p.name||(acc&&(acc.name||acc.handle))||tr('Профіль');
@@ -83,7 +86,7 @@ function meChart(o){
   const cur=wk[wk.length-1];
   const head={dur:cur.dur>=60?(Math.round(cur.dur/6)/10).toLocaleString(LOC())+' '+tr('год'):cur.dur+' '+tr('хв'),
     vol:histVol(cur.vol),sets:cur.sets+' '+plural3(cur.sets,'сет','сети','сетів')}[mech];
-  let h='<div class="card mechart"><div class="mech">';
+  let h='<div class="card mechart" id="mechart" data-nw="'+(noW?1:0)+'"><div class="mech">';
   let body='';
   if(mech==='bw'){
     const bwp=ST.profile.bw.slice(0,40).reverse(),wp=weightPace(),last=ST.profile.bw[0];
@@ -99,7 +102,7 @@ function meChart(o){
   }
   h+='</div><div class="mebody">'+body+'</div>'+
     '<div class="seg mech-seg">'+[['dur','Тривалість'],['vol','Обʼєм'],['sets','Сети'],['bw','Вага']].filter(x=>!(noW&&x[0]==='bw')).map(([k,t])=>
-      '<button aria-pressed="'+(mech===k)+'" onclick="mechS(\''+k+'\')">'+esc(tr(t))+'</button>').join('')+'</div></div>';
+      '<button aria-pressed="'+(mech===k)+'" data-k="mech-'+k+'" onclick="mechS(\''+k+'\',this)">'+esc(tr(t))+'</button>').join('')+'</div></div>';
   return h;
 }
 function bwSheet(){

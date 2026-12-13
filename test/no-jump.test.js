@@ -10,6 +10,7 @@
    redraws only that card (a node elsewhere on the page survives the tap).
 
    Through test/probe.js on the iPhone 13 viewport, tapping as a finger does. */
+const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -66,6 +67,22 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   await t('Progress → weekly volume: ‹ and › keep the arrow under the finger, the card redrawn alone',async()=>{
     check(await tapAt('button[onclick^="vcWeek(1"]',300,'#progtrend','VWK===1'),'previous week');
     check(await tapAt('button[onclick^="vcWeek(-1"]',300,'#progtrend','VWK===0'),'next week');
+  });
+  /* Analytics > Gym (Ivan, 13 Dec, iPhone recording): Duration / Volume / Sets under the weekly chart and Current / All
+     and the open / close of "Progress by exercise" moved the page — the control left the finger. The real Hevy export is
+     imported so the list is long (40 movements) and the page really changes height. */
+  await pg.evaluate(csv=>{importCommit([importInspect('workouts.csv',csv)],{});save()},fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8'));
+  await P.screen("ST.settings.newDesign=true;ST.settings.exProgAll=false;viewSet('prog.exOpen',0);viewSet('me.chart','dur');TAB='prog';NAV=[]",'#mechart'); await noAnchor();
+  await t('Analytics > Gym: Duration, Volume, Sets keep the switch under the finger, the chart card redrawn alone',async()=>{
+    check(await tapAt('button[data-k="mech-vol"]',500,'#progtrend',"MECH()==='vol'"),'Volume');
+    check(await tapAt('button[data-k="mech-sets"]',500,'#progtrend',"MECH()==='sets'"),'Sets');
+    check(await tapAt('button[data-k="mech-dur"]',300,'#progtrend',"MECH()==='dur'"),'Duration, high on the screen');
+  });
+  await t('Analytics > Gym: Current / All and the list opening keep the control under the finger, the list redrawn alone',async()=>{
+    check(await tapAt('#expscope button[onclick^="exProgScope(\'all\'"]',500,'#progtrend',"ST.settings.exProgAll===true"),'All');
+    check(await tapAt('button.pextog',500,'#progtrend',"PEXOPEN()"),'open the list');
+    check(await tapAt('#expscope button[onclick^="exProgScope(\'cur\'"]',500,'#progtrend',"ST.settings.exProgAll===false"),'Current, with the list open');
+    check(await tapAt('button.pextog',500,'#progtrend',"!PEXOPEN()"),'close the list');
   });
   await t('Statistics: a period, a day of the week and a step keep the chip under the finger, redrawing only their part',async()=>{
     await P.screen("TAB='prog';NAV=[{screen:'stats'}];STATS_UI.ws=null;STATS_UI.day=null",'#stser'); await noAnchor();

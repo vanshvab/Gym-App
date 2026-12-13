@@ -60,6 +60,11 @@ const CONTROLS=[
    read:"ST.profile.swapRun&&ST.profile.swapRun['s_overhead_press']&&ST.profile.swapRun['s_overhead_press'].ask",
    also:x=>is(x,'no','a refusal is a value and must come back as one')},
 
+  {name:'progress by exercise: the list opened with "Show all"',
+   do:"TAB='prog';NAV=[];ST.settings.exProgAll=true;render();(document.querySelector('.pextog')||{click:()=>progExToggle()}).click()",
+   read:"viewOf('prog.exOpen',0)",
+   also:x=>is(x,1,'the opened list did not come back open: '+x)},
+
   {name:'progress by exercise: All instead of Current, tapped on its chip',
    do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
    read:"ST.settings.exProgAll"},

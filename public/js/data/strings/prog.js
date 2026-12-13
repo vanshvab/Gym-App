@@ -4,6 +4,14 @@ strings('prog',{
   e1rm:     ['1RM', '1ПМ'],
   e1rmLine: {en:{one:'{kg} kg · {n} session',other:'{kg} kg · {n} sessions'},
              uk:{one:'{kg} кг · {n} сесія',few:'{kg} кг · {n} сесії',many:'{kg} кг · {n} сесій',other:'{kg} кг · {n} сесії'}},
+  /* a movement the rule cannot read yet: the sessions it counts, in the rule's own window */
+  fewCount: ['{kg} kg · {n} of {need} sessions in 8 weeks','{kg} кг · {n} із {need} сесій за 8 тижнів'],
+  fewOld:   ['{kg} kg · last trained {date}, over 6 weeks ago','{kg} кг · остання {date}, понад 6 тижнів тому'],
+  fewShort: ['Too few','Замало'],
+  /* the list is a summary until it is opened */
+  showAll:  {en:{one:'Show all {n} exercise',other:'Show all {n} exercises'},
+             uk:{one:'Показати всі {n} вправу',few:'Показати всі {n} вправи',many:'Показати всі {n} вправ',other:'Показати всі {n} вправи'}},
+  showLess: ['Show less','Згорнути'],
 });
 
 /* The advice under a column of the weekly volume chart (ui/volchart.js). One

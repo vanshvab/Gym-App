@@ -45,7 +45,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
       "return{cur:ids.filter(id=>plan[id]||last[id]>=since).sort(),all:ids.sort()}})()");
     must(exp.all.length>exp.cur.length,'the Hevy file should bring movements that are not current: '+exp.all.length+' vs '+exp.cur.length);
 
-    await a.screen("TAB='prog';NAV=[]",'#expscope');
+    await a.screen("TAB='prog';NAV=[];viewSet('prog.exOpen',1)",'#expscope');
     const shown=()=>a.value("[...document.querySelectorAll('[data-ex]')].map(r=>r.dataset.ex).sort()");
     is(await shown(),exp.cur,lang+': by default only the current movements are listed');
 
@@ -74,7 +74,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
       "const r=x.fail?0:(typeof x.rir==='number'&&x.rir>=0?x.rir:null),L=loadOf(x,id,s.date),v=L*(1+(x.reps+(r||0))/30),bv=L*(1+x.reps/30);if(v>full){full=v;rated=r!=null}if(bv>bare)bare=bv}));"+
       "if(any&&full>0)rows.push({d:s.date,at:s.started||0,full,bare,rated})});"+
       "rows.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.at-y.at);"+
-      "if(rows.length<6||rows[rows.length-1].d<add(asOf,-42)){out[id]={dir:'new',pct:null};return}"+
+      "if(rows.length<6||rows[rows.length-1].d<add(asOf,-42)){out[id]={dir:'new',pct:null,n:rows.length,late:rows.length>=6};return}"+
       "const u=rows.slice(-6),all=u.every(r=>r.rated),v=u.map(r=>all?r.full:r.bare),A=v.slice(0,3),B=v.slice(3);"+
       "const ref=Math.max(...A),now=Math.max(...B),d=now/ref-1;let pr=0;B.forEach(x=>A.forEach(y=>{pr+=x>y?1:x===y?0.5:0}));"+
       "out[id]={dir:d>=0.025-1e-9&&pr>=8?'up':d<=-0.025+1e-9&&pr<=1?'down':'flat',pct:Math.round(d*1000)/10}});return out})()");
@@ -88,6 +88,13 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
        the screen: the group, the percent and how a fall is written. */
     const falls=ids.filter(id=>want[id].pct<0);
     is(falls.every(id=>got[id].txt.charAt(0)==='−'),true,lang+': a fall is written with a real minus sign, not a hyphen ('+falls.length+' falls)');
+
+    /* "Too few" says what it counted, in the rule's window: 3 of 6 sessions in 8 weeks, or that the newest is over
+       six weeks old — never "6 sessions" under "too few" (Ivan, 13 Dec). */
+    const fewTxt=await a.value("(function(){const o={};document.querySelectorAll('[data-dir=new] [data-ex]').forEach(r=>{o[r.dataset.ex]=r.querySelector('.tiny.num').textContent});return o})()");
+    const news=ids.filter(id=>want[id].dir==='new');
+    is(news.length>0,true,lang+': the data has movements the rule cannot read ('+news.length+')');
+    is(news.filter(id=>{const x=fewTxt[id]||'';return want[id].late?!/over 6 weeks|понад 6 тижнів/.test(x):!new RegExp('\\b'+want[id].n+' (of|із) 6\\b').test(x)}),[],lang+': each too-few row gives the sessions the rule counted, or that the newest is too old');
 
     is(a.clean(),true,lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();

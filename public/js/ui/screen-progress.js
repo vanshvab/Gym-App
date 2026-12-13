@@ -73,22 +73,10 @@ function viewProg(){
   /* the new design: the twelve-week chart moves here from More, without its Weight mode (R3, Ivan 10 Dec) */
   if(ndOn())h+=meChart({noWeight:true});
 
-  /* What is trained now by default; the whole history behind one tap.
-     Rising, holding, falling, then too few sessions (domain/ex-progress.js). */
-  const allEx_=!!ST.settings.exProgAll, rows=exProgressList(allEx_);
-  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div>'+
-    '<div id="expscope">'+uiChips([['cur',t('prog.current')],['all',t('prog.all')]],allEx_?'all':'cur','exProgScope')+'</div>';
-  if(!rows.length)h+='<p class="muted sm">'+esc(allEx_?t('prog.none'):t('prog.noneCurrent'))+'</p>';
-    const head={up:t('prog.up'),flat:t('prog.flat'),down:t('prog.down'),new:t('prog.few')};
-    let cur='';
-    rows.forEach((r,i)=>{
-      if(r.dir!==cur){h+=(cur?'</div>':'')+'<div class="tiny dim" style="margin:12px 2px 6px">'+esc(head[r.dir])+'</div><div class="card" data-dir="'+r.dir+'">';cur=r.dir}
-      h+='<div class="lrow" data-ex="'+esc(r.id)+'"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+esc(r.id)+'\'})">'+
-        '<span class="nm sm">'+usr(exNameIn(exById(r.id)))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(i===0?abbrInfo('E1RM'):'')+' '+
-        esc(t('prog.e1rmLine',{kg:fmtFix(r.e1rm,1),n:r.n}))+'</div></button>'+
-        (r.d==null?'':'<span class="pill '+(r.dir==='up'?'ok':r.dir==='down'?'bad':'')+'">'+esc(fmtSigned(r.d,1))+'%</span>')+'</div>';
-    });
-    h+='</div>';
+  /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
+     holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open
+     (viewOf 'prog.exOpen'). Drawn inside #progex so a tap redraws this part alone (uiKeep). */
+  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div><div id="progex">'+progExHTML()+'</div>';
 
   const fa=failAudit(28);
   if(fa.tot)h+='<div class="sectitle">Сети до відмови · 28 днів</div><div class="card">'+
@@ -99,4 +87,31 @@ function viewProg(){
   return h;
 }
 
-function exProgScope(v){ST.settings.exProgAll=v==='all';save();const y=window.scrollY;render();window.scrollTo(0,y)}
+const PEX_TOP=5;          /* rows shown while the list is closed */
+const PEXOPEN=()=>viewOf('prog.exOpen',0)===1;
+function progExHTML(){
+  const allEx_=!!ST.settings.exProgAll, rows=exProgressList(allEx_), open=PEXOPEN();
+  let h='<div id="expscope">'+uiChips([['cur',t('prog.current')],['all',t('prog.all')]],allEx_?'all':'cur','exProgScope')+'</div>';
+  if(!rows.length)return h+'<p class="muted sm">'+esc(allEx_?t('prog.none'):t('prog.noneCurrent'))+'</p>';
+  const cnt={up:0,flat:0,down:0,new:0};rows.forEach(r=>{cnt[r.dir]++});
+  const cell=(k,l)=>'<div class="readout" data-n="'+k+'"><b class="num">'+cnt[k]+'</b><span>'+esc(l)+'</span></div>';
+  h+='<div class="card pexsum"><div class="spread">'+cell('up',t('prog.up'))+cell('flat',t('prog.flat'))+cell('down',t('prog.down'))+cell('new',t('prog.fewShort'))+'</div></div>';
+  const head={up:t('prog.up'),flat:t('prog.flat'),down:t('prog.down'),new:t('prog.few')};
+  const shown=open?rows:rows.slice(0,PEX_TOP);
+  let cur='';
+  shown.forEach((r,i)=>{
+    if(r.dir!==cur){h+=(cur?'</div>':'')+'<div class="tiny dim" style="margin:12px 2px 6px">'+esc(head[r.dir])+'</div><div class="card" data-dir="'+r.dir+'">';cur=r.dir}
+    /* a movement the rule cannot read says what it has in the rule's own window */
+    const line=r.dir!=='new'?t('prog.e1rmLine',{kg:fmtFix(r.e1rm,1),n:r.n}):
+      r.late?t('prog.fewOld',{kg:fmtFix(r.e1rm,1),date:fmtD(r.last)}):t('prog.fewCount',{kg:fmtFix(r.e1rm,1),n:r.n,need:LIFT_MIN});
+    h+='<div class="lrow" data-ex="'+esc(r.id)+'"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+esc(r.id)+'\'})">'+
+      '<span class="nm sm">'+usr(exNameIn(exById(r.id)))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(i===0?abbrInfo('E1RM'):'')+' '+esc(line)+'</div></button>'+
+      (r.d==null?'':'<span class="pill '+(r.dir==='up'?'ok':r.dir==='down'?'bad':'')+'">'+esc(fmtSigned(r.d,1))+'%</span>')+'</div>';
+  });
+  h+='</div>';
+  if(rows.length>PEX_TOP)h+='<button type="button" class="btn block pextog" data-k="pextog" aria-expanded="'+open+'" onclick="progExToggle(this)">'+
+    esc(open?t('prog.showLess'):t('prog.showAll',{n:rows.length}))+'</button>';
+  return h;
+}
+function exProgScope(v,el){ST.settings.exProgAll=v==='all';save();uiKeep(el,()=>uiRedraw('progex',progExHTML())||render())}
+function progExToggle(el){viewSet('prog.exOpen',PEXOPEN()?0:1);uiKeep(el,()=>uiRedraw('progex',progExHTML())||render())}
