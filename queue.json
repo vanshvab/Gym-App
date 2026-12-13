@@ -1,5 +1,5 @@
 {
- "next": 36,
+ "next": 37,
  "tickets": [
   {
    "n": 31,
@@ -45,6 +45,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
    "at": 1797183663886
+  },
+  {
+   "n": 36,
+   "id": "vm-30482-1797183725287",
+   "who": "vm:30482",
+   "head": "97e7213b8c6ed7045eb4154f507f4a8885c08a65",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Technique video keeps playing: the background redraw (renderBg, every few seconds while signed in) put the placeholder back over a playing clip within seconds - seen live on overhuman.app, 13 Dec. A player on the screen now holds renderBg like a field being typed in (app.js, one condition; exVideoHolds in ui/exercise-video.js); a tap-driven render() still draws fresh. Regression test in test/exercise-videos.test.js, en and uk; red with the app.js condition removed. app.js (Interface zone) touched only for this one condition.",
+   "at": 1797183726492
   }
  ],
  "holder": {
