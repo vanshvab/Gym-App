@@ -154,6 +154,7 @@ public/
 | `domain/supplements.js` | Лише добавки з доказами, лише обрані людиною |
 | `domain/supp-safety.js` | Шар безпеки своїх засобів: курований довідник статусів, червоні прапорці й протипоказання класу з джерелами, взаємодії в стеку, надто швидке схуднення. Без жодної дози |
 | `domain/water.js` | Трекер води |
+| `domain/cycle.js` | Cycle forecast: next period, ovulation, fertile window, FIGO notes — from the person's own history |
 | `domain/bodyfat.js` | Жир за рулеткою (метод ВМС США) і поєднання з оцінкою за фото |
 | `domain/photofat.js` | Що може повернути ШІ-оцінка жиру за фото і що вона означає |
 

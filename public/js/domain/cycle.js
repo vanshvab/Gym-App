@@ -1,0 +1,242 @@
+/* OVERHUMAN — the menstrual cycle: what the person's own history says comes next
+
+   Pure arithmetic over dates. No DOM, no storage, no network: the screen hands
+   in the first days (and last days, and any tests or temperatures it holds)
+   and gets back numbers it can draw. Nothing here is AI and nothing here is a
+   diagnosis: every forecast is an estimate with its range, and the screen says
+   so ("not for contraception or diagnosis").
+
+   THE MODEL, and where each number comes from
+   - A cycle is the gap from one first day to the next.
+   - Gaps that are not cycles are left out of the average, never averaged in:
+       under 15 days  — a second entry for the same bleed, or spotting;
+       over 90 days   — months without logging (the real Period Calendar
+                        backup in test/fixtures/real has gaps of 794 and 615);
+       a pregnancy    — the source marked it;
+       ≥ 1.75 × the median of the others (with 4+ cycles) — two cycles with
+                        the first day between them not logged. A real long
+                        cycle in a 28-day person (40) stays; a missed entry
+                        (56) goes.
+     Every left-out gap keeps its reason, so the history can show it.
+   - Next period = last first day + the person's own length: a mean of the last
+     12 kept cycles, each weighted by recency (half-weight after 6 cycles), so
+     a change in the last months shows without one odd cycle swinging it.
+     Its range is ±1.28 SD of those same cycles (about 80 % of her cycles fall
+     inside), never narrower than ±2 days.
+     Fewer than 2 kept cycles: 28 days, and the range is the whole normal span
+     24–38 days (FIGO 2018, Munro et al., Int J Gynecol Obstet 143:393) —
+     the honest answer when nothing is known about this person.
+   - Ovulation ≈ next first day − 14 (luteal phase 14 ± 2 days; Lenton 1984,
+     LH-timed). Its range carries the period's range and the ±2.
+     A positive LH test in this cycle moves it to the day after the test (the
+     surge comes 24–36 h before ovulation). A temperature shift by the
+     three-over-six rule (three readings above the highest of the six before,
+     the third at least 0.2 °C above it) confirms it after the fact: ovulation
+     is put on the day before the first high reading.
+   - Fertile window = the 5 days before ovulation and its day: 6 days
+     (Wilcox, Weinberg & Baird 1995, NEJM 333:1517).
+   - Irregularity notes follow FIGO 2018, from at least 3 cycles of the last
+     12 months: a usual (median) length under 24 or over 38 days, a spread
+     shortest-to-longest over 9 days, bleeding over 8 days in two periods or
+     more. They are a neutral "worth asking a doctor about", never a name.
+
+   Dates are ISO strings 'YYYY-MM-DD' at the edge and whole day numbers inside
+   (UTC, so a daylight-saving night never makes a day 23 hours long).
+
+   Layer rule: files under domain/ and core/ never touch the DOM.           */
+
+const CYC={
+  DEFAULT_LEN:28, POP_LO:24, POP_HI:38,          // FIGO 2018 normal frequency
+  LUTEAL:14, LUTEAL_RANGE:2,                     // Lenton 1984
+  FERTILE_BEFORE:5,                              // Wilcox 1995: 6-day window
+  MIN_GAP:15, MAX_GAP:90, MERGED:1.75,
+  RECENT:12, HALF_LIFE:6, Z80:1.28, MIN_HALF:2,
+  STALE:90,                                      // a first day older than this says nothing about today
+  PERIOD_DEFAULT:5, PERIOD_MAX:15,
+  FLAG_MIN_CYCLES:3, FLAG_SHORT:24, FLAG_LONG:38, FLAG_SPREAD:9, FLAG_BLEED:8,
+  FUTURE:3                                       // forecast cycles drawn ahead in the calendar
+};
+
+/* ---------- dates as day numbers ---------- */
+function cycNum(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));
+  return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):null}
+function cycIso(n){const d=new Date(n*864e5);
+  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+
+/* ---------- the history ---------- */
+/* periods: [{start:'YYYY-MM-DD', end?:'YYYY-MM-DD', preg?:true}] in any order,
+   duplicates allowed. Returns the cycles between consecutive first days, each
+   {from, to, n, use, why} — why is null for a kept cycle. */
+function cycCycles(periods){
+  const by={};
+  (periods||[]).forEach(function(p){const n=cycNum(p&&p.start);if(n==null)return;
+    const o=by[n]||(by[n]={n:n,preg:false});if(p.preg)o.preg=true});
+  const ps=Object.keys(by).map(Number).sort(function(a,b){return a-b}).map(function(k){return by[k]});
+  const out=[];
+  for(let i=1;i<ps.length;i++){
+    const n=ps[i].n-ps[i-1].n;
+    const why=ps[i-1].preg?'pregnancy':n<CYC.MIN_GAP?'short':n>CYC.MAX_GAP?'gap':null;
+    out.push({from:cycIso(ps[i-1].n),to:cycIso(ps[i].n),n:n,use:!why,why:why});
+  }
+  /* A cycle nearly twice the person's usual is two cycles with a first day
+     missing. Needs enough cycles for "usual" to mean something. */
+  const kept=out.filter(function(c){return c.use}).map(function(c){return c.n});
+  if(kept.length>=4){
+    const med=cycMedian(kept);
+    out.forEach(function(c){if(c.use&&c.n>=CYC.MERGED*med){c.use=false;c.why='gap'}});
+  }
+  return out;
+}
+function cycMedian(a){const s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;
+  return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null}
+
+/* The person's model: length, spread, period length, last first day. */
+function cycModel(periods){
+  const cycles=cycCycles(periods);
+  const starts=(periods||[]).map(function(p){return cycNum(p&&p.start)}).filter(function(n){return n!=null});
+  const plist=(periods||[]).filter(function(p){return cycNum(p&&p.start)!=null})
+    .map(function(p){return{start:p.start,end:cycNum(p.end)!=null&&cycNum(p.end)>=cycNum(p.start)?p.end:null}})
+    .sort(function(x,y){return x.start<y.start?-1:1});
+  if(!starts.length)return{cycles:cycles,periods:plist,last:null,personal:false,len:CYC.DEFAULT_LEN,sd:null,used:[],periodLen:CYC.PERIOD_DEFAULT,periodLens:[]};
+  const used=cycles.filter(function(c){return c.use}).slice(-CYC.RECENT).map(function(c){return c.n});
+  let len=CYC.DEFAULT_LEN, sd=null;
+  if(used.length>=2){
+    let sw=0,sx=0;
+    const w=used.map(function(_,i){return Math.pow(0.5,(used.length-1-i)/CYC.HALF_LIFE)});
+    used.forEach(function(x,i){sw+=w[i];sx+=w[i]*x});
+    len=sx/sw;
+    let sv=0; used.forEach(function(x,i){sv+=w[i]*(x-len)*(x-len)});
+    sd=Math.sqrt(sv/sw);
+  }
+  /* Period length from logged ends only; a first day without an end says
+     nothing about how long the bleed was. */
+  const periodLens=(periods||[]).map(function(p){const a=cycNum(p&&p.start),b=cycNum(p&&p.end);
+      return a!=null&&b!=null&&b>=a?b-a+1:null})
+    .filter(function(n){return n!=null&&n<=CYC.PERIOD_MAX});
+  const recentP=periodLens.slice(-6);
+  const periodLen=recentP.length?Math.round(recentP.reduce(function(a,x){return a+x},0)/recentP.length):CYC.PERIOD_DEFAULT;
+  return{cycles:cycles,periods:plist,last:cycIso(Math.max.apply(null,starts)),personal:used.length>=2,
+    len:len,sd:sd,used:used,periodLen:periodLen,periodLens:periodLens};
+}
+
+/* ---------- signals that move ovulation ---------- */
+/* Three-over-six. temps: {'YYYY-MM-DD': °C}. Only consecutive days count —
+   a missed morning breaks a run, as in every written version of the rule.
+   Returns the estimated ovulation day, or null. */
+function cycBbtShift(temps,from){
+  const f=from?cycNum(from):-Infinity;
+  const pts=Object.keys(temps||{}).map(function(d){return{n:cycNum(d),t:+temps[d]}})
+    .filter(function(p){return p.n!=null&&p.n>=f&&isFinite(p.t)&&p.t>30&&p.t<45})
+    .sort(function(a,b){return a.n-b.n});
+  for(let i=6;i+2<pts.length;i++){
+    const prev=pts.slice(i-6,i), run=pts.slice(i,i+3);
+    if(prev[5].n-prev[0].n!==5||run[0].n!==prev[5].n+1||run[2].n-run[0].n!==2)continue;
+    const base=Math.max.apply(null,prev.map(function(p){return p.t}));
+    if(run.every(function(p){return p.t>base})&&run[2].t-base>=0.2-1e-9)return cycIso(run[0].n-1);
+  }
+  return null;
+}
+
+/* ---------- the forecast ---------- */
+/* signals: {lh:['YYYY-MM-DD' positive tests], temps:{date:°C}}.
+   Returns null with no first day; {stale:true} when the last one is too old
+   to say anything about today. */
+function cycPredict(model,todayIso,signals){
+  if(!model||!model.last)return null;
+  const t=cycNum(todayIso), last=cycNum(model.last), day=t-last+1;
+  if(day>CYC.STALE)return{stale:true,last:model.last,day:null};
+  const L=Math.round(model.len);
+  let next=last+L, lo, hi;
+  if(model.personal){const h=Math.max(CYC.MIN_HALF,Math.round(CYC.Z80*model.sd));lo=next-h;hi=next+h}
+  else{lo=last+CYC.POP_LO;hi=last+CYC.POP_HI}
+  /* Ovulation: a measured sign in this cycle beats the calendar. */
+  const sig=signals||{};
+  const lh=(sig.lh||[]).map(cycNum).filter(function(n){return n!=null&&n>=last&&n<=t}).sort(function(a,b){return a-b});
+  const bbt=cycBbtShift(sig.temps,model.last);
+  let ov, ovLo, ovHi, source='calendar';
+  if(lh.length){ov=lh[0]+1;ovLo=ov;ovHi=ov+1;source='lh'}
+  else if(bbt){ov=cycNum(bbt);ovLo=ov;ovHi=ov;source='bbt'}
+  if(source!=='calendar'){
+    /* After ovulation the rest of the cycle is the luteal phase, which varies
+       far less than the part before it. */
+    next=ov+CYC.LUTEAL;lo=next-CYC.LUTEAL_RANGE;hi=next+CYC.LUTEAL_RANGE;
+  }else{ov=next-CYC.LUTEAL;ovLo=lo-CYC.LUTEAL-CYC.LUTEAL_RANGE;ovHi=hi-CYC.LUTEAL+CYC.LUTEAL_RANGE}
+  /* A cycle so short that ovulation would fall inside the period: no
+     ovulation estimate rather than a wrong one. */
+  const ovOk=ov>last+1;
+  const late=t>hi?t-next:0;
+  return{
+    stale:false, last:model.last, day:day, len:L, personal:model.personal,
+    next:{date:cycIso(next),lo:cycIso(lo),hi:cycIso(hi),inDays:next-t},
+    ovulation:ovOk?{date:cycIso(ov),lo:cycIso(Math.max(last+1,ovLo)),hi:cycIso(ovHi),source:source}:null,
+    fertile:ovOk?{from:cycIso(Math.max(last+1,ov-CYC.FERTILE_BEFORE)),to:cycIso(ov)}:null,
+    late:late,
+    phase:cycPhase(model,{last:last,hi:hi,ov:ovOk?ov:null},t)
+  };
+}
+/* period → follicular → fertile → luteal; 'late' only once the whole
+   forecast range has passed with no new first day — a period one day after
+   its estimate is not late. Day numbers in. */
+function cycPhase(model,f,t){
+  if(t<f.last)return null;
+  if(t<f.last+model.periodLen)return'period';
+  if(f.ov!=null&&t<f.ov-CYC.FERTILE_BEFORE)return'follicular';
+  if(f.ov!=null&&t<=f.ov)return'fertile';
+  if(t<=f.hi)return'luteal';
+  return'late';
+}
+
+/* ---------- the calendar ---------- */
+/* What each day between from and to shows. periods are the logged ones (with
+   ends where known); flowDays: dates with bleeding logged. Returns
+   {'YYYY-MM-DD': {period:'logged'|'predicted', fertile:true, ovulation:true}}
+   — only days that carry a mark. Past fertile windows are drawn from the
+   cycle that followed them (next first day − 14), future ones from the
+   forecast, up to CYC.FUTURE cycles ahead. */
+function cycCalendar(model,pred,fromIso,toIso,flowDays){
+  const out={}, a=cycNum(fromIso), b=cycNum(toIso);
+  const put=function(n,k,v){if(n<a||n>b)return;const d=cycIso(n);(out[d]||(out[d]={}))[k]=v};
+  (flowDays||[]).forEach(function(d){const n=cycNum(d);if(n!=null)put(n,'period','logged')});
+  (model.cycles||[]).forEach(function(c){
+    if(!c.use)return;
+    const ov=cycNum(c.to)-CYC.LUTEAL;
+    if(ov<=cycNum(c.from)+1)return;
+    for(let n=ov-CYC.FERTILE_BEFORE;n<=ov;n++)put(n,'fertile',true);
+    put(ov,'ovulation',true);
+  });
+  /* Each logged period from its first day to its logged last day (the first
+     day alone when no end was logged: a length nobody logged is not drawn
+     as fact). */
+  (model.periods||[]).forEach(function(p){
+    const s=cycNum(p.start), e=p.end?cycNum(p.end):s;
+    for(let n=s;n<=Math.min(e,s+CYC.PERIOD_MAX-1);n++)put(n,'period','logged');
+  });
+  if(pred&&!pred.stale){
+    const L=pred.len, pl=model.periodLen;
+    const ov0=pred.ovulation?cycNum(pred.ovulation.date):null;
+    if(ov0!=null){for(let n=cycNum(pred.fertile.from);n<=ov0;n++)put(n,'fertile',true);put(ov0,'ovulation',true)}
+    let s=cycNum(pred.next.date);
+    for(let k=0;k<CYC.FUTURE;k++,s+=L){
+      for(let n=s;n<s+pl;n++){const d=cycIso(n);if(!(out[d]&&out[d].period==='logged'))put(n,'period','predicted')}
+      if(k>0){const ov=s-CYC.LUTEAL;for(let n=ov-CYC.FERTILE_BEFORE;n<=ov;n++)put(n,'fertile',true);put(ov,'ovulation',true)}
+    }
+  }
+  return out;
+}
+
+/* ---------- worth asking a doctor about ---------- */
+/* Codes, never a diagnosis: 'frequent' (usual length < 24), 'infrequent'
+   (> 38), 'irregular' (spread > 9 days), 'long-bleeding' (> 8 days, twice).
+   Only from cycles that ended in the last 12 months, at least 3 of them. */
+function cycFlags(model,todayIso){
+  const t=cycNum(todayIso), out=[];
+  const recent=(model.cycles||[]).filter(function(c){return c.use&&t-cycNum(c.to)<=365&&cycNum(c.to)<=t}).map(function(c){return c.n});
+  if(recent.length>=CYC.FLAG_MIN_CYCLES){
+    const med=cycMedian(recent);
+    if(med<CYC.FLAG_SHORT)out.push('frequent');
+    if(med>CYC.FLAG_LONG)out.push('infrequent');
+    if(Math.max.apply(null,recent)-Math.min.apply(null,recent)>CYC.FLAG_SPREAD)out.push('irregular');
+  }
+  if((model.periodLens||[]).filter(function(n){return n>CYC.FLAG_BLEED}).length>=2)out.push('long-bleeding');
+  return out;
+}
