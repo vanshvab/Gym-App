@@ -9,7 +9,9 @@
    The chosen value lives in a hidden input with the id the screen already
    reads, so a form that collects its fields on Save keeps working unchanged.
 
-   dtField(id, {kind:'date'|'time', value, min, max, label, onpick, empty})
+   dtField(id, {kind:'date'|'time'|'day', value, min, max, label, onpick, empty})
+   'day' is one wheel of the days from min to max ("Mon 14 Dec"): for a short
+   range, where a year column would only offer years nobody can pick.
    Layer rule: UI only. */
 const DTF={};
 const DT_MON=['січ.','лют.','бер.','квіт.','трав.','черв.','лип.','серп.','вер.','жовт.','лист.','груд.'];
@@ -18,6 +20,7 @@ const dtPad=n=>String(n).padStart(2,'0');
 function dtShow(kind,v){
   if(!v)return'';
   if(kind==='time')return v;
+  if(kind==='day')return dtDayName(v);
   const p=v.split('-');return (+p[2])+' '+tr(DT_MON[+p[1]-1])+' '+p[0];
 }
 function dtField(id,o){
@@ -30,6 +33,13 @@ function dtField(id,o){
     '<div class="dtw" id="dtw_'+id+'" hidden></div></div>';
 }
 const dtDays=(y,m)=>new Date(y,m,0).getDate();   // m is 1-based
+const dtDayName=v=>fmtDate(v,{weekday:'short',day:'numeric',month:'short'});
+/* Every day of the range, oldest first (kind 'day'). */
+function dtDayList(o){
+  const lo=o.min||today(), hi=o.max||addDays(today(),84), out=[];
+  for(let d=lo;d<=hi&&out.length<800;d=addDays(d,1))out.push(d);
+  return out;
+}
 function dtYears(o){
   const lo=+(o.min||'1920').slice(0,4), hi=+(o.max||addDays(today(),365*5)).slice(0,4);
   return Array.from({length:hi-lo+1},(_,i)=>lo+i);
@@ -44,6 +54,8 @@ function dtOpen(id){
   if(o.kind==='time'){
     const t=(cur||'09:00').split(':');
     cols=wheelHtml('dth_'+id,DT_H,+t[0]||0,dtPad)+'<span class="whsep">:</span>'+wheelHtml('dti_'+id,DT_M,+t[1]||0,dtPad);
+  }else if(o.kind==='day'){
+    const ds=dtDayList(o); cols=wheelHtml('dtw1_'+id,ds,Math.max(0,ds.indexOf(cur||today())),dtDayName);
   }else{
     const v=cur||o.max||today(), p=v.split('-'), ys=dtYears(o);
     cols=wheelHtml('dtd_'+id,Array.from({length:31},(_,i)=>i+1),+p[2]-1)+
@@ -52,11 +64,11 @@ function dtOpen(id){
   }
   /* The band sits in a box that is exactly as wide as the wheels, so it
      frames them evenly however narrow the row they open in. */
-  w.innerHTML='<div class="dtwheels"><div class="dtcols '+(o.kind==='time'?'t':'d')+'"><div class="whband"></div>'+cols+'</div></div>'+
+  w.innerHTML='<div class="dtwheels"><div class="dtcols '+(o.kind==='time'?'t':o.kind==='day'?'w':'d')+'"><div class="whband"></div>'+cols+'</div></div>'+
     '<button type="button" class="btn block primary" onclick="dtDone(\''+id+'\')">'+esc(tr('Готово'))+'</button>';
   w.hidden=false; if(b)b.setAttribute('aria-expanded','true');
   const sync=()=>dtSync(id);
-  (o.kind==='time'?['dth_','dti_']:['dtd_','dtm_','dty_']).forEach(p=>wheelBind(p+id,sync));
+  (o.kind==='time'?['dth_','dti_']:o.kind==='day'?['dtw1_']:['dtd_','dtm_','dty_']).forEach(p=>wheelBind(p+id,sync));
   if(!$('#'+id).value)dtSync(id);
   if(w.scrollIntoView)setTimeout(()=>w.scrollIntoView({block:'nearest',behavior:'smooth'}),60);
 }
@@ -67,6 +79,7 @@ function dtSync(id){
   const o=DTF[id]; if(!o)return'';
   let v;
   if(o.kind==='time')v=dtPad(Math.min(23,dtIdx('dth_'+id)))+':'+dtPad(Math.min(59,dtIdx('dti_'+id)));
+  else if(o.kind==='day'){const ds=dtDayList(o);v=ds[Math.min(ds.length-1,dtIdx('dtw1_'+id))]}
   else{
     const ys=dtYears(o), y=ys[Math.min(ys.length-1,dtIdx('dty_'+id))], m=Math.min(12,dtIdx('dtm_'+id)+1);
     let d=Math.min(dtIdx('dtd_'+id)+1,dtDays(y,m));

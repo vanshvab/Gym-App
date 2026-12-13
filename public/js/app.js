@@ -243,6 +243,8 @@ load();ploadPrivate();applyTheme();
    travel to another device. domain/nutrition.js explains it at the top of
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
+/* A phase planned for a later day begins on its day (domain/nutrition.js phaseDue). */
+try{if(phaseDue())save()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
@@ -336,6 +338,10 @@ if('serviceWorker' in navigator){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)swCheck()});
   setInterval(swCheck,30*60*1000);
 }
+/* Back on the screen on a new day: a planned phase that starts today begins now, not at the next restart. */
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)try{if(phaseDue()){save();renderBg()}}catch(e){}
+});
 let APPVER='';
 function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
 

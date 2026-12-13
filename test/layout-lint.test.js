@@ -83,6 +83,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
+  /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
+  {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},

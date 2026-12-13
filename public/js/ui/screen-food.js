@@ -148,6 +148,7 @@ function phaseCard(ck){
       '<b class="sm" style="font-size:15px">'+esc(tr(DIET_KIND_N[ph.kind]))+'</b>'+
       '<span class="pill">'+when+'</span></div>'+
     (ph.kind==='maintain'?'':'<div class="tiny muted num" style="margin-top:6px">'+rate+'</div>')+
+    phaseNextLine(ph)+
     (origin?'<div class="tiny dim" style="margin-top:10px">'+esc(tr(origin))+'</div>':'')+
     '</button>';
 }
@@ -158,14 +159,19 @@ function modelNotes(ck){
   return list.length?'<div class="card stack" style="margin-top:12px">'+coachLines(list)+'</div>':'';
 }
 
+/* The phase planned to follow, on the card: what and from when. */
+function phaseNextLine(ph){
+  const n=ph&&ph.next; if(!n||!isDay(n.start)||n.start<=today())return'';
+  return'<div class="tiny phnext">'+esc(t('food.phNext',{kind:tr(DIET_KIND_N[dietKind(n.kind)]),date:fmtDate(n.start,{weekday:'short',day:'numeric',month:'short'}),when:t('food.phInDays',{n:dayGap(today(),n.start)})}))+'</div>';
+}
 let PH=null;
-/* Choosing the phase and its rate is a screen, not a popup: it has five
-   fields and a keyboard, and the keyboard over a popup is what started all
-   of this. It is also where Ivan chose his rate three times in one day, so
-   it is the first one moved. */
+/* Choosing the phase and its rate is a screen, not a popup: it has fields and
+   a keyboard. A phase already planned for a later day (planPhase) is what the
+   screen opens on, so it can be seen and changed. */
 function phaseSheet(){
-  const ph=curPhase(), lean=leanMass();
-  PH={kind:ph.kind,was:ph.kind,preset:ph.preset,weeks:ph.weeks||'',start:ph.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
+  const ph=curPhase(), lean=leanMass(), n=ph.next;
+  const src=n&&n.start>today()?n:ph;
+  PH={kind:src.kind,was:ph.kind,preset:src.preset,weeks:src.weeks||'',start:src.start||'',bf:lean?lean.pct:'',meals:mealsPerDay()};
   go('phase',{});
 }
 /* A pill was tapped: redraw in place, keeping what was typed. */
@@ -175,13 +181,12 @@ function phaseDraw(){
 }
 function viewPhase(){
   if(!PH)phaseSheet();
-  /* A screen like the others: the kit's header and its 28 px title, not a
-     15 px sheet heading left over from when this was a sheet (audit D5). */
-  return uiScreen({title:'Фаза',body:phaseBody()});
+  return uiScreen({title:t('food.phTitle'),body:phaseBody()});
 }
-/* The sheet is redrawn when a pill is tapped; what was typed is kept. */
+/* What was typed is kept across a redraw. Weeks and start are not typed: the
+   stepper and the start choices write PH themselves. */
 function phaseRead(){
-  [['ph_w','weeks'],['ph_s','start'],['ph_bf','bf'],['ph_m','meals']].forEach(function(x){const e=$('#'+x[0]);if(e)PH[x[1]]=e.value});
+  [['ph_bf','bf'],['ph_m','meals']].forEach(function(x){const e=$('#'+x[0]);if(e)PH[x[1]]=e.value});
 }
 function phaseKind(k){
   phaseRead();PH.kind=dietKind(k);
@@ -190,22 +195,51 @@ function phaseKind(k){
   phaseDraw();
 }
 function phasePick(id){phaseRead();const p=dietPreset(PH.kind,id);PH.preset=p.id;if(p.weeks)PH.weeks=p.weeks;phaseDraw()}
-const PHASE_LEN={bulk:'RP радить набирати 8–16 тижнів поспіль, а далі звіритись. Це точка перевірки, не межа.',
-  cut:'RP: сушка триває 6–12 тижнів і не довше; агресивний темп — до шести.',
-  maintain:'Після сушки RP радить підтримку приблизно на дві третини її тривалості. Без терміну — теж нормально.'};
+/* The RP length note per kind. Read through getters so the wizard, which
+   looks it up by kind, gets the current language too. */
+const PHASE_LEN={get bulk(){return t('food.phLenBulk')},get cut(){return t('food.phLenCut')},get maintain(){return t('food.phLenMaint')}};
+/* Weeks: one step a tap. Below one week is no end date at all. */
+function phaseWeeks(d){
+  phaseRead();
+  const w=Math.round(+PH.weeks)||0, n=w+d;
+  PH.weeks=n<1?'':Math.min(n,104);
+  phaseDraw();
+}
+function phaseStartSet(v){phaseRead();if(isDay(v))PH.start=v;phaseDraw()}
+/* The Monday after today: a week on when today is itself a Monday. */
+function phaseNextMon(){const d=new Date(today()+'T00:00:00').getDay();return addDays(today(),((8-d)%7)||7)}
+const phaseDay=d=>fmtDate(d,{weekday:'short',day:'numeric',month:'short'});
+function phaseDuration(){
+  const r=phaseStartRange(PH.kind), st=isDay(PH.start)?PH.start:'', wk=Math.round(+PH.weeks)||0;
+  const mon=phaseNextMon(), pick=st&&st!==today()&&st!==mon;
+  const stepBtn=(d,ic,lbl,off)=>'<button type="button" class="k-icon" aria-label="'+esc(t(lbl))+'"'+(off?' disabled':'')+' onclick="phaseWeeks('+d+')">'+icon(ic,18)+'</button>';
+  const dur='<div class="k-row phdur" id="ph_dur"><span class="k-main"><span class="k-label">'+esc(t('food.phDuration'))+'</span></span>'+
+    '<span class="phstep">'+stepBtn(-1,'minus','food.phLess',!wk)+
+      '<output class="num" id="ph_w" aria-live="polite">'+esc(wk?t('food.phWeeks',{n:wk}):t('food.phNoEnd'))+'</output>'+
+      stepBtn(1,'plus','food.phMore',wk>=104)+'</span></div>';
+  const chip=(on,lbl,js)=>'<button type="button" class="k-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+js+'">'+esc(t(lbl))+'</button>';
+  const start='<div class="k-row phstart">'+
+    dtField('ph_s',{kind:'day',value:st,min:r.min,max:r.max,label:t('food.phStart'),empty:'—',onpick:phaseStartSet})+
+    '<div class="k-chips">'+chip(st===today(),'food.phToday',"phaseStartSet('"+today()+"')")+
+      chip(st===mon,'food.phNextMon',"phaseStartSet('"+mon+"')")+
+      chip(pick,'food.phPick',"dtOpen('ph_s')")+'</div></div>';
+  const rows=[dur,start];
+  if(st&&wk)rows.push(uiRow({label:t('food.phEnd'),raw:true,value:phaseDay(addDays(st,wk*7))}));
+  const later=st&&st>today()?'<p class="tiny muted phnote"><b class="phwhen">'+esc(t('food.phStartsOn',{date:phaseDay(st),when:t('food.phInDays',{n:dayGap(today(),st)})}))+'</b><br>'+esc(t('food.phUntil'))+'</p>':'';
+  return'<div class="sectitle">'+esc(t('food.phWhen'))+'</div>'+uiStack(uiList(rows),later,'<p class="tiny muted phnote">'+esc(PHASE_LEN[PH.kind])+'</p>');
+}
 function phaseBody(){
   const w=trendAt(trendSeries(30),today());
   /* Three questions, three blocks: which phase (a segmented control), how
      fast (one radio card per pace: the kg/week figure is the headline, the %
-     and the trade-off under it, sources folded away), and the details. The
-     old version printed every source for every option at once and labelled
-     the recommended pace "Рекомендований" twice. */
-  let h='<div class="seg">'+DIET_KINDS.map(k=>'<button aria-pressed="'+(PH.kind===k)+
-    '" onclick="phaseKind(\''+k+'\')">'+DIET_KIND_N[k]+'</button>').join('')+'</div>'+
-    '<div class="sectitle">Темп</div><div class="stack" style="gap:8px">';
+     and the trade-off under it, sources folded away), and the details. */
+  /* The kit's one switch (uiSeg): a value picker inside the screen, not pinned. */
+  let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
+    '<div class="sectitle">'+esc(t('food.phPace'))+'</div><div class="stack" style="gap:8px">';
   dietPresets(PH.kind).forEach(p=>{
     const on=p.id===PH.preset, kg=w?rateKg(PH.kind,p,w):'';
-    const badge=p.rec&&!/рекоменд/i.test(p.n)?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">рекомендовано</span>':'';
+    /* The preset named "recommended" already says so; only the others get the badge. */
+    const badge=p.rec&&p.id!=='rec'?'<span class="pill ok" style="min-height:24px;padding:0 9px;font-size:11px">'+esc(t('food.phRec'))+'</span>':'';
     h+='<button class="choice" role="radio" aria-checked="'+on+'" onclick="phasePick(\''+p.id+'\')">'+
       '<span class="dot"></span><span class="grow">'+
       '<span class="spread"><b>'+esc(p.n)+'</b>'+badge+'</span>'+
@@ -217,33 +251,39 @@ function phaseBody(){
   h+='</div>';
   const cur=dietPresets(PH.kind).find(p=>p.id===PH.preset);
   if(cur&&cur.why&&cur.why.length)
-    h+='<details class="why"><summary>Звідки ці цифри</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
+    h+='<details class="why"><summary>'+esc(t('food.phWhy'))+'</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
       '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
-  h+='<div class="sectitle">Тривалість</div>'+
-    '<div class="row"><label class="field grow"><span>Тижнів</span><input type="number" id="ph_w" inputmode="numeric" min="1" max="104" value="'+esc(PH.weeks)+'" placeholder="—"></label>'+
-    '<div class="field grow"><span>Початок</span>'+dtField('ph_s',{kind:'date',value:PH.start,max:today()})+'</div></div>'+
-    '<p class="tiny muted" style="margin:8px 0 0">'+PHASE_LEN[PH.kind]+'</p>'+
-    '<div class="sectitle">Для розрахунку</div>'+
-    '<div class="row"><label class="field grow"><span>Відсоток жиру, %</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0,5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
-    '<label class="field grow"><span>Прийомів їжі на день</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
-    '<p class="tiny muted" style="margin:8px 0 0">Відсоток жиру — твоя оцінка: з фото, дзеркала чи заміру. Застосунок його не вгадує. Від нього залежать нижня межа калорій і білок на сушці, а на масі — момент, коли час зупинитись.</p>'+
-    '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">Зберегти фазу</button>';
+  h+=phaseDuration()+
+    '<div class="sectitle">'+esc(t('food.phCalc'))+'</div>'+
+    '<div class="row"><label class="field grow"><span>'+esc(t('food.phBf'))+'</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0,5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
+    '<label class="field grow"><span>'+esc(t('food.phMeals'))+'</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+    '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('food.phBfNote'))+'</p>'+
+    '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">'+esc(t('food.phSave'))+'</button>';
   return h;
 }
 function phaseSave(){
   phaseRead();
   if(PH.bf!==''&&PH.bf!=null){
     const bf=decNum(PH.bf), lean=leanMass();
-    if(!(bf>=3&&bf<=60)){toast('Відсоток жиру — число від 3 до 60');return}
+    if(!(bf>=3&&bf<=60)){toast(t('food.phBfRange'));return}
     if(!lean||lean.pct!==bf)setBodyFat(bf);
   }
+  const wk=Math.round(+PH.weeks), weeks=wk>0?Math.min(wk,104):null;
+  const start=isDay(PH.start)?PH.start:null, r=phaseStartRange(PH.kind);
+  if(start&&(start<r.min||start>r.max)){toast(t('food.phOutOfRange',{min:phaseDay(r.min),max:phaseDay(r.max)}));return}
   ST.settings.meals=clamp(Math.round(+PH.meals)||4,2,8);
-  const wk=Math.round(+PH.weeks), start=/^\d{4}-\d{2}-\d{2}$/.test(PH.start)&&PH.start<=today()?PH.start:null;
-  const r=startPhase({kind:PH.kind,preset:PH.preset,weeks:wk>0?Math.min(wk,104):null,start});
+  /* A later start is a plan: the running phase and its targets stay until that day. */
+  if(start&&start>today()){
+    planPhase({kind:PH.kind,preset:PH.preset,weeks,start});
+    back();
+    toast(t('food.phPlanned',{kind:tr(DIET_KIND_N[dietKind(PH.kind)]),date:phaseDay(start)}));
+    return;
+  }
+  const res=startPhase({kind:PH.kind,preset:PH.preset,weeks,start});
   back();
-  if(r.targets)toast('Фазу збережено, цілі перераховано');
+  if(res.targets)toast(t('food.phSaved'));
   else if(checkIn())checkInSheet();
-  else toast('Фазу збережено. Цілі порахую, коли вистачить даних');
+  else toast(t('food.phSavedLater'));
 }
 
 function dayCard(t,g){
