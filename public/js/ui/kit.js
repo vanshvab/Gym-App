@@ -332,6 +332,66 @@ function uiTiles(items){
   return'<div class="k-tiles">'+items.map(it=>'<div class="k-tile"><span class="k-tlabel">'+esc(it.label)+'</span>'+
     '<span class="k-tvalue">'+esc(it.value)+'</span>'+(it.sub?'<span class="k-tsub">'+esc(it.sub)+'</span>':'')+'</div>').join('')+'</div>';
 }
+/* The tile grid (Ivan, 13 Dec: «some data should be shown like this, in several tiles, to save space and open on
+   tap»). Two columns, one token apart; a tile is one row high (--tile-h) or spans two columns (span 'w') or two rows
+   (span 't', a hero metric). A tile: its name and a chevron, ONE main number with its unit (the most visible thing on
+   it), at most one line under it, and at most one small picture drawn from data the caller passes — nothing is drawn
+   from nothing. The whole tile is the tap and opens the metric's own full screen (o.go, a go(...) — never a sheet).
+   Loading, no data and failed take the same place as the figure, so nothing below moves (rule 9).
+     uiTileGrid(tiles, label)   tiles: uiTile options, falsy ones skipped (a metric with no source is not shown)
+     uiTile(o):
+       id      the metric's name — data-metric, so a test can hold the tile's number against its detail page
+       title   translated (t())
+       value   a number (formatted with digits, the language's way) or a ready string; null = no data
+       digits  decimals for a number value;  unit   translated, next to the number
+       sub     one line under the number (translated); or delta {n, digits, unit, of} → «+3.2 kg» / «−0.4 kg», real minus
+       viz     {bars:[…], hi:i} seven days or weeks, null = no data that day · {spark:[…]} a trend · {ring:f} a share 0–1
+       span    'w' (two columns) or 't' (two rows)
+       state   'loading' | 'error' — or no value: «no data», with o.why (translated) saying why and what to do
+       go      what a tap runs (a go(...) to the metric's screen)                                                  */
+function uiTileGrid(tiles,label){
+  return'<div class="k-tgrid" role="group"'+(label?' aria-label="'+esc(label)+'"':'')+'>'+(tiles||[]).filter(Boolean).map(uiTile).join('')+'</div>';
+}
+/* A signed figure with a real minus (U+2212) and the language's digits: +3.2 / −0.4 / 0 */
+function uiSigned(n,digits){
+  const x=Number(n);if(!isFinite(x))return'';
+  const r=Number(x.toFixed(digits||0)), s=fmtNum(Math.abs(r),{minimumFractionDigits:digits||0,maximumFractionDigits:digits||0});
+  return(r>0?'+':r<0?'−':'')+s;
+}
+function uiTileViz(z){
+  if(!z)return'';
+  if(Array.isArray(z.bars)&&z.bars.some(v=>v!=null)){
+    const max=Math.max.apply(null,z.bars.filter(v=>v!=null).concat([0]))||1;
+    return'<div class="k-tlz bars" aria-hidden="true">'+z.bars.map(function(v,i){
+      return'<i class="'+(v==null?'no':'')+(i===z.hi?' hi':'')+'" style="height:'+(v==null?0:Math.max(6,Math.round(v/max*100)))+'%"></i>'}).join('')+'</div>';
+  }
+  if(Array.isArray(z.spark)){
+    const pts=z.spark.map((v,i)=>[i,v]).filter(p=>p[1]!=null);
+    if(pts.length<2)return'';
+    const lo=Math.min.apply(null,pts.map(p=>p[1])), hi=Math.max.apply(null,pts.map(p=>p[1])), n=z.spark.length-1||1;
+    const xy=pts.map(p=>(p[0]/n*100).toFixed(1)+','+(hi===lo?12:(22-(p[1]-lo)/(hi-lo)*20)).toFixed(1)).join(' ');
+    return'<div class="k-tlz" aria-hidden="true"><svg viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="'+xy+'" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  }
+  if(typeof z.ring==='number'&&isFinite(z.ring)){
+    const f=Math.max(0,Math.min(1,z.ring)), c=2*Math.PI*9;
+    return'<div class="k-tlz ring" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" class="tr"/><circle cx="12" cy="12" r="9" class="fl" stroke-dasharray="'+(f*c).toFixed(2)+' '+c.toFixed(2)+'" transform="rotate(-90 12 12)"/></svg></div>';
+  }
+  return'';
+}
+function uiTile(o){
+  const cls='k-tl'+(o.span==='w'?' w':o.span==='t'?' t':''), head='<span class="k-tlh"><span>'+esc(o.title||'')+'</span>'+icon('fwd',16)+'</span>';
+  if(o.state==='loading')
+    return'<div class="'+cls+' load" aria-busy="true" aria-label="'+esc((o.title||'')+' · '+t('kit.tileLoading'))+'" data-metric="'+esc(o.id||'')+'">'+head+
+      '<span class="k-tlv"><i class="k-sk"></i></span><span class="k-tls"><i class="k-sk short"></i></span></div>';
+  const none=o.value==null||o.value==='', err=o.state==='error';
+  const val=none||err?'':typeof o.value==='number'?fmtNum(o.value,{minimumFractionDigits:o.digits||0,maximumFractionDigits:o.digits||0}):String(o.value);
+  const sub=err?t('kit.tileErr'):none?(o.why||''):o.delta?uiSigned(o.delta.n,o.delta.digits)+(o.delta.unit?' '+o.delta.unit:'')+(o.delta.of?' '+o.delta.of:''):(o.sub||'');
+  const label=[o.title,err?t('kit.tileErr'):none?'—':val+(o.unit?' '+o.unit:''),err||none?(err?'':o.why):sub].filter(Boolean).join(', ');
+  return'<button type="button" class="'+cls+(none&&!err?' none':'')+(err?' err':'')+'" data-metric="'+esc(o.id||'')+'" aria-label="'+esc(label)+'"'+
+    (o.go?' onclick="'+uiAttr(o.go)+'"':'')+'>'+head+
+    '<span class="k-tlv"'+(none||err?'':' data-value="'+esc(val)+'"')+'>'+(err?icon('warn',20):none?'<b>—</b>':'<b>'+esc(val)+'</b>'+(o.unit?'<small>'+esc(o.unit)+'</small>':''))+'</span>'+
+    (sub?'<span class="k-tls">'+esc(sub)+'</span>':'')+(none||err?'':uiTileViz(o.viz))+'</button>';
+}
 function uiField(o){
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
     '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+

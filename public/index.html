@@ -3434,6 +3434,40 @@ html.kb body{padding-bottom:0}
   -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 16%,transparent),0 8px 24px rgba(0,0,0,.16)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.k-glass{background:color-mix(in srgb,var(--bg) 94%,transparent)}}
+/* ---- the tile grid (uiTileGrid / uiTile, ui/kit.js; Ivan 13 Dec) ----
+   One row height for every tile, worked out from its lines, so a state (loading, no data, failed) never changes the
+   tile's size: padding, the name, the number, the line under it, the small picture, each with its token between. */
+:root{--tile-h:calc(var(--sp-3)*2 + 18px + var(--sp-1) + 34px + var(--sp-1) + 16px + var(--sp-2) + 24px)}
+.k-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--tile-h);gap:var(--sp-3)}
+.k-tl{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;min-height:0;padding:var(--sp-3);border-radius:var(--r);
+  background:var(--tile);color:var(--fg);text-align:left;font:inherit;overflow:hidden}
+.k-tl.w{grid-column:span 2}
+.k-tl.t{grid-row:span 2}
+button.k-tl:active{background:var(--tile-2)}
+.k-tlh{display:flex;align-items:center;gap:var(--sp-1);height:18px;font-size:var(--fs-sm);font-weight:600;line-height:18px;color:var(--fg-2)}
+.k-tlh>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-tlh>svg{flex:none;color:var(--fg-3)}
+.k-tlv{display:flex;align-items:baseline;gap:var(--sp-1);height:34px;min-width:0;overflow:hidden;white-space:nowrap}
+.k-tlv b{font-size:var(--fs-2xl);font-weight:700;line-height:34px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  min-width:0;overflow:hidden;text-overflow:ellipsis}
+.k-tlv small{flex:none;font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
+.k-tl.none .k-tlv b{color:var(--fg-3)}
+.k-tl.err .k-tlv{align-items:center;color:var(--fg-2)}
+.k-tls{height:16px;font-size:var(--fs-xs);line-height:16px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-tl.t .k-tls,.k-tl.none .k-tls,.k-tl.err .k-tls{height:auto;max-height:32px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.k-tlz{margin-top:auto;height:24px;display:flex;align-items:flex-end;gap:3px;color:var(--fg)}
+.k-tl.t .k-tlz{flex:1;height:auto;min-height:24px}
+.k-tlz svg{width:100%;height:100%;overflow:visible}
+.k-tlz.bars i{flex:1;min-width:0;border-radius:2px;background:var(--fg-3);opacity:.45}
+.k-tlz.bars i.hi{background:var(--fg);opacity:1}
+.k-tlz.bars i.no{height:2px!important;opacity:.25}
+.k-tlz.ring{justify-content:flex-end}
+.k-tlz.ring svg{width:24px;height:24px}
+.k-tlz.ring .tr{fill:none;stroke:var(--ctl);stroke-width:3}
+.k-tlz.ring .fl{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round}
+.k-sk{display:block;height:24px;width:60%;border-radius:6px;align-self:center;
+  background:linear-gradient(90deg,var(--tile-2) 0%,var(--ctl) 50%,var(--tile-2) 100%);background-size:200% 100%;animation:k-shim 1.3s ease-in-out infinite}
+.k-sk.short{height:12px;width:40%}
 /* ---- the sheet body is a gap container (Ivan, 13 Dec, «Fewer sets than MEV»: the explanation sat on the
    «Why, and what to do about it?» button, 0 px between them). Blocks of a sheet are spaced by the body itself,
    one token apart, never by their own margins: no sheet can have two blocks touching. Every direct child
@@ -3885,6 +3919,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/food.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/imp.js"></script>
+<script src="js/data/strings/kit.js"></script>
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/nd.js"></script>
