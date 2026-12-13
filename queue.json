@@ -1,5 +1,5 @@
 {
- "next": 53,
+ "next": 54,
  "tickets": [
   {
    "n": 52,
@@ -9,6 +9,15 @@
    "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
    "subject": "Merge queue survives its holders (P0, 13 Dec: main got nothing from a9cf4f8 for two hours). Cause: holders are ship.sh runs inside chat sessions, which are stopped after a while (30 min for a background command by default, minutes after a chat's turn ends); a batch of ten (full suite ~28 min, bisection, full suite again) took over an hour, vm:1797 was stopped after 72 min mid-batch and vm:14971 began the same batch from zero - nothing was kept between holders. Fix: a batch is at most queue_batch=4 tickets (ship.conf); each result is written to the queue branch the moment it is known and the ticket leaves the queue then; full-suite verdicts and bisection probes are kept by git tree hash, so a holder that takes over reads them instead of running again (the same tickets on the same main give the same tree; every push still passed the full suite on exactly the tree pushed); status prints what the holder is doing. CLAUDE.md: ship.sh runs with timeout 7200000. test/ship-queue.test.js 12 checks: five tickets go as 4 + 1; a holder killed right after its red full suite -> the next one does not run it again, drops the culprit, pushes the rest, nothing left queued. Mutations no cap / no verdict reuse each red.",
    "at": 1797192483276
+  },
+  {
+   "n": 53,
+   "id": "vm-17229-1797193396343",
+   "who": "vm:17229",
+   "head": "7371b0b0d126378a5a37526bcb44d7100d34236c",
+   "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
+   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
+   "at": 1797193397245
   }
  ],
  "holder": {
