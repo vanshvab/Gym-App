@@ -236,3 +236,17 @@ Which photo, why it matches and what was rejected is recorded in the project doc
 | burger | Unsplash photo | amirali mirhashemian | https://unsplash.com/photos/uhgJYtrO3fY |
 | banana-pancakes | AI illustration | Figma AI, gpt-image-2.5-flare | generated for OVERHUMAN, 13 Dec 2026 |
 | choc-yogurt-mousse | Unsplash photo | Adam Bartoszewicz | https://unsplash.com/photos/UonbgaDj5h8 |
+
+## sql.js — reading a SQLite file on the phone (cycle import)
+
+`public/js/vendor/sqljs-1.17.0/` holds `sql-wasm.js` and `sql-wasm.wasm` from the
+npm package `sql.js` 1.17.0, unmodified (SHA-256 d6a9cc23…0fcd and 6918fd54…2765),
+loaded only when a cycle backup is imported (`data/cycle-import.js`). SQLite itself
+is in the public domain. Its licence, kept with the files in `LICENSE`:
+
+```
+MIT license
+
+Copyright (c) 2017 sql.js authors (see AUTHORS)
+```
+The full notice is `public/js/vendor/sqljs-1.17.0/LICENSE`.
