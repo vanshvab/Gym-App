@@ -2,7 +2,8 @@
    clip with an ellipsis on one line each, the avatar keeps one size, and the
    action button stays whole, on one line, at least 44 px tall and inside its
    row. Three iPhones, both languages, through the real app. Names are 28+
-   characters, Latin and Cyrillic. */
+   characters, Latin and Cyrillic. The beta draws the Clean look since 13 Dec (held by
+   test/crew-look.test.js); this holds the classic design's list. */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -14,7 +15,7 @@ const SEED="const c=CL();c.token='t';c.user={handle:'ivan',name:'Ivan'};TAB='cre
  "{status:'pending',incoming:true,handle:'anastasiia_mykhailivna_1',name:'Анастасія Михайлівна Олексієнко-Бондар'}]};render()";
 (async()=>{
   for(const lang of['en','uk'])for(const vw of[[375,667],[390,844],[430,932]]){
-    let P;try{P=await boot({lang:lang,seed:'lifter',page:{viewport:{width:vw[0],height:vw[1]}},state:'ST.settings.newDesign=true;'})}catch(e){P=null}
+    let P;try{P=await boot({lang:lang,seed:'lifter',page:{viewport:{width:vw[0],height:vw[1]}},state:'ST.settings.newDesign=false;'})}catch(e){P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page;
     await t(lang+' '+vw[0]+': long names clip, the button stays whole and >= 44 px, no sideways scroll',async()=>{

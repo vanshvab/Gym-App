@@ -1,12 +1,12 @@
-/* OVERHUMAN — the crew's new look (concept 🎨F, ui/crew-look.js): the running app on
+/* OVERHUMAN — the crew's Clean look (beta, ui/crew-look.js): the running app on
    iPhone SE / 13 / Pro Max, English and Ukrainian, talking to the REAL Worker over the
    real schema (test/worker-harness.js). Friends with long names and nicknames, a request
    to answer, one sent, and a conversation whose rows are written into the real tables.
 
    WHAT THIS CHECKS
-     - the queue's bug, in every look: no name, nickname or bio under a button or out of
+     - the queue's bug: no name, nickname or bio under a button or out of
        its card, nothing past the screen's edge, the page never scrolls sideways;
-     - the classic design and the look 'today' draw what screen-crew.js draws (the hand-over);
+     - the classic design draws screen-crew.js; the beta draws Clean, with no look switch;
      - nothing is guessed: with the server as it is (no read_at, no reply) no read line and
        no quote are drawn; given a read_at the line says Read;
      - a message swiped to the right becomes the reply, and sending it carries reply_to;
@@ -74,23 +74,21 @@ function overlaps(){
       await P.page.waitForTimeout(150);
     };
 
-    /* the hand-over: classic, and 'today' in the beta, draw what screen-crew.js draws */
+    /* the hand-over: the classic design draws screen-crew.js; the beta draws Clean, the only look (Ivan, 13 Dec 21:31) */
     await open('friends');
     const hand=await P.value(`(function(){
-      viewSet('crew.look','a'); const classic=viewCrew();
-      ST.settings.newDesign=true; const a=viewCrew();
-      viewSet('crew.look','today'); const today=viewCrew();
-      return{classicIsOld:classic.indexOf('cl-root')<0&&classic.indexOf('k-seg')<0&&classic.indexOf('frow')>=0,
-        aIsNew:a.indexOf('cl-root cl-a')>=0,
-        todayHasPicker:today.indexOf('k-seg')>=0&&today.indexOf('role="tablist"')>=0,
-        todayIsOld:today.indexOf('cl-root')<0&&today.indexOf('frow')>=0}})()`);
-    t(lang+': the classic design draws screen-crew.js as it was, whatever look is stored',()=>ok(hand.classicIsOld));
-    t(lang+': in the beta the look "today" is screen-crew.js with the switch above it, and A is the concept',()=>{ok(hand.todayHasPicker);ok(hand.todayIsOld);ok(hand.aIsNew)});
+      ST.settings.newDesign=false; const classic=viewCrew(), cl=crewLook();
+      ST.settings.newDesign=true; const beta=viewCrew(), bl=crewLook();
+      return{cl:cl,bl:bl,classicIsOld:classic.indexOf('cl-root')<0&&classic.indexOf('crewrow')>=0,
+        betaIsClean:beta.indexOf('cl-root cl-clean')>=0&&beta.indexOf('crewrow')<0,
+        noSwitch:beta.split('role="tablist"').length-1}})()`);
+    t(lang+': the classic design draws screen-crew.js as it was',()=>{is(hand.cl,'today');ok(hand.classicIsOld)});
+    t(lang+': the beta draws Clean, and no look switch is left above the list',()=>{is(hand.bl,'clean');ok(hand.betaIsClean);is(hand.noSwitch,0,'switches on the page')});
 
     for(const [dn,w,h] of [['SE',375,667],['13',390,844],['Pro Max',430,932]]){
       await P.page.setViewportSize({width:w,height:h});
-      for(const look of ['a','b','c']){
-        await P.page.evaluate(l=>viewSet('crew.look',l),look);
+      {
+        const look='clean';
         for(const tab of ['friends','chats']){
           await open(tab);
           const r=await P.page.evaluate(overlaps);
@@ -102,9 +100,8 @@ function overlaps(){
       }
     }
 
-    /* a conversation, look C, on the server as it is */
+    /* a conversation, on the server as it is */
     await P.page.setViewportSize({width:390,height:844});
-    await P.page.evaluate(()=>viewSet('crew.look','c'));
     await P.page.evaluate(()=>openChat('masha'));
     await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#chatv .clb'),null,{timeout:8000});
     await P.page.waitForTimeout(400);
@@ -112,7 +109,7 @@ function overlaps(){
       youAva:!!document.querySelector('#thread .cl-run.you .cl-runava .fava'),
       headAva:!!document.querySelector('#chatv .cl-headava'),
       head:(document.querySelector('#chatv .chatwho b')||{}).textContent,
-      status:document.querySelectorAll('#thread .cl-meta').length+document.querySelectorAll('#thread .cl-in svg').length,
+      status:[...document.querySelectorAll('#thread .cl-meta')].filter(e=>/·/.test(e.textContent)).length,
       quote:document.querySelectorAll('#thread .cl-quote').length})`);
     t(lang+': the conversation shows her face and name in the header and beside her run',()=>{
       is(chat.runs,2,'runs');ok(chat.youAva,'no face beside her run');ok(chat.headAva,'no face in the header');is(chat.head,'Masha Kovalenko-Sydorenko');
@@ -120,9 +117,9 @@ function overlaps(){
     t(lang+': without read_at or reply from the server, no read line and no quote are made up',()=>{is(chat.status,0);is(chat.quote,0)});
     const read=await P.value(`(function(){const m=CHAT.data.messages.find(x=>x.mine);m.read_at=m.at+60000;
       document.getElementById('thread').innerHTML=chatThread();
-      return{meta:(document.querySelector('#thread .cl-meta')||{}).textContent||'',ticks:document.querySelectorAll('#thread .cl-in svg').length}})()`);
+      const ms=[...document.querySelectorAll('#thread .cl-meta')];return{meta:(ms[ms.length-1]||{}).textContent||''}})()`);
     t(lang+': given read_at, the last own message says it was read',()=>{
-      ok(new RegExp(lang==='en'?'^Read ':'^Прочитано ').test(read.meta),'meta: '+read.meta);is(read.ticks,1);
+      ok(new RegExp(lang==='en'?'· Read ':'· Прочитано ').test(read.meta),'meta: '+read.meta);
     });
 
     /* swipe her message to the right: it becomes the reply, and the send carries it */
@@ -140,7 +137,9 @@ function overlaps(){
     t(lang+': the reply is sent with reply_to, and the bar is gone',()=>{
       ok(post,'nothing was posted');is(JSON.parse(post[1]).reply_to,'m1');
     });
-    const after=await P.value(`({bar:!!document.querySelector('#clreply .cl-replybar'),q:document.querySelectorAll('#thread .cl-quote').length})`);
+    const after=await P.value(`({bar:!!document.querySelector('#clreply .cl-replybar'),q:document.querySelectorAll('#thread .cl-quote').length,
+      marks:/[\\u0001\\u0002]/.test(document.getElementById('thread').textContent)})`);
+    t(lang+': the thread redrawn after a send shows the words without the hidden marks round them',()=>ok(!after.marks,'boxes around every message'));
     t(lang+': after the send, the quote stays on the message for this visit',()=>{ok(!after.bar);is(after.q,1)});
     t(lang+': no page errors',()=>ok(P.clean(),P.errors.join(' ; ')));
     await P.close();

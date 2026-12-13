@@ -1,14 +1,7 @@
-/* OVERHUMAN — strings: the crew's new look (concept 🎨F, ui/crew-look.js).
+/* OVERHUMAN — strings: the crew's Clean look in the beta (ui/crew-look.js).
    English first, Ukrainian beside it (core/lang.js). */
 strings('crewlook',{
-  pick:        ['Look', 'Вигляд'],
-  today:       ['Now', 'Зараз'],
-  /* the three looks, named for what they are */
-  'name.a':    ['Clean', 'Чистий'],
-  'name.b':    ['Warm', 'Теплий'],
-  'name.c':    ['Pattern', 'Візерунок'],
   /* the person */
-  message:     ['Message', 'Написати'],
   messageTo:   ['Message {name}', 'Написати: {name}'],
   you:         ['You', 'Ти'],
   yourHandle:  ['Your nickname', 'Твій нікнейм'],
