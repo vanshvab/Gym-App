@@ -266,7 +266,11 @@ function renderBgTyping(){
   return !!(a&&a!==document.body&&document.contains(a)&&typeof vvTyping==='function'&&vvTyping(a));
 }
 function renderBg(){
-  if(renderBgTyping()){BGOWED=true;return false}
+  /* A technique video that is playing is held like a field being typed in:
+     the background redraw (every few seconds while signed in) would replace
+     the player with its placeholder mid-clip. The redraw stays owed; the next
+     tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){

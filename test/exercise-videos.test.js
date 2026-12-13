@@ -145,6 +145,18 @@ for(const lang of ['en','uk']){
     ok(yt.length>0&&yt.every(x=>/^https:\/\/www\.youtube-nocookie\.com\//.test(x)),'after the tap only nocookie is asked: '+yt.join(' '));
     is(P.errors.filter(e=>/CSP/.test(e)),[],'policy refusals');
   });
+  await t(lang+': a background redraw (the sync, every few seconds) leaves the playing video alone; a tap draws fresh',async()=>{
+    /* seen live on overhuman.app, 13 Dec: renderBg ran every ~5 s while signed
+       in and put the placeholder back over the clip within seconds */
+    ok(await P.page.$('.exvid iframe'),'no player to start with');
+    const drew=await P.page.evaluate(()=>{const a=renderBg(),b=renderBg();return [a,b]});
+    is(drew,[false,false],'renderBg should hold');
+    ok(await P.page.$('.exvid iframe'),'the player was torn down by a background redraw');
+    is(await P.page.$$eval('.exvid-play',x=>x.length),0,'placeholder back over the clip');
+    await P.page.evaluate(()=>render());
+    ok(!(await P.page.$('.exvid iframe')),'a tap-driven render() still draws fresh');
+    is(await P.page.evaluate(()=>renderBg()),true,'without a player renderBg draws again');
+  });
   await t(lang+': offline the box says it needs the internet and opens no player',async()=>{
     await P.page.context().setOffline(true);
     await P.screen("go('ex',{id:'s_lat_pulldown'})",'.exvid');

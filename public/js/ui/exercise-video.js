@@ -43,3 +43,8 @@ function exVideoPlay(btn){
   f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   btn.replaceWith(f);
 }
+/* true while a player is on the screen: renderBg (app.js) then leaves the
+   screen alone instead of tearing the video down mid-clip */
+function exVideoHolds(){
+  return typeof document!=='undefined'&&!!document.querySelector('#view .exvid-frame');
+}
