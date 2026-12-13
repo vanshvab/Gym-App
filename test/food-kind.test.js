@@ -15,7 +15,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 const ctx={};vm.createContext(ctx);
-['domain/food-kind.js','domain/food-base.js'].forEach(f=>vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),ctx));
+['domain/food-kind.js','data/foods.js','domain/food-base.js'].forEach(f=>vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),ctx));
 const K=ctx.foodKind;
 
 /* kind → names: English, Ukrainian (with a plural or case), Norwegian. */
