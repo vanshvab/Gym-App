@@ -1,147 +1,7 @@
 {
  "next": 51,
- "tickets": [
-  {
-   "n": 34,
-   "id": "vm-1797-1797183376859",
-   "who": "vm:1797",
-   "head": "67fc73e26c41d9260a165dcdcab61a225f786fc3",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "P0 background redraw (Ivan, 13 Dec, four iPhone recordings): photos blinked every 4.4 s, the Today strip snapped back to its first card, 'Day by day' closed by itself. Root cause traced and reproduced with a stand-in server: a loop in the sync. syncPushShrinks stops a push that would shorten a history this device remembers holding; when that remembered count could never be met again (the records gone from the account too), every push found the same gap, pulled the account's copy, called renderBg - a full rebuild of #view - and pushed, which scheduled the next push 4 s later: a full rebuild every ~4.4 s for as long as the app was open. Fixed in layers: data/sync.js - after the account's copy is merged, the remembered counts are lowered to what exists (nobody holds more; noted in ST.synclog), and renderBg runs after a pull, a 409 or that fix-up only when what the screen shows changed (syncShown: the state without the cloud session and the sync log). app.js (the render layer, minimal): a background redraw no longer rebuilds - viewPut/viewMorph compare the new drawing with the last one (kept as parsed markup, v.__prev) node by node and put in only what differs; a node drawn the same is the node already on screen, so a loaded picture, a strip's offset and an opened section stay; the body map's counter id (bm<n>) is not a difference (VIEW_VOLATILE; the lint baselines name those ids, so body.js keeps its counter); the pinned switch docked in the app bar (segDock) is put back at its mark first; render() for a tap is unchanged. ui/kit.js: segDock leaves a comment mark where the switch stood; a segmented strip kept by the redraw does not scroll back to its chosen button. test/background-steady.test.js through the running app on Ivan's real history and real photos, signed in against a stand-in /api/state, new design, en and uk: 15 s with an unreachable count - the account asked once, the screen redrawn once (was every 4.4 s); on Health, Sport, Food, Analytics, More and Body a background redraw keeps every node (no picture fetched again), every strip's offset, every opened section, no layout shift; after a weigh-in arrives only the part showing it is new. Red on main (26 failures), green after; each layer mutation-checked. Also test/tr-engine.test.js: the cost check is a ratio only - an absolute 400 ms bound failed under the full suite (498 ms vs the expression's 7 829 ms).",
-   "at": 1797183378173
-  },
-  {
-   "n": 35,
-   "id": "vm-27977-1797183661885",
-   "who": "vm:27977",
-   "head": "eacc67d0cbf0063b967c7a13a9af5c3febd0852c",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
-   "at": 1797183663886
-  },
-  {
-   "n": 36,
-   "id": "vm-30482-1797183725287",
-   "who": "vm:30482",
-   "head": "97e7213b8c6ed7045eb4154f507f4a8885c08a65",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Technique video keeps playing: the background redraw (renderBg, every few seconds while signed in) put the placeholder back over a playing clip within seconds - seen live on overhuman.app, 13 Dec. A player on the screen now holds renderBg like a field being typed in (app.js, one condition; exVideoHolds in ui/exercise-video.js); a tap-driven render() still draws fresh. Regression test in test/exercise-videos.test.js, en and uk; red with the app.js condition removed. app.js (Interface zone) touched only for this one condition.",
-   "at": 1797183726492
-  },
-  {
-   "n": 37,
-   "id": "vm-14971-1797184663482",
-   "who": "vm:14971",
-   "head": "f6cf9169332ec2b13088049308d44aa245ed8cd8",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Fitness and Fatigue no longer start a history as if every earlier day were a rest day (A3 audit D3). Both averages started at 0 on the first day with load, so at a steady load Form read -60 % on day 42 ('tired', with the 'Fatigue high for long' warning the deload signal takes as recovery evidence without a watch) and 'building' until day 101; on the owner's real history (an archive that starts mid-season) days 42-120 read 'tired' on 36 mornings and warned on 30. Each average is now divided by the weight its history has had, 1 - (1 - k)^n after n days - the standard correction of an exponential average started at zero (Kingma & Ba 2015, section 3) - which makes it the weighted average of the loads actually seen; a constant load reads Form 0, and the plain model returns within months (under 0.1 % at 300 days). Owner's days 42-120 now: 3 tired mornings, 0 warnings. Test train-load-start: a steady load (by hand: Fitness = Fatigue = the load), a real step up still reads as work, the owner's 938 days against the corrected walk written out in the test; red on the old code (3 of 3), mutations (no correction, morning off by a day) red. train-load and train-load-real walks take the correction (day 42 of 100 a day: 100 and 100, by hand). load-model.md 2.4 says so.",
-   "at": 1797184664964
-  },
-  {
-   "n": 38,
-   "id": "vm-16273-1797184774825",
-   "who": "vm:16273",
-   "head": "054a3eb2f3f6fd92a7a4f32cc538d592db4b59c6",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "startPlan: a program brought over with its weeks written out keeps the author's sets (algorithm audit A1, P1-5 follow-up after rebasing onto T50). T50 (13163de) starts an imported block through startPlan with each slot's sets per working week (wk, dlw); P1-5 applies an accepted learned start in startPlan, and changeMuscleSets writes the new count into every week of a slot, so an imported 3,3,4,4 ramp became 2,2,2,2. A plan whose slots carry wk now starts exactly as written; learned starts still apply to every other block. Test: test/learn-start-applied.test.js - the library Upper/Lower week with a written ramp and an accepted back start: every slot's weeks as written (red before: a back slot flattened to 2,2,2,2); mutation (guard removed) red. The harness also loads data/foods.js, which domain/food-base.js now requires (0c9fd33).",
-   "at": 1797184776124
-  },
-  {
-   "n": 39,
-   "id": "vm-15572-1797184826430",
-   "who": "vm:15572",
-   "head": "73c794c85a841efbba75495e6ae8f61a1a56229c",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Pace cards: the band of the rate chosen, not fixed bands (audit N5)",
-   "at": 1797184828014
-  },
-  {
-   "n": 40,
-   "id": "vm-14773-1797184831416",
-   "who": "vm:14773",
-   "head": "d10c6a6898275c61b3cc4ccece69c776fb6c854a",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "docs/team/specs + rule E + Period Calendar fixture (docs and fixture only). Rule E, one ecosystem (Ivan 13 Dec 18:26): a feature is not done until its data is imported, exported, synced and used everywhere it makes sense, DoD (a)-(e); written into docs/team/hierarchy.md and a short line in CLAUDE.md. Copies of project docs into docs/team/specs/: cycle-tracking.md (version of 18:25), strategy-phase-start.md, catalogue-no-duplicates.md, one-ecosystem-rule.md, period-calendar-fixture.md. areas.md gets Cycle tracking as its own area (ui/screen-cycle.js, new domain/cycle.js). test/fixtures/real/period-calendar-deidentified.pc decoded from the project doc's base64; SHA-256 d2081161...b05d matches; checked: 58 period rows 20151219..20260425, 24 notes, sexual-activity columns zero, notes and name blank. No app code, no settings, no secrets.",
-   "at": 1797184832827
-  },
-  {
-   "n": 41,
-   "id": "vm-18235-1797184984234",
-   "who": "vm:18235",
-   "head": "7faa2f474f997c0ed558d6495445b90f9b72a03a",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Import: one import job is one request for the per-minute AI guard, and scanned PDFs are read page by page as pictures (coordinator, 12 Dec 00:03, items 2 and 3).",
-   "at": 1797184985928
-  },
-  {
-   "n": 42,
-   "id": "vm-15159-1797185024950",
-   "who": "vm:15159",
-   "head": "146efe293ceea334bd3bde98cf6ef990953d9405",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Statistics: no 'under MEV' verdict on a week that is still going (audit A4 D11). The screen opens on this week, and on a Tuesday with half the plan still to train its note said 'under MEV: k' - a finding about a week that is not over. statsWeekNote now says this week as 'so far': the muscles in the growth zone and over MRV (over MRV is true the moment it happens), and that below MEV is only a verdict once the week is over - the coach's no-plan rule already works this way. A finished week reads exactly as before. New key stats.noteWeekSoFar, English first. Test stats.test.js: the real last week read as this week gives the so-far note with the same counts, last week the full one; red on the old code.",
-   "at": 1797185026942
-  },
-  {
-   "n": 43,
-   "id": "vm-16501-1797185096633",
-   "who": "vm:16501",
-   "head": "6f5316c5412ee36e664601cf9fbe5b5d97ec39c3",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Weekly sets vs MEV/MRV: one rule on every screen — direct sets only, through volStatus",
-   "at": 1797185098011
-  },
-  {
-   "n": 45,
-   "id": "vm-19299-1797185442479",
-   "who": "vm:19299",
-   "head": "ca024ac311a6e7437c044612960a4fb5a587d426",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
-   "at": 1797185445679
-  },
-  {
-   "n": 46,
-   "id": "vm-25097-1797186714689",
-   "who": "vm:25097",
-   "head": "e415a6279f890fc3f613e918c2e48d3161a793ac",
-   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
-   "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
-   "at": 1797186715866
-  },
-  {
-   "n": 47,
-   "id": "vm-14946-1797186852370",
-   "who": "vm:14946",
-   "head": "903cc189439c561078d218b9f748deda7f07c834",
-   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
-   "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
-   "at": 1797186853729
-  },
-  {
-   "n": 49,
-   "id": "vm-31856-1797188749540",
-   "who": "vm:31856",
-   "head": "eacc67d0cbf0063b967c7a13a9af5c3febd0852c",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
-   "at": 1797188750333
-  },
-  {
-   "n": 50,
-   "id": "vm-24281-1797189180723",
-   "who": "vm:24281",
-   "head": "40d7df4b99b97edcfa741da7a2aafce6bad689a6",
-   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
-   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
-   "at": 1797189181617
-  }
- ],
- "holder": {
-  "id": "vm-14971-1797184663482",
-  "who": "vm:14971",
-  "at": 1797191357688
- },
+ "tickets": [],
+ "holder": null,
  "results": {
   "vm-17666-1797029284053": {
    "state": "cancelled",
@@ -352,6 +212,96 @@
    "at": 1797188341407,
    "subject": "Crew screen on keys and tokens (rule 0 + rule 12; 🎨F, coordinator 13 Dec): ui/screen-crew.js - feed, comments, friends, invite link, chats, a conversation, joint sessions - carries no Cyrillic literal any more (102 -> 0; cyrillic-literals baseline shrunk). Every text is a key in data/strings/crew.js, English first and taken word for word from what DICT rendered, so every control keeps its accessible name (ui-inventory green); numbers through placeholders ({n} min, {n} kg, {n} h, 'Going: {names} · {n} invited'), no sentence glued from pieces; the one change of words is the host pill in Ukrainian ('host' -> 'організатор', strings.test refuses an untranslated value). Names, titles, places and notes people typed go through usr() and are never translated. All 38 inline styles are gone: spacing is the --sp-* tokens on classes in index.html (feed and invites are gap containers, sheets lean on the sheet's own gap), the liked heart is a class, the pending bubble a data attribute. The concept seam is closed now that 🧩3's friends-list fix (ecb56db) is in main: viewCrew, viewChat and chatThread ask crewLook() and draw today's screens or the A/B/C concept; the load-time wrapping in crew-look.js is removed. test/crew-look.test.js reads the hand-over through viewCrew (classic: no switch, no concept; beta 'today': switch + today's list; A: the concept). Shots: 80 screens (iPhone 13, dark/light, en/uk, incl. Feed and Together on 'today'), 0 findings.",
    "log": "taken out of the queue by vm:18147"
+  },
+  "vm-15572-1797184826430": {
+   "at": 1797191360162,
+   "subject": "Pace cards: the band of the rate chosen, not fixed bands (audit N5)",
+   "state": "dropped",
+   "log": "Does not apply on main (a9cf4f8):\nAuto-merging test/cyrillic-literals.baseline.json\nCONFLICT (content): Merge conflict in test/cyrillic-literals.baseline.json\nAuto-merging test/domain.test.js\nerror: could not apply 4d67b22... Nutrition notes say the floor and the window the engine used (audit N4, N10)\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-16501-1797185096633": {
+   "at": 1797191360162,
+   "subject": "Weekly sets vs MEV/MRV: one rule on every screen — direct sets only, through volStatus",
+   "state": "dropped",
+   "log": "Does not apply on main (a9cf4f8):\nAuto-merging public/js/data/strings/train.js\nCONFLICT (content): Merge conflict in public/js/data/strings/train.js\nAuto-merging public/js/domain/body-map.js\nCONFLICT (content): Merge conflict in public/js/domain/body-map.js\nAuto-merging public/js/domain/session-volume.js\nCONFLICT (content): Merge conflict in public/js/domain/session-volume.js\nAuto-merging public/js/ui/body.js\nCONFLICT (content): Merge conflict in public/js/ui/body.js\nAuto-merging public/js/ui/screen-train.js\nCONFLICT (content): Merge conflict in public/js/ui/screen-train.js\nAuto-merging test/session-muscles.test.js\nCONFLICT (content): Merge conflict in test/session-muscles.test.js\nerror: could not apply 6f5316c... Weekly sets vs MEV/MRV: one rule on every screen — direct sets only, through volStatus\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-31856-1797188749540": {
+   "at": 1797191360162,
+   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
+   "state": "dropped",
+   "log": "Does not apply on main (a9cf4f8):\nAuto-merging public/index.html\nCONFLICT (content): Merge conflict in public/index.html\nAuto-merging public/js/data/strings/crew.js\nCONFLICT (content): Merge conflict in public/js/data/strings/crew.js\nAuto-merging public/js/ui/screen-crew.js\nCONFLICT (content): Merge conflict in public/js/ui/screen-crew.js\nerror: could not apply 069e4cf... Friends: rows on kit, bigger avatar, email privacy tests\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-24281-1797189180723": {
+   "at": 1797191360162,
+   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
+   "state": "dropped",
+   "log": "Does not apply on main (a9cf4f8):\nAuto-merging public/index.html\nAuto-merging public/js/app.js\nAuto-merging public/js/data/sync.js\nAuto-merging public/js/domain/nutrition.js\nAuto-merging test/cyrillic-literals.baseline.json\nCONFLICT (content): Merge conflict in test/cyrillic-literals.baseline.json\nerror: could not apply 40d7df4... Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-1797-1797183376859": {
+   "at": 1797191360162,
+   "subject": "P0 background redraw (Ivan, 13 Dec, four iPhone recordings): photos blinked every 4.4 s, the Today strip snapped back to its first card, 'Day by day' closed by itself. Root cause traced and reproduced with a stand-in server: a loop in the sync. syncPushShrinks stops a push that would shorten a history this device remembers holding; when that remembered count could never be met again (the records gone from the account too), every push found the same gap, pulled the account's copy, called renderBg - a full rebuild of #view - and pushed, which scheduled the next push 4 s later: a full rebuild every ~4.4 s for as long as the app was open. Fixed in layers: data/sync.js - after the account's copy is merged, the remembered counts are lowered to what exists (nobody holds more; noted in ST.synclog), and renderBg runs after a pull, a 409 or that fix-up only when what the screen shows changed (syncShown: the state without the cloud session and the sync log). app.js (the render layer, minimal): a background redraw no longer rebuilds - viewPut/viewMorph compare the new drawing with the last one (kept as parsed markup, v.__prev) node by node and put in only what differs; a node drawn the same is the node already on screen, so a loaded picture, a strip's offset and an opened section stay; the body map's counter id (bm<n>) is not a difference (VIEW_VOLATILE; the lint baselines name those ids, so body.js keeps its counter); the pinned switch docked in the app bar (segDock) is put back at its mark first; render() for a tap is unchanged. ui/kit.js: segDock leaves a comment mark where the switch stood; a segmented strip kept by the redraw does not scroll back to its chosen button. test/background-steady.test.js through the running app on Ivan's real history and real photos, signed in against a stand-in /api/state, new design, en and uk: 15 s with an unreachable count - the account asked once, the screen redrawn once (was every 4.4 s); on Health, Sport, Food, Analytics, More and Body a background redraw keeps every node (no picture fetched again), every strip's offset, every opened section, no layout shift; after a weigh-in arrives only the part showing it is new. Red on main (26 failures), green after; each layer mutation-checked. Also test/tr-engine.test.js: the cost check is a ratio only - an absolute 400 ms bound failed under the full suite (498 ms vs the expression's 7 829 ms).",
+   "state": "pushed",
+   "sha": "54f48d2e04b3bd5865b3b9ca83ead1848ce4e2c0"
+  },
+  "vm-27977-1797183661885": {
+   "at": 1797191360162,
+   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
+   "state": "pushed",
+   "sha": "c1846330014a9bf146be53c4a47db70492878ac0"
+  },
+  "vm-30482-1797183725287": {
+   "at": 1797191360162,
+   "subject": "Technique video keeps playing: the background redraw (renderBg, every few seconds while signed in) put the placeholder back over a playing clip within seconds - seen live on overhuman.app, 13 Dec. A player on the screen now holds renderBg like a field being typed in (app.js, one condition; exVideoHolds in ui/exercise-video.js); a tap-driven render() still draws fresh. Regression test in test/exercise-videos.test.js, en and uk; red with the app.js condition removed. app.js (Interface zone) touched only for this one condition.",
+   "state": "pushed",
+   "sha": "708002b124c51ead2fbec019b35efb1378dd68d5"
+  },
+  "vm-14971-1797184663482": {
+   "at": 1797191360162,
+   "subject": "Fitness and Fatigue no longer start a history as if every earlier day were a rest day (A3 audit D3). Both averages started at 0 on the first day with load, so at a steady load Form read -60 % on day 42 ('tired', with the 'Fatigue high for long' warning the deload signal takes as recovery evidence without a watch) and 'building' until day 101; on the owner's real history (an archive that starts mid-season) days 42-120 read 'tired' on 36 mornings and warned on 30. Each average is now divided by the weight its history has had, 1 - (1 - k)^n after n days - the standard correction of an exponential average started at zero (Kingma & Ba 2015, section 3) - which makes it the weighted average of the loads actually seen; a constant load reads Form 0, and the plain model returns within months (under 0.1 % at 300 days). Owner's days 42-120 now: 3 tired mornings, 0 warnings. Test train-load-start: a steady load (by hand: Fitness = Fatigue = the load), a real step up still reads as work, the owner's 938 days against the corrected walk written out in the test; red on the old code (3 of 3), mutations (no correction, morning off by a day) red. train-load and train-load-real walks take the correction (day 42 of 100 a day: 100 and 100, by hand). load-model.md 2.4 says so.",
+   "state": "pushed",
+   "sha": "afd0b831e885901bff92ad0897e78d087bb3e0de"
+  },
+  "vm-16273-1797184774825": {
+   "at": 1797191360162,
+   "subject": "startPlan: a program brought over with its weeks written out keeps the author's sets (algorithm audit A1, P1-5 follow-up after rebasing onto T50). T50 (13163de) starts an imported block through startPlan with each slot's sets per working week (wk, dlw); P1-5 applies an accepted learned start in startPlan, and changeMuscleSets writes the new count into every week of a slot, so an imported 3,3,4,4 ramp became 2,2,2,2. A plan whose slots carry wk now starts exactly as written; learned starts still apply to every other block. Test: test/learn-start-applied.test.js - the library Upper/Lower week with a written ramp and an accepted back start: every slot's weeks as written (red before: a back slot flattened to 2,2,2,2); mutation (guard removed) red. The harness also loads data/foods.js, which domain/food-base.js now requires (0c9fd33).",
+   "state": "pushed",
+   "sha": "249a103decec32922cc86fd9541adc15f88c0abb"
+  },
+  "vm-14773-1797184831416": {
+   "at": 1797191360162,
+   "subject": "docs/team/specs + rule E + Period Calendar fixture (docs and fixture only). Rule E, one ecosystem (Ivan 13 Dec 18:26): a feature is not done until its data is imported, exported, synced and used everywhere it makes sense, DoD (a)-(e); written into docs/team/hierarchy.md and a short line in CLAUDE.md. Copies of project docs into docs/team/specs/: cycle-tracking.md (version of 18:25), strategy-phase-start.md, catalogue-no-duplicates.md, one-ecosystem-rule.md, period-calendar-fixture.md. areas.md gets Cycle tracking as its own area (ui/screen-cycle.js, new domain/cycle.js). test/fixtures/real/period-calendar-deidentified.pc decoded from the project doc's base64; SHA-256 d2081161...b05d matches; checked: 58 period rows 20151219..20260425, 24 notes, sexual-activity columns zero, notes and name blank. No app code, no settings, no secrets.",
+   "state": "pushed",
+   "sha": "63c0a29ab36938cec1650bdcd665d6177fd15a7f"
+  },
+  "vm-18235-1797184984234": {
+   "at": 1797191360162,
+   "subject": "Import: one import job is one request for the per-minute AI guard, and scanned PDFs are read page by page as pictures (coordinator, 12 Dec 00:03, items 2 and 3).",
+   "state": "pushed",
+   "sha": "4f3465e5f84a67b83428823f85ec75a43535412a"
+  },
+  "vm-15159-1797185024950": {
+   "at": 1797191360162,
+   "subject": "Statistics: no 'under MEV' verdict on a week that is still going (audit A4 D11). The screen opens on this week, and on a Tuesday with half the plan still to train its note said 'under MEV: k' - a finding about a week that is not over. statsWeekNote now says this week as 'so far': the muscles in the growth zone and over MRV (over MRV is true the moment it happens), and that below MEV is only a verdict once the week is over - the coach's no-plan rule already works this way. A finished week reads exactly as before. New key stats.noteWeekSoFar, English first. Test stats.test.js: the real last week read as this week gives the so-far note with the same counts, last week the full one; red on the old code.",
+   "state": "pushed",
+   "sha": "b6d8408c71c6d7cd2e9a80c45f16bbcd32337ec8"
+  },
+  "vm-19299-1797185442479": {
+   "at": 1797191360162,
+   "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
+   "state": "pushed",
+   "sha": "346007b4e45f6b141490d36df729aae8fce86ff7"
+  },
+  "vm-25097-1797186714689": {
+   "at": 1797191360162,
+   "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
+   "state": "pushed",
+   "sha": "f7f4a8bcca97c68a490c93733b0308caf29cbb54"
+  },
+  "vm-14946-1797186852370": {
+   "at": 1797191360162,
+   "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
+   "state": "pushed",
+   "sha": "37fdb1a381559321cbea6e4b90f50421e811d51e"
   }
  }
 }
