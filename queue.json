@@ -2,42 +2,6 @@
  "next": 31,
  "tickets": [
   {
-   "n": 23,
-   "id": "vm-16949-1797176705596",
-   "who": "vm:16949",
-   "head": "4e438e07bfb65df8f1cc2311fded093d1ed774fa",
-   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
-   "subject": "Health Today strip: it keeps its card across any redraw nobody tapped for (the strip had no id, so render() could not restore its scroll: it jumped back to the first card after a sync), the previous card is never cut at the left edge, every card shows title, figure and a self-naming action (Weight / 84.2 kg / Log weight), the strip is 82 px (Ivan, P0, 12 Dec)",
-   "at": 1797176706757
-  },
-  {
-   "n": 24,
-   "id": "vm-14878-1797177178753",
-   "who": "vm:14878",
-   "head": "67b2d3f8f87ec34f109a26843f6bc5e693ec034f",
-   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
-   "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
-   "at": 1797177179773
-  },
-  {
-   "n": 25,
-   "id": "vm-13781-1797177190906",
-   "who": "vm:13781",
-   "head": "148a15d591eeae6a8ceca0bbd6049c3a06eedd49",
-   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
-   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
-   "at": 1797177191972
-  },
-  {
-   "n": 26,
-   "id": "vm-17139-1797177215949",
-   "who": "vm:17139",
-   "head": "6c18fe06f435d3d107e2695d34b44701cb09ffbb",
-   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
-   "subject": "P0 nothing pinned shakes: the mode switch is a row OF the app bar, not a sticky layer of its own (Ivan, 12 Dec 00:10, iPhone, beta, Sport > Gym: 'why does it SHAKE when scrolling?'). Cause (c9ceb4c): the pinned switch was a second position:sticky layer 8 px under the sticky .appbar. An iPhone composites two sticky layers apart and they drift 1-3 px against each other while the page scrolls - the logger's totals shook the same way and were moved into the bar on 7 Dec (index.html says so) - and the 8 px between them showed the page scrolling through above the switch (coordinator measured the pill at 366/368, 225/227 between frames). Fix: kit.js segDock() moves a tab's pinned switch into #barSeg, a new row of the header (index.html), right after the page is drawn (app.js, one line beside segSettle); the bar is one layer, solid under its whole height, its height fixed in CSS (--sbar = capsule + foot), no JS on scroll. A tab whose header is hidden (Food, Analytics) gets the bar back with only this row (.segonly). The sideways scroll of the strip is carried across redraws. The class is hasseg (the old global .seg rule matched 'seg'). New global test/sticky-steady.test.js: every tab of both designs (each mode of Sport/Food/Analytics), the logger, SE/13/Pro Max en + 13 uk: (1) one top-pinned layer, the app bar - a second sticky layer is the iPhone drift a desktop browser cannot show; (2) nothing but the bar, the pinned element or the page background between the header and anything pinned (elementFromPoint across the band); (3) small one-frame steps and touch flings (Input.synthesizeScrollGesture): every pinned or fixed element's top read each animation frame never moves > 0.5 px once pinned, the bar's height never changes. 168 checks; the c9ceb4c code put back is red on 56 (both the second layer and content at y 76 under the header). seg.test and glass.test read the switch in the app bar.",
-   "at": 1797177216977
-  },
-  {
    "n": 27,
    "id": "vm-13705-1797177620277",
    "who": "vm:13705",
@@ -74,11 +38,7 @@
    "at": 1797179105171
   }
  ],
- "holder": {
-  "id": "vm-17139-1797177215949",
-  "who": "vm:17139",
-  "at": 1797179442963
- },
+ "holder": null,
  "results": {
   "vm-17666-1797029284053": {
    "state": "cancelled",
@@ -211,6 +171,30 @@
    "subject": "Food base: 69 -> 215 USDA foods with sugars, fibre, saturated fat and sodium, each row checked against the recorded USDA source. Rows move to data/foods.js (English first, uk and no beside it, fdcId per row; FOOD_BASE keeps its shape) and are built by domain/food-base.js, which adds baseAmount/baseTotals (a recipe's totals per serving; a nutrient USDA did not measure stays null, never 0), saltFromSodium, the free-sugar flag (sugar, honey, syrup, jam, juice, chocolate, ketchup) and baseRefresh. Added: every ingredient of the six recipe samples and the spec's missing staples (raw potato and broccoli, onion, garlic, peppers, zucchini, mushrooms, lemon, whey, cocoa, frozen berries, water) every new ingredient of the 36 recipes in claude/tasks/recipes.md §10 (rocket, boiled beetroot, burger bun, canned corn among them; units for a garlic clove, a bun, a scoop of whey) plus grains, lean meat and fish, dairy, vegetables, fruit, legumes, nuts, seeds, oils and sauces. Source: USDA FoodData Central SR Legacy 2018-04 (CC0), recorded in test/fixtures/real/usda-sr-legacy.txt with the download's SHA-256. Corrections the check found: peanut butter 588->598 kcal, roasted thigh 209->179, cooked ground beef 217->230, whole-wheat and white bread, cheddar and mozzarella macros; oats, oatmeal, tofu and canned tuna now name the USDA row whose numbers they carry. Migration: normalizeFood (domain/nutrition.js, one line in the nutrition chat's file, needed so the refresh runs where the state arrives) calls baseRefresh: recents and favourites of base foods follow the corrected rows, amount, unit and a fetched USDA profile are kept; diary entries stay exactly as logged. screen-food.js, one line: the food page still fetches the full USDA profile for a base food now that base rows carry four nutrients (baseNeedsProfile). No new nutrient is shown in the UI. food-kind.js: pictures for the new foods; 'консерв' no longer gives canned tomatoes, corn, beans or chickpeas the tuna tin. ARCHITECTURE.md: the line for data/foods.js (docs-match-code). Tests: test/food-base.test.js (every row vs the fixture, energy with USDA's Atwater factors, sugar/fibre/saturates limits, free-sugar set, search in en and uk, coverage of all 36 recipes, two recipes by hand, 2000 random recipes vs the fixture, old state -> normalizeFood -> syncApply); food-add's energy check uses USDA's factors; food-suggest: 'бурак' is now beetroot, 'курок' is the probe. Mutation: 9 mutants, all red. Loader guard (12 Dec batch was blocked by a sync test that loaded domain/food-base.js without data/foods.js): food-base.js now stops with 'data/foods.js must be loaded before domain/food-base.js' instead of a bare ReferenceError, and test/food-rows-loaded.test.js holds index.html, sw.js and every test/script/worker file that loads domain/food-base.js to loading data/foods.js before it (3 mutants red).",
    "state": "pushed",
    "sha": "0c9fd33c3791d42dd554c8583a3ebb2f39072105"
+  },
+  "vm-16949-1797176705596": {
+   "at": 1797179495627,
+   "subject": "Health Today strip: it keeps its card across any redraw nobody tapped for (the strip had no id, so render() could not restore its scroll: it jumped back to the first card after a sync), the previous card is never cut at the left edge, every card shows title, figure and a self-naming action (Weight / 84.2 kg / Log weight), the strip is 82 px (Ivan, P0, 12 Dec)",
+   "state": "pushed",
+   "sha": "ff88e14751a94574a15a7c1bbb79e19b1e4a397d"
+  },
+  "vm-14878-1797177178753": {
+   "at": 1797179495627,
+   "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
+   "state": "pushed",
+   "sha": "e8983db45f49157acccecf68281fd163ce06949e"
+  },
+  "vm-13781-1797177190906": {
+   "at": 1797179495627,
+   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
+   "state": "pushed",
+   "sha": "73bfae02766d8dc443e684d0936cc7b37426e6e9"
+  },
+  "vm-17139-1797177215949": {
+   "at": 1797179495627,
+   "subject": "P0 nothing pinned shakes: the mode switch is a row OF the app bar, not a sticky layer of its own (Ivan, 12 Dec 00:10, iPhone, beta, Sport > Gym: 'why does it SHAKE when scrolling?'). Cause (c9ceb4c): the pinned switch was a second position:sticky layer 8 px under the sticky .appbar. An iPhone composites two sticky layers apart and they drift 1-3 px against each other while the page scrolls - the logger's totals shook the same way and were moved into the bar on 7 Dec (index.html says so) - and the 8 px between them showed the page scrolling through above the switch (coordinator measured the pill at 366/368, 225/227 between frames). Fix: kit.js segDock() moves a tab's pinned switch into #barSeg, a new row of the header (index.html), right after the page is drawn (app.js, one line beside segSettle); the bar is one layer, solid under its whole height, its height fixed in CSS (--sbar = capsule + foot), no JS on scroll. A tab whose header is hidden (Food, Analytics) gets the bar back with only this row (.segonly). The sideways scroll of the strip is carried across redraws. The class is hasseg (the old global .seg rule matched 'seg'). New global test/sticky-steady.test.js: every tab of both designs (each mode of Sport/Food/Analytics), the logger, SE/13/Pro Max en + 13 uk: (1) one top-pinned layer, the app bar - a second sticky layer is the iPhone drift a desktop browser cannot show; (2) nothing but the bar, the pinned element or the page background between the header and anything pinned (elementFromPoint across the band); (3) small one-frame steps and touch flings (Input.synthesizeScrollGesture): every pinned or fixed element's top read each animation frame never moves > 0.5 px once pinned, the bar's height never changes. 168 checks; the c9ceb4c code put back is red on 56 (both the second layer and content at y 76 under the header). seg.test and glass.test read the switch in the app bar.",
+   "state": "pushed",
+   "sha": "de12fc1b3916778d7ee6d557ed4900369af266dc"
   }
  }
 }
