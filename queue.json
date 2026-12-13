@@ -1,5 +1,5 @@
 {
- "next": 39,
+ "next": 40,
  "tickets": [
   {
    "n": 34,
@@ -45,6 +45,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "startPlan: a program brought over with its weeks written out keeps the author's sets (algorithm audit A1, P1-5 follow-up after rebasing onto T50). T50 (13163de) starts an imported block through startPlan with each slot's sets per working week (wk, dlw); P1-5 applies an accepted learned start in startPlan, and changeMuscleSets writes the new count into every week of a slot, so an imported 3,3,4,4 ramp became 2,2,2,2. A plan whose slots carry wk now starts exactly as written; learned starts still apply to every other block. Test: test/learn-start-applied.test.js - the library Upper/Lower week with a written ramp and an accepted back start: every slot's weeks as written (red before: a back slot flattened to 2,2,2,2); mutation (guard removed) red. The harness also loads data/foods.js, which domain/food-base.js now requires (0c9fd33).",
    "at": 1797184776124
+  },
+  {
+   "n": 39,
+   "id": "vm-15572-1797184826430",
+   "who": "vm:15572",
+   "head": "73c794c85a841efbba75495e6ae8f61a1a56229c",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Pace cards: the band of the rate chosen, not fixed bands (audit N5)",
+   "at": 1797184828014
   }
  ],
  "holder": {
