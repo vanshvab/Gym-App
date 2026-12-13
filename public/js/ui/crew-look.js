@@ -22,11 +22,8 @@
    fetched or licensed) and the field above the keyboard (chatFit / vvSync).
    Report and block stay where they were (safMore).
 
-   THE SEAM. screen-crew.js is being changed by 🧩3 (the friends-list bug,
-   a10dce3), so this file does not edit it: it takes over five of its
-   functions when it loads and hands back to the originals for 'today'. Once
-   a10dce3 is in main the hand-over becomes one `if(crewLook()!=='today')` line
-   in each of them and the wrapping at the bottom goes.
+   Where it plugs in: screen-crew.js asks crewLook() in viewCrew, viewChat and
+   chatThread and draws today's screens for 'today', these for A, B and C.
 
    WHAT THE SERVER DOES NOT KEEP YET (spec for 📸 in claude/handoff/design-f.md):
    a reply (POST messages {reply_to}; GET returns reply {id, body, mine}), the
@@ -337,13 +334,3 @@ function clBgSet(k){
   if(v){CHATBGS.forEach(function(b){v.classList.remove('clbg-'+b)});v.classList.add('clbg-'+k)}
   clBgSheet();
 }
-
-/* ---------- the hand-over (see THE SEAM above) ---------- */
-(function(){
-  if(typeof renderFriends!=='function')return;
-  const was={friends:renderFriends,chats:renderChats,chat:viewChat,thread:chatThread};
-  renderFriends=function(d){const l=crewLook();return crewLookPick()+(l==='today'?was.friends(d):clFriends(d,l))};
-  renderChats=function(d){const l=crewLook();return crewLookPick()+(l==='today'?was.chats(d):clChats(d,l))};
-  viewChat=function(){const l=crewLook();return l==='today'?was.chat():clChat(l)};
-  chatThread=function(){const l=crewLook();return l==='today'?was.thread():clThread(l)};
-})();
