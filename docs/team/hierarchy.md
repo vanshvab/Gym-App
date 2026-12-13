@@ -10,6 +10,13 @@ Complements claude/team/orchestra.md (roles, models, speed and savings rules).
 
 **Rule D — DECIDE, DON'T ASK (Ivan, 12 Dec 00:19).** When a decision is needed, the coordinator does NOT ask Ivan. It opens expert chats (Opus or Fable, each one profession: hypertrophy coach per Nippard/RP, sports dietitian, sports physiologist, product/UX designer, legal/GDPR, security, etc.), consults them, decides, records the decision with its reasoning in the relevant doc, applies it (briefs the owner chat; docs/specs changes the coordinator commits itself) and tells Ivan afterwards in one line. Ivan reads the record later and may override. Only things that need his hands (a password, a code, a payment, a settings click with his account) or his explicit taste on a visual pick go to him. Also: "навіть не турбуй мене з таким" (00:05) — no small product questions to Ivan. Nothing unfinished or unreviewed is shown to him (00:05).
 
+**Rule E — ONE ECOSYSTEM (Ivan, 13 Dec 18:26: "Дуже гарно сказано").** A new feature is not done until its data is imported, exported, synced and taken into account everywhere it makes sense.
+- Every source (manual entry, watch, phone health store, other apps, files, photos, text) lands in ONE normalized store through ONE import pipeline; no screen-only silos.
+- Modules read each other through shared selectors, not copies (training ↔ nutrition ↔ weight ↔ measurements ↔ sleep/HRV ↔ cycle ↔ supplements ↔ notifications ↔ weekly report).
+- Definition of Done for any data type: (a) importable, (b) exportable, (c) synced (rule 8), (d) used by every module where evidence supports it (rule 7), (e) shown where it changes a decision — each with a test on combined data.
+- Advice is computed by code from the combined data (rule 3); AI only explains.
+Record: `docs/team/specs/one-ecosystem-rule.md`.
+
 Model: product owner → delivery lead → discipline leads → area workers. Trunk-based development behind feature flags (the beta switch), small batches, one owner per file, independent review. Same pattern for every discipline.
 
 ```
