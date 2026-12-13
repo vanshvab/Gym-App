@@ -22,11 +22,12 @@ function viewCrew(){
   }
   /* Design audit V10: the reason, and a way to try again without leaving. */
   if(d===null)return h+'<div class="empty crewoff"><p class="sm">'+esc(t('crew.offline'))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
-  if(CREW==='feed')return h+renderFeed(d);
-  /* the look (concept for Ivan, ui/crew-look.js): 'today' is drawn here, A/B/C there */
-  const look=crewLook();
+  /* The look (ui/crew-look.js): Warm is the beta's default (Ivan's pick, 13 Dec); 'today'
+     is drawn here. Feed and Together keep their content and take the look's surface. */
+  const look=crewLook(), wrap=function(x){return look==='today'?x:'<div class="cl-root cl-'+look+'">'+x+'</div>'};
+  if(CREW==='feed')return h+wrap(renderFeed(d));
   if(CREW==='friends')return h+crewLookPick()+(look==='today'?renderFriends(d):clFriends(d,look));
-  if(CREW==='invites')return h+renderInvites(d);
+  if(CREW==='invites')return h+wrap(renderInvites(d));
   return h+crewLookPick()+(look==='today'?renderChats(d):clChats(d,look));
 }
 function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;render()}
@@ -499,7 +500,8 @@ function chatToEnd(smooth){
 }
 /* Only the thread is redrawn around a send: replacing the box would close
    the keyboard after every message. */
-function chatRedraw(){const th=$('#thread');if(th)th.innerHTML=chatThread();else render()}
+/* tr() also takes off the marks usr() puts round what a person typed, so it stays on this path too. */
+function chatRedraw(){const th=$('#thread');if(th)th.innerHTML=tr(chatThread());else render()}
 async function sendMsg(){
   if(!CHAT)return;
   const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();

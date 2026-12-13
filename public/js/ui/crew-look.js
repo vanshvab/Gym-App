@@ -2,9 +2,9 @@
    (🎨F, 11 Dec; queue «📸 Friends & social», items 2 and 3).
 
    Beta only, behind a view choice: viewOf('crew.look') is 'today', 'a', 'b'
-   or 'c'. With 'today', and always in the classic design, screen-crew.js
-   draws exactly what it drew before. The picker sits on top of Friends and
-   Chats in the beta, so Ivan can switch on his own phone with his own friends.
+   or 'c'; B (Warm) is the default — Ivan's pick, 13 Dec. With 'today', and
+   always in the classic design, screen-crew.js draws exactly what it drew
+   before. The picker sits on top of Friends and Chats in the beta.
 
      A  Clean    monochrome and calm: black and white bubbles, the kit's lists,
                  a 56 px avatar and an icon to write.
@@ -43,8 +43,9 @@ const CL_SWIPE=56;                       // px a message travels before it becom
 /* The look on screen. Not the beta, or a value this build does not know: today's. */
 function crewLook(){
   if(typeof ndOn!=='function'||!ndOn())return'today';
-  const v=viewOf('crew.look','today');
-  return CREWLOOKS.indexOf(v)>=0?v:'today';
+  /* Warm unless the person chose another (Ivan picked B, 13 Dec) */
+  const v=viewOf('crew.look','b');
+  return CREWLOOKS.indexOf(v)>=0?v:'b';
 }
 function chatBg(look){
   const v=viewOf('chat.bg',CHATBG_DEF[look]||'plain');
