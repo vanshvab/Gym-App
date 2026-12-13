@@ -41,7 +41,7 @@
  "holder": {
   "id": "vm-13439-1797198195771",
   "who": "vm:13439",
-  "at": 1797202239082,
+  "at": 1797202272463,
   "doing": "full suite on #58 #59 (v481), tree b6d46f5"
  },
  "results": {
@@ -355,6 +355,17 @@
    "at": 1797200002944,
    "state": "green",
    "bad": []
+  },
+  "full:b6d46f50f82152e43ce53244348e28b34025bd8d": {
+   "at": 1797202272463,
+   "state": "red",
+   "bad": [
+    {
+     "file": "test/science-sources.test.js",
+     "line": "5 passed, 1 failed",
+     "out": "PASS the register has rows, each with its own id\nPASS every row names a file, at least one constant, a level A-D and a test file that exists\nPASS every constant a row names exists in that file and carries the row's tag\nPASS every @source tag in public/js/domain points to a row that names that constant\nFAIL every numeric constant has a source, or is in the baseline of the ones not registered yet: 1 new constant(s) with no @source — register them in docs/science/sources.md: domain/import-tables.js:27 PTAB_COLS\nPASS the baseline only gets shorter: nothing in it is registered already or gone\n\n5 passed, 1 failed\n"
+    }
+   ]
   }
  }
 }
