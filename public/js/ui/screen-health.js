@@ -32,43 +32,48 @@ function healthCells(){
   const cells=[], T=today();
   if(ST.draft){
     const min=Math.max(1,Math.round(elapsedSec(ST.draft.started,Date.now())/60));
-    cells.push({k:'train',pic:'timer',big:draftTitle(ST.draft),cap:t('nd.inWorkoutSub',{name:t('nd.inWorkout'),n:min}),act:t('nd.open'),onclick:'openLog()'});
+    cells.push({k:'train',ttl:t('nd.workout'),pic:'timer',big:draftTitle(ST.draft),cap:t('nd.inWorkoutSub',{name:t('nd.inWorkout'),n:min}),act:t('nd.open'),onclick:'openLog()'});
   }else{
     const nx=healthNextDay(), m=ST.mesos.find(x=>x.active);
-    if(nx)cells.push({k:'train',pic:'train',big:dayBare(nx.day.name),cap:t('nd.dayOf',{n:nx.i+1}),act:t('nd.start'),onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
+    if(nx)cells.push({k:'train',ttl:t('nd.workout'),pic:'train',big:dayBare(nx.day.name),cap:t('nd.dayOf',{n:nx.i+1}),act:t('nd.start'),onclick:"startDay('"+safeId(nx.m.id)+"',"+nx.i+","+nx.w+")"});
     else if(m&&!mesoFinished(m)&&viewWeek(m)===mesoWeek(m)){
       const w=mesoWeek(m), i=weekRecDay(m,w).day, done=i!=null&&i>=0&&!!m.days[i]&&dayDone(m,w,i);
-      cells.push({k:'train',pic:'train',big:done?dayBare(m.days[i].name):t('nd.workout'),cap:t(done?'nd.dayDone':'nd.dayRest'),act:t('nd.open'),done:done,onclick:"setTab('train')"});
+      cells.push({k:'train',ttl:t('nd.workout'),pic:'train',big:done?dayBare(m.days[i].name):t('nd.workout'),cap:t(done?'nd.dayDone':'nd.dayRest'),act:t('nd.open'),done:done,onclick:"setTab('train')"});
     }
   }
   const g=dayTargets(T), tt=dayTotals(T), eaten=Math.round(tt.kcal||0);
-  let big, cap='';
+  let big=t('nd.foodKcal',{n:eaten}), cap=t('nd.foodNone');
   if(g&&g.kcal>0){
     const left=Math.round(g.kcal-eaten), lp=Math.round((g.p||0)-(tt.p||0));
-    big=left>=0?t('nd.foodLeft',{n:left}):t('nd.foodOver',{n:-left});
-    if(lp>0)cap=t('nd.protLeft',{n:lp});
-  }else big=eaten>0?t('nd.foodEaten',{n:eaten}):t('nd.foodNone');
+    big=t('nd.foodKcal',{n:Math.abs(left)});
+    cap=left<0?t('nd.foodOverCap'):lp>0?t('nd.foodLeftProt',{n:lp}):t('nd.foodLeftCap');
+  }else if(eaten>0)cap=t('nd.foodEatenCap');
   /* An action, not a second way to the Food tab: the same flow as "+ Add food". */
-  cells.push({k:'food',pic:'food',big:big,cap:cap,act:t('nd.logFood'),onclick:'addAt(null)'});
+  cells.push({k:'food',ttl:t('nd.foodT'),pic:'food',big:big,cap:cap,act:t('nd.logFood'),onclick:'addAt(null)'});
   const bw=(ST.profile&&ST.profile.bw)||[], logged=bw.length&&bw[0].date===T, kg=tr('кг');
-  let wcap=logged?t('nd.weightDone'):'';
-  if(logged&&bw[1]&&bw[1].kg!=null){
-    const d=Math.round((bw[0].kg-bw[1].kg)*10)/10;
-    wcap=(d>0?'+':d<0?'\u2212':'')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+' '+kg;
-  }
-  cells.push({k:'weight',pic:'weight',big:logged?fmtNum(bw[0].kg,{maximumFractionDigits:1})+' '+kg:t('nd.weightNot'),cap:wcap,act:t('nd.logIt'),done:!!logged,onclick:'healthToWeight()'});
+  const wfig=n=>fmtNum(n,{maximumFractionDigits:1})+' '+kg;
+  let wbig='\u2014', wcap=t('nd.weightNone');
+  if(logged){
+    wbig=wfig(bw[0].kg); wcap=t('nd.weightDone');
+    if(bw[1]&&bw[1].kg!=null){
+      const d=Math.round((bw[0].kg-bw[1].kg)*10)/10;
+      wcap=(d>0?'+':d<0?'\u2212':'')+fmtNum(Math.abs(d),{maximumFractionDigits:1})+' '+kg;
+    }
+  }else if(bw.length&&bw[0].kg!=null){ wbig=wfig(bw[0].kg); wcap=t('nd.weightLast',{d:fmtDate(bw[0].date)}) }
+  cells.push({k:'weight',ttl:t('nd.weightT'),pic:'weight',big:wbig,cap:wcap,act:t('nd.logWeight'),done:!!logged,onclick:'healthToWeight()'});
   const due=checkInDue(), last=foodState().lastCheckIn;
-  if(due||last)cells.push({k:'checkin',pic:'checkin',big:t('nd.checkin'),cap:due?t('nd.checkinSub'):t('nd.checkinDone'),act:due?t('nd.checkin'):t('nd.open'),done:!due,onclick:'checkInSheet()'});
+  if(due||last)cells.push({k:'checkin',ttl:t('nd.checkin'),pic:'checkin',big:t(due?'nd.checkinDue':'nd.dayDone'),cap:due?t('nd.checkinSub'):t('nd.checkinDone'),act:due?t('nd.checkinGo'):t('nd.open'),done:!due,onclick:'checkInSheet()'});
   return cells;
 }
 function healthToday(){
   const cells=healthCells();
-  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div class="hstrip hday-strip">'+cells.map(c=>
+  /* The strip has an id: render() keeps the scroll of every element with one across a redraw
+     (a sync or a timer redraws this screen nobody tapped for) - without it the strip went back to the first card. */
+  return'<div class="sectitle">'+esc(t('nd.today'))+'</div><div id="hdaystrip" class="hstrip hday-strip">'+cells.map(c=>
     '<div class="hday-card'+(c.done?' done':'')+'" data-k="'+c.k+'">'+
-    '<div class="hday-top"><span class="hday-ic" aria-hidden="true">'+icon(c.pic,20,0,!!c.done)+'</span>'+
-    '<b class="hday-v">'+esc(c.big)+'</b>'+
-    '<button type="button" class="hday-act" onclick="'+uiAttr(c.onclick)+'">'+(c.done?'<span class="hday-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':'')+esc(c.act)+'</button></div>'+
-    '<span class="hday-l">'+esc(c.cap||'\u00a0')+'</span></div>').join('')+'</div>';
+    '<div class="hday-h"><span class="hday-ic" aria-hidden="true">'+icon(c.pic,18,0,!!c.done)+'</span><span class="hday-t">'+esc(c.ttl)+'</span></div>'+
+    '<div class="hday-row"><div class="hday-m"><b class="hday-v">'+esc(c.big)+'</b><span class="hday-l">'+esc(c.cap||'\u00a0')+'</span></div>'+
+    '<button type="button" class="hday-act" onclick="'+uiAttr(c.onclick)+'">'+(c.done?'<span class="hday-ok" aria-hidden="true">'+icon('check',14,0,true)+'</span>':'')+esc(c.act)+'</button></div></div>').join('')+'</div>';
 }
 /* The day the training screen marks as next, in the week on screen there, if
    it is this week and not done yet. */
