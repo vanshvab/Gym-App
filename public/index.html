@@ -1213,6 +1213,18 @@ html.chat-open nav.tabbar,html.chat-open #wbar{display:none!important}
 .cl-pick{padding-bottom:var(--sp-4)}
 .fava.cl-ava{width:56px;height:56px;font-size:var(--fs-lg)}
 .cl-thrd .fava.cl-ava{width:52px;height:52px}
+/* Chats: the search field, the strip of faces, the online dot */
+.cl-search{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-3);border-radius:var(--r-sm);
+  background:var(--tile);color:var(--fg-3);font:inherit;font-size:var(--fs-md);text-align:left}
+.cl-search span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hstrip.cl-strip{gap:var(--sp-3);scroll-padding:0;overflow-y:hidden;margin:0;padding:0 0 var(--sp-1)}
+.cl-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);width:64px;padding:0;background:none;color:var(--fg);font:inherit;scroll-snap-align:start}
+.cl-chipnm{max-width:64px;font-size:var(--fs-xs);color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--ctl);color:var(--fg)}
+.cl-face{display:grid;flex:none}
+.cl-face>*{grid-area:1/1}
+.cl-dot{align-self:end;justify-self:end;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--bg)}
+.cl-thrd .cl-dot{box-shadow:0 0 0 2px var(--tile)}
 .fava.cl-headava{width:36px;height:36px;font-size:var(--fs-sm)}
 .cl-runava .fava.cl-ava{width:28px;height:28px;font-size:var(--fs-xs)}
 .cl-who{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -4029,7 +4041,6 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/api.js"></script>
 <script src="js/ui/account.js"></script>
 <script src="js/ui/screen-crew.js"></script>
-<script src="js/ui/crew-look.js"></script>
 <script src="js/data/pulse.js"></script>
 <script src="js/ui/pulse-ui.js"></script>
 <script src="js/data/research.js"></script>
@@ -4074,6 +4085,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-train.js"></script>
 <script src="js/ui/screen-finish.js"></script>
 <script src="js/ui/screen-search.js"></script>
+<script src="js/ui/crew-look.js"></script>
 <script src="js/ui/exercise-video.js"></script>
 <script src="js/ui/screen-exercise.js"></script>
 <script src="js/ui/screen-meso.js"></script>

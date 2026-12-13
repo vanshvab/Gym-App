@@ -52,16 +52,21 @@ function overlaps(){
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha Kovalenko-Sydorenko');
   const ole=W.user('oleksandra.bondarenko_lift','Oleksandra Bondarenko-Hrytsenko'), andriy=W.user('andriy.k','Andriy Kravchenko-Lysenko');
   W.user('olena_runs','Olena');
-  for(const f of [masha,ole]){
+  /* An account that never set a name: the server gives it a generated nickname (Ivan's live chat, 13 Dec). */
+  const anon=W.user('masha15069916e66a');
+  for(const f of [masha,ole,anon]){
     await W.call('POST','friends/request',{handle:f.handle},ivan);
     await W.call('POST','friends/respond',{handle:'ivan',accept:true},f);
   }
   await W.call('POST','friends/request',{handle:'ivan'},andriy);
   await W.call('POST','friends/request',{handle:'olena_runs'},ivan);
   const now=Date.now();
-  [['m1',masha,ivan,'How did the squats go?',now-40*60000],['m2',ivan,masha,'140 for 3, RIR 1',now-12*60000]]
+  [['m1',masha,ivan,'How did the squats go?',now-40*60000],['m2',ivan,masha,'140 for 3, RIR 1',now-12*60000],['a1',anon,ivan,'Love you!',now-3*60000]]
     .forEach(r=>W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run(r[0],r[1].id,r[2].id,r[3],r[4]));
 
+  /* Seen by the server: Masha a minute ago, Oleksandra never. */
+  W.DB.db.prepare('UPDATE users SET last_seen=? WHERE id=?').run(now-60000,masha.id);
+  W.DB.db.prepare('UPDATE users SET last_seen=NULL WHERE id=?').run(ole.id);
   const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`;
   for(const lang of ['en','uk']){
     W.DB.db.prepare("DELETE FROM messages WHERE id NOT IN ('m1','m2')").run();   // each language starts from the same thread
@@ -99,6 +104,27 @@ function overlaps(){
         }
       }
     }
+
+    /* Chats: the search field, the strip of faces, names a person reads */
+    await P.page.setViewportSize({width:390,height:844});
+    await open('chats');
+    await P.page.waitForFunction(()=>CREWDATA.friends!==undefined,null,{timeout:8000});
+    await P.page.evaluate(()=>render());await P.page.waitForTimeout(200);
+    const ch=await P.value(`({names:[...document.querySelectorAll('.cl-thrd .cl-nm')].map(e=>e.textContent),
+      raw:document.querySelector('#view').textContent.indexOf('masha15069916e66a')>=0,
+      first:(document.querySelector('.cl-strip .cl-chip')||{}).className||'',
+      chips:document.querySelectorAll('.cl-strip .cl-chip').length,
+      dotMasha:!!(([...document.querySelectorAll('.cl-thrd')].find(r=>/Kovalenko/.test(r.textContent))||document.body).querySelector('.cl-dot')),
+      dotOle:!!(([...document.querySelectorAll('.cl-chip')].find(r=>/Oleksandra/.test(r.getAttribute('aria-label')||''))||document.body).querySelector('.cl-dot'))})`);
+    t(lang+': a chat with an account that set no name shows "Masha", never the generated id',()=>{ok(ch.names.indexOf('Masha')>=0,'names: '+ch.names);ok(!ch.raw,'the raw id is on the screen')});
+    t(lang+': the strip starts with Add and then holds each friend',()=>{ok(/cl-add/.test(ch.first),'first chip: '+ch.first);is(ch.chips,4)});
+    t(lang+': the online dot is on the friend the server saw a minute ago, not on one it never saw',()=>{ok(ch.dotMasha,'no dot on Masha');ok(!ch.dotOle,'a dot on Oleksandra')});
+    await P.page.click('.cl-search');await P.page.waitForTimeout(200);
+    await P.page.fill('#sq','olek');await P.page.waitForTimeout(500);
+    const sr=await P.value(`({top:NAV.length?NAV[NAV.length-1].screen:'',sheet:!!document.querySelector('#scrim.on,#scrim .sheetc'),
+      hits:[...document.querySelectorAll('#slocal .cl-nm')].map(e=>e.textContent)})`);
+    t(lang+': search is a full screen of its own and finds a friend by part of the name',()=>{is(sr.top,'search');ok(!sr.sheet,'a sheet is open');is(sr.hits,['Oleksandra Bondarenko-Hrytsenko'])});
+    await P.page.evaluate(()=>closeSearch());await P.page.waitForTimeout(200);
 
     /* a conversation, on the server as it is */
     await P.page.setViewportSize({width:390,height:844});
