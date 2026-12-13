@@ -1,5 +1,5 @@
 {
- "next": 55,
+ "next": 56,
  "tickets": [
   {
    "n": 53,
@@ -9,6 +9,15 @@
    "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
    "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
    "at": 1797193397245
+  },
+  {
+   "n": 55,
+   "id": "vm-17943-1797195077293",
+   "who": "vm:17943",
+   "head": "2fa543477174a7da702178a32094b9481185049d",
+   "base": "37fdb1a381559321cbea6e4b90f50421e811d51e",
+   "subject": "Cycle import, step 1: the Period Calendar .pc reader (data/cycle-import.js). Sniff by bytes (Java stream, ZIP, SQLite, PDF, image, XML, JSON, text); unwrap the Java block-data records into the ZIP; read cloud.db on the device with vendored sql.js 1.17.0 (MIT, lazy-loaded, ~700 KB only for importers). Named columns only: sexual-activity columns, the profile and pills are never queried — a test fills them with a marker and wraps every query. Positive length = a logged end, negative = the app's default (no end); unverified symptom/mood/test/mucus codes are counted for the preview, not stored. cyiPlan: her own first day within 3 days wins, ends and day fields only fill gaps, a second import adds nothing. Real de-identified fixture (owner consent; SHA-256 checked); every expected number counted again with Python sqlite3, including the forecast from this history (41 ±11 days, FIGO notes infrequent + irregular).",
+   "at": 1797195078418
   }
  ],
  "holder": {
