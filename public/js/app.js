@@ -220,10 +220,11 @@ function render(){
 function viewPut(v,html,patch){
   const tpl=document.createElement('template'); tpl.innerHTML=html;
   const prev=v.__prev;
-  /* The pinned switch was moved into the app bar after the last drawing
-     (segDock, ui/kit.js), leaving a mark: it goes back to its place first. */
-  if(patch){const pin=document.querySelector('#barSeg>.k-segbar'), w=document.createTreeWalker(v,NodeFilter.SHOW_COMMENT);
-    for(let c=w.nextNode();c;c=w.nextNode())if(c.data==='segdock'){if(pin)c.parentNode.replaceChild(pin,c);break}}
+  /* The pinned switch, and a row pinned under it, were moved into the app bar after the last drawing
+     (segDock, ui/kit.js), each leaving a mark: they go back to their places first. */
+  if(patch){const back={segdock:document.querySelector('#barSeg>.k-segbar'),pindock:document.querySelector('#barSeg>.k-pinrow')}, w=document.createTreeWalker(v,NodeFilter.SHOW_COMMENT), marks=[];
+    for(let c=w.nextNode();c;c=w.nextNode())if(back[c.data])marks.push(c);
+    marks.forEach(function(c){c.parentNode.replaceChild(back[c.data],c)})}
   if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
     v.innerHTML=html; v.__prev=tpl.content; return;
   }
