@@ -66,10 +66,9 @@ function clPhotosArrived(){
    generated nickname ("masha15069916e66a"): that is an id, not a name, so the
    letters before the hex tail are shown instead ("Masha"). */
 function clName(p){
-  const n=String(p.name||'').trim(), h=String(p.handle||'');
-  if(n&&n.toLowerCase()!==h.toLowerCase())return n;
-  const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(h);
-  return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):h;
+  const v=String(p.name||'').trim()||String(p.handle||'');
+  const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(v);
+  return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):v;
 }
 /* Online now: the server saw them in the last five minutes (users.last_seen). */
 const CL_ONLINE=5*60*1000;
@@ -123,7 +122,7 @@ function clFriends(d){
   const blocks=[];
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
-    uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'addFriendPrompt()',chev:true}),
+    uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'clAddOpen()',chev:true}),
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
   if(inc.length)blocks.push(clGroup(t('crewlook.incoming'),'<div class="k-list">'+inc.map(clAsk).join('')+'</div>'));
@@ -162,7 +161,7 @@ function clByLastChat(threads){
   });
 }
 function clStrip(threads){
-  const add='<button type="button" class="cl-chip cl-add" onclick="addFriendPrompt()" aria-label="'+esc(t('crewlook.add'))+'">'+
+  const add='<button type="button" class="cl-chip cl-add" onclick="clAddOpen()" aria-label="'+esc(t('crewlook.add'))+'">'+
     '<span class="cl-plus">'+icon('plus',22)+'</span><span class="cl-chipnm">'+esc(t('crewlook.addShort'))+'</span></button>';
   return'<div class="hstrip cl-strip">'+add+clByLastChat(threads).map(function(f){
     return'<button type="button" class="cl-chip" onclick="openChat(\''+esc(f.handle)+'\')" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'">'+
@@ -364,3 +363,143 @@ function clBgSet(k){
   if(v){CHATBGS.forEach(function(b){v.classList.remove('clbg-'+b)});v.classList.add('clbg-'+k)}
   clBgSheet();
 }
+
+/* ---------- Add a friend: a full-screen page (rule 9/11) ----------
+   The field takes an exact nickname (there is no list of people to browse —
+   the lookup answers only a whole nickname, worker/invite.js); above the
+   results, Invite: a personal link to share, copy or show as a QR code. */
+function clAddOpen(){openSearch('crewAdd')}
+const CL_LOOK={};                        // nickname → the server's answer, this visit
+function clRelBtn(u){
+  const h=esc(u.handle);
+  if(u.relation==='friends')return uiBtn(t('crewlook.message'),"openChat('"+h+"')",'sm');
+  if(u.relation==='sent')return'<span class="pill">'+esc(t('crewlook.waiting'))+'</span>';
+  if(u.relation==='incoming')return uiBtn(t('crewlook.accept'),"clAddAct('"+h+"','accept',this)",'primary sm');
+  return uiBtn(t('crewlook.addShort'),"clAddAct('"+h+"','request',this)",'primary sm');
+}
+function clFoundRow(u){
+  return'<div class="k-list"><div class="cl-person">'+avaFor(u.handle,clName(u),0,'cl-ava')+clWho(u)+
+    '<span class="cl-acts">'+clRelBtn(u)+'</span></div></div>';
+}
+async function clAddAct(h,what,el){
+  try{
+    await uiBusy(el,function(){return what==='accept'
+      ?api('friends/respond',{method:'POST',body:{handle:h,accept:true}})
+      :api('friends/request',{method:'POST',body:{handle:h}})});
+    const u=CL_LOOK[h]; if(u)u.relation=what==='accept'?'friends':'sent';
+    toast(t(what==='accept'?'crew.nowFriends':'crew.requestSent'),{kind:'ok'});
+    CREWDATA.friends=undefined;
+    const box=document.getElementById('slive'); if(box&&u)box.innerHTML=tr(clFoundRow(u));
+  }catch(e){toast(e.code==='block.first'?t('crew.blockFirst'):t('crew.err.other'),{kind:'warn'})}
+}
+searchDef('crewAdd',{
+  get placeholder(){return t('crewlook.nickPh')},
+  label:function(){return t('crewlook.nickPh')},
+  head:function(){
+    return uiList([uiRow({label:esc(t('crewlook.invite')),raw:true,sub:esc(t('crewlook.inviteSub')),pic:uiPic('share'),onclick:'clInviteSheet()',chev:true,cls:'cl-invrow'})]);
+  },
+  body:function(q){
+    const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
+    return h.length<2?'<p class="cl-quiet">'+esc(t('crewlook.nickHow'))+'</p>':'<p class="cl-quiet">'+uiWaitIn(t('crewlook.looking'))+'</p>';
+  },
+  /* The search's own status line speaks of the shop database; this one says
+     its own wait in the body slot, so the status is cleared, and the answer
+     takes the body's place when it comes. */
+  live:async function(q,show){
+    const st=document.getElementById('sstat'); if(st)st.innerHTML='';
+    const h=String(q||'').trim().replace(/^@/,'').toLowerCase();
+    if(!/^[a-z0-9_.-]{2,32}$/.test(h))return;
+    const put=function(html){const loc=document.getElementById('slocal');if(loc)loc.innerHTML='';show(html)};
+    let r=null; try{r=await api('users/lookup?handle='+encodeURIComponent(h))}catch(e){put('<p class="cl-quiet">'+esc(t('crew.err.other'))+'</p>');return}
+    const u=r&&r.user;
+    if(!u){put('<p class="cl-quiet">'+esc(t('crewlook.nobody',{h:h}))+'</p>');return}
+    CL_LOOK[u.handle]=u; put(clFoundRow(u));
+  }
+});
+
+/* ---------- the invite link: share, copy, QR, a new link ---------- */
+let CLINV=null;                          // {token} while the sheet is open
+const CL_QR='js/vendor/qrcode-generator-2.0.4.js';
+const clInvUrl=function(tok){return location.origin+'/?inv='+tok};
+async function clInviteSheet(){
+  CLINV={token:null};
+  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',uiWait(t('crewlook.loading')))+'</div>');
+  try{CLINV.token=(await api('invite/link')).token}catch(e){toast(t('crew.err.other'),{kind:'warn'});closeSheet();return}
+  clInviteDraw();
+}
+function clQrSvg(text){
+  if(typeof qrcode!=='function')return'';
+  const q=qrcode(0,'M'); q.addData(text); q.make();
+  const n=q.getModuleCount(), m=2; let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
+  return'<svg class="cl-qr" viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" role="img" aria-label="'+esc(t('crewlook.qr'))+'" shape-rendering="crispEdges">'+
+    '<rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+async function clInviteDraw(){
+  if(!CLINV||!CLINV.token||!document.querySelector('#scrim .cl-invsheet'))return;
+  try{await loadScript(CL_QR,'qrcode')}catch(e){}
+  if(!CLINV||!document.querySelector('#scrim .cl-invsheet'))return;
+  const url=clInvUrl(CLINV.token);
+  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.invite'))+'</h3>',
+    '<p class="sm muted">'+esc(t('crewlook.inviteHow'))+'</p>',
+    clQrSvg(url),
+    '<p class="cl-link">'+esc(url)+'</p>',
+    '<div class="cl-invacts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare(this)','primary')+uiBtn(t('crewlook.copy'),'clInviteCopy()')+'</div>',
+    uiBtn(t('crewlook.newLink'),'clInviteRevokeAsk()','ghost sm'))+'</div>');
+}
+async function clInviteShare(el){
+  const url=clInvUrl(CLINV.token), me=(CL().user||{}).handle||'';
+  const data={title:'OVERHUMAN',text:t('crew.inviteText',{h:me}),url:url};
+  try{if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  clInviteCopy();
+}
+async function clInviteCopy(){
+  try{await navigator.clipboard.writeText(clInvUrl(CLINV.token));toast(t('crew.linkCopied'),{kind:'ok'})}
+  catch(e){toast(t('crewlook.copyNo'),{kind:'warn'})}
+}
+/* A new link is the next step in the same sheet (no popup over a popup). */
+function clInviteRevokeAsk(){
+  sheet('<div class="cl-invsheet">'+uiStack('<h3>'+esc(t('crewlook.newLinkQ'))+'</h3>','<p class="sm">'+esc(t('crewlook.newLinkWhat'))+'</p>',
+    uiBtn(t('crewlook.newLink'),'clInviteRevoke(this)','danger'),uiBtn(t('crew.back'),'clInviteDraw()'))+'</div>');
+}
+async function clInviteRevoke(el){
+  try{const r=await uiBusy(el,function(){return api('invite/link',{method:'POST',body:{revoke:true}})});CLINV.token=r.token;toast(t('crewlook.newLinkDone'),{kind:'ok'})}
+  catch(e){toast(t('crew.err.other'),{kind:'warn'})}
+  clInviteDraw();
+}
+
+/* ---------- opening someone's invite link: ?inv=<token> ----------
+   Kept as a value through save() until there is an account (a Google sign-in
+   reloads the page), then: who invited you, and a yes before anything happens. */
+function clInvFromUrl(){
+  const m=/[?&]inv=([0-9a-f]{32})(?:&|$)/.exec(location.search||'');
+  if(!m)return;
+  history.replaceState(null,'',location.pathname+location.hash);
+  ST.settings.invTok=m[1];save();
+}
+async function clInvFlush(){
+  const tok=ST.settings&&ST.settings.invTok;
+  if(!tok||!CL().token||!CL().user)return;
+  let who=null;
+  try{who=await api('invite/peek?token='+tok)}catch(e){
+    /* Gone (404) or not a link (400): said once and forgotten. No connection: kept for the next start. */
+    if(e&&(e.status===404||e.status===400)){ST.settings.invTok='';save();toast(t('crewlook.invGone'),{kind:'warn'})}
+    return;
+  }
+  if(who.friends){ST.settings.invTok='';save();toast(t('crew.alreadyFriends'));return}
+  sheet('<div class="cl-invsheet cl-invask">'+uiStack('<h3>'+esc(t('crewlook.invQ',{name:clName(who)}))+'</h3>',
+    '<p class="sm">'+esc(t('crewlook.invWhat'))+'</p>',
+    uiBtn(t('crewlook.invYes'),'clInvAccept(this)','primary'),uiBtn(t('crewlook.invNo'),'clInvDecline()'))+'</div>');
+}
+async function clInvAccept(el){
+  const tok=ST.settings.invTok;
+  try{
+    const r=await uiBusy(el,function(){return api('invite/accept',{method:'POST',body:{token:tok}})});
+    ST.settings.invTok='';save();closeSheet();
+    toast(t('crew.nowFriends'),{kind:'ok'});
+    CREWDATA={};if(typeof pulse==='function')pulse();
+    openChat(r.handle);
+  }catch(e){ST.settings.invTok='';save();closeSheet();toast(t('crewlook.invGone'),{kind:'warn'})}
+}
+function clInvDecline(){ST.settings.invTok='';save();closeSheet()}
