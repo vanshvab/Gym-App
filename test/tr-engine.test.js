@@ -22,7 +22,8 @@
       (measured side by side in the same page: the expression's first run
       against the walk's first run).
 
-     node test/tr-engine.test.js                                              */
+     node test/tr-engine.test.js                                              
+   @serial: its cost check holds the walk to 400 ms at 4x CPU, a time only an idle machine measures (scripts/run-tests.js runs it alone, after the rest). */
 const {boot,must}=require('./probe.js');
 const {SCREENS,LANG_SCREENS,LANG_SHEETS}=require('./sweep.js');
 

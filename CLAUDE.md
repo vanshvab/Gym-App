@@ -230,6 +230,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 
 1. All tests green: `node scripts/run-tests.js` (parallel; prints the failing files and "N passed, 0 failed").
    A test passes only on its "0 failed" summary — a crash, a timeout or a SKIP is a failure.
+   A test that measures time or frames (a performance budget, an animation read frame by frame) writes `@serial: <why>`
+   in its first lines: the runner gives it the machine alone after the parallel run. Never "try again until green".
    `node scripts/run-tests.js --weekdays` runs everything again as if today were Monday and as if it were Sunday
    (Node's clock and the page's both): a test that reads "this week" must pass on every day of it. It runs nightly.
 2. UI changes are checked on a screenshot: Playwright scripts live in `/home/claude/qa` (Chrome at `/usr/bin/google-chrome`, iPhone 13, dark and light).

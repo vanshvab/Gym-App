@@ -18,7 +18,8 @@
        bar, wholly visible; the page glides there — frame by frame it never
        turns back and no single frame jumps more than part of the way;
      - a tap selects the box: typing 60 into 80 gives 60;
-     - with reduce-motion the move is at once and the tab bar does not slide. */
+     - with reduce-motion the move is at once and the tab bar does not slide. 
+   @serial: it reads the glide frame by frame; with two other browsers beside it, the frames it gets are the load's (scripts/run-tests.js runs it alone, after the rest). */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
