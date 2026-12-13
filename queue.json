@@ -1,5 +1,5 @@
 {
- "next": 46,
+ "next": 47,
  "tickets": [
   {
    "n": 34,
@@ -99,6 +99,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
    "at": 1797185445679
+  },
+  {
+   "n": 46,
+   "id": "vm-25097-1797186714689",
+   "who": "vm:25097",
+   "head": "e415a6279f890fc3f613e918c2e48d3161a793ac",
+   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
+   "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
+   "at": 1797186715866
   }
  ],
  "holder": {
