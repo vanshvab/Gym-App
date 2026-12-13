@@ -164,13 +164,13 @@ t('sets per muscle on every real Monday–Sunday week: direct 1, assisting 0.5, 
 });
 
 /* ---------- 7. sessions + weigh-ins -> personal records (records.js prs) ---------- */
-t('best estimated 1RM of every lift: every entry of every session, Epley with RIR, the lifter\'s weight on bodyweight lifts',()=>{
+t('best estimated 1RM of every lift: every entry of every session, Epley with RIR (a true single is its load), the lifter\'s weight on bodyweight lifts',()=>{
   const bw=ST().profile.bw.slice(), bad=[];
   const body=d=>{let b=null,bd=Infinity;bw.forEach(x=>{const g=Math.abs(num(x.date)-num(d));if(g<bd){bd=g;b=x}});return b?b.kg:0};
   const want={};
   ST().sessions.forEach(s=>(s.entries||[]).forEach(en=>{const f=A.exBwf(en.exId), asst=A.exAsst(en.exId);
     (en.sets||[]).filter(isWorkRaw).forEach(x=>{const p=f?f*body(s.date):0, w=x.w||0, L=!p?w:asst?Math.max(p*0.1,p-w):p+w;
-      const e=L>0?L*(1+(x.reps+(rirRaw(x)||0))/30):0; if(e>(want[en.exId]||0))want[en.exId]=e})}));
+      const r=x.reps+(rirRaw(x)||0), e=L>0?(r<=1?L:L*(1+r/30)):0; if(e>(want[en.exId]||0))want[en.exId]=e})}));
   Object.keys(want).forEach(id=>{const g=A.prs(id).b1;if(!near(g,want[id],1e-6))bad.push(id+': '+g.toFixed(2)+' want '+want[id].toFixed(2))});
   ok(Object.keys(want).length>40,'precondition: '+Object.keys(want).length+' lifts');
   ok(!bad.length,bad.length+' lifts differ, e.g. '+bad.slice(0,4).join(' | '));

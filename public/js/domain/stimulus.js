@@ -58,9 +58,17 @@ const isWork=s=>!!(s&&s.done&&!s.warm&&(s.reps>0||s.sec>0||s.km>0)&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
 /* Estimated one-rep max: Epley, w × (1 + reps/30), with the reps left in
    reserve counted as reps the lifter could still have done — 100 kg × 5 at
-   RIR 1 is 100 × (1 + 6/30) = 120 kg. The one rule for every 1RM the app and
-   its Claude connector show (worker/mcp.js imports this file). */
-const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
+   RIR 1 is 100 × (1 + 6/30) = 120 kg. A set that was a true single (one rep,
+   nothing left) IS the one-rep max: its load, not Epley's w × 31/30 — 125 kg
+   × 1 at RIR 0 is 125, not 129.2 (Ivan, 14 Dec; Epley's chart is for sets of
+   several reps). The one rule for every 1RM the app and its Claude connector
+   show (worker/mcp.js imports this file). */
+const EPLEY_REPS=30;   // @source S14
+const e1rm=(w,reps,rir)=>{
+  if(!(w>0))return 0;
+  const r=(+reps||0)+(rir||0);
+  return r<=1?w:w*(1+r/EPLEY_REPS);
+};
 
 function stimOfSet(s){
   if(!isWork(s))return 0;
