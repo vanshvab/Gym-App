@@ -32,8 +32,8 @@
  "holder": {
   "id": "vm-13439-1797198195771",
   "who": "vm:13439",
-  "at": 1797202283524,
-  "doing": "bisecting #58 #59: test/science-sources.test.js on #58"
+  "at": 1797202299460,
+  "doing": "full suite on #58 (v481), tree 3f49858"
  },
  "results": {
   "vm-16639-1797039106771": {
