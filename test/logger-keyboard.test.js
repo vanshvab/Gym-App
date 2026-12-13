@@ -49,8 +49,8 @@ const STATE=()=>{
 };
 /* Where the page is scrolled to, every frame, for ms — with Next tapped on
    the second frame, so the first samples are surely from before the move. */
-const FRAMES=ms=>new Promise(res=>{const out=[],t0=performance.now();let n=0;
-  (function f(){out.push(Math.round(window.scrollY*10)/10);
+const FRAMES=ms=>new Promise(res=>{const out=[],t0=performance.now();let n=0;window.__ft=[];
+  (function f(){out.push(Math.round(window.scrollY*10)/10);window.__ft.push(performance.now());
     if(++n===2)document.querySelector('#numbar [data-k="next"]').click();
     if(performance.now()-t0<ms)requestAnimationFrame(f);else res(out)})()});
 
@@ -85,7 +85,7 @@ const FRAMES=ms=>new Promise(res=>{const out=[],t0=performance.now();let n=0;
       const lines=[], bad=[];
       for(let i=0;i<10;i++){
         const before=await pg.evaluate(()=>document.activeElement.id);
-        const all=await pg.evaluate(FRAMES,700);
+        const all=await pg.evaluate(FRAMES,700), at=(await pg.evaluate(()=>window.__ft)).slice(1);
         const frames=all.slice(1);
         const s=await pg.evaluate(STATE);
         if(s.id===before){bad.push('Next did not move from '+before);continue}
@@ -98,7 +98,13 @@ const FRAMES=ms=>new Promise(res=>{const out=[],t0=performance.now();let n=0;
         const steps=[];for(let k=1;k<frames.length;k++)steps.push(frames[k]-frames[k-1]);
         const total=end-frames[0], dir=Math.sign(total);
         if(steps.some(d=>dir&&Math.sign(d)===-dir&&Math.abs(d)>1))bad.push(s.id+' turned back on the way: '+frames.join(','));
-        if(Math.abs(total)>30&&Math.max(...steps.map(Math.abs))>Math.abs(total)*0.6)bad.push(s.id+' jumped in one frame: '+frames.join(','));
+        /* A leap is most of the way in ONE frame of ordinary length (≤ 34 ms, two frames at 60 Hz). A frame the
+           machine delayed carries a long stretch of a time-based glide by itself: that is the load, not a leap
+           (13 Dec, 22:41: red inside a loaded merge-queue batch, green alone). An instant scroll still leaps in an
+           ordinary frame, and the test still has to see enough ordinary frames to judge at all. */
+        const ordinary=steps.map((d,k)=>at[k+1]-at[k]<=34);
+        if(Math.abs(total)>30&&ordinary.filter(Boolean).length<3)bad.push(s.id+': too few ordinary frames to judge the glide (the machine is too loaded): '+at.map((x,k)=>k?Math.round(x-at[k-1]):0).join(','));
+        else if(Math.abs(total)>30&&steps.some((d,k)=>ordinary[k]&&Math.abs(d)>Math.abs(total)*0.6))bad.push(s.id+' jumped in one frame: '+frames.join(','));
       }
       ok(!bad.length,bad.slice(0,4).join(' | '));
       /* The same line every time the page could reach it (the last rows of the page cannot rise further). */
