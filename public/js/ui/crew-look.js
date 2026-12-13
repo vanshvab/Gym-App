@@ -62,7 +62,26 @@ function clPhotosArrived(){
   if(hv&&w)hv.outerHTML=avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava cl-headava');
   if(typeof hydrateAvas==='function')hydrateAvas();
 }
-function clName(p){return p.name||p.handle}
+/* The name a person reads. An account with no name of its own has a
+   generated nickname ("masha15069916e66a"): that is an id, not a name, so the
+   letters before the hex tail are shown instead ("Masha"). */
+function clName(p){
+  const n=String(p.name||'').trim(), h=String(p.handle||'');
+  if(n&&n.toLowerCase()!==h.toLowerCase())return n;
+  const m=/^([a-z]+)[._-]?[0-9a-f]{6,}$/i.exec(h);
+  return m?m[1].charAt(0).toUpperCase()+m[1].slice(1):h;
+}
+/* Online now: the server saw them in the last five minutes (users.last_seen). */
+const CL_ONLINE=5*60*1000;
+function clOnline(handle){
+  const f=clFriendsList().find(function(x){return x.handle===handle});
+  return!!(f&&f.last_seen&&Date.now()-f.last_seen<CL_ONLINE);
+}
+/* An avatar with the online dot laid over its corner (one grid cell, no absolute positioning). */
+function clFace(p,cls){
+  return'<span class="cl-face">'+avaFor(p.handle,clName(p),p.ava!=null?p.ava:clAvaV(p.handle),'cl-ava'+(cls?' '+cls:''))+
+    (clOnline(p.handle)?'<span class="cl-dot" role="img" aria-label="'+esc(t('crewlook.online'))+'"></span>':'')+'</span>';
+}
 function clMore(p,friend){
   return'<button type="button" class="iconbtn plain cl-more" aria-label="'+esc(t('crew.more'))+'" '+
     'onclick="safMore({handle:\''+esc(p.handle)+'\',name:\''+esc(clName(p)).replace(/'/g,'')+'\',kind:\'user\''+(friend?',friend:true':'')+'})">'+icon('more',20)+'</button>';
@@ -119,26 +138,69 @@ function clFriends(d){
 }
 function clGroup(title,body){return'<div class="k-group"><div class="k-sec">'+esc(title)+'</div>'+body+'</div>'}
 
-/* ---------- the list of conversations ---------- */
+/* ---------- the list of conversations ----------
+   Like a messenger's (Ivan's reference, 13 Dec): a search field that opens the
+   full-screen search, a strip of faces (Add first, then friends by their last
+   chat), and one row per conversation with the last line and its time. */
 function clWhenShort(ts){
   if(!ts)return'';
-  const d=new Date(ts), now=new Date();
-  return d.toDateString()===now.toDateString()
-    ?d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})
-    :d.toLocaleDateString(LOC(),{day:'numeric',month:'short'});
+  const d=new Date(ts), now=new Date(), y=new Date(Date.now()-86400000);
+  if(Date.now()-ts<60000)return t('crewlook.justNow');
+  if(d.toDateString()===now.toDateString())return d.toLocaleTimeString(LOC(),{hour:'numeric',minute:'2-digit'});
+  if(d.toDateString()===y.toDateString())return t('crewlook.day.yesterday');
+  return d.toLocaleDateString(LOC(),{day:'numeric',month:'short'});
+}
+function clSearchBar(){
+  return'<button type="button" class="cl-search" onclick="clSearchOpen()">'+icon('search',18)+
+    '<span>'+esc(t('crewlook.searchPh'))+'</span></button>';
+}
+/* Friends, the ones written to most recently first, then by name. */
+function clByLastChat(threads){
+  const at={}; (threads||[]).forEach(function(x){at[x.handle]=x.last_at||0});
+  return clFriendsList().filter(function(f){return f.status==='accepted'}).slice().sort(function(a,b){
+    return(at[b.handle]||0)-(at[a.handle]||0)||clName(a).localeCompare(clName(b));
+  });
+}
+function clStrip(threads){
+  const add='<button type="button" class="cl-chip cl-add" onclick="addFriendPrompt()" aria-label="'+esc(t('crewlook.add'))+'">'+
+    '<span class="cl-plus">'+icon('plus',22)+'</span><span class="cl-chipnm">'+esc(t('crewlook.addShort'))+'</span></button>';
+  return'<div class="hstrip cl-strip">'+add+clByLastChat(threads).map(function(f){
+    return'<button type="button" class="cl-chip" onclick="openChat(\''+esc(f.handle)+'\')" aria-label="'+esc(t('crewlook.messageTo',{name:clName(f)}))+'">'+
+      clFace(f)+'<span class="cl-chipnm">'+usr(clName(f).split(/\s+/)[0])+'</span></button>';
+  }).join('')+'</div>';
+}
+function clThreadRow(x){
+  const p={handle:x.handle,name:x.name};
+  return'<button type="button" class="cl-thrd'+(x.unread?' unread':'')+'" onclick="openChat(\''+esc(x.handle)+'\')">'+
+    clFace(p)+
+    '<span class="cl-who"><span class="cl-top"><b class="cl-nm">'+usr(clName(p))+'</b><span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
+    '<span class="cl-last">'+(x.last_body?usr(x.last_body):esc(t('crewlook.noMessage')))+'</span></span>'+
+    (x.unread?'<span class="cl-unread">'+(+x.unread)+'</span>':'')+'</button>';
 }
 function clChats(d){
   const th=d.threads||[];
-  if(!th.length)return'<div class="cl-root cl-clean"><div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p></div></div>';
-  return'<div class="cl-root cl-clean"><div class="k-list">'+th.map(function(x){
-    const p={handle:x.handle,name:x.name,ava:clAvaV(x.handle)};
-    return'<button type="button" class="cl-thrd'+(x.unread?' unread':'')+'" onclick="openChat(\''+esc(x.handle)+'\')">'+
-      avaFor(p.handle,clName(p),p.ava,'cl-ava')+
-      '<span class="cl-who"><span class="cl-top"><b class="cl-nm">'+usr(clName(p))+'</b><span class="cl-at">'+esc(clWhenShort(x.last_at))+'</span></span>'+
-      '<span class="cl-last">'+(x.last_body?usr(x.last_body):esc(t('crewlook.noMessage')))+'</span></span>'+
-      (x.unread?'<span class="cl-unread">'+(+x.unread)+'</span>':'')+'</button>';
-  }).join('')+'</div></div>';
+  const parts=[clSearchBar(),clStrip(th)];
+  if(!th.length)parts.push('<div class="empty"><b>'+esc(t('crewlook.noChats'))+'</b><p class="sm">'+esc(t('crewlook.noChatsHow'))+'</p>'+
+    uiBtn(t('crewlook.invite'),'shareInvite()','primary')+'</div>');
+  else parts.push('<div class="k-list">'+th.map(clThreadRow).join('')+'</div>');
+  return'<div class="cl-root cl-clean">'+uiStack.apply(null,parts)+'</div>';
 }
+/* The full-screen search behind the field (ui/screen-search.js): friends by
+   name or nickname, from the list this phone already has. */
+function clSearchOpen(){openSearch('crew')}
+searchDef('crew',{
+  get placeholder(){return t('crewlook.searchPh')},
+  label:function(){return t('crewlook.searchPh')},
+  body:function(q){
+    const s=String(q||'').trim().toLowerCase(), th=((CREWDATA.chats||{}).threads)||[];
+    const hit=clByLastChat(th).filter(function(f){return!s||clName(f).toLowerCase().indexOf(s)>=0||String(f.handle).toLowerCase().indexOf(s)>=0});
+    if(!hit.length)return'<p class="cl-quiet">'+esc(t(s?'crewlook.noMatch':'crewlook.none'))+'</p>';
+    return'<div class="cl-root cl-clean"><div class="k-list">'+hit.map(function(f){
+      const x=th.find(function(z){return z.handle===f.handle})||{handle:f.handle,name:f.name};
+      return clThreadRow(x);
+    }).join('')+'</div></div>';
+  }
+});
 
 /* ---------- a conversation ---------- */
 function clDay(ts){
