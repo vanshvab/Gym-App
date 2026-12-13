@@ -260,7 +260,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    `scripts/ship-queue.js`): first come first served; the holder puts every queued commit on main together, runs the
    FULL suite once for the batch, drops only a commit that turns it red (its author gets the log), runs the full suite
    again on the rest and pushes them together. `scripts/ship.sh status` prints the queue. Run ship.sh in the background
-   (`run_in_background`) and let it wait: it may be the one that runs the batch. Without a queue, `lock_branch` makes pushes queue behind a
+   (`run_in_background`) with the longest timeout (7200000 ms) and let it wait: it may be the one that runs the
+   batch. A batch is at most four tickets (`queue_batch`), and a holder that is stopped leaves what it learned
+   on the queue branch (each result at once, full-suite verdicts by tree), so the next holder goes on from there. Without a queue, `lock_branch` makes pushes queue behind a
    lock instead of overtaking each other (the lock branch only moves forward — never deleted, never forced). Only a
    push that was really overtaken is retried; any other refusal stops at once with git's message and what to do
    (`scripts/ship-push.sh`), and push access is checked before the tests. Never push by hand around it.

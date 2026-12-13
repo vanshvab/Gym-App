@@ -20,6 +20,10 @@
        while the holder waits for it, the queue's beat goes on (a blocking wait
        once stopped it, and the queue looked dead after 600 s).
 
+   13 Dec (P0, main got nothing for two hours): a batch is at most four tickets,
+   and a holder killed mid-batch leaves its full-suite verdict on the queue branch
+   for the holder that takes over (see the end of this file).
+
      node test/ship-queue.test.js */
 const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync,spawn}=require('child_process');
 const ROOT=path.join(__dirname,'..');
@@ -153,6 +157,65 @@ const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origi
       is([rd.code,re.code],[0,1],'exit codes: '+re.out.slice(-300));
       ok(!/blocked/.test(re.out)&&/dropped/.test(re.out),'E was not dropped alone: '+re.out.slice(-300));
       is(git(w2,'log','-1','--format=%s'),'D: rename add');
+    });
+  }
+  /* 13 Dec, P0: main got nothing for two hours. A holder (a ship.sh run inside a chat) took a
+     batch of ten tickets, was stopped after 72 min mid-batch, and the next holder began the same
+     batch from zero. (1) a batch is at most four tickets; (2) a holder that is killed after the
+     full suite went red leaves the verdict on the queue branch, and the holder that takes over
+     reads it instead of running the full suite again, then finds and drops the culprit. */
+  {
+    const cl=['f1','f2','f3','f4','f5'].map(n=>{const d=clone(n);write(d,'note-'+n+'.txt',n+'\n');git(d,'add','-A');git(d,'commit','-q','-m','F: note '+n);return d});
+    fs.writeFileSync(RUNS,'');
+    setHolder({id:'someone-else',who:'test',at:Date.now()+3600e3});
+    const ps=[];for(const [i,d] of cl.entries()){ps.push(submit(d));await waitQueued(i+1)}
+    setHolder(null);
+    const rs=await Promise.all(ps);
+    const runs=fs.readFileSync(RUNS,'utf8').trim().split('\n');
+    check('a batch is at most four tickets: five green tickets go in two batches, four then one',()=>{
+      is(rs.map(r=>r.code),[0,0,0,0,0],'exit codes');
+      is(runs,['full F: note f4','full F: note f5'],'full runs (each names the tip it tested)');
+    });
+  }
+  {
+    const STALE_ENV=Object.assign({},ENV,{SHIP_QUEUE_STALE:'4',SHIP_LOCK_STALE:'4'});
+    const X=clone('x'),Y=clone('y');
+    write(X,'note-x.txt','x\n');git(X,'add','-A');git(X,'commit','-q','-m','X: a note');
+    write(Y,'lib.js','exports.add=(a,b)=>a*b;\n');git(Y,'add','-A');git(Y,'commit','-q','-m','Y: breaks add');
+    fs.writeFileSync(RUNS,'');
+    const sub=d=>{const p=spawn(process.execPath,['scripts/ship-queue.js','submit'],{cwd:d,env:STALE_ENV,detached:true});
+      const r={p,out:'',code:null,done:null};r.done=new Promise(res=>{p.stdout.on('data',x=>r.out+=x);p.stderr.on('data',x=>r.out+=x);p.on('close',c=>{r.code=c;res(r)})});return r};
+    setHolder({id:'someone-else',who:'test',at:Date.now()+3600e3});
+    const rx=sub(X);await waitQueued(1);const ry=sub(Y);await waitQueued(2);
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');
+    const before=new Set(Object.keys(JSON.parse(git(seed,'show','refs/q:queue.json')).verdicts||{}));
+    setHolder(null);
+    let st=null,killed=null;
+    for(let i=0;i<240&&!killed;i++){
+      await sleep(250);
+      try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}catch(e){continue}
+      if(Object.keys(st.verdicts||{}).some(k=>/^full:/.test(k)&&!before.has(k))&&st.holder){
+        const pid=+String(st.holder.who).split(':').pop();
+        killed=[rx,ry].find(r=>r.p.pid===pid);
+        if(killed)process.kill(-killed.p.pid,'SIGKILL');
+      }
+    }
+    const other=[rx,ry].find(r=>r!==killed);
+    const ro=await other.done;await sleep(300);
+    const runs=fs.readFileSync(RUNS,'utf8').trim().split('\n');
+    const w3=clone('check3');
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'));
+    const res=Object.values(st.results).filter(r=>/^[XY]:/.test(r.subject||''));
+    check('the holder that is killed after the full suite leaves its verdict; the next one does not run it again',()=>{
+      ok(killed,'no holder was found to kill');
+      ok(/already failed/.test(ro.out),'the second holder ran the suite again: '+ro.out.slice(-1500)+' RUNS '+runs.join(' / '));
+      is(runs,['full Y: breaks add','full X: a note'],'full runs');
+    });
+    check('it then drops the culprit and pushes the rest; both results are on the queue, nothing is left queued',()=>{
+      is(git(w3,'log','-1','--format=%s'),'X: a note');
+      ok(!/a\*b/.test(fs.readFileSync(path.join(w3,'lib.js'),'utf8')),'the red change reached main');
+      is(res.map(r=>r.subject.slice(0,1)+':'+r.state).sort(),['X:pushed','Y:dropped']);
+      is(st.tickets.length,0,'tickets left');
     });
   }
   if(fail)console.log('outputs: '+path.join(dir,'outputs.txt'));else fs.rmSync(dir,{recursive:true,force:true});
