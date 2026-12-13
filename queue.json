@@ -1,5 +1,5 @@
 {
- "next": 34,
+ "next": 35,
  "tickets": [
   {
    "n": 31,
@@ -27,6 +27,15 @@
    "base": "de12fc1b3916778d7ee6d557ed4900369af266dc",
    "subject": "Sheets: the body is a gap container, so no two blocks of a sheet can touch; the MEV sheet speaks plainly (Ivan, 13 Dec, iPhone, en: 'Fewer sets than MEV' - the explanation sat on the 'Why, and what to do about it?' button, 0 px). index.html: .sheet .sheetc is a flex column with gap --sp-4 and its children carry no vertical margin (the only space between blocks is the body's; every direct child that is not a block today is a full-width .btn.block, so no widths change) - 59 places in the swept sheets that were closer than the token are now one token apart. layout-lint gains 'sgap' (a sheet's blocks closer than 16 px) and 'tight' (a paragraph and a control or surface stacked closer than --sp-2, anywhere - 'touch' only knew surfaces against surfaces, and the button sat in a wrapper, so neighbours alone missed it); sheets now run sgap/tight too, and the lint opens the analysis verdict sheets (first, undermev, undermev with its Why answered). On screens the rule found two: the volume card's advice 3.6 px under the (i) of the MEV/MAV ticks (fixed: .vcfoot margin --sp-4) and the portion screen's 'no target' line 0.3 px over its bottom bar (🍽 zone, in the baseline for its owner). Copy (data/strings/coach.js, English first): undermevP* rewritten short and plain, one group and several as separate keys (domain/coach.js picks by the count; numbers still computed there): 'MEV is the fewest weekly sets that make a muscle grow. This counts the sets you did plus the ones planned to the end of the week. Biceps is 5 sets short. Add 1-2 sets per session or one more exercise. If it is not a priority now, leave it.' Mutation: the sheet CSS of before put back -> sheets lint red on 59, the MEV sheet on both sgap and tight.",
    "at": 1797181638385
+  },
+  {
+   "n": 34,
+   "id": "vm-1797-1797183376859",
+   "who": "vm:1797",
+   "head": "67fc73e26c41d9260a165dcdcab61a225f786fc3",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "P0 background redraw (Ivan, 13 Dec, four iPhone recordings): photos blinked every 4.4 s, the Today strip snapped back to its first card, 'Day by day' closed by itself. Root cause traced and reproduced with a stand-in server: a loop in the sync. syncPushShrinks stops a push that would shorten a history this device remembers holding; when that remembered count could never be met again (the records gone from the account too), every push found the same gap, pulled the account's copy, called renderBg - a full rebuild of #view - and pushed, which scheduled the next push 4 s later: a full rebuild every ~4.4 s for as long as the app was open. Fixed in layers: data/sync.js - after the account's copy is merged, the remembered counts are lowered to what exists (nobody holds more; noted in ST.synclog), and renderBg runs after a pull, a 409 or that fix-up only when what the screen shows changed (syncShown: the state without the cloud session and the sync log). app.js (the render layer, minimal): a background redraw no longer rebuilds - viewPut/viewMorph compare the new drawing with the last one (kept as parsed markup, v.__prev) node by node and put in only what differs; a node drawn the same is the node already on screen, so a loaded picture, a strip's offset and an opened section stay; the body map's counter id (bm<n>) is not a difference (VIEW_VOLATILE; the lint baselines name those ids, so body.js keeps its counter); the pinned switch docked in the app bar (segDock) is put back at its mark first; render() for a tap is unchanged. ui/kit.js: segDock leaves a comment mark where the switch stood; a segmented strip kept by the redraw does not scroll back to its chosen button. test/background-steady.test.js through the running app on Ivan's real history and real photos, signed in against a stand-in /api/state, new design, en and uk: 15 s with an unreachable count - the account asked once, the screen redrawn once (was every 4.4 s); on Health, Sport, Food, Analytics, More and Body a background redraw keeps every node (no picture fetched again), every strip's offset, every opened section, no layout shift; after a weigh-in arrives only the part showing it is new. Red on main (26 failures), green after; each layer mutation-checked. Also test/tr-engine.test.js: the cost check is a ratio only - an absolute 400 ms bound failed under the full suite (498 ms vs the expression's 7 829 ms).",
+   "at": 1797183378173
   }
  ],
  "holder": {
