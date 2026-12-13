@@ -66,3 +66,15 @@ de-identified: it holds no person. Per 100 g: energy, protein, carbohydrate, fat
 sugars, fibre, saturated fat, sodium; USDA's Atwater factors for the row; its first household
 portions. `test/food-base.test.js` holds every base row to it, and `test/food-add.test.js`
 reads the factors from it.
+
+`period-calendar-deidentified.pc` — a real Period Calendar backup from an iPhone
+(13 Dec 2026), shared with the owner's consent and de-identified before it reached the
+repo (project doc `claude/fixtures/period-calendar-deidentified.md`, SHA-256
+d208116175e264d106a6160fc365938a8eb6ee69e8adbf81c4ff506226e9b05d, 3 967 bytes).
+
+De-identified how: every date shifted by one secret number of days; notes, name,
+height, neck and e-mail blanked; sexual-activity columns zeroed; uid=1; the obfuscated
+`1.*` lists emptied (the same data lives in `cloud.db`); SQLite vacuumed. Structure kept:
+the Java block-data wrapper, the ZIP entries, the `cloud.db` schema, 58 period rows,
+24 note rows. `test/cycle-import.test.js` reads it through the real reader and checks
+every number against sqlite3.
