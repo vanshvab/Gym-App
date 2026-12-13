@@ -39,6 +39,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
   .concat([
     {id:'logger',   go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))"},
     {id:'strategy', go:"NAV=[{screen:'strategy'}]"},
+    {id:'phase',    go:"NAV=[];phaseSheet()"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
     {id:'history',  go:"NAV=[{screen:'history'}]"},
