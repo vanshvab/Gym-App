@@ -198,7 +198,8 @@ function coach(){
     below.sort((a,b)=>(b.of-b.v)-(a.of-a.v));
     const worst=below[0], groups=t('coach.groups',{n:below.length});
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
-      p:t(running?'coach.undermevPRun':'coach.undermevPWk',{muscle:worst.l,sets:t('coach.sets',{n:worst.of-worst.v})})});
+      p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
+        {muscle:worst.l,sets:t('coach.sets',{n:worst.of-worst.v})})});
   }
 
   // 5. the lifts of the plan: falling, or standing still
