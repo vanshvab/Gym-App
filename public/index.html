@@ -2962,10 +2962,15 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .mwhint .tiny{display:block;margin-top:4px;color:var(--fg-2);line-height:1.45}
 /* ---- food tab: the strip of days ---- */
 .daynow{display:inline-flex;align-items:center;gap:5px;min-height:34px;margin-bottom:4px}
-.daystrip{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -18px 0;padding:2px 18px 4px;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
+.daystrip{position:relative;display:flex;gap:var(--dgap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:var(--sp-3) 0 0;padding:0;scrollbar-width:none;overscroll-behavior-x:contain}
+:root{--dgap:5px}
+/* Pinned (uiPin): seven whole days fill the bar's width and every stop of the swipe is a whole day; only where
+   seven cannot fit at a 44 px tap (.tight) do the edges fade to say there is more. */
+.k-pinrow .daystrip{margin:0;height:var(--pcell)}
+.k-pinrow .dcell{height:var(--pcell);justify-content:center}
+.daystrip.tight{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
 .daystrip::-webkit-scrollbar{display:none}
-.dcell{position:relative;flex:0 0 calc((100% - 30px) / 7);min-width:40px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;
+.dcell{position:relative;flex:0 0 calc((100% - 6 * var(--dgap)) / 7);min-width:var(--tap);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;
   gap:2px;padding:7px 0 8px;border-radius:12px;background:var(--ctl);color:var(--fg-3);transition:background .2s,color .2s}
 .dcell:active{transform:scale(.94)}
 .dwk{font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
@@ -3532,6 +3537,17 @@ button.k-tl:active{background:var(--tile-2)}
 .appbar.hasseg.segonly .grow{display:none}
 /* a section reached by scrolling into view stops below the bar, not under it */
 html:has(.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
+/* A pinned row under the switch (uiPin, kit.js — the food diary's days): one more fixed row OF the same bar.
+   --prow is its gap above and its height; the bar grows by exactly that, so nothing measured moves it. */
+:root{--pcell:calc(var(--tap) + var(--sp-3));--prow:calc(var(--sp-2) + var(--pcell))}
+.k-pinrow{height:var(--prow);padding-top:var(--sp-2);min-width:0}
+.appbar.haspin{flex-wrap:wrap;align-content:flex-start;row-gap:var(--sp-3);padding-bottom:0;height:calc(var(--abh) + var(--sp-2) + var(--prow))}
+.appbar.haspin .grow{flex-basis:100%}
+.appbar.haspin .segslot{display:block;flex-basis:100%;min-width:0;padding-bottom:var(--sp-2)}
+.appbar.hasseg.haspin{height:calc(var(--abh) + var(--sbar) + var(--prow))}
+.appbar.hasseg.haspin.segonly{height:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar) + var(--prow))}
+html:has(.appbar.haspin){scroll-padding-top:calc(var(--abh) + var(--sp-2) + var(--prow))}
+html:has(.appbar.hasseg.haspin){scroll-padding-top:calc(var(--abh) + var(--sbar) + var(--prow))}
 html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--sp-2) + var(--sbar))}
 /* the new design's own pieces (ui/screen-health.js, ui/screen-sport.js) */
 .endname{margin:var(--sp-1) 0 0;font-size:var(--fs-xl);line-height:1.15}

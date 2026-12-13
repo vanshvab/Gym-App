@@ -30,7 +30,9 @@ function viewFood(){
      the way to change it: arrows beside a date did not read as "other days". */
   let h=uiTitle(esc(t('food.title')),{sub:esc(foodDayWord(d)),
     right:d===today()?'':'<button class="pill acc daynow" onclick="pickDay(\''+today()+'\')">'+icon('undo',14)+' '+esc(t('food.today'))+'</button>'});
-  h+=dayStrip(d);
+  /* The days stay in reach while the page scrolls: a pinned row of the app bar, right under the tab's switch
+     (uiPin, kit.js). The title and the day's word above scroll away under it (Ivan, 13 Dec 19:10). */
+  h+=uiPin(dayStrip(d));
   h+=dayAheadNote(d);
 
   /* The dashboard first: the day as a ring, then the week, then the energy
@@ -1424,6 +1426,10 @@ function dayStrip(sel){
 function stripCenter(smooth){
   const s=typeof $==='function'?$('#daystrip'):null; if(!s||!s.querySelector)return;
   const on=s.querySelector('.dcell.on'); if(!on)return;
+  /* Where seven whole days cannot fit at a full tap, the edges fade to say there is more. */
+  s.classList.toggle('tight',on.offsetWidth*7>s.clientWidth+1);
+  /* A strip the person swiped keeps its place across a redraw nobody tapped for (segDock carries it). */
+  if(!smooth&&s.dataset.kept==='1'){delete s.dataset.kept;return}
   const x=on.offsetLeft-(s.clientWidth-on.offsetWidth)/2;
   try{s.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}catch(e){s.scrollLeft=x}
 }
