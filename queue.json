@@ -32,7 +32,7 @@
  "holder": {
   "id": "vm-22750-1797192482379",
   "who": "vm:22750",
-  "at": 1797194531171,
+  "at": 1797194575427,
   "doing": "full suite on #52 (v479), tree ea01eed"
  },
  "results": {
@@ -337,5 +337,11 @@
    "log": "Does not apply on main (37fdb1a):\nAuto-merging public/index.html\nAuto-merging public/js/data/strings/crew.js\nAuto-merging public/js/ui/screen-crew.js\nCONFLICT (content): Merge conflict in public/js/ui/screen-crew.js\nAuto-merging test/cyrillic-literals.baseline.json\nCONFLICT (content): Merge conflict in test/cyrillic-literals.baseline.json\nerror: could not apply c63004a... Crew screen on keys and tokens (rule 0 + rule 12; 🎨F, coordinator 13 Dec): ui/screen-crew.js - feed, comments, friends, invite link, chats, a conversation, joint sessions - carries no Cyrillic literal any more (102 -> 0; cyrillic-literals baseline shrunk). Every text is a key in data/strings/crew.js, English first and taken word for word from what DICT rendered, so every control keeps its accessible name (ui-inventory green); numbers through placeholders ({n} min, {n} kg, {n} h, 'Going: {names} · {n} invited'), no sentence glued from pieces; the one change of words is the host pill in Ukrainian ('host' -> 'організатор', strings.test refuses an untranslated value). Names, titles, places and notes people typed go through usr() and are never translated. All 38 inline styles are gone: spacing is the --sp-* tokens on classes in index.html (feed and invites are gap containers, sheets lean on the sheet's own gap), the liked heart is a class, the pending bubble a data attribute. The concept seam is closed now that 🧩3's friends-list fix (ecb56db) is in main: viewCrew, viewChat and chatThread ask crewLook() and draw today's screens or the A/B/C concept; the load-time wrapping in crew-look.js is removed. test/crew-look.test.js reads the hand-over through viewCrew (classic: no switch, no concept; beta 'today': switch + today's list; A: the concept). Shots: 80 screens (iPhone 13, dark/light, en/uk, incl. Feed and Together on 'today'), 0 findings.\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
  },
- "verdicts": {}
+ "verdicts": {
+  "full:ea01eed432dd445e12b6ef76c06ac33c7a3b3cde": {
+   "at": 1797194575427,
+   "state": "green",
+   "bad": []
+  }
+ }
 }
