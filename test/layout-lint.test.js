@@ -14,6 +14,11 @@
      centre      a button's content more than 1.5 px off its centre
      stick       a block's heading glued to the card above it (under 8 px)
      hgap        a group heading glued to the card under it (under 8 px)
+     sgap        two blocks of a sheet closer than the sheet's gap token (16 px) or overlapping:
+                 the sheet body is a gap container (Ivan, 13 Dec: an explanation sat on its button)
+     tight       a paragraph and a control or surface stacked with less than --sp-2 (8 px)
+                 between them, anywhere: 'touch' only knew surfaces against surfaces, so a paragraph
+                 glued to a button passed
      touch       two surfaces (cards, chips, fields, bars) glued together or
                  overlapping, with no gap between them
      under-nav   the end of the page hidden under the tab bar
@@ -77,7 +82,12 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     {id:'sheet:plan',go:"NAV=[{screen:'plans'}];render();planSheet(ST.mesos[0].id)"},
     {id:'sheet:plan move',go:"if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans'}];render();planMoveSheet(ST.mesos[0].id)"},
     {id:'sheet:plan switch',go:"NAV=[{screen:'plans'}];render();planSwitch({off:planOffOf(ST.mesos[0]),go:function(){}})"},
-    {id:'sheet:plan return',go:"NAV=[{screen:'plans'}];render();planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"}]);
+    {id:'sheet:plan return',go:"NAV=[{screen:'plans'}];render();planReturnSheet(ST.mesos[0].id,{kind:'restart',gap:20,week:4,canRepeat:true})"},
+    /* the analysis verdicts (Ivan, 13 Dec: «Fewer sets than MEV», its text on its button), the first and that one,
+       and the same with its «Why» answered from the rule's template */
+    {id:'sheet:coach',go:"NAV=[];TAB='prog';render();coachSheet(0)"},
+    {id:'sheet:coach undermev',go:"NAV=[];TAB='prog';render();coachSheet(Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'})))"},
+    {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */
 const SCREENS=[
@@ -207,6 +217,29 @@ function LINT(o){
     if(gap>-0.5&&gap<5.5&&B.r.top>A.r.top)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'gap '+gap.toFixed(1)});
     else if(gap<=-0.5&&B.r.top>A.r.top&&B.r.top<A.r.bottom-2&&A.r.bottom<B.r.bottom)out.push({c:'touch',s:sel(A.e)+' / '+sel(B.e),d:'overlap '+(-gap).toFixed(1)});
   }
+  /* sgap: the blocks of a sheet (its body's children in the flow), one token apart. */
+  /* in the flow: not absolute, fixed or sticky (a sticky bar is an overlay, judged by under-bar) */
+  const flow=e=>{const c=cs(e);return vis(e)&&!skip(e)&&c.position!=='absolute'&&c.position!=='fixed'&&c.position!=='sticky'&&!e.classList.contains('vh')};
+  const CTL='button,input,select,textarea,.btn,[role=button],[role=tab]';
+  /* a paragraph: a p (or the kit's note) with words, nothing to tap inside, not itself inside a control or a row */
+  const para=e=>e.matches('p,.anp,.k-note')&&!!(e.textContent||'').trim()&&!e.querySelector(CTL)&&!e.closest(CTL+',.k-row,label,summary');
+  [...root.querySelectorAll('.sheetc')].forEach(function(sc){
+    const kids=[...sc.children].filter(flow);
+    for(let i=1;i<kids.length;i++){const a=kids[i-1].getBoundingClientRect(),b=kids[i].getBoundingClientRect();
+      if(a.height<1||b.height<1)continue;
+      const gap=b.top-a.bottom;if(gap<15.5)out.push({c:'sgap',s:sel(kids[i-1])+' / '+sel(kids[i]),d:'gap '+gap.toFixed(1)})}
+  });
+  /* tight: a paragraph and a control or surface stacked closer than --sp-2 (Ivan, 13 Dec: the MEV sheet's text on
+     its «Why» button — the button sat in a wrapper, so neighbours alone did not see it) */
+  const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e));
+  const ctls=[...root.querySelectorAll(CTL)].filter(e=>vis(e)&&!skip(e)).concat(surf.map(A=>A.e));
+  paras.forEach(function(P){const a=P.getBoundingClientRect();
+    ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;const b=C.getBoundingClientRect();
+      const hx=Math.min(a.right,b.right)-Math.max(a.left,b.left);if(hx<8)return;
+      const gap=b.top>=a.top?b.top-a.bottom:a.top-b.bottom;
+      if(gap>-0.5&&gap<7.5)out.push({c:'tight',s:sel(P)+' / '+sel(C),d:'gap '+gap.toFixed(1)});
+    });
+  });
   /* stick: a card and the heading of the next block right under it, with no
      space between them (Ivan, 11 Dec, on the beta's Health: Weight under How
      to improve, Reminders under Body photos — a block moved from another
@@ -347,7 +380,7 @@ async function main(part){
           if(kb)await P.keyboard(300,S.input);
           await pg.waitForTimeout(only0(sheet,kb)?140:260);
           /* sheets: the sideways rules, and 'seg' — a value picker in a sheet is the kit's switch too */
-          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg')):kb==='x'?XCHECKS:null;
+          const only=sheet?(kb?XCHECKS:XCHECKS.concat('seg','sgap','tight')):kb==='x'?XCHECKS:null;
           const v=await pg.evaluate(function(o){return window.__LINT(o)},{root:sheet?'#scrim':(S.root||null),only,hscroll:HSCROLL,layers:LAYERS});
           v.forEach(x=>{const k=S.id+'|'+x.c+'|'+x.s;if(!found[k])found[k]=dev+'/'+lang+(kb?'/kb':'')+' '+x.d});
           await pg.evaluate(function(){if(window.__bodyn!=null)BODYN=window.__bodyn});

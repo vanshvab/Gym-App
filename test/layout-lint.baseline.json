@@ -50,6 +50,7 @@
  "nd-stats-gym|seg|div.card.mechart>div.seg.mech-seg",
  "nd-stats-gym|seg|div.vcbody>div#bm5>div.bmsw",
  "nd-stats-gym|seg|div.vcbody>div#bm9>div.bmsw",
+ "portion-full|tight|div#pf_body>div#pf_day>p#pf_notarget / div.pfbar.grow>div.pfrow>button#pf_add",
  "sheet:label camera|seg|div#cam>div.camtop>div.camseg",
  "sheet:profile|seg|div.card.setcard>div#p_fmode>div.seg",
  "sheet:profile|seg|div.card.setcard>div.setrow2>div.seg",

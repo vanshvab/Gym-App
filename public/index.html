@@ -2108,7 +2108,7 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vcticks>span.lo{top:36px}
 .vcticks b{display:block;font-size:var(--fs-sm);color:var(--fg-2)}
 .vcticks>span.r b{color:var(--bad)}
-.vcfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vcfoot{display:flex;align-items:center;gap:8px;margin-top:var(--sp-4)}   /* clear of the (i) of the ticks above, which stand out of their 36 px row (lint tight, 13 Dec) */
 .vcfoot .vcadv{flex:1;margin:0}
 .bm.pick [data-g]{cursor:pointer}
 .lmw{position:relative;display:flex;justify-content:center;gap:8px;margin:4px 0 16px}
@@ -3417,6 +3417,13 @@ html.kb body{padding-bottom:0}
   -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--fg) 16%,transparent),0 8px 24px rgba(0,0,0,.16)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.k-glass{background:color-mix(in srgb,var(--bg) 94%,transparent)}}
+/* ---- the sheet body is a gap container (Ivan, 13 Dec, «Fewer sets than MEV»: the explanation sat on the
+   «Why, and what to do about it?» button, 0 px between them). Blocks of a sheet are spaced by the body itself,
+   one token apart, never by their own margins: no sheet can have two blocks touching. Every direct child
+   that is not a block today is a full-width .btn.block, so the column changes no widths. layout-lint 'sgap'
+   holds it on every sheet. */
+.sheet .sheetc{display:flex;flex-direction:column;gap:var(--sp-4)}
+.sheet .sheetc>*{margin-block:0!important}   /* the body's gap is the only space between blocks: an id rule cannot add to it */
 /* ---- the segmented switch (uiSeg, ui/kit.js): one component, one size, for every switch in the app ----
    Items: one height (--tap) and one width each — the widest of the switch, never under --seg-min — so nothing
    is squeezed; what does not fit scrolls sideways in the strip (snapping, a fade on the side that has more).
