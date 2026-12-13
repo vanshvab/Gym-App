@@ -1,5 +1,5 @@
 {
- "next": 61,
+ "next": 62,
  "tickets": [
   {
    "n": 58,
@@ -27,6 +27,15 @@
    "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
    "subject": "Crew: Clean is the only look in the beta (Ivan, live screen, 13 Dec 21:31: \"keep Clean, remove the rest\"). Warm, Pattern and the Now/Clean/Warm/Pattern switch are removed - the switch was also broken (its live pill overlapped Clean, Pattern was clipped). In the beta Friends, Chats, Feed, Together and a conversation draw the Clean look; the classic design keeps screen-crew.js's own screens. crewLook() is 'clean' or 'today' by design, no view choice: the crew.look key, its uiSeg, the B/C markup and CSS (cards, glass, copper, ticks), the unused strings and the 'checks' icon are gone. Clean itself is unchanged: black and white bubbles with the tail, kit rows with a 56 px avatar and the actions in their own column, faces in the header and beside runs, read line only from server data, swipe to reply, our own chat backgrounds (kept, a separate choice: chat.bg). Feed and Together keep their content inside the look's root (44 px taps). Also in this commit: chatRedraw keeps its tr() pass - without it a thread redrawn after a send showed the hidden marks around people's words as boxes (regression test, red without the fix in en and uk). Tests: crew-look (classic draws today's screens; beta draws Clean with no switch on the page; names clear of buttons on SE/13/Pro Max x en/uk; marks), friends-long-names holds the classic list, state-persists keeps the chat background row. Shots: 76 screens (SE/13/Pro Max, dark/light, en/uk; Feed, Friends, Chats, Together, conversation, keyboard + reply, background sheet), 0 findings, nothing under the tab bar.",
    "at": 1797200459987
+  },
+  {
+   "n": 61,
+   "id": "vm-9455-1797200814751",
+   "who": "vm:9455",
+   "head": "d5adb68cd8a70b6c0e0860420a2adc10b6579a12",
+   "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
+   "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
+   "at": 1797200816408
   }
  ],
  "holder": {
