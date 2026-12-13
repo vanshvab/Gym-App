@@ -1,5 +1,5 @@
 {
- "next": 35,
+ "next": 36,
  "tickets": [
   {
    "n": 31,
@@ -36,6 +36,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "P0 background redraw (Ivan, 13 Dec, four iPhone recordings): photos blinked every 4.4 s, the Today strip snapped back to its first card, 'Day by day' closed by itself. Root cause traced and reproduced with a stand-in server: a loop in the sync. syncPushShrinks stops a push that would shorten a history this device remembers holding; when that remembered count could never be met again (the records gone from the account too), every push found the same gap, pulled the account's copy, called renderBg - a full rebuild of #view - and pushed, which scheduled the next push 4 s later: a full rebuild every ~4.4 s for as long as the app was open. Fixed in layers: data/sync.js - after the account's copy is merged, the remembered counts are lowered to what exists (nobody holds more; noted in ST.synclog), and renderBg runs after a pull, a 409 or that fix-up only when what the screen shows changed (syncShown: the state without the cloud session and the sync log). app.js (the render layer, minimal): a background redraw no longer rebuilds - viewPut/viewMorph compare the new drawing with the last one (kept as parsed markup, v.__prev) node by node and put in only what differs; a node drawn the same is the node already on screen, so a loaded picture, a strip's offset and an opened section stay; the body map's counter id (bm<n>) is not a difference (VIEW_VOLATILE; the lint baselines name those ids, so body.js keeps its counter); the pinned switch docked in the app bar (segDock) is put back at its mark first; render() for a tap is unchanged. ui/kit.js: segDock leaves a comment mark where the switch stood; a segmented strip kept by the redraw does not scroll back to its chosen button. test/background-steady.test.js through the running app on Ivan's real history and real photos, signed in against a stand-in /api/state, new design, en and uk: 15 s with an unreachable count - the account asked once, the screen redrawn once (was every 4.4 s); on Health, Sport, Food, Analytics, More and Body a background redraw keeps every node (no picture fetched again), every strip's offset, every opened section, no layout shift; after a weigh-in arrives only the part showing it is new. Red on main (26 failures), green after; each layer mutation-checked. Also test/tr-engine.test.js: the cost check is a ratio only - an absolute 400 ms bound failed under the full suite (498 ms vs the expression's 7 829 ms).",
    "at": 1797183378173
+  },
+  {
+   "n": 35,
+   "id": "vm-27977-1797183661885",
+   "who": "vm:27977",
+   "head": "eacc67d0cbf0063b967c7a13a9af5c3febd0852c",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
+   "at": 1797183663886
   }
  ],
  "holder": {
