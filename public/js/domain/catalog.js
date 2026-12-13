@@ -962,3 +962,6 @@ function repRange(ex){
   if(ex.t==='compound')return[8,12];
   return[10,20];
 }
+
+/* The Worker (worker/mcp.js) reads which movements carry the lifter's weight. */
+if(typeof module!=='undefined'&&module.exports)module.exports={BWF,ASSIST};

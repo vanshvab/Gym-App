@@ -26,6 +26,14 @@
 import { randomHex, sha256Raw, sha256Hex, b64url, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+/* A set is read by the app's own rules, not a copy of them: what counts as a
+   work set, its reps in reserve, the load it put on the body (the lifter's
+   weight on a pull-up or a dip) and the estimated 1RM — so the number Claude
+   is given is the number on the progress screen (audit A5, one function per
+   number). */
+import SETS from '../public/js/domain/stimulus.js';
+import LOAD from '../public/js/domain/load.js';
+import CATBW from '../public/js/domain/catalog.js';
 
 const now = () => Date.now();
 const MCP_REQ_TTL = 10 * 60 * 1000, MCP_CODE_TTL = 60 * 1000;
@@ -338,7 +346,20 @@ function exName(st) {
   const custom = {}; (Array.isArray(st.customEx) ? st.customEx : []).forEach(e => { if (e && e.id) custom[e.id] = e.name || e.en || e.id; });
   return id => custom[id] || String(id || '').replace(/^s_/, '').replace(/_/g, ' ');
 }
-const e1rm = (w, r) => w > 0 && r > 0 && r <= 15 ? r1(w * (1 + r / 30)) : null;   // Epley
+/* The best work set of one exercise in one session by estimated 1RM, the way
+   domain/meso.js topSet() picks it: load with the lifter's weight where the
+   movement carries it (the weigh-in nearest the day), Epley with RIR. */
+function bestSet(st, exId, sets, date) {
+  const bw = st.profile && Array.isArray(st.profile.bw) ? st.profile.bw.filter(b => b && DAY.test(b.date || '')) : [];
+  const f = +CATBW.BWF[exId] || 0, body = f ? LOAD.bwNearest(bw, date) : 0;
+  let best = null, top = -1;
+  sets.forEach(x => {
+    const L = LOAD.loadFrom(+x.w || 0, f, !!CATBW.ASSIST[exId], body);
+    const e = SETS.e1rm(L, +x.reps || 0, SETS.setRIR(x));
+    if (e > top) { top = e; best = { set: x, load: L, e1rm: e }; }
+  });
+  return best;
+}
 function sessionsOf(st) {
   const isGone = gone(st);
   return (Array.isArray(st.sessions) ? st.sessions : []).filter(s => s && DAY.test(s.date || '') && !isGone('sess', s.id));
@@ -376,19 +397,22 @@ const TOOLS = [
       return { range: r, sessions: ss.map(s => sessionOut(st, s)) };
     } },
   { name: 'get_exercise_history', title: 'One exercise over time',
-    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best set and estimated 1RM (Epley) per session, newest first.',
+    description: 'Every session of one exercise (name or part of it, e.g. "bench"): best work set and estimated 1RM per session, newest first. 1RM = Epley with reps in reserve, kg × (1 + (reps + RIR) / 30); on a bodyweight movement load_kg includes the lifter\'s weight that day.',
     schema: { type: 'object', properties: { exercise: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 200 } }, required: ['exercise'], additionalProperties: false },
     run(st, a) {
       const q = String(a.exercise || '').trim().toLowerCase(); if (!q) throw new Error('exercise is required');
       const nm = exName(st), lim = Math.max(1, Math.min(200, +a.limit || 60)), rows = [], names = new Set();
       sessionsOf(st).sort((x, y) => x.date < y.date ? 1 : -1).forEach(s => (s.entries || []).forEach(e => {
         const n = nm(e.exId); if (n.toLowerCase().indexOf(q) < 0 && String(e.exId).toLowerCase().indexOf(q) < 0) return;
-        const sets = (e.sets || []).filter(x => x && x.done !== false && !x.warm && +x.reps > 0);
+        const sets = (e.sets || []).filter(x => SETS.isWork(x) && +x.reps > 0);
         if (!sets.length) return;
         names.add(n);
-        const best = sets.reduce((b, x) => (e1rm(+x.w, +x.reps) || 0) > (e1rm(+b.w, +b.reps) || 0) ? x : b, sets[0]);
-        rows.push({ date: s.date, exercise: n, sets: sets.length, best_set: { kg: +best.w || 0, reps: +best.reps }, e1rm_kg: e1rm(+best.w, +best.reps),
-          volume_kg: Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0)) });
+        const b = bestSet(st, e.exId, sets, s.date), rir = SETS.setRIR(b.set);
+        rows.push(Object.assign({ date: s.date, exercise: n, sets: sets.length,
+          best_set: Object.assign({ kg: +b.set.w || 0, reps: +b.set.reps }, rir != null ? { rir } : {}) },
+          b.load !== (+b.set.w || 0) ? { load_kg: r1(b.load) } : {},
+          { e1rm_kg: b.e1rm > 0 ? r1(b.e1rm) : null,
+            volume_kg: Math.round(sets.reduce((v, x) => v + (+x.w || 0) * (+x.reps || 0), 0)) }));
       }));
       return { matched: [...names], history: rows.slice(0, lim) };
     } },

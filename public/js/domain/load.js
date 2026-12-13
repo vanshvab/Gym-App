@@ -34,10 +34,19 @@ function bwOn(date){
   const l=(ST.profile&&ST.profile.bw)||[];
   if(!l.length)return 0;
   if(!date)return l[0].kg;                       // the list is newest first
-  const t=new Date(date+'T00:00:00').getTime();
   /* Each weigh-in's time read once per state (stMemo), not once per set: a
      whole history asks this for every one of its 4 000 sets (perf, 11 Dec). */
-  const ts=stMemo('bwTimes',[],function(){return l.map(function(x){return new Date(x.date+'T00:00:00').getTime()})});
+  return bwNearest(l,date,stMemo('bwTimes',[],function(){return bwTimes(l)}));
+}
+/* The weigh-in nearest a day, from a list newest first (the first of two
+   equally near wins); `ts` is bwTimes(list), passed in so a caller can keep
+   it. Pure: worker/mcp.js uses it on the synced state. */
+const bwTimes=l=>l.map(function(x){return new Date(x.date+'T00:00:00').getTime()});
+function bwNearest(l,date,ts){
+  if(!l||!l.length)return 0;
+  if(!date)return l[0].kg||0;
+  const t=new Date(date+'T00:00:00').getTime();
+  ts=ts||bwTimes(l);
   let best=l[0],bd=Infinity;
   for(let i=0;i<l.length;i++){
     const d=Math.abs(ts[i]-t);
@@ -64,9 +73,16 @@ const ASST_FLOOR=0.1;
 
 /* The load one logged set put on the body. */
 function loadOf(set,exId,date){
-  const w=(set&&set.w)||0, p=bwPart(exId,date);
+  const f=exBwf(exId);
+  return loadFrom((set&&set.w)||0,f,exAsst(exId),f?bwOn(date):0);
+}
+/* The rule itself, pure: logged weight w, the movement's bodyweight share
+   bwf (catalog.js BWF), whether the weight is assistance, and the lifter's
+   weight that day. Shared with worker/mcp.js. */
+function loadFrom(w,bwf,asst,bodyKg){
+  const p=bwf>0?bwf*(bodyKg||0):0;
   if(!p)return w;
-  return exAsst(exId)?Math.max(p*ASST_FLOOR,p-w):p+w;
+  return asst?Math.max(p*ASST_FLOOR,p-w):p+w;
 }
 
 /* The same, for a caller that may not know the movement or the day. Without
@@ -88,3 +104,6 @@ function extFor(L,exId,date){
    The suggestion engine asks, because a movement whose load it cannot lower
    below bodyweight needs a different rule. */
 const hasBwPart=(exId,date)=>bwPart(exId,date)>0;
+
+/* The Worker (worker/mcp.js) works out a set's load by these same rules. */
+if(typeof module!=='undefined'&&module.exports)module.exports={bwNearest,loadFrom};

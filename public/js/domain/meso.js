@@ -247,7 +247,8 @@ const mesoFinished=m=>!m.plain&&weekDone(m,totalWeeks(m));
 function closeWeek(m,w){m.closed=m.closed||{};m.closed[w]=1;plainExtend(m,w+1);return save()}
 
 /* ---------- performance of a set ---------- */
-const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
+/* e1rm(load, reps, rir) lives in domain/stimulus.js beside setRIR and isWork,
+   so the Claude connector (worker/mcp.js) estimates a 1RM by the same rule. */
 /* The best set of one exercise in one session, by estimated 1RM. `date` lets
    load.js add the lifter's own weight where the movement carries it: without
    it a weighted pull-up is judged on the belt alone (see load.js). The

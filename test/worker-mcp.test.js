@@ -133,11 +133,13 @@ const ANNA={v:2,profile:{name:'Anna',goal:'bulk',sex:'f',born:1994,height:168,
     is(r.sessions[0].exercises.map(e=>e.exercise),['bench press','Hip thrust machine']);
     is(r.sessions[0].exercises[0].sets[0],{kg:40,reps:10,warmup:true});
   });
-  await t('one exercise over time: best set by Epley, warm-ups out — 100 kg x 5 is 116.7, 90 x 6 is 108',async()=>{
+  await t('one exercise over time: best set by Epley with RIR, warm-ups out — 100 kg x 5 at RIR 1 is 120, 90 x 6 at RIR 2 is 114',async()=>{
     const r=(await call(T.access_token,'get_exercise_history',{exercise:'bench'})).structuredContent;
-    /* 100*(1+5/30)=116.67; 95*(1+6/30)=114: the 100 x 5 is the best set. Volume 100*5+95*6=1070. */
-    is(r.history,[{date:'2026-12-07',exercise:'bench press',sets:2,best_set:{kg:100,reps:5},e1rm_kg:116.7,volume_kg:1070},
-      {date:'2026-11-30',exercise:'bench press',sets:1,best_set:{kg:90,reps:6},e1rm_kg:108,volume_kg:540}]);
+    /* The app's rule (domain/stimulus.js e1rm): reps in reserve count as reps.
+       100*(1+(5+1)/30)=120; 95*(1+(6+1)/30)=117.17: the 100 x 5 is the best set.
+       90*(1+(6+2)/30)=114. Volume 100*5+95*6=1070. Bench carries no bodyweight: no load_kg. */
+    is(r.history,[{date:'2026-12-07',exercise:'bench press',sets:2,best_set:{kg:100,reps:5,rir:1},e1rm_kg:120,volume_kg:1070},
+      {date:'2026-11-30',exercise:'bench press',sets:1,best_set:{kg:90,reps:6,rir:2},e1rm_kg:114,volume_kg:540}]);
   });
   await t('food: 200 g yogurt at 150/100 g plus 100 g rice at 130 is 430 kcal and 22.7 g protein; the deleted cake does not count',async()=>{
     const r=(await call(T.access_token,'get_nutrition',{from:'2026-12-08',to:'2026-12-08'})).structuredContent;
