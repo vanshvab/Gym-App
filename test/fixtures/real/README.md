@@ -79,3 +79,4 @@ De-identified how:
 - free-text notes, the profile name, height, neck and any e-mail blanked; uid = 1;
 - the sexual-activity columns zeroed (a reader must never select them);
 - the obfuscated `1.user` / `1.period` / `1.note` emptied; SQLite vacuumed, no free pages.
+`test/cycle-import.test.js` reads it through the real reader and checks every number against Python sqlite3.
