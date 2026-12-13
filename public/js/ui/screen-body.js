@@ -141,6 +141,9 @@ function bodyTape(){
     '<button class="btn block primary" onclick="msSheet()">'+icon('ruler',18)+esc(tr('Перші заміри'))+'</button></div>';
   const prevAll=ms[1]?ms[1].date:null;
   h+='<div class="mshead">'+esc(t('body.msLatest',{date:fmtD(cur.date)}))+(prevAll?' · '+esc(t('body.msVs',{date:fmtD(prevAll)})):'')+'</div>';
+  /* a check-in on a water day of the cycle says so (ui/screen-cycle.js; rule E) */
+  const cyt=typeof cycleTapeNote==='function'?cycleTapeNote(cur.date):'';
+  if(cyt)h+='<p class="tiny dim">'+esc(cyt)+'</p>';
   h+='<div class="msgrid">'+MS_MAIN.filter(k=>cur[k]!=null).map(function(k){
     const s=msSeries(k), c=s[0], p=s[1], tone=msTone(k,c,p);
     const d=p?Math.round((c.v-p.v)*10)/10:null;
