@@ -119,7 +119,16 @@ function literalDeps(test){
   return out;
 }
 
-const queue=files.slice().sort((a,b)=>(known[b]||5000)-(known[a]||5000));
+/* A test that measures time or frames (a performance budget, an animation
+   frame by frame) says in its first lines  @serial: <why>  and runs after
+   the parallel ones, alone: measured next to two other browsers it measures
+   the load, not the app (12 Dec: tr-engine's 400 ms budget and
+   logger-keyboard's glide check went red in batches and green alone). */
+function isSerial(file){
+  try{return /^\s*@serial:/m.test(fs.readFileSync(path.join(ROOT,file),'utf8').split('\n').slice(0,40).join('\n'))}catch(e){return false}
+}
+const serial=files.filter(isSerial);
+const queue=files.filter(f=>!serial.includes(f)).sort((a,b)=>(known[b]||5000)-(known[a]||5000));
 
 function verdict(out){
   const lines=out.split('\n').filter(l=>/^SKIP|passed, \d+ failed/.test(l));
@@ -183,6 +192,7 @@ function runOne(file){
   await Promise.all(Array.from({length:Math.min(JOBS,queue.length)},async()=>{
     while(queue.length)await runOne(queue.shift());
   }));
+  for(const f of serial){console.log('alone (@serial): '+f);await runOne(f)}
   /* A timeout with three at a time is run once more, alone. */
   const slow=results.filter(r=>!r.ok&&r.timedOut);
   for(const r of slow){
