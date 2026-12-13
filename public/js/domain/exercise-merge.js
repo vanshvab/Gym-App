@@ -30,6 +30,10 @@
 
 /* old id -> kept id, sorted by old id. */
 const EX_MERGED={
+  /* D-K audit, 13 Dec: both are the curl between two high pulleys with the arms out to the
+     sides (the legacy text of each says so, both show free-exercise-db Overhead_Cable_Curl,
+     same muscles, equipment and Garmin curl). High Cable Curl keeps its checked technique. */
+  s_overhead_cable_curl:'s_high_cable_curl',
 };
 
 /* What was folded at load: [{id, name, uk, to}] — the old id, its English and

@@ -183,7 +183,7 @@ function bootSync(){
   return ctx.__api;
 }
 
-t('mechanism, self-check: an empty map changes nothing and leaves the catalogue whole',()=>{
+t('mechanism, self-check: a map that names nothing in the state leaves the state and the catalogue as they were',()=>{
   const {A}=owner(); const before=JSON.stringify(A.ST), n=A.CAT.length;
   is(A.normalizeExMerged(),false,'normalize: ');
   is(JSON.stringify(A.ST),before,'state: ');

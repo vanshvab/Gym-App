@@ -31,6 +31,9 @@ const EXT_STEPS=[id=>'exd.s1.'+id,id=>'exd.s2.'+id,id=>'exd.s3.'+id,id=>'exd.s4.
 const EXT_MISTAKES=[id=>'exd.m1.'+id,id=>'exd.m2.'+id,id=>'exd.m3.'+id,id=>'exd.m4.'+id];
 const EXT_NAME=id=>'exn.name.'+id;
 const EXT_FIND=id=>'exn.find.'+id;
+/* Words that must NOT find the movement (a wrong search word, or an old name that
+   described another variant): [en words, uk words], comma separated. */
+const EXT_DROP=id=>'exn.drop.'+id;
 
 /* The keyed text of one movement as {en:{d,t,m,s}, uk:{…}}, or null when it has none. */
 function exText(id){
@@ -54,12 +57,17 @@ function exTextApply(){
       n++;
     }
     if(typeof EXN==='undefined')return;
-    const nm=STR[EXT_NAME(id)], fd=STR[EXT_FIND(id)];
-    if(!nm&&!fd)return;
+    const nm=STR[EXT_NAME(id)], fd=STR[EXT_FIND(id)], dr=STR[EXT_DROP(id)];
+    if(!nm&&!fd&&!dr)return;
     const was=EXN[id]||['',''], words=[was[1]];
     if(nm&&nm.uk&&was[0]&&nm.uk!==was[0])words.push(was[0]);   // the old name stays findable
     if(fd)words.push(fd.en,fd.uk);
-    EXN[id]=[nm&&nm.uk?nm.uk:was[0],words.filter(Boolean).join(', ')];
+    const key=w=>String(w).toLowerCase().replace(/\s+/g,' ').trim();
+    const drop=new Set(dr?[dr.en,dr.uk].join(',').split(',').map(key).filter(Boolean):[]);
+    const list=[];
+    words.filter(Boolean).join(',').split(',').map(w=>w.trim()).forEach(w=>{
+      if(w&&!drop.has(key(w))&&list.every(x=>key(x)!==key(w)))list.push(w)});
+    EXN[id]=[nm&&nm.uk?nm.uk:was[0],list.join(', ')];
   });
   return n;
 }

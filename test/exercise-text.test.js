@@ -61,6 +61,15 @@ t('the corrected name replaces the old one, which stays findable, and exn.find a
   if(w.indexOf(oldName)<0)throw new Error('the old name "'+oldName+'" is no longer a search word: '+w);
   if(w.indexOf('parallel bar dip')<0||w.indexOf('паралельні бруси')<0)throw new Error('exn.find words missing: '+w);
 });
+t('exn.drop takes a wrong word away, the old name included, in either alphabet',()=>{
+  const was=plain.EXN[ID][1].split(',').map(w=>w.trim()).filter(Boolean);
+  if(!was.length)throw new Error('the test movement has no search words to drop');
+  const D=boot({exd:KEYS.exd,exn:Object.assign({},KEYS.exn,{['drop.'+ID]:[was[0].toUpperCase(),oldName]})});
+  const w=D.EXN[ID][1].split(',').map(x=>x.trim());
+  if(w.some(x=>x.toLowerCase()===was[0].toLowerCase()))throw new Error('"'+was[0]+'" still a search word: '+w);
+  if(w.indexOf(oldName)>=0)throw new Error('the dropped old name is still a search word: '+w);
+  if(w.indexOf('parallel bar dip')<0)throw new Error('a word that was not dropped went too: '+w);
+});
 t('no strings loaded: nothing changes',()=>{is(plain.exTextApply(),0);is(plain.exDetail(ID,'en'),legacy)});
 
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
