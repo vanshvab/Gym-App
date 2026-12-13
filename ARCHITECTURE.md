@@ -200,6 +200,7 @@ public/
 | `data/garmin.js` | Архів Garmin: з zip у `ST.activities` і `ST.daily`, скасування |
 | `data/garmin-link.js` | Пам'ять відповідності «вправа годинника → наша» (`ST.exAliases`, з `at`, синхронізується), кандидати, пропозиція нової вправи |
 | `data/zip.js` | Zip на пристрої: лише потрібні записи, zip у zip, zip64 |
+| `data/cycle-import.js` | Cycle import on the device: sniff by bytes, Period Calendar .pc reader (cloud.db through sql.js, named columns only), merge plan where her own entry wins |
 | `data/i18n.js` | Старий словник `DICT` (укр → англ) для екранів, ще не переведених на ключі |
 | `data/strings/*.js` | Тексти за ключами для `t()`, по областях |
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
