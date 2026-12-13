@@ -1,5 +1,5 @@
 {
- "next": 57,
+ "next": 58,
  "tickets": [
   {
    "n": 53,
@@ -27,6 +27,15 @@
    "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
    "subject": "Science sources register (docs/science/sources.md) and its @source guard",
    "at": 1797196754100
+  },
+  {
+   "n": 57,
+   "id": "vm-27385-1797197662529",
+   "who": "vm:27385",
+   "head": "c909db923cc7f2e7c1d4a596fe5c256cb7cb302a",
+   "base": "ab0c6b6d30cf04f5182bfdc9575b87a2146aa2f9",
+   "subject": "Exercise card: a movement with a verified technique video shows the video alone - Ivan, 13 Dec, on Dumbbell Bench Press: 'If there is a video, the photo is not needed.' The photo frames stay for movements without a video. After the tap the box shows the video's own first frame (i.ytimg.com, only after the tap, img-src + privacy line in both languages) under the player in the same grid cell, so nothing flashes or moves. test/exercise-card.test.js, en/uk: video-only card, photo kept where there is no video, poster and player in one cell with the box and the text below unmoved; and at the end of the card the last line stands above the running-workout bar and the tab bar (old design and beta, iPhone SE and 13, with and without a workout) - measured fine today, guarded now. Mutation-checked (frames back, haswk padding removed, poster removed: all red). screen-exercise.js (Training zone) one condition; CSP/privacy/docs-match (Security zone) only the YouTube poster host.",
+   "at": 1797197664394
   }
  ],
  "holder": {
