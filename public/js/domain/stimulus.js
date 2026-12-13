@@ -56,6 +56,11 @@ function setRIR(s){
 /* Reps for a lift; seconds or kilometres for a hold or cardio. */
 const isWork=s=>!!(s&&s.done&&!s.warm&&(s.reps>0||s.sec>0||s.km>0)&&!s.odd);
 const workSets=en=>((en&&en.sets)||[]).filter(isWork);
+/* Estimated one-rep max: Epley, w × (1 + reps/30), with the reps left in
+   reserve counted as reps the lifter could still have done — 100 kg × 5 at
+   RIR 1 is 100 × (1 + 6/30) = 120 kg. The one rule for every 1RM the app and
+   its Claude connector show (worker/mcp.js imports this file). */
+const e1rm=(w,reps,rir)=>w>0?w*(1+(reps+(rir||0))/30):0;
 
 function stimOfSet(s){
   if(!isWork(s))return 0;
@@ -82,3 +87,6 @@ function stimIn(from,to){
   ST.sessions.filter(s=>s.date>=from&&s.date<to).forEach(s=>{const x=sessionStim(s);out.stim+=x.stim;out.rated+=x.rated;out.unrated+=x.unrated});
   return out;
 }
+
+/* The Worker (worker/mcp.js) reads a set by these same rules. */
+if(typeof module!=='undefined'&&module.exports)module.exports={setRIR,isWork,e1rm};
