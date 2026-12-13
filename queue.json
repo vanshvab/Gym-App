@@ -1,5 +1,5 @@
 {
- "next": 63,
+ "next": 64,
  "tickets": [
   {
    "n": 58,
@@ -36,6 +36,15 @@
    "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
    "subject": "Analytics > Gym: the chart and exercise switches no longer move the page; Progress by exercise opens on a tap and says what 'too few' counted",
    "at": 1797203316358
+  },
+  {
+   "n": 63,
+   "id": "vm-14270-1797203787248",
+   "who": "vm:14270",
+   "head": "bdf2ea4082ce85f2c33ecae7d753b7a7d1473c1f",
+   "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
+   "subject": "Main red under load, no ticket blocked for it (P0, 13 Dec 22:41: 'Food: a phase can be planned from a later day' was blocked as 'main itself fails logger-keyboard, ship-queue, week-build'; all three pass on ab0c6b6 alone and with two CPU burners - they measured a loaded holder machine, not main). week-build: the 5 ms budget is the CPU time the walk used (process.cpuUsage) and the test is @serial (5.7 ms on the clock inside the batch, 2.1 alone; a 1e7-step loop in weekBuild still turns it red: 26.3 ms CPU). logger-keyboard: a leap is most of the glide in one frame of ordinary length (<=34 ms); a frame the machine delayed is the load, and too few ordinary frames to judge is said so (an instant scroll still fails every device). ship-queue test: stale windows of 20 s that a loaded holder's beats keep (4 s let a live holder be taken over). ship-queue.js: when main seems to fail but main's exact tree passed the full suite when it was pushed, nobody is blocked - the tickets stay queued and the session steps aside (SHIP_QUEUE_COOLDOWN, 600 s) for another holder; new check + mutation (guard off -> the good ticket is blocked, red). ship-queue.test.js 14 checks.",
+   "at": 1797203788357
   }
  ],
  "holder": {
