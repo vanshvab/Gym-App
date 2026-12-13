@@ -1,5 +1,5 @@
 {
- "next": 50,
+ "next": 51,
  "tickets": [
   {
    "n": 34,
@@ -126,6 +126,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Friends rows: 44px actions, long-names test follows the kit rows",
    "at": 1797188750333
+  },
+  {
+   "n": 50,
+   "id": "vm-24281-1797189180723",
+   "who": "vm:24281",
+   "head": "40d7df4b99b97edcfa741da7a2aafce6bad689a6",
+   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
+   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
+   "at": 1797189181617
   }
  ],
  "holder": {
