@@ -45,7 +45,9 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } cat
     const d = Object.fromEntries(CSP.split('; ').map(x => [x.split(' ')[0], x.split(' ').slice(1).join(' ')]));
     const same = { 'default-src': "'self'", 'script-src': "'self' 'unsafe-inline' 'wasm-unsafe-eval'", 'style-src': "'self' 'unsafe-inline'",
       'font-src': "'self'", 'connect-src': "'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:",
-      'worker-src': "'self' blob:", 'media-src': "'self' blob:", 'manifest-src': "'self'", 'frame-ancestors': "'none'",
+      'worker-src': "'self' blob:", 'media-src': "'self' blob:",
+      /* the technique video: YouTube's privacy-enhanced player, framed only after a tap */
+      'frame-src': 'https://www.youtube-nocookie.com', 'manifest-src': "'self'", 'frame-ancestors': "'none'",
       'base-uri': "'self'", 'form-action': "'self'", 'object-src': "'none'" };
     if (d['img-src'] !== "'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org") throw new Error('img-src: ' + d['img-src']);
     for (const [k, v] of Object.entries(same)) if (d[k] !== v) throw new Error(k + ' changed: ' + d[k]);
