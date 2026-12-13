@@ -1,5 +1,5 @@
 {
- "next": 41,
+ "next": 42,
  "tickets": [
   {
    "n": 34,
@@ -63,6 +63,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "docs/team/specs + rule E + Period Calendar fixture (docs and fixture only). Rule E, one ecosystem (Ivan 13 Dec 18:26): a feature is not done until its data is imported, exported, synced and used everywhere it makes sense, DoD (a)-(e); written into docs/team/hierarchy.md and a short line in CLAUDE.md. Copies of project docs into docs/team/specs/: cycle-tracking.md (version of 18:25), strategy-phase-start.md, catalogue-no-duplicates.md, one-ecosystem-rule.md, period-calendar-fixture.md. areas.md gets Cycle tracking as its own area (ui/screen-cycle.js, new domain/cycle.js). test/fixtures/real/period-calendar-deidentified.pc decoded from the project doc's base64; SHA-256 d2081161...b05d matches; checked: 58 period rows 20151219..20260425, 24 notes, sexual-activity columns zero, notes and name blank. No app code, no settings, no secrets.",
    "at": 1797184832827
+  },
+  {
+   "n": 41,
+   "id": "vm-18235-1797184984234",
+   "who": "vm:18235",
+   "head": "7faa2f474f997c0ed558d6495445b90f9b72a03a",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Import: one import job is one request for the per-minute AI guard, and scanned PDFs are read page by page as pictures (coordinator, 12 Dec 00:03, items 2 and 3).",
+   "at": 1797184985928
   }
  ],
  "holder": {
