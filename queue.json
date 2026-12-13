@@ -1,5 +1,5 @@
 {
- "next": 38,
+ "next": 39,
  "tickets": [
   {
    "n": 34,
@@ -36,6 +36,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Fitness and Fatigue no longer start a history as if every earlier day were a rest day (A3 audit D3). Both averages started at 0 on the first day with load, so at a steady load Form read -60 % on day 42 ('tired', with the 'Fatigue high for long' warning the deload signal takes as recovery evidence without a watch) and 'building' until day 101; on the owner's real history (an archive that starts mid-season) days 42-120 read 'tired' on 36 mornings and warned on 30. Each average is now divided by the weight its history has had, 1 - (1 - k)^n after n days - the standard correction of an exponential average started at zero (Kingma & Ba 2015, section 3) - which makes it the weighted average of the loads actually seen; a constant load reads Form 0, and the plain model returns within months (under 0.1 % at 300 days). Owner's days 42-120 now: 3 tired mornings, 0 warnings. Test train-load-start: a steady load (by hand: Fitness = Fatigue = the load), a real step up still reads as work, the owner's 938 days against the corrected walk written out in the test; red on the old code (3 of 3), mutations (no correction, morning off by a day) red. train-load and train-load-real walks take the correction (day 42 of 100 a day: 100 and 100, by hand). load-model.md 2.4 says so.",
    "at": 1797184664964
+  },
+  {
+   "n": 38,
+   "id": "vm-16273-1797184774825",
+   "who": "vm:16273",
+   "head": "054a3eb2f3f6fd92a7a4f32cc538d592db4b59c6",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "startPlan: a program brought over with its weeks written out keeps the author's sets (algorithm audit A1, P1-5 follow-up after rebasing onto T50). T50 (13163de) starts an imported block through startPlan with each slot's sets per working week (wk, dlw); P1-5 applies an accepted learned start in startPlan, and changeMuscleSets writes the new count into every week of a slot, so an imported 3,3,4,4 ramp became 2,2,2,2. A plan whose slots carry wk now starts exactly as written; learned starts still apply to every other block. Test: test/learn-start-applied.test.js - the library Upper/Lower week with a written ramp and an accepted back start: every slot's weeks as written (red before: a back slot flattened to 2,2,2,2); mutation (guard removed) red. The harness also loads data/foods.js, which domain/food-base.js now requires (0c9fd33).",
+   "at": 1797184776124
   }
  ],
  "holder": {
