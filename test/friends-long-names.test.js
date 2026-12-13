@@ -19,8 +19,8 @@ const SEED="const c=CL();c.token='t';c.user={handle:'ivan',name:'Ivan'};TAB='cre
     const pg=P.page;
     await t(lang+' '+vw[0]+': long names clip, the button stays whole and >= 44 px, no sideways scroll',async()=>{
       await pg.evaluate(SEED);await pg.waitForTimeout(300);
-      const r=await pg.evaluate(()=>({sx:document.documentElement.scrollWidth-innerWidth,rows:[...document.querySelectorAll('.frow')].map(x=>{
-        const b=x.querySelector('.btn'),rr=x.getBoundingClientRect(),bb=b.getBoundingClientRect(),nm=x.querySelector('.nm'),h=x.querySelector('.tiny'),a=x.querySelector('.ava,.avatar,[class*=ava]');
+      const r=await pg.evaluate(()=>({sx:document.documentElement.scrollWidth-innerWidth,rows:[...document.querySelectorAll('.crewrow')].map(x=>{
+        const b=x.querySelector('.btn'),rr=x.getBoundingClientRect(),bb=b.getBoundingClientRect(),nm=x.querySelector('.k-label'),h=x.querySelector('.k-sub'),a=x.querySelector('.ava,.avatar,[class*=ava]');
         const lh=e=>parseFloat(getComputedStyle(e).lineHeight)||16;
         return{btnIn:bb.right<=rr.right+1&&bb.left>=rr.left-1,btnH:bb.height,btnOneLine:b.scrollHeight<=bb.height+1&&getComputedStyle(b).whiteSpace==='nowrap',
           nameOneLine:nm.getBoundingClientRect().height<=lh(nm)*1.5,codeOneLine:h.getBoundingClientRect().height<=lh(h)*1.5,
