@@ -83,7 +83,7 @@ const submit=d=>new Promise(res=>{
   p.on('close',code=>res({code,out}));
 });
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');if(JSON.parse(git(seed,'show','refs/q:queue.json')).tickets.length>=n)return}catch(e){}await sleep(250)}throw new Error('tickets not queued')};
+const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');if(JSON.parse(git(seed,'show','refs/q:queue.json')).tickets.length>=n)return}catch(e){}await sleep(250)}throw new Error('tickets not queued')};
 
 (async()=>{
   setHolder({id:'someone-else',who:'test',at:Date.now()});
@@ -178,7 +178,9 @@ const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origi
     });
   }
   {
-    const STALE_ENV=Object.assign({},ENV,{SHIP_QUEUE_STALE:'4',SHIP_LOCK_STALE:'4'});
+    /* 20 s: long enough that a live holder on a loaded machine (a beat every 2 s) is never taken
+       over (13 Dec: 4 s was, inside a merge-queue batch), short enough to wait for after the kill. */
+    const STALE_ENV=Object.assign({},ENV,{SHIP_QUEUE_STALE:'20',SHIP_LOCK_STALE:'20'});
     const X=clone('x'),Y=clone('y');
     write(X,'note-x.txt','x\n');git(X,'add','-A');git(X,'commit','-q','-m','X: a note');
     write(Y,'lib.js','exports.add=(a,b)=>a*b;\n');git(Y,'add','-A');git(Y,'commit','-q','-m','Y: breaks add');
@@ -191,7 +193,7 @@ const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origi
     const before=new Set(Object.keys(JSON.parse(git(seed,'show','refs/q:queue.json')).verdicts||{}));
     setHolder(null);
     let st=null,killed=null;
-    for(let i=0;i<240&&!killed;i++){
+    for(let i=0;i<960&&!killed;i++){
       await sleep(250);
       try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}catch(e){continue}
       if(Object.keys(st.verdicts||{}).some(k=>/^full:/.test(k)&&!before.has(k))&&st.holder){
@@ -216,6 +218,41 @@ const waitQueued=async n=>{for(let i=0;i<60;i++){try{git(seed,'fetch','-q',origi
       ok(!/a\*b/.test(fs.readFileSync(path.join(w3,'lib.js'),'utf8')),'the red change reached main');
       is(res.map(r=>r.subject.slice(0,1)+':'+r.state).sort(),['X:pushed','Y:dropped']);
       is(st.tickets.length,0,'tickets left');
+    });
+  }
+  /* 13 Dec, 22:41: a loaded holder judged three timing tests red on main and blocked a good ticket as "main
+     itself fails"; its author had to submit it again. Main's exact tree had passed the full suite when it was
+     pushed, so that run was not to be trusted: nobody is blocked, the ticket stays queued, the session steps
+     aside, and a later run on a machine that can judge pushes it. */
+  {
+    const MARK=path.join(dir,'machine-is-loaded');
+    const FENV=Object.assign({},ENV,{LOAD_MARK:MARK,SHIP_QUEUE_COOLDOWN:'3'});
+    const subF=d=>new Promise(res=>{const p=spawn(process.execPath,['scripts/ship-queue.js','submit'],{cwd:d,env:FENV});let out='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>out+=x);p.on('close',code=>res({code,out}))});
+    const T=clone('timing');
+    write(T,'test/timing.test.js',`if(require('fs').existsSync(process.env.LOAD_MARK||'')){console.log('FAIL over budget on a loaded machine');process.exit(1)}\n`);
+    git(T,'add','-A');git(T,'commit','-q','-m','T: a timing test');
+    const rt=await subF(T);
+    const Z=clone('zeta');write(Z,'note-z.txt','z\n');git(Z,'add','-A');git(Z,'commit','-q','-m','Z: a good ticket');
+    fs.writeFileSync(MARK,'');
+    const pz=subF(Z);
+    let st=null,stepped=false;
+    for(let i=0;i<400&&!stepped;i++){await sleep(250);
+      try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}catch(e){continue}
+      stepped=!st.holder&&st.tickets.some(t=>t.subject==='Z: a good ticket')&&Object.values(st.verdicts||{}).some(v=>v.state==='doubt');
+    }
+    fs.unlinkSync(MARK);
+    const rz=await pz;
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'));
+    const zres=Object.values(st.results).filter(r=>r.subject==='Z: a good ticket').map(r=>r.state);
+    check('main red on a machine that cannot judge, although main\'s tree passed: nobody is blocked, the ticket waits',()=>{
+      is(rt.code,0,'the timing test reached main');
+      ok(stepped,'the ticket did not stay queued with the holder stepping aside: '+rz.out.slice(-800));
+      ok(/not trusted/.test(rz.out),'no word of why: '+rz.out.slice(-800));
+      ok(!zres.includes('blocked'),'the good ticket was blocked');
+    });
+    check('a later run that can judge pushes it',()=>{
+      is(rz.code,0,'exit code: '+rz.out.slice(-800));
+      is(zres,['pushed']);
     });
   }
   if(fail)console.log('outputs: '+path.join(dir,'outputs.txt'));else fs.rmSync(dir,{recursive:true,force:true});

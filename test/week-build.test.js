@@ -1,6 +1,10 @@
 /* T43: the week assembly (domain/week-build.js) — the arrangement of a week from sessions per sport, held against the
    rules it claims to keep. The walker is the prototype's own (walk-week.js), unchanged but for the names; the expected
    rules are written in the file header of week-build.js, each with its source.
+   @serial: it holds the week to a time budget (5 ms, iPhone SE); next to other tests it measured the load (13 Dec,
+   22:41: 5.7 ms a week inside a merge-queue batch, 2.1 ms alone) and blocked a ticket as "main itself fails".
+   The budget is the CPU time the walk itself used (process.cpuUsage), which other processes on the machine do not
+   inflate the way they inflate the wall clock.
      node test/week-build.test.js */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const SRC=path.join(__dirname,'..','public','js','domain','week-build.js');
@@ -16,7 +20,7 @@ function walk(W){
   const fail=[];const must=(c,m,cfg)=>{if(!c&&fail.length<40)fail.push(m+'  '+JSON.stringify(cfg))};
   const GOALS=['muscle','lose','recomp','keep','perform','health'],LV=['new','mid','adv'];
   const DAYSETS=[[1,1,1,1,1,1,1],[1,1,1,1,1,1,0],[1,1,1,1,1,0,0],[1,0,1,0,1,1,0],[0,1,0,1,0,1,1],[1,1,0,1,1,0,1]];
-  let n=0,t0=Date.now(),clean=0,withRest=0,doubles=0;
+  let n=0,t0=Date.now(),c0=process.cpuUsage(),clean=0,withRest=0,doubles=0;
   function check(c){
     const r=weekBuild(c), r2=weekBuild(c);n++;
     const flat=[].concat.apply([],r.days), free=c.days.filter(Boolean).length, K=['strength','run','bike','swim'].filter(k=>(c.n[k]||0)>0);
@@ -68,7 +72,8 @@ function walk(W){
   }
   console.log('weeks built:',n,'·',Math.round((Date.now()-t0)/n*10)/10,'ms each · light weeks with no rule broken:',clean,'· weeks that kept a day off:',withRest,'· shared days checked:',doubles);
   console.log(fail.length?('FAILED '+fail.length+'\n'+fail.slice(0,14).join('\n')):'0 failed');
-  return{n,fail,clean,withRest,doubles,ms:(Date.now()-t0)/n};
+  const cpu=process.cpuUsage(c0);
+  return{n,fail,clean,withRest,doubles,ms:(Date.now()-t0)/n,cpuMs:(cpu.user+cpu.system)/1000/n};
 }
 let pass=0,failN=0;
 function t(name,f){try{f();pass++;console.log('ok  ',name)}catch(e){failN++;console.log('FAIL',name,'—',e.message)}}
@@ -80,7 +85,7 @@ t('the walker: every generated week keeps the rules it claims (0 violations)',()
   console.log('     weeks',r.n,'· ms each',Math.round(r.ms*10)/10,'· light weeks clean',r.clean,'· day off kept',r.withRest,'· shared days',r.doubles);
 });
 t('a week is assembled in under 5 ms on average over the walked weeks (the phone budget, iPhone SE)',()=>{
-  const r=walk(load(src));if(r.ms>5)throw new Error('mean '+r.ms.toFixed(1)+' ms a week');
+  const r=walk(load(src));if(r.cpuMs>5)throw new Error('mean '+r.cpuMs.toFixed(1)+' ms of CPU a week ('+r.ms.toFixed(1)+' ms on the clock)');
 });
 t('the same answers give the same week, and no clock or chance is read',()=>{
   if(/Math\.random|Date\.now|new Date/.test(src.replace(/\/\*[\s\S]*?\*\//g,'')))throw new Error('code reads the clock or chance');

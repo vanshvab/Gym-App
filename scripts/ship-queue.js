@@ -73,6 +73,8 @@ const TEST_CMD=process.env.SHIP_TEST_CMD||'node scripts/run-tests.js';
 const ME=`${os.hostname()}-${process.pid}-${Date.now()}`;
 const WHO=process.env.CLAUDE_SESSION_URL||`${os.hostname()}:${process.pid}`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const COOLDOWN=+(process.env.SHIP_QUEUE_COOLDOWN||600)*1000;
+let stepAsideUntil=0;   // this machine judged main red although main's exact tree passed: let another holder run
 const log=s=>console.log('[queue] '+s);
 
 function git(args,opt){return execFileSync('git',args,Object.assign({cwd:ROOT,encoding:'utf8',stdio:['pipe','pipe','pipe'],maxBuffer:1e8},opt||{}))}
@@ -263,6 +265,16 @@ async function serve(){
         await keep(null,{[key]:{state:red?'red':'green'}});
         return red};
       if(!files.length||await failsAt(0)){
+        /* Main red? Not if main's exact tree passed the full suite when it was pushed (13 Dec, 22:41: a loaded
+           holder judged three timing tests red on main and blocked a good ticket, whose author had to submit it
+           again). Then the run on THIS machine cannot be trusted: nobody is blocked, the tickets stay queued,
+           and this session steps aside so another holder judges them. */
+        const mainTree=treeOf(`${REMOTE}/main`), proved=verdict('full:'+mainTree);
+        if(proved&&proved.state==='green'){
+          log(`main's own tree (${mainTree.slice(0,7)}) passed the full suite when it was pushed, yet fails ${files.join(', ')} here: this machine's run is not trusted — nobody is blocked, the tickets stay queued and this session steps aside for ${COOLDOWN/1000} s`);
+          await keep(null,{['full:'+tree]:{state:'doubt'}});
+          stepAsideUntil=Date.now()+COOLDOWN;batch=[];break;
+        }
         const why=files.length?'main itself fails '+files.join(', ')+' — nothing in this batch is to blame':'the test run failed as a whole';
         const res={};for(const t of batch)res[t.id]={state:'blocked',log:why+'\n\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)};
         log('STOP: '+why);batch=[];await keep(res);break;
@@ -314,7 +326,7 @@ async function submit(){
       log(`#${n} ${r.state}:`);console.log(r.log||'');return 1;
     }
     if(!st.tickets.some(t=>t.id===id))throw new Error('ticket #'+n+' left the queue without a result');
-    if(!alive(st.holder)){
+    if(!alive(st.holder)&&Date.now()>=stepAsideUntil){
       let won=false;
       await mutate(s=>{if(alive(s.holder))return false;s.holder={id:ME,who:WHO,at:Date.now()};won=true},'ship queue: '+WHO+' holds it');
       if(won){log((st.holder?'took over a silent queue':'running the queue')+' — this session tests and pushes the batch');await serve();continue}
