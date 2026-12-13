@@ -135,6 +135,17 @@ const CONTROLS=[
    also:x=>{ok(!x.fresh,'the card still asks for a rate that was chosen');
             is(x.preset,'slow','the rate itself did not stick')}},
 
+  {name:'a phase planned to start next Monday (Food: Phase, When)',
+   /* Chosen the way the screen chooses it: the quick choice writes PH.start,
+      Save turns a later start into a plan (planPhase) and the running phase stays. */
+   do:"ST.profile.goal='cut';curPhase();NAV=[];phaseSheet();render();"+
+       /* the meals field shows what the lifter set elsewhere; this row is about the start */
+       "const m=document.querySelector('#ph_m');if(m)m.value=String(ST.settings.meals);"+
+       "phaseKind('maintain');phaseStartSet(addDays(today(),((8-new Date(today()+'T00:00:00').getDay())%7)||7));phaseSave();",
+   read:"({next:ST.food.phase.next?ST.food.phase.next.start:null,kind:ST.food.phase.kind,mon:addDays(today(),((8-new Date(today()+'T00:00:00').getDay())%7)||7)})",
+   also:x=>{is(x.next,x.mon,'the planned start did not stick');
+            is(x.kind,'cut','the running phase changed before its day')}},
+
   {name:'the daily targets that the rate recomputed',
    do:'',
    read:"({kcal:ST.food.goals.kcal,p:ST.food.goals.p})"},
