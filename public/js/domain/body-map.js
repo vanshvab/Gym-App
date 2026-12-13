@@ -126,16 +126,17 @@ const BODY_BANDS=[
   {k:'over', o:1,  over:1} /* above MRV */
 ];
 
-/* sets -> band for one group. Indirect sets count half, the way the volume
-   engine counts them. Returns null when the group was not trained at all. */
+/* direct sets -> band for one group, by the landmarks' one rule (volStatus, training.js), so the
+   picture and the bars beside it can never disagree: it used to add the half sets (and halve
+   them a second time), treat a landmark of 0 as missing (glutes at 2 sets drawn "under MEV")
+   and put exactly MAV in the band above (audit A1 P1-1: 89 of 530 real muscle-weeks).
+   null when the group got no direct sets; no landmarks known: the middle band. */
+const BODY_BAND_OF={below:0,prod:1,over:2,above:3};
 function bodyBand(k,sets){
   const n=+sets||0; if(!(n>0))return null;
-  const L=(typeof lm==='function'&&lm(k))||null;
-  if(!L)return BODY_BANDS[1];
-  if(n>(L.mrv||20))   return BODY_BANDS[3];
-  if(n>=(L.mav||12))  return BODY_BANDS[2];
-  if(n>=(L.mev||4))   return BODY_BANDS[1];
-  return BODY_BANDS[0];
+  if(!(typeof lm==='function'&&lm(k)))return BODY_BANDS[1];
+  const b=BODY_BAND_OF[volStatus(k,n)];
+  return b==null?null:BODY_BANDS[b];
 }
 
 /* Every group that has a drawn layer, for the tests and for a legend. */

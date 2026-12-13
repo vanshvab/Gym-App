@@ -18,17 +18,20 @@
 
    Layer rule: domain. No DOM. */
 
-/* {muscle: {plan, done}} for the workout. */
+/* {muscle: {plan, done, ind}} for the workout. plan and done are DIRECT sets — a set counts
+   1 for each muscle the movement is for; ind is the half set for each muscle it also uses.
+   Only the direct count is held against the landmarks (training.js, the rule at volumeOf):
+   adding the half sets made the sheet say "past MRV" for weeks every other screen shows inside
+   the range (audit A1 P0-1, A5 X3: 13 of 665 of the owner's real muscle-weeks). */
 function sessPlanVolume(d){
-  const out={};
+  const out={}, row=k=>out[k]||(out[k]={plan:0,done:0,ind:0});
   ((d&&d.entries)||[]).forEach(function(en){
     const ex=exById(en.exId); if(!ex||!exCountsVolume(ex))return;
     const sets=(en.sets||[]).filter(function(s){return s&&!s.warm&&!s.odd});
     if(!sets.length)return;
     const plan=sets.length, done=sets.filter(isWork).length;
-    const add=function(k,f){const o=out[k]||(out[k]={plan:0,done:0});o.plan+=plan*f;o.done+=done*f};
-    (ex.pri||[]).forEach(function(k){add(k,1)});
-    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)<0)add(k,0.5)});
+    (ex.pri||[]).forEach(function(k){const o=row(k);o.plan+=plan;o.done+=done});
+    (ex.sec||[]).forEach(function(k){if((ex.pri||[]).indexOf(k)<0)row(k).ind+=plan*0.5});
   });
   return out;
 }
@@ -51,18 +54,19 @@ function sessWeekOthers(d){
   return weekSessions(weekStart(d.date||today())).filter(function(s){return s.id!==d.id});
 }
 
-/* One row per muscle the workout trains, most sets first:
-   {k, plan, done, before, now, after, mev, mrv, over}
-     before  sets for k earlier this week (direct + half of indirect)
-     now     before + what is already done today
-     after   before + everything planned today
-     over    after goes past MRV */
+/* One row per muscle the workout trains or uses, most direct sets first:
+   {k, plan, done, before, now, after, mev, mrv, over, ind:{before, today}}
+     before  DIRECT sets for k earlier this week
+     now     before + direct sets already done today
+     after   before + every direct set planned today
+     over    after goes past MRV — the landmarks' own rule, volStatus(k, after) === 'above'
+     ind     the half sets, beside the count and never in it */
 function sessMuscleRows(d){
   const today=sessPlanVolume(d), v=volumeOf(sessWeekOthers(d));
   return Object.keys(today).filter(function(k){return MUS[k]}).map(function(k){
-    const L=lm(k)||{}, before=(v.dir[k]||0)+(v.ind[k]||0), t=today[k];
-    const mev=+L.mev||0, mrv=+L.mrv||0;
-    return{k:k,plan:t.plan,done:t.done,before:before,now:before+t.done,after:before+t.plan,
-      mev:mev,mrv:mrv,over:mrv>0&&before+t.plan>mrv};
-  }).sort(function(a,b){return b.plan-a.plan||b.before-a.before||(a.k<b.k?-1:1)});
+    const L=lm(k)||{}, before=v.dir[k]||0, t=today[k];
+    const mev=+L.mev||0, mrv=+L.mrv||0, after=before+t.plan;
+    return{k:k,plan:t.plan,done:t.done,before:before,now:before+t.done,after:after,
+      mev:mev,mrv:mrv,over:mrv>0&&volStatus(k,after)==='above',ind:{before:v.ind[k]||0,today:t.ind}};
+  }).sort(function(a,b){return b.plan-a.plan||b.before-a.before||(b.ind.today-a.ind.today)||(a.k<b.k?-1:1)});
 }

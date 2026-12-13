@@ -30,6 +30,7 @@ const ST={profile:{sex:'',goal:'bulk',lm:{}}};
 const sandbox={ST:ST,console:console};
 const src=[
   rd('domain/muscles.js'),
+  rd('domain/training.js'),   /* volStatus: the landmarks' one rule, which bodyBand follows */
   rd('domain/body-map.js'),
   rd('data/body-male.js'),
   rd('data/body-female.js')

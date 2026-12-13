@@ -183,7 +183,8 @@ function bodyFlip(id,s,btn){
 
 /* ---------- what to light ----------
 
-   A week against the landmarks. Indirect sets count half, as everywhere else.
+   A week against the landmarks: direct sets, by volStatus — the half sets of assisting work
+   are not part of the landmark comparison (training.js), they only light a group faintly.
    Nothing trained is left at the base colour: a group that was not touched is
    a fact worth seeing, and so is one that was touched once. */
 /* Two kinds of "trained": a muscle that got sets of its own is drawn in its
@@ -194,7 +195,7 @@ function bodyForWeek(vol,ind){
   const w={};
   bodyDrawn().forEach(function(k){
     const d=vol[k]||0, i=(ind&&ind[k])||0;
-    if(d>0){const b=bodyBand(k,d+i*0.5); if(b)w[k]=b.k}
+    if(d>0){const b=bodyBand(k,d); if(b)w[k]=b.k}   // direct sets only: the landmarks' rule (volStatus)
     else if(i>0)w[k]='sec';
   });
   return w;

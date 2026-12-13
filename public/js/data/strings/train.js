@@ -103,11 +103,13 @@ strings('train',{
                  uk:{one:'Зроблено {d} з {n} сету', few:'Зроблено {d} з {n} сетів', many:'Зроблено {d} з {n} сетів', other:'Зроблено {d} з {n} сету'}},
   musDone:      ['{d} of {p} today', '{d} з {p} сьогодні'],
   musWeek:      ['Week {a} → {b}', 'Тиждень {a} → {b}'],
+  musInd:       ['+{n} assisting this week, not counted toward MRV', '+{n} допоміжних за тиждень — до MRV не рахуються'],
+  musAssist:    ['{n} assisting today', '{n} допоміжних сьогодні'],
   musOver:      ['{n} past MRV — more than this muscle recovers from in a week', 'На {n} понад MRV — більше, ніж мʼяз встигає відновити за тиждень'],
   musKeyBefore: ['earlier this week', 'раніше цього тижня'],
   musKeyDone:   ['done today', 'зроблено сьогодні'],
   musKeyPlan:   ['still planned', 'ще заплановано'],
-  musCount:     ['A set counts 1 for the muscle the exercise is for and 0.5 for a muscle it also uses.', 'Сет рахується як 1 для мʼяза, на який вправа, і 0,5 — для допоміжного.'],
+  musCount:     ['A set counts 1 for the muscle the exercise is for. A muscle it also uses gets 0.5, shown apart: MEV and MRV count only the first kind.', 'Сет рахується як 1 для мʼяза, на який вправа. Допоміжний мʼяз отримує 0,5, окремо: MEV і MRV рахують лише перші.'],
 
   /* the logger: the set to aim for */
   tgt:        ['Target: {what}', 'Ціль: {what}'],

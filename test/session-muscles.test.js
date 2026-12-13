@@ -12,13 +12,19 @@
          Bench Press            chest | triceps, front delts   4 sets, 2 ticked, + 1 warm-up
          Close Grip Bench Press triceps | chest, front delts   3 sets, none ticked
        and earlier the same block week a session of Bench Press, 3 sets.
-       By the rule (direct 1, assisting 0.5; warm-ups count nothing):
-         chest    today 4 + 1.5 = 5.5 planned, 2 done;   week before 3     → 8.5
-         triceps  today 2 + 3   = 5   planned, 1 done;   week before 1.5   → 6.5
-         fdelt    today 2 + 1.5 = 3.5 planned, 1 done;   week before 1.5   → 5
+       By the landmarks' rule (training.js): only DIRECT sets — the muscle the
+       movement is for — are held against MEV/MRV; a muscle it also uses gets
+       0.5 a set, shown beside the count and never in it. Warm-ups count nothing.
+         chest    direct today 4 planned, 2 done; week before 3 (Bench)  → 7
+                  assisting: 1.5 today (Close Grip), 0 before          → +1.5
+         triceps  direct today 3 planned, 0 done; week before 0         → 3
+                  assisting: 2 today (Bench), 1.5 before               → +3.5
+         fdelt    direct 0; assisting 2 + 1.5 = 3.5 today, 1.5 before  → +5
          the workout: 7 sets, 2 done (the warm-up is not a set of it)
-       rows in that order; with the lifter's own chest MRV at 6 the chest row
-       says 2.5 past MRV and paints the part past it;
+       rows in that order (most direct sets first); with the lifter's own chest
+       MRV at 6 the chest row says 1 past MRV and paints the part past it. The
+       old sheet added the half sets and said 2.5 — weeks the progress screen
+       showed inside the range (audit A1 P0-1, A5 X3);
      · MEV and MRV are explained once, in the key, through abbrInfo;
      · every piece of text in the sheet is at least 4.5:1 against the sheet
        (WCAG AA), in both themes; nothing in it is wider than the sheet.
@@ -89,18 +95,20 @@ const CONTRAST=`(function(){
     const got=await p.evaluate(()=>[...document.querySelectorAll('#scrim .smrow')].map(r=>({
       n:r.querySelector('.smn').textContent,d:r.querySelector('.smd').textContent,
       wk:r.querySelector('.smwk span').textContent,bad:!!r.querySelector('.smwk .bad'),over:!!r.querySelector('.smx'),
-      note:(r.querySelector('div.bad')||{}).textContent||''})));
+      note:(r.querySelector('div.bad')||{}).textContent||'',ind:(r.querySelector('.smind')||{}).textContent||''})));
     const names=await p.evaluate(()=>['chest','triceps','fdelt'].map(k=>tr(mn(k))));
     ok(JSON.stringify(got.map(r=>r.n))===JSON.stringify(names),tag+'rows: chest, triceps, front delts — most sets first',got.map(r=>r.n).join(', '));
     const dec=lang==='uk'?s=>s.replace('.',','):s=>s;
     const want=lang==='uk'
-      ?[['2 з 5,5 сьогодні','Тиждень 3 → 8,5'],['1 з 5 сьогодні','Тиждень 1,5 → 6,5'],['1 з 3,5 сьогодні','Тиждень 1,5 → 5']]
-      :[['2 of 5.5 today','Week 3 → 8.5'],['1 of 5 today','Week 1.5 → 6.5'],['1 of 3.5 today','Week 1.5 → 5']];
+      ?[['2 з 4 сьогодні','Тиждень 3 → 7'],['0 з 3 сьогодні','Тиждень 0 → 3'],['3,5 допоміжних сьогодні','Тиждень 0 → 0']]
+      :[['2 of 4 today','Week 3 → 7'],['0 of 3 today','Week 0 → 3'],['3.5 assisting today','Week 0 → 0']];
     want.forEach((w,i)=>{const r=got[i]||{};
       ok(r.d===w[0]&&r.wk===w[1],tag+names[i]+': '+w[0]+' · '+w[1],(r.d||'')+' · '+(r.wk||''))});
+    ['1.5','3.5','5'].forEach((n,i)=>{const r=got[i]||{};
+      ok(new RegExp('^\\+'+dec(n).replace('.','\\.')+'\\s').test(r.ind||''),tag+names[i]+': +'+n+' assisting this week, beside the count',r.ind)});
     const sum=await p.evaluate(()=>document.querySelector('#scrim .smsum').textContent);
     ok(sum===(lang==='uk'?'Зроблено 2 з 7 сетів':'2 of 7 sets done'),tag+'the workout: 2 of its 7 sets done, the warm-up not among them',sum);
-    ok(got[0]&&got[0].bad&&got[0].over&&got[0].note.indexOf(dec('2.5'))>=0,tag+'chest goes 2.5 past its MRV of 6: said, and the part past it painted',JSON.stringify(got[0]));
+    ok(got[0]&&got[0].bad&&got[0].over&&/(^|\D)1(\D|$)/.test(got[0].note)&&got[0].note.indexOf(dec('2.5'))<0,tag+'chest goes 1 past its MRV of 6 by direct sets: said, and the part past it painted',JSON.stringify(got[0]));
     ok(got.slice(1).every(r=>!r.bad&&!r.over),tag+'triceps and front delts stay under MRV and are not coloured');
 
     /* 3. MEV and MRV explained once, in the key. */

@@ -1044,12 +1044,13 @@ function showMuscles(){
     const mark=(v,cls)=>v>0?'<b class="'+cls+'" style="left:'+P(v)+'"></b>':'';
     return'<li class="smrow">'+
       '<div class="smtop"><span class="smn">'+esc(mn(r.k))+'</span>'+
-        '<span class="smd num">'+esc(t('train.musDone',{d:f(r.done),p:f(r.plan)}))+'</span></div>'+
+        '<span class="smd num">'+esc(r.plan>0?t('train.musDone',{d:f(r.done),p:f(r.plan)}):t('train.musAssist',{n:f(r.ind.today)}))+'</span></div>'+
       '<div class="smbar" aria-hidden="true">'+seg('smb',0,r.before)+seg('smo',r.before,r.now)+seg('smp',r.now,r.after)+
         (r.over?seg('smx',r.mrv,r.after):'')+mark(r.mev,'smk')+mark(r.mrv,'smk')+'</div>'+
       '<div class="smwk"><span class="num'+(r.over?' bad':'')+'">'+esc(t('train.musWeek',{a:f(r.before),b:f(r.after)}))+'</span>'+
         (r.mrv>0?'<span class="num">MEV '+f(r.mev)+' · MRV '+f(r.mrv)+'</span>':'')+'</div>'+
       (r.over?'<div class="sm bad">'+esc(t('train.musOver',{n:f(r.after-r.mrv)}))+'</div>':'')+
+      (r.ind.before+r.ind.today>0?'<div class="sm muted num smind">'+esc(t('train.musInd',{n:f(r.ind.before+r.ind.today)}))+'</div>':'')+
     '</li>';
   }).join('');
   sheet('<h3>'+esc(t('train.musTitle'))+'</h3>'+
