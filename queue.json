@@ -117,15 +117,6 @@
    "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
    "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
    "at": 1797186853729
-  },
-  {
-   "n": 48,
-   "id": "vm-16262-1797187833126",
-   "who": "vm:16262",
-   "head": "c63004abc079e1ed1f298a7f83fb6a939e434ab2",
-   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
-   "subject": "Crew screen on keys and tokens (rule 0 + rule 12; 🎨F, coordinator 13 Dec): ui/screen-crew.js - feed, comments, friends, invite link, chats, a conversation, joint sessions - carries no Cyrillic literal any more (102 -> 0; cyrillic-literals baseline shrunk). Every text is a key in data/strings/crew.js, English first and taken word for word from what DICT rendered, so every control keeps its accessible name (ui-inventory green); numbers through placeholders ({n} min, {n} kg, {n} h, 'Going: {names} · {n} invited'), no sentence glued from pieces; the one change of words is the host pill in Ukrainian ('host' -> 'організатор', strings.test refuses an untranslated value). Names, titles, places and notes people typed go through usr() and are never translated. All 38 inline styles are gone: spacing is the --sp-* tokens on classes in index.html (feed and invites are gap containers, sheets lean on the sheet's own gap), the liked heart is a class, the pending bubble a data attribute. The concept seam is closed now that 🧩3's friends-list fix (ecb56db) is in main: viewCrew, viewChat and chatThread ask crewLook() and draw today's screens or the A/B/C concept; the load-time wrapping in crew-look.js is removed. test/crew-look.test.js reads the hand-over through viewCrew (classic: no switch, no concept; beta 'today': switch + today's list; A: the concept). Shots: 80 screens (iPhone 13, dark/light, en/uk, incl. Feed and Together on 'today'), 0 findings.",
-   "at": 1797187834527
   }
  ],
  "holder": {
@@ -337,6 +328,12 @@
    "at": 1797186349385,
    "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
    "log": "taken out of the queue by vm:28519"
+  },
+  "vm-16262-1797187833126": {
+   "state": "cancelled",
+   "at": 1797188341407,
+   "subject": "Crew screen on keys and tokens (rule 0 + rule 12; 🎨F, coordinator 13 Dec): ui/screen-crew.js - feed, comments, friends, invite link, chats, a conversation, joint sessions - carries no Cyrillic literal any more (102 -> 0; cyrillic-literals baseline shrunk). Every text is a key in data/strings/crew.js, English first and taken word for word from what DICT rendered, so every control keeps its accessible name (ui-inventory green); numbers through placeholders ({n} min, {n} kg, {n} h, 'Going: {names} · {n} invited'), no sentence glued from pieces; the one change of words is the host pill in Ukrainian ('host' -> 'організатор', strings.test refuses an untranslated value). Names, titles, places and notes people typed go through usr() and are never translated. All 38 inline styles are gone: spacing is the --sp-* tokens on classes in index.html (feed and invites are gap containers, sheets lean on the sheet's own gap), the liked heart is a class, the pending bubble a data attribute. The concept seam is closed now that 🧩3's friends-list fix (ecb56db) is in main: viewCrew, viewChat and chatThread ask crewLook() and draw today's screens or the A/B/C concept; the load-time wrapping in crew-look.js is removed. test/crew-look.test.js reads the hand-over through viewCrew (classic: no switch, no concept; beta 'today': switch + today's list; A: the concept). Shots: 80 screens (iPhone 13, dark/light, en/uk, incl. Feed and Together on 'today'), 0 findings.",
+   "log": "taken out of the queue by vm:18147"
   }
  }
 }
