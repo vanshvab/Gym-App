@@ -206,11 +206,51 @@ function cycleSet(k,v){
   cycleSheet();render();
 }
 
-/* The marks for the weight chart: the index of every point whose date is a
-   recorded first day. */
+/* ---------- the cycle in the rest of the app (rule E) ----------
+   Everything below reads PRIV through the forecast (domain/cycle.js) and
+   hands back a mark, a card or a sentence — never a date to a module that
+   stores or sends anything. Only for someone who said she has a cycle. */
+function cycleModelNow(){
+  if(typeof hasCycle!=='function'||!hasCycle()||!(PRIV.periods||[]).length)return null;
+  const ends=PRIV.ends||{};
+  return cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null}}));
+}
+function cycleNow(){
+  const m=cycleModelNow(); if(!m)return null;
+  const p=cycPredict(m,today());
+  return{m:m,p:p,water:cycWaterSpans(m,p)};
+}
+/* The marks for the weight chart: a red line on a recorded first day, a
+   grey one on a weigh-in taken in the days that carry water (5 before a
+   period and its first 2), so a bump can be seen landing on them. */
 function cycleMarks(pts){
-  if(typeof hasCycle!=='function'||!hasCycle())return[];
-  const ps=(PRIV.periods||[]), out=[];
-  pts.forEach(function(p,i){if(p.date&&ps.indexOf(p.date)>=0)out.push({i:i})});
+  const c=cycleNow(); if(!c)return[];
+  const ps=PRIV.periods||[], out=[];
+  pts.forEach(function(p,i){
+    if(!p.date)return;
+    if(ps.indexOf(p.date)>=0)out.push({i:i});
+    else if(cycWaterOn(c.water,p.date))out.push({i:i,c:'var(--fg-3)'});
+  });
   return out;
+}
+/* One card for the Health Today strip: the cycle day and the next event. */
+function cycleTodayCell(){
+  const c=cycleNow(); if(!c||!c.p||c.p.stale)return null;
+  const p=c.p;
+  const cap=p.phase==='period'?t('cycle.onPeriod'):p.phase==='fertile'?t('cycle.fertileNow'):
+    p.late>0?t('cycle.late',{n:p.late}):p.next.inDays>0?t('cycle.inDays',{n:p.next.inDays}):t('cycle.dueToday');
+  return{k:'cycle',ttl:t('cycle.title'),pic:'drop',big:t('cycle.day',{n:p.day}),cap:cap,act:t('cycle.log'),onclick:'cycleSheet()'};
+}
+/* For the diet check-in and the pace (domain/nutrition.js, owner A2): is
+   this day one that carries cycle water? A yes/no, never a date. */
+function cycleIsWaterDay(date){const c=cycleNow();return!!(c&&cycWaterOn(c.water,date||today()))}
+/* A tape check-in taken on a water day says so, under its date. */
+function cycleTapeNote(date){
+  const c=cycleNow(); return c&&cycWaterOn(c.water,date)?t('cycle.tapeWater'):'';
+}
+/* The weekly report's line: only when the week held water days. */
+function cycleWeekNote(from,to){
+  const c=cycleNow(); if(!c)return'';
+  const w=cycWeekContext(c.m,c.p,from,to);
+  return w.water>0?t('cycle.weekWater',{n:w.water}):'';
 }

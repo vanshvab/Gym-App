@@ -240,3 +240,118 @@ function cycFlags(model,todayIso){
   if((model.periodLens||[]).filter(function(n){return n>CYC.FLAG_BLEED}).length>=2)out.push('long-bleeding');
   return out;
 }
+
+/* ---------- the cycle in the rest of the app ----------
+   The other domains never read period dates. They ask these questions with
+   the person's own model and get back a phase name, a yes/no or a finding
+   with its numbers — the same boundary loopWindow() keeps (nutrition.js). */
+
+/* Which phase a day was (or is expected to be) in.
+   Past cycles are read from the first day that ended them: ovulation =
+   next first day − 14, the period from its logged end (else the person's
+   usual period length). The current cycle and up to CYC.FUTURE ahead come
+   from the forecast. 'expected' is a forecast period. A cycle left out of
+   the model (a pause in logging, a pregnancy) has no phases: null. */
+function cycPhaseOn(model,pred,dateIso){
+  const t=cycNum(dateIso); if(t==null||!model)return null;
+  const ps=model.periods||[], starts=ps.map(function(p){return cycNum(p.start)});
+  const lenOf=function(i){const e=ps[i].end?cycNum(ps[i].end):null;return e!=null?e-starts[i]+1:model.periodLen};
+  const inCycle=function(s,pl,next,ov){
+    if(t<s+pl)return'period';
+    if(ov!=null&&ov>s+1){if(t<ov-CYC.FERTILE_BEFORE)return'follicular';if(t<=ov)return'fertile'}
+    return t<next?'luteal':null;
+  };
+  for(let i=starts.length-1;i>=0;i--){
+    if(t<starts[i])continue;
+    if(i<starts.length-1){
+      const c=(model.cycles||[]).find(function(x){return x.from===ps[i].start});
+      if(!c||!c.use)return null;
+      return inCycle(starts[i],lenOf(i),starts[i+1],starts[i+1]-CYC.LUTEAL);
+    }
+    /* the running cycle and the ones after it */
+    if(!pred||pred.stale)return null;
+    const nx=cycNum(pred.next.date), ov=pred.ovulation?cycNum(pred.ovulation.date):null;
+    if(t<nx)return inCycle(starts[i],lenOf(i),nx,ov)||'luteal';
+    const L=pred.len;
+    for(let k=0;k<CYC.FUTURE;k++){
+      const s=nx+k*L;
+      if(t<s||t>=s+L)continue;
+      if(t<s+model.periodLen)return'expected';
+      /* the calendar draws CYC.FUTURE forecast periods and the windows
+         between them: past the last forecast period nothing is said */
+      return k<CYC.FUTURE-1?inCycle(s,model.periodLen,s+L,s+L-CYC.LUTEAL):null;
+    }
+    return null;
+  }
+  return null;
+}
+
+/* Days the scale is likely to carry water: the 5 days before a period and
+   its first 2 days. Fluid retention rises through the late luteal phase and
+   peaks on the first day of flow (White, Hitchcock, Vigna & Prior 2011,
+   Obstet Gynecol Int 138451 — a year of daily data). A weigh-in on such a
+   day says little about tissue, so a pace or a check-in should not react to
+   it. Spans around every logged first day, and around the forecast one while
+   it has not come yet (from the forecast range's start while she is late). */
+CYC.WATER_BEFORE=5; CYC.WATER_AFTER=1;
+function cycWaterSpans(model,pred){
+  const out=(model&&model.periods||[]).map(function(p){const s=cycNum(p.start);
+    return{from:cycIso(s-CYC.WATER_BEFORE),to:cycIso(s+CYC.WATER_AFTER),start:p.start,forecast:false}});
+  if(pred&&!pred.stale&&pred.next){
+    const nx=cycNum(pred.next.date), lo=cycNum(pred.next.lo);
+    const from=pred.late>0?Math.min(nx,lo)-CYC.WATER_BEFORE:nx-CYC.WATER_BEFORE;
+    const to=pred.late>0?cycNum(pred.last)+pred.day-1+CYC.WATER_AFTER:nx+CYC.WATER_AFTER;
+    out.push({from:cycIso(from),to:cycIso(to),start:pred.next.date,forecast:true});
+  }
+  return out;
+}
+function cycWaterOn(spans,dateIso){
+  return(spans||[]).some(function(s){return dateIso>=s.from&&dateIso<=s.to});
+}
+
+/* A pattern in her own numbers across her cycles: luteal against
+   follicular, cycle by cycle. values: {'YYYY-MM-DD': number} — resting
+   pulse, an energy answer, a lift, calories eaten. Each cycle kept in the
+   model with at least 3 values in both phases gives one difference
+   (luteal mean − follicular mean); the finding is their mean with a 95 %
+   interval (Student t, n − 1). Nothing is said unless there are at least
+   CYC.PATTERN_MIN such cycles and the interval leaves zero out — and, when
+   o.min is given, the difference is at least that big. Paired by cycle
+   because days in one cycle are not independent of each other. */
+CYC.PATTERN_MIN=3; CYC.PATTERN_PER_PHASE=3;
+const CYC_T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];
+function cycPattern(model,values,o){
+  o=o||{};
+  const per={};
+  Object.keys(values||{}).forEach(function(d){
+    const v=+values[d]; if(!isFinite(v))return;
+    const ph=cycPhaseOn(model,null,d); if(ph!=='luteal'&&ph!=='follicular')return;
+    /* the cycle it belongs to: the last first day on or before it */
+    let s=null;(model.periods||[]).forEach(function(p){if(p.start<=d)s=p.start});
+    const c=per[s]||(per[s]={luteal:[],follicular:[]}); c[ph].push(v);
+  });
+  const mean=function(a){return a.reduce(function(x,y){return x+y},0)/a.length};
+  const diffs=Object.keys(per).sort().map(function(s){const c=per[s];
+    return c.luteal.length>=CYC.PATTERN_PER_PHASE&&c.follicular.length>=CYC.PATTERN_PER_PHASE?mean(c.luteal)-mean(c.follicular):null})
+    .filter(function(x){return x!=null});
+  const n=diffs.length;
+  if(n<CYC.PATTERN_MIN)return{found:false,cycles:n,why:'few'};
+  const m=mean(diffs), sd=Math.sqrt(diffs.reduce(function(a,x){return a+(x-m)*(x-m)},0)/(n-1));
+  const tc=CYC_T95[Math.min(n-1,CYC_T95.length-1)]||1.96, half=tc*sd/Math.sqrt(n);
+  const res={cycles:n,diff:m,lo:m-half,hi:m+half};
+  res.found=(res.lo>0||res.hi<0)&&!(o.min>0&&Math.abs(m)<o.min);
+  if(!res.found)res.why='unclear';
+  return res;
+}
+
+/* A week (or any stretch) in the cycle's terms, for a report: how many of
+   its days fell in each phase and how many were water days. */
+function cycWeekContext(model,pred,fromIso,toIso){
+  const out={period:0,follicular:0,fertile:0,luteal:0,expected:0,water:0,days:0};
+  const spans=cycWaterSpans(model,pred);
+  for(let n=cycNum(fromIso);n<=cycNum(toIso);n++){
+    const d=cycIso(n), ph=cycPhaseOn(model,pred,d);
+    out.days++; if(ph)out[ph]++; if(cycWaterOn(spans,d))out.water++;
+  }
+  return out;
+}

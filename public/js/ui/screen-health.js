@@ -63,6 +63,8 @@ function healthCells(){
   cells.push({k:'weight',ttl:t('nd.weightT'),pic:'weight',big:wbig,cap:wcap,act:t('nd.logWeight'),done:!!logged,onclick:'healthToWeight()'});
   const due=checkInDue(), last=foodState().lastCheckIn;
   if(due||last)cells.push({k:'checkin',ttl:t('nd.checkin'),pic:'checkin',big:t(due?'nd.checkinDue':'nd.dayDone'),cap:due?t('nd.checkinSub'):t('nd.checkinDone'),act:due?t('nd.checkinGo'):t('nd.open'),done:!due,onclick:'checkInSheet()'});
+  /* the cycle, for someone who logs one (ui/screen-cycle.js; rule E) */
+  const cy=typeof cycleTodayCell==='function'?cycleTodayCell():null; if(cy)cells.push(cy);
   return cells;
 }
 function healthToday(){
