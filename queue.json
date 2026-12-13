@@ -41,8 +41,8 @@
  "holder": {
   "id": "vm-13439-1797198195771",
   "who": "vm:13439",
-  "at": 1797202275771,
-  "doing": "bisecting #58 #59: test/science-sources.test.js on main"
+  "at": 1797202278610,
+  "doing": "bisecting #58 #59: test/science-sources.test.js on #59"
  },
  "results": {
   "vm-16639-1797039106771": {
@@ -370,6 +370,10 @@
   "probe:9f66c5de8a3e2a0a5948387b227da3df6474f817:test/science-sources.test.js": {
    "at": 1797202275771,
    "state": "green"
+  },
+  "probe:3acdf0eae6111760ae2f0144d5892c4e7c534571:test/science-sources.test.js": {
+   "at": 1797202278610,
+   "state": "red"
   }
  }
 }
