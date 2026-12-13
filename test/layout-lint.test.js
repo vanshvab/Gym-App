@@ -93,6 +93,8 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
 const SCREENS=[
   {id:'tab-train', go:"NAV=[];TAB='train'"},
   {id:'tab-food',  go:"NAV=[];TAB='food'"},
+  /* Food → Strategy → Phase: the When card (13 Dec, Ivan's screenshot: half columns, the wheel squeezed). */
+  {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
@@ -231,7 +233,8 @@ function LINT(o){
   });
   /* tight: a paragraph and a control or surface stacked closer than --sp-2 (Ivan, 13 Dec: the MEV sheet's text on
      its «Why» button — the button sat in a wrapper, so neighbours alone did not see it) */
-  const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e));
+  /* the text of a closed <details> is not on the screen, though Chromium still gives it a box (content-visibility) */
+  const paras=[...root.querySelectorAll('p,.anp,.k-note')].filter(e=>flow(e)&&para(e)&&!e.closest('details:not([open])'));
   const ctls=[...root.querySelectorAll(CTL)].filter(e=>vis(e)&&!skip(e)).concat(surf.map(A=>A.e));
   paras.forEach(function(P){const a=P.getBoundingClientRect();
     ctls.forEach(function(C){if(C.contains(P)||P.contains(C))return;const b=C.getBoundingClientRect();
