@@ -258,6 +258,13 @@ function normalizeFood(){
     ph.preset=pre.id; ph.pct=pre.pct;                       // the rate is the preset's, not whatever was stored
     if(!isDay(ph.start))ph.start=null;
     ph.weeks=wk>0?Math.round(wk):null; ph.startW=sw>0?sw:null;
+    /* The phase planned to follow it (planPhase): kept only while it is readable. */
+    if(ph.next!==undefined&&ph.next!==null){
+      const n=ph.next;
+      if(isRec(n)&&kindOk(n.kind)&&isDay(n.start)){
+        n.preset=dietPreset(n.kind,n.preset).id; const nw=numOr(n.weeks,0); n.weeks=nw>0?Math.round(nw):null;
+      }else ph.next=null;
+    }
   }else if(f.phase!==undefined){
     /* Thrown away because it was unreadable. That loses the rate, the stamp
        and everything else, so it is never silent. */
@@ -406,6 +413,9 @@ const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays
 function startPhase(o){
   o=o||{};
   const f=ST.food, cur=curPhase(), kind=dietKind(o.kind||cur.kind);
+  /* Starting now answers any phase that was planned for later: it is dropped
+     as a value (null), so the drop travels to the other device. */
+  cur.next=null;
   if(kind===cur.kind){
     const p=dietPreset(kind,o.preset||cur.preset);
     cur.preset=p.id;cur.pct=p.pct;
@@ -429,6 +439,60 @@ function startPhase(o){
   phaseNote('startPhase',f.phase);
   const targets=retarget(); save();
   return{phase:f.phase,targets};
+}
+/* ---------- a phase planned for a later day ----------
+   Ivan, 13 Dec: «plan the phase from next Monday». Until that day nothing
+   changes — the running phase and its targets stay — so the plan is not the
+   phase. It is kept on the running phase as its successor (`next`), which
+   makes it part of the one stamped decision that already syncs whole
+   (SYNC_DECISIONS food.phase): no new record, no new sync rule.
+   On its first day phaseDue() makes it the phase, as startPhase() would have
+   on that day. It uses the plan's own id and stamp, not new ones, so two
+   devices that each reach the day turn the same plan into the same phase. */
+const PHASE_PLAN_AHEAD=84, PHASE_PLAN_BACK=56;      // days: 12 weeks ahead, 8 back  @source S14
+/* The days a phase may start on, given the running phase: 8 weeks back for a
+   correction (further only to keep the start it already has), 12 ahead. */
+function phaseStartRange(kind){
+  const cur=curPhase(), back=addDays(today(),-PHASE_PLAN_BACK);
+  const min=dietKind(kind||cur.kind)===cur.kind&&isDay(cur.start)&&cur.start<back?cur.start:back;
+  return{min,max:addDays(today(),PHASE_PLAN_AHEAD)};
+}
+function planPhase(o){
+  o=o||{};
+  const cur=curPhase(), kind=dietKind(o.kind||cur.kind), r=phaseStartRange(kind);
+  if(!isDay(o.start)||o.start<=today()||o.start>r.max)return null;
+  const p=dietPreset(kind,o.preset), at=Date.now();
+  cur.next={id:uid(),kind,preset:p.id,weeks:o.weeks>0?Math.round(o.weeks):null,start:o.start,at};
+  cur.at=at;                           // planning is a decision about the running phase
+  phaseNote('planPhase',cur,{note:kind+'/'+p.id+' from '+o.start});
+  save();
+  return cur.next;
+}
+/* The planned phase begins once its day has come. Returns true when it wrote;
+   the caller saves (boot) or lets the arriving state be the baseline (sync).
+   Called where state arrives and when the app comes back to the screen —
+   never while drawing. */
+function phaseDue(){
+  const f=ST.food; if(!f||!isRec(f.phase))return false;
+  const cur=f.phase, n=cur.next;
+  if(!isRec(n)||!isDay(n.start)||n.start>today())return false;
+  const kind=dietKind(n.kind), p=dietPreset(kind,n.preset), at=n.at||cur.at||Date.now();
+  cur.next=null;
+  if(kind===cur.kind){
+    cur.preset=p.id;cur.pct=p.pct;cur.weeks=n.weeks>0?n.weeks:null;cur.start=n.start;cur.fresh=false;
+    cur.startW=trendAt(trendSeries(30),n.start)||cur.startW;
+  }else{
+    cur.end=n.start;
+    f.phases=[cur].concat((f.phases||[]).filter(x=>!(x&&x.id&&x.id===cur.id))).slice(0,40);
+    f.phase=dietNewPhase(kind,{id:n.id,preset:p.id,weeks:n.weeks>0?n.weeks:undefined,start:n.start,
+      startW:trendAt(trendSeries(30),n.start),afterCutWeeks:cutWeeks(cur)});
+    f.phase.fresh=false;
+  }
+  f.phase.at=at;
+  if(ST.profile)ST.profile.goal=kind;
+  phaseNote('phaseDue: the planned phase began',f.phase);
+  retarget();
+  return true;
 }
 const goalRate=()=>{const ph=curPhase();return dietSign(ph.kind)*ph.pct/100};   // share of bodyweight a week, signed
 
