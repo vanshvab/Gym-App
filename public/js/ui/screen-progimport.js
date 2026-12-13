@@ -175,7 +175,7 @@ async function piFile(inp){
     const days=[]; progs.forEach(p=>p.days.forEach(d=>days.push(d)));
     if(!days.some(d=>d.items.length)){const e=new Error('empty');e.why='empty';throw e}
     return{kind:'program',prog:{name:progs.length===1?progs[0].name:'',days:days,unknownText:[].concat.apply([],progs.map(p=>p.unknownText||[])),
-      unread:[].concat.apply([],progs.map(p=>p.unread||[])),skipped:[].concat.apply([],progs.map(p=>p.skipped||[])),pics:[].concat.apply([],progs.map(p=>p.pics||[])),_file:files[0].name}};
+      unread:[].concat.apply([],progs.map(p=>p.unread||[])),skipped:[].concat.apply([],progs.map(p=>p.skipped||[])),pics:[].concat.apply([],progs.map(p=>p.pics||[])),cover:progs.length===1?progs[0].cover||null:null,_file:files[0].name}};
   };
   if(needsAi)return piRun(job);
   /* tables only: read here, no model, no consent needed */
@@ -283,6 +283,7 @@ function piOpen(i){
   PIMP.draft.pics=PIMP.progs[i].pics||[];
   PIMP.draft.textUnread=PIMP.progs[i].textUnread||0;
   PIMP.draft.skipped=PIMP.progs[i].skipped||[];
+  PIMP.draft.cover=PIMP.progs[i].cover||null;
   piKeep();
   closeSheet();
   if(NAV.length&&NAV[NAV.length-1].screen==='progReview')render();else go('progReview');
@@ -343,6 +344,7 @@ function viewProgReview(){
   /* A program written over weeks: how much came across and what it becomes,
      before the days themselves (domain/program-format.js). */
   if(dr.days.some(d=>d.week!=null))parts.push(piShapeCard(dr));
+  if(dr.cover)parts.push(piCoverCard(dr.cover));
   dr.days.forEach((d,di)=>{
     const where=d.week!=null?(d.block?d.block+' · ':'')+t('imp.weekN',{n:d.week})+(d.deload?' · '+t('imp.deloadMark'):'')+' · ':'';
     parts.push(uiList(d.items.map((it,ii)=>{
@@ -373,6 +375,14 @@ function piShapeCard(dr){
     uiRow({label:t('imp.shapeRows'),sub:sh.unread?t('imp.shapeNotRead',{n:sh.unread}):t('imp.shapeAllRead'),value:String(sh.rows)}),
     uiRow({label:t('imp.shapeBecomes'),cls:'wk-wrap',sub:lead,value:t('imp.shapeMesos',{n:n})})
   ],t('imp.shapeTitle'));
+}
+/* How the document was read (T52): rows taken from its tables by rule, the
+   cells the rule could not make out, and the pages sent to the reader. */
+function piCoverCard(c){
+  const rows=[uiRow({label:t('imp.coverTable'),sub:t('imp.coverOnPages',{n:c.rule}),value:String(c.rows)}),
+    uiRow({label:t('imp.coverCells'),value:String(c.cells)})];
+  if(c.ai)rows.push(uiRow({label:t('imp.coverModel'),sub:t('imp.coverModelSub',{n:c.ai,read:c.aiRead||0}),value:String(c.aiRead||0)}));
+  return uiList(rows,t('imp.coverTitle'));
 }
 let PI_KEEPT=null;
 function piKeepSoon(){clearTimeout(PI_KEEPT);PI_KEEPT=setTimeout(piKeep,400)}

@@ -4,7 +4,9 @@
    tests write their own documents with this.
      makePdf([[line, line, …], …]) → Buffer
    A page given as {scan: Buffer} is that JPEG over the whole page and no text
-   at all — a scanned page (test/fixtures/scan-page.jpg is one we drew).     */
+   at all — a scanned page (test/fixtures/scan-page.jpg is one we drew).
+   A page given as {words: [{s, x, y, up}]} has each word where it is put —
+   a program table as a guide prints one (test/pdf-table-import.test.js).   */
 const fs=require('fs'),path=require('path');
 const JPG=fs.readFileSync(path.join(__dirname,'fixtures','avatar-32.jpg'));
 function jpgSize(b){for(let i=2;i<b.length;){const m=b[i+1],len=b.readUInt16BE(i+2);if(m>=0xC0&&m<=0xC3)return{h:b.readUInt16BE(i+5),w:b.readUInt16BE(i+7)};i+=2+len}return{w:32,h:32}}
@@ -22,6 +24,13 @@ function makePdf(pages){
   const kids=[], pagesId=objs.length+1+pages.length*2;
   pages.forEach(lines=>{
     const esc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    if(lines&&lines.words){
+      /* words placed by hand, as a table prints them: {s, x, y, up} — up 1 reads upwards, -1 downwards (a day label printed sideways) */
+      const c=lines.words.map(o=>'BT /F1 '+(o.size||9)+' Tf '+(o.up>0?'0 1 -1 0 ':o.up<0?'0 -1 1 0 ':'1 0 0 1 ')+o.x+' '+o.y+' Tm ('+esc(o.s)+') Tj ET').join('\n');
+      const cs=add({head:'<< /Length '+Buffer.byteLength(c)+' >>',bin:Buffer.from(c)});
+      kids.push(add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 '+font+' 0 R >> >> /Contents '+cs+' 0 R >>'));
+      return;
+    }
     if(lines&&lines.scan){
       const c='q 612 0 0 792 0 0 cm /Im1 Do Q';
       const cs=add({head:'<< /Length '+c.length+' >>',bin:Buffer.from(c)});
