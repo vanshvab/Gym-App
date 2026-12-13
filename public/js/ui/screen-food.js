@@ -141,7 +141,7 @@ function phaseCard(ck){
   const g=ST.food.goals, unset=!(+g.kcal>0);
   const origin=ST.food.plan?'':(ck?'Цілі ще не розраховані моделлю. Дані для цього вже є: відкрий чек-ін.'
     :(unset?'Цілі ще не розраховані.':'Цілі задано вручну, модель їх ще не рахувала.')+
-      ' Модель почне рахувати, коли буде тиждень записаної їжі й два тижні зважувань.');
+      ' '+t('food.ruleStart'));
   return'<button class="card" style="margin-top:14px;width:100%;text-align:left" onclick="go(\'strategy\')">'+
     head+'<span class="tiny dim">'+esc(tr('Стратегія'))+' ›</span></div>'+
     '<div class="row wrap" style="gap:8px;align-items:center;margin-top:2px">'+

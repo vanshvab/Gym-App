@@ -12,17 +12,20 @@
 
    The weigh-ins are the owner's real ones (test/fixtures/real/
    hevy-bodyweight-anon.json), last one today; no food is logged. Expected, by
-   hand from the engine's rule (measureNeeds, domain/nutrition.js): window 14
-   days (days 1–14 back), halves split at 7 days back, food needed max(5, 14/2)
-   = 7 days, 2 weigh-ins in each half and one on or before the window's start.
-     food:      0 of 7
-     first half (14…8 back): days 14, 13, 8 → 3, counted up to 2 → 2
-     second half (7…1 back) plus today: day 0 → 1
-     before the window: day 14 → 1
-     weigh-ins: 2 + 1 + 1 = 4 of 5
-     readiness: (0/7 + 4/5) / 2 = 40 %
-     sentence:  "Цілі поки стартові. Ще 7 днів їжі і ще 1 зважування — і модель
-                 порахує твої витрати."
+   hand from the one readiness rule (measureNeeds / ADAPT, domain/nutrition.js,
+   claude/qa/bug-2026-12-13-adaptive-expenditure.md): a 28-day window; the
+   measurement starts from 3 counted days of food and 2 weigh-ins on different
+   days over them (from the day before the first counted food day; with no
+   food, over the whole window).
+     food:      0 of 3
+     weigh-ins: days ago 0, 8, 13, 14, 15, 16, 17, 18 are in the window → 8,
+                counted up to 2 → 2 of 2, done
+     readiness: the share of the figure that is the person's own data — 0 %
+                while there is no measurement
+     sentence:  "Цілі поки стартові. Ще 3 дні їжі — і модель порахує твої
+                 витрати."
+   The "Weigh in" action is then checked with only today's weigh-in kept, so
+   the row is not yet done and shows it.
 
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -38,9 +41,9 @@ const SEED="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w
   "ST.food.log=[];ST.food.days={};delete ST.food.modelIntro;";
 
 const WANT={
-  uk:{line:'Цілі поки стартові. Ще 7 днів їжі і ще 1 зважування — і модель порахує твої витрати.',pct:'Модель готова на 40%',food:'0 з 7 днів',weigh:'4 з 5'},
-  en:{line:'Targets are a starting estimate for now. 7 more days of food and 1 more weigh-in — and the model works out your expenditure.',
-      pct:'Model ready: 40%',food:'0 of 7 days',weigh:'4 of 5'}
+  uk:{line:'Цілі поки стартові. Ще 3 дні їжі — і модель порахує твої витрати.',pct:'Твоїх даних у цифрі витрат: 0%',food:'0 з 3 днів',weigh:'2 з 2'},
+  en:{line:'Targets are a starting estimate for now. 3 more days of food — and the model works out your expenditure.',
+      pct:'Your own data in the expenditure figure: 0%',food:'0 of 3 days',weigh:'2 of 2'}
 };
 
 async function run(lang){
@@ -54,6 +57,7 @@ async function run(lang){
     pct:(document.querySelector('.mready span')||{}).textContent,
     rows:[...document.querySelectorAll('.mcardm .mrow')].map(r=>({t:r.querySelector('.mrowh b').textContent,v:r.querySelector('.mrowh .num').textContent,
       btn:!!r.querySelector('.k-btn'),bar:!!r.querySelector('.mbar'),done:r.classList.contains('done')})),
+    doneVals:[...document.querySelectorAll('.mcardm .mdone .mrow')].map(r=>({v:r.querySelector('.mrowh .num').textContent,btn:!!r.querySelector('.k-btn')})),
     cards:document.querySelectorAll('.mintro .mcard').length,
     cut:[...document.querySelectorAll('.sxtile em,.mrow p,.mline,.mcard p')].filter(e=>getComputedStyle(e).textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1).length
   }));
@@ -68,8 +72,8 @@ async function run(lang){
   await p.page.click('.mhead .micon');
   o.again=await p.page.evaluate(()=>document.querySelectorAll('.mintro .mcard').length);
   /* the weigh-in row's action opens the weight sheet */
-  await p.page.evaluate('STRAT_INTRO=false;render()');
-  await p.page.evaluate(()=>{const r=[...document.querySelectorAll('.mcardm .mrow')][1];r.querySelector('.k-btn').click()});
+  await p.page.evaluate('STRAT_INTRO=false;ST.profile.bw=ST.profile.bw.filter(function(b){return b.date===today()});render()');
+  await p.page.evaluate(()=>{const r=[...document.querySelectorAll('.mcardm .mrow')].find(x=>/bwSheet/.test((x.querySelector('.k-btn')||{getAttribute:()=>''}).getAttribute('onclick')||''));r.querySelector('.k-btn').click()});
   o.sheet=await p.page.evaluate(()=>!!document.querySelector('#scrim.open, #scrim .sheet'));
   o.clean=p.clean();o.errors=p.errors;
   await p.close();
@@ -80,22 +84,23 @@ async function run(lang){
   const uk=await run('uk');
   if(!uk){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const en=await run('en');
-  t('the seeded state is what the expected values assume: a 14-day window, no food, 7 days needed',function(){
-    is(JSON.stringify(uk.n),JSON.stringify({days:14,food:0,need:7}));
+  t('the seeded state is what the expected values assume: a 28-day window, no food, 3 days needed',function(){
+    is(JSON.stringify(uk.n),JSON.stringify({days:28,food:0,need:3}));
   });
   [uk,en].forEach(function(r){
     const w=WANT[r.lang];
-    t(r.lang+': one sentence says what is left — 7 days of food and 1 weigh-in — not "2/5"',function(){is(r.a.line,w.line)});
-    t(r.lang+': the readiness bar is 40 %, from the engine\'s own thresholds',function(){is(r.a.pct,w.pct)});
+    t(r.lang+': one sentence says what is left — 3 days of food — not "2/5"',function(){is(r.a.line,w.line)});
+    t(r.lang+': the readiness is the share of the figure that is the person\'s own data, 0 % with no food',function(){is(r.a.pct,w.pct)});
     t(r.lang+': food and weigh-ins are rows with a bar, a count against the need and an action',function(){
-      const f=r.a.rows[0], g=r.a.rows[1];
-      is(f.v,w.food);is(g.v,w.weigh);ok(f.bar&&g.bar&&f.btn&&g.btn,'bar and action');
+      const f=r.a.rows[0], g=r.a.doneVals.find(x=>x.v===w.weigh);
+      is(f.v,w.food);ok(f.bar&&f.btn,'food: bar and action');
+      ok(g&&!g.btn,'eight weigh-ins in the window: the weigh-in row is done ('+w.weigh+'), under "ready", and asks for nothing: '+JSON.stringify(r.a.doneVals));
     });
     t(r.lang+': no text on the block is cut short',function(){is(r.a.cut,0)});
     t(r.lang+': the four cards show the first time, "Got it" keeps them away after a reload, (i) brings them back',function(){
       is(r.a.cards,4);is(r.flag,true);is(r.afterReload,0);is(r.again,4);
     });
-    t(r.lang+': "Weigh in" opens the weight sheet',function(){ok(r.sheet)});
+    t(r.lang+': with one weigh-in left, "Weigh in" opens the weight sheet',function(){ok(r.sheet)});
     t(r.lang+': no page errors',function(){ok(r.clean,r.errors.join(' | '))});
   });
   console.log('\n'+pass+' passed, '+fail+' failed');

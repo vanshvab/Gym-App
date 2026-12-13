@@ -411,23 +411,30 @@ function dietCorrect(o){
   if(!(o.measured>0))return{tdee:plan?plan.tdee:null,step:0,why:'thin',n:plan?plan.n||1:0,held:plan?plan.held||0:0,gap:0,bound:0};
   if(!plan)return{tdee:o.measured,step:0,why:'first',n:1,held:0,gap:0,bound:0};
   if(o.daysSince!=null&&o.daysSince>L.staleDays)return{tdee:o.measured,step:0,why:'stale',n:1,held:0,gap:Math.round(o.measured-plan.tdee),bound:0};
-  const P=plan.tdee, gap=o.measured-P, bound=P*L.bound, n0=plan.n||1, h0=plan.held||0;
+  const P=plan.tdee, gap=o.measured-P, bound=P*(o.bound>0?o.bound:L.bound), n0=plan.n||1, h0=plan.held||0;
   /* The plan is itself an average of measurements, so the comparison is
      noisier than the measurement alone. */
   const gapSe=(o.se||0)*Math.sqrt(1+1/Math.min(n0,L.gainFloor));
   const big=Math.abs(gap)>=Math.max(P*L.big,2*gapSe);
-  const keep=why=>({tdee:P,step:0,why,n:n0,held:h0,gap:Math.round(gap),bound:Math.round(bound),gapSe:Math.round(gapSe),big});
+
+  /* o.raw: the measurement before any smoothing (the adaptive blend walks
+     2 % a day). Doubt is judged on what the data alone says, so a week of
+     water the walk has only half let in is still recognised as one. */
+  const rg=o.raw>0?o.raw-P:gap;
+  const keep=why=>({tdee:P,step:0,why,n:n0,held:h0,gap:Math.round(gap),rawGap:Math.round(rg),bound:Math.round(bound),gapSe:Math.round(gapSe),big});
   if(o.daysSince!=null&&o.daysSince<L.minDays)return keep('soon');
   /* The window has to lie inside the phase, so settling follows whatever
      window the measurement actually used, not a fixed fourteen. */
   if(o.daysIn!=null&&o.daysIn<Math.max(L.settleDays,o.window||L.window))return keep('settling');
   /* What the log and the plan together say the scale should have done. */
   const rs=o.rateSe||0, pred=o.intake>0?(o.intake-P)*7/KCAL_PER_KG:0;
-  const contra=gap<0&&n0>=2&&o.got!=null&&pred<0&&pred<=-3*rs&&o.got>=-rs;
-  const huge=gap<0&&-gap>=Math.max(P*L.huge,L.hugeSe*gapSe);
+  const contra=rg<0&&n0>=2&&o.got!=null&&pred<0&&pred<=-3*rs&&o.got>=-rs;
+  const huge=rg<0&&-rg>=Math.max(P*L.huge,L.hugeSe*gapSe);
   const doubt=contra?'contra':(huge?'huge':null);
   if(doubt&&h0<L.holdMax)return Object.assign(keep('held'),{held:h0+1,doubt,big:true,pred:dietFix(pred,2)});
-  const n=n0+1, gain=1/Math.min(n,L.gainFloor), want=gain*gap, step=clamp(want,-bound,bound);
+  /* o.gain: a caller whose measurement is already smoothed (the adaptive
+     blend, nutrition.js) takes the gap whole. */
+  const n=n0+1, gain=o.gain>0?o.gain:1/Math.min(n,L.gainFloor), want=gain*gap, step=clamp(want,-bound,bound);
   return{tdee:P+step,step:Math.round(step),why:doubt?'believed':(step!==want?'bounded':'step'),n,held:doubt?h0:0,
     gap:Math.round(gap),bound:Math.round(bound),gapSe:Math.round(gapSe),gain,big,doubt};
 }
