@@ -80,6 +80,11 @@ const LIMB_OUT={
        eq:['barbell','smith','plate']}
 };
 const limbsOut=()=>{const p=ST.profile;if(!p.limb)p.limb=[];return p.limb};
+/* The same lists for a reader: what is there, or an empty list that is NOT
+   attached — a draw may not write (test/reads-dont-write.test.js). The two
+   above are for the writers that push into them. */
+const limbsSeen=()=>{const l=(ST.profile||{}).limb;return Array.isArray(l)?l:[]};
+const eventsSeen=()=>{const l=(ST.profile||{}).events;return Array.isArray(l)?l:[]};
 /* There was a pattern here that matched movements obviously one-sided by
    their own name, used to prefer such a movement when a limb was out. It is
    gone, and subFor() says why: it could not reach the case it was for, and
@@ -173,7 +178,7 @@ function exBlocked(exId){
   const all=(e.pri||[]).concat(e.sec||[]);
   /* A limb out of action first: it rules out the most and is the least
      ambiguous thing the person said. */
-  const lo=limbsOut();
+  const lo=limbsSeen();
   for(let i=0;i<lo.length;i++){
     const L=LIMB_OUT[lo[i].limb]; if(!L)continue;
     if(all.some(k=>L.mus.indexOf(k)>=0))return{why:'limb',limb:lo[i].limb,side:lo[i].side};
@@ -368,8 +373,11 @@ function addEvent(kind,date,note){
 function dropEvent(i){lifeEvents().splice(i,1);save()}
 /* The most recent day the log stopped describing now, or null. */
 function measureFrom(){
+  /* A read: the lists are not created here (lifeEvents/limbsOut attach an
+     empty one), because the expenditure asks this on every draw of the Diary
+     and a read may not write (test/reads-dont-write.test.js). */
   let d=null;
-  lifeEvents().forEach(e=>{if(e.date&&(!d||e.date>d))d=e.date});
-  limbsOut().forEach(x=>{if(x.since&&(!d||x.since>d))d=x.since});
+  eventsSeen().forEach(e=>{if(e&&e.date&&(!d||e.date>d))d=e.date});
+  limbsSeen().forEach(x=>{if(x&&x.since&&(!d||x.since>d))d=x.since});
   return d;
 }

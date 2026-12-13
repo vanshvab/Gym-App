@@ -304,6 +304,10 @@ load();ploadPrivate();applyTheme();
    travel to another device. domain/nutrition.js explains it at the top of
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
+/* The weekly check-in applies itself here, where state arrives, never during
+   a draw (domain/nutrition.js autoCheckIn; manual style and "propose only"
+   leave it to the lifter). */
+try{autoCheckIn()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
