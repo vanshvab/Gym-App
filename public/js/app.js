@@ -307,6 +307,10 @@ load();ploadPrivate();applyTheme();
 try{normalizeFood()}catch(e){}
 /* A phase planned for a later day begins on its day (domain/nutrition.js phaseDue). */
 try{if(phaseDue())save()}catch(e){}
+/* The weekly check-in applies itself here, where state arrives, never during
+   a draw (domain/nutrition.js autoCheckIn; manual style and "propose only"
+   leave it to the lifter). */
+try{autoCheckIn()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
