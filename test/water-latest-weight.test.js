@@ -20,7 +20,11 @@ t('precondition: the latest and the oldest weigh-in of the export',()=>{
 });
 t('no recent weigh-in: the suggestion is 35 ml × the latest weight, 2 900 ml',()=>{
   const A=lifter('2026-11-20');
-  is(A.trendAt(A.trendSeries(30),A.today()),null,'precondition: no trend');
+  /* Since the per-day trend (0f0bfbf) the last weigh-in is held after it, so
+     the trend is never empty while a past weigh-in exists and the fallback
+     that held the bug (bw[0] vs the last entry) is no longer reached with real
+     data. What stays true, and is checked: the suggestion is the latest weight. */
+  is(A.trendAt(A.trendSeries(30),A.today()),82.6,'the trend holds the latest weigh-in');
   is(A.waterSuggest(),2900);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

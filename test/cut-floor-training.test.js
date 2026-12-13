@@ -12,9 +12,11 @@
    The data: the owner's real Hevy export, Garmin history and weigh-ins
    (test/fixtures/real, test/real-nutrition.js), clock on 9 Aug 2025 (fixture
    date; 7 Mar 2026 on the real calendar), a man of 181 cm, recommended cut.
+   (Numbers re-derived 13 Dec on the per-day trend of 0f0bfbf: 2 300 under
+   2 415 before the fix, 2 420 after.)
 
    The expected floor is worked out here, independently of energy.js:
-     trend      t += 0.25 × (kg − t) per weigh-in            (NUTRITION.md)
+     trend      per day, gaps on a straight line, t += 0.25 × (v − t)  (NUTRITION.md)
      resting    Mifflin–St Jeor 1990: 10 kg + 6.25 cm − 5 × 30 + 5, ÷ 1 440 a minute
      training   per activity: watch kcal − resting × minutes; a ride with
                 power: W × s ÷ 1 000 − resting; a Hevy session on a day with
@@ -33,9 +35,22 @@ function near(a,b,d,m){if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+
 
 const DAY='2025-08-09';
 /* The independent side. */
+/* The trend by NUTRITION.md since 0f0bfbf (audit A4 D5): each day between two
+   weigh-ins lies on the straight line between them, the last one is held after
+   it, and t += 0.25 x (day value - t) once a day. */
 function trendOn(A,day){
-  const bw=A.ST.profile.bw.filter(b=>b.date<=day).slice().sort((x,y)=>x.date<y.date?-1:1);
-  let tr=null;bw.forEach(b=>{tr=tr==null?b.kg:tr+0.25*(b.kg-tr)});return Math.round(tr*100)/100;
+  const by={};A.ST.profile.bw.forEach(b=>{if(+b.kg>0)by[b.date]=+b.kg});
+  const ds=Object.keys(by).sort(); if(!ds.length||ds[0]>day)return null;
+  const ms=x=>Date.parse(x+'T12:00:00Z'), D=864e5;
+  let tr=null;
+  for(let x=ms(ds[0]);x<=ms(day);x+=D){
+    const cur=new Date(x).toISOString().slice(0,10);
+    let i=-1;for(let k=0;k<ds.length&&ds[k]<=cur;k++)i=k;
+    const d0=ds[i],d1=ds[i+1],v0=by[d0];
+    const v=(d0===cur||!d1)?v0:v0+(by[d1]-v0)*(ms(cur)-ms(d0))/(ms(d1)-ms(d0));
+    tr=tr==null?v:tr+0.25*(v-tr);
+  }
+  return Math.round(tr*100)/100;
 }
 function trainingAboveRest(A,day,kg){
   const restMin=(10*kg+6.25*181-5*30+5)/1440;
@@ -60,17 +75,17 @@ const week=A=>{const ws=A.weekStart(A.today()),o=[];for(let i=0;i<7;i++)o.push(A
 
 t('the owner\'s real week: the floor by hand is the floor the app holds days to',()=>{
   const A=lifter(DAY), h=floorByHand(A);
-  near(h.w,87.38,0.005,'trend weight');
-  near(h.mean,571,1,'training above rest, mean of 7 days');
+  near(h.w,86.89,0.005,'trend weight (per-day trend, 0f0bfbf; was 87.38 per weigh-in)');
+  near(h.mean,569,1,'training above rest, mean of 7 days (resting rate from the per-day trend)');
   near(A.dayFloor(),h.floor,1,'floor');
 });
 
 t('the calorie target on a cut is not under that floor (it was 2 300 under 2 428)',()=>{
   const A=lifter(DAY), h=floorByHand(A);
   ok(A.ST.food.goals.kcal>=h.floor,'target '+A.ST.food.goals.kcal+' under the floor '+h.floor);
-  /* by hand: estimate (10×87.38 + 6.25×181 − 150 + 5) × 1.55 = 2 883 → 2 880;
-     asked 2 880 − 0.006 × 87.38 × 7 700/7 = 2 303 < floor → held at the floor,
-     rounded up to ten: 2 430 */
+  /* by hand: estimate (10×86.89 + 6.25×181 − 150 + 5) × 1.55 = 2 875 → 2 880;
+     asked 2 880 − 0.006 × 86.89 × 7 700/7 = 2 307 < floor 25×0.85×86.89 + 569
+     = 2 415 → held at the floor, rounded up to ten: 2 420 */
   ok(A.ST.food.goals.kcal===Math.ceil(h.floor/10)*10,'target '+A.ST.food.goals.kcal+' want '+Math.ceil(h.floor/10)*10);
 });
 
