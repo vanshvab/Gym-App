@@ -131,12 +131,16 @@ function viewExBody(ex){
      steps right under it (Ivan: "where did the technique videos go?" — they
      were behind a small button). A movement the photo set has no frames for
      shows its steps alone; frames that cannot load take their box with them. */
-  const fr=typeof exFrames==='function'?exFrames(ex.id,ex):null;
+  /* Ivan, 13 Dec: if there is a video, the photo is not needed — a movement
+     with a verified technique video shows the video alone (ui/exercise-video.js);
+     the photo frames are for movements without one. */
+  const vid=typeof exVideoHTML==='function'?exVideoHTML(ex):'';
+  const fr=!vid&&typeof exFrames==='function'?exFrames(ex.id,ex):null;
   h+='<div class="exhead2"><div class="grow" style="min-width:0"><h2>'+esc(exShown(ex))+'</h2>'+sub+'</div></div>';
   if(fr)h+='<div class="exframe extop'+(fr.fig?' fig':'')+'" role="img" aria-label="'+esc(t('exflt.techPic',{name:exShown(ex)}))+'">'+
     '<img src="'+esc(fr[0])+'" alt="" decoding="async"'+(fr.fig?'':' onerror="this.parentNode.remove()"')+'><img src="'+esc(fr[1])+'" alt="" decoding="async"></div>';
-  /* the technique video, under the frames, never over them (ui/exercise-video.js) */
-  if(typeof exVideoHTML==='function')h+=exVideoHTML(ex);
+  /* the technique video, in the place of the frames (ui/exercise-video.js) */
+  h+=vid;
   if(d)h+='<p class="sm" style="margin-top:12px">'+esc(d.desc)+'</p><div class="extech">'+exTechHTML(d)+'</div>';
   else if(ex.custom)h+='<p class="tiny dim" style="margin-top:12px">Власна вправа: опису немає. Свої нотатки — нижче.</p>';
 

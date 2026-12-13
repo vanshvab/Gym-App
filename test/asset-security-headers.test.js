@@ -49,7 +49,7 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++ } cat
       /* the technique video: YouTube's privacy-enhanced player, framed only after a tap */
       'frame-src': 'https://www.youtube-nocookie.com', 'manifest-src': "'self'", 'frame-ancestors': "'none'",
       'base-uri': "'self'", 'form-action': "'self'", 'object-src': "'none'" };
-    if (d['img-src'] !== "'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org") throw new Error('img-src: ' + d['img-src']);
+    if (d['img-src'] !== "'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com") throw new Error('img-src: ' + d['img-src']);
     for (const [k, v] of Object.entries(same)) if (d[k] !== v) throw new Error(k + ' changed: ' + d[k]);
     if (Object.keys(d).length !== Object.keys(same).length + 1) throw new Error('directives: ' + Object.keys(d).join(' '));
   });

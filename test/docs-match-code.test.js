@@ -260,7 +260,7 @@ function claims(doc) {
   });
 
   /* Every outside service the code talks to, by host. The Worker's own fetches
-     and the hosts the page itself may reach (CSP connect-src / img-src).
+     and the hosts the page itself may reach (CSP connect-src / img-src / frame-src).
      A host not in this table is a new third party: name it on the privacy
      page (both languages) and add it here. */
   const PROVIDER = {
@@ -268,6 +268,8 @@ function claims(doc) {
     'accounts.google.com': 'Google', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
+    /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
+    'www.youtube-nocookie.com': 'YouTube', 'i.ytimg.com': 'YouTube',
     'connect.garmin.com': 'Garmin', 'diauth.garmin.com': 'Garmin', 'apis.garmin.com': 'Garmin', 'personal.connectapi.garmin.com': 'Garmin',
   };
   const NOT_THIRD = {
@@ -278,7 +280,7 @@ function claims(doc) {
   await t('the privacy page names every outside service the code sends data to, in both languages', () => {
     const hosts = new Set();
     WORKER.forEach(({ src }) => (noComments(src).match(/https?:\/\/[a-z0-9.*-]+/g) || []).forEach(u => hosts.add(u.replace(/^https?:\/\//, ""))));
-    CSP.split('; ').filter(d => /^(connect|img)-src /.test(d)).forEach(d =>
+    CSP.split('; ').filter(d => /^(connect|img|frame)-src /.test(d)).forEach(d =>
       d.split(' ').filter(x => /^https:\/\//.test(x)).forEach(u => hosts.add(u.slice(8).split('/')[0])));
     const unknown = [...hosts].filter(h => !PROVIDER[h] && !NOT_THIRD[h]);
     is(unknown, [], 'hosts the code reaches that nobody has accounted for:');

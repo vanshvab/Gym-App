@@ -11,6 +11,7 @@
 
    The video is never downloaded or stored: the official embedded player is
    the only way it is shown (YouTube's terms).                              */
+const EXVID_POSTER='https://i.ytimg.com/vi/';
 function exVideoHTML(ex){
   const v=ex&&!ex.custom?exVideo(ex.id):null;
   if(!v||!exVideoUrl(v))return '';
@@ -34,6 +35,16 @@ function exVideoPlay(btn){
     btn.innerHTML=exVideoFace(v,true);
     return;
   }
+  /* While the player loads, the box shows the video's own first frame
+     (YouTube's thumbnail), under the player in the same cell, so the box does
+     not flash empty and nothing moves. Fetched only now, after the tap, like
+     the player itself. */
+  const box=btn.parentNode;
+  const poster=document.createElement('img');
+  poster.className='exvid-poster';
+  poster.alt='';
+  poster.decoding='async';
+  poster.src=EXVID_POSTER+v.videoId+'/hqdefault.jpg';
   const f=document.createElement('iframe');
   f.className='exvid-frame';
   f.src=url;
@@ -41,7 +52,8 @@ function exVideoPlay(btn){
   f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
   f.setAttribute('allowfullscreen','');
   f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-  btn.replaceWith(f);
+  btn.replaceWith(poster);
+  box.appendChild(f);
 }
 /* true while a player is on the screen: renderBg (app.js) then leaves the
    screen alone instead of tearing the video down mid-clip */

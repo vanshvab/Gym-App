@@ -158,7 +158,7 @@ Content-Security-Policy:
   default-src 'self'
   script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'
   style-src 'self' 'unsafe-inline'
-  img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org
+  img-src 'self' data: blob: https://cdn.jsdelivr.net https://images.openfoodfacts.org https://i.ytimg.com
   font-src 'self'
   connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:
   worker-src 'self' blob:
