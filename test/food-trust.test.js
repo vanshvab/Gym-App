@@ -17,7 +17,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const ctx={ST:{food:{log:[],recent:[],custom:[],fav:[],days:{},goals:{kcal:0,p:0,c:0,f:0}}},
   today:()=>'2026-12-05',uid:(()=>{let n=0;return()=>'id'+(++n)})(),clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),save:()=>{},console};
 vm.createContext(ctx);
-['domain/food.js','domain/food-base.js','domain/nutrients.js','domain/food-sources.js']
+['domain/food.js','data/foods.js','domain/food-base.js','domain/nutrients.js','domain/food-sources.js']
   .forEach(f=>vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),ctx));
 const X=ctx;
 const firstUnit=f=>X.foodUnits(f)[0].n;

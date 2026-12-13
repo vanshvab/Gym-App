@@ -261,6 +261,8 @@ function normalizeFood(){
   if(!Array.isArray(p.bf)||!p.bf.every(okBf))
     p.bf=(Array.isArray(p.bf)?p.bf:[]).filter(isRec).map(x=>Object.assign(x,{pct:numOr(x.pct,0)})).filter(okBf);
   if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))f.lastCheckIn=null;
+  /* Recents and favourites that are base foods follow the corrected rows (domain/food-base.js). */
+  if(typeof baseRefresh==='function')baseRefresh(f);
   return f;
 }
 

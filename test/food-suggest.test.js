@@ -10,7 +10,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const c={};vm.createContext(c);
-for(const f of ['domain/food.js','domain/food-base.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),c);
+for(const f of ['domain/food.js','data/foods.js','domain/food-base.js'])vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),c);
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))}
@@ -22,7 +22,11 @@ t('two letters swapped count as one: "омлт" → "омлет", "chiken" → "
 t('the correction keeps the letter й: "яйцо" → "яйце", not "яице"',()=>is(S('яйцо').fix,'яйце'));
 t('a Russian spelling finds the Ukrainian food: "кураче филе"',()=>is(names('кураче филе').every(n=>/Куряче філе/.test(n)),true));
 t('only the nearest are offered, never a different food one edit further: "грчка" offers no chicken',()=>is(names('грчка').some(n=>/Куряче/.test(n)),false));
-t('a short word is allowed one edit only: "бурак" is not turned into "курка"',()=>is(S('бурак').foods.length,0));
+/* "бурак" was the probe here until beetroot joined the base (11 Dec) with "бурак" among its
+   words: it now finds the beetroot, and still never the chicken. The probe for the rule is
+   "курок", two edits from "курка" and from every food word. */
+t('a short word is allowed one edit only: "курок" is not turned into "курка"',()=>is(S('курок').foods.length,0));
+t('"бурак" finds the beetroot, raw and boiled, and never the chicken',()=>is(S('бурак').foods.map(x=>x.base).concat(names('бурак').filter(n=>/Куряче/.test(n))),['beet','beet-c']));
 /* English is the app's first language: the same in English. */
 t('English: "bukwheat" → "buckwheat", "chiken brest" → "chicken breast", "bananna" → "banana"',()=>{is(S('bukwheat').fix,'buckwheat');is(S('chiken brest').fix,'chicken breast');is(S('bananna').fix,'banana')});
 t('English: "ommelette" and "omlette" find the omelette, "cotage chese" the cottage cheese',()=>{is(S('ommelette').fix,'omelette');is(S('omlette').fix,'omelette');is(S('cotage chese').fix,'cottage cheese')});

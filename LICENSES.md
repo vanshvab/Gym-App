@@ -93,8 +93,10 @@ https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 
 ## Nutrition data
 
-Generic foods (`domain/food-base.js`) are per-100 g figures from USDA
-FoodData Central, SR Legacy — a US government work in the public domain. The
+Generic foods (`data/foods.js`, built into `FOOD_BASE` by `domain/food-base.js`) are per-100 g
+figures from USDA FoodData Central, SR Legacy (April 2018) — a US government work in the public
+domain (CC0 1.0). Each row carries its fdcId; the recorded source rows are in
+`test/fixtures/real/usda-sr-legacy.txt`. The
 detail screen fetches the full profile from FoodData Central through the
 worker. Packaged foods come from Open Food Facts (ODbL; each product's data
 is shown with its source named on the food's page).

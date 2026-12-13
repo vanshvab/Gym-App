@@ -138,7 +138,8 @@ public/
 | Файл | Відповідає за |
 |---|---|
 | `domain/food.js` | Денні підсумки, щоденник, одиниці продукту, повнота дня |
-| `domain/food-base.js` | Базові продукти без штрихкоду (рис, яйця, курка) — USDA на 100 г |
+| `data/foods.js` | Base food rows: USDA SR Legacy per 100 g with fdcId, sugars, fibre, saturates, sodium, free-sugar flag (en, uk, no) |
+| `domain/food-base.js` | Builds FOOD_BASE from data/foods.js; baseAmount / baseTotals (recipe totals), baseRefresh (recents follow corrected rows) |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |

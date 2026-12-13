@@ -17,8 +17,8 @@ const FOOD_KIND_RULES=[
   ['candy',/haribo|vingummi|seigmenn|gummy|gummies|жуйк/],
   /* packets named after what is in them: tuna in water is a tin, not water;
      strawberry jam is a jar, not a strawberry */
-  ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk(?!.*(loin|steak|biff|filet))|makrell i tomat|sardin|консерв/],
-  ['jar-pb',/peanut butter|peanøttsmør|арахісова паста|nut butter|nøttesmør|nutella/],
+  ['can-tuna',/tuna.*(can|water|oil|brine)|canned (tuna|fish|mackerel|sardine)|tunfisk(?!.*(loin|steak|biff|filet))|makrell i tomat|sardin|^(?!.*(томат|tomat|кукурудз|mais|corn|квасол|bean|bønn|нут|kikert|chickpea|горош|овоч|фрукт|ананас|персик)).*консерв/],
+  ['jar-pb',/peanut butter|peanøttsmør|арахісова паста|nut butter|nøttesmør|nutella|tahini|тахіні/],
   ['jar-jam',/\bjam\b|syltetøy|marmelade|варення|варенье|джем|конфітюр/],
   /* coffee, cocoa, tea and matcha, by what they are — before "milk" and the
      plain coffee rule below take them */
@@ -37,6 +37,7 @@ const FOOD_KIND_RULES=[
   ['kebab',/kebab(?! ?spyd)|кебаб|döner|doner|донер/],
   ['bonbon',/цукерк|конфет|bonbon|pralin|трюфел|truffle|(^| )sweets( |$)|godteri|smågodt|sjokoladebit|мармелад|льодяник/],
   /* grains and porridges, each its own */
+  ['sheaf-of-rice',/flour|(^| )mel( |$)|hvetemel|борошн|cornstarch|maisstivelse|крохмал/],
   ['buckwheat',/гречк|гречан|гречнев|buckwheat|bokhvete|kasha/],
   ['millet',/пшон|millet|hirse/],
   ['bulgur',/булгур|bulgur|кускус|couscous/],
@@ -47,7 +48,7 @@ const FOOD_KIND_RULES=[
   /* fish by kind; herring under a fur coat is the salad */
   ['salad-shuba',/(^| )шуб|herring under/],
   ['tuna-steak',/(тунц|тунець|тунец|tuna|tunfisk).*(стейк|steak|fillet|філе|loin|sashimi)|(стейк|steak|філе|fillet).*(тунц|тунець|tuna)/],
-  ['white-fish',/(^| )хек|минтай|тріск|треск|torsk|(^| )cod( |$)|(^| )sei( |$)|seifilet|hyse|haddock|pangasius|пангасіус|tilapia|тиляпі|тілапі|судак|камбал|flounder|kveite|halibut|палтус|lysing|біла риба|white ?fish|fiskefilet|fiskepinn|fish ?fingers|рибн\S* палич/],
+  ['white-fish',/(^| )хек|минтай|тріск|треск|torsk|(^| )cod( |$)|(^| )sei( |$)|seifilet|hyse|haddock|pangasius|пангасіус|tilapia|тиляпі|тілапі|судак|камбал|flounder|kveite|halibut|палтус|lysing|біла риба|white ?fish|fiskefilet|fiskepinn|fish ?fingers|рибн\S* палич|saithe|pollock|сайд|тилапі|пікш/],
   ['fish-silver',/оселед|сельд|herring|(^| )sild|скумбр|mackerel|makrell|шпрот|sprat|кільк|anchov|анчоус|sardine|сардин/],
   /* meat that has a picture of its own */
   ['veal',/телят|veal|kalv/],
@@ -107,7 +108,7 @@ const FOOD_KIND_RULES=[
   ['compote',/compote|компот|узвар|kompott/],
   ['juice-bottle',/juice|\bjus\b|сік|сок|nektar|nectar/],
   ['beverage-box',/smoothie|смузі/],
-  ['powder-tub',/whey|isolate|casein powder|protein ?powder|proteinpulver|gainer|creatine|kreatin|креатин|сироватков/],
+  ['powder-tub',/whey|isolate|casein powder|protein ?powder|proteinpulver|gainer|creatine|kreatin|креатин|сироватков|gelatin|желатин/],
   ['shaker',/shake|protein ?drikk|protein ?drink|proteindrikk|протеїн|протеин/],
   ['beer-mug',/\b(beer|pils|lager|ipa)\b|(^| )øl( |$)|alkoholfri.*øl|clausthaler|пиво|пивн/],
   ['wine-glass',/\b(wine|vin|вино)\b/],
@@ -123,14 +124,14 @@ const FOOD_KIND_RULES=[
   ['yogurt-cup',/yog|yoghurt|jogurt|йогурт|skyr|kvarg|quark|cottage|сир кисломол|творог|кисломол|\bfrozen yo/],
   ['bowl-with-spoon',/\boat|havre|porridge|grøt|(^| )каша( |$)|kasha|вівсян|овсян|хлоп/],
   ['cereal-box',/frokostbland|cereal|corn ?flakes|cornflakes|granola|müsli|musli|muesli|cheerios|пластів|мюслі|гранол/],
-  ['cheese-wedge',/chees|\bost\b|ostehøvel|norvegia|jarlsberg|mozzarel|моцарел|parmes|cheddar|feta|brie|gouda|(^| )сир( |$)|сыр|halloumi|ricotta|brunost|geitost|бринз|сулугун/],
+  ['cheese-wedge',/chees|\bost\b|ostehøvel|norvegia|jarlsberg|mozzarel|моцарел|parmes|cheddar|feta|brie|gouda|(^| )сир( |$)|сыр|halloumi|ricotta|brunost|geitost|бринз|сулугун|рікот|пармезан/],
   ['butter',/butter|smør|масло вершк|сливочн|margarin|bremykt/],
 
   /* meat and fish — a soup named after its meat is still a soup */
   ['steaming-bowl',/soup|suppe|(^| )суп( |$)|бульйон|бульон|юшк|солянк|окрошк|розсольник|(^| )уха( |$)|\bsodd\b/],
   ['bacon',/bacon|бекон|sidefles/],
   ['poultry-leg',/chicken|kylling|курк|куриц|куряч|курин|(^| )кур( |$)|курят|turkey|kalkun|індич|индей|\bduck\b/],
-  ['fish',/fish|fisk|(^| )риб|рибн|(^| )рыб|salmon|laks|лосос|сьомг|cod|torsk|тріск|треск|tuna|tunfisk|тунец|тунець|makrell|mackerel|скумбр|\bsei\b|seifil|hyse|haddock|ørret|trout|sild|herring|оселед|сельд/],
+  ['fish',/fish|fisk|(^| )риб|рибн|(^| )рыб|salmon|laks|лосос|сьомг|cod|torsk|тріск|треск|tuna|tunfisk|тунец|тунець|makrell|mackerel|скумбр|\bsei\b|seifil|hyse|haddock|ørret|trout|sild|herring|оселед|сельд|trout|ørret|форел/],
   ['shrimp',/shrimp|prawn|reker|креветк/],
   ['crab',/crab|krabbe|краб/],
   ['cut-of-meat',/kjøttdeig|kjøttboll|kjøttkak|minced|\bmince\b|ground (beef|pork|meat)|beef|storfe|okse|яловичин|говядин|pork|svin|свинин|свиняч|свин|biff|steak|стейк|entrecote|indrefil|lamb|lam\b|баранин|\bham\b|skinke|шинк|ветчин|kebab|karbonade|фарш|м'ясо|мясо|meat|kjøtt/],
@@ -186,7 +187,7 @@ const FOOD_KIND_RULES=[
   ['grapes',/grape|drue|виноград|rosin|raisin|родзинк|изюм/],
   ['strawberry',/strawberr|jordbær|полуниц|клубник/],
   ['cherries',/cherr|kirsebær|вишн|черешн/],
-  ['blueberries',/blueberr|blåbær|чорниц|черник|berries|bær\b|ягід|ягод|bringebær|raspberr|малин/],
+  ['blueberries',/blueberr|blåbær|чорниц|черник|berries|bær\b|ягід|ягод|bringebær|raspberr|малин|ожин|blackberr|bjørnebær/],
   ['pear',/pear|pære|груш/],
   ['peach',/peach|fersken|персик|nectarin|nektarin|нектарин|apricot|aprikos|абрикос/],
   ['watermelon',/watermelon|vannmelon|кавун|арбуз/],
@@ -197,7 +198,7 @@ const FOOD_KIND_RULES=[
   ['avocado',/avocado|avokado|авокадо|guacamole/],
 
   /* vegetables */
-  ['ketchup',/ketchup|кетчуп|\bsauce\b|\bsaus\b|sriracha|dressing|majones|mayo|соус|майонез/],
+  ['ketchup',/ketchup|кетчуп|\bsauce\b|\bsaus\b|sriracha|dressing|majones|mayo|соус|майонез|mustard|sennep|гірчиц|salsa|сальс|pesto|песто|balsamic|бальзам|vinegar|eddik|оцет/],
   ['tomato',/tomat|томат|помідор|помидор/],
   ['roasted-sweet-potato',/sweet ?potato|søtpotet|батат/],
   ['potato',/potato|potet|картопл|картофел|fries|pommes|chips|чіпс|чипс|\bmos\b/],
@@ -205,18 +206,19 @@ const FOOD_KIND_RULES=[
   ['ear-of-corn',/\bcorn\b|mais|кукурудз|кукуруз/],
   ['broccoli',/broccol|brokkoli|брокол|cauliflower|blomkål|цвітна капуст/],
   ['cucumber',/cucumber|agurk|огір|огур|zucchini|squash|кабач/],
-  ['leafy-green',/spinach|spinat|шпинат|lettuce|ruccola|rucola|kale|grønnkål|kål\b|cabbage|капуст|vegetable|grønnsak|овоч|овощ/],
-  ['bell-pepper',/paprika|bell pepper|перець болг|перец болг|солодкий перець/],
+  ['leafy-green',/spinach|spinat|шпинат|lettuce|ruccola|rucola|kale|grønnkål|kål\b|cabbage|капуст|vegetable|grønnsak|овоч|овощ|arugula|rocket|рукол/],
+  ['bell-pepper',/paprika|bell pepper|перець болг|перец болг|солодкий перець|перець солодк/],
   ['hot-pepper',/chili|jalape|чилі/],
+  ['ginger-root',/ginger|ingefær|імбир/],
   ['garlic',/garlic|hvitløk|часник|чеснок/],
   ['onion',/onion|løk|цибул|лук/],
   ['mushroom',/mushroom|sopp|champignon|гриб|печериц/],
   ['eggplant',/eggplant|aubergine|баклажан/],
   ['oil-bottle',/olive oil|olivenolje|\boil\b|\bolje\b|rapsolje|олія|масло олив|масло соняш/],
   ['olive',/olive|oliven|олив|маслин/],
-  ['peanuts',/peanut|peanøtt|арахіс|арахис|\bnut|nøtt|горіх|орех|mandel|mandl|almond|мигдал|миндал|cashew|кеш'ю|кешью|walnut|valnøtt/],
-  ['beans',/bean|bønn|квасол|фасол|lentil|linser|сочевиц|чечевиц|chickpea|kikert|нут|hummus|хумус/],
-  ['pea-pod',/\bpea|erter|горох|горошок|edamame/],
+  ['peanuts',/peanut|peanøtt|арахіс|арахис|\bnut|nøtt|горіх|орех|mandel|mandl|almond|мигдал|миндал|cashew|кеш'ю|кешью|walnut|valnøtt|кешʼю|фундук|hazelnut|hasselnøtt/],
+  ['beans',/bean|bønn|квасол|фасол|lentil|linser|сочевиц|чечевиц|chickpea|kikert|нут|hummus|хумус|tempeh|темпе( |$)/],
+  ['pea-pod',/\bpea|erter|горох|горошок|edamame|едамаме/],
 
   /* nuts, sweets, snacks */
   ['protein-bar',/protein ?bar|proteinbar|barebells|quest bar|протеїновий батончик|батончик/],
@@ -227,12 +229,12 @@ const FOOD_KIND_RULES=[
   ['pie',/pie\b|pai\b|пиріг|пирог/],
   ['soft-ice-cream',/ice ?cream|iskrem|морозив|мороженое|gelato/],
   ['candy',/candy|godteri|smågodt|цукерк|конфет|gummy|seigmenn|marshmallow/],
-  ['honey-pot',/honey|honning|(^| )мед( |$)|мёд|syrup|sirup/],
+  ['honey-pot',/honey|honning|(^| )мед( |$)|мёд|syrup|sirup|сироп/],
   ['popcorn',/popcorn|попкорн/],
   ['pretzel',/pretzel|крендел/],
   ['shallow-pan-of-food',/tofu|тофу/],
   ['candy',/\bsugar|цукор|сахар|sukker/],
-  ['salt',/\bsalt|сіль|соль|spice|krydder|спеці|специ/]
+  ['salt',/\bsalt|сіль|соль|spice|krydder|спеці|специ|cinnamon|kanel|кориц/]
 ];
 
 /* Lower-case, ø/æ/å kept (the rules use them), punctuation to spaces so that
