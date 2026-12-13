@@ -1,5 +1,5 @@
 {
- "next": 42,
+ "next": 43,
  "tickets": [
   {
    "n": 34,
@@ -72,6 +72,15 @@
    "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
    "subject": "Import: one import job is one request for the per-minute AI guard, and scanned PDFs are read page by page as pictures (coordinator, 12 Dec 00:03, items 2 and 3).",
    "at": 1797184985928
+  },
+  {
+   "n": 42,
+   "id": "vm-15159-1797185024950",
+   "who": "vm:15159",
+   "head": "146efe293ceea334bd3bde98cf6ef990953d9405",
+   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
+   "subject": "Statistics: no 'under MEV' verdict on a week that is still going (audit A4 D11). The screen opens on this week, and on a Tuesday with half the plan still to train its note said 'under MEV: k' - a finding about a week that is not over. statsWeekNote now says this week as 'so far': the muscles in the growth zone and over MRV (over MRV is true the moment it happens), and that below MEV is only a verdict once the week is over - the coach's no-plan rule already works this way. A finished week reads exactly as before. New key stats.noteWeekSoFar, English first. Test stats.test.js: the real last week read as this week gives the so-far note with the same counts, last week the full one; red on the old code.",
+   "at": 1797185026942
   }
  ],
  "holder": {
