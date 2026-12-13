@@ -17,7 +17,8 @@
 
    One session at a time HOLDS the queue (holder, its beat every minute; a
    holder silent for SHIP_QUEUE_STALE seconds, 600 by default, is taken over).
-   The holder takes every ticket queued at that moment, in ticket order, and:
+   The holder takes the first SHIP_QUEUE_BATCH tickets (4; queue_batch in
+   ship.conf), in ticket order, and:
      1. puts them on the newest main, in order, in a worktree of its own —
         a ticket that does not apply is dropped with the conflict as its log;
      2. moves the cache version past main's;
@@ -26,7 +27,25 @@
         red: finds the first ticket whose prefix makes the failing tests fail
         (bisection, only those tests), drops it with its log, and goes back
         to 1 with the rest — the full suite runs again before anything goes;
-     5. records each ticket's result and lets go.
+     5. records each ticket's result the moment it is known and lets go.
+
+   Why a batch is capped and every step is written down (13 Dec, P0): holders
+   are ship.sh runs inside chat sessions, and a session's process is stopped
+   after a while (30 min for a background command by default, a few minutes
+   after a chat's turn ends). One holder took a batch of ten tickets — a full
+   suite of about 28 min, a bisection, a full suite again — and was stopped
+   after 72 min; the next one started the same batch from zero, and main got
+   nothing for two hours. Now a batch is at most four tickets, and what a holder
+   learns is kept on the queue branch as soon as it knows it:
+     - a ticket's result (dropped, pushed, blocked) — it leaves the queue then,
+       not when the whole batch is done;
+     - verdicts: "this exact tree passed / failed the full suite (these files)",
+       and "this prefix tree fails / passes these files", keyed by git tree
+       hash. Putting the same tickets on the same main gives the same tree, so
+       a holder that takes over reads the verdict instead of running the suite
+       again and goes on with the bisection where the last one stopped. Every
+       push has still passed the full suite on exactly the tree pushed.
+     - what the holder is doing (status prints it).
    While it holds the queue it also holds the old lock (lock_branch), so a
    session still running an older ship.sh cannot push between its test and its push.
 
@@ -37,7 +56,7 @@
                                           queued; its author sees "cancelled")
 
    Settings (real values otherwise): SHIP_QUEUE_POLL (15 s), SHIP_QUEUE_STALE
-   (600 s), SHIP_QUEUE_BEAT (60 s), SHIP_QUEUE_WAIT (14400 s), SHIP_TEST_CMD
+   (600 s), SHIP_QUEUE_BEAT (60 s), SHIP_QUEUE_WAIT (14400 s), SHIP_QUEUE_BATCH (4), SHIP_TEST_CMD
    (node scripts/run-tests.js), SHIP_QUEUE_REMOTE (origin). */
 'use strict';
 const fs=require('fs'),os=require('os'),path=require('path'),{execFileSync,spawn}=require('child_process');
@@ -49,6 +68,7 @@ const QB=conf.queue_branch||'ship-queue', QREF='refs/heads/'+QB, LOCAL='refs/shi
 const LOCK=conf.lock_branch||'';
 const POLL=+(process.env.SHIP_QUEUE_POLL||15)*1000, STALE=+(process.env.SHIP_QUEUE_STALE||600)*1000;
 const BEAT=+(process.env.SHIP_QUEUE_BEAT||60)*1000, WAIT=+(process.env.SHIP_QUEUE_WAIT||14400)*1000;
+const BATCH=Math.max(1,+(process.env.SHIP_QUEUE_BATCH||conf.queue_batch||4));
 const TEST_CMD=process.env.SHIP_TEST_CMD||'node scripts/run-tests.js';
 const ME=`${os.hostname()}-${process.pid}-${Date.now()}`;
 const WHO=process.env.CLAUDE_SESSION_URL||`${os.hostname()}:${process.pid}`;
@@ -59,7 +79,7 @@ function git(args,opt){return execFileSync('git',args,Object.assign({cwd:ROOT,en
 const tryGit=(a,o)=>{try{return git(a,o)}catch(e){return null}};
 
 /* ---------- the shared state on origin ---------- */
-const EMPTY=()=>({next:1,tickets:[],holder:null,results:{}});
+const EMPTY=()=>({next:1,tickets:[],holder:null,results:{},verdicts:{}});
 function fetchState(){
   const tip=(tryGit(['ls-remote',REMOTE,QREF])||'').split('\t')[0].trim();
   if(!tip)return{tip:'',st:EMPTY()};
@@ -90,11 +110,13 @@ async function mutate(fn,subject,extra){
 }
 const alive=h=>h&&Date.now()-h.at<STALE;
 function trimResults(st){const ids=Object.keys(st.results).sort((a,b)=>st.results[b].at-st.results[a].at);for(const id of ids.slice(50))delete st.results[id]}
+function trimVerdicts(st){const ks=Object.keys(st.verdicts||{}).sort((a,b)=>st.verdicts[b].at-st.verdicts[a].at);for(const k of ks.slice(200))delete st.verdicts[k]}
 
 /* ---------- status ---------- */
 function status(){
   const {st}=fetchState(), now=Date.now(), age=t=>Math.round((now-t)/1000)+' s';
   console.log(st.holder?`holder: ${st.holder.who} — last beat ${age(st.holder.at)} ago${alive(st.holder)?'':' (stale: will be taken over)'}`:'holder: none');
+  if(st.holder&&st.holder.doing)console.log('  doing: '+st.holder.doing);
   console.log(st.tickets.length?`queued (${st.tickets.length}), first in first out:`:'queued: nothing');
   for(const t of st.tickets)console.log(`  #${t.n}  ${t.head.slice(0,7)}  ${age(t.at)}  ${t.who}  ${t.subject.slice(0,70)}`);
   const res=Object.entries(st.results).sort((a,b)=>b[1].at-a[1].at).slice(0,10);
@@ -150,11 +172,32 @@ async function serve(){
   tryGit(['worktree','prune']);   // left behind by a holder that was stopped
   const wt=fs.mkdtempSync(path.join(os.tmpdir(),'shipq-wt-'));
   git(['worktree','add','-q','--detach',wt,'HEAD']);
-  let lockSha='', lockTimer=null;
-  const beat=setInterval(()=>{mutate(st=>{if(!st.holder||st.holder.id!==ME)return false;st.holder.at=Date.now()},'ship queue: beat').catch(()=>{})},BEAT);
+  let lockSha='', lockTimer=null, doing='starting';
+  const mine=st=>st.holder&&st.holder.id===ME;
+  const beat=setInterval(()=>{mutate(st=>{if(!mine(st))return false;st.holder.at=Date.now();st.holder.doing=doing},'ship queue: beat').catch(()=>{})},BEAT);
+  const step=s=>{doing=s;log(s)};
+  /* Write what was learned NOW, while this session still lives (see the head of the file).
+     Results take their tickets out of the queue; verdicts are kept by tree hash. Only the
+     holder writes: one that was taken over stops. */
+  const keep=async(res,verd)=>{
+    let still=true;
+    await mutate(st=>{
+      if(!mine(st)){still=false;return false}
+      st.verdicts=st.verdicts||{};
+      for(const k in verd||{})st.verdicts[k]=Object.assign({at:Date.now()},verd[k]);
+      const subj=id=>(st.tickets.find(t=>t.id===id)||{}).subject;
+      for(const id in res||{})st.results[id]=Object.assign({at:Date.now(),subject:subj(id)},res[id]);
+      st.tickets=st.tickets.filter(t=>!(res||{})[t.id]);
+      st.holder.at=Date.now();st.holder.doing=doing;
+      trimResults(st);trimVerdicts(st);
+    },'ship queue: '+(Object.keys(res||{}).length?'results':'verdict'));
+    if(!still)throw new Error('the queue was taken over; this session stops');
+  };
+  const verdict=k=>(fetchState().st.verdicts||{})[k];
+  const treeOf=c=>git(['rev-parse',c+'^{tree}'],{cwd:wt}).trim();
   try{
     if(LOCK){
-      log('taking the old lock too ('+LOCK+'), so an older ship.sh cannot push in between');
+      step('taking the old lock too ('+LOCK+'), so an older ship.sh cannot push in between');
       /* Waited for without blocking: the queue's beat keeps going meanwhile (a
          synchronous wait stopped it, and the queue looked dead after 600 s). */
       const r=await run('bash scripts/ship-lock.sh acquire '+LOCK,ROOT);
@@ -163,32 +206,44 @@ async function serve(){
       lockTimer=setInterval(()=>{try{lockSha=execFileSync('bash',[path.join(ROOT,'scripts','ship-lock.sh'),'beat',LOCK,lockSha],{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch(e){}},120000);
     }
     const {st}=fetchState();
-    let batch=st.tickets.slice().sort((a,b)=>a.n-b.n);
-    const results={};
+    let batch=st.tickets.slice().sort((a,b)=>a.n-b.n).slice(0,BATCH);
+    const left=st.tickets.length-batch.length;
     for(let round=1;batch.length&&round<=8;round++){
       git(['fetch','-q',REMOTE,'main']);git(['fetch','-q',REMOTE,`+${QREF}:${LOCAL}`]);
-      log(`round ${round}: ${batch.length} ticket(s) — ${batch.map(t=>'#'+t.n).join(' ')}`);
+      log(`round ${round}: ${batch.length} ticket(s) — ${batch.map(t=>'#'+t.n).join(' ')}${left>0?` (${left} more wait for the next batch)`:''}`);
       const {ok,dropped}=apply(wt,batch);
-      for(const d of dropped){results[d.t.id]={state:'dropped',log:d.log};log(`#${d.t.n} dropped: does not apply`)}
+      if(dropped.length){
+        const res={};for(const d of dropped){res[d.t.id]={state:'dropped',log:d.log};log(`#${d.t.n} dropped: does not apply`)}
+        await keep(res);
+      }
       batch=ok.map(x=>x.t);
       if(!batch.length)break;
       const v=bump(wt);
-      log(`full suite on the batch of ${batch.length}${v?' (v'+v+')':''}`);
-      const bad=await failingIn(wt,null);
+      const tree=treeOf('HEAD'), names=batch.map(t=>'#'+t.n).join(' ');
+      let bad, known=verdict('full:'+tree);if(known&&known.state!=='green'&&known.state!=='red')known=null;
+      if(known){bad=known.state==='green'?[]:known.bad;log(`full suite on this exact tree already ${known.state==='green'?'passed':'failed'} (${tree.slice(0,7)}): not run again`)}
+      else{
+        step(`full suite on ${names}${v?' (v'+v+')':''}, tree ${tree.slice(0,7)}`);
+        bad=await failingIn(wt,null);
+        await keep(null,{['full:'+tree]:{state:bad.length?'red':'green',bad:bad.map(b=>({file:b.file,line:b.line,out:String(b.out||'').slice(-1500)}))}});
+      }
       if(!bad.length){
         /* Still ours? A taken-over holder must not push. */
-        const {st:now}=fetchState();
-        if(!now.holder||now.holder.id!==ME)throw new Error('the queue was taken over while testing; nothing pushed');
+        if(!mine(fetchState().st))throw new Error('the queue was taken over while testing; nothing pushed');
+        step(`pushing ${names}`);
         const p=await run('bash scripts/ship-push.sh '+REMOTE,wt);
         if(p.code===0){
-          const head=git(['rev-parse','HEAD'],{cwd:wt}).trim();
-          ok.forEach((x,i)=>{results[x.t.id]={state:'pushed',sha:i===ok.length-1?head:x.tip}});
+          const head=git(['rev-parse','HEAD'],{cwd:wt}).trim(), res={};
+          ok.forEach((x,i)=>{res[x.t.id]={state:'pushed',sha:i===ok.length-1?head:x.tip}});
           log(`pushed ${batch.length} ticket(s) to main: ${head.slice(0,7)}`);
-          batch=[];break;
+          batch=[];
+          /* Pushed is a fact: it is written even if the queue was taken over meanwhile. */
+          await keep(res).catch(e=>mutate(st=>{for(const id in res)st.results[id]=Object.assign({at:Date.now()},res[id]);st.tickets=st.tickets.filter(t=>!res[t.id])},'ship queue: results'));
+          break;
         }
         if(p.code===10){log('main moved under the batch: putting it on the newer main again');continue}
-        for(const t of batch)results[t.id]={state:'refused',log:p.out.slice(-3000)};
-        batch=[];break;
+        const res={};for(const t of batch)res[t.id]={state:'refused',log:p.out.slice(-3000)};
+        batch=[];await keep(res);break;
       }
       const files=bad.map(b=>b.file).filter(f=>/^test\//.test(f));
       log('red: '+bad.map(b=>b.file).join(', '));
@@ -196,34 +251,44 @@ async function serve(){
       const tips=ok.map(x=>x.tip), at=k=>k===0?git(['rev-parse',`${REMOTE}/main`]).trim():tips[k-1];
       /* Only the failing files that exist at that point: a test a ticket adds cannot fail
          before it (12 Dec: a new test missing on main was read as "main itself fails"
-         and blocked the whole batch). None there = it passes there. */
+         and blocked the whole batch). None there = it passes there. Each answer is kept
+         by tree, so a holder that takes over does not run it again. */
       const failsAt=async k=>{git(['checkout','-q','--detach',at(k)],{cwd:wt});
         const here=files.filter(f=>tryGit(['cat-file','-e',at(k)+':'+f],{cwd:wt})!==null);
         if(files.length&&!here.length)return false;
-        return(await failingIn(wt,here.length?here:null)).length>0};
+        const key='probe:'+treeOf('HEAD')+':'+(here.length?here.join(','):'*'), was=verdict(key);
+        if(was)return was.state==='red';
+        step(`bisecting ${names}: ${here.length?here.join(', '):'the full suite'} on ${k===0?'main':'#'+batch[k-1].n}`);
+        const red=(await failingIn(wt,here.length?here:null)).length>0;
+        await keep(null,{[key]:{state:red?'red':'green'}});
+        return red};
       if(!files.length||await failsAt(0)){
         const why=files.length?'main itself fails '+files.join(', ')+' — nothing in this batch is to blame':'the test run failed as a whole';
-        for(const t of batch)results[t.id]={state:'blocked',log:why+'\n\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)};
-        log('STOP: '+why);batch=[];break;
+        const res={};for(const t of batch)res[t.id]={state:'blocked',log:why+'\n\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)};
+        log('STOP: '+why);batch=[];await keep(res);break;
       }
-      if(!await failsAt(tips.length)){log('the failure did not come back on its own: running the full suite again');continue}
+      if(!await failsAt(tips.length)){
+        /* Red on the whole tree, green on the same tickets without the bump: the full run
+           itself is in doubt, so its verdict goes and the full suite runs again. */
+        await keep(null,{['full:'+tree]:{state:'doubt'}});
+        log('the failure did not come back on its own: running the full suite again');continue}
       let lo=0,hi=tips.length;              // passes at lo, fails at hi
       while(hi-lo>1){const mid=(lo+hi)>>1;if(await failsAt(mid))hi=mid;else lo=mid}
       const culprit=batch[hi-1];
-      results[culprit.id]={state:'dropped',log:'Makes these tests fail on main with the tickets before it:\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)};
       log(`#${culprit.n} dropped: its tests fail — the rest goes through the full suite again`);
+      await keep({[culprit.id]:{state:'dropped',log:'Makes these tests fail on main with the tickets before it:\n'+bad.map(b=>b.file+' | '+b.line+'\n'+b.out).join('\n\n').slice(-6000)}});
       batch=batch.filter(t=>t!==culprit);
     }
-    for(const t of batch)results[t.id]={state:'blocked',log:'the batch did not settle in 8 rounds'};
+    const res={};for(const t of batch)res[t.id]={state:'blocked',log:'the batch did not settle in 8 rounds'};
     await mutate(st=>{
       const subj=id=>(st.tickets.find(t=>t.id===id)||{}).subject;
-      for(const id in results)st.results[id]=Object.assign({at:Date.now(),subject:subj(id)},results[id]);
-      st.tickets=st.tickets.filter(t=>!results[t.id]);
-      if(st.holder&&st.holder.id===ME)st.holder=null;
+      for(const id in res)st.results[id]=Object.assign({at:Date.now(),subject:subj(id)},res[id]);
+      st.tickets=st.tickets.filter(t=>!res[t.id]);
+      if(mine(st))st.holder=null;
       trimResults(st);
     },'ship queue: results');
   }catch(e){
-    await mutate(st=>{if(!st.holder||st.holder.id!==ME)return false;st.holder=null},'ship queue: holder lets go').catch(()=>{});
+    await mutate(st=>{if(!mine(st))return false;st.holder=null},'ship queue: holder lets go').catch(()=>{});
     throw new Error('running the queue failed, the tickets stay queued for the next holder: '+e.message);
   }finally{
     clearInterval(beat);if(lockTimer)clearInterval(lockTimer);
