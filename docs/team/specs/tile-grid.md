@@ -23,9 +23,11 @@ with mini bars): «some data should be shown like this, in several tiles, to sav
   moves to `uiTileGrid`.
 
 ## Where it goes — only metrics we really have (each owner adopts it in their own file)
+Above the grid on Today: the «How are you today?» status chips (`dayStatusRow`, 🏋2) — see day-status-placement.md.
+
 | Screen | Owner | Tiles (source function) | Tap opens |
 |---|---|---|---|
-| **Health · Today — first** (P0 today-strip: «if a sideways strip cannot show what matters without cutting, use the compact 2×2») | 🎨B | Weight (newest weigh-in + `weightPace`, spark of the weigh-ins) · Food today (kcal eaten / left from the day's targets) · Workouts this week (sessions vs the plan, bars per day) · Recovery or Sleep (only with watch data, else no tile) · Water (only when the tracker is on) | weight / food diary / Sport / health detail / water |
+| **Health · Today — first** (P0 today-strip: «if a sideways strip cannot show what matters without cutting, use the compact 2×2») | 🎨B | Weight (newest weigh-in + `weightPace`, spark of the weigh-ins) · Food today (kcal eaten / left from the day's targets) · Workouts this week (sessions vs the plan, bars per day) · Recovery or Sleep (only with watch data, else no tile) · Water (only when the tracker is on) · **Cycle** (`cycleTile()` from 🌸, only with tracking on and data — docs/team/specs/day-status-placement.md) | weight / food diary / Sport / health detail / water / cycle |
 | Body | 📸 | Weight, Waist (`msRows()[0]`), Body-fat estimate (bfAi, its range), Photos (count, last date) | the body screen at that block |
 | Analytics · Stats | 🎨A | `statsSummaryTiles` → the grid (workouts, time, volume, sets with their change) · sets vs MEV this week | stats screen at that total |
 | Food · Diary/Strategy | 🎨D | kcal left, protein, water | the diary / strategy block |
