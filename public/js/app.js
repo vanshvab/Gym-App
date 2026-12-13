@@ -75,7 +75,7 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
-let NAVDEPTH=0, BGOWED=false, BGT=0;
+let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false;
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
   /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
@@ -149,7 +149,7 @@ function render(){
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
-  V().innerHTML=tr(html);
+  viewPut(V(),tr(html),BGNOW&&now===was&&TAB===SCREENTAB);
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
@@ -205,6 +205,62 @@ function render(){
      - what was typed and not yet saved is carried into the new drawing:
        a field drawn again with the same id and still as drawn gets it back.
    test/typing-survives.test.js holds it for every field of every screen. */
+/* The view drawn again in place, for a redraw nobody tapped for (renderBg).
+   Rebuilding every node made a background redraw visible even when nothing
+   on screen had changed (P0, Ivan, 13 Dec): the photos went blank and loaded
+   again, a sideways strip went back to its first card, a section he had
+   opened closed. So the new drawing is compared with the last one, node by
+   node, and only what differs is put in; a node whose markup is the same as
+   it was drawn is the very node already on screen — its loaded picture, its
+   scroll, what was opened in it, all stay. The last drawing is kept as parsed
+   markup (v.__prev), so what the page did to a node since (a picture marked
+   loaded, a height measured) never counts as a difference, and neither does a
+   counter that numbers what is drawn (VIEW_VOLATILE).
+   A tap still redraws whole (render): the person asked for the new screen. */
+function viewPut(v,html,patch){
+  const tpl=document.createElement('template'); tpl.innerHTML=html;
+  const prev=v.__prev;
+  /* The pinned switch was moved into the app bar after the last drawing
+     (segDock, ui/kit.js), leaving a mark: it goes back to its place first. */
+  if(patch){const pin=document.querySelector('#barSeg>.k-segbar'), w=document.createTreeWalker(v,NodeFilter.SHOW_COMMENT);
+    for(let c=w.nextNode();c;c=w.nextNode())if(c.data==='segdock'){if(pin)c.parentNode.replaceChild(pin,c);break}}
+  if(!patch||!prev||prev.childNodes.length!==v.childNodes.length){
+    v.innerHTML=html; v.__prev=tpl.content; return;
+  }
+  viewMorph(v,prev,tpl.content.cloneNode(true));
+  v.__prev=tpl.content;
+}
+/* live: the nodes on screen; was: how they were drawn; now: how they are drawn now. */
+function viewMorph(live,was,now){
+  const L=Array.from(live.childNodes), W=Array.from(was.childNodes), N=Array.from(now.childNodes);
+  if(L.length!==W.length||W.length!==N.length){
+    while(live.firstChild)live.removeChild(live.firstChild);
+    N.forEach(function(n){live.appendChild(n)});
+    return;
+  }
+  for(let i=0;i<N.length;i++){
+    const l=L[i], w=W[i], n=N[i];
+    if(viewSame(w,n))continue;                        // drawn the same: the node on screen stays as it is
+    if(n.nodeType===1&&w.nodeType===1&&l.nodeType===1&&w.tagName===n.tagName&&viewSameAttrs(w,n))viewMorph(l,w,n);
+    else live.replaceChild(n,l);
+  }
+}
+/* Parts of the markup that differ on every drawing without anything on screen
+   changing: a body map is numbered by a counter as it is drawn (ui/body.js,
+   'bm' + n; the lint's baselines name those ids, so the counter stays). Two
+   drawings that differ only there are the same drawing. */
+const VIEW_VOLATILE=/\bbm\d+\b/g;
+function viewSame(w,n){
+  if(w.isEqualNode(n))return true;
+  if(w.nodeType!==1||n.nodeType!==1)return false;
+  const a=w.outerHTML, b=n.outerHTML;
+  return a.indexOf('bm')>=0&&a.replace(VIEW_VOLATILE,'bm')===b.replace(VIEW_VOLATILE,'bm');
+}
+function viewSameAttrs(a,b){
+  if(a.attributes.length!==b.attributes.length)return false;
+  for(let i=0;i<a.attributes.length;i++){const x=a.attributes[i];if(b.getAttribute(x.name)!==x.value)return false}
+  return true;
+}
 function renderBgTyping(){
   const a=document.activeElement;
   return !!(a&&a!==document.body&&document.contains(a)&&typeof vvTyping==='function'&&vvTyping(a));
@@ -216,7 +272,8 @@ function renderBg(){
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
     if(!/^(checkbox|radio|file|hidden)$/.test(e.type)&&e.value!==e.defaultValue)kept.push([e.id,e.value]);
   });
-  render();
+  BGNOW=true;
+  try{render()}finally{BGNOW=false}
   kept.forEach(function(k){
     const e=document.getElementById(k[0]);
     if(e&&e.value===e.defaultValue&&e.value!==k[1]){e.value=k[1];e.dispatchEvent(new Event('input',{bubbles:true}))}
