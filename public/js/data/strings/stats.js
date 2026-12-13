@@ -44,6 +44,7 @@ strings('stats',{
   noSetsWeek:   ['No sets this week','Цього тижня сетів немає'],
   noSetsDay:    ['No sets on this day','Цього дня сетів немає'],
   noteWeek:     ['{n} of {of} trained muscles are in the growth zone (MEV to MRV); under MEV: {low}, over MRV: {hi}','{n} з {of} натренованих мʼязів у зоні росту (від MEV до MRV); нижче MEV: {low}, понад MRV: {hi}'],
+  noteWeekSoFar:['So far this week {n} of {of} trained muscles are in the growth zone (MEV to MRV); over MRV: {hi}. Below MEV is only a verdict once the week is over','Поки що цього тижня {n} з {of} натренованих мʼязів у зоні росту (від MEV до MRV); понад MRV: {hi}. Нижче MEV — це висновок лише для завершеного тижня'],
 
   secSeries:    ['Sets per muscle','Сети на мʼяз'],
   stepW:        ['By week','По тижнях'],

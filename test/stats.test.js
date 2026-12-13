@@ -130,6 +130,12 @@ t('the week note counts the trained muscles in the zone, under and over it',()=>
   const zone=hit.filter(r=>{const L=A.lm(r.m);return r.week>=L.mev&&r.week<=L.mrv}).length;
   const low=hit.filter(r=>r.week<A.lm(r.m).mev).length, hi=hit.filter(r=>r.week>A.lm(r.m).mrv).length;
   is(A.statsWeekNote(v),{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}});
+  /* The week still going: the same counts, but no "under MEV" — on a Tuesday
+     half the plan is still to come (audit A4 D11). The real last week, read as
+     if it were this one. */
+  const cur=Object.assign({},v,{ws:monday(A.today())});
+  is(A.statsWeekNote(cur),{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}},'this week');
+  is(A.statsWeekNote(Object.assign({},v,{ws:plus(monday(A.today()),-7)})).k,'stats.noteWeek','last week is over');
   is(A.statsWeekNote(A.statsWeekView('2001-01-01')),null,'a week with nothing says nothing');
 });
 

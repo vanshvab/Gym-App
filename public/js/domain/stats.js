@@ -152,12 +152,17 @@ function statsSummaryNote(s){
   return{k:'stats.noteSame'};
 }
 /* The week on the body: how many trained muscles sit in the growth zone
-   (MEV to MRV), how many under it. Silent with nothing trained. */
+   (MEV to MRV), how many under it. Silent with nothing trained.
+   A week still going is said as "so far": over MRV is true the moment it
+   happens, but under MEV is only true of a week that is over — on a Tuesday
+   with half the plan still to train it is not a finding (the screen opens on
+   this week; audit A4, 11 Dec). The coach's no-plan rule says the same. */
 function statsWeekNote(v){
   const hit=v.rows.filter(r=>r.week>0);
   if(!hit.length)return null;
   const zone=hit.filter(r=>r.st==='prod'||r.st==='over').length, low=hit.filter(r=>r.st==='below').length,
     hi=hit.filter(r=>r.st==='above').length;
+  if(addDays(v.ws,6)>=today())return{k:'stats.noteWeekSoFar',p:{n:zone,of:hit.length,hi:hi}};
   return{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}};
 }
 /* One muscle over time: the mean of its last four FINISHED weeks against
