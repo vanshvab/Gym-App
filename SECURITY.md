@@ -163,6 +163,7 @@ Content-Security-Policy:
   connect-src 'self' https://*.openfoodfacts.org https://cdn.jsdelivr.net/gh/yuhonas/ data: blob:
   worker-src 'self' blob:
   media-src 'self' blob:
+  frame-src https://www.youtube-nocookie.com
   manifest-src 'self'
   frame-ancestors 'none'
   base-uri 'self'

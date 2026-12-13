@@ -1,0 +1,45 @@
+/* OVERHUMAN — the technique video on an exercise card
+
+   The data and the player's address are domain/exercise-videos.js. Here is
+   only the box: until it is tapped it is ours — a play button, what the video
+   is and whose channel it comes from — and nothing at all is fetched from
+   YouTube or Google, so opening a card costs no tracker and no network (rule
+   9: the screen does not wait for a third party). The tap swaps the button
+   for YouTube's privacy-enhanced player in exactly the same 16:9 box, so the
+   card does not move. Offline the box says it needs the internet instead of
+   opening a player that cannot load.
+
+   The video is never downloaded or stored: the official embedded player is
+   the only way it is shown (YouTube's terms).                              */
+function exVideoHTML(ex){
+  const v=ex&&!ex.custom?exVideo(ex.id):null;
+  if(!v||!exVideoUrl(v))return '';
+  const off=typeof navigator!=='undefined'&&navigator.onLine===false;
+  return '<div class="exvid">'+
+    '<button type="button" class="exvid-play'+(off?' off':'')+'" data-id="'+esc(ex.id)+'" onclick="exVideoPlay(this)" '+
+      'aria-label="'+esc(t('exvid.play',{name:exShown(ex)}))+'">'+exVideoFace(v,off)+'</button></div>';
+}
+function exVideoFace(v,off){
+  return '<span class="exvid-ic" aria-hidden="true">'+icon(off?'warn':'play',off?22:26)+'</span>'+
+    '<span class="exvid-cap"><b>'+esc(t(off?'exvid.offline':'exvid.title'))+'</b>'+
+    (off?'<span>'+esc(t('exvid.offlineSub'))+'</span>':
+      /* the channel and YouTube are names, the same in every language */
+      '<span translate="no">'+esc(t('exvid.by',{channel:exVideoChannel(v)}))+'</span>')+'</span>';
+}
+function exVideoPlay(btn){
+  const id=btn&&btn.dataset.id, v=exVideo(id), ex=exById(id), url=exVideoUrl(v);
+  if(!v||!ex||!url)return;
+  if(navigator.onLine===false){
+    btn.classList.add('off');
+    btn.innerHTML=exVideoFace(v,true);
+    return;
+  }
+  const f=document.createElement('iframe');
+  f.className='exvid-frame';
+  f.src=url;
+  f.title=t('exvid.frame',{name:exShown(ex)});
+  f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+  f.setAttribute('allowfullscreen','');
+  f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  btn.replaceWith(f);
+}
