@@ -92,15 +92,6 @@
    "at": 1797185098011
   },
   {
-   "n": 44,
-   "id": "vm-27685-1797185329438",
-   "who": "vm:27685",
-   "head": "e859f67561371213fe511726689acee6b5cfce4e",
-   "base": "e783ecbf2819564a6c7b51d34af92663433363b9",
-   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
-   "at": 1797185331019
-  },
-  {
    "n": 45,
    "id": "vm-19299-1797185442479",
    "who": "vm:19299",
@@ -313,6 +304,12 @@
    "subject": "Sheets: the body is a gap container, so no two blocks of a sheet can touch; the MEV sheet speaks plainly (Ivan, 13 Dec, iPhone, en: 'Fewer sets than MEV' - the explanation sat on the 'Why, and what to do about it?' button, 0 px). index.html: .sheet .sheetc is a flex column with gap --sp-4 and its children carry no vertical margin (the only space between blocks is the body's; every direct child that is not a block today is a full-width .btn.block, so no widths change) - 59 places in the swept sheets that were closer than the token are now one token apart. layout-lint gains 'sgap' (a sheet's blocks closer than 16 px) and 'tight' (a paragraph and a control or surface stacked closer than --sp-2, anywhere - 'touch' only knew surfaces against surfaces, and the button sat in a wrapper, so neighbours alone missed it); sheets now run sgap/tight too, and the lint opens the analysis verdict sheets (first, undermev, undermev with its Why answered). On screens the rule found two: the volume card's advice 3.6 px under the (i) of the MEV/MAV ticks (fixed: .vcfoot margin --sp-4) and the portion screen's 'no target' line 0.3 px over its bottom bar (🍽 zone, in the baseline for its owner). Copy (data/strings/coach.js, English first): undermevP* rewritten short and plain, one group and several as separate keys (domain/coach.js picks by the count; numbers still computed there): 'MEV is the fewest weekly sets that make a muscle grow. This counts the sets you did plus the ones planned to the end of the week. Biceps is 5 sets short. Add 1-2 sets per session or one more exercise. If it is not a priority now, leave it.' Mutation: the sheet CSS of before put back -> sheets lint red on 59, the MEV sheet on both sgap and tight.",
    "state": "pushed",
    "sha": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4"
+  },
+  "vm-27685-1797185329438": {
+   "state": "cancelled",
+   "at": 1797186349385,
+   "subject": "Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)",
+   "log": "taken out of the queue by vm:28519"
   }
  }
 }
