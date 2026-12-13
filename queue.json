@@ -1,5 +1,5 @@
 {
- "next": 24,
+ "next": 25,
  "tickets": [
   {
    "n": 22,
@@ -18,6 +18,15 @@
    "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
    "subject": "Health Today strip: it keeps its card across any redraw nobody tapped for (the strip had no id, so render() could not restore its scroll: it jumped back to the first card after a sync), the previous card is never cut at the left edge, every card shows title, figure and a self-naming action (Weight / 84.2 kg / Log weight), the strip is 82 px (Ivan, P0, 12 Dec)",
    "at": 1797176706757
+  },
+  {
+   "n": 24,
+   "id": "vm-14878-1797177178753",
+   "who": "vm:14878",
+   "head": "67b2d3f8f87ec34f109a26843f6bc5e693ec034f",
+   "base": "75d114f3b93ade22fb2ea00dba847d2b59b276b0",
+   "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
+   "at": 1797177179773
   }
  ],
  "holder": {
