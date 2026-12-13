@@ -351,7 +351,9 @@ function cleanName(s){return String(s==null?'':s).replace(/[\u0000-\u001f\u007f]
 function findExByName(name,exceptId){
   const k=exKey(name); if(!k)return null;
   return allEx().find(e=>e.id!==exceptId&&(exKey(e.name)===k||(hasOwn(EXN,e.id)&&exKey(EXN[e.id][0])===k)||
-    (e.custom&&e.uk&&exKey(e.uk)===k)))||null;
+    (e.custom&&e.uk&&exKey(e.uk)===k)))||
+    /* a name folded into another movement (domain/exercise-merge.js) */
+    (typeof exMergedByName==='function'?exMergedByName(name):null);
 }
 /* A cleaned exercise from form input, or {err}. err: 'name' (empty), 'muscle'
    (no target muscle that the landmarks know), 'dup' (with the one it matches). */
