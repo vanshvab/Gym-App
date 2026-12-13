@@ -1,5 +1,5 @@
 {
- "next": 33,
+ "next": 34,
  "tickets": [
   {
    "n": 31,
@@ -18,6 +18,15 @@
    "base": "0c9fd33c3791d42dd554c8583a3ebb2f39072105",
    "subject": "Catalogue audit, shared mechanism for all four ranges (coordinator decision, 12 Dec 00:09). (a) domain/exercise-text.js, loaded right after exercise-detail.js: a movement with exd.* keys (exd.desc/s1..s6/m1..m4/safe.<id>, one strings file per range, data/strings/exd-<range>.js, English first) is put on its card as a family of one, so exDetail() and every reader stay as they are, safety note included; exn.name.<id> corrects the Ukrainian name (the old one stays a search word) and exn.find.<id> adds search words, so cyrillic-literals stays green. Legacy EXD/EXN rows stay until one cleanup commit after the audit. strings.test: catalogue-keyed families that cover only some ids (PARTIAL): every such key must name an existing movement. Test test/exercise-text.test.js, mutation-checked (no safety, no old-name word, key order). (b) test/domain.test.js: the photo COUNT bound (nph<=32) is replaced by a manifest check: every audited range has test/fixtures/photo-check-<range>.json (range, auditor, date, how, a verdict per movement) and the photo map must equal it; a photo removed as wrong is allowed (rule 12: wrong is worse than missing). First manifest: D-K, all 136 mapped photos looked at by eye: 41 showed another lift or variant and are removed (Dead Hang showed a pull-up), 5 replaced, 3 added. ARCHITECTURE.md lists the new file.",
    "at": 1797180570847
+  },
+  {
+   "n": 33,
+   "id": "vm-15992-1797181636933",
+   "who": "vm:15992",
+   "head": "1dad92953d6ee8c99239bda00160e655b57aeb7d",
+   "base": "de12fc1b3916778d7ee6d557ed4900369af266dc",
+   "subject": "Sheets: the body is a gap container, so no two blocks of a sheet can touch; the MEV sheet speaks plainly (Ivan, 13 Dec, iPhone, en: 'Fewer sets than MEV' - the explanation sat on the 'Why, and what to do about it?' button, 0 px). index.html: .sheet .sheetc is a flex column with gap --sp-4 and its children carry no vertical margin (the only space between blocks is the body's; every direct child that is not a block today is a full-width .btn.block, so no widths change) - 59 places in the swept sheets that were closer than the token are now one token apart. layout-lint gains 'sgap' (a sheet's blocks closer than 16 px) and 'tight' (a paragraph and a control or surface stacked closer than --sp-2, anywhere - 'touch' only knew surfaces against surfaces, and the button sat in a wrapper, so neighbours alone missed it); sheets now run sgap/tight too, and the lint opens the analysis verdict sheets (first, undermev, undermev with its Why answered). On screens the rule found two: the volume card's advice 3.6 px under the (i) of the MEV/MAV ticks (fixed: .vcfoot margin --sp-4) and the portion screen's 'no target' line 0.3 px over its bottom bar (🍽 zone, in the baseline for its owner). Copy (data/strings/coach.js, English first): undermevP* rewritten short and plain, one group and several as separate keys (domain/coach.js picks by the count; numbers still computed there): 'MEV is the fewest weekly sets that make a muscle grow. This counts the sets you did plus the ones planned to the end of the week. Biceps is 5 sets short. Add 1-2 sets per session or one more exercise. If it is not a priority now, leave it.' Mutation: the sheet CSS of before put back -> sheets lint red on 59, the MEV sheet on both sgap and tight.",
+   "at": 1797181638385
   }
  ],
  "holder": {
