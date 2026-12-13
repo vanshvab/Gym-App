@@ -37,7 +37,7 @@
    An estimate, not a measurement (IOC 2023; Sports Med 2024): it names no
    diagnosis and never says "eat less". Returns codes and numbers only.  */
 
-const MET={
+const MET={  // @source S05
   run      :{met:8.0, code:'12150'},   // running (Taylor code 200)
   treadmill:{met:8.0, code:'12150'},   // running — the Compendium has no treadmill row of its own
   bike     :{met:7.5, code:'01015'},   // bicycling, general
@@ -50,7 +50,7 @@ const MET={
   skiXC    :{met:9.0, code:'19090'},   // skiing, cross country, 4.0–4.9 mph, moderate, general
   strength :{met:3.5, code:'02054'}    // resistance training, multiple exercises, 8–15 reps
 };
-const EA={DAYS:7, NEED:5, LONG_DAYS:14, LONG_NEED:10, WEIGHT_PCT:1, POWER:{bike:1,spin:1}};
+const EA={DAYS:7, NEED:5, LONG_DAYS:14, LONG_NEED:10, WEIGHT_PCT:1, POWER:{bike:1,spin:1}};  // @source S06
 
 /* Weight on a date: the trend, else the latest weigh-in on or before it.
    `s` is a trend series the caller already holds (one per reading). */

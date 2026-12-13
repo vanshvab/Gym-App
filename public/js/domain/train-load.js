@@ -27,7 +27,7 @@
    (domain/thresholds.js). Too little history returns a state that says how
    much there is, with nulls where a number would be a guess.              */
 
-const LOAD={
+const LOAD={  // @source S07
   GYM_SET:3.0,        /* load of one working set — a convention, not a measured value (spec 2.3) */
   TAU_FIT:42, TAU_FAT:7,
   FORM_FLOOR:20,      /* Form % divides by Fitness, never by less than this */

@@ -130,7 +130,7 @@ function exTrend(exId,lim){
    Returns {state:'up'|'flat'|'down', ref, now, d (percent), n (sessions
    compared), from, last}. Thresholds and windows are conventions; the
    repeatability that makes one rep the step is Grgic 2020 (≈ 4 % per test). */
-const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;
+const LIFT_DAYS=56, LIFT_RECENT=42, LIFT_K=3, LIFT_MIN=2*LIFT_K, LIFT_STEP=0.025, LIFT_AGREE=8;  // @source S13
 function liftTrend(exId,asOf){
   const to=asOf||today(), since=addDays(to,-LIFT_DAYS), rows=[];
   ST.sessions.forEach(s=>{

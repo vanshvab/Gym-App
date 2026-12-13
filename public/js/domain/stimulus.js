@@ -37,7 +37,7 @@
    from failure. It is NOT assumed to have hit the target: it is counted as
    unrated and reported beside the total, so a low number can be told apart
    from a missing one.                                                        */
-const STIM_REPS=5;
+const STIM_REPS=5;  // @source S08
 
 /* RIR of a logged set, or null when it was never recorded. */
 function setRIR(s){

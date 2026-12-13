@@ -11,8 +11,8 @@
    and the goal rate give the targets. Nothing is assumed from
    height, age or an activity multiplier.
    ============================================================ */
-const KCAL_PER_KG = 7700;     // energy in a kilogram of body mass
-const TREND_A = 0.25;         // weight of each new weigh-in in the trend
+const KCAL_PER_KG = 7700;     // energy in a kilogram of body mass  @source S10
+const TREND_A = 0.25;         // weight of each new weigh-in in the trend  @source S10
 const TREND_WARM = 180;       // days the trend is run in before the stretch that was asked for
 
 /* Exponentially weighted trend, the same idea as a smoothed scale weight:

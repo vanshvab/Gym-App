@@ -27,7 +27,7 @@
    near 30 for a sedentary adult; training and sweat push it up). It is a
    STARTING POINT shown as a suggestion, never a target set behind the
    lifter's back: the goal is whatever he says it is. */
-const WATER_PER_KG=35;
+const WATER_PER_KG=35;  // @source S12
 const WATER_SERVE=250;                 /* a glass, in millilitres */
 const WATER_MAX=10000;                 /* above this it is a typo, not a day */
 

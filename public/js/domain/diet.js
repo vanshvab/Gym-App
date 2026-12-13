@@ -52,7 +52,7 @@ const DIET_SRC={
 
 /* Every constant of the model in one place. Nothing below is tuned by feel:
    each line has its paragraph in NUTRITION.md. */
-const DIET={
+const DIET={  // @source S01
   PROTEIN:{
     lo:1.6, hi:2.2,         // g/kg bodyweight: the plateau and the top of its interval [morton2018]
     base:2.0,               // what is asked for at maintenance and in a surplus
@@ -266,7 +266,7 @@ function dietNewPhase(kind,o){
    leaner guess means more fat-free mass and so a HIGHER floor — still the
    cautious direction, just not an impossible one. Sex unknown keeps the
    whole bodyweight, the strictest reading. */
-const FFM_ASSUME={m:0.85,f:0.78};
+const FFM_ASSUME={m:0.85,f:0.78};  // @source S11
 function dietFloor(o){
   const known=o.ffm>0, assume=!known&&FFM_ASSUME[o.sex]?FFM_ASSUME[o.sex]:1;
   const mass=known?o.ffm:o.weight*assume, ex=o.exKcal>0?o.exKcal:0;

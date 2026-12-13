@@ -221,6 +221,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - The expected value is worked out independently — by hand, or from the published formula — never read off what the
   code currently returns. A test written from the output cannot fail.
 - A mock behaves like the original: the same schema, the same errors, the same limits.
+- Every number the logic decides with has a row in `docs/science/sources.md` (source, evidence level A–D, what it
+  decides, its test) and its constant in `public/js/domain` carries `@source Snn`. `test/science-sources.test.js` fails
+  on a new numeric constant with no row; its baseline (the ones not registered yet) may only get shorter (`--shrink`).
 - A test that cannot fail is deleted or rewritten. Check a new one by putting the defect back: if it still passes, it
   tests nothing. Every bug gets its regression test, named after what the person saw.
 - The methods, in the order they earn their keep: regression per bug; end-to-end through the running app with a real
