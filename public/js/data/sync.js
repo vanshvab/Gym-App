@@ -598,10 +598,21 @@ async function syncPush(){
     try{
       const got=await api('state');
       if(got&&got.rev){
-        const server=await syncUnpack(got.enc,got.data);
+        const server=await syncUnpack(got.enc,got.data), seen=syncShown();
         syncApply(syncCombine(server));
+        /* This device now holds everything the account held as well, so the
+           count it remembers can be no higher than what is here: what is still
+           missing is missing everywhere and nobody can send it back. Lowered
+           to what exists — otherwise every later push found the same "gap",
+           pulled again and redrew the whole screen, every 4.4 s forever (P0,
+           Ivan, 13 Dec: photos blinking, the Today strip and "Day by day"
+           snapping back). */
+        const left=syncPushShrinks(syncGuardPush(syncSnapshot()));
+        if(left)syncNote(ST,{held:left.list,n:left.had,sending:left.sending,
+          note:'the account had no more '+left.list+' than this device ('+left.sending+'); '+left.had+' can no longer be reached, so that is the count now'});
+        CL().hist=syncHistMark(ST);
         CL().rev=got.rev; CL().hash=null; CL().syncedAt=got.updated_at; save();
-        if(typeof renderBg==='function')renderBg();
+        if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
       }
       return await syncPush();
     }finally{SYNCFIX=false}
@@ -621,10 +632,10 @@ async function syncPush(){
       return;
     }
     if(err.status===409&&err.data&&err.data.rev){
-      const server=await syncUnpack(err.data.enc,err.data.data);
+      const server=await syncUnpack(err.data.enc,err.data.data), seen=syncShown();
       syncApply(syncCombine(server));
       CL().rev=err.data.rev; CL().hash=null; save();
-      if(typeof renderBg==='function')renderBg();
+      if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
       return syncPush();
     }
     throw err;
@@ -636,7 +647,7 @@ async function syncPull(){
   const r=await api('state');
   if(!r.rev){return syncPush()}                         // the account has nothing yet: this device seeds it
   if(r.rev===CL().rev)return syncPush();                // up to date; send anything changed here
-  const server=await syncUnpack(r.enc,r.data);
+  const server=await syncUnpack(r.enc,r.data), seen=syncShown();
   const local=syncSnapshot();
   /* Nothing changed here since the last sync, or nothing here at all: the
      account's copy is simply taken. Otherwise the two are merged and sent. */
@@ -654,9 +665,15 @@ async function syncPull(){
   CL().rev=r.rev; CL().syncedAt=r.updated_at;
   CL().hash=pure?syncHash(JSON.stringify(syncSnapshot())):null;
   save();
-  if(typeof renderBg==='function')renderBg();
+  if(syncShown()!==seen&&typeof renderBg==='function')renderBg();
   return syncPush();
 }
+/* What the screen draws from: the state the person sees, without the cloud
+   session and the sync's own bookkeeping, which nothing on screen shows. A
+   state that arrived and changed nothing of this needs no redraw — a redraw
+   rebuilds every node, so a photo reloads, a strip loses its place and a
+   section that was opened closes. */
+function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k==='cloud'||k==='synclog'?undefined:v}))}
 /* One at a time; a change made while one runs is sent right after it. */
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();

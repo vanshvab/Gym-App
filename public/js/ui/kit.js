@@ -276,6 +276,9 @@ function segDock(){
   slot.textContent='';
   if(!pin){bar.classList.remove('hasseg','segonly');return}
   const hidden=bar.classList.contains('hide');
+  /* A mark where it stood, so a background redraw that keeps the page as it
+     is (app.js viewPut) can put it back and compare like with like. */
+  pin.parentNode.replaceChild(document.createComment('segdock'),pin);
   slot.appendChild(pin);
   bar.classList.remove('hide');bar.classList.add('hasseg');bar.classList.toggle('segonly',hidden);
   const s=pin.querySelector('.k-segstrip');if(s&&s.id===wid)s.scrollLeft=wx;
@@ -302,7 +305,11 @@ function segSettle(root){
     const on=s.querySelector('.k-segrow>button[aria-selected="true"]'), from=SEGFROM&&SEGFROM.id===s.id?SEGFROM:null;
     if(on){
       const l=on.offsetLeft, r=l+on.offsetWidth, w=s.clientWidth;
-      if(l<s.scrollLeft||r>s.scrollLeft+w){
+      /* A strip kept as it was by a background redraw (app.js viewPut) stays
+         where the person scrolled it; only a strip drawn anew, or one whose
+         choice just changed, brings the chosen one into view (perf, 13 Dec). */
+      const kept=s.__segOn===on&&!from; s.__segOn=on;
+      if(!kept&&(l<s.scrollLeft||r>s.scrollLeft+w)){
         const x=Math.max(0,Math.min(s.scrollWidth-w,Math.round(l-(w-on.offsetWidth)/2)));
         if(from&&!calm&&s.scrollTo)s.scrollTo({left:x,behavior:'smooth'});else s.scrollLeft=x;
       }
