@@ -1,5 +1,5 @@
 {
- "next": 47,
+ "next": 48,
  "tickets": [
   {
    "n": 34,
@@ -108,6 +108,15 @@
    "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
    "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
    "at": 1797186715866
+  },
+  {
+   "n": 47,
+   "id": "vm-14946-1797186852370",
+   "who": "vm:14946",
+   "head": "903cc189439c561078d218b9f748deda7f07c834",
+   "base": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4",
+   "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
+   "at": 1797186853729
   }
  ],
  "holder": {
