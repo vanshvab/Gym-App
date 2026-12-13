@@ -25,7 +25,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 /* The app's own scripts in index.html's order: core, domain and the pure data files. */
 const html=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8');
 const FILES=[...html.matchAll(/src="js\/([^"]+)"/g)].map(m=>m[1])
-  .filter(f=>/^(core|domain)\//.test(f)||/^data\/strings\//.test(f));
+  .filter(f=>/^(core|domain)\//.test(f)||/^data\/strings\//.test(f)||f==='data/foods.js');
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,isFinite,RegExp,Set,Map,
@@ -85,6 +85,21 @@ t('a plan run without a block takes no learned block start',()=>{
   const A=fresh(); block(A,3,'2026-10-05');A.learnDecide('start:back','accept');
   const r=A.startPlan({name:'Plain',days:A.programDays('ul4',null,4),run:'plain'});
   is(A.plannedDirect(r.meso,1).back,12,'plain plan back sets: ');
+});
+
+t('a program brought over with its weeks written out keeps the author\'s sets (T50 + P1-5)',()=>{
+  /* data/program-import.js hands startPlan each slot's sets for every working
+     week as the author wrote them (wk, dlw — PROGF.blockPlan). A learned start
+     moves a muscle's sets in every week of a slot (changeMuscleSets), so it
+     would flatten the author's ramp. Expected: every slot's weeks exactly as
+     written — numbers below set by hand, one more set in weeks 3 and 4. */
+  const A=fresh(); block(A,3,'2026-10-05');A.learnDecide('start:back','accept');
+  const days=A.programDays('ul4',null,4).map(d=>({...d,slots:d.slots.map(s=>({...s,wk:[s.sets,s.sets,s.sets+1,s.sets+1],dlw:2}))}));
+  const want=days.map(d=>d.slots.map(s=>[s.sets,s.sets,s.sets+1,s.sets+1]));
+  const r=A.startPlan({name:'Imported guide',days,run:'meso',weeks:4,startRIR:3,endRIR:1,kind:'custom'});
+  ok(r.ok,'startPlan refused');
+  is(r.meso.days.map(d=>d.slots.map(s=>s.ws)),want,'weeks as written: ');
+  is(A.plannedDirect(r.meso,1).back,12,'week 1 back sets as written: ');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

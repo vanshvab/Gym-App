@@ -988,8 +988,12 @@ function startPlan(o){
   /* A starting volume the lifter's own blocks showed and the lifter accepted
      (learn-obs.js) is where every block begins, however it was started — it
      was applied by "repeat the block" alone (algorithm audit A1, P1-5). A
-     plan run without a block has no block start to learn. */
-  if(!plain)applyLearnedStarts(m);
+     plan run without a block has no block start to learn. A program brought
+     over with its weeks written out (T50: a slot carries wk) starts as its
+     author wrote it: a learned start moves a slot's sets in every week and
+     would flatten the author's ramp. */
+  const written=days.some(d=>d.slots.some(s=>Array.isArray(s.wk)&&s.wk.length));
+  if(!plain&&!written)applyLearnedStarts(m);
   if(o.idle){m.active=false;m.run={s:'off',at:Date.now()};ST.mesos.push(m)}
   else activateMeso(m);
   onboard().done=true;
