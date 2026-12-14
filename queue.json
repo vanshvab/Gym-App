@@ -1,5 +1,5 @@
 {
- "next": 77,
+ "next": 78,
  "tickets": [
   {
    "n": 76,
@@ -9,6 +9,15 @@
    "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
    "subject": "Design decision: where day status and the cycle live (Ivan, 13 Dec: 'the cycle must be in a convenient place, same as illness and alcohol'). docs/team/specs/day-status-placement.md: on Today, right under the header, one 'How are you today?' chip row - dayStatusRow({where}) from 🏋2's day-status layer: Sick, Alcohol, Bad sleep, then Period and Symptoms registered by 🌸 for people with cycle tracking on; one tap sets today's status, a tap on the filled chip opens its full-screen page with Better/End; dayStatusNotice() lists what changed. Then the tile grid with 🌸's cycleTile() (day of cycle, next period as a range, opens the cycle screen; null without tracking or data). The same row in the logger and the food diary. Nothing in More, no sheets. Hooks, owners, privacy and each owner's tests (one tap measured by Playwright). tile-grid.md points Today at both.",
    "at": 1797234626546
+  },
+  {
+   "n": 77,
+   "id": "vm-16263-1797235955352",
+   "who": "vm:16263",
+   "head": "eaf3ec2f68a1652ccbff61e5ffdb92ebbf4af2e3",
+   "base": "d57462397611117f095e85d244d67e725157d931",
+   "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
+   "at": 1797235959116
   }
  ],
  "holder": {
