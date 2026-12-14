@@ -1,5 +1,29 @@
 <!-- Copied from the claude.ai project doc `claude/tasks/queue.md` (last updated 11 Dec 22:05) on 13 Dec 2026. From the move to Claude Code on, this file in the repo is the source of truth; the project copy is Ivan's archive. Open P0s are in docs/team/p0/. -->
 
+# State at 14 Dec 2026 19:05 — move to Claude Code (read this first)
+
+The per-request ledger is `claude/requests/ivan-requests.md` (every line marked). The sections below this one are the queue as of 11 Dec; treat them as backlog for the Claude Code coordinator, checked against the ledger and `git log` before starting anything.
+
+## Old claude.ai chats — finishing their task in hand, then handoff and stop
+Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` in its last PR and stops. Do not start their tasks again; take them from the handoff.
+
+| Chat (claude.ai) | Zone | Finishing now | Open for Ivan's pick (goes into its handoff) |
+|---|---|---|---|
+| Nutrition algorithm audit (A2) | food targets | food.style sync PR; analyse-and-advise card for a hand-typed target | — |
+| Gym-App integration audit (A5) | analytics / readiness | real best + estimated max PR | — |
+| Чат і екран друзів (🎨F) | friends / chat | Share your link → personal ?inv= token link (ledger 34) | chat fixes 1–5 (pictures sent 16:35); share preview variants A–D |
+| Тренування: вправи Garmin (🏋2) | training | Sport tile; program notes keep line breaks (ledger 33); per-side audit | pictures for both before merge |
+| Cycle tracking screen redesign (🌸) | cycle | cycle-in-the-rest-of-the-app PR | pictures before merge |
+| Ship.sh merge queue (Tech Lead) | tooling | retire ship.sh queue PR | — |
+| research | research | competitor voices (Apple RSS), Garmin / Apple watch gaps | — |
+| Body algorithm audit (A4), Today tile grid and Garmin slider (🎨B2), CI gate (🛡3), Archive (📚), Redesign Food screen blocks (🎨D) | — | done; handoff only if not written yet | — |
+
+## For Claude Code (nobody in claude.ai works on these)
+- Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
+- Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right; her calorie target on her phone.
+- Wave 2: "My devices / sign out others"; muscle distribution A + C; friends groups; coach accounts (paused by Ivan).
+- After the old chats stop: pick up every open pick from their handoffs and show it to Ivan (picture before code).
+
 # Task queue (coordinator)
 
 New tasks wait here until their area chat is free. When a chat closes, its successor takes its tasks from here together with its handoff.
