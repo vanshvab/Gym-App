@@ -120,6 +120,7 @@ function renderTabs(){
 /* The area of the live tab on <html>: index.html reads data-area to set --acc, the one hue every
    area-coloured rule uses (Ivan, 14 Dec: «трошки кольорових фокусів … для спрощення навігації»). */
 function tabsArea(root){
+  if(!root||typeof root.getAttribute!=='function'||typeof root.setAttribute!=='function')return;   // a test's small DOM may have no attributes on <html>
   const x=tabOf(TAB), a=(x&&x.area)||'more';
   if(root.getAttribute('data-area')!==a)root.setAttribute('data-area',a);
 }
