@@ -1,6 +1,6 @@
 # Areas and owners (like CODEOWNERS)
 
-One owner per file (hierarchy rule 1). A worker that needs a change in a file it does not own asks that file's owner, or the owner's lead. It does not make the edit itself.
+One owner per file (hierarchy rule 1). The machine-readable map is `docs/team/owners.md` (`scripts/owners.js`; `ship.sh` warns when a ticket touches another zone's files); this page is the prose. A worker that needs a change in a file it does not own asks that file's owner, or the owner's lead. It does not make the edit itself.
 
 **Shared data files take one ticket at a time, in an order the coordinator sets:**
 - `public/js/domain/catalog.js`
