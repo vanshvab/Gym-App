@@ -36,15 +36,6 @@
    "base": "a94c3c430910f532df845ecc9a67971c5b19a825",
    "subject": "Food Diary day strip, variant B (Ivan, 14 Dec 12:24): a thin calorie bar under each date, a tile only on the open day in the strip's own 12px shape; Water week as rings with date and share of goal (Ivan's pick A, 08:39); one meter token: 10px headline bars (water, day kcal), 4px the rest",
    "at": 1797250244949
-  },
-  {
-   "n": 85,
-   "id": "vm-30602-1797250559419",
-   "who": "vm:30602",
-   "head": "aaeb2aead3df0a939f0943c31a902b8b8db6b9d4",
-   "base": "a94c3c430910f532df845ecc9a67971c5b19a825",
-   "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
-   "at": 1797250560378
   }
  ],
  "holder": {
@@ -65,12 +56,6 @@
    "subject": "Recipes: the pictures of the first 36 dishes, vendored with their licence record (Ivan, 13 Dec: 'add the ones there are, I will upload the rest myself'). public/img/recipes holds two WebP sizes per recipe id - <id>.webp 1200 x 900 for the recipe page and <id>-s.webp 480 x 360 for the card, 4.3 MB in all, never hot-linked and not precached. 28 are photographs under the Unsplash License, each matched to its dish by eye and credited; 8 are AI illustrations (Canva AI, Figma AI) generated from the recipe's own ingredients and portion where no photograph truly shows the dish (hierarchy rule 12, mixed photos, 12 Dec). Every file says what it is in its own XMP: a photograph names its author and its page on unsplash.com, an illustration carries IPTC DigitalSourceType trainedAlgorithmicMedia and its tool - a resized copy cannot keep the generator's C2PA signature, so the mark travels as XMP and the originals stay with Ivan (Canva uploads, the Figma file). LICENSES.md gets the section 'Recipe pictures' with the licence terms as read, how to add or replace a picture (Unsplash photo / AI illustration / Own photo) and one row per recipe id. test/recipe-images.test.js holds the folder against that table on the real files: every file has a row and every row both sizes, the sizes read from the WebP header, 256 KB / 64 KB budgets, the author and page inside a photograph, the AI mark and tool inside an illustration and never the other way round. Mutation-checked, each red: a row removed, an author changed, a photo called AI, a size missing, a wrong size, an illustration replaced by a photo, a stray file. No screen uses the pictures yet: the catalogue comes with the recipes code once the food base is in main.",
    "state": "pushed",
    "sha": "fc04d789bc545aeb44d338412bec8480824f72d7"
-  },
-  "vm-15992-1797181636933": {
-   "at": 1797184373325,
-   "subject": "Sheets: the body is a gap container, so no two blocks of a sheet can touch; the MEV sheet speaks plainly (Ivan, 13 Dec, iPhone, en: 'Fewer sets than MEV' - the explanation sat on the 'Why, and what to do about it?' button, 0 px). index.html: .sheet .sheetc is a flex column with gap --sp-4 and its children carry no vertical margin (the only space between blocks is the body's; every direct child that is not a block today is a full-width .btn.block, so no widths change) - 59 places in the swept sheets that were closer than the token are now one token apart. layout-lint gains 'sgap' (a sheet's blocks closer than 16 px) and 'tight' (a paragraph and a control or surface stacked closer than --sp-2, anywhere - 'touch' only knew surfaces against surfaces, and the button sat in a wrapper, so neighbours alone missed it); sheets now run sgap/tight too, and the lint opens the analysis verdict sheets (first, undermev, undermev with its Why answered). On screens the rule found two: the volume card's advice 3.6 px under the (i) of the MEV/MAV ticks (fixed: .vcfoot margin --sp-4) and the portion screen's 'no target' line 0.3 px over its bottom bar (🍽 zone, in the baseline for its owner). Copy (data/strings/coach.js, English first): undermevP* rewritten short and plain, one group and several as separate keys (domain/coach.js picks by the count; numbers still computed there): 'MEV is the fewest weekly sets that make a muscle grow. This counts the sets you did plus the ones planned to the end of the week. Biceps is 5 sets short. Add 1-2 sets per session or one more exercise. If it is not a priority now, leave it.' Mutation: the sheet CSS of before put back -> sheets lint red on 59, the MEV sheet on both sgap and tight.",
-   "state": "pushed",
-   "sha": "a9cf4f8b284acd9070c537a8dff51c387b83b4d4"
   },
   "vm-27685-1797185329438": {
    "state": "cancelled",
@@ -352,6 +337,12 @@
    "subject": "Invite link opened with no account is kept and answered first (P0, Ivan 14 Dec: ?add=vanshvab opened in Telegram showed the first run and forgot the invite). The pending invite (?add= nickname or ?inv= token) is ST.invite through save(), kept 7 days, not synced (SYNC_SKIP; syncApply keeps it when the account's copy comes down) - it was an in-memory variable lost on the sign-in reload. The invitation is the first screen, before the first run, with no app bar or tab bar: who invited you, Create account or sign in (then the request or the accept is sent by itself) or, signed in, one tap Add @nickname / Become friends; own link, dead link, someone blocked and already friends are each said once and send nothing; inside Telegram/Instagram/Facebook browsers a line says to open it in Safari or Chrome with Copy link. Server: GET invite/who (public, 30 per 15 min per network) names the inviter behind a live token only; ?add= names come from the link itself, so names cannot be probed by nickname. Tests: invite-landing (30, en/uk, real Worker, real e-mail code, a reload mid sign-in, sync coming down, own/broken/blocked/already friends/Telegram/dead; mutations: no save and no auto-send turn it red), worker-invite +2, crew-invite updated. Shots: 60 screens SE/13/Pro Max dark/light en/uk, 0 findings.",
    "state": "pushed",
    "sha": "a94c3c430910f532df845ecc9a67971c5b19a825"
+  },
+  "vm-30602-1797250559419": {
+   "state": "cancelled",
+   "at": 1797251785519,
+   "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
+   "log": "taken out of the queue by vm:3267"
   }
  },
  "verdicts": {
