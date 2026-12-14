@@ -35,9 +35,14 @@ const {CAT,EXVID,EXVID_NONE,EXVID_CHANNELS,exVideo,exVideoUrl,exVideoChannel}=ct
 const byId={};CAT.forEach(e=>byId[e.id]=e);
 
 /* How many movements were verified: 159 on 11 Dec, 206 on 13 Dec (batch 2,
-   PureGym demonstrations). A later batch raises this number in the same
-   commit; it never goes down. */
-const FLOOR=206;
+   PureGym demonstrations), 195 after the audit of 14 Dec (Ivan: "Треба
+   перевірити кожну вправу ... І нічого не треба фантазувати" — check every
+   exercise, invent nothing): 11 clips showed another variant and were taken
+   out. A later batch raises this number in the same commit; only an audit
+   that finds a wrong clip lowers it, and then the manifest below says why. */
+const FLOOR=195;
+/* The audit's verdict for every entry, looked at by eye (oEmbed + frames). */
+const CHECK=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','video-check.json'),'utf8'));
 const TODAY=new Date().toISOString().slice(0,10);
 
 (async()=>{
@@ -63,6 +68,17 @@ await t('every entry and every refusal is a movement in the catalogue, and no mo
   is(Object.keys(EXVID_NONE).filter(id=>!byId[id]),[],'refusals for ids not in the catalogue:');
   is(Object.keys(EXVID_NONE).filter(id=>EXVID[id]),[],'both a video and a refusal:');
   is(Object.entries(EXVID_NONE).filter(([,why])=>typeof why!=='string'||why.length<10).map(([id])=>id),[],'a refusal with no reason:');
+});
+
+await t('EXVID is exactly the ok set of the 14 Dec audit (test/fixtures/video-check.json), with the same clip',()=>{
+  const okIds=Object.keys(CHECK.items).filter(id=>CHECK.items[id].verdict==='ok').sort();
+  is(Object.keys(EXVID).filter(id=>!okIds.includes(id)).sort(),[],'in EXVID but not ok in the audit:');
+  is(okIds.filter(id=>!EXVID[id]),[],'ok in the audit but missing from EXVID:');
+  is(okIds.filter(id=>EXVID[id].videoId!==CHECK.items[id].videoId),[],'a different clip than the one audited:');
+  /* a clip found wrong, unsure or dead stays out, and the card says why */
+  const out=Object.keys(CHECK.items).filter(id=>CHECK.items[id].verdict!=='ok');
+  is(out.filter(id=>!EXVID_NONE[id]),[],'taken out with no reason in EXVID_NONE:');
+  is(Object.values(CHECK.items).filter(v=>!['ok','wrong','unsure','dead'].includes(v.verdict)||(v.verdict!=='ok'&&!(v.note||'').trim())).length,0,'a verdict that is not ok carries a note');
 });
 
 await t('only the agreed channels: Renaissance Periodization, Jeff Nippard, PureGym',()=>{
