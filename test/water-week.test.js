@@ -31,9 +31,10 @@
    on the dashboard opens its day the same way; a past day with a supplement
    stack and nothing ticked says "не відмічено" instead of "0 / 1".
 
-   Since 14 Dec (option A, Ivan: «Цей, але з відкатом назад … і налаштовувати») the week is on the water screen
-   behind the card's gear; the taps are still made on the card. The card's figure is in litres: Thursday's 1 500 мл
-   reads "1,50".
+   Since 14 Dec (option A, Ivan: «Цей, але з відкатом назад … і налаштовувати») the week moved to the water screen
+   behind the card's gear; the same day Ivan had it taken off («Хєрня яка. Прибери все що не є налаштуваннями»), so
+   the week's count is read from the domain (waterSummary) and the gear screen is checked to hold settings only.
+   The card's figure is in litres: Thursday's 1 500 мл reads "1,50".
 
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
@@ -61,40 +62,20 @@ async function run(lang,clock,bed){
   }
   await p.page.evaluate('pickDay(today())');
   out.log=await p.value('JSON.stringify(Object.fromEntries(waterDays(7).filter(function(x){return x.ml>0}).map(function(x){return[x.date,x.ml]})))');
-  /* the week, on the water screen */
-  const week=()=>p.screen("TAB='food';NAV=[{screen:'water',params:{}}]",'.wweek');
-  await week();
-  out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wwk div.wsum');return e?e.textContent.replace(/\s/g,' '):null});
-  /* each day: its ring (the share of the goal drawn, read off the arc's dash), the date in it, the share under it */
-  const C=2*Math.PI*13;
-  out.cols=await p.page.evaluate(C=>{const share=a=>a?Math.round(parseFloat(a.getAttribute('stroke-dasharray'))/C*1000)/1000:0;
-    return[...document.querySelectorAll('.wweek .wd')].map(b=>({lab:b.getAttribute('aria-label'),
-    today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wrf'),hit:b.classList.contains('hit'),
-    share:share(b.querySelector('.wrf')),date:b.querySelector('.wdr b').textContent,pct:b.querySelector('.wdp').textContent.replace(/\s/g,'')}))},C);
-  /* a day at the goal, and one past it: the ring closed in the ok tone; past it a second lap */
-  await p.page.evaluate('ST.water.log[addDays(today(),-6)]=2950;ST.water.log[addDays(today(),-5)]=3300;render()');
-  out.hitDay=await p.page.evaluate(C=>{const share=a=>a?Math.round(parseFloat(a.getAttribute('stroke-dasharray'))/C*1000)/1000:0;
-    const b=document.querySelectorAll('.wweek .wd');
-    return[0,1].map(i=>({hit:b[i].classList.contains('hit'),ok:!!b[i].querySelector('.wrf.hit'),share:share(b[i].querySelector('.wrf')),
-      over:share(b[i].querySelector('.wro')),pct:b[i].querySelector('.wdp').textContent.replace(/\s/g,'')}))},C);
-  await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
-  /* One selected day for the whole screen (Ivan, 14 Dec 14:04, "not in sync": the diary had Sunday open, the water week
-     had its own pick on Monday). The chip sits on the diary's open day; a tap on Thursday's ring opens Thursday in the
-     diary — the strip, the card's header and the chip all move together. */
-  out.onBefore=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
-  await p.page.click('.wweek .wd:nth-child(4)');
-  await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-pressed="true"]');
-  out.openDay=await p.value('foodDay()');
-  const chips=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd.on')].length);
+  /* the week's line, read from the domain that drew it (waterSummary): since 14 Dec it is no longer on any screen */
+  out.sum=await p.value("JSON.stringify((function(s){return s&&{n:s.n,avg:Math.round(s.avg),hit:s.hit}})(waterSummary()))");
+  /* the gear screen holds settings only (Ivan, 14 Dec: «Прибери все що не є налаштуваннями») */
+  await p.screen("TAB='food';NAV=[{screen:'water',params:{}}]",'.wscr #w_serve2');
+  out.gear=await p.page.evaluate(()=>({rings:document.querySelectorAll('.wscr svg circle').length,rows:document.querySelectorAll('.wscr .k-row').length,
+    week:/Avg |У середньому|This week|Цей тиждень|Entries|Записи/.test(document.querySelector('.wscr').textContent),
+    fields:['#w_goal','#w_serve','#w_serve2','.wscr [role=tab]'].map(s=>!!document.querySelector(s))}));
+  /* a day opened on the strip is the day the card counts */
   await p.screen("NAV=[]",'.wcard');
+  await p.page.evaluate("pickDay('2026-12-03')");await p.page.waitForTimeout(200);
+  out.openDay=await p.value('foodDay()');
   out.readout=await p.page.evaluate(()=>document.querySelector('.wfig b').textContent);
-  out.sync={chips:chips,strip:await p.page.evaluate(()=>(document.querySelector('#daystrip .dcell.on')||{getAttribute:()=>''}).getAttribute('onclick')||'')};
-  /* a day picked on the strip moves the water chip with it */
   await p.page.evaluate("pickDay(addDays(today(),-1))");await p.page.waitForTimeout(200);
   out.supp=await p.page.evaluate(()=>{const e=document.querySelector('.sxready');return e?e.textContent:null});
-  await week();
-  out.fromStrip=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
-  await p.screen("NAV=[]",'.wcard');
   /* the macro week on the dashboard opens its day too */
   await p.page.evaluate('pickDay(today())');
   await p.page.waitForSelector('.dwgrid .dwcol');
@@ -115,46 +96,27 @@ async function run(lang,clock,bed){
   t('the taps went in as the person makes them',function(){
     is(a.log,JSON.stringify({'2026-12-03':1500,'2026-12-04':1250,'2026-12-05':1500,'2026-12-06':500}));
   });
-  t('Sunday 20:21: the line counts only Thu–Sat, the days with an entry that are over — not 0 of 7',function(){
-    is(a.sum,'У середньому 1 417 мл · Ціль 0 з 3 днів');
-    is(e.sum,'Avg 1,417 ml · Goal 0 of 3 days');
+  t('Sunday 20:21: the week counts only Thu–Sat, the days with an entry that are over — not 0 of 7',function(){
+    /* 4250 / 3 = 1416.7 → 1417; goal 2950 reached on none */
+    is(a.sum,JSON.stringify({n:3,avg:1417,hit:0}));
+    is(e.sum,JSON.stringify({n:3,avg:1417,hit:0}));
   });
-  t('a day with nothing logged has no bar and says so, not a zero',function(){
-    for(let i=0;i<3;i++){ok(/nothing logged|нічого не записано/.test(a.cols[i].lab),'Mon–Wed label '+a.cols[i].lab);ok(!a.cols[i].fill,'Mon–Wed ring');is(a.cols[i].pct,'·','Mon–Wed share')}
-    ok(/1500/.test(a.cols[3].lab.replace(/\s/g,''))&&/1250/.test(a.cols[4].lab.replace(/\s/g,''))&&/500/.test(a.cols[6].lab),'labels');
+  t('the gear screen holds settings only: no entries, no week rings, no average line — the fields are there',function(){
+    for(const r of [a,e]){is(r.gear.rings,0,'rings');is(r.gear.rows,0,'list rows');is(r.gear.week,false,'week or entries text');
+      is(JSON.stringify(r.gear.fields),'[true,true,true,true]','settings fields')}
   });
-  t('each day shows its date and its share of the goal: Thursday 1 500 of 2 950 мл is 51 %',function(){
-    is(JSON.stringify(a.cols.map(c=>c.date)),JSON.stringify(['30','1','2','3','4','5','6']));
-    is(JSON.stringify(a.cols.slice(3).map(c=>c.pct)),JSON.stringify(['51%','42%','51%','17%']));
-  });
-  t('today is marked, the open day is current, no column carries a goal line',function(){
-    ok(a.cols[6].today&&!a.cols.slice(0,6).some(c=>c.today),'today mark');
-    is(a.cols[6].cur,'date','open day');
-  });
-  t('a ring is drawn as far as the share of the goal drunk: 1500, 1250, 1500, 500 of 2950',function(){
-    is(JSON.stringify(a.cols.slice(3).map(c=>c.share)),JSON.stringify([0.508,0.424,0.508,0.169]));
-    ok(!a.cols.some(c=>c.hit),'nothing reached the goal this week');
-  });
-  t('a day at the goal is a closed ring in the ok tone; 3300 of 2950 adds a second lap of 0.119',function(){
-    const [g,o]=a.hitDay;
-    ok(g.hit&&g.ok&&g.share===1&&g.over===0&&g.pct==='100%',JSON.stringify(g));
-    ok(o.hit&&o.ok&&o.share===1&&o.over===0.119&&o.pct==='112%',JSON.stringify(o));
-  });
-  t('one open day for the whole screen: the chip is on today, a tap on Thursday opens Thursday in the diary and the strip',function(){
-    is(JSON.stringify(a.onBefore),JSON.stringify([false,false,false,false,false,false,true]),'chip before the tap');
+  t('a day opened on the strip is the day the card counts: Thursday reads 1,50',function(){
     is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1,50');
-    is(a.sync.chips,1,'chips in the water week'); ok(a.sync.strip.indexOf('2026-12-03')>=0,'the strip has another day open: '+a.sync.strip);
-    is(JSON.stringify(a.fromStrip),JSON.stringify([false,false,false,false,false,true,false]),'a day picked on the strip did not move the water chip');
   });
   t('a past day with a stack and nothing ticked says "not ticked", not "0 / 1"',function(){
     is(a.supp,'не відмічено');is(e.supp,'not ticked');
   });
   t('a column of the macro week opens its day',function(){is(a.dashDay,'2026-12-01')});
-  t('after bedtime (23:30, bed 23:00) Sunday joins the count',function(){
-    is(late.sum,'У середньому 1 188 мл · Ціль 0 з 4 днів');
+  t('after bedtime (23:30, bed 23:00) Sunday joins the count: 4750 / 4 = 1187.5 → 1188',function(){
+    is(late.sum,JSON.stringify({n:4,avg:1188,hit:0}));
   });
   t('with bedtime after midnight, Sunday stays open at 23:30',function(){
-    is(lateNight.sum,'У середньому 1 417 мл · Ціль 0 з 3 днів');
+    is(lateNight.sum,JSON.stringify({n:3,avg:1417,hit:0}));
   });
   [a,e,late,lateNight].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
 

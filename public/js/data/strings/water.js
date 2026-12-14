@@ -2,14 +2,11 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('water',{
   water: ['Water', 'Вода'],
-  customTitle: ['Add water', 'Додати воду'],
-  weekLine: {en:{one:'Avg {avg} {u} · Goal {hit} of {n} day', other:'Avg {avg} {u} · Goal {hit} of {n} days'},
-             uk:{one:'У середньому {avg} {u} · Ціль {hit} з {n} дня', few:'У середньому {avg} {u} · Ціль {hit} з {n} днів', many:'У середньому {avg} {u} · Ціль {hit} з {n} днів', other:'У середньому {avg} {u} · Ціль {hit} з {n} дня'}},
   goalReached: ['goal reached', 'ціль набрано'],
   aRoughFigureUntil: ['a rough figure until you weigh in', 'орієнтир, поки не зважишся'],
   theReferenceIsWorked: ['The reference is worked out from bodyweight, and there is no weight yet. Set a goal by hand or weigh in.', 'Орієнтир рахується від ваги, а ваги ще немає. Задай ціль вручну або зважся.'],
   save: ['Save', 'Зберегти'],
-  switchTheTrackerOff: ['Switch the tracker off', 'Вимкнути трекер'],
+  tracker: ['Water tracker', 'Трекер води'],
   switchTheWaterTracker: ['Switch the water tracker off?', 'Вимкнути трекер води?'],
   theRecordsStayThe: ['The records stay — the card simply leaves the food screen. It goes back on in the profile.', 'Записи лишаться — картка просто зникне з екрана їжі. Увімкнути знову можна в профілі.'],
   switchOff: ['Switch off', 'Вимкнути'],
@@ -24,16 +21,8 @@ strings('water',{
   added: ['+{v} {u}', '+{v} {u}'],
   removed: ['−{v} {u}', '−{v} {u}'],
   undo: ['Undo', 'Відмінити'],
-  /* the water screen behind the gear */
-  entries: ['Entries', 'Записи'],
-  noEntries: ['Nothing logged on this day yet', 'Цього дня ще нічого не записано'],
-  earlier: ['Logged before entries were kept', 'Записано раніше, одним числом'],
-  thisWeek: ['This week', 'Цей тиждень'],
+  /* the water screen behind the gear: settings only (Ivan, 14 Dec) */
   setSec: ['Settings', 'Налаштування'],
   quick1: ['Glass, {u}', 'Склянка, {u}'],
-  quick2: ['Bottle, {u}', 'Пляшка, {u}'],
-  another: ['Add another amount', 'Додати іншу кількість'],
-  delTitle: ['Delete this entry?', 'Видалити цей запис?'],
-  delBody: ['{v} {u} at {time} comes off the day.', '{v} {u} о {time} зникне з дня.'],
-  del: ['Delete', 'Видалити']
+  quick2: ['Bottle, {u}', 'Пляшка, {u}']
 });
