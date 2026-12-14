@@ -39,11 +39,15 @@ defaults:
   run:
     shell: bash
 
-# A newer push to the same PR (or a newer main) replaces its running check. A
-# merge-queue run is never cancelled: the queue waits for it.
+# A newer push to the same PR replaces its running check. Main is never cut
+# short: its full run is the alarm after a merge and the source of the impact
+# map, so a running one finishes and only the newest waiting one follows
+# (GitHub drops the waiting ones in between). On 14 Dec merges every few
+# minutes cancelled every main run: no map was saved and a cancelled run
+# raised a false alarm (#17). A merge-queue run is never cancelled either.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   SHARDS: 6
@@ -312,8 +316,12 @@ jobs:
   # run on main closes it. Red stays red: nothing is re-run.
   alarm:
     name: alarm
-    needs: [ci]
-    if: always() && (github.event_name == 'push' || github.event_name == 'schedule')
+    needs: [plan, test, selftest, ci]
+    # A cancelled run proves nothing either way: no alarm, no all-clear.
+    if: >-
+      always() && (github.event_name == 'push' || github.event_name == 'schedule')
+      && needs.plan.result != 'cancelled' && needs.test.result != 'cancelled'
+      && needs.selftest.result != 'cancelled' && needs.ci.result != 'cancelled'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
