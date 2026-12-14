@@ -10,6 +10,10 @@ let SCREEN=null;                                  // the screen drawn last time
 let SCREENTAB=null;                               // and which tab it was on
 const ROOTY={};                                 // how far down each tab's own page was, when a screen opened over it
 function viewFor(cur,ob){
+  /* An invite opened on this phone comes first, before the first run and any
+     screen put back (Ivan, 14 Dec): who invited you, and an account to answer
+     it with. ui/crew-look.js. */
+  if(typeof invShown==='function'&&invShown())return viewInvite();
   if(cur){
     if(cur.screen==='log')return viewLog();
     if(cur.screen==='finish')return viewFinish();
@@ -103,6 +107,7 @@ function render(){
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   const m=ST.mesos.find(x=>x.active);
   const ob=onboardStep();                       // null once the first run is over
+  const inv=typeof invShown==='function'&&invShown();   // an invitation is up: no bar, no tabs (ui/crew-look.js)
   let title='OVERHUMAN',sub='—';
   /* "із", not "з": the bar sets its subtitle in capitals, where З reads as a 3. */
   /* The third step is "what is trained" and every screen under it; "how it
@@ -121,7 +126,7 @@ function render(){
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run keeps only its step counter: the wordmark is on the page. */
-  const showBar=ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish'));
+  const showBar=!inv&&(ob||(!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -177,7 +182,7 @@ function render(){
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
   /* The first run is one question at a time: no tabs to wander off into. */
-  $('#tabbar').style.display=ob?'none':'';
+  $('#tabbar').style.display=ob||inv?'none':'';
   renderTabs();
   /* The running workout follows the lifter to every screen but its own. */
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}

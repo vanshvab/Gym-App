@@ -469,37 +469,128 @@ async function clInviteRevoke(el){
   clInviteDraw();
 }
 
-/* ---------- opening someone's invite link: ?inv=<token> ----------
-   Kept as a value through save() until there is an account (a Google sign-in
-   reloads the page), then: who invited you, and a yes before anything happens. */
-function clInvFromUrl(){
-  const m=/[?&]inv=([0-9a-f]{32})(?:&|$)/.exec(location.search||'');
-  if(!m)return;
-  history.replaceState(null,'',location.pathname+location.hash);
-  ST.settings.invTok=m[1];save();
+/* ---------- a link that invites: ?add=<nickname> or ?inv=<token> ----------
+   Ivan, 14 Dec: he opened his own ?add= link in Telegram, which has a browser
+   of its own and no account in it, and the app showed the first run and forgot
+   the invite — it lived in a variable, and the sign-in round trip reloads.
+
+   So the pending invite is kept in ST.invite through save() — {k:'add'|'inv',
+   v, at, go} — for INV_KEEP, across a reload, the e-mail code and Google. It is
+   not synced (data/sync.js SYNC_SKIP): an invite not yet answered belongs to
+   the phone that opened it. While it waits, the invitation is the first screen,
+   before the first run. Signing in from there (go) sends the request by itself;
+   someone already signed in confirms with one tap. Then the rest of the app. */
+const INV_KEEP=7*864e5;
+const INV_HANDLE=/^[a-z0-9_.-]{2,32}$/;
+let INVWHO=null, INVBUSY=false;          // the inviter behind a token, for this visit: {v, who, gone}
+function invPending(){
+  const p=ST.invite;
+  return p&&typeof p==='object'&&p.v&&Date.now()-(+p.at||0)<INV_KEEP?p:null;
 }
-async function clInvFlush(){
-  const tok=ST.settings&&ST.settings.invTok;
-  if(!tok||!CL().token||!CL().user)return;
-  let who=null;
-  try{who=await api('invite/peek?token='+tok)}catch(e){
-    /* Gone (404) or not a link (400): said once and forgotten. No connection: kept for the next start. */
-    if(e&&(e.status===404||e.status===400)){ST.settings.invTok='';save();toast(t('crewlook.invGone'),{kind:'warn'})}
-    return;
+function invShown(){return!!invPending()}
+function invFromUrl(){
+  /* The token kept by yesterday's version, moved once to where it lives now. */
+  if(ST.settings&&ST.settings.invTok){if(!ST.invite)ST.invite={k:'inv',v:ST.settings.invTok,at:Date.now(),go:false};ST.settings.invTok='';save()}
+  const q=new URLSearchParams(location.search||''), add=q.get('add'), inv=q.get('inv');
+  if(add==null&&inv==null)return;
+  q.delete('add');q.delete('inv');
+  const rest=q.toString();
+  history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
+  if(inv!=null){
+    if(!/^[0-9a-f]{32}$/.test(inv)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
+    ST.invite={k:'inv',v:inv,at:Date.now(),go:false};
+  }else{
+    const h=String(add).trim().replace(/^@/,'').toLowerCase();
+    if(!INV_HANDLE.test(h)){toast(t('crewlook.invBroken'),{kind:'warn'});return}
+    ST.invite={k:'add',v:h,at:Date.now(),go:false};
   }
-  if(who.friends){ST.settings.invTok='';save();toast(t('crew.alreadyFriends'));return}
-  sheet('<div class="cl-invsheet cl-invask">'+uiStack('<h3>'+esc(t('crewlook.invQ',{name:clName(who)}))+'</h3>',
-    '<p class="sm">'+esc(t('crewlook.invWhat'))+'</p>',
-    uiBtn(t('crewlook.invYes'),'clInvAccept(this)','primary'),uiBtn(t('crewlook.invNo'),'clInvDecline()'))+'</div>');
+  INVWHO=null;save();
 }
-async function clInvAccept(el){
-  const tok=ST.settings.invTok;
-  try{
-    const r=await uiBusy(el,function(){return api('invite/accept',{method:'POST',body:{token:tok}})});
-    ST.settings.invTok='';save();closeSheet();
-    toast(t('crew.nowFriends'),{kind:'ok'});
-    CREWDATA={};if(typeof pulse==='function')pulse();
-    openChat(r.handle);
-  }catch(e){ST.settings.invTok='';save();closeSheet();toast(t('crewlook.invGone'),{kind:'warn'})}
+/* The link again, for "open it in Safari". */
+function invUrl(p){return location.origin+'/?'+(p.k==='inv'?'inv=':'add=')+encodeURIComponent(p.v)}
+/* Telegram, Instagram, Facebook and friends open links in a browser of their
+   own, with storage of their own: the account from Safari is not there. */
+function invInApp(){
+  const ua=navigator.userAgent||'';
+  return!!(window.TelegramWebviewProxy||window.TelegramWebview)||/Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|; wv\)/i.test(ua);
 }
-function clInvDecline(){ST.settings.invTok='';save();closeSheet()}
+/* Whose link it is. A nickname needs no question (it is in the link); a token
+   is asked once per visit, without an account (invite/who). */
+function invWho(p){
+  if(p.k==='add')return{who:{handle:p.v,name:p.v},gone:false};
+  if(INVWHO&&INVWHO.v===p.v)return INVWHO;
+  INVWHO={v:p.v,who:null,gone:false,load:true};
+  api('invite/who?token='+p.v).then(function(r){INVWHO={v:p.v,who:r,gone:false}},function(e){
+    /* No connection: the landing stays generic and the link is kept. */
+    INVWHO={v:p.v,who:null,gone:!!(e&&(e.status===404||e.status===400))};
+  }).then(function(){renderBg()});
+  return INVWHO;
+}
+function viewInvite(){
+  const p=invPending(), w=invWho(p), me=signedIn();
+  const mine=me&&w.who&&String(w.who.handle).toLowerCase()===String(CL().user.handle||'').toLowerCase();
+  if(w.gone||mine)return'<div class="cl-root cl-clean cl-land">'+uiStack(brandBlock(),
+    '<h2 class="k-title">'+esc(t(mine?'crewlook.landOwn':'crewlook.landGone'))+'</h2>',
+    '<p class="sm muted">'+esc(t(mine?'crewlook.landOwnWhat':'crewlook.invGone'))+'</p>',
+    uiBtn(t('crewlook.landOn'),'invDrop()','primary'))+'</div>';
+  const nm=w.who?(p.k==='add'?'@'+p.v:clName(w.who)):'';
+  const title=nm?t('crewlook.landTitle',{name:nm}):t('crewlook.landTitleSome');
+  const act=me?uiBtn(p.k==='add'?t('crewlook.landAdd',{h:'@'+p.v}):t('crewlook.invYes'),'invSend(this)','primary'+(INVBUSY?' busy':''))
+    :uiBtn(t('crewlook.landSignIn'),'invSignIn()','primary');
+  return'<div class="cl-root cl-clean cl-land">'+uiStack(
+    w.who?'<div class="cl-landface">'+avaFor(w.who.handle,clName(w.who),0,'cl-ava lg')+'</div>':brandBlock(),
+    '<h2 class="k-title">'+esc(title)+'</h2>',
+    '<p class="sm muted">'+esc(t(me?'crewlook.landSubIn':'crewlook.landSubOut'))+'</p>',
+    act, uiBtn(t('crewlook.invNo'),'invDrop()','ghost'),
+    !me&&invInApp()?'<p class="sm muted">'+esc(t('crewlook.landInApp'))+'</p>'+uiBtn(t('crewlook.copy'),'invCopy()','ghost sm'):'')+'</div>';
+}
+function invSignIn(){const p=invPending();if(!p)return;p.go=true;save();authSheet()}
+async function invCopy(){
+  const p=invPending();if(!p)return;
+  try{await navigator.clipboard.writeText(invUrl(p));toast(t('crew.linkCopied'),{kind:'ok'})}catch(e){toast(t('crewlook.copyNo'),{kind:'warn'})}
+}
+function invDrop(){ST.invite=null;INVWHO=null;save();render()}
+/* Signed in now: what was opened goes on. Called after every sign-in
+   (authLanded) and at start. Asked first unless the person already said yes by
+   signing in from the invitation. */
+function inviteFlush(){
+  const p=invPending();
+  if(!p){if(ST.invite){ST.invite=null;save()}return}
+  if(!signedIn())return;
+  if(p.go)invSend(null);
+}
+async function invSend(el){
+  const p=invPending();
+  if(!p||!signedIn()||INVBUSY)return;
+  const meH=String(CL().user.handle||'').toLowerCase();
+  if(p.k==='add'&&p.v===meH){ST.invite=null;save();toast(t('crew.ownLink'));render();return}
+  INVBUSY=true;
+  /* A nickname is looked up first: already friends is said as such (the
+     request would answer "accepted" for that and for a fresh yes alike). */
+  const run=async function(){
+    if(p.k==='inv')return api('invite/accept',{method:'POST',body:{token:p.v}});
+    const l=await api('users/lookup?handle='+encodeURIComponent(p.v));
+    if(!l.user){const e=new Error('nobody');e.status=404;throw e}
+    if(l.user.relation==='friends')return{status:'friends'};
+    return api('friends/request',{method:'POST',body:{handle:p.v}});
+  };
+  let r=null, err=null;
+  try{r=await(el?uiBusy(el,run):run())}catch(e){err=e}
+  INVBUSY=false;
+  /* No connection or too many tries: kept, and the invitation stays up. */
+  if(err&&(err.status===0||err.status===429)){p.go=false;save();toast(t(err.status===429?'crewlook.invLater':'crew.noNet'),{kind:'warn'});render();return}
+  ST.invite=null;INVWHO=null;save();
+  if(err){
+    toast(err.code==='block.first'?t('crew.blockFirst'):p.k==='inv'?t('crewlook.invGone'):t('crewlook.nobody',{h:p.v}),{kind:'warn'});
+    render();return;
+  }
+  const who=p.k==='inv'?r.handle:p.v;
+  const friends=p.k==='inv'||r.status==='accepted'||r.status==='friends';
+  toast(t(r.status==='friends'?'crew.alreadyFriends':friends?'crew.nowFriends':'crew.requestSent'),{kind:'ok'});
+  CREWDATA={};if(typeof pulse==='function')pulse();
+  /* Friends: straight to the conversation. A request: the friends list,
+     where it waits. Whatever the first run still asks comes first. */
+  if(onboardStep())render();
+  else if(friends)openChat(who);
+  else{TAB='me';setCrew('friends');go('crew')}
+}

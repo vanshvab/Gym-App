@@ -11,7 +11,14 @@
    ATTR_NEW_DAYS days) and never for oneself. Referral rewards build on this row
    later; nothing here grants anything.
 
-   Every route here is behind a session (router: auth → rate → body), then
+   inviteWho is the one route without a session (14 Dec: a link opened in
+   Telegram's own browser has no account yet, and the person should see who
+   invited them before signing up). It answers the name and nickname behind a
+   LIVE token and nothing else: the token is 128 random bits the inviter chose
+   to send, the router rate-limits it per network, and a dead token is the
+   same 404 as one that never existed.
+
+   Every other route here is behind a session (router: auth → rate → body), then
    validates its input, then works. A token that does not exist, has been
    revoked, belongs to oneself or to someone blocked either way all answer the
    same 404, so a link cannot be probed for who stands behind it.
@@ -74,6 +81,18 @@ async function inviterOf(env, me, token) {
   if (!row || row.id === me.id) return null;
   if (await blockBetween(env, me.id, row.id)) return null;
   return row;
+}
+
+/* GET invite/who?token= — public, rate-limited per network by the router. */
+export async function inviteWho(env, url) {
+  const token = url.searchParams.get('token') || '';
+  if (!TOKEN.test(token)) return fail('invite.token');
+  await inviteTables(env);
+  const row = await env.DB.prepare(
+    `SELECT u.handle, u.name FROM invite_links l JOIN users u ON u.id = l.user_id WHERE l.token = ?1 AND l.revoked_at IS NULL`
+  ).bind(token).first();
+  if (!row) return fail('invite.gone', 404);
+  return json({ handle: row.handle, name: row.name || row.handle });
 }
 
 /* The route, or null when the path is not this module's.

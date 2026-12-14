@@ -19,7 +19,7 @@ import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
-import { inviteRoute } from './invite.js';
+import { inviteRoute, inviteWho } from './invite.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -229,7 +229,8 @@ const RATE = {
   usda:     { max: 60, win: 15 * 60 * 1000 },             // generic food search
   research: { max: 10, win: 7 * 24 * 3600 * 1000 },       // a phone sends at most once a week
   garmin:   { max: 6000, win: 60 * 1000 },                // Garmin's push servers, all users behind few addresses
-  claude:   { max: 3000, win: 60 * 1000 },                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
+  claude:   { max: 3000, win: 60 * 1000 },
+  invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 async function rateAllowed(env, req, bucket) {
   const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || '';
@@ -1320,6 +1321,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'reports/resolve', auth: 'user', handler: async ({ env, p, method, body, me }) => safetyRoute(env, me, p, method, body, SAFETY_DEP) },
   /* Invite links (one per person, revocable), accepting one, and looking a person up by exact nickname (worker/invite.js). */
   { method: ['GET', 'POST'], path: 'invite/link', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
+  /* public: who is behind an invite link, shown before the person has an account (worker/invite.js) */
+  { method: 'GET', path: 'invite/who', auth: 'public', rate: 'invite', handler: async ({ env, url }) => inviteWho(env, url) },
   { method: 'GET', path: 'invite/peek', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   { method: 'POST', path: 'invite/accept', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },
   { method: 'GET', path: 'users/lookup', auth: 'user', handler: async ({ env, url, p, method, body, me }) => inviteRoute(env, me, p, method, body, url, INVITE_DEP) },

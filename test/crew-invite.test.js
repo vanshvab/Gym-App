@@ -7,9 +7,10 @@
      - Add sends a real request (the friends rows say pending);
      - the invite sheet shows the personal link and its QR code (an SVG drawn on
        the phone), and "New link" kills the old one on the server;
-     - Masha opens Ivan's link (?inv=…), is asked once, says yes, and they are
-       friends on the server — the link is then forgotten on her phone;
-     - a dead link is said once and forgotten, and makes no friendship.
+     - Masha opens Ivan's link (?inv=…), sees who invited her, says yes, and
+       they are friends on the server — the link is then forgotten on her
+       phone (the signed-out path: test/invite-landing.test.js);
+     - a dead link says the invite has ended and makes no friendship.
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
@@ -66,16 +67,18 @@ async function wire(page,W){
     /* Masha opens the old (dead) link, then the new one. */
     const B=await boot({lang,seed:'none',state:SIGN(masha)});
     await wire(B.page,W);
-    await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);clInvFromUrl();return clInvFlush()},inv.tok);
-    await B.page.waitForTimeout(500);
-    const dead=await B.value(`({left:ST.settings.invTok,sheet:!!document.querySelector('#scrim .cl-invask')})`);
-    t(lang+': a dead link is forgotten, asks nothing and makes no friendship',()=>{is(dead.left,'');ok(!dead.sheet,'asked');ok(!rel(masha,ivan),'a friendship row')});
-    await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);clInvFromUrl();return clInvFlush()},tok2);
-    await B.page.waitForSelector('#scrim .cl-invask',{timeout:8000});
-    const ask=await B.value(`({url:location.search,h:document.querySelector('#scrim .cl-invask h3').textContent,kept:ST.settings.invTok})`);
-    t(lang+': her phone takes the token off the address, keeps it and asks who invited her',()=>{is(ask.url,'');is(ask.kept,tok2);ok(/Ivan/.test(ask.h),ask.h)});
-    await B.page.click('#scrim .cl-invask .k-btn.primary');
-    await B.page.waitForFunction(()=>!ST.settings.invTok&&CHAT,null,{timeout:8000});
+    await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);invFromUrl();render()},inv.tok);
+    await B.page.waitForTimeout(800);
+    const dead=await B.value(`({gone:document.querySelectorAll('.cl-land .k-btn').length,face:!!document.querySelector('.cl-land .cl-landface')})`);
+    await B.page.click('.cl-land .k-btn.primary');await B.page.waitForTimeout(200);
+    const dead2=await B.value(`({left:ST.invite,land:!!document.querySelector('.cl-land')})`);
+    t(lang+': a dead link says it has ended, is forgotten on Continue and makes no friendship',()=>{is(dead.gone,1);ok(!dead.face);is(dead2.left,null);ok(!dead2.land);ok(!rel(masha,ivan),'a friendship row')});
+    await B.page.evaluate(tk=>{history.replaceState(null,'','/index.html?inv='+tk);invFromUrl();render()},tok2);
+    await B.page.waitForFunction(()=>/Ivan/.test((document.querySelector('.cl-land h2')||{}).textContent||''),null,{timeout:8000});
+    const ask=await B.value(`({url:location.search,h:document.querySelector('.cl-land h2').textContent,kept:ST.invite.v})`);
+    t(lang+': her phone takes the token off the address, keeps it and shows who invited her',()=>{is(ask.url,'');is(ask.kept,tok2);ok(/Ivan/.test(ask.h),ask.h)});
+    await B.page.click('.cl-land .k-btn.primary');
+    await B.page.waitForFunction(()=>!ST.invite&&CHAT,null,{timeout:8000});
     t(lang+': yes makes them friends on the server, attributes her new account and opens the chat',()=>{
       is(rel(masha,ivan),{status:'accepted'});is(rel(ivan,masha),{status:'accepted'});
       is(W.DB.db.prepare('SELECT invited_by FROM invite_attr WHERE user_id=?').get(masha.id),{invited_by:ivan.id});

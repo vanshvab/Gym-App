@@ -119,6 +119,10 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
       /* Garmin: the browser coming back from Garmin's consent page carries no
          session, and Garmin's servers push without one; the push path holds
          a secret compared in constant time (worker/garmin.js). */
+      /* An invite link opened before there is an account (🎨F, 14 Dec): only
+         the name and nickname behind a live 128-bit token the inviter chose
+         to send, rate-limited per network (worker/invite.js inviteWho). */
+      'GET invite/who',
       'GET integrations/garmin/oauth/callback', 'POST /^integrations\\/garmin\\/webhooks\\/([A-Za-z0-9_-]{16,128})\\/([A-Za-z_]{2,40})$/',
     ].sort();
     is(TABLE.filter(r => r.auth === 'public').map(r => r.methods + ' ' + r.path).sort(), want, 'public');

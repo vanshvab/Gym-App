@@ -25,7 +25,7 @@
    it belongs to this device and this moment, not to the account. */
 /* 'forms' is what is being typed right now and not saved (core/drafts.js):
    it belongs to this device and this moment, not to the account. */
-const SYNC_SKIP=['cloud','draft','forms'];
+const SYNC_SKIP=['cloud','draft','forms','invite'];   // invite: a link opened on this phone and not yet answered (ui/crew-look.js)
 let SYNCT=null, SYNCING=null, SYNCAGAIN=false, LASTPULL=0;
 /* Set while a push is pulling first to put its own history back, so the
    pull's own push does not turn around and do it again. */
@@ -481,7 +481,7 @@ function syncKeepHistory(out,local){
 }
 
 function syncApply(state){
-  const keep={cloud:ST.cloud,draft:ST.draft};
+  const keep={cloud:ST.cloud,draft:ST.draft,invite:ST.invite};   // invite: answered on this phone only (ui/crew-look.js)
   /* Both paths come through here — the merge and the pure take-it-whole — so
      this is where history is defended and where every list of days is put in
      order, rather than in one of the two callers. */

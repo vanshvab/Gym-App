@@ -55,6 +55,20 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     ok(JSON.stringify(r.data).indexOf('@example')<0,'an email in the answer');
   });
 
+  await t('invite/who needs no session: the name and nickname behind a live token, nothing else',async()=>{
+    const r=await W.call('GET','invite/who?token='+l1);
+    is(r.status,200);is(r.data,{handle:'ivan',name:'Ivan'});
+    is((await W.call('GET','invite/who?token='+'0'.repeat(32))).status,404,'unknown');
+    is((await W.call('GET','invite/who?token=x')).status,400,'malformed');
+    is((await W.call('GET','invite/who')).status,400,'missing');
+  });
+  await t('invite/who is limited per network (30 in 15 minutes, then 429)',async()=>{
+    let last=0;const ip={'cf-connecting-ip':'203.0.113.7'};
+    for(let i=0;i<31;i++)last=(await W.call('GET','invite/who?token='+'0'.repeat(32),undefined,null,ip)).status;
+    is(last,429);
+    is((await W.call('GET','invite/who?token='+l1,undefined,null,{'cf-connecting-ip':'203.0.113.8'})).status,200,'another network');
+  });
+
   /* Masha had sent Ivan a request before; the invite turns it into a friendship. */
   await W.call('POST','friends/request',{handle:'ivan'},masha);
   await t('accepting makes both friends, over a pending request',async()=>{
