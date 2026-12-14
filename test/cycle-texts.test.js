@@ -1,4 +1,4 @@
-/* OVERHUMAN — what the cycle card, its record sheet and Settings say, read off the running app
+/* OVERHUMAN — what the cycle row, the Cycle screen, its day log and Settings say, read off the running app
 
    Each test is named after what a person saw. The history is the real
    de-identified Period Calendar file read through the real reader; the clock
@@ -46,44 +46,51 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   };
   let pr=await open('en','2026-05-10T09:00:00');
   await test('Sleep in English reads Bad, OK, Good — not Bad, OK, OK',async()=>{
-    await pr.sheet('cycleSheet()');
+    await pr.sheet('cycleLog(today())');
     const got=await pr.value(`[...document.querySelectorAll('#scrim .cyrow')].map(r=>[...r.querySelectorAll('.cyseg button')].map(b=>b.innerText.trim())).filter(a=>a.length===3)[0]`);
     ok(JSON.stringify(got)===JSON.stringify(['Bad','OK','Good']),'sleep answers: '+JSON.stringify(got));
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('the card says the window the engine uses: 39 days instead of 28 — not "43 days instead of 14"',async()=>{
-    const s=textOf(await pr.value('cycleCard()'));
+  await test('"How the app uses your cycle" says the window the engine uses: 39 days instead of 28 — not "43 days instead of 14"',async()=>{
+    await pr.sheet('cycleHowSheet()');
+    const s=await pr.value(`document.querySelector('#scrim').innerText`);
+    await pr.page.evaluate(()=>closeSheet());
     has(s,/39 days instead of 28/);
     hasnt(s,/instead of 14|43 days instead/);
     ok(await pr.value('loopWindow()')===39,'the engine window is not 39: the hand-worked expectation or the fixture moved');
   });
-  await test('the card does not say "Nothing is predicted" while the app holds a forecast',async()=>{
+  await test('the row and the Cycle screen do not say "Nothing is predicted" while the app holds a forecast',async()=>{
     ok(await pr.value('!!cycleTile()'),'no forecast on 10 May: the test needs one');
-    const s=textOf(await pr.value('cycleCard()'));
+    await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
+    const s=textOf(await pr.value('cycleRow()'))+' '+await pr.value(`document.querySelector('.cyhero').parentNode.innerText.replace(/\u00a0/g,' ')`);
     hasnt(s,/Nothing is predicted|Нічого не прогнозується/);
-    has(s,/Filled cells are days with bleeding logged\./);
+    has(s,/Next period 25 May\s?–\s?16 Jun/);  // the row
+    has(s,/expected 25 May\s?–\s?16 Jun/); // the screen
+    await pr.page.evaluate(()=>{NAV=[];render()});
   });
   await test('the period list writes last year\'s dates with the year, and a past period with no end shows its cycle — "end not marked" only where the end is missing on the open period',async()=>{
-    await pr.sheet('cycleSheet()');
+    await pr.sheet('cycleAllSheet()');
     const rows=await pr.value(`[...document.querySelectorAll('#scrim .cyper .grow')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())`);
-    ok(rows.length===12,'12 rows, got '+rows.length);
+    ok(rows.length===58,'all 58 periods, got '+rows.length);
+    ok(rows.some(r=>r==='8 Feb 37-day cycle'),'no "8 Feb 37-day cycle" row (a leading zero, "08 Feb", was what the list showed): '+JSON.stringify(rows.slice(0,4)));
     ok(rows.some(r=>r==='20 Dec 2025 50-day cycle'),'no "20 Dec 2025 50-day cycle" row: '+JSON.stringify(rows));
     ok(!rows.some(r=>/end not marked/.test(r)),'"end not marked" on a period that has a cycle after it: '+JSON.stringify(rows));
     ok(/^25\s?–\s?29 Apr 5 days$/.test(rows[0]),'the open period with its logged end reads "25–29 Apr 5 days": '+rows[0]);
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('Settings says the cycle calendar is in Health in the new design and a tile in Strategy in the old one',async()=>{
+  await test('Settings says the cycle calendar is in Health in the new design and a tile in Strategy in the old one, and has the way in',async()=>{
     const s=await pr.value(`(function(){ST.settings.newDesign=true;const a=cycleWhereNote();ST.settings.newDesign=false;const b=cycleWhereNote();ST.settings.newDesign=true;return[a,b]})()`);
     has(s[0],/in Health/);hasnt(s[0],/Strategy/);
     has(s[1],/tile in Strategy/);
     await pr.page.evaluate(()=>{setSheet()});await pr.page.waitForTimeout(150);
     has(await pr.value(`document.querySelector('#scrim').innerText`),/The cycle calendar is in Health/,'Settings sheet in the new design');
+    ok(await pr.value(`!!document.querySelector('#scrim [data-cycle="settings"]')`),'Settings has no row that opens the Cycle screen');
     await pr.page.evaluate(()=>closeSheet());
   });
   await pr.close();
   pr=await open('en','2026-05-10T09:00:00',{noEnd:true});
   await test('"end not marked" shows on the open period whose end is really missing, and on no other row',async()=>{
-    await pr.sheet('cycleSheet()');
+    await pr.sheet('cycleAllSheet()');
     const rows=await pr.value(`[...document.querySelectorAll('#scrim .cyper .grow')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())`);
     ok(rows.filter(r=>/end not marked/.test(r)).length===1&&/end not marked/.test(rows[0]),JSON.stringify(rows));
   });
@@ -91,11 +98,11 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   for(const lang of ['en','uk']){
     pr=await open(lang,'2026-12-14T09:00:00');
     await test('a history last logged 7 months ago says "Last period 25–29 Apr" and 233 days — never "No first day logged yet" ('+lang+')',async()=>{
-      const card=textOf(await pr.value('cycleCard()'));
+      const card=textOf(await pr.value('cycleRow()'));
       has(card,lang==='en'?/Last period 25\s?–\s?29 Apr; nothing logged for 233 days/:/Останні місячні 25\s?–\s?29 квіт\.; 233 дні без записів/);
       hasnt(card,/перший день ще не записано|No first day/i);
-      await pr.sheet('cycleSheet()');
-      const sh=await pr.value(`document.querySelector('#scrim').innerText`);
+      await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
+      const sh=await pr.value(`document.querySelector('.cyhero').innerText`);
       has(sh,lang==='en'?/Last period 25\s?–\s?29 Apr/:/Останні місячні 25\s?–\s?29 квіт\./);
       has(sh,lang==='en'?/Nothing logged for 233 days/:/233 дні без записів/);
       hasnt(sh,/No first day logged yet|Перший день ще не записано/);

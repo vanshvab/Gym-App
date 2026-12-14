@@ -437,7 +437,7 @@ main{padding-block:8px 44px;
    app does not have. */
 .cstrip{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
 .cc{width:11px;height:16px;border-radius:3px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
-.cc.bleed{background:var(--bad)}
+.cc.bleed{background:var(--cy-mark)}
 .cc.now{outline:1.5px solid var(--fg);outline-offset:1.5px}
 
 /* strategy: the goal card's note when the weight is unknown */
@@ -1501,35 +1501,26 @@ button.meava{padding:0;border:0;cursor:pointer}
 .mestats b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
 .mestats small{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:500;color:var(--fg-3);margin-left:3px}
 .mestats span{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--fg-3)}
-.cyhero{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-.cyring{position:relative;width:72px;height:72px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cyring svg{position:absolute;inset:0}
-.cyring .t{fill:none;stroke:var(--zone-0);stroke-width:7}
-.cyring .a{fill:none;stroke:var(--bad);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px}
-.cyring b{position:relative;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1}
-.cyring small{position:relative;font-size:var(--fs-xs);color:var(--fg-3)}
-.cyhero .grow b{display:block;font-size:var(--fs-lg);font-weight:700}
-.cyhero .grow span{display:block;margin-top:3px;font-size:var(--fs-sm);color:var(--fg-3)}
 .cydays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cyday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:14px;background:var(--ctl)}
 .cyday span{font-size:var(--fs-xs);color:var(--fg-3);text-transform:uppercase}
 .cyday b{font-size:var(--fs-md);font-weight:700}
 .cyday i{width:6px;height:6px;border-radius:50%}
-.cyday i.flow{background:var(--bad)}.cyday i.dot{background:var(--fg-3)}
-.cyday.start b{color:var(--bad)}
+.cyday i.flow{background:var(--cy-mark)}.cyday i.dot{background:var(--fg-3)}
+.cyday.start b{text-decoration:underline;text-underline-offset:3px}
 .cyday.on{background:var(--accent);color:var(--accent-ink)}.cyday.on span{color:inherit;opacity:.7}
 .cyother{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 12px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 .cyother input{position:absolute;inset:0;opacity:0;width:100%}
-.cyper{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.cyper{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line)}
 .cyper:last-child{border-bottom:0}
-.menu .cyper button.grow{display:block;text-align:left;padding:0;min-height:0;border:0;background:none;width:auto}
-.menu .cyper .iconbtn{width:36px;height:36px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--ctl);display:grid;place-items:center;flex:0 0 auto}
+.menu .cyper button.grow{display:block;text-align:left;padding:0;min-height:44px;border:0;background:none;width:auto}
+.menu .cyper .iconbtn{width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--fg-2);display:grid;place-items:center;flex:0 0 auto}
 .cyper b{display:block;font-size:var(--fs-md);font-weight:600}
 .cyper span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:2px}
 .cybtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}
 .cystart{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;
-  background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-size:var(--fs-md);font-weight:600}
-.cystart.on{background:var(--bad);color:#fff}
+  background:var(--ctl);color:var(--fg);font-size:var(--fs-md);font-weight:600}
+.cystart.on{background:var(--cy-mark);color:var(--cy-ink)}
 .cystart.end{background:var(--ctl);color:var(--fg)}
 .cystart.end.on{background:var(--accent);color:var(--accent-ink)}
 .cyrow{margin-top:20px}
@@ -1540,16 +1531,131 @@ button.meava{padding:0;border:0;cursor:pointer}
   background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 .cyseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .cydrops{display:flex;gap:1px;height:14px}
-.cydrops i{opacity:.3;display:flex}.cydrops i.f{opacity:1;color:var(--bad)}
+.cydrops i{opacity:.3;display:flex}.cydrops i.f{opacity:1;color:var(--cy-mark)}
 .cyseg button[aria-pressed="true"] .cydrops i.f{color:var(--accent-ink)}
 .cyen{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;height:64px;align-items:end}
-.cyen button{height:100%;display:flex;align-items:flex-end;padding:0;border-radius:10px;background:none}
+.cyen button{height:100%;display:flex;align-items:flex-end;padding:0;border-radius:8px;background:none}
 .cyen i{display:block;width:100%;border-radius:8px;background:var(--ctl);transition:background .2s}
 .cyen button[aria-pressed="true"] i{background:var(--hi)}
 .cyends{display:flex;justify-content:space-between;margin-top:6px;font-size:var(--fs-xs);color:var(--fg-3)}
 .cychips{display:flex;flex-wrap:wrap;gap:6px}
 .cychip{padding:9px 13px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 .cychip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+/* The cycle (ui/screen-cycle.js; Ivan, 14 Dec: the old card "unacceptable"). One colour token for every
+   cycle mark, monochrome until the design lead decides the cycle accent (open pick: teal): change it here. */
+:root{--cy-period:var(--acc-health,#D87BC9);--cy-period-ink:#08080A;--cy-fertile:#6AA6F5;--cy-phase:#8A8A99;
+  --cy-mark:var(--cy-period);--cy-ink:var(--cy-period-ink)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}}
+:root[data-theme="light"]{--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}
+.cyr{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center}
+.cyr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.cyr .t,.cyr .a{fill:none;stroke-width:3.4;stroke-linecap:round}
+.cyr .t{opacity:.28}
+.cyr .s-p{stroke:var(--cy-period)}.cyr .s-w{stroke:var(--cy-fertile)}.cyr .s-f,.cyr .s-l{stroke:var(--cy-phase)}.cyr .s-r{stroke:var(--fg-3)}
+.cyr .s-l.a{stroke:var(--fg-2)}
+.cyr .k{fill:var(--fg);stroke:var(--tile);stroke-width:1.2}
+.cyrn{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
+.cyrn .num{font-size:var(--fs-md);font-weight:700;line-height:1}
+.metic .cyr{width:30px;height:30px}.metic .cyr .t,.metic .cyr .a{stroke-width:4}
+.metic .cyrn .num{font-size:11px}
+.cyhrow .k-label{font-weight:600}
+.cyhrow .k-sub,.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
+.cyin .cyr .a{animation:cy-draw .6s cubic-bezier(.2,.7,.2,1) both}
+.cyin .k-main,.cyin .cyrn{animation:cy-fade .6s ease-out both}
+@keyframes cy-draw{from{stroke-dasharray:0 100}}
+@keyframes cy-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cyin .cyr .a,.cyin .k-main,.cyin .cyrn{animation:none}}
+.cyhero-off{display:flex;flex-direction:column;gap:var(--sp-2)}
+.cyhero-off b{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;line-height:1.2}
+.cyhero-off p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg-2)}
+.cyhist{background:var(--tile);border-radius:var(--r);overflow:hidden}
+.cyall{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--row-h);padding:0 var(--sp-4);border:0;background:none;color:var(--fg);font-size:var(--fs-md);font-weight:600}
+.cyall svg{color:var(--fg-3)}
+.cytext p{margin:0 0 var(--sp-3);font-size:var(--fs-md);line-height:1.5}
+.cytext p.dim{color:var(--fg-2);font-size:var(--fs-sm)}
+.cygrp{margin-top:var(--sp-6)}
+.cygt{font-size:var(--fs-md);font-weight:700;margin:0 2px}
+.cygrp>.cybtns{margin-top:var(--sp-3)}
+.cyclear{margin-top:var(--sp-6)}
+.cychart{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:var(--sp-1);padding:0;border:0;background:none;font-size:var(--fs-sm);color:var(--fg-2)}
+/* The Cycle screen, v9 (Ivan, 14 Dec: "менше кіл. Менше кончених кольорів. Ніжніше. Адаптуйся під теми", "Не
+   використовуємо круги в календарях та інших місцях у циклах / місячних", "Одобрюю v9 гібрид"). Food's day card,
+   Health's card and Analytics' bars, with two hues taken from the palette: Health's for the period, Training's for
+   the fertile days; Classic has no hue, so both are the ink at two strengths. No round shape: a day is a rounded
+   square, a marker a small square, the cycle a flat line (test/cycle-no-circles.test.js). */
+html{--cyh:var(--acc-health,#EBBAD4);--cyf:var(--acc-train,#B1A5D9)}
+html[data-pal="classic"]{--cyh:var(--fg);--cyf:var(--fg-3)}
+html{--cy-bar-f:color-mix(in srgb,var(--cyf) 85%,var(--tile));
+  --cy-p:color-mix(in srgb,var(--cyh) 30%,var(--tile));--cy-e:color-mix(in srgb,var(--cyh) 62%,var(--tile));
+  --cy-w:color-mix(in srgb,var(--cyf) 24%,var(--tile));--cy-o:color-mix(in srgb,var(--cyf) 42%,var(--tile));--cy-bar:color-mix(in srgb,var(--cyh) 80%,var(--tile));
+  --cy-lp:color-mix(in srgb,var(--cyh) 55%,var(--tile));--cy-lf:color-mix(in srgb,var(--fg) 13%,var(--tile));
+  --cy-lw:color-mix(in srgb,var(--cyf) 55%,var(--tile));--cy-ll:color-mix(in srgb,var(--fg) 26%,var(--tile))}
+html[data-theme="light"]{--cy-p:color-mix(in srgb,var(--cyh) 17%,var(--tile));--cy-e:color-mix(in srgb,var(--cyh) 55%,var(--tile));
+  --cy-w:color-mix(in srgb,var(--cyf) 13%,var(--tile));--cy-o:color-mix(in srgb,var(--cyf) 26%,var(--tile));--cy-bar:color-mix(in srgb,var(--cyh) 70%,var(--tile));
+  --cy-lp:color-mix(in srgb,var(--cyh) 42%,var(--tile));--cy-lf:color-mix(in srgb,var(--fg) 9%,var(--tile));
+  --cy-lw:color-mix(in srgb,var(--cyf) 40%,var(--tile));--cy-ll:color-mix(in srgb,var(--fg) 20%,var(--tile))}
+html[data-pal="classic"]{--cy-p:color-mix(in srgb,var(--fg) 22%,var(--tile));--cy-w:color-mix(in srgb,var(--fg) 11%,var(--tile));--cy-o:color-mix(in srgb,var(--fg) 14%,var(--tile));
+  --cy-lp:color-mix(in srgb,var(--fg) 55%,var(--tile));--cy-lw:color-mix(in srgb,var(--fg) 36%,var(--tile))}
+html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 14%,var(--tile));--cy-w:color-mix(in srgb,var(--fg) 7%,var(--tile));--cy-o:color-mix(in srgb,var(--fg) 10%,var(--tile));
+  --cy-lp:color-mix(in srgb,var(--fg) 48%,var(--tile));--cy-lw:color-mix(in srgb,var(--fg) 30%,var(--tile))}
+.cyhero .dsub i,.cyhero .mt-n i{border-radius:2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}
+.cyhero .mtile .mt-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cyhero-text .dlab{display:block;margin:var(--sp-2) 0 0}
+.cyhsub{flex-direction:column;gap:4px}
+.cyhlk{padding-left:12px}
+.cylog{margin-top:12px}
+.cyig{display:block}
+.cyphl{position:relative;margin-top:var(--sp-4);height:18px}
+.cyphb{position:absolute;left:0;right:0;top:5px;height:8px;border-radius:2px;background:var(--ctl);overflow:hidden}
+.cyphb i{position:absolute;top:0;bottom:0}
+.cyphb i+i{border-left:2px solid var(--tile)}
+.cyph-p{background:var(--cy-lp)}.cyph-f{background:var(--cy-lf)}.cyph-w{background:var(--cy-lw)}.cyph-l{background:var(--cy-ll)}
+.cyphb i.cyph-e{background:none;outline:1.5px dashed var(--cy-e);outline-offset:-1.5px;border-left:0}
+.cyphn{position:absolute;top:0;width:2px;height:18px;margin-left:-1px;background:var(--fg);border-radius:0}
+.cyphc{margin-top:6px;font-size:12px;color:var(--fg-2)}
+.cyphg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:var(--fg-2)}
+.cyphg span{display:inline-flex;align-items:center;gap:5px}
+.cyphg i{display:inline-block;width:10px;height:8px;border-radius:2px}
+.cyphg i.cyph-e{background:none;outline:1.25px dashed var(--cy-e);outline-offset:-1.25px}
+/* the month card keeps 12 px at its sides so a day column stays 44 px wide on iPhone SE; the title keeps the card's 20 */
+.card.cycal{padding-left:var(--sp-3);padding-right:var(--sp-3)}
+.cycal .cymh{padding-left:var(--sp-2)}
+.cymo+.cymo{margin-top:var(--sp-5)}
+.cymh{display:flex;align-items:center;justify-content:space-between}
+.cymi{color:var(--fg-2)}
+.cygr{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;margin-top:var(--sp-3)}
+.cygr .dwk{justify-content:center;text-transform:lowercase;padding-bottom:4px}
+.cyc{display:flex;align-items:center;justify-content:center;height:44px;padding:0;border:0;background:none;font:inherit;color:var(--fg)}
+.cyc>span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;
+  font-size:15px;font-weight:400;font-variant-numeric:tabular-nums}
+.cyc b{font-weight:inherit;line-height:1}
+.cyc.fut>span{color:var(--fg-2)}
+.cyc.p>span{background:var(--cy-p);color:var(--fg);font-weight:500}
+.cyc.p b{transform:translateY(-3px)}
+.cyc.e>span{outline:1.5px dashed var(--cy-e);outline-offset:-1.5px;color:var(--fg)}
+.cyc.w>span{background:var(--cy-w);color:var(--fg)}
+.cyc.o>span{background:var(--cy-o);color:var(--fg);font-weight:500}
+.cyc.st>span{box-shadow:inset 3px 0 0 var(--cy-bar)}
+.cyc.now>span{background:var(--ctl);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 2px var(--fg-2)}
+.cyc.now.p>span{background:var(--cy-p)}.cyc.now.w>span{background:var(--cy-w)}.cyc.now.o>span{background:var(--cy-o)}
+.cyc.now.st>span{box-shadow:inset 3px 0 0 var(--cy-bar),inset 0 0 0 2px var(--fg-2)}
+.cyfl{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px}
+.cyfl i{display:block;width:6px;height:2.5px;border-radius:.5px;background:var(--cy-bar)}
+.cynt{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:1.5px;background:var(--fg-2);text-decoration:none}
+.cyov{position:absolute;top:5px;left:5px;width:5px;height:5px;border-radius:1px;transform:rotate(45deg);background:var(--cy-bar-f)}
+.cyhid{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:var(--sp-1);padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--fg-2);text-align:left}
+.k-row.cychart2{display:block;padding-top:var(--sp-4);padding-bottom:var(--sp-2)}
+.k-row.cychart2 .k-sub{display:block;margin-bottom:var(--sp-2)}
+#scrim:has(.cymk) .grab{border-radius:1px}
+.cymk .k-sec{margin:var(--sp-5) 0 var(--sp-2)}
+.cymrs{display:flex;flex-direction:column;gap:2px}
+.cymr{display:flex;align-items:center;gap:var(--sp-3);min-height:44px}
+.cymr .cyc{flex:none;width:44px}
+.cymr p{margin:0;font-size:15px;line-height:1.35;color:var(--fg)}
+.cymhow{display:flex;flex-direction:column;gap:var(--sp-3)}
+.cymhow p{margin:0;font-size:15px;line-height:1.45;color:var(--fg)}
+.cymhow p.cymno{font-size:13px;color:var(--fg-2)}
+
 .stsc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .stsct{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:104px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .stsct:active{transform:scale(.96)}

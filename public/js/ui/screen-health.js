@@ -13,8 +13,8 @@
 
 function viewHealth(){
   const bs=(html,id)=>html?{cls:'bodyscr',id:id,html:html}:'';
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(bodyDue()),recoverySection(true),healthFolds(),
-    bs(bodyWeight(),'hweight'),bs(bodyTape()),bs(bodyFat()),bs(bodyPhotos()),cycleCard(),bs(bodyRemind(),'hremind')]);
+  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),(typeof cycleRow==='function'?cycleRow():''),bs(bodyDue()),recoverySection(true),healthFolds(),
+    bs(bodyWeight(),'hweight'),bs(bodyTape()),bs(bodyFat()),bs(bodyPhotos()),bs(bodyRemind(),'hremind')]);
 }
 
 /* The day strip: four places that never move, each showing where it stands —

@@ -88,7 +88,8 @@ function bodyWeight(){
     '<span>'+(last?esc(fmtD(last.date))+(wp?' · '+esc(tr(weightPaceText(wp))):''):esc(tr('ще не записано')))+'</span></div></div>'+
     '<div class="bwin"><input type="text" inputmode="decimal" autocomplete="off" step="0.1"  id="bwin" aria-label="'+esc(t('body.bwLabel'))+'" placeholder="'+(last?fmtNum(last.kg,{maximumFractionDigits:1}):'—')+'">'+
     '<button class="btn primary" onclick="bodyBW()">'+esc(tr('Записати'))+'</button></div>';
-  if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>';
+  if(pts.length>1)h+='<div class="chartbox" style="margin-top:14px">'+lineChart(pts.map(b=>({l:fmtD(b.date),v:b.kg,date:b.date})),{label:'Вага тіла',mark:(typeof cycleMarks==='function'?cycleMarks(pts):[])})+'</div>'+
+    (typeof cycleChartNote==='function'?cycleChartNote(pts):'');   // the dotted marks said once, and a way into the cycle
   else h+='<p class="tiny dim" style="margin:10px 0 0">'+esc(tr('Зважуйся зранку, після туалету, до їжі. Важить тренд, не окремий день.'))+'</p>';
   return h+'</div>';
 }

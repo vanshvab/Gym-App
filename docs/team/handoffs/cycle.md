@@ -1,4 +1,4 @@
-# 🌸 Cycle + female physiology — handoff (14 Dec 2026, 19:20)
+# 🌸 Cycle + female physiology — handoff (14 Dec 2026, late evening)
 
 Zone: `public/js/ui/screen-cycle.js`, `public/js/domain/cycle.js`, `public/js/data/cycle-import.js`,
 `public/js/data/strings/cycle.js`, `test/cycle*.test.js`.
@@ -17,13 +17,53 @@ Specs (project docs): `claude/tasks/cycle-tracking-spec.md`, `claude/tasks/femal
   `cycleTile()` for Today's tile grid, `cycleTapeNote`, `cycleWeekNote`, `cycleIsWaterDay`.
   Sources row S18. Tests: `test/cycle-links.test.js`, `test/cycle-app-links.test.js` (fixture + real weigh-ins + real Garmin).
 
+- Branch `cycle/fix-card-sheet-texts-1214` (not pushed; the coordinator ships it):
+  `ab78701f` — six bugs from the audit (Sleep "OK/OK", the window sentence, "Nothing is predicted", years in the
+  list, "end not marked" everywhere, the stale card; Settings pointing to Strategy). Test `test/cycle-texts.test.js`.
+  Then the build (Ivan 14 Dec: "Виправляй та покращуй позицію і вигляд іконки та поиток циклу", "цикл має повністю
+  відкриватись по кліку", "Може є сенс додати в more?", "Дуже непримітно. Криво, все вилазить за шейпи"):
+  the Cycle screen `go('cycle')` (`viewCycle`): hero card with the 112 px ring (the day inside, the arc = day/len),
+  the state in words (phase, "Irregular cycle", "Period"), "Next period ~range"; monochrome month grid (logged =
+  solid circle, expected = hatched dashed band, today = ring; a day up to today opens its log); the lengths as bars;
+  "Worth mentioning to a doctor" (`cycleDocSheet`, cycFlags in words with numbers); history (4 rows + "All N");
+  "How the app uses your cycle" (`cycleHowSheet`). The Health row `cycleRow()` right under Today; a More tile
+  `cycleMoreTile()` (also for people with tracking off — it opens the turn-on state); Settings `cycleSettingsLink()`;
+  the weekly line and the chart note open the screen. The day log `cycleLog(d)` grouped Period / Pain and symptoms /
+  How you feel, "Another day", "Clear this day". One colour token `--cy-mark` / `--cy-ink` (index.html).
+  Irregular (cycFlags 'irregular') hides the phase and the fertile window on screen only; `cycPredict` unchanged.
+  Tests: `test/cycle-screen.test.js` (every entry point by selector + Back, grid day, irregular vs steady,
+  doctor numbers, clear day with reload, nothing spills out of its shape on SE uk), lint sweep entries
+  `nd-cycle*` and the `cycle day log` sheet in `test/sweep.js`.
+
+- The v9 hybrid redesign of the Cycle screen (Ivan 14 Dec: «Лайно. Вгазалі відрізняється від дизайну апки», «По циклу
+  в дизайні - менше кіл. Менше кончених кольорів. Ніжніше. Адаптуйся під теми», «Не використовуємо круги в календарях та
+  інших місцях у циклах / місячних», «Зроби сховане пояснення як це працює для дівчат…», «Одобрюю v9 гібрид»). Built
+  from the app's own parts: Food's day card (`.dashcard`, `.dbig`, `.dsub`, `.mtiles`, `.btn.primary` in a `.row`),
+  Health's `.card` for the months, Analytics' `barChart` for the lengths. `cyHero` (title = the state; big number =
+  days to the next period, a range when irregular, days late when late; "day N of M" under the phase line `cyLine`
+  from `cySegs`; three tiles), `cyMonths` (rounded-square days: period tint + 1–3 flow bars, first day left edge,
+  expected dashed outline, fertile tint, ovulation + diamond, note corner square, today inset edge), the (i)
+  `cycleMarksSheet` (marks as real cells + how the forecast works, every number read from `CYC`). No ring, no week
+  strip, no round shape on the screen or the sheet. Two hues from the palette (`--cyh` = `--acc-health`, `--cyf` =
+  `--acc-train`, Classic = ink), tokens `--cy-*` in index.html. Tests: `test/cycle-no-circles.test.js` (3 states x
+  N1/Sport/Classic x dark/light, the screen and the sheet; the sheet's numbers tied to CYC and to cycModel/cycPredict),
+  `test/cycle-screen.test.js` and `test/cycle-texts.test.js` moved to the new markup; sweep sheet `cycle marks`.
+
 ## Open items
 1. **A2 (nutrition):** apply `cycleIsWaterDay(date)` in the diet check-in: a gain on a water day → info flag
    "cycle water", no target change on that check-in. Test: real weigh-ins with a high reading on a fixture water
    day → no change; same reading on another day → unchanged behaviour.
-2. **🎨B (Today):** render `cycleTile()` (returns null without tracking). Until the full screen exists its `go`
-   opens `cycleSheet()`; switch to `go('cycle')` when the screen lands.
-3. **Build the full Cycle screen** from concept v4 after Design Lead 2's review (see open pick A).
+2. **🎨B (Today):** render `cycleTile()` (returns null without tracking); its `go` is now `go('cycle')`.
+3. Cycle screen built (above). **The Health row and the More tile still draw the small ring (`cyRing`)** — they are not
+   the Cycle screen; whether they become the phase line too is Ivan's call. On iPhone SE the calendar's day columns are
+   37 px wide (the day buttons are 44 px tall) — the same as before.
+   **Three cycle lengths (bug 2, needs Ivan):** 43 = `cycleLens()` plain mean of every 15–90-day gap (still feeds
+   the old design's Strategy tile), 41 = `cycModel().len` (the forecast; all new screens), 39 = `lastCycleLen()`
+   the last single gap within 21–40 (the expenditure window; skips a longer recent cycle). Proposal: one number,
+   `cycModel().len`, everywhere; Ivan decides whether the window follows it.
+   **The medical wording** of the doctor sheet and the irregular note needs the expert check (rule D).
+   **Privacy:** wellbeing answers go out in research payloads under consent — 🛡 to confirm.
+   The cycle store is never synced, so a cleared day is gone on this phone only (no tombstone exists or is needed).
    Range display: cap ±7 days with a "cycles vary a lot" line when the spread is wider (concept); not in
    `domain/cycle.js` yet.
 4. **Import screen** (file pick → preview → Import) on `cyiRead` + `cyiPlan`; Apple Health `export.xml`,
