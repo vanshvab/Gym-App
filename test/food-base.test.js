@@ -42,7 +42,7 @@ fs.readFileSync(path.join(__dirname,'fixtures','real','usda-sr-legacy.txt'),'utf
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js',
   'domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/plan-edit.js',
   'domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','data/foods.js','domain/food-base.js',
-  'domain/nutrients.js','domain/diet.js','domain/nutrition.js','data/api.js','data/sync.js'];
+  'domain/nutrients.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','data/api.js','data/sync.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,Promise,
