@@ -14,7 +14,7 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797242420454,
+  "at": 1797242454053,
   "doing": "bisecting #80: test/ship-queue.test.js on #80"
  },
  "results": {
@@ -412,6 +412,10 @@
   },
   "probe:8bf61b4e9d83352db1dcfd4521c31c4b6088794c:test/ship-queue.test.js": {
    "at": 1797242400483,
+   "state": "green"
+  },
+  "probe:d8f835bf353e9818e7ed582c701d32b993c632ad:test/ship-queue.test.js": {
+   "at": 1797242454053,
    "state": "green"
   }
  }
