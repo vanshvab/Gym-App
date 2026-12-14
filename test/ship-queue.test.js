@@ -67,16 +67,24 @@ write(B,'lib.js','exports.add=(a,b)=>a-b;\n');git(B,'add','-A');git(B,'commit','
 write(C,'note-c.txt','from C\n');git(C,'add','-A');git(C,'commit','-q','-m','C: another note');
 
 /* ---- hold the queue so the three tickets form one batch, then let go */
+/* Writes the queue state as the test wants it, built on the newest tip and tried again when a waiting session
+   wrote first (13 Dec: on a loaded machine a submitter's write landed in between and the push was refused). */
 const setHolder=h=>{
-  const tipLine=execFileSync('git',['ls-remote',origin,'refs/heads/ship-queue'],{encoding:'utf8'}).split('\t')[0].trim();
-  let st={next:1,tickets:[],holder:null,results:{}};
-  if(tipLine){git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}
-  st.holder=h;
-  const blob=execFileSync('git',['hash-object','-w','--stdin'],{cwd:seed,input:JSON.stringify(st),encoding:'utf8'}).trim();
-  const tree=execFileSync('git',['mktree'],{cwd:seed,input:`100644 blob ${blob}\tqueue.json\n`,encoding:'utf8'}).trim();
-  const c=git(seed,'commit-tree',tree,...(tipLine?['-p',tipLine]:[]),'-m','test holder');
-  git(seed,'push','-q',origin,c+':refs/heads/ship-queue');
+  for(let i=0;;i++){
+    const tipLine=execFileSync('git',['ls-remote',origin,'refs/heads/ship-queue'],{encoding:'utf8'}).split('\t')[0].trim();
+    let st={next:1,tickets:[],holder:null,results:{}};
+    if(tipLine){git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');st=JSON.parse(git(seed,'show','refs/q:queue.json'))}
+    st.holder=h;
+    const blob=execFileSync('git',['hash-object','-w','--stdin'],{cwd:seed,input:JSON.stringify(st),encoding:'utf8'}).trim();
+    const tree=execFileSync('git',['mktree'],{cwd:seed,input:`100644 blob ${blob}\tqueue.json\n`,encoding:'utf8'}).trim();
+    const c=git(seed,'commit-tree',tree,...(tipLine?['-p',tipLine]:[]),'-m','test holder');
+    try{git(seed,'push','-q',origin,c+':refs/heads/ship-queue');return}catch(e){if(i>=30)throw e}
+  }
 };
+/* A holder the test keeps alive for as long as it needs, whatever the machine's load: its beat is in the future,
+   so no waiting session takes the queue before the test lets go (13 Dec: 60 s of "alive" ran out on a loaded
+   machine while three tickets were still being queued, and a waiter took the queue early). */
+const HELD=()=>({id:'someone-else',who:'test',at:Date.now()+3600e3});
 const submit=d=>new Promise(res=>{
   const p=spawn(process.execPath,['scripts/ship-queue.js','submit'],{cwd:d,env:ENV});
   let out='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>out+=x);
@@ -86,7 +94,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');if(JSON.parse(git(seed,'show','refs/q:queue.json')).tickets.length>=n)return}catch(e){}await sleep(250)}throw new Error('tickets not queued')};
 
 (async()=>{
-  setHolder({id:'someone-else',who:'test',at:Date.now()});
+  setHolder(HELD());
   const pa=submit(A);await waitQueued(1);
   const pb=submit(B);await waitQueued(2);
   const pc=submit(C);await waitQueued(3);
@@ -149,7 +157,7 @@ const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',orig
     write(D,'lib.js','exports.plus=(a,b)=>a+b;exports.add=exports.plus;\n');git(D,'add','-A');git(D,'commit','-q','-m','D: rename add');
     write(E,'test/new.test.js',`if(typeof require('../lib.js').sum!=='function'){console.log('FAIL no sum');process.exit(1)}\n`);
     git(E,'add','-A');git(E,'commit','-q','-m','E: adds a test of sum');
-    setHolder({id:'someone-else',who:'test',at:Date.now()});
+    setHolder(HELD());
     const pd=submit(D);await sleep(1500);const pe=submit(E);await sleep(1500);setHolder(null);
     const [rd,re]=await Promise.all([pd,pe]);
     const w2=clone('check2');
@@ -167,7 +175,7 @@ const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',orig
   {
     const cl=['f1','f2','f3','f4','f5'].map(n=>{const d=clone(n);write(d,'note-'+n+'.txt',n+'\n');git(d,'add','-A');git(d,'commit','-q','-m','F: note '+n);return d});
     fs.writeFileSync(RUNS,'');
-    setHolder({id:'someone-else',who:'test',at:Date.now()+3600e3});
+    setHolder(HELD());
     const ps=[];for(const [i,d] of cl.entries()){ps.push(submit(d));await waitQueued(i+1)}
     setHolder(null);
     const rs=await Promise.all(ps);
@@ -187,7 +195,7 @@ const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',orig
     fs.writeFileSync(RUNS,'');
     const sub=d=>{const p=spawn(process.execPath,['scripts/ship-queue.js','submit'],{cwd:d,env:STALE_ENV,detached:true});
       const r={p,out:'',code:null,done:null};r.done=new Promise(res=>{p.stdout.on('data',x=>r.out+=x);p.stderr.on('data',x=>r.out+=x);p.on('close',c=>{r.code=c;res(r)})});return r};
-    setHolder({id:'someone-else',who:'test',at:Date.now()+3600e3});
+    setHolder(HELD());
     const rx=sub(X);await waitQueued(1);const ry=sub(Y);await waitQueued(2);
     git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');
     const before=new Set(Object.keys(JSON.parse(git(seed,'show','refs/q:queue.json')).verdicts||{}));

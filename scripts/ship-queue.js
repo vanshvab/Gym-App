@@ -73,6 +73,7 @@ const TEST_CMD=process.env.SHIP_TEST_CMD||'node scripts/run-tests.js';
 const ME=`${os.hostname()}-${process.pid}-${Date.now()}`;
 const WHO=process.env.CLAUDE_SESSION_URL||`${os.hostname()}:${process.pid}`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const MAX_BASE=+(process.env.SHIP_MAX_BASE_AGE||1800)*1000;   // see submit()
 const COOLDOWN=+(process.env.SHIP_QUEUE_COOLDOWN||600)*1000;
 let stepAsideUntil=0;   // this machine judged main red although main's exact tree passed: let another holder run
 const log=s=>console.log('[queue] '+s);
@@ -313,6 +314,14 @@ async function submit(){
   git(['fetch','-q',REMOTE,'main']);
   const head=git(['rev-parse','HEAD']).trim(), base=git(['merge-base','HEAD',`${REMOTE}/main`]).trim();
   if(head===base){log('nothing to push');return 0}
+  /* A commit whose main moved on long ago is refused (14 Dec, Ivan: fewer conflicts). Its age is
+     how long main has been ahead of it: the time of main's first commit after its base. ship.sh
+     rebases onto the newest main right before this, so a ticket from ship.sh is never refused. */
+  const behind=git(['log','--reverse','--format=%ct',`${base}..${REMOTE}/main`]).trim().split('\n')[0];
+  if(behind&&Date.now()-behind*1000>MAX_BASE){
+    const min=Math.round((Date.now()-behind*1000)/60000);
+    throw new Error(`this commit is based on a main that moved on ${min} min ago (more than ${MAX_BASE/60000} min); nothing is queued. Run scripts/ship.sh again: it rebases onto the newest main first.`);
+  }
   const subject=git(['log','-1','--format=%s',head]).trim();
   const id=ME;let n=0;
   await mutate(st=>{n=st.next++;st.tickets.push({n,id,who:WHO,head,base,subject,at:Date.now()})},'ship queue: #'+'? '+subject.slice(0,60),[head]);
