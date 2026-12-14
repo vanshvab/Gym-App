@@ -2,15 +2,6 @@
  "next": 91,
  "tickets": [
   {
-   "n": 88,
-   "id": "vm-14210-1797260076115",
-   "who": "vm:14210",
-   "head": "ce5a76b97c52f0b581f5e9004f4dc97a0e62e5a0",
-   "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
-   "subject": "P0: the gate moves to GitHub Actions - no chat session holds a push any more (Ivan, 14 Dec: the ship.sh holder died 3 times today and a P0 waited ~4 h). .github/workflows/ci.yml: the whole suite (run-tests.js, every test/*.test.js) in 6 parallel shards on pull_request, merge_group, push to main and by hand; every step bash -eo pipefail; each shard through scripts/ci-run-shard.sh, green only on run-tests.js's own exit 0 AND 'N passed, 0 failed' for exactly its files (the old '| tee && exit 0' passed a red test - Graphify on PR #2); job selftest proves a red, a lying and an empty shard come out red; one required status 'ci' needs both. Red stays red (rule D). Fresh runners are seeded with the measured durations (scrim-guard was killed at 240 s and re-run, 17 min). scripts/ship-pr.sh ships through branch + PR + auto-merge (squash); review fixes: no path -> stop (never git add -A of everything), deletions staged, check runs and queue runs paginated, only GitHub's settings answers read as 'ruleset off', a failed reset after merge said (exit 5), rebase from merge-base. scripts/ci-shard.js --weights merges and reads every line. scripts/stamp-sw.js (wrangler [build] + [env.legacy.build]) stamps overhuman-v<N>-<commit> per Workers Builds deploy. ship.sh unchanged until Ivan switches the ruleset on. Tests: ci-run-shard (new, mutation: old pipe red), ci-shard, ship-pr (+6 regressions, red on the old script), stamp-sw",
-   "at": 1797260076913
-  },
-  {
    "n": 89,
    "id": "vm-29139-1797262041767",
    "who": "vm:29139",
@@ -32,8 +23,8 @@
  "holder": {
   "id": "vm-14210-1797260076115",
   "who": "vm:14210",
-  "at": 1797262690980,
-  "doing": "full suite on #88 (v492), tree 7d807ce"
+  "at": 1797262695460,
+  "doing": "pushing #88"
  },
  "results": {
   "vm-15572-1797184826430": {
@@ -107,12 +98,6 @@
    "subject": "Statistics: no 'under MEV' verdict on a week that is still going (audit A4 D11). The screen opens on this week, and on a Tuesday with half the plan still to train its note said 'under MEV: k' - a finding about a week that is not over. statsWeekNote now says this week as 'so far': the muscles in the growth zone and over MRV (over MRV is true the moment it happens), and that below MEV is only a verdict once the week is over - the coach's no-plan rule already works this way. A finished week reads exactly as before. New key stats.noteWeekSoFar, English first. Test stats.test.js: the real last week read as this week gives the so-far note with the same counts, last week the full one; red on the old code.",
    "state": "pushed",
    "sha": "b6d8408c71c6d7cd2e9a80c45f16bbcd32337ec8"
-  },
-  "vm-19299-1797185442479": {
-   "at": 1797191360162,
-   "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
-   "state": "pushed",
-   "sha": "346007b4e45f6b141490d36df729aae8fce86ff7"
   },
   "vm-15004-1797192074460": {
    "at": 1797192085807,
@@ -334,6 +319,12 @@
    "subject": "Food Diary: one open day for the whole screen - the water week no longer keeps its own pick (Ivan, 14 Dec 14:04: diary on Sunday, water week chip on Monday, 'not in sync'). Its chip is the diary's open day; a tap on a ring opens that day in the diary (pickDay), so the strip, the card header and the chip move together; the line under the week is the week summary. water.day view choice and its line are gone (the header already shows the open day's figure); water-week test: chip follows a tap and a strip pick (mutation: chip on today only -> red)",
    "state": "pushed",
    "sha": "40bc0abea5d1a8a103a157d16425f8a68610bab0"
+  },
+  "vm-14210-1797260076115": {
+   "at": 1797262695460,
+   "subject": "P0: the gate moves to GitHub Actions - no chat session holds a push any more (Ivan, 14 Dec: the ship.sh holder died 3 times today and a P0 waited ~4 h). .github/workflows/ci.yml: the whole suite (run-tests.js, every test/*.test.js) in 6 parallel shards on pull_request, merge_group, push to main and by hand; every step bash -eo pipefail; each shard through scripts/ci-run-shard.sh, green only on run-tests.js's own exit 0 AND 'N passed, 0 failed' for exactly its files (the old '| tee && exit 0' passed a red test - Graphify on PR #2); job selftest proves a red, a lying and an empty shard come out red; one required status 'ci' needs both. Red stays red (rule D). Fresh runners are seeded with the measured durations (scrim-guard was killed at 240 s and re-run, 17 min). scripts/ship-pr.sh ships through branch + PR + auto-merge (squash); review fixes: no path -> stop (never git add -A of everything), deletions staged, check runs and queue runs paginated, only GitHub's settings answers read as 'ruleset off', a failed reset after merge said (exit 5), rebase from merge-base. scripts/ci-shard.js --weights merges and reads every line. scripts/stamp-sw.js (wrangler [build] + [env.legacy.build]) stamps overhuman-v<N>-<commit> per Workers Builds deploy. ship.sh unchanged until Ivan switches the ruleset on. Tests: ci-run-shard (new, mutation: old pipe red), ci-shard, ship-pr (+6 regressions, red on the old script), stamp-sw",
+   "state": "pushed",
+   "sha": "ec71fe0b3bd1df376180568ab82d90b127cbd71e"
   }
  },
  "verdicts": {
