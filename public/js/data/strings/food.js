@@ -222,7 +222,6 @@ strings('food',{
   stratLogWeight:['Log weight', 'Записати вагу'],
   waterUnits:   ['Units', 'Одиниці'],
   waterGoalLbl: ['Goal, {u}', 'Ціль, {u}'],
-  waterServeLbl:['Serving, {u}', 'Порція, {u}'],
 
   /* strategy: what feeds the model */
   modelTitle:   ['What feeds the model', 'Що живить модель'],
