@@ -209,7 +209,7 @@ function todaySheet(){
   const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
   const from=goalsEstimated()?'Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.':
-    (src.kcal==='you'?'Задано вручну — до наступного чек-іну.':'Виміряно на чек-іні з твоєї їжі й ваги.');
+    (src.kcal==='you'?nutT('food.srcYou'):'Виміряно на чек-іні з твоєї їжі й ваги.');
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
     '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
       (d&&t.kind!=='flat'?'<span>'+(d>0?'+':'−')+fmtNum(fnum(Math.abs(d)))+' '+esc(tr('до середнього'))+' '+fmtNum(fnum(g.kcal))+'</span>':'')+'</div>'+

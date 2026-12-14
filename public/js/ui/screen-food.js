@@ -41,6 +41,7 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
+  if(d===today())h+=manualFloorCard();
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
@@ -1458,19 +1459,38 @@ function rmFood(id){
   return gone.length?function(){gone.forEach(restoreFood);render()}:null;
 }
 function goalsSheet(){
-  const g=ST.food.goals;
-  sheet('<h3>Цілі вручну</h3>'+
-    '<p class="muted sm">Зазвичай не потрібно: програма сама рахує цілі й щотижня їх уточнює. Числа звідси замінять середні цілі програми до наступного чек-іну — далі модель знову запропонує свої.</p>'+
-    '<div class="row" style="margin-top:12px"><label class="field grow"><span>Калорії</span><input type="number" id="g_k" oninput="uiDirty(this)" value="'+fnum(g.kcal)+'"></label>'+
-    '<label class="field grow"><span>Білок, г</span><input type="number" id="g_p" oninput="uiDirty(this)" value="'+fnum(g.p)+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="number" id="g_c" oninput="uiDirty(this)" value="'+fnum(g.c)+'"></label>'+
-    '<label class="field grow"><span>Жири, г</span><input type="number" id="g_f" oninput="uiDirty(this)" value="'+fnum(g.f)+'"></label></div>'+
-    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="saveGoals()">Зберегти</button>'+
-    '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">Порахувати з моделі</button>');
+  const g=ST.food.goals, mine=dietStyle()==='manual';
+  /* Typed here = the person's own targets: the style becomes manual, no day
+     raises them and no check-in replaces them (domain setManualTargets). The
+     text says exactly that, and the way back is one tap (P0, 14 Dec). */
+  sheet('<h3>'+esc(t('food.goalsTitle'))+'</h3>'+
+    '<p class="muted sm">'+esc(t(mine?'food.goalsIntroMine':'food.goalsIntroAuto'))+'</p>'+
+    '<div class="row" style="margin-top:12px"><label class="field grow"><span>'+esc(t('food.goalsKcal'))+'</span><input type="number" id="g_k" oninput="uiDirty(this)" value="'+fnum(g.kcal)+'"></label>'+
+    '<label class="field grow"><span>'+esc(t('food.goalsP'))+'</span><input type="number" id="g_p" oninput="uiDirty(this)" value="'+fnum(g.p)+'"></label></div>'+
+    '<div class="row" style="margin-top:10px"><label class="field grow"><span>'+esc(t('food.goalsC'))+'</span><input type="number" id="g_c" oninput="uiDirty(this)" value="'+fnum(g.c)+'"></label>'+
+    '<label class="field grow"><span>'+esc(t('food.goalsF'))+'</span><input type="number" id="g_f" oninput="uiDirty(this)" value="'+fnum(g.f)+'"></label></div>'+
+    '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="saveGoals()">'+esc(t('food.goalsSave'))+'</button>'+
+    (mine?'<button class="btn block sm" style="margin-top:8px" onclick="goalsAuto()">'+esc(t('food.goalsAuto'))+'</button>':'')+
+    '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">'+esc(t('food.goalsModel'))+'</button>');
 }
 function saveGoals(){
   setManualTargets({kcal:$('#g_k').value,p:$('#g_p').value,c:$('#g_c').value,f:$('#g_f').value});
   closeSheet();render();
+}
+function goalsAuto(){
+  autoTargets();closeSheet();render();
+  toast(t('food.goalsAutoDone',{kcal:fnum(foodState().goals.kcal)}),{kind:'info'});
+}
+/* A target the person typed under the safe minimum: their number stays, and
+   the card says so with the minimum and what it is made of (domain
+   manualUnderFloor). One tap raises it to the minimum; it stays theirs. */
+function manualFloorCard(){
+  const u=manualUnderFloor(); if(!u)return'';
+  const p={kcal:fnum(u.kcal),floor:fnum(u.floor),perKg:u.perKg,mass:fmtFix(u.mass,1),ex:fnum(u.ex)};
+  return'<div class="card" id="manualfloor" style="margin-top:12px"><div class="coach warn"><b>'+esc(t('food.floorMineTitle'))+'</b>'+
+    '<p>'+esc(t(u.ex>0?'food.floorMineEx':'food.floorMine',p))+'</p>'+
+    (u.sex==='f'?'<p>'+esc(t('food.floorMineF'))+'</p>':'')+'</div>'+
+    '<button class="btn block sm" style="margin-top:12px" onclick="raiseToFloor();render()">'+esc(t('food.floorMineBtn',p))+'</button></div>';
 }
 
 /* ---------- add food ----------
