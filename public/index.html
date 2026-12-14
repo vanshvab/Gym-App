@@ -131,14 +131,29 @@
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
    Never on body text, a surface, the primary button or a state. More and Strategy have none. */
-:root,:root[data-pal="slate"]{--acc-health:#EBBAD4; --acc-train:#B1A5D9; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
+:root,:root[data-pal="slate"]{--acc-health:#EBBAD4; --acc-train:#ADC0D4; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]),:root[data-pal="slate"]:not([data-theme="dark"]){
-    --acc-health:#562B4E; --acc-train:#5C4D85; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
+    --acc-health:#562B4E; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
 }
-:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#562B4E; --acc-train:#5C4D85; --acc-food:#2C5E7A; --acc-stats:#345284;
+:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#562B4E; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284;
   --acc-pill:12%}
+/* Training in Slate is a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
+   «в B не вистачає контрасту. Текст білим» and «B»). One hue, OKLCH h 250 at chroma 0.035-0.045, for the pill, the rest timer
+   and Training's data (--acc-train above), the days trained on the Activity card (--trday, white number --trday-ink) and
+   its heat map (--heat-1..4). White on the day: 6.51 light, 5.51 dark; the day on its card: 6.51 / 3.34; the lightest heat
+   step on its card 3.34 in both. Slate only: Sport keeps its violet heat map and Classic is the look before. The body map
+   keeps its own violet (--bm-hi), which never read these. */
+:root{--trday:var(--heat-3); --trday-ink:var(--tile)}
+:root:not([data-pal="sport"]):not([data-pal="classic"]){--trday:#556B82; --trday-ink:#FFFFFF;
+  --heat-1:#556B82; --heat-2:#758CA4; --heat-3:#96AEC7; --heat-4:#BBD4EE}
+@media (prefers-color-scheme:light){
+  :root:not([data-pal="sport"]):not([data-pal="classic"]):not([data-theme="dark"]){--trday:#4A6076;
+    --heat-1:#788FA7; --heat-2:#61778E; --heat-3:#4A6076; --heat-4:#2B3F54}
+}
+:root:not([data-pal="sport"]):not([data-pal="classic"])[data-theme="light"]{--trday:#4A6076;
+  --heat-1:#788FA7; --heat-2:#61778E; --heat-3:#4A6076; --heat-4:#2B3F54}
 /* Sport, the second palette (Ivan, 14 Dec: «Sport теж ок варіант»): stronger hues — Health cyan, Training indigo, Food
    purple, Analytics blue. No red or orange Health: it would sit on top of bad / warn for colour-blind eyes. Chosen by
    html[data-pal="sport"]; the picker that sets it is the next ticket. */
@@ -1422,7 +1437,7 @@ body.search-open nav.tabbar{display:none}
 .actweek>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .actweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
 .actweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
-.actweek .bar i{display:block;width:100%;background:var(--heat-3);border-radius:8px}
+.actweek .bar i{display:block;width:100%;background:var(--trday);border-radius:8px}
 .actweek .bar.mv{overflow:visible;outline:1.5px solid var(--fg-3);outline-offset:2px}
 .actweek small{font-size:var(--fs-xs);color:var(--fg-3)}
 .actweek .today small{color:var(--fg);font-weight:700}
@@ -1431,9 +1446,9 @@ body.search-open nav.tabbar{display:none}
 .actcal .wd{font-size:var(--fs-xs);color:var(--fg-3);text-align:center;padding-bottom:2px}
 .actcal .day{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:var(--fs-sm);font-weight:600;
   background:var(--zone-0);color:var(--fg-2);font-variant-numeric:tabular-nums}
-.actcal .day.on{background:var(--heat-3);color:var(--tile)}
+.actcal .day.on{background:var(--trday);color:var(--trday-ink)}
 .actcal .day.mv{box-shadow:inset 0 0 0 2px var(--fg-3)}
-.actcal .day.on.mv{box-shadow:inset 0 0 0 3px var(--heat-3),inset 0 0 0 5px var(--tile)}
+.actcal .day.on.mv{box-shadow:inset 0 0 0 3px var(--trday),inset 0 0 0 5px var(--tile)}
 .actcal .day.today::after{content:'';position:absolute;left:30%;right:30%;bottom:-4px;height:2px;border-radius:1px;background:var(--fg)}
 .actcal .day.fut{background:transparent;color:var(--fg-3)}
 .actheat{display:flex;gap:6px}
@@ -1464,7 +1479,7 @@ body.search-open nav.tabbar{display:none}
 .actlegend>span{display:inline-flex;align-items:center;gap:6px}
 .actlegend .scale i{width:14px;height:14px;aspect-ratio:auto;flex:none}
 .actlegend u{display:inline-block;width:14px;height:14px;border-radius:4px}
-.actlegend u.onk{background:var(--heat-3)} .actlegend u.mvk{background:var(--zone-0);box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.actlegend u.onk{background:var(--trday)} .actlegend u.mvk{background:var(--zone-0);box-shadow:inset 0 0 0 1.5px var(--fg-3)}
 .iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
 .iconbtn.del:active{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .hist{margin-bottom:10px}
