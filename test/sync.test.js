@@ -48,9 +48,11 @@ function device(worker,env,token){
     render(){},toast(){},tr:s=>s,esc:s=>String(s),$:()=>null,sheet(){},closeSheet(){},LOC:()=>'en-GB',
     fetch:(u,o)=>worker.fetch(new Request('https://overhuman.app'+u,o),env)};
   vm.createContext(ctx);
-  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js']
+  /* domain/water.js as well: its entries are written and removed by its own functions, never by hand here */
+  const src=['public/js/core/dates.js','public/js/core/store.js','public/js/core/private.js','public/js/data/api.js','public/js/data/sync.js','public/js/domain/water.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
-  vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null};',ctx);
+  vm.runInContext(src+'\n;globalThis.__x={get ST(){return ST},set ST(v){ST=v},syncNow,save,CL,dropRec,isGone,PRIV:()=>PRIV,psave:typeof psave!=="undefined"?psave:null,'+
+    'waterAdd,waterDrop,undoWater,waterOf,setWaterOn};',ctx);
   const X=ctx.__x;
   if(token){X.CL().token=token;X.CL().user={handle:'ivan',name:'Ivan'};X.CL().consent={sync:{granted:true,at:1,v:'1'},ai:{granted:true,at:1,v:'1'}};X.save()}
   return X;
@@ -218,6 +220,24 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     A.ST.sessions=A.ST.sessions.filter(s=>s.id!=='a1'); A.dropRec('sess','a1'); A.save();
     await A.syncNow(false);
     await B.syncNow(true); is(ids(B),['a2','b1'],'a workout deleted on one device must not come back');
+  });
+
+  /* Ivan, 14 Dec: «з відкатом назад, щоб можна мінусувати було воду» — water is taken back with the arrow or
+     deleted from the day's entries. An entry is a record: one taken back on the phone must stay gone on the
+     laptop that still had it, and two devices that both logged a glass on the same day keep both glasses.
+     By hand: A logs 250 and 500 (750); B takes the 500 back (250); A, not yet told, logs another 250 and
+     merges: 250 + 250 = 500 on both — not 1000 (the 500 back) and not 250 (A's glass lost). */
+  t('a glass of water taken back on one device stays gone on the other, and both devices\' glasses count',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev(), day='2026-12-14';
+    A.setWaterOn(true); A.waterAdd(250,day); A.waterAdd(500,day); await A.syncNow(true);
+    await B.syncNow(true); is(B.waterOf(day),750,'B after the first pull');
+    is(B.undoWater(day),500,'the arrow takes the newest entry'); await B.syncNow(false);
+    is(B.waterOf(day),250,'B after the arrow');
+    A.waterAdd(250,day); await A.syncNow(false);
+    is(A.waterOf(day),500,'A after merging: the 500 taken back on B came back, or A\'s own glass was lost');
+    await B.syncNow(true); is(B.waterOf(day),500,'B after the next pull');
+    is(B.undoWater(day),250,'B walks back the glass logged on A');is(B.undoWater(day),250);is(B.undoWater(day),0,'never below zero');
+    is(B.waterOf(day),0);await B.syncNow(false);await A.syncNow(true);is(A.waterOf(day),0,'A after B emptied the day');
   });
 
   /* Ivan's report: the routine lived in two places with different numbers and

@@ -235,7 +235,9 @@ const GONE_KINDS={food:1,foodCustom:1,ex:1,sess:1,supp:1,meso:1,bfai:1,
      is removed by hand, so each needs its tombstone. A manual activity was
      the worst of the three — activities are in SYNC_HISTORY, so a deleted
      one was not merely joined back but deliberately put back. */
-  act:1,imp:1,impmap:1};
+  act:1,imp:1,impmap:1,
+  /* one glass of water logged (domain/water.js, ST.water.ent): a record, deleted from the water screen */
+  water:1};
 const GONE_MAX=4000;
 function goneAll(){
   if(!ST.gone||typeof ST.gone!=='object'||Array.isArray(ST.gone))ST.gone={};
