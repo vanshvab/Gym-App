@@ -504,9 +504,10 @@
    "note": "photo showed: Superman, lying face down"
   },
   "s_captains_chair_leg_raise": {
-   "photo": "Knee_Hip_Raise_On_Parallel_Bars",
-   "verdict": "ok",
-   "note": "forearms on the pads, back to the pad; the knees come up, which the card allows (knees or legs)"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Knee_Hip_Raise_On_Parallel_Bars",
+   "note": "photo showed: knees bent to 90 degrees: a knee raise, not the leg raise the name says (same standard as Hanging Leg Raise in D-K)"
   },
   "s_cable_side_bend": {
    "photo": null,

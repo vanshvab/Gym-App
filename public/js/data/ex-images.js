@@ -63,7 +63,6 @@ const EXIMG={
   s_cable_upright_row:"Upright_Cable_Row",
   s_cable_woodchop:"Standing_Cable_Wood_Chop",
   s_calf_extension_machine:"Calf_Press",
-  s_captains_chair_leg_raise:"Knee_Hip_Raise_On_Parallel_Bars",
   s_chest_supported_dumbbell_row:"Dumbbell_Incline_Row",
   s_chest_supported_rear_delt_fly:"Reverse_Flyes",
   s_chest_supported_t_bar_row:"Lying_T-Bar_Row",
