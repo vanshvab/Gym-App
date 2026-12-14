@@ -1,0 +1,23 @@
+# Handoff — 🏋 Training & programmes (executor, Sonnet), 14 Dec 2026
+
+Older detail (T44, T43, T56, T-GX 2): the project doc `claude/handoff/training.md`.
+
+## Done (in main)
+- T44 stations `5833c3e`, T43 week builder `c02ccea`, first 69 Garmin movements `d2525bb` (and earlier V19/V12/V21/V20, T56, T38, O13 — see the project doc).
+
+## Open
+1. **Program notes keep line breaks — PR #31, NOT merged, waits for Ivan's yes.** Root cause: `planNoteClean` collapsed whitespace; fix keeps the text as typed (trim ends, CRLF to LF, cap 600), programme note is a textarea (`uiField {rows}`), `.k-note` (pre-wrap, overflow-wrap:anywhere) on the plan sheet note and the logger note. Test `test/note-linebreaks.test.js`: 17 of 19 red before, 19 green after; plan-folders, plans, state-persists, ui-inventory, cyrillic-literals, globals green. Not checked: layout-lint and a11y-lint on the new textarea, the look screen on SE/Pro Max, the slot-note and exercise-page notes (already textareas, stored raw — only the logger line needed pre-wrap). If Ivan says yes: run `scripts/ship-pr.sh` on that branch (full CI) and look at the look-screen shots first.
+2. **T-GX 2 — 71 more Garmin movements, branch `t-gx2-garmin-71` (commits `cc582e3`, `950f26a`), never landed** (the old ship.sh queue starved it). It no longer rebases cleanly: `test/domain.test.js` now checks photos against audit manifests `test/fixtures/photo-check-<range>.json`, and the 71 movements have no verdict there. Also the catalogue audit (4 Fable auditors) now owns the rows. Decide with the audit owners whether to re-add the 71 (rows + BYNAME + garmin-popular test are ready) with manifest verdicts; the `cyr-ok` markers on the bilingual rows are needed.
+3. **Sport tile (Ivan, 22:30 13 Dec):** remove the "81.7 kg Bodyweight" tile from Sport > Gym (weight lives on Today and Body); replace with one training number from an existing function ("Sets this week 26 of 52" or "Muscles in the growth zone 7 of 12", same number as its detail page); every tile must open its detail on tap or not look tappable. Not started.
+4. **Per-side audit (voc backlog B1):** audit only, no code — how a dumbbell pair, single-leg/Bulgarian per side, per-hand flags are counted in volume, e1RM/PR and the Hevy and Garmin importers, on Ivan's real Hevy export; write `claude/qa/audit-2026-12-14-per-side.md` with one proposed rule. Not started.
+5. **Day status** (`claude/tasks/day-status-spec.md`: sick/alcohol layer, skip-sessions option, adaptation card with per-owner lines, API `isStatusDay`/`statusFor(date)`): not started.
+
+## Open picks for Ivan (pictures)
+Program note, before / after, plan sheet, iPhone 13, en and uk, dark and light (`docs/team/handoffs/img/`):
+- before: `notes-before-sheet-{en,uk}-{dark,light}.png` — the warm-up is one line;
+- after: `notes-after-sheet-{en,uk}-{dark,light}.png` — heading, numbered points, indent and blank line kept.
+Question: is this the look you want, and should notes also be longer than 160 characters (now 600)?
+
+## Pitfalls
+- Never use `scripts/ship.sh` (refused on main); `ship-pr.sh` only. A branch/PR that must wait for a yes is pushed by hand and opened with `gh api` WITHOUT auto-merge.
+- Boot probes through `test/probe.js`; shots by `/tmp`-style scripts with `boot({lang,seed:'lifter',theme})`.
