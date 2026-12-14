@@ -20,7 +20,25 @@ async function garminLoad(){
   if(!!ST.settings.garminOn!==on){ST.settings.garminOn=on;save()}
   garminPurge(GSTAT.purged);
 }
-function garminOpen(){go('garmin');GSTAT=null;garminLoad().then(render)}
+/* One status request at a time: the screen and its opener share it. */
+let GLOAD=null;
+function garminFetch(){
+  if(!GLOAD)GLOAD=garminLoad().then(function(){GLOAD=null},function(){GLOAD=null});
+  return GLOAD;
+}
+function garminOpen(){go('garmin');GSTAT=null;garminFetch().then(render)}
+/* The screen drawn with no status: after iOS stopped the app, core/resume.js
+   puts the screen back on the next start, but GSTAT lived only in the old
+   page and garminOpen() is not what drew it — so the page sat on its spinner
+   for ever. The draw itself only asks; the answer lands after the await and
+   is drawn with renderBg(), never inside the read. */
+function garminWant(){
+  if(GSTAT||GLOAD)return;
+  setTimeout(function(){
+    if(GSTAT||GLOAD)return;
+    garminFetch().then(function(){const top=NAV.length?NAV[NAV.length-1]:null;if(top&&top.screen==='garmin'&&typeof renderBg==='function')renderBg()});
+  },0);
+}
 function garminRowSub(){
   if(!GSTAT)return'';
   return t(GSTAT.connected?'garmin.rowOn':GSTAT.waitlist?'garmin.rowWait':'garmin.rowOff');
@@ -29,7 +47,7 @@ const gWhen=ms=>ms?fmtDate(new Date(ms).toISOString().slice(0,10),{day:'numeric'
 function viewGarmin(){
   const s=GSTAT, p=(x,cls)=>'<p class="'+(cls||'sm')+'" style="margin:0">'+esc(x)+'</p>';
   let body='';
-  if(!s)body=uiWait(GARMIN_NAME);
+  if(!s){body=uiWait(GARMIN_NAME);garminWant()}
   else if(s.signedOut)body=uiStack(p(t('garmin.intro')),p(t('garmin.signIn'),'sm muted'),uiBtn(tr('Увійти поштою'),'authSheet()','primary'));
   else if(s.error)body=uiStack(p(s.error,'sm muted'),uiBtn(t('food.retry'),'garminOpen()'));
   else{
@@ -201,7 +219,7 @@ function garminBack(){
   const said={connected:t('garmin.back_connected'),full:t('garmin.back_full'),denied:t('garmin.back_denied'),expired:t('garmin.back_expired'),taken:t('garmin.back_taken'),error:t('garmin.back_error')};
   toast(said[known.indexOf(k)>=0?k:'error'],{kind:k==='connected'?'ok':k==='full'?'info':'bad'});
   TAB='me';NAV=[{screen:'garmin',params:{}}];GSTAT=null;
-  garminLoad().then(function(){renderBg();if(k==='connected')garminSync(true)});
+  garminFetch().then(function(){renderBg();if(k==='connected')garminSync(true)});
 }
 if(typeof window!=='undefined'){
   window.addEventListener('load',function(){setTimeout(function(){try{garminBack()}catch(e){}try{garminSync()}catch(e){}},800)});
