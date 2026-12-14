@@ -330,14 +330,35 @@ function recPeriodCard(S){
     '<div class="recslides" id="recsl" onscroll="recSlid()" aria-roledescription="carousel">'+S.metrics.map(m=>recSlide(m,S)).join('')+'</div>'+
     (S.metrics.length>1?'<div class="recdots" role="tablist" aria-label="'+esc(tr('Показник'))+'">'+S.metrics.map(m=>
       '<button role="tab" data-k="'+m.k+'" aria-label="'+esc(tr(REC_N[m.k]))+'" aria-selected="'+(m.k===k)+'" onclick="recPick(\''+m.k+'\')"><i></i></button>').join('')+'</div>':'');
-  h+=S.metrics.map(x=>{const dx=recDelta(x);
-    return'<button class="recrow'+(x.k===k?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+(x.k===k)+'" onclick="recPick(\''+x.k+'\')"><span class="grow"><span class="recn">'+esc(tr(REC_N[x.k]))+'</span>'+
-      '<small>'+(x.prev!=null?esc(tr('було'))+' '+esc(recFmt(x.k,x.prev)):esc(tr('мало даних для порівняння')))+'</small></span>'+
-      (dx.arrow?'<span class="recchip '+dx.cls+'">'+dx.arrow+' '+esc(tr(dx.txt))+'</span>':(x.prev!=null?'<span class="recchip">'+esc(tr('без змін'))+'</span>':''))+
-      '<b class="num recval">'+esc(recFmt(x.k,x.avg))+(REC_UNIT[x.k]?'<i>'+esc(tr(REC_UNIT[x.k]))+'</i>':'')+'</b></button>'}).join('');
+  h+='<div class="recrows">'+S.metrics.map(x=>recRow(x,k)).join('')+'</div>';
   /* the drawn strip opens on the kept metric, without an animation */
   setTimeout(()=>recSlideTo(k,false),0);
   return h+recSrc(S.last)+'</div>';
+}
+/* One row of the list under the slider (Ivan picked variant B, 14 Dec 15:09: the old rows with a grey band and
+   pills were the one thing he disliked). Name and «was X» on the left; the period's line in the middle — every day
+   of the period that has a reading, drawn from the same series as the card's chart and coloured by the same verdict
+   as the change; the average and its change stacked on the right. The picked row: a bar at its edge and a bold
+   name. A tap picks the card above, as before. Every number is the one the old row showed. */
+function recRow(x,k){
+  const d=recDelta(x), on=x.k===k;
+  const chg=d.arrow?'<small class="recchg '+d.cls+'">'+d.arrow+' '+esc(tr(d.txt))+'</small>':
+    (x.prev!=null?'<small class="recchg">'+esc(tr('без змін'))+'</small>':'');
+  return'<button class="recrow'+(on?' on':'')+'" data-k="'+x.k+'" aria-pressed="'+on+'" onclick="recPick(\''+x.k+'\')">'+
+    '<span class="grow"><span class="recn">'+esc(tr(REC_N[x.k]))+'</span>'+
+    '<small>'+(x.prev!=null?esc(tr('було'))+' '+esc(recFmt(x.k,x.prev)):esc(t('nd.recFewDays')))+'</small></span>'+
+    recRowLine(x,d.cls)+
+    '<span class="recr"><b class="num recval">'+esc(recFmt(x.k,x.avg))+(REC_UNIT[x.k]?'<i>'+esc(tr(REC_UNIT[x.k]))+'</i>':'')+'</b>'+chg+'</span></button>';
+}
+/* The row's line: the period's readings in order, scaled to their own low and high. Fewer than two readings: the
+   same box stays empty, so the columns never move. */
+function recRowLine(x,cls){
+  const W=64,H=24, v=x.series.map(p=>p.v).filter(y=>y!=null);
+  let pts='';
+  if(v.length>1){const lo=Math.min.apply(null,v),hi=Math.max.apply(null,v);
+    pts=v.map((y,i)=>(i*W/(v.length-1)).toFixed(1)+','+(hi===lo?H/2:H-2-(y-lo)/(hi-lo)*(H-4)).toFixed(1)).join(' ')}
+  return'<svg class="recline'+(cls?' '+cls:'')+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+
+    (pts?'<polyline points="'+pts+'" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>':'')+'</svg>';
 }
 function recSlide(m,S){
   const d=recDelta(m);
