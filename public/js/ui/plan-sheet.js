@@ -39,7 +39,7 @@ function planSheet(id){
   const peers=planList().rest.filter(x=>planFolderOf(x)===fid).length;
   sheet('<div class="emhead"><h3 style="overflow-wrap:anywhere">'+esc(m.name)+'</h3></div>'+
     '<p class="tiny muted" id="planwhere" style="margin:-6px 0 12px">'+esc(head)+'</p>'+
-    (look.note?'<p class="sm" id="plannote" style="margin:-4px 0 12px;overflow-wrap:anywhere">'+esc(look.note)+'</p>':'')+
+    (look.note?'<p id="plannote" class="sm k-note" style="margin:-4px 0 12px">'+esc(look.note)+'</p>':'')+
     '<div class="menu emenu">'+
       (!m.active&&!m.archived&&st.s!=='done'?row('play',t('train.planContinue'),"planDo('resume','"+id+"')",where):'')+
       row('repeat',t('train.planRestart'),"planDo('restart','"+id+"')",t('train.planRestartSub'))+

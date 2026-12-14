@@ -36,7 +36,7 @@
    Reads return defaults and never write (plansRead); the first change
    attaches the record (plansEdit). */
 
-const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=160;
+const FOLDER_NAME_MAX=40, PLAN_NOTE_MAX=600;
 /* The small set a folder or a programme can be dressed in. Colours are names,
    not values: what 'blue' looks like is the theme's business (index.html,
    .pltile). Icons are the app's own line icons (ui/icons.js) — no emoji: they
@@ -128,7 +128,9 @@ function planLook(m){
   const P=plansRead(), id=m?m.id:'';
   return{color:planColorOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:''};
 }
-const planNoteClean=t=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,PLAN_NOTE_MAX);
+/* A note is kept as typed (Ivan, 14 Dec: his warm-up's lines and indents turned into one line): \r\n is one newline,
+   blank lines before the text and spaces after it go, nothing inside it is touched. */
+const planNoteClean=t=>String(t==null?'':t).replace(/\r\n?/g,'\n').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'').slice(0,PLAN_NOTE_MAX);
 function planLookSet(m,look){
   if(!m||!look)return false;
   const P=plansEdit(), was=planLook(m); let moved=false;

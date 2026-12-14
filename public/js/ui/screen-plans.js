@@ -231,7 +231,7 @@ function viewPlanLook(p){
   const look=planLook(m);
   const body='<div class="k-body" id="pl_form">'+
     uiField({id:'pl_name',label:t('plans.name'),value:m.name,oninput:'uiDirty(this)'})+
-    uiField({id:'pl_note',label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
+    uiField({id:'pl_note',rows:4,label:t('plans.lookNote'),value:look.note,place:t('plans.lookNotePlace'),oninput:'uiDirty(this)'})+
     planLookPickers('pl',look.color,look.icon,[''].concat(PLAN_ICONS.filter(i=>i!=='folder')))+
     '<input type="hidden" id="pl_id" value="'+esc(m.id)+'"></div>';
   return uiScreen({title:t('plans.lookTitle'),body:body,
