@@ -9,15 +9,6 @@
    "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
    "subject": "P0: a workout logged with no network is sent by itself when the network returns (VoC A2, 14 Dec). The new end-to-end test found it red: with the app open, coming back online sent nothing until the next tap or a return from the background after 30 s, and a sync that failed on a dead line was never tried again. data/sync.js: the app syncs on the 'online' event, and a sync that failed for want of a network (api status 0: offline, timeout, unreachable) is retried while on screen after 15, 30, 60, 120 s, then every 5 min; a pending retry is not pushed further away by another failure; an answer from the account (4xx/5xx) is not retried. test/logger-offline.test.js (iPhone 13, en, two devices on one stand-in account, 10 checks): offline start, three exercises logged through the logger's own fields and ticks, a ticked set typed over, one deleted, one added; killed mid-workout and after finishing and reopened with no network from the service worker - every set there once; back online with the app open it sends by itself (was red); a dead line while 'online' is retried by itself (was red); after a 409 merge the other device holds both workouts once with every set; a newer deletion on the other device stays deleted. Mutations each red: draft not stored, tombstones ignored, merge keeping one side, no online listener, no retry.",
    "at": 1797262043311
-  },
-  {
-   "n": 90,
-   "id": "vm-29239-1797262471714",
-   "who": "vm:29239",
-   "head": "61af16f0af172a3dda5286eecaabb559bf290a1b",
-   "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
-   "subject": "Docs: mirror the claude.ai project archive under claude/ (123 of 126 docs; 3 private docs and 5 personal lines withheld, see claude/README.md)",
-   "at": 1797262473628
   }
  ],
  "holder": {
@@ -92,12 +83,6 @@
    "subject": "Import: one import job is one request for the per-minute AI guard, and scanned PDFs are read page by page as pictures (coordinator, 12 Dec 00:03, items 2 and 3).",
    "state": "pushed",
    "sha": "4f3465e5f84a67b83428823f85ec75a43535412a"
-  },
-  "vm-15159-1797185024950": {
-   "at": 1797191360162,
-   "subject": "Statistics: no 'under MEV' verdict on a week that is still going (audit A4 D11). The screen opens on this week, and on a Tuesday with half the plan still to train its note said 'under MEV: k' - a finding about a week that is not over. statsWeekNote now says this week as 'so far': the muscles in the growth zone and over MRV (over MRV is true the moment it happens), and that below MEV is only a verdict once the week is over - the coach's no-plan rule already works this way. A finished week reads exactly as before. New key stats.noteWeekSoFar, English first. Test stats.test.js: the real last week read as this week gives the so-far note with the same counts, last week the full one; red on the old code.",
-   "state": "pushed",
-   "sha": "b6d8408c71c6d7cd2e9a80c45f16bbcd32337ec8"
   },
   "vm-15004-1797192074460": {
    "at": 1797192085807,
@@ -325,6 +310,12 @@
    "subject": "P0: the gate moves to GitHub Actions - no chat session holds a push any more (Ivan, 14 Dec: the ship.sh holder died 3 times today and a P0 waited ~4 h). .github/workflows/ci.yml: the whole suite (run-tests.js, every test/*.test.js) in 6 parallel shards on pull_request, merge_group, push to main and by hand; every step bash -eo pipefail; each shard through scripts/ci-run-shard.sh, green only on run-tests.js's own exit 0 AND 'N passed, 0 failed' for exactly its files (the old '| tee && exit 0' passed a red test - Graphify on PR #2); job selftest proves a red, a lying and an empty shard come out red; one required status 'ci' needs both. Red stays red (rule D). Fresh runners are seeded with the measured durations (scrim-guard was killed at 240 s and re-run, 17 min). scripts/ship-pr.sh ships through branch + PR + auto-merge (squash); review fixes: no path -> stop (never git add -A of everything), deletions staged, check runs and queue runs paginated, only GitHub's settings answers read as 'ruleset off', a failed reset after merge said (exit 5), rebase from merge-base. scripts/ci-shard.js --weights merges and reads every line. scripts/stamp-sw.js (wrangler [build] + [env.legacy.build]) stamps overhuman-v<N>-<commit> per Workers Builds deploy. ship.sh unchanged until Ivan switches the ruleset on. Tests: ci-run-shard (new, mutation: old pipe red), ci-shard, ship-pr (+6 regressions, red on the old script), stamp-sw",
    "state": "pushed",
    "sha": "ec71fe0b3bd1df376180568ab82d90b127cbd71e"
+  },
+  "vm-29239-1797262471714": {
+   "state": "cancelled",
+   "at": 1797266489135,
+   "subject": "Docs: mirror the claude.ai project archive under claude/ (123 of 126 docs; 3 private docs and 5 personal lines withheld, see claude/README.md)",
+   "log": "taken out of the queue by vm:758"
   }
  },
  "verdicts": {
