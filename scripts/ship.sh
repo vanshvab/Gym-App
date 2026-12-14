@@ -44,6 +44,10 @@ if [ -z "${SHIP_ROOT:-}" ]; then
 fi
 cd "$SHIP_ROOT"
 [ "${1:-}" = "status" ] && exec node scripts/ship-queue.js status
+# Retired for main (14 Dec): with `retired=` in scripts/ship.conf it ships nothing — a push to
+# main is refused by GitHub anyway (GH013), and a holder would only test what can never land.
+retired=$( [ -f scripts/ship.conf ] && sed -n 's/^retired=//p' scripts/ship.conf | head -1 )
+if [ -n "$retired" ]; then echo "STOP: ship.sh is retired — $retired"; exit 1; fi
 msg="${1:?commit message}"; shift || true
 paths=("$@"); [ ${#paths[@]} -eq 0 ] && paths=(public worker test scripts schema.sql CLAUDE.md .gitattributes docs)
 existing=(); for p in "${paths[@]}"; do [ -e "$p" ] && existing+=("$p"); done

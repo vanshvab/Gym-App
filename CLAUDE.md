@@ -28,7 +28,7 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   file; shared data files one ticket at a time; `owners.md` is the same as a map: set `git config overhuman.zone <zone>`
   and ship.sh warns when a ticket touches another zone's files), `queue.md`, `p0/` (open P0 briefs with their Definition of Done).
 - Before any task: check `queue.md`, `handoffs/` and `git log` that it is not done or claimed (rule 9). Before a session
-  stops, it writes `docs/team/handoffs/<area>.md` (state, decisions, open items, hashes) in its last ship.sh ticket (rule 15).
+  stops, it writes `docs/team/handoffs/<area>.md` (state, decisions, open items, hashes) in its last PR (rule 15).
 - Rule E, one ecosystem (Ivan, 13 Dec): a feature is not done until its data is (a) importable, (b) exportable,
   (c) synced, (d) used by every module where the evidence supports it and (e) shown where it changes a decision, each
   with a test on combined data. One import pipeline into one normalized store; modules read each other through shared

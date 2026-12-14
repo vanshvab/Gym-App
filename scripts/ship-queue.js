@@ -360,6 +360,8 @@ async function cancel(n){
 
 if(require.main===module){
   const cmd=process.argv[2];
+  /* Retired for main (14 Dec, scripts/ship.conf): only 'status' still answers. */
+  if(conf.retired&&cmd!=='status'){console.log('STOP: the queue is retired — '+conf.retired);process.exit(1)}
   (cmd==='status'?Promise.resolve(status()).then(()=>0):cmd==='submit'?submit():cmd==='cancel'?cancel(+process.argv[3]):Promise.reject(new Error('usage: ship-queue.js submit|status|cancel N')))
     .then(c=>process.exit(c||0),e=>{console.error('STOP: '+e.message);process.exit(1)});
 }
