@@ -41,7 +41,7 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash();
-  if(d===today())h+=manualFloorCard();
+  if(d===today())h+=manualFloorCard()+reviewCard();
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
@@ -1480,6 +1480,24 @@ function saveGoals(){
 function goalsAuto(){
   autoTargets();closeSheet();render();
   toast(t('food.goalsAutoDone',{kcal:fnum(foodState().goals.kcal)}),{kind:'info'});
+}
+/* Her plan, read against her days (domain planReview): what the weight and
+   the lifts did, by the numbers, and one figure to Apply or Keep mine. Her
+   target never changes by itself. */
+function reviewCard(){
+  const r=reviewShown(); if(!r)return'';
+  const pc=r.pace;
+  const lines=[t('food.revPace',{got:sgn(pc.got,2),lo:sgn(pc.lo,2),hi:sgn(pc.hi,2)})];
+  if(r.lifts.down.length)lines.push(t('food.revLifts',{n:r.lifts.down.length,names:r.lifts.down.slice(0,3).map(function(x){return exName(x.id)+' '+sgn(x.d,1)+'%'}).join(', ')}));
+  lines.push(t('food.revSugg',{sugg:fnum(r.sugg),tdee:fnum(r.tdee),kcal:fnum(r.kcal)}));
+  return'<div class="card" id="planreview" style="margin-top:12px"><b class="sm">'+esc(t('food.revTitle'))+'</b>'+
+    lines.map(function(x){return'<p class="tiny muted" style="margin:6px 0 0">'+esc(x)+'</p>'}).join('')+
+    '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="keepMineReview();render()">'+esc(t('food.floorMineOk'))+'</button>'+
+    '<button class="btn grow sm primary" onclick="fReviewApply()">'+esc(t('food.revApply',{sugg:fnum(r.sugg)}))+'</button></div></div>';
+}
+function fReviewApply(){
+  if(!applyReview())return;
+  render();toast(t('food.revApplied',{kcal:fnum(foodState().goals.kcal)}),{kind:'info'});
 }
 /* A target the person typed under the safe minimum: their number stays, and
    the card says so with the minimum and what it is made of (domain
