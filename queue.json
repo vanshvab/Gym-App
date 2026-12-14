@@ -14,8 +14,8 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797242400483,
-  "doing": "bisecting #80: test/ship-queue.test.js on main"
+  "at": 1797242420454,
+  "doing": "bisecting #80: test/ship-queue.test.js on #80"
  },
  "results": {
   "vm-32255-1797178373471": {
