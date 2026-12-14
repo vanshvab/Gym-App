@@ -73,7 +73,7 @@ const sets=s=>s.entries.flatMap(e=>e.sets.filter(x=>x.done!==false).map(x=>[e.ex
     await wire(pa);await signIn(pa);await sync(pa,false);
     must(acct.rev>0,'device A never seeded the account, so nothing here tests the sync');
     /* Device A is installed: the page is controlled by the service worker, so it can open with no network. */
-    await pa.evaluate(()=>navigator.serviceWorker&&navigator.serviceWorker.ready);
+    await pa.evaluate(()=>Promise.race([navigator.serviceWorker?navigator.serviceWorker.ready:null,new Promise(r=>setTimeout(r,60000))]));   // never an endless wait (CI, 14 Dec)
     await pa.reload({waitUntil:'load'});await pa.waitForTimeout(500);
     must(await pa.evaluate(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)),'the service worker does not control the page, so "open the app offline" cannot be tested');
     const before=await pa.evaluate(()=>ST.sessions.map(s=>s.id));
