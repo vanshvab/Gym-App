@@ -1,0 +1,76 @@
+/* OVERHUMAN — the same real best and estimated max on all three screens (rule E)
+
+   Ivan, 14 Dec: one "1RM" mixed what he lifted with what a formula guessed. The exercise
+   page, Analytics (the progress list) and the session summary now read one selector,
+   liftBests, and must say the same two numbers. On the owner's real Hevy export, the clock
+   at 12 Feb 2026, his bench (worked by hand in test/lift-bests.test.js):
+     real best 125 kg × 1 (18 Dec 2025); estimate ~130 kg from 100 × 9 on 11 Feb, +5 kg;
+     a 127.5–130 kg single within reach.
+   A session summed up that day with a 127.5 kg single beats the 125 kg single: a real record,
+   starred; its estimate stays an estimate. Both languages.
+
+     node test/lift-bests-screens.test.js                                                     */
+const fs=require('fs'),path=require('path');
+const {boot}=require('./probe.js');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+let pass=0,fail=0;
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
+
+const WANT={
+  en:{real:/125\s*kg × 1/, est:/~130 kg/, from:/from 100 kg × 9, 11 Feb/, above:/\+5 kg above your real best/,
+      target:/A 127\.5–130 kg single is within reach/, line:'Best 125 kg × 1 · ~130 kg est.', star:/New best/,
+      top:/Heaviest set yet: 127\.5 kg × 1/},
+  uk:{real:/125\s*кг × 1/, est:/~130 кг/, from:/з 100 кг × 9, 11 лют/, above:/на 5 кг більше за реальний рекорд/,
+      target:/127,5–130 кг на один повтор/, line:'Рекорд 125 кг × 1 · оцінка ~130 кг', star:/Новий рекорд/,
+      top:/Найважчий сет: 127,5 кг × 1/},
+};
+
+(async()=>{
+  for(const lang of ['en','uk']){
+    const a=await boot({lang,clock:'2026-02-12T12:00:00Z'});
+    if(!a){console.log('SKIP no playwright');process.exit(1)}
+    const W=WANT[lang];
+    await a.page.evaluate(csv=>{hevyImport(csv);save();render()},CSV);
+    await t(lang+': precondition — the real export is in, the bench among it',async()=>{
+      ok(await a.value("ST.sessions.some(s=>s.date==='2025-12-18'&&s.entries.some(e=>e.exId==='s_bench_press'&&e.sets.some(x=>x.w===125&&x.reps===1)))"),'the 18 Dec 2025 bench single is missing');
+    });
+
+    await t(lang+': exercise page shows the real best and the estimate apart, with the set and the gap',async()=>{
+      await a.screen("NAV=[];go('ex',{id:'s_bench_press'})",'.exbest');
+      const real=await a.textOf('.exbest [data-k="real"]'), est=await a.textOf('.exbest [data-k="est"]');
+      ok(W.real.test(real),'real: '+real);
+      ok(W.est.test(est)&&W.from.test(est)&&W.above.test(est),'est: '+est);
+      ok(!/~/.test(real),'the real best carries no estimate mark: '+real);
+      ok(W.target.test(await a.textOf('[data-k="target"]')),'target');
+    });
+
+    await t(lang+': Analytics says the same two numbers for the bench',async()=>{
+      await a.page.evaluate(()=>{NAV=[];TAB='prog';ST.settings.exProgAll=true;viewSet('prog.exOpen',1);render()});
+      await a.page.waitForTimeout(150);
+      const row=await a.textOf('#progex [data-ex="s_bench_press"]');
+      ok(row.indexOf(W.line)>=0,'row: '+row);
+    });
+
+    await t(lang+': the session summary stars a real record and keeps the estimate an estimate',async()=>{
+      await a.page.evaluate(()=>{
+        ST.draft={id:'q_sum',date:'2026-02-12',start:Date.now()-3600e3,dayName:'',entries:[
+          {exId:'s_bench_press',sets:[{w:127.5,reps:1,done:true,rir:0},{w:100,reps:6,done:true,rir:2}]},
+          {exId:'s_deadlift',sets:[{w:140,reps:5,done:true}]}]};
+        NAV=[{screen:'finish',params:{}}];render()});
+      await a.page.waitForTimeout(150);
+      const bench=await a.textOf('.finstr [data-ex="s_bench_press"]');
+      ok(W.star.test(bench)&&W.top.test(bench),'bench: '+bench);
+      ok(await a.value("!!document.querySelector('.finstr [data-ex=\"s_bench_press\"][data-best]')"),'no star mark');
+      const dl=await a.textOf('.finstr [data-ex="s_deadlift"]');
+      ok(!W.star.test(dl),'140 × 5 beats nothing of 170 × 2 — no star: '+dl);
+      /* the summary's line equals the exercise page's selector, the session counted */
+      const want=await a.value("liftLine(liftBests('s_bench_press','2026-02-12',{add:[Object.assign({},draftDone(),{date:'2026-02-12'})],skip:'q_sum'}))");
+      ok(bench.indexOf(want)>=0&&/127[.,]5/.test(want),'line '+want+' in '+bench);
+    });
+    await t(lang+': no page errors',async()=>{ok(!a.errors.length,a.errors.join(' | '))});
+    await a.close();
+  }
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})();
