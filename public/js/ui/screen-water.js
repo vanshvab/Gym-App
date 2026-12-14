@@ -33,7 +33,7 @@ function waterCard(){
     '<button class="btn primary" onclick="addWater('+serve+','+dq+');render()"'+(ahead?' disabled':'')+'>+ '+v(serve)+' '+esc(u)+'</button>'+
     '<button class="btn" onclick="addWater(500,'+dq+');render()"'+(ahead?' disabled':'')+'>+ '+v(500)+' '+esc(u)+'</button>'+
     '<button class="btn" onclick="waterCustom('+dq+')"'+(ahead?' disabled':'')+'>'+esc(t('water.custom'))+'</button>'+
-    '<button class="btn wic" aria-label="'+esc(t('water.takeTheLastOne'))+'" onclick="addWater(-'+serve+','+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
+    '<button class="btn wic" aria-label="'+esc(t('water.takeTheLastOne'))+'" onclick="undoWater('+dq+');render()" '+(ml>0&&!ahead?'':'disabled')+'>'+icon('undo',18)+'</button>'+
     '</div>';
   h+=waterWeekHtml(d,goal);
   return h+'</div>';
