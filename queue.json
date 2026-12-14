@@ -41,7 +41,7 @@
  "holder": {
   "id": "vm-23914-1797234624323",
   "who": "vm:23914",
-  "at": 1797237876074,
+  "at": 1797237932150,
   "doing": "full suite on #76 (v486), tree 51108cb"
  },
  "results": {
@@ -413,6 +413,11 @@
   },
   "full:e3c1218c17454b225b0cd16d1507ca0e264df74f": {
    "at": 1797232237523,
+   "state": "green",
+   "bad": []
+  },
+  "full:51108cb9c537df0f10f91cd4b347eeb9c5257a4a": {
+   "at": 1797237932150,
    "state": "green",
    "bad": []
   }
