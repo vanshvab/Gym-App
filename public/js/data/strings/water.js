@@ -2,6 +2,10 @@
    English first, Ukrainian beside it (core/lang.js). */
 strings('water',{
   water: ['Water', 'Вода'],
+  custom: ['Custom', 'Інше'],
+  customTitle: ['Add water', 'Додати воду'],
+  weekLine: {en:{one:'Avg {avg} {u} · Goal {hit} of {n} day', other:'Avg {avg} {u} · Goal {hit} of {n} days'},
+             uk:{one:'У середньому {avg} {u} · Ціль {hit} з {n} дня', few:'У середньому {avg} {u} · Ціль {hit} з {n} днів', many:'У середньому {avg} {u} · Ціль {hit} з {n} днів', other:'У середньому {avg} {u} · Ціль {hit} з {n} дня'}},
   goalReached: ['goal reached', 'ціль набрано'],
   setUp: ['Set up', 'Налаштувати'],
   aRoughFigureUntil: ['a rough figure until you weigh in', 'орієнтир, поки не зважишся'],

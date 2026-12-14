@@ -151,6 +151,13 @@ const CONTROLS=[
    also:x=>{is(x.next,x.mon,'the planned start did not stick');
             is(x.kind,'cut','the running phase changed before its day')}},
 
+  {name:'Food: the water week bar tapped (its figure shown)',
+   /* tapped the way the card taps it: a bar of this week */
+   do:"setWaterOn(true);setWaterGoal(2900);ST.water.log={};ST.water.log[addDays(today(),-2)]=1000;save();TAB='food';NAV=[];render();"+
+       "document.querySelector('.wweek .wd:nth-child(6)').click();",
+   read:"({tap:waterTapDay(),want:waterWeek()[5].date})",
+   also:x=>is(x.tap,x.want,'the tapped bar did not stick')},
+
   {name:'the daily targets that the rate recomputed',
    do:'',
    read:"({kcal:ST.food.goals.kcal,p:ST.food.goals.p})"},

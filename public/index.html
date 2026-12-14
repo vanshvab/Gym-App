@@ -408,76 +408,44 @@ main{padding-block:8px 44px;
 .soform .sofx.red.on{background:var(--bad);color:#fff}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
-/* ---- water ----
-   One card, four parts — the day and the settings, the bottle with the figure,
-   the taps, the week — as the card's own flex children with one gap, so the
-   rhythm is a token and nothing else. Blue is for water only: in the bottle
-   and in the week's bars. */
-.wcard{display:flex;flex-direction:column;gap:var(--sp-5);padding-top:var(--sp-2)}
-.whead{display:flex;align-items:center;justify-content:space-between;min-height:var(--tap);
-  font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
-.whead span::first-letter{text-transform:uppercase}
-.whead .iconbtn{width:var(--tap);height:var(--tap);margin-right:-12px}
-.whero{display:flex;align-items:center;gap:var(--sp-5)}
-.wread{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-2)}
-.wcard .num{font-variant-numeric:normal;font-feature-settings:normal}
-.wread .readout b{font-family:var(--font-brand);font-weight:700;font-size:clamp(30px,10vw,40px);line-height:1;letter-spacing:0}
-.wof{font-size:var(--fs-md);font-weight:500;color:var(--fg-3)}
-.wpill{padding:6px 12px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
-.wpill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-/* the bottle. --wbs is its scale: the drawing is 120 x 224 units */
-.wbot{--wbs:.86;display:block;flex:none;width:calc(120px*var(--wbs));height:auto;overflow:visible}
-@media (max-width:360px){.wbot{--wbs:.72}.whero{gap:var(--sp-3)}}
-/* the bottle in the mannequin's three flat tones (see waterBottle) */
-.wbot{--wb-sil:color-mix(in srgb,var(--fg) 14%,var(--tile));--wb-base:color-mix(in srgb,var(--fg) 38%,var(--tile));
-  --wb-hi:var(--wdf,#3590f0)}
-.wbcap,.wbring{fill:var(--wb-base)}
-.wbstrap{fill:none;stroke:var(--wb-base);stroke-width:4;stroke-linecap:round}
-.wbneck{fill:var(--wb-sil)}
-.wbbody{fill:var(--wb-sil)}
-.wbfill,.wbwave{fill:var(--wb-hi)}
-.wbsurf{fill:none;stroke:color-mix(in srgb,var(--wb-hi) 70%,#000);stroke-width:1;vector-effect:non-scaling-stroke}
-.wbsep{fill:none;stroke:var(--wb-sil);stroke-width:1.4}
-/* At rest the surface is a calm, nearly flat line. A rise: the water moves up
-   from where it was (one transform, easing out) while the surface makes one
-   wave that slides a single period and flattens to that calm line, so the last
-   frame is the resting picture and nothing jumps. */
-.wbcrest{transform:scaleY(.3)}
-.wbwater.rise{animation:wbrise 600ms cubic-bezier(.22,1,.36,1) both}
-@keyframes wbrise{from{transform:translateY(var(--dy))}to{transform:none}}
-.wbcrest.slosh{animation:wbslosh 1400ms cubic-bezier(.25,.6,.35,1) both}
-/* two keyframes only: an easing is applied per segment, so a middle keyframe
-   made the wave slow almost to a stop half way and set off again */
-@keyframes wbslosh{from{transform:translateX(0) scaleY(1)}to{transform:translateX(-40px) scaleY(.3)}}
-@media (prefers-reduced-motion:reduce){.wbwater.rise,.wbcrest.slosh{animation:none}}
-/* the taps */
-.wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--tap);gap:var(--sp-2)}
-.wbtns .btn{padding-left:var(--sp-2);padding-right:var(--sp-2);white-space:nowrap}
+/* Water (ui/screen-water.js), variant A (Ivan, 13 Dec): one short card — the figure and a slim bar, one row of
+   taps, the week as one line of thin bars. Blue is for water only. */
+.wcard{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-4);padding-top:var(--sp-3);padding-bottom:var(--sp-2)}
+.whead{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0}
+.wttl{font-size:var(--fs-lg);font-weight:700}
+.wfig{margin-left:auto;font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.wfig b{font-size:var(--fs-lg);color:var(--fg);font-weight:700}
+.wcard .num{font-variant-numeric:tabular-nums}
+.wprog{display:flex;align-items:center;gap:var(--sp-3)}
+.wbar{flex:1;min-width:0;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:3px;background:var(--wdf,#3590f0)}
+.wbar.ok i{background:var(--ok)}
+.wsub{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
+.wpill{flex:none;font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.wpill::first-letter{text-transform:uppercase}
+.wpill.ok{color:var(--ok);font-weight:600}
+.wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) var(--tap);gap:var(--sp-2)}
+.wbtns .btn{min-height:var(--tap);padding-left:var(--sp-2);padding-right:var(--sp-2);white-space:nowrap}
 .wbtns .wic{padding:0;display:grid;place-items:center}
-.wbtns .wic:disabled{opacity:.35}
-/* the week: seven columns, each a button that opens its day. No gap between
-   the buttons — the space between the bars is the buttons' own width, so each
-   keeps its tap target on a 320 px screen. One blue for every day; a day at
-   the goal is a full bar with a check, not another colour. */
-.wwk{display:flex;flex-direction:column;gap:var(--sp-4)}
+.wbtns .wic:disabled,.wbtns .btn:disabled{opacity:.35}
+/* the week: seven thin bars, each a 44 px button; the figure comes on a tap, in the line under them */
+.wwk{display:flex;flex-direction:column;gap:0}
 .wweek{display:grid;grid-template-columns:repeat(7,1fr)}
-.wd{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);min-height:var(--tap);min-width:0;
-  padding:var(--sp-2) 0;border:0;background:none;color:inherit;font:inherit;border-radius:var(--r-sm);cursor:pointer}
-.wd[aria-current]{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-.wdv{font-size:var(--fs-xs);font-weight:500;color:var(--fg-3);line-height:1.2;letter-spacing:-.01em}
-.wd.hit .wdv{color:var(--fg);font-weight:600}
-.wdt{width:20px;height:64px;border-radius:6px;background:color-mix(in srgb,var(--fg) 7%,transparent);
-  display:flex;align-items:flex-end;overflow:hidden}
-.wdf{display:block;width:100%;min-height:3px;background:var(--wdf,#3590f0);border-radius:4px 4px 0 0}
-.wdf.hit{border-radius:0;display:grid;justify-items:center;align-content:start;padding-top:7px}
-.wdf.hit::after{content:'';width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.wdn{font-size:var(--fs-xs);color:var(--fg-3);line-height:1.2}
+.wd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--sp-1);min-height:var(--tap);min-width:0;
+  padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.wdt{width:10px;height:28px;border-radius:3px;background:color-mix(in srgb,var(--fg) 8%,transparent);display:flex;align-items:flex-end;overflow:hidden}
+.wdf{display:block;width:100%;min-height:2px;background:var(--wdf,#3590f0);border-radius:3px}
+.wdf.hit{background:var(--ok)}
+.wd.today .wdt{box-shadow:0 0 0 1.5px var(--fg-3)}
+.wd.on .wdt{box-shadow:0 0 0 2px var(--fg)}
+.wdn{font-size:var(--fs-xs);color:var(--fg-2);line-height:1.2}
 .wd.today .wdn{color:var(--fg);font-weight:700}
-.wsum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--line)}
-.wstat{display:flex;flex-direction:column;gap:2px;min-width:0}
-.wstat:last-child{align-items:flex-end;text-align:right}
-.wstat b{font-family:var(--font-brand);font-size:var(--fs-md);font-weight:700;letter-spacing:.01em;word-spacing:.12em}
-.wstat span{font-size:var(--fs-xs);color:var(--fg-3)}
+.wsum{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);font-size:var(--fs-sm);color:var(--fg-2)}
+div.wsum{min-height:0;padding:var(--sp-1) 0 var(--sp-2)}
+.wopen{width:100%;border:0;background:none;font:inherit;text-align:left;padding:0;cursor:pointer}
+.wopen span::first-letter{text-transform:uppercase}
+.wopen .wdv{margin-left:auto;color:var(--fg);font-weight:600}
+.wopen svg{color:var(--fg-3)}
 .idnum{flex-direction:row!important;align-items:center;gap:8px}
 .idv.idnum input{width:3.4ch;flex:0 0 auto;max-width:none;text-align:left;font-variant-numeric:tabular-nums;letter-spacing:0}
 .idv input[type=date]{min-height:24px;color:var(--fg)}
