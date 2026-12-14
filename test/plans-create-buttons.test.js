@@ -1,0 +1,80 @@
+/* OVERHUMAN — the create buttons on My programs do not read as a switch
+
+   What the owner saw (Ivan, 14 Dec, a screenshot of My programs with the two
+   buttons circled): «Це не зрозуміло чи кнопки чи свічі. І що вони роблять.
+   Не очевидно». A black "New program" glued to a grey "New folder", the same
+   size side by side, read as a segmented switch, and neither said what it
+   makes. He picked mockup A: two separate buttons of the same weight, each
+   with a drawing of what it makes in front of its name, a clear gap between.
+
+   Through the running app (test/probe.js), on iPhone SE / 13 / Pro Max, in
+   both languages, the screen drawn with a folder and three programmes:
+     1. #plnew and #plnewfolder are each a <button>, named "New program" /
+        "New folder" by their own text, each opening what it did before;
+     2. each carries its own icon: the clipboard-plus and the folder-plus,
+        compared against the paths of Lucide's clipboard-plus / folder-plus;
+     3. they are the SAME weight — neither is the primary (black) one, the
+        same background — so one is not "the selected half";
+     4. there is a gap of at least 12 px (--sp-3) between them, and they do not
+        sit in a shared track (no common background around them);
+     5. 44 px tall at least, and the label is not cut off.
+
+     node test/plans-create-buttons.test.js                                 */
+const {boot,must}=require('./probe.js');
+
+let pass=0,fail=0;
+const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
+  else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
+const ok=(c,what)=>is(!!c,true,what);
+
+/* A folder and three programmes, as in Ivan's screenshot. */
+const STATE="(function(){const f=planFolderAdd('Cut 2027');const a=programMeso('fb3',null,3),b=programMeso('ppl6',null,6);"+
+  "[a,b].forEach(m=>{m.active=false;if(ST.mesos.indexOf(m)<0)ST.mesos.push(m)});planMove(a,f);save();})()";
+/* Lucide's own drawings: the "+" inside the clipboard and inside the folder. */
+const LUCIDE={plnew:['M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','M9 14h6','M12 17v-6'],
+  plnewfolder:['M12 10v6','M9 13h6','M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z']};
+const NAME={en:{plnew:'New program',plnewfolder:'New folder'},uk:{plnew:'Нова програма',plnewfolder:'Нова папка'}};
+
+(async()=>{
+  for(const lang of ['en','uk'])for(const [dev,w,h] of [['se',375,667],['13',390,844],['max',430,932]]){
+    const a=await boot({lang,seed:'lifter',state:STATE,page:{viewport:{width:w,height:h}}});
+    if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
+    must(await a.value("planFolders().length===1"),'the seed made no folder');
+    await a.screen("NAV=[{screen:'plans',params:{}}]",'#plnew');
+    const m=await a.value(`(function(){
+      const out={};
+      for(const id of ['plnew','plnewfolder']){
+        const b=document.getElementById(id), r=b.getBoundingClientRect(), cs=getComputedStyle(b);
+        const lab=b.querySelector('span');
+        out[id]={tag:b.tagName, name:(b.getAttribute('aria-label')||b.textContent).trim(), onclick:b.getAttribute('onclick'),
+          paths:[...b.querySelectorAll('svg path')].map(p=>p.getAttribute('d')),
+          primary:b.classList.contains('primary'), bg:cs.backgroundColor, fg:cs.color,
+          l:r.left, r:r.right, top:r.top, h:r.height,
+          cut:lab?lab.scrollWidth>lab.clientWidth+0.5:true};
+      }
+      const p=document.getElementById('plnew').parentElement, pb=getComputedStyle(p).backgroundColor;
+      out.sameParent=p===document.getElementById('plnewfolder').parentElement;
+      out.track=!/rgba\\(0, 0, 0, 0\\)|transparent/.test(pb);
+      return out;})()`);
+    const at=lang+' '+dev+': ';
+    for(const id of ['plnew','plnewfolder']){
+      const b=m[id];
+      is([b.tag,b.name],['BUTTON',NAME[lang][id]],at+id+' is a button named by its own text');
+      ok(LUCIDE[id].every(d=>b.paths.indexOf(d)>=0),at+id+' carries its own icon ('+(id==='plnew'?'clipboard-plus':'folder-plus')+')');
+      ok(b.h>=44,at+id+' is at least 44 px tall (got '+b.h+')');
+      is(b.cut,false,at+id+' shows its whole name');
+    }
+    is(m.plnew.onclick,"go('how')",at+'New program still opens the choice of how to make one');
+    is(m.plnewfolder.onclick,"go('planFolder')",at+'New folder still opens the folder form');
+    is([m.plnew.primary,m.plnewfolder.primary],[false,false],at+'neither is the black primary one — no "selected half"');
+    is(m.plnew.bg,m.plnewfolder.bg,at+'both have the same background');
+    is(m.plnew.fg,m.plnewfolder.fg,at+'both have the same text colour');
+    const gap=Math.min(Math.abs(m.plnewfolder.l-m.plnew.r),Math.abs(m.plnew.l-m.plnewfolder.r));
+    ok(gap>=12,at+'a clear gap between them, at least 12 px (got '+gap+')');
+    is(m.track,false,at+'no shared track drawn behind the two');
+    ok(a.clean(),at+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
+    await a.close();
+  }
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

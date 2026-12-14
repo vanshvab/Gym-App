@@ -29,8 +29,13 @@ function plansEntry(){
 
 function viewPlans(){
   const G=planGroups(m=>tr(m.name)), L=planList(), folders=G.filter(g=>g.folder), loose=G[G.length-1].plans;
-  const parts=['<div class="placts">'+uiBtn(t('plans.newProgram'),"go('how')",'primary',' id="plnew"')+
-    uiBtn(t('plans.newFolder'),"go('planFolder')",'',' id="plnewfolder"')+'</div>'];
+  /* Two separate buttons of the same weight, each with what it makes drawn in
+     front of its name and a clear gap between them. A black one beside a grey
+     one, glued edge to edge, read as a switch (Ivan, 14 Dec: «Це не зрозуміло
+     чи кнопки чи свічі. І що вони роблять», picked «Варіант а»). */
+  const mk=(id,ic,label,fn)=>'<button type="button" class="k-btn" id="'+id+'" onclick="'+uiAttr(fn)+'">'+icon(ic,20)+'<span>'+esc(label)+'</span></button>';
+  const parts=['<div class="placts">'+mk('plnew','clipboardPlus',t('plans.newProgram'),"go('how')")+
+    mk('plnewfolder','folderPlus',t('plans.newFolder'),"go('planFolder')")+'</div>'];
   /* Every place a programme can be dropped is marked data-dropf (plan-drag.js):
      each folder, and the programmes in none. */
   const groups=folders.map(planFolderBlock);
