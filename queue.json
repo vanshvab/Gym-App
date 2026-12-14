@@ -32,7 +32,7 @@
  "holder": {
   "id": "vm-14210-1797260076115",
   "who": "vm:14210",
-  "at": 1797262665603,
+  "at": 1797262690980,
   "doing": "full suite on #88 (v492), tree 7d807ce"
  },
  "results": {
@@ -442,6 +442,11 @@
   },
   "full:b0a0f6a6d05b02f1fe3df804bb8cf0f48a899396": {
    "at": 1797259427548,
+   "state": "green",
+   "bad": []
+  },
+  "full:7d807ceb8eda0f22530948823f45a7488f1bad88": {
+   "at": 1797262690980,
    "state": "green",
    "bad": []
   }
