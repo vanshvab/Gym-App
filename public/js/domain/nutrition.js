@@ -980,6 +980,19 @@ function manualUnderFloor(){
   if(g.kcal>=floor)return null;
   return{kcal:g.kcal,floor,perKg:fl.perKg,mass:fl.mass,ex:fl.ex||0,sex:SEX(),assumed:!!fl.assumed};
 }
+/* The note is said once per number: "Got it" stores the target it was said
+   about (food.floorSeen, a plain value of food, synced per field), and a new
+   number brings it back. Ivan, 14 Dec: one clear, dismissible note — never a
+   nag on every screen, never a block. */
+function floorNoteShown(){
+  const u=manualUnderFloor();
+  return u&&foodState().floorSeen!==u.kcal?u:null;
+}
+function dismissFloorNote(){
+  const g=foodState().goals||{};
+  foodState().floorSeen=g.kcal||0;
+  return save();
+}
 /* Raise a hand-typed target to the floor: the extra goes to carbohydrate, the
    other macros stay as typed. It stays the person's (manual). */
 function raiseToFloor(){

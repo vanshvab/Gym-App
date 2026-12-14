@@ -1485,12 +1485,13 @@ function goalsAuto(){
    the card says so with the minimum and what it is made of (domain
    manualUnderFloor). One tap raises it to the minimum; it stays theirs. */
 function manualFloorCard(){
-  const u=manualUnderFloor(); if(!u)return'';
+  const u=floorNoteShown(); if(!u)return'';
   const p={kcal:fnum(u.kcal),floor:fnum(u.floor),perKg:u.perKg,mass:fmtFix(u.mass,1),ex:fnum(u.ex)};
   return'<div class="card" id="manualfloor" style="margin-top:12px"><div class="coach warn"><b>'+esc(t('food.floorMineTitle'))+'</b>'+
     '<p>'+esc(t(u.ex>0?'food.floorMineEx':'food.floorMine',p))+'</p>'+
     (u.sex==='f'?'<p>'+esc(t('food.floorMineF'))+'</p>':'')+'</div>'+
-    '<button class="btn block sm" style="margin-top:12px" onclick="raiseToFloor();render()">'+esc(t('food.floorMineBtn',p))+'</button></div>';
+    '<div class="row" style="margin-top:12px"><button class="btn grow sm" onclick="dismissFloorNote();render()">'+esc(t('food.floorMineOk'))+'</button>'+
+    '<button class="btn grow sm" onclick="raiseToFloor();render()">'+esc(t('food.floorMineBtn',p))+'</button></div></div>';
 }
 
 /* ---------- add food ----------
