@@ -2,15 +2,6 @@
  "next": 83,
  "tickets": [
   {
-   "n": 80,
-   "id": "vm-8790-1797239797928",
-   "who": "vm:8790",
-   "head": "0ec05c3d3c5ed90b68b50043cc2e338513705f23",
-   "base": "d57462397611117f095e85d244d67e725157d931",
-   "subject": "Invite link opened with no account is kept and answered first (P0, Ivan 14 Dec: ?add=vanshvab opened in Telegram showed the first run and forgot the invite). The pending invite (?add= nickname or ?inv= token) is ST.invite through save(), kept 7 days, not synced (SYNC_SKIP; syncApply keeps it when the account's copy comes down) - it was an in-memory variable lost on the sign-in reload. The invitation is the first screen, before the first run, with no app bar or tab bar: who invited you, Create account or sign in (then the request or the accept is sent by itself) or, signed in, one tap Add @nickname / Become friends; own link, dead link, someone blocked and already friends are each said once and send nothing; inside Telegram/Instagram/Facebook browsers a line says to open it in Safari or Chrome with Copy link. Server: GET invite/who (public, 30 per 15 min per network) names the inviter behind a live token only; ?add= names come from the link itself, so names cannot be probed by nickname. Tests: invite-landing (30, en/uk, real Worker, real e-mail code, a reload mid sign-in, sync coming down, own/broken/blocked/already friends/Telegram/dead; mutations: no save and no auto-send turn it red), worker-invite +2, crew-invite updated. Shots: 60 screens SE/13/Pro Max dark/light en/uk, 0 findings.",
-   "at": 1797239799375
-  },
-  {
    "n": 81,
    "id": "vm-12178-1797242930911",
    "who": "vm:12178",
@@ -32,16 +23,10 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797244584589,
-  "doing": "full suite on #80 (v488), tree 09309a3"
+  "at": 1797244589088,
+  "doing": "pushing #80"
  },
  "results": {
-  "vm-32255-1797178373471": {
-   "at": 1797181227020,
-   "subject": "T50: a guide written week by week comes in as what it is, not 48 separate days. domain/program-format.js is the prototype's format.js (design/redesign/prototype/program-format) moved unchanged inside one name, PROGF (its helpers would clash with app globals): readers, normalize, compat, style, weekView; the sameAs pass factored into link(). Added for the import: fromDays (the reader's days with block/week/deload/restAfter -> the program shape), summary (the check screen's numbers), blockPlan (a block as the app's mesocycle: days of its first working week, the author's sets per working week (wk) and deload (dlw), the reserve from the written RPE; fits=false with the week where movements change). The AI schema (domain/import-structure.js) and prompt (worker/import-ai.js, 🛡 zone, minimal: the reader must be told to keep weeks; cache key v3) carry block, week, deload, restAfter per day and rpeLast, technique per row - all optional, old answers still valid. data/program-import.js keeps them through the parts merge (a block title printed once carries to later parts), piFromStructure and programDraft; draftToPlan turns each block into ONE mesocycle (weeks = working weeks, wk/dlw, startRIR/endRIR) and later blocks into a queue; the check screen gets an 'In the document' card and 'Week n' on each day. 🏋 zone, minimal and needed for the written sets to reach the mesocycle: domain/meso.js newMeso uses a slot's wk/dlw while week 1 reads as written; ui/screen-meso.js planState carries weeks/startRIR/endRIR/queue; ui/screen-onboard.js runStartNow files queued blocks as switched-off plans in the same folder. Tests: test/program-format.test.js (check.js's hand-worked reader cases, a 12-week guide = 12 weeks/48 trainings/144 rows/1 deload, blockPlan wk 3,3,4,4,4,5,5,5,5,6,6 dlw 2 RIR 3->1, sameAs, two blocks, a movement change does not fit, 3 000 random programs as a property); test/program-weeks-import.test.js (real app + real Worker, en/uk: hand-built 12-week PDF -> check screen 12/48/144/1 mesocycle, plan 4 days x 11 weeks, started mesocycle ws/dl/rirs, reload, second device from the server, two blocks -> queue) - red on the old code with 48 days; pdf-long-import: block carry-over. Mutations (wk ignored, wk from week 1, no carry-over, no queue) each turn tests red. test/pdf-make.js: the hand-built PDF shared by the import tests.",
-   "state": "pushed",
-   "sha": "13163dece89058ac6a5a5181423836a5b59b350d"
-  },
   "vm-12197-1797180569219": {
    "at": 1797184373325,
    "subject": "Catalogue audit, shared mechanism for all four ranges (coordinator decision, 12 Dec 00:09). (a) domain/exercise-text.js, loaded right after exercise-detail.js: a movement with exd.* keys (exd.desc/s1..s6/m1..m4/safe.<id>, one strings file per range, data/strings/exd-<range>.js, English first) is put on its card as a family of one, so exDetail() and every reader stay as they are, safety note included; exn.name.<id> corrects the Ukrainian name (the old one stays a search word) and exn.find.<id> adds search words, so cyrillic-literals stays green. Legacy EXD/EXN rows stay until one cleanup commit after the audit. strings.test: catalogue-keyed families that cover only some ids (PARTIAL): every such key must name an existing movement. Test test/exercise-text.test.js, mutation-checked (no safety, no old-name word, key order). (b) test/domain.test.js: the photo COUNT bound (nph<=32) is replaced by a manifest check: every audited range has test/fixtures/photo-check-<range>.json (range, auditor, date, how, a verdict per movement) and the photo map must equal it; a photo removed as wrong is allowed (rule 12: wrong is worse than missing). First manifest: D-K, all 136 mapped photos looked at by eye: 41 showed another lift or variant and are removed (Dead Hang showed a pull-up), 5 replaced, 3 added. ARCHITECTURE.md lists the new file.",
@@ -334,6 +319,12 @@
    "subject": "ship.sh goes onto the newest main right before the ticket (Ivan, 14 Dec: fewer conflicts, rule 3), and test/ship-queue.test.js holds under load. Catch-up: the full suite takes half an hour and the ticket was based on the main it was tested on, so a change to the same lines made meanwhile surfaced only in the queue as 'does not apply'. Now ship.sh fetches main again before the ticket; if it moved it rebases onto it and re-runs only what both sides touched (run-tests --changed); a conflict stops there with the files named, nothing queued, commit unchanged, rebase aborted. ship-queue.js submit refuses a commit whose main moved on more than SHIP_MAX_BASE_AGE (1800 s) ago (age = time of main's first commit after its base). test/ship-catchup.test.js (5, real scripts on a scratch repo; mutations catch-up off / age check off each red). ship-queue.test: two full runs side by side on one machine failed it (14 Dec 09:xx): its 'held' queue was alive for only 60 s and a waiter took it while tickets were still being queued, and its state writes were not retried when a waiter wrote first - now the held beat lies an hour ahead and the writes retry on the newest tip; 14/14 with three CPU burners on two cores, ship-catchup 5/5 likewise.",
    "state": "pushed",
    "sha": "6313bd781e47fea539c74a61d1838d4bcd5f91ce"
+  },
+  "vm-8790-1797239797928": {
+   "at": 1797244589088,
+   "subject": "Invite link opened with no account is kept and answered first (P0, Ivan 14 Dec: ?add=vanshvab opened in Telegram showed the first run and forgot the invite). The pending invite (?add= nickname or ?inv= token) is ST.invite through save(), kept 7 days, not synced (SYNC_SKIP; syncApply keeps it when the account's copy comes down) - it was an in-memory variable lost on the sign-in reload. The invitation is the first screen, before the first run, with no app bar or tab bar: who invited you, Create account or sign in (then the request or the accept is sent by itself) or, signed in, one tap Add @nickname / Become friends; own link, dead link, someone blocked and already friends are each said once and send nothing; inside Telegram/Instagram/Facebook browsers a line says to open it in Safari or Chrome with Copy link. Server: GET invite/who (public, 30 per 15 min per network) names the inviter behind a live token only; ?add= names come from the link itself, so names cannot be probed by nickname. Tests: invite-landing (30, en/uk, real Worker, real e-mail code, a reload mid sign-in, sync coming down, own/broken/blocked/already friends/Telegram/dead; mutations: no save and no auto-send turn it red), worker-invite +2, crew-invite updated. Shots: 60 screens SE/13/Pro Max dark/light en/uk, 0 findings.",
+   "state": "pushed",
+   "sha": "a94c3c430910f532df845ecc9a67971c5b19a825"
   }
  },
  "verdicts": {
