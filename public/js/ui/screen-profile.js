@@ -187,7 +187,7 @@ function setSheet(){
   /* Asked only of someone it can concern; the answer is already intimate. */
   h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
-    (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+    (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>':'')+'</div>';
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';
   /* Deleting the account sits right under signing out, where App Store review
      and a person both look for it (ui/screen-erase.js). */

@@ -58,11 +58,12 @@ function cycleCard(){
   const avg=lens.length?Math.round(lens.reduce(function(a,x){return a+x.n},0)/lens.length):null;
   let h='<div class="sectitle">Цикл</div><div class="card">';
   h+='<div class="spread"><div class="readout"><b class="num">'+(d?'День '+d:'—')+'</b>'+
-    '<span>'+(avg?'цикл ~'+avg+' дн.':'перший день ще не записано')+'</span></div>'+
+    '<span>'+(avg&&d?'цикл ~'+avg+' дн.':cyStale()?esc(t('cycle.staleCard',cyStale())):(PRIV.periods||[]).length?esc(t('cycle.lenLater')):'перший день ще не записано')+'</span></div>'+
     '<button class="btn sm" onclick="cycleSheet()">Записати</button></div>';
   /* The cycle as a strip: one cell a day from the last first day, the first
-     days of bleeding filled. Nothing is predicted — a forecast of the next
-     period would be a number the app does not have. */
+     days of bleeding filled. The strip draws no forecast, and its note says
+     only what it shows: the forecast itself lives in cycleTile() and the
+     weekly report, so "nothing is predicted" here was untrue. */
   if(d){
     const n=Math.max(d,avg||28);
     let cells='';
@@ -74,19 +75,52 @@ function cycleCard(){
       cells+='<span class="cc'+(bleed?' bleed':'')+(i===d?' now':'')+'" title="'+esc(date)+'"></span>';
     }
     h+='<div class="cstrip">'+cells+'</div>'+
-       '<div class="tiny dim" style="margin-top:6px">Залито — дні, коли записано кровотечу. Нічого не прогнозується.</div>';
+       '<div class="tiny dim" style="margin-top:6px">'+esc(t('cycle.stripNote'))+'</div>';
   }
   /* The lengths, when there are two or more first days. */
   if(lens.length)
     h+='<div class="tiny dim" style="margin-top:10px">Останні цикли: '+
       lens.slice(-6).map(function(x){return x.n+' дн.'}).join(' · ')+'</div>';
-  /* The one place it touches the engine. */
-  h+='<p class="tiny muted" style="margin:12px 0 0">'+
-    (avg?'Вікно виміру витрат береться за довжиною циклу — '+avg+' днів, а не 14: вода циклу інакше читається як жир.'
-        :'Коли буде два записані перші дні, вікно виміру витрат візьме довжину циклу замість 14 днів: вода циклу інакше читається як жир.')+
-    '</p>';
+  /* The one place it touches the engine, said with the engine's own numbers:
+     the window loopWindow() (domain/nutrition.js) uses, which is the last
+     cycle that fits CYCLE_MIN–CYCLE_MAX (core/private.js), against the base
+     window DIET.LOOP.window. It once printed this card's average (43) and 14. */
+  h+='<p class="tiny muted" style="margin:12px 0 0">'+esc(cycleWindowNote())+'</p>';
   h+='<p class="tiny dim" style="margin:8px 0 0">Сети, вагу й калорії за днем циклу застосунок не міняє: із доказів не виводиться число, яке можна було б призначити. Просідання повторів рушій бачить сам, у цієї людини й цього тижня.</p>';
   return h+'</div>';
+}
+
+/* The window sentence: the length the expenditure measurement actually
+   uses, or, before there is one, what it waits for. */
+function cycleWindowNote(){
+  const base=typeof DIET!=='undefined'&&DIET.LOOP?DIET.LOOP.window:null;
+  const n=typeof lastCycleLen==='function'?lastCycleLen():null;
+  return n?t('cycle.windowOn',{n:n,base:base}):t('cycle.windowOff',{n:base,min:CYCLE_MIN,max:CYCLE_MAX});
+}
+/* Periods logged, but the last first day is too old to count a day from
+   (cycleDay() is null): what is known — the last period and how long ago —
+   for the card and the sheet. null otherwise. */
+function cyStale(){
+  const ps=(PRIV.periods||[]).slice().sort();
+  if(!ps.length||cycleDay()!=null)return null;
+  const s=ps[ps.length-1], e=(PRIV.ends||{})[s]||null;
+  return{range:cyRange(s,e),n:dayGap(s,today())};
+}
+/* A date for the cycle's lists: with its year when that is not this year. */
+function cyDate(d){
+  return d.slice(0,4)===today().slice(0,4)?fmtD(d):fmtDate(d,{day:'2-digit',month:'short',year:'numeric'});
+}
+/* A period as one range — "25–29 Apr" — written by the language's own range
+   format; one date when no end was logged. */
+function cyRange(s,e){
+  if(!e||e===s)return cyDate(s);
+  const o=s.slice(0,4)===today().slice(0,4)&&e.slice(0,4)===s.slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'};
+  const f=fmtDateOf(LOC(),o), a=new Date(s+'T00:00:00'), b=new Date(e+'T00:00:00');
+  return typeof f.formatRange==='function'?f.formatRange(a,b):f.format(a)+' – '+f.format(b);
+}
+/* Settings says where the calendar is, in the design that is switched on. */
+function cycleWhereNote(){
+  return t('cycle.setWindow')+' '+(typeof ndOn==='function'&&ndOn()?t('cycle.whereNew',{tab:t('nd.tabHealth')}):t('cycle.whereOld'));
 }
 
 /* Record a day, the way Apple Health's cycle log does it: pick the day from
@@ -98,13 +132,16 @@ const CY_FLOW=[['Немає',0],['Легка',1],['Помірна',2],['Силь
 const CY_PAIN=['Немає','Легкий','Помірний','Сильний'];
 const CY_ENERGY=['Виснаження','Втома','Норма','Бадьорість','Повна сила'];
 const CY_MOOD=[['calm','Спокійний'],['up','Піднесений'],['irritable','Дратівливий'],['anxious','Тривожний'],['low','Пригнічений'],['tearful','Плаксивий']];
-const CY_SLEEP=['Погано','Нормально','Добре'];
+/* Sleep's three answers are keys: through the old dictionary both "Нормально"
+   and "Добре" became "OK", so English read Bad / OK / OK. */
+const CY_SLEEP=['cycle.sleepBad','cycle.sleepOk','cycle.sleepGood'];
 const CY_SYM=[['cramps','Спазми'],['back','Біль у спині'],['head','Головний біль'],['bloat','Здуття'],['breast','Чутливість грудей'],
   ['crave','Тяга до їжі'],['acne','Висипання'],['nausea','Нудота'],['insomnia','Безсоння']];
 function cycleSheet(){
   if(!CYD||CYD>today())CYD=today();
   const rec=privDay(CYD)||{}, isStart=(PRIV.periods||[]).indexOf(CYD)>=0;
   const d=cycleDay(), lens=cycleLens(), avg=lens.length?Math.round(lens.reduce((a,x)=>a+x.n,0)/lens.length):28;
+  const st=cyStale();
   /* The last seven days, today last: the day being logged is picked here. */
   let days='';
   for(let i=6;i>=0;i--){
@@ -122,8 +159,8 @@ function cycleSheet(){
     '<div class="cyhero"><span class="cyring"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="'+R+'" class="t"/>'+
       (d?'<circle cx="36" cy="36" r="'+R+'" class="a" style="stroke-dasharray:'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg>'+
       '<b class="num">'+(d||'—')+'</b><small>'+esc(tr('день'))+'</small></span>'+
-      '<div class="grow"><b>'+(d?esc(tr('День'))+' '+d+' '+esc(tr('циклу')):esc(tr('Перший день ще не записано')))+'</b>'+
-      '<span>'+(lens.length?esc(tr('Середня довжина'))+' ~'+avg+' '+esc(tr('дн.')):esc(tr('Довжина зʼявиться після двох перших днів')))+'</span></div></div>'+
+      '<div class="grow"><b>'+(d?esc(tr('День'))+' '+d+' '+esc(tr('циклу')):st?esc(t('cycle.staleHead',st)):esc(tr('Перший день ще не записано')))+'</b>'+
+      '<span>'+(st?esc(t('cycle.staleGap',st)):lens.length?esc(tr('Середня довжина'))+' ~'+avg+' '+esc(tr('дн.')):esc(t('cycle.lenLater')))+'</span></div></div>'+
     '<div class="cydays">'+days+'</div>'+
     dtField('cy_d',{kind:'date',value:CYD,max:today(),label:'День',onpick:v=>{if(v&&v!==CYD){CYD=v;cycleSheet()}}})+
     cyPeriodBtns(isStart)+
@@ -134,7 +171,7 @@ function cycleSheet(){
       '<div class="cyen">'+CY_ENERGY.map((t,i)=>'<button aria-pressed="'+(rec.energy!=null&&i<=rec.energy)+'" aria-label="'+esc(tr(t))+'" onclick="cySet(\'energy\','+i+')"><i style="height:'+(30+i*14)+'%"></i></button>').join('')+'</div>'+
       '<div class="cyends"><span>'+esc(tr('Виснаження'))+'</span><span>'+esc(tr('Повна сила'))+'</span></div></div>'+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Настрій'))+'</div><div class="cychips">'+CY_MOOD.map(([k,t])=>chip(k,t,rec.feel===k,'cyMood')).join('')+'</div></div>'+
-    '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(t=>esc(tr(t))),rec.sleep==null?null:Math.round(rec.sleep/2),'cySetSleep')+'</div>'+
+    '<div class="cyrow"><div class="cyl">'+esc(tr('Сон'))+'</div>'+seg(CY_SLEEP.map(k=>esc(t(k))),rec.sleep==null?null:Math.round(rec.sleep/2),'cySetSleep')+'</div>'+
     '<div class="cyrow"><div class="cyl">'+esc(tr('Симптоми'))+'</div><div class="cychips">'+CY_SYM.map(([k,t])=>chip(k,t,(rec.sym||[]).indexOf(k)>=0,'cySym')).join('')+'</div></div>'+
     '<p class="tiny muted" style="margin:16px 2px 0">'+esc(tr('Усе це лежить в окремому сховищі на цьому телефоні й не потрапляє в резервну копію.'))+'</p>'+
     cycleList();
@@ -189,10 +226,16 @@ function cycleList(){
   if(!ps.length)return'';
   /* Each period with its start and end; a tap opens that day to change it. */
   return'<div class="sectitle" style="margin-top:22px">'+esc(tr('Місячні'))+'</div><div class="menu">'+
-    ps.slice(0,12).map(function(d){
+    ps.slice(0,12).map(function(d,i){
       const e=ends[d];
-      return'<div class="cyper"><button class="grow" onclick="CYD=\''+d+'\';cycleSheet()"><b>'+fmtD(d)+(e?' – '+fmtD(e):'')+'</b>'+
-        '<span>'+(e?(dayGap(d,e)+1)+' '+esc(tr('дн.')):esc(tr('кінець не позначено')))+'</span></button>'+
+      /* No logged end: the open period says so; an older one shows the cycle
+         that followed it (the import carries few ends, and eleven rows of
+         "end not marked" said nothing). The year is written when it is not
+         this year's. */
+      const nx=i>0?ps[i-1]:null, gap=nx?dayGap(d,nx):0;
+      const sub=e?(dayGap(d,e)+1)+' '+esc(tr('дн.')):!nx?esc(tr('кінець не позначено')):gap>=CYC.MIN_GAP&&gap<=CYC.MAX_GAP?esc(t('cycle.cycleLen',{n:gap})):'';
+      return'<div class="cyper"><button class="grow" onclick="CYD=\''+d+'\';cycleSheet()"><b>'+esc(cyRange(d,e))+'</b>'+
+        (sub?'<span>'+sub+'</span>':'')+'</button>'+
         delBtn('Прибрати ці місячні?','Перший і останній день буде видалено.',function(){removePeriod(d);if(PRIV.ends){delete PRIV.ends[d]}setPrivDay(d,{});cycleSheet();render()})+'</div>';
     }).join('')+'</div>';
 }
