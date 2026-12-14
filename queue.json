@@ -1,5 +1,5 @@
 {
- "next": 90,
+ "next": 91,
  "tickets": [
   {
    "n": 88,
@@ -18,6 +18,15 @@
    "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
    "subject": "P0: a workout logged with no network is sent by itself when the network returns (VoC A2, 14 Dec). The new end-to-end test found it red: with the app open, coming back online sent nothing until the next tap or a return from the background after 30 s, and a sync that failed on a dead line was never tried again. data/sync.js: the app syncs on the 'online' event, and a sync that failed for want of a network (api status 0: offline, timeout, unreachable) is retried while on screen after 15, 30, 60, 120 s, then every 5 min; a pending retry is not pushed further away by another failure; an answer from the account (4xx/5xx) is not retried. test/logger-offline.test.js (iPhone 13, en, two devices on one stand-in account, 10 checks): offline start, three exercises logged through the logger's own fields and ticks, a ticked set typed over, one deleted, one added; killed mid-workout and after finishing and reopened with no network from the service worker - every set there once; back online with the app open it sends by itself (was red); a dead line while 'online' is retried by itself (was red); after a 409 merge the other device holds both workouts once with every set; a newer deletion on the other device stays deleted. Mutations each red: draft not stored, tombstones ignored, merge keeping one side, no online listener, no retry.",
    "at": 1797262043311
+  },
+  {
+   "n": 90,
+   "id": "vm-29239-1797262471714",
+   "who": "vm:29239",
+   "head": "61af16f0af172a3dda5286eecaabb559bf290a1b",
+   "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
+   "subject": "Docs: mirror the claude.ai project archive under claude/ (123 of 126 docs; 3 private docs and 5 personal lines withheld, see claude/README.md)",
+   "at": 1797262473628
   }
  ],
  "holder": {
