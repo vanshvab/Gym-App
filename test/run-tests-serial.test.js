@@ -20,14 +20,15 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'serial-'));
 const LOG=path.join(dir,'log');
-/* Each probe writes when it starts and ends, and how many probes were running then. */
+/* Each probe writes when it starts and ends. "Alone" is read from those times: no other probe's
+   interval overlaps a @serial one. (13 Dec, 23:xx: a shared "how many are running" counter file,
+   read and rewritten by three probes at once, lost an update under load and made this test red.) */
 const probe=(name,ms,serial,failIt)=>{
   const f=path.join(dir,name+'.test.js');
   fs.writeFileSync(f,`/* probe${serial?'\n   @serial: measures time':''} */
-const fs=require('fs'),L=${JSON.stringify(LOG)},R=L+'.running';
-const n=()=>{try{return +fs.readFileSync(R,'utf8')}catch(e){return 0}};
-fs.writeFileSync(R,String(n()+1));fs.appendFileSync(L,'start ${name} '+Date.now()+' '+n()+'\\n');
-setTimeout(()=>{fs.appendFileSync(L,'end ${name} '+Date.now()+'\\n');fs.writeFileSync(R,String(n()-1));
+const fs=require('fs'),L=${JSON.stringify(LOG)};
+fs.appendFileSync(L,'start ${name} '+Date.now()+'\\n');
+setTimeout(()=>{fs.appendFileSync(L,'end ${name} '+Date.now()+'\\n');
 console.log('${failIt?'FAIL probe':'PASS probe'}');console.log('\\n${failIt?'0 passed, 1 failed':'1 passed, 0 failed'}');process.exit(${failIt?1:0})},${ms});`);
   return f;
 };
@@ -42,7 +43,11 @@ t('each @serial file starts after every other file has ended, and runs alone —
     const s=lines.find(l=>l[0]==='start'&&l[1]===name);
     ok(s,name+' never ran: '+r.stdout);
     ok(['a','b','c'].every(x=>at('end',x)<=+s[2]),name+' started while others ran: '+lines.map(l=>l.join(' ')).join(' / '));
-    ok(+s[3]===1,'something was running beside '+name+': '+s[3]);
+  }
+  const names=['a','b','c','0timed','0timed2'];
+  for(const name of ['0timed','0timed2'])for(const o of names.filter(x=>x!==name)){
+    const overlap=at('start',name)<at('end',o)&&at('start',o)<at('end',name);
+    ok(!overlap,o+' ran beside '+name+': '+lines.map(l=>l.join(' ')).join(' / '));
   }
 });
 t('the files without the mark still run in parallel',()=>{
