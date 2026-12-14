@@ -4,13 +4,27 @@ Ivan, 14 Dec: «Там мала бути екосистема для трене�
 Source: `docs/roadmap.md`, Stage 1. Status: **proposal — nothing here is built, nothing is built before Ivan's yes.**
 Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (Opus), not in this document.
 
+Amended 14 Dec with Ivan's answers: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»;
+on the coach as a separate (usually paid) account type, as in TrainingPeaks Coach and Hevy Coach: «Тоді так і робимо.
+Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
+«Треба свічитись між ними десь в іншому чи профілі».
+
 ## Коротко для Івана (українською)
 
-- Тренер — не окремий тип акаунта: будь-який акаунт може тренувати когось і сам мати тренера. Звʼязок «тренер ↔ атлет»
-  окремий від дружби; запросити може будь-хто з двох, інший приймає.
-- Сам звʼязок нічого не відкриває. Атлет окремо вмикає кожну з пʼяти категорій (тренування · обсяг і прогрес ·
-  харчування · вага й заміри · відновлення). Кожне ввімкнення — це явна згода з текстом, датою й версією. Вимкнути —
-  один тап; сервер перестає віддавати дані тієї ж миті.
+- Тренер — окремий тип акаунта: людина сама вмикає «Тренер» у своєму акаунті, сервер зберігає це як роль. Тренер
+  може й сам мати тренера (моя порада, вибір 14). Звʼязок «тренер ↔ атлет» окремий від дружби; запросити може будь-хто
+  з двох, інший приймає.
+- Поки що тренер веде **одного атлета безкоштовно**; другий звʼязок сервер відхиляє зі зрозумілим поясненням. Ціни й
+  платні рівні — пізніше; ліміт читається з одного місця, тож змінити його — один рядок.
+- Профіль тренера: імʼя, фото (наявний аватар), біо до 300 символів і **одне посилання** (лише https, домен видно,
+  ніколи не вбудовується). Його бачать лише атлети, яких тренер запросив або веде. Біо й посилання можна поскаржитись.
+- Перемикач «Атлет / Тренер» — лише в акаунтах із роллю «Тренер»: угорі Профілю, як перемикання акаунтів в Instagram,
+  і той самий рядок в «Іншому» (вибір 15). Режим тренера — панель і атлети; режим атлета — застосунок як зараз.
+  Обраний режим не губиться, коли iOS закриває застосунок.
+- Згода — одним екраном при звʼязку: тренер просить категорії, кожна зі своєю галочкою, **жодна не відмічена
+  заздалегідь**; атлет ставить потрібні й тисне «Дозволити вибране». На тому ж екрані — питання, чи бачить тренер
+  твоє місто. Кожна відмічена категорія — окрема згода з текстом, датою й версією. Вимкнути пізніше — один тап, сервер
+  перестає віддавати дані тієї ж миті.
 - Тренер читає дані лише через сервер, по категоріях; на його пристрої вони не зберігаються. Кожне відкриття
   записується в журнал, який бачить атлет.
 - Програма від тренера — пропозиція. Прийнята стає звичайною програмою атлета (копія). Зміна плану — теж пропозиція:
@@ -18,13 +32,34 @@ Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (
 - Оцінка й коментар до тренування чи підходу; панель тренера з сигналами за правилами (не ШІ); мало даних — тиша.
 - Модель не привʼязана до залу: план, заняття, коментар, дозвіл однакові для вело, бігу й плавання (етап 2).
 - Чого тренер не бачить ніколи: цикл і самопочуття, фото тіла (їх немає на сервері), добавки й ліки, пошту.
-- Від тебе потрібні рішення з розділу 7 (13 коротких виборів, до кожного є моя порада).
+- Веб-версія тренера — окреме робоче місце, не розтягнутий телефон: ліворуч атлети, посередині календар і план,
+  праворуч деталі й коментарі; сітка «хто виконав / хто пропустив»; конструктор із перетягуванням, копіюванням тижня й
+  клавішами (5.1). Атлет у браузері має сьогоднішній застосунок по центру.
+- Вибір 2 (платно чи ні) закрито твоїм рішенням. Від тебе потрібні решта рішень із розділу 7 (14 коротких виборів;
+  жирним — моя порада, без відповіді будується порада):
+  1. Дані Garmin тренерові: **не показувати й написати в Garmin** / показувати.
+  2. ~~Платно чи ні~~ — закрито: окремий акаунт тренера, 1 атлет безкоштовно, ціни потім.
+  3. Фото атлета для тренера: **ні** / так, окремо кожне.
+  4. Неповнолітні: **лише 18+** / 16–17 зі згодою батьків.
+  5. Кілька тренерів у атлета: **так, до трьох** / один.
+  6. Оцінка: **три рівні словами** / 1–5 / лише коментар.
+  7. Відповідь тренерові: **наявний чат між тренером і атлетом** / одна відповідь під коментарем / нічого.
+  8. Добавки й ліки: **не ділитися** / разом із харчуванням / окрема категорія.
+  9. Після розриву: **атлет лишає програми й коментарі, тренер втрачає все** / тренер лишає свої коментарі.
+  10. Журнал доступу зберігати: **12 місяців** / поки є звʼязок / завжди.
+  11. Історія до звʼязку: **атлет обирає «все» або «від сьогодні»** / завжди все / завжди від сьогодні.
+  12. Назва: **людина — «Тренер», ШІ має власну назву** / перейменувати роль людини.
+  13. Старт коду: **після закриття поточних задач і твого «продовжуємо»** / починати зараз.
+  14. Чи може тренер сам мати тренера: **так** / ні.
+  15. Де перемикач «Атлет / Тренер»: **угорі Профілю, як перемикання акаунтів в Instagram, і рядок в «Іншому»** /
+      довге натискання на вкладку / значок угорі екранів тренера. Обираєш ти — після картинок.
 
 ## 0. Decisions in one table
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | No account type. "Coach" and "athlete" are the two ends of a **link**; one account can be both. | One sign-in, one state model; a coach is usually also a lifter. |
+| D1 | **Coach is a separate account type** (Ivan, 14 Dec: «Тоді так і робимо»), held as a server-side role the person turns on themselves. A coach account can still be an athlete with its own coach (Q14). "Coach" and "athlete" stay the two ends of a **link**. | The usual practice (TrainingPeaks Coach, Hevy Coach) and the way to a paid coach tier later; one sign-in and one state model are kept. |
+| D9 | The number of athletes a coach may have is read from **one place**, `coachAthleteLimit(env, coachId)`; today it returns 1 for every coach. | Pricing comes later (Ivan); a paid tier then changes one function, not the routes. No billing is designed here. |
 | D2 | The link is its own model (`coach_links`), **not** the `friends` table. | Friendship is symmetric and opens the feed and chat; coaching is directional and opens health data by category. Mixing them makes one revocation mean two things. Reused from friends: the invite-token pattern (`worker/invite.js`), exact-nickname lookup, `blockBetween`, per-person limits (`social_hits`). |
 | D3 | The link grants nothing. Each category is switched on by the athlete, and that act **is** the GDPR Art. 9 consent record. | One act, one record, one switch to undo it — "revoking is as easy as giving". |
 | D4 | Links, grants, the log, proposals and notes live **only on the server**, never in `ST`. | Revocation must hold server-side at once; a synced copy on a phone could be stale or edited. |
@@ -43,13 +78,48 @@ Naming: the app already has an **AI coach** (`domain/coach.js`, `data/ai-coach.j
 
 | Case | Rule |
 |---|---|
-| Athlete | Owner of their data. Only the athlete grants, revokes, accepts or declines. |
-| Coach | Sees what is granted, proposes, grades, comments. Owns their own program library (ordinary programs in their own state). |
-| Coach with many athletes | Yes. Operational cap per coach, `COACH_ATHLETES_MAX` (value with Q2). |
+| Athlete | Every account. Owner of their data. Only the athlete grants, revokes, accepts or declines. |
+| Coach | An account whose **coach role** is on (1.1a). Sees what is granted, proposes, grades, comments. Owns their own program library (ordinary programs in their own state). Only a coach account can be the coach end of a link. |
+| Coach with many athletes | Not yet: **1 athlete free for now** (Ivan, 14 Dec: «Покі 1 людина безкоштовно»). The server enforces it (1.5). |
 | Athlete with several coaches | Yes, each link has its own grants (a strength coach and a dietitian see different things). Cap `ATHLETE_COACHES_MAX` (Q5). |
-| Both at once | Yes (D1). A person cannot link to themselves. |
+| Coach who has a coach | **Recommended: yes** (Q14, Ivan's choice) — coaches train too, and the athlete end of a link needs no role, so allowing it costs nothing and forbidding it would need a rule. A person cannot link to themselves. |
 | Friends | Independent. Being friends is neither needed nor implied. |
 | Blocked either way | No link possible; an existing link ends in the same batch as the block (`worker/safety.js`). |
+
+### 1.1a The coach role
+
+- The person turns on **Coach** in their account (account settings, a row with a short explanation). That is one
+  request, `POST coach/role {on:true}`, which writes `coach_profiles.role_on = 1` and `role_at` on the server. The client
+  never decides the role: every coach-side route reads it from the server row; a client flag that says "coach" opens
+  nothing.
+- Turning it off is allowed only with no live link as coach (`coach.role.links`: "End coaching with your athlete
+  first"), so no athlete is left with a coach who cannot be reached. The profile text is kept, hidden, until it is on again.
+- The role is a server field, not state: it is not in `ST`, it does not sync, there is no `SYNC_*` row for it. The
+  phone learns it from `GET coach/me` and keeps it in memory only (the mode switch, 1.7, reads it from there).
+
+### 1.1b The coach profile
+
+Ivan, 14 Dec: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»
+
+| Field | Rule |
+|---|---|
+| Name | The account's display name and nickname, as everywhere. |
+| Photo | The existing avatar (`worker/avatar.js`). Its read rule today is "yourself or a friend"; it gains "a person linked to you as coach, or invited by you as coach" — the same rule as the profile below. No second photo store. |
+| Bio | Plain text, up to **300 characters** (counted as code points after trimming), line breaks kept, nothing else. No HTML, no Markdown: stored as typed, rendered as text (`textContent`), never as markup. Control characters stripped on the server. |
+| One link | **Exactly one**, optional. Server-validated: parses as a URL, scheme `https:` only (http, `javascript:`, `data:`, `mailto:` refused), a public host name (no IP literal, no `localhost`, no user:password part), length up to 200. Refused with `coach.link` and a clear message. |
+
+How the link is shown: as its **domain in plain view** (`instagram.com/…`), tapped it opens outside the app with
+`target="_blank" rel="noopener noreferrer"`; it is never fetched, previewed, unfurled or embedded — the server never
+calls it and the client never loads it.
+
+Who sees the profile: only an athlete the coach has **invited** (a live invite they opened through `invite/peek`, or a
+pending request addressed to them) or **coaches** (an active link). Anyone else asking gets 404, the same as for a
+nickname that does not exist. There is no public coach directory in Stage 1.
+
+Moderation: bio and link are text the coach writes, so they go through the existing reports path (`worker/safety.js`):
+a new report kind `coach_profile` (id = the coach's nickname; `content` = a snapshot of bio and link at the time of the
+report). The moderator's `remove` clears bio and link (writes `''`, never deletes the row) and the owner alert says so.
+Edits are rate-limited per person like other social writes.
 
 ### 1.2 Making and ending a link
 
@@ -58,12 +128,15 @@ States: `pending` → `active` → `ended`. One live link per (coach, athlete) p
 | Step | Coach invites | Athlete invites |
 |---|---|---|
 | How | Reusable coach link (128 random bits, revocable, as `invite_links`) or the athlete's exact nickname | Single-use link, 7 days, or the coach's exact nickname |
-| The other side | Athlete sees who invites and accepts or declines | Coach sees who invites and accepts or declines |
+| The other side | Athlete sees the coach's profile (1.1b) and accepts or declines | Coach sees who invites and accepts or declines |
+| Requirement | The inviter must have the coach role on | The invited side must have the coach role on, else "@x is not a coach" |
+| Limit | The coach's athlete limit (1.5) is checked when the link would become `active` | The same |
 | On accept | Link `active`, **no grants** | Link `active`, **no grants** |
-| Then | Athlete is taken to the grant screen | Athlete is told "X accepted" and taken to the grant screen |
+| Then | Athlete is taken to the one consent screen (section 3) | Athlete is told "X accepted" and taken to the one consent screen |
 
-- Grants are never pre-set in an invitation: a leaked athlete link then exposes nothing, and the athlete always sees
-  who is on the other end before any category opens.
+- What the coach **requests** is set on the coach side (which categories they need), but nothing is granted by an
+  invitation: a leaked athlete link exposes nothing, and the athlete always sees who is on the other end before any
+  category opens.
 - A dead, revoked, own or blocked token answers the same 404 (as `invite/peek` does today).
 - **Ending:** either side, any time, one tap plus the usual confirm. One D1 batch: link `ended`, every grant off (each
   logged), open proposals `withdrawn`. The coach's next request answers 404. Nothing is deleted from the athlete's state.
@@ -72,7 +145,8 @@ States: `pending` → `active` → `ended`. One live link per (coach, athlete) p
 
 ### 1.3 Categories
 
-The five categories are kinds of data, not sports. Each is one switch on the athlete's grant screen.
+The five categories are kinds of data, not sports. Each is one checkbox on the consent screen at linking (section 3) and
+afterwards one switch under the coach's row. A sixth, smaller item, `city`, is asked on the same screen (1.6).
 
 | Key | Category | What the projection contains | Never in it |
 |---|---|---|---|
@@ -104,6 +178,68 @@ is built. The grant route reads the birth year from the athlete's snapshot and r
 under 18; when it is missing, the consent screen carries its own "I am 18 or over" confirmation, stored with the grant.
 Coaching of under-18s is a separate decision with a separate legal text (Q4). **Unverified:** what Norwegian law
 requires for a minor's consent to share health data with an adult who is not their parent — legal, before any change.
+
+### 1.5 The athlete limit (1 free, for now)
+
+Ivan, 14 Dec: «Тоді так і робимо. Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»
+
+- One function, `coachAthleteLimit(env, coachId)` in `worker/coaching.js`, is the only place the number lives. Today it
+  returns `COACH_FREE_ATHLETES = 1` for everyone (an operational setting, named as such, not a science constant).
+  Later a paid tier changes what this function reads; no route, table or screen changes. **No billing is designed here.**
+- What counts: links that are `pending` **or** `active` with this coach as coach. A pending one counts so a coach cannot
+  send ten invitations and have them all accepted.
+- Enforced on the server, inside the same D1 batch that makes the link `active` (and when a request or invitation would
+  create a `pending` one): a conditional insert/update that only succeeds while the count is below the limit, so two
+  athletes accepting at the same moment cannot both get in. A test runs the two accepts concurrently and expects one
+  `active` and one refusal.
+- The refusal is `409 coach.limit` with words on both sides. To the coach: "Coaching more than one athlete isn't
+  available yet. End your current coaching link to start a new one." To the athlete accepting: "@x can't take on another
+  athlete right now." The coach's reusable invite link stays valid; it simply answers the same until a place is free.
+- Ending a link frees the place at once.
+
+### 1.6 Location (asked at linking)
+
+Per Ivan's location decision of 14 Dec («Треба про це одразу питати»), the one consent screen at linking (section 3)
+also asks: **"Let your coach see your city?"** — its own checkbox, unticked by default, recorded as its own consent row
+(`cat = 'city'`, with text, date, version), switched off later with one tap like any category. Only the city, never a
+finer position. Where the city comes from is the location work's own field (not on main at the time of writing); the
+projection reads it through that work's selector, and without a stored city the coach sees nothing either way.
+
+### 1.7 Switching between athlete and coach
+
+Ivan, 14 Dec: «Треба свічитись між ними десь в іншому чи профілі», and «Має бути зручно».
+
+- Shown **only** to accounts with the coach role on (1.1a). An account without it sees no switch and the app as today.
+- Two modes. **Athlete mode** is the app exactly as today (the coach's own training, food, health). **Coach mode** shows
+  the coach dashboard and the athletes (section 5). Nothing from coach mode appears in athlete mode except one quiet
+  badge count of things waiting.
+- The mode is a **view choice**: `viewOf('coachMode', 'athlete')` / `viewSet('coachMode', 'athlete'|'coach')` (`core/view.js`),
+  so it survives iOS stopping the app, and it gets its row in `test/state-persists.test.js`, read back through the
+  switch's own getter. It is **not** a decision: it never goes into `SYNC_FIELDS` or `SYNC_DECISIONS` — two devices may
+  sit in different modes.
+- One implementation, the same in the old design and the beta (one shared component, one key in
+  `test/ui-inventory.baseline.json`).
+
+Measurable criteria for "convenient" (each a test, none a feeling):
+
+| # | Criterion | How it is checked |
+|---|---|---|
+| C1 | The switch is reachable in **at most 2 taps from any screen** | probe walks every screen of the lint in both modes and counts taps to the switch |
+| C2 | It sits **within thumb reach** on the phone: its tap target is in the lower two thirds of the viewport, or reached by a gesture on the tab bar | layout probe on SE / 13 / Pro Max measures the target's position |
+| C3 | The **current mode is always visible**: every screen in coach mode carries a mode marker (the switcher's label or the tab bar's coach state) | probe asserts the marker on every screen in coach mode |
+| C4 | **No confirmation** is asked: one tap switches, nothing else opens | probe: one tap, the other mode's home is drawn, no sheet in `#scrim` |
+| C5 | The app **opens in the last mode used** | `state-persists`: switch, real reload, the mode is the one chosen |
+| C6 | A 44 px tap target with an accessible name that says the mode it switches to | `layout-lint`, `a11y-lint` |
+
+Placement — three candidates for the picture step; **the pick is Ivan's, after the pictures** (Q15):
+
+| Candidate | What it is | Note |
+|---|---|---|
+| **P1 (recommended)** | An account-style switcher in the **Profile header** (as switching accounts in Instagram: name, small chevron, a two-row list "Athlete · Coach"), with a **mirror row in More** | Findable where Ivan looked for it (Profile, More); 2 taps from anywhere through the tab bar |
+| P2 | A **long press on the Profile/More tab** opens the same two-row list, as Instagram does on its profile tab | 1 gesture from anywhere and in thumb reach, but hidden — only as an addition to P1, never alone |
+| P3 | A **chip in the top bar** of coach-related screens | Always visible in coach mode (C3), but at the top of the screen (C2) and absent from athlete screens |
+
+On desktop the same switcher sits at the top of the sidebar, above the tab list (6.7).
 
 ## 2. Programs
 
@@ -151,7 +287,8 @@ or drop a day, change sets, change block length. Stage 2 adds `kind:'cal'` (add,
 | An applied change | the edited program in `ST.mesos` | `SYNC_RECS` `'mesos'`; the answer itself in `ST.coaching.dec` as above |
 | A planned session from the coach (Stage 2) | `ST.cal[id]` with `by:{k:'coach',id}` | `SYNC_DECISIONS` `['cal','*']` (reserved in `docs/redesign/calendar.md` 8.5) |
 | A threshold from the coach (Stage 2) | `ST.thr[k]` | `SYNC_DECISIONS` `['thr','*']` (exists) |
-| "I coach" switch (shows the dashboard entry) | `ST.settings.coachOn` | `SYNC_FIELDS` `'settings'` (exists) |
+| The coach role (replaces the old `ST.settings.coachOn` idea) | server, `coach_profiles.role_on` | not in `ST`; set by the person through `POST coach/role` (1.1a) |
+| Athlete / coach mode | `viewOf`/`viewSet('coachMode')` | a view choice, never synced (1.7) |
 | Links, grants, log, offers, notes | server only (D4) | not in `ST`; nothing to add to any `SYNC_*` list |
 
 Why the answer is stored on the device as well as on the server: the second phone must not ask again, and an answer
@@ -173,9 +310,29 @@ a session; an interval, lap or step in Stage 2. It carries an optional grade (Q6
 
 ## 3. Consent
 
+### 3.1 One screen at linking (14 Dec)
+
+The usual one-tap flow, built so that it is valid consent under GDPR. It **replaces** any flow where the athlete links
+first and then has to find five switches.
+
+1. The coach, when inviting, marks which categories they **request** (stored on the invite or request, never granted by it).
+2. When the athlete accepts, one screen opens (a screen of its own, reached with `go()`, left with Back): the coach's
+   name, photo and profile; then one row per **requested** category, each with its own checkbox and one plain line of what
+   the coach will see, with an example; the city question (1.6); what is never shared; the link to the access log rule.
+3. **Every checkbox is unticked by default** — a pre-ticked box is not consent (CJEU C-673/17, *Planet49*, 1 Oct 2019).
+   There is no "select all".
+4. The athlete ticks what they want and taps **Allow selected**. With nothing ticked the button reads "Continue without
+   sharing" and the link is still made, with no grants.
+5. The server records **each ticked category as its own consent**: one `coach_grants` row and one `coach_grant_log`
+   row per category, each with the wording's `v`, `lang`, the text's hash and the time — one request, one D1 batch.
+6. Categories the coach did not request are not shown on this screen; the athlete can still turn them on later.
+7. Later, under the coach's row: one switch per category, **one tap, no confirmation, effective at once** (the very next
+   coach read is 403). Turning one on later shows that category's consent text first and logs it the same way.
+
 | Requirement | How it is met |
 |---|---|
-| Explicit, separate from the terms (Art. 9(2)(a)) | Its own screen, reached only from the link. One switch per category, each with what exactly the coach will see, in plain words with an example. Nothing pre-ticked; no "allow all". |
+| Explicit, separate from the terms (Art. 9(2)(a)) | Its own screen (3.1), reached only from the link. One checkbox per category, each with what exactly the coach will see, in plain words with an example. Nothing pre-ticked; no "allow all". |
+| Specific and granular | One consent row per category, never one row for the set; `city` is its own row. |
 | Text, date, version stored (Art. 7(1)) | `coach_consent_texts(v, lang, body, hash)` holds every wording ever shown; `coach_grant_log` appends one row per decision: who, to whom, category, on or off, when, `v`, `lang`. `coach_grants` is the current answer. |
 | Withdrawing as easy as giving (Art. 7(3)) | The same switch, one tap, no confirmation, no reason asked. "End coaching" turns all off at once. |
 | A new wording asks again | A grant whose `v` is older than the current text for that category is treated as off until the athlete answers the new one. |
@@ -183,7 +340,7 @@ a session; an interval, lap or step in Stage 2. It carries an optional grade (Q6
 
 Legal texts needed — written by 🛡 with Opus (legal), English first, Ukrainian beside, **not by this spec**:
 
-1. The consent wording per category (five short texts and the screen's frame), versioned.
+1. The consent wording per category (five short texts, the city question and the one screen's frame), versioned.
 2. Coach terms: confidentiality, no onward sharing, no export or screenshots of athletes' data beyond coaching, what
    happens at the end, "not medical advice", adults only.
 3. Privacy policy: new section (coach sharing, the access log, retention), and the 18+ line restated for coaching.
@@ -236,7 +393,61 @@ These rules read the global `ST` today; each one used here gets a pure form that
 
 **Desktop and phone.** Wide screen = the workplace: list and athlete side by side, the week grid, the program editor,
 writing proposals and notes with a keyboard. Phone = looking and answering: the list, signals, a session, a note, a
-quick yes to nothing destructive. Same routes, same components; the layout only arranges them.
+quick yes to nothing destructive. Same routes, same components; the layout only arranges them. The desktop is its own
+designed workspace, not a stretched phone screen (5.1).
+
+### 5.1 The coach's web version
+
+Ivan, 14 Dec: «І має бути гарно продумана також веб версія». Content and structure only; the look is the Opus concept
+with pictures for Ivan's yes.
+
+**Same account, same data.** The web version is the same app (`public/`), the same sign-in, the same routes and the same
+memory-only rule for athlete data (1.3). Nothing is desktop-only on the server.
+
+**Breakpoints — the kit's own, nothing new** (`public/index.html`, the desktop block; `ui/desktop.js`):
+
+| Width | Name | Coach mode | Athlete mode |
+|---|---|---|---|
+| < 768 | phone | one column, the screens of section 5 one at a time, Back between them | the app as today |
+| ≥ 768 | tablet | athletes list as a screen, the athlete in the `--col` (720 px) column; sheets are centred dialogs (kit) | today's app, centred in `--col` |
+| ≥ 1024 | desktop | sidebar (`--side-w`, 232 px) + **two panes**: athletes list · selected athlete | sidebar + today's app centred, as `test/desktop.test.js` holds it |
+| ≥ 1280 | wide | sidebar + **three panes**: athletes list (left) · the athlete's calendar and plan (middle) · details and comments (right) | sidebar + today's two-column dashboards (`.dkcols`) |
+
+Pane widths are set from the kit's spacing and column tokens (`--sp-*`, `--col`, `--side-w`), never one-off pixel
+values; a new token, if needed, is added once in the kit block and named after its role (`--pane-list`, `--pane-side`).
+
+**The wide workspace (≥ 1280).**
+- *Left — athletes.* The list of section 5 with its sort (`viewOf`/`viewSet`), a search field (the shared search
+  component, docked in the pane rather than full-screen, because it does not cover anything), signals as small marks.
+  The selected athlete is a view choice, so a reload comes back to them.
+- *Middle — calendar and plan.* The athlete's week (and month) as a grid Mon–Sun with planned against done, the
+  programme's days below it; only granted categories draw anything (1.3).
+- *Right — details and comments.* The selected session, set or day: its numbers, the coach's notes and grade, the
+  athlete's answers (Q7), open proposals and their state. Empty: the athlete's summary.
+
+**Many athletes at a glance — the compliance grid.** A screen of its own in coach mode (≥ 1024; on the phone a scrolling
+list): rows = athletes, columns = the days of the chosen week, each cell planned / done / missed / no data (the
+judging colours `ok` / `warn` / `bad` only; "no data" is neutral, never "missed" — section 5 signals). A row's end
+shows the week's adherence as a number. Sort by "needs attention". Click a cell → that athlete and day in the workspace.
+Only athletes who granted `training` appear with cells; others show "not shared".
+
+**The program builder with keyboard and mouse.** The existing builder (`plan-edit.js`) in the middle pane, plus:
+- drag a programme day or a single workout from the library onto a day of the athlete's calendar → it becomes an
+  **offer** (2.2) — never a write into the athlete's data;
+- **copy a week** (and paste it onto another week or another athlete) → one offer with the operations;
+- keyboard shortcuts, listed in a "?" sheet: `j`/`k` next/previous athlete, `←`/`→` previous/next week, `n` a note on
+  the selection, `c`/`v` copy/paste a week or day, `Enter` open, `Esc` close the right pane, `/` search athletes.
+  Shortcuts never fire while a field has focus, and every one has a visible button that does the same (no
+  keyboard-only function).
+- Everything reachable by Tab in reading order, a visible focus ring, drag has a keyboard equivalent (a "Move to…"
+  menu) — WCAG 2.1.1 and 2.5.7.
+
+**The mode switch on desktop.** The same switcher as on the phone (1.7), at the top of the sidebar above the tab list;
+the sidebar's tabs change with the mode. The current mode is always visible there (C3).
+
+**The athlete's own web view.** Today's app as `test/desktop.test.js` holds it: centred column, sidebar ≥ 1024, two
+columns ≥ 1280. The athlete gains only the coaching screens of build PR 6 (my coaches, consent, log), which use the
+same breakpoints. No three-pane workspace for the athlete.
 
 ## 6. Data model
 
@@ -249,8 +460,9 @@ All `CREATE TABLE IF NOT EXISTS`, in `schema.sql` **and** created on first use b
 | Table | Columns | Notes |
 |---|---|---|
 | `coach_links` | `id` PK, `coach_id`, `athlete_id`, `status`, `invited_by`, `created_at`, `accepted_at`, `ended_at`, `ended_by` | Unique live pair: partial unique index on (`coach_id`,`athlete_id`) where `status <> 'ended'`. Indexes by coach and by athlete. |
-| `coach_invites` | `token` PK, `user_id`, `as_role` (`coach`\|`athlete`), `created_at`, `expires_at`, `revoked_at`, `used_at` | Coach token reusable until revoked; athlete token single use, 7 days. |
-| `coach_grants` | `link_id`, `cat`, `granted`, `at`, `v`, PK (`link_id`,`cat`) | The current answer. Read on every coach request. |
+| `coach_invites` | `token` PK, `user_id`, `as_role` (`coach`\|`athlete`), `req_cats`, `created_at`, `expires_at`, `revoked_at`, `used_at` | Coach token reusable until revoked; athlete token single use, 7 days. `req_cats`: the categories the coach requests (3.1), a list, grants nothing. |
+| `coach_profiles` | `user_id` PK, `role_on`, `role_at`, `bio`, `link`, `edited_at` | The coach role (1.1a) and the profile (1.1b). `bio` ≤ 300 code points, plain text; `link` `https:` only or `''`. Cleared by moderation with `''`, never deleted. Erased with the account. |
+| `coach_grants` | `link_id`, `cat`, `granted`, `at`, `v`, PK (`link_id`,`cat`) | The current answer. Read on every coach request. `cat` includes `city` (1.6). |
 | `coach_grant_log` | `id` PK, `link_id`, `athlete_id`, `coach_id`, `cat`, `granted`, `at`, `v`, `lang`, `adult` | Append-only proof of consent and withdrawal. |
 | `coach_consent_texts` | `v`, `lang`, `cat`, `body`, `hash`, `created_at`, PK (`v`,`lang`,`cat`) | Every wording ever shown. `NOT_PERSONAL`. |
 | `coach_offers` | `id` PK, `link_id`, `coach_id`, `athlete_id`, `kind`, `sport`, `schema`, `target`, `base`, `payload`, `note`, `status`, `created_at`, `seen_at`, `decided_at` | `kind`: `plan` `change` (Stage 2: `cal` `thr`). `status`: `open` `accepted` `declined` `withdrawn` `stale`. |
@@ -283,15 +495,19 @@ All under `/api/`, all `auth:'user'`. "Athlete" / "Coach" = which end of the lin
 
 | Method, path | Who | Check | Does |
 |---|---|---|---|
+| `GET coach/me` | both | session | My coach role and profile, my athlete count and limit (1.5) |
+| `POST coach/role` | self | session, limit | `{on}` turns the coach role on or off (1.1a); off refused with `coach.role.links` while a link as coach is live |
+| `POST coach/profile` | coach | session, role on, limit | `{bio, link}`: bio ≤ 300 code points plain text; link `https:` and a public host, else `coach.bio` / `coach.link` |
+| `GET coach/profile/:nick` | athlete | invited by or linked to that coach, else 404 | Name, avatar version, bio, link (1.1b) |
 | `GET coach/links` | both | session | My links in both roles; for my coaches, the grants; for my athletes, which categories are on |
 | `GET`/`POST coach/invite` | both | session, per-person limit | My invite token as coach or as athlete; `{revoke:true}` replaces it |
 | `GET coach/invite/peek?token=` | both | session; dead, own, blocked → 404 | Who invites, in which role |
-| `POST coach/invite/accept` | both | session, limit; same 404s; caps of 1.1 | Link `active`, no grants |
+| `POST coach/invite/accept` | both | session, limit; same 404s; coach role on; athlete limit (1.5) → `409 coach.limit` | Link `active`, no grants; opens the consent screen |
 | `POST coach/links/request` | both | session, limit; exact nickname; blocked → as "no such nickname" | Link `pending` |
-| `POST coach/links/:id/answer` | the invited side | link is mine and pending, else 404 | `active` or removed |
+| `POST coach/links/:id/answer` | the invited side | link is mine and pending, else 404; athlete limit (1.5) | `active` or removed |
 | `POST coach/links/:id/end` | either side | link is mine, else 404 | Ends it; grants off; offers withdrawn (one batch) |
 | `GET coach/consent?lang=` | athlete | session | Current wording and `v` per category |
-| `POST coach/links/:id/grants` | **athlete only** | `link.athlete_id = me`, else 404; 18+ rule; `v` is current | Sets one category on or off; appends to the grant log |
+| `POST coach/links/:id/grants` | **athlete only** | `link.athlete_id = me`, else 404; 18+ rule; `v` is current | `{cats:{training:true,…,city:false}}` from the one screen, or one category from a switch; one grant row and one log row **per category**, one batch |
 | `GET coach/links/:id/log` | **athlete only** | `link.athlete_id = me`, else 404 | The access log, paged |
 | `GET coach/offers` | athlete | session | Offers addressed to me |
 | `POST coach/offers/:id/decide` | athlete | `offer.athlete_id = me`, else 404; offer `open` | Records yes or no with the athlete's `at`; idempotent |
@@ -312,7 +528,8 @@ All under `/api/`, all `auth:'user'`. "Athlete" / "Coach" = which end of the lin
 | `POST coach/athletes/:id/notes` | coach | gate `training`; target exists in the projection, else 404; limit | A note |
 | `POST`/`DELETE coach/notes/:id` | coach | I am the author **and** the link is active, else 404 | Edit; delete (stamped `deleted_at`) |
 
-Existing routes that change: `blocks` (a block ends the link), `account/erase` (new tables), `consents` (withdrawing
+Existing routes that change: `blocks` (a block ends the link), `account/erase` (new tables), `avatar/<handle>`
+(also readable by a linked or invited athlete, 1.1b), `reports` (new kind `coach_profile`), `consents` (withdrawing
 `sync` leaves coaches with nothing — no extra work, the gate reads the same table), `pulse` (two more counts: offers
 and notes waiting), `messages` if Q7 says yes. **No route writes another person's `user_state`.**
 
@@ -358,6 +575,8 @@ attach to an interval through `sub`. Nothing in Stage 1 has to be reshaped for i
 | Answers to offers | — | backup | `SYNC_DECISIONS` | the offer card does not ask twice | offer history |
 | Notes and grades | — (written in the app) | "Download my data" includes notes received and written | server | signals ("not yet looked at") | on the session and set |
 | Grants and log | — | "Download my data" includes both | server | the gate | the coach's row, the log screen |
+| Coach role and profile | — (written in the app) | "Download my data" includes role, bio, link | server (`coach_profiles`) | the gate (role), the limit | the coach's profile to invited and linked athletes |
+| City consent | — | "Download my data" includes it with the other grants | server | the projection | the coach's athlete view, only when on |
 
 ## 7. Risks and open questions for Ivan
 
@@ -366,7 +585,7 @@ Each is a short choice. **Bold** is my recommendation; without an answer the rec
 | # | Question | Options | Why the recommendation |
 |---|---|---|---|
 | Q1 | Garmin data shown to a coach | **A: not shown in Stage 1; write to Garmin and ask** · B: shown | See the note below. |
-| Q2 | Paid or free | **A: free for both in Stage 1, with a cap on athletes per coach, no "free forever" promise** · B: paid coach seat from day one | Payments are not built (Pro charter, 14 Dec); a cap keeps the cost bounded; the charter forbids promising free forever. Money between coach and athlete stays outside the app. |
+| Q2 | Paid or free | **Answered 14 Dec:** a separate coach account; **1 athlete free for now**, prices and the system later (Ivan: «Тоді так і робимо. Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.») | Built as 1.5 and D9; no "free forever" promise; no billing designed. Money between coach and athlete stays outside the app. |
 | Q3 | Can a coach see the athlete's photos | **A: no** · B: yes, per photo, sent by the athlete | Body photos are deliberately not on the server at all (`SECURITY.md`, "Фото"). B means storing the most sensitive data we have, for a third person. Your call; B is its own later spec. |
 | Q4 | Minors | **A: 18+ only, as the app is today** · B: 16–17 with a parent's consent | B needs a legal text and an identity step we do not have. |
 | Q5 | Several coaches per athlete | **A: yes, up to 3, each with own grants** · B: one | A strength coach plus a dietitian is the common case; the model costs nothing extra. |
@@ -377,6 +596,8 @@ Each is a short choice. **Bold** is my recommendation; without an answer the rec
 | Q10 | How long the access log is kept | **A: 12 months** · B: for the life of the link · C: forever | Long enough to notice misuse, short enough to be defensible; legal confirms. |
 | Q11 | History before the link | **A: the athlete chooses per coach — "everything" (default) or "from today"** · B: always everything · C: always from today | A coach needs history to plan; the athlete may not want to show an old cut. |
 | Q12 | The word on screen | **A: human = "Coach" / «Тренер»; the AI one keeps its own name and never the bare word "Coach"** · B: rename the human role | Two things called coach on one screen will be misread. Final wording with 🌐. |
+| Q14 | Can a coach account also have its own coach | **A: yes** · B: no | Coaches train too; the athlete end of a link needs no role, so yes costs nothing and no would need an extra rule (1.1). |
+| Q15 | Where the athlete / coach switch lives | **P1: Profile header switcher (Instagram-style) with a mirror row in More** · P2: long press on the Profile/More tab · P3: a chip in the top bar of coach screens | P1 is where you looked for it and meets C1–C6; P2 can be added to P1; P3 fails thumb reach. **Your pick after the pictures** (1.7). |
 | Q13 | Start | **A: this spec now, code only after the current tasks close (roadmap rule) and you say "resume" (queue row 23 says paused by you)** · B: start building now | The roadmap forbids starting a stage ahead. |
 
 **Q1, Garmin — what is and is not verified.** `docs/garmin-application.md` records the Developer Program Agreement as
@@ -412,18 +633,18 @@ get their rows in `docs/team/owners.md` (shared file, one ticket at a time) in t
 | PR | What | Zone | Tests (each checked by putting the defect back) |
 |---|---|---|---|
 | 0 | Legal: texts 1–8 of section 3, the Garmin letter, `docs/legal-questions.md`. No code | 🛡 + Opus legal | — (Ivan reads) |
-| 1 | `schema.sql` + `worker/coaching.js`: links and invites; block ends a link; account erase | 🛡 | `worker-coaching-links`: **another person's link, token, id → the same 404**; caps; limits; `account-erase` |
-| 2 | Grants, consent texts, grant log, `coachGate`, the `coach:` route field | 🛡 | `worker-coaching-grants`: **revocation — off, and the very next read is 403**; only the athlete can grant; outdated `v` = off; under-18 refused; routes-table rule |
+| 1 | `schema.sql` + `worker/coaching.js`: coach role and profile, links and invites, the athlete limit; block ends a link; account erase | 🛡 | `worker-coaching-links`: **another person's link, token, id → the same 404**; **the 2nd athlete is refused with `coach.limit`**, two concurrent accepts → one active; a client without the role cannot act as coach; bio > 300 and non-https / IP / `javascript:` links refused; profile 404 to anyone not invited or linked; `coach_profile` report clears bio and link; `account-erase` |
+| 2 | Grants, consent texts, grant log, `coachGate`, the `coach:` route field | 🛡 | `worker-coaching-grants`: **revocation — off, and the very next read is 403**; the one-screen answer writes one grant and one log row per ticked category and none for an unticked one; `city` is its own row; only the athlete can grant; outdated `v` = off; under-18 refused; routes-table rule |
 | 3 | Projections per category (`worker/coaching-view.js`), Garmin filter | 🛡, ⌚ reviews the Garmin part | allowlist test on a real de-identified state; Starter data, supplements, photo days, private store absent; numbers equal the athlete's own screen for the same data |
 | 4 | Access log + its athlete route + cron sweep | 🛡 | **the log**: every coach read route leaves exactly one row; none without a read; the coach cannot read or clear it |
 | 5 | Client data layer `data/coaching.js`, strings `data/strings/coaching.js` (English first) | 🛡, 🌐 | contract tests against recorded replies; `cyrillic-literals` |
-| 6 | Athlete screens: my coaches, the grant screen, the log, end coaching. **Pictures to Ivan first** | 🎨 Design Lead assigns (🧩 files) | `ui-inventory --grow`, layout and a11y lint, `nav-back`, `typing-survives`; e2e below |
+| 6 | Athlete screens: the coach's profile, the one consent screen at linking (with the city question), my coaches, the log, end coaching. Coach side: the role row, the profile form, the mode switch (1.7). **Pictures to Ivan first**, the switch placement with P1–P3 | 🎨 Design Lead assigns (🧩 files) | `ui-inventory --grow`, layout and a11y lint, `nav-back`, `typing-survives`, `form-draft` for the profile form; **consent screen: every box unticked on open**; the link renders as its domain with `rel="noopener noreferrer"` and no request to it; the switch: C1–C6 of 1.7, `state-persists` row for `coachMode`, absent without the role, the same key in old design and beta; e2e below |
 | 7 | Offers: template, accept as a copy, `ST.coaching.dec`, `SYNC_DECISIONS` entry | 🏋 (`domain/coaching-offer.js`, plan screens), 🛡 (`data/sync.js`) | **sync on two devices**: accept on A, B does not ask and holds one program; decline travels; an old push cannot undo an answer; `sync-picks` row; `reads-dont-write` |
 | 8 | Change proposals: operations, `base`, stale | 🏋, 🛡 | property test: applying the operations equals the builder doing the same edits by hand; a stale base is never applied |
 | 9 | Notes and grades: server, then on the session and set | 🛡 (server), 🏋 (session screens) | author-only edit; target outside the projection → 404; push text carries no content; note survives a session edit |
 | 10 | Signals as pure functions (`domain/coaching-signals.js`) + sources rows | 🧠 with 🏋, 💊 | real-data cases worked by hand; silence under the data floor; a signal never exists for an ungranted category |
 | 11 | Coach dashboard, phone. **Pictures first** | 🎨 Design Lead (new `ui/screen-coaching*.js`) | lints, inventory, `state-persists` for sort and period |
-| 12 | Desktop wide layout. **Opus concept and Ivan's yes first** | 🎨 Design Lead (kit, CSS) | layout lint gains a wide viewport |
+| 12 | Desktop: the three-pane workspace, the compliance grid, builder drag / copy week / shortcuts, the sidebar mode switch (5.1). **Opus concept and Ivan's yes first** | 🎨 Design Lead (kit, CSS), 🏋 (builder) | **layout-lint at 1024, 1280 and 1440 wide**, both modes and both languages (no pane overflow, nothing past the edge, no sideways scroll); **keyboard navigation**: a probe does a whole task with the keyboard only (pick an athlete, open a day, write a note, copy a week as an offer), Tab order, visible focus, shortcuts silent in a field; **a11y-lint at desktop widths** in dark and light, the grid's cells named ("Mon, done"); `desktop.test.js` still holds the athlete view |
 | 13 | **End-to-end through `test/probe.js`**: two real accounts — invite, accept, grant, coach reads, log shows it, offer, accept, sync to a second device, note, revoke, coach sees nothing after a real reload. Then `SECURITY.md`, `ARCHITECTURE.md`, privacy and terms pages | 🛡 | the e2e itself; `docs-match-code` |
 
 Order that cannot change: 0 before 6 (no consent screen without its legal text); 1 → 2 → 3 → 4 before any screen;
@@ -431,5 +652,6 @@ Order that cannot change: 0 before 6 (no consent screen without its legal text);
 
 ## 9. What this spec does not decide
 
-The look of any screen; the legal wording; prices; coaching for under-18s; photos for a coach; AI for coaches; the
+The look of any screen; the legal wording; prices, paid tiers and billing (only that the limit is read from one place);
+a public coach directory; coaching for under-18s; photos for a coach; AI for coaches; the
 Stage 2 bike toolkit itself (another audit covers that gap) — only that it fits these entities.
