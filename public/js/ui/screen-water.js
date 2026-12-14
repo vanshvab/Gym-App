@@ -39,30 +39,40 @@ function waterCard(){
   return h+'</div>';
 }
 
-/* The week: seven thin bars in one line, the share of the goal drunk, a day at the goal full and in the ok tone.
-   Today's bar is outlined. A bar is a button: a tap shows that day's figure in the line under the bars (kept as a
-   view choice, water.day, so it survives iOS stopping the app), and that line opens the day on the food screen —
-   which is what a bar did before. With no bar tapped the line is the average of the finished days and on how
-   many of them the goal was reached (waterSummary). A day with no entry has an empty track: no data, not zero. */
+/* The week (Ivan's pick, 14 Dec 08:39, variant A): one ring per day, like Apple Fitness — the weekday over it, the
+   date in it, the share of the goal under it. A ring closes at the goal and turns the ok tone; past the goal a second
+   lap is drawn in its own tone. A day with no entry has no ring, only a dot: no data, not zero. Today's weekday is
+   bold; a tapped day gets a light chip (a view choice, water.day, so it survives iOS stopping the app) and the line
+   under the week says that day's figure against the goal; that line opens the day on the food screen. With nothing
+   tapped the line is the average of the finished days and on how many the goal was reached (waterSummary). */
+const WR_R=13, WR_C=2*Math.PI*WR_R;
 const waterTapDay=()=>viewOf('water.day','');
 function waterTap(d){viewSet('water.day',waterTapDay()===d?'':d);render()}
+const waterPct=f=>fmtNum(Math.round(f*100))+'%';
+function waterRing(f){
+  const arc=(x,cls)=>'<circle cx="16" cy="16" r="'+WR_R+'" class="'+cls+'" stroke-dasharray="'+(WR_C*x).toFixed(1)+' '+WR_C.toFixed(1)+'" transform="rotate(-90 16 16)"/>';
+  return'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="'+WR_R+'" class="wrt"/>'+
+    arc(Math.min(1,f),'wrf'+(f>=1?' hit':''))+(f>1?arc(Math.min(1,f-1),'wro'):'')+'</svg>';
+}
 function waterWeekHtml(open,goal){
   const days=waterWeek(), u=waterUnitName(), tap=waterTapDay(), picked=days.find(x=>x.date===tap);
   let h='<div class="wwk"><div class="wweek">';
   days.forEach(function(x){
-    const wd=new Date(x.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
-    const hit=goal>0&&x.ml>=goal;
+    const dt=new Date(x.date+'T00:00:00'), wd=dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
+    const f=goal>0&&x.has?x.ml/goal:0, hit=goal>0&&x.ml>=goal;
     const lab=x.has?t('food.waterBarDay',{day:wd,v:fmtNum(waterFrom(x.ml)),u:u}):t('food.waterBarNone',{day:wd});
     h+='<button class="wd'+(x.today?' today':'')+(hit?' hit':'')+(x.date===tap?' on':'')+'" onclick="waterTap(\''+x.date+'\')" aria-label="'+esc(lab)+'" aria-pressed="'+(x.date===tap)+'"'+
        (x.date===open?' aria-current="date"':'')+'>'+
-      '<span class="wdt">'+(x.has?'<span class="wdf'+(hit?' hit':'')+'" style="height:'+(goal>0?Math.min(1,x.ml/goal)*100:0).toFixed(0)+'%"></span>':'')+'</span>'+
-      '<span class="wdn">'+esc(wd.slice(0,2))+'</span></button>';
+      '<span class="wdn">'+esc(wd.slice(0,2))+'</span>'+
+      '<span class="wdr'+(x.has?'':' none')+'">'+(x.has?waterRing(f):'')+'<b class="num">'+dt.getDate()+'</b></span>'+
+      '<span class="wdp num">'+(x.has&&goal>0?esc(waterPct(f)):'·')+'</span></button>';
   });
   h+='</div>';
   if(picked){
-    const name=new Date(picked.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'short'});
+    const name=new Date(picked.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
     h+='<button class="wsum wopen" onclick="pickDay(\''+picked.date+'\')"><span>'+esc(name)+'</span>'+
-      '<b class="num wdv">'+(picked.has?esc(fmtNum(waterFrom(picked.ml)))+' '+esc(u):'—')+'</b>'+icon('fwd',14)+'</button>';
+      '<b class="num wdv">'+(picked.has?esc(goal>0?t('water.dayOfGoal',{v:fmtNum(waterFrom(picked.ml)),goal:fmtNum(waterFrom(goal)),u:u,pct:waterPct(picked.ml/goal)})
+        :fmtNum(waterFrom(picked.ml))+' '+u):'—')+'</b>'+icon('fwd',14)+'</button>';
   }else{
     const s=waterSummary();
     if(s)h+='<div class="wsum">'+esc(t('water.weekLine',{avg:fmtNum(waterFrom(s.avg)),u:u,hit:s.hit,n:s.n}))+'</div>';
