@@ -569,7 +569,7 @@ function viewLog(){
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',18)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
-    if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
+    if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span class="k-note">'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);

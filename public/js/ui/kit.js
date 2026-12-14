@@ -406,6 +406,9 @@ function uiTile(o){
     (sub?'<span class="k-tls">'+esc(sub)+'</span>':'')+(none||err?'':uiTileViz(o.viz))+'</button>';
 }
 function uiField(o){
+  if(o.rows)return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
+    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.place?' placeholder="'+esc(tr(o.place))+'"':'')+
+    (o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+'>'+esc(o.value==null?'':String(o.value))+'</textarea></label>';
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
     '<input type="'+(o.type||'text')+'"'+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
