@@ -1,4 +1,5 @@
 /* OVERHUMAN — speed budget of the tabs, on the owner's real history
+   @serial: it times each draw against the cost of copying the state; with two other browsers beside it the copy and the draw are slowed unequally (14 Dec: train read 3.2 copies under load, under 3 alone)
 
    Ivan, 11 Dec (iPhone, beta, English): "the app is slow, it lags, pages
    jump"; the target: a tab change that looks instant, a tap with no long
