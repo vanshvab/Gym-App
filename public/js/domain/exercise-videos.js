@@ -34,6 +34,14 @@
    on YouTube at the check, so a reviewer can see what was matched)}.
    Rule 12 (hierarchy): every entry here was matched by looking at it.
 
+   Audit, 14 Dec (Ivan: check every exercise, nothing invented): all 206
+   entries checked again the same way; 11 showed another variant and were
+   taken out to EXVID_NONE with what the clip showed; two of
+   them matched a movement of their own exactly and moved there (the
+   kettlebell goblet clip, the one-arm cable rear delt clip). The verdict for each
+   id is in test/fixtures/video-check.json, and the test holds EXVID to
+   exactly that file's 'ok' set.
+
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
 const EXVID_CHANNELS={
@@ -66,11 +74,9 @@ const EXVID={
   s_bench_press:{videoId:'gMgvBspQ9lk',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Medium Grip Bench Press"},
   s_bent_over_dumbbell_row:{videoId:'5PoEksoJNaw',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Two Arm Dumbbell Row"},
   s_bicycle_crunch:{videoId:'wnuLak2onoA',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"AB EXERCISE - How to do a bicycle crunch"},
-  s_bodyweight_calf_raise:{videoId:'__qfDhdByMY',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Stair Calves"},
   s_bodyweight_lunge:{videoId:'g8-Ge9S0aUw',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Forward Lunge"},
   s_bodyweight_squat:{videoId:'l83R5PblSMA',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Leg exercise - How to bodyweight squat"},
   s_box_jump:{videoId:'k7dmYdknbac',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Box Jumps"},
-  s_bulgarian_split_squat:{videoId:'TEXl2b3__S4',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Bulgarian Split Squats"},
   s_burpee:{videoId:'1yPltRIm59E',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Burpees"},
   s_cable_chest_press:{videoId:'sh92B-_2O48',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Cable Chest Press"},
   s_cable_crunch:{videoId:'6GMKPQVERzw',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Rope Crunch"},
@@ -78,7 +84,6 @@ const EXVID={
   s_cable_fly:{videoId:'4mfLHnFL0Uw',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Flye"},
   s_cable_front_raise:{videoId:'vtH93qBItdk',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Cable Front Raise"},
   s_cable_pull_through:{videoId:'pv8e6OSyETE',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Pull Through"},
-  s_cable_rear_delt_fly:{videoId:'er15V96hG5U',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Cable Rear Delt Flyes"},
   s_cable_shrug:{videoId:'YykmcX2b-LY',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Cable Shrug"},
   s_cable_upright_row:{videoId:'qr3ziolhjvQ',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Upright Row"},
   s_cable_wrist_curl:{videoId:'WVAaKJvToe0',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Wrist Curl"},
@@ -89,18 +94,15 @@ const EXVID={
   s_close_grip_bench_press:{videoId:'FiQUzPtS90E',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Narrow Grip Bench Press"},
   s_close_grip_lat_pulldown:{videoId:'IjoFCmLX7z0',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Close Grip Lat Pulldown"},
   s_concentration_curl:{videoId:'llD6MImgqe8',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Concentration Curls"},
-  s_curtsy_lunge:{videoId:'2EyH9MN7hYE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Curtsy Lunge"},
   s_dead_bug:{videoId:'ZSYRZKYOf28',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Deadbug Demo: How To Do Deadbugs & Form Tips"},
   s_deadlift:{videoId:'AweC3UaM14o',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Deadlift"},
   s_decline_dumbbell_fly:{videoId:'7NlIkLqcgnw',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Decline Dumbell Fly"},
   s_decline_dumbbell_press:{videoId:'4R_GwRhG0rY',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Decline Dumbbell Press"},
   s_decline_push_up:{videoId:'QBlYp-EwHlo',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Decline Push Up"},
-  s_decline_sit_up:{videoId:'DAnTf16NcT0',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Slant Board Situp"},
   s_deficit_deadlift:{videoId:'X-uKkAukJVA',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Deficit Deadlift"},
   s_deficit_push_up:{videoId:'gmNlqsE3Onc',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Deficit Pushup"},
   s_diamond_push_up:{videoId:'K8bKxVcwjrk',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Diamond Push up"},
   s_dip:{videoId:'4LA1kF7yCGo',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Dip"},
-  s_donkey_kick:{videoId:'EtSJ8rwm5M8',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Donkey Kicks"},
   s_dumbbell_bench_press:{videoId:'YQ2s_Y7g5Qk',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Flat Dumbbell Bench Press"},
   s_dumbbell_curl:{videoId:'MtXdEcW3Eog',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Double Arm Curl (Dumbbell Bicep Curl)"},
   s_dumbbell_floor_press:{videoId:'T0Y3OBF1bNI',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Dumbbell Floor Press"},
@@ -118,12 +120,10 @@ const EXVID={
   s_dumbbell_upright_row:{videoId:'Ub6QruNKfbY',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Dumbbell Upright Row"},
   s_ez_bar_preacher_curl:{videoId:'sxA__DoLsgo',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"EZ Bar Preacher Curl"},
   s_face_pull:{videoId:'-MODnZdnmAQ',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Rope Facepull"},
-  s_farmers_walk:{videoId:'8OtwXwrJizk',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Farmer's Walk (Farmer's Carry)"},
   s_front_raise:{videoId:'hRJ6tR5-if0',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Dumbbell Front Raise"},
   s_front_squat:{videoId:'HHxNbhP16UE',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Front Squat"},
   s_glute_bridge:{videoId:'tqp5XQPpTxY',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Glute Bridge"},
   s_glute_ham_raise:{videoId:'SBGYSfoqyfU',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Glute Ham Raise"},
-  s_goblet_squat:{videoId:'zBV3ceGyAxw',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Goblet squat"},
   s_good_morning:{videoId:'dEJ0FTm-CEk',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"High Bar Good Morning"},
   s_gorilla_row:{videoId:'01z4jm3ClZc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Gorilla Rows"},
   s_hack_squat:{videoId:'rYgNArpwE7E',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Hack Squat"},
@@ -146,6 +146,7 @@ const EXVID={
   s_jump_squat:{videoId:'BRfxI2Es2lE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Jump Squat"},
   s_jumping_jack:{videoId:'ttVmvj88Zwc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Jumping Jacks"},
   s_jumping_lunge:{videoId:'O-rntsAALBo',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Jumping Lunges"},
+  s_kettlebell_goblet_squat:{videoId:'zBV3ceGyAxw',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-14',how:'title+frames',title:"How To Do A Goblet squat"},
   s_kettlebell_swing:{videoId:'6A0yJetx7hg',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Kettlebell Swing Correctly"},
   s_knee_push_up:{videoId:'X9sGmsGYYE0',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Press Up From Knees (Modified Press Up)"},
   s_landmine_chest_press:{videoId:'6sH6vyWduNU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Landmine Chest Press"},
@@ -162,7 +163,6 @@ const EXVID={
   s_machine_glute_kickback:{videoId:'NLDBFtSNhqg',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Machine Glute Kickback"},
   s_machine_high_row:{videoId:'gg5hwJuv6KI',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Hammer High Row"},
   s_machine_hip_thrust:{videoId:'ZSPmIyX9RZs',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Machine Hip Thrust"},
-  s_machine_lateral_raise:{videoId:'0o07iGKUarI',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Machine Lateral Raise"},
   s_machine_low_row:{videoId:'opjbouBmUWg',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Hammer Low Row"},
   s_machine_pullover:{videoId:'oxpAl14EYyc',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Machine Pullover"},
   s_machine_shoulder_press:{videoId:'WvLMauqrnK8',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Machine Shoulder Press"},
@@ -177,7 +177,6 @@ const EXVID={
   s_overhead_press:{videoId:'G2qpTG1Eh40',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Standing Barbell Shoulder Press"},
   s_overhead_squat:{videoId:'hwTmhZs0jSY',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do An Overhead Squat"},
   s_pec_deck:{videoId:'O-OBCfyh9Fw',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Pec Deck Flye"},
-  s_pendlay_row:{videoId:'Wv7f0uIKh8o',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Pendlay Row"},
   s_pike_push_up:{videoId:'9NLyrC2joJs',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Pike Push up"},
   s_pistol_squat:{videoId:'TvYYJMAGtcA',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Pistol Squats"},
   s_plank:{videoId:'Ff4_A3y7JR0',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Front Plank"},
@@ -206,11 +205,11 @@ const EXVID={
   s_seated_overhead_press:{videoId:'IuzRCN6eG6Y',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Seated Barbell Shoulder Press"},
   s_side_plank:{videoId:'KzEakx0Oja8',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Side Plank"},
   s_single_arm_cable_pushdown:{videoId:'Cp_bShvMY4c',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Single Arm Pushdown"},
+  s_single_arm_cable_rear_delt_fly:{videoId:'er15V96hG5U',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-14',how:'title+frames',title:"How To Do Cable Rear Delt Flyes"},
   s_single_arm_dumbbell_row:{videoId:'DMo3HJoawrU',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Single Arm Supported Dumbbell Row"},
   s_single_arm_kettlebell_swing:{videoId:'sxtfgmzhXvE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A One Arm Kettlebell Swing"},
   s_single_arm_lat_pulldown:{videoId:'LPahgWM7eUU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Single Lat Pulldowns"},
   s_single_leg_calf_raise:{videoId:'_gEx2ijsmNM',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Single Leg Stair Claves"},
-  s_single_leg_dumbbell_hip_thrust:{videoId:'CSXVj047Ss4',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Single Leg DB Hip Thrust"},
   s_single_leg_extension:{videoId:'82IuSLk5zNc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Single Leg Extension"},
   s_single_leg_glute_bridge:{videoId:'sVfp4LN9niA',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do A Single Leg Glute Bridge"},
   s_single_leg_hip_thrust:{videoId:'1u-b25VJVFU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Single Leg Hip Thrusts"},
@@ -266,7 +265,18 @@ const EXVID_NONE={
   s_pallof_press:'the Pallof press clip found uses a band; the card describes a cable',
   s_sumo_squat:'the sumo squat clips found use a barbell; the card describes one dumbbell (the barbell clip is on Barbell Sumo Squat)',
   s_neck_curl:'no clip from a source on the list',
-  s_neck_extension:'no clip from a source on the list'
+  s_neck_extension:'no clip from a source on the list',
+  s_bodyweight_calf_raise:'audit 14 Dec, the clip that was here was wrong: the lifter holds a weight plate in one hand: a loaded stair calf raise, not the bodyweight one the card describes',
+  s_bulgarian_split_squat:'audit 14 Dec, the clip that was here was wrong: no load: hands clasped at the chest, body weight only; the card is the dumbbell Bulgarian split squat',
+  s_cable_rear_delt_fly:'audit 14 Dec, the clip that was here was wrong: one arm pulling one cable across the body; the card describes two crossed cables pulled out with both arms',
+  s_curtsy_lunge:'audit 14 Dec, the clip that was here was wrong: no load: hands on the hips, body weight only; the card is the dumbbell curtsy lunge',
+  s_decline_sit_up:'audit 14 Dec, the clip that was here was wrong: the lifter holds a weight plate on the chest: a loaded decline sit-up, not the bodyweight one the card describes',
+  s_donkey_kick:'audit 14 Dec, the clip that was here was wrong: the working leg opens almost straight up and back (a straight-leg kickback); the card keeps the knee bent and lifts it',
+  s_farmers_walk:'audit 14 Dec, the clip that was here was wrong: carries two kettlebells; the card describes a dumbbell in each hand',
+  s_goblet_squat:'audit 14 Dec, the clip that was here was wrong: holds a kettlebell at the chest; the card describes one dumbbell',
+  s_machine_lateral_raise:'audit 14 Dec, the clip that was here was wrong: a standing plate-loaded raise machine gripped by handles; the card describes a seated machine with pads on the outsides of the arms',
+  s_pendlay_row:'audit 14 Dec, the clip that was here was wrong: the bar stays in the air around knee height with the torso at about 45 degrees: a bent-over row, not a row that starts every rep from the floor with the torso horizontal',
+  s_single_leg_dumbbell_hip_thrust:'audit 14 Dec, the clip that was here was wrong: shoulders on the floor, not on a bench: the single-leg dumbbell glute bridge, not the hip thrust the card describes'
 };
 
 const EXVID_HOST='https://www.youtube-nocookie.com/embed/';
