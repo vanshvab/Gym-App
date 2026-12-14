@@ -1,5 +1,5 @@
 {
- "next": 87,
+ "next": 88,
  "tickets": [
   {
    "n": 86,
@@ -9,6 +9,15 @@
    "base": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947",
    "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
    "at": 1797254492822
+  },
+  {
+   "n": 87,
+   "id": "vm-29126-1797256141817",
+   "who": "vm:29126",
+   "head": "835650bfb777a05481826c43896e8504d3b6743f",
+   "base": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947",
+   "subject": "Food Diary: one open day for the whole screen - the water week no longer keeps its own pick (Ivan, 14 Dec 14:04: diary on Sunday, water week chip on Monday, 'not in sync'). Its chip is the diary's open day; a tap on a ring opens that day in the diary (pickDay), so the strip, the card header and the chip move together; the line under the week is the week summary. water.day view choice and its line are gone (the header already shows the open day's figure); water-week test: chip follows a tap and a strip pick (mutation: chip on today only -> red)",
+   "at": 1797256142993
   }
  ],
  "holder": {
