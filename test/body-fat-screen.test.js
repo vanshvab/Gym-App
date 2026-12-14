@@ -61,7 +61,13 @@ const WORDS={
         ok(!need[k].num,k+' still shows a percentage');
       });
     });
-    /* Tape + photo + weight: the combined estimate is the main number, each source under it, a line for each. */
+    /* Tape + photo + weight: the combined estimate is the main number, each source under it, a line for each.
+       The readings are carried along the weight TREND (14 Dec), not the weigh-ins. Weigh-ins 86 (1 Dec) and
+       85 (6 Dec), a straight line between them, t += 0.25·(v − t) a day: 86, 85.95, 85.86, 85.75, 85.61, 85.46.
+       Tape 21.0 % at 86 → 85.46: FM 18.06, fat share 18.06/28.46 = 0.6346, −0.54 kg → FM 17.717 → 20.73 %,
+         se √(3.5² + (0.25·0.54/85.46·100)²) = 3.504.
+       Photo 15 % at 85.61 → 85.46: FM 12.84, share 0.5525, −0.15 → 12.757 → 14.93 %, se 4.000.
+       (20.73/3.504² + 14.93/4²)/(1/3.504² + 1/4²) = 2.622/0.14397 = 18.21 → 18.2 %; 5.8 apart → "6 points". */
     const comb=await p.page.evaluate(function(){
       closeSheet();ST.profile.sex='m';ST.profile.height=181;
       ST.profile.ms=[{date:'2026-11-01',neck:40,abdomen:94},{date:'2026-12-01',neck:40,abdomen:94}];
@@ -71,11 +77,11 @@ const WORDS={
       return{main:c.querySelector('.bhead b.num').innerText,rows:[...c.querySelectorAll('.bfparts .k-row')].length,
         lines:c.querySelectorAll('.bfchart svg.chart path').length,keys:c.querySelectorAll('.bflegend .bfkey').length,txt:c.innerText};
     });
-    t(lang+': tape + photo + weight: 18.1 % (worked by hand in test/bodyfat.test.js) is the main number, both sources and the gap under it, three lines on the chart',function(){
-      ok(/^18[,.]1/.test(comb.main),'main number '+comb.main);
+    t(lang+': tape + photo + weight: 18.2 % along the weight trend (worked by hand above) is the main number, both sources and the gap under it, three lines on the chart',function(){
+      ok(/^18[,.]2/.test(comb.main),'main number '+comb.main);
       ok(comb.rows>=2,'rows '+comb.rows); is([comb.lines,comb.keys],[3,3]);
       ok(/13[–-]17/.test(comb.txt),'the photo range is not shown: '+comb.txt);
-      ok(new RegExp(lang==='uk'?'розходяться на 6 пунктів':'disagree by 6 points').test(comb.txt),'the 5.5-point gap is not said: '+comb.txt);
+      ok(new RegExp(lang==='uk'?'розходяться на 6 пунктів':'disagree by 6 points').test(comb.txt),'the 5.8-point gap is not said: '+comb.txt);
     });
     /* Ivan, 7 Dec: last time's values in the new check-in's fields looked like typed ones. */
     await p.page.evaluate("msSheet()");await p.page.waitForSelector('#ms_waist');

@@ -122,27 +122,28 @@ const BF_FRAC_ERR=0.25;          // ± share of the weight change that is fat
 const BF_GAP=5;                  // points apart: said, never averaged silently
 
 const bfDays=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
-/* The weigh-in nearest a day, within three days of it, or null. */
-function bfWeightOn(bw,date){
-  let best=null,bd=4;
-  (bw||[]).forEach(function(b){
-    if(!b||typeof b.date!=='string'||!(+b.kg>25))return;
-    const d=Math.abs(bfDays(b.date,date));
-    if(d<bd){bd=d;best=+b.kg}
-  });
-  return best;
-}
+/* The weight a reading is carried along is the weight TREND on each of the
+   two days (o.wt, a day → kg; the screen hands in the trend the app draws,
+   trendSeries in domain/nutrition.js), never one weigh-in. A single weigh-in
+   moves a kilo or two a day with water and food in the gut; read as a change
+   in weight it moved the estimate with it — about half a point a kilo — so
+   on the owner's card the number went 14.x → 15.1 % overnight with no new
+   reading while the trend was falling 0.3 kg a week, and on a day with no
+   weigh-in within three days it fell back to the reading as taken (Ivan,
+   14 Dec). With no trend on either day nothing is carried. */
+const bfKg=v=>typeof v==='number'&&isFinite(v)&&v>25?v:null;
 /* A percentage measured at weight wThen, brought to weight wNow. */
 function bfCarry(bf,wThen,wNow){
   const fm=bf/100*wThen, share=fm/(fm+BF_FORBES_C);
   return (fm+share*(wNow-wThen))/wNow*100;
 }
-/* Everything known on day `asOf`: o = {sex, height, ms, photos, bw, asOf}.
+/* Everything known on day `asOf`: o = {sex, height, ms, photos, wt, asOf},
+   wt(day) = the weight trend that day in kg, or null.
    Returns null when there is no reading at all, else
    {bf, se, parts:[{kind:'tape'|'photo', date, v, se, at, carried}], gap, apart}
    where `v` is the reading as taken and `at` the reading brought to asOf. */
 function bfCombine(o){
-  const asOf=o.asOf, wNow=bfWeightOn(o.bw,asOf), parts=[];
+  const asOf=o.asOf, wt=typeof o.wt==='function'?o.wt:()=>null, wNow=bfKg(wt(asOf)), parts=[];
   const within=d=>d<=asOf&&bfDays(d,asOf)<=BF_CARRY_DAYS;
   const tape=bfSeries(o.sex,o.height,o.ms).find(x=>within(x.date));
   if(tape)parts.push({kind:'tape',date:tape.date,v:tape.bf,se:BF_ERR[o.sex]});
@@ -151,7 +152,7 @@ function bfCombine(o){
   if(ph)parts.push({kind:'photo',date:ph.date,v:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
   if(!parts.length)return null;
   parts.forEach(function(p){
-    const wThen=bfWeightOn(o.bw,p.date);
+    const wThen=bfKg(wt(p.date));
     if(wNow&&wThen&&p.date!==asOf){
       p.at=bfCarry(p.v,wThen,wNow); p.carried=true;
       const e=BF_FRAC_ERR*Math.abs(wNow-wThen)/wNow*100;
@@ -166,12 +167,15 @@ function bfCombine(o){
   return{bf:r1(sv/sw),se:r1(Math.sqrt(1/sw)),parts:parts,gap:gap,apart:gap!=null&&gap>BF_GAP};
 }
 /* The three lines for the chart, oldest first: each reading on its own day,
-   and the combined estimate on every day either was taken. */
+   and the combined estimate on every day either was taken and on `asOf`, so
+   the line ends on the number the card shows — the same bfCombine, the same
+   trend. */
 function bfLines(o){
   const tape=bfSeries(o.sex,o.height,o.ms).map(x=>({date:x.date,v:x.bf})).reverse();
   const photo=(o.photos||[]).filter(r=>Number.isFinite(r.lo)&&Number.isFinite(r.hi)).map(r=>({date:r.date,v:(r.lo+r.hi)/2}))
     .sort((a,b)=>a.date<b.date?-1:1);
   const days=Array.from(new Set(tape.concat(photo).map(x=>x.date))).sort();
+  if(o.asOf&&days.length&&o.asOf>days[days.length-1])days.push(o.asOf);
   const comb=days.map(d=>{const c=bfCombine(Object.assign({},o,{asOf:d}));return c?{date:d,v:c.bf}:null}).filter(Boolean);
   return{tape,photo,comb};
 }

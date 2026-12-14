@@ -3423,6 +3423,9 @@ html.kb body{padding-bottom:0}
 .k-label{font-weight:500}
 .k-sub{font-size:var(--fs-xs);color:var(--fg-3)}
 .k-value{flex:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg-2);font-size:var(--fs-sm)}
+/* A value that carries numbers wraps onto a second line, never an ellipsis (rule 12): uiRow {cls:'k-wrapv'}. */
+.k-row.k-wrapv .k-label,.k-row.k-wrapv .k-value{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.k-row.k-wrapv .k-value{flex:0 1 auto;max-width:60%;text-align:right}
 .k-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
 .k-tile{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;padding:var(--sp-3) var(--sp-4);background:var(--tile);border-radius:var(--r)}
 .k-tlabel{font-size:var(--fs-sm);color:var(--fg-2)}

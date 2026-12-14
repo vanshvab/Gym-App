@@ -177,7 +177,15 @@ function msSite(k){
    Under it, each source as it was taken; on the chart, a line for each and
    one for the combined. With nothing to go on it asks for the one missing
    piece. */
-const bfInput=asOf=>({sex:SEX(),height:HEIGHT(),ms:ST.profile.ms,photos:Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[],bw:ST.profile.bw,asOf:asOf||today()});
+/* wt: the weight trend the app draws (trendSeries), long enough to reach the
+   oldest reading the chart shows; a reading is carried along it, never along
+   one weigh-in (bfCombine). */
+function bfInput(asOf){
+  const ms=Array.isArray(ST.profile.ms)?ST.profile.ms:[], ph=Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[];
+  const d0=ms.concat(ph).map(r=>r&&r.date).filter(isDay).sort()[0], to=asOf||today();
+  const ser=d0?trendSeries(Math.min(800,Math.max(30,bfDays(d0,today())+1))):[];
+  return{sex:SEX(),height:HEIGHT(),ms:ms,photos:ph,wt:d=>trendAt(ser,d),asOf:to};
+}
 const bfOne=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
 function bodyFat(){
   const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), c=bfCombine(bfInput());
@@ -196,7 +204,7 @@ function bodyFat(){
       value:p.kind==='tape'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
   });
   const wp=typeof weightPace==='function'?weightPace():null;
-  if(wp)rows.push(uiRow({label:t('body.aiWeight'),value:weightPaceText(wp)}));
+  if(wp)rows.push(uiRow({label:t('body.aiWeight'),value:weightPaceText(wp),cls:'k-wrapv'}));
   h+='<div class="bfparts">'+uiList(rows)+'</div>';
   if(c.apart)h+='<p class="sm bfaiwarn">'+esc(t('body.aiApart',{n:Math.round(c.gap)}))+'</p>';
   if(s.delta!=null&&!both)h+='<p class="sm bfdelta">'+
