@@ -26,10 +26,11 @@ The history of this area before Claude Code is in `food-design-d.md`.
     `pfWhenSheet` placed in docs/redesign/ia.md § 9.
 
 - Food page bar, option A (Ivan, 14 Dec: «Надто багато всього.» → picked A; «При свайпі має згортатись клавіатура, щоб
-  бачити весь екран. Так як в макрофактор»). Branch `foodui-bar`, not shipped (the coordinator ships it).
+  бачити весь екран. Так як в макрофактор»; on the final pictures «Гарно. Мені подобається все крім локації =?? Гр»,
+  then V1 of the grams: «Це крута реалізація, публікуй»). Shipped from branch `foodui-bar`.
   - One line in the bar: the amount field, the unit at its end (`#pf_ub`, "serving ⌄", aria "Unit: serving (140 g)")
-    opening `pfUnitSheet()` (every unit, ticked; `pfUnitPick(i)`), grey "= 140 g" under it (`#pf_geq`, `pfGeq`), and
-    "Add". The unit chips are gone from the page; every unit is in the sheet. Picking a unit keeps `pfUnit`'s rule
+    opening `pfUnitSheet()` (every unit, ticked; `pfUnitPick(i)`); the grams dim inside that button after the unit,
+    "serving · 140 g" (`#pf_geq`, `pfGeq`, key `food.geqIn`; empty and hidden for g/ml; V1, Ivan 14 Dec), and "Add". The unit chips are gone from the page; every unit is in the sheet. Picking a unit keeps `pfUnit`'s rule
     (1 of a unit, 100 g/ml).
   - A shop's serving says its grams the language's way: `unitShown()` ("140g" → "140 g" / "140 г").
   - Swipe: kit.js `padDragBind()` (bound by `padOpen`, for every pad screen): a vertical drag of the page, not of the
@@ -43,7 +44,7 @@ The history of this area before Claude Code is in `food-design-d.md`.
   - Tests: `test/food-bar.test.js` (new), food-page (regression "full composition is closed when the food opens"),
     number-pad, pages, food-card-steady, food-unit-shown, food-when updated. Inventory: renames "Add at #" → "Add"
     (portion, portion-full) and `portion-full|button|serving (#g)` → `sheet:food unit pack|button|serving (# g)`, with
-    Ivan's yes of 14 Dec as relayed by the coordinator; lint sheets `sheet:food unit`, `sheet:food unit pack`,
+    Ivan's yes of 14 Dec («Гарно. Мені подобається все…»); lint sheets `sheet:food unit`, `sheet:food unit pack`,
     `sheet:food dri`; ia.md § 9.
 
 ## Decisions
@@ -55,13 +56,10 @@ The history of this area before Claude Code is in `food-design-d.md`.
 ## Open
 - Two times for one meal: the When sheet lists a meal at its FIRST entry's time (moveFood), while opening from the
   meal's "+ Add" uses its LAST entry's time (existing `addToMeal`). Changing "+ Add" is a logic change: ask Ivan.
-- layout-lint is red on one new line, `portion-full|tight|…p.tiny.dim / …input#pf_q (max/uk gap 6.1)`: the ratio line
-  passing under the fixed bar at one scroll position. Not reproduced outside the full lint run (scroll 0 there puts the
-  line behind the bar). Exempting the bar overlay in the lint's `tight` rule was refused as weakening a check; the
-  baseline may not grow. Needs the coordinator's decision.
-- The grams line under the amount keeps its height when grams are picked (empty), so switching units moves nothing
-  (food-card-steady).
-- The key `food.addAtT` is no longer used (option A); left in strings.
+- layout-lint's `tight` rule does not know the bottom bar covers the page: with the pad up a paragraph lying behind the
+  bar within 8 px of its field is flagged (it happened with the two-line bar: the ratio line 7 px under the amount
+  field on Pro Max). V1's one-line bar covers it and the lint is green; a change to the rule was refused as weakening
+  a check. If it fires again on this screen, it is that geometry, not spacing.
 - Sodium's bar is the minerals group colour (`var(--pink,#f472b6)`; `--pink` and `--violet` are not defined tokens, so
   the fallbacks draw). There is no over-100 % rule in `pfMore` — nothing turns a nutrient warn/bad. Not changed: a new
   rule for upper limits (sodium's 2300 mg is a reduction target) is a logic change for Ivan.

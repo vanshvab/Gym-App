@@ -39,11 +39,16 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const kcal=()=>ev(()=>document.querySelector('#pf_body').textContent.replace(/\s/g,'').match(/([\d,]+)kcal/)[1].replace(/,/g,''));
 
   await open();
-  await t('the bar is one line: the amount with its unit at the end, the grams under it, a short Add — no row of unit chips',async()=>{
+  /* Ivan picked V1, 14 Dec («Гарно. Мені подобається все крім локації =?? Гр» → «Це крута реалізація, публікуй»):
+     the grams dim after the unit, inside the unit button — no line of their own under the field. */
+  await t('the bar is one line: the amount, then the unit with its grams in it ("serving · 140 g", whole), a short Add — no row of unit chips, no line under',async()=>{
     const r=await ev(()=>{const f=document.querySelector('.k-bar .fdamt').getBoundingClientRect(),a=document.querySelector('#pf_add').getBoundingClientRect();
-      return{chips:!!document.querySelector('.k-bar .fdunits'),unit:document.querySelector('#pf_ub').textContent.trim(),geq:document.querySelector('#pf_geq').textContent,
+      const ul=document.querySelector('#pf_ul'), ge=document.querySelector('#pf_geq'), b=document.querySelector('.k-bar').getBoundingClientRect();
+      return{chips:!!document.querySelector('.k-bar .fdunits'),inChip:!!document.querySelector('#pf_ub #pf_geq'),whole:ul.scrollWidth<=ul.clientWidth&&ge.scrollWidth<=ge.clientWidth,
+        chip:document.querySelector('#pf_ub').innerText.replace(/\s+/g,' ').trim(),
+        below:[...document.querySelectorAll('.k-bar *')].filter(e=>e.getBoundingClientRect().height>0&&e.getBoundingClientRect().top>=a.bottom).length,unit:document.querySelector('#pf_ul').textContent.trim(),geq:document.querySelector('#pf_geq').textContent,
         add:document.querySelector('#pf_add').textContent,oneLine:Math.abs((f.top+f.bottom)/2-(a.top+a.bottom)/2)<2,taps:[f.height>=44,a.height>=44,document.querySelector('#pf_ub').getBoundingClientRect().height>=44]}});
-    eq(r,{chips:false,unit:'serving',geq:'= 140 g',add:'Add',oneLine:true,taps:[true,true,true]});
+    eq(r,{chips:false,inChip:true,whole:true,chip:'serving · 140 g',below:0,unit:'serving',geq:'· 140 g',add:'Add',oneLine:true,taps:[true,true,true]});
     eq(await kcal(),'658','1 serving = 658 kcal');
   });
   await t('a drag of the page puts the pad away; what was typed stays; the whole page shows above the bar on the home-indicator inset',async()=>{
@@ -54,7 +59,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
       return{pad:!!document.getElementById('kpad'),padClass:document.documentElement.classList.contains('pad'),value:document.querySelector('#pf_q').value,kept:PFST.q,
         after:document.querySelector('#pf_day').getBoundingClientRect().bottom<=b.top,time:document.querySelector('#pf_t').getBoundingClientRect().top>=0,
         tab:getComputedStyle(document.getElementById('tabbar')).display,gap:Math.round(innerHeight-b.bottom),geq:document.querySelector('#pf_geq').textContent}});
-    eq(r,{pad:false,padClass:false,value:'2',kept:'2',after:true,time:true,tab:'none',gap:0,geq:'= 280 g'});
+    eq(r,{pad:false,padClass:false,value:'2',kept:'2',after:true,time:true,tab:'none',gap:0,geq:'· 280 g'});
   });
   await t('pulling the page down at the top does not bring the pad back; a tap on the amount does',async()=>{
     await ev(()=>window.scrollTo(0,0));
@@ -79,18 +84,18 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   });
   await t('picking pack from the sheet: 1 pack = 400 g = 1880 kcal, the unit and the grams follow, the pad is back on the amount',async()=>{
     await pg.tap('#scrim [data-u="2"]');await settle();
-    const r=await ev(()=>({sheet:!!SHEET,unit:document.querySelector('#pf_ub').textContent.trim(),q:document.querySelector('#pf_q').value,g:pfGrams(),geq:document.querySelector('#pf_geq').textContent,pad:!!document.getElementById('kpad')}));
-    eq(r,{sheet:false,unit:'pack',q:'1',g:400,geq:'= 400 g',pad:true});
+    const r=await ev(()=>({sheet:!!SHEET,unit:document.querySelector('#pf_ul').textContent.trim(),q:document.querySelector('#pf_q').value,g:pfGrams(),geq:document.querySelector('#pf_geq').textContent,pad:!!document.getElementById('kpad')}));
+    eq(r,{sheet:false,unit:'pack',q:'1',g:400,geq:'· 400 g',pad:true});
     eq(await kcal(),'1880');
     await ev(()=>savePortion());await settle();
     eq(await ev(()=>ST.food.log.map(x=>[x.unit,x.qty,x.g])),[['упаковка (400 г)',1,400]]);
   });
-  await t('grams from the sheet: 100 g, nothing on the "=" line (it would say the same twice), and the bar keeps its height',async()=>{
+  await t('grams from the sheet: 100 g, no grams in the unit button (they would say the same twice), and the bar keeps its height',async()=>{
     await open();
-    const h0=await ev(()=>Math.round(document.querySelector('.k-bar').getBoundingClientRect().height));
+    const h0=await ev(()=>document.querySelector('.k-bar').getBoundingClientRect().height.toFixed(1));
     await pg.tap('#pf_ub');await settle();await pg.tap('#scrim [data-u="0"]');await settle();
     eq(await ev(()=>[document.querySelector('#pf_ub').textContent.trim(),document.querySelector('#pf_q').value,pfGrams(),document.querySelector('#pf_geq').textContent,
-      Math.round(document.querySelector('.k-bar').getBoundingClientRect().height)]),['g','100',100,'',h0]);
+      getComputedStyle(document.querySelector('#pf_geq')).display,document.querySelector('.k-bar').getBoundingClientRect().height.toFixed(1)]),['g','100',100,'','none',h0]);
   });
   await t('leaving the food page brings the tab bar back',async()=>{
     await ev(()=>{padClose();NAV=[];setTab('food');render()});await settle();

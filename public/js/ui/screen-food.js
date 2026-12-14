@@ -1808,8 +1808,9 @@ function viewPortion(){
     '</div>';
   /* One slim line at the thumb (Ivan, 14 Dec: «Надто багато всього», option
      A): the amount with its unit at the end — a tap on the unit opens the
-     Unit sheet with every unit the food has — what that comes to in grams
-     under it, and Add. The time is the Time row's, up the page, so Add no
+     Unit sheet with every unit the food has, what that comes to in grams dim
+     after the unit (Ivan picked V1, 14 Dec: «Гарно. Мені подобається все крім
+     локації =?? Гр» → «Це крута реалізація, публікуй») — and Add. The time is the Time row's, up the page, so Add no
      longer repeats it. */
   const bar='<div class="pfbar pfslim grow"><div class="pfrow"><label class="fdamt grow">'+
       /* The app's own number pad (kit.js), not the system keyboard: no iOS
@@ -1818,23 +1819,21 @@ function viewPortion(){
       uiPadField({id:'pf_q',value:PFST.q,label:tr('Кількість'),oninput:'pfCalc()',sug:PFST.sug,max:8,attrs:' data-done="savePortion"'})+
       '<input type="hidden" id="pf_u" value="'+u+'">'+
       (units.length>1?'<button type="button" class="pfusfx" id="pf_ub" aria-haspopup="dialog" aria-label="'+esc(t('food.unitOf',{unit:tr(unitShown(units[u].n))}))+'" onclick="pfUnitSheet()">'+
-        '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span>'+icon('down',16)+'</button>'
+        '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span><span class="pfg num" id="pf_geq">'+esc(pfGeq(g))+'</span>'+icon('down',16)+'</button>'
        :'<span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span>')+'</label>'+
-    uiBtn(picking?t('food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div>'+
-    /* The grams line keeps its room when grams are picked and it has nothing to say: switching units moves nothing on the page. */
-    (units.length>1?'<div class="pfgeq num" id="pf_geq">'+esc(pfGeq(g))+'</div>':'')+'</div>';
+    uiBtn(picking?t('food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
 }
 /* The unit at the end of the amount: its name, without a weight it carries in
-   brackets — the line under the amount says the grams. */
+   brackets — the grams after it say the weight. */
 function pfUnitShort(n){
   const s=unitShown(n), m=/^(.*?)\s*\(\d[^)]*\)$/.exec(s);
   return tr(m?m[1]:s);
 }
-/* "= 280 г": what the amount comes to, for any unit that is not grams or millilitres. */
+/* "· 280 г" after the unit: what the amount comes to, for any unit that is not grams or millilitres. */
 function pfGeq(g){
   const u=PFU&&PFST?PFU[Math.min(PFST.u,PFU.length-1)]:null;
-  return!u||u.n==='г'||u.n==='мл'||!(g>0)?'':t('food.geq',{g:fmtNum(fnum(g))}); // cyr-ok the stored names of the gram and millilitre units (data, never shown)
+  return!u||u.n==='г'||u.n==='мл'||!(g>0)?'':t('food.geqIn',{g:fmtNum(fnum(g))}); // cyr-ok the stored names of the gram and millilitre units (data, never shown)
 }
 /* Every unit the food has, the one in use ticked: a short choice, no typing. */
 function pfUnitSheet(){
