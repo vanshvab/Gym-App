@@ -100,6 +100,21 @@ async function swClick(clients,url){
     t(lang+': …also when the phone says it can see 59 px less than the screen (iPhone home-screen app)',()=>is(e1.b,e1.h,'a band of '+(e1.h-e1.b)+' px: '));
     t(lang+': with the keyboard up it stands on the keyboard',()=>is(e2.b,e2.h-300));
 
+    /* 2a. swiping her message: it keeps its size and an arrow comes up (it used to take the toggle switch's
+       class .sw and shrink to a 51 px pill mid-swipe), and let go past the mark it is the reply */
+    {
+      const b=P.page.locator('#thread .clb[data-mid="m3"]');await b.scrollIntoViewIfNeeded();await P.page.waitForTimeout(300);
+      const r=await b.boundingBox(), w0=await b.evaluate(e=>e.offsetWidth);
+      await P.page.mouse.move(r.x+20,r.y+r.height/2);await P.page.mouse.down();
+      for(let i=1;i<=7;i++)await P.page.mouse.move(r.x+20+i*10,r.y+r.height/2);
+      const mid=await b.evaluate(e=>({w:e.offsetWidth,arrow:+getComputedStyle(e,'::before').opacity,cls:e.className}));
+      await P.page.mouse.up();await P.page.waitForTimeout(450);
+      const after=await P.value(`({r:CHAT.reply&&CHAT.reply.id,tf:getComputedStyle(document.querySelector('#thread .clb[data-mid="m3"]')).transform})`);
+      t(lang+': mid-swipe the bubble keeps its width and shows the reply arrow',()=>{is(mid.w,w0,'width: ');ok(mid.arrow>0.9,'arrow opacity '+mid.arrow)});
+      t(lang+': let go past the mark: it is the reply, and the bubble is back in place',()=>{is(after.r,'m3');is(after.tf,'none')});
+      await P.page.evaluate(()=>clReplyTo(null));
+    }
+
     /* 2. hold her message: Reply, Copy */
     const hold=async id=>{const b=await P.page.$('#thread .clb[data-mid="'+id+'"]');await b.scrollIntoViewIfNeeded();await P.page.waitForTimeout(400);const r=await b.boundingBox();
       await P.page.mouse.move(r.x+r.width/2,r.y+r.height/2);await P.page.mouse.down();await P.page.waitForTimeout(650);await P.page.mouse.up();
@@ -151,6 +166,31 @@ async function swClick(clients,url){
     await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#thread .clb'),null,{timeout:8000});
     const q2=await P.value(`!!document.querySelector('#thread .clb .cl-quote[data-to="m3"]')`);
     t(lang+': after a reload the reply still shows its quote',()=>ok(q2));
+
+    /* 5. motion: a message that arrives slides in, one's own rises, nothing else moves; none with reduce-motion */
+    const anim=sel=>P.value(`(function(){const b=document.querySelector(${JSON.stringify(sel)});if(!b)return null;
+      const a=b.getAnimations();return{n:a.length,props:[...new Set(a.flatMap(x=>x.effect.getKeyframes().flatMap(k=>Object.keys(k).filter(p=>!['offset','easing','composite','computedOffset'].includes(p)))))].sort()}})()`);
+    const before=await P.value(`[...document.querySelectorAll('#thread .clb.in,#thread .clb.out')].length`);
+    W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run('m7',masha.id,ivan.id,lang==='en'?'See you there':'До зустрічі',Date.now());
+    await P.page.evaluate(()=>chatTick());
+    await P.page.waitForFunction(()=>document.querySelector('#thread .clb[data-mid="m7"]'),null,{timeout:20000});
+    const a7=await anim('#thread .clb[data-mid="m7"]');
+    const others=await P.value(`[...document.querySelectorAll('#thread .clb')].filter(b=>b.dataset.mid!=='m7'&&b.getAnimations().length).length`);
+    t(lang+': a message that arrives while the chat is open slides in, moving only transform and opacity',()=>{
+      is(before,0,'animated on opening: ');ok(a7&&a7.n>0,'no animation');is(a7.props,['opacity','transform']);is(others,0,'other bubbles moved: ');
+    });
+    await P.page.fill('#msg_in','ok');await P.page.click('#chatv .btn.send');
+    const pend=await P.page.waitForFunction(()=>{const b=document.querySelector('#thread .clb.pend');return b&&b.classList.contains('out')&&b.getAnimations().length},null,{timeout:5000}).then(()=>true,()=>false);
+    await P.page.waitForFunction(()=>!(CHAT.pending||[]).length,null,{timeout:20000});await P.page.waitForTimeout(50);
+    const again=await P.value(`(function(){const ms=CHAT.data.messages.filter(x=>x.mine);const id=ms[ms.length-1].id;const b=document.querySelector('#thread .clb[data-mid="'+id+'"]');return b?b.getAnimations().length:-1})()`);
+    t(lang+': one\'s own message rises from the field once, and does not arrive a second time when the server confirms it',()=>{ok(pend,'no rise');is(again,0)});
+    await P.page.emulateMedia({reducedMotion:'reduce'});
+    W.DB.db.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?,?,?,?,?)').run('m8',masha.id,ivan.id,'👍',Date.now());
+    await P.page.evaluate(()=>chatTick());
+    await P.page.waitForFunction(()=>document.querySelector('#thread .clb[data-mid="m8"]'),null,{timeout:20000});
+    const a8=await anim('#thread .clb[data-mid="m8"]');
+    t(lang+': with reduce-motion nothing slides',()=>is(a8.n,0));
+    await P.page.emulateMedia({reducedMotion:'no-preference'});
 
     /* 4b. the page takes a tapped notification, cold and warm */
     const keep=at=>P.page.evaluate(a=>caches.open('oh-open').then(c=>c.put('/__open',new Response(JSON.stringify({url:'/?open=chat:masha',at:a})))),at);

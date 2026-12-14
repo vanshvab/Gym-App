@@ -242,6 +242,24 @@ function clQuote(m){
   return'<button type="button" class="cl-quote" data-to="'+esc(String(r.id))+'"><b>'+usr(who)+'</b><span>'+words+'</span></button>';
 }
 /* Runs of one person's messages, from chatRuns (screen-crew.js), closed at a new day too. */
+/* Motion (Ivan, 14 Dec: "no animations"). A message drawn for the first time
+   while the thread is open arrives: hers slides up and fades in, one's own
+   rises from the field. The first drawing of a thread shows everything as
+   it is, so opening a chat is not a cascade. Only transform and opacity move
+   (index.html), so nothing around a bubble shifts; with reduce-motion there
+   is none. CLSEEN is what this visit has drawn — view memory, never state. */
+let CLSEEN={handle:null,ids:new Set()};
+function clMotion(m,all){
+  if(CLSEEN.handle!==CHAT.handle){CLSEEN={handle:CHAT.handle,ids:new Set(all.map(function(x){return String(x.id)}))};return''}
+  const k=String(m.id); if(CLSEEN.ids.has(k))return'';
+  CLSEEN.ids.add(k);
+  return m.mine?' out':' in';
+}
+/* The message the server confirms is the one already on screen as pending:
+   it takes its place without arriving a second time. */
+function clSeenMine(fresh){
+  ((fresh&&fresh.messages)||[]).forEach(function(m){if(m.mine)CLSEEN.ids.add(String(m.id))});
+}
 function clThread(){
   const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
   if(!all.length)return'<p class="cl-quiet">'+esc(t('crewlook.quiet'))+'</p>';
@@ -255,7 +273,7 @@ function clThread(){
     if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?'<span class="cl-runava">'+avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava')+'</span>':'')+'<div class="cl-bubs">';
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
-    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+'" data-mid="'+esc(String(m.id))+'">'+
+    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+clMotion(m,all)+'" data-mid="'+esc(String(m.id))+'">'+
       clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+
       (m.edited_at?'<span class="cl-ed">'+esc(t('crewlook.edited'))+'</span>':'')+'</div>';
     if(last){
@@ -287,7 +305,12 @@ function clReplyBar(){
   return'<div class="cl-replybar"><span class="cl-quote"><b>'+esc(who)+'</b><span>'+usr(String(words).slice(0,140))+'</span></span>'+
     '<button type="button" class="iconbtn plain" aria-label="'+esc(t(ed?'crewlook.editCancel':'crewlook.replyCancel'))+'" onclick="'+(ed?'clEditOff()':'clReplyTo(null)')+'">'+icon('close',18)+'</button></div>';
 }
-function clBarDraw(){const box=document.getElementById('clreply'); if(box)box.innerHTML=tr(clReplyBar())}
+function clBarDraw(){
+  const box=document.getElementById('clreply'); if(!box)return;
+  const was=!!box.firstElementChild;
+  box.innerHTML=tr(clReplyBar());
+  const bar=box.firstElementChild; if(bar&&!was)bar.classList.add('in');   // the bar rises when it appears, not when its words change
+}
 /* The bar is redrawn alone, so the keyboard stays up. */
 function clReplyTo(id){
   if(!CHAT)return;
@@ -332,7 +355,7 @@ async function clSend(){
     await api('messages',{method:'POST',body:rep?{to:CHAT.handle,body:body,reply_to:rep.id}:{to:CHAT.handle,body:body}});
     const fresh=await api('messages?with='+encodeURIComponent(CHAT.handle));
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
-    CHAT.data=fresh;chatRedraw();chatToEnd(true);
+    clSeenMine(fresh);CHAT.data=fresh;chatRedraw();chatToEnd(true);
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;CHAT.reply=rep;if(el){el.value=body;chatGrow(el)}
@@ -374,17 +397,21 @@ async function clDel(id,el){
   catch(e){closeSheet();toast(clErr(e),{kind:'warn'});return}
   closeSheet();
   const d=CHAT&&CHAT.data; if(!d)return;
+  /* It shrinks away where it stood, then the thread closes the gap. */
+  const b=document.querySelector('#thread .clb[data-mid="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');
+  if(b&&!clStill()){b.classList.add('gone');await new Promise(function(r){setTimeout(r,180)})}
   d.messages=(d.messages||[]).filter(function(x){return String(x.id)!==String(id)});
   d.messages.forEach(function(x){if(x.reply&&String(x.reply.id)===String(id))x.reply.body=null});
   if(CHAT.reply&&String(CHAT.reply.id)===String(id))CHAT.reply=null;
   if(CHAT.edit&&String(CHAT.edit.id)===String(id))clEditOff();
   clBarDraw();chatRedraw();toast(t('crewlook.deletedDone'),{kind:'ok'});
 }
+function clStill(){return!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 /* A quote tapped: the thread goes to the message it answers and lights it up. */
 function clJump(id){
   const b=document.querySelector('#thread .clb[data-mid="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');
   if(!b){toast(t('crewlook.notLoaded'));return}
-  b.scrollIntoView({block:'center',behavior:'smooth'});
+  b.scrollIntoView({block:'center',behavior:clStill()?'auto':'smooth'});
   b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
 }
 
@@ -401,26 +428,28 @@ function clSwipeStart(e){
   const b=e.target&&e.target.closest&&e.target.closest('#thread .clb');
   if(!b||b.classList.contains('pend')||e.button>0)return;
   const s={b:b,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId,held:false};
-  s.timer=setTimeout(function(){if(CLSW===s&&!s.on){s.held=true;clMenu(b.getAttribute('data-mid'))}},CL_HOLD);
+  s.timer=setTimeout(function(){if(CLSW===s&&!s.on){s.held=true;b.classList.remove('press');clMenu(b.getAttribute('data-mid'))}},CL_HOLD);
+  s.press=setTimeout(function(){if(CLSW===s&&!s.on)b.classList.add('press')},120);     // the bubble gives under the finger, as iOS does
   CLSW=s;
 }
 function clSwipeMove(e){
   const s=CLSW; if(!s||e.pointerId!==s.id)return;
   const dx=e.clientX-s.x, dy=e.clientY-s.y;
   if(!s.on){
-    if(Math.abs(dy)>10||Math.abs(dx)>8)clearTimeout(s.timer);
+    if(Math.abs(dy)>10||Math.abs(dx)>8){clearTimeout(s.timer);clearTimeout(s.press);s.b.classList.remove('press')}
     if(Math.abs(dy)>10){CLSW=null;return}
     if(dx<10)return;s.on=true;
   }
   s.dx=Math.max(0,Math.min(CL_SWIPE+16,dx));
-  s.b.classList.add('sw');
+  s.b.classList.add('clsw');
   s.b.style.transform='translateX('+s.dx+'px)';
+  s.b.style.setProperty('--sw',Math.min(1,s.dx/CL_SWIPE).toFixed(2));   // the reply arrow behind it comes up with the drag
   s.b.classList.toggle('arm',s.dx>=CL_SWIPE);
 }
 function clSwipeEnd(e){
   const s=CLSW; if(!s||e.pointerId!==s.id)return;
-  CLSW=null;clearTimeout(s.timer);
-  s.b.style.transform='';s.b.classList.remove('arm','sw');
+  CLSW=null;clearTimeout(s.timer);clearTimeout(s.press);
+  s.b.style.transform='';s.b.style.removeProperty('--sw');s.b.classList.remove('arm','clsw','press');   // springs back (index.html)
   /* The finger lifted after the hold must not land on the sheet it opened. */
   if(s.held){const eat=function(ev){ev.preventDefault();ev.stopPropagation();document.removeEventListener('click',eat,true)};
     document.addEventListener('click',eat,true);setTimeout(function(){document.removeEventListener('click',eat,true)},400)}

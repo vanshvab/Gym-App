@@ -8,7 +8,8 @@
 | 2 | Chats list like a messenger: search field → full-screen search, strip of faces (+ Add first, online dot), rows with Intl time and unread; a generated nickname is shown as a name (Masha), never the raw id | adaad84 | main |
 | 3 | Add a friend page (exact-nickname lookup) + personal invite link (share / copy / QR / new link) + accepting a link (?inv=) with attribution | 45059d9, 59c6558 | main |
 | 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | a94c3c4 | test/invite-landing.test.js |
-| 3d | P1 14 Dec, the live 1:1 chat: composer on the bottom edge (no band), reply / edit / delete / copy from a held message, a tapped notification lands in the chat cold and warm | this ticket | test/chat-actions.test.js, test/worker-messages.test.js |
+| 3d | P1 14 Dec, the live 1:1 chat: composer on the bottom edge (no band), reply / edit / delete / copy from a held message, a tapped notification lands in the chat cold and warm | 1620990 (local, waits for Ivan's OK on the pictures) | test/chat-actions.test.js, test/worker-messages.test.js |
+| 3e | Item 5, motion: arriving / own message, swipe arrow + spring, press, menu pop, reply bar, delete fade; reduce-motion off. Fixed: the swipe borrowed the toggle switch's class `.sw` and shrank the bubble to a 51 px pill | local, same wait | test/chat-actions.test.js |
 
 `worker/invite.js`, its four route entries in `worker/index.js` and the three tables in `schema.sql` are 🛡's files: written by 🎨F on the coordinator's brief, **for 🛡 review** (rule 2 order, per-person limits, the same 404 for unknown / own / revoked / blocked links).
 
