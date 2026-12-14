@@ -13,6 +13,7 @@
           as zero or as one, so they are shown — beside the direct count, never
           added into the landmark comparison, which would move RP's scale.
    Warm-up sets count toward neither.                                         */
+const IND_SET=0.5;   // @source S20 — what one set gives each assisting muscle
 function volumeOf(sessions){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
@@ -20,7 +21,7 @@ function volumeOf(sessions){
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
     const n=workSets(en).length;if(!n)return;
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
-    (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*0.5);
+    (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
   }));
   return{dir,ind};
 }
@@ -46,7 +47,7 @@ function plannedIndirect(m,w){
   m.days.forEach((d,di)=>d.slots.forEach((sl,si)=>{
     const ex=exById(sl.exId);if(!ex||!exCountsVolume(ex))return;
     const n=plannedSets(m,di,si,w);
-    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*0.5);
+    (ex.sec||[]).forEach(k=>out[k]=(out[k]||0)+n*IND_SET);
   }));
   return out;
 }
