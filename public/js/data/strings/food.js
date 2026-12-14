@@ -584,4 +584,15 @@ strings('food',{
   floorMineF:   ['In women this often shows first as a late, irregular or missed period. If that happens, talk to a doctor.',
                  'У жінок це часто першим помітно з циклу: місячні запізнюються, стають нерегулярними або зникають. Якщо так — поговори з лікарем.'],
   floorMineBtn: ['Raise to {floor} kcal', 'Підняти до {floor} ккал'],
+  floorMineOk:  ['Keep mine', 'Лишити моє'],
+  /* her plan, read against her days (ui/screen-food.js reviewCard, domain planReview) */
+  revTitle:     ['Your plan and your days', 'Твій план і твої дні'],
+  revPace:      ['Over the last 3 weeks your weight moved {got} kg a week; your phase aims for {lo} to {hi} kg.',
+                 'За останні 3 тижні вага змінювалась на {got} кг на тиждень; твоя фаза цілиться в {lo}…{hi} кг.'],
+  revLifts:     {en:{one:'{n} lift is going down: {names}.', other:'{n} lifts are going down: {names}.'},
+                 uk:{one:'{n} вправа йде вниз: {names}.', few:'{n} вправи йдуть вниз: {names}.', many:'{n} вправ ідуть вниз: {names}.', other:'{n} вправи йдуть вниз: {names}.'}},
+  revSugg:      ['You burn about {tdee} kcal a day. At about {sugg} kcal you would move at the rate you chose; your target is {kcal}.',
+                 'Ти витрачаєш близько {tdee} ккал на день. Приблизно з {sugg} ккал рухатимешся в обраному темпі; твоя ціль — {kcal}.'],
+  revApply:     ['Apply {sugg} kcal', 'Застосувати {sugg} ккал'],
+  revApplied:   ['Your target is now {kcal} kcal — still yours', 'Твоя ціль тепер {kcal} ккал — і далі твоя'],
 });

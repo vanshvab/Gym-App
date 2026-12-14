@@ -57,7 +57,12 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
      next: from here on it answers, as on the phone. */
   /* Wait for it to be active (installing caches the shell, slow under load),
      reload, then wait until it actually controls the page — not a fixed sleep. */
-  await pg.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active)),null,{timeout:30000,polling:250}).catch(()=>{});
+  /* navigator.serviceWorker.ready resolves once a worker is active. Not
+     waitForFunction(() => promise): Playwright takes the promise itself as the
+     answer and goes on at once (checked, 14 Dec) — so under load the reload
+     came before the worker was active and the check below missed (CI, main
+     ec71fe0). 90 s: installing caches the whole shell, slow with 4 browsers. */
+  await pg.evaluate(()=>Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,90000))]));
   await pg.reload({waitUntil:'load'});
   await pg.waitForFunction(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller),null,{timeout:20000}).catch(()=>{});
   await t('the service worker is in control',async()=>eq(await v('!!(navigator.serviceWorker&&navigator.serviceWorker.controller)'),true));

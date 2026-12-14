@@ -237,8 +237,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
 - One zone of files = one chat in a wave. Several sessions run at once, each in its own part of the code; a file
   outside your zone is touched only when the work cannot be done otherwise, minimally, and the commit says why.
   A task that fits nobody's zone goes to the coordinator, not to whichever chat is free.
-- While the work is in progress, run only the tests of the files you changed. The whole set runs once, in
-  `scripts/ship.sh`, which is what decides whether it is green — not a hundred runs on the way there.
+- While the work is in progress, run only the tests of the files you changed. The gate on GitHub (`ci`) is what
+  decides whether it is green — not a hundred runs on the way there.
 - Every command that can take minutes is given a timeout, and a long one runs in the background rather than
   holding the session.
 
@@ -255,21 +255,14 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
    measure until the language, the screen and the seeded state are each verified, and a broken assumption throws
    `ASSUMPTION BROKEN` instead of printing a line that looks like evidence. Never match a UI word without giving both
    spellings; identify a screen by selector, never by text.
-3. Ship with `scripts/ship.sh "English message" [paths…]`. It rebases on what other sessions pushed, runs every test
-   in parallel (tracing which repo files each one reads), and commits without touching the cache version. Then it
-   catches up with main as often as it moved — re-running only the tests that ran code changed on BOTH sides (for app
-   scripts a browser test only served, by the functions that ran — `scripts/test-impact.js`; the nightly run does all) —
-   moves the cache version past main's, and pushes. A list-line conflict resolves itself; any other conflict, a marker
-   or a red test stops it with nothing pushed. Pushes go through the merge queue (`queue_branch` in `scripts/ship.conf`,
-   `scripts/ship-queue.js`): first come first served; the holder puts every queued commit on main together, runs the
-   FULL suite once for the batch, drops only a commit that turns it red (its author gets the log), runs the full suite
-   again on the rest and pushes them together. `scripts/ship.sh status` prints the queue. Run ship.sh in the background
-   (`run_in_background`) with the longest timeout (7200000 ms) and let it wait: it may be the one that runs the
-   batch. A batch is at most four tickets (`queue_batch`), and a holder that is stopped leaves what it learned
-   on the queue branch (each result at once, full-suite verdicts by tree), so the next holder goes on from there. Right before the ticket, ship.sh
-   rebases onto the newest main and re-runs what both sides touched; a conflict stops it there, with nothing queued,
-   and the queue refuses a commit whose main moved on more than 30 min ago (`SHIP_MAX_BASE_AGE`). Without a queue, `lock_branch` makes pushes queue behind a
-   lock instead of overtaking each other (the lock branch only moves forward — never deleted, never forced). Only a
-   push that was really overtaken is retried; any other refusal stops at once with git's message and what to do
-   (`scripts/ship-push.sh`), and push access is checked before the tests. Never push by hand around it.
-4. One commit per finished item, with a clear English message, pushed straight to `main` — the owner has given standing approval for this repo.
+3. Ship with `scripts/ship-pr.sh "English message" [paths…]` (since 14 Dec; ruleset `main-gate`: main takes only
+   pull requests whose required status `ci` is green — a direct push, ship.sh's included, is refused with GH013).
+   It cuts a branch from the newest main carrying your work, runs quick checks (markers, every changed .js parses),
+   pushes, opens the PR and turns on auto-merge (squash); it merges by itself once `ci` is green. A PR runs the tests
+   its change can reach (`scripts/ci-select.js` over the traces of the last green full run on main); core, sync, kit,
+   strings, worker, index.html, sw.js, test helpers, CI and owners.md `shared` files mean the whole suite. Main runs
+   the whole suite after every merge and nightly; red there opens a `ci-red` issue. Red CI: fix on the same branch and
+   run ship-pr.sh again. Red stays red — never re-run until green. Run it in the background with a long timeout; it
+   waits for the verdict. `--status [PR]` says where a PR stands. The deploy stamps the cache version itself
+   (`scripts/stamp-sw.js`): never bump `overhuman-vN` by hand. Never push by hand around it.
+4. One PR per finished item, with a clear English message — the owner has given standing approval for this repo.

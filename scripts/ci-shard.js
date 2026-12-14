@@ -4,6 +4,7 @@
    exactly one shard, so the shards together are the same suite ship.sh runs.
 
      node scripts/ci-shard.js INDEX TOTAL       test files of shard INDEX (1-based), one per line
+     … INDEX TOTAL --from FILE                  the same over the tests listed in FILE (a PR's selection)
      node scripts/ci-shard.js --plan TOTAL      every shard with its files and expected seconds
      node scripts/ci-shard.js --weights FILE …  merge measured durations into scripts/ci-weights.json. A FILE
                                                 is run-tests.js's .git/test-durations.json, or a CI job's log:
@@ -82,7 +83,10 @@ if(a[0]==='--weights'){
   console.log(`scripts/ci-weights.json: ${Object.keys(out).length} of ${allTests(ROOT).length} tests measured`);
   return;
 }
-const tests=allTests(ROOT), w=weigher(ROOT,readWeights(),tests);
+/* --from FILE: split only these tests (one per line; the PR's selection, scripts/ci-select.js). */
+const fi=a.indexOf('--from'), from=fi<0?null:fs.readFileSync(a[fi+1],'utf8').split('\n').map(s=>s.trim()).filter(Boolean);
+if(fi>=0)a.splice(fi,2);
+const tests=from?from.slice().sort():allTests(ROOT), w=weigher(ROOT,readWeights(),allTests(ROOT));
 if(a[0]==='--plan'){
   plan(tests,+a[1],w).forEach((s,i)=>console.log(`shard ${i+1}: ${s.files.length} files, ~${Math.round(s.ms/1000)} s`));
   return;

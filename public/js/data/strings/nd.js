@@ -66,6 +66,8 @@ strings('nd',{
                'Поради починаються з найслабшого показника, наприклад сну менше 7 годин. Без показань годинника нічого ранжувати. Підключи Garmin — і почнемо з того, що потребує уваги найбільше.'],
   weakest:    ['Weakest now — {name}','Найслабше зараз — {name}'],
   startWith:  ['Start with: {name}','Почни з: {name}'],
+  /* the list under the Garmin slider: a row with too few days in the period to set it against the one before */
+  recFewDays: ['Too few days yet','Ще мало днів'],
   /* the sport screens */
   todayAct:   ['Today · from your log','Сьогодні · з твого журналу'],
   details:    ['Details','Деталі'],

@@ -385,6 +385,26 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
 
      Two names for one decision is the defect; the test is that they cannot
      disagree. */
+  /* P0, 14 Dec (Ivan's wife, live): a target typed by hand is hers — the
+     style is 'manual' (domain/nutrition.js setManualTargets). The style is a
+     plain value of food, tracked per field like the targets themselves, so
+     her second device shows her number as hers, and a device that still holds
+     the older 'auto' never flips it back. */
+  t('targets typed by hand stay hers on the other device; an older device never flips them back to auto',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.food.style='auto';A.save();await A.syncNow(true);
+    const B=W.dev();await B.syncNow(true);                  // B holds 'auto' from before
+    is(B.ST.food.style,'auto');
+    B.ST.food.style='macros';B.save();                      // B answers first, offline (an older answer)
+    await new Promise(r=>setTimeout(r,5));
+    A.ST.food.goals={kcal:1500,p:120,c:150,f:45};A.ST.food.style='manual';  // what setManualTargets writes, later
+    A.save();await A.syncNow(true);
+    await B.syncNow(true);                                  // B, holding its older answer, syncs after
+    is([B.ST.food.style,B.ST.food.goals.kcal],['manual',1500],'her later answer reached the other device and won');
+    await A.syncNow(true);
+    is([A.ST.food.style,A.ST.food.goals.kcal],['manual',1500],'the older device did not flip it back');
+  });
+
   /* The other way round: she typed a target on A while offline, then chose
      automatic targets on B, later, and B synced first. The later
      answer is B's, so A must take 'auto' — not push its older 'manual' over it. */

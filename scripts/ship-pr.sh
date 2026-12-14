@@ -161,7 +161,7 @@ if ! out=$(api -X PUT "repos/$repo_slug/pulls/$n/ccr/auto_merge" -f merge_method
     die "the PR is open; run scripts/ship-pr.sh again once it is cleared, or check: scripts/ship-pr.sh --status $n"
   fi
   say "The PR is open, but GitHub would not turn on auto-merge for it: the ruleset for main (require PR +"
-  say "status ci + merge queue) and \"Allow auto-merge\" are not switched on yet. Until Ivan switches them on,"
+  say "required status ci) and \"Allow auto-merge\" are not switched on yet. Until Ivan switches them on,"
   say "ship with scripts/ship.sh as before (this PR can be closed)."
   exit 3
 fi
