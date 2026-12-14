@@ -91,7 +91,7 @@ t('ci.yml agrees with itself and with ship.sh',()=>{
   ok(/node scripts\/run-tests\.js\b/.test(fs.readFileSync(path.join(ROOT,'scripts/ship.sh'),'utf8')),'ship.sh still runs run-tests.js');
   ok(/^\s*pull_request:/m.test(y)&&/^\s*merge_group:/m.test(y),'triggers pull_request and merge_group');
   const ci=/\n  ci:\n([\s\S]*?)(\n  \S|$)/.exec(y);ok(ci,'job ci missing');
-  ok(/name: ci\n/.test(ci[1])&&/if: always\(\)/.test(ci[1])&&/needs: \[test, selftest\]/.test(ci[1])&&/needs\.test\.result \}\}" = "success"/.test(ci[1])&&/needs\.selftest\.result \}\}" = "success"/.test(ci[1]),'job ci must run always, need the shards and the self-test and pass only when both succeed');
+  ok(/name: ci\n/.test(ci[1])&&/if: always\(\)/.test(ci[1])&&/needs: \[plan, test, selftest\]/.test(ci[1])&&/needs\.test\.result \}\}" = "success"/.test(ci[1])&&/needs\.selftest\.result \}\}" = "success"/.test(ci[1]),'job ci must run always, need the shards and the self-test and pass only when both succeed');
   ok(!/secrets\./.test(y),'no secrets in the gate');
   ok(/permissions:\s*\n\s*contents: read/.test(y),'read-only token');
 });
@@ -121,6 +121,23 @@ t('weights: one shard log keeps the rest, every CI-DURATIONS line counts',()=>{
   const two=mergeWeights({},tests,['CI-DURATIONS {"test/a.test.js":7}\nmore\nCI-DURATIONS {"test/b.test.js":8}\n']);
   is(two,{'test/a.test.js':7,'test/b.test.js':8},'two lines in one file');
   is(mergeWeights(known,tests,['{"test/a.test.js":9}']),{'test/a.test.js':9,'test/b.test.js':2000},'plain run-tests.js JSON; newest wins; gone drops');
+});
+
+/* A PR's selection (scripts/ci-select.js) split over the shards: every picked
+   test in exactly one shard, nothing added; only a pull_request is ever
+   anything but the whole suite; "ci" accepts skipped shards only when the
+   plan picked no test at all. */
+t('the PR selection is split whole, and only a PR runs less than everything',()=>{
+  const {execFileSync}=require('child_process'),os=require('os');
+  const picked=['test/body.test.js','test/scan.test.js','test/plans.test.js','test/ci-select.test.js'];
+  const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cis-')),'p.txt');fs.writeFileSync(f,picked.join('\n')+'\n');
+  const got=[];for(let i=1;i<=6;i++)got.push(...execFileSync('node',['scripts/ci-shard.js',String(i),'6','--from',f],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean));
+  is(got.slice().sort(),picked.slice().sort(),'every picked test once');
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  ok(/if \[ "\$\{\{ github\.event_name \}\}" = "pull_request" \]; then\n\s*node scripts\/ci-select\.js/.test(y),'only pull_request goes through ci-select');
+  ok(/"mode":"full","reason":"\$\{\{ github\.event_name \}\}: always the whole suite"/.test(y),'every other event is full');
+  ok(/plan\.outputs\.mode \}\}" = "none" \]; then\n\s*test "\$\{\{ needs\.test\.result \}\}" = "skipped"/.test(y),'skipped shards pass only when the plan picked nothing');
+  ok(/schedule:\s*\n\s*- cron:/.test(y),'a nightly full run');
 });
 
 console.log(`\n${pass} passed, ${fail} failed`);

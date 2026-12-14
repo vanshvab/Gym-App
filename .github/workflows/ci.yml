@@ -25,6 +25,8 @@ on:
     types: [checks_requested]
   push:
     branches: [main]
+  schedule:
+    - cron: '17 1 * * *'        # nightly full suite, 02:17 in Oslo (03:17 in summer)
   workflow_dispatch:
 
 permissions:
@@ -58,8 +60,57 @@ env:
   TZ: Europe/Oslo                 # as in the sessions (and Ivan's own clock): "today" and "this week" agree
 
 jobs:
+  # What this run tests. A pull request: only the tests that could see its
+  # change (scripts/ci-select.js — the traced selection ship.sh trusts, with
+  # every shared file meaning the whole suite; when unsure, more). Everything
+  # else — the push to main (the alarm after a merge), the nightly run, a run
+  # by hand, the merge queue — is the whole suite, always.
+  plan:
+    name: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.pick.outputs.mode }}
+      files: ${{ steps.pick.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 300          # back to the impact map's commit on main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # The newest map a full run on main left (job impact-map). A key that
+      # never exists, so the prefix picks the most recent one.
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'pull_request'
+        with:
+          path: .ci-impact
+          key: impact-map-none
+          restore-keys: impact-map-
+      - name: Pick the tests
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/ci-select.js --map .ci-impact --head HEAD --out "$RUNNER_TEMP/plan.json" >/dev/null
+          else
+            echo '{"mode":"full","reason":"${{ github.event_name }}: always the whole suite","files":[]}' > "$RUNNER_TEMP/plan.json"
+          fi
+          node -e '
+            const fs=require("fs"), r=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+            const out=fs.createWriteStream(process.env.GITHUB_OUTPUT,{flags:"a"});
+            out.write("mode="+r.mode+"\n");
+            out.write("files="+(r.mode==="full"?"":r.files.join(" "))+"\n");
+            console.log("mode: "+r.mode+" — "+r.reason);
+            if(r.mode!=="full")r.files.forEach(f=>console.log("  "+f));
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"**Tests: "+r.mode+"** — "+r.reason+"\n");
+          ' "$RUNNER_TEMP/plan.json"
+
   test:
     name: test ${{ matrix.shard }}/6
+    needs: plan
+    if: needs.plan.outputs.mode != 'none'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -143,14 +194,37 @@ jobs:
           echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
 
       - name: Run shard ${{ matrix.shard }}
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+          PICKED: ${{ needs.plan.outputs.files }}
         run: |
-          mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS)
-          echo "${#files[@]} test files in this shard"
+          if [ "$MODE" = "full" ]; then
+            mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS | sed '/^$/d')
+          else
+            tr ' ' '\n' <<<"$PICKED" > "$RUNNER_TEMP/picked.txt"
+            mapfile -t files < <(node scripts/ci-shard.js ${{ matrix.shard }} $SHARDS --from "$RUNNER_TEMP/picked.txt" | sed '/^$/d')
+            # Fewer picked tests than shards: this one has none, and says so.
+            [ "${#files[@]}" -gt 0 ] || { echo "no picked test falls in this shard (mode $MODE)"; exit 0; }
+          fi
+          echo "${#files[@]} test files in this shard (mode $MODE)"
           # 4 vCPU runner: four at a time (run-tests.js defaults to CPUs + 1,
           # which starves the browser tests here). Green only on run-tests.js's
           # own exit 0 AND its "N passed, 0 failed" summary; red stays red
           # (rule D) — scripts/ci-run-shard.sh, held by the selftest job below.
           JOBS=4 scripts/ci-run-shard.sh "${files[@]}"
+
+      # A full run on main leaves its traces for the impact map (job impact-map).
+      - name: Keep the traces
+        if: always() && needs.plan.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'schedule')
+        uses: actions/upload-artifact@v4
+        with:
+          name: impact-${{ matrix.shard }}
+          path: |
+            .git/test-deps.json
+            .git/test-fns.json
+          retention-days: 3
+          if-no-files-found: ignore
+          include-hidden-files: true
 
   # The gate tests itself on every run: a shard given a deliberately failing
   # test must come out red, a lying one (exit 0, "1 failed") red, an empty one
@@ -185,17 +259,90 @@ jobs:
           expect red "an empty shard"
           expect 0   "a passing test"            test/fixtures/ci-selftest/green.js
 
-  # The one status the ruleset requires. It reads the result of every shard
-  # and of the self-test, so a skipped or cancelled job is not a pass.
+  # The one status the ruleset requires. Green only when the plan ran, every
+  # shard passed (or the plan picked no test at all) and the self-test passed:
+  # a skipped or cancelled job is not a pass.
   ci:
     name: ci
     if: always()
-    needs: [test, selftest]
+    needs: [plan, test, selftest]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Every shard and the self-test passed
         run: |
-          echo "shards: ${{ needs.test.result }}  selftest: ${{ needs.selftest.result }}"
-          test "${{ needs.test.result }}" = "success"
+          echo "plan: ${{ needs.plan.result }} (${{ needs.plan.outputs.mode }})  shards: ${{ needs.test.result }}  selftest: ${{ needs.selftest.result }}"
+          test "${{ needs.plan.result }}" = "success"
           test "${{ needs.selftest.result }}" = "success"
+          if [ "${{ needs.plan.outputs.mode }}" = "none" ]; then
+            test "${{ needs.test.result }}" = "skipped"
+          else
+            test "${{ needs.test.result }}" = "success"
+          fi
+
+  # The impact map PRs pick their tests from: the traces of a green full run
+  # on main, merged, cached under this commit.
+  impact-map:
+    name: impact map
+    needs: [plan, test]
+    if: needs.test.result == 'success' && needs.plan.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: impact-*
+          path: ${{ runner.temp }}/traces
+      - name: Merge the shards' traces
+        run: node scripts/ci-select.js --merge .ci-impact "${{ github.sha }}" "$RUNNER_TEMP"/traces/impact-*
+      - uses: actions/cache/save@v4
+        with:
+          path: .ci-impact
+          key: impact-map-${{ github.sha }}
+
+  # main red after a merge, or at night: an issue for the coordinator (label
+  # ci-red), one open at a time — later reds comment on it; the next green
+  # run on main closes it. Red stays red: nothing is re-run.
+  alarm:
+    name: alarm
+    needs: [ci]
+    if: always() && (github.event_name == 'push' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open, update or close the ci-red issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.ci.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          open=$(gh api "repos/$GH_REPO/issues?state=open&labels=ci-red&per_page=1" --jq '.[0].number // empty')
+          if [ "$RESULT" = "success" ]; then
+            [ -z "$open" ] && { echo "main is green; no alarm open"; exit 0; }
+            gh api -X POST "repos/$GH_REPO/issues/$open/comments" -f body="Green again on ${SHA:0:7} ($EVENT): $RUN" >/dev/null
+            gh api -X PATCH "repos/$GH_REPO/issues/$open" -f state=closed >/dev/null
+            echo "closed #$open"; exit 0
+          fi
+          msg="main is RED on ${SHA:0:7} ($EVENT, result: $RESULT). Failing shards and the files that failed: $RUN"
+          if [ -n "$open" ]; then
+            gh api -X POST "repos/$GH_REPO/issues/$open/comments" -f body="$msg" >/dev/null; echo "commented on #$open"
+          else
+            gh api -X POST "repos/$GH_REPO/labels" -f name=ci-red -f color=d73a4a -f description="main is red (ci.yml alarm)" >/dev/null 2>&1 || true
+            n=$(gh api -X POST "repos/$GH_REPO/issues" -f title="main is red (ci)" -f body="$msg
+
+          For the coordinator: whoever's merge turned it red fixes it first; nothing else merges on top of a red main by choice. This issue closes itself on the next green run of main." -f 'labels[]=ci-red' --jq .number)
+            echo "opened #$n"
+          fi
