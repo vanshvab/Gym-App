@@ -2,15 +2,6 @@
  "next": 72,
  "tickets": [
   {
-   "n": 69,
-   "id": "vm-5362-1797214340579",
-   "who": "vm:5362",
-   "head": "83433a0e6444d420bf990577a50991dab815e31d",
-   "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
-   "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
-   "at": 1797214341328
-  },
-  {
    "n": 70,
    "id": "vm-27039-1797214907178",
    "who": "vm:27039",
@@ -32,16 +23,10 @@
  "holder": {
   "id": "vm-5362-1797214340579",
   "who": "vm:5362",
-  "at": 1797219789273,
-  "doing": "full suite on #69 (v483), tree e90ed6c"
+  "at": 1797219793418,
+  "doing": "pushing #69"
  },
  "results": {
-  "vm-21730-1797049244818": {
-   "at": 1797051013657,
-   "subject": "Health: the Today strip is one low sideways strip of cards, each an icon, one 44 px action button, the figure in large type and a weaker caption; same height, next card peeks (Ivan, variant B, 12 Dec)",
-   "state": "pushed",
-   "sha": "2690bcb9ae7c93cf7b01f0820743e73d804e7aa8"
-  },
   "vm-18973-1797053592957": {
    "at": 1797055350118,
    "subject": "More -> Connections: Garmin and Zwift wear neutral line icons (watch, bike) and no logos; Zwift is an honest 'Soon' row with nothing to tap (coordinator, 11 Dec)",
@@ -334,6 +319,12 @@
    "at": 1797214338547,
    "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
    "log": "taken out of the queue by vm:5332"
+  },
+  "vm-5362-1797214340579": {
+   "at": 1797219793418,
+   "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
+   "state": "pushed",
+   "sha": "9b9c815fd84ed1e5b332049498a9a0d83849168b"
   }
  },
  "verdicts": {
