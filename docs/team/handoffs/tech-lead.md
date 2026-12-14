@@ -43,6 +43,27 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
   - Test `test/ship-retired.test.js`.
   - Ship only with `scripts/ship-pr.sh`.
 
+## 14 Dec evening — the ci gate (P0, coordinator) — e4eea2e (PR #39)
+- **Shards hung in "Install Playwright"** (run 49354503130, shard 4 cancelled twice at 25 min): the browsers
+  downloaded in seconds; the hidden apt work after them (`playwright install-deps`, `apt-get install ffmpeg`, both to
+  /dev/null) took 7-25 min on 15 shards that day (median 55 s). Every old log also says "install-deps reported a
+  problem": it never installed anything. Now: step "System packages" — apt-get update and `--download-only` through
+  `scripts/ci-fetch.sh` (a deadline per attempt, a retry of the DOWNLOAD only), then `apt-get install --no-download`
+  (never retried); the Chromium list from `install-deps --dry-run`; apt Acquire timeouts; timeout-minutes 8 / 10 / 3.
+  First runs: install 14-19 s, packages 20-39 s. Test `test/ci-fetch.test.js`.
+- **Docs PRs ran the whole suite**: ci-select measured from the impact map's commit, so with no green full run on main
+  every PR inherited main's code drift. Now the plan passes `--base HEAD^1`; a PR whose own change is only notes
+  (docs/, claude/, *.md, *.txt; never code, FULL or shared) runs only the tests that read them (trace, or the test's
+  source names the file); none → mode none, `ci` green with no shard. Code PRs still count the drift.
+  Tests: `test/ci-select.test.js` (+7), `test/ci-shard.test.js`.
+- **perf-budget red in the suite, green alone** (main 1b99ab58, #36): run-tests.js covered every test with V8
+  coverage, which slows the app's code ~2x but not the JSON copy the budget is measured against. A `@serial` test is
+  now not covered (`scripts/trace/coverage.cjs`) and is picked by whole files. No regression found: prog 0.7-1.5
+  copies at 565fba0, 19a77f1, 7925d88 and main. Test `test/test-impact.test.js` (+1).
+- Open: `test/food-entry-edit.test.js` tapped into a 30 s timeout twice in a full shard (PR #27, passes alone) — a
+  load flake of the food zone's test, not #27's code; watch it now that coverage is no longer the only load.
+  `test/ci-shard.test.js` "CI pins the browser" is red in a session whose Chrome is 158.0.8127.88 (CI has .107).
+
 ## Open (not in main — local worktrees of a session that has stopped; redo from this list)
 1. **Ivan's decision needed**: the open workout (`ST.draft`, in `SYNC_SKIP`) never syncs, so a phone lost mid-workout
    loses the sets. The logger's "saved on this device / synced" line (VoC A2) waits for this answer.
