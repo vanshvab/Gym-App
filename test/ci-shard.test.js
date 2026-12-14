@@ -1,0 +1,144 @@
+/* The GitHub gate (.github/workflows/ci.yml) is only as good as its split:
+   a test left out of every shard would never run before main moves, and a
+   test in two shards would hide that one was dropped. scripts/ci-shard.js
+   decides the split; this holds it to "every test exactly once", to a fair
+   balance, and the workflow to the same shard count and the same runner
+   ship.sh uses. */
+const fs=require('fs'),path=require('path');
+const {allTests,plan,weigher,median}=require('../scripts/ci-shard.js');
+const ROOT=path.join(__dirname,'..');
+let pass=0,fail=0;
+function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+function ok(c,m){if(!c)throw new Error(m)}
+
+const TESTS=allTests(ROOT);
+const W=JSON.parse(fs.readFileSync(path.join(ROOT,'scripts/ci-weights.json'),'utf8'));
+const weightOf=weigher(ROOT,W,TESTS);
+
+t('the suite is every test/*.test.js, as run-tests.js runs it',()=>{
+  const want=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f).sort();
+  is(TESTS,want);
+  ok(TESTS.includes('test/layout-lint.test.js')&&TESTS.includes('test/a11y-lint.test.js'),'the lints are part of the suite');
+});
+
+t('every test lands in exactly one shard, for 1 to 12 shards',()=>{
+  for(let n=1;n<=12;n++){
+    const seen={};
+    plan(TESTS,n,weightOf).forEach((s,i)=>s.files.forEach(f=>{ok(!(f in seen),`${f} in shards ${seen[f]} and ${i+1} of ${n}`);seen[f]=i+1}));
+    is(Object.keys(seen).sort(),TESTS,`${n} shards`);
+  }
+});
+
+t('no shard is empty while there are more tests than shards',()=>{
+  plan(TESTS,6,weightOf).forEach((s,i)=>ok(s.files.length>0,'shard '+(i+1)+' is empty'));
+});
+
+/* Greedy list scheduling bound (Graham 1966): the longest shard is at most
+   the average plus the single longest test. Checked on the real weights and
+   on 300 generated sets, against that bound worked out here, not read off
+   the plan. */
+t('the longest shard stays within average + longest test',()=>{
+  function check(tests,n,w){
+    const total=tests.reduce((a,x)=>a+w(x),0), longest=Math.max(...tests.map(w));
+    const worst=Math.max(...plan(tests,n,w).map(s=>s.ms));
+    ok(worst<=total/n+longest+1e-6,`${n} shards: ${worst} > ${total/n}+${longest}`);
+  }
+  for(let n=2;n<=8;n++)check(TESTS,n,weightOf);
+  let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+  for(let k=0;k<300;k++){
+    const m=1+Math.floor(rnd()*60), n=1+Math.floor(rnd()*9), w={};
+    const ts=Array.from({length:m},(_,i)=>'test/g'+i+'.test.js');
+    ts.forEach(x=>w[x]=1+Math.floor(rnd()*rnd()*300000));
+    check(ts,n,x=>w[x]);
+  }
+});
+
+t('the heaviest test opens a shard of its own when there is room',()=>{
+  const w={'test/a.test.js':100,'test/b.test.js':10,'test/c.test.js':10,'test/d.test.js':10};
+  const p=plan(Object.keys(w),2,x=>w[x]);
+  is(p.map(s=>s.files),[['test/a.test.js'],['test/b.test.js','test/c.test.js','test/d.test.js']]);
+});
+
+t('an unmeasured test weighs the median of its kind, not zero',()=>{
+  is(median([5,1,3]),3);
+  const fake={};TESTS.slice(0,40).forEach((x,i)=>fake[x]=1000*(i+1));
+  const w=weigher(ROOT,fake,TESTS);
+  TESTS.slice(40).forEach(x=>ok(w(x)>0,x+' weighs '+w(x)));
+});
+
+t('the same inputs give the same plan (every shard computes it alone)',()=>{
+  is(plan(TESTS,6,weightOf),plan(TESTS.slice().reverse(),6,weightOf));
+});
+
+t('weights name only tests that exist',()=>{
+  Object.keys(W).forEach(k=>ok(TESTS.includes(k),k+' is in ci-weights.json but not in test/'));
+});
+
+/* The workflow: same shard count in env, matrix and job name; the same runner
+   ship.sh uses; one required job "ci" that needs the shards and runs always. */
+t('ci.yml agrees with itself and with ship.sh',()=>{
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  const n=+(/^\s*SHARDS:\s*(\d+)/m.exec(y)||[])[1];
+  ok(n>=1,'SHARDS missing');
+  const m=/shard:\s*\[([^\]]*)\]/.exec(y);ok(m,'matrix shard list missing');
+  is(m[1].split(',').map(s=>+s.trim()),Array.from({length:n},(_,i)=>i+1),'matrix');
+  ok(new RegExp('name: test \\$\\{\\{ matrix\\.shard \\}\\}/'+n+'\\b').test(y),'job name says /'+n);
+  ok(/node scripts\/ci-shard\.js \$\{\{ matrix\.shard \}\} \$SHARDS/.test(y),'shard list comes from ci-shard.js');
+  ok(/scripts\/ci-run-shard\.sh "\$\{files\[@\]\}"/.test(y),'the shard runs through ci-run-shard.sh');
+  ok(/node scripts\/run-tests\.js "\$@"/.test(fs.readFileSync(path.join(ROOT,'scripts/ci-run-shard.sh'),'utf8')),'ci-run-shard.sh runs run-tests.js, as ship.sh does');
+  ok(/^defaults:\s*\n\s*run:\s*\n\s*shell: bash\s*$/m.test(y),'every step runs as bash -eo pipefail (shell: bash), never bare bash -e');
+  ok(/node scripts\/run-tests\.js\b/.test(fs.readFileSync(path.join(ROOT,'scripts/ship.sh'),'utf8')),'ship.sh still runs run-tests.js');
+  ok(/^\s*pull_request:/m.test(y)&&/^\s*merge_group:/m.test(y),'triggers pull_request and merge_group');
+  const ci=/\n  ci:\n([\s\S]*?)(\n  \S|$)/.exec(y);ok(ci,'job ci missing');
+  ok(/name: ci\n/.test(ci[1])&&/if: always\(\)/.test(ci[1])&&/needs: \[plan, test, selftest\]/.test(ci[1])&&/needs\.test\.result \}\}" = "success"/.test(ci[1])&&/needs\.selftest\.result \}\}" = "success"/.test(ci[1]),'job ci must run always, need the shards and the self-test and pass only when both succeed');
+  ok(!/secrets\./.test(y),'no secrets in the gate');
+  ok(/permissions:\s*\n\s*contents: read/.test(y),'read-only token');
+});
+
+/* The picture tests' references were taken with the sessions' browser; CI
+   must run the same one. Here (a session, or CI after its install step) the
+   browser Playwright launches is asked its version. */
+t('CI pins the browser this machine runs',()=>{
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  const pin=(/^\s*CHROME_VERSION:\s*([\d.]+)/m.exec(y)||[])[1];ok(pin,'CHROME_VERSION missing');
+  const base=process.env.PLAYWRIGHT_BROWSERS_PATH;if(!base||!fs.existsSync(base))return;   // no Playwright browsers here
+  const slot=fs.readdirSync(base).find(d=>/^chromium-\d+$/.test(d));
+  const exe=slot&&path.join(base,slot,'chrome-linux64','chrome');if(!exe||!fs.existsSync(exe))return;
+  const v=(/(\d+\.\d+\.\d+\.\d+)/.exec(require('child_process').execFileSync(exe,['--version'],{encoding:'utf8'}))||[])[1];
+  ok(v===pin,'this machine runs Chrome '+v+', ci.yml pins '+pin+': set CHROME_VERSION to '+v+' (the block references were taken with it)');
+});
+
+/* --weights (Graphify on PR #2, 14 Dec): reading one shard's log must not
+   wipe what is known of the other shards' tests, and a file holding several
+   jobs' logs gives every CI-DURATIONS line, not only the first. */
+t('weights: one shard log keeps the rest, every CI-DURATIONS line counts',()=>{
+  const {mergeWeights}=require('../scripts/ci-shard.js');
+  const tests=new Set(['test/a.test.js','test/b.test.js','test/c.test.js']);
+  const known={'test/a.test.js':1000,'test/b.test.js':2000,'test/gone.test.js':5};
+  const one=mergeWeights(known,tests,['x\n2026Z CI-DURATIONS {"test/c.test.js":3000.4}\n']);
+  is(one,{'test/a.test.js':1000,'test/b.test.js':2000,'test/c.test.js':3000},'one log');
+  const two=mergeWeights({},tests,['CI-DURATIONS {"test/a.test.js":7}\nmore\nCI-DURATIONS {"test/b.test.js":8}\n']);
+  is(two,{'test/a.test.js':7,'test/b.test.js':8},'two lines in one file');
+  is(mergeWeights(known,tests,['{"test/a.test.js":9}']),{'test/a.test.js':9,'test/b.test.js':2000},'plain run-tests.js JSON; newest wins; gone drops');
+});
+
+/* A PR's selection (scripts/ci-select.js) split over the shards: every picked
+   test in exactly one shard, nothing added; only a pull_request is ever
+   anything but the whole suite; "ci" accepts skipped shards only when the
+   plan picked no test at all. */
+t('the PR selection is split whole, and only a PR runs less than everything',()=>{
+  const {execFileSync}=require('child_process'),os=require('os');
+  const picked=['test/body.test.js','test/scan.test.js','test/plans.test.js','test/ci-select.test.js'];
+  const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'cis-')),'p.txt');fs.writeFileSync(f,picked.join('\n')+'\n');
+  const got=[];for(let i=1;i<=6;i++)got.push(...execFileSync('node',['scripts/ci-shard.js',String(i),'6','--from',f],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean));
+  is(got.slice().sort(),picked.slice().sort(),'every picked test once');
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  ok(/if \[ "\$\{\{ github\.event_name \}\}" = "pull_request" \]; then\n\s*node scripts\/ci-select\.js/.test(y),'only pull_request goes through ci-select');
+  ok(/"mode":"full","reason":"\$\{\{ github\.event_name \}\}: always the whole suite"/.test(y),'every other event is full');
+  ok(/plan\.outputs\.mode \}\}" = "none" \]; then\n\s*test "\$\{\{ needs\.test\.result \}\}" = "skipped"/.test(y),'skipped shards pass only when the plan picked nothing');
+  ok(/schedule:\s*\n\s*- cron:/.test(y),'a nightly full run');
+});
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);
