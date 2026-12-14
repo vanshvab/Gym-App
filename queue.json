@@ -1,5 +1,5 @@
 {
- "next": 67,
+ "next": 68,
  "tickets": [
   {
    "n": 58,
@@ -63,6 +63,15 @@
    "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
    "subject": "run-tests-serial test: 'alone' is read from the probes' start/end times, not from a shared running-count file (13 Dec, 23:xx: the re-run of the blocked Food ticket went red with 'something was running beside 0timed: 0' - three probes read and rewrote the counter at once and lost an update under load; the runner itself was right). Now no other probe's interval may overlap a @serial one. Mutations: serial files run together -> red (0timed2 ran beside 0timed); no serial lane -> red (0timed started while others ran).",
    "at": 1797208672029
+  },
+  {
+   "n": 67,
+   "id": "vm-8920-1797209119885",
+   "who": "vm:8920",
+   "head": "84002be4c628a74ff786699b4cc53305b0e4d54a",
+   "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
+   "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
+   "at": 1797209120987
   }
  ],
  "holder": {
