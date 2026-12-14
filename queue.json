@@ -1,5 +1,5 @@
 {
- "next": 80,
+ "next": 81,
  "tickets": [
   {
    "n": 77,
@@ -18,6 +18,15 @@
    "base": "d57462397611117f095e85d244d67e725157d931",
    "subject": "ship.sh goes onto the newest main right before the ticket (Ivan, 14 Dec: fewer conflicts, rule 3), and test/ship-queue.test.js holds under load. Catch-up: the full suite takes half an hour and the ticket was based on the main it was tested on, so a change to the same lines made meanwhile surfaced only in the queue as 'does not apply'. Now ship.sh fetches main again before the ticket; if it moved it rebases onto it and re-runs only what both sides touched (run-tests --changed); a conflict stops there with the files named, nothing queued, commit unchanged, rebase aborted. ship-queue.js submit refuses a commit whose main moved on more than SHIP_MAX_BASE_AGE (1800 s) ago (age = time of main's first commit after its base). test/ship-catchup.test.js (5, real scripts on a scratch repo; mutations catch-up off / age check off each red). ship-queue.test: two full runs side by side on one machine failed it (14 Dec 09:xx): its 'held' queue was alive for only 60 s and a waiter took it while tickets were still being queued, and its state writes were not retried when a waiter wrote first - now the held beat lies an hour ahead and the writes retry on the newest tip; 14/14 with three CPU burners on two cores, ship-catchup 5/5 likewise.",
    "at": 1797237820582
+  },
+  {
+   "n": 80,
+   "id": "vm-8790-1797239797928",
+   "who": "vm:8790",
+   "head": "0ec05c3d3c5ed90b68b50043cc2e338513705f23",
+   "base": "d57462397611117f095e85d244d67e725157d931",
+   "subject": "Invite link opened with no account is kept and answered first (P0, Ivan 14 Dec: ?add=vanshvab opened in Telegram showed the first run and forgot the invite). The pending invite (?add= nickname or ?inv= token) is ST.invite through save(), kept 7 days, not synced (SYNC_SKIP; syncApply keeps it when the account's copy comes down) - it was an in-memory variable lost on the sign-in reload. The invitation is the first screen, before the first run, with no app bar or tab bar: who invited you, Create account or sign in (then the request or the accept is sent by itself) or, signed in, one tap Add @nickname / Become friends; own link, dead link, someone blocked and already friends are each said once and send nothing; inside Telegram/Instagram/Facebook browsers a line says to open it in Safari or Chrome with Copy link. Server: GET invite/who (public, 30 per 15 min per network) names the inviter behind a live token only; ?add= names come from the link itself, so names cannot be probed by nickname. Tests: invite-landing (30, en/uk, real Worker, real e-mail code, a reload mid sign-in, sync coming down, own/broken/blocked/already friends/Telegram/dead; mutations: no save and no auto-send turn it red), worker-invite +2, crew-invite updated. Shots: 60 screens SE/13/Pro Max dark/light en/uk, 0 findings.",
+   "at": 1797239799375
   }
  ],
  "holder": {
