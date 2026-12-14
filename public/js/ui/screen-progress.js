@@ -102,10 +102,11 @@ function progExHTML(){
   shown.forEach((r,i)=>{
     if(r.dir!==cur){h+=(cur?'</div>':'')+'<div class="tiny dim" style="margin:12px 2px 6px">'+esc(head[r.dir])+'</div><div class="card" data-dir="'+r.dir+'">';cur=r.dir}
     /* a movement the rule cannot read says what it has in the rule's own window */
-    const line=r.dir!=='new'?t('prog.e1rmLine',{kg:fmtFix(r.e1rm,1),n:r.n}):
-      r.late?t('prog.fewOld',{kg:fmtFix(r.e1rm,1),date:fmtD(r.last)}):t('prog.fewCount',{kg:fmtFix(r.e1rm,1),n:r.n,need:LIFT_MIN});
+    /* the two numbers the exercise page shows (liftBests), then what the trend is read from */
+    const line=liftLine(liftBests(r.id))+' · '+(r.dir!=='new'?t('lift.sessions',{n:r.n}):
+      r.late?t('lift.fewOld',{date:fmtD(r.last)}):t('lift.fewCount',{n:r.n,need:LIFT_MIN}));
     h+='<div class="lrow" data-ex="'+esc(r.id)+'"><button class="grow" style="text-align:left" onclick="go(\'ex\',{id:\''+esc(r.id)+'\'})">'+
-      '<span class="nm sm">'+usr(exNameIn(exById(r.id)))+'</span><div class="tiny dim num">'+esc(t('prog.e1rm'))+(i===0?abbrInfo('E1RM'):'')+' '+esc(line)+'</div></button>'+
+      '<span class="nm sm">'+usr(exNameIn(exById(r.id)))+'</span><div class="tiny dim num">'+esc(line)+(i===0?abbrInfo('E1RM'):'')+'</div></button>'+
       (r.d==null?'':'<span class="pill '+(r.dir==='up'?'ok':r.dir==='down'?'bad':'')+'">'+esc(fmtSigned(r.d,1))+'%</span>')+'</div>';
   });
   h+='</div>';

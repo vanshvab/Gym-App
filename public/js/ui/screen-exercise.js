@@ -73,17 +73,45 @@ function exTable(rows){
 }
 /* Records as tiles: the number first, what it is and when under it. The
    best weight for each rep count is a strip to scroll, lightest reps first. */
-function exRecords(P){
-  const t=(lab,v,u,d,ab)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
+/* Real best and estimated max, two answers kept apart (Ivan, 14 Dec): what was
+   lifted, dated; and what the formula says could be lifted once today, with the
+   set it came from and how far it sits from the real best. One selector,
+   liftBests (domain/records.js), so Analytics and the session summary agree. */
+const liftKg=v=>fmtNum(Math.round(v*10)/10);
+const liftSet=(w,reps)=>t('lift.set',{w:liftKg(w),reps});
+function liftEstLines(e){
+  if(!e)return[];
+  const set=liftSet(e.w,e.reps), date=fmtD(e.date);
+  const from=e.rir>0?t('lift.fromRir',{set,rir:e.rir,date}):t('lift.from',{set,date});
+  const d=Math.round(e.above*10)/10;
+  const rel=Math.abs(d)<0.05?t('lift.same'):d>0?t('lift.above',{d:liftKg(d)}):t('lift.below',{d:liftKg(-d)});
+  return e.recent?[from,rel]:[from,t('lift.old',{date})];
+}
+/* The same two numbers in one line (Analytics, the session summary). */
+function liftLine(B){
+  if(!B||!B.real)return'';
+  const best=liftSet(B.real.w,B.real.reps);
+  return B.est?t('lift.line',{best,kg:liftKg(B.est.kg)}):t('lift.lineReal',{best});
+}
+function exRecords(P,id){
+  const B=liftBests(id), r=B.real, e=B.est;
+  const tile=(lab,v,u,d,ab)=>'<div class="exrec"><span class="tiny dim">'+esc(tr(lab))+(ab?abbrInfo(ab):'')+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b>'+
     '<span class="tiny dim">'+(d?esc(fmtD(d)):'&nbsp;')+'</span></div>';
-  let h='<div class="sectitle">Рекорди</div><div class="exrecs">'+
-    t('Найбільша вага',P.hw?P.hw:'—',P.hw?'кг':'',P.hwD)+
-    t('Орієнтовний 1ПМ',P.b1?(Math.round(P.b1*10)/10):'—',P.b1?'кг':'',P.b1D,'E1RM')+
-    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">'+esc(tr('вага × повтори'))+'</span></div>':t('Найкращий сет','—','',''))+
-    t('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
-  const reps=Object.keys(P.byReps).map(Number).sort((a,b)=>a-b);
-  if(reps.length)h+='<div class="sectitle">'+esc(tr('Найбільша вага на повтори'))+'</div><div class="exreps">'+
-    reps.map(r=>'<div class="exrep"><span class="tiny dim">'+r+' '+esc(tr('повт.'))+'</span><b class="num">'+P.byReps[r]+'<i>'+esc(tr('кг'))+'</i></b></div>').join('')+'</div>';
+  let h='<div class="sectitle">'+esc(t('lift.records'))+'</div><div class="exrecs exbest">'+
+    '<div class="exrec" data-k="real" title="'+esc(t('lift.realNote'))+'"><span class="tiny dim">'+esc(t('lift.real'))+'</span>'+
+      (r?'<b class="num">'+liftKg(r.w)+'<i>'+esc(t('lift.setUnit',{reps:r.reps}))+'</i></b><span class="tiny dim">'+esc(fmtD(r.date))+'</span>'
+        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div>'+
+    '<div class="exrec" data-k="est" title="'+esc(t('lift.estNote'))+'"><span class="tiny dim">'+esc(t('lift.est'))+abbrInfo('E1RM')+'</span>'+
+      (e?'<b class="num">'+esc(t('lift.estKg',{kg:liftKg(e.kg)}))+'</b>'+liftEstLines(e).map(l=>'<span class="tiny dim">'+esc(l)+'</span>').join('')
+        :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div></div>';
+  if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
+  h+='<div class="exrecs" style="margin-top:10px">'+
+    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
+    tile('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
+  const reps=Object.keys(B.reps).map(Number).sort((a,b)=>a-b);
+  if(reps.length)h+='<div class="sectitle">'+esc(t('lift.repsHead'))+'</div><div class="exreps">'+
+    reps.map(n=>{const x=B.reps[n];return'<div class="exrep" data-n="'+n+'"><span class="tiny dim">'+esc(t('lift.reps',{n}))+'</span><b class="num">'+liftKg(x.w)+'<i>'+esc(t('lift.kgU'))+'</i></b>'+
+      '<span class="tiny dim">'+esc(fmtD(x.date))+'</span></div>'}).join('')+'</div>';
   return h;
 }
 /* What the lifter is told about long-muscle-length, and nothing beyond what is
@@ -158,7 +186,7 @@ function viewExBody(ex){
   h+='<div class="sectitle">Прогресія</div>'+exProgress(rows);
   const tb=exTable(rows);
   if(tb)h+=tb;
-  h+=exRecords(P);
+  h+=exRecords(P,id);
 
   /* notes: the text is put in after the draw (afterRenderEx), because the
      translation layer rewrites whatever is in the markup. */

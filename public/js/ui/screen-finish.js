@@ -47,6 +47,8 @@ function viewFinishBody(d){
      '<div class="finbody">'+bodyMap(bodyForSets(done),{sex:SEX()})+'</div>'+
      '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Цільові'))+'</span><span><i class="s"></i>'+esc(tr('Допоміжні'))+'</span></div></div>';
 
+  h+=finStrength(Object.assign({},sess||draftDone(),{date:f.date||d.date}));
+
   if(dv)h+='<div class="odd solo" style="margin-top:12px">'+ODDICON+'<span>'+esc(dv.flags[0].msg)+'</span></div>';
 
   /* Sets that still look wrong. They are saved either way; this is the last
@@ -134,6 +136,25 @@ function viewFinishBody(d){
 
   h+='<div class="findiscard"><button class="btn block ghost danger" onclick="cancelDraft()">Відхилити тренування</button></div>';
   return h;
+}
+/* Strength, lift by lift: the real best and the estimated max as the exercise
+   page shows them (liftBests), this session counted; a star and what was beaten
+   only where a real record was set — an estimate is never a record. */
+function finStrength(sess){
+  const seen={}, rows=[];
+  (sess.entries||[]).forEach(en=>{
+    if(!en||seen[en.exId]||!workSets(en).some(x=>x.reps>0))return; seen[en.exId]=1;
+    const B=liftBests(en.exId,sess.date,{add:[sess],skip:sess.id}), line=liftLine(B);
+    if(!line)return;
+    const nb=liftNewBests(en.exId,sess), top=nb.find(x=>x.kind==='top'),
+      rp=nb.filter(x=>x.kind==='reps'&&!(top&&x.w===top.w)).sort((a,b)=>b.n-a.n)[0];   /* the top set already says it */
+    const what=[top?t('lift.newTop',{set:liftSet(top.w,top.reps)}):'',rp?t('lift.newReps',{n:rp.n,w:liftKg(rp.w)}):''].filter(Boolean);
+    rows.push('<div class="lrow" data-ex="'+esc(en.exId)+'"'+(nb.length?' data-best="1"':'')+'><div class="grow" style="min-width:0">'+
+      '<span class="nm sm">'+usr(exNameIn(exById(en.exId)))+'</span><div class="tiny dim num">'+esc(line)+'</div>'+
+      what.map(w=>'<div class="tiny num" style="color:var(--ok)">'+esc(w)+'</div>').join('')+'</div>'+
+      (nb.length?'<span class="pill ok">'+icon('star',14)+'<span>'+esc(t('lift.newBest'))+'</span></span>':'')+'</div>');
+  });
+  return rows.length?'<div class="sectitle">'+esc(t('lift.strength'))+abbrInfo('E1RM')+'</div><div class="card finstr">'+rows.join('')+'</div>':'';
 }
 function oddFromFinish(ei,si){
   const v=draftVerdict(ST.draft,ei,si);
