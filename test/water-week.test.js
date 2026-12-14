@@ -4,6 +4,7 @@
    Monday to Wednesday had nothing logged and Sunday was still going, yet all
    seven counted as misses. The bars had no goal line, today was not marked,
    no bar showed its value, and a bar could not be tapped to open its day.
+   Since 14 Dec (Ivan's pick, variant A) a day is a ring with its date in it and its share of the goal under it.
 
    The week is entered here the way the person enters it — by opening each day
    and tapping the card's own "+ serving" and "+ 500" buttons — in the shape of
@@ -57,11 +58,18 @@ async function run(lang,clock,bed){
   await p.page.evaluate('pickDay(today())');
   out.log=await p.value('JSON.stringify(ST.water.log)');
   out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wwk div.wsum');return e?e.textContent.replace(/\s/g,' '):null});
-  out.cols=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>({lab:b.getAttribute('aria-label'),
-    today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wdf'),hit:b.classList.contains('hit'),h:(b.querySelector('.wdf')||{style:{}}).style.height||'',line:getComputedStyle(b.querySelector('.wdt')).backgroundImage})));
-  /* a day at the goal, and one past it: both full, in the ok tone */
+  /* each day: its ring (the share of the goal drawn, read off the arc's dash), the date in it, the share under it */
+  const C=2*Math.PI*13;
+  out.cols=await p.page.evaluate(C=>{const share=a=>a?Math.round(parseFloat(a.getAttribute('stroke-dasharray'))/C*1000)/1000:0;
+    return[...document.querySelectorAll('.wweek .wd')].map(b=>({lab:b.getAttribute('aria-label'),
+    today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wrf'),hit:b.classList.contains('hit'),
+    share:share(b.querySelector('.wrf')),date:b.querySelector('.wdr b').textContent,pct:b.querySelector('.wdp').textContent.replace(/\s/g,'')}))},C);
+  /* a day at the goal, and one past it: the ring closed in the ok tone; past it a second lap */
   await p.page.evaluate('ST.water.log[addDays(today(),-6)]=2950;ST.water.log[addDays(today(),-5)]=3300;render()');
-  out.hitDay=await p.page.evaluate(()=>{const b=document.querySelectorAll('.wweek .wd');const r=[0,1].map(i=>{const f=b[i].querySelector('.wdf');return{hit:b[i].classList.contains('hit'),h:f.style.height,ok:f.classList.contains('hit')}});return r[0].h===r[1].h?r[0]:{bad:r}});
+  out.hitDay=await p.page.evaluate(C=>{const share=a=>a?Math.round(parseFloat(a.getAttribute('stroke-dasharray'))/C*1000)/1000:0;
+    const b=document.querySelectorAll('.wweek .wd');
+    return[0,1].map(i=>({hit:b[i].classList.contains('hit'),ok:!!b[i].querySelector('.wrf.hit'),share:share(b[i].querySelector('.wrf')),
+      over:share(b[i].querySelector('.wro')),pct:b[i].querySelector('.wdp').textContent.replace(/\s/g,'')}))},C);
   await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
   /* no figure over the bars until one is tapped */
   out.bare=await p.page.evaluate(()=>!document.querySelector('.wweek .wdv'));
@@ -99,23 +107,26 @@ async function run(lang,clock,bed){
     is(e.sum,'Avg 1,417 ml · Goal 0 of 3 days');
   });
   t('a day with nothing logged has no bar and says so, not a zero',function(){
-    for(let i=0;i<3;i++){ok(/nothing logged|нічого не записано/.test(a.cols[i].lab),'Mon–Wed label '+a.cols[i].lab);ok(!a.cols[i].fill,'Mon–Wed bar')}
+    for(let i=0;i<3;i++){ok(/nothing logged|нічого не записано/.test(a.cols[i].lab),'Mon–Wed label '+a.cols[i].lab);ok(!a.cols[i].fill,'Mon–Wed ring');is(a.cols[i].pct,'·','Mon–Wed share')}
     ok(/1500/.test(a.cols[3].lab.replace(/\s/g,''))&&/1250/.test(a.cols[4].lab.replace(/\s/g,''))&&/500/.test(a.cols[6].lab),'labels');
   });
-  t('no figures over the bars until one is tapped; a tap on Thursday shows 1 500 мл',function(){
-    ok(a.bare,'figures drawn over the bars'); is(a.tapped,'1500мл'); is(e.tapped,'1,500ml');
+  t('each day shows its date and its share of the goal; a tap on Thursday shows 1 500 of 2 950 мл, 51 %',function(){
+    is(JSON.stringify(a.cols.map(c=>c.date)),JSON.stringify(['30','1','2','3','4','5','6']));
+    is(JSON.stringify(a.cols.slice(3).map(c=>c.pct)),JSON.stringify(['51%','42%','51%','17%']));
+    ok(a.bare,'the day figure is shown before a tap'); is(a.tapped,'1500/2950мл·51%'); is(e.tapped,'1,500/2,950ml·51%');
   });
   t('today is marked, the open day is current, no column carries a goal line',function(){
     ok(a.cols[6].today&&!a.cols.slice(0,6).some(c=>c.today),'today mark');
     is(a.cols[6].cur,'date','open day');
-    ok(a.cols.every(c=>c.line==='none'),'a goal line is drawn on a column');
   });
-  t('a column is as tall as the share of the goal drunk: 1500, 1250, 1500, 500 of 2950',function(){
-    is(JSON.stringify(a.cols.slice(3).map(c=>c.h)),JSON.stringify(['51%','42%','51%','17%']));
+  t('a ring is drawn as far as the share of the goal drunk: 1500, 1250, 1500, 500 of 2950',function(){
+    is(JSON.stringify(a.cols.slice(3).map(c=>c.share)),JSON.stringify([0.508,0.424,0.508,0.169]));
     ok(!a.cols.some(c=>c.hit),'nothing reached the goal this week');
   });
-  t('a day that reached the goal is a full bar in the ok tone',function(){
-    ok(a.hitDay&&a.hitDay.hit&&a.hitDay.h==='100%'&&a.hitDay.ok,JSON.stringify(a.hitDay));
+  t('a day at the goal is a closed ring in the ok tone; 3300 of 2950 adds a second lap of 0.119',function(){
+    const [g,o]=a.hitDay;
+    ok(g.hit&&g.ok&&g.share===1&&g.over===0&&g.pct==='100%',JSON.stringify(g));
+    ok(o.hit&&o.ok&&o.share===1&&o.over===0.119&&o.pct==='112%',JSON.stringify(o));
   });
   t('the line under the bars opens Thursday on the whole food screen',function(){
     is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1500');

@@ -56,6 +56,17 @@ const MEASURE=`(function(){
       ok(a.minW>=44,'a day is narrower than a 44 px tap: '+a.minW);
       is(a.on,'2026-12-13');
     });
+    /* Ivan's pick B (14 Dec 12:24): under each date a bar of the day's calories against the goal (2 310), whole, not cut by
+       the 56 px row; only the open day has a tile, with the strip's own 12 px corners. Thu 10 Dec: 2 706 kcal, past the goal → full. */
+    const sb=await p.page.evaluate(()=>{const s=document.querySelector('#daystrip'),sr=s.getBoundingClientRect();
+      return[...s.querySelectorAll('.dcell')].map(c=>{const b=c.querySelector('.dbar'),i=b&&b.querySelector('i'),br=b&&b.getBoundingClientRect(),cs=getComputedStyle(c);
+        return{bar:!!b,inside:!!br&&br.bottom<=sr.bottom+0.5&&br.height>=3,w:i?i.style.width:'',tile:cs.backgroundColor!=='rgba(0, 0, 0, 0)',r:cs.borderTopLeftRadius,on:c.classList.contains('on'),d:(c.getAttribute('onclick')||'').slice(9,19)}})});
+    t(tag+': a calorie bar under every date, a tile only on the open day',()=>{
+      ok(sb.every(c=>c.bar&&c.inside),'a bar is missing or cut: '+JSON.stringify(sb));
+      const of=d=>(sb.find(c=>c.d===d)||{}).w;
+      is(of('2026-12-10'),'100%','Thu 10 Dec, 2 706 of 2 310'); is(of('2026-12-11'),'69%','Fri 11 Dec, 1 593 of 2 310'); is(of('2026-12-13'),'0%','today, nothing logged');
+      is(sb.filter(c=>c.tile).map(c=>c.on),[true],'tiles'); is(sb.find(c=>c.on).r,'12px','the open day\'s corners');
+    });
     /* Scroll the page 600 px in steps, as a finger does: the strip does not move a pixel, the bar does not grow. */
     const tops=[], bars=[];
     for(let y=0;y<=600;y+=50){await p.page.evaluate(y=>window.scrollTo(0,y),y);await p.page.waitForTimeout(30);

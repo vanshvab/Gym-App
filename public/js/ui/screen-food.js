@@ -300,7 +300,7 @@ function dayCard(t,g){
   let h='<div class="card" style="margin-top:14px"><div class="spread">'+
     '<div class="readout"><b class="num">'+t.kcal+'</b><span>з '+g.kcal+' ккал</span></div>'+
     '<span class="pill '+(left<0?'bad':'ok')+'">'+(left<0?'+'+(-left)+' понад':left+' лишилось')+'</span></div>'+
-    '<div class="mtrack" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--hi)')+'"></div></div>';
+    '<div class="mtrack main" style="margin-top:10px"><div class="mfill" style="width:'+pct+'%;background:'+(left<0?'var(--bad)':'var(--hi)')+'"></div></div>';
   [['Б','p',g.p,'var(--macro-protein)'],['В','c',g.c,'var(--macro-carbs)'],['Ж','f',g.f,'var(--macro-fat)']].forEach(([l,k,gv,c])=>{
     h+='<div class="macro" style="margin-top:9px"><span class="dim">'+l+'</span>'+
       '<span class="mtrack"><span class="mfill" style="width:'+Math.min(100,t[k]/(gv||1)*100)+'%;background:'+c+'"></span></span>'+

@@ -82,6 +82,10 @@
   --font-ui:'Onest',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
   --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-lg:17px; --fs-xl:22px; --fs-2xl:28px; --fs-3xl:40px;
   --r:20px; --r-sm:12px; --tab-h:58px;
+  /* One progress bar (Ivan, 14 Dec: «the thickness here», then «the main bar can be even thicker»): two heights only —
+     --meter-main for a card's headline bar (water, the day's calories), --meter-h for every other value bar (macros,
+     sets, a job's progress) — one radius and one track. A fill keeps its own colour. */
+  --meter-h:4px; --meter-main:10px; --meter-r:999px; --meter-track:color-mix(in srgb,var(--fg) 10%,transparent);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
@@ -417,8 +421,8 @@ main{padding-block:8px 44px;
 .wfig b{font-size:var(--fs-lg);color:var(--fg);font-weight:700}
 .wcard .num{font-variant-numeric:tabular-nums}
 .wprog{display:flex;align-items:center;gap:var(--sp-3)}
-.wbar{flex:1;min-width:0;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
-.wbar i{display:block;height:100%;border-radius:3px;background:var(--wdf,#3590f0)}
+.wbar{flex:1;min-width:0;height:var(--meter-main);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:inherit;background:var(--wdf,#3590f0)}
 .wbar.ok i{background:var(--ok)}
 .wsub{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
 .wpill{flex:none;font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
@@ -428,18 +432,23 @@ main{padding-block:8px 44px;
 .wbtns .btn{min-height:var(--tap);padding-left:var(--sp-2);padding-right:var(--sp-2);white-space:nowrap}
 .wbtns .wic{padding:0;display:grid;place-items:center}
 .wbtns .wic:disabled,.wbtns .btn:disabled{opacity:.35}
-/* the week: seven thin bars, each a 44 px button; the figure comes on a tap, in the line under them */
+/* the week: a ring per day (variant A, Ivan 14 Dec), each column a 44 px button; a tapped day is a light chip */
 .wwk{display:flex;flex-direction:column;gap:0}
-.wweek{display:grid;grid-template-columns:repeat(7,1fr)}
-.wd{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--sp-1);min-height:var(--tap);min-width:0;
-  padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.wdt{width:10px;height:28px;border-radius:3px;background:color-mix(in srgb,var(--fg) 8%,transparent);display:flex;align-items:flex-end;overflow:hidden}
-.wdf{display:block;width:100%;min-height:2px;background:var(--wdf,#3590f0);border-radius:3px}
-.wdf.hit{background:var(--ok)}
-.wd.today .wdt{box-shadow:0 0 0 1.5px var(--fg-3)}
-.wd.on .wdt{box-shadow:0 0 0 2px var(--fg)}
-.wdn{font-size:var(--fs-xs);color:var(--fg-2);line-height:1.2}
+.wweek{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:var(--tap);min-width:0;
+  padding:var(--sp-1) 0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg-2);font:inherit;cursor:pointer}
+.wd.on{background:var(--ctl)}
+.wdn{font-size:var(--fs-xs);line-height:1.1}
 .wd.today .wdn{color:var(--fg);font-weight:700}
+.wdr{position:relative;width:32px;height:32px}
+.wdr svg{position:absolute;inset:0;width:32px;height:32px}
+.wdr b{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
+.wdr.none b{color:var(--fg-2);font-weight:500}
+.wrt{fill:none;stroke:var(--meter-track);stroke-width:3}
+.wrf{fill:none;stroke:var(--wdf,#3590f0);stroke-width:3;stroke-linecap:round}
+.wrf.hit{stroke:var(--ok)}
+.wro{fill:none;stroke:color-mix(in srgb,var(--ok) 55%,var(--fg));stroke-width:3;stroke-linecap:round}
+.wdp{font-size:var(--fs-xs);color:var(--fg-2);line-height:1.1}
 .wsum{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);font-size:var(--fs-sm);color:var(--fg-2)}
 div.wsum{min-height:0;padding:var(--sp-1) 0 var(--sp-2)}
 .wopen{width:100%;border:0;background:none;font:inherit;text-align:left;padding:0;cursor:pointer}
@@ -677,8 +686,8 @@ button.bpslot{font:inherit;padding:0}
 .sppat{padding:14px 0;border-top:1px solid var(--line)}
 .sppath{display:flex;justify-content:space-between;align-items:baseline}
 .sppath b{font-size:var(--fs-md)}
-.spbar{height:6px;border-radius:3px;background:var(--ctl);margin:8px 0 6px;overflow:hidden}
-.spbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.spbar{height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);margin:8px 0 6px;overflow:hidden}
+.spbar i{display:block;height:100%;background:var(--ok);border-radius:inherit}
 .rlist{display:grid;gap:10px;margin-top:14px}
 .rlist>div{padding:12px 14px;border-radius:12px;background:var(--tile-2)}
 .rlist b{display:block;font-size:var(--fs-sm);margin-bottom:3px}
@@ -833,7 +842,7 @@ button.bpslot{font:inherit;padding:0}
 .mcardm{display:grid;gap:var(--sp-4)}
 .mline{margin:0;font-size:var(--fs-md);font-weight:600;line-height:1.35}
 .mready{display:grid;gap:var(--sp-1)}
-.mbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.mbar{height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
 .mbar.big{height:10px;border-radius:5px}
 .mbar i{display:block;height:100%;background:var(--fg);border-radius:inherit}
 .mrow.done .mbar i{background:var(--ok)}
@@ -902,8 +911,8 @@ button.bpslot{font:inherit;padding:0}
 .pgm{display:grid;grid-template-columns:10px 82px 1fr 64px 40px;align-items:center;gap:10px;padding:7px 0}
 .pgmd{width:10px;height:10px;border-radius:3px}
 .pgmn{font-size:var(--fs-sm);color:var(--fg-2)}
-.pgmb{height:6px;border-radius:3px;background:var(--ctl);overflow:hidden}
-.pgmb i{display:block;height:100%;border-radius:3px}
+.pgmb{height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
+.pgmb i{display:block;height:100%;border-radius:inherit}
 .pgm b{text-align:right;font-size:var(--fs-md);font-weight:700}
 .pgm b small{font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
 .pgms{text-align:right;font-size:var(--fs-xs);color:var(--fg-3)}
@@ -2138,7 +2147,8 @@ label.field>span,div.field>span{display:block;font-size:var(--fs-sm);color:var(-
 .vrst{margin-top:2px;font-size:var(--fs-xs);line-height:1.25}
 .vlegend{margin:0 0 6px}
 .macro{display:grid;grid-template-columns:28px 1fr 84px;gap:10px;align-items:center;font-size:13px}
-.mtrack{height:8px;border-radius:999px;background:var(--tile-2);overflow:hidden}
+.mtrack{height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
+.mtrack.main{height:var(--meter-main)}
 .mfill{height:100%;border-radius:999px}
 
 .chartbox{overflow-x:auto}
@@ -2326,8 +2336,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .anhead h3{margin:0 0 2px;font-size:var(--fs-lg);line-height:1.2}
 .anbars{display:flex;flex-direction:column;gap:14px;background:var(--ctl);border-radius:14px;padding:14px 16px}
 .anbar span{font-size:var(--fs-sm)}
-.anbar i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
-.anbar i b{display:block;height:100%;border-radius:3px;background:var(--fg-3)}
+.anbar i{display:block;height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);margin-top:6px;overflow:hidden}
+.anbar i b{display:block;height:100%;border-radius:inherit;background:var(--fg-3)}
 .anbar i b.warn{background:var(--warn)}.anbar i b.bad{background:var(--bad)}
 .annames{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
 .annames span{padding:6px 10px;border-radius:999px;background:var(--ctl);font-size:var(--fs-sm)}
@@ -2959,25 +2969,23 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .daystrip.tight{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
 .daystrip::-webkit-scrollbar{display:none}
 .dcell{position:relative;flex:0 0 calc((100% - 6 * var(--dgap)) / 7);min-width:var(--tap);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;
-  gap:2px;padding:7px 0 8px;border-radius:12px;background:var(--ctl);color:var(--fg-3);transition:background .2s,color .2s}
+  gap:2px;padding:var(--sp-1) 0;border-radius:12px;background:transparent;color:var(--fg-3);transition:background .2s,color .2s}
+/* Ivan, 14 Dec 12:24 (variant B): the weekday, the date and a thin bar of the day's calories against its goal under it;
+   no tile but the open day's, and that tile keeps the strip's own rectangular shape and radius. */
 .dcell:active{transform:scale(.94)}
-.dwk{font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.dwk{font-size:var(--fs-xs);font-weight:500;color:var(--fg-3)}
 .dcell b{font-size:16px;font-weight:600;line-height:1.15;color:var(--fg-2)}
-.dbar{display:block;width:18px;height:3px;border-radius:2px;margin-top:3px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}
-.dbar i{display:block;height:100%;border-radius:2px;background:var(--hi)}
+.dbar{display:block;width:24px;height:var(--meter-h);border-radius:var(--meter-r);margin-top:var(--sp-1);background:var(--meter-track);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:inherit;background:var(--hi)}
 .dbar i.dev1{background:var(--fg-2)}
 .dbar i.dev2{background:var(--warn)}
 .dcell.has b{color:var(--fg)}
-.dcell.fut:not(.on){background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
-.dcell.fut:not(.on) b{color:var(--fg-3)}
-.dcell.now{box-shadow:inset 0 0 0 1.5px var(--hi)}
-.dcell.now .dwk,.dcell.now b{color:var(--hi)}
-.dcell.on{background:var(--fg);color:var(--bg);box-shadow:none}
-.dcell.on .dwk{color:var(--bg);opacity:.6}
-.dcell.on b{color:var(--bg)}
-.dcell.on .dbar{background:color-mix(in srgb,var(--bg) 22%,transparent)}
-.dcell.on .dbar i{background:var(--bg)}
-.dcell.on.now .dbar i{background:var(--hi)}
+.dcell.fut b{color:var(--fg-3)}
+.dcell.now .dwk{color:var(--hi);font-weight:600}
+.dcell.on{background:var(--ctl)}
+.dcell.on .dwk{color:var(--fg)}
+.dcell.on.now .dwk{color:var(--hi)}
+.dcell.on b{color:var(--fg)}
 .dtoday{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--hi)}
 /* ---- food tab: the day card ---- */
 .dpct{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hi)}
@@ -3018,8 +3026,8 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
    the three tiles stay alike rather than wrapping one by one. */
 @media (max-width:359px){.mtile b small{display:block}}
 .mtile b small{font-size:clamp(10px,3vw,11px);font-weight:500;color:var(--fg-3)}
-.mtile .mtrack{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
-.mtile .mfill{display:block;height:100%;border-radius:2px}
+.mtile .mtrack{display:block}
+.mtile .mfill{display:block;height:100%;border-radius:inherit}
 .mt-l{font-size:clamp(10px,3vw,11px);color:var(--fg-3);line-height:1.25}
 /* ---- add food: tiles, saved row, food rows ---- */
 .acts4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -3685,7 +3693,7 @@ small{font-size:max(var(--fs-xs),.85em)}
   background:linear-gradient(90deg,var(--tile) 0%,var(--tile-2) 50%,var(--tile) 100%);background-size:200% 100%;animation:k-shim 1.3s ease-in-out infinite}
 @keyframes k-shim{from{background-position:100% 0}to{background-position:-100% 0}}
 .k-progw{display:flex;flex-direction:column;gap:var(--sp-2)}
-.k-prog{height:6px;border-radius:999px;background:var(--ctl);overflow:hidden}
+.k-prog{height:var(--meter-h);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
 .k-prog>i{display:block;height:100%;border-radius:inherit;background:var(--fg);transition:width .2s ease}
 .k-prog.ind>i{width:35%;animation:k-ind 1.2s ease-in-out infinite}
 @keyframes k-ind{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
