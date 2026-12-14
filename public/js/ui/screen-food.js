@@ -1612,10 +1612,27 @@ searchDef('food',{
 let FSUG=null;
 /* The corrected query, put in the field as if typed. */
 function foodSugQ(){const i=$('#sq');if(!i||!FSUG||!FSUG.fix)return;i.value=FSUG.fix;searchTyped();searchGo()}
-function addFoodSheet(){FCAT=null;openSearch('food')}
+function addFoodSheet(){FCAT=null;FRECO=null;openSearch('food')}
+/* The recents in the order they had when the search opened. Logging a food
+   puts it first in ST.food.recent (domain addFood), and drawn in that order
+   the row just added jumped to the top and every row above it moved down one
+   under the finger — the next + landed on the wrong food (Ivan, 14 Dec: add
+   several with + "без потреби скролити вниз кожен раз"). So while the search
+   is open the rows stay where they were: each keeps its place with its
+   current record (the portion just logged), and a food new to the list since
+   comes after them. The next opening shows the new order. */
+let FRECO=null;
+function recentShown(){
+  const rec=ST.food.recent||[];
+  if(!FRECO)FRECO=rec.slice(0,25);
+  const by={};rec.forEach(function(x){const k=foodKey(x);if(!(k in by))by[k]=x});
+  const seen={};
+  const out=FRECO.map(function(x){const k=foodKey(x);seen[k]=1;return by[k]||x});
+  return out.concat(rec.filter(function(x){const k=foodKey(x);if(seen[k])return false;seen[k]=1;return true})).slice(0,Math.max(25,FRECO.length));
+}
 /* What the sheet shows before anything is typed. */
 function foodHome(){
-  const fav=favList(), rec=ST.food.recent||[], own=ST.food.custom||[];
+  const fav=favList(), rec=recentShown(), own=ST.food.custom||[];
   let h='';
   if(fav.length){
     h+='<div class="sublabel">'+esc(t('food.favourites'))+'</div><div class="favrow">'+fav.slice(0,30).map(function(x){
@@ -1639,7 +1656,7 @@ function foodHome(){
     return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
   }).join('')+'</div>';
   if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
-  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec.slice(0,25),true);
+  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec,true);
   const mine=own.filter(function(x){return!isDish(x)});
   if(mine.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(mine.slice(0,25),true);
   return h;
@@ -2332,7 +2349,7 @@ function rcGrams(i,el){
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
-function rcAdd(){rcRead();rcKeep();FCAT=null;openSearch('food')}
+function rcAdd(){rcRead();rcKeep();FCAT=null;FRECO=null;openSearch('food')}
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
   RC.items.push({name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}});

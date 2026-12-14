@@ -81,6 +81,16 @@ The history of this area before Claude Code is in `food-design-d.md`.
   - `test/ui-inventory.test.js` now accepts a removal: `{from, removed:true, allowed:"дозвіл Івана, <date>", why}` in
     `ui-inventory.renames.json`; the 9 water keys are recorded that way. Baseline and map rows kept.
 
+- Food search, + on a recent food keeps the list where it was (Ivan, 14 Dec: «щоб екран не перекидав користувача
+  доверху, а залишав там само, даючи можливість додати плюсиком кілька позицій»). Two causes: `quickFood` calls
+  `render()`, which rebuilt the search's own scroller `#sres` at scrollTop 0 (render kept only the page's offset), and
+  `addFood` puts the food first in `ST.food.recent`, so the rows moved under the finger.
+  - `searchKeep()` (ui/screen-search.js, zone interface) + two lines in `render()` (app.js, zone interface): a redraw
+    of the same open search at the same stack depth puts `#sres` back where it was — every search kind gets it.
+  - `recentShown()` / `FRECO` (ui/screen-food.js): the recents keep the order they had when the search opened; a row
+    shows its current record; foods new to the list come after. Reset by `addFoodSheet()` and `rcAdd()`.
+  - Test: `test/food-search-plus-stays.test.js` (real wheel scroll, three real taps; each defect put back turns it red).
+
 ## Decisions
 - Another time → no meal stored; the page names the diary's meal for it (Ivan approved the recommendation, relayed by
   the coordinator, 14 Dec).
