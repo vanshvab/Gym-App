@@ -77,7 +77,7 @@
  "holder": {
   "id": "vm-7703-1797200458830",
   "who": "vm:7703",
-  "at": 1797210778938,
+  "at": 1797210799086,
   "doing": "full suite on #58 #60 #62 #63 (v481), tree 40dd7de"
  },
  "results": {
@@ -426,6 +426,11 @@
   "probe:e1d6ac5a3eb4708a261b2ae94ab173cc3bba24fa:test/run-tests-serial.test.js,test/week-build.test.js": {
    "at": 1797206378200,
    "state": "green"
+  },
+  "full:40dd7de075248381693f0383a3f97a4b2e177ed8": {
+   "at": 1797210799086,
+   "state": "green",
+   "bad": []
   }
  }
 }
