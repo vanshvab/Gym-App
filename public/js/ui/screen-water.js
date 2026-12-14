@@ -42,12 +42,11 @@ function waterCard(){
 /* The week (Ivan's pick, 14 Dec 08:39, variant A): one ring per day, like Apple Fitness — the weekday over it, the
    date in it, the share of the goal under it. A ring closes at the goal and turns the ok tone; past the goal a second
    lap is drawn in its own tone. A day with no entry has no ring, only a dot: no data, not zero. Today's weekday is
-   bold; a tapped day gets a light chip (a view choice, water.day, so it survives iOS stopping the app) and the line
-   under the week says that day's figure against the goal; that line opens the day on the food screen. With nothing
-   tapped the line is the average of the finished days and on how many the goal was reached (waterSummary). */
+   bold. The chip marks the day the diary has open — the same day as the strip above and this card's header, one
+   choice for the whole screen (Ivan, 14 Dec 14:04: the water week had its own pick, Monday, while the diary showed
+   Sunday). A tap opens that day in the diary (pickDay), so the strip, the header and the buttons follow it. The line
+   under the week is the average of the finished days and on how many the goal was reached (waterSummary). */
 const WR_R=13, WR_C=2*Math.PI*WR_R;
-const waterTapDay=()=>viewOf('water.day','');
-function waterTap(d){viewSet('water.day',waterTapDay()===d?'':d);render()}
 const waterPct=f=>fmtNum(Math.round(f*100))+'%';
 function waterRing(f){
   const arc=(x,cls)=>'<circle cx="16" cy="16" r="'+WR_R+'" class="'+cls+'" stroke-dasharray="'+(WR_C*x).toFixed(1)+' '+WR_C.toFixed(1)+'" transform="rotate(-90 16 16)"/>';
@@ -55,28 +54,21 @@ function waterRing(f){
     arc(Math.min(1,f),'wrf'+(f>=1?' hit':''))+(f>1?arc(Math.min(1,f-1),'wro'):'')+'</svg>';
 }
 function waterWeekHtml(open,goal){
-  const days=waterWeek(), u=waterUnitName(), tap=waterTapDay(), picked=days.find(x=>x.date===tap);
+  const days=waterWeek(), u=waterUnitName();
   let h='<div class="wwk"><div class="wweek">';
   days.forEach(function(x){
     const dt=new Date(x.date+'T00:00:00'), wd=dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
-    const f=goal>0&&x.has?x.ml/goal:0, hit=goal>0&&x.ml>=goal;
+    const f=goal>0&&x.has?x.ml/goal:0, hit=goal>0&&x.ml>=goal, on=x.date===open;
     const lab=x.has?t('food.waterBarDay',{day:wd,v:fmtNum(waterFrom(x.ml)),u:u}):t('food.waterBarNone',{day:wd});
-    h+='<button class="wd'+(x.today?' today':'')+(hit?' hit':'')+(x.date===tap?' on':'')+'" onclick="waterTap(\''+x.date+'\')" aria-label="'+esc(lab)+'" aria-pressed="'+(x.date===tap)+'"'+
-       (x.date===open?' aria-current="date"':'')+'>'+
+    h+='<button class="wd'+(x.today?' today':'')+(hit?' hit':'')+(on?' on':'')+'" onclick="pickDay(\''+x.date+'\')" aria-label="'+esc(lab)+'" aria-pressed="'+on+'"'+
+       (x.today?' aria-current="date"':'')+'>'+
       '<span class="wdn">'+esc(wd.slice(0,2))+'</span>'+
       '<span class="wdr'+(x.has?'':' none')+'">'+(x.has?waterRing(f):'')+'<b class="num">'+dt.getDate()+'</b></span>'+
       '<span class="wdp num">'+(x.has&&goal>0?esc(waterPct(f)):'·')+'</span></button>';
   });
   h+='</div>';
-  if(picked){
-    const name=new Date(picked.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'});
-    h+='<button class="wsum wopen" onclick="pickDay(\''+picked.date+'\')"><span>'+esc(name)+'</span>'+
-      '<b class="num wdv">'+(picked.has?esc(goal>0?t('water.dayOfGoal',{v:fmtNum(waterFrom(picked.ml)),goal:fmtNum(waterFrom(goal)),u:u,pct:waterPct(picked.ml/goal)})
-        :fmtNum(waterFrom(picked.ml))+' '+u):'—')+'</b>'+icon('fwd',14)+'</button>';
-  }else{
-    const s=waterSummary();
-    if(s)h+='<div class="wsum">'+esc(t('water.weekLine',{avg:fmtNum(waterFrom(s.avg)),u:u,hit:s.hit,n:s.n}))+'</div>';
-  }
+  const s=waterSummary();
+  if(s)h+='<div class="wsum">'+esc(t('water.weekLine',{avg:fmtNum(waterFrom(s.avg)),u:u,hit:s.hit,n:s.n}))+'</div>';
   return h+'</div>';
 }
 /* Custom: a choice of amounts, no typing (a popup takes no keyboard — CLAUDE.md, Search and sheets). */

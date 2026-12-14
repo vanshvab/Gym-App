@@ -4,7 +4,6 @@ strings('water',{
   water: ['Water', 'Вода'],
   custom: ['Custom', 'Інше'],
   customTitle: ['Add water', 'Додати воду'],
-  dayOfGoal: ['{v} / {goal} {u} · {pct}', '{v} / {goal} {u} · {pct}'],
   weekLine: {en:{one:'Avg {avg} {u} · Goal {hit} of {n} day', other:'Avg {avg} {u} · Goal {hit} of {n} days'},
              uk:{one:'У середньому {avg} {u} · Ціль {hit} з {n} дня', few:'У середньому {avg} {u} · Ціль {hit} з {n} днів', many:'У середньому {avg} {u} · Ціль {hit} з {n} днів', other:'У середньому {avg} {u} · Ціль {hit} з {n} дня'}},
   goalReached: ['goal reached', 'ціль набрано'],
