@@ -2,15 +2,6 @@
  "next": 72,
  "tickets": [
   {
-   "n": 70,
-   "id": "vm-27039-1797214907178",
-   "who": "vm:27039",
-   "head": "e23b2e2d4eab43a7817bee51c1e98e4106273547",
-   "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
-   "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
-   "at": 1797214908310
-  },
-  {
    "n": 71,
    "id": "vm-25986-1797215411574",
    "who": "vm:25986",
@@ -23,15 +14,10 @@
  "holder": {
   "id": "vm-25986-1797215411574",
   "who": "vm:25986",
-  "at": 1797219809478
+  "at": 1797219815940,
+  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
  },
  "results": {
-  "vm-18973-1797053592957": {
-   "at": 1797055350118,
-   "subject": "More -> Connections: Garmin and Zwift wear neutral line icons (watch, bike) and no logos; Zwift is an honest 'Soon' row with nothing to tap (coordinator, 11 Dec)",
-   "state": "pushed",
-   "sha": "44b920e46a315af83cb0f7f881d16bb9f74c9cd8"
-  },
   "vm-16860-1797064214707": {
    "at": 1797065563850,
    "subject": "Merge queue: a failing test that a ticket added is never 'main itself fails'. On 12 Dec the whole batch (#3-#14) was blocked as 'main fails test/sync-integrity.test.js' - a test that does not exist on main: the Sync ticket added it, and it failed only together with the Food base ticket earlier in the batch. Bisection now runs, at each prefix, only the failing test files that exist there; where none exists the prefix counts as passing, so the ticket that added the test (or broke it) is the one dropped and the rest goes through the full suite again. Test ship-queue (9): D renames a function, E adds a test of a missing one; E alone is dropped with its log and D lands - blocked before the fix (mutation red).",
@@ -324,6 +310,12 @@
    "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
    "state": "pushed",
    "sha": "9b9c815fd84ed1e5b332049498a9a0d83849168b"
+  },
+  "vm-27039-1797214907178": {
+   "at": 1797219815940,
+   "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
+   "state": "dropped",
+   "log": "Does not apply on main (9b9c815):\nAuto-merging public/js/data/strings/food.js\nCONFLICT (content): Merge conflict in public/js/data/strings/food.js\nAuto-merging public/js/domain/nutrition.js\nerror: could not apply 273fa43... Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
  },
  "verdicts": {
