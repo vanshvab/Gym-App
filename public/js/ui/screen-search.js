@@ -100,8 +100,8 @@ let SEARCH_ID=null, SEARCH_P={};
 /* A redraw of the search that is open keeps the list where it was. The
    results scroll inside #sres, not the page, so render()'s own keeping of
    the page's offset never reached them: a + on a food below the fold logged
-   it, redrew, and threw the list back to its top (Ivan, 14 Dec: "щоб екран
-   не перекидав користувача доверху, а залишав там само"). render() takes
+   it, redrew, and threw the list back to its top (Ivan, 14 Dec: the screen
+   must stay where it was, so several foods can be added with +). render() takes
    this before it draws and calls what it returns once the new page is in. */
 function searchKeep(){
   const b=$('#sres'), id=SEARCH_ID; if(!b)return null;
