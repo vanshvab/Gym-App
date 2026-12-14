@@ -1,5 +1,16 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, late evening)
 
+
+## Radar, variant A (14 Dec, night) — Ivan: «А - топ варіант»
+- History: the 10 Dec concept (zone band, glow, hollow state points) and the "Halo"/"Facet" rounds were rejected («Лайно»; «Зроби подібним до hevy»). Three Hevy-like colour pairings were shown (scratchpad `radar3/compare.png`); Ivan picked A, violet over grey.
+- `ui/radar.js` (🧩 zone, assigned by the coordinator): `radarSvg(cur,prev,mode,names)` draws a plain hexagon, 4 thin grid rings, this period violet (`--radar-cur` = `var(--acc-train, #AF8CEB / light #7347AF)`, follows Calm PR #53 if it lands), the period before grey underneath with a thinner edge. No state dots, no MEV/MAV/MRV rings any more.
+- Scale: `radarRel(cur,prev)` — sets ÷ the largest axis in either period. Drawing only; `distPos`/`volStatus`, the rows, statuses and conclusion are untouched.
+- Size: the viewBox is the card's inner width (`radarW()`, window − 60, 240…330), so a unit is a pixel. `radarFit` picks the largest name size from 14 down to 11 at which every name fits beside its spoke and clears its neighbours; detailed two-word names go on two lines (`radarLines`). Groups are 14 px on every phone; Detailed with 10+ muscles on an SE drops to 11 px and a small figure — the honest limit of the width.
+- Legend `.rdrkey` with the two period names (`dist.leg.*`: this/last week, that week/the week before; `radarWeekNames(now)`), replacing the "Rings: MEV, MAV, MRV · dashed" caption; keys `dist.rings` / `dist.prevRing` deleted (the caption was not a ui-inventory control). The aria-label names both periods with every axis's sets (`dist.altPer`, `dist.altItem`).
+- Callers: `musVolWeekly` / `musVolProg` (`ui/charts.js`) pass `names`.
+- Tests: `test/screen-radar.test.js` rewritten for the drawing — the radius against sets/max worked out in the test, Ivan's April/March by hand (arms 8.9 = 1, chest 6.6 → 0.742, March back 7.4 → 0.831), legend and aria names, names ≥ 11 px. Mutations put back: scale by this period's max only → red; names at 10 px → red; the SE detailed clash (before `radarFit`) → red.
+- Open: the app has no month/period switch for the radar yet (T35); the prototype month shots in `radar3/` were by injection only.
+
 ## State
 Muscle volume now has three looks the person picks between: Columns (volchart, unchanged), Zones (C) and Radar (the hexagon, restored). They live on branch `design/muscle-distribution-c` (PR #46, auto-merge off). Round 4 and the headline fix ship on PR #46 with Ivan's «Так, відправляй».
 

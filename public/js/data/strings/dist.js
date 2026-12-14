@@ -5,8 +5,6 @@ strings('dist',{
   title:        ['Muscle distribution','Розподіл по мʼязах'],
   modeGroup:    ['Groups','Групи'],
   modeMuscle:   ['Detailed','Детально'],
-  rings:        ['Rings: MEV, MAV, MRV','Кільця: MEV, MAV, MRV'],
-  prevRing:     ['dashed — the period before','пунктир — попередній період'],
   perWeek:      ['sets a week, averaged','сетів на тиждень, у середньому'],
   what:         ['What MEV, MAV and MRV mean','Що означають MEV, MAV і MRV'],
 
@@ -41,6 +39,16 @@ strings('dist',{
   altLow:       ['Short of the growth zone: {v}.','Не доходить до зони росту: {v}.'],
   altHigh:      ['Over the ceiling: {v}.','Понад стелю: {v}.'],
   altAll:       ['Everything is inside its range.','Усе в межах свого діапазону.'],
+  altPer:       ['{p}: {list}.','{p}: {list}.'],
+  altItem:      ['{g} {sets}','{g} {sets}'],
+
+  /* The radar's legend: the two periods on the chart (ui/radar.js). */
+  'leg.thisWeek':   ['This week','Цей тиждень'],
+  'leg.lastWeek':   ['Last week','Минулий тиждень'],
+  'leg.thatWeek':   ['That week','Той тиждень'],
+  'leg.weekBefore': ['The week before','Тиждень перед ним'],
+  'leg.cur':        ['This period','Цей період'],
+  'leg.prev':       ['The period before','Попередній період'],
 
   /* A plural entry picks its form from {n} (core/lang.js), so the count is
      always called n. Fractions — a month averages 7,5 sets a week — fall to

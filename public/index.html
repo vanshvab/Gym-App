@@ -3348,30 +3348,31 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 /* ============================================================
    RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
-   Three rings are MEV / MAV / MRV; the filled shape is the period on screen
-   and the dashed outline the one before it. Monochrome but for the dot on
-   each spoke, where ok / warn / bad repeat what the row underneath says in
-   words. The svg scales to the card, so every size inside it is a viewBox
-   unit, not a pixel.
+   The Hevy kind (Ivan, 14 Dec, variant A): a thin hexagon grid, this period
+   in violet over the one before in grey, a legend with their names. The
+   violet is the training area's accent once the Calm palette lands
+   (--acc-train) and its own value until then — set once, here. The svg
+   scales to the card, so every size inside it is a viewBox unit.
    ============================================================ */
-.rdrcard{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4)}
-.rdrbox{width:100%;max-width:304px}
+.rdrcard{--radar-cur:var(--acc-train,#AF8CEB);--radar-was:var(--fg-3);
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-5) var(--sp-3) var(--sp-4)}
+:root[data-theme="light"] .rdrcard{--radar-cur:var(--acc-train,#7347AF)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rdrcard{--radar-cur:var(--acc-train,#7347AF)}}
+.rdrbox{width:100%;max-width:330px}
 .rdr{display:block;width:100%;height:auto}
-/* The rings are solid and quiet; the only dashed thing on the chart is the
-   period before, so a dash never has two meanings at once. */
-.rdrring{fill:none;stroke:var(--line);stroke-width:1}
-.rdrring.edge{stroke:color-mix(in srgb,var(--fg-3) 70%,transparent);stroke-width:1.2}
-.rdrspoke{stroke:var(--line);stroke-width:1}
-.rdrprev{fill:none;stroke:var(--fg-3);stroke-width:1.6;stroke-dasharray:5 4}
-.rdrnow{fill:color-mix(in srgb,var(--hi) 20%,transparent);stroke:var(--hi);stroke-width:2;
-  stroke-linejoin:round}
-.rdrdot{fill:var(--hi)}
-.rdrdot.none,.rdrdot.below{fill:var(--warn)}
-.rdrdot.above{fill:var(--bad)}
-.rdrname{fill:var(--fg-2);font-family:var(--font-ui);font-size:12px;font-weight:600}
-.rdrname.sm{font-size:11px}
+.rdrring{fill:none;stroke:color-mix(in srgb,var(--fg-3) 22%,transparent);stroke-width:1}
+.rdrring.edge{stroke:color-mix(in srgb,var(--fg-3) 38%,transparent)}
+.rdrspoke{stroke:color-mix(in srgb,var(--fg-3) 22%,transparent);stroke-width:1}
+.rdrprev{fill:color-mix(in srgb,var(--radar-was) 16%,transparent);stroke:var(--radar-was);stroke-width:1.25;stroke-linejoin:round}
+.rdrnow{fill:color-mix(in srgb,var(--radar-cur) 30%,transparent);stroke:var(--radar-cur);stroke-width:2.2;stroke-linejoin:round}
+/* its size is the font-size attribute radarSvg gives it (14, less only where fourteen names need it) */
+.rdrname{fill:var(--fg-2);font-family:var(--font-ui);font-weight:600}
 .rdrname.on{fill:var(--fg)}
-.rdrkey{margin:0;text-align:center}
+.rdrkey{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2) var(--sp-5);font-size:var(--fs-sm);color:var(--fg-2)}
+.rdrkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rdrkey i.now{background:var(--radar-cur)}
+.rdrkey i.was{background:var(--radar-was)}
+.rdrnote{margin:0;text-align:center}
 /* The muscles of an open axis: the numbers, then what to do about them. */
 .rdrdet{padding:0 var(--sp-4) var(--sp-3);border-bottom:1px solid var(--line);background:var(--tile-2)}
 .rdrdet:last-child{border-bottom:0}
