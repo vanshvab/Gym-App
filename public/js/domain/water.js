@@ -97,10 +97,26 @@ const waterOf=d=>waterState().log[d||today()]||0;
 function addWater(ml,d){
   const w=waterState(), day=d||today(), v=Math.round(+ml||0);
   if(!v)return waterOf(day);
-  const next=Math.max(0,Math.min(WATER_MAX,(w.log[day]||0)+v));
+  const prev=w.log[day]||0, next=Math.max(0,Math.min(WATER_MAX,prev+v));
   if(next)w.log[day]=next; else delete w.log[day];
+  if(next>prev)(WATER_ADDED[day]||(WATER_ADDED[day]=[])).push(next-prev);
   save();
   return next;
+}
+/* What each tap put in, per day, newest last — so the undo button takes back
+   exactly that (Vanshvab, 14 Dec: «I added 500 and it took away 250»). It used
+   to take away one serving whatever the last tap was. The amount recorded is
+   what the day actually gained, so a tap cut short by the cap is undone by
+   what it really added. Kept in memory only: it is how this screen walks
+   back its own taps, not a decision, and it must not travel to another
+   device or rewrite the log's history. After a reload there is nothing to
+   walk back, and the button falls back to one serving, as before. */
+const WATER_ADDED={};
+function undoWater(d){
+  const day=d||today(), s=WATER_ADDED[day], have=waterOf(day);
+  if(!have){if(s)s.length=0;return 0}
+  const back=s&&s.length?s.pop():waterState().serve;
+  return addWater(-Math.min(back,have),day);
 }
 function clearWater(d){const w=waterState();delete w.log[d||today()];save()}
 
