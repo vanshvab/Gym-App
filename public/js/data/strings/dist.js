@@ -27,6 +27,13 @@ strings('dist',{
   'per.year':       ['Year','Рік'],
   each:             ['{g}: each muscle','{g}: кожен мʼяз'],
 
+  /* The three looks of the muscle volume card (ui/charts.js musLookSeg). */
+  'weekVol':        ['Weekly volume','Обʼєм за тиждень'],
+  'look.label':     ['Chart style','Вигляд графіка'],
+  'look.cols':      ['Columns','Стовпці'],
+  'look.zones':     ['Zones','Зони'],
+  'look.radar':     ['Radar','Радар'],
+
   /* Spoken for a reader who cannot see the chart. */
   alt:          ['Sets per muscle against its own landmarks.','Сети по кожному мʼязу проти його орієнтирів.'],
   altLow:       ['Short of the growth zone: {v}.','Не доходить до зони росту: {v}.'],

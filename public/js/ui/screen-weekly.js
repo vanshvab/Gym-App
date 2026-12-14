@@ -145,9 +145,8 @@ function weeklyVolumeHTML(f,prev){
      cannot drift apart. It carries the groups/detailed switch, the bars with
      each muscle's own range, and the balance lines when there is a real
      difference to report. */
-  /* Look C, the zone bars (ui/charts.js), chosen by Ivan on 14 Dec («це оффігенно»); it reads the same
-     distSets / distShape and keeps the groups/detailed switch and the balance lines. */
-  return dzCard({to:f.to,title:title});
+  /* Columns, zone bars or radar, the person's pick (ui/charts.js musVolWeekly; Ivan, 14 Dec). */
+  return musVolWeekly(f,prev,title);
 }
 function weeklyLiftsHTML(f){
   const title=t('weekly.secLifts');

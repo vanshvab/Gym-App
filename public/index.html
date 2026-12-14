@@ -3405,6 +3405,13 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 @keyframes dzKnob{from{cx:7px}}
 @media (prefers-reduced-motion:reduce){.dz-anim .dz-fill,.dz-anim .dz-knob{animation:none}}
 
+/* The muscle volume card's three looks (ui/charts.js musLookSeg): the switch sits over the card, the zone bars and
+   the radar in Analytics stack under the card's own ‹ week ›. */
+.ml-box{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ml-week{padding:var(--sp-2) var(--sp-4)}
+.ml-week .vcweek{margin:0}
+@media (max-width:359px){.ml-seg .k-segrow>button{padding:0 var(--sp-1)}}   /* SE: the three items fit at the narrower inner space, no strip to slide */
+
 /* ============================================================
    KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer
    margins, spaced only by the gap of their container.

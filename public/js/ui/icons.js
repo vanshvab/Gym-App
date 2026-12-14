@@ -114,3 +114,11 @@ Object.assign(ICON,{
 "yoga": "<circle cx=\"12\" cy=\"4.5\" r=\"1.8\" /><path d=\"M12 8v6\" /><path d=\"M5 9.5l7 1.5 7-1.5\" /><path d=\"M6 20c2-3 4-5 6-6 2 1 4 3 6 6\" /><path d=\"M4 20h16\" />",
 "ball": "<circle cx=\"12\" cy=\"12\" r=\"9\" /><path d=\"m12 7.5 4 3-1.5 4.5h-5L8 10.5z\" /><path d=\"M12 3v4.5\" /><path d=\"m16 10.5 4.5-1.5\" /><path d=\"m14.5 15 2.5 4\" /><path d=\"m9.5 15-2.5 4\" /><path d=\"M8 10.5 3.5 9\" />"
 });
+
+/* The three looks of the muscle volume card (ui/charts.js musLookSeg; Ivan, 14 Dec: «як опційний / на вибір
+   користувача … шестикутник той … як опція #3»). Our own drawings, the same grid and line. */
+Object.assign(ICON,{
+"lookCols": "<path d=\"M3 21h18\" /><rect x=\"5\" y=\"11\" width=\"3.5\" height=\"7\" rx=\"1\" /><rect x=\"10.25\" y=\"5\" width=\"3.5\" height=\"13\" rx=\"1\" /><rect x=\"15.5\" y=\"8.5\" width=\"3.5\" height=\"9.5\" rx=\"1\" />",
+"lookZones": "<path d=\"M3 6h18\" /><path d=\"M3 12h18\" /><path d=\"M3 18h18\" /><circle cx=\"14\" cy=\"6\" r=\"1.6\" /><circle cx=\"8\" cy=\"12\" r=\"1.6\" /><circle cx=\"17\" cy=\"18\" r=\"1.6\" />",
+"lookRadar": "<path d=\"m12 2.5 8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z\" /><path d=\"m12 7 4.5 3.5-1.5 6-5 .5-2-5z\" />"
+});

@@ -323,3 +323,53 @@ function dzCard(o){
     uiChips([['group',t('dist.modeGroup')],['muscle',t('dist.modeMuscle')]],mode,'radarSetMode')+
     (bal?'<div class="k-list">'+bal+'</div>':'');
 }
+
+/* ---------- muscle volume: three looks, the person's choice ----------
+   Ivan, 14 Dec, on the zone bars beside the weekly volume columns: «Візуально
+   гарно. Але що робити з цією? Вона ж ідентична. Дай тоді інший варіант як
+   опційний / на вибір користувача … Також схема теж треба, шестикутник той.
+   Як опція #3». One card, three looks — the columns (ui/volchart.js), the zone
+   bars (dzCard) and the radar (ui/radar.js), each drawn whole with every
+   feature it has — and one switch over it. The choice is one view choice for
+   every place it appears ('mus.look'); until the person picks, each place
+   opens on the look it had: the zone bars on the weekly report, the columns
+   in Analytics. */
+const MUS_LOOKS=['cols','zones','radar'];
+const MUS_LOOK_KEY={cols:'dist.look.cols',zones:'dist.look.zones',radar:'dist.look.radar'};
+const MUS_LOOK_ICON={cols:'lookCols',zones:'lookZones',radar:'lookRadar'};
+const MUS_LOOK_DEF={weekly:'zones',prog:'cols'};
+function musLook(place){
+  const v=viewOf('mus.look','');
+  return MUS_LOOKS.indexOf(v)>=0?v:(MUS_LOOK_DEF[place]||'zones');
+}
+function musLookSet(v,place){
+  if(MUS_LOOKS.indexOf(v)<0||v===musLook(place))return;
+  viewSet('mus.look',v); DZ_OPEN=null; render();
+}
+function musLookSeg(place){
+  return'<div class="ml-seg">'+uiSeg({items:MUS_LOOKS.map(function(l){return[l,t(MUS_LOOK_KEY[l]),MUS_LOOK_ICON[l]]}),
+    cur:musLook(place),id:'muslook-'+place,label:t('dist.look.label'),act:"musLookSet({v},'"+place+"')"})+'</div>';
+}
+/* The muscles a column chart shows: every one with work, and every one that is not optional. */
+const musColKeys=(dir,ind)=>Object.keys(MUS).filter(function(k){return(dir&&dir[k])||(ind&&ind[k])||!MUS[k].opt});
+
+/* The weekly report: its period is the report's week, stepped by the report's
+   own ‹ ›. The zone bars add their Block / Year ending on that week; the
+   columns and the radar draw that week as they always did. */
+function musVolWeekly(f,prev,title){
+  const look=musLook('weekly'), d=f.dist;
+  let card;
+  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind))+'</div>';
+  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1});
+  else card=dzCard({to:f.to});
+  return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
+}
+/* Analytics · Gym: its period is the calendar week of the card's own ‹ This
+   week ›. The columns are the card as it was (with the body under them); the
+   zone bars and the radar get the same ‹ › on top and draw that week — the
+   zone bars with their Block / Year ending on it. */
+function musVolProg(look,wk,v,vi,head){
+  const top='<div class="k-list ml-week">'+head+'</div>';
+  if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1});
+  return top+dzCard({to:addDays(wk,6)});
+}

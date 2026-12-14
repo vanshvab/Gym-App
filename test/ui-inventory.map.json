@@ -6442,6 +6442,27 @@
   "block": "viewProg",
   "view": "як є"
  },
+ "tab-prog|tab|Columns": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|tab|Radar": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
+ "tab-prog|tab|Zones": {
+  "tab": "prog",
+  "mode": "gym",
+  "screen": "viewProg",
+  "block": "viewProg",
+  "view": "як є"
+ },
  "tab-train|button|# mo": {
   "tab": "train",
   "mode": "gym",
@@ -6702,6 +6723,27 @@
   "block": "weekly",
   "view": "як є"
  },
+ "weeklyApplied|tab|Columns": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weeklyApplied|tab|Radar": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weeklyApplied|tab|Zones": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
  "weeklyArchive|button|# Nov – # Nov": {
   "tab": "prog",
   "mode": null,
@@ -6828,6 +6870,27 @@
   "block": "weekly",
   "view": "як є"
  },
+ "weeklyFocus|tab|Columns": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weeklyFocus|tab|Radar": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weeklyFocus|tab|Zones": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
  "weekly|button|# photos": {
   "tab": "prog",
   "mode": null,
@@ -6927,6 +6990,27 @@
   "view": "як є"
  },
  "weekly|button|What MEV, MAV and MRV mean": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weekly|tab|Columns": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weekly|tab|Radar": {
+  "tab": "prog",
+  "mode": null,
+  "screen": "weekly",
+  "block": "weekly",
+  "view": "як є"
+ },
+ "weekly|tab|Zones": {
   "tab": "prog",
   "mode": null,
   "screen": "weekly",
