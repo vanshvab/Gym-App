@@ -103,6 +103,24 @@ The history of this area before Claude Code is in `food-design-d.md`.
     shows its current record; foods new to the list come after. Reset by `addFoodSheet()` and `rcAdd()`.
   - Test: `test/food-search-plus-stays.test.js` (real wheel scroll, three real taps; each defect put back turns it red).
 
+- Food page, Ivan's recording of 14 Dec (English, light): «1. Трошки лагає. 2. Грами не влазять в поле. 3. Не плавно
+  працює анімація».
+  - (2) fixed: the grams after the unit ("serving · 100 g") lost the tail of the "g" — `.pfusfx .pfg` had line-height 1
+    and inherited `overflow:hidden` from `.pfusfx span`; Chromium cut 1 px, iOS the whole descender. `.pfg` is
+    `flex:none` and never ellipsizes, so it is `overflow:visible` now. Test `test/food-bar-grams-whole.test.js` (glyph
+    ink vs every clipping box, SE/13/Pro Max, en/uk; the defect put back: 6 red).
+  - (3) found, not shipped (kit.js is zone design): the pad rises 180 ms from below while the bar jumps at once to
+    `--padh` — up to 248 px of the page shows between them; on a drag release `--padh` drops to 0 at once and the pad
+    slides down OVER the bar (overlap up to 158 px). A prototype (`padBarMove` in kit.js: the bar animated by transform
+    in step with the pad) gives 0 px every frame. Awaits the coordinator / zone design and Ivan's yes.
+  - Strip under the field with the pad up: `html.pad` keeps `--safe-b` (34 pt on iPhone), so the bar keeps room for the
+    home indicator while standing on the pad — field to pad 46 pt instead of 12 (the recording: 45). Fix
+    `html.pad{--safe-b:0px}` (index.html) proposed with pictures; not shipped (a look change).
+  - (1) measured at 4× CPU in Chromium: open 71 ms sync (kitFit's forced layout 34 ms of it, twice: render and
+    padOpen), a key 35–45 ms task, no render per key, no long task while scrolling or dragging, the only effects two
+    1–2 px box-shadows, no filter or backdrop-filter. The visible lag is the 3.5 s empty search on Back (another
+    session) and the bar/pad out of step above.
+
 ## Decisions
 - Another time → no meal stored; the page names the diary's meal for it (Ivan approved the recommendation, relayed by
   the coordinator, 14 Dec).
@@ -132,5 +150,6 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - The entry rows show both their own trash and, while swiped, the swipe's red action (the shared swipe-row look).
 
 ## Hashes
+- Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).
