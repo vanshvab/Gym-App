@@ -422,9 +422,10 @@
    "verdict": "ok"
   },
   "s_single_leg_romanian_deadlift": {
-   "photo": "Kettlebell_One-Legged_Deadlift",
-   "verdict": "ok",
-   "note": "a kettlebell in one hand in the photo; same single-leg hinge"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_One-Legged_Deadlift",
+   "note": "a kettlebell in the photo, the catalogue says dumbbell; removed as in D-K Goblet Squat and L-R Renegade Row (coordinator, one rule for all ranges)"
   },
   "s_smith_machine_romanian_deadlift": {
    "photo": "Smith_Machine_Stiff-Legged_Deadlift",

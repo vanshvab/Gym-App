@@ -170,7 +170,6 @@ const EXIMG={
   s_single_arm_landmine_press:"Single-Arm_Linear_Jammer",
   s_single_arm_lat_pulldown:"One_Arm_Lat_Pulldown",
   s_single_arm_overhead_cable_extension:"Standing_Low-Pulley_One-Arm_Triceps_Extension",
-  s_single_leg_romanian_deadlift:"Kettlebell_One-Legged_Deadlift",
   s_skull_crusher:"EZ-Bar_Skullcrusher",
   s_sled_pull:"Sled_Row",
   s_slider_leg_curl:"Platform_Hamstring_Slides",
