@@ -233,12 +233,33 @@ function clStatus(m){
   if(!m||!Object.prototype.hasOwnProperty.call(m,'read_at'))return null;
   return m.read_at?{read:true,text:t('crewlook.read',{time:clTime(m.read_at)})}:{read:false,text:t('crewlook.delivered')};
 }
+/* The message a reply answers, quoted inside the bubble. Tapping it goes to
+   the original; a deleted original says so. */
 function clQuote(m){
   const r=m.reply; if(!r)return'';
   const who=r.mine?t('crewlook.you'):clName((CHAT.data||{}).with||{});
-  return'<span class="cl-quote"><b>'+usr(who)+'</b><span>'+usr(String(r.body||'').slice(0,140))+'</span></span>';
+  const words=r.body==null?'<i>'+esc(t('crewlook.deleted'))+'</i>':usr(String(r.body).slice(0,140));
+  return'<button type="button" class="cl-quote" data-to="'+esc(String(r.id))+'"><b>'+usr(who)+'</b><span>'+words+'</span></button>';
 }
 /* Runs of one person's messages, from chatRuns (screen-crew.js), closed at a new day too. */
+/* Motion (Ivan, 14 Dec: "no animations"). A message drawn for the first time
+   while the thread is open arrives: hers slides up and fades in, one's own
+   rises from the field. The first drawing of a thread shows everything as
+   it is, so opening a chat is not a cascade. Only transform and opacity move
+   (index.html), so nothing around a bubble shifts; with reduce-motion there
+   is none. CLSEEN is what this visit has drawn — view memory, never state. */
+let CLSEEN={handle:null,ids:new Set()};
+function clMotion(m,all){
+  if(CLSEEN.handle!==CHAT.handle){CLSEEN={handle:CHAT.handle,ids:new Set(all.map(function(x){return String(x.id)}))};return''}
+  const k=String(m.id); if(CLSEEN.ids.has(k))return'';
+  CLSEEN.ids.add(k);
+  return m.mine?' out':' in';
+}
+/* The message the server confirms is the one already on screen as pending:
+   it takes its place without arriving a second time. */
+function clSeenMine(fresh){
+  ((fresh&&fresh.messages)||[]).forEach(function(m){if(m.mine)CLSEEN.ids.add(String(m.id))});
+}
 function clThread(){
   const d=CHAT.data, all=(d.messages||[]).concat(CHAT.pending||[]);
   if(!all.length)return'<p class="cl-quiet">'+esc(t('crewlook.quiet'))+'</p>';
@@ -252,8 +273,9 @@ function clThread(){
     if(first)h+='<div class="cl-run '+side+'">'+(side==='you'?'<span class="cl-runava">'+avaFor(w.handle,clName(w),clAvaV(w.handle),'cl-ava')+'</span>':'')+'<div class="cl-bubs">';
     const pos=first&&last?'solo':first?'top':last?'end':'mid';
     const st=i===lastMine?clStatus(m):null;
-    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+'" data-mid="'+esc(String(m.id))+'">'+
-      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+'</div>';
+    h+='<div class="clb '+side+' '+pos+(last?' tail':'')+(m.pending?' pend':'')+clMotion(m,all)+'" data-mid="'+esc(String(m.id))+'">'+
+      clQuote(m)+'<span class="cl-txt">'+usr(m.body)+'</span>'+
+      (m.edited_at?'<span class="cl-ed">'+esc(t('crewlook.edited'))+'</span>':'')+'</div>';
     if(last){
       if(m.pending)h+='<div class="cl-meta">'+uiWaitIn(t('crewlook.sending'))+'</div>';
       else h+='<div class="cl-meta">'+esc(clTime(m.at))+(st?' · '+esc(st.text):'')+'</div>';
@@ -262,88 +284,195 @@ function clThread(){
   });
   return h;
 }
+function clMsg(id){
+  const all=((CHAT&&CHAT.data||{}).messages)||[];
+  return all.find(function(x){return String(x.id)===String(id)})||null;
+}
+/* Words the server answered with (msg.* codes) into a sentence. */
+const CL_ERR={'msg.empty':'crewlook.err.empty','msg.long':'crewlook.err.long','msg.late':'crewlook.err.late',
+  'msg.gone':'crewlook.err.gone','msg.many':'crewlook.err.many','msg.friends':'crewlook.err.friends','msg.reply':'crewlook.err.reply'};
+function clErr(e){
+  const k=e&&CL_ERR[e.code];
+  return k?t(k):(e&&e.status===0?t('crew.noNet'):t('crewlook.err.other'));
+}
 
-/* ---------- replying ---------- */
+/* ---------- above the field: a reply, or the message being edited ---------- */
 function clReplyBar(){
-  const r=CHAT&&CHAT.reply; if(!r)return'';
-  const who=r.mine?t('crewlook.you'):clName((CHAT.data||{}).with||{});
-  return'<div class="cl-replybar"><span class="cl-quote"><b>'+esc(t('crewlook.replyTo',{name:who}))+'</b><span>'+usr(String(r.body).slice(0,140))+'</span></span>'+
-    '<button type="button" class="iconbtn plain" aria-label="'+esc(t('crewlook.replyCancel'))+'" onclick="clReplyTo(null)">'+icon('close',18)+'</button></div>';
+  const r=CHAT&&CHAT.reply, ed=CHAT&&CHAT.edit;
+  if(!r&&!ed)return'';
+  const who=ed?t('crewlook.editing'):t('crewlook.replyTo',{name:r.mine?t('crewlook.you'):clName((CHAT.data||{}).with||{})});
+  const words=ed?ed.was:r.body;
+  return'<div class="cl-replybar"><span class="cl-quote"><b>'+esc(who)+'</b><span>'+usr(String(words).slice(0,140))+'</span></span>'+
+    '<button type="button" class="iconbtn plain" aria-label="'+esc(t(ed?'crewlook.editCancel':'crewlook.replyCancel'))+'" onclick="'+(ed?'clEditOff()':'clReplyTo(null)')+'">'+icon('close',18)+'</button></div>';
+}
+function clBarDraw(){
+  const box=document.getElementById('clreply'); if(!box)return;
+  const was=!!box.firstElementChild;
+  box.innerHTML=tr(clReplyBar());
+  const bar=box.firstElementChild; if(bar&&!was)bar.classList.add('in');   // the bar rises when it appears, not when its words change
 }
 /* The bar is redrawn alone, so the keyboard stays up. */
 function clReplyTo(id){
   if(!CHAT)return;
-  const all=((CHAT.data||{}).messages)||[];
-  const m=id==null?null:all.find(function(x){return String(x.id)===String(id)});
+  const m=id==null?null:clMsg(id);
+  if(m&&CHAT.edit)clEditOff();
   CHAT.reply=m?{id:m.id,body:m.body,mine:!!m.mine}:null;
-  const box=document.getElementById('clreply'); if(box)box.innerHTML=tr(clReplyBar());
+  clBarDraw();
   const el=document.getElementById('msg_in'); if(m&&el)el.focus();
   if(m&&typeof haptic==='function')haptic('light');
 }
-/* Sending, as sendMsg does, with the reply it answers. The server keeps
-   reply_to once 📸 adds it; until then the quote is kept for this visit. */
-const CLREPLIES=[];                      // {body, at, reply} sent this visit
+function clEditOn(id){
+  const m=clMsg(id); if(!m||!m.mine||!clCanEdit(m))return;
+  closeSheet();
+  CHAT.reply=null;CHAT.edit={id:m.id,was:m.body,draft:CHAT.draft||''};
+  const el=document.getElementById('msg_in');
+  CHAT.draft=m.body;if(el){el.value=m.body;chatGrow(el);el.focus()}
+  clBarDraw();
+}
+function clEditOff(){
+  if(!CHAT||!CHAT.edit)return;
+  const keep=CHAT.edit.draft;CHAT.edit=null;
+  const el=document.getElementById('msg_in');
+  CHAT.draft=keep;if(el){el.value=keep;chatGrow(el)}
+  clBarDraw();
+}
+const clCanEdit=function(m){return!!(m&&m.mine&&!m.pending&&Date.now()-m.at<CL_EDIT)};
+const CL_EDIT=15*60*1000;                 // the server's EDIT_WINDOW (worker/messages.js)
+
+/* Sending, as sendMsg does, with the message it answers — or, while one of
+   one's own is being edited, its new words. */
 async function clSend(){
   if(!CHAT)return;
   const el=$('#msg_in'), body=((el&&el.value)||CHAT.draft||'').trim();
   if(!body)return;
+  if(CHAT.edit)return clSaveEdit(body);
   const rep=CHAT.reply||null;
   const tmp={id:'p'+Date.now(),mine:true,body:body,at:Date.now(),pending:true,reply:rep};
-  CHAT.pending=(CHAT.pending||[]).concat([tmp]);CHAT.reply=null;
-  const box=document.getElementById('clreply'); if(box)box.innerHTML='';
+  CHAT.pending=(CHAT.pending||[]).concat([tmp]);CHAT.reply=null;clBarDraw();
   CHAT.draft='';if(el){el.value='';chatGrow(el)}
   chatRedraw();chatToEnd(true);
   try{
     await api('messages',{method:'POST',body:rep?{to:CHAT.handle,body:body,reply_to:rep.id}:{to:CHAT.handle,body:body}});
-    if(rep)CLREPLIES.push({body:body,at:tmp.at,reply:rep});
     const fresh=await api('messages?with='+encodeURIComponent(CHAT.handle));
-    clKeepReplies(fresh);
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
-    CHAT.data=fresh;chatRedraw();chatToEnd(true);
+    clSeenMine(fresh);CHAT.data=fresh;chatRedraw();chatToEnd(true);
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;CHAT.reply=rep;if(el){el.value=body;chatGrow(el)}
-    if(box)box.innerHTML=tr(clReplyBar());
-    chatRedraw();toast(e.message);
+    clBarDraw();chatRedraw();toast(clErr(e),{kind:'warn'});
   }
 }
-/* A message the server returned without its reply gets the one sent with it
-   this visit: one's own, the same words, within a minute of sending. */
-function clKeepReplies(d){
-  ((d&&d.messages)||[]).forEach(function(m){
-    if(!m.mine||m.reply)return;
-    const k=CLREPLIES.find(function(x){return x.body===m.body&&Math.abs(x.at-m.at)<60000});
-    if(k)m.reply=k.reply;
-  });
+async function clSaveEdit(body){
+  const ed=CHAT.edit, m=clMsg(ed.id), el=$('#msg_in');
+  if(!m){clEditOff();return}
+  if(body===m.body){clEditOff();return}
+  const was=m.body;
+  m.body=body;m.edited_at=Date.now();chatRedraw();
+  CHAT.edit=null;CHAT.draft=ed.draft;if(el){el.value=ed.draft;chatGrow(el)}clBarDraw();
+  try{const r=await api('messages/edit',{method:'POST',body:{id:m.id,body:body}});m.edited_at=r.edited_at;chatRedraw()}
+  catch(e){m.body=was;m.edited_at=null;chatRedraw();toast(clErr(e),{kind:'warn'})}
 }
-/* Swipe a message to the right: it follows the finger up to CL_SWIPE and,
-   let go past it, becomes the reply. Up and down stay the thread's scroll. */
+
+/* ---------- a message held down: one short sheet ---------- */
+function clMenu(id){
+  const m=clMsg(id); if(!m||!CHAT)return;
+  if(typeof haptic==='function')haptic('light');
+  const rows=[uiRow({label:esc(t('crewlook.reply')),raw:true,pic:uiPic('reply'),onclick:'closeSheet();clReplyTo(\''+esc(String(m.id))+'\')'}),
+    uiRow({label:esc(t('crewlook.copyMsg')),raw:true,pic:uiPic('copy'),onclick:'clCopyMsg(\''+esc(String(m.id))+'\')'})];
+  if(clCanEdit(m))rows.push(uiRow({label:esc(t('crewlook.edit')),raw:true,pic:uiPic('edit'),onclick:'clEditOn(\''+esc(String(m.id))+'\')'}));
+  if(m.mine)rows.push(uiRow({label:esc(t('crewlook.delete')),raw:true,cls:'danger',pic:uiPic('trash'),onclick:'clDelAsk(\''+esc(String(m.id))+'\')'}));
+  sheet('<div class="cl-msgmenu">'+uiStack('<p class="cl-menuq">'+usr(String(m.body).slice(0,140))+'</p>',uiList(rows))+'</div>');
+}
+async function clCopyMsg(id){
+  const m=clMsg(id); closeSheet(); if(!m)return;
+  try{await navigator.clipboard.writeText(m.body);toast(t('crewlook.copied'),{kind:'ok'})}catch(e){toast(t('crewlook.copyNo'),{kind:'warn'})}
+}
+/* The next step in the same sheet (rule 11): the question, then the answer. */
+function clDelAsk(id){
+  sheet('<div class="cl-msgmenu">'+uiStack('<h3>'+esc(t('crewlook.delQ'))+'</h3>','<p class="sm">'+esc(t('crewlook.delWhat'))+'</p>',
+    uiBtn(t('crewlook.delete'),'clDel(\''+esc(String(id))+'\',this)','danger'),uiBtn(t('crew.cancel'),'closeSheet()'))+'</div>');
+}
+async function clDel(id,el){
+  try{await uiBusy(el,function(){return api('messages/delete',{method:'POST',body:{id:id}})})}
+  catch(e){closeSheet();toast(clErr(e),{kind:'warn'});return}
+  closeSheet();
+  const d=CHAT&&CHAT.data; if(!d)return;
+  /* It shrinks away where it stood, then the thread closes the gap. */
+  const b=document.querySelector('#thread .clb[data-mid="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');
+  if(b&&!clStill()){b.classList.add('gone');await new Promise(function(r){setTimeout(r,180)})}
+  d.messages=(d.messages||[]).filter(function(x){return String(x.id)!==String(id)});
+  d.messages.forEach(function(x){if(x.reply&&String(x.reply.id)===String(id))x.reply.body=null});
+  if(CHAT.reply&&String(CHAT.reply.id)===String(id))CHAT.reply=null;
+  if(CHAT.edit&&String(CHAT.edit.id)===String(id))clEditOff();
+  clBarDraw();chatRedraw();toast(t('crewlook.deletedDone'),{kind:'ok'});
+}
+function clStill(){return!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+/* A quote tapped: the thread goes to the message it answers and lights it up. */
+function clJump(id){
+  const b=document.querySelector('#thread .clb[data-mid="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');
+  if(!b){toast(t('crewlook.notLoaded'));return}
+  b.scrollIntoView({block:'center',behavior:clStill()?'auto':'smooth'});
+  b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
+}
+
+/* ---------- touch on a message ----------
+   Swipe right: it follows the finger up to CL_SWIPE and, let go past it,
+   becomes the reply. Held still for CL_HOLD: the sheet (Reply, Copy, and for
+   one's own Edit and Delete). Up and down stay the thread's scroll: the
+   bubble takes only sideways moves (touch-action: pan-y, index.html). A right
+   click or a long press the browser reports itself (contextmenu) opens the
+   same sheet. A tap on a quote goes to its original. */
+const CL_HOLD=450;                        // ms held still before the sheet, as iOS does
 let CLSW=null;
 function clSwipeStart(e){
   const b=e.target&&e.target.closest&&e.target.closest('#thread .clb');
-  if(!b||b.classList.contains('pend'))return;
-  CLSW={b:b,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId};
+  if(!b||b.classList.contains('pend')||e.button>0)return;
+  const s={b:b,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId,held:false};
+  s.timer=setTimeout(function(){if(CLSW===s&&!s.on){s.held=true;b.classList.remove('press');clMenu(b.getAttribute('data-mid'))}},CL_HOLD);
+  s.press=setTimeout(function(){if(CLSW===s&&!s.on)b.classList.add('press')},120);     // the bubble gives under the finger, as iOS does
+  CLSW=s;
 }
 function clSwipeMove(e){
   const s=CLSW; if(!s||e.pointerId!==s.id)return;
   const dx=e.clientX-s.x, dy=e.clientY-s.y;
-  if(!s.on){if(Math.abs(dy)>10){CLSW=null;return}if(dx<10)return;s.on=true}
+  if(!s.on){
+    if(Math.abs(dy)>10||Math.abs(dx)>8){clearTimeout(s.timer);clearTimeout(s.press);s.b.classList.remove('press')}
+    if(Math.abs(dy)>10){CLSW=null;return}
+    if(dx<10)return;s.on=true;
+  }
   s.dx=Math.max(0,Math.min(CL_SWIPE+16,dx));
-  s.b.classList.add('sw');
+  s.b.classList.add('clsw');
   s.b.style.transform='translateX('+s.dx+'px)';
+  s.b.style.setProperty('--sw',Math.min(1,s.dx/CL_SWIPE).toFixed(2));   // the reply arrow behind it comes up with the drag
   s.b.classList.toggle('arm',s.dx>=CL_SWIPE);
 }
 function clSwipeEnd(e){
   const s=CLSW; if(!s||e.pointerId!==s.id)return;
-  CLSW=null;
-  s.b.style.transform='';s.b.classList.remove('arm','sw');
+  CLSW=null;clearTimeout(s.timer);clearTimeout(s.press);
+  s.b.style.transform='';s.b.style.removeProperty('--sw');s.b.classList.remove('arm','clsw','press');   // springs back (index.html)
+  /* The finger lifted after the hold must not land on the sheet it opened. */
+  if(s.held){const eat=function(ev){ev.preventDefault();ev.stopPropagation();document.removeEventListener('click',eat,true)};
+    document.addEventListener('click',eat,true);setTimeout(function(){document.removeEventListener('click',eat,true)},400)}
   if(s.on&&s.dx>=CL_SWIPE)clReplyTo(s.b.getAttribute('data-mid'));
+}
+function clContext(e){
+  const b=e.target&&e.target.closest&&e.target.closest('#thread .clb');
+  if(!b||b.classList.contains('pend'))return;
+  e.preventDefault();
+  if(CLSW&&CLSW.held)return;               // the hold has already opened it
+  clMenu(b.getAttribute('data-mid'));
+}
+function clQuoteTap(e){
+  const q=e.target&&e.target.closest&&e.target.closest('#thread .clb .cl-quote[data-to]');
+  if(q){e.preventDefault();clJump(q.getAttribute('data-to'))}
 }
 if(typeof document!=='undefined'){
   document.addEventListener('pointerdown',clSwipeStart,{passive:true});
   document.addEventListener('pointermove',clSwipeMove,{passive:true});
   document.addEventListener('pointerup',clSwipeEnd,{passive:true});
   document.addEventListener('pointercancel',clSwipeEnd,{passive:true});
+  document.addEventListener('contextmenu',clContext);
+  document.addEventListener('click',clQuoteTap);
 }
 
 /* ---------- the background: a short choice, so a sheet ---------- */

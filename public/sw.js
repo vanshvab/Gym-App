@@ -197,7 +197,7 @@ self.addEventListener('message', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== OPEN_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -306,14 +306,22 @@ self.addEventListener('push', e => {
 });
 
 /* A tap opens the app on the thing itself: an open window is brought forward
-   and told where to go; otherwise a new one starts there. */
+   and told where to go; otherwise a new one starts there.
+   Where to go is also left in a cache of its own (OPEN_CACHE) before
+   anything else, and the page takes it from there when it starts or comes
+   back (ui/pulse-ui.js openPending). An iPhone may reload a home-screen app
+   that was in the background, and then the message below reaches a page that
+   is gone, or a new window opens on the start page instead of the address
+   (Ivan, 14 Dec: a tapped message notification did not open the chat). */
+const OPEN_CACHE = 'oh-open';
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/';
   e.waitUntil((async () => {
+    try { await (await caches.open(OPEN_CACHE)).put('/__open', new Response(JSON.stringify({ url, at: Date.now() }))); } catch (x) {}
     const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of cl) {
-      if ('focus' in c) { await c.focus(); c.postMessage({ open: url }); return; }
+      if ('focus' in c) { try { await c.focus(); } catch (x) {} c.postMessage({ open: url }); return; }
     }
     if (self.clients.openWindow) await self.clients.openWindow(url);
   })());

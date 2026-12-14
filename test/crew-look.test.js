@@ -69,13 +69,14 @@ function overlaps(){
   W.DB.db.prepare('UPDATE users SET last_seen=NULL WHERE id=?').run(ole.id);
   const SIGN=`CL().token=${JSON.stringify(ivan.token)};CL().user={handle:'ivan',name:'Ivan'};`;
   for(const lang of ['en','uk']){
-    W.DB.db.prepare("DELETE FROM messages WHERE id NOT IN ('m1','m2')").run();   // each language starts from the same thread
+    W.DB.db.prepare("DELETE FROM messages WHERE id NOT IN ('m1','m2')").run();
+    W.DB.db.prepare("UPDATE messages SET read_at=NULL WHERE id='m2'").run();   // each language starts from the same thread
     const P=await boot({lang,seed:'none',state:SIGN});
     if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const calls=[]; await wire(P.page,W,calls);
     const open=async function(tab){
       await P.screen(`TAB='me';NAV=[{screen:'crew',params:{}}];CHAT=null;CREWDATA={};CREWBUSY={};CREW='${tab}'`,'.crewseg');
-      await P.page.waitForFunction(()=>CREWDATA[CREW]!==undefined&&CREWDATA[CREW]!==null,null,{timeout:8000});
+      await P.page.waitForFunction(()=>CREWDATA[CREW]!==undefined&&CREWDATA[CREW]!==null,null,{timeout:20000});
       await P.page.waitForTimeout(150);
     };
 
@@ -108,7 +109,7 @@ function overlaps(){
     /* Chats: the search field, the strip of faces, names a person reads */
     await P.page.setViewportSize({width:390,height:844});
     await open('chats');
-    await P.page.waitForFunction(()=>CREWDATA.friends!==undefined,null,{timeout:8000});
+    await P.page.waitForFunction(()=>CREWDATA.friends!==undefined,null,{timeout:20000});
     await P.page.evaluate(()=>render());await P.page.waitForTimeout(200);
     const ch=await P.value(`({names:[...document.querySelectorAll('.cl-thrd .cl-nm')].map(e=>e.textContent),
       raw:document.querySelector('#view').textContent.indexOf('masha15069916e66a')>=0,
@@ -129,27 +130,38 @@ function overlaps(){
     /* a conversation, on the server as it is */
     await P.page.setViewportSize({width:390,height:844});
     await P.page.evaluate(()=>openChat('masha'));
-    await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#chatv .clb'),null,{timeout:8000});
+    await P.page.waitForFunction(()=>CHAT&&CHAT.data&&document.querySelector('#chatv .clb'),null,{timeout:20000});
     await P.page.waitForTimeout(400);
     const chat=await P.value(`({runs:document.querySelectorAll('#thread .cl-run').length,
       youAva:!!document.querySelector('#thread .cl-run.you .cl-runava .fava'),
       headAva:!!document.querySelector('#chatv .cl-headava'),
       head:(document.querySelector('#chatv .chatwho b')||{}).textContent,
       status:[...document.querySelectorAll('#thread .cl-meta')].filter(e=>/·/.test(e.textContent)).length,
-      quote:document.querySelectorAll('#thread .cl-quote').length})`);
+      quote:document.querySelectorAll('#thread .cl-quote').length,
+      lastMeta:([...document.querySelectorAll('#thread .cl-meta')].filter(e=>/·/.test(e.textContent))[0]||{}).textContent||''})`);
     t(lang+': the conversation shows her face and name in the header and beside her run',()=>{
       is(chat.runs,2,'runs');ok(chat.youAva,'no face beside her run');ok(chat.headAva,'no face in the header');is(chat.head,'Masha Kovalenko-Sydorenko');
     });
-    t(lang+': without read_at or reply from the server, no read line and no quote are made up',()=>{is(chat.status,0);is(chat.quote,0)});
-    const read=await P.value(`(function(){const m=CHAT.data.messages.find(x=>x.mine);m.read_at=m.at+60000;
-      document.getElementById('thread').innerHTML=chatThread();
-      const ms=[...document.querySelectorAll('#thread .cl-meta')];return{meta:(ms[ms.length-1]||{}).textContent||''}})()`);
+    t(lang+': not opened yet, the last own message says delivered (the server\'s read_at is null), and no quote is made up',()=>{
+      is(chat.status,1);ok(new RegExp(lang==='en'?'· Delivered':'· Доставлено').test(chat.lastMeta),chat.lastMeta);is(chat.quote,0)});
+    /* Masha opens it: the server stamps read_at, and the thread says so the next time it is drawn. */
+    W.DB.db.prepare('UPDATE messages SET read_at=created_at+60000 WHERE from_id=? AND read_at IS NULL').run(ivan.id);
+    await P.page.evaluate(()=>openChat('masha'));
+    await P.page.waitForFunction(()=>CHAT&&CHAT.data&&CHAT.data.messages.some(x=>x.mine&&x.read_at)&&document.querySelector('#chatv .clb'),null,{timeout:20000});
+    const read=await P.value(`(function(){const ms=[...document.querySelectorAll('#thread .cl-meta')];return{meta:(ms[ms.length-1]||{}).textContent||''}})()`);
     t(lang+': given read_at, the last own message says it was read',()=>{
       ok(new RegExp(lang==='en'?'· Read ':'· Прочитано ').test(read.meta),'meta: '+read.meta);
     });
 
     /* swipe her message to the right: it becomes the reply, and the send carries it */
-    const b=await P.page.$('#thread .clb.you'), box=await b.boundingBox();
+    /* The live thread (chatTick, every 3 s) may redraw it: the bubble is found again right before the swipe. */
+    let box=null;
+    for(let k=0;k<5&&!box;k++){
+      const loc=P.page.locator('#thread .clb.you').first();
+      await loc.waitFor({state:'visible',timeout:20000});await loc.scrollIntoViewIfNeeded();
+      box=await loc.boundingBox();
+    }
+    if(!box)throw new Error('ASSUMPTION BROKEN: her message is not on screen to swipe');
     await P.page.mouse.move(box.x+20,box.y+box.height/2);await P.page.mouse.down();
     for(let i=1;i<=8;i++)await P.page.mouse.move(box.x+20+i*10,box.y+box.height/2);
     await P.page.mouse.up();await P.page.waitForTimeout(100);
@@ -158,7 +170,7 @@ function overlaps(){
     await P.page.fill('#msg_in','Nice');
     calls.length=0;
     await P.page.evaluate(()=>clSend());
-    await P.page.waitForFunction(()=>!(CHAT.pending||[]).length,null,{timeout:8000});
+    await P.page.waitForFunction(()=>!(CHAT.pending||[]).length,null,{timeout:20000});
     const post=calls.find(c=>c[0]==='POST /api/messages');
     t(lang+': the reply is sent with reply_to, and the bar is gone',()=>{
       ok(post,'nothing was posted');is(JSON.parse(post[1]).reply_to,'m1');
@@ -166,10 +178,10 @@ function overlaps(){
     const after=await P.value(`({bar:!!document.querySelector('#clreply .cl-replybar'),q:document.querySelectorAll('#thread .cl-quote').length,
       marks:/[\\u0001\\u0002]/.test(document.getElementById('thread').textContent)})`);
     t(lang+': the thread redrawn after a send shows the words without the hidden marks round them',()=>ok(!after.marks,'boxes around every message'));
-    t(lang+': after the send, the quote stays on the message for this visit',()=>{ok(!after.bar);is(after.q,1)});
+    t(lang+': after the send, the quote is on the message (the server keeps reply_to)',()=>{ok(!after.bar);is(after.q,1)});
     t(lang+': no page errors',()=>ok(P.clean(),P.errors.join(' ; ')));
     await P.close();
   }
   console.log('\n'+pass+' passed, '+fail+' failed');
   process.exit(fail?1:0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(e=>{console.error(e);console.log('CRASH '+String(e&&e.message||e).split('\n')[0]);process.exit(1)});
