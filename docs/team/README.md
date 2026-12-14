@@ -5,6 +5,7 @@ Coding work moved from claude.ai chats to Claude Code (Ivan, 13 Dec, 16:33). Thi
 ## Rules and structure
 - `hierarchy.md`: the roles, and rules 0, Q, D, E and 1–16 (English first, decide without asking, one owner per file, …).
 - `areas.md`: the areas, and the files and directories each one owns (like CODEOWNERS).
+- `owners.md`: the same as a machine-readable map, one owner per file; `ship.sh` warns when a ticket touches another zone's files. Set your zone: `git config overhuman.zone <zone>`.
 
 ## Work
 - `queue.md`: tasks waiting for their area.

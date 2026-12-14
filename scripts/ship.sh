@@ -102,6 +102,9 @@ else
 fi
 echo "$(git rev-parse HEAD) $base" > .git/ship-green
 fi
+# Whose files this ticket touches (docs/team/owners.md): a warning for another zone's files, a note
+# for a shared hot file. Never a stop — the edit may have been agreed with the owner.
+node scripts/owners.js ship "$base" || true
 
 # Work not in this commit (other paths) waits in a stash while the commit is
 # rebased and pushed, and comes back whatever happens.
