@@ -203,6 +203,14 @@ const CONTROLS=[
    read:"waterServe2()",
    also:x=>is(x,600,'the amount typed did not come back')},
 
+  /* Ivan, 14 Dec: «кнопки вимкнути трекер. Має бути як в налаштуваннях» — the switch row on the water screen. The row
+     after this one stores the tracker on, so this one goes off (asked, answered) and back on through the same switch:
+     the last tap is what must come back. Off surviving a real reload is in test/water-entries.test.js. */
+  {name:'the water tracker switched off and on again on the water screen\'s switch row',
+   do:"setWaterOn(true);NAV=[{screen:'water',params:{}}];render();document.querySelector('.wscr [role=switch]').click();document.querySelector('#scrim .btn.danger').click();"+
+      "NAV=[{screen:'water',params:{}}];render();document.querySelector('.wscr [role=switch]').click()",
+   read:"({on:ST.water.on,r:waterOn()})",
+   also:x=>is(x.r,true,'the getter did not read it')},
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

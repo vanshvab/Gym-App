@@ -12,7 +12,8 @@
      +500, a real reload, the arrow    → 0 — not 250 (the old in-memory walk-back forgot every tap on a reload)
      9 800 logged before, +500         → 10 000 (the cap); the arrow → 9 800
      the second amount set to 600 on the water screen, a real reload → the card's second button adds 600
-     an entry deleted from the water screen (trash, then Delete) → gone, with its tombstone
+     the gear screen (settings only since Ivan's «Прибери все що не є налаштуваннями», 14 Dec) lists no entries;
+       100 logged before, +250, +500 = 850 stays 850, and the arrow then takes 500 → 350
    Each step taps the real controls. Boots through test/probe.js. */
 const {boot}=require('./probe.js');
 
@@ -81,17 +82,49 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
     await card();
     await tap(two); is(await ml(),600,'the second button after the reload');
   });
-  await t('an entry deleted from the water screen is gone, with its tombstone',async()=>{
-    await reset(0); await tap(one); await tap(two); const g0=await gone();
-    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr .wentry');
-    is(await p.page.$$eval('.wscr .wentry',r=>r.length),2,'two entries listed');
-    await p.page.click('.wscr .wentry .iconbtn.del');            // the newest first: the 600
-    await p.page.waitForSelector('#scrim .sheetc');
-    await p.page.evaluate(()=>{const b=[...document.querySelectorAll('#scrim button')].find(x=>/Delete/.test(x.textContent));b.click()});
-    await p.page.waitForTimeout(400);
-    is(await ml(),250,'after deleting the 600');
-    is(await gone(),g0+1,'a tombstone for the entry');
-    is(await p.page.$$eval('.wscr .wentry',r=>r.length),1,'one entry left');
+  await t('the gear screen lists no entries, and opening it leaves every entry and the legacy day as they were',async()=>{
+    /* Ivan, 14 Dec, of the entries list on the gear screen: «Хєрня яка. Прибери все що не є налаштуваннями».
+       The list goes; the data stays: 100 ml logged before entries were kept, then +250 and +500 = 850. */
+    await p.page.evaluate('setWaterServe2(500)');   // the test above set it to 600
+    await reset(100); await tap(one); await tap(two);
+    const before=await p.page.evaluate('JSON.stringify(ST.water)');
+    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr #w_serve2');
+    is(await p.page.$$eval('.wscr .k-row',r=>r.length),0,'rows on the gear screen');
+    is(await p.page.$$eval('.wscr .iconbtn.del',r=>r.length),0,'trash buttons on the gear screen');
+    is(await p.page.evaluate('JSON.stringify(ST.water)'),before,'ST.water after opening the gear screen');
+    await p.page.evaluate('navBack()'); await card();
+    is(await ml(),850,'the day still counts 100 + 250 + 500');
+    await tap(back); is(await ml(),350,'the arrow still takes the last tap, 500');
+  });
+  await t('the card carries a drop beside its title and a blue capsule (Ivan, 14 Dec: «І додай краплю біля тексту, і зроби прогрес бар синім»)',async()=>{
+    await reset(0); await tap(one); await card();
+    const r=await p.page.evaluate(()=>{const i=document.querySelector('.wcard .wbar i'),h=document.querySelector('.wcard .whead');
+      const d=h.querySelector('.wdrop svg');const bg=getComputedStyle(i).backgroundImage;
+      return{drop:!!d&&d.getAttribute('aria-hidden')==='true'&&d.compareDocumentPosition(h.querySelector('.wttl'))===Node.DOCUMENT_POSITION_FOLLOWING,
+        bg:bg,water:getComputedStyle(document.documentElement).getPropertyValue('--water').trim()}});
+    is(r.drop,true,'a decorative drop before the title');
+    /* the probe's page is light: --water is #1a6fd8 = rgb(26, 111, 216), the top of the capsule's gradient */
+    is(r.water,'#1a6fd8','the token'); is(/rgb\(26, 111, 216\)/.test(r.bg),true,'the capsule is drawn in it: '+r.bg);
+  });
+  await t('the tracker\'s switch row (Ivan, 14 Dec: «Має бути як в налаштуваннях»): Cancel keeps it on, Switch off turns it off as a value',async()=>{
+    await card();
+    await p.page.click('.wcard .wgear'); await p.page.waitForSelector('.wscr [role=switch]');
+    is(await p.page.$eval('.wscr [role=switch]',b=>b.getAttribute('aria-checked')),'true','on while tracking');
+    is(await p.page.$$eval('.wscr .btn.ghost',b=>b.length),0,'the old centred button');
+    await p.page.click('.wscr [role=switch]'); await p.page.waitForSelector('#scrim .btn.danger');
+    await p.page.evaluate(()=>document.querySelector('#scrim .btn:not(.danger)').click()); await p.page.waitForTimeout(300);
+    is(await p.page.evaluate('ST.water.on'),true,'after Cancel');
+    await p.page.click('.wscr [role=switch]'); await p.page.waitForSelector('#scrim .btn.danger');
+    await p.page.click('#scrim .btn.danger'); await p.page.waitForTimeout(400);
+    is(await p.page.evaluate('ST.water.on'),false,'after Switch off: false, not missing');
+    is(await p.page.$$eval('.wcard',c=>c.length),0,'the card leaves the food screen');
+    await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(700);
+    is(await p.page.evaluate('ST.water.on'),false,'off after a real reload');
+    /* the switch turns it back on where it is drawn with the tracker off */
+    await p.page.evaluate("NAV=[{screen:'water',params:{}}];render()"); await p.page.waitForSelector('.wscr [role=switch]');
+    is(await p.page.$eval('.wscr [role=switch]',b=>b.getAttribute('aria-checked')),'false','off');
+    await p.page.click('.wscr [role=switch]'); await p.page.waitForTimeout(200);
+    is(await p.page.evaluate('ST.water.on'),true,'switched back on');
   });
   is(p.clean(),true,'page errors: '+p.errors.join(' | '));
   await p.close();
