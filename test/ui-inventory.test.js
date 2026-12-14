@@ -31,7 +31,8 @@ const {boot}=require('./probe.js');
 const {SCREENS,SHEETS,LINT_CLOCK}=require('./layout-lint.test.js');
 const BASE=path.join(__dirname,'ui-inventory.baseline.json');
 /* A control renamed with Ivan's yes: {from, to, allowed:"дозвіл Івана, <date>"}.
-   The old key may then be absent, as long as the new one is in the app. */
+   The old key may then be absent, as long as the new one is in the app.
+   A control removed with Ivan's yes: {from, removed:true, allowed:"дозвіл Івана, <date>", why:"<his words>"}. */
 const RENAMES=path.join(__dirname,'ui-inventory.renames.json');
 const PERMIT=/^дозвіл Івана, \d{4}-\d\d-\d\d$/;
 const GROW=process.argv.includes('--grow'), REPORT=process.argv.includes('--report');
@@ -127,7 +128,10 @@ function committedBase(){
 function judge(base,found,head,renames){
   const tail=function(k){return k.slice(k.indexOf('|')+1)};
   const here=new Set(found.map(tail));
-  const okRename=function(r){return r&&PERMIT.test(String(r.allowed||''))&&typeof r.to==='string'&&here.has(tail(r.to))};
+  /* A removal is the same entry with "removed": true in place of "to" — Ivan's yes, dated, and the reason in his
+     words ("why"). It excuses exactly that key and nothing else. */
+  const okRemoval=function(r){return r&&r.removed===true&&!('to' in r)&&PERMIT.test(String(r.allowed||''))&&String(r.why||'').trim().length>0};
+  const okRename=function(r){return okRemoval(r)||r&&PERMIT.test(String(r.allowed||''))&&typeof r.to==='string'&&here.has(tail(r.to))};
   const renamed=function(k){return (renames||[]).some(function(r){return r.from===k&&okRename(r)})};
   const gone=base.filter(function(k){return !here.has(tail(k))&&!renamed(k)});
   const shrunk=head?head.filter(function(k){return base.indexOf(k)<0}):[];
@@ -156,6 +160,12 @@ async function main(){
     if(judge(base,now,null,ren).gone.length)throw new Error('a rename with Ivan\'s yes was refused');
     if(judge(base,now,null,[{from:'a|button|Delete',to:'a|button|Remove',allowed:'yes'}]).gone.length!==1)throw new Error('a rename without his yes was accepted');
     if(judge(base,['a|button|Save','b|button|Close'],null,ren).gone.length!==1)throw new Error('a rename to a control that is not there was accepted');
+    const rm=[{from:'a|button|Delete',removed:true,allowed:'дозвіл Івана, 2026-12-14',why:'«Прибери»'}];
+    const less=['a|button|Save','b|button|Close'];
+    if(judge(base,less,null,rm).gone.length)throw new Error('a removal with Ivan\'s yes was refused');
+    if(judge(base,less,null,[{from:'a|button|Delete',removed:true,allowed:'yes',why:'x'}]).gone.length!==1)throw new Error('a removal without his yes was accepted');
+    if(judge(base,less,null,[{from:'a|button|Delete',removed:true,allowed:'дозвіл Івана, 2026-12-14'}]).gone.length!==1)throw new Error('a removal with no reason was accepted');
+    if(judge(['a|button|Delete','b|button|Close','a|button|Save'],['a|button|Save'],null,rm).gone.join()!=='b|button|Close')throw new Error('a removal excused another control');
   });
   const R=await collect();
   if(!R){console.log('SKIP no browser');console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)}

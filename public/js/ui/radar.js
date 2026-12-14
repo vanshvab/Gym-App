@@ -1,18 +1,14 @@
 /* OVERHUMAN — the muscle distribution radar.
 
-   What the shape means is in domain/distribution.js; this draws it. Three
-   rings, and they are the only thing on the chart that carries a number: MEV,
-   MAV, MRV. A spoke inside the first ring is a muscle that is not being
-   trained. One that reaches the second is where most of the growth is. Past
-   the third is work that cannot be recovered from.
+   What a muscle's sets mean against its own MEV / MAV / MRV is in
+   domain/distribution.js and is said in words in the rows under the chart.
+   The chart itself is the Hevy kind (Ivan, 14 Dec): how the sets were
+   spread, this period in violet over the one before in grey, both on one
+   scale, so "more or less than last time" is answered by looking rather than
+   by reading two columns of numbers.
 
-   The period being looked at is filled; the one before it is a dashed outline
-   over the top, so "more or less than last time" is answered by looking
-   rather than by reading two columns of numbers.
-
-   Monochrome, like the rest of the app: the chart is the foreground colour
-   and ok / warn / bad appear only where a word says what the colour means —
-   the dot on a spoke and the state in the list under it.
+   ok / warn / bad appear only where a word says what the colour means — the
+   state in the list under the chart.
 
    The axis names are drawn inside the svg as text, and the tap target for an
    axis is its row in the list below, not the name on the chart. A 44 px
@@ -21,15 +17,21 @@
    right to insist on 44. The list is where the numbers and the advice are
    anyway: a row opens the axis and shows every muscle in it.               */
 
-/* The circle, and the room the names need around it. Both are viewBox units:
-   the svg is scaled to the card's width, so a name that fits here fits on
-   every phone. The box (.rdrbox) is at most as wide as the viewBox, so on a
-   phone a unit is a pixel and the names are drawn at their real size: 12 px
-   for the groups, 11 px for the fourteen muscles (they were 10 and 8.5
-   units scaled down to 9.4 and 8 px — under the 11 px floor; recheck N2).
-   A name starts 12 units out from the circle, so it has PAD − 12 = 70 units:
-   about 6.4 a character at 12 px (10 characters), 5.8 at 11 px (12). */
-const RADAR_R=70, RADAR_PAD=82;
+/* The drawing (Ivan, 14 Dec, his pick of variant A: «А - топ варіант»): a plain
+   hexagon in the Hevy manner. The radius of a spoke is that axis's direct sets
+   as a share of the largest axis in EITHER period on screen, so the figure
+   always fills the chart and the two periods are drawn on one scale. That is
+   a drawing scale only: where a muscle sits against MEV / MAV / MRV is still
+   distPos / volStatus, and the rows under the chart say it in words.
+
+   Sizes are viewBox units, and the viewBox is as wide as the card's inside
+   on this phone (the window less the page's and the card's padding, 330 at
+   most — the box's max-width), so a unit is a pixel and a name is 14 px on an
+   SE as on a Pro Max, not scaled down to the floor. The radius is what is
+   left once the widest name beside a side spoke fits. */
+const RADAR_GAP=10, RADAR_RMAX=128, RADAR_RMIN=44;
+const radarW=()=>Math.max(240,Math.min(330,Math.floor((window.innerWidth||390)-60)));
+const RADAR_FONT={group:14,muscle:14};
 let RADAR_OPEN=null;                     // the axis opened in the list, in memory like VSEL
 
 /* The keys written out in full, not built from pieces: a key assembled at
@@ -72,89 +74,158 @@ const radarShort=(x,mode)=>{
   const max=RADAR_NAME_MAX[mode]||RADAR_NAME_MAX.group;
   return x.length>max?x.slice(0,max-1).trim()+'…':x;
 };
+/* A name as the lines it is drawn in. In the detailed view a two-word name
+   ("Біцепс стегна", "Rear delts") goes on two lines rather than being cut:
+   fourteen names round the chart leave it the width of one word, not two. */
+function radarLines(x,mode){
+  const i=x.indexOf(' ');
+  if(mode!=='muscle'||i<0)return[radarShort(x,mode)];
+  return[radarShort(x.slice(0,i),mode),radarShort(x.slice(i+1),mode)];
+}
 const radarLow=x=>x.charAt(0).toLocaleLowerCase(LOC())+x.slice(1);
 
-function radarPoint(cx,cy,i,n,r){
-  const a=-Math.PI/2+i*2*Math.PI/n;
-  return[cx+Math.cos(a)*r, cy+Math.sin(a)*r];
-}
+const radarAng=(j,n)=>-Math.PI/2+j*2*Math.PI/n;
 const radarR1=x=>Math.round(x*10)/10;
 const radarPath=pts=>pts.map(function(p,i){return(i?'L':'M')+radarR1(p[0])+' '+radarR1(p[1])}).join(' ')+' Z';
+/* The width of a name in the font it is drawn in. Measured, not guessed from
+   its length: "Плечі" and "Shoulders" need very different room. */
+let RADAR_CV=null;
+function radarTextW(s,px){
+  RADAR_CV=RADAR_CV||document.createElement('canvas');
+  const c=RADAR_CV.getContext('2d');
+  c.font='600 '+px+'px '+(getComputedStyle(document.documentElement).getPropertyValue('--font-ui')||'sans-serif');
+  return c.measureText(s).width;
+}
+/* The scale: each axis's sets over the largest in either period. `prev` is
+   read onto the axes of `cur` (a muscle trained before and not now keeps its
+   spoke, at zero, which is the point). All zero draws nothing at the centre. */
+function radarRel(cur,prev){
+  const was={}; (prev||[]).forEach(function(x){was[x.k]=x});
+  const pn=cur.map(function(a){return was[a.k]?was[a.k].n:0});
+  const max=Math.max.apply(null,cur.map(function(a){return a.n}).concat(pn,[0]));
+  const r=x=>max>0?x/max:0;
+  return{max:max,cur:cur.map(function(a){return r(a.n)}),prev:pn.map(r),prevN:pn};
+}
 
-/* `cur` and `prev` are what distShape() returned. The axes come from `cur`,
-   so a muscle trained before and not now still has its spoke — at zero,
-   which is the point. */
-function radarSvg(cur,prev,mode){
+/* Where a name goes: its anchor, its first baseline and its box. Above a top
+   vertex, below a bottom one, and its lines centred on a side one. */
+function radarLabelAt(j,n,R,cx,cy,lines,fs){
+  const ang=radarAng(j,n), c=Math.cos(ang), sn=Math.sin(ang), r=R+RADAR_GAP;
+  const x=cx+c*r, py=cy+sn*r, lh=fs+1, up=(lines.length-1)*lh;
+  const anc=Math.abs(c)<0.15?'middle':(c>0?'start':'end');
+  const y=sn<-0.9?py-3-up:(sn>0.9?py+fs:py+fs*0.36-up/2);
+  const wd=Math.max.apply(null,lines.map(function(x){return radarTextW(x,fs)}));
+  const l=anc==='middle'?x-wd/2:(anc==='start'?x:x-wd);
+  return{x:x,y:y,anc:anc,l:l,r:l+wd,t:y-fs*0.95,b:y+up+fs*0.3};
+}
+/* The size of the chart: the largest name size, from `fs` down to 11 (the
+   floor), at which every name fits beside its spoke with at least RADAR_RMIN
+   of radius left and keeps clear of its neighbours. Ten or fourteen names
+   round an SE-wide chart is where the size has to give; six group names
+   never do. */
+function radarFit(label,n,W,fs){
+  let g=null;
+  for(let f=fs;f>=11;f--){
+    let R=RADAR_RMAX;
+    label.forEach(function(ls,j){
+      const c=Math.abs(Math.cos(radarAng(j,n)));
+      if(c<0.15)return;                                 // top and bottom: room above and below instead
+      R=Math.min(R,(W/2-4-Math.max.apply(null,ls.map(function(x){return radarTextW(x,f)})))/c-RADAR_GAP);
+    });
+    const fits=R>=RADAR_RMIN;
+    R=Math.max(RADAR_RMIN,Math.floor(R));
+    const top=RADAR_GAP+f+6+(Math.max.apply(null,label.map(function(ls){return ls.length}))-1)*(f+1);
+    const h=Math.round(2*(R+top));
+    const box=label.map(function(ls,j){return radarLabelAt(j,n,R,W/2,h/2,ls,f)});
+    let clash=false;
+    for(let i=0;i<n&&!clash;i++)for(let k=i+1;k<n;k++){
+      const a=box[i],b=box[k];
+      if(a.l<b.r+2&&b.l<a.r+2&&a.t<b.b+1&&b.t<a.b+1){clash=true;break}
+    }
+    g={fs:f,R:R,h:h};
+    if(fits&&!clash)break;
+  }
+  return g;
+}
+
+/* `cur` and `prev` are what distShape() returned; `names` the two periods. */
+function radarSvg(cur,prev,mode,names){
   const n=cur.length;
   if(n<3)return'';
-  const w=(RADAR_R+RADAR_PAD)*2, cx=w/2, cy=w/2;
-  const scale=r=>RADAR_R*Math.min(r,DIST_MAX)/3;    // the third ring is MRV
-  const ring=i=>radarPath(cur.map(function(_,j){return radarPoint(cx,cy,j,n,scale(i))}));
-  const was={}; (prev||[]).forEach(function(x){was[x.k]=x});
+  const rel=radarRel(cur,prev), W=radarW();
+  const label=cur.map(function(a){return radarLines(radarName(a.k,mode),mode)});
+  const g=radarFit(label,n,W,RADAR_FONT[mode]||RADAR_FONT.group);
+  const fs=g.fs, R=g.R, w=W, h=g.h, cx=w/2, cy=h/2;
+  const at=(j,r)=>[cx+Math.cos(radarAng(j,n))*r, cy+Math.sin(radarAng(j,n))*r];
+  const poly=rs=>radarPath(rs.map(function(r,j){return at(j,r)}));
 
-  let h='<svg class="rdr" viewBox="0 0 '+w+' '+w+'" role="img" aria-label="'+uiAttr(radarAlt(cur,mode))+'">';
-  [1,2,3].forEach(function(i){
-    h+='<path d="'+ring(i)+'" class="rdrring'+(i===3?' edge':'')+'"/>';
+  let s='<svg class="rdr" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+uiAttr(radarAlt(cur,mode,prev,names))+'">';
+  [0.25,0.5,0.75,1].forEach(function(k){
+    s+='<path d="'+poly(cur.map(function(){return R*k}))+'" class="rdrring'+(k===1?' edge':'')+'"/>';
   });
   cur.forEach(function(_,j){
-    const p=radarPoint(cx,cy,j,n,scale(3));
-    h+='<line x1="'+cx+'" y1="'+cy+'" x2="'+radarR1(p[0])+'" y2="'+radarR1(p[1])+'" class="rdrspoke"/>';
+    const p=at(j,R);
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+radarR1(p[0])+'" y2="'+radarR1(p[1])+'" class="rdrspoke"/>';
   });
-  /* The period before, drawn first so the filled one reads as the answer and
-     this as the reference. */
-  if(prev&&prev.length){
-    const pts=cur.map(function(a,j){const b=was[a.k];return radarPoint(cx,cy,j,n,scale(b?b.pos:0))});
-    h+='<path d="'+radarPath(pts)+'" class="rdrprev"/>';
-  }
-  const pts=cur.map(function(a,j){return radarPoint(cx,cy,j,n,scale(a.pos))});
-  h+='<path d="'+radarPath(pts)+'" class="rdrnow"/>';
-  /* A dot on each spoke, so a shape with one tall point is still readable
-     where two spokes nearly meet. */
+  /* The period before underneath, quieter: grey, a thinner edge. */
+  if(prev&&prev.length)s+='<path d="'+poly(rel.prev.map(function(x){return R*x}))+'" class="rdrprev"/>';
+  s+='<path d="'+poly(rel.cur.map(function(x){return R*x}))+'" class="rdrnow"/>';
+  /* The names at the vertices: top and bottom centred, the rest hanging off
+     their own side so nothing crosses the chart. */
   cur.forEach(function(a,j){
-    h+='<circle cx="'+radarR1(pts[j][0])+'" cy="'+radarR1(pts[j][1])+'" r="3.2" class="rdrdot '+a.state+'"/>';
+    const q=radarLabelAt(j,n,R,cx,cy,label[j],fs), lh=fs+1;
+    s+='<text class="rdrname'+(RADAR_OPEN===a.k?' on':'')+'" font-size="'+fs+
+      '" x="'+radarR1(q.x)+'" y="'+radarR1(q.y)+'" text-anchor="'+q.anc+'">'+
+      label[j].map(function(x,i){return i?'<tspan x="'+radarR1(q.x)+'" dy="'+lh+'">'+esc(x)+'</tspan>':esc(x)}).join('')+'</text>';
   });
-  /* The names, placed by their angle: the two at the top and bottom are
-     centred, the rest hang off their own side so nothing crosses the chart. */
-  cur.forEach(function(a,j){
-    const p=radarPoint(cx,cy,j,n,RADAR_R+12), dx=p[0]-cx;
-    const anc=Math.abs(dx)<6?'middle':(dx>0?'start':'end');
-    h+='<text class="rdrname'+(mode==='muscle'?' sm':'')+(RADAR_OPEN===a.k?' on':'')+
-      '" x="'+radarR1(p[0])+'" y="'+radarR1(p[1]+(mode==='muscle'?4:4.4))+
-      '" text-anchor="'+anc+'">'+esc(radarShort(radarName(a.k,mode),mode))+'</text>';
-  });
-  h+='</svg>';
-  return h;
+  return s+'</svg>';
 }
 /* What the chart says, for a reader who cannot see it: the axes that need
-   something, in the order the list shows them. */
-function radarAlt(cur,mode){
+   something, in the order the list shows them, then each period by name with
+   the sets of every axis — the picture is those two lists side by side. */
+function radarAlt(cur,mode,prev,names){
   const bad=cur.filter(function(a){return a.state==='none'||a.state==='below'});
   const over=cur.filter(function(a){return a.state==='above'});
   const part=[];
   if(bad.length)part.push(t('dist.altLow',{v:bad.map(function(a){return radarLow(radarName(a.k,mode))}).join(', ')}));
   if(over.length)part.push(t('dist.altHigh',{v:over.map(function(a){return radarLow(radarName(a.k,mode))}).join(', ')}));
-  return part.length?t('dist.alt')+' '+part.join(' '):t('dist.alt')+' '+t('dist.altAll');
+  let h=part.length?t('dist.alt')+' '+part.join(' '):t('dist.alt')+' '+t('dist.altAll');
+  const nm=radarNames(names), rel=radarRel(cur,prev);
+  const list=ns=>cur.map(function(a,j){return t('dist.altItem',{g:radarName(a.k,mode),sets:t('dist.sets',{n:ns[j]})})}).join(', ');
+  h+=' '+t('dist.altPer',{p:nm[0],list:list(cur.map(function(a){return a.n}))});
+  if(prev&&prev.length)h+=' '+t('dist.altPer',{p:nm[1],list:list(rel.prevN)});
+  return h;
 }
+/* The two periods' names for the legend; a caller that does not say gets the
+   plain "this period / the period before". */
+const radarNames=names=>names&&names[0]?names:[t('dist.leg.cur'),t('dist.leg.prev')];
+/* The names of a week and the one before it: "this week / last week" while it
+   is the week still going, "that week / the week before" for an earlier one. */
+const radarWeekNames=now=>now?[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]:[t('dist.leg.thatWeek'),t('dist.leg.weekBefore')];
 
 /* ---------- the card ----------
-   o: {dir, ind, prev, weeks, title}. `dir` and `ind` are weekly sets per
-   muscle (distSets); `prev` is the period before, direct sets only. */
+   o: {dir, ind, prev, weeks, title, names}. `dir` and `ind` are weekly sets
+   per muscle (distSets); `prev` is the period before, direct sets only;
+   `names` the two periods as the legend says them. */
 function radarCard(o){
   const mode=radarMode();
   const cur=distShape(o.dir,o.ind,mode);
   /* The period before is drawn only when there was training in it. An empty
-     one draws a dashed shape collapsed into the middle and a legend promising
-     a comparison that is not on the chart. */
+     one draws a shape collapsed into the middle and a legend promising a
+     comparison that is not on the chart. */
   const had=o.prev&&Object.keys(o.prev).some(function(k){return o.prev[k]>0});
   const prev=had?distShape(o.prev,null,mode):[];
   const chips=uiChips([['group',t('dist.modeGroup')],['muscle',t('dist.modeMuscle')]],mode,'radarSetMode');
   const rows=cur.slice().sort(function(a,b){return a.pos-b.pos}).map(function(a){return radarRows(a,mode)});
-  const bal=radarBalHTML(o.dir);
+  const bal=radarBalHTML(o.dir), nm=radarNames(o.names);
   return(o.title?'<div class="k-sec">'+esc(o.title)+'</div>':'')+
     '<div class="k-list rdrcard" id="rdrcard">'+
-      '<div class="rdrbox">'+radarSvg(cur,prev,mode)+'</div>'+
-      '<p class="k-sub rdrkey">'+esc(t('dist.rings'))+(prev.length?' · '+esc(t('dist.prevRing')):'')+
-        (o.weeks>1?' · '+esc(t('dist.perWeek')):'')+'</p>'+
+      '<div class="rdrbox">'+radarSvg(cur,prev,mode,nm)+'</div>'+
+      /* The legend replaces the old "Rings: MEV, MAV, MRV · dashed" line: the
+         drawing has neither any more (Ivan, 14 Dec, variant A). */
+      '<div class="rdrkey"><span><i class="now"></i>'+esc(nm[0])+'</span>'+
+        (prev.length?'<span><i class="was"></i>'+esc(nm[1])+'</span>':'')+'</div>'+
+      (o.weeks>1?'<p class="k-sub rdrnote">'+esc(t('dist.perWeek'))+'</p>':'')+
     '</div>'+
     chips+
     /* The three abbreviations are explained a tap away, in the sheet that

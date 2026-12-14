@@ -124,6 +124,10 @@ function ntGhost(v){
      at the bottom of the screen as it leaves, not at the end of the page. */
   v.style.cssText='position:fixed;top:0;left:'+vr.left+'px;width:'+vr.width+'px;height:'+vh+'px;'+
     'margin:0;max-width:none;overflow:clip;pointer-events:none;z-index:0';
+  /* The old page keeps its own area's hue as it leaves: the new tab sets html[data-area] in the same task, and its
+     --acc would otherwise recolour the old page's charts and links on the first frame (index.html, AREA HUES). */
+  const rs=getComputedStyle(document.documentElement);
+  ['--acc','--hi','--zone-1','--zone-2'].forEach(function(k){const x=rs.getPropertyValue(k).trim();if(x)v.style.setProperty(k,x)});
   /* Each child pinned where it stood on screen, measured before anything
      changed: a header stuck at the top (sticky) stays stuck and the content
      scrolled under it stays under it. No margin: the rules that set it read

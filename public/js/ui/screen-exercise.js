@@ -249,6 +249,18 @@ function afterRenderEx(){
   const nn=$('#nx_name'); if(nn&&NX&&nn.value!==NX.name)nn.value=NX.name;
   const no=$('#nx_note'); if(no&&NX&&no.value!==(NX.note||''))no.value=NX.note||'';
   const nu=$('#nx_uk'); if(nu&&NX&&nu.value!==(NX.uk||''))nu.value=NX.uk||'';
+  if(NX&&nn&&NAV.length&&NAV[NAV.length-1].screen==='newEx'){
+    /* The fields now hold NX, which every keystroke updates. A draft still
+       waiting to be written is brought level with them first, so filling
+       from it below never puts back a stale word (and a redraw with nothing
+       typed writes nothing). After a restart nothing is watching yet, and
+       the fill brings back what was typed; NX then takes it from the fields. */
+    nxKeep();
+    uiFormDraft(nxDraftId(),'.k-screen');
+    NX.name=nn.value;
+    if(no)NX.note=no.value;
+    if(nu&&NX.two)NX.uk=nu.value;
+  }
   if(NX)nxSaveBtn();
   const n=$('#exnote'); if(n)n.value=(ST.exNotes&&ST.exNotes[n.dataset.id]&&ST.exNotes[n.dataset.id].t)||'';
 }
@@ -567,13 +579,47 @@ function newExSheet(o){
       locked:!!(e&&exHasHistory(e.id)),cb:o.cb||null,showSec:!!(e&&(e.sec||[]).length)};
   NX0=e?nxSnap():'';
   if(SHEET)closeSheet();
-  go('newEx');
+  /* A fresh form starts from what it was opened with, not from text left in
+     an earlier one: the draft is only there to carry the typing over a
+     restart of this same form. */
+  formDraftDrop(nxDraftId());
+  /* The form as it was opened rides in the screen's entry: iOS stops the app
+     in the background, the next start puts the stack back (core/resume.js),
+     and the form is drawn again from it — not as a blank page with no title.
+     What was typed comes back from the form's draft (afterRenderEx). The
+     caller's callback cannot be kept: after a restart Save returns to the
+     screen under the form. */
+  go('newEx',{nx:nxSeed(),nx0:NX0});
+}
+/* NX as plain data, for the screen's entry: everything but the callback. */
+function nxSeed(){
+  const o={};
+  Object.keys(NX).forEach(function(k){if(k!=='cb')o[k]=Array.isArray(NX[k])?NX[k].slice():NX[k]});
+  return o;
+}
+/* Write the form's draft now if typing is waiting for it (form-draft.js). */
+function nxKeep(){if(typeof FORMT!=='undefined'&&FORMT)uiFormKeep()}
+const nxDraftId=()=>'nx:'+(NX&&NX.id||'new');
+/* The form drawn after a restart: NX is gone with the old page, the screen's
+   entry still has it. -> true when the form can be drawn. */
+function nxRestore(){
+  const top=NAV.length?NAV[NAV.length-1]:null, p=top&&top.screen==='newEx'&&top.params?top.params:{};
+  const n=p.nx;
+  if(!n||typeof n!=='object'||typeof n.name!=='string'||!Array.isArray(n.pri)||!Array.isArray(n.sec))return false;
+  if(n.id!=null&&(typeof n.id!=='string'||!exById(n.id)))return false;
+  NX={id:n.id||null,cat:!!n.cat,name:n.name,two:!!n.two,uk:n.two?String(n.uk||''):null,
+      pri:n.pri.filter(k=>typeof k==='string'),sec:n.sec.filter(k=>typeof k==='string'),
+      eq:typeof n.eq==='string'?n.eq:null,t:typeof n.t==='string'?n.t:null,track:typeof n.track==='string'?n.track:null,
+      note:typeof n.note==='string'?n.note:'',locked:!!n.locked,cb:null,showSec:!!n.showSec};
+  NX0=typeof p.nx0==='string'?p.nx0:'';
+  return true;
 }
 function nxReady(){
   return !!NX&&!!NX.name.trim()&&!!NX.track&&!!NX.eq&&!!NX.t&&(NX.pri.length>0||!trackVolume(NX.track))&&nxSnap()!==NX0;
 }
 function viewNewEx(){
-  if(!NX)return uiScreen({title:'',body:''});
+  /* An entry kept before the form carried its context opens what is under it. */
+  if(!NX&&!nxRestore())return navDropDead(/^newEx$/);
   const chips=(items,cur,fn,id)=>'<div id="'+id+'">'+uiChips(items,cur,fn)+'</div>';
   const sec=(title,body,note)=>'<div class="k-stack"><div class="k-sec">'+esc(title)+'</div>'+body+(note?'<p class="tiny dim">'+esc(note)+'</p>':'')+'</div>';
   /* One wrapping row in body order (chest, back, shoulders, arms, legs, core,
@@ -605,7 +651,14 @@ function nxSaveBtn(){const b=$('#nx_save'),bar=b&&b.closest('.k-bar');if(bar)bar
 function nxName(v){NX.name=v;nxSaveBtn()}
 function nxNote(v){NX.note=v;nxSaveBtn()}
 function nxUk(v){NX.uk=v;nxSaveBtn()}
-function nxRedraw(){const y=window.scrollY;render();window.scrollTo(0,y)}
+/* A choice made on the form goes into the screen's entry too, so a restart
+   brings it back. The draft is written first: once the entry changes, the
+   draft layer counts the form as left until afterRenderEx joins it again. */
+function nxRedraw(){
+  const y=window.scrollY, top=NAV.length?NAV[NAV.length-1]:null;
+  if(top&&top.screen==='newEx'){nxKeep();top.params={nx:nxSeed(),nx0:NX0}}
+  render();window.scrollTo(0,y);
+}
 function nxTrack(v){if(NX.locked)return;NX.track=v;nxRedraw()}
 function nxType(v){NX.t=v;nxRedraw()}
 function nxEq(v){NX.eq=v;nxRedraw()}
@@ -642,6 +695,7 @@ function saveNewEx(){
   }
   const cb=NX.cb, edited=!!NX.id, id=r.ex.id, note=(NX.note||'').trim();
   if(note!==((ST.exNotes&&ST.exNotes[id]&&ST.exNotes[id].t)||''))exNoteSave(id,note);
+  uiFormDone(nxDraftId());
   NX=null;
   /* Leave the form (and any choice screen above it) before handing the new
      movement on, so the caller acts on the screen it came from. */

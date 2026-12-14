@@ -368,7 +368,8 @@ function musVolWeekly(f,prev,title){
   const look=musLook('weekly'), d=f.dist;
   let card;
   if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind))+'</div>';
-  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1});
+  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,
+    names:radarWeekNames(f.to===weeklyWindow(new Date()).to)});
   else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
   return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
 }
@@ -378,7 +379,7 @@ function musVolWeekly(f,prev,title){
    zone bars with their Block / Year ending on it. */
 function musVolProg(look,wk,v,vi,head){
   const top='<div class="k-list ml-week">'+head+'</div>';
-  if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1});
   const end=addDays(wk,6), now=today();
+  if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1,names:radarWeekNames(now>=wk&&now<=end)});
   return top+dzCard({to:end,now:now>=wk&&now<=end});
 }

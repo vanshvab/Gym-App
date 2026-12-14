@@ -705,7 +705,7 @@ function fActDish(){
   if(!items.length)return render();
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function fActDelete(){
@@ -818,11 +818,22 @@ function mealEdit(mid){
   const g=mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null;
   ME={id:mid,own:!g||!!g.own,name:g?mealName(g):'',t:g?g.t:minsNow()};
   if(SHEET)closeSheet();
-  go('mealedit');
+  /* ME rides in the entry: after a restart the page is drawn from it, not as
+     a title over nothing (see openPortion). */
+  go('mealedit',{me:ME});
   uiFormDraft('me:'+(mid||'new'),'.k-screen');
 }
+function meRestore(){
+  const top=NAV.length?NAV[NAV.length-1]:null, m=top&&top.screen==='mealedit'&&top.params?top.params.me:null;
+  if(!m||typeof m!=='object'||typeof m.name!=='string'||typeof m.t!=='number')return false;
+  ME={id:typeof m.id==='string'?m.id:null,own:!!m.own,name:m.name,t:m.t};
+  /* What was typed comes back from the form's draft once the page is on screen. */
+  const id='me:'+(ME.id||'new');
+  setTimeout(function(){if(ME&&document.getElementById('me_n'))uiFormDraft(id,'.k-screen')},0);
+  return true;
+}
 function viewMealEdit(){
-  if(!ME)return uiScreen({title:t('food.mealNew'),body:''});
+  if(!ME&&!meRestore())return navDropDead(/^mealedit$/);
   const body=uiStack(uiField({id:'me_n',label:t('food.mealName'),value:ME.name,oninput:'meDirty()'}),
     ME.own?'<label class="pftime"><span>'+esc(t('food.when'))+'</span><input type="time" id="me_t" value="'+hmOf(ME.t)+'" onchange="meDirty()" aria-label="'+esc(t('food.when'))+'"></label>':'');
   return uiScreen({title:ME.id?t('food.mealRename'):t('food.mealNew'),body:body,
@@ -1612,10 +1623,27 @@ searchDef('food',{
 let FSUG=null;
 /* The corrected query, put in the field as if typed. */
 function foodSugQ(){const i=$('#sq');if(!i||!FSUG||!FSUG.fix)return;i.value=FSUG.fix;searchTyped();searchGo()}
-function addFoodSheet(){FCAT=null;openSearch('food')}
+function addFoodSheet(){FCAT=null;FRECO=null;openSearch('food')}
+/* The recents in the order they had when the search opened. Logging a food
+   puts it first in ST.food.recent (domain addFood), and drawn in that order
+   the row just added jumped to the top and every row above it moved down one
+   under the finger — the next + landed on the wrong food (Ivan, 14 Dec: add
+   several with + "без потреби скролити вниз кожен раз"). So while the search
+   is open the rows stay where they were: each keeps its place with its
+   current record (the portion just logged), and a food new to the list since
+   comes after them. The next opening shows the new order. */
+let FRECO=null;
+function recentShown(){
+  const rec=ST.food.recent||[];
+  if(!FRECO)FRECO=rec.slice(0,25);
+  const by={};rec.forEach(function(x){const k=foodKey(x);if(!(k in by))by[k]=x});
+  const seen={};
+  const out=FRECO.map(function(x){const k=foodKey(x);seen[k]=1;return by[k]||x});
+  return out.concat(rec.filter(function(x){const k=foodKey(x);if(seen[k])return false;seen[k]=1;return true})).slice(0,Math.max(25,FRECO.length));
+}
 /* What the sheet shows before anything is typed. */
 function foodHome(){
-  const fav=favList(), rec=ST.food.recent||[], own=ST.food.custom||[];
+  const fav=favList(), rec=recentShown(), own=ST.food.custom||[];
   let h='';
   if(fav.length){
     h+='<div class="sublabel">'+esc(t('food.favourites'))+'</div><div class="favrow">'+fav.slice(0,30).map(function(x){
@@ -1639,7 +1667,7 @@ function foodHome(){
     return'<button class="pill'+(FCAT===c[0]?' acc':'')+'" onclick="foodCat(\''+c[0]+'\')">'+esc(c[1])+'</button>';
   }).join('')+'</div>';
   if(FCAT)h+=foodRows(FOOD_BASE.filter(function(x){return x.cat===FCAT}),false);
-  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec.slice(0,25),true);
+  if(rec.length)h+='<div class="sublabel">Нещодавні</div>'+foodRows(rec,true);
   const mine=own.filter(function(x){return!isDish(x)});
   if(mine.length)h+='<div class="sublabel">Свої продукти</div>'+foodRows(mine.slice(0,25),true);
   return h;
@@ -1741,6 +1769,24 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
 let PFST=null;
 function openPortion(f){
   PF=f;
+  pfStart(f);
+  if(SHEET)closeSheet();
+  /* The food and the page's own choices (amount, unit, when) ride in the
+     screen's entry, so the page can be drawn again after iOS has stopped the
+     app: saveUI keeps the stack, and PFST is the same object the page edits,
+     so what is kept is what is on screen when the page is hidden. Without
+     them the page came back as a title over nothing (Ivan, 14 Dec: «Коли
+     входжу в апку, у мене висить така хрінь»). */
+  go('portion',{f:f,st:PFST});
+  /* The pad comes up at once, on the amount, as the system keyboard did not. */
+  setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
+  /* A base row carries only sugars, fibre, saturates and sodium: the rest
+     of the profile still comes from USDA. */
+  if(baseNeedsProfile(f))pfDetails(f);
+}
+/* What the page starts from for a food: its units, and the amount, unit and
+   time it opens on. */
+function pfStart(f){
   const units=foodUnits(f);
   /* Start from the amount eaten last time, in the unit it was eaten in. */
   let u=units.findIndex(function(x){return x.n===f.unit});
@@ -1756,13 +1802,35 @@ function openPortion(f){
      (that meal, chosen) or from an hour (that time, no meal). */
   const pt=pickTime();
   PFST={u:u,q:fnum(qty,2),t:pt!=null?pt:minsNow(),sug:true,mid:FMEAL||null,w:FMEAL?FMEAL:pt!=null?'time':'now'};
-  if(SHEET)closeSheet();
-  go('portion');
-  /* The pad comes up at once, on the amount, as the system keyboard did not. */
-  setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
-  /* A base row carries only sugars, fibre, saturates and sodium: the rest
-     of the profile still comes from USDA. */
+}
+/* The page drawn after a restart: PF and PFST are gone with the old page,
+   the screen's entry still has them. -> true when the page can be drawn. */
+function pfRestore(){
+  const top=NAV.length?NAV[NAV.length-1]:null, p=top&&top.screen==='portion'?top.params||{}:{};
+  const f=p.f;
+  if(!f||typeof f!=='object'||!f.per||typeof f.name!=='string')return false;
+  PF=f;
+  pfStart(f);
+  const st=p.st;
+  if(st&&typeof st==='object'&&(typeof st.q==='string'||typeof st.q==='number')&&+st.u>=0&&typeof st.t==='number'&&typeof st.w==='string'){
+    st.u=Math.min(+st.u,PFU.length-1);
+    PFST=st;
+  }
+  top.params.st=PFST;
   if(baseNeedsProfile(f))pfDetails(f);
+  return true;
+}
+/* A stacked screen whose context did not survive a restart, from a record
+   kept before the screen carried it in its entry: it is not drawn as a title
+   over nothing. The levels that lead to it go too (the way the screen's own
+   Save leaves them), and what is under them is drawn instead — the diary,
+   or the dish the food was being picked for. */
+function navDropDead(rx){
+  while(NAV.length&&rx.test(NAV[NAV.length-1].screen))NAV.pop();
+  /* render() has already named this draw after the screen dropped; one more
+     draw puts its record of where the app is right. */
+  setTimeout(function(){if(typeof renderBg==='function')renderBg()},0);
+  return viewFor(NAV.length?NAV[NAV.length-1]:null,typeof onboardStep==='function'?onboardStep():null);
 }
 /* A food's page. What is decided here is the amount, so the amount and its
    unit lead, the result for that amount sits in one block under them, and
@@ -1793,7 +1861,7 @@ function unitChipsMark(i){
   document.querySelectorAll('.fdunits [data-u]').forEach(function(b){const on=+b.dataset.u===i;b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on)});
 }
 function viewPortion(){
-  if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
+  if((!PF||!PFST)&&!pfRestore())return navDropDead(/^(portion|search)$/);
   const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
   const picking=rcPicking();
   const right='<button type="button" class="iconbtn plain" id="pf_fav" aria-pressed="'+isFav(f)+'" aria-label="'+esc(t('food.toFavourites'))+'" onclick="pfFav()">'+icon('star',20)+'</button>'+
@@ -1966,7 +2034,7 @@ function dishFromHour(d,hour){
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 /* "Save the meal as a dish": what was eaten in it, with its weights,
@@ -1977,7 +2045,7 @@ function dishFromMeal(d,mid){
   RC={key:null,id:null,name:g.name||'',w:'',s:'1',dirty:true,
     items:g.items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
@@ -2263,6 +2331,39 @@ if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запи�
    recipe. Whether a pick is an ingredient or a meal is read off the screen
    stack: a recipe screen below the search means "ingredient". */
 let RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+/* Whether RC is the dish this page was opened on. After iOS has stopped the
+   app it is not: RC is the empty default again, and an existing dish being
+   changed came back as an empty "New dish" whose Save made a second one. So
+   the dish rides in the screen's entry — RC itself, the object every edit
+   changes (rcRead, rcPut, rcGrams), so saveUI keeps it as it is when the page
+   is hidden — and rcRestore() takes it back from there. */
+let RCON=false;
+function rcGo(){RCON=true;go('recipe',{rc:RC})}
+function rcRestore(){
+  /* the dish's own entry: the top of the stack, or under the search and the
+     food page while an ingredient is being picked for it */
+  let top=null;
+  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='recipe'){top=NAV[i];break}
+  if(!top)return false;
+  const r=top.params&&top.params.rc;
+  if(r&&typeof r==='object'&&Array.isArray(r.items)&&typeof r.name==='string'){
+    /* a photo picked and not yet saved lived in this page's memory only */
+    RC={key:typeof r.key==='string'?r.key:null,id:typeof r.id==='string'?r.id:null,name:r.name,
+      w:r.w==null?'':String(r.w),s:r.s==null?'1':String(r.s),
+      items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0};
+  }else{
+    /* a record kept before the dish rode in the entry: a new dish, from its draft if there is one */
+    const d=typeof formDraftOf==='function'?formDraftOf('rc'):null;
+    let items=[];try{items=JSON.parse(d&&d.f&&d.f.rc_items||'[]')}catch(e){}
+    RC=d&&d.f?{key:null,id:null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true}
+      :{key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+  }
+  RCON=true;
+  top.params={rc:RC};
+  const id=rcDraftId();
+  setTimeout(function(){if(document.getElementById('rc_form'))uiFormDraft(id,'#rc_form')},0);
+  return true;
+}
 const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:'');
 const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
@@ -2289,7 +2390,7 @@ function openRecipe(food){
       items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false,ph:food.ph?1:0};
   }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function rcResult(){
@@ -2332,9 +2433,10 @@ function rcGrams(i,el){
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
-function rcAdd(){rcRead();rcKeep();FCAT=null;openSearch('food')}
+function rcAdd(){rcRead();rcKeep();FCAT=null;FRECO=null;openSearch('food')}
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
+  if(!RCON)rcRestore();
   RC.items.push({name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}});
   rcKeep();
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
@@ -2377,6 +2479,7 @@ function rcPhotoDrop(){
   rcKeep(); rcPhotoDraw();
 }
 function viewRecipe(){
+  if(!RCON)rcRestore();
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t('food.rcName'),value:RC.name,oninput:'rcEdited()'}),

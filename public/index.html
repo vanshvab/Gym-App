@@ -33,7 +33,8 @@
    Achromatic: the interface is black, white and greys, and the primary action
    is simply the brightest thing on the screen. One cool blue, --hi, is kept
    for data — chart lines, bars, fills — so that colour always means "this is
-   a measurement" and never decoration. Status colours (ok / warn / bad) are
+   a measurement" and never decoration. Inside the four areas --hi is the
+   area's own hue (AREA HUES, below the theme blocks; Ivan, 14 Dec). Status colours (ok / warn / bad) are
    the only other hues, and they appear only when something needs attention.
 
    Type: Unbounded for the wordmark and hero figures only — wide, engineered,
@@ -48,6 +49,9 @@
   --fg:#F5F5F7; --fg-2:#B4B4BC; --fg-3:#9A9AA3; --ph:#88888D;
   --accent:#F5F5F7; --accent-2:#F5F5F7; --accent-ink:#08080A; --accent-dim:rgba(245,245,247,.08);
   --hi:#5C9DFF;
+  /* water's own blue: the card's capsule (Ivan, 14 Dec: «зроби прогрес бар синім»). Against its track: dark
+     4.4:1 (3.4 where the fill fades), light #1a6fd8 3.9:1 (3.0) — 3:1 is the floor for a graphic. */
+  --water:#3590f0;
   /* Notification material: the Island is black, a banner is glass — lighter
      than the page, blurring what is under it, edged so it never sinks in. */
   --isl-bg:rgba(50,50,56,.96); --isl-fg:#FFFFFF; --isl-sub:rgba(255,255,255,.66); --isl-well:rgba(255,255,255,.16);
@@ -91,7 +95,7 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme="dark"]){
     --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
+    --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
     --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
     --hi:#1F62D6;
@@ -105,7 +109,7 @@
 }
 :root[data-theme="light"]{
   --bg:#F4F4F6; --pl-ink:20%; --tile:#FFFFFF; --tile-2:#F0F0F3; --line:rgba(0,0,0,.07);
-  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --wdf:#2a82e6; --wcap:#222227;
+  --fg:#0B0B0D; --fg-2:#4A4A52; --fg-3:#606069; --ph:#666669; --water:#1a6fd8; --wcap:#222227;
   --accent:#0B0B0D; --accent-2:#0B0B0D; --accent-ink:#FFFFFF; --accent-dim:rgba(11,11,13,.06);
   --macro-protein:#0F248A; --macro-fat:#B07000; --macro-carbs:#219C7D;
   --hi:#1F62D6;
@@ -116,6 +120,67 @@
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
 }
+/* AREA HUES — the Slate palette (Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для спрощення
+   навігації», then «Можна calm», then «З calm треба більш нейтральний варіант. Бо хлопцям не всім зайде» and, of three
+   neutral variants, «N1, Сланець»): Calm's hues at about half the colour, so the app stays close to monochrome. The hue says WHERE you are; ok / warn / bad say how it is going,
+   and the two never share a colour. Every hue sits between sky and pink (OKLCH h 230-335), the only band that stays apart
+   from ok / warn / bad under deuteranopia and protanopia; each clears 4.5:1 as text on the page and on a card in its theme.
+   A palette is one set of the five --acc-* tokens chosen by html[data-pal]; Slate is the default (no attribute). Another
+   palette is one more pair of blocks here (dark, then light), nothing else. --acc is the live area's hue, set from
+   html[data-area] (ui/tabs.js, the tab's `area`), and is the only token a rule reads.
+   Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
+   progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
+   Never on body text, a surface, the primary button or a state. More and Strategy have none. */
+:root,:root[data-pal="slate"]{--acc-health:#EBBAD4; --acc-train:#ADC0D4; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
+  --acc-pill:20%}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]),:root[data-pal="slate"]:not([data-theme="dark"]){
+    --acc-health:#562B4E; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
+}
+:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#562B4E; --acc-train:#42576E; --acc-food:#2C5E7A; --acc-stats:#345284;
+  --acc-pill:12%}
+/* Training in Slate is a calm slate, not violet (Ivan, 14 Dec: «Жахливий колір. Давай інший», then of four variants
+   «в B не вистачає контрасту. Текст білим» and «B»). One hue, OKLCH h 250 at chroma 0.035-0.045, for the pill, the rest timer
+   and Training's data (--acc-train above), the days trained on the Activity card (--trday, white number --trday-ink) and
+   its heat map (--heat-1..4). White on the day: 6.51 light, 5.51 dark; the day on its card: 6.51 / 3.34; the lightest heat
+   step on its card 3.34 in both. Slate only: Sport keeps its violet heat map and Classic is the look before. The body map
+   keeps its own violet (--bm-hi), which never read these. */
+:root{--trday:var(--heat-3); --trday-ink:var(--tile)}
+:root:not([data-pal="sport"]):not([data-pal="classic"]){--trday:#556B82; --trday-ink:#FFFFFF;
+  --heat-1:#556B82; --heat-2:#758CA4; --heat-3:#96AEC7; --heat-4:#BBD4EE}
+@media (prefers-color-scheme:light){
+  :root:not([data-pal="sport"]):not([data-pal="classic"]):not([data-theme="dark"]){--trday:#4A6076;
+    --heat-1:#788FA7; --heat-2:#61778E; --heat-3:#4A6076; --heat-4:#2B3F54}
+}
+:root:not([data-pal="sport"]):not([data-pal="classic"])[data-theme="light"]{--trday:#4A6076;
+  --heat-1:#788FA7; --heat-2:#61778E; --heat-3:#4A6076; --heat-4:#2B3F54}
+/* Sport, the second palette (Ivan, 14 Dec: «Sport теж ок варіант»): stronger hues — Health cyan, Training indigo, Food
+   purple, Analytics blue. No red or orange Health: it would sit on top of bad / warn for colour-blind eyes. Chosen by
+   html[data-pal="sport"]; the picker that sets it is the next ticket. */
+:root[data-pal="sport"]{--acc-health:#50D9EF; --acc-train:#908FFE; --acc-food:#C978E2; --acc-stats:#319CFC}
+@media (prefers-color-scheme:light){
+  :root[data-pal="sport"]:not([data-theme="dark"]){--acc-health:#005C71; --acc-train:#4E3DBC; --acc-food:#832298; --acc-stats:#0364B4}
+}
+:root[data-pal="sport"][data-theme="light"]{--acc-health:#005C71; --acc-train:#4E3DBC; --acc-food:#832298; --acc-stats:#0364B4}
+:root{--acc:var(--acc-more); --wdf:var(--acc-food); --rest-fg:var(--acc-train); --rest-hue:var(--acc-train)}
+/* Classic, the third palette (Ivan, 14 Dec: «Базову чорну тему, як зараз, з жовтими акцентами в тренуваннях теж лиши»):
+   the look before the area hues, exactly. No area hue, the black / white tab pill, the data blue, water, the volume band
+   and the orange rest timer as they were. Training's yellow (--warn) is untouched in every palette. */
+:root[data-pal="classic"]{--acc-health:var(--fg); --acc-train:var(--fg); --acc-food:var(--fg); --acc-stats:var(--fg);
+  --wdf:#3590f0; --rest-fg:#FF9F0A; --rest-hue:#FF9F0A}
+@media (prefers-color-scheme:light){
+  :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
+}
+:root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
+:root[data-pal="classic"] .hday-card .hday-ic{color:var(--fg-2)}
+:root[data-area="health"]{--acc:var(--acc-health)}
+:root[data-area="train"]{--acc:var(--acc-train)}
+:root[data-area="food"]{--acc:var(--acc-food)}
+:root[data-area="stats"]{--acc:var(--acc-stats)}
+:root[data-area="more"]{--acc:var(--acc-more)}
+/* Inside the four areas the data blue becomes the area's hue: every chart, ring and link that reads --hi follows. */
+:root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]){--hi:var(--acc);
+  --zone-1:color-mix(in srgb,var(--acc) 26%,transparent); --zone-2:color-mix(in srgb,var(--acc) 50%,transparent)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 html{overscroll-behavior-y:none}
@@ -263,18 +328,16 @@ body.hasrest .appbar.log .grow{display:none}
 body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
-.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,159,10,.18);color:var(--rest-fg)}
+.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
 .restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
-.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(255,159,10,.16);color:var(--rest-fg);
+.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .restrow .rkey.skip{background:var(--ctl);color:var(--fg)}
-.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:rgba(255,159,10,.2);overflow:hidden}
-.restrow .rbar i{display:block;height:100%;width:100%;background:#FF9F0A;border-radius:2px;transition:width 1s linear}
-:root{--rest-fg:#FF9F0A}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--rest-fg:#9A5200}}
-:root[data-theme="light"]{--rest-fg:#9A5200}
+.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.restrow .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
+/* --rest-fg is Training's hue (AREA HUES): the system orange sat next to --warn, so a running timer read as a warning. */
 /* The last five seconds: the time grows and beats once a second. */
 .restrow .rtext b{display:inline-block;transform-origin:0 70%}
 .restrow.ending .rtext b{animation:restBeat 1s ease-out infinite}
@@ -418,6 +481,7 @@ main{padding-block:8px 44px;
    (.fx, --p0 → --p), and under reduce-motion it simply stands at the new value. */
 .wcard{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3)}
 .whead{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);margin-right:calc(-1 * var(--sp-3))}
+.wdrop{flex:none;display:grid;place-items:center;color:var(--fg)}
 .wttl{font-size:var(--fs-lg);font-weight:700;flex:1;min-width:0}
 .wgear{color:var(--fg-2)}
 .wcard .num{font-variant-numeric:tabular-nums}
@@ -429,8 +493,8 @@ main{padding-block:8px 44px;
 .wpill.ok{color:var(--ok);font-weight:600}
 .wbar{height:14px;border-radius:999px;background:var(--meter-track);overflow:hidden;margin:var(--sp-1) 0 var(--sp-3)}
 .wbar i{display:block;height:100%;width:calc(var(--p) * 100%);border-radius:inherit;
-  background:linear-gradient(180deg,var(--fg),color-mix(in srgb,var(--fg) 82%,transparent));
-  box-shadow:inset -3px 0 0 color-mix(in srgb,var(--fg) 60%,transparent)}
+  background:linear-gradient(180deg,var(--water),color-mix(in srgb,var(--water) 82%,transparent));
+  box-shadow:inset -3px 0 0 color-mix(in srgb,var(--water) 60%,transparent)}
 .wbar.ok i{background:var(--ok);box-shadow:none}
 .wcard.fx .wbar i{animation:wfill .6s cubic-bezier(.22,.9,.24,1) both}
 @keyframes wfill{from{width:calc(var(--p0) * 100%)}to{width:calc(var(--p) * 100%)}}
@@ -439,31 +503,9 @@ main{padding-block:8px 44px;
 .wbtns .btn{min-height:var(--tap);padding:0 var(--sp-2);gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wbtns .wic{padding:0;display:grid;place-items:center}
 .wbtns .wic:disabled,.wbtns .btn:disabled{opacity:.35}
-/* the water screen behind the gear: the week in a card of its own, the hints under the goal */
-.wscr .wweekc{padding:var(--sp-3) var(--sp-2) var(--sp-1)}
-.wscr .wsum{padding-left:var(--sp-2);padding-right:var(--sp-2)}
-.wscr .wentry .iconbtn.del{width:var(--tap);height:var(--tap)}
+/* the water screen behind the gear: settings only, the hints under the goal */
 .wscr .whint{font-size:var(--fs-sm);color:var(--fg-2);margin:0}
 .wscr .wfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
-/* the week: a ring per day (variant A, Ivan 14 Dec), each column a 44 px button; a tapped day is a light chip */
-.wwk{display:flex;flex-direction:column;gap:0}
-.wweek{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.wd{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:var(--tap);min-width:0;
-  padding:var(--sp-1) 0;border:0;border-radius:var(--r-sm);background:none;color:var(--fg-2);font:inherit;cursor:pointer}
-.wd.on{background:var(--ctl)}
-.wdn{font-size:var(--fs-xs);line-height:1.1}
-.wd.today .wdn{color:var(--fg);font-weight:700}
-.wdr{position:relative;width:32px;height:32px}
-.wdr svg{position:absolute;inset:0;width:32px;height:32px}
-.wdr b{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--fs-sm);font-weight:600;color:var(--fg)}
-.wdr.none b{color:var(--fg-2);font-weight:500}
-.wrt{fill:none;stroke:var(--meter-track);stroke-width:3}
-.wrf{fill:none;stroke:var(--wdf,#3590f0);stroke-width:3;stroke-linecap:round}
-.wrf.hit{stroke:var(--ok)}
-.wro{fill:none;stroke:color-mix(in srgb,var(--ok) 55%,var(--fg));stroke-width:3;stroke-linecap:round}
-.wdp{font-size:var(--fs-xs);color:var(--fg-2);line-height:1.1}
-.wsum{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);font-size:var(--fs-sm);color:var(--fg-2)}
-div.wsum{min-height:0;padding:var(--sp-1) 0 var(--sp-2)}
 .idnum{flex-direction:row!important;align-items:center;gap:8px}
 .idv.idnum input{width:3.4ch;flex:0 0 auto;max-width:none;text-align:left;font-variant-numeric:tabular-nums;letter-spacing:0}
 .idv input[type=date]{min-height:24px;color:var(--fg)}
@@ -1395,7 +1437,7 @@ body.search-open nav.tabbar{display:none}
 .actweek>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .actweek em{font-style:normal;font-size:var(--fs-xs);color:var(--fg-2);height:14px;line-height:14px}
 .actweek .bar{flex:1;width:100%;max-width:30px;border-radius:8px;background:var(--zone-0);position:relative;display:flex;align-items:flex-end;overflow:hidden}
-.actweek .bar i{display:block;width:100%;background:var(--heat-3);border-radius:8px}
+.actweek .bar i{display:block;width:100%;background:var(--trday);border-radius:8px}
 .actweek .bar.mv{overflow:visible;outline:1.5px solid var(--fg-3);outline-offset:2px}
 .actweek small{font-size:var(--fs-xs);color:var(--fg-3)}
 .actweek .today small{color:var(--fg);font-weight:700}
@@ -1404,9 +1446,9 @@ body.search-open nav.tabbar{display:none}
 .actcal .wd{font-size:var(--fs-xs);color:var(--fg-3);text-align:center;padding-bottom:2px}
 .actcal .day{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:var(--fs-sm);font-weight:600;
   background:var(--zone-0);color:var(--fg-2);font-variant-numeric:tabular-nums}
-.actcal .day.on{background:var(--heat-3);color:var(--tile)}
+.actcal .day.on{background:var(--trday);color:var(--trday-ink)}
 .actcal .day.mv{box-shadow:inset 0 0 0 2px var(--fg-3)}
-.actcal .day.on.mv{box-shadow:inset 0 0 0 3px var(--heat-3),inset 0 0 0 5px var(--tile)}
+.actcal .day.on.mv{box-shadow:inset 0 0 0 3px var(--trday),inset 0 0 0 5px var(--tile)}
 .actcal .day.today::after{content:'';position:absolute;left:30%;right:30%;bottom:-4px;height:2px;border-radius:1px;background:var(--fg)}
 .actcal .day.fut{background:transparent;color:var(--fg-3)}
 .actheat{display:flex;gap:6px}
@@ -1437,7 +1479,7 @@ body.search-open nav.tabbar{display:none}
 .actlegend>span{display:inline-flex;align-items:center;gap:6px}
 .actlegend .scale i{width:14px;height:14px;aspect-ratio:auto;flex:none}
 .actlegend u{display:inline-block;width:14px;height:14px;border-radius:4px}
-.actlegend u.onk{background:var(--heat-3)} .actlegend u.mvk{background:var(--zone-0);box-shadow:inset 0 0 0 1.5px var(--fg-3)}
+.actlegend u.onk{background:var(--trday)} .actlegend u.mvk{background:var(--zone-0);box-shadow:inset 0 0 0 1.5px var(--fg-3)}
 .iconbtn.del{width:36px;height:36px;flex:0 0 auto;color:var(--fg-2)}
 .iconbtn.del:active{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .hist{margin-bottom:10px}
@@ -1716,13 +1758,13 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .iact{flex:0 0 auto;align-self:center;min-height:var(--tap,44px);padding:0 16px;border-radius:var(--r-sm,12px);background:none;color:var(--isl-fg);font-weight:700;font-size:var(--fs-md)}
 .resttimer{gap:12px;overflow:hidden;padding:12px 12px 20px 12px;border-radius:28px}
 .resttimer .iwell{align-self:center;margin-top:0;border-radius:50%;width:44px;height:44px}
-.iwell.rw{background:rgba(255,159,10,.2);color:#FF9F0A}
-.rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:rgba(255,159,10,.2);overflow:hidden}
-.rbar i{display:block;height:100%;width:100%;background:#FF9F0A;border-radius:2px;transition:width 1s linear}
+.iwell.rw{background:color-mix(in srgb,var(--rest-hue) 20%,transparent);color:var(--rest-hue)}
+.rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 .rtext{flex:1;min-width:0;display:flex;flex-direction:column}
 .rtext span{font-size:var(--fs-xs);font-weight:500;color:var(--isl-sub);letter-spacing:.02em}
-.rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:#FF9F0A;line-height:1.1;margin-top:2px}
-.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:rgba(255,159,10,.18);color:#FF9F0A;font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:var(--rest-hue);line-height:1.1;margin-top:2px}
+.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
 .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .srcgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:132px}
@@ -2191,6 +2233,10 @@ nav.tabbar button svg{width:26px;height:26px}
 /* Copper marks the live tab. Spending the accent here and on the primary
    action is the whole of it — the palette calls for copper used sparingly. */
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
+/* The classic bar: the live icon in its area's hue (AREA HUES). */
+@media (max-width:1023px){
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar:not(.tcap) button[aria-current="page"]{color:var(--acc)}
+}
 /* The wordmark and the tab names are for the sidebar on a wide screen (the
    desktop block at the end of <head>); a phone keeps the bar icons only. */
 nav.tabbar .tbrand,nav.tabbar .tlbl{display:none}
@@ -2228,6 +2274,12 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
     text-overflow:ellipsis;font-size:var(--fs-sm,13px);font-weight:600;line-height:1.2;color:var(--bg)}
   nav.tabbar.tcap .badge{top:2px;margin-left:4px}
   nav.tabbar.tcap button[aria-current="page"] .badge{left:auto;right:-2px;top:-4px;margin-left:0}
+  /* Slate (AREA HUES): in the four areas the pill is the area's hue tinted over the card (20 % dark, 12 % light), with
+     the icon and name in the hue itself. More keeps the black / white pill. */
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap .tpill{
+    background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--tile))}
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"],
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--acc)}
 }
 
 /* ---- sheet ---- */
@@ -3127,11 +3179,11 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .pftick{flex:none;display:flex;justify-content:center;width:18px;color:var(--fg)}
 .pfwsh .k-list{background:var(--ctl)}
 /* The food page's slim bar (Ivan, 14 Dec, option A): the unit at the end of the amount opens the Unit sheet; the grams
-   dim after the unit (V1). With the pad away the tab bar steps aside on this screen and the bar sits on the home-indicator inset. */
+   dim after the unit (V1); they never shorten, so they are never clipped: a "g" lost its tail (Ivan, 14 Dec: «Грами не влазять в поле»). With the pad away the tab bar steps aside on this screen and the bar sits on the home-indicator inset. */
 .pfusfx{flex:none;display:flex;align-items:center;gap:4px;min-height:var(--tap);max-width:70%;padding:0 6px 0 8px;color:var(--fg);font:inherit;font-size:var(--fs-md);font-weight:500;white-space:nowrap}
 .pfusfx span{overflow:hidden;text-overflow:ellipsis}
 .pfusfx svg{flex:none;color:var(--fg-3)}
-.pfusfx .pfg{flex:none;color:var(--fg-3);font-weight:400;line-height:1}
+.pfusfx .pfg{flex:none;color:var(--fg-3);font-weight:400;line-height:1;overflow:visible}
 .pfusfx .pfg:empty{display:none}
 html:has(.k-bar .pfslim){--nav-h:0px}
 html:has(.k-bar .pfslim) nav.tabbar{display:none}
@@ -3355,30 +3407,31 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 
 /* ============================================================
    RADAR — muscle distribution (ui/radar.js, domain/distribution.js).
-   Three rings are MEV / MAV / MRV; the filled shape is the period on screen
-   and the dashed outline the one before it. Monochrome but for the dot on
-   each spoke, where ok / warn / bad repeat what the row underneath says in
-   words. The svg scales to the card, so every size inside it is a viewBox
-   unit, not a pixel.
+   The Hevy kind (Ivan, 14 Dec, variant A): a thin hexagon grid, this period
+   in violet over the one before in grey, a legend with their names. The
+   violet is the training area's accent once the Calm palette lands
+   (--acc-train) and its own value until then — set once, here. The svg
+   scales to the card, so every size inside it is a viewBox unit.
    ============================================================ */
-.rdrcard{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4)}
-.rdrbox{width:100%;max-width:304px}
+.rdrcard{--radar-cur:var(--acc-train,#AF8CEB);--radar-was:var(--fg-3);
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:var(--sp-5) var(--sp-3) var(--sp-4)}
+:root[data-theme="light"] .rdrcard{--radar-cur:var(--acc-train,#7347AF)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .rdrcard{--radar-cur:var(--acc-train,#7347AF)}}
+.rdrbox{width:100%;max-width:330px}
 .rdr{display:block;width:100%;height:auto}
-/* The rings are solid and quiet; the only dashed thing on the chart is the
-   period before, so a dash never has two meanings at once. */
-.rdrring{fill:none;stroke:var(--line);stroke-width:1}
-.rdrring.edge{stroke:color-mix(in srgb,var(--fg-3) 70%,transparent);stroke-width:1.2}
-.rdrspoke{stroke:var(--line);stroke-width:1}
-.rdrprev{fill:none;stroke:var(--fg-3);stroke-width:1.6;stroke-dasharray:5 4}
-.rdrnow{fill:color-mix(in srgb,var(--hi) 20%,transparent);stroke:var(--hi);stroke-width:2;
-  stroke-linejoin:round}
-.rdrdot{fill:var(--hi)}
-.rdrdot.none,.rdrdot.below{fill:var(--warn)}
-.rdrdot.above{fill:var(--bad)}
-.rdrname{fill:var(--fg-2);font-family:var(--font-ui);font-size:12px;font-weight:600}
-.rdrname.sm{font-size:11px}
+.rdrring{fill:none;stroke:color-mix(in srgb,var(--fg-3) 22%,transparent);stroke-width:1}
+.rdrring.edge{stroke:color-mix(in srgb,var(--fg-3) 38%,transparent)}
+.rdrspoke{stroke:color-mix(in srgb,var(--fg-3) 22%,transparent);stroke-width:1}
+.rdrprev{fill:color-mix(in srgb,var(--radar-was) 16%,transparent);stroke:var(--radar-was);stroke-width:1.25;stroke-linejoin:round}
+.rdrnow{fill:color-mix(in srgb,var(--radar-cur) 30%,transparent);stroke:var(--radar-cur);stroke-width:2.2;stroke-linejoin:round}
+/* its size is the font-size attribute radarSvg gives it (14, less only where fourteen names need it) */
+.rdrname{fill:var(--fg-2);font-family:var(--font-ui);font-weight:600}
 .rdrname.on{fill:var(--fg)}
-.rdrkey{margin:0;text-align:center}
+.rdrkey{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2) var(--sp-5);font-size:var(--fs-sm);color:var(--fg-2)}
+.rdrkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rdrkey i.now{background:var(--radar-cur)}
+.rdrkey i.was{background:var(--radar-was)}
+.rdrnote{margin:0;text-align:center}
 /* The muscles of an open axis: the numbers, then what to do about them. */
 .rdrdet{padding:0 var(--sp-4) var(--sp-3);border-bottom:1px solid var(--line);background:var(--tile-2)}
 .rdrdet:last-child{border-bottom:0}
@@ -3657,6 +3710,10 @@ html:has(.appbar.hasseg.segonly){scroll-padding-top:calc(env(safe-area-inset-top
 .hday-card{flex:0 0 86%;scroll-snap-align:start;display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-2) var(--sp-3);border-radius:var(--r);background:var(--tile);color:var(--fg);text-align:left;min-width:0}
 .hday-h{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
 .hday-ic{flex:none;display:grid;place-items:center;color:var(--fg-2)}
+/* A summary that leads to another area wears that area's hue: the colour says where the tap goes (AREA HUES). */
+.hday-card[data-k="train"] .hday-ic{color:var(--acc-train)}
+.hday-card[data-k="food"] .hday-ic{color:var(--acc-food)}
+.hday-card:is([data-k="weight"],[data-k="checkin"]) .hday-ic{color:var(--acc-health)}
 .hday-t{font-size:var(--fs-xs);font-weight:600;color:var(--fg-2);overflow-wrap:anywhere}
 .hday-row{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap)}
 .hday-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -3813,8 +3870,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 .k-bar>.grow,.k-bar>.k-field{flex:1 1 auto}
 /* My programs (ui/screen-plans.js): two ways to add, then every folder as a head
    (fold · name · count · menu) over its rows. Spacing is the kit's tokens only. */
-.placts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-2)}
-.placts .k-btn{padding:0 var(--sp-3);min-width:0}
+.placts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
+.placts .k-btn{padding:0 var(--sp-3);min-width:0;justify-content:flex-start}
+.placts .k-btn svg{flex:none}.placts .k-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plfhead{display:flex;align-items:center;gap:var(--sp-1);min-height:var(--tap)}
 .plftog{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);padding:0;border:0;
   background:none;color:var(--fg);font:inherit;text-align:left}

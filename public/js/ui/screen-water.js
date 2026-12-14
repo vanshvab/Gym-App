@@ -2,11 +2,15 @@
    The card on the food tab is option A (Ivan, 14 Dec, «У нас блок з водою надто переповнений» — then, of the
    pictures: «Цей, але з відкатом назад, щоб можна мінусувати було воду і налаштовувати»; «Там має бути стрілка
    назад і 2 варіантіи 250 та 500, які можна налаштувати»; «Детальні налаштування по кліку на шестерню»):
-     the title and the gear · the figure against the goal and what is left · one capsule ·
+     the drop and the title, the gear · the figure against the goal and what is left · one capsule ·
      [glass amount] [bottle amount] [back arrow].
-   Everything else the card used to carry sits behind the gear, on the water screen: the day's entries (each one
-   deletable), another amount, the week's rings and their line, the goal and what it is based on, the two amounts,
-   the units, switching the tracker off. Moved, nothing gone.
+   The gear opens the water screen, and it holds settings only (Ivan, 14 Dec, of the entries list and the week's
+   rings there: «Хєрня яка. Прибери все що не є налаштуваннями»): the units, the goal and what it is based on, the
+   two amounts, switching the tracker off. The day's entries, another amount and the week's rings went from the
+   screen with his yes; the entries themselves stay in ST.water, and the card's back arrow still takes the last one.
+
+   The drop beside the title and the blue capsule (--water) are Ivan's too, 14 Dec: «І додай краплю біля тексту,
+   і зроби прогрес бар синім. Це про воду».
 
    Layer rule: files under domain/ and core/ never touch the DOM.
 */
@@ -40,7 +44,7 @@ function waterCard(){
   /* the figure is one key: the number in it is drawn large, the rest of the sentence stays as the language has it */
   const SEP='\u0001', fig=t('water.figure',{v:SEP,g:waterBig(goal),u:bu}).split(SEP);
   let h='<div class="card wcard'+(from!=null?' fx':'')+'" id="wcard">'+
-    '<div class="whead"><b class="wttl">'+esc(t('water.water'))+'</b>'+
+    '<div class="whead"><span class="wdrop">'+icon('drop',20)+'</span><b class="wttl">'+esc(t('water.water'))+'</b>'+
       '<button class="k-icon wgear" aria-label="'+esc(t('water.settings'))+'" onclick="waterOpen()">'+icon('settings',20)+'</button></div>'+
     '<div class="wfig" role="text" aria-label="'+esc(waterFigText(d)+', '+(day?day+', ':'')+status)+'">'+
       '<span class="wnum" aria-hidden="true">'+esc(fig[0])+'<b class="num">'+esc(waterBig(ml))+'</b>'+esc(fig[1]||'')+'</span>'+
@@ -75,69 +79,12 @@ function waterBack(d){
   toast(t('water.removed',{v:fmtNum(waterFrom(back)),u:waterUnitName()}),{kind:'info',icon:'undo',sub:waterFigText(d)});
 }
 
-/* The week (Ivan's pick, 14 Dec 08:39, variant A): one ring per day, like Apple Fitness — the weekday over it, the
-   date in it, the share of the goal under it. A ring closes at the goal and turns the ok tone; past the goal a second
-   lap is drawn in its own tone. A day with no entry has no ring, only a dot: no data, not zero. Today's weekday is
-   bold. The chip marks the day the diary has open — the same day as the strip above and this card's header, one
-   choice for the whole screen (Ivan, 14 Dec 14:04: the water week had its own pick, Monday, while the diary showed
-   Sunday). A tap opens that day in the diary (pickDay), so the strip, the header and the buttons follow it. The line
-   under the week is the average of the finished days and on how many the goal was reached (waterSummary).
-   Since 14 Dec it is drawn on the water screen, behind the gear. */
-const WR_R=13, WR_C=2*Math.PI*WR_R;
-const waterPct=f=>fmtNum(Math.round(f*100))+'%';
-function waterRing(f){
-  const arc=(x,cls)=>'<circle cx="16" cy="16" r="'+WR_R+'" class="'+cls+'" stroke-dasharray="'+(WR_C*x).toFixed(1)+' '+WR_C.toFixed(1)+'" transform="rotate(-90 16 16)"/>';
-  return'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="'+WR_R+'" class="wrt"/>'+
-    arc(Math.min(1,f),'wrf'+(f>=1?' hit':''))+(f>1?arc(Math.min(1,f-1),'wro'):'')+'</svg>';
-}
-function waterWeekHtml(open,goal){
-  const days=waterWeek(), u=waterUnitName();
-  let h='<div class="wwk"><div class="wweek">';
-  days.forEach(function(x){
-    const dt=new Date(x.date+'T00:00:00'), wd=dt.toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'');
-    const f=goal>0&&x.has?x.ml/goal:0, hit=goal>0&&x.ml>=goal, on=x.date===open;
-    const lab=x.has?t('food.waterBarDay',{day:wd,v:fmtNum(waterFrom(x.ml)),u:u}):t('food.waterBarNone',{day:wd});
-    h+='<button class="wd'+(x.today?' today':'')+(hit?' hit':'')+(on?' on':'')+'" onclick="pickDay(\''+x.date+'\')" aria-label="'+esc(lab)+'" aria-pressed="'+on+'"'+
-       (x.today?' aria-current="date"':'')+'>'+
-      '<span class="wdn">'+esc(wd.slice(0,2))+'</span>'+
-      '<span class="wdr'+(x.has?'':' none')+'">'+(x.has?waterRing(f):'')+'<b class="num">'+dt.getDate()+'</b></span>'+
-      '<span class="wdp num">'+(x.has&&goal>0?esc(waterPct(f)):'·')+'</span></button>';
-  });
-  h+='</div>';
-  const s=waterSummary();
-  if(s)h+='<div class="wsum">'+esc(t('water.weekLine',{avg:fmtNum(waterFrom(s.avg)),u:u,hit:s.hit,n:s.n}))+'</div>';
-  return h+'</div>';
-}
-/* Another amount: a choice of amounts, no typing (a popup takes no keyboard — CLAUDE.md, Search and sheets).
-   Reached from the water screen's "Add another amount" row. */
-const WATER_CUSTOM=[100,150,200,330,400,750,1000];
-function waterCustom(d){
-  const u=waterUnitName();
-  sheet('<h3>'+esc(t('water.customTitle'))+'</h3><div class="k-chips">'+
-    WATER_CUSTOM.map(function(ml){return'<button type="button" class="k-chip" onclick="closeSheet();waterTap('+ml+',\''+d+'\')">+ '+esc(fmtNum(waterFrom(ml)))+' '+esc(u)+'</button>'}).join('')+'</div>');
-}
-
 /* ---------- the water screen, behind the gear ----------
    A screen, not a sheet: it takes typing (the goal and the two amounts — CLAUDE.md, a popup takes no keyboard).
-   The day is the diary's open day, so the entries listed are the ones the card above counts. */
+   Settings only (Ivan, 14 Dec: «Прибери все що не є налаштуваннями»). */
 function waterOpen(){go('water');uiFormDraft('water','.k-screen')}
-function waterTime(ms){const x=new Date(ms);return x.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}
 function viewWater(){
-  const d=typeof foodDay==='function'?foodDay():today(), ahead=d>today(), u=waterUnitName();
-  const w=waterState(), sug=waterSuggest(), goal=waterGoal();
-  /* the day's entries, newest first, each with its trash (and the row's swipe, ui/swipe-row.js) */
-  const rows=waterEntries(d).map(function(e){
-    const amt=fmtNum(waterFrom(e.ml))+' '+u, tm=e.t?waterTime(e.t):'';
-    const k=delKey(t('water.delTitle'),t('water.delBody',{v:fmtNum(waterFrom(e.ml)),u:u,time:tm}),function(){waterDrop(e.id);render()});
-    return uiRow({label:esc(amt),sub:esc(tm),raw:true,del:k,cls:'wentry',pic:uiPic('drop'),
-      end:'<button class="iconbtn del" aria-label="'+esc(t('water.del'))+'" onclick="askDel(\''+k+'\')">'+icon('trash',18)+'</button>'});
-  });
-  const legacy=w.log[d]||0;
-  if(legacy)rows.push(uiRow({label:esc(fmtNum(waterFrom(legacy))+' '+u),sub:esc(t('water.earlier')),raw:true,pic:uiPic('drop')}));
-  if(!rows.length)rows.push(uiRow({label:esc(t('water.noEntries')),raw:true,cls:'wempty'}));
-  if(!ahead)rows.push(uiRow({label:esc(t('water.another')),raw:true,pic:uiPic('plus'),onclick:"waterCustom('"+d+"')",chev:true}));
-  const entries=uiList(rows,t('water.entries'));
-  const week='<div class="k-group"><div class="k-sec">'+esc(t('water.thisWeek'))+'</div><div class="card wweekc">'+waterWeekHtml(d,goal)+'</div></div>';
+  const u=waterUnitName(), w=waterState(), sug=waterSuggest(), goal=waterGoal();
   /* the goal, the two amounts, what the goal is based on, the units */
   const hint=(sug?t('water.hintFromWeight',{ml:fmtNum(fnum(sug))}):t('water.theReferenceIsWorked'));
   const force=goal>0?t(w.goal>0?'water.inForceYours':'water.inForceHint',{ml:fmtNum(fnum(goal))}):'';
@@ -151,8 +98,10 @@ function viewWater(){
     '<p class="whint">'+esc(hint)+'</p>',
     force?'<p class="whint">'+esc(force)+'</p>':'',
     waterGoalSource()==='default'?'<p class="whint">'+esc(t('water.aRoughFigureUntil'))+'</p>':'',
-    uiBtn(t('water.switchTheTrackerOff'),'waterOffAsk()','ghost'))+'</div>';
-  return uiScreen({title:t('water.water'),body:'<div class="wscr">'+uiStack(entries,week,settings)+'</div>',
+    /* on/off is the app's one switch row, as in Settings (Ivan, 14 Dec: «кнопки вимкнути трекер. Має бути як в
+       налаштуваннях») */
+    '<div class="card setcard">'+switchRow(t('water.tracker'),waterOn(),'waterOnS')+'</div>')+'</div>';
+  return uiScreen({title:t('water.water'),body:'<div class="wscr">'+settings+'</div>',
     bar:uiBtn(t('water.save'),'waterSave()','primary k-idle',' data-save')});
 }
 function waterField(id,label,value,place){
@@ -172,6 +121,9 @@ function waterSave(){
   uiFormDone('water');
   render();
 }
+/* The switch: off asks first, exactly as the old button did; on (the screen can be open with the tracker off, from a
+   kept draft) switches it back at once. Both store a value through setWaterOn → save(). */
+function waterOnS(v){if(v==='1'){setWaterOn(true);render()}else waterOffAsk()}
 function waterOffAsk(){
   confirmSheet(t('water.switchTheWaterTracker'),t('water.theRecordsStayThe'),
     t('water.switchOff'),function(){setWaterOn(false);closeSheet();navBack()});

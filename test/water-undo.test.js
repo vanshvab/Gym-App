@@ -7,10 +7,10 @@
    Worked out by hand, serving 250 ml, the day empty:
      +500, undo                      → 0     (not 250)
      +250, +500, undo                → 250;  undo again → 0
-     custom +330, undo               → 0
+     an entry of 330, undo           → 0
      log 9 800, +500 (capped at 10 000, so it really added 200), undo → 9 800
    Since 14 Dec the row is [glass] [bottle] [back arrow] (Ivan: «стрілка назад і 2 варіанти 250 та 500»), and
-   another amount is a row on the water screen behind the gear.
+   another amount was a row on the water screen until Ivan took it off with the rest that was not a setting.
    Each step taps the real buttons on the card. Boots through test/probe.js. */
 const {boot}=require('./probe.js');
 
@@ -41,16 +41,13 @@ const SEED="setWaterOn(true);setWaterGoal(2950);setWaterServe(250);ST.water.log=
     await tap(undo); is(await ml(),250,'first undo');
     await tap(undo); is(await ml(),0,'second undo');
   });
-  await t('a custom 330 is undone by 330',async()=>{
+  await t('an entry of 330 (another amount, from another device) is undone by 330',async()=>{
+    /* "Add another amount" left the gear screen (Ivan, 14 Dec: «Прибери все що не є налаштуваннями»); an entry of
+       any amount still arrives by sync, and the card's arrow takes back exactly it */
     await reset(0);
-    await p.page.click('.wcard .wgear');
-    await p.page.waitForSelector('.wscr');
-    await p.page.click('.wscr .k-row[onclick^="waterCustom"]');
-    await p.page.waitForSelector('#scrim .k-chip');
-    await p.page.evaluate(()=>[...document.querySelectorAll('#scrim .k-chip')][3].click()); // 100,150,200,330
+    await p.page.evaluate("waterAdd(330,today());render()");
     is(await ml(),330,'after +330');
-    await p.page.evaluate('navBack()');
-    await p.page.waitForSelector(undo);
+    await p.page.waitForSelector(undo+':not([disabled])');
     await tap(undo); is(await ml(),0,'after undo');
   });
   await t('a tap cut short by the 10 000 cap is undone by what it really added',async()=>{

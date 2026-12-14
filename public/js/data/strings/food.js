@@ -215,9 +215,7 @@ strings('food',{
                      many:'{n} продуктів сьогодні без частини макросів — ці суми нижчі за реальні.',
                      other:'{n} продукту сьогодні без частини макросів — ці суми нижчі за реальні.'}},
 
-  /* the water card's week: one thin bar per day, a tap shows its figure (the line under the bars opens the day) */
-  waterBarDay:  ['{day}: {v} {u}', '{day}: {v} {u}'],
-  waterBarNone: ['{day}: nothing logged', '{day}: нічого не записано'],
+  /* the water card */
   waterLeft:    ['{v} {u} left', '{v} {u} лишилось'],
   waterOver:    ['{v} {u} over the goal', '{v} {u} понад ціль'],
   waterUnitMl:  ['ml', 'мл'],

@@ -151,6 +151,9 @@ function render(){
      inside it is tapped. Kept by id, for a redraw of the same screen only. */
   const keepX={};
   if(now===was&&TAB===SCREENTAB)V().querySelectorAll('[id]').forEach(e=>{if(e.scrollLeft>0)keepX[e.id]=e.scrollLeft});
+  /* The search's results scroll in a box of their own: a redraw of the same
+     search keeps it (ui/screen-search.js, Ivan 14 Dec). */
+  const keepS=(now===was&&now==='search'&&NAV.length===NAVDEPTH&&typeof searchKeep==='function')?searchKeep():null;
   let html='';
   try{html=viewFor(cur,ob)}catch(e){html=viewBroken(e)}
   /* The new page goes in where the old one stood (ui/transition.js). */
@@ -171,6 +174,7 @@ function render(){
      — the page moved up by the difference on every redraw near its end. */
   try{kitFit()}catch(e){}
   if(keepY&&Math.abs(window.scrollY-keepY)>=1)window.scrollTo(0,keepY);
+  if(keepS)try{keepS()}catch(e){}
   Object.keys(keepX).forEach(id=>{const e=document.getElementById(id);if(e){e.scrollLeft=keepX[id];if(e.onscroll)e.onscroll()}});
   /* The food tab's strip of days opens on the open day, not on five weeks ago. */
   if(keepX.daystrip==null&&typeof stripCenter==='function')stripCenter(false);

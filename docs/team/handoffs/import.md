@@ -9,10 +9,13 @@ State on 13 Dec 2026. Earlier history: `claude/handoff/import-t50-t52.md` in the
 - `4f3465e` — steps 2+3: one import job is one request for the per-minute AI guard (`ai_calls.job`, `AI_BURST_JOB`=30, both envs); a scanned PDF is read page by page as pictures, asking first when it runs past 12 pages.
 - T52 (one ticket): `domain/import-tables.js` reads the tables by rule. Only `loose` pages go to the model. Excel/CSV use the same mapping. The check screen gets the "How it was read" card.
 
+- 14 Dec — the Garmin screen put back after a restart asks for its status itself (`garminWant` / `garminFetch` in `ui/screen-garmin.js`, one request in flight, drawn with `renderBg()`); before, it spun for ever. Test: `test/garmin-resume.test.js`.
+
 ## Decisions
 - Rule first, model second. The 60-page limit holds only for the model path; a guide read by rule has no page limit.
 - When the model fails on the loose pages, the tables still come in and the failed pages are named. The import is not lost.
 - pdf.js joins runs that stand close on one line. `disableCombineTextItems` does not exist in pdf.js 3.x, so the reader cuts a glued run before "Exercise" (`ptabSplitHead`).
+- A screen that holds a server answer only in page memory asks for it when drawn without it (after the draw, on a timer, never inside the read): core/resume.js can put any stacked screen back without its opener having run.
 - Ivan's PDFs never go into the repo. The tests build their own PDFs (`test/pdf-make.js` `{words}` / `{scan}` pages).
 
 ## Open

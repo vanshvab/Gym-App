@@ -1,5 +1,6 @@
 /* OVERHUMAN — icons
-   Lucide line icons (ISC License, Copyright (c) Lucide Contributors) — the
+   Lucide line icons (ISC License, Copyright (c) Lucide Contributors; folder-plus,
+   clipboard-plus and person-swimming included) — the
    open set closest to SF Symbols at their regular weight — and a level dumbbell
    drawn for the training tab on the same grid, same stroke, same corners. Inline, nothing is fetched.
 
@@ -12,6 +13,8 @@
 const ICON={
 "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /> <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
 "folder": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
+"folderPlus": "<path d=\"M12 10v6\" /> <path d=\"M9 13h6\" /> <path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />",
+"clipboardPlus": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /> <path d=\"M9 14h6\" /> <path d=\"M12 17v-6\" />",
 "archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />",
 "back": "<path d=\"m15 18-6-6 6-6\" />",
 "barbell": "<rect x=\"1.5\" y=\"8\" width=\"3\" height=\"8\" rx=\"1.2\"/><rect x=\"4.5\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.6\"/><path d=\"M8.5 12h7\"/><rect x=\"15.5\" y=\"4\" width=\"4\" height=\"16\" rx=\"1.6\"/><rect x=\"19.5\" y=\"8\" width=\"3\" height=\"8\" rx=\"1.2\"/>",
@@ -84,11 +87,12 @@ const ICON={
 "clothesMin": "<path d=\"M6 4h12l1.5 9H14l-2-4-2 4H4.5z\" /> <path d=\"m5.2 13-.7 7h5l1-5\" /> <path d=\"m18.8 13 .7 7h-5l-1-5\" />"
 };
 /* Sports and scopes for the mode switches (Ivan, 11 Dec: the glass switches carry icons). Our own drawings on the
-   24-px grid in the tab bar's line (stroke 1.75, round caps). gym is the tab bar's own Sport glyph. */
+   24-px grid in the tab bar's line (stroke 1.75, round caps). gym is the tab bar's own Sport glyph.
+   swim is Lucide's person-swimming (Ivan, 14 Dec: «Іконку swim треба замінити», option 1), its filled head drawn as a ring. */
 Object.assign(ICON,{
 "bike": "<circle cx=\"5.5\" cy=\"16.5\" r=\"3.5\" /><circle cx=\"18.5\" cy=\"16.5\" r=\"3.5\" /><path d=\"M5.5 16.5 9.5 9h6l3 7.5\" /><path d=\"M9.5 9 12 16.5h-6.5\" /><path d=\"M14 5.5h2.5L15.5 9\" />",
 "run": "<circle cx=\"14.5\" cy=\"4.5\" r=\"1.8\" /><path d=\"m6 11.5 3.5-3 4 .8 2.2 3.2 3 1\" /><path d=\"m13.5 9.3-2.3 5.2 3.3 2.6V21\" /><path d=\"M11.2 14.5 9 18.5H5\" />",
-"swim": "<circle cx=\"16.5\" cy=\"6\" r=\"1.8\" /><path d=\"m4 12 4.5-3.5 3.5 2.5 3-2\" /><path d=\"M2 16.5c1.7 0 2.3-1.3 4-1.3s2.3 1.3 4 1.3 2.3-1.3 4-1.3 2.3 1.3 4 1.3 2.3-1.3 4-1.3\" /><path d=\"M2 20.5c1.7 0 2.3-1.3 4-1.3s2.3 1.3 4 1.3 2.3-1.3 4-1.3 2.3 1.3 4 1.3 2.3-1.3 4-1.3\" />",
+"swim": "<circle cx=\"14.9\" cy=\"6.4\" r=\"1.6\" /><path d=\"m11 10-4 5\" /><path d=\"M6 4s.17 4.706 5 6c.978.262 2.092.617 2.745 1C16.315 12.507 17 15 17 15\" /><path d=\"M2 15q2.5 2 5 0t5 0 5 0 5 0\" /><path d=\"M2 20q2.5 2 5 0t5 0 5 0 5 0\" />",
 "hike": "<path d=\"m2.5 20 6.5-11 4.5 7 2.5-3.5 5.5 7.5z\" /><path d=\"m7.2 12 1.8 1.5 1.6-1.4\" />",
 "walk": "<circle cx=\"13\" cy=\"4.5\" r=\"1.8\" /><path d=\"m12.5 8.5-1.5 6.5 3 3v3\" /><path d=\"M11 15 9.5 21\" /><path d=\"m8.5 12 4-3.5 2.5 3 2.5 1\" />",
 "ski": "<circle cx=\"15.5\" cy=\"4.5\" r=\"1.8\" /><path d=\"m3 17.5 18 3.5\" /><path d=\"m7.5 12 4-3.5 3.5 2-2 4 3 3.5\" /><path d=\"m6.5 14.5 6.5 3.5\" />",

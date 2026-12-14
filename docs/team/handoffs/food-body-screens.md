@@ -3,6 +3,23 @@
 The history of this area before Claude Code is in `food-design-d.md`.
 
 ## State (14 Dec 2026)
+- Opening the app after it was closed on Add food (Ivan, 14 Dec: «Коли входжу в апку, у мене висить така хрінь» — an
+  "Add food" title over nothing). Cause: `viewPortion` kept its food and choices only in `PF`/`PFST`, lost when iOS
+  stops the app; core/resume.js puts the stack back and the page drew `uiScreen({title:'Додати їжу',body:''})`.
+  Fix: `openPortion` goes `go('portion',{f,st:PFST})` (PFST is the same object the page edits, so `saveUI` keeps it
+  as it is when hidden); `pfRestore()` draws it again from the entry. A record with no food (kept before the fix)
+  drops the `portion|search` levels and draws what is under (`navDropDead`). Same for New meal (`mealedit`, `{me:ME}`,
+  `meRestore`, the form draft refills). Test `test/food-resume.test.js` (7 cases, each of three defects put back
+  turned it red).
+- Open, other zones: `newEx` (training, NX) draws a blank page after a restart; `garmin` (import) stays on its
+  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`).
+- Changing a dish after a restart (coordinator's ticket after #62): `recipe` came back as an empty "New dish" (RC was
+  the default) and its Save would have made a second dish. Every open now goes through `rcGo()` →
+  `go('recipe',{rc:RC})`; RC is the object every edit changes, so saveUI keeps it. `rcRestore()` takes it back on
+  the draw and in `rcPut` (an ingredient picked across a restart, stack recipe>search>portion); an old record falls
+  back to the `rc` draft. Test `test/food-dish-resume.test.js` (5 cases; three defects put back each turned it red).
+  Still open: a dish photo picked and not yet saved lives in memory only (RC.pic) and is gone after a restart.
+
 - Food page: when a food is eaten (Ivan, 14 Dec: «Намає вибору додати у сніданок чи вечерю чи щось інше. Лише на
   зараз. Було б гарно по кліку обирати.» — «по кліку на той час повинна бути вибірка. Чи на зараз, чи на якийсь інший
   час, чи у сніданок, вечерю, обід, чи та інший прийом.»; on the P2 pictures: «гарно»).
@@ -63,6 +80,52 @@ The history of this area before Claude Code is in `food-design-d.md`.
     capped at 10 000. `undoWater` takes the newest entry (legacy days: one serving, never below zero) and works after
     a reload. The second amount is `serve2` (default 500, S19), synced per field with the rest of `water`.
 
+- Water gear screen: settings only, plus the drop and the blue capsule (Ivan, 14 Dec, of the entries list and the
+  week's rings on the gear screen: «Хєрня яка. Прибери все що не є налаштуваннями»; then «І додай краплю біля тексту,
+  і зроби прогрес бар синім. Це про воду»). Committed in a worktree, NOT shipped: Ivan sees the pictures first.
+  - The `water` screen holds Settings only: units, goal and its hints, Glass/Bottle amounts, switch off, Save.
+    Gone from it: the Entries list (with the legacy "Logged before entries were kept" row and each entry's trash),
+    "Add another amount" (`waterCustom` and its chips sheet), "This week" rings and the Avg line (`waterWeekHtml`).
+    ST.water (`log`, `ent`) is untouched; `waterSummary`/`waterWeek` stay in domain/water.js, drawn nowhere now.
+    `docs/redesign/ia.md` § 9 row 7 updated.
+  - The card: a decorative drop (`icon('drop')`, `.wdrop`) before the title; the capsule fill is `--water`
+    (dark #3590f0, light #1a6fd8; ≥3:1 against the track in both, the gradient's faded bottom included). `--wdf`,
+    used only by the removed rings, became `--water`.
+  - Ivan approved it with one change (14 Dec: «По воді все ок, крім кнопки вимкнути трекер. Має бути як в
+    налаштуваннях»): the centred "Switch the tracker off" button is the app's settings switch row (`switchRow`,
+    ui/shell.js) "Water tracker" in a `card setcard`. Off asks first (the same confirmSheet), on switches back at
+    once (`waterOnS`). Rename recorded in ui-inventory; a state-persists row and a water-entries case (with a reload).
+  - `test/ui-inventory.test.js` now accepts a removal: `{from, removed:true, allowed:"дозвіл Івана, <date>", why}` in
+    `ui-inventory.renames.json`; the 9 water keys are recorded that way. Baseline and map rows kept.
+
+- Food search, + on a recent food keeps the list where it was (Ivan, 14 Dec: «щоб екран не перекидав користувача
+  доверху, а залишав там само, даючи можливість додати плюсиком кілька позицій»). Two causes: `quickFood` calls
+  `render()`, which rebuilt the search's own scroller `#sres` at scrollTop 0 (render kept only the page's offset), and
+  `addFood` puts the food first in `ST.food.recent`, so the rows moved under the finger.
+  - `searchKeep()` (ui/screen-search.js, zone interface) + two lines in `render()` (app.js, zone interface): a redraw
+    of the same open search at the same stack depth puts `#sres` back where it was — every search kind gets it.
+  - `recentShown()` / `FRECO` (ui/screen-food.js): the recents keep the order they had when the search opened; a row
+    shows its current record; foods new to the list come after. Reset by `addFoodSheet()` and `rcAdd()`.
+  - Test: `test/food-search-plus-stays.test.js` (real wheel scroll, three real taps; each defect put back turns it red).
+
+- Food page, Ivan's recording of 14 Dec (English, light): «1. Трошки лагає. 2. Грами не влазять в поле. 3. Не плавно
+  працює анімація».
+  - (2) fixed: the grams after the unit ("serving · 100 g") lost the tail of the "g" — `.pfusfx .pfg` had line-height 1
+    and inherited `overflow:hidden` from `.pfusfx span`; Chromium cut 1 px, iOS the whole descender. `.pfg` is
+    `flex:none` and never ellipsizes, so it is `overflow:visible` now. Test `test/food-bar-grams-whole.test.js` (glyph
+    ink vs every clipping box, SE/13/Pro Max, en/uk; the defect put back: 6 red).
+  - (3) found, not shipped (kit.js is zone design): the pad rises 180 ms from below while the bar jumps at once to
+    `--padh` — up to 248 px of the page shows between them; on a drag release `--padh` drops to 0 at once and the pad
+    slides down OVER the bar (overlap up to 158 px). A prototype (`padBarMove` in kit.js: the bar animated by transform
+    in step with the pad) gives 0 px every frame. Awaits the coordinator / zone design and Ivan's yes.
+  - Strip under the field with the pad up: `html.pad` keeps `--safe-b` (34 pt on iPhone), so the bar keeps room for the
+    home indicator while standing on the pad — field to pad 46 pt instead of 12 (the recording: 45). Fix
+    `html.pad{--safe-b:0px}` (index.html) proposed with pictures; not shipped (a look change).
+  - (1) measured at 4× CPU in Chromium: open 71 ms sync (kitFit's forced layout 34 ms of it, twice: render and
+    padOpen), a key 35–45 ms task, no render per key, no long task while scrolling or dragging, the only effects two
+    1–2 px box-shadows, no filter or backdrop-filter. The visible lag is the 3.5 s empty search on Back (another
+    session) and the bar/pad out of step above.
+
 ## Decisions
 - Another time → no meal stored; the page names the diary's meal for it (Ivan approved the recommendation, relayed by
   the coordinator, 14 Dec).
@@ -74,6 +137,8 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - The title row is not a tap target; the gear opens the one water screen (history and settings together).
 
 ## Open
+- `waterSummary()` and `waterWeek()` (domain/water.js, zone nutrition) are now drawn nowhere; their owner decides
+  whether they stay (rule E: the week's average is no longer shown anywhere).
 - Two times for one meal: the When sheet lists a meal at its FIRST entry's time (moveFood), while opening from the
   meal's "+ Add" uses its LAST entry's time (existing `addToMeal`). Changing "+ Add" is a logic change: ask Ivan.
 - layout-lint's `tight` rule does not know the bottom bar covers the page: with the pad up a paragraph lying behind the
@@ -90,5 +155,6 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - The entry rows show both their own trash and, while swiped, the swipe's red action (the shared swipe-row look).
 
 ## Hashes
+- Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).
