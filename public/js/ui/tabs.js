@@ -20,26 +20,29 @@
      swipe    a sideways swipe moves to it (Strategy is reached by a tap only)
      desk     on a wide screen its page flows in two columns
      restore  a start may come back to it
-     gym      the tab the logger belongs to */
+     gym      the tab the logger belongs to
+     area     whose hue is in force while it is open (Ivan, 14 Dec, the Calm palette): health,
+              train, food, stats or more; html[data-area] carries it and index.html turns it into
+              --acc. Strategy and More have none: they span every area, like Apple's Settings */
 const TABS_CLASSIC=[
-  {id:'train', label:'Тренування', icon:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true},
-  {id:'food',  label:'Їжа',        icon:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'strat', label:'Стратегія',  icon:'meso',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:true},
-  {id:'prog',  label:'Прогрес',    icon:'prog',  root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
-  {id:'me',    label:'Більше',     icon:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
-  {id:'crew',  label:'Друзі',      icon:'crew',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
+  {id:'train', label:'Тренування', icon:'train', area:'train', root:function(){return viewTrain()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true},
+  {id:'food',  label:'Їжа',        icon:'food',  area:'food',  root:function(){return viewFood()},     bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'strat', label:'Стратегія',  icon:'meso',  area:'more',  root:function(){return viewStrategy()}, bar:true,  swipe:false, desk:true, restore:true},
+  {id:'prog',  label:'Прогрес',    icon:'prog',  area:'stats', root:function(){return viewProg()},     bar:true,  swipe:true,  desk:true, restore:true},
+  {id:'me',    label:'Більше',     icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true},
+  {id:'crew',  label:'Друзі',      icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
 ];
 /* The new design (beta, Settings → App; architecture.md § 2): Health first,
    Sport, Food and Analytics with their switches, More. The ids that already
    existed keep their names — saved places and the tests name them — and only
    their root and label change. `caption` puts the name under the icon (Q8). */
 const TABS_NEW=[
-  {id:'health',label:'nd.tabHealth',icon:'heart', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'train', label:'nd.tabSport', icon:'train', root:function(){return viewSport()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true, caption:true},
-  {id:'food',  label:'nd.tabFood',  icon:'food',  root:function(){return viewFoodTab()},  bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'prog',  label:'nd.tabStats', icon:'prog',  root:function(){return viewAnalytics()},bar:true,  swipe:true,  desk:true, restore:true, caption:true},
-  {id:'me',    label:'nd.tabMore',  icon:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
-  {id:'crew',  label:'Друзі',       icon:'crew',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
+  {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
+  {id:'train', label:'nd.tabSport', icon:'train', area:'train', root:function(){return viewSport()},    bar:true,  swipe:true,  desk:true, restore:true, gym:true, caption:true},
+  {id:'food',  label:'nd.tabFood',  icon:'food',  area:'food',  root:function(){return viewFoodTab()},  bar:true,  swipe:true,  desk:true, restore:true, caption:true},
+  {id:'prog',  label:'nd.tabStats', icon:'prog',  area:'stats', root:function(){return viewAnalytics()},bar:true,  swipe:true,  desk:true, restore:true, caption:true},
+  {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
+  {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
 ];
 /* The live table every reader uses. It holds the classic rows until the person
    turns the new design on; tabsApply() swaps the rows in place, so no reader
@@ -98,7 +101,8 @@ function renderTabs(){
      and one list of tabs, not a second navigation for the desktop. */
   const bar=$('#tabbar'), cap=t.some(x=>x.caption);
   bar.classList.toggle('tcap',cap);
-  if(typeof document!=='undefined'&&document.documentElement)document.documentElement.classList.toggle('tcap',cap);
+  if(typeof document!=='undefined'&&document.documentElement){document.documentElement.classList.toggle('tcap',cap);
+    tabsArea(document.documentElement)}
   /* Drawn once, then updated in place: the beta's capsule animates the move
      from one tab to the next, which a bar rebuilt on every render cannot do.
      It is rebuilt only when the tabs or their names change (design, language). */
@@ -112,6 +116,12 @@ function renderTabs(){
       icon(ic,cap?24:26,0,false)+'<span class="tlbl" aria-hidden="true">'+esc(tabLabel(l))+'</span></button>').join('');
     tabsMark(bar,t,cap,true);
   }else tabsMark(bar,t,cap,false);
+}
+/* The area of the live tab on <html>: index.html reads data-area to set --acc, the one hue every
+   area-coloured rule uses (Ivan, 14 Dec: «трошки кольорових фокусів … для спрощення навігації»). */
+function tabsArea(root){
+  const x=tabOf(TAB), a=(x&&x.area)||'more';
+  if(root.getAttribute('data-area')!==a)root.setAttribute('data-area',a);
 }
 /* The live tab and the badge, on the buttons already there. In the beta
    (Ivan, 11 Dec: the floating capsule, V2, with the expanding tab of his

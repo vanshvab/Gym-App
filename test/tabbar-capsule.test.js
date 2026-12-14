@@ -83,10 +83,11 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
   });
   /* Ivan, 11 Dec 14:27 (T-bar3): black, rounded rectangles. The pill is the text colour with the page colour on it
      (black / white in light, the inverse in dark), no glow; the panel has the kit's card corner and the pill that
-     corner less its inset, so the curves run parallel. */
-  for(const th of ['light','dark'])await t(th+': the live pill is the text colour with the page colour on it, no glow; panel 20 px corner, pill 14 px',async function(){
+     corner less its inset, so the curves run parallel. Since Ivan's Calm palette (14 Dec, «Можна calm») this holds on
+     More, the one tab with no area hue; the four areas are the next test. */
+  for(const th of ['light','dark'])await t(th+': on More the live pill is the text colour with the page colour on it, no glow; panel 20 px corner, pill 14 px',async function(){
     await pg.emulateMedia({colorScheme:th});
-    const r=await pg.evaluate(a=>{ST.settings.theme=a;applyTheme();NAV=[];TAB='food';render();
+    const r=await pg.evaluate(a=>{ST.settings.theme=a;applyTheme();NAV=[];TAB='me';render();
       const n=document.getElementById('tabbar'),p=n.querySelector('.tpill'),b=n.querySelector('[aria-current]'),cs=getComputedStyle(p),root=getComputedStyle(document.documentElement);
       const col=v=>{const d=document.createElement('i');d.style.color=v;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c};
       return{bg:cs.backgroundColor,bgimg:cs.backgroundImage,shadow:cs.boxShadow,fg:col(root.getPropertyValue('--fg')),page:col(root.getPropertyValue('--bg')),
@@ -98,6 +99,21 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
     ok(r.shadow==='none','the pill glows: '+r.shadow);
     ok(r.panel==='20px'&&r.pill==='14px'&&r.btn==='14px','corners: panel '+r.panel+', pill '+r.pill+', button '+r.btn);
     ok(r.panelBottom-r.inset===6,'the pill sits '+(r.panelBottom-r.inset)+' px inside the panel, not 6');
+  });
+  /* Calm (Ivan, 14 Dec): in an area the pill is the area's hue tinted over the card — 20 % in dark, 12 % in light —
+     and the icon and name are the hue itself. Food's hue is #75CAF2 in dark, #066A8A in light (palette.md); the card
+     is #141417 / #FFFFFF. The tint is worked out by hand: round(hue·a + card·(1−a)) per channel. */
+  const TINT={dark:{hue:'rgb(117, 202, 242)',pill:[Math.round(117*.2+20*.8),Math.round(202*.2+20*.8),Math.round(242*.2+23*.8)]},
+              light:{hue:'rgb(6, 106, 138)',pill:[Math.round(6*.12+255*.88),Math.round(106*.12+255*.88),Math.round(138*.12+255*.88)]}};
+  for(const th of ['light','dark'])await t(th+': in Food the live pill is Food\'s hue tinted over the card, its icon and name in the hue',async function(){
+    await pg.emulateMedia({colorScheme:th});
+    const r=await pg.evaluate(a=>{ST.settings.theme=a;applyTheme();NAV=[];TAB='food';render();
+      const n=document.getElementById('tabbar'),p=n.querySelector('.tpill'),b=n.querySelector('[aria-current]');
+      const c=document.createElement('canvas').getContext('2d');c.fillStyle=getComputedStyle(p).backgroundColor;c.fillRect(0,0,1,1);
+      return{px:[...c.getImageData(0,0,1,1).data].slice(0,3),text:getComputedStyle(b.querySelector('.tlbl')).color,icon:getComputedStyle(b).color,shadow:getComputedStyle(p).boxShadow}},th);
+    ok(r.px.every((v,i)=>Math.abs(v-TINT[th].pill[i])<=1),'pill '+r.px+', expected '+TINT[th].pill);
+    ok(r.text===TINT[th].hue&&r.icon===TINT[th].hue,'name '+r.text+', icon '+r.icon+', hue '+TINT[th].hue);
+    ok(r.shadow==='none','the pill glows: '+r.shadow);
   });
   await pg.emulateMedia({colorScheme:'dark'});await pg.evaluate(()=>{ST.settings.theme='dark';applyTheme()});
   if(A.errors.length){fail++;console.log('FAIL page errors: '+A.errors.slice(0,3).join(' | '))}
