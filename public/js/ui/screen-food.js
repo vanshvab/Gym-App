@@ -818,11 +818,22 @@ function mealEdit(mid){
   const g=mid?foodMeals(foodDay()).find(function(x){return x.id===mid}):null;
   ME={id:mid,own:!g||!!g.own,name:g?mealName(g):'',t:g?g.t:minsNow()};
   if(SHEET)closeSheet();
-  go('mealedit');
+  /* ME rides in the entry: after a restart the page is drawn from it, not as
+     a title over nothing (see openPortion). */
+  go('mealedit',{me:ME});
   uiFormDraft('me:'+(mid||'new'),'.k-screen');
 }
+function meRestore(){
+  const top=NAV.length?NAV[NAV.length-1]:null, m=top&&top.screen==='mealedit'&&top.params?top.params.me:null;
+  if(!m||typeof m!=='object'||typeof m.name!=='string'||typeof m.t!=='number')return false;
+  ME={id:typeof m.id==='string'?m.id:null,own:!!m.own,name:m.name,t:m.t};
+  /* What was typed comes back from the form's draft once the page is on screen. */
+  const id='me:'+(ME.id||'new');
+  setTimeout(function(){if(ME&&document.getElementById('me_n'))uiFormDraft(id,'.k-screen')},0);
+  return true;
+}
 function viewMealEdit(){
-  if(!ME)return uiScreen({title:t('food.mealNew'),body:''});
+  if(!ME&&!meRestore())return navDropDead(/^mealedit$/);
   const body=uiStack(uiField({id:'me_n',label:t('food.mealName'),value:ME.name,oninput:'meDirty()'}),
     ME.own?'<label class="pftime"><span>'+esc(t('food.when'))+'</span><input type="time" id="me_t" value="'+hmOf(ME.t)+'" onchange="meDirty()" aria-label="'+esc(t('food.when'))+'"></label>':'');
   return uiScreen({title:ME.id?t('food.mealRename'):t('food.mealNew'),body:body,
@@ -1758,6 +1769,24 @@ const SRC_N={off:'Open Food Facts',usda:'USDA FoodData Central',base:'Базов
 let PFST=null;
 function openPortion(f){
   PF=f;
+  pfStart(f);
+  if(SHEET)closeSheet();
+  /* The food and the page's own choices (amount, unit, when) ride in the
+     screen's entry, so the page can be drawn again after iOS has stopped the
+     app: saveUI keeps the stack, and PFST is the same object the page edits,
+     so what is kept is what is on screen when the page is hidden. Without
+     them the page came back as a title over nothing (Ivan, 14 Dec: «Коли
+     входжу в апку, у мене висить така хрінь»). */
+  go('portion',{f:f,st:PFST});
+  /* The pad comes up at once, on the amount, as the system keyboard did not. */
+  setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
+  /* A base row carries only sugars, fibre, saturates and sodium: the rest
+     of the profile still comes from USDA. */
+  if(baseNeedsProfile(f))pfDetails(f);
+}
+/* What the page starts from for a food: its units, and the amount, unit and
+   time it opens on. */
+function pfStart(f){
   const units=foodUnits(f);
   /* Start from the amount eaten last time, in the unit it was eaten in. */
   let u=units.findIndex(function(x){return x.n===f.unit});
@@ -1773,13 +1802,35 @@ function openPortion(f){
      (that meal, chosen) or from an hour (that time, no meal). */
   const pt=pickTime();
   PFST={u:u,q:fnum(qty,2),t:pt!=null?pt:minsNow(),sug:true,mid:FMEAL||null,w:FMEAL?FMEAL:pt!=null?'time':'now'};
-  if(SHEET)closeSheet();
-  go('portion');
-  /* The pad comes up at once, on the amount, as the system keyboard did not. */
-  setTimeout(function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)},0);
-  /* A base row carries only sugars, fibre, saturates and sodium: the rest
-     of the profile still comes from USDA. */
+}
+/* The page drawn after a restart: PF and PFST are gone with the old page,
+   the screen's entry still has them. -> true when the page can be drawn. */
+function pfRestore(){
+  const top=NAV.length?NAV[NAV.length-1]:null, p=top&&top.screen==='portion'?top.params||{}:{};
+  const f=p.f;
+  if(!f||typeof f!=='object'||!f.per||typeof f.name!=='string')return false;
+  PF=f;
+  pfStart(f);
+  const st=p.st;
+  if(st&&typeof st==='object'&&(typeof st.q==='string'||typeof st.q==='number')&&+st.u>=0&&typeof st.t==='number'&&typeof st.w==='string'){
+    st.u=Math.min(+st.u,PFU.length-1);
+    PFST=st;
+  }
+  top.params.st=PFST;
   if(baseNeedsProfile(f))pfDetails(f);
+  return true;
+}
+/* A stacked screen whose context did not survive a restart, from a record
+   kept before the screen carried it in its entry: it is not drawn as a title
+   over nothing. The levels that lead to it go too (the way the screen's own
+   Save leaves them), and what is under them is drawn instead — the diary,
+   or the dish the food was being picked for. */
+function navDropDead(rx){
+  while(NAV.length&&rx.test(NAV[NAV.length-1].screen))NAV.pop();
+  /* render() has already named this draw after the screen dropped; one more
+     draw puts its record of where the app is right. */
+  setTimeout(function(){if(typeof renderBg==='function')renderBg()},0);
+  return viewFor(NAV.length?NAV[NAV.length-1]:null,typeof onboardStep==='function'?onboardStep():null);
 }
 /* A food's page. What is decided here is the amount, so the amount and its
    unit lead, the result for that amount sits in one block under them, and
@@ -1810,7 +1861,7 @@ function unitChipsMark(i){
   document.querySelectorAll('.fdunits [data-u]').forEach(function(b){const on=+b.dataset.u===i;b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on)});
 }
 function viewPortion(){
-  if(!PF||!PFST)return uiScreen({title:'Додати їжу',body:''});
+  if((!PF||!PFST)&&!pfRestore())return navDropDead(/^(portion|search)$/);
   const f=PF, units=PFU, u=Math.min(PFST.u,units.length-1), g=(decNum(PFST.q)||0)*units[u].g;
   const picking=rcPicking();
   const right='<button type="button" class="iconbtn plain" id="pf_fav" aria-pressed="'+isFav(f)+'" aria-label="'+esc(t('food.toFavourites'))+'" onclick="pfFav()">'+icon('star',20)+'</button>'+
