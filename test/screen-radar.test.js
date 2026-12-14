@@ -12,6 +12,12 @@
      a word that contradicts the number beside it ("Arms: not trained" against
      "8 sets", because the group takes its state from its weakest muscle).
 
+   Since 14 Dec the drawing is the Hevy kind (Ivan picked variant A: «А -
+   топ варіант»): the radius is an axis's sets over the largest axis of
+   either period on screen, this period over the one before, and a legend
+   with the two names. The radius is checked against that division done here,
+   by hand, not against what the drawing code computes.
+
    Boots through test/probe.js, which refuses to measure until the language,
    the screen and the seeded state are each verified.
 
@@ -52,11 +58,19 @@ const LOOK=function(){
       cut:[...e.querySelectorAll('.k-sub,.wk-num')].filter(function(x){return x.scrollWidth>x.clientWidth+1})
         .map(function(x){return x.textContent})};
   });
-  const dots=[...document.querySelectorAll('circle.rdrdot')].map(function(e){return e.getAttribute('class')});
-  return{card:true,names:names,clash:clash,rows:rows,dots:dots,
+  /* The radius of each vertex of a shape, as a share of the outer grid ring:
+     distance from the centre of the chart over the ring's own distance. */
+  const pts=function(el){return el?el.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map(function(q){return q.split(' ').map(Number)}):null};
+  const svg=card.querySelector('svg.rdr'), vb=svg?svg.getAttribute('viewBox').split(' ').map(Number):[0,0,0,0];
+  const c=[vb[2]/2,vb[3]/2], d=function(q){return Math.hypot(q[0]-c[0],q[1]-c[1])};
+  const edge=pts(card.querySelector('.rdrring.edge')), R=edge?d(edge[0]):0;
+  const rad=function(el){const q=pts(el);return q?q.map(function(x){return Math.round(d(x)/R*1000)/1000}):null};
+  return{card:true,names:names,clash:clash,rows:rows,
+    now:rad(card.querySelector('.rdrnow')),was:rad(card.querySelector('.rdrprev')),
+    keys:[...card.querySelectorAll('.rdrkey span')].map(function(e){return e.textContent}),
+    aria:svg?svg.getAttribute('aria-label'):'',
+    px:[...document.querySelectorAll('text.rdrname')].map(function(e){return parseFloat(getComputedStyle(e).fontSize)*e.getScreenCTM().a}),
     outside:names.filter(function(x){return x.l<box.left+1||x.r>box.right-1}).map(function(x){return x.n}),
-    prev:!!document.querySelector('.rdrprev'),
-    legend:(document.querySelector('.rdrkey')||{textContent:''}).textContent,
     open:[...document.querySelectorAll('.rdrdet .rdrmus')].map(function(e){
       const a=e.querySelector('.rdradv');
       return{text:e.textContent.replace(/\s+/g,' ').trim(),adv:a?a.textContent.trim():''};
@@ -88,7 +102,10 @@ save();`;
     const look=await p.page.evaluate(LOOK);
     const facts=await p.page.evaluate(function(){
       const f=weeklyFacts(weeklyWindow(new Date()).from);
-      return{dir:f.dist.dir,shape:distShape(f.dist.dir,f.dist.ind,radarMode()),bal:distBalance(f.dist.dir)};
+      const was=weeklyFacts(addDays(weeklyWindow(new Date()).from,-7));
+      return{dir:f.dist.dir,shape:distShape(f.dist.dir,f.dist.ind,radarMode()),
+        prev:distShape(was.dist.dir,null,radarMode()),bal:distBalance(f.dist.dir),
+        names:[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]};
     });
     seen.push({lang:lang,dev:dev,mode:mode,look:look,facts:facts,clean:p.clean(),errors:p.errors.slice()});
     await p.close();
@@ -110,9 +127,9 @@ save();`;
     ok(s.look.names.length>=5,'only '+s.look.names.length+' axes drawn');
   });
 
-  each('there is a spoke and a dot for every axis, and a row for every spoke',function(s){
+  each('there is a vertex for every axis, and a row for every vertex',function(s){
     is(s.look.names.length,s.facts.shape.length,'names against axes');
-    is(s.look.dots.length,s.facts.shape.length,'dots against axes');
+    is(s.look.now.length,s.facts.shape.length,'vertices against axes');
     /* The rows are the axes plus the one that explains the abbreviations. */
     is(s.look.rows.length,s.facts.shape.length+1,'rows against axes');
   });
@@ -141,14 +158,28 @@ save();`;
     });
   });
 
-  each('the dot colours are the states, and ok / warn / bad are the only ones',function(s){
-    const want=s.facts.shape.map(function(a){return a.state});
-    is(s.look.dots.map(function(c){return c.replace('rdrdot ','')}),want,'dot classes');
+  each('a spoke is its sets over the largest axis of either week, the two weeks on one scale',function(s){
+    const cur=s.facts.shape.map(function(a){return a.n});
+    const by={}; s.facts.prev.forEach(function(a){by[a.k]=a.n});
+    const was=s.facts.shape.map(function(a){return by[a.k]||0});
+    const max=Math.max.apply(null,cur.concat(was));
+    ok(max>0,'the seeded weeks hold no sets');
+    const r=x=>Math.round(x/max*1000)/1000;
+    s.look.now.forEach(function(v,i){ok(Math.abs(v-r(cur[i]))<=0.006,'this week, axis '+i+': drawn at '+v+', '+cur[i]+' of '+max+' is '+r(cur[i]))});
+    ok(s.look.was,'the week before was seeded and no shape was drawn for it');
+    s.look.was.forEach(function(v,i){ok(Math.abs(v-r(was[i]))<=0.006,'last week, axis '+i+': drawn at '+v+', '+was[i]+' of '+max+' is '+r(was[i]))});
+    /* the largest of the two reaches the outer ring */
+    ok(Math.max.apply(null,s.look.now.concat(s.look.was))>0.994,'nothing reaches the edge');
   });
 
-  each('the dashed outline is the week before, and it is only promised when it is there',function(s){
-    ok(s.look.prev,'the previous week was seeded and no dashed outline was drawn');
-    ok(/dashed|пунктир/.test(s.look.legend),'the legend does not say what the dashed line is: "'+s.look.legend+'"');
+  each('the legend names both weeks, and the spoken label says the sets of each',function(s){
+    is(s.look.keys,s.facts.names,'legend');
+    s.facts.names.forEach(function(n){ok(s.look.aria.indexOf(n+':')>=0,'the label does not name "'+n+'": '+s.look.aria)});
+    ok(s.look.aria.split(/\d/).length-1>=s.facts.shape.length*2,'the label does not carry the sets of every axis in both weeks: '+s.look.aria);
+  });
+
+  each('a name on the chart is never under 11 px',function(s){
+    s.look.px.forEach(function(v,i){ok(v>=10.95,'name '+i+' is '+v.toFixed(2)+' px')});
   });
 
   const alone=await boot({lang:'en',seed:'lifter',clock:'2026-12-05T10:00:00',
@@ -158,9 +189,9 @@ save();`;
   if(alone){
     await alone.screen("NAV=[{screen:'weekly'}]",'#rdrcard');
     const look=await alone.page.evaluate(LOOK);
-    t('with no week before it, no dashed outline and no legend about one',function(){
-      is(look.prev,false,'a dashed outline was drawn for a week that holds no training');
-      ok(!/dashed|пунктир/.test(look.legend),'the legend promises a comparison: "'+look.legend+'"');
+    t('with no week before it, no grey shape and no legend about one',function(){
+      is(look.was,null,'a shape was drawn for a week that holds no training');
+      is(look.keys,['This week'],'the legend promises a comparison');
     });
     await alone.close();
   }
@@ -207,6 +238,29 @@ save();`;
           'no line carries '+hi+' against '+lo+': '+JSON.stringify(said));
       });
     });
+    /* The scale on numbers worked out by hand. Ivan's own April and March
+       (hevy-ivan-full-anon.csv, direct sets a week by group, distSets): the
+       largest of the twelve is April's arms, 8.9, so it reaches the edge and
+       every other spoke is its sets / 8.9 — chest 6.6 / 8.9 = 0.742, March's
+       back 7.4 / 8.9 = 0.831, March's shoulders 0 at the centre. */
+    const hand=await p.page.evaluate(function(){
+      const G=['chest','back','shoulders','arms','legs','core'];
+      const sh=ns=>G.map(function(k,i){return{k:k,n:ns[i],state:'prod',pos:1}});
+      const box=document.createElement('div');
+      box.innerHTML=radarSvg(sh([6.6,5.4,5.4,8.9,6.2,0.8]),sh([5.6,7.4,0,7.4,5.2,0.9]),'group',['April','March']);
+      const svg=box.querySelector('svg'), vb=svg.getAttribute('viewBox').split(' ').map(Number);
+      const pts=el=>el.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map(function(q){return q.split(' ').map(Number)});
+      const d=q=>Math.hypot(q[0]-vb[2]/2,q[1]-vb[3]/2), R=d(pts(box.querySelector('.rdrring.edge'))[0]);
+      const rad=el=>pts(el).map(function(q){return Math.round(d(q)/R*1000)/1000});
+      return{now:rad(box.querySelector('.rdrnow')),was:rad(box.querySelector('.rdrprev')),aria:svg.getAttribute('aria-label')};
+    });
+    t('Ivan\'s April over his March: each spoke is its sets over the 8.9 of April\'s arms',function(){
+      const near=(got,want,m)=>got.forEach(function(v,i){ok(Math.abs(v-want[i])<=0.002,m+' axis '+i+': '+v+' against '+want[i])});
+      near(hand.now,[0.742,0.607,0.607,1,0.697,0.090],'April');
+      near(hand.was,[0.629,0.831,0,0.831,0.584,0.101],'March');
+      ok(/April: .*Arms 8\.9 sets/.test(hand.aria)&&/March: .*Back 7\.4 sets/.test(hand.aria),'the spoken label: '+hand.aria);
+    });
+
     /* The clamp itself. The real muscle names on a real phone are not long
        enough to exercise it, and the card hides its overflow, so a name that
        outgrew the chart would be silently cut by the card's edge instead —
