@@ -21,12 +21,25 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
 (async()=>{
   for(const lang of ['en','uk']){
     let P;
-    try{P=await boot({lang,seed:'lifter',clockRun:'2026-12-09T10:00:00',state:SIGNIN,page:{viewport:{width:375,height:740},hasTouch:true,isMobile:true}})}
+    try{P=await boot({lang,seed:'lifter',clockRun:'2026-12-09T10:00:00',state:SIGNIN,page:{viewport:{width:375,height:740},hasTouch:true,isMobile:true,
+      /* The answers below are stood in with page.route, and Playwright does not
+         promise to route what a service worker handles: blocked, as in the
+         other API-routing tests (api-errors, exercise-card, logger-row83).
+         Without it the run went red now and then on CI only (main 2984356f,
+         PR #58, 14 Dec): one browser's /api calls reached the test's file
+         server and came back 404. */
+      serviceWorkers:'block'}})}
     catch(e){console.log('boot failed: '+e.message);P=null}
     if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), w=ms=>pg.waitForTimeout(ms);
-    let STATUS={}; const calls=[];
+    let STATUS={}; const calls=[], routed=new Set(), unrouted=[];
+    /* Evidence for a red run: an /api answer that did not come from the route
+       below came from somewhere else (the file server's 404, a service worker). */
+    pg.on('response',r=>{if(/\/api\//.test(r.url())&&!routed.has(r.request()))unrouted.push(r.status()+' '+r.url().replace(/^https?:\/\/[^/]+/,'')+' fromServiceWorker='+r.fromServiceWorker())});
+    const evidence=async()=>{const n={};unrouted.forEach(x=>{n[x]=(n[x]||0)+1});return'unrouted /api: '+JSON.stringify(n)+'; controller: '+
+      await ev(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)).catch(e=>'? '+e.message)+'; calls: '+JSON.stringify(calls)};
     await pg.route('**/api/integrations/garmin/**',async route=>{
+      routed.add(route.request());
       const u=new URL(route.request().url()), p=u.pathname.replace('/api/integrations/garmin/','');calls.push(route.request().method()+' '+p);
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(p==='status')return J(STATUS);
@@ -34,7 +47,17 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       if(p==='connect')return J({error:'garmin.full',waitlist:{position:3}},409);
       return J({ok:true});
     });
-    const view=async st=>{STATUS=st;await ev(()=>{NAV=[];TAB='me';garminOpen()});await w(500);return ev(()=>document.querySelector('.k-screen').innerText)};
+    /* Drawn once the status has come back: garminOpen() empties GSTAT, the
+       answer fills it and is drawn in the same turn, and the screen's wait
+       (uiWait) is gone. Asked from here, not with waitForFunction, whose
+       polling runs on the page's timers, and the page's clock is
+       Playwright's (clockRun). */
+    const drawn=async()=>{
+      for(const end=Date.now()+10000;Date.now()<end;await w(50))
+        if(await ev(()=>{const k=document.querySelector('.k-screen');return GSTAT!==null&&!!k&&!k.querySelector('.k-wait')}))return;
+      throw new Error('the Garmin screen still waits for the status after 10 s — '+await evidence());
+    };
+    const view=async st=>{STATUS=st;await ev(()=>{NAV=[];TAB='me';garminOpen()});await drawn();return ev(()=>document.querySelector('.k-screen').innerText)};
     const cyr=s=>/[а-яіїєґ]/i.test(s);
     await t(lang+': not connected — what comes, what is kept, and Connect; no owner panel',async()=>{
       const s=await view({available:true,connected:null,full:false,waitlist:null});
@@ -115,6 +138,7 @@ const REC=[{source:'garmin_starter',kind:'activity',ext:'garmin:111',date:'2026-
       ok(/queue|черз/i.test(await ev(()=>(document.getElementById('island')||{}).innerText||'')),'the toast');
     });
     await t(lang+': no page errors',async()=>{if(P.errors.length)throw new Error(P.errors.join(' | '))});
+    if(fail)console.log(lang+' evidence — '+await evidence());
     await P.close();
   }
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
