@@ -71,16 +71,19 @@ async function run(lang,clock,bed){
     return[0,1].map(i=>({hit:b[i].classList.contains('hit'),ok:!!b[i].querySelector('.wrf.hit'),share:share(b[i].querySelector('.wrf')),
       over:share(b[i].querySelector('.wro')),pct:b[i].querySelector('.wdp').textContent.replace(/\s/g,'')}))},C);
   await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
-  /* no figure over the bars until one is tapped */
-  out.bare=await p.page.evaluate(()=>!document.querySelector('.wweek .wdv'));
-  /* tap Thursday's bar: its figure, then the line opens the day */
+  /* One selected day for the whole screen (Ivan, 14 Dec 14:04, "not in sync": the diary had Sunday open, the water week
+     had its own pick on Monday). The chip sits on the diary's open day; a tap on Thursday's ring opens Thursday in the
+     diary — the strip, this card's header and the chip all move together. */
+  out.onBefore=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
   await p.page.click('.wweek .wd:nth-child(4)');
   await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-pressed="true"]');
-  out.tapped=await p.page.evaluate(()=>document.querySelector('.wopen .wdv').textContent.replace(/\s/g,''));
-  await p.page.click('.wopen');
-  await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-current]');
   out.openDay=await p.value('foodDay()');
   out.readout=await p.page.evaluate(()=>document.querySelector('.wfig b').textContent);
+  out.sync=await p.page.evaluate(()=>({chips:[...document.querySelectorAll('.wweek .wd.on')].length,
+    strip:(document.querySelector('#daystrip .dcell.on')||{getAttribute:()=>''}).getAttribute('onclick')||''}));
+  /* a day picked on the strip moves the water chip with it */
+  await p.page.evaluate("pickDay(addDays(today(),-1))");await p.page.waitForTimeout(200);
+  out.fromStrip=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
   out.supp=await p.page.evaluate(()=>{const e=document.querySelector('.sxready');return e?e.textContent:null});
   /* the macro week on the dashboard opens its day too */
   await p.page.evaluate('pickDay(today())');
@@ -110,10 +113,9 @@ async function run(lang,clock,bed){
     for(let i=0;i<3;i++){ok(/nothing logged|нічого не записано/.test(a.cols[i].lab),'Mon–Wed label '+a.cols[i].lab);ok(!a.cols[i].fill,'Mon–Wed ring');is(a.cols[i].pct,'·','Mon–Wed share')}
     ok(/1500/.test(a.cols[3].lab.replace(/\s/g,''))&&/1250/.test(a.cols[4].lab.replace(/\s/g,''))&&/500/.test(a.cols[6].lab),'labels');
   });
-  t('each day shows its date and its share of the goal; a tap on Thursday shows 1 500 of 2 950 мл, 51 %',function(){
+  t('each day shows its date and its share of the goal: Thursday 1 500 of 2 950 мл is 51 %',function(){
     is(JSON.stringify(a.cols.map(c=>c.date)),JSON.stringify(['30','1','2','3','4','5','6']));
     is(JSON.stringify(a.cols.slice(3).map(c=>c.pct)),JSON.stringify(['51%','42%','51%','17%']));
-    ok(a.bare,'the day figure is shown before a tap'); is(a.tapped,'1500/2950мл·51%'); is(e.tapped,'1,500/2,950ml·51%');
   });
   t('today is marked, the open day is current, no column carries a goal line',function(){
     ok(a.cols[6].today&&!a.cols.slice(0,6).some(c=>c.today),'today mark');
@@ -128,8 +130,11 @@ async function run(lang,clock,bed){
     ok(g.hit&&g.ok&&g.share===1&&g.over===0&&g.pct==='100%',JSON.stringify(g));
     ok(o.hit&&o.ok&&o.share===1&&o.over===0.119&&o.pct==='112%',JSON.stringify(o));
   });
-  t('the line under the bars opens Thursday on the whole food screen',function(){
+  t('one open day for the whole screen: the chip is on today, a tap on Thursday opens Thursday in the diary and the strip',function(){
+    is(JSON.stringify(a.onBefore),JSON.stringify([false,false,false,false,false,false,true]),'chip before the tap');
     is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1500');
+    is(a.sync.chips,1,'chips in the water week'); ok(a.sync.strip.indexOf('2026-12-03')>=0,'the strip has another day open: '+a.sync.strip);
+    is(JSON.stringify(a.fromStrip),JSON.stringify([false,false,false,false,false,true,false]),'a day picked on the strip did not move the water chip');
   });
   t('a past day with a stack and nothing ticked says "not ticked", not "0 / 1"',function(){
     is(a.supp,'не відмічено');is(e.supp,'not ticked');
