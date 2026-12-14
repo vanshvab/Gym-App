@@ -1,6 +1,16 @@
 {
- "next": 73,
- "tickets": [],
+ "next": 74,
+ "tickets": [
+  {
+   "n": 73,
+   "id": "vm-24620-1797230098376",
+   "who": "vm:24620",
+   "head": "823c7a1a59ec48eb9b7dc13aaf468e828dce5029",
+   "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
+   "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
+   "at": 1797230099495
+  }
+ ],
  "holder": null,
  "results": {
   "vm-16949-1797176705596": {
