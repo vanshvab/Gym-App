@@ -3100,6 +3100,13 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .pftime{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--tap);padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);border-radius:14px;background:var(--tile)}
 .pftime span{font-weight:500}
 .pftime input{width:auto;min-height:var(--tap);border:0!important;background:var(--ctl)!important;border-radius:10px;padding:4px 10px!important;font-weight:600}
+/* The food page's Time and Full composition, one grouped list under the name; the When sheet's tick column. */
+.pfgrp .k-pic{min-width:0;color:var(--fg-2)}
+.pfwhen .k-value{max-width:65%;color:var(--fg);font-weight:600;font-size:var(--fs-md)}
+.pfwrow .k-value{font-variant-numeric:tabular-nums}
+.pftick{flex:none;display:flex;justify-content:center;width:18px;color:var(--fg)}
+.pfwsh .k-list{background:var(--ctl)}
+.pfwsh .k-ic{background:var(--bg)}
 .pfnut{border-radius:var(--r);background:var(--tile);padding:0 var(--sp-4)}
 .pfnut summary{min-height:var(--tap);display:flex;align-items:center;font-weight:500;cursor:pointer;list-style:none}
 .pfnut summary::-webkit-details-marker{display:none}

@@ -165,7 +165,7 @@ const CONTROLS=[
    read:"JSON.stringify(dishList().map(d=>[d.name,d.cook.w,d.cook.s,typeof d.id]))"},
 
   {name:'a food logged at the time picked on its page (08:15)',
-   do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));const i=document.querySelector('#pf_t');i.value='08:15';i.dispatchEvent(new Event('change'));savePortion()",
+   do:"NAV=[];openPortion(FOOD_BASE.find(x=>x.base==='chk-raw'));pfWhenSheet();pfWhenTime();document.querySelector('#pfw_h').scrollTop=8*WH_ROW;document.querySelector('#pfw_m').scrollTop=15*WH_ROW;pfWhenTimeDone();savePortion()",
    read:"ST.food.log.filter(x=>x.name&&/Chicken|Курят/.test(x.name)).map(x=>x.t).join(',')"},
 
   {name:'a meal renamed on its own screen',

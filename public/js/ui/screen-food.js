@@ -1752,7 +1752,10 @@ function openPortion(f){
   PFU=units;
   /* The first unit is the measure (г, or мл for a drink): the last amount, else 100. */
   const qty=u>0?(f.unit===units[u].n&&+f.qty>0?+f.qty:1):(f.unit===units[0].n&&+f.qty>0?+f.qty:Math.round(lastPortion(f)/units[0].g));
-  PFST={u:u,q:fnum(qty,2),t:pickTime()!=null?pickTime():minsNow(),sug:true};
+  /* When it is eaten: now, unless it was opened from a meal's own "+ Add"
+     (that meal, chosen) or from an hour (that time, no meal). */
+  const pt=pickTime();
+  PFST={u:u,q:fnum(qty,2),t:pt!=null?pt:minsNow(),sug:true,mid:FMEAL||null,w:FMEAL?FMEAL:pt!=null?'time':'now'};
   if(SHEET)closeSheet();
   go('portion');
   /* The pad comes up at once, on the amount, as the system keyboard did not. */
@@ -1787,9 +1790,8 @@ function viewPortion(){
   const body='<div class="pfx">'+
     '<div class="phead">'+foodThumb(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
       '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
-'<div id="pf_body">'+pfBody(g)+'</div>'+
-    (picking?'':'<label class="pftime"><span>'+esc(t('food.when'))+'</span>'+
-      '<input type="time" id="pf_t" value="'+hmOf(PFST.t)+'" onchange="pfTime(this)" aria-label="'+esc(t('food.when'))+'"></label>')+
+    (picking?'':pfGroup())+
+    '<div id="pf_body">'+pfBody(g)+'</div>'+
     '<details class="pfnut"><summary>'+esc(t('food.fullComp'))+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
     '</div>';
   /* The unit sits with the amount, in the bar at the thumb (Ivan: up at the
@@ -1807,10 +1809,83 @@ function pfSource(f){
   return f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
 const pfAddLabel=()=>t('food.addAtT',{time:hmOf(PFST&&PFST.t!=null?PFST.t:minsNow())});
-function pfTime(el){
-  const m=minOf(el.value); if(m==null||!PFST)return;
-  PFST.t=m;
+/* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна
+   бути вибірка. Чи на зараз, чи на якийсь інший час, чи у сніданок, вечерю,
+   обід, чи та інший прийом") ----------
+   Under the name, one grouped list: Time (what is chosen, a chevron) and Full
+   composition. Time opens one sheet, When: Now, the day's meals each at its
+   time, a new meal, and another time on the wheels in the same sheet. The
+   choice lives in PFST until Add; nothing is written before. */
+function pfGroup(){
+  return'<div class="pfgrp">'+uiList([
+    uiRow({cls:'pfwhen',onclick:'pfWhenSheet()',raw:true,chev:true,
+      attr:'id="pf_t" aria-label="'+esc(t('food.when'))+'" aria-describedby="pf_tv" aria-haspopup="dialog"',
+      pic:icon('clock',18),label:esc(t('food.when')),
+      end:'<b class="k-value num" id="pf_tv">'+esc(pfWhenText())+'</b>'}),
+    uiRow({cls:'pfwhen',onclick:'pfFullComp()',raw:true,chev:true,attr:'id="pf_fc"',
+      pic:icon('note',18),label:esc(t('food.fullComp'))})])+'</div>';
+}
+/* The day's meals, and the time an entry put in one takes: its first
+   entry's, else the meal's own — the rule moveFood follows (domain/food.js). */
+function pfMeals(){return dayMeals(foodDay()).filter(function(m){return!m.none})}
+function pfMealT(m){return m.items.length?m.items[0].t:m.t}
+function pfWhenText(){
+  if(!PFST)return'';
+  const time=hmOf(PFST.t), ms=pfMeals();
+  if(PFST.w==='now')return t('food.whenShown',{what:t('food.whenNow'),time:time});
+  /* A meal chosen, or — for another time — the meal the diary will show it
+     in (mealOfEntry, read only). */
+  const id=PFST.w==='time'?mealOfEntry({t:PFST.t},ms):PFST.w;
+  const m=ms.find(function(x){return x.id===id});
+  return m?t('food.whenShown',{what:mealName(m),time:time}):time;
+}
+function pfWhenPaint(){
+  const v=$('#pf_tv'); if(v)v.textContent=pfWhenText();
   const b=$('#pf_add'); if(b&&!rcPicking())b.textContent=pfAddLabel();
+  /* the amount is what is left to say: the pad comes back on it */
+  const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
+}
+function pfWhenRow(id,label,time,on,o){
+  o=o||{};
+  return uiRow({cls:'pfwrow',onclick:o.onclick||'pfWhenPick(\''+esc(id)+'\')',raw:true,label:esc(label),value:time||'',pic:o.pic,chev:!!o.chev,
+    attr:'data-w="'+esc(id)+'"'+(o.chev||o.pic?'':' aria-pressed="'+on+'"'),
+    end:o.chev||o.pic?'':'<span class="pftick">'+(on?icon('check',18):'')+'</span>'});
+}
+function pfWhenSheet(){
+  if(!PFST)return;
+  const w=PFST.w;
+  sheet('<h3>'+esc(t('food.whenTitle'))+'</h3>'+'<div class="pfwsh">'+uiStack(
+    uiList([pfWhenRow('now',t('food.whenNow'),hmOf(minsNow()),w==='now')]),
+    uiList(pfMeals().map(function(m){return pfWhenRow(m.id,mealName(m),hmOf(pfMealT(m)),w===m.id)}).concat(
+      [pfWhenRow('new',t('food.mealNew'),'',false,{onclick:'mealEdit(null)',pic:uiPic('plus')})]),t('food.whenMeals')),
+    uiList([pfWhenRow('time',t('food.whenOther'),w==='time'?hmOf(PFST.t):'',w==='time',{onclick:'pfWhenTime()',chev:true})]))+'</div>');
+}
+function pfWhenPick(id){
+  if(!PFST)return;
+  if(id==='now'){PFST.w='now';PFST.mid=null;PFST.t=minsNow()}
+  else{const m=pfMeals().find(function(x){return x.id===id});if(!m)return;PFST.w=id;PFST.mid=id;PFST.t=pfMealT(m)}
+  closeSheet();pfWhenPaint();
+}
+/* Another time: the same sheet, the house wheels, no keyboard. */
+function pfWhenTime(){
+  if(!PFST)return;
+  const hh=Math.floor(PFST.t/60), mm=PFST.t%60;
+  sheet('<button class="backlink" onclick="pfWhenSheet()">‹ '+esc(t('food.whenTitle'))+'</button>'+
+    '<h3>'+esc(t('food.whenOther'))+'</h3>'+uiStack(
+    '<div class="dtwheels"><div class="dtcols t"><div class="whband"></div>'+wheelHtml('pfw_h',DT_H,hh,dtPad)+'<span class="whsep">:</span>'+wheelHtml('pfw_m',DT_M,mm,dtPad)+'</div></div>',
+    '<button type="button" class="btn block primary" id="pfw_done" onclick="pfWhenTimeDone()">'+esc(t('food.whenDone'))+'</button>'));
+  wheelBind('pfw_h',function(){});wheelBind('pfw_m',function(){});
+}
+function pfWhenTimeDone(){
+  if(!PFST)return;
+  PFST.w='time';PFST.mid=null;PFST.t=Math.min(23,dtIdx('pfw_h'))*60+Math.min(59,dtIdx('pfw_m'));
+  closeSheet();pfWhenPaint();
+}
+/* Full composition: the pad steps aside and the folded section opens. */
+function pfFullComp(){
+  if(typeof padClose==='function')padClose();
+  const d=document.querySelector('.pfnut'); if(!d)return;
+  d.open=true; d.scrollIntoView({block:'start'});
 }
 /* What else can be done to this food. A product from a shop's database
    whose numbers are wrong is corrected under its own code; one that turned
@@ -2023,7 +2098,7 @@ function savePortion(){
   const ui=+(($('#pf_u')||{}).value)||0, u=PFU[ui];
   if(rcPicking()){rcPut(PF,g);return}
   const tip=logFood(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name,
-    date:foodDay(),t:PFST&&PFST.t!=null?PFST.t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом',mid:FMEAL}));
+    date:foodDay(),t:PFST&&PFST.t!=null?PFST.t:pickTime(),g:Math.round(g*10)/10,qty:decNum($('#pf_q').value),unit:u.n,meal:'Прийом',mid:PFST?PFST.mid:FMEAL}));
   /* Back to the day the food went into: leave the portion and the search. */
   PFST=null;
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();

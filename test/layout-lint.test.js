@@ -87,6 +87,9 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
        and the same with its «Why» answered from the rule's template */
     {id:'sheet:coach',go:"NAV=[];TAB='prog';render();coachSheet(0)"},
     {id:'sheet:coach undermev',go:"NAV=[];TAB='prog';render();coachSheet(Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'})))"},
+    /* the food page's When (Ivan, 14 Dec: «по кліку на той час повинна бути вибірка»), and its Another time on the wheels */
+    {id:'sheet:food when',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet()"},
+    {id:'sheet:food when time',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet();pfWhenTime()"},
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */

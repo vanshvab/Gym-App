@@ -33,7 +33,7 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
     const where=()=>pg.evaluate(()=>{
       const y=window.scrollY, sc=[...document.querySelectorAll('.k-screen,.k-body')].map(e=>e.scrollTop);
       const at=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return[Math.round(r.top+y),Math.round(r.height)]};
-      return JSON.stringify({y,sc,sum:at('.pfsum'),ratio:at('#pf_ratio'),day:at('#pf_day'),time:at('.pftime'),nut:at('.pfnut')});
+      return JSON.stringify({y,sc,sum:at('.pfsum'),ratio:at('#pf_ratio'),day:at('#pf_day'),time:at('#pf_t'),nut:at('.pfnut')});
     });
     const before=await where();
     const seen=[];

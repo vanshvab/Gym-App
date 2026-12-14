@@ -2,5 +2,9 @@
  {"from":"log|button|Plates","to":"log|button|Load the bar","allowed":"дозвіл Івана, 2026-12-10",
   "why":"the logger's chip «Диски» became «Як зібрати штангу» (the bar loader); Ivan confirmed it is a rename, 10 Dec"},
  {"from":"body|button|New measurements","to":"body|button|Add photos","allowed":"дозвіл Івана, 2026-12-11",
-  "why":"Photos empty-state button opened the measurements form; it now opens the photos and says so (QA 11 Dec №1). Ivan's yes relayed by the coordinator, 11 Dec 10:03"}
+  "why":"Photos empty-state button opened the measurements form; it now opens the photos and says so (QA 11 Dec №1). Ivan's yes relayed by the coordinator, 11 Dec 10:03"},
+ {"from":"portion|time|Time","to":"portion|button|Time","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"the food page's time field became the Time row that opens the When sheet (Now, the day's meals, another time on the wheels); Ivan approved the P2 pictures, 14 Dec: «гарно»"},
+ {"from":"portion-full|time|Time","to":"portion-full|button|Time","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"the same Time row on a food with its full composition (P2, Ivan 14 Dec: «гарно»)"}
 ]

@@ -3648,12 +3648,26 @@
   "block": "portion",
   "view": "як є"
  },
+ "portion-full|button|Full composition": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
+ },
  "portion-full|button|More": {
   "tab": "food",
   "mode": "log",
   "screen": "portion",
   "block": "portion",
   "view": "як є"
+ },
+ "portion-full|button|Time": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "вдосконалити"
  },
  "portion-full|button|g": {
   "tab": "food",
@@ -3710,6 +3724,20 @@
   "screen": "portion",
   "block": "portion",
   "view": "як є"
+ },
+ "portion|button|Full composition": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
+ },
+ "portion|button|Time": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "вдосконалити"
  },
  "portion|button|g": {
   "tab": "food",
@@ -3955,6 +3983,83 @@
   "screen": "codeSheet",
   "block": "enter code",
   "view": "як є"
+ },
+ "sheet:food when time|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when time",
+  "view": "новий"
+ },
+ "sheet:food when time|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when time",
+  "view": "новий"
+ },
+ "sheet:food when time|button|‹ When": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when time",
+  "view": "новий"
+ },
+ "sheet:food when|button|Another time": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Breakfast": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Lunch": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|New meal": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
+ },
+ "sheet:food when|button|Snack": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfWhenSheet",
+  "block": "food when",
+  "view": "новий"
  },
  "sheet:goals|button|Close": {
   "tab": "food",
