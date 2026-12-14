@@ -47,11 +47,16 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(/correct/i.test(b[0])&&/label/i.test(b[1]),true,JSON.stringify(b));
     await ev(()=>closeSheet());await settle();
   });
-  await t('a time changed to 08:15 is the time the entry gets (495 min)',async()=>{
-    await ev(()=>{const i=document.querySelector('#pf_t');i.value='08:15';i.dispatchEvent(new Event('change',{bubbles:true}))});
+  /* The time is set the way a person sets it since 14 Dec: Time → When →
+     Another time → the wheels → Done (no keyboard). Same stored values. */
+  await t('a time changed to 08:15 is the time the entry gets (495 min), in no meal of its own',async()=>{
+    await pg.tap('#pf_t');await settle();
+    await pg.tap('#scrim [data-w="time"]');await settle();
+    await ev(()=>{document.querySelector('#pfw_h').scrollTop=8*WH_ROW;document.querySelector('#pfw_m').scrollTop=15*WH_ROW});await settle();
+    await pg.tap('#pfw_done');await settle();
     eq(await ev(()=>/08:15/.test(document.querySelector('#pf_add').textContent)),true,'button follows');
     await ev(()=>savePortion());await settle();
-    eq(await ev(()=>ST.food.log.map(x=>x.t)),[495]);
+    eq(await ev(()=>ST.food.log.map(x=>[x.t,x.mid])),[[495,null]]);
   });
   await t('the full composition starts folded',async()=>{
     await open();

@@ -53,7 +53,8 @@ const SCREEN_OF={
   'sheet:profile':'profileSheet','sheet:quick add':'quickAddSheet','sheet:scan':'scanSheet','sheet:stimulus':'stimSheet',
   'sheet:undo import':'undoImportSheet','sheet:discard draft':'mbDiscardSheet','sheet:gym and body':'gymSheet',
   'sheet:workout open':'plans','sheet:plan exercise':'mesoEdit','sheet:plan':'planSheet','sheet:plan move':'planMoveSheet',
-  'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet'
+  'sheet:plan switch':'planSwitchSheet','sheet:plan return':'planReturnSheet',
+  'sheet:food when':'pfWhenSheet','sheet:food when time':'pfWhenSheet'
 };
 /* Where the tab roots and the bar live (ia.md § 1: each present tab page is a mode of its tab, drawn whole). */
 const ROOTS={viewTrain:{tab:'train',mode:'gym'},viewFood:{tab:'food',mode:'log'},viewProg:{tab:'prog',mode:'gym'},

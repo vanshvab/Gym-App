@@ -474,7 +474,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet` |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
-| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `waterSheet`, `mealSheet`, `checkInSheet` |
+| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `waterSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12) |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |
