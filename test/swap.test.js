@@ -68,16 +68,26 @@ t('every candidate of every movement obeys the rule as written',()=>{
   ok(checked>300,'the property looked at only '+checked+' candidates');
 });
 t('a leg press, its machine taken, gets other quad compounds and never a leg extension',()=>{
-  /* Worked out by hand from catalog.js: the leg press is quads, helper
-     glutes, squat family, lengthened grade 1. The hack squat and the belt
-     squat match on all four — the highest score the rule can give — and are
-     staples listed near the top of the catalogue, so both must be offered,
-     and ahead of the back squat, whose extra helper (hamstrings) halves the
-     shared-helper term. */
+  /* Worked out by hand from catalog.js: the leg press is quads, helpers
+     glutes and adductors, squat family, lengthened grade 1. The hack squat
+     and the belt squat match on all four — the highest score the rule can
+     give, 2 + 2 + 2 x 2/2 = 6 — and are staples listed near the top of the
+     catalogue, so both must be offered. Since 14 Dec the back squat matches
+     on all four as well (its hamstrings went, its adductors came: sources.md
+     S20), so it is offered too. */
   const c=A.swapCandidates('s_leg_press').map(x=>x.id);
-  ok(c.includes('s_hack_squat')&&c.includes('s_belt_squat'),'missing the closest ones: '+c);
-  ok(c.indexOf('s_back_squat')<0||c.indexOf('s_back_squat')>c.indexOf('s_hack_squat'),'the back squat ranked above the hack squat');
+  ok(c.includes('s_hack_squat')&&c.includes('s_belt_squat')&&c.includes('s_back_squat'),'missing the closest ones: '+c);
   ok(!c.includes('s_leg_extension'),'an isolation offered for a compound');
+});
+t('a stand-in with the same helpers ranks above one that brings a muscle the original never asked for',()=>{
+  /* By hand from catalog.js: the box squat is quads with one helper, glutes; it is in no stretch
+     family and has no lengthened grade, so only the shared-helper term scores. The Bulgarian split
+     squat (quads, glutes) shares 1 of 1: 2 x 1/1 = 2. The back squat (quads, glutes, adductors)
+     shares 1 of 2: 2 x 1/2 = 1. The back squat is listed first in the catalogue, so only the helper
+     term can put the split squat ahead of it. */
+  const c=A.swapCandidates('s_box_squat',{max:400}).map(x=>x.id);
+  ok(c.includes('s_bulgarian_split_squat')&&c.includes('s_back_squat'),'ASSUMPTION BROKEN: both are candidates for a box squat: '+c.slice(0,12));
+  ok(c.indexOf('s_bulgarian_split_squat')<c.indexOf('s_back_squat'),'the back squat, with its extra helper, ranked above the split squat: '+c.slice(0,12));
 });
 t('a lat pulldown is not replaced by its own grip variation on the same machine',()=>{
   const c=A.swapCandidates('s_lat_pulldown').map(x=>x.id);
