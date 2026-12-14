@@ -134,7 +134,10 @@ t('the PR selection is split whole, and only a PR runs less than everything',()=
   const got=[];for(let i=1;i<=6;i++)got.push(...execFileSync('node',['scripts/ci-shard.js',String(i),'6','--from',f],{cwd:ROOT,encoding:'utf8'}).split('\n').filter(Boolean));
   is(got.slice().sort(),picked.slice().sort(),'every picked test once');
   const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
-  ok(/if \[ "\$\{\{ github\.event_name \}\}" = "pull_request" \]; then\n\s*node scripts\/ci-select\.js/.test(y),'only pull_request goes through ci-select');
+  ok(/if \[ "\$\{\{ github\.event_name \}\}" = "pull_request" \]; then\n(\s*(#.*|base=.*)\n)*\s*node scripts\/ci-select\.js/.test(y),'only pull_request goes through ci-select');
+  /* A docs-only PR is judged by its own change (14 Dec, #25 #28 #33 #35 #37):
+     the base is the main the merge commit sits on, and only for a merge. */
+  ok(/base=\(\); git rev-parse -q --verify HEAD\^2 >\/dev\/null && base=\(--base HEAD\^1\)\n\s*node scripts\/ci-select\.js --map \.ci-impact --head HEAD "\$\{base\[@\]\}"/.test(y),'ci-select gets --base HEAD^1, the main of the PR merge commit');
   ok(/"mode":"full","reason":"\$\{\{ github\.event_name \}\}: always the whole suite"/.test(y),'every other event is full');
   ok(/plan\.outputs\.mode \}\}" = "none" \]; then\n\s*test "\$\{\{ needs\.test\.result \}\}" = "skipped"/.test(y),'skipped shards pass only when the plan picked nothing');
   ok(/schedule:\s*\n\s*- cron:/.test(y),'a nightly full run');
