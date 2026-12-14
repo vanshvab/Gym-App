@@ -1,5 +1,5 @@
 {
- "next": 79,
+ "next": 80,
  "tickets": [
   {
    "n": 76,
@@ -27,6 +27,15 @@
    "base": "d57462397611117f095e85d244d67e725157d931",
    "subject": "docs/team: nutrition (A2) handoff",
    "at": 1797237313457
+  },
+  {
+   "n": 79,
+   "id": "vm-24006-1797237815648",
+   "who": "vm:24006",
+   "head": "34e6630d49446ba6953bbf4158de0a60d8792f19",
+   "base": "d57462397611117f095e85d244d67e725157d931",
+   "subject": "ship.sh goes onto the newest main right before the ticket (Ivan, 14 Dec: fewer conflicts, rule 3), and test/ship-queue.test.js holds under load. Catch-up: the full suite takes half an hour and the ticket was based on the main it was tested on, so a change to the same lines made meanwhile surfaced only in the queue as 'does not apply'. Now ship.sh fetches main again before the ticket; if it moved it rebases onto it and re-runs only what both sides touched (run-tests --changed); a conflict stops there with the files named, nothing queued, commit unchanged, rebase aborted. ship-queue.js submit refuses a commit whose main moved on more than SHIP_MAX_BASE_AGE (1800 s) ago (age = time of main's first commit after its base). test/ship-catchup.test.js (5, real scripts on a scratch repo; mutations catch-up off / age check off each red). ship-queue.test: two full runs side by side on one machine failed it (14 Dec 09:xx): its 'held' queue was alive for only 60 s and a waiter took it while tickets were still being queued, and its state writes were not retried when a waiter wrote first - now the held beat lies an hour ahead and the writes retry on the newest tip; 14/14 with three CPU burners on two cores, ship-catchup 5/5 likewise.",
+   "at": 1797237820582
   }
  ],
  "holder": {
