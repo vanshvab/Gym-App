@@ -27,6 +27,11 @@ function net(plan,seen){
     const who=/anthropic/.test(String(url))?'claude':/deepseek/.test(String(url))?'deepseek':'other';
     const body=opt&&opt.body?JSON.parse(opt.body):null; seen.push({who,body,headers:opt&&opt.headers});
     const p=plan[who];
+    /* As the real Claude Haiku 5.5: a non-default temperature, top_p or top_k
+       is a 400 invalid_request_error on every request
+       (platform.claude.com/docs/en/build-with-claude/thinking). */
+    if(who==='claude'&&body&&((('temperature' in body)&&body.temperature!==1)||(('top_p' in body)&&body.top_p!==0.99)||('top_k' in body)||(('temperature' in body)&&('top_p' in body))))
+      return new Response(JSON.stringify({type:'error',error:{type:'invalid_request_error',message:'temperature: must be 1 for this model'}}),{status:400,headers:{'content-type':'application/json'}});
     if(p==='hang')return new Promise((_,no)=>{const s=opt&&opt.signal;if(s)s.addEventListener('abort',()=>{const e=new Error('aborted');e.name='AbortError';no(e)})});
     if(typeof p==='number')return new Response('{}',{status:p});
     /* An error in the provider's own documented envelope: Anthropic
@@ -60,6 +65,8 @@ t('step 2 asks Claude with an Anthropic base64 image block',async()=>{
   const img=seen[0].body.messages[0].content.find(x=>x.type==='image');
   is(img.source,{type:'base64',media_type:'image/jpeg',data:Buffer.from('a label photo').toString('base64')});
   is(seen[0].headers['anthropic-version'],'2023-06-01');
+  ok(!('temperature' in seen[0].body)&&!('top_p' in seen[0].body)&&!('top_k' in seen[0].body),'no sampling parameter: Haiku 5.5 refuses them');
+  is(r.data.text,ANSWER,'read, not refused');
 });
 t('nothing else is asked: no Workers AI, even when its binding is there',async()=>{
   let ran=0;const seen=[];

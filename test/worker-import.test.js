@@ -40,9 +40,23 @@ function net(url,init){
   const p=PLAN[who];
   if(p==='timeout'){const e=new Error('aborted');e.name='AbortError';return Promise.reject(e)}
   if(typeof p==='number')return Promise.resolve(new Response('{"error":{"message":"upstream said no"}}',{status:p}));
+  /* As the real models behave (both think unless told not to):
+     Claude Haiku 5.5 refuses a non-default temperature/top_p/top_k with a 400,
+     and runs adaptive thinking when the request does not switch it off; the
+     thinking is paid out of max_tokens, and a long read stops on max_tokens
+     after a thinking block (empty text under the default display "omitted")
+     before any text (platform.claude.com/docs/en/build-with-claude/thinking).
+     DeepSeek's thinking mode is on by default; its reasoning arrives as
+     reasoning_content, and when it spends max_tokens content is empty and
+     finish_reason is "length". */
+  if(who==='claude'&&(('temperature' in body&&body.temperature!==1)||('top_p' in body&&body.top_p!==0.99)||'top_k' in body||('temperature' in body&&'top_p' in body)))
+    return Promise.resolve(new Response(JSON.stringify({type:'error',error:{type:'invalid_request_error',message:'temperature: must be 1 for this model'}}),{status:400}));
+  const thinks=!(body.thinking&&body.thinking.type==='disabled');
   const env=who==='claude'
-    ?{content:[{type:'text',text:p}],usage:{input_tokens:3000,output_tokens:1500}}
-    :{choices:[{message:{content:p}}],usage:{prompt_tokens:3000,completion_tokens:1500}};
+    ?(thinks?{content:[{type:'thinking',thinking:'',signature:'EqQBCkYIBRgCIkD'}],stop_reason:'max_tokens',usage:{input_tokens:3000,output_tokens:body.max_tokens}}
+      :{content:[{type:'text',text:p}],stop_reason:'end_turn',usage:{input_tokens:3000,output_tokens:1500}})
+    :(thinks?{choices:[{message:{role:'assistant',content:'',reasoning_content:'The user pasted a program. Let me go through each day...'},finish_reason:'length'}],usage:{prompt_tokens:3000,completion_tokens:body.max_tokens}}
+      :{choices:[{message:{role:'assistant',content:p},finish_reason:'stop'}],usage:{prompt_tokens:3000,completion_tokens:1500}});
   return Promise.resolve(new Response(JSON.stringify(env),{status:200,headers:{'content-type':'application/json'}}));
 }
 const KEYS={AI_IMPORT_KEY:'sk-ant-secret-1',AI_IMPORT_MODEL:'claude-haiku-5-5',DEEPSEEK_API_KEY:'sk-ds-secret-2',DEEPSEEK_MODEL:'deepseek-chat'};
@@ -53,6 +67,22 @@ async function stand(env){
 const P=JSON.stringify(PROGRAM), Wk=JSON.stringify(WORKOUTS);
 
 (async()=>{
+await t('a program pasted from an AI chat is read, not refused as "the reader\'s answer made no sense"',async()=>{
+  /* Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі» … «Імпорт має
+     працювати бездоганно! Завжди!». Both models spent the 6000-token budget
+     thinking and returned no JSON: the route answered {off,reason:'shape'}. */
+  const AI_CHAT='Here is your 3-day full-body program:\n\n**Day 1 — Push**\n1. Bench press — 4 x 6-8, RIR 2\n2. Overhead press — 3 x 8-10\n\n**Day 2 — Pull**\n1. Barbell row — 4 x 8\n2. Pull-ups — 3 x AMRAP\n\nRest 2-3 min between sets.';
+  for(const first of ['deepseek','claude']){
+    const S=await stand(); CALLS=[];
+    PLAN=first==='deepseek'?{deepseek:P}:{deepseek:503,claude:P};
+    const r=await S.call('POST','import/structure',{kind:'program',text:AI_CHAT},S.me);
+    is([r.status,r.data.ok,r.data.reason],[200,true,undefined],first+': ');
+    const asked=CALLS.filter(c=>c.who===first)[0].body;
+    is(asked.thinking,{type:'disabled'},first+' asked with thinking off: ');
+    is(asked.max_tokens,6000,'the cost limit is unchanged: ');
+    ok(!('temperature' in asked)||first==='deepseek','no temperature to Claude');
+  }
+});
 await t('no session: 401, and no provider is asked',async()=>{
   const S=await stand(); CALLS=[];
   is((await S.call('POST','import/structure',{text:'Bench 3x8'})).status,401);

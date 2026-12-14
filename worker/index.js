@@ -479,10 +479,24 @@ function aiContent(claude, prompt, images) {
   });
   return claude ? parts.concat([{ type: 'text', text: prompt }]) : [{ type: 'text', text: prompt }].concat(parts);
 }
+/* Reads that copy, not reason: what is on the page goes into a fixed JSON
+   shape, and the app checks every row itself. Both import models think by
+   default, and the thinking is paid out of max_tokens before a word of the
+   answer exists — Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі»
+   (a pasted program came back "the reader's answer made no sense": the
+   6000-token budget was spent thinking, the JSON came back empty or cut).
+   Each provider's own documented switch turns it off:
+     Claude Haiku 5.5 — thinking is on by default; {type:'disabled'} is
+       accepted at effort high or below (the default effort is medium)
+       https://platform.claude.com/docs/en/build-with-claude/thinking
+     DeepSeek — thinking mode is on by default; {type:'disabled'}
+       https://api-docs.deepseek.com/guides/thinking_mode (as aiCallImage). */
+const AI_NO_THINK = ['import'];
 /* One provider, once. Returns {text,tin,tout} or throws {retry:true} when
    the next provider should be tried instead. opt: {model} to ask a fixed
    model instead of the provider's configured one, {images}, {json} to ask
-   for a JSON object where the provider supports it, {timeout}. */
+   for a JSON object where the provider supports it, {timeout}, {think:false}
+   to switch the model's thinking off. */
 async function aiCall(env, name, prompt, maxTokens, opt) {
   opt = opt || {};
   const up = AI_UP[name], model = opt.model || env[up.model];
@@ -497,10 +511,10 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
       headers: claude
         ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
         : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
-      body: JSON.stringify(claude
-        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }
-        : Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
-            opt.json ? { response_format: { type: 'json_object' } } : {})),
+      body: JSON.stringify(Object.assign(
+        { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
+        opt.think === false ? { thinking: { type: 'disabled' } } : {},
+        !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
     });
     /* 429 and 5xx are this provider having a bad day; 4xx is our request,
        and the next provider would refuse it the same way. */
@@ -571,7 +585,8 @@ async function aiAsk(env, me, kind, prompt, opt) {
   for (const step of steps) {
     try {
       const r = await aiCall(env, step.up, body, maxOut,
-        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout });
+        { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout,
+          think: AI_NO_THINK.includes(kind) ? false : undefined });
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
       await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
@@ -632,7 +647,11 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
         ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
         : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
       body: JSON.stringify(claude
-        ? { model, max_tokens: maxTokens, temperature: 0, messages: [{ role: 'user', content }] }
+        /* No temperature: on Claude Haiku 5.5 a non-default temperature is a
+           400 on every request ("temperature must be 1" on 2023-06-01;
+           https://platform.claude.com/docs/en/build-with-claude/thinking),
+           so the label reader's second step was refused before it read. */
+        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }
         /* DeepSeek's thinking mode is ON by default (effort high): the model
            reasons first, and that reasoning spends max_tokens and the 25 s
            before a word of the answer exists — a label then comes back empty
