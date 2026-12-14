@@ -1,5 +1,5 @@
 {
- "next": 70,
+ "next": 71,
  "tickets": [
   {
    "n": 69,
@@ -9,6 +9,15 @@
    "base": "d8c8e2d75d0270e2e5768e47bb5f36e12a23cb92",
    "subject": "Nutrition fix tests re-derived on the per-day trend of 0f0bfbf",
    "at": 1797214341328
+  },
+  {
+   "n": 70,
+   "id": "vm-27039-1797214907178",
+   "who": "vm:27039",
+   "head": "e23b2e2d4eab43a7817bee51c1e98e4106273547",
+   "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
+   "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
+   "at": 1797214908310
   }
  ],
  "holder": {
