@@ -63,7 +63,8 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   the area's icons, its primary chart series and its key ring or progress (Ivan, 14 Dec: «Можна додати трошки
   кольорових фокусів у дизайн додатка, для спрощення навігації», then «Можна calm»). `ok` / `warn` / `bad` stay the
   only colours that judge; an area hue never marks a state, never colours body text and never fills a surface. Area hues
-  live between sky and pink so they stay apart from `ok` / `warn` / `bad` for colour-blind eyes.
+  live between sky and pink so they stay apart from `ok` / `warn` / `bad` for colour-blind eyes, except Health in Slate,
+  which is cherry by Ivan's decision of 14 Dec («Можна вишневий», «K1 поки») though it sits close to `bad` for those eyes.
 - One control height: 40px rows in tables, 44px tap targets. One corner radius per control family.
 - Icon buttons carry no text label where the icon is clear. Delete is the trash icon and always asks to confirm —
   except a set in the live workout: it goes at once and the island offers Undo (`delKey(…, undoText)`).
