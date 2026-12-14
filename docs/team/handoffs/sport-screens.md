@@ -12,7 +12,12 @@ main on 14 Dec (palettes #53, radar #59, food #56/#62, water #57, plans #61) and
   sparkline's steps have square ends; the muscle bars and the share bar are 2 px corners, not capsules; the change
   badge is a 6 px corner, not a pill; Current / All is the kit's segmented control, not pill chips. `trend.test.js`
   counts round shapes in both cards (SVG circles/ellipses, rects and boxes with a radius of half their short side or
-  more, pseudo-elements) and fails on one. The (i) glyph is the app's info icon and stays.
+  more, pseudo-elements, and the round bullet that was in the headline's «● N records», now «▪») and fails on one.
+  The (i) glyph is the app's info icon and stays.
+- Speed: CI's perf-budget found Analytics (old design, en) at 3.0 copies of the state against a budget of 3. The
+  record pass (`trdRecords`) now walks the rep counts once per session instead of every key per key, copies
+  nothing on a day with one session, and reads only the movements trained in the period shown; `trend.test.js`
+  holds it equal to liftNewBests over the year and for three periods.
 
 - Trend (`progTrendHTML` in `ui/screen-progress.js`, interface zone, edited with the coordinator's leave):
   a metric switch (Sets, Stim reps, Volume, Workouts, Time) and a period switch (4 wk, 12 wk, 6 mo, 1 yr), both the

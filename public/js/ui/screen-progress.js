@@ -51,9 +51,12 @@ const PRANGE=()=>TRD_PER[TRDPER()].by==='m'?'m':'w';
    top set than everything before it; a heavier weight for a rep count already done), in one pass per movement.
    «Before» a session is every other session up to its day, the same day's included, as liftBests reads it.
    Calling liftNewBests for each session of half a year took a third of a second on a slowed phone. */
-function trdRecords(){
+function trdRecords(since){
+  /* only the movements trained on or after `since` can carry a record the period shows; the rest are skipped */
+  const want=since?{}:null;
+  if(want)(ST.sessions||[]).forEach(s=>{if(s&&s.date>=since)(s.entries||[]).forEach(en=>{if(en&&en.exId)want[en.exId]=1})});
   const by={};
-  (ST.sessions||[]).forEach(s=>{if(!s||!s.date)return;(s.entries||[]).forEach(en=>{if(!en||!en.exId)return;
+  (ST.sessions||[]).forEach(s=>{if(!s||!s.date)return;(s.entries||[]).forEach(en=>{if(!en||!en.exId||(want&&!want[en.exId]))return;
     const sets=(en.sets||[]).filter(x=>isWork(x)&&x.reps>0&&x.w>=0);
     (by[en.exId]=by[en.exId]||[]).push({s,sets})})});
   const out={};                                       // session id → [{exId,n}]
@@ -70,13 +73,19 @@ function trdRecords(){
       const seen=new Map();list.forEach(r=>{const k=r.s.id||r.s;if(!seen.has(k))seen.set(k,{s:r.s,sets:[]});seen.get(k).sets.push(...r.sets)});
       const sess=[...seen.values()];
       sess.forEach(me=>{
-        const before={top:topW,ex:Object.assign({},exact)};
-        sess.forEach(o=>{if(o!==me)o.sets.forEach(x=>add(before,x))});
-        if(before.top==null){return}                 // a first time is not a record
-        const after={top:before.top,ex:Object.assign({},before.ex)};me.sets.forEach(x=>add(after,x));
-        let n=after.top>before.top?1:0;
-        const bestFrom=(ex,k)=>{let m=null;Object.keys(ex).forEach(r=>{if(+r>=k&&(m==null||ex[r]>m))m=ex[r]});return m};
-        Object.keys(after.ex).forEach(k=>{if(before.ex[k]==null)return;const a=bestFrom(after.ex,+k),b=bestFrom(before.ex,+k);if(a>b)n++});
+        /* «before»: the days before, plus the other sessions of this day (no copy when there are none) */
+        let bex=exact,btop=topW;
+        if(sess.length>1){const acc={top:topW,ex:Object.assign({},exact)};sess.forEach(o=>{if(o!==me)o.sets.forEach(x=>add(acc,x))});bex=acc.ex;btop=acc.top}
+        if(btop==null){return}                       // a first time is not a record
+        let n=0,myTop=null;me.sets.forEach(x=>{const w=x.w||0;if(myTop==null||w>myTop)myTop=w});
+        if(myTop!=null&&myTop>btop)n=1;
+        /* for each rep count done before: the heaviest for that many reps or more, before against with this
+           session — one walk down the rep counts, both sides at once */
+        const ks=Object.keys(bex).map(Number).sort((x,y)=>y-x), ms=me.sets.map(x=>[+x.reps,x.w||0]).sort((x,y)=>y[0]-x[0]);
+        let bm=null,mb=null,mi=0;
+        ks.forEach(k=>{if(bm==null||bex[k]>bm)bm=bex[k];
+          while(mi<ms.length&&ms[mi][0]>=k){if(mb==null||ms[mi][1]>mb)mb=ms[mi][1];mi++}
+          if(mb!=null&&mb>bm)n++});
         if(n){const id=me.s.id;(out[id]=out[id]||[]).push({exId,n})}
       });
       sess.forEach(o=>o.sets.forEach(x=>{const w=x.w||0;if(topW==null||w>topW)topW=w;if(exact[x.reps]==null||w>exact[x.reps])exact[x.reps]=w}));
@@ -96,10 +105,10 @@ function trdRow(a,b,cur,mon,rec){
 /* The columns of a period, oldest first, with one more before the first: the change of the first column
    is read against it, and it is never drawn. */
 function trdRows(per){
-  const P=TRD_PER[per], out=[], rec=trdRecords();
-  if(P.by==='w'){const st=weekStart(today());for(let i=P.n;i>=0;i--){const a=addDays(st,-7*i);out.push(trdRow(a,addDays(a,7),i===0,null,rec))}}
-  else{const now=new Date(today()+'T12:00:00');
-    for(let i=P.n;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+  const P=TRD_PER[per], out=[], now=new Date(today()+'T12:00:00'), st=weekStart(today());
+  const first=P.by==='w'?addDays(st,-7*P.n):iso(new Date(now.getFullYear(),now.getMonth()-P.n,1)), rec=trdRecords(first);
+  if(P.by==='w'){for(let i=P.n;i>=0;i--){const a=addDays(st,-7*i);out.push(trdRow(a,addDays(a,7),i===0,null,rec))}}
+  else{for(let i=P.n;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);
       out.push(trdRow(iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,1)),i===0,d,rec))}}
   return out;
 }
@@ -174,7 +183,7 @@ function trdHead(rows,i,met,by,picked){
   }
   const f=[['sets',t('trend.sets',{n:r.sets})],['stim',r.rated?t('trend.stimF',{n:r.stim}):t('trend.stimNone')],['vol',t('trend.volF',{v:trdKg(r.vol)})],
     ['n',t('trend.workouts',{n:r.n})],['dur',trdHM(r.dur)]].filter(x=>x[0]!==met);
-  const pr=r.prs?'<span class="tndpr">● '+esc(t('trend.records',{n:r.prs}))+'</span>':'';
+  const pr=r.prs?'<span class="tndpr">▪ '+esc(t('trend.records',{n:r.prs}))+'</span>':'';
   return'<div class="tndwhen">'+esc(when)+'</div><div class="tndbig">'+big+'</div><div class="tndline">'+line+pr+'</div>'+
     '<div class="tndfacts">'+f.map(x=>'<span>'+esc(x[1])+(x[0]==='stim'?abbrInfo('STIM'):'')+'</span>').join('')+'</div>';
 }

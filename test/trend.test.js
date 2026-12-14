@@ -158,6 +158,13 @@ function csvWeek(a){
     });
     ok(r.total>20,'precondition: the year has records ('+r.total+')');
     ok(!r.nb,r.nb+' sessions differ: '+r.bad.join('; '));
+    /* the chart asks only for its period (trdRecords(first day)): every session from that day on says the same */
+    const p=await pg.evaluate(()=>{const all=trdRecords(),bad=[];let n=0;
+      ['2026-02-09','2025-11-03','2025-05-01'].forEach(since=>{const part=trdRecords(since);
+        ST.sessions.filter(s=>s.date>=since).forEach(s=>{const a=JSON.stringify(all[s.id]||[]),b=JSON.stringify(part[s.id]||[]);if(a!=='[]')n++;if(a!==b)bad.push(since+' '+s.date+' '+a+' / '+b)})});
+      return{bad:bad.slice(0,5),nb:bad.length,n}});
+    ok(p.n>20,'precondition: sessions with records inside the periods ('+p.n+')');
+    ok(!p.nb,p.nb+' differ when only the period is asked: '+p.bad.join('; '));
   });
 
   /* ---- the finger ---- */
@@ -294,7 +301,9 @@ function csvWeek(a){
      rounded cap is a line, not a shape; the (i) glyph is the app's one info icon and is counted apart. */
   await t('no circles in Trend or Progress by exercise (Ivan: «не кругами»)',async()=>{
     await pg.evaluate(()=>{ST.settings.exProgAll=true;save();render()});await P.settled();
-    await pg.evaluate(()=>{const c=document.querySelector('#progtrend');trdShow(c,5)});await P.settled();
+    await pg.evaluate(()=>{trdMetric('sets',null);progRange('12w',null)});await P.settled();
+    /* read a week that set records, so the headline's records line is drawn too */
+    await pg.evaluate(()=>{const c=document.querySelector('#progtrend'),st=trdState(c);const i=st.rows.findIndex((r,k)=>k>0&&r.prs);trdShow(c,i>0?i:5)});await P.settled();
     const r=await pg.evaluate(()=>{
       const out=[];let shapes=0;
       for(const e of document.querySelectorAll('#progtrend *, #progex *')){
@@ -311,10 +320,14 @@ function csvWeek(a){
           const rad=Math.max(...['TopLeft','TopRight','BottomLeft','BottomRight'].map(k=>parseFloat(cs['border'+k+'Radius'])||0));
           if(rad>0){shapes++;if(rad>=Math.min(w,h)/2-0.01)out.push((typeof e.className==='string'?e.className:tg)+(ps||'')+' r'+rad+' on '+Math.round(w)+'×'+Math.round(h))}}
       }
-      return{out,shapes,rec:document.querySelectorAll('#progtrend .tndrec').length,seg:document.querySelectorAll('#expscope [role=tab]').length,
+      /* a round glyph in the text is a circle too (the headline said «● 3 records») */
+      const tx=(document.querySelector('#progtrend').textContent+document.querySelector('#progex').textContent).match(/[●•○◦⬤◯]/g);
+      if(tx)out.push('glyphs '+tx.join(''));
+      return{out,shapes,rec:document.querySelectorAll('#progtrend .tndrec').length,prLine:!!document.querySelector('#progtrend .tndpr'),seg:document.querySelectorAll('#expscope [role=tab]').length,
         chips:document.querySelectorAll('#progtrend .k-chip, #progtrend .pill, #expscope .k-chip').length}});
     ok(r.shapes>20,'precondition: the cards are drawn with their shapes ('+r.shapes+')');
     ok(r.rec>0,'precondition: record marks are on the chart');
+    ok(r.prLine,'precondition: the headline reads a week with records');
     eq(r.seg,2,'Current / All is the segmented control');
     eq(r.chips,0,'pill chips over the cards');
     ok(!r.out.length,r.out.length+' round: '+r.out.join(' | '));
