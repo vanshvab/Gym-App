@@ -3,6 +3,18 @@
 The history of this area before Claude Code is in `food-design-d.md`.
 
 ## State (14 Dec 2026)
+- Opening the app after it was closed on Add food (Ivan, 14 Dec: «Коли входжу в апку, у мене висить така хрінь» — an
+  "Add food" title over nothing). Cause: `viewPortion` kept its food and choices only in `PF`/`PFST`, lost when iOS
+  stops the app; core/resume.js puts the stack back and the page drew `uiScreen({title:'Додати їжу',body:''})`.
+  Fix: `openPortion` goes `go('portion',{f,st:PFST})` (PFST is the same object the page edits, so `saveUI` keeps it
+  as it is when hidden); `pfRestore()` draws it again from the entry. A record with no food (kept before the fix)
+  drops the `portion|search` levels and draws what is under (`navDropDead`). Same for New meal (`mealedit`, `{me:ME}`,
+  `meRestore`, the form draft refills). Test `test/food-resume.test.js` (7 cases, each of three defects put back
+  turned it red).
+- Open, other zones: `newEx` (training, NX) draws a blank page after a restart; `garmin` (import) stays on its
+  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`). Ours: `recipe` editing an existing dish comes back
+  as "New dish" (RC default) — not blank, but the dish context is lost.
+
 - Food page: when a food is eaten (Ivan, 14 Dec: «Намає вибору додати у сніданок чи вечерю чи щось інше. Лише на
   зараз. Було б гарно по кліку обирати.» — «по кліку на той час повинна бути вибірка. Чи на зараз, чи на якийсь інший
   час, чи у сніданок, вечерю, обід, чи та інший прийом.»; on the P2 pictures: «гарно»).
