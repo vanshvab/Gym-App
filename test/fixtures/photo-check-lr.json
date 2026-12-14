@@ -1,0 +1,673 @@
+{
+ "range": {
+  "re": "^[L-Rl-r]",
+  "label": "L–R: movements whose English name starts with L to R"
+ },
+ "auditor": "Claude Code audit 14 Dec",
+ "checked": "2026-12-14",
+ "how": "both frames looked at against catalogue row and technique text",
+ "source": "free-exercise-db (public domain) @ f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
+ "items": {
+  "s_machine_chest_press": {
+   "photo": "Machine_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_pec_deck": {
+   "photo": "Butterfly",
+   "verdict": "ok"
+  },
+  "s_pull_up": {
+   "photo": "Pullups",
+   "verdict": "ok"
+  },
+  "s_lat_pulldown": {
+   "photo": "Wide-Grip_Lat_Pulldown",
+   "verdict": "ok"
+  },
+  "s_pendlay_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bent_Over_Barbell_Row",
+   "note": "torso about 45 degrees with the bar hanging between reps: a bent-over row, not rowed from the floor with the torso level"
+  },
+  "s_leg_press": {
+   "photo": "Leg_Press",
+   "verdict": "ok"
+  },
+  "s_leg_extension": {
+   "photo": "Leg_Extensions",
+   "verdict": "ok"
+  },
+  "s_romanian_deadlift": {
+   "photo": "Romanian_Deadlift",
+   "verdict": "ok",
+   "note": "first frame enlarged: bar at the knee, soft knees, hips back"
+  },
+  "s_lying_leg_curl": {
+   "photo": "Lying_Leg_Curls",
+   "verdict": "ok"
+  },
+  "s_overhead_press": {
+   "photo": "Standing_Military_Press",
+   "verdict": "ok"
+  },
+  "s_lateral_raise": {
+   "photo": "Side_Lateral_Raise",
+   "verdict": "ok"
+  },
+  "s_machine_lateral_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Side_Lateral_Raise",
+   "note": "standing dumbbell raise, no machine"
+  },
+  "s_reverse_pec_deck": {
+   "photo": "Reverse_Machine_Flyes",
+   "verdict": "ok"
+  },
+  "s_neck_curl": {
+   "photo": "Lying_Face_Up_Plate_Neck_Resistance",
+   "verdict": "ok"
+  },
+  "s_neck_extension": {
+   "photo": "Lying_Face_Down_Plate_Neck_Resistance",
+   "verdict": "ok"
+  },
+  "s_neck_lateral_flexion": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Isometric_Neck_Exercise_-_Sides",
+   "note": "standing, a hand pushing on the side of the head: a manual isometric, no plate and not lying on the side"
+  },
+  "s_preacher_curl": {
+   "photo": "Machine_Preacher_Curls",
+   "verdict": "ok"
+  },
+  "s_overhead_cable_extension": {
+   "photo": "Cable_Rope_Overhead_Triceps_Extension",
+   "verdict": "ok"
+  },
+  "s_plank": {
+   "photo": "Plank",
+   "verdict": "ok"
+  },
+  "s_low_incline_barbell_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+   "note": "bench at about 45 degrees: the standard incline press, not the 15-30 degree low incline"
+  },
+  "s_low_incline_dumbbell_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Incline_Dumbbell_Press",
+   "note": "bench at about 45 degrees: the standard incline press, not the 15-30 degree low incline"
+  },
+  "s_neutral_grip_dumbbell_press": {
+   "photo": "Dumbbell_Bench_Press_with_Neutral_Grip",
+   "verdict": "ok"
+  },
+  "s_pause_bench_press": {
+   "photo": "Barbell_Bench_Press_-_Medium_Grip",
+   "verdict": "ok",
+   "note": "a pause cannot be seen in two frames; same lift, bar on the chest"
+  },
+  "s_reverse_grip_bench_press": {
+   "photo": "Reverse_Triceps_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_low_to_high_cable_fly": {
+   "photo": "Low_Cable_Crossover",
+   "verdict": "ok"
+  },
+  "s_push_up": {
+   "photo": "Pushups",
+   "verdict": "ok"
+  },
+  "s_ring_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pushups",
+   "note": "a push-up on the floor, no rings"
+  },
+  "s_neutral_grip_pull_up": {
+   "photo": "V-Bar_Pullup",
+   "verdict": "ok",
+   "note": "V-handle over the bar, palms facing; same grip"
+  },
+  "s_neutral_grip_lat_pulldown": {
+   "photo": "V-Bar_Pulldown",
+   "verdict": "ok"
+  },
+  "s_reverse_grip_lat_pulldown": {
+   "photo": "Underhand_Cable_Pulldowns",
+   "verdict": "ok"
+  },
+  "s_reverse_grip_barbell_row": {
+   "photo": "Reverse_Grip_Bent-Over_Rows",
+   "verdict": "ok"
+  },
+  "s_meadows_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "One-Arm_Long_Bar_Row",
+   "note": "stands along the bar and grips the shaft inside the plate: a one-arm landmine row, not the Meadows row (side-on, grip on the sleeve end)"
+  },
+  "s_machine_high_row": {
+   "photo": "Leverage_High_Row",
+   "verdict": "ok"
+  },
+  "s_machine_low_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Cable_Rows",
+   "note": "a seated cable row, no machine"
+  },
+  "s_renegade_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Alternating_Renegade_Row",
+   "note": "kettlebells, not dumbbells"
+  },
+  "s_rack_pull": {
+   "photo": "Rack_Pulls",
+   "verdict": "ok"
+  },
+  "s_machine_pullover": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_negative_pull_up": {
+   "photo": "Pullups",
+   "verdict": "ok",
+   "note": "the lowering half is the same path"
+  },
+  "s_machine_shrug": {
+   "photo": "Leverage_Shrug",
+   "verdict": "ok"
+  },
+  "s_prone_y_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Raise",
+   "note": "standing, dumbbells raised with bent elbows; no bench and no Y"
+  },
+  "s_prone_t_raise": {
+   "photo": "Dumbbell_Lying_Rear_Lateral_Raise",
+   "verdict": "ok"
+  },
+  "s_neck_harness_extension": {
+   "photo": "Seated_Head_Harness_Neck_Resistance",
+   "verdict": "ok"
+  },
+  "s_neck_flexion_machine": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_Face_Up_Plate_Neck_Resistance",
+   "note": "a plate on the forehead lying on a bench, no machine"
+  },
+  "s_neck_extension_machine": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Head_Harness_Neck_Resistance",
+   "note": "a head harness with a hanging plate, no machine"
+  },
+  "s_neck_lateral_machine": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Isometric_Neck_Exercise_-_Sides",
+   "note": "standing manual isometric, no machine"
+  },
+  "s_partner_neck_flexion": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Isometric_Neck_Exercise_-_Front_And_Back",
+   "note": "self-resisted with the lifter's own hands, no partner"
+  },
+  "s_partner_neck_extension": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Isometric_Neck_Exercise_-_Front_And_Back",
+   "note": "self-resisted with the lifter's own hands, no partner"
+  },
+  "s_partner_neck_lateral_flexion": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Isometric_Neck_Exercise_-_Sides",
+   "note": "self-resisted with the lifter's own hand, no partner"
+  },
+  "s_lying_head_lift": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_Face_Up_Plate_Neck_Resistance",
+   "note": "head off the end of a bench holding a plate; this movement is unloaded with the head starting on the floor"
+  },
+  "s_leaning_lateral_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "One-Arm_Side_Laterals",
+   "note": "stands upright holding a bench, no lean away"
+  },
+  "s_lying_lateral_raise": {
+   "photo": "Lying_One-Arm_Lateral_Raise",
+   "verdict": "ok",
+   "note": "side-lying on a flat bench rather than an incline; same raise"
+  },
+  "s_machine_shoulder_press": {
+   "photo": "Machine_Shoulder_Military_Press",
+   "verdict": "ok"
+  },
+  "s_push_press": {
+   "photo": "Push_Press",
+   "verdict": "ok",
+   "note": "the frames show the rack and the dip, not the lockout"
+  },
+  "s_landmine_press": {
+   "photo": "Single-Arm_Linear_Jammer",
+   "verdict": "ok"
+  },
+  "s_pike_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Handstand_Push-Ups",
+   "note": "a handstand push-up against the wall"
+  },
+  "s_plate_front_raise": {
+   "photo": "Front_Plate_Raise",
+   "verdict": "ok"
+  },
+  "s_rear_delt_fly": {
+   "photo": "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench",
+   "verdict": "replaced",
+   "was": "Reverse_Flyes",
+   "note": "the old photo was chest-supported on an incline bench (Chest Supported Rear Delt Fly); this one is standing bent over, forehead resting on a bench top"
+  },
+  "s_rear_delt_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Rear_Delt_Row",
+   "note": "a barbell, not dumbbells"
+  },
+  "s_rope_hammer_curl": {
+   "photo": "Cable_Hammer_Curls_-_Rope_Attachment",
+   "verdict": "ok"
+  },
+  "s_lying_cable_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_Cable_Curl",
+   "note": "feet to the stack, upper arms at the sides, curl to the chest; this movement has the upper arms overhead and curls to the forehead"
+  },
+  "s_machine_biceps_curl": {
+   "photo": "Machine_Bicep_Curl",
+   "verdict": "ok"
+  },
+  "s_rope_pushdown": {
+   "photo": "Triceps_Pushdown_-_Rope_Attachment",
+   "verdict": "ok"
+  },
+  "s_reverse_grip_pushdown": {
+   "photo": "Reverse_Grip_Triceps_Pushdown",
+   "verdict": "ok"
+  },
+  "s_overhead_dumbbell_extension": {
+   "photo": "Seated_Triceps_Press",
+   "verdict": "ok"
+  },
+  "s_overhead_ez_bar_extension": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Overhead_Barbell_Triceps_Extension",
+   "note": "the bar reads as a straight barbell; an EZ bar cannot be seen"
+  },
+  "s_machine_triceps_dip": {
+   "photo": "Dip_Machine",
+   "verdict": "ok"
+  },
+  "s_reverse_wrist_curl": {
+   "photo": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench",
+   "verdict": "ok"
+  },
+  "s_reverse_curl": {
+   "photo": "Reverse_Barbell_Curl",
+   "verdict": "ok"
+  },
+  "s_plate_pinch": {
+   "photo": "Plate_Pinch",
+   "verdict": "ok"
+  },
+  "s_low_bar_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Squat",
+   "note": "high bar, upright torso"
+  },
+  "s_pause_squat": {
+   "photo": "Barbell_Squat",
+   "verdict": "ok",
+   "note": "a pause cannot be seen in two frames; same squat"
+  },
+  "s_reverse_lunge": {
+   "photo": "Dumbbell_Rear_Lunge",
+   "verdict": "ok"
+  },
+  "s_pendulum_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hack_Squat",
+   "note": "a hack squat sled, not a pendulum"
+  },
+  "s_reverse_hack_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hack_Squat",
+   "note": "back to the pad: the ordinary hack squat"
+  },
+  "s_machine_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_Machine_Squat",
+   "note": "a lying squat machine, lifter on the back; not a standing lever squat with the load on the shoulders"
+  },
+  "s_pistol_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_Pistol_Squat",
+   "note": "a kettlebell held at the chest: a loaded pistol, not the bodyweight one"
+  },
+  "s_narrow_stance_leg_press": {
+   "photo": "Narrow_Stance_Leg_Press",
+   "verdict": "ok"
+  },
+  "s_landmine_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_reverse_nordic_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_nordic_curl": {
+   "photo": "Natural_Glute_Ham_Raise",
+   "verdict": "ok",
+   "note": "kneeling, ankles anchored, lowered to the floor"
+  },
+  "s_machine_hip_thrust": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Hip_Thrust",
+   "note": "a barbell, no machine"
+  },
+  "s_machine_glute_kickback": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Glute_Kickback",
+   "note": "on all fours on the floor, no machine"
+  },
+  "s_reverse_hyperextension": {
+   "photo": "Reverse_Hyperextension",
+   "verdict": "ok"
+  },
+  "s_lateral_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lateral_Bound",
+   "note": "a bodyweight lateral bound, no dumbbells and no lunge"
+  },
+  "s_leg_press_calf_raise": {
+   "photo": "Calf_Press_On_The_Leg_Press_Machine",
+   "verdict": "ok"
+  },
+  "s_leg_press_calf_jump": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_machine_crunch": {
+   "photo": "Ab_Crunch_Machine",
+   "verdict": "ok"
+  },
+  "s_reverse_crunch": {
+   "photo": "Reverse_Crunch",
+   "verdict": "ok"
+  },
+  "s_russian_twist": {
+   "photo": "Russian_Twist",
+   "verdict": "ok"
+  },
+  "s_low_to_high_cable_woodchop": {
+   "photo": "Standing_Cable_Lift",
+   "verdict": "ok"
+  },
+  "s_pallof_press": {
+   "photo": "Pallof_Press",
+   "verdict": "ok"
+  },
+  "s_lying_leg_raise": {
+   "photo": "Flat_Bench_Lying_Leg_Raise",
+   "verdict": "ok",
+   "note": "on a flat bench rather than the floor; same straight-leg raise"
+  },
+  "s_l_sit": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_landmine_rotation": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Landmine_180s",
+   "note": "arms straight, the bar swung hip to hip (the Landmine 180); this movement holds the bar at the chest"
+  },
+  "s_rotary_torso_machine": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_oblique_crunch": {
+   "photo": "Oblique_Crunches_-_On_The_Floor",
+   "verdict": "ok"
+  },
+  "s_mountain_climber": {
+   "photo": "Mountain_Climbers",
+   "verdict": "ok"
+  },
+  "s_landmine_row": {
+   "photo": "Bent_Over_Two-Arm_Long_Bar_Row",
+   "verdict": "replaced",
+   "was": "One-Arm_Long_Bar_Row",
+   "note": "the old photo was one arm beside the bar; this one stands astride the bar, anchor behind, two hands behind the plate"
+  },
+  "s_prone_external_rotation": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "External_Rotation",
+   "note": "side-lying with the elbow at the side, not face down with the arm out"
+  },
+  "s_ninety_ninety_external_rotation": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "External_Rotation_with_Cable",
+   "note": "elbow at the side, not raised to shoulder height"
+  },
+  "s_leg_raise_parallel_bars": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Knee_Hip_Raise_On_Parallel_Bars",
+   "note": "knees bent to 90 degrees: the knee raise, not the straight-leg raise"
+  },
+  "s_l_sit_hold": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_landmine_180": {
+   "photo": "Landmine_180s",
+   "verdict": "ok"
+  },
+  "s_landmine_squat_and_press": {
+   "photo": "Landmine_Linear_Jammer",
+   "verdict": "ok",
+   "note": "a jammer handle on the bar end; same squat into a press"
+  },
+  "s_lateral_box_jump": {
+   "photo": "Lateral_Box_Jump",
+   "verdict": "ok"
+  },
+  "s_lateral_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lateral_Bound",
+   "note": "a lateral bound (a jump), not a side squat"
+  },
+  "s_lying_knee_raise": {
+   "photo": "Leg_Pull-In",
+   "verdict": "replaced",
+   "was": "Flat_Bench_Lying_Leg_Raise",
+   "note": "the old photo had straight legs on a bench; this one lies on the floor and pulls the knees to the chest"
+  },
+  "s_muscle_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Muscle_Up",
+   "note": "feet on the floor reaching for low rings; the lifter never gets over the rings or a bar"
+  },
+  "s_one_arm_push_up": {
+   "photo": "Single-Arm_Push-Up",
+   "verdict": "ok"
+  },
+  "s_overhead_cable_curl": {
+   "photo": "Overhead_Cable_Curl",
+   "verdict": "ok"
+  },
+  "s_overhead_dumbbell_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Lunges",
+   "note": "dumbbells at the sides, none overhead"
+  },
+  "s_overhead_plate_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Front_Plate_Raise",
+   "note": "the plate stops at head height in front; this movement finishes overhead"
+  },
+  "s_overhead_squat": {
+   "photo": "Overhead_Squat",
+   "verdict": "ok"
+  },
+  "s_partial_glute_bridge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Glute_Bridge",
+   "note": "the first frame has the hips on the floor: the full bridge, not the top range"
+  },
+  "s_pinwheel_curl": {
+   "photo": "Cross_Body_Hammer_Curl",
+   "verdict": "ok"
+  },
+  "s_plank_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Push_Up_to_Side_Plank",
+   "note": "a push-up on the hands, no forearm plank"
+  },
+  "s_plate_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Reverse_Plate_Curls",
+   "note": "palms-down grip on the face of the plate: the reverse plate curl"
+  },
+  "s_power_clean": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Power_Clean",
+   "note": "the start and the second pull on the toes; no catch on the shoulders (reads as a clean pull)"
+  },
+  "s_power_snatch": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Power_Snatch",
+   "note": "the start and the second pull; no catch overhead (reads as a snatch pull)"
+  },
+  "s_press_under": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_reverse_grip_concentration_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Concentration_Curls",
+   "note": "palm up: the ordinary concentration curl"
+  },
+  "s_reverse_plank": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_ring_dip": {
+   "photo": "Ring_Dips",
+   "verdict": "ok"
+  },
+  "s_ring_pull_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pullups",
+   "note": "a pull-up bar, no rings"
+  },
+  "s_reverse_grip_incline_bench_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_neutral_grip_incline_dumbbell_press": {
+   "photo": "Hammer_Grip_Incline_DB_Bench_Press",
+   "verdict": "added",
+   "note": "incline bench, palms facing each other"
+  },
+  "s_landmine_chest_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_mixed_grip_pull_up": {
+   "photo": "Mixed_Grip_Chin",
+   "verdict": "added",
+   "note": "one hand over, one under the bar, enlarged and checked"
+  },
+  "s_lying_triceps_extension_to_close_grip_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_landmine_romanian_deadlift": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_marching_glute_bridge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_mobility": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_rowing_machine": {
+   "photo": "Rowing_Stationary",
+   "verdict": "added",
+   "note": "an air rowing machine"
+  },
+  "s_running": {
+   "photo": "Trail_Running_Walking",
+   "verdict": "added",
+   "note": "running outdoors"
+  }
+ }
+}
