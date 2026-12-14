@@ -204,14 +204,9 @@ strings('food',{
                      many:'{n} продуктів сьогодні без частини макросів — ці суми нижчі за реальні.',
                      other:'{n} продукту сьогодні без частини макросів — ці суми нижчі за реальні.'}},
 
-  /* the water card's week: one column per day, a tap opens that day */
-  waterAvgLab:  {en:{one:'average of {n} finished day', other:'average of {n} finished days'},
-                 uk:{one:'середнє за {n} завершений день', few:'середнє за {n} завершені дні',
-                     many:'середнє за {n} завершених днів', other:'середнє за {n} завершеного дня'}},
-  waterHitVal:  ['{hit} of {n}', '{hit} з {n}'],
-  waterHitLab:  ['goal reached', 'ціль досягнуто'],
-  waterBarDay:  ['{day}: {v} {u}. Open this day', '{day}: {v} {u}. Відкрити цей день'],
-  waterBarNone: ['{day}: nothing logged. Open this day', '{day}: нічого не записано. Відкрити цей день'],
+  /* the water card's week: one thin bar per day, a tap shows its figure (the line under the bars opens the day) */
+  waterBarDay:  ['{day}: {v} {u}', '{day}: {v} {u}'],
+  waterBarNone: ['{day}: nothing logged', '{day}: нічого не записано'],
   waterLeft:    ['{v} {u} left', '{v} {u} лишилось'],
   waterOver:    ['{v} {u} over the goal', '{v} {u} понад ціль'],
   waterUnitMl:  ['ml', 'мл'],
@@ -219,7 +214,6 @@ strings('food',{
   stratNoWeight:['No weigh-ins in the last 30 days, so the kilograms a week cannot be worked out yet. Weigh yourself and they appear here.',
                  'Зважувань за останні 30 днів немає, тож кілограмів на тиждень поки не порахувати. Зважся — і вони зʼявляться тут.'],
   stratLogWeight:['Log weight', 'Записати вагу'],
-  waterToday:   ['Today', 'Сьогодні'],
   waterUnits:   ['Units', 'Одиниці'],
   waterGoalLbl: ['Goal, {u}', 'Ціль, {u}'],
   waterServeLbl:['Serving, {u}', 'Порція, {u}'],

@@ -18,15 +18,15 @@
    Expected, worked out by hand:
      at 20:21 — days with an entry that are over: Thu, Fri, Sat
        average 4250 / 3 = 1416.7 ml → 1417; goal 2950; reached on 0
-       "1 417 мл | середнє за 3 завершені дні | 0 з 3 | ціль досягнуто"
-       "1,417 ml | average of 3 finished days | 0 of 3 | goal reached"
+       "У середньому 1 417 мл · Ціль 0 з 3 днів" / "Avg 1,417 ml · Goal 0 of 3 days"
      at 23:30 — Sunday's bedtime has passed, Sunday joins:
        average 4750 / 4 = 1187.5 ml → 1188; "з 4 днів"
      with bedtime at 00:30 (after midnight), at 23:30 Sunday is still open:
        back to the three-day line.
 
-   Also: tapping Thursday's column opens Thursday on the whole food screen
-   (the card reads 1 500 and the column carries aria-current); the macro week
+   Since 13 Dec (variant A) a bar shows its figure on a tap, in the line under the bars, and that line opens the
+   day. So: tapping Thursday's bar shows 1 500 мл; tapping the line opens Thursday on the whole food screen
+   (the card reads 1 500 and the bar carries aria-current); the macro week
    on the dashboard opens its day the same way; a past day with a supplement
    stack and nothing ticked says "не відмічено" instead of "0 / 1".
 
@@ -56,18 +56,23 @@ async function run(lang,clock,bed){
   }
   await p.page.evaluate('pickDay(today())');
   out.log=await p.value('JSON.stringify(ST.water.log)');
-  out.sum=await p.page.evaluate(()=>{const e=document.querySelectorAll('.wsum .wstat b, .wsum .wstat span');return e.length?[...e].map(x=>x.textContent.replace(/\s/g,' ')).join('|'):null});
-  out.cols=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>({v:b.querySelector('.wdv').textContent,
+  out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wwk div.wsum');return e?e.textContent.replace(/\s/g,' '):null});
+  out.cols=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>({lab:b.getAttribute('aria-label'),
     today:b.classList.contains('today'),cur:b.getAttribute('aria-current'),fill:!!b.querySelector('.wdf'),hit:b.classList.contains('hit'),h:(b.querySelector('.wdf')||{style:{}}).style.height||'',line:getComputedStyle(b.querySelector('.wdt')).backgroundImage})));
-  /* a day at the goal, and one past it: both full, marked */
+  /* a day at the goal, and one past it: both full, in the ok tone */
   await p.page.evaluate('ST.water.log[addDays(today(),-6)]=2950;ST.water.log[addDays(today(),-5)]=3300;render()');
-  out.hitDay=await p.page.evaluate(()=>{const b=document.querySelectorAll('.wweek .wd');const r=[0,1].map(i=>{const f=b[i].querySelector('.wdf');return{hit:b[i].classList.contains('hit'),h:f.style.height,check:getComputedStyle(f,'::after').content!=='none'}});return r[0].h===r[1].h?r[0]:{bad:r}});
+  out.hitDay=await p.page.evaluate(()=>{const b=document.querySelectorAll('.wweek .wd');const r=[0,1].map(i=>{const f=b[i].querySelector('.wdf');return{hit:b[i].classList.contains('hit'),h:f.style.height,ok:f.classList.contains('hit')}});return r[0].h===r[1].h?r[0]:{bad:r}});
   await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
-  /* tap Thursday's column */
+  /* no figure over the bars until one is tapped */
+  out.bare=await p.page.evaluate(()=>!document.querySelector('.wweek .wdv'));
+  /* tap Thursday's bar: its figure, then the line opens the day */
   await p.page.click('.wweek .wd:nth-child(4)');
+  await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-pressed="true"]');
+  out.tapped=await p.page.evaluate(()=>document.querySelector('.wopen .wdv').textContent.replace(/\s/g,''));
+  await p.page.click('.wopen');
   await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-current]');
   out.openDay=await p.value('foodDay()');
-  out.readout=await p.page.evaluate(()=>document.querySelector('.readout b').textContent);
+  out.readout=await p.page.evaluate(()=>document.querySelector('.wfig b').textContent);
   out.supp=await p.page.evaluate(()=>{const e=document.querySelector('.sxready');return e?e.textContent:null});
   /* the macro week on the dashboard opens its day too */
   await p.page.evaluate('pickDay(today())');
@@ -90,12 +95,15 @@ async function run(lang,clock,bed){
     is(a.log,JSON.stringify({'2026-12-03':1500,'2026-12-04':1250,'2026-12-05':1500,'2026-12-06':500}));
   });
   t('Sunday 20:21: the line counts only Thu–Sat, the days with an entry that are over — not 0 of 7',function(){
-    is(a.sum,'1 417 мл|середнє за 3 завершені дні|0 з 3|ціль досягнуто');
-    is(e.sum,'1,417 ml|average of 3 finished days|0 of 3|goal reached');
+    is(a.sum,'У середньому 1 417 мл · Ціль 0 з 3 днів');
+    is(e.sum,'Avg 1,417 ml · Goal 0 of 3 days');
   });
-  t('a day with nothing logged shows a dash and no bar, not a zero',function(){
-    for(let i=0;i<3;i++){is(a.cols[i].v,'—','Mon–Wed value');ok(!a.cols[i].fill,'Mon–Wed bar')}
-    is(a.cols[3].v,'1500');is(a.cols[4].v,'1250');is(a.cols[6].v,'500');
+  t('a day with nothing logged has no bar and says so, not a zero',function(){
+    for(let i=0;i<3;i++){ok(/nothing logged|нічого не записано/.test(a.cols[i].lab),'Mon–Wed label '+a.cols[i].lab);ok(!a.cols[i].fill,'Mon–Wed bar')}
+    ok(/1500/.test(a.cols[3].lab.replace(/\s/g,''))&&/1250/.test(a.cols[4].lab.replace(/\s/g,''))&&/500/.test(a.cols[6].lab),'labels');
+  });
+  t('no figures over the bars until one is tapped; a tap on Thursday shows 1 500 мл',function(){
+    ok(a.bare,'figures drawn over the bars'); is(a.tapped,'1500мл'); is(e.tapped,'1,500ml');
   });
   t('today is marked, the open day is current, no column carries a goal line',function(){
     ok(a.cols[6].today&&!a.cols.slice(0,6).some(c=>c.today),'today mark');
@@ -106,10 +114,10 @@ async function run(lang,clock,bed){
     is(JSON.stringify(a.cols.slice(3).map(c=>c.h)),JSON.stringify(['51%','42%','51%','17%']));
     ok(!a.cols.some(c=>c.hit),'nothing reached the goal this week');
   });
-  t('a day that reached the goal is a full column with the check',function(){
-    ok(a.hitDay&&a.hitDay.hit&&a.hitDay.h==='100%'&&a.hitDay.check,JSON.stringify(a.hitDay));
+  t('a day that reached the goal is a full bar in the ok tone',function(){
+    ok(a.hitDay&&a.hitDay.hit&&a.hitDay.h==='100%'&&a.hitDay.ok,JSON.stringify(a.hitDay));
   });
-  t('tapping Thursday opens Thursday on the whole food screen',function(){
+  t('the line under the bars opens Thursday on the whole food screen',function(){
     is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1500');
   });
   t('a past day with a stack and nothing ticked says "not ticked", not "0 / 1"',function(){
@@ -117,10 +125,10 @@ async function run(lang,clock,bed){
   });
   t('a column of the macro week opens its day',function(){is(a.dashDay,'2026-12-01')});
   t('after bedtime (23:30, bed 23:00) Sunday joins the count',function(){
-    is(late.sum,'1 188 мл|середнє за 4 завершені дні|0 з 4|ціль досягнуто');
+    is(late.sum,'У середньому 1 188 мл · Ціль 0 з 4 днів');
   });
   t('with bedtime after midnight, Sunday stays open at 23:30',function(){
-    is(lateNight.sum,'1 417 мл|середнє за 3 завершені дні|0 з 3|ціль досягнуто');
+    is(lateNight.sum,'У середньому 1 417 мл · Ціль 0 з 3 днів');
   });
   [a,e,late,lateNight].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});
 
