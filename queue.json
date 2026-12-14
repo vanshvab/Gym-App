@@ -1,20 +1,11 @@
 {
  "next": 76,
- "tickets": [
-  {
-   "n": 75,
-   "id": "vm-24272-1797233712186",
-   "who": "vm:24272",
-   "head": "64cad02a1bcde26a39904d39197fc4c093b189d5",
-   "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
-   "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
-   "at": 1797233713808
-  }
- ],
+ "tickets": [],
  "holder": {
   "id": "vm-24272-1797233712186",
   "who": "vm:24272",
-  "at": 1797233716885
+  "at": 1797233724538,
+  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
  },
  "results": {
   "vm-16949-1797176705596": {
@@ -22,12 +13,6 @@
    "subject": "Health Today strip: it keeps its card across any redraw nobody tapped for (the strip had no id, so render() could not restore its scroll: it jumped back to the first card after a sync), the previous card is never cut at the left edge, every card shows title, figure and a self-naming action (Weight / 84.2 kg / Log weight), the strip is 82 px (Ivan, P0, 12 Dec)",
    "state": "pushed",
    "sha": "ff88e14751a94574a15a7c1bbb79e19b1e4a397d"
-  },
-  "vm-14878-1797177178753": {
-   "at": 1797179495627,
-   "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
-   "state": "pushed",
-   "sha": "e8983db45f49157acccecf68281fd163ce06949e"
   },
   "vm-13705-1797177620277": {
    "at": 1797181227019,
@@ -315,6 +300,12 @@
    "subject": "docs/team: nutrition (A2) handoff",
    "state": "dropped",
    "log": "Does not apply on main (d574623):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nAuto-merging public/js/data/strings/food.js\nCONFLICT (content): Merge conflict in public/js/data/strings/food.js\nAuto-merging public/js/domain/nutrition.js\nAuto-merging public/js/ui/screen-food.js\nerror: could not apply 9c2196f... Adaptive expenditure: blend the estimate and the measurement from day 3, one readiness rule\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-24272-1797233712186": {
+   "at": 1797233724538,
+   "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
+   "state": "dropped",
+   "log": "Does not apply on main (d5746239):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nerror: could not apply 64cad02a... A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
  },
  "verdicts": {
