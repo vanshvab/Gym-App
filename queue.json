@@ -1,5 +1,5 @@
 {
- "next": 74,
+ "next": 75,
  "tickets": [
   {
    "n": 73,
@@ -9,6 +9,15 @@
    "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
    "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
    "at": 1797230099495
+  },
+  {
+   "n": 74,
+   "id": "vm-16651-1797231502788",
+   "who": "vm:16651",
+   "head": "5e65df5a237114f4ef0a388840b1bae390bd8ac9",
+   "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
+   "subject": "docs/team: nutrition (A2) handoff",
+   "at": 1797231503912
   }
  ],
  "holder": {
