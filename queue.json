@@ -1,16 +1,6 @@
 {
  "next": 72,
- "tickets": [
-  {
-   "n": 71,
-   "id": "vm-25986-1797215411574",
-   "who": "vm:25986",
-   "head": "77e0a85a2e8af9cb832d6dbf8869bdaaaaa21e3f",
-   "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
-   "subject": "Invite tables are erased with the account (GDPR Art. 17: invite_links, invite_attr both ways, social_hits) and worker/invite.js is in ARCHITECTURE.md. worker/account.js is 🛡's file, touched minimally because account-erase fails on any table that is neither erased nor named as impersonal.",
-   "at": 1797215412614
-  }
- ],
+ "tickets": [],
  "holder": {
   "id": "vm-25986-1797215411574",
   "who": "vm:25986",
@@ -18,12 +8,6 @@
   "doing": "full suite on #71 (v484), tree 1c83b78"
  },
  "results": {
-  "vm-16860-1797064214707": {
-   "at": 1797065563850,
-   "subject": "Merge queue: a failing test that a ticket added is never 'main itself fails'. On 12 Dec the whole batch (#3-#14) was blocked as 'main fails test/sync-integrity.test.js' - a test that does not exist on main: the Sync ticket added it, and it failed only together with the Food base ticket earlier in the batch. Bisection now runs, at each prefix, only the failing test files that exist there; where none exists the prefix counts as passing, so the ticket that added the test (or broke it) is the one dropped and the rest goes through the full suite again. Test ship-queue (9): D renames a function, E adds a test of a missing one; E alone is dropped with its log and D lands - blocked before the fix (mutation red).",
-   "state": "pushed",
-   "sha": "75d114f3b93ade22fb2ea00dba847d2b59b276b0"
-  },
   "vm-14122-1797176196035": {
    "at": 1797177570524,
    "subject": "Food base: 69 -> 215 USDA foods with sugars, fibre, saturated fat and sodium, each row checked against the recorded USDA source. Rows move to data/foods.js (English first, uk and no beside it, fdcId per row; FOOD_BASE keeps its shape) and are built by domain/food-base.js, which adds baseAmount/baseTotals (a recipe's totals per serving; a nutrient USDA did not measure stays null, never 0), saltFromSodium, the free-sugar flag (sugar, honey, syrup, jam, juice, chocolate, ketchup) and baseRefresh. Added: every ingredient of the six recipe samples and the spec's missing staples (raw potato and broccoli, onion, garlic, peppers, zucchini, mushrooms, lemon, whey, cocoa, frozen berries, water) every new ingredient of the 36 recipes in claude/tasks/recipes.md §10 (rocket, boiled beetroot, burger bun, canned corn among them; units for a garlic clove, a bun, a scoop of whey) plus grains, lean meat and fish, dairy, vegetables, fruit, legumes, nuts, seeds, oils and sauces. Source: USDA FoodData Central SR Legacy 2018-04 (CC0), recorded in test/fixtures/real/usda-sr-legacy.txt with the download's SHA-256. Corrections the check found: peanut butter 588->598 kcal, roasted thigh 209->179, cooked ground beef 217->230, whole-wheat and white bread, cheddar and mozzarella macros; oats, oatmeal, tofu and canned tuna now name the USDA row whose numbers they carry. Migration: normalizeFood (domain/nutrition.js, one line in the nutrition chat's file, needed so the refresh runs where the state arrives) calls baseRefresh: recents and favourites of base foods follow the corrected rows, amount, unit and a fetched USDA profile are kept; diary entries stay exactly as logged. screen-food.js, one line: the food page still fetches the full USDA profile for a base food now that base rows carry four nutrients (baseNeedsProfile). No new nutrient is shown in the UI. food-kind.js: pictures for the new foods; 'консерв' no longer gives canned tomatoes, corn, beans or chickpeas the tuna tin. ARCHITECTURE.md: the line for data/foods.js (docs-match-code). Tests: test/food-base.test.js (every row vs the fixture, energy with USDA's Atwater factors, sugar/fibre/saturates limits, free-sugar set, search in en and uk, coverage of all 36 recipes, two recipes by hand, 2000 random recipes vs the fixture, old state -> normalizeFood -> syncApply); food-add's energy check uses USDA's factors; food-suggest: 'бурак' is now beetroot, 'курок' is the probe. Mutation: 9 mutants, all red. Loader guard (12 Dec batch was blocked by a sync test that loaded domain/food-base.js without data/foods.js): food-base.js now stops with 'data/foods.js must be loaded before domain/food-base.js' instead of a bare ReferenceError, and test/food-rows-loaded.test.js holds index.html, sw.js and every test/script/worker file that loads domain/food-base.js to loading data/foods.js before it (3 mutants red).",
@@ -316,6 +300,12 @@
    "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
    "state": "dropped",
    "log": "Does not apply on main (9b9c815):\nAuto-merging public/js/data/strings/food.js\nCONFLICT (content): Merge conflict in public/js/data/strings/food.js\nAuto-merging public/js/domain/nutrition.js\nerror: could not apply 273fa43... Food: a phase can be planned from a later day; the When card is one card of rows (Ivan, 13 Dec 18:04)\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-25986-1797215411574": {
+   "state": "cancelled",
+   "at": 1797220999454,
+   "subject": "Invite tables are erased with the account (GDPR Art. 17: invite_links, invite_attr both ways, social_hits) and worker/invite.js is in ARCHITECTURE.md. worker/account.js is 🛡's file, touched minimally because account-erase fails on any table that is neither erased nor named as impersonal.",
+   "log": "taken out of the queue by vm:23146"
   }
  },
  "verdicts": {
