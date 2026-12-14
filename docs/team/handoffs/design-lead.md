@@ -1,0 +1,59 @@
+# 🎨 Design Lead — kit and layout (14 Dec 2026, late evening)
+
+## State
+Muscle volume now has three looks the person picks between: Columns (volchart, unchanged), Zones (C) and Radar (the hexagon, restored). They live on branch `design/muscle-distribution-c` (PR #46, auto-merge off). Round 4 and the headline fix ship on PR #46 with Ivan's «Так, відправляй».
+
+## Round 4 — the look switch (Ivan on PR #46, 14 Dec: «Дай тоді інший варіант як опційний / на вибір користувача … Також схема теж треба, шестикутник той. ! Як опція #3»)
+- A `uiSeg` labelled Columns / Zones / Radar (`dist.look.*`, icons `lookCols/lookZones/lookRadar` in `ui/icons.js`). It sits at the top of the muscle-volume block in both places.
+- The pick is one view choice, `viewOf('mus.look')`, the same everywhere. Before any pick, the weekly report shows Zones and Analytics shows Columns (`MUS_LOOK_DEF`; `musLook(place)` / `musLookSet`).
+- `ui/charts.js`: `musVolWeekly(f,prev,title)` for the weekly report, `musVolProg(look,wk,…)` for Analytics › Gym › Weekly volume.
+- Periods by place:
+  - Weekly report: every look draws the report's week. Columns has no ‹ › of its own there, because the report has its own week navigation. Radar dashes the week before.
+  - Analytics: every look draws Analytics' calendar week (`VWK`, ‹ › kept). Zones and Radar get it as a card above them. Zones adds Block / Year, which end on that week.
+- Out of zone, minimal:
+  - `ui/screen-weekly.js` (🤖) calls `musVolWeekly`.
+  - `ui/screen-progress.js` (🧩): `progVolHTML` hands non-Columns looks to `musVolProg`, and `progVolBlock` holds the switch. Its title became the key `dist.weekVol`; that DICT line was deleted and the baselines were shrunk.
+- Headline fix (Ivan: «виправ заголовок Зон»): a week, block or year that is not the current one is named by its dates (`dzSpan`, keys `dist.lead.at.one/two`): "Chest led 6–12 Apr" / "6–12 квіт. попереду — груди". `dzCard({now})` is told by its place whether the week is current. Regression tests in mus-looks.
+- SE: the switch items take `--sp-1` padding under 360 px, so the three fit without a sliding strip (`.ml-seg`).
+- Tests:
+  - `test/mus-looks.test.js` (new) covers the defaults, the shared pick, the ring line only in Zones, Analytics' ‹ with Zones on the right week, Columns on the report's week, and the fit on SE in en and uk.
+  - `test/screen-radar.test.js` is restored next to screen-distbars. The radar e2e in `weekly.test.js` is restored.
+  - A `mus.look` row was added to state-persists.
+  - ui-inventory: only the 12 switch keys were added (tab-prog, weekly, weeklyApplied, weeklyFocus), with their ia-map rows.
+
+## Landed (committed locally, not shipped)
+- **Zone bars**, Ivan's pick of 14 Dec («це оффігенно», about the first-round C screenshot in uk dark). Spec: `claude/design/muscle-distribution.md`.
+  - The card is `dzCard({to,title})` in `public/js/ui/charts.js` (design zone).
+  - Headline: "Chest led this week". It names the group furthest along its own scale, plus the next one when it is within 15 %.
+  - The period switch is Week / Block / Year. It is a `uiSeg`, kept as `viewOf('dist.period')`, read through `dzPer()` and set through `dzSetPer()`.
+  - The scale line shows MEV, MAV and MRV, each with `abbrInfo()`. It is a grid of the four zones; the labels are not positioned by hand.
+  - One row per group, in the fixed order Chest, Shoulders, Arms, Core, Legs, Back. Each row has its name, its state in words, its sets, and an SVG capsule track. The track's lengths are percentages, and its capsule shape comes from a `clipPath`.
+  - The track zones: under MEV 42 %, the growth zone tinted `ok` with the MAV tick, over MRV hatched `bad`. A knob in the state's colour marks the current sets, and a hollow ring marks the period before.
+  - A tap on a row opens its muscles, each on its own track, with its range, indirect sets and the `vcAdvice` sentence.
+  - Kept from the radar card:
+    - the Groups / Detailed chips (`radarSetMode`, `ST.settings.distMode`);
+    - the balance lines (`radarBalHTML`);
+    - "What MEV, MAV and MRV mean";
+    - the comparison with the period before (now the ring, with a line saying so).
+  - Appear motion: the bars fill from the left in 450 ms, 25 ms a row, ≤ 575 ms in all. It plays only when the period, view or week changes (`DZ_SEEN`), not for a tap, and is static under reduce-motion.
+  - Periods (the two open points, settled by the coordinator):
+    - the block runs from the active mesocycle's `start`, or the last 28 days when there is none, or when it starts after the report week or more than a year before it;
+    - the year is the last 365 days;
+    - a long period is averaged from its first workout;
+    - the period before has the same length.
+  - Strings: the `dist.lead.*`, `dist.sub`, `dist.prevMark`, `dist.per.*` and `dist.each` keys in `data/strings/dist.js`.
+  - CSS: the ZONE BARS block in `index.html`, after RADAR.
+  - `ui/radar.js` (🧩) is untouched. Since round 4 its card is drawn again as the Radar look.
+  - Tests:
+    - `test/screen-distbars.test.js` carries the radar test's claims over to the zone bars (screen-radar is back beside it since round 4). It adds Ivan's real week of 11–17 Apr 2026, worked out by hand from the CSV: sets, state and bar for each row, the opened Arms, the period windows and the motion. Mutation-checked.
+    - `test/weekly.test.js`: the radar-names e2e now checks the zone bars' text size, containment and contrast.
+    - `test/state-persists.test.js`: a new `dist.period` row.
+
+## Decisions
+- A, D and the round-2 redesign were stopped by the coordinator on 14 Dec. Do not restyle C: it is Ivan's picture.
+- Round 4: three looks, one shared pick; the per-place defaults hold (Zones in the report, Columns in Analytics). No look was restyled.
+
+## Open items
+- Ship it with `scripts/ship-pr.sh` after the coordinator's review.
+- Next: the Radar look redesign (Ivan: «Радар жахливий»), pictures first, no ship.
+- Not checked: a real account on a phone.

@@ -26,6 +26,8 @@ function progVolHTML(){
   const wl=VWK?fmtD(wk)+' – '+fmtD(addDays(wk,6)):tr('Цей тиждень');
   const head='<div class="vcweek"><button class="iconbtn sm" aria-label="Попередній тиждень" data-k="vc-prev" onclick="vcWeek(1,this)">'+icon('back',16)+'</button>'+
     '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
+  /* the zone bars or the radar, when the person picked one of them (ui/charts.js musVolProg; Ivan, 14 Dec) */
+  const look=musLook('prog'); if(look!=='cols')return musVolProg(look,wk,v,vi,head);
   return volChart(v,vi,ks,{head})+'<div class="vcbody">'+progBody()+'</div>';
 }
 /* The trend card. Both modes draw the same parts — two charts of one height
@@ -57,7 +59,7 @@ function progRange(r,el){
 }
 /* Volume this week (body map, radar, sets against MEV / MRV and the block's week):
    one function, drawn by Progress and, in the new design, on top of Analytics · Overall. */
-function progVolBlock(){return'<div class="sectitle">Обʼєм за тиждень</div><div class="card" id="progvol">'+progVolHTML()+'</div>'}
+function progVolBlock(){return'<div class="sectitle">'+t('dist.weekVol')+'</div><div class="ml-box">'+musLookSeg('prog')+'<div class="'+(musLook('prog')==='cols'?'card':'ml-box')+'" id="progvol">'+progVolHTML()+'</div></div>'}
 function viewProg(){
   let h=uiTitle(esc(tr('Прогрес')));
 

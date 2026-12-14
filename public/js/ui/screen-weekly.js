@@ -145,7 +145,8 @@ function weeklyVolumeHTML(f,prev){
      cannot drift apart. It carries the groups/detailed switch, the bars with
      each muscle's own range, and the balance lines when there is a real
      difference to report. */
-  return radarCard({dir:f.dist.dir,ind:f.dist.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1,title:title});
+  /* Columns, zone bars or radar, the person's pick (ui/charts.js musVolWeekly; Ivan, 14 Dec). */
+  return musVolWeekly(f,prev,title);
 }
 function weeklyLiftsHTML(f){
   const title=t('weekly.secLifts');

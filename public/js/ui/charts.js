@@ -168,3 +168,217 @@ function tile(opt){
     (opt.sub?'<div class="sub">'+esc(opt.sub)+'</div>':'')+
     '</div>';
 }
+
+/* ---------- muscle distribution: zone bars ----------
+   Ivan, 13 Dec: «we have one lousy option — not stylish, not pretty, not
+   convenient»; 14 Dec, on look C: «це оффігенно» (claude/design/
+   muscle-distribution.md). One row per group: its name, its state in words,
+   its direct sets a week, and a capsule track cut into the zones of its own
+   scale — under MEV, the growth zone with the MAV tick, over MRV hatched —
+   with the bar to where the group sits and a hollow ring where it sat in the
+   period before. A tap on a row opens its muscles, each on its own track.
+
+   The numbers are distSets / distShape (domain/distribution.js): a muscle's
+   position on its own scale (1 MEV, 2 MAV, 3 MRV), a group by the mean of its
+   muscles, reported by its worst. Drawn piecewise so a real week does not
+   collapse into the first fifth: under MEV 42 % of the track, MEV→MAV and
+   MAV→MRV 24 % each, past MRV 10 %.
+
+   Kit-clean: the track is an svg whose lengths are percentages of its own
+   width (nothing is positioned by hand); the scale over the tracks is a grid
+   whose columns are the same four zones. */
+const DZ_EDGE=[.42,.66,.90];             // MEV, MAV, MRV on the track (drawing only)
+const DZ_ORDER=['chest','shoulders','arms','core','legs','back'];
+const DZ_PER=['week','block','year'];
+/* Every key written out, so test/strings.test.js can see each one used. */
+const DZ_LEAD={week:['dist.lead.week.one','dist.lead.week.two'],block:['dist.lead.block.one','dist.lead.block.two'],
+  year:['dist.lead.year.one','dist.lead.year.two']};
+const DZ_PERKEY={week:'dist.per.week',block:'dist.per.block',year:'dist.per.year'};
+let DZ_OPEN=null;                        // the row opened, in memory like RADAR_OPEN
+let DZ_SEEN='';                          // what was drawn last: the bars fill only when it changes
+let DZ_N=0;                              // ids for the hatch pattern of each track
+
+const dzPer=()=>{const v=viewOf('dist.period','week');return DZ_PER.indexOf(v)>=0?v:'week'};
+function dzSetPer(v){if(DZ_PER.indexOf(v)<0||v===dzPer())return;viewSet('dist.period',v);DZ_OPEN=null;render()}
+function dzTap(k){DZ_OPEN=DZ_OPEN===k?null:k;render()}
+
+/* Where a position (0 … DIST_MAX) lands on the track, 0 … 1. */
+function dzX(p){
+  p=Math.max(0,+p||0);
+  if(p<=1)return DZ_EDGE[0]*p;
+  if(p<=2)return DZ_EDGE[0]+(DZ_EDGE[1]-DZ_EDGE[0])*(p-1);
+  if(p<=3)return DZ_EDGE[1]+(DZ_EDGE[2]-DZ_EDGE[1])*(p-2);
+  return DZ_EDGE[2]+(1-DZ_EDGE[2])*Math.min(1,(p-3)/(DIST_MAX-3));
+}
+/* The days a period covers, ending on `to`: the week of the report; the block
+   from the active mesocycle's start (the last 28 days when there is none, or
+   it started after `to` or more than a year before); the year. The period
+   before is the same length, just before it. */
+function dzWindow(per,to){
+  let from=addDays(to,-6);
+  if(per==='year')from=addDays(to,-364);
+  if(per==='block'){
+    const m=(ST.mesos||[]).find(function(x){return x&&x.active});
+    const s=m&&m.start;
+    from=s&&s<=to&&s>addDays(to,-365)?s:addDays(to,-27);
+  }
+  const len=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1;
+  const pTo=addDays(from,-1);
+  return{from:from,to:to,pFrom:addDays(pTo,-(len-1)),pTo:pTo};
+}
+/* Direct sets a week over [from, to]: a week is one week; a longer period is
+   averaged from its first workout, so a block that began on Wednesday is not
+   divided by days nobody could have trained in. */
+function dzSets(per,from,to){
+  const ss=(ST.sessions||[]).filter(function(s){return s.date>=from&&s.date<=to});
+  const first=ss.reduce(function(m,s){return s.date<m?s.date:m},to);
+  const w=per==='week'?1:Math.max(1,(Math.round((Date.parse(to)-Date.parse(first))/864e5)+1)/7);
+  return distSets(ss,w);
+}
+/* A period named by its dates, for a headline that is not about now: "7–13 Dec", "30 Nov – 6 Dec",
+   "18 Apr 2025 – 17 Apr 2026" (Ivan, 14 Dec: «виправ заголовок Зон» — a past week said "this week"). */
+function dzSpan(from,to){
+  const a=new Date(from+'T00:00:00'), b=new Date(to+'T00:00:00'), yr=a.getFullYear()!==b.getFullYear();
+  const f=fmtDateOf(LOC(),yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
+  if(!yr&&a.getMonth()===b.getMonth())return a.getDate()+'–'+f.format(b);
+  return f.format(a)+' – '+f.format(b);
+}
+function dzLead(rows,per,mode,span){
+  const s=rows.slice().sort(function(a,b){return b.pos-a.pos});
+  if(!s.length||!(s[0].pos>0))return t('dist.lead.none');
+  const uk=LANGUAGE()==='uk', nm=k=>radarName(k,mode);
+  const a=uk?radarLow(nm(s[0].k)):nm(s[0].k), keys=span?['dist.lead.at.one','dist.lead.at.two']:DZ_LEAD[per];
+  if(s[1]&&s[1].pos>0&&s[1].pos>=s[0].pos*.85)return t(keys[1],{a:a,b:radarLow(nm(s[1].k)),p:span});
+  return t(keys[0],{a:a,p:span});
+}
+/* One capsule track. `was` is the position in the period before, or null. */
+function dzTrack(pos,tone,was,big){
+  const id='dzh'+(++DZ_N), h=big?10:8, y=(16-h)/2, r=h/2, kr=big?7:6, pc=v=>Math.round(v*1000)/10+'%';
+  /* a mark at zero would hang half off the start of the track */
+  const at=(v,rad)=>v>0?pc(v):String(rad);
+  const x=dzX(pos), e0=pc(DZ_EDGE[0]), e1=pc(DZ_EDGE[1]), e2=pc(DZ_EDGE[2]);
+  const R=(a,w,c,more)=>'<rect x="'+a+'" y="'+y+'" width="'+w+'" height="'+h+'" class="'+c+'"'+(more||'')+'/>';
+  return'<svg class="dz-trk" width="100%" height="16" aria-hidden="true" focusable="false">'+
+    '<defs><pattern id="'+id+'p" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+
+      '<rect width="2" height="5" class="dz-hatch"/></pattern>'+
+      '<clipPath id="'+id+'c"><rect x="0" y="'+y+'" width="100%" height="'+h+'" rx="'+r+'"/></clipPath></defs>'+
+    '<g clip-path="url(#'+id+'c)">'+
+      R(0,e0,'dz-under')+R(e0,pc(DZ_EDGE[2]-DZ_EDGE[0]),'dz-grow')+R(e2,pc(1-DZ_EDGE[2]),'dz-over',' fill="url(#'+id+'p)"')+'</g>'+
+    '<rect x="'+e1+'" y="'+(y-3)+'" width="2" height="'+(h+6)+'" rx="1" class="dz-mav" transform="translate(-1 0)"/>'+
+    '<rect x="0" y="'+y+'" width="'+pc(x)+'" height="'+h+'" rx="'+r+'" class="dz-fill"/>'+
+    (was!=null?'<circle cx="'+at(dzX(was),5)+'" cy="8" r="4" class="dz-was"/>':'')+
+    '<circle cx="'+at(x,kr)+'" cy="8" r="'+kr+'" class="dz-knob '+tone+'"/></svg>';
+}
+/* The scale over the tracks: MEV, MAV and MRV each on its own edge, each with
+   its (i). A label is drawn symmetric about its word (a spacer the width of
+   the (i) on its left), so the word, not the label, sits on the edge. */
+function dzScale(){
+  const tick=k=>'<span class="dz-tick"><span class="dz-tsp" aria-hidden="true"></span><span class="dz-tw">'+k+'</span>'+abbrInfo(k)+'</span>';
+  return'<div class="dz-scale"><span></span>'+tick('MEV')+tick('MAV')+tick('MRV')+'</div>';
+}
+function dzMuscles(a,mode,was){
+  const one=mode==='muscle';
+  return'<div class="dz-open">'+(one?'':'<p class="k-sec dz-osec">'+esc(t('dist.each',{g:radarName(a.k,mode)}))+'</p>')+
+    a.parts.map(function(x){
+      return'<div class="dz-mus">'+
+        '<div class="dz-l1"><span class="dz-mn">'+esc(mnIn(x.k))+'</span>'+
+          '<span class="dz-st wk-'+radarTone(x.state)+'">'+esc(t(RADAR_ST[x.state]))+'</span>'+
+          '<span class="dz-mr">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span></div>'+
+        dzTrack(x.pos,radarTone(x.state),was&&was[x.k]!=null?was[x.k]:null)+
+        '<p class="k-sub dz-adv">'+(x.ind>0?esc(t('dist.indirect',{v:x.ind}))+'. ':'')+esc(tr(vcAdvice(x.k,x.n)))+'</p></div>';
+    }).join('')+'</div>';
+}
+
+/* The card. o: {to, title}. */
+function dzCard(o){
+  const per=dzPer(), mode=radarMode(), w=dzWindow(per,o.to);
+  const cur=dzSets(per,w.from,w.to), pre=dzSets(per,w.pFrom,w.pTo);
+  const shape=distShape(cur.dir,cur.ind,mode);
+  const rows=mode==='group'?DZ_ORDER.map(function(k){return shape.find(function(a){return a.k===k})}).filter(Boolean)
+    .concat(shape.filter(function(a){return DZ_ORDER.indexOf(a.k)<0})):shape;
+  /* The period before is drawn only when there was training in it. */
+  const had=Object.keys(pre.dir).some(function(k){return pre.dir[k]>0});
+  const was={}, wasMus={};
+  if(had){
+    distShape(pre.dir,null,mode).forEach(function(a){was[a.k]=a.pos;a.parts.forEach(function(x){wasMus[x.k]=x.pos})});
+    /* a muscle trained now and not then was at zero */
+    rows.forEach(function(a){if(was[a.k]==null)was[a.k]=0;a.parts.forEach(function(x){if(wasMus[x.k]==null)wasMus[x.k]=0})});
+  }
+  const key=[per,mode,w.from,w.to].join('|'), anim=key!==DZ_SEEN; DZ_SEEN=key;
+  if(DZ_OPEN&&!rows.some(function(a){return a.k===DZ_OPEN}))DZ_OPEN=null;
+  const one=mode==='muscle';
+  const list=rows.map(function(a,i){
+    const on=DZ_OPEN===a.k, tone=radarTone(a.state);
+    const word=one||a.parts.length===1?t(RADAR_ST[a.state]):t(RADAR_GR[a.state]);
+    return'<button type="button" class="k-row dz-row'+(on?' on':'')+'" aria-expanded="'+on+'" style="--i:'+i+'" onclick="dzTap(\''+esc(a.k)+'\')">'+
+      '<span class="dz-l1"><span class="dz-name">'+esc(radarName(a.k,mode))+'</span>'+
+        '<span class="dz-st wk-'+tone+'">'+esc(word)+'</span>'+
+        '<span class="dz-n">'+esc(t('dist.sets',{n:a.n}))+'</span></span>'+
+      dzTrack(a.pos,tone,had?was[a.k]:null,true)+'</button>'+
+      (on?dzMuscles(a,mode,had?wasMus:null):'');
+  }).join('');
+  const seg='<div class="dz-segw">'+uiSeg({items:DZ_PER.map(function(p){return[p,t(DZ_PERKEY[p])]}),cur:per,
+    id:'dzper',label:t('dist.per.label'),act:'dzSetPer({v})'})+'</div>';
+  const bal=radarBalHTML(cur.dir);
+  return(o.title?'<div class="k-sec">'+esc(o.title)+'</div>':'')+
+    '<div class="k-list dz-card'+(anim?' dz-anim':'')+'" id="dzcard">'+
+      '<div class="dz-head"><p class="dz-lead">'+esc(dzLead(rows,per,mode,o.now===false?dzSpan(w.from,w.to):''))+'</p>'+
+        '<p class="k-sub dz-sub">'+esc(t('dist.sub'))+'</p>'+
+        (had?'<p class="k-sub dz-sub">'+esc(t('dist.prevMark'))+'</p>':'')+'</div>'+
+      seg+dzScale()+list+
+      uiRow({label:t('dist.what'),chev:true,onclick:"abbrSheet('MEV')"})+
+    '</div>'+
+    uiChips([['group',t('dist.modeGroup')],['muscle',t('dist.modeMuscle')]],mode,'radarSetMode')+
+    (bal?'<div class="k-list">'+bal+'</div>':'');
+}
+
+/* ---------- muscle volume: three looks, the person's choice ----------
+   Ivan, 14 Dec, on the zone bars beside the weekly volume columns: «Візуально
+   гарно. Але що робити з цією? Вона ж ідентична. Дай тоді інший варіант як
+   опційний / на вибір користувача … Також схема теж треба, шестикутник той.
+   Як опція #3». One card, three looks — the columns (ui/volchart.js), the zone
+   bars (dzCard) and the radar (ui/radar.js), each drawn whole with every
+   feature it has — and one switch over it. The choice is one view choice for
+   every place it appears ('mus.look'); until the person picks, each place
+   opens on the look it had: the zone bars on the weekly report, the columns
+   in Analytics. */
+const MUS_LOOKS=['cols','zones','radar'];
+const MUS_LOOK_KEY={cols:'dist.look.cols',zones:'dist.look.zones',radar:'dist.look.radar'};
+const MUS_LOOK_ICON={cols:'lookCols',zones:'lookZones',radar:'lookRadar'};
+const MUS_LOOK_DEF={weekly:'zones',prog:'cols'};
+function musLook(place){
+  const v=viewOf('mus.look','');
+  return MUS_LOOKS.indexOf(v)>=0?v:(MUS_LOOK_DEF[place]||'zones');
+}
+function musLookSet(v,place){
+  if(MUS_LOOKS.indexOf(v)<0||v===musLook(place))return;
+  viewSet('mus.look',v); DZ_OPEN=null; render();
+}
+function musLookSeg(place){
+  return'<div class="ml-seg">'+uiSeg({items:MUS_LOOKS.map(function(l){return[l,t(MUS_LOOK_KEY[l]),MUS_LOOK_ICON[l]]}),
+    cur:musLook(place),id:'muslook-'+place,label:t('dist.look.label'),act:"musLookSet({v},'"+place+"')"})+'</div>';
+}
+/* The muscles a column chart shows: every one with work, and every one that is not optional. */
+const musColKeys=(dir,ind)=>Object.keys(MUS).filter(function(k){return(dir&&dir[k])||(ind&&ind[k])||!MUS[k].opt});
+
+/* The weekly report: its period is the report's week, stepped by the report's
+   own ‹ ›. The zone bars add their Block / Year ending on that week; the
+   columns and the radar draw that week as they always did. */
+function musVolWeekly(f,prev,title){
+  const look=musLook('weekly'), d=f.dist;
+  let card;
+  if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind))+'</div>';
+  else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1});
+  else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
+  return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
+}
+/* Analytics · Gym: its period is the calendar week of the card's own ‹ This
+   week ›. The columns are the card as it was (with the body under them); the
+   zone bars and the radar get the same ‹ › on top and draw that week — the
+   zone bars with their Block / Year ending on it. */
+function musVolProg(look,wk,v,vi,head){
+  const top='<div class="k-list ml-week">'+head+'</div>';
+  if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1});
+  const end=addDays(wk,6), now=today();
+  return top+dzCard({to:end,now:now>=wk&&now<=end});
+}

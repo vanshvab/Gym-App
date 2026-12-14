@@ -15,6 +15,10 @@
    Boots through test/probe.js, which refuses to measure until the language,
    the screen and the seeded state are each verified.
 
+   Since 14 Dec the radar is one of three looks of the muscle volume card,
+   the person's pick (Ivan: «шестикутник той … як опція #3»); every boot here
+   picks it, the way its switch does (viewSet 'mus.look').
+
      node test/screen-radar.test.js                                         */
 const {boot}=require('./probe.js');
 
@@ -78,7 +82,7 @@ save();`;
   for(const lang of ['uk','en'])for(const dev of ['se','i13','max'])for(const mode of ['group','muscle']){
     const p=await boot({lang:lang,seed:'lifter',clock:'2026-12-05T10:00:00',
       page:Object.assign({isMobile:true,hasTouch:true},{viewport:SIZES[dev]}),
-      state:PREVWEEK+"ST.settings.distMode='"+mode+"';save();"});
+      state:PREVWEEK+"ST.settings.distMode='"+mode+"';viewSet('mus.look','radar');save();"});
     if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await p.screen("NAV=[{screen:'weekly'}]",'#rdrcard');
     const look=await p.page.evaluate(LOOK);
@@ -150,7 +154,7 @@ save();`;
   const alone=await boot({lang:'en',seed:'lifter',clock:'2026-12-05T10:00:00',
     page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},
     /* Everything before this week removed: there is no period to compare to. */
-    state:"const cur=weeklyWindow(new Date()).from;ST.sessions=ST.sessions.filter(s=>s.date>=cur);save();"});
+    state:"const cur=weeklyWindow(new Date()).from;ST.sessions=ST.sessions.filter(s=>s.date>=cur);viewSet('mus.look','radar');save();"});
   if(alone){
     await alone.screen("NAV=[{screen:'weekly'}]",'#rdrcard');
     const look=await alone.page.evaluate(LOOK);
@@ -163,7 +167,8 @@ save();`;
 
   /* Opening an axis, by tapping the row the way a thumb does. */
   const p=await boot({lang:'en',seed:'lifter',clock:'2026-12-05T10:00:00',
-    page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
+    page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},
+    state:"viewSet('mus.look','radar');save();"});
   if(p){
     await p.screen("NAV=[{screen:'weekly'}]",'#rdrcard');
     const before=await p.page.evaluate(LOOK);

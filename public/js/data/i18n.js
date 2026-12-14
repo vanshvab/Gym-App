@@ -1698,7 +1698,6 @@ Object.assign(DICT,{
   "біля стелі": "near the ceiling",
   "непрямих": "indirect",
   "Цей тиждень": "This week",
-  "Обʼєм за тиждень": "Weekly volume",
   "Старт має лежати в зоні росту, між MEV і MAV.": "The start should sit in the growth zone, between MEV and MAV.",
   "сету": "set",
   "Попередній тиждень": "Previous week",

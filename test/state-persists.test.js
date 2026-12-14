@@ -122,6 +122,22 @@ const CONTROLS=[
    read:"ST.settings.distMode",
    also:x=>is(x,'muscle','the radar came back on the groups view')},
 
+  {name:'the muscle distribution period: week, block or year, through its own switch',
+   /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
+      way its button does it; read back through the card's own getter. */
+   do:"NAV=[{screen:'weekly'}];render();dzSetPer('year')",
+   read:"({v:viewOf('dist.period',''),g:dzPer()})",
+   also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
+
+  {name:'the muscle volume look: columns, zones or radar, one choice for every place',
+   /* The switch over the card on the weekly report, tapped the way its button
+      does it; read back through both places' own getter — the pick is one
+      choice, so Analytics (which opens on Columns until a pick) follows it. */
+   do:"NAV=[{screen:'weekly'}];render();musLookSet('radar','weekly')",
+   read:"({v:viewOf('mus.look',''),w:musLook('weekly'),p:musLook('prog')})",
+   also:x=>{is(x.v,'radar','the stored look');is(x.w,'radar','the weekly report came back on another look');
+     is(x.p,'radar','Analytics did not follow the pick')}},
+
   {name:'the recovery metric last looked at',
    /* a row of the Recovery card, tapped the way its own button does it */
    do:"recPick('hrv')", read:"ST.settings.recK", also:x=>is(x,'hrv','the Recovery card opened on another metric')},
