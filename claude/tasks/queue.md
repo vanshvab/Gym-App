@@ -1,0 +1,241 @@
+# Task queue (coordinator)
+
+New tasks wait here until their area chat is free. When a chat closes, its successor takes its tasks from here together with its handoff.
+
+## Onboarding — the chain (Ivan, 11 Dec: "put it in the order")
+**Status:**
+- Logic of the branches is in the app (T36 ✅). The time model is done (T38 ✅).
+- Not built yet: the week assembly (T43), the equipment positions (T44), the screens (T37).
+- The prototype only ever existed as a prototype.
+
+**Order** (per docs/redesign/tasks.md):
+1. **T44 equipment positions in domain/** → 🏋, Sonnet. Use the extended list: 69 stations, with the coordinator's additions to O7 approved.
+2. **T43 week assembly in domain/** → 🏋 together with 🚴, Sonnet, numbers from 🧠.
+3. **T37 onboarding screens:**
+   - the concept → 🎨 Opus, from the prototype https://claude.ai/artifact/UVBvdx8ikPjrocWNrx6P1K, built on real kit, not a redrawing;
+   - the screens → 🧩 (Opus if the save/sync of answers is involved).
+   - They work in both the old design and the beta.
+4. **T42 texts** → 🌐, Sonnet, English first.
+5. **T39** nutrition from the start → 💊. **T41** questions where an answer is needed → 🎨 (uiAsk) + area owners.
+6. **🔍 checks** every screen before Ivan sees it.
+
+**Rough timing:** 3–5 days after the current wave (🏋 is busy with O13 swaps + draft.js).
+
+## 📸 Friends & social (Ivan, 11 Dec) — new 📸 chat
+1. **Bug, soon — sent to 🎨 after the Analytics fix:**
+   - the friends list breaks: a long name or code and the email go under the "Message" button, and the button covers the text;
+   - the avatar is too small.
+   - **Privacy:** check that nobody else's email is ever shown to a friend. Show only the name or handle, never the email; test it.
+2. **Chat redesign. Concept 🎨 Opus; implementation 📸 (Opus for sync/push).**
+   - Level: Telegram / iMessage — stylish, so people want to write here.
+   - **Must have:**
+     - the other person's avatar and name in the header and next to messages;
+     - bubbles grouped by time;
+     - read status;
+     - chat backgrounds (a few of our own, licensed);
+     - the input stays fixed above the keyboard (rule 9);
+     - replying to a message.
+   - Report and block (store rules) stay.
+   - 2–3 options for Ivan on the real beta.
+3. **Friends screen redesign.**
+   - People as rows or cards with a large avatar, name, short bio and a "Message" action that never covers the text.
+   - Search is a full-screen page (rule 9/11).
+4. **Platform people in the feed + profile.** — в роботі: 🧭 social (spec → docs/redesign/social.md, 11 Dec 23:10)
+   - **Spec:** 🧭 Fable. **Before code:** 🛡/📱 legal (GDPR).
+   - **Profile:** a short bio ("who I am, what I do") and an optional location at region level only (for example Voss / Vestland / Norway), never coordinates.
+   - **Discovery:**
+     - only people who turned on "public profile" (off by default);
+     - minors are never shown;
+     - report / block;
+     - hide me from search.
+5. **Gamification + local partner discounts.** — в роботі: 🧭 social (spec → docs/redesign/social.md, 11 Dec 23:10)
+   - **Spec:** 🧭 Fable + 🧠 (fair challenge rules). **Before code:** legal (consumer law, advertising, store rules on rewards, partner agreements).
+   - **Challenges:** a marathon or distance, a training streak, a mesocycle completed without gaps. Our own verification from real data (Garmin / the logger); no self-report for rewards.
+   - **Rewards:** discounts at local partners, by the person's region (Voss → Vestland → Norway), for example 20 % at a shop.
+     - The partner, the terms and the code are managed by an admin.
+     - The person's data does not go to the partner without separate consent.
+   - **Roadmap:** a new stage after coach accounts. Add it to docs/roadmap.md with ordering decided by Ivan.
+
+## 🚴 Endurance (new chat — create when B1 starts)
+1. **Structured workout builder: bike first, then running and swimming (Ivan, 11 Dec). Model: Opus (data model, export); screens 🎨 Opus.**
+   - **Why:** follow a program built in our app on a smart trainer, the TrainingPeaks way, and have something to show Zwift in the partner application.
+   - **Depends on:**
+     - B1 from 🧠 (`claude/brain-spec-2026-12-11.md` §2.6): thresholds with a date (domain/thresholds.js) — FTP, threshold pace, CSS, threshold HR;
+     - zones per Coggan / Friel.
+   - **A workout is a list of steps:**
+     - each step is warm-up / work / rest / cool-down;
+     - its duration is time or distance;
+     - its target is % FTP, power zone, % threshold HR, pace or CSS, a range or a single value, with an optional cadence;
+     - steps can be repeated (N×), with nested blocks.
+   - **Builder screen:**
+     - steps are added and reordered (drag-sort, existing);
+     - a chart of the workout by intensity;
+     - totals: time, distance, planned load (the B1 formula), time in zones;
+     - a library of templates — our own structures, not copied from other platforms: sweet spot, VO2, threshold, endurance, recovery.
+   - **Into the calendar:** the workout is placed on a day and is visible in plan/actual.
+   - **Export through official channels only:**
+     - **Garmin Training API:** a cycling/running/swimming workout as FIT workout steps. Extend domain/garmin-workout.js beyond strength.
+     - **Zwift:** the partner Training API, after the partnership is approved. Keep the data model compatible with their workout format.
+     - **Wahoo, other platforms:** only partner APIs (roadmap, stage 3).
+     - Files for manual upload are not offered (Ivan: inconvenient).
+   - **Plan/actual:** a completed workout (Garmin) is compared with the plan by load (B1 §2.6: 80–120 % = done).
+   - **Rules:**
+     - state saving (8);
+     - kit (12);
+     - no popup inside a popup (11);
+     - both languages;
+     - names without TSS/CTL/ATL/IF/NP (T16).
+   - **Tests:**
+     - the model and its total load against an independent calculation (property);
+     - FIT export decodes with the official SDK back into the same steps (as stage 2 does);
+     - save → reload → sync;
+     - negatives: no FTP set, an empty workout, very long repeats.
+2. **Zwift partner application.** After the bike builder works and the ENK exists.
+   - Ivan submits the partner form.
+   - The application includes screens of the builder and the export, plus the privacy policy.
+3. **(Later) Direct trainer control over Bluetooth (FTMS).** Only in the native app for the stores, because Safari on iPhone has no Bluetooth.
+   - The control logic can be written and tested in advance.
+   - Not started until Ivan decides.
+
+## 🧭 Architecture & IA (next chat)
+1. **Calendar (Ivan, 11 Dec). Spec — Fable; then 🎨 Opus (screens) and Opus (data/sync).** — ✅ spec done: T60, docs/redesign/calendar.md (2f5629f, 🧭 b51d3fe7). Do not dispatch again; next are K0–K10 in tasks.md T60.
+   - **Stage:** in the roadmap with stage 2, "redesign + endurance". Record it in docs/roadmap.md and tasks.md (new T number).
+   - **One calendar for everything:**
+     - gym workouts and mesocycles;
+     - bike / running / swimming / other;
+     - deloads;
+     - planned and completed sessions, in the same place.
+   - **Views:**
+     - a day list (the phone default);
+     - a week with plan/actual (as in T26 / docs/redesign);
+     - a month with dots and load per day;
+     - the switch Overall / Gym / Bike / Run / Swim / Other, as in Analytics.
+   - **Actions:**
+     - move a session to another day: drag or "Move";
+     - mark it as skipped;
+     - add a planned session, including from the 🚴 builder.
+     - The rules for "two hard sessions in a row / key session" come from the existing week logic and are not duplicated.
+   - **Links:**
+     - the mesocycle and plan days (🏋);
+     - the B1 load forecast (🧠: loadForecast);
+     - B2 carbs per day (the day type comes from the calendar);
+     - Garmin: planned sessions go to the watch (Training API), completed ones come back;
+     - later, coach accounts: the coach assigns into the athlete's calendar and the athlete confirms.
+   - **Without Garmin:** manual entry and files.
+   - **Where it lives in the IA:** decide in ia.md (Sport? Health? a separate entry?), within 3 taps of every daily scenario (flows.md).
+   - **Rules:**
+     - state saving (8);
+     - no popup inside a popup (11);
+     - kit primitives (12);
+     - both languages;
+     - nothing that exists disappears (ui-inventory).
+   - **Before the spec:** the legal and trademark check (calendar sync with Google/Apple — only via official APIs, if at all; decide separately).
+2. **Specs for "📸 Friends & social" items 4–5** (see above). — в роботі: 🧭 social
+
+## 🧩 Interface & state
+1. **In progress since 11 Dec, urgent:** one navigation stack. Back, close, swipe and the system back return to the previous screen with its scroll, in both the old design and the beta.
+2. **T37 onboarding screens** — after T43/T44 and 🎨's concept (see "Onboarding" above).
+
+## ⌚ Import & Garmin
+1. **P0, in progress since 11 Dec:**
+   - Hevy duplicates: 292 records instead of 147;
+   - Garmin RPE 1 read as 10.
+2. **Garmin exercises on demand (Ivan, 11 Dec). Model: Sonnet; Opus if the sync gets involved.**
+   - When an exercise comes from the watch or a .FIT import and is not in our catalogue (no mapping by Garmin code), the app offers two choices:
+     - **(a) "Match with ours":** a full-screen search over the catalogue (rule 9/11), with the closest by Garmin category first;
+     - **(b) "Add as new":** the name comes from Garmin (en, plus a uk translation); muscles, type (compound/isolation) and equipment are pre-filled from the Garmin category. The person confirms or edits.
+   - **Storage:**
+     - the person's own exercise goes through the shared state layer (rule 8), with sync;
+     - the "Garmin code → our id" mapping is remembered, so the next import does not ask again.
+   - **Tests:**
+     - an unknown exercise in a real .FIT (anonymised);
+     - add → reload → sync → value in place;
+     - a second import does not ask again;
+     - both languages.
+3. **Cycle data from Garmin (Ivan, 11 Dec). Model: Opus (health data, sync, legal).**
+   - **Source:** Garmin's women's health data, through the official Health API — the menstrual-cycle summaries.
+     - First check in the developer portal that this data is available on Starter and on what terms; until then, do not promise it in the UI.
+   - **Into the existing cycle tracker** (screen-cycle.js / domain), not a second one:
+     - cycle start days, phase and length come in with a "Garmin" label;
+     - a manual entry by the person has priority and is never overwritten (rule 8);
+     - Garmin data only adds days that are missing.
+   - **Privacy:** this is health data (GDPR Art. 9).
+     - Separate consent for this category specifically, off by default.
+     - On disconnect or withdrawn consent, the Garmin cycle data is deleted from the server and devices; manual entries stay.
+     - It never goes to AI as text (rule 2).
+     - A line in privacy.html, both languages.
+   - **The cycle's effect on recommendations** (if it is ever added): only through 🧠 with sources; it is not part of this task.
+   - **Tests:**
+     - real Health API response shape from the portal spec (contract test);
+     - merge with manual entries;
+     - withdrawn consent deletes everything Garmin;
+     - both languages.
+   - **Prerequisite:** Garmin approval of the Starter application, which waits on Ivan's ENK.
+4. **Our own workouts without a watch do not go to Garmin** (Ivan, 11 Dec: a manual .FIT upload is inconvenient). Only planned workouts go to Garmin, through the Training API.
+5. **Waiting for Ivan's decision (coordinator asks; nothing to build until then), after the P0 PDF fix e3e714c:**
+   - one import job's parts counted as one AI request against the per-minute guard (now a long guide waits a minute between rounds) — touches the limits, so 🛡 Tech Lead's zone;
+   - reading scanned PDFs (no text layer) as pictures, page by page — paid vision calls per page; today they are refused honestly with "add screenshots".
+
+## 🏋 Training & programs
+1. **In progress:** O13 swaps + O19/O20/O21 + draft.js on the T38 time model.
+2. **T44 → T43** for onboarding (see "Onboarding" above). Ahead of item 3: the first run matters to every new user.
+3. **Fill the catalogue with popular Garmin exercises (Ivan, 11 Dec). Model: Sonnet; data checked against sources.**
+   - **Candidates:**
+     - the Garmin exercises (FIT SDK profile, the scripts/garmin-exercises.js list) that our catalogue does not have — no exact match by code;
+     - drop near-duplicates and variants of what already exists.
+   - **Pick about 100,** most common in gyms and hypertrophy programs (Nippard / RP / the program-patterns.md list), not exotic ones.
+   - **Each one gets full data:**
+     - uk/en name;
+     - primary and secondary muscles (as in the catalogue, for MEV/MRV);
+     - type (compound/isolation);
+     - equipment (stations.js);
+     - Garmin code;
+     - a short technique description in both languages;
+     - an image only if licensed (free-exercise-db or our own).
+   - **Exclusion:** no Garmin text or images go into the repo — the FIT SDK licence. Codes and names are allowed, as in stage 1.
+   - **Tests:**
+     - catalogue integrity: every field filled, no duplicates;
+     - search finds them in both languages;
+     - export to Garmin carries the exact code.
+4. **Multi-week guides come in as one long list of days (⌚, 11 Dec, after the P0 PDF fix e3e714c). Model: Sonnet. Owner 🏋 (plan model) with ⌚ (reader) — T50 → T51 → T52 in docs/redesign/tasks.md.**
+   - **Now:** a 12-week PDF guide is read correctly but arrives on the check screen as 60 separate days (W1 Lower 1 … W20 Upper 2). Nothing is lost, but the person has to build the mesocycle by hand.
+   - **Wanted:** the import keeps the guide's shape — blocks, weeks, days, rows (T50 `program-format.js`: `weekView()`, `compat()`); repeated weeks become one mesocycle with its week-by-week changes; a guide that drives itself (`compat().mode === 'script'`) is followed as written, with the "as written / by the app's rules" switch (T51).
+   - **Hand-off from ⌚:** the parts reader (`piParts` / `piReadParts` / `piMergeParts` in data/program-import.js) already returns days in page order with their week in the name; T52 (rule-based table reader, AI only for pages the rule could not read) plugs in before it.
+   - **Tests:** both of Ivan's real programs give the numbers in program-import.md §2; a 12-week guide gives 1 mesocycle × N weeks, not N × days; sync of the plan between devices.
+
+## 🎨 Design & layout
+**In progress / priority (11 Dec, beta):**
+- spacing between blocks on every tab;
+- Analytics «Overall» = gym blocks on top + cardio below;
+- «Activities» → Analytics;
+- Connections + Import & export in «More»;
+- the friends list bug.
+
+**After that:**
+1. **Health → "Day strip" in a compact form (Ivan, 11 Dec, not urgent). Model: Opus.**
+   - **Now:** rows (session, food against target, weigh-in, check-in) take a lot of space. Ivan: "definitely not in rows".
+   - **Keep:**
+     - all items, food included;
+     - every item opens its section in one tap.
+   - **Show Ivan 2–3 options** before building, on the real app (beta) with his data, not as a redrawing:
+     - tiles 2×2;
+     - a horizontal slider of cards;
+     - one compact line of rings or numbers;
+     - or something better.
+   - **Every option:**
+     - height noticeably smaller than now;
+     - the main number is the most visible;
+     - tap targets ≥ 44;
+     - SE / 13 / Pro Max, dark/light, uk/en;
+     - 🔍 checks it before Ivan sees it.
+2. **T37 onboarding concept**, on real kit (see "Onboarding" above).
+3. **Chat and friends concepts** (see "📸 Friends & social" above).
+4. QA findings from report-2026-12-10-main.md:
+   - No. 1: muscle labels clipped in the weekly volume chart;
+   - No. 4: empty gap in the workout history;
+   - No. 5: uneven profile tiles.
+5. A lint check: text-overflow clip without an ellipsis = red.
+
+## 🌐 Languages (next chat)
+- QA No. 2: the profile shows «of 14 November 2026» → «Member since 14 November 2026» / «З нами з 14 листопада 2026».
+- T07; T42 onboarding texts — after the concept.

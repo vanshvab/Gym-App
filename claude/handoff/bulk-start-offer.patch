@@ -1,0 +1,595 @@
+From 71c7bf52d4d76ed698f053f175bdc7ae7823ca9a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 08:05:51 +0100
+Subject: [PATCH] Bulk start volume: a higher block start is offered on a
+ surplus, never applied, and only for muscles whose own last block took the
+ work (Ivan, 14 Dec: claude/tasks/bulk-start-volume-choice.md).
+ domain/start-offer.js: offer only on a bulk phase, for a new block with
+ nothing logged, from the latest block before it that reached its end (deload
+ done, not cut short by the signal); per muscle: 3+ accumulation weeks, logged
+ reserve on 70 % of sets with reps (LRN.rirShare), no local MRV, and its lifts
+ held or rose (best e1RM with the reserve, last week against the first, 2.5 %
+ per S13; held = fewer than half down, rose = more than half up). Step +1 held
+ / +2 rose, never past the table MAV or closer than 4 sets to the MRV in force
+ (S14, registered). The answer is stamped on the block (startOffer, at); the
+ sets actually moved are noted inside the days list (days[i].so), which the
+ merge carries with the days; a yes moves only the gap to its target, so a
+ second arrival adds nothing; undo takes back what was moved from the week in
+ progress. normalizeStartOffer runs where state arrives: one line each in
+ app.js and data/sync.js beside normalizeDeload (files outside this area, the
+ hook is the only way). Test: test/bulk-start-offer.test.js on the owner's
+ real RP block MESO1 from his Hevy export (13 Oct - 15 Nov 2025, 17 sessions):
+ as it happened (stopped in week 3) nothing is offered; had it reached its
+ end, the muscles offered and their steps equal an independent count from the
+ raw CSV (own parser, Epley with RIR = 10 - RPE): back and biceps went down
+ and are never offered. Negatives: cut, maintenance, no phase, no history, no
+ reserve, local MRV, a block cut short, no room under a hand MRV;
+ Yes/Keep/Undo exact; reload; another device through the real syncMerge;
+ reorder and lost note. Every clause mutation-checked. UI (card, meso line,
+ weekly summary) not in this commit: waits for the training/meso files (wave
+ 2).
+
+---
+ docs/science/sources.md         |   1 +
+ public/index.html               |   1 +
+ public/js/app.js                |   2 +
+ public/js/data/sync.js          |   1 +
+ public/js/domain/start-offer.js | 213 ++++++++++++++++++++++++
+ test/bulk-start-offer.test.js   | 279 ++++++++++++++++++++++++++++++++
+ 6 files changed, 497 insertions(+)
+ create mode 100644 public/js/domain/start-offer.js
+ create mode 100644 test/bulk-start-offer.test.js
+
+diff --git a/docs/science/sources.md b/docs/science/sources.md
+index 71a1734..ec167df 100644
+--- a/docs/science/sources.md
++++ b/docs/science/sources.md
+@@ -39,3 +39,4 @@ test/science-sources.test.js --report` prints where each one is today.
+ | S11 | `FFM_ASSUME` (`domain/diet.js`) | lean share 0.85 (man), 0.78 (woman) when body fat is unknown | Our convention, chosen on the lean side so the floor is higher (comment in place). | D | the energy-availability floor without a body-fat figure | `test/day-floor.test.js` |
+ | S12 | `WATER_PER_KG` (`domain/water.js`) | 35 ml per kg | EFSA 2010 adequate intake (≈ 30 ml/kg for a sedentary adult) — not checked; raised for training by our convention. A suggestion, never a target set for the person. | D | the suggested daily water goal | `test/water-scale.test.js` |
+ | S13 | `LIFT_DAYS`, `LIFT_RECENT`, `LIFT_K`, `LIFT_MIN`, `LIFT_STEP`, `LIFT_AGREE` (`domain/training.js`) | 56 / 42 days, 3 sessions against 3, step 2.5 %, 8 of 9 pairs agree | Step: one more rep at ten reps by Epley, (30+11)/(30+10) = 1.025 — arithmetic. Test noise: Grgic 2020 (S03; ≈ 4 % per test). Scatter of one session's best around its own line, 8 % median over 138 runs of six sessions on the owner's real Hevy history (audit A4) — D, our measurement. Agreement rule: an exact rank test, 2 of the 20 orderings of six sessions under no change (10 %) — arithmetic. Windows are conventions. | D (measured on real data), A (test noise) | "up / holding / down" for a lift on the Analysis card, the progress list and the weekly report (liftTrend) | `test/lift-trend.test.js` |
++| S14 | `BULK_START` (`domain/start-offer.js`) | 3 accumulation weeks at least; +1 set for a muscle that held, +2 for one that rose; never past the table MAV or closer than 4 sets to the MRV in force | Starting the next block higher when the last one was tolerated is RP's practice (Israetel, "Training Volume Landmarks"; the next mesocycle starts nearer the MEV the last one showed) — practitioner, C, not checked. The step bound is the one the learning engine uses for a proposal (`LRN.mrvStep`, 2 sets). Held / rose read with S13's 2.5 % and the learning's RIR gate (`LRN.rirShare`). The 3 weeks (a first, a middle and a last week to compare) and the 4-set room (a block climbs about a set a week per muscle) are our conventions — D. | C (practice), D (weeks, room) | which muscles a surplus block is offered a higher start for, and by how many sets — an offer, never applied without a yes | `test/bulk-start-offer.test.js` |
+diff --git a/public/index.html b/public/index.html
+index 7c6e0a4..a66db3e 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -4030,6 +4030,7 @@ button[aria-busy="true"]:disabled{opacity:1}
+ <script src="js/domain/deload-signal.js"></script>
+ <script src="js/domain/learn.js"></script>
+ <script src="js/domain/learn-obs.js"></script>
++<script src="js/domain/start-offer.js"></script>
+ <script src="js/domain/muscle-rest.js"></script>
+ <script src="js/domain/day-ready.js"></script>
+ <script src="js/domain/import-formats.js"></script>
+diff --git a/public/js/app.js b/public/js/app.js
+index 4e2cade..2cfffd4 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -307,6 +307,8 @@ try{normalizeFood()}catch(e){}
+ try{if(normalizeLandmarks())save()}catch(e){}
+ try{if(normalizeLearn())save()}catch(e){}
+ try{if(normalizeDeload())save()}catch(e){}
++/* A block-start answer from another device: the days follow it (domain/start-offer.js). */
++try{if(normalizeStartOffer())save()}catch(e){}
+ /* One plan on, by the latest decision any device made (domain/plan-status.js). */
+ try{if(normalizePlans())save()}catch(e){}
+ /* A movement folded into another: every record follows it (domain/exercise-merge.js). */
+diff --git a/public/js/data/sync.js b/public/js/data/sync.js
+index d46d314..2f74b68 100644
+--- a/public/js/data/sync.js
++++ b/public/js/data/sync.js
+@@ -503,6 +503,7 @@ function syncApply(state){
+   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
+   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
+   if(typeof normalizeDeload==='function')try{normalizeDeload()}catch(e){}
++  if(typeof normalizeStartOffer==='function')try{normalizeStartOffer()}catch(e){}
+   if(typeof normalizePlans==='function')try{normalizePlans()}catch(e){}
+   if(typeof normalizeExMerged==='function')try{normalizeExMerged()}catch(e){}
+   if(typeof normalizeSessions==='function')try{normalizeSessions()}catch(e){}
+diff --git a/public/js/domain/start-offer.js b/public/js/domain/start-offer.js
+new file mode 100644
+index 0000000..305bd81
+--- /dev/null
++++ b/public/js/domain/start-offer.js
+@@ -0,0 +1,213 @@
++/* OVERHUMAN — a higher block start on a surplus, as a choice
++   (Ivan, 14 Dec 2026: claude/tasks/bulk-start-volume-choice.md)
++   Layer rule: files under domain/ and core/ never touch the DOM.
++
++   WHAT IT DOES. A new block starts where it always did: the plan as written,
++   moved to any starting volume the lifter accepted (learn-obs.js, meso.js
++   applyLearnedStarts). Nothing here changes that by itself. On a surplus —
++   and only there — the app may OFFER to start some muscles one or two sets
++   higher, and only for muscles whose own last block shows they took the work:
++
++     · the phase is a bulk (ST.food.phase.kind, read, never created). A cut
++       holds volume and never raises a ceiling (nutrition.js trainingLimits);
++       maintenance offers nothing.
++     · the block is new: nothing logged in it yet.
++     · the evidence is the latest block before it that reached its end — its
++       deload done, not cut short by the deload signal — that trained the
++       muscle for BULK_START.minWeeks accumulation weeks or more, with a
++       logged reserve on LRN.rirShare of the muscle's work sets that have reps (the same gate
++       the learning uses: without the reserve, "matched last week" and "went
++       to failure to match it" look alike);
++     · that block found no local MRV for the muscle (m.mus[k].mrv);
++     · the muscle's lifts held or rose across it: for every movement with the
++       muscle as its primary that was trained in two accumulation weeks or
++       more, the best estimated 1RM (e1rm: Epley with the reserve, the app's
++       one formula) of the last such week against the first. A lift changed
++       by more than LIFT_STEP (2.5 %, register S13) is up or down; the muscle
++       held when fewer than half of its lifts went down, and rose when more
++       than half went up.
++
++   HOW MUCH. BULK_START.stepRose sets for a muscle that rose,
++   BULK_START.stepHeld for one that held — and never past the lower of the
++   table MAV (the same ceiling learnedStart holds a start to) and the MRV in
++   force (lm: learned or typed by hand) minus BULK_START.room, so the block
++   still has room to climb. No room, no offer for that muscle. No evidence,
++   no offer.
++
++   THE CHOICE is stored on the block, stamped, so the newer answer wins whole
++   on every device (data/sync.js syncMerge):
++     m.startOffer = {choice:'yes'|'keep', at, block:{id,name},
++                     mus:{chest:{from:11,to:12,why:'held'}}, undone?:true}
++   Undo later is the same record answered 'keep' again, with undone:true.
++
++   What the plan's days hold is a second thing: the sets actually moved. It is
++   written INSIDE the days list, on the first day —
++     m.days[0].so = {c:'yes'|'keep', d:{chest:1}}         (no `at`: not a decision)
++   because the merge takes a list inside a record whole from one side
++   (data/sync.js syncMerge, inRec): the days and the note of what was moved in
++   them always arrive together. A note beside the days would not — a device
++   that never answered has no note, so the merge took the other device's note
++   over this device's days, and the days claimed sets they did not carry
++   (found by test/bulk-start-offer.test.js on the real merge). After a sync
++   that brought a newer answer than the days carry, normalizeStartOffer()
++   moves the days to match, where the state arrives — while nothing is logged
++   in the block for a yes (later, the start has passed), any time in the
++   accumulation for taking one back. */
++
++/* @source S14 */
++const BULK_START={minWeeks:3, stepHeld:1, stepRose:2, room:4};
++
++/* The phase as decided, without opening one (curPhase writes). */
++function startOfferPhase(){
++  const p=ST.food&&ST.food.phase;
++  return p&&typeof p==='object'&&p.kind?dietKind(p.kind):null;
++}
++const soLogged=m=>ST.sessions.some(s=>s.mesoId===m.id);
++/* Reached its end: the deload done, and the accumulation not cut short by
++   the deload signal (deload.js keeps that as m.ended, undone when put back). */
++const soReachedEnd=m=>!!m&&!m.plain&&mesoFinished(m)&&!(m.ended&&typeof m.ended==='object'&&!m.ended.undone);
++
++/* The latest block before `cur` that reached its end and trained k. */
++function startOfferSource(cur,k){
++  let best=null;
++  (ST.mesos||[]).forEach(m=>{
++    if(!m||m.id===cur.id||!soReachedEnd(m))return;
++    if(cur.start&&m.start&&String(m.start)>String(cur.start))return;
++    if(!(plannedDirect(m,1)[k]>0))return;
++    if(!best||String(m.start||'')>String(best.start||''))best=m;
++  });
++  return best;
++}
++
++/* One muscle's evidence in one block. Plain data for the card. */
++function startEvidence(m,k){
++  const out={k,block:m.id,ok:false,why:null,weeks:0,share:0,n:0,up:0,down:0,lifts:[]};
++  const ss=ST.sessions.filter(s=>s.mesoId===m.id&&s.week>=1&&!isDeload(m,s.week));
++  const hits=en=>{const ex=exById(en.exId);return!!(ex&&!en.rec&&exCountsVolume(ex)&&ex.pri[0]===k&&workSets(en).length)};
++  const weeks={};let all=0,rir=0;
++  const best={};   // exId -> {week -> e1rm}
++  ss.forEach(s=>(s.entries||[]).forEach(en=>{
++    if(!hits(en))return;
++    weeks[s.week]=1;
++    /* a hold or a timed set has no reps to keep in reserve: it can carry no RIR,
++       so it is no evidence either way (a real Dead Hang in MESO1) */
++    workSets(en).forEach(x=>{if(!(+x.reps>0))return;all++;if(setRIR(x)!=null)rir++});
++    /* the best set that carries its reserve: without it the 1RM is a guess */
++    const ctx={exId:en.exId,date:s.date};
++    workSets(en).forEach(x=>{
++      const r=setRIR(x); if(r==null)return;
++      const e=e1rm(loadIn(x,ctx),x.reps,r); if(!(e>0))return;
++      const b=best[en.exId]=best[en.exId]||{};
++      if(!(b[s.week]>=e))b[s.week]=e;
++    });
++  }));
++  out.weeks=Object.keys(weeks).length; out.share=all?rir/all:0;
++  if(out.weeks<BULK_START.minWeeks){out.why='weeks';return out}
++  if(out.share<LRN.rirShare){out.why='rir';return out}
++  const st=(m.mus||{})[k];
++  if(st&&st.mrv>0){out.why='mrv';return out}
++  Object.keys(best).forEach(id=>{
++    const ws=Object.keys(best[id]).map(Number).sort((a,b)=>a-b); if(ws.length<2)return;
++    const a=best[id][ws[0]], b=best[id][ws[ws.length-1]], ch=(b-a)/a;
++    out.lifts.push({exId:id,from:ws[0],to:ws[ws.length-1],e0:a,e1:b,ch});
++    out.n++; if(ch>LIFT_STEP)out.up++; if(ch< -LIFT_STEP)out.down++;
++  });
++  if(!out.n){out.why='lifts';return out}
++  if(out.down*2>=out.n){out.why='down';return out}
++  out.ok=true; out.why=out.up*2>out.n?'rose':'held';
++  return out;
++}
++
++/* The offer for a block, or null. {block:{id,name}, mus:[{k,from,to,why,ev}]} */
++function startOffer(m){
++  if(!m||m.plain||!m.active||startOfferPhase()!=='bulk')return null;
++  if(m.startOffer&&m.startOffer.choice)return null;
++  if(soLogged(m))return null;
++  const mus=[]; let src=null;
++  Object.keys(plannedDirect(m,1)).forEach(k=>{
++    const T=MUS[k]; if(!T||T.prov)return;
++    const from=plannedDirect(m,1)[k]||0; if(!(from>0))return;
++    const b=startOfferSource(m,k); if(!b)return;
++    const ev=startEvidence(b,k); if(!ev.ok)return;
++    const cap=Math.min(T.mav,lm(k).mrv-BULK_START.room);
++    const to=Math.min(from+(ev.why==='rose'?BULK_START.stepRose:BULK_START.stepHeld),cap);
++    if(!(to>from))return;
++    mus.push({k,from,to,why:ev.why,ev,block:{id:b.id,name:b.name}});
++    if(!src||String(b.start||'')>String(src.start||''))src=b;
++  });
++  if(!mus.length)return null;
++  return{block:{id:src.id,name:src.name},mus};
++}
++
++/* Move one muscle by `delta` sets in every week from `w`, through the same
++   changeMuscleSets every other change uses (it respects each ceiling).
++   Returns the sets actually moved. */
++function soMove(m,k,w,delta){
++  const days=m.days.map((_,d)=>d).filter(d=>muscleSlots(m,d,k).length);
++  let gap=delta, moved=0, stuck=0;
++  for(let i=0;gap!==0&&days.length&&stuck<days.length;i++){
++    const got=changeMuscleSets(m,days[i%days.length],k,w,gap>0?1:-1);
++    if(got){gap-=got;moved+=got;stuck=0}else stuck++;
++  }
++  return moved;
++}
++/* The first week a change may still touch: the week in progress. */
++const soFromWeek=m=>Math.max(1,Math.min(mesoWeek(m),m.weeks));
++/* Bring the days in line with the newest answer. Returns true when anything
++   moved. Run on every answer and wherever state arrives. */
++/* The note lives on one day of the list — whichever: the editor may reorder
++   the days (domain/plan-edit.js). */
++const soDay=m=>(m&&m.days||[]).find(d=>d&&d.so&&typeof d.so==='object')||null;
++const soNote=m=>{const d=soDay(m);return d?d.so:{c:'keep',d:{}}};
++function startOfferApply(m){
++  const o=m&&m.startOffer; if(!o||!o.choice||!o.mus||!m.days||!m.days.length)return false;
++  const a=soNote(m);
++  if(a.c===o.choice)return false;
++  if(isDeload(m,mesoWeek(m))||mesoFinished(m))return false;   // too late: the accumulation is over
++  if(o.choice==='yes'&&soLogged(m))return false;              // too late: the block has begun as it was
++  const w=soFromWeek(m), d={};
++  /* A yes moves only the gap between what the week holds and the answer's
++     "to": applied twice — a note lost with a deleted day, a second arrival —
++     it can never add the sets twice. */
++  if(o.choice==='yes')Object.keys(o.mus).forEach(k=>{
++    const want=(+o.mus[k].to||0)-(plannedDirect(m,w)[k]||0); if(want>0){const got=soMove(m,k,w,want);if(got)d[k]=got}
++  });
++  else Object.keys(a.d||{}).forEach(k=>{if(a.d[k]>0)soMove(m,k,w,-a.d[k])});
++  const on=soDay(m)||m.days[0];
++  if(on!==m.days[0]&&on.so)delete on.so;   // one note, on the first day again
++  m.days[0].so={c:o.choice,d};
++  return true;
++}
++/* The lifter's answer to the offer: 'yes' or 'keep'. Returns false when
++   there is nothing to answer. */
++function startOfferDecide(m,choice){
++  if(['yes','keep'].indexOf(choice)<0)return false;
++  const O=startOffer(m); if(!O)return false;
++  const mus={};O.mus.forEach(x=>{mus[x.k]={from:x.from,to:x.to,why:x.why}});
++  m.startOffer={choice,at:Date.now(),block:O.block,mus};
++  startOfferApply(m);
++  return save();
++}
++/* Take a "yes" back, from the week in progress on. */
++const startOfferCanUndo=m=>!!(m&&m.startOffer&&m.startOffer.choice==='yes'&&!mesoFinished(m)&&!isDeload(m,mesoWeek(m)));
++function startOfferUndo(m){
++  if(!startOfferCanUndo(m))return false;
++  const o=m.startOffer;
++  m.startOffer={choice:'keep',at:Math.max(Date.now(),(o.at||0)+1),block:o.block,mus:o.mus,undone:true};
++  startOfferApply(m);
++  return save();
++}
++/* What the screens and the weekly summary say about a block's start: null
++   when nothing was offered or it was declined. */
++function startOfferLine(m){
++  const o=m&&m.startOffer; if(!o||o.choice!=='yes'||!o.mus)return null;
++  const n=soNote(m), a=n.c==='yes'?n.d||{}:{};
++  return{block:o.block,at:o.at,canUndo:startOfferCanUndo(m),
++    mus:Object.keys(o.mus).map(k=>({k,from:o.mus[k].from,to:o.mus[k].from+(a[k]||0)}))};
++}
++/* Where state arrives (boot, after a sync): the days follow the newest answer. */
++function normalizeStartOffer(){
++  let n=0;
++  (ST.mesos||[]).forEach(m=>{if(m&&m.startOffer&&startOfferApply(m))n++});
++  return n>0;
++}
+diff --git a/test/bulk-start-offer.test.js b/test/bulk-start-offer.test.js
+new file mode 100644
+index 0000000..735c0fc
+--- /dev/null
++++ b/test/bulk-start-offer.test.js
+@@ -0,0 +1,279 @@
++/* OVERHUMAN — a higher block start on a surplus is OFFERED, never applied, and only
++   for muscles whose own last block shows they took the work
++   (Ivan, 14 Dec 2026: claude/tasks/bulk-start-volume-choice.md; rule in
++   public/js/domain/start-offer.js, numbers in docs/science/sources.md S14).
++
++   Data: the owner's real RP block in his full Hevy export
++   (test/fixtures/real/hevy-ivan-full-anon.csv, dates moved back 210 days): "MESO1",
++   six days a week, weeks W1–W3 (MEV) at RIR 3 / 2 / 1, 13 Oct – 15 Nov 2025 — 17
++   sessions: W1 seven (D6 twice), W2 six, W3 four of six. After W3 he started W1
++   again (20 Nov), so the block never reached its end. Imported through the real
++   importer, then put back into the block it was by the titles (week from "W<n>",
++   day from "D<n>"): what the app would hold had the block been run in it.
++
++   Expected values are worked out HERE from the raw CSV, with a parser of this
++   file's own and Epley's formula with the reserve (1RM = load × (1 + (reps + RIR)/30);
++   RIR = 10 − RPE, a half rounded to the next whole RIR as the importer documents):
++   per muscle, every movement with it as primary trained in two weeks or more, best
++   e1RM of the last week against the first; up or down past 2.5 % (S13). The only
++   thing taken from the app is which catalogue movement a Hevy title is (matchHevy)
++   and its primary muscle — the catalogue is data, not the rule under test.
++   The cap is RP's table (MAV; MRV − 4), read off the table rows.
++
++     node test/bulk-start-offer.test.js                                     */
++const fs=require('fs'),path=require('path'),vm=require('vm');
++const ROOT=path.join(__dirname,'..','public','js');
++const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
++ 'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
++ 'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
++ 'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
++ 'domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/start-offer.js',
++ 'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/food.js'];
++function boot(){
++  const mem={};
++  const ctx={console,Math,Date,JSON,Object,Array,String,Number,parseFloat,parseInt,isNaN,isFinite,RegExp,Set,Map,
++    localStorage:{getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},
++    Intl,navigator:{languages:['en-US']},sheet(){},$:()=>null,tr:s=>s,esc:s=>String(s),closeSheet(){},render(){},renderBg(){},
++    api:async()=>null,signedIn:()=>false,toast(){}};
++  vm.createContext(ctx);
++  const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
++  const names=[...src.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
++  vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
++    ',get ST(){return ST},set ST(v){ST=v}};',ctx);
++  try{ctx.__api.normalizeFood()}catch(e){}
++  ctx.__api.__mem=mem;
++  return ctx.__api;
++}
++let pass=0,fail=0;
++function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
++const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
++const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
++
++const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
++const IN=(d)=>d>='2025-10-13'&&d<='2025-11-15';
++const isMeso1=title=>/MESO1 W\d/.test(title)&&!/CUT/.test(title);
++
++/* ---------- the independent count, from the raw file ---------- */
++function rawRows(){
++  const rows=[];let row=[],f='',q=false;
++  for(let i=0;i<CSV.length;i++){const c=CSV[i];
++    if(q){if(c==='"'){if(CSV[i+1]==='"'){f+='"';i++}else q=false}else f+=c;continue}
++    if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c;}
++  if(f||row.length){row.push(f);rows.push(row)}
++  const H=rows[0];return rows.slice(1).filter(r=>r.length===H.length).map(r=>Object.fromEntries(H.map((h,i)=>[h,r[i]])));
++}
++const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
++const isoOf=s=>{const m=/^(\d+) (\w+) (\d+)/.exec(s);return m[3]+'-'+String(MON[m[2]]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0')};
++function independent(A){
++  const per={};   // muscle -> {n, rir, weeks:Set, lifts:{title:{w:e1rm}}}
++  const day1={};  // 'D<n>' -> first W1 session start_time
++  rawRows().forEach(r=>{
++    const d=isoOf(r.start_time); if(!IN(d)||!isMeso1(r.title))return;
++    const w=+/W(\d)/.exec(r.title)[1], D=/D(\d)/.exec(r.title)[1];
++    if(w===1&&!day1[D])day1[D]=r.start_time;
++    if(r.set_type==='warmup'||!(+r.reps>0))return;
++    const hit=A.matchHevy(r.exercise_title), own=A.ST.customEx.find(e=>e.name===String(r.exercise_title).trim());
++    const ex=hit?hit.ex:own?A.exById(own.id):null; if(!ex||!A.exCountsVolume(ex)||!ex.pri.length)return;
++    const k=ex.pri[0], P=per[k]=per[k]||{n:0,rir:0,weeks:new Set(),lifts:{},w1:0};
++    P.n++;P.weeks.add(w);
++    if(w===1&&r.start_time===day1[D])P.w1++;
++    if(r.rpe==='')return;
++    P.rir++;
++    const rir=Math.ceil(10-(+r.rpe)), kg=+r.weight_kg||0; if(!(kg>0))return;
++    const e=kg*(1+(+r.reps+rir)/30), L=P.lifts[r.exercise_title]=P.lifts[r.exercise_title]||{};
++    if(!(L[w]>=e))L[w]=e;
++  });
++  const out={};
++  Object.keys(per).forEach(k=>{
++    const P=per[k];let n=0,up=0,down=0;
++    Object.values(P.lifts).forEach(L=>{const ws=Object.keys(L).map(Number).sort();if(ws.length<2)return;
++      const ch=(L[ws[ws.length-1]]-L[ws[0]])/L[ws[0]];n++;if(ch>0.025)up++;if(ch<-0.025)down++});
++    out[k]={weeks:P.weeks.size,share:P.rir/P.n,n,up,down,w1:P.w1,
++      verdict:P.weeks.size<3?'weeks':P.rir/P.n<0.7?'rir':!n?'lifts':down*2>=n?'down':up*2>n?'rose':'held'};
++  });
++  return out;
++}
++
++/* ---------- the real block, as the app would hold it ---------- */
++function realBlock(A,{finished}){
++  A.hevyImport(CSV);
++  const ss=A.ST.sessions.filter(s=>IN(s.date)&&isMeso1(s.dayName||'')).sort((a,b)=>a.date<b.date?-1:1);
++  is(ss.length,17,'ASSUMPTION BROKEN: MESO1 sessions in the export ');
++  const first={};ss.forEach(s=>{const D=+/D(\d)/.exec(s.dayName)[1];if(/W1/.test(s.dayName)&&!first[D])first[D]=s});
++  const order=Object.keys(first).map(Number).sort();
++  is(order,[1,2,3,4,5,6],'ASSUMPTION BROKEN: six days in W1 ');
++  const days=order.map(D=>({name:'D'+D,slots:first[D].entries.filter(en=>A.exById(en.exId)&&A.workSets(en).length&&!en.rec)
++    .map(en=>({exId:en.exId,sets:A.workSets(en).length,repLow:8,repHigh:12}))}));
++  const m=A.newMeso({name:'MESO1',days,weeks:3,startRIR:3,endRIR:1,kind:'custom'});
++  m.goal='bulk';m.start='2025-10-13';m.active=false;
++  ss.forEach(s=>{s.mesoId=m.id;s.week=+/W(\d)/.exec(s.dayName)[1];s.dayIdx=+/D(\d)/.exec(s.dayName)[1]-1});
++  /* As it happened: weeks 1 and 2 done, week 3 four days of six, no deload. */
++  m.closed=finished?{1:1,2:1,3:1,4:1}:{1:1,2:1};
++  A.ST.mesos.push(m);
++  return m;
++}
++function bulk(A){A.ST.food.phase={id:'p1',kind:'bulk',start:'2025-11-20',at:1};A.ST.profile.goal='bulk'}
++function nextBlock(A,m){
++  const r=A.startPlan({name:'MESO2',days:A.weekOneDays(m),run:'meso',weeks:4,startRIR:3,endRIR:1});
++  ok(r.ok,'startPlan refused');r.meso.start='2025-11-20';return r.meso;
++}
++
++t('real history: MESO1 stopped in week 3 and was started again — it never reached its end, so nothing is offered',()=>{
++  const A=boot(), m=realBlock(A,{finished:false});bulk(A);
++  ok(!A.mesoFinished(m),'ASSUMPTION BROKEN: the real block reads as finished');
++  const cur=nextBlock(A,m);
++  is(A.startOffer(cur),null,'offer: ');
++});
++
++t('real history, had MESO1 reached its end: the muscles offered and their steps are the ones the raw file shows',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  ok(A.mesoFinished(m),'ASSUMPTION BROKEN: the block does not read as finished');
++  const cur=nextBlock(A,m), O=A.startOffer(cur), I=independent(A);
++  ok(O,'no offer at all');
++  const want={};
++  Object.keys(I).forEach(k=>{
++    const v=I[k], T=A.MUS[k]; if(!T||T.prov||!(v.verdict==='rose'||v.verdict==='held'))return;
++    const from=A.plannedDirect(cur,1)[k]||0; if(!(from>0))return;
++    const to=Math.min(from+(v.verdict==='rose'?2:1),T.mav,T.mrv-4); if(to>from)want[k]=[from,to,v.verdict];
++  });
++  const got={};O.mus.forEach(x=>{got[x.k]=[x.from,x.to,x.why]});
++  const keys=o=>Object.keys(o).sort();
++  is(keys(got),keys(want),'muscles offered: ');
++  keys(want).forEach(k=>is(got[k],want[k],k+' from, to, why: '));
++  /* what the raw file says about the two muscles that went down: never offered */
++  ['back','biceps'].forEach(k=>{is(I[k].verdict,'down','ASSUMPTION BROKEN: '+k+' in the raw file ');ok(!got[k],k+' was offered')});
++  /* the block named in the card is the real one */
++  is(O.block.name,'MESO1','source block: ');
++});
++
++t('nothing is offered on a cut, at maintenance or with no phase — only the plan as written',()=>{
++  ['cut','maintain',null].forEach(kind=>{
++    const A=boot(), m=realBlock(A,{finished:true});
++    if(kind){A.ST.food.phase={id:'p',kind,start:'2025-11-20',at:1};A.ST.profile.goal=kind}
++    const cur=nextBlock(A,m), before=JSON.stringify(A.plannedDirect(cur,1));
++    is(A.startOffer(cur),null,(kind||'no phase')+': offer ');
++    ok(!A.startOfferDecide(cur,'yes'),(kind||'no phase')+': a yes went through');
++    is(JSON.stringify(A.plannedDirect(cur,1)),before,(kind||'no phase')+': the plan moved ');
++  });
++});
++
++t('no block behind it, or one with too little logged reserve: no offer',()=>{
++  const A=boot();bulk(A);
++  const r=A.startPlan({name:'First',days:A.programDays('ul4',null,4),run:'meso'});
++  is(A.startOffer(r.meso),null,'no history: ');
++  const B=boot(), m=realBlock(B,{finished:true});bulk(B);
++  B.ST.sessions.forEach(s=>{if(s.mesoId===m.id)s.entries.forEach(en=>en.sets.forEach(x=>{delete x.rir;delete x.rpe}))});
++  is(B.startOffer(nextBlock(B,m)),null,'no reserve logged: ');
++});
++
++t('a local MRV found in the last block, or a block cut short by the deload signal, takes the muscle out',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const O=A.startOffer(nextBlock(A,m)), k=O.mus[0].k;
++  m.mus=m.mus||{};m.mus[k]={mrv:12,mrvWeek:3};
++  const B=A.startOffer(A.ST.mesos.find(x=>x.active));
++  ok(!B||!B.mus.some(x=>x.k===k),k+' still offered after a local MRV');
++  delete m.mus[k];
++  m.ended={planned:3,week:2,at:5,undone:false,why:'systemic'};
++  is(A.startOffer(A.ST.mesos.find(x=>x.active)),null,'a block cut short by the signal: ');
++});
++
++t('Yes moves exactly the offered sets in every week; Undo takes exactly those back',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m), O=A.startOffer(cur);
++  const wk=w=>JSON.stringify(A.plannedDirect(cur,w));
++  const before=[1,2,3,4].map(w=>A.plannedDirect(cur,w));
++  ok(A.startOfferDecide(cur,'yes'),'yes refused');
++  O.mus.forEach(x=>[1,2,3,4].forEach(w=>is((A.plannedDirect(cur,w)[x.k]||0)-(before[w-1][x.k]||0),x.to-x.from,x.k+' week '+w+' moved by ')));
++  Object.keys(before[0]).filter(k=>!O.mus.some(x=>x.k===k)).forEach(k=>is(A.plannedDirect(cur,1)[k],before[0][k],k+' not offered, moved: '));
++  is(A.startOffer(cur),null,'asked again after an answer: ');
++  const L=A.startOfferLine(cur);ok(L&&L.mus.length===O.mus.length&&L.canUndo,'the meso line');
++  ok(A.startOfferUndo(cur),'undo refused');
++  [1,2,3,4].forEach(w=>is(wk(w),JSON.stringify(before[w-1]),'week '+w+' after undo: '));
++  is([A.ST.mesos.find(x=>x.id===cur.id).startOffer.choice,cur.startOffer.undone],['keep',true],'stored answer: ');
++  is(A.startOfferLine(cur),null,'line after undo: ');
++});
++
++t('Keep as is changes nothing and is not asked again',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m), before=JSON.stringify(A.plannedDirect(cur,1));
++  ok(A.startOfferDecide(cur,'keep'),'keep refused');
++  is(JSON.stringify(A.plannedDirect(cur,1)),before,'plan: ');
++  is(A.startOffer(cur),null,'asked again: ');
++});
++
++t('the offer is gone once the block has a session logged',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m);
++  A.ST.sessions.unshift({id:'x1',date:'2025-11-20',mesoId:cur.id,week:1,dayIdx:0,entries:[]});
++  is(A.startOffer(cur),null,'offer after a session: ');
++});
++
++t('the answer survives a reload',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m), O=A.startOffer(cur);
++  ok(A.startOfferDecide(cur,'yes'),'yes refused');
++  const want=JSON.stringify(A.plannedDirect(cur,1));
++  A.load();
++  const c2=A.ST.mesos.find(x=>x.id===cur.id);
++  is([c2.startOffer.choice,Object.keys(c2.startOffer.mus).sort()],['yes',O.mus.map(x=>x.k).sort()],'after reload: ');
++  is(JSON.stringify(A.plannedDirect(c2,1)),want,'plan after reload: ');
++});
++
++t('another device: a newer Yes arriving over days that do not carry it moves them where the state arrives; an older one does not win',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m), O=A.startOffer(cur);
++  const base=JSON.stringify(A.ST.mesos.find(x=>x.id===cur.id));
++  ok(A.startOfferDecide(cur,'yes'),'yes refused');
++  const phone=JSON.parse(JSON.stringify(A.ST.mesos.find(x=>x.id===cur.id)));
++  /* the laptop: the same block as it was before the answer, merged with the phone's copy */
++  const laptop=JSON.parse(base);
++  /* the app's own merge, taken out of data/sync.js (which reaches for the page when it
++     loads): syncMerge and the three helpers it calls, as they are in the file */
++  const SY=fs.readFileSync(path.join(ROOT,'data','sync.js'),'utf8');
++  const pick=re=>{const m=SY.match(re);if(!m)throw new Error('ASSUMPTION BROKEN: '+re);return m[0]};
++  const syncMerge=new Function(pick(/^function syncKey[\s\S]*?\n\}/m)+'\n'+pick(/^const syncAt=.*$/m)+'\n'+pick(/^const syncRec=.*$/m)+'\n'+
++    pick(/^function syncMerge[\s\S]*?\n\}/m)+';return syncMerge')();
++  const merged=syncMerge(laptop,phone,undefined,true);
++  {
++    A.ST.mesos=A.ST.mesos.map(x=>x.id===cur.id?merged:x);
++    is(merged.startOffer.choice,'yes','the newer answer: ');
++    ok(A.normalizeStartOffer(),'nothing moved where the state arrived');
++    const c=A.ST.mesos.find(x=>x.id===cur.id);
++    O.mus.forEach(x=>is(A.plannedDirect(c,1)[x.k],x.to,x.k+' on the laptop: '));
++    ok(!A.normalizeStartOffer(),'a second arrival moved the days again');
++  }
++});
++
++t('the cap: never past the table MAV, never closer than four sets to the MRV in force',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m);
++  const O=A.startOffer(cur);
++  O.mus.forEach(x=>{const T=A.MUS[x.k];ok(x.to<=T.mav&&x.to<=A.lm(x.k).mrv-4,x.k+' '+x.to+' past the cap')});
++  /* a hand MRV right above the start leaves no room: the muscle drops out */
++  const k=O.mus[0].k;A.ST.profile.lmSet=A.ST.profile.lmSet||{};A.ST.profile.lmSet[k]={mrv:O.mus[0].from+4,at:1};
++  const O2=A.startOffer(cur);
++  ok(!O2||!O2.mus.some(x=>x.k===k),k+' offered with no room under a hand MRV');
++});
++
++t('a Yes applied a second time adds nothing: days reordered by the editor, the note gone with a day',()=>{
++  const A=boot(), m=realBlock(A,{finished:true});bulk(A);
++  const cur=nextBlock(A,m), O=A.startOffer(cur);
++  ok(A.startOfferDecide(cur,'yes'),'yes refused');
++  const byKey=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
++  const after=byKey(A.plannedDirect(cur,1));
++  cur.days.reverse();                                    // the editor reorders the days
++  A.normalizeStartOffer();
++  is(byKey(A.plannedDirect(cur,1)),after,'reordered, then arrived again: ');
++  /* and Undo still finds what it moved, wherever the editor put that day */
++  const B=boot(), mB=realBlock(B,{finished:true});bulk(B);
++  const cB=nextBlock(B,mB), before=byKey(B.plannedDirect(cB,1));
++  ok(B.startOfferDecide(cB,'yes'),'yes refused');cB.days.reverse();
++  ok(B.startOfferUndo(cB),'undo refused');
++  is(byKey(B.plannedDirect(cB,1)),before,'undo after the days were reordered: ');
++  cur.days.forEach(d=>{delete d.so});                    // the note lost with the day that held it
++  A.normalizeStartOffer();
++  O.mus.forEach(x=>is(A.plannedDirect(cur,1)[x.k],x.to,x.k+' after the note was lost: '));
++});
++
++console.log('\n'+pass+' passed, '+fail+' failed');
++process.exit(fail?1:0);
+--
+2.43.0
+
