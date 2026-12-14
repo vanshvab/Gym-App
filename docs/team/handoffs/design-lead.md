@@ -1,4 +1,47 @@
-# 🎨 Design Lead — kit and layout (14 Dec 2026, late evening)
+# 🎨 Design Lead — kit and layout (14 Dec 2026, night)
+
+## Palettes after Ivan's picks (14 Dec)
+Ivan's words, in order: «З calm треба більш нейтральний варіант. Бо хлопцям не всім зайде», «N1, Сланець», «Sport теж ок варіант», «Базову чорну тему, як зараз, з жовтими акцентами в тренуваннях теж лиши» and «Оновлюй палітри».
+
+Three palettes, each chosen by `html[data-pal]`:
+
+| Palette | How it is chosen | Dark | Light |
+|---|---|---|---|
+| N1 Slate | the default, no attribute | #EBBAD4 #B1A5D9 #90C7DD #85A6D7 | #562B4E #5C4D85 #2C5E7A #345284 |
+| Sport | `data-pal="sport"` | #50D9EF #908FFE #C978E2 #319CFC | #005C71 #4E3DBC #832298 #0364B4 |
+| Classic | `data-pal="classic"` | main's look before the hues | main's look before the hues |
+
+- Classic means: no area hue, the black/white pill, the data blue, the volume band, water as on main, and the orange rest timer. The rest timer reads the new `--rest-hue` and `--rest-fg` tokens.
+- Training's yellow (`--warn`: the tip-card edge, the rest-chip icon, the PR star from the logger-yellow work) is untouched in every palette.
+- The colour-blind floor is 9.3–9.4. Red or orange Health was rejected: it scores 3.0 against bad in dark and 2.6 against warn in light.
+- block-moved bodyWeight: Ivan approved the new line colour. The coordinator re-takes the picture, because the classifier refuses it to this agent.
+- Next ticket: the Settings › Colours picker, pictures first. It should be a synced setting that sets `data-pal`.
+
+## Area hues — the Calm palette (shipped in this PR)
+Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для спрощення навігації»; shown Calm and Bold: «Можна calm».
+- Tokens: the AREA HUES block in `public/index.html`, right after the theme blocks. `--acc-health/-train/-food/-stats` (dark #D87BC9 #AF8CEB #75CAF2 #6EA0E8, light #9D3D8E #7347AF #066A8A #2E5BA6), `--acc-more` = `--fg`, `--acc-pill` 20 % / 12 %. Calm is the default palette: `:root` and `:root[data-pal="calm"]`. Another palette is one more pair of blocks under `html[data-pal]`.
+- `--acc` comes from `html[data-area]`. `ui/tabs.js` sets it in `renderTabs()` (`tabsArea`) from each tab's new `area` field. Strategy, More and Friends are `more`, with no hue.
+- What was replaced:
+  - inside the four areas, `--hi` is now `--acc` and `--zone-1/2` are 26 % / 50 % mixes of it;
+  - `--wdf` is `--acc-food`;
+  - the rest timer (`--rest-fg`, plus every #FF9F0A and rgba(255,159,10,…)) is `--acc-train`.
+- Icons: the Health day-strip cells wear the hue of the area they lead to.
+- The tab bars:
+  - new design: the tinted pill, with the icon and name in the hue;
+  - classic: the live icon in the hue;
+  - More keeps the black/white pill;
+  - the desktop sidebar is untouched.
+- `ui/transition.js`: the leaving page (`main.nt-ghost`) keeps its own `--acc/--hi/--zone-*`. Without that, its chart turned the new tab's hue on the first frame, which nav-motion caught.
+- Kept: ok/warn/bad, the body map, heat, the macro colours, `--accent`, the island, and the cycle's colours (the cycle agent owns those).
+- Tests:
+  - `test/area-accents.test.js` (new, mutation-checked) checks each area's token, the pill name contrast ≥ 4.5 on the painted pill, and that state colours are unchanged;
+  - `tabbar-capsule` now holds the black pill on More plus the tinted Food pill;
+  - CLAUDE.md's Design line was rewritten as palette.md proposed.
+
+## Open
+- Colours picker (Ivan: «Але більше опцій кольорових на вибір»): only pictures so far, in scratchpad `accents/picker/`. The palettes are Calm, Bolder, Ocean, Dusk and Monochrome; Sunset and Forest were rejected (CVD). Build it once Ivan picks the set, as a SYNC_FIELDS setting setting `html[data-pal]`.
+- The workout bar's rest countdown (`.wktime i`) is still `--warn`. It was not in the approved mock, so ask Ivan before moving it to `--acc-train`.
+
 
 
 ## Radar, variant A (14 Dec, night) — Ivan: «А - топ варіант»
