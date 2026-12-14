@@ -27,6 +27,7 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   Start there: `README.md`, then `hierarchy.md` (rules 0, Q, D, E, 1–16), `areas.md` (who owns which files — one owner per
   file; shared data files one ticket at a time; `owners.md` is the same as a map: set `git config overhuman.zone <zone>`
   and ship.sh warns when a ticket touches another zone's files), `queue.md`, `p0/` (open P0 briefs with their Definition of Done).
+  The product plan is `docs/roadmap.md` (Ivan's 5 stages, 10 Dec) with `docs/redesign/`: read it before planning any feature.
 - Before any task: check `queue.md`, `handoffs/` and `git log` that it is not done or claimed (rule 9). Before a session
   stops, it writes `docs/team/handoffs/<area>.md` (state, decisions, open items, hashes) in its last PR (rule 15).
 - Rule E, one ecosystem (Ivan, 13 Dec): a feature is not done until its data is (a) importable, (b) exportable,
