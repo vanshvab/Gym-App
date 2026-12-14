@@ -1,6 +1,16 @@
 {
- "next": 86,
- "tickets": [],
+ "next": 87,
+ "tickets": [
+  {
+   "n": 86,
+   "id": "vm-4711-1797254491580",
+   "who": "vm:4711",
+   "head": "089bc9773b7f56bc03b7d6ca2a93b0071e872fc1",
+   "base": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947",
+   "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
+   "at": 1797254492822
+  }
+ ],
  "holder": null,
  "results": {
   "vm-15572-1797184826430": {
