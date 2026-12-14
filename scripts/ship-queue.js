@@ -93,16 +93,20 @@ function fetchState(){
 }
 /* Change the state: fn(state) edits it in place (return false to change
    nothing); built on the newest tip, retried when another session won the race.
-   extra: commits to make reachable from the queue (a submitted HEAD). */
+   extra: commits to make reachable from the queue (a submitted HEAD).
+   Returns true when fn's change is what origin now holds, false when fn declined on the newest state. Only
+   the LAST run of fn counts: a caller that set a flag inside fn read the flag of a run whose push lost the race
+   (14 Dec: three waiters each set won=true, lost the push, saw the winner on the retry and declined — and all
+   three tested and pushed the same batch as "the holder"). */
 async function mutate(fn,subject,extra){
   for(let i=0;i<60;i++){
     const {tip,st}=fetchState();
-    if(fn(st)===false)return st;
+    if(fn(st)===false)return false;
     const blob=git(['hash-object','-w','--stdin'],{input:JSON.stringify(st,null,1)+'\n'}).trim();
     const tree=git(['mktree'],{input:`100644 blob ${blob}\tqueue.json\n`}).trim();
     const parents=(tip?['-p',tip]:[]).concat(...(extra||[]).map(x=>['-p',x]));
     const c=git(['commit-tree',tree,...parents,'-m',subject]).trim();
-    try{git(['push','-q',REMOTE,`${c}:${QREF}`]);return st}
+    try{git(['push','-q',REMOTE,`${c}:${QREF}`]);return true}
     catch(e){
       const now=(tryGit(['ls-remote',REMOTE,QREF])||'').split('\t')[0].trim();
       if(now===tip)throw new Error('origin refuses the queue branch: '+String(e.stderr||e.message).trim().split('\n').slice(-3).join(' | '));
@@ -183,9 +187,8 @@ async function serve(){
      Results take their tickets out of the queue; verdicts are kept by tree hash. Only the
      holder writes: one that was taken over stops. */
   const keep=async(res,verd)=>{
-    let still=true;
-    await mutate(st=>{
-      if(!mine(st)){still=false;return false}
+    const still=await mutate(st=>{
+      if(!mine(st))return false;
       st.verdicts=st.verdicts||{};
       for(const k in verd||{})st.verdicts[k]=Object.assign({at:Date.now()},verd[k]);
       const subj=id=>(st.tickets.find(t=>t.id===id)||{}).subject;
@@ -336,8 +339,7 @@ async function submit(){
     }
     if(!st.tickets.some(t=>t.id===id))throw new Error('ticket #'+n+' left the queue without a result');
     if(!alive(st.holder)&&Date.now()>=stepAsideUntil){
-      let won=false;
-      await mutate(s=>{if(alive(s.holder))return false;s.holder={id:ME,who:WHO,at:Date.now()};won=true},'ship queue: '+WHO+' holds it');
+      const won=await mutate(s=>{if(alive(s.holder))return false;s.holder={id:ME,who:WHO,at:Date.now()}},'ship queue: '+WHO+' holds it');
       if(won){log((st.holder?'took over a silent queue':'running the queue')+' — this session tests and pushes the batch');await serve();continue}
     }
     const ahead=st.tickets.filter(t=>t.n<n).length, msg=`waiting: ${ahead} ticket(s) ahead, holder ${st.holder?st.holder.who:'none'}`;
