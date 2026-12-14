@@ -711,7 +711,7 @@ function syncSoon(){
 
    Written here, in the one place every change already passes through, so a
    screen that changes a setting needs to know nothing about any of this. */
-const SYNC_FIELDS=['settings','water','profile',['food','goals'],'learn',
+const SYNC_FIELDS=['settings','water','profile',['food','goals'],'food','learn',
   /* The folders of the programmes: four flat maps, every value one answer of
      its own (domain/plan-folders.js). */
   ['plans','fname'],['plans','ford'],['plans','fshut'],['plans','in'],
