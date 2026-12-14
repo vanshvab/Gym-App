@@ -23,8 +23,8 @@
  "holder": {
   "id": "vm-24006-1797237815648",
   "who": "vm:24006",
-  "at": 1797237955014,
-  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
+  "at": 1797238011476,
+  "doing": "full suite on #77 #79 (v487), tree 8bf61b4"
  },
  "results": {
   "vm-32255-1797178373471": {
