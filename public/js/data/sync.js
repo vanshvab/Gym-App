@@ -680,10 +680,27 @@ function syncShown(){return syncHash(JSON.stringify(ST,function(k,v){return k===
 function syncNow(pull){
   if(!signedIn())return Promise.resolve();
   if(SYNCING){SYNCAGAIN=true;return SYNCING}
-  SYNCING=(pull?syncPull():syncPush()).catch(e=>{console.log('sync',e&&e.message)})
+  SYNCING=(pull?syncPull():syncPush()).then(()=>{syncRetryClear()},e=>{console.log('sync',e&&e.message);syncRetryLater(e)})
     .then(()=>{SYNCING=null;if(SYNCAGAIN){SYNCAGAIN=false;return syncNow(false)}});
   return SYNCING;
 }
+/* A sync that could not reach the account is tried again (VoC A2, 14 Dec): a workout logged
+   in a gym with no signal stayed on the phone, and when the network came back with the app
+   open nothing sent it until the next tap, or a return from the background after 30 s. The
+   app syncs the moment the connection returns ('online'), and a sync that failed for want of
+   a network (status 0: offline, timed out, cut off) is tried again on a growing delay while
+   the app is on screen — 15 s, then 30, 60, at most every 5 min. An answer from the account
+   (a 4xx or 5xx) is not retried here: it is not the network's doing. */
+let SYNCRETRY=null, SYNCRETRYN=0;
+const SYNC_RETRY_MS=[15000,30000,60000,120000,300000];
+function syncRetryClear(){clearTimeout(SYNCRETRY);SYNCRETRY=null;SYNCRETRYN=0}
+function syncRetryLater(e){
+  if(!e||e.status||!signedIn()||!syncAllowed())return;
+  if(SYNCRETRY)return;          // a retry already waits: another failure meanwhile does not push it further away
+  const ms=SYNC_RETRY_MS[Math.min(SYNCRETRYN++,SYNC_RETRY_MS.length-1)];
+  SYNCRETRY=setTimeout(()=>{SYNCRETRY=null;if(document.visibilityState!=='hidden')syncNow(true)},ms);
+}
+window.addEventListener('online',()=>{syncRetryClear();syncNow(true)});
 function syncSoon(){
   if(!signedIn())return;
   clearTimeout(SYNCT); SYNCT=setTimeout(()=>syncNow(false),4000);
