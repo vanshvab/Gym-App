@@ -45,7 +45,7 @@
 
    Layer rule: files under domain/ and core/ never touch the DOM.           */
 
-const CYC={
+const CYC={  // @source S18
   DEFAULT_LEN:28, POP_LO:24, POP_HI:38,          // FIGO 2018 normal frequency
   LUTEAL:14, LUTEAL_RANGE:2,                     // Lenton 1984
   FERTILE_BEFORE:5,                              // Wilcox 1995: 6-day window
@@ -319,6 +319,7 @@ function cycWaterOn(spans,dateIso){
    o.min is given, the difference is at least that big. Paired by cycle
    because days in one cycle are not independent of each other. */
 CYC.PATTERN_MIN=3; CYC.PATTERN_PER_PHASE=3;
+// @source S18
 const CYC_T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086];
 function cycPattern(model,values,o){
   o=o||{};

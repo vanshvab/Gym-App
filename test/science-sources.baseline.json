@@ -14,7 +14,6 @@
  "domain/catalog.js CAT",
  "domain/catalog.js X",
  "domain/coach.js COACH_ORDER",
- "domain/cycle.js CYC",
  "domain/day.js DAY_DEFAULTS",
  "domain/day.js DAY_MEALS_MAX",
  "domain/day.js DAY_MEALS_MIN",
