@@ -97,7 +97,10 @@ jobs:
         id: pick
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            node scripts/ci-select.js --map .ci-impact --head HEAD --out "$RUNNER_TEMP/plan.json" >/dev/null
+            # HEAD is GitHub's merge of the PR into main: HEAD^1 is that main,
+            # so HEAD^1..HEAD is the PR's own change (notes only: see ci-select.js).
+            base=(); git rev-parse -q --verify HEAD^2 >/dev/null && base=(--base HEAD^1)
+            node scripts/ci-select.js --map .ci-impact --head HEAD "${base[@]}" --out "$RUNNER_TEMP/plan.json" >/dev/null
           else
             echo '{"mode":"full","reason":"${{ github.event_name }}: always the whole suite","files":[]}' > "$RUNNER_TEMP/plan.json"
           fi
@@ -142,23 +145,26 @@ jobs:
             ${{ env.PLAYWRIGHT_BROWSERS_PATH }}
           key: pw-${{ runner.os }}-${{ env.PLAYWRIGHT_VERSION }}-cft-${{ env.CHROME_VERSION }}-v1
 
+      # Bounded (14 Dec, run 49354503130): it takes about a minute, and a
+      # shard that sat here 25 minutes was cancelled with nothing said. Every
+      # download in it has its own deadline and is tried again on a stall
+      # (scripts/ci-fetch.sh); installing what was fetched never is.
       - name: Install Playwright
+        timeout-minutes: 8
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
-            npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
-            "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+            scripts/ci-fetch.sh 3 240 npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+            scripts/ci-fetch.sh 3 300 "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
             # Put the sessions' Chrome for Testing into Playwright's slots (both
             # the full browser and the headless shell), from Google's CfT bucket.
             cft=https://storage.googleapis.com/chrome-for-testing-public/$CHROME_VERSION/linux64
-            cd "$PLAYWRIGHT_BROWSERS_PATH"
-            full=$(ls -d chromium-[0-9]* | head -1); shell=$(ls -d chromium_headless_shell-[0-9]* | head -1)
+            full=$(cd "$PLAYWRIGHT_BROWSERS_PATH" && ls -d chromium-[0-9]* | head -1); shell=$(cd "$PLAYWRIGHT_BROWSERS_PATH" && ls -d chromium_headless_shell-[0-9]* | head -1)
             for pair in "$full chrome-linux64" "$shell chrome-headless-shell-linux64"; do
               set -- $pair
-              curl -fsSL --retry 3 -o "$RUNNER_TEMP/$2.zip" "$cft/$2.zip"
+              scripts/ci-fetch.sh 3 180 curl -fsSL --connect-timeout 20 -o "$RUNNER_TEMP/$2.zip" "$cft/$2.zip"
               rm -rf "$PLAYWRIGHT_BROWSERS_PATH/$1/$2"
               unzip -q "$RUNNER_TEMP/$2.zip" -d "$PLAYWRIGHT_BROWSERS_PATH/$1"
             done
-            cd "$GITHUB_WORKSPACE"
           fi
           # Headless Chromium hints fonts fully unless told otherwise (crrev.com/536535),
           # which snaps every glyph to whole pixels; the sessions' headless shell lays
@@ -172,27 +178,45 @@ jobs:
             chmod +x "$hs/chrome-headless-shell"
           fi
           "$PLAYWRIGHT_BROWSERS_PATH"/chromium-[0-9]*/chrome-linux64/chrome --version
-          # System libraries for headless Chromium (already present on most images; quick when they are).
-          sudo env "PATH=$PATH" "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps chromium >/dev/null 2>&1 \
-            || echo "install-deps reported a problem (usually a third-party apt list); the tests will say if Chromium lacks a library"
-          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+
+      # The system packages: Chromium's libraries (the list `playwright
+      # install-deps` would install, read with --dry-run), ffmpeg (test/scan's
+      # camera) and the fonts below. This is the part that hung: on 14 Dec it
+      # took 44 s on most shards and 7-25 min on others in the same hour, its
+      # output sent to /dev/null. Now the fetching (lists, then .debs with
+      # --download-only) has a deadline per attempt and is tried again on a
+      # stall; apt itself gives up on a dead connection (Acquire timeouts); the
+      # install that follows uses only what was fetched (--no-download).
+      # A third-party list on the runner image can fail to refresh
+      # (packages.microsoft.com answered 403 on 11 Dec); Ubuntu's own lists are
+      # what the packages come from, so a failed refresh is reported, not fatal.
+      - name: System packages
+        timeout-minutes: 10
+        run: |
+          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'DPkg::Lock::Timeout "120";' \
+            | sudo tee /etc/apt/apt.conf.d/80ci-deadlines >/dev/null
+          scripts/ci-fetch.sh 3 150 sudo apt-get update -q || echo "::warning title=apt-get update::some lists failed to refresh; using what is there"
+          set +e; "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install-deps --dry-run chromium > "$RUNNER_TEMP/deps.txt" 2>&1; set -e
+          cat "$RUNNER_TEMP/deps.txt"
+          pkgs=$(sed -n 's/^  \([a-z0-9][a-z0-9.+:-]*\)$/\1/p' "$RUNNER_TEMP/deps.txt" | tr '\n' ' ')
+          command -v ffmpeg >/dev/null || pkgs="$pkgs ffmpeg"
+          pkgs="$pkgs fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation"
+          echo "packages: $pkgs"
+          scripts/ci-fetch.sh 3 300 sudo apt-get install -y -q --no-install-recommends --download-only $pkgs
+          sudo apt-get install -y -q --no-install-recommends --no-download $pkgs
+          command -v ffmpeg
 
       # Text drawn as in the sessions, where the picture tests' references
       # (block-moved, screenshots) were taken: their two fontconfig files, copied
       # in .github/ci/fontconfig — no hinting, grayscale antialiasing
       # (12-unhinted-grayscale), Inter as the system sans-serif (56-prefer-inter)
-      # — and the same fallback fonts. With Ubuntu's stock slight hinting every
-      # text box came out 0.5-3 px wider and 8 blocks failed (PR #1, 11 Dec).
+      # — and the same fallback fonts (installed in the step above). With
+      # Ubuntu's stock slight hinting every text box came out 0.5-3 px wider and
+      # 8 blocks failed (PR #1, 11 Dec).
       - name: Fonts as in the sessions
+        timeout-minutes: 3
         run: |
-          # A third-party list on the runner image can fail to refresh (packages.microsoft.com
-          # answered 403 on 11 Dec); Ubuntu's own lists are what the fonts come from.
-          sudo apt-get update -qq >/dev/null 2>&1 || echo "apt-get update: some lists failed, using what is there"
-          for i in 1 2 3; do
-            sudo apt-get install -y -qq --no-install-recommends fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation >/dev/null && break
-            [ "$i" = 3 ] && exit 1; sleep 10
-          done
           sudo cp .github/ci/fontconfig/*.conf /etc/fonts/conf.d/
           fc-cache -f >/dev/null
           echo "sans-serif -> $(fc-match sans-serif)"; fc-match -v sans-serif | grep -E 'hinting:|rgba:' 
