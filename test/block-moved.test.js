@@ -49,11 +49,17 @@ const THEMES=['dark','light'], LANGS=['uk','en'];
    text by the same browser does not move; a 1 px shift moves thousands). */
 const PX_DELTA=40, PX_SHARE=0.002;
 
-/* Where each screen is opened. */
+/* Where each screen is opened: the tab it is reached from, then the screen.
+   The tab is named every time, never left over from the block drawn before:
+   html[data-area] follows TAB (tabsArea, ui/tabs.js) and sets --hi, the hue of
+   a block's line, so a block drawn after More's took More's hue and the same
+   block drawn first took the boot tab's (Body weight on iPhone SE, 14 Dec).
+   Body is reached from More (screen-body.js), Activities from Training's row
+   (screen-train.js), the Strategy screen from Food's phase card (screen-food.js). */
 const AT={
-  body:"NAV=[{screen:'body'}]",
-  acts:"NAV=[{screen:'acts'}]",
-  strategy:"NAV=[{screen:'strategy'}]",
+  body:"TAB='me';NAV=[{screen:'body'}]",
+  acts:"TAB='train';NAV=[{screen:'acts'}]",
+  strategy:"TAB='food';NAV=[{screen:'strategy'}]",
   me:"NAV=[];TAB='me'",
 };
 /* id      the block
