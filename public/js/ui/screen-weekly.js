@@ -112,6 +112,9 @@ function weeklyWeightHTML(f,prev){
       (prev.weight&&prev.weight.pace!=null?t('weekly.prev',{v:t('weekly.perWeek',{v:wkSigned(prev.weight.pace)})}):''));
     rows.push(wkRow(t('weekly.pace'),arrow+t('weekly.perWeekS',{v:wkSigned(w.pace)}),sub,st));
   }
+  /* water days of the cycle in this week (ui/screen-cycle.js; rule E) */
+  const cyn=typeof cycleWeekNote==='function'?cycleWeekNote(f.week,f.to):'';
+  if(cyn)rows.push(uiRow({label:esc(cyn),raw:true,cls:'wk-wrap'}));
   return uiList(rows,title);
 }
 function weeklyFoodHTML(f,prev,isNow){

@@ -206,11 +206,56 @@ function cycleSet(k,v){
   cycleSheet();render();
 }
 
-/* The marks for the weight chart: the index of every point whose date is a
-   recorded first day. */
+/* ---------- the cycle in the rest of the app (rule E) ----------
+   Everything below reads PRIV through the forecast (domain/cycle.js) and
+   hands back a mark, a card or a sentence — never a date to a module that
+   stores or sends anything. Only for someone who said she has a cycle. */
+function cycleModelNow(){
+  if(typeof hasCycle!=='function'||!hasCycle()||!(PRIV.periods||[]).length)return null;
+  const ends=PRIV.ends||{};
+  return cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null}}));
+}
+function cycleNow(){
+  const m=cycleModelNow(); if(!m)return null;
+  const p=cycPredict(m,today());
+  return{m:m,p:p,water:cycWaterSpans(m,p)};
+}
+/* The marks for the weight chart: a red line on a recorded first day, a
+   grey one on a weigh-in taken in the days that carry water (5 before a
+   period and its first 2), so a bump can be seen landing on them. */
 function cycleMarks(pts){
-  if(typeof hasCycle!=='function'||!hasCycle())return[];
-  const ps=(PRIV.periods||[]), out=[];
-  pts.forEach(function(p,i){if(p.date&&ps.indexOf(p.date)>=0)out.push({i:i})});
+  const c=cycleNow(); if(!c)return[];
+  const ps=PRIV.periods||[], out=[];
+  pts.forEach(function(p,i){
+    if(!p.date)return;
+    if(ps.indexOf(p.date)>=0)out.push({i:i});
+    else if(cycWaterOn(c.water,p.date))out.push({i:i,c:'var(--fg-3)'});
+  });
   return out;
+}
+/* The Cycle tile for Today's tile grid (docs/team/specs/day-status-placement.md:
+   🎨B renders it, 🌸 fills it). Figure = the cycle day the cycle screen shows,
+   the line = the next period as a range of days from the forecast (never one
+   date the data does not hold), the ring = day / usual length. null without
+   tracking or without a logged period. */
+function cycleTile(){
+  const c=cycleNow(); if(!c||!c.p||c.p.stale)return null;
+  const p=c.p, tn=cycNum(today()), lo=cycNum(p.next.lo)-tn, hi=cycNum(p.next.hi)-tn;
+  const sub=p.phase==='period'?t('cycle.onPeriod'):p.late>0?t('cycle.late',{n:p.late}):
+    hi<=0?t('cycle.dueToday'):lo<=0?t('cycle.inUpTo',{n:hi}):t('cycle.inRange',{a:lo,n:hi});
+  return{id:'cycle',title:t('cycle.title'),value:t('cycle.day',{n:p.day}),sub:sub,
+    viz:{ring:Math.max(0,Math.min(1,p.day/p.len))},go:'cycleSheet()'};
+}
+/* For the diet check-in and the pace (domain/nutrition.js, owner A2): is
+   this day one that carries cycle water? A yes/no, never a date. */
+function cycleIsWaterDay(date){const c=cycleNow();return!!(c&&cycWaterOn(c.water,date||today()))}
+/* A tape check-in taken on a water day says so, under its date. */
+function cycleTapeNote(date){
+  const c=cycleNow(); return c&&cycWaterOn(c.water,date)?t('cycle.tapeWater'):'';
+}
+/* The weekly report's line: only when the week held water days. */
+function cycleWeekNote(from,to){
+  const c=cycleNow(); if(!c)return'';
+  const w=cycWeekContext(c.m,c.p,from,to);
+  return w.water>0?t('cycle.weekWater',{n:w.water}):'';
 }
