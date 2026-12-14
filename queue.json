@@ -2,15 +2,6 @@
  "next": 88,
  "tickets": [
   {
-   "n": 86,
-   "id": "vm-4711-1797254491580",
-   "who": "vm:4711",
-   "head": "089bc9773b7f56bc03b7d6ca2a93b0071e872fc1",
-   "base": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947",
-   "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
-   "at": 1797254492822
-  },
-  {
    "n": 87,
    "id": "vm-29126-1797256141817",
    "who": "vm:29126",
@@ -23,8 +14,8 @@
  "holder": {
   "id": "vm-4711-1797254491580",
   "who": "vm:4711",
-  "at": 1797257163156,
-  "doing": "full suite on #86 (v490), tree 5c2dac0"
+  "at": 1797257167704,
+  "doing": "pushing #86"
  },
  "results": {
   "vm-15572-1797184826430": {
@@ -110,12 +101,6 @@
    "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
    "state": "pushed",
    "sha": "f7f4a8bcca97c68a490c93733b0308caf29cbb54"
-  },
-  "vm-14946-1797186852370": {
-   "at": 1797191360162,
-   "subject": "Catalogue: one movement, one entry (Ivan, 13 Dec: \"no duplicates\") - the shared fold mechanism and its guard, before the letter ranges apply it.",
-   "state": "pushed",
-   "sha": "37fdb1a381559321cbea6e4b90f50421e811d51e"
   },
   "vm-15004-1797192074460": {
    "at": 1797192085807,
@@ -325,6 +310,12 @@
    "subject": "Food Diary day strip, variant B (Ivan, 14 Dec 12:24): a thin calorie bar under each date, a tile only on the open day in the strip's own 12px shape; Water week as rings with date and share of goal (Ivan's pick A, 08:39); one meter token: 10px headline bars (water, day kcal), 4px the rest",
    "state": "pushed",
    "sha": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947"
+  },
+  "vm-4711-1797254491580": {
+   "at": 1797257167704,
+   "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
+   "state": "pushed",
+   "sha": "0c91ca10f44a1e97378f7b4192fff80ad3f3a8b4"
   }
  },
  "verdicts": {
