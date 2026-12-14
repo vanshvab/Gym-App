@@ -32,7 +32,7 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797244582308,
+  "at": 1797244584589,
   "doing": "full suite on #80 (v488), tree 09309a3"
  },
  "results": {
@@ -418,8 +418,9 @@
    "bad": []
   },
   "full:09309a3be176e29147fe13ad5cae22b069f42aab": {
-   "at": 1797242456434,
-   "state": "doubt"
+   "at": 1797244584589,
+   "state": "green",
+   "bad": []
   },
   "probe:8bf61b4e9d83352db1dcfd4521c31c4b6088794c:test/ship-queue.test.js": {
    "at": 1797242400483,
