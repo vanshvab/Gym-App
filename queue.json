@@ -1,5 +1,5 @@
 {
- "next": 82,
+ "next": 83,
  "tickets": [
   {
    "n": 80,
@@ -18,6 +18,15 @@
    "base": "6313bd781e47fea539c74a61d1838d4bcd5f91ce",
    "subject": "One owner per file: docs/team/owners.md + scripts/owners.js (Ivan, 14 Dec: fewer conflicts, rule 1 - two chats never edit the same file in the same hour). owners.md holds a machine-readable block 'zone pattern' built from areas.md: every file in public/, worker/ and scripts/ has one zone (the most specific pattern wins, by literal characters); 'any' for tests/docs, 'shared' for the hot files every zone edits (index.html, strings/*, i18n.js, catalog.js, ex-images.js, garmin-ex.js, the test baselines) until they are split by zone. ship.sh, after the commit, prints the zones the ticket touches: a WARNING for another zone's files (zone from git config overhuman.zone or SHIP_ZONE), a NOTE for a shared hot file, a WARNING when a ticket of no declared zone spans several zones; never a stop. test/owners.test.js (6): every file has exactly one owner (0 without, 0 ambiguous today); the specific pattern wins on 16 files areas.md names; equal fits of two zones caught in either order; the ship notes; every zone has a table row; ship.sh calls it. Mutations (first fit wins; no other-zone warning) each red. areas.md, README, CLAUDE.md point to it.",
    "at": 1797242932118
+  },
+  {
+   "n": 82,
+   "id": "vm-1592-1797243314658",
+   "who": "vm:1592",
+   "head": "95ef843f5a4dfb76487395ae7fa23c05ad43d30f",
+   "base": "4b1657f61193cc6cfff509aeac898e761b9a9c80",
+   "subject": "P0: a calorie target typed by hand stays the person's own",
+   "at": 1797243316195
   }
  ],
  "holder": {
