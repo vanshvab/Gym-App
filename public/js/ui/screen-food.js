@@ -1550,7 +1550,7 @@ const fName=x=>usr(typeof baseName==='function'?baseName(x):x.name);
 function amountText(g,qty,unit){
   if(!(unit&&unit!=='г'&&qty))return fmtNum(fnum(g))+' г';
   const said=/\d\s*(g|г|ml|мл|kg|кг)(?![a-zа-яіїєґ])/i.test(unit)&&+qty===1;
-  return fmtNum(fnum(qty,2))+' '+esc(unit)+(said?'':' ('+fmtNum(fnum(g))+' г)');
+  return fmtNum(fnum(qty,2))+' '+esc(unitShown(unit))+(said?'':' ('+fmtNum(fnum(g))+' г)');
 }
 /* "314 ккал · Б 38  Ж 18  В 0 · 2 шт (200 г)" — the portion as it would be logged. */
 /* A macro the source did not give shows as a dash, never as 0. */
@@ -1773,9 +1773,20 @@ function openPortion(f){
 /* The units of a food as chips sized to their own label, wrapping onto a
    second line rather than squeezing "упаковка (400 г)" into a third of the
    row. A unit whose name already says its weight gets no second weight. */
+/* A unit's name as it is shown. A shop's serving comes as the shop wrote it,
+   "порція (140g)": its weight is said the way this language says it —
+   "порція (140 г)", "serving (140 g)" — never a Latin g in Ukrainian (Ivan,
+   14 Dec, screenshot of the food page). The stored name is not touched: it is
+   what entries are matched by. Like every name here it is still Ukrainian:
+   the page's pass (or tr()) puts the word into English. */
+function unitShown(n){
+  const s=String(n==null?'':n), m=/^(.*?)\s*\((\d+(?:[.,]\d+)?)\s*(?:g|gr|grams?|gram|\u0433)\.?\)$/i.exec(s);
+  if(!m)return s;
+  return m[1]+' ('+fmtNum(+m[2].replace(',','.'))+' '+t('food.wrG')+')';
+}
 function unitChips(units,u,fn){
   return'<div class="k-chips fdunits" role="group" aria-label="'+esc(tr('Одиниця'))+'">'+units.map(function(x,i){
-    return'<button type="button" class="k-chip'+(i===u?' on':'')+'" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="'+fn+'('+i+')">'+esc(x.n)+
+    return'<button type="button" class="k-chip'+(i===u?' on':'')+'" data-u="'+i+'" aria-pressed="'+(i===u)+'" onclick="'+fn+'('+i+')">'+esc(unitShown(x.n))+
       ((x.n==='г'||x.n==='мл'||/\d/.test(x.n))?'':' · <span class="num">'+fmtNum(fnum(x.g,1))+' г</span>')+'</button>'}).join('')+'</div>';
 }
 function unitChipsMark(i){
@@ -1801,7 +1812,7 @@ function viewPortion(){
          shake, no tab bar under it, "/" for half a packet (Ivan, 7 Dec,
          after MacroFactor). Its Done adds, as the button does. */
       uiPadField({id:'pf_q',value:PFST.q,label:tr('Кількість'),oninput:'pfCalc()',sug:PFST.sug,max:8,attrs:' data-done="savePortion"'})+
-      '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(units[u].n)+'</span></label>'+
+      '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span></label>'+
     uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"')+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
 }
@@ -2075,7 +2086,7 @@ function pfPickUnit(i){
   unitChipsMark(i);
   /* Through tr() like the rest of the page: textContent skips the render
      pass, so switching back to grams showed "г" in an English page. */
-  const l=$('#pf_ul'); if(l)l.textContent=tr(PFU[i].n);
+  const l=$('#pf_ul'); if(l)l.textContent=tr(unitShown(PFU[i].n));
   pfUnit();
 }
 function pfUnit(){
