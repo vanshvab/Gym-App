@@ -26,3 +26,5 @@ data/strings/distviz.js, CSS). After Ivan picks: ship the chosen look in the kit
 distSets per period, computed in the test; lints clean; tap opens the group; state-persists row for dist.period), delete
 the other; screen owners (weekly report 🤖, Analytics 🎨A) replace `radarCard`; the muscle detail page is theirs; share
 as image comes with the profile share.
+
+**Decision (Ivan, 14 Dec, on the C screenshot in Ukrainian dark): «це оффігенно» — C is built** as `dzCard` in `ui/charts.js` and drawn on the weekly report. The block runs from the active mesocycle's start (the last 28 days without one), and the rows keep the fixed order. A and D were stopped. Hand-off: `docs/team/handoffs/design-lead.md`.

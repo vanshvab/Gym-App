@@ -10,6 +10,23 @@ strings('dist',{
   perWeek:      ['sets a week, averaged','сетів на тиждень, у середньому'],
   what:         ['What MEV, MAV and MRV mean','Що означають MEV, MAV і MRV'],
 
+  /* The zone bars (ui/charts.js dzCard). The headline names the group furthest
+     along its own scale, and the next one when it is within 15 %. */
+  'lead.week.one':  ['{a} led this week','Цього тижня попереду — {a}'],
+  'lead.week.two':  ['{a} and {b} led this week','Цього тижня попереду {a} і {b}'],
+  'lead.block.one': ['{a} led this block','У цьому блоці попереду — {a}'],
+  'lead.block.two': ['{a} and {b} led this block','У цьому блоці попереду {a} і {b}'],
+  'lead.year.one':  ['{a} led this year','За рік попереду — {a}'],
+  'lead.year.two':  ['{a} and {b} led this year','За рік попереду {a} і {b}'],
+  'lead.none':      ['No direct sets in this period','У цьому періоді немає прямих сетів'],
+  sub:              ['Direct sets a week, against each muscle’s own range','Прямі сети на тиждень, проти діапазону кожного мʼяза'],
+  prevMark:         ['Hollow ring: the period before','Порожнє коло — попередній період'],
+  'per.label':      ['Period','Період'],
+  'per.week':       ['Week','Тиждень'],
+  'per.block':      ['Block','Блок'],
+  'per.year':       ['Year','Рік'],
+  each:             ['{g}: each muscle','{g}: кожен мʼяз'],
+
   /* Spoken for a reader who cannot see the chart. */
   alt:          ['Sets per muscle against its own landmarks.','Сети по кожному мʼязу проти його орієнтирів.'],
   altLow:       ['Short of the growth zone: {v}.','Не доходить до зони росту: {v}.'],

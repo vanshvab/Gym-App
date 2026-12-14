@@ -3353,6 +3353,59 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .rdrrow.on .k-label{font-weight:600}
 
 /* ============================================================
+   ZONE BARS — muscle distribution, look C (ui/charts.js dzCard; Ivan, 14 Dec).
+   A capsule track per row: under MEV quiet, the growth zone tinted ok with
+   the MAV tick, over MRV hatched bad; the bar to where the row sits, the knob
+   in its state's colour, a hollow ring where it sat in the period before. The
+   scale above is a grid of the same four zones, so a label sits on its edge
+   without being placed by hand.
+   ============================================================ */
+.dz-card{display:flex;flex-direction:column}
+.dz-head{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-4) var(--sp-4) var(--sp-2)}
+.dz-head p{margin:0}
+.dz-lead{font-size:20px;line-height:1.2;font-weight:700;color:var(--fg);letter-spacing:-.01em}
+.dz-card .k-sub.dz-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.dz-segw{padding:var(--sp-1) var(--sp-4) var(--sp-2)}
+/* iPhone SE: three switch items at their one width fit only without the card's inset */
+@media (max-width:359px){.dz-segw{padding-left:var(--sp-2);padding-right:var(--sp-2)}}
+.dz-scale{display:grid;grid-template-columns:42fr 24fr 24fr 10fr;align-items:center;min-height:28px;
+  padding:var(--sp-1) var(--sp-4) 0;font-size:11px;font-weight:600;color:var(--fg-2);letter-spacing:.02em}
+.dz-tick{justify-self:start;display:inline-flex;align-items:center;white-space:nowrap;transform:translateX(-50%)}
+.dz-tsp{display:inline-block;width:19px;flex:none}
+.dz-row{flex-direction:column;align-items:stretch;gap:10px;min-height:64px;padding:var(--sp-3) var(--sp-4) 14px;text-align:left}
+.dz-row.on{background:var(--tile-2)}
+.dz-l1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:var(--sp-2);width:100%}
+.dz-name{font-size:16px;font-weight:600;color:var(--fg)}
+.dz-st{font-size:13px;line-height:1.25;min-width:0}
+.dz-n{font-size:14px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dz-trk{display:block;overflow:visible}
+.dz-under{fill:var(--ctl)}
+.dz-grow{fill:color-mix(in srgb,var(--ok) 22%,transparent)}
+.dz-hatch{fill:color-mix(in srgb,var(--bad) 55%,transparent)}
+.dz-mav{fill:var(--fg-3)}
+.dz-fill{fill:var(--fg);opacity:.9}
+.dz-was{fill:none;stroke:var(--fg-3);stroke-width:2}
+.dz-knob{fill:var(--fg);stroke:var(--tile);stroke-width:2}
+.dz-knob.ok{fill:var(--ok)} .dz-knob.warn{fill:var(--warn)} .dz-knob.bad{fill:var(--bad)}
+.dz-row.on .dz-knob{stroke:var(--tile-2)}
+.dz-open{display:flex;flex-direction:column;gap:var(--sp-3);padding:0 var(--sp-4) var(--sp-3);background:var(--tile-2);border-bottom:1px solid var(--line)}
+.dz-osec{margin:var(--sp-2) 0 0}
+.dz-mus{display:flex;flex-direction:column;gap:var(--sp-2)}
+.dz-mn{font-size:15px;color:var(--fg)}
+.dz-mr{font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dz-open .dz-knob{stroke:var(--tile-2)}
+.dz-card .k-sub.dz-adv{margin:0;white-space:normal;overflow:visible;text-overflow:clip}
+/* On appear the bars fill from the left, a row a beat after the one above:
+   450 ms + 5 × 25 ms, under 600. Drawn again for a tap, they stay still. */
+.dz-anim .dz-fill{animation:dzFill 450ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 25ms)}
+.dz-anim .dz-knob{animation:dzKnob 450ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 25ms)}
+.dz-row{--i:0}
+.dz-anim .dz-row .dz-fill,.dz-anim .dz-row .dz-knob{animation-delay:calc(var(--i) * 25ms)}
+@keyframes dzFill{from{width:0}}
+@keyframes dzKnob{from{cx:7px}}
+@media (prefers-reduced-motion:reduce){.dz-anim .dz-fill,.dz-anim .dz-knob{animation:none}}
+
+/* ============================================================
    KIT — rule 12 (ui/kit.js). Spacing tokens; primitives without outer
    margins, spaced only by the gap of their container.
    ============================================================ */

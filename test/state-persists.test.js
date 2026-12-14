@@ -122,6 +122,13 @@ const CONTROLS=[
    read:"ST.settings.distMode",
    also:x=>is(x,'muscle','the radar came back on the groups view')},
 
+  {name:'the muscle distribution period: week, block or year, through its own switch',
+   /* The switch on the weekly report's zone bars (ui/charts.js), tapped the
+      way its button does it; read back through the card's own getter. */
+   do:"NAV=[{screen:'weekly'}];render();dzSetPer('year')",
+   read:"({v:viewOf('dist.period',''),g:dzPer()})",
+   also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
+
   {name:'the recovery metric last looked at',
    /* a row of the Recovery card, tapped the way its own button does it */
    do:"recPick('hrv')", read:"ST.settings.recK", also:x=>is(x,'hrv','the Recovery card opened on another metric')},
