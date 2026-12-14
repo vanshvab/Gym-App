@@ -12,8 +12,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
   `meRestore`, the form draft refills). Test `test/food-resume.test.js` (7 cases, each of three defects put back
   turned it red).
 - Open, other zones: `newEx` (training, NX) draws a blank page after a restart; `garmin` (import) stays on its
-  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`). Ours: `recipe` editing an existing dish comes back
-  as "New dish" (RC default) — not blank, but the dish context is lost.
+  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`).
+- Changing a dish after a restart (coordinator's ticket after #62): `recipe` came back as an empty "New dish" (RC was
+  the default) and its Save would have made a second dish. Every open now goes through `rcGo()` →
+  `go('recipe',{rc:RC})`; RC is the object every edit changes, so saveUI keeps it. `rcRestore()` takes it back on
+  the draw and in `rcPut` (an ingredient picked across a restart, stack recipe>search>portion); an old record falls
+  back to the `rc` draft. Test `test/food-dish-resume.test.js` (5 cases; three defects put back each turned it red).
+  Still open: a dish photo picked and not yet saved lives in memory only (RC.pic) and is gone after a restart.
 
 - Food page: when a food is eaten (Ivan, 14 Dec: «Намає вибору додати у сніданок чи вечерю чи щось інше. Лише на
   зараз. Було б гарно по кліку обирати.» — «по кліку на той час повинна бути вибірка. Чи на зараз, чи на якийсь інший

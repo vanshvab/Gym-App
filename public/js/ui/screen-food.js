@@ -705,7 +705,7 @@ function fActDish(){
   if(!items.length)return render();
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function fActDelete(){
@@ -2034,7 +2034,7 @@ function dishFromHour(d,hour){
   RC={key:null,id:null,name:'',w:'',s:'1',dirty:true,
     items:items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 /* "Save the meal as a dish": what was eaten in it, with its weights,
@@ -2045,7 +2045,7 @@ function dishFromMeal(d,mid){
   RC={key:null,id:null,name:g.name||'',w:'',s:'1',dirty:true,
     items:g.items.map(function(e){return{name:e.name,g:e.g,per:{kcal:e.per.kcal,p:e.per.p,c:e.per.c,f:e.per.f}}})};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function pfFix(){if(PF)newFoodSheet(Object.assign(foodCore(PF),{name:typeof baseName==='function'?baseName(PF):PF.name}))}
@@ -2331,6 +2331,39 @@ if(typeof uiFormDef==='function')uiFormDef('fe',{title:'Змінити запи�
    recipe. Whether a pick is an ingredient or a meal is read off the screen
    stack: a recipe screen below the search means "ingredient". */
 let RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+/* Whether RC is the dish this page was opened on. After iOS has stopped the
+   app it is not: RC is the empty default again, and an existing dish being
+   changed came back as an empty "New dish" whose Save made a second one. So
+   the dish rides in the screen's entry — RC itself, the object every edit
+   changes (rcRead, rcPut, rcGrams), so saveUI keeps it as it is when the page
+   is hidden — and rcRestore() takes it back from there. */
+let RCON=false;
+function rcGo(){RCON=true;go('recipe',{rc:RC})}
+function rcRestore(){
+  /* the dish's own entry: the top of the stack, or under the search and the
+     food page while an ingredient is being picked for it */
+  let top=null;
+  for(let i=NAV.length-1;i>=0;i--)if(NAV[i].screen==='recipe'){top=NAV[i];break}
+  if(!top)return false;
+  const r=top.params&&top.params.rc;
+  if(r&&typeof r==='object'&&Array.isArray(r.items)&&typeof r.name==='string'){
+    /* a photo picked and not yet saved lived in this page's memory only */
+    RC={key:typeof r.key==='string'?r.key:null,id:typeof r.id==='string'?r.id:null,name:r.name,
+      w:r.w==null?'':String(r.w),s:r.s==null?'1':String(r.s),
+      items:r.items.filter(function(x){return x&&typeof x.name==='string'&&+x.g>0&&x.per}),dirty:!!r.dirty,ph:r.ph?1:0};
+  }else{
+    /* a record kept before the dish rode in the entry: a new dish, from its draft if there is one */
+    const d=typeof formDraftOf==='function'?formDraftOf('rc'):null;
+    let items=[];try{items=JSON.parse(d&&d.f&&d.f.rc_items||'[]')}catch(e){}
+    RC=d&&d.f?{key:null,id:null,name:d.f.rc_n||'',w:d.f.rc_w||'',s:d.f.rc_s||'1',items:Array.isArray(items)?items:[],dirty:true}
+      :{key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
+  }
+  RCON=true;
+  top.params={rc:RC};
+  const id=rcDraftId();
+  setTimeout(function(){if(document.getElementById('rc_form'))uiFormDraft(id,'#rc_form')},0);
+  return true;
+}
 const rcDraftId=()=>'rc'+(RC.key?':'+RC.key:'');
 const rcPicking=()=>NAV.some(function(n){return n.screen==='recipe'});
 function rcFields(){return{rc_n:RC.name,rc_w:RC.w,rc_s:RC.s,rc_items:JSON.stringify(RC.items)}}
@@ -2357,7 +2390,7 @@ function openRecipe(food){
       items:food.parts.map(function(x){return{name:x.name,g:x.g,per:x.per}}),dirty:false,ph:food.ph?1:0};
   }else RC={key:null,id:null,name:'',w:'',s:'1',items:[],dirty:false};
   if(SHEET)closeSheet();
-  go('recipe');
+  rcGo();
   uiFormDraft(rcDraftId(),'#rc_form');
 }
 function rcResult(){
@@ -2403,6 +2436,7 @@ function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
 function rcAdd(){rcRead();rcKeep();FCAT=null;FRECO=null;openSearch('food')}
 /* A food chosen while a recipe is open joins it, in the amount given. */
 function rcPut(f,g){
+  if(!RCON)rcRestore();
   RC.items.push({name:typeof baseName==='function'?baseName(f):f.name,g:Math.round(g*10)/10,per:{kcal:f.per.kcal,p:f.per.p,c:f.per.c,f:f.per.f}});
   rcKeep();
   while(NAV.length&&/^(portion|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
@@ -2445,6 +2479,7 @@ function rcPhotoDrop(){
   rcKeep(); rcPhotoDraw();
 }
 function viewRecipe(){
+  if(!RCON)rcRestore();
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t('food.rcName'),value:RC.name,oninput:'rcEdited()'}),
