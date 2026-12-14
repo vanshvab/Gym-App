@@ -1,12 +1,7 @@
 {
  "next": 76,
  "tickets": [],
- "holder": {
-  "id": "vm-24272-1797233712186",
-  "who": "vm:24272",
-  "at": 1797233724538,
-  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
- },
+ "holder": null,
  "results": {
   "vm-16949-1797176705596": {
    "at": 1797179495627,
