@@ -7,7 +7,7 @@ Author: 🛡 Tech Lead (Fable). Visual concept and legal texts are later steps (
 Amended 14 Dec with Ivan's answers: «Для тренера треба можливість додати біо. Та один лінк. До прикладу на соц мережі.»;
 on the coach as a separate (usually paid) account type, as in TrainingPeaks Coach and Hevy Coach: «Тоді так і робимо.
 Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
-«Треба свічитись між ними десь в іншому чи профілі».
+«Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам».
 
 ## Коротко для Івана (українською)
 
@@ -31,15 +31,18 @@ on the coach as a separate (usually paid) account type, as in TrainingPeaks Coac
   «було → стане», «Застосувати» / «Лишити моє». Тренер ніколи не пише в дані атлета сам.
 - Оцінка й коментар до тренування чи підходу; панель тренера з сигналами за правилами (не ШІ); мало даних — тиша.
 - Модель не привʼязана до залу: план, заняття, коментар, дозвіл однакові для вело, бігу й плавання (етап 2).
-- Чого тренер не бачить ніколи: цикл і самопочуття, фото тіла (їх немає на сервері), добавки й ліки, пошту.
+- Фото тіла: **за замовчуванням тренер не бачить жодного**. Ти сам обираєш, якими поділитися — по одному або весь
+  день, — і кожне прибираєш одним тапом. На сервер потрапляють лише ті, якими ти поділився, зашифровані; бачить їх лише
+  твій тренер; прибрав або розірвав звʼязок — сервер їх видаляє. ШІ їх не бачить ніколи. Кожен перегляд — у журналі.
+- Чого тренер не бачить ніколи: цикл і самопочуття, фото, якими ти не поділився, добавки й ліки, пошту.
 - Веб-версія тренера — окреме робоче місце, не розтягнутий телефон: ліворуч атлети, посередині календар і план,
   праворуч деталі й коментарі; сітка «хто виконав / хто пропустив»; конструктор із перетягуванням, копіюванням тижня й
   клавішами (5.1). Атлет у браузері має сьогоднішній застосунок по центру.
-- Вибір 2 (платно чи ні) закрито твоїм рішенням. Від тебе потрібні решта рішень із розділу 7 (14 коротких виборів;
+- Вибори 2 (платно чи ні) і 3 (фото) закрито твоїми рішеннями. Від тебе потрібні решта рішень із розділу 7 (13 коротких виборів;
   жирним — моя порада, без відповіді будується порада):
   1. Дані Garmin тренерові: **не показувати й написати в Garmin** / показувати.
   2. ~~Платно чи ні~~ — закрито: окремий акаунт тренера, 1 атлет безкоштовно, ціни потім.
-  3. Фото атлета для тренера: **ні** / так, окремо кожне.
+  3. ~~Фото атлета для тренера~~ — закрито: так, але лише ті, що ти обираєш сам (1.8).
   4. Неповнолітні: **лише 18+** / 16–17 зі згодою батьків.
   5. Кілька тренерів у атлета: **так, до трьох** / один.
   6. Оцінка: **три рівні словами** / 1–5 / лише коментар.
@@ -153,11 +156,11 @@ afterwards one switch under the coach's row. A sixth, smaller item, `city`, is a
 | `training` | Training | Finished sessions (exercises, sets, weight, reps, RIR, duration, the lifter's session note), activities, the athlete's programs and their progress, planned sessions (`ST.cal`, Stage 2), thresholds (`ST.thr`, Stage 2) | Drafts, form drafts |
 | `progress` | Volume and progress | Derived series only: weekly sets per muscle against MEV/MAV/MRV, estimated max and real best per lift, adherence; Stage 2: load, fitness, fatigue and form over time per sport | Raw sessions (that is `training`) |
 | `nutrition` | Nutrition | Food diary by day (entries and totals), goals, the diet phase and its journal (`phlog`), water | Supplements and medicines (Q8), food photos |
-| `body` | Weight and measurements | Weigh-ins, the smoothed trend, measurements, body-fat readings as numbers | Body photos, photo days (`profile.bp`), the photo body-fat inputs |
+| `body` | Weight and measurements | Weigh-ins, the smoothed trend, measurements, body-fat readings as numbers | Body photos (only through 1.8, one by one), photo days (`profile.bp`), the photo body-fat inputs |
 | `recovery` | Recovery | Sleep, HRV, resting HR, stress, soreness check-ins, the day's readiness verdict | Garmin Starter readings until Q1 is settled |
 
-Outside every category, always: cycle and wellbeing (`core/private.js` — not on the server at all), body photos (not on
-the server at all), supplements and medicines, email, friends, messages, AI chats, settings, devices, the sync journal.
+Outside every category, always: cycle and wellbeing (`core/private.js` — not on the server at all), body photos the
+athlete has not shared one by one (1.8 — never as a category, never in bulk by default), supplements and medicines, email, friends, messages, AI chats, settings, devices, the sync journal.
 
 Rules:
 - The athlete grants and revokes; the coach cannot ask the server for a category, only see which are on.
@@ -240,6 +243,48 @@ Placement — three candidates for the picture step; **the pick is Ivan's, after
 | P3 | A **chip in the top bar** of coach-related screens | Always visible in coach mode (C3), but at the top of the screen (C2) and absent from athlete screens |
 
 On desktop the same switcher sits at the top of the sidebar, above the tab list (6.7).
+
+### 1.8 Body photos — the athlete chooses which (Q3, answered)
+
+Ivan, 14 Dec: «Фото, так, але користувач обирає сам».
+
+**Default: nothing.** No photo is shared by linking, by any category or by any checkbox on the consent screen at
+linking. The athlete shares from the photo itself: **one photo**, or **a chosen day's set** (`profile.bp` day) — a
+"Share with <coach>" action in the photo view and the day view. Each shared photo shows a mark and an **Unshare** that
+works at once (one tap, no confirmation, like a category switch). A new photo added to a shared day is **not** shared
+by itself; sharing a day shares the photos it holds at that moment.
+
+**Consent — its own row, Art. 9.** Body photos are treated as special-category data (health, and they can reveal more).
+- The first share with a coach shows its own consent text (version, language, hash in `coach_consent_texts`,
+  `cat = 'photos'`): what the coach will see, that only the chosen photos go, that a seen photo cannot be unseen, that
+  screenshots on the coach's device cannot be prevented. One tap "Share", nothing pre-ticked.
+- That consent is recorded as its own `coach_grant_log` row (`cat = 'photos'`), separate from every category. Each share
+  and each unshare is a further row with the photo id, so the log shows exactly which photo was shared when.
+- Withdrawing the `photos` consent (one switch under the coach's row) unshares all of them at once.
+- The 18+ rule of 1.4 applies unchanged.
+
+**Storage — the minimal path.** Photos are not on the server today (`SECURITY.md`, «Фото»: IndexedDB on the phone,
+`data/photos.js`, re-encoded to 1600 px, so EXIF and GPS are already gone). Only shared ones are uploaded:
+- Upload on share: the device sends the already re-encoded JPEG (bytes checked as `avatarCheck` does: JPEG signature,
+  frame, size and dimension caps) to `POST coach/links/:id/photos`. Nothing else ever uploads a body photo.
+- **Encrypted at rest by us**, on top of the platform's own encryption: each photo gets a random AES-GCM key; the photo
+  is stored encrypted in object storage (an R2 bucket `coach-photos`, new binding in `wrangler.toml`), its key is stored
+  in D1 wrapped with a Worker secret (`COACH_PHOTO_KEY`, never in a file). Deleting the row and the object destroys
+  the key with it.
+- **Served only to the linked coach**, through `coachGate(env, me, athleteId, 'photos')` plus "this photo is shared on
+  this link" — anyone else, an ended link or an unshared photo answers 404. Each view writes one `coach_access_log`
+  row (`what = 'photo <id>'`).
+- **Unshare or end the link = deleted on the server**, in the same request: the D1 row, its wrapped key and the R2
+  object. An account erase does the same. A cron sweep removes any object with no row (a failed delete is retried, never
+  left).
+- **Never to AI**: the photo route and its storage do not import the AI layer (6.4); a test fails if they do.
+- **The coach's device**: delivered with `Cache-Control: no-store`, as base64 inside JSON (as the avatar is), drawn from
+  a `blob:` URL that is revoked when the view closes; never in `ST`, `localStorage`, IndexedDB or the service-worker
+  cache. A 403/404 removes it from the screen.
+
+**Unverified / needs a yes before PR 14:** the R2 bucket and the secret are new infrastructure (cost, the region the
+bucket lives in, and that `SECURITY.md` «Фото» must be rewritten from "never on the server" to "only what you share
+with a coach"). The privacy policy gains the same sentence (legal text 3).
 
 ## 2. Programs
 
@@ -345,6 +390,7 @@ Legal texts needed — written by 🛡 with Opus (legal), English first, Ukraini
    happens at the end, "not medical advice", adults only.
 3. Privacy policy: new section (coach sharing, the access log, retention), and the 18+ line restated for coaching.
 4. Terms of use: the coach relationship, that the app is not a party to any arrangement between coach and athlete.
+   Plus the photo consent text (1.8) and, in the coach terms, no saving or forwarding of an athlete's photos.
 5. The coach's legal role — own controller or acting for the athlete — and what that requires of us (a question for
    `docs/legal-questions.md`; **unverified**).
 6. A DPIA screening note (Art. 35: health data shared between people, systematically).
@@ -468,6 +514,7 @@ All `CREATE TABLE IF NOT EXISTS`, in `schema.sql` **and** created on first use b
 | `coach_offers` | `id` PK, `link_id`, `coach_id`, `athlete_id`, `kind`, `sport`, `schema`, `target`, `base`, `payload`, `note`, `status`, `created_at`, `seen_at`, `decided_at` | `kind`: `plan` `change` (Stage 2: `cal` `thr`). `status`: `open` `accepted` `declined` `withdrawn` `stale`. |
 | `coach_notes` | `id` PK, `link_id`, `coach_id`, `athlete_id`, `target_k`, `target_id`, `target_sub`, `label`, `grade`, `body`, `created_at`, `edited_at`, `deleted_at`, `seen_at`, `hidden_at` | Index (`athlete_id`,`target_k`,`target_id`). |
 | `coach_access_log` | `id` PK, `athlete_id`, `coach_id`, `link_id`, `cat`, `what`, `at` | Index (`athlete_id`,`at`). Swept by cron after the retention of Q10. |
+| `coach_photos` | `id` PK, `link_id`, `athlete_id`, `coach_id`, `day`, `obj`, `wkey`, `bytes`, `shared_at` | One row per shared photo (1.8). `obj` = the R2 object name, `wkey` = its AES-GCM key wrapped with `COACH_PHOTO_KEY`. Deleted (row and object) on unshare, link end, consent withdrawn, account erase. |
 
 No table holds a copy of an athlete's data: the projection is computed per request from `user_state`.
 
@@ -509,6 +556,9 @@ All under `/api/`, all `auth:'user'`. "Athlete" / "Coach" = which end of the lin
 | `GET coach/consent?lang=` | athlete | session | Current wording and `v` per category |
 | `POST coach/links/:id/grants` | **athlete only** | `link.athlete_id = me`, else 404; 18+ rule; `v` is current | `{cats:{training:true,…,city:false}}` from the one screen, or one category from a switch; one grant row and one log row **per category**, one batch |
 | `GET coach/links/:id/log` | **athlete only** | `link.athlete_id = me`, else 404 | The access log, paged |
+| `POST coach/links/:id/photos` | **athlete only** | `link.athlete_id = me`, else 404; `photos` consent current; bytes checked; size cap; limit | Shares one photo (or each of a day's set): upload, encrypt, row, log row |
+| `DELETE coach/links/:id/photos/:pid` | **athlete only** | the photo is mine on this link, else 404 | Unshares: row, key and object deleted; log row |
+| `GET coach/athletes/:id/photos` · `/photos/:pid` | coach | gate `photos` + the photo is shared on this link, else 404 | The list of shared photos by day; one photo, `no-store`, one access-log row per view |
 | `GET coach/offers` | athlete | session | Offers addressed to me |
 | `POST coach/offers/:id/decide` | athlete | `offer.athlete_id = me`, else 404; offer `open` | Records yes or no with the athlete's `at`; idempotent |
 | `GET coach/notes` | athlete | session | Notes addressed to me (by target or since a time) |
@@ -535,7 +585,7 @@ and notes waiting), `messages` if Q7 says yes. **No route writes another person'
 
 ### 6.4 What never goes to AI
 
-- Nothing about another person: no athlete data, name, nickname or email, and no coach note, is ever passed to
+- Nothing about another person: no athlete data, name, nickname or email, no shared photo, and no coach note, is ever passed to
   `aiAsk` / `aiAskImage`. `worker/coaching.js` and the projection do not import the AI layer; a test fails if they do.
 - The coach's AI features (explain, weekly, swap, draft) keep working on the coach's **own** data only; their request
   shapes are fixed templates that cannot carry an athlete's numbers.
@@ -575,6 +625,7 @@ attach to an interval through `sub`. Nothing in Stage 1 has to be reshaped for i
 | Answers to offers | — | backup | `SYNC_DECISIONS` | the offer card does not ask twice | offer history |
 | Notes and grades | — (written in the app) | "Download my data" includes notes received and written | server | signals ("not yet looked at") | on the session and set |
 | Grants and log | — | "Download my data" includes both | server | the gate | the coach's row, the log screen |
+| Shared photos | the athlete's own photo (`data/photos.js`) | the athlete already holds the original; "Download my data" lists which were shared, when and with whom | server copy only while shared, deleted on unshare | the coach's athlete view | the photo's "Shared with <coach>" mark |
 | Coach role and profile | — (written in the app) | "Download my data" includes role, bio, link | server (`coach_profiles`) | the gate (role), the limit | the coach's profile to invited and linked athletes |
 | City consent | — | "Download my data" includes it with the other grants | server | the projection | the coach's athlete view, only when on |
 
@@ -586,7 +637,7 @@ Each is a short choice. **Bold** is my recommendation; without an answer the rec
 |---|---|---|---|
 | Q1 | Garmin data shown to a coach | **A: not shown in Stage 1; write to Garmin and ask** · B: shown | See the note below. |
 | Q2 | Paid or free | **Answered 14 Dec:** a separate coach account; **1 athlete free for now**, prices and the system later (Ivan: «Тоді так і робимо. Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.») | Built as 1.5 and D9; no "free forever" promise; no billing designed. Money between coach and athlete stays outside the app. |
-| Q3 | Can a coach see the athlete's photos | **A: no** · B: yes, per photo, sent by the athlete | Body photos are deliberately not on the server at all (`SECURITY.md`, "Фото"). B means storing the most sensitive data we have, for a third person. Your call; B is its own later spec. |
+| Q3 | Can a coach see the athlete's photos | **Answered 14 Dec:** yes, but only the photos the athlete chooses (Ivan: «Фото, так, але користувач обирає сам») | Built as 1.8: off by default, shared one by one or a day at a time, unshared at once, its own Art. 9 consent, server copy only while shared, encrypted, never to AI. |
 | Q4 | Minors | **A: 18+ only, as the app is today** · B: 16–17 with a parent's consent | B needs a legal text and an identity step we do not have. |
 | Q5 | Several coaches per athlete | **A: yes, up to 3, each with own grants** · B: one | A strength coach plus a dietitian is the common case; the model costs nothing extra. |
 | Q6 | The grade | **A: three levels in words (on plan · needs work · off plan)** · B: 1–5 · C: comment only | Three levels fit the app's only judging colours (`ok` / `warn` / `bad`); a 5-point scale invites false precision. |
@@ -647,11 +698,13 @@ get their rows in `docs/team/owners.md` (shared file, one ticket at a time) in t
 | 12 | Desktop: the three-pane workspace, the compliance grid, builder drag / copy week / shortcuts, the sidebar mode switch (5.1). **Opus concept and Ivan's yes first** | 🎨 Design Lead (kit, CSS), 🏋 (builder) | **layout-lint at 1024, 1280 and 1440 wide**, both modes and both languages (no pane overflow, nothing past the edge, no sideways scroll); **keyboard navigation**: a probe does a whole task with the keyboard only (pick an athlete, open a day, write a note, copy a week as an offer), Tab order, visible focus, shortcuts silent in a field; **a11y-lint at desktop widths** in dark and light, the grid's cells named ("Mon, done"); `desktop.test.js` still holds the athlete view |
 | 13 | **End-to-end through `test/probe.js`**: two real accounts — invite, accept, grant, coach reads, log shows it, offer, accept, sync to a second device, note, revoke, coach sees nothing after a real reload. Then `SECURITY.md`, `ARCHITECTURE.md`, privacy and terms pages | 🛡 | the e2e itself; `docs-match-code` |
 
-Order that cannot change: 0 before 6 (no consent screen without its legal text); 1 → 2 → 3 → 4 before any screen;
+| 14 | Shared photos (1.8): R2 bucket and secret (after Ivan's yes on the infrastructure), upload, encryption, `coach_photos`, routes, share and unshare on the photo and day views, the coach's view. `SECURITY.md` «Фото» rewritten. **Pictures first** | 🛡 (server, `SECURITY.md`), 🎨 Design Lead (screens) | **nothing shared by default**: a new link and every category on → zero photos reachable; **unshare → the very next coach read is 404 and the object is gone from storage**; link end, consent withdrawn and account erase delete every object; a stored object is not a readable JPEG (encrypted); one access-log row per view; no AI import; the coach's app after a real reload holds no photo bytes anywhere |
+
+Order that cannot change: 0 before 6 (no consent screen without its legal text); 1 → 2 → 3 → 4 before any screen; 4 and 6 before 14;
 7 before 8; pictures before 6, 11 and 12.
 
 ## 9. What this spec does not decide
 
 The look of any screen; the legal wording; prices, paid tiers and billing (only that the limit is read from one place);
-a public coach directory; coaching for under-18s; photos for a coach; AI for coaches; the
+a public coach directory; coaching for under-18s; AI for coaches (photos included); the
 Stage 2 bike toolkit itself (another audit covers that gap) — only that it fits these entities.
