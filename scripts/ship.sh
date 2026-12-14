@@ -24,6 +24,13 @@
 #      queued commit on main together, runs the FULL suite once for the batch,
 #      drops only a commit that turns it red (its author gets the log) and
 #      pushes the rest after another full run.  scripts/ship.sh status  prints it.
+#   7. Right before the commit takes its ticket, ship.sh fetches main again and,
+#      if main moved during the tests, rebases onto it and re-runs only what both
+#      sides touched (14 Dec, Ivan: fewer conflicts — a ticket based on a main
+#      half an hour old was dropped by the queue as "does not apply"). A conflict
+#      is found here, by its author, and nothing is queued. The queue itself
+#      refuses a commit whose main moved on more than 30 minutes ago
+#      (SHIP_MAX_BASE_AGE in scripts/ship-queue.js).
 #   5. A push is retried only when it was really overtaken (main moved). Any
 #      other refusal (no access, too large, a rule) stops at once with git's
 #      own message and what to do (scripts/ship-push.sh); access is checked
@@ -107,6 +114,21 @@ unpark() { [ "$parked" = 1 ] && { git stash pop -q || echo "NOTE: your other wor
 # ---- the merge queue (scripts/ship-queue.js), when it is switched on
 if [ -n "$queue_branch" ]; then
   trap unpark EXIT
+  # Main moved while the tests ran (they take half an hour): go onto it now.
+  git fetch -q origin main
+  if [ "$(git rev-parse origin/main)" != "$base" ]; then
+    echo "main moved while this was tested ($(git rev-list --count "$base..origin/main") commit(s)) — rebasing onto it and re-running what both sides touched"
+    if ! git rebase -q origin/main; then
+      clash=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+      git rebase --abort
+      echo "STOP: main moved and changes the same lines as this commit in: $clash"
+      echo "Nothing is queued and the commit is unchanged ($(git rev-parse --short HEAD)). Rebase it by hand (git rebase origin/main), then run ship.sh again."
+      exit 1
+    fi
+    node scripts/run-tests.js --changed "$base" origin/main origin/main HEAD || { echo "STOP: tests failing after the rebase onto the newer main; nothing queued, commit stays local."; exit 1; }
+    base=$(git rev-parse origin/main)
+    echo "$(git rev-parse HEAD) $base" > .git/ship-green
+  fi
   if node scripts/ship-queue.js submit; then
     # The commit is in main (rebased by the queue): this checkout follows main.
     git fetch -q origin main && git reset -q --keep origin/main
