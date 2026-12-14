@@ -66,7 +66,7 @@ async function fakeFetch(url,opt){
 const claudeBody=t=>({content:[{type:'text',text:t}],usage:{input_tokens:1000,output_tokens:200}});
 const dsBody=t=>({choices:[{message:{content:t}}],usage:{prompt_tokens:1000,completion_tokens:200}});
 
-const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),
+const SETUP=[constOf('AI_UP'),constOf('AI_PRICE'),constOf('AI_PRICE_FALLBACK'),constOf('AI_STRONG'),constOf('aiTier'),constOf('AI_NO_THINK'),
   'const AI_TIMEOUT=50;',
   'const aiNum=(v,d)=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:d};',
   lift('aiLimits'),lift('aiProviders'),lift('aiCost'),lift('aiTables'),lift('aiMake'),
@@ -177,6 +177,23 @@ await t('the key goes in the header the provider expects, and only there',async(
   await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:'deepseek'}),{DB:makeDB()}),ME,'import','hi');
   is(CALLS[0].headers.authorization,'Bearer sk-ds','DeepSeek takes a bearer token');
   ok(!String(CALLS[0].body).includes('sk-'),'never in the body');
+});
+
+await t('an import read asks both providers with thinking off; any other question is left as it was',async()=>{
+  /* Ivan, 14 Dec: «Не розпізнає навіть звичайний текст з аі». Both import
+     models think by default and spend the answer's max_tokens doing it. The
+     documented switch on each is {thinking:{type:'disabled'}}; Claude Haiku 5.5
+     refuses any non-default temperature, so none is sent. */
+  for(const who of ['claude','deepseek']){
+    PLAN={[who]:'{"cols":{}}'};CALLS.length=0;
+    await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:who}),{DB:makeDB()}),ME,'import','hi');
+    const b=JSON.parse(CALLS[0].body);
+    is(b.thinking,{type:'disabled'},who+' import: ');
+    ok(!('temperature' in b)&&!('top_p' in b)&&!('top_k' in b),who+': no sampling parameter');
+    CALLS.length=0;
+    await API.aiAsk(Object.assign(ENV({AI_PROVIDERS:who}),{DB:makeDB()}),ME,'explain','hi');
+    ok(!('thinking' in JSON.parse(CALLS[0].body)),who+' explain: thinking untouched');
+  }
 });
 
 /* ---------- the ceilings (Ivan, 7 Dec: none on the everyday models) ----------

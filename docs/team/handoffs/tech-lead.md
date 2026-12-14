@@ -80,6 +80,22 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 6. **Architecture plan** (`claude/tasks/architecture-hardening.md`): T-A7 launch screen with tips (brief v3), then
    T-A3 esbuild, T-A4 data/ draws nothing, T-A5 @ts-check, T-A6 ES modules; update ARCHITECTURE.md with each.
 
+## 14 Dec night — import reader thinks its budget away (Ivan: «Не розпізнає навіть звичайний текст з аі»)
+- **Cause** (found by the import agent, b32abd2b, verified here against the docs): `aiCall` never switched thinking
+  off. Claude Haiku 5.5 runs adaptive thinking by default and DeepSeek's thinking mode is on by default; the thinking
+  is paid out of `max_tokens`, so the 6000-token `IMP.maxTokens` came back with no JSON → `{off, reason:'shape'}`.
+- **Fix** (`worker/index.js`): `AI_NO_THINK = ['import']` — every `aiAsk` of kind `import` (the program/workout
+  reader and the CSV column mapper) sends `thinking:{type:'disabled'}` to both providers. Haiku 5.5 accepts it at
+  effort high or below (we send none: default medium). Other kinds are unchanged. `IMP.maxTokens` unchanged.
+- **Label reader, step 2**: `aiCallImage` sent `temperature: 0` to Claude; Haiku 5.5 refuses any non-default
+  temperature with a 400 on every request, so it is gone (DeepSeek's step keeps it).
+- **Tests**: the stand-ins in `test/worker-import.test.js` and `test/worker-label.test.js` now behave like the models
+  (think unless switched off and spend `max_tokens`; Claude 400s on sampling params). New: the pasted AI-chat program
+  is read; a contract check in `test/worker-ai.test.js`. Both mutations (no `think`, `temperature` back) turn them red.
+- **Open**: other kinds (coach, swap, weekly, supp, explain) still think on Haiku 5.5 with `AI_MAX_TOKENS` 600 —
+  worth measuring; not changed (not asked). DeepSeek docs host is blocked here: its switch is taken from the repo's
+  existing, cited use in `aiCallImage`.
+
 ## Next, in order (13 Dec)
 0. Run the queue where nothing stops it: a GitHub Actions workflow (or one long-lived session) as the holder, with sessions only submitting. Needs a token that may push to `main` and a runner with Chrome; until then every holder is a chat.
 1. Remove `lock_branch` from `scripts/ship.conf` once no session runs the pre-b2986e8 ship.sh. While the old lock is set, the queue holder also waits for it; that cost 25 minutes in the first live run.
