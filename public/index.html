@@ -117,32 +117,51 @@
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
 }
-/* AREA HUES — the Calm palette (Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для спрощення
-   навігації», then, shown Calm and Bold: «Можна calm»). The hue says WHERE you are; ok / warn / bad say how it is going,
+/* AREA HUES — the Slate palette (Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для спрощення
+   навігації», then «Можна calm», then «З calm треба більш нейтральний варіант. Бо хлопцям не всім зайде» and, of three
+   neutral variants, «N1, Сланець»): Calm's hues at about half the colour, so the app stays close to monochrome. The hue says WHERE you are; ok / warn / bad say how it is going,
    and the two never share a colour. Every hue sits between sky and pink (OKLCH h 230-335), the only band that stays apart
    from ok / warn / bad under deuteranopia and protanopia; each clears 4.5:1 as text on the page and on a card in its theme.
-   A palette is one set of the five --acc-* tokens chosen by html[data-pal]; Calm is the default (no attribute). Another
+   A palette is one set of the five --acc-* tokens chosen by html[data-pal]; Slate is the default (no attribute). Another
    palette is one more pair of blocks here (dark, then light), nothing else. --acc is the live area's hue, set from
    html[data-area] (ui/tabs.js, the tab's `area`), and is the only token a rule reads.
    Where it is used, and nowhere else: the live tab, the area's icons, its primary chart series and its key ring or
    progress (--hi inside the four areas), water (--wdf), the volume band (--zone-1/2) and the rest timer (--rest-fg).
    Never on body text, a surface, the primary button or a state. More and Strategy have none. */
-:root,:root[data-pal="calm"]{--acc-health:#D87BC9; --acc-train:#AF8CEB; --acc-food:#75CAF2; --acc-stats:#6EA0E8; --acc-more:var(--fg);
+:root,:root[data-pal="slate"]{--acc-health:#EBBAD4; --acc-train:#B1A5D9; --acc-food:#90C7DD; --acc-stats:#85A6D7; --acc-more:var(--fg);
   --acc-pill:20%}
 @media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]),:root[data-pal="calm"]:not([data-theme="dark"]){
-    --acc-health:#9D3D8E; --acc-train:#7347AF; --acc-food:#066A8A; --acc-stats:#2E5BA6; --acc-pill:12%}
+  :root:not([data-theme="dark"]),:root[data-pal="slate"]:not([data-theme="dark"]){
+    --acc-health:#562B4E; --acc-train:#5C4D85; --acc-food:#2C5E7A; --acc-stats:#345284; --acc-pill:12%}
 }
-:root[data-theme="light"],:root[data-pal="calm"][data-theme="light"]{--acc-health:#9D3D8E; --acc-train:#7347AF; --acc-food:#066A8A; --acc-stats:#2E5BA6;
+:root[data-theme="light"],:root[data-pal="slate"][data-theme="light"]{--acc-health:#562B4E; --acc-train:#5C4D85; --acc-food:#2C5E7A; --acc-stats:#345284;
   --acc-pill:12%}
-:root{--acc:var(--acc-more); --wdf:var(--acc-food); --rest-fg:var(--acc-train)}
+/* Sport, the second palette (Ivan, 14 Dec: «Sport теж ок варіант»): stronger hues — Health cyan, Training indigo, Food
+   purple, Analytics blue. No red or orange Health: it would sit on top of bad / warn for colour-blind eyes. Chosen by
+   html[data-pal="sport"]; the picker that sets it is the next ticket. */
+:root[data-pal="sport"]{--acc-health:#50D9EF; --acc-train:#908FFE; --acc-food:#C978E2; --acc-stats:#319CFC}
+@media (prefers-color-scheme:light){
+  :root[data-pal="sport"]:not([data-theme="dark"]){--acc-health:#005C71; --acc-train:#4E3DBC; --acc-food:#832298; --acc-stats:#0364B4}
+}
+:root[data-pal="sport"][data-theme="light"]{--acc-health:#005C71; --acc-train:#4E3DBC; --acc-food:#832298; --acc-stats:#0364B4}
+:root{--acc:var(--acc-more); --wdf:var(--acc-food); --rest-fg:var(--acc-train); --rest-hue:var(--acc-train)}
+/* Classic, the third palette (Ivan, 14 Dec: «Базову чорну тему, як зараз, з жовтими акцентами в тренуваннях теж лиши»):
+   the look before the area hues, exactly. No area hue, the black / white tab pill, the data blue, water, the volume band
+   and the orange rest timer as they were. Training's yellow (--warn) is untouched in every palette. */
+:root[data-pal="classic"]{--acc-health:var(--fg); --acc-train:var(--fg); --acc-food:var(--fg); --acc-stats:var(--fg);
+  --wdf:#3590f0; --rest-fg:#FF9F0A; --rest-hue:#FF9F0A}
+@media (prefers-color-scheme:light){
+  :root[data-pal="classic"]:not([data-theme="dark"]){--wdf:#2a82e6; --rest-fg:#9A5200}
+}
+:root[data-pal="classic"][data-theme="light"]{--wdf:#2a82e6; --rest-fg:#9A5200}
+:root[data-pal="classic"] .hday-card .hday-ic{color:var(--fg-2)}
 :root[data-area="health"]{--acc:var(--acc-health)}
 :root[data-area="train"]{--acc:var(--acc-train)}
 :root[data-area="food"]{--acc:var(--acc-food)}
 :root[data-area="stats"]{--acc:var(--acc-stats)}
 :root[data-area="more"]{--acc:var(--acc-more)}
 /* Inside the four areas the data blue becomes the area's hue: every chart, ring and link that reads --hi follows. */
-:root:is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]){--hi:var(--acc);
+:root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]){--hi:var(--acc);
   --zone-1:color-mix(in srgb,var(--acc) 26%,transparent); --zone-2:color-mix(in srgb,var(--acc) 50%,transparent)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -291,15 +310,15 @@ body.hasrest .appbar.log .grow{display:none}
 body.hasrest .appbar.log .restrow{display:flex;flex-basis:100%;min-width:0;height:47px;align-items:center;gap:var(--sp-2);
   position:relative;animation:restIn .22s ease-out both}
 @keyframes restIn{from{opacity:0}to{opacity:1}}
-.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc-train) 18%,transparent);color:var(--rest-fg)}
+.restrow .rwell{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-fg)}
 .restrow .rtext{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:var(--sp-2)}
 .restrow .rtext span{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restrow .rtext b{font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;color:var(--rest-fg);line-height:28px;flex:none}
-.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--acc-train) 16%,transparent);color:var(--rest-fg);
+.restrow .rkey{width:44px;height:44px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 16%,transparent);color:var(--rest-fg);
   font-family:var(--font-display);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .restrow .rkey.skip{background:var(--ctl);color:var(--fg)}
-.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--acc-train) 20%,transparent);overflow:hidden}
-.restrow .rbar i{display:block;height:100%;width:100%;background:var(--acc-train);border-radius:2px;transition:width 1s linear}
+.restrow .rbar{position:absolute;left:0;right:0;bottom:-6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.restrow .rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 /* --rest-fg is Training's hue (AREA HUES): the system orange sat next to --warn, so a running timer read as a warning. */
 /* The last five seconds: the time grows and beats once a second. */
 .restrow .rtext b{display:inline-block;transform-origin:0 70%}
@@ -1739,13 +1758,13 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .iact{flex:0 0 auto;align-self:center;min-height:var(--tap,44px);padding:0 16px;border-radius:var(--r-sm,12px);background:none;color:var(--isl-fg);font-weight:700;font-size:var(--fs-md)}
 .resttimer{gap:12px;overflow:hidden;padding:12px 12px 20px 12px;border-radius:28px}
 .resttimer .iwell{align-self:center;margin-top:0;border-radius:50%;width:44px;height:44px}
-.iwell.rw{background:color-mix(in srgb,var(--acc-train) 20%,transparent);color:var(--acc-train)}
-.rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--acc-train) 20%,transparent);overflow:hidden}
-.rbar i{display:block;height:100%;width:100%;background:var(--acc-train);border-radius:2px;transition:width 1s linear}
+.iwell.rw{background:color-mix(in srgb,var(--rest-hue) 20%,transparent);color:var(--rest-hue)}
+.rbar{position:absolute;left:28px;right:28px;bottom:8px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--rest-hue) 20%,transparent);overflow:hidden}
+.rbar i{display:block;height:100%;width:100%;background:var(--rest-hue);border-radius:2px;transition:width 1s linear}
 .rtext{flex:1;min-width:0;display:flex;flex-direction:column}
 .rtext span{font-size:var(--fs-xs);font-weight:500;color:var(--isl-sub);letter-spacing:.02em}
-.rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:var(--acc-train);line-height:1.1;margin-top:2px}
-.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:color-mix(in srgb,var(--acc-train) 18%,transparent);color:var(--acc-train);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
+.rtext b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;color:var(--rest-hue);line-height:1.1;margin-top:2px}
+.rkey{width:46px;height:46px;font-family:var(--font-display);flex:0 0 auto;border-radius:50%;background:color-mix(in srgb,var(--rest-hue) 18%,transparent);color:var(--rest-hue);font-weight:700;font-size:var(--fs-sm);display:grid;place-items:center}
 .rkey.skip{background:var(--isl-well);color:var(--isl-fg)}
 .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .srcgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:var(--r);background:var(--tile);text-align:left;min-height:132px}
@@ -2216,7 +2235,7 @@ nav.tabbar button svg{width:26px;height:26px}
 nav.tabbar button[aria-current="page"]{color:var(--fg)}
 /* The classic bar: the live icon in its area's hue (AREA HUES). */
 @media (max-width:1023px){
-  :root:is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar:not(.tcap) button[aria-current="page"]{color:var(--acc)}
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar:not(.tcap) button[aria-current="page"]{color:var(--acc)}
 }
 /* The wordmark and the tab names are for the sidebar on a wide screen (the
    desktop block at the end of <head>); a phone keeps the bar icons only. */
@@ -2255,12 +2274,12 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
     text-overflow:ellipsis;font-size:var(--fs-sm,13px);font-weight:600;line-height:1.2;color:var(--bg)}
   nav.tabbar.tcap .badge{top:2px;margin-left:4px}
   nav.tabbar.tcap button[aria-current="page"] .badge{left:auto;right:-2px;top:-4px;margin-left:0}
-  /* Calm (AREA HUES): in the four areas the pill is the area's hue tinted over the card (20 % dark, 12 % light), with
+  /* Slate (AREA HUES): in the four areas the pill is the area's hue tinted over the card (20 % dark, 12 % light), with
      the icon and name in the hue itself. More keeps the black / white pill. */
-  :root:is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap .tpill{
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap .tpill{
     background:color-mix(in srgb,var(--acc) var(--acc-pill),var(--tile))}
-  :root:is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"],
-  :root:is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--acc)}
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"],
+  :root:not([data-pal="classic"]):is([data-area="health"],[data-area="train"],[data-area="food"],[data-area="stats"]) nav.tabbar.tcap button[aria-current="page"] .tlbl{color:var(--acc)}
 }
 
 /* ---- sheet ---- */

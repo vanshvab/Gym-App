@@ -1,12 +1,12 @@
-/* Area hues — the Calm palette (Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для
-   спрощення навігації», then «Можна calm»).
+/* Area hues — the Slate palette (Ivan, 14 Dec: «Можна додати трошки кольорових фокусів у дизайн додатка, для
+   спрощення навігації», then «Можна calm», then of three neutral variants «N1, Сланець»).
 
    The claim: each area sets --acc to its own token, and that token is the hue Ivan was shown; the live tab, the data
    blue (--hi), water (--wdf) and the rest timer (--rest-fg) read it; and the colours that judge — ok, warn, bad — and
    the ones kept on purpose (the body map violet, the primary button) are the same in every area as they were before.
 
-   The expected values are written out by hand from the approved proposal (scratchpad accents/palette.md, the "calm"
-   columns of its token table) and from index.html as it was before this change (main at dde22ed7: --hi #5C9DFF /
+   The expected values are written out by hand from the approved N1 "Slate" values (the coordinator's brief of 14 Dec,
+   Ivan: «N1, Сланець») and from index.html as it was before this change (main at dde22ed7: --hi #5C9DFF /
    #1F62D6, ok #4FC08D / #276B48, warn #E0B15C / #7A5A1E, bad #FF6B6B / #8F2F2F, --bm-hi #8B5CF6), not read off the
    running page. Colours are compared as rgb() of a real element that paints var(--token). */
 const {boot,must}=require('./probe.js');
@@ -15,9 +15,15 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
 function eq(a,b,m){if(a!==b)throw new Error(m+': got '+a+', expected '+b)}
 const rgb=h=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')';
 
-/* palette.md, calm dark / calm light */
-const HUE={dark:{health:'#D87BC9',train:'#AF8CEB',food:'#75CAF2',stats:'#6EA0E8'},
-           light:{health:'#9D3D8E',train:'#7347AF',food:'#066A8A',stats:'#2E5BA6'}};
+/* N1 Slate, dark / light (Ivan, 14 Dec) */
+const HUE={dark:{health:'#EBBAD4',train:'#B1A5D9',food:'#90C7DD',stats:'#85A6D7'},
+           light:{health:'#562B4E',train:'#5C4D85',food:'#2C5E7A',stats:'#345284'}};
+/* N3 Sport, dark / light (Ivan, 14 Dec: «Sport теж ок варіант») */
+const SPORT={dark:{health:'#50D9EF',train:'#908FFE',food:'#C978E2',stats:'#319CFC'},
+             light:{health:'#005C71',train:'#4E3DBC',food:'#832298',stats:'#0364B4'}};
+/* Classic = main at dde22ed7: --zone-1/2, water (dark had no --wdf: the bar's own fallback #3590f0) and --rest-fg */
+const CLASSIC_MAIN={dark:{z1:'rgba(92, 157, 255, 0.28)',z2:'rgba(92, 157, 255, 0.5)',wdf:'#3590F0',rest:'#FF9F0A'},
+                    light:{z1:'rgba(31, 98, 214, 0.16)',z2:'rgba(31, 98, 214, 0.3)',wdf:'#2A82E6',rest:'#9A5200'}};
 const FG={dark:'#F5F5F7',light:'#0B0B0D'};
 const HI_BEFORE={dark:'#5C9DFF',light:'#1F62D6'};
 const KEEP={dark:{'--ok':'#4FC08D','--warn':'#E0B15C','--bad':'#FF6B6B','--bm-hi':'#8B5CF6','--accent':'#F5F5F7'},
@@ -75,6 +81,33 @@ const CLASSIC={train:'train',food:'food',strat:'more',prog:'stats',me:'more'};
           for(const [k,v] of Object.entries(KEEP[th]))eq(await paint(k),rgb(v),k)});
       }
 
+      /* Sport, the second palette (Ivan, 14 Dec: «Sport теж ок варіант»), chosen by html[data-pal="sport"]: its four
+         tokens are the N3 values, and the live area follows them */
+      await t(`${th}: data-pal="sport" resolves the four area tokens to Sport's values, and --acc follows`,async()=>{
+        await pg.evaluate(()=>document.documentElement.setAttribute('data-pal','sport'));
+        try{
+          for(const [a,v] of Object.entries(SPORT[th]))eq(await paint('--acc-'+a),rgb(v),'sport --acc-'+a);
+          await open('food');eq(await paint('--acc'),rgb(SPORT[th].food),'sport --acc in Food');
+          for(const [k,v] of Object.entries(KEEP[th]))eq(await paint(k),rgb(v),'sport '+k);
+        }finally{await pg.evaluate(()=>document.documentElement.removeAttribute('data-pal'))}
+      });
+      /* Classic, the third palette (Ivan, 14 Dec: «Базову чорну тему, як зараз, з жовтими акцентами в тренуваннях теж
+         лиши»): on every tab it is main as it was before the area hues (index.html at dde22ed7) */
+      for(const [id,area] of Object.entries(ND))await t(`${th}: data-pal="classic" on ${id} is main's look: data blue, band, water, orange rest timer, black/white pill`,async()=>{
+        await pg.evaluate(()=>document.documentElement.setAttribute('data-pal','classic'));
+        try{
+          await open(id);
+          eq(await paint('--hi'),rgb(HI_BEFORE[th]),'--hi');
+          eq(await paint('--zone-1'),CLASSIC_MAIN[th].z1,'--zone-1');eq(await paint('--zone-2'),CLASSIC_MAIN[th].z2,'--zone-2');
+          eq(await paint('--wdf'),rgb(CLASSIC_MAIN[th].wdf),'--wdf');
+          eq(await paint('--rest-fg'),rgb(CLASSIC_MAIN[th].rest),'--rest-fg');
+          eq(await paint('--rest-hue'),rgb('#FF9F0A'),'the rest bar and figure');
+          const r=await pg.evaluate(()=>({pill:getComputedStyle(document.querySelector('#tabbar .tpill')).backgroundColor,
+            name:getComputedStyle(document.querySelector('#tabbar button[aria-current="page"] .tlbl')).color}));
+          eq(r.pill,rgb(FG[th]),'the pill');eq(r.name,await paint('--bg'),'the name on the pill');
+          for(const [k,v] of Object.entries(KEEP[th]))eq(await paint(k),rgb(v),'classic '+k);
+        }finally{await pg.evaluate(()=>document.documentElement.removeAttribute('data-pal'))}
+      });
       /* a state stays a state: a set marked done in the logger is ok green, not the Training hue */
       await t(`${th}: a done set in the logger stays ok green in the Training area`,async()=>{
         await pg.evaluate(()=>{TAB='train';NAV=[];const nx=healthNextDay();if(nx)startDay(nx.m.id,nx.i,nx.w)});

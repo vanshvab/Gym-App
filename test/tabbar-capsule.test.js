@@ -83,7 +83,7 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
   });
   /* Ivan, 11 Dec 14:27 (T-bar3): black, rounded rectangles. The pill is the text colour with the page colour on it
      (black / white in light, the inverse in dark), no glow; the panel has the kit's card corner and the pill that
-     corner less its inset, so the curves run parallel. Since Ivan's Calm palette (14 Dec, «Можна calm») this holds on
+     corner less its inset, so the curves run parallel. Since Ivan's area hues (14 Dec, «Можна calm», then «N1, Сланець») this holds on
      More, the one tab with no area hue; the four areas are the next test. */
   for(const th of ['light','dark'])await t(th+': on More the live pill is the text colour with the page colour on it, no glow; panel 20 px corner, pill 14 px',async function(){
     await pg.emulateMedia({colorScheme:th});
@@ -100,11 +100,11 @@ const READ=()=>{const n=document.getElementById('tabbar'),nr=n.getBoundingClient
     ok(r.panel==='20px'&&r.pill==='14px'&&r.btn==='14px','corners: panel '+r.panel+', pill '+r.pill+', button '+r.btn);
     ok(r.panelBottom-r.inset===6,'the pill sits '+(r.panelBottom-r.inset)+' px inside the panel, not 6');
   });
-  /* Calm (Ivan, 14 Dec): in an area the pill is the area's hue tinted over the card — 20 % in dark, 12 % in light —
-     and the icon and name are the hue itself. Food's hue is #75CAF2 in dark, #066A8A in light (palette.md); the card
+  /* Slate (Ivan, 14 Dec: «N1, Сланець»): in an area the pill is the area's hue tinted over the card — 20 % in dark, 12 % in light —
+     and the icon and name are the hue itself. Food's hue is #90C7DD in dark, #2C5E7A in light (N1); the card
      is #141417 / #FFFFFF. The tint is worked out by hand: round(hue·a + card·(1−a)) per channel. */
-  const TINT={dark:{hue:'rgb(117, 202, 242)',pill:[Math.round(117*.2+20*.8),Math.round(202*.2+20*.8),Math.round(242*.2+23*.8)]},
-              light:{hue:'rgb(6, 106, 138)',pill:[Math.round(6*.12+255*.88),Math.round(106*.12+255*.88),Math.round(138*.12+255*.88)]}};
+  const TINT={dark:{hue:'rgb(144, 199, 221)',pill:[Math.round(144*.2+20*.8),Math.round(199*.2+20*.8),Math.round(221*.2+23*.8)]},
+              light:{hue:'rgb(44, 94, 122)',pill:[Math.round(44*.12+255*.88),Math.round(94*.12+255*.88),Math.round(122*.12+255*.88)]}};
   for(const th of ['light','dark'])await t(th+': in Food the live pill is Food\'s hue tinted over the card, its icon and name in the hue',async function(){
     await pg.emulateMedia({colorScheme:th});
     const r=await pg.evaluate(a=>{ST.settings.theme=a;applyTheme();NAV=[];TAB='food';render();
