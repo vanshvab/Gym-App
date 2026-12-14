@@ -1,7 +1,7 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, late evening)
 
 ## State
-Muscle volume now has three looks the person picks between: Columns (volchart, unchanged), Zones (C) and Radar (the hexagon, restored). They live on branch `design/muscle-distribution-c` (PR #46, auto-merge off). Round 4 is committed on top of dccb059b but **not pushed**; the coordinator says when to push with ship-pr.
+Muscle volume now has three looks the person picks between: Columns (volchart, unchanged), Zones (C) and Radar (the hexagon, restored). They live on branch `design/muscle-distribution-c` (PR #46, auto-merge off). Round 4 and the headline fix ship on PR #46 with Ivan's «Так, відправляй».
 
 ## Round 4 — the look switch (Ivan on PR #46, 14 Dec: «Дай тоді інший варіант як опційний / на вибір користувача … Також схема теж треба, шестикутник той. ! Як опція #3»)
 - A `uiSeg` labelled Columns / Zones / Radar (`dist.look.*`, icons `lookCols/lookZones/lookRadar` in `ui/icons.js`). It sits at the top of the muscle-volume block in both places.
@@ -13,6 +13,7 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
 - Out of zone, minimal:
   - `ui/screen-weekly.js` (🤖) calls `musVolWeekly`.
   - `ui/screen-progress.js` (🧩): `progVolHTML` hands non-Columns looks to `musVolProg`, and `progVolBlock` holds the switch. Its title became the key `dist.weekVol`; that DICT line was deleted and the baselines were shrunk.
+- Headline fix (Ivan: «виправ заголовок Зон»): a week, block or year that is not the current one is named by its dates (`dzSpan`, keys `dist.lead.at.one/two`): "Chest led 6–12 Apr" / "6–12 квіт. попереду — груди". `dzCard({now})` is told by its place whether the week is current. Regression tests in mus-looks.
 - SE: the switch items take `--sp-1` padding under 360 px, so the three fit without a sliding strip (`.ml-seg`).
 - Tests:
   - `test/mus-looks.test.js` (new) covers the defaults, the shared pick, the ring line only in Zones, Analytics' ‹ with Zones on the right week, Columns on the report's week, and the fit on SE in en and uk.
@@ -54,6 +55,5 @@ Muscle volume now has three looks the person picks between: Columns (volchart, u
 
 ## Open items
 - Ship it with `scripts/ship-pr.sh` after the coordinator's review.
-- Push round 4 with ship-pr only when the coordinator says so.
-- The Zones headline says "this week" even when Analytics shows a past week. The wording for a past week needs a key and Ivan's look.
+- Next: the Radar look redesign (Ivan: «Радар жахливий»), pictures first, no ship.
 - Not checked: a real account on a phone.

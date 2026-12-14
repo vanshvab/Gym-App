@@ -87,14 +87,31 @@ const SEEN=function(place){
       const n=G.mus.filter(function(k){const L=lm(k);return L&&L.mev>0}).reduce(function(s,k){return s+(v[k]||0)},0);
       return t('dist.sets',{n:Math.round(n*10)/10})});
     return{vwk:VWK,wk:wk,on:document.querySelector('#seg-muslook-prog [aria-selected=true]').dataset.i,rows:rows,want:want,
-      head:document.querySelector('.ml-week .vcweek b').textContent};
+      head:document.querySelector('.ml-week .vcweek b').textContent,lead:document.querySelector('#dzcard .dz-lead').textContent};
   });
   t('Zones in Analytics draws the week its ‹ › chose, the same sets the columns count',function(){
     is(z.on,'1'); is(z.vwk,1); is(z.wk,'2026-04-06','one week back is the calendar week of 6 Apr');
     is(z.rows,z.want,'a group\'s sets against weeklyVol of that week');
   });
+  /* Ivan, 14 Dec («виправ заголовок Зон»): a week one ‹ back still read "Chest led this week". Worked out by hand:
+     today Sat 18 Apr 2026, the calendar week is 13–19 Apr, one back is Mon 6 – Sun 12 Apr. */
+  t('Zones says \'this week\' on a past week — no: the headline names 6–12 Apr',function(){
+    ok(!/this week/i.test(z.lead),'a past week still reads: '+z.lead); ok(/ led 6–12 Apr$/.test(z.lead),'the headline reads: '+z.lead);
+  });
+  await P.page.tap('#dzcard #seg-dzper [role=tab][data-i="2"]'); await P.page.waitForTimeout(250);
+  const zy=await P.page.evaluate(function(){return document.querySelector('#dzcard .dz-lead').textContent});
+  t('a past Year is named by its dates too: 13 Apr 2025 – 12 Apr 2026',function(){
+    ok(/ led 13 Apr 2025 – 12 Apr 2026$/.test(zy),'the headline reads: '+zy);
+  });
+  await P.page.tap('#dzcard #seg-dzper [role=tab][data-i="0"]'); await P.page.waitForTimeout(150);
+  await P.page.tap('.ml-week .vcweek button[data-k="vc-next"]'); await P.page.waitForTimeout(250);
+  const zn=await P.page.evaluate(function(){return{vwk:VWK,lead:document.querySelector('#dzcard .dz-lead').textContent}});
+  t('back on the current week the headline says this week again',function(){is(zn.vwk,0);ok(/ led this week$/.test(zn.lead),'reads: '+zn.lead)});
+  await P.page.tap('.ml-week .vcweek button[data-k="vc-prev"]'); await P.page.waitForTimeout(250);
   w=await weekly();
   t('and the report follows the pick, on its own week',function(){is(w.on,1);ok(w.zones&&!w.radar&&!w.cols)});
+  const wl=await P.page.evaluate(function(){return document.querySelector('#dzcard .dz-lead').textContent});
+  t('the latest report (11–17 Apr) is this week\'s, and says so',function(){ok(/ led this week$/.test(wl),'reads: '+wl)});
 
   /* Columns on the report: volchart, drawn on the report's week. */
   await P.page.tap('#seg-muslook-weekly [role=tab][data-i="0"]'); await P.page.waitForTimeout(200);
@@ -109,6 +126,18 @@ const SEEN=function(place){
   });
   t('nothing drew with an error',function(){ok(P.clean(),P.errors.join(' ; '))});
   await P.close();
+
+  /* The same past week in Ukrainian: the dates lead the sentence. */
+  const U=await boot({lang:'uk',seed:'none',clock:'2026-04-18T20:00:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
+  await U.page.evaluate(function(csv){ST.sessions=[];hevyImport(csv);if(SHEET)closeSheet();ST.settings.distMode='group';
+    ST.settings.newDesign=true;viewSet('stats.scope','gym');viewSet('mus.look','zones');viewSet('dist.period','week');VWK=1;save();},CSV);
+  await U.screen("TAB='prog';NAV=[]",'#dzcard');
+  const ul=await U.page.evaluate(function(){return{vwk:VWK,lead:document.querySelector('#dzcard .dz-lead').textContent}});
+  t('uk: a past week reads "6–12 квіт. попереду …", not "Цього тижня"',function(){
+    is(ul.vwk,1); ok(!/Цього тижня/.test(ul.lead),'reads: '+ul.lead); ok(/^6–12 квіт\. попереду /.test(ul.lead),'reads: '+ul.lead);
+  });
+  t('uk: nothing drew with an error',function(){ok(U.clean(),U.errors.join(' ; '))});
+  await U.close();
 
   /* iPhone SE, both languages: the switch fits, it does not slide sideways. */
   for(const lang of ['en','uk']){

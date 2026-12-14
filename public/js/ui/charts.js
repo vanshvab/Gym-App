@@ -235,13 +235,21 @@ function dzSets(per,from,to){
   const w=per==='week'?1:Math.max(1,(Math.round((Date.parse(to)-Date.parse(first))/864e5)+1)/7);
   return distSets(ss,w);
 }
-function dzLead(rows,per,mode){
+/* A period named by its dates, for a headline that is not about now: "7–13 Dec", "30 Nov – 6 Dec",
+   "18 Apr 2025 – 17 Apr 2026" (Ivan, 14 Dec: «виправ заголовок Зон» — a past week said "this week"). */
+function dzSpan(from,to){
+  const a=new Date(from+'T00:00:00'), b=new Date(to+'T00:00:00'), yr=a.getFullYear()!==b.getFullYear();
+  const f=fmtDateOf(LOC(),yr?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
+  if(!yr&&a.getMonth()===b.getMonth())return a.getDate()+'–'+f.format(b);
+  return f.format(a)+' – '+f.format(b);
+}
+function dzLead(rows,per,mode,span){
   const s=rows.slice().sort(function(a,b){return b.pos-a.pos});
   if(!s.length||!(s[0].pos>0))return t('dist.lead.none');
   const uk=LANGUAGE()==='uk', nm=k=>radarName(k,mode);
-  const a=uk?radarLow(nm(s[0].k)):nm(s[0].k);
-  if(s[1]&&s[1].pos>0&&s[1].pos>=s[0].pos*.85)return t(DZ_LEAD[per][1],{a:a,b:radarLow(nm(s[1].k))});
-  return t(DZ_LEAD[per][0],{a:a});
+  const a=uk?radarLow(nm(s[0].k)):nm(s[0].k), keys=span?['dist.lead.at.one','dist.lead.at.two']:DZ_LEAD[per];
+  if(s[1]&&s[1].pos>0&&s[1].pos>=s[0].pos*.85)return t(keys[1],{a:a,b:radarLow(nm(s[1].k)),p:span});
+  return t(keys[0],{a:a,p:span});
 }
 /* One capsule track. `was` is the position in the period before, or null. */
 function dzTrack(pos,tone,was,big){
@@ -314,7 +322,7 @@ function dzCard(o){
   const bal=radarBalHTML(cur.dir);
   return(o.title?'<div class="k-sec">'+esc(o.title)+'</div>':'')+
     '<div class="k-list dz-card'+(anim?' dz-anim':'')+'" id="dzcard">'+
-      '<div class="dz-head"><p class="dz-lead">'+esc(dzLead(rows,per,mode))+'</p>'+
+      '<div class="dz-head"><p class="dz-lead">'+esc(dzLead(rows,per,mode,o.now===false?dzSpan(w.from,w.to):''))+'</p>'+
         '<p class="k-sub dz-sub">'+esc(t('dist.sub'))+'</p>'+
         (had?'<p class="k-sub dz-sub">'+esc(t('dist.prevMark'))+'</p>':'')+'</div>'+
       seg+dzScale()+list+
@@ -361,7 +369,7 @@ function musVolWeekly(f,prev,title){
   let card;
   if(look==='cols')card='<div class="card ml-cols">'+volChart(d.dir,d.ind,musColKeys(d.dir,d.ind))+'</div>';
   else if(look==='radar')card=radarCard({dir:d.dir,ind:d.ind,prev:prev&&prev.dist?prev.dist.dir:null,weeks:1});
-  else card=dzCard({to:f.to});
+  else card=dzCard({to:f.to,now:f.to===weeklyWindow(new Date()).to});
   return'<div class="k-sec">'+esc(title)+'</div>'+musLookSeg('weekly')+card;
 }
 /* Analytics · Gym: its period is the calendar week of the card's own ‹ This
@@ -371,5 +379,6 @@ function musVolWeekly(f,prev,title){
 function musVolProg(look,wk,v,vi,head){
   const top='<div class="k-list ml-week">'+head+'</div>';
   if(look==='radar')return top+radarCard({dir:v,ind:vi,prev:weeklyVol(addDays(wk,-7)),weeks:1});
-  return top+dzCard({to:addDays(wk,6)});
+  const end=addDays(wk,6), now=today();
+  return top+dzCard({to:end,now:now>=wk&&now<=end});
 }

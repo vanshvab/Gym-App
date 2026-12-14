@@ -18,6 +18,8 @@ strings('dist',{
   'lead.block.two': ['{a} and {b} led this block','У цьому блоці попереду {a} і {b}'],
   'lead.year.one':  ['{a} led this year','За рік попереду — {a}'],
   'lead.year.two':  ['{a} and {b} led this year','За рік попереду {a} і {b}'],
+  'lead.at.one':    ['{a} led {p}','{p} попереду — {a}'],
+  'lead.at.two':    ['{a} and {b} led {p}','{p} попереду {a} і {b}'],
   'lead.none':      ['No direct sets in this period','У цьому періоді немає прямих сетів'],
   sub:              ['Direct sets a week, against each muscle’s own range','Прямі сети на тиждень, проти діапазону кожного мʼяза'],
   prevMark:         ['Hollow ring: the period before','Порожнє коло — попередній період'],
