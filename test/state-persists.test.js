@@ -69,8 +69,8 @@ const CONTROLS=[
    read:"viewOf('prog.exOpen',0)",
    also:x=>is(x,1,'the opened list did not come back open: '+x)},
 
-  {name:'progress by exercise: All instead of Current, tapped on its chip',
-   do:"TAB='prog';NAV=[];render();document.querySelector('#expscope .k-chip:nth-child(2)').click()",
+  {name:'progress by exercise: All instead of Current, tapped on its segment',
+   do:"TAB='prog';NAV=[];render();document.querySelector('#expscope [role=tab][data-i=\"1\"]').click()",
    read:"ST.settings.exProgAll"},
 
   {name:'today\'s sleep, answered from the Strategy model card (feelSheet)',
@@ -321,6 +321,20 @@ const CONTROLS=[
    do:"TAB='prog';NAV=[];render();progRange('m',null)",
    read:"PRANGE()",
    also:v=>{if(v!=='m')throw new Error('the months chip is not what came back: '+v)}},
+  /* The period is one segmented control since 14 Dec; "by months" above is its 1 yr segment, so both rows pick it
+     (the rows share one reload: two different periods here would overwrite each other). */
+  {name:'Progress → Trend: the period 1 yr, tapped on its segment',
+   do:"TAB='prog';NAV=[];render();document.querySelector('#progtrend button[onclick^=\"progRange(\\'1y\\'\"]').click()",
+   read:"TRDPER()",
+   also:v=>{if(v!=='1y')throw new Error('the 1-year period is not what came back: '+v)}},
+  {name:'Progress → Trend: the metric switched to volume, tapped on its segment',
+   do:"TAB='prog';NAV=[];render();document.querySelector('#progtrend button[onclick^=\"trdMetric(\\'vol\\'\"]').click()",
+   read:"TRDMET()",
+   also:v=>{if(v!=='vol')throw new Error('the volume metric is not what came back: '+v)}},
+  {name:'Progress → Trend: sets by muscle opened to every muscle',
+   do:"TAB='prog';NAV=[];render();(document.querySelector('#progtrend [data-k=\"trdmus\"]')||{click:()=>trdMusToggle()}).click()",
+   read:"TRDMUS()",
+   also:v=>{if(v!==true)throw new Error('the opened muscle list did not come back open: '+v)}},
   {name:'More: the chart switched to volume',
    do:"TAB='me';NAV=[];render();mechS('vol')",
    read:"MECH()",
