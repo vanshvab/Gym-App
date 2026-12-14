@@ -405,6 +405,22 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is([A.ST.food.style,A.ST.food.goals.kcal],['manual',1500],'the older device did not flip it back');
   });
 
+  /* The other way round: she typed a target on A while offline, then chose
+     automatic targets on B, later, and B synced first. The later
+     answer is B's, so A must take 'auto' — not push its older 'manual' over it. */
+  t('the later answer on the style wins in both directions, whichever device syncs first',async()=>{
+    const W=await world(), A=W.dev();
+    A.ST.food.style='macros';A.save();await A.syncNow(true);  // both start on the shared style
+    const B=W.dev();await B.syncNow(true);
+    A.ST.food.goals={kcal:1500,p:120,c:150,f:45};A.ST.food.style='manual';A.save();   // A, offline, earlier
+    await new Promise(r=>setTimeout(r,5));
+    B.ST.food.style='auto';B.ST.food.goals={kcal:2100,p:150,c:220,f:60};B.save();await B.syncNow(true);  // B, later, synced first
+    await A.syncNow(true);
+    is([A.ST.food.style,A.ST.food.goals.kcal],['auto',2100],'A took the later answer');
+    await B.syncNow(true);
+    is([B.ST.food.style,B.ST.food.goals.kcal],['auto',2100],'and did not push its older one over it');
+  });
+
   t('a goal left on another device does not throw away the phase chosen here',async()=>{
     const W=await world(), A=W.dev();
     A.ST.profile.goal='cut';
