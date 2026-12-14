@@ -137,8 +137,8 @@ function bfCarry(bf,wThen,wNow){
   const fm=bf/100*wThen, share=fm/(fm+BF_FORBES_C);
   return (fm+share*(wNow-wThen))/wNow*100;
 }
-/* Everything known on day `asOf`: o = {sex, height, ms, photos, wt, asOf},
-   wt(day) = the weight trend that day in kg, or null.
+/* Everything known on day `asOf`: o = {sex, height, ms, photos, entered, wt, asOf},
+   wt(day) = the weight trend that day in kg, or null; entered = profile.bf.
    Returns null when there is no reading at all, else
    {bf, se, parts:[{kind:'tape'|'photo', date, v, se, at, carried}], gap, apart}
    where `v` is the reading as taken and `at` the reading brought to asOf. */
@@ -150,6 +150,14 @@ function bfCombine(o){
   const ph=(o.photos||[]).filter(r=>r&&within(r.date)&&Number.isFinite(r.lo)&&Number.isFinite(r.hi))
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
   if(ph)parts.push({kind:'photo',date:ph.date,v:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
+  /* A figure the person typed (profile.bf: from a scan, a coach, the card itself) is their own
+     decision. It is never averaged in — it may be this very card's number copied, and counting
+     it again would shrink the ± for nothing. When it is newer than every reading here it stands
+     alone, carried along the trend like any reading, with the tape's error: its method is not
+     known, and no better than the tape is assumed (convention). Older, the readings decide. */
+  const en=(o.entered||[]).filter(b=>b&&within(b.date)&&b.pct>=3&&b.pct<=60)
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
+  if(en&&parts.every(p=>p.date<en.date))parts.splice(0,parts.length,{kind:'entered',date:en.date,v:+en.pct,se:BF_ERR[o.sex]||BF_ERR.m});
   if(!parts.length)return null;
   parts.forEach(function(p){
     const wThen=bfKg(wt(p.date));
@@ -161,10 +169,23 @@ function bfCombine(o){
   });
   let sw=0,sv=0;
   parts.forEach(p=>{const w=1/(p.seAt*p.seAt);sw+=w;sv+=w*p.at});
+  /* The ± of the combined number. Two independent readings narrow it:
+     √(1/Σ 1/se²) — 3.5 and 4 give 2.6. But the photo estimate is asked with
+     the newest tape row beside it (bfaiContext, screen-bfai.js), so a photo
+     taken on or after the tape day was read against that very tape: its error
+     is not independent of the tape's, and nobody has measured by how much.
+     Then the ± is taken as if the two were fully correlated, the upper bound:
+     the error of a weighted average w₁x₁ + w₂x₂ with correlation 1 is
+     w₁se₁ + w₂se₂ (Var = ΣΣ wᵢwⱼρsᵢsⱼ, ρ = 1) — 3.5 and 4 give 3.7, never
+     better than the best single reading. A tape newer than the photo was not
+     in its context, and the two narrow each other as before (Ivan, 14 Dec). */
+  const tp=parts.find(p=>p.kind==='tape'), pp=parts.find(p=>p.kind==='photo');
+  const dep=!!(tp&&pp&&tp.date<=pp.date);
+  const se=dep?parts.reduce((a,p)=>a+(1/(p.seAt*p.seAt))/sw*p.seAt,0):Math.sqrt(1/sw);
   const r1=v=>Math.round(v*10)/10;
   const gap=parts.length>1?r1(Math.abs(parts[0].at-parts[1].at)):null;
   parts.forEach(p=>{p.at=r1(p.at);p.seAt=r1(p.seAt)});
-  return{bf:r1(sv/sw),se:r1(Math.sqrt(1/sw)),parts:parts,gap:gap,apart:gap!=null&&gap>BF_GAP};
+  return{bf:r1(sv/sw),se:r1(se),dep:dep,parts:parts,gap:gap,apart:gap!=null&&gap>BF_GAP};
 }
 /* The three lines for the chart, oldest first: each reading on its own day,
    and the combined estimate on every day either was taken and on `asOf`, so

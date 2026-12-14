@@ -17,7 +17,9 @@
      - two readings are weighed by 1/se² (tape 3.5 + the carry error
        0.25·|ΔW|/W·100, photo 4 for "medium"), written out below;
      - on 7 Dec itself nothing is carried: (14.4/3.5² + 15/4²)/(1/3.5² + 1/4²)
-       = 14.66 → 14.7 %, ± √(1/0.14413) = 2.63 → 2.6, the card's "± 2.6".
+       = 14.66 → 14.7 %; the photo was asked with that tape beside it, so the ±
+       is w₁·3.5 + w₂·4 = 0.5664·3.5 + 0.4336·4 = 3.72 → 3.7, not the
+       independent √(1/0.14413) = 2.63 the card showed (Ivan, 14 Dec: too optimistic).
 
    Data: the owner's real weigh-ins (fixtures/real/hevy-bodyweight-anon.json,
    dates given as days before the last one) placed so the last weigh-in is
@@ -30,7 +32,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const DT=fs.readFileSync(path.join(__dirname,'domain.test.js'),'utf8');
-const FILES=eval(DT.slice(DT.indexOf('const FILES=')+12,DT.indexOf('];',DT.indexOf('const FILES='))+1)).concat(['domain/bodyfat.js']);
+const FILES=eval(DT.slice(DT.indexOf('const FILES=')+12,DT.indexOf('];',DT.indexOf('const FILES='))+1));
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{languages:['uk-UA']},
@@ -68,10 +70,10 @@ function setup(){
   return{A,T,R,wt,at,days:Array.from({length:8},(_,i)=>A.addDays(R,i))};
 }
 
-t('the owner\'s readings on their own day: 14.7 ± 2.6 % (tape 14.4 ± 3.5 and photo 13–17, by hand)',()=>{
+t('the owner\'s readings on their own day: 14.7 ± 3.7 % (tape 14.4 ± 3.5 and photo 13–17 read against it, by hand)',()=>{
   const {R,at}=setup(), c=at(R);
   is(c.parts.map(p=>[p.kind,p.v]),[['tape',14.4],['photo',15]],'the readings as taken');
-  is([c.bf,c.se],[14.7,2.6]);
+  is([c.bf,c.se,c.dep],[14.7,3.7,true]);
 });
 
 t('the owner\'s week after the readings: every day the estimate is the readings carried along the TREND, by hand',()=>{

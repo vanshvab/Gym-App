@@ -107,23 +107,30 @@ t('carried along the weight (Forbes): 20 % at 100 kg, 2 kg lost → 19.07 %',fun
   near(B.bfCarry(20,100,98),19.065,0.005);
   near(B.bfCarry(20,100,100),20,1e-9,'no weight change, no change');
 });
-t('tape 21.0 % on 1 Dec (trend 86 kg) and a photo 13–17 % on 5 Dec (trend 85 kg), asked on 6 Dec (trend 85 kg): 18.1 ± 2.6 %, 5.5 apart',function(){
+t('tape 21.0 % on 1 Dec (trend 86 kg) and a photo 13–17 % on 5 Dec (trend 85 kg), asked on 6 Dec (trend 85 kg): 18.1 ± 3.7 %, 5.5 apart',function(){
   /* tape at 86 kg: FM 18.06, share 18.06/28.46 = 0.6346, −1 kg → FM 17.426 → 20.50 %;
      se = √(3.5² + (0.25·1/85·100)²) = √(12.25+0.0865) = 3.512
      photo mid 15 at 85 kg (5 Dec, the trend already 85) → 15.0, se 4 (medium)
      weights 1/3.512² = 0.08107, 1/16 = 0.0625 → (20.50·0.08107+15·0.0625)/0.14357 = 18.11
-     se = √(1/0.14357) = 2.639 */
+     the photo (5 Dec) was asked with the 1 Dec tape beside it → not independent: the ± of the
+     weighted average with correlation 1 is w₁se₁ + w₂se₂ = 0.5647·3.512 + 0.4353·4 = 1.983 + 1.741 = 3.725
+     (were they independent it would be √(1/0.14357) = 2.639 — the 14 Dec complaint: too optimistic) */
   const c=B.bfCombine({sex:'m',height:181,ms:[{date:'2026-12-01',neck:40,abdomen:94}],
     photos:[{date:'2026-12-05',lo:13,hi:17,conf:'medium'}],wt:d=>({'2026-12-01':86,'2026-12-05':85,'2026-12-06':85})[d]||null,asOf:'2026-12-06'});
-  is([c.bf,c.se,c.gap,c.apart],[18.1,2.6,5.5,true]);
+  is([c.bf,c.se,c.dep,c.gap,c.apart],[18.1,3.7,true,5.5,true]);
   is(c.parts.map(p=>[p.kind,p.at]),[['tape',20.5],['photo',15]]);
 });
-t('together steadier than either; one source alone keeps its own error; older than six weeks is left out',function(){
+t('independent readings narrow the ±, a photo read against the tape does not; one source alone keeps its own error; older than six weeks is left out',function(){
   const base={sex:'m',height:181,wt:()=>null,asOf:'2026-12-06'};
   const tape=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-01',neck:40,abdomen:94}],photos:[]}));
   is([tape.parts.length,tape.se],[1,3.5]);
-  const both=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-01',neck:40,abdomen:94}],photos:[{date:'2026-12-02',lo:18,hi:22,conf:'high'}]}));
-  ok(both.se<3.5&&both.se<3.5,'combined error '+both.se+' is not below the best single one');
+  /* photo 2 Dec, after the 1 Dec tape: it was asked with that tape beside it. Tape 3.5, photo high 3.5:
+     equal weights, 0.5·3.5 + 0.5·3.5 = 3.5 — no better than either alone (independent: 3.5/√2 = 2.47) */
+  const dep=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-01',neck:40,abdomen:94}],photos:[{date:'2026-12-02',lo:18,hi:22,conf:'high'}]}));
+  is([dep.dep,dep.se],[true,3.5],'a photo read against this tape');
+  /* tape 3 Dec, newer than the 2 Dec photo: not in its context, independent → √(1/(2/12.25)) = 2.475 */
+  const ind=B.bfCombine(Object.assign({},base,{ms:[{date:'2026-12-03',neck:40,abdomen:94}],photos:[{date:'2026-12-02',lo:18,hi:22,conf:'high'}]}));
+  is([ind.dep,ind.se],[false,2.5],'a tape the photo never saw');
   is(B.bfCombine(Object.assign({},base,{ms:[{date:'2026-10-01',neck:40,abdomen:94}],photos:[]})),null,'a 66-day-old reading');
   is(B.bfCombine(Object.assign({},base,{ms:[],photos:[]})),null);
 });

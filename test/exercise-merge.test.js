@@ -33,7 +33,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].co
  'domain/muscles.js','domain/catalog.js','domain/garmin-ex.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-text.js','domain/exercise-merge.js',
  'domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
- 'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+ 'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/ex-match.js','data/strings/food.js']);
 

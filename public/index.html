@@ -2386,12 +2386,22 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .recv.ok i{background:var(--ok)}.recv.warn i{background:var(--warn)}.recv.bad i{background:var(--bad)}
 .recv b{display:block;font-size:var(--fs-lg);line-height:1.25}
 .recv span{display:block;margin-top:4px;font-size:var(--fs-sm);color:var(--fg-2);line-height:1.4}
-.recrow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 16px;border-top:1px solid var(--line);text-align:left;color:var(--fg)}
+/* the list under the slider (variant B, Ivan 14 Dec): inset dividers, no grey band, the picked row a bar and a bold name */
+.recrows{display:flex;flex-direction:column;padding:var(--sp-1) 0}
+.recrow{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;text-align:left;color:var(--fg)}
+.recrow+.recrow::before{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:var(--line)}
+.recrow .recn{color:var(--fg-2)}
+.recrow.on .recn{color:var(--fg);font-weight:700}
+.recrow.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--hi)}
+.recline{flex:none;stroke:var(--fg-3)}.recline.ok{stroke:var(--ok)}.recline.bad{stroke:var(--bad)}
+.recr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:72px}
+.recr .recchg{margin:0;font-size:var(--fs-xs);font-weight:600;color:var(--fg-3);white-space:nowrap}
+.recr .recchg.ok{color:var(--ok)}.recr .recchg.bad{color:var(--bad)}
 .recn{font-size:var(--fs-md);font-weight:600}
 .recrow small{display:block;font-size:var(--fs-sm);color:var(--fg-3);margin-top:2px}
 .recrow small.warn{color:var(--warn)}.recrow small.bad{color:var(--bad)}
 .recsp{flex:none;stroke:var(--fg-3)}.recsp.warn{stroke:var(--warn)}.recsp.bad{stroke:var(--bad)}.recsp.ok{stroke:var(--ok)}
-.recval{flex:none;min-width:64px;text-align:right;font-family:var(--font-display);font-size:22px;font-weight:800}
+.recval{flex:none;text-align:right;font-family:var(--font-display);font-size:22px;font-weight:800;line-height:1.05}
 .recval i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:3px;font-family:var(--font-ui)}
 .rectips{padding:14px 16px;border-top:1px solid var(--line)}
 .rectips p{margin:8px 0 0;font-size:15px;line-height:1.45}
@@ -2422,10 +2432,6 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .recbw b{font-family:var(--font-display);font-size:18px;font-weight:800}
 .recbw b i{font-style:normal;font-size:var(--fs-xs);color:var(--fg-3);font-weight:600;margin-left:4px;font-family:var(--font-ui)}
 .recbw small{font-size:var(--fs-xs);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.recrow.on{background:var(--ctl)}
-.recrow.on .recn{color:var(--fg)}
-.recchip{flex:none;padding:3px 8px;border-radius:999px;background:var(--ctl);font-size:var(--fs-xs);font-weight:600;color:var(--fg-3);white-space:nowrap}
-.recchip.ok{color:var(--ok)}.recchip.bad{color:var(--bad)}
 .recpat{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
 .sectitle+.recpat{margin-top:0}
 .recpat>i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--fg-3)}
@@ -3947,6 +3953,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
+<script src="js/data/strings/night.js"></script>
 <script src="js/data/strings/onboard.js"></script>
 <script src="js/data/strings/plans.js"></script>
 <script src="js/data/strings/profile.js"></script>
@@ -4041,6 +4048,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/domain/learn-obs.js"></script>
 <script src="js/domain/muscle-rest.js"></script>
 <script src="js/domain/day-ready.js"></script>
+<script src="js/domain/night.js"></script>
 <script src="js/domain/import-formats.js"></script>
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
@@ -4123,6 +4131,7 @@ button[aria-busy="true"]:disabled{opacity:1}
 <script src="js/ui/screen-activities.js"></script>
 <script src="js/ui/screen-learn.js"></script>
 <script src="js/ui/ready-hint.js"></script>
+<script src="js/ui/night-offer.js"></script>
 <script src="js/ui/volchart.js"></script>
 <script src="js/ui/radar.js"></script>
 <script src="js/ui/share-card.js"></script>

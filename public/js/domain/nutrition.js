@@ -301,11 +301,17 @@ function normalizeFood(){
   return f;
 }
 
-/* ---------- body fat, as the lifter estimates it ----------
-   Never derived here: no formula in this app turns height or a tape measure
-   into a body-fat figure. It is entered, with its date. Fat-free mass is fixed
-   at that entry — weight then, times the lean share — and held until the next
-   one: on a cut that keeps the calorie floor from sinking with the scale.  */
+/* ---------- body fat: one number for the whole app (rule E; Ivan, 14 Dec, audit D6) ----------
+   The Body fat card, the calorie floor, protein per kilogram of fat-free mass,
+   energy availability and the check-in all read bodyFatNow(): the tape (US
+   Navy), the photo estimate and a figure the person typed, each carried to
+   today along the weight trend (domain/bodyfat.js, bfCombine). There used to
+   be two: the card worked out its own, and the targets used only a figure
+   typed into the food wizard, held forever — so the card could say 14.7 %
+   while protein was set from a 20 % typed months earlier.
+
+   A typed figure is still the person's: setBodyFat keeps it, dated, and when
+   it is newer than every reading it is the number. */
 function setBodyFat(pct,d){
   pct=+pct; if(!(pct>=3&&pct<=60))return false;
   if(!Array.isArray(ST.profile.bf))ST.profile.bf=[];
@@ -313,13 +319,32 @@ function setBodyFat(pct,d){
   list.push({date,pct:Math.round(pct*10)/10}); list.sort((a,b)=>a.date<b.date?1:-1);
   ST.profile.bf=list; return save();
 }
+/* What bfCombine reads on day asOf (default today): the readings, the typed
+   figures and the weight trend, long enough to reach the oldest of them. Reads only. */
+function bfInputs(asOf){
+  const P=ST.profile||{}, ms=Array.isArray(P.ms)?P.ms:[], ph=Array.isArray(P.bfAi)?P.bfAi:[], en=Array.isArray(P.bf)?P.bf:[];
+  const to=isDay(asOf)?asOf:today(), d0=ms.concat(ph,en).map(r=>r&&r.date).filter(isDay).sort()[0];
+  const ser=d0?trendSeries(Math.min(800,Math.max(30,dayGap(d0,today())+1))):[];
+  return{sex:SEX(),height:HEIGHT(),ms:ms,photos:ph,entered:en,wt:d=>trendAt(ser,d),asOf:to};
+}
+const bodyFatNow=asOf=>bfCombine(bfInputs(asOf));
+/* Fat-free mass today = the trend weight × (1 − the one body-fat number).
+   With no reading in the last six weeks the newest typed figure is used as it
+   always was — fat-free mass fixed at the weight of its day — so an old entry
+   keeps the floor where it stood instead of falling to the 85 % assumption;
+   the card shows nothing then (src 'old'). */
 function leanMass(){
   foodState();
-  const b=ST.profile.bf[0]; if(!b||!(b.pct>0))return null;
-  const age=dayGap(b.date,today()), s=trendSeries(Math.max(30,age+3));
-  const now=trendAt(s,today()); if(!now)return null;
-  const then=trendAt(s,b.date)||now;
-  return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then};
+  const s=trendSeries(30), now=trendAt(s,today()); if(!now)return null;
+  const c=bodyFatNow();
+  if(c){
+    const last=c.parts.reduce((a,p)=>p.date>a?p.date:a,'');
+    return{ffm:Math.round(now*(1-c.bf/100)*10)/10,pct:c.bf,date:last,ageDays:dayGap(last,today()),weight:Math.round(now*10)/10,src:'card'};
+  }
+  const b=Array.isArray(ST.profile.bf)?ST.profile.bf[0]:null; if(!b||!(b.pct>0))return null;
+  const age=dayGap(b.date,today()), s2=trendSeries(Math.max(30,age+3));
+  const then=trendAt(s2,b.date)||now;
+  return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then,src:'old'};
 }
 const mealsPerDay=()=>typeof dayFor==='function'?clamp(dayFor(today()).meals.length,1,8):clamp(Math.round(ST.settings.meals)||4,2,8);
 
@@ -979,6 +1004,68 @@ function manualUnderFloor(){
   const floor=Math.max(fl.kcal,dayFloor()||0);
   if(g.kcal>=floor)return null;
   return{kcal:g.kcal,floor,perKg:fl.perKg,mass:fl.mass,ex:fl.ex||0,sex:SEX(),assumed:!!fl.assumed};
+}
+/* The note is said once per number: "Got it" stores the target it was said
+   about (food.floorSeen, a plain value of food, synced per field), and a new
+   number brings it back. Ivan, 14 Dec: one clear, dismissible note — never a
+   nag on every screen, never a block. */
+function floorNoteShown(){
+  const u=manualUnderFloor();
+  return u&&foodState().floorSeen!==u.kcal?u:null;
+}
+function dismissFloorNote(){
+  const g=foodState().goals||{};
+  foodState().floorSeen=g.kcal||0;
+  return save();
+}
+/* ---------- her plan, read against her days (Ivan, 14 Dec) ----------
+   Targets she set are her plan: the app never changes them by itself. It
+   follows the plan and reads what happened around it — the pace of the weight
+   against the rate her phase aims for, the main lifts, the expenditure
+   measured from her own food and weight — and when the numbers back it, it
+   offers ONE figure she can apply or keep hers. Code computes; the card only
+   says it (rule 3). Silent when there is too little to go on.
+
+   The figure: the measured expenditure plus the energy of the rate the phase
+   aims for (aim kg a week × 7 700 / 7), to ten, never under the floor. It is
+   offered when the pace is off the phase's band (fast / slow / the other way)
+   or a lift is going down while the weight falls faster than aimed — both
+   judged past the scale's own noise (dietPace 'edge' is no verdict) — and
+   only when it differs from her number.                                  */
+function planReview(){
+  if(dietStyle()==='auto')return null;                 // the app's own targets follow the check-in
+  const g=foodState().goals||{}; if(!(g.kcal>0))return null;
+  const ph=curPhase(), wp=weightPace(); if(!wp)return null;
+  const pc=dietPace({kind:ph.kind,preset:ph.preset,weight:wp.kg,rate:wp.perWeek,rateSe:wp.se});
+  const lifts=typeof exProgressList==='function'?exProgressList(false):[];
+  const down=lifts.filter(x=>x.dir==='down'), up=lifts.filter(x=>x.dir==='up');
+  const e=expenditure();
+  const off=['fast','slow','wrong','up','down'].indexOf(pc.status)>=0;
+  const strain=down.length>up.length&&ph.kind==='cut'&&wp.perWeek<pc.aim;   // lifts falling while losing faster than aimed
+  if(!e||!(off||strain))return{pace:pc,lifts:{down,up},kcal:g.kcal,sugg:null};
+  let sugg=dietRound10(e.tdee+pc.aim*KCAL_PER_KG/7);
+  const fl=dayFloor(); if(fl>0&&sugg<fl)sugg=Math.ceil(fl/10)*10;
+  if(sugg===g.kcal)sugg=null;
+  return{pace:pc,lifts:{down,up},kcal:g.kcal,sugg,tdee:e.tdee,intake:e.intake,why:off?pc.status:'lifts'};
+}
+/* The card's answers. Apply writes the figure as her own target (still hers:
+   the style stays manual or macros); Keep mine stores what was offered, so the
+   same offer is not made again — a different figure is a new offer. */
+function applyReview(){
+  const r=planReview(); if(!r||!r.sugg)return false;
+  const g=foodState().goals, add=Math.round((r.sugg-g.kcal)/4);
+  const st=dietStyle(), ok=setManualTargets({kcal:r.sugg,p:g.p,c:Math.max(0,(g.c||0)+add),f:g.f});
+  if(st==='macros'){foodState().style='macros';save()}
+  return ok;
+}
+function keepMineReview(){
+  const r=planReview(); if(!r||!r.sugg)return false;
+  foodState().reviewSeen=r.sugg;
+  return save();
+}
+function reviewShown(){
+  const r=planReview();
+  return r&&r.sugg&&foodState().reviewSeen!==r.sugg?r:null;
 }
 /* Raise a hand-typed target to the floor: the extra goes to carbohydrate, the
    other macros stay as typed. It stays the person's (manual). */

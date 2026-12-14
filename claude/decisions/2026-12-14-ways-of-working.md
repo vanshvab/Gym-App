@@ -1,0 +1,7 @@
+# Ways of working (Ivan, 14 Dec 14:22, by voice: "very good, do it now"; top priority so everything else gets faster)
+
+1. **Fast gate first (priority over everything).** Tests run on GitHub Actions, not inside a chat: affected tests only on a PR, sharded, target < 10 min; full suite in shards after every merge and nightly. Owner 🛡3 CI gate (d04e5af1). See claude/decisions/2026-12-14-ci-gate.md.
+2. **Fewer chats, each with one clear zone.** Waves of ~6 active chats (claude/decisions/2026-12-14-fewer-conflicts.md); file owners from docs/team/owners.md (live in main, 81). The coordinator opens a new chat only when a zone has no owner or its chat is spent; no two chats on one file.
+3. **Picture before code for anything visual.** For every visual change: first a quick mockup/screenshot of ONLY what Ivan named, quoting his words; Ivan says yes; then code, tests, ship. No visual ship without Ivan's yes on a picture. The coordinator checks every picture against Ivan's words before showing it.
+4. **Weekly summary for Ivan** (Sunday evening, Ukrainian, short): what shipped (with versions), what is waiting for him, what it cost in usage, what is next; plus 1–3 concrete improvement ideas.
+5. **Coordinator brings ideas unasked.** Whenever the coordinator sees a way to save Ivan time, money, usage or nerves, or to improve the product, it says so at once in plain words with a recommended option.

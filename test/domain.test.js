@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-videos.js','domain/load.js','domain/stimulus.js',
-  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
+  'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
   'data/strings/coach.js','data/strings/mus.js','data/strings/food.js'];
@@ -2160,17 +2160,38 @@ t('targets typed in by hand are logged, and a declined check-in still counts wha
   is([after.cor.why,after.flags.filter(f=>f.code==='underlogSeen').length],['soon',1],'and it stays on the screen through the week that follows');
   ok(B.nutritionStatus().some(f=>f.code==='underlogSeen'&&f.k==='warn'));
 });
-t('body fat is entered, never derived; fat-free mass is fixed at the entry',()=>{
+t('one body-fat number for the whole app: the card\'s, carried along the trend; a typed figure stands alone when newest; an old one keeps its fixed fat-free mass',()=>{
+  /* Ivan, 14 Dec (audit D6): the card said one body fat, the targets used another typed months before.
+     Expected by hand: daily weigh-ins 86 kg forty days ago falling 0.05 a day to 84 today; the trend,
+     t += 0.25·(v − t) each day from the first weigh-in, worked out here; Forbes 1987 by hand. */
   const {api:B}=boot();
   is(B.leanMass(),null,'no estimate, no fat-free mass');
-  weigh(B,d=>Math.round((84-0.05*d)*100)/100);            // 86 kg forty days ago, 84 today
+  weigh(B,d=>Math.round((84-0.05*d)*100)/100);
+  const T={};let tr=null;for(let i=40;i>=0;i--){const v=Math.round((84+0.05*i)*100)/100;tr=tr==null?v:tr+0.25*(v-tr);T[i]=tr}
+  const carry=(bf,w0,w1)=>{const fm=bf/100*w0,sh=fm/(fm+10.4);return (fm+sh*(w1-w0))/w1*100};
+  const r1=v=>Math.round(v*10)/10;
   is([B.setBodyFat(2),B.setBodyFat(70),B.setBodyFat('abc')],[false,false,false]);
   ok(B.setBodyFat(18,B.addDays(B.today(),-28)));
-  const l=B.leanMass();
-  is([l.pct,l.ageDays],[18,28]);
-  ok(l.weight>85&&Math.abs(l.ffm-0.82*l.weight)<0.06,'anchored at the weight of that day: '+l.weight);
+  /* 18 % typed 28 days ago, nothing measured since: it stands alone, carried from trend T[28] to T[0] */
+  const pct=r1(carry(18,T[28],T[0]));
+  let l=B.leanMass();
+  is([l.pct,l.ageDays,l.src,l.ffm],[pct,28,'card',r1(T[0]*(1-pct/100))],'18 % at '+T[28].toFixed(2)+' → '+pct+' % at '+T[0].toFixed(2));
+  is(B.bodyFatNow().bf,l.pct,'the card and the targets read the same number');
+  is(B.bodyFatNow().parts.map(p=>p.kind),['entered']);
+  /* a tape 10 days ago, newer than the typed figure: the readings decide (neck 40, abdomen 94 at 181 cm = 21.0 %) */
+  B.ST.profile.sex='m';B.ST.profile.height=181;B.ST.profile.ms=[{date:B.addDays(B.today(),-10),neck:40,abdomen:94}];
+  l=B.leanMass();
+  is([l.pct,B.bodyFatNow().parts.map(p=>p.kind)],[r1(carry(21.0,T[10],T[0])),['tape']],'the newer tape, not the older typed 18 %');
+  /* typed today: newer than every reading, it is the number, and the tape is not averaged with it */
   B.setBodyFat(16.5);
-  is([B.leanMass().pct,B.ST.profile.bf.length,B.ST.profile.bf[0].date],[16.5,2,B.today()],'newest first');
+  is([B.leanMass().pct,B.bodyFatNow().parts.map(p=>p.kind),B.ST.profile.bf.length,B.ST.profile.bf[0].date],[16.5,['entered'],2,B.today()],'newest first');
+  /* nothing in six weeks: the newest typed figure keeps the fat-free mass of its day, as before */
+  B.ST.profile.ms=[];B.ST.profile.bf=[{date:B.addDays(B.today(),-60),pct:20}];
+  weigh(B,d=>Math.round((84-0.05*d)*100)/100,70);
+  let tt=null;const T2={};for(let i=70;i>=0;i--){const v=Math.round((84+0.05*i)*100)/100;tt=tt==null?v:tt+0.25*(v-tt);T2[i]=tt}
+  l=B.leanMass();
+  is([B.bodyFatNow(),l.src,l.pct],[null,'old',20],'the card shows nothing, the old figure stays');
+  ok(Math.abs(l.ffm-r1(T2[60]*0.8))<=0.051,'fixed at the weight of that day: '+l.ffm+' vs '+r1(T2[60]*0.8));
 });
 
 t('whatever an import left in the nutrition fields, the engine neither throws nor does arithmetic on text',()=>{

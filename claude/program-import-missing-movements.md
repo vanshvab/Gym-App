@@ -1,0 +1,75 @@
+# Рухи, яких бракує в каталозі OVERHUMAN (для задачі T56)
+
+Зібрано 10.12.2026 перевіркою `design/redesign/prototype/program-format/check.js` на двох програмах Івана: назви вправ і авторських замін, яким `matchExercise` не знайшов ні точної, ні схожої вправи навіть після відокремлення способу виконання (темп, пауза, амплітуда). Це лише перелік назв рухів — самих програм тут немає.
+
+Для кожної: або псевдонім наявної вправи каталогу, або новий запис (мʼязи, обладнання, тип, позиція обладнання). Готово, коли `check.js` показує «немає в каталозі: 0».
+
+- 1-Arm Half Kneeling Lat Pulldown
+- 1-Arm Lat Pull-In
+- 45° Hyperextension
+- Arm-Out Single-Arm DB Row
+- Bent-Over Cable Pec Flye (w/ Integrated Partials)
+- Bent-Over Reverse DB Flye
+- Cable Crossover Ladder
+- Cable Reverse Flye (Mechanical Dropset)
+- Close-Grip Barbell Incline Press
+- Close-Grip DB Incline Press
+- Close-Grip Seated Cable Row
+- Concentration Cable Curl
+- Copenhagen Hip Adduction
+- Corpse Crunch
+- Cross-Body Cable Y-Raise
+- Cross-Body Cable Y-Raise (Side Delt)
+- Cross-Body Lat Pull-Around
+- Cuffed Behind-The-Back Lateral Raise
+- DB Calf Jumps
+- DB Floor Skull Crusher
+- DB Rear Delt Swing
+- DB Scott Curl
+- Decline Plate Weighted Crunch
+- Decline Plate-Weighted Crunch
+- Dual-Cable Triceps Press
+- Dual-Handle Lat Pulldown (Mid-back + Lats)
+- EZ-Bar Modified Bicep 21's
+- Egyptian Cable Lateral Raise
+- Elbows-In 1-Arm DB Row
+- Flat-To-Incline DB Flye
+- Half-Kneeling 1-Arm Lat Pulldown
+- Hammer Cheat Curl
+- High-Bar Box Squat
+- High-Incline Smith Machine Press
+- Inverse DB Zottman Curl
+- Inverse Zottman Curl
+- Kroc Row
+- LLPT Plank
+- Larsen Press
+- Lat-Focused Cable Row
+- Lean-In Constant Tension DB Lateral Raise
+- Leg Press Calf Jumps
+- Low Incline Machine Press
+- Low Incline Smith Machine Press
+- Med-Ball Close Grip Pushup
+- N1-Style Cross-Body Triceps Extension
+- Omni-Direction Face Pull
+- Omni-Grip Lat Pulldown
+- Omni-Grip Machine Chest-Supported Row
+- Omni-Grip Pull-Up
+- Overhand Lat Pulldown
+- Overhand Machine Row
+- Plate Shrug
+- Press-Around
+- Rear Delt 45° Cable Flye
+- Reverse Cable Flye
+- Reverse-Grip EZ-Bar Curl
+- Roman Chair Leg Raise
+- Seated DB French Press
+- Single-Arm Cable Tricep Kickback
+- Single-Arm Tricep Pressdown
+- Slow-Eccentric DB Scott Curl
+- Standing DB Arnold Press
+- Standing Dumbbell Arnold Press
+- Straight-Bar Lat Prayer
+- Super-ROM Overhand Cable Row
+- Triceps Diverging Pressdown (Long Rope or 2 Ropes)
+- Wide-Grip Band-Assisted Pull-Up
+- Wide-Grip T-Bar Row

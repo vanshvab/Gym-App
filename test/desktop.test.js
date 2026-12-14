@@ -1,4 +1,5 @@
 /* OVERHUMAN — the desktop layer, and the phone it must not touch
+   @serial: it compares screenshots pixel for pixel; under the load of two other browsers the 13 dark logger was caught mid-paint (14 Dec, three runs in a row in the merge queue, green alone)
 
    What Ivan saw (7 Dec): on a PC the app was the phone layout stretched — a
    tab bar across a 1440 px monitor, cards 720 px wide in the middle of

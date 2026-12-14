@@ -537,6 +537,8 @@ function viewLog(){
   /* A hard cut stops set additions (dietSetsRule): the logger says so, and why, behind a tap. */
   const dh=m&&typeof dietSetsRule==='function'?dietSetsRule():null;
   if(dh&&dh.hold)h+='<div class="logsub logdiet"><button class="link tiny" onclick="dietHoldSheet()">'+esc(t('train.dietHold'))+'</button></div>';
+  /* After a short night the lifter's own history proves costly: an offer, never a change (ui/night-offer.js). */
+  h+=nightOfferHTML(d,m);
 
   /* First session ever: say what RIR is before asking for it. */
   if(!ST.sessions.length)h+='<p class="tiny muted" style="margin:0 2px 14px">RIR — скільки повторів лишилось у запасі. '+

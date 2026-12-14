@@ -1,4 +1,5 @@
 /* The merge queue (scripts/ship-queue.js) on a scratch repository.
+   @serial: its holders beat every 2 s and are taken over when stale; on two loaded cores a beat came late and the batch of four split (14 Dec, green alone)
 
    What went wrong (11 Dec, P0): about twenty sessions pushed through one lock
    with no order, each re-running tests after every other push — three pushes
