@@ -125,7 +125,7 @@ const CAT=[
  X('Pendlay Row',['back'],['rdelt','biceps']),
  X('Chest Supported Row',['back'],['rdelt','biceps'],'machine'),
  X('Seated Cable Row',['back'],['rdelt','biceps'],'cable','compound',{vr:['handle','grip']}),
- X('Single Arm Dumbbell Row',['back'],['biceps'],'dumbbell'),
+ X('Single Arm Dumbbell Row',['back'],['rdelt','biceps'],'dumbbell'),
  X('Straight Arm Pulldown',['back'],[],'cable','isolation'),
  X('Back Squat',['quads'],['glutes','hams'],'barbell','compound',{len:1,rirMin:1}),
  X('Front Squat',['quads'],['glutes'],'barbell','compound',{len:1,rirMin:1}),
