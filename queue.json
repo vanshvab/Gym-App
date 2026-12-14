@@ -14,8 +14,8 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797242346658,
-  "doing": "full suite on #80 (v488), tree 09309a3"
+  "at": 1797242360405,
+  "doing": "bisecting #80: test/ship-queue.test.js on main"
  },
  "results": {
   "vm-32255-1797178373471": {
