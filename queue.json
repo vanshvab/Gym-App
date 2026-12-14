@@ -1,21 +1,11 @@
 {
  "next": 88,
- "tickets": [
-  {
-   "n": 87,
-   "id": "vm-29126-1797256141817",
-   "who": "vm:29126",
-   "head": "835650bfb777a05481826c43896e8504d3b6743f",
-   "base": "e40f2a83a3d3ba6d3a0bb0d9e4512ad38521c947",
-   "subject": "Food Diary: one open day for the whole screen - the water week no longer keeps its own pick (Ivan, 14 Dec 14:04: diary on Sunday, water week chip on Monday, 'not in sync'). Its chip is the diary's open day; a tap on a ring opens that day in the diary (pickDay), so the strip, the card header and the chip move together; the line under the week is the week summary. water.day view choice and its line are gone (the header already shows the open day's figure); water-week test: chip follows a tap and a strip pick (mutation: chip on today only -> red)",
-   "at": 1797256142993
-  }
- ],
+ "tickets": [],
  "holder": {
   "id": "vm-29126-1797256141817",
   "who": "vm:29126",
-  "at": 1797259427548,
-  "doing": "full suite on #87 (v491), tree b0a0f6a"
+  "at": 1797259432215,
+  "doing": "pushing #87"
  },
  "results": {
   "vm-15572-1797184826430": {
@@ -95,12 +85,6 @@
    "subject": "Cycle forecast (domain/cycle.js): next period, ovulation and the 6-day fertile window from the person's own history — recency-weighted mean of kept cycles, ±1.28 SD range (min ±2), FIGO 24-38 span until 2 cycles; missed logs, pauses, duplicates and pregnancies left out with their reason; LH test and three-over-six BBT refine ovulation; FIGO 2018 doctor notes. Property-tested against an independent calendar-method implementation on 3000 generated histories, plus hand-worked cases. Not wired to a screen yet. ARCHITECTURE.md row because docs-match-code requires it.",
    "state": "pushed",
    "sha": "346007b4e45f6b141490d36df729aae8fce86ff7"
-  },
-  "vm-25097-1797186714689": {
-   "at": 1797191360162,
-   "subject": "Technique videos, batch 2: 47 more movements (206/639) from PureGym's exercise demonstrations, each matched by eye (oEmbed author and title, frames against the catalogue description; how and date per entry): Pendlay Row, Rack Pull, Arnold Press, Goblet Squat, Zercher Squat, step ups, landmine work, push-up variants, core moves and more. Four clips refused as variants and listed with the reason (Z Press, Plate Pinch, Pallof Press, Sumo Squat). Cossack Squat and Single Arm Landmine Press held back until the catalogue's duplicate merge lands (possible pairs with Lateral Squat / Landmine Press). Coverage floor raised to 206. Only the video data file and its test.",
-   "state": "pushed",
-   "sha": "f7f4a8bcca97c68a490c93733b0308caf29cbb54"
   },
   "vm-15004-1797192074460": {
    "at": 1797192085807,
@@ -316,6 +300,12 @@
    "subject": "Queue: a waiter that lost the race to hold the queue no longer runs it beside the winner (14 Dec, seen in test/ship-queue.test.js under load: three waiters freed at once each tested and pushed the same batch as 'the holder'). submit() set won=true inside mutate()'s change; when that run's push lost the race, the retry saw the winner's live holder and changed nothing - but the flag from the lost run stayed true. mutate() now returns whether ITS LAST run's change is what origin holds (false when fn declined on the newest state); submit() and keep() read that, no flag set inside the change. Regression in test/ship-queue.test.js: origin's pre-receive hook refuses the waiter's 'holds it' push once and, in that moment, makes another session's live holder the tip (written outside git's quarantine) - the waiter must keep waiting and only run the queue once the other lets go, and land. 16/16; with the old flag put back it is red.",
    "state": "pushed",
    "sha": "0c91ca10f44a1e97378f7b4192fff80ad3f3a8b4"
+  },
+  "vm-29126-1797256141817": {
+   "at": 1797259432215,
+   "subject": "Food Diary: one open day for the whole screen - the water week no longer keeps its own pick (Ivan, 14 Dec 14:04: diary on Sunday, water week chip on Monday, 'not in sync'). Its chip is the diary's open day; a tap on a ring opens that day in the diary (pickDay), so the strip, the card header and the chip move together; the line under the week is the week summary. water.day view choice and its line are gone (the header already shows the open day's figure); water-week test: chip follows a tap and a strip pick (mutation: chip on today only -> red)",
+   "state": "pushed",
+   "sha": "40bc0abea5d1a8a103a157d16425f8a68610bab0"
   }
  },
  "verdicts": {
