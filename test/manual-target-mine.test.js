@@ -100,4 +100,16 @@ t('a target typed before this fix (style still auto) is recognised as hers where
   A.normalizeFood();
   is(A.dietStyle(),'auto','only when the targets in force are the ones typed');
 });
+t('the note is said once per number: "Keep mine" hides it, a new number brings it back, a reload keeps the answer',()=>{
+  const A=lifter(DAY);
+  A.setManualTargets(MINE);
+  ok(A.floorNoteShown(),'shown');
+  A.dismissFloorNote();
+  is(A.floorNoteShown(),null,'hidden after "Keep mine"');
+  ok(A.manualUnderFloor(),'the fact itself is still known (the number is still under the floor)');
+  A.ST=A.blank();A.load();
+  is(A.floorNoteShown(),null,'still hidden after a reload');
+  A.setManualTargets({kcal:1400,p:120,c:120,f:45});
+  ok(A.floorNoteShown(),'a new number: said again');
+});
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

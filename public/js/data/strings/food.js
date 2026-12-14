@@ -584,4 +584,5 @@ strings('food',{
   floorMineF:   ['In women this often shows first as a late, irregular or missed period. If that happens, talk to a doctor.',
                  'У жінок це часто першим помітно з циклу: місячні запізнюються, стають нерегулярними або зникають. Якщо так — поговори з лікарем.'],
   floorMineBtn: ['Raise to {floor} kcal', 'Підняти до {floor} ккал'],
+  floorMineOk:  ['Keep mine', 'Лишити моє'],
 });
