@@ -41,7 +41,7 @@
  "holder": {
   "id": "vm-8920-1797209119885",
   "who": "vm:8920",
-  "at": 1797212807518,
+  "at": 1797212835507,
   "doing": "full suite on #64 #65 #66 (v482), tree 10e1ed5"
  },
  "results": {
@@ -393,6 +393,11 @@
   },
   "full:40dd7de075248381693f0383a3f97a4b2e177ed8": {
    "at": 1797210799086,
+   "state": "green",
+   "bad": []
+  },
+  "full:10e1ed549eab0375c8842eb9253d65ae0422ebb2": {
+   "at": 1797212835507,
    "state": "green",
    "bad": []
   }
