@@ -14,7 +14,7 @@
  "holder": {
   "id": "vm-8790-1797239797928",
   "who": "vm:8790",
-  "at": 1797242300542,
+  "at": 1797242346658,
   "doing": "full suite on #80 (v488), tree 09309a3"
  },
  "results": {
@@ -398,6 +398,17 @@
    "at": 1797240232803,
    "state": "green",
    "bad": []
+  },
+  "full:09309a3be176e29147fe13ad5cae22b069f42aab": {
+   "at": 1797242346658,
+   "state": "red",
+   "bad": [
+    {
+     "file": "test/ship-queue.test.js",
+     "line": "13 passed, 1 failed",
+     "out": "PASS first come first served: tickets #1, #2, #3 in the order they were queued\nPASS main gets the two green commits in ticket order, and nothing of the red one\nPASS one cache-version bump for the whole batch, past main's\nPASS the full suite ran on the batch, again after the red commit was dropped — and main passes it\nPASS the red commit's author gets exit 1 and the failing test's log; the others get exit 0\nPASS while the holder waits for the old lock, the queue keeps beating\nPASS status prints the results and an empty queue; the old lock is free\nPASS a ticket can be taken out, and its author is told\nPASS a failing test a ticket added is never \"main fails\": only that ticket is dropped\nFAIL a batch is at most four tickets: five green tickets go in two batches, four then one: exit codes got [0,0,0,1,0] want [0,0,0,0,0]\nPASS the holder that is killed after the full suite leaves its verdict; the next one does not run it again\nPASS it then drops the culprit and pushes the rest; both results are on the queue, nothing is left queued\nPASS main red on a machine that cannot judge, although main's tree passed: nobody is blocked, the ticket waits\nPASS a later run that can judge pushes it\noutputs: /tmp/shipq-lETvSo/outputs.txt\n\n13 passed, 1 failed\n"
+    }
+   ]
   }
  }
 }
