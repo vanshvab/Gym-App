@@ -8,7 +8,21 @@
    page left open at exit leaves the test on whole files (scripts/test-impact.js). */
 const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..','..'), OUT=process.env.TRACE_OUT;
-if(OUT){
+/* A test that measures time or frames (`@serial:` in its first 40 lines, as
+   run-tests.js reads it) is not covered. V8 coverage (Playwright's: block
+   counts, the debugger on) slows the page's own code about twice and leaves a
+   native JSON copy as fast as before, so perf-budget measured an instrumented
+   app: prog 3.0 and health 3.1 "copies of the state" in the suite, 2.1 and
+   2.4 when run again alone in the same job (main 1b99ab58 and PR #39, 14 Dec;
+   locally the same draw 1.0-1.5 bare, 2.1-2.3 covered). Without coverage its
+   trace has no "cov open", so the selection takes the whole files it read and
+   served (scripts/test-impact.js): it runs more often, never less. */
+const timed=(()=>{
+  try{global.__ohTraceQuiet=true;const f=process.argv[1];
+    return !!f&&/^\s*@serial:/m.test(fs.readFileSync(f,'utf8').split('\n').slice(0,40).join('\n'))}
+  catch(e){return false}finally{global.__ohTraceQuiet=false}
+})();
+if(OUT&&!timed){
   const Module=require('module'), load=Module._load;
   const line=s=>{try{fs.appendFileSync(OUT,s+'\n')}catch(e){}};
   /* http://localhost:PORT/js/ui/kit.js → public/js/ui/kit.js, when that file exists. */

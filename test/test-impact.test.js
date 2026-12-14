@@ -151,6 +151,45 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
   }finally{fs.rmSync(pub,{recursive:true,force:true})}
 });
 
+/* perf-budget went red in the suite and green alone in the same job (main
+   1b99ab58, PR #39, 14 Dec): the suite traced it, and V8 coverage slows the
+   app's code but not the JSON copy it is measured against. A timing test
+   (@serial) runs uncovered; its trace then counts whole files, so it is
+   picked more often, never less. */
+t('a timing test (@serial) runs without coverage, and then counts by whole files',()=>{
+  const pub=path.join(ROOT,'public','__impact_serial__');fs.mkdirSync(pub,{recursive:true});
+  fs.writeFileSync(path.join(pub,'index.html'),'<script src="s.js"></script>');
+  fs.writeFileSync(path.join(pub,'s.js'),'function ran(){return 1}\nfunction idle(){return 2}\nran();\n');
+  const body=`
+const http=require('http'),fs=require('fs'),path=require('path');
+const srv=http.createServer((q,r)=>fs.readFile(path.join(${JSON.stringify(ROOT+'/public')},q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':q.url.endsWith('.js')?'text/javascript':'text/html'});r.end(d)}));
+srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const p=await b.newPage();
+  await p.goto('http://localhost:'+srv.address().port+'/__impact_serial__/index.html');
+  console.log('covered:'+(typeof p.coverage.stopJSCoverage==='function'&&!!p.__ohCov));await b.close();srv.close();});`;
+  const T=path.join(ROOT,'scripts','trace');
+  const run=(name,head)=>{
+    const f=path.join(dir,name);fs.writeFileSync(f,head+body);const out=path.join(dir,name+'.trace');
+    const r=spawnSync(process.execPath,[f],{env:Object.assign({},process.env,{TRACE_OUT:out,
+      NODE_OPTIONS:`--require ${T}/reads.cjs --require ${T}/coverage.cjs`}),encoding:'utf8',timeout:90000});
+    ok(r.status===0,name+': the browser run failed: '+r.stderr);
+    return{lines:fs.readFileSync(out,'utf8').split('\n').filter(Boolean),stdout:r.stdout};
+  };
+  try{
+    const {parseTrace}=require('../scripts/run-tests.js');
+    const timed=run('timed.js','/* a budget\n   @serial: it times a draw */\n');
+    ok(/covered:false/.test(timed.stdout),'the timing test\'s page was covered: '+timed.stdout);
+    ok(!timed.lines.some(l=>/^cov\t/.test(l)),'coverage lines in a timing test\'s trace: '+timed.lines.filter(l=>/^cov/.test(l)));
+    const tt=parseTrace(timed.lines);
+    ok(!tt.fns.complete,'a timing test must not claim complete coverage');
+    ok(tt.files.includes('public/__impact_serial__/s.js'),'the served script is still in its trace');
+    const deps={'test/timed.test.js':tt.files};
+    ok(I.affected('test/timed.test.js',{'public/__impact_serial__/s.js':['idle']},deps,tt.fns),'a change to a function it never ran still picks it: whole files');
+    const plain=run('plain.js','/* not timed */\n');
+    ok(/covered:true/.test(plain.stdout),'an ordinary test lost its coverage: '+plain.stdout);
+    is(parseTrace(plain.lines).fns.fn['public/__impact_serial__/s.js'],['ran'],'an ordinary test still records the functions that ran');
+  }finally{fs.rmSync(pub,{recursive:true,force:true})}
+});
+
 (async()=>{
   for(const [n,f] of queue){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
   fs.rmSync(dir,{recursive:true,force:true});
