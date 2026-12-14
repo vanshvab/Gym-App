@@ -792,7 +792,9 @@ function doneSet(ei,si,opt){
        movement follows at once; the rest starts after the last of the group. */
     const later=opt&&opt.pad&&en.sets.some((x,j)=>j>si&&x.done);
     if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):en.rest,ei);
-    if(isPR(en.exId,s,ST.draft.id))toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
+    if(isPR(en.exId,s,ST.draft.id)){toast('Новий рекорд',{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+kgStr(wShow(s.w,en.exId))+' '+tr('кг')+' × '+s.reps});
+      /* The record's star is filled yellow (Ivan, 14 Dec); only this toast, not every event. */
+      const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
     else if(ST.draft.rest)restPushHint();
   } else s.done=false;
   save();render();
