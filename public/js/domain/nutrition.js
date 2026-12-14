@@ -288,6 +288,14 @@ function normalizeFood(){
   if(!Array.isArray(p.bf)||!p.bf.every(okBf))
     p.bf=(Array.isArray(p.bf)?p.bf:[]).filter(isRec).map(x=>Object.assign(x,{pct:numOr(x.pct,0)})).filter(okBf);
   if(f.lastCheckIn!==undefined&&!isDay(f.lastCheckIn))f.lastCheckIn=null;
+  /* Targets typed by hand before 14 Dec left the style on 'auto', so the day
+     raised them to the floor and the next check-in replaced them (P0: a hand-
+     typed 1 500 showed as 1 944). When the targets in force are the ones last
+     typed by hand, they are the person's: the style says so. Once, here. */
+  if(dietStyle()==='auto'&&f.goals&&f.goals.kcal>0){
+    const last=f.checkins.reduce((a,x)=>!a||x.date>a.date?x:a,null);
+    if(last&&last.why==='manual'&&last.kcal===f.goals.kcal)f.style='manual';
+  }
   /* Recents and favourites that are base foods follow the corrected rows (domain/food-base.js). */
   if(typeof baseRefresh==='function')baseRefresh(f);
   return f;
@@ -941,8 +949,43 @@ function declineCheckIn(c){
 function setManualTargets(g){
   const f=foodState(), n=v=>Math.max(0,Math.round(numOr(v,0)));
   f.goals={kcal:n(g.kcal),p:n(g.p),c:n(g.c),f:n(g.f),fib:f.goals.fib};
+  /* Typed by hand = the person's own: the style is manual, so no day raises
+     them and no check-in replaces them (styleTargets). Before 14 Dec the style
+     stayed 'auto' and the floor silently took the number over (P0, Ivan). */
+  f.style='manual';
   logTargets({kcal:f.goals.kcal,p:f.goals.p,c:f.goals.c,f:f.goals.f,why:'manual'});
   return save();
+}
+
+/* Back to the targets the app works out: the style is 'auto' again and the
+   targets are worked out now, from the plan or the starting estimate. */
+function autoTargets(){
+  foodState().style='auto';
+  retarget();
+  return save();
+}
+/* A target the person typed that is under the energy-availability floor: the
+   app keeps their number and says so, with the floor and what it is made of.
+   The floor is the cut's own (dayFloor) on a cut and the same rule worked out
+   from today's trend in any other phase — eating under it is the same risk
+   whatever the phase is called. null when the target is the app's, or not
+   under the floor, or there is no weight to work from. */
+function manualUnderFloor(){
+  const g=foodState().goals||{};
+  if(dietStyle()!=='manual'||!(g.kcal>0))return null;
+  const w=trendAt(trendSeries(30),today()); if(!(w>0))return null;
+  const lean=leanMass();
+  const fl=dietFloor({ffm:lean?lean.ffm:null,weight:w,sex:SEX(),exKcal:measuredExKcal()});
+  const floor=Math.max(fl.kcal,dayFloor()||0);
+  if(g.kcal>=floor)return null;
+  return{kcal:g.kcal,floor,perKg:fl.perKg,mass:fl.mass,ex:fl.ex||0,sex:SEX(),assumed:!!fl.assumed};
+}
+/* Raise a hand-typed target to the floor: the extra goes to carbohydrate, the
+   other macros stay as typed. It stays the person's (manual). */
+function raiseToFloor(){
+  const u=manualUnderFloor(); if(!u)return false;
+  const g=foodState().goals, add=Math.ceil((u.floor-g.kcal)/4);
+  return setManualTargets({kcal:g.kcal+add*4,p:g.p,c:(g.c||0)+add,f:g.f});
 }
 
 /* The pace of the phase, or null when there is nothing to judge it with. */

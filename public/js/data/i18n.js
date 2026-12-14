@@ -1222,7 +1222,6 @@ Object.assign(DICT,{
   "Фазу збережено, цілі перераховано": "Phase saved, targets recalculated",
   "Фазу збережено. Цілі порахую, коли вистачить даних": "Phase saved. Targets will be worked out once there is enough data",
   "Цілі рахує модель на щотижневому чек-іні. Тут їх можна задати вручну — наступний чек-ін запропонує свої знову.": "The model works the targets out at the weekly check-in. Here they can be set by hand — the next check-in will propose its own again.",
-  "Порахувати з моделі": "Work them out from the model",
 
   /* the check-in sheet */
   "ккал · вага за трендом": "kcal · trend weight",
@@ -1747,7 +1746,6 @@ Object.assign(DICT,{
   "Час для чек-іну": "Time for a check-in",
   "Раз на тиждень": "Once a week",
   "Записати перший день": "Log the first day",
-  "Цілі вручну": "Targets by hand",
   "Калорії й макро": "Calories and macros",
   "Через": "In",
   "Перший чек-ін": "First check-in",
@@ -1964,12 +1962,10 @@ Object.assign(DICT,{
   "Делоад: трохи менше палива.": "Deload: a little less fuel.",
   "День відпочинку: частина вуглеводів переїхала на тренувальні дні.": "Rest day: some carbs moved to training days.",
   "Поки що це оцінка: справжні витрати модель виміряє за тиждень їжі й зважувань.": "This is an estimate for now: the model measures real expenditure from a week of food and weigh-ins.",
-  "Задано вручну — до наступного чек-іну.": "Set by hand — until the next check-in.",
   "Виміряно на чек-іні з твоєї їжі й ваги.": "Measured at the check-in from your food and weight.",
   "З програми": "From the program",
   "Увесь тиждень": "The whole week",
   "Задати цілі вручну": "Set targets by hand",
-  "Зазвичай не потрібно: програма сама рахує цілі й щотижня їх уточнює. Числа звідси замінять середні цілі програми до наступного чек-іну — далі модель знову запропонує свої.": "Usually not needed: the program works the targets out and refines them weekly. Numbers set here replace the program's average targets until the next check-in — then the model proposes its own again.",
   "Витрати — оцінка": "Expenditure — estimate",
   "ккал · оцінка": "kcal · estimate",
   "Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Після тижня записаної їжі й чотирьох зважувань модель замінить її справжнім виміром.": "A starting estimate from weight, height, age and sex (Mifflin–St Jeor × 1.55 — training several times a week and daily walking). After a week of logged food and four weigh-ins the model replaces it with a real measurement.",
