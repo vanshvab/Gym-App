@@ -30,8 +30,9 @@ The history of this area before Claude Code is in `food-design-d.md`.
   then V1 of the grams: «Це крута реалізація, публікуй»). Shipped from branch `foodui-bar`.
   - One line in the bar: the amount field, the unit at its end (`#pf_ub`, "serving ⌄", aria "Unit: serving (140 g)")
     opening `pfUnitSheet()` (every unit, ticked; `pfUnitPick(i)`); the grams dim inside that button after the unit,
-    "serving · 140 g" (`#pf_geq`, `pfGeq`, key `food.geqIn`; empty and hidden for g/ml; V1, Ivan 14 Dec), and "Add". The unit chips are gone from the page; every unit is in the sheet. Picking a unit keeps `pfUnit`'s rule
-    (1 of a unit, 100 g/ml).
+    "serving · 140 g" (`#pf_geq`, `pfGeq`, key `food.geqIn`; empty and hidden for g/ml; V1, Ivan 14 Dec), and "Add".
+    The unit chips are gone from the page; every unit is in the sheet. Picking a unit keeps `pfUnit`'s rule (1 of a
+    unit, 100 g/ml).
   - A shop's serving says its grams the language's way: `unitShown()` ("140g" → "140 g" / "140 г").
   - Swipe: kit.js `padDragBind()` (bound by `padOpen`, for every pad screen): a vertical drag of the page, not of the
     pad, the bar or a sheet, takes the pad down with the finger and closes it on release; the field keeps its text; a
@@ -47,11 +48,30 @@ The history of this area before Claude Code is in `food-design-d.md`.
     Ivan's yes of 14 Dec («Гарно. Мені подобається все…»); lint sheets `sheet:food unit`, `sheet:food unit pack`,
     `sheet:food dri`; ia.md § 9.
 
+- Water card, option A (Ivan, 14 Dec: «У нас блок з водою надто переповнений»; then «Цей, але з відкатом назад, щоб
+    можна мінусувати було воду і налаштовувати»; «Там має бути стрілка назад і 2 варіантіи 250 та 500, які можна
+    налаштувати»; «Детальні налаштування по кліку на шестерню»; «А вода» — approved for shipping).
+    - Card: title and gear · "1.25 of 2.95 L" (one key, `water.figure`, the number drawn large) and what is left ·
+      one capsule (text colour, ok at the goal) · [glass amount] [bottle amount] [back arrow].
+    - The capsule grows or shrinks from where it was on a tap (`WATER_FX`, in memory, 700 ms window; static under
+      reduce-motion). A tap shows the island with Undo; the arrow shows "−250 ml".
+    - Gear → the `water` screen: the open day's entries (trash + swipe, confirm), "Add another amount" (the old
+      Custom chips), the week's rings and their line, units (uiSeg), goal with its basis, the two amounts
+      (Glass / Bottle), switch the tracker off. Save shows only after a change and writes only changed fields.
+  - Data (`domain/water.js`): each tap is an entry `ST.water.ent = [{id, date, ml, t}]`, a record with a tombstone
+    (`dropRec('water')`, SYNC_GONE + SYNC_HISTORY). A day's total is `log[d]` (days before entries) + its entries,
+    capped at 10 000. `undoWater` takes the newest entry (legacy days: one serving, never below zero) and works after
+    a reload. The second amount is `serve2` (default 500, S19), synced per field with the rest of `water`.
+
 ## Decisions
 - Another time → no meal stored; the page names the diary's meal for it (Ivan approved the recommendation, relayed by
   the coordinator, 14 Dec).
 - The food page has no form draft (`uiFormDraft`), so the choice is not kept across a reload of the page itself; it is
   a form value until Add, never a decision.
+- Water: moved, nothing removed: Custom → "Add another amount" on the water screen; the week rings and line → the water
+  screen; "a rough figure until you weigh in" → under the goal on the water screen; the settings sheet → the screen.
+- The water sheet became a screen because it takes typing (it leaves the no-popup-input list).
+- The title row is not a tap target; the gear opens the one water screen (history and settings together).
 
 ## Open
 - Two times for one meal: the When sheet lists a meal at its FIRST entry's time (moveFood), while opening from the
@@ -65,3 +85,10 @@ The history of this area before Claude Code is in `food-design-d.md`.
   rule for upper limits (sodium's 2300 mg is a reduction target) is a logic change for Ivan.
 - The DICT line of the DRI note is still in data/i18n.js (shared file); the screen no longer uses it.
 - The old `pfTime()` handler is gone (its `<input type=time>` became the Time row).
+- `ui/pulse-ui.js` (zone interface): the push quick-add still toasts a Ukrainian literal and scrolls to `.wrow`,
+  which no longer exists; it should use `waterTap`-style text keys and `#wcard`.
+- The entry rows show both their own trash and, while swiped, the swipe's red action (the shared swipe-row look).
+
+## Hashes
+- Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
+- Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).

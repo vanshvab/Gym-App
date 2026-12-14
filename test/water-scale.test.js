@@ -11,6 +11,10 @@
    The bar is the share of the goal: 1180 of 2950 → 40 %; 2950 → 100 %; 3500 → still 100 %, in the ok tone.
    With no entry it is empty.
 
+   Since 14 Dec (option A, Ivan: «Цей») the figure is in litres when the unit is ml — "1.18 of 2.95 L",
+   1180 / 1000 = 1.18, 2950 / 1000 = 2.95, left 1770 → 1.77 — and the two buttons carry the amounts in ml,
+   250 and 500. In fl oz everything stays in fl oz.
+
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
 
@@ -27,21 +31,24 @@ async function run(lang,unit){
   if(!p)return null;
   const out={};
   await p.screen("TAB='food';NAV=[];FDAY=null",'.wcard .wbar');
-  const bar=()=>p.page.evaluate(()=>{const b=document.querySelector('.wcard .wbar');return parseFloat(b.querySelector('i').style.width)+'%'+(b.classList.contains('ok')?' ok':'')});
+  /* the drawn width of the fill against its track, in whole per cent */
+  const bar=()=>p.page.evaluate(()=>{const b=document.querySelector('.wcard .wbar');
+    return Math.round(b.querySelector('i').getBoundingClientRect().width/b.getBoundingClientRect().width*100)+'%'+(b.classList.contains('ok')?' ok':'')});
   out.empty=await bar();
   for(const [k,ml] of [['40',1180],['100',2950],['over',3500]]){
     await p.page.evaluate('ST.water.log={};ST.water.log[today()]='+ml+';render()');
+    await p.settled();
     out[k]=await bar();
   }
   out.bottle=await p.page.evaluate(()=>!!document.querySelector('.wbot,.wglasses,.wg'));
   await p.page.evaluate('ST.water.log={};ST.water.log[today()]=1180;render()');
   const txt=sel=>p.page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.textContent.replace(/\s/g,'')),sel);
-  out.readout=(await txt('.wfig')).join('|');
+  out.readout=(await txt('.wnum')).join('|');
   out.btns=await txt('.wbtns .btn:not(.wic)');
   out.sub=(await txt('.wpill')).join('|');
-  const before=await p.value('JSON.stringify(ST.water.log)');
+  const before=await p.value('waterOf(today())');
   await p.page.click('.wbtns .btn.primary');
-  out.after=await p.value('JSON.stringify(ST.water.log)');
+  out.after=await p.value('waterOf(today())');
   out.before=before;out.day=await p.value('today()');
   /* a reading does not write */
   out.stable=await p.value('JSON.stringify(ST.water)');
@@ -63,16 +70,16 @@ async function run(lang,unit){
   });
   t('past the goal the bar stays full, in the ok tone',function(){is(u.over,'100% ok')});
   t('one short card: no bottle, no row of glasses',function(){ok(!u.bottle&&!e.bottle)});
-  t('ml chosen: the card says ml everywhere — no litres, no ounces',function(){
-    is(u.readout,'1180/2950мл');is(e.readout,'1,180/2,950ml');
-    is(u.btns.join(','),'+250мл,+500мл,Інше');is(e.btns.join(','),'+250ml,+500ml,Custom');
-    is(e.sub,'1,770mlleft');is(u.sub,'1770мллишилось');
+  t('ml chosen: the figure in litres, the buttons in ml — no ounces',function(){
+    is(u.readout,'1,18з2,95л');is(e.readout,'1.18of2.95L');
+    is(u.btns.join(','),'250мл,500мл');is(e.btns.join(','),'250ml,500ml');
+    is(e.sub,'1.77Lleft');is(u.sub,'1,77ллишилось');
   });
   t('fl oz chosen: the same card in fl oz and nothing in ml',function(){
-    is(oz.readout,'40/100floz');is(oz.btns.join(','),'+8floz,+17floz,Custom');is(oz.sub,'60flozleft');
+    is(oz.readout,'40of100floz');is(oz.btns.join(','),'8floz,17floz');is(oz.sub,'60flozleft');
   });
-  t('one tap on the first button adds a serving',function(){
-    is(u.before,JSON.stringify({[u.day]:1180}));ok(u.after!==u.before,'the tap did not log');
+  t('one tap on the first button adds a serving: 1180 + 250 = 1430',function(){
+    is(u.before,1180);is(u.after,1430);
   });
   t('drawing does not write the state',function(){is(u.stable,u.stable2)});
   [u,e,oz].forEach(function(r,i){t('no page errors ('+i+')',function(){ok(r.clean,r.errors.join(' | '))})});

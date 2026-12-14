@@ -248,6 +248,8 @@ const SYNC_GONE=[
      a reading deleted on one device was joined back off the other. */
   ['bfai',       s=>s.profile&&s.profile.bfAi, x=>x.id, (s,v)=>{(s.profile=s.profile||{}).bfAi=v}],
   ['imp',        s=>s.imports,           x=>x.id,  (s,v)=>{s.imports=v}],
+  /* One glass of water (domain/water.js): each tap is an entry, deleted from the water screen. */
+  ['water',      s=>(s.water||{}).ent,   x=>x.id,  (s,v)=>{if(s.water)s.water.ent=v}],
   /* A taught file format is keyed by the signature of its columns, which is
      also how the merge joins the list (syncKey, 's:'). Unlike everything
      above it, the same id can come BACK: forget the format, import another
@@ -391,6 +393,7 @@ const SYNC_HISTORY=[
   ['soreness check-ins', s=>s.soreLog,                (s,v)=>{s.soreLog=v},                     null],
   ['food entries', s=>s.food&&s.food.log,        (s,v)=>{(s.food=s.food||{}).log=v},    'food'],
   ['activities',   s=>s.activities,              (s,v)=>{s.activities=v},               'act'],
+  ['water entries',s=>s.water&&s.water.ent,      (s,v)=>{(s.water=s.water||{}).ent=v},  'water'],
 ];
 const SYNC_LOG_MAX=30;
 function syncNote(st,what){
@@ -560,7 +563,7 @@ function syncEmpty(s){
     !!(p.ms||[]).length||!!(p.bf||[]).length||
     !!f.phase||!!(f.phases||[]).length||!!(f.checkins||[]).length||
     !!((f.goals||{}).kcal>0)||!!f.plan||
-    !!(w.on||w.goal>0||Object.keys(w.log||{}).length)||
+    !!(w.on||w.goal>0||Object.keys(w.log||{}).length||(w.ent||[]).length)||
     !!Object.keys((s.learn||{}).dec||{}).length||
     !!(s.soreLog||[]).length;
   /* A watch archive or any file imported before signing in is on the device too: counted

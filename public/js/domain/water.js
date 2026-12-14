@@ -84,39 +84,94 @@ function setWaterGoal(ml){
   w.goal=(v>0&&v<=WATER_MAX)?v:0;                /* 0 means "use the suggestion" */
   save(); return w.goal;
 }
+/* The second quick-add button (the first is the serving): 500 ml until the person sets another. Read without
+   writing; the setter attaches it. */
+const WATER_SERVE2=500;  // @source S19 — a bottle, in millilitres
+function waterServe2(){const v=Math.round(+(ST.water&&ST.water.serve2));return v>0&&v<=2000?v:WATER_SERVE2}
+function setWaterServe2(ml){
+  const w=waterState(), v=Math.round(+ml||0);
+  w.serve2=(v>0&&v<=2000)?v:WATER_SERVE2;
+  save(); return w.serve2;
+}
 function setWaterServe(ml){
   const w=waterState(), v=Math.round(+ml||0);
   w.serve=(v>0&&v<=2000)?v:WATER_SERVE;
   save(); return w.serve;
 }
 
-const waterOf=d=>waterState().log[d||today()]||0;
-/* Add or take away. Never goes below zero, and never above the cap: the
-   undo button and a mis-tap must not be able to leave a day in a state the
-   rest of the app has to guard against. */
-function addWater(ml,d){
-  const w=waterState(), day=d||today(), v=Math.round(+ml||0);
-  if(!v)return waterOf(day);
-  const prev=w.log[day]||0, next=Math.max(0,Math.min(WATER_MAX,prev+v));
-  if(next)w.log[day]=next; else delete w.log[day];
-  if(next>prev)(WATER_ADDED[day]||(WATER_ADDED[day]=[])).push(next-prev);
-  save();
-  return next;
+/* Each tap is an entry of its own (Ivan, 14 Dec: «з відкатом назад, щоб можна мінусувати було воду і
+   налаштовувати» — a way back, and today's entries in the settings, each one deletable). A day's total used
+   to be one number in `log`, so a tap could not be named, listed or taken back after a reload, and two devices
+   that both logged water on the same day kept only one device's number. An entry is a record of something that
+   happened: {id, date, ml, t (when it was logged, ms)}. It is removed by its tombstone (dropRec('water'))
+   and nothing else, and the merge joins the two devices' lists by id, so both sides' glasses count.
+   `log` stays as it was for the days logged before entries were kept: a day's total is what `log` holds for it
+   plus its entries. Nothing is moved out of `log`, so no total that was ever shown changes. */
+const waterEnts=()=>Array.isArray(ST.water&&ST.water.ent)?ST.water.ent:[];
+/* The day's entries, newest first — a sorted copy: a read never reorders the state. */
+function waterEntries(d){
+  const day=d||today();
+  return waterEnts().map(function(e,i){return{e:e,i:i}})
+    .filter(function(x){return x.e&&x.e.date===day&&x.e.ml>0})
+    .sort(function(a,b){return((b.e.t||0)-(a.e.t||0))||(b.i-a.i)})
+    .map(function(x){return x.e});
 }
-/* What each tap put in, per day, newest last — so the undo button takes back
-   exactly that (Vanshvab, 14 Dec: «I added 500 and it took away 250»). It used
-   to take away one serving whatever the last tap was. The amount recorded is
-   what the day actually gained, so a tap cut short by the cap is undone by
-   what it really added. Kept in memory only: it is how this screen walks
-   back its own taps, not a decision, and it must not travel to another
-   device or rewrite the log's history. After a reload there is nothing to
-   walk back, and the button falls back to one serving, as before. */
-const WATER_ADDED={};
+const waterOf=d=>{
+  const day=d||today(), base=waterState().log[day]||0;
+  return Math.min(WATER_MAX,base+waterEntries(day).reduce(function(a,e){return a+e.ml},0));
+};
+/* Add one entry: never above the cap, so a tap cut short by it records what the day really gained, and
+   undoing it takes back exactly that. Returns the entry, or null when nothing went in. */
+function waterAdd(ml,d){
+  const w=waterState(), day=d||today(), v=Math.round(+ml||0);
+  const add=Math.min(v,WATER_MAX-waterOf(day));
+  if(!(add>0))return null;
+  if(!Array.isArray(w.ent))w.ent=[];
+  const e={id:'w'+uid(),date:day,ml:add,t:Date.now()};
+  w.ent.push(e);
+  save();
+  return e;
+}
+/* The total after the tap, as before: the push action (ui/pulse-ui.js) reads it. A negative amount takes back
+   the newest entries until that much is gone — never below zero. */
+function addWater(ml,d){
+  const day=d||today(), v=Math.round(+ml||0);
+  if(v>0){waterAdd(v,day);return waterOf(day)}
+  let left=-v;
+  while(left>0&&waterOf(day)>0){const back=waterUndoAmount(day);undoWater(day);left-=back}
+  return waterOf(day);
+}
+/* Remove one entry: off the list, and its tombstone in the same breath (a merge joins lists by id, so without it
+   the other device hands the entry straight back). */
+function waterDrop(id){
+  const w=waterState();
+  if(!Array.isArray(w.ent))return false;
+  const n=w.ent.length;
+  w.ent=w.ent.filter(function(e){return!(e&&e.id===id)});
+  dropRec('water',id);
+  save();
+  return w.ent.length<n;
+}
+/* What the back arrow would take: the newest entry of the day, or — on a day logged before entries were kept —
+   one serving of its old total, as the button always did (never more than is there). */
+function waterUndoAmount(d){
+  const day=d||today(), es=waterEntries(day);
+  if(es.length)return es[0].ml;
+  const have=waterState().log[day]||0;
+  return Math.min(waterState().serve,have);
+}
+/* The back arrow (Vanshvab, 14 Dec: «I added 500 and it took away 250»): it takes back exactly the last tap, and
+   tapped again walks back through the day's entries one by one. It never goes below zero. Returns the amount
+   taken back. */
 function undoWater(d){
-  const day=d||today(), s=WATER_ADDED[day], have=waterOf(day);
-  if(!have){if(s)s.length=0;return 0}
-  const back=s&&s.length?s.pop():waterState().serve;
-  return addWater(-Math.min(back,have),day);
+  const day=d||today(), es=waterEntries(day);
+  if(es.length){const e=es[0];waterDrop(e.id);return e.ml}
+  const w=waterState(), have=w.log[day]||0;
+  if(!have)return 0;
+  const back=Math.min(w.serve,have), next=have-back;
+  if(next)w.log[day]=next; else delete w.log[day];
+  save();
+  return back;
 }
 function clearWater(d){const w=waterState();delete w.log[d||today()];save()}
 

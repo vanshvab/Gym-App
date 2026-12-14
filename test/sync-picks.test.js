@@ -63,6 +63,7 @@ const ARRAYS={
   'food.custom':   'gone:foodCustom',
   'supps.custom':  'gone:supp',
   'profile.bfAi':  'gone:bfai history',
+  'water.ent':     'gone:water history',
   'profile.ms':    'history',
   'profile.bw':    'history',
   'profile.bp':    'history',

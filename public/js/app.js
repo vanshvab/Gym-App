@@ -25,6 +25,7 @@ function viewFor(cur,ob){
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='mealedit')return viewMealEdit();
+    if(cur.screen==='water')return viewWater();
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learn')return viewLearn();

@@ -29,12 +29,12 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
       await p.screen("TAB='food';NAV=[];FDAY=null",'.wcard');
       const head=await p.page.evaluate(()=>document.querySelector('.wcard .wttl')?.textContent.trim());
       ok(head===title,'title '+head);
-      await p.page.evaluate('waterSheet()');
+      await p.screen("waterOpen()",'.wscr');   // the goal and its basis: the water screen behind the gear since 14 Dec
       const norm=s=>s.replace(/[  ]/g,' ');
-      const txt=norm(await p.page.evaluate(()=>document.querySelector('#scrim').textContent));
+      const txt=norm(await p.page.evaluate(()=>document.querySelector('.wscr').textContent));
       ok(txt.includes(norm(yours))||txt.includes(norm(yours).replace(' ',' ')),lang+' sheet: '+txt.slice(0,300));
-      await p.page.evaluate('setWaterGoal(0);waterSheet()');
-      const t2=norm(await p.page.evaluate(()=>document.querySelector('#scrim').textContent));
+      await p.page.evaluate('setWaterGoal(0);render()');
+      const t2=norm(await p.page.evaluate(()=>document.querySelector('.wscr').textContent));
       ok(!/[Ѐ-ӿ]/.test(t2)||lang==='uk','Cyrillic in the English sheet');
       ok(t2.includes(lang==='en'?'(the reference)':'(орієнтир)'),'hint line: '+t2.slice(0,200));
     });

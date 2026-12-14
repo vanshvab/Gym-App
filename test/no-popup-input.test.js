@@ -32,7 +32,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const STILL_TYPING=[
   'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','importFilesSheet','peRenameDay','peRenamePlan','peSlot',
-  'bwSheet','gymSheet','importSheet','suppDetail','editNote','waterSheet',
+  'bwSheet','gymSheet','importSheet','suppDetail','editNote',
   /* Not new: they lived in data/ (data/api.js), which this scan did not read
      until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
      scan took in data/ as well (11 Dec). Turning them into screens changes how
@@ -62,7 +62,8 @@ const P=popups();
 
 t('the scan found the popups, so the rest of this file means something',function(){
   ok(Object.keys(P).length>40,'only '+Object.keys(P).length+' popup functions found — the scan is reading the wrong files');
-  ok(P.waterSheet,'waterSheet, which certainly is one, was not found');
+  /* waterSheet was the canary until it became a screen (14 Dec); gymSheet certainly is one */
+  ok(P.gymSheet,'gymSheet, which certainly is one, was not found');
 });
 
 t('no popup carries a search',function(){

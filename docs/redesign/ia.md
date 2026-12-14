@@ -272,7 +272,7 @@
 | 4 | «+ Додати» і «Ккал вручну» | `addAt()` → `search`, `quickAddSheet()` | як є | на місці |
 | 5 | «Час для чек-іну» (коли настав) | `checkInSheet()` | як є | на місці |
 | 6 | Фаза (вище, коли темп не обрано; інакше після добавок) | `phaseCard()`, `phaseSheet()` → `phase` | як є | на місці; тап по картці з обраним темпом тепер перемикає на «Стратегію» (той самий екран, на один рівень «Назад» менше) |
-| 7 | Вода | `waterCard()`, `waterSheet()` | як є | на місці |
+| 7 | Вода | `waterCard()` → `water` (`waterOpen()`, `waterCustom()`) | картка A (Іван, 14 Dec): цифра, капсула, [склянка] [пляшка] [↶]; шестерня відкриває екран `water` — записи дня, тиждень, ціль, дві кількості, одиниці | на місці |
 | 8 | Добавки | `suppCard()`, `suppPick()`, `suppDetail()` → `suppOwn` | як є | на місці |
 | 9 | Попередження моделі | `modelNotes()` | як є | на місці |
 | 10 | Щоденник їжі: за годинами / за прийомами, вікна їжі, записи | `dayItems()`, `mealLegend()`, `fCopySheet()`, `fMoveSheet()` → `foodedit`, `portion`, `mealedit`, `recipe` | як є | на місці |
@@ -442,6 +442,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `acts` | активності | Аналітика · Загальна (рядок «Усі активності») — єдиний вхід (рішення Івана 11.12: прибрано з «Керування» режимів Спорту і з плиток «Інше») | переїхав |
 | `search` | пошук | звідки викликано | на місці |
 | `portion`, `foodedit`, `recipe`, `mealedit` | порція, свій продукт, рецепт, прийом | Їжа · Щоденник | на місці |
+| `water` | вода: записи дня, тиждень, ціль, дві кількості, одиниці (з шестерні картки, 14 Dec) | Їжа · Щоденник | на місці |
 | `phase` | фаза й темп | Їжа (з обох режимів) | на місці |
 | `suppOwn` | своя добавка | Їжа · Щоденник | на місці |
 | `strategy` | стратегія | Їжа · Стратегія (псевдонім) | стала режимом «Їжі» |
@@ -474,7 +475,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |
 | Спорт · Зал: вправи | `fltSheet`, `newExSheet` |
 | Спорт: активності | `actAllSheet`; `actSheet` стає екраном `actNew` (C1) |
-| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `waterSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
+| Їжа · Щоденник | `quickAddSheet`, `addFoodSheet`, `newFoodSheet`, `codeSheet`, `scanSheet`, `junkSheet`, `fCopySheet`, `fMoveSheet`, `mealSheet`, `checkInSheet`, `pfWhenSheet` (екран `portion`: «Коли» — зараз, прийом, інший час; Іван, 14.12), `pfUnitSheet` (екран `portion`: «Одиниця» — усі одиниці продукту, з кінця поля кількості; варіант A Івана, 14.12), `pfDriInfo` ((i) «Повного складу»: звідки норми; Іван, 14.12) |
 | Їжа · Стратегія | `phaseSheet`, `goalsSheet`, `todaySheet`, `protSheet`, `feelSheet` |
 | Аналітика | `coachSheet`, `vcLmSheet` |
 | Інше | `setSheet`, `profileSheet`, `idSheet`, `notifSheet`, `appSheet`, `dataSheet`, `gymSheet`, `soundsSheet`, `researchSheet`, `pushHomeSheet`, `importSheet`, `importFilesSheet`, `mapSheet`, `importPreviewSheet`, `importDoneSheet`, `partialDaysSheet`, `coverageSheet`, `undoImportSheet`, `authSheet` |
