@@ -1,0 +1,867 @@
+{
+ "range": {
+  "re": "^[S-Zs-z]",
+  "label": "S–Z: movements whose English name starts with S to Z"
+ },
+ "auditor": "Claude Code audit 14 Dec",
+ "checked": "2026-12-14",
+ "how": "both frames looked at against catalogue row and technique text",
+ "source": "free-exercise-db (public domain) @ f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
+ "items": {
+  "s_seated_cable_row": {
+   "photo": "Seated_Cable_Rows",
+   "verdict": "ok"
+  },
+  "s_single_arm_dumbbell_row": {
+   "photo": "One-Arm_Dumbbell_Row",
+   "verdict": "ok"
+  },
+  "s_straight_arm_pulldown": {
+   "photo": "Straight-Arm_Pulldown",
+   "verdict": "ok"
+  },
+  "s_smith_machine_squat": {
+   "photo": "Smith_Machine_Squat",
+   "verdict": "ok"
+  },
+  "s_seated_leg_curl": {
+   "photo": "Seated_Leg_Curl",
+   "verdict": "ok"
+  },
+  "s_standing_calf_raise": {
+   "photo": "Standing_Calf_Raises",
+   "verdict": "ok"
+  },
+  "s_seated_calf_raise": {
+   "photo": "Seated_Calf_Raise",
+   "verdict": "ok"
+  },
+  "s_seated_dumbbell_press": {
+   "photo": "Seated_Dumbbell_Press",
+   "verdict": "ok"
+  },
+  "s_trap_bar_shrug": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Shrug",
+   "note": "photo is a straight barbell shrug, not the hex/trap bar"
+  },
+  "s_skull_crusher": {
+   "photo": "EZ-Bar_Skullcrusher",
+   "verdict": "ok"
+  },
+  "s_triceps_pushdown": {
+   "photo": "Triceps_Pushdown",
+   "verdict": "ok"
+  },
+  "s_wrist_curl": {
+   "photo": "Seated_Dumbbell_Palms-Up_Wrist_Curl",
+   "verdict": "ok"
+  },
+  "s_single_arm_dumbbell_bench_press": {
+   "photo": "One_Arm_Dumbbell_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_smith_machine_bench_press": {
+   "photo": "Smith_Machine_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_smith_machine_incline_press": {
+   "photo": "Smith_Machine_Incline_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_single_arm_cable_fly": {
+   "photo": "Single-Arm_Cable_Crossover",
+   "verdict": "ok",
+   "note": "one arm sweeps in from the high pulley while the other holds its handle still; enlarged and checked"
+  },
+  "s_single_arm_cable_chest_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Cable_Chest_Press",
+   "note": "both arms press, a handle in each hand"
+  },
+  "s_squeeze_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Close-Grip_Dumbbell_Press",
+   "note": "one dumbbell held in both palms, lying across the bench on the shoulders; this movement is two dumbbells pressed together on the bench"
+  },
+  "s_svend_press": {
+   "photo": "Svend_Press",
+   "verdict": "ok"
+  },
+  "s_wide_push_up": {
+   "photo": "Push-Up_Wide",
+   "verdict": "ok"
+  },
+  "s_weighted_push_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pushups",
+   "note": "a plain push-up, no plate on the back; a weighted push-up photo must show the load"
+  },
+  "s_weighted_dip": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dips_-_Chest_Version",
+   "note": "a plain chest dip, no belt or weight; a weighted dip photo must show the load"
+  },
+  "s_wide_grip_bench_press": {
+   "photo": "Wide-Grip_Barbell_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_smith_machine_decline_press": {
+   "photo": "Smith_Machine_Decline_Press",
+   "verdict": "ok"
+  },
+  "s_wide_grip_pull_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Wide-Grip_Rear_Pull-Up",
+   "note": "bar pulled behind the neck (rear pull-up); the set has no front pull-up with a wide grip (Pullups is a medium grip)"
+  },
+  "s_weighted_pull_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Pullups",
+   "note": "a plain pull-up, no belt or weight; a weighted pull-up photo must show the load"
+  },
+  "s_weighted_chin_up": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Chin-Up",
+   "note": "a plain chin-up, no belt or weight; a weighted chin-up photo must show the load"
+  },
+  "s_wide_grip_lat_pulldown": {
+   "photo": "Wide-Grip_Lat_Pulldown",
+   "verdict": "ok"
+  },
+  "s_single_arm_lat_pulldown": {
+   "photo": "One_Arm_Lat_Pulldown",
+   "verdict": "ok"
+  },
+  "s_yates_row": {
+   "photo": "Reverse_Grip_Bent-Over_Rows",
+   "verdict": "ok",
+   "note": "underhand, torso well above parallel"
+  },
+  "s_t_bar_row": {
+   "photo": "T-Bar_Row_with_Handle",
+   "verdict": "ok",
+   "note": "landmine bar with a double-D handle; torso more upright than the text asks, same lift"
+  },
+  "s_seal_row": {
+   "photo": "Lying_Cambered_Barbell_Row",
+   "verdict": "ok",
+   "note": "face down on a flat bench with a cambered bar; same chest-supported barbell row"
+  },
+  "s_smith_machine_row": {
+   "photo": "Smith_Machine_Bent_Over_Row",
+   "verdict": "ok"
+  },
+  "s_seated_machine_row": {
+   "photo": "Leverage_Iso_Row",
+   "verdict": "replaced",
+   "was": "Seated_Cable_Rows",
+   "note": "was Seated_Cable_Rows, a cable row on the floor rail; the lever machine row is this movement"
+  },
+  "s_single_arm_machine_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Leverage_Iso_Row",
+   "note": "both arms row the lever machine"
+  },
+  "s_single_arm_cable_row": {
+   "photo": "Seated_One-arm_Cable_Pulley_Rows",
+   "verdict": "ok"
+  },
+  "s_wide_grip_cable_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Cable_Rows",
+   "note": "a close-grip V handle on the seated cable row"
+  },
+  "s_underhand_cable_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Cable_Rows",
+   "note": "a close-grip V handle, palms facing each other"
+  },
+  "s_weighted_back_extension": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hyperextensions_Back_Extensions",
+   "note": "arms crossed on the chest, no plate; a weighted back extension photo must show the load"
+  },
+  "s_superman": {
+   "photo": "Superman",
+   "verdict": "ok"
+  },
+  "s_underhand_dumbbell_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bent_Over_Two-Dumbbell_Row_With_Palms_In",
+   "note": "palms facing in (neutral grip), not underhand"
+  },
+  "s_wide_grip_chest_supported_row": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lying_T-Bar_Row",
+   "note": "chest-supported T-bar on the close handles, elbows tucked to the sides; enlarged and checked"
+  },
+  "s_smith_machine_shrug": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Behind_the_Back_Shrug",
+   "note": "bar held behind the back, a different shrug"
+  },
+  "s_single_arm_dumbbell_shrug": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Shrug",
+   "note": "a dumbbell in each hand"
+  },
+  "s_seated_lateral_raise": {
+   "photo": "Seated_Side_Lateral_Raise",
+   "verdict": "ok"
+  },
+  "s_single_arm_dumbbell_press": {
+   "photo": "Dumbbell_One-Arm_Shoulder_Press",
+   "verdict": "ok",
+   "note": "standing one-arm press, the other arm at the side"
+  },
+  "s_smith_machine_shoulder_press": {
+   "photo": "Smith_Machine_Overhead_Shoulder_Press",
+   "verdict": "ok"
+  },
+  "s_seated_overhead_press": {
+   "photo": "Seated_Barbell_Military_Press",
+   "verdict": "ok"
+  },
+  "s_z_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Barbell_Military_Press",
+   "note": "seated on a bench with the back upright and feet on the floor; the Z press is seated on the floor, legs straight"
+  },
+  "s_seated_rear_delt_fly": {
+   "photo": "Seated_Bent-Over_Rear_Delt_Raise",
+   "verdict": "ok"
+  },
+  "s_single_arm_cable_rear_delt_fly": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Cable_Rear_Delt_Fly",
+   "note": "both arms, a cable in each hand crossing"
+  },
+  "s_seated_dumbbell_curl": {
+   "photo": "Seated_Dumbbell_Curl",
+   "verdict": "ok"
+  },
+  "s_seated_hammer_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hammer_Curls",
+   "note": "a standing hammer curl"
+  },
+  "s_spider_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Spider_Curl",
+   "note": "an EZ bar over the vertical side of a preacher bench; this one is dumbbells lying chest-down on an incline bench"
+  },
+  "s_zottman_curl": {
+   "photo": "Zottman_Curl",
+   "verdict": "ok"
+  },
+  "s_single_arm_cable_curl": {
+   "photo": "Standing_One-Arm_Cable_Curl",
+   "verdict": "ok"
+  },
+  "s_wide_grip_barbell_curl": {
+   "photo": "Wide-Grip_Standing_Barbell_Curl",
+   "verdict": "ok"
+  },
+  "s_waiter_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_straight_bar_pushdown": {
+   "photo": "Triceps_Pushdown",
+   "verdict": "ok",
+   "note": "a short straight bar, overhand; enlarged and checked"
+  },
+  "s_single_arm_cable_pushdown": {
+   "photo": "Cable_One_Arm_Tricep_Extension",
+   "verdict": "ok"
+  },
+  "s_single_arm_overhead_cable_extension": {
+   "photo": "Standing_Low-Pulley_One-Arm_Triceps_Extension",
+   "verdict": "replaced",
+   "was": "Cable_Rope_Overhead_Triceps_Extension",
+   "note": "was Cable_Rope_Overhead_Triceps_Extension, a rope in both hands; the one-arm overhead extension from the low pulley is this movement"
+  },
+  "s_tate_press": {
+   "photo": "Tate_Press",
+   "verdict": "ok"
+  },
+  "s_triceps_dip": {
+   "photo": "Dips_-_Triceps_Version",
+   "verdict": "ok"
+  },
+  "s_triceps_extension_machine": {
+   "photo": "Machine_Triceps_Extension",
+   "verdict": "ok"
+  },
+  "s_smith_machine_close_grip_bench_press": {
+   "photo": "Smith_Machine_Close-Grip_Bench_Press",
+   "verdict": "ok"
+  },
+  "s_v_bar_pushdown": {
+   "photo": "Triceps_Pushdown_-_V-Bar_Attachment",
+   "verdict": "ok"
+  },
+  "s_wrist_roller": {
+   "photo": "Wrist_Roller",
+   "verdict": "ok"
+  },
+  "s_zercher_squat": {
+   "photo": "Zercher_Squats",
+   "verdict": "ok"
+  },
+  "s_safety_bar_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Barbell_Squat",
+   "note": "a straight bar on the back, held with the hands; no safety squat bar"
+  },
+  "s_thruster": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Front_Barbell_Squat",
+   "note": "a front squat, the bar never goes overhead"
+  },
+  "s_sumo_squat": {
+   "photo": "Plie_Dumbbell_Squat",
+   "verdict": "ok"
+  },
+  "s_walking_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bodyweight_Walking_Lunge",
+   "note": "hands on the hips, no dumbbells; this movement is the walking lunge with a dumbbell in each hand"
+  },
+  "s_smith_machine_split_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Single-Leg_Split_Squat",
+   "note": "rear foot up on a bench behind: a Bulgarian split squat; enlarged and checked"
+  },
+  "s_smith_machine_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Single-Leg_Split_Squat",
+   "note": "rear foot up on a bench behind: a Bulgarian split squat, not a lunge"
+  },
+  "s_v_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hack_Squat",
+   "note": "a hack squat machine with shoulder pads, not the V squat machine"
+  },
+  "s_single_leg_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Leg_Press",
+   "note": "both feet on the sled"
+  },
+  "s_vertical_leg_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Leg_Press",
+   "note": "a 45-degree sled, not a vertical press"
+  },
+  "s_single_leg_extension": {
+   "photo": "Single-Leg_Leg_Extension",
+   "verdict": "ok"
+  },
+  "s_trap_bar_deadlift": {
+   "photo": "Trap_Bar_Deadlift",
+   "verdict": "ok"
+  },
+  "s_wall_sit": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_sissy_squat": {
+   "photo": "Weighted_Sissy_Squat",
+   "verdict": "ok",
+   "note": "holding a plate and the upright; same squat"
+  },
+  "s_sled_push": {
+   "photo": "Sled_Push",
+   "verdict": "ok"
+  },
+  "s_wide_stance_leg_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Leg_Press",
+   "note": "feet hip-width on the platform"
+  },
+  "s_smith_machine_front_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Squat",
+   "note": "bar on the back: a Smith back squat"
+  },
+  "s_stiff_leg_deadlift": {
+   "photo": "Stiff-Legged_Barbell_Deadlift",
+   "verdict": "ok"
+  },
+  "s_single_leg_romanian_deadlift": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_One-Legged_Deadlift",
+   "note": "a kettlebell in the photo, the catalogue says dumbbell; removed as in D-K Goblet Squat and L-R Renegade Row (coordinator, one rule for all ranges)"
+  },
+  "s_smith_machine_romanian_deadlift": {
+   "photo": "Smith_Machine_Stiff-Legged_Deadlift",
+   "verdict": "ok",
+   "note": "stiff-legged hinge in the Smith machine; same lift"
+  },
+  "s_standing_leg_curl": {
+   "photo": "Standing_Leg_Curl",
+   "verdict": "ok"
+  },
+  "s_slider_leg_curl": {
+   "photo": "Platform_Hamstring_Slides",
+   "verdict": "replaced",
+   "was": "Ball_Leg_Curl",
+   "note": "was Ball_Leg_Curl, heels on a stability ball; heels on a towel sliding in and out is this movement"
+  },
+  "s_stability_ball_leg_curl": {
+   "photo": "Ball_Leg_Curl",
+   "verdict": "ok"
+  },
+  "s_smith_machine_hip_thrust": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Hip_Raise",
+   "note": "lying on a bench pushing the Smith bar up with the feet, legs in the air; no hip thrust"
+  },
+  "s_single_leg_hip_thrust": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Single_Leg_Glute_Bridge",
+   "note": "shoulders on the floor: a single-leg glute bridge, not a thrust from a bench"
+  },
+  "s_single_leg_glute_bridge": {
+   "photo": "Single_Leg_Glute_Bridge",
+   "verdict": "ok"
+  },
+  "s_sumo_deadlift": {
+   "photo": "Sumo_Deadlift",
+   "verdict": "ok"
+  },
+  "s_smith_machine_calf_raise": {
+   "photo": "Smith_Machine_Calf_Raise",
+   "verdict": "ok"
+  },
+  "s_single_leg_calf_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Standing_Calf_Raises",
+   "note": "both feet on a standing calf machine"
+  },
+  "s_seated_dumbbell_calf_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Dumbbell_Seated_One-Leg_Calf_Raise",
+   "note": "one dumbbell on one knee, one leg working; this movement is both legs with the dumbbells on the thighs"
+  },
+  "s_suitcase_carry": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Farmers_Walk",
+   "note": "a farmer's walk, a load in each hand"
+  },
+  "s_weighted_crunch": {
+   "photo": "Weighted_Crunches",
+   "verdict": "ok",
+   "note": "knees raised and the plate held up at arm's length; same crunch with a plate, enlarged and checked"
+  },
+  "s_sit_up": {
+   "photo": "Sit-Up",
+   "verdict": "ok"
+  },
+  "s_v_up": {
+   "photo": "Jackknife_Sit-Up",
+   "verdict": "ok",
+   "note": "a jackknife: arms and legs rise to meet in a V, the same movement"
+  },
+  "s_side_plank": {
+   "photo": "Side_Bridge",
+   "verdict": "replaced",
+   "was": "Push_Up_to_Side_Plank",
+   "note": "was Push_Up_to_Side_Plank, both frames show a push-up; on the forearm, hips raised, is this movement"
+  },
+  "s_weighted_plank": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Plank",
+   "note": "a plain forearm plank, no plate on the back"
+  },
+  "s_toes_to_bar": {
+   "photo": "Hanging_Pike",
+   "verdict": "ok"
+  },
+  "s_windshield_wiper": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_standing_cable_crunch": {
+   "photo": "Standing_Rope_Crunch",
+   "verdict": "ok"
+  },
+  "s_side_lying_hip_abduction": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_weighted_side_plank": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Push_Up_to_Side_Plank",
+   "note": "was Push_Up_to_Side_Plank, both frames show a push-up; Side_Bridge, the side plank, shows no weight, so nothing honest for the weighted one"
+  },
+  "s_tibialis_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Reverse_Calf_Raises",
+   "note": "standing in the Smith machine with the bar on the back, a reverse calf raise; no tibialis raise against the wall"
+  },
+  "s_weighted_tibialis_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Reverse_Calf_Raises",
+   "note": "standing in the Smith machine with the bar on the back; not a weighted tibialis raise"
+  },
+  "s_side_lying_external_rotation": {
+   "photo": "External_Rotation",
+   "verdict": "ok",
+   "note": "lying on the side on a bench rather than the floor; same rotation"
+  },
+  "s_seated_good_morning": {
+   "photo": "Seated_Good_Mornings",
+   "verdict": "ok"
+  },
+  "s_seated_tibialis_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Reverse_Calf_Raises",
+   "note": "standing in the Smith machine with the bar on the back; not seated, no tibialis raise"
+  },
+  "s_tib_bar_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Smith_Machine_Reverse_Calf_Raises",
+   "note": "standing in the Smith machine with the bar on the back; no tib bar"
+  },
+  "s_smith_machine_bent_over_row": {
+   "photo": "Smith_Machine_Bent_Over_Row",
+   "verdict": "ok"
+  },
+  "s_suspension_biceps_curl": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Machine_Bicep_Curl",
+   "note": "a seated curl machine"
+  },
+  "s_suspension_chest_fly": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bodyweight_Flyes",
+   "note": "hands on two rolling barbells on the floor, no straps"
+  },
+  "s_suspension_front_raise": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Front_Plate_Raise",
+   "note": "a standing plate front raise, no straps"
+  },
+  "s_suspension_jack_knife": {
+   "photo": "Suspended_Reverse_Crunch",
+   "verdict": "added",
+   "note": "feet in the straps from a push-up position, knees pulled in under the body"
+  },
+  "s_turkish_get_up": {
+   "photo": "Kettlebell_Turkish_Get-Up_Lunge_style",
+   "verdict": "ok",
+   "note": "kettlebell; the two frames play the first part of the get-up (lying, then up onto the elbow and hand)"
+  },
+  "s_suspension_low_row": {
+   "photo": "Inverted_Row_with_Straps",
+   "verdict": "ok"
+  },
+  "s_snatch": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Snatch",
+   "note": "the bar only reaches the hips: the start and the pull, never caught overhead"
+  },
+  "s_scapular_pull_up": {
+   "photo": "Scapular_Pull-Up",
+   "verdict": "ok"
+  },
+  "s_seated_barbell_wrist_curl": {
+   "photo": "Seated_Palm-Up_Barbell_Wrist_Curl",
+   "verdict": "ok"
+  },
+  "s_shoulder_taps": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Plank",
+   "note": "a forearm plank (the first frame kneels down into it); no hand comes off the floor"
+  },
+  "s_single_arm_landmine_press": {
+   "photo": "Single-Arm_Linear_Jammer",
+   "verdict": "ok",
+   "note": "one hand presses the landmine bar end up and forward (the linear jammer, pressed hard); same press"
+  },
+  "s_single_leg_dumbbell_hip_thrust": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Single_Leg_Glute_Bridge",
+   "note": "shoulders on the floor, no dumbbell: a single-leg glute bridge"
+  },
+  "s_sled_pull": {
+   "photo": "Sled_Row",
+   "verdict": "ok",
+   "note": "quarter squat, rowing the sled in with straps: pulling it toward you, as the text says; enlarged and checked"
+  },
+  "s_spiderman": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_split_jerk": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Split_Jerk",
+   "note": "the two frames stop at the dip with the bar on the shoulders; no drive overhead and no split"
+  },
+  "s_suspension_squat": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Bodyweight_Squat",
+   "note": "a bodyweight squat, hands behind the head, no straps"
+  },
+  "s_standing_cable_glute_kickback": {
+   "photo": "One-Legged_Cable_Kickback",
+   "verdict": "ok"
+  },
+  "s_sternum_pull_up": {
+   "photo": "Gironda_Sternum_Chins",
+   "verdict": "replaced",
+   "was": "Pullups",
+   "note": "was Pullups, a plain pull-up; the Gironda sternum chin, leaning back to the bar, is this movement"
+  },
+  "s_toe_touch": {
+   "photo": "Toe_Touchers",
+   "verdict": "ok"
+  },
+  "s_suspension_triceps_extension": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Body_Tricep_Press",
+   "note": "on a fixed bar in a rack, no straps"
+  },
+  "s_vertical_traction_machine": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Band_Assisted_Pull-Up",
+   "note": "a band-assisted pull-up on a bar, no machine"
+  },
+  "s_wall_ball": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Medicine_Ball_Full_Twist",
+   "note": "two people passing a medicine ball with a twist; no squat and no throw to a wall"
+  },
+  "s_wide_elbow_triceps_press": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Triceps_Press",
+   "note": "a seated overhead dumbbell extension"
+  },
+  "s_spoto_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_arm_incline_dumbbell_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_arm_pec_deck": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_staggered_hands_push_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_standing_cable_row": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_wide_grip_barbell_shrug": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_leg_back_extension": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_arm_cable_row_with_rotation": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_arm_overhead_dumbbell_extension": {
+   "photo": "Standing_One-Arm_Dumbbell_Triceps_Extension",
+   "verdict": "added",
+   "note": "one dumbbell, one arm, lowered behind the head and straightened"
+  },
+  "s_wide_stance_barbell_squat": {
+   "photo": "Wide_Stance_Barbell_Squat",
+   "verdict": "added",
+   "note": "bar on the back, feet wide, toes out"
+  },
+  "s_wide_stance_goblet_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_spanish_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_leg_box_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_shrimp_squat": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_zercher_good_morning": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_trap_bar_romanian_deadlift": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_snatch_grip_deadlift": {
+   "photo": "Snatch_Deadlift",
+   "verdict": "added",
+   "note": "very wide overhand grip from the floor to standing"
+  },
+  "s_single_leg_seated_leg_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_leg_lying_leg_curl": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_sliding_reverse_lunge": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_seated_banded_hip_abduction": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_leg_seated_calf_raise": {
+   "photo": "Dumbbell_Seated_One-Leg_Calf_Raise",
+   "verdict": "added",
+   "note": "seated, one dumbbell on the working knee, the ball of the foot on a block"
+  },
+  "s_side_plank_with_leg_lift": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_single_arm_kettlebell_swing": {
+   "photo": "One-Arm_Kettlebell_Swings",
+   "verdict": "added",
+   "note": "one hand on the kettlebell, hips drive the swing"
+  },
+  "s_single_arm_dumbbell_swing": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_warm_up": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_stretching": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_treadmill": {
+   "photo": "Running_Treadmill",
+   "verdict": "added",
+   "note": "running on a treadmill"
+  },
+  "s_stationary_bike": {
+   "photo": "Bicycling_Stationary",
+   "verdict": "added",
+   "note": "riding an upright stationary bike"
+  },
+  "s_stair_climber": {
+   "photo": "Stairmaster",
+   "verdict": "added",
+   "note": "stepping on a stair-climbing machine"
+  },
+  "s_ski_erg": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_walk": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_swimming": {
+   "photo": null,
+   "verdict": "none",
+   "note": "no folder in free-exercise-db shows this movement"
+  }
+ }
+}
