@@ -1,12 +1,13 @@
-# Handoff 🎨F — Friends, Chats and invites (13 Dec, late)
+# Handoff 🎨F — Friends, Chats and invites (14 Dec)
 
 ## State
 | # | Item (Ivan, 13 Dec) | Commit | Where |
 |---|---|---|---|
-| 0 | Crew screen on keys and tokens (rule 0 / 12) | d1a1085 | in merge-queue ticket #60 |
-| 1 | Clean is the only look; Warm, Pattern and the switch removed | 4250af5 | ticket #60 (Warm ticket #54 was cancelled, never landed) |
-| 2 | Chats list like a messenger: search field → full-screen search, strip of faces (+ Add first, online dot), rows with Intl time and unread; a generated nickname is shown as a name (Masha), never the raw id | b4b1651 | local, ships after #60 |
-| 3 | Add a friend page (exact-nickname lookup) + personal invite link (share / copy / QR / new link) + accepting a link (?inv=) with attribution | ef1d534 | local, ships after #60 |
+| 0 | Crew screen on keys and tokens (rule 0 / 12) | d1a1085 | main |
+| 1 | Clean is the only look; Warm, Pattern and the switch removed | 3dc6fb3 | main |
+| 2 | Chats list like a messenger: search field → full-screen search, strip of faces (+ Add first, online dot), rows with Intl time and unread; a generated nickname is shown as a name (Masha), never the raw id | adaad84 | main |
+| 3 | Add a friend page (exact-nickname lookup) + personal invite link (share / copy / QR / new link) + accepting a link (?inv=) with attribution | 45059d9, 59c6558 | main |
+| 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | this ticket | test/invite-landing.test.js |
 
 `worker/invite.js`, its four route entries in `worker/index.js` and the three tables in `schema.sql` are 🛡's files: written by 🎨F on the coordinator's brief, **for 🛡 review** (rule 2 order, per-person limits, the same 404 for unknown / own / revoked / blocked links).
 
@@ -14,7 +15,10 @@
 - Lookup answers an exact nickname only: no list of people, no partial search, never an email.
 - Accepting an invite link makes both people friends at once (the inviter already said yes by sending the link), after one confirmation from the invitee.
 - Attribution (`invite_attr`: invited_by, token, at) is written once, for an account at most 30 days old (`ATTR_NEW_DAYS`), and never changed. Referral rewards will read it.
-- The pending invite token is kept in `ST.settings.invTok` through `save()` (it survives a Google sign-in reload). It syncs to the person's own other devices; it is cleared with `''`.
+- A pending invite (`?add=<nickname>` or `?inv=<token>`) is `ST.invite = {k, v, at, go}`, written through `save()`, kept 7 days, NOT synced (`SYNC_SKIP`, and `syncApply` keeps it when the account's copy comes down). It replaces the old in-memory `ADDWANT` and `ST.settings.invTok` (moved over once).
+- While it waits, `viewInvite()` (ui/crew-look.js) is the first screen, before the first run and any screen put back; no app bar, no tab bar. Signed out: "Create account or sign in" sets `go`, and after sign-in the request (or the accept) is sent by itself. Signed in: one tap, "Add @nickname" / "Become friends". Then the first run, then the rest.
+- For `?add=` the landing names the nickname from the link only (no server call), so nobody can look up names by guessing nicknames. For `?inv=`, `GET invite/who` (public, 30 per 15 min per network) answers the name behind a LIVE token only.
+- Inside Telegram / Instagram / Facebook browsers the landing says to open the link in Safari or Chrome, with Copy link (iOS cannot be made to open Safari).
 - QR: qrcode-generator 2.0.4 (MIT), vendored, loaded only when the invite sheet opens.
 
 ## Open (in order)

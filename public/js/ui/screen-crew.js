@@ -223,28 +223,8 @@ async function shareInvite(){
   sheet('<h3>'+esc(t('crew.yourLink'))+'</h3><p class="sm muted">'+esc(t('crew.yourLinkHow'))+'</p>'+
     '<input type="text" class="block" readonly aria-label="'+esc(t('crew.yourLink'))+'" onclick="this.select()" value="'+esc(url)+'">');
 }
-/* A link opened on this device: ?add=handle. Consumed once and stripped from
-   the URL, so a reload does not reopen the sheet, and held until there is an
-   account to send the request from. */
-let ADDWANT=null;
-function inviteFromUrl(){
-  const m=/[?&]add=([^&]+)/.exec(location.search||'');
-  if(!m)return;
-  let h=''; try{h=decodeURIComponent(m[1])}catch(e){h=m[1]}
-  h=String(h).trim().replace(/^@/,'').toLowerCase();
-  history.replaceState(null,'',location.pathname+location.hash);
-  if(!/^[a-z0-9_.-]{2,32}$/.test(h))return;
-  ADDWANT=h;
-}
-/* Called from the render loop: the sheet needs an account, and that may only
-   arrive after the sign-in round trip. */
-function inviteFlush(){
-  if(typeof clInvFlush==='function')clInvFlush();   // a personal invite link (ui/crew-look.js)
-  if(!ADDWANT||!CL().token||!CL().user)return;
-  const h=ADDWANT; ADDWANT=null;
-  if(h===(CL().user.handle||'').toLowerCase()){toast(t('crew.ownLink'));return}
-  TAB='me';setCrew('friends');addFriendPrompt(h);
-}
+/* A link opened on this device (?add=<nickname>, ?inv=<token>) is kept and
+   answered in ui/crew-look.js: invFromUrl, viewInvite, inviteFlush. */
 async function addFriend(){
   try{
     const r=await api('friends/request',{method:'POST',body:{handle:$('#fr_h').value}});
@@ -607,7 +587,6 @@ function cancelInvite(id){
    the address bar, never used. */
 document.addEventListener('DOMContentLoaded',function(){
   if(/^#t=/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);
-  inviteFromUrl();
-  if(typeof clInvFromUrl==='function')clInvFromUrl();
-  if((ADDWANT||(ST.settings&&ST.settings.invTok))&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
+  invFromUrl();
+  if(ST.invite&&typeof render==='function')setTimeout(function(){inviteFlush();render()},0);
 });
