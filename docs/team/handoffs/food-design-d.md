@@ -1,31 +1,39 @@
-# 🎨D Food design — handoff (13 Dec 2026)
+# 🎨D Food design — handoff (14 Dec 2026, last session; the work moves to Claude Code)
 
-Owner files: `ui/screen-food.js`, `ui/screen-water.js`, `ui/screen-body.js` (see areas.md).
+Owner files: `ui/screen-food.js`, `ui/screen-meals.js`, `ui/screen-water.js`, `ui/screen-body.js`, `ui/screen-bphoto.js`
+(see areas.md).
 
-## Done
-- 58fafb3 Weekly nutrition A · 8b359e4 Measurements A · c944f10 Week report A ("Day by day" kept open through
-  background redraws; re-checked 13 Dec on main, no new push needed).
-- Phase start (brief `claude/qa/bug-2026-12-13-strategy-phase-start.md`, this commit):
-  - Food → Strategy → Phase: the "When" card (Duration stepper · Start · computed End). Start keeps the app's
-    wheels (Ivan, 13 Dec 19:39: «the wheel was fine, it did not fit and did not go into the future»): a tap on the
-    row opens day · month · year under it across the whole card, 8 weeks back to 12 ahead (years 2026–2027 only).
-    Tried and dropped on Ivan's word: quick-choice buttons (Today / Next Monday) and an always-open calendar.
-  - A later start is a plan: `planPhase()` stores it on the running phase as `phase.next` (it syncs inside the stamped
-    `food.phase` decision, no new sync rule). `phaseDue()` makes it the phase on its day: at boot (app.js), when the
-    app comes back to the screen (app.js visibilitychange), and where a sync arrives (sync.js). Same id and stamp
-    on every device. `startPhase()` clears a plan as `null`.
-  - The phase screen is on keys (`food.ph*`); `PHASE_LEN` reads keys through getters (the wizard uses it unchanged).
-  - The phase switch is the kit's `uiSeg`; the "Where these numbers come from" chevron no longer spills on SE.
-  - Tests: `test/phase-plan.test.js` (range, plan, reload, Monday begins by itself, resume, clear; mutation-checked),
-    a `state-persists` row, the phase screen added to layout-lint and a11y-lint.
+## Done (all in main)
+- 58fafb3 Weekly nutrition A · 8b359e4 Measurements A · c944f10 Week report A.
+- 9705d18 Phase start can be planned for a later day: Strategy → Phase "When" card, the app's wheel (Ivan, 13 Dec:
+  «the wheel was fine»), 8 weeks back to 12 ahead (`PHASE_PLAN_BACK/AHEAD`, S14). `planPhase()` stores `phase.next`;
+  `phaseDue()` starts it on its day (boot, visibilitychange, sync). Quick-choice buttons and an open calendar were
+  tried and dropped on Ivan's word. Test: `test/phase-plan.test.js`.
+- 53b0e6c Diary day strip pinned under the Diary / Strategy / Recipes switch (`uiPin`, `segDock` extra row).
+- d574623 Water card variant A (header + bar, +serve / +500 / Custom / Undo, week line).
+- e40f2a8 (v489) Ivan's picks of 14 Dec:
+  - Day strip variant B (12:24): a thin calorie bar under each date; only the open day has a tile, in the strip's own
+    12 px rectangular shape («more rectangular, like the existing form»). Test in `food-day-strip-pinned.test.js`.
+  - Water week variant A (08:39): one ring per day, date inside, share of goal under it, second lap past the goal.
+  - One meter token (`--meter-h` 4 px, `--meter-main` 10 px for headline bars: water, day kcal; `--meter-r`,
+    `--meter-track`) on every value bar.
+- 40bc0ab (v491) One open day for the whole Food screen (Ivan, 14 Dec 14:04, «not in sync»): the water week has no
+  pick of its own; its chip is the diary's open day and a tap opens that day (`pickDay`). `water.day` is gone.
+  Test: `water-week.test.js` (mutation: chip on today only → red).
 
-## Waiting for Ivan's pick
-- Water: A glass tube that fills (recommended) / B ring of the day / C seven glasses — prototypes `/home/claude/proto/wt*`.
-- Photo: A pose cards (recommended) / B pose switch + checklist; side figure from Ivan's SVG still to add.
+## Waiting for Ivan's pick (pictures)
+- Photo: A pose cards (recommended) / B pose switch + checklist — side figure from Ivan's SVG still to add.
 - Analytics: A four equal tiles (recommended) / B model checklist.
+- Pictures of the last picks: `/home/claude/qa/DayStrip-B-tile.png`, `/home/claude/qa/Water-week-rings-before-after.png`,
+  `/home/claude/qa/sync/fix-i13-light-en.png` (session machine; sent to Ivan in chat).
 
-## Open / notes
-- Food segmented switch → Director's kit component (`uiSeg` is in main) — own push.
-- Phase screen still has a Save button that shows before anything changed, and preset texts come from domain/diet.js
-  through DICT (💊's file) — rate lines print a hyphen, not a true minus (`rateKg`).
+## Open
+- The diary's open day (`FDAY`) is not a stored view choice: after a restart the Diary opens on today. Decide whether
+  it should persist (`viewOf`), and add a `state-persists` row if so.
+- Selected-day tile colour in the strip is the light plate of variant B, not the old solid black/white — Ivan did not
+  object; one CSS line if he wants it back.
+- Food segmented switch → Director's kit component (`uiSeg` is in main) — own PR.
+- Phase screen: Save shows before anything changed; preset texts still come through DICT (domain/diet.js, 💊's file);
+  rate lines print a hyphen, not a true minus (`rateKg`).
 - Live check of the shipped work on overhuman.app: 🔍.
+- Shipping is `scripts/ship-pr.sh` only (ruleset main-gate, 14 Dec 17:05).
