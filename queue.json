@@ -1,5 +1,5 @@
 {
- "next": 78,
+ "next": 79,
  "tickets": [
   {
    "n": 76,
@@ -18,6 +18,15 @@
    "base": "d57462397611117f095e85d244d67e725157d931",
    "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
    "at": 1797235959116
+  },
+  {
+   "n": 78,
+   "id": "vm-8170-1797237312336",
+   "who": "vm:8170",
+   "head": "8657804ca34ae5159cadc54f16247e8e0bbcdf1f",
+   "base": "d57462397611117f095e85d244d67e725157d931",
+   "subject": "docs/team: nutrition (A2) handoff",
+   "at": 1797237313457
   }
  ],
  "holder": {
