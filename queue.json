@@ -1,5 +1,5 @@
 {
- "next": 81,
+ "next": 82,
  "tickets": [
   {
    "n": 80,
@@ -9,6 +9,15 @@
    "base": "d57462397611117f095e85d244d67e725157d931",
    "subject": "Invite link opened with no account is kept and answered first (P0, Ivan 14 Dec: ?add=vanshvab opened in Telegram showed the first run and forgot the invite). The pending invite (?add= nickname or ?inv= token) is ST.invite through save(), kept 7 days, not synced (SYNC_SKIP; syncApply keeps it when the account's copy comes down) - it was an in-memory variable lost on the sign-in reload. The invitation is the first screen, before the first run, with no app bar or tab bar: who invited you, Create account or sign in (then the request or the accept is sent by itself) or, signed in, one tap Add @nickname / Become friends; own link, dead link, someone blocked and already friends are each said once and send nothing; inside Telegram/Instagram/Facebook browsers a line says to open it in Safari or Chrome with Copy link. Server: GET invite/who (public, 30 per 15 min per network) names the inviter behind a live token only; ?add= names come from the link itself, so names cannot be probed by nickname. Tests: invite-landing (30, en/uk, real Worker, real e-mail code, a reload mid sign-in, sync coming down, own/broken/blocked/already friends/Telegram/dead; mutations: no save and no auto-send turn it red), worker-invite +2, crew-invite updated. Shots: 60 screens SE/13/Pro Max dark/light en/uk, 0 findings.",
    "at": 1797239799375
+  },
+  {
+   "n": 81,
+   "id": "vm-12178-1797242930911",
+   "who": "vm:12178",
+   "head": "9097bc0368fb82058bc9924882a7a5d3fc5721b8",
+   "base": "6313bd781e47fea539c74a61d1838d4bcd5f91ce",
+   "subject": "One owner per file: docs/team/owners.md + scripts/owners.js (Ivan, 14 Dec: fewer conflicts, rule 1 - two chats never edit the same file in the same hour). owners.md holds a machine-readable block 'zone pattern' built from areas.md: every file in public/, worker/ and scripts/ has one zone (the most specific pattern wins, by literal characters); 'any' for tests/docs, 'shared' for the hot files every zone edits (index.html, strings/*, i18n.js, catalog.js, ex-images.js, garmin-ex.js, the test baselines) until they are split by zone. ship.sh, after the commit, prints the zones the ticket touches: a WARNING for another zone's files (zone from git config overhuman.zone or SHIP_ZONE), a NOTE for a shared hot file, a WARNING when a ticket of no declared zone spans several zones; never a stop. test/owners.test.js (6): every file has exactly one owner (0 without, 0 ambiguous today); the specific pattern wins on 16 files areas.md names; equal fits of two zones caught in either order; the ship notes; every zone has a table row; ship.sh calls it. Mutations (first fit wins; no other-zone warning) each red. areas.md, README, CLAUDE.md point to it.",
+   "at": 1797242932118
   }
  ],
  "holder": {
