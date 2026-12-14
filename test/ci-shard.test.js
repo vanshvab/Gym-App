@@ -140,5 +140,14 @@ t('the PR selection is split whole, and only a PR runs less than everything',()=
   ok(/schedule:\s*\n\s*- cron:/.test(y),'a nightly full run');
 });
 
+/* Main is never cut short (its run is the alarm and the impact map), and a
+   cancelled run raises no alarm (false #17, 14 Dec). */
+t('main runs are never cancelled, and a cancelled run raises no alarm',()=>{
+  const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
+  ok(/cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/.test(y),'only PR runs are cancelled by a newer push');
+  const al=/\n  alarm:\n([\s\S]*?)(\n  \S|$)/.exec(y);ok(al,'job alarm missing');
+  for(const j of ['plan','test','selftest','ci'])ok(new RegExp('needs\\.'+j+"\\.result != 'cancelled'").test(al[1]),'alarm ignores a cancelled '+j);
+});
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
