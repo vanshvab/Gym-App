@@ -2,24 +2,6 @@
  "next": 81,
  "tickets": [
   {
-   "n": 77,
-   "id": "vm-16263-1797235955352",
-   "who": "vm:16263",
-   "head": "eaf3ec2f68a1652ccbff61e5ffdb92ebbf4af2e3",
-   "base": "d57462397611117f095e85d244d67e725157d931",
-   "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
-   "at": 1797235959116
-  },
-  {
-   "n": 79,
-   "id": "vm-24006-1797237815648",
-   "who": "vm:24006",
-   "head": "34e6630d49446ba6953bbf4158de0a60d8792f19",
-   "base": "d57462397611117f095e85d244d67e725157d931",
-   "subject": "ship.sh goes onto the newest main right before the ticket (Ivan, 14 Dec: fewer conflicts, rule 3), and test/ship-queue.test.js holds under load. Catch-up: the full suite takes half an hour and the ticket was based on the main it was tested on, so a change to the same lines made meanwhile surfaced only in the queue as 'does not apply'. Now ship.sh fetches main again before the ticket; if it moved it rebases onto it and re-runs only what both sides touched (run-tests --changed); a conflict stops there with the files named, nothing queued, commit unchanged, rebase aborted. ship-queue.js submit refuses a commit whose main moved on more than SHIP_MAX_BASE_AGE (1800 s) ago (age = time of main's first commit after its base). test/ship-catchup.test.js (5, real scripts on a scratch repo; mutations catch-up off / age check off each red). ship-queue.test: two full runs side by side on one machine failed it (14 Dec 09:xx): its 'held' queue was alive for only 60 s and a waiter took it while tickets were still being queued, and its state writes were not retried when a waiter wrote first - now the held beat lies an hour ahead and the writes retry on the newest tip; 14/14 with three CPU burners on two cores, ship-catchup 5/5 likewise.",
-   "at": 1797237820582
-  },
-  {
    "n": 80,
    "id": "vm-8790-1797239797928",
    "who": "vm:8790",
@@ -32,7 +14,7 @@
  "holder": {
   "id": "vm-24006-1797237815648",
   "who": "vm:24006",
-  "at": 1797240236011,
+  "at": 1797240238301,
   "doing": "pushing #77 #79"
  },
  "results": {
@@ -41,18 +23,6 @@
    "subject": "T50: a guide written week by week comes in as what it is, not 48 separate days. domain/program-format.js is the prototype's format.js (design/redesign/prototype/program-format) moved unchanged inside one name, PROGF (its helpers would clash with app globals): readers, normalize, compat, style, weekView; the sameAs pass factored into link(). Added for the import: fromDays (the reader's days with block/week/deload/restAfter -> the program shape), summary (the check screen's numbers), blockPlan (a block as the app's mesocycle: days of its first working week, the author's sets per working week (wk) and deload (dlw), the reserve from the written RPE; fits=false with the week where movements change). The AI schema (domain/import-structure.js) and prompt (worker/import-ai.js, 🛡 zone, minimal: the reader must be told to keep weeks; cache key v3) carry block, week, deload, restAfter per day and rpeLast, technique per row - all optional, old answers still valid. data/program-import.js keeps them through the parts merge (a block title printed once carries to later parts), piFromStructure and programDraft; draftToPlan turns each block into ONE mesocycle (weeks = working weeks, wk/dlw, startRIR/endRIR) and later blocks into a queue; the check screen gets an 'In the document' card and 'Week n' on each day. 🏋 zone, minimal and needed for the written sets to reach the mesocycle: domain/meso.js newMeso uses a slot's wk/dlw while week 1 reads as written; ui/screen-meso.js planState carries weeks/startRIR/endRIR/queue; ui/screen-onboard.js runStartNow files queued blocks as switched-off plans in the same folder. Tests: test/program-format.test.js (check.js's hand-worked reader cases, a 12-week guide = 12 weeks/48 trainings/144 rows/1 deload, blockPlan wk 3,3,4,4,4,5,5,5,5,6,6 dlw 2 RIR 3->1, sameAs, two blocks, a movement change does not fit, 3 000 random programs as a property); test/program-weeks-import.test.js (real app + real Worker, en/uk: hand-built 12-week PDF -> check screen 12/48/144/1 mesocycle, plan 4 days x 11 weeks, started mesocycle ws/dl/rirs, reload, second device from the server, two blocks -> queue) - red on the old code with 48 days; pdf-long-import: block carry-over. Mutations (wk ignored, wk from week 1, no carry-over, no queue) each turn tests red. test/pdf-make.js: the hand-built PDF shared by the import tests.",
    "state": "pushed",
    "sha": "13163dece89058ac6a5a5181423836a5b59b350d"
-  },
-  "vm-16408-1797179004532": {
-   "at": 1797181227020,
-   "subject": "Sync: one baseline reset for fields and records (syncBaseReset); syncEmpty without syncRec. Found by the full suite on the five sync commits before they were pushed: test/plan-switch.test.js and test/plan-folders.test.js open 'the other device' in the same page by replacing ST and resetting SYNCBASE by hand, so the new per-record baseline (SYNCRECBASE) stayed the first device's and the second device's plan looked changed — the switch made on the first device lost. syncApply, syncBaseline and both test harnesses now call syncBaseReset(). The two test files are touched only on that line (owners: training/plans). test/learn.test.js extracts syncEmpty alone, so it no longer calls syncRec.",
-   "state": "pushed",
-   "sha": "ae6b2bd6ee045eea673f9696c6ba8d1cb04716c3"
-  },
-  "vm-27750-1797179104156": {
-   "at": 1797181227020,
-   "subject": "docs/team: the team's rules and plan move into the repo for Claude Code (Ivan, 13 Dec 16:33: all work moves to Claude Code). Copies of the claude.ai project docs, which stay as Ivan's archive: hierarchy.md (rules 0, Q, D, 1-16 and the roles), queue.md, coordinator.md (the last coordinator handoff), claude-code-migration.md (the plan of the move, with a note that .gitignore must stop ignoring .claude/ wholesale before settings and agents are committed), p0/today-strip.md and p0/background-redraw.md (the open P0 briefs). New: areas.md (each area and the files it owns, like CODEOWNERS; shared data files one ticket at a time), README.md (the index), handoffs/ with the Tech Lead's handoff. CLAUDE.md gets a short Team section pointing to docs/team/ as the source of truth. Docs only: no app code, no settings, no secrets.",
-   "state": "pushed",
-   "sha": "e783ecbf2819564a6c7b51d34af92663433363b9"
   },
   "vm-12197-1797180569219": {
    "at": 1797184373325,
@@ -334,6 +304,18 @@
    "subject": "docs/team: nutrition (A2) handoff",
    "state": "dropped",
    "log": "Does not apply on main (4b1657f):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nerror: could not apply 00adae8... Adaptive expenditure: blend the estimate and the measurement from day 3, one readiness rule\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-16263-1797235955352": {
+   "at": 1797240238301,
+   "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
+   "state": "pushed",
+   "sha": "d028399523166dc67b85926a9c8fb776decb8333"
+  },
+  "vm-24006-1797237815648": {
+   "at": 1797240238301,
+   "subject": "ship.sh goes onto the newest main right before the ticket (Ivan, 14 Dec: fewer conflicts, rule 3), and test/ship-queue.test.js holds under load. Catch-up: the full suite takes half an hour and the ticket was based on the main it was tested on, so a change to the same lines made meanwhile surfaced only in the queue as 'does not apply'. Now ship.sh fetches main again before the ticket; if it moved it rebases onto it and re-runs only what both sides touched (run-tests --changed); a conflict stops there with the files named, nothing queued, commit unchanged, rebase aborted. ship-queue.js submit refuses a commit whose main moved on more than SHIP_MAX_BASE_AGE (1800 s) ago (age = time of main's first commit after its base). test/ship-catchup.test.js (5, real scripts on a scratch repo; mutations catch-up off / age check off each red). ship-queue.test: two full runs side by side on one machine failed it (14 Dec 09:xx): its 'held' queue was alive for only 60 s and a waiter took it while tickets were still being queued, and its state writes were not retried when a waiter wrote first - now the held beat lies an hour ahead and the writes retry on the newest tip; 14/14 with three CPU burners on two cores, ship-catchup 5/5 likewise.",
+   "state": "pushed",
+   "sha": "6313bd781e47fea539c74a61d1838d4bcd5f91ce"
   }
  },
  "verdicts": {
