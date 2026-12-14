@@ -1,6 +1,16 @@
 {
- "next": 88,
- "tickets": [],
+ "next": 89,
+ "tickets": [
+  {
+   "n": 88,
+   "id": "vm-14210-1797260076115",
+   "who": "vm:14210",
+   "head": "ce5a76b97c52f0b581f5e9004f4dc97a0e62e5a0",
+   "base": "40bc0abea5d1a8a103a157d16425f8a68610bab0",
+   "subject": "P0: the gate moves to GitHub Actions - no chat session holds a push any more (Ivan, 14 Dec: the ship.sh holder died 3 times today and a P0 waited ~4 h). .github/workflows/ci.yml: the whole suite (run-tests.js, every test/*.test.js) in 6 parallel shards on pull_request, merge_group, push to main and by hand; every step bash -eo pipefail; each shard through scripts/ci-run-shard.sh, green only on run-tests.js's own exit 0 AND 'N passed, 0 failed' for exactly its files (the old '| tee && exit 0' passed a red test - Graphify on PR #2); job selftest proves a red, a lying and an empty shard come out red; one required status 'ci' needs both. Red stays red (rule D). Fresh runners are seeded with the measured durations (scrim-guard was killed at 240 s and re-run, 17 min). scripts/ship-pr.sh ships through branch + PR + auto-merge (squash); review fixes: no path -> stop (never git add -A of everything), deletions staged, check runs and queue runs paginated, only GitHub's settings answers read as 'ruleset off', a failed reset after merge said (exit 5), rebase from merge-base. scripts/ci-shard.js --weights merges and reads every line. scripts/stamp-sw.js (wrangler [build] + [env.legacy.build]) stamps overhuman-v<N>-<commit> per Workers Builds deploy. ship.sh unchanged until Ivan switches the ruleset on. Tests: ci-run-shard (new, mutation: old pipe red), ci-shard, ship-pr (+6 regressions, red on the old script), stamp-sw",
+   "at": 1797260076913
+  }
+ ],
  "holder": null,
  "results": {
   "vm-15572-1797184826430": {
