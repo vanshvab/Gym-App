@@ -1,6 +1,16 @@
 {
- "next": 72,
- "tickets": [],
+ "next": 73,
+ "tickets": [
+  {
+   "n": 72,
+   "id": "vm-23212-1797221001697",
+   "who": "vm:23212",
+   "head": "77e0a85a2e8af9cb832d6dbf8869bdaaaaa21e3f",
+   "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
+   "subject": "Invite tables are erased with the account (GDPR Art. 17: invite_links, invite_attr both ways, social_hits) and worker/invite.js is in ARCHITECTURE.md. worker/account.js is 🛡's file, touched minimally because account-erase fails on any table that is neither erased nor named as impersonal.",
+   "at": 1797221002368
+  }
+ ],
  "holder": {
   "id": "vm-25986-1797215411574",
   "who": "vm:25986",
