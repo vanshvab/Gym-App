@@ -301,11 +301,17 @@ function normalizeFood(){
   return f;
 }
 
-/* ---------- body fat, as the lifter estimates it ----------
-   Never derived here: no formula in this app turns height or a tape measure
-   into a body-fat figure. It is entered, with its date. Fat-free mass is fixed
-   at that entry — weight then, times the lean share — and held until the next
-   one: on a cut that keeps the calorie floor from sinking with the scale.  */
+/* ---------- body fat: one number for the whole app (rule E; Ivan, 14 Dec, audit D6) ----------
+   The Body fat card, the calorie floor, protein per kilogram of fat-free mass,
+   energy availability and the check-in all read bodyFatNow(): the tape (US
+   Navy), the photo estimate and a figure the person typed, each carried to
+   today along the weight trend (domain/bodyfat.js, bfCombine). There used to
+   be two: the card worked out its own, and the targets used only a figure
+   typed into the food wizard, held forever — so the card could say 14.7 %
+   while protein was set from a 20 % typed months earlier.
+
+   A typed figure is still the person's: setBodyFat keeps it, dated, and when
+   it is newer than every reading it is the number. */
 function setBodyFat(pct,d){
   pct=+pct; if(!(pct>=3&&pct<=60))return false;
   if(!Array.isArray(ST.profile.bf))ST.profile.bf=[];
@@ -313,13 +319,32 @@ function setBodyFat(pct,d){
   list.push({date,pct:Math.round(pct*10)/10}); list.sort((a,b)=>a.date<b.date?1:-1);
   ST.profile.bf=list; return save();
 }
+/* What bfCombine reads on day asOf (default today): the readings, the typed
+   figures and the weight trend, long enough to reach the oldest of them. Reads only. */
+function bfInputs(asOf){
+  const P=ST.profile||{}, ms=Array.isArray(P.ms)?P.ms:[], ph=Array.isArray(P.bfAi)?P.bfAi:[], en=Array.isArray(P.bf)?P.bf:[];
+  const to=isDay(asOf)?asOf:today(), d0=ms.concat(ph,en).map(r=>r&&r.date).filter(isDay).sort()[0];
+  const ser=d0?trendSeries(Math.min(800,Math.max(30,dayGap(d0,today())+1))):[];
+  return{sex:SEX(),height:HEIGHT(),ms:ms,photos:ph,entered:en,wt:d=>trendAt(ser,d),asOf:to};
+}
+const bodyFatNow=asOf=>bfCombine(bfInputs(asOf));
+/* Fat-free mass today = the trend weight × (1 − the one body-fat number).
+   With no reading in the last six weeks the newest typed figure is used as it
+   always was — fat-free mass fixed at the weight of its day — so an old entry
+   keeps the floor where it stood instead of falling to the 85 % assumption;
+   the card shows nothing then (src 'old'). */
 function leanMass(){
   foodState();
-  const b=ST.profile.bf[0]; if(!b||!(b.pct>0))return null;
-  const age=dayGap(b.date,today()), s=trendSeries(Math.max(30,age+3));
-  const now=trendAt(s,today()); if(!now)return null;
-  const then=trendAt(s,b.date)||now;
-  return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then};
+  const s=trendSeries(30), now=trendAt(s,today()); if(!now)return null;
+  const c=bodyFatNow();
+  if(c){
+    const last=c.parts.reduce((a,p)=>p.date>a?p.date:a,'');
+    return{ffm:Math.round(now*(1-c.bf/100)*10)/10,pct:c.bf,date:last,ageDays:dayGap(last,today()),weight:Math.round(now*10)/10,src:'card'};
+  }
+  const b=Array.isArray(ST.profile.bf)?ST.profile.bf[0]:null; if(!b||!(b.pct>0))return null;
+  const age=dayGap(b.date,today()), s2=trendSeries(Math.max(30,age+3));
+  const then=trendAt(s2,b.date)||now;
+  return{ffm:Math.round(then*(1-b.pct/100)*10)/10,pct:b.pct,date:b.date,ageDays:age,weight:then,src:'old'};
 }
 const mealsPerDay=()=>typeof dayFor==='function'?clamp(dayFor(today()).meals.length,1,8):clamp(Math.round(ST.settings.meals)||4,2,8);
 

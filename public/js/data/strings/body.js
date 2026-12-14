@@ -33,6 +33,7 @@ strings('body',{
   bfPhotoOnly:  ['from the photo, ±{se} %', 'за фото, ±{se} %'],
   bfFromTape:   ['Tape (US Navy)', 'Заміри (US Navy)'],
   bfFromPhoto:  ['Photo', 'Фото'],
+  bfFromEntered:['Entered by you', 'Введено тобою'],
   bfPm:         ['{v} ± {se} %', '{v} ± {se} %'],
   bfLineComb:   ['Combined', 'Разом'],
   bfInfoTape:   ['Tape: the US Navy equations (Hodgdon and Beckett, 1984) from the neck, waist (and hips for women) and height. Off by about {err} points either way against weighing under water.',

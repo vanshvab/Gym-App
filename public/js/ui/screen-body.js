@@ -177,18 +177,9 @@ function msSite(k){
    Under it, each source as it was taken; on the chart, a line for each and
    one for the combined. With nothing to go on it asks for the one missing
    piece. */
-/* wt: the weight trend the app draws (trendSeries), long enough to reach the
-   oldest reading the chart shows; a reading is carried along it, never along
-   one weigh-in (bfCombine). */
-function bfInput(asOf){
-  const ms=Array.isArray(ST.profile.ms)?ST.profile.ms:[], ph=Array.isArray(ST.profile.bfAi)?ST.profile.bfAi:[];
-  const d0=ms.concat(ph).map(r=>r&&r.date).filter(isDay).sort()[0], to=asOf||today();
-  const ser=d0?trendSeries(Math.min(800,Math.max(30,bfDays(d0,today())+1))):[];
-  return{sex:SEX(),height:HEIGHT(),ms:ms,photos:ph,wt:d=>trendAt(ser,d),asOf:to};
-}
 const bfOne=v=>fmtNum(v,{minimumFractionDigits:1,maximumFractionDigits:1});
 function bodyFat(){
-  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), c=bfCombine(bfInput());
+  const sex=SEX(), s=bfSummary(sex,HEIGHT(),ST.profile.ms), c=bfCombine(bfInputs());
   let h='<div class="sectitle">'+esc(t('body.bfTitle'))+'</div><div class="card" id="bfcard">';
   if(!c){
     const msg=s.need==='sex'?t('body.bfNeedSex'):s.need==='height'?t('body.bfNeedHeight'):sex==='f'?t('body.bfNeedF'):t('body.bfNeedM');
@@ -196,12 +187,12 @@ function bodyFat(){
   }
   const both=c.parts.length>1;
   h+='<div class="bhead"><div><b class="num">'+bfOne(c.bf)+'<small> %</small></b>'+
-      '<span>'+esc(both?t('body.bfComb',{se:bfOne(c.se)}):c.parts[0].kind==='tape'?t('body.bfEst',{err:c.parts[0].se}):t('body.bfPhotoOnly',{se:bfOne(c.se)}))+'</span></div>'+
+      '<span>'+esc(both?t('body.bfComb',{se:bfOne(c.se)}):c.parts[0].kind!=='photo'?t('body.bfEst',{err:c.parts[0].se}):t('body.bfPhotoOnly',{se:bfOne(c.se)}))+'</span></div>'+
     '<button class="iconbtn bfinfo" aria-label="'+esc(t('body.bfInfoTitle'))+'" onclick="bfInfo()">'+uiInfoGlyph()+'</button></div>';
   const rows=[];
   c.parts.forEach(function(p){
-    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):t('body.bfFromPhoto'),sub:fmtD(p.date),
-      value:p.kind==='tape'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
+    rows.push(uiRow({label:p.kind==='tape'?t('body.bfFromTape'):p.kind==='entered'?t('body.bfFromEntered'):t('body.bfFromPhoto'),sub:fmtD(p.date),
+      value:p.kind!=='photo'?t('body.bfPm',{v:bfOne(p.v),se:p.se}):t('body.aiRange',{lo:fmtNum(p.lo),hi:fmtNum(p.hi)})}));
   });
   const wp=typeof weightPace==='function'?weightPace():null;
   if(wp)rows.push(uiRow({label:t('body.aiWeight'),value:weightPaceText(wp),cls:'k-wrapv'}));
@@ -215,11 +206,14 @@ function bodyFat(){
 /* Three lines on one date axis: combined (solid), tape (dashed), photo
    (dotted). Monochrome, told apart by the stroke and named in the legend. */
 function bfChart(){
-  const L=bfLines(bfInput()), all=L.comb.concat(L.tape,L.photo);
+  const L=bfLines(bfInputs()), all=L.comb.concat(L.tape,L.photo);
   if(L.comb.length<2&&L.tape.length<2&&L.photo.length<2)return'';
   const days=all.map(x=>x.date).sort(), d0=days[0], d1=days[days.length-1], span=Math.max(1,bfDays(d0,d1));
   const vals=all.map(x=>x.v), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
-  const mid=(mn+mx)/2, half=Math.max((mx-mn)/2,2)*1.15, y0=mid-half, y1=mid+half;
+  /* Whole-number grid: the three labels are the values their lines stand at (14.7 was drawn on a line
+     labelled 15). The span is even, so the middle line is whole too. */
+  const mid=(mn+mx)/2, half=Math.max((mx-mn)/2,2)*1.15;
+  let y0=Math.floor(mid-half), y1=Math.ceil(mid+half); if((y1-y0)%2)y1++;
   const W=320,H=130,Lm=34,R=8,T=10,B=22;
   const X=d=>Lm+bfDays(d0,d)/span*(W-Lm-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
   const path=(pts,dash,w,op)=>pts.length?'<path d="'+pts.map((p,i)=>(i?'L':'M')+X(p.date).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ')+'" fill="none" stroke="currentColor" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' opacity="'+op+'" stroke-linecap="round" stroke-linejoin="round"/>'+
@@ -240,7 +234,7 @@ function bfaiEntry(){
 }
 /* Where each number comes from, how rough each is, and why they differ. */
 function bfInfo(){
-  const sex=SEX(), c=bfCombine(bfInput());
+  const sex=SEX(), c=bfCombine(bfInputs());
   let h='<h3>'+esc(t('body.bfInfoTitle'))+'</h3>';
   if(c)h+='<p class="sm"><b>'+esc(t('body.bfRange',{bf:bfOne(c.bf),lo:bfOne(Math.max(0,c.bf-c.se)),hi:bfOne(c.bf+c.se)}))+'</b></p>';
   h+='<p class="sm muted">'+esc(t('body.bfInfoTape',{err:sex==='f'?BF_ERR.f:BF_ERR.m}))+'</p>'+

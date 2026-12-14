@@ -137,8 +137,8 @@ function bfCarry(bf,wThen,wNow){
   const fm=bf/100*wThen, share=fm/(fm+BF_FORBES_C);
   return (fm+share*(wNow-wThen))/wNow*100;
 }
-/* Everything known on day `asOf`: o = {sex, height, ms, photos, wt, asOf},
-   wt(day) = the weight trend that day in kg, or null.
+/* Everything known on day `asOf`: o = {sex, height, ms, photos, entered, wt, asOf},
+   wt(day) = the weight trend that day in kg, or null; entered = profile.bf.
    Returns null when there is no reading at all, else
    {bf, se, parts:[{kind:'tape'|'photo', date, v, se, at, carried}], gap, apart}
    where `v` is the reading as taken and `at` the reading brought to asOf. */
@@ -150,6 +150,14 @@ function bfCombine(o){
   const ph=(o.photos||[]).filter(r=>r&&within(r.date)&&Number.isFinite(r.lo)&&Number.isFinite(r.hi))
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
   if(ph)parts.push({kind:'photo',date:ph.date,v:(ph.lo+ph.hi)/2,lo:ph.lo,hi:ph.hi,se:BF_PHOTO_SE[ph.conf]||5});
+  /* A figure the person typed (profile.bf: from a scan, a coach, the card itself) is their own
+     decision. It is never averaged in — it may be this very card's number copied, and counting
+     it again would shrink the ± for nothing. When it is newer than every reading here it stands
+     alone, carried along the trend like any reading, with the tape's error: its method is not
+     known, and no better than the tape is assumed (convention). Older, the readings decide. */
+  const en=(o.entered||[]).filter(b=>b&&within(b.date)&&b.pct>=3&&b.pct<=60)
+    .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0];
+  if(en&&parts.every(p=>p.date<en.date))parts.splice(0,parts.length,{kind:'entered',date:en.date,v:+en.pct,se:BF_ERR[o.sex]||BF_ERR.m});
   if(!parts.length)return null;
   parts.forEach(function(p){
     const wThen=bfKg(wt(p.date));
