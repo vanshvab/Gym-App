@@ -6,5 +6,11 @@
  {"from":"portion|time|Time","to":"portion|button|Time","allowed":"дозвіл Івана, 2026-12-14",
   "why":"the food page's time field became the Time row that opens the When sheet (Now, the day's meals, another time on the wheels); Ivan approved the P2 pictures, 14 Dec: «гарно»"},
  {"from":"portion-full|time|Time","to":"portion-full|button|Time","allowed":"дозвіл Івана, 2026-12-14",
-  "why":"the same Time row on a food with its full composition (P2, Ivan 14 Dec: «гарно»)"}
+  "why":"the same Time row on a food with its full composition (P2, Ivan 14 Dec: «гарно»)"},
+ {"from":"portion|button|Add at #","to":"portion|button|Add","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"the food page's Add became one short word in the slim bar; the time it logs at is the Time row above it. Ivan chose option A, 14 Dec (after «Надто багато всього»)"},
+ {"from":"portion-full|button|Add at #","to":"portion-full|button|Add","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"the same Add on a food with its full composition (option A, Ivan 14 Dec)"},
+ {"from":"portion-full|button|serving (#g)","to":"sheet:food unit pack|button|serving (# g)","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"the unit chips became the unit at the end of the amount, whose Unit sheet lists every unit (option A, Ivan 14 Dec); «140g» is now spelt the language's way, «140 g» / «140 г»"}
 ]

@@ -1803,23 +1803,55 @@ function viewPortion(){
       '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
     (picking?'':pfGroup())+
     '<div id="pf_body">'+pfBody(g)+'</div>'+
-    '<details class="pfnut"><summary>'+esc(t('food.fullComp'))+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
+    '<details class="pfnut"'+(PFST&&PFST.nutShut?'':' open')+' ontoggle="pfNutToggle(this)"><summary>'+esc(t('food.fullComp'))+
+      uiInfo({label:t('food.driInfo'),onclick:'event.stopPropagation();event.preventDefault();pfDriInfo()'})+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
     '</div>';
-  /* The unit sits with the amount, in the bar at the thumb (Ivan: up at the
-     top it was out of reach and the labels did not fit their segments). */
-  const bar='<div class="pfbar grow">'+(units.length>1?unitChips(units,u,'pfPickUnit'):'')+'<div class="pfrow"><label class="fdamt grow">'+
+  /* One slim line at the thumb (Ivan, 14 Dec: «Надто багато всього», option
+     A): the amount with its unit at the end — a tap on the unit opens the
+     Unit sheet with every unit the food has — what that comes to in grams
+     under it, and Add. The time is the Time row's, up the page, so Add no
+     longer repeats it. */
+  const bar='<div class="pfbar pfslim grow"><div class="pfrow"><label class="fdamt grow">'+
       /* The app's own number pad (kit.js), not the system keyboard: no iOS
          shake, no tab bar under it, "/" for half a packet (Ivan, 7 Dec,
          after MacroFactor). Its Done adds, as the button does. */
       uiPadField({id:'pf_q',value:PFST.q,label:tr('Кількість'),oninput:'pfCalc()',sug:PFST.sug,max:8,attrs:' data-done="savePortion"'})+
-      '<input type="hidden" id="pf_u" value="'+u+'"><span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span></label>'+
-    uiBtn(picking?t('food.rcAddTo'):pfAddLabel(),'savePortion()','primary',' id="pf_add"')+'</div></div>';
+      '<input type="hidden" id="pf_u" value="'+u+'">'+
+      (units.length>1?'<button type="button" class="pfusfx" id="pf_ub" aria-haspopup="dialog" aria-label="'+esc(t('food.unitOf',{unit:tr(unitShown(units[u].n))}))+'" onclick="pfUnitSheet()">'+
+        '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span>'+icon('down',16)+'</button>'
+       :'<span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span>')+'</label>'+
+    uiBtn(picking?t('food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div>'+
+    /* The grams line keeps its room when grams are picked and it has nothing to say: switching units moves nothing on the page. */
+    (units.length>1?'<div class="pfgeq num" id="pf_geq">'+esc(pfGeq(g))+'</div>':'')+'</div>';
   return uiScreen({body:body,bar:bar,right:right});
+}
+/* The unit at the end of the amount: its name, without a weight it carries in
+   brackets — the line under the amount says the grams. */
+function pfUnitShort(n){
+  const s=unitShown(n), m=/^(.*?)\s*\(\d[^)]*\)$/.exec(s);
+  return tr(m?m[1]:s);
+}
+/* "= 280 г": what the amount comes to, for any unit that is not grams or millilitres. */
+function pfGeq(g){
+  const u=PFU&&PFST?PFU[Math.min(PFST.u,PFU.length-1)]:null;
+  return!u||u.n==='г'||u.n==='мл'||!(g>0)?'':t('food.geq',{g:fmtNum(fnum(g))}); // cyr-ok the stored names of the gram and millilitre units (data, never shown)
+}
+/* Every unit the food has, the one in use ticked: a short choice, no typing. */
+function pfUnitSheet(){
+  if(!PFU||!PFST)return;
+  if(typeof padClose==='function')padClose();
+  sheet('<h3>'+esc(t('food.unitTitle'))+'</h3><div class="pfwsh">'+uiList(PFU.map(function(x,i){
+    const on=i===PFST.u;
+    return uiRow({cls:'pfwrow',raw:true,label:esc(tr(unitShown(x.n))),onclick:'pfUnitPick('+i+')',attr:'data-u="'+i+'" aria-pressed="'+on+'"',
+      end:'<span class="pftick">'+(on?icon('check',18):'')+'</span>'})}))+'</div>');
+}
+function pfUnitPick(i){
+  closeSheet();pfPickUnit(i);
+  const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
 }
 function pfSource(f){
   return f.src==='recipe'?t('food.rcSrc'):tr(SRC_N[f.src]||(f.code?'Open Food Facts':'Свій продукт'));
 }
-const pfAddLabel=()=>t('food.addAtT',{time:hmOf(PFST&&PFST.t!=null?PFST.t:minsNow())});
 /* ---------- when it was eaten (Ivan, 14 Dec: "по кліку на той час повинна
    бути вибірка. Чи на зараз, чи на якийсь інший час, чи у сніданок, вечерю,
    обід, чи та інший прийом") ----------
@@ -1852,7 +1884,6 @@ function pfWhenText(){
 }
 function pfWhenPaint(){
   const v=$('#pf_tv'); if(v)v.textContent=pfWhenText();
-  const b=$('#pf_add'); if(b&&!rcPicking())b.textContent=pfAddLabel();
   /* the amount is what is left to say: the pad comes back on it */
   const q=$('#pf_q'); if(q&&typeof padOpen==='function')padOpen(q);
 }
@@ -1892,11 +1923,13 @@ function pfWhenTimeDone(){
   PFST.w='time';PFST.mid=null;PFST.t=Math.min(23,dtIdx('pfw_h'))*60+Math.min(59,dtIdx('pfw_m'));
   closeSheet();pfWhenPaint();
 }
-/* Full composition: the pad steps aside and the folded section opens. */
+/* Full composition: the pad steps aside and the page goes to the section,
+   opening it if it was folded on this visit — never folding it. */
 function pfFullComp(){
   if(typeof padClose==='function')padClose();
   const d=document.querySelector('.pfnut'); if(!d)return;
-  d.open=true; d.scrollIntoView({block:'start'});
+  if(!d.open)d.open=true;
+  d.scrollIntoView({block:'start'});
 }
 /* What else can be done to this food. A product from a shop's database
    whose numbers are wrong is corrected under its own code; one that turned
@@ -2039,7 +2072,16 @@ function pfMore(g){
         (ref?'<span class="nutbar"><i style="width:'+Math.min(100,pct*100)+'%;background:'+GC[gr[0]]+'"></i></span>':'')+'</div>';
     });
   });
-  return h+'<p class="tiny dim" style="margin-top:14px">Норми — добові орієнтири для дорослих (DRI, США/Канада); амінокислоти — ВООЗ на кг ваги. Це довідка, не ціль.</p>';
+  return h;
+}
+/* Ivan, 14 Dec: "Має бути відкритим по дефолту завжди" — the full composition
+   opens with the food every time. Folding it lasts for this visit only (PFST
+   is made anew when a food opens) and is never stored. */
+function pfNutToggle(d){if(PFST)PFST.nutShut=!d.open}
+/* The fine print under the list, behind the (i) on the section title. */
+function pfDriInfo(){
+  if(typeof padClose==='function')padClose();
+  sheet('<h3>'+esc(t('food.driTitle'))+'</h3><p class="dim">'+esc(t('food.driBody'))+'</p>');
 }
 function pfKg(){try{return trendAt(trendSeries(30),today())||null}catch(e){return null}}
 /* Sex is stored as 'm' or 'f' — store.js has SEX() for exactly this, and
@@ -2079,6 +2121,7 @@ function pfCalc(){
   const g=pfGrams();
   const b=$('#pf_body'); if(b)b.innerHTML=tr(pfBody(g));
   const m=$('#pf_more'); if(m)m.innerHTML=tr(pfMore(g));
+  const e=$('#pf_geq'); if(e)e.textContent=pfGeq(g);
 }
 /* Switching unit keeps the amount meaningful: 150 g → 1 portion, not 150 portions. */
 function pfPickUnit(i){
@@ -2086,7 +2129,9 @@ function pfPickUnit(i){
   unitChipsMark(i);
   /* Through tr() like the rest of the page: textContent skips the render
      pass, so switching back to grams showed "г" in an English page. */
-  const l=$('#pf_ul'); if(l)l.textContent=tr(unitShown(PFU[i].n));
+  const b=$('#pf_ub'), l=$('#pf_ul');
+  if(l)l.textContent=b?pfUnitShort(PFU[i].n):tr(unitShown(PFU[i].n));
+  if(b)b.setAttribute('aria-label',t('food.unitOf',{unit:tr(unitShown(PFU[i].n))}));
   pfUnit();
 }
 function pfUnit(){

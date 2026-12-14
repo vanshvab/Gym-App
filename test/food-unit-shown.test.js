@@ -24,15 +24,19 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     const pg=P.page, ev=(f,a)=>pg.evaluate(f,a), settle=()=>pg.waitForTimeout(350);
     const serving=lang==='uk'?'порція (140 г)':'serving (140 g)';
     await ev(r=>{ST.food.log=[];save();NAV=[];setTab('food');render();FMEAL=null;FMEALT=null;FHOUR=null;openPortion(offFood(r))},RAW);await settle();
-    await t(lang+': the serving chip and the amount field say "'+serving+'", no Latin g after a number in Ukrainian',async()=>{
-      const r=await ev(()=>({chips:[...document.querySelectorAll('.fdunits .k-chip')].map(b=>b.textContent.trim()),unit:document.querySelector('#pf_ul').textContent}));
-      eq(r.chips[1],serving,'chip');
-      eq(r.unit,serving,'field');
-      if(lang==='uk'&&r.chips.concat(r.unit).some(x=>/\dg\b/.test(x)))throw new Error('Latin g: '+JSON.stringify(r));
+    /* Since Ivan's option A (14 Dec) the units are listed in the Unit sheet, and the amount's own unit button
+       names the one in use (its grams on the line under it). */
+    await t(lang+': the Unit sheet and the unit button say "'+serving+'", no Latin g after a number in Ukrainian',async()=>{
+      await ev(()=>pfUnitSheet());await settle();
+      const r=await ev(()=>({rows:[...document.querySelectorAll('#scrim [data-u] .k-label')].map(b=>b.textContent.trim()),unit:document.querySelector('#pf_ub').getAttribute('aria-label')}));
+      await ev(()=>closeSheet());await settle();
+      eq(r.rows[1],serving,'sheet row');
+      eq(r.unit,(lang==='uk'?'Одиниця: ':'Unit: ')+serving,'button');
+      if(lang==='uk'&&r.rows.concat(r.unit).some(x=>/\dg\b/.test(x)))throw new Error('Latin g: '+JSON.stringify(r));
     });
     await t(lang+': switching units and back says it the same way',async()=>{
       await ev(()=>{pfPickUnit(0);pfPickUnit(1)});await settle();
-      eq(await ev(()=>document.querySelector('#pf_ul').textContent),serving);
+      eq(await ev(()=>document.querySelector('#pf_ub').getAttribute('aria-label')),(lang==='uk'?'Одиниця: ':'Unit: ')+serving);
     });
     await t(lang+': the entry keeps the unit as the source named it, and the diary shows it the language\'s way',async()=>{
       await ev(()=>{pfPickUnit(1);savePortion()});await settle();

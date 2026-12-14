@@ -3627,6 +3627,20 @@
   "block": "plans",
   "view": "як є"
  },
+ "portion-full|button|About the daily references": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
+ },
+ "portion-full|button|Add": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "вдосконалити"
+ },
  "portion-full|button|Add at #": {
   "tab": "food",
   "mode": "log",
@@ -3669,6 +3683,13 @@
   "block": "portion",
   "view": "вдосконалити"
  },
+ "portion-full|button|Unit: serving (# g)": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
+ },
  "portion-full|button|g": {
   "tab": "food",
   "mode": "log",
@@ -3704,6 +3725,20 @@
   "block": "portion",
   "view": "як є"
  },
+ "portion|button|About the daily references": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
+ },
+ "portion|button|Add": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "вдосконалити"
+ },
  "portion|button|Add at #": {
   "tab": "food",
   "mode": "log",
@@ -3738,6 +3773,13 @@
   "screen": "portion",
   "block": "portion",
   "view": "вдосконалити"
+ },
+ "portion|button|Unit: ml": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "portion",
+  "block": "portion",
+  "view": "новий"
  },
  "portion|button|g": {
   "tab": "food",
@@ -3983,6 +4025,62 @@
   "screen": "codeSheet",
   "block": "enter code",
   "view": "як є"
+ },
+ "sheet:food dri|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfDriInfo",
+  "block": "food dri",
+  "view": "новий"
+ },
+ "sheet:food unit pack|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit pack",
+  "view": "новий"
+ },
+ "sheet:food unit pack|button|g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit pack",
+  "view": "новий"
+ },
+ "sheet:food unit pack|button|pack (# g)": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit pack",
+  "view": "новий"
+ },
+ "sheet:food unit pack|button|serving (# g)": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit pack",
+  "view": "новий"
+ },
+ "sheet:food unit|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit",
+  "view": "новий"
+ },
+ "sheet:food unit|button|g": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit",
+  "view": "новий"
+ },
+ "sheet:food unit|button|ml": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "pfUnitSheet",
+  "block": "food unit",
+  "view": "новий"
  },
  "sheet:food when time|button|Close": {
   "tab": "food",
