@@ -1,20 +1,11 @@
 {
  "next": 75,
- "tickets": [
-  {
-   "n": 74,
-   "id": "vm-16651-1797231502788",
-   "who": "vm:16651",
-   "head": "5e65df5a237114f4ef0a388840b1bae390bd8ac9",
-   "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
-   "subject": "docs/team: nutrition (A2) handoff",
-   "at": 1797231503912
-  }
- ],
+ "tickets": [],
  "holder": {
   "id": "vm-16651-1797231502788",
   "who": "vm:16651",
-  "at": 1797232258480
+  "at": 1797232264798,
+  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
  },
  "results": {
   "vm-16949-1797176705596": {
@@ -28,12 +19,6 @@
    "subject": "Technique videos, batch 1: 159 of 639 movements get a YouTube clip matched by eye (rule 12: oEmbed author and title, then frames against the catalogue description; how and date per entry) - Renaissance Periodization app clips, PureGym demonstrations, Jeff Nippard RDL chapter - in domain/exercise-videos.js. The card shows our own placeholder; only a tap loads the muted, inline youtube-nocookie player in the same 16:9 box; offline it says it needs the internet. CSP frame-src for youtube-nocookie in worker/headers.js, _headers and SECURITY.md (Security zone, touched only to allow the player); privacy page names YouTube in both languages. Touches none of catalog.js, ex-images.js, garmin-ex.js. test/exercise-videos.test.js: shape incl. how, catalogue ids, agreed channels, player URL, coverage floor 159/639 with reasons, no request before the tap, no layout shift, offline, en/uk; mutation-checked.",
    "state": "pushed",
    "sha": "e8983db45f49157acccecf68281fd163ce06949e"
-  },
-  "vm-13781-1797177190906": {
-   "at": 1797179495627,
-   "subject": "Crew look: the look picker is the app's one switch (kit uiSeg, plain value form with icons) instead of uiScope, which c9ceb4c turned into the pinned mode switch; spaced from the list under it (.cl-pick). The hand-over test now looks for the shared switch (k-seg, role=tablist) - it went red after the rebase on c9ceb4c, which is how this was found.",
-   "state": "pushed",
-   "sha": "73bfae02766d8dc443e684d0936cc7b37426e6e9"
   },
   "vm-13705-1797177620277": {
    "at": 1797181227019,
@@ -315,6 +300,12 @@
    "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
    "state": "pushed",
    "sha": "d57462397611117f095e85d244d67e725157d931"
+  },
+  "vm-16651-1797231502788": {
+   "at": 1797232264798,
+   "subject": "docs/team: nutrition (A2) handoff",
+   "state": "dropped",
+   "log": "Does not apply on main (d574623):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nAuto-merging public/js/data/strings/food.js\nCONFLICT (content): Merge conflict in public/js/data/strings/food.js\nAuto-merging public/js/domain/nutrition.js\nAuto-merging public/js/ui/screen-food.js\nerror: could not apply 9c2196f... Adaptive expenditure: blend the estimate and the measurement from day 3, one readiness rule\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
  },
  "verdicts": {
