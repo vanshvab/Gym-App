@@ -2,15 +2,6 @@
  "next": 80,
  "tickets": [
   {
-   "n": 76,
-   "id": "vm-23914-1797234624323",
-   "who": "vm:23914",
-   "head": "403d1be94743b30bedde1a4e16dbbac009fd08ab",
-   "base": "59c65586c1da151f40a0c6d70e32d0155c8c650b",
-   "subject": "Design decision: where day status and the cycle live (Ivan, 13 Dec: 'the cycle must be in a convenient place, same as illness and alcohol'). docs/team/specs/day-status-placement.md: on Today, right under the header, one 'How are you today?' chip row - dayStatusRow({where}) from 🏋2's day-status layer: Sick, Alcohol, Bad sleep, then Period and Symptoms registered by 🌸 for people with cycle tracking on; one tap sets today's status, a tap on the filled chip opens its full-screen page with Better/End; dayStatusNotice() lists what changed. Then the tile grid with 🌸's cycleTile() (day of cycle, next period as a range, opens the cycle screen; null without tracking or data). The same row in the logger and the food diary. Nothing in More, no sheets. Hooks, owners, privacy and each owner's tests (one tap measured by Playwright). tile-grid.md points Today at both.",
-   "at": 1797234626546
-  },
-  {
    "n": 77,
    "id": "vm-16263-1797235955352",
    "who": "vm:16263",
@@ -41,16 +32,10 @@
  "holder": {
   "id": "vm-23914-1797234624323",
   "who": "vm:23914",
-  "at": 1797237935863,
+  "at": 1797237939316,
   "doing": "pushing #76"
  },
  "results": {
-  "vm-16949-1797176705596": {
-   "at": 1797179495627,
-   "subject": "Health Today strip: it keeps its card across any redraw nobody tapped for (the strip had no id, so render() could not restore its scroll: it jumped back to the first card after a sync), the previous card is never cut at the left edge, every card shows title, figure and a self-naming action (Weight / 84.2 kg / Log weight), the strip is 82 px (Ivan, P0, 12 Dec)",
-   "state": "pushed",
-   "sha": "ff88e14751a94574a15a7c1bbb79e19b1e4a397d"
-  },
   "vm-13705-1797177620277": {
    "at": 1797181227019,
    "subject": "Timing tests get the machine alone instead of being retried: tr-engine and logger-keyboard are @serial. Both went red in merge-queue batches and green alone (12 Dec): tr-engine holds the trie walk to 400 ms at 4x CPU, logger-keyboard reads the scroll glide frame by frame - next to two other browsers they measured the load, not the app. A budget relative to a baseline in the same page was measured and is not stable under load either (walk/baseline 5 to 16 with three CPU burners), so the measurement moves instead: a test that writes '@serial: <why>' at the start of a line in its first lines runs after the parallel ones, one at a time, with nothing beside it; its assertions are unchanged and it runs once (no green-on-retry, decision 12 Dec 01:38). test/run-tests-serial.test.js (4, the real runner on probe files): two @serial files each start only after every other file ended and never beside each other, unmarked files still overlap, a failing @serial file is reported once, both tests carry the mark; mutations no serial lane and the serial files run together each red. CLAUDE.md: the rule in Before pushing.",
@@ -343,6 +328,12 @@
    "subject": "A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2",
    "state": "dropped",
    "log": "Does not apply on main (d5746239):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nerror: could not apply 64cad02a... A true single is its own 1RM: 125 kg x 1 at no reserve reads 125.0, not 129.2\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
+  },
+  "vm-23914-1797234624323": {
+   "at": 1797237939316,
+   "subject": "Design decision: where day status and the cycle live (Ivan, 13 Dec: 'the cycle must be in a convenient place, same as illness and alcohol'). docs/team/specs/day-status-placement.md: on Today, right under the header, one 'How are you today?' chip row - dayStatusRow({where}) from 🏋2's day-status layer: Sick, Alcohol, Bad sleep, then Period and Symptoms registered by 🌸 for people with cycle tracking on; one tap sets today's status, a tap on the filled chip opens its full-screen page with Better/End; dayStatusNotice() lists what changed. Then the tile grid with 🌸's cycleTile() (day of cycle, next period as a range, opens the cycle screen; null without tracking or data). The same row in the logger and the food diary. Nothing in More, no sheets. Hooks, owners, privacy and each owner's tests (one tap measured by Playwright). tile-grid.md points Today at both.",
+   "state": "pushed",
+   "sha": "4b1657f61193cc6cfff509aeac898e761b9a9c80"
   }
  },
  "verdicts": {
