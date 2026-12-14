@@ -36,7 +36,9 @@
 
    Audit, 14 Dec (Ivan: check every exercise, nothing invented): all 206
    entries checked again the same way; 11 showed another variant and were
-   taken out to EXVID_NONE with what the clip showed. The verdict for each
+   taken out to EXVID_NONE with what the clip showed; two of
+   them matched a movement of their own exactly and moved there (the
+   kettlebell goblet clip, the one-arm cable rear delt clip). The verdict for each
    id is in test/fixtures/video-check.json, and the test holds EXVID to
    exactly that file's 'ok' set.
 
@@ -144,6 +146,7 @@ const EXVID={
   s_jump_squat:{videoId:'BRfxI2Es2lE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Jump Squat"},
   s_jumping_jack:{videoId:'ttVmvj88Zwc',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Jumping Jacks"},
   s_jumping_lunge:{videoId:'O-rntsAALBo',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do Jumping Lunges"},
+  s_kettlebell_goblet_squat:{videoId:'zBV3ceGyAxw',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-14',how:'title+frames',title:"How To Do A Goblet squat"},
   s_kettlebell_swing:{videoId:'6A0yJetx7hg',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Kettlebell Swing Correctly"},
   s_knee_push_up:{videoId:'X9sGmsGYYE0',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Press Up From Knees (Modified Press Up)"},
   s_landmine_chest_press:{videoId:'6sH6vyWduNU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A Landmine Chest Press"},
@@ -202,6 +205,7 @@ const EXVID={
   s_seated_overhead_press:{videoId:'IuzRCN6eG6Y',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Seated Barbell Shoulder Press"},
   s_side_plank:{videoId:'KzEakx0Oja8',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Side Plank"},
   s_single_arm_cable_pushdown:{videoId:'Cp_bShvMY4c',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-13',how:'title+frames',title:"Cable Single Arm Pushdown"},
+  s_single_arm_cable_rear_delt_fly:{videoId:'er15V96hG5U',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-14',how:'title+frames',title:"How To Do Cable Rear Delt Flyes"},
   s_single_arm_dumbbell_row:{videoId:'DMo3HJoawrU',start:0,end:0,channel:'rp',lang:'en',checked:'2026-12-11',how:'title+frames',title:"Single Arm Supported Dumbbell Row"},
   s_single_arm_kettlebell_swing:{videoId:'sxtfgmzhXvE',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-13',how:'title+frames',title:"How To Do A One Arm Kettlebell Swing"},
   s_single_arm_lat_pulldown:{videoId:'LPahgWM7eUU',start:0,end:0,channel:'pg',lang:'en',checked:'2026-12-11',how:'title+frames',title:"How To Do Single Lat Pulldowns"},

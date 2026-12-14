@@ -38,9 +38,10 @@ const byId={};CAT.forEach(e=>byId[e.id]=e);
    PureGym demonstrations), 195 after the audit of 14 Dec (Ivan: "Треба
    перевірити кожну вправу ... І нічого не треба фантазувати" — check every
    exercise, invent nothing): 11 clips showed another variant and were taken
-   out. A later batch raises this number in the same commit; only an audit
+   out; two of them were the exact movement of another card and moved there (197).
+   A later batch raises this number in the same commit; only an audit
    that finds a wrong clip lowers it, and then the manifest below says why. */
-const FLOOR=195;
+const FLOOR=197;
 /* The audit's verdict for every entry, looked at by eye (oEmbed + frames). */
 const CHECK=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','video-check.json'),'utf8'));
 const TODAY=new Date().toISOString().slice(0,10);

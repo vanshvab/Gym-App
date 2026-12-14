@@ -431,6 +431,11 @@
    "videoId": "O-rntsAALBo",
    "verdict": "ok"
   },
+  "s_kettlebell_goblet_squat": {
+   "videoId": "zBV3ceGyAxw",
+   "verdict": "ok",
+   "note": "the clip taken off Goblet Squat: a kettlebell held by the horns at the chest, exactly this card; oEmbed 200, PureGym"
+  },
   "s_kettlebell_swing": {
    "videoId": "6A0yJetx7hg",
    "verdict": "ok"
@@ -677,6 +682,11 @@
   "s_single_arm_cable_pushdown": {
    "videoId": "Cp_bShvMY4c",
    "verdict": "ok"
+  },
+  "s_single_arm_cable_rear_delt_fly": {
+   "videoId": "er15V96hG5U",
+   "verdict": "ok",
+   "note": "the clip taken off Cable Rear Delt Fly: standing side-on to one cable, one hand sweeping out and back across the body, exactly this card; oEmbed 200, PureGym"
   },
   "s_single_arm_dumbbell_row": {
    "videoId": "DMo3HJoawrU",
