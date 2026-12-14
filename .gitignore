@@ -1,4 +1,8 @@
 
-# Agent worktrees — tooling scratch, never part of the app
-.claude/
+# Claude Code: settings.json, agents/ and hooks/ are the team's (docs/team/claude-code-migration.md);
+# everything else under .claude/ (settings.local.json, agent worktrees) stays local
+.claude/*
+!.claude/settings.json
+!.claude/agents/
+!.claude/hooks/
 __pycache__/
