@@ -97,6 +97,18 @@ function viewSearch(p){
 }
 let SEARCH_ID=null, SEARCH_P={};
 
+/* A redraw of the search that is open keeps the list where it was. The
+   results scroll inside #sres, not the page, so render()'s own keeping of
+   the page's offset never reached them: a + on a food below the fold logged
+   it, redrew, and threw the list back to its top (Ivan, 14 Dec: "щоб екран
+   не перекидав користувача доверху, а залишав там само"). render() takes
+   this before it draws and calls what it returns once the new page is in. */
+function searchKeep(){
+  const b=$('#sres'), id=SEARCH_ID; if(!b)return null;
+  const y=b.scrollTop; if(!(y>0))return null;
+  return function(){const n=$('#sres');if(n&&SEARCH_ID===id&&Math.abs(n.scrollTop-y)>=1)n.scrollTop=y};
+}
+
 function closeSearch(){
   const i=$('#sq'); if(i)i.blur();
   back();
