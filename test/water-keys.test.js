@@ -26,8 +26,8 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
     await t(lang+': card title and the in-force line',async()=>{
       const p=await boot({lang,seed:'lifter',state:"setWaterOn(true);setWaterGoal(2950);setWaterServe(250);"});
       if(!p){console.log('SKIP no browser');return}
-      await p.screen("TAB='food';NAV=[];FDAY=null",'.wbot');
-      const head=await p.page.evaluate(()=>document.querySelector('.wcard .sectitle, .sectitle')?.textContent.trim());
+      await p.screen("TAB='food';NAV=[];FDAY=null",'.wcard');
+      const head=await p.page.evaluate(()=>document.querySelector('.wcard .wttl')?.textContent.trim());
       ok(head===title,'title '+head);
       await p.page.evaluate('waterSheet()');
       const norm=s=>s.replace(/[  ]/g,' ');
