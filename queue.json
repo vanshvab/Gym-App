@@ -11,15 +11,6 @@
    "at": 1797235959116
   },
   {
-   "n": 78,
-   "id": "vm-8170-1797237312336",
-   "who": "vm:8170",
-   "head": "8657804ca34ae5159cadc54f16247e8e0bbcdf1f",
-   "base": "d57462397611117f095e85d244d67e725157d931",
-   "subject": "docs/team: nutrition (A2) handoff",
-   "at": 1797237313457
-  },
-  {
    "n": 79,
    "id": "vm-24006-1797237815648",
    "who": "vm:24006",
@@ -32,15 +23,10 @@
  "holder": {
   "id": "vm-24006-1797237815648",
   "who": "vm:24006",
-  "at": 1797237948001
+  "at": 1797237955014,
+  "doing": "taking the old lock too (ship-lock), so an older ship.sh cannot push in between"
  },
  "results": {
-  "vm-13705-1797177620277": {
-   "at": 1797181227019,
-   "subject": "Timing tests get the machine alone instead of being retried: tr-engine and logger-keyboard are @serial. Both went red in merge-queue batches and green alone (12 Dec): tr-engine holds the trie walk to 400 ms at 4x CPU, logger-keyboard reads the scroll glide frame by frame - next to two other browsers they measured the load, not the app. A budget relative to a baseline in the same page was measured and is not stable under load either (walk/baseline 5 to 16 with three CPU burners), so the measurement moves instead: a test that writes '@serial: <why>' at the start of a line in its first lines runs after the parallel ones, one at a time, with nothing beside it; its assertions are unchanged and it runs once (no green-on-retry, decision 12 Dec 01:38). test/run-tests-serial.test.js (4, the real runner on probe files): two @serial files each start only after every other file ended and never beside each other, unmarked files still overlap, a failing @serial file is reported once, both tests carry the mark; mutations no serial lane and the serial files run together each red. CLAUDE.md: the rule in Before pushing.",
-   "state": "pushed",
-   "sha": "95782242739f03b3a6190a292615fba39c6bbea0"
-  },
   "vm-32255-1797178373471": {
    "at": 1797181227020,
    "subject": "T50: a guide written week by week comes in as what it is, not 48 separate days. domain/program-format.js is the prototype's format.js (design/redesign/prototype/program-format) moved unchanged inside one name, PROGF (its helpers would clash with app globals): readers, normalize, compat, style, weekView; the sameAs pass factored into link(). Added for the import: fromDays (the reader's days with block/week/deload/restAfter -> the program shape), summary (the check screen's numbers), blockPlan (a block as the app's mesocycle: days of its first working week, the author's sets per working week (wk) and deload (dlw), the reserve from the written RPE; fits=false with the week where movements change). The AI schema (domain/import-structure.js) and prompt (worker/import-ai.js, 🛡 zone, minimal: the reader must be told to keep weeks; cache key v3) carry block, week, deload, restAfter per day and rpeLast, technique per row - all optional, old answers still valid. data/program-import.js keeps them through the parts merge (a block title printed once carries to later parts), piFromStructure and programDraft; draftToPlan turns each block into ONE mesocycle (weeks = working weeks, wk/dlw, startRIR/endRIR) and later blocks into a queue; the check screen gets an 'In the document' card and 'Week n' on each day. 🏋 zone, minimal and needed for the written sets to reach the mesocycle: domain/meso.js newMeso uses a slot's wk/dlw while week 1 reads as written; ui/screen-meso.js planState carries weeks/startRIR/endRIR/queue; ui/screen-onboard.js runStartNow files queued blocks as switched-off plans in the same folder. Tests: test/program-format.test.js (check.js's hand-worked reader cases, a 12-week guide = 12 weeks/48 trainings/144 rows/1 deload, blockPlan wk 3,3,4,4,4,5,5,5,5,6,6 dlw 2 RIR 3->1, sameAs, two blocks, a movement change does not fit, 3 000 random programs as a property); test/program-weeks-import.test.js (real app + real Worker, en/uk: hand-built 12-week PDF -> check screen 12/48/144/1 mesocycle, plan 4 days x 11 weeks, started mesocycle ws/dl/rirs, reload, second device from the server, two blocks -> queue) - red on the old code with 48 days; pdf-long-import: block carry-over. Mutations (wk ignored, wk from week 1, no carry-over, no queue) each turn tests red. test/pdf-make.js: the hand-built PDF shared by the import tests.",
@@ -333,6 +319,12 @@
    "subject": "Design decision: where day status and the cycle live (Ivan, 13 Dec: 'the cycle must be in a convenient place, same as illness and alcohol'). docs/team/specs/day-status-placement.md: on Today, right under the header, one 'How are you today?' chip row - dayStatusRow({where}) from 🏋2's day-status layer: Sick, Alcohol, Bad sleep, then Period and Symptoms registered by 🌸 for people with cycle tracking on; one tap sets today's status, a tap on the filled chip opens its full-screen page with Better/End; dayStatusNotice() lists what changed. Then the tile grid with 🌸's cycleTile() (day of cycle, next period as a range, opens the cycle screen; null without tracking or data). The same row in the logger and the food diary. Nothing in More, no sheets. Hooks, owners, privacy and each owner's tests (one tap measured by Playwright). tile-grid.md points Today at both.",
    "state": "pushed",
    "sha": "4b1657f61193cc6cfff509aeac898e761b9a9c80"
+  },
+  "vm-8170-1797237312336": {
+   "at": 1797237955014,
+   "subject": "docs/team: nutrition (A2) handoff",
+   "state": "dropped",
+   "log": "Does not apply on main (4b1657f):\nAuto-merging docs/science/sources.md\nCONFLICT (content): Merge conflict in docs/science/sources.md\nerror: could not apply 00adae8... Adaptive expenditure: blend the estimate and the measurement from day 3, one readiness rule\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\n"
   }
  },
  "verdicts": {
