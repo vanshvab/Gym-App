@@ -3,9 +3,9 @@
   "re": "^[D-Kd-k]",
   "label": "D–K: movements whose English name starts with D to K"
  },
- "auditor": "🔎2, catalogue audit D–K",
- "checked": "2026-12-11",
- "how": "both frames of every folder looked at by eye, at the pinned commit; a photo is kept only when it shows the same movement, position, grip, number of working limbs and class of equipment",
+ "auditor": "Claude Code audit 14 Dec",
+ "checked": "2026-12-14",
+ "how": "both frames looked at against catalogue row and technique text",
  "source": "free-exercise-db (public domain) @ f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5",
  "items": {
   "s_incline_barbell_press": {
@@ -21,8 +21,10 @@
    "verdict": "ok"
   },
   "s_dip": {
-   "photo": "Parallel_Bar_Dip",
-   "verdict": "ok"
+   "photo": "Dips_-_Chest_Version",
+   "verdict": "replaced",
+   "was": "Parallel_Bar_Dip",
+   "note": "was: low bars with the feet on the floor in both frames, a foot-supported dip; now hanging on the bars, legs off the floor, leaning forward"
   },
   "s_front_squat": {
    "photo": "Front_Barbell_Squat",
@@ -150,8 +152,10 @@
    "verdict": "ok"
   },
   "s_kettlebell_row": {
-   "photo": "Alternating_Kettlebell_Row",
-   "verdict": "ok"
+   "photo": "One-Arm_Kettlebell_Row",
+   "verdict": "replaced",
+   "was": "Alternating_Kettlebell_Row",
+   "note": "was: two kettlebells, an alternating bent-over row; now one kettlebell, one arm"
   },
   "s_inverted_row": {
    "photo": "Inverted_Row",
@@ -199,7 +203,8 @@
   },
   "s_kettlebell_press": {
    "photo": "Alternating_Kettlebell_Press",
-   "verdict": "ok"
+   "verdict": "ok",
+   "note": "two bells, one pressed overhead while the other stays racked; the pressing arm is this movement"
   },
   "s_front_raise": {
    "photo": "Front_Dumbbell_Raise",
@@ -269,7 +274,7 @@
   "s_farmers_walk": {
    "photo": "Farmers_Walk",
    "verdict": "ok",
-   "note": "farmer handles in the photo; same carry"
+   "note": "farmer's walk handles, carried like heavy dumbbells; same movement"
   },
   "s_dead_hang": {
    "photo": null,
@@ -288,9 +293,10 @@
    "verdict": "ok"
   },
   "s_goblet_squat": {
-   "photo": "Goblet_Squat",
-   "verdict": "ok",
-   "note": "kettlebell in the photo; same hold and squat"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Goblet_Squat",
+   "note": "a kettlebell held by the horns: that is the Kettlebell Goblet Squat; no dumbbell goblet squat in the set"
   },
   "s_dumbbell_squat": {
    "photo": "Dumbbell_Squat",
@@ -394,9 +400,10 @@
    "verdict": "ok"
   },
   "s_glute_focused_back_extension": {
-   "photo": "Hyperextensions_Back_Extensions",
-   "verdict": "ok",
-   "note": "plain 45-degree extension; same machine and range"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hyperextensions_Back_Extensions",
+   "note": "a plain back extension, flat back and feet straight, the same picture as Back Extension; the rounded upper back and turned-out feet are in neither frame"
   },
   "s_kettlebell_swing": {
    "photo": null,
@@ -418,7 +425,7 @@
   "s_donkey_calf_raise": {
    "photo": "Donkey_Calf_Raises",
    "verdict": "ok",
-   "note": "partner on the back in the photo; same position"
+   "note": "loaded by a partner on the back instead of the machine; same bent-over position"
   },
   "s_dumbbell_calf_raise": {
    "photo": "Standing_Dumbbell_Calf_Raise",
@@ -451,7 +458,8 @@
   },
   "s_hanging_knee_raise": {
    "photo": "Hanging_Leg_Raise",
-   "verdict": "ok"
+   "verdict": "ok",
+   "note": "knees bent to 90 degrees: the knee raise"
   },
   "s_dumbbell_side_bend": {
    "photo": "Dumbbell_Side_Bend",
@@ -472,8 +480,10 @@
    "verdict": "ok"
   },
   "s_dumbbell_external_rotation": {
-   "photo": "External_Rotation",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "External_Rotation",
+   "note": "lying on the side on a bench; this movement is seated with the elbow propped on the knee"
   },
   "s_internal_rotation": {
    "photo": "Cable_Internal_Rotation",
@@ -582,8 +592,10 @@
    "verdict": "ok"
   },
   "s_hang_clean": {
-   "photo": "Hang_Clean",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Hang_Clean",
+   "note": "only the hang: bar at the thighs, then lowered to the knees, which reads as a Romanian deadlift; the pull and the catch at the shoulders are in neither frame"
   },
   "s_hang_snatch": {
    "photo": "Hang_Snatch",
@@ -632,8 +644,10 @@
    "note": "file does not exist upstream (404), and a halo is another movement"
   },
   "s_kettlebell_clean": {
-   "photo": "Two-Arm_Kettlebell_Clean",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Two-Arm_Kettlebell_Clean",
+   "note": "two kettlebells cleaned to both shoulders; this movement is one kettlebell to one shoulder"
   },
   "s_kettlebell_curl": {
    "photo": null,
@@ -652,8 +666,10 @@
    "verdict": "ok"
   },
   "s_kettlebell_snatch": {
-   "photo": "One-Arm_Kettlebell_Snatch",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "One-Arm_Kettlebell_Snatch",
+   "note": "only the start of the lift: the bell hanging and the bell between the legs, which reads as a swing; the overhead finish is in neither frame"
   },
   "s_kipping_pull_up": {
    "photo": null,
@@ -662,8 +678,10 @@
    "note": "a strict pull-up"
   },
   "s_knee_raise_parallel_bars": {
-   "photo": "Knee_Hip_Raise_On_Parallel_Bars",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Knee_Hip_Raise_On_Parallel_Bars",
+   "note": "a captain's chair, forearms on the pads; this movement is held on straight arms on dip bars"
   },
   "s_kneeling_band_pulldown": {
    "photo": null,
@@ -684,8 +702,10 @@
    "note": "a dumbbell"
   },
   "s_kettlebell_thruster": {
-   "photo": "Kettlebell_Thruster",
-   "verdict": "ok"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_Thruster",
+   "note": "a kettlebell front squat: bells racked standing, then at the bottom; the press overhead is in neither frame"
   },
   "s_incline_dumbbell_squeeze_press": {
    "photo": null,
@@ -743,9 +763,10 @@
    "note": "no folder in free-exercise-db shows this movement"
   },
   "s_deficit_reverse_lunge": {
-   "photo": "Elevated_Back_Lunge",
-   "verdict": "added",
-   "note": "barbell in the photo; same lunge from a raised platform"
+   "photo": null,
+   "verdict": "removed",
+   "was": "Elevated_Back_Lunge",
+   "note": "a barbell on the back; this movement is done with dumbbells"
   },
   "s_hack_squat_calf_raise": {
    "photo": null,
@@ -793,14 +814,15 @@
    "note": "no folder in free-exercise-db shows this movement"
   },
   "s_elliptical": {
-   "photo": null,
-   "verdict": "none",
-   "note": "Elliptical_Trainer shows it, left to the cardio rows owner"
+   "photo": "Elliptical_Trainer",
+   "verdict": "added",
+   "note": "a man on an elliptical cross trainer, both frames"
   },
   "s_jump_rope": {
-   "photo": null,
-   "verdict": "none",
-   "note": "Rope_Jumping shows it, left to the cardio rows owner"
+   "photo": "Rope_Jumping",
+   "verdict": "added",
+   "note": "skipping a rope, both frames"
   }
- }
+ },
+ "previous": "🔎2, catalogue audit D–K, 2026-12-11 (verdicts kept where this check agrees)"
 }
