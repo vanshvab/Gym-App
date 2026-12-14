@@ -18,5 +18,25 @@ strings('water',{
   switchOff: ['Switch off', 'Вимкнути'],
   hintFromWeight: ['The reference from bodyweight — {ml} ml: 35 ml per kilogram. A starting point, not a norm — everyone\'s is different, and the field above counts for more than this estimate.', 'Орієнтир від ваги — {ml} мл: 35 мл на кілограм. Це початкова точка, а не норма: у кожного вона своя, і поле вище важить більше за цю оцінку.'],
   inForceYours: ['In force now: {ml} ml (yours)', 'Зараз у силі: {ml} мл (твоя)'],
-  inForceHint: ['In force now: {ml} ml (the reference)', 'Зараз у силі: {ml} мл (орієнтир)']
+  inForceHint: ['In force now: {ml} ml (the reference)', 'Зараз у силі: {ml} мл (орієнтир)'],
+  /* the card (Ivan, 14 Dec: option A, the back arrow and two amounts he can set, the gear for settings) */
+  figure: ['{v} of {g} {u}', '{v} з {g} {u}'],
+  unitL: ['L', 'л'],
+  undoLast: ['Undo last', 'Скасувати останнє'],
+  settings: ['Water settings', 'Налаштування води'],
+  added: ['+{v} {u}', '+{v} {u}'],
+  removed: ['−{v} {u}', '−{v} {u}'],
+  undo: ['Undo', 'Відмінити'],
+  /* the water screen behind the gear */
+  entries: ['Entries', 'Записи'],
+  noEntries: ['Nothing logged on this day yet', 'Цього дня ще нічого не записано'],
+  earlier: ['Logged before entries were kept', 'Записано раніше, одним числом'],
+  thisWeek: ['This week', 'Цей тиждень'],
+  setSec: ['Settings', 'Налаштування'],
+  quick1: ['Glass, {u}', 'Склянка, {u}'],
+  quick2: ['Bottle, {u}', 'Пляшка, {u}'],
+  another: ['Add another amount', 'Додати іншу кількість'],
+  delTitle: ['Delete this entry?', 'Видалити цей запис?'],
+  delBody: ['{v} {u} at {time} comes off the day.', '{v} {u} о {time} зникне з дня.'],
+  del: ['Delete', 'Видалити']
 });

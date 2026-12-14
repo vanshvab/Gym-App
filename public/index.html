@@ -412,26 +412,39 @@ main{padding-block:8px 44px;
 .soform .sofx.red.on{background:var(--bad);color:#fff}
 /* a state, not a look: whatever the element's own display, hidden wins */
 .soform .sohide{display:none!important}
-/* Water (ui/screen-water.js), variant A (Ivan, 13 Dec): one short card — the figure and a slim bar, one row of
-   taps, the week as one line of thin bars. Blue is for water only. */
-.wcard{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-4);padding-top:var(--sp-3);padding-bottom:var(--sp-2)}
-.whead{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);margin:calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0}
-.wttl{font-size:var(--fs-lg);font-weight:700}
-.wfig{margin-left:auto;font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
-.wfig b{font-size:var(--fs-lg);color:var(--fg);font-weight:700}
+/* Water (ui/screen-water.js), option A (Ivan, 14 Dec: «Цей, але з відкатом назад»): the title and the gear, the
+   figure against the goal with what is left, one capsule, one row — two amounts and the back arrow. The capsule is
+   the text colour and turns ok at the goal; it grows or shrinks from where it was when a tap changed it
+   (.fx, --p0 → --p), and under reduce-motion it simply stands at the new value. */
+.wcard{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-4);padding-top:var(--sp-3)}
+.whead{display:flex;align-items:center;gap:var(--sp-2);min-height:var(--tap);margin-right:calc(-1 * var(--sp-3))}
+.wttl{font-size:var(--fs-lg);font-weight:700;flex:1;min-width:0}
+.wgear{color:var(--fg-2)}
 .wcard .num{font-variant-numeric:tabular-nums}
-.wprog{display:flex;align-items:center;gap:var(--sp-3)}
-.wbar{flex:1;min-width:0;height:var(--meter-main);border-radius:var(--meter-r);background:var(--meter-track);overflow:hidden}
-.wbar i{display:block;height:100%;border-radius:inherit;background:var(--wdf,#3590f0)}
-.wbar.ok i{background:var(--ok)}
-.wsub{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:var(--fs-sm);color:var(--fg-2)}
-.wpill{flex:none;font-size:var(--fs-sm);color:var(--fg-2);white-space:nowrap}
+.wfig{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);min-width:0}
+.wnum{font-size:var(--fs-md);font-weight:500;color:var(--fg-2);white-space:nowrap;min-width:0}
+.wnum b{font-family:var(--font-brand);font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.02em;color:var(--fg)}
+.wpill{flex:none;font-size:var(--fs-sm);font-weight:500;color:var(--fg-2);white-space:nowrap}
 .wpill::first-letter{text-transform:uppercase}
 .wpill.ok{color:var(--ok);font-weight:600}
-.wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) var(--tap);gap:var(--sp-2)}
-.wbtns .btn{min-height:var(--tap);padding-left:var(--sp-2);padding-right:var(--sp-2);white-space:nowrap}
+.wbar{height:14px;border-radius:999px;background:var(--meter-track);overflow:hidden;margin:var(--sp-1) 0 var(--sp-3)}
+.wbar i{display:block;height:100%;width:calc(var(--p) * 100%);border-radius:inherit;
+  background:linear-gradient(180deg,var(--fg),color-mix(in srgb,var(--fg) 82%,transparent));
+  box-shadow:inset -3px 0 0 color-mix(in srgb,var(--fg) 60%,transparent)}
+.wbar.ok i{background:var(--ok);box-shadow:none}
+.wcard.fx .wbar i{animation:wfill .6s cubic-bezier(.22,.9,.24,1) both}
+@keyframes wfill{from{width:calc(var(--p0) * 100%)}to{width:calc(var(--p) * 100%)}}
+@media (prefers-reduced-motion:reduce){.wcard.fx .wbar i{animation:none}}
+.wbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--tap);gap:var(--sp-2)}
+.wbtns .btn{min-height:var(--tap);padding:0 var(--sp-2);gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wbtns .wic{padding:0;display:grid;place-items:center}
 .wbtns .wic:disabled,.wbtns .btn:disabled{opacity:.35}
+/* the water screen behind the gear: the week in a card of its own, the hints under the goal */
+.wscr .wweekc{padding:var(--sp-3) var(--sp-2) var(--sp-1)}
+.wscr .wsum{padding-left:var(--sp-2);padding-right:var(--sp-2)}
+.wscr .wentry .iconbtn.del{width:var(--tap);height:var(--tap)}
+.wscr .whint{font-size:var(--fs-sm);color:var(--fg-2);margin:0}
+.wscr .wfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 /* the week: a ring per day (variant A, Ivan 14 Dec), each column a 44 px button; a tapped day is a light chip */
 .wwk{display:flex;flex-direction:column;gap:0}
 .wweek{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}

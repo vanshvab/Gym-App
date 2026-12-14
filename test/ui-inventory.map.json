@@ -6716,6 +6716,118 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "water|button|Add another amount": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Delete": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Fri: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Mon: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Sat: # ml": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Sun: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Switch the tracker off": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Thu: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Tue: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|button|Wed: nothing logged": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|tab|fl oz": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|tab|ml": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|textbox|#": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|textbox|#w_serve": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
+ "water|textbox|#w_serve#": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
+ },
  "weeklyApplied|button|# photos": {
   "tab": "prog",
   "mode": null,

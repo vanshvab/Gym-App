@@ -26,6 +26,8 @@ const SCREENS=[
   ['activities: swim and run', "ST.activities=[];addAct({type:'swim',dist:1.4,dur:42,date:addDays(today(),-3)});addAct({type:'run',dist:8.3,dur:47,date:addDays(today(),-1)});addAct({type:'bike',dist:23.7,dur:70,date:addDays(today(),-5)});NAV=[{screen:'acts',params:{}}]"],
   ['my day',     "ST.profile.day={wk:{wake:450,meals:[480,780,1110,1260],sleep:1380},we:{wake:540,meals:[600,840,1200],sleep:1440},train:{days:[0,2,4],at:1080},at:1};NAV=[{screen:'day',params:{}}]"],
   ['body',       "NAV=[{screen:'body',params:{}}]"],
+  /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
+  ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   ['photo compare', "ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'bpCmp',params:{}}]"],
   ['photo AI consent', "ST.profile.sex='m';ST.profile.born=1995;ST.settings.bfAiOn=false;NAV=[{screen:'bfAi',params:{}}]"],
   ['photo AI on',    "ST.profile.sex='m';ST.profile.born=1995;ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];ST.profile.bfAi=[{id:'a1',date:'2026-11-29',pose:'front',prev:'2026-11-01',lo:13,hi:17,conf:'medium',comparable:true,trend:'leaner',notes:[],at:1},{id:'a2',date:'2026-11-01',pose:'front',prev:null,lo:15,hi:19,conf:'low',comparable:null,trend:null,notes:[],at:1}];ST.settings.bfAiOn=true;NAV=[{screen:'bfAi',params:{}}]"],
@@ -145,7 +147,6 @@ const LANG_SHEETS=[
   ['filter: a muscle group',"window.__exm='arms';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','m')"],
   ['filter: equipment',     "window.__exm='';window.__exeq='';NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','eq')"],
   ['filter: an equipment group',"window.__exeq=EQ_GROUPS[0].eq[0];NAV=[{screen:'exList',params:{}}];render();fltOpen('ex','eq')"],
-  ['water',                 "TAB='food';NAV=[];waterSheet()"],
   ['first food is junk',    "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'liquid',kcal:139,protein:150,meals:4}))"],
   ['first sweet is junk',   "TAB='food';NAV=[];ST.food.log=[];junkSheet(junkFirstTip({kind:'sweet',kcal:520,protein:150,meals:4}))"],
   ['superset', "ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));ssSheet(0)"],

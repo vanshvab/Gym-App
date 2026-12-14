@@ -31,12 +31,14 @@ async function run(lang){
   const p=await boot({lang,seed:'lifter',state:SEED});
   if(!p)return null;
   const o={lang};
-  await p.screen("TAB='food';NAV=[]",'.wweek');
-  await p.sheet('waterSheet()','#w_goal');
-  o.w0=await idle(p);
-  await typeInto(p,'#w_goal','2600'); o.w1=await idle(p);
-  await typeInto(p,'#w_goal','2500'); o.w2=await idle(p);
-  await p.page.evaluate('closeSheet()');
+  /* the water settings are a screen behind the card's gear since 14 Dec (they take typing) */
+  await p.screen("TAB='food';NAV=[]",'.wcard .wgear');
+  await p.screen("waterOpen()",'.wscr #w_goal');
+  const idleW=()=>p.page.evaluate(()=>{const b=document.querySelector('.k-screen [data-save]');return b?b.classList.contains('k-idle'):null});
+  o.w0=await idleW();
+  await typeInto(p,'#w_goal','2600'); o.w1=await idleW();
+  await typeInto(p,'#w_goal','2500'); o.w2=await idleW();
+  await p.screen("NAV=[]",'.wcard');
   await p.sheet('goalsSheet()','#g_k');
   o.g0=await idle(p);
   await typeInto(p,'#g_p','190'); o.g1=await idle(p);
@@ -56,7 +58,7 @@ async function run(lang){
   if(!uk){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const en=await run('en');
   [uk,en].forEach(function(r){
-    t(r.lang+' V11: the water sheet shows Save only after the goal changes, and hides it when it goes back',function(){
+    t(r.lang+' V11: the water settings show Save only after the goal changes, and hides it when it goes back',function(){
       is(r.w0,true,'drawn');is(r.w1,false,'changed');is(r.w2,true,'back');
     });
     t(r.lang+' V11: "targets by hand" shows Save only after a figure changes',function(){is(r.g0,true,'drawn');is(r.g1,false,'changed')});

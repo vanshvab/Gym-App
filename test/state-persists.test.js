@@ -197,6 +197,12 @@ const CONTROLS=[
    do:"NAV=[];setTab('food');render();[...document.querySelectorAll('.fdview button')][1].click()",
    read:"ST.food.view"},
 
+  /* Ivan, 14 Dec: «2 варіанти 250 та 500, які можна налаштувати» — set on the water screen behind the gear */
+  {name:'the second water amount, typed on the water screen',
+   do:"setWaterOn(true);NAV=[{screen:'water',params:{}}];render();document.querySelector('#w_serve2').value='600';waterSave()",
+   read:"waterServe2()",
+   also:x=>is(x,600,'the amount typed did not come back')},
+
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

@@ -31,6 +31,10 @@
    on the dashboard opens its day the same way; a past day with a supplement
    stack and nothing ticked says "не відмічено" instead of "0 / 1".
 
+   Since 14 Dec (option A, Ivan: «Цей, але з відкатом назад … і налаштовувати») the week is on the water screen
+   behind the card's gear; the taps are still made on the card. The card's figure is in litres: Thursday's 1 500 мл
+   reads "1,50".
+
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
 
@@ -49,14 +53,17 @@ async function run(lang,clock,bed){
   const p=await boot({lang,seed:'lifter',clock,page:{timezoneId:'Europe/Oslo'},state:SEED+(bed!=null?"dayEdit().wk.sleep="+bed+";dayEdit().we=null;":"")});
   if(!p)return null;
   const out={lang};
-  await p.screen("TAB='food';NAV=[];FDAY=null",'.wweek');
+  await p.screen("TAB='food';NAV=[];FDAY=null",'.wcard .wbtns');
   for(const d of Object.keys(WEEK)){
     await p.page.evaluate('pickDay("'+d+'")');
     await p.page.waitForSelector('.wbtns .btn.primary');
     for(const k of WEEK[d])await p.page.click(k==='s'?'.wbtns .btn.primary':'.wbtns .btn:nth-child(2)');
   }
   await p.page.evaluate('pickDay(today())');
-  out.log=await p.value('JSON.stringify(ST.water.log)');
+  out.log=await p.value('JSON.stringify(Object.fromEntries(waterDays(7).filter(function(x){return x.ml>0}).map(function(x){return[x.date,x.ml]})))');
+  /* the week, on the water screen */
+  const week=()=>p.screen("TAB='food';NAV=[{screen:'water',params:{}}]",'.wweek');
+  await week();
   out.sum=await p.page.evaluate(()=>{const e=document.querySelector('.wwk div.wsum');return e?e.textContent.replace(/\s/g,' '):null});
   /* each day: its ring (the share of the goal drawn, read off the arc's dash), the date in it, the share under it */
   const C=2*Math.PI*13;
@@ -73,18 +80,21 @@ async function run(lang,clock,bed){
   await p.page.evaluate('delete ST.water.log[addDays(today(),-6)];delete ST.water.log[addDays(today(),-5)];render()');
   /* One selected day for the whole screen (Ivan, 14 Dec 14:04, "not in sync": the diary had Sunday open, the water week
      had its own pick on Monday). The chip sits on the diary's open day; a tap on Thursday's ring opens Thursday in the
-     diary — the strip, this card's header and the chip all move together. */
+     diary — the strip, the card's header and the chip all move together. */
   out.onBefore=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
   await p.page.click('.wweek .wd:nth-child(4)');
   await p.page.waitForSelector('.wweek .wd:nth-child(4)[aria-pressed="true"]');
   out.openDay=await p.value('foodDay()');
+  const chips=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd.on')].length);
+  await p.screen("NAV=[]",'.wcard');
   out.readout=await p.page.evaluate(()=>document.querySelector('.wfig b').textContent);
-  out.sync=await p.page.evaluate(()=>({chips:[...document.querySelectorAll('.wweek .wd.on')].length,
-    strip:(document.querySelector('#daystrip .dcell.on')||{getAttribute:()=>''}).getAttribute('onclick')||''}));
+  out.sync={chips:chips,strip:await p.page.evaluate(()=>(document.querySelector('#daystrip .dcell.on')||{getAttribute:()=>''}).getAttribute('onclick')||'')};
   /* a day picked on the strip moves the water chip with it */
   await p.page.evaluate("pickDay(addDays(today(),-1))");await p.page.waitForTimeout(200);
-  out.fromStrip=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
   out.supp=await p.page.evaluate(()=>{const e=document.querySelector('.sxready');return e?e.textContent:null});
+  await week();
+  out.fromStrip=await p.page.evaluate(()=>[...document.querySelectorAll('.wweek .wd')].map(b=>b.classList.contains('on')));
+  await p.screen("NAV=[]",'.wcard');
   /* the macro week on the dashboard opens its day too */
   await p.page.evaluate('pickDay(today())');
   await p.page.waitForSelector('.dwgrid .dwcol');
@@ -132,7 +142,7 @@ async function run(lang,clock,bed){
   });
   t('one open day for the whole screen: the chip is on today, a tap on Thursday opens Thursday in the diary and the strip',function(){
     is(JSON.stringify(a.onBefore),JSON.stringify([false,false,false,false,false,false,true]),'chip before the tap');
-    is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1500');
+    is(a.openDay,'2026-12-03');is(a.readout.replace(/\s/g,''),'1,50');
     is(a.sync.chips,1,'chips in the water week'); ok(a.sync.strip.indexOf('2026-12-03')>=0,'the strip has another day open: '+a.sync.strip);
     is(JSON.stringify(a.fromStrip),JSON.stringify([false,false,false,false,false,true,false]),'a day picked on the strip did not move the water chip');
   });
