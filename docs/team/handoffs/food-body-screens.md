@@ -63,6 +63,24 @@ The history of this area before Claude Code is in `food-design-d.md`.
     capped at 10 000. `undoWater` takes the newest entry (legacy days: one serving, never below zero) and works after
     a reload. The second amount is `serve2` (default 500, S19), synced per field with the rest of `water`.
 
+- Water gear screen: settings only, plus the drop and the blue capsule (Ivan, 14 Dec, of the entries list and the
+  week's rings on the gear screen: «Хєрня яка. Прибери все що не є налаштуваннями»; then «І додай краплю біля тексту,
+  і зроби прогрес бар синім. Це про воду»). Committed in a worktree, NOT shipped: Ivan sees the pictures first.
+  - The `water` screen holds Settings only: units, goal and its hints, Glass/Bottle amounts, switch off, Save.
+    Gone from it: the Entries list (with the legacy "Logged before entries were kept" row and each entry's trash),
+    "Add another amount" (`waterCustom` and its chips sheet), "This week" rings and the Avg line (`waterWeekHtml`).
+    ST.water (`log`, `ent`) is untouched; `waterSummary`/`waterWeek` stay in domain/water.js, drawn nowhere now.
+    `docs/redesign/ia.md` § 9 row 7 updated.
+  - The card: a decorative drop (`icon('drop')`, `.wdrop`) before the title; the capsule fill is `--water`
+    (dark #3590f0, light #1a6fd8; ≥3:1 against the track in both, the gradient's faded bottom included). `--wdf`,
+    used only by the removed rings, became `--water`.
+  - Ivan approved it with one change (14 Dec: «По воді все ок, крім кнопки вимкнути трекер. Має бути як в
+    налаштуваннях»): the centred "Switch the tracker off" button is the app's settings switch row (`switchRow`,
+    ui/shell.js) "Water tracker" in a `card setcard`. Off asks first (the same confirmSheet), on switches back at
+    once (`waterOnS`). Rename recorded in ui-inventory; a state-persists row and a water-entries case (with a reload).
+  - `test/ui-inventory.test.js` now accepts a removal: `{from, removed:true, allowed:"дозвіл Івана, <date>", why}` in
+    `ui-inventory.renames.json`; the 9 water keys are recorded that way. Baseline and map rows kept.
+
 - Food search, + on a recent food keeps the list where it was (Ivan, 14 Dec: «щоб екран не перекидав користувача
   доверху, а залишав там само, даючи можливість додати плюсиком кілька позицій»). Two causes: `quickFood` calls
   `render()`, which rebuilt the search's own scroller `#sres` at scrollTop 0 (render kept only the page's offset), and
@@ -84,6 +102,8 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - The title row is not a tap target; the gear opens the one water screen (history and settings together).
 
 ## Open
+- `waterSummary()` and `waterWeek()` (domain/water.js, zone nutrition) are now drawn nowhere; their owner decides
+  whether they stay (rule E: the week's average is no longer shown anywhere).
 - Two times for one meal: the When sheet lists a meal at its FIRST entry's time (moveFood), while opening from the
   meal's "+ Add" uses its LAST entry's time (existing `addToMeal`). Changing "+ Add" is a logic change: ask Ivan.
 - layout-lint's `tight` rule does not know the bottom bar covers the page: with the pad up a paragraph lying behind the
