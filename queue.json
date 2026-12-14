@@ -1,5 +1,5 @@
 {
- "next": 71,
+ "next": 72,
  "tickets": [
   {
    "n": 69,
@@ -18,6 +18,15 @@
    "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
    "subject": "Water card, variant A (Ivan's pick, 13 Dec 20:27): one short card — 569 -> 224 px on iPhone 13",
    "at": 1797214908310
+  },
+  {
+   "n": 71,
+   "id": "vm-25986-1797215411574",
+   "who": "vm:25986",
+   "head": "77e0a85a2e8af9cb832d6dbf8869bdaaaaa21e3f",
+   "base": "b2a9c29224530771a67d3fba97b30bd7fd98a0fd",
+   "subject": "Invite tables are erased with the account (GDPR Art. 17: invite_links, invite_attr both ways, social_hits) and worker/invite.js is in ARCHITECTURE.md. worker/account.js is 🛡's file, touched minimally because account-erase fails on any table that is neither erased nor named as impersonal.",
+   "at": 1797215412614
   }
  ],
  "holder": {
