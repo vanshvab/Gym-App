@@ -263,6 +263,53 @@ const waitQueued=async n=>{for(let i=0;i<240;i++){try{git(seed,'fetch','-q',orig
       is(zres,['pushed']);
     });
   }
+  /* 14 Dec: three waiters freed at once each "won" the queue and all three tested the same batch. A waiter set
+     its won flag inside the change, its push lost the race, and on the retry it saw the winner and changed nothing —
+     but the flag from the lost run stayed true. Here origin refuses the waiter's "holds it" push once and, in the
+     same moment, takes another session's live holder: the waiter must keep waiting, not run the queue. */
+  {
+    const W=clone('waiter');write(W,'note-w.txt','w\n');git(W,'add','-A');git(W,'commit','-q','-m','W: a note');
+    const FLAG=path.join(dir,'race-once');
+    /* The other session's holder, ready as a commit on a side ref of origin: the hook makes it the queue's tip. */
+    setHolder(HELD());
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');
+    const st=JSON.parse(git(seed,'show','refs/q:queue.json'));
+    const hook=path.join(origin,'hooks','pre-receive');
+    fs.writeFileSync(hook,`#!/bin/sh
+while read old new ref; do
+  if [ "$ref" = refs/heads/ship-queue ] && [ -f ${JSON.stringify(FLAG)} ] && git log -1 --format=%s "$new" | grep -q 'holds it$'; then
+    rm -f ${JSON.stringify(FLAG)}
+    # The other session's write lands while this push is refused. A hook may not move a ref inside git's quarantine,
+    # so it is written as a separate git, outside it (the holder's commit is already in origin, on a side ref).
+    env -u GIT_QUARANTINE_PATH -u GIT_OBJECT_DIRECTORY -u GIT_ALTERNATE_OBJECT_DIRECTORIES git update-ref refs/heads/ship-queue "$(git rev-parse refs/race/holder)"
+    exit 1
+  fi
+done
+exit 0
+`);fs.chmodSync(hook,0o755);
+    const pw=submit(W);await waitQueued(1);
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');
+    const st2=JSON.parse(git(seed,'show','refs/q:queue.json'));st2.holder={id:'raced-in',who:'other session',at:Date.now()+3600e3};
+    const blob=execFileSync('git',['hash-object','-w','--stdin'],{cwd:seed,input:JSON.stringify(st2),encoding:'utf8'}).trim();
+    const tree=execFileSync('git',['mktree'],{cwd:seed,input:`100644 blob ${blob}\tqueue.json\n`,encoding:'utf8'}).trim();
+    git(seed,'push','-q',origin,git(seed,'commit-tree',tree,'-p',git(seed,'rev-parse','refs/q'),'-m','raced-in holds it')+':refs/race/holder');
+    fs.writeFileSync(FLAG,'');setHolder(null);                     // the waiter tries to take it, and loses the race
+    for(let i=0;i<240&&fs.existsSync(FLAG);i++)await sleep(250);
+    const raced=!fs.existsSync(FLAG);
+    await sleep(5000);                                             // the waiter's retry has run; it must still be waiting
+    git(seed,'fetch','-q',origin,'+refs/heads/ship-queue:refs/q');
+    const mid=JSON.parse(git(seed,'show','refs/q:queue.json'));
+    fs.rmSync(hook);setHolder(null);                               // the other session lets go: now the waiter runs it
+    const rw=await pw;
+    check('a waiter whose "I hold it" lost the race does not run the queue beside the winner',()=>{
+      ok(raced,'the race was never played (the hook did not fire)');
+      is(mid.holder&&mid.holder.id,'raced-in','the holder after the race');
+      const before=rw.out.split('took over').join('running the queue').split('running the queue');
+      ok(!/round 1/.test(before[0]),'it ran a round while the other session held the queue: '+rw.out.slice(0,600));
+      is(rw.out.split('running the queue').length+rw.out.split('took over').length-2,1,'it ran the queue more than once or never: '+rw.out.slice(0,600));
+    });
+    check('and once the other session lets go, it runs the queue and lands',()=>{is(rw.code,0,rw.out.slice(-400));ok(/is in main/.test(rw.out),rw.out.slice(-300))});
+  }
   if(fail)console.log('outputs: '+path.join(dir,'outputs.txt'));else fs.rmSync(dir,{recursive:true,force:true});
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL the run: '+e.stack);process.exit(1)});
