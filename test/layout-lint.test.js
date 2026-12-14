@@ -90,6 +90,11 @@ const SHEETS=SWEEP_SHEETS.map(([name,fn,args])=>({id:'sheet:'+name,go:"NAV=[];TA
     /* the food page's When (Ivan, 14 Dec: «по кліку на той час повинна бути вибірка»), and its Another time on the wheels */
     {id:'sheet:food when',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet()"},
     {id:'sheet:food when time',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfWhenSheet();pfWhenTime()"},
+    /* the food page's Unit (Ivan's option A, 14 Dec: the unit at the end of the amount; a tap lists every one):
+       a drink (ml, g) and a shop product with a serving and a pack (OFF 4260686521343); and the (i) of Full composition */
+    {id:'sheet:food unit',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfUnitSheet()"},
+    {id:'sheet:food unit pack',go:"NAV=[];openPortion({name:'Folkets · Kjøttdeig',src:'off',per:{kcal:235,p:17,f:18,c:0.5},nut:{},units:[{n:'порція (140g)',g:140},{n:'упаковка (400 г)',g:400}]});render();pfUnitSheet()"},
+    {id:'sheet:food dri',go:"NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render();pfDriInfo()"},
     {id:'sheet:coach why',go:"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"}]);
 /* go: code that opens the screen. root: the layer to lint when the screen is
    a full-screen layer over the page. input: a field, if it takes typing. */

@@ -62,16 +62,19 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     await run(()=>back());
     ok(!(await has('#pf_q'))&&await has('#sq'),'Back from the portion did not return to the search');
   });
-  await t('the unit is a segmented control in sight, never a system menu; grams alone shows no control',async()=>{
+  /* Since Ivan's option A (14 Dec) the unit sits at the end of the amount and opens the Unit sheet. */
+  await t('the unit is at the end of the amount and opens the Unit sheet, never a system menu; grams alone shows no control',async()=>{
     await run(()=>openPortion({name:'Яйце',src:'usda',per:{kcal:143,p:12.6,f:9.5,c:0.7},nut:{},units:[{n:'шт',g:50}]}));
     ok(!(await has('select#pf_u')),'the unit is still a <select>');
-    ok((await pg.$$('.fdunits [data-u]')).length===2,'expected г and шт');
+    await run(()=>pfUnitSheet());
+    ok((await pg.$$('#scrim [data-u]')).length===2,'expected г and шт');
+    await run(()=>closeSheet());
     await run(()=>pfPickUnit(1));
     ok(await pg.$eval('#pf_ul',e=>e.textContent)==='шт','unit label did not follow');
     const g=await pg.evaluate(()=>pfGrams());
     ok(g===50,'1 шт should be 50 g, got '+g);   // 1 × 50 g, the unit's own weight
     await run(()=>openPortion({name:'Рис білий, варений',src:'usda',per:{kcal:130,p:2.7,f:0.3,c:28.2},nut:{}}));
-    ok(!(await has('.fdunits')),'a one-unit food shows a unit control');
+    ok(!(await has('#pf_ub')),'a one-unit food shows a unit control');
     /* A drink: millilitres first, grams one tap away. */
     await run(()=>openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}}));
     ok(await pg.$eval('#pf_ul',e=>e.textContent)==='мл','milk does not open in ml');
@@ -91,8 +94,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(Math.abs(k[0]-k[1])<=1.5,'the portion bar is not on the number pad: '+k);
     await run(()=>padClose());
     await P.settled();
-    const r=await pg.evaluate(()=>[document.querySelector('.k-bar').getBoundingClientRect().bottom,document.getElementById('tabbar').getBoundingClientRect().top]);
-    ok(Math.abs(r[0]-r[1])<=1.5,'the portion bar is not on the tab bar: '+r);
+    /* Since option A (Ivan, 14 Dec) the tab bar stays hidden on the food page with the pad away: the bar is on the bottom edge. */
+    const r=await pg.evaluate(()=>[document.querySelector('.k-bar').getBoundingClientRect().bottom,innerHeight,getComputedStyle(document.getElementById('tabbar')).display]);
+    ok(Math.abs(r[0]-r[1])<=1.5&&r[2]==='none','the portion bar is not on the bottom edge with the tab bar away: '+r);
     await run(()=>back());
     ok(await has('#wkbar'),'the workout bar did not come back after leaving the portion');
     await run(()=>{ST.draft=null;render()});

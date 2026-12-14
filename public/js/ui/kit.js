@@ -463,6 +463,10 @@ function padOpen(el){
     p.addEventListener('touchend',function(e){if(e.target.closest&&e.target.closest('[data-k]'))e.preventDefault()},{passive:false});
     p.addEventListener('pointerup',function(e){const b=e.target.closest&&e.target.closest('[data-k]');if(b){lastUp=Date.now();padKey(b.dataset.k)}});
     p.addEventListener('click',function(e){if(Date.now()-lastUp<600)return;const b=e.target.closest&&e.target.closest('[data-k]');if(b)padKey(b.dataset.k)});}
+  /* Back up at once, even if a drag had it on its way down. */
+  if(PADDRAG&&PADDRAG.t){clearTimeout(PADDRAG.t);PADDRAG.t=null}
+  p.style.transition='';p.style.transform='';
+  padDragBind();
   document.querySelectorAll('[data-pad].padon').forEach(function(x){x.classList.remove('padon')});
   el.classList.add('padon','fresh');
   const r=document.documentElement;
@@ -471,6 +475,47 @@ function padOpen(el){
   kitFit();
   try{el.setSelectionRange(0,el.value.length)}catch(_){}
   if(typeof haptic==='function')haptic('tap');
+}
+/* A drag of the page takes the pad away (Ivan, 14 Dec, after MacroFactor:
+   «При свайпі має згортатись клавіатура, щоб бачити весь екран»). While the
+   pad is up, a finger that drags the page — not the pad, the screen's bar or
+   a sheet — takes the pad down with it, and on release it is put away
+   (padClose), so the whole page shows above the bar. Nothing here writes to
+   the field: what was typed stays. Pulling at the top does not bring it back;
+   only a tap on the field does. One set of listeners for every pad screen,
+   bound the first time a pad opens; they do nothing while no pad is up. */
+let PADDRAG=null;
+function padDragBind(){
+  if(PADDRAG||typeof document==='undefined'||!document.addEventListener)return;
+  const d=PADDRAG={y:null,t:null}, root=document.documentElement;
+  document.addEventListener('touchstart',function(e){
+    d.y=null;
+    const p=document.getElementById('kpad'); if(!p||!e.touches||e.touches.length!==1)return;
+    const x=e.target; if(x&&x.closest&&x.closest('#kpad,.k-bar,#scrim'))return;
+    d.y=e.touches[0].clientY;d.x=e.touches[0].clientX;d.on=false;d.h=p.offsetHeight;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(d.y==null)return;
+    const p=document.getElementById('kpad'); if(!p||!e.touches||!e.touches.length){d.y=null;return}
+    const dy=e.touches[0].clientY-d.y, dx=e.touches[0].clientX-d.x;
+    /* a drag, not a tap; up or down, not sideways (a swipe row, a strip) */
+    if(!d.on){if(Math.abs(dy)<8||Math.abs(dx)>Math.abs(dy))return;d.on=true}
+    const m=Math.max(0,Math.min(d.h,dy));
+    p.style.transition='none';p.style.transform='translateY('+m+'px)';
+    root.style.setProperty('--padh',(d.h-m)+'px');
+  },{passive:true});
+  const end=function(){
+    if(d.y==null)return; d.y=null;
+    if(!d.on)return; d.on=false;
+    const p=document.getElementById('kpad'); if(!p)return;
+    const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(calm){padClose();return}
+    p.style.transition='transform .2s ease-out';p.style.transform='translateY(100%)';
+    root.style.setProperty('--padh','0px');
+    d.t=setTimeout(function(){d.t=null;if(document.getElementById('kpad')===p)padClose()},200);
+  };
+  document.addEventListener('touchend',end,{passive:true});
+  document.addEventListener('touchcancel',end,{passive:true});
 }
 function padClose(){
   const p=document.getElementById('kpad'); if(p)p.remove();
@@ -510,6 +555,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
   const padFor=function(t){
     if(!t||!t.closest)return null;
     const f=t.closest('[data-pad]'); if(f)return f;
+    /* A button of its own inside the box (the unit at the end of the food's
+       amount) keeps its tap: it is not the field. */
+    if(t.closest('button'))return null;
     const box=t.closest('label,.fdamt');
     return box&&box.querySelector('[data-pad]');
   };

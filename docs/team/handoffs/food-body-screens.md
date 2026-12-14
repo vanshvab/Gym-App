@@ -6,8 +6,7 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - Food page: when a food is eaten (Ivan, 14 Dec: «Намає вибору додати у сніданок чи вечерю чи щось інше. Лише на
   зараз. Було б гарно по кліку обирати.» — «по кліку на той час повинна бути вибірка. Чи на зараз, чи на якийсь інший
   час, чи у сніданок, вечерю, обід, чи та інший прийом.»; on the P2 pictures: «гарно»).
-  Built as layout P2, committed on branch `worktree-agent-a48c9913c8e47f848` from main ca530c9a, not shipped yet
-  (the coordinator ships it).
+  Built as layout P2; shipped as PR #48 (main 8a3c5a59).
   - `viewPortion` (ui/screen-food.js): under the name one grouped list (`uiList`/`uiRow`): Time (clock, the choice in
     bold, chevron; `#pf_t`, named "Time") and Full composition (`#pf_fc`: the pad goes, the folded section opens).
   - `pfWhenSheet()` — the one sheet "When": Now (ticked by default), the day's meals (`dayMeals(foodDay())`, each at its
@@ -16,7 +15,7 @@ The history of this area before Claude Code is in `food-design-d.md`.
     Done).
   - The choice is `PFST.w` / `PFST.mid` / `PFST.t`; `savePortion` stores `mid: PFST.mid`. Another time stores no meal
     (mid null); the row then names the meal the diary will show it in (`mealOfEntry`, read only): "Dinner · 20:15".
-    Add keeps "Add at {time}".
+    Add said "Add at {time}" until option A (below); now it says "Add" and the Time row carries the time.
   - From a meal's own "+ Add" that meal is chosen; its time is still the one "+ Add" always gave (the meal's LAST
     entry, `addToMeal`/`pickTime`).
   - Strings `food.whenTitle/whenNow/whenMeals/whenOther/whenDone/whenShown`; CSS `.pfgrp`, `.pfwhen`, `.pfwrow`,
@@ -25,6 +24,29 @@ The history of this area before Claude Code is in `food-design-d.md`.
     `state-persists` row set the time through the sheet. Inventory: renames `portion|time|Time` → `portion|button|Time`
     (and portion-full) with Ivan's yes of 14 Dec; two lint sheets `sheet:food when`, `sheet:food when time`;
     `pfWhenSheet` placed in docs/redesign/ia.md § 9.
+
+- Food page bar, option A (Ivan, 14 Dec: «Надто багато всього.» → picked A; «При свайпі має згортатись клавіатура, щоб
+  бачити весь екран. Так як в макрофактор»; on the final pictures «Гарно. Мені подобається все крім локації =?? Гр»,
+  then V1 of the grams: «Це крута реалізація, публікуй»). Shipped from branch `foodui-bar`.
+  - One line in the bar: the amount field, the unit at its end (`#pf_ub`, "serving ⌄", aria "Unit: serving (140 g)")
+    opening `pfUnitSheet()` (every unit, ticked; `pfUnitPick(i)`); the grams dim inside that button after the unit,
+    "serving · 140 g" (`#pf_geq`, `pfGeq`, key `food.geqIn`; empty and hidden for g/ml; V1, Ivan 14 Dec), and "Add".
+    The unit chips are gone from the page; every unit is in the sheet. Picking a unit keeps `pfUnit`'s rule (1 of a
+    unit, 100 g/ml).
+  - A shop's serving says its grams the language's way: `unitShown()` ("140g" → "140 g" / "140 г").
+  - Swipe: kit.js `padDragBind()` (bound by `padOpen`, for every pad screen): a vertical drag of the page, not of the
+    pad, the bar or a sheet, takes the pad down with the finger and closes it on release; the field keeps its text; a
+    pull at the top does not reopen it, a tap on the field does. kit `padFor` lets a button inside `.fdamt` keep its tap.
+  - With the pad away the tab bar stays hidden on this screen (`html:has(.k-bar .pfslim)`) and the bar sits on the
+    home-indicator inset.
+  - Full composition (Ivan, 14 Dec: «Має бути відкритим по дефолту завжди»): open every time the page opens; folding
+    lasts for the visit (`PFST.nutShut`, never stored). The row goes to the section and puts the pad away, never folds
+    it. The DRI note moved behind the (i) on the section title (`pfDriInfo`, keys `food.driInfo/driTitle/driBody`).
+  - Tests: `test/food-bar.test.js` (new), food-page (regression "full composition is closed when the food opens"),
+    number-pad, pages, food-card-steady, food-unit-shown, food-when updated. Inventory: renames "Add at #" → "Add"
+    (portion, portion-full) and `portion-full|button|serving (#g)` → `sheet:food unit pack|button|serving (# g)`, with
+    Ivan's yes of 14 Dec («Гарно. Мені подобається все…»); lint sheets `sheet:food unit`, `sheet:food unit pack`,
+    `sheet:food dri`; ia.md § 9.
 
 - Water card, option A (Ivan, 14 Dec: «У нас блок з водою надто переповнений»; then «Цей, але з відкатом назад, щоб
     можна мінусувати було воду і налаштовувати»; «Там має бути стрілка назад і 2 варіантіи 250 та 500, які можна
@@ -54,7 +76,14 @@ The history of this area before Claude Code is in `food-design-d.md`.
 ## Open
 - Two times for one meal: the When sheet lists a meal at its FIRST entry's time (moveFood), while opening from the
   meal's "+ Add" uses its LAST entry's time (existing `addToMeal`). Changing "+ Add" is a logic change: ask Ivan.
-- The Add button says only "Add at {time}", not the meal (no key was asked for; the Time row names it).
+- layout-lint's `tight` rule does not know the bottom bar covers the page: with the pad up a paragraph lying behind the
+  bar within 8 px of its field is flagged (it happened with the two-line bar: the ratio line 7 px under the amount
+  field on Pro Max). V1's one-line bar covers it and the lint is green; a change to the rule was refused as weakening
+  a check. If it fires again on this screen, it is that geometry, not spacing.
+- Sodium's bar is the minerals group colour (`var(--pink,#f472b6)`; `--pink` and `--violet` are not defined tokens, so
+  the fallbacks draw). There is no over-100 % rule in `pfMore` — nothing turns a nutrient warn/bad. Not changed: a new
+  rule for upper limits (sodium's 2300 mg is a reduction target) is a logic change for Ivan.
+- The DICT line of the DRI note is still in data/i18n.js (shared file); the screen no longer uses it.
 - The old `pfTime()` handler is gone (its `<input type=time>` became the Time row).
 - `ui/pulse-ui.js` (zone interface): the push quick-add still toasts a Ukrainian literal and scrolls to `.wrow`,
   which no longer exists; it should use `waterTap`-style text keys and `#wcard`.
@@ -62,3 +91,4 @@ The history of this area before Claude Code is in `food-design-d.md`.
 
 ## Hashes
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
+- Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).

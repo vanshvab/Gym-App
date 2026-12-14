@@ -73,7 +73,6 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await pick('b');
     eq(await ev(()=>!!SHEET),false,'the sheet closed');
     eq(await when(),'Breakfast · 07:45');
-    eq(await ev(()=>document.querySelector('#pf_add').textContent),'Add at 07:45');
     await ev(()=>savePortion());await settle();
     eq(await stored(),[[465,'b']]);
     await pg.reload();await pg.waitForFunction(()=>typeof ST!=='undefined'&&ST.food&&ST.food.log.length>2);await settle();
@@ -97,7 +96,6 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     await ev(()=>{document.querySelector('#pfw_h').scrollTop=20*WH_ROW;document.querySelector('#pfw_m').scrollTop=15*WH_ROW});await settle();
     await pg.tap('#pfw_done');await settle();
     eq(await when(),'Dinner · 20:15');
-    eq(await ev(()=>document.querySelector('#pf_add').textContent),'Add at 20:15');
     await pg.tap('#pf_t');await settle();
     eq(await ev(()=>[document.querySelector('#scrim [data-w="time"] .k-value').textContent,document.querySelector('#scrim [data-w="now"]').getAttribute('aria-pressed')]),['20:15','false'],'the sheet shows the time chosen');
     await ev(()=>closeSheet());await settle();

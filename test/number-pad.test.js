@@ -56,19 +56,26 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(()=>ST.food.log.map(x=>x.g)),[210]);
     eq(await ev(()=>!!document.getElementById('kpad')),false,'the pad went with the screen');
   });
-  await t('delete takes one character; hide puts the pad away and the tab bar comes back',async()=>{
+  /* Ivan, 14 Dec (option A of the food bar): on the food's page the tab bar stays away with the pad down too - the
+     slim bar sits on the home-indicator inset; leaving the page brings it back. */
+  await t('delete takes one character; hide puts the pad away; the tab bar comes back once the food page is left',async()=>{
     await open();
     await key('4');await key('5');await key('del');
     eq(await val(),'4');
     await key('hide');await settle();
-    eq(await ev(()=>[!!document.getElementById('kpad'),document.documentElement.classList.contains('pad'),getComputedStyle(document.getElementById('tabbar')).display!=='none']),[false,false,true]);
+    eq(await ev(()=>[!!document.getElementById('kpad'),document.documentElement.classList.contains('pad'),getComputedStyle(document.getElementById('tabbar')).display]),[false,false,'none']);
+    await ev(()=>{NAV=[];setTab('food');render()});await settle();
+    eq(await ev(()=>getComputedStyle(document.getElementById('tabbar')).display!=='none'),true,'back on the tab');
+    await open();
   });
-  await t('a tap anywhere on the amount box opens the pad — the unit, the padding — and the field keeps the focus',async()=>{
-    for(const at of ['unit','edge']){
+  /* The unit at the end of the box is a button of its own now (it opens the Unit sheet: test/food-bar.test.js);
+     the rest of the box is the field. */
+  await t('a tap anywhere on the amount box opens the pad — the number, the padding — and the field keeps the focus',async()=>{
+    for(const at of ['number','edge']){
       if(await ev(()=>!!document.getElementById('kpad')))await key('hide');
       await settle();
-      const p=await ev(at=>{const r=(at==='unit'?document.querySelector('#pf_ul'):document.querySelector('.fdamt')).getBoundingClientRect();
-        return at==='unit'?[r.left+r.width/2,r.top+r.height/2]:[r.left+3,r.top+r.height/2]},at);
+      const p=await ev(at=>{const r=(at==='number'?document.querySelector('#pf_q'):document.querySelector('.fdamt')).getBoundingClientRect();
+        return at==='number'?[r.left+r.width/4,r.top+r.height/2]:[r.left+3,r.top+r.height/2]},at);
       await pg.touchscreen.tap(p[0],p[1]);await settle();
       eq(await ev(()=>[!!document.getElementById('kpad'),document.activeElement&&document.activeElement.id]),[true,'pf_q'],at);
     }
