@@ -63,11 +63,11 @@ const FOOD={name:'FISKEGRATENG',src:'label',per:{kcal:177,p:8,c:12,f:10},units:[
          what the tap set off is over (probe.js says why a loaded machine
          needs it). */
       for(const k of ['9','9','9','9','del','del','del','del','1']){await P.tap('#kpad [data-k="'+k+'"]');seen.add(await at())}
-      for(const i of [2,1,0,1]){await P.tap('.fdunits [data-u="'+i+'"]');seen.add(await at())}
+      for(const i of [2,1,0,1]){await ev(i=>pfUnitPick(i),i);await pg.waitForTimeout(150);seen.add(await at())}
       eq([...seen],[first]);
     });
     await t(lang+': every word on the page is in the app\'s language, after switching units too',async()=>{
-      for(const i of [2,0])await P.tap('.fdunits [data-u="'+i+'"]');
+      for(const i of [2,0]){await ev(i=>pfUnitPick(i),i);await pg.waitForTimeout(150)}
       const txt=await ev(()=>{const s=document.querySelector('.k-screen').innerText;return s.split('FISKEGRATENG').join('')});
       const stray=lang==='en'?txt.match(/[а-яіїєґ]+/gi):txt.match(/\b(serving|pack|Protein|Fat|Carbs|Time|Full composition|Add at|kcal|From a label)\b/g);
       eq(stray,null,'stray words');

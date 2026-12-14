@@ -77,6 +77,33 @@
                      argument as Preacher Curl above, with the same regional
                      trade (distal biceps for proximal).
 
+   WHAT A SQUAT ASSISTS (Ivan, 14 Dec) — @source S20, docs/science/sources.md.
+   An assisting muscle is booked half a set (IND_SET, domain/training.js), so
+   the second list of a row is a claim that the muscle grows from the lift.
+     hamstrings  never, from any squat. Ten weeks of full or half squats grew
+                 the vasti, the glutes and the adductors and left hamstring
+                 volume unchanged (Kubo 2019); back squats showed little to
+                 no hamstring growth, 0.1 cm2 (Plotkin 2023). They cross
+                 hip and knee, both of which bend together, so their length
+                 hardly changes and they are not the muscle that is loaded.
+     adductors   yes, where both hips go deep under a heavy load. Measured:
+                 the barbell squat to full depth — full squats grew the
+                 adductors 6.2 %, half squats 2.7 % (Kubo 2019), and back
+                 squats grew them 2.5 cm2 more than hip thrusts (Plotkin
+                 2023) — and the leg press, which grew adductor magnus where
+                 a leg extension did not (Maeo and colleagues, Med Sci Sports
+                 Exerc). Taken from those two, with no trial of their own:
+                 the same squat with the bar on the front, the elbows or a
+                 safety bar or in a Smith machine, and the guided squats that
+                 sit between a free squat and a sled (hack, pendulum, V,
+                 belt, machine, reverse hack).
+     not booked  no trial and no measured neighbour, so they stay as they
+                 were: the box and Anderson squats (the range is cut, and the
+                 half squat grew the adductors less than half as much),
+                 goblet, dumbbell, band and bodyweight squats, every
+                 single-leg squat, split squat and lunge. Wide and sumo
+                 stances already carried the adductors.
+
    Left at 0 although popular opinion calls them stretch lifts, because
    neither a trial nor the geometry above supports a tag: the Bayesian,
    spider, incline-hammer and incline-cable curls (the incline curl is already
@@ -125,14 +152,14 @@ const CAT=[
  X('Pendlay Row',['back'],['rdelt','biceps']),
  X('Chest Supported Row',['back'],['rdelt','biceps'],'machine'),
  X('Seated Cable Row',['back'],['rdelt','biceps'],'cable','compound',{vr:['handle','grip']}),
- X('Single Arm Dumbbell Row',['back'],['biceps'],'dumbbell'),
+ X('Single Arm Dumbbell Row',['back'],['rdelt','biceps'],'dumbbell'),
  X('Straight Arm Pulldown',['back'],[],'cable','isolation'),
- X('Back Squat',['quads'],['glutes','hams'],'barbell','compound',{len:1,rirMin:1}),
- X('Front Squat',['quads'],['glutes'],'barbell','compound',{len:1,rirMin:1}),
- X('Smith Machine Squat',['quads'],['glutes'],'smith','compound',{len:1}),
- X('Hack Squat',['quads'],['glutes'],'machine','compound',{len:1,rirMin:1}),
- X('Leg Press',['quads'],['glutes'],'machine','compound',{len:1,rirMin:1}),
- X('Belt Squat',['quads'],['glutes'],'machine','compound',{len:1}),
+ X('Back Squat',['quads'],['glutes','adduct'],'barbell','compound',{len:1,rirMin:1}),
+ X('Front Squat',['quads'],['glutes','adduct'],'barbell','compound',{len:1,rirMin:1}),
+ X('Smith Machine Squat',['quads'],['glutes','adduct'],'smith','compound',{len:1}),
+ X('Hack Squat',['quads'],['glutes','adduct'],'machine','compound',{len:1,rirMin:1}),
+ X('Leg Press',['quads'],['glutes','adduct'],'machine','compound',{len:1,rirMin:1}),
+ X('Belt Squat',['quads'],['glutes','adduct'],'machine','compound',{len:1}),
  X('Bulgarian Split Squat',['quads'],['glutes'],'dumbbell','compound',{len:1}),
  X('Leg Extension',['quads'],[],'machine','isolation'),
  X('Deadlift',['hams'],['back','glutes','traps'],'barbell','compound',{rirMin:1}),
@@ -396,11 +423,11 @@ const CAT=[
  X('Hand Gripper',['forearm'],[],'other','isolation'),
  X('Finger Curl',['forearm'],[],'barbell','isolation'),
  // QUADS
- X('Low Bar Squat',['quads'],['glutes','hams','back'],'barbell','compound',{rirMin:1}),
- X('Pause Squat',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
- X('Box Squat',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
- X('Zercher Squat',['quads'],['glutes','back','abs'],'barbell','compound',{rirMin:1}),
- X('Safety Bar Squat',['quads'],['glutes','back'],'barbell','compound',{rirMin:1}),
+ X('Low Bar Squat',['quads'],['glutes','adduct','back'],'barbell','compound',{rirMin:1}),
+ X('Pause Squat',['quads'],['glutes','adduct'],'barbell','compound',{rirMin:1}),
+ X('Box Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
+ X('Zercher Squat',['quads'],['glutes','adduct','back','abs'],'barbell','compound',{rirMin:1}),
+ X('Safety Bar Squat',['quads'],['glutes','adduct','back'],'barbell','compound',{rirMin:1}),
  X('Barbell Hack Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Barbell Step Up',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Barbell Walking Lunge',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
@@ -419,12 +446,12 @@ const CAT=[
  X('Dumbbell Thruster',['quads'],['fdelt','glutes','triceps'],'dumbbell','compound'),
  X('Smith Machine Split Squat',['quads'],['glutes'],'smith','compound'),
  X('Smith Machine Lunge',['quads'],['glutes'],'smith','compound'),
- X('Pendulum Squat',['quads'],['glutes'],'machine','compound',{rirMin:1}),
- X('V Squat',['quads'],['glutes'],'machine','compound'),
- X('Reverse Hack Squat',['quads'],['glutes'],'machine','compound',{rirMin:1}),
- X('Machine Squat',['quads'],['glutes'],'machine','compound'),
- X('Single Leg Press',['quads'],['glutes'],'machine','compound',{rirMin:1}),
- X('Vertical Leg Press',['quads'],['glutes'],'machine','compound',{rirMin:1}),
+ X('Pendulum Squat',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
+ X('V Squat',['quads'],['glutes','adduct'],'machine','compound'),
+ X('Reverse Hack Squat',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
+ X('Machine Squat',['quads'],['glutes','adduct'],'machine','compound'),
+ X('Single Leg Press',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
+ X('Vertical Leg Press',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
  X('Single Leg Extension',['quads'],[],'machine','isolation'),
  X('Trap Bar Deadlift',['quads'],['glutes','hams','back','traps'],'barbell','compound',{rirMin:1}),
  X('Bodyweight Squat',['quads'],['glutes'],'bodyweight','compound'),
@@ -438,9 +465,9 @@ const CAT=[
  X('Bodyweight Split Squat',['quads'],['glutes'],'bodyweight','compound'),
  X('Sled Push',['quads'],['glutes','calves'],'other','compound'),
  X('Backward Sled Drag',['quads'],['calves'],'other','compound'),
- X('Wide Stance Leg Press',['quads'],['glutes'],'machine','compound',{rirMin:1}),
- X('Narrow Stance Leg Press',['quads'],['glutes'],'machine','compound',{rirMin:1}),
- X('Smith Machine Front Squat',['quads'],['glutes'],'smith','compound'),
+ X('Wide Stance Leg Press',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
+ X('Narrow Stance Leg Press',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
+ X('Smith Machine Front Squat',['quads'],['glutes','adduct'],'smith','compound'),
  X('Landmine Squat',['quads'],['glutes'],'barbell','compound'),
  X('Barbell Bulgarian Split Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Reverse Nordic Curl',['quads'],[],'bodyweight','isolation'),
@@ -607,7 +634,7 @@ const CAT=[
  X('Front Lever Raise',['back'],['abs'],'bodyweight','compound'),
  X('Band Front Raise',['fdelt'],[],'band','isolation'),
  X('Suspension Front Raise',['fdelt'],[],'other','isolation'),
- X('Full Squat',['quads'],['glutes'],'barbell','compound'),
+ X('Full Squat',['quads'],['glutes','adduct'],'barbell','compound'),
  X('Glute Kickback on Floor',['glutes'],['hams'],'bodyweight','isolation'),
  X('Gorilla Row',['back'],['rdelt','biceps'],'kettlebell','compound'),
  X('Band Hammer Curl',['biceps'],['forearm'],'band','isolation'),
@@ -639,7 +666,7 @@ const CAT=[
  X('Landmine Squat and Press',['quads'],['fdelt','glutes','triceps'],'barbell','compound'),
  X('Lateral Box Jump',['quads'],['glutes','calves'],'bodyweight','compound'),
  X('Lateral Squat',['quads'],['adduct','glutes'],'bodyweight','compound'),
- X('Horizontal Leg Press',['quads'],['glutes'],'machine','compound',{rirMin:1}),
+ X('Horizontal Leg Press',['quads'],['glutes','adduct'],'machine','compound',{rirMin:1}),
  X('Barbell Lunge',['quads'],['glutes'],'barbell','compound'),
  X('Suspension Low Row',['back'],['biceps','rdelt'],'other','compound'),
  X('Lying Knee Raise',['abs'],[],'bodyweight','isolation'),
@@ -729,10 +756,10 @@ const CAT=[
  X('Dumbbell Pronation and Supination',['forearm'],[],'dumbbell','isolation'),
  X('Lying Triceps Extension to Close Grip Press',['triceps'],['chest'],'barbell','compound'),
  X('Single Arm Overhead Dumbbell Extension',['triceps'],[],'dumbbell','isolation'),
- X('Wide Stance Barbell Squat',['quads'],['glutes','adduct','hams'],'barbell','compound',{rirMin:1}),
+ X('Wide Stance Barbell Squat',['quads'],['glutes','adduct'],'barbell','compound',{rirMin:1}),
  X('Wide Stance Goblet Squat',['quads'],['glutes','adduct'],'dumbbell','compound'),
  X('Dumbbell Front Squat',['quads'],['glutes'],'dumbbell','compound'),
- X('Anderson Squat',['quads'],['glutes','hams'],'barbell','compound',{rirMin:1}),
+ X('Anderson Squat',['quads'],['glutes'],'barbell','compound',{rirMin:1}),
  X('Spanish Squat',['quads'],['glutes'],'band','isolation'),
  X('Banded Terminal Knee Extension',['quads'],[],'band','isolation'),
  X('Dumbbell Lateral Step Up',['quads'],['glutes','abduct'],'dumbbell','compound'),
