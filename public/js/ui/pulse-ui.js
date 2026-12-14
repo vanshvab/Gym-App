@@ -58,8 +58,10 @@ async function chatTick(){
   let fresh=null; try{fresh=await api('messages?with='+encodeURIComponent(h))}catch(e){}
   CHATBUSY=false;
   if(!fresh||!CHAT||CHAT.handle!==h)return;
-  const lastId=m=>{const a=(m&&m.messages)||[];return a.length?a[a.length-1].id:''};
-  if(lastId(fresh)===lastId(CHAT.data))return;
+  /* A new message, one edited or deleted, or one just read: what the thread
+     shows changed, so it is drawn again (ui/crew-look.js). */
+  const sig=m=>((m&&m.messages)||[]).map(x=>x.id+':'+(x.edited_at||0)+':'+(x.read_at||0)+':'+(x.reply&&x.reply.body==null?1:0)).join(',');
+  if(sig(fresh)===sig(CHAT.data))return;
   CHAT.data=fresh;
   const t=$('#thread'); if(!t){renderBg();return}
   const nearEnd=t.scrollHeight-t.scrollTop-t.clientHeight<160;
@@ -171,14 +173,33 @@ setInterval(function(){if(!document.hidden)pulse()},20000);
 setInterval(chatTick,3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){pulse();chatTick()}});
 window.addEventListener('focus',function(){pulse()});
+/* ---------- a tapped notification, however the app was woken ----------
+   sw.js leaves where to go in the 'oh-open' cache before it focuses or opens
+   a window; it is taken here once — at start, on coming back to the front,
+   and when the worker says so — and is good for OPEN_KEEP. */
+const OPEN_KEEP=10*60*1000;
+const openOf=u=>{try{return decodeURIComponent(String(u).replace(/^.*[?&]open=/,'').replace(/&.*$/,''))}catch(e){return''}};
+async function openPending(){
+  if(typeof caches==='undefined')return false;
+  let r=null;
+  try{const c=await caches.open('oh-open');const hit=await c.match('/__open');if(hit){r=await hit.json();await c.delete('/__open')}}catch(e){r=null}
+  if(!r||!r.url||Date.now()-(+r.at||0)>OPEN_KEEP)return false;
+  const v=openOf(r.url); if(!v)return false;
+  if(signedIn())openTarget(v);else OPENWANT=v;
+  return true;
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){
   const d=e.data||{};
   if(d.pulse){if(!document.hidden)pulse();chatTick()}
-  if(d.open)openTarget(String(d.open).replace(/^.*[?&]open=/,'').replace(/&.*$/,'').replace(/%3A/i,':'));
+  if(d.open)openPending().then(function(took){if(!took)openTarget(openOf(d.open))});
 });
+document.addEventListener('visibilitychange',function(){if(!document.hidden)openPending()});
 document.addEventListener('DOMContentLoaded',function(){
   openFromUrl();
-  setTimeout(function(){
+  setTimeout(async function(){
+    /* Opened at the address itself: the cache says the same, once is enough. */
+    if(OPENWANT){try{await(await caches.open('oh-open')).delete('/__open')}catch(e){}}
+    else await openPending();
     openFlush();if(!document.hidden)pulse();
     /* A subscription can be rotated by the browser; re-sent quietly, so the
        server always holds the current one. */

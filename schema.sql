@@ -106,7 +106,14 @@ CREATE TABLE IF NOT EXISTS messages (
   to_id      TEXT NOT NULL,
   body       TEXT NOT NULL,
   created_at INTEGER NOT NULL,
-  read_at    INTEGER
+  read_at    INTEGER,
+  -- the message this one answers, in the same thread (worker/messages.js)
+  reply_to   TEXT,
+  -- when the author last changed the words (within EDIT_WINDOW of sending)
+  edited_at  INTEGER,
+  -- deleted by the author: the words are wiped, the row stays for replies to it.
+  -- Older databases get these three on first use (msgTables), as ai_calls does.
+  deleted_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_msg_from ON messages(from_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_msg_to   ON messages(to_id, created_at DESC);

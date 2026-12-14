@@ -20,6 +20,7 @@ import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
+import { messagesRoute, msgTables } from './messages.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
 import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWaitlist, garminData, garminWebhook, garminPersonalKey, garminPersonalPull, garminCron, garminCapture, garminWorkouts } from './garmin.js';
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
@@ -1186,6 +1187,8 @@ const SAFETY_DEP = { areFriends, ownerAlert };
 const INVITE_DEP = { areFriends, notifyFriend: async (env, uid, me, origin) => {
   try { await notify(env, uid, { kind: 'friend', title: me.name || me.handle, body: L('Тепер ви друзі', 'You are now friends'), tag: 'fr-' + me.handle, url: '/?open=friends' }, origin); } catch (e) {}
 } };
+/* worker/messages.js: friendship, and the push for a new message, sent after the answer. */
+const MSG_DEP = later => ({ areFriends, notify, later });
 
 /* Every /api route, in one table (worker/router.js applies auth, the rate
    limit and the body read in that order, the same for all). The sign-in
@@ -1332,17 +1335,18 @@ const ROUTES = checkRoutes([
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
   { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {
+    await msgTables(env);
     const r = await env.DB.prepare(
       `SELECT
          (SELECT COUNT(*) FROM friends WHERE user_id=?1 AND status='pending' AND requested_by<>?1) AS requests,
-         (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL
+         (SELECT COUNT(*) FROM messages WHERE to_id=?1 AND read_at IS NULL AND deleted_at IS NULL
             AND from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')) AS unread,
          (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
             WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`
     ).bind(me.id, now()).first();
     const last = await env.DB.prepare(
       `SELECT m.id, m.body, m.created_at, u.handle, u.name FROM messages m JOIN users u ON u.id=m.from_id
-       WHERE m.to_id=?1 AND m.read_at IS NULL ORDER BY m.created_at DESC LIMIT 1`
+       WHERE m.to_id=?1 AND m.read_at IS NULL AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1`
     ).bind(me.id).first();
     await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
     return json({
@@ -1714,50 +1718,10 @@ const ROUTES = checkRoutes([
     return json({ status: 'none' });
   } },
 
-  /* --- messages --- */
-  { method: 'GET', path: 'messages', auth: 'user', handler: async ({ env, url, me, m }) => {
-    const h = (url.searchParams.get('with') || '').trim().toLowerCase();
-    if (!h) {
-      const { results } = await env.DB.prepare(
-        `SELECT u.handle, u.name,
-                (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
-                 ORDER BY m.created_at DESC LIMIT 1) AS last_body,
-                (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
-                 ORDER BY m.created_at DESC LIMIT 1) AS last_at,
-                (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND m.to_id=?1 AND m.read_at IS NULL) AS unread
-         FROM friends f JOIN users u ON u.id=f.friend_id
-         WHERE f.user_id=?1 AND f.status='accepted'`
-      ).bind(me.id).all();
-      return json({ threads: (results || []).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
-    }
-    const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
-    if (!other) return bad('Користувача не знайдено', 404);
-    if (!(await areFriends(env, me.id, other.id))) return bad('Листування доступне лише друзям', 403);
-    const { results } = await env.DB.prepare(
-      `SELECT id, from_id, body, created_at FROM messages
-       WHERE (from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)
-       ORDER BY created_at DESC LIMIT 100`
-    ).bind(me.id, other.id).all();
-    await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
-      .bind(now(), other.id, me.id).run();
-    return json({
-      with: { handle: other.handle, name: other.name || other.handle },
-      messages: (results || []).reverse().map(m => ({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at })),
-    });
-  } },
-
-  { method: 'POST', path: 'messages', auth: 'user', handler: async ({ env, url, later, body, me }) => {
-    const h = String(body.to || '').trim().toLowerCase();
-    const text = String(body.body || '').trim().slice(0, 2000);
-    if (!text) return bad('Порожнє повідомлення');
-    const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
-    if (!other) return bad('Користувача не знайдено', 404);
-    if (!(await areFriends(env, me.id, other.id))) return bad('Писати можна лише друзям', 403);
-    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
-      .bind(uid(), me.id, other.id, text, now()).run();
-    later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));
-    return json({ ok: true });
-  } },
+  /* --- messages (worker/messages.js) --- */
+  { method: ['GET', 'POST'], path: 'messages', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => messagesRoute(env, me, p, method, body, url, MSG_DEP(later)) },
+  { method: 'POST', path: 'messages/edit', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => messagesRoute(env, me, p, method, body, url, MSG_DEP(later)) },
+  { method: 'POST', path: 'messages/delete', auth: 'user', handler: async ({ env, url, later, p, method, body, me }) => messagesRoute(env, me, p, method, body, url, MSG_DEP(later)) },
 
   /* --- joint sessions --- */
   { method: 'GET', path: 'invites', auth: 'user', handler: async ({ env, me }) => {

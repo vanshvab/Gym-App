@@ -436,9 +436,16 @@ function chatFit(){
   root.classList.add('chat-open');
   const vv=window.visualViewport;
   const top=vv?Math.round(vv.offsetTop):0, hgt=vv?Math.round(vv.height):window.innerHeight;
-  v.style.top=top+'px'; v.style.height=hgt+'px';
   /* The keyboard is up when the visible height is well short of the window. */
-  v.classList.toggle('kb',!!vv&&window.innerHeight-hgt>120);
+  const kb=!!vv&&window.innerHeight-hgt>120;
+  v.classList.toggle('kb',kb);
+  /* Without the keyboard the box is the whole screen (top:0, bottom:0 in
+     index.html) and the composer stands on the home indicator. It used to take
+     the visible height then too, and an iPhone home-screen app reports that
+     short of the screen: the difference was an empty band under the field
+     (Ivan, 14 Dec). Only the keyboard moves it. */
+  if(kb){v.style.top=top+'px';v.style.height=hgt+'px';v.style.bottom='auto'}
+  else{v.style.top='';v.style.height='';v.style.bottom=''}
 }
 /* Called by vvSync() in kit.js, the one keyboard listener: refit the open
    chat, and keep the last message in sight if it was in sight. */
@@ -501,7 +508,7 @@ async function sendMsg(){
   }catch(e){
     CHAT.pending=(CHAT.pending||[]).filter(function(x){return x.id!==tmp.id});
     CHAT.draft=body;if(el){el.value=body;chatGrow(el)}chatRedraw();
-    toast(e.message);
+    toast(clErr(e),{kind:'warn'});
   }
 }
 

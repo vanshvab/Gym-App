@@ -7,7 +7,8 @@
 | 1 | Clean is the only look; Warm, Pattern and the switch removed | 3dc6fb3 | main |
 | 2 | Chats list like a messenger: search field → full-screen search, strip of faces (+ Add first, online dot), rows with Intl time and unread; a generated nickname is shown as a name (Masha), never the raw id | adaad84 | main |
 | 3 | Add a friend page (exact-nickname lookup) + personal invite link (share / copy / QR / new link) + accepting a link (?inv=) with attribution | 45059d9, 59c6558 | main |
-| 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | this ticket | test/invite-landing.test.js |
+| 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | a94c3c4 | test/invite-landing.test.js |
+| 3d | P1 14 Dec, the live 1:1 chat: composer on the bottom edge (no band), reply / edit / delete / copy from a held message, a tapped notification lands in the chat cold and warm | this ticket | test/chat-actions.test.js, test/worker-messages.test.js |
 
 `worker/invite.js`, its four route entries in `worker/index.js` and the three tables in `schema.sql` are 🛡's files: written by 🎨F on the coordinator's brief, **for 🛡 review** (rule 2 order, per-person limits, the same 404 for unknown / own / revoked / blocked links).
 
@@ -20,6 +21,12 @@
 - For `?add=` the landing names the nickname from the link only (no server call), so nobody can look up names by guessing nicknames. For `?inv=`, `GET invite/who` (public, 30 per 15 min per network) answers the name behind a LIVE token only.
 - Inside Telegram / Instagram / Facebook browsers the landing says to open the link in Safari or Chrome, with Copy link (iOS cannot be made to open Safari).
 - QR: qrcode-generator 2.0.4 (MIT), vendored, loaded only when the invite sheet opens.
+
+## Chat (P1, 14 Dec)
+- Messages live in `worker/messages.js` (moved out of index.js): `reply_to` (same thread only), `edited_at` (own, within `EDIT_WINDOW` = 15 min), `deleted_at` (own; words wiped, row kept so a reply to it says "deleted"; left out of every list and of the unread count). `read_at` goes to the sender only. Errors are `msg.*` codes. Older DBs get the columns on first use (`msgTables`).
+- The client: a message held 450 ms (or a right click / contextmenu) opens one sheet — Reply, Copy, and for one's own Edit (15 min) and Delete (asks in the same sheet). Swipe right still replies. The quote is a button that scrolls to the original and lights it up. The visit-only `CLREPLIES` workaround is gone.
+- The composer: `.chatv` is `top:0; bottom:0` and `chatFit()` sets an explicit top/height only while the keyboard is up. Before, it always took `visualViewport.height`, which an iPhone home-screen app can report short of the screen: that was the empty band. Composer padding is `max(8px, safe-area)`.
+- A tapped notification: `sw.js` writes the target to the `oh-open` cache before focusing (focus may throw on iOS) or opening a window; `pulse-ui.js openPending()` takes it at start, on `visibilitychange` and on the worker's message, once, if under 10 min old.
 
 ## Open (in order)
 4. **Connect contacts.**
