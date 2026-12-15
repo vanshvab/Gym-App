@@ -3,7 +3,7 @@
    longest strings are English:
    - a short chat thread left the message field floating mid-screen;
    - the More tiles ran off the right edge (a long subtitle widened a 1fr column);
-   - the other person's bubble was almost the colour of the chat behind it. */
+   - the other person's bubble was almost the colour of the chat behind it (classic, and the new design's Clean look). */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -74,5 +74,35 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
   });
   if(P.errors.length){console.log('FAIL page errors',P.errors);fail++}
   await P.close();
+  /* The new design is everyone's since 14 Dec (#81) and draws its own chat (ui/crew-look.js, the Clean
+     look). Its friend's bubble was the card surface: rgb(20,20,23) on rgb(8,8,10) in dark, white on
+     rgb(244,244,246) in light — 12 and 11 apart, the same thing Ivan saw in the classic chat. */
+  let Q;
+  try{Q=await boot({lang:'en',seed:'lifter',page:{viewport:{width:390,height:664},colorScheme:'dark'},state:"ST.settings.theme='dark';"+
+    "ST.settings.newDesign=true;ST.settings.newDesignAll=1;"})}catch(e){Q=null}
+  if(!Q){console.log('FAIL the new design did not boot');fail++}
+  else{
+    const qg=Q.page;
+    for(const theme of ['dark','light']){
+      await t('the friend\'s bubble stands apart from the chat background in the new design ('+theme+')',async()=>{
+        await qg.evaluate(th=>{ST.settings.theme=th;applyTheme();const n=Date.now();
+          CHAT={id:'x',data:{with:{name:'m',handle:'m'},messages:[{at:n-60000,mine:false,body:'hi'},{at:n-1000,mine:true,body:'hey'}]},pending:[],draft:''};
+          NAV=[{screen:'chat'}];TAB='me';render()},theme);
+        await qg.waitForTimeout(700);
+        const c=await qg.evaluate(()=>{const b=document.querySelector('#thread .clb.you');if(!b)return null;
+          /* the chat's own background: the layer the bubble sits on */
+          let e=b.parentElement,bg='';while(e){const v=getComputedStyle(e).backgroundColor;if(v&&!/rgba\(0, 0, 0, 0\)|transparent/.test(v)){bg=v;break}e=e.parentElement}
+          return{b:getComputedStyle(b).backgroundColor,bg,theme:document.documentElement.getAttribute('data-theme'),clean:!!b.closest('.cl-clean')}});
+        ok(c,'no friend\'s bubble (.clb.you) in the new design\'s chat');
+        ok(c.clean&&c.theme===theme,'ASSUMPTION BROKEN: look/theme '+JSON.stringify(c));
+        const px=s=>{const k=/^color\(srgb/.test(s)?255:1, n=(s.match(/[\d.]+/g)||[]).map(Number);return{c:n.slice(0,3).map(v=>v*k),a:n.length>3?n[3]:1}};
+        const L=a=>a.reduce((x,y)=>x+y,0)/3, B=px(c.bg).c, b=px(c.b), mix=b.c.map((v,i)=>v*b.a+B[i]*(1-b.a));
+        const d=Math.abs(L(mix)-L(B));
+        ok(d>=25,'bubble '+c.b+' vs background '+c.bg+' — only '+Math.round(d)+' apart');
+      });
+    }
+    if(Q.errors.length){console.log('FAIL page errors (new design)',Q.errors);fail++}
+    await Q.close();
+  }
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();
