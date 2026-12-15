@@ -148,6 +148,7 @@ strings('fin',{
                uk:{one:'{n} сет не відмічено — він не збережеться.', few:'{n} сети не відмічено — вони не збережуться.', many:'{n} сетів не відмічено — вони не збережуться.', other:'{n} сету не відмічено — вони не збережуться.'}},
   backToTick: ['Back to tick them', 'Повернутися й відмітити'],
   howWent:    ['How it went', 'Як зайшло'],
+  save:       ['Save workout', 'Зберегти тренування'],
 });
 
 /* the exercise form: make one, or change one (ui/screen-exercise.js) */
