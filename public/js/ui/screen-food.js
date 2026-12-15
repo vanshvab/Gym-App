@@ -1711,7 +1711,14 @@ function quickFood(i){
   if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом',mid:FMEAL}));
-  render();
+  /* On the search nothing is redrawn: the search shows no day, and the day is
+     drawn when Back returns to it. A redraw here rebuilt the list, and that
+     moved it (Ivan, 15 Dec: «при натисканні плюсика відкидає наверх»): the
+     shop's results, fetched once per query, were gone and the list fell to
+     its top; an own product or a favourite became a new recent row above the
+     rows below it, which moved down one, so the next + logged the food above
+     the one tapped. The toast is the confirmation, as before. */
+  if(!$('#srch'))render();
   /* One signal at a time: the warning IS the confirmation that it was logged. */
   if(tip)junkSheet(tip);else addedToast(x.name,g);
 }
