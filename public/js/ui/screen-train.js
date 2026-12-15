@@ -877,7 +877,7 @@ function doneSet(ei,si,opt){
     if(trackHasSets(tk)&&ssLast(ei)&&!later)startRest(s.warm?warmRest(en):restFor(en),ei);
     /* the weight on the signed scale where the movement is on it: help minus, added weight plus (Ivan, 15 Dec) */
     const sgn=liftSigned(en.exId)&&+s.w?(exAsst(en.exId)?'\u2212':'+'):'';
-    if(isPR(en.exId,s,ST.draft.id,ST.draft.date)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
+    if(isPR(en.exId,s,ST.draft.id,ST.draft.date,ST.draft)){toast(t('lift.newBest'),{kind:'event',icon:'star',sub:tr(exTitle(en.exId))+' · '+sgn+kgStr(wShow(s.w,en.exId))+' '+t('lift.kgU')+' × '+s.reps});
       /* The record's star is filled yellow (Ivan, 14 Dec); only this toast, not every event. */
       const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
     else if(ST.draft.rest)restPushHint();

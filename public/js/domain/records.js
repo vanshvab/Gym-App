@@ -95,14 +95,23 @@ function liftBests(exId,asOf,o){
 }
 /* What one session set as real records against everything before it: a new
    heaviest set, and each rep count whose best weight it raised. A first time
-   is not a record (there was nothing to beat), as in isPR. */
-function liftNewBests(exId,sess){
-  const day=sess.date, before=liftBests(exId,day,{skip:sess.id}), after=liftBests(exId,day,{add:[sess],skip:sess.id});
+   is not a record (there was nothing to beat), as in isPR.
+   The rep count it is judged at need not have been done exactly before: the
+   best before is the heaviest done for THAT MANY REPS OR MORE (audit TRK-10:
+   Bench 100 × 7 after 90 × 8 was the heaviest for 7 reps and was not listed).
+   `prior` — sets of the same session done earlier (the live workout), which
+   count as «before», so a set equal to or lighter than one done minutes ago
+   is no record (audit TRK-1: Lateral Raise 15 × 12, then 12.5 × 12). */
+function liftNewBests(exId,sess,prior){
+  const day=sess.date, pre=prior?[prior]:[],
+    before=liftBests(exId,day,{add:pre,skip:sess.id}), after=liftBests(exId,day,{add:pre.concat([sess]),skip:sess.id});
   const out=[];
   if(!before.real||!after.real)return out;
   const better=exAsst(exId)?(a,b)=>a<b:(a,b)=>a>b;   /* assisted: less help (audit T1) */
   if(better(after.real.w,before.real.w))out.push({kind:'top',w:after.real.w,reps:after.real.reps});
-  Object.keys(after.reps).forEach(n=>{const a=after.reps[n],b=before.reps[n];
+  /* before.reps[m] is the best for ≥ m reps, so the best for ≥ n is the one at the smallest m ≥ n */
+  const bk=Object.keys(before.reps).map(Number).sort((a,b)=>a-b);
+  Object.keys(after.reps).forEach(n=>{const a=after.reps[n],m=bk.find(k=>k>=+n),b=m==null?null:before.reps[m];
     if(b&&better(a.w,b.w))out.push({kind:'reps',n:+n,w:a.w})});
   return out;
 }
@@ -113,13 +122,24 @@ function liftNewBests(exId,sess){
    rule, the same rep count and strictly heavier, and fired on 54 of Ivan's
    sets the records page never listed: Hammer Curl 17.5 kg × 11 after 22.5 kg
    had been done for 11 and more. An assisted movement is the other way round
-   (less help), and an unassisted set on it, 0 kg of help, counts too. */
-function isPR(exId,set,beforeId,date){
+   (less help), and an unassisted set on it, 0 kg of help, counts too.
+   `draft` — the workout in progress: its other done sets of the movement are
+   «before» this one, so a record is announced once (audit TRK-1: 92.5 × 10
+   three times gave three toasts; on Ivan's export 19 sets were toasted though
+   an equal or heavier set had been done earlier in the same workout). */
+function isPR(exId,set,beforeId,date,draft){
   if(!set)return false;
   const x=Object.assign({},set,{w:+set.w||0,reps:+set.reps||0,done:true});
   if(!(x.reps>0)||x.warm||x.odd)return false;
   if(!(x.w>0)&&!exAsst(exId))return false;
-  return liftNewBests(exId,{id:beforeId==null?'__pr':beforeId,date:date||today(),entries:[{exId:exId,sets:[x]}]}).length>0;
+  const id=beforeId==null?'__pr':beforeId, d=date||today();
+  let prior=null;
+  if(draft&&draft.entries){
+    const sets=[];
+    draft.entries.forEach(en=>{if(en&&en.exId===exId)(en.sets||[]).forEach(y=>{if(y!==set&&y&&y.done)sets.push(y)})});
+    if(sets.length)prior={id:id+'~prior',date:d,entries:[{exId:exId,sets:sets}]};
+  }
+  return liftNewBests(exId,{id:id,date:d,entries:[{exId:exId,sets:[x]}]},prior).length>0;
 }
 /* A session in three numbers: working sets, stimulating reps, and how many of
    those sets had no RIR to judge. `vol` (tonnage) stays only because the
