@@ -490,6 +490,13 @@ function wSide(exId){
   if(/single[ _-]?leg|one[ _-]?leg|одн(ією|ою) ног/i.test(n))return'leg';   // cyr-ok a lifter's own name, in their language
   return/unilateral/i.test(n)?'side':'';
 }
+/* The weaker-side cue: a movement done one side at a time (the catalogue's
+   list, or its name), in reps, while none of its sets is ticked. */
+function wWeakFirst(en){
+  const e=exById(en.exId); if(!e||!trackHasReps(exTrack(e)))return false;
+  if(!(exOneSide(e.id)||wSide(e.id)||wSingle(e.id)))return false;
+  return !(en.sets||[]).some(s=>s.done&&!s.warm);
+}
 /* '' (not answered yet: shown as one), 'one' or 'both'. */
 function wMode(exId){
   if(!wPair(exId))return'';
@@ -604,7 +611,10 @@ function viewLog(){
        (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
     if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
-    if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
+    /* One side at a time: the cue to start with the weaker side, in the
+       Target box until the movement's first set is ticked (Ivan, 15 Dec). */
+    const wk=wWeakFirst(en)?'<span class="exweak">'+esc(t('wmode.weakFirst'))+'</span>':'';
+    if(tl||en.hint||wk)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+wk+'</div>';
 
     const tk=exTrack(exById(en.exId)), timed=!trackHasReps(tk);
     /* The columns follow what the movement records: a hold has seconds, a
