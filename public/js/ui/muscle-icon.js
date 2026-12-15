@@ -122,6 +122,13 @@ function exArtKey(e){
   const k=e&&EX_ART[e.id];
   return k&&typeof EX_ICON!=='undefined'&&EX_ICON[k]?k:'';
 }
+/* Ivan, 15 Dec, on the exercise order sheet where most rows were photos and two the mannequin: «Всюди поки має бути
+   манекен» — for now every thumbnail of a movement is the mannequin with its muscle lit, in the logger, the order
+   sheet, a swap, a plan, a session, as in the lists. The photo branch below is kept, switched off here: the photos
+   come back only on his word, by turning this on. The technique on the exercise card is not a thumbnail and keeps
+   its video or frames. A test turns it on for a moment to keep checking that a photo and the mannequin never show
+   together, so it is a let. */
+let EX_THUMB_PHOTO=false;
 function exPic(e,size,o){
   const s=size||30, k=musIconKey(e), label=k&&typeof mn==='function'?mn(k):'';
   /* What stands for the movement when there is no photo: its muscle on the
@@ -132,10 +139,10 @@ function exPic(e,size,o){
   const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
-     Elsewhere — the logger, a swap, a session — the photo of a real person
-     when there is one and it has loaded; the mannequin while it loads, for
+     With EX_THUMB_PHOTO on (off since 15 Dec), elsewhere — the logger, a swap,
+     a session — the photo of a real person when there is one and it has loaded; the mannequin while it loads, for
      good when it cannot, and where there is no photo. */
-  const ph=!(o&&o.fig)&&e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
+  const ph=EX_THUMB_PHOTO&&!(o&&o.fig)&&e&&typeof EXIMG!=='undefined'&&EXIMG[e.id];
   /* One picture, never two: once the photo has arrived the mannequin is taken
      out (class "in"), not left under it — the mannequin's fade is a mask, and
      a masked element paints above a plain one, so it showed through the photo

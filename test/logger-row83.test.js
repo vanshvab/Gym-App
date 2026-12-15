@@ -29,9 +29,9 @@
        itself is not switched off), and a hand-typed 32.3 kg warm-up is
        questioned too (no plates make it).
      · warm-ups never feed the profile the step is learned from.
-     · the photo lies over the equipment icon: with the photo host
-       unreachable (as offline), the icon is what shows; with the photo
-       served, the photo covers the box. The service worker is blocked here
+     · the picture beside the name is never an empty square: with the photo
+       host unreachable (as offline) and with it served, the mannequin (or the
+       equipment drawing) is what shows — since 15 Dec no photo is asked for. The service worker is blocked here
        so the page's own requests for the photo can be answered by the test
        (a worker's fetches go past page.route).
 
@@ -106,14 +106,16 @@ function realRows(title){
     await a.screen("NAV=[];ST.draft=null;beginDay(ST.mesos.find(x=>x.active),0,4)",'.exhead .exthumb');
     await p.waitForTimeout(400);
     const off=await a.value("(function(){const b=document.querySelector('.exhead[data-ei=\"1\"] .exthumb');const i=b&&b.querySelector('i');const r=i&&i.getBoundingClientRect();return{ph:b.classList.contains('ph'),img:!!b.querySelector('img'),icon:!!(r&&r.width>8&&r.height>8&&getComputedStyle(i).visibility!=='hidden')}})()");
-    is(off,{ph:true,img:false,icon:true},lang+': photo host unreachable — the Barbell Row shows its equipment icon, not an empty square');
+    /* Since 15 Dec (Ivan: «Всюди поки має бути манекен») the thumbnail asks for no photo at all: the mannequin is
+       what shows, with the host down and with it up. Before, the box was a photo box ("ph") with the photo gone. */
+    is(off,{ph:false,img:false,icon:true},lang+': photo host unreachable — the Barbell Row shows its picture, not an empty square');
     await p.unroute('https://cdn.jsdelivr.net/**');
     const jpg=fs.readFileSync(path.join(__dirname,'fixtures/avatar-256.jpg'));
     await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({status:200,contentType:'image/jpeg',body:jpg,headers:{'access-control-allow-origin':'*'}}));
     await a.screen("render()",'.exhead .exthumb');
     await p.waitForTimeout(600);
-    const on=await a.value("(function(){const b=document.querySelector('.exhead[data-ei=\"1\"] .exthumb');const m=b.querySelector('img'),B=b.getBoundingClientRect(),R=m&&m.getBoundingClientRect();return{loaded:!!(m&&m.complete&&m.naturalWidth>0),covers:!!R&&Math.abs(R.width-B.width)<1&&Math.abs(R.height-B.height)<1&&Math.abs(R.left-B.left)<1&&Math.abs(R.top-B.top)<1}})()");
-    is(on,{loaded:true,covers:true},lang+': with the photo served, the photo covers the whole box');
+    const on=await a.value("(function(){const b=document.querySelector('.exhead[data-ei=\"1\"] .exthumb');const i=b.querySelector('i.exart'),B=b.getBoundingClientRect(),R=i&&i.getBoundingClientRect();return{img:!!b.querySelector('img'),fills:!!R&&R.width>=B.width*0.85&&R.height>=B.height*0.85&&getComputedStyle(i).visibility!=='hidden'}})()");
+    is(on,{img:false,fills:true},lang+': with the photo served, the mannequin still fills the box and no photo is asked for');
 
     await a.value("(ST.draft=null,save(),1)");
     is(a.clean(),true,lang+': nothing threw'+(a.errors.length?': '+a.errors[0]:''));
