@@ -128,8 +128,11 @@ const DEV=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
         const r=await pg.evaluate(a=>{ST.daily=a.days;ST.settings.newDesign=true;viewSet('rec.period','week');ST.settings.recK='sleep';NAV=[];TAB='health';render();
           return[...document.querySelectorAll('.rec .recslide')].map(sl=>{const svg=sl.querySelector('svg.recchart');if(!svg)return{k:sl.dataset.k,L:[]};
             const vb=svg.viewBox.baseVal,T=[...svg.querySelectorAll('text[text-anchor="middle"]')],yb=Math.max(...T.map(x=>+x.getAttribute('y')||0));
-            return{k:sl.dataset.k,w:vb.width,L:T.filter(x=>x.getAttribute('y')!=null&&+x.getAttribute('y')<yb||x.querySelector('tspan')).filter(x=>/\d/.test(x.textContent))
+            const av=svg.querySelector('line[stroke-dasharray]'),ay=av?+av.getAttribute('y1'):-1;
+            const crossed=T.filter(x=>{if(!/\d/.test(x.textContent))return false;const b=x.getBBox();return b.y<ay&&ay<b.y+b.height&&(av.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_PRECEDING)}).map(x=>x.textContent);
+            return{k:sl.dataset.k,w:vb.width,crossed,L:T.filter(x=>x.getAttribute('y')!=null&&+x.getAttribute('y')<yb||x.querySelector('tspan')).filter(x=>/\d/.test(x.textContent))
               .map(x=>{const b=x.getBBox();return{s:x.textContent,x:b.x,r:b.x+b.width,y:b.y,b:b.y+b.height}})}})},{days:DAYS});
+        for(const sl of r)(sl.crossed||[]).forEach(c=>ok(false,sl.k+': the dashed average is drawn over "'+c+'"'));
         const s=r.find(x=>x.k==='sleep');ok(s&&s.L.length>=5,'ASSUMPTION BROKEN: the sleep week has '+(s?s.L.length:0)+' bar values');
         for(const sl of r){sl.L.forEach((a,i)=>{ok(a.x>=0&&a.r<=sl.w&&a.y>=0,sl.k+': "'+a.s+'" runs out of the chart ('+a.x.toFixed(1)+'..'+a.r.toFixed(1)+', top '+a.y.toFixed(1)+')');
           const n=sl.L[i+1];if(n&&a.y<n.b&&n.y<a.b)ok(a.r<=n.x+0.5,sl.k+': "'+a.s+'" runs into "'+n.s+'" ('+a.r.toFixed(1)+' > '+n.x.toFixed(1)+')')});}

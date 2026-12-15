@@ -303,7 +303,7 @@ function recChart(m,mode){
     /* sleep's value over a bar is two short lines, hours over minutes ("7 h" / "3 min"): on one line it ran into the
        next column on an iPhone SE; the top keeps room for the second line */
     const two=m.k==='sleep', T=two?32:20,B=22,y0=H-B,mx=Math.max.apply(null,has.map(p=>p.v))*1.02||1, step=W/n, bw=Math.min(step*0.56,26);
-    const Y=v=>y0-(v/mx)*(y0-T);
+    const Y=v=>y0-(v/mx)*(y0-T); let lab='';
     g+='<line x1="0" y1="'+y0+'" x2="'+W+'" y2="'+y0+'" stroke="currentColor" stroke-width=".7" opacity=".22"/>';
     pts.forEach((p,i)=>{
       const cx=i*step+step/2;
@@ -311,12 +311,14 @@ function recChart(m,mode){
         esc(new Date(p.date+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}))+'</text>';
       if(p.v==null){g+='<text x="'+cx.toFixed(1)+'" y="'+(y0-6)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".35">—</text>';return}
       const y=Y(p.v);
-      g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,y0-y).toFixed(1)+'" rx="4" fill="'+tone(p.v)+'"/>'+
-        '<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".9">'+
+      g+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(2,y0-y).toFixed(1)+'" rx="4" fill="'+tone(p.v)+'"/>';
+      lab+='<text x="'+cx.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".9" style="stroke:var(--tile);stroke-width:3px;stroke-linejoin:round;paint-order:stroke">'+
         (two?recBarHM(p.v,cx,y-5):esc(m.k==='steps'?t('rec.kSteps',{v:coachN(p.v/1000,1)}):f(p.v)))+'</text>';
     });
+    /* the dashed average over the bars and under their values, each value edged in the card's colour, so a value
+       that sits on the average is never struck through */
     const ya=Y(m.avg).toFixed(1);
-    g+='<line x1="0" y1="'+ya+'" x2="'+W+'" y2="'+ya+'" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>';
+    g+='<line x1="0" y1="'+ya+'" x2="'+W+'" y2="'+ya+'" stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 4" opacity=".55"/>'+lab;
   } else {
     const R=6,T=10,B=22;
     const vals=has.map(p=>p.v), mx=Math.max.apply(null,vals), mn=Math.min.apply(null,vals);
