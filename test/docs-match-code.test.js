@@ -297,11 +297,16 @@ function claims(doc) {
     ok(born, 'the body-fat route no longer refuses minors: the pages\' 18+ promise has nothing under it');
     const days = CONST.SESSION_TTL / 864e5, mins = CONST.CODE_TTL / 60e3;
     const K = (WORKER.find(w => w.f === 'research.js').src.match(/RESEARCH_K\s*=\s*(\d+)/) || [])[1];
+    /* Since 15 Dec (Ivan: «переводь на 16+») two ages: the app is for AGE_MIN
+       and over; the body-fat route, and what goes with it, stays closed under
+       the age the route refuses (`born`). The pages say both. */
+    const min = (rd('public/js/domain/age-policy.js').match(/const AGE_MIN\s*=\s*(\d+)/) || [])[1];
+    ok(min, 'domain/age-policy.js no longer sets AGE_MIN: the pages\' minimum age has nothing under it');
     const want = {
-      'privacy.en': [days + ' days', mins + ' minutes', 'at least ' + K + ' people', born + ' and over'],
-      'privacy.uk': [days + ' днів', mins + ' хвилин', 'щонайменше ' + K + ' людей', 'від ' + born + ' років'],
-      'terms.en': [born + ' or over'],
-      'terms.uk': ['з ' + born + ' років'],
+      'privacy.en': [days + ' days', mins + ' minutes', 'at least ' + K + ' people', min + ' or over', born + ' and over'],
+      'privacy.uk': [days + ' днів', mins + ' хвилин', 'щонайменше ' + K + ' людей', 'від ' + min + ' років', 'з ' + born + ' років'],
+      'terms.en': [min + ' or over', 'until you are ' + born],
+      'terms.uk': ['з ' + min + ' років', 'до ' + born],
     };
     const bad = [];
     Object.keys(want).forEach(k => want[k].forEach(s => { if (SECT[k].indexOf(s) < 0) bad.push(k + ': "' + s + '"') }));

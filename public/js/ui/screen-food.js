@@ -193,6 +193,8 @@ function phaseRead(){
   [['ph_bf','bf'],['ph_m','meals']].forEach(function(x){const e=$('#'+x[0]);if(e)PH[x[1]]=e.value});
 }
 function phaseKind(k){
+  /* Under 18 no calorie deficit (domain/age-policy.js): the cut is not chosen, and says why. */
+  if(dietKind(k)==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()){toast(t('age.noDeficit'));return}
   phaseRead();PH.kind=dietKind(k);
   const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
   if(PH.kind!==PH.was)PH.start=today();

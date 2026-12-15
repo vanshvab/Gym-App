@@ -408,6 +408,7 @@ function bdayPick(v){
 function bdaySave(){
   const v=window.__bd; window.__bd=null; if(!v)return;
   ST.profile.born=+v.slice(0,4); ST.profile.bday=v; save();
+  if(typeof ageSync==='function')ageSync();          // the account's age record follows (data/age.js)
   toast(tr('Дату народження збережено'));idSheet();render();
 }
 function setHeight(v){const h=Math.round(+v);ST.profile.height=(h>=120&&h<=230)?h:null;save()}

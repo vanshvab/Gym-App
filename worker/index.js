@@ -18,6 +18,7 @@ import { aiGuard, aiBudgetWatch, ownerAlert } from './ai-guard.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
 import { consentRoute, consentGranted } from './consent.js';
+import { ageRoute, accountAge, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner } from './safety.js';
 import { inviteRoute, inviteWho } from './invite.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpGrantRevoke, mcpSweep } from './mcp.js';
@@ -512,7 +513,8 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
         ? { 'content-type': 'application/json', 'x-api-key': env[up.key], 'anthropic-version': '2023-06-01' }
         : { 'content-type': 'application/json', authorization: 'Bearer ' + env[up.key] },
       body: JSON.stringify(Object.assign(
-        { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] },
+        { model, max_tokens: maxTokens, messages: (!claude && opt.system ? [{ role: 'system', content: opt.system }] : []).concat([{ role: 'user', content }]) },
+        claude && opt.system ? { system: opt.system } : {},
         opt.think === false ? { thinking: { type: 'disabled' } } : {},
         !claude && opt.json ? { response_format: { type: 'json_object' } } : {})),
     });
@@ -544,23 +546,38 @@ async function aiCall(env, name, prompt, maxTokens, opt) {
 function aiPlanReady(env, plan) {
   return (plan || []).filter(s => AI_UP[s.up] && env[AI_UP[s.up].key]);
 }
+/* The account's age class for AI (worker/age.js): '' for an adult (or no
+   account), 'under' below 16, otherwise 'minor' — 16, 17, or not known. */
+async function aiMinor(env, me) {
+  if (!me || !me.id) return '';
+  const a = await accountAge(env, me.id, stateProfile);
+  return a.cls === 'adult' ? '' : a.cls === 'under' ? 'under' : 'minor';
+}
 async function aiAsk(env, me, kind, prompt, opt) {
   opt = opt || {};
   /* Nothing goes to an AI provider without the person's consent (worker/consent.js). */
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent' };
+  /* The account's age, from its own record (worker/age.js), never from the
+     request: under 16 nothing goes; not known to be 18, the child-safety brief
+     goes with every call, only Claude answers, nothing is shared through the
+     cache with adults, and the reply is screened before anyone sees it. */
+  const minor = await aiMinor(env, me);
+  if (minor === 'under') return { off: true, reason: 'age' };
   const L = aiLimits(env);
   /* opt.plan: a route that has its own fixed models (the import reader)
      names them; everything else follows AI_PROVIDERS and each provider's
      configured model. */
-  const steps = opt.plan ? aiPlanReady(env, opt.plan)
-    : aiProviders(env).map(up => ({ up, model: env[AI_UP[up].model] }));
+  const steps = (opt.plan ? aiPlanReady(env, opt.plan)
+    : aiProviders(env).map(up => ({ up, model: env[AI_UP[up].model] })))
+    .filter(s => !minor || s.up === 'claude');
   if (!steps.length) return { off: true, reason: 'unset' };
   await aiTables(env);
+  if (minor && minorSignal(prompt)) await minorLog(env, me.id, kind, 'signal');
 
   /* The same picture, asked twice, is one answer. Checked before the
      ceilings: a cached reply costs nothing, so it must not be refused for
      being over a budget it does not touch. */
-  if (opt.hash) {
+  if (opt.hash && !minor) {
     const hit = await env.DB.prepare(
       'SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2'
     ).bind(opt.hash, now() - L.imgDays * 24 * 3600 * 1000).first();
@@ -586,17 +603,21 @@ async function aiAsk(env, me, kind, prompt, opt) {
     try {
       const r = await aiCall(env, step.up, body, maxOut,
         { model: step.model, images: opt.images, json: opt.json, timeout: opt.timeout,
-          think: AI_NO_THINK.includes(kind) ? false : undefined });
+          think: AI_NO_THINK.includes(kind) ? false : undefined, system: minor ? MINOR_SYSTEM : undefined });
       spent += aiCost(r.model, r.tin, r.tout); tin += r.tin; tout += r.tout;
       r.usd = spent;
       await aiSettle(env, seat.id, { provider: r.provider, model: r.model, tin, tout, usd: spent });
       /* opt.next: a reply the caller's check refuses is a failed step — try
          the next model, as for a timeout. */
+      if (minor) {
+        await minorLog(env, me.id, kind, 'call');
+        if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened' }; }
+      }
       if (opt.next && opt.valid && !opt.valid(r.text)) continue;
       /* opt.valid: the caller's own check of the reply. An answer it would
          refuse is not cached — or the cache would serve the refusal for a
          month, and the person would never get a real explanation. */
-      if (opt.hash && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
+      if (opt.hash && !minor && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
         'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
       ).bind(opt.hash, kind, r.text, now()).run();
       return r;
@@ -626,7 +647,7 @@ function aiImageParts(dataUrl) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   return m ? { type: m[1], b64: m[2] } : null;
 }
-async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
+async function aiCallImage(env, name, prompt, dataUrl, maxTokens, system) {
   const up = AI_UP[name], model = env[up.model], img = aiImageParts(dataUrl);
   if (!img) throw { retry: false };
   const ctl = new AbortController();
@@ -651,7 +672,7 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
            400 on every request ("temperature must be 1" on 2023-06-01;
            https://platform.claude.com/docs/en/build-with-claude/thinking),
            so the label reader's second step was refused before it read. */
-        ? { model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }
+        ? Object.assign({ model, max_tokens: maxTokens, messages: [{ role: 'user', content }] }, system ? { system } : {})
         /* DeepSeek's thinking mode is ON by default (effort high): the model
            reasons first, and that reasoning spends max_tokens and the 25 s
            before a word of the answer exists — a label then comes back empty
@@ -689,10 +710,15 @@ async function aiCallImage(env, name, prompt, dataUrl, maxTokens) {
 async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   opt = opt || {};
   if (me && !(await consentGranted(env, me.id, 'ai'))) return { off: true, reason: 'consent', provider: name };
+  /* As in aiAsk: under 16 nothing; not known to be 18, Claude only (a label
+     the phone meant for DeepSeek goes to Claude instead), with the brief. */
+  const minor = await aiMinor(env, me);
+  if (minor === 'under') return { off: true, reason: 'age', provider: name };
+  if (minor && name !== 'claude') name = 'claude';
   const L = aiLimits(env);
   if (!aiProviders(env).includes(name)) return { off: true, reason: 'unset', provider: name };
   await aiTables(env);
-  if (opt.hash) {
+  if (opt.hash && !minor) {
     const hit = await env.DB.prepare('SELECT text FROM ai_cache WHERE hash = ?1 AND created_at > ?2')
       .bind(opt.hash, now() - L.imgDays * 24 * 3600 * 1000).first();
     if (hit && hit.text) return { text: hit.text, cached: true, provider: name, model: env[AI_UP[name].model] };
@@ -702,10 +728,14 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
   const seat = await aiReserve(env, me, kind, aiCost(model, AI_IMG_TOKENS + Math.ceil(prompt.length / 4), maxOut), model);
   if (seat.no) return { off: true, reason: 'limit', limit: seat.no, retry: seat.retry, provider: name };
   try {
-    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut);
+    const r = await aiCallImage(env, name, prompt, dataUrl, maxOut, minor ? MINOR_SYSTEM : undefined);
     r.usd = aiCost(r.model, r.tin, r.tout);
     await aiSettle(env, seat.id, r);
-    if (opt.hash && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
+    if (minor) {
+      await minorLog(env, me.id, kind, 'call');
+      if (minorScreen(r.text)) { await minorLog(env, me.id, kind, 'screened'); return { off: true, reason: 'screened', provider: name, model: r.model }; }
+    }
+    if (opt.hash && !minor && r.text && (!opt.valid || opt.valid(r.text))) await env.DB.prepare(
       'INSERT OR REPLACE INTO ai_cache (hash,kind,text,created_at) VALUES (?1,?2,?3,?4)'
     ).bind(opt.hash, kind, r.text, now()).run();
     return { text: r.text, provider: r.provider, model: r.model };
@@ -756,7 +786,7 @@ function aiInventedNumber(text, given) {
 /* What worker/ai-coach.js is given instead of importing this file. */
 const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 /* Body fat from photos has its own call (pictures, one provider, no cache) but the same ledger. */
-const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost };
+const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* SHA-256 of whatever is being asked about, for the cache key. */
 async function aiHash(s) { return sha256(s); }
 
@@ -854,6 +884,23 @@ async function readState(env, userId) {
   const rows = await env.DB.prepare('SELECT data FROM user_state_parts WHERE user_id = ?1 ORDER BY part')
     .bind(userId).all();
   return { rev: meta.rev, enc: meta.enc, updated_at: meta.updated_at, data: (rows.results || []).map(r => r.data).join('') };
+}
+/* The profile out of the account's stored copy — {born, bday} or null — for
+   the age check (worker/age.js). Read only when the age record has no date. */
+async function stateProfile(env, userId) {
+  await stateTables(env);
+  const st = await readState(env, userId);
+  if (!st || !st.data) return null;
+  let text = st.data;
+  if (st.enc === 'gzip64') {
+    const bin = atob(st.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  const p = (JSON.parse(text) || {}).profile || {};
+  const born = Number.isInteger(+p.born) && +p.born > 1900 ? +p.born : null;
+  const bday = typeof p.bday === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.bday) ? p.bday : null;
+  return born || bday ? { born, bday } : null;
 }
 async function writeState(env, me, body) {
   const base = Number(body.base) || 0, enc = body.enc === 'gzip64' ? 'gzip64' : 'json';
@@ -1330,7 +1377,10 @@ const ROUTES = checkRoutes([
   { method: ['POST', 'DELETE'], path: 'integrations/garmin/personal/key', auth: 'user', handler: async ({ env, method, body, me }) => garminPersonalKey(env, me, method, body) },
   /* --- Claude connector (worker/mcp.js, docs/CLAUDE-CONNECTOR.md): the app's side of sign-in and the list of connections --- */
   { method: 'GET', path: 'claude/request', auth: 'user', handler: async ({ env, url, me }) => mcpRequestInfo(env, url, me) },
-  { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => mcpDecide(env, me, body) },
+  /* Connecting one's own Claude account stays 18+: claude.ai itself is (worker/age.js). */
+  { method: 'POST', path: 'claude/decide', auth: 'user', handler: async ({ env, body, me }) => {
+    if (body && body.allow === true && /^(minor|under)$/.test((await accountAge(env, me.id, stateProfile)).cls)) return json({ error: 'claude.age' }, 403);
+    return mcpDecide(env, me, body); } },
   { method: 'GET', path: 'claude/grants', auth: 'user', handler: async ({ env, me }) => mcpGrants(env, me) },
   { method: 'POST', path: 'claude/revoke', auth: 'user', handler: async ({ env, body, me }) => mcpGrantRevoke(env, me, body) },
   { method: 'POST', path: 'integrations/garmin/personal/pull', auth: 'user', handler: async ({ env, body, me }) => garminPersonalPull(env, me, body) },
@@ -1505,7 +1555,11 @@ const ROUTES = checkRoutes([
   /* The account keeps a copy only with the person's consent (worker/consent.js, legal R3). */
   { method: 'POST', path: 'state', auth: 'user', handler: async ({ env, body, me }) => {
     if (!(await consentGranted(env, me.id, 'sync'))) return json({ error: 'consent.sync' }, 403);
+    /* Below 16 the account keeps nothing (worker/age.js, Ivan 15 Dec 2026). */
+    if ((await accountAge(env, me.id, stateProfile)).cls === 'under') return json({ error: 'age.under16' }, 403);
     await stateTables(env); return writeState(env, me, body); } },
+  /* The account's age: "I am 16 or over" and the date of birth (worker/age.js). */
+  { method: ['GET', 'POST'], path: 'age', auth: 'user', handler: async ({ env, method, body, me }) => ageRoute(env, me, method, body, stateProfile) },
   { method: ['GET', 'POST'], path: 'consents', auth: 'user', handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {

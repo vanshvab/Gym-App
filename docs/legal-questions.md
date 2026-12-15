@@ -102,8 +102,7 @@ analytics, no payments. Contact: hello@overhuman.app.
     explanations: is the "not medical advice" section enough to keep the app
     outside the Medical Device Regulation (EU 2017/745), and do supplement texts
     raise marketing-law issues (health claims, Reg. 1924/2006)?
-22. Age 18+: the only checks are the birth year in the profile and the body-fat
-    route refusing under 18. Enough, or is an explicit age confirmation needed?
+22. Age: the app opens at 16 (Ivan, 15 Dec 2026). Replaced by section 11.
 
 ## 9. Operations
 
@@ -127,6 +126,40 @@ the spec (its L2 was the owner's count view, which Ivan dropped):
   consent?
 - **Location L4.** The "In short" line now says "no ads from other companies". Is that accurate once local offers from
   partners are shown, and does it need more qualification?
+
+## 11. Opening the app at 16 (15 Dec 2026)
+
+Ivan approved 16+ on 15 Dec 2026 («переводь на 16+, я не проти … будемо спиратися на цю практику»), on the research in
+`docs/legal/age-16-research.md` (section D is the source of these questions). What is built: an "I am 16 or over"
+answer at sign-in kept on the server with the date of birth (`worker/age.js`), the app closed under 16, and for 16–17:
+no body-photo AI, no calorie deficit, no DeepSeek, no Claude connector, no local offers, a child-safety system prompt
+on every Claude call, a screen on the replies and a content-free log. None of it is reviewed. **Question A1 is the
+first one to answer**: everything else rests on it.
+
+- **Age A1 (first).** Is a 16–17-year-old's own explicit consent (Art. 9(2)(a)) to health data in a fitness app valid
+  in Norway and in the EEA states where we have users, without a parent? Does any state use Art. 9(4) to require more?
+- **Age A2.** Can a 16–17-year-old accept the terms (vergemålsloven § 9; Art. 8(3) GDPR)? What changes if coaching or
+  the app becomes paid?
+- **Age A3.** Does personopplysningsloven § 5 change (13 → 15), or the planned social-media age-limit law, affect us?
+  Do friends, crew and chat make OVERHUMAN "social media" under it?
+- **Age A4.** Is the coach a separate controller or a recipient? What must the coach terms contain for minors? Is any
+  politiattest or other safeguarding duty owed by a private coach or by us?
+- **Age A5.** Straffeloven § 311: is keeping body-photo sharing and AI analysis at 18+ the right line, and is storage
+  on the person's own phone only acceptable?
+- **Age A6.** Garmin Connect Developer Program agreement: any end-user age or children clause?
+- **Age A7.** Is the DPIA mandatory (Datatilsynet's list)? Should Datatilsynet be consulted in advance (Art. 36) if a
+  high residual risk remains? (For under-18s the research reads it as practically yes.)
+- **Age A8.** Apple 5.1.1(ix): can a private individual publish a health app with sensitive data, or is a legal entity
+  (an ENK or an AS) needed first?
+- **Age A9.** Does the DSA apply to us (EU users, a micro enterprise, the Art. 19 exemption), and when does it enter
+  Norwegian law?
+- **Age A10.** Do markedsføringsloven § 20 and Forbrukertilsynet's guidance reach any in-app promotion or push for
+  16–17-year-olds? (Local offers are off for them.)
+- **Age A11.** Is a self-declaration plus a date of birth that only support can change (and, in the stores, Apple's
+  Declared Age Range and Play Age Signals) enough as "reasonable efforts" (Art. 8(2)) and as Anthropic's "age
+  verification", or is stronger age assurance expected?
+- **Age A12.** The privacy page now states compliance with child-safety and privacy law (Anthropic's minors guidelines
+  ask for it on public pages). Is the wording right, given A1–A11 are open?
 
 ## Risk register (compliance check, 7 December 2026)
 

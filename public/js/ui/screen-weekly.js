@@ -74,7 +74,7 @@ function weeklyStep(dir,el){
 function weeklyAiHTML(isNow){
   const ai=isNow&&WEEKLY_UI.ai; if(!ai)return'';
   const text=[].concat(ai.good||[],ai.bad||[],ai.focus||[]).join(' ');
-  return text?uiList([uiRow({label:esc(text),raw:true,cls:'wk-wrap'})],t('weekly.aiTitle')):'';
+  return text?uiList([uiRow({label:esc(text),sub:esc(t('age.aiWeekly')),raw:true,cls:'wk-wrap'})],t('weekly.aiTitle')):'';
 }
 /* The rules' lines, each naming what it counts. */
 function weeklySumHTML(f,decs){

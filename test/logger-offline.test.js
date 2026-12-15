@@ -43,6 +43,9 @@ async function wire(page){
         return await J({rev:acct.rev,updated_at:acct.updated_at});
       }
       if(p==='pulse')return await J({requests:0,unread:0,invites:0,last:null});
+      /* The account is an adult on record, as worker/age.js answers for one (GET /api/age):
+         an account that never answered would put the age question over the logger. */
+      if(p==='age'&&m==='GET')return await J({decl:true,born:1990,bday:null,at:1});
       return await J({});
     }finally{inflight--}
   });

@@ -849,7 +849,7 @@ function coachWhy(i){
 /* The model's words, set apart, with a line that says whose they are. */
 function coachWhyHtml(text){
   return'<div class="anwhy"><p>'+esc(text)+'</p>'+
-    '<small>'+esc(tr('Пояснення від AI. Висновок і всі числа — від застосунку.'))+'</small></div>';
+    '<small>'+esc(t('age.aiNote'))+'</small></div>';
 }
 /* The rule's template: a why and one to three actions, and a line saying it
    is the general advice, so nobody takes it for advice about them. */

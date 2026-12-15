@@ -50,8 +50,13 @@ function locPref(k,st){
   const p=((st||ST)||{}).profile, v=p&&LOC_PREF_KEY[k]&&p[LOC_PREF_KEY[k]];
   return v&&typeof v==='object'&&typeof v.on==='boolean'?v.on:LOC_PREF_DEF[k];
 }
-/* The selector a future offers card reads: on unless the person said no. */
-function localOffersOn(st){return locPref('offers',st)!==false}
+/* The selector a future offers card reads: on unless the person said no.
+   Off, and not offered, for anyone known to be under 18 (domain/age-policy.js,
+   Ivan 15 Dec: the app opens at 16, marketing stays 18+). */
+function localOffersOn(st){
+  if(typeof ageMinorNow==='function'&&ageMinorNow())return false;
+  return locPref('offers',st)!==false;
+}
 /* What a friend may see: what the person set, only while sharing is on. */
 function locShared(st){const p=locPlace(st);return p&&locPref('share',st)===true?{country:p.country,city:p.city||''}:null}
 /* The coach's answer, for coach accounts: true, false, or null while never asked. */
