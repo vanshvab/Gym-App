@@ -30,7 +30,18 @@ const PNG=fs.readFileSync(path.join(__dirname,'..','public','icon-180.png'));
     is(A.jpegSize(new Uint8Array(PNG)),null,'a PNG has no JPEG frame');
   });
 
-  const W=await boot();
+  /* Since 15 Dec every photo friends can see passes the 18+ check first
+     (worker/moderation.js): Claude Haiku is stood in with the Messages API's
+     own reply shape, answering "allow" — what it answers for a profile
+     photo. With no AI at all a photo is held, never published: the test at
+     the end. */
+  const allow=async function(url){
+    if(!/^https:\/\/api\.anthropic\.com\/v1\/messages$/.test(url))throw new Error('unexpected host '+url);
+    return new Response(JSON.stringify({id:'msg_01XFDUDYJgAACzvnptvVoYEL',type:'message',role:'assistant',model:'claude-haiku-5-5',
+      content:[{type:'text',text:'{"verdict":"allow","category":"none"}'}],stop_reason:'end_turn',stop_sequence:null,
+      usage:{input_tokens:612,output_tokens:14}}),{status:200,headers:{'content-type':'application/json'}});
+  };
+  const W=await boot({net:allow,env:{AI_IMPORT_KEY:'sk-test'}});
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), olga=W.user('olga','Olga'), stranger=W.user('stranger');
   /* Friends the way the app makes them: a request, then an answer. */
   await W.call('POST','friends/request',{handle:'masha'},ivan);
@@ -109,6 +120,17 @@ const PNG=fs.readFileSync(path.join(__dirname,'..','public','icon-180.png'));
     const r=await W.call('POST','avatar',{data:b64(J256)},u);
     is([r.status,r.data.error],[429,'avatar.limit']);
     is((await W.call('GET','avatar/busy',undefined,u)).status,200);
+  });
+
+  await t('with no AI to check it, a new photo is held: the owner gets 202, the friend still sees nothing',async function(){
+    const W2=await boot({env:{}});
+    const a=W2.user('ana'), b=W2.user('bo');
+    await W2.call('POST','friends/request',{handle:'bo'},a);
+    await W2.call('POST','friends/respond',{handle:'ana',accept:true},b);
+    const r=await W2.call('POST','avatar',{data:b64(J256)},a);
+    is([r.status,r.data.mod],[202,'held']);
+    is((await W2.call('GET','avatar/ana',undefined,b)).status,404,'published unchecked');
+    is((await W2.call('GET','avatar',undefined,a)).data.status,'held');
   });
 
   console.log('\n'+pass+' passed, '+fail+' failed');

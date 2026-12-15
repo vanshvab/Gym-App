@@ -35,8 +35,37 @@
   - Per reporter: 30 reports a day, 5 a day about one person (`REPORTS_PER_PERSON_DAY`).
   - Tests: `test/moderation.test.js` (Worker), `test/report-everywhere.test.js` (app + Worker), `test/crew-safety.test.js`.
 
+- 18+ content is stopped (Ivan, 15 Dec: «Контент 18+ має присікатись. Так само і поширені фото користувачами.», then
+  «Це ок» to the plan). One PR, `18+ moderation: on-device and server photo checks, text filter, owner review`.
+  - Server, the check nobody skips: `worker/moderation.js` (new, zone body in owners.md). Every photo others can see
+    goes through `photoModerate()`: written unpublished to `photo_mod` first, verdict from Claude Haiku 5.5 through the
+    shared ledger (`aiReserve` → ai-guard ceilings and breaker; `ai_cache` by SHA-256, 30 days, a separate key for
+    minors), strict JSON `{verdict, category}`; allow → published (avatars / workout_photos), block → 422
+    `photo.blocked` {category, appeal}, nothing kept; unsure, no key, down, refused, unreadable, over a ceiling → held
+    for the owner. Not consent-gated (a safety function); minors: child-safety brief first, `ai_minor_log` codes
+    (`call`, verdict). Sexual + minor (model says so, or the account is 16/17) → urgent owner letter by hash.
+  - Routes: `GET /api/avatar` (own status), `POST|GET /api/photo` (a workout's photo, through the same door — no
+    client uses it yet), `POST /api/reports/photo` (owner: allow | remove); `GET /api/reports` now carries `photos`
+    and lists `sexual` reports first after the urgent ones; the owner's count on the friends tab includes held photos.
+  - Words: `sexualText()` — a short en/uk(+ru spellings) list; comments, messages, name and nickname refused with
+    `text.sexual` (api.js turns it into `body.mod.text`); a workout title is shared blank and named in `refused`.
+  - Phone: `data/body-photocheck.js` + `domain/photo-nsfw.js` (NSFWJS MobileNetV2 on TF.js, vendored, lazy; blocks only at porn or hentai ≥ 0.97, S131 — calibrated on 873 free-exercise-db photos).
+    `avaPush` checks before sending; `settings.avaMod` '' | 'held' | 'blocked' drives the line under the photo in the
+    profile sheet (`#avamod`, one insertion in ui/screen-profile.js). Note: tf.min.js needs `regeneratorRuntime`
+    declared first or it trips the CSP (no unsafe-eval) — done in `phcScript`, tested under the real policy.
+  - Owner queue: held photos with their picture at the top of the Reports sheet (screen-crew.js `safPhotos`).
+  - privacy.html: the photo check and its legal basis (Art. 6(1)(c)/(f)), en and uk — for Ivan's / legal review.
+  - Tests: `test/worker-moderation.test.js`, `test/photo-check.test.js`; `worker-avatar` and `avatar-friends` now
+    stand Claude in answering allow.
+
 ## Open
 
+- Chat photos and a shared progress photo do not exist on the server yet; when they come they must call
+  `photoModerate()` (add a publisher in `PUBLISH`) — nothing else may write a photo others can see.
+- Avatars uploaded before this PR were never checked and stay visible.
+- A sexual photo of a minor is not kept (no evidence copy); the letter carries hash, account and time. Whether a
+  preservation duty applies (and the police report itself) is Ivan's / legal's call.
+- The Claude verdict prompt has no recorded real reply yet: replace the stand-in envelope with the first real one.
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
 - Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early

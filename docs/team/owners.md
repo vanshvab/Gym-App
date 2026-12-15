@@ -232,6 +232,8 @@ body        public/js/ui/camera.js
 body        worker/avatar.js
 body        worker/safety.js
 body        worker/invite.js
+body        worker/moderation.js
+body        public/js/domain/photo-nsfw.js
 
 cycle       public/js/domain/cycle.js
 cycle       public/js/data/cycle-*.js

@@ -203,4 +203,17 @@ strings('crew',{
                  'Вважаєш, що це помилка? Напиши на {mail}. Людина перегляне ще раз і відповість.'],
   'mod.write':  ['Write to us', 'Написати нам'],
   'mod.ok':     ['Understood', 'Зрозуміло'],
+  /* photos the 18+ check held for the owner (worker/moderation.js) */
+  'mod.photos': ['Photos to review', 'Фото на перевірку'],
+  'mod.avatar': ['Profile photo · @{h}', 'Фото профілю · @{h}'],
+  'mod.workout':['Workout photo · @{h}', 'Фото тренування · @{h}'],
+  'mod.unsure': ['The check was not sure', 'Перевірка не впевнена'],
+  'mod.notrun': ['The check did not run', 'Перевірка не відбулася'],
+  'mod.cat.nudity':      ['leans to nudity', 'схоже на оголеність'],
+  'mod.cat.sexual':      ['leans to sexual content', 'схоже на сексуальний вміст'],
+  'mod.cat.sexual_minor':['may involve a minor', 'може стосуватися неповнолітніх'],
+  'mod.cat.fitness_skin':['leans to a training photo', 'схоже на тренувальне фото'],
+  'mod.cat.none':        ['leans to allowed', 'схоже, що дозволено'],
+  'mod.allow':  ['Allow', 'Дозволити'],
+  'mod.alt':    ['Photo waiting for review', 'Фото, що чекає на перевірку'],
 });

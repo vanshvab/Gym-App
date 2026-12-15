@@ -12,9 +12,17 @@
    accepted friends, so a browser never renders them as a document from our
    origin.
 
+   Nothing is published unchecked (worker/moderation.js, Ivan 15 Dec: «Контент
+   18+ має присікатись»): a photo that passes the bytes check goes through
+   photoModerate(), and only an allowed one reaches the avatars table friends
+   read. One that waits for the owner, or was blocked, leaves the photo friends
+   saw before where it was.
+
    Routes (all need a session):
-     POST   /api/avatar           {data: base64 or data:image/jpeg;base64,…} → {v}
+     POST   /api/avatar           {data: base64 or data:image/jpeg;base64,…} → {v, mod:'ok'};
+                                  202 {mod:'held'}; 422 photo.blocked {category, appeal}
      DELETE /api/avatar           → {ok}
+     GET    /api/avatar           → {status, category}: where your last photo stands
      GET    /api/avatar/<handle>  → {handle, v, data} for yourself or a friend; 404 otherwise
    `v` is the time of the upload; the feed and the friends list carry it so a
    phone fetches a photo only when it changed.
@@ -23,6 +31,7 @@
    avatar.limit), turned into words on the phone. */
 import { once } from './lib/db.js';
 import { json, fail } from './lib/http.js';
+import { photoModerate, photoStatus, photoForget, modAnswer } from './moderation.js';
 
 export const AVA_MIN = 1024, AVA_MAX = 64 * 1024;
 export const AVA_EDGE_MIN = 64, AVA_EDGE_MAX = 512;
@@ -99,9 +108,10 @@ async function avatarAllowed(env, userId, t) {
 }
 
 /* The route, once the session is known. `areFriends(a, b)` comes from the
-   Worker so there is one definition of who may see whom. Returns null for a
-   path that is not ours. */
-export async function avatarRoute(env, me, p, method, body, areFriends) {
+   Worker so there is one definition of who may see whom; `modDep` is what
+   worker/moderation.js needs from the AI layer. Returns null for a path that
+   is not ours. */
+export async function avatarRoute(env, me, p, method, body, areFriends, modDep) {
   if (p !== 'avatar' && !p.startsWith('avatar/')) return null;
   await avatarTables(env);
   if (p === 'avatar' && method === 'POST') {
@@ -109,16 +119,15 @@ export async function avatarRoute(env, me, p, method, body, areFriends) {
     if (!(await avatarAllowed(env, me.id, t))) return no('avatar.limit', 429);
     const r = avatarCheck(body && body.data);
     if (r.error) return no(r.error, 400);
-    await env.DB.prepare(
-      `INSERT INTO avatars (user_id, data, v) VALUES (?1, ?2, ?3)
-       ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, v = excluded.v`
-    ).bind(me.id, r.bytes, t).run();
-    return out({ v: t });
+    const m = await photoModerate(env, me, 'avatar', me.id, r.bytes, modDep);
+    return modAnswer(m, { v: m.at });
   }
   if (p === 'avatar' && method === 'DELETE') {
     await env.DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(me.id).run();
+    await photoForget(env, 'avatar', me.id);
     return out({ ok: true });
   }
+  if (p === 'avatar' && method === 'GET') return out(await photoStatus(env, 'avatar', me.id));
   if (p.startsWith('avatar/') && method === 'GET') {
     let h = '';
     try { h = decodeURIComponent(p.slice(7)).trim().toLowerCase(); } catch (e) { return no('avatar.none', 404); }
