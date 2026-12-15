@@ -66,7 +66,10 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     const n=brief.nums[0]||{v:1,of:2};
     const good='Мʼяз отримує '+n.v+' сетів замість '+n.of+'. Додай 2 сети.';
     let calls=0;
-    window.api=async function(){calls++;return{text:good}};
+    /* Only the explain requests count: the app makes its own while this runs
+       (signed in, opening the app asks location/guess once, #93), and those
+       are not the model being asked again. */
+    window.api=async function(u){if(u!=='ai/explain')return{};calls++;return{text:good}};
     coachWhy(0); await wait(); res.good=read();
     /* Asked again with the same numbers: answered from what is already held,
        so the allowance is not spent twice. */
