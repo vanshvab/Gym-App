@@ -383,6 +383,14 @@ window.addEventListener('load',function(){if(!(typeof signedIn==='function'&&sig
    on Sport (QA 11 Dec, test/resume-tabs.test.js). */
 tabsApply();
 restoreUI();
+/* A first run (no place to come back to: the first run is showing, or this is a
+   new phone about to receive its account) leaves TAB at shell.js's 'train',
+   and whatever ends the first run without choosing a tab — the account's copy
+   arriving, the new first run's Start — then drew Sport. The new design opens
+   on Health, its first tab, as every cold start does (Ivan, 11 Dec; T05a,
+   test/resume-tabs.test.js). A classic account arriving resolves Health back
+   to the gym in tabsApply(). A link opens its own place, so it is left alone. */
+if(RESUMED_BY==='first-run'&&ndOn())TAB=TABS[0].id;
 render();
 resumeScroll();   // the place's scroll, once it is drawn (ui/workout-bar.js)
 /* Back from a provider, carrying a one-time code in the address. Run after
