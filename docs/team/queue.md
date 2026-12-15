@@ -271,6 +271,16 @@ Each needs a test on combined data (rule E).
    - **Rule E:** synced (a stamped list, `at`), exported/imported, every module reads the gym of the session through one selector.
    - **Tests:** migration of the single gym; two gyms with different stations give different swaps for the same day; the gym of a past session stays after editing gyms; sync across two devices; state-persists for the chosen gym.
 
+6. **Far plans — one arm vs the other (Ivan, 15 Dec: «Одна рука може бути сильніша від іншої. Треба балансувати», then «На потім, далекі плани»). Not before Ivan says go. Owner 🏋.**
+   - **Now:** a one-side exercise is recognised only by its name (`wSide()` / `wSingle()` in ui/screen-train.js): Cable Lateral Raise is not. Left and right are one number.
+   - **Agreed direction (the light version):**
+     - recognise one-side exercises properly (catalogue field, not the name);
+     - the hint «Start with the weaker side, match its reps with the stronger one»;
+     - L/R reps only behind a per-exercise switch, off by default, one weight (a weight per side only when needed);
+     - an imbalance note only from those L/R records: 3+ sessions, a steady gap over 10% (limb-asymmetry literature, 10–15%; needs its sources.md row), with the numbers; silence otherwise;
+     - both sides are ONE set for the muscle's volume; no rest timer between sides.
+   - **Why light:** a 10–15% gap is common and the evidence that it harms or slows growth is weak; two fields on every set cost a tap on every set.
+
 ## 🎨 Design & layout
 **In progress / priority (11 Dec, beta):**
 - spacing between blocks on every tab;
