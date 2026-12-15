@@ -1,5 +1,28 @@
 # Sport screens — handoff
 
+## State (15 Dec): Trend is T1
+
+Ivan picked T1 on 15 Dec («Т1. Але це всі тренди? Ми мали більше данних. Більше візуалу. Хіба ні?») after two rounds
+of pictures (S1 range slider / S2 swipe cards, then T1 list / T2 menus / T3 one card). Branch `sport/trend-t1`.
+- Trend card: the period on top, then one comparison rule for the whole app (Ivan, 15 Dec: «І так зі всім»;
+  `docs/team/specs/compare-rule.md`, `domain/compare.js`): `trdCmp` calls `cmpPeriod` over one point per training day
+  (`trdSeries`) and `cmpSay` writes the lines. The big number is the average of the period's finished weeks (months)
+  that had workouts (a week with none is a break, not a 0); with fewer than two, the last full week or month with
+  workouts, named. Under it the last of them against the average of those before it (three or more), and the week or
+  month still going against the same first days of those (three or more), else only «N so far». No arrow, no colour
+  (sets, volume and time are never judged). Chart unchanged (records, empty tick, no-RIR stub, scrub `role="slider"`);
+  the dashed average is `cmpPeriod`'s; the open column a dashed "so far" outline.
+  The five metrics as a list under the chart (`role="radio"`, kept as `prog.metric`): with no finger, the period's
+  average and the last full week (month); reading a column, that column's numbers and the period average (the old
+  four facts). The record count sits by the dates. Sets by muscle is its own block (#progtrmus) and follows the lit column.
+- Workouts are an average with one decimal (2.6 a week): every row of the list then means the same thing.
+- Stim reps count only days with RIR; none in the period: no number and no comparison.
+- This card's lines are out of `test/compare-rule.baseline.json` (`--shrink`).
+- Regression tests in `trend.test.js` work the rule out from the CSV on their own (`rule()`): «the trend says ▲ when the
+  week before was empty», «an unfinished week is not judged against a whole one», «choosing a year does not compare a
+  month with a month»; each fails on #72 and on the card's own comparison before `cmpPeriod`.
+- Open: at 4 wk the log has one finished week with workouts, so the "Average a week" column of the list is empty.
+
 ## State (14 Dec)
 
 Analytics › Gym › Trend (option A) and Progress by exercise (option P2) are built as Ivan approved them on 14 Dec:
