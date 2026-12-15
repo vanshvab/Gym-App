@@ -138,7 +138,7 @@ async function run(lang){
     if(!o){console.log('SKIP: playwright is not installed here');process.exit(0)}
     const L=lang+': ';
     t(L+'his comment has a More button that opens the actions for it',function(){ok(o.moreOnHis);ok(/@bjorn/.test(o.actions),o.actions)});
-    t(L+'six reasons to choose from, no typing',function(){is(o.reasons,6)});
+    t(L+'ten reasons to choose from, no typing',function(){is(o.reasons,10)});
     t(L+'one report on the server, with a copy of the words',function(){is(o.report,[{kind:'comment',target_id:o.report[0]&&o.report[0].target_id,reason:'abuse',content:'stygg kommentar'}])});
     t(L+'the thank-you says 24 hours and offers to block',function(){ok(/24/.test(o.thanks),o.thanks);ok(/@bjorn/.test(o.thanks))});
     t(L+'blocking asks first, then ends the friendship and hides his comment',function(){

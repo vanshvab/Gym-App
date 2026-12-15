@@ -50,6 +50,8 @@ export const ERASE = [
   ['ai_minor_log',     'DELETE FROM ai_minor_log WHERE user_id = ?1'],
   ['blocks',           'DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1'],
   ['reports',          'DELETE FROM reports WHERE reporter_id = ?1 OR target_user_id = ?1'],
+  ['mod_holds',        'DELETE FROM mod_holds WHERE target_user_id = ?1'],
+  ['mod_actions',      'DELETE FROM mod_actions WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invites',          'DELETE FROM invites WHERE host_id = ?1'],

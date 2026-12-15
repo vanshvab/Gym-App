@@ -29,7 +29,7 @@
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { randomHex } from './lib/crypto.js';
-import { blockBetween } from './safety.js';
+import { blockBetween, discoverableSql, safetyTables } from './safety.js';
 
 export const ATTR_NEW_DAYS = 30;              // an account this new can still be attributed
 export const ACCEPTS_PER_DAY = 20;            // per person: more than this is not accepting invites
@@ -149,6 +149,13 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
     if (!u || u.id === me.id || (await blockBetween(env, me.id, u.id))) return json({ user: null });
     const f = await env.DB.prepare('SELECT status, requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2').bind(me.id, u.id).first();
     const rel = !f ? 'none' : f.status === 'accepted' ? 'friends' : f.requested_by === me.id ? 'sent' : 'incoming';
+    /* A suspended or banned person, or a profile held for review, is found by
+       nobody new (worker/safety.js); a friend still finds a friend. */
+    if (rel !== 'friends') {
+      await safetyTables(env);
+      const open = await env.DB.prepare(`SELECT 1 AS ok WHERE ${discoverableSql('?1')}`).bind(u.id).first();
+      if (!open) return json({ user: null });
+    }
     return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel } });
   }
   return null;
