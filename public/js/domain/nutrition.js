@@ -93,6 +93,15 @@ function measureNeeds(days){
   return{days,fed,food:fed.length,partial:part,needFood,weighA:a,weighB:b,needWeigh,before,
     ok:fed.length>=needFood&&a>=needWeigh&&b>=needWeigh&&before};
 }
+/* The rule the model starts on, in measureNeeds' own numbers on its shortest
+   window: every sentence that says when the model starts is filled from here,
+   so there is one rule on screen and it is the engine's (audit N8 — four
+   wordings had grown, "two weeks of weigh-ins", "four weigh-ins", …). */
+function measureRule(){
+  const n=measureNeeds(DIET.LOOP.minWindow);
+  return{days:n.days,food:n.needFood,weigh:n.needWeigh};
+}
+const measureRuleText=()=>t('food.modelRule',measureRule());
 /* How ready the model is, for the strategy screen: the same needs as
    measureNeeds, folded into two progress counts and one share. The weigh-ins
    are counted the way the engine asks for them — up to needWeigh in each half
@@ -649,7 +658,7 @@ function dayFloor(){
 /* ---------- the weekly check-in ----------
    Measures, compares with the plan, and proposes. Writes nothing: the lifter
    accepts or declines. null when there is nothing to measure with — never a
-   number built on less than a week of food and four weigh-ins.
+   number built on less than measureNeeds asks for (measureRule).
 
    The old shape survives at the top level (kcal, p, c, f, tdee, perWeek, w);
    the rest is the reasoning, for the screen to show rather than hide.      */
@@ -668,7 +677,10 @@ function checkIn(){
   if(t.stop)m.why.kcal.text.push(t.stop.ex
     ?nutT('food.kcalFloorByEx',{perKg:t.stop.perKg,ex:Math.round(t.stop.ex)})
     :nutT('food.kcalFloorBy',{perKg:t.stop.perKg,allow:DIET.EA.allowance}));
-  const from=addDays(today(),-14), target=targetOver(from,today());
+  /* The target over the same days as the intake it is subtracted from — the
+     model's window, e.days — not a fixed fortnight: with a 28-day window a
+     target changed between day 15 and day 28 was split wrongly (audit N4). */
+  const from=addDays(today(),-e.days), target=targetOver(from,today());
   const att=plan?dietAttribute({got:e.rate,want:t.perWeek,intake:e.intake,target,tdee:e.tdee,planTdee:plan.tdee}):null;
   /* The verdict on the pace is judged on the one pace every screen shows —
      weightPace(), 21 days, with its own slope error — not on the model's
@@ -834,6 +846,15 @@ function goalSource(){
 function goalsEstimated(){
   const s=goalSource();
   return s.kcal==='estimate'||s.p==='estimate'||s.c==='estimate'||s.f==='estimate';
+}
+/* The protein target in force as grams per kilogram of today's trend weight —
+   the ratio the person is actually asked to eat. The chosen level (protPerKg)
+   is the floor of it, not the figure: on a cut lean mass usually binds, and
+   195 g at 83.3 kg is 2.34, not the level's 2.2 (audit N6). null with no
+   target or no weight. */
+function protInForce(){
+  const p=+foodState().goals.p, w=trendAt(trendSeries(40),today());
+  return p>0&&w>0?p/w:null;
 }
 
 /* ---------- the ideal day and the real one ----------

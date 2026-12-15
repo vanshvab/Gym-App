@@ -39,7 +39,7 @@ function checkInDraw(){
   }
   const g=ST.food.goals, e=c.measured, se=c.noise?fnum(c.noise.tdeeSe):0, d=(a,b)=>fnum(b)-fnum(a);
   let h='<h3>Чек-ін</h3>'+
-    '<p class="muted sm">Витрати пораховані з твого харчування і руху ваги за 14 днів, не з формули.</p>'+
+    '<p class="muted sm">'+esc(t('food.ciFrom',{n:e.days}))+'</p>'+   // the window measured over, not a fixed 14 (audit N3)
     '<div class="card" style="margin-top:14px"><div class="readout"><b class="num">'+fmtNum(fnum(e.tdee))+'</b><span>± '+se+' ккал витрати</span></div>'+
     '<div class="tiny muted num" style="margin-top:8px">Їжа '+fmtNum(fnum(e.intake))+' ккал · вага за трендом '+fmtNum(fnum(c.w,1))+' кг · рух ваги '+sgn(e.dKg,2)+' кг</div>'+
     '<div class="tiny muted num" style="margin-top:3px">У плані — '+fmtNum(fnum(c.tdee))+' ккал'+
