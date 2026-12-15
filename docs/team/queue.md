@@ -48,6 +48,12 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
 **Rough timing:** 3–5 days after the current wave (🏋 is busy with O13 swaps + draft.js).
 
 ## 📸 Friends & social (Ivan, 11 Dec) — new 📸 chat
+**Local, from the city in Location (Ivan, 15 Dec: «подивитися, де розміщені твої друзі… хто ще займається з твого міста… можливо, ти їх знаєш… які клуби розміщені в твоїй локації… доєднатися до Voss Long Cycle Club, Voss MTB Club, Mova Sport»). Paused until Ivan says go; it needs the 1,000+ city list (claude/cities-1000).**
+- **Friends map:** where friends are, at city level only, and only for those who turned on `locShare`.
+- **People from your city** in Feed ("you may know them"), opt-in to be found. Nobody is listed by default (GDPR: consent, Art. 6(1)(a)).
+- **Clubs in your location:** groups people create or join (a cycling club, an MTB club, a gym). Each has a name, a sport, a city and members. Joining is open or by request, and there is a club feed.
+- **Legal first:** discoverability is opt-in; 16–17-year-olds stay out of "people near you" unless the lawyer says otherwise; a report and block button.
+
 1. **Bug, soon — sent to 🎨 after the Analytics fix:**
    - the friends list breaks: a long name or code and the email go under the "Message" button, and the button covers the text;
    - the avatar is too small.
@@ -253,6 +259,17 @@ Each needs a test on combined data (rule E).
    - **Wanted:** the import keeps the guide's shape — blocks, weeks, days, rows (T50 `program-format.js`: `weekView()`, `compat()`); repeated weeks become one mesocycle with its week-by-week changes; a guide that drives itself (`compat().mode === 'script'`) is followed as written, with the "as written / by the app's rules" switch (T51).
    - **Hand-off from ⌚:** the parts reader (`piParts` / `piReadParts` / `piMergeParts` in data/program-import.js) already returns days in page order with their week in the name; T52 (rule-based table reader, AI only for pages the rule could not read) plugs in before it.
    - **Tests:** both of Ivan's real programs give the numbers in program-import.md §2; a 12-week guide gives 1 mesocycle × N weeks, not N × days; sync of the plan between devices.
+
+5. **My gyms: equipment tied to the gym you are in (Ivan, 15 Dec, from a new user's feedback «Прив'язка доступного спорядження до локації/залу»). Not a priority — after the P0 logger fixes. Owner 🏋 (avoid.js, stations.js), with 🧩 for the picker.**
+   - **Ivan:** «щоб можна було мати власні зали, умовно 5, в які я ходжу, або створити новий зал. І обрати, яке в кожному залі спорядження, і перед стартом тренування обирати, в якому ти залі зараз тренуєшся… щоб автоматично розуміти, що там є… побудувати розумно, прогнати кілька тестів».
+   - **Now:** one gym record (`gymState()` / `gymEdit()` in domain/avoid.js: `have` stations, `no` blocked movements, `eq`, plate/bar setup in plates.js).
+   - **Wanted:**
+     - several gyms (home, main gym, a hotel…), each with a name, its stations (`have`), blocked movements, plates and bar; create, rename, archive (never delete history: past workouts keep the gym they were done in);
+     - before a workout starts: which gym today — last used by default, and the one whose saved location is nearest when Location is on (domain/geo.js; ask, never switch silently);
+     - the plan and swaps for that session read that gym's equipment; loads step by that gym's plates/dumbbells;
+     - the current single record becomes the first gym (migration, no data lost).
+   - **Rule E:** synced (a stamped list, `at`), exported/imported, every module reads the gym of the session through one selector.
+   - **Tests:** migration of the single gym; two gyms with different stations give different swaps for the same day; the gym of a past session stays after editing gyms; sync across two devices; state-persists for the chosen gym.
 
 ## 🎨 Design & layout
 **In progress / priority (11 Dec, beta):**
