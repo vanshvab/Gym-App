@@ -48,8 +48,11 @@ for(const k of Object.keys(FIELD)){
     hiIdx:cur.reduce((b,x,i)=>x.v>cur[b].v?i:b,0)};
 }
 const KEYS=['sleep','hrv','rhr','bb','stress','steps'];
-const clock=m=>{m=Math.round(m);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
-const fmt=(k,v,lang)=>k==='sleep'?clock(v):k==='steps'?Math.round(v).toLocaleString(lang==='uk'?'uk-UA':'en-US').replace(/\s/g,' '):String(Math.round(v));
+/* Sleep as hours and minutes with their units (rcv.hm / hOnly / mOnly, audit U17: "7:03" read as a clock time). */
+const HM={en:['{h} h {m} min','{h} h','{m} min'],uk:['{h} год {m} хв','{h} год','{m} хв']};
+const hm=(m,lang)=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60,P=HM[lang];
+  return(h?(r?P[0]:P[1]):P[2]).replace('{h}',h).replace('{m}',r)};
+const fmt=(k,v,lang)=>k==='sleep'?hm(v,lang):k==='steps'?Math.round(v).toLocaleString(lang==='uk'?'uk-UA':'en-US').replace(/\s/g,' '):String(Math.round(v));
 const DEV=[['SE',375,667],['13',390,844],['Pro Max',430,932]];
 
 (async()=>{

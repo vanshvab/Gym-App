@@ -374,8 +374,11 @@ function recRow(x,k){
     '<span class="grow"><span class="recn">'+esc(recN(x.k))+'</span>'+
     '<small>'+(x.prev!=null?esc(t('rec.was',{v:recFmt(x.k,x.prev)})):esc(t('nd.recFewDays')))+'</small></span>'+
     recRowLine(x,d.cls)+
-    '<span class="recr"><b class="num recval">'+esc(recFmt(x.k,x.avg))+(recUnit(x.k)?'<i>'+esc(recUnit(x.k))+'</i>':'')+'</b>'+chg+'</span></button>';
+    '<span class="recr"><b class="num recval">'+recValHtml(x.k,x.avg)+(recUnit(x.k)?'<i>'+esc(recUnit(x.k))+'</i>':'')+'</b>'+chg+'</span></button>';
 }
+/* The row's value with its words in the small unit type, as "44 ms" is: "7 h 3 min" in the big figures alone made
+   the value column wide enough to wrap "Resting heart rate" on an iPhone SE. The text read is the same. */
+function recValHtml(k,v){return esc(recFmt(k,v)).replace(/ ?([^\d\s.,—]+)( ?)/g,'<i class="recu"> $1$2</i>')}
 /* The row's line: the period's readings in order, scaled to their own low and high. Fewer than two readings: the
    same box stays empty, so the columns never move. */
 function recRowLine(x,cls){
