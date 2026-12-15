@@ -64,7 +64,7 @@ IMPORT_FIELDS.forEach(f=>IMPORT_FIELD_LABEL[f[0]]=f[2]);
      order   how the date is written: 'ymd' | 'dmy' | 'mdy' | 'text'
              ('text' is "1 Dec 2026, 18:30"). Leave out when unknown: the
              reader works it out from the values or the mapper asks.
-     wUnit   'kg' | 'lb'      eUnit  'kcal' | 'kj'
+     wUnit   'kg' | 'lb'      eUnit  'kcal' | 'kj'      dUnit  'km' | 'mi' (distance)
      basis   'row'  the macros of a row are for the amount eaten
              '100g' they are per 100 g of the product
              Leave a unit out when the export does not say: the person is
@@ -83,7 +83,21 @@ const IMPORT_FORMATS=[
    cols:{date:'start_time',end:'end_time',title:'title',ex:'exercise_title',ss:'superset_id',
          note:'exercise_notes',type:'set_type',w:'weight_kg',reps:'reps',rpe:'rpe',
          km:'distance_km',sec:'duration_seconds'},
-   order:'text', wUnit:'kg'},
+   order:'text', wUnit:'kg', any:['weight_kg']},
+
+  /* The same export for a person who set Hevy to pounds and miles: Hevy names
+     the columns by their unit (weight_lbs, distance_miles). Read by the kg row
+     it went in with every weight 0 and nothing said (audit H1, 15 Dec); the
+     kg row now needs weight_kg and this one takes the file. No imperial
+     export has been held yet, so it is unconfirmed: the mapping is shown and
+     confirmed before anything is written. */
+  {id:'hevy-workouts-lb', app:'Hevy', kind:'workouts', level:'unconfirmed',
+   need:['start_time','exercise_title','weight_lbs'],
+   cols:{date:'start_time',end:'end_time',title:'title',ex:'exercise_title',ss:'superset_id',
+         note:'exercise_notes',type:'set_type',w:'weight_lbs',reps:'reps',rpe:'rpe',
+         km:'distance_miles',sec:'duration_seconds'},
+   order:'text', wUnit:'lb', dUnit:'mi',
+   from:'the kg export with each column named by its unit, as Hevy names weight_kg and distance_km'},
 
   {id:'hevy-measures', app:'Hevy', kind:'body', level:'verified',
    need:['date'],
@@ -101,7 +115,7 @@ const IMPORT_FORMATS=[
   {id:'macrofactor-food', app:'MacroFactor', kind:'food', level:'verified',
    need:['date','food name','serving qty','serving weight (g)','calories (kcal)'],
    cols:{date:'date',time:'time',name:'food name',qty:'serving qty',g:'serving weight (g)',
-         kcal:'calories (kcal)',f:'fat (g)',c:'carbs (g)',p:'protein (g)'},
+         kcal:'calories (kcal)',f:'fat (g)',c:'carbs (g)',p:'protein (g)',fib:'fiber (g)',alc:'alcohol (g)'},
    order:'ymd', eUnit:'kcal', basis:'row'},
 
   /* Strong does not write the unit into the file — it follows the app's

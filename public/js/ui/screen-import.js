@@ -71,7 +71,7 @@ function importFilesSheet(){
       maps.map((m,i)=>'<div class="lrow"><div class="grow"><span class="nm sm">'+esc(m.app)+'</span>'+
         '<div class="tiny dim">'+esc(KIND_N[m.kind]||'')+' · стовпців у відповідності: '+Object.keys(m.cols||{}).length+'</div></div>'+
         '<button class="btn sm ghost" onclick="importForget('+i+')">Забути</button></div>').join('')+'</div>':'')+
-    ((ST.imports||[]).length?'<button class="btn block ghost sm" style="margin-top:14px" onclick="coverageSheet()">Що вже імпортовано</button>':'')+
+    (importsLive().length?'<button class="btn block ghost sm" style="margin-top:14px" onclick="coverageSheet()">Що вже імпортовано</button>':'')+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Скасувати</button>');
 }
 /* Opening the picker from our own button. */
@@ -645,7 +645,7 @@ function coverageSheet(){
   IMPDONE=null;
   const c=importCoverage();
   let h='<h3>Що звідки</h3>';
-  if(!c.from&&!(ST.imports||[]).length){
+  if(!c.from&&!importsLive().length){
     sheet(h+'<p class="muted sm">Поки що тут порожньо: ні імпортованого, ні записаного.</p>'+
       '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Імпортувати файли</button>'+
       '<button class="btn block ghost sm" style="margin-top:8px" onclick="closeSheet()">Закрити</button>');
@@ -672,11 +672,11 @@ function coverageSheet(){
       '<button class="btn sm ghost" onclick="partialDaysSheet()">Показати</button></div>';
     h+='</div>';
   });
-  const imps=ST.imports||[];
+  const imps=importsLive();
   if(imps.length){
     h+='<div class="sectitle">Імпортовані файли</div><div class="card">'+imps.map(b=>
       '<div class="lrow"><div class="grow"><span class="nm sm" style="overflow-wrap:anywhere">'+esc(b.name)+'</span>'+
-      '<div class="tiny dim">'+esc(b.app||'')+(b.app?' · ':'')+new Date(b.at).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})+'</div></div>'+
+      '<div class="tiny dim">'+esc(b.app||'')+(b.app?' · ':'')+new Date(importWhen(b)).toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'numeric'})+'</div></div>'+
       '<button class="btn sm ghost" onclick="undoImportAsk(\''+safeId(b.id)+'\',0,\'coverageSheet()\')">Скасувати</button></div>').join('')+'</div>';
   }
   h+='<button class="btn block primary" style="margin-top:16px" onclick="closeSheet();render()">Готово</button>'+
@@ -712,7 +712,7 @@ function undoBatchBits(b){
    `back` is where "Залишити" returns to, so the question never strands
    anybody on a screen they did not come from. */
 function undoImportAsk(id,group,back){
-  const all=ST.imports||[];
+  const all=importsLive();
   const list=group?all.filter(function(x){return x.group===id}):all.filter(function(x){return x.id===id});
   if(!list.length)return;
   const sum={}, order=[];

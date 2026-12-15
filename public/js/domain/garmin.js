@@ -294,8 +294,11 @@ function normalizeGarminRpe(){
 }
 
 /* ---------- what writing it would do ----------
-   view: {activities, daily}. An activity already here by its Garmin id is
-   left as it is — a second, newer archive adds only what is new. A day
+   view: {activities, daily}. An activity already here by its Garmin id keeps
+   every value it has — a second, newer archive adds only what is new. What
+   it lacks, the archive fills in, field by field (audit G2, 15 Dec): an
+   activity Garmin Connect pushed first carries no sets, load, zones or
+   training effect, and stayed without them for good. A day
    already holding Garmin values takes the archive's (the newer export is the
    later word on the same watch); fields from other sources stay. */
 function garminPlan(view,parcel,want,taken){
@@ -306,7 +309,8 @@ function garminPlan(view,parcel,want,taken){
   /* claim: what this archive holds that is here already. Written by another
      import, it is still this one's too — undoing that other import must not
      take away what this archive also brought. */
-  const out={acts:[],days:{},claim:{acts:[],days:[]},fix:[],n:{acts:0,actsSame:0,actsGone:0,days:0,daysNew:0,daysSame:0,sets:0,fixed:0}};
+  const out={acts:[],days:{},claim:{acts:[],days:[]},fix:[],fill:[],n:{acts:0,actsSame:0,actsGone:0,days:0,daysNew:0,daysSame:0,sets:0,fixed:0,filled:0}};
+  const empty=v=>v===undefined||v===null||v==='';
   if(want.acts)parcel.acts.forEach(a=>{
     if(gone[a.ext]){out.n.actsGone++;return}
     if(have[a.ext]){
@@ -316,6 +320,10 @@ function garminPlan(view,parcel,want,taken){
          repairs what the `> 10` rule stored. Nothing else is touched. */
       const o=have[a.ext];
       if(o!==1&&a.rpeRaw!=null&&(o.rpeRaw!==a.rpeRaw||o.rpe!==a.rpe)){out.fix.push({ext:a.ext,rpe:a.rpe==null?null:a.rpe,rpeRaw:a.rpeRaw});out.n.fixed++}
+      if(o!==1){
+        const f={}; Object.keys(a).forEach(k=>{if(k!=='rpe'&&k!=='rpeRaw'&&!empty(a[k])&&empty(o[k]))f[k]=a[k]});
+        if(Object.keys(f).length){out.fill.push({ext:a.ext,f:f});out.n.filled++;if(f.fit)out.n.sets++}
+      }
       return}
     out.acts.push(a); out.n.acts++; if(a.fit)out.n.sets++;
   });

@@ -1023,6 +1023,7 @@ async function hevyImport(body) {
         id: r.id, title: r.title, folder_id: r.folder_id, index: r.index,
         exercises: (r.exercises || []).map(e => ({
           title: e.title, exercise_template_id: e.exercise_template_id, rest_seconds: e.rest_seconds, notes: e.notes,
+          superset_id: e.superset_id == null ? null : e.superset_id,   // a superset is how the day is done (audit H7)
           sets: (e.sets || []).map(x => ({ type: x.type, reps: x.reps, rep_range: x.rep_range || null }))
         }))
       }));

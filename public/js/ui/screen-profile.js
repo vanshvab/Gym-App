@@ -811,7 +811,9 @@ function histOpen(id){
   const s=ST.sessions.find(x=>x.id===id);if(!s)return;
   const st=sessionStats(s);
   let h='<div class="hsheet"><div class="hhead"><div class="grow"><b>'+esc(histName(s))+'</b>'+
-    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+'</span></div>'+
+    '<span class="tiny dim">'+fmtD(s.date)+(s.week?' · тиждень '+s.week:'')+(s.place?' · '+esc(s.place):'')+
+    /* where it came from, when another app logged it: a watch's sets read differently from a set-by-set log (audit G3) */
+    (sessImported(s)&&s.src!=='photo'?' · '+esc(sessionSrc(s)):'')+'</span></div>'+
     /* Edit, as Hevy and Strong have it (audit TRK-6): a typo stayed in records and volume for good. */
     '<button type="button" class="iconbtn" aria-label="'+esc(t('sedit.edit'))+'" onclick="histEdit(\''+s.id+'\')">'+icon('edit',20)+'</button>'+
     '</div>'+

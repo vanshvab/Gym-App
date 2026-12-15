@@ -42,7 +42,7 @@ function registerImporter(a){
 }
 /* A row of the format table, or a taught mapping, as an adapter. */
 function tableAdapter(fmt){
-  const map={cols:fmt.cols,order:fmt.order,wUnit:fmt.wUnit,eUnit:fmt.eUnit,basis:fmt.basis};
+  const map={cols:fmt.cols,order:fmt.order,wUnit:fmt.wUnit,eUnit:fmt.eUnit,basis:fmt.basis,dUnit:fmt.dUnit};
   const a={id:fmt.id,app:fmt.app,kind:fmt.kind,level:fmt.level,map:map,from:fmt.from||null,
     sniff:fmt.sig?(head=>tableSig(head)===fmt.sig?0.99:null):((head,rows)=>formatConfidence(fmt,head,rows)),
     read:fmt.kind==='workouts'?(tbl=>peekWorkouts(tbl,map,fmt.app)):(tbl=>readDays(tbl,map,fmt.app))};
@@ -178,7 +178,7 @@ function importPlan(files,choices){
 function garminPlanFile(f,choices,taken){
   const want={acts:choices['garmin:acts']!=='off',days:choices['garmin:days']!=='off'};
   const g=garminPlan(garminView(),f.parcel,want,taken);
-  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,claim:g.claim,fix:g.fix,want:want,partial:[],
+  return{name:f.name,app:f.app,kind:'garmin',acts:g.acts,days:g.days,claim:g.claim,fix:g.fix,fill:g.fill,want:want,partial:[],
     n:Object.assign({sess:0,sessSame:0,sessSameDay:0,bw:0,bwRep:0,bwSame:0,ms:0,food:0,foodRep:0,foodSame:0},g.n)};
 }
 const batchKind=k=>k==='body'?'measures':k;
@@ -217,8 +217,12 @@ function importApply(pf,batch){
        and a history from another app is not what was eaten recently. */
     pf.acts.food.forEach(x=>{
       const id=uid();
-      ST.food.log.push({id:id,date:x.date,name:x.name,g:x.g,per:x.per,meal:x.meal||'Прийом',code:null,
-                        src:app,imp:batch.id,t:x.t||null});
+      /* the clock as every entry carries it, minutes since midnight (audit N1);
+         fibre and alcohol per 100 g where the file has them, as addFood keeps `nut` (N2) */
+      const e={id:id,date:x.date,name:x.name,g:x.g,per:x.per,meal:x.meal||'Прийом',code:null,
+               src:app,imp:batch.id,t:x.t?clockMin(x.t):null};
+      if(x.nut&&Object.keys(x.nut).length)e.nut=x.nut;
+      ST.food.log.push(e);
       batch.food.push(id);
     });
   });
