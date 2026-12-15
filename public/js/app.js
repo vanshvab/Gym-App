@@ -85,9 +85,10 @@ function viewFor(cur,ob){
   /* A tab's own page: the registry (ui/tabs.js). An unknown TAB is More. */
   return (tabOf(TAB)||tabOf('me')).root();
 }
-let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false;
+let NAVDEPTH=0, BGOWED=false, BGT=0, BGNOW=false, DRAWDAY='';
 function render(){
   BGOWED=false;          // any redraw pays one owed from the background (renderBg, below)
+  DRAWDAY=today();       // the day this drawing is of: a resume on another day redraws (below)
   /* the table of tabs follows the new-design setting (ui/tabs.js); a no-op unless it just changed */
   tabsApply();
   /* A row left hanging open would survive a redraw with no way to close it:
@@ -455,12 +456,20 @@ if('serviceWorker' in navigator){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)swCheck()});
   setInterval(swCheck,30*60*1000);
 }
-/* Back on the screen on a new day: a planned phase that starts today begins now, not at the next restart. */
+/* Back on the screen on a new day: a planned phase that starts today begins now, not at the next restart.
+   And a screen drawn yesterday is drawn again: Food left open at 23:58 and resumed at 07:30 still said
+   "Today, 15 December" with the 15th's totals while "+ Add food" logged to the 16th (audit TRK-7).
+   Nobody tapped, so it is renderBg(): a field being typed in keeps its text. */
+function resumeDay(){
+  try{if(phaseDue()){save();renderBg();return}}catch(e){}
+  if(DRAWDAY&&today()!==DRAWDAY)renderBg();
+}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){
-  if(!document.hidden)try{if(phaseDue()){save();renderBg()}}catch(e){}
+  if(!document.hidden)resumeDay();
   /* and the monthly location check: an app on an iPhone is resumed far more often than started */
   if(!document.hidden)locOpenCheck();
 });
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)resumeDay()});
 let APPVER='';
 function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
 
