@@ -63,6 +63,11 @@ let PADEL=null, PADFRESH=false;
    is measured against it. With nothing focused it follows the window (a
    resized desktop window, a rotation); a new width starts it again. */
 let VVBASE=0, VVW=0;
+/* How far the visible height must fall below the height with no keyboard to
+   be a keyboard, px. Safari's toolbars fold and unfold by up to about 80 px
+   while a page scrolls; the smallest iPhone keyboard (SE, no suggestion bar)
+   is about 216 px. 120 sits between the two. */
+const KB_MIN=120;
 function vvTyping(e){
   e=e||document.activeElement;
   if(!e||e===document.body)return false;
@@ -80,9 +85,14 @@ function vvSync(){
   if(typeof window==='undefined'||!window.visualViewport)return;
   const vv=window.visualViewport, r=document.documentElement;
   const h=Math.round(vv.height), top=Math.round(vv.offsetTop);
-  /* The keyboard is up when the visible height falls well short of what it
-     was without one (vvBase). */
-  const was=r.classList.contains('kb'), kb=vvBase(vv.height)-vv.height>120;
+  /* The keyboard is up only when a field that takes typing has the focus AND
+     the visible height falls well short of what it was without one (vvBase).
+     The visual viewport also moves while a page simply scrolls: Safari's
+     toolbar folds and unfolds (up to about 80 px) and the rubber band at
+     either end shifts offsetTop — no keyboard in any of it. Read as one, it
+     lifted the food card's Add bar by that much on every frame of a scroll
+     (Ivan, 15 Dec: «нижня плашка ... досі тремтить. При скролі»). */
+  const was=r.classList.contains('kb'), kb=vvTyping()&&vvBase(vv.height)-vv.height>KB_MIN;
   /* As the keyboard goes, a page with a bottom bar loses the keyboard's height it had at its end.
      Scrolled into that room, the page used to land in one frame; the room is held first (before
      --kbh falls, or the browser clamps the scroll at once) and the page glides down, as an
@@ -97,8 +107,9 @@ function vvSync(){
      and only the visual one shrinks. --kbh is how much of the layout
      viewport's bottom the keyboard covers, so a bar sticky to the bottom can
      stand on the keyboard instead of behind it. Where the browser shrinks the
-     page itself (resizes-content) it is 0. */
-  r.style.setProperty('--kbh',Math.max(0,Math.round(window.innerHeight-h-top))+'px');
+     page itself (resizes-content) it is 0, and with no keyboard it is 0. */
+  const kbh=kb?Math.max(0,Math.round(window.innerHeight-h-top)):0;
+  if(r.style.getPropertyValue('--kbh')!==kbh+'px')r.style.setProperty('--kbh',kbh+'px');
   /* The page does not get shorter as the keyboard rises (P0, Ivan, 15 Dec: «нічого не має стрибати»).
      The tab bar steps aside, and the room the page kept for it used to go with it: a page scrolled to
      its end was pulled down by that much the moment a field was tapped. The room stays, under the
@@ -175,7 +186,10 @@ function kitFit(){
   const ks=document.querySelectorAll('.k-screen.has-bar');
   document.body.classList.toggle('k-hasbar',ks.length>0);
   if(!ks.length)return;
-  const vh=(window.visualViewport?window.visualViewport.height:window.innerHeight)||0;
+  /* The visible height only while the keyboard is up; otherwise the window's,
+     which a scroll does not change — the visible height moves with Safari's
+     toolbar on every frame of one, and the screen's height went with it. */
+  const vh=(window.visualViewport&&document.documentElement.classList.contains('kb')?window.visualViewport.height:window.innerHeight)||0;
   const bar=document.getElementById('tabbar'), bs=bar&&getComputedStyle(bar);
   const nav=bs&&bs.display!=='none'&&bs.visibility!=='hidden'&&!document.documentElement.classList.contains('kb')?bar.offsetHeight:0;
   /* The number pad is a fixed layer the body already keeps room for
