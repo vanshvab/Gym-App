@@ -244,6 +244,15 @@ t('Garmin: switched off, a part is not written',async()=>{
   A.importCommit([A.garminImportFile('export.zip',p)],{'garmin:days':'off'});
   is([A.ST.activities.length,Object.keys(A.ST.daily).length],[5,0]);
 });
+/* F12, 15 Dec: Garmin's archive writes −1 / −2 for a day with "not enough data". Stored as a stress
+   level, it would pull the week's average down; the push reader already drops it. By hand: the 26th
+   keeps 31, the 27th (−1) and 28th (−2) have no stress at all. */
+t('a day Garmin marks "not enough data" (stress −1) has no stress level',()=>{
+  const S=v=>({allDayStress:{aggregatorList:[{type:'TOTAL',averageStressLevel:v}]}});
+  const D=boot().garminDays({uds:[Object.assign({calendarDate:'2026-08-26',totalSteps:100},S(31)),
+    Object.assign({calendarDate:'2026-08-27',totalSteps:100},S(-1)),Object.assign({calendarDate:'2026-08-28',totalSteps:100},S(-2))]});
+  is([D['2026-08-26'].stress,'stress' in D['2026-08-27'],'stress' in D['2026-08-28']],[31,false,false]);
+});
 t('a watch strength session on a logged day is counted once',()=>{
   const A=boot();
   A.ST.sessions.push({id:'s1',date:A.today(),ex:[]});

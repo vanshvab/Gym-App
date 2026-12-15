@@ -199,7 +199,8 @@ function garminDays(src){
     put(d,'akcal',gNum(u.activeKilocalories,0,0));
     put(d,'spo2',gNum(u.averageSpo2Value,0,0));
     const im=(+u.moderateIntensityMinutes||0)+2*(+u.vigorousIntensityMinutes||0); if(im)put(d,'im',im);
-    ((u.allDayStress||{}).aggregatorList||[]).forEach(a=>{if(a.type==='TOTAL')put(d,'stress',gNum(a.averageStressLevel,0,0))});
+    /* Garmin writes −1 / −2 for "not enough data": not a stress level, as the push reader knows too. */
+    ((u.allDayStress||{}).aggregatorList||[]).forEach(a=>{if(a.type==='TOTAL'&&+a.averageStressLevel>=0)put(d,'stress',gNum(a.averageStressLevel,0,0))});
     const bb={};
     ((u.bodyBattery||{}).bodyBatteryStatList||[]).forEach(s=>{
       if(s.bodyBatteryStatType==='HIGHEST')bb.hi=s.statsValue;

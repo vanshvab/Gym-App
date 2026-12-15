@@ -172,6 +172,9 @@ function garminApply(records){
     }
     if(!r.date)return;
     const old=ST.daily[r.date]||{}, day=Object.assign({},old,r.data||{},{via:via},dev?{dev:dev}:{});
+    /* Body Battery field by field: a push without the waking value must not
+       wipe the one the archive gave the same date. */
+    if(old.bb&&r.data&&r.data.bb)day.bb=Object.assign({},old.bb,r.data.bb);
     /* Which readings of the day came through Garmin's API, so withdrawing
        consent removes exactly those (garminPurge) and nothing typed or imported. */
     if(via==='garmin_starter')day.gk=Array.from(new Set([].concat(old.gk||[],Object.keys(r.data||{})))).sort();
