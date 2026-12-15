@@ -21,6 +21,36 @@ const ACT={
   ski      :{n:'Лижі',       f:['dist','dur','elev'],    u:'⛷'},
   other    :{n:'Інше',       f:['dur'],                  u:'•'}
 };
+/* An activity the app files under "other" still has a kind of its own: the
+   watch's word for it (gtype, set by domain/garmin.js at import — Garmin
+   Connect's activity type key, or a FIT file's "sport/sub_sport" in the FIT SDK
+   profile's words, domain/sport-map.js). It stays "other" — Ivan's rule of
+   10 Dec, docs/redesign/ia.md, and nothing about its load or energy changes —
+   but it is drawn with its own emoji, read from that word when the row is
+   drawn, so an activity stored before this table existed shows it too without
+   anything being rewritten (a reading does not write, CLAUDE.md). Ivan,
+   15 Dec, of «Arona Surfing» drawn with a dot: «Досі немає емоджі з серфінгом».
+   [Garmin's word, emoji]; the first that fits wins; no fit keeps other's dot. */
+const ACT_OTHER=[
+  [/surfing|kiteboard/,'🏄'],                       // surfing, wakesurfing, windsurfing, kitesurfing, kiteboarding
+  [/paddl|kayak|canoe|raft/,'🛶'],                  // stand_up_paddleboarding, kayaking, canoeing, paddling, whitewater rafting
+  [/(^|_)rowing$/,'🚣'],                            // rowing, indoor_rowing
+  [/^(rock_|indoor_)?climbing$|boulder/,'🧗'],      // not stair_climbing / floor_climbing: those are stairs
+  [/^(yoga|pilates)$/,'🧘'],
+  [/^table_tennis$/,'🏓'],[/^badminton$/,'🏸'],
+  [/^(tennis|padel|pickleball|squash|racquetball|racket)$/,'🎾'],
+  [/^golf$/,'⛳']
+];
+/* The emoji an activity is drawn with: its kind's, or for "other" the one its
+   watch word names. Garmin writes a version after some words (surfing_v2) and a
+   FIT file gives "sport/sub" (training/yoga): each part is tried without it. */
+function actEmoji(a){
+  const T=a&&Object.prototype.hasOwnProperty.call(ACT,a.type)?ACT[a.type]:ACT.other;
+  if(T!==ACT.other)return T.u;
+  const parts=String(a&&a.gtype||'').trim().toLowerCase().replace(/[\s-]+/g,'_').split('/').map(w=>w.replace(/_v\d+$/,''));
+  for(const r of ACT_OTHER)if(parts.some(w=>w&&r[0].test(w)))return r[1];
+  return T.u;
+}
 const FIELD={dist:['Дистанція','км'],dur:['Тривалість','хв'],elev:['Набір висоти','м'],hr:['Середній пульс','уд/хв']};
 const TRI=['swim','bike','run'];
 
