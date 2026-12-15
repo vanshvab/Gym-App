@@ -54,7 +54,7 @@ export async function inviteTables(env) {
 }
 
 /* One more call of this kind by this person; false when over the limit. */
-async function socialAllowed(env, me, kind, max, win) {
+export async function socialAllowed(env, me, kind, max, win) {
   const t = now();
   await env.DB.prepare('DELETE FROM social_hits WHERE user_id = ?1 AND kind = ?2 AND at < ?3').bind(me.id, kind, t - win).run();
   const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM social_hits WHERE user_id = ?1 AND kind = ?2').bind(me.id, kind).first();
@@ -149,7 +149,9 @@ export async function inviteRoute(env, me, p, method, body, url, dep) {
     if (!u || u.id === me.id || (await blockBetween(env, me.id, u.id))) return json({ user: null });
     const f = await env.DB.prepare('SELECT status, requested_by FROM friends WHERE user_id = ?1 AND friend_id = ?2').bind(me.id, u.id).first();
     const rel = !f ? 'none' : f.status === 'accepted' ? 'friends' : f.requested_by === me.id ? 'sent' : 'incoming';
-    return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel } });
+    /* Following (worker/social.js): 'accepted' | 'pending' | 'none', for Find athletes. */
+    const follow = dep.followState ? await dep.followState(env, me, u.id) : 'none';
+    return json({ user: { handle: u.handle, name: u.name || u.handle, relation: rel, follow: follow } });
   }
   return null;
 }

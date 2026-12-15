@@ -139,7 +139,9 @@ if(require.main===module)(async()=>{
   await pg.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});
   const found={};let drawn=0;
   for(const theme of ['dark','light'])for(const lang of ['uk','en']){
-    for(const S of SCREENS.concat(SHEETS)){
+    /* the Feed signed in, Find athletes and the one-time visibility sheet (layout-lint's own entries) */
+    const LL=require('./layout-lint.test.js');
+    for(const S of SCREENS.concat(SHEETS,LL.CREW_SCREENS,LL.CREW_SHEETS.map(x=>Object.assign({sheet:true},x)))){
       try{
         await pg.evaluate(function(a){
           if(typeof closeSearch==='function'&&typeof SEARCH_ID!=='undefined'&&SEARCH_ID)try{closeSearch()}catch(e){}

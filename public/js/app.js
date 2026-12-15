@@ -58,7 +58,8 @@ function viewFor(cur,ob){
     if(cur.screen==='erase')return viewErase(cur.params);
     if(cur.screen==='chat'&&CHAT)return viewChat();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(CREW==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')))+viewCrew();
+    if(cur.screen==='crew')return uiBack()+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+viewCrew();
+    if(cur.screen==='athletes')return viewAthletes();          // Find athletes (ui/screen-crew.js)
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
