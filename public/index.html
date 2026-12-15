@@ -249,7 +249,11 @@ main,.appbar{transition:transform .38s cubic-bezier(.2,.9,.25,1),filter .3s ease
    sheet put you somewhere you had never scrolled to. `overscroll-behavior:
    contain` on the sheet stops the scroll chaining out of it to begin with. */
 html.sheet-open,body.sheet-open{overflow:hidden}
-html.sheet-open{scrollbar-gutter:stable}
+/* No scrollbar gutter is kept by the lock. A fixed layer stops at the gutter,
+   so where a scrollbar takes room the sheet's backdrop ended 15 px short and a
+   light strip of the page showed down the right (15 Dec, the chat: 375 px of
+   390). A phone draws its scrollbar over the page and never had one; a wide
+   screen keeps its gutter all the time (the desktop block below). */
 /* the guard's one-frame reset of a page left blurred (ui/shell.js scrimGuard) */
 html.unstick main,html.unstick .appbar{transition:none!important;transform:none!important;filter:none!important}
 #scrim,.sheet,.sheetc{overscroll-behavior:contain}
