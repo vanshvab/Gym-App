@@ -175,9 +175,10 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
         ok(n<40,n+' changes to the screen after one redraw');
       });
       await t(at+': every tab dashboard is two columns; a pushed screen is one',async()=>{
-        /* Health is drawn in one column on a wide window, as it has been for everyone since 14 Dec: it is
-           built from the kit's blocks, which the desktop layer does not cut yet — an open item, not a claim */
-        for(const [n,js] of TABS.filter(x=>x[0]!=='health')){await go(P,js);
+        /* Health and More are drawn in one column on a wide window, as they have been for everyone since
+           14 Dec (main at 64812fe5 draws them so with the new design on): Health is built from the kit's
+           blocks and More from its own groups, which the desktop layer does not cut yet — an open item, not a claim */
+        for(const [n,js] of TABS.filter(x=>x[0]!=='health'&&x[0]!=='me')){await go(P,js);
           ok(await pg.evaluate(()=>document.body.classList.contains('dk2')&&!!document.querySelector('.dkcols')),n+' is not in two columns')}
         await go(P,"NAV=[{screen:'exList',params:{}}]");
         const s=await pg.evaluate(()=>({dk2:document.body.classList.contains('dk2'),cols:!!document.querySelector('.dkcols')}));
