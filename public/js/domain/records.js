@@ -190,7 +190,9 @@ const countWarm=()=>!!(typeof ST!=='undefined'&&ST.settings&&ST.settings.countWa
 function sessionStats(sess){
   let vol=0,sets=0;
   const cw=countWarm();
-  (sess.entries||[]).forEach(en=>{if(!entryCounted(en))return;   /* a timed block is no set (audit T6) */
+  /* A warm-up or cool-down block the app added (`wc`, ui/screen-train.js
+     wcApply) is minutes, not a set: it is left out of the sets people read. */
+  (sess.entries||[]).forEach(en=>{if(!entryCounted(en)||en.wc)return;   /* a timed block is no set (audit T6) */
     ((en&&en.sets)||[]).forEach(x=>{
     if(!(isWork(x)||(cw&&x.warm&&x.done!==false&&x.reps>0)))return;
     vol+=setTon(en.exId,x);sets++})});
