@@ -15,9 +15,12 @@ process.removeAllListeners('warning');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
 
-function d1(){
-  const db=new DatabaseSync(':memory:');
-  db.exec(fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'));
+/* sql: what the database is made from — schema.sql unless a test stands in
+   an older database ('' is an empty one, as a new D1 is), or a node:sqlite
+   database the test has already shaped. */
+function d1(sql){
+  const db=sql instanceof DatabaseSync?sql:new DatabaseSync(':memory:');
+  if(!(sql instanceof DatabaseSync))db.exec(sql==null?fs.readFileSync(path.join(ROOT,'schema.sql'),'utf8'):sql);
   const meta=r=>({success:true,meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}});
   /* D1 binds at most 100 parameters per statement (SQLite's own default is
      32766): a query that builds `IN (?1,…,?120)` works here only if it would
@@ -31,7 +34,7 @@ function d1(){
     run:async()=>meta(db.prepare(sql).run(...args)),
     _run:()=>{
       const s=db.prepare(sql);
-      return /^\s*(SELECT|WITH)\b/i.test(sql)?{results:s.all(...args),success:true}:meta(s.run(...args));
+      return /^\s*(SELECT|WITH|PRAGMA)\b/i.test(sql)?{results:s.all(...args),success:true}:meta(s.run(...args));
     }
   });
   return{db,prepare:sql=>stmt(sql),
@@ -51,7 +54,7 @@ async function boot(opts){
     globalThis.fetch=(...a)=>NET(...a);
     worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   }
-  const DB=d1();
+  const DB=d1(opts&&opts.schema);
   const env=Object.assign({DB,ASSETS:{fetch:()=>new Response('asset')}},(opts&&opts.env)||{});
   const waits=[];
   const ctx={waitUntil:p=>waits.push(Promise.resolve(p).catch(()=>{}))};

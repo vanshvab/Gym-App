@@ -11,7 +11,10 @@ npx wrangler d1 create overhuman
 ```
 
 Вивід містить `database_id` — встав його у `wrangler.toml` замість `PASTE_DATABASE_ID_HERE`.
-Далі накати схему:
+Схему накочувати не треба: Worker сам доводить свою базу до `schema.sql` на першому
+запиті після кожного деплою (`worker/schema.js`) — таблиці, колонки, індекси. Те саме
+вручну, якщо колись знадобиться (безпечно повторювати, все `IF NOT EXISTS`, але нових
+колонок у старі таблиці воно не додає — це робить лише Worker):
 
 ```
 npx wrangler d1 execute overhuman --remote --file=schema.sql
