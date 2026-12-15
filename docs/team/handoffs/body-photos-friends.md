@@ -24,8 +24,10 @@
     still call `safMore` directly. A chat's ⋯ has "Report a message" (pick one of the last 8 they sent).
     For the new feed card, post screen, Find athletes and chat requests: call `safMenu({handle, kind, id})`.
   - Hidden at once for the reporter (`notHiddenSql` in feed, comments, a thread). 3 different people in 7 days
-    (`MOD_HOLD_*`, S112) hold it from everyone but its author (`mod_holds`), an urgent owner letter and a `hold`
-    notice to the author. Reason `minor` is an urgent letter on the first report.
+    (`MOD_HOLD_*`, S112) send the owner an urgent letter and hide nothing (Ivan, 15 Dec: «не може людина забанити
+    когось просто так… Баню повністю я»; «Це ок» to the proposal). Only a report with reason `minor` or `sexual`
+    (`MOD_HOLD_REASONS`) holds it from everyone but its author (`mod_holds`) at once, with an urgent letter and a
+    `hold` notice to the author.
   - Owner: remove | warn | suspend (7 days) | ban | dismiss; warn/suspend/ban also take the content down. Each is a
     stamped `mod_actions` row with its rule; the person reads it as a notice when the crew opens (`GET mod/notice`)
     and when the server refuses a post (`mod.suspended` / `mod.banned`), with hello@overhuman.app to appeal.
