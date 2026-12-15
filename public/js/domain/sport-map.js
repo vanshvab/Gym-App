@@ -21,13 +21,15 @@
 /* FIT sport number → its word, and sub_sport likewise (profile types). */
 const SM_SPORT={0:'generic',1:'running',2:'cycling',3:'transition',4:'fitness_equipment',5:'swimming',10:'training',11:'walking',
   12:'cross_country_skiing',13:'alpine_skiing',14:'snowboarding',15:'rowing',16:'mountaineering',17:'hiking',18:'multisport',
-  19:'paddling',20:'flying',21:'e_biking',22:'motorcycling',24:'driving',25:'golf',62:'hiit',67:'meditation'};
+  19:'paddling',20:'flying',21:'e_biking',22:'motorcycling',24:'driving',25:'golf',31:'rock_climbing',37:'stand_up_paddleboarding',
+  38:'surfing',41:'kayaking',42:'rafting',43:'windsurfing',44:'kitesurfing',62:'hiit',64:'racket',67:'meditation',77:'wakesurfing',
+  88:'canoeing'};
 const SM_SUB={1:'treadmill',2:'street',3:'trail',4:'track',5:'spin',6:'indoor_cycling',7:'road',8:'mountain',9:'downhill',10:'recumbent',
   11:'cyclocross',12:'hand_cycling',13:'track_cycling',14:'indoor_rowing',15:'elliptical',16:'stair_climbing',17:'lap_swimming',
   18:'open_water',19:'flexibility_training',20:'strength_training',26:'cardio_training',27:'indoor_walking',28:'e_bike_fitness',
   29:'bmx',30:'casual_walking',31:'speed_walking',43:'yoga',44:'pilates',45:'indoor_running',46:'gravel_cycling',47:'e_bike_mountain',
   48:'commuting',49:'mixed_surface',58:'virtual_activity',59:'obstacle',62:'breathing',67:'ultra',70:'hiit',88:'indoor_hand_cycling',
-  123:'enduro',127:'e_bike_enduro'};
+  68:'indoor_climbing',69:'bouldering',84:'pickleball',85:'padel',94:'squash',123:'enduro',127:'e_bike_enduro'};
 const SM_SKIP=/^(multi_?sport|transition(_v\d)?|.*_transition|sleep|breathwork|breathing|meditation|incident_detected|assistance|driving(_general)?|motorcycling|flying)$/;
 
 /* One rule over Garmin's words. key: a Garmin Connect activity type key
