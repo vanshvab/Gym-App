@@ -3702,7 +3702,9 @@ html.kb{--safe-b:0px;--nav-h:0px}
 /* The app's own number pad (kit.js padOpen): one fixed layer at the bottom;
    while it is up the tab bar steps aside and the screen's bottom bar stands
    on it, as on the keyboard. */
-html.pad{--nav-h:0px}
+/* Standing on the pad, the bar keeps no room for the home indicator either: the pad covers it (Ivan, 15 Dec: «Ок» —
+   the field stood 46 pt above the pad, 34 of them empty). */
+html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
 html.pad .k-bar{bottom:var(--padh,0px)}
 html.pad body{padding-bottom:var(--padh,0px)}

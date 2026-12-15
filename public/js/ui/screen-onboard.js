@@ -179,11 +179,16 @@ function viewHow(first){
        stand with no plan: it says so and offers to pick one. */
     (first?'<button class="btn block ghost sm" style="margin-top:12px" onclick="obSkipPlan()">Пізніше — покажи застосунок</button>':'');
 }
-/* Ends the first run with no plan. The training tab is built for exactly this
-   state: it says no plan is chosen and offers to pick one. */
+/* Ends the first run with no plan, on the app's first tab: Health in the new
+   design, where there is something to see without a plan, while Sport would
+   only say that no plan is chosen (Ivan, 15 Dec: «Згоден з тобою» — skipping
+   the plan opens Health, starting one opens Sport, runStartNow below). The
+   classic design has no Health: its first tab is the gym, as before. The tab
+   is set through setTab(), the tab bar's own way, which also empties the
+   stack and closes a sheet. test/onboard-skip-tab.test.js. */
 function obSkipPlan(){
   onboard().done=true;save();
-  RUN=null;NAV=[];TAB='train';render();window.scrollTo(0,0);
+  RUN=null;setTab(TABS[0].id);
 }
 
 /* ============================================================

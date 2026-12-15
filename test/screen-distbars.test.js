@@ -163,20 +163,20 @@ const SIZES={se:{width:320,height:568},i13:{width:390,height:844},max:{width:430
      The word, since the volume review (volZone, training.js; Ivan 14-15 Dec):
      fractional = direct + half of each assisting set; under 4 is too little;
      direct under MEV with at least one direct set is slow growth. Assisting
-     that week: back 1 (RDL), traps 1 (face pull), side 1.5 (machine press),
+     that week: traps 1 (face pull), erectors 1 (RDL; since S24 it assists the erectors, not the lats), side 1.5 (machine press),
      front 4.5 (bench, incline, machine press), biceps 1 (reverse curl),
      forearms 2.5 (hammer curl, shrug), triceps 6, hams 1 (back extension).
        shoulders: side 2 + 1.5 = 3.5 < 4 → too little (the worst)
        arms: biceps 5 + 1 = 6, 5 < MEV 10 → slow growth (the worst)
        core: abs 2 → too little; legs: quads 2 → too little;
-       back: lats 0 + 1 = 1 → too little (no longer "no work": the RDL helps) */
+       back: lats 0 + 0 = 0 → no work (the RDL's half set went to the lats until S24; it is the erectors') */
   const WANT=[
     {name:'Chest',n:'9 sets',st:'In the growth zone',tone:'ok',bar:.492},
     {name:'Shoulders',n:'7 sets',st:'A muscle gets too little',tone:'warn',bar:.268},
     {name:'Arms',n:'17 sets',st:'A muscle grows slowly',tone:'warn',bar:.312},
     {name:'Core',n:'2 sets',st:'Too little',tone:'warn',bar:.210},
     {name:'Legs',n:'7 sets',st:'A muscle gets too little',tone:'warn',bar:.187},
-    {name:'Back',n:'2 sets',st:'A muscle gets too little',tone:'warn',bar:.105}];
+    {name:'Back',n:'2 sets',st:'A muscle with no work',tone:'warn',bar:.105}];
   const ivan=async function(lang,o){
     o=o||{};
     const p=await boot({lang:lang,seed:'none',clock:'2026-04-18T20:00:00',

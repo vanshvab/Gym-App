@@ -150,7 +150,7 @@ country are ordinary personal data, not Art. 9, but they sit beside health data 
 | `GET location/guess` | `worker/index.js` |
 | `SYNC_DECISIONS` rows | `public/js/data/sync.js` |
 | icons `pin`, `locate` (Lucide) | `public/js/ui/icons.js` |
-| constants `LOC_RECHECK_MS`, `LOC_RETRY_MS`, `LOC_NEAR_KM`, `LOC_EARTH_KM` | row S24 in `docs/science/sources.md` |
+| constants `LOC_RECHECK_MS`, `LOC_RETRY_MS`, `LOC_NEAR_KM`, `LOC_EARTH_KM` | row S25 in `docs/science/sources.md` |
 
 ## 6. Tests
 

@@ -31,13 +31,13 @@
    writes). Pure: no DOM, no network. */
 
 /* Ivan, 14 Dec: «Перевіряти раз на місяць» — checked at most once in 30 days (a product decision).
-   @source S24 */
+   @source S25 */
 const LOC_RECHECK_MS=30*24*3600*1000;
-/* The connection and the time zone disagreed (a VPN): try again tomorrow, not on every open. @source S24 */
+/* The connection and the time zone disagreed (a VPN): try again tomorrow, not on every open. @source S25 */
 const LOC_RETRY_MS=24*3600*1000;
-/* "Use my location" finds no city further away than this: the person picks it instead. @source S24 */
+/* "Use my location" finds no city further away than this: the person picks it instead. @source S25 */
 const LOC_NEAR_KM=300;
-/* The mean Earth radius (IUGG), for the haversine distance. @source S24 */
+/* The mean Earth radius (IUGG), for the haversine distance. @source S25 */
 const LOC_EARTH_KM=6371.0088;
 const LOC_PREF_DEF={share:false,offers:true};
 const LOC_PREF_KEY={share:'locShare',offers:'locOffers',coach:'locCoach'};

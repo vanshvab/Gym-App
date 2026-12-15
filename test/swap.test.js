@@ -118,7 +118,9 @@ t('for every movement, an exact candidate puts the same sets on the same muscles
     A.swapCandidates(e.id).filter(c=>c.why[0]==='same').forEach(c=>{
       const sets=[{w:50,reps:10,done:true},{w:50,reps:10,done:true},{w:50,reps:9,done:true}];
       const v1=A.volumeOf([{entries:[{exId:e.id,sets}]}]).dir, v2=A.volumeOf([{entries:[{exId:c.id,sets}]}]).dir;
-      is(v2,v1,e.id+' → '+c.id+' moved direct volume');
+      /* Key order is not part of the claim: a close-grip bench lists the triceps first, a dip the chest (S24). */
+      const so=o=>{const r={};Object.keys(o).sort().forEach(k=>r[k]=o[k]);return r};
+      is(so(v2),so(v1),e.id+' → '+c.id+' moved direct volume');
       n++;
     });
   });

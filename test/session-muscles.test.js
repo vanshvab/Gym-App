@@ -10,17 +10,18 @@
        the plan trains, and the header counts every set of the workout;
      · a hand-worked workout from the real catalogue:
          Bench Press            chest | triceps, front delts   4 sets, 2 ticked, + 1 warm-up
-         Close Grip Bench Press triceps | chest, front delts   3 sets, none ticked
+         Close Grip Bench Press triceps, chest | front delts   3 sets, none ticked
+                                (the chest a target since 14 Dec, S24)
        and earlier the same block week a session of Bench Press, 3 sets.
        By the rule (MEV and MRV hold DIRECT sets only — RP counts a set for the
        prime mover; a helper gets 0.5, shown on its own line; warm-ups count
        nothing; algorithm audit A1, P0-1):
-         chest    today 4 planned, 2 done; week before 3 → 7;  helper 1.5 (close grip)
-         triceps  today 3 planned, 0 done; week before 0 → 3;  helper 2 + 1.5 = 3.5
+         chest    today 4 + 3 = 7 planned, 2 done; week before 3 → 10; no helper line
+         triceps  today 3 planned, 0 done; week before 0 → 3;  helper 2 + 1.5 = 3.5 (both bench presses)
          fdelt    no direct set: "helper only"; week 0 → 0;    helper 2 + 1.5 + 1.5 = 5
          the workout: 7 sets, 2 done (the warm-up is not a set of it)
        rows in that order; with the lifter's own chest MRV at 6 the chest row
-       says 1 past MRV and paints the part past it;
+       says 4 past MRV and paints the part past it;
      · MEV and MRV are explained once, in the key, through abbrInfo;
      · every piece of text in the sheet is at least 4.5:1 against the sheet
        (WCAG AA), in both themes; nothing in it is wider than the sheet.
@@ -96,13 +97,13 @@ const CONTRAST=`(function(){
     ok(JSON.stringify(got.map(r=>r.n))===JSON.stringify(names),tag+'rows: chest, triceps, front delts — most sets first',got.map(r=>r.n).join(', '));
     const dec=lang==='uk'?s=>s.replace('.',','):s=>s;
     const want=lang==='uk'
-      ?[['2 з 4 сьогодні','Тиждень 3 → 7','+1,5 '],['0 з 3 сьогодні','Тиждень 0 → 3','+3,5 '],['Сьогодні лише допомагає','Тиждень 0 → 0','+5 ']]
-      :[['2 of 4 today','Week 3 → 7','+1.5 '],['0 of 3 today','Week 0 → 3','+3.5 '],['Helper only today','Week 0 → 0','+5 ']];
+      ?[['2 з 7 сьогодні','Тиждень 3 → 10',null],['0 з 3 сьогодні','Тиждень 0 → 3','+3,5 '],['Сьогодні лише допомагає','Тиждень 0 → 0','+5 ']]
+      :[['2 of 7 today','Week 3 → 10',null],['0 of 3 today','Week 0 → 3','+3.5 '],['Helper only today','Week 0 → 0','+5 ']];
     want.forEach((w,i)=>{const r=got[i]||{};
-      ok(r.d===w[0]&&r.wk===w[1]&&(r.ind||'').indexOf(w[2])===0,tag+names[i]+': '+w.join(' · '),(r.d||'')+' · '+(r.wk||'')+' · '+(r.ind||''))});
+      ok(r.d===w[0]&&r.wk===w[1]&&(w[2]===null?!r.ind:(r.ind||'').indexOf(w[2])===0),tag+names[i]+': '+w.join(' · '),(r.d||'')+' · '+(r.wk||'')+' · '+(r.ind||''))});
     const sum=await p.evaluate(()=>document.querySelector('#scrim .smsum').textContent);
     ok(sum===(lang==='uk'?'Зроблено 2 з 7 сетів':'2 of 7 sets done'),tag+'the workout: 2 of its 7 sets done, the warm-up not among them',sum);
-    ok(got[0]&&got[0].bad&&got[0].over&&/(^|\D)1(\D|$)/.test(got[0].note),tag+'chest goes 1 past its MRV of 6 in direct sets: said, and the part past it painted',JSON.stringify(got[0]));
+    ok(got[0]&&got[0].bad&&got[0].over&&/(^|\D)4(\D|$)/.test(got[0].note),tag+'chest goes 4 past its MRV of 6 in direct sets: said, and the part past it painted',JSON.stringify(got[0]));
     ok(got.slice(1).every(r=>!r.bad&&!r.over),tag+'triceps and front delts stay under MRV and are not coloured');
 
     /* 3. MEV and MRV explained once, in the key. */
