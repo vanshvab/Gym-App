@@ -171,9 +171,15 @@ function reopenCard(m){
 function overdueCard(m,w){
   const d=weekOverdue(m,w); if(!d)return'';
   const open=openDays(m,w).length, rec=weekRecDay(m,w).day;
-  return'<div class="card" id="overduecard" style="margin-bottom:14px"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+  return'<div class="card" id="overduecard" style="margin-bottom:14px"><div class="spread"><b class="sm">'+esc(t('train.weekRuns',{n:d}))+' · '+esc(t('train.daysLeft',{n:open}))+'</b>'+
+    uiInfo({label:t('train.overdueInfo'),onclick:'overdueInfo()'})+'</div>'+
     '<div class="row" style="margin-top:12px"><button class="btn sm primary grow" onclick="startDay(\''+m.id+'\','+rec+','+w+')">'+esc(t('train.doRest'))+'</button>'+
     '<button class="btn sm grow" onclick="endWeekSheet(\''+m.id+'\')">'+esc(t('train.endWeek'))+'</button></div></div>';
+}
+
+/* The (i) on that card (Ivan, 15 Dec: «значок (i), щоб вона пояснила, як вона працює»). */
+function overdueInfo(){
+  sheet('<h3>'+esc(t('train.overdueInfo'))+'</h3>'+[t('train.overdueP1'),t('train.overdueP2'),t('train.overdueP3'),t('train.overdueP4')].map(x=>'<p class="sm">'+esc(x)+'</p>').join(''));
 }
 
 /* What the block is telling the lifter. MRV is surfaced here, not buried. */
