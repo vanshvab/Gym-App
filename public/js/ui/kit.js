@@ -809,7 +809,9 @@ function uiInfo(o){
    the first key typed after the focus still replaces the value: a digit
    starts the number again, Backspace empties it. One delegated listener,
    here, for every field drawn now or later. */
-const SELALL_Q='input[inputmode=decimal],input[inputmode=numeric],input[type=number],input[data-selall]';
+/* input[data-pad]: the set pad's fields are inputmode=none (no system keyboard), and still a number box:
+   a hardware keyboard's first key replaces what is there, as the pad's own first key does (hint-vs-typed). */
+const SELALL_Q='input[inputmode=decimal],input[inputmode=numeric],input[type=number],input[data-pad],input[data-selall]';
 let SELFRESH=null, SELAT=0;
 function selAllField(e){
   return!!(e&&e.matches&&e.matches(SELALL_Q)&&!e.matches('[data-noselall],[readonly],[disabled]'));
