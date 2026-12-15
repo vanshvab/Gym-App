@@ -1348,6 +1348,13 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: /^account\/erase(?:\/request)?$/, auth: 'user', handler: async ({ env, p, method, body, me }) => accountRoute(env, me, p, method, body, ERASE_DEP(env)) },
 
   { method: 'GET', path: 'me', auth: 'user', handler: async ({ me }) => json({ user: pub(me), email: me.email }) },
+  /* Location (docs/redesign/location.md): the country this request came from, as Cloudflare
+     reads it off the connection — the phone compares it with its own time zone and keeps it only
+     when the two agree. Nothing is stored here; XX (unknown) and T1 (Tor) are no country. */
+  { method: 'GET', path: 'location/guess', auth: 'user', handler: async ({ req }) => {
+    const cc = String((req.cf && req.cf.country) || '').toUpperCase();
+    return json({ country: /^[A-Z]{2}$/.test(cc) && cc !== 'XX' && cc !== 'T1' ? cc : '' });
+  } },
 
   /* --- what is waiting: the counts behind every badge, in one cheap call --- */
   { method: 'GET', path: 'pulse', auth: 'user', handler: async ({ env, me }) => {

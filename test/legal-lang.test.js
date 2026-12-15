@@ -18,7 +18,9 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   'hello','id','jsDelivr','overhuman','px','Garmin','MacroFactor','CSV','PDF','iPhone','iOS','PWA','AI','Apple',
   'Connect','HRV','Body','Battery','GPS-','Ltd',
   /* the technique video player (ui/exercise-video.js) and its address */
-  'YouTube','youtube-nocookie','com']);
+  'YouTube','youtube-nocookie','com',
+  /* the city list behind Location, its address and its licence (CC BY 4.0) */
+  'GeoNames','geonames','org','CC','BY']);
 let pass=0,fail=0;
 const t=(n,f)=>{try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+'\n     '+e.message)}};
 ['privacy','terms'].forEach(page=>{

@@ -112,6 +112,22 @@ analytics, no payments. Contact: hello@overhuman.app.
 24. The page promises that a change in what is collected or where it goes is
     announced in the app before it applies. Is that the right commitment?
 
+## 10. Location in the profile (15 Dec 2026)
+
+Built per `docs/redesign/location.md`: a country guessed once from `request.cf.country` when the phone's time zone
+agrees, a city only from the person (picked, typed, or "Use my location" resolved to the nearest city on the phone; no
+coordinates kept), checked at most every 30 days, "Visible to friends" off by default, and "Show local offers" on by
+default with a switch to object (Art. 21(2)). The privacy page carries the text; none of it is reviewed. Numbered as in
+the spec (its L2 was the owner's count view, which Ivan dropped):
+
+- **Location L1.** Is legitimate interest (Art. 6(1)(f)) a sound basis for the guessed country and for choosing local
+  offers (tours, discounts, in the app only) by city and country, with one switch to object — or is consent needed?
+- **Location L3.** ePrivacy (ekomloven § 3-15; EDPB Guidelines 2/2023 on Art. 5(3)): is comparing the device's time zone
+  with the network country on the phone, sending nothing, "access to information in terminal equipment" that needs
+  consent?
+- **Location L4.** The "In short" line now says "no ads from other companies". Is that accurate once local offers from
+  partners are shown, and does it need more qualification?
+
 ## Risk register (compliance check, 7 December 2026)
 
 Severity × likelihood on the 1–5 scales of the legal-risk skill; score 10–15 is

@@ -172,7 +172,7 @@ Content-Security-Policy:
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()
+Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()
 X-Frame-Options: DENY
 ```
 
@@ -186,6 +186,11 @@ X-Frame-Options: DENY
   `*.openfoodfacts.org` у `connect-src` уже був для запитів до їхнього API).
   Сторонні хости — лише для картинок: **скриптів зі сторонніх хостів
   немає**, бо CDN-скрипт — це чужий код з повними правами в застосунку.
+- `geolocation=(self)` — лише для кнопки «Визначити моє місто» в Локації (`ui/screen-location.js`,
+  Іван, 14 груд.): один `getCurrentPosition` на дотик, ніколи у фоні й ніколи `watchPosition`.
+  Координати перетворюються на найближче місто з `public/data/cities.json` на телефоні й одразу
+  відкидаються — зберігаються й надсилаються лише назва міста й країна. Стороннім фреймам
+  (YouTube) геолокацію не дано.
 
 ## Видалення акаунта
 

@@ -92,7 +92,10 @@ async function collect(){
      later ones onto page two: they have not gone, but the first page alone no longer shows them. The list is
      walked once more with every page open (last, so nothing after it inherits the open pages). */
   const ALLPAGES={id:'exList',go:"window.__exn=99;NAV=[{screen:'exList'}]"};
-  for(const S of SCREENS.concat(SHEETS,[ALLPAGES])){
+  /* Settings signed in: the Location row is drawn only then (Ivan, 14 Dec: no location without an account).
+     Last of all, so nothing after it is drawn signed in. Its layout is the lint's 'sheet:profile'. */
+  const SIGNED={id:'sheet:settings signed in',go:"CL().token='t';CL().user={handle:'ivan',name:'Ivan'};setSheet()"};
+  for(const S of SCREENS.concat(SHEETS,[ALLPAGES,SIGNED])){
     const sheet=S.id.startsWith('sheet:');
     try{
       await pg.evaluate(function(a){

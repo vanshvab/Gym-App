@@ -36,13 +36,17 @@ const SCREENS=[
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'bpCmp',params:{}}]", "NAV=[{screen:'bpCam',params:{}}]", "NAV=[{screen:'bfAi',params:{}}]", "NAV=[{screen:'how',params:{}}]",
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
   "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
+  /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
+  "NAV=[{screen:'loc',params:{}}]",
+  "NAV=[{screen:'loc',params:{cc:'SE'}}]", "NAV=[{screen:'search',params:{id:'locCountry'}}]", "NAV=[{screen:'search',params:{id:'locCity',cc:'NO'}}]",
 ];
 /* Popups that need nothing set up first. */
 const POPUPS=['setSheet','appSheet','notifSheet','gymSheet','dataSheet',
   'suppPick','phaseSheet','goalsSheet','bwSheet','msSheet','planDraftFirst','planSortSheet'];
 
 (async function(){
-  const p=await boot({lang:'uk',seed:'lifter'});
+  /* A place set (Location), so its screen draws its whole self: switches, the line under them, Remove. */
+  const p=await boot({lang:'uk',seed:'lifter',state:"ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'list',confirmed:1,at:1797238800000,checkedAt:1797238800000}"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
 
   const r=await p.page.evaluate(async function(a){

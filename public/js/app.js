@@ -48,6 +48,7 @@ function viewFor(cur,ob){
     if(cur.screen==='garmin')return viewGarmin();
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='day')return viewDay();
+    if(cur.screen==='loc')return viewLoc(cur.params);
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
     if(cur.screen==='bpSort')return viewBpSort();
@@ -401,6 +402,10 @@ if(typeof authLanding==='function')authLanding();
    background, or picking a photo reloaded the page. Offered once, after the
    first draw, and only when nothing else is open (ui/form-draft.js). */
 if(typeof uiFormResumeAsk==='function')setTimeout(function(){try{uiFormResumeAsk()}catch(e){}},600);
+/* Location, checked once in 30 days when the app opens (ui/screen-location.js): after the draft
+   question has had its turn, so the two never ask at once. */
+function locOpenCheck(){if(typeof locOnOpen==='function')locOnOpen().catch(function(){})}
+setTimeout(locOpenCheck,1500);
 if(LOADBROKEN)toast('Збережені дані не читаються. Застосунок відкрито порожнім, а пошкоджений запис залишено на місці.');
 
 /* ---------- updates ----------
@@ -447,6 +452,8 @@ if('serviceWorker' in navigator){
 /* Back on the screen on a new day: a planned phase that starts today begins now, not at the next restart. */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){
   if(!document.hidden)try{if(phaseDue()){save();renderBg()}}catch(e){}
+  /* and the monthly location check: an app on an iPhone is resumed far more often than started */
+  if(!document.hidden)locOpenCheck();
 });
 let APPVER='';
 function askVersion(){try{const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c)c.postMessage('version')}catch(e){}}
