@@ -67,10 +67,9 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
 
   /* ---------- 1. one design ---------- */
   await t('one design: the new five whether newDesign was never set or is a stored false',async function(){
-    eq(await pg.evaluate(()=>[ST.settings.newDesign,ndOn()]),[undefined,true],'setting never touched / ndOn');
+    eq(await pg.evaluate(()=>ST.settings.newDesign),undefined,'setting never touched');
     eq(await bar(),['health','train','food','prog','me'],'tab bar by default');
     await pg.evaluate(()=>{ST.settings.newDesign=false;save()});
-    eq(await pg.evaluate(()=>ndOn()),true,'ndOn with a stored false');
     eq(await bar(),['health','train','food','prog','me'],'tab bar with a stored false');
     await pg.evaluate(()=>{delete ST.settings.newDesign;save()});
   });
@@ -89,7 +88,6 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
   await t('on: it survives a real reload, and so does the mode of each switch',async function(){
     await pg.evaluate(()=>{viewSet('sport.scope','swim');viewSet('food.scope','strategy');viewSet('stats.scope','other')});
     await pg.reload({waitUntil:'load'});await pg.waitForTimeout(700);
-    eq(await pg.evaluate(()=>ndOn()),true,'ndOn after reload');
     eq(await bar(),['health','train','food','prog','me'],'tab bar after reload');
     const sel=await pg.evaluate(()=>['train','food','prog'].map(k=>{TAB=k;NAV=[];render();
       const b=document.querySelector('.k-seg [aria-selected=true]');return b?(b.getAttribute('onclick')||'').match(/scopeSet\('[^']+','(\w+)'/)[1]:null}));

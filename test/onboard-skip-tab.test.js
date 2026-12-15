@@ -7,7 +7,8 @@
    Each case is a fresh install (no state, a real page load) in the new
    design, the first run walked to its plan step, the button pressed the way
    a person presses it, and then a real reload: the tab is still the same.
-   The classic design has no Health, so its skip keeps the gym. The expected
+   Since 15 Dec there is one design: a newDesign false left from an old phone
+   changes nothing, the skip still opens Health. The expected
    tab ids are written out by hand: Health is 'health', Sport (and the
    classic gym) 'train'. */
 const {boot,must}=require('./probe.js');
@@ -26,9 +27,8 @@ async function atPlanStep(classic){
   const pg=F.page;
   await pg.evaluate(c=>{const o=onboard();o.auth=o.you=o.imp=true;if(c)ST.settings.newDesign=false;save();NAV=[];render()},!!classic);
   await pg.waitForTimeout(300);
-  const s=await pg.evaluate(()=>({step:onboardStep(),nd:ndOn(),obNew:typeof obnOn==='function'&&obnOn()}));
+  const s=await pg.evaluate(()=>({step:onboardStep(),obNew:typeof obnOn==='function'&&obnOn()}));
   must(s.step==='train','the first run is not at its plan step (step '+s.step+')');
-  must(s.nd===!classic,'the design is not the one asked for (new design '+s.nd+')');
   must(!s.obNew,'the new first run is showing, not the one with the plan step');
   return F;
 }
@@ -80,12 +80,12 @@ async function reload(pg){
     must(!F.errors.length,'page errors: '+F.errors.join(' | '));
     await F.close();
   });
-  await t('the classic design has no Health: skipping the plan keeps the gym',async function(){
+  await t('one design: with a newDesign false left from an old phone, skipping the plan still opens Health',async function(){
     const F=await atPlanStep(true);
     const pg=F.page;
     await pg.click('button[onclick="obSkipPlan()"]');await pg.waitForTimeout(300);
-    eq(await pg.evaluate(()=>[TAB,NAV.length,TABS.some(x=>x.id==='health')]),['train',0,false],'the tab, the stack and whether Health exists');
-    eq(await shown(pg),'train','the tab the bar shows after skipping');
+    eq(await pg.evaluate(()=>[TAB,NAV.length,ST.settings.newDesign]),['health',0,false],'the tab, the stack and the stored field');
+    eq(await shown(pg),'health','the tab the bar shows after skipping');
     must(!F.errors.length,'page errors: '+F.errors.join(' | '));
     await F.close();
   });

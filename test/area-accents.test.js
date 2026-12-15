@@ -32,8 +32,6 @@ const KEEP={dark:{'--ok':'#4FC08D','--warn':'#E0B15C','--bad':'#FF6B6B','--bm-hi
             light:{'--ok':'#276B48','--warn':'#7A5A1E','--bad':'#8F2F2F','--bm-hi':'#8B5CF6','--accent':'#0B0B0D'}};
 /* the new design's tabs and the area each one is */
 const ND={health:'health',train:'train',food:'food',prog:'stats',me:'more'};
-/* the classic bar: Strategy and More span every area and have no hue */
-const CLASSIC={train:'train',food:'food',strat:'more',prog:'stats',me:'more'};
 
 (async function(){
   for(const th of ['dark','light']){
@@ -44,7 +42,7 @@ const CLASSIC={train:'train',food:'food',strat:'more',prog:'stats',me:'more'};
     try{
       await pg.evaluate(()=>{applyTheme();render()});
       must(await pg.evaluate(()=>document.documentElement.getAttribute('data-theme'))===th,'theme is '+th);
-      must(await P.value('ndOn()'),'the new design is on');
+      must(await P.value("TABS[0].id==='health'"),'the one design\'s bar');
       /* the colour a token paints, read off a real element */
       const paint=tok=>pg.evaluate(v=>{const d=document.createElement('i');d.style.color='var('+v+')';document.body.appendChild(d);
         const c=getComputedStyle(d).color;d.remove();return c},tok);
@@ -124,16 +122,7 @@ const CLASSIC={train:'train',food:'food',strat:'more',prog:'stats',me:'more'};
         eq(c,rgb(KEEP[th]['--ok']),'the done tick');
       });
 
-      /* the classic bar */
-      await pg.evaluate(()=>{ST.settings.newDesign=false;render()});
-      must(!(await P.value('ndOn()')),'the classic design is on');
-      for(const [id,area] of Object.entries(CLASSIC)){
-        await open(id);
-        await t(`${th}: classic ${id} — the live icon is ${area==='more'?'the text colour':'the '+area+' hue'}`,async()=>{
-          eq(await pg.evaluate(()=>document.documentElement.getAttribute('data-area')),area,'data-area');
-          const c=await pg.evaluate(()=>getComputedStyle(document.querySelector('#tabbar button[aria-current="page"]')).color);
-          eq(c,rgb(area==='more'?FG[th]:HUE[th][area]),'live icon')});
-      }
+      /* the classic bar went with the classic design (Ivan, 15 Dec: «Тут повинен бути просто один дизайн») */
       must(P.clean(),'page errors: '+P.errors.join(' | '));
     }finally{await P.close()}
   }

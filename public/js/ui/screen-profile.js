@@ -55,20 +55,8 @@ function viewMe(){
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
-  if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
-  if(!nd)h+=historyStrip();
+  h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;
-}
-/* What the Activities tile says it holds, out of what is actually there:
-   the watch's figures when an archive has been imported, the activities
-   themselves when they have been logged, and an invitation when neither. */
-function actsSub(){
-  const rec=(typeof dailyLast==='function')&&(dailyLast('sleep')||dailyLast('hrv')||dailyLast('rhr'));
-  const n=(typeof acts==='function'?acts():[]).length;
-  if(rec&&n)return'Сон, пульс і все, крім залу';
-  if(rec)return'Сон, пульс, відновлення';
-  if(n)return'Біг, вело, плавання, гори';
-  return'Біг, вело, дані годинника';
 }
 
 /* The chart Hevy keeps at the top of a profile: twelve weeks, one figure at

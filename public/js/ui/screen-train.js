@@ -108,8 +108,7 @@ function viewTrainBody(m){
 }
 function trainManage(m,w){
   const sets=m.days.reduce((a,d,i)=>a+d.slots.reduce((b,_,si)=>b+plannedSets(m,i,si,w),0),0);
-  const own=(ST.customEx||[]).length, last=(typeof acts==='function'?acts():[])[0];
-  const what=last?tr((ACT[last.type]||ACT.other).n):'';
+  const own=(ST.customEx||[]).length;
   return'<div id="trainmanage"><div class="sectitle">'+esc(t('train.manage'))+'</div>'+uiList([
     uiRow({pic:uiPic('meso'),label:'План і обʼєм',onclick:"go('mesoEdit',{id:'"+m.id+"'})",chev:true,rawSub:true,
       sub:t('train.planLine',{n:sets,name:m.name||''})}),

@@ -43,7 +43,7 @@ const BODY_MAP='#8B5CF6';
       await pg.evaluate(()=>{applyTheme();render()});
       must(await pg.evaluate(()=>document.documentElement.getAttribute('data-theme'))===th,'theme is '+th);
       must(await pg.evaluate(()=>!document.documentElement.getAttribute('data-pal')),'Slate, the default palette (no data-pal)');
-      must(await P.value('ndOn()'),'the new design is on');
+      must(await P.value("TABS[0].id==='health'"),'the one design\'s bar');
       const gym=async()=>{await pg.evaluate(()=>viewSet('sport.scope','gym'));
         await P.screen("TAB='train';NAV=[];setActRange('m')",'.actcal .day.on[data-d="2026-12-07"]');await P.settled()};
       const day=()=>pg.evaluate(()=>{const d=document.querySelector('.actcal .day.on[data-d="2026-12-07"]'),card=d.closest('.tile');
