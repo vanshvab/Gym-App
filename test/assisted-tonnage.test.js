@@ -47,9 +47,13 @@ t('the 10 Jun 2025 session is there, with its assisted pull-up',()=>{
 t('session tonnage is 15189 kg: the 391.2 kg of help is not lifted weight',()=>{
   eq(A.sessionStats(S).vol,15189,'sessionStats vol');
 });
-t('every set still counts, the assisted ones included',()=>{
-  const n=S.entries.reduce((a,en)=>a+A.workSets(en).length,0);
-  eq(A.sessionStats(S).sets,n,'sets');
+/* Counted by hand off the same rows: Seated Cable Row 3, Seated Shoulder Press 3,
+   Pull Up (Assisted) 3, Lateral Raise 3, Face Pull 7, Shrug 5 = 24 working sets.
+   The session's "Warm Up" is a timed block of 413 s, not a set (audit T6,
+   entryCounted), so it is not among them; without the three assisted sets it
+   would read 21. */
+t('every set still counts, the assisted ones included: 24 working sets',()=>{
+  eq(A.sessionStats(S).sets,24,'sets');
 });
 t('the exercise page\'s "volume in a session" of the assisted pull-up is 0, not 391',()=>{
   eq(A.volOf(asstEn),0,'volOf assisted');
