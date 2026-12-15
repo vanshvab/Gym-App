@@ -57,6 +57,13 @@ function bwNearest(l,date,ts){
 
 const exBwf =id=>{const e=exById(id);return(e&&e.bwf)||0};
 const exAsst=id=>{const e=exById(id);return(e&&e.asst)?1:0};
+/* Tonnage of one set: the weight logged times the reps. On an assisted
+   movement the weight logged is the machine's help, which nobody lifted: with
+   it counted, 20 kg × 8 and 15 kg × 8 of help added 280 kg to the session and
+   more help read as more volume (audit TRK-4). The help counts as nothing, as
+   the weight of a bodyweight movement does; the sets, reps and the muscles'
+   weekly sets still count it in full. */
+const setTon=(exId,x)=>exAsst(exId)?0:(+x.w||0)*(+x.reps||0);
 
 /* The part of the load that is the lifter, in kg. Zero for a bar movement,
    and zero when no weigh-in exists. */
