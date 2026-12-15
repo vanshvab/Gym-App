@@ -1,5 +1,13 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
+## No jumps — fields and screens (15 Dec 2026, shipped by the release train)
+Ivan, 15 Dec: «екрани не повинні стрибати ніде ніяк… все повинно бути плавно, смуз… як в преміальних додатках»; approved: «Якого нахрін підтвердження? Роби!».
+- Fields (`kit.js` vvSync): a page without a bottom bar keeps the tab bar's room under the keyboard (`--kbroom`); as the keyboard goes, the room is held before `--kbh` falls and the scroll glides back in 300 ms (reduce-motion: at once; a touch stops it). Two CSS lines in the kit block of `index.html`.
+- Screens: the 12 vendored woff2 files are preloaded in `index.html`; their late arrival reflowed the first screen sideways.
+- Tests: `test/layout-stability*.test.js` (every text field, iPhone 13 uk and SE en, keyboard the iOS way) and `test/screen-stability*.test.js` (six files, the browser's layout-shift record over every screen and sheet). Both are `@serial` and slow (up to ~190 s of a 240 s limit): if CI times one out, report it; never raise the limit.
+- Open: `test/screen-stability.baseline.json` (only shrinks) holds two shifts in other zones' files: the body-photo camera bar when the camera is refused (`screen-bphoto.js`), and a sheet section snapping its height as it steps back to its parent sheet (`shell.js` `sheet()`).
+- Rebased onto the logger's set pad (#120, 3ec3be2c) without conflicts.
+
 ## Palettes after Ivan's picks (14 Dec)
 Ivan's words, in order: «З calm треба більш нейтральний варіант. Бо хлопцям не всім зайде», «N1, Сланець», «Sport теж ок варіант», «Базову чорну тему, як зараз, з жовтими акцентами в тренуваннях теж лиши» and «Оновлюй палітри».
 

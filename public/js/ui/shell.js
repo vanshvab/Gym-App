@@ -242,9 +242,67 @@ function sheet(html){
   const c=SHEET&&$('#scrim .sheetc');
   const to=navSheetShown(html,c&&c.parentNode?c.parentNode.scrollTop:null);   // ui/nav.js: the scroll this sheet comes back to
   SHEET=html;
-  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop;sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sh.scrollTop=to!=null?to:y;camGuard();return}
+  if(c&&c.parentNode){const sh=c.parentNode,y=sh.scrollTop,top0=sheetSizeFrom(sh);sheetFix(sh);sheetAtRest(sh.parentNode);c.innerHTML=tr(html);sheetPadAside(sh.parentNode);sh.scrollTop=to!=null?to:y;sheetSizeGlide(sh,top0);camGuard();return}
   renderSheet();
   if(to!=null){const sh=$('#scrim .sheet');if(sh)sh.scrollTop=to}
+}
+/* An open sheet whose content changes height — a section stepping back to the
+   sheet it belongs to, a row that opens — glides to its new size instead of
+   snapping in one frame (Ivan, 15 Dec: «екрани не повинні стрибати ніде ніяк»).
+   The layout takes its new height at once; the sheet is drawn from where its
+   top was and slides there over 250 ms (a transform, so nothing is laid out
+   twice). A sheet that got shorter would leave a strip of the page under its
+   bottom edge for that moment: a shadow in the sheet's own colour fills it.
+   The same picks up a sheet that was pulled down when its section closed.
+   The box is a new one at its new size (its content moved over, the grab bar
+   and the drag bound again): it is the parent sheet arriving, not the old
+   box stretched, and a browser that tracks laid-out boxes sees no jump in it.
+   With reduce-motion it simply takes its place. The keyboard's sheet (its
+   height is pinned to the keyboard) and the desktop dialog are left as they are. */
+function sheetSizeFrom(sh){
+  if(!sh||!sh.getBoundingClientRect)return null;
+  const top=sh.getBoundingClientRect().top;
+  if(sh.__glide){try{sh.__glide.cancel()}catch(e){}sh.__glide=null}
+  return top;
+}
+function sheetSizeGlide(sh,top0){
+  if(top0==null||!sh||!sh.isConnected||!sh.parentNode)return;
+  if(sh.getAttribute('role')==='dialog'||document.documentElement.classList.contains('kb'))return;
+  /* The drag's own transition would win over the glide (transitions cascade above
+     animations): the transform it leaves is cleared without one. */
+  sh.style.transition='none';sh.getBoundingClientRect();sh.style.transition='';
+  const d=Math.round(top0-sh.getBoundingClientRect().top);
+  if(Math.abs(d)<2)return;
+  const scrim=sh.parentNode, y=sh.scrollTop, n=sh.cloneNode(false);
+  n.style.animation='none';                       // not the entrance: it is already up
+  Array.prototype.slice.call(sh.childNodes).forEach(function(ch){
+    n.appendChild(ch.classList&&ch.classList.contains('grabwrap')?ch.cloneNode(true):ch)});
+  if(scrim.__drag&&scrim.__drag.abort)scrim.__drag.abort();
+  scrim.replaceChild(n,sh);
+  n.scrollTop=y;
+  dragToClose(scrim);
+  if(!n.animate||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  const cs=getComputedStyle(n), bg=cs.backgroundColor, own=cs.boxShadow&&cs.boxShadow!=='none'?','+cs.boxShadow:'';
+  const fill=k=>'0 '+k+'px 0 0 '+bg+own;
+  const a=n.animate([{transform:'translateY('+d+'px)',boxShadow:fill(Math.max(0,-d))},{transform:'translateY(0)',boxShadow:fill(0)}],
+    {duration:250,easing:'cubic-bezier(.2,.8,.2,1)'});
+  n.__glide=a;
+  a.onfinish=a.oncancel=function(){if(n.__glide===a)n.__glide=null};
+}
+/* The app's number pad belongs to the field it was opened on. A sheet covers the
+   page, so a pad left up for a field on the page stood over the sheet and hid its
+   lower half ("food when": the portion's amount pad over the whole sheet, before
+   and after its time section). When a sheet opens or its content is replaced, the
+   pad stays only for a field inside the sheet — the same field drawn again (same
+   id) keeps it, as after a redraw of a screen (kitFit) — and goes otherwise. */
+function sheetPadAside(scrim){
+  if(typeof PADEL==='undefined'||!PADEL||typeof padClose!=='function'||!scrim)return;
+  if(!document.contains(PADEL)){
+    const again=PADEL.id&&document.getElementById(PADEL.id);
+    if(again&&again.hasAttribute('data-pad')&&scrim.contains(again)){PADEL=again;again.classList.add('padon');return}
+    padClose();return;
+  }
+  if(!scrim.contains(PADEL))padClose();
 }
 /* A sheet whose body is a long list with a search on top (the exercise picker)
    is a fixed-height column: the head stays put, only the list scrolls. A sheet
@@ -438,6 +496,7 @@ function renderSheet(){
   });
   document.body.appendChild(d);
   sheetFix(d.querySelector('.sheet'));
+  sheetPadAside(d);
   fitScrim();
   dragToClose(d);
   sheetDraftWatch(d);
