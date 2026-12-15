@@ -118,14 +118,19 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
       });
 
-      /* Location in the profile (Ivan, 14 Dec): a row of Settings, signed in only, that opens a screen */
-      await t(D+': Settings → Location, Back → More with Settings open at its scroll',async function(){
+      /* Location in the profile (Ivan, 14 Dec), a line of the Profile sheet since 15 Dec («Це треба щоб було
+         в налаштуванні профілю»): signed in only, it opens a screen whose Back returns to Profile, and
+         Settings no longer lists it. */
+      await t(D+': Profile → Location, Back → Profile; Settings has no Location row',async function(){
         await home(nd);
         await pg.evaluate(function(){CL().token='t';CL().user={handle:'ivan',name:'Ivan'};
           ST.profile.loc={country:'NO',city:'Oslo',cityUk:'',cityId:3143244,source:'pick',confirmed:1,at:1,checkedAt:Date.now()};setSheet()});await settle();
-        const y=await pg.evaluate(function(){const r=document.getElementById('p_loc');if(!r)return -1;
+        must(await pg.evaluate(function(){return !!document.querySelector('#scrim .idsum')&&!document.getElementById('p_loc')}),
+          'Settings still lists Location: it belongs to Profile now');
+        await pg.evaluate(function(){idSheet()});await settle();
+        const y=await pg.evaluate(function(){const r=document.getElementById('p_loc');if(!r||!r.closest('.idlist'))return -1;
           const s=document.querySelector('#scrim .sheet');s.scrollTop=Math.max(0,r.offsetTop-120);return s.scrollTop|0});
-        must(y>=0,'Settings has no Location row while signed in');
+        must(y>=0,'Profile has no Location row in its card while signed in');
         await pg.waitForTimeout(150);
         const y0=(await at()).sy;
         await clickIn('#p_loc');
@@ -134,8 +139,9 @@ const near=(a,b)=>Math.abs(a-b)<=4;
         await clickIn('#view .k-back, #view .backlink');
         w=await at();
         eq([w.tab,w.nav],['me',[]],'after Back');
-        if(!/Налаштування|Settings/.test(w.sheet||''))throw new Error('the sheet open is "'+w.sheet+'", not Settings');
-        if(!near(w.sy,y0))throw new Error('Settings is at '+w.sy+' px, it was left at '+y0);
+        if(!/^(Профіль|Profile)$/.test(w.sheet||''))throw new Error('the sheet open is "'+w.sheet+'", not Profile');
+        must(await pg.evaluate(function(){return !!document.querySelector('#scrim #p_loc')}),'Back did not return to the Profile sheet');
+        if(!near(w.sy,y0))throw new Error('Profile is at '+w.sy+' px, it was left at '+y0);
         await pg.evaluate(function(){CL().token='';CL().user=null});
       });
     }

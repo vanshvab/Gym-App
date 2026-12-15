@@ -5303,8 +5303,8 @@
  "sheet:settings signed in|button|Location": {
   "tab": "me",
   "mode": null,
-  "screen": "setSheet",
-  "block": "settings signed in",
+  "screen": "idSheet",
+  "block": "profile signed in",
   "view": "як є"
  },
  "sheet:sign in|button|Close": {
