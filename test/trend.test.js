@@ -8,7 +8,7 @@
      of the period's finished weeks with workouts, the last of them against those before it, the week still going
      against the same days, no arrow and no colour that judges; the dashed average; each column read out — all
      equal what is counted
-     straight off the CSV here in Node (working sets: every row that is not a warm-up and has reps, a time or a
+     straight off the CSV here in Node (working sets: every row that is not a warm-up set or the timed "Warm Up" block and has reps, a time or a
      distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's own selectors;
    - the three things Ivan saw on 15 Dec, each its own test: «▲» when the week before was empty, an unfinished week
      judged against a whole one, a year that compared a month with a month;
@@ -52,9 +52,12 @@ const dayOf=s=>{const m=s.match(/^(\d{1,2}) (\w{3}) (\d{4})/);return m[3]+'-'+pa
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const monday=d=>{const x=new Date(d+'T12:00:00Z');return addD(d,-((x.getUTCDay()+6)%7))};
 const [H,...R]=parseCSV(CSV).filter(r=>r.length>5), col=k=>H.indexOf(k);
+/* Ivan's "Warm Up" — a timed block of minutes in 123 of the year's sessions, no muscle — is part of the session,
+   not a set (audit T6, 15 Dec: «Чи всі данні рахуються вірно»); a hold (Plank, Dead Hang) still is. */
 const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r[col('start_time')]),type:r[col('set_type')],
+  ex:r[col('exercise_title')],
   w:+r[col('weight_kg')]||0,reps:+r[col('reps')]||0,sec:+r[col('duration_seconds')]||0,km:+r[col('distance_km')]||0,rpe:r[col('rpe')]}))
-  .filter(x=>x.type!=='warmup'&&(x.reps>0||x.sec>0||x.km>0));
+  .filter(x=>x.type!=='warmup'&&x.ex!=='Warm Up'&&(x.reps>0||x.sec>0||x.km>0));
 /* a week (Monday a, a+7) in the CSV's own numbers */
 function csvWeek(a){
   const b=addD(a,7), s=SETS.filter(x=>x.date>=a&&x.date<b);
