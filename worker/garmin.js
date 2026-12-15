@@ -314,7 +314,8 @@ export async function garminData(env, url, me) {
   const since = Math.max(0, +url.searchParams.get('since') || 0);
   const { results } = await env.DB.prepare('SELECT source_type, kind, ext_id, date, device_name, data, updated_at FROM garmin_records WHERE user_id = ?1 AND updated_at > ?2 ORDER BY updated_at LIMIT 500')
     .bind(me.id, since).all();
-  const rows = (results || []).map(r => ({ source: r.source_type, kind: r.kind, ext: r.ext_id, date: r.date, device: r.device_name, data: JSON.parse(r.data), at: r.updated_at }));
+  const rows = (results || []).map(r => { const data = JSON.parse(r.data); if (data) delete data.bbm;   // the curve stays here: bbJoin's
+    return { source: r.source_type, kind: r.kind, ext: r.ext_id, date: r.date, device: r.device_name, data, at: r.updated_at }; });
   return out({ records: rows, next: rows.length ? rows[rows.length - 1].at : since, more: rows.length === 500 });
 }
 
@@ -387,6 +388,8 @@ export function garminNormalize(kind, it) {
     sl.total = sl.deep + sl.light + sl.rem;
     const sc = it.overallSleepScore && it.overallSleepScore.value; if (sc != null) sl.score = +sc;
     if (it.startTimeInSeconds) { sl.s = +it.startTimeInSeconds; if (it.durationInSeconds) sl.e = +it.startTimeInSeconds + +it.durationInSeconds; }
+    /* The clock the watch was on: night.js stays silent for 48 h after it moves. */
+    if (it.startTimeOffsetInSeconds != null && isFinite(+it.startTimeOffsetInSeconds)) sl.o = +it.startTimeOffsetInSeconds;
     return sl.total > 0 ? { kind, ext, date, device, data: { sleep: sl } } : null;
   }
   if (kind === 'hrv') { const v = num(it.lastNightAvg, 0); return v ? { kind, ext, date, device, data: { hrv: v } } : null; }
@@ -394,9 +397,37 @@ export function garminNormalize(kind, it) {
     const vals = Object.values(it.bodyBatteryValuesTimeOffsetMap || {}).map(Number).filter(isFinite);
     const d = clean({ stress: it.averageStressLevel >= 0 ? num(it.averageStressLevel, 0) : undefined });
     if (vals.length) d.bb = { hi: Math.max(...vals), lo: Math.min(...vals) };
+    /* The curve itself, kept on the server only (garminData leaves it out):
+       Body Battery on waking is its value at the end of the night, and the
+       night comes in its own push, before or after this one (bbJoin). */
+    const t0 = +it.startTimeInSeconds;
+    if (vals.length && t0) d.bbm = Object.entries(it.bodyBatteryValuesTimeOffsetMap).map(([k, v]) => [t0 + +k, +v])
+      .filter(p => isFinite(p[0]) && isFinite(p[1])).sort((a, b) => a[0] - b[0]);
     return Object.keys(d).length ? { kind, ext, date, device, data: d } : null;
   }
   return null;
+}
+/* Body Battery on waking, as the archive's SLEEPEND: the last reading taken
+   during the night (from its start to its end). None in the night: none. */
+export function bbWakeOf(bbm, sleep) {
+  if (!Array.isArray(bbm) || !sleep || !sleep.s || !sleep.e) return undefined;
+  let w;
+  for (const [t, v] of bbm) if (t >= sleep.s && t <= sleep.e) w = v;
+  return w;
+}
+/* A night and a day's Body Battery arrive as two pushes, in either order.
+   Whichever comes second finds the other and writes the waking value onto
+   the day's record, which then travels to the app with a new time. */
+async function bbJoin(env, userId, source, date) {
+  const { results } = await env.DB.prepare("SELECT kind, data FROM garmin_records WHERE user_id = ?1 AND source_type = ?2 AND kind IN ('sleep','stress') AND ext_id IN (?3, ?4)")
+    .bind(userId, source, 'sleep:' + date, 'stress:' + date).all();
+  const row = k => (results || []).find(r => r.kind === k);
+  const sr = row('sleep'), br = row('stress'); if (!sr || !br) return;
+  const b = JSON.parse(br.data), w = bbWakeOf(b.bbm, (JSON.parse(sr.data) || {}).sleep);
+  if (w == null || !b.bb || b.bb.wake === w) return;
+  b.bb.wake = w;
+  await env.DB.prepare("UPDATE garmin_records SET data = ?1, updated_at = ?2 WHERE user_id = ?3 AND source_type = ?4 AND kind = 'stress' AND ext_id = ?5")
+    .bind(JSON.stringify(b), now(), userId, source, 'stress:' + date).run();
 }
 async function putRecord(env, userId, source, r) {
   await env.DB.prepare(`INSERT INTO garmin_records (user_id, source_type, kind, ext_id, date, device_name, data, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -426,6 +457,7 @@ export async function garminProcess(env, origin) {
         const r = garminNormalize(ev.kind, it);
         if (r) {
           await putRecord(env, conn.user_id, 'garmin_starter', r);
+          if (r.kind === 'sleep' || r.kind === 'stress') await bbJoin(env, conn.user_id, 'garmin_starter', r.date);
           await env.DB.prepare('UPDATE garmin_connections SET last_push_at = ?1, device_name = COALESCE(?2, device_name) WHERE user_id = ?3').bind(now(), r.device, conn.user_id).run();
         }
       }

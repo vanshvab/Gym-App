@@ -90,7 +90,7 @@ function actDelAsk(id){
 }
 /* The week outside the gym, next to the gym. */
 function actWeekCard(){
-  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=weekStart(today())&&(typeof sessionCounted!=='function'||sessionCounted(s))).length;
+  const w=actWeek(1)[0], st=ST.sessions.filter(s=>s.date>=weekStart(today())&&(typeof sessionCounted!=='function'||sessionCounted(s))).length+w.st;
   const steps=dailyAvg('steps',7,today());
   const c=(l,v,u)=>'<div><span class="tiny dim">'+esc(tr(l))+'</span><b class="num">'+v+(u?'<i>'+esc(tr(u))+'</i>':'')+'</b></div>';
   return'<div class="sectitle">'+esc(tr('Цей тиждень'))+'</div><div class="card actgrid">'+

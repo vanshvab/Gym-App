@@ -132,6 +132,40 @@ async function net(url,init){
     const by=k=>r.find(x=>x.kind===k).data;
     is([by('activity').dist,by('daily').rhr,by('sleep').sleep.total,by('sleep').sleep.score,by('hrv').hrv,by('stress').bb],[8.1,52,390,82,61,{hi:85,lo:22}]);   // sleep: 60 deep + 240 light + 90 REM minutes
   });
+  /* F3, 15 Dec: for a Garmin Connect (push) user Body Battery vanished from the card, the week and
+     Patterns — the push stored {hi, lo} and every rule reads the waking value. Worked by hand: the night
+     runs 23:00Z → 06:00Z (startTimeInSeconds + 25 200 s); the day's curve starts at the same 23:00Z
+     (local midnight at +1 h) with readings at +0 h 20, +3 h 55, +7 h 71, +7 h 03 min 70, +10 h 60. The last
+     reading inside the night is the one at +7 h: 71. Highest 71, lowest 20. The stress push comes FIRST
+     here, so the waking value can only appear once the night arrives. F11: the night keeps its offset, 3600. */
+  await t('Body Battery on waking reaches a push user: the last reading of the night, whichever push comes first',async()=>{
+    const s0=Date.UTC(2026,11,8,23,0,0)/1000;
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[{userId:'G-anna',summaryId:'b2',calendarDate:'2026-12-09',
+      startTimeInSeconds:s0,startTimeOffsetInSeconds:3600,averageStressLevel:28,bodyBatteryValuesTimeOffsetMap:{0:20,10800:55,25200:71,25380:70,36000:60}}]});
+    await W.settle();
+    let r=(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records;
+    const day=()=>r.find(x=>x.kind==='stress'&&x.date==='2026-12-09').data;
+    is(day().bb,{hi:71,lo:20},'before the night: ');
+    ok(!('bbm' in day()),'the curve stays on the server');
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/sleeps',{sleeps:[{userId:'G-anna',summaryId:'z2',calendarDate:'2026-12-09',
+      startTimeInSeconds:s0,startTimeOffsetInSeconds:3600,durationInSeconds:25200,deepSleepDurationInSeconds:3600,lightSleepDurationInSeconds:14400,remSleepInSeconds:5400}]});
+    await W.settle();
+    r=(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records;
+    is(day().bb,{hi:71,lo:20,wake:71},'after the night: ');
+    const n=r.find(x=>x.kind==='sleep'&&x.date==='2026-12-09').data.sleep;
+    is([n.s,n.e,n.o],[s0,s0+25200,3600],'the night and its clock: ');
+    /* The other order, by hand: night 22:30Z for 8 h → 06:30Z; the curve from 23:00Z reads 30, then 64 at
+       +6 h (05:00Z), 66 at +7 h 30 (06:30Z, the night's last second), 63 at +8 h 30. On waking: 66. */
+    const s1=Date.UTC(2026,11,9,22,30,0)/1000, t1=Date.UTC(2026,11,9,23,0,0)/1000;
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/sleeps',{sleeps:[{userId:'G-anna',summaryId:'z3',calendarDate:'2026-12-10',
+      startTimeInSeconds:s1,startTimeOffsetInSeconds:3600,durationInSeconds:28800,deepSleepDurationInSeconds:3600,lightSleepDurationInSeconds:18000,remSleepInSeconds:5400}]});
+    await W.settle();
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[{userId:'G-anna',summaryId:'b3',calendarDate:'2026-12-10',
+      startTimeInSeconds:t1,startTimeOffsetInSeconds:3600,bodyBatteryValuesTimeOffsetMap:{0:30,21600:64,27000:66,30600:63}}]});
+    await W.settle();
+    r=(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records;
+    is(r.find(x=>x.kind==='stress'&&x.date==='2026-12-10').data.bb,{hi:66,lo:30,wake:66},'night first: ');
+  });
   await t('a push for a Garmin account nobody here holds is dropped',async()=>{
     await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/activities',{activities:[Object.assign({},act,{userId:'G-stranger',summaryId:'x9',activityId:999})]});
     await W.settle();
