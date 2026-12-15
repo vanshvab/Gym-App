@@ -130,3 +130,45 @@ Object.assign(ICON,{
 "lookZones": "<path d=\"M3 6h18\" /><path d=\"M3 12h18\" /><path d=\"M3 18h18\" /><circle cx=\"14\" cy=\"6\" r=\"1.6\" /><circle cx=\"8\" cy=\"12\" r=\"1.6\" /><circle cx=\"17\" cy=\"18\" r=\"1.6\" />",
 "lookRadar": "<path d=\"m12 2.5 8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z\" /><path d=\"m12 7 4.5 3.5-1.5 6-5 .5-2-5z\" />"
 });
+
+/* The movements that name no muscle (catalogue: the cardio machines, warm-up, cool-down, stretching, mobility,
+   foam rolling, walk, run, swim, jump rope, and the drills: downward dog, high knees, high knee skips,
+   jumping jack). Their tile showed the drawing of their equipment field, which for a
+   treadmill was a weight stack and for stretching a push-up. Tabler Icons 3.59.0, outline set (MIT License,
+   Copyright (c) 2020-2026 Paweł Kuna, LICENSES.md), every path copied verbatim from icons/outline/<name>.svg; the key
+   is the Tabler file name. Never redrawn here: Ivan rejected our own drawings («Жахливо», 15 Dec). */
+const EX_ICON={
+"treadmill": "<path d=\"M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M3 14l4 1l.5 -.5\" /><path d=\"M12 18v-3l-3 -2.923l.75 -5.077\" /><path d=\"M6 10v-2l4 -1l2.5 2.5l2.5 .5\" /><path d=\"M21 22a1 1 0 0 0 -1 -1h-16a1 1 0 0 0 -1 1\" /><path d=\"M18 21l1 -11l2 -1\" />",
+"bike": "<path d=\"M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /><path d=\"M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /><path d=\"M12 19v-4l-3 -3l5 -4l2 3h3\" /><path d=\"M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
+"footsteps": "<path d=\"M4 16.5a2.5 2.5 0 0 0 5 0a1.5 1.5 0 0 0 -1.5 -1.5h-2a1.5 1.5 0 0 0 -1.5 1.5\" /><path d=\"M15 18.5a2.5 2.5 0 0 0 5 0a1.5 1.5 0 0 0 -1.5 -1.5h-2a1.5 1.5 0 0 0 -1.5 1.5\" /><path d=\"M8.52 12h-4.04c-.348 0 -.678 -.179 -.823 -.496c-1.326 -2.904 -.774 -8.504 2.843 -8.504s4.17 5.6 2.843 8.504c-.145 .317 -.475 .496 -.824 .496\" /><path d=\"M19.52 14h-4.04c-.348 0 -.678 -.179 -.823 -.496c-1.326 -2.904 -.774 -8.504 2.843 -8.504s4.17 5.6 2.843 8.504c-.145 .317 -.475 .496 -.824 .496\" />",
+"kayak": "<path d=\"M6.414 6.414a2 2 0 0 0 0 -2.828l-1.414 -1.414l-2.828 2.828l1.414 1.414a2 2 0 0 0 2.828 0\" /><path d=\"M17.586 17.586a2 2 0 0 0 0 2.828l1.414 1.414l2.828 -2.828l-1.414 -1.414a2 2 0 0 0 -2.828 0\" /><path d=\"M6.5 6.5l11 11\" /><path d=\"M22 2.5c-9.983 2.601 -17.627 7.952 -20 19.5c9.983 -2.601 17.627 -7.952 20 -19.5\" /><path d=\"M6.5 12.5l5 5\" /><path d=\"M12.5 6.5l5 5\" />",
+"stairs-up": "<path d=\"M22 6h-5v5h-5v5h-5v5h-5\" /><path d=\"M6 10v-7\" /><path d=\"M3 6l3 -3l3 3\" />",
+"ski-jumping": "<path d=\"M17 17.5l-5 -4.5v-6l5 4\" /><path d=\"M7 17.5l5 -4.5\" /><path d=\"M15.103 21.58l6.762 -14.502a2 2 0 0 0 -.968 -2.657\" /><path d=\"M8.897 21.58l-6.762 -14.503a2 2 0 0 1 .968 -2.657\" /><path d=\"M7 11l5 -4\" /><path d=\"M10.007 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
+"jump-rope": "<path d=\"M6 14v-6a3 3 0 1 1 6 0v8a3 3 0 0 0 6 0v-6\" /><path d=\"M16 5a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2a2 2 0 0 1 -2 -2l0 -3\" /><path d=\"M4 16a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2a2 2 0 0 1 -2 -2l0 -3\" />",
+"massage": "<path d=\"M3 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M8 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M4 22l4 -2v-3h12\" /><path d=\"M11 20h9\" /><path d=\"M8 14l3 -2l1 -4c3 1 3 4 3 6\" />",
+"swimming": "<path d=\"M14 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M6 11l4 -2l3.5 3l-1.5 2\" /><path d=\"M3 16.75a2.4 2.4 0 0 0 1 .25a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 1 -.25\" />",
+"flame": "<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\" />",
+"snowflake": "<path d=\"M10 4l2 1l2 -1\" /><path d=\"M12 2v6.5l3 1.72\" /><path d=\"M17.928 6.268l.134 2.232l1.866 1.232\" /><path d=\"M20.66 7l-5.629 3.25l.01 3.458\" /><path d=\"M19.928 14.268l-1.866 1.232l-.134 2.232\" /><path d=\"M20.66 17l-5.629 -3.25l-2.99 1.738\" /><path d=\"M14 20l-2 -1l-2 1\" /><path d=\"M12 22v-6.5l-3 -1.72\" /><path d=\"M6.072 17.732l-.134 -2.232l-1.866 -1.232\" /><path d=\"M3.34 17l5.629 -3.25l-.01 -3.458\" /><path d=\"M4.072 9.732l1.866 -1.232l.134 -2.232\" /><path d=\"M3.34 7l5.629 3.25l2.99 -1.738\" />",
+"stretching": "<path d=\"M14 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M5 20l5 -.5l1 -2\" /><path d=\"M18 20v-5h-5.5l2.5 -6.5l-5.5 1l1.5 2\" />",
+"stretching-2": "<path d=\"M6.5 21l3.5 -5\" /><path d=\"M5 11l7 -2\" /><path d=\"M16 21l-4 -7v-5l7 -4\" /><path d=\"M9.007 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
+"yoga": "<path d=\"M4 20h4l1.5 -3\" /><path d=\"M17 20l-1 -5h-5l1 -7\" /><path d=\"M4 10l4 -1l4 -1l4 1.5l4 1.5\" /><path d=\"M10.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />",
+"walk": "<path d=\"M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M7 21l3 -4\" /><path d=\"M16 21l-2 -4l-3 -3l1 -6\" /><path d=\"M6 12l2 -3l4 -1l3 3l3 1\" />",
+"run": "<path d=\"M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /><path d=\"M4 17l5 1l.75 -1.5\" /><path d=\"M15 21v-4l-4 -3l1 -6\" /><path d=\"M7 12v-3l5 -1l3 3l3 1\" />",
+"run-sprint": "<path d=\"M14.007 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /><path d=\"M7 17l5 1l.75 -1.5\" /><path d=\"M18 21v-4l-4 -3l1 -6\" /><path d=\"M10 12v-3l5 -1l3 3l3 1\" /><path d=\"M10 5h-4\" /><path d=\"M6 10h-4\" />"
+};
+/* One copy on the page, a <use> per row (the rule for every list picture), in a .spritebox so it takes no line
+   under the page (without it the SE bottom bar stood 22 px off its edge). The line is the tile's own --bm-hi, the
+   same tone the equipment drawings light their working part with, so it inverts with the theme as they do. The
+   24-px glyph sits in a 34-px field: in a 64-px list tile it is about 42 px wide, in the logger's 40 px about 26. */
+function exIconSprite(){
+  if(typeof document==='undefined'||!document.body||document.getElementById('exisprite'))return;
+  const d=document.createElement('div');
+  d.innerHTML='<svg id="exisprite" class="spritebox" width="0" height="0" aria-hidden="true" focusable="false">'+
+    Object.keys(EX_ICON).map(k=>'<symbol id="exi-'+k+'" viewBox="-5 -5 34 34"><g fill="none" stroke="var(--bm-hi)" stroke-width="1.75" '+
+      'stroke-linecap="round" stroke-linejoin="round">'+EX_ICON[k]+'</g></symbol>').join('')+'</svg>';
+  document.body.appendChild(d.firstChild);
+}
+function exIconUse(k){
+  exIconSprite();
+  return '<svg viewBox="0 0 34 34" aria-hidden="true"><use href="#exi-'+k+'"/></svg>';
+}

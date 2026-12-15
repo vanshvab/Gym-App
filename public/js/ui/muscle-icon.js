@@ -106,13 +106,30 @@ function musIcon(e,size){
 /* Hevy's way: a round thumbnail of a person doing the movement, on white.
    A movement with no drawing shows what it is done with, in a round tile of
    the same size, so a list keeps one rhythm down its left edge. */
+/* A movement that names no muscle is shown by what it is: its equipment field says "machine" or "other", which drew a
+   weight stack for the treadmill and a medicine ball for the swim. The Tabler icon each one gets (ui/icons.js,
+   EX_ICON); the rest keep their equipment's drawing. */
+const EX_ART={
+  s_treadmill:'treadmill', s_stationary_bike:'bike', s_assault_bike:'bike', s_elliptical:'footsteps',
+  s_rowing_machine:'kayak', s_stair_climber:'stairs-up', s_ski_erg:'ski-jumping', s_jump_rope:'jump-rope',
+  s_foam_rolling:'massage', s_swimming:'swimming', s_warm_up:'flame', s_cool_down:'snowflake',
+  s_stretching:'stretching', s_mobility:'yoga', s_walk:'walk', s_running:'run',
+  /* the drills that count no sets (#94). Spiderman (in a plank) and the lying toe touch have no honest Tabler glyph:
+     they keep the bodyweight drawing, a body on the floor. */
+  s_downward_dog:'yoga', s_high_knees:'run-sprint', s_high_knee_skips:'run-sprint', s_jumping_jack:'stretching-2'
+};
+function exArtKey(e){
+  const k=e&&EX_ART[e.id];
+  return k&&typeof EX_ICON!=='undefined'&&EX_ICON[k]?k:'';
+}
 function exPic(e,size,o){
   const s=size||30, k=musIconKey(e), label=k&&typeof mn==='function'?mn(k):'';
   /* What stands for the movement when there is no photo: its muscle on the
      mannequin, framed close; the equipment only for a movement that names no
      muscle. Ivan, on the list: every row showed the same small dumbbell and
      told him nothing. */
-  const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other')+'</i>';
+  const ik=k?'':exArtKey(e);
+  const fig=k?'<i class="exart mtfig">'+musThumb(e)+'</i>':'<i class="exart">'+(ik?exIconUse(ik):eqUse(e&&e.eq&&EQ_ART[e.eq]?e.eq:'other'))+'</i>';
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
   /* A list of movements (o.fig) reads by muscle, so it shows the mannequin.
      Elsewhere — the logger, a swap, a session — the photo of a real person
