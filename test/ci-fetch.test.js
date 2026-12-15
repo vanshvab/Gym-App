@@ -63,8 +63,13 @@ t('bad arguments are refused, not run',()=>{
 const y=fs.readFileSync(path.join(ROOT,'.github/workflows/ci.yml'),'utf8');
 const job=(/\n  test:\n([\s\S]*?)\n  [a-z][\w-]*:\n/.exec(y)||[])[1]||'';
 const step=name=>{const m=new RegExp('\\n      - name: '+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\n([\\s\\S]*?)(?=\\n      - |$)').exec(job);return m?m[1]:null};
-/* The script lines of the job, comments and blank lines left out. */
-const lines=job.split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
+/* Since 15 Dec the fetching lives in scripts/ci-setup.sh, run by the job setup
+   (once, saving the caches) and by the test job (installing; fetching only on
+   a cache miss). The rules below hold over the script lines of both jobs and
+   of that script, comments and blank lines left out. */
+const setupJob=(/\n  setup:\n([\s\S]*?)\n  [a-z][\w-]*:\n/.exec(y)||[])[1]||'';
+const SETUP=fs.readFileSync(path.join(ROOT,'scripts/ci-setup.sh'),'utf8');
+const lines=[job,setupJob,SETUP].join('\n').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
 
 t('the install steps have a deadline of their own, well under the job\'s',()=>{
   const jobMin=+(/^    timeout-minutes: (\d+)/m.exec(job)||[])[1];ok(jobMin>0,'job timeout missing');
@@ -75,6 +80,18 @@ t('the install steps have a deadline of their own, well under the job\'s',()=>{
   }
   ok(sum<jobMin,'install deadlines ('+sum+' min) leave no time for the tests ('+jobMin+' min job)');
 });
+t('the jobs fetch and install through scripts/ci-setup.sh',()=>{
+  ok(setupJob,'job setup missing');
+  ok(/\n\s*needs: \[plan, setup\]/.test(job),'the shards wait for the job setup');
+  for(const [j,txt] of [['setup',setupJob],['test',job]]){
+    ok(/scripts\/ci-setup\.sh playwright "\$\{\{ steps\.pw-cache\.outputs\.cache-hit \}\}"/.test(txt),j+': Playwright through ci-setup.sh');
+  }
+  ok(/scripts\/ci-setup\.sh apt-fetch "\$RUNNER_TEMP\/apt"/.test(setupJob)&&/scripts\/ci-setup\.sh apt-install "\$RUNNER_TEMP\/apt"/.test(job),'setup fetches the .debs, the shards install them');
+  ok(!/actions\/cache\/save|uses: actions\/cache@/.test(job),'a shard never saves a cache (shards raced to save one key)');
+  ok(/PLAYWRIGHT_BROWSERS_PATH: \/[^\s.]*\s/.test(y)&&!/PLAYWRIGHT_BROWSERS_PATH:.*\.\./.test(y),'the browser cache path is absolute with no "..": actions/cache refuses to save it');
+  const sm=/\n      - name: Fetch system packages\n([\s\S]*?)(?=\n      - |$)/.exec(setupJob);ok(sm&&/timeout-minutes: (\d+)/.test(sm[1]),'setup: fetching the system packages has a deadline');
+  const im=/\n      - name: Install Playwright\n([\s\S]*?)(?=\n      - |$)/.exec(setupJob);ok(im&&/timeout-minutes: (\d+)/.test(im[1]),'setup: Install Playwright has a deadline');
+});
 t('every download in the test job goes through ci-fetch.sh',()=>{
   const fetches=lines.filter(l=>/\bcurl\b|\bnpm install\b|playwright"? install chromium|apt-get update|--download-only/.test(l));
   ok(fetches.length>=5,'expected the npm, playwright, two curl, apt update and apt download lines, found '+fetches.length);
@@ -84,9 +101,16 @@ t('installing is never retried, and installs only what was fetched',()=>{
   const inst=lines.filter(l=>/apt-get install/.test(l)&&!/--download-only/.test(l));
   ok(inst.length>=1,'no apt-get install line');
   inst.forEach(l=>{ok(!/ci-fetch/.test(l),'an install wrapped in a retry (a killed dpkg breaks the system): '+l);ok(/--no-download/.test(l),'an install that may still download, with no deadline: '+l)});
-  ok(!/install-deps chromium >\/dev\/null/.test(job)&&!/playwright"? install-deps chromium(?! *--dry-run)/.test(job),'playwright install-deps runs its own apt with no deadline: use --dry-run for the list');
-  ok(/install-deps --dry-run chromium/.test(job),'the Chromium library list comes from install-deps --dry-run');
-  ok(/apt\.conf\.d\/80ci-deadlines/.test(job)&&/Acquire::https?::Timeout/.test(job),'apt gives up on a dead connection');
+  ok(!/install-deps chromium >\/dev\/null/.test(lines.join('\n'))&&!/playwright"? install-deps chromium(?! *--dry-run)/.test(lines.join('\n')),'playwright install-deps runs its own apt with no deadline: use --dry-run for the list');
+  const all=lines.join('\n');
+  ok(/install-deps --dry-run chromium/.test(all),'the Chromium library list comes from install-deps --dry-run');
+  ok(/apt\.conf\.d\/80ci-deadlines/.test(all)&&/Acquire::https?::Timeout/.test(all),'apt gives up on a dead connection');
+  const branch=n=>(new RegExp('\\n'+n+'\\)\\n([\\s\\S]*?)\\n  ;;').exec(SETUP)||[])[1]||'';
+  for(const n of ['apt-fetch','apt-install']){
+    const b=branch(n);ok(b,'ci-setup.sh has no '+n+' branch');
+    const d=b.search(/(^|[;\s])deadlines(;|\s|$)/m), a=b.search(/apt-get (update|install)/);
+    ok(d>=0&&a>d,n+': the apt deadlines are set before apt runs');
+  }
 });
 t('no test is ever retried: ci-fetch.sh wraps downloads only',()=>{
   const wrapped=lines.filter(l=>/ci-fetch\.sh/.test(l));
