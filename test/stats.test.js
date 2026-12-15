@@ -127,8 +127,14 @@ t('a real week on the body: the colour is the week\'s band, a day lights only it
 });
 t('the week note counts the trained muscles in the zone, under and over it',()=>{
   const v=A.statsWeekView(monday(LAST)), hit=v.rows.filter(r=>r.week>0);
-  const zone=hit.filter(r=>{const L=A.lm(r.m);return r.week>=L.mev&&r.week<=L.mrv}).length;
-  const low=hit.filter(r=>r.week<A.lm(r.m).mev).length, hi=hit.filter(r=>r.week>A.lm(r.m).mrv).length;
+  /* The rule of the volume review (Ivan, 14-15 Dec), written out here: in the
+     zone is MEV to MRV in direct sets with at least 4 counting half of each
+     assisting set; under it is fewer than 4, or under MEV. MEV is the
+     glutes' week-dependent one (mevFor). */
+  const ss=A.ST.sessions.filter(s=>s.date>=monday(LAST)&&s.date<=plus(monday(LAST),6)), hip=A.hipDriveIn(ss);
+  const frac=r=>r.week+(r.ind||0), mev=r=>A.mevFor(r.m,hip);
+  const zone=hit.filter(r=>frac(r)>=4&&r.week>=mev(r)&&r.week<=A.lm(r.m).mrv).length;
+  const low=hit.filter(r=>frac(r)<4||r.week<mev(r)).length, hi=hit.filter(r=>r.week>A.lm(r.m).mrv).length;
   is(A.statsWeekNote(v),{k:'stats.noteWeek',p:{n:zone,of:hit.length,low:low,hi:hi}});
   /* The week still going: the same counts, but no "under MEV" — on a Tuesday
      half the plan is still to come (audit A4 D11). The real last week, read as

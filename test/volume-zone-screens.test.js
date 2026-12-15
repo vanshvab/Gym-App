@@ -78,6 +78,16 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
         is(r.got,r.want,'advice ');
         is(r.word,r.low,'status ');
       });
+      await t(lang+': Statistics says Below MEV while the zones card says slow growth — biceps reads slow growth on both',async()=>{
+        /* biceps that week: 5 direct + 4.5 assisting, under MEV 10 with direct work: slow growth (volZone) */
+        await p.screen("NAV=[{screen:'stats',params:{}}];STATS_UI.ws='2026-03-23';STATS_UI.day=null",'.st-body');
+        const r=await p.page.evaluate(()=>{
+          const row=[...document.querySelectorAll('.k-row')].find(e=>(e.querySelector('.k-label')||{}).textContent===tr(mn('biceps')));
+          return row?{sub:(row.querySelector('.k-sub')||{}).textContent||'',slow:t('dist.st.slow'),below:t('stats.stBelow')}:null});
+        ok(r,'no biceps row on Statistics');
+        ok(r.sub.indexOf(r.below)<0,'Statistics still says "'+r.below+'": '+r.sub);
+        ok(r.sub.indexOf(r.slow)===0,'biceps on Statistics: '+r.sub);
+      });
       if(p.errors.length)throw new Error('page errors: '+p.errors.slice(0,3).join(' | '));
     }finally{await p.browser.close();p.srv.close()}
   }
