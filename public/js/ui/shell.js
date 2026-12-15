@@ -193,6 +193,16 @@ function islandSwipe(el,hide,restart){
   }
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
+  /* A gesture that starts on the island is the island's alone. The swipe
+     between tabs, the swipe rows, the drags and the pad all listen on the
+     document; the island's text is none of the things they stand aside for,
+     so a flick that threw the island away also flicked the screen under it
+     (Ivan, 15 Dec, Food → Diary: «Якщо свайпати це вікно, яке вилітає, то
+     часом можуть свайпнутись екрани. Це не ок»). Its finger stops here, after
+     the island's own listeners above; the click is left alone (Undo, hide). */
+  const mine=function(e){e.stopPropagation()};
+  ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointerup','pointercancel']
+    .forEach(function(k){el.addEventListener(k,mine,{passive:true})});
 }
 /* core/store.js calls this when the browser refuses a write. Once a minute at
    most: a full disk fails every save, and the logger saves on every keystroke. */
