@@ -52,6 +52,7 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
 - **Friends map:** where friends are, at city level only, and only for those who turned on `locShare`.
 - **People from your city** in Feed ("you may know them"), opt-in to be found. Nobody is listed by default (GDPR: consent, Art. 6(1)(a)).
 - **Clubs in your location:** groups people create or join (a cycling club, an MTB club, a gym). Each has a name, a sport, a city and members. Joining is open or by request, and there is a club feed.
+- **Local clubs and partner rewards for 16–17 too (Ivan, 15 Dec: «трактувати місцеві клуби можна рекламою… велосипедний клуб у твоєму місті. Доєднуйся та знайомся з людьми які на одній хвилі. Це позитивна фіча. Пробіжи кілька маршрутів, чи будь стрікт з програмою 1 місяць і отримай знижку від локального партнера»).** A feature, not an ad: a «Local» section the person opens, filtered by the city they pick there (contextual, not profiling, so DSA Art. 28(2) allows it for minors). Partner rewards unlock for a done challenge (routes run, a month on the program). For 16–17: clubs and rewards yes, no adult-only categories (alcohol, gambling, dieting, supplements), no person-to-person contact with adults they do not already know (safeguarding).
 - **Legal first:** discoverability is opt-in; 16–17-year-olds stay out of "people near you" unless the lawyer says otherwise; a report and block button.
 
 1. **Bug, soon — sent to 🎨 after the Analytics fix:**
