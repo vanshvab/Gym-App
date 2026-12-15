@@ -14,14 +14,14 @@ strings('weekly',{
   secPhotos:    ['Photos of the week','Фото тижня'],
 
   good:         ['What worked','Що вийшло'],
-  bad:          ['What did not','Що ні'],
+  bad:          ['What didn’t go well','Що не вдалося'],
   focus:        ['Focus for next week','Фокус на тиждень'],
 
   trend:        ['Trend weight','Вага за трендом'],
   kg:           ['{v} kg','{v} кг'],
   pace:         ['Pace over 21 days','Темп за 21 день'],
   perWeek:      ['{v} kg a week','{v} кг на тиждень'],
-  perWeekS:     ['{v} kg/wk','{v} кг/тиж'],
+  perWeekS:     ['{v} kg/week','{v} кг/тиждень'],
   target:       ['The phase asks for {v}','Фаза просить {v}'],
   band:         ['Phase target: {a}…{b} kg a week','Ціль фази: {a}…{b} кг на тиждень'],
   kcal:         ['Calories, daily average','Калорії, середнє за день'],
@@ -59,7 +59,9 @@ strings('weekly',{
   decDownN:     WEEKLY_PL('−{n} set: {list}','−{n} sets: {list}','−{n} сет: {list}','−{n} сети: {list}','−{n} сетів: {list}'),
   decUpFrom:    ['From week {w}: these muscles got less than MEV this week','З тижня {w}: цим мʼязам цього тижня бракувало до MEV'],
   decDownFrom:  ['From week {w}: these muscles got more than MRV this week','З тижня {w}: ці мʼязи цього тижня отримали більше за MRV'],
-  decSets:      ['{was} → {to}','{was} → {to}'],
+  /* Next week's planned sets of the muscle, before and after the change (U10:
+     the bare "9 → 11" did not say what it counted). */
+  decSets:      ['Plan {was} → {to}','План {was} → {to}'],
   decItemUp:    ['Sets a week · this week {v}, MEV {mev}','Сетів на тиждень · цього тижня {v}, MEV {mev}'],
   decItemDown:  ['Sets a week · this week {v}, MRV {mrv}','Сетів на тиждень · цього тижня {v}, MRV {mrv}'],
   decKcal:      ['Calories {was} → {to} a day','Калорії {was} → {to} на день'],

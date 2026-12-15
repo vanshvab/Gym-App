@@ -456,9 +456,10 @@ function weightPace(asOf){
   const se=Math.sqrt(rss/(pts.length-2)/den)*7;
   return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1,se};
 }
-/* The pace in words, the same on every screen: "−1.39 кг/тиждень · 1.64% ваги".
-   The sign is taken from the rounded figure, so a weight that did not move
-   reads "0 кг/тиждень", never a minus that reads as a loss. */
+/* The pace in words, the same on every screen: "−1.39 kg/week · −1.64% of
+   bodyweight". The sign is taken from the rounded figure, so a weight that did
+   not move reads "0 kg/week", never a minus that reads as a loss; the percent
+   carries the same sign (it used to drop it: audit U5/N23). */
 function weightPaceText(p){
   if(!p)return '';
   const kg=+Math.abs(p.perWeek).toFixed(2), pc=+Math.abs(p.pct).toFixed(2);

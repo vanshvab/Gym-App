@@ -21,6 +21,12 @@ const WEEKLY_HOURS=[6,8,10,12,14,16,18,20,21];
 const wkSigned=(x,dg)=>(x>0?'+':(x<0?'−':''))+fmtNum(Math.abs(x),{maximumFractionDigits:dg==null?2:dg});
 const wkTime=h=>String(h).padStart(2,'0')+':00';
 const wkRange=f=>fmtDate(f.week)+' – '+fmtDate(f.to);
+/* The report's own header names the weekdays too: its week runs from the day
+   after one report to the day before the next (Friday to Thursday by
+   default), not Monday to Sunday as the Food tab's week does, and the dates
+   alone left that to be guessed (audit U11). */
+const WK_DAY={weekday:'short',day:'numeric',month:'short'};
+const wkRangeDays=f=>fmtDate(f.week,WK_DAY)+' – '+fmtDate(f.to,WK_DAY);
 const wkNone=title=>uiList([uiRow({label:esc(t('weekly.noData')),raw:true})],title);
 /* A figure row: the number is what the row is for, so it reads first — the
    label's size and colour, not the grey of a side value. */
@@ -58,7 +64,7 @@ function viewWeekly(p){
 function weeklyNavHTML(f,isNow){
   const btn=(dir,lbl,ic,off)=>'<button type="button" class="k-icon wk-step" data-k="wk-step'+dir+'"'+(off?' disabled':'')+' aria-label="'+esc(t(lbl))+'"'+
     (off?'':' onclick="weeklyStep('+dir+',this)"')+'>'+icon(ic,20)+'</button>';
-  return'<div class="wk-nav">'+btn(-1,'weekly.weekPrev','back',false)+'<span class="wk-range">'+esc(wkRange(f))+'</span>'+
+  return'<div class="wk-nav">'+btn(-1,'weekly.weekPrev','back',false)+'<span class="wk-range">'+esc(wkRangeDays(f))+'</span>'+
     btn(1,'weekly.weekNext','fwd',isNow)+'</div>';
 }
 function weeklyStep(dir,el){
@@ -105,12 +111,14 @@ function weeklyWeightHTML(f,prev){
   if(w.trend!=null)rows.push(wkRow(t('weekly.trend'),t('weekly.kg',{v:w.trend}),
     w.prev!=null?t('weekly.prev',{v:t('weekly.kg',{v:w.prev})}):''));
   if(w.pace!=null){
+    /* The arrow says the direction, so the figure beside it carries no sign
+       of its own: it read "↓ −0.24 kg/wk" (audit U26). */
     const st=weeklyPaceState(w), arrow=w.pace<0?'↓ ':(w.pace>0?'↑ ':'');
     /* The band reads from its slow edge to its fast one, as the phase does. */
     const band=w.lo!=null?(w.hi<=0?t('weekly.band',{a:wkSigned(w.hi),b:wkSigned(w.lo)}):t('weekly.band',{a:wkSigned(w.lo),b:wkSigned(w.hi)})):'';
     const sub=band||(w.target!=null?t('weekly.target',{v:wkSigned(w.target)}):
       (prev.weight&&prev.weight.pace!=null?t('weekly.prev',{v:t('weekly.perWeek',{v:wkSigned(prev.weight.pace)})}):''));
-    rows.push(wkRow(t('weekly.pace'),arrow+t('weekly.perWeekS',{v:wkSigned(w.pace)}),sub,st));
+    rows.push(wkRow(t('weekly.pace'),arrow+t('weekly.perWeekS',{v:fmtNum(Math.abs(w.pace),{maximumFractionDigits:2})}),sub,st));
   }
   /* water days of the cycle in this week (ui/screen-cycle.js; rule E) */
   const cyn=typeof cycleWeekNote==='function'?cycleWeekNote(f.week,f.to):'';
@@ -133,7 +141,7 @@ function weeklyFoodHTML(f,prev,isNow){
   const near=(v,g)=>!g?'':(Math.abs(v-g)<=g*0.1?'ok':'warn');
   const rows=[
     wkRow(t('weekly.kcal'),t('weekly.kcalV',{v:d.kcal}),sub(d.goalKcal,'weekly.kcalV',pv&&pv.kcal),near(d.kcal,d.goalKcal)),
-    wkRow(t('weekly.protein'),t('weekly.gV',{v:d.p}),sub(d.goalP,'weekly.gV',pv&&pv.p),d.goalP?(d.p>=d.goalP*0.9?'ok':'warn'):''),
+    wkRow(t('weekly.protein'),t('weekly.gV',{v:d.p}),sub(d.goalP,'weekly.gV',pv&&pv.p),d.goalP?(weeklyProtLow(d.p,d.goalP)?'warn':'ok'):''),
     uiRow({label:esc(t('weekly.foodDays',{n:d.days})),sub:L.logged>L.counted?esc(t('weekly.foodOff',{n:L.logged-L.counted})):'',raw:true,cls:'wk-wrap'})];
   return uiList(rows,title);
 }
@@ -192,8 +200,9 @@ function weeklyDecHTML(f,decs){
     const rows=[uiRow({label:esc(weeklyDecTitle(d)),sub:esc(why),raw:true,cls:'wk-wrap wk-dechead'})];
     if(d.kind!=='kcal')d.items.forEach(x=>{
       const v=f.volume.find(y=>y.m===x.m)||{};
-      rows.push(uiRow({label:esc(tr(mn(x.m))),sub:esc(t(d.kind==='setsUp'?'weekly.decItemUp':'weekly.decItemDown',{v:v.v,mev:v.mev,mrv:v.mrv})),raw:true,
-        end:wkNum(t('weekly.decSets',{was:x.was,to:x.to}))}));
+      /* MEV / MRV get their (i) where they are read (audit U22). */
+      rows.push(uiRow({label:esc(tr(mn(x.m))),sub:abbrMark(esc(t(d.kind==='setsUp'?'weekly.decItemUp':'weekly.decItemDown',{v:v.v,mev:v.mev,mrv:v.mrv}))),raw:true,
+        end:wkNum(t('weekly.decSets',{was:x.was,to:x.to})),cls:'wk-wrap'}));   // wraps, so the (i) is never cut off
     });
     const act=done
       ?'<span class="wk-num wk-ok">'+esc(t('weekly.applied'))+'</span><button type="button" class="k-btn ghost wk-undo" onclick="weeklyUndoTap(\''+esc(d.id)+'\')">'+esc(t('weekly.undo'))+'</button>'

@@ -160,6 +160,7 @@ first one to answer**: everything else rests on it.
   verification", or is stronger age assurance expected?
 - **Age A12.** The privacy page now states compliance with child-safety and privacy law (Anthropic's minors guidelines
   ask for it on public pages). Is the wording right, given A1–A11 are open?
+- **Age A13.** Deleting an account deletes its age record (`account_age`) and its minor AI log (`ai_minor_log`, 90 days) with everything else (worker/account.js, 15 Dec 2026): Art. 17, and no duty found to keep a child's log after erasure. Confirm that nothing (child-safety reporting, Anthropic's minors guidelines) requires keeping either.
 
 ## Risk register (compliance check, 7 December 2026)
 

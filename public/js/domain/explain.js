@@ -124,6 +124,9 @@ const EXPLAIN_RULES={
      cut). Written as keys of data/strings/coach.js, read when drawn. */
   bulkdown:{key:1,why:'coach.bulkdownWhy',do:['coach.bulkdownDo1','coach.paceLogDo','coach.paceNextDo']},
   cutup:{key:1,why:'coach.cutupWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
+  /* The right way but slower than the target pace (U4). */
+  bulkunder:{key:1,why:'coach.bulkunderWhy',do:['coach.bulkdownDo1','coach.paceNextDo']},
+  cutunder:{key:1,why:'coach.cutunderWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
   bulkfast:{why:'Мʼязи не ростуть швидше від більшої кількості їжі: приріст понад цільовий темп відкладається переважно жиром.',
     do:['Цільовому темпу відповідає споживання на 200–300 ккал на день нижче.','Наступний чек-ін перерахує цілі з нових днів.']},
   protlow:{why:'Білок — матеріал, з якого будується мʼяз. За нестачі білка частина роботи на тренуваннях не перетворюється на ріст.',

@@ -7,8 +7,15 @@
    weeklyPref()          when the report is due: {dow, hour} — dow 0 is
                          Monday … 6 Sunday. Friday 18:00 until the lifter
                          picks another (ST.settings.weekly, through save()).
-   weeklyWindow(now,p)   the seven days the report covers: the ones ending on
-                         the last due day whose hour has come. {from, to}.
+   weeklyWindow(now,p)   the seven days the report covers: seven whole days
+                         ending the day BEFORE the last due day whose hour has
+                         come. {from, to}. With the default Friday 18:00 that
+                         is Friday to Thursday. The due day itself is not over
+                         at 18:00: it used to count that day's sessions but not
+                         its food (an unfinished day), and the same report read
+                         differently the next morning (audit N2). Every part
+                         now reads the same finished days, so a report does
+                         not change once it is due.
    weeklyFacts(from)     the report for the seven days from `from`. Every part
                          is null when the records do not carry it — the screen
                          says "no data", the rules never guess:
@@ -19,7 +26,10 @@
                   (weightPace, domain/training.js) — and, for the week that is now, the pace
                   the phase asks for (checkIn)
        food       mean kcal and protein over finished, counted days (4+),
-                  against the mean of those days' own targets (dayTargets)
+                  against the mean of those days' own targets (dayTargets,
+                  which reads the targets in force on each day, dayTargetOn in
+                  domain/nutrition.js) — never today's target laid over a week
+                  eaten under another (audit N1)
        volume     direct sets per muscle against its MEV and MRV, for every
                   muscle that was trained or that the plan trains
        lifts      the lifts trained this week, each read by liftTrend()
@@ -54,14 +64,15 @@ function weeklyPref(){
 }
 const weeklyIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
-/* The seven days ending on the last due day whose hour has come. */
+/* The seven whole days ending the day before the last due day whose hour
+   has come. */
 function weeklyWindow(now,p){
   now=now||new Date(); p=p||weeklyPref();
   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const dow=(d.getDay()+6)%7;
   let back=(dow-p.dow+7)%7;
   if(back===0&&now.getHours()<p.hour)back=7;
-  d.setDate(d.getDate()-back);
+  d.setDate(d.getDate()-back-1);
   const to=weeklyIso(d); d.setDate(d.getDate()-6);
   return{from:weeklyIso(d),to:to};
 }
@@ -133,6 +144,17 @@ function weeklyFood(from,to){
   const gk=days.filter(x=>x.gk).map(x=>x.gk), gp=days.filter(x=>x.gp).map(x=>x.gp);
   return{days:days.length,kcal:Math.round(avg(days.map(x=>x.kcal))),p:Math.round(avg(days.map(x=>x.p))),
     goalKcal:gk.length?Math.round(avg(gk)):null,goalP:gp.length?Math.round(avg(gp)):null};
+}
+/* Protein over the week against its target, by the day card's own rule
+   (dayEval, domain/nutrition.js): reached from PROT_NEAR of the target (S60)
+   in the simple mode, within rounding (FOOD_PRO_EXACT) in the strict one. The
+   report used its own 90 % line while the day card asked for 100 %, so the
+   two could disagree on the same days (audit N10); one rule, read from the
+   food engine's constants, so they cannot. */
+function weeklyProtLow(v,goal){
+  if(!(goal>0)||!isFinite(v))return false;
+  const pro=typeof foodMode==='function'&&foodMode()==='pro';
+  return pro?(v-goal)/goal<-FOOD_PRO_EXACT:v<goal*PROT_NEAR-1e-9;
 }
 /* What the food log holds for the week, whether or not it is enough for a
    verdict: days with any record, the finished days, and the days that count
@@ -243,7 +265,10 @@ function weeklyAfter(m,w,changes){
    down by the whole overshoot. Then the food engine's new calorie target. */
 function weeklyDecisions(f){
   const out=[], m=ST.mesos.find(x=>x.active), w=weeklyNextWeek(m);
-  if(w&&f.volume){
+  /* A week with no workout is under MEV everywhere because it was missed, not
+     because the plan is thin: adding sets would answer the wrong question
+     (audit U10: "+2 sets" for 8 muscles after a week with nothing logged). */
+  if(w&&f.volume&&f.sessions&&f.sessions.done>0){
     const before=plannedDirect(m,w);
     [['setsDown',f.volume.filter(x=>x.v>x.mrv),x=>x.v-x.mrv],
      ['setsUp',f.volume.filter(x=>x.v<x.mev),x=>Math.min(x.mev-x.v,2)]].forEach(([kind,list,gap])=>{
@@ -324,7 +349,7 @@ function weeklySummary(f,decs){
   const up=f.lifts.filter(x=>weeklyLiftState(x)==='up'), down=f.lifts.filter(x=>weeklyLiftState(x)==='down');
   if(up.length)good.push({k:'weekly.liftsUp',p:{n:up.length},ex:exs(up)});
   if(down.length)bad.push({k:'weekly.liftsDown',p:{n:down.length},ex:exs(down)});
-  const lowP=f.food&&f.food.goalP&&f.food.p<f.food.goalP*0.9;
+  const lowP=!!(f.food&&f.food.goalP&&weeklyProtLow(f.food.p,f.food.goalP));
   if(f.food&&f.food.goalP)(lowP?bad:good).push({k:lowP?'weekly.proteinLow':'weekly.proteinOk',p:{v:f.food.p,goal:f.food.goalP}});
   const sl=f.recovery&&f.recovery.sleep, lowS=sl&&sl.now<sl.norm-0.5;
   if(lowS)bad.push({k:'weekly.sleepLow',p:{v:sl.now,norm:sl.norm}});
