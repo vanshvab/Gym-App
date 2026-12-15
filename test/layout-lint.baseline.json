@@ -55,6 +55,7 @@
  "tab-food|tap|div.grow>div.row>button.btn.sm",
  "tab-me|seg|div#mechart>div.seg.mech-seg",
  "tab-me|tap|div.mehead>button.iconbtn.mehgear",
+ "tab-me|tap|div.sechead>button.seclink",
  "tab-prog|seg|div.vcbody>div#bm1>div.bmsw",
  "tab-prog|seg|div.vcbody>div#bm5>div.bmsw",
  "tab-prog|tap|div#vcdetail>div.vcfoot>button.iconbtn.plain",
