@@ -1,4 +1,4 @@
-# Handoff 🎨F — Friends, Chats and invites (14 Dec)
+# Handoff 🎨F — Friends, Chats and invites (14 Dec, 19:20 — chat stopped; work moves to Claude Code)
 
 ## State
 | # | Item (Ivan, 13 Dec) | Commit | Where |
@@ -7,7 +7,24 @@
 | 1 | Clean is the only look; Warm, Pattern and the switch removed | 3dc6fb3 | main |
 | 2 | Chats list like a messenger: search field → full-screen search, strip of faces (+ Add first, online dot), rows with Intl time and unread; a generated nickname is shown as a name (Masha), never the raw id | adaad84 | main |
 | 3 | Add a friend page (exact-nickname lookup) + personal invite link (share / copy / QR / new link) + accepting a link (?inv=) with attribution | 45059d9, 59c6558 | main |
-| 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | this ticket | test/invite-landing.test.js |
+| 3c | P0 14 Dec: an invite link opened with no account (Telegram) was forgotten. Now the invitation is the first screen and survives reloads and sign-in | a94c3c4 | main |
+| 3f | P1 14 Dec: "Share your link" gave `/?add=<nickname>` (a request the inviter had to accept); now the personal `/?inv=<token>` link, friends at once. `?add=` stays request-only. Note under the button reworded (en/uk) | this PR | test/share-link-befriends.test.js |
+
+## OPEN PICKS for Ivan (nothing of these is in main)
+1. **Chat fixes 1–5** — draft PR **#26**, branch `draft/chat-fixes-1-5` (commits 14487c2 items 1–4, 92b49a6 item 5 motion).
+   - 1: the composer stands on the bottom edge; there was an empty band because `.chatv` took `visualViewport.height`.
+   - 2–3: a held message opens a sheet with Reply / Copy / Edit (15 min) / Delete; swipe still replies; tapping a quote jumps to the message; edited messages show "edited".
+   - 4: a tapped notification opens the chat — `sw.js` keeps the target in the `oh-open` cache and the page picks it up, cold or warm.
+   - 5: motion.
+   - Server: `worker/messages.js` (`reply_to`, `edited_at`, `deleted_at`, `read_at` shown to the sender only). This also covers the "server spec owed to 📸" below.
+   - Tests: chat-actions 48, worker-messages 17.
+   - Pictures on that branch: `docs/qa/pictures-2026-12-14/Chat-actions-{dark-en,light-uk}.jpg` and `Chat-motion-{dark-en,light-uk}.jpg`.
+   - **After Ivan's yes:** drop the pictures commit (5e882c0), then run `scripts/ship-pr.sh` on that branch.
+2. **Share previews, directions A–D** (step 1 of `claude/tasks/share-link-preview-spec.md`; inventory and notes in project doc `claude/tasks/share-inventory-variants.md`).
+   - Boards on the same branch: `docs/qa/pictures-2026-12-14/Share-{A,B,C,D}-{dark-en,light-uk}.jpg`.
+   - The generator (HTML card plus Playwright) is in `/home/claude/qa/share` on the old session machine only.
+   - Recommendation: B for invite previews, C for workout / PR / week, D if one look must cover all, A as the fallback.
+   - Step 2 waits for his pick.
 
 `worker/invite.js`, its four route entries in `worker/index.js` and the three tables in `schema.sql` are 🛡's files: written by 🎨F on the coordinator's brief, **for 🛡 review** (rule 2 order, per-person limits, the same 404 for unknown / own / revoked / blocked links).
 
@@ -42,7 +59,7 @@
    - Admin and owner rules; mute; report and block.
    - Push respects mute.
 
-## Server spec still owed to 📸 (from the concept)
+## Server spec once owed to 📸 (from the concept) — read_at and reply are done in draft PR #26
 - GET `messages` returns `read_at` on one's own messages.
 - POST `messages` takes `reply_to`; GET returns `reply`.
 - `friends` returns `bio` (after legal review).
