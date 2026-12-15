@@ -131,6 +131,8 @@ const SCREENS=[
   {id:'bpCam',     go:"ST.profile.bp=[{date:'2026-11-29',poses:['front','side','back']},{date:'2026-11-01',poses:['front','side']}];NAV=[{screen:'body'},{screen:'bpCam'}]"},
   {id:'erase',     go:"NAV=[{screen:'erase',params:{to:''}}]", input:'#er_code'},
   {id:'history',   go:"NAV=[{screen:'history'}]"},
+  /* Edit a finished workout (audit TRK-6): fields, set rows, the Save bar. */
+  {id:'sessEdit',  go:"NAV=[{screen:'history'},{screen:'sessEdit',params:{id:ST.sessions[0].id}}]", input:'#se_w_0_0'},
   {id:'learn',     go:"NAV=[{screen:'learn'}]"},
   {id:'strategy',  go:"NAV=[{screen:'strategy'}]"},
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
