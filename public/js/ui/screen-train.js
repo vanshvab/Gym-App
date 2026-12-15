@@ -548,7 +548,7 @@ function wPick(ei,mode,si){
 }
 
 function targetLine(en){
-  const tg=en.tgt; if(!tg)return'';
+  const tg=en.tgt; if(!tg||tg.free===true)return'';   // nobody set a target (addEntry): none is drawn
   const a=[];
   if(tg.sec)return t('train.tgt',{what:fmtLen(tg.sec)});
   if(tg.w!=null&&tg.reps!=null)a.push(tg.w>0?t('train.tgtKgReps',{kg:kgStr(wShow(tg.w,en.exId)),n:tg.reps}):t('train.tgtReps',{n:tg.reps}));
@@ -995,9 +995,13 @@ function dropSet(ei){
 }
 function addEntry(id){
   const tk=exTrack(exById(id)), timed=!trackHasReps(tk), ts=trackSlot(tk);
-  const sg=timed?null:suggestLoad(id,null,0,{}), rr=repRange(exById(id));
+  /* A plan's day keeps giving a movement added to it the catalogue's range, as
+     before. A workout with no plan behind it (empty, or off plan) sets none:
+     there is no target, so none is drawn (Ivan, 15 Dec: «Звідки взялась ціль?
+     … Це empty workout»). What needs a range reads entryRange (session.js). */
+  const sg=timed?null:suggestLoad(id,null,0,{}), free=!ST.draft.mesoId, rr=free?[null,null]:repRange(exById(id));
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
-    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
+    note:'',rest:null,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1],free:free}});
   save();closeSheet();render();
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
