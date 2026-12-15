@@ -1,6 +1,11 @@
 /* OVERHUMAN — what the app says when a request to its server fails
    (data/api.js). English first, Ukrainian beside it (core/lang.js). */
 strings('net',{
+  updTitle:    ['The app is updating','Застосунок оновлюється'],
+  updBody:     ['Part of the new version has not arrived yet. Your workout and all your data are safe on this phone — reload to finish the update.',
+                'Частина нової версії ще не завантажилась. Тренування й усі дані на телефоні в безпеці — перезавантаж, щоб завершити оновлення.'],
+  updReload:   ['Reload the app','Перезавантажити застосунок'],
+  updStart:    ['Back to the start','На початок'],
   offline:     ['You are offline. Your training is saved on this phone; this part needs the connection.',
                 'Немає інтернету. Тренування збережені на телефоні; для цього потрібен звʼязок.'],
   unreachable: ['Cannot reach the server. Check the connection and try again.',

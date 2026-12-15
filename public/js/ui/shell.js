@@ -521,11 +521,38 @@ function dragToClose(scrim){
    a throw here left the page blank with no tab bar and no way to reach the
    control that would clear it. This is that way back. */
 function viewBroken(e){
+  if(brokenCode(e))return'<div class="empty"><b>'+esc(t('net.updTitle'))+'</b>'+
+    '<p class="sm">'+esc(t('net.updBody'))+'</p>'+
+    '<button class="btn primary" style="margin-top:14px" onclick="reloadApp(this)">'+esc(t('net.updReload'))+'</button>'+
+    '<button class="btn ghost sm" style="margin-top:10px" onclick="NAV=[];TAB=\'train\';render()">'+esc(t('net.updStart'))+'</button>'+
+    '<p class="tiny dim" style="margin-top:16px">'+esc(String((e&&e.message)||e||''))+'</p></div>';
   return'<div class="empty"><b>Не вдалось показати екран</b>'+
     '<p class="sm">Щось у збережених даних не читається цією версією. Решта даних на місці.</p>'+
     (ST.draft?'<button class="btn primary" style="margin-top:14px" onclick="dropBrokenDraft()">Відхилити незавершене тренування</button>':'')+
     '<button class="btn ghost sm" style="margin-top:10px" onclick="NAV=[];TAB=\'train\';render()">На початок</button>'+
     '<p class="tiny dim" style="margin-top:16px">'+esc(String((e&&e.message)||e||''))+'</p></div>';
+}
+/* A name the code calls that no loaded script defines is not the stored data:
+   it is two versions of the app loaded side by side (15 Dec, Ivan mid-workout:
+   «Can't find variable: uiStep», a new screen-train.js beside an old kit.js,
+   and the screen's first button offered to throw the workout away). Safari
+   says "Can't find variable", Chrome and Firefox "is not defined". */
+function brokenCode(e){
+  return !!e&&((typeof ReferenceError==='function'&&e instanceof ReferenceError)||e.name==='ReferenceError'||
+    /Can't find variable|is not defined/.test(String(e.message||e)));
+}
+/* The cure for that: the app's own file caches go and the page loads again,
+   from the network, as one version. The stored state (the workout under way
+   included) lives in localStorage and is not touched; nor is the worker's
+   registration, which holds the push subscription. Offline there is nothing
+   to load in their place, so then the page only reloads. */
+function reloadApp(btn){
+  const go=function(){try{SWRELOADED=true}catch(x){}location.reload()};
+  const work=function(){
+    if(navigator.onLine===false||typeof caches==='undefined'||!caches.keys){go();return Promise.resolve()}
+    return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go);
+  };
+  if(btn&&typeof uiBusy==='function')uiBusy(btn,work);else work();
 }
 function dropBrokenDraft(){
   confirmSheet('Відхилити тренування?','Тренування буде закрито без запису.','Відхилити тренування',function(){

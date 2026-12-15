@@ -179,15 +179,56 @@ const STATIC = SHELL.filter(u => !u.startsWith('./js/')).concat(LAZY);
 const scriptsOf = html => (String(html).match(/<script src="[^"]+"/g) || [])
   .map(m => /"([^"]+)"/.exec(m)[1]).filter(u => !/^(?:[a-z]+:)?\/\//i.test(u)).map(u => './' + u.replace(/^\.?\//, ''));
 
+/* One version, whole, or none of it (15 Dec: Ivan's logger, mid-workout,
+   «Can't find variable: uiStep» — a new screen-train.js had loaded beside an
+   old kit.js, and the crash screen offered to throw the workout away). On a
+   deploy scripts/stamp-sw.js writes the build id into CACHE, onto every
+   script address in index.html (kit.js?v=<id>) and as the last line of every
+   script ("overhuman-build <id>"). The address keeps any cache from answering
+   a new page with an old file; the last line catches a file that arrives
+   stale under the new address anyway (an edge still holding the previous
+   deploy). Unstamped (a session's checkout, the tests) nothing is checked. */
+const BUILD = (/^overhuman-v\d+-([0-9a-f]+)$/.exec(CACHE) || [])[1] || '';
+const buildOf = u => { const m = /\.js\?(?:[^#]*&)?v=([0-9a-z]+)/.exec(String(u)); return m ? m[1] : ''; };
+const buildOk = (text, v) => { const m = /\/\* overhuman-build ([0-9a-z]+) \*\/\s*$/.exec(String(text)); return !!m && m[1] === v; };
+
 self.addEventListener('install', e => {
   // cache:'reload' — straight from the network. Plain addAll may take the
   // browser's HTTP-cached copies, and a new version would install old files.
+  /* Then every stamped script is read back: one from another build and the
+     install fails, this cache is dropped and the worker already running stays
+     — a phone keeps the whole old version rather than half of each. */
   e.waitUntil(fetch('./index.html', { cache: 'reload' })
     .then(r => { if (!r.ok) throw new Error('index.html ' + r.status); return r.text(); })
-    .then(html => caches.open(CACHE).then(c =>
-      c.addAll(STATIC.concat(scriptsOf(html)).map(u => new Request(u, { cache: 'reload' })))))
+    .then(html => caches.open(CACHE).then(c => {
+      const urls = STATIC.concat(scriptsOf(html));
+      const stamped = urls.filter(buildOf);
+      if (BUILD) { const off = scriptsOf(html).filter(u => buildOf(u) !== BUILD); if (off.length) throw new Error('not build ' + BUILD + ': ' + off[0]); }
+      return c.addAll(urls.map(u => new Request(u, { cache: 'reload' })))
+        .then(() => Promise.all(stamped.map(u => c.match(u).then(r => r ? r.text() : '').then(t => {
+          if (!buildOk(t, buildOf(u))) throw new Error('stale file under build ' + buildOf(u) + ': ' + u);
+        }))));
+    }).catch(err => Promise.resolve().then(() => caches.delete(CACHE)).then(() => { throw err; }, () => { throw err; })))
     .then(() => self.skipWaiting()));
 });
+
+/* A stamped script missing from every cache: from the network, read, and
+   kept only if it is the build its address names. A stale copy is asked for
+   once more past every cache; still stale, the page gets a network error
+   rather than code from another version. */
+function fetchBuild(req, v, again) {
+  return fetch(new Request(req, { cache: again ? 'reload' : 'no-cache' })).then(res => {
+    if (!res.ok) return res;
+    return res.text().then(t => {
+      if (!buildOk(t, v)) return again ? Response.error() : fetchBuild(req, v, true);
+      const h = new Headers(res.headers); h.delete('content-encoding'); h.delete('content-length');
+      const out = new Response(t, { status: res.status, statusText: res.statusText, headers: h });
+      const copy = out.clone();
+      caches.open(CACHE).then(store => store.put(req, copy)).catch(() => {});
+      return out;
+    });
+  });
+}
 
 /* The page can ask which version it is running. */
 self.addEventListener('message', e => {
@@ -229,6 +270,14 @@ self.addEventListener('fetch', e => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;
     })));
+    return;
+  }
+
+  /* A script whose address names its build never changes under it: from
+     the cache when any cache has exactly that address, else fetchBuild. */
+  const v = buildOf(req.url);
+  if (v) {
+    e.respondWith(caches.match(req).then(hit => hit || fetchBuild(req, v)));
     return;
   }
 
