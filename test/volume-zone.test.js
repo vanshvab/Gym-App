@@ -21,7 +21,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js'].co
  'domain/muscles.js','domain/catalog.js','domain/garmin-ex.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/exercise-text.js','domain/exercise-merge.js',
  'domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
- 'domain/validate.js','domain/records.js','domain/training.js','domain/session-volume.js',
+ 'domain/validate.js','domain/records.js','domain/training.js','domain/session-volume.js','domain/distribution.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/ex-match.js','data/strings/food.js']);
 function boot(){
   const mem={};
@@ -54,7 +54,7 @@ t('back (MEV 10, MAV 20, MRV 25): each edge falls where the rule says',()=>{
     [0,0.5,'low'],     // one assisting set
     [3,0.5,'low'],     // 3.5 fractional
     [4,0,'slow'],      // exactly 4: no longer too little, under MEV
-    [0,4,'slow'],      // 8 assisting sets and no direct work
+    [0,4,'low'],       // 8 assisting sets and no direct work: no slow growth without direct sets
     [9,0,'slow'],      // MEV - 1
     [9,3,'slow'],      // 12 fractional, still under MEV in direct sets
     [10,0,'prod'],     // MEV
@@ -68,6 +68,19 @@ t('front delts (MEV 2): two direct sets alone are too little, with presses assis
   is(A.lm('fdelt').mev,2,'ASSUMPTION BROKEN: fdelt MEV ');
   is(A.volZone('fdelt',2,0),'low'); is(A.volZone('fdelt',2,2),'prod'); is(A.volZone('fdelt',1,3),'slow');
 });
+t('Shoulders at 0 direct sets said "A muscle grows slowly": no direct set never reads slow growth (15 Dec)',()=>{
+  /* What the person saw: the zones card, Shoulders with 0 direct sets and
+     presses assisting, said a muscle grows slowly. Slow growth is under MEV
+     WITH direct work; with none, the assisting sets alone are too little.
+     The exception is a muscle whose MEV is 0 this week (glutes with a squat):
+     RP says it grows on that work (D2), so it is in the growth zone. */
+  is(['sdelt','rdelt','back','biceps','triceps','chest'].map(k=>A.volZone(k,0,6)),['low','low','low','low','low','low']);
+  is(A.volZone('sdelt',1,6),'slow');           // one direct set: slow growth again
+  is(A.volZone('glutes',0,6,true),'prod');      // MEV 0 this week
+  const C=A.distShape({chest:12,triceps:8},{fdelt:6,sdelt:5,rdelt:4},'group',true).find(a=>a.k==='delts'||a.mus.indexOf('sdelt')>=0);
+  ok(C,'ASSUMPTION BROKEN: no shoulders axis');
+  ok(C.parts.every(x=>x.n>0||x.state!=='slow'),'a part with 0 direct sets reads slow: '+JSON.stringify(C.parts.map(x=>[x.k,x.n,x.state])));
+});
 t('RP\'s direct-set status is untouched: volStatus still reads direct sets only',()=>{
   is(['back',9,'below'],['back',9,A.volStatus('back',9)]); is(A.volStatus('back',0),'none'); is(A.volStatus('back',10),'prod');
 });
@@ -76,7 +89,7 @@ t('RP\'s direct-set status is untouched: volStatus still reads direct sets only'
 t('glutes: MEV 0 with a squat, leg press or deadlift in the week, 8 without; the 4-set floor still applies',()=>{
   const G=A.MUS.glutes; is([G.mv,G.mev,G.mav,G.mrv,G.mevAlone],[6,0,24,27,8],'glute row ');
   is(A.volZone('glutes',0,6.5,true),'prod');   // 1 Sep 2025: leg press, RDL, back extensions
-  is(A.volZone('glutes',0,6.5,false),'slow');  // the same assisting work with no squat: under 8
+  is(A.volZone('glutes',0,6.5,false),'low');   // the same assisting work with no squat: no direct set, MEV 8
   is(A.volZone('glutes',8,0,false),'prod');
   is(A.volZone('glutes',7,1,false),'slow');    // MEV - 1
   is(A.volZone('glutes',0,3,true),'low');      // 23 Mar 2026: 3 fractional

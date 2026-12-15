@@ -16,7 +16,13 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async function(){
-  const p=await boot({lang:'uk',seed:'lifter'});
+  /* The verdict explained needs figures. Since the volume review (Ivan, 14-15
+     Dec) the seeded lifter's under-MEV muscles all reach 4 fractional sets:
+     slow growth, information with no button. So the lifter sets their own
+     biceps landmarks low, 2/3/4, and the 5 biceps sets of the week are over
+     that MRV: a warning with its figures, 5 against 4. */
+  const p=await boot({lang:'uk',seed:'lifter',
+    state:"ST.profile.lmSet=Object.assign({},ST.profile.lmSet,{biceps:{mev:2,mav:3,mrv:4,at:Date.now()}});save();"});
   if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
   await p.screen("TAB='prog';NAV=[]",'.anlist');
 
@@ -80,7 +86,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     is(out.label,'Чому так і що робити?');
   });
   t('the brief carries the verdict and its figures, not the rules\' prose',function(){
-    is(out.brief.code,'undermev');
+    is(out.brief.code,'overmrv');
     ok(out.brief.nums>0,'no figures went with the verdict, so there is nothing to explain');
     is(out.brief.carriesProse,false,'the rule\'s own paragraph travelled with the brief');
   });

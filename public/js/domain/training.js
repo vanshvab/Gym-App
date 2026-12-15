@@ -60,8 +60,8 @@ function volStatus(k,n){
    The floor runs before MEV: a muscle whose MEV is under FRAC_MIN (front
    delts, 2) or zero (glutes with squats in the week, the opt and prov
    muscles) is not "growing" on fewer than FRAC_MIN fractional sets.
-   The screens still draw volStatus; they move to volZone with their pictures
-   (Ivan's pick), so this is the one place the rule is written.          */
+   The screens draw volZone since Ivan's pick (15 Dec, «А, підсвічувати»);
+   this is the one place the rule is written.                            */
 const FRAC_MIN=4;   // @source S20 — fractional sets a week below which a muscle gets too little
 const volFrac=(dir,ind)=>(+dir||0)+(+ind||0);
 /* A squat, a leg press or a deadlift: RP's condition for glutes growing on no
@@ -93,7 +93,11 @@ function volZone(k,dir,ind,hip){
   if(f<=0)return'none';
   if(d>L.mrv)return'above';
   if(f<FRAC_MIN)return'low';
-  if(d<mevFor(k,hip))return'slow';
+  /* Slow growth needs some direct work: with none, assisting sets alone read
+     "too little" (the Shoulders group at 0 direct sets read "a muscle grows
+     slowly", 15 Dec). A muscle whose MEV is 0 here (glutes with a squat in the
+     week) still grows on its assisting work, as RP says (D2).             */
+  if(d<mevFor(k,hip))return d>0?'slow':'low';
   return d<=L.mav?'prod':'over';
 }
 const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);

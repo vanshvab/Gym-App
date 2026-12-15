@@ -125,14 +125,18 @@ function coach(){
   }
 
   // 2. volume against the landmarks: direct sets, the way RP counts them
-  const above=[],below=[],none=[],once=[];
+  const above=[],below=[],none=[],once=[],slow=[];
+  /* Under MEV in direct sets: too little, or slow growth / maintenance from
+     the assisting work (volZone, training.js; Ivan 14 Dec, the volume review). */
+  const under=(k,n,ind,hip,L,item)=>{(volZone(k,n,ind,hip)==='slow'?slow:below).push(item)};
   if(running){
+    const hip=m.days.some(d=>d.slots.some(sl=>exHipDrive(exById(sl.exId))));
     Object.keys(MUS).forEach(k=>{
       const L=lm(k), n=(W.done[k]||0)+(W.left[k]||0);
       if(n>L.mrv)above.push({k,l:mnIn(k),v:n,of:L.mrv});
       if(L.opt||!(L.mev>0))return;
       if(n<=0)none.push({k,l:mnIn(k),t:W.ind[k]>0?t('coach.indirect',{n:r1(W.ind[k])}):t('coach.noSet')});
-      else if(n<L.mev)below.push({k,l:mnIn(k),v:n,of:L.mev});
+      else if(n<L.mev)under(k,n,W.ind[k]||0,hip,L,{k,l:mnIn(k),v:n,of:L.mev});
       /* Six sets or more, all on one day: enough to be worth splitting. */
       if(n>=6&&Object.keys(W.days[k]||{}).length===1)once.push({k,l:mnIn(k),t:t('coach.oneSession',{n})});
     });
@@ -140,12 +144,12 @@ function coach(){
     /* No plan: nothing says what the rest of the week holds. Over the
        ceiling is true the moment it happens; under the minimum is only true
        of a week that is over, so that is last week's verdict. */
-    const v=weeklyVol(wk), pw=addDays(wk,-7), pv=weeklyVol(pw);
+    const v=weeklyVol(wk), pw=addDays(wk,-7), pv=weeklyVol(pw), pi=weeklyInd(pw), ph=hipDriveIn(weekSessions(pw));
     const full=weekSessions(pw).filter(sessionCounted).length>=2;
     Object.keys(MUS).forEach(k=>{
       const L=lm(k);
       if((v[k]||0)>L.mrv)above.push({k,l:mnIn(k),v:v[k],of:L.mrv});
-      if(full&&!L.opt&&L.mev>0&&pv[k]>0&&pv[k]<L.mev)below.push({k,l:mnIn(k),v:pv[k],of:L.mev});
+      if(full&&!L.opt&&L.mev>0&&pv[k]>0&&pv[k]<L.mev)under(k,pv[k],pi[k]||0,ph,L,{k,l:mnIn(k),v:pv[k],of:L.mev});
     });
   }
   if(above.length){
@@ -173,6 +177,12 @@ function coach(){
     say({k:'warn',code:'undermev',t:t('coach.undermevT'),s:t(running?'coach.undermevSRun':'coach.undermevSWk',{groups}),items:below,unit:'MEV',
       p:t(running?(below.length===1?'coach.undermevPRunOne':'coach.undermevPRun'):(below.length===1?'coach.undermevPWkOne':'coach.undermevPWk'),
         {muscle:worst.l,sets:t('coach.sets',{n:worst.of-worst.v})})});
+  }
+
+  if(slow.length){
+    slow.sort((a,b)=>(b.of-b.v)-(a.of-a.v));
+    const groups=t('coach.groups',{n:slow.length});
+    say({k:'cool',code:'slowmev',t:t('coach.slowmevT'),s:t('coach.slowmevS',{groups,min:FRAC_MIN}),items:slow,unit:'MEV',p:t('coach.slowmevP',{min:FRAC_MIN})});
   }
 
   // 5. the lifts of the plan: falling, or standing still

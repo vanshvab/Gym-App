@@ -20,6 +20,9 @@ strings('vol',{
              uk:{one:'До зони росту ще {n} сет.',few:'До зони росту ще {n} сети.',many:'До зони росту ще {n} сетів.',other:'До зони росту ще {n} сета.'}},
   advProd:  {en:{one:'Growing. You can add up to {n} more set.',other:'Growing. You can add up to {n} more sets.'},
              uk:{one:'Ріст іде. Можна додати ще до {n} сету.',few:'Ріст іде. Можна додати ще до {n} сетів.',many:'Ріст іде. Можна додати ще до {n} сетів.',other:'Ріст іде. Можна додати ще до {n} сета.'}},
+  advLow:   ['Too little to grow: {n} of {min} sets a week, counting half of each assisting set.','Замало для росту: {n} з {min} сетів на тиждень, якщо рахувати половину кожного допоміжного.'],
+  advSlow:  {en:{one:'Slow growth or maintenance. {n} more direct set reaches MEV.',other:'Slow growth or maintenance. {n} more direct sets reach MEV.'},
+             uk:{one:'Повільний ріст або підтримка. До MEV ще {n} прямий сет.',few:'Повільний ріст або підтримка. До MEV ще {n} прямі сети.',many:'Повільний ріст або підтримка. До MEV ще {n} прямих сетів.',other:'Повільний ріст або підтримка. До MEV ще {n} прямого сету.'}},
   advOver:  ['Near the ceiling. Do not add: hold or cut back.','Біля стелі. Не додавай, тримай або знижуй.'],
   advAbove: ['Over MRV by {n} — cut back, recovery cannot keep up.','Понад MRV на {n} — зріж, відновлення не встигає.'],
 });
