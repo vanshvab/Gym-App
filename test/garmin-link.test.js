@@ -63,12 +63,21 @@ Object.entries(MAP).forEach(([id,v])=>{
   const c=Object.keys(CAT).find(k=>CAT[k]===v[0]), n=Object.keys(NAME[c]).find(k=>NAME[c][k]===v[1]);
   REV[c+'|'+n]=id;
 });
+/* GX_ALSO: more Garmin names read back as a movement the map already names (14 Dec), "category|name" → id */
+Object.entries(lit('GX_ALSO')).forEach(([k,id])=>{REV[k]=id});
 const F=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
 const ROWS=[]; F.acts.filter(a=>a.type==='strength').forEach(a=>(a.ex||[]).forEach(e=>ROWS.push(e)));
 
-t('the fixture is the real history: 680 exercise rows, 221 of them a pair the table names',()=>{
+/* 474 = 221 + 253 rows of the names added on 14 Dec (the Garmin audit), counted from the fixture by this second
+   reading: 24 cable crossover, 21 cable overhead triceps extension, 20 standing cable pullover, 19 incline barbell
+   bench press, 17 weighted back squats, 16 bent-over row with barbell, 14 face pull, 14 Russian twist, 14 seated
+   dumbbell biceps curl, 11 weighted seated calf raise, 10 behind-the-back one-arm cable curl, 10 single-arm standing
+   cable reverse flye, 9 pull-up, 9 triceps pressdown, 9 reverse-grip barbell curl, 6 barbell biceps curl, 5 incline
+   dumbbell bench press, 5 standing Zottman curl, 4 seated dumbbell shoulder press, 4 weighted standing calf raise,
+   3 cable biceps curl, 3 push-up, 3 rope pressdown, 2 crunch, 1 dumbbell biceps curl. */
+t('the fixture is the real history: 680 exercise rows, 474 of them a pair the table names',()=>{
   is(ROWS.length,680,'rows: ');
-  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,221,'named by the table: ');
+  is(ROWS.filter(e=>e.cat&&e.sub&&REV[camel(e.cat)+'|'+camel(e.sub)]).length,474,'named by the table: ');
 });
 
 t('a pair the table names is that catalogue movement — checked by hand against GX_MAP',()=>{
@@ -89,7 +98,7 @@ t('every real row: exact only where the table names the pair, unknown for everyt
     else if(!e.cat||e.cat==='UNKNOWN'){is(r.status,'none',(e.cat||'no category')+': ');none++}
     else{is(r.status,'unknown',e.cat+'/'+e.sub+': ');unknown++}
   });
-  is([exact,unknown,none],[221,454,5],'exact, unknown, nothing recorded: ');
+  is([exact,unknown,none],[474,201,5],'exact, unknown, nothing recorded: ');
 });
 
 t('a category with no exercise name (the watch only said "lateral raise") is asked about, not guessed',()=>{
