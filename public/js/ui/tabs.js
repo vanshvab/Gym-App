@@ -26,7 +26,7 @@
               --acc. Strategy and More have none: they span every area, like Apple's Settings */
 /* The one design (Ivan, 15 Dec: «Тут повинен бути просто один дизайн»): Health
    first, Sport, Food and Analytics with their switches, More. The ids that
-   existed in the classic design keep their names — saved places and the tests
+   existed before it keep their names — saved places and the tests
    name them. `caption` puts the name under the icon (Q8). */
 const TABS_NEW=[
   {id:'health',label:'nd.tabHealth',icon:'heart', area:'health', root:function(){return viewHealth()},   bar:true,  swipe:true,  desk:true, restore:true, caption:true},
@@ -38,10 +38,10 @@ const TABS_NEW=[
 ];
 /* The live table every reader uses. */
 const TABS=TABS_NEW.slice();
-/* A label is a key of the new design ('nd.…', t()) or a phrase of the old one (tr()). */
+/* A label is a key ('nd.…', t()) or a legacy phrase (tr(), Friends). */
 const tabLabel=l=>/^nd\./.test(l)?t(l):tr(l);
 /* A name that is not a tab of its own and where it leads. */
-/* strat: the classic design's Strategy tab, a place an old phone may have saved; it is Food's Strategy mode now */
+/* strat: the old Strategy tab, a place an old phone may have saved; it is Food's Strategy mode now */
 const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]},strat:{tab:'food',nav:[]}};
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);

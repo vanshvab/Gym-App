@@ -23,9 +23,9 @@
      v:1  {tab, at:'log'|'finish'|null, y}   — the logger's place, with no time
 */
 const RESUME_MS=30*60*1000;
-/* The tab a cold start opens in the classic design: the gym. The beta opens its
-   first tab, Health (Ivan, 11 Dec) — the caller passes it as has.cold. A workout
-   left open still opens the logger on the gym tab in both. */
+/* The gym tab: a workout left open opens the logger on it. A cold start opens
+   the first tab, Health (Ivan, 11 Dec) — the caller passes it as has.cold; this
+   is only the fallback when it does not. */
 const RESUME_COLD_TAB='train';
 /* Screens that cannot be drawn from saved state alone: the camera, the chat,
    the check of an import, deleting the account, Claude's request for access.
