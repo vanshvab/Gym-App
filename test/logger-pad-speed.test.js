@@ -11,7 +11,12 @@
      - each tap is on screen within a frame or two: from the finger down to
        the first frame after the box changed, p95 at most 50 ms;
      - Next goes kg → reps → the next set's kg without the page jumping;
-     - ticking the set with the pad up leaves the pad where it stands.
+     - ticking the set with the pad up leaves the pad where it stands;
+     - a key restyles the box it types into, not the page: one value changed
+       once made Chrome recalculate the style of all 1698 elements of the
+       logger (613 of the food page) — a ":has(…) *" rule in index.html. The
+       count is the browser's own (the trace's UpdateLayoutTree), so it does
+       not depend on how busy the machine is, as the timing above does.
 
    The taps are pointer events made in the page on the pad's own keys, so the
    50 ms rhythm is the page's clock and not the test runner's; the pad acts on
@@ -33,6 +38,22 @@ function expected(sep){
   for(let r=0;r<9;r++){const d=String((r+2)%10), e=String((r+5)%10);out.push(d,d+sep,d+sep+e,d+sep,d,'')}
   out.push('1','12','12'+sep,'12'+sep+'5','12'+sep,'12'+sep+'8');
   return out;
+}
+
+/* The trace of a few keys on the pad that is up: the most elements one style
+   recalculation touched, and the page's size. */
+async function restyled(pg){
+  const cdp=await pg.context().newCDPSession(pg), ev=[];
+  cdp.on('Tracing.dataCollected',d=>ev.push(...d.value));
+  await cdp.send('Tracing.start',{categories:'devtools.timeline,disabled-by-default-devtools.timeline',transferMode:'ReportEvents'});
+  await pg.evaluate(()=>new Promise(res=>{const ks=['1','2','del','del','3','del'];let i=0;
+    const one=()=>{const b=document.querySelector('#kpad [data-k="'+ks[i]+'"]');
+      b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));void document.body.offsetHeight;i++;
+      if(i<ks.length)setTimeout(one,30);else setTimeout(res,80)};one()}));
+  const done=new Promise(r=>cdp.once('Tracing.tracingComplete',r));
+  await cdp.send('Tracing.end');await done;await cdp.detach();
+  const n=ev.filter(e=>e.name==='UpdateLayoutTree'&&e.ph==='X').map(e=>(e.args&&e.args.elementCount)||0);
+  return {recalcs:n.length,max:Math.max(0,...n),page:await pg.evaluate(()=>document.getElementsByTagName('*').length)};
 }
 
 const SETUP=()=>{
@@ -115,6 +136,25 @@ const SETUP=()=>{
       ok(r.done,'the set was not ticked');
       is(r.p,P0,'the pad moved');
       is(r.y,y0,'the page moved');
+    });
+    await t('a key on the set pad restyles the box, not the page (at most 100 elements a recalc) · '+at,async()=>{
+      await pg.evaluate(()=>{const f=document.getElementById('sw_0_0');if(!document.getElementById('kpad'))padOpen(f)});
+      await pg.waitForTimeout(300);
+      const r=await restyled(pg);
+      console.log('  set pad, '+at+': at most '+r.max+' of '+r.page+' elements restyled a recalc, '+r.recalcs+' recalcs');
+      ok(r.recalcs>0,'no style recalculation traced: the keys did not reach the box');
+      ok(r.max<=100,r.max+' of '+r.page+' elements restyled by one key');
+    });
+    await t('a key on the food pad restyles the box, not the page (at most 100 elements a recalc) · '+at,async()=>{
+      await pg.evaluate(()=>{padClose();ST.draft=null;save();NAV=[];openPortion({name:'Tine · Lettmelk 0,5% fett',src:'off',per:{kcal:37,p:3.6,f:0.5,c:4.7},nut:{}});render()});
+      await pg.waitForTimeout(500);
+      if(!(await pg.$('#kpad')))await pg.evaluate(()=>padOpen(document.getElementById('pf_q')));
+      await pg.waitForTimeout(300);
+      ok(await pg.evaluate(()=>PADEL&&PADEL.id==='pf_q'),'the food pad is not up on pf_q');
+      const r=await restyled(pg);
+      console.log('  food pad, '+at+': at most '+r.max+' of '+r.page+' elements restyled a recalc, '+r.recalcs+' recalcs');
+      ok(r.recalcs>0,'no style recalculation traced: the keys did not reach the box');
+      ok(r.max<=100,r.max+' of '+r.page+' elements restyled by one key');
     });
     await t('nothing threw · '+at,async()=>ok(P.clean(),P.errors.join(' ; ')));
     await P.close();

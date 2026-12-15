@@ -1117,10 +1117,14 @@ button.bpslot{font:inherit;padding:0}
 .swdel svg{width:18px;height:18px}
 .swdel:active{filter:brightness(.92)}
 /* A swipe-to-delete row keeps the vertical scroll and gives the sideways move
-   to ui/swipe-row.js — on the row and on every field and button in it. */
+   to ui/swipe-row.js — on the row and on every field and button in it.
+   A row that owns a trash button is matched by :has() on the row alone: the
+   browser intersects touch-action down the tree, so pan-y on the row already
+   reaches every field and button in it. Never ":has(…) *" — a descendant
+   after :has() makes every value typed anywhere restyle the whole page
+   (1698 elements a keystroke on the set pad; test/logger-pad-speed). */
 .swrow,.swopen,[data-del],[data-del] *,
-:is(.lrow,.foodrow,.spread,.tlitem):has(> .iconbtn.del, > * > .iconbtn.del),
-:is(.lrow,.foodrow,.spread,.tlitem):has(> .iconbtn.del, > * > .iconbtn.del) *{touch-action:pan-y}
+:is(.lrow,.foodrow,.spread,.tlitem):has(> .iconbtn.del, > * > .iconbtn.del){touch-action:pan-y}
 
 /* Where a number came from, on the number itself. Three states that read at
    a glance: yours is filled, measured is outlined, an estimate is dashed —
