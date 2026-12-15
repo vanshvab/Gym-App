@@ -1,5 +1,5 @@
 /* OVERHUMAN — the block's progression on the owner's real weeks (audit 2,
-   training logic TL1–TL7, TL9, TL10, TL12 (TL8 waits for Ivan), tracking TRK-5).
+   training logic TL1–TL10, TL12, tracking TRK-5).
 
    Real data: the owner's full Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv,
    dates moved back) through the real importer. The plan is his own six days,
@@ -215,6 +215,23 @@ t('the wrist curl at 17.5 kg asks for 32 reps, not the 40 done at 16 kg',()=>{
 t('hamstrings landmarks are RP\'s 2 / 4 / 8 / 11',()=>{
   const {A}=setup();
   const h=A.MUS.hams;is([h.mv,h.mev,h.mav,h.mrv],[2,4,8,11]);
+});
+
+/* ---- TL8: fitting the six days into three keeps every muscle's direct sets ----
+   Rear delts are Face Pull 4 + Single Arm Cable Rear Delt Fly 5 = 9 direct
+   sets. Trimmed for time they fell to 2; RP's MV for rear delts is 0-4
+   ("Rear Delt Training Tips for Hypertrophy"), so the floor is 4. Triceps
+   keep RP's MEV of 6 over the whole week (direct + half of each pressing set). */
+t('three days keep rear delts at 4 direct sets, not 2',()=>{
+  const {A,byDate}=setup();
+  const days=W1.map(([d],i)=>({name:NAMES[i],slots:byDate(d).entries
+    .filter(e=>A.exCountsVolume(A.exById(e.exId))).map(e=>({exId:e.exId,sets:A.workSets(e).length}))}));
+  const r=A.rebuildDays(days,3), dir={}, frac={};
+  r.days.forEach(d=>d.slots.forEach(s=>{const ex=A.exById(s.exId);
+    ex.pri.forEach(k=>{dir[k]=(dir[k]||0)+s.sets;frac[k]=(frac[k]||0)+s.sets});
+    (ex.sec||[]).forEach(k=>{if(ex.pri.indexOf(k)<0)frac[k]=(frac[k]||0)+s.sets/2})}));
+  ok(dir.rdelt>=4,'rear delts '+dir.rdelt);
+  ok(frac.triceps>=6,'triceps whole week '+frac.triceps);
 });
 
 /* ---- TL12: the neck does not vote to end the block ----
