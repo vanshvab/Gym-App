@@ -305,16 +305,34 @@ self.addEventListener('push', e => {
   })());
 });
 
-/* A tap opens the app on the thing itself: an open window is brought forward
-   and told where to go; otherwise a new one starts there. */
+/* A tap opens the app on the thing itself — a message on its thread (Ivan,
+   15 Dec: «якщо вилітає сповіщення, я натисну на нього, я відразу в чаті з
+   людиною»). An open window is told where to go FIRST and brought forward
+   after: focus() may be refused (it was awaited before the message, and one
+   refusal left the app wherever it was, the thread never opened). With no
+   window a new one starts there; if that cannot be done or the system starts
+   the app at its own address, the page asks on boot (noticeAsk below). */
+let NOTICE = null;                     // { url, at } — a tap no page has been told about yet
+async function noticeOpen(url) {
+  const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const c = cl.find(x => x.focused) || cl.find(x => x.visibilityState === 'visible') || cl[0];
+  if (c) {
+    NOTICE = null;
+    c.postMessage({ open: url });
+    try { if ('focus' in c) await c.focus(); } catch (x) {}
+    return;
+  }
+  NOTICE = { url, at: Date.now() };
+  try { if (self.clients.openWindow && await self.clients.openWindow(url)) NOTICE = null; } catch (x) {}
+}
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/';
-  e.waitUntil((async () => {
-    const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of cl) {
-      if ('focus' in c) { await c.focus(); c.postMessage({ open: url }); return; }
-    }
-    if (self.clients.openWindow) await self.clients.openWindow(url);
-  })());
+  e.waitUntil(noticeOpen((e.notification.data && e.notification.data.url) || '/'));
+});
+/* A page that has just started asks whether a tap is waiting for it. Only a
+   fresh one: a minute later it is not what the person is reaching for. */
+self.addEventListener('message', e => {
+  if (!e.data || e.data.notice !== 'ask' || !e.source) return;
+  const n = NOTICE; NOTICE = null;
+  if (n && Date.now() - n.at < 60e3) e.source.postMessage({ open: n.url, cold: true });
 });

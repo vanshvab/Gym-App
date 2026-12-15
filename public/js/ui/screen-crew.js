@@ -363,13 +363,30 @@ function renderChats(d){
     '<div class="tiny dim">'+(x.last_body?usr(String(x.last_body).slice(0,52)):'—')+'</div></button>'+
     badge(x.unread)+'</div>').join('')+'</div>';
 }
-async function openChat(handle){
-  CHAT={handle,data:undefined};TAB='me';CREW='chats';
-  NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}];render();
-  try{CHAT.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){CHAT.data=null}
-  render();chatToEnd(false);
+/* A thread. From the list, or from a link that started the app, it opens over
+   the chat list, so Back is the list. From a notice tapped while the app was
+   somewhere (`over`: the push, the banner inside the app) it opens over that
+   place and Back returns there as it was — a thread already on top is
+   replaced, never stacked (Ivan, 15 Dec: «я натисну на нього, я відразу в
+   чаті з людиною»). Opening it marks it read on the server; the pulse after
+   takes the badges down. */
+async function openChat(handle,over){
+  /* that very thread already on screen: it is only brought up to date, what is typed stays */
+  if(over&&CHAT&&CHAT.handle===handle&&NAV.length&&NAV[NAV.length-1].screen==='chat'){if(typeof chatTick==='function')chatTick();return}
+  const c={handle,data:undefined};CHAT=c;
+  if(over){
+    if(NAV.length&&NAV[NAV.length-1].screen==='chat')NAV.pop();
+    NAV.push(typeof navEntry==='function'?navEntry('chat',{}):{screen:'chat',params:{}});
+  }else{TAB='me';CREW='chats';NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}]}
+  render();
+  try{c.data=await api('messages?with='+encodeURIComponent(handle))}catch(e){c.data=null}
+  if(CHAT!==c)return;                  // left, or another thread opened, while this one loaded
+  renderBg();chatToEnd(false);
   if(typeof pulse==='function')pulse();
 }
+/* A thread that is no longer on the stack is closed: Back from one opened
+   over another tab lands there, not on the crew screen that used to clear it. */
+function chatGone(){if(CHAT&&!NAV.some(function(x){return x.screen==='chat'}))CHAT=null}
 function closeChat(){back()}
 /* ---------- a thread ----------
    Drawn the way a phone draws one: a run of messages from one person is one
@@ -432,7 +449,7 @@ function viewChat(){
    viewport change; off the chat it only undoes itself. */
 function chatFit(){
   const v=document.getElementById('chatv'), root=document.documentElement;
-  if(!v){root.classList.remove('chat-open');return}
+  if(!v){root.classList.remove('chat-open');chatGone();return}
   root.classList.add('chat-open');
   const vv=window.visualViewport;
   const top=vv?Math.round(vv.offsetTop):0, hgt=vv?Math.round(vv.height):window.innerHeight;

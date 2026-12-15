@@ -76,7 +76,7 @@ function openLog(){
    well, the message, and an action when there is one to take. Black in both
    themes, because the Island is black in both. One at a time; a new one
    replaces the last.
-   toast(msg, {kind:'ok'|'warn'|'bad'|'info'|'event', sub, icon, action:{label, fn}})   */
+   toast(msg, {kind:'ok'|'warn'|'bad'|'info'|'event', sub, icon, action:{label, fn, whole}})   */
 let TOASTT=0;
 /* Messages the patterns below would get wrong, named one by one. A new
    toast should pass its kind; this table is for the ones written before. */
@@ -123,7 +123,10 @@ function toast(msg,opt){
     '<button type="button" class="vh ihide" aria-label="'+esc(t('a11y.islandHide'))+'"></button>';
   if(opt.action)el.querySelector('.iact').onclick=function(e){if(islandJustSwiped(el))return;el.remove();clearTimeout(TOASTT);opt.action.fn()};
   const hb=el.querySelector&&el.querySelector('.ihide'); if(hb)hb.onclick=function(e){e.stopPropagation();hide()};
-  el.onclick=function(e){if(islandJustSwiped(el))return;if(!e.target.closest||!e.target.closest('.iact'))hide()};
+  /* action.whole: the banner itself is the way in (a new message opens its thread, Ivan 15 Dec), not only its button. */
+  el.onclick=function(e){if(islandJustSwiped(el))return;if(!e.target.closest||!e.target.closest('.iact')){
+    if(opt.action&&opt.action.whole&&!(e.target.closest&&e.target.closest('.ihide'))){el.remove();clearTimeout(TOASTT);opt.action.fn();return}
+    hide()}};
   document.body.appendChild(el);
   toastFit(el);
   islandSwipe(el,hide,restart);
