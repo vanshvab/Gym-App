@@ -46,6 +46,8 @@ export const ERASE = [
   ['friends',          'DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1'],
   ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
   ['consents',         'DELETE FROM consents WHERE user_id = ?1'],
+  ['account_age',      'DELETE FROM account_age WHERE user_id = ?1'],
+  ['ai_minor_log',     'DELETE FROM ai_minor_log WHERE user_id = ?1'],
   ['blocks',           'DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1'],
   ['reports',          'DELETE FROM reports WHERE reporter_id = ?1 OR target_user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
