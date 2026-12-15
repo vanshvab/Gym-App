@@ -97,7 +97,9 @@ function owner(){
   ok(prog,'no program trains '+OLD);
   const m=A.programMeso(prog); A.ST.mesos.push(m); A.activateMeso(m);
   /* the lifter's own correction, a note, and an import alias, by the app's writers */
-  ok(!A.exOvEdit(OLD,{name:'Cable Fly',pri:['chest'],sec:['fdelt'],eq:'cable',t:'isolation'}).err,'override refused');
+  /* The correction must differ from the catalogue to be kept: since 14 Dec (S24) the catalogue's cable fly
+     already has the front delt, so the lifter adds the biceps as well. */
+  ok(!A.exOvEdit(OLD,{name:'Cable Fly',pri:['chest'],sec:['fdelt','biceps'],eq:'cable',t:'isolation'}).err,'override refused');
   A.ST.exNotes=A.ST.exNotes||{}; A.ST.exNotes[OLD]={t:'elbows soft',d:'2025-01-01'};
   ok(A.rememberExAlias('Cable Crossover Fly',OLD),'alias refused');
   return {A,prog};
@@ -128,7 +130,7 @@ t('the plan, the override, the note and the alias follow the movement',()=>{
   const {A}=owner(); fold(A); A.normalizeExMerged();
   const plan=A.ST.mesos.find(x=>x.active);
   ok(plan.days.some(d=>d.slots.some(s=>s.exId===KEEP)),'the active plan lost the movement');
-  ok(A.ST.exOv[KEEP]&&A.ST.exOv[KEEP].sec&&A.ST.exOv[KEEP].sec[0]==='fdelt','override not under the kept id: '+JSON.stringify(A.ST.exOv[KEEP]));
+  ok(A.ST.exOv[KEEP]&&A.ST.exOv[KEEP].sec&&A.ST.exOv[KEEP].sec.join()==='fdelt,biceps','override not under the kept id: '+JSON.stringify(A.ST.exOv[KEEP]));
   is(A.ST.exNotes[KEEP],{t:'elbows soft',d:'2025-01-01'},'note: ');
   const al=Object.values(A.ST.exAliases).find(x=>x.id===KEEP);
   ok(al,'alias not on the kept id');

@@ -270,14 +270,16 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
       const r=await P.page.evaluate(()=>{
         const rows=[...document.querySelectorAll('.k-list .k-row')];
         const lit=rows.filter(rw=>[...rw.querySelectorAll('.exthumb.mt use')].some(u=>u.getAttribute('fill')==='var(--pick)'));
+        /* A movement that names no muscle (a warm-up, a stretch, jumping jacks) shows its equipment instead: nothing to light. */
+        const art=rows.filter(rw=>rw.querySelector('.exthumb .exart:not(.mtfig)')).length;
         const sprites=document.querySelectorAll('svg[id^="mtsprite-"]').length;
         const heavy=rows.filter(rw=>rw.querySelector('.exthumb').innerHTML.length>1500).length;
         const noMus=CAT.filter(e=>!(e.pri||[]).some(k=>MUS[k]))[0];
-        return {rows:rows.length,lit:lit.length,sprites,heavy,noMus:noMus?exPic(noMus,48):''};
+        return {rows:rows.length,lit:lit.length,art,sprites,heavy,noMus:noMus?exPic(noMus,48):''};
       });
       ok(r.rows>=40,'premise: a page of rows ('+r.rows+')');
       
-      ok(r.lit>=r.rows-3,'rows without their muscle lit: '+(r.rows-r.lit)+' of '+r.rows);
+      ok(r.lit>=r.rows-r.art-3,'rows without their muscle lit: '+(r.rows-r.lit-r.art)+' of '+r.rows+' ('+r.art+' name no muscle)');
       is(r.sprites,1,'the figure is put on the page once');
       is(r.heavy,0,'a row carries the drawing itself instead of pointing at it');
       if(r.noMus)ok(/exart/.test(r.noMus)&&!/mtsprite/.test(r.noMus),'a movement with no muscle shows its equipment');

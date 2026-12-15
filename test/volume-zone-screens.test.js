@@ -4,7 +4,7 @@
    real browser, on Ivan's real Hevy export, in the week of 23 Mar 2026:
 
      the zones card said "A muscle grows slowly" about Shoulders at 0 direct
-     sets (front delts 0 + 4.5 assisting). Slow growth needs direct work; with
+     sets (front delts 0 + 5.5 assisting). Slow growth needs direct work; with
      none it is too little. The row must say the group's "too little" word.
 
      the radar's spoken label listed only "not trained" and "under MEV" as
@@ -38,9 +38,10 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
     try{
       is(await p.value('ST.sessions.length'),145,'ASSUMPTION BROKEN: the real export imports 145 workouts ');
       await p.page.evaluate(()=>{if(typeof closeSheet==='function')closeSheet()});
-      /* the week on screen holds no direct shoulder set and 4.5 assisting front-delt sets */
+      /* the week on screen holds no direct shoulder set and 5.5 assisting front-delt sets: bench press 4, dumbbell
+         bench press 2 + 3 and, since flat flies count toward the front delt (S24), cable fly 2 — 11 sets × 0.5 */
       const wk=await p.value("(function(){const d=distSets(weekSessions('2026-03-23'),1);return[d.dir.fdelt||0,d.ind.fdelt||0,d.dir.sdelt||0,d.dir.rdelt||0]})()");
-      is(wk,[0,4.5,0,0],'ASSUMPTION BROKEN: shoulders that week ');
+      is(wk,[0,5.5,0,0],'ASSUMPTION BROKEN: shoulders that week ');
 
       await t(lang+': the zones card says Shoulders get too little, not "a muscle grows slowly" (0 direct sets)',async()=>{
         await p.screen("ST.settings.newDesign=false;TAB='prog';NAV=[];VWK=0;viewSet('mus.look','zones');ST.settings.distMode='group';DZ_OPEN=null",'#progvol .dz-row');
@@ -70,7 +71,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
         ok(r.m.indexOf(r.want)>=0,'front delts advice: '+JSON.stringify(r.m));
       });
 
-      await t(lang+': the column chart says front delts start with MEV, not "4.5 of 4 sets"',async()=>{
+      await t(lang+': the column chart says front delts start with MEV, not "5.5 of 4 sets"',async()=>{
         await p.screen("RADAR_OPEN=null;viewSet('mus.look','cols');VUSER=true;VSEL='fdelt'",'#progvol .vcadv');
         const r=await p.page.evaluate(()=>({got:document.querySelector('#progvol .vcadv').textContent,want:t('vol.advNone',{n:2}),
           word:document.querySelector('#progvol .vcst').textContent,low:t('dist.st.low')}));
