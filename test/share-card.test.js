@@ -14,7 +14,12 @@
         every format: the longest Ukrainian noun is the one that would spill;
      4. a card without a photo has the page colour at its edge (no stray fill);
      5. Share hands the system share sheet ONE PNG file; where the phone cannot
-        share files the picture is saved instead; a cancelled share saves nothing.
+        share files the picture is saved instead; a cancelled share saves nothing;
+     6. the fun fact's pictures are files (public/img/things, Ivan's, to come):
+        with none in the app the sheet offers no Fun fact and nothing breaks;
+        with them, the picture is fetched and decoded before the card is drawn.
+        A small transparent PNG (test/fixtures/thing-test.png) stands in for
+        his pictures, served on the app's own path.
 
      node test/share-card.test.js                                           */
 const {boot,must}=require('./probe.js');
@@ -30,11 +35,18 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
 
 (async()=>{
   for(const lang of['en','uk'])for(const theme of['dark','light']){
-    const P=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,colorScheme:theme}});
+    const P=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,colorScheme:theme,
+      serviceWorkers:'block'}});   // the stand-in pictures come by page.route, which a service worker would bypass
     if(!P){console.log('FAIL playwright is not installed');process.exit(1)}
     await P.page.evaluate(s=>{ST.settings.theme=s;save();render()},theme);
     must(await P.value('shareDark()')===(theme==='dark'),'asked for '+theme+', the page tokens say otherwise');
     const tag=lang+' '+theme;
+    /* Every picture asked for is answered with the stand-in, and counted. */
+    const asked=[];
+    await P.page.route('**/img/things/**',r=>{asked.push(new URL(r.request().url()).pathname);
+      r.fulfill({path:require('path').join(__dirname,'fixtures','thing-test.png'),contentType:'image/png'})});
+    const ART_ON="SHARE_THINGS.forEach(function(x){THINGS_ART[x.id]='png'})";
+    const ART_OFF="Object.keys(THINGS_ART).forEach(function(k){delete THINGS_ART[k]})";
 
     await t(tag+': the finish screen has the Share workout row and it opens the picture',async()=>{
       await P.screen(OPEN,'#fin_place');
@@ -61,7 +73,8 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
 
     /* A real session of the lifter's history that set a new best, so the
        record card has something true to say. */
-    const cards=await P.page.evaluate(()=>{
+    const cards=await P.page.evaluate(async on=>{
+      eval(on);
       const ss=ST.sessions.slice().sort((a,b)=>a.date<b.date?1:-1);
       let s=null,w=null;
       for(const x of ss){const v=shareWorkout(x,60);if(v&&v.hero){s=x;w=v;break}}
@@ -69,8 +82,9 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       const photo=document.createElement('canvas');photo.width=600;photo.height=800;
       const pc=photo.getContext('2d');pc.fillStyle='#777';pc.fillRect(0,0,600,800);
       const out=[], fact=shareFact(s), SIZE={story:[360,640],post:[360,450],square:[360,360]};
+      const art=await shareArtLoad(fact.day.id);
       for(const kind of['photo','best','fact'])for(const fmt of['story','post','square'])for(const img of(kind==='photo'?[null,photo]:[null])){
-        const cv=shareWorkoutCanvas({kind,fmt,data:w,fact,img,title:w.title});
+        const cv=shareWorkoutCanvas({kind,fmt,data:w,fact,img,art,title:w.title});
         const c=cv.getContext('2d'), px=c.getImageData(3,3,1,1).data;
         const ref=document.createElement('canvas').getContext('2d');ref.fillStyle=shareColors().bg;ref.fillRect(0,0,1,1);
         const bg=ref.getImageData(0,0,1,1).data;
@@ -78,7 +92,8 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
           edge:[px[0],px[1],px[2]].join(','),bg:[bg[0],bg[1],bg[2]].join(',')});
       }
       return{date:s.date,out};
-    });
+    },ART_ON);
+    await P.page.evaluate(ART_OFF);
     await t(tag+': nine cards from a real workout, each at its size with nothing out of place',async()=>{
       ok(!cards.none,'no session of the seeded history set a new best');
       ok(cards.out.length===12,'drew '+cards.out.length+' cards');
@@ -92,18 +107,55 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
     });
 
     await t(tag+': every object in every form of its count fits the fact card in every format',async()=>{
-      const bad=await P.page.evaluate(()=>{
-        const s=ST.sessions[0], w=shareWorkout(s,60), out=[];
+      const bad=await P.page.evaluate(async on=>{
+        eval(on);
+        const s=ST.sessions[0], w=shareWorkout(s,60), out=[], art=await shareArtLoad('elephant');
         SHARE_THINGS.forEach(x=>[1,1.5,3,7,18].forEach(n=>['story','post','square'].forEach(fmt=>{
           const day={id:x.id,kg:x.kg,fam:x.fam,n,shown:n,exact:true,total:Math.round(x.kg*n)};
           const fact={day,year:Object.assign({},day,{shown:18}),yearKg:day.total*12,lead:2};
-          const cv=shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact});
+          const cv=shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact,art});
           const o=(cv.shareOverflow||[]).concat((cv.shareCut||[]).filter(x=>/\d[\s,.]?…$/.test(x)));
           if(o.length)out.push(x.id+' ×'+n+' '+fmt+': '+JSON.stringify(o));
         })));
         return out;
-      });
+      },ART_ON);
+      await P.page.evaluate(ART_OFF);
       ok(!bad.length,bad.length+' cards spill: '+bad.slice(0,6).join('; '));
+    });
+
+    await t(tag+': with no pictures in the app the sheet offers no Fun fact, and a Fun fact chosen before draws the photo card',async()=>{
+      await P.page.evaluate(ART_OFF);
+      await P.screen(OPEN,'#fin_place');
+      await P.page.evaluate(()=>viewSet('share.kind','fact'));
+      await P.tap('#sharefinrow');
+      await P.page.waitForFunction(()=>{const i=document.querySelector('#scrim .sharefinimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:8000});
+      const r=await P.value("({chips:[...document.querySelectorAll('#scrim .k-chip')].map(function(b){return (b.getAttribute('onclick')||'').slice(0,24)}),kind:shareFinSpec().kind,can:shareFinSpec().can.fact})");
+      ok(!r.chips.some(c=>c.indexOf("shareFinKind('fact'")===0),'a Fun fact chip with no picture to show: '+JSON.stringify(r.chips));
+      ok(r.chips.some(c=>c.indexOf("shareFinKind('photo'")===0),'the card chips are not there at all');
+      ok(r.kind==='photo'&&r.can===false,'the sheet draws '+r.kind);
+      ok(P.clean(),'page errors: '+P.errors.join(' | '));
+      await P.page.evaluate(()=>{viewSet('share.kind','photo');closeSheet();NAV=[];render()});
+    });
+    await t(tag+': with pictures, Fun fact opens at once and its picture is fetched from img/things before the card is drawn',async()=>{
+      await P.page.evaluate(ART_ON);
+      await P.screen(OPEN,'#fin_place');
+      asked.length=0;
+      await P.page.evaluate(()=>{viewSet('share.kind','fact');Object.keys(SHARE_ART_IMG).forEach(function(k){delete SHARE_ART_IMG[k]})});
+      await P.page.evaluate(()=>shareFinSheet());
+      ok(await P.page.$('#scrim #sharefinbox'),'the sheet did not open at once');
+      await P.page.waitForFunction(()=>{const i=document.querySelector('#scrim .sharefinimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:8000});
+      const r=await P.page.evaluate(()=>{const s=shareFinSpec();
+        const on=[...document.querySelectorAll('#scrim .k-chip.on')].map(b=>b.getAttribute('onclick')||'');
+        return{kind:s.kind,id:s.fact.day.id,chip:on.some(c=>c.indexOf("shareFinKind('fact'")===0)}});
+      ok(r.kind==='fact'&&r.chip,'the sheet is not on Fun fact: '+JSON.stringify(r));
+      /* The picture on the card is the file at the app's own path (the stand-in is 128 px). The
+         browser may answer a picture it already holds from memory, so the file is checked, not the request. */
+      const src=await P.page.evaluate(()=>{const a=SHARE_SPEC.art;return a&&{p:new URL(a.currentSrc||a.src).pathname,w:a.naturalWidth}});
+      ok(src&&src.p==='/img/things/'+r.id+'.png'&&src.w===128,'the picture of '+r.id+' is not the file: '+JSON.stringify(src));
+      const over=await P.page.evaluate(()=>{const s=SHARE_SPEC;const cv=shareWorkoutCanvas(s);return{art:!!s.art,over:cv.shareOverflow}});
+      ok(over.art&&!over.over.length,'the card was drawn without its picture: '+JSON.stringify(over));
+      ok(P.clean(),'page errors: '+P.errors.join(' | '));
+      await P.page.evaluate(a=>{viewSet('share.kind','photo');closeSheet();NAV=[];render();eval(a)},ART_OFF);
     });
 
     if(lang==='en'&&theme==='dark'){

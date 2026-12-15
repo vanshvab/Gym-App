@@ -14,8 +14,9 @@
         least three objects that fit 1–20 times;
      3. the same workout tells the same fact; two workouts in a row of the real
         history do not tell the same object when another fits;
-     4. every object has a drawing, both languages in its noun and its note,
-        and a source row naming its constant;
+     4. an object is offered only when its picture is in the app
+        (data/body-things-art.js, public/img/things/), and the list and the
+        folder agree; every object has both languages and a source row;
      5. the record card's numbers are the real sets: the heaviest set of the
         workout against the heaviest before it.
 
@@ -27,7 +28,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js',
   'domain/stimulus.js','domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js',
   'domain/training.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js',
   'domain/endur-stats.js','domain/import-formats.js','domain/imports.js','data/import.js','data/hevy.js',
-  'domain/share-things.js','data/strings/share.js','data/strings/lift.js'];
+  'data/body-things-art.js','domain/share-things.js','data/strings/share.js','data/strings/lift.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Set,Map,RegExp,Intl,isNaN,isFinite,Error,parseFloat,parseInt,
@@ -37,7 +38,7 @@ function boot(){
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   const names=[...src.matchAll(/^(?:const|let|function|async function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);
   vm.runInContext(src+'\n;globalThis.__api={'+[...new Set(names)].map(n=>n+':typeof '+n+"!=='undefined'?"+n+':undefined').join(',')+
-    ',get ST(){return ST},get STR(){return STR}};',ctx);
+    ',get ST(){return ST},get STR(){return STR},get THINGS_ART(){return THINGS_ART}};',ctx);
   return ctx.__api;
 }
 let pass=0,fail=0;
@@ -50,6 +51,13 @@ const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-
 ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
 const SS=A.ST.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
 ok(SS.length>=20,'the fixture carried only '+SS.length+' sessions');
+/* The list of pictures as it is in the app (data/body-things-art.js). The
+   arithmetic below is about the objects themselves, so for it every object is
+   given a picture; the tests of what is OFFERED set the list they mean. */
+const SHIPPED=Object.assign({},A.THINGS_ART);
+function artOnly(ids){Object.keys(A.THINGS_ART).forEach(k=>delete A.THINGS_ART[k]);ids.forEach(id=>{A.THINGS_ART[id]='png'})}
+const ALL=A.SHARE_THINGS.map(x=>x.id);
+artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
 const MASS={barbell:20,plate:25,labrador:32,grizzly:187,piano:480,polarbear:500,cow:680,helicopter:683,cessna:762,
@@ -93,7 +101,7 @@ t('every count fits 1 to 20 times: an object 21 times over is not offered',funct
   ok(f.indexOf('elephant')>=0,'6 elephants not offered');
 });
 
-t('coverage: every total from 100 kg to 50,000 t has at least three objects that fit',function(){
+t('coverage, once every picture is in: every total from 100 kg to 50,000 t has at least three objects that fit',function(){
   const thin=[];
   for(let e=2;e<=7.7;e+=0.01){            // 10^2 kg … 10^7.7 kg ≈ 50,100 t
     const kg=Math.pow(10,e), n=A.shareFits(kg).length;
@@ -131,13 +139,42 @@ t('the fact is the session tonnage divided by the mass, and the year adds this y
   is(f.yearKg,Math.round(year));
 });
 
-t('every object has a drawing, both languages and a source row',function(){
-  const art=fs.readFileSync(path.join(ROOT,'ui','share-art.js'),'utf8');
+t('an object without its picture is never offered (Ivan will upload them; until then a gap, never a broken card)',function(){
+  artOnly(['elephant']);
+  try{
+    /* 12,450 kg: elephant 2.075 fits; rhino, car, hippo would too, but have no picture */
+    const f=A.shareFits(12450).map(x=>x.id);
+    is(f,['elephant']);
+    is(A.sharePick(12450,'s1',null).id,'elephant');
+    is(A.shareFits(150).length,0);
+    is(A.sharePick(150,'s1',null),null);
+    /* the catalogue still knows them all: what the card can say once the pictures are in */
+    ok(A.shareFits(12450,true).length>=4,'the catalogue lost objects');
+    artOnly([]);
+    const facts=SS.slice(-30).map(x=>A.shareFact(x));
+    ok(facts.every(x=>x===null),'with no picture a fact was still told');
+  }finally{artOnly(ALL)}
+});
+t('with the pictures in the app now, every fact of the real history names an object that has one',function(){
+  artOnly(Object.keys(SHIPPED));
+  try{
+    const bad=SS.map(x=>A.shareFact(x)).filter(f=>f&&(!SHIPPED[f.day.id]||(f.year&&!SHIPPED[f.year.id])));
+    is(bad.length,0,'facts naming an object without a picture');
+  }finally{artOnly(ALL)}
+});
+t('the list of pictures and the folder agree: every listed picture is there, every picture there is listed',function(){
+  const dir=path.join(__dirname,'..','public','img','things');
+  const files=fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>!f.startsWith('.')):[];
+  const listed=Object.keys(SHIPPED).map(id=>id+'.'+SHIPPED[id]).sort();
+  is(files.sort(),listed,'public/img/things against data/body-things-art.js');
+  Object.keys(SHIPPED).forEach(id=>ok(ALL.indexOf(id)>=0,id+' is not an object of the card'));
+});
+
+t('every object has both languages and a source row',function(){
   const reg=fs.readFileSync(path.join(__dirname,'..','docs','science','sources.md'),'utf8');
   const dom=fs.readFileSync(path.join(ROOT,'domain','share-things.js'),'utf8');
   const miss=[];
   A.SHARE_THINGS.forEach(x=>{
-    if(!new RegExp('\\n  '+x.id+":'M").test(art))miss.push(x.id+': no drawing');
     ['thing.','what.'].forEach(k=>{
       const e=A.STR['share.'+k+x.id];
       if(!e||!e.en||!e.uk)miss.push(x.id+': no '+k+' in both languages');

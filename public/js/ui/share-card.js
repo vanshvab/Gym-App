@@ -353,17 +353,52 @@ function shareCardPhoto(L,c,col,spec,W,H,dark){
   const rows=Math.min(d.bests.length,fmt==='story'?2:1);
   y-=rows*32;
   shareBestRows(L,c,col,d,y,rows,onDark);
-  y-=8+58;
-  shareTiles(L,c,col,d,y,onDark);
-  y-=14;
+  /* With no photo, the workout's big numbers fill the top of the card, so the
+     tiles would say them twice and the minutes are not repeated under the name. */
+  if(img){y-=8+58;shareTiles(L,c,col,d,y,onDark);y-=14}
+  else y-=rows?16:0;
   c.fillStyle=onDark?'#B4B4BC':col.fg3;c.font=shareFont(13,500);
-  const sub=[d.place,d.min?t('share.min',{n:d.min}):''].filter(Boolean).join(' · ');
+  const sub=[d.place,img&&d.min?t('share.min',{n:d.min}):''].filter(Boolean).join(' · ');
   if(sub){shareText(L,c,sub,L.left,y,L.right-L.left);y-=24}
   c.fillStyle=onDark?'#F5F5F7':col.fg;c.font=SHARE_BRAND.replace('{px}',fmt==='square'?22:28).replace('700','800');
   /* A long name takes a second line rather than an ellipsis. */
   const tl=shareWrap(c,title,L.right-L.left,2), lh=fmt==='square'?26:32;
   for(let i=tl.length-1;i>=0;i--){shareText(L,c,tl[i],L.left,y,L.right-L.left);if(i)y-=lh}
   if(img&&!dark&&y-28<top-30)L.over.push('photo-overlap');
+  if(!img){const end=shareStats(L,c,col,d,fmt);if(end>y-(fmt==='square'?40:48))L.over.push('stats-overlap')}
+}
+/* The workout's numbers, large, at the top of a card with no photo (the
+   coordinator's call, 15 Dec: not an empty two thirds). A story stacks them,
+   a post or a square puts them side by side. Returns where they end. */
+function shareStats(L,c,col,d,fmt){
+  const st=[[t('share.vol'),shareKgText(d.vol),t('share.kg')]];
+  if(d.min)st.push([t('share.time'),fmtNum(d.min),t('share.minUnit')]);
+  st.push([t('share.sets'),String(d.sets),'']);
+  const W=L.right-L.left;
+  let y=L.top+(fmt==='square'?36:fmt==='post'?44:64);
+  if(fmt==='story'){
+    st.forEach(function(v){
+      c.fillStyle=col.fg3;c.font=shareFont(11,600);shareText(L,c,v[0].toUpperCase(),L.left,y,W);
+      c.fillStyle=col.fg;c.font=SHARE_BRAND.replace('{px}',54).replace('700','800');
+      const w=shareNum(L,c,v[1],L.left,y+58,W-60);
+      if(v[2]){c.fillStyle=col.fg3;c.font=shareFont(18,600);shareText(L,c,v[2],L.left+w+8,y+58,W-w-8)}
+      y+=58+30;
+    });
+    return y-30;
+  }
+  /* A post or a square: the volume on its own line, the rest side by side under it. */
+  const big=fmt==='square'?38:44, px=fmt==='square'?26:30, gap=10;
+  const one=function(v,x,y,cw,size){
+    c.fillStyle=col.fg3;c.font=shareFont(10,600);shareText(L,c,v[0].toUpperCase(),x,y,cw);
+    c.fillStyle=col.fg;c.font=SHARE_BRAND.replace('{px}',size).replace('700','800');
+    const w=shareNum(L,c,v[1],x,y+size+6,cw-(v[2]?24:0));
+    if(v[2]){c.fillStyle=col.fg3;c.font=shareFont(size>30?15:11,600);shareText(L,c,v[2],x+w+5,y+size+6,cw-w-5)}
+  };
+  one(st[0],L.left,y,W,big);
+  y+=big+6+(fmt==='square'?24:32);
+  const rest=st.slice(1), cw=(W-gap*(rest.length-1))/rest.length;
+  rest.forEach(function(v,i){one(v,L.left+i*(cw+gap),y,cw,px)});
+  return y+px+6;
 }
 function shareLine(c,col,pts,x,y,w,h){
   if(pts.length<2)return;
@@ -442,7 +477,8 @@ function shareCardFact(L,c,col,spec,W,H){
   /* The drawings: as many as the count, in rows, between the volume line and the number. */
   const box={x:L.left,y:y+16,w:L.right-L.left,h:b-(y+16)};
   if(box.h<24)L.over.push('art-no-room');
-  else sharePaintArt(c,p.id,p.shown,box,col.acc);
+  else if(spec.art)sharePaintArt(c,spec.art,p.shown,box);
+  else L.over.push('art-missing');
 }
 /* Fine print may take two lines; past that it is cut. */
 function shareWrap(c,s,max,n){
@@ -540,6 +576,9 @@ async function shareFinSheet(){
     '<p class="k-sub sharenote">'+esc(t('share.noteWorkout'))+'</p>'+
     '<div class="row sharebar">'+uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),'shareGo()','primary grow')+'</div>');
   if(typeof hydratePhotos==='function')hydratePhotos();
+  /* The fun fact's picture is decoded before the card is drawn; if it cannot
+     be read (it is in the app, so only a broken file), the photo card is drawn. */
+  if(spec.kind==='fact'){spec.art=await shareArtLoad(spec.fact.day.id);if(!spec.art)spec.kind='photo'}
   spec.img=await shareFinImg(spec);
   const blob=await shareBlob(spec);
   if(n!==SHARE_FIN_N)return;

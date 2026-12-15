@@ -80,10 +80,18 @@ const SHARE_FIT_MAX=20;
 const SHARE_LEADS=3;   // @source S109
 
 /* The objects a total fits, lightest first: {id, kg, fam, n}. */
-function shareFits(total){
+/* An object is offered only when its picture is in the app
+   (data/body-things-art.js, written by scripts/things-import.js): the card
+   never draws a gap. `all` asks about the whole list, pictures or not — what
+   the card will be able to say once every picture is there. */
+function shareHasArt(id){
+  return typeof THINGS_ART==='object'&&!!THINGS_ART&&!!THINGS_ART[id];
+}
+function shareFits(total,all){
   const t=+total||0;
   if(!(t>0))return[];
-  return SHARE_THINGS.map(x=>Object.assign({n:t/x.kg},x)).filter(x=>x.n>=1&&x.n<=SHARE_FIT_MAX);
+  return SHARE_THINGS.filter(x=>all||shareHasArt(x.id))
+    .map(x=>Object.assign({n:t/x.kg},x)).filter(x=>x.n>=1&&x.n<=SHARE_FIT_MAX);
 }
 /* A count as the card says it: halves below ten (2.5 elephants), whole
    numbers from ten up. `exact` when the rounding changed nothing. */

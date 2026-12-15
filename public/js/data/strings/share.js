@@ -34,6 +34,8 @@ strings('share',{
   sets:       ['Sets','Сети'],
   bests:      ['Bests','Рекорди'],
   min:        ['{n} min','{n} хв'],
+  minUnit:    ['min','хв'],
+  time:       ['Time','Час'],
   kg:         ['kg','кг'],
   set:        ['{w} kg × {r}','{w} кг × {r}'],
   est:        ['Estimated 1RM {kg} kg','Оцінка 1ПМ {kg} кг'],

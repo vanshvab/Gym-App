@@ -105,7 +105,12 @@
     opens a sheet: card Photo (A) / New best (C) / Fun fact (D), format 9:16 / 4:5 / 1:1, which photo. Choices are
     view keys `share.kind`, `share.fmt`, `share.photo`. The sheet opens at once; the picture goes in when drawn.
   - D: `domain/share-things.js`, 33 objects with sourced masses (S77–S108, S110), counted 1–20 times
-    (`SHARE_FIT_MAX`, S109); every total from 100 kg to 50,000 t has at least three. Silhouettes: `ui/share-art.js`.
+    (`SHARE_FIT_MAX`, S109); with every picture in, every total from 100 kg to 50,000 t has at least three.
+  - D's pictures are files (Ivan rejected the drawn ones, 15 Dec: «Всі ці жахливі. Я завантажу пізніше»):
+    `node scripts/things-import.js <folder>` checks and puts them in `public/img/things/` and writes
+    `data/body-things-art.js`. An object with no picture is never offered; with none, the Fun fact chip is not
+    shown. Today there are none.
+  - The photo card with no photo shows the workout's big numbers (volume, time, sets) at the top.
   - Body weight is on no card, so there is no switch for it. The feed post is left out: the workout already
     posts itself (cloudPush), and photos cannot go to the feed yet.
   - Tests: `test/share-things.test.js`, `test/share-card.test.js`; rows in state-persists, ia-map, the lint sweep
@@ -113,12 +118,13 @@
 
 ## Open
 
-- Share: B (level and percentile) ships later; pictures only. Objects: 33 now; next pass toward 40–60 (yacht,
-  ferry, tram, fire truck, Big Ben bell), each needs a mass from its maker or a museum. Every mass was found by web
-  search, not opened from here: someone should open the pages (rows S77–S110 say so).
+- Share: Ivan's 33 pictures (spec: names = SHARE_THINGS ids, transparent, square, ≥512 px) → run things-import.js,
+  then `node test/ui-inventory.test.js --grow` for the Fun fact chip and `node test/ia-map.test.js --write`.
+- Share: B (level and percentile) ships later; pictures only. Objects: 33 now; next pass toward 40–60.
+- Share: every mass (S77–S110) was found by web search; the source hosts (nasa.gov, nps.gov, sandiegozoo.org and
+  the rest) do not resolve from these sessions, so none was opened. Open them before the pictures go in.
 - Share: the finish screen is not in the layout-lint sweep; added, it shows 22 earlier violations (soreness chips
   38 px, body-map switch, a bento caption) — training zone.
-- Share: the photo card with no photo leaves the top of a story empty — ask Ivan.
 
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.

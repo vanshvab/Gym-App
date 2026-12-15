@@ -5664,13 +5664,6 @@
   "block": "share workout",
   "view": "як є"
  },
- "sheet:share workout|button|Fun fact": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "finish",
-  "block": "share workout",
-  "view": "як є"
- },
  "sheet:share workout|button|Photo": {
   "tab": "train",
   "mode": "gym",
