@@ -128,6 +128,53 @@ t('a word, a number or a long string is not a reaction', async () => {
   is((await W.call('POST', 'messages/react', { id: rec, emoji: '🔥' })).status, 401, 'no session');
 });
 
+t('a message I reported is out of my reach: I cannot react to it, and the other person\'s message stays as it was', async () => {
+  const { W, ivan, dm, rec } = await stand();
+  const rp = await W.call('POST', 'reports', { kind: 'message', id: rec, reason: 'spam' }, ivan);
+  ok(rp.status === 200, 'report: ' + rp.status + ' ' + JSON.stringify(rp.data));
+  const r = await W.call('POST', 'messages/react', { id: rec, emoji: '🔥' }, ivan);
+  is([r.status, r.data.error], [404, 'react.gone']);
+  is(W.DB.db.prepare('SELECT COUNT(*) c FROM reactions').get().c, 0);
+  is((await W.call('POST', 'messages/react', { id: rec, emoji: '👍' }, dm)).status, 200, 'its author still can');
+});
+
+t('a block refuses a reaction even where a friends row was left behind', async () => {
+  const { W, ivan, dm, rec } = await stand();
+  /* the block written straight into the table, the friendship left as it was:
+     the server must not lean on the block having ended the friendship */
+  W.DB.db.prepare('INSERT INTO blocks (user_id, blocked_id, created_at) VALUES (?, ?, ?)').run(ivan.id, dm.id, Date.now());
+  for (const who of [dm, ivan]) {
+    const r = await W.call('POST', 'messages/react', { id: rec, emoji: '🔥' }, who);
+    is([r.status, r.data.error], [403, 'react.friends'], who.handle);
+  }
+  is(W.DB.db.prepare('SELECT COUNT(*) c FROM reactions').get().c, 0);
+});
+
+t('a suspended account cannot react, as it cannot write a message', async () => {
+  const { W, dm, rec } = await stand();
+  W.DB.db.prepare("INSERT INTO mod_actions (id, user_id, action, reason, created_at, until) VALUES ('s1', ?, 'suspend', 'spam', ?, ?)")
+    .run(dm.id, Date.now(), Date.now() + 7 * 86400000);
+  const r = await W.call('POST', 'messages/react', { id: rec, emoji: '🔥' }, dm);
+  is([r.status, r.data.error], [403, 'mod.suspended']);
+  is(W.DB.db.prepare('SELECT COUNT(*) c FROM reactions').get().c, 0);
+});
+
+t('reactions are rate-limited: 120 an hour per person, the 121st is refused, a friend is not held by it', async () => {
+  const { W, ivan, dm, rec, wow } = await stand();
+  const base = Date.now() - 3600000;   // every answer older than the last, so each one is a real write
+  for (let i = 0; i < 120; i++) {
+    const r = await W.call('POST', 'messages/react', { id: i % 2 ? rec : wow, emoji: i % 3 ? '🔥' : '👍', at: base + i }, ivan);
+    if (r.status !== 200) throw new Error('reaction ' + (i + 1) + ': ' + r.status + ' ' + JSON.stringify(r.data));
+  }
+  const over = await W.call('POST', 'messages/react', { id: rec, emoji: '😂' }, ivan);
+  is([over.status, over.data.error], [429, 'react.many']);
+  is(await seen(W, dm, 'ivan', rec), [['ivan', '🔥', false]], 'the refused one changed nothing');
+  is((await W.call('POST', 'messages/react', { id: rec, emoji: '👍' }, dm)).status, 200, 'Dmytro has his own allowance');
+  /* an hour later the allowance is back */
+  W.DB.db.prepare("UPDATE social_hits SET at = at - 3600001 WHERE kind = 'react'").run();
+  is((await W.call('POST', 'messages/react', { id: rec, emoji: '😂' }, ivan)).status, 200, 'after an hour');
+});
+
 t('erasing an account takes its reactions and the reactions on its messages; the bystander\'s other reactions stay', async () => {
   const { W, ivan, dm, ol, rec, wow } = await stand();
   await W.call('POST', 'messages', { to: 'olena', body: 'Gym at 6?' }, ivan);
