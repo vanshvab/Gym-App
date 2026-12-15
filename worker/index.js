@@ -1419,9 +1419,15 @@ const ROUTES = checkRoutes([
          (SELECT COUNT(*) FROM invite_guests g JOIN invites i ON i.id=g.invite_id
             WHERE g.user_id=?1 AND g.status='pending' AND i.cancelled_at IS NULL AND i.starts_at>?2) AS invites`
     ).bind(me.id, now()).first();
+    /* The preview is held to what the count and the thread show: a message
+       from a current friend, not blocked either way, not reported or held. */
+    await safetyTables(env);
     const last = await env.DB.prepare(
       `SELECT m.id, m.body, m.created_at, u.handle, u.name FROM messages m JOIN users u ON u.id=m.from_id
-       WHERE m.to_id=?1 AND m.read_at IS NULL ORDER BY m.created_at DESC LIMIT 1`
+       WHERE m.to_id=?1 AND m.read_at IS NULL
+         AND m.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')
+         AND ${notBlockedSql('m.from_id', '?1')} AND ${notHiddenSql('message', 'm.id', 'm.from_id', '?1')}
+       ORDER BY m.created_at DESC LIMIT 1`
     ).bind(me.id).first();
     await env.DB.prepare('UPDATE users SET last_seen=?1 WHERE id=?2').bind(now(), me.id).run().catch(() => {});
     return json({
