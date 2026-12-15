@@ -14,7 +14,8 @@
    added in: it did, and the sheet called triceps "past MRV" on 24 when the
    week held 17 direct sets against 18 (algorithm audit A1, P0-1).
    Warm-ups, sets marked odd and movements that are not hypertrophy volume
-   (cardio, timed work) count nothing. A set is planned when it is in the
+   (cardio, a timed block such as a warm-up) count nothing; a hold — a plank,
+   a hang — is a set like any other (exCountsVolume). A set is planned when it is in the
    workout, done when it is ticked with reps.
 
    The week is the plan's week (the sessions logged in this block week), or,

@@ -6,8 +6,9 @@
    already approved, with decimal commas. */
 strings('coach',{
   /* counts and small pieces reused across the notes */
-  groups:      {en:{one:'{n} muscle group',other:'{n} muscle groups'},
-                uk:{one:'{n} група м’язів',few:'{n} групи м’язів',many:'{n} груп м’язів',other:'{n} групи м’язів'}},
+  /* it counts muscles (side delts, calves), not groups (audit T18) */
+  groups:      {en:{one:'{n} muscle',other:'{n} muscles'},
+                uk:{one:'{n} мʼяз',few:'{n} мʼязи',many:'{n} мʼязів',other:'{n} мʼяза'}},
   sets:        {en:{one:'{n} set',other:'{n} sets'},
                 uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сету'}},
   e1rmChange:  ['{from} → {to} kg', '{from} → {to} кг'],
