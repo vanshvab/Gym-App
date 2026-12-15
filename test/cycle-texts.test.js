@@ -78,10 +78,12 @@ const textOf=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
     ok(/^25\s?–\s?29 Apr 5 days$/.test(rows[0]),'the open period with its logged end reads "25–29 Apr 5 days": '+rows[0]);
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('Settings says the cycle calendar is in Health in the new design and a tile in Strategy in the old one, and has the way in',async()=>{
-    const s=await pr.value(`(function(){ST.settings.newDesign=true;const a=cycleWhereNote();ST.settings.newDesign=false;const b=cycleWhereNote();ST.settings.newDesign=true;return[a,b]})()`);
+  /* one design since 15 Dec (Ivan: «старого дизайну не повинно бути взагалі ні в кого»): a newDesign false left
+     from an old phone no longer sends the note to a Strategy tile */
+  await test('Settings says the cycle calendar is in Health, whatever newDesign holds, and has the way in',async()=>{
+    const s=await pr.value(`(function(){const a=cycleWhereNote();ST.settings.newDesign=false;const b=cycleWhereNote();ST.settings.newDesign=true;return[a,b]})()`);
     has(s[0],/in Health/);hasnt(s[0],/Strategy/);
-    has(s[1],/tile in Strategy/);
+    has(s[1],/in Health/);hasnt(s[1],/Strategy/);
     await pr.page.evaluate(()=>{setSheet()});await pr.page.waitForTimeout(150);
     has(await pr.value(`document.querySelector('#scrim').innerText`),/The cycle calendar is in Health/,'Settings sheet in the new design');
     ok(await pr.value(`!!document.querySelector('#scrim [data-cycle="settings"]')`),'Settings has no row that opens the Cycle screen');
