@@ -74,7 +74,7 @@ t('N8: the start rule is the engine\'s — 7 days of food in the last 14, 2 weig
 });
 t('N8: no screen of this zone carries one of the four old rules any more',()=>{
   const R=path.join(__dirname,'..','public','js');
-  ['ui/screen-food.js','ui/screen-strategy.js','data/strings/food.js','domain/nutrition.js'].forEach(f=>{
+  ['ui/screen-food.js','ui/screen-strategy.js','ui/screen-wizard.js','data/strings/food.js','domain/nutrition.js'].forEach(f=>{
     const s=fs.readFileSync(path.join(R,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');   // comments may quote the old rules
     [/two weeks of (logged food|weigh-ins)/,/two of weigh-ins/,/тиждень (записаної )?їжі й (чотири|два тижні)/,/два тижні (записаної їжі|зважувань)/,
      /чотирьох зважувань/,/7\+ днів записаної/].forEach(re=>ok(!re.test(s),f+' still says '+re));
@@ -105,6 +105,7 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
     an:await p.value(text('insights(checkIn())')),
     bar:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());var b=d.querySelectorAll('.mfill');return b[b.length-1].style.background})()"),
     bal:await p.value('energyBalance()'),
+    spark:await p.value("(function(){var d=document.createElement('div');d.innerHTML=insights(checkIn());return d.querySelector('polyline').getAttribute('points').trim().split(/\\s+/).length})()"),
     due:await p.value("(function(){NAV=[];TAB='food';render();var b=document.querySelector('button[onclick=\"checkInSheet()\"]');return b?b.textContent:null})()"),
     phase:await p.value(text('phaseCard(null)')),
     pgms:await p.value("(function(){var d=document.createElement('div');d.innerHTML=stratProgram();return [].map.call(d.querySelectorAll('.pgms'),function(x){return x.textContent})})()")};
@@ -123,6 +124,10 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
   T('N3: the check-in card on the diary says the targets come from 28 days of expenditure',()=>{
     ok(m.due,'precondition: the check-in is due and its card is drawn');
     ok(/from 28 days of expenditure/.test(m.due)&&!/14 days/.test(m.due),m.due);
+  });
+  T('N3: the Expenditure chart draws the 28 days its label names, one point per day of food',()=>{
+    /* 28 logged days in the 28-day window → 28 points (it drew the last 14) */
+    is(m.spark,28);
   });
   T('N14: a surplus is not drawn amber: the balance bar is neutral without a target',()=>{
     ok(m.bal&&m.bal.diff>0,'precondition: a surplus ('+(m.bal&&m.bal.diff)+')');
@@ -166,14 +171,16 @@ const text=html=>"(function(){var d=document.createElement('div');d.innerHTML="+
   /* N8 on Strategy, before any target: a fresh install with his weigh-ins only */
   await p.value("(function(){ST.food.goals={kcal:0,p:0,c:0,f:0};ST.food.checkins=[];return 1})()");
   n6.prog=await p.value(text('stratProgram()'));n6.cks=await p.value(text('stratCheckins()'));
+  n6.wiz=await p.value(text('wizDone()'));
   await p.close();
   T('N6: the protein button shows the ratio in force, 195 / 83.3 = 2.3 g/kg, not the level\'s 2.2',()=>{
     is(n6.lvl,2.2,'precondition: the level on a cut is 2.2');
     is(n6.btn.replace(/\s+/g,' ').trim(),'Protein · 2.3 g/kg');
   });
-  T('N8: Strategy\'s empty week and empty check-in list say the same rule',()=>{
+  T('N8: Strategy\'s empty week, empty check-in list and the wizard\'s last step say the same rule',()=>{
     const r=/The model starts once the last 14 days hold 7 days of logged food, 2 weigh-ins in each half of them and one more on or before the first day\./;
     ok(r.test(n6.prog),n6.prog);ok(r.test(n6.cks),n6.cks);
+    ok(r.test(n6.wiz),'the wizard\'s last step: '+n6.wiz);
   });
   tests.forEach(([n,f])=>t(n,f));
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

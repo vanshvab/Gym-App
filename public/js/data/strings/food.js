@@ -647,6 +647,8 @@ strings('food',{
   /* Strategy: the sentences around the model's start rule (audit N8) */
   stratNoWeek:  ['There is no week yet: until the engine has measured your expenditure there is nothing to lay out.', 'Тижня ще немає: поки рушій не виміряв витрати, розкладати нема чого.'],
   stratLogIt:   ['Log food and weigh in.', 'Записуй їжу і зважуйся.'],
+  /* the wizard's last step with no targets yet (ui/screen-wizard.js) */
+  wizSaved:     ['The phase is saved. The targets arrive when the engine first measures your expenditure.', 'Фазу збережено. Цілі зʼявляться, коли рушій уперше виміряє витрати.'],
   srcEst:       ['This is an estimate for now: the model will measure your real expenditure.', 'Поки що це оцінка: справжні витрати модель виміряє.'],
   whyEstTdee:   ['A starting estimate from weight, height, age and sex (Mifflin–St Jeor × 1.55 — training several times a week and daily walking). Then the model replaces it with a real measurement.',
                  'Стартова оцінка з ваги, зросту, віку й статі (Mifflin–St Jeor × 1,55 — тренування кілька разів на тиждень і щоденна ходьба). Потім модель замінить її справжнім виміром.'],

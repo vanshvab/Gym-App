@@ -1315,7 +1315,7 @@ function insights(ck){
      model would use now. */
   const se=ck&&ck.noise?fnum(ck.noise.tdeeSe):0, win=e?e.days:usableWindow();
   h+=e ? insightCard(esc(t('food.expTitle')),esc(se?t('food.expDaysSe',{n:win,se:se}):t('food.expDays',{n:win})),
-        spark(measureNeeds(14).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
+        spark(measureNeeds(win).fed.slice().reverse(),'var(--hi)'),fnum(e.tdee),esc(t('food.kcalDay')))
       : insightCard(esc(t('food.expTitle')),esc(t('food.expDays',{n:win})),'<div class="tiny dim">'+(measureNeedsText().map(esc).join(' ')||esc(measureRuleText()))+'</div>','—','');
 
   h+=tw.length>1 ? insightCard(esc(t('food.trendTitle')),esc(t('food.trendSpan')),spark(tw,'var(--signal)'),fmtNum(fnum(tw[tw.length-1],2)),esc(t('food.kgU')))
