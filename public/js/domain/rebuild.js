@@ -35,7 +35,11 @@
       a session — the ceilings the library is written to. A day over the limit
       first sends small-muscle work to a lighter day. Only if the week
       genuinely cannot hold the work are sets removed, and then from the
-      muscles with the most room above their MEV, never below it. If even that
+      muscles with the most room above their MEV, never below it. Room is
+      counted on the muscle's WHOLE week — its direct sets plus half a set for
+      every set it assists in (volFrac, training.js; Pelland 2025, S20) — so
+      biceps already worked by the rows and pulldowns give way before calves
+      and side delts, which nothing else trains (Ivan, 15 Dec: «Так»). If even that
       is not enough (two days cannot hold growth volume for the whole body),
       muscles go to maintenance — and the report names every one of them. The
       rebuild never does that quietly.
@@ -74,7 +78,9 @@ function splitNames(split){
 }
 /* The lowest a muscle may be trimmed to while the week still "holds":
    its MEV if the plan had it growing, what it had if the plan was only
-   maintaining it. Never under two sets while there were two to keep. */
+   maintaining it. Never under two sets while there were two to keep.
+   Both floors are read on the fractional week (fracWeek below): `had` is what
+   the plan gave the muscle, direct plus half of each assisting set. */
 function holdFloor(k,had){
   const L=MUS[k]; if(!L)return Math.min(had,2);
   if(had>=L.mev)return Math.max(L.mev,Math.min(had,2));
@@ -87,6 +93,17 @@ function lastFloor(k,had){
   return Math.min(had,Math.max(L.mv,2));
 }
 const copyDays=days=>days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))}));
+/* A muscle's whole week from the movements: direct sets, plus IND_SET for each
+   set it assists in, added by volFrac (training.js) — the same count the
+   volume zones read. Cardio and warm-ups count toward neither. @source S20 */
+function fracWeek(units){
+  const dir={},ind={};
+  units.forEach(u=>{if(!u.vol||!(u.sets>0))return;
+    u.pri.forEach(k=>dir[k]=(dir[k]||0)+u.sets);
+    u.sec.forEach(k=>ind[k]=(ind[k]||0)+u.sets*IND_SET)});
+  const o={};Object.keys(dir).concat(Object.keys(ind)).forEach(k=>o[k]=volFrac(dir[k],ind[k]));
+  return o;
+}
 const directOf=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>{k=musZone(k);o[k]=(o[k]||0)+(s.sets||0)})}));return o};
 
 function rebuildDays(days,want){
@@ -104,25 +121,35 @@ function rebuildDays(days,want){
      trains directly keeps its weekly count as well. */
   const mkUnits=()=>{const u=[];src.forEach((d,di)=>d.slots.forEach((s,si)=>{
     const ex=exById(s.exId); if(!ex||!(s.sets>0))return;
-    u.push({s,k:musZone(ex.pri[0]),sig:ex.pri.map(musZone).join(),sets:s.sets,di,si});
+    const pri=[...new Set(ex.pri.map(musZone))];
+    u.push({s,k:musZone(ex.pri[0]),sig:ex.pri.map(musZone).join(),sets:s.sets,di,si,
+      pri,sec:[...new Set((ex.sec||[]).map(musZone))].filter(k=>pri.indexOf(k)<0),vol:exCountsVolume(ex)});
   }));return u};
 
   function attempt(whole,units,trimmed,dropped){
     const split=splitFor(n,whole), W={}, had={};
     units.forEach(u=>{W[u.k]=(W[u.k]||0)+u.sets});
     mkUnits().forEach(u=>{had[u.k]=(had[u.k]||0)+u.sets});
+    /* The floors are held against the fractional week (fracWeek), what it
+       is now (F) and what the plan had (hadF); W and had stay direct, for the
+       report. A set is taken only if its own muscle keeps its floor and no
+       muscle the movement also trains or assists falls under its last floor. */
+    let F=fracWeek(units); const hadF=fracWeek(mkUnits());
+    const room=(k,floorFn)=>(F[k]||0)-floorFn(k,hadF[k]||0);
+    const keeps=u=>u.pri.every(j=>j===u.k||(F[j]||0)-1>=lastFloor(j,hadF[j]||0)||!u.vol)&&
+      u.sec.every(j=>(F[j]||0)-IND_SET>=lastFloor(j,hadF[j]||0)||!u.vol);
     const cut=(k,floorFn)=>{
-      if(!(W[k]>floorFn(k,had[k])))return false;
-      const us=units.filter(u=>u.k===k&&u.sets>0).sort((a,b)=>(b.sets-a.sets)||(b.di-a.di)||(b.si-a.si));
+      if(!(W[k]>0)||room(k,floorFn)<1)return false;
+      const us=units.filter(u=>u.k===k&&u.sets>0&&keeps(u)).sort((a,b)=>(b.sets-a.sets)||(b.di-a.di)||(b.si-a.si));
       if(!us.length)return false;
-      us[0].sets--;W[k]--;trimmed[k]=(trimmed[k]||0)+1;
+      us[0].sets--;W[k]--;trimmed[k]=(trimmed[k]||0)+1;F=fracWeek(units);
       if(!W[k])dropped[k]=1;
       return true;
     };
     /* Take one set from the muscle with the most room above its floor. */
     const trimOne=(ks,floorFn)=>{
-      const c=ks.filter(k=>W[k]>floorFn(k,had[k])).sort((a,b)=>((W[b]-floorFn(b,had[b]))-(W[a]-floorFn(a,had[a])))||(W[b]-W[a])||(a<b?-1:1));
-      return c.length?cut(c[0],floorFn):false;
+      const c=ks.filter(k=>W[k]>0&&room(k,floorFn)>=1).sort((a,b)=>(room(b,floorFn)-room(a,floorFn))||(W[b]-W[a])||(a<b?-1:1));
+      return c.some(k=>cut(k,floorFn));
     };
     const trimAny=ks=>trimOne(ks,holdFloor)||trimOne(ks.filter(k=>MUS[k]&&MUS[k].opt),lastFloor)||trimOne(ks,lastFloor);
     while(sum(Object.keys(W).map(k=>W[k]))>SESSION_SETS*n){if(!trimAny(Object.keys(W)))break}
@@ -212,8 +239,11 @@ function rebuildDays(days,want){
 
     /* Deal the movements out. Each muscle's movements are poured, in their
        original order, into its days; a one-set remainder joins the movement
-       beside it when both train exactly the same muscles. */
-    const out=Array.from({length:n},()=>[]);
+       beside it when both train exactly the same muscles, unless that costs
+       a muscle the half set it needs to stay at MEV (below). */
+    const out=Array.from({length:n},()=>[]), lost={};
+    /* Does a muscle need this half set to stay at its MEV? */
+    const needs=(m,was)=>{const L=MUS[m];return !!L&&!L.opt&&(F[m]||0)-was-IND_SET<L.mev};
     ks.forEach(k=>{
       const q=units.filter(u=>u.k===k&&u.sets>0).map(u=>({u,left:u.sets}));
       let qi=0;
@@ -226,7 +256,12 @@ function rebuildDays(days,want){
         }
         for(let i=here.length-1;i>=0;i--){
           const h=here[i]; if(h.sets!==1||here.length<2)continue;
-          const j=here.findIndex((o,oi)=>oi!==i&&o.u.sig===h.u.sig&&o.sets+1<=SLOT_MAX);
+          /* Folded into a movement that does not assist the same muscles, the
+             set takes their half sets along (the triceps of a press folded into
+             a fly): not where that leaves a muscle under its MEV. */
+          const j=here.findIndex((o,oi)=>oi!==i&&o.u.sig===h.u.sig&&o.sets+1<=SLOT_MAX&&
+            h.u.sec.every(m=>o.u.sec.indexOf(m)>=0||!h.u.vol||!needs(m,lost[m]||0)));
+          if(j>=0)h.u.sec.forEach(m=>{if(here[j].u.sec.indexOf(m)<0&&h.u.vol)lost[m]=(lost[m]||0)+IND_SET});
           if(j>=0){here[j].sets++;here.splice(i,1)}
         }
         here.forEach(h=>out[d].push({k,u:h.u,sets:h.sets,off:!!(REGION[k]&&split[d].r.indexOf(REGION[k])<0)}));
