@@ -28,8 +28,8 @@ strings('vol',{
 });
 
 /* Analytics › Gym › Trend (Ivan, 14 Dec: option A — "more professional, more detailed, with a slider"; 15 Dec: T1 —
-   the period on top, the number and two lines, the chart, the five metrics as a list under it; the comparison is
-   the average of finished weeks against as many before, the week still going only against the same days). */
+   the period on top, the number and two lines, the chart, the five metrics as a list under it). What is compared
+   with what, and its words, are domain/compare.js and strings/cmp.js — one rule for every comparison. */
 strings('trend',{
   metricLabel: ['What the chart shows','Що показує графік'],
   periodLabel: ['Period','Період'],
@@ -60,27 +60,13 @@ strings('trend',{
   perW:        ['a week','на тиждень'],
   perM:        ['a month','на місяць'],
   records:     {en:{one:'{n} record',other:'{n} records'},uk:{one:'{n} рекорд',few:'{n} рекорди',many:'{n} рекордів',other:'{n} рекорду'}},
-  /* the two lines under the number: the period against as many finished weeks (months) before it … */
-  cmpW:        {en:{one:'vs {v} a week in the {n} week before',other:'vs {v} a week in the {n} weeks before'},
-                uk:{one:'проти {v} на тиждень за {n} тиждень перед тим',few:'проти {v} на тиждень за {n} тижні перед тим',many:'проти {v} на тиждень за {n} тижнів перед тим',other:'проти {v} на тиждень за {n} тижня перед тим'}},
-  cmpM:        {en:{one:'vs {v} a month in the {n} month before',other:'vs {v} a month in the {n} months before'},
-                uk:{one:'проти {v} на місяць за {n} місяць перед тим',few:'проти {v} на місяць за {n} місяці перед тим',many:'проти {v} на місяць за {n} місяців перед тим',other:'проти {v} на місяць за {n} місяця перед тим'}},
-  /* … or, where the log does not reach that far back, the last full week (month) as it was */
-  lastW:       ['Last full week, {when}: {v}','Останній повний тиждень, {when}: {v}'],
-  lastM:       ['Last full month, {when}: {v}','Останній повний місяць, {when}: {v}'],
-  /* the week (month) still going, only against the same days of the one before */
-  soW:         {en:{one:'First day of this week: {v} · last week: {p}',other:'First {n} days of this week: {v} · last week: {p}'},
-                uk:{one:'1 день цього тижня: {v} · той самий минулого: {p}',few:'{n} дні цього тижня: {v} · ті самі минулого: {p}',many:'{n} днів цього тижня: {v} · ті самі минулого: {p}',other:'{n} дня цього тижня: {v} · ті самі минулого: {p}'}},
-  soM:         {en:{one:'First day of this month: {v} · last month: {p}',other:'First {n} days of this month: {v} · last month: {p}'},
-                uk:{one:'{n} день цього місяця: {v} · той самий минулого: {p}',few:'{n} дні цього місяця: {v} · ті самі минулого: {p}',many:'{n} днів цього місяця: {v} · ті самі минулого: {p}',other:'{n} дня цього місяця: {v} · ті самі минулого: {p}'}},
+  /* the period's number when fewer than two of its finished weeks (months) had workouts: the last full one, named */
+  lastFullW:   ['Last full week with workouts · {when}','Останній повний тиждень із тренуваннями · {when}'],
+  lastFullM:   ['Last full month with workouts · {when}','Останній повний місяць із тренуваннями · {when}'],
   /* a column being read */
   soFar:       ['so far','поки'],
   avgW:        ['Period average: {v} a week','Середнє за період: {v} на тиждень'],
   avgM:        ['Period average: {v} a month','Середнє за період: {v} на місяць'],
-  sameW:       {en:{one:'Same day last week: {p}',other:'Same {n} days last week: {p}'},
-                uk:{one:'Той самий день минулого тижня: {p}',few:'Ті самі {n} дні минулого тижня: {p}',many:'Ті самі {n} днів минулого тижня: {p}',other:'Ті самі {n} дня минулого тижня: {p}'}},
-  sameM:       {en:{one:'Same day last month: {p}',other:'Same {n} days last month: {p}'},
-                uk:{one:'Той самий день минулого місяця: {p}',few:'Ті самі {n} дні минулого місяця: {p}',many:'Ті самі {n} днів минулого місяця: {p}',other:'Ті самі {n} дня минулого місяця: {p}'}},
   noRir:       ['no RIR logged','RIR не записано'],
   noRirWhy:    {en:{one:'Your {n} set has no RIR, so stimulating reps cannot be counted',other:'None of the {n} sets has RIR, so stimulating reps cannot be counted'},
                 uk:{one:'У {n} сеті немає RIR, тож стимулюючі повтори не порахувати',few:'У жодному з {n} сетів немає RIR, тож стимулюючі повтори не порахувати',many:'У жодному з {n} сетів немає RIR, тож стимулюючі повтори не порахувати',other:'У жодному з {n} сетів немає RIR, тож стимулюючі повтори не порахувати'}},
@@ -89,7 +75,8 @@ strings('trend',{
   /* the list's two column headings */
   colPerW:     ['Average a week','Середнє на тиждень'],
   colPerM:     ['Average a month','Середнє на місяць'],
-  colBefore:   ['Before','Перед тим'],
+  colLastW:    ['Last full week','Останній повний тиждень'],
+  colLastM:    ['Last full month','Останній повний місяць'],
   colAvg:      ['Average','Середнє'],
   musTitle:    ['Sets by muscle','Сети по мʼязах'],
   musWhich:    ['{when} · the column lit on the Trend chart','{when} · стовпчик, підсвічений на графіку динаміки'],

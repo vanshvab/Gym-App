@@ -4,9 +4,10 @@
    On Ivan's real Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv, 1 May 2025 – 6 May 2026), the page's
    clock frozen the day after his last workout, so every number is fixed:
 
-   - the headline (Ivan, 15 Dec: T1 and the comparison rule he approved): the average of the period's finished
-     weeks, the same number of weeks before it, the week still going against the same days of the week before,
-     no arrow and no colour that judges; the dashed average; each column read out — all equal what is counted
+   - the headline (Ivan, 15 Dec: T1, and the one comparison rule of docs/team/specs/compare-rule.md): the average
+     of the period's finished weeks with workouts, the last of them against those before it, the week still going
+     against the same days, no arrow and no colour that judges; the dashed average; each column read out — all
+     equal what is counted
      straight off the CSV here in Node (working sets: every row that is not a warm-up and has reps, a time or a
      distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's own selectors;
    - the three things Ivan saw on 15 Dec, each its own test: «▲» when the week before was empty, an unfinished week
@@ -87,32 +88,55 @@ function csvWeek(a){
     ok(Object.keys(ODD).every(a=>a<addD(CUR,-7*26)),'a flagged set falls inside the half year read below: '+JSON.stringify(ODD));
   });
 
-  /* The headline, as Ivan approved it on 15 Dec (T1): the average of the period's finished weeks, against as many
-     finished weeks right before it; the week still going only against the same days of the week before; no colour
-     that judges. Every number from the CSV, in Node. */
+  /* The headline (Ivan, 15 Dec: T1, and «І так зі всім» — one rule for every comparison,
+     docs/team/specs/compare-rule.md), worked out here from the CSV by the rule's own words, not by compare.js:
+     the period's finished weeks (months) that had workouts — a week with none is a break, not a 0 — their average
+     once there are 2; the last of them against the average of those before it once there are 3; the week still
+     going only against the same first days of those weeks, once there are 3 of them, else "so far". */
   const mean=(a)=>a.reduce((s,x)=>s+x,0)/a.length;
-  const head=()=>pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndhead');
-    return{when:e.querySelector('.tndwhen').textContent,big:e.querySelector('.tndbig b').textContent,unit:e.querySelector('.tndbig span').textContent,
-      lines:[...e.querySelectorAll('.tnddl')].map(l=>l.textContent),judged:document.querySelectorAll('#progtrend .ok,#progtrend .warn').length,
+  const head=()=>pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndhead'),b=e.querySelector('.tndbig b');
+    return{when:e.querySelector('.tndwhen').textContent,big:b?b.textContent:'',unit:b?e.querySelector('.tndbig span').textContent:'',
+      lines:[...e.querySelectorAll('.tnddl')].map(l=>l.textContent),judged:document.querySelectorAll('#progtrend .ok,#progtrend .warn,#progtrend .bad').length,
       text:document.querySelector('#progtrend').textContent}});
   const fmt=n=>n.toLocaleString('en-US');
-  /* the sets of the CSV from day a up to (not including) day b */
-  const csvSpan=(a,b)=>SETS.filter(x=>x.date>=a&&x.date<b).length;
+  const fmtD=d=>{const x=new Date(d+'T00:00:00Z');return x.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][x.getUTCMonth()]};
+  const FIRST=SETS.reduce((m,x)=>x.date<m?x.date:m,'9999');
+  /* a metric of the CSV's working sets from day a to day b, both included */
+  const VAL={sets:s=>s.length, vol:s=>s.reduce((v,x)=>v+x.w*x.reps,0)};
+  const span=(a,b,met)=>VAL[met||'sets'](SETS.filter(x=>x.date>=a&&x.date<=b));
+  function rule(by,n,met){
+    const cols=[];
+    for(let k=n-1;k>=0;k--){let a,b;
+      if(by==='w'){a=addD(CUR,-7*k);b=addD(a,6)}
+      else{const y=+TODAY.slice(0,4),m=+TODAY.slice(5,7)-1-k;a=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);b=addD(new Date(Date.UTC(y,m+1,1)).toISOString().slice(0,10),-1)}
+      cols.push({a,b,open:k===0})}
+    const had=c=>SETS.some(x=>x.date>=c.a&&x.date<=c.b);
+    const done=cols.filter(c=>!c.open&&c.a>=FIRST&&had(c)).map(c=>Object.assign(c,{v:span(c.a,c.b,met)}));
+    const o={done,avg:done.length>=2?mean(done.map(c=>c.v)):null,last:done[done.length-1]||null};
+    const base=done.slice(0,-1);
+    if(base.length>=3){o.baseN=base.length;o.delta=o.last.v-mean(base.map(c=>c.v))}
+    const oc=cols[cols.length-1], days=Math.round((new Date(TODAY)-new Date(oc.a))/864e5)+1;
+    o.so={days,v:span(oc.a,TODAY,met),n:done.length,same:done.length>=3?mean(done.map(c=>{let e=addD(c.a,days-1);if(e>c.b)e=c.b;return span(c.a,e,met)})):null};
+    return o;
+  }
+  const signed=(d,f)=>(d>0?'+':'−')+f(Math.abs(d));
+  const setsW=v=>{const n=Math.round(v);return n+' '+(n===1?'set':'sets')};
 
-  await t('12 wk, sets: the big number is the average of the 11 finished weeks; the line is the 11 weeks before, from the CSV',async()=>{
-    const done=[],before=[];for(let i=1;i<=11;i++){done.push(csvWeek(addD(CUR,-7*i)).sets);before.push(csvWeek(addD(CUR,-7*(11+i))).sets)}
+  await t('12 wk, sets: the average of the finished weeks with workouts, the last one against those before it, this week against the same days, from the CSV',async()=>{
+    const R=rule('w',12);
+    ok(R.done.length>=4&&R.done.length<11,'precondition: some finished weeks had no workouts ('+R.done.length+' of 11 did)');
     const h=await head();
-    eq(h.big,fmt(Math.round(mean(done))),'the big number ('+done.join('+')+' / 11)');
+    eq(h.big,fmt(Math.round(R.avg)),'the big number ('+R.done.map(c=>c.v).join('+')+' / '+R.done.length+')');
     ok(/a week/.test(h.unit),'the unit says a week: '+h.unit);
-    eq(h.lines[0],'vs '+fmt(Math.round(mean(before)))+' a week in the 11 weeks before','the comparison ('+before.join('+')+' / 11)');
+    eq(h.lines[0],signed(R.delta,setsW)+' vs the average of the '+R.baseN+' weeks before','the last full week ('+R.last.v+') against the ones before it');
+    eq(h.lines[1],signed(R.so.v-R.so.same,setsW)+' vs the same days of the '+R.so.n+' weeks before','this week ('+R.so.v+' in '+R.so.days+' days) against the same days ('+R.so.same.toFixed(2)+')');
     eq(h.judged,0,'a colour that judges in the card');
   });
 
-  await t('12 wk, sets: the dashed average is the mean of the 11 finished weeks, from the CSV',async()=>{
-    let s=0;for(let i=1;i<=11;i++)s+=csvWeek(addD(CUR,-7*i)).sets;
-    const want=String(Math.round(s/11));
+  await t('12 wk, sets: the dashed average is the mean of the finished weeks with workouts, from the CSV',async()=>{
+    const R=rule('w',12);
     const got=await pg.evaluate(()=>document.querySelector('#progtrend .tndavgv').textContent);
-    eq(got,want,'the average ('+s+' sets / 11 weeks)');
+    eq(got,String(Math.round(R.avg)),'the average ('+R.done.map(c=>c.v).join('+')+' / '+R.done.length+')');
   });
 
   /* Ivan, 15 Dec: «Завжди показує що прогресую, хоч це і не правда» — this week had 10 sets in four days, the
@@ -120,22 +144,23 @@ function csvWeek(a){
   await t('the trend says ▲ when the week before was empty — it must not: no arrow, no colour, the open week is not the headline',async()=>{
     await P.screen("viewSet('prog.period','4w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
     ok(csvWeek(CUR).sets>0&&csvWeek(addD(CUR,-7)).sets===0,'precondition: this week has sets in the CSV and the week before none');
-    const h=await head();
+    const R=rule('w',4), h=await head();
     const arrow=h.text.match(/.{0,20}[▲▼].{0,30}/);
     ok(!arrow,'an arrow in the card: '+(arrow&&arrow[0]));
     eq(h.judged,0,'a colour that judges in the card');
-    const done=[1,2,3].map(i=>csvWeek(addD(CUR,-7*i)).sets);
-    eq(h.big,fmt(Math.round(mean(done))),'the big number is the 3 finished weeks ('+done.join('+')+' / 3), not this week');
+    /* one finished week with workouts in the period: no average, no comparison — that week, named */
+    eq(R.done.length,1,'precondition: one finished week of the four had workouts');
+    eq(h.big,fmt(R.last.v),'the big number is the last full week, not this one');
+    ok(h.when.indexOf('Last full week with workouts')===0&&h.when.indexOf(fmtD(R.last.a))>=0,'the headline names the week: '+h.when);
   });
 
-  await t('an unfinished week is not judged against a whole one: it is said against the same days of the week before',async()=>{
-    const days=Math.round((new Date(TODAY)-new Date(CUR))/864e5)+1, prev=addD(CUR,-7);
-    const v=csvSpan(CUR,addD(TODAY,1)), p=csvSpan(prev,addD(prev,days));
-    const h=await head();
-    eq(h.lines[1],'First '+days+' days of this week: '+v+' · last week: '+p,'the open week ('+days+' days)');
-    const done=[1,2,3].map(i=>csvWeek(addD(CUR,-7*i)).sets), before=[4,5,6].map(i=>csvWeek(addD(CUR,-7*i)).sets);
-    eq(h.lines[0],'vs '+fmt(Math.round(mean(before)))+' a week in the 3 weeks before','the finished weeks against the 3 before');
-    /* the column still going is an outline, never a full bar */
+  await t('an unfinished week is not judged against a whole one: under three weeks to hold it against it is only "so far"; with them, the same days',async()=>{
+    const R4=rule('w',4), h4=await head();
+    eq(h4.lines.join(' | '),R4.so.v+' sets so far','4 wk: the week still going ('+R4.so.days+' days)');
+    await P.screen("viewSet('prog.period','12w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const R=rule('w',12), h=await head(), whole=mean(R.done.map(c=>c.v));
+    ok(Math.round(R.so.same)!==Math.round(whole),'precondition: the same days ('+R.so.same+') are not whole weeks ('+whole+')');
+    eq(h.lines[1],signed(R.so.v-R.so.same,setsW)+' vs the same days of the '+R.so.n+' weeks before','12 wk');
     const so=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#progtrend .tndbar')];return{last:b[b.length-1].classList.contains('so'),n:b.filter(x=>x.classList.contains('so')).length}});
     ok(so.last&&so.n===1,'the open week is drawn as "so far": '+JSON.stringify(so));
   });
@@ -144,40 +169,35 @@ function csvWeek(a){
      54 sets · ▼ 54 sets vs the month before»: half a December against all of November. */
   await t('choosing a year does not compare a month with a month',async()=>{
     await P.screen("viewSet('prog.period','1y');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
-    const mon=k=>{const d=new Date(TODAY+'T12:00:00Z');d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-k);return d.toISOString().slice(0,10)};
-    const mSets=k=>csvSpan(mon(k),mon(k-1));
-    const done=[];for(let k=1;k<=11;k++)done.push(mSets(k));
-    const h=await head();
+    const R=rule('m',12), h=await head();
     ok(/12 months/.test(h.when),'the headline names the year: '+h.when);
-    eq(h.big,fmt(Math.round(mean(done))),'the big number is the 11 finished months ('+done.join('+')+' / 11)');
+    eq(h.big,fmt(Math.round(R.avg)),'the big number is the year\'s finished months ('+R.done.map(c=>c.v).join('+')+' / '+R.done.length+')');
     ok(/a month/.test(h.unit),'a month on average: '+h.unit);
     ok(!/[▲▼]/.test(h.text)&&!h.judged,'an arrow or a colour in the card');
-    /* the 11 months before the year are not in the log (it starts on 1 May 2025): no comparison, the last full month as it was */
-    eq(h.lines[0],'Last full month, April: '+mSets(1),'the line under the number');
-    const days=+TODAY.slice(8), v=csvSpan(mon(0),addD(TODAY,1)), p=csvSpan(mon(1),addD(mon(1),days));
-    eq(h.lines[1],'First '+days+' days of this month: '+v+' · last month: '+p,'May so far against the same days of April');
-    ok(p!==mSets(1),'precondition: the same days of April ('+p+') are not all of April ('+mSets(1)+')');
+    ok(R.baseN>=3,'precondition: the year holds more than one month before the last');
+    eq(h.lines[0],signed(R.delta,setsW)+' vs the average of the '+R.baseN+' months before','the last full month ('+R.last.v+') against the year\'s months before it');
+    eq(h.lines[1],signed(R.so.v-R.so.same,setsW)+' vs the same days of the '+R.so.n+' months before','this month ('+R.so.days+' days) against the same days');
+    ok(h.lines.every(l=>l.indexOf('month before')<0),'a month against the one month before it: '+h.lines.join(' | '));
   });
 
   await t('stimulating reps with no RIR in the period: no number and nothing to compare',async()=>{
     await P.screen("viewSet('prog.period','4w');viewSet('prog.metric','stim');TAB='prog';NAV=[]",'#progtrend .tndchart');
-    ok([1,2,3].every(i=>!csvWeek(addD(CUR,-7*i)).rated),'precondition: no RPE in the 3 finished weeks of the CSV');
+    ok([0,1,2,3].every(i=>!csvWeek(addD(CUR,-7*i)).rated),'precondition: no RPE in the 4 weeks of the CSV');
     const h=await head(), row=await pg.evaluate(()=>{const r=document.querySelector('#progtrend .tndrow[data-m="stim"]');return{v:r.querySelector('b').textContent,vs:r.querySelector('.tndvs').textContent}});
-    eq(h.big,'—','the big number');
+    eq(h.big,'','the big number');
     eq(h.lines.length,0,'lines under it: '+h.lines.join(' | '));
-    eq(row.vs,'','the list row compares: '+JSON.stringify(row));
+    eq(row.v+row.vs,'','the list row: '+JSON.stringify(row));
     await P.screen("viewSet('prog.metric','sets');viewSet('prog.period','12w');TAB='prog';NAV=[]",'#progtrend .tndchart');
   });
 
-  await t('6 mo, volume: the average of the 25 finished weeks and the 25 before are the CSV\'s kg × reps',async()=>{
+  await t('6 mo, volume: the average a week and the last week against those before it are the CSV\'s kg × reps',async()=>{
     await P.screen("viewSet('prog.period','6m');viewSet('prog.metric','vol');TAB='prog';NAV=[]",'#progtrend .tndchart');
-    const done=[],before=[];for(let i=1;i<=25;i++){done.push(csvWeek(addD(CUR,-7*i)).vol);before.push(csvWeek(addD(CUR,-7*(25+i))).vol)}
-    const h=await head(), avg=mean(done), pv=mean(before);
+    const R=rule('w',26,'vol'), h=await head();
     const kg=v=>v>=10000?String(Math.round(v/100)/10):String(Math.round(v));
-    eq(h.big.replace(/[\s,  ]/g,''),kg(avg),'the average a week ('+Math.round(avg)+' kg)');
-    ok(h.lines[0].replace(/[\s,  ]/g,'').indexOf(kg(pv))>=0,'the 25 weeks before ('+Math.round(pv)+' kg) are not in "'+h.lines[0]+'"');
+    eq(h.big.replace(/[\s,  ]/g,''),kg(R.avg),'the average a week ('+Math.round(R.avg)+' kg)');
+    ok(h.lines[0].replace(/[\s,  ]/g,'').indexOf(kg(Math.abs(R.delta)))>=0&&h.lines[0][0]===(R.delta>0?'+':'−'),'the last week against the '+R.baseN+' before ('+Math.round(R.delta)+' kg) is not "'+h.lines[0]+'"');
     const got=(await pg.evaluate(()=>document.querySelector('#progtrend .tndavgv').textContent)).replace(/[\s,  ]/g,'');
-    ok(Math.abs(parseFloat(got)-(avg>=1000?Math.round(avg)/1000:Math.round(avg)))<0.05,'the dashed average '+got);
+    ok(Math.abs(parseFloat(got)-(R.avg>=1000?Math.round(R.avg)/1000:Math.round(R.avg)))<0.05,'the dashed average '+got);
   });
 
   /* Every column read in turn, as the finger reads it: its own number, the period's average under it, never an
@@ -188,11 +208,10 @@ function csvWeek(a){
     const got=await pg.evaluate(()=>{const c=document.querySelector('#progtrend'),st=trdState(c),o=[];
       for(let i=1;i<st.rows.length;i++){trdShow(c,i);const h=c.querySelector('.tndhead');
         o.push({a:st.rows[i].a,big:h.querySelector('.tndbig b').textContent,lines:[...h.querySelectorAll('.tnddl')].map(l=>l.textContent),
-          judged:c.querySelectorAll('.ok,.warn').length,row:c.querySelector('.tndrow[data-m="sets"] b').textContent,h:h.getBoundingClientRect().height})}
+          judged:c.querySelectorAll('.ok,.warn,.bad').length,row:c.querySelector('.tndrow[data-m="sets"] b').textContent,h:h.getBoundingClientRect().height})}
       trdShow(c,null);return o});
     eq(got.length,12,'columns');
-    let s=0;for(let i=1;i<=11;i++)s+=csvWeek(addD(CUR,-7*i)).sets;
-    const avg='Period average: '+fmt(Math.round(s/11))+' a week';
+    const avg='Period average: '+fmt(Math.round(rule('w',12).avg))+' a week';
     got.forEach(g=>{
       const now=csvWeek(g.a).sets;
       eq(g.big,fmt(now),'the week of '+g.a);

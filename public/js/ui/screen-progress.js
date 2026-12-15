@@ -102,18 +102,11 @@ function trdRow(a,b,cur,mon,rec){
   return{a,b:addDays(b,-1),mon,cur,sets:countSets(ss),stim:x.stim,rated:x.rated,unr:x.unrated,
     n:ss.filter(sessionCounted).length,vol,dur,prs,pl,dir:volumeOf(ss).dir};
 }
-/* ---- The window and the honest comparison (Ivan, 15 Dec: the trend always said he was progressing, and with a
-   year chosen it compared a month with a month; the rule he approved, «ок»: compare within the period chosen,
-   against the average of several finished weeks or months rather than one neighbour; a week or month still
-   going only against the same days, or marked "so far"; too little data, no line; green and red only where
-   there is a target).
-   The period is its columns, oldest first, the last one the week or month still going. What the card says about
-   the period is the average of its finished columns, against the same number of finished columns right before it
-   — only when the log reaches back that far. The open column is said apart, against the same days of the column
-   before it. Nothing here is coloured: a count of sets judges nothing.
-   This is the card's own helper until domain/compare.js (cmpPeriod) is on main; it reads the same columns. */
+/* ---- The period's columns and what may be said about them (Ivan, 15 Dec: the trend always said he was
+   progressing, and with a year chosen it compared a month with a month; then «І так зі всім» — one rule for every
+   comparison in the app). What the card says is domain/compare.js: cmpPeriod over the log as one point per
+   training day, cmpSay for the words. This file draws the columns and says nothing the rule did not allow. */
 const trdNext=(x,by)=>{if(by==='w')return addDays(x,7);const d=new Date(x+'T12:00:00');return iso(new Date(d.getFullYear(),d.getMonth()+1,1))};
-const trdPrev=(x,by)=>{if(by==='w')return addDays(x,-7);const d=new Date(x+'T12:00:00');return iso(new Date(d.getFullYear(),d.getMonth()-1,1))};
 function trdCols(a,b,by,rec){
   const out=[],td=today();
   for(let x=a;x<=b;x=trdNext(x,by)){const e=trdNext(x,by);out.push(trdRow(x,e,td>=x&&td<e,by==='m'?new Date(x+'T12:00:00'):null,rec))}
@@ -124,28 +117,39 @@ function trdData(per){
   const P=TRD_PER[per], by=P.by, st=weekStart(today()), now=new Date(today()+'T12:00:00');
   const a=by==='w'?addDays(st,-7*(P.n-1)):iso(new Date(now.getFullYear(),now.getMonth()-(P.n-1),1));
   const b=by==='w'?st:iso(new Date(now.getFullYear(),now.getMonth(),1));
-  const cols=trdCols(a,b,by,trdRecords(a)), done=cols.filter(r=>!r.cur), open=cols.find(r=>r.cur)||null, k=done.length;
+  const cols=trdCols(a,b,by,trdRecords(a));
   const first=(ST.sessions||[]).reduce((m,s)=>s&&s.date&&(!m||s.date<m)?s.date:m,null);
-  const firstCol=!first?null:by==='w'?weekStart(first):first.slice(0,7)+'-01';
-  let pa=a;for(let i=0;i<k;i++)pa=trdPrev(pa,by);
-  /* the columns before, only when every one of them is inside the log */
-  const prev=k&&firstCol&&pa>=firstCol?trdCols(pa,trdPrev(a,by),by,null):null;
-  /* the open column so far, and the same days of the one before it (never past its own end) */
-  let so=null;
-  if(open){const days=Math.round((new Date(today()+'T12:00:00')-new Date(open.a+'T12:00:00'))/864e5)+1, pa2=trdPrev(open.a,by);
-    let e=addDays(pa2,days);if(e>open.a)e=open.a;
-    so={days,p:trdRow(pa2,e,false,null,null)}}
-  return{per,by,a,b,cols,done,open,k,prev,so,first,rows:[null].concat(cols)};
+  return{per,by,a,b,cols,first,rows:[null].concat(cols),cmp:{}};
 }
-/* A metric over columns: the mean per column. Stimulating reps only over the columns where RIR was logged; none,
-   no number. */
-function trdMean(cols,met){
-  if(!cols||!cols.length)return null;
-  const use=met==='stim'?cols.filter(r=>r.rated):cols;
-  if(!use.length)return null;
-  return use.reduce((s,r)=>s+TRD_V[met](r),0)/use.length;
+/* The log as one point per training day from the period's first day: a day with working sets is a day with data
+   (a week with none is a break, not a week of 0); stimulating reps only on days with RIR. */
+const TRD_UNIT={sets:'sets',vol:'volume',dur:'time',n:'workouts',stim:'stimreps'};
+function trdSeries(met,from){
+  const days={};(ST.sessions||[]).forEach(s=>{if(s&&s.date&&s.date>=from)(days[s.date]=days[s.date]||[]).push(s)});
+  const out=[];
+  Object.keys(days).forEach(d=>{const ss=days[d], sets=countSets(ss);if(!sets)return;
+    let v;
+    if(met==='sets')v=sets;
+    else if(met==='n')v=ss.filter(sessionCounted).length;
+    else if(met==='vol')v=ss.reduce((x,s)=>x+sessionStats(s).vol,0);
+    else if(met==='dur')v=ss.reduce((x,s)=>x+(s.durationMin||0),0);
+    else{const x=stimIn(d,addDays(d,1));if(!x.rated)return;v=x.stim}
+    out.push({date:d,v})});
+  return out;
 }
-/* how a number is written in a sentence: workouts keep one decimal (0.7 a week), the rest are whole */
+/* cmpPeriod for one metric, asked once per drawing */
+function trdCmp(D,met){
+  if(!(met in D.cmp))D.cmp[met]=cmpPeriod({series:trdSeries(met,D.a),period:D.per,unit:TRD_UNIT[met],today:today(),since:D.first||undefined});
+  return D.cmp[met];
+}
+/* a metric's amount in a sentence, with its unit */
+function trdFmtU(met,v){
+  if(met==='vol')return trdKg(v);
+  if(met==='dur')return trdHM(v);
+  const n=met==='n'?Math.round(v*10)/10:Math.round(v);
+  return t(met==='n'?'trend.workouts':met==='stim'?'trend.reps':'trend.sets',{n});
+}
+/* how a number is written in the list: workouts keep one decimal (2.3 a week), the rest are whole */
 function trdFmt(met,v){
   if(v==null)return'—';
   if(met==='vol')return trdKg(v);
@@ -178,13 +182,6 @@ function trdHeadIdx(rows){
   for(let i=n-2;i>=1;i--)if(rows[i].n)return i;
   return n-1;
 }
-/* The dashed average: the finished columns only — the current one is still going. */
-function trdAvg(rows,met){
-  if(met==='stim')return null;
-  const done=rows.slice(1).filter(r=>!r.cur);
-  if(!done.length||!done.some(r=>r.n))return null;
-  return done.reduce((s,r)=>s+TRD_V[met](r),0)/done.length;
-}
 function trdWhen(r,by){
   if(by==='m')return r.mon.toLocaleDateString(LOC(),{month:'long',year:'numeric'});
   return t('trend.week',{a:fmtD(r.a),b:fmtD(r.b)});
@@ -193,40 +190,28 @@ function trdWinWhen(D){
   const m=D.by==='m', f=x=>m?new Date(x+'T12:00:00').toLocaleDateString(LOC(),{month:'short',year:'numeric'}):fmtD(x);
   return t('trend.winWhen',{a:f(D.a),b:f(m?D.b:D.cols[D.cols.length-1].b),len:t(m?'trend.nMonths':'trend.nWeeks',{n:D.cols.length})});
 }
-/* The two lines under the number, about the period: against the same number of finished columns before it (or,
-   where the log does not reach that far, the last full column as it was), and the open column against the same
-   days of the one before it. */
-function trdPerLines(D,met){
-  const m=D.by==='m', avg=trdMean(D.done,met), out=[];
-  if(avg==null)return out;
-  const pv=D.prev?trdMean(D.prev,met):null;
-  if(pv!=null)out.push(t(m?'trend.cmpM':'trend.cmpW',{v:trdFmt(met,pv),n:D.k}));
-  else{const ld=D.done[D.done.length-1], lv=ld?TRD_V[met](ld):null;
-    if(lv!=null)out.push(t(m?'trend.lastM':'trend.lastW',{when:m?ld.mon.toLocaleDateString(LOC(),{month:'long'}):fmtD(ld.a),v:trdFmt(met,lv)}))}
-  if(D.so){const v=TRD_V[met](D.open), p=TRD_V[met](D.so.p);
-    if(v!=null&&p!=null)out.push(t(m?'trend.soM':'trend.soW',{n:D.so.days,v:trdFmt(met,v),p:trdFmt(met,p)}))}
-  return out;
-}
-/* The headline: the period (no finger on the chart) or the column being read. Fixed heights, so the chart under
-   it never moves while a finger reads the columns. */
+/* The headline: the period (no finger on the chart) or the column being read. The period's number is the average
+   of its finished weeks (months) with workouts; under two of them, the last full one, named. The two lines are
+   cmpSay's: the last full one against the average of those before it, and the one still going against the same
+   days. A piece the rule does not allow is not drawn. Fixed heights, so the chart under it never moves. */
 function trdHead(D,met,sel){
-  const by=D.by, m=by==='m';
-  let when,big,lines,pr;
+  const by=D.by, m=by==='m', c=trdCmp(D,met), S=cmpSay(c,x=>trdFmtU(met,x));
+  let when,big='',lines,pr;
   if(sel==null){
-    const avg=trdMean(D.done,met), prs=D.cols.reduce((s,r)=>s+r.prs,0);
-    when=trdWinWhen(D);pr=prs;
-    if(avg==null)big='<b class="num">—</b><span>'+esc(t('trend.noRir'))+abbrInfo('STIM')+'</span>';
-    else{const b=trdBig(met,met==='n'?Math.round(avg*10)/10:met==='vol'||met==='dur'?avg:Math.round(avg));
+    pr=D.cols.reduce((s,r)=>s+r.prs,0);lines=[S.vs,S.soFar].filter(Boolean);
+    if(c&&c.avg!=null){when=trdWinWhen(D);const b=trdBig(met,met==='n'?Math.round(c.avg*10)/10:met==='vol'||met==='dur'?c.avg:Math.round(c.avg));
       big='<b class="num">'+esc(b[0])+'</b><span>'+esc(b[1]+' '+t(m?'trend.perM':'trend.perW'))+(met==='stim'?abbrInfo('STIM'):'')+'</span>'}
-    lines=trdPerLines(D,met);
+    else if(c&&c.last){when=t(m?'trend.lastFullM':'trend.lastFullW',{when:m?new Date(c.last.from+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'}):t('trend.week',{a:fmtD(c.last.from),b:fmtD(c.last.to)})});
+      const b=trdBig(met,c.last.value);big='<b class="num">'+esc(b[0])+'</b><span>'+esc(b[1])+(met==='stim'?abbrInfo('STIM'):'')+'</span>'}
+    else when=trdWinWhen(D);
   }else{
-    const r=D.rows[sel], v=TRD_V[met](r), avg=trdMean(D.done,met);
+    const r=D.rows[sel], v=TRD_V[met](r);
     when=trdWhen(r,by)+(r.cur?' · '+t('trend.soFar'):'');pr=r.prs;lines=[];
     if(v==null){big='<b class="num">—</b><span>'+esc(t('trend.noRir'))+abbrInfo('STIM')+'</span>';lines.push(t('trend.noRirWhy',{n:r.sets}))}
     else{const b=trdBig(met,v);big='<b class="num">'+esc(b[0])+'</b><span>'+esc(b[1])+(met==='stim'?abbrInfo('STIM'):'')+'</span>';
       if(met==='stim'&&r.unr)lines.push(t('trend.rirPart',{r:r.rated,n:r.rated+r.unr}));
-      if(avg!=null)lines.push(t(m?'trend.avgM':'trend.avgW',{v:trdFmt(met,avg)}));
-      if(r.cur&&D.so){const p=TRD_V[met](D.so.p);if(p!=null)lines.push(t(m?'trend.sameM':'trend.sameW',{n:D.so.days,p:trdFmt(met,p)}))}}
+      if(c&&c.avg!=null)lines.push(t(m?'trend.avgM':'trend.avgW',{v:trdFmt(met,c.avg)}));
+      if(r.cur&&S.soFar)lines.push(S.soFar)}
   }
   return'<div class="tndwhen"><span>'+esc(when)+'</span>'+(pr?'<span class="tndpr">▪ '+esc(t('trend.records',{n:pr}))+'</span>':'')+'</div>'+
     '<div class="tndbig">'+big+'</div><div class="tndlines">'+lines.slice(0,2).map(l=>'<div class="tnddl">'+esc(l)+'</div>').join('')+'</div>';
@@ -248,9 +233,10 @@ function trdAxis(met,v){
    column with sets and no RIR on the stimulating-reps chart is an outlined stub (no number, not a zero). A square
    over a column: a record was set that week. */
 const TRD_W=320, TRD_H=176, TRD_PL=16, TRD_PR=34, TRD_T=14, TRD_B=26;
-function trdChart(rows,met,by,hi){
+function trdChart(rows,met,by,hi,avg){
   const cols=rows.slice(1), n=cols.length, v=cols.map(TRD_V[met]);
-  const avg=trdAvg(rows,met), mxv=Math.max.apply(null,v.map(x=>x||0).concat(avg||0)), g=trdNice(mxv);
+  if(met==='stim')avg=null;
+  const mxv=Math.max.apply(null,v.map(x=>x||0).concat(avg||0)), g=trdNice(mxv);
   const W=TRD_W,H=TRD_H,PL=TRD_PL,PR=TRD_PR,T=TRD_T,B=TRD_B, step=(W-PL-PR)/n, bw=Math.max(3,Math.min(step*.62,22)), y0=H-B, span=y0-T;
   const Y=x=>y0-x/g.top*span, X=i=>PL+i*step+step/2;
   const every=by==='m'?2:(n>12?4:(n>4?3:1));
@@ -296,15 +282,15 @@ function trdLab(r,met,by){
    is read it says that column's number and the period's average — the four facts the old headline carried. */
 function trdList(D,met,sel){
   const m=D.by==='m', r=sel!=null?D.rows[sel]:null;
-  const cap=r?[trdWhen(r,D.by),t('trend.colAvg')]:[t(m?'trend.colPerM':'trend.colPerW'),t('trend.colBefore')];
+  const cap=r?[trdWhen(r,D.by),t('trend.colAvg')]:[t(m?'trend.colPerM':'trend.colPerW'),t(m?'trend.colLastM':'trend.colLastW')];
   return'<div class="tndlist"><div class="tndcap" aria-hidden="true"><span>'+esc(cap[0])+'</span><span>'+esc(cap[1])+'</span></div>'+
-    '<div role="radiogroup" aria-label="'+esc(t('trend.metricLabel'))+'">'+TRD_MET.map(k=>{const on=k===met, avg=trdMean(D.done,k);
+    '<div role="radiogroup" aria-label="'+esc(t('trend.metricLabel'))+'">'+TRD_MET.map(k=>{const on=k===met, c=trdCmp(D,k), avg=c?c.avg:null;
       let a,b;
-      if(r){a=TRD_V[k](r);b=avg}
-      else{a=avg;b=a==null||!D.prev?null:trdMean(D.prev,k)}
+      if(r){a=TRD_V[k](r);b=a==null?null:avg}
+      else{a=avg;b=c&&c.last?c.last.value:null}
       return'<button type="button" role="radio" aria-checked="'+on+'" class="tndrow'+(on?' on':'')+'" data-m="'+k+'" onclick="trdMetric(\''+k+'\',this)">'+
         '<span class="tndmk" aria-hidden="true"></span><span class="tndnm">'+esc(trdMetName(k))+'</span>'+
-        '<b class="num">'+esc(trdFmt(k,a))+'</b><span class="tndvs">'+esc(a==null||b==null?'':trdFmt(k,b))+'</span></button>'}).join('')+
+        '<b class="num">'+esc(a==null?'':trdFmt(k,a))+'</b><span class="tndvs">'+esc(b==null?'':trdFmt(k,b))+'</span></button>'}).join('')+
     '</div></div>';
 }
 /* Sets by muscle for the column the chart lights: its own block (Ivan, 15 Dec: «не зрозуміло чи час привʼязаний
@@ -327,7 +313,7 @@ function progTrendParts(){
   const none=!D.cols.some(r=>r.n);
   return{
     trend:perSeg+'<div class="tndhead tnd-'+met+'" role="status" aria-live="polite">'+(none?'<div class="tndwhen">'+esc(t('trend.none'))+'</div>':trdHead(D,met,null))+'</div>'+
-      '<div class="tndbox">'+trdChart(D.rows,met,D.by,hi)+'</div>'+trdList(D,met,null),
+      '<div class="tndbox">'+trdChart(D.rows,met,D.by,hi,(trdCmp(D,met)||{}).avg)+'</div>'+trdList(D,met,null),
     mus:trdMus(D.rows[hi],D.by)};
 }
 /* the muscles block is drawn right after the card, from the same reading (kept for that one draw) */
