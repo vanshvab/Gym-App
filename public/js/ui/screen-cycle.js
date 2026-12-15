@@ -98,26 +98,22 @@ function cySegs(s){
   }else segs.push({c:'r',a:pl/L,b:1});
   return segs;
 }
-function cyRing(f,n,big,segs){
-  /* the ring: each phase an arc in its colour, faint for the days ahead and
-     full for the days gone, a dot where today is; the day inside. One
-     geometry (r 15 on a 36 box, pathLength 100) at every size. */
-  f=Math.max(0,Math.min(1,f));
-  segs=segs||[{c:'r',a:0,b:1}];
-  const gap=segs.length>1?1.4:0, arc=(a,b,cls)=>{const len=Math.max(0,(b-a)*100-gap);return len<=0?'':
-    '<circle cx="18" cy="18" r="15" class="'+cls+'" pathLength="100" style="stroke-dasharray:'+len.toFixed(2)+' 100;stroke-dashoffset:'+(-(a*100+gap/2)).toFixed(2)+'"/>'};
-  let h='';
-  segs.forEach(function(g){h+=arc(g.a,g.b,'t s-'+g.c);if(f>g.a)h+=arc(g.a,Math.min(g.b,f),'a s-'+g.c)});
-  const x=18+15*Math.cos(2*Math.PI*f), y=18+15*Math.sin(2*Math.PI*f);
-  return'<span class="cyr'+(big?' cyr-big':'')+'" aria-hidden="true"><svg viewBox="0 0 36 36">'+h+
-    '<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(big?2.4:3)+'" class="k"/></svg>'+
-    '<span class="cyrn"><span class="num">'+n+'</span>'+(big?'<small>'+esc(t('cycle.ringDay'))+'</small>':'')+'</span></span>';
+/* The day of the cycle where the cycle is a row (Health, Strategy) or a
+   tile (More): a square badge, the day's number over a short phase line with
+   a square today tick — the hero's line, scaled down. No ring (Ivan, 14 Dec:
+   "Не використовуємо круги в календарях та інших місцях у циклах /
+   місячних"). The phases are cySegs()'s, the same rule as the screen:
+   irregular cycles show the period and the rest. */
+function cyBadge(s){
+  const segs=cySegs(s), f=Math.max(0,Math.min(1,(s.day-0.5)/(s.len||28))), pc=function(v){return(v*100).toFixed(2)+'%'};
+  const line=segs.map(function(g){return'<i class="cyph-'+g.c+'" style="left:'+pc(g.a)+';width:'+pc(g.b-g.a)+'"></i>'}).join('');
+  return'<span class="cyb" aria-hidden="true"><b class="num">'+s.day+'</b><span class="cybl">'+line+'<em style="left:'+pc(f)+'"></em></span></span>';
 }
 function cyNextLine(p,short){
   return p.late>0?t('cycle.late',{n:p.late}):t(short?'cycle.rowNextShort':'cycle.rowNext',{range:cyRange(p.next.lo,p.next.hi)});
 }
-/* The row's appear (600 ms: the ring draws, the words fade in) plays once a
-   launch, not on every redraw of Health. Not a view choice: nothing to keep. */
+/* The row's appear (600 ms: the words fade in) plays once a launch, not on
+   every redraw of Health. Not a view choice: nothing to keep. */
 let CYR_SHOWN=false;
 /* The row in Health. One tap anywhere on it opens the Cycle screen. */
 function cycleRow(){
@@ -125,7 +121,7 @@ function cycleRow(){
   let label,sub,pic;
   if(s.kind==='none'){label=t('cycle.title');sub=t('cycle.rowFirst');pic=uiPic('drop')}
   else if(s.kind==='stale'){label=t('cycle.title');sub=t('cycle.staleCard',s);pic=uiPic('drop')}
-  else{pic=cyRing(s.day/s.len,s.day,0,cySegs(s));
+  else{pic='<span class="k-ic" aria-hidden="true">'+cyBadge(s)+'</span>';
     if(s.kind==='period'){label=t('cycle.rowPeriod',{n:s.day});sub=t('cycle.rowStarted',{date:cyDate(s.start)})}
     else{label=t('cycle.rowDay',{n:s.day});sub=cyNextLine(s.p,1)}}
   const anim=!CYR_SHOWN; CYR_SHOWN=true;
@@ -144,7 +140,7 @@ function cycleMoreTile(){
   const s=cyState();
   const sub=s.kind==='off'?t('cycle.off'):s.kind==='none'?t('cycle.rowFirst'):s.kind==='stale'?t('cycle.staleTile',s):
     s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):t('cycle.day',{n:s.day});
-  const pic=s.kind==='day'||s.kind==='period'?cyRing(s.day/s.len,s.day,0,cySegs(s)):icon('drop',20);
+  const pic=s.kind==='day'||s.kind==='period'?cyBadge(s):icon('drop',20);
   return[pic,t('cycle.title'),sub,"go('cycle')"];
 }
 /* Every old way in ("cycleSheet()" in Strategy's tile and anywhere else)

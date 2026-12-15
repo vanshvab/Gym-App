@@ -6,7 +6,9 @@
    state a person can be in — steady cycles, irregular cycles (the real
    de-identified Period Calendar file), and during a period — under each
    palette (N1, Sport, Classic) in dark and light, and every round shape is
-   counted and named:
+   counted and named — and so are the three other places the cycle stands:
+   the row in Health, the row in Strategy (where the old design drew its card) and the
+   tile in More, whose day badge replaced the ring:
 
      - an element or its ::before / ::after with something visible on it
        (a fill, a shadow, a border, an outline) and a corner radius of at
@@ -100,6 +102,19 @@ function roundShapes(root){
         const onSheet=await pr.page.evaluate(roundShapes,'#scrim');
         await pr.page.evaluate(()=>closeSheet());await pr.page.waitForTimeout(150);
         ok(!onScreen.length&&!onSheet.length,'round shapes — screen: '+JSON.stringify(onScreen)+'; (i) sheet: '+JSON.stringify(onSheet));
+      });
+      await test('no circle where the cycle stands elsewhere — the Health row, the Strategy row, the More tile: '+st+', '+pal+', '+th,async()=>{
+        const out={};
+        for(const [nm,go,sel] of [['Health row',"ST.settings.newDesign=true;TAB='health';NAV=[]",'#view [data-cycle="row"]'],
+                                  ['Strategy row',"ST.settings.newDesign=false;TAB='food';NAV=[{screen:'strategy'}]",'#view [data-cycle="row"]'],
+                                  ['More tile',"ST.settings.newDesign=true;TAB='me';NAV=[]",'#view .metile[onclick="go(\'cycle\')"]']]){
+          await pr.screen(go,sel);
+          await pr.page.evaluate(p=>{const h=document.documentElement;if(p==='n1')h.removeAttribute('data-pal');else h.setAttribute('data-pal',p)},pal);
+          ok(await pr.page.$(sel+' .cyb'),nm+': no day badge drawn, so there is nothing to count');
+          const r=await pr.page.evaluate(roundShapes,sel);
+          if(r.length)out[nm]=r;
+        }
+        ok(!Object.keys(out).length,'round shapes: '+JSON.stringify(out));
       });
     }
     ok(!pr.errors.length,'page errors: '+pr.errors.join(' | '));

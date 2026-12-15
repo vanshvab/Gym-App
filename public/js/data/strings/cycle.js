@@ -90,7 +90,6 @@ strings('cycle',{
   offHead:    ['Cycle tracking is off','Відстеження циклу вимкнено'],
   offText:    ['If you have a cycle, turn it on in Settings. The app then measures expenditure over your cycle’s length and marks the days around a period on the weight chart. Everything stays on this phone.','Якщо в тебе є цикл, увімкни його в налаштуваннях. Тоді застосунок міряє витрати за довжиною циклу й позначає дні навколо місячних на графіку ваги. Усе лишається на цьому телефоні.'],
   offBtn:     ['Open Settings','Відкрити налаштування'],
-  ringDay:    ['day','день'],
   irrShort:   ['Irregular cycle','Нерегулярний цикл'],
   fertileNow: ['Fertile window, an estimate','Фертильне вікно, оцінка'],
   ongoing:    ['Ongoing','Тривають'],

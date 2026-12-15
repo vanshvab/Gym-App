@@ -72,8 +72,8 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await test('one tap on the cycle row in Health opens the whole Cycle screen, and Back is Health again',async()=>{
     await entry('Health row',"TAB='health'",'[data-cycle="row"]');
   });
-  await test('one tap on the ring itself opens it too',async()=>{
-    await entry('ring',"TAB='health'",'[data-cycle="row"] .cyr');
+  await test('one tap on the day badge itself opens it too',async()=>{
+    await entry('badge',"TAB='health'",'[data-cycle="row"] .cyb');
   });
   await test('the Cycle tile in More says the day and opens the screen; Back is More',async()=>{
     await entry('More tile',"TAB='me'",".metile[onclick=\"go('cycle')\"]");
@@ -161,7 +161,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   /* Ivan, 14 Dec: "Криво, все вилазить за шейпи". On the smallest iPhone, in
      Ukrainian (the longer words), a history last logged 233 days ago and one
      in its day 16: no text cut off, nothing past the edge of the shape that
-     holds it, every ring and day circle centred in its box. */
+     holds it, every day badge and calendar day centred in its box. */
   for(const [clock,st] of [['2026-05-10T09:00:00','day 16'],['2026-12-14T09:00:00','233 days unlogged']]){
     pr=await boot({lang:'uk',seed:'lifter',clock,state:seedFile(P),page:{viewport:{width:375,height:667}}});
     await test('nothing spills out of its shape on iPhone SE in Ukrainian ('+st+'): Health row, Cycle screen, More tile',async()=>{
@@ -181,7 +181,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
             const b=a.getBoundingClientRect();
             if(r.left<b.left-.5||r.right>b.right+.5||r.top<b.top-.5||r.bottom>b.bottom+.5)out.push(root+': '+el.className+' past the edge of '+a.className);
           });
-          R.querySelectorAll('.cyr,.cyc').forEach(c=>{const a=c.getBoundingClientRect(),n=(c.querySelector('.cyrn')||c.firstElementChild).getBoundingClientRect();
+          R.querySelectorAll('.k-ic:has(>.cyb),.metic:has(>.cyb),.cyc').forEach(c=>{const a=c.getBoundingClientRect(),n=c.firstElementChild.getBoundingClientRect();
             const dx=n.left+n.width/2-a.left-a.width/2,dy=n.top+n.height/2-a.top-a.height/2;if(Math.abs(dx)>1||Math.abs(dy)>1)out.push(root+': '+c.className+' off centre by '+dx.toFixed(1)+','+dy.toFixed(1))});
           return out;
         },root));

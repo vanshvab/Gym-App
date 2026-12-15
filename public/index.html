@@ -1547,24 +1547,19 @@ button.meava{padding:0;border:0;cursor:pointer}
   --cy-mark:var(--cy-period);--cy-ink:var(--cy-period-ink)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}}
 :root[data-theme="light"]{--cy-period:var(--acc-health,#9D3D8E);--cy-period-ink:#FFFFFF;--cy-fertile:#2A5FB8;--cy-phase:#6E6E7A}
-.cyr{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center}
-.cyr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.cyr .t,.cyr .a{fill:none;stroke-width:3.4;stroke-linecap:round}
-.cyr .t{opacity:.28}
-.cyr .s-p{stroke:var(--cy-period)}.cyr .s-w{stroke:var(--cy-fertile)}.cyr .s-f,.cyr .s-l{stroke:var(--cy-phase)}.cyr .s-r{stroke:var(--fg-3)}
-.cyr .s-l.a{stroke:var(--fg-2)}
-.cyr .k{fill:var(--fg);stroke:var(--tile);stroke-width:1.2}
-.cyrn{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1}
-.cyrn .num{font-size:var(--fs-md);font-weight:700;line-height:1}
-.metic .cyr{width:30px;height:30px}.metic .cyr .t,.metic .cyr .a{stroke-width:4}
-.metic .cyrn .num{font-size:11px}
 .cyhrow .k-label{font-weight:600}
 .cyhrow .k-sub,.cywrap .k-sub,.cywrap .k-label{white-space:normal;overflow:visible;text-overflow:clip}
-.cyin .cyr .a{animation:cy-draw .6s cubic-bezier(.2,.7,.2,1) both}
-.cyin .k-main,.cyin .cyrn{animation:cy-fade .6s ease-out both}
-@keyframes cy-draw{from{stroke-dasharray:0 100}}
+.cyin .k-main{animation:cy-fade .6s ease-out both}
 @keyframes cy-fade{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cyin .cyr .a,.cyin .k-main,.cyin .cyrn{animation:none}}
+@media (prefers-reduced-motion:reduce){.cyin .k-main{animation:none}}
+/* the day badge in the Health / Strategy row and the More tile: the day over a short phase line, a square tick for today */
+.cyb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cyb>b.num{display:block;margin:0;font-size:var(--fs-md);font-weight:700;line-height:1}
+.cybl{position:relative;display:block;width:24px;height:8px}
+.cybl i{position:absolute;top:2px;height:4px}
+.cybl i+i{border-left:1px solid var(--ctl)}
+.cybl .cyph-r{background:var(--cy-lf)}
+.cybl em{position:absolute;top:0;width:2px;height:8px;margin-left:-1px;background:var(--fg);border-radius:0}
 .cyhero-off{display:flex;flex-direction:column;gap:var(--sp-2)}
 .cyhero-off b{font-family:var(--font-display);font-size:var(--fs-xl);font-weight:700;line-height:1.2}
 .cyhero-off p{margin:0;font-size:var(--fs-md);line-height:1.45;color:var(--fg-2)}
@@ -1617,9 +1612,9 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .cyphg span{display:inline-flex;align-items:center;gap:5px}
 .cyphg i{display:inline-block;width:10px;height:8px;border-radius:2px}
 .cyphg i.cyph-e{background:none;outline:1.25px dashed var(--cy-e);outline-offset:-1.25px}
-/* the month card keeps 12 px at its sides so a day column stays 44 px wide on iPhone SE; the title keeps the card's 20 */
+/* the month card keeps 12 px at its sides so a day column stays 44 px wide on iPhone SE; the title keeps the card's 20, and the (i) its 44 px target inside the card */
 .card.cycal{padding-left:var(--sp-3);padding-right:var(--sp-3)}
-.cycal .cymh{padding-left:var(--sp-2)}
+.cycal .cymh{padding-left:var(--sp-2);padding-right:var(--sp-1)}
 .cymo+.cymo{margin-top:var(--sp-5)}
 .cymh{display:flex;align-items:center;justify-content:space-between}
 .cymi{color:var(--fg-2)}

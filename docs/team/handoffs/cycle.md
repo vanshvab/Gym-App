@@ -54,8 +54,10 @@ Specs (project docs): `claude/tasks/cycle-tracking-spec.md`, `claude/tasks/femal
    "cycle water", no target change on that check-in. Test: real weigh-ins with a high reading on a fixture water
    day → no change; same reading on another day → unchanged behaviour.
 2. **🎨B (Today):** render `cycleTile()` (returns null without tracking); its `go` is now `go('cycle')`.
-3. Cycle screen built (above). **The Health row and the More tile still draw the small ring (`cyRing`)** — they are not
-   the Cycle screen; whether they become the phase line too is Ivan's call. On iPhone SE the calendar's day columns are
+3. Cycle screen built (above). The ring is gone everywhere (Ivan, 14 Dec: «Не використовуємо круги в календарях та інших
+   місцях у циклах / місячних»): the Health row, the Strategy row (old design) and the More tile draw `cyBadge` — the
+   day over a short phase line with a square tick; `test/cycle-no-circles.test.js` counts them too. block-moved
+   references for `cycleCard` and `bodyWeight` recaptured on Ivan's yes «Нова версія- топ цикл v9». On iPhone SE the calendar's day columns are
    37 px wide (the day buttons are 44 px tall) — the same as before.
    **Three cycle lengths (bug 2, needs Ivan):** 43 = `cycleLens()` plain mean of every 15–90-day gap (still feeds
    the old design's Strategy tile), 41 = `cycModel().len` (the forecast; all new screens), 39 = `lastCycleLen()`
