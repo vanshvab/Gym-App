@@ -73,7 +73,12 @@ function liftBests(exId,asOf,o){
     const p=out.reps[n], w=x.w||0;
     if(!p||beats(w,p.w)||(w===p.w&&date<p.date))out.reps[n]={w,reps:x.reps,date};
   }));
-  const last=sets.reduce((m,o)=>o.date>m?o.date:m,''), from=addDays(last,-LIFT_RECENT);
+  /* "Now" is the LIFT_RECENT days up to the day asked about, not up to the lift's last session: a set
+     eight months old is not now (Ivan, 15 Dec, Dumbbell Bench Press: «40 кілограмів разів зараз 5–6
+     вижму», while the tile read ~39 kg from 30 × 9 of 5 Apr). No set in the window: no estimate, and
+     out.last says when the lift was last done. */
+  const last=sets.reduce((m,o)=>o.date>m?o.date:m,''), from=addDays(day,-LIFT_RECENT);
+  out.last=last;
   let ek=0; const p0=d=>bwPart(exId,d);
   /* Up to EST_MAX_REPS reps first; only when the window has none, sets up to EST_ROUGH_REPS, the
      estimate then marked rough (Reynolds 2006: the error grows past 10 reps). Ivan, 15 Dec: a lighter
@@ -87,6 +92,9 @@ function liftBests(exId,asOf,o){
   });
   estPass(EST_MAX_REPS);
   if(!out.est){estPass(EST_ROUGH_REPS);if(out.est)out.est.rough=true}
+  /* No reps in reserve logged: the set is read as the limit, the lowest it could mean, and the estimate
+     is said to be rough (noRir) rather than given as exact. */
+  if(out.est&&out.est.rir==null)out.est.noRir=true;
   /* The best estimate ever, from any day: what the estimate now is held against
      (Ivan, 15 Dec, Dumbbell Bench Press: «Real best 40 кг на 9 разів, і estimated max
      39 кг, типу 1 кг under your real best … на чому воно базується, не дуже розумію»).

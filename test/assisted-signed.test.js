@@ -46,10 +46,12 @@ const M='−', AP='s_assisted_pull_up', WP='s_weighted_pull_up';
     const real=await a.textOf('.exbest [data-k="real"]');
     ok(real.indexOf(M+'13.6')>=0,'real: '+real);
   });
-  await t('Assisted Pull Up page: the estimate reads +11.2 kg, from −13.6 kg × 10, not ~0 kg',async()=>{
-    const est=await a.textOf('.exbest [data-k="est"]');
-    ok(est.indexOf('+11.2 kg')>=0&&est.indexOf('from '+M+'13.6 kg × 10')>=0,'est: '+est);
-    ok(!/~0/.test(est),'est: '+est);
+  /* last done 10 Jun 2025: on 12 Apr 2026 nothing is "now" (estimate-now-recent.test.js); the +11.2 is the best single */
+  await t('Assisted Pull Up page: the best estimated single reads +11.2 kg, from −13.6 kg × 10, not ~0 kg; now says when it was last done',async()=>{
+    const b1=await a.textOf('.exbest [data-k="best1"]'), est=await a.textOf('.exbest [data-k="est"]');
+    ok(b1.indexOf('+11.2 kg')>=0&&b1.indexOf('from '+M+'13.6 kg × 10')>=0,'best1: '+b1);
+    ok(!/~0/.test(b1),'best1: '+b1);
+    ok(/No sets in the last 6 weeks\. Last done 10 Jun 2025/.test(est),'est: '+est);
   });
   await t('Assisted Pull Up page: the rep records and the best set are minus too',async()=>{
     ok((await a.textOf('.exrep[data-n="10"]')).indexOf(M+'13.6')>=0,'10 reps');
@@ -82,7 +84,8 @@ const M='−', AP='s_assisted_pull_up', WP='s_weighted_pull_up';
     ok(await a.value("document.querySelectorAll('.exfam svg circle').length")>=2,'chart points');
   });
   await t('Analytics and the summary read one line: Best −13.6 kg × 10 · estimate +11.2 kg',async()=>{
-    const l=await a.value("liftLine(liftBests('"+AP+"'))");
+    /* as Analytics asks for a lift not done lately: as of its last session */
+    const l=await a.value("liftLine(liftBests('"+AP+"','2025-06-10'))");
     ok(l==='Best '+M+'13.6 kg × 10 · estimate +11.2 kg','line '+l);
   });
   await t('the session summary: −11.3 kg × 9 said once, estimate +12.5 kg',async()=>{
