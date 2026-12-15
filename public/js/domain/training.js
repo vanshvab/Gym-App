@@ -54,6 +54,8 @@ function volStatus(k,n){
        maintenance, from the assisting work.
    volZone answers with one of
      none   nothing, direct or assisting
+     loss   under the muscle's keeping line, for LOSS_WEEKS finished weeks
+            before this one too: losing size (below)
      low    fractional under FRAC_MIN: too little
      slow   direct under MEV, fractional FRAC_MIN or more
      prod / over / above   direct against MEV, MAV, MRV, as volStatus says
@@ -87,9 +89,13 @@ function mevFor(k,hip){
   if(hip===false&&!L.set&&MUS[k]&&MUS[k].mevAlone!=null)return MUS[k].mevAlone;
   return L.mev;
 }
-function volZone(k,dir,ind,hip){
+function volZone(k,dir,ind,hip,run){
   const L=lm(k); if(!L)return'none';
   const d=+dir||0, f=volFrac(d,ind);
+  /* Losing size: under the line this week AND for LOSS_WEEKS finished weeks
+     before it (volLossRuns). One week of nothing stays "not trained". */
+  const line=volLossLine(k);
+  if(line>0&&f<line&&(+run||0)>=LOSS_WEEKS)return'loss';
   if(f<=0)return'none';
   if(d>L.mrv)return'above';
   if(f<FRAC_MIN)return'low';
@@ -99,6 +105,55 @@ function volZone(k,dir,ind,hip){
      week) still grows on its assisting work, as RP says (D2).             */
   if(d<mevFor(k,hip))return d>0?'slow':'low';
   return d<=L.mav?'prod':'over';
+}
+/* ---------- losing size: a run of weeks under what keeps a muscle ----------
+   Ivan, 15 Dec: «пишеться muscle growth slowly, too little… А повинно бути
+   також значення, де нічого не росте, тобто де ти деградуєш». S114:
+     - the line is the muscle's maintenance volume (RP's MV, S21), but never
+       above FRAC_MIN: from 4 fractional sets a week a muscle still grows on
+       average (Pelland 2025, S20), so 4–8 sets of biceps is "slow", never
+       "losing"; young lifters kept their size for 32 weeks on a ninth of
+       their training volume (Bickel 2011);
+     - a muscle with MV 0 (traps, rear and front delts, abs, the opt muscles)
+       is kept by the work around it and never reads "losing";
+     - it takes a run of weeks, not one: three weeks with no training at all
+       cost no measurable size (Ogasawara 2011), ten weeks did (Halonen 2024).
+       So the week is "losing" only once LOSS_WEEKS finished weeks in a row
+       before it were under the line, and the week itself is too — a deload,
+       a holiday week or one missed week never reads as loss;
+     - only a muscle the record shows trained at the line or more before the
+       run can lose anything: weeks before the first logged session, or a
+       muscle never trained in the history, are not a run.            */
+const LOSS_WEEKS=3;   // @source S114 — finished weeks in a row under the line before a muscle reads "losing"
+function volLossLine(k){
+  const M=MUS[k], mv=M&&+M.mv||0;
+  return mv>0?Math.min(mv,FRAC_MIN):0;
+}
+/* For the week starting `ws` (a Monday): per muscle, how many finished weeks
+   right before it were under the line, counted back to the last week at or
+   over it. 0 when no such week is in the record. */
+function volLossRuns(ws){
+  return stMemo('volLossRuns',[ws],function(){
+    const by={}; let first=null;
+    ST.sessions.forEach(function(s){
+      if(!s||!s.date||s.date>=ws)return;
+      const w=weekStart(s.date);(by[w]||(by[w]=[])).push(s);
+      if(first==null||w<first)first=w;
+    });
+    const out={}, open={}, keys=Object.keys(MUS).filter(function(k){return volLossLine(k)>0});
+    keys.forEach(function(k){out[k]=0;open[k]=true});
+    if(first==null)return out;
+    for(let w=addDays(ws,-7);w>=first&&keys.some(function(k){return open[k]});w=addDays(w,-7)){
+      const v=by[w]?volumeOf(by[w]):{dir:{},ind:{}};
+      keys.forEach(function(k){
+        if(!open[k])return;
+        if(volFrac(v.dir[k],v.ind[k])<volLossLine(k))out[k]++; else open[k]=false;
+      });
+    }
+    /* Reached the first week of the record still under: never trained here. */
+    keys.forEach(function(k){if(open[k])out[k]=0});
+    return out;
+  });
 }
 const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
 function plannedIndirect(m,w){

@@ -30,12 +30,14 @@ let VCH=null;       // the data the chart on screen was drawn from
    while it is up, so nothing below it moves back and forth. */
 let VCSIG='', VCKEEP=false, VCSTILL=false, VCDH=0;
 
-const VC_COL={none:'var(--fg-3)',low:'var(--fg-3)',slow:'var(--fg-2)',below:'var(--fg-2)',prod:'var(--hi)',over:'var(--warn)',above:'var(--bad)'};
-const VC_KEY={low:'dist.st.low',slow:'dist.st.slow'};
+const VC_COL={loss:'var(--bad)',none:'var(--fg-3)',low:'var(--fg-3)',slow:'var(--fg-2)',below:'var(--fg-2)',prod:'var(--hi)',over:'var(--warn)',above:'var(--bad)'};
+const VC_KEY={loss:'dist.st.loss',low:'dist.st.low',slow:'dist.st.slow'};
 const VC_WORD={none:'Немає сетів',below:'Нижче MEV',prod:'Зона росту',over:'Верхній край',above:'Понад MRV'};
 
-function vcAdvice(k,n,ind,hip){
-  const L=lm(k),st=ind==null?volStatus(k,n):volZone(k,n,ind,hip),f=x=>Math.round(x*10)/10;
+function vcAdvice(k,n,ind,hip,run){
+  const L=lm(k),st=ind==null?volStatus(k,n):volZone(k,n,ind,hip,run),f=x=>Math.round(x*10)/10;
+  /* Losing size (training.js volLossRuns): how many weeks, and what keeps it. */
+  if(st==='loss')return t('vol.advLoss',{n:run,min:volLossLine(k)});
   if(st==='none')return t('vol.advNone',{n:mevFor(k,hip)||FRAC_MIN});
   /* no direct set: assisting work alone is too little, whatever it adds up to */
   if(st==='low'&&!(n>0))return t('vol.advNone',{n:mevFor(k,hip)});
@@ -51,7 +53,8 @@ function vcAdvice(k,n,ind,hip){
 function volChart(data,ind,keys,opts){
   opts=opts||{};
   keys=keys.filter(k=>MUS[k]&&lm(k));
-  VCH={data,ind,keys,hip:opts.hip};
+  const run=opts.run||{};
+  VCH={data,ind,keys,hip:opts.hip,run};
   if(!VUSER||keys.indexOf(VSEL)<0){
     /* Open on the muscle that most needs a look: over MRV first, then the
        furthest under MEV — an untouched muscle counts as furthest. A week with
@@ -59,14 +62,14 @@ function volChart(data,ind,keys,opts){
        looks singled out (it used to fall back to the first key, chest, for
        everybody). */
     VUSER=false;
-    const st=k=>volZone(k,data[k]||0,ind[k]||0,opts.hip), any=keys.some(k=>(data[k]||0)+(ind[k]||0)>0);
+    const st=k=>volZone(k,data[k]||0,ind[k]||0,opts.hip,run[k]), any=keys.some(k=>(data[k]||0)+(ind[k]||0)>0||st(k)==='loss');
     const under=keys.filter(k=>st(k)==='low'||st(k)==='slow'||st(k)==='none').sort((a,b)=>(data[a]||0)/lm(a).mev-(data[b]||0)/lm(b).mev);
-    VSEL=any?(keys.filter(k=>st(k)==='above')[0]||under[0]||null):null;
+    VSEL=any?(keys.filter(k=>st(k)==='above')[0]||keys.filter(k=>st(k)==='loss')[0]||under[0]||null):null;
   }
   const top=Math.max.apply(null,keys.map(k=>Math.max(lm(k).mrv,(data[k]||0)+(ind[k]||0)))) ;
   const step=top>30?10:5, M=Math.ceil(top*1.08/step)*step, H=v=>(v/M*100).toFixed(2)+'%';
-  const cnt={prod:0,need:0,above:0,over:0};
-  keys.forEach(k=>{const s=volZone(k,data[k]||0,ind[k]||0,opts.hip);if(s==='prod')cnt.prod++;else if(s==='above')cnt.above++;else if(s==='over')cnt.over++;else cnt.need++});
+  const cnt={prod:0,need:0,above:0,over:0,loss:0};
+  keys.forEach(k=>{const s=volZone(k,data[k]||0,ind[k]||0,opts.hip,run[k]);if(s==='prod')cnt.prod++;else if(s==='above')cnt.above++;else if(s==='over')cnt.over++;else if(s==='loss')cnt.loss++;else cnt.need++});
   const chip=(n,c,t)=>n?'<span class="vcchip"><i style="background:'+c+'"></i><b class="num">'+n+'</b> '+esc(tr(t))+'</span>':'';
   const onScreen=typeof document!=='undefined'&&typeof document.getElementById==='function'&&!!document.getElementById('vcscroll');
   const sig=JSON.stringify([data,ind,keys]), still=onScreen&&sig===VCSIG;
@@ -74,11 +77,11 @@ function volChart(data,ind,keys,opts){
   let h='<div class="vchart">';
   if(opts.head)h+=opts.head;
   h+='<div class="vcchips">'+infoBtn('MEV')+chip(cnt.prod,'var(--hi)','у зоні росту')+chip(cnt.need,'var(--fg-2)','треба додати')+
-    chip(cnt.over,'var(--warn)','біля стелі')+chip(cnt.above,'var(--bad)','понад MRV')+'</div>';
+    chip(cnt.over,'var(--warn)','біля стелі')+chip(cnt.above,'var(--bad)','понад MRV')+chip(cnt.loss,'var(--bad)',t('dist.chip.loss'))+'</div>';
   let grid='';for(let v=0;v<=M;v+=step)grid+='<span style="bottom:'+H(v)+'"><em class="num">'+v+'</em></span>';
   h+='<div class="vcplot"><div class="vcgrid">'+grid+'</div><div class="vcscroll" id="vcscroll">';
   keys.forEach(k=>{
-    const L=lm(k),n=Math.round((data[k]||0)*10)/10,i=Math.round((ind[k]||0)*10)/10,st=volZone(k,n,i,opts.hip),col=VC_COL[st];
+    const L=lm(k),n=Math.round((data[k]||0)*10)/10,i=Math.round((ind[k]||0)*10)/10,st=volZone(k,n,i,opts.hip,run[k]),col=VC_COL[st];
     h+='<button class="vccol'+(k===VSEL?' on':'')+'" data-k="'+k+'" onclick="vcPick(\''+k+'\')" aria-label="'+esc(mn(k))+' '+n+'">'+
       '<span class="vcbar">'+
         '<span class="vczone" style="bottom:'+H(L.mev)+';height:'+H(L.mav-L.mev)+'"></span>'+
@@ -101,10 +104,11 @@ function vcSetsWord(n){return t('vol.sets',{n:Math.round(n)}).replace(/^\S+\s+/,
 function vcDetail(k){
   if(!VCH)return'';
   if(!k)return'<p class="vcadv" style="margin:12px 0 0">'+esc(tr('Цього тижня сетів ще немає. Торкнись мʼяза або стовпчика, щоб побачити його межі.'))+'</p>';
-  const L=lm(k),n=Math.round((VCH.data[k]||0)*10)/10,i=Math.round((VCH.ind[k]||0)*10)/10,st=volZone(k,n,i,VCH.hip),col=VC_COL[st];
+  const L=lm(k),n=Math.round((VCH.data[k]||0)*10)/10,i=Math.round((VCH.ind[k]||0)*10)/10,run=(VCH.run||{})[k]||0,st=volZone(k,n,i,VCH.hip,run),col=VC_COL[st];
   const M=Math.max(L.mrv*1.15,n*1.05),P=v=>Math.min(100,v/M*100).toFixed(2)+'%';
   return'<div class="vcdh"><div class="grow"><b>'+esc(mn(k))+'</b>'+
-      '<span class="vcst" style="color:'+(st==='below'||st==='none'||st==='low'||st==='slow'?'var(--fg-2)':col)+'"><i style="background:'+col+'"></i>'+esc(VC_KEY[st]?t(VC_KEY[st]):tr(VC_WORD[st]))+'</span></div>'+
+      '<span class="vcst" style="color:'+(st==='below'||st==='none'||st==='low'||st==='slow'?'var(--fg-2)':col)+'"><i style="background:'+col+'"></i>'+esc(VC_KEY[st]?t(VC_KEY[st]):tr(VC_WORD[st]))+'</span>'+
+        (st==='loss'?uiInfo({label:t('dist.loss.title'),onclick:"event.stopPropagation();volLossSheet('"+k+"')"}):'')+'</div>'+
       '<div class="vcbig"><b class="num">'+fmtNum(n)+'</b><span>'+esc(vcSetsWord(n))+(i?' · '+fmtSigned(i)+' '+esc(tr('непрямих')):'')+'</span></div></div>'+
     '<div class="vcscale"><span class="vcsz" style="left:'+P(L.mev)+';width:calc('+P(L.mav)+' - '+P(L.mev)+')"></span>'+
       '<span class="vcsm" style="left:'+P(L.mrv)+'"></span>'+
@@ -118,8 +122,18 @@ function vcDetail(k){
       /* All three close together: the middle one drops to a second line. */
       const both=a1&&a2;
       return'<div class="vcticks'+(both?' two':'')+'">'+t(L.mev,'MEV',a1?'tl':'')+t(L.mav,'MAV',both?'lo':(a2?'tl':(a1?'tr':'')))+t(L.mrv,'MRV','r'+(a2?' tr':''))+'</div>'})()+
-    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip))+'</p>'+
+    '<div class="vcfoot"><p class="vcadv">'+esc(vcAdvice(k,n,i,VCH.hip,run))+'</p>'+
       '<button class="iconbtn plain" aria-label="'+esc(tr('Змінити межі'))+'" onclick="vcLmSheet(\''+k+'\')">'+icon('sliders',18)+'</button></div>';
+}
+/* The (i) beside "Losing muscle": what the word rests on, in the week's own
+   numbers (training.js volLossRuns, docs/science/sources.md S114). */
+function volLossSheet(k){
+  if(!VCH)return;
+  const f=Math.round(volFrac(VCH.data[k],VCH.ind[k])*10)/10, run=(VCH.run||{})[k]||0;
+  sheet('<h3>'+esc(t('dist.loss.title'))+'</h3>'+
+    '<p>'+esc(t('dist.loss.now',{muscle:tr(mn(k)),n:f,min:volLossLine(k)}))+'</p>'+
+    '<p>'+esc(t('dist.loss.weeks',{n:run,w:LOSS_WEEKS}))+'</p>'+
+    '<p class="muted sm">'+esc(t('dist.loss.back',{min:volLossLine(k)}))+'</p>');
 }
 /* MEV / MAV / MRV for one muscle on three wheels. The three must rise, so
    moving one pushes its neighbours; Save shows only when they differ from

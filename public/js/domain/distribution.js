@@ -92,18 +92,22 @@ function distAxes(mode,dir){
   }).filter(function(g){return g.mus.length});
 }
 
-/* One period's shape: an entry per axis, ready to draw and to list. */
-function distShape(dir,ind,mode,hip){
-  dir=dir||{};ind=ind||{};
+/* One period's shape: an entry per axis, ready to draw and to list. `run` is
+   volLossRuns of the week the period ends in (training.js): with it a muscle
+   that has been under its keeping line for weeks reads "losing". */
+function distShape(dir,ind,mode,hip,run){
+  dir=dir||{};ind=ind||{};run=run||{};
   return distAxes(mode,dir).map(function(a){
     const parts=a.mus.map(function(k){
       const L=lm(k), n=dir[k]||0;
-      return{k:k,n:n,ind:ind[k]||0,mev:L.mev,mav:L.mav,mrv:L.mrv,hip:hip,
-        pos:distPos(n,L),state:volZone(k,n,ind[k]||0,hip)};
+      return{k:k,n:n,ind:ind[k]||0,mev:L.mev,mav:L.mav,mrv:L.mrv,hip:hip,run:run[k]||0,
+        pos:distPos(n,L),state:volZone(k,n,ind[k]||0,hip,run[k])};
     }).filter(function(x){return x.pos!=null});
     if(!parts.length)return null;
     const pos=parts.reduce(function(s,x){return s+x.pos},0)/parts.length;
-    const worst=parts.slice().sort(function(x,y){return x.pos-y.pos})[0];
+    /* Losing size outranks any other word: a group is said by the muscle
+       that is shrinking, even when another sits lower on its scale. */
+    const worst=parts.filter(function(x){return x.state==='loss'})[0]||parts.slice().sort(function(x,y){return x.pos-y.pos})[0];
     const sum=f=>Math.round(parts.reduce(function(s,x){return s+f(x)},0)*10)/10;
     return{k:a.k,mus:parts.map(function(x){return x.k}),
       n:sum(function(x){return x.n}),ind:sum(function(x){return x.ind}),
