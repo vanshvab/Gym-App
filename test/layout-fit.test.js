@@ -29,9 +29,10 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
     ok(g.scroller==='auto','the thread does not scroll on its own');
   });
   await t('leaving the conversation unlocks the page',async()=>{
-    await pg.evaluate(()=>{NAV=[];TAB='me';render()});await pg.waitForTimeout(200);
+    await pg.evaluate(()=>{window.__thread=CHAT;NAV=[];TAB='me';render()});await pg.waitForTimeout(200);
     ok(await pg.evaluate(()=>!document.documentElement.classList.contains('chat-open')),'the page is still locked');
-    await pg.evaluate(()=>{NAV=[{screen:'chat'}];render()});await pg.waitForTimeout(200);
+    /* a thread left is closed (chatGone, #116): coming back puts the same one on screen again, as openChat does */
+    await pg.evaluate(()=>{CHAT=window.__thread;NAV=[{screen:'chat'}];render()});await pg.waitForTimeout(200);
   });
   await t('the other person\'s bubble stands apart from the chat background',async()=>{
     const c=await pg.evaluate(()=>{const x=document.createElement('div');x.style.background='var(--bg)';document.body.appendChild(x);
