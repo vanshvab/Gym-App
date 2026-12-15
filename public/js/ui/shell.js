@@ -451,6 +451,10 @@ function dragToClose(scrim){
 
   const start=(e,viaBar)=>{
     if(e.touches&&e.touches.length>1)return;             // a pinch is not a drag
+    /* A wheel is a control, not the sheet: a pull down on it turns it to a
+       smaller value. Taken as a drag of the sheet, it was cancelled and the
+       wheel could not be turned down at all (15 Dec, the rest wheel). */
+    if(!viaBar&&e.target&&e.target.closest&&e.target.closest('.wheel,.whcol'))return;
     const sc=(e.target&&e.target.closest&&e.target.closest('.sfscroll'))||sh;
     if(!viaBar&&sc.scrollTop>0)return;                   // mid-scroll: let it scroll
     scr=sc;
