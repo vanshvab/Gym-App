@@ -799,6 +799,9 @@ function doneSet(ei,si,opt){
     if(tk==='time'&&!(s.sec>0)){toast('Внеси час');return}
     if(tk==='dist'&&!(s.sec>0||s.km>0)){toast('Внеси дистанцію або час');return}
     if(tk==='reps'&&s.reps===''){toast('Внеси повтори');return}
+    /* Bodyweight movement, reps typed, weight left empty: no added load, 0 kg
+       (Ivan, 15 Dec: «коли натискаєш записати то 0 воно б могло і само додати»). */
+    if(tk==='wr'&&s.w===''&&s.reps!==''&&exNoLoadOk(exById(en.exId)))s.w=0;
     if(tk==='wr'&&(s.w===''||s.reps==='')){toast('Внеси вагу і повтори');return}
     /* A pair of dumbbells, never asked: one or both? Once, here (wSheet). */
     if(+s.w>0&&wPair(en.exId)&&!wMode(en.exId)){wSheet(ei,si);return}

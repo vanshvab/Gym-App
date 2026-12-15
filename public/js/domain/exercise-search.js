@@ -317,6 +317,13 @@ function exTrack(ex){
   if(EX_HOLD_RE.test(n))return'time';
   return'wr';
 }
+/* Can this movement be done with no added load at all — the lifter's own body
+   is the weight? Then an empty weight box means "nothing added", not "forgot
+   to type it", and a ticked set records 0 kg (Ivan, 15 Dec, a back extension
+   with 15 reps and no kg was refused). The catalogue's equipment says so;
+   an assisted movement logs the help, and help is not weight, so it keeps
+   asking. Bars, dumbbells, machines, cables and plates keep asking too. */
+const exNoLoadOk=ex=>!!(ex&&ex.eq==='bodyweight'&&!ex.asst);
 /* Does a set of this kind count as hypertrophy volume? Cardio and a block
    of warming up do not: they belong in the session, not in the week's sets
    against MEV and MRV. */
