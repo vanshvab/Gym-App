@@ -809,6 +809,16 @@ if(typeof document!=='undefined'&&document.addEventListener){
        typing the next set is one motion, the pad stays where it stands). */
     if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar,[data-padkeep]')))padClose();
   },true);
+  /* A focus with no tap opens the pad as well (Ivan, 15 Dec: «чи блокується iOS клавіатура… можливість пригати
+     між полями, оці стрілочки?»): the ‹ › arrows over the iOS keyboard, Tab, a form putting the focus back. With
+     inputmode=none no iOS keyboard comes, so without this there was nothing to type with. The other way, a
+     focus on a field that types text puts the pad away so the iOS keyboard can come. A tap has opened the pad
+     already (pointerup, above): the same field is not opened twice. */
+  document.addEventListener('focusin',function(e){
+    const f=e.target; if(!f||!f.matches)return;
+    if(f.matches('[data-pad]')){if(PADEL!==f||!document.getElementById('kpad'))padOpen(f);return}
+    if(PADEL&&f.matches('input:not([type=hidden]),textarea,select,[contenteditable]'))padClose();
+  });
   /* A hardware keyboard (a laptop, a tablet's keyboard) types into the same
      field through the same keys. */
   document.addEventListener('keydown',function(e){

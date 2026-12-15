@@ -170,6 +170,47 @@ const SURF=[
     eq(await ev(()=>[!!document.querySelector('#scrim .sheet'),!!document.getElementById('kpad')]),[true,false]);
     await ev(()=>closeSheet());
   });
+  /* Ivan, 15 Dec: «чи блокується iOS клавіатура… можливість пригати між полями, оці стрілочки?» Typing a name on
+     the iOS keyboard, the ‹ › arrow over it moves the focus to the next field — kcal, a pad field. No tap, so
+     the pad opened only on a tap never came, and inputmode=none kept the iOS keyboard away: nothing to type
+     with. The arrow is a focus with no pointer; the keyboard is raised the iOS way. */
+  await t('iOS arrow from a name field into a number field opens our pad',async()=>{
+    await open(SURF[1]);
+    await pg.tap('#qa_n');await calm();
+    await P.keyboard(336,'#qa_n');
+    eq(await ev(()=>[!!document.getElementById('kpad'),document.activeElement.id]),[false,'qa_n'],'typing the name, no pad');
+    await ev(()=>document.querySelector('#qa_k').focus());await P.settled();
+    await P.keyboard(0);await P.settled();
+    eq(await ev(()=>[!!document.getElementById('kpad'),document.activeElement.id,document.querySelector('#qa_k.padon')!=null]),[true,'qa_k',true],'the pad is up on kcal');
+    for(const k of ['2','5','0'])await key(k);
+    eq(await ev(()=>document.querySelector('#qa_k').value),'250','what the pad typed went into kcal');
+  });
+  await t('iOS arrow from a number field back to the name puts our pad away for the iOS keyboard',async()=>{
+    await ev(()=>document.querySelector('#qa_n').focus());await P.settled();
+    eq(await ev(()=>[!!document.getElementById('kpad'),document.documentElement.classList.contains('pad'),document.activeElement.id]),[false,false,'qa_n']);
+  });
+  await t('the arrow from one number field to the next moves the pad onto it, still one pad',async()=>{
+    await ev(()=>document.querySelector('#qa_k').focus());await P.settled();
+    await ev(()=>document.querySelector('#qa_p').focus());await P.settled();
+    eq(await ev(()=>[document.querySelectorAll('#kpad').length,document.activeElement.id,document.querySelectorAll('[data-pad].padon').length,document.querySelector('#qa_p').classList.contains('padon')]),[1,'qa_p',1,true]);
+    await key('7');
+    eq(await ev(()=>[document.querySelector('#qa_p').value,document.querySelector('#qa_k').value]),['7','250'],'the key went to the focused field');
+    await key('hide');await P.settled();
+  });
+  /* Ivan, 15 Dec: «коли наша клавіатура вмикається, то їх не повинно бути взагалі» — no iOS bar over our pad.
+     WebKit (WKContentViewInteraction.mm, shouldShowAutomaticKeyboardUI) turns the whole automatic keyboard UI
+     off for a focused field with inputmode=none — the same branch a readonly field takes — so the field must
+     carry inputmode=none all the while our pad is on it, and stay reachable by the arrows (not readonly, not
+     disabled, no tabindex=-1: WebKit's next/previous walk is the browser's own focus order). Chromium cannot
+     draw iOS's bar; what it can hold is the field's attributes, up and after. */
+  await t('while our pad is up the field keeps inputmode=none (no iOS keyboard or bar) and stays reachable by the arrows',async()=>{
+    await open(SURF[1]);
+    const attrs=()=>ev(()=>{const e=document.querySelector('#qa_k');return[!!document.getElementById('kpad'),e.getAttribute('inputmode'),e.readOnly,e.disabled,e.tabIndex]});
+    await pg.tap('#qa_k');await P.settled();await calm();
+    eq(await attrs(),[true,'none',false,false,0],'pad up');
+    await key('hide');await P.settled();
+    eq(await attrs(),[false,'none',false,false,0],'pad down');
+  });
   console.log('errors',P.errors.length?P.errors:'none');
   if(P.errors.length){console.log('FAIL page errors');fail++}
   await P.close();
