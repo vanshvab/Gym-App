@@ -1142,22 +1142,20 @@ function dashDay(t,g,d){
   /* How far off, graded the same in both modes (dayEval); never red. */
   const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
-  const ring=dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0);
-  let h='<div class="dashttl">День</div>';
-  /* Variant 1 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
-     цю треба покращити»): the ring is the centre of the card and what is left
-     sits inside it; eaten and the target stand either side, the share in the
-     ring's opening. The hero takes the height the strip gives the card. */
-  if(has)h+='<div class="dhero dvring">'+
-      '<div class="rside num"><b>'+t.kcal.toLocaleString(LOC())+'</b><span><i style="background:var(--hi)"></i>'+esc(tr('спожито'))+'</span></div>'+
-      '<div class="dringbox">'+ring+
-        '<div class="grow dmid"><b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
-        '<span class="dlab">'+esc(tr(over?'ккал понад ціль':open||!ev?'ккал лишилось':'ккал до цілі'))+'</span></div>'+
-        '<b class="num dpcin'+kc+'">'+pct+'%</b></div>'+
-      '<div class="rside num"><b>'+g.kcal.toLocaleString(LOC())+'</b><span>'+esc(tr('ціль'))+'</span></div></div>';
-  else h+='<div class="dhero"><div class="grow">'+dashEaten(t.kcal)+'</div>'+
-      '<div class="dringbox">'+ring+'<b class="num'+kc+'"></b></div></div>';
-  h+='<div class="mtiles">';
+  let h='<div class="dashttl">День</div>'+
+    '<div class="dhero"><div class="grow">'+
+      /* With no target yet, what was eaten is the headline: it is the one
+         number there is, and a bare dash above it hid a logged day. */
+      (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
+        '<span class="dlab">'+esc(tr(over?'ккал понад ціль':open||!ev?'ккал лишилось':'ккал до цілі'))+'</span>'+
+        '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
+          '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
+      :dashEaten(t.kcal))+'</div>'+
+      '<div class="dringbox">'+dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
+  /* Variant 2 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
+     цю треба покращити»): the three macros as full-width rows that share the
+     height the strip gives the card, each with a thicker bar. */
+  h+='<div class="mtiles dvrows">';
   [['Білок','p',g.p,'var(--macro-protein)'],['Жири','f',g.f,'var(--macro-fat)'],['Вуглеводи','c',g.c,'var(--macro-carbs)']]
     .forEach(function(r){
       const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
