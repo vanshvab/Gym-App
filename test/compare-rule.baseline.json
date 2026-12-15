@@ -48,18 +48,6 @@
    "line": "if(ph.kind==='bulk')return d>0?'bad':'';",
    "audit": "C11",
    "fix": "as the line above, for a bulk"
-  },
-  {
-   "file": "domain/recovery.js",
-   "line": "if(worse&&!better)say({id:'trend',k:worse>=2?'bad':'warn',w:75,",
-   "audit": "scan (C7 family)",
-   "fix": "Found by the scan, not in the audit: 30 days against the one 30 days before, coloured bad/warn with unsourced thresholds (5 %, 2 bpm, 20 min, stress 4). Register the thresholds or say it neutrally."
-  },
-  {
-   "file": "domain/recovery.js",
-   "line": "if(d<=-5)say({id:'aftertrain',k:d<=-12?'warn':'ok',w:d<=-12?70:30,",
-   "audit": "scan (C7 family)",
-   "fix": "Found by the scan, not in the audit: mornings after training against mornings after rest, warn past an unsourced −12 %. Register the threshold (sources.md) or leave it neutral."
   }
  ],
  "allowed": [
@@ -77,26 +65,6 @@
    "file": "domain/coach.js",
    "line": "if(!ok&&pc.status!=='fast')say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',band)});",
    "why": "Cut too slow: judged against the phase pace band."
-  },
-  {
-   "file": "domain/activities.js",
-   "line": "M.push({k:'sleep',v:sl.v.total,base:b!=null?Math.round(b*60):null,lvl:h<6?'bad':(h<7?'warn':'ok'),",
-   "why": "Last night's sleep against fixed hours (6 h, 7 h), not a comparison of periods."
-  },
-  {
-   "file": "domain/activities.js",
-   "line": "M.push({k:'hrv',v:hv.v,base:b,dev:d,lvl:d==null?'none':(d<=-20?'bad':(d<=-10?'warn':'ok')),series:dailySeries('hrv',14,last)});",
-   "why": "HRV today against the person's own norm (audit: recovery day card found sound). Thresholds −10/−20 % still in the science-sources baseline."
-  },
-  {
-   "file": "domain/activities.js",
-   "line": "M.push({k:'rhr',v:rh.v,base:b,dev:d,lvl:d==null?'none':(d>=8?'bad':(d>=5?'warn':'ok')),series:dailySeries('rhr',14,last)});",
-   "why": "Resting pulse today against the person's own norm (as HRV above). Thresholds 5/8 bpm still in the science-sources baseline."
-  },
-  {
-   "file": "domain/activities.js",
-   "line": "M.push({k:'bb',v:w,base:base('bb',x=>x&&x.wake!=null?x.wake:null),lvl:w<25?'bad':(w<50?'warn':'ok'),series:dailySeries('bb',14,last,x=>x&&x.wake!=null?x.wake:null)});",
-   "why": "Body Battery on waking against fixed bands (25, 50), not a comparison of periods."
   },
   {
    "file": "ui/screen-meso.js",

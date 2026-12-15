@@ -89,7 +89,7 @@ function cyRecent(m){
 function cySegs(s){
   const L=s.len||28, pl=Math.min(L,Math.max(1,Math.round((s.m&&s.m.periodLen)||5)));
   const segs=[{c:'p',a:0,b:pl/L}];
-  const p=s.p, fer=p&&p.fertile&&!s.irregular&&p.personal&&!p.late?p.fertile:null;
+  const p=s.p, fer=p&&p.fertile&&!s.irregular&&p.steady&&!p.late?p.fertile:null;
   if(fer){
     const fa=Math.max(pl,dayGap(s.start,fer.from))/L, fb=Math.min(L,dayGap(s.start,fer.to)+1)/L;
     if(fa>pl/L)segs.push({c:'f',a:pl/L,b:fa});
@@ -177,7 +177,7 @@ function cyMarkMap(s){
   const T=today(), ps=(PRIV.periods||[]).slice().sort(), ends=PRIV.ends||{}, M={};
   ps.forEach(function(a){const e=ends[a]&&ends[a]>=a?ends[a]:a;for(let d=a;d<=e&&dayGap(a,d)<15;d=addDays(d,1))M[d]='p'});
   Object.keys(PRIV.days||{}).forEach(function(d){if((PRIV.days[d]||{}).flow>0)M[d]='p'});
-  const p=s.p&&!s.p.stale?s.p:null, steady=!!(p&&!s.irregular&&p.personal&&!p.late);
+  const p=s.p&&!s.p.stale?s.p:null, steady=!!(p&&!s.irregular&&p.steady&&!p.late);
   if(p&&!p.late)for(let d=p.next.lo;d<=p.next.hi;d=addDays(d,1))if(!M[d]&&d>T)M[d]='e';
   let fer=null,ov=null;
   if(steady&&p.fertile){
@@ -355,7 +355,7 @@ function cycleMarksSheet(){
   const rows=[row(cell('p',25,3),'cycle.mkPeriod'),row(cell('p st',25,2),'cycle.mkStart'),row(cell('e',20),'cycle.mkExpected'),
     row(cell('w',5),'cycle.mkFertile'),row(cell('o',8,0,0,1),'cycle.mkOvulation'),row(cell('',14,0,1),'cycle.mkNote'),row(cell('now',4),'cycle.mkToday')].join('');
   const how=[t('cycle.fcAverage',{n:n}),t('cycle.fcOvulation',{luteal:CYC.LUTEAL,before:CYC.FERTILE_BEFORE}),
-    t('cycle.fcPersonal',{recent:CYC.RECENT,def:CYC.DEFAULT_LEN}),t('cycle.fcHidden',{spread:CYC.FLAG_SPREAD})];
+    t('cycle.fcPersonal',{recent:CYC.RECENT,def:CYC.DEFAULT_LEN}),t('cycle.fcFew',{n:CYC.STEADY_MIN}),t('cycle.fcHidden',{spread:CYC.FLAG_SPREAD})];
   sheet('<div class="cymk"><h3>'+esc(t('cycle.marksTitle'))+'</h3>'+
     '<div class="k-sec">'+esc(t('cycle.marksHead'))+'</div><div class="cymrs">'+rows+'</div>'+
     '<div class="k-sec">'+esc(t('cycle.howHead'))+'</div><div class="cymhow">'+how.map(function(x){return'<p>'+esc(x)+'</p>'}).join('')+

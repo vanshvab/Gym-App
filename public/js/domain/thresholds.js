@@ -26,7 +26,7 @@
      power  < 56 · 56–75 · 76–90 · 91–105 · > 105
      hr     < 81 · 81–89 · 90–93 · 94–99 · ≥ 100
      pace   < 78 · 78–88 · 88–95 · 95–101 · > 101   (speed, run)        */
-const ZONES={power:[55,75,90,105],hr:[80,89,93,99],pace:[77,87,94,101]};
+const ZONES={power:[55,75,90,105],hr:[80,89,93,99],pace:[77,87,94,101]};  // @source S42
 function zoneOf(kind,pct){
   const b=ZONES[kind]; if(!b||!isFinite(pct))return null;
   const p=Math.round(pct*100);

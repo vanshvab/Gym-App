@@ -11,7 +11,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/compare.js','domain/stats.js','domain/draft.js','domain/recovery.js',
   /* the words of the notes (core/lang.js reads the device below: Ukrainian, as these tests were written) */
-  'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js'];
+  'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/rcv.js'];
 
 /* `extra` goes into the sandbox as it stands — the nutrition tests pass a
    clock of their own (a Date they can move) to live through weeks of check-ins. */
@@ -3024,17 +3024,9 @@ t('no workouts, low HRV and short sleep: the finding is sleep, not training fati
   ok(/не втома від тренувань/.test(n.p),n.p);
   ok(!F.some(x=>x.id==='heavy'),'nothing blames the load');
 });
-t('the same numbers after a week with far more sets than usual: the finding is the load',()=>{
-  const {api:B}=boot();
-  watch(B,40,i=>i<=7?night(440,37,60):night(440,45,56));
-  for(let i=35;i>=8;i-=7)lift(B,B.addDays(B.today(),-i),80);        // one session a week: 8 sets
-  for(let i=7;i>=1;i-=2)lift(B,B.addDays(B.today(),-i),80);         // then four in a week: 32
-  const n=B.recoveryPatterns('week',0)[0];
-  ok(n&&n.id==='heavy',n&&n.id);
-  ok(/^Сетів 32 на тиждень проти звичних 8, і HRV на 18% нижче/.test(n.t),n.t);
-  ok(/розвантаження/.test(n.p),n.p);
-});
-t('the usual load, short sleep, low HRV: sleep is named, the sets are left alone',()=>{
+/* The heavy-load finding reads Load (gym and cardio, domain/train-load.js) since 15 Dec (audit F7):
+   its test boots the load model with the rest of the domain, in test/recovery-rule-real.test.js. */
+t('the usual load, short sleep, low HRV: sleep is named, the load is left alone',()=>{
   const {api:B}=boot();
   watch(B,40,i=>i<=7?night(330,37,60):night(440,45,56));
   for(let i=36;i>=1;i-=7)lift(B,B.addDays(B.today(),-i),80);

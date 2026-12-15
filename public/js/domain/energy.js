@@ -78,6 +78,8 @@ function eaActKcal(a,kg,restPerMin){
   const rest=min?restPerMin*min:0;
   if(EA.POWER[a.type]&&+a.pw>0&&min)return{kcal:Math.max(0,+a.pw*min*60/1000-rest),src:'power'};
   if(+a.kcal>0&&min)return{kcal:Math.max(0,+a.kcal-rest),src:'watch'};
+  /* Active energy from Garmin's push is already above rest (audit F4): nothing is taken off it. */
+  if(+a.akcal>0&&min)return{kcal:+a.akcal,src:'watch'};
   const m=eaMetOf(a);
   if(m&&min&&kg>0)return{kcal:(m.met-1)*kg*min/60,src:'met'};
   return null;
