@@ -120,6 +120,10 @@ const EXPLAIN_RULES={
     do:['Цільовому темпу відповідає споживання на 200–300 ккал на день вище.','Білок у діапазоні зберігає мʼязи за дефіциту.']},
   bulkslow:{why:'Вага стоїть — споживання покриває витрати й не більше. Приріст мʼязів іде, коли споживання трохи вище за витрати.',
     do:['Цільовому темпу відповідає споживання на 200–300 ккал на день вище.','Наступний чек-ін перерахує цілі з нових днів.']},
+  /* The pace running the wrong way (coach.js: a loss on a bulk, a gain on a
+     cut). Written as keys of data/strings/coach.js, read when drawn. */
+  bulkdown:{key:1,why:'coach.bulkdownWhy',do:['coach.bulkdownDo1','coach.paceLogDo','coach.paceNextDo']},
+  cutup:{key:1,why:'coach.cutupWhy',do:['coach.cutupDo1','coach.paceLogDo','coach.paceNextDo']},
   bulkfast:{why:'Мʼязи не ростуть швидше від більшої кількості їжі: приріст понад цільовий темп відкладається переважно жиром.',
     do:['Цільовому темпу відповідає споживання на 200–300 ккал на день нижче.','Наступний чек-ін перерахує цілі з нових днів.']},
   protlow:{why:'Білок — матеріал, з якого будується мʼяз. За нестачі білка частина роботи на тренуваннях не перетворюється на ріст.',
@@ -134,6 +138,7 @@ function explainable(note){
   return !!(note&&note.code&&EXPLAIN_SEV[note.k]&&EXPLAIN_RULES[note.code]);
 }
 function explainTemplate(note){
-  const r=note&&EXPLAIN_RULES[note.code];
-  return r?{why:r.why,do:r.do.slice(0,3)}:null;
+  const r=note&&EXPLAIN_RULES[note.code]; if(!r)return null;
+  const w=r.key?k=>t(k):k=>k;
+  return{why:w(r.why),do:r.do.slice(0,3).map(w)};
 }

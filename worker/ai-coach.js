@@ -112,6 +112,8 @@ const pairOk = (o, a, b, max, min) => o === null || (plainObj(o) && onlyKeys(o, 
 /* The facts exactly as the phone builds them (weeklyRequest), or null. Every
    field is a number, a date, a muscle key or a catalogue id: nothing a person
    typed, no photo — only how many. */
+/* A lift's verdict, as the app's screen shows it (liftTrend, domain/training.js). */
+const LIFT_STATES = new Set(['up', 'flat', 'down']);
 export function weeklyBody(b) {
   if (!plainObj(b)) return null;
   const lang = b.lang === 'en' ? 'en' : (b.lang === 'uk' || b.lang == null ? 'uk' : null);
@@ -128,8 +130,8 @@ export function weeklyBody(b) {
       num(fd.kcal, 20000) && num(fd.p, 1000) && numOrNull(fd.goalKcal, 20000) && numOrNull(fd.goalP, 1000))) return null;
   if (!Array.isArray(f.volume) || f.volume.length > 30 || !f.volume.every(x => plainObj(x) && onlyKeys(x, ['m', 'v', 'mev', 'mrv']) &&
       MUS_RE.test(String(x.m)) && num(x.v, 200) && num(x.mev, 100) && num(x.mrv, 100))) return null;
-  if (!Array.isArray(f.lifts) || f.lifts.length > 8 || !f.lifts.every(x => plainObj(x) && onlyKeys(x, ['ex', 'prev', 'now']) &&
-      EX_RE.test(String(x.ex)) && num(x.prev, 2000) && num(x.now, 2000))) return null;
+  if (!Array.isArray(f.lifts) || f.lifts.length > 8 || !f.lifts.every(x => plainObj(x) && onlyKeys(x, ['ex', 'prev', 'now', 'state']) &&
+      EX_RE.test(String(x.ex)) && num(x.prev, 2000) && num(x.now, 2000) && LIFT_STATES.has(x.state))) return null;
   const r = f.recovery;
   if (r !== null && !(plainObj(r) && onlyKeys(r, ['sleep', 'hrv', 'rhr']) && pairOk(r.sleep, 'now', 'norm', 24) &&
       pairOk(r.hrv, 'now', 'norm', 400) && pairOk(r.rhr, 'now', 'norm', 250))) return null;
@@ -169,7 +171,7 @@ export function weeklyPrompt(d) {
     'The app\'s rules counted everything below and made the decisions; you never add a number, never estimate, never change a decision.\n' +
     'Facts: sessions done vs planned; weight = trend kg at week end and a week before, pace kg/week over 21 days, target pace of the phase; ' +
     'food = mean kcal and protein g vs targets; volume = direct sets per muscle vs MEV (minimum) and MRV (maximum); ' +
-    'lifts = best estimated 1RM kg this week vs the 4 weeks before, by catalogue id; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
+    'lifts = per catalogue id, "now" is the best estimated 1RM kg of its last three sessions and "prev" the best of the three sessions before, and "state" is the app\'s verdict on it (up, flat or down: up or down only when the change is large enough and nearly every session agrees) — the lifter sees that verdict in the app, so call a lift up, holding or down exactly as its state says and never judge it from the two numbers; recovery = sleep hours, HRV ms, resting heart rate vs usual; ' +
     'photos = how many body photos; decisions = what the app offers to change next week, shown to the lifter in the app\'s own words (setsUp/setsDown: per muscle m, n sets, weekly sets from "was" to "to", from week "from"; kcal: daily target from "was" to "to") — keep your lists consistent with them, do not repeat them. ' +
     'A null field means no data: say nothing about it.\n' +
     JSON.stringify(d.facts) + '\n' +

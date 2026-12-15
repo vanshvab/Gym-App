@@ -219,12 +219,21 @@ function coach(){
     const line=t('coach.paceLine',{pace:weightPaceText(bp),w:bp.n,n:bp.span});
     const band={lo:kg(pre.lo),hi:kg(pre.hi),plo:pre.lo,phi:pre.hi};
     const ok=pc.status==='on'||pc.status==='edge';
+    /* Which way the figure on the line points, by the rule weightPaceText()
+       signs it with (the rounded kilograms): a slow note says the trend is
+       flat, so a pace that runs the other way gets the note that says so.
+       It used to read "Weight is not rising · −1.39 kg/week" on a bulk (U4). */
+    const dir=+Math.abs(bp.perWeek).toFixed(2)===0?0:(bp.perWeek>0?1:-1);
     if(g==='cut'){
+      if(!ok&&pc.status!=='fast'&&dir>0)say({k:'bad',code:'cutup',t:t('coach.cutupT'),s:line,p:t('coach.cutupP',band)});
+      else{
       if(!ok&&pc.status!=='fast')say({k:bp.pct>=0?'bad':'warn',code:'cutslow',t:t('coach.cutslowT'),s:line,p:t('coach.cutslowP',band)});
       else if(!ok)say({k:'warn',code:'cutfast',t:t('coach.cutfastT'),s:line,p:t('coach.cutfastP',band)});
       else say({k:'ok',code:'cutok',t:t('coach.cutokT'),s:line,p:t('coach.cutokP',band)});
+      }
     } else if(!nc.some(x=>x.t==='Маса без профіциту')||bp.pct>=0.1){
-      if(!ok&&pc.status!=='fast')say({k:'warn',code:'bulkslow',t:t('coach.bulkslowT'),s:line,p:t('coach.bulkslowP',band)});
+      if(!ok&&pc.status!=='fast'&&dir<0)say({k:'warn',code:'bulkdown',t:t('coach.bulkdownT'),s:line,p:t('coach.bulkdownP',band)});
+      else if(!ok&&pc.status!=='fast')say({k:'warn',code:'bulkslow',t:t('coach.bulkslowT'),s:line,p:t('coach.bulkslowP',band)});
       else if(!ok)say({k:'warn',code:'bulkfast',t:t('coach.bulkfastT'),s:line,p:t('coach.bulkfastP',band)});
       else say({k:'ok',code:'bulkok',t:t('coach.bulkokT'),s:line,p:t('coach.bulkokP',band)});
     }
