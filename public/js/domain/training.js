@@ -533,3 +533,28 @@ function weightPaceText(p){
   const sign=kg===0?'':(p.perWeek>0?'+':'−');
   return t('coach.pace',{sign,kg,pct:pc});
 }
+
+/* ---------- one side at a time ----------
+   Movements normally done one arm or one leg at a time whose name does not say
+   so ("Cable Lateral Raise", a lunge, a split squat). The logger shows them the
+   cue "start with your weaker side, then match its reps with the stronger one"
+   (Ivan, 15 Dec: «Почни зі слабшої і зроби сильнішою стільки ж… Давай тільки
+   це»). A list of catalogue ids, checked against CAT; a name with "single
+   arm / leg", "one arm / leg" or "unilateral" is caught by exOneSide itself.
+   Only the cue reads this: how the kg is counted stays with wSide / wPair. */
+const ONE_SIDE=new Set([
+  's_cable_lateral_raise','s_behind_the_back_cable_lateral_raise','s_cross_body_cable_y_raise',
+  's_concentration_curl','s_reverse_grip_concentration_curl','s_kroc_row','s_meadows_row','s_cable_kickback',
+  's_bulgarian_split_squat','s_barbell_bulgarian_split_squat','s_dumbbell_split_squat','s_barbell_split_squat',
+  's_front_foot_elevated_split_squat','s_smith_machine_split_squat','s_bodyweight_split_squat',
+  's_dumbbell_lunge','s_walking_lunge','s_reverse_lunge','s_barbell_lunge','s_barbell_walking_lunge',
+  's_barbell_reverse_lunge','s_smith_machine_lunge','s_bodyweight_lunge','s_curtsy_lunge','s_lateral_lunge',
+  's_barbell_side_lunge','s_deficit_reverse_lunge','s_sliding_reverse_lunge','s_overhead_dumbbell_lunge',
+  's_barbell_step_up','s_dumbbell_step_up','s_dumbbell_lateral_step_up','s_pistol_squat','s_assisted_pistol_squat',
+  's_standing_leg_curl','s_cable_leg_curl','s_cable_glute_kickback','s_standing_cable_glute_kickback',
+  's_machine_glute_kickback','s_glute_kickback_on_floor'
+]);
+function exOneSide(exId){
+  const e=exById(exId); if(!e)return false;
+  return ONE_SIDE.has(e.id)||/single[ _-]?(arm|leg)|one[ _-]?(arm|leg)|unilateral/i.test(e.id+' '+(e.name||''));
+}
