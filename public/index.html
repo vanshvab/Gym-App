@@ -3786,7 +3786,14 @@ html.pad{--nav-h:0px;--safe-b:0px}
 html.pad nav.tabbar{display:none}
 html.pad .k-bar{bottom:var(--padh,0px)}
 html.pad body{padding-bottom:var(--padh,0px)}
-.kpad{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
+/* A sheet with a number field stands on the pad the way it stands on the keyboard: lifted by the pad's height and
+   never taller than what is left above it; the pad is over the dimmed backdrop (Ivan, 15 Dec: «там, де потрібно
+   ввести цифри, саме в фудлогері, теж потрібна така ж кастомна клавіатура»). */
+html.pad .scrim{padding-bottom:var(--padh,0px)}
+.scrim{transition:background .22s linear,padding-bottom .18s ease-out}   /* rises with the pad (kpadin, 180 ms), not ahead of it */
+@media (prefers-reduced-motion:reduce){.scrim{transition:none}}
+html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - max(16px,env(safe-area-inset-top,0px))))}
+.kpad{position:fixed;left:0;right:0;bottom:0;z-index:41;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);
   padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom,0px));background:var(--bg);box-shadow:0 -1px 0 var(--line);
   max-width:var(--page-max,100%);margin-inline:auto;animation:kpadin .18s ease-out}
 @keyframes kpadin{from{transform:translateY(100%)}to{transform:none}}
