@@ -492,8 +492,8 @@ function wSet(exId,mode){
 function wChip(ei){
   const en=ST.draft.entries[ei]; if(!wPair(en.exId))return'';
   const k=wMode(en.exId)==='both'?'wmode.chipBoth':'wmode.chipOne';
-  return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',18)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
-    '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',18)+'<span>'+esc(t(k))+'</span></button>';
+  return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
+    '<button class="chipbtn" onclick="wSheet('+ei+')">'+icon('barbell',16)+'<span>'+esc(t(k))+'</span></button>';
 }
 /* The question, and the same choice from the chip. w: the weight just typed,
    so the answer reads in his own number ("30 kg each" / "15 kg each"). */
@@ -580,10 +580,10 @@ function viewLog(){
     if(en.was&&exById(en.was))h+='<div class="tiny dim exwas">'+esc(tr('замість'))+' '+esc(exTitle(en.was))+'</div>';
     if(en.rec)h+='<span class="pill warn" style="margin-top:6px">Відновлювальна</span>';
     /* Rest between sets means nothing for a single block of cardio. */
-    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',18)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
-       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',18)+'<span>Нотатка</span></button>'+wChip(ei)+
+    h+='<div class="exchips">'+(trackHasSets(exTrack(exById(en.exId)))?'<button class="chipbtn" onclick="editRest('+ei+')">'+icon('timer',16)+'<span>Відпочинок: '+fmtDur(en.rest)+'</span></button>':'')+
+       '<button class="chipbtn" onclick="editNote('+ei+')">'+icon('note',16)+'<span>Нотатка</span></button>'+wChip(ei)+
        /* A barbell lift: what goes on each side, for every set (domain/plates.js). */
-       (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',18)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
+       (exById(en.exId)&&exById(en.exId).eq==='barbell'?'<button class="chipbtn" data-plates="'+ei+'" onclick="plateSheet('+ei+')">'+icon('plate',16)+'<span>'+esc(t('plates.chip'))+'</span></button>':'')+
        '</div>';
     if(en.note)h+='<button class="exnote has" onclick="editNote('+ei+')">'+icon('note',16)+'<span>'+esc(en.note)+'</span></button>';
     if(tl||en.hint)h+='<div class="extarget">'+(tl?'<b class="num">'+tl+'</b>':'')+(en.hint?'<span>'+esc(en.hint)+'</span>':'')+'</div>';
