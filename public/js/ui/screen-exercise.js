@@ -109,7 +109,7 @@ function exRecords(P,id){
         :'<b class="num">—</b><span class="tiny dim">&nbsp;</span>')+'</div></div>';
   if(B.target)h+='<p class="sm exgoal" data-k="target" style="margin:8px 0 0;color:var(--ok)">'+esc(t('lift.target',{lo:liftKg(B.target.lo),hi:liftKg(B.target.hi)}))+'</p>';
   h+='<div class="exrecs" style="margin-top:10px">'+
-    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(P.bsvS.split(' кг × ')[0])+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
+    (P.bsv?'<div class="exrec"><span class="tiny dim">'+esc(tr('Найкращий сет'))+'</span><b class="num">'+esc(fmtNum(+P.bsvS.split(' кг × ')[0]))+'<i>'+esc(tr('кг'))+' × '+esc(P.bsvS.split(' кг × ')[1]||'')+'</i></b><span class="tiny dim">&nbsp;</span></div>':'')+
     tile('Обʼєм за сесію',P.bses?Math.round(P.bses).toLocaleString(LOC()):'—',P.bses?'кг':'',P.bsesD)+'</div>';
   const reps=Object.keys(B.reps).map(Number).sort((a,b)=>a-b);
   if(reps.length)h+='<div class="sectitle">'+esc(t('lift.repsHead'))+'</div><div class="exreps">'+

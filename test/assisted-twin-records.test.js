@@ -24,6 +24,11 @@
      The least help is from 13.6 × 10; of its three equal days the latest, 20 May 2025, is quoted.
      ~0 kg: one rep would need no help.
    · best single set: the least help, then more reps — 13.6 × 10, not 20 × 8.
+   · the month report (month.js monthPRs: the month's best per rep count against everything
+     outside the month). June 2025 is 10 Jun alone: least help for 8 reps 13.6, for 9 reps 13.6;
+     outside June 13.6 × 8 (20 May) and 13.6 × 9 (12 May) — not less, so June has no record
+     of it (it listed "20 kg × 8"). May 2025: 10 reps were never done outside May, so 13.6 × 10,
+     first on 3 May, is the record; 8 and 9 reps were matched (13.6) in June, so they are not.
 
    T10 — what Ivan saw: Seated Cable Row on the exercise page left out half of some sessions.
    Two Hevy titles, "Seated Cable Row - V Grip (Cable)" and "Seated Cable Row - Bar Wide Grip",
@@ -103,6 +108,11 @@ t('Assisted Pull Up: the best single set is 13.6 kg × 10',()=>{
   const P=A.prs(AP);
   ok(/^13\.6 /.test(P.bsvS)&&/ 10$/.test(P.bsvS),P.bsvS);
   ok(P.byReps[8]===13.6&&P.byReps[9]===13.6&&P.byReps[10]===13.6,JSON.stringify(P.byReps));
+});
+t('the June 2025 month report lists no assisted pull-up record; May 2025 lists 13.6 kg × 10 (3 May)',()=>{
+  const jun=A.monthPRs('2025-06').filter(p=>p.id===AP), may=A.monthPRs('2025-05').filter(p=>p.id===AP);
+  ok(jun.length===0,'June: '+JSON.stringify(jun));
+  ok(may.length===1&&may[0].w===13.6&&may[0].reps===10&&may[0].date==='2025-05-03','May: '+JSON.stringify(may));
 });
 t('bench press is unchanged: the heaviest is still the best (125 × 1, 18 Dec 2025)',()=>{
   const r=A.liftBests('s_bench_press','2026-02-12').real;
