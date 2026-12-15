@@ -980,7 +980,40 @@ function addEntry(id){
   /* From where the logger was, down to the movement just added, as Hevy does
      (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
      вниз на додану вправу»). */
-  logShowEntry(ST.draft.entries.length-1);
+  logGlideTo(ST.draft.entries.length-1);
+}
+/* The glide down to a movement just added (Ivan, 15 Dec: «воно має
+   відкриватися на новій вправі… плавно, красиво, чітко, як в професійних
+   додатках… не різко… не має лагати»). The logger is drawn where it was;
+   then one scroll of 340 ms, easing out like iOS, ends with the movement's
+   name just under the header and its first set in sight. With reduce-motion
+   it is placed at once. A finger on the screen stops it: the page is theirs. */
+let LOGGLIDE=0;
+function logGlideTo(ei){
+  const el=document.querySelector('.exhead[data-ei="'+ei+'"]'); if(!el||!onLog())return;
+  const bar=document.querySelector('.appbar'), hb=bar?bar.getBoundingClientRect().bottom:0;
+  const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  const from=window.scrollY, to=Math.min(max,Math.max(0,from+el.getBoundingClientRect().top-hb-12));
+  if(Math.abs(to-from)<1)return;
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cancelAnimationFrame(LOGGLIDE);
+  if(calm){window.scrollTo(0,to);return}
+  const dur=340, ease=x=>1-Math.pow(1-x,3);
+  let el0=0, last=0;
+  const stop=function(){cancelAnimationFrame(LOGGLIDE);LOGGLIDE=0;off()};
+  const off=function(){window.removeEventListener('touchstart',stop);window.removeEventListener('wheel',stop)};
+  window.addEventListener('touchstart',stop,{passive:true,once:true});window.addEventListener('wheel',stop,{passive:true,once:true});
+  const step=function(now){
+    /* Timed frame by frame, and a late frame (the page drawn just before is
+       heavy) moves it no more than two frames' worth: a hitch is a pause,
+       never a jump. */
+    if(last)el0+=Math.min(34,Math.max(0,now-last));
+    last=now;
+    const x=Math.min(1,el0/dur);
+    window.scrollTo(0,Math.round(from+(to-from)*ease(x)));
+    if(x<1)LOGGLIDE=requestAnimationFrame(step);else{LOGGLIDE=0;off()}
+  };
+  LOGGLIDE=requestAnimationFrame(step);
 }
 /* One movement of a running workout: a short list of what can be done with
    it, each with its icon, and taking it out apart in red at the bottom.
