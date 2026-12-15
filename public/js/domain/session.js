@@ -240,6 +240,19 @@ function changeText(c){
   if(c.t==='ss')return'Змінено суперсети';
   return'';
 }
+/* The rep range a movement of the running workout is worked in, for the logic
+   that needs one: the plan's (en.tgt.lo / hi) where a plan set it, else the
+   catalogue's default for the movement (repRange). A movement added by hand
+   to a workout with no plan behind it stores none, and says so (tgt.free) —
+   the logger draws no target nobody set (Ivan, 15 Dec: «Звідки взялась ціль? Чому її не можна
+   змінити? Це empty workout») — and reads the same range from here, so no
+   calculation moves. Anything else reads exactly what it stores, absent
+   included. -> [lo, hi] */
+function entryRange(en){
+  const t=en&&en.tgt;
+  if(t&&t.free===true)return repRange(exById(en.exId));
+  return[t?t.lo:undefined,t?t.hi:undefined];
+}
 /* Write the session's shape into the plan's day, from this week on. Weeks
    already trained keep what they had; a movement new to the plan counts zero
    sets in them, because it was not there. Returns the number of differences

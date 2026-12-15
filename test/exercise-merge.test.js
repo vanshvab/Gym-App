@@ -137,6 +137,18 @@ t('the plan, the override, the note and the alias follow the movement',()=>{
   is(A.matchExercise('Cable Crossover Fly').ex.id,KEEP,'the alias still matches: ');
 });
 
+/* "It is correct" said on either movement (ST.oddOk, keyed "<exId>|<code>", domain/validate.js)
+   lives on under the kept one; where both had an answer, the newer one. */
+t('the answers to the logger\'s strange-set questions follow the movement, the newer one winning',()=>{
+  const A=boot(); fold(A);
+  A.ST.oddOk={[OLD+'|step']:{ok:true,at:200},[KEEP+'|step']:{ok:false,at:100},[OLD+'|jump']:{ok:true,at:50},[KEEP+'|light']:{ok:true,at:70},'s_dip|step':{ok:true,at:10}};
+  A.normalizeExMerged();
+  is(A.ST.oddOk,{[KEEP+'|step']:{ok:true,at:200},[KEEP+'|light']:{ok:true,at:70},'s_dip|step':{ok:true,at:10},[KEEP+'|jump']:{ok:true,at:50}},'answers: ');
+  A.ST.oddOk={[OLD+'|step']:{ok:true,at:100},[KEEP+'|step']:{ok:false,at:300}};
+  A.normalizeExMerged();
+  is(A.ST.oddOk,{[KEEP+'|step']:{ok:false,at:300}},'the kept movement\'s newer answer stays: ');
+});
+
 t('a newer decision under the old id wins over an older one under the kept id; both lists are kept',()=>{
   const A=boot(); fold(A);
   A.ST.exOv={[KEEP]:{at:100,sec:['triceps']},[OLD]:{at:200,sec:['fdelt']}};
