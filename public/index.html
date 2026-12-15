@@ -190,7 +190,11 @@ body{min-height:100vh;min-height:100dvh}
 .appbar,main,nav.tabbar{position:relative;z-index:1}
 body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--font-ui);
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
-  padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
+  /* Room for the tab bar: --nav-h (the kit block), which is the tab bar's height + the home-indicator inset, and 0 where
+     a screen hides the tab bar (the food page's bar, the pad, the keyboard). A fixed tab-h here kept 80 pt under the
+     food page's sticky bar, so at the page's end the bar rode up off the bottom edge (Ivan, 14 Dec: «Досі дрижить, і
+     великий простір знизу, коли доскролив вниз»). */
+  padding-bottom:var(--nav-h);
   /* An app, not a document. touch-action kills the double-tap zoom; the two
      selection rules kill the long-press magnifier and the Copy / Look Up /
      Share bubble that lands on top of whatever was being read. */
@@ -3265,8 +3269,10 @@ body:has(>#fselbar) .wkbar{visibility:hidden}
 .pfusfx svg{flex:none;color:var(--fg-3)}
 .pfusfx .pfg{flex:none;color:var(--fg-3);font-weight:400;line-height:1;overflow:visible}
 .pfusfx .pfg:empty{display:none}
-html:has(.k-bar .pfslim){--nav-h:0px}
-html:has(.k-bar .pfslim) nav.tabbar{display:none}
+/* The live page only (#view): the food page sliding away (main.nt-ghost, ui/transition.js) must not take the room
+   under the page it uncovers, or Back put that page's scroll down to what the shorter body allowed. */
+html:has(#view .k-bar .pfslim){--nav-h:0px}
+html:has(#view .k-bar .pfslim) nav.tabbar{display:none}
 .pfwsh .k-ic{background:var(--bg)}
 .pfnut{border-radius:var(--r);background:var(--tile);padding:0 var(--sp-4)}
 .pfnut summary{min-height:var(--tap);display:flex;align-items:center;font-weight:500;cursor:pointer;list-style:none}
