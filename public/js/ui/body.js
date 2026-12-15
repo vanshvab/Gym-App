@@ -162,8 +162,11 @@ function bodyMap(weights,o){
       '<div class="bmfig" data-s="f">'+f0+'</div>'+
       '<div class="bmfig" data-s="b">'+b0+'</div>'+
     '</div>'+
-    /* the kit's one switch (uiSeg): 44 px items, the shared pill */
-    '<div class="bmsw">'+uiSeg({id:id+'sw',label:t('a11y.bodyMap'),cur:side,act:"bodyFlip('"+id+"',{v},this)",
+    /* the kit's one switch (uiSeg): 44 px items, the shared pill. Its id keeps
+       the map's number as a word of its own (seg-bm3-sw): VIEW_VOLATILE (app.js)
+       reads 'bm' + n as the same drawing, so a background redraw keeps the
+       nodes; 'bm3sw' was a new node on every redraw. */
+    '<div class="bmsw">'+uiSeg({id:id+'-sw',label:t('a11y.bodyMap'),cur:side,act:"bodyFlip('"+id+"',{v},this)",
       items:[['f',t('body.front')],['b',t('body.back')]]})+
     '</div></div>';
 }
