@@ -49,11 +49,11 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
     const shown=()=>a.value("[...document.querySelectorAll('[data-ex]')].map(r=>r.dataset.ex).sort()");
     is(await shown(),exp.cur,lang+': by default only the current movements are listed');
 
-    await p.click('#expscope .k-chip[onclick*="\'all\'"]');await p.waitForTimeout(150);
+    await p.click('#expscope [role=tab][onclick*="\'all\'"]');await p.waitForTimeout(150);
     is(await shown(),exp.all,lang+': All lists the whole history');
     await p.reload({waitUntil:'load'});await p.waitForTimeout(700);
     await a.screen("TAB='prog';NAV=[]",'#expscope');
-    is(await a.value("document.querySelector('#expscope .k-chip.on').getAttribute('onclick').indexOf('all')>=0"),true,lang+': the choice of All is kept after a reload');
+    is(await a.value("document.querySelector('#expscope [role=tab][aria-selected=true]').getAttribute('onclick').indexOf('all')>=0"),true,lang+': the choice of All is kept after a reload');
 
     /* The sort: groups in order, and inside "rising" the biggest rise first. */
     const order=await a.value("[...document.querySelectorAll('[data-dir]')].map(c=>c.dataset.dir)");

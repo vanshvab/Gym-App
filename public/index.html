@@ -1686,11 +1686,91 @@ html[data-pal="classic"][data-theme="light"]{--cy-p:color-mix(in srgb,var(--fg) 
 .mech{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 /* Progress by exercise: the summary is four equal cells, the toggle sits under the rows */
 #progex .pexsum{margin-top:var(--sp-3)}
-.pexsum .spread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
-.pexsum .readout{flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-width:0}
-.pexsum .readout b{font-size:var(--fs-xl,28px)}
+#progex .pxphead{margin-top:var(--sp-3)}
+.pexsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.pexsum .readout{flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.pexsum .readout b{font-size:var(--fs-xl);line-height:1.1;font-variant-numeric:tabular-nums}
 .pexsum .readout span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pextog{margin-top:var(--sp-3)}
+.pextog{margin-top:var(--sp-3);width:100%;border-radius:var(--r-md,14px);background:var(--tile)}
+/* Analytics › Gym › Trend (Ivan, 14 Dec: option A). Monochrome: the columns are the text colour, faint, and the
+   one read is full; ok / warn only on the change. The headline has fixed lines so the chart under it stays put
+   while a finger reads the columns. Bars rise once when the chart is drawn; reduce-motion: they stand. */
+#progtrend{display:flex;flex-direction:column;gap:var(--sp-3)}
+.tndhead{display:flex;flex-direction:column;gap:2px;min-height:150px}
+.tndhead.tnd-stim{min-height:168px}
+.tndwhen{font-size:var(--fs-sm);color:var(--fg-2);font-variant-numeric:tabular-nums;min-height:18px}
+.tndbig{display:flex;align-items:baseline;gap:6px;min-height:46px}
+.tndbig b{font-family:var(--font-display);font-size:var(--fs-3xl);line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tndbig span{font-size:var(--fs-md);color:var(--fg-2)}
+.tndline{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);font-size:var(--fs-sm);line-height:18px;min-height:18px;font-variant-numeric:tabular-nums}
+.tnd-stim .tndline{min-height:36px}
+.tnddl{color:var(--fg-2)}
+.tnddl.ok,.tnddl.warn{font-weight:600}
+.tnddl.ok{color:var(--ok)} .tnddl.warn{color:var(--warn)}
+.tndpr{color:var(--fg-2)}
+.tndfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px var(--sp-3);font-size:var(--fs-sm);line-height:18px;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.tndchart{touch-action:pan-y;-webkit-user-select:none;user-select:none;color:var(--fg-2)}
+.tndchart text{font-size:11px;font-variant-numeric:tabular-nums}
+.tndgrid{stroke:currentColor;stroke-width:.5;opacity:.16;stroke-dasharray:2 3}
+.tndgrid.base{stroke-width:.8;opacity:.3;stroke-dasharray:none}
+.tndyl,.tndxl{fill:var(--fg-3)}
+.tndbar{fill:color-mix(in srgb,var(--fg) 30%,transparent);transform-box:fill-box;transform-origin:50% 100%;animation:tndrise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms);transition:fill .12s}
+.tndbar.on{fill:var(--fg)}
+.tndreading .tndbar:not(.on){fill:color-mix(in srgb,var(--fg) 22%,transparent)}
+.tndnorir{fill:none;stroke:var(--fg-3);stroke-width:1;stroke-dasharray:2 2}
+.tndnorir.on{stroke:var(--fg)}
+.tndtick{stroke:var(--fg-3);stroke-width:2;stroke-linecap:butt;opacity:.6}
+.tndtick.on{stroke:var(--fg);opacity:1}
+.tndrec{fill:var(--fg)}
+.tndavg{stroke:var(--fg);stroke-width:1.2;opacity:.55;stroke-dasharray:5 3}
+.tndavgv{fill:var(--fg);font-weight:600}
+.tndavgl{fill:var(--fg-2);font-size:10px}
+.tndrule{stroke:var(--fg);stroke-width:1;opacity:0;transition:transform .12s cubic-bezier(.2,.8,.2,1),opacity .12s}
+.tndrule.vis{opacity:.5}
+.tndhit{fill:transparent;cursor:pointer;outline:none}
+.tndhit:focus-visible{fill:color-mix(in srgb,var(--fg) 8%,transparent)}
+@keyframes tndrise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.tndbar{animation:none}.tndrule,.tndbar{transition:none}}
+/* the period: four equal segments that fit the narrowest card, so it never slides (Ivan: «не кругами») */
+.tndper .k-segrow{grid-auto-columns:minmax(0,1fr)}
+.tndmus{display:flex;flex-direction:column;gap:var(--sp-2)}
+.tndmus:not(:empty){padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.tndmh{font-size:var(--fs-sm);color:var(--fg-2)}
+.tndmr{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,9fr) 28px;align-items:center;gap:var(--sp-2);min-height:28px;font-size:var(--fs-md)}
+.tndmr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tndmr i{height:8px;border-radius:2px;background:var(--ctl);overflow:hidden;display:block}
+.tndmr em{display:block;height:100%;background:var(--fg);border-radius:2px;opacity:.75}
+.tndmr b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.tndmus .k-row{padding-left:0;padding-right:0}
+/* Progress by exercise (Ivan, 14 Dec: option P2): the answer, the share, the lifts with the rule drawn */
+.pxphead{display:flex;flex-direction:column;gap:var(--sp-2)}
+.pxpans{font-size:var(--fs-xl);line-height:1.25;font-weight:600;letter-spacing:-.01em}
+.pxpwhy{margin:0;line-height:1.4}
+.pxpbar{display:flex;height:8px;border-radius:2px;overflow:hidden;gap:2px;background:var(--ctl)}
+.pxpbar i{display:block;height:100%}
+.pxpbar .u{background:var(--ok)} .pxpbar .f{background:var(--fg-2)} .pxpbar .d{background:var(--warn)} .pxpbar .n{background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.pxpgh{margin:var(--sp-3) 2px var(--sp-2)}
+.lrow.pxprow{padding:var(--sp-3) 0}
+.lrow.pxprow:first-child{padding-top:0}
+.lrow.pxprow:last-of-type{padding-bottom:0}
+.lrow>button.grow.pxpbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;justify-content:stretch;gap:var(--sp-3);width:100%;text-align:left;font-weight:400}
+.pxpl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pxpbest{font-variant-numeric:tabular-nums}
+.pxpr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pxpv{display:flex;align-items:center;gap:6px;min-height:24px}
+.pxprow .pill{min-height:24px;padding:0 8px;border-radius:6px;font-weight:600;font-variant-numeric:tabular-nums}
+.pxpmeter{display:flex;gap:2px}
+.pxpmeter i{width:7px;height:7px;border-radius:2px;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.pxpmeter i.on{background:var(--fg-2)}
+.pxpsp{display:block;width:96px;height:34px;overflow:visible}
+.pxpsp path{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.pxpsp.dim path{opacity:.55}
+.pxpsp .first{fill:var(--fg-3)} .pxpsp .last{fill:var(--fg)}
+.pxpsp .stepa{stroke:var(--fg-3);stroke-width:2.5;stroke-linecap:butt;opacity:.7}
+.pxpsp .stepb{stroke:var(--fg);stroke-width:2.5;stroke-linecap:butt}
+.pxpsp .stepb.up{stroke:var(--ok)} .pxpsp .stepb.down{stroke:var(--warn)}
+.pxpends{grid-column:1/-1;justify-self:end;text-align:right;font-variant-numeric:tabular-nums}
+.pxpnote{margin:var(--sp-2) 0 0}
 .mech b{display:block;font-family:var(--font-brand);font-size:var(--fs-xl);font-weight:700;line-height:1.1}
 .mech span{display:block;font-size:var(--fs-xs);color:var(--fg-3);margin-top:4px}
 .mech .btn svg{vertical-align:-2px;margin-right:2px}
@@ -1842,6 +1922,9 @@ details.why p span{display:block;color:var(--fg-3);font-size:var(--fs-xs);margin
 .island.tk-warn .iwell{color:var(--warn)}
 .island.tk-bad .iwell{color:var(--bad)}
 .island.tk-event .iwell{color:var(--isl-fg)}
+/* A new record (doneSet, class tk-pr): the star filled in --warn (Ivan, 14 Dec: «зафарбуй зірочку жовтим на рекорд»). */
+.island.tk-pr .iwell{color:var(--warn)}
+.island.tk-pr .iwell svg{fill:currentColor}
 .island.tk-event{animation:toastIn .28s cubic-bezier(.2,.9,.3,1) both}
 .island.tk-event b{font-size:var(--fs-md,17px)}
 .island .itext{grid-column:2;grid-row:1}
@@ -2868,6 +2951,10 @@ body.search-open .wkbar,html.kb .wkbar{display:none}
 .exnote.has{color:var(--fg-2)}
 .exrest{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--fs-sm);font-weight:600;color:var(--hi)}
 .extarget{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--ctl);font-size:var(--fs-sm)}
+/* The advice card's yellow edge (Ivan, 14 Dec: «жовту плажку на пораду»): a 3px strip in --warn, drawn inside, the size unchanged. */
+.extarget{box-shadow:inset 3px 0 0 var(--warn)}
+/* The rest chip's stopwatch in --warn (the chip that opens editRest) (Ivan, 14 Dec: «І цю іконку також жовтим»); its text and background unchanged. */
+.exchips .chipbtn[onclick^="editRest("] svg{color:var(--warn)}
 .extarget b{display:block}
 .extarget span{display:block;color:var(--fg-2);margin-top:2px}
 .oddslot:empty{display:none}

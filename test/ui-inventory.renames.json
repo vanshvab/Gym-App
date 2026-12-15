@@ -32,5 +32,13 @@
  {"from":"portion-full|button|Add at #","to":"portion-full|button|Add","allowed":"дозвіл Івана, 2026-12-14",
   "why":"the same Add on a food with its full composition (option A, Ivan 14 Dec); Ivan on the final pictures, 14 Dec: «Гарно. Мені подобається все…»"},
  {"from":"portion-full|button|serving (#g)","to":"sheet:food unit pack|button|serving (# g)","allowed":"дозвіл Івана, 2026-12-14",
-  "why":"the unit chips became the unit at the end of the amount, whose Unit sheet lists every unit (option A, Ivan 14 Dec); «140g» is now spelt the language's way, «140 g» / «140 г»; Ivan on the final pictures, 14 Dec: «Гарно. Мені подобається все…»"}
+  "why":"the unit chips became the unit at the end of the amount, whose Unit sheet lists every unit (option A, Ivan 14 Dec); «140g» is now spelt the language's way, «140 g» / «140 г»; Ivan on the final pictures, 14 Dec: «Гарно. Мені подобається все…»"},
+ {"from":"tab-prog|button|By week","to":"tab-prog|tab|# wk","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"Analytics › Gym › Trend: the By week / By month pills became the period, the kit's segmented control (4 wk / 12 wk / 6 mo / 1 yr); By week is 12 wk. Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
+ {"from":"tab-prog|button|By month","to":"tab-prog|tab|# yr","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"Analytics › Gym › Trend: By month is the period's 1 yr segment (a By month pick opens on 1 yr). Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
+ {"from":"tab-prog|button|Current","to":"tab-prog|tab|Current","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"Progress by exercise: the Current / All pill chips became the kit's segmented control, same two choices, same setting (exProgAll). Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
+ {"from":"tab-prog|button|All","to":"tab-prog|tab|All","allowed":"дозвіл Івана, 2026-12-14",
+  "why":"Progress by exercise: All, the second segment of the same switch. Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"}
 ]

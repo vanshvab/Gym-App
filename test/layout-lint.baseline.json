@@ -62,7 +62,6 @@
  "tab-prog|seg|div.vcbody>div#bm5>div.bmsw",
  "tab-prog|tap|div#bm1>div.bmsw>button",
  "tab-prog|tap|div#bm5>div.bmsw>button",
- "tab-prog|tap|div#progtrend>div.row.wrap>button.pill",
  "tab-prog|tap|div#vcdetail>div.vcfoot>button.iconbtn.plain",
  "tab-prog|tap|div.vchart>div.vcweek>button.iconbtn.sm",
  "tab-prog|tap|div.vcticks>span.r.tr>button.abbr",
