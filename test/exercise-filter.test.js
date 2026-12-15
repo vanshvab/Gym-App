@@ -292,7 +292,9 @@ const countOf=(p,ctx)=>p.value(ctx==='ex'
       const id=await P.page.evaluate(()=>CAT.find(e=>EXIMG[e.id]&&(e.pri||[]).some(k=>MUS[k])).id);
       await P.page.evaluate(id=>{const d=document.createElement('div');d.id='thtest';
         d.style.cssText='position:fixed;left:20px;top:20px;z-index:200';
-        const e=exById(id);d.innerHTML=exPic(e,56).replace(/src="[^"]+"/,'src="/test-photo.jpg"');document.body.appendChild(d)},id);
+        /* The photos are switched off since 15 Dec (Ivan: «Всюди поки має бути манекен»); this checks the photo
+           branch that waits for his word, so it turns the switch on for this one thumbnail and back off. */
+        const e=exById(id);EX_THUMB_PHOTO=true;try{d.innerHTML=exPic(e,56).replace(/src="[^"]+"/,'src="/test-photo.jpg"')}finally{EX_THUMB_PHOTO=false}document.body.appendChild(d)},id);
       await P.page.waitForFunction(()=>{const i=document.querySelector('#thtest img');return !i||i.complete},null,{timeout:5000});
       await P.page.waitForTimeout(80);
       const r=await P.page.evaluate(()=>{const box=document.querySelector('#thtest .exthumb'),b=box.getBoundingClientRect();
