@@ -959,6 +959,10 @@ function addEntry(id){
   ST.draft.entries.push({exId:id,src:null,sets:[newSetFor(tk,sg?sg.w:'')],
     note:'',rest:ST.settings.rest,hint:null,ss:null,tgt:timed?{w:null,reps:null,rir:null,sec:ts.sec}:{w:null,reps:null,rir:null,lo:rr[0],hi:rr[1]}});
   save();closeSheet();render();
+  /* From where the logger was, down to the movement just added, as Hevy does
+     (Ivan, 15 Dec: «замість того щоб залишитись там де було/ опуститись
+     вниз на додану вправу»). */
+  logShowEntry(ST.draft.entries.length-1);
 }
 /* One movement of a running workout: a short list of what can be done with
    it, each with its icon, and taking it out apart in red at the bottom.

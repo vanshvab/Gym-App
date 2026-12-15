@@ -107,9 +107,12 @@ function render(){
      portion) remembers how far down the page was, so coming back is to the
      same place — Ivan: adding a food threw the diary back to the top. */
   if(was==null&&now!=null&&TAB===SCREENTAB)ROOTY[TAB]=window.scrollY;
-  if(typeof searchLock==='function')searchLock(now==='search');
-  /* Leaving the logger remembers how far down it was scrolled. */
+  /* Leaving the logger remembers how far down it was scrolled — before the
+     search's lock, which gives the page a screen's height and so a scroll of
+     0: read after it, "Add exercise" brought the logger back at its top
+     (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
+  if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);
   const ob=onboardStep();                       // null once the first run is over
   const inv=typeof invShown==='function'&&invShown();   // an invitation is up: no bar, no tabs (ui/crew-look.js)
