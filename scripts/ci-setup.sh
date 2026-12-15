@@ -6,8 +6,10 @@
 #                                                "true"), the headless shell's hinting wrapper, NODE_PATH
 #   scripts/ci-setup.sh apt-key <dir>            the package list into <dir>/pkgs.txt; prints the cache key
 #   scripts/ci-setup.sh apt-fetch <dir>          apt lists refreshed, the packages' .debs kept in <dir>/debs
-#   scripts/ci-setup.sh apt-install <dir>        install <dir>/debs (fetched first when they are not there,
-#                                                or were fetched on another runner image)
+#                                                and the lists they were resolved from in <dir>/lists.tar
+#   scripts/ci-setup.sh apt-install <dir>        those lists and .debs put in place, the packages installed
+#                                                (fetched first when they are not there, or were fetched on
+#                                                another runner image)
 #
 # Why the split (15 Dec): every shard fetched all of this itself. The Playwright
 # cache never once hit — its path held "..", which actions/cache refuses to save
@@ -74,7 +76,7 @@ apt-key)
   pkgs="$pkgs fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation"
   echo "$pkgs" > "$dir/pkgs.txt"
   echo "image ${ImageOS:-none}-${ImageVersion:-none}; packages: $pkgs" >&2
-  echo "apt-${ImageOS:-none}-${ImageVersion:-none}-$(sha256sum < "$dir/pkgs.txt" | cut -c1-16)"
+  echo "apt-v2-${ImageOS:-none}-${ImageVersion:-none}-$(sha256sum < "$dir/pkgs.txt" | cut -c1-16)"
   ;;
 
 # The lists are refreshed (a third-party list on the runner image can fail to
@@ -89,6 +91,11 @@ apt-fetch)
   mkdir -p "$dir/debs"; rm -f "$dir"/debs/*.deb
   shopt -s nullglob; debs=(/var/cache/apt/archives/*.deb); shopt -u nullglob
   [ "${#debs[@]}" -eq 0 ] || cp "${debs[@]}" "$dir/debs/"
+  # The lists go with them: the image's own lists are older, and apt resolving
+  # against those wanted other versions than the ones fetched here (PR #154,
+  # first run: "Unable to fetch some archives" under --no-download).
+  sudo tar -C /var/lib/apt -cf "$dir/lists.tar" --exclude=lists/partial --exclude=lists/lock lists
+  sudo chown "$(id -u):$(id -g)" "$dir/lists.tar"
   echo "${ImageOS:-none}-${ImageVersion:-none}" > "$dir/image.txt"
   echo "${#debs[@]} packages fetched for image $(cat "$dir/image.txt")"
   ;;
@@ -97,7 +104,7 @@ apt-fetch)
 # rolls images out gradually) fetches its own rather than install the wrong set.
 apt-install)
   dir=$2
-  if [ ! -f "$dir/image.txt" ] || [ "$(cat "$dir/image.txt")" != "${ImageOS:-none}-${ImageVersion:-none}" ]; then
+  if [ ! -f "$dir/image.txt" ] || [ ! -f "$dir/lists.tar" ] || [ "$(cat "$dir/image.txt")" != "${ImageOS:-none}-${ImageVersion:-none}" ]; then
     echo "::notice title=System packages::no .debs fetched for this runner image; fetching them here"
     [ -f "$dir/pkgs.txt" ] || "$0" apt-key "$dir" >/dev/null
     "$0" apt-fetch "$dir"
@@ -105,9 +112,13 @@ apt-install)
   deadlines
   # The runner is thrown away after the job: dpkg need not sync every file.
   echo 'DPkg::Options { "--force-unsafe-io"; };' | sudo tee /etc/apt/apt.conf.d/81ci-unsafe-io >/dev/null
+  # apt sees what the job setup saw: its lists, and the .debs where it keeps
+  # what it fetched; it installs by name, exactly as fetched, and downloads nothing.
+  sudo tar -C /var/lib/apt -xf "$dir/lists.tar"
   shopt -s nullglob; debs=("$dir"/debs/*.deb); shopt -u nullglob
-  echo "${#debs[@]} packages to install"
-  [ "${#debs[@]}" -eq 0 ] || sudo apt-get install -y -q --no-install-recommends --no-download "${debs[@]}"
+  [ "${#debs[@]}" -eq 0 ] || sudo cp "${debs[@]}" /var/cache/apt/archives/
+  pkgs=$(cat "$dir/pkgs.txt"); echo "${#debs[@]} .debs for: $pkgs"
+  sudo apt-get install -y -q --no-install-recommends --no-download $pkgs
   command -v ffmpeg
   ;;
 
