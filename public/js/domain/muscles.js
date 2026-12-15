@@ -45,11 +45,11 @@
    three; mav is the two-session figure and mrv the three-session one. That
    row is unverified (sources.md, S21).
 
-   MV follows the same rule as the rest, the upper end of RP's maintenance
-   range (audit TL7: rear delts, traps and abs read 0 where the rule gives 4,
-   forearms 0 for 4, front delts 0 for 2). It is the floor the time trim keeps
-   every muscle's DIRECT sets at (rebuild.js, audit TL8), so a 0 there let a
-   rear delt go from 9 sets a week to 2.
+   MV of rear delts, traps, abs and forearms (0, where the rule would give 4)
+   and front delts (0 for 2) is left as it was: raising it is a calculation
+   change that waits for Ivan (audit TL7; only the hamstrings were approved,
+   D033); so is holding each muscle's DIRECT sets at MV when the plan is
+   trimmed for time (audit TL8).
 
    Glutes (Ivan, 14 Dec: "Ок по нових нормах для сідничних", then "Беремо всі
    мої рекомендації по об'єму? — Так"). The row is RP's current guide (mv 6,
@@ -101,11 +101,11 @@
      tibialis  No RP guide and little literature. Included because the calf
                raise trains the other side of the shin and nothing else here
                covers it.                                                      */
-// @source S21 — RP volume landmarks, read 14 Dec 2026 (hamstrings and every MV 15 Dec) (docs/science/sources.md)
+// @source S21 — RP volume landmarks, read 14 Dec 2026 (hamstrings 15 Dec) (docs/science/sources.md)
 const MUS={
   chest:  {n:'Груди',          mv:4, mev:6,  mav:16, mrv:20},
   back:   {n:'Спина',          mv:6, mev:10, mav:20, mrv:25},
-  traps:  {n:'Трапеції',       mv:4, mev:4,  mav:12, mrv:16, opt:1},
+  traps:  {n:'Трапеції',       mv:0, mev:4,  mav:12, mrv:16, opt:1},
   neck:   {n:'Шия',            mv:0, mev:0,  mav:9,  mrv:16, opt:1, prov:1},
   /* The front of the neck — flexion (neck curl, head lift, chin tuck) — apart from
      `neck`, its back and sides, so a swap never offers the opposite movement and
@@ -116,11 +116,11 @@ const MUS={
               return e?((typeof LANGUAGE==='function'?LANGUAGE():'en')==='uk'?e.uk:e.en):'neckflex'},
             mv:0, mev:0,  mav:9,  mrv:16, opt:1, prov:1},
   sdelt:  {n:'Середні дельти', mv:6, mev:8,  mav:24, mrv:27},
-  rdelt:  {n:'Задні дельти',   mv:4, mev:4,  mav:12, mrv:16, opt:1},
-  fdelt:  {n:'Передні дельти', mv:2, mev:2,  mav:8,  mrv:10, opt:1},
+  rdelt:  {n:'Задні дельти',   mv:0, mev:4,  mav:12, mrv:16, opt:1},
+  fdelt:  {n:'Передні дельти', mv:0, mev:2,  mav:8,  mrv:10, opt:1},
   biceps: {n:'Біцепс',         mv:8, mev:10, mav:20, mrv:23},
   triceps:{n:'Трицепс',        mv:4, mev:6,  mav:16, mrv:18},
-  forearm:{n:'Передпліччя',    mv:4, mev:8,  mav:24, mrv:27, opt:1},
+  forearm:{n:'Передпліччя',    mv:0, mev:8,  mav:24, mrv:27, opt:1},
   quads:  {n:'Квадрицепс',     mv:4, mev:6,  mav:14, mrv:16},
   hams:   {n:'Біцепс стегна',  mv:2, mev:4,  mav:8,  mrv:11},
   glutes: {n:'Сідничні',       mv:6, mev:0,  mav:24, mrv:27, opt:1, mevAlone:8},
@@ -128,7 +128,7 @@ const MUS={
   adduct: {n:'Привідні',       mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   calves: {n:'Литки',          mv:4, mev:6,  mav:16, mrv:20},
   tibialis:{n:'Гомілка спереду',mv:0,mev:0,  mav:8,  mrv:12, opt:1, prov:1},
-  abs:    {n:'Прес',           mv:4, mev:4,  mav:12, mrv:16, opt:1},
+  abs:    {n:'Прес',           mv:0, mev:4,  mav:12, mrv:16, opt:1},
   obliques:{n:'Косі',          mv:0, mev:0,  mav:8,  mrv:12, opt:1, prov:1},
   erectors:{n:'Розгиначі спини',mv:0,mev:0,  mav:6,  mrv:10, opt:1, prov:1},
   cuff:   {n:'Ротатори плеча', mv:0, mev:0,  mav:6,  mrv:10, opt:1, prov:1}
