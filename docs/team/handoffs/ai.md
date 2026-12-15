@@ -1,0 +1,28 @@
+# Handoff: ai (AI in the app)
+
+## State (15 Dec 2026)
+
+Statistics audit fixes, zone ai (Ivan: «Перевір всі правила кілька разів. Чи всі данні рахуються вірно. Чи вся
+статистика правильна і зрозуміла», «По всіх неточностях і помилках - треба все виправити»).
+
+- U4: the Analysis weight-pace note says which way the weight went. A slow miss that runs the wrong way is its own
+  note: `bulkdown` "Weight is falling on a bulk", `cutup` "Weight is rising on a cut" (domain/coach.js). The direction
+  is the sign weightPaceText() prints. Flat weights keep `bulkslow` / `cutslow`. The "Why and what to do" templates for
+  the two new codes are t() keys (domain/explain.js `key:1`, strings in data/strings/coach.js).
+- T5: the weekly AI request sends each lift's verdict (`state`, weeklyLiftState), the Worker requires it, and the
+  prompt describes liftTrend's rule (last three sessions against the three before) and tells the AI to follow it.
+- U5/N23 (the percent of the pace line carries its sign) is a separate branch, waiting for Ivan's yes because the
+  Body weight block's references have to be recaptured.
+
+## Decisions
+
+- The new notes give the direction of the intake change, not "200–300 kcal": that figure was worked out for a flat
+  trend, and a falling 1.4 kg a week is far from flat. A figure would need a rule (Ivan's yes).
+- The Worker refuses a weekly request with no lift `state`: an old cached client gets the rules' summary only until
+  it updates, instead of an AI text that can contradict the screen.
+
+## Open
+
+- A bulk that gains but too slowly (for example +0.05 kg a week) still reads "Weight is not rising … the trend is
+  flat"; a cut that loses too slowly reads "barely moving … flat". Both are near-true; not in U4's finding.
+- explain.js still holds Ukrainian literal templates for every other code (brains' zone).
