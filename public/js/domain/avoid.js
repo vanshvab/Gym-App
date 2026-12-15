@@ -35,7 +35,7 @@
    the point of the movement: those are flagged rather than removed, because
    removing everything that touches a shoulder leaves almost no upper body. */
 const INJURY_AREAS={
-  neckA:   {n:'Шия',            pri:['neck'],                         near:['traps','sdelt']},
+  neckA:   {n:'Шия',            pri:['neck','neckflex'],              near:['traps','sdelt']},
   /* [GUIDE]'s own example: a pinch between the shoulder blades after shrugs
      with bad form. The catalogue has no rhomboid of its own, so this is the
      traps and the back together, and the file says so rather than implying a
@@ -74,7 +74,7 @@ const INJURY_AREAS={
    The proper fix is a per-movement record of what a movement REQUIRES, for
    all 428 — the same size of job as adding joints, and it is in BACKLOG.md. */
 const LIMB_OUT={
-  arm:{n:'Рука',  mus:['biceps','triceps','forearm','sdelt','fdelt','rdelt','cuff','chest','back','traps','neck'],
+  arm:{n:'Рука',  mus:['biceps','triceps','forearm','sdelt','fdelt','rdelt','cuff','chest','back','traps','neck','neckflex'],
        eq:['barbell','dumbbell','kettlebell','cable','plate','smith','band']},
   leg:{n:'Нога',  mus:['quads','hams','glutes','calves','tibialis','abduct','adduct'],
        eq:['barbell','smith','plate']}

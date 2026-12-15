@@ -7,6 +7,7 @@ strings('mus',{
   'name.back':     ['Back', 'Спина'],
   'name.traps':    ['Traps', 'Трапеції'],
   'name.neck':     ['Neck', 'Шия'],
+  'name.neckflex': ['Neck, front', 'Шия спереду'],
   'name.sdelt':    ['Side delts', 'Середні дельти'],
   'name.rdelt':    ['Rear delts', 'Задні дельти'],
   'name.fdelt':    ['Front delts', 'Передні дельти'],

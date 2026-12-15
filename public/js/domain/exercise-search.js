@@ -82,6 +82,8 @@ const MUS_WORDS={
   forearm:'передпліччя хват forearm forearms grip',quads:'квадрицепс квадріцепс ноги quads quadriceps legs',
   hams:'задня поверхня стегна підколінні ноги hamstrings hams legs',glutes:'сідниці сідничні ягодиці glutes butt',
   calves:'литки литка calves calf',abs:'прес живіт кор abs core abdominals'};
+/* The front of the neck answers to the same words as the neck. */
+MUS_WORDS.neckflex=MUS_WORDS.neck;
 
 /* One entry per movement, rebuilt only when its name, muscles or equipment change. */
 const _SIDX=new Map();
@@ -352,6 +354,8 @@ function findExByName(name,exceptId){
   const k=exKey(name); if(!k)return null;
   return allEx().find(e=>e.id!==exceptId&&(exKey(e.name)===k||(hasOwn(EXN,e.id)&&exKey(EXN[e.id][0])===k)||
     (e.custom&&e.uk&&exKey(e.uk)===k)))||
+    /* the English name a movement had before the audit of 14 Dec renamed it (catalog.js `was`) */
+    allEx().find(e=>e.id!==exceptId&&e.was&&exKey(e.was)===k)||
     /* a name folded into another movement (domain/exercise-merge.js) */
     (typeof exMergedByName==='function'?exMergedByName(name):null);
 }
@@ -374,7 +378,7 @@ function buildCustomEx(o,exceptId){
   const dup=findExByName(name,exceptId)||(uk?findExByName(uk,exceptId):null);
   if(dup)return{err:'dup',dup};
   const ex={name,uk,en:uk?name:'',pri,sec,eq:EX_EQ.indexOf(o.eq)>=0?o.eq:'other',t:o.t==='compound'?'compound':'isolation',len:0,custom:true,track};
-  if(pri.indexOf('neck')>=0)ex.rirMin=1;
+  if(pri.indexOf('neck')>=0||pri.indexOf('neckflex')>=0)ex.rirMin=1;
   return{ex};
 }
 function addCustomEx(o){

@@ -709,7 +709,7 @@ function gymSheet(){
    any history at all. */
 const PROG_MACHINES=['s_leg_press','s_lat_pulldown','s_seated_leg_curl','s_leg_extension',
   's_chest_supported_row','s_pec_deck','s_machine_chest_press','s_machine_shoulder_press',
-  's_hack_squat','s_seated_calf_raise','s_machine_row','s_assisted_pull_up'];
+  's_hack_squat','s_seated_calf_raise','s_seated_machine_row','s_assisted_pull_up'];
 
 function gymEq(k){const g=gymEdit();g.eq[k]=g.eq[k]===false?true:false;save();gymSheet()}
 function gymNo(id){

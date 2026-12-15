@@ -121,8 +121,8 @@ const HEVY_ALIAS={
   'seal row dumbbell':'Chest Supported Dumbbell Row',
   'seated dip machine':'Machine Triceps Dip',
   'seated row machine':'Seated Machine Row',
-  'seated overhead press dumbbell':'Seated Dumbbell Press',
-  'overhead press dumbbell':'Seated Dumbbell Press',
+  'seated overhead press dumbbell':'Seated Dumbbell Shoulder Press',
+  'overhead press dumbbell':'Seated Dumbbell Shoulder Press',
   'overhead press smith machine':'Smith Machine Shoulder Press',
   'standing military press barbell':'Overhead Press',
   'shrug barbell':'Barbell Shrug',
@@ -200,7 +200,7 @@ const HEVY_ALIAS={
   'ring dips':'Ring Dip',
   'russian twist bodyweight':'Bodyweight Russian Twist',
   'scapular pull ups':'Scapular Pull Up',
-  'seated cable row bar grip':'Cable Row Bar Grip',
+  'seated cable row bar grip':'Straight Bar Cable Row',
   'seated wrist curl barbell':'Seated Barbell Wrist Curl',
   'single arm landmine press barbell':'Single Arm Landmine Press',
   'single leg hip thrust dumbbell':'Single Leg Dumbbell Hip Thrust',
@@ -254,7 +254,7 @@ const HEVY_ALIAS={
   'seated palms up wrist curl':'Wrist Curl',
   'seated shoulder press machine':'Machine Shoulder Press',
   'seated wrist extension barbell':'Barbell Reverse Wrist Curl',
-  'shoulder press dumbbell':'Dumbbell Shoulder Press',
+  'shoulder press dumbbell':'Standing Dumbbell Shoulder Press',
   'shoulder press machine plates':'Machine Shoulder Press',
   'shrug cable':'Cable Shrug',
   'shrug dumbbell':'Dumbbell Shrug',
@@ -290,6 +290,16 @@ function catIndex(){
     const b=normName(e.name);
     if(!_byBare.has(b))_byBare.set(b,[]);
     _byBare.get(b).push(e);
+  });
+  /* A movement renamed by the catalogue audit of 14 Dec keeps its id and carries its old name as
+     `was` (domain/catalog.js): that name, whole and bare, still finds it, so a title that matched
+     before matches the same. */
+  CAT.forEach(e=>{
+    if(!e.was)return;
+    const k=fullKey(e.was), b=normName(e.was);
+    if(!_byName.has(k))_byName.set(k,e);
+    if(!_byBare.has(b))_byBare.set(b,[]);
+    if(_byBare.get(b).indexOf(e)<0)_byBare.get(b).push(e);
   });
   /* A movement folded into another (domain/exercise-merge.js): its old name still means the kept one. */
   if(typeof EX_MERGED_FROM!=='undefined')EX_MERGED_FROM.forEach(g=>{
@@ -341,6 +351,7 @@ const MUSCLE_HINTS=[
   [/calf/,'calves'],
   [/row|pulldown|pull ?up|chin ?up|lat |pullover/,'back'],
   [/shrug|trap/,'traps'],
+  [/neck (curl|flexion)|head lift|chin tuck/,'neckflex'],
   [/neck/,'neck'],
   [/lateral raise|side delt/,'sdelt'],
   [/rear delt|face pull|reverse (pec|fly)/,'rdelt'],

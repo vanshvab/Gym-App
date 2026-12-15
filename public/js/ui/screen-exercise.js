@@ -638,7 +638,7 @@ function viewNewEx(){
     sec(trackVolume(NX.track||'wr')?t('exform.pri'):t('exform.priOpt'),'<div id="nx_pri" class="k-stack">'+musChips('pri')+'</div>',t('exform.priHint')),
     NX.showSec?sec(t('exform.sec'),'<div id="nx_sec" class="k-stack">'+musChips('sec')+'</div>',t('exform.secHint')):
       uiRow({label:t('exform.secAdd'),onclick:'nxShowSec()',chev:true,raw:false}),
-    (NX.pri.indexOf('neck')>=0?'<p class="tiny dim">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':''),
+    (NX.pri.indexOf('neck')>=0||NX.pri.indexOf('neckflex')>=0?'<p class="tiny dim">'+esc(tr('Для шиї застосунок завжди лишає запас щонайменше одне повторення.'))+'</p>':''),
     uiField({id:'nx_note',label:t('exform.note'),value:'',place:t('exform.notePlace'),oninput:'nxNote(this.value)'}),
     (NX.cat&&exOvActive(NX.id)?uiBtn(t('exform.reset'),'nxReset()','ghost'):'')
   );
