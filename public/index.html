@@ -2907,6 +2907,11 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .wktime{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 .wktime b{font-family:var(--font-display);font-weight:400;font-size:22px;line-height:1}
 .wktime i{font-style:normal;font-size:11px;color:var(--warn)}
+.wktime i.wkset{color:var(--fg-2)}
+/* The set timer's key (screen-train.js stimBtn): play, then the time left. */
+.setrow .stb.run{color:var(--acc)}
+.setrow .stb .num{font-size:var(--fs-sm);font-weight:700;font-variant-numeric:tabular-nums}
+.setrow .stb.paused .num{color:var(--fg-3)}
 .wkx{flex:0 0 auto;width:52px;display:grid;place-items:center;color:var(--bad);border-left:1px solid var(--line)}
 body.haswk{padding-bottom:calc(var(--tab-h) + var(--wk-h) + 18px + env(safe-area-inset-bottom,0px))}
 /* Over the search (food, an exercise to add or swap in) and with the keyboard

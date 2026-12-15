@@ -652,17 +652,17 @@ function viewLog(){
            nothing to put, and here there is then nothing to tap). */
         (ps&&!s.done?'<button type="button" class="prev" onclick="logPrev('+ei+','+si+')" aria-label="'+esc(t('kbar.prevSet',{n:si+1,v:String(prevCell).replace(/<[^>]+>/g,'')}))+'">'+prevCell+'</button>':
           '<div class="prev">'+prevCell+'</div>')+
-        (tk==='dur'?'<span></span>'+
+        (tk==='dur'?(eff?'<span></span>':stimBtn(ei,si,s))+
           /* One block, in minutes: nothing else is asked for. */
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        tk==='time'?'<span></span>'+
+        tk==='time'?(eff?'<span></span>':stimBtn(ei,si,s))+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
         tk==='dist'?
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
-        (eff&&timed?'<span></span>':'')+
+        (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
           (s.fail?'0':(s.rir===''?icon('effort',20):effortLabel(rirToShown(s.rir))))+'</button>':'')+
         '<button class="ck" data-padkeep onclick="doneSet('+ei+','+si+')" aria-label="Сет виконано">'+icon('check',18)+'</button></div>'+
@@ -835,6 +835,10 @@ function doneSet(ei,si,opt){
   const en=ST.draft.entries[ei],s=en.sets[si];
   if(!s.done){
     const tk=exTrack(exById(en.exId));
+    /* Ticked while its timer runs or stands paused: stopped early, and the
+       time actually done is what is recorded. */
+    const st=ST.draft.stimer;
+    if(st&&st.ei===ei&&st.si===si){const dn=stimDone(st,Date.now());if(dn>0){s.sec=dn;setOwn(s,tk==='time'?'sec':'min')}ST.draft.stimer=null}
     if(tk==='wr'||tk==='reps'){const g=setGuess(en,si);
       if(tk==='wr'&&s.w===''&&g.w!=='')s.w=g.w;
       if(s.reps===''&&g.reps!==''&&g.reps!=null)s.reps=g.reps}
@@ -859,7 +863,8 @@ function doneSet(ei,si,opt){
       const isl=$('#island');if(isl)isl.classList.add('tk-pr')}
     else if(ST.draft.rest)restPushHint();
   } else s.done=false;
-  save();render();
+  /* opt.bg: ticked by the set timer reaching 0, not by a tap. */
+  save();if(opt&&opt.bg)renderBg();else render();
 }
 /* ---------- what kind of set this is ----------
    The marker in the first column, and the sheet behind it.
@@ -1029,6 +1034,8 @@ function exMenu(ei){
       row('repeat','Замінити вправу','closeSheet();go(\'swap\',{ei:'+ei+'})')+
       row('label',en.ss?'Налаштувати суперсет':'Додати в суперсет','ssSheet('+ei+')',en.ss?'Суперсет '+ssLetter(en.ss):'')+
       row('info','Техніка виконання',"closeSheet();exTechOpen('"+en.exId+"')")+
+      /* A timed movement: a short beep every so often while its set timer runs. */
+      (trackHasReps(exTrack(exById(en.exId)))?'':row('bell',t('stim.beep'),'stimBeepSheet('+ei+')',stimEveryName(stimEvery(en.exId))))+
       row('edit',t('exform.editEx'),"newExSheet({id:'"+en.exId+"'})")+
     '</div>'+
     '<button class="btn block ghost danger" style="margin-top:14px" onclick="rmEntry('+ei+')">'+icon('trash',16)+' '+esc(tr('Прибрати з тренування'))+'</button>');
@@ -1248,7 +1255,7 @@ function skipRest(){if(ST.draft&&ST.draft.rest){ST.draft.rest=null;save()}const 
    tab asleep — costs nothing: the next one is right again. */
 function tickWorkout(){
   if(!ST.draft){const el=$('#rest');if(el)el.remove();restSync();return}
-  restCue();drawRest();updateHeader();tickWorkoutBar();restSync();
+  restCue();drawRest();stimCue();stimDraw();updateHeader();tickWorkoutBar();restSync();
 }
 
 /* ---------- the last seconds of a rest ----------
@@ -1300,6 +1307,110 @@ function restSoundToggle(){ST.settings.restSound=!restSoundOn();save();if(restSo
 
 setInterval(tickWorkout,1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tickWorkout()});
+
+/* ---------- the set timer ----------
+   A timed set counts itself down (Ivan, 15 Dec, forwarded: «На такі вправи
+   добре було б таймер зворотнього відліку. Ставиш ціль і він сигналить коли
+   кінець»). The play
+   key stands where RIR would be (a timed set has none): a tap starts it from
+   the set's number — typed, else the target — and it then shows the time
+   left; a tap pauses, another goes on; the ✓ stops it early and keeps the
+   time done. At 0 the rest's own end signal plays (sound as set in the rest
+   sheet, the haptic), nothing before it, and the set is filled and ticked,
+   which starts the rest. The state is the draft's (domain/session.js stim*),
+   so a locked phone or a reload loses nothing: the end is found on return —
+   then without a sound, as with the rest (only within 3 s of the end).
+   Optional, per movement: a short beep every N seconds while it runs (Ivan:
+   «В ідеалі додати можливість інтервалів. Типу кожні 30-40 секунд щоб воно
+   робило Пік»), ST.settings.ibeep[exId], 0 = off. Only while the app is on
+   screen: iOS stops a web page's sound in the background. */
+let STIMCUE={k:'',at:0}, STIMDRAWN='';
+const STIM_EVERY=[15,20,30,40,45,60];
+const STIM_WHEEL=(()=>{const a=[];for(let v=5;v<=300;v+=5)a.push(v);return a})();
+function stimEvery(exId){const v=(ST.settings.ibeep||{})[exId];return v>0?+v:0}
+function stimEveryName(v){return v?t('stim.every',{n:v}):t('stim.off')}
+function stimOn(ei,si){const st=ST.draft&&ST.draft.stimer;return!!(st&&st.ei===ei&&st.si===si)}
+function stimLabel(ei,si,st){
+  const n=si+1, left=st?fmtClock(stimLeft(st,Date.now())):'';
+  return!st?t('stim.start',{n}):st.end?t('stim.pause',{n,t:left}):t('stim.resume',{n,t:left});
+}
+function stimInner(st){return st?'<span class="num">'+fmtClock(stimLeft(st,Date.now()))+'</span>':icon('play',18)}
+function stimBtn(ei,si,s){
+  if(s.done)return'<span></span>';
+  const st=stimOn(ei,si)?ST.draft.stimer:null;
+  return'<button class="fbtn stb'+(st?(st.end?' run':' paused'):'')+'" id="stb_'+ei+'_'+si+'" onclick="stimTap('+ei+','+si+')" aria-label="'+
+    esc(stimLabel(ei,si,st))+'">'+stimInner(st)+'</button>';
+}
+/* The one key that shows a timer, kept up to date in place: no redraw, nothing moves. */
+function stimPaint(b,st,ei,si){
+  const h=stimInner(st);
+  if(b.__h!==h){b.innerHTML=h;b.__h=h}
+  b.classList.toggle('run',!!(st&&st.end));b.classList.toggle('paused',!!(st&&!st.end));
+  b.setAttribute('aria-label',stimLabel(ei,si,st));
+}
+function stimDraw(){
+  const st=ST.draft&&ST.draft.stimer, id=st?'stb_'+st.ei+'_'+st.si:'';
+  if(STIMDRAWN&&STIMDRAWN!==id){const b=document.getElementById(STIMDRAWN),m=/^stb_(\d+)_(\d+)$/.exec(STIMDRAWN);if(b&&m)stimPaint(b,null,+m[1],+m[2])}
+  STIMDRAWN=id;
+  const b=id&&document.getElementById(id); if(b)stimPaint(b,st,st.ei,st.si);
+}
+function stimTap(ei,si){
+  const d=ST.draft; if(!d)return;
+  const en=d.entries[ei], s=en&&en.sets[si]; if(!s||s.done)return;
+  const now=Date.now(), st=d.stimer;
+  restAudio();      // the tap unlocks the sound the end and the beeps need (iOS)
+  if(st&&st.ei===ei&&st.si===si)d.stimer=st.end?stimPause(st,now):stimResume(st,now);
+  else{
+    const sec=s.sec>0?+s.sec:(en.tgt&&en.tgt.sec>0?+en.tgt.sec:0);
+    if(!sec){toast(t('stim.none'));return}
+    d.stimer=stimStart(sec,now,ei,si);
+  }
+  save();stimDraw();renderWorkoutBar();
+  if(typeof haptic==='function')haptic('tap');
+}
+/* Run often while a set timer runs: the beeps on their second, the end. */
+function stimCue(){
+  const d=ST.draft, st=d&&d.stimer; if(!st)return;
+  const en=d.entries[st.ei], s=en&&en.sets[st.si];
+  /* The set it ran for is gone or ticked some other way. */
+  if(!s||s.done||trackHasReps(exTrack(exById(en.exId)))){d.stimer=null;save();stimDraw();return}
+  if(!st.end)return;
+  const now=Date.now(), done=(st.total*1000-stimRem(st,now))/1000, k=st.ei+'_'+st.si+'_'+st.end;
+  if(STIMCUE.k!==k)STIMCUE={k,at:done};
+  if(stimRem(st,now)<=0){stimEnd(st,now);return}
+  if(!document.hidden&&stimBeepDue(st.total,stimEvery(en.exId),STIMCUE.at,done)){restBeep(false);if(typeof haptic==='function')haptic('tap')}
+  STIMCUE.at=done;
+}
+function stimEnd(st,now){
+  const d=ST.draft, en=d.entries[st.ei], s=en.sets[st.si], tk=exTrack(exById(en.exId));
+  d.stimer=null; s.sec=st.total; setOwn(s,tk==='time'?'sec':'min');
+  /* The rest's own end signal, and only when the end is now, not found later. */
+  if(!document.hidden&&now-st.end<3000){if(restSoundOn())sndPlay('rest');if(typeof haptic==='function')haptic('heavy')}
+  doneSet(st.ei,st.si,{bg:true});
+}
+/* The interval beep of one movement: a short choice, no keyboard. */
+function stimBeepSheet(ei){
+  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
+  const cur=stimEvery(en.exId), own=cur&&STIM_EVERY.indexOf(cur)<0;
+  const tick='<span class="tick" aria-hidden="true">'+icon('check',18)+'</span>';
+  const r=(v,lab,on)=>uiRow({label:esc(lab),raw:true,onclick:'stimEverySet('+ei+','+v+')',end:on?tick:'',attr:'aria-pressed="'+on+'"'});
+  sheet('<h3>'+esc(t('stim.beep'))+'</h3><p class="sm muted">'+esc(t('stim.beepSub'))+'</p>'+
+    uiList([r(0,t('stim.off'),!cur)].concat(STIM_EVERY.map(v=>r(v,t('stim.every',{n:v}),cur===v)),
+      [uiRow({label:esc(t('stim.other')),raw:true,value:own?t('stim.every',{n:cur}):'',onclick:'stimOther('+ei+')',end:own?tick:'',chev:!own})])));
+}
+/* Any other number: a wheel in the same sheet. */
+function stimOther(ei){
+  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
+  sheet('<h3>'+esc(t('stim.beep'))+'</h3>'+wheelHTML('w_ibeep',STIM_WHEEL,stimEvery(en.exId)||35,t('stim.beep'))+
+    '<button class="btn block primary" style="margin-top:14px" onclick="stimEverySet('+ei+',wheelVal(\'w_ibeep\'))">'+esc(t('stim.done'))+'</button>');
+  wheelInit('w_ibeep');
+}
+function stimEverySet(ei,v){
+  const en=ST.draft&&ST.draft.entries[ei]; if(!en)return;
+  ST.settings.ibeep=Object.assign({},ST.settings.ibeep||{},{[en.exId]:Math.max(0,Math.round(+v||0))});
+  save();closeSheet();
+}
+setInterval(function(){if(ST.draft&&ST.draft.stimer&&ST.draft.stimer.end){stimCue();stimDraw();tickWorkoutBar()}},250);
 
 /* ---------- finish: feedback belongs to the muscle group ----------
    RP reads soreness, pump and performance per muscle group. Two are asked;

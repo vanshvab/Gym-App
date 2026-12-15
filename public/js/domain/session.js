@@ -35,6 +35,56 @@ function restBump(rest,delta,now){
   if(end<=now)return null;
   return{end,total:Math.max(1,(rest.total||0)+delta),ex:rest.ex};
 }
+/* ---------- the set timer ----------
+   A timed set (a stretch, a plank, cardio by time) counts down from its own
+   number (Ivan, 15 Dec, forwarded: «Ставиш ціль і він сигналить коли
+   кінець»). Like the rest it is timestamps in the
+   draft, so a locked phone, a background tab and a reload read the same:
+     {ei, si, total, end}           running: ends at `end` (ms)
+     {ei, si, total, end:0, rem}    paused: `rem` ms were left
+   total is in seconds. One at a time: the draft holds one. */
+function stimStart(sec,now,ei,si){
+  sec=Math.max(0,Math.round(sec||0));
+  return sec?{ei,si,total:sec,end:now+sec*1000,rem:0}:null;
+}
+/* Milliseconds left. */
+function stimRem(st,now){
+  if(!st)return 0;
+  return Math.max(0,st.end?st.end-now:(st.rem||0));
+}
+/* Whole seconds left, as the clock shows them (9:58 until 9:57 is reached). */
+function stimLeft(st,now){return Math.ceil(stimRem(st,now)/1000)}
+function stimPause(st,now){
+  if(!st||!st.end)return st;
+  return{ei:st.ei,si:st.si,total:st.total,end:0,rem:stimRem(st,now)};
+}
+function stimResume(st,now){
+  if(!st||st.end)return st;
+  return{ei:st.ei,si:st.si,total:st.total,end:now+(st.rem||0),rem:0};
+}
+/* Seconds done so far: what a set stopped early records. */
+function stimDone(st,now){
+  if(!st)return 0;
+  return Math.max(0,Math.round((st.total*1000-stimRem(st,now))/1000));
+}
+/* The interval beeps of a set of `total` seconds, one every `every`: every
+   whole multiple before the end, never at the end itself — the end has its
+   own signal. 600 s every 30 s: 30, 60 … 570. */
+function stimBeeps(total,every){
+  const out=[];
+  if(!(every>0)||!(total>0))return out;
+  for(let t=every;t<total;t+=every)out.push(t);
+  return out;
+}
+/* The beep that falls between two readings of the clock (seconds done,
+   `from` excluded, `to` included), or 0. One reading a second or more often
+   finds each beep once; a reading after a long gap (the app was away) finds
+   only one it has just passed, never a burst. */
+function stimBeepDue(total,every,from,to){
+  if(!(every>0)||!(to>from))return 0;
+  const m=Math.floor(to/every)*every;
+  return m>from&&m>0&&m<total&&to-m<2?m:0;
+}
 /* Minutes the session lasted: the figure typed at the finish if there is one,
    otherwise the clock. */
 function sessionMinutes(d,now){
