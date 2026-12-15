@@ -148,7 +148,10 @@ function toast(msg,opt){
 const ISLAND_MS=4500;
 function islandJustSwiped(el){return !!el.swipedAt&&Date.now()-el.swipedAt<400}
 function islandCalm(){return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches}
-/* The island is thrown away with a finger: up, down or sideways. A swipe only
+/* The island is thrown away with a finger, sideways only: left or right, along
+   one line (Ivan, 15 Dec: «щоб я міг свайпнути тільки або вправо, або вліво…
+   щоб була одна траєкторія»). It follows the finger along x and never along y;
+   a drag up or down leaves it in place. A swipe only
    hides it — what the message is about stays done (a deleted set stays
    deleted; Undo is the button). The island takes the gesture itself
    (touch-action:none in its CSS), so the page under it never scrolls, and it
@@ -167,8 +170,8 @@ function islandSwipe(el,hide,restart){
     dx=e.clientX-x0;dy=e.clientY-y0;
     if(!el.swiped&&Math.hypot(dx,dy)<SLOP)return;
     if(!el.swiped){el.swiped=true;try{el.setPointerCapture(id)}catch(_){};el.style.animation='none';el.style.transition='none'}
-    el.style.transform=base+' translate('+dx+'px,'+dy+'px)';
-    el.style.opacity=String(Math.max(.3,1-Math.hypot(dx,dy)/240));
+    el.style.transform=base+' translateX('+dx+'px)';
+    el.style.opacity=String(Math.max(.3,1-Math.abs(dx)/240));
   });
   function end(e){
     if(x0==null||e.pointerId!==id)return;
@@ -177,9 +180,9 @@ function islandSwipe(el,hide,restart){
     /* a click that follows this pointerup belongs to the swipe, not to Undo;
        the next finger down clears it, so a tap right after still undoes */
     el.swiped=false;el.swipedAt=Date.now();
-    if(Math.abs(dx)>=GONE||Math.abs(dy)>=GONE*0.6){
-      const W=window.innerWidth||400, H=window.innerHeight||800;
-      hide(Math.abs(dx)>Math.abs(dy)?base+' translate('+(dx>0?W:-W)+'px,'+dy+'px)':base+' translate('+dx+'px,'+(dy>0?H/3:-H/3)+'px)');
+    if(Math.abs(dx)>=GONE){
+      const W=window.innerWidth||400;
+      hide(base+' translateX('+(dx>0?W:-W)+'px)');
     }else{
       el.style.transition=islandCalm()?'none':'transform .2s ease-out,opacity .2s ease-out';
       el.style.transform='';el.style.opacity='';restart();
