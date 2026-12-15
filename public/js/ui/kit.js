@@ -671,8 +671,10 @@ if(typeof document!=='undefined'&&document.addEventListener){
     if(Date.now()-padUp<600){e.stopPropagation();e.preventDefault();padUp=0;return}
     const f=padFor(e.target);
     if(f){padOpen(f);return}
-    /* A tap outside the pad and its field puts the pad away. */
-    if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar')))padClose();
+    /* A tap outside the pad and its field puts the pad away — except on a
+       control marked data-padkeep (a set's ✓ in the logger: ticking it and
+       typing the next set is one motion, the pad stays where it stands). */
+    if(PADEL&&!(e.target.closest&&e.target.closest('#kpad,.k-bar,[data-padkeep]')))padClose();
   },true);
   /* A hardware keyboard (a laptop, a tablet's keyboard) types into the same
      field through the same keys. */
