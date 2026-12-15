@@ -67,5 +67,17 @@ strings('exp',{
   spanM:    ['over 12 months','за 12 місяців'],
   less:     ['Collapse','Згорнути'],
   all:      ['Show all','Показати все'],
+  /* the exercise page: two tabs, Statistics first (Ivan, 15 Dec) */
+  tabs:     ['Exercise page','Сторінка вправи'],
+  tabStats: ['Statistics','Статистика'],
+  tabTech:  ['Technique','Техніка'],
+  toTech:   ['See the technique','Переглянути техніку'],
+  /* History, folded to one row (Ivan, 15 Dec: «щоб вона відкривалася по кліку») */
+  histN:    {en:{one:'{n} session',other:'{n} sessions'},
+             uk:{one:'{n} сесія',few:'{n} сесії',many:'{n} сесій',other:'{n} сесії'}},
+  histRow:  {en:{one:'{n} set · best {set}',other:'{n} sets · best {set}'},
+             uk:{one:'{n} сет · найкращий {set}',few:'{n} сети · найкращий {set}',many:'{n} сетів · найкращий {set}',other:'{n} сету · найкращий {set}'}},
+  histSets: {en:{one:'{n} set',other:'{n} sets'},
+             uk:{one:'{n} сет',few:'{n} сети',many:'{n} сетів',other:'{n} сету'}},
 });
 
