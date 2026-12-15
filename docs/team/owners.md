@@ -229,6 +229,8 @@ body        public/js/ui/screen-checkin.js
 body        public/js/ui/screen-crew.js
 body        public/js/ui/crew-look.js
 body        public/js/ui/share-card.js
+body        public/js/ui/share-art.js
+body        public/js/domain/share-things.js
 body        public/js/ui/camera.js
 body        worker/avatar.js
 body        worker/safety.js

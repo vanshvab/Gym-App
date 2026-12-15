@@ -99,6 +99,27 @@
 - A sexual photo of a minor is not kept (no evidence copy); the letter carries hash, account and time. Whether a
   preservation duty applies (and the police report itself) is Ivan's / legal's call.
 - The Claude verdict prompt has no recorded real reply yet: replace the stand-in envelope with the first real one.
+- Share workout (Ivan, 15 Dec: cards for a finished workout; «всі дизайни круті»; for D «слони прям цікаво… але треба
+  ще візуалізація»). Branch `claude/share-workout`, committed, not shipped.
+  - The finish screen has a Share workout row (`shareFinRow`, in `screen-finish.js`, training zone, one line) that
+    opens a sheet: card Photo (A) / New best (C) / Fun fact (D), format 9:16 / 4:5 / 1:1, which photo. Choices are
+    view keys `share.kind`, `share.fmt`, `share.photo`. The sheet opens at once; the picture goes in when drawn.
+  - D: `domain/share-things.js`, 33 objects with sourced masses (S77–S108, S110), counted 1–20 times
+    (`SHARE_FIT_MAX`, S109); every total from 100 kg to 50,000 t has at least three. Silhouettes: `ui/share-art.js`.
+  - Body weight is on no card, so there is no switch for it. The feed post is left out: the workout already
+    posts itself (cloudPush), and photos cannot go to the feed yet.
+  - Tests: `test/share-things.test.js`, `test/share-card.test.js`; rows in state-persists, ia-map, the lint sweep
+    (`sheet:share workout`).
+
+## Open
+
+- Share: B (level and percentile) ships later; pictures only. Objects: 33 now; next pass toward 40–60 (yacht,
+  ferry, tram, fire truck, Big Ben bell), each needs a mass from its maker or a museum. Every mass was found by web
+  search, not opened from here: someone should open the pages (rows S77–S110 say so).
+- Share: the finish screen is not in the layout-lint sweep; added, it shows 22 earlier violations (soreness chips
+  38 px, body-map switch, a bento caption) — training zone.
+- Share: the photo card with no photo leaves the top of a story empty — ask Ivan.
+
 - Group chats do not exist on the server (only 1:1 `messages`); a group thread id in the payload waits for them.
 - Needs a real iPhone (home-screen app): tap with the app closed, in the background and open.
 - Reports: an appeal is by email only; there is no in-app way for the owner to lift a ban or a suspension early

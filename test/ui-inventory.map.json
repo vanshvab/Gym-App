@@ -5650,6 +5650,62 @@
   "block": "profile signed in",
   "view": "як є"
  },
+ "sheet:share workout|button|Add a photo": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Close": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Fun fact": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Photo": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Post #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Save image": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Square #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
+ "sheet:share workout|button|Story #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "finish",
+  "block": "share workout",
+  "view": "як є"
+ },
  "sheet:sign in|button|Close": {
   "tab": "me",
   "mode": null,

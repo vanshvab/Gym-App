@@ -70,6 +70,7 @@ function shareRound(c,x,y,w,h,r){
 /* ---------- the painting ---------- */
 function shareCanvas(spec){
   spec=spec||{};
+  if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
   cv.width=SHARE_W*SHARE_SCALE; cv.height=SHARE_H*SHARE_SCALE;
@@ -224,4 +225,347 @@ async function shareSheet(spec){
     '<div class="row sharebar">'+
       uiBtn(t(can?'share.send':'share.save'),'shareGo()','primary grow')+
     '</div>');
+}
+
+/* ============================================================
+   THE WORKOUT CARD (Ivan, 15 Dec: «прикольно додати… щоб оцим готовим
+   тренуванням можна було поділитися»; the designs A, C, D: «всі дизайни
+   круті»). Three cards and three shapes:
+     kind  photo — the workout photo, the title, three numbers, the bests;
+           best  — the new best as the hero, what it beat and since when;
+           fact  — today's tonnage as objects people know, drawn (share-art.js)
+     fmt   story 9:16 · post 4:5 · square 1:1
+   Painted from numbers (domain/share-things.js), never from the screen.
+   No body weight on any of them: none of the three needs it.
+   Every line goes through shareText, which keeps a note of anything that
+   would cross the bottom line or the side margin — the test reads that note
+   (test/share-card.test.js) on every card, shape, theme and language.
+   ============================================================ */
+const SHARE_FMT={story:[360,640],post:[360,450],square:[360,360]};
+const SHARE_KINDS=['photo','best','fact'];
+
+function shareText(L,c,s,x,y,max,align){
+  const s0=String(s==null?'':s);s=shareClip(c,s0,max);
+  if(s!==s0)L.cut.push(s);
+  const w=c.measureText(s).width, x0=align==='right'?x-w:x;
+  c.textAlign='left';
+  c.fillText(s,x0,y);
+  if(y>L.bottom+0.5||x0<L.left-0.5||x0+w>L.right+0.5)L.over.push(s);
+  return w;
+}
+/* A number is never cut: it takes a smaller size until it fits (down to
+   six tenths of it), and if even that is too wide the card says so. */
+function shareNum(L,c,s,x,y,max,align){
+  s=String(s);const f=c.font, m=/(\d+(?:\.\d+)?)px/.exec(f);
+  let px=m?+m[1]:16;const min=px*0.6;
+  while(c.measureText(s).width>max&&px>min){px-=0.5;c.font=f.replace(/\d+(?:\.\d+)?px/,px+'px')}
+  if(c.measureText(s).width>max+0.5)L.over.push('cut:'+s);
+  const w=shareText(L,c,s,x,y,max+1,align);
+  c.font=f;return w;
+}
+function shareKgText(n){return fmtNum(Math.round(+n||0))}
+function shareSetText(w,r){return t('share.set',{w:fmtNum(+w||0),r:r})}
+function shareStar(c,x,y,r){
+  c.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5, d=i%2?r*0.45:r;
+    c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}
+  c.closePath();c.fill();
+}
+/* A pill with a star: "New best". */
+function sharePill(L,c,col,text,x,y){
+  c.font=shareFont(12,600);
+  const w=Math.min(c.measureText(text).width,L.right-x-34)+34;
+  c.globalAlpha=.16;c.fillStyle=col.ok;shareRound(c,x,y,w,26,13);c.fill();c.globalAlpha=1;
+  c.fillStyle=col.ok;shareStar(c,x+15,y+13,6);
+  shareText(L,c,text,x+26,y+17.5,w-34);
+  return w;
+}
+function shareHead(L,c,col,d,y,onPhoto){
+  c.fillStyle=onPhoto?'#E8E8EE':col.fg3;
+  c.font=SHARE_BRAND.replace('{px}',10.5);
+  shareText(L,c,'OVERHUMAN',L.left,y,150);
+  c.font=shareFont(11.5,500);
+  if(d.date)shareText(L,c,fmtD(d.date),L.right,y,120,'right');
+}
+function shareFoot(L,c,col,d,y){
+  c.fillStyle=col.fg3;c.font=shareFont(10.5,500);
+  const where=[d.place,d.min?t('share.min',{n:d.min}):''].filter(Boolean).join(' · ');
+  if(where)shareText(L,c,where,L.left,y,L.right-L.left-110);
+  shareText(L,c,'overhuman.app',L.right,y,110,'right');
+}
+/* Three numbers in tiles. */
+function shareTiles(L,c,col,d,y,dark){
+  const gap=8, w=(L.right-L.left-gap*2)/3, h=58;
+  [[t('share.vol'),shareKgText(d.vol),t('share.kg')],[t('share.sets'),String(d.sets)],[t('share.bests'),String(d.bests.length)]].forEach(function(v,i){
+    const x=L.left+i*(w+gap);
+    c.fillStyle=dark?'rgba(29,29,33,.78)':col.tile;shareRound(c,x,y,w,h,14);c.fill();
+    c.fillStyle=dark?'#B4B4BC':col.fg3;c.font=shareFont(10,600);
+    shareText(L,c,v[0].toUpperCase(),x+11,y+20,w-22);
+    c.fillStyle=dark?'#F5F5F7':col.fg;c.font=shareFont(20,700);
+    const vw=shareNum(L,c,v[1],x+11,y+45,w-22-(v[2]?18:0));
+    if(v[2]){c.fillStyle=dark?'#B4B4BC':col.fg3;c.font=shareFont(11,600);shareText(L,c,v[2],x+13+vw,y+45,w-24-vw)}
+  });
+  return y+h;
+}
+function shareBestRows(L,c,col,d,y,n,dark){
+  d.bests.slice(0,n).forEach(function(b){
+    const name=exNameIn(exById(b.exId))||'';
+    c.font=shareFont(13,700);c.fillStyle=dark?'#F5F5F7':col.fg;
+    const sw=shareNum(L,c,shareSetText(b.w,b.reps),L.right,y+17.5,110,'right');
+    sharePill(L,c,col,name,L.left,y);
+    y+=32;
+  });
+  return y;
+}
+/* The picture of the photo card: the photo covers its box, in grey, so the
+   card stays the app's monochrome whatever the gym's walls are. */
+function sharePhoto(c,img,x,y,w,h){
+  const s=Math.max(w/img.width,h/img.height), iw=img.width*s, ih=img.height*s;
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  try{c.filter='grayscale(1)'}catch(e){}
+  c.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);
+  c.restore();
+}
+function shareCardPhoto(L,c,col,spec,W,H,dark){
+  const d=spec.data, fmt=spec.fmt, img=spec.img||null;
+  const title=d.title||t('share.workout');
+  if(img&&dark){
+    sharePhoto(c,img,0,0,W,H);
+    const g=c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'rgba(8,8,10,.55)');g.addColorStop(.28,'rgba(8,8,10,.05)');
+    g.addColorStop(.52,'rgba(8,8,10,.35)');g.addColorStop(.78,'rgba(8,8,10,.94)');g.addColorStop(1,'#08080A');
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+  }
+  let top=L.top;
+  if(img&&!dark){
+    const ph=Math.round(H*(fmt==='square'?.4:fmt==='post'?.48:.56));
+    sharePhoto(c,img,0,0,W,ph);
+    const g=c.createLinearGradient(0,0,0,70);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=g;c.fillRect(0,0,W,70);
+    top=ph+30;
+  }
+  shareHead(L,c,col,d,L.top,!!img);
+  /* From the bottom up: the foot, the bests, the tiles, the title. */
+  let y=L.bottom;
+  const onDark=!!(img&&dark);
+  /* The place and minutes are said under the title, so the foot carries only the address. */
+  if(fmt==='story'||!img){shareFoot(L,c,col,{},y);y-=24}
+  const rows=Math.min(d.bests.length,fmt==='story'?2:1);
+  y-=rows*32;
+  shareBestRows(L,c,col,d,y,rows,onDark);
+  y-=8+58;
+  shareTiles(L,c,col,d,y,onDark);
+  y-=14;
+  c.fillStyle=onDark?'#B4B4BC':col.fg3;c.font=shareFont(13,500);
+  const sub=[d.place,d.min?t('share.min',{n:d.min}):''].filter(Boolean).join(' · ');
+  if(sub){shareText(L,c,sub,L.left,y,L.right-L.left);y-=24}
+  c.fillStyle=onDark?'#F5F5F7':col.fg;c.font=SHARE_BRAND.replace('{px}',fmt==='square'?22:28).replace('700','800');
+  /* A long name takes a second line rather than an ellipsis. */
+  const tl=shareWrap(c,title,L.right-L.left,2), lh=fmt==='square'?26:32;
+  for(let i=tl.length-1;i>=0;i--){shareText(L,c,tl[i],L.left,y,L.right-L.left);if(i)y-=lh}
+  if(img&&!dark&&y-28<top-30)L.over.push('photo-overlap');
+}
+function shareLine(c,col,pts,x,y,w,h){
+  if(pts.length<2)return;
+  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p.w);hi=Math.max(hi,p.w)});
+  if(hi-lo<1){lo-=1;hi+=1}
+  const at=(p,i)=>[x+i*w/(pts.length-1),y+h-4-(p.w-lo)/(hi-lo)*(h-12)];
+  c.beginPath();pts.forEach((p,i)=>{const q=at(p,i);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});
+  c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();
+  c.globalAlpha=.12;c.fillStyle=col.acc;c.fill();c.globalAlpha=1;
+  c.beginPath();pts.forEach((p,i)=>{const q=at(p,i);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});
+  c.strokeStyle=col.acc;c.lineWidth=2.4;c.lineJoin='round';c.stroke();
+  const e=at(pts[pts.length-1],pts.length-1);
+  c.beginPath();c.arc(e[0]-3,e[1],4.5,0,7);c.fillStyle=col.fg;c.fill();
+}
+function shareCardBest(L,c,col,spec,W,H){
+  const d=spec.data, h=d.hero, fmt=spec.fmt;
+  shareHead(L,c,col,d,L.top,false);
+  let y=L.bottom;
+  shareFoot(L,c,col,d,y);y-=24;
+  if(fmt!=='square'&&h.est){c.fillStyle=col.fg2;c.font=shareFont(13,500);
+    shareText(L,c,t('share.est',{kg:h.est}),L.left,y,L.right-L.left);y-=22}
+  const lh=fmt==='story'?150:fmt==='post'?92:56;
+  shareLine(c,col,h.line||[],L.left,y-lh,L.right-L.left,lh);
+  y-=lh+18;
+  c.fillStyle=col.ok;c.font=shareFont(15,700);
+  shareText(L,c,t('share.gain',{kg:fmtNum(h.gain),date:fmtD(h.was.date)}),L.left,y,L.right-L.left);
+  y-=16;
+  c.fillStyle=col.fg;c.font=SHARE_BRAND.replace('{px}',fmt==='square'?40:54).replace('700','800');
+  shareNum(L,c,shareSetText(h.w,h.reps),L.left,y,L.right-L.left);
+  y-=(fmt==='square'?44:58);
+  c.fillStyle=col.fg3;c.font=shareFont(12,600);
+  shareText(L,c,(exNameIn(exById(h.exId))||'').toUpperCase(),L.left,y,L.right-L.left);
+  y-=38;
+  sharePill(L,c,col,t('lift.newBest'),L.left,y);
+  if(y<L.top+14)L.over.push('best-top');
+}
+function shareThingName(id,n){return t('share.thing.'+id,{n:n})}
+function shareCardFact(L,c,col,spec,W,H){
+  const d=spec.data, f=spec.fact, p=f.day, fmt=spec.fmt;
+  shareHead(L,c,col,d,L.top,false);
+  let y=L.top+(fmt==='square'?30:44);
+  c.fillStyle=col.acc;c.font=shareFont(12,700);
+  shareText(L,c,t('share.lead'+f.lead).toUpperCase(),L.left,y,L.right-L.left);
+  y+=20;
+  c.fillStyle=col.fg2;c.font=shareFont(14,500);
+  shareText(L,c,t('share.volSets',{kg:shareKgText(d.vol),n:d.sets}),L.left,y,L.right-L.left);
+  /* From the bottom: foot, the extra lines (story), the arithmetic, the
+     noun, the number — and the drawings fill what is left between. */
+  let b=L.bottom;
+  shareFoot(L,c,col,d,b);b-=26;
+  if(fmt==='story'){
+    const rows=[];
+    if(d.perMin)rows.push([fmtNum(d.perMin),t('share.perMin'),t('share.perMinSub',{kg:shareKgText(d.vol),min:d.min})]);
+    if(f.year)rows.push(['≈ '+fmtNum(f.year.shown),shareThingName(f.year.id,f.year.shown),t('share.year')+' · '+shareKgText(f.yearKg)+' '+t('share.kg')]);
+    rows.reverse().forEach(function(r){
+      const h=50;b-=h;
+      c.fillStyle=col.tile;shareRound(c,L.left,b,L.right-L.left,h-8,14);c.fill();
+      c.fillStyle=col.fg;c.font=SHARE_BRAND.replace('{px}',16).replace('700','800');
+      const nw=Math.max(56,shareNum(L,c,r[0],L.left+14,b+27,96)+12);
+      c.font=shareFont(13,600);shareText(L,c,r[1],L.left+14+nw,b+20,L.right-L.left-28-nw);
+      c.fillStyle=col.fg3;c.font=shareFont(10.5,500);shareText(L,c,r[2],L.left+14+nw,b+34,L.right-L.left-28-nw);
+    });
+    b-=8;
+  }
+  c.fillStyle=col.fg3;c.font=shareFont(10.5,500);
+  const calc=t('share.calc',{total:shareKgText(p.total),kg:shareKgText(p.kg),what:t('share.what.'+p.id)});
+  const lines=shareWrap(c,calc,L.right-L.left,2);
+  for(let i=lines.length-1;i>=0;i--){shareText(L,c,lines[i],L.left,b,L.right-L.left);b-=15}
+  b-=6;
+  c.fillStyle=col.fg;c.font=shareFont(fmt==='square'?17:21,700);
+  shareText(L,c,shareThingName(p.id,p.shown),L.left,b,L.right-L.left);
+  b-=(fmt==='square'?26:32);
+  c.font=SHARE_BRAND.replace('{px}',fmt==='square'?44:64).replace('700','800');
+  shareNum(L,c,(p.exact?'':'≈ ')+fmtNum(p.shown),L.left,b,L.right-L.left);
+  b-=(fmt==='square'?50:70);
+  /* The drawings: as many as the count, in rows, between the volume line and the number. */
+  const box={x:L.left,y:y+16,w:L.right-L.left,h:b-(y+16)};
+  if(box.h<24)L.over.push('art-no-room');
+  else sharePaintArt(c,p.id,p.shown,box,col.acc);
+}
+/* Fine print may take two lines; past that it is cut. */
+function shareWrap(c,s,max,n){
+  const words=String(s).split(' '), out=[];let cur='';
+  words.forEach(function(w){const nx=cur?cur+' '+w:w;
+    if(c.measureText(nx).width<=max||!cur)cur=nx;else{out.push(cur);cur=w}});
+  if(cur)out.push(cur);
+  if(out.length>n){const keep=out.slice(0,n);keep[n-1]=shareClip(c,out.slice(n-1).join(' '),max);return keep}
+  return out;
+}
+function shareWorkoutCanvas(spec){
+  const fmt=SHARE_FMT[spec.fmt]?spec.fmt:'story', W=SHARE_FMT[fmt][0], H=SHARE_FMT[fmt][1];
+  spec.fmt=fmt;
+  const col=shareColors();
+  col.acc=shareToken('--acc-train',col.hi);
+  const dark=shareDark();
+  const cv=document.createElement('canvas');
+  cv.width=W*SHARE_SCALE;cv.height=H*SHARE_SCALE;
+  const c=cv.getContext('2d');
+  c.scale(SHARE_SCALE,SHARE_SCALE);
+  c.textBaseline='alphabetic';
+  c.fillStyle=col.bg;c.fillRect(0,0,W,H);
+  const pad=fmt==='square'?22:26;
+  const L={left:pad,right:W-pad,top:fmt==='story'?46:pad+14,bottom:H-(fmt==='story'?30:20),over:[],cut:[]};
+  if(spec.kind==='best'&&spec.data.hero)shareCardBest(L,c,col,spec,W,H);
+  else if(spec.kind==='fact'&&spec.fact)shareCardFact(L,c,col,spec,W,H);
+  else shareCardPhoto(L,c,col,spec,W,H,dark);
+  cv.shareOverflow=L.over;cv.shareCut=L.cut;
+  cv.shareW=W;cv.shareH=H;
+  return cv;
+}
+/* The theme the app is drawn in now: the token, not the system setting. */
+function shareDark(){
+  const bg=shareToken('--bg','#08080A').replace('#','');
+  if(bg.length<6)return true;
+  const r=parseInt(bg.slice(0,2),16),g=parseInt(bg.slice(2,4),16),b=parseInt(bg.slice(4,6),16);
+  return(r*299+g*587+b*114)/1000<128;
+}
+
+/* ---------- the row on the finish screen and its sheet ---------- */
+/* The workout as it will be saved: the ticked sets, the date it will carry. */
+function shareDraftSess(){
+  const d=ST.draft; if(!d)return null;
+  const s=draftDone(), f=d.fin||{};
+  if(f.date&&/^\d{4}-\d\d-\d\d$/.test(f.date))s.date=f.date;
+  if(!s.date)s.date=today();
+  return s;
+}
+function shareFinRow(){
+  return'<div class="sharefin">'+uiList([uiRow({label:t('share.row'),sub:t('share.rowSub'),
+    pic:icon('share',20,1.8),onclick:'shareFinSheet()',attr:'id="sharefinrow"'})])+'</div>';
+}
+/* What the sheet would paint now, with the choices it was left on. */
+function shareFinSpec(){
+  const d=ST.draft, sess=shareDraftSess(); if(!d||!sess)return null;
+  const data=shareWorkout(sess,sessionMinutes(d,Date.now()));
+  const fact=shareFact(sess);
+  const can={photo:true,best:!!data.hero,fact:!!fact};
+  let kind=viewOf('share.kind','photo'); if(!can[kind])kind='photo';
+  const fmt=SHARE_FMT[viewOf('share.fmt','story')]?viewOf('share.fmt','story'):'story';
+  const pid=(d.fin&&d.fin.photo)||null, usePhoto=!!pid&&viewOf('share.photo','on')!=='off';
+  return{kind,fmt,data,fact,can,pid,usePhoto,title:data.title||t('share.workout')};
+}
+async function shareFinImg(spec){
+  if(spec.kind!=='photo'||!spec.usePhoto||!spec.pid)return null;
+  try{
+    const b=await photoGet(spec.pid); if(!b)return null;
+    if(typeof createImageBitmap==='function')return await createImageBitmap(b);
+  }catch(e){}
+  return null;
+}
+/* The sheet opens at once, the picture's place already at the shape it will
+   arrive in, and the picture goes in when it is drawn. A chip tapped again
+   before then draws anew; only the newest drawing is put in. */
+let SHARE_FIN_N=0;
+async function shareFinSheet(){
+  const spec=shareFinSpec(); if(!spec)return;
+  const n=++SHARE_FIN_N;
+  SHARE_SPEC=spec;
+  const kinds=SHARE_KINDS.filter(k=>spec.can[k]).map(k=>[k,t('share.kind.'+k)]);
+  const fmts=Object.keys(SHARE_FMT).map(k=>[k,t('share.fmt.'+k)]);
+  let ph='';
+  if(spec.kind==='photo'){
+    ph='<div class="k-sec">'+esc(t('share.photo'))+'</div><div class="sharephotos">'+
+      (spec.pid?'<button type="button" class="sharepic" aria-pressed="'+spec.usePhoto+'" aria-label="'+uiAttr(t('share.photoOn'))+'" onclick="shareFinPhotoUse(\'on\')"><img data-photo="'+uiAttr(spec.pid)+'" alt=""></button>':'')+
+      '<button type="button" class="sharepic add" onclick="shareFinPick()">'+icon('camera',20,1.7)+'<span>'+esc(t('share.photoAdd'))+'</span></button>'+
+      (spec.pid?'<button type="button" class="sharepic none" aria-pressed="'+(!spec.usePhoto)+'" onclick="shareFinPhotoUse(\'off\')"><span>'+esc(t('share.photoNone'))+'</span></button>':'')+
+      '</div>';
+  }
+  sheet('<h3>'+esc(t('share.title'))+'</h3>'+
+    '<div class="sharefinbox '+spec.fmt+'" id="sharefinbox">'+uiWait(t('share.drawing'))+'</div>'+
+    '<div class="k-sec">'+esc(t('share.card'))+'</div>'+uiChips(kinds,spec.kind,'shareFinKind')+
+    '<div class="k-sec">'+esc(t('share.format'))+'</div>'+uiChips(fmts,spec.fmt,'shareFinFmt')+
+    ph+
+    '<p class="k-sub sharenote">'+esc(t('share.noteWorkout'))+'</p>'+
+    '<div class="row sharebar">'+uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),'shareGo()','primary grow')+'</div>');
+  if(typeof hydratePhotos==='function')hydratePhotos();
+  spec.img=await shareFinImg(spec);
+  const blob=await shareBlob(spec);
+  if(n!==SHARE_FIN_N)return;
+  const box=document.getElementById('sharefinbox'); if(!box)return;
+  shareFree();
+  SHARE_URL=URL.createObjectURL(blob);
+  box.innerHTML='<img class="shareimg sharefinimg '+spec.fmt+'" src="'+SHARE_URL+'" alt="'+uiAttr(t('share.alt'))+'">';
+}
+function shareFinKind(k){viewSet('share.kind',k);shareFinSheet()}
+function shareFinFmt(k){viewSet('share.fmt',k);shareFinSheet()}
+function shareFinPhotoUse(v){viewSet('share.photo',v);shareFinSheet()}
+/* A photo added from the sheet is the workout's photo, the same one the
+   finish screen shows (finSet), kept on this phone like that one. */
+/* The photo picker is opened from the tap itself (iOS allows it only there),
+   so the popup holds no field of its own. */
+function shareFinPick(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';inp.hidden=true;
+  inp.onchange=function(){shareFinPhoto(inp);inp.remove()};
+  document.body.appendChild(inp);inp.click();
+}
+function shareFinPhoto(inp){
+  const file=inp.files&&inp.files[0], d=ST.draft; if(!file||!d)return;
+  const id='w_'+d.id;
+  photoShrink(file).then(b=>photoPut(id,b)).then(function(){
+    if(ST.draft!==d)return;
+    finSet('photo',id);viewSet('share.photo','on');renderBg();shareFinSheet();
+  }).catch(function(){toast(t('share.photoFail'),{kind:'bad'})});
 }
