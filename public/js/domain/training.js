@@ -14,12 +14,26 @@
           added into the landmark comparison, which would move RP's scale.
    Warm-up sets count toward neither.                                         */
 const IND_SET=0.5;   // @source S20 — what one set gives each assisting muscle
+/* The sets a movement counts in one session. A drop set (s.drop: in the
+   logger, or Hevy's "dropset") is the set before it carried on at a lighter
+   load, not a set of its own (audit TL10): Ivan's face pull of 15 Sep, one
+   set and two drops, is one set, where it counted three toward MEV and MRV.
+   RP and Nippard use the drop as an intensity technique on the last set;
+   neither counts it as another set. A drop with no set before it in the
+   movement still counts, as the set it is. This is the count held against the
+   landmarks; a workout's total of sets (countSets) still counts every row
+   ticked, as Hevy's does. */
+function setsCounted(en){
+  let n=0,prev=false;
+  workSets(en).forEach(x=>{if(!(x.drop&&prev))n++;prev=true});
+  return n;
+}
 function volumeOf(sessions){
   const dir={},ind={};
   sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     const ex=exById(en.exId);if(!ex)return;
     if(!exCountsVolume(ex))return;   // cardio and warm-ups are not hypertrophy volume
-    const n=workSets(en).length;if(!n)return;
+    const n=setsCounted(en);if(!n)return;
     ex.pri.forEach(k=>dir[k]=(dir[k]||0)+n);
     (ex.sec||[]).forEach(k=>ind[k]=(ind[k]||0)+n*IND_SET);
   }));
