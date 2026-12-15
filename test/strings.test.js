@@ -131,7 +131,7 @@ const catIds=()=>{const c={console,Math,Object,Array,String,Number};vm.createCon
   vm.runInContext(['domain/muscles.js','domain/catalog.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.IDS=CAT.map(e=>e.id)',c);
   return c.IDS;};
 const PARTIAL={};
-['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.']
+['exd.desc.','exd.safe.','exd.s1.','exd.s2.','exd.s3.','exd.s4.','exd.s5.','exd.s6.','exd.m1.','exd.m2.','exd.m3.','exd.m4.','exn.name.','exn.find.','exn.drop.']
   .forEach(p=>{PARTIAL[p]=catIds});
 /* Every source file except the string tables and the engine itself. */
 function sources(){

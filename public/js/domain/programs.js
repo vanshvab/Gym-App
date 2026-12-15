@@ -52,13 +52,13 @@ const ROLE={
   legcurl:['Seated Leg Curl','Lying Leg Curl'],
   thrust: ['Hip Thrust'],
   calf:   ['Standing Calf Raise','Seated Calf Raise'],
-  ohp:    ['Seated Dumbbell Press','Overhead Press'],
+  ohp:    ['Seated Dumbbell Shoulder Press','Overhead Press'],
   lateral:['Cable Lateral Raise','Lateral Raise','Machine Lateral Raise'],
   rear:   ['Reverse Pec Deck','Face Pull'],
   shrug:  ['Barbell Shrug','Dumbbell Shrug','Trap Bar Shrug'],
   neckx:  ['Neck Extension'],
   neckf:  ['Neck Curl'],
-  bicep:  ['Preacher Curl','Incline Dumbbell Curl','Barbell Curl','Hammer Curl','Cable Curl','Dumbbell Curl'],
+  bicep:  ['Machine Preacher Curl','Incline Dumbbell Curl','Barbell Curl','Hammer Curl','Cable Curl','Dumbbell Curl'],
   tricep: ['Overhead Cable Extension','Triceps Pushdown','Skull Crusher'],
   abs:    ['Cable Crunch','Hanging Leg Raise','Ab Wheel'],
   /* ---- home and the yard ----
@@ -85,11 +85,11 @@ const ROLE={
   drear:  ['Rear Delt Fly','Seated Rear Delt Fly'],
   dshrug: ['Dumbbell Shrug'],
   drow:   ['Single Arm Dumbbell Row','Bent Over Dumbbell Row'],
-  drdl:   ['Single Leg Romanian Deadlift','Dumbbell Romanian Deadlift'],
+  drdl:   ['Dumbbell Single Leg Romanian Deadlift','Dumbbell Romanian Deadlift'],
   dsplit: ['Bulgarian Split Squat','Dumbbell Split Squat'],
   dtri:   ['Overhead Dumbbell Extension','Dumbbell Skull Crusher'],
   dpress: ['Dumbbell Bench Press','Dumbbell Floor Press'],
-  dohp:   ['Seated Dumbbell Press','Dumbbell Shoulder Press'],
+  dohp:   ['Seated Dumbbell Shoulder Press','Standing Dumbbell Shoulder Press'],
   dcalf:  ['Dumbbell Calf Raise','Single Leg Calf Raise']
 };
 const exByName=n=>CAT.find(e=>e.name===n)||null;
@@ -460,7 +460,7 @@ function programMeso(id,focus,per){
 /* Sessions a week in which each muscle is trained directly. */
 function programFrequency(days){
   const out={};
-  days.forEach(d=>{const seen={};d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>seen[k]=1)});
+  days.forEach(d=>{const seen={};d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>{seen[musZone(k)]=1})});
     Object.keys(seen).forEach(k=>out[k]=(out[k]||0)+1)});
   return out;
 }

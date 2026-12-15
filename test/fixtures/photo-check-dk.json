@@ -189,12 +189,6 @@
    "photo": "Standing_Dumbbell_Upright_Row",
    "verdict": "ok"
   },
-  "s_dumbbell_shoulder_press": {
-   "photo": "Standing_Dumbbell_Press",
-   "verdict": "replaced",
-   "was": "Dumbbell_Shoulder_Press",
-   "note": "standing press, dumbbells at the shoulders"
-  },
   "s_dumbbell_push_press": {
    "photo": null,
    "verdict": "removed",
@@ -822,6 +816,22 @@
    "photo": "Rope_Jumping",
    "verdict": "added",
    "note": "skipping a rope, both frames"
+  },
+  "s_lateral_lunge": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Lateral_Bound",
+   "note": "a bodyweight lateral bound, no dumbbells and no lunge"
+  },
+  "s_sumo_squat": {
+   "photo": "Plie_Dumbbell_Squat",
+   "verdict": "ok"
+  },
+  "s_single_leg_romanian_deadlift": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Kettlebell_One-Legged_Deadlift",
+   "note": "a kettlebell in the photo, the catalogue says dumbbell; removed as in D-K Goblet Squat and L-R Renegade Row (coordinator, one rule for all ranges)"
   }
  },
  "previous": "🔎2, catalogue audit D–K, 2026-12-11 (verdicts kept where this check agrees)"

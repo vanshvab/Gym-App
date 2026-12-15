@@ -84,7 +84,8 @@ const BODY_LAYERS={
   calves:  ['calf-inner','calf-outer','gastrocnemius','gastrocnemius-inner',
             'gastrocnemius-outer','soleus-inner','soleus-outer'],
   tibialis:['tibialis'],
-  neck:    ['neck']
+  neck:    ['neck'],
+  neckflex:['neck']
 };
 
 /* A layer name without the things that do not change which muscle it is:

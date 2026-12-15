@@ -48,7 +48,7 @@ function draftInputs(){
 }
 /* The focus program that brings up muscle k, if the library has one. */
 function draftFocus(k){
-  return Object.keys(FOCUS).find(f=>FOCUS[f].mus.indexOf(k)>=0)||null;
+  return Object.keys(FOCUS).find(f=>FOCUS[f].mus.indexOf(musZone(k))>=0)||null;
 }
 
 /* ---------- no AI: the library, fitted ---------- */

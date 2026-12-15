@@ -30,6 +30,17 @@
 
 /* old id -> kept id, sorted by old id. */
 const EX_MERGED={
+  /* The exercise catalogue audit of 14 Dec (Ivan: «Має бути все чітко і
+     правильно»): each pair is one movement under two names, by the two
+     entries' own descriptions — same equipment, same body position, same
+     prime mover. The kept entry is the one the photos, videos, the Hevy table
+     or the screens already point at. */
+  s_cable_pallof_press:'s_pallof_press',                 // both the cable anti-rotation press
+  s_cable_twist_down_to_up:'s_low_to_high_cable_woodchop', // the same diagonal cable rotation, low to high
+  s_cable_twist_up_to_down:'s_cable_woodchop',           // "down across the body, a woodchop", its own text
+  s_l_sit:'s_l_sit_hold',                                // identical descriptions; an L-sit is held, timed
+  s_overhead_cable_curl:'s_high_cable_curl',             // curl between two high pulleys, arms out
+  s_pinwheel_curl:'s_cross_body_hammer_curl',            // neutral-grip curl across the body
   /* Ivan, 14 Dec ("Беремо всі мої рекомендації по об'єму? — Так"), on the
      volume review (docs/science/sources.md S20): the review books one dip and
      one 45-degree hyperextension, with no split by torso lean or by technique,
@@ -41,6 +52,32 @@ const EX_MERGED={
 /* What was folded at load: [{id, name, uk, to}] — the old id, its English and
    Ukrainian names, and the id it now lives under. */
 const EX_MERGED_FROM=[];
+
+/* English names a movement went by before the audit of 14 Dec renamed it so
+   that the name says which movement it is (seated or standing, the equipment,
+   Romanian or not). The id did not change — the row keeps it with {id} in CAT
+   and carries its old name as `was` — so nothing in a state moves. The old name
+   stays a search word, and an import that still writes it (a Hevy title, a
+   program text) lands where it did before: data/hevy.js catIndex reads `was`
+   off the row, exMergedByName reads the list below.
+   [{name, to}]: filled at load. */
+const EX_RENAMED_FROM=[];
+function exRenamedApply(){
+  if(typeof CAT==='undefined')return 0;
+  let n=0;
+  CAT.forEach(e=>{
+    const old=e.was, id=e.id;
+    if(!old||e.name===old||EX_RENAMED_FROM.some(g=>g.to===id))return;
+    EX_RENAMED_FROM.push({name:old,to:id});
+    if(typeof EXN!=='undefined'&&Object.prototype.hasOwnProperty.call(EXN,id)){
+      const words=EXN[id][1]?EXN[id][1].split(',').map(w=>w.trim()).filter(Boolean):[];
+      if(!words.some(w=>exMergeKey(w)===exMergeKey(old)))words.push(old);
+      EXN[id]=[EXN[id][0],words.join(', ')];
+    }
+    n++;
+  });
+  return n;
+}
 
 /* The id a movement lives under now. Follows a chain (a -> b -> c) and stops on
    a loop rather than spinning. */
@@ -94,7 +131,8 @@ function exMergeApply(){
 /* The kept movement a folded name stands for (English or Ukrainian), or null. */
 function exMergedByName(name){
   const k=exMergeKey(name); if(!k)return null;
-  const hit=EX_MERGED_FROM.find(g=>exMergeKey(g.name)===k||(g.uk&&exMergeKey(g.uk)===k));
+  const hit=EX_MERGED_FROM.find(g=>exMergeKey(g.name)===k||(g.uk&&exMergeKey(g.uk)===k))||
+    EX_RENAMED_FROM.find(g=>exMergeKey(g.name)===k);
   return hit&&typeof exById==='function'?exById(hit.to):null;
 }
 
@@ -153,3 +191,4 @@ function normalizeExMerged(){
 }
 
 exMergeApply();
+exRenamedApply();

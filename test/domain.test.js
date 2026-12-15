@@ -991,6 +991,9 @@ t('a workout left open overnight is the commonest wrong duration',()=>{
    ============================================================ */
 const direct=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const e=A.exById(s.exId);
   if(e)e.pri.forEach(k=>o[k]=(o[k]||0)+(s.sets||0))}));return o};
+/* The rebuild and the focus programs read the front and the back of the neck as one
+   zone (muscles.js musZone, 14 Dec): what they report is compared zone by zone. */
+const zone=o=>{const z={};Object.keys(o).forEach(k=>{const j=A.musZone(k);z[j]=(z[j]||0)+o[k]});return z};
 function ceilings(r,tag){
   r.days.forEach((d,i)=>{
     const per={};let tot=0;
@@ -1006,7 +1009,7 @@ t('3, 4, 5 and 6 days keep every muscle weekly volume, and the landmarks with it
     [3,4,5,6].forEach(n=>{
       const tag=pid+'->'+n, r=A.rebuildDays(src,n);
       is(r.n,n,tag+' days');
-      is(sorted(r.after),sorted(direct(r.days)),tag+' the report matches the plan it produced');
+      is(sorted(r.after),sorted(zone(direct(r.days))),tag+' the report matches the plan it produced');
       ceilings(r,tag);
       /* A week of work that fits into n sessions is moved, never cut. */
       if(r.sets[0]<=A.SESSION_SETS*n){
@@ -1122,7 +1125,7 @@ t('the catalogue is large, and every movement is well formed',()=>{
   ok(A.CAT.length>=400,'only '+A.CAT.length+' movements');
   const keys=Object.keys(A.MUS);
   is(keys.slice().sort(),['abs','abduct','adduct','back','biceps','calves','chest','cuff','erectors','fdelt',
-    'forearm','glutes','hams','neck','obliques','quads','rdelt','sdelt','tibialis','traps','triceps'].sort());
+    'forearm','glutes','hams','neck','neckflex','obliques','quads','rdelt','sdelt','tibialis','traps','triceps'].sort());
   A.CAT.forEach(e=>{
     /* A warm-up, a cool-down and the cardio machines are in the catalogue so
        that the app knows what they record — one block of minutes, or distance
@@ -1134,7 +1137,9 @@ t('the catalogue is large, and every movement is well formed',()=>{
     ok(e.pri.every(k=>e.sec.indexOf(k)<0),e.name+': a muscle both primary and secondary');
     ok(EQS.indexOf(e.eq)>=0,e.name+': equipment '+e.eq);
     ok(e.t==='compound'||e.t==='isolation',e.name+': type');
-    ok(e.id==='s_'+e.name.toLowerCase().replace(/[^a-z0-9]+/g,'_'),e.name+': id');
+    /* the id is the slug of the name the movement was first given: a rename keeps
+       it (`was`), so history recorded under the old name still finds the row */
+    ok(e.id==='s_'+(e.was||e.name).toLowerCase().replace(/[^a-z0-9]+/g,'_'),e.name+': id');
   });
 });
 t('no duplicate ids, English names or Ukrainian names',()=>{
@@ -2329,7 +2334,7 @@ t('every focus on every base: a valid week by the same arithmetic as the library
         d.slots.forEach(s=>{const e=A.exById(s.exId);ok(e&&A.CAT.indexOf(e)>=0,tag+' unknown movement');
           ok(s.repLow>=5&&s.repHigh<=30&&s.repLow<s.repHigh,tag+' rep range');
           ok(s.sets>=2&&s.sets<=A.SLOT_MAX,tag+' '+e.name+' '+s.sets+' sets');
-          dir[e.pri[0]]=(dir[e.pri[0]]||0)+s.sets;per[e.pri[0]]=(per[e.pri[0]]||0)+s.sets;tot+=s.sets});
+          const z=A.musZone(e.pri[0]);dir[z]=(dir[z]||0)+s.sets;per[z]=(per[z]||0)+s.sets;tot+=s.sets});
         ok(tot<=25,tag+' '+d.name+' '+tot+' sets in a session');
         Object.keys(per).forEach(k=>ok(per[k]<=12,tag+' '+k+' '+per[k]+' sets in one session'));
       });
@@ -2350,7 +2355,7 @@ t('every focus on every base: a valid week by the same arithmetic as the library
         ok(freq[k]>=2,tag+' '+k+' trained '+(freq[k]||0)+'x a week'));
       /* priority first — and neck last, wherever it is */
       days.forEach(d=>{
-        const mus=d.slots.map(s=>A.exById(s.exId).pri[0]), neck=mus.indexOf('neck');
+        const mus=d.slots.map(s=>A.musZone(A.exById(s.exId).pri[0])), neck=mus.indexOf('neck');
         if(neck>=0)is(neck,mus.length-1,tag+' '+d.name+' neck is not last');
         const own=mus.map((k,i)=>F.indexOf(k)>=0&&k!=='neck'?i:-1).filter(i=>i>=0);
         if(own.length)ok(own[0]===0||own[own.length-1]===mus.length-1-(neck>=0?1:0),tag+' '+d.name+' focus work sits in the middle of the day');
@@ -2363,7 +2368,7 @@ t('every focus on every base: a valid week by the same arithmetic as the library
   });
 });
 t('the same focus costs the rest of the body the same on every base',()=>{
-  const rest=(base,focus)=>{const d=direct(A.programDays(base,focus)),o={};
+  const rest=(base,focus)=>{const d=zone(direct(A.programDays(base,focus))),o={};
     Object.keys(d).forEach(k=>{if(A.FOCUS[focus].mus.indexOf(k)<0)o[k]=d[k]});return o};
   Object.keys(A.FOCUS).forEach(f=>{
     const ul=rest('ul4',f), fb=rest('fb3',f), ppl=rest('ppl6',f);
@@ -2386,7 +2391,7 @@ t('the focus program stands on the week written for the number of days',()=>{
       const r=A.programPlan('uls',f,n), tag='uls/'+f+' on '+n;
       is([r.n,r.same,r.from],[n,false,from],tag);
       ceilings(r,tag);
-      const before=direct(A.programDays('uls',f,from));
+      const before=zone(direct(A.programDays('uls',f,from)));
       const lost=Object.keys(before).filter(k=>(r.after[k]||0)<before[k]).sort();
       is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
     });
@@ -2426,9 +2431,9 @@ t('a program-derived mesocycle survives a change of days — by the library, the
       ceilings(r,tag);
       const now=direct(r.days);
       const from=r.same?now:direct(A.programPlan(pid,f,r.from).days);
-      const lost=Object.keys(from).filter(k=>(now[k]||0)<from[k]).sort();
+      const nz=zone(now), fz=zone(from), lost=Object.keys(fz).filter(k=>(nz[k]||0)<fz[k]).sort();
       is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
-      Object.keys(now).forEach(k=>ok(now[k]<=from[k],tag+' '+k+' gained sets from nowhere'));
+      Object.keys(nz).forEach(k=>ok(nz[k]<=fz[k],tag+' '+k+' gained sets from nowhere'));
       if(!f)r.days.forEach(d=>d.slots.forEach(s=>ok(had[s.exId],tag+' introduced '+A.exName(s.exId))));
       /* and the block made of it is a whole block */
       const m=A.newMeso({name:tag,days:r.days,weeks:6,startRIR:3,endRIR:0,kind:'rp',tpl:pid,focus:f});
@@ -2441,11 +2446,11 @@ t('a program-derived mesocycle survives a change of days — by the library, the
     });
     /* touched: one set changed by hand, and from then on the plan is rebuilt as it stands */
     const mine=A.copyDays(src);mine[0].slots[0].sets+=1;
-    const key=A.exById(mine[0].slots[0].exId).pri[0], mineDir=direct(mine);
+    const key=A.musZone(A.exById(mine[0].slots[0].exId).pri[0]), mineDir=zone(direct(mine));
     [2,3,4,5,6].filter(n=>n!==src.length).forEach(n=>{
       const tag=pid+(f?'/'+f:'')+' edited->'+n, r=A.rebuildDays(mine,n);
       is(r.n,n,tag);ceilings(r,tag);
-      const now=direct(r.days), lost=Object.keys(mineDir).filter(k=>(now[k]||0)<mineDir[k]).sort();
+      const now=zone(direct(r.days)), lost=Object.keys(mineDir).filter(k=>(now[k]||0)<mineDir[k]).sort();
       is(lost,r.trimmed.map(x=>x.k).sort(),tag+' every lost set is named');
       if(!r.trimmed.length)is(now[key],mineDir[key],tag+' the set added by hand is still there');
       r.days.forEach(d=>d.slots.forEach(s=>ok(had[s.exId],tag+' introduced '+A.exName(s.exId))));

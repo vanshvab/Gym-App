@@ -98,6 +98,14 @@ const MUS={
   back:   {n:'Спина',          mv:6, mev:10, mav:20, mrv:25},
   traps:  {n:'Трапеції',       mv:0, mev:4,  mav:12, mrv:16, opt:1},
   neck:   {n:'Шия',            mv:0, mev:0,  mav:9,  mrv:16, opt:1, prov:1},
+  /* The front of the neck — flexion (neck curl, head lift, chin tuck) — apart from
+     `neck`, its back and sides, so a swap never offers the opposite movement and
+     the two are not summed against one ceiling (catalogue audit, 14 Dec). No
+     landmark of its own has a source: it is counted exactly like `neck`. Its
+     name is read from data/strings/mus.js in the reader's language. */
+  neckflex:{get n(){const e=typeof STR!=='undefined'&&STR['mus.name.neckflex'];
+              return e?((typeof LANGUAGE==='function'?LANGUAGE():'en')==='uk'?e.uk:e.en):'neckflex'},
+            mv:0, mev:0,  mav:9,  mrv:16, opt:1, prov:1},
   sdelt:  {n:'Середні дельти', mv:6, mev:8,  mav:24, mrv:27},
   rdelt:  {n:'Задні дельти',   mv:0, mev:4,  mav:12, mrv:16, opt:1},
   fdelt:  {n:'Передні дельти', mv:0, mev:2,  mav:8,  mrv:10, opt:1},
@@ -140,8 +148,14 @@ const MUS_GROUPS=[
   {k:'arms',     n:'Руки',    mus:['biceps','triceps','forearm']},
   {k:'legs',     n:'Ноги',    mus:['quads','hams','glutes','calves','abduct','adduct','tibialis']},
   {k:'core',     n:'Кор',     mus:['abs','obliques']},
-  {k:'neck',     n:'Шия',     mus:['neck']}
+  {k:'neck',     n:'Шия',     mus:['neck','neckflex']}
 ];
+/* Where a program reads a muscle as one zone: the front and the back of the neck
+   are one place to train (programs.js, rebuild.js, draft.js), so splitting them
+   for the swap and the volume count changed no program — a day with either half
+   is a visit to the neck, and its sets are the neck's, as before 14 Dec. */
+const MUS_ZONE={neckflex:'neck'};
+const musZone=k=>MUS_ZONE[k]||k;
 const musGroup=k=>{
   for(let i=0;i<MUS_GROUPS.length;i++)if(MUS_GROUPS[i].mus.indexOf(k)>=0)return MUS_GROUPS[i];
   return null;

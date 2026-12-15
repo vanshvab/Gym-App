@@ -343,10 +343,6 @@
    "was": "Front_Barbell_Squat",
    "note": "a front squat, the bar never goes overhead"
   },
-  "s_sumo_squat": {
-   "photo": "Plie_Dumbbell_Squat",
-   "verdict": "ok"
-  },
   "s_walking_lunge": {
    "photo": null,
    "verdict": "removed",
@@ -420,12 +416,6 @@
   "s_stiff_leg_deadlift": {
    "photo": "Stiff-Legged_Barbell_Deadlift",
    "verdict": "ok"
-  },
-  "s_single_leg_romanian_deadlift": {
-   "photo": null,
-   "verdict": "removed",
-   "was": "Kettlebell_One-Legged_Deadlift",
-   "note": "a kettlebell in the photo, the catalogue says dumbbell; removed as in D-K Goblet Squat and L-R Renegade Row (coordinator, one rule for all ranges)"
   },
   "s_smith_machine_romanian_deadlift": {
    "photo": "Smith_Machine_Stiff-Legged_Deadlift",
@@ -862,6 +852,23 @@
    "photo": null,
    "verdict": "none",
    "note": "no folder in free-exercise-db shows this movement"
+  },
+  "s_cable_row_bar_grip": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "Seated_Cable_Rows",
+   "note": "photo showed: V-handle, not a straight bar"
+  },
+  "s_alternating_dumbbell_shoulder_press": {
+   "photo": null,
+   "verdict": "none",
+   "note": "the only alternating press in the set (Standing_Alternating_Dumbbell_Press) is standing; the card is seated"
+  },
+  "s_dumbbell_shoulder_press": {
+   "photo": "Standing_Dumbbell_Press",
+   "verdict": "replaced",
+   "was": "Dumbbell_Shoulder_Press",
+   "note": "standing press, dumbbells at the shoulders"
   }
  }
 }

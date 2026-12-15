@@ -730,12 +730,6 @@
    "was": "Russian_Twist",
    "note": "photo showed: holds a plate"
   },
-  "s_cable_row_bar_grip": {
-   "photo": null,
-   "verdict": "removed",
-   "was": "Seated_Cable_Rows",
-   "note": "photo showed: V-handle, not a straight bar"
-  },
   "s_barbell_spider_curl": {
    "photo": null,
    "verdict": "removed",
@@ -771,11 +765,6 @@
    "photo": null,
    "verdict": "none",
    "note": "no matching photo in free-exercise-db at the pinned commit"
-  },
-  "s_alternating_dumbbell_shoulder_press": {
-   "photo": null,
-   "verdict": "none",
-   "note": "the only alternating press in the set (Standing_Alternating_Dumbbell_Press) is standing; the card is seated"
   },
   "s_cheat_curl": {
    "photo": null,
@@ -846,6 +835,12 @@
    "photo": null,
    "verdict": "none",
    "note": "cardio / session row; the set has no photo of it"
+  },
+  "s_ninety_ninety_external_rotation": {
+   "photo": null,
+   "verdict": "removed",
+   "was": "External_Rotation_with_Cable",
+   "note": "elbow at the side, not raised to shoulder height"
   }
  }
 }

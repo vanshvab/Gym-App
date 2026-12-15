@@ -87,7 +87,7 @@ function lastFloor(k,had){
   return Math.min(had,Math.max(L.mv,2));
 }
 const copyDays=days=>days.map(d=>({name:d.name,slots:d.slots.map(s=>Object.assign({},s))}));
-const directOf=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>o[k]=(o[k]||0)+(s.sets||0))}));return o};
+const directOf=days=>{const o={};days.forEach(d=>d.slots.forEach(s=>{const ex=exById(s.exId);if(ex)ex.pri.forEach(k=>{k=musZone(k);o[k]=(o[k]||0)+(s.sets||0)})}));return o};
 
 function rebuildDays(days,want){
   const src=(days||[]).filter(d=>d.slots&&d.slots.length), n0=src.length;
@@ -104,7 +104,7 @@ function rebuildDays(days,want){
      trains directly keeps its weekly count as well. */
   const mkUnits=()=>{const u=[];src.forEach((d,di)=>d.slots.forEach((s,si)=>{
     const ex=exById(s.exId); if(!ex||!(s.sets>0))return;
-    u.push({s,k:ex.pri[0],sig:ex.pri.join(),sets:s.sets,di,si});
+    u.push({s,k:musZone(ex.pri[0]),sig:ex.pri.map(musZone).join(),sets:s.sets,di,si});
   }));return u};
 
   function attempt(whole,units,trimmed,dropped){
