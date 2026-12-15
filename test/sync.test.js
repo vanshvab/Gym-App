@@ -756,6 +756,35 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     is([A.ST.settings.ibeep.s_stretching,B.ST.settings.ibeep.s_stretching],[20,20],'the other movement\'s choice was lost: ');
   });
 
+  /* Ivan, 15 Dec: «Якщо людина увела що це правильно. Ти апка запам'ятовує і
+     не питає більше». "It is correct" about a kind of strange set on a movement
+     (ST.oddOk, domain/validate.js oddConfirm) is a decision: it reaches the
+     other device, a stale device does not take it away, and the later answer
+     wins whole. Keys and records written the way oddConfirm writes them. */
+  t('a weight confirmed on one phone is not questioned on the other',async()=>{
+    const W=await world(), A=W.dev(), B=W.dev();
+    A.ST.sessions=[sess('a1','2026-11-01')]; A.save(); await A.syncNow(true);
+    await B.syncNow(true);
+    const k='s_assisted_pull_up|step', t1=Date.now();
+    A.ST.oddOk=Object.assign({},A.ST.oddOk); A.ST.oddOk[k]={ok:true,at:t1}; A.save();
+    await A.syncNow(true);
+    /* B changed something of its own meanwhile, from the older revision */
+    B.ST.sessions=B.ST.sessions.concat([sess('b1','2026-11-02')]); B.save();
+    await B.syncNow(true);
+    is(B.ST.oddOk&&B.ST.oddOk[k],{ok:true,at:t1},'the answer did not reach the other phone');
+    /* a device whose own state went backwards (a restored backup) pushes without it */
+    await A.syncNow(true);
+    A.ST.oddOk={}; A.ST.sessions=A.ST.sessions.concat([sess('a2','2026-11-03')]); A.save();
+    await A.syncNow(false);                                  // a push replaces the account's copy
+    const C=W.dev(); await C.syncNow(true);
+    is(C.ST.oddOk&&C.ST.oddOk[k],{ok:true,at:t1},'a stale device took the answer away from the account');
+    /* answering again later, either way, is the newer decision and wins whole */
+    await B.syncNow(true);
+    B.ST.oddOk=Object.assign({},B.ST.oddOk); B.ST.oddOk[k]={ok:false,at:t1+1000}; B.save();
+    await B.syncNow(true); await C.syncNow(true);
+    is(C.ST.oddOk[k],{ok:false,at:t1+1000},'the later answer did not win');
+  });
+
   t('without a session there is no state to read or write',async()=>{
     const W=await world();
     const r=await worker.fetch(new Request('https://overhuman.app/api/state'),W.env);

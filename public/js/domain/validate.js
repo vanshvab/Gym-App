@@ -63,6 +63,9 @@ const median=a=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y),h=s.le
 const gcdInt=(a,b)=>{while(b){const t=a%b;a=b;b=t}return a};
 /* A weight for a sentence: two decimals at most, written the language's way
    (87,5 / 87.5) once core/lang.js is loaded. */
+/* A keyed sentence (core/lang.js); the key itself where lang.js is not loaded
+   (a few domain tests boot without it). */
+const oddT=(k,p)=>typeof t==='function'?t(k,p):k;
 const kgStr=n=>{const x=Math.round(n*100)/100;return typeof fmtNum==='function'?fmtNum(x):String(x)};
 
 /* What the log knows about one movement. `rows` are sessions:
@@ -101,11 +104,15 @@ function profileOf(rows,exId){
     /* The step the load has actually moved in: the largest weight every load
        ever logged is a multiple of. Three different loads before it is
        trusted — two points fit any step. */
-    step:ws.length>=3?ws.reduce(gcdInt)/100:null
+    step:ws.length>=3?ws.reduce(gcdInt)/100:null,
+    /* every load logged, in hundredths of a kg (oddStep) */
+    loads:ws
   };
 }
 /* The same, read from the store. A set that was flagged and never confirmed
-   is not evidence of what is normal, so it is left out. */
+   is not evidence of what is normal, so it is left out — unless the lifter
+   has since said "it is correct" about that very number on this movement
+   (oddKept below): then it is evidence like any other set. */
 function exProfile(exId,beforeId){
   const rows=[];
   ST.sessions.forEach(s=>{
@@ -114,7 +121,7 @@ function exProfile(exId,beforeId){
     const dl=!!(mm&&isDeload(mm,s.week));
     (s.entries||[]).forEach(en=>{
       if(en.exId!==exId)return;
-      const sets=workSets(en).filter(x=>!x.odd);
+      const sets=(en.sets||[]).filter(x=>x&&x.odd?isWork(Object.assign({},x,{odd:null}))&&oddKept(en.exId,x):isWork(x));
       if(sets.length)rows.push({date:s.date,easy:dl||!!en.rec,sets});
     });
   });
@@ -132,6 +139,7 @@ const setFilled=s=>!!s&&s.reps!==''&&s.reps!=null&&s.w!==''&&s.w!=null&&!isNaN(s
    field  'w' | 'reps' | 'rir' — the box to highlight
    msg    one short sentence, in Ukrainian; the UI translates it
    fix    'swap' | 'warm' when one tap can put it right
+   hard   true on a flag no answer silences beyond its row (see oddConfirm)
    The first flag is the headline: the most likely explanation comes first,
    and a transposition silences the flags it would otherwise set off.
 
@@ -140,13 +148,14 @@ const setFilled=s=>!!s&&s.reps!==''&&s.reps!=null&&s.w!==''&&s.w!=null&&!isNaN(s
            i:      this set's index,
            eq:     equipment, for the coarse load limit,
            easy:   deload or recovery session — light on purpose,
+           step:   the plate step the lifter has vouched for (oddStep), if any,
            tgt:    {w, lo, hi} the plan's target, when there is one }         */
 function judgeSet(s,ctx){
   if(!setFilled(s))return null;
   ctx=ctx||{};
   const p=ctx.p||profileOf([]), thin=p.thin, tgt=ctx.tgt||{};
   const w=+s.w, reps=+s.reps, rir=setRIR(s), flags=[];
-  const add=(code,field,msg,fix)=>{flags.push({code,field,msg,fix:fix||null})};
+  const add=(code,field,msg,fix,hard)=>{const f={code,field,msg,fix:fix||null};if(hard)f.hard=true;flags.push(f)};
   const peers=(ctx.others||[]).filter(o=>!o.warm&&setFilled(o)&&+o.reps>0);
   const peerW=median(peers.map(o=>+o.w).filter(x=>x>0));
 
@@ -163,18 +172,18 @@ function judgeSet(s,ctx){
       const fits=(load,r)=>load>=ref*0.5&&load<=ref*1.5&&asReps(r);
       if(!fits(w,reps)&&reps>=ref*0.75&&reps<=ref*1.25&&asReps(w)){
         swapped=true;
-        add('swap','reps','Схоже, вагу й повтори переставлено місцями: мало бути '+kgStr(reps)+' кг × '+w+'?','swap');
+        add('swap','reps','Схоже, вагу й повтори переставлено місцями: мало бути '+kgStr(reps)+' кг × '+w+'?','swap',true);
       }
     } else if(reps>=40&&reps>w&&asReps(w)){
       swapped=true;
-      add('swap','reps','Можливо, вагу й повтори переставлено місцями: '+kgStr(reps)+' кг × '+w+'?','swap');
+      add('swap','reps','Можливо, вагу й повтори переставлено місцями: '+kgStr(reps)+' кг × '+w+'?','swap',true);
     }
   }
 
   /* 2. Reps nobody does, then reps this lifter has never been near. */
   if(!swapped){
     if(reps>(w>0?ODD_REPS:ODD_REPS_BW))
-      add('reps_hi','reps',reps+' повт. в одному сеті — стільки '+(w>0?'з вагою ':'')+'не роблять. Перевір число.');
+      add('reps_hi','reps',reps+' повт. в одному сеті — стільки '+(w>0?'з вагою ':'')+'не роблять. Перевір число.',null,true);
     else if(!thin&&reps>Math.max(p.repMax*1.5,p.repMax+8))
       add('reps_hi','reps',reps+' повт. в одному сеті — досі в цій вправі найбільше було '+p.repMax+'.');
     else if(thin&&tgt.hi&&reps>Math.max(tgt.hi*2,tgt.hi+10))
@@ -186,7 +195,7 @@ function judgeSet(s,ctx){
      taken at zero reserve, so more weight for fewer reps is not a "jump". */
   const cap=ODD_LOAD[ctx.eq]||ODD_LOAD.other;
   let jumped=false;
-  if(w>cap){jumped=true;add('load_hi','w',kgStr(w)+' кг — більше, ніж піднімають у такому русі навіть на рекордах. Перевір число.')}
+  if(w>cap){jumped=true;add('load_hi','w',kgStr(w)+' кг — більше, ніж піднімають у такому русі навіть на рекордах. Перевір число.',null,true)}
   else if(!swapped&&!thin&&w>0&&p.maxE1>0&&!flags.length){
     const e=e1rm(p.exId?loadOf({w:w},p.exId,ctx.date):w,reps,0);
     if(e>p.maxE1*ODD_JUMP&&e-p.maxE1>=ODD_JUMP_KG){
@@ -242,26 +251,96 @@ function judgeSet(s,ctx){
   const appChose=(s.gw!=null&&+s.gw===w)||(!s.warm&&+tgt.w>0&&+tgt.w===w);
   if(w>0&&!swapped&&!appChose&&!flags.some(f=>f.field==='w')){
     const c=Math.round(w*100);
-    if(p.step&&!s.warm&&c%Math.round(p.step*100)!==0)
-      add('step','w',kgStr(w)+' кг не лягає на крок '+kgStr(p.step)+' кг, яким досі змінювалась вага в цій вправі.');
-    else if(c%25!==0)
-      add('step','w',kgStr(w)+' кг — звичайними млинцями й кроком тренажера таку вагу не скласти.');
+    const own=ctx.step>0?Math.round(ctx.step*100):0, st=own?ctx.step:p.step;   // the step the lifter vouched for wins
+    if(st&&!s.warm&&c%Math.round(st*100)!==0)
+      add('step','w',oddT('odd.stepOff',{w:kgStr(w),step:kgStr(st)}));
+    else if(c%25!==0&&!(own&&c%own===0))
+      add('step','w',oddT('odd.stepAny',{w:kgStr(w)}));
   }
 
   return flags.length?{flags,thin,sig:setSig(s)}:null;
 }
 
+/* ---------- "it is correct", remembered ----------
+   Ivan, 15 Dec, an assisted pull-up at 27.3 kg × 15, three sets, and the same
+   "ordinary plates cannot make 27.3 kg" under every one of them: «Не треба
+   запитувати одне і теж кожного разу. Якщо людина увела що це правильно. Ти
+   апка запам'ятовує і не питає більше в наступних сетах.» And a lifter's
+   comment he forwarded the same day: «Раз підтвердила — не питай більше в
+   цій вправі… Окей перевіряти актуальність через більші відрізки часу:
+   кожен місяць наприклад».
+
+   So "it is correct" answers the KIND of question (the flag's code) for the
+   movement, not the one row: a plate-step doubt confirmed once is not raised
+   on this movement again, at any load, in this workout or the next ones. It
+   is a decision the person made: kept in ST.oddOk under "<exId>|<code>",
+   stamped `at`, synced (SYNC_DECISIONS in data/sync.js), never removed —
+   withdrawing one would write ok:false.
+
+   It holds ODD_OK_DAYS. After that the question may come back once — the
+   gym, the machine or the lifter may have changed — and a fresh answer holds
+   for as long again. The age is compared when read; nothing is written.
+
+   A hard flag is never silenced beyond the row it was answered on: weight and
+   reps in each other's boxes, a load past what anybody lifts that way, a rep
+   count past what anybody does in a set (judgeSet marks them `hard`). Those
+   are typos far more often than facts, and each new row deserves the look.
+
+   The plate step is also LEARNED from the answer: once the lifter has said a
+   load off the 0.25 kg grid is real on this movement, the step the logged
+   loads move in (their greatest common step, from two loads up) is taken as
+   this machine's own — 25 and 27.3 kg give 0.1 kg — so a load on it is not
+   doubted even after the answer has aged. */
+// @source S77
+const ODD_OK_DAYS=30;
+const oddRec=(exId,code)=>(ST.oddOk||{})[exId+'|'+code];
+/* Said, and recently enough, for this movement and this kind of question. */
+function oddKnown(exId,code,now){
+  const o=oddRec(exId,code);
+  return !!(o&&o.ok===true&&(now||Date.now())-(+o.at||0)<ODD_OK_DAYS*864e5);
+}
+/* The step the lifter has vouched for: the common step of every load logged
+   on the movement, once a load off the usual grid has been confirmed real. */
+function oddStep(exId,p){
+  const o=oddRec(exId,'step'), ls=(p&&p.loads)||[];
+  if(!(o&&o.ok===true)||ls.length<2)return null;
+  return ls.reduce(gcdInt)/100;
+}
+/* A set saved with flags nobody answered (commitSession's `odd`) whose every
+   flag the lifter has since answered for this movement. */
+function oddKept(exId,s){
+  return Array.isArray(s.odd)&&s.odd.length>0&&s.odd.every(c=>{const o=oddRec(exId,c);return!!(o&&o.ok===true)});
+}
+/* The lifter's "it is correct" for one set of the running workout. The row
+   itself is answered whole (s.ok, as before); every soft flag it carries is
+   answered for the movement. The caller saves. */
+function oddConfirm(d,ei,si){
+  const en=d&&d.entries[ei], s=en&&en.sets[si]; if(!s)return;
+  const v=draftVerdict(d,ei,si), now=Date.now();
+  s.ok=setSig(s);
+  if(!v)return;
+  v.flags.forEach(function(f){
+    if(f.hard)return;
+    ST.oddOk=Object.assign({},ST.oddOk);
+    ST.oddOk[en.exId+'|'+f.code]={ok:true,at:now};
+  });
+}
+
 /* The verdict for one set of the running workout, or null — also null once
-   the lifter has said "it is correct" about these exact numbers. */
+   the lifter has said "it is correct" about these exact numbers; a soft flag
+   is left out while its kind is answered for the movement (above). */
 function draftVerdict(d,ei,si,cache){
   const en=d&&d.entries[ei], s=en&&en.sets[si];
   if(!s||!setFilled(s)||s.ok===setSig(s))return null;
   const ex=exById(en.exId), m=ST.mesos.find(x=>x.id===d.mesoId);
   const key=en.exId, p=(cache&&cache[key])||exProfile(en.exId,d.id);
   if(cache)cache[key]=p;
-  return judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt:en.tgt,
+  const v=judgeSet(s,{p,i:si,eq:ex?ex.eq:'other',tgt:en.tgt,step:oddStep(en.exId,p),
     easy:!!en.rec||!!(m&&isDeload(m,d.week)),
     others:en.sets.map((o,i)=>Object.assign({i},o)).filter(o=>o.i!==si)});
+  if(!v)return null;
+  const now=Date.now(), flags=v.flags.filter(f=>f.hard||!oddKnown(en.exId,f.code,now));
+  return flags.length?Object.assign({},v,{flags}):null;
 }
 /* Every set of the draft that still carries a flag. Only sets marked done are
    reported at the finish: an unticked row is not going to be saved. */

@@ -506,6 +506,11 @@ function wMode(exId){
 }
 const wK=exId=>wMode(exId)==='both'?2:1;
 /* Stored (one dumbbell) → as typed and shown. */
+/* A number for a set box, written the way the set pad types it: "27,3" in
+   Ukrainian, "27.3" in English (padSep, kit.js). The box typed by hand read
+   "27,3" and the two filled from the store beside it "27.3" (Ivan's
+   screenshot, 15 Dec). setVal reads either separator (decNum). */
+const decBox=v=>v===''||v==null?'':String(v).replace('.',typeof padSep==='function'?padSep():'.');
 function wShow(w,exId){if(w===''||w==null||isNaN(w))return w;const k=wK(exId);return k===1?w:Math.round(w*k*100)/100}
 function wSet(exId,mode){
   const a=Object.assign({},ST.settings.wmode||{});a[exId]=mode;ST.settings.wmode=a;
@@ -664,13 +669,13 @@ function viewLog(){
           '<div class="prev">'+prevCell+'</div>')+
         (tk==='dur'?(eff?'<span></span>':stimBtn(ei,si,s))+
           /* One block, in minutes: nothing else is asked for. */
-          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
         tk==='time'?(eff?'<span></span>':stimBtn(ei,si,s))+
           '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setSec',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec===''||s.sec==null?'':s.sec)+'" placeholder="'+((en.tgt&&en.tgt.sec)||(ps&&ps.sec)||'сек')+'" oninput="setVal('+ei+','+si+',\'sec\',this.value)">':
         tk==='dist'?
-          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':s.km)+'" placeholder="'+((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
-          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?Math.round(s.sec/6)/10:'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
-        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':wShow(s.w,en.exId))+'" placeholder="'+(sugW?wShow(s.w,en.exId):tk==='reps'?'0':pw)+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setKm',{n:si+1}))+'" id="sw_'+ei+'_'+si+'" value="'+(s.km===''||s.km==null?'':decBox(s.km))+'" placeholder="'+decBox((ps&&ps.km)||'км')+'" oninput="setVal('+ei+','+si+',\'km\',this.value)">'+
+          '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setMin',{n:si+1}))+'" id="sr_'+ei+'_'+si+'" value="'+(s.sec>0?decBox(Math.round(s.sec/6)/10):'')+'" placeholder="'+(en.tgt&&en.tgt.sec?Math.round(en.tgt.sec/60):(ps&&ps.sec?Math.round(ps.sec/60):'хв'))+'" oninput="setVal('+ei+','+si+',\'min\',this.value)">':
+        '<input type="text" inputmode="none" '+PK(2.5)+' aria-label="'+esc(t('a11y.setW',{n:si+1}))+'" id="sw_'+ei+'_'+si+'"'+bad('w')+' data-prev="'+(ps&&ps.w!==''&&ps.w!=null?wShow(ps.w,en.exId):'')+'" value="'+(s.w===''||sugW?'':decBox(wShow(s.w,en.exId)))+'" placeholder="'+(sugW?decBox(wShow(s.w,en.exId)):tk==='reps'?'0':decBox(pw))+'" oninput="setVal('+ei+','+si+',\'w\',this.value)">'+
         '<input type="text" inputmode="none" '+PK(1)+' aria-label="'+esc(t('a11y.setReps',{n:si+1}))+'" id="sr_'+ei+'_'+si+'"'+bad('reps')+' data-prev="'+(ps&&ps.reps?ps.reps:'')+'" value="'+(s.reps===''||sugR?'':s.reps)+'" placeholder="'+(sugR?s.reps:pr)+'" oninput="setVal('+ei+','+si+',\'reps\',this.value)">')+
         (eff&&timed?stimBtn(ei,si,s):'')+
         (eff&&!timed?'<button class="fbtn'+(v&&v.flags.some(x=>x.field==='rir')?' oddin':'')+'" aria-label="'+esc(t('a11y.setRir',{n:si+1}))+'" id="sf_'+ei+'_'+si+'" aria-pressed="'+(!!s.fail)+'" onclick="rirPad('+ei+')">'+
@@ -765,9 +770,9 @@ function logPrev(ei,si){
   if(!ps)return;
   const tk=exTrack(exById(en.exId)), put=(id,k,v)=>{const el=$('#'+id+'_'+ei+'_'+si);if(el)el.value=v;setVal(ei,si,k,v)};
   if(tk==='time')put('sr','sec',String(ps.sec||''));
-  else if(tk==='dur')put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'');
-  else if(tk==='dist'){put('sw','km',ps.km===''||ps.km==null?'':String(ps.km));put('sr','min',ps.sec>0?String(Math.round(ps.sec/6)/10):'')}
-  else{put('sw','w',ps.w===''||ps.w==null?'':String(wShow(ps.w,en.exId)));put('sr','reps',ps.reps===''||ps.reps==null?'':String(ps.reps))}
+  else if(tk==='dur')put('sr','min',ps.sec>0?decBox(Math.round(ps.sec/6)/10):'');
+  else if(tk==='dist'){put('sw','km',ps.km===''||ps.km==null?'':decBox(ps.km));put('sr','min',ps.sec>0?decBox(Math.round(ps.sec/6)/10):'')}
+  else{put('sw','w',ps.w===''||ps.w==null?'':decBox(wShow(ps.w,en.exId)));put('sr','reps',ps.reps===''||ps.reps==null?'':String(ps.reps))}
   if(typeof haptic==='function')haptic('tap');
 }
 /* ---------- strange data ----------
@@ -799,7 +804,7 @@ function oddSheet(ei,si){
   if(!v){closeSheet();return}
   const fix=v.flags.map(f=>f.fix).filter(Boolean)[0];
   let h='<h3>Перевір цей сет</h3>'+
-    '<p class="sm"><b>'+esc(exTitle(en.exId))+'</b> · <span class="num">'+s.w+' кг × '+s.reps+'</span></p>'+
+    '<p class="sm"><b>'+esc(exTitle(en.exId))+'</b> · <span class="num">'+kgStr(wShow(s.w,en.exId))+' кг × '+s.reps+'</span></p>'+
     v.flags.map(f=>'<div class="odd solo">'+ODDICON+'<span>'+esc(f.msg)+'</span></div>').join('')+
     '<p class="tiny muted" style="margin:12px 0 0">'+(v.thin?'Історії цієї вправи ще мало — перевіряю лише грубі межі.':'Межі взято з твоєї історії цієї вправи.')+
     ' Якщо число справжнє — лишай: сет збережеться як є.</p>';
@@ -809,7 +814,9 @@ function oddSheet(ei,si){
      '<button class="btn block ghost" style="margin-top:10px" onclick="oddKeep('+ei+','+si+')">Все вірно, лишити як є</button>';
   sheet(h);
 }
-function oddKeep(ei,si){const s=ST.draft.entries[ei].sets[si];s.ok=setSig(s);save();closeSheet();render()}
+/* "It is correct": this row, and this kind of question on this movement for a
+   while (oddConfirm, domain/validate.js) — not asked again on the next set. */
+function oddKeep(ei,si){oddConfirm(ST.draft,ei,si);save();closeSheet();render()}
 function oddSwap(ei,si){const s=ST.draft.entries[ei].sets[si],w=s.w;s.w=s.reps;s.reps=w;save();closeSheet();render()}
 function oddWarm(ei,si){ST.draft.entries[ei].sets[si].warm=true;save();closeSheet();render()}
 /* Bring movement ei into view under the header, smoothly (at once with
