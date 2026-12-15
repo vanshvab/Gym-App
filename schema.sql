@@ -483,3 +483,12 @@ CREATE INDEX IF NOT EXISTS idx_invite_attr_by ON invite_attr(invited_by, at);
 -- Per-person limits for social calls (accepting invites, nickname lookups).
 CREATE TABLE IF NOT EXISTS social_hits (user_id TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_social_hits ON social_hits(user_id, kind, at);
+
+-- Which version of this file the database has been brought up to
+-- (worker/schema.js). The Worker applies this file to its own database on the
+-- first request an isolate serves: every CREATE above, then any column a table
+-- is missing, then the indexes; once that has worked it writes one row here,
+-- k = 'schema:' + the SHA-256 of this file, so the next isolate reads one row
+-- and does nothing. A version that changes this file is applied by the first
+-- request it serves, on both Cloudflare accounts, with no step run by hand.
+CREATE TABLE IF NOT EXISTS schema_meta (k TEXT PRIMARY KEY, at INTEGER NOT NULL);

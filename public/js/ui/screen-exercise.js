@@ -360,9 +360,12 @@ function fltOpen(ctx,kind){
    searched list, so a tile costs a pass over a few hundred rows. */
 function fltCount(v){
   const o=FLTOPEN, c=FLT[o.ctx];
-  if(!o.base)o.base=exFilter(c.q(),'','');
+  if(!o.base){o.base=exFilter(c.q(),'','');o.cnt={}}
+  /* The sheet changes one filter; the other and the search stay as they are
+     while it is open, so a value's count is counted once, not on every tap. */
+  if(o.cnt[v]!=null)return o.cnt[v];
   const m=o.kind==='m'?v:o.m, eq=o.kind==='eq'?v:o.eq;
-  let n=0; o.base.forEach(e=>{if(exMatchMus(e,m)&&exMatchEq(e,eq))n++}); return n;
+  let n=0; o.base.forEach(e=>{if(exMatchMus(e,m)&&exMatchEq(e,eq))n++}); return o.cnt[v]=n;
 }
 const fltCur=()=>FLTOPEN.kind==='m'?FLTOPEN.m:FLTOPEN.eq;
 /* The picture of a tile: the body with these muscles lit, or the equipment
@@ -405,13 +408,15 @@ function fltSheet(){
 function fltPaint(){
   const o=FLTOPEN, root=$('#scrim .fltsheet'); if(!o||!root)return;
   const cur=fltCur(), cg=fltGroupOf(o.kind,cur);
+  /* fmtNum's own format, made once for the twenty tiles rather than once each. */
+  const nf=new Intl.NumberFormat(LOC(),{maximumFractionDigits:2});
   root.querySelectorAll('.flttile').forEach(function(b){
     const v=b.dataset.v, part=!!b.closest('.fltparts');
     const on=part?v===cur:(v===''?!cur:!!cg&&cg.k===v);
     const n=fltCount(v);
     b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
     b.disabled=!n&&!on;
-    b.querySelector('.fltn').textContent=fmtNum(n);
+    b.querySelector('.fltn').textContent=nf.format(n);
   });
   const n=fltCount(cur), s=$('#fltshow');
   if(s)s.textContent=t('exflt.show',{n:n});
@@ -474,8 +479,14 @@ function exRowHTML(e,act){
   /* The picture goes first, so a list scanned down the left edge is read by
      what each movement trains before it is read by its name. Changing or
      deleting one of your own is on its card. */
-  return uiRow({pic:exPic(e,48,{fig:1}),raw:true,label:esc(exShown(e)),
-    sub:esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
+  /* exrow: a row below the fold is not styled, laid out or painted until it
+     scrolls near (index.html). Sixty rows of masked mannequins drawn at once
+     were the long grey pause after "Show N exercises" (Ivan, 15 Dec). A row
+     not drawn yet has no innerText, so its plain text (textContent) is what a
+     reader of the row gets: the line break keeps the name on a line of its
+     own there instead of glued to the muscles; on screen it is collapsed. */
+  return uiRow({cls:'exrow',pic:exPic(e,48,{fig:1}),raw:true,label:esc(exShown(e)),
+    sub:'\n'+esc(tr(musLine(e)))+' · '+esc(tr(eqLabel(e.eq)))+(e.custom?' · '+esc(tr('своя')):''),chev:true,onclick:act});
 }
 /* The rows of a list of movements. With nothing typed they read alphabetically
    (exFilter sorts them), and a letter heading says where in the alphabet you

@@ -6,7 +6,7 @@
 /* ============================================================
    SCREEN: crew
    ============================================================ */
-let CREW='feed', CREWDATA={}, CREWBUSY={}, CHAT=null;
+let CREW='feed', CREWDATA={}, CREWBUSY={}, CREWERR={}, CHAT=null;
 function viewCrew(){
   if(!signedIn())return'<div class="empty crewin"><b>'+esc(t('crew.needAccount'))+'</b>'+
     '<p class="sm">'+esc(t('crew.needAccountWhy'))+'</p>'+
@@ -21,7 +21,15 @@ function viewCrew(){
     return h+uiSkel(4);
   }
   /* Design audit V10: the reason, and a way to try again without leaving. */
-  if(d===null)return h+'<div class="empty crewoff"><p class="sm">'+esc(t('crew.offline'))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
+  /* Ivan, 15 Dec, wifi on: «Чому я не бачу тренувань людей?» — every failure
+     here said "No connection". Only a request that never reached the server
+     says so; a server that answered with an error says what api() made of it
+     (data/api.js: the server's problem, too slow, or its own refusal). */
+  if(d===null){
+    const e=CREWERR[CREW]||{}, net=e.code==='offline'||(e.code==='unreachable'&&!e.status);
+    return h+'<div class="empty crewoff" data-why="'+(net?'net':'server')+'"><p class="sm">'+
+      esc(net?t('crew.offline'):(e.message||t('net.server')))+'</p>'+uiBtn(t('crew.retry'),'setCrew(CREW)','primary')+'</div>';
+  }
   /* The beta draws the Clean look (ui/crew-look.js, Ivan 13 Dec); the classic design draws these.
      Feed and Together keep their content inside the look's root (its 44 px taps). */
   const clean=crewLook()==='clean', wrap=function(x){return clean?'<div class="cl-root cl-clean">'+x+'</div>':x};
@@ -34,7 +42,7 @@ function setCrew(k){CREW=k;CREWDATA[k]=undefined;delete CREWBUSY[k];CHAT=null;re
 async function loadCrew(){
   const k=CREW;
   const route={feed:'feed',friends:'friends',invites:'invites',chats:'messages'}[k];
-  try{CREWDATA[k]=await api(route)}catch(e){CREWDATA[k]=null}
+  try{CREWDATA[k]=await api(route);CREWERR[k]=null}catch(e){CREWDATA[k]=null;CREWERR[k]=e}
   delete CREWBUSY[k];
   if(CREW===k)renderBg();
 }

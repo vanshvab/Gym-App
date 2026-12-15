@@ -111,6 +111,30 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     eq(await ev(()=>document.querySelector('#sq').value),'сир','the query is kept');
   });
 
+  /* The same list, redrawn by nobody's tap: a sync, Garmin or a timer calls
+     renderBg() while the search is open with the shop's results on it. The
+     redraw drew the search without them (they are fetched once per query) and
+     the list fell to its top. The field is blurred first: with the keyboard
+     up renderBg already waits for the typing to end, and the person scrolling
+     the results has put the keyboard away. */
+  await t('a sync landing while the search is open leaves the shop results, the query and the list where they were',async()=>{
+    await ev(()=>{NAV=[];setTab('food');render();addFoodSheet()});await settle();
+    await pg.fill('#sq','');await pg.type('#sq','сир');await ev(()=>searchGo());
+    await pg.waitForFunction(()=>document.querySelectorAll('#slive .frow').length>=10,null,{timeout:5000})
+      .catch(()=>{throw new Error('ASSUMPTION BROKEN — the recorded shop products were not listed')});
+    const s=await scrollAndPick('#slive .frow .addic');
+    await ev(()=>{const i=document.querySelector('#sq');if(i)i.blur()});
+    const shop=await ev(()=>[...document.querySelectorAll('#slive .frow .nm')].map(x=>x.textContent));
+    const drawn=await ev(()=>renderBg());
+    if(drawn!==true&&drawn!==false)throw new Error('ASSUMPTION BROKEN — renderBg did not answer: '+drawn);
+    await settle();
+    eq(await ev(()=>[...document.querySelectorAll('#slive .frow .nm')].map(x=>x.textContent)),shop,'the shop results after the sync');
+    eq(await ev(()=>document.querySelector('#sq').value),'сир','the query after the sync');
+    eq(await ev(()=>document.querySelector('#sres').scrollTop),s.y0,'the list offset after the sync');
+    /* and the + under the finger still logs the food it shows */
+    await threePlus(s.y0,s.targets.slice(0,1));
+  });
+
   if(P.errors.length){fail++;console.log('FAIL page errors: '+P.errors.join(' | '))}
   console.log('\n'+pass+' passed, '+fail+' failed');
   await P.close();process.exit(fail?1:0);

@@ -26,6 +26,7 @@ import { garminStatus, garminConnect, garminCallback, garminDisconnect, garminWa
 import { sha256Hex as sha256, randomHex, sixDigits, sameHex, uid } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
+import { schemaReady } from './schema.js';
 import { dispatch, checkRoutes } from './router.js';
 
 const CODE_TTL = 10 * 60 * 1000;          // a login code lives 10 minutes
@@ -1923,6 +1924,7 @@ export default {
   /* Hourly (wrangler.toml [triggers]): the measurement reminders. */
   async scheduled(event, env, ctx) {
     const origin = env.APP_ORIGIN || 'https://overhuman.app';
+    await schemaReady(env);   // the tables of this version first (worker/schema.js)
     /* The sweep rides along here: spent sign-in rows are useless within a
        minute and neither table should grow for ever. A failure must not
        stop the reminders, which are the reason this runs at all. */
@@ -1938,8 +1940,10 @@ export default {
     ]));
   },
   /* Every answer — page, asset, API, redirect — leaves with the security
-     headers (worker/headers.js). */
-  async fetch(req, env, ctx) { return secure(await serveRequest(req, env, ctx)); },
+     headers (worker/headers.js). Before the first one an isolate serves, the
+     database is brought up to schema.sql (worker/schema.js): one row read
+     after that. */
+  async fetch(req, env, ctx) { await schemaReady(env); return secure(await serveRequest(req, env, ctx)); },
 };
 
 async function serveRequest(req, env, ctx) {

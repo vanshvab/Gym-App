@@ -1084,7 +1084,7 @@ function foodDash(){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
-      '<section class="dashcard">'+dashDay(t,g,d)+'</section>'+
+      '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
       '<section class="dashcard">'+dashEnergy()+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
@@ -1143,7 +1143,10 @@ function dashDay(t,g,d){
   const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
   const pct=has?Math.round(t.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
-    '<div class="dhero"><div class="grow">'+
+    /* Variant 3 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
+       цю треба покращити»): a larger ring, eaten and the target on lines of
+       their own, and taller macro tiles that take the rest of the card. */
+    '<div class="dhero dv3"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
       (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
@@ -1593,6 +1596,16 @@ function foodLine(x,g,qty,unit){
    handlers carry a number and never a name somebody typed. */
 let FPICK=[];
 function fpick(x){FPICK.push(x);return FPICK.length-1}
+/* The shop's results pick from a list of their own. They are drawn when the
+   answer arrives and stay on screen until the next one does, while the
+   phone's own rows are drawn again on every letter and every redraw — a
+   background one (renderBg from a sync) included — and that empties FPICK.
+   Picked from the one list, a + on a shop row kept on screen then pointed at
+   nothing, or at whichever food of the phone's own now had its number. Shop
+   picks are numbered below zero: -1 is the first. */
+let FPLIVE=[];
+function fpickLive(x){FPLIVE.push(x);return-FPLIVE.length}
+function fpickGet(i){return i<0?FPLIVE[-i-1]:FPICK[i]}
 /* Adding food is a search, so it is the full-screen search — not a sheet
    that grew and shrank over the keyboard on every letter. screen-search.js
    says why. What is registered here is only what is particular to food. */
@@ -1633,7 +1646,7 @@ searchDef('food',{
       if(!list.length&&info&&info.offDown){show(t(navigator.onLine===false?'food.searchOffline':'food.searchDown'),true);return}
       /* With suggestions on the page, an empty shop answer says nothing. */
       if(!list.length){show(FSUG?'':'У базі магазинів нічого. Спробуй інакше написати бренд чи назву, відскануй етикетку або додай свій продукт.',true);return}
-      show('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false),false);
+      FPLIVE=[];show('<div class="sublabel">З магазинів · Open Food Facts</div>'+foodRows(list.slice(0,30),false,true),false);
     });
   }
 });
@@ -1693,20 +1706,20 @@ function foodCat(c){FCAT=FCAT===c?null:c;FPICK=[];const b=$('#sres');if(b)b.inne
 /* One row per food: the picture, the name, the amount it would log, and a +.
    `last` says whether the amount is the one eaten last time, or the 100 g a
    food from a database is described in. */
-function foodRows(list,last){
+function foodRows(list,last,live){
   return'<div class="flist">'+list.map(function(x){
-    const i=fpick(x), g=last?lastPortion(x):100;
+    const i=live?fpickLive(x):fpick(x), g=last?lastPortion(x):100;
     return'<div class="frow"><button class="fmain" onclick="pickFood('+i+')">'+foodPic(x,40)+
       '<span class="grow"><span class="nm">'+fName(x)+'</span>'+
       '<span class="tiny dim num" style="display:block;margin-top:2px">'+foodLine(x,g,last?x.qty:null,last?x.unit:null)+'</span></span></button>'+
       '<button class="addic" onclick="quickFood('+i+')" aria-label="'+esc(tr('Додати'))+'">'+icon('plus',18,0,true)+'</button></div>';
   }).join('')+'</div>';
 }
-function pickFood(i){const x=FPICK[i];if(x)openPortion(x)}
+function pickFood(i){const x=fpickGet(i);if(x)openPortion(x)}
 /* The + : logs the last amount now and stays on the sheet, so a meal of four
    things is four taps, not four trips through the food's page. */
 function quickFood(i){
-  const x=FPICK[i]; if(!x)return;
+  const x=fpickGet(i); if(!x)return;
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,

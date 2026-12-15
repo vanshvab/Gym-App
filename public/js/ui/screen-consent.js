@@ -15,7 +15,9 @@ function consentAsk(next0){
   /* Under 16 nothing more is asked (ui/screen-age.js); the age itself is asked
      first, once the account's answer is known to be missing (null, not undefined). */
   if(typeof ageBlocked==='function'&&ageBlocked()){CONSENTQ=null;return}
-  const next=CL().age===null&&typeof ageQHtml==='function'?'age':c.sync===null?'sync':(c.ai===null?'ai':null);
+  /* Asked only when no date of birth is known: a date in the profile answers it (data/age.js ageLoad). */
+  const ageAsk=CL().age===null&&!(typeof BORN==='function'&&BORN())&&typeof ageQHtml==='function';
+  const next=ageAsk?'age':c.sync===null?'sync':(c.ai===null?'ai':null);
   if(!next){CONSENTQ=null;return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
      question waits for it rather than replacing it. */

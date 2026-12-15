@@ -80,6 +80,17 @@ function vvSync(){
   if(typeof window==='undefined'||!window.visualViewport)return;
   const vv=window.visualViewport, r=document.documentElement;
   const h=Math.round(vv.height), top=Math.round(vv.offsetTop);
+  /* The keyboard is up when the visible height falls well short of what it
+     was without one (vvBase). */
+  const was=r.classList.contains('kb'), kb=vvBase(vv.height)-vv.height>120;
+  /* As the keyboard goes, a page with a bottom bar loses the keyboard's height it had at its end.
+     Scrolled into that room, the page used to land in one frame; the room is held first (before
+     --kbh falls, or the browser clamps the scroll at once) and the page glides down, as an
+     iPhone's own pages do; the room goes when it is back. */
+  if(was&&!kb)kbGlideFrom(r,parseFloat(r.style.getPropertyValue('--kbh'))||0);
+  /* A sheet grows back as the keyboard goes, and the scroll it had inside (to show the field above
+     the keyboard) was cut short in one frame: it keeps the room the same way and glides. */
+  const sheetGlide=was&&!kb?kbSheetHold(Math.max(0,window.innerHeight-(parseFloat(r.style.getPropertyValue('--vvh'))||window.innerHeight))):null;
   r.style.setProperty('--vvh',h+'px');
   r.style.setProperty('--vvt',top+'px');
   /* iOS lays the keyboard OVER the page: the layout viewport keeps its height
@@ -88,9 +99,11 @@ function vvSync(){
      stand on the keyboard instead of behind it. Where the browser shrinks the
      page itself (resizes-content) it is 0. */
   r.style.setProperty('--kbh',Math.max(0,Math.round(window.innerHeight-h-top))+'px');
-  /* The keyboard is up when the visible height falls well short of what it
-     was without one (vvBase). */
-  const was=r.classList.contains('kb'), kb=vvBase(vv.height)-vv.height>120;
+  /* The page does not get shorter as the keyboard rises (P0, Ivan, 15 Dec: «нічого не має стрибати»).
+     The tab bar steps aside, and the room the page kept for it used to go with it: a page scrolled to
+     its end was pulled down by that much the moment a field was tapped. The room stays, under the
+     keyboard where nobody sees it (a page with a bottom bar gets the keyboard's height instead). */
+  if(kb&&!was&&document.body)r.style.setProperty('--kbroom',getComputedStyle(document.body).paddingBottom);
   r.classList.toggle('kb',kb);
   /* A screen that keeps its field in one place over the keyboard (the
      logger) hears it once, after the change, instead of listening itself. */
@@ -99,6 +112,54 @@ function vvSync(){
   if(typeof fitScrim==='function')fitScrim();
   if(typeof chatRefit==='function')chatRefit();
   kitFit();
+  if(sheetGlide)sheetGlide();
+}
+/* The glide back as the keyboard goes: from where the scroller is to where it may now be, in
+   300 ms easing out, then `done` gives the held room back. With reduce-motion it lands at once. */
+let KBGLIDE=0, KBGLIDES=0, KBSHEETEND=null;
+function kbGlide(get,set,to,done,slot){
+  const from=get();
+  if(from<=to+0.5)return done();
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){set(to);return done()}
+  const t0=performance.now(), ms=300;
+  /* A finger that touches the page meanwhile has it: the glide stops where it is. */
+  let held=false;const hold=function(){held=true};
+  window.addEventListener('touchstart',hold,{once:true,passive:true});
+  window.addEventListener('wheel',hold,{once:true,passive:true});
+  const end=function(){window.removeEventListener('touchstart',hold);window.removeEventListener('wheel',hold);done()};
+  const step=function(now){
+    if(held)return end();
+    const k=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-k,3);
+    set(from+(to-from)*e);
+    if(k<1)slot(requestAnimationFrame(step));else end();
+  };
+  slot(requestAnimationFrame(step));
+}
+function kbGlideFrom(r,room){
+  if(!room||!document.body.classList.contains('k-hasbar'))return;
+  cancelAnimationFrame(KBGLIDE);
+  r.style.setProperty('--kbhold',room+'px');
+  requestAnimationFrame(function(){
+    kbGlide(function(){return window.scrollY},function(y){window.scrollTo(0,y)},
+      Math.max(0,document.documentElement.scrollHeight-room-window.innerHeight),
+      function(){r.style.removeProperty('--kbhold')},function(id){KBGLIDE=id});
+  });
+}
+/* A sheet scrolled inside while the keyboard was up: its end is lengthened by the keyboard's
+   height before it grows, so the scroll is not cut; the returned step glides it back once the
+   sheet has its new height and takes the length away. */
+function kbSheetHold(room){
+  const sh=document.querySelector('#scrim .sheet');
+  /* One cut short by the keyboard coming back gives its length back first. */
+  cancelAnimationFrame(KBGLIDES);if(KBSHEETEND)KBSHEETEND();
+  if(!sh||!room||sh.scrollTop<1)return null;
+  const own=sh.style.paddingBottom, pb=parseFloat(getComputedStyle(sh).paddingBottom)||0;
+  sh.style.paddingBottom=(pb+room)+'px';
+  const done=KBSHEETEND=function(){KBSHEETEND=null;if(sh.isConnected)sh.style.paddingBottom=own};
+  return function(){
+    kbGlide(function(){return sh.scrollTop},function(y){sh.scrollTop=y},
+      Math.max(0,sh.scrollHeight-room-sh.clientHeight),done,function(id){KBGLIDES=id});
+  };
 }
 /* A screen with a bottom bar fills the visible height, so a short page still
    has its bar on the bottom edge instead of under the last line. Called after
