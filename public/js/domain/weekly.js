@@ -347,8 +347,10 @@ function weeklyGarminApi(from,to){
    numbers only. No photo leaves the device — only how many there were. */
 function weeklyRequest(f,decs,lang){
   const w=f.weight?{trend:f.weight.trend,prev:f.weight.prev,pace:f.weight.pace,target:f.weight.target}:null;
-  /* The Worker takes exactly {ex, prev, now} per lift (worker/ai-coach.js). */
-  const lifts=(f.lifts||[]).map(x=>({ex:x.ex,prev:x.prev,now:x.now}));
+  /* The Worker takes exactly {ex, prev, now, state} per lift (worker/ai-coach.js).
+     state is the verdict the screen shows (weeklyLiftState): the two numbers
+     alone let the AI call a lift up or down that the screen calls holding (T5). */
+  const lifts=(f.lifts||[]).map(x=>({ex:x.ex,prev:x.prev,now:x.now,state:weeklyLiftState(x)}));
   const facts={week:f.week,sessions:f.sessions,weight:w,food:f.food,volume:f.volume,lifts:lifts,
     recovery:f.recGarmin?null:f.recovery,photos:f.photos?{n:f.photos.reduce((a,r)=>a+r.poses.length,0)}:null,
     decisions:(decs||[]).map(d=>Object.assign({},d))};

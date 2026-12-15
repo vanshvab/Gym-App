@@ -100,6 +100,31 @@ strings('coach',{
                 "Вага не зростає"],
   bulkslowP:   ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. The trend is flat, so intake covers expenditure and no more. A 200–300 kcal higher daily intake corresponds to the target pace. The next check-in recalculates the targets from these days.",
                 "Цільовий темп набору — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Тренд рівний, тож споживання покриває витрати й не більше. Цільовому темпу відповідає споживання на 200–300 ккал на день вище. Наступний чек-ін перерахує цілі з цих днів."],
+  /* A miss on the wrong side of zero: the gain is a loss, the cut a gain. The
+     slow notes above say the trend is flat, which a figure with a sign
+     contradicts (audit U4: "Weight is not rising · −1.39 kg/week" on a bulk).
+     How far off the intake is was worked out for a flat trend, so these give
+     the direction and no figure. */
+  bulkdownT:   ["Weight is falling on a bulk",
+                "На масі вага падає"],
+  bulkdownP:   ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is falling, so you eat less than you burn. Reaching the target pace takes a higher daily intake than now. The next check-in recalculates the targets from these days.",
+                "Цільовий темп набору — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд падає, тож ти їси менше, ніж витрачаєш. Щоб вийти на цільовий темп, потрібно їсти більше, ніж зараз. Наступний чек-ін перерахує цілі з цих днів."],
+  bulkdownWhy: ["Your weight is going down, so you eat less than you burn. Muscle is gained when intake is slightly above expenditure.",
+                "Вага знижується — отже, ти їси менше, ніж витрачаєш. Приріст мʼязів іде, коли споживання трохи вище за витрати."],
+  bulkdownDo1: ["Reaching the target pace takes a higher daily intake than now.",
+                "Щоб вийти на цільовий темп, потрібно їсти більше, ніж зараз."],
+  paceLogDo:   ["Drinks, sauces and oil are the things most often left unlogged; a full log makes the calculation more accurate.",
+                "Напої, соуси й олія найчастіше лишаються незаписаними; повний запис робить розрахунок точнішим."],
+  paceNextDo:  ["The next check-in recalculates the targets from the new days.",
+                "Наступний чек-ін перерахує цілі з нових днів."],
+  cutupT:      ["Weight is rising on a cut",
+                "На сушці вага зростає"],
+  cutupP:      ["The target pace on your cut is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Your trend is rising, so you eat more than you burn — there is no deficit at the moment. Reaching the target pace takes a lower daily intake than now; training volume does not need to change for it. The next check-in recalculates the targets from these days.",
+                "Цільовий темп сушки — {plo}–{phi}% ваги на тиждень: для тебе {lo}–{hi} кг. Твій тренд зростає, тож ти їси більше, ніж витрачаєш, — дефіциту зараз немає. Щоб вийти на цільовий темп, потрібно їсти менше, ніж зараз; обʼєм тренувань для цього змінювати не потрібно. Наступний чек-ін перерахує цілі з цих днів."],
+  cutupWhy:    ["Your weight is going up, so you eat more than you burn right now, even if it feels like little food.",
+                "Вага зростає — отже, зараз ти їси більше, ніж витрачаєш, навіть якщо здається, що їжі мало."],
+  cutupDo1:    ["Reaching the target pace takes a lower daily intake than now.",
+                "Щоб вийти на цільовий темп, потрібно їсти менше, ніж зараз."],
   bulkfastT:   ["Weight is rising faster than the target pace",
                 "Вага зростає швидше за цільовий темп"],
   bulkfastP:   ["The target pace for your gain is {plo}–{phi}% of bodyweight a week: {lo}–{hi} kg for you. Muscle grows no faster with more food; the gain above this pace is stored mostly as fat. A 200–300 kcal lower daily intake corresponds to the target pace.",

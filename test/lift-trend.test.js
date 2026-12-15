@@ -142,10 +142,26 @@ t('a lifter whose strength never changes: "down" as often as "up", through weekl
   ok(dn/N<=0.10&&up/N<=0.10&&Math.abs(dn-up)/N<0.03,'up '+(up/N*100).toFixed(1)+' %, down '+(dn/N*100).toFixed(1)+' %');
 });
 
-t('the AI is shown each lift as {ex, prev, now} and nothing else — the Worker refuses any other key',()=>{
-  const to=weeks[weeks.length-1], f=A.weeklyFacts(plus(to,-6));
-  const r=A.weeklyRequest(f,[],'en');
-  ok(r.facts.lifts.every(x=>Object.keys(x).sort().join()==='ex,now,prev'),JSON.stringify(r.facts.lifts[0]));
+/* Audit T5: the AI got {ex, prev, now} alone and was told "this week vs the 4
+   weeks before", so on the week of 27 Oct 2025 it saw Iso-Lateral Row 117.2 →
+   126.1 (+7.6 %) and could call it up while the screen said holding. It now
+   gets the screen's own verdict beside the two numbers. */
+t('the weekly AI is sent the verdict the screen shows for each lift, so it cannot call a holding lift up',()=>{
+  let rows=0,apart=0;
+  weeks.forEach(to=>{
+    const f=A.weeklyFacts(plus(to,-6)), r=A.weeklyRequest(f,[],'en');
+    r.facts.lifts.forEach((x,i)=>{
+      ok(Object.keys(x).sort().join()==='ex,now,prev,state',JSON.stringify(x));
+      const b=mine(x.ex,to);
+      ok(x.state===A.weeklyLiftState(f.lifts[i])&&x.state===b.state,x.ex+' '+to+': sent '+x.state+', screen '+A.weeklyLiftState(f.lifts[i])+', rule by hand '+b.state);
+      rows++;
+      /* the numbers alone, read as "a 2.5 % step is a change", point elsewhere */
+      const d=x.now/x.prev-1, naive=d>=0.025?'up':d<=-0.025?'down':'flat';
+      if(naive!==x.state)apart++;
+    });
+  });
+  ok(rows>50,'only '+rows+' lift rows sent');
+  ok(apart>0,'no row where the two numbers alone would contradict the verdict — the check would be empty');
 });
 
 t('the Analysis card and the progress list read every real lift the same, every third week of the export',()=>{

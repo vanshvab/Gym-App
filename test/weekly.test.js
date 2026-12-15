@@ -261,7 +261,8 @@ t('anything that is not the facts is refused',()=>{
   const bad=[null,{},m(x=>x.week='last week'),m(x=>x.facts.note='болить коліно'),m(x=>x.facts.photos={n:1,data:'base64…'}),
     m(x=>x.facts.weight={trend:80,prev:81,pace:-0.4,target:null,name:'Іван'}),m(x=>x.facts.weight={trend:80,prev:81,pace:-9,target:null}),
     m(x=>x.facts.food={days:5,kcal:2000,p:100,goalKcal:null,goalP:null,items:['борщ']}),m(x=>x.facts.volume=[{m:'Груди',v:1,mev:8,mrv:20}]),
-    m(x=>x.facts.lifts=[{ex:'Мій жим',prev:1,now:2}]),m(x=>x.facts.recovery={sleep:{now:30,norm:7},hrv:null,rhr:null}),
+    m(x=>x.facts.lifts=[{ex:'Мій жим',prev:1,now:2,state:'up'}]),
+    m(x=>x.facts.lifts=[{ex:'s_iso_lateral_row',prev:117.2,now:126.1,state:'great'}]),m(x=>x.facts.lifts=[{ex:'s_iso_lateral_row',prev:117.2,now:126.1,state:null}]),m(x=>x.facts.recovery={sleep:{now:30,norm:7},hrv:null,rhr:null}),
     m(x=>x.facts.decisions=[{id:'kcal',kind:'kcal',was:2400,to:2300,why:'x'}]),m(x=>x.facts.decisions=[{id:'setsDown',kind:'setsUp',from:2,items:[{m:'biceps',n:2,was:6,to:8}]}]),
     m(x=>x.facts.decisions[0].items=[]),m(x=>x.facts.decisions[0].items.push({m:'biceps',n:1,was:6,to:7})),m(x=>x.facts.decisions[0].items[0].m='Біцепс'),
     m(x=>x.facts.decisions[0].items[0].note='болить'),m(x=>x.facts.decisions[0].items[0].n=0),m(x=>x.facts.decisions[0].from=40),
@@ -270,6 +271,23 @@ t('anything that is not the facts is refused',()=>{
   bad.forEach((b,i)=>ok(W.weeklyBody(b)===null,'case '+i+' slipped through'));
 });
 const D=W.weeklyBody(good());
+/* Audit T5: the prompt described the rule audit A4 removed ("this week vs the
+   4 weeks before") and sent no verdict, so the AI could call a lift up that
+   the screen calls holding. */
+t('an old client that sends no state still gets its weekly summary, and the AI is told not to judge those lifts',()=>{
+  /* What a client cached before this change sends: {ex, prev, now} only. */
+  const old=good(); old.facts.lifts=[{ex:'s_iso_lateral_row',prev:117.2,now:126.1}];
+  const d=W.weeklyBody(old);
+  ok(d,'the Worker refuses an old client, which then loses its AI summary');
+  ok(/a lift with no state: do not say whether it went up, held or went down/.test(W.weeklyPrompt(d)),'the prompt lets the AI guess a lift with no state from prev and now');
+});
+t('the weekly AI prompt describes the lift rule the screen uses and tells the AI to follow each lift\'s verdict',()=>{
+  ok(W.weeklyBody(good()).facts.lifts.every(x=>/^(up|flat|down)$/.test(x.state)),'a lift went out with no verdict');
+  const p=W.weeklyPrompt(D);
+  ok(!/4 weeks before|four weeks/i.test(p),'the prompt still describes "this week vs the 4 weeks before"');
+  ok(/last three sessions/.test(p)&&/three sessions before/.test(p),'the prompt does not say what the two numbers are');
+  ok(/exactly as its state says/.test(p)&&/never judge it from the two numbers/.test(p),'the prompt does not tell the AI to follow the verdict');
+});
 t('the AI words only the three lists: a decision\'s own wording is never taken, any figure not in the facts throws the reply away',()=>{
   const r=g=>W.weeklyParse(JSON.stringify(Object.assign({good:[],bad:[],focus:['Додай сет біцепсу.']},g)),D);
   const x=r({decisions:[{id:'setsUp',text:'Ще 2 сети на біцепс з тижня 2.'}]});
