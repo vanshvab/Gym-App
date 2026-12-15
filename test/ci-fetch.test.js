@@ -88,6 +88,19 @@ t('installing is never retried, and installs only what was fetched',()=>{
   ok(/install-deps --dry-run chromium/.test(job),'the Chromium library list comes from install-deps --dry-run');
   ok(/apt\.conf\.d\/80ci-deadlines/.test(job)&&/Acquire::https?::Timeout/.test(job),'apt gives up on a dead connection');
 });
+t('the fetched packages are kept between runs, not fetched again from a slow mirror',()=>{
+  /* Run 49409474756, shard 5 (main red, #60): 90.7 MB of .debs at 100-200 kB/s
+     ran System packages into its 10-minute limit with nothing stalled. */
+  const r=step('Restore the fetched packages'),sys=step('System packages'),k=step('Keep the fetched packages');
+  ok(r&&sys&&k,'restore, System packages and keep steps must all exist');
+  ok(job.indexOf('- name: Restore the fetched packages')<job.indexOf('- name: System packages')&&job.indexOf('- name: System packages')<job.indexOf('- name: Keep the fetched packages'),'restore before the download, keep after it');
+  ok(/uses: actions\/cache\/restore@/.test(r)&&/uses: actions\/cache\/save@/.test(k),'restore and save are separate (saved at once, not only on a green job)');
+  const pre=(/restore-keys: (\S+)/.exec(r)||[])[1];ok(pre,'restore takes the newest set by prefix');
+  ok(new RegExp('echo "key='+pre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(sys),'the saved key starts with the restored prefix');
+  ok(/\/var\/cache\/apt\/archives\//.test(sys.split('--download-only')[0]),'the kept .debs go into apt\'s archive before the download');
+  ok(/steps\.sys\.outputs\.key != steps\.debs\.outputs\.cache-matched-key/.test(k),'an unchanged set is not saved again');
+  ok(/continue-on-error: true/.test(k),'a failed save never turns a shard red');
+});
 t('no test is ever retried: ci-fetch.sh wraps downloads only',()=>{
   const wrapped=lines.filter(l=>/ci-fetch\.sh/.test(l));
   wrapped.forEach(l=>ok(!/run-tests|ci-run-shard|\.test\.js|node test\//.test(l),'a test run under a retry: '+l));
