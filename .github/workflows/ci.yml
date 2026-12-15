@@ -191,7 +191,30 @@ jobs:
       # A third-party list on the runner image can fail to refresh
       # (packages.microsoft.com answered 403 on 11 Dec); Ubuntu's own lists are
       # what the packages come from, so a failed refresh is reported, not fatal.
+      #
+      # Kept between runs (15 Dec): the deadlines stopped the hang but not the
+      # slowness behind it. Every shard fetches the same 90.7 MB of .debs (most
+      # of it ffmpeg's codecs) from azure.archive.ubuntu.com, and on some
+      # runners that mirror gives 100-200 kB/s: System packages took 200-520 s
+      # on 18 shards after #39, and on run 49409474756 shard 5 two attempts of
+      # 300 s each fetched 26 MB and 51 MB before the 10-minute limit turned
+      # main red (#60). Nothing had stalled; it was just slow. So the .debs
+      # one run fetched are restored into apt's own archive before the next
+      # one asks: apt then fetches only what changed (a newer version, a new
+      # package), and the install below is the same --no-download as before.
+      # The newest saved set is taken (restore-keys); a set is saved again only
+      # when the files differ, under a key named after them.
+      - name: Restore the fetched packages
+        id: debs
+        timeout-minutes: 3
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/debs
+          key: apt-debs-ubuntu-24.04-v1-none
+          restore-keys: apt-debs-ubuntu-24.04-v1-
+
       - name: System packages
+        id: sys
         timeout-minutes: 10
         run: |
           printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'DPkg::Lock::Timeout "120";' \
@@ -203,9 +226,32 @@ jobs:
           command -v ffmpeg >/dev/null || pkgs="$pkgs ffmpeg"
           pkgs="$pkgs fonts-inter fonts-noto-color-emoji fonts-dejavu-core fonts-liberation"
           echo "packages: $pkgs"
+          shopt -s nullglob
+          kept=("$RUNNER_TEMP"/debs/*.deb)
+          echo "kept from an earlier run: ${#kept[@]} .debs (${{ steps.debs.outputs.cache-matched-key || 'none' }})"
+          [ "${#kept[@]}" -eq 0 ] || sudo cp "${kept[@]}" /var/cache/apt/archives/
           scripts/ci-fetch.sh 3 300 sudo apt-get install -y -q --no-install-recommends --download-only $pkgs
+          # What is kept for the next run: what apt holds now, less any version
+          # the lists no longer offer (so the set does not grow for ever).
+          sudo apt-get autoclean -q >/dev/null
+          rm -rf "$RUNNER_TEMP/debs"; mkdir -p "$RUNNER_TEMP/debs"
+          got=(/var/cache/apt/archives/*.deb); [ "${#got[@]}" -eq 0 ] || cp "${got[@]}" "$RUNNER_TEMP/debs/"
+          sum=$(cd "$RUNNER_TEMP/debs" && ls | sort | sha256sum | cut -c1-16)
+          echo "key=apt-debs-ubuntu-24.04-v1-$sum" >> "$GITHUB_OUTPUT"
           sudo apt-get install -y -q --no-install-recommends --no-download $pkgs
           command -v ffmpeg
+
+      # Saved straight away, not at the end of the job, so a red test does not
+      # throw the download away. Six shards may try the same key at once: one
+      # saves it, the others are told it exists (a warning, not a failure).
+      - name: Keep the fetched packages
+        if: steps.sys.outputs.key != '' && steps.sys.outputs.key != steps.debs.outputs.cache-matched-key
+        timeout-minutes: 3
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/debs
+          key: ${{ steps.sys.outputs.key }}
 
       # Text drawn as in the sessions, where the picture tests' references
       # (block-moved, screenshots) were taken: their two fontconfig files, copied
