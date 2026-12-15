@@ -521,11 +521,11 @@ function dragToClose(scrim){
    a throw here left the page blank with no tab bar and no way to reach the
    control that would clear it. This is that way back. */
 function viewBroken(e){
-  if(brokenCode(e))return'<div class="empty"><b>'+esc(t('net.updTitle'))+'</b>'+
-    '<p class="sm">'+esc(t('net.updBody'))+'</p>'+
-    '<button class="btn primary" style="margin-top:14px" onclick="reloadApp(this)">'+esc(t('net.updReload'))+'</button>'+
-    '<button class="btn ghost sm" style="margin-top:10px" onclick="NAV=[];TAB=\'train\';render()">'+esc(t('net.updStart'))+'</button>'+
-    '<p class="tiny dim" style="margin-top:16px">'+esc(String((e&&e.message)||e||''))+'</p></div>';
+  if(brokenCode(e))return'<div class="upd"><div class="upd-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14.3 4.9"/><path d="M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.2h-4.2"/><path d="M5.5 21v-4.2h4.2"/></svg></div>'+
+    '<h2>'+esc(t('net.updTitle'))+'</h2><p>'+esc(t('net.updBody'))+'</p><div class="upd-bar" aria-hidden="true"><i></i></div>'+
+    '<div class="upd-btns"><button class="btn primary block" onclick="reloadApp(this)">'+esc(t('net.updReload'))+'</button>'+
+    '<button class="btn ghost" onclick="NAV=[];TAB=\'train\';render()">'+esc(t('net.updStart'))+'</button></div>'+
+    '<div class="upd-err">'+esc(String((e&&e.message)||e||''))+'</div></div>';
   return'<div class="empty"><b>Не вдалось показати екран</b>'+
     '<p class="sm">Щось у збережених даних не читається цією версією. Решта даних на місці.</p>'+
     (ST.draft?'<button class="btn primary" style="margin-top:14px" onclick="dropBrokenDraft()">Відхилити незавершене тренування</button>':'')+
