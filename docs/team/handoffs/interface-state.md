@@ -1,5 +1,18 @@
 # Interface and state — handoff
 
+## One design (15 Dec) — branch `claude/one-design`, committed, not shipped
+
+- Ivan, 15 Dec: «старого дизайну не повинно бути взагалі ні в кого»; «її взагалі не повинна бути. Тут повинен бути
+  просто один дизайн… Він не повинен бути доступний, лише новий. Для всіх.» The 14 Dec state below is history.
+- `ndOn()`, `ndMoveAll()`, `setNdS()` and the Settings › App switch are gone; `TABS` is the one table (Health · Sport ·
+  Food · Analytics · More); a stored `newDesign:false` changes nothing; a saved `strat` tab opens cold (Health).
+- Classic-only drawings went (crew's classic list and chat, the More tiles Body / Exercises / Activities / Import and data,
+  the classic bar); each control is reachable in the one design — renames in `test/ui-inventory.renames.json`.
+- Block fixtures of `cycleCard`, `historyStrip`, `meChart` are photographed where the one design draws them (Health,
+  Sport › Gym, Analytics › Gym without the Weight mode).
+- Open for Ivan: More and Health stay one column on a wide window (as on the new design since 14 Dec; desktop test
+  says so); five layout-lint lines are the same old violations under the new screens' keys (12 classic lines out).
+
 ## State (14 Dec)
 
 - The new design is everyone's design (Ivan, 14 Dec: «Він вже має бути у всіх»).
