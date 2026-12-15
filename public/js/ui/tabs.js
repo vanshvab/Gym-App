@@ -41,8 +41,7 @@ const TABS=TABS_NEW.slice();
 /* A label is a key ('nd.…', t()) or a legacy phrase (tr(), Friends). */
 const tabLabel=l=>/^nd\./.test(l)?t(l):tr(l);
 /* A name that is not a tab of its own and where it leads. */
-/* strat: the old Strategy tab, a place an old phone may have saved; it is Food's Strategy mode now */
-const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]},strat:{tab:'food',nav:[]}};
+const TAB_ALIAS={crew:{tab:'me',nav:[{screen:'crew',params:{}}]}};
 const tabOf=id=>TABS.find(x=>x.id===id)||null;
 const tabIds=pick=>TABS.filter(pick).map(x=>x.id);
 const tabGym=()=>(TABS.find(x=>x.gym)||TABS[0]).id;

@@ -67,7 +67,9 @@ function leaks(what,res){
     const out=await A.page.evaluate(function(a){
       const d={friends:[{handle:'ivan',name:'Ivan',status:'accepted',email:a.e,mail:a.e,ava:null},
                         {handle:'olga',name:'Olga',status:'pending',incoming:true,email:a.e}]};
-      const box=document.createElement('div');box.innerHTML=clFriends(d);return box.innerHTML+' '+box.textContent;
+      const box=document.createElement('div');box.innerHTML=clFriends(d);
+      /* usr() fences a person's own words with U0 / U1 so the translation pass leaves them alone; the pass takes the fences out */
+      return (box.innerHTML+' '+box.textContent).split(U0).join('').split(U1).join('');
     },{e:SECRET});
     NEEDLES.forEach(function(n){ok(out.indexOf(n)<0,'the friends list shows "'+n+'"')});
     ok(/Ivan/.test(out)&&/@ivan/.test(out),'the list lost the name or handle');
