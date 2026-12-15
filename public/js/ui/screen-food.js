@@ -256,7 +256,7 @@ function phaseBody(){
       '<span>'+y.src.map(k=>esc(DIET_SRC[k]||'')).join(' · ')+'</span></p>').join('')+'</details>';
   h+=phaseDuration()+
     '<div class="sectitle">'+esc(t('food.phCalc'))+'</div>'+
-    '<div class="row"><label class="field grow"><span>'+esc(t('food.phBf'))+'</span><input type="text" inputmode="decimal" autocomplete="off" id="ph_bf" step="0,5" min="3" max="60"  value="'+esc(PH.bf)+'" placeholder="—"></label>'+
+    '<div class="row"><label class="field grow"><span>'+esc(t('food.phBf'))+'</span>'+uiPadField({id:'ph_bf',value:PH.bf,label:'',max:5,attrs:' data-selall placeholder="—"'})+'</label>'+
     '<label class="field grow"><span>'+esc(t('food.phMeals'))+'</span><select id="ph_m">'+[3,4,5,6].map(n=>'<option'+(+PH.meals===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
     '<p class="tiny muted" style="margin:8px 0 0">'+esc(t('food.phBfNote'))+'</p>'+
     '<button class="btn block primary" style="margin-top:16px" onclick="phaseSave()">'+esc(t('food.phSave'))+'</button>';
@@ -1382,23 +1382,42 @@ function habits(){
     '<b class="num sm">'+wk(f)+'/7</b> <span class="tiny dim">'+esc(t('food.habLast7'))+'</span></div></div>';
 }
 
+/* A field that takes only a number opens the app's own pad (kit.js
+   uiPadField), never the system keyboard (Ivan, 15 Dec: «там, де потрібно
+   ввести цифри, саме в фудлогері, теж потрібна така ж кастомна клавіатура.
+   А там, де потрібно ввести текст, повинна бути звичайна стандартна
+   клавіатура»). The pad writes the reader's separator (2,5 in Ukrainian), so
+   every reader of these fields goes through decNum. Two wrappers: the old
+   half-width box of a sheet (label.field) and the kit's field (k-field). The
+   <label> around the field names it, as it did before (aria-label left empty,
+   so the control keeps its name and its place in the inventory). data-selall:
+   focused from a hardware keyboard (Tab), the value is selected and the first
+   key replaces it, as it was for the number keyboard (kit.js selAll). */
+function fdPadBox(id,label,value,oninput,attrs){
+  return'<label class="field grow"><span>'+esc(label)+'</span>'+
+    uiPadField({id:id,value:value,label:'',oninput:oninput||'',max:8,attrs:' data-selall'+(attrs||'')})+'</label>';
+}
+function fdPadField(id,label,value,oninput){
+  return'<label class="k-field"><span class="k-flabel">'+esc(label)+'</span>'+
+    uiPadField({id:id,value:value,label:'',oninput:oninput||'',max:8,attrs:' data-selall'})+'</label>';
+}
 /* ---------- quick add: numbers without a product ---------- */
 function quickAddSheet(){
   sheet('<h3>Калорії вручну</h3><p class="muted sm">Без пошуку продукту: просто цифри — з етикетки, з меню кафе чи на око.</p>'+
     '<label class="field" style="margin-top:12px"><span>Назва</span><input type="text" id="qa_n" placeholder="Назва"></label>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="number" id="qa_k" inputmode="numeric"></label>'+
-    '<label class="field grow"><span>Білок</span><input type="number" id="qa_p" inputmode="numeric"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи</span><input type="number" id="qa_c" inputmode="numeric"></label>'+
-    '<label class="field grow"><span>Жири</span><input type="number" id="qa_f" inputmode="numeric"></label></div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('qa_k',t('food.lblKcal'),'')+fdPadBox('qa_p',t('food.lblP'),'')+'</div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('qa_c',t('food.lblC'),'')+fdPadBox('qa_f',t('food.lblF'),'')+'</div>'+
     '<label class="field" style="margin-top:10px"><span>Прийом</span><select id="qa_m">'+
     ['Сніданок','Обід','Вечеря','Перекус'].map(m=>'<option>'+m+'</option>').join('')+'</select></label>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveQuickAdd()">Додати</button>');
 }
 function saveQuickAdd(){
-  const k=+$('#qa_k').value||0;
+  /* decNum: the pad writes the reader's separator (12,5 in Ukrainian), which + read as nothing */
+  const q=function(id){return decNum($('#'+id).value)||0};
+  const k=q('qa_k');
   if(!k){toast('Вкажи калорії');return}
   const tip=logFood({date:foodDay(),t:pickTime(),name:($('#qa_n').value||'Швидкий запис').trim(),g:100,
-    per:{kcal:k,p:+$('#qa_p').value||0,c:+$('#qa_c').value||0,f:+$('#qa_f').value||0},
+    per:{kcal:k,p:q('qa_p'),c:q('qa_c'),f:q('qa_f')},
     meal:$('#qa_m').value});
   /* Logged: out of the portion page and out of the search behind it, back
      to the diary where the entry has just appeared. Back from the portion
@@ -1496,16 +1515,15 @@ function goalsSheet(){
      text says exactly that, and the way back is one tap (P0, 14 Dec). */
   sheet('<h3>'+esc(t('food.goalsTitle'))+'</h3>'+
     '<p class="muted sm">'+esc(t(mine?'food.goalsIntroMine':'food.goalsIntroAuto'))+'</p>'+
-    '<div class="row" style="margin-top:12px"><label class="field grow"><span>'+esc(t('food.goalsKcal'))+'</span><input type="number" id="g_k" oninput="uiDirty(this)" value="'+fnum(g.kcal)+'"></label>'+
-    '<label class="field grow"><span>'+esc(t('food.goalsP'))+'</span><input type="number" id="g_p" oninput="uiDirty(this)" value="'+fnum(g.p)+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>'+esc(t('food.goalsC'))+'</span><input type="number" id="g_c" oninput="uiDirty(this)" value="'+fnum(g.c)+'"></label>'+
-    '<label class="field grow"><span>'+esc(t('food.goalsF'))+'</span><input type="number" id="g_f" oninput="uiDirty(this)" value="'+fnum(g.f)+'"></label></div>'+
+    '<div class="row" style="margin-top:12px">'+fdPadBox('g_k',t('food.goalsKcal'),fnum(g.kcal),'uiDirty(this)')+fdPadBox('g_p',t('food.goalsP'),fnum(g.p),'uiDirty(this)')+'</div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('g_c',t('food.goalsC'),fnum(g.c),'uiDirty(this)')+fdPadBox('g_f',t('food.goalsF'),fnum(g.f),'uiDirty(this)')+'</div>'+
     '<button class="btn block primary k-idle" data-save style="margin-top:14px" onclick="saveGoals()">'+esc(t('food.goalsSave'))+'</button>'+
     (mine?'<button class="btn block sm" style="margin-top:8px" onclick="goalsAuto()">'+esc(t('food.goalsAuto'))+'</button>':'')+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="checkInSheet()">'+esc(t('food.goalsModel'))+'</button>');
 }
 function saveGoals(){
-  setManualTargets({kcal:$('#g_k').value,p:$('#g_p').value,c:$('#g_c').value,f:$('#g_f').value});
+  const v=function(id){return decNum($('#'+id).value)};
+  setManualTargets({kcal:v('g_k'),p:v('g_p'),c:v('g_c'),f:v('g_f')});
   closeSheet();render();
 }
 function goalsAuto(){
@@ -2298,7 +2316,7 @@ function viewFoodEdit(p){
   const dk=delKey('','',function(){const back=rmFood(safeId(e.id));goBackFromEntry();return back},t('food.entryRemoved'));
   const body=uiStack(
     '<div class="phead">'+foodIcon(e.name,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
-    uiField({id:'fe_q',label:t('food.entryAmount'),mode:'decimal',value:fnum(qty,2),oninput:'feCalc();uiDirty(this)'}),
+    fdPadField('fe_q',t('food.entryAmount'),fnum(qty,2),'feCalc();uiDirty(this)'),
     '<input type="hidden" id="fe_u" value="'+ui+'">'+
     (units.length>1?unitChips(units,ui,'fePickUnit'):''),
     '<div class="num fetot" id="fe_tot" role="status"></div>',
@@ -2438,8 +2456,7 @@ function rcList(){
   return RC.items.map(function(x,i){
     return'<div class="rcing"><span class="grow"><span class="nm">'+usr(x.name)+'</span>'+
       '<span class="tiny dim num">'+esc(t('food.kcalN',{n:fnum(x.per.kcal*x.g/100)}))+'</span></span>'+
-      '<input type="text" inputmode="decimal" autocomplete="off" id="rc_g'+i+'" maxlength="8" value="'+esc(fnum(x.g,1))+'" '+
-        'aria-label="'+esc(t('food.rcGramsOf',{name:x.name}))+'" oninput="rcGrams('+i+',this)">'+
+      uiPadField({id:'rc_g'+i,value:fnum(x.g,1),label:t('food.rcGramsOf',{name:x.name}),max:8,oninput:'rcGrams('+i+',this)',attrs:' data-selall'})+
       '<span class="tiny dim">'+esc(tr('г'))+'</span>'+
       '<button type="button" class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="rcDrop('+i+')">'+icon('trash',18)+'</button></div>';
   }).join('');
@@ -2523,8 +2540,8 @@ function viewRecipe(){
     '<div id="rc_ph">'+rcPhotoRow()+'</div><input type="file" id="rc_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onchange="rcPhotoFile(this)">',
     '<div id="rc_list" class="k-stack">'+rcList()+'</div>',
     uiBtn(t('food.rcAddIng'),'rcAdd()',''),
-    uiField({id:'rc_w',label:t('food.rcCooked'),mode:'decimal',value:RC.w,oninput:'rcEdited()'}),
-    uiField({id:'rc_s',label:t('food.rcServings'),mode:'numeric',value:RC.s,oninput:'rcEdited()'}),
+    fdPadField('rc_w',t('food.rcCooked'),RC.w,'rcEdited()'),
+    fdPadField('rc_s',t('food.rcServings'),RC.s,'rcEdited()'),
     '<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>')+
     '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"></div>';
   const bar=uiBtn(t('food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
@@ -2566,12 +2583,9 @@ function newFoodSheet(pre,note,marks){
   const portion=(NF.units||[]).find(function(u){return/^порція/.test(u.n)});
   sheet('<h3>'+(NF.name?'Свій продукт':'Новий продукт')+'</h3>'+(note||'<p class="tiny muted">Значення на 100 г.</p>')+
     '<label class="field" style="margin-top:10px"><span>Бренд і назва</span><input type="text" id="nf_n" maxlength="80" value="'+esc(NF.name||'')+'" placeholder="'+esc(t('food.namePh'))+'"></label>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Ккал</span><input type="text" inputmode="decimal" id="nf_k"'+mk('nf_k')+' value="'+v('kcal')+'"></label>'+
-    '<label class="field grow"><span>Білок, г</span><input type="text" inputmode="decimal" id="nf_p"'+mk('nf_p')+' value="'+v('p')+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Вуглеводи, г</span><input type="text" inputmode="decimal" id="nf_c"'+mk('nf_c')+' value="'+v('c')+'"></label>'+
-    '<label class="field grow"><span>Жири, г</span><input type="text" inputmode="decimal" id="nf_f"'+mk('nf_f')+' value="'+v('f')+'"></label></div>'+
-    '<div class="row" style="margin-top:10px"><label class="field grow"><span>Порція, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_s" value="'+(portion?fnum(portion.g):'')+'"></label>'+
-    '<label class="field grow"><span>1 шт, г (необовʼязково)</span><input type="text" inputmode="decimal" id="nf_u"></label></div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('nf_k',t('food.lblKcal'),v('kcal'),'',mk('nf_k'))+fdPadBox('nf_p',t('food.goalsP'),v('p'),'',mk('nf_p'))+'</div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('nf_c',t('food.goalsC'),v('c'),'',mk('nf_c'))+fdPadBox('nf_f',t('food.goalsF'),v('f'),'',mk('nf_f'))+'</div>'+
+    '<div class="row" style="margin-top:10px">'+fdPadBox('nf_s',t('food.nfServing'),portion?fnum(portion.g):'')+fdPadBox('nf_u',t('food.nfPiece'),'')+'</div>'+
     '<button class="btn block primary" style="margin-top:14px" onclick="saveNewFood()">Зберегти продукт</button>');
 }
 function saveNewFood(){
@@ -2592,7 +2606,7 @@ function saveNewFood(){
 
 function codeSheet(){
   sheet('<h3>Штрихкод</h3><label class="field"><span>Введи цифри з упаковки</span>'+
-    '<input type="number" id="bc" inputmode="numeric" placeholder="13 цифр зі штрихкоду"></label>'+
+    uiPadField({id:'bc',value:'',label:t('food.codePh'),max:14,attrs:' data-selall placeholder="'+esc(t('food.codePh'))+'"'})+'</label>'+
     '<button class="btn block primary" style="margin-top:12px" onclick="lookupCode($(\'#bc\').value)">Знайти</button>');
 }
 /* A barcode → its food. Asked of the person's own foods first, which needs
