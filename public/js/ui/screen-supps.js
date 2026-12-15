@@ -7,7 +7,7 @@ function suppCard(){
   const mine=suppMine();
   if(!mine.length)
     return'<div class="sectitle">'+esc(tr('Добавки'))+'</div><button class="card spempty" onclick="suppPick()">'+
-      '<span class="metic">'+icon('drop',20)+'</span><span class="grow"><b class="sm">'+esc(tr('Креатин, вітамін D, магній…'))+'</b>'+
+      '<span class="metic">'+icon('pill',20)+'</span><span class="grow"><b class="sm">'+esc(tr('Креатин, вітамін D, магній…'))+'</b>'+
       '<span class="tiny dim">'+esc(tr('Обери, що приймаєш — підкажу ідеальний час і нагадаю'))+'</span></span><i>›</i></button>';
   /* The screen's open day (screen-food.js): yesterday's ticks go on
      yesterday. A day ahead shows its plan, with nothing to tick yet. */

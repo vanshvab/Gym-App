@@ -19,9 +19,11 @@
    reminder's sound waits for the first one.
 
    Layer rule: UI only. */
-const SND_EVENTS=['rest','start','gym'];
-const SND_KINDS=['beep','bell','gong','wego','custom','none'];
-const SND_DEFAULT={rest:'beep',start:'none',gym:'wego'};
+/* 'water': a quiet plop on adding water, on by default (forwarded by Ivan, 15 Dec: «І якийсь звук можливо легенький
+   «пуньк» коли додаєш випиті мл?»; Ivan, of the proposal: «Це ок»). Switched on the water screen behind the gear. */
+const SND_EVENTS=['rest','start','gym','water'];
+const SND_KINDS=['beep','bell','gong','plop','wego','custom','none'];
+const SND_DEFAULT={rest:'beep',start:'none',gym:'wego',water:'plop'};
 const SND_MAX_BYTES=1024*1024, SND_MAX_SEC=10;
 let SNDAC=null, SNDWAIT=null;
 
@@ -54,7 +56,14 @@ function sndTone(a,f,d,at,partials,peak){
 const SND_SYNTH={
   beep:function(a,t){sndTone(a,988,0.6,t)},
   bell:function(a,t){sndTone(a,1318,1.6,t,[[1,1],[2.76,0.35],[5.4,0.15]],0.22)},
-  gong:function(a,t){sndTone(a,196,2.6,t,[[1,1],[1.48,0.5],[2.15,0.3],[3.9,0.12]],0.3)}
+  gong:function(a,t){sndTone(a,196,2.6,t,[[1,1],[1.48,0.5],[2.15,0.3],[3.9,0.12]],0.3)},
+  /* a drop: one sine swept up 420 → 1100 Hz in 60 ms, in at 5 ms to 0.16, gone by 140 ms */
+  plop:function(a,t){
+    const o=a.createOscillator(), g=a.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(420,t); o.frequency.exponentialRampToValueAtTime(1100,t+0.06);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+0.16);
+  }
 };
 const SNDBUF={};
 async function sndBuffer(kind){
@@ -130,8 +139,8 @@ function sndFile(){
 async function sndOwnLoad(){const r=await sndGet(SNDKEY);SNDOWN=r?{name:r.name,sec:r.sec}:null;return SNDOWN}
 
 /* ---------- the sheet ---------- */
-const SND_NAME={beep:()=>t('snd.k_beep'),bell:()=>t('snd.k_bell'),gong:()=>t('snd.k_gong'),wego:()=>t('snd.k_wego'),custom:()=>t('snd.k_custom'),none:()=>t('snd.k_none')};
-const SND_EVNAME={rest:()=>t('snd.ev_rest'),start:()=>t('snd.ev_start'),gym:()=>t('snd.ev_gym')};
+const SND_NAME={beep:()=>t('snd.k_beep'),bell:()=>t('snd.k_bell'),gong:()=>t('snd.k_gong'),plop:()=>t('snd.k_plop'),wego:()=>t('snd.k_wego'),custom:()=>t('snd.k_custom'),none:()=>t('snd.k_none')};
+const SND_EVNAME={rest:()=>t('snd.ev_rest'),start:()=>t('snd.ev_start'),gym:()=>t('snd.ev_gym'),water:()=>t('snd.ev_water')};
 function sndName(kind){return(SND_NAME[kind]||SND_NAME.beep)()}
 function soundsSheet(){
   SNDPICK=null;

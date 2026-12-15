@@ -65,7 +65,7 @@ function waterTap(ml,d){
   const from=waterShare(d), e=waterAdd(ml,d);
   if(!e){haptic('bad');return}
   WATER_FX={d:d,from:from,at:Date.now()};
-  haptic('tap');render();
+  haptic('tap');if(typeof sndPlay==='function')sndPlay('water');render();
   toast(t('water.added',{v:fmtNum(waterFrom(e.ml)),u:waterUnitName()}),{kind:'ok',icon:'drop',sub:waterFigText(d),
     action:{label:t('water.undo'),fn:function(){const f=waterShare(d);if(waterDrop(e.id)){WATER_FX={d:d,from:f,at:Date.now()};render()}}}});
 }
@@ -100,7 +100,9 @@ function viewWater(){
     waterGoalSource()==='default'?'<p class="whint">'+esc(t('water.aRoughFigureUntil'))+'</p>':'',
     /* on/off is the app's one switch row, as in Settings (Ivan, 14 Dec: «кнопки вимкнути трекер. Має бути як в
        налаштуваннях») */
-    '<div class="card setcard">'+switchRow(t('water.tracker'),waterOn(),'waterOnS')+'</div>')+'</div>';
+    '<div class="card setcard">'+switchRow(t('water.tracker'),waterOn(),'waterOnS')+
+      /* the plop on adding water (Ivan, 15 Dec: «Це ок»), on by default; a value either way (sounds.js) */
+      switchRow(t('water.sound'),sndChoice('water')!=='none','waterSoundS',{sub:t('water.soundSub')})+'</div>')+'</div>';
   return uiScreen({title:t('water.water'),body:'<div class="wscr">'+settings+'</div>',
     bar:uiBtn(t('water.save'),'waterSave()','primary k-idle',' data-save')});
 }
@@ -123,6 +125,13 @@ function waterSave(){
 }
 /* The switch: off asks first, exactly as the old button did; on (the screen can be open with the tracker off, from a
    kept draft) switches it back at once. Both store a value through setWaterOn → save(). */
+/* The sound's switch: 'plop' or 'none', stored as a value in settings.sounds (synced with the settings). Switching
+   it on plays it once, inside the tap, so the person hears what was switched on. */
+function waterSoundS(v){
+  const s=Object.assign({},ST.settings.sounds||{}); s.water=v==='1'?'plop':'none'; ST.settings.sounds=s; save();
+  if(v==='1')sndPlay('water');
+  render();
+}
 function waterOnS(v){if(v==='1'){setWaterOn(true);render()}else waterOffAsk()}
 function waterOffAsk(){
   confirmSheet(t('water.switchTheWaterTracker'),t('water.theRecordsStayThe'),
