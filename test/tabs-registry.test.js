@@ -32,7 +32,10 @@ const RESTORE={train:['train',null],food:['food',null],strat:['strat',null],prog
   crew:['me','crew'],nonsense:['train',null]};
 
 (async function(){
-  const P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844}}});
+  /* The classic table (the one written out above): since 14 Dec the new design is everyone's
+     default, so the classic is the person's switch off — newDesignAll: never moved back on a reload. */
+  const P=await boot({lang:'uk',seed:'lifter',page:{viewport:{width:390,height:844}},
+    state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page;
   try{

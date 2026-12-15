@@ -44,13 +44,15 @@ const TABS_NEW=[
   {id:'me',    label:'nd.tabMore',  icon:'more',  area:'more',  root:function(){return viewMe()},       bar:true,  swipe:true,  desk:true, restore:true, badge:true, caption:true},
   {id:'crew',  label:'Друзі',       icon:'crew',  area:'more',  root:function(){return viewCrew()},     bar:false, swipe:false, desk:true, restore:false}
 ];
-/* The live table every reader uses. It holds the classic rows until the person
-   turns the new design on; tabsApply() swaps the rows in place, so no reader
+/* The live table every reader uses. It holds the classic rows until the first
+   render() asks ndOn(); tabsApply() swaps the rows in place, so no reader
    keeps a stale copy. */
 const TABS=TABS_CLASSIC.slice();
-/* Whether the new design is on: a setting the person switches (false when never
-   touched — the app looks exactly as before). */
-function ndOn(){return !!(typeof ST!=='undefined'&&ST.settings&&ST.settings.newDesign===true)}
+/* Whether the new design is on. It is everyone's design (Ivan, 14 Dec: "Він вже
+   має бути у всіх"): on unless the person switched it off — a stored false. A
+   false kept from the days it was opt-in is moved once where state arrives
+   (ndMoveAll, app.js); a read never writes. */
+function ndOn(){return !!(typeof ST!=='undefined'&&ST.settings&&ST.settings.newDesign!==false)}
 /* The rows for the setting, and a tab that no longer exists is resolved:
    Strategy becomes Food, Health becomes the cold tab.
    Called at the start of every render(); does nothing when nothing changed. */

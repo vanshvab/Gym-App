@@ -361,11 +361,15 @@ const CONTROLS=[
    do:"soundsSheet();sndEvent('rest');sndPick('rest','gong');closeSheet()",
    read:"(ST.settings.sounds||{}).rest"},
 
-  /* the new design (beta): the switch in Settings, and the three switches above its tabs */
+  /* the new design: the switch in Settings, and the three switches above its tabs. On for
+     everyone since 14 Dec (Ivan: "Він вже має бути у всіх"), so the person first goes back
+     to the classic design and then switches it on again on the Settings switch: the value
+     read back is the stored true, not a missing field. The way back (off) across a reload
+     is held by test/new-design-everyone.test.js. */
   {name:'the new design switched on in Settings',
-   do:"setSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
+   do:"setNdS('0');closeSheet();setSheet();document.querySelector('#p_nd [onclick]').click();closeSheet()",
    read:"({s:ST.settings.newDesign,on:ndOn()})",
-   also:x=>is(x.on,true,'the getter did not read the stored switch')},
+   also:x=>{is(x.s,true,'the switch did not store its value');is(x.on,true,'the getter did not read the stored switch')}},
   {name:'Sport on Bike, tapped on its switch',
    do:"NAV=[];TAB='train';render();document.querySelectorAll('.k-seg [role=tab]')[1].click()",
    read:"({v:viewOf('sport.scope',''),g:scopeOf('sport.scope',SPORT_SCOPES,'gym')})",

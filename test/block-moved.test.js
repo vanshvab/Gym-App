@@ -179,7 +179,9 @@ async function bootBlocks(){
   await pg.addScriptTag({path:path.join(__dirname,'fixture-lifter.js')});
   const seeded=await pg.evaluate(function(){
     let x=20261207;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648};
-    seedDemo();save();return ST.sessions.length});
+    /* The blocks moved inside the classic design: the person's switch off (the new design is
+       everyone's default since 14 Dec; newDesignAll — the choice was made after that move). */
+    seedDemo();ST.settings.newDesign=false;ST.settings.newDesignAll=1;save();return ST.sessions.length});
   must(seeded>0,'the lifter fixture seeded no sessions');
   await pg.addScriptTag({content:'window.__READ='+READ.toString()+';window.__DIFF='+DIFF.toString()});
   await pg.evaluate('('+STATE.toString()+')('+JSON.stringify({garmin})+')');

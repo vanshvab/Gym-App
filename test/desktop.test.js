@@ -104,7 +104,10 @@ async function closeAll(P){await P.page.evaluate(()=>{if(typeof closeSheet==='fu
 
   /* ---- 2–6. wide screens ---- */
   for(const [w,h] of [[768,1024],[1024,768],[1440,900],[1920,1080]])for(const lang of ['uk','en']){
-    const P=await boot({lang,seed:'lifter',clock:'2026-12-07T10:00:00',page:{viewport:{width:w,height:h},reducedMotion:'reduce'}});
+    /* The classic tabs (Strategy among them) — the design this layer was cut for; the new design is
+       everyone's default since 14 Dec, so the classic one is the person's switch turned off. */
+    const P=await boot({lang,seed:'lifter',clock:'2026-12-07T10:00:00',page:{viewport:{width:w,height:h},reducedMotion:'reduce'},
+      state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
     const pg=P.page, at=w+' '+lang;
     await go(P,"NAV=[];TAB='train'");
 

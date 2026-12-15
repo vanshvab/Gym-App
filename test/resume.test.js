@@ -18,7 +18,11 @@ function t(n,f){return Promise.resolve().then(f).then(function(){console.log('PA
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error(m+': got '+x+', expected '+y)}
 
 (async function(){
-  const P=await boot({lang:'uk',seed:'lifter',clock:new Date(T0).toISOString(),page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'}});
+  /* The classic design, whose cold tab is the gym: the new design is everyone's default since
+     14 Dec and its cold tab (Health) is held by test/resume-tabs.test.js. newDesignAll: the
+     person's own switch, never moved back on a reload. */
+  const P=await boot({lang:'uk',seed:'lifter',clock:new Date(T0).toISOString(),page:{viewport:{width:390,height:664},timezoneId:'Europe/Oslo'},
+    state:'ST.settings.newDesign=false;ST.settings.newDesignAll=1;'});
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=P.page;
   let clock=T0;
