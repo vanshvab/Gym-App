@@ -62,7 +62,22 @@ let deps={};try{deps=JSON.parse(fs.readFileSync(DEPS,'utf8'))}catch(e){}
 let fns={};try{fns=JSON.parse(fs.readFileSync(FNS,'utf8'))}catch(e){}
 let known={};try{known=JSON.parse(fs.readFileSync(CACHE,'utf8'))}catch(e){}
 const affected=(t,changed,d)=>impact.affected(t,changed,d,fns[t]);
-if(require.main!==module){module.exports={affected,verdict,parseTrace,timeoutFor};return}
+/* What a failed file prints: its own output, the last FAIL_TAIL lines of it
+   whole. A filter on "FAIL|Error" kept "page.tap: Timeout 30000ms exceeded"
+   and dropped Playwright's call log under it, the lines that name the element
+   it waited for (PR #71, shard 5/6), so no red run said why. Indented, so no
+   line of a test's output can pass for this runner's own FAILED or summary
+   line (scripts/ci-run-shard.sh reads both). On GitHub it is a fold under the
+   FAILED line. */
+const FAIL_TAIL=200;
+function failReport(r,gh){
+  const all=String(r.out||'').replace(/\s+$/,'').split('\n');
+  const tail=all.slice(-FAIL_TAIL), cut=all.length-tail.length;
+  const body=(cut>0?['('+cut+' earlier lines not shown)']:[]).concat(tail).map(l=>'    '+l);
+  const head='FAILED '+r.file+' | '+r.line;
+  return(gh?[head,'::group::output of '+r.file,...body,'::endgroup::']:[head,...body]).join('\n');
+}
+if(require.main!==module){module.exports={affected,verdict,parseTrace,timeoutFor,failReport,FAIL_TAIL};return}
 const ALL=fs.readdirSync(path.join(ROOT,'test')).filter(f=>f.endsWith('.test.js')).map(f=>'test/'+f);
 let files=process.argv.slice(2);
 if(files[0]==='--changed'){
@@ -206,10 +221,7 @@ function runOne(file){
   const bad=results.filter(r=>!r.ok);
   /* For the merge queue (scripts/ship-queue.js): which files failed, and how. */
   if(process.env.FAILED_OUT)try{fs.writeFileSync(process.env.FAILED_OUT,JSON.stringify(bad.map(r=>({file:r.file,line:r.line,out:r.out.split('\n').slice(-40).join('\n')}))))}catch(e){}
-  for(const r of bad){
-    console.log('FAILED '+r.file+' | '+r.line);
-    console.log(r.out.split('\n').filter(l=>/^FAIL|Error|ASSUMPTION|timed out/.test(l)).slice(0,8).map(l=>'    '+l).join('\n'));
-  }
+  for(const r of bad)console.log(failReport(r,!!process.env.GITHUB_ACTIONS));
   console.log(`${results.length} test files, ${results.length-bad.length} passed, ${bad.length} failed — ${Math.round((Date.now()-t0)/1000)} s with ${JOBS} at a time`);
   process.exit(bad.length?1:0);
 })();

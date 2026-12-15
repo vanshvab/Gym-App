@@ -52,12 +52,14 @@ function viewMe(){
     /* new design: the tile moves to Analytics · Overall → «Усі активності» (Ivan, 11 Dec; ia.md 7 №3) */
     nd?null:['heart','Активності',actsSub(),"go('acts')"],
     ['person','Зал і стан',inj?'Травм: '+inj:'Що обходити','gymSheet()'],
+    /* the cycle, one tap to all of it (Ivan, 14 Dec: "Може є сенс додати в more?"); its own icon, the ring */
+    (typeof cycleMoreTile==='function'?cycleMoreTile():null),
     ['trendUp','Мої межі',lp?t('learn.props',{n:lp}):t('learn.tile'),"go('learn')",lp],
     /* new design: becomes the row «Імпорт і експорт» of More · Data below (Ivan, 11 Dec; ia.md 7 №3) */
     nd?null:['download','Імпорт і дані','Перенести, копія','dataSheet()']
   ].filter(Boolean);
   h+='<div class="metiles">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
-    '<span class="metic">'+icon(ic,20)+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+    '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
   if(nd)h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   if(!nd)h+=historyStrip();
   return h;
@@ -187,7 +189,7 @@ function setSheet(){
   /* Asked only of someone it can concern; the answer is already intimate. */
   h+=sec('Приватне')+'<div class="card setcard">'+(typeof consentRows==='function'?consentRows():'')+(typeof researchRow==='function'?researchRow():'')+
     (SEX()==='m'?'':pillRow('Менструальний цикл',[['1','Є цикл'],['0','Немає циклу']],cycleAsked()?(hasCycle()?'1':'0'):'','setCycleS'))+
-    (SEX()!=='m'&&hasCycle()?'<p class="tiny dim" style="margin:8px 0 0">Від цього залежить вікно, за яким рахуються витрати. Календар циклу — плитка в «Стратегії».</p>':'')+'</div>';
+    (SEX()!=='m'&&hasCycle()&&typeof cycleWhereNote==='function'?'<p class="tiny dim" style="margin:8px 0 0">'+esc(cycleWhereNote())+'</p>'+cycleSettingsLink():'')+'</div>';
   if(signedIn())h+='<button class="btn block ghost danger" style="margin-top:22px" onclick="signOutAsk()">'+esc(tr('Вийти з акаунта'))+'</button>';
   /* Deleting the account sits right under signing out, where App Store review
      and a person both look for it (ui/screen-erase.js). */

@@ -1,0 +1,341 @@
+/* Analytics › Gym › Trend and Progress by exercise, as Ivan approved them on 14 Dec
+   («Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»).
+
+   On Ivan's real Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv, 1 May 2025 – 6 May 2026), the page's
+   clock frozen the day after his last workout, so every number is fixed:
+
+   - the headline's number and its change against the week before, and the dashed average, equal what is
+     counted straight off the CSV here in Node (working sets: every row that is not a warm-up and has reps,
+     a time or a distance; volume: kg × reps of those rows; weeks start on Monday) — never off the screen's
+     own selectors;
+   - the record dots are liftNewBests, read in one pass (trdRecords): the pass equals the one-call-at-a-time
+     function for every session of the year;
+   - the finger on the chart: dragged sideways, the reading snaps to the column under the finger (the column
+     hit area the browser finds at that point), the chart does not move, the headline keeps its height, and
+     a tap on the column being read puts the headline back;
+   - a week with sets and no RIR on the stimulating-reps chart has no number: "—", an outlined stub, not 0;
+   - the bars rise when the card appears and stand still under reduce-motion;
+   - Progress by exercise, the three things Ivan saw on screen: a bodyweight lift said "0 kg"; a verdict did
+     not say what date it was as of; every read lift said "· 6 sessions", which is the rule's constant.
+
+   Through test/probe.js on the iPhone 13 viewport, with touch. */
+const fs=require('fs'),path=require('path');
+const {boot,must}=require('./probe.js');
+let pass=0,fail=0;
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+function eq(a,b,m){if(a!==b)throw new Error((m||'')+': got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
+
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CLOCK='2026-05-07T12:00:00';                 // the Thursday after his last workout (Wed 6 May 2026)
+const TODAY='2026-05-07';
+
+/* ---- the CSV, read here and nowhere else ---- */
+function parseCSV(s){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}
+    else if(c!=='\r')f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const dayOf=s=>{const m=s.match(/^(\d{1,2}) (\w{3}) (\d{4})/);return m[3]+'-'+pad(MON.indexOf(m[2])+1)+'-'+pad(+m[1])};
+const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const monday=d=>{const x=new Date(d+'T12:00:00Z');return addD(d,-((x.getUTCDay()+6)%7))};
+const [H,...R]=parseCSV(CSV).filter(r=>r.length>5), col=k=>H.indexOf(k);
+const SETS=R.map(r=>({sess:r[col('title')]+'|'+r[col('start_time')],date:dayOf(r[col('start_time')]),type:r[col('set_type')],
+  w:+r[col('weight_kg')]||0,reps:+r[col('reps')]||0,sec:+r[col('duration_seconds')]||0,km:+r[col('distance_km')]||0,rpe:r[col('rpe')]}))
+  .filter(x=>x.type!=='warmup'&&(x.reps>0||x.sec>0||x.km>0));
+/* a week (Monday a, a+7) in the CSV's own numbers */
+function csvWeek(a){
+  const b=addD(a,7), s=SETS.filter(x=>x.date>=a&&x.date<b);
+  return{sets:s.length,vol:s.reduce((v,x)=>v+x.w*x.reps,0),rated:s.filter(x=>x.rpe!=='').length,sessions:new Set(s.map(x=>x.sess)).size};
+}
+
+(async function(){
+  const P=await boot({lang:'en',seed:'lifter',clock:CLOCK,page:{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}});
+  if(!P){console.log('SKIP: playwright is not installed here');process.exit(0)}
+  const pg=P.page;
+  const n=await pg.evaluate(csv=>{ST.sessions=[];hevyImport(csv);ST.settings.newDesign=true;ST.settings.exProgAll=true;
+    viewSet('prog.exOpen',1);viewSet('prog.period','12w');viewSet('prog.metric','sets');viewSet('stats.scope','gym');save();
+    if(typeof closeSheet==='function')closeSheet();return ST.sessions.length},CSV);
+  must(n===145,'the real history is not in: '+n+' sessions');
+  must(await pg.evaluate(()=>today())===TODAY,'the page clock is not '+TODAY);
+  must(await pg.evaluate(()=>weekStart('2026-05-07'))==='2026-05-04','weeks do not start on Monday here');
+  await P.screen("TAB='prog';NAV=[]",'#progtrend .tndchart');
+  const CUR=monday(TODAY);
+
+  /* The import marks a value nobody lifts (81 reps of 8 kg in May 2025) as odd and shows it for checking; such a set
+     is in the CSV and not a working set. The two counts differ by exactly those, and the weeks read below have none. */
+  let ODD={};
+  await t('precondition: the CSV read here and the import count the same working sets, week by week, over the year',async()=>{
+    const bad=[];
+    for(let i=0;i<53;i++){const a=addD(CUR,-7*i), x=csvWeek(a);
+      const y=await pg.evaluate(a=>{const b=addDays(a,7),ss=ST.sessions.filter(s=>s.date>=a&&s.date<b);
+        let odd=0;ss.forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{if(x.odd&&!x.warm)odd++})));return{n:countSets(ss),odd}},a);
+      if(y.odd)ODD[a]=y.odd;
+      if(x.sets!==y.n+y.odd)bad.push(a+' csv '+x.sets+' app '+y.n+' + '+y.odd+' odd')}
+    ok(!bad.length,'weeks differ: '+bad.join('; '));
+    ok(Object.keys(ODD).every(a=>a<addD(CUR,-7*26)),'a flagged set falls inside the half year read below: '+JSON.stringify(ODD));
+  });
+
+  await t('12 wk, sets: the headline is this week\'s sets and its change against last week, from the CSV',async()=>{
+    const now=csvWeek(CUR), prev=csvWeek(addD(CUR,-7));
+    ok(now.sets>0&&now.sessions>0,'precondition: this week has workouts in the CSV');
+    const h=await pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndhead');
+      const l=e.querySelector('.tndline .tnddl');return{big:e.querySelector('.tndbig b').textContent,line:l.textContent,cls:l.className,when:e.querySelector('.tndwhen').textContent}});
+    eq(h.big,String(now.sets),'the big number');
+    eq(h.when,'This week','the headline names the week');
+    const d=now.sets-prev.sets;
+    ok(d!==0,'precondition: the two weeks differ ('+now.sets+' / '+prev.sets+')');
+    ok(h.line.indexOf(String(Math.abs(d)))>=0,'the line "'+h.line+'" does not carry the change '+Math.abs(d));
+    ok(/\bok\b/.test(h.cls)===(d>0)&&/\bwarn\b/.test(h.cls)===(d<0),'the change is coloured '+h.cls+' for '+d);
+    ok((d>0?/▲/:/▼/).test(h.line),'the arrow does not point the way of '+d+': '+h.line);
+  });
+
+  await t('12 wk, sets: the dashed average is the mean of the 11 finished weeks, from the CSV',async()=>{
+    let s=0;for(let i=1;i<=11;i++)s+=csvWeek(addD(CUR,-7*i)).sets;
+    const want=String(Math.round(s/11));
+    const got=await pg.evaluate(()=>document.querySelector('#progtrend .tndavgv').textContent);
+    eq(got,want,'the average ('+s+' sets / 11 weeks)');
+  });
+
+  await t('6 mo, volume: the headline, its change and the average are the CSV\'s kg × reps',async()=>{
+    await P.screen("viewSet('prog.period','6m');viewSet('prog.metric','vol');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const now=csvWeek(CUR), prev=csvWeek(addD(CUR,-7));
+    let s=0;for(let i=1;i<=25;i++)s+=csvWeek(addD(CUR,-7*i)).vol;
+    const r=await pg.evaluate(()=>({big:document.querySelector('#progtrend .tndbig').textContent,line:document.querySelector('#progtrend .tndline .tnddl').textContent,
+      avg:document.querySelector('#progtrend .tndavgv').textContent}));
+    const big=now.vol>=10000?(Math.round(now.vol/100)/10).toLocaleString('en-US')+'t':Math.round(now.vol).toLocaleString('en-US')+'kg';
+    eq(r.big.replace(/[\s,  ]/g,''),big.replace(/,/g,''),'this week\'s volume');
+    const d=Math.round(now.vol-prev.vol), dk=Math.abs(d)>=10000?String(Math.round(Math.abs(d)/100)/10):String(Math.abs(d));
+    ok(r.line.replace(/[\s,  ]/g,'').indexOf(dk)>=0,'the change '+d+' kg is not in "'+r.line+'"');
+    const avg=s/25, want=avg>=1000?String(Math.round(avg)/1000):String(Math.round(avg));
+    /* the axis writes a thousand kg as 1 (tonnes); the label keeps the app's own number format */
+    const got=r.avg.replace(/[\s,  ]/g,'');
+    ok(Math.abs(parseFloat(got)-(avg>=1000?Math.round(avg)/1000:Math.round(avg)))<0.05,'the average '+got+' against '+want+' (mean of 25 finished weeks)');
+  });
+
+  /* Every column read in turn, as the finger reads it: its own number and its change against the column before
+     (the first one against the week before the chart), from the CSV; and one headline height for all of them, on
+     the sets chart and on the stimulating-reps one, where a week with no RIR writes a longer line. */
+  await t('12 wk: every column read out says its week\'s sets and the change against the week before, from the CSV; the headline never changes height',async()=>{
+    await P.screen("viewSet('prog.period','12w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    const got=await pg.evaluate(()=>{const c=document.querySelector('#progtrend'),st=trdState(c),o=[];
+      for(let i=1;i<st.rows.length;i++){trdShow(c,i);const h=c.querySelector('.tndhead'),l=h.querySelector('.tndline .tnddl');
+        o.push({a:st.rows[i].a,big:h.querySelector('.tndbig b').textContent,line:l.textContent,cls:l.className,h:h.getBoundingClientRect().height})}
+      trdShow(c,null);return o});
+    eq(got.length,12,'columns');
+    let moved=0;
+    got.forEach(g=>{
+      const now=csvWeek(g.a).sets, d=now-csvWeek(addD(g.a,-7)).sets;
+      eq(g.big,String(now),'the week of '+g.a);
+      if(!d)ok(!/[▲▼]/.test(g.line)&&!/\b(ok|warn)\b/.test(g.cls),'the week of '+g.a+' did not change and says "'+g.line+'"');
+      else{ok((d>0?/▲/:/▼/).test(g.line)&&g.line.indexOf(String(Math.abs(d)))>=0,'the week of '+g.a+': change '+d+', the line says "'+g.line+'"');
+        ok(/\b(ok|warn)\b/.test(g.cls)&&g.cls.indexOf(d>0?'ok':'warn')>=0,'the week of '+g.a+' is coloured '+g.cls);moved++}
+    });
+    ok(moved>=4,'precondition: weeks that changed ('+moved+')');
+    ok(new Set(got.map(g=>g.h.toFixed(1))).size===1,'the headline height moved: '+[...new Set(got.map(g=>g.h.toFixed(1)))].join(', '));
+    const stim=await pg.evaluate(()=>{viewSet('prog.metric','stim');uiRedraw('progtrend',progTrendHTML());
+      const c=document.querySelector('#progtrend'),st=trdState(c),o=[];
+      for(let i=1;i<st.rows.length;i++){trdShow(c,i);o.push(c.querySelector('.tndhead').getBoundingClientRect().height)}
+      trdShow(c,null);viewSet('prog.metric','sets');return o});
+    ok(new Set(stim.map(h=>h.toFixed(1))).size===1,'stimulating reps: the headline height moved: '+[...new Set(stim.map(h=>h.toFixed(1)))].join(', '));
+  });
+
+  await t('every record dot: one pass over the year says what liftNewBests says for each session',async()=>{
+    const r=await pg.evaluate(()=>{
+      const fast=trdRecords(), bad=[];let total=0;
+      ST.sessions.forEach(s=>{const ids=[...new Set((s.entries||[]).map(e=>e.exId).filter(Boolean))];
+        ids.forEach(id=>{const slow=liftNewBests(id,s).length, f=((fast[s.id]||[]).find(x=>x.exId===id)||{n:0}).n;total+=slow;
+          if(slow!==f)bad.push(s.date+' '+id+' slow '+slow+' fast '+f)})});
+      return{bad:bad.slice(0,5),nb:bad.length,total};
+    });
+    ok(r.total>20,'precondition: the year has records ('+r.total+')');
+    ok(!r.nb,r.nb+' sessions differ: '+r.bad.join('; '));
+    /* the chart asks only for its period (trdRecords(first day)): every session from that day on says the same */
+    const p=await pg.evaluate(()=>{const all=trdRecords(),bad=[];let n=0;
+      ['2026-02-09','2025-11-03','2025-05-01'].forEach(since=>{const part=trdRecords(since);
+        ST.sessions.filter(s=>s.date>=since).forEach(s=>{const a=JSON.stringify(all[s.id]||[]),b=JSON.stringify(part[s.id]||[]);if(a!=='[]')n++;if(a!==b)bad.push(since+' '+s.date+' '+a+' / '+b)})});
+      return{bad:bad.slice(0,5),nb:bad.length,n}});
+    ok(p.n>20,'precondition: sessions with records inside the periods ('+p.n+')');
+    ok(!p.nb,p.nb+' differ when only the period is asked: '+p.bad.join('; '));
+  });
+
+  /* ---- the finger ---- */
+  await P.screen("viewSet('prog.period','12w');viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+  await pg.evaluate(()=>{const e=document.querySelector('#progtrend .tndchart');window.scrollTo({top:e.getBoundingClientRect().top+scrollY-260,behavior:'instant'})});
+  await pg.waitForTimeout(150);
+  const cdp=await pg.context().newCDPSession(pg);
+  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  const look=()=>pg.evaluate(()=>{const c=document.querySelector('#progtrend'),svg=c.querySelector('.tndchart'),h=c.querySelector('.tndhead'),r=c.querySelector('.tndrule');
+    return{svgTop:svg.getBoundingClientRect().top,headH:h.getBoundingClientRect().height,when:h.querySelector('.tndwhen').textContent,big:h.querySelector('.tndbig b').textContent,
+      rule:r.style.transform,vis:r.classList.contains('vis'),on:[...svg.querySelectorAll('.tndbar.on,.tndtick.on,.tndnorir.on')].length,
+      sel:c.__trd?c.__trd.sel:null}});
+  /* the column whose hit area is under (x, y), as the browser finds it */
+  const under=(x,y)=>pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&e.classList.contains('tndhit')?+e.dataset.i:null},[x,y]);
+  const cols=await pg.evaluate(()=>[...document.querySelectorAll('#progtrend .tndhit')].map(h=>{const r=h.getBoundingClientRect();return{i:+h.dataset.i,l:r.left,w:r.width,y:r.top+r.height*0.6}}));
+
+  await t('the finger: dragged sideways the reading snaps to the column under it; the chart stays put; the headline keeps its height',async()=>{
+    eq(cols.length,12,'12 columns for 12 weeks');
+    const before=await look();
+    const y=cols[0].y;
+    await touch('touchStart',cols[1].l+cols[1].w/2,y);
+    const seen=[];
+    /* across six columns, landing at different places inside each: near its left edge, its middle, near its right edge */
+    for(const [k,f] of [[2,.15],[3,.5],[4,.85],[5,.5],[6,.05],[7,.95]]){
+      const x=cols[k].l+cols[k].w*f;
+      await touch('touchMove',x,y);await pg.waitForTimeout(40);
+      const want=await under(x,y), s=await look();
+      ok(want===cols[k].i,'precondition: the browser finds column '+cols[k].i+' at that point, not '+want);
+      eq(s.sel,want,'the column read at '+Math.round(f*100)+'% of column '+want);
+      ok(Math.abs(s.svgTop-before.svgTop)<0.5,'the chart moved '+(s.svgTop-before.svgTop)+' px');
+      ok(Math.abs(s.headH-before.headH)<0.5,'the headline changed height by '+(s.headH-before.headH)+' px');
+      ok(s.vis&&s.on===1,'one column lit and the reading line shown');
+      const mid=cols[k].l+cols[k].w/2, svgL=await pg.evaluate(()=>document.querySelector('#progtrend .tndchart').getBoundingClientRect());
+      const rx=parseFloat(s.rule.match(/translateX\(([-\d.]+)px\)/)[1])*svgL.width/320+svgL.left;
+      ok(Math.abs(rx-mid)<1,'the reading line stands at '+rx.toFixed(1)+', the column\'s middle is '+mid.toFixed(1));
+      seen.push(s.when);
+    }
+    await touch('touchEnd');
+    ok(new Set(seen).size===6,'six columns gave six readings: '+seen.join(' | '));
+    /* what it says for the last one read is that week's sets in the CSV */
+    const a=await pg.evaluate(i=>document.querySelector('#progtrend').__trd.rows[i].a,cols[7].i);
+    eq((await look()).big,String(csvWeek(a).sets),'the week of '+a+' read under the finger');
+  });
+
+  await t('the finger: a tap on the column being read puts the headline back',async()=>{
+    const s0=await look(), k=7;
+    await pg.waitForTimeout(700);
+    await pg.touchscreen.tap(cols[k].l+cols[k].w/2,cols[k].y);await pg.waitForTimeout(80);
+    const s1=await look();
+    eq(s1.sel,null,'still reading a column');
+    eq(s1.when,'This week','the headline is back');
+    ok(!s1.vis,'the reading line is still shown');
+    ok(s0.when!==s1.when,'precondition: it was reading another week');
+  });
+
+  await t('the chart is one control: the arrows step through the weeks, Enter puts the headline back, the spoken value follows',async()=>{
+    const r=await pg.evaluate(()=>{const svg=document.querySelector('#progtrend .tndchart');
+      const r=svg.getBoundingClientRect();return{role:svg.getAttribute('role'),w:r.width,h:r.height,hits:[...document.querySelectorAll('#progtrend .tndchart [role=button],#progtrend .tndchart [onclick]')].length}});
+    eq(r.role,'slider','the chart\'s role');
+    ok(Math.min(r.w,r.h)>=44,'the chart is '+r.w+' × '+r.h);
+    eq(r.hits,0,'single columns are buttons again (each is 21 px wide)');
+    await pg.focus('#progtrend .tndchart');
+    const now=await pg.evaluate(()=>+document.querySelector('#progtrend .tndchart').getAttribute('aria-valuenow'));
+    await pg.keyboard.press('ArrowLeft');await pg.keyboard.press('ArrowLeft');
+    const a=await pg.evaluate(()=>{const svg=document.querySelector('#progtrend .tndchart'),c=document.querySelector('#progtrend');
+      return{sel:c.__trd.sel,now:+svg.getAttribute('aria-valuenow'),txt:svg.getAttribute('aria-valuetext'),when:c.querySelector('.tndwhen').textContent,wk:c.__trd.rows[c.__trd.sel].a}});
+    eq(a.sel,now-2,'two steps left of the headline\'s column');
+    eq(a.now,a.sel,'aria-valuenow');
+    ok(a.txt.indexOf(String(csvWeek(a.wk).sets))>=0&&a.txt.indexOf(a.when.split(' ')[0])>=0,'the spoken value "'+a.txt+'" is not that week ('+a.when+', '+csvWeek(a.wk).sets+' sets)');
+    await pg.keyboard.press('Home');eq(await pg.evaluate(()=>document.querySelector('#progtrend').__trd.sel),1,'Home');
+    await pg.keyboard.press('Enter');eq((await look()).sel,null,'Enter');
+    eq((await look()).when,'This week','the headline is back');
+    /* a mouse: a click reads the column under it, a second click on it puts the headline back */
+    await pg.waitForTimeout(700);
+    const c5=await pg.evaluate(()=>{const r=document.querySelector('#progtrend .tndhit[data-i="5"]').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});
+    await pg.mouse.click(c5[0],c5[1]);eq((await look()).sel,5,'a click on column 5');
+    await pg.mouse.click(c5[0],c5[1]);eq((await look()).sel,null,'a second click on it');
+  });
+
+  await t('stimulating reps: a week with sets and no RIR is "—" and an outlined stub, never a zero',async()=>{
+    await P.screen("viewSet('prog.period','1y');viewSet('prog.period','6m');viewSet('prog.metric','stim');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    let a=null;for(let i=25;i>=1&&!a;i--){const w=addD(CUR,-7*i),x=csvWeek(w);if(x.sets>0&&!x.rated)a=w}
+    ok(a,'precondition: the CSV has a week with sets and no RPE in the last half year');
+    const r=await pg.evaluate(a=>{const c=document.querySelector('#progtrend'),rows=trdState(c).rows,i=rows.findIndex(r=>r.a===a);
+      const h=c.querySelector('.tndhit[data-i="'+i+'"]');trdShow(c,i);
+      const hx=+h.getAttribute('x')+(+h.getAttribute('width'))/2, at=q=>[...c.querySelectorAll(q)].some(b=>Math.abs(+b.getAttribute('x')+(+b.getAttribute('width'))/2-hx)<0.6);
+      return{i,big:c.querySelector('.tndbig b').textContent,stub:at('.tndnorir'),bar:at('.tndbar'),lab:c.querySelector('.tndchart').getAttribute('aria-valuetext')}},a);
+    ok(r.i>0,'the week of '+a+' is not a column');
+    eq(r.big,'—','the headline for '+a);
+    ok(r.stub&&!r.bar,'the column is not an outlined stub ('+JSON.stringify(r)+')');
+    ok(/no RIR/i.test(r.lab),'its spoken name does not say there is no RIR: '+r.lab);
+  });
+
+  await t('the bars rise when the card appears; under reduce-motion they stand still',async()=>{
+    await P.screen("viewSet('prog.metric','sets');TAB='prog';NAV=[]",'#progtrend .tndchart');
+    eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('#progtrend .tndbar')).animationName),'tndrise','the animation');
+    await pg.emulateMedia({reducedMotion:'reduce'});
+    eq(await pg.evaluate(()=>getComputedStyle(document.querySelector('#progtrend .tndbar')).animationName),'none','the animation under reduce-motion');
+    await pg.emulateMedia({reducedMotion:'no-preference'});
+  });
+
+  /* ---- Progress by exercise ---- */
+  await P.screen("ST.settings.exProgAll=true;viewSet('prog.exOpen',1);TAB='prog';NAV=[]",'#progex .pxprow');
+  const ROWS=await pg.evaluate(()=>[...document.querySelectorAll('#progex .pxprow')].map(e=>{const id=e.dataset.ex,B=liftBests(id);
+    let last='';ST.sessions.forEach(s=>{if((s.entries||[]).some(en=>en.exId===id&&(en.sets||[]).some(isWork))&&s.date>last)last=s.date});
+    return{id,name:e.querySelector('.nm').textContent,dir:e.closest('[data-dir]').dataset.dir,bw:!!(B.real&&B.real.w===0),text:e.textContent,line:e.querySelector('.pxpl .num').textContent,last,lastD:fmtD(last)}}));
+
+  await t('a bodyweight lift never says "0 kg" (Ivan saw "Dip · 0 kg × 15")',async()=>{
+    const bw=ROWS.filter(r=>r.bw);
+    ok(bw.length>0,'precondition: a bodyweight lift is on the list');
+    const bad=bw.filter(r=>/(^|[^\d.,])0 ?kg/.test(r.text));
+    ok(!bad.length,'"0 kg" on '+bad.map(r=>r.name+': '+r.text.slice(0,80)).join(' | '));
+  });
+
+  await t('every verdict says the date it is as of: the last session of that lift',async()=>{
+    const read=ROWS.filter(r=>r.dir!=='new');
+    ok(read.length>=3,'precondition: lifts the rule reads ('+read.length+')');
+    const bad=read.filter(r=>r.line.indexOf(r.lastD)<0);
+    ok(!bad.length,bad.map(r=>r.name+': "'+r.line+'" has no '+r.lastD).join(' | '));
+  });
+
+  await t('no lift says the rule\'s constant "· 6 sessions"',async()=>{
+    /* the phrase the old row printed, "{n} sessions" at the rule's constant (the key went with it, 14 Dec) */
+    const six=(await pg.evaluate(()=>LIFT_MIN))+' sessions';
+    /* a lift still short of the rule says "4 of 6 sessions in 8 weeks" — that is its own count, and it stays */
+    const bad=ROWS.filter(r=>r.dir!=='new'&&r.text.indexOf(six)>=0);
+    ok(ROWS.some(r=>r.dir!=='new'),'precondition: a lift the rule reads');
+    ok(!bad.length,'"'+six+'" on '+bad.map(r=>r.name).join(', '));
+  });
+
+  /* Ivan, 14 Dec, on the approved pictures: «Ок, але не кругами. Заради бога.» Every shape in the two cards, on
+     the All list (every row drawn) and with a week being read: no SVG circle or ellipse, no rect or box whose corner
+     radius is half its short side or more (a dot, a capsule, a pill), pseudo-elements included. A gridline's
+     rounded cap is a line, not a shape; the (i) glyph is the app's one info icon and is counted apart. */
+  await t('no circles in Trend or Progress by exercise (Ivan: «не кругами»)',async()=>{
+    await pg.evaluate(()=>{ST.settings.exProgAll=true;save();render()});await P.settled();
+    await pg.evaluate(()=>{trdMetric('sets',null);progRange('12w',null)});await P.settled();
+    /* read a week that set records, so the headline's records line is drawn too */
+    await pg.evaluate(()=>{const c=document.querySelector('#progtrend'),st=trdState(c);const i=st.rows.findIndex((r,k)=>k>0&&r.prs);trdShow(c,i>0?i:5)});await P.settled();
+    const r=await pg.evaluate(()=>{
+      const out=[];let shapes=0;
+      for(const e of document.querySelectorAll('#progtrend *, #progex *')){
+        if(e.closest('.k-info'))continue;
+        const tg=e.tagName.toLowerCase();
+        if(tg==='circle'||tg==='ellipse'){out.push(tg+'.'+e.getAttribute('class'));continue}
+        if(tg==='rect'){shapes++;const w=+e.getAttribute('width'),h=+e.getAttribute('height'),rx=+(e.getAttribute('rx')||0),ry=+(e.getAttribute('ry')||rx);
+          if(Math.max(rx,ry)>0&&Math.max(rx,ry)>=Math.min(w,h)/2)out.push('rect.'+e.getAttribute('class')+' rx '+rx+' on '+w+'×'+h);continue}
+        if(e.closest('svg'))continue;
+        for(const ps of [null,'::before','::after']){
+          const cs=getComputedStyle(e,ps);if(ps&&(cs.content==='none'||cs.content===''))continue;
+          if(cs.display==='none')continue;
+          const b=e.getBoundingClientRect(),w=ps?parseFloat(cs.width)||0:b.width,h=ps?parseFloat(cs.height)||0:b.height;if(!w||!h)continue;
+          const rad=Math.max(...['TopLeft','TopRight','BottomLeft','BottomRight'].map(k=>parseFloat(cs['border'+k+'Radius'])||0));
+          if(rad>0){shapes++;if(rad>=Math.min(w,h)/2-0.01)out.push((typeof e.className==='string'?e.className:tg)+(ps||'')+' r'+rad+' on '+Math.round(w)+'×'+Math.round(h))}}
+      }
+      /* a round glyph in the text is a circle too (the headline said «● 3 records») */
+      const tx=(document.querySelector('#progtrend').textContent+document.querySelector('#progex').textContent).match(/[●•○◦⬤◯]/g);
+      if(tx)out.push('glyphs '+tx.join(''));
+      return{out,shapes,rec:document.querySelectorAll('#progtrend .tndrec').length,prLine:!!document.querySelector('#progtrend .tndpr'),seg:document.querySelectorAll('#expscope [role=tab]').length,
+        chips:document.querySelectorAll('#progtrend .k-chip, #progtrend .pill, #expscope .k-chip').length}});
+    ok(r.shapes>20,'precondition: the cards are drawn with their shapes ('+r.shapes+')');
+    ok(r.rec>0,'precondition: record marks are on the chart');
+    ok(r.prLine,'precondition: the headline reads a week with records');
+    eq(r.seg,2,'Current / All is the segmented control');
+    eq(r.chips,0,'pill chips over the cards');
+    ok(!r.out.length,r.out.length+' round: '+r.out.join(' | '));
+  });
+
+  const errs=P.errors;
+  await t('nothing threw',async()=>ok(!errs.length,errs.join('\n')));
+  await P.close();
+  console.log('\n'+pass+' passed, '+fail+' failed');
+  process.exit(fail?1:0);
+})().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

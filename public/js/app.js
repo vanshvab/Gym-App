@@ -40,6 +40,7 @@ function viewFor(cur,ob){
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
+    if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
     if(cur.screen==='mesoDraft')return viewDraft();

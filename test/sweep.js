@@ -87,7 +87,9 @@ const SHEETS=[
   ['undo import',    'undoImportSheet'],
   ['discard draft',  'mbDiscardSheet'],
   ['gym and body',   'gymSheet'],
-  ['workout open',   'planDraftFirst']
+  ['workout open',   'planDraftFirst'],
+  ['cycle day log',  'cycleLog'],
+  ['cycle marks',    'cycleMarksSheet']
 ];
 
 /* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and
@@ -185,6 +187,10 @@ const UK_KNOWN_SET=new Set([].concat.apply([],Object.keys(UK_KNOWN).map(k=>UK_KN
    put in the view state as its switch would put it. */
 const nd=(go)=>"ST.settings.newDesign=true;"+go;
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
+const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
+  '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
+const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.profile.sex='f';setCycle(true);"+
+  JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 const ND_SCREENS=[
   ['nd-health',        nd("NAV=[];TAB='health'")],
   ['nd-sport-gym',     nd(ndMode('sport.scope','gym')+"NAV=[];TAB='train'")],
@@ -206,6 +212,16 @@ const ND_SCREENS=[
   ['nd-improve',       nd("NAV=[{screen:'recHow',params:{}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
+  /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
+     export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
+     the whole run moved 211 days later so the last start falls just before the
+     lints' clocks (5 and 7 Dec) instead of being 7 months stale. The intimate store
+     lives beside ST, so the last entry switches tracking off and puts the lifter's
+     sex back: the screens that follow on the next pass draw as before. */
+  ['nd-cycle',         nd(CYCLE_ON+"NAV=[{screen:'cycle'}]")],
+  ['nd-cycle-health',  nd(CYCLE_ON+"NAV=[];TAB='health'")],
+  ['nd-cycle-more',    nd(CYCLE_ON+"NAV=[];TAB='me'")],
+  ['nd-cycle-off',     nd("setCycle(false);if(window.__sex0!==undefined)ST.profile.sex=window.__sex0;NAV=[{screen:'cycle'}]")],
 ];
 /* The language sweeps draw them too (after everything else in their list). */
 LANG_SCREENS.push(...ND_SCREENS);

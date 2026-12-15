@@ -32,6 +32,8 @@ const SLOTS=[{exId:'s_bench_press',repLow:6,repHigh:10,rest:120},{exId:'s_back_s
 const SETS=[3,2,3,2];
 const O={sets:i=>SETS[i],name:nameOf,load:id=>id==='s_bench_press'?{w:80,reps:8}:null,timed:()=>0};
 
+/* by hand from the FIT SDK 21.223 profile: curl 7 / barbellBicepsCurl 3; triceps_extension 30 / rope_pressdown 19
+   (named since 14 Dec; before, both went with the category alone). */
 t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a superset repeats as one',()=>{
   is(gwFitSteps(gwDay('Upper A',SLOTS,O)),[
     {messageIndex:0,intensity:0,wktStepName:'Bench Press',durationType:29,durationValue:8,exerciseCategory:0,exerciseName:1,exerciseWeight:80},
@@ -40,8 +42,8 @@ t('the day\'s FIT steps, by hand: exercise, rest, a repeat pointing back; a supe
     {messageIndex:3,intensity:0,wktStepName:'Back Squat',durationType:29,durationValue:5,exerciseCategory:28,exerciseName:6},
     {messageIndex:4,intensity:1,durationType:0,durationValue:180000},
     {messageIndex:5,durationType:6,durationValue:3,targetValue:2},
-    {messageIndex:6,intensity:0,wktStepName:'Barbell Curl',durationType:29,durationValue:10,exerciseCategory:7},
-    {messageIndex:7,intensity:0,wktStepName:'Rope Pushdown',durationType:29,durationValue:12,exerciseCategory:30},
+    {messageIndex:6,intensity:0,wktStepName:'Barbell Curl',durationType:29,durationValue:10,exerciseCategory:7,exerciseName:3},
+    {messageIndex:7,intensity:0,wktStepName:'Rope Pushdown',durationType:29,durationValue:12,exerciseCategory:30,exerciseName:19},
     {messageIndex:8,intensity:1,durationType:0,durationValue:60000},
     {messageIndex:9,durationType:6,durationValue:6,targetValue:3}]);
 });

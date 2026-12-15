@@ -12,8 +12,13 @@ The history of this area before Claude Code is in `food-design-d.md`.
   `meRestore`, the form draft refills). Test `test/food-resume.test.js` (7 cases, each of three defects put back
   turned it red).
 - Open, other zones: `newEx` (training, NX) draws a blank page after a restart; `garmin` (import) stays on its
-  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`). Ours: `recipe` editing an existing dish comes back
-  as "New dish" (RC default) — not blank, but the dish context is lost.
+  spinner (GSTAT null, `garminLoad` only runs from `garminOpen`).
+- Changing a dish after a restart (coordinator's ticket after #62): `recipe` came back as an empty "New dish" (RC was
+  the default) and its Save would have made a second dish. Every open now goes through `rcGo()` →
+  `go('recipe',{rc:RC})`; RC is the object every edit changes, so saveUI keeps it. `rcRestore()` takes it back on
+  the draw and in `rcPut` (an ingredient picked across a restart, stack recipe>search>portion); an old record falls
+  back to the `rc` draft. Test `test/food-dish-resume.test.js` (5 cases; three defects put back each turned it red).
+  Still open: a dish photo picked and not yet saved lives in memory only (RC.pic) and is gone after a restart.
 
 - Food page: when a food is eaten (Ivan, 14 Dec: «Намає вибору додати у сніданок чи вечерю чи щось інше. Лише на
   зараз. Було б гарно по кліку обирати.» — «по кліку на той час повинна бути вибірка. Чи на зараз, чи на якийсь інший
@@ -121,6 +126,16 @@ The history of this area before Claude Code is in `food-design-d.md`.
     1–2 px box-shadows, no filter or backdrop-filter. The visible lag is the 3.5 s empty search on Back (another
     session) and the bar/pad out of step above.
 
+- Food page, Ivan's second recording of 14 Dec (no keyboard): «Досі дрижить, і великий простір знизу, коли доскролив
+  вниз». Fixed: the body kept a fixed `padding-bottom: tab-h + inset` (80 pt on his iPhone: 56 + max(8, 34 − 12)) for
+  a tab bar this screen hides; the bar is sticky, so in the page's last 80 pt it left the bottom edge and rode up (a
+  flick: 759 → 682 pt in two frames), and at the end it stood 80 pt up over an empty band. The body now keeps
+  `var(--nav-h)` — the same value wherever the tab bar shows, 0 where a screen hides it. The food page's
+  `html:has(… .pfslim)` rules now look only at the live page (`#view`): the page sliding away on Back is still in the
+  DOM (`main.nt-ghost`), and with the new body rule it took the parent's room away (nav-back: back to 11 px, left at 75). Test
+  `test/food-bar-still.test.js` (every frame of a scroll to the end and back, every 7 px, the end; SE/13/Pro Max,
+  en/uk, composition open and folded; the defect put back: 24 red).
+
 ## Decisions
 - Another time → no meal stored; the page names the diary's meal for it (Ivan approved the recommendation, relayed by
   the coordinator, 14 Dec).
@@ -150,6 +165,7 @@ The history of this area before Claude Code is in `food-design-d.md`.
 - The entry rows show both their own trash and, while swiped, the swipe's red action (the shared swipe-row look).
 
 ## Hashes
+- Food bar still on the bottom edge («Досі дрижить, і великий простір знизу»): the PR titled "Food page: the Add bar stays on the bottom edge…" (14 Dec).
 - Food bar grams whole («Грами не влазять в поле»): see the PR titled "Food bar: the grams after the unit are drawn whole…" (14 Dec).
 - Water option A: the PR titled "Water: option A — one figure, one capsule…" (14 Dec).
 - Food bar option A + V1 grams + full composition open: PR #51 (14 Dec).

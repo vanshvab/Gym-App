@@ -94,7 +94,7 @@
 | 5 | Заміри: останні, різниця, «Усі заміри», «Історія», «Нові заміри» | `bodyTape()`, `msSheet()` | як є | переїхав з `body` |
 | 6 | % жиру: поєднана оцінка, джерела, графік, вхід до оцінки за фото | `bodyFat()`, `bfaiEntry()` → `bfAi` | як є | переїхав з `body` |
 | 7 | Фото тіла | `bodyPhotos()` → `bpCmp`, `bpCam`, `bpSort` | як є | переїхав з `body` |
-| 8 | Цикл (лише якщо людина сказала, що він є) | `cycleCard()`, `cycleSheet()` | як є | переїхав зі «Стратегії» |
+| 8 | Цикл (лише якщо людина сказала, що він є): рядок одразу під «Сьогодні», тап → екран `cycle` | `cycleRow()` (`cycleCard()`), `cycleSheet()` → `cycle` | новий вигляд (Іван 14.12: «Словом все, ботцей дизай ґнинеприйнятний») | переїхав зі «Стратегії»; 14.12 піднявся під «Сьогодні» |
 | 9 | Нагадування про заміри | `bodyRemind()` | як є | переїхав з `body` |
 
 Пояснення:
@@ -454,6 +454,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | `day` | мій день | Інше → Налаштування | на місці |
 | `garmin`, `claude` | інтеграції | Інше → Налаштування; `garmin` також зі «Спорту»; у бета — Інше · Дані → «Підключення» (`connect`) | на місці |
 | `connect`, `dataio` | Підключення; Імпорт і експорт (бета, `ui/screen-connect.js`) | Інше · Дані (рішення Івана 11.12): `connect` → `garmin`, `claude`; `dataio` → `importFilesSheet()`, `progImport`, `coverageSheet()`, `exportData()`, `importSheet()`, `wipe()` | новий |
+| `cycle` | екран циклу: стан, місяці, довжини, «Варто сказати лікарю», історія, «Як застосунок враховує цикл» (`ui/screen-cycle.js`) | Здоровʼя (рядок циклу); також плитка «Цикл» в Інше, Налаштування, щотижневий звіт, примітка під графіком ваги (Іван 14.12: «цикл має повністю відкриватись по кліку», «Може є сенс додати в more?») | новий |
 | `erase` | видалення акаунта | Інше → Налаштування | на місці |
 | `crew`, `chat` | друзі, чат | Інше | на місці |
 | `cal`, `calItem`, `calAdd`, `calEdit` | календар, заплановане тренування, додати на день, форма (T60, ще не в коді) | Спорт (усі режими; вхід також зі смуги дня) | новий |
@@ -470,6 +471,7 @@ CTL, ATL, IF, NP і їхніх повних назв в інтерфейсі н�
 | Батько після редизайну | Листи |
 |---|---|
 | Здоровʼя | `msSheet`, `cycleSheet`, `bwSheet` (швидка вага; викликається також зі «Стратегії») |
+| Здоровʼя · `cycle` | `cycleLog` (запис дня), `cycleDocSheet`, `cycleHowSheet`, `cycleAllSheet`, `cycleHiddenSheet`, `cycleMarksSheet` (як читати календар) |
 | Спорт · Зал: корінь | `otherDaySheet`, `endWeekSheet`, `deloadSheet`, `stimSheet`, `blockSheet`, `soreSheet`, `painSheet`, `planSwitchSheet`, `planOffSheet` |
 | Спорт · Зал: логер | `wSheet`, `ssSheet`, `oddSheet`, `setTypeSheet`, `reorderSheet`, `plateSheet`, `dietHoldSheet` |
 | Спорт · Зал: програми | `planSheet`, `planOrderSheet`, `planMoveSheet`, `planArchiveSheet`, `planReturnSheet`, `planAddSheet`, `planFolderSheet`, `planFolderOrderSheet`, `planSortSheet`, `mbDiscardSheet`, `peDayOrderSheet` |

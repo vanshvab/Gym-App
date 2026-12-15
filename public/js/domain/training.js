@@ -8,7 +8,7 @@
      dir  direct sets: the muscle is the movement's target. This is what RP's
           landmarks are defined on, and the only count held against them.
      ind  indirect: half a set for each set in which the muscle assists. Pelland
-          et al. (2024 meta-regression of weekly volume) found that counting
+          et al. (2025 meta-regression of weekly volume) found that counting
           indirect sets as one half fits hypertrophy better than counting them
           as zero or as one, so they are shown — beside the direct count, never
           added into the landmark comparison, which would move RP's scale.
@@ -40,6 +40,61 @@ function volStatus(k,n){
   const L=lm(k);if(!L||n<=0)return'none';
   if(n<L.mev)return'below'; if(n<=L.mav)return'prod';
   if(n<=L.mrv)return'over'; return'above';
+}
+/* ---------- where a muscle's week sits, with the assisting work ----------
+   The volume review Ivan took whole on 14 Dec ("Беремо всі мої рекомендації
+   по об'єму? — Так"), docs/science/sources.md S20 and S21:
+     - RP's landmarks stay on DIRECT sets (volStatus above, unchanged);
+     - the fractional count is direct + half of each assisting set (volumeOf
+       already keeps `ind` halved, so it is added as it is, never halved
+       twice);
+     - under FRAC_MIN fractional sets a week a muscle gets too little to grow
+       (Pelland 2025: the smallest dose that grew muscle);
+     - direct under MEV but fractional at FRAC_MIN or more is slow growth, or
+       maintenance, from the assisting work.
+   volZone answers with one of
+     none   nothing, direct or assisting
+     low    fractional under FRAC_MIN: too little
+     slow   direct under MEV, fractional FRAC_MIN or more
+     prod / over / above   direct against MEV, MAV, MRV, as volStatus says
+   The floor runs before MEV: a muscle whose MEV is under FRAC_MIN (front
+   delts, 2) or zero (glutes with squats in the week, the opt and prov
+   muscles) is not "growing" on fewer than FRAC_MIN fractional sets.
+   The screens still draw volStatus; they move to volZone with their pictures
+   (Ivan's pick), so this is the one place the rule is written.          */
+const FRAC_MIN=4;   // @source S20 — fractional sets a week below which a muscle gets too little
+const volFrac=(dir,ind)=>(+dir||0)+(+ind||0);
+/* A squat, a leg press or a deadlift: RP's condition for glutes growing on no
+   direct work. Read off the catalogue entry — it works the glutes and is one
+   of the three movements by name (jumps, split squats and calf work on a sled
+   are not: a split squat is a lunge). */
+function exHipDrive(ex){
+  if(!ex||ex.t!=='compound')return false;
+  if(ex.pri.concat(ex.sec||[]).indexOf('glutes')<0)return false;
+  const n=String(ex.name||'');
+  return /\b(squat|leg press|deadlift)\b/i.test(n)&&!/\b(jump|calf|split)\b/i.test(n);
+}
+/* Did these sessions hold one work set of such a movement? */
+function hipDriveIn(sessions){
+  return (sessions||[]).some(s=>(s.entries||[]).some(en=>{
+    const ex=exById(en.exId);return exHipDrive(ex)&&workSets(en).length>0}));
+}
+/* The MEV that applies to a muscle's week. `hip` is hipDriveIn of that week:
+   true or false; anything else (not known) keeps the table's MEV. A lifter's
+   own typed landmarks win over the switch, as they win over the table. */
+function mevFor(k,hip){
+  const L=lm(k); if(!L)return null;
+  if(hip===false&&!L.set&&MUS[k]&&MUS[k].mevAlone!=null)return MUS[k].mevAlone;
+  return L.mev;
+}
+function volZone(k,dir,ind,hip){
+  const L=lm(k); if(!L)return'none';
+  const d=+dir||0, f=volFrac(d,ind);
+  if(f<=0)return'none';
+  if(d>L.mrv)return'above';
+  if(f<FRAC_MIN)return'low';
+  if(d<mevFor(k,hip))return'slow';
+  return d<=L.mav?'prod':'over';
 }
 const plannedWeeklyVol=(m,w)=>plannedDirect(m,w);
 function plannedIndirect(m,w){

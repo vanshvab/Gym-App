@@ -112,7 +112,9 @@ t('a priority muscle: the rest of the week stays at maintenance, as the speciali
      week exactly as written, counted here from the real library. */
   const inp={goal:'bulk',days:4,min:90,level:'mid',prio:['chest']};
   const written=direct(A.programDays('uls','chest',4)), r=A.draftRule(inp), got=direct(r.days);
-  is(written,{chest:14,back:6,sdelt:6,biceps:6,triceps:4,quads:6,hams:4,calves:4},'ASSUMPTION BROKEN: the written chest focus ');
+  /* biceps 8 since the volume review (Ivan, 14 Dec): the bases hold biceps at
+     RP's maintenance, now 8 (S21). */
+  is(written,{chest:14,back:6,sdelt:6,biceps:8,triceps:4,quads:6,hams:4,calves:4},'ASSUMPTION BROKEN: the written chest focus ');
   is(got,written,'the drafted week: ');
   /* every muscle outside the zone is at or above its maintenance (MV) */
   Object.keys(got).forEach(k=>{if(k!=='chest')ok(got[k]>=A.lm(k).mv,k+' '+got[k]+' under its MV '+A.lm(k).mv)});
