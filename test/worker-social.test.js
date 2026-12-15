@@ -9,9 +9,9 @@
      - an open account («Усі»): a follow is accepted at once and the workouts
        arrive; a person who never answered is treated as private and not listed;
      - the newer decision wins on the server; an older one does not overwrite it;
-     - under-18s and accounts with no age on record never appear in friends of
-       friends, active athletes or the same city, even when open; nor do private
-       accounts, friends, oneself or anyone blocked either way;
+     - under 18 or no age on record (Ivan, 15 Dec, «Це ок»): in friends of friends
+       as usual, in active athletes only once they open themselves, never in the
+       same city; private accounts, friends, oneself and anyone blocked never;
      - the same city lists only people who show their city; no coordinates are stored;
      - a block ends a follow both ways; erasing the account erases its follows;
      - Find athletes is rate-limited per person (60 an hour, then 429). */
