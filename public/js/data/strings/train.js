@@ -256,14 +256,10 @@ strings('wmode',{
   chipSide: ['kg: one side', 'кг: одна сторона'],
 });
 
-/* the bar on the keyboard while a set is typed (screen-train.js logKbBar) */
+/* a set's "as last time" button (screen-train.js); the bar that sat on the system keyboard
+   left with it when the logger got its own set pad (Ivan, 15 Dec) */
 strings('kbar',{
-  name: ['Set entry', 'Введення сету'],
-  less: ['One step less', 'На крок менше'],
-  more: ['One step more', 'На крок більше'],
-  prev: ['As last time', 'Як минулого разу'],
   prevSet: ['Set {n} as last time: {v}', 'Сет {n} як минулого разу: {v}'],
-  next: ['Next', 'Далі'],
 });
 
 /* sounds of the three moments (ui/sounds.js) */

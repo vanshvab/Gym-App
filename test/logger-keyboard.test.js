@@ -24,7 +24,8 @@
        that shows it, the header never moves, and the list is not drawn again;
      - what is typed on the pad is in the draft and survives a reload;
      - Hide puts it away and the tab bar is back.
-   With reduce-motion nothing slides. */
+   With reduce-motion nothing slides.
+   @serial: it reads the glide frame by frame; with two other browsers beside it, the frames it gets are the load's (scripts/run-tests.js runs it alone, after the rest). */
 const {boot}=require('./probe.js');
 let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}

@@ -507,7 +507,7 @@ function wChip(ei){
   const en=ST.draft.entries[ei];
   if(!wPair(en.exId)){
     const sd=exTrack(exById(en.exId))==='wr'&&wSide(en.exId);
-    return sd?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chip'+(sd==='arm'?'Arm':sd==='leg'?'Leg':'Side')))+'</span></span>':'';
+    return sd?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t(sd==='arm'?'wmode.chipArm':sd==='leg'?'wmode.chipLeg':'wmode.chipSide'))+'</span></span>':'';
   }
   const k=wMode(en.exId)==='both'?'wmode.chipBoth':'wmode.chipOne';
   return wSingle(en.exId)?'<span class="chipbtn static">'+icon('barbell',16)+'<span>'+esc(t('wmode.chipOne'))+'</span></span>':
