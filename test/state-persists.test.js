@@ -211,6 +211,11 @@ const CONTROLS=[
       "NAV=[{screen:'water',params:{}}];render();document.querySelector('.wscr [role=switch]').click()",
    read:"({on:ST.water.on,r:waterOn()})",
    also:x=>is(x.r,true,'the getter did not read it')},
+  /* Ivan, 15 Dec, of a quiet plop on adding water, on by default: «Це ок» — its switch row on the water screen */
+  {name:'the water sound switched off on the water screen\'s switch row',
+   do:"setWaterOn(true);NAV=[{screen:'water',params:{}}];render();document.querySelectorAll('.wscr [role=switch]')[1].click()",
+   read:"({s:ST.settings.sounds.water,c:sndChoice('water')})",
+   also:x=>is(x,{s:'none',c:'none'},'the sound switched off did not come back off')},
   {name:'the water tracker and its goal',
    do:"ST.water.on=true;ST.water.goal=3000;ST.water.serve=330;setWaterUnit('floz')",
    read:"({on:ST.water.on,goal:ST.water.goal,serve:ST.water.serve,unit:ST.water.unit})"},

@@ -7520,5 +7520,12 @@
   "screen": "weekly",
   "block": "weekly",
   "view": "як є"
+ },
+ "water|switch|Sound": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "water",
+  "block": "water",
+  "view": "як є"
  }
 }

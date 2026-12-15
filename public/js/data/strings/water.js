@@ -24,5 +24,8 @@ strings('water',{
   /* the water screen behind the gear: settings only (Ivan, 14 Dec) */
   setSec: ['Settings', 'Налаштування'],
   quick1: ['Glass, {u}', 'Склянка, {u}'],
-  quick2: ['Bottle, {u}', 'Пляшка, {u}']
+  quick2: ['Bottle, {u}', 'Пляшка, {u}'],
+  /* Ivan, 15 Dec, of a quiet plop on adding water, on by default: «Це ок» */
+  sound: ['Sound', 'Звук'],
+  soundSub: ['A quiet plop when you add water', 'Тихий «пуньк», коли додаєш воду']
 });
