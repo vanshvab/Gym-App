@@ -239,8 +239,11 @@ function rebuildDays(days,want){
 
     /* Deal the movements out. Each muscle's movements are poured, in their
        original order, into its days; a one-set remainder joins the movement
-       beside it when both train exactly the same muscles. */
-    const out=Array.from({length:n},()=>[]);
+       beside it when both train exactly the same muscles, unless that costs
+       a muscle the half set it needs to stay at MEV (below). */
+    const out=Array.from({length:n},()=>[]), lost={};
+    /* Does a muscle need this half set to stay at its MEV? */
+    const needs=(m,was)=>{const L=MUS[m];return !!L&&!L.opt&&(F[m]||0)-was-IND_SET<L.mev};
     ks.forEach(k=>{
       const q=units.filter(u=>u.k===k&&u.sets>0).map(u=>({u,left:u.sets}));
       let qi=0;
@@ -253,7 +256,12 @@ function rebuildDays(days,want){
         }
         for(let i=here.length-1;i>=0;i--){
           const h=here[i]; if(h.sets!==1||here.length<2)continue;
-          const j=here.findIndex((o,oi)=>oi!==i&&o.u.sig===h.u.sig&&o.sets+1<=SLOT_MAX);
+          /* Folded into a movement that does not assist the same muscles, the
+             set takes their half sets along (the triceps of a press folded into
+             a fly): not where that leaves a muscle under its MEV. */
+          const j=here.findIndex((o,oi)=>oi!==i&&o.u.sig===h.u.sig&&o.sets+1<=SLOT_MAX&&
+            h.u.sec.every(m=>o.u.sec.indexOf(m)>=0||!h.u.vol||!needs(m,lost[m]||0)));
+          if(j>=0)h.u.sec.forEach(m=>{if(here[j].u.sec.indexOf(m)<0&&h.u.vol)lost[m]=(lost[m]||0)+IND_SET});
           if(j>=0){here[j].sets++;here.splice(i,1)}
         }
         here.forEach(h=>out[d].push({k,u:h.u,sets:h.sets,off:!!(REGION[k]&&split[d].r.indexOf(REGION[k])<0)}));

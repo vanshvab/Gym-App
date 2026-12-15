@@ -73,6 +73,21 @@ t('a 2-day plan short on time keeps calves and side delts at their minimum for g
   });
 });
 
+/* Ivan, 15 Dec: «Що там по трицепсу?» After the first version of this change
+   the triceps of bro5, fb3 and ppl6 on 2 days ended at 5.5 against MEV 6: a
+   bench-press set left over on a day was folded into the cable fly beside it,
+   and its half set for the triceps went with it. */
+t('a 2-day plan short on time keeps the triceps its presses assist at MEV, not folded away into a fly',()=>{
+  ['bro5','db4','fb3','ppl6','ul4'].forEach(pid=>{
+    const r=A.programPlan(pid,null,2), now=count(r.days), src=count(A.programPlan(pid,null,r.from).days);
+    ok(src.frac.triceps>=A.MUS.triceps.mev,pid+' had the triceps growing');
+    ok(now.frac.triceps>=A.MUS.triceps.mev,pid+' on 2 days: triceps whole week '+now.frac.triceps+' under MEV '+A.MUS.triceps.mev);
+    /* every non-optional muscle the plan had growing is still at MEV */
+    Object.keys(src.frac).filter(k=>A.MUS[k]&&!A.MUS[k].opt&&src.frac[k]>=A.MUS[k].mev).forEach(k=>
+      ok(now.frac[k]>=A.MUS[k].mev,pid+' on 2 days: '+k+' '+now.frac[k]+' under MEV '+A.MUS[k].mev));
+  });
+});
+
 t('after the trim, no muscle of any library plan has a whole week under its floor where the time allows it',()=>{
   let plans=0,trimmed=0;
   A.PROGRAMS.forEach(p=>{
@@ -92,6 +107,30 @@ t('after the trim, no muscle of any library plan has a whole week under its floo
   });
   ok(plans>=100,'the library was walked ('+plans+' rebuilt plans)');
   ok(trimmed>=15,'and the trim was exercised ('+trimmed+' plans cut)');
+});
+
+t('where the time allows it, no muscle ends under MEV while another muscle trained that day is more than a set over its own',()=>{
+  let plans=0;
+  A.PROGRAMS.forEach(p=>{
+    const fs=p.spec?Object.keys(A.FOCUS):[null].concat(A.SPEC_BASE[p.id]?Object.keys(A.FOCUS):[]);
+    fs.forEach(f=>[2,3,4,5,6].forEach(n=>{
+      const r=A.programPlan(p.id,f,n); if(!r||r.same||!r.trimmed.length)return;
+      if(r.sets[1]>A.SESSION_SETS*n)return;
+      plans++;
+      const tag=p.id+(f?'/'+f:'')+' on '+n;
+      const src=count(A.programPlan(p.id,f,r.from).days).frac, now=count(r.days).frac;
+      const mev=k=>{const L=A.MUS[k];return L&&!L.opt?L.mev:null};
+      r.days.forEach((d,di)=>{
+        const on=[...new Set([].concat(...d.slots.map(s=>A.exById(s.exId).pri.map(A.musZone))))].filter(k=>mev(k)!=null);
+        /* under MEV now, though the plan had it growing */
+        on.filter(k=>src[k]>=mev(k)&&(now[k]||0)<mev(k)).forEach(k=>on.forEach(j=>{
+          ok(!((now[j]||0)-mev(j)>1),tag+' day '+(di+1)+': '+k+' '+(now[k]||0)+' under MEV '+mev(k)+
+            ' while '+j+' '+now[j]+' is '+((now[j]||0)-mev(j))+' over MEV '+mev(j));
+        }));
+      });
+    }));
+  });
+  ok(plans>=15,'trimmed plans walked ('+plans+')');
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
