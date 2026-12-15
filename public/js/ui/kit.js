@@ -254,6 +254,75 @@ function uiSeg(o){
         (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+'<span class="k-slb">'+esc(it[1])+'</span></button>'}).join('')+
     '</div></div></div>';
 }
+/* The step slider: one answer on a short ordered scale, in one row (Ivan, 15 Dec, the logger's soreness
+   question: «воно окей, просто його треба зробити слайдером, щоб воно займало трошки менше місця»).
+   A track of n stops; the answer is the thumb, and its name stands under the track. "Not answered yet" is
+   its own state — no thumb, the stops hollow, o.none as the name — so the first stop is never mistaken for
+   an answer nobody gave. Tap a stop, drag along the track (it lands on the nearest stop when the finger
+   lifts), or use the arrow keys / Home / End; VoiceOver reads it as a slider with the step's name.
+     o.steps  the names of the stops, translated (t())
+     o.cur    the stop answered (0..n-1), or null
+     o.fn     the name of the global function a choice calls: fn(index, element, o.arg)
+     o.arg    passed through to fn (the muscle, say)
+     o.label  what is asked, for VoiceOver;  o.none  the name shown while unanswered
+   Nothing is written while drawing; fn decides what a choice stores. The whole row is the tap target (44 px). */
+function uiStep(o){
+  const n=o.steps.length, c=o.cur==null?-1:o.cur, sid='step-'+String(o.id||o.arg||'x').replace(/[^\w-]/g,'_');
+  return'<div class="k-step'+(c<0?' k-stepnone':'')+'" id="'+sid+'" role="slider" tabindex="0" aria-label="'+esc(o.label||'')+'" aria-valuemin="0" aria-valuemax="'+(n-1)+'"'+
+    (c>=0?' aria-valuenow="'+c+'"':'')+' aria-valuetext="'+esc(c>=0?o.steps[c]:o.none||'')+'" data-cur="'+c+'" data-fn="'+uiAttr(o.fn)+'" data-arg="'+uiAttr(o.arg==null?'':o.arg)+'"'+
+    ' data-steps="'+uiAttr(JSON.stringify(o.steps))+'" data-none="'+uiAttr(o.none||'')+'" style="--n:'+n+'" onpointerdown="uiStepDown(event,this)" onkeydown="uiStepKey(event,this)">'+
+    '<div class="k-steptrack" aria-hidden="true"><span class="k-stepline"></span>'+
+    o.steps.map(function(_,i){return'<span class="k-stepdot'+(i<=c?' on':'')+'" style="grid-column:'+(i+1)+'"></span>'}).join('')+
+    (c>=0?'<span class="k-stepthumb" style="grid-column:'+(c+1)+'"></span>':'')+'</div>'+
+    '<div class="k-stepval" aria-hidden="true">'+esc(c>=0?o.steps[c]:o.none||'')+'</div></div>';
+}
+/* Show stop i on the slider without storing anything (while the finger moves). */
+function uiStepShow(el,i){
+  const steps=JSON.parse(el.getAttribute('data-steps')||'[]'), tr_=el.querySelector('.k-steptrack');
+  el.querySelectorAll('.k-stepdot').forEach(function(d,k){d.classList.toggle('on',k<=i)});
+  let th=tr_.querySelector('.k-stepthumb'); if(!th){th=document.createElement('span');th.className='k-stepthumb';tr_.appendChild(th)}
+  th.style.gridColumn=String(i+1); el.classList.remove('k-stepnone');
+  el.querySelector('.k-stepval').textContent=steps[i]||'';
+}
+function uiStepPick(el,i){
+  const fn=window[el.getAttribute('data-fn')], id=el.id;
+  if(typeof fn==='function')fn(i,el,el.getAttribute('data-arg'));
+  return id;
+}
+function uiStepAt(el,x){
+  const r=el.querySelector('.k-steptrack').getBoundingClientRect(), n=+el.style.getPropertyValue('--n')||1;
+  return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/(r.width/n))));
+}
+function uiStepDown(e,el){
+  if(e.button>0)return;
+  let i=uiStepAt(el,e.clientX); uiStepShow(el,i);
+  try{el.setPointerCapture(e.pointerId)}catch(_){}
+  const move=function(ev){const j=uiStepAt(el,ev.clientX);if(j!==i){i=j;uiStepShow(el,i);haptic('tap')}};
+  const end=function(ev){
+    el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);
+    if(ev.type==='pointercancel'){const c=+el.getAttribute('data-cur');if(c>=0)uiStepShow(el,c);else uiRedrawStep(el);return}
+    uiStepPick(el,i);
+  };
+  el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+/* A cancelled drag on an unanswered slider goes back to unanswered. */
+function uiRedrawStep(el){
+  el.classList.add('k-stepnone');el.querySelectorAll('.k-stepdot').forEach(function(d){d.classList.remove('on')});
+  const th=el.querySelector('.k-stepthumb');if(th)th.remove();
+  el.querySelector('.k-stepval').textContent=el.getAttribute('data-none')||'';
+}
+function uiStepKey(e,el){
+  const n=+el.style.getPropertyValue('--n')||1, c=+el.getAttribute('data-cur'); let i=null;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp')i=Math.min(n-1,c+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown')i=c<0?0:Math.max(0,c-1);
+  else if(e.key==='Home')i=0;
+  else if(e.key==='End')i=n-1;
+  if(i==null)return;
+  e.preventDefault();
+  if(i===c)return;
+  const id=uiStepPick(el,i), again=document.getElementById(id);
+  if(again&&again!==document.activeElement)again.focus({preventScroll:true});
+}
 /* A tab's mode switch (redesign T01): the pinned form. The choice is a view choice — viewOf / viewSet, kept
    and synced — and each mode keeps its own scroll for the visit. */
 function uiScope(o){return uiSeg(Object.assign({},o,{pin:true}))}

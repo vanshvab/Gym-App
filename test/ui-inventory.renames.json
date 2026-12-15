@@ -42,5 +42,8 @@
  {"from":"tab-prog|button|All","to":"tab-prog|tab|All","allowed":"дозвіл Івана, 2026-12-14",
   "why":"Progress by exercise: All, the second segment of the same switch. Ivan, 14 Dec: «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером»; on the pictures: «Тренди A, Прогрес P2? Ок, але не кругами. Заради бога.»"},
  {"from":"sheet:profile|switch|New design (beta)","to":"sheet:profile|switch|New design","allowed":"дозвіл Івана, 2026-12-14",
-  "why":"Settings › App: the new design is on for everyone (Ivan, 14 Dec: «Він вже має бути у всіх»), so the switch drops \"(beta)\": Ivan, 14 Dec: «Це вже не бета». The switch stays, so a person can go back"}
+  "why":"Settings › App: the new design is on for everyone (Ivan, 14 Dec: «Він вже має бути у всіх»), so the switch drops \"(beta)\": Ivan, 14 Dec: «Це вже не бета». The switch stays, so a person can go back"},
+ {"from":"log|button|Still sore","to":"log|slider|Chest · soreness now","allowed":"дозвіл Івана, 2026-12-15","why":"the logger's soreness answer became one row with a four-stop slider per muscle; «Still sore» is a stop on it. Ivan approved the picture, 15 Dec: «Ну да, повзунок окей, повзунок»"},
+ {"from":"log|button|Just healed","to":"log|slider|Chest · soreness now","allowed":"дозвіл Івана, 2026-12-15","why":"the logger's soreness answer became one row with a four-stop slider per muscle; «Just healed» is a stop on it. Ivan approved the picture, 15 Dec: «Ну да, повзунок окей, повзунок»"},
+ {"from":"log|button|Healed early","to":"log|slider|Chest · soreness now","allowed":"дозвіл Івана, 2026-12-15","why":"the logger's soreness answer became one row with a four-stop slider per muscle; «Healed early» is a stop on it. Ivan approved the picture, 15 Dec: «Ну да, повзунок окей, повзунок»"}
 ]

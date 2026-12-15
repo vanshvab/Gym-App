@@ -326,6 +326,7 @@ strings('sore',{
   l2:         ['Just healed', 'Щойно пройшла'],
   l3:         ['Still sore', 'Ще болить'],
   fromHome:   ['from the home screen', 'з головної'],
+  none:       ['Not answered', 'Без відповіді'],
   dropSet:    ['Strongly sore: you may drop one set of it today — your call.', 'Сильно болить: сьогодні можна прибрати 1 сет — на твій розсуд.'],
   because:    ['{mus} still recovering — {day} recommended', '{mus} ще відновлюються — раджу {day}'],
   becauseSore:['{mus} still sore — {day} recommended', '{mus} ще болять — раджу {day}'],

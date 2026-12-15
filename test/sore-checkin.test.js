@@ -89,9 +89,11 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     /* D. The workout's row starts from the home answer and can be changed. */
     await a.value("(beginDay(ST.mesos.find(x=>x.active),0,1),openLog(),1)");
     await p.waitForTimeout(150);
-    is(await a.value("({on:document.querySelector('[data-sore=\"chest\"] .k-chip.on').getAttribute('onclick').indexOf(\"soreLogSet('chest:3'\")===0,fb:ST.draft.fb.chest.sore,hint:!!document.querySelector('[data-sore=\"chest\"] .warnline')})"),
-      {on:true,fb:3,hint:true},lang+': the workout row stands at "still sore" from home, with the drop-a-set hint');
-    await p.click('[data-sore="chest"] .k-chip[onclick*="chest:2"]');await p.waitForTimeout(150);
+    is(await a.value("({on:document.querySelector('[data-sore=\"chest\"] [role=slider]').getAttribute('aria-valuenow'),fb:ST.draft.fb.chest.sore,hint:!!document.querySelector('[data-sore=\"chest\"] .warnline')})"),
+      {on:'3',fb:3,hint:true},lang+': the workout row stands at "still sore" from home, with the drop-a-set hint');
+    /* The answer is a step slider (Ivan, 15 Dec): a tap on its third stop is "just healed". */
+    {const b=await a.value("(function(){const r=document.querySelector('[data-sore=\"chest\"] .k-steptrack').getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}})()");
+     await p.mouse.click(b.x+b.w*5/8,b.y+b.h/2);await p.waitForTimeout(150);}
     is(await a.value("[ST.draft.fb.chest.sore,soreNow('chest').level,soreNow('chest').day]"),[2,0,0],lang+': changed in the workout to "just healed": the set table gets 2, and today\'s newest answer, for this day, says chest is fresh');
     await a.value("(ST.draft.entries.forEach(en=>en.sets.forEach(s=>{s.done=true;s.w=s.w||40;s.reps=10})),go('finish'),render(),1)");
     is(await a.value("!!document.querySelector('[id^=\"fs_\"]')"),false,lang+': the finish asks no soreness');
@@ -107,6 +109,28 @@ const at=(p,iso)=>p.clock.setFixedTime(new Date(iso));
     await a.value("(soreAnswer(ST.mesos.find(x=>x.active),1,1,{chest:2}),1)");
     await a.screen("TAB='train';NAV=[]",'#soreadvice');
     is(await a.value("!!document.querySelector('.hero .btn.primary')"),true,'every open day loads strongly sore chest: the advice shows, and Start is still there');
+    await a.close();
+  }
+
+  /* The step slider keeps "not answered" apart from "none" (Ivan, 15 Dec: the
+     row as a slider). A muscle nobody answered for shows no stop and stores
+     nothing; the arrow keys answer it, one stop at a time, and the slider keeps
+     the focus across the redraw. */
+  {
+    const a=await boot({lang:'en',seed:'none',clock:'2026-12-07T18:00:00',state:"activateMeso(programMeso('fb3',null,3));"});
+    const p=a.page;
+    await a.value(TRAIN(0));
+    await a.value("(beginDay(ST.mesos.find(x=>x.active),1,1),openLog(),1)");await p.waitForTimeout(150);
+    const k=await a.value("(function(){const r=[...document.querySelectorAll('[data-sore]')].find(x=>!(ST.draft.fb[x.getAttribute('data-sore')]||{}).src);return r?r.getAttribute('data-sore'):null})()");
+    must(k,'every soreness row came prefilled, so there is no unanswered one to look at');
+    const S="[data-sore=\""+k+"\"] [role=slider]";
+    const st=()=>a.value("(function(){const e=document.querySelector('"+S+"');const f=ST.draft.fb['"+k+"'];return[e.getAttribute('aria-valuenow'),e.getAttribute('aria-valuetext'),f&&f.sore!=null?f.sore:null,document.activeElement===e]})()");
+    is(await st(),[null,'Not answered',null,false],'an unanswered muscle shows no stop and stores no answer');
+    await p.focus(S);await p.keyboard.press('ArrowRight');await p.waitForTimeout(120);
+    is(await st(),['0','None',0,true],'ArrowRight answers it with the first stop, "None", and keeps the focus');
+    await p.keyboard.press('End');await p.waitForTimeout(120);
+    is(await st(),['3','Still sore',3,true],'End takes it to "Still sore"');
+    is(a.clean(),true,'slider: nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   }
 
