@@ -314,7 +314,7 @@ export async function garminData(env, url, me) {
   const since = Math.max(0, +url.searchParams.get('since') || 0);
   const { results } = await env.DB.prepare('SELECT source_type, kind, ext_id, date, device_name, data, updated_at FROM garmin_records WHERE user_id = ?1 AND updated_at > ?2 ORDER BY updated_at LIMIT 500')
     .bind(me.id, since).all();
-  const rows = (results || []).map(r => { const data = JSON.parse(r.data); if (data) delete data.bbm;   // the curve stays here: bbJoin's
+  const rows = (results || []).map(r => { const data = JSON.parse(r.data); if (data) delete data.bbm;   // the curve stays here: bbWakeFor / bbFollow read it
     return { source: r.source_type, kind: r.kind, ext: r.ext_id, date: r.date, device: r.device_name, data, at: r.updated_at }; });
   return out({ records: rows, next: rows.length ? rows[rows.length - 1].at : since, more: rows.length === 500 });
 }
@@ -399,7 +399,7 @@ export function garminNormalize(kind, it) {
     if (vals.length) d.bb = { hi: Math.max(...vals), lo: Math.min(...vals) };
     /* The curve itself, kept on the server only (garminData leaves it out):
        Body Battery on waking is its value at the end of the night, and the
-       night comes in its own push, before or after this one (bbJoin). */
+       night comes in its own push, before or after this one (bbWakeFor, bbFollow). */
     const t0 = +it.startTimeInSeconds;
     if (vals.length && t0) d.bbm = Object.entries(it.bodyBatteryValuesTimeOffsetMap).map(([k, v]) => [t0 + +k, +v])
       .filter(p => isFinite(p[0]) && isFinite(p[1])).sort((a, b) => a[0] - b[0]);
@@ -416,18 +416,34 @@ export function bbWakeOf(bbm, sleep) {
   return w;
 }
 /* A night and a day's Body Battery arrive as two pushes, in either order.
-   Whichever comes second finds the other and writes the waking value onto
-   the day's record, which then travels to the app with a new time. */
-async function bbJoin(env, userId, source, date) {
-  const { results } = await env.DB.prepare("SELECT kind, data FROM garmin_records WHERE user_id = ?1 AND source_type = ?2 AND kind IN ('sleep','stress') AND ext_id IN (?3, ?4)")
+   The day's push takes the waking value with it (bbWakeFor, before it is
+   written); a night that comes later writes it onto the day's record
+   (bbFollow). Either way it then travels to the app with a new time. */
+async function bbRows(env, userId, source, date) {
+  const { results } = await env.DB.prepare("SELECT kind, data, updated_at FROM garmin_records WHERE user_id = ?1 AND source_type = ?2 AND kind IN ('sleep','stress') AND ext_id IN (?3, ?4)")
     .bind(userId, source, 'sleep:' + date, 'stress:' + date).all();
-  const row = k => (results || []).find(r => r.kind === k);
-  const sr = row('sleep'), br = row('stress'); if (!sr || !br) return;
-  const b = JSON.parse(br.data), w = bbWakeOf(b.bbm, (JSON.parse(sr.data) || {}).sleep);
-  if (w == null || !b.bb || b.bb.wake === w) return;
-  b.bb.wake = w;
-  await env.DB.prepare("UPDATE garmin_records SET data = ?1, updated_at = ?2 WHERE user_id = ?3 AND source_type = ?4 AND kind = 'stress' AND ext_id = ?5")
-    .bind(JSON.stringify(b), now(), userId, source, 'stress:' + date).run();
+  const row = k => { const r = (results || []).find(x => x.kind === k); return r ? { data: JSON.parse(r.data) || {}, raw: r.data, at: r.updated_at } : null; };
+  return { sleep: row('sleep'), stress: row('stress') };
+}
+/* A day's push: the waking value from its own curve and the stored night. A
+   curve with no reading inside the night (the watch off, a gap) keeps the
+   waking value the record already had, rather than wiping it. */
+async function bbWakeFor(env, userId, source, r) {
+  if (!r.data.bb) return;
+  const { sleep, stress } = await bbRows(env, userId, source, r.date);
+  let w = sleep ? bbWakeOf(r.data.bbm, sleep.data.sleep) : undefined;
+  if (w == null && stress && stress.data.bb && stress.data.bb.wake != null) w = stress.data.bb.wake;
+  if (w != null) r.data.bb.wake = w;
+}
+/* A night's push: only the waking value is written, and only if the day's
+   record is still the one read — a newer push of the day in between wins. */
+async function bbFollow(env, userId, source, date) {
+  const { sleep, stress } = await bbRows(env, userId, source, date);
+  if (!sleep || !stress || !stress.data.bb) return;
+  const w = bbWakeOf(stress.data.bbm, sleep.data.sleep);
+  if (w == null || stress.data.bb.wake === w) return;
+  await env.DB.prepare("UPDATE garmin_records SET data = json_set(data, '$.bb.wake', ?1), updated_at = ?2 WHERE user_id = ?3 AND source_type = ?4 AND kind = 'stress' AND ext_id = ?5 AND updated_at = ?6 AND data = ?7")
+    .bind(w, now(), userId, source, 'stress:' + date, stress.at, stress.raw).run();
 }
 async function putRecord(env, userId, source, r) {
   await env.DB.prepare(`INSERT INTO garmin_records (user_id, source_type, kind, ext_id, date, device_name, data, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
@@ -456,8 +472,9 @@ export async function garminProcess(env, origin) {
       else if (conn && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
         const r = garminNormalize(ev.kind, it);
         if (r) {
+          if (r.kind === 'stress') await bbWakeFor(env, conn.user_id, 'garmin_starter', r);
           await putRecord(env, conn.user_id, 'garmin_starter', r);
-          if (r.kind === 'sleep' || r.kind === 'stress') await bbJoin(env, conn.user_id, 'garmin_starter', r.date);
+          if (r.kind === 'sleep') await bbFollow(env, conn.user_id, 'garmin_starter', r.date);
           await env.DB.prepare('UPDATE garmin_connections SET last_push_at = ?1, device_name = COALESCE(?2, device_name) WHERE user_id = ?3').bind(now(), r.device, conn.user_id).run();
         }
       }

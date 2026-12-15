@@ -166,6 +166,54 @@ async function net(url,init){
     r=(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records;
     is(r.find(x=>x.kind==='stress'&&x.date==='2026-12-10').data.bb,{hi:66,lo:30,wake:66},'night first: ');
   });
+  /* Review D2: Garmin re-sends the day of 9 Dec with a curve that has a gap over the whole night (readings
+     only from +10 h, after the 06:00Z end). Nothing in it says how the morning began, so the waking value
+     already worked out (71, above) stays; highest and lowest are the new curve's: 60 and 58. */
+  await t('a day re-sent with a gap over the night keeps its Body Battery on waking',async()=>{
+    const s0=Date.UTC(2026,11,8,23,0,0)/1000;
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[{userId:'G-anna',summaryId:'b2',calendarDate:'2026-12-09',
+      startTimeInSeconds:s0,startTimeOffsetInSeconds:3600,averageStressLevel:30,bodyBatteryValuesTimeOffsetMap:{36000:60,40000:58}}]});
+    await W.settle();
+    const r=(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records;
+    const d=r.find(x=>x.kind==='stress'&&x.date==='2026-12-09').data;
+    is([d.stress,d.bb],[30,{hi:60,lo:58,wake:71}]);
+  });
+  /* Review D1: the night and two versions of the day in one delivery, both orders. By hand, night 22:00Z
+     for 8 h → 06:00Z; the curve from 23:00Z. v1: 25, 50 at +5 h, 62 at +7 h (06:00Z), 61 at +8 h 20; stress
+     33. v2, Garmin's later word: 24, 51, 63 at +7 h, 60, 45 at +11 h 07; stress 35. After both: v2's 63 / 24 /
+     35, and on waking v2's reading at 06:00Z, 63. */
+  const nightAt=(d,s)=>({userId:'G-anna',summaryId:'zn'+d,calendarDate:d,startTimeInSeconds:s,startTimeOffsetInSeconds:3600,durationInSeconds:28800,
+    deepSleepDurationInSeconds:3600,lightSleepDurationInSeconds:18000,remSleepInSeconds:5400});
+  const dayV=(d,t0,v)=>({userId:'G-anna',summaryId:'bd'+d,calendarDate:d,startTimeInSeconds:t0,startTimeOffsetInSeconds:3600,
+    averageStressLevel:v===1?33:35,bodyBatteryValuesTimeOffsetMap:v===1?{0:25,18000:50,25200:62,30000:61}:{0:24,18000:51,25200:63,30000:60,40000:45}});
+  const dayOf=async d=>(await W.call('GET','integrations/garmin/data?since=0',undefined,a)).data.records.find(x=>x.kind==='stress'&&x.date===d).data;
+  await t('two versions of a day around its night, in either order: the later version wins, on waking from it',async()=>{
+    const S=d=>Date.UTC(2026,11,+d.slice(8)-1,22,0,0)/1000, T=d=>Date.UTC(2026,11,+d.slice(8)-1,23,0,0)/1000;
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[dayV('2026-12-11',T('2026-12-11'),1),dayV('2026-12-11',T('2026-12-11'),2)],sleeps:[nightAt('2026-12-11',S('2026-12-11'))]});
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/sleeps',{sleeps:[nightAt('2026-12-13',S('2026-12-13'))],stressDetails:[dayV('2026-12-13',T('2026-12-13'),1),dayV('2026-12-13',T('2026-12-13'),2)]});
+    await W.settle();
+    for(const d of ['2026-12-11','2026-12-13']){const x=await dayOf(d);is([x.stress,x.bb],[35,{hi:63,lo:24,wake:63}],d+': ')}
+  });
+  /* Review D1, the race itself: the night of 12 Dec is being joined to v1 of its day when v2 lands, between
+     the read and the write. The night's write may only set the waking value on the record it read; v2 is
+     the record now, so v2 stays whole — 63 / 24 / 35, waking 63 — not v1's 62 / 25 / 33 written back. */
+  await t('a newer day landing while its night is joined is not overwritten by the older one',async()=>{
+    const G=await import(require('path').join(__dirname,'..','worker','garmin.js'));
+    const d='2026-12-12', s=Date.UTC(2026,11,11,22,0,0)/1000, t0=Date.UTC(2026,11,11,23,0,0)/1000;
+    await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[dayV(d,t0,1)]}); await W.settle();
+    const orig=W.DB.prepare; let fired=false;
+    W.DB.prepare=sql=>{const st=orig.call(W.DB,sql);
+      if(fired||!/^UPDATE garmin_records SET data/.test(sql))return st;
+      fired=true;
+      return{bind:(...x)=>{const b=st.bind(...x);return Object.assign({},b,{run:async()=>{
+        W.DB.prepare=orig;
+        await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/stress',{stressDetails:[dayV(d,t0,2)]});
+        await G.garminProcess(W.env,'https://overhuman.app');
+        return b.run()}})}}};
+    try{await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/sleeps',{sleeps:[nightAt(d,s)]});await W.settle()}finally{W.DB.prepare=orig}
+    ok(fired,'ASSUMPTION BROKEN: the night never wrote onto its day');
+    const x=await dayOf(d); is([x.stress,x.bb],[35,{hi:63,lo:24,wake:63}]);
+  });
   await t('a push for a Garmin account nobody here holds is dropped',async()=>{
     await W.call('POST','integrations/garmin/webhooks/'+HOOK+'/activities',{activities:[Object.assign({},act,{userId:'G-stranger',summaryId:'x9',activityId:999})]});
     await W.settle();
