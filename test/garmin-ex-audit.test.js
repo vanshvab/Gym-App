@@ -46,7 +46,8 @@ function boot(mem){
   vm.createContext(ctx);
   const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
   vm.runInContext(src+';load();globalThis.A={get ST(){return ST},save,load,CAT,exById,'+
-    'gxCode,gxResolve,gxCandidates,gxLinkSet,gwDay,gwFitSteps,get GX_MAP(){return GX_MAP}};',ctx);
+    'gxCode,gxResolve,gxCandidates,gxLinkSet,gwDay,gwFitSteps,garminActivity,gxKeys,gxCamel,get GX_MAP(){return GX_MAP},'+
+    'get GX_CAT(){return GX_CAT},get GX_NAME(){return GX_NAME},get GX_NONE(){return GX_NONE}};',ctx);
   ctx.A.mem=mem;
   return ctx.A;
 }
@@ -149,13 +150,62 @@ t('where the right movement was not offered, it is now recognised or offered fir
    bench press, 18 barbell biceps curl, 15 standing Zottman curl, 12 seated dumbbell shoulder press, 12 weighted
    standing calf raise, 12 cable biceps curl, 9 push-up, 9 rope pressdown, 3 crunch, 3 dumbbell biceps curl = 938). */
 const HAND_ADDED=115+98+81+68+66+54+53+44+44+43+41+35+28+28+27+20+18+15+12+12+12+9+9+3+3;
-t('the recognised share of Ivan\'s real watch sets goes from 809 of 2604 (31 %) to 1747 (67 %)',()=>{
+/* 15 Dec, the table checked name by name: of Ivan's watch names, one more is a movement of ours for certain,
+   barbell hip thrust on floor (1 row, 1 set of 20 × 60 kg), the barbell glute bridge. */
+const HAND_ADDED_1215=1;
+t('the recognised share of Ivan\'s real watch sets goes from 809 of 2604 (31 %) to 1748 (67 %)',()=>{
   is(HAND_ADDED,938,'the hand sum: ');
   const A=boot(); let all=0,known=0;
   ROWS.forEach(e=>{all+=e.sets||0;if(A.gxResolve(e).status==='exact')known+=e.sets||0});
   is(all,2604,'sets in the fixture: ');
-  is(known,809+HAND_ADDED,'sets recognised: ');
+  is(known,809+HAND_ADDED+HAND_ADDED_1215,'sets recognised: ');
   is(Math.round(known/all*100),67,'per cent: ');
+});
+
+/* ---------- every movement, sent to the watch and read back ---------- */
+
+/* Garmin Connect names a set by the profile's own words in capitals ("TRICEPS_EXTENSION", "BODY_WEIGHT_DIP",
+   "90_DEGREE_CABLE_EXTERNAL_ROTATION"); the FIT step carries the numbers. */
+const snake=k=>k.replace(/([a-z0-9])([A-Z])/g,'$1_$2').replace(/([a-zA-Z])([0-9])/g,'$1_$2').toUpperCase();
+/* The step as the watch would hand it back: one exercise of a strength activity, through the app's own reader. */
+function readBack(A,cat,name){
+  const r=A.garminActivity({activityId:1,activityType:'strength_training',startTimeLocal:Date.UTC(2026,11,15,18),
+    summarizedExerciseSets:[{category:cat,subCategory:name,sets:3,reps:24,maxWeight:20000}]});
+  return r&&r.ex?r.ex[0]:null;
+}
+/* By hand: the movements filed under warm-up or cardio, which the reader leaves out of a strength session
+   (domain/garmin.js: a warm-up or a cardio entry is not a strength set) — the warm-up, cool-down, stretching,
+   mobility, foam rolling, the ski erg, the jump rope and the swim. */
+const NOT_READ=['s_warm_up','s_cool_down','s_stretching','s_mobility','s_foam_rolling','s_ski_erg','s_swimming','s_jump_rope'];
+t('every movement sent to the watch and read back off it is the same movement (exact), or asked about in the same category',()=>{
+  const A=boot(), catKey=Object.fromEntries(Object.entries(A.GX_CAT).map(([k,v])=>[v,k]));
+  const bad=[], skipped=[]; let exact=0, asked=0;
+  A.CAT.forEach(e=>{
+    const m=A.GX_MAP[e.id];
+    if(!m)return;
+    const [c,n]=sent(A,e.id);
+    if(c!==m[0]||(m.length>1?n!==m[1]:n!==undefined)){bad.push(e.id+': the step carries '+c+'/'+n);return}
+    const ck=catKey[c], nk=m.length>1?Object.keys(A.GX_NAME[ck]).find(k=>A.GX_NAME[ck][k]===n):null;
+    if(A.gxCamel(snake(ck))!==ck||(nk&&A.gxCamel(snake(nk))!==nk)){bad.push(e.id+': the words do not survive '+snake(ck)+'/'+(nk&&snake(nk)));return}
+    const ex=readBack(A,snake(ck),nk&&snake(nk));
+    if(!ex){skipped.push(e.id);return}
+    const r=A.gxResolve(ex);
+    if(m.length>1){if(r.status!=='exact'||r.id!==e.id||r.how!=='table')bad.push(e.id+' came back as '+JSON.stringify(r));else exact++}
+    else{const k=A.gxKeys(ex);if(r.status!=='unknown'||!k||k.cat!==ck)bad.push(e.id+' (category only) came back as '+JSON.stringify(r));else asked++}
+  });
+  is(bad,[]);
+  is(skipped.sort(),NOT_READ.slice().sort(),'left out of a strength session: ');
+  ok(exact>300,'exact '+exact); ok(asked>300,'category only '+asked);
+});
+t('a movement Garmin has no code for goes as a step with its name only, and reads back as "nothing recorded"',()=>{
+  const A=boot(), ids=Object.keys(A.GX_NONE);
+  ok(ids.length>0,'GX_NONE is empty');
+  ids.forEach(id=>{
+    const steps=A.gwFitSteps(A.gwDay('Day',[{exId:id,repLow:8,repHigh:8,rest:60}],{sets:()=>1,name:nameOf(A),load:()=>null,timed:()=>0}));
+    const s=steps.find(x=>x.wktStepName);
+    is([s.wktStepName,'exerciseCategory' in s,'exerciseName' in s],[nameOf(A)(id),false,false],id+': ');
+  });
+  is(A.gxResolve(readBack(A,'UNKNOWN',null)).status,'none');
 });
 
 /* ---------- the person's own choices win ---------- */
