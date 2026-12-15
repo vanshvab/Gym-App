@@ -451,6 +451,7 @@ function padOpen(el){
   if(!el)return;
   PADEL=el; PADFRESH=true;
   let p=document.getElementById('kpad');
+  const fresh=!p;
   if(!p){document.body.insertAdjacentHTML('beforeend',padHtml());p=document.getElementById('kpad');
     /* Keys never take the focus, so nothing else on the page reacts. */
     p.addEventListener('pointerdown',function(e){e.preventDefault()});
@@ -473,6 +474,11 @@ function padOpen(el){
   r.classList.add('pad');
   r.style.setProperty('--padh',p.offsetHeight+'px');
   kitFit();
+  /* A pad that comes in slides up from below (kpadin, 180 ms ease-out); the
+     bar rides on it the same way instead of jumping to its final place and
+     showing the page between them (Ivan, 14 Dec: «Не плавно працює анімація»;
+     «Ок», 15 Dec). */
+  padBarMove(fresh?p.offsetHeight:0,0,180);
   try{el.setSelectionRange(0,el.value.length)}catch(_){}
   if(typeof haptic==='function')haptic('tap');
 }
@@ -511,13 +517,29 @@ function padDragBind(){
     const calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(calm){padClose();return}
     p.style.transition='transform .2s ease-out';p.style.transform='translateY(100%)';
-    root.style.setProperty('--padh','0px');
+    /* the bar goes down with it, not at once under it */
+    padBarMove(0,parseFloat(root.style.getPropertyValue('--padh'))||0,200);
     d.t=setTimeout(function(){d.t=null;if(document.getElementById('kpad')===p)padClose()},200);
   };
   document.addEventListener('touchend',end,{passive:true});
   document.addEventListener('touchcancel',end,{passive:true});
 }
+/* The screen's bottom bar moved by transform, in step with the pad: from
+   `from` px below its place to `to`, over `ms`, the pad's own curve. Only
+   transform, on the compositor; nothing is laid out again. Any earlier move
+   is dropped first; padClose drops the last, when --padh says the rest. */
+function padBarMove(from,to,ms){
+  if(typeof document==='undefined')return;
+  document.querySelectorAll('.k-bar').forEach(function(b){
+    if(b.getAnimations)b.getAnimations().forEach(function(a){if(a.id==='padbar')a.cancel()});
+    if(from===to||!b.animate||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+    const a=b.animate([{transform:'translateY('+from+'px)'},{transform:'translateY('+to+'px)'}],{duration:ms,easing:'ease-out',fill:'forwards'});
+    a.id='padbar';
+    if(!to)a.onfinish=function(){a.cancel()};
+  });
+}
 function padClose(){
+  padBarMove(0,0,0);
   const p=document.getElementById('kpad'); if(p)p.remove();
   if(PADEL)PADEL.classList.remove('padon');
   PADEL=null;
